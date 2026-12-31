@@ -42,6 +42,23 @@ noncomputable def nextSymbolMass {V : Type*} (P : PMF (List V)) (u : List V) :
   | none => P u
   | some w => prefixProbability P (u ++ [w])
 
+/-- **Next-symbol probability.** For a probability distribution $P$ on finite sentences with
+prefix probabilities $\alpha$, a prefix $u$ and a next symbol $w$, a word or the end symbol
+$\dashv$, the conditional probability $P(w \mid u) = \alpha(uw) / \alpha(u)$ of $w$ as the next
+symbol after $u$, where $\alpha(u\dashv)$ is the probability of the sentence $u\dashv$ itself.
+
+Allowing prefixes with $\alpha(u) = 0$ is introduced here, where the value is $0 / 0 = 0$; the
+page's prefixes with $\alpha(u) > 0$ are the intended ones. Allowing a vocabulary $V$ that is not
+countable is introduced here; the page's countable vocabularies are the intended ones.
+
+Source: as defined on the repository page `word-surprisal.md` in the folder `language/` of
+`graph/roadmap/Biology/mathematical-neuroscience/part-02/part-04/brain-and-cognitive-science/`,
+which credits [John Hale, *A Probabilistic Earley Parser as a Psycholinguistic
+Model*][hale2001probabilistic] (Section 1 ("Language models"): conditional next-word
+probabilities and the prefix probability as the total probability of derivations compatible
+with the prefix; Section 4 ("Linking hypothesis"): the log of the ratio of the previous prefix
+probability to the current one is the surprisal, proposed as word-by-word cognitive effort)
+(not read; unverified). -/
 noncomputable def nextSymbolProbability {V : Type*} (P : PMF (List V)) (u : List V)
     (w : Option V) : ℝ≥0∞ :=
   nextSymbolMass P u w / prefixProbability P u
