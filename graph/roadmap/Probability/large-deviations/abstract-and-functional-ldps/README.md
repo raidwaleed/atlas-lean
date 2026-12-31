@@ -6,5 +6,6 @@ Transfer principles and infinite-dimensional LDPs: projective limits, exponentia
 - [Dawson-Gärtner projective limit theorem](dawson-gartner-projective-limit-theorem.md)
 - [Donsker-Varadhan large deviations for empirical measures of Markov chains](donsker-varadhan-ldp-for-markov-empirical-measures.md)
 - [Donsker-Varadhan process-level large deviations](donsker-varadhan-process-level-ldp.md)
+- [Inverse contraction principle](inverse-contraction-principle.md)
 - [Mogulskii's sample-path large deviation principle](mogulskii-sample-path-ldp.md)
 - [Transfer of large deviation principles through exponentially good approximations](ldp-transfer-by-exponentially-good-approximations.md)
