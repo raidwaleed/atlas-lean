@@ -6,12 +6,6 @@ Non-containment is decided in $\Sigma_2^p$ by guessing $h \in H_{q,q'}$ and chec
 no homomorphism maps $q'$ to $h(q^+)$, with $H_{q,q'}$ and $h(q^+)$ as in the
 [Homomorphism criterion for containment of conjunctive queries with inequalities](containment-of-cqs-with-inequalities-via-homomorphic-images.md). Equivalence of such queries is $\Pi_2^p$-complete as well.
 
-## Expansion
-
-A page is still needed for a checked polynomial-time many-one reduction from
-the decision problem in [Truth of universal-existential Boolean formulas is $\Pi_2^p$-complete](forall-exists-boolean-formulas-pi2p-complete.md)
-to containment of conjunctive queries with inequalities (Exercise 4.4).
-
 ## Depends on
 
 - [Conjunctive queries with inequalities](conjunctive-queries-with-inequalities.md)
@@ -22,6 +16,7 @@ to containment of conjunctive queries with inequalities (Exercise 4.4).
 ## Proof depends on
 
 - [Truth of universal-existential Boolean formulas is $\Pi_2^p$-complete](forall-exists-boolean-formulas-pi2p-complete.md)
+- [Truth of universal-existential formulas reduces to containment of conjunctive queries with inequalities](forall-exists-formulas-reduce-to-containment-of-cqs-with-inequalities.md)
 
 ## Sources
 

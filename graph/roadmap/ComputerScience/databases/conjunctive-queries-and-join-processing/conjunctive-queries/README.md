@@ -27,6 +27,7 @@
 - [Conjunctive queries with inequalities](conjunctive-queries-with-inequalities.md)
 - [Homomorphism criterion for containment of conjunctive queries with inequalities](containment-of-cqs-with-inequalities-via-homomorphic-images.md)
 - [Truth of universal-existential Boolean formulas is $\Pi_2^p$-complete](forall-exists-boolean-formulas-pi2p-complete.md)
+- [Truth of universal-existential formulas reduces to containment of conjunctive queries with inequalities](forall-exists-formulas-reduce-to-containment-of-cqs-with-inequalities.md)
 - [Containment of conjunctive queries with inequalities is Π2p-complete](containment-of-cqs-with-inequalities-is-pi2p-complete.md)
 - [Containment of unions of conjunctive queries with inequalities is Π2p-complete](containment-of-ucqs-with-inequalities-is-pi2p-complete.md)
 - [Conjunctive queries with arithmetic comparisons](conjunctive-queries-with-arithmetic-comparisons.md)
