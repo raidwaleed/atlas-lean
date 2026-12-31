@@ -8,15 +8,6 @@ $$\mathrm{UNSAT}(G^t) \ge c\, t \cdot \min\Big(\mathrm{UNSAT}(G), \frac{1}{t}\Bi
 
 Fix a labelling of $G^t$ and define a labelling of $G$ by plurality of opinions. Fix a set $F$ of edges violated by the plurality labelling with $|F|/|E(G)| = \Theta(\min(\mathrm{UNSAT}(G), 1/t))$, and count the steps of a random walk that traverse an edge of $F$ with both endpoint opinions agreeing with the plurality ("hits"); its first moment is $\Omega(t\, |F|/|E(G)|)$ and, by expansion, its second moment is $O(t\, |F|/|E(G)|)$, so by the second-moment method a walk has at least one hit with probability $\Omega(t\, |F|/|E(G)|)$, which is the stated bound; truncating the walks at a fixed multiple of $t$ loses only a constant factor.
 
-## Depends on
-
-- [Properties of the killed-walk power of a constraint graph](killed-walk-power-wanted.md)
-
-## Proof depends on
-
-- [Expander mixing lemma](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/expander-mixing-lemma.md)
-- [Hitting property of expander walks](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/hitting-property-of-expander-walks.md)
-
 ## Sources
 
 - J. Radhakrishnan, "Gap Amplification in PCPs Using Lazy Random Walks", ICALP 2006.

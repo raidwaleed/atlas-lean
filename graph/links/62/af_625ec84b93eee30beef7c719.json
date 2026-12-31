@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/parameterized-vertex-cover/reduced-vertex-bound.md"}], "id": "af_625ec84b93eee30beef7c719", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/parameterized-vertex-cover/reduced-vertex-bound.md"}], "id": "af_625ec84b93eee30beef7c719", "object": [{"location": {"declaration": "SimpleGraph.card_verts_le_two_mul_sq_of_reduced"}}]}

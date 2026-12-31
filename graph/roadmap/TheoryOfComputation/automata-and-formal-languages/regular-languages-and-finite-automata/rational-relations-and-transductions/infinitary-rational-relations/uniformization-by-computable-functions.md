@@ -12,17 +12,6 @@ The source states its results for nondeterministic parity transducers, which def
 
 The source shows that synthesis of a computable uniformizer becomes decidable for deterministic rational relations, recognized by deterministic two-tape parity automata.
 
-## Depends on
-
-- [Infinitary rational relations and ω-rational functions](infinitary-rational-relations-and-omega-rational.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-- [The Post correspondence problem is undecidable](../../../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
-- [Halting is undecidable](../../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [The halting problem is undecidable by multi-stack machines](../../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
-
 ## Expansion
 
 Item 1 is proved by a reduction from Post's correspondence problem. Item 2, and item 1 again, follow from a reduction from the halting problem on the empty tape: for a deterministic Turing machine $M$, the relation $R_M$ relates inputs $c_0\#c_1\#\cdots c_n\#\alpha'$, with $c_0$ initial and $c_n$ halting, to outputs with the same configuration sequence when $\alpha'$ has infinitely many $a$'s, and to outputs whose configuration sequence contains a successor error when it has finitely many; it is total and $\omega$-rational. If $M$ does not halt, every encoded sequence has an error, so the identity, which is letter-to-letter sequential, uniformizes $R_M$. If $M$ halts with an error-free run $u$, any continuous uniformizer must output $u$ on $ua^\omega$ but an erroneous sequence on $ua^jb^\omega$ for every $j$, contradicting continuity at $ua^\omega$. Since letter-to-letter sequential, sequential and computable functions are continuous, all four questions are undecidable.

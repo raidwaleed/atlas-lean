@@ -6,18 +6,6 @@ Let $F$ be an [essentially uninterpreted](essentially-uninterpreted-clauses/esse
 2. $M^\pi[\![t]\!] = M[\![t]\!]$ for every ground term $t$ of $F^*$.
 3. For every non-variable term $t[\vec x]$ of a clause $C_k$ and every tuple $\vec v$, $M^\pi\{\vec x \mapsto \vec v\}[\![t]\!] = M\{\vec x \mapsto \pi_k(\vec v)\}[\![t]\!]$, where $\pi_k(\vec v) = (\pi_{k,1}(v_1), \dots, \pi_{k,n_k}(v_{n_k}))$ for the $n_k$ variables of $C_k$.
 
-## Depends on
-
-- [Essentially uninterpreted clause set](essentially-uninterpreted-clauses/essentially-uninterpreted-clause-set.md)
-- [Set-constraint system for a clause set](essentially-uninterpreted-clauses/set-constraint-system.md)
-- [Relevant domains of a clause set](essentially-uninterpreted-clauses/relevant-domains.md)
-- [Ground instantiation of a clause set](essentially-uninterpreted-clauses/ground-instantiation.md)
-
-## Proof depends on
-
-- [Least Domains solution](../least-domains-solution.md)
-- [Relevant Domains nonempty](../relevant-domains-nonempty.md)
-
 ## Sources
 
 - Y. Ge and L. de Moura, "Complete instantiation for quantified formulas in satisfiability modulo theories", in *Computer Aided Verification (CAV 2009)*, LNCS 5643, Springer, 2009, pp. 306–320, <https://leodemoura.github.io/files/ci.pdf>, Section 3: Proposition 1, the projection functions and $\pi$-extensions, Lemma 1 and Lemma 2 with their proof sketches.

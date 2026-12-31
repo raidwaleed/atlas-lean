@@ -13,14 +13,6 @@ $$
 
 A tile in a corner must meet both of its side conditions. Neither dimension is part of the instance.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - C. Lutz, D. Walther and F. Wolter, “Conservative Extensions in Expressive Description Logics”, *Proceedings of IJCAI 2007*, pp. 453–458, [proceedings PDF](https://www.ijcai.org/Proceedings/07/Papers/071.pdf). §4, Definition 16, pp. 457–458 (tiles, ordered matching relations, and the four border conditions).

@@ -15,15 +15,6 @@ The *size* of $M$ is measured by its register count $m$ and its non-halting inst
 
 - $U$ is *strongly universal* for unary partial computable functions if there exist an effective numbering $\phi_e$ of all unary partial computable functions and a computable program code $g(e)$ such that $U$ started on $(R_0, R_1, R_2, \dots) = (0, g(e), x, 0, \dots, 0)$ halts with unencoded output $R_0 = \phi_e(x)$ whenever $\phi_e(x)$ is defined, and diverges otherwise;
 
-## Depends on
-
-- [One step of a counter machine](../../../equivalence-of-models/counter-machines/counter-step.md)
-- [Every partial recursive function is URM-computable](../../../equivalence-of-models/partrec-to-urm.md)
-
-## Proof depends on
-
-- [Every partial recursive function is URM-computable](../../../equivalence-of-models/partrec-to-urm.md)
-
 ## Sources
 
 - I. Korec, "Small universal register machines", *Theoretical Computer Science* 168(2):267–301, 1996, [doi:10.1016/S0304-3975(96)00080-1](https://doi.org/10.1016/S0304-3975(96)00080-1) (Section 2: register machine model, strong vs. weak universality, I/O register conventions, and register/instruction size measures).
