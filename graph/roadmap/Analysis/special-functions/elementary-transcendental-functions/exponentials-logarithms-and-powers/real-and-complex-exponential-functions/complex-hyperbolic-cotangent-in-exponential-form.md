@@ -14,14 +14,15 @@ $$
 
 ## Proof depends on
 
+- [Zeros of the complex hyperbolic sine](zeros-of-the-complex-hyperbolic-sine.md)
+- [When the complex exponential equals one](branches-of-complex-powers-and-exponentials/when-the-complex-exponential-equals-one.md)
 - [Complex hyperbolic cosine](complex-hyperbolic-cosine.md)
 - [Addition law for the complex exponential](addition-law-for-the-complex-exponential.md)
 - [Value of the complex exponential at zero](value-of-the-complex-exponential-at-zero.md)
 
 ## Expansion
 
-A good expansion starts by checking whether the definition cited below gives this expression in $\exp(2z)$ and with which condition on $z$. The proof then
-needs one step: the common factor of $\cosh z$ and $\sinh z$, and the fact that $\exp(2z)-1$ vanishes only where $\sinh z$ does.
+Find a source for the nonvanishing of the denominator and the formula on the full domain $\sinh z\ne 0$, including points where $\cosh z=0$.
 
 ## Sources
 
