@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-the-classical-sequent-calcul/fol-cut-elimination.md"}], "id": "af_57c824011cf03e6206a5ce4e", "object": [{"location": {"declaration": "Cslib.Logic.FOLCutEliminationWanted.fol_cut_elimination"}}]}

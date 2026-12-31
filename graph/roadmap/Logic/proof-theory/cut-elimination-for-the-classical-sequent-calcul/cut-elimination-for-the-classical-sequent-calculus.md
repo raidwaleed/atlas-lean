@@ -2,6 +2,8 @@
 
 Let LK be Gentzen's sequent calculus for classical first-order logic, with initial sequents $A \to A$ for atomic $A$, the structural rules (weakening, contraction, exchange and cut), the propositional rules and the quantifier rules, where the eigenvariable of a $\forall$-right or $\exists$-left inference does not occur in the lower sequent. If a sequent has an LK-proof $P$ all of whose cut formulas have depth at most $d$, then it has a cut-free LK-proof $P^\ast$, and the number of strong inferences satisfies $\|P^\ast\| < 2^{\|P\|}_{2d+2}$, a tower of exponentials of height $2d+2$ with $\|P\|$ on top. In particular every LK-provable sequent has a cut-free LK-proof, and, by the completeness of cut-free LK, every valid sequent of a language without equality has one.
 
+Cut elimination without a bound, for a classical calculus with single-formula succedents, reductio and rules for equality, is the separate page [cut elimination for the classical sequent calculus with single-formula succedents](fol-cut-elimination.md).
+
 ## Expansion
 
 This page becomes ready once these remaining prerequisites are stated:
