@@ -192,8 +192,7 @@ private lemma cyc (k : ℕ) : D^[k] w=basis (coord (Fin.ofNat 18 k)) := by
   induction k with
   | zero => exact init.symm
   | succ k h =>
-    rw [Function.iterate_succ_apply',h,next]; congr 2; apply Fin.ext
-    change (k%18+1)%18=(k+1)%18; omega
+    rw [Function.iterate_succ_apply', h, next, Fin.ofNat_add, Fin.val_one]
 
 private lemma rootAt (i : Fin 18) : valPoly (basis (coord i)) sext=0 ↔ i.val%3=0 := by
   rw [←evPoly,←show basis (c 0)=0 by rw [evC]; norm_num,inj.eq_iff]
@@ -236,9 +235,9 @@ private lemma galois : IsGalois ℚ K := by
   rw [order,full,Nat.card_congr Subgroup.topEquiv.toEquiv] at c; exact c
 private lemma splits : ((F ℚ).map (algebraMap ℚ K)).Splits := by
   have g : IsGalois ℚ K := galois
-  have mm : minpoly ℚ w=F ℚ := (AdjoinRoot.minpoly_root irr.ne_zero).trans (by
-    rw [(show (F ℚ).Monic by unfold F; monicity!).leadingCoeff]; simp)
-  have hh := Normal.splits (inferInstance : Normal ℚ K) w; rw [mm] at hh; exact hh
+  have mm : minpoly ℚ w = F ℚ := AdjoinRoot.minpoly_powerBasis_gen_of_monic
+    (show (F ℚ).Monic by unfold F; monicity!)
+  simpa only [mm] using Normal.splits (inferInstance : Normal ℚ K) w
 private lemma elimRoot (x : K) : (aeval x) (F ℚ)=0 ↔ ∃ i : Fin 6,x=D^[3*i.val] w := by
   let r (i : Fin 6) := basis (coord (Fin.ofNat 18 (3*i.val)))
   have injr : Function.Injective r := fun i j h => (by decide +kernel : Function.Injective
@@ -249,9 +248,8 @@ private lemma elimRoot (x : K) : (aeval x) (F ℚ)=0 ↔ ∃ i : Fin 6,x=D^[3*i.
   have eq := Set.eq_of_subset_of_ncard_le incl (by
     rw [Set.ncard_range_of_injective injr,Nat.card_fin]
     exact (ncard_rootSet_le _ _).trans (le_of_eq (deg ℚ)))
-  rw [←mem_rootSet_of_ne irr.ne_zero,←eq]; constructor
-  · rintro ⟨i,rfl⟩; exact ⟨i,(cyc _).symm⟩
-  · rintro ⟨i,rfl⟩; exact ⟨i,(cyc _).symm⟩
+  rw [← mem_rootSet_of_ne irr.ne_zero, ← eq]
+  simp only [Set.mem_range, r, cyc, eq_comm]
 /-- The integral elliptic model of the thirty-seven-isogeny and its quotient. -/
 @[expose] public def E (dual : Bool) : WeierstrassCurve ℚ := if dual then ⟨1,1,1,-208083,
     -36621194⟩ else ⟨1,1,1,-8,6⟩
@@ -487,100 +485,74 @@ private lemma p4 : (aeval w) ((E false).preΨ' 4)=basis v4 := by
   rw [←h,WeierstrassCurve.preΨ'_four]
   simp [valPoly,E,WeierstrassCurve.preΨ₄,WeierstrassCurve.b₂,WeierstrassCurve.b₄,
     WeierstrassCurve.b₆,WeierstrassCurve.b₈,map_ofNat]; ring
+private abbrev HasValue (n : ℕ) (a : V) := aeval w ((E false).preΨ' n) = basis a
+
+private lemma evenValue (m : ℕ) {a b c d e r : V}
+    (ha : HasValue (m + 1) a) (hb : HasValue (m + 2) b) (hc : HasValue (m + 3) c)
+    (hd : HasValue (m + 4) d) (he : HasValue (m + 5) e)
+    (h : mul (mul (power b 2) c) e - mul (mul a c) (power d 2) = r) :
+    HasValue (2 * (m + 3)) r := by
+  unfold HasValue at *
+  rw [WeierstrassCurve.preΨ'_even]
+  norm_num only [Nat.reduceAdd, map_sub, map_mul, map_pow]
+  rw [hb, hc, he, ha, hd]
+  simp only [← evPow, ← evMul, ← evSub, h]
+
+private lemma oddValue (m : ℕ) {P : Prop} [inst : Decidable P] (hp : Even m ↔ P)
+    {a b c d r : V} (ha : HasValue (m + 1) a) (hb : HasValue (m + 2) b)
+    (hc : HasValue (m + 3) c) (hd : HasValue (m + 4) d)
+    (h : (if P then mul (mul d (power b 3)) (power (poly (coord 0) dd) 2) - mul a (power c 3)
+          else mul d (power b 3) - mul (mul a (power c 3)) (power (poly (coord 0) dd) 2)) = r) :
+    HasValue (2 * (m + 2) + 1) r := by
+  unfold HasValue at *
+  rw [WeierstrassCurve.preΨ'_odd]
+  by_cases hP : P <;>
+    norm_num only [hp, hP, ite_true, ite_false, Nat.reduceAdd, map_sub, map_mul, map_pow,
+      map_one] at h ⊢ <;>
+    rw [hd, hb, ha, hc, atTwo] <;> simp only [mul_one, ← evPow, ← evMul, ← evSub, h]
+
 private lemma p5 : (aeval w) ((E false).preΨ' 5)=basis v5 := by
-  rw [show 5=2*(0+2)+1 by rfl,WeierstrassCurve.preΨ'_odd]
-  norm_num only [show Even 0 ↔ True by decide,ite_true,ite_false,Nat.reduceAdd,map_sub,
-    map_mul,map_pow,map_one]
-  rw [p4, p2, p1, p3]; rw [atTwo]; simp only [mul_one,←evPow,←evMul,←evSub]; apply congrArg basis
-  decide +kernel
+  exact oddValue 0 (show Even 0 ↔ True by decide) p1 p2 p3 p4 (by decide +kernel)
 private lemma p6 : (aeval w) ((E false).preΨ' 6)=basis v6 := by
-  rw [show 6=2*(0+3) by rfl,WeierstrassCurve.preΨ'_even]
-  norm_num only [Nat.reduceAdd,map_sub,map_mul,map_pow]
-  rw [p2, p3, p5, p1, p4]; simp only [←evPow,←evMul,←evSub]; apply congrArg basis; decide +kernel
+  exact evenValue 0 p1 p2 p3 p4 p5 (by decide +kernel)
 private lemma p7 : (aeval w) ((E false).preΨ' 7)=basis v7 := by
-  rw [show 7=2*(1+2)+1 by rfl,WeierstrassCurve.preΨ'_odd]
-  norm_num only [show Even 1 ↔ False by decide,ite_true,ite_false,Nat.reduceAdd,map_sub,
-    map_mul,map_pow,map_one]
-  rw [p5, p3, p2, p4]; rw [atTwo]; simp only [mul_one,←evPow,←evMul,←evSub]; apply congrArg basis
-  decide +kernel
+  exact oddValue 1 (show Even 1 ↔ False by decide) p2 p3 p4 p5 (by decide +kernel)
 private lemma p8 : (aeval w) ((E false).preΨ' 8)=basis v8 := by
-  rw [show 8=2*(1+3) by rfl,WeierstrassCurve.preΨ'_even]
-  norm_num only [Nat.reduceAdd,map_sub,map_mul,map_pow]
-  rw [p3, p4, p6, p2, p5]; simp only [←evPow,←evMul,←evSub]; apply congrArg basis; decide +kernel
+  exact evenValue 1 p2 p3 p4 p5 p6 (by decide +kernel)
 private lemma p9 : (aeval w) ((E false).preΨ' 9)=basis v9 := by
-  rw [show 9=2*(2+2)+1 by rfl,WeierstrassCurve.preΨ'_odd]
-  norm_num only [show Even 2 ↔ True by decide,ite_true,ite_false,Nat.reduceAdd,map_sub,
-    map_mul,map_pow,map_one]
-  rw [p6, p4, p3, p5]; rw [atTwo]; simp only [mul_one,←evPow,←evMul,←evSub]; apply congrArg basis
-  decide +kernel
+  exact oddValue 2 (show Even 2 ↔ True by decide) p3 p4 p5 p6 (by decide +kernel)
 private lemma p10 : (aeval w) ((E false).preΨ' 10)=basis v10 := by
-  rw [show 10=2*(2+3) by rfl,WeierstrassCurve.preΨ'_even]
-  norm_num only [Nat.reduceAdd,map_sub,map_mul,map_pow]
-  rw [p4, p5, p7, p3, p6]; simp only [←evPow,←evMul,←evSub]; apply congrArg basis; decide +kernel
+  exact evenValue 2 p3 p4 p5 p6 p7 (by decide +kernel)
 private lemma p11 : (aeval w) ((E false).preΨ' 11)=basis v11 := by
-  rw [show 11=2*(3+2)+1 by rfl,WeierstrassCurve.preΨ'_odd]
-  norm_num only [show Even 3 ↔ False by decide,ite_true,ite_false,Nat.reduceAdd,map_sub,
-    map_mul,map_pow,map_one]
-  rw [p7, p5, p4, p6]; rw [atTwo]; simp only [mul_one,←evPow,←evMul,←evSub]; apply congrArg basis
-  decide +kernel
+  exact oddValue 3 (show Even 3 ↔ False by decide) p4 p5 p6 p7 (by decide +kernel)
 private lemma p12 : (aeval w) ((E false).preΨ' 12)=basis v12 := by
-  rw [show 12=2*(3+3) by rfl,WeierstrassCurve.preΨ'_even]
-  norm_num only [Nat.reduceAdd,map_sub,map_mul,map_pow]
-  rw [p5, p6, p8, p4, p7]; simp only [←evPow,←evMul,←evSub]; apply congrArg basis; decide +kernel
+  exact evenValue 3 p4 p5 p6 p7 p8 (by decide +kernel)
 private lemma p17 : (aeval w) ((E false).preΨ' 17)=basis v17 := by
-  rw [show 17=2*(6+2)+1 by rfl,WeierstrassCurve.preΨ'_odd]
-  norm_num only [show Even 6 ↔ True by decide,ite_true,ite_false,Nat.reduceAdd,map_sub,
-    map_mul,map_pow,map_one]
-  rw [p10, p8, p7, p9]; rw [atTwo]; simp only [mul_one,←evPow,←evMul,←evSub]; apply congrArg basis
-  decide +kernel
+  exact oddValue 6 (show Even 6 ↔ True by decide) p7 p8 p9 p10 (by decide +kernel)
 private lemma p18 : (aeval w) ((E false).preΨ' 18)=basis v18 := by
-  rw [show 18=2*(6+3) by rfl,WeierstrassCurve.preΨ'_even]
-  norm_num only [Nat.reduceAdd,map_sub,map_mul,map_pow]
-  rw [p8, p9, p11, p7, p10]; simp only [←evPow,←evMul,←evSub]; apply congrArg basis; decide +kernel
+  exact evenValue 6 p7 p8 p9 p10 p11 (by decide +kernel)
 private lemma p19 : (aeval w) ((E false).preΨ' 19)=basis v19 := by
-  rw [show 19=2*(7+2)+1 by rfl,WeierstrassCurve.preΨ'_odd]
-  norm_num only [show Even 7 ↔ False by decide,ite_true,ite_false,Nat.reduceAdd,map_sub,
-    map_mul,map_pow,map_one]
-  rw [p11, p9, p8, p10]; rw [atTwo]; simp only [mul_one,←evPow,←evMul,←evSub]
-  apply congrArg basis; decide +kernel
+  exact oddValue 7 (show Even 7 ↔ False by decide) p8 p9 p10 p11 (by decide +kernel)
 private lemma p20 : (aeval w) ((E false).preΨ' 20)=basis v20 := by
-  rw [show 20=2*(7+3) by rfl,WeierstrassCurve.preΨ'_even]
-  norm_num only [Nat.reduceAdd,map_sub,map_mul,map_pow]
-  rw [p9, p10, p12, p8, p11]; simp only [←evPow,←evMul,←evSub]; apply congrArg basis; decide +kernel
+  exact evenValue 7 p8 p9 p10 p11 p12 (by decide +kernel)
 private lemma p37 : (aeval w) ((E false).preΨ' 37)=basis v37 := by
-  rw [show 37=2*(16+2)+1 by rfl,WeierstrassCurve.preΨ'_odd]
-  norm_num only [show Even 16 ↔ True by decide,ite_true,ite_false,Nat.reduceAdd,map_sub,
-    map_mul,map_pow,map_one]
-  rw [p20, p18, p17, p19]; rw [atTwo]; simp only [mul_one,←evPow,←evMul,←evSub]
-  apply congrArg basis; decide +kernel
+  exact oddValue 16 (show Even 16 ↔ True by decide) p17 p18 p19 p20 (by decide +kernel)
 private lemma divides : F ℚ ∣ (E false).preΨ' 37 := by
-  have mm := AdjoinRoot.minpoly_root irr.ne_zero
-  have mon : (F ℚ).Monic := by unfold F; monicity!
-  rw [mon.leadingCoeff,inv_one,C_1,mul_one] at mm
-  have h := minpoly.dvd ℚ w (show (aeval w) ((E false).preΨ' 37)=0 by rw [p37]; simp [v37,basis])
-  change minpoly ℚ (AdjoinRoot.root (F ℚ)) ∣ _ at h; exact mm ▸ h
+  rw [← AdjoinRoot.mk_eq_zero, ← AdjoinRoot.aeval_eq]
+  exact p37.trans (by simp [v37, basis])
 private lemma gOrbit (i : Fin 18) : Set.range (fun g : K ≃ₐ[ℚ] K => g (basis
     (coord i)))=Set.range (fun j : Fin 6 => basis (coord (Fin.ofNat 18 (i.val+3*j.val)))) := by
   have action (n : ℕ) : (sigma^n) (basis (coord i))=basis (coord (Fin.ofNat 18 (i.val+3*n))) := by
-    have k : i=Fin.ofNat 18 i.val := by apply Fin.ext; exact (Nat.mod_eq_of_lt i.isLt).symm
-    conv_lhs => rw [k,←cyc]
+    conv_lhs => rw [← Fin.ofNat_val_eq_self i, ← cyc]
     have sm : Function.Semiconj (sigma^n) D D := by
       intro x; simp only [D,num,den,map_div₀,map_add,map_sub,map_mul,map_pow,map_ofNat]
     rw [sm.iterate_right i.val w,powers,←Function.iterate_add_apply,cyc]
   ext z; constructor
-  · rintro ⟨g,rfl⟩; let ff (j : Fin 6) := sigma^j.val
-    have ij : Function.Injective ff := by
-      intro u v h; have e := congrArg (fun z : K ≃ₐ[ℚ] K => z w) h
-      change (sigma^u.val) w=(sigma^v.val) w at e; rw [powers,powers,cyc,cyc] at e
-      exact (by decide +kernel : Function.Injective (fun j : Fin 6 => coord (Fin.ofNat 18
-        (3*j.val)))) (inj e)
-    have iso : IsGalois ℚ K := galois
-    have card : Nat.card (Fin 6)=Nat.card (K ≃ₐ[ℚ] K) := by
-      rw [Nat.card_fin,IsGalois.card_aut_eq_finrank,degree]
-    have sur : Function.Surjective ff := by
-      apply (Finite.injective_iff_surjective_of_equiv (Fintype.equivOfCardEq ?_)).mp ij
-      exact (Nat.card_eq_fintype_card (α:=Fin 6)).symm.trans (card.trans Nat.card_eq_fintype_card)
-    obtain ⟨j,rfl⟩ := sur g; exact ⟨j,(action _).symm⟩
+  · classical
+    rintro ⟨g, rfl⟩
+    have hg : g ∈ Subgroup.zpowers sigma := full.symm ▸ Subgroup.mem_top g
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp (mem_zpowers_iff_mem_range_orderOf.mp hg)
+    exact ⟨⟨j, order ▸ Finset.mem_range.mp hj⟩, (action j).symm⟩
   · rintro ⟨j,rfl⟩; exact ⟨sigma^j.val,action _⟩
 private lemma orbitSix (i : Fin 18) : (Set.range (fun g : K ≃ₐ[ℚ] K => g (basis
     (coord i)))).ncard=6 := by
@@ -709,10 +681,8 @@ public theorem a_cyclic_sextic_field_for_the_abscissas_of_a_thirty_seven_isogeny
         (E true).c₄^3/(E true).Δ= -162677523113838677 := by
   have h := orders r image
   have inj18 : Function.Injective (fun j : Fin 18 => D^[j.val] w) := by
-    intro a b h; change D^[a.val] w=D^[b.val] w at h; rw [cyc,cyc] at h
-    have eq := (by decide +kernel : Function.Injective coord) (inj h); apply Fin.ext
-    simpa only [Fin.ofNat,Fin.val_mk,Nat.mod_eq_of_lt a.isLt,Nat.mod_eq_of_lt b.isLt]
-      using congrArg Fin.val eq
+    simpa only [cyc, Fin.ofNat_val_eq_self, Function.comp_def] using
+      inj.comp (by decide +kernel : Function.Injective coord)
   refine ⟨irr,divides,degree,splits,galois,order,full,sigmaW,?_,?_,elimRoot,inj18,frob.1,
     frob.2.1,frob.2.2.1,frob.2.2.2,h.1,h.2,by decide +kernel,by decide +kernel⟩
   · rw [cyc]; norm_num [coord,basis]; field_simp; ring
