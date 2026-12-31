@@ -38,8 +38,7 @@ def pullbackSection (U : Opens X) (a : R.obj.obj (op U))
     (op U)).hom a
   ((pullbackRing f R).obj.map (homOfLE h).op).hom initial
 
-variable [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} ℂ)]
-  [CompactSheafSource ℂ X] [IndSpaceSource X] [BetaRingSource X R]
+variable [ComplexRingSheafSource X R]
 
 def pullbackConstant (c : ℂ) (V : Opens Y) : (pullbackRing f R).obj.obj (op V) :=
   letI : Algebra ℂ (R.obj.obj (op ⊤)) :=
