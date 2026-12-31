@@ -23,4 +23,4 @@ The integration is over energy, at a fixed spatial point. The statement is about
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=253), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.4, (9.84), p. 241, referring to (9.79)–(9.80), p. 239, and §3.4, Lemma 3.30, p. 127; normalization (9.44)–(9.47), p. 234, and scalar measure in Theorem 9.17, p. 237.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=253), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.4, (9.84), p. 241, referring to (9.79)–(9.80), p. 239, and §3.4, Lemma 3.30, p. 127; normalization (9.44)–(9.47), p. 234, change of normalization (9.76), p. 238, and scalar measure in Theorem 9.17, p. 237.
