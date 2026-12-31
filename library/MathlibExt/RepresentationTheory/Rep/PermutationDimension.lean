@@ -111,80 +111,38 @@ theorem ofMulAction_projective (hfin : ∀ s : S, Finite (MulAction.stabilizer G
     (hinv : ∀ s : S, IsUnit (Nat.card (MulAction.stabilizer G s) : k)) :
     Projective (ofMulAction k G S) where
   factors {E X} f e he := by
-    classical
-    have hsurj := (Rep.epi_iff_surjective e).1 he
-    choose c hc using fun s : S => hsurj (f.hom (MonoidAlgebra.single s 1))
-    -- orbit representatives, and the finite set of elements moving the representative to `s`
-    let r : S → S := fun s => (Quotient.mk (MulAction.orbitRel G S) s).out
-    have hr : ∀ s, ∃ g : G, g • r s = s := fun s =>
-      MulAction.orbitRel_apply.1
-        ((MulAction.orbitRel G S).symm (Quotient.mk_out (s := MulAction.orbitRel G S) s))
-    have hrg : ∀ (g : G) s, r (g • s) = r s := fun g s => by
-      have : Quotient.mk (MulAction.orbitRel G S) (g • s) =
-        Quotient.mk (MulAction.orbitRel G S) s := Quotient.sound ⟨g, rfl⟩
-      simp only [r, this]
-    let Γ : S → Set G := fun s => {g | g • r s = s}
-    have hΓ : ∀ s, (Γ s).Finite := fun s => by
-      obtain ⟨g₀, hg₀⟩ := hr s
-      have := hfin (r s)
-      refine ((Set.toFinite (MulAction.stabilizer G (r s) : Set G)).image (g₀ * ·)).subset ?_
-      intro g hg
-      refine ⟨g₀⁻¹ * g, ?_, by simp⟩
-      simp only [SetLike.mem_coe, MulAction.mem_stabilizer_iff, mul_smul]
-      rw [show g • r s = s from hg, inv_smul_eq_iff, hg₀]
-    have hcard : ∀ s, IsUnit ((hΓ s).toFinset.card : k) := fun s => by
-      obtain ⟨g₀, hg₀⟩ := hr s
-      have h1 : (hΓ s).toFinset.card = Nat.card (MulAction.stabilizer G (r s)) := by
-        rw [← Nat.card_eq_card_finite_toFinset]
-        refine Nat.card_congr
-          { toFun := fun g => ⟨g₀⁻¹ * g, ?_⟩
-            invFun := fun g => ⟨g₀ * g, ?_⟩
-            left_inv := fun g => by ext; simp
-            right_inv := fun g => by ext; simp }
-        · rw [MulAction.mem_stabilizer_iff, mul_smul, show g.1 • r s = s from g.2,
-            inv_smul_eq_iff, hg₀]
-        · change (g₀ * g.1) • r s = s
-          rw [mul_smul, show g.1 • r s = r s from g.2, hg₀]
-      rw [h1]
-      exact hinv _
-    let u : S → k := fun s => ((hcard s).unit⁻¹ : kˣ)
-    have hu : ∀ s, u s * ((hΓ s).toFinset.card : k) = 1 := fun s => (hcard s).val_inv_mul
-    let φ : S → E := fun s => u s • ∑ g ∈ (hΓ s).toFinset, E.ρ g (c (r s))
-    have hΓg : ∀ (g : G) s, (hΓ (g • s)).toFinset = (hΓ s).toFinset.map (mulLeftEmbedding g) := by
-      intro g s
-      ext h
-      simp only [Set.Finite.mem_toFinset, Finset.mem_map, mulLeftEmbedding_apply]
-      constructor
-      · intro hh
-        refine ⟨g⁻¹ * h, ?_, by simp⟩
-        change (g⁻¹ * h) • r s = s
-        have hh' : h • r (g • s) = g • s := hh
-        rw [hrg] at hh'
-        rw [mul_smul, hh', inv_smul_smul]
-      · rintro ⟨h', hh', rfl⟩
-        change (g * h') • r (g • s) = g • s
-        rw [hrg, mul_smul, show h' • r s = s from hh']
-    have hug : ∀ (g : G) s, u (g • s) = u s := by
-      intro g s
-      have h1 := hu (g • s)
-      rw [hΓg, Finset.card_map] at h1
-      exact (hcard s).mul_right_cancel (h1.trans (hu s).symm)
-    refine ⟨ofMulActionHom E φ ?_, ?_⟩
-    · intro g s
-      simp only [φ, hug, hΓg, Finset.sum_map, mulLeftEmbedding_apply, map_smul, map_sum, hrg]
-      simp
-    · refine ofMulAction_hom_ext fun s => ?_
-      rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, ofMulActionHom_single, one_smul]
-      simp only [φ, map_smul, map_sum]
-      have h1 : ∀ g ∈ (hΓ s).toFinset,
-          e.hom (E.ρ g (c (r s))) = f.hom (MonoidAlgebra.single s 1) := by
-        intro g hg
-        rw [Rep.hom_comm_apply, hc, ← Rep.hom_comm_apply]
+    have hev (g : G) {x : S} {v : E} (h : e.hom v = f.hom (MonoidAlgebra.single x 1)) :
+        e.hom (E.ρ g v) = f.hom (MonoidAlgebra.single (g • x) 1) := by
+      rw [Rep.hom_comm_apply, h, ← Rep.hom_comm_apply]
+      exact congrArg f.hom (Representation.ofMulAction_single g x 1)
+    -- average a lift of `f x` over the stabiliser of `x`, then translate along each orbit
+    have havg : ∀ x : S, ∃ v : E, (∀ h ∈ MulAction.stabilizer G x, E.ρ h v = v) ∧
+        e.hom v = f.hom (MonoidAlgebra.single x 1) := fun x => by
+      obtain ⟨c, hc⟩ := (Rep.epi_iff_surjective e).1 he (f.hom (MonoidAlgebra.single x 1))
+      have := hfin x
+      have := Fintype.ofFinite (MulAction.stabilizer G x)
+      obtain ⟨u, hu⟩ := hinv x
+      refine ⟨(↑u⁻¹ : k) • ∑ h : MulAction.stabilizer G x, E.ρ h c, fun g hg => ?_, ?_⟩
+      · rw [map_smul, map_sum]
         congr 1
-        exact (Representation.ofMulAction_single g (r s) 1).trans
-          (congrArg (MonoidAlgebra.single · 1) ((hΓ s).mem_toFinset.1 hg))
-      rw [Finset.sum_congr rfl h1, Finset.sum_const, ← Nat.cast_smul_eq_nsmul k, smul_smul, hu,
-        one_smul]
+        exact Fintype.sum_equiv (Equiv.mulLeft ⟨g, hg⟩) _ _ fun h => by simp
+      · rw [map_smul, map_sum, Finset.sum_congr rfl fun h _ => (hev h.1 hc).trans (by rw [h.2]),
+          Finset.sum_const, ← Nat.cast_smul_eq_nsmul k, smul_smul, Finset.card_univ,
+          ← Nat.card_eq_fintype_card, ← hu, Units.inv_mul, one_smul]
+    choose a ha hea using havg
+    let r : S → S := fun s => (Quotient.mk (MulAction.orbitRel G S) s).out
+    choose t ht using fun s : S => show ∃ g : G, g • r s = s from MulAction.orbitRel_apply.1
+      ((MulAction.orbitRel G S).symm (Quotient.mk_out (s := MulAction.orbitRel G S) s))
+    refine ⟨ofMulActionHom E (fun s => E.ρ (t s) (a (r s))) fun g s => ?_,
+      ofMulAction_hom_ext fun s => ?_⟩
+    · have hrg : r (g • s) = r s := congrArg Quotient.out
+        (Quotient.sound (s := MulAction.orbitRel G S) ⟨g, rfl⟩)
+      have h1 := ha (r s) ((g * t s)⁻¹ * t (g • s)) (by
+        rw [MulAction.mem_stabilizer_iff, mul_smul, inv_smul_eq_iff, mul_smul, ht, ← hrg, ht])
+      rw [hrg, ← mul_apply_eq_comp, ← map_mul]
+      conv_rhs => rw [← h1, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
+    · rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, ofMulActionHom_single, one_smul,
+        hev _ (hea _), ht]
 
 /-! ### Telescopes over an increasing chain of subgroups -/
 
@@ -222,20 +180,18 @@ private lemma merge (hA : Monotone A) (b : Y) (hb : ∀ n, ∀ g ∈ A n, g • 
       rw [iterate_shift, iterate_shift]
       exact mk_eq_mk (by lia) (hA (by lia) hm)
 
-/- The stabiliser of `gAₙ` is conjugate to `Aₙ`. -/
-private def stabilizerEquiv (n : ℕ) (g : G) :
-    MulAction.stabilizer G (⟨n, (g : G ⧸ A n)⟩ : Telescope A) ≃ A n where
-  toFun h := ⟨g⁻¹ * h * g, by
-    have h1 : (⟨n, ((h.1 * g : G) : G ⧸ A n)⟩ : Telescope A) = ⟨n, (g : G ⧸ A n)⟩ := h.2
-    have h2 : ((h.1 * g : G) : G ⧸ A n) = g := eq_of_heq (Sigma.mk.inj h1).2
-    have h3 := (A n).inv_mem (QuotientGroup.eq.1 h2)
-    simpa [mul_assoc] using h3⟩
-  invFun a := ⟨g * a * g⁻¹, by
-    rw [MulAction.mem_stabilizer_iff]
-    refine mk_eq_mk rfl ?_
-    simp [mul_assoc]⟩
-  left_inv h := by ext; simp [mul_assoc]
-  right_inv a := by ext; simp [mul_assoc]
+/-- For a group `G`, a sequence of subgroups `Aₙ` of `G` and an element `s` at level `n` of the
+disjoint union of the coset spaces `G/Aₙ`, the stabiliser of `s` is in bijection with `Aₙ`. -/
+private lemma nonempty_stabilizer_equiv (s : Telescope A) :
+    Nonempty (MulAction.stabilizer G s ≃ A s.1) := by
+  obtain ⟨n, s⟩ := s
+  induction s using QuotientGroup.induction_on with
+  | H g =>
+    have h : MulAction.stabilizer G (⟨n, ((1 : G) : G ⧸ A n)⟩ : Telescope A) = A n := by
+      ext
+      simp [MulAction.mem_stabilizer_iff, Sigma.smul_mk, QuotientGroup.eq]
+    exact ⟨((MulAction.stabilizerEquivStabilizer (g := g) (by simp [Sigma.smul_mk])).symm.trans
+      (MulEquiv.subgroupCongr h)).toEquiv⟩
 
 end Telescope
 
@@ -268,9 +224,8 @@ $G/A_n$. Then the telescope complex $0 \to k[T] \to k[T] \to k[Y] \to 0$ is shor
 theorem telescopeComplex_shortExact : (telescopeComplex (k := k) hA b hbA).ShortExact where
   exact := exact_of_forall fun x hx => by
     obtain ⟨g, hg⟩ := MonoidAlgebra.exists_eq_sub_mapDomain (Telescope.shift hA)
-      (Telescope.proj b hbA) (fun y => by
-        obtain ⟨g, rfl⟩ := htrans y
-        exact ⟨⟨0, (g : G ⧸ A 0)⟩, rfl⟩) (Telescope.merge hA b hbA hstab) (f := x) hx
+      (Telescope.proj b hbA) (fun y => (htrans y).elim fun g hg => ⟨⟨0, (g : G ⧸ A 0)⟩, hg⟩)
+      (Telescope.merge hA b hbA hstab) (f := x) hx
     exact ⟨g, hg.symm⟩
   mono_f := (Rep.mono_iff_injective _).2 <| by
     rw [injective_iff_map_eq_zero]
@@ -278,24 +233,17 @@ theorem telescopeComplex_shortExact : (telescopeComplex (k := k) hA b hbA).Short
     refine MonoidAlgebra.eq_zero_of_mapDomain_eq_self (Telescope.shift hA) (fun s => (s.1 : ℤ))
       (fun s => by simp [Telescope.shift]) ?_
     exact (sub_eq_zero.1 hv).symm
-  epi_g := (Rep.epi_iff_surjective _).2 <| by
-    refine MonoidAlgebra.mapDomainLinearMap_surjective fun y => ?_
-    obtain ⟨g, rfl⟩ := htrans y
-    exact ⟨⟨0, (g : G ⧸ A 0)⟩, rfl⟩
+  epi_g := (Rep.epi_iff_surjective _).2 <|
+    MonoidAlgebra.mapDomainLinearMap_surjective fun y =>
+      (htrans y).elim fun g hg => ⟨⟨0, (g : G ⧸ A 0)⟩, hg⟩
 
 variable (hfin : ∀ n, Finite (A n)) (hinv : ∀ n, IsUnit (Nat.card (A n) : k))
 
 include hfin hinv in
 private lemma telescope_projective : Projective (ofMulAction k G (Telescope A)) :=
   ofMulAction_projective
-    (fun s => by
-      obtain ⟨n, s⟩ := s
-      induction s using QuotientGroup.induction_on with
-      | H g => exact Finite.of_equiv _ (Telescope.stabilizerEquiv n g).symm)
-    (fun s => by
-      obtain ⟨n, s⟩ := s
-      induction s using QuotientGroup.induction_on with
-      | H g => rw [Nat.card_congr (Telescope.stabilizerEquiv n g)]; exact hinv n)
+    (fun s => (Telescope.nonempty_stabilizer_equiv s).elim fun e => (hfin s.1).of_equiv _ e.symm)
+    (fun s => (Telescope.nonempty_stabilizer_equiv s).elim fun e => Nat.card_congr e ▸ hinv s.1)
 
 include hA hbA htrans hstab hfin hinv in
 /-- **Projective dimension of a permutation representation with a locally finite stabiliser.** Let
