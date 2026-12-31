@@ -356,31 +356,17 @@ theorem bernoulli_null_lr_eProcess
       (hXbern θ i).measure_one,
       ← ENNReal.ofReal_add (sub_nonneg.mpr hq.2.le) hq.1.le, sub_add_cancel]
     exact ENNReal.ofReal_one
-  have hX1 : ∀ i, ((μ θ {ω | X i ω = 1}).toReal) = θ.val := by
-    intro i
-    have h := (hXbern θ i).measure_one
-    have hset : {ω | X i ω = 1} = X i ⁻¹' {1} := by
-      ext ω
-      simp
-    rw [hset, h, ENNReal.toReal_ofReal hq.1.le]
+  have hX1 (i : ℕ) : (μ θ).real {ω | X i ω = 1} = θ.val := by
+    change (μ θ (X i ⁻¹' {1})).toReal = θ.val
+    rw [(hXbern θ i).measure_one, ENNReal.toReal_ofReal hq.1.le]
   have hae : ∀ i, ∀ᵐ ω ∂(μ θ), X i ω = 0 ∨ X i ω = 1 := by
     intro i
+    have hm : MeasurableSet {ω | X i ω = 0 ∨ X i ω = 1} :=
+      ((hXstrong i).measurable (measurableSet_singleton 0)).union
+        ((hXstrong i).measurable (measurableSet_singleton 1))
     rw [ae_iff]
-    have hmeas : MeasurableSet {ω | X i ω = 0 ∨ X i ω = 1} := by
-      have h0 : MeasurableSet {ω | X i ω = 0} :=
-        (hXstrong i).measurable (measurableSet_singleton 0)
-      have h1 : MeasurableSet {ω | X i ω = 1} :=
-        (hXstrong i).measurable (measurableSet_singleton 1)
-      exact h0.union h1
-    have hcompl : μ θ {ω | X i ω = 0 ∨ X i ω = 1}ᶜ = 0 := by
-      rw [measure_compl hmeas (measure_ne_top _ _), hX01 i, measure_univ]
-      simp
-    have hset : {ω | ¬ (X i ω = 0 ∨ X i ω = 1)} =
-        {ω | X i ω = 0 ∨ X i ω = 1}ᶜ := by
-      ext ω
-      simp
-    rw [hset]
-    exact hcompl
+    change μ θ {ω | X i ω = 0 ∨ X i ω = 1}ᶜ = 0
+    rw [measure_compl hm (measure_ne_top _ _), hX01 i, measure_univ, tsub_self]
   have hnonneg : 0 ≤ bernoulliNullLR X p0 θ.val := by
     intro n ω
     unfold bernoulliNullLR
@@ -401,11 +387,35 @@ theorem bernoulli_null_lr_eProcess
     have hmeas : Measurable (fun x : ℕ => bernoulliLik p0 x / bernoulliLik θ.val x) :=
       Measurable.of_discrete
     exact (hmeas.comp hXi.measurable).stronglyMeasurable
-  have hint : ∀ n, Integrable (bernoulliNullLR X p0 θ.val n) (μ θ) := by
-    intro n
-    have h : Integrable (fun ω => bernoulliNullLR X p0 θ.val n ω) (μ θ) :=
-      integrable_bernoulliNullLR_prod hXstrong θ n
-    simpa using h
+  have hint : ∀ n, Integrable (bernoulliNullLR X p0 θ.val n) (μ θ) :=
+    integrable_bernoulliNullLR_prod hXstrong θ
+  -- Under `μ θ`, the likelihood ratio of each single observation is integrable with mean one.
+  let ratio (i : ℕ) (ω : Ω) := bernoulliLik p0 (X i ω) / bernoulliLik θ.val (X i ω)
+  have hratio (i : ℕ) : Integrable (ratio i) (μ θ) ∧ ∫ ω, ratio i ω ∂(μ θ) = 1 := by
+    have hs_meas : MeasurableSet {ω : Ω | X i ω = 1} :=
+      (hXstrong i).measurable (measurableSet_singleton 1)
+    set a : ℝ := p0 / θ.val with ha
+    set b : ℝ := (1 - p0) / (1 - θ.val) with hb
+    have hratio_eq : ratio i =ᵐ[μ θ] fun ω => {ω | X i ω = 1}.indicator (fun _ => a) ω
+        + {ω | X i ω = 1}ᶜ.indicator (fun _ => b) ω := by
+      filter_upwards [hae i] with ω hω
+      simp only [ratio, Set.indicator]
+      rcases hω with h | h
+      · simp [h, bernoulliLik, hb]
+      · simp [h, bernoulliLik, ha]
+    have h1 : Integrable ({ω | X i ω = 1}.indicator (fun _ : Ω => a)) (μ θ) :=
+      (integrableOn_const (C := a)).integrable_indicator hs_meas
+    have h2 : Integrable ({ω | X i ω = 1}ᶜ.indicator (fun _ : Ω => b)) (μ θ) :=
+      (integrableOn_const (C := b)).integrable_indicator hs_meas.compl
+    refine ⟨(h1.add h2).congr hratio_eq.symm, ?_⟩
+    rw [integral_congr_ae hratio_eq, integral_add h1 h2, integral_indicator_const a hs_meas,
+      integral_indicator_const b hs_meas.compl, probReal_compl_eq_one_sub hs_meas, hX1 i]
+    simp only [smul_eq_mul, ha, hb]
+    have hq0 : (0:ℝ) < θ.val := hq.1
+    have h1qne : (1:ℝ) - θ.val ≠ 0 := by linarith [hq.2]
+    have hqne : (θ.val:ℝ) ≠ 0 := ne_of_gt hq0
+    field_simp
+    ring
   have hmart_eq : ∀ n, (bernoulliNullLR X p0 θ.val n) =ᵐ[μ θ]
       (μ θ)[bernoulliNullLR X p0 θ.val (n+1) | (Filtration.natural X hXstrong) n] := by
     intro n
@@ -419,49 +429,9 @@ theorem bernoulli_null_lr_eProcess
     have hMmeas : StronglyMeasurable[F n] (M n) := by
       have := hadp n
       simpa [hM, hF] using this
-    have hmeasX : Measurable (X (n+1)) := (hXstrong (n+1)).measurable
-    have hs_meas : MeasurableSet {ω : Ω | X (n+1) ω = 1} := hmeasX (measurableSet_singleton 1)
-    set a : ℝ := p0 / θ.val with ha
-    set b : ℝ := (1 - p0) / (1 - θ.val) with hb
-    have hZ_eq : Z =ᵐ[μ θ] fun ω => {ω | X (n+1) ω = 1}.indicator (fun _ => a) ω
-        + {ω | X (n+1) ω = 1}ᶜ.indicator (fun _ => b) ω := by
-      filter_upwards [hae (n + 1)] with ω hω
-      simp only [hZ, Set.indicator]
-      rcases hω with h | h
-      · simp [h, bernoulliLik, hb]
-      · simp [h, bernoulliLik, ha]
-    have h1 : Integrable ({ω | X (n+1) ω = 1}.indicator (fun _ : Ω => a)) (μ θ) :=
-      (integrableOn_const (C := a)).integrable_indicator hs_meas
-    have h2 : Integrable ({ω | X (n+1) ω = 1}ᶜ.indicator (fun _ : Ω => b)) (μ θ) :=
-      (integrableOn_const (C := b)).integrable_indicator hs_meas.compl
-    have hZint : Integrable Z (μ θ) := (h1.add h2).congr hZ_eq.symm
-    have hZmean : ∫ ω, Z ω ∂(μ θ) = 1 := by
-      rw [integral_congr_ae hZ_eq, integral_add h1 h2, integral_indicator_const a hs_meas,
-        integral_indicator_const b hs_meas.compl]
-      simp only [smul_eq_mul]
-      have hq_real : (μ θ).real {ω | X (n+1) ω = 1} = θ.val := by
-        have := hX1 (n+1)
-        simp [Measure.real, this]
-      have hcompl : (μ θ).real {ω | X (n+1) ω = 1}ᶜ = 1 - θ.val := by
-        rw [probReal_compl_eq_one_sub hs_meas, hq_real]
-      rw [hq_real, hcompl]
-      simp only [ha, hb]
-      have hq0 : (0:ℝ) < θ.val := hq.1
-      have h1qne : (1:ℝ) - θ.val ≠ 0 := by linarith [hq.2]
-      have hqne : (θ.val:ℝ) ≠ 0 := ne_of_gt hq0
-      field_simp
-      ring
-    have hfg : Integrable (M n * Z) (μ θ) := by
-      have h : Integrable (bernoulliNullLR X p0 θ.val (n + 1)) (μ θ) :=
-        integrable_bernoulliNullLR_prod hXstrong θ (n + 1)
-      have heq2 : (bernoulliNullLR X p0 θ.val (n+1)) =ᵐ[μ θ] (M n * Z) := by
-        filter_upwards with ω
-        show bernoulliNullLR X p0 θ.val (n+1) ω = (M n * Z) ω
-        simp only [Pi.mul_apply, hM, hZ]
-        exact hsplit ω
-      have hMfold : bernoulliNullLR X p0 θ.val (n+1) = M (n+1) := by simp [hM]
-      rw [hMfold] at h heq2
-      exact h.congr heq2
+    obtain ⟨hZint, hZmean⟩ : Integrable Z (μ θ) ∧ ∫ ω, Z ω ∂(μ θ) = 1 := hratio (n + 1)
+    have hnext : M (n+1) = M n * Z := funext hsplit
+    have hfg : Integrable (M n * Z) (μ θ) := hnext ▸ hint (n + 1)
     have hpull : (μ θ)[M n * Z | F n] =ᵐ[μ θ] M n * (μ θ)[Z | F n] :=
       condExp_mul_of_stronglyMeasurable_left (m := F n) (μ := μ θ) (f := M n) (g := Z)
         hMmeas hfg hZint
@@ -498,74 +468,17 @@ theorem bernoulli_null_lr_eProcess
       simpa using this
     have hcondZ1 : (μ θ)[Z | F n] =ᵐ[μ θ] fun _ => (1:ℝ) := by
       simpa [hZmean] using hcondZ
-    have hMnext_cond : (μ θ)[M (n+1) | F n] =ᵐ[μ θ] (μ θ)[M n * Z | F n] := by
-      apply condExp_congr_ae
-      filter_upwards with ω
-      show M (n+1) ω = (M n * Z) ω
-      simp only [Pi.mul_apply]
-      exact hsplit ω
-    have hfinal : (μ θ)[M (n+1) | F n] =ᵐ[μ θ] M n := by
-      calc (μ θ)[M (n+1) | F n] =ᵐ[μ θ] (μ θ)[M n * Z | F n] := hMnext_cond
-        _ =ᵐ[μ θ] M n * (μ θ)[Z | F n] := hpull
-        _ =ᵐ[μ θ] M n * 1 := by
-              have hmul : M n * (μ θ)[Z | F n] =ᵐ[μ θ] M n * 1 := by
-                filter_upwards [hcondZ1] with ω hω
-                show (M n * (μ θ)[Z | F n]) ω = (M n * 1) ω
-                simp only [Pi.mul_apply, Pi.one_apply, hω]
-              exact hmul
-        _ =ᵐ[μ θ] M n := by
-              filter_upwards with ω
-              show (M n * 1) ω = M n ω
-              simp
-    have hfinal_symm : M n =ᵐ[μ θ] (μ θ)[M (n+1) | F n] := hfinal.symm
-    simpa [hM, hF] using hfinal_symm
+    change M n =ᵐ[μ θ] (μ θ)[M (n+1) | F n]
+    rw [hnext]
+    refine (hpull.trans ?_).symm
+    filter_upwards [hcondZ1] with ω hω
+    simp only [Pi.mul_apply, hω, mul_one]
   have hmart : Martingale (bernoulliNullLR X p0 θ.val) (Filtration.natural X hXstrong) (μ θ) :=
     martingale_nat hadp hint hmart_eq
   have hsup : Supermartingale (bernoulliNullLR X p0 θ.val) (Filtration.natural X hXstrong) (μ θ) :=
     hmart.supermartingale
-  have hmean : ∫ ω, bernoulliNullLR X p0 θ.val 0 ω ∂(μ θ) = 1 := by
-    have hM0_eq : (bernoulliNullLR X p0 θ.val 0)
-        = fun ω => bernoulliLik p0 (X 0 ω) / bernoulliLik θ.val (X 0 ω) := by
-      funext ω
-      unfold bernoulliNullLR
-      simp
-    have hmeasX0 : Measurable (X 0) := (hXstrong 0).measurable
-    have hs_meas0 : MeasurableSet {ω : Ω | X 0 ω = 1} := hmeasX0 (measurableSet_singleton 1)
-    set a0 : ℝ := p0 / θ.val with ha0
-    set b0 : ℝ := (1 - p0) / (1 - θ.val) with hb0
-    have hZ0_eq : (fun ω => bernoulliLik p0 (X 0 ω) / bernoulliLik θ.val (X 0 ω))
-        =ᵐ[μ θ] fun ω => {ω | X 0 ω = 1}.indicator (fun _ => a0) ω
-          + {ω | X 0 ω = 1}ᶜ.indicator (fun _ => b0) ω := by
-      filter_upwards [hae 0] with ω hω
-      simp only [Set.indicator]
-      rcases hω with h | h
-      · simp [h, bernoulliLik, hb0]
-      · simp [h, bernoulliLik, ha0]
-    have h10 : Integrable ({ω | X 0 ω = 1}.indicator (fun _ : Ω => a0)) (μ θ) :=
-      (integrableOn_const (C := a0)).integrable_indicator hs_meas0
-    have h20 : Integrable ({ω | X 0 ω = 1}ᶜ.indicator (fun _ : Ω => b0)) (μ θ) :=
-      (integrableOn_const (C := b0)).integrable_indicator hs_meas0.compl
-    have hZ0mean : ∫ ω, (bernoulliLik p0 (X 0 ω) / bernoulliLik θ.val (X 0 ω)) ∂(μ θ) = 1 := by
-      rw [integral_congr_ae hZ0_eq, integral_add h10 h20, integral_indicator_const a0 hs_meas0,
-        integral_indicator_const b0 hs_meas0.compl]
-      simp only [smul_eq_mul]
-      have hq_real : (μ θ).real {ω | X 0 ω = 1} = θ.val := by
-        have := hX1 0
-        simp [Measure.real, this]
-      have hcompl : (μ θ).real {ω | X 0 ω = 1}ᶜ = 1 - θ.val := by
-        rw [probReal_compl_eq_one_sub hs_meas0, hq_real]
-      rw [hq_real, hcompl]
-      simp only [ha0, hb0]
-      have hq0 : (0:ℝ) < θ.val := hq.1
-      have h1qne : (1:ℝ) - θ.val ≠ 0 := by linarith [hq.2]
-      have hqne : (θ.val:ℝ) ≠ 0 := ne_of_gt hq0
-      field_simp
-      ring
-    calc ∫ ω, bernoulliNullLR X p0 θ.val 0 ω ∂(μ θ)
-        = ∫ ω, (bernoulliLik p0 (X 0 ω) / bernoulliLik θ.val (X 0 ω)) ∂(μ θ) := by
-          simp only [hM0_eq]
-      _ = 1 := hZ0mean
-  exact ⟨hsup, hnonneg, hmean⟩
+  refine ⟨hsup, hnonneg, ?_⟩
+  simpa [bernoulliNullLR, ratio] using (hratio 0).2
 
 /-- **Explicit Bernoulli anytime-valid confidence sequence.** Fix a reference `p0 ∈ (0,1)` and
 `0 < α < 1`, and for `θ' ∈ (0,1)` let
