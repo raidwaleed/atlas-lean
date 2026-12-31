@@ -9,6 +9,7 @@
 - [The Kudla homomorphism](kudla-homomorphism.md)
 - [The kernel of the Kudla homomorphism has order two](kernel-of-the-kudla-homomorphism.md)
 - [Occurrence of a representation in an enhanced oscillator representation](occurrence-in-enhanced-oscillator-representations.md)
+- [Evaluation at zero on the hyperbolic oscillator representation](hyperbolic-plane-evaluation.md)
 - [Occurrence in the stable range and Kudla's persistence principle](stable-range-occurrence-and-persistence.md)
 - [First occurrence index of a representation in a Witt tower](first-occurrence-index.md)
 - [Anti-split Witt tower](anti-split-witt-tower.md)
