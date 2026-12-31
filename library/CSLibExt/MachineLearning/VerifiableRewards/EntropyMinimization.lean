@@ -97,46 +97,16 @@ private lemma gain_ge (θ : Y → ℝ) {a : Y} (ha : ∀ y, θ y ≤ θ a) (b : 
     softmax θ a * softmax θ b * (θ a - θ b) ≤
       softmax θ a * (log (softmax θ a) + ∑ y, negMulLog (softmax θ y)) -
         softmax θ b * (log (softmax θ b) + ∑ y, negMulLog (softmax θ y)) := by
-  have hlog : ∀ y, log (softmax θ a) - log (softmax θ y) = θ a - θ y := by
-    intro y
-    rw [log_softmax, log_softmax]
-    ring
-  set H := ∑ y, negMulLog (softmax θ y) with hHdef
-  set p := softmax θ a
-  set x := softmax θ b
-  have hp : 0 < p := softmax_pos θ a
-  have hx : 0 < x := softmax_pos θ b
-  have hx1 : x ≤ 1 := softmax_le_one θ b
-  have hxp : x ≤ p := softmax_le_softmax (ha b)
-  have hg : 0 ≤ θ a - θ b := sub_nonneg.2 (ha b)
-  -- `H + log p` is the mean of `log p - log π(y)`, whose terms are nonnegative
-  have hH : x * (θ a - θ b) ≤ H + log p := by
-    have e : H + log p = ∑ y, softmax θ y * (θ a - θ y) := by
-      have h1 : ∑ y, softmax θ y * (log p - log (softmax θ y)) =
-          log p * ∑ y, softmax θ y + H := by
-        rw [hHdef, mul_sum, ← sum_add_distrib]
-        refine sum_congr rfl fun y _ => ?_
-        rw [negMulLog]
-        ring
-      rw [sum_softmax, mul_one] at h1
-      have h2 : ∑ y, softmax θ y * (θ a - θ y) =
-          ∑ y, softmax θ y * (log p - log (softmax θ y)) :=
-        sum_congr rfl fun y _ => by rw [hlog y]
-      rw [h2, h1]
-      ring
-    rw [e]
-    exact single_le_sum (f := fun y => softmax θ y * (θ a - θ y))
-      (fun y _ => mul_nonneg (softmax_pos θ y).le (sub_nonneg.2 (ha y))) (mem_univ b)
-  rw [← hlog b] at hg hH ⊢
-  rcases lt_or_ge 0 (log x + H) with hpos | hneg
-  · have h1 : 0 ≤ (p - x) * (log x + H) := mul_nonneg (by linarith) hpos.le
-    have h2 : p * x * (log p - log x) ≤ p * (log p - log x) := by
-      have := mul_nonneg hp.le hg
-      nlinarith
-    nlinarith
-  · have h1 : x * (log x + H) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hx.le hneg
-    have h2 : p * (x * (log p - log x)) ≤ p * (H + log p) := mul_le_mul_of_nonneg_left hH hp.le
-    nlinarith
+  -- the mean logit under `softmax θ` is at most the largest logit
+  have hmean : ∑ y, softmax θ y * θ y ≤ θ a := by
+    calc ∑ y, softmax θ y * θ y ≤ ∑ y, softmax θ y * θ a :=
+          sum_le_sum fun y _ => mul_le_mul_of_nonneg_left (ha y) (softmax_pos θ y).le
+      _ = θ a := by rw [← sum_mul, sum_softmax, one_mul]
+  have h1 := mul_nonneg (sub_nonneg.2 (softmax_le_softmax (ha b))) (sub_nonneg.2 hmean)
+  have h2 := mul_nonneg (sub_nonneg.2 (softmax_le_one θ a))
+    (mul_nonneg (softmax_pos θ b).le (sub_nonneg.2 (ha b)))
+  rw [log_softmax, log_softmax, sum_negMulLog_softmax]
+  linear_combination h1 + h2
 
 /-- **On a nonempty finite set of answers, exact gradient descent on the entropy in the softmax
 logits with a fixed step $\eta \ge 0$ keeps a most likely answer most likely and never decreases its
@@ -204,24 +174,16 @@ theorem tendsto_most_likely_answer {η : ℝ} (hη : 0 < η) (θ : ℕ → Y →
     Tendsto (fun t => softmax (θ t) a) atTop (𝓝 1) := by
   classical
   have hηle := hη.le
-  obtain ⟨hgap, hmax, hmono⟩ := most_likely_answer_locks_in hηle θ hθ (a := a) fun b => by
+  have h0 : ∀ b, θ 0 b ≤ θ 0 a := by
+    intro b
     rcases eq_or_ne b a with rfl | hb
     · exact le_rfl
     · exact (ha b hb).le
+  obtain ⟨hgap, hmax, hmono⟩ := most_likely_answer_locks_in hηle θ hθ h0
   -- the gaps never shrink
-  have hgap0 : ∀ t b, θ 0 a - θ 0 b ≤ θ t a - θ t b := by
-    intro t b
-    induction t with
-    | zero => exact le_rfl
-    | succ t ih => exact ih.trans (hgap t b)
-  have hmaxθ : ∀ t b, θ t b ≤ θ t a := by
-    intro t b
-    have h1 := hgap0 t b
-    have h0 : θ 0 b ≤ θ 0 a := by
-      rcases eq_or_ne b a with rfl | hb
-      · exact le_rfl
-      · exact (ha b hb).le
-    linarith
+  have hgap0 : ∀ t b, θ 0 a - θ 0 b ≤ θ t a - θ t b := fun t b =>
+    monotone_nat_of_le_succ (f := fun s => θ s a - θ s b) (fun s => hgap s b) t.zero_le
+  have hmaxθ : ∀ t b, θ t b ≤ θ t a := fun t b => by linarith [hgap0 t b, h0 b]
   -- a positive lower bound on the gaps at the start
   obtain ⟨γ, hγ, hγle⟩ : ∃ γ > 0, ∀ b, b ≠ a → γ ≤ θ 0 a - θ 0 b := by
     by_cases hs : (univ.erase a).Nonempty
@@ -252,21 +214,16 @@ theorem tendsto_most_likely_answer {η : ℝ} (hη : 0 < η) (θ : ℕ → Y →
     -- at every step some other answer has probability at least `ε / n`
     have hpig : ∀ t, ∃ b, b ≠ a ∧ ε / n ≤ softmax (θ t) b := by
       intro t
-      by_contra hno
-      push Not at hno
-      have h1 : ∑ y ∈ univ.erase a, softmax (θ t) y ≤ ∑ _y ∈ univ.erase a, ε / n :=
-        sum_le_sum fun y hy => (hno y (ne_of_mem_erase hy)).le
-      rw [sum_const, card_erase_of_mem (mem_univ a), card_univ, nsmul_eq_mul] at h1
-      have h2 := add_sum_erase univ (softmax (θ t)) (mem_univ a)
-      rw [sum_softmax] at h2
-      have h3 : ((Fintype.card Y - 1 : ℕ) : ℝ) * (ε / n) ≤ ε := by
-        have : ((Fintype.card Y - 1 : ℕ) : ℝ) ≤ n := by
-          rw [hn]
-          exact_mod_cast Nat.sub_le _ _
-        calc ((Fintype.card Y - 1 : ℕ) : ℝ) * (ε / n) ≤ n * (ε / n) := by gcongr
-          _ = ε := by field_simp
-      have := hne t
-      linarith
+      have h1 : ∑ _y ∈ univ.erase a, ε / n < ∑ y ∈ univ.erase a, softmax (θ t) y := by
+        calc ∑ _y ∈ univ.erase a, ε / n ≤ ∑ _y : Y, ε / n :=
+              sum_le_sum_of_subset_of_nonneg (erase_subset _ _) fun _ _ _ => by positivity
+          _ = ε := by
+              rw [sum_const, card_univ, nsmul_eq_mul, ← hn]
+              field_simp
+          _ < 1 - softmax (θ t) a := by linarith [hne t]
+          _ = _ := by rw [sum_erase_eq_sub (mem_univ a), sum_softmax]
+      obtain ⟨b, hb, hlt⟩ := exists_lt_of_sum_lt h1
+      exact ⟨b, ne_of_mem_erase hb, hlt.le⟩
     -- the potential: the sum of the gaps, each capped at `C + δ`
     have hstep : ∀ t, ∑ y, min (θ t a - θ t y) (C + δ) + δ ≤
         ∑ y, min (θ (t + 1) a - θ (t + 1) y) (C + δ) := by
@@ -285,11 +242,9 @@ theorem tendsto_most_likely_answer {η : ℝ} (hη : 0 < η) (θ : ℕ → Y →
       have hinc : θ t a - θ t b + δ ≤ θ (t + 1) a - θ (t + 1) b := by
         have h := gain_ge (θ t) (hmaxθ t) b
         have hlow : 1 / n * (ε / n) * γ ≤
-            softmax (θ t) a * softmax (θ t) b * (θ t a - θ t b) := by
-          have h1 := hγle b hba
-          have h2 := hgap0 t b
-          exact mul_le_mul (mul_le_mul (hpn t) hb (by positivity) (softmax_pos _ _).le)
-            (by linarith) hγ.le
+            softmax (θ t) a * softmax (θ t) b * (θ t a - θ t b) :=
+          mul_le_mul (mul_le_mul (hpn t) hb (by positivity) (softmax_pos _ _).le)
+            ((hγle b hba).trans (hgap0 t b)) hγ.le
             (mul_nonneg (softmax_pos _ _).le (softmax_pos _ _).le)
         have h4 := mul_le_mul_of_nonneg_left (hlow.trans h) hηle
         rw [hθ, hθ, hδdef]
@@ -303,26 +258,18 @@ theorem tendsto_most_likely_answer {η : ℝ} (hη : 0 < η) (θ : ℕ → Y →
         ← add_sum_erase _ (fun y => min (θ (t + 1) a - θ (t + 1) y) (C + δ)) (mem_univ b)]
       have := sum_le_sum fun y (_ : y ∈ univ.erase b) => hle y
       linarith
-    have hlow : ∀ t : ℕ, ∑ y, min (θ 0 a - θ 0 y) (C + δ) + t * δ ≤
-        ∑ y, min (θ t a - θ t y) (C + δ) := by
-      intro t
-      induction t with
-      | zero => simp
-      | succ t ih =>
-        have := hstep t
+    -- it grows by at least `δ` at every step, but it is at most `n * (C + δ)`
+    have hlow : Monotone fun t : ℕ => ∑ y, min (θ t a - θ t y) (C + δ) - t * δ :=
+      monotone_nat_of_le_succ fun t => by
         push_cast
-        linarith
-    have hΨ0 : 0 ≤ ∑ y, min (θ 0 a - θ 0 y) (C + δ) :=
-      sum_nonneg fun y _ => le_min (sub_nonneg.2 (hmaxθ 0 y)) (by linarith)
-    have hup : ∀ t, ∑ y, min (θ t a - θ t y) (C + δ) ≤ n * (C + δ) := by
-      intro t
-      calc ∑ y, min (θ t a - θ t y) (C + δ) ≤ ∑ _y : Y, (C + δ) :=
-            sum_le_sum fun y _ => min_le_right _ _
-        _ = n * (C + δ) := by rw [sum_const, card_univ, nsmul_eq_mul]
-    obtain ⟨t, ht⟩ := exists_nat_gt (n * (C + δ) / δ)
+        linarith [hstep t]
+    obtain ⟨t, ht⟩ := exists_nat_gt ((n * (C + δ) - ∑ y, min (θ 0 a - θ 0 y) (C + δ)) / δ)
     rw [div_lt_iff₀ hδ] at ht
-    have := hlow t
-    have := hup t
+    have h1 := hlow t.zero_le
+    have h2 : ∑ y, min (θ t a - θ t y) (C + δ) ≤ ∑ _y : Y, (C + δ) :=
+      sum_le_sum fun y _ => min_le_right _ _
+    rw [sum_const, card_univ, nsmul_eq_mul] at h2
+    simp only [Nat.cast_zero] at h1
     linarith
   rw [tendsto_order]
   refine ⟨fun c hc => ?_, fun c hc => Eventually.of_forall fun t =>
