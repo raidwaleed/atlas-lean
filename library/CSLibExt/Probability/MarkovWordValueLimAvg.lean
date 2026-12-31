@@ -82,11 +82,7 @@ private theorem nonempty_infiniteRun_iff (w : ℕ → α) :
         {s : ℕ → Q | ∀ i < n, s (i + 1) ∈ A.step (s i) (w i)})
       refine IsClosed.inter ?_ ?_
       · exact (isClosed_discrete A.start).preimage (continuous_apply (A := fun _ : ℕ => Q) 0)
-      · have hset : {s : ℕ → Q | ∀ i < n, s (i + 1) ∈ A.step (s i) (w i)} =
-            ⋂ i, ⋂ (_ : i < n), {s : ℕ → Q | s (i + 1) ∈ A.step (s i) (w i)} := by
-          ext s
-          simp
-        rw [hset]
+      · simp only [Set.ofPred_forall]
         refine isClosed_iInter fun i => isClosed_iInter fun _ => ?_
         exact (isClosed_discrete {p : Q × Q | p.2 ∈ A.step p.1 (w i)}).preimage
           ((continuous_apply (A := fun _ : ℕ => Q) i).prodMk
@@ -131,11 +127,8 @@ weighted automata evaluated over Markov chains* (Section 2)][michaliszyn2020nond
 where words without runs have the value $\infty$. -/
 theorem measurableSet_nonempty_infiniteRun :
     MeasurableSet {w : ℕ → α | Nonempty (A.InfiniteRun w)} := by
-  have : {w : ℕ → α | Nonempty (A.InfiniteRun w)} = ⋂ n, {w | A.HasRunPrefix w n} := by
-    ext w
-    simp only [Set.mem_ofPred_eq, Set.mem_iInter, A.nonempty_infiniteRun_iff]
-  rw [this]
-  exact MeasurableSet.iInter fun n => A.measurableSet_hasRunPrefix n
+  simp only [A.nonempty_infiniteRun_iff, Set.ofPred_forall]
+  exact MeasurableSet.iInter A.measurableSet_hasRunPrefix
 
 end WeightedNFA
 
@@ -149,58 +142,31 @@ theorem limAvg_expectation_eq_top_iff (A : WeightedNFA α Q) (M : MarkovSource �
     signedMean M.wordLaw.completion A.limAvgValue = ⊤ ↔
       0 < M.wordLaw {w | ¬ Nonempty (A.InfiniteRun w)} := by
   obtain ⟨lo, hi, hb⟩ := A.exists_weight_bounds
-  have hμ : M.wordLaw.completion Set.univ = 1 := by
-    change M.wordLaw Set.univ = 1
-    simp
-  have hneg : (∫⁻ w, (-(A.limAvgValue w)).toENNReal ∂M.wordLaw.completion) < ⊤ := by
-    calc (∫⁻ w, (-(A.limAvgValue w)).toENNReal ∂M.wordLaw.completion)
-        ≤ ∫⁻ _, ((-(lo : ℝ) : ℝ) : EReal).toENNReal ∂M.wordLaw.completion :=
-          lintegral_mono fun w => EReal.toENNReal_le_toENNReal <| by
-            rw [EReal.coe_neg, EReal.neg_le_neg_iff]
-            exact A.le_limAvgValue lo hi hb w
-      _ = ENNReal.ofReal (-(lo : ℝ)) := by
-          rw [lintegral_const, hμ, mul_one, EReal.real_coe_toENNReal]
-      _ < ⊤ := ENNReal.ofReal_lt_top
-  unfold signedMean
   constructor
   · intro h
-    by_contra hpos
-    have hN0 : M.wordLaw {w | ¬ Nonempty (A.InfiniteRun w)} = 0 :=
-      le_antisymm (not_lt.mp hpos) zero_le
-    have hae : ∀ᵐ w ∂M.wordLaw, Nonempty (A.InfiniteRun w) := by
-      rw [ae_iff]
-      exact hN0
-    have hlt : (∫⁻ w, (A.limAvgValue w).toENNReal ∂M.wordLaw.completion) < ⊤ := by
-      calc (∫⁻ w, (A.limAvgValue w).toENNReal ∂M.wordLaw.completion)
-          ≤ ∫⁻ _, (((hi : ℝ)) : EReal).toENNReal ∂M.wordLaw.completion :=
-            lintegral_mono_ae (hae.mono fun w ⟨r⟩ =>
-              EReal.toENNReal_le_toENNReal (A.limAvgValue_le lo hi hb w r))
-        _ = ENNReal.ofReal hi := by rw [lintegral_const, hμ, mul_one, EReal.real_coe_toENNReal]
-        _ < ⊤ := ENNReal.ofReal_lt_top
-    have hle : ((∫⁻ w, (A.limAvgValue w).toENNReal ∂M.wordLaw.completion : ℝ≥0∞) : EReal) -
-        ((∫⁻ w, (-(A.limAvgValue w)).toENNReal ∂M.wordLaw.completion : ℝ≥0∞) : EReal) ≤
-        ((∫⁻ w, (A.limAvgValue w).toENNReal ∂M.wordLaw.completion : ℝ≥0∞) : EReal) := by
-      rw [sub_eq_add_neg]
-      exact add_le_of_nonpos_right
-        ((EReal.neg_le_neg_iff.mpr (EReal.coe_ennreal_nonneg _)).trans_eq neg_zero)
-    rw [h, top_le_iff, EReal.coe_ennreal_eq_top_iff] at hle
-    exact hlt.ne hle
+    by_contra hz
+    have hae : ∀ᵐ w ∂M.wordLaw, Nonempty (A.InfiniteRun w) :=
+      ae_iff.mpr (le_antisymm (not_lt.mp hz) zero_le)
+    have hle := (limAvg_expectation_mem_Icc A M lo hi hb hae).2
+    rw [h, top_le_iff] at hle
+    exact EReal.coe_ne_top _ hle
   · intro hpos
-    have hNm : MeasurableSet {w : ℕ → α | ¬ Nonempty (A.InfiniteRun w)} :=
-      A.measurableSet_nonempty_infiniteRun.compl
+    have : IsProbabilityMeasure M.wordLaw.completion := ⟨show M.wordLaw Set.univ = 1 by simp⟩
+    have hneg : (∫⁻ w, (-(A.limAvgValue w)).toENNReal ∂M.wordLaw.completion) < ⊤ := by
+      refine lt_of_le_of_lt (lintegral_mono (g := fun _ => ((-(lo : ℝ) : ℝ) : EReal).toENNReal)
+        fun w => EReal.toENNReal_le_toENNReal ?_) ?_
+      · rw [EReal.coe_neg, EReal.neg_le_neg_iff]
+        exact A.le_limAvgValue lo hi hb w
+      · simp
     let N : Set (NullMeasurableSpace (ℕ → α) M.wordLaw) := {w | ¬ Nonempty (A.InfiniteRun w)}
-    have hN : MeasurableSet N := hNm.nullMeasurableSet
-    have hμN : M.wordLaw.completion N = M.wordLaw {w | ¬ Nonempty (A.InfiniteRun w)} := rfl
+    have hN : MeasurableSet N := A.measurableSet_nonempty_infiniteRun.compl.nullMeasurableSet
     have htop : (∫⁻ w, (A.limAvgValue w).toENNReal ∂M.wordLaw.completion) = ⊤ := by
-      refine eq_top_iff.mpr ?_
-      calc (⊤ : ℝ≥0∞) = ∫⁻ w, N.indicator (fun _ => ⊤) w ∂M.wordLaw.completion := by
-            rw [lintegral_indicator_const hN, hμN]
-            exact (ENNReal.top_mul hpos.ne').symm
-        _ ≤ _ := lintegral_mono fun w => by
-            by_cases hw : w ∈ N
-            · rw [Set.indicator_of_mem hw, (A.limAvgValue_eq_top_iff w).mpr hw, EReal.toENNReal_top]
-            · rw [Set.indicator_of_notMem hw]
-              exact zero_le
+      apply eq_top_iff.mpr
+      rw [← ENNReal.top_mul (show M.wordLaw.completion N ≠ 0 from hpos.ne'),
+        ← lintegral_indicator_const hN]
+      exact lintegral_mono (Set.indicator_le fun w hw => by
+        rw [(A.limAvgValue_eq_top_iff w).mpr hw, EReal.toENNReal_top])
+    unfold signedMean
     rw [htop, EReal.coe_ennreal_top]
     exact EReal.top_sub (EReal.coe_ennreal_eq_top_iff.not.mpr hneg.ne)
 
