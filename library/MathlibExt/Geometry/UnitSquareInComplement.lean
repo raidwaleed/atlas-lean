@@ -10,12 +10,10 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Complex.Basic
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Tauto
 
 /-!
 # Unit squares in the complement of unit-distance-free sets (Erdős Problem 214)
@@ -64,13 +62,12 @@ private abbrev Linked (a b : Site) := UnitStep (b - a) ∧ ∃ s : Bool,
 private theorem flip {P} (h : Rules P) {p a b} (hp : P p) (hab : Linked a b) :
     P (p + a) ↔ ¬ P (p + b) := by
   obtain ⟨he, s, ha, hb⟩ := hab
-  have heq : p + a + (b - a) = p + b := by abel
-  have hn := h.apart (p + a) (b - a) he
-  have hh := h.hit (p + a) (b - a) s he
-  rw [heq] at hn hh
+  have hn := h.apart (p + a) _ he
+  have hh := h.hit (p + a) _ s he
+  rw [add_add_sub_cancel] at hn hh
   rw [add_assoc p a, add_assoc p b] at hh
-  exact ⟨hn, fun hb' => hh.resolve_right (fun h' => h'.elim hb'
-    (fun h'' => h''.elim (h.apart _ _ ha hp) (h.apart _ _ hb hp)))⟩
+  simp only [h.apart _ _ ha hp, h.apart _ _ hb hp, or_false] at hh
+  exact ⟨hn, hh.resolve_right⟩
 
 -- The two alternating hexagons on each shell are the images of the six lattice units.
 private def arm (outer parity : Bool) (x : Tri) : Site :=
@@ -94,41 +91,23 @@ private abbrev Phase (P : Site → Prop) (p : Site) (s b : Bool) :=
 private theorem phases {P} (h : Rules P) {p} (hp : P p) (s : Bool) :
     (∃ b, Phase P p s b) ∧ (Phase P p s false → ¬ Phase P p s true) ∧
     ∀ b i, P (p + arm s b (dir i)) ↔ P (p + arm s b (dir 0)) := by
-  classical
-  let A i := P (p + arm s false (dir i))
-  let B i := P (p + arm s true (dir i))
-  have h₁ (i) : A i ↔ ¬ B i := flip h hp (links s i).1
-  have h₂ (i) : A i ↔ ¬ B (i + 1) := flip h hp (links s i).2
-  have ha (i : Fin 6) : A i ↔ A 0 := by
+  have paired (i) := flip h hp (links s i).1
+  refine ⟨?_, fun hf ht => (paired 0).mp hf.2 ht.2, ?_⟩
+  · rcases or_iff_not_imp_right.mpr (paired 0).mpr with hf | ht
+    · exact ⟨false, hp, hf⟩
+    · exact ⟨true, hp, ht⟩
+  · intro b i
     induction i using Fin.induction with
     | zero => rfl
     | succ j ih =>
-      have hj : j.castSucc + 1 = j.succ := by
-        apply Fin.ext
-        exact Nat.mod_eq_of_lt (by omega : (j : ℕ) + 1 < 6)
-      exact ((hj ▸ h₂ j.castSucc).trans (h₁ j.succ).symm).symm.trans ih
-  refine ⟨?_, fun hf ht => (h₁ 0).mp hf.2 ht.2, ?_⟩
-  · by_cases hb : B 0
-    · exact ⟨true, hp, hb⟩
-    · exact ⟨false, hp, (h₁ 0).mpr hb⟩
-  · intro b i
-    cases b
-    · exact ha i
-    · have hi := h₁ i
-      have hz := h₁ 0
-      have hai := ha i
-      change B i ↔ B 0
-      tauto
+      have next := flip h hp (links s j.castSucc).2
+      rw [show j.castSucc + 1 = j.succ from Fin.ext (Nat.mod_eq_of_lt j.succ.isLt)] at next
+      cases b
+      · exact ((paired j.succ).trans next.symm).trans ih
+      · exact (not_iff_not.mp (next.symm.trans (paired j.castSucc))).trans ih
 
 private theorem arm_add (s b : Bool) (x y : Tri) : arm s b (x + y) = arm s b x + arm s b y := by
   cases s <;> cases b <;> ext <;> simp [arm, turn] <;> omega
-
-private theorem int_steps {F : ℤ → Prop} (hz : F 0) (hp : ∀ n, F n → F (n + 1))
-    (hm : ∀ n, F n → F (n - 1)) (n : ℤ) : F n := by
-  induction n using Int.induction_on with
-  | zero => exact hz
-  | succ n ih => exact hp _ ih
-  | pred n ih => simpa using hm _ ih
 
 -- A red neighbor sees the starting point as its opposite neighbor, so keeps the same phase.
 private theorem travel {P} (h : Rules P) {p s b} (hp : Phase P p s b) (x : Tri) :
@@ -138,29 +117,23 @@ private theorem travel {P} (h : Rules P) {p s b} (hp : Phase P p s b) (x : Tri) 
     let z := p + arm s b t
     have hz : P (z + arm s b (dir j)) := ((phases h ht.1 s).2.2 b j).mpr ht.2
     have opp : ∀ (s b : Bool) (j : Fin 6), arm s b (dir (j + 3)) = -arm s b (dir j) := by decide
-    have back : P (z + arm s b (dir j) + arm s b (dir (j + 3))) := by
-      simpa only [opp, add_neg_cancel_right] using ht.1
     change Phase P (p + arm s b (t + dir j)) s b
     rw [arm_add, ← add_assoc]
-    exact ⟨hz, ((phases h hz s).2.2 b (j + 3)).mp back⟩
+    refine ⟨hz, ((phases h hz s).2.2 b (j + 3)).mp ?_⟩
+    simpa only [opp, add_neg_cancel_right] using ht.1
   have hzero : F (0, 0) := by
     have hz : arm s b (0, 0) = 0 := by cases s <;> cases b <;> decide
     simpa only [F, hz, add_zero] using hp
-  have horiz (m : ℤ) : F (m, 0) := by
-    apply int_steps (F := fun n => F (n, 0)) hzero _ _ m
-    · intro n hn
-      exact step _ hn 0
-    · intro n hn
-      convert step _ hn 3 using 1
-      simp [dir, sub_eq_add_neg]
   obtain ⟨m, n⟩ := x
-  apply int_steps (F := fun k => F (m, k)) (horiz m) _ _ n
-  · intro k hk
-    convert step _ hk 4 using 1
-    simp [dir]
-  · intro k hk
-    convert step _ hk 1 using 1
-    simp [dir, sub_eq_add_neg]
+  change F (m, n)
+  induction n with
+  | succ k ih => simpa [dir] using step _ ih 4
+  | pred k ih => simpa [dir, sub_eq_add_neg] using step _ ih 1
+  | zero =>
+    induction m with
+    | zero => exact hzero
+    | succ k ih => exact step _ ih 0
+    | pred k ih => simpa [dir, sub_eq_add_neg] using step _ ih 3
 
 -- The two inner slopes differ by one, so their lattice cosets through any two sites intersect.
 private theorem cross (b : Bool) (q : Site) : ∃ x y : Tri,
@@ -184,19 +157,18 @@ private theorem six_red {P} (h : Rules P) (h0 : P 0) : P ((6, 0), 0) := by
   let q := arm true a x
   have hq : P q := by simpa [q] using (travel h ha x).1
   obtain ⟨c, hc⟩ := (phases h hq false).1
-  have hcb : c = b := by
-    by_contra hne
-    have hc' : c = !b := by cases b <;> cases c <;> simp_all
-    subst c
-    obtain ⟨u, v, huv⟩ := cross b q
-    have h₁ : Phase P (arm false b u) false b := by simpa using travel h hb u
-    rw [huv] at h₁
-    have h₂ := travel h hc v
-    have hn := (phases h h₁.1 false).2.1
-    cases b <;> first | exact hn h₁ h₂ | exact hn h₂ h₁
-  subst c
-  rw [← hxy]
-  exact (travel h hc y).1
+  obtain rfl | hne := eq_or_ne c b
+  · rw [← hxy]
+    exact (travel h hc y).1
+  rw [Bool.eq_not_of_ne hne] at hc
+  obtain ⟨u, v, huv⟩ := cross b q
+  have h₁ := travel h hb u
+  rw [zero_add, huv] at h₁
+  have h₂ := travel h hc v
+  have hn := (phases h h₁.1 false).2.1
+  cases b
+  · exact (hn h₁ h₂).elim
+  · exact (hn h₂ h₁).elim
 
 open Complex
 
@@ -248,13 +220,11 @@ private theorem impossible {R} (he : Avoids R) (hs : Hits R) : False := by
     constructor <;> apply (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp <;>
       rw [Complex.sq_norm, Complex.normSq_apply] <;> dsimp [u, v] <;>
       nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 143)]
-  have hd : z + 6 * v = z + 6 * u + 1 := by
-    apply Complex.ext <;> norm_num [u, v, Complex.add_re, Complex.add_im, Complex.mul_re,
-      Complex.mul_im]
-    ring
-  have hv := six_translate he hs z v hz norms.2
-  rw [hd] at hv
-  exact he _ 1 (by simp) (six_translate he hs z u hz norms.1) hv
+  apply he _ 1 (by simp) (six_translate he hs z u hz norms.1)
+  convert six_translate he hs z v hz norms.2 using 1
+  apply Complex.ext <;> norm_num [u, v, Complex.add_re, Complex.add_im, Complex.mul_re,
+    Complex.mul_im]
+  ring
 
 /--
 Resolved true: Juhász proved that the complement of a set with no two points at distance `1`
