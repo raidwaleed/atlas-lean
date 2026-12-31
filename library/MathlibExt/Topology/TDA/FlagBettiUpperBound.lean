@@ -36,19 +36,12 @@ namespace MathlibExt.Topology.TDA
 private lemma merge_parts {a b : ℕ} (ha : 0 < a) (hb : 0 < b) :
     turanNumber a 2 + turanNumber b 2 + 1 ≤ turanNumber (a + b) 2 := by
   simp only [turanNumber_two]
-  by_cases h : a = 1 ∧ b = 1
-  · obtain ⟨rfl, rfl⟩ := h
+  by_cases h : a * b = 1
+  · obtain ⟨rfl, rfl⟩ := mul_eq_one.mp h
     decide
-  have hab : 2 ≤ a * b := by
-    by_cases h₁ : a = 1
-    · subst a
-      simp_all
-      omega
-    · exact le_trans (by omega : 2 ≤ a) (Nat.le_mul_of_pos_right _ hb)
+  have hab : 2 ≤ a * b := Nat.lt_of_le_of_ne (Nat.mul_pos ha hb) (Ne.symm h)
   apply (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mpr
-  have h1 := Nat.div_mul_le_self (a ^ 2) 4
-  have h2 := Nat.div_mul_le_self (b ^ 2) 4
-  nlinarith
+  nlinarith [Nat.div_mul_le_self (a ^ 2) 4, Nat.div_mul_le_self (b ^ 2) 4]
 
 private lemma sum_parts {α : Type*} (s : Finset α) (hs : s.Nonempty) (f : α → ℕ)
     (hf : ∀ i, 0 < f i) :
@@ -63,15 +56,9 @@ private lemma sum_parts {α : Type*} (s : Finset α) (hs : s.Nonempty) (f : α �
 
 private lemma balanced_size (n : ℕ) : turanNumber n 2 = n / 2 * ((n + 1) / 2) := by
   rw [turanNumber_two]
-  let k := n / 2
-  rcases (show n = 2 * k ∨ n = 2 * k + 1 by dsimp [k]; omega) with h | h
-  · have he : n ^ 2 = (k * k) * 4 := by rw [h]; ring
-    rw [he, Nat.mul_div_cancel _ (by decide : 0 < 4)]
-    rw [show (n + 1) / 2 = k by omega]
-  · have he : n ^ 2 = (k * (k + 1)) * 4 + 1 := by rw [h]; ring
-    rw [he, show (n + 1) / 2 = k + 1 by omega]
-    change (k * (k + 1) * 4 + 1) / 4 = k * (k + 1)
-    omega
+  have hs : n / 2 + (n + 1) / 2 = n := by omega
+  have hd : (n + 1) / 2 = n / 2 ∨ (n + 1) / 2 = n / 2 + 1 := by omega
+  apply Nat.div_eq_of_lt_le <;> rcases hd with h | h <;> nlinarith
 
 private lemma component_mantel {V : Type*} [Fintype V] [Nonempty V] (H : SimpleGraph V)
     (ht : H.CliqueFree 3) :
