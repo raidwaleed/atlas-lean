@@ -27,10 +27,17 @@ The source's claims beyond the statement above. When $F = \mathbb{C}$ and $U$ is
 ## Proof depends on
 
 - [Occurrence in the stable range and Kudla's persistence principle](stable-range-occurrence-and-persistence.md)
+- [Casselman–Wallach representations of a real reductive group](../../../reductive-groups-over-local-fields/representations-of-real-reductive-groups/casselman-wallach-representations-of-a-real-reductive-group.md), for the contragredient $\pi^\vee$
+- For distinct $t_3,t_4\in T$, the mixed bound $n_{t_3}(\pi)+n_{-t_4}(\pi^\vee)\ge 2\dim U+d_{D,\epsilon}|t_3-t_4|$ (Sun and Zhu, arXiv:1204.2969v3, equation (87) (not read; unverified)).
+- For $t\in T$, the identity $n_t(\pi)=n_{-t}(\pi^\vee)$ (Sun and Zhu, arXiv:1204.2969v3, equation (88) (not read; unverified)).
+- [The two parity minima under a distance bound](two-parity-minima.md), for part 3 from parts 1 and 2, indexing $T$ by the integers using a generator of $K_U$
 
 ## Expansion
 
-A good expansion adds, as separate pages, the inputs the source's proof states, with $\pi^\vee$ the contragredient of $\pi$: the bound $n_{t_3}(\pi) + n_{-t_4}(\pi^\vee) \ge 2 \dim U + d_{D,\epsilon}|t_3 - t_4|$ for all different $t_3, t_4 \in T$ (equation (87)); the identity $n_t(\pi) = n_{-t}(\pi^\vee)$ for $t \in T$ (equation (88)); the descriptions of degenerate principal series in Propositions 7.4 and 7.5; and the archimedean counterpart of Proposition 5.6 used in the proof of (84) (p. 46).
+Give separate pages for the mixed bound and the contragredient identity above. Two further inputs need pages:
+
+- The descriptions of degenerate principal series in Sun and Zhu, arXiv:1204.2969v3, Propositions 7.4 and 7.5 (not read; unverified).
+- The archimedean counterpart of Proposition 5.6 used in the proof of (84) in Sun and Zhu, arXiv:1204.2969v3, p. 46 (not read; unverified).
 
 ## Sources
 

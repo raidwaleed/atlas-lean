@@ -16,4 +16,5 @@
 - [Lower bound for first occurrences of a representation and its contragredient](lower-bound-for-contragredient-first-occurrences.md)
 - [Conservation relations for the non-archimedean local theta correspondence](conservation-relations-non-archimedean.md)
 - [The cyclic subgroup K_U of Witt towers in the archimedean case](cyclic-subgroup-k-u.md)
+- [The two parity minima under a distance bound](two-parity-minima.md)
 - [Conservation relations for the archimedean local theta correspondence](conservation-relations-archimedean.md)
