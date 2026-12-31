@@ -1,6 +1,6 @@
 # Polarizations of the tensor product of an abelian scheme with a lattice
 
-Let $S$ be a scheme, $A$ an [abelian scheme](abelian-scheme.md) over $S$ of relative dimension $g$ with [dual](dual-abelian-scheme.md) $A^t$, and $\varphi \colon A \to A^t$ a [polarization](../rigidity-line-bundles-and-duality/polarization.md) of degree $d^2$. Let $M$ be a free $\mathbb{Z}$-module of finite rank $r$ with dual $M^* = \operatorname{Hom}(M, \mathbb{Z})$, and $B \colon M \to M^*$ a bilinear form on $M$. Let
+Let $S$ be a nonempty scheme, $A$ an [abelian scheme](abelian-scheme.md) over $S$ of relative dimension $g>0$ with [dual](dual-abelian-scheme.md) $A^t$, and $\varphi \colon A \to A^t$ a [polarization](../rigidity-line-bundles-and-duality/polarization.md) of degree $d^2$. Let $M$ be a free $\mathbb{Z}$-module of finite rank $r$ with dual $M^* = \operatorname{Hom}(M, \mathbb{Z})$, and $B \colon M \to M^*$ a bilinear form on $M$. Let
 
 $$\varphi \otimes B \colon A \otimes M \to A^t \otimes M^* \cong (A \otimes M)^t$$
 
