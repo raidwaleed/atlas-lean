@@ -11,23 +11,26 @@ module
 public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
-import CSLibExt.Complexity.NPComplete.SteinerTreeMemNP
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.VertexCover
+import MathlibExt.Combinatorics.SimpleGraph.Connectivity
 
 /-!
 # Steiner tree in split graphs belongs to NP
 
-Keep the weighted Steiner tree certificate for the terminal connections and budget. To check
-that the input graph is connected and split, certify a clique that meets every edge and
-dominates every vertex. The verifier scans a certified vertex enumeration, not a range
-generated from the binary vertex count.
+For a yes-instance, the witness consists of an edge sublist connecting the terminals within
+budget and a clique that meets every edge and dominates every vertex. The verifier checks
+well-formedness and unit weights and runs breadth-first search on the selected edges. It
+enumerates at most one more vertex than the input has edges, which suffices for a connected
+input graph even when the vertex count is written in binary.
+
+As in `SteinerTreeMemNP`, filtering the input edges by membership in a sublist recovers that
+sublist when the input edge list has no duplicates.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.SteinerTreeSplitGraphs
@@ -58,13 +61,11 @@ noncomputable def steinerTreeSplitGraphsDec :
 
 end
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw polyLengthLe polySize)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
 
 private abbrev Edges := List (ℕ × ℕ × ℕ)
-private abbrev Bits := List Bool
 
 private def meets (C : List ℕ) (e : ℕ × ℕ × ℕ) : Bool :=
   decide (e.2.2 = 1) && C.any fun v => decide (e.1 = v) || decide (e.2.1 = v)
@@ -78,8 +79,8 @@ private def check (n : ℕ) (E : Edges) (V C : List ℕ) : Bool :=
     V.all (fun v => decide (v < n)) && C.all (fun v => decide (v < n)) &&
     E.all (meets C) && C.all (fun v => C.all (near E v)) && V.all (fun v => C.any (near E v))
 
-private theorem near_iff {i : SteinerTreeInstance} (v w : Fin i.1) :
-    near i.2.1 v w = true ↔ v = w ∨ (SteinerTree.Graph i i.2.1).Adj v w := by
+private theorem near_iff {i : SteinerTreeInstance} {T : Edges} (v w : Fin i.1) :
+    near T v w = true ↔ v = w ∨ (SteinerTree.Graph i T).Adj v w := by
   simp only [near, Bool.or_eq_true, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
     SteinerTree.Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj, List.mem_map,
     Prod.mk.injEq, ne_eq, Fin.ext_iff]
@@ -167,142 +168,56 @@ private theorem complete {i : SteinerTreeInstance} (h : WellFormed i) :
     obtain ⟨b, hb', hab⟩ := dom a
     exact ⟨_, (mem b).mpr hb', (near_iff (i := i) a b).mpr hab⟩
 
-/-! ### Tests on the input frames -/
+/-! ### Terminal reachability by breadth-first search -/
 
-private def below (n v : Bits) := decide (decodeNat v < decodeNat n)
+private def search (V : List ℕ) (T : Edges) (a : ℕ) : List ℕ :=
+  (fun W : List ℕ => V.filter fun v => W.any fun w => near T w v)^[V.length]
+    (V.filter fun v => decide (v = a))
 
-private def meetsRaw (c e : Bits) :=
-  decide (decodeNat (afterFrame (afterFrame e)) = decodeNat [true]) &&
-    anyF (fun b v => decide (decodeNat (firstFrame b) = decodeNat v) ||
-      decide (decodeNat (firstFrame (afterFrame b)) = decodeNat v)) e c
+private theorem polySearch {α : Type} [BitstringEncoding α] {V : α → List ℕ} {T : α → Edges}
+    {a : α → ℕ} (hv : PolyRaw V) (ht : PolyRaw T) (ha : PolyRaw a) :
+    PolyRaw (fun z => search (V z) (T z) (a z)) := by
+  obtain ⟨q, hq⟩ := hv.length_bound
+  unfold search
+  refine PolyRaw.iterate_ctx (by fun_prop) hv (by unfold near; fun_prop) q fun z k _ => ?_
+  apply le_trans _ (hq z)
+  apply length_bitEncode_sublist
+  cases k with
+  | zero => exact List.filter_sublist
+  | succ k => rw [Function.iterate_succ_apply']; exact List.filter_sublist
 
-private def connects (p e : Bits) :=
-  let a := decodeNat (firstFrame e)
-  let b := decodeNat (firstFrame (afterFrame e))
-  let v := decodeNat (firstFrame p)
-  let w := decodeNat (afterFrame p)
-  (decide (a = v) && decide (b = w)) || (decide (a = w) && decide (b = v))
+private theorem mem_search {i : SteinerTreeInstance} {T : Edges} (a b : Fin i.1) :
+    b.val ∈ search (List.range i.1) T a ↔ (SteinerTree.Graph i T).Reachable a b := by
+  classical
+  let G := SteinerTree.Graph i T
+  let start := (List.range i.1).filter fun v => decide (v = a.val)
+  let step := fun W : List ℕ => (List.range i.1).filter fun v => W.any fun w => near T w v
+  have sub (k : ℕ) : (step^[k] start).Sublist (List.range i.1) := by
+    cases k with
+    | zero => exact List.filter_sublist
+    | succ k => rw [Function.iterate_succ_apply']; exact List.filter_sublist
+  have loop (k : ℕ) (v : Fin i.1) : v.val ∈ step^[k] start ↔ v ∈ G.bfsStep^[k] {a} := by
+    induction k generalizing v with
+    | zero => simp [start, v.isLt, Fin.ext_iff]
+    | succ k ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', SimpleGraph.mem_bfsStep]
+      simp only [step, List.mem_filter, List.mem_range, v.isLt, true_and, List.any_eq_true]
+      constructor
+      · rintro ⟨w, hw, h⟩
+        let u : Fin i.1 := ⟨w, List.mem_range.mp ((sub k).subset hw)⟩
+        have hu := (ih u).mp hw
+        rcases (near_iff (i := i) u v).mp h with heq | hadj
+        · exact .inl (heq ▸ hu)
+        · exact .inr ⟨u, hu, hadj⟩
+      · rintro (h | ⟨u, hu, h⟩)
+        · exact ⟨_, (ih v).mpr h, (near_iff (i := i) v v).mpr (.inl rfl)⟩
+        · exact ⟨_, (ih u).mpr hu, (near_iff (i := i) u v).mpr (.inr h)⟩
+  rw [← SimpleGraph.mem_reachableFinset, SimpleGraph.reachableFinset,
+    SimpleGraph.bfsIterate_eq_iterate_bfsStep, Fintype.card_fin, search, List.length_range]
+  exact loop _ b
 
-private def nearRaw (p w : Bits) :=
-  decide (decodeNat (firstFrame p) = decodeNat w) ||
-    anyF connects (delimit (firstFrame p) ++ w) (afterFrame p)
-
-private def cliqueRow (p v : Bits) := allF nearRaw (delimit v ++ firstFrame p) (afterFrame p)
-private def domRow (p v : Bits) := anyF nearRaw (delimit v ++ firstFrame p) (afterFrame p)
-
-private def raw (n e v c : Bits) :=
-  decide (decodeNat [] < decodeNat n) && frameCountEq n v && BanksWinner.nodupRaw true v &&
-    allF below n v && allF below n c && allF meetsRaw c e &&
-      allF cliqueRow (delimit e ++ c) c && allF domRow (delimit e ++ c) v
-
-private theorem nearRaw_eq {e v w : Bits} {E : Edges} {a b : ℕ}
-    (he : bitDecode e = some E) (hv : bitDecode v = some a) (hw : bitDecode w = some b) :
-    nearRaw (delimit v ++ e) w = near E a b := by
-  simp only [nearRaw, near, firstFrame_delimit, afterFrame_delimit, Option.some.inj hv,
-    Option.some.inj hw]
-  apply congrArg (Bool.or _)
-  refine anyF_decode he ?_
-  rintro d ⟨x, y, z⟩ hd
-  obtain ⟨hx, hd'⟩ := decode_pair_fields hd
-  have hy := (decode_pair_fields hd').1
-  simp only [connects, firstFrame_delimit, afterFrame_delimit, Option.some.inj hx,
-    Option.some.inj hy, Option.some.inj hv, Option.some.inj hw]
-
-private theorem raw_eq {n e v c : Bits} {N : ℕ} {E : Edges} {V C : List ℕ}
-    (hn : bitDecode n = some N) (he : bitDecode e = some E)
-    (hv : bitDecode v = some V) (hc : bitDecode c = some C) : raw n e v c = check N E V C := by
-  have small (d a) (hd : bitDecode d = some (a : ℕ)) : below n d = decide (a < N) := by
-    simp only [below, Option.some.inj hn, Option.some.inj hd]
-  have hit : allF meetsRaw c e = E.all (meets C) := by
-    refine allF_decode he ?_
-    rintro d ⟨x, y, z⟩ hd
-    obtain ⟨hx, hd'⟩ := decode_pair_fields hd
-    obtain ⟨hy, hz⟩ := decode_pair_fields hd'
-    simp only [meetsRaw, meets, Option.some.inj hz, show decodeNat [true] = 1 by rfl]
-    apply congrArg (Bool.and _)
-    refine anyF_decode hc fun t a ht => ?_
-    simp only [Option.some.inj hx, Option.some.inj hy, Option.some.inj ht]
-  have cl : allF cliqueRow (delimit e ++ c) c = C.all (fun a => C.all (near E a)) := by
-    refine allF_decode hc fun d a hd => ?_
-    simp only [cliqueRow, firstFrame_delimit, afterFrame_delimit]
-    exact allF_decode hc fun _ _ => nearRaw_eq he hd
-  have dom : allF domRow (delimit e ++ c) v = V.all (fun a => C.any (near E a)) := by
-    refine allF_decode hv fun d a hd => ?_
-    simp only [domRow, firstFrame_delimit, afterFrame_delimit]
-    exact anyF_decode hc fun _ _ => nearRaw_eq he hd
-  rw [raw, frameCountEq_decode hv, BanksWinner.nodupRaw_nat hv, allF_decode hv small,
-    allF_decode hc small, hit, cl, dom, Option.some.inj hn]
-  rfl
-
-private theorem polyRaw {n e v c : Bits → Bits} (hn : IsPolyTime n) (he : IsPolyTime e)
-    (hv : IsPolyTime v) (hc : IsPolyTime c) : IsPolyTime fun s => raw (n s) (e s) (v s) (c s) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have ha := a.comp f
-  have hb := (a.comp a).comp f
-  have hconn : IsPolyTime fun s => connects (firstFrame s) (afterFrame s) :=
-    combine Bool.or (combine Bool.and (polyNatEq ha (f.comp f)) (polyNatEq hb (f.comp a)))
-      (combine Bool.and (polyNatEq ha (f.comp a)) (polyNatEq hb (f.comp f)))
-  have hnear : IsPolyTime fun s => nearRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNatEq (f.comp f) a) (polyAnyF hconn (polyPack (f.comp f) a) (f.comp a))
-  have hcl : IsPolyTime fun s => cliqueRow (firstFrame s) (afterFrame s) :=
-    polyAllF hnear (polyPack a (f.comp f)) (f.comp a)
-  have hdom : IsPolyTime fun s => domRow (firstFrame s) (afterFrame s) :=
-    polyAnyF hnear (polyPack a (f.comp f)) (f.comp a)
-  have hhit : IsPolyTime fun s => meetsRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq ((a.comp a).comp a) (polyConst [true]))
-      (polyAnyF (P := fun b v => decide (decodeNat (firstFrame b) = decodeNat v) ||
-        decide (decodeNat (firstFrame (afterFrame b)) = decodeNat v))
-        (combine Bool.or (polyNatEq (f.comp f) a) (polyNatEq ((f.comp a).comp f) a)) a f)
-  have hlt : IsPolyTime fun s => below (firstFrame s) (afterFrame s) := polyNatLt a f
-  have hlen := combine Bool.and (polyNatLt (polyConst []) hn) (polyFrameCountEq hn hv)
-  have hV := combine Bool.and (combine Bool.and hlen (BanksWinner.polyNodupRaw true hv))
-    (polyAllF hlt hn hv)
-  have hE := combine Bool.and (combine Bool.and hV (polyAllF hlt hn hc)) (polyAllF hhit hc he)
-  exact combine Bool.and (combine Bool.and hE (polyAllF hcl (polyPack he hc) hc))
-    (polyAllF hdom (polyPack he hc) hv)
-
-/-! ### Combining certificates -/
-
--- Bound the first subcertificate separately: the Steiner tree equivalence only applies
--- to witnesses within its own polynomial, not the larger bound for the combined witness.
-private def verify (p : Polynomial ℕ) (U : Bits × Bits → Bool) (q : Bits × Bits) :=
-  let w := firstFrame q.2
-  let v := firstFrame (afterFrame q.2)
-  let c := afterFrame (afterFrame q.2)
-  decide (w.length ≤ p.eval q.1.length) && U (q.1, w) &&
-    (bitDecode (α := List ℕ) v).isSome && (bitDecode (α := List ℕ) c).isSome &&
-    raw (firstFrame q.1) (firstFrame (afterFrame q.1)) v c
-
-private theorem polyVerify (p : Polynomial ℕ) {U : Bits × Bits → Bool} (hu : IsPolyTime U) :
-    IsPolyTime (verify p U) := by
-  have un : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp un
-  have cert := polyAfterFrame.comp un
-  have w := cert.comp polyFirstFrame
-  have v := (cert.comp polyAfterFrame).comp polyFirstFrame
-  have c := (cert.comp polyAfterFrame).comp polyAfterFrame
-  have hl := (polyPair (x.comp (polySize p)) w).comp polyLengthLe
-  have hs := combine Bool.and hl ((polyPair x w).comp hu)
-  have l := polyDecodable_list polyDecodable_nat
-  have hd := combine Bool.and (combine Bool.and hs (l _ v)) (l _ c)
-  have hr := polyRaw (x.comp polyFirstFrame) ((x.comp polyAfterFrame).comp polyFirstFrame) v c
-  refine polyFromRaw (combine Bool.and hd hr) fun ⟨a, b⟩ => ?_
-  rw [show bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    List.length_replicate, verify]
-
-private theorem short {x : Bits} {i : SteinerTreeInstance} (hx : bitDecode x = some i)
-    (hi : WellFormed i) {C : List ℕ} (hl : C.length ≤ i.1) (hc : ∀ v ∈ C, v < i.1) :
-    2 + 2 * (bitEncode (List.range i.1)).length + (bitEncode C).length ≤
-      12 * (x.length + 1) ^ 2 := by
-  have he : i.2.1.length ≤ x.length := by
-    obtain ⟨n, es, rs, k⟩ := i
-    obtain ⟨a, b, rfl, -, hb⟩ := decoded_pair_parts hx
-    obtain ⟨d, f, rfl, hd, -⟩ := decoded_pair_parts hb
-    apply (decoded_list_length_le hd).trans
-    simp only [List.length_append, length_delimit]
-    omega
+private theorem vertex_bound {i : SteinerTreeInstance} (hi : WellFormed i) :
+    i.1 ≤ i.2.1.length + 1 := by
   -- Forgetting the finite vertex bounds embeds the edge set into the listed endpoint pairs.
   classical
   let G := SteinerTree.Graph i i.2.1
@@ -318,57 +233,80 @@ private theorem short {x : Bits} {i : SteinerTreeInstance} (hx : bitDecode x = s
     rcases ha.2 with h | h <;> obtain ⟨e, hem, heq⟩ := List.mem_map.mp h <;>
       refine List.mem_map.mpr ⟨e, hem, ?_⟩ <;> simp only [Prod.mk.injEq] at heq <;>
       simp [heq.1, heq.2, Sym2.eq_swap]
-  have hn : i.1 ≤ x.length + 1 := by
-    have hb := hi.2.2.1.card_vert_le_card_edgeSet_add_one
-    rw [Nat.card_fin, Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card] at hb
-    refine hb.trans (Nat.add_le_add_right (hcard.trans ((List.toFinset_card_le L).trans ?_)) 1)
-    simpa [L] using he
-  have hv := bounded_nat_list_encode_length_le (List.range i.1) i.1 List.length_range.le
-    (fun _ h => List.mem_range.mp h)
-  have hC := bounded_nat_list_encode_length_le C i.1 hl hc
-  nlinarith
+  have hb := hi.2.2.1.card_vert_le_card_edgeSet_add_one
+  rw [Nat.card_fin, Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card] at hb
+  simpa [L] using hb.trans (Nat.add_le_add_right (hcard.trans (List.toFinset_card_le L)) 1)
+
+/-! ### The typed verifier -/
+
+-- The extra entry supplies one more position, not an edge of the graph. Taking the prefix
+-- before forming the range caps the work even on malformed instances.
+private def vertices (i : SteinerTreeInstance) : List ℕ :=
+  List.range (((0, 0, 0) :: i.2.1).take i.1).length
+
+private theorem vertices_eq {i : SteinerTreeInstance} (hi : WellFormed i) :
+    vertices i = List.range i.1 := by
+  simp only [vertices, List.length_take, List.length_cons, min_eq_left (vertex_bound hi)]
+
+private def verify (z : SteinerTreeInstance × Edges × List ℕ) : Bool :=
+  let i := z.1
+  let T := i.2.1.filter fun e => decide (e ∈ z.2.1)
+  letI : Decidable (SteinerTree.WellFormed i) := by unfold SteinerTree.WellFormed; infer_instance
+  decide (SteinerTree.WellFormed i) && check i.1 i.2.1 (vertices i) z.2.2 &&
+    decide ((T.map fun e => e.2.2).sum ≤ i.2.2.2) &&
+    i.2.2.1.all fun a => i.2.2.1.all fun b => decide (b ∈ search (vertices i) T a)
+
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum polySearch in
+private theorem polyVerify : PolyRaw verify := by
+  unfold verify check meets near vertices
+  simp only [SteinerTree.WellFormed, ← List.dedup_eq_self, ne_eq, List.decide_forall_mem,
+    Bool.decide_and, decide_not]
+  simp only [Decidable.imp_iff_not_or, Bool.decide_and, Bool.decide_or, decide_not]
+  fun_prop
 
 /-- **STEINER TREE IN SPLIT GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem steinerTreeSplitGraphs_mem_NP :
     steinerTreeSplitGraphsDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨p, U, hu, hU⟩ := SteinerTree.steinerTree_mem_NP
-  refine ⟨Polynomial.C 2 * p + Polynomial.C 12 * (Polynomial.X + 1) ^ 2,
-    verify p U, polyVerify p hu, fun x => ?_⟩
-  have h := hU x
-  cases hx : bitDecode (α := SteinerTreeInstance) x with
-  | none =>
-    simp only [steinerTreeSplitGraphsDec, hx, Bool.false_eq_true, false_iff]
-    rintro ⟨s, -, hs⟩
-    simp only [verify, Bool.and_eq_true, decide_eq_true_eq] at hs
-    have ht := h.mpr ⟨_, hs.1.1.1⟩
-    simp [SteinerTree.steinerTreeDec, hx] at ht
-  | some i =>
-    obtain ⟨n, es, r, k⟩ := i
-    obtain ⟨hn, hx'⟩ := decode_pair_fields hx
-    have he := (decode_pair_fields hx').1
-    simp only [SteinerTree.steinerTreeDec, hx, decide_eq_true_eq] at h
-    simp only [steinerTreeSplitGraphsDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hi, hf⟩
-      obtain ⟨w, hw, hUw⟩ := h.mp ⟨hi.1, hf⟩
-      obtain ⟨C, hl, hc, hcheck⟩ := complete hi
-      refine ⟨delimit w ++ (delimit (bitEncode (List.range n)) ++ bitEncode C), ?_, ?_⟩
-      · have hlen := short hx hi hl hc
-        simp only [List.length_append, length_delimit, Polynomial.eval_add, Polynomial.eval_mul,
-          Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_one]
-        dsimp only at hlen
-        omega
-      · simp only [verify, firstFrame_delimit, afterFrame_delimit, bitDecode_bitEncode,
-          hw, decide_true, hUw, Option.isSome_some, Bool.true_and,
-          raw_eq hn he (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-        exact hcheck
-    · rintro ⟨s, -, hs⟩
-      simp only [verify, Bool.and_eq_true, decide_eq_true_eq, Option.isSome_iff_exists] at hs
-      obtain ⟨⟨⟨hs, V, hv⟩, C, hc⟩, hraw⟩ := hs
-      obtain ⟨hw, hf⟩ := h.mpr ⟨_, hs⟩
-      rw [raw_eq hn he hv hc] at hraw
-      exact ⟨sound hw hraw, hf⟩
+  have c := polyCanonical_nat
+  have d := polyDecodable_nat
+  have ce := polyCanonical_list (polyCanonical_prod c (polyCanonical_prod c c))
+  have de := polyDecodable_list (polyDecodable_prod d (polyDecodable_prod d d))
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod c (polyCanonical_prod ce (polyCanonical_prod (polyCanonical_list c) c)))
+    (polyDecodable_prod d (polyDecodable_prod de (polyDecodable_prod (polyDecodable_list d) d)))
+    (polyCanonical_prod ce (polyCanonical_list c)) (polyDecodable_prod de (polyDecodable_list d))
+    (P := fun i => WellFormed i ∧ SteinerTreeFeasible i) (fun x => ?_) polyVerify
+    (fun i t h => ?_) (Polynomial.C 6 * (Polynomial.X + 1) ^ 2) ?_
+  · cases h : bitDecode (α := SteinerTreeInstance) x <;> simp [steinerTreeSplitGraphsDec, h]
+  · simp only [verify, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
+    obtain ⟨⟨⟨hw, hc⟩, hb⟩, hr⟩ := h
+    have hi := sound hw hc
+    rw [vertices_eq hi] at hr
+    exact ⟨hi, _, List.filter_sublist, hb, hw.2.2.2.2, fun a ha ha' b hb hb' =>
+      (mem_search (i := i) ⟨a, ha'⟩ ⟨b, hb'⟩).mp (hr a ha b hb)⟩
+  · rintro i ⟨hi, T, hs, hb, ht, hr⟩
+    obtain ⟨C, hl, hc, hcheck⟩ := complete hi
+    refine ⟨(T, C), ?_, ?_⟩
+    · have hT : i.2.1.filter (fun e => decide (e ∈ T)) = T := by
+        have h := hs.filter (fun e => decide (e ∈ T))
+        rw [List.filter_eq_self.mpr (by simp)] at h
+        exact (h.eq_of_length_le ((hi.1.1.filter _).subperm fun _ he =>
+          of_decide_eq_true (List.mem_filter.mp he).2).length_le).symm
+      simp only [verify, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, vertices_eq hi, hT]
+      refine ⟨⟨⟨hi.1, hcheck⟩, hb⟩, fun a ha b hb => ?_⟩
+      exact (mem_search (i := i) ⟨a, ht a ha⟩ ⟨b, ht b hb⟩).mpr (hr a ha _ b hb _)
+    · have he : (bitEncode i.2.1).length ≤ (bitEncode i).length := by
+        simp only [length_bitEncode_prod]; omega
+      have hn := (vertex_bound hi).trans
+        (Nat.add_le_add_right ((length_le_length_bitEncode _).trans he) 1)
+      have hC := bounded_nat_list_encode_length_le C _ (hl.trans hn)
+        (fun v h => (hc v h).trans_le hn)
+      have hT := (length_bitEncode_sublist hs).trans he
+      rw [length_bitEncode_prod, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
+        Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
+      dsimp only
+      nlinarith only [hC, hT]
 
 end MetaMathlibExt.Complexity.NPComplete.SteinerTreeSplitGraphs
