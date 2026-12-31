@@ -1,6 +1,6 @@
 # Polygon and surface algorithms
 
-- TOPP 1: [Minimum-weight triangulations](minimum-weight-triangulations.md)
+- [TOPP 1: Minimum-weight triangulations](minimum-weight-triangulations.md)
 - [Simpler deterministic linear-time polygon triangulation](simpler-deterministic-linear-time-polygon-triangulation.md) (TOPP 10)
 - [Simple polygonalizations of a planar point set](simple-polygonalizations-of-a-planar-point-set.md) (TOPP 16)
 - [Counting simple polygonalizations in polynomial time](counting-simple-polygonalizations-in-polynomial-time.md) (TOPP 16)
@@ -8,14 +8,14 @@
 - [Recognizing a vertex visibility graph with a given boundary cycle](recognizing-a-vertex-visibility-graph-with-a-given-boundary-cycle.md) (TOPP 17)
 - [Shortest path maps among polygonal obstacles](shortest-path-maps-among-polygonal-obstacles.md) (TOPP 21)
 - [Shortest path maps from a triangulation of the free space](shortest-path-maps-from-a-triangulation-of-the-free-space.md) (TOPP 21)
-- TOPP 22: [Paths with the fewest links](paths-with-the-fewest-links.md)
+- [TOPP 22: Paths with the fewest links](paths-with-the-fewest-links.md)
 - [Inward-facing half-plane lights at polygon vertices](worst-case-number-of-inward-facing-vertex-pi-floodlights.md) (TOPP 23)
 - [Inward-facing vertex π-floodlights](inward-facing-vertex-pi-floodlights.md) — defines the lights used in TOPP 23 and their edge-aligned special case.
 - [Edge-aligned inward-facing π-floodlights at two thirds of the vertices suffice](edge-aligned-pi-floodlights-at-two-thirds-of-the-vertices.md) — gives the upper bound for TOPP 23.
 - [Polygons that need nine fourteenths of their vertices as inward-facing π-floodlights](polygons-needing-nine-fourteenths-of-their-vertices-as-floodlights.md) — gives the lower bound for TOPP 23.
 - [Error of a vertex-restricted approximation of a polygonal chain](error-of-a-vertex-restricted-approximation-of-a-polygonal-chain.md) (TOPP 24)
 - [Minimum-vertex approximation of a polygonal chain in near-linear time](minimum-vertex-approximation-of-a-polygonal-chain-in-near-linear-time.md) (TOPP 24)
-- TOPP 25: [Approximating a triangulated surface with few facets](approximating-a-triangulated-surface-with-few-facets.md)
+- [TOPP 25: Approximating a triangulated surface with few facets](approximating-a-triangulated-surface-with-few-facets.md)
 - [Local feature size and ε-samples of a surface](local-feature-size-and-epsilon-samples.md)
 - [Voronoi diagram, Delaunay triangulation and restricted Delaunay triangulation in three-space](voronoi-diagram-and-restricted-delaunay-triangulation-in-three-space.md)
 - [The restricted Delaunay triangulation of a dense sample is homeomorphic to the surface](restricted-delaunay-triangulation-of-a-dense-sample.md)
