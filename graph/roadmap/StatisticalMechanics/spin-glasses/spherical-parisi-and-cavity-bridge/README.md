@@ -14,6 +14,7 @@ Rigorous replica-to-proof machinery for mean-field spin glasses complementing th
 - [Fixed-block lower bound for the spherical free energy](spherical-free-energy-block-bound.md)
 - [Gaussian shell bound for a spherical exponential average](gaussian-shell-exponential-bound.md)
 - [Integrability of a quenched log partition function](integrability-of-a-quenched-log-partition-function.md)
+- [Monotonicity of the spherical exponential average in the radius](monotonicity-of-the-spherical-exponential-average.md)
 - [Gaussian correction for the spherical cavity Gibbs measure](spherical-cavity-gibbs-correction.md)
 - [Slicing spherical measure into cavity coordinates](spherical-cavity-coordinate-slicing.md)
 - [Lower bound for the spherical cavity partition integral](spherical-cavity-partition-bound.md)
