@@ -2,7 +2,7 @@
 
 BI is a conservative extension of intuitionistic propositional logic: a judgement whose propositions use only the additive connectives, with its hypotheses combined by ";", is provable in NBI if and only if the corresponding sequent is provable in intuitionistic propositional logic with truth constant.
 
-Fix a countable set $L$ of propositional letters. Call a [BI proposition](../formulas-and-bunches-of-bi.md) over $L$ *additive* if it is built from propositional letters in $L$ with the additive connectives $\top$, $\bot$, $\wedge$, $\vee$ and $\to$ only (no $\mathrm{I}$, $\ast$ or $\mathrel{-\!\!\ast}$); such propositions coincide with the formulas of [intuitionistic propositional logic with truth constant](natural-deduction-for-intuitionistic-propositional-logic-with-top.md) over $L$. For all $n \ge 1$ and all additive propositions $\varphi_1, \dots, \varphi_n, \varphi$,
+Fix a countable set $L$ of propositional letters. Call a [BI proposition](../formulas-and-bunches-of-bi.md) over $L$ *additive* if it is built from propositional letters in $L$ with the additive connectives $\top$, $\bot$, $\wedge$, $\vee$ and $\to$ only (no $\mathrm{I}$, $\ast$ or $\mathrel{-\!\!\ast}$); such propositions coincide with the formulas of [intuitionistic propositional logic with truth constant](formulas-of-intuitionistic-propositional-logic-with-top.md) over $L$. For all $n \ge 1$ and all additive propositions $\varphi_1, \dots, \varphi_n, \varphi$,
 
 $$
 \varphi_1 ; \dots ; \varphi_n \vdash \varphi \text{ is provable in NBI} \iff \varphi_1, \dots, \varphi_n \vdash \varphi \text{ is provable in } \mathrm{NJ}_0.
@@ -18,6 +18,7 @@ The source's claims beyond the statement above. O'Hearn and Pym remark that cons
 
 - [Formulas and bunches of BI](../formulas-and-bunches-of-bi.md)
 - [Natural deduction for BI](../natural-deduction-for-bi.md)
+- [Formulas of intuitionistic propositional logic with truth constant](formulas-of-intuitionistic-propositional-logic-with-top.md)
 - [Natural deduction for intuitionistic propositional logic with truth constant](natural-deduction-for-intuitionistic-propositional-logic-with-top.md)
 
 ## Proof depends on

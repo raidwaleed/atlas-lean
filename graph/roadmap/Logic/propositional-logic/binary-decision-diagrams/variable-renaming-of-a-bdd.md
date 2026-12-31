@@ -1,22 +1,16 @@
 # Variable renaming of a binary decision diagram
 
-For two disjoint lists of variables $\bar v = (v_1, \dots, v_k)$ and $\bar w = (w_1, \dots, w_k)$ of equal length $k \ge 0$ whose $2k$ entries are pairwise distinct, and an assignment $\sigma : \mathbb{N} \to \mathrm{Bool}$, let $\sigma_{\bar v \leftarrow \bar w}$ be the assignment sending $v_i$ to $\sigma(w_i)$ for each $1 \le i \le k$ and every $u \notin \{v_1, \dots, v_k\}$ to $\sigma(u)$. Given a [binary decision diagram](reduced-ordered-binary-decision-diagrams-canonic/bdd.md) $t$ whose [evaluation](reduced-ordered-binary-decision-diagrams-canonic/eval.md) $t.\mathrm{eval}$ depends only on $\{v_1, \dots, v_k\}$, the *simultaneously renamed switching function* $t_{\bar v \to \bar w} : (\mathbb{N} \to \mathrm{Bool}) \to \mathrm{Bool}$ is defined by
+Variables are natural numbers, and an assignment is a map $\mathbb{N} \to \mathrm{Bool}$. Let $\bar v = (v_1, \dots, v_k)$ and $\bar w = (w_1, \dots, w_k)$ be two disjoint lists of variables of equal length $k \ge 0$ whose $2k$ entries are pairwise distinct. Let $t$ be a [binary decision diagram](reduced-ordered-binary-decision-diagrams-canonic/bdd.md) whose [evaluation](reduced-ordered-binary-decision-diagrams-canonic/eval.md) $t.\mathrm{eval}$ depends only on $\{v_1, \dots, v_k\}$, that is, $t.\mathrm{eval}(\sigma) = t.\mathrm{eval}(\tau)$ whenever the assignments $\sigma$ and $\tau$ agree on $\{v_1, \dots, v_k\}$.
+
+A binary decision diagram $r$ is called a *simultaneous variable renaming* of $t$ from $\bar v$ to $\bar w$ when $r$ is a [reduced ordered binary decision diagram](reduced-ordered-binary-decision-diagrams-canonic/is-robdd.md) (ROBDD) and
 
 $$
-t_{\bar v \to \bar w}(\sigma) = t.\mathrm{eval}\bigl(\sigma_{\bar v \leftarrow \bar w}\bigr).
+r.\mathrm{eval}(\sigma) = t_{\bar v \to \bar w}(\sigma) \qquad \text{for every assignment } \sigma : \mathbb{N} \to \mathrm{Bool},
 $$
 
-The *simultaneous variable renaming* $\mathrm{rename}(\bar v, \bar w, t)$ denotes a [reduced ordered binary decision diagram](reduced-ordered-binary-decision-diagrams-canonic/is-robdd.md) (ROBDD) whose evaluation equals $t_{\bar v \to \bar w}$.
+where $t_{\bar v \to \bar w}$ is the [simultaneously renamed switching function](renamed-switching-function-of-a-bdd.md) of $t$. Such a diagram is denoted by $\mathrm{rename}(\bar v, \bar w, t)$.
 
-## Depends on
-
-- [Binary decision diagram](reduced-ordered-binary-decision-diagrams-canonic/bdd.md)
-- [Evaluation of a binary decision diagram](reduced-ordered-binary-decision-diagrams-canonic/eval.md)
-- [Reduced ordered binary decision diagram](reduced-ordered-binary-decision-diagrams-canonic/is-robdd.md)
-
-## Proof depends on
-
-None.
+See [Correctness of BDD variable renaming](correctness-of-bdd-variable-renaming.md) for existence and uniqueness, under the hypotheses stated there.
 
 ## Sources
 

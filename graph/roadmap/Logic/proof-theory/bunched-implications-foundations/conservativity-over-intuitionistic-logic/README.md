@@ -2,7 +2,9 @@
 
 Conservativity of propositional BI over intuitionistic propositional logic with a primitive truth constant $\top$, together with the natural deduction system $\mathrm{NJ}_0$, its Kripke semantics and completeness theorem, and the algebraic soundness of the natural deduction system NBI for BI-algebras.
 
+- [Formulas of intuitionistic propositional logic with truth constant](formulas-of-intuitionistic-propositional-logic-with-top.md)
 - [Natural deduction for intuitionistic propositional logic with truth constant](natural-deduction-for-intuitionistic-propositional-logic-with-top.md)
+- [Derivability from a set of formulas in intuitionistic propositional logic with truth constant](derivability-from-a-set-of-formulas-with-top.md)
 - [Kripke models for intuitionistic propositional logic with truth constant](kripke-models-for-intuitionistic-propositional-logic-with-top.md)
 - [Kripke completeness of intuitionistic propositional logic with truth constant](kripke-completeness-of-intuitionistic-propositional-logic-with-top.md)
 - [Soundness of NBI for BI-algebras](soundness-of-nbi-for-bi-algebras.md)
