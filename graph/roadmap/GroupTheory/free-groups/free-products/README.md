@@ -23,6 +23,7 @@ Kurosh’s subgroup theorem, Grushko’s splitting and rank formula, and residua
 - [A reduced word in the base of an amalgam is empty](reduced-words-in-the-base-of-an-amalgam.md)
 - [An amalgam criterion for adjoining an involution](adjoining-an-involution-to-a-subgroup.md)
 - [HNN extension of a group](hnn-extension.md)
+- [Normal form in an HNN extension](normal-form-in-an-hnn-extension.md)
 - [Britton's lemma](brittons-lemma.md)
 
 ## In Mathlib
@@ -31,4 +32,3 @@ Kurosh’s subgroup theorem, Grushko’s splitting and rank formula, and residua
 - [the factors embed in an amalgamated free product](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/PushoutI.lean#L583 "Monoid.PushoutI.of_injective")
 - [two factors of an amalgamated free product meet in the amalgamated subgroup](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/PushoutI.lean#L647 "Monoid.PushoutI.inf_of_range_eq_base_range")
 - [the base group embeds in an HNN extension](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/HNNExtension.lean#L599 "HNNExtension.of_injective")
-- [the normal form for HNN extensions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/HNNExtension.lean#L582 "HNNExtension.NormalWord.equiv")

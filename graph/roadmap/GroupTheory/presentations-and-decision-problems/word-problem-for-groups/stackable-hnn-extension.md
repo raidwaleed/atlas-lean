@@ -15,11 +15,12 @@ Let $H$ be a stackable group, let $A$ and $B$ be finitely generated subgroups of
 - [Adjoining generators preserves stackability](stackable-adjoin-generators.md)
 - [Bounded flow on a Cayley graph](bounded-cayley-flow.md)
 - [Group given by generators and relations](../finite-generation-and-presentation/generators-and-relations/presented-group.md)
+- [Normal form in an HNN extension](../../free-groups/free-products/normal-form-in-an-hnn-extension.md)
 
 ## Expansion
 
 1. The diagram criterion for stackability: normal-form paths and recursive triangular van Kampen diagrams (Definitions 3.1–3.4 and Proposition 3.5).
-2. Britton normal forms built from coset representatives, with the rule for prefixing a tail (Notation 4.1 and Lemma 4.2).
+2. Britton normal forms built from coset representatives, with the rule for prefixing a tail (Notation 4.1 and Lemma 4.2). [Normal form in an HNN extension](../../free-groups/free-products/normal-form-in-an-hnn-extension.md) states the normal form theorem for words built from representatives of right cosets, with the base-group factor first. This item still has to match the source's Britton normal forms to that statement and to state the rule for prefixing a tail.
 
 Theorem 4.4 combines them: diagrams built over the Britton normal forms satisfy the criterion.
 
