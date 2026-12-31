@@ -9,6 +9,7 @@ Multiplicative large sieve and Barban–Davenport–Halberstam mean-square bound
 - [Brun's combinatorial sieve and fundamental lemma](brun-combinatorial-sieve-fundamental-lemma.md)
 - [Liouville sign and complementary support weights](liouville-sign-and-complementary-support-weights.md)
 - [Classification of sifted numbers strictly below the cubic cutoff](classification-of-sifted-numbers-strictly-below-the-cubic-cutoff.md)
+- [The Liouville function as a sum over square divisors](liouville-function-as-a-sum-over-square-divisors.md)
 - [Prime number theorem for the Liouville function with logarithmic savings](liouville-summatory-bound.md)
 - [Logarithmic savings for sums up to a quotient](logarithmic-savings-for-sums-up-to-a-quotient.md)
 - [Uniform divisor sums for Selberg's parity sequences](liouville-divisor-sums.md)
