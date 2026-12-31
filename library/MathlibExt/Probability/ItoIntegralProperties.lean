@@ -57,10 +57,11 @@ private theorem tendsto_integrandDist_pair {F : Filtration ℝ≥0 mΩ} {P : Mea
     Tendsto (fun n ↦ integrandDist P (An n).toProcess (Kn n).toProcess t) atTop
       (𝓝 (integrandDist P H K t)) := by
   set μ' := P.prod (volume.restrict (Set.Ioc (0 : ℝ) t))
-  set eA : ℕ → ℝ≥0∞ := fun n ↦ eLpNorm (fun p : Ω × ℝ ↦
-    (An n).toProcess p.2.toNNReal p.1 - H p.2.toNNReal p.1) 2 μ'
-  set eK : ℕ → ℝ≥0∞ := fun n ↦ eLpNorm (fun p : Ω × ℝ ↦
-    (Kn n).toProcess p.2.toNNReal p.1 - K p.2.toNNReal p.1) 2 μ'
+  let lift (J : ℝ≥0 → Ω → ℝ) (p : Ω × ℝ) := J p.2.toNNReal p.1
+  let X (n : ℕ) := lift (An n).toProcess
+  let Y (n : ℕ) := lift (Kn n).toProcess
+  let eA (n : ℕ) := eLpNorm (X n - lift H) 2 μ'
+  let eK (n : ℕ) := eLpNorm (Y n - lift K) 2 μ'
   have tendsto_of_pow_two {e : ℕ → ℝ≥0∞}
       (he : Tendsto (fun n ↦ e n ^ 2) atTop (𝓝 0)) : Tendsto e atTop (𝓝 0) := by
     have key : ∀ x : ℝ≥0∞, (x ^ 2) ^ ((2 : ℝ)⁻¹) = x := fun x ↦ by
@@ -75,87 +76,30 @@ private theorem tendsto_integrandDist_pair {F : Filtration ℝ≥0 mΩ} {P : Mea
     refine hKn.congr fun n ↦ ?_
     exact integrandDist_eq_eLpNorm_sq
       (measurable_restrictIoc (Kn n).measurable_toProcess t) hK)
-  set e : ℕ → ℝ≥0∞ := fun n ↦ eLpNorm (fun p : Ω × ℝ ↦
-    ((An n).toProcess p.2.toNNReal p.1 - (Kn n).toProcess p.2.toNNReal p.1) -
-      (H p.2.toNNReal p.1 - K p.2.toNNReal p.1)) 2 μ'
+  let D (n : ℕ) := X n - Y n
+  let d := lift H - lift K
+  let e (n : ℕ) := eLpNorm (D n - d) 2 μ'
   have he_le : ∀ n, e n ≤ eA n + eK n := fun n ↦ by
-    have h := eLpNorm_sub_le (μ := μ') (p := 2)
-      (f := fun p : Ω × ℝ ↦ (An n).toProcess p.2.toNNReal p.1 - H p.2.toNNReal p.1)
-      (g := fun p : Ω × ℝ ↦ (Kn n).toProcess p.2.toNNReal p.1 - K p.2.toNNReal p.1)
-      one_le_two
-    have hfun :
-        ((fun p : Ω × ℝ ↦ (An n).toProcess p.2.toNNReal p.1 - H p.2.toNNReal p.1) -
-          fun p : Ω × ℝ ↦ (Kn n).toProcess p.2.toNNReal p.1 - K p.2.toNNReal p.1) =
-        fun p : Ω × ℝ ↦
-          ((An n).toProcess p.2.toNNReal p.1 - (Kn n).toProcess p.2.toNNReal p.1) -
-            (H p.2.toNNReal p.1 - K p.2.toNNReal p.1) := by
-      funext p
-      simp only [Pi.sub_apply]
-      ring
-    rw [hfun] at h
-    simpa only [e, eA, eK] using h
+    dsimp only [e, D, d]
+    rw [sub_sub_sub_comm]
+    exact eLpNorm_sub_le one_le_two
   have hAeK : Tendsto (fun n ↦ eA n + eK n) atTop (𝓝 0) := by
     simpa using hAe.add hKe
   have he : Tendsto e atTop (𝓝 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hAeK
       (fun _ ↦ bot_le) he_le
-  set Nn : ℕ → ℝ≥0∞ := fun n ↦ eLpNorm (fun p : Ω × ℝ ↦
-    (An n).toProcess p.2.toNNReal p.1 - (Kn n).toProcess p.2.toNNReal p.1) 2 μ'
-  set N : ℝ≥0∞ := eLpNorm
-    (fun p : Ω × ℝ ↦ H p.2.toNNReal p.1 - K p.2.toNNReal p.1) 2 μ'
+  let Nn (n : ℕ) := eLpNorm (D n) 2 μ'
+  let N := eLpNorm d 2 μ'
   have hle1 : ∀ n, N ≤ Nn n + e n := fun n ↦ by
-    have h := eLpNorm_sub_le (μ := μ') (p := 2)
-      (f := fun p : Ω × ℝ ↦
-        (An n).toProcess p.2.toNNReal p.1 - (Kn n).toProcess p.2.toNNReal p.1)
-      (g := fun p : Ω × ℝ ↦
-        ((An n).toProcess p.2.toNNReal p.1 - (Kn n).toProcess p.2.toNNReal p.1) -
-          (H p.2.toNNReal p.1 - K p.2.toNNReal p.1)) one_le_two
-    have hfun :
-        ((fun p : Ω × ℝ ↦
-          (An n).toProcess p.2.toNNReal p.1 - (Kn n).toProcess p.2.toNNReal p.1) -
-          fun p : Ω × ℝ ↦
-            ((An n).toProcess p.2.toNNReal p.1 - (Kn n).toProcess p.2.toNNReal p.1) -
-              (H p.2.toNNReal p.1 - K p.2.toNNReal p.1)) =
-        fun p : Ω × ℝ ↦ H p.2.toNNReal p.1 - K p.2.toNNReal p.1 := by
-      funext p
-      simp only [Pi.sub_apply]
-      ring
-    rw [hfun] at h
-    simpa only [N, Nn, e] using h
+    simpa only [sub_sub_cancel] using
+      eLpNorm_sub_le (μ := μ') (p := 2) (f := D n) (g := D n - d) one_le_two
   have hle2 : ∀ n, Nn n ≤ N + e n := fun n ↦ by
-    have h := eLpNorm_add_le (μ := μ') (p := 2)
-      (f := fun p : Ω × ℝ ↦ H p.2.toNNReal p.1 - K p.2.toNNReal p.1)
-      (g := fun p : Ω × ℝ ↦
-        ((An n).toProcess p.2.toNNReal p.1 - (Kn n).toProcess p.2.toNNReal p.1) -
-          (H p.2.toNNReal p.1 - K p.2.toNNReal p.1)) one_le_two
-    have hfun :
-        ((fun p : Ω × ℝ ↦ H p.2.toNNReal p.1 - K p.2.toNNReal p.1) +
-          fun p : Ω × ℝ ↦
-            ((An n).toProcess p.2.toNNReal p.1 - (Kn n).toProcess p.2.toNNReal p.1) -
-              (H p.2.toNNReal p.1 - K p.2.toNNReal p.1)) =
-        fun p : Ω × ℝ ↦
-          (An n).toProcess p.2.toNNReal p.1 - (Kn n).toProcess p.2.toNNReal p.1 := by
-      funext p
-      simp only [Pi.add_apply]
-      ring
-    rw [hfun] at h
-    simpa only [N, Nn, e] using h
-  have hNn : ∀ n, Nn n ≠ ∞ := by
-    intro n hn
-    apply (An n).integrandDist_ne_top (P := P) (Kn n) t
-    have hsquare : integrandDist P (An n).toProcess (Kn n).toProcess t = Nn n ^ 2 := by
-      simpa only [Nn] using integrandDist_eq_eLpNorm_sq
-        (measurable_restrictIoc (An n).measurable_toProcess t)
-        (measurable_restrictIoc (Kn n).measurable_toProcess t)
-    rw [hsquare, hn, ENNReal.top_pow two_ne_zero]
-  have hN : N ≠ ∞ := by
-    obtain ⟨n, hn⟩ := (he.eventually (gt_mem_nhds zero_lt_one)).exists
-    exact ne_top_of_le_ne_top
-      (ENNReal.add_ne_top.mpr ⟨hNn n, (hn.trans ENNReal.one_lt_top).ne⟩) (hle1 n)
+    simpa only [add_sub_cancel] using
+      eLpNorm_add_le (μ := μ') (p := 2) (f := d) (g := D n - d) one_le_two
   have hconv : Tendsto Nn atTop (𝓝 N) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le (g := fun n ↦ N - e n)
       (h := fun n ↦ N + e n) ?_ ?_ (fun n ↦ tsub_le_iff_right.mpr (hle1 n)) hle2
-    · simpa using ENNReal.Tendsto.sub tendsto_const_nhds he (Or.inl hN)
+    · simpa using ENNReal.Tendsto.sub tendsto_const_nhds he (Or.inr ENNReal.zero_ne_top)
     · simpa using (tendsto_const_nhds (x := N)).add he
   have hconv2 := ENNReal.Tendsto.pow (n := 2) hconv
   have htarget : integrandDist P H K t = N ^ 2 :=
