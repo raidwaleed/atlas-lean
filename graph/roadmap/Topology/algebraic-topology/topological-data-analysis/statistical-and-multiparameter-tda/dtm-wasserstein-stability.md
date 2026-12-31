@@ -1,6 +1,6 @@
 # Wasserstein stability of distance-to-a-measure persistence
 
-The distance-to-a-measure function is Lipschitz with constant $m_0^{-1/2}$ from the $2$-Wasserstein space of probability measures to $L^\infty(\mathbb{R}^d)$, yielding direct bottleneck stability for its sublevel-set persistence diagrams.
+Two distance-to-a-measure functions differ uniformly by at most $m_0^{-1/2}$ times the $2$-Wasserstein distance between their measures. This gives a bottleneck stability bound for their sublevel-set persistence diagrams.
 
 Let $\mu$ and $\nu$ be Borel probability measures on $\mathbb{R}^d$ ($d \ge 1$) with finite second moments, and let $m_0 \in (0, 1]$. Then the [distance-to-a-measure functions](distance-to-a-measure.md) $d_{\mu, m_0}$ and $d_{\nu, m_0}$ satisfy
 
