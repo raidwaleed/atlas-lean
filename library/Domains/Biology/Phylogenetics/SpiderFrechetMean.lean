@@ -42,8 +42,36 @@ open scoped BoundedContinuousFunction ENNReal
 /-- A finite spider has one origin and positive-radius points on its labeled legs. -/
 abbrev Spider (p : ℕ) := Unit ⊕ (Fin p × {r : ℝ // 0 < r})
 
+/-- **Origin of a spider.** The common origin $C$ of the legs of the $p$-spider $S_p$, the star
+tree when $S_3$ is the tree space $T_3$.
+
+Allowing $p = 0$, the spider reduced to its origin, is introduced here; the page's $p \ge 1$ are
+the intended ones.
+
+Source: as defined on the repository page
+`central-limit-theorem-and-stickiness-of-frechet-means-on-spiders.md` in the folder
+`sticky-intrinsic-means-in-tree-space/` of `graph/roadmap/Biology/phylogenetics/distance-methods/`,
+which credits [T. Hotz, S. Huckemann, H. Le, J. S. Marron, J. C. Mattingly, E. Miller, J. Nolen,
+M. Owen, V. Patrangenaru and S. Skwerer, *Sticky central limit theorems on open
+books*][hotz2013sticky] (Proposition 5.6 and the partly sticky central limit theorem (a $p$-spider
+is an open book with a one-point spine); Example 1 (p. 2), Definition 1.1 (p. 5), Assumption 2.3
+(p. 7) and Theorem 5.7 (p. 17)) (not read; unverified). -/
 def origin (p : ℕ) : Spider p := Sum.inl ()
 
+/-- **Distance from the origin.** For a point of the $p$-spider $S_p$, its distance $u \ge 0$ from
+the origin $C$: $0$ at $C$, and $u$ for the point of a leg at distance $u$ from $C$.
+
+Allowing $p = 0$, the spider reduced to its origin, is introduced here; the page's $p \ge 1$ are
+the intended ones.
+
+Source: as defined on the repository page
+`central-limit-theorem-and-stickiness-of-frechet-means-on-spiders.md` in the folder
+`sticky-intrinsic-means-in-tree-space/` of `graph/roadmap/Biology/phylogenetics/distance-methods/`,
+which credits [T. Hotz, S. Huckemann, H. Le, J. S. Marron, J. C. Mattingly, E. Miller, J. Nolen,
+M. Owen, V. Patrangenaru and S. Skwerer, *Sticky central limit theorems on open
+books*][hotz2013sticky] (Proposition 5.6 and the partly sticky central limit theorem (a $p$-spider
+is an open book with a one-point spine); Example 1 (p. 2), Definition 1.1 (p. 5), Assumption 2.3
+(p. 7) and Theorem 5.7 (p. 17)) (not read; unverified). -/
 def radius {p : ℕ} : Spider p → ℝ
   | Sum.inl _ => 0
   | Sum.inr x => x.2.val
@@ -52,20 +80,86 @@ def radius {p : ℕ} : Spider p → ℝ
 def leg {p : ℕ} (a : Fin p) : Set (Spider p) :=
   {x | ∃ r : {r : ℝ // 0 < r}, x = Sum.inr (a, r)}
 
+/-- **Intrinsic metric of a spider.** The intrinsic (geodesic) metric $d$ of the $p$-spider $S_p$,
+whose legs are each isometric to $[0, \infty)$: distances between points on the same leg are
+differences, and distances between points on different legs pass through the origin $C$, so they
+are sums of the distances from $C$.
+
+Allowing $p = 0$, the spider reduced to its origin, is introduced here; the page's $p \ge 1$ are
+the intended ones.
+
+Source: as defined on the repository page
+`central-limit-theorem-and-stickiness-of-frechet-means-on-spiders.md` in the folder
+`sticky-intrinsic-means-in-tree-space/` of `graph/roadmap/Biology/phylogenetics/distance-methods/`,
+which credits [T. Hotz, S. Huckemann, H. Le, J. S. Marron, J. C. Mattingly, E. Miller, J. Nolen,
+M. Owen, V. Patrangenaru and S. Skwerer, *Sticky central limit theorems on open
+books*][hotz2013sticky] (Proposition 5.6 and the partly sticky central limit theorem (a $p$-spider
+is an open book with a one-point spine); Example 1 (p. 2), Definition 1.1 (p. 5), Assumption 2.3
+(p. 7) and Theorem 5.7 (p. 17)) (not read; unverified). -/
 def intrinsicDist {p : ℕ} : Spider p → Spider p → ℝ
   | Sum.inl _, y => radius y
   | x, Sum.inl _ => radius x
   | Sum.inr x, Sum.inr y =>
       if x.1 = y.1 then |x.2.val - y.2.val| else x.2.val + y.2.val
 
+/-- **Fold onto a leg.** For a leg $L_a$ of the $p$-spider $S_p$, the map
+$\phi_a : S_p \to \mathbb{R}$ sending a point of $L_a$ at distance $u$ from the origin $C$ to $u$,
+and a point of any other leg at distance $u$ to $-u$; it sends $C$ to $0$.
+
+Source: as defined on the repository page
+`central-limit-theorem-and-stickiness-of-frechet-means-on-spiders.md` in the folder
+`sticky-intrinsic-means-in-tree-space/` of `graph/roadmap/Biology/phylogenetics/distance-methods/`,
+which credits [T. Hotz, S. Huckemann, H. Le, J. S. Marron, J. C. Mattingly, E. Miller, J. Nolen,
+M. Owen, V. Patrangenaru and S. Skwerer, *Sticky central limit theorems on open
+books*][hotz2013sticky] (Proposition 5.6 and the partly sticky central limit theorem (a $p$-spider
+is an open book with a one-point spine); Example 1 (p. 2), Definition 1.1 (p. 5), Assumption 2.3
+(p. 7) and Theorem 5.7 (p. 17)) (not read; unverified). -/
 def fold {p : ℕ} (a : Fin p) : Spider p → ℝ
   | Sum.inl _ => 0
   | Sum.inr x => if x.1 = a then x.2.val else -x.2.val
 
+/-- **Expected squared distance on a spider.** For a probability measure $Q$ on the $p$-spider
+$S_p$, the function $x \mapsto \mathbb{E}\, d(x, X_1)^2 = \int d(x, y)^2 \, Q(dy)$, for $X_1$ with
+law $Q$, whose minimizer defines the intrinsic (Fréchet) mean $\mu_I$.
+
+Allowing any measure $Q$ on $S_p$ is introduced here, where a square distance that is not
+integrable gives the integral $0$; the page's probability measures with finite second moment are
+the intended ones.
+
+Allowing $p = 0$, the spider reduced to its origin, is introduced here; the page's $p \ge 1$ are
+the intended ones.
+
+Source: as defined on the repository page
+`central-limit-theorem-and-stickiness-of-frechet-means-on-spiders.md` in the folder
+`sticky-intrinsic-means-in-tree-space/` of `graph/roadmap/Biology/phylogenetics/distance-methods/`,
+which credits [T. Hotz, S. Huckemann, H. Le, J. S. Marron, J. C. Mattingly, E. Miller, J. Nolen,
+M. Owen, V. Patrangenaru and S. Skwerer, *Sticky central limit theorems on open
+books*][hotz2013sticky] (Proposition 5.6 and the partly sticky central limit theorem (a $p$-spider
+is an open book with a one-point spine); Example 1 (p. 2), Definition 1.1 (p. 5), Assumption 2.3
+(p. 7) and Theorem 5.7 (p. 17)) (not read; unverified). -/
 noncomputable def populationObjective {p : ℕ} (Q : Measure (Spider p))
     (x : Spider p) : ℝ :=
   ∫ y, intrinsicDist x y ^ 2 ∂Q
 
+/-- **Mean squared distance to a sample.** For a sample $X_1, \dots, X_n$ in the $p$-spider $S_p$,
+the function $x \mapsto \frac{1}{n} \sum_{i \le n} d(x, X_i)^2$, whose minimizer defines the
+sample Fréchet mean $\bar X_n$. Conventions: the sample is the first $n$ values of a sequence,
+indexed from $0$.
+
+Allowing $n = 0$ is introduced here, where the value is $0$; the page's $n \ge 1$ are the intended
+ones.
+
+Allowing $p = 0$, the spider reduced to its origin, is introduced here; the page's $p \ge 1$ are
+the intended ones.
+
+Source: as defined on the repository page
+`central-limit-theorem-and-stickiness-of-frechet-means-on-spiders.md` in the folder
+`sticky-intrinsic-means-in-tree-space/` of `graph/roadmap/Biology/phylogenetics/distance-methods/`,
+which credits [T. Hotz, S. Huckemann, H. Le, J. S. Marron, J. C. Mattingly, E. Miller, J. Nolen,
+M. Owen, V. Patrangenaru and S. Skwerer, *Sticky central limit theorems on open
+books*][hotz2013sticky] (Proposition 5.6 and the partly sticky central limit theorem (a $p$-spider
+is an open book with a one-point spine); Example 1 (p. 2), Definition 1.1 (p. 5), Assumption 2.3
+(p. 7) and Theorem 5.7 (p. 17)) (not read; unverified). -/
 noncomputable def sampleObjective {p : ℕ} (n : ℕ) (ω : ℕ → Spider p)
     (x : Spider p) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, intrinsicDist x (ω i) ^ 2
@@ -73,6 +167,21 @@ noncomputable def sampleObjective {p : ℕ} (n : ℕ) (ω : ℕ → Spider p)
 def IsUniqueMinimizer {S : Type*} (F : S → ℝ) (x : S) : Prop :=
   (∀ y, F x ≤ F y) ∧ ∀ y, F y = F x → y = x
 
+/-- **The difference $v_a - \sum_{b \ne a} v_b$.** For weights $w_k$ and leg means $\nu_k$ of the
+legs of the $p$-spider $S_p$, with $v_k = w_k \nu_k$, the difference $v_a - \sum_{b \ne a} v_b$
+for the leg $a$.
+
+Allowing any real $w_k$ and $\nu_k$ is introduced here; the page's weights $w_k \ge 0$ summing to
+$1$ and means $\nu_k > 0$ are the intended ones.
+
+Source: as defined on the repository page
+`central-limit-theorem-and-stickiness-of-frechet-means-on-spiders.md` in the folder
+`sticky-intrinsic-means-in-tree-space/` of `graph/roadmap/Biology/phylogenetics/distance-methods/`,
+which credits [T. Hotz, S. Huckemann, H. Le, J. S. Marron, J. C. Mattingly, E. Miller, J. Nolen,
+M. Owen, V. Patrangenaru and S. Skwerer, *Sticky central limit theorems on open
+books*][hotz2013sticky] (Proposition 5.6 and the partly sticky central limit theorem (a $p$-spider
+is an open book with a one-point spine); Example 1 (p. 2), Definition 1.1 (p. 5), Assumption 2.3
+(p. 7) and Theorem 5.7 (p. 17)) (not read; unverified). -/
 noncomputable def imbalance {p : ℕ} (w ν : Fin p → ℝ) (a : Fin p) : ℝ :=
   w a * ν a - ∑ b ∈ Finset.univ.erase a, w b * ν b
 
