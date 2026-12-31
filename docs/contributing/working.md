@@ -131,11 +131,14 @@ Approvals: [Who may approve](../infra/merging.md#who-may-approve).
 
 ## Size and branches
 
-Keep each PR one coherent unit (one source section, one theorem with its
-lemmas, or one folder of pages), readable in one pass (a few hundred added Lean
-lines, a handful of files). Group small related items, put statement-preserving
-moves/renames in separate PRs, and stay draft until ready (each push triggers
-checks; each PR needs review and a merge-group build).
+Keep each PR focused on one change, such as a source section, a theorem with
+its supporting lemmas, or a folder of pages. Keep a proof together even if it
+spans several files. A short overview in the PR description can show reviewers
+where to start and how the files fit together.
+
+Group small related items, put statement-preserving moves and renames in
+separate PRs, and stay in draft until ready (each push triggers checks; each
+PR needs review and a merge-group build).
 
 Branch from current upstream `main` and push commit groups as you go. Prefer work that
 touches no file another claim touches, such as a shared folder page or `…Wanted`
