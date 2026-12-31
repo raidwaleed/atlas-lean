@@ -9,14 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.CographEdgeDeletionDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.InducedSubgraph
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNatPair
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # COGRAPH EDGE DELETION belongs to NP
@@ -30,14 +24,11 @@ of the four-vertex path has a neighbour, so searching just the listed endpoints 
 
 namespace MetaMathlibExt.Complexity.NPComplete.CographEdgeDeletion
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory SimpleGraph
+open MetaMathlibExt.BitstringEncoding SimpleGraph
 open Cslib.Complexity.Karp (edgeGraph)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open GraphColoring.Verification
 
 private abbrev Edges := List (ℕ × ℕ)
-private abbrev Bits := List Bool
 
 /-- Each listed pair represents exactly one edge, with no collisions under reversal. -/
 private theorem count_edges {n K : ℕ} {E : Edges} (hw : WellFormed (n, E, K)) :
@@ -124,209 +115,111 @@ private theorem complete_split {n K : ℕ} {E : Edges} (hw : WellFormed (n, E, K
   change ((Graph (n, E, K)).edgeSet \ H.edgeSet).ncard ≤ K at hk
   omega
 
-/-! ### Checking a partition of the edge list -/
+-- Orient the two end edges in path order. The middle edge must be present and all
+-- three chords absent. Only this search, not the partition test, uses both orientations.
+private def hasPath (E : Edges) : Bool :=
+  let A := E ++ E.map Prod.swap
+  A.any fun p => A.any fun q =>
+    decide ((p.2, q.1) ∈ A ∧ (p.1, q.1) ∉ A ∧ (p.1, q.2) ∉ A ∧ (p.2, q.2) ∉ A)
 
-private def samePair (a b : Bits) : Bool :=
-  decide (decodeNat (firstFrame a) = decodeNat (firstFrame b)) &&
-    decide (decodeNat (afterFrame a) = decodeNat (afterFrame b))
+private theorem hasPath_iff {n : ℕ} {E : Edges} (hw : WellFormed (n, E, n)) :
+    hasPath E = true ↔ (pathGraph 4).IsIndContained (edgeGraph n E) := by
+  let A := E ++ E.map Prod.swap
+  let G := edgeGraph n E
+  have both (a b : ℕ) : (a, b) ∈ A ↔ (a, b) ∈ E ∨ (b, a) ∈ E := by
+    rw [List.mem_append, List.mem_map_swap]
+  have ends (a b : ℕ) (h : (a, b) ∈ A) : a < n ∧ b < n ∧ a ≠ b := by
+    rcases (both a b).mp h with h | h
+    · obtain ⟨ha, hb, hn, -⟩ := hw.2 _ h
+      exact ⟨ha, hb, hn⟩
+    · obtain ⟨hb, ha, hn, -⟩ := hw.2 _ h
+      exact ⟨ha, hb, hn.symm⟩
+  have mem (a b : Fin n) : (a.val, b.val) ∈ E ++ E.map Prod.swap ↔ G.Adj a b :=
+    ⟨fun h => ⟨fun he => (ends _ _ h).2.2 (congrArg Fin.val he), (both _ _).mp h⟩,
+      fun h => (both _ _).mpr h.2⟩
+  have lift (e : ℕ × ℕ) (he : e ∈ A) : ∃ a b : Fin n, e = (a.val, b.val) ∧ G.Adj a b := by
+    obtain ⟨ha, hb, -⟩ := ends e.1 e.2 he
+    exact ⟨⟨_, ha⟩, ⟨_, hb⟩, rfl, (mem _ _).mp he⟩
+  simp only [hasPath, List.any_eq_true, decide_eq_true_eq]
+  constructor
+  · rintro ⟨p, hp, q, hq, h⟩
+    obtain ⟨a, b, rfl, hab⟩ := lift p hp
+    obtain ⟨c, d, rfl, hcd⟩ := lift q hq
+    simp only [mem] at h
+    obtain ⟨hbc, hac, had, hbd⟩ := h
+    let f : Fin 4 → Fin n := ![a, b, c, d]
+    have adj : ∀ i j, G.Adj (f i) (f j) ↔ (pathGraph 4).Adj i j := by
+      simp [Fin.forall_fin_succ, f, pathGraph_adj, hab, hbc, hcd, hab.symm, hbc.symm,
+        hcd.symm, hac, had, hbd, mt Adj.symm hac, mt Adj.symm had, mt Adj.symm hbd]
+    -- The four vertices have distinct neighborhoods, so `f` is injective.
+    have ext : ∀ i j : Fin 4, (∀ k, (pathGraph 4).Adj i k ↔ (pathGraph 4).Adj j k) → i = j :=
+      by decide
+    refine ⟨⟨⟨f, fun i j hij => ext i j fun k => ?_⟩, adj _ _⟩⟩
+    rw [← adj, ← adj, hij]
+  · rintro ⟨f⟩
+    have edge (i j : Fin 4) : ((f i).val, (f j).val) ∈ A ↔ (pathGraph 4).Adj i j :=
+      (mem _ _).trans f.map_adj_iff
+    exact ⟨_, (edge 0 1).mpr (by decide), _, (edge 2 3).mpr (by decide),
+      (edge 1 2).mpr (by decide), mt (edge 0 2).mp (by decide), mt (edge 0 3).mp (by decide),
+      mt (edge 1 3).mp (by decide)⟩
 
-private def hasPair (L a : Bits) : Bool := anyF samePair a L
+private def simpleB (n : ℕ) (E : Edges) : Bool :=
+  decide (E.dedup = E) && E.all fun e =>
+    decide (e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E)
 
-private theorem hasPair_iff {L a : Bits} {E : Edges} {e : ℕ × ℕ}
-    (hL : bitDecode L = some E) (ha : bitDecode a = some e) : hasPair L a = true ↔ e ∈ E := by
-  unfold hasPair
-  rw [anyF_decode hL (Q := fun f => decide (e = f))]
-  · simp
-  · intro b f hb
-    obtain ⟨ha₁, ha₂⟩ := decode_pair_fields ha
-    obtain ⟨hb₁, hb₂⟩ := decode_pair_fields hb
-    rw [Bool.eq_iff_iff]
-    simp only [samePair, Bool.and_eq_true, decide_eq_true_eq,
-      (Option.some.inj ha₁ : decodeNat (firstFrame a) = e.1),
-      (Option.some.inj ha₂ : decodeNat (afterFrame a) = e.2),
-      (Option.some.inj hb₁ : decodeNat (firstFrame b) = f.1),
-      (Option.some.inj hb₂ : decodeNat (afterFrame b) = f.2), Prod.ext_iff]
+private def partitionB (E D R : Edges) : Bool :=
+  D.all (fun e => decide (e ∈ E)) && R.all (fun e => decide (e ∈ E)) &&
+    E.all (fun e => decide (e ∈ D ↔ e ∉ R))
 
-private theorem subset_iff {L M : Bits} {E D : Edges}
-    (hL : bitDecode L = some E) (hM : bitDecode M = some D) : allF hasPair L M = true ↔ D ⊆ E := by
-  rw [allF_decode hM (Q := fun e => decide (e ∈ E))]
-  · simp [List.subset_def]
-  · intro a e ha
-    rw [Bool.eq_iff_iff, decide_eq_true_eq, hasPair_iff hL ha]
+private def check (z : CographEdgeDeletionInstance × Edges × Edges) : Bool :=
+  simpleB z.1.1 z.1.2.1 && simpleB z.1.1 z.2.2 && partitionB z.1.2.1 z.2.1 z.2.2 &&
+    !decide (z.1.2.2 < z.2.1.length) && !hasPath z.2.2
 
-private def exclusive (w a : Bits) : Bool :=
-  hasPair (firstFrame w) a == !hasPair (afterFrame w) a
-
-private def partitionB (L w : Bits) : Bool :=
-  allF hasPair L (firstFrame w) && (allF hasPair L (afterFrame w) && allF exclusive w L)
-
-private theorem partitionB_iff {L w : Bits} {E D R : Edges}
-    (hL : bitDecode L = some E) (hw : bitDecode w = some (D, R)) :
-    partitionB L w = true ↔ Split E D R := by
-  obtain ⟨hd, hr⟩ := decode_pair_fields hw
-  simp only [partitionB, Bool.and_eq_true, subset_iff hL hd, subset_iff hL hr, Split]
-  rw [allF_decode hL (Q := fun e => decide (e ∈ D ↔ e ∉ R))]
-  · simp only [List.all_eq_true, decide_eq_true_eq]
-  · intro a e ha
-    rw [Bool.eq_iff_iff, decide_eq_true_eq, exclusive, beq_iff_eq, Bool.eq_iff_iff,
-      hasPair_iff hd ha, Bool.not_eq_true', ← Bool.not_eq_true, hasPair_iff hr ha]
-
-private theorem polyHasPair {L a : Bits → Bits} (hL : IsPolyTime L) (ha : IsPolyTime a) :
-    IsPolyTime fun s => hasPair (L s) (a s) :=
-  polyAnyF (P := samePair) (combine Bool.and
-    (polyNatEq (polyFirstFrame.comp polyFirstFrame) (polyAfterFrame.comp polyFirstFrame))
-    (polyNatEq (polyFirstFrame.comp polyAfterFrame) (polyAfterFrame.comp polyAfterFrame))) ha hL
-
-private theorem polyPartition {L w : Bits → Bits} (hL : IsPolyTime L) (hw : IsPolyTime w) :
-    IsPolyTime fun s => partitionB (L s) (w s) := by
-  have h := polyHasPair polyFirstFrame polyAfterFrame
-  have hx := combine (fun a b => a == !b)
-    (polyHasPair (polyFirstFrame.comp polyFirstFrame) polyAfterFrame)
-    (polyHasPair (polyFirstFrame.comp polyAfterFrame) polyAfterFrame)
-  exact combine Bool.and (polyAllF (P := hasPair) h hL (hw.comp polyFirstFrame))
-    (combine Bool.and (polyAllF (P := hasPair) h hL (hw.comp polyAfterFrame))
-      (polyAllF (P := exclusive) hx hw hL))
-
-/-! ### Simple graphs and the induced-path test -/
-
-private def asColoring (N L : Bits) : Bits := delimit N ++ (delimit L ++ N)
-
-private theorem decode_coloring {N L : Bits} {n : ℕ} {E : Edges}
-    (hn : bitDecode N = some n) (he : bitDecode L = some E) :
-    bitDecode (asColoring N L) = some (n, E, n) := by
-  simp [asColoring, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, hn, he]
-
-/-- A vertex is its own color. The coloring verifier then enforces precisely simplicity
-and the endpoint bounds. -/
-private theorem simple_iff {N L : Bits} {n : ℕ} {E : Edges} (K : ℕ)
-    (hn : bitDecode N = some n) (he : bitDecode L = some E) :
-    gcCheck (asColoring N L) L = true ↔ WellFormed (n, E, K) := by
-  rw [gcCheck, decode_coloring hn he, he]
-  change ok n n E E = true ↔ _
-  refine ⟨fun h => (sound h).1, fun hw => ?_⟩
-  have recEq := recs_map E id
-  rw [List.map_id] at recEq
-  simp only [ok, recEq, allPairs_iff, List.pairwise_map, List.all_eq_true, List.forall_mem_map,
-    single_iff, pairOk_iff, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, bne_iff_ne, id_eq]
-  refine ⟨⟨⟨trivial, eq_or_ne n 0⟩, fun e h => ?_⟩, hw.1.imp_of_mem fun {e f} he h ne => ?_⟩
-  · obtain ⟨a, b, c, -⟩ := hw.2 e h
-    exact ⟨a, b, a, b, c, c⟩
-  · refine ⟨fun h => ne (Prod.ext h.1 h.2), ?_, id, id, id, id⟩
-    rintro ⟨h₁, h₂⟩
-    exact (hw.2 f h).2.2.2 (by rw [← h₁, ← h₂]; exact he)
-
-private def verify (path : Bits → Bool) (q : Bits × Bits) : Bool :=
-  let N := firstFrame q.1
-  let L := firstFrame (afterFrame q.1)
-  let R := afterFrame q.2
-  (bitDecode (α := CographEdgeDeletionInstance) q.1).isSome &&
-    (bitDecode (α := Edges × Edges) q.2).isSome &&
-    gcCheck (asColoring N L) L && gcCheck (asColoring N R) R &&
-    partitionB L q.2 && !frameLt (afterFrame (afterFrame q.1)) (firstFrame q.2) &&
-    !path (asColoring N R)
-
-private theorem verify_iff {path : Bits → Bool}
-    (spec : ∀ x (i : GraphColoring.GraphColoringInstance), bitDecode x = some i →
-      GraphColoring.WellFormed i → (path x = true ↔ (pathGraph 4).IsIndContained
-        (GraphColoring.Graph i))) {x w : Bits} {n K : ℕ} {E D R : Edges}
-    (hx : bitDecode x = some (n, E, K)) (hw : bitDecode w = some (D, R)) :
-    verify path (x, w) = true ↔ WellFormed (n, E, K) ∧ WellFormed (n, R, n) ∧ Split E D R ∧
+private theorem check_iff {n K : ℕ} {E D R : Edges} :
+    check ((n, E, K), D, R) = true ↔ WellFormed (n, E, K) ∧ WellFormed (n, R, n) ∧ Split E D R ∧
       D.length ≤ K ∧ ¬ (pathGraph 4).IsIndContained (edgeGraph n R) := by
-  obtain ⟨hn, hl⟩ := decode_pair_fields hx
-  obtain ⟨he, hk⟩ := decode_pair_fields hl
-  obtain ⟨hd, hr⟩ := decode_pair_fields hw
-  simp only [verify, hx, hw, Option.isSome_some, Bool.and_eq_true, true_and,
-    simple_iff K hn he, simple_iff n hn hr, partitionB_iff he hw, Bool.not_eq_true',
-    ← Bool.not_eq_true, frameLt_decode hd, decide_eq_true_eq, not_lt, and_assoc,
-    (Option.some.inj hk : decodeNat (afterFrame (afterFrame x)) = K)]
-  refine and_congr_right fun _ => and_congr_right fun hR => ?_
-  rw [spec _ _ (decode_coloring hn hr) hR]
-  rfl
+  have simple (F : Edges) (k : ℕ) : simpleB n F = true ↔ WellFormed (n, F, k) := by
+    simp only [simpleB, Bool.and_eq_true, decide_eq_true_eq, List.dedup_eq_self,
+      List.all_eq_true, WellFormed]
+  have part : partitionB E D R = true ↔ Split E D R := by
+    simp only [partitionB, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
+      Split, List.subset_def, and_assoc]
+  simp only [check, Bool.and_eq_true, simple E K, simple R n, part, Bool.not_eq_true',
+    ← Bool.not_eq_true, decide_eq_true_eq, not_lt, and_assoc]
+  exact and_congr_right fun _ => and_congr_right fun hr => by rw [hasPath_iff hr]
 
-private theorem polyVerify {path : Bits → Bool} (ht : IsPolyTime path) :
-    IsPolyTime (verify path) := by
-  have hp : PolyDecodable Edges :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have readBits : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have x := polyFirstFrame.comp readBits
-  have w := polyAfterFrame.comp readBits
-  have n := x.comp polyFirstFrame
-  have E := (x.comp polyAfterFrame).comp polyFirstFrame
-  have R := w.comp polyAfterFrame
-  have k := (x.comp polyAfterFrame).comp polyAfterFrame
-  have G := polyPack n (polyPack E n)
-  have H := polyPack n (polyPack R n)
-  have decode := combine Bool.and
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod hp polyDecodable_nat) _ x)
-    (polyDecodable_prod hp hp _ w)
-  have graphs := combine Bool.and (combine Bool.and decode
-    ((StreamScan.polyPair G E).comp isPolyTime_gcCheck))
-    ((StreamScan.polyPair H R).comp isPolyTime_gcCheck)
-  have split := combine Bool.and graphs (polyPartition E w)
-  have cost := polyNotB (polyFrameLt k (w.comp polyFirstFrame))
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw
-    (combine Bool.and (combine Bool.and split cost) (polyNotB (H.comp ht))) ?_
-  rintro ⟨a, b⟩
-  simp only [show bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b from rfl,
-    Function.comp_apply, firstFrame_delimit, afterFrame_delimit, StreamScan.unframeBits_encode,
-    verify, asColoring]
-
-/-! ### Size of the certificate -/
-
-private theorem encoded_bound {x : Bits} {n K : ℕ} {E D R : Edges}
-    (hx : bitDecode x = some (n, E, K)) (hd : D.Sublist E) (hr : R.Sublist E) :
-    (bitEncode (D, R)).length ≤ 24 * x.length + 1 := by
-  have input : (bitEncode E).length ≤ 8 * x.length := by
-    obtain ⟨a, b, rfl, -, hb⟩ := decoded_pair_parts hx
-    obtain ⟨l, k, rfl, he, -⟩ := decoded_pair_parts hb
-    have proj := ListNatPair.projection_length_le he
-    have aux (F : Edges) : (bitEncode F).length ≤
-        2 * ((bitEncode (F.map Prod.fst)).length + (bitEncode (F.map Prod.snd)).length) := by
-      induction F with
-      | nil => simp; rfl
-      | cons e F ih =>
-        change (delimit (bitEncode e) ++ bitEncode F).length ≤
-          2 * ((delimit (bitEncode e.1) ++ bitEncode (F.map Prod.fst)).length +
-            (delimit (bitEncode e.2) ++ bitEncode (F.map Prod.snd)).length)
-        simp only [show bitEncode e = delimit (bitEncode e.1) ++ bitEncode e.2 from rfl,
-          List.length_append, length_delimit]
-        omega
-    have := aux E
-    simp only [List.length_append, length_delimit]
-    omega
-  have mono {F : Edges} (h : F.Sublist E) : (bitEncode F).length ≤ (bitEncode E).length := by
-    rw [encoded_pairs_length, encoded_pairs_length]
-    exact (h.map _).sum_le_sum (fun _ _ => Nat.zero_le _)
-  change (delimit (bitEncode D) ++ bitEncode R).length ≤ _
-  rw [List.length_append, length_delimit]
-  have := mono hd
-  have := mono hr
-  omega
+private theorem polyCheck : PolyRaw check := by
+  unfold check simpleB partitionB hasPath Prod.swap
+  simp only [Bool.decide_and, ne_eq, Bool.decide_iff_dist, Bool.beq_eq_decide_eq, decide_not]
+  fun_prop
 
 /-- **COGRAPH EDGE DELETION belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem cographEdgeDeletion_mem_NP :
     cographEdgeDeletionDec ∈ Cslib.Complexity.NP := by
-  classical
-  obtain ⟨path, ht, spec⟩ := GraphColoring.exists_isPolyTime_isIndContained (pathGraph 4)
-    (by decide)
-  refine ⟨Polynomial.C 24 * Polynomial.X + 1, verify path, polyVerify ht, fun x => ?_⟩
-  cases hx : bitDecode (α := CographEdgeDeletionInstance) x with
-  | none => simp [cographEdgeDeletionDec, hx, verify]
-  | some i =>
-    obtain ⟨n, E, K⟩ := i
-    simp only [cographEdgeDeletionDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨D, R, hd, hr, wr, hs, hk, hp⟩ := complete_split hw hf
-      exact ⟨bitEncode (D, R), by simpa using encoded_bound hx hd hr,
-        (verify_iff spec hx (bitDecode_bitEncode (D, R))).mpr ⟨hw, wr, hs, hk, hp⟩⟩
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Edges × Edges) w with
-      | none => simp [verify, hw] at hv
-      | some p =>
-        obtain ⟨D, R⟩ := p
-        obtain ⟨he, hr, hs, hk, hp⟩ := (verify_iff spec hx hw).mp hv
-        exact ⟨he, sound_split he hr hs hk hp⟩
+  have hc : PolyCanonical Edges :=
+    polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have hd : PolyDecodable Edges :=
+    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ CographEdgeDeletionFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod hc polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod hd polyDecodable_nat))
+    (polyCanonical_prod hc hc) (polyDecodable_prod hd hd) ?_ polyCheck ?_
+    (Polynomial.C 2 * Polynomial.X) ?_
+  · intro x
+    cases hx : bitDecode (α := CographEdgeDeletionInstance) x <;> simp [cographEdgeDeletionDec, hx]
+  · rintro ⟨n, E, K⟩ ⟨D, R⟩ h
+    obtain ⟨hw, wr, hs, hk, hp⟩ := check_iff.mp h
+    exact ⟨hw, sound_split hw wr hs hk hp⟩
+  · rintro ⟨n, E, K⟩ ⟨hw, hf⟩
+    obtain ⟨D, R, hD, hR, wr, hs, hk, hp⟩ := complete_split hw hf
+    refine ⟨(D, R), check_iff.mpr ⟨hw, wr, hs, hk, hp⟩, ?_⟩
+    have mono {F : Edges} (h : F.Sublist E) : (bitEncode F).length ≤ (bitEncode E).length :=
+      ((h.map bitEncode).map delimit).flatten.length_le
+    have := mono hD
+    have := mono hR
+    simp only [PolyRaw.encode_pair, List.length_append, length_delimit, Polynomial.eval_mul,
+      Polynomial.eval_C, Polynomial.eval_X]
+    omega
 
 end MetaMathlibExt.Complexity.NPComplete.CographEdgeDeletion
