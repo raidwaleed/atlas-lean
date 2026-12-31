@@ -7,6 +7,8 @@ On the unit circle the frequencies $k$ and $-k$ have the same Laplace eigenvalue
 ## Separated angular modes
 
 - [Square norm of an associated Legendre angular mode](square-norm-of-an-associated-legendre-mode.md)
+- [Circle integral for solid zonal harmonics](circle-integral-for-solid-zonal-harmonics.md)
+- [Generating function of the Legendre polynomials and the Newton kernel](generating-function-of-the-legendre-polynomials.md)
 
 ## Decomposition by degree
 
