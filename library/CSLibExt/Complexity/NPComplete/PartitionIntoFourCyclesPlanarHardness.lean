@@ -1040,11 +1040,6 @@ private theorem hex_edges (a b : Fin 10) :
   revert a b
   decide +kernel
 
-private theorem hex_inside :
-    (∀ i j : Fin 10, hex i = hex j → i = j) ∧
-    ∀ i, 0 ≤ (hex i).1 ∧ 0 ≤ (hex i).2 ∧ (hex i).1 + (hex i).2 ≤ 12 := by
-  decide +kernel
-
 private def checkedArms : List Arm → Bool
   | [] => true
   | a :: as => a.1 != a.2 && (as.all fun b => pairTest a.1 a.2 b.1 b.2) && checkedArms as

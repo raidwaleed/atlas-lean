@@ -63,9 +63,6 @@ private noncomputable def mulCLM : Matrix m r ℝ →L[ℝ] Matrix r n ℝ →L[
       (Matrix r n ℝ →ₗ[ℝ] Matrix m n ℝ) ≃ₗ[ℝ] (Matrix r n ℝ →L[ℝ] Matrix m n ℝ)).toLinearMap ∘ₗ
       mulLinearMap ℝ)
 
--- The continuous bilinear map multiplies.
-private theorem mulCLM_apply (X : Matrix m r ℝ) (Y : Matrix r n ℝ) : mulCLM X Y = X * Y := rfl
-
 -- The pairing of `G` with `X * Y`, moved onto `X`.
 private theorem sum_mul_mul_left (G : Matrix m n ℝ) (X : Matrix m r ℝ) (Y : Matrix r n ℝ) :
     ∑ k, ∑ j, G k j * (X * Y) k j = ∑ k, ∑ a, (G * Yᵀ) k a * X k a := by

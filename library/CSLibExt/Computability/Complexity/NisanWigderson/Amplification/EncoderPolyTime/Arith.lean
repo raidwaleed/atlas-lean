@@ -209,10 +209,6 @@ theorem countB_eq (N : ℕ) (P : ℕ → Bool) :
     · rw [ite_eq_left h, ite_eq_left h, Finset.card_insert_of_notMem (by simp)]
     · simp [h]
 
-private theorem countB_le (N : ℕ) (P : ℕ → Bool) : countB N P ≤ N := by
-  rw [countB_eq]
-  exact (Finset.card_filter_le _ _).trans (by simp)
-
 /-- **Bounded counting is realizable.** If $N$ and $(a, i) \mapsto P(a, i)$ are realizable, so is
 the number of $i < N(a)$ with $P(a, i)$ true. -/
 theorem Re.countB {N : α → ℕ} {P : α → ℕ → Bool} (hN : Re N)
