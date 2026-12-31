@@ -34,14 +34,7 @@ open MathlibExt.AlgebraicGeometry.ProjectiveLineSystems
 open MathlibExt.AlgebraicGeometry.GeneralStableMapFamilies
 open MathlibExt.AlgebraicGeometry.PerfectTorsionCartierOrigins
 open MathlibExt.AlgebraicGeometry.HurwitzBranchComplexes
-open MathlibExt.Algebra.Homology.PerfectTorsionDeterminants
 attribute [local instance] HasDerivedCategory.standard
-
-universe u
-
-theorem_wanted actualTorsionDeterminantUnit (R : Type u) [CommRing R]
-    (C : CochainComplex (ModuleCat.{u} R) ℤ) (P : TorsionPresentation C)
-    (e : OddIndex P ≃ EvenIndex P) : IsUnit (torsionDeterminant P e)
 
 theorem_wanted actualCartierOriginUnique {Y S : Scheme.{0}} (q : Y ⟶ S) (r : ℕ)
     (D E : EffectiveCartierFamily q r) (C : FourierMukai.D Y)
