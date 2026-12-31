@@ -36,53 +36,6 @@ private lemma periodic_finiteIndex {A : Type*} (f : G → A) {a b : G}
     (hd : det a b ≠ 0) : (periods f).FiniteIndex :=
   finiteIndex_of_det ha hb hd
 
-private lemma separated_nat {ι : Type*} (S : Finset ι)
-    (p : ι → G) (f : ι → G → ℕ) (c : G → ℕ)
-    (hp : ∀ i ∈ S, p i ≠ 0) (hf : ∀ i ∈ S, Function.Periodic (f i) (p i))
-    (hc : ∀ x, ∑ i ∈ S, f i x = c x) :
-    ∃ (T : Finset ι) (q : ι → G) (u : ι → G → ℕ),
-      (∀ i ∈ T, q i ≠ 0) ∧
-      (∀ i ∈ T, ∀ j ∈ T, i ≠ j → det (q i) (q j) ≠ 0) ∧
-      (∀ i ∈ T, Function.Periodic (u i) (q i)) ∧ (∀ x, ∑ i ∈ T, u i x = c x) := by
-  classical
-  induction S using Finset.strongInductionOn generalizing p f with
-  | _ S ih =>
-    by_cases hd : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → det (p i) (p j) ≠ 0
-    · exact ⟨S, p, f, hp, hd, hf, hc⟩
-    push Not at hd
-    obtain ⟨i, hi, j, hj, hij, hd⟩ := hd
-    obtain ⟨a, b, ha, hb, hab⟩ := common_period_of_det_zero (p i) (p j) (hp i hi) (hp j hj) hd
-    let q := Function.update p i (a • p i)
-    let u := Function.update f i (f i + f j)
-    apply ih (S.erase j) (Finset.erase_ssubset hj) q u
-    · intro k hk
-      by_cases hki : k = i
-      · subst k
-        simp only [q, Function.update_self]
-        exact smul_ne_zero ha (hp i hi)
-      · simpa [q, hki] using hp k (Finset.mem_of_mem_erase hk)
-    · intro k hk
-      by_cases hki : k = i
-      · subst k
-        simp only [q, u, Function.update_self]
-        apply (hf i hi).zsmul a |>.add
-        rw [hab]
-        exact (hf j hj).zsmul b
-      · simpa [q, u, hki] using hf k (Finset.mem_of_mem_erase hk)
-    · intro x
-      have his : i ∈ S.erase j := Finset.mem_erase.mpr ⟨hij, hi⟩
-      rw [← Finset.add_sum_erase _ _ his]
-      have he : ∑ k ∈ (S.erase j).erase i, u k x =
-          ∑ k ∈ (S.erase j).erase i, f k x := by
-        apply Finset.sum_congr rfl
-        intro k hk
-        simp [u, (Finset.mem_erase.mp hk).1]
-      rw [he]
-      simp only [u, Function.update_self, Pi.add_apply]
-      have h1 := hc x
-      rw [← Finset.add_sum_erase _ _ hj, ← Finset.add_sum_erase _ _ his] at h1
-      simpa [add_assoc, add_comm, add_left_comm] using h1
-
 private lemma disjoint_decomposition {ι : Type*} [Fintype ι]
     (v : ι → G) (hv : Function.Injective v) (o : ι) (ho : v o = 0)
     (c : G → Bool) (hc : AddSubgroup.IsComplement (Set.range v) {x | c x = true}) :
@@ -107,8 +60,8 @@ private lemma disjoint_decomposition {ι : Type*} [Fintype ι]
     · rw [hper q x he]
     · rfl
   have hsum (x : G) : ∑ q, u q x = Bool.toNat (d x) := by simp [u]
-  obtain ⟨T, p', u', hp', hsep, hu', hsum'⟩ := separated_nat Finset.univ p u
-    (fun x => Bool.toNat (d x)) (fun q _ => hp q) (fun q _ => hu q) hsum
+  obtain ⟨T, p', u', hp', hsep, hu', -, hsum'⟩ := separated_representation Finset.univ p u
+    (fun x => (d x).toNat) (fun q _ => hp q) (fun q _ => hu q) (fun _ _ _ => Nat.zero_le _) hsum
   refine ⟨L, hL, T, fun i => p' i, fun i => u' i, fun i => hp' i i.2, ?_, ?_, ?_⟩
   · intro i j hij
     exact hsep i i.2 j j.2 (fun he => hij (Subtype.ext he))

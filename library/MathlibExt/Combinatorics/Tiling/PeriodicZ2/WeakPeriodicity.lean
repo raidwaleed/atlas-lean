@@ -300,15 +300,20 @@ private lemma exists_common_transverse (h : G) (hh : h ≠ 0) (l : List G)
             (AddSubgroup.zsmul_mem _ (AddSubgroup.mem_zmultiples g) _)
       · exact AddSubgroup.zsmul_mem _ (hal j hj) _
 
-private lemma separated_representation {ι : Type*} (S : Finset ι)
-    (p : ι → G) (f : ι → G → ℝ) (c : G → ℝ)
+/-- For each `i` in a finite set `S`, let `f i` be a nonnegative function on `ℤ × ℤ` with nonzero
+period `p i`, valued in an ordered additive commutative monoid, and let `c` be the pointwise sum of
+the `f i`. Adding together summands with parallel periods writes `c` as a finite sum of nonnegative
+functions whose periods are nonzero and pairwise nonparallel. -/
+private lemma separated_representation {ι M : Type*}
+    [AddCommMonoid M] [PartialOrder M] [IsOrderedAddMonoid M] (S : Finset ι)
+    (p : ι → G) (f : ι → G → M) (c : G → M)
     (hp : ∀ i ∈ S, p i ≠ 0) (hf : ∀ i ∈ S, Function.Periodic (f i) (p i))
-    (hpos : ∀ i ∈ S, ∀ x, 0 ≤ f i x) (hc : ∀ x, c x + ∑ i ∈ S, f i x = 1) :
-    ∃ (T : Finset ι) (q : ι → G) (u : ι → G → ℝ),
+    (hpos : ∀ i ∈ S, ∀ x, 0 ≤ f i x) (hc : ∀ x, ∑ i ∈ S, f i x = c x) :
+    ∃ (T : Finset ι) (q : ι → G) (u : ι → G → M),
       (∀ i ∈ T, q i ≠ 0) ∧
       (∀ i ∈ T, ∀ j ∈ T, i ≠ j → det (q i) (q j) ≠ 0) ∧
       (∀ i ∈ T, Function.Periodic (u i) (q i)) ∧
-      (∀ i ∈ T, ∀ x, 0 ≤ u i x) ∧ (∀ x, c x + ∑ i ∈ T, u i x = 1) := by
+      (∀ i ∈ T, ∀ x, 0 ≤ u i x) ∧ (∀ x, ∑ i ∈ T, u i x = c x) := by
   classical
   induction S using Finset.strongInductionOn generalizing p f with
   | _ S ih =>
@@ -351,7 +356,7 @@ private lemma separated_representation {ι : Type*} (S : Finset ι)
         rw [he]
         simp only [u, Function.update_self, Pi.add_apply]
         rw [← Finset.add_sum_erase _ _ hj, ← Finset.add_sum_erase _ _ his]
-        ring
+        rw [add_comm (f i x), add_assoc]
       rw [hu]
       exact hc x
 
@@ -471,7 +476,8 @@ private lemma normalized_representation {ι : Type*} [Fintype ι]
   let : Nonempty ι := ⟨o⟩
   obtain ⟨f, hf, hp, hs, hz⟩ := positive_representation v c hc
   let p : ι → G := fun i => (Fintype.card ι).factorial • v i
-  apply separated_representation (Finset.univ.erase o) p f (realbit c)
+  simp only [← eq_sub_iff_add_eq']
+  apply separated_representation (Finset.univ.erase o) p f
   · intro i hi
     have hio := (Finset.mem_erase.mp hi).1
     have hvi : v i ≠ 0 := fun hh => hio (hv (hh.trans ho.symm))
@@ -483,7 +489,7 @@ private lemma normalized_representation {ι : Type*} [Fintype ι]
   · intro x
     have hh := hs x
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ o), hz o ho] at hh
-    exact hh
+    exact eq_sub_of_add_eq' hh
 
 private abbrev Cube (ι : Type*) := (G → Bool) × (ι → G → Set.Icc (0 : ℝ) 1)
 
