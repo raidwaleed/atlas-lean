@@ -143,54 +143,26 @@ theorem transReduction_adj (G : Digraph V) (a b : V) :
 
 /-! ### Walks along lists -/
 
-private theorem reflTransGen_head_of_mem {r : V → V → Prop} :
-    ∀ {l : List V} {x y : V}, l.IsChain r → l.head? = some x → y ∈ l →
-      Relation.ReflTransGen r x y
-  | [], _, _, _, hh, _ => by simp at hh
-  | [c], x, y, _, hh, hy => by
-      simp only [List.head?_cons, Option.some.injEq] at hh
-      simp only [List.mem_singleton] at hy
-      rw [← hh, hy]
-  | c :: d :: l, x, y, hch, hh, hy => by
-      simp only [List.head?_cons, Option.some.injEq] at hh
-      subst hh
-      rw [List.isChain_cons_cons] at hch
-      rcases List.mem_cons.mp hy with rfl | hy
-      · exact Relation.ReflTransGen.refl
-      · exact Relation.ReflTransGen.head hch.1 (reflTransGen_head_of_mem hch.2 rfl hy)
+private theorem reflTransGen_head_of_mem {r : V → V → Prop} {l : List V} {x y : V}
+    (hch : l.IsChain r) (hh : l.head? = some x) (hy : y ∈ l) : Relation.ReflTransGen r x y := by
+  rw [List.head?_eq_some_head (List.ne_nil_of_mem hy), Option.some.injEq] at hh
+  rw [← hh]
+  exact (hch.imp Relation.ReflTransGen.le_reflTransGen).pairwise.rel_head hy
 
-private theorem reflTransGen_last_of_mem {r : V → V → Prop} :
-    ∀ {l : List V} {x y : V}, l.IsChain r → l.getLast? = some x → y ∈ l →
-      Relation.ReflTransGen r y x
-  | [], _, _, _, hl, _ => by simp at hl
-  | [c], x, y, _, hl, hy => by
-      simp only [List.getLast?_singleton, Option.some.injEq] at hl
-      simp only [List.mem_singleton] at hy
-      rw [hy, hl]
-  | c :: d :: l, x, y, hch, hl, hy => by
-      rw [List.isChain_cons_cons] at hch
-      rw [List.getLast?_cons_cons] at hl
-      rcases List.mem_cons.mp hy with rfl | hy
-      · exact Relation.ReflTransGen.head hch.1 (reflTransGen_last_of_mem hch.2 hl (by simp))
-      · exact reflTransGen_last_of_mem hch.2 hl hy
+private theorem reflTransGen_last_of_mem {r : V → V → Prop} {l : List V} {x y : V}
+    (hch : l.IsChain r) (hl : l.getLast? = some x) (hy : y ∈ l) : Relation.ReflTransGen r y x := by
+  rw [List.getLast?_eq_some_getLast (List.ne_nil_of_mem hy), Option.some.injEq] at hl
+  rw [← hl]
+  exact (hch.imp Relation.ReflTransGen.le_reflTransGen).pairwise.rel_getLast hy
 
 /-- Entries of a chain are pairwise joined by a walk in one direction. -/
 private theorem comparable_of_mem_of_isChain {r : V → V → Prop} {l : List V}
     (hl : l.IsChain r) {x y : V} (hx : x ∈ l) (hy : y ∈ l) :
     Relation.ReflTransGen r x y ∨ Relation.ReflTransGen r y x := by
-  induction l with
-  | nil => simp at hx
-  | cons c l ih =>
-    have htail : l.IsChain r := hl.tail
-    have hhead : ∀ z ∈ c :: l, Relation.ReflTransGen r c z :=
-      fun z hz => reflTransGen_head_of_mem hl rfl hz
-    have hx0 := hx
-    have hy0 := hy
-    rcases List.mem_cons.mp hx with rfl | hx₁
-    · exact Or.inl (hhead y hy0)
-    · rcases List.mem_cons.mp hy with rfl | hy₁
-      · exact Or.inr (hhead x hx0)
-      · exact ih htail hx₁ hy₁
+  have hpw := (hl.imp Relation.ReflTransGen.le_reflTransGen).pairwise
+  obtain ⟨i, rfl⟩ := List.mem_iff_get.mp hx
+  obtain ⟨j, rfl⟩ := List.mem_iff_get.mp hy
+  exact (le_total i j).imp hpw.rel_get_of_le hpw.rel_get_of_le
 
 /-- A list whose consecutive entries are joined by walks refines to a walk through all of its
 entries, with the same first and last entries. -/
@@ -204,39 +176,19 @@ private theorem exists_isChain_of_isChain_reflTransGen {r : V → V → Prop} :
     rw [List.isChain_cons_cons] at h
     obtain ⟨w, hw, hmem, hhead, hlast⟩ := exists_isChain_of_isChain_reflTransGen h.2
     obtain ⟨m, hm, hmlast⟩ := List.exists_isChain_cons_of_relationReflTransGen h.1
-    obtain ⟨wt, rfl⟩ : ∃ wt, w = b :: wt := by
-      rcases w with _ | ⟨b', wt⟩
-      · simp at hhead
-      · simp only [List.head?_cons, Option.some.injEq] at hhead
-        exact ⟨wt, by rw [hhead]⟩
-    refine ⟨(a :: m) ++ wt, ?_, ?_, by simp, ?_⟩
-    · rw [List.isChain_append]
-      refine ⟨hm, hw.tail, ?_⟩
-      intro x hx y hy
-      rw [List.getLast?_eq_some_getLast (List.cons_ne_nil a m), hmlast,
-        Option.mem_def, Option.some.injEq] at hx
-      subst hx
-      rcases wt with _ | ⟨y', wt⟩
-      · simp at hy
-      · simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hy
-        subst hy
-        exact (List.isChain_cons_cons.mp hw).1
+    obtain ⟨wt, rfl⟩ := List.head?_eq_some_iff.mp hhead
+    have hend : (a :: m).getLast? = some b := by
+      rw [List.getLast?_eq_some_getLast (List.cons_ne_nil a m), hmlast]
+    obtain ⟨pre, hp⟩ := List.getLast?_eq_some_iff.mp hend
+    rw [hp] at hm
+    have hstart : (pre ++ b :: wt).head? = some a := by
+      simpa [List.head?_append] using congrArg List.head? hp.symm
+    refine ⟨pre ++ b :: wt, List.isChain_split.mpr ⟨hm, hw⟩, ?_, hstart, ?_⟩
     · intro x hx
       rcases List.mem_cons.mp hx with rfl | hx
-      · simp
-      · have := hmem x hx
-        rcases List.mem_cons.mp this with rfl | hx'
-        · apply List.mem_append_left
-          rw [← hmlast]
-          exact List.getLast_mem _
-        · exact List.mem_append_right _ hx'
-    · rcases wt with _ | ⟨y', wt⟩
-      · simp only [List.append_nil, List.getLast?_cons_cons] at hlast ⊢
-        rw [List.getLast?_eq_some_getLast (List.cons_ne_nil a m), hmlast]
-        simpa using hlast
-      · rw [List.getLast?_append_of_ne_nil _ (List.cons_ne_nil y' wt)]
-        rw [List.getLast?_cons_cons] at hlast
-        exact hlast
+      · exact List.mem_of_mem_head? hstart
+      · exact List.mem_append_right _ (hmem x hx)
+    · rw [List.getLast?_append_cons, hlast, List.getLast?_cons_cons]
 
 /-! ### Transitive reduction -/
 
