@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/orientation-duality/integral-local-homology-vanishes.md"}], "id": "af_86df871f7a7c8f2d385fc087", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/orientation-duality/integral-local-homology-vanishes.md"}], "id": "af_86df871f7a7c8f2d385fc087", "object": [{"location": {"declaration": "AlgebraicTopology.isZero_integralLocalHomology_of_ne"}}]}
