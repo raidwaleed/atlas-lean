@@ -10,11 +10,8 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesReleaseTotalCompletionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.List
@@ -27,13 +24,9 @@ public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesReleaseTotalCompletion
 
-open MultiPurposeJobShopThreeJobs (MPMJobShopInstance Operation opLength eligible MPMWellFormed
-  IsMPMJobShopSchedule)
-open BitstringEncoding Computability
+open BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
-open MinimumEquivalentDigraph (size_decodeNat_le)
-open DecodedInputTests
 
 private abbrev Inst := MultipurposeParallelTwoMachinesReleaseTotalCompletionInstance
 
@@ -87,26 +80,13 @@ private def test (i : Inst) (rs : List Row) : Bool :=
 
 /-! ### The test on decoded rows -/
 
-/-- The operation of a job with one operation. -/
-private def op {i : Inst} (h : ∀ job ∈ i.1.2.1, job.length = 1) (j : Fin i.1.2.1.length) :
-    Operation i.1 :=
-  ⟨j, 0, Nat.lt_of_lt_of_eq Nat.one_pos (h _ (List.get_mem i.1.2.1 j)).symm⟩
-
-private theorem op_eq {i : Inst} (h : ∀ job ∈ i.1.2.1, job.length = 1) (t : Operation i.1) :
-    op h t.1 = t := by
-  obtain ⟨j, k⟩ := t
-  have hk : k.val < 1 := h _ (List.get_mem _ _) ▸ k.isLt
-  simp only [op, Sigma.mk.injEq, heq_eq_eq, true_and]
-  exact Fin.ext (Nat.lt_one_iff.mp hk).symm
-
 /-- With one operation per job, the operations are the jobs. -/
 private def opEquiv {i : Inst} (h : ∀ job ∈ i.1.2.1, job.length = 1) :
-    Operation i.1 ≃ Fin i.1.2.1.length :=
-  ⟨Sigma.fst, op h, op_eq h, fun _ => rfl⟩
-
-private theorem sum_ops {i : Inst} (h : ∀ job ∈ i.1.2.1, job.length = 1)
-    (f : Operation i.1 → ℕ) : ∑ t, f t = ∑ j, f (op h j) :=
-  Fintype.sum_equiv (opEquiv h) f _ fun t => congrArg f (op_eq h t).symm
+    ((j : Fin i.1.2.1.length) × Fin (i.1.2.1.get j).length) ≃ Fin i.1.2.1.length := by
+  letI uniqueSlot : ∀ j : Fin i.1.2.1.length, Unique (Fin (i.1.2.1.get j).length) := fun j => by
+    rw [h _ (List.get_mem _ j)]
+    infer_instance
+  exact Equiv.sigmaUnique _ _
 
 /-- The facts that the running-total test gives, one adjacent pair at a time. -/
 private theorem adds_at {n : ℕ} (r : Fin n → Row)
@@ -185,8 +165,8 @@ private theorem feasible_of_test (i : Inst) (r : Fin i.1.2.1.length → Row)
     have hj : 0 < (i.1.2.1.get j).length := by rw [hone _ (List.get_mem _ _)]; exact Nat.one_pos
     obtain ⟨hμ, hM, -⟩ := hop j _ (List.getElem_mem hj)
     exact (hμ _ hM).1.ne'
-  have hfin (t : Operation i.1) : (r t.1).1.2 + opLength i.1 t = (r t.1).2.1 :=
-    (hop t.1 _ (List.get_mem _ _)).2.2
+  have hfin (j : Fin i.1.2.1.length) (k : Fin (i.1.2.1.get j).length) :
+      (r j).1.2 + ((i.1.2.1.get j).get k).1 = (r j).2.1 := (hop j _ (List.get_mem _ k)).2.2
   refine ⟨⟨⟨hm, fun job hjob => List.ne_nil_of_length_pos (by rw [hone job hjob]; exact
     Nat.one_pos), fun job hjob o ho => ?_, fun job hjob o ho M hM => ?_⟩, hone, hlen⟩, ?_⟩
   · obtain ⟨j, rfl⟩ := List.get_of_mem hjob
@@ -197,80 +177,79 @@ private theorem feasible_of_test (i : Inst) (r : Fin i.1.2.1.length → Row)
     omega
   refine ⟨fun t => (r t.1).1.1, fun t => (r t.1).1.2, ⟨fun t => (hop t.1 _ (List.get_mem _ _)).2.1,
     fun t t' hne heq hp hp' => ?_, fun j k k' hk => ?_⟩, fun t => ?_, ?_⟩
-  · -- Different operations are different jobs, and have different running totals.
-    have hjj : t.1 ≠ t'.1 := fun e => hne (by rw [← op_eq hone t, ← op_eq hone t', e])
-    have hf := hfin t
-    have hf' := hfin t'
+  · -- Distinct positive-length operations have different jobs and running totals.
+    have hjj : t.1 ≠ t'.1 := (opEquiv hone).injective.ne hne
+    have hf := hfin t.1 t.2
+    have hf' := hfin t'.1 t'.2
+    have ht := lt_of_lt_of_eq (Nat.lt_add_of_pos_right hp) hf
+    have ht' := lt_of_lt_of_eq (Nat.lt_add_of_pos_right hp') hf'
     have htot : (r t.1).2.2 ≠ (r t'.1).2.2 := by
       rcases lt_or_gt_of_ne hjj with hlt | hlt
-      · exact (total_lt r hmach hchain hlt (by omega)).ne
-      · exact (total_lt r hmach hchain hlt (by omega)).ne'
+      · exact (total_lt r hmach hchain hlt ((Nat.zero_le _).trans_lt ht')).ne
+      · exact (total_lt r hmach hchain hlt ((Nat.zero_le _).trans_lt ht)).ne'
     have hap := hpairs (t.1) (t'.1)
     simp only [apart, overlap, Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true',
       Bool.and_eq_false_iff, decide_eq_false_iff_not, not_lt] at hap
     beta_reduce at heq ⊢
+    refine Or.imp hf.le.trans hf'.le.trans ?_
     omega
   · have h1 := hone _ (List.get_mem i.1.2.1 j)
     have := k'.isLt
     omega
   · rw [List.getD_eq_getElem _ _ (by rw [hlen]; exact t.1.isLt)]
     exact hrel' t.1
-  · rw [sum_ops hone]
-    simp only [hfin]
+  · refine (Fintype.sum_equiv (opEquiv hone) _ (fun j => (r j).2.1)
+      (fun t => hfin t.1 t.2)).le.trans ?_
     rcases Nat.eq_zero_or_pos i.1.2.1.length with hn | hn
     · simp [hn]
     · have hlast := total_eq r hmach hchain _ (Nat.sub_lt hn Nat.one_pos)
       rw [Nat.sub_add_cancel hn, List.take_of_length_le (by simp), List.sum_ofFn] at hlast
-      simp only [op]
       rw [← hlast]
       exact (hfit _).2
-
-/-- The rows of a schedule: each job's machine and start, its completion time, and the running
-total of the completion times. -/
-private def rowsOf {i : Inst} (h : ∀ job ∈ i.1.2.1, job.length = 1) (a σ : Operation i.1 → ℕ)
-    (j : Fin i.1.2.1.length) : Row :=
-  ((a (op h j), σ (op h j)), σ (op h j) + opLength i.1 (op h j),
-    ((List.ofFn fun k => σ (op h k) + opLength i.1 (op h k)).take (j.val + 1)).sum)
 
 private theorem test_of_feasible {i : Inst} (hw : WellFormed i)
     (hf : MultipurposeParallelTwoMachinesReleaseTotalCompletionFeasible i) :
     ∃ r : Fin i.1.2.1.length → Row, test i (List.ofFn r) = true := by
   obtain ⟨⟨hm, -, -, hM⟩, hone, hlen⟩ := hw
   obtain ⟨a, σ, ⟨helig, hdisj, -⟩, hrel, hsum⟩ := hf
-  have htot : (List.ofFn fun k => σ (op hone k) + opLength i.1 (op hone k)).sum ≤ i.1.2.2 := by
-    rw [List.sum_ofFn, ← sum_ops hone fun t => σ t + opLength i.1 t]
+  let e := (opEquiv hone).symm
+  let job (j : Fin i.1.2.1.length) := (i.1.2.1.get j).get (e j).2
+  let finish (j : Fin i.1.2.1.length) := σ (e j) + (job j).1
+  let r (j : Fin i.1.2.1.length) : Row :=
+    ((a (e j), σ (e j)), finish j, ((List.ofFn finish).take (j.val + 1)).sum)
+  have htot : (List.ofFn finish).sum ≤ i.1.2.2 := by
+    rw [List.sum_ofFn]
+    rw [← e.sum_comp] at hsum
     exact hsum
-  refine ⟨rowsOf hone a σ, ?_⟩
-  have hjobs : List.all₂ (jobFits i.1.1 i.1.2.2) i.1.2.1 (List.ofFn (rowsOf hone a σ)) = true := by
+  refine ⟨r, ?_⟩
+  have hjobs : List.all₂ (jobFits i.1.1 i.1.2.2) i.1.2.1 (List.ofFn r) = true := by
     refine (List.all₂_eq_true _ _).mpr (List.forall₂_iff_get.mpr ⟨by simp, fun k hk _ => ?_⟩)
-    suffices key : jobFits i.1.1 i.1.2.2 (i.1.2.1.get ⟨k, hk⟩) (rowsOf hone a σ ⟨k, hk⟩) = true by
+    suffices key : jobFits i.1.1 i.1.2.2 (i.1.2.1.get ⟨k, hk⟩) (r ⟨k, hk⟩) = true by
       simpa using key
     generalize (⟨k, hk⟩ : Fin i.1.2.1.length) = j
     have h1 := hone _ (List.get_mem i.1.2.1 j)
-    have hmem (o) (ho : o ∈ i.1.2.1.get j) : o = (i.1.2.1.get j)[0]'(by omega) := by
-      obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp ho
-      obtain rfl : k = 0 := by omega
-      rfl
-    have hel : a (op hone j) ∈ ((i.1.2.1.get j)[0]'(by omega)).2 := helig (op hone j)
-    have hle := ((List.take_sublist (j.val + 1)
-      (List.ofFn fun k => σ (op hone k) + opLength i.1 (op hone k))).sum_le_sum
-        fun _ _ => Nat.zero_le _).trans htot
+    have hmem (o) (ho : o ∈ i.1.2.1.get j) : o = job j := by
+      have hj : job j ∈ i.1.2.1.get j := List.get_mem _ _
+      obtain ⟨v, hv⟩ := List.length_eq_one_iff.mp h1
+      simp only [hv, List.mem_singleton] at ho hj
+      exact ho.trans hj.symm
+    have hel : a (e j) ∈ (job j).2 := helig (e j)
+    have hle := ((List.take_sublist (j.val + 1) (List.ofFn finish)).sum_le_sum
+      fun _ _ => Nat.zero_le _).trans htot
     simp only [jobFits, opFits, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
       decide_eq_false_iff_not, not_lt, List.all_eq_true, List.any_eq_true]
     refine ⟨⟨by simpa using h1, fun o ho => ?_⟩, hle⟩
     obtain rfl := hmem o ho
     refine ⟨⟨fun M hM' => ?_, ⟨_, hel, rfl⟩⟩, rfl⟩
-    have := hM _ (List.get_mem i.1.2.1 j) _ (List.getElem_mem _) M hM'
+    have := hM _ (List.get_mem i.1.2.1 j) (job j) (List.get_mem _ _) M hM'
     omega
-  have hrels : List.all₂ (fun q b => !decide (b.1.2 < q)) i.2
-      (List.ofFn (rowsOf hone a σ)) = true := by
+  have hrels : List.all₂ (fun q b => !decide (b.1.2 < q)) i.2 (List.ofFn r) = true := by
     refine (List.all₂_eq_true _ _).mpr (List.forall₂_iff_get.mpr ⟨by simpa using hlen,
       fun k hk hk' => ?_⟩)
-    have := hrel (op hone ⟨k, by simpa using hk'⟩)
-    rw [show (op hone ⟨k, _⟩).1.val = k from rfl, List.getD_eq_getElem _ _ hk] at this
-    simpa [rowsOf, op] using this
-  have hchain : List.all₂ adds (stop :: List.ofFn (rowsOf hone a σ))
-      (List.ofFn (rowsOf hone a σ) ++ [stop]) = true := by
+    have := hrel (e ⟨k, by simpa using hk'⟩)
+    rw [show (e ⟨k, _⟩).1.val = k from rfl, List.getD_eq_getElem _ _ hk] at this
+    simpa [r] using this
+  have hchain : List.all₂ adds (stop :: List.ofFn r) (List.ofFn r ++ [stop]) = true := by
     refine (List.all₂_eq_true _ _).mpr (List.forall₂_iff_get.mpr ⟨by simp, fun k hk hk' => ?_⟩)
     simp only [List.length_cons, List.length_ofFn] at hk
     rw [List.get_eq_getElem, List.get_eq_getElem]
@@ -278,32 +257,30 @@ private theorem test_of_feasible {i : Inst} (hw : WellFormed i)
     · rw [List.getElem_append_left (by simpa using hkn), List.getElem_ofFn]
       simp only [adds, Bool.or_eq_true, decide_eq_true_eq]
       right
-      have hs := List.sum_take_succ
-        (List.ofFn fun k => σ (op hone k) + opLength i.1 (op hone k)) k (by simpa using hkn)
+      have hs := List.sum_take_succ (List.ofFn finish) k (by simpa using hkn)
       cases k with
       | zero =>
-        simp only [List.getElem_cons_zero, stop, rowsOf, zero_add, hs, List.take_zero,
+        simp only [List.getElem_cons_zero, stop, r, zero_add, hs, List.take_zero,
           List.sum_nil, List.getElem_ofFn]
       | succ k =>
         rw [List.getElem_cons_succ, List.getElem_ofFn]
-        simp only [rowsOf, hs, List.getElem_ofFn]
+        simp only [r, hs, List.getElem_ofFn]
     · obtain rfl : k = i.1.2.1.length := by omega
       rw [List.getElem_append_right (by simp)]
       simp [adds, stop]
-  have hpairs : ((List.ofFn (rowsOf hone a σ)).all fun x =>
-      (List.ofFn (rowsOf hone a σ)).all (apart x)) = true := by
+  have hpairs : ((List.ofFn r).all fun x => (List.ofFn r).all (apart x)) = true := by
     simp only [List.all_eq_true, List.mem_ofFn, forall_exists_index, forall_apply_eq_imp_iff]
     intro j j'
     rcases eq_or_ne j j' with rfl | hjj
     · simp [apart]
-    have hne : op hone j ≠ op hone j' := fun e => hjj (congrArg Sigma.fst e)
     simp only [apart, overlap, Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true',
-      Bool.and_eq_false_iff, decide_eq_false_iff_not, not_lt]
-    dsimp only [rowsOf]
-    by_cases hmac : a (op hone j) = a (op hone j')
-    · by_cases hp : 0 < opLength i.1 (op hone j)
-      · by_cases hp' : 0 < opLength i.1 (op hone j')
-        · have := hdisj _ _ hne hmac hp hp'
+      Bool.and_eq_false_iff, decide_eq_false_iff_not, not_lt, r, finish]
+    by_cases hmac : a (e j) = a (e j')
+    · by_cases hp : 0 < (job j).1
+      · by_cases hp' : 0 < (job j').1
+        · have hd : finish j ≤ σ (e j') ∨ finish j' ≤ σ (e j) :=
+            hdisj _ _ (e.injective.ne hjj) hmac hp hp'
+          unfold finish at hd
           omega
         · omega
       · omega
@@ -313,55 +290,14 @@ private theorem test_of_feasible {i : Inst} (hw : WellFormed i)
 
 /-! ### Polynomial-time checks on decoded rows -/
 
--- Executable form of the test for examples on encoded inputs.
+-- Run the examples with the same pair decoding as `mem_NP_of_polyRaw`.
 private def verifier (q : List Bool × List Bool) : Bool :=
-  match bitDecode (α := Inst) q.1, bitDecode (α := List Row) q.2 with
-  | some i, some rs => test i rs
-  | _, _ => false
+  (bitDecode (α := Inst × List Row) (delimit q.1 ++ q.2)).elim false fun z => test z.1 z.2
 
-private theorem testPoly : Checks (fun z : Inst × List Row => test z.1 z.2 = true) := by
-  have h : Reads (fun z : Inst × List Row => z) := Reads.self
-  have hi := h.fst
-  have hr := h.snd
-  simp only [test, lockstep_eq, Bool.and_eq_true, decide_eq_true_eq, List.all₂_eq_true,
-    List.all_eq_true]
-  refine Checks.and (Checks.and (Checks.and (Checks.and (Checks.eq hi.fst.fst (Reads.const 2))
-    ?_) ?_) ?_) ?_
-  · apply BusRouting.Reads.zip hi.fst.snd.fst hr
-    simp only [jobFits, opFits, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
-      decide_eq_false_iff_not, List.all_eq_true, List.any_eq_true, exists_eq_right]
-    have pair := (Reads.self (α := (Inst × List Row) × List (ℕ × List ℕ) × Row)).snd
-    have row := pair.snd
-    apply Checks.and
-    · apply Checks.and (Checks.lengthEq pair.fst (Reads.const 1))
-      apply Checks.all pair.fst
-      apply Checks.and
-      · apply Checks.and
-        · apply Checks.all Reads.self.snd.snd
-          exact (Checks.lt (Reads.const 0) Reads.self.snd).and
-            (Checks.lt hi.fst.fst.lift.lift.lift Reads.self.snd).not
-        · exact Checks.mem row.fst.fst.lift Reads.self.snd.snd
-      · exact Checks.eq (Decoded.Readable.add row.fst.snd.lift Reads.self.snd.fst)
-          row.snd.fst.lift
-    · exact (Checks.lt hi.fst.snd.snd.lift row.snd.snd).not
-  · apply BusRouting.Reads.zip hi.snd hr
-    simp only [Bool.not_eq_true', decide_eq_false_iff_not]
-    exact (Checks.lt Reads.self.snd.snd.fst.snd Reads.self.snd.fst).not
-  · apply BusRouting.Reads.zip (BusRouting.Reads.cons (Reads.const stop) hr)
-      (BusRouting.Reads.snoc hr (Reads.const stop))
-    simp only [adds, Bool.or_eq_true, decide_eq_true_eq]
-    have pair := (Reads.self (α := (Inst × List Row) × Row × Row)).snd
-    exact (Checks.eq pair.snd.fst.fst (Reads.const 0)).or
-      (Checks.eq (Decoded.Readable.add pair.fst.snd.snd pair.snd.snd.fst) pair.snd.snd.snd)
-  · apply Checks.all hr
-    apply Checks.all hr.lift
-    simp only [apart, overlap, Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true,
-      Bool.and_eq_true, decide_eq_true_eq]
-    have a := (Reads.self (α := ((Inst × List Row) × Row) × Row)).fst.snd
-    have b := (Reads.self (α := ((Inst × List Row) × Row) × Row)).snd
-    exact ((Checks.eq a.snd.snd b.snd.snd).or (Checks.eq a.fst.fst b.fst.fst).not).or
-      ((((Checks.lt a.fst.snd a.snd.fst).and (Checks.lt b.fst.snd b.snd.fst)).and
-        (Checks.lt b.fst.snd a.snd.fst)).and (Checks.lt a.fst.snd b.snd.fst)).not
+attribute [local fun_prop] PolyRaw.zip in
+private theorem testPoly : PolyRaw (fun z : Inst × List Row => test z.1 z.2) := by
+  unfold test lockstep jobFits opFits adds apart overlap
+  fun_prop
 
 /-! ### The size of the certificate -/
 
@@ -389,28 +325,22 @@ private theorem row_le {i : Inst} {r : Fin i.1.2.1.length → Row} (hc : test i 
   have := hrow j
   omega
 
-private theorem encode_rows_le {x : List Bool} {i : Inst} (hx : bitDecode x = some i)
-    (r : Fin i.1.2.1.length → Row) (hc : test i (List.ofFn r) = true) :
-    (bitEncode (List.ofFn r)).length ≤ x.length * (18 * (x.length + 1) + 9) := by
-  obtain ⟨hi, -⟩ := decode_pair_fields hx
-  obtain ⟨-, hjK⟩ := decode_pair_fields hi
-  obtain ⟨-, hK⟩ := decode_pair_fields hjK
-  have hx₁ := length_frames x
-  have hx₂ := length_afterFrame_le (firstFrame x)
-  have hx₃ := length_afterFrame_le (afterFrame (firstFrame x))
-  have hn : i.1.2.1.length ≤ x.length := (decoded_middle_list_length_le hi).trans (by omega)
-  have hsize : i.1.2.2.size ≤ x.length + 1 := by
-    rw [← show decodeNat _ = i.1.2.2 from Option.some.inj hK]
-    exact (size_decodeNat_le _).trans (by omega)
-  refine (length_bitEncode_list_le (l := List.ofFn r) (m := 9 * (x.length + 1) + 4)
+private theorem encode_rows_le {i : Inst} (r : Fin i.1.2.1.length → Row)
+    (hc : test i (List.ofFn r) = true) :
+    (bitEncode (List.ofFn r)).length ≤ (bitEncode i).length * (6 * (bitEncode i).length + 1) := by
+  obtain ⟨hn, hK⟩ : i.1.2.1.length ≤ (bitEncode i).length ∧
+      2 * i.1.2.2.size + 5 ≤ (bitEncode i).length := by
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    have := PolyRaw.length_le_encode_list i.1.2.1
+    omega
+  refine (length_bitEncode_list_le (l := List.ofFn r) (m := 3 * (bitEncode i).length)
     fun a ha => ?_).trans (Nat.mul_le_mul (by simpa using hn) (by omega))
   obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
   obtain ⟨h₁, h₂, h₃, h₄⟩ := row_le hc j
-  have hpos := j.isLt.trans_le hn
   have b₁ : (r j).1.1.size ≤ 2 := (Nat.size_le_size h₁).trans (by decide)
-  have b₂ := (Nat.size_le_size h₂).trans hsize
-  have b₃ := (Nat.size_le_size h₃).trans hsize
-  have b₄ := (Nat.size_le_size h₄).trans hsize
+  have b₂ := Nat.size_le_size h₂
+  have b₃ := Nat.size_le_size h₃
+  have b₄ := Nat.size_le_size h₄
   simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
   omega
 
@@ -418,19 +348,22 @@ private theorem encode_rows_le {x : List Bool} {i : Inst} (hx : bitDecode x = so
 bounded certificate checkable in polynomial time. -/
 public theorem multipurposeParallelTwoMachinesReleaseTotalCompletion_mem_NP :
     multipurposeParallelTwoMachinesReleaseTotalCompletionDec ∈ Cslib.Complexity.NP := by
-  have nat := polyDecodable_nat
-  have two := polyDecodable_prod nat nat
-  have job := polyDecodable_list (polyDecodable_prod nat (polyDecodable_list nat))
-  have hi : PolyDecodable Inst := polyDecodable_prod
-    (polyDecodable_prod nat (polyDecodable_prod (polyDecodable_list job) nat))
-    (polyDecodable_list nat)
-  have hc := polyDecodable_list (polyDecodable_prod two two)
   open Polynomial in
-    refine mem_NP_of_checks
-      (good := fun i =>
-        WellFormed i ∧ MultipurposeParallelTwoMachinesReleaseTotalCompletionFeasible i)
-      (check := fun i rs => test i rs = true) hi hc (X * (C 18 * (X + 1) + C 9))
-      (fun x => ?_) testPoly (fun i rs h => ?_) (fun x i hx hg => ?_)
+    refine mem_NP_of_polyRaw (α := Inst) (β := List Row) ?_ ?_ ?_ ?_
+      (P := fun i => WellFormed i ∧ MultipurposeParallelTwoMachinesReleaseTotalCompletionFeasible i)
+      (fun x => ?_) testPoly (fun i rs h => ?_) (X * (C 6 * X + 1)) (fun i hg => ?_)
+  · have n := polyCanonical_nat
+    have job := polyCanonical_list (polyCanonical_prod n (polyCanonical_list n))
+    exact polyCanonical_prod (polyCanonical_prod n (polyCanonical_prod (polyCanonical_list job) n))
+      (polyCanonical_list n)
+  · have n := polyDecodable_nat
+    have job := polyDecodable_list (polyDecodable_prod n (polyDecodable_list n))
+    exact polyDecodable_prod (polyDecodable_prod n (polyDecodable_prod (polyDecodable_list job) n))
+      (polyDecodable_list n)
+  · have pair := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+    exact polyCanonical_list (polyCanonical_prod pair pair)
+  · have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+    exact polyDecodable_list (polyDecodable_prod pair pair)
   · cases hx : bitDecode (α := Inst) x <;>
       simp [multipurposeParallelTwoMachinesReleaseTotalCompletionDec, hx]
   · have hn : rs.length = i.1.2.1.length := by
@@ -439,6 +372,6 @@ public theorem multipurposeParallelTwoMachinesReleaseTotalCompletion_mem_NP :
     rw [← List.ofFn_get rs, List.ofFn_congr hn] at h
     exact feasible_of_test i _ h
   · obtain ⟨r, hr⟩ := test_of_feasible hg.1 hg.2
-    exact ⟨List.ofFn r, hr, by simpa using encode_rows_le hx r hr⟩
+    exact ⟨List.ofFn r, hr, by simpa using encode_rows_le r hr⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesReleaseTotalCompletion
