@@ -17,4 +17,4 @@ The edges held at the end form a matching. If an unheld edge was never proposed,
 
 - J. McDonald, [On Galvin orientations of line graphs and list-edge-colouring](https://arxiv.org/abs/1508.01820v1), §2, p. 3 (Galvin's kernel-perfectness result for a bipartition and a maximum-degree coloring).
 - O. V. Borodin, A. V. Kostochka and D. R. Woodall, [List edge and list total colourings of multigraphs](https://doi.org/10.1006/jctb.1997.1780), §2, p. 187, Lemma 1.1 (a matching absorbing any edge subset, for a proper integer edge coloring).
-- A. Blumenthal, [On Galvin's Theorem and Stable Matchings](https://etd.auburn.edu/handle/10415/5383), Auburn University, 2016, §1.3, Theorem 1.5 (edge preferences and proposals), and §2.2, Theorem 2.4 and the first proof of Lemma 2.3 (stable matchings as kernels).
+- A. Blumenthal, On Galvin's Theorem and Stable Matchings, Auburn University thesis, 2016, §1.3, Theorem 1.5 (edge preferences and proposals), and §2.2, Theorem 2.4 and the first proof of Lemma 2.3 (stable matchings as kernels).

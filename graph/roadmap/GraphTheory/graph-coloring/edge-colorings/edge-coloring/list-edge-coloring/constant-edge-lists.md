@@ -23,4 +23,4 @@ Put $k=\chi'_\ell(M)$ and give every edge the same list of $k$ colors. A proper 
 ## Sources
 
 - J. McDonald, [On Galvin orientations of line graphs and list-edge-colouring](https://arxiv.org/abs/1508.01820v1), §1, p. 1 (definitions and the inequality).
-- A. Blumenthal, [On Galvin's Theorem and Stable Matchings](https://etd.auburn.edu/handle/10415/5383), Auburn University, 2016, §1.1 (edge coloring as line graph coloring and the common-list argument).
+- A. Blumenthal, On Galvin's Theorem and Stable Matchings, Auburn University thesis, 2016, §1.1 (edge coloring as line graph coloring and the common-list argument).

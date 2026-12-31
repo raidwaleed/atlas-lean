@@ -14,4 +14,4 @@ Write $i=\varphi(e)$. At the endpoint in $U$, an outgoing arc leads to a color l
 ## Sources
 
 - J. McDonald, [On Galvin orientations of line graphs and list-edge-colouring](https://arxiv.org/abs/1508.01820v1), §2, p. 3, the two endpoint bounds for a bipartition.
-- A. Blumenthal, [On Galvin's Theorem and Stable Matchings](https://etd.auburn.edu/handle/10415/5383), Auburn University, 2016, §1.1 (König's equality) and §2.1, Lemma 2.2 (outdegree bound).
+- A. Blumenthal, On Galvin's Theorem and Stable Matchings, Auburn University thesis, 2016, §1.1 (König's equality) and §2.1, Lemma 2.2 (outdegree bound).

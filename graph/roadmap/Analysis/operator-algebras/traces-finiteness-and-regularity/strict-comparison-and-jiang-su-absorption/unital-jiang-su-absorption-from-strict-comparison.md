@@ -14,7 +14,7 @@ Castillejos, Evington, Tikuisis and White (2022) showed that "for C*-algebras as
 ## Expansion
 
 
-- In the case with a tracial state, the [single-projection criterion for uniform property Gamma](single-fixed-fraction-projection-gives-all-order-trace-splitting.md) isolates one way to supply the extra hypothesis in the settled tracial absorption criterion. Add the arguments from the cited OpenAI preprint for the isomorphism onto the specified spatial tensor product, treating the cases with and without tracial states separately. If the tracial argument uses this criterion, identify the step that supplies its trace-scaling projection.
+- In the case with a tracial state, the [single-projection criterion for uniform property Gamma](single-fixed-fraction-projection-gives-all-order-trace-splitting.md) isolates one way to supply the extra hypothesis in the settled tracial absorption criterion. Give an argument for the isomorphism onto the specified spatial tensor product, from a source that has been read or with a Lean proof written here, treating the cases with and without tracial states separately. If the tracial argument uses this criterion, identify the step that supplies its trace-scaling projection.
 
 ## Sources
 

@@ -15,4 +15,4 @@ Keep the number of colors in each remaining list strictly larger than the corres
 ## Sources
 
 - J. McDonald, [On Galvin orientations of line graphs and list-edge-colouring](https://arxiv.org/abs/1508.01820v1), §1, p. 2, Lemma 1 (Bondy, Boppana and Siegel).
-- A. Blumenthal, [On Galvin's Theorem and Stable Matchings](https://etd.auburn.edu/handle/10415/5383), Auburn University, 2016, §2.1, Theorem 2.1 and its induction on the remaining vertices.
+- A. Blumenthal, On Galvin's Theorem and Stable Matchings, Auburn University thesis, 2016, §2.1, Theorem 2.1 and its induction on the remaining vertices.
