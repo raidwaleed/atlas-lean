@@ -18,6 +18,7 @@ import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 import Mathlib.NumberTheory.LSeries.Deriv
 import Mathlib.NumberTheory.LSeries.Dirichlet
 import MathlibExt.Analysis.PerronKernel
+import MathlibExt.Analysis.SpecialFunctions.Log.Inequalities
 import MathlibExt.NumberTheory.ArithmeticFunction.Internal.SquarefulTwoPowOmegaZetaBounds
 import MathlibExt.NumberTheory.ArithmeticFunction.SquarefulTwoPowOmega
 import MathlibExt.NumberTheory.GcdSumMomentsExistsRiemannZetaNormLeExpLoglogSq
@@ -130,20 +131,44 @@ private lemma mem_W_vert {c : ℝ} (hc : 1 / 4 < c) (h2 : c ≠ 1 / 2) (h3 : c �
     norm_num at this
     exact this
 
+/-- The half-plane `re s > 1 / 4` is a neighborhood of each of its points. -/
+private lemma halfPlane_mem_nhds {s : ℂ} (hs : 1 / 4 < s.re) : {s : ℂ | 1 / 4 < s.re} ∈ nhds s :=
+  (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hs
+
+/-- If `p` is `1 / 2` or `1 / 3`, then no point `s` of `W` equals `p`. -/
+private lemma ne_of_mem_W {p : ℝ} (hp : p = 1 / 2 ∨ p = 1 / 3) {s : ℂ} (hs : s ∈ W) : s ≠ p := by
+  rintro rfl
+  rcases hp with rfl | rfl
+  · exact hs.2.1 (by push_cast; ring)
+  · exact hs.2.2 (by push_cast; ring)
+
+/-- If `p` is `1 / 2` or `1 / 3` and `Q` is continuous on `W`, then so is `Q s / (s - p) ^ k`. -/
+private lemma continuousOn_div_sub_pow {p : ℝ} (hp : p = 1 / 2 ∨ p = 1 / 3) {Q : ℂ → ℂ}
+    (hQ : ContinuousOn Q W) (k : ℕ) : ContinuousOn (fun s => Q s / (s - p) ^ k) W :=
+  hQ.div (by fun_prop) fun _ hs => pow_ne_zero k (sub_ne_zero.mpr (ne_of_mem_W hp hs))
+
+/-- If `1 / 4 < σ₁ < 1 / 3` and `y ≠ 0`, a function continuous on `W` is integrable along the
+horizontal segment from `σ₁ + y i` to `1 + y i`. -/
+private lemma intervalIntegrable_horiz (h₁ : 1 / 4 < σ₁) (h₂ : σ₁ < 1 / 3) {g : ℂ → ℂ}
+    (hg : ContinuousOn g W) {y : ℝ} (hy : y ≠ 0) :
+    IntervalIntegrable (fun x : ℝ => g (x + y * I)) MeasureTheory.volume σ₁ 1 :=
+  (hg.comp (by fun_prop : Continuous fun x : ℝ => (x : ℂ) + (y : ℂ) * I).continuousOn
+    fun _ hx => mem_W_horiz h₁ h₂ hx hy).intervalIntegrable
+
+/-- If `c > 1 / 4` is neither `1 / 2` nor `1 / 3`, a function continuous on `W` is integrable along
+the vertical segment from `c - T i` to `c + T i`. -/
+private lemma intervalIntegrable_vert {c : ℝ} (hc : 1 / 4 < c) (h2 : c ≠ 1 / 2) (h3 : c ≠ 1 / 3)
+    {g : ℂ → ℂ} (hg : ContinuousOn g W) :
+    IntervalIntegrable (fun y : ℝ => g (c + y * I)) MeasureTheory.volume (-T) T :=
+  (hg.comp (by fun_prop : Continuous fun y : ℝ => (c : ℂ) + (y : ℂ) * I).continuousOn
+    fun y _ => mem_W_vert hc h2 h3 y).intervalIntegrable
+
 private lemma bdInt_of_continuousOn (h₁ : 1 / 4 < σ₁) (h₂ : σ₁ < 1 / 3) (hT : 0 < T)
     {g : ℂ → ℂ} (hg : ContinuousOn g W) : BdInt σ₁ T g where
-  bot := ContinuousOn.intervalIntegrable (hg.comp (by fun_prop : Continuous
-      fun x : ℝ => (x : ℂ) + ((-T : ℝ) : ℂ) * I).continuousOn
-    fun x hx => mem_W_horiz h₁ h₂ hx (by linarith))
-  top := ContinuousOn.intervalIntegrable (hg.comp (by fun_prop : Continuous
-      fun x : ℝ => (x : ℂ) + ((T : ℝ) : ℂ) * I).continuousOn
-    fun x hx => mem_W_horiz h₁ h₂ hx (by linarith))
-  right := ContinuousOn.intervalIntegrable (hg.comp (by fun_prop : Continuous
-      fun y : ℝ => ((1 : ℝ) : ℂ) + (y : ℂ) * I).continuousOn
-    fun y _ => mem_W_vert (by norm_num) (by norm_num) (by norm_num) y)
-  left := ContinuousOn.intervalIntegrable (hg.comp (by fun_prop : Continuous
-      fun y : ℝ => (σ₁ : ℂ) + (y : ℂ) * I).continuousOn
-    fun y _ => mem_W_vert h₁ (by linarith) (by linarith) y)
+  bot := intervalIntegrable_horiz h₁ h₂ hg (by linarith)
+  top := intervalIntegrable_horiz h₁ h₂ hg (by linarith)
+  right := intervalIntegrable_vert (by norm_num) (by norm_num) (by norm_num) hg
+  left := intervalIntegrable_vert h₁ (by linarith) (by linarith) hg
 
 private lemma BdInt.const_mul {g : ℂ → ℂ} (h : BdInt σ₁ T g) (c : ℂ) :
     BdInt σ₁ T (fun s => c * g s) :=
@@ -167,17 +192,14 @@ private lemma bd_const_mul (c : ℂ) (g : ℂ → ℂ) :
 
 private lemma bd_congr (h₁ : 1 / 4 < σ₁) (h₂ : σ₁ < 1 / 3) (hT : 0 < T) {g₁ g₂ : ℂ → ℂ}
     (h : ∀ s ∈ W, g₁ s = g₂ s) : bd σ₁ T g₁ = bd σ₁ T g₂ := by
-  have e1 : (∫ x : ℝ in σ₁..1, g₁ (x + (-T : ℝ) * I)) = ∫ x : ℝ in σ₁..1, g₂ (x + (-T : ℝ) * I) :=
-    intervalIntegral.integral_congr fun x hx => h _ (mem_W_horiz h₁ h₂ hx (by linarith))
-  have e2 : (∫ x : ℝ in σ₁..1, g₁ (x + (T : ℝ) * I)) = ∫ x : ℝ in σ₁..1, g₂ (x + (T : ℝ) * I) :=
-    intervalIntegral.integral_congr fun x hx => h _ (mem_W_horiz h₁ h₂ hx (by linarith))
-  have e3 : (∫ y : ℝ in (-T)..T, g₁ ((1 : ℝ) + y * I)) =
-      ∫ y : ℝ in (-T)..T, g₂ ((1 : ℝ) + y * I) :=
-    intervalIntegral.integral_congr fun y _ =>
-      h _ (mem_W_vert (by norm_num) (by norm_num) (by norm_num) y)
-  have e4 : (∫ y : ℝ in (-T)..T, g₁ (σ₁ + y * I)) = ∫ y : ℝ in (-T)..T, g₂ (σ₁ + y * I) :=
-    intervalIntegral.integral_congr fun y _ => h _ (mem_W_vert h₁ (by linarith) (by linarith) y)
-  simp only [bd, e1, e2, e3, e4]
+  have horiz (y : ℝ) (hy : y ≠ 0) :
+      (∫ x : ℝ in σ₁..1, g₁ (x + y * I)) = ∫ x : ℝ in σ₁..1, g₂ (x + y * I) :=
+    intervalIntegral.integral_congr fun x hx => h _ (mem_W_horiz h₁ h₂ hx hy)
+  have vert (c : ℝ) (hc : 1 / 4 < c) (h2 : c ≠ 1 / 2) (h3 : c ≠ 1 / 3) :
+      (∫ y : ℝ in (-T)..T, g₁ (c + y * I)) = ∫ y : ℝ in (-T)..T, g₂ (c + y * I) :=
+    intervalIntegral.integral_congr fun y _ => h _ (mem_W_vert hc h2 h3 y)
+  rw [bd, bd, horiz _ (by linarith), horiz _ hT.ne', vert 1 (by norm_num) (by norm_num)
+    (by norm_num), vert σ₁ h₁ (by linarith) (by linarith)]
 
 private lemma bd_eq_zero (h₁ : 1 / 4 < σ₁) (h₂ : σ₁ < 1 / 3) {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g {s | 1 / 4 < s.re}) : bd σ₁ T g = 0 := by
@@ -191,16 +213,13 @@ private lemma bd_eq_zero (h₁ : 1 / 4 < σ₁) (h₂ : σ₁ < 1 / 3) {g : ℂ 
 private lemma bd_eq_zero_of_hasDerivAt (h₁ : 1 / 4 < σ₁) (h₂ : σ₁ < 1 / 3) (hT : 0 < T)
     {P g : ℂ → ℂ} (hP : ∀ s ∈ W, HasDerivAt P (g s) s) (hg : ContinuousOn g W) :
     bd σ₁ T g = 0 := by
-  have hb := bdInt_of_continuousOn h₁ h₂ hT hg
   have horiz : ∀ y : ℝ, y ≠ 0 → ∫ x : ℝ in σ₁..1, g (x + y * I) =
       P ((1 : ℝ) + y * I) - P (σ₁ + y * I) := by
     intro y hy
     refine intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun x : ℝ => P (x + y * I)) ?_ ?_
     · intro x hx
       exact ((hP _ (mem_W_horiz h₁ h₂ hx hy)).comp_add_const (x : ℂ) (y * I)).comp_ofReal
-    · exact ContinuousOn.intervalIntegrable (hg.comp (by fun_prop : Continuous
-        fun x : ℝ => (x : ℂ) + (y : ℂ) * I).continuousOn
-        fun x hx => mem_W_horiz h₁ h₂ hx hy)
+    · exact intervalIntegrable_horiz h₁ h₂ hg hy
   have vert : ∀ c : ℝ, 1 / 4 < c → c ≠ 1 / 2 → c ≠ 1 / 3 →
       I * ∫ y : ℝ in (-T)..T, g (c + y * I) = P (c + (T : ℝ) * I) - P (c + (-T : ℝ) * I) := by
     intro c hc h2 h3
@@ -210,9 +229,7 @@ private lemma bd_eq_zero_of_hasDerivAt (h₁ : 1 / 4 < σ₁) (h₂ : σ₁ < 1 
       have hl : HasDerivAt (fun y : ℝ => (c : ℂ) + (y : ℂ) * I) I y := by
         simpa using ((hasDerivAt_id y).ofReal_comp.mul_const I).const_add (c : ℂ)
       exact ((hP _ (mem_W_vert hc h2 h3 y)).comp y hl).congr_deriv (mul_comm _ _)
-    · exact (ContinuousOn.intervalIntegrable (hg.comp (by fun_prop : Continuous
-        fun y : ℝ => (c : ℂ) + (y : ℂ) * I).continuousOn
-        fun y _ => mem_W_vert hc h2 h3 y)).const_mul I
+    · exact (intervalIntegrable_vert hc h2 h3 hg).const_mul I
   have e1 := horiz (-T) (by linarith)
   have e2 := horiz T (by linarith)
   have e3 := vert 1 (by norm_num) (by norm_num) (by norm_num)
@@ -225,115 +242,73 @@ private lemma bd_inv_sub {p : ℝ} (hp₁ : σ₁ < p) (hp₂ : p < 1) (hT : 0 <
     bd σ₁ T (fun s => 1 / (s - p)) = 2 * Real.pi * I := by
   have h := PerronKernel.boundary_rect_one_div (a := σ₁ - p) (b := 1 - p) (T := T)
     (by linarith) (by linarith) hT
-  rw [← h]
-  simp only [bd]
-  have e1 : (∫ x : ℝ in σ₁..1, 1 / ((x : ℂ) + ((-T : ℝ) : ℂ) * I - p)) =
-      ∫ x : ℝ in (σ₁ - p)..(1 - p), (1 : ℂ) / (x + -T * I) := by
+  have horiz (y : ℝ) : (∫ x : ℝ in σ₁..1, 1 / ((x : ℂ) + (y : ℂ) * I - p)) =
+      ∫ x : ℝ in (σ₁ - p)..(1 - p), (1 : ℂ) / (x + y * I) := by
     rw [← intervalIntegral.integral_comp_sub_right]
     congr 1
     funext x
     push_cast
     ring_nf
-  have e2 : (∫ x : ℝ in σ₁..1, 1 / ((x : ℂ) + ((T : ℝ) : ℂ) * I - p)) =
-      ∫ x : ℝ in (σ₁ - p)..(1 - p), (1 : ℂ) / (x + T * I) := by
-    rw [← intervalIntegral.integral_comp_sub_right]
-    congr 1
-    funext x
-    push_cast
-    ring_nf
-  have e3 : (∫ y : ℝ in (-T)..T, 1 / (((1 : ℝ) : ℂ) + (y : ℂ) * I - p)) =
-      ∫ y : ℝ in (-T)..T, (1 : ℂ) / (((1 - p : ℝ) : ℂ) + y * I) := by
+  have vert (c : ℝ) : (∫ y : ℝ in (-T)..T, 1 / ((c : ℂ) + (y : ℂ) * I - p)) =
+      ∫ y : ℝ in (-T)..T, (1 : ℂ) / (((c - p : ℝ) : ℂ) + y * I) := by
     congr 1
     funext y
     push_cast
     ring_nf
-  have e4 : (∫ y : ℝ in (-T)..T, 1 / ((σ₁ : ℂ) + (y : ℂ) * I - p)) =
-      ∫ y : ℝ in (-T)..T, (1 : ℂ) / (((σ₁ - p : ℝ) : ℂ) + y * I) := by
-    congr 1
-    funext y
-    push_cast
-    ring_nf
-  rw [e1, e2, e3, e4]
+  rw [← h, bd, horiz, horiz, vert, vert, Complex.ofReal_neg]
   ring
 
 private lemma bd_inv_sub_sq {p : ℝ} (h₁ : 1 / 4 < σ₁) (h₂ : σ₁ < 1 / 3) (hT : 0 < T)
     (hp : p = 1 / 2 ∨ p = 1 / 3) : bd σ₁ T (fun s => 1 / (s - p) ^ 2) = 0 := by
-  have hne : ∀ s ∈ W, s - p ≠ 0 := by
-    intro s hs h
-    rw [sub_eq_zero] at h
-    rcases hp with rfl | rfl
-    · exact hs.2.1 (by rw [h]; push_cast; ring)
-    · exact hs.2.2 (by rw [h]; push_cast; ring)
   apply bd_eq_zero_of_hasDerivAt h₁ h₂ hT (P := fun s => -(s - p)⁻¹)
   · intro s hs
-    have h := (((hasDerivAt_id s).sub_const (p : ℂ)).inv (hne s hs)).neg
+    have h := (((hasDerivAt_id s).sub_const (p : ℂ)).inv (sub_ne_zero.mpr (ne_of_mem_W hp hs))).neg
     simp only [id] at h
     convert h using 1
     ring
-  · intro s hs
-    exact (continuousAt_const.div ((continuousAt_id.sub continuousAt_const).pow 2)
-      (pow_ne_zero 2 (hne s hs))).continuousWithinAt
+  · exact continuousOn_div_sub_pow hp continuousOn_const 2
 
 private lemma W_subset : W ⊆ {s : ℂ | 1 / 4 < s.re} := fun _ hs => hs.1
+
+/-- If `p` is `1 / 2` or `1 / 3` and `Q` is holomorphic on `re s > 1 / 4`, then so is the function
+`dslope Q p`, whose value at `s ≠ p` is `(Q s - Q p) / (s - p)`. -/
+private lemma differentiableOn_dslope_pole {p : ℝ} (hp : p = 1 / 2 ∨ p = 1 / 3) {Q : ℂ → ℂ}
+    (hQ : DifferentiableOn ℂ Q {s | 1 / 4 < s.re}) :
+    DifferentiableOn ℂ (dslope Q p) {s | 1 / 4 < s.re} :=
+  (Complex.differentiableOn_dslope (halfPlane_mem_nhds
+    (by rcases hp with rfl | rfl <;> norm_num))).mpr hQ
 
 private lemma bd_div_sub {p : ℝ} (h₁ : 1 / 4 < σ₁) (h₂ : σ₁ < 1 / 3) (hT : 0 < T)
     (hp : p = 1 / 2 ∨ p = 1 / 3) {Q : ℂ → ℂ} (hQ : DifferentiableOn ℂ Q {s | 1 / 4 < s.re}) :
     bd σ₁ T (fun s => Q s / (s - p)) = 2 * Real.pi * I * Q p := by
-  have hU : {s : ℂ | 1 / 4 < s.re} ∈ nhds (p : ℂ) := by
-    apply (isOpen_lt continuous_const Complex.continuous_re).mem_nhds
-    change 1 / 4 < (p : ℂ).re
-    rcases hp with rfl | rfl <;> norm_num
-  have hd := (Complex.differentiableOn_dslope hU).mpr hQ
-  have hne : ∀ s ∈ W, s ≠ p := by
-    intro s hs h
-    rcases hp with rfl | rfl
-    · exact hs.2.1 (by rw [h]; push_cast; ring)
-    · exact hs.2.2 (by rw [h]; push_cast; ring)
+  have hd := differentiableOn_dslope_pole hp hQ
   have hpσ : σ₁ < p := by rcases hp with rfl | rfl <;> linarith
   have hp1 : p < 1 := by rcases hp with rfl | rfl <;> norm_num
   rw [bd_congr h₁ h₂ hT (g₂ := fun s => Q p * (1 / (s - p)) + dslope Q p s) fun s hs => by
-    rw [dslope_of_ne _ (hne s hs), slope_def_field]
-    have := sub_ne_zero.mpr (hne s hs)
+    rw [dslope_of_ne _ (ne_of_mem_W hp hs), slope_def_field]
+    have := sub_ne_zero.mpr (ne_of_mem_W hp hs)
     field_simp
     ring]
   rw [bd_add (bdInt_of_continuousOn h₁ h₂ hT ?_) (bdInt_of_continuousOn h₁ h₂ hT
     (hd.continuousOn.mono W_subset)), bd_const_mul, bd_inv_sub hpσ hp1 hT, bd_eq_zero h₁ h₂ hd]
   · ring
-  · intro s hs
-    exact (continuousAt_const.mul (continuousAt_const.div (continuousAt_id.sub continuousAt_const)
-      (sub_ne_zero.mpr (hne s hs)))).continuousWithinAt
+  · simpa [div_eq_mul_inv] using continuousOn_div_sub_pow hp (continuousOn_const (c := Q p)) 1
 
 private lemma bd_div_sub_sq {p : ℝ} (h₁ : 1 / 4 < σ₁) (h₂ : σ₁ < 1 / 3) (hT : 0 < T)
     (hp : p = 1 / 2 ∨ p = 1 / 3) {Q : ℂ → ℂ} (hQ : DifferentiableOn ℂ Q {s | 1 / 4 < s.re}) :
     bd σ₁ T (fun s => Q s / (s - p) ^ 2) = 2 * Real.pi * I * deriv Q p := by
-  have hU : {s : ℂ | 1 / 4 < s.re} ∈ nhds (p : ℂ) := by
-    apply (isOpen_lt continuous_const Complex.continuous_re).mem_nhds
-    change 1 / 4 < (p : ℂ).re
-    rcases hp with rfl | rfl <;> norm_num
-  have hd := (Complex.differentiableOn_dslope hU).mpr hQ
-  have hne : ∀ s ∈ W, s ≠ p := by
-    intro s hs h
-    rcases hp with rfl | rfl
-    · exact hs.2.1 (by rw [h]; push_cast; ring)
-    · exact hs.2.2 (by rw [h]; push_cast; ring)
+  have hd := differentiableOn_dslope_pole hp hQ
   rw [bd_congr h₁ h₂ hT (g₂ := fun s => Q p * (1 / (s - p) ^ 2) + dslope Q p s / (s - p))
     fun s hs => by
-      rw [dslope_of_ne _ (hne s hs), slope_def_field]
-      have := sub_ne_zero.mpr (hne s hs)
+      rw [dslope_of_ne _ (ne_of_mem_W hp hs), slope_def_field]
+      have := sub_ne_zero.mpr (ne_of_mem_W hp hs)
       field_simp
       ring]
   rw [bd_add (bdInt_of_continuousOn h₁ h₂ hT ?_) (bdInt_of_continuousOn h₁ h₂ hT ?_),
     bd_const_mul, bd_inv_sub_sq h₁ h₂ hT hp, bd_div_sub h₁ h₂ hT hp hd, dslope_same]
   · ring
-  · intro s hs
-    exact (continuousAt_const.mul (continuousAt_const.div
-      ((continuousAt_id.sub continuousAt_const).pow 2)
-      (pow_ne_zero 2 (sub_ne_zero.mpr (hne s hs))))).continuousWithinAt
-  · intro s hs
-    exact ((hd.differentiableAt (hU' s hs)).continuousAt.div
-      (continuousAt_id.sub continuousAt_const) (sub_ne_zero.mpr (hne s hs))).continuousWithinAt
-where hU' (s : ℂ) (hs : s ∈ W) : {s : ℂ | 1 / 4 < s.re} ∈ nhds s :=
-  (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hs.1
+  · simpa [div_eq_mul_inv] using continuousOn_div_sub_pow hp (continuousOn_const (c := Q p)) 2
+  · simpa using continuousOn_div_sub_pow hp (hd.continuousOn.mono W_subset) 1
 
 private lemma bd_residues (h₁ : 1 / 4 < σ₁) (h₂ : σ₁ < 1 / 3) (hT : 0 < T)
     {Q : ℂ → ℂ} (hQ : DifferentiableOn ℂ Q {s | 1 / 4 < s.re}) :
@@ -342,23 +317,14 @@ private lemma bd_residues (h₁ : 1 / 4 < σ₁) (h₂ : σ₁ < 1 / 3) (hT : 0 
         432 * Q (1 / 3)) := by
   have ha : ((1 / 2 : ℝ) : ℂ) = 1 / 2 := by push_cast; ring
   have hb : ((1 / 3 : ℝ) : ℂ) = 1 / 3 := by push_cast; ring
-  have hU' (s : ℂ) (hs : s ∈ W) : {s : ℂ | 1 / 4 < s.re} ∈ nhds s :=
-    (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hs.1
-  have hc : ∀ (p : ℝ) (k : ℕ), (p = 1 / 2 ∨ p = 1 / 3) →
-      ContinuousOn (fun s => Q s / (s - p) ^ k) W := by
-    intro p k hp s hs
-    have hne : s - p ≠ 0 := by
-      intro h
-      rw [sub_eq_zero] at h
-      rcases hp with rfl | rfl
-      · exact hs.2.1 (by rw [h]; push_cast; ring)
-      · exact hs.2.2 (by rw [h]; push_cast; ring)
-    exact ((hQ.differentiableAt (hU' s hs)).continuousAt.div
-      ((continuousAt_id.sub continuousAt_const).pow k) (pow_ne_zero k hne)).continuousWithinAt
-  have i1 := bdInt_of_continuousOn h₁ h₂ hT (hc (1 / 2) 2 (Or.inl rfl))
-  have i2 := bdInt_of_continuousOn h₁ h₂ hT (hc (1 / 2) 1 (Or.inl rfl))
-  have i3 := bdInt_of_continuousOn h₁ h₂ hT (hc (1 / 3) 2 (Or.inr rfl))
-  have i4 := bdInt_of_continuousOn h₁ h₂ hT (hc (1 / 3) 1 (Or.inr rfl))
+  have hi (p : ℝ) (k : ℕ) (hp : p = 1 / 2 ∨ p = 1 / 3) :
+      BdInt σ₁ T (fun s => Q s / (s - p) ^ k) :=
+    bdInt_of_continuousOn h₁ h₂ hT
+      (continuousOn_div_sub_pow hp (hQ.continuousOn.mono W_subset) k)
+  have i1 := hi (1 / 2) 2 (Or.inl rfl)
+  have i2 := hi (1 / 2) 1 (Or.inl rfl)
+  have i3 := hi (1 / 3) 2 (Or.inr rfl)
+  have i4 := hi (1 / 3) 1 (Or.inr rfl)
   have r1 := bd_div_sub_sq h₁ h₂ hT (Or.inl rfl) hQ (p := 1 / 2)
   have r2 := bd_div_sub h₁ h₂ hT (Or.inl rfl) hQ (p := 1 / 2)
   have r3 := bd_div_sub_sq h₁ h₂ hT (Or.inr rfl) hQ (p := 1 / 3)
@@ -422,8 +388,7 @@ private lemma V_differentiableOn : DifferentiableOn ℂ V {s | 1 / 4 < s.re} := 
       norm_num at this
     exact (differentiableAt_riemannZeta this).comp s (differentiableAt_id.const_mul 4)
   have hH : DifferentiableAt ℂ H s :=
-    H_differentiableOn.differentiableAt
-      ((isOpen_lt continuous_const Complex.continuous_re).mem_nhds hs)
+    H_differentiableOn.differentiableAt (halfPlane_mem_nhds hs)
   have h2 : DifferentiableAt ℂ (fun s : ℂ => riemannZeta₁ (2 * s)) s :=
     differentiable_riemannZeta₁.differentiableAt.comp s (differentiableAt_id.const_mul 2)
   have h3 : DifferentiableAt ℂ (fun s : ℂ => riemannZeta₁ (3 * s)) s :=
@@ -464,6 +429,13 @@ private lemma summable_f_div : Summable fun n : ℕ => f n / n := by
       Real.norm_of_nonneg (f_nonneg n)]
     simp
 
+/-- For positive `a` and `b`, `1 - a / b ≤ |log (b / a)|`. -/
+private lemma one_sub_div_le_abs_log {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    1 - a / b ≤ |Real.log (b / a)| := by
+  have h := Real.one_sub_inv_le_log_of_pos (div_pos hb ha)
+  rw [inv_div] at h
+  exact h.trans (le_abs_self _)
+
 private lemma log_ratio_ge (m : ℕ) (hm : 1 ≤ m) (n : ℕ) (hn : 1 ≤ n) :
     1 / (4 * ((m : ℝ) + 1 / 2)) ≤ |Real.log (((m : ℝ) + 1 / 2) / n)| := by
   set x : ℝ := (m : ℝ) + 1 / 2 with hx
@@ -473,30 +445,14 @@ private lemma log_ratio_ge (m : ℕ) (hm : 1 ≤ m) (n : ℕ) (hn : 1 ≤ n) :
   have hn0 : (0 : ℝ) < n := by linarith
   rcases le_or_gt n m with h | h
   · have hnm : (n : ℝ) ≤ m := by exact_mod_cast h
-    have hlog := Real.one_sub_inv_le_log_of_pos (div_pos hx0 hn0)
-    rw [inv_div] at hlog
-    have key : 1 / (4 * x) ≤ 1 - n / x := by
-      have e : 1 - (n : ℝ) / x - 1 / (4 * x) = (x - n - 1 / 4) / x := by field_simp
-      have : 0 ≤ (x - n - 1 / 4) / x := div_nonneg (by linarith) hx0.le
-      linarith
-    rw [abs_of_nonneg (by have : 0 < 1 / (4 * x) := by positivity
-                          linarith)]
-    linarith
+    refine le_trans ?_ (one_sub_div_le_abs_log hn0 hx0)
+    rw [one_sub_div hx0.ne', div_le_div_iff₀ (by positivity) hx0]
+    nlinarith
   · have hnm : (m : ℝ) + 1 ≤ n := by exact_mod_cast h
-    have hlog := Real.one_sub_inv_le_log_of_pos (div_pos hn0 hx0)
-    rw [inv_div] at hlog
-    have key : 1 / (4 * x) ≤ 1 - x / n := by
-      have e : 1 - x / n - 1 / (4 * x) = (n * (4 * x - 1) - 4 * x ^ 2) / (4 * x * n) := by
-        field_simp
-        ring
-      have h1 : 4 * x ^ 2 ≤ n * (4 * x - 1) := by nlinarith
-      have : 0 ≤ (n * (4 * x - 1) - 4 * x ^ 2) / (4 * x * n) :=
-        div_nonneg (by linarith) (by positivity)
-      linarith
-    rw [Real.log_div hx0.ne' hn0.ne', abs_sub_comm, ← Real.log_div hn0.ne' hx0.ne',
-      abs_of_nonneg (by have : 0 < 1 / (4 * x) := by positivity
-                        linarith)]
-    linarith
+    rw [← inv_div (n : ℝ) x, Real.log_inv, abs_neg]
+    refine le_trans ?_ (one_sub_div_le_abs_log hx0 hn0)
+    rw [one_sub_div hn0.ne', div_le_div_iff₀ (by positivity) hn0]
+    nlinarith
 
 private lemma perron (m : ℕ) (hm : 1 ≤ m) {T : ℝ} (hT : 0 < T) :
     ‖((∑ n ∈ Finset.Icc 1 ⌊(m + 1 / 2 : ℝ)⌋₊, f n : ℝ) : ℂ) -
@@ -560,8 +516,8 @@ private lemma perron (m : ℕ) (hm : 1 ≤ m) {T : ℝ} (hT : 0 < T) :
     (fun n => MeasureTheory.ae_of_all _ fun t _ => hbound n t)
     (MeasureTheory.ae_of_all _ fun t _ => summable_f_div.mul_left x)
     intervalIntegrable_const (MeasureTheory.ae_of_all _ fun t _ => hlim t)
-  have hGint : ∀ n, ∫ t in (-T)..T, G n t =
-      2 * Real.pi * (fC n * PerronKernel.perronKernel (x / n) 1 T) := by
+  have hGint : ∀ n, (1 / (2 * Real.pi) : ℂ) * ∫ t in (-T)..T, G n t =
+      fC n * PerronKernel.perronKernel (x / n) 1 T := by
     intro n
     rcases eq_or_ne n 0 with rfl | hn
     · simp [G, LSeries.term_zero, fC_zero]
@@ -573,60 +529,36 @@ private lemma perron (m : ℕ) (hm : 1 ≤ m) {T : ℝ} (hT : 0 < T) :
         rw [Complex.ofReal_div, div_cpow_ofReal_nonneg hx0.le hn0.le, Complex.ofReal_natCast]
         ring
       simp_rw [e, intervalIntegral.integral_const_mul, PerronKernel.perronKernel]
-      have : (2 : ℂ) * Real.pi ≠ 0 := mul_ne_zero two_ne_zero
-        (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
-      have key : ∀ J : ℂ, fC n * J = 2 * (Real.pi : ℂ) * (fC n * (1 / (2 * Real.pi) * J)) := by
-        intro J
-        field_simp
-      exact key _
+      exact mul_left_comm _ _ _
   -- the sum as a series
-  have hS : (((∑ n ∈ Finset.Icc 1 m, f n : ℝ)) : ℂ) =
-      ∑' n, fC n * (if 1 < x / n then 1 else 0) := by
-    rw [tsum_eq_sum (s := Finset.Icc 1 m)]
-    · push_cast
-      refine Finset.sum_congr rfl fun n hn => ?_
-      have hn' := Finset.mem_Icc.mp hn
-      have h1 : (1 : ℝ) ≤ n := by exact_mod_cast hn'.1
-      have h2 : (n : ℝ) ≤ m := by exact_mod_cast hn'.2
-      rw [fC_eq, ite_eq_left ((one_lt_div (by linarith)).mpr (by linarith)), mul_one]
-    · intro n hn
-      rcases eq_or_ne n 0 with rfl | h0
-      · simp [fC_zero]
-      · have : m < n := by
-          by_contra hc
-          exact hn (Finset.mem_Icc.mpr ⟨Nat.pos_of_ne_zero h0, not_lt.mp hc⟩)
-        have h3 : (m : ℝ) + 1 ≤ n := by exact_mod_cast this
-        have hnot : ¬ (1 < x / n) := by
-          rw [not_lt, div_le_one (by linarith)]
-          linarith
-        rw [ite_eq_right hnot, mul_zero]
-  have hP : (1 / (2 * Real.pi) : ℂ) * ∫ t in (-T)..T, itg x (((1 : ℝ) : ℂ) + (t : ℂ) * I) =
-      ∑' n, fC n * PerronKernel.perronKernel (x / n) 1 T := by
-    rw [← hint.tsum_eq, ← tsum_mul_left]
-    congr 1
-    funext n
-    rw [hGint]
-    have : (2 : ℂ) * Real.pi ≠ 0 := mul_ne_zero two_ne_zero
-      (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
-    generalize fC n * PerronKernel.perronKernel (x / n) 1 T = J
-    field_simp
-  have hsum1 : Summable fun n => fC n * (if 1 < x / n then (1 : ℂ) else 0) := by
-    apply summable_of_ne_finset_zero (s := Finset.range (m + 1))
+  have hout : ∀ n ∉ Finset.Icc 1 m, fC n * (if 1 < x / n then (1 : ℂ) else 0) = 0 := by
     intro n hn
     rcases eq_or_ne n 0 with rfl | h0
     · simp [fC_zero]
-    · have : m < n := by simpa using hn
+    · have : m < n := by
+        by_contra hc
+        exact hn (Finset.mem_Icc.mpr ⟨Nat.pos_of_ne_zero h0, not_lt.mp hc⟩)
       have h3 : (m : ℝ) + 1 ≤ n := by exact_mod_cast this
       rw [ite_eq_right, mul_zero]
       rw [not_lt, div_le_one (by linarith)]
       linarith
-  have hsum2 : Summable fun n => fC n * PerronKernel.perronKernel (x / n) 1 T := by
-    refine (hint.summable.mul_left (1 / (2 * Real.pi) : ℂ)).congr fun n => ?_
-    rw [hGint]
-    have : (2 : ℂ) * Real.pi ≠ 0 := mul_ne_zero two_ne_zero
-      (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
-    generalize fC n * PerronKernel.perronKernel (x / n) 1 T = J
-    field_simp
+  have hS : (((∑ n ∈ Finset.Icc 1 m, f n : ℝ)) : ℂ) =
+      ∑' n, fC n * (if 1 < x / n then 1 else 0) := by
+    rw [tsum_eq_sum hout]
+    push_cast
+    refine Finset.sum_congr rfl fun n hn => ?_
+    have hn' := Finset.mem_Icc.mp hn
+    have h1 : (1 : ℝ) ≤ n := by exact_mod_cast hn'.1
+    have h2 : (n : ℝ) ≤ m := by exact_mod_cast hn'.2
+    rw [fC_eq, ite_eq_left ((one_lt_div (by linarith)).mpr (by linarith)), mul_one]
+  have hP : (1 / (2 * Real.pi) : ℂ) * ∫ t in (-T)..T, itg x (((1 : ℝ) : ℂ) + (t : ℂ) * I) =
+      ∑' n, fC n * PerronKernel.perronKernel (x / n) 1 T := by
+    rw [← hint.tsum_eq, ← tsum_mul_left]
+    exact tsum_congr hGint
+  have hsum1 : Summable fun n => fC n * (if 1 < x / n then (1 : ℂ) else 0) :=
+    summable_of_ne_finset_zero hout
+  have hsum2 : Summable fun n => fC n * PerronKernel.perronKernel (x / n) 1 T :=
+    (hint.summable.mul_left (1 / (2 * Real.pi) : ℂ)).congr hGint
   have hterm : ∀ n : ℕ, ‖fC n * (if 1 < x / n then (1 : ℂ) else 0) -
       fC n * PerronKernel.perronKernel (x / n) 1 T‖ ≤
       4 * x ^ 2 / (Real.pi * T) * (f n / n) := by
@@ -636,20 +568,12 @@ private lemma perron (m : ℕ) (hm : 1 ≤ m) {T : ℝ} (hT : 0 < T) :
     · have hn1 : 1 ≤ n := Nat.pos_of_ne_zero h0
       have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
       have hy : 0 < x / n := div_pos hx0 hn0
-      have hy1 : x / n ≠ 1 := by
-        intro h
-        rw [div_eq_one_iff_eq hn0.ne'] at h
-        rcases le_or_gt n m with h' | h'
-        · have : (n : ℝ) ≤ m := by exact_mod_cast h'
-          linarith
-        · have : (m : ℝ) + 1 ≤ n := by exact_mod_cast h'
-          linarith
-      have hpb := PerronKernel.perron_bound hy hy1 one_pos hT
-      rw [mul_one, Real.exp_log hy] at hpb
       have hlog : 1 / (4 * x) ≤ |Real.log (x / n)| := log_ratio_ge m hm n hn1
+      have hlogpos : 0 < |Real.log (x / n)| := lt_of_lt_of_le (by positivity) hlog
+      have hpb := PerronKernel.perron_bound hy (fun h => by simp [h] at hlogpos) one_pos hT
+      rw [mul_one, Real.exp_log hy] at hpb
       rw [← mul_sub, norm_mul, fC_eq, Complex.norm_real, Real.norm_of_nonneg (f_nonneg n),
         norm_sub_rev]
-      have hlogpos : 0 < |Real.log (x / n)| := lt_of_lt_of_le (by positivity) hlog
       calc f n * ‖PerronKernel.perronKernel (x / n) 1 T - if 1 < x / n then 1 else 0‖
           ≤ f n * (x / n / |Real.log (x / n)| / T / Real.pi) :=
             mul_le_mul_of_nonneg_left hpb (f_nonneg n)
@@ -701,6 +625,44 @@ private lemma norm_itg_le {x : ℝ} (hx : 0 < x) {s : ℂ} (hs : 1 / 4 < s.re) (
   apply div_le_div_of_nonneg_right _ hs'.le
   gcongr
 
+/-- For `L ≥ 60`, `1 / 4 < 1 / 4 + 1 / L ≤ 1 / 4 + 1 / 60`. -/
+private lemma quarter_add_one_div_bounds {L : ℝ} (hL : 60 ≤ L) :
+    1 / 4 < 1 / 4 + 1 / L ∧ 1 / 4 + 1 / L ≤ 1 / 4 + 1 / 60 := by
+  have h0 : 0 < 1 / L := by positivity
+  have h1 : 1 / L ≤ 1 / 60 := by gcongr
+  constructor <;> linarith
+
+/-- The weighted fourth power `‖ζ(k σ + k t i)‖ ^ 4 / (1 + |k t|)`. -/
+private def zetaWeight (k σ t : ℝ) : ℝ :=
+  ‖riemannZeta (((k * σ : ℝ) : ℂ) + ((k * t : ℝ) : ℂ) * I)‖ ^ 4 / (1 + |k * t|)
+
+/-- If `k σ ≠ 1`, then `zetaWeight k σ` is continuous. -/
+private lemma continuous_zetaWeight {k σ : ℝ} (h : k * σ ≠ 1) : Continuous (zetaWeight k σ) :=
+  continuous_iff_continuousAt.mpr fun t =>
+    ((continuousAt_norm_riemannZeta_pow_four (u := k * t) (Or.inl h)).comp
+      (f := fun t : ℝ => k * t) (by fun_prop)).div (by fun_prop) (by positivity)
+
+/-- For `k ≥ 1`, replacing the weight `1 / (1 + |t|)` by `1 / (1 + |k t|)` costs a factor `k`. -/
+private lemma norm_zeta_pow_four_mul_le {k : ℝ} (hk : 1 ≤ k) (σ t : ℝ) :
+    ‖riemannZeta (((k * σ : ℝ) : ℂ) + ((k * t : ℝ) : ℂ) * I)‖ ^ 4 * (1 / (1 + |t|)) ≤
+      k * zetaWeight k σ t := by
+  have hw : 1 / (1 + |t|) ≤ k / (1 + |k * t|) := by
+    rw [abs_mul, abs_of_nonneg (by linarith : 0 ≤ k), div_le_div_iff₀ (by positivity)
+      (by positivity)]
+    linarith
+  calc _ ≤ ‖riemannZeta (((k * σ : ℝ) : ℂ) + ((k * t : ℝ) : ℂ) * I)‖ ^ 4 *
+        (k / (1 + |k * t|)) := by gcongr
+    _ = k * zetaWeight k σ t := by rw [zetaWeight]; ring
+
+/-- The substitution `u = k t` in the integral of `zetaWeight k σ` over `[-T, T]`. -/
+private lemma mul_integral_zetaWeight (k σ T : ℝ) :
+    k * ∫ t in (-T)..T, zetaWeight k σ t =
+      ∫ u in (-(k * T))..(k * T), ‖riemannZeta (((k * σ : ℝ) : ℂ) + (u : ℂ) * I)‖ ^ 4 /
+        (1 + |u|) := by
+  have := intervalIntegral.mul_integral_comp_mul_left (a := -T) (b := T) (c := k)
+    (f := fun u : ℝ => ‖riemannZeta (((k * σ : ℝ) : ℂ) + (u : ℂ) * I)‖ ^ 4 / (1 + |u|))
+  rwa [mul_neg] at this
+
 private lemma left_bound : ∃ K x₁ : ℝ, ∀ x T : ℝ, x₁ ≤ x → 2 ≤ T → T ≤ 2 * x ^ 10 →
     ‖∫ t : ℝ in (-T)..T, itg x ((1 / 4 + 1 / Real.log x : ℝ) + t * I)‖ ≤
       K * x ^ (1 / 4 : ℝ) * Real.log x ^ 6 := by
@@ -710,16 +672,9 @@ private lemma left_bound : ∃ K x₁ : ℝ, ∀ x T : ℝ, x₁ ≤ x → 2 ≤
   set L := Real.log x with hLdef
   have hL : 60 ≤ L := (Real.le_log_iff_exp_le hx0).mpr hx
   set σ₁ : ℝ := 1 / 4 + 1 / L with hσ₁
-  have hL0 : 0 < 1 / L := by positivity
-  have hσ₁a : 1 / 4 < σ₁ := by linarith
-  have hσ₁b : σ₁ ≤ 1 / 4 + 1 / 60 := by
-    have : 1 / L ≤ 1 / 60 := by gcongr
-    linarith
+  obtain ⟨hσ₁a, hσ₁b⟩ := quarter_add_one_div_bounds hL
+  rw [← hσ₁] at hσ₁a hσ₁b
   set Z : ℝ := 1 + L / 4 with hZ
-  set m₂ : ℝ → ℝ := fun t => ‖riemannZeta (((2 * σ₁ : ℝ) : ℂ) + ((2 * t : ℝ) : ℂ) * I)‖ ^ 4 /
-    (1 + |2 * t|) with hm₂
-  set m₃ : ℝ → ℝ := fun t => ‖riemannZeta (((3 * σ₁ : ℝ) : ℂ) + ((3 * t : ℝ) : ℂ) * I)‖ ^ 4 /
-    (1 + |3 * t|) with hm₃
   set A : ℝ := 4 * (Real.exp 1 * x ^ (1 / 4 : ℝ)) * Sh * Z with hA
   have hxσ : x ^ σ₁ = Real.exp 1 * x ^ (1 / 4 : ℝ) := by
     rw [hσ₁, Real.rpow_add hx0, mul_comm]
@@ -727,7 +682,8 @@ private lemma left_bound : ∃ K x₁ : ℝ, ∀ x T : ℝ, x₁ ≤ x → 2 ≤
     rw [Real.rpow_def_of_pos hx0, ← hLdef]
     congr 1
     field_simp
-  have hpt : ∀ t : ℝ, ‖itg x ((σ₁ : ℂ) + (t : ℂ) * I)‖ ≤ A * (2 * m₂ t + 3 * m₃ t) := by
+  have hpt : ∀ t : ℝ, ‖itg x ((σ₁ : ℂ) + (t : ℂ) * I)‖ ≤
+      A * (2 * zetaWeight 2 σ₁ t + 3 * zetaWeight 3 σ₁ t) := by
     intro t
     set s : ℂ := (σ₁ : ℂ) + (t : ℂ) * I with hs
     have hsre : s.re = σ₁ := by simp [hs]
@@ -763,13 +719,6 @@ private lemma left_bound : ∃ K x₁ : ℝ, ∀ x T : ℝ, x₁ ≤ x → 2 ≤
       have h2 : σ₁ ≤ ‖s‖ := by rw [← hsre]; exact Complex.re_le_norm s
       linarith
     have hab : a ^ 2 * b ^ 2 ≤ (a ^ 4 + b ^ 4) / 2 := by nlinarith [sq_nonneg (a ^ 2 - b ^ 2)]
-    have hw2 : 1 / (1 + |t|) ≤ 2 / (1 + |2 * t|) := by
-      rw [abs_mul, abs_two, div_le_div_iff₀ (by positivity) (by positivity)]
-      linarith [abs_nonneg t]
-    have hw3 : 1 / (1 + |t|) ≤ 3 / (1 + |3 * t|) := by
-      rw [abs_mul, show |(3 : ℝ)| = 3 by norm_num, div_le_div_iff₀ (by positivity)
-        (by positivity)]
-      linarith [abs_nonneg t]
     have hpos : 0 < 1 + |t| := by positivity
     have hZ0 : 0 ≤ Z := by rw [hZ]; positivity
     have hSh := Sh_nonneg
@@ -782,75 +731,42 @@ private lemma left_bound : ∃ K x₁ : ℝ, ∀ x T : ℝ, x₁ ≤ x → 2 ≤
       _ ≤ 8 * ((a ^ 4 + b ^ 4) / 2) * (Z * Sh * (Real.exp 1 * x ^ (1 / 4 : ℝ))) *
             (1 / (1 + |t|)) := by gcongr
       _ = A * (a ^ 4 * (1 / (1 + |t|)) + b ^ 4 * (1 / (1 + |t|))) := by rw [hA]; ring
-      _ ≤ A * (a ^ 4 * (2 / (1 + |2 * t|)) + b ^ 4 * (3 / (1 + |3 * t|))) := by
+      _ ≤ A * (2 * zetaWeight 2 σ₁ t + 3 * zetaWeight 3 σ₁ t) := by
           have hA0 : 0 ≤ A := by rw [hA]; positivity
-          gcongr
-      _ = A * (2 * m₂ t + 3 * m₃ t) := by
-          simp only [hm₂, hm₃]
-          ring
-  have hc2 : Continuous m₂ := by
-    rw [continuous_iff_continuousAt]
-    intro t
-    have h := continuousAt_norm_riemannZeta_pow_four (σ := 2 * σ₁) (u := 2 * t)
-      (Or.inl (by linarith))
-    exact (h.comp (f := fun t : ℝ => 2 * t) (by fun_prop)).div (by fun_prop) (by positivity)
-  have hc3 : Continuous m₃ := by
-    rw [continuous_iff_continuousAt]
-    intro t
-    have h := continuousAt_norm_riemannZeta_pow_four (σ := 3 * σ₁) (u := 3 * t)
-      (Or.inl (by linarith))
-    exact (h.comp (f := fun t : ℝ => 3 * t) (by fun_prop)).div (by fun_prop) (by positivity)
-  have hsub : ∀ (k : ℝ), 0 < k → ∀ (σ : ℝ),
-      ∫ t in (-T)..T, ‖riemannZeta ((σ : ℂ) + ((k * t : ℝ) : ℂ) * I)‖ ^ 4 / (1 + |k * t|) =
-        k⁻¹ * ∫ u in (-(k * T))..(k * T), ‖riemannZeta ((σ : ℂ) + (u : ℂ) * I)‖ ^ 4 /
-          (1 + |u|) := by
-    intro k hk σ
-    have := intervalIntegral.integral_comp_mul_left (a := -T) (b := T)
-      (fun u : ℝ => ‖riemannZeta ((σ : ℂ) + (u : ℂ) * I)‖ ^ 4 / (1 + |u|)) hk.ne'
-    rw [this, smul_eq_mul, mul_neg]
-  have hT2 : (2 : ℝ) ≤ 2 * T := by linarith
-  have hT3 : (2 : ℝ) ≤ 3 * T := by linarith
-  have hi2 : ∫ t in (-T)..T, m₂ t ≤ 2⁻¹ * (K₁ * Real.log (2 * T) ^ 5) := by
-    rw [hm₂, hsub 2 two_pos]
-    exact mul_le_mul_of_nonneg_left (hm _ (by linarith) (by linarith) _ hT2) (by norm_num)
-  have hi3 : ∫ t in (-T)..T, m₃ t ≤ 3⁻¹ * (K₁ * Real.log (3 * T) ^ 5) := by
-    rw [hm₃, hsub 3 (by norm_num)]
-    exact mul_le_mul_of_nonneg_left (hm _ (by linarith) (by linarith) _ hT3) (by norm_num)
+          exact mul_le_mul_of_nonneg_left (add_le_add
+            (norm_zeta_pow_four_mul_le one_le_two σ₁ t)
+            (norm_zeta_pow_four_mul_le (by norm_num) σ₁ t)) hA0
+  have hc2 := (continuous_zetaWeight (k := 2) (σ := σ₁) (by linarith)).intervalIntegrable
+    (μ := MeasureTheory.volume) (-T) T
+  have hc3 := (continuous_zetaWeight (k := 3) (σ := σ₁) (by linarith)).intervalIntegrable
+    (μ := MeasureTheory.volume) (-T) T
+  have hi (k : ℝ) (hk : 2 ≤ k) (hk' : k ≤ 3) :
+      k * ∫ t in (-T)..T, zetaWeight k σ₁ t ≤ K₁ * (12 * L) ^ 5 := by
+    have hkT : 2 ≤ k * T := by nlinarith
+    have hlog0 : 0 ≤ Real.log (k * T) := Real.log_nonneg (by linarith)
+    have hlog : Real.log (k * T) ≤ 12 * L := by
+      have h1 := Real.log_le_log (by linarith) (show k * T ≤ 6 * x ^ 10 by nlinarith)
+      rw [Real.log_mul (x := 6) (by norm_num) (by positivity), Real.log_pow] at h1
+      have h6 : Real.log 6 ≤ 6 - 1 := Real.log_le_sub_one_of_pos (by norm_num)
+      push_cast at h1
+      linarith
+    rw [mul_integral_zetaWeight]
+    refine (hm _ (by nlinarith) (by nlinarith) _ hkT).trans ?_
+    gcongr
   have hA0 : 0 ≤ A := by rw [hA]; have := Sh_nonneg; positivity
-  have hlog23 : Real.log (2 * T) ≤ Real.log (3 * T) := Real.log_le_log (by linarith) (by linarith)
-  have hlog2 : 0 ≤ Real.log (2 * T) := Real.log_nonneg (by linarith)
-  have hlog3 : Real.log (3 * T) ≤ 12 * L := by
-    have h1 : Real.log (3 * T) ≤ Real.log (6 * x ^ 10) := Real.log_le_log (by linarith)
-      (by linarith)
-    rw [Real.log_mul (x := 6) (by norm_num) (by positivity), Real.log_pow] at h1
-    have h6 : Real.log 6 ≤ 6 - 1 := Real.log_le_sub_one_of_pos (by norm_num)
-    push_cast at h1
-    linarith
   calc ‖∫ t : ℝ in (-T)..T, itg x ((σ₁ : ℂ) + (t : ℂ) * I)‖
-      ≤ ∫ t in (-T)..T, A * (2 * m₂ t + 3 * m₃ t) :=
+      ≤ ∫ t in (-T)..T, A * (2 * zetaWeight 2 σ₁ t + 3 * zetaWeight 3 σ₁ t) :=
         intervalIntegral.norm_integral_le_of_norm_le (by linarith)
           (MeasureTheory.ae_of_all _ fun t _ => hpt t)
-          ((((hc2.intervalIntegrable _ _).const_mul 2).add
-            ((hc3.intervalIntegrable _ _).const_mul 3)).const_mul A)
-    _ = A * (2 * ∫ t in (-T)..T, m₂ t) + A * (3 * ∫ t in (-T)..T, m₃ t) := by
+          (((hc2.const_mul 2).add (hc3.const_mul 3)).const_mul A)
+    _ = A * (2 * (∫ t in (-T)..T, zetaWeight 2 σ₁ t) +
+          3 * ∫ t in (-T)..T, zetaWeight 3 σ₁ t) := by
         rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add
-          ((hc2.intervalIntegrable _ _).const_mul 2) ((hc3.intervalIntegrable _ _).const_mul 3),
-          intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
-        ring
-    _ ≤ A * (2 * (2⁻¹ * (K₁ * Real.log (2 * T) ^ 5))) +
-          A * (3 * (3⁻¹ * (K₁ * Real.log (3 * T) ^ 5))) := by gcongr
-    _ ≤ A * (K₁ * (12 * L) ^ 5) + A * (K₁ * (12 * L) ^ 5) := by
-        have e5 : Real.log (2 * T) ^ 5 ≤ (12 * L) ^ 5 :=
-          pow_le_pow_left₀ hlog2 (hlog23.trans hlog3) 5
-        have e5' : Real.log (3 * T) ^ 5 ≤ (12 * L) ^ 5 :=
-          pow_le_pow_left₀ (hlog2.trans hlog23) hlog3 5
-        have h1 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left e5 hK₁) hA0
-        have h2 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left e5' hK₁) hA0
-        have e : A * (2 * (2⁻¹ * (K₁ * Real.log (2 * T) ^ 5))) +
-            A * (3 * (3⁻¹ * (K₁ * Real.log (3 * T) ^ 5))) =
-            A * (K₁ * Real.log (2 * T) ^ 5) + A * (K₁ * Real.log (3 * T) ^ 5) := by ring
-        rw [e]
-        linarith
+          (hc2.const_mul 2) (hc3.const_mul 3), intervalIntegral.integral_const_mul,
+          intervalIntegral.integral_const_mul]
+    _ ≤ A * (K₁ * (12 * L) ^ 5 + K₁ * (12 * L) ^ 5) :=
+        mul_le_mul_of_nonneg_left (add_le_add (hi 2 le_rfl (by norm_num))
+          (hi 3 (by norm_num) le_rfl)) hA0
     _ ≤ 8 * Real.exp 1 * Sh * K₁ * 12 ^ 5 * x ^ (1 / 4 : ℝ) * L ^ 6 := by
         rw [hA, hZ]
         have hZL : 1 + L / 4 ≤ L := by linarith
@@ -912,24 +828,16 @@ private lemma horizontal_bound : ∃ x₁ : ℝ, ∀ x : ℝ, x₁ ≤ x → ∃
   have hT0 : 0 < T := lt_of_le_of_lt (by positivity) hTlo
   have hT2 : 2 ≤ 3 * T := by nlinarith
   set σ₁ : ℝ := 1 / 4 + 1 / L with hσ₁
-  have hL0 : 0 < 1 / L := by positivity
-  have hσ₁a : 1 / 4 < σ₁ := by linarith
-  have hσ₁b : σ₁ < 1 := by
-    have : 1 / L ≤ 1 / 60 := by gcongr
-    linarith
+  obtain ⟨hσ₁a, hσ₁c⟩ := quarter_add_one_div_bounds hL
+  rw [← hσ₁] at hσ₁a hσ₁c
+  have hσ₁b : σ₁ < 1 := by linarith
   -- the size of the bound
   have hfinal : 3 * Cq ^ 2 * Sh * E ^ 2 * (1 + L / 4) ≤ x ^ 4 := by
     have h1 := hx₂ x hxx₂
-    have hl2 : Real.log (2 * x ^ 10) ≤ 11 * L := by
-      rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]
-      have := Real.log_two_lt_d9
-      push_cast
-      linarith
-    have hl2' : 1 ≤ Real.log (2 * x ^ 10) := by
-      rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]
-      have := Real.log_two_gt_d9
-      push_cast
-      linarith
+    have hlm : Real.log (2 * x ^ 10) = Real.log 2 + 10 * L := by
+      rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow, Nat.cast_ofNat]
+    have hl2 : Real.log (2 * x ^ 10) ≤ 11 * L := by linarith [Real.log_two_lt_d9]
+    have hl2' : 1 ≤ Real.log (2 * x ^ 10) := by linarith [Real.log_two_gt_d9]
     have hll : Real.log (Real.log (2 * x ^ 10)) ≤ Real.log 11 + Real.log L := by
       rw [← Real.log_mul (by norm_num) (by linarith)]
       exact Real.log_le_log (by linarith) hl2
@@ -1014,9 +922,7 @@ private lemma horizontal_bound : ∃ x₁ : ℝ, ∀ x : ℝ, x₁ ≤ x → ∃
         calc (1 : ℝ) = L / 4 * (4 / L) := by field_simp
           _ ≤ L / 4 * (4 * σ - 1) := by gcongr
       linarith
-    have hxσ : x ^ σ ≤ x := by
-      calc x ^ σ ≤ x ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hx1 hσb
-        _ = x := Real.rpow_one x
+    have hxσ : x ^ σ ≤ x := Real.rpow_le_self_of_one_le hx1 hσb
     have hns : T ≤ ‖s‖ := by rw [← habs, ← hsim]; exact Complex.abs_im_le_norm s
     have hsq : ((3 * T + 1) ^ (1 / 4 : ℝ)) ^ 2 ≤ 3 * x ^ 5 := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
@@ -1074,16 +980,15 @@ private lemma residue_main {x σ₁ T : ℝ} (hx0 : 0 < x) (hσ₁a : 1 / 4 < σ
     intro p
     have := (hasDerivAt_id p).const_cpow (c := (x : ℂ)) (Or.inl hxC)
     simpa [Complex.ofReal_log hx0.le] using this
-  have hU : ∀ p : ℂ, 1 / 4 < p.re → {s : ℂ | 1 / 4 < s.re} ∈ nhds p := fun p hp =>
-    (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hp
   have hQ : DifferentiableOn ℂ (fun s => V s * (x : ℂ) ^ s) {s | 1 / 4 < s.re} := fun s hs =>
-    ((V_differentiableOn.differentiableAt (hU s hs)).mul
+    ((V_differentiableOn.differentiableAt (halfPlane_mem_nhds hs)).mul
       (hcpow s).differentiableAt).differentiableWithinAt
   have hderQ : ∀ p : ℂ, 1 / 4 < p.re →
       deriv (fun s => V s * (x : ℂ) ^ s) p =
         deriv V p * (x : ℂ) ^ p + V p * ((x : ℂ) ^ p * Real.log x) := by
     intro p hp
-    exact (((V_differentiableOn.differentiableAt (hU p hp)).hasDerivAt).mul (hcpow p)).deriv
+    exact ((V_differentiableOn.differentiableAt (halfPlane_mem_nhds hp)).hasDerivAt.mul
+      (hcpow p)).deriv
   rw [bd_congr hσ₁a hσ₁b hT0 (g₂ := fun s => V s * (x : ℂ) ^ s / ((s - 1 / 2) ^ 2 *
     (s - 1 / 3) ^ 2)) fun s hs => itg_eq hs.1 hs.2.1 hs.2.2, bd_residues hσ₁a hσ₁b hT0 hQ,
     hderQ _ (by norm_num), hderQ _ (by norm_num)]
@@ -1146,11 +1051,8 @@ private lemma half_integer : ∃ K y₀ : ℝ, ∀ m : ℕ, y₀ ≤ m →
   have hT2 : 2 ≤ T := by linarith
   have hS := hP T hT0
   have hL := hLb x T hxL hT2 hThi.le
-  have hl0 : 0 < 1 / Real.log x := by positivity
-  have hσ₁a : 1 / 4 < 1 / 4 + 1 / Real.log x := by linarith
-  have hσ₁b : 1 / 4 + 1 / Real.log x < 1 / 3 := by
-    have : 1 / Real.log x ≤ 1 / 60 := by gcongr
-    linarith
+  obtain ⟨hσ₁a, hσ₁c⟩ := quarter_add_one_div_bounds hlx
+  have hσ₁b : 1 / 4 + 1 / Real.log x < 1 / 3 := by linarith
   have hR := contour hx0 hσ₁a hσ₁b hT0
   generalize (∫ t : ℝ in (-T)..T, itg x ((1 : ℝ) + t * I)) = R at hR hS
   generalize (∫ σ : ℝ in (1 / 4 + 1 / Real.log x)..1, itg x (σ + (T : ℝ) * I)) = Hp at hR hHp
@@ -1208,40 +1110,24 @@ private lemma half_integer : ∃ K y₀ : ℝ, ∀ m : ℕ, y₀ ≤ m →
 
 private lemma rpow_diff {p y y' : ℝ} (hp : 0 < p) (hp1 : p ≤ 1) (hy : 0 ≤ y) (hy' : 0 ≤ y')
     (hyy : |y - y'| ≤ 1) : |y ^ p - y' ^ p| ≤ 1 := by
-  rcases le_total y' y with h | h
-  · have h1 := Real.rpow_add_le_add_rpow (sub_nonneg.mpr h) hy' hp.le hp1
-    rw [sub_add_cancel] at h1
-    rw [abs_of_nonneg (sub_nonneg.mpr h)] at hyy
-    have h2 : (y - y') ^ p ≤ 1 := Real.rpow_le_one (sub_nonneg.mpr h) hyy hp.le
-    have h3 : y' ^ p ≤ y ^ p := Real.rpow_le_rpow hy' h hp.le
-    rw [abs_of_nonneg (by linarith)]
-    linarith
-  · have h1 := Real.rpow_add_le_add_rpow (sub_nonneg.mpr h) hy hp.le hp1
-    rw [sub_add_cancel] at h1
-    rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr h)] at hyy
-    have h2 : (y' - y) ^ p ≤ 1 := Real.rpow_le_one (sub_nonneg.mpr h) hyy hp.le
-    have h3 : y ^ p ≤ y' ^ p := Real.rpow_le_rpow hy h hp.le
-    rw [abs_of_nonpos (by linarith)]
-    linarith
+  wlog h : y' ≤ y generalizing y y'
+  · rw [abs_sub_comm] at hyy ⊢
+    exact this hy' hy hyy (le_of_not_ge h)
+  have h1 := Real.rpow_add_le_add_rpow (sub_nonneg.mpr h) hy' hp.le hp1
+  rw [sub_add_cancel] at h1
+  rw [abs_of_nonneg (sub_nonneg.mpr h)] at hyy
+  have h2 : (y - y') ^ p ≤ 1 := Real.rpow_le_one (sub_nonneg.mpr h) hyy hp.le
+  have h3 : y' ^ p ≤ y ^ p := Real.rpow_le_rpow hy' h hp.le
+  rw [abs_of_nonneg (by linarith)]
+  linarith
 
-private lemma log_diff {y y' : ℝ} (hy : 2 ≤ y) (hy' : 2 ≤ y') (hyy : |y - y'| ≤ 1) :
+private lemma log_diff {y y' : ℝ} (hy' : 2 ≤ y') (hyy : |y - y'| ≤ 1) :
     |Real.log y - Real.log y'| ≤ 2 / y' := by
   have hb := abs_le.mp hyy
-  rcases le_total y' y with h | h
-  · rw [abs_of_nonneg (sub_nonneg.mpr (Real.log_le_log (by linarith) h))]
-    have h1 := Real.log_le_sub_one_of_pos (div_pos (by linarith : 0 < y) (by linarith : 0 < y'))
-    rw [Real.log_div (by linarith) (by linarith)] at h1
-    have h2 : y / y' - 1 ≤ 2 / y' := by
-      rw [div_sub_one (by linarith), div_le_div_iff_of_pos_right (by linarith)]
-      linarith
-    linarith
-  · rw [abs_of_nonpos (sub_nonpos.mpr (Real.log_le_log (by linarith) h))]
-    have h1 := Real.log_le_sub_one_of_pos (div_pos (by linarith : 0 < y') (by linarith : 0 < y))
-    rw [Real.log_div (by linarith) (by linarith)] at h1
-    have h2 : y' / y - 1 ≤ 2 / y' := by
-      rw [div_sub_one (by linarith), div_le_div_iff₀ (by linarith) (by linarith)]
-      nlinarith
-    linarith
+  calc |Real.log y - Real.log y'| ≤ |y - y'| / (y' / 2) :=
+        Real.abs_log_sub_log_le (by linarith) (by linarith) (by linarith)
+    _ ≤ 1 / (y' / 2) := by gcongr
+    _ = 2 / y' := one_div_div _ _
 
 private lemma rpow_log_diff {p y y' : ℝ} (hp : 0 < p) (hp1 : p ≤ 1) (hy : 2 ≤ y) (hy' : 2 ≤ y')
     (hyy : |y - y'| ≤ 1) :
@@ -1250,11 +1136,9 @@ private lemma rpow_log_diff {p y y' : ℝ} (hp : 0 < p) (hp1 : p ≤ 1) (hy : 2 
       (y ^ p - y' ^ p) * Real.log y + y' ^ p * (Real.log y - Real.log y') := by ring
   rw [e]
   have h1 := rpow_diff hp hp1 (by linarith) (by linarith) hyy
-  have h2 := log_diff hy hy' hyy
+  have h2 := log_diff hy' hyy
   have hl : 0 ≤ Real.log y := Real.log_nonneg (by linarith)
-  have hyp : y' ^ p ≤ y' := by
-    calc y' ^ p ≤ y' ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) hp1
-      _ = y' := Real.rpow_one y'
+  have hyp : y' ^ p ≤ y' := Real.rpow_le_self_of_one_le (by linarith) hp1
   have hyp0 : 0 ≤ y' ^ p := Real.rpow_nonneg (by linarith) p
   calc |(y ^ p - y' ^ p) * Real.log y + y' ^ p * (Real.log y - Real.log y')|
       ≤ |y ^ p - y' ^ p| * Real.log y + y' ^ p * |Real.log y - Real.log y'| := by
@@ -1350,9 +1234,7 @@ private lemma real_bound : ∃ C₁ C₂ C₃ C₄ K x₀ : ℝ, ∀ x : ℝ, x�
       _ = 2 ^ (1 / 4 : ℝ) * x ^ (1 / 4 : ℝ) := Real.mul_rpow (by norm_num) hx0.le
       _ ≤ 2 * x ^ (1 / 4 : ℝ) := by
           gcongr
-          calc (2 : ℝ) ^ (1 / 4 : ℝ) ≤ 2 ^ (1 : ℝ) :=
-                Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
-            _ = 2 := Real.rpow_one 2
+          exact Real.rpow_le_self_of_one_le one_le_two (by norm_num)
   have hq0 : 0 ≤ x ^ ((1 : ℝ) / 4) := by positivity
   have hq1 : 1 ≤ x ^ ((1 : ℝ) / 4) := Real.one_le_rpow (by linarith) (by norm_num)
   have hL6 : Real.log x' ^ 6 ≤ 64 * Real.log x ^ 6 := by
