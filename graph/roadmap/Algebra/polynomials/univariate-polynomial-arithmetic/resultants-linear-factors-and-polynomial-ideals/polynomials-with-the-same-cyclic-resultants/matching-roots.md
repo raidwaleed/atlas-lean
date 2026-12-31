@@ -18,10 +18,13 @@ Here $d$ counts only the nonzero roots, not the total degree of either polynomia
 
 - [Reading cyclic resultants from the roots](root-product.md)
 - [How a zero root changes every cyclic resultant](zero-roots.md)
+- [Encoding cyclic resultants in the integral group ring](encoding-cyclic-resultants-in-the-integral-group-ring.md)
+- [Matching binomial factors of infinite order](matching-binomial-factors-of-infinite-order.md)
+- The subgroup of the nonzero complex numbers spanned multiplicatively by the two leading coefficients and both finite lists of nonzero roots is finitely generated and abelian. A nonzero complex number has finite order precisely when it is a root of unity.
 
 ## Expansion
 
-The missing inputs for the matching in Hillar’s proof on pp. 12–13 are the divisor identity (4.1) and the binomial-factor comparison in Lemma 2.8.
+Check the sign convention against Hillar’s divisor identity (4.1) and binomial comparison in Lemma 2.8. Apply the group-ring identity before equating the two list lengths. Once the lengths agree their contributions to the two signs cancel, leaving the parity condition from the zero roots. Put the inverted pairs last.
 
 ## Sources
 
