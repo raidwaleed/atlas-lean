@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 26B05.
 ## Depends on
 
 - [Partial derivative along a coordinate axis](partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
-- [Lipschitz maps are differentiable almost everywhere](rademacher-s-theorem/lipschitz-maps-are-differentiable-almost-everywh.md)
+- [Lipschitz maps between finite-dimensional real normed spaces are differentiable almost everywhere](rademacher-s-theorem/lipschitz-maps-are-differentiable-almost-everywh.md)
 
 ## Proof depends on
 
