@@ -1,18 +1,14 @@
-# The Hellinger distance satisfies the triangle inequality
+# Triangle inequality for the Hellinger distance
 
-The Hellinger distance is a metric on probability measures; in particular it satisfies the triangle inequality.
-
-**Theorem.** For probability measures $\mu_1$, $\mu_2$ and $\mu_3$ on a Polish space,
+Let $\mu_1$, $\mu_2$ and $\mu_3$ be finite measures on a measurable space, and let $d_{\mathrm{Hell}}$ be the [Hellinger distance](hellinger-dist.md). Then
 
 $$
-d_{\mathrm{Hell}}(\mu_1, \mu_3) \le d_{\mathrm{Hell}}(\mu_1, \mu_2) + d_{\mathrm{Hell}}(\mu_2, \mu_3),
+d_{\mathrm{Hell}}(\mu_1, \mu_3) \le d_{\mathrm{Hell}}(\mu_1, \mu_2) + d_{\mathrm{Hell}}(\mu_2, \mu_3).
 $$
 
-where $d_{\mathrm{Hell}}$ is the [Hellinger distance](hellinger-dist.md).
+Moreover, if $d_{\mathrm{Hell}}(\mu_1, \mu_2) = 0$, then $\mu_1 = \mu_2$.
 
-## Depends on
-
-- [Hellinger distance](hellinger-dist.md)
+See [The Hellinger distance is nonnegative](hellinger-dist-nonneg.md), [The Hellinger distance from a measure to itself is zero](hellinger-dist-self.md) and [The Hellinger distance is symmetric](hellinger-dist-comm.md).
 
 ## Sources
 

@@ -34,7 +34,7 @@ so the public-coin [randomized communication complexity](../../randomized-and-di
 - [Mutual information with a uniform choice bounds Hellinger distance](../../../../InformationTheory/entropy-and-mutual-information/jensen-shannon-divergence/mutual-information-with-a-uniform-choice-bounds-hellinger-distance.md)
 - [Cut-and-paste lemma for randomized protocols](cut-and-paste-lemma-for-randomized-protocols.md)
 - [Transcripts on inputs with different answers are far apart](transcripts-on-inputs-with-different-answers-are-far-apart.md)
-- [The Hellinger distance satisfies the triangle inequality](../../../../Probability/convergence-of-measures/distances-between-probability-measures/hellinger-distance/the-hellinger-distance-satisfies-the-triangle-inequality.md)
+- [Triangle inequality for the Hellinger distance](../../../../Probability/convergence-of-measures/distances-between-probability-measures/hellinger-distance/the-hellinger-distance-satisfies-the-triangle-inequality.md)
 
 ## Proof sketch
 
