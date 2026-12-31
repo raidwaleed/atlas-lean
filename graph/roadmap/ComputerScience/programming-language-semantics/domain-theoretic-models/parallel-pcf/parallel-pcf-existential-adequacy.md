@@ -19,6 +19,8 @@ $$
 ## Depends on
 
 - [PCF with the parallel conditional](../pcf-with-the-parallel-conditional.md)
+- [Immediate reduction of PCF with the parallel conditional](immediate-reduction.md)
+- [The standard interpretation of PCF with the parallel conditional](standard-interpretation.md)
 - [Plotkin's definability theorem](../plotkin-s-definability-theorem.md)
 
 ## Proof depends on

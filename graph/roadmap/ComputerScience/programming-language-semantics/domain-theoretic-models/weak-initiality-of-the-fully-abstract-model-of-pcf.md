@@ -17,6 +17,8 @@ So the standard model is a weakly initial fully abstract model; products of full
 
 - [Full abstraction of PCF with the parallel conditional](parallel-pcf/parallel-pcf-full-abstraction.md)
 - [PCF with the parallel conditional](pcf-with-the-parallel-conditional.md)
+- [The standard interpretation of PCF with the parallel conditional](parallel-pcf/standard-interpretation.md)
+- [The operational preorder of PCF with the parallel conditional](parallel-pcf/operational-preorder.md)
 
 ## Proof depends on
 

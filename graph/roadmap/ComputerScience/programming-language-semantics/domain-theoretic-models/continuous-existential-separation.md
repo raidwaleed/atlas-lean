@@ -18,6 +18,8 @@ witnesses the strict inclusion:
 ## Depends on
 
 - [PCF with the parallel conditional](pcf-with-the-parallel-conditional.md)
+- [Domains of the standard model of PCF](parallel-pcf/standard-model-domains.md)
+- [The standard interpretation of PCF with the parallel conditional](parallel-pcf/standard-interpretation.md)
 - [Computable elements of the PCF model](computable-elements-of-the-pcf-model.md)
 - [The continuous existential in the PCF model](continuous-existential.md)
 

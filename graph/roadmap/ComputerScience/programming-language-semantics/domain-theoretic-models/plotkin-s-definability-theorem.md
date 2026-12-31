@@ -14,6 +14,9 @@ enumerations of finite elements; only recursion operators of level 3 are needed,
 ## Depends on
 
 - [PCF with the parallel conditional](pcf-with-the-parallel-conditional.md)
+- [Immediate reduction of PCF with the parallel conditional](parallel-pcf/immediate-reduction.md)
+- [Domains of the standard model of PCF](parallel-pcf/standard-model-domains.md)
+- [The standard interpretation of PCF with the parallel conditional](parallel-pcf/standard-interpretation.md)
 - [The continuous existential in the PCF model](continuous-existential.md)
 - [Computable elements of the PCF model](computable-elements-of-the-pcf-model.md)
 

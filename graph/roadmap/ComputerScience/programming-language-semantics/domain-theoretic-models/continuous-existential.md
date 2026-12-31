@@ -21,7 +21,7 @@ $$
 
 ## Depends on
 
-- [PCF with the parallel conditional](pcf-with-the-parallel-conditional.md)
+- [Domains of the standard model of PCF](parallel-pcf/standard-model-domains.md)
 
 ## Sources
 

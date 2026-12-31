@@ -11,6 +11,8 @@ $(e \Rightarrow \mathit{tt}) \sqcup (f \Rightarrow \mathit{ff})$ are definable.
 ## Depends on
 
 - [PCF with the parallel conditional](pcf-with-the-parallel-conditional.md)
+- [Domains of the standard model of PCF](parallel-pcf/standard-model-domains.md)
+- [The standard interpretation of PCF with the parallel conditional](parallel-pcf/standard-interpretation.md)
 
 ## Sources
 
