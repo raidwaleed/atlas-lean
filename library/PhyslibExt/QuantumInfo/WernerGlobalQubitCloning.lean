@@ -13,7 +13,6 @@ public import QuantumInfo.States.Pure.Qubit
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.Fourier.ZMod
 import Mathlib.Data.Finset.Sum
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -207,11 +206,8 @@ private lemma fixes_rho' (R : Reg n X) (p : Ket Qubit) : rho R p * proj R = rho 
   simpa only [conjTranspose_mul, (herm R).eq,
     show (rho R p)ᴴ = rho R p from (MState.pure _).Hermitian.eq] using hh
 
-private lemma rho_idem (R : Reg n X) (p : Ket Qubit) : rho R p * rho R p = rho R p := by
-  rw [rho_eq, vecMulVec_mul_vecMulVec]
-  have he : star ((copies R p) : X → ℂ) ⬝ᵥ (copies R p : X → ℂ) = 1 :=
-    Braket.dot_self_eq_one _
-  rw [he, one_smul]
+private lemma rho_idem (R : Reg n X) (p : Ket Qubit) : rho R p * rho R p = rho R p :=
+  MState.pure_mul_self (copies R p)
 
 private lemma rho_le (R : Reg n X) (p : Ket Qubit) : rho R p ≤ proj R := by
   change (proj R - rho R p).PosSemidef
@@ -454,41 +450,6 @@ private lemma joined (n k : ℕ) (p : Ket Qubit) :
     ring
   ext ⟨a, b⟩ ⟨c, d⟩; simp only [rho, MState.pure_apply, kronecker_apply, hv, map_mul]; ring
 
--- Tracing the ancillary block of a pure tensor product leaves its input block. Apply
--- this entrywise before taking the averages of the two symmetric projectors.
-private lemma tail_sum (n k : ℕ) (a b : Words n) :
-    ∑ z : Words k, proj (joinReg n k) (a, z) (b, z) =
-      ((n + k + 1 : ℕ) : ℂ) / (n + 1) * proj (oneReg n) a b := by
-  let m := n + k; let S := joinReg n k; let R := oneReg n
-  have h :=
-    av_congr (m := m) (f := ∑ z : Words k, atom m m (S.w (a, z)) (S.w (b, z))) (g :=
-      atom m n (R.w a) (R.w b))
-      (by
-        intro j u hu
-        rw [moment_entry R a b u hu j]
-        simp only [Finset.sum_apply, ContinuousMap.sum_apply]
-        calc
-          _ = ∑ z : Words k, rho S (ensemble u hu j) (a, z) (b, z) :=
-            Finset.sum_congr rfl fun z _ ↦ moment_entry S _ _ u hu j
-          _ = _ := by
-            dsimp only [S]; rw [joined]
-            change ∑ z, rho R _ a b * rho (oneReg k) _ z z = _
-            rw [← Finset.mul_sum,
-              show ∑ z, rho (oneReg k) (ensemble u hu j) z z = 1 from (MState.pure _).tr',
-              mul_one])
-  rw [map_sum] at h
-  have hh :
-    (m + 1 : ℂ)⁻¹ * (∑ z : Words k, proj S (a, z) (b, z)) = (n + 1 : ℂ)⁻¹ * proj R a b := by
-    calc
-      _ = ∑ z : Words k, av m (atom m m (S.w (a, z)) (S.w (b, z))) := by
-        rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro z _
-        exact (moment (m := m) S le_rfl (a, z) (b, z)).symm
-      _ = _ := h.trans (moment (m := m) R (Nat.le_add_right n k) a b)
-  change (∑ z : Words k, proj S (a, z) (b, z)) = ((m + 1 : ℕ) : ℂ) / _ * _; push_cast
-  have hm : (m + 1 : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero m
-  have hn : (n + 1 : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
-  field_simp [hm, hn] at hh ⊢; linear_combination hh
-
 /-- Ratio of the two qubit symmetric dimensions. -/
 private def alpha (n k : ℕ) : ℂ :=
   ((n : ℂ) + 1) / ((n + k : ℕ) + 1 : ℕ)
@@ -537,16 +498,16 @@ private lemma total_cp (n k : ℕ) : (total n k).IsCompletelyPositive := by
 private lemma tailTr (n k : ℕ) (A : M (Words n) (Words n)) :
     ((A ⊗ₖ (1 : M (Words k) (Words k))) * proj (joinReg n k)).trace =
       (((n + k + 1 : ℕ) : ℂ) / (n + 1)) * (A * proj (oneReg n)).trace := by
-  change
-    (∑ x : Words n × Words k,
-        ∑ y : Words n × Words k,
-          (A ⊗ₖ (1 : M (Words k) (Words k))) x y * proj (joinReg n k) y x) =
-      _
-  simp only [Fintype.sum_prod_type, kronecker_apply, Matrix.one_apply, mul_ite, mul_one,
-    mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, mem_univ, ite_true]
-  unfold Matrix.trace Matrix.diag; rw [Finset.mul_sum]; congr 1; funext i
-  rw [Finset.sum_comm]; simp only [Matrix.mul_apply, Finset.mul_sum]; congr 1; funext j
-  rw [← Finset.mul_sum, tail_sum]; ring
+  -- Use the same phase labels for both averages: the ancillary pure state has trace one.
+  have h : av (n + k) (trfun (joinReg n k) (A ⊗ₖ 1)) = av (n + k) (trfun (oneReg n) A) := by
+    apply av_congr
+    intro j u hu
+    rw [trfun_eval _ _ j u hu, trfun_eval _ _ j u hu, joined, ← mul_kronecker_mul,
+      Matrix.mul_one, trace_kronecker,
+      show (rho (oneReg k) (ensemble u hu j)).trace = 1 from (MState.pure _).tr', mul_one]
+  rw [trfun_av _ le_rfl, trfun_av _ (Nat.le_add_right n k)] at h
+  rw [trace_mul_comm, trace_mul_comm A, Nat.cast_add, Nat.cast_one, div_eq_mul_inv, mul_assoc]
+  exact (inv_mul_eq_iff_eq_mul₀ (by exact_mod_cast Nat.succ_ne_zero (n + k))).mp h
 
 private lemma compressTr {A : Type*} [Fintype A] (P X : M A A) (h : P * P = P) :
     (P * X * P).trace = (X * P).trace := by rw [trace_mul_cycle, h, trace_mul_comm]
@@ -643,13 +604,8 @@ def worstFidelity {n k : ℕ}
 
 private lemma tensor_split (n k : ℕ) (p : Ket Qubit) : rho (joinReg n k) p =
     (MState.pure (tensorPower n p ⊗ᵠ tensorPower k p)).m := by
-  rw [joined]; ext ⟨a,b⟩ ⟨c,d⟩
-  simp only [rho, kronecker_apply, MState.pure_apply]
-  change (_ * _) * (_ * _) = (tensorPower n p a * tensorPower k p b) *
-    conj (tensorPower n p c * tensorPower k p d)
-  change _ = (copies (oneReg n) p a * copies (oneReg k) p b) *
-    conj (copies (oneReg n) p c * copies (oneReg k) p d)
-  rw [map_mul]; ring
+  rw [joined, MState.pure_prod_pure]
+  rfl
 
 private lemma global_eq (n k : ℕ) (T : CPTPMap (Words n) (Words n × Words k)) :
     globalFidelity T = score (oneReg n) (joinReg n k) T := by
