@@ -17,7 +17,7 @@ Here $\delta$ denotes the connecting homomorphisms of the cohomology sequences.
 
 ## Expansion
 
-For the pairing given by the cochain formula, the existing proofs of conditions 1, 3, and 4 over a commutative ring apply at $k=\mathbb Z$. Condition 2 is the degree-zero cup formula under the identification of zeroth cohomology with invariants. The coinduced embedding stays exact after tensoring over $\mathbb Z$, and its connecting maps are surjective in all nonnegative source degrees, including degree zero. The remaining step is the uniqueness argument: reduce the first degree when it is positive using the left connecting identity, and when the first degree is zero and the second is positive, reduce the second degree using the signed right connecting identity. The induction must compare two families in every bidegree starting from their agreement in bidegree $(0,0)$. Milne’s Proposition 1.38 sketches this dimension shift without writing out that comparison.
+For the pairing given by the cochain formula, the existing proofs of conditions 1, 3, and 4 over a commutative ring apply at $k=\mathbb Z$. Condition 2 is the degree-zero cup formula under the identification of zeroth cohomology with invariants. The coinduced embedding stays exact after tensoring over $\mathbb Z$, and its connecting maps are surjective in all nonnegative source degrees, including degree zero. For uniqueness, apply the comparison by coinduced shifts to the cochain pairing and any family satisfying the four conditions. In the second variable the comparison uses only $r=0$, so the sign in condition 4 is $+1$. Milne’s Proposition 1.38 sketches this dimension shift without writing out that comparison.
 
 ## Depends on
 
@@ -34,6 +34,7 @@ For the pairing given by the cochain formula, the existing proofs of conditions 
 - [Cup delta right](../cup-product-connector/cup-delta-right.md), for condition 4
 - [The degree-zero cup product tensors invariant elements](cup-product-in-degree-zero.md)
 - [Connecting maps for the coinduced embedding are surjective](coinduced-connecting-maps-surject.md)
+- [Comparison of group cohomology pairings by coinduced shifts](comparison-by-coinduced-shifts.md), for uniqueness from agreement in bidegree $(0,0)$
 
 ## Sources
 
