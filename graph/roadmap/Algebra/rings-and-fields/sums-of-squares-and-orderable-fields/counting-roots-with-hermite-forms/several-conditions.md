@@ -19,10 +19,6 @@ The exponents range over $1$ and $2$, not $0$ and $1$. An equality $g_j(x)=0$ fa
 
 For a real value $a$, the sum of its sign and the square of its sign is two if $a>0$ and zero otherwise. The sum over exponent choices factors into one such test for each weight.
 
-## Expansion
-
-Use Schweighofer’s sum of signatures and the pointwise sign identity in the proof of Corollary 1.6.7, pp. 27–28.
-
 ## Sources
 
 - Markus Schweighofer, [*Real Algebraic Geometry, Positivity and Convexity*](https://arxiv.org/pdf/2205.04211v1), lecture notes, arXiv:2205.04211v1, §1.6, Corollary 1.6.7, printed p. 27, and its sign computation on p. 28.
