@@ -103,45 +103,13 @@ private theorem describes_congr {P Q : ℕ → Prop} {x : Option (ℕ × ℕ)}
 private theorem describes_merge {P Q : ℕ → Prop} {x y : Option (ℕ × ℕ)}
     (hx : Describes P x) (hy : Describes Q y) :
     Describes (fun d => P d ∨ Q d) (merge x y) := by
-  cases x with
-  | none =>
-    apply describes_congr (fun d => ?_) hy
-    exact ⟨Or.inr, fun h => h.elim (fun hd => (hx d hd).elim) id⟩
-  | some x =>
-    cases y with
-    | none =>
-      apply describes_congr (fun d => ?_) hx
-      exact ⟨Or.inl, fun h => h.elim id (fun hd => (hy d hd).elim)⟩
-    | some y =>
-      rcases x with ⟨a, b⟩
-      rcases y with ⟨c, d⟩
-      obtain ⟨ha, hb, hp⟩ := hx
-      obtain ⟨hc, hd, hq⟩ := hy
-      change (P (min a c) ∨ Q (min a c)) ∧ (P (max b d) ∨ Q (max b d)) ∧ _
-      refine ⟨?_, ?_, fun k hk => ?_⟩
-      · rcases le_total a c with h | h
-        · rw [min_eq_left h]; exact Or.inl ha
-        · rw [min_eq_right h]; exact Or.inr hc
-      · rcases le_total b d with h | h
-        · rw [max_eq_right h]; exact Or.inr hd
-        · rw [max_eq_left h]; exact Or.inl hb
-      · rcases hk with hk | hk
-        · exact ⟨(min_le_left _ _).trans (hp k hk).1, (hp k hk).2.trans (le_max_left _ _)⟩
-        · exact ⟨(min_le_right _ _).trans (hq k hk).1, (hq k hk).2.trans (le_max_right _ _)⟩
+  delta merge
+  rcases x with _ | ⟨a, b⟩ <;> rcases y with _ | ⟨c, d⟩ <;> grind [Describes]
 
 private theorem describes_plusEdge {P : ℕ → Prop} {x : Option (ℕ × ℕ)}
     (h : Describes P x) : Describes (fun d => ∃ k, P k ∧ d = k + 1) (plusEdge x) := by
-  cases x with
-  | none =>
-    intro d hd
-    obtain ⟨k, hk, _⟩ := hd
-    exact h k hk
-  | some p =>
-    rcases p with ⟨lo, hi⟩
-    obtain ⟨hl, hh, hb⟩ := h
-    refine ⟨⟨lo, hl, rfl⟩, ⟨hi, hh, rfl⟩, ?_⟩
-    rintro d ⟨k, hk, rfl⟩
-    exact ⟨Nat.succ_le_succ (hb k hk).1, Nat.succ_le_succ (hb k hk).2⟩
+  delta plusEdge
+  cases x <;> grind [Describes]
 
 private theorem scan_correct {n : ℕ} (g : DirectedAdjacency (Fin n)) (sink : Fin n)
     (table : Vector (Option (ℕ × ℕ)) n) (row : List (Fin n))
@@ -151,17 +119,8 @@ private theorem scan_correct {n : ℕ} (g : DirectedAdjacency (Fin n)) (sink : F
   induction row with
   | nil => simp [scan, Describes]
   | cons v vs ih =>
-    apply describes_congr _ (describes_merge (describes_plusEdge (ht v (by simp)))
+    exact describes_congr (fun d => by simp) (describes_merge (describes_plusEdge (ht v (by simp)))
       (ih fun w hw => ht w (List.mem_cons_of_mem _ hw)))
-    intro d
-    simp only [List.mem_cons]
-    constructor
-    · rintro (⟨k, hk, hd⟩ | ⟨w, hw, k, hk, hd⟩)
-      · exact ⟨v, Or.inl rfl, k, hk, hd⟩
-      · exact ⟨w, Or.inr hw, k, hk, hd⟩
-    · rintro ⟨w, (rfl | hw), k, hk, hd⟩
-      · exact Or.inl ⟨k, hk, hd⟩
-      · exact Or.inr ⟨w, hw, k, hk, hd⟩
 
 private theorem walk_from_terminal {n : ℕ} {g : DirectedAdjacency (Fin n)} {sink v : Fin n}
     (hsink : ∀ w, ¬g.Edge sink w) {k : ℕ} (path : RelatesInSteps g.Edge sink v k) :
@@ -175,22 +134,7 @@ private theorem walk_from_terminal {n : ℕ} {g : DirectedAdjacency (Fin n)} {si
 private theorem walk_iff_successor {n : ℕ} {g : DirectedAdjacency (Fin n)} {sink u : Fin n}
     {d : ℕ} (hu : u ≠ sink) : RelatesInSteps g.Edge u sink d ↔
       ∃ v ∈ g.adjacency u, ∃ k, RelatesInSteps g.Edge v sink k ∧ d = k + 1 := by
-  cases d with
-  | zero =>
-    constructor
-    · intro path
-      exact (hu path.zero).elim
-    · rintro ⟨v, e, k, p, h⟩
-      omega
-  | succ d =>
-    constructor
-    · intro path
-      obtain ⟨v, e, rest⟩ := DirectedAdjacency.walk_succ_iff.mp path
-      exact ⟨v, e, d, rest, rfl⟩
-    · rintro ⟨v, e, k, p, h⟩
-      have hk : k = d := by omega
-      subst k
-      exact DirectedAdjacency.walk_succ_iff.mpr ⟨v, e, p⟩
+  cases d <;> simp [hu, DirectedAdjacency.walk_succ_iff, DirectedAdjacency.Edge]
 
 private def OrderedSuffix {n : ℕ} (g : DirectedAdjacency (Fin n)) : List (Fin n) → Prop
   | [] => True
@@ -204,21 +148,11 @@ private theorem orderedSuffix_of_forward {n : ℕ} (g : DirectedAdjacency (Fin n
   | nil => trivial
   | cons x xs ih =>
     obtain ⟨hx, hn⟩ := List.nodup_cons.mp hn
-    refine ⟨hx, ?_, ih hn ?_⟩
-    · intro v e
-      obtain ⟨hv, h⟩ := hf x (by simp) v e
-      exact (List.mem_cons.mp hv).resolve_left (fun heq => by subst v; exact (lt_irrefl _ h))
-    · intro u hu v e
-      obtain ⟨hv, h⟩ := hf u (List.mem_cons_of_mem _ hu) v e
-      have hvx : v ≠ x := by
-        intro eq
-        subst v
-        rw [List.idxOf_cons_self] at h
-        omega
-      rcases (List.mem_cons.mp hv).resolve_left hvx with hv
-      have hux : u ≠ x := fun eq => hx (eq ▸ hu)
-      rw [List.idxOf_cons_ne _ (Ne.symm hux), List.idxOf_cons_ne _ (Ne.symm hvx)] at h
-      exact ⟨hv, by omega⟩
+    refine ⟨hx, fun v e => ?_, ih hn fun u hu v e => ?_⟩
+    · have := hf x (by simp) v e
+      grind [List.idxOf_cons_self]
+    · have := hf u (List.mem_cons_of_mem _ hu) v e
+      grind
 
 private theorem run_suffix_correct {n : ℕ} (g : DirectedAdjacency (Fin n)) (sink : Fin n)
     (hsink : ∀ w, ¬g.Edge sink w) (xs : List (Fin n)) (ho : OrderedSuffix g xs) :
@@ -226,26 +160,19 @@ private theorem run_suffix_correct {n : ℕ} (g : DirectedAdjacency (Fin n)) (si
   induction xs with
   | nil => simp
   | cons u us ih =>
-    obtain ⟨hn, hs, ho⟩ := ho
-    let rest := run g sink us
+    obtain ⟨_, hs, ho⟩ := ho
     intro v hv
-    change Describes (RelatesInSteps g.Edge v sink) ((visit g sink u rest).ret.get v)
-    rcases List.mem_cons.mp hv with heq | hv
+    change Describes _ (((run g sink us).ret.set u.val _ u.isLt)[v.val]'v.isLt)
+    by_cases heq : v = u
     · subst v
-      change Describes (RelatesInSteps g.Edge u sink)
-        ((rest.ret.set u.val _ u.isLt)[u.val]'u.isLt)
       rw [Vector.getElem_set_self]
       split_ifs with he
       · subst u
-        refine ⟨.refl _, .refl _, fun d hd => ?_⟩
-        simp [(walk_from_terminal hsink hd).2]
+        exact ⟨.refl _, .refl _, fun d hd => by simp [(walk_from_terminal hsink hd).2]⟩
       · exact describes_congr (fun _ => (walk_iff_successor he).symm)
-          (scan_correct g sink rest.ret (g.adjacency u) fun w hw => ih ho w (hs w hw))
-    · have hvu : u.val ≠ v.val := fun h => hn ((Fin.ext h).symm ▸ hv)
-      change Describes (RelatesInSteps g.Edge v sink)
-        ((rest.ret.set u.val _ u.isLt)[v.val]'v.isLt)
-      rw [Vector.getElem_set_ne _ _ hvu]
-      exact ih ho v hv
+          (scan_correct g sink _ (g.adjacency u) fun w hw => ih ho w (hs w hw))
+    · rw [Vector.getElem_set_ne _ _ (Fin.val_ne_of_ne (Ne.symm heq))]
+      exact ih ho v ((List.mem_cons.mp hv).resolve_left heq)
 
 /-- For a complete certified topological order and a terminal with no outgoing edges, a table
 entry is `none` exactly when no walk to the terminal exists. A populated entry contains the
@@ -260,12 +187,10 @@ theorem run_spec {n : ℕ} (g : DirectedAdjacency (Fin n)) (sink : Fin n) (order
   have hv (w) := (ho.2.1 w).mpr (g.vertices_complete w)
   have h := run_suffix_correct g sink hsink order
     (orderedSuffix_of_forward g order ho.1 (fun u _ w e => ⟨hv w, ho.2.2 u w e⟩)) v (hv v)
-  cases he : (run g sink order).ret.get v with
-  | none => simpa only [he, Describes, Option.elim_none] using h
-  | some p =>
-    rcases p with ⟨lo, hi⟩
-    rw [he] at h
-    obtain ⟨hl, hh, hb⟩ := h
+  generalize (run g sink order).ret.get v = bounds at h ⊢
+  rcases bounds with _ | ⟨lo, hi⟩
+  · exact h
+  · obtain ⟨hl, hh, hb⟩ := h
     exact ⟨⟨hl, fun d hd => (hb d hd).1⟩, ⟨hh, fun d hd => (hb d hd).2⟩⟩
 
 /-- The terminal's table entry is the length of its empty walk, not `none`.
@@ -274,15 +199,10 @@ theorem run_sink {n : ℕ} (g : DirectedAdjacency (Fin n)) (sink : Fin n) (order
     (ho : TopologicalSort.IsTopologicalOrder g order) (hsink : ∀ w, ¬g.Edge sink w) :
     (run g sink order).ret.get sink = some (0, 0) := by
   have h := run_spec g sink order ho hsink sink
-  cases he : (run g sink order).ret.get sink with
-  | none =>
-    simp only [he, Option.elim_none] at h
-    exact (h 0 (.refl sink)).elim
-  | some p =>
-    rcases p with ⟨lo, hi⟩
-    rw [he, Option.elim_some] at h
-    have hlo : lo = 0 := (walk_from_terminal hsink h.1.1).2
-    have hhi : hi = 0 := (walk_from_terminal hsink h.2.1).2
-    rw [hlo, hhi]
+  generalize (run g sink order).ret.get sink = bounds at h ⊢
+  rcases bounds with _ | ⟨lo, hi⟩
+  · exact (h 0 (.refl sink)).elim
+  · exact congrArg some (Prod.ext (walk_from_terminal hsink h.1.1).2
+      (walk_from_terminal hsink h.2.1).2)
 
 end Cslib.Algorithms.Lean.DAGSuffixDistances
