@@ -6,6 +6,7 @@ Binary and finite product measures, products of measures with densities, the Fub
 - [Counting measure on \[0, 1\] is not s-finite](fubini-tonelli-theorem/README.md)
 - [Joint measure of a measure and a kernel](measure-kernel-product.md)
 - [Measurability of a parameter-dependent kernel integral](measurable-kernel-integral.md)
+- [Strong measurability of a parameter-dependent Bochner integral](strong-measurability-of-a-parameter-dependent-bochner-integral.md)
 - [Tonelli's theorem for a measure and a kernel](lintegral-comp-prod.md)
 - [Products of measures with densities](products-of-measures-with-densities/README.md)
 - [Integral of a product of coordinate functions over Euclidean space](integral-prod-coord.md)
