@@ -17,29 +17,37 @@ namespace MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesWeighte
 example : robotFlowShopThreeMachinesWeightedTardinessDec ∈ Cslib.Complexity.NP :=
   robotFlowShopThreeMachinesWeightedTardiness_mem_NP
 
--- No jobs, no cost, but the two endpoint records still have to agree.
-example : Accept ([], 0) (issue []) := by
-  simp [Accept, issue, stamp, Walk, Link, cost, dummy]
+-- No jobs, no cost.
+example : check (([], 0), []) = true := by decide
 
 -- Both transports take zero time. Completion at 3 with due date 1 gives a tardiness of 2.
--- The weight 3 has two set bits, so the multiplication trace visits (1, 2).
-private def sample (z : ℕ) : Record := ((0, 1, 1, 2, 2), (0, 0), 2, z, [(1, 2)])
+-- With weight 3 the cost is 6.
+private def sample : Starts := (0, 1, 1, 2, 2)
 
-example : Accept ([(0, 0, 1, 3)], 6) (issue [sample 6]) := by
-  simp [Accept, issue, sample, stamp, Walk, Link, cost, dummy, Fits, Digit]
+example : check (([(0, 0, 1, 3)], 6), [sample]) = true := by decide
 
--- A forged product fails even when it passes the budget comparison.
-example : ¬ Fits (0, 0, 1, 3) (sample 5) := by
-  simp [Fits, sample, Walk, cost, Digit]
+-- The same schedule exceeds the budget 5.
+example : check (([(0, 0, 1, 3)], 5), [sample]) = false := by decide
 
--- Identical rows get different suffix counts, so repeating a schedule is not allowed.
-example : ¬ Accept ([(0, 0, 1, 3), (0, 0, 1, 3)], 12) (issue [sample 6, sample 6]) := by
-  intro h
-  have bad := h.2.2.2 _ List.mem_cons_self _ (List.mem_cons_of_mem _ List.mem_cons_self)
-  exact bad.elim (by decide) (fun hs => hs.1 rfl)
+-- A missing entry gives every step the start 0, which breaks the order of the steps.
+example : check (([(0, 0, 1, 3)], 6), []) = false := by decide
+
+-- Repeating a schedule for two identical jobs is not allowed.
+example : check (([(0, 0, 1, 3), (0, 0, 1, 3)], 12), [sample, sample]) = false := by decide
+
+-- One time unit later, the second job costs 9, so the total is 15.
+example : check (([(0, 0, 1, 3), (0, 0, 1, 3)], 15), [sample, (1, 2, 2, 3, 3)]) = true := by decide
+
+-- The first transports occupy the time units `{1, 2}` and `{2}`, so they collide.
+example : check (([(2, 0, 9, 1), (1, 0, 9, 1)], 0), [(0, 1, 3, 4, 4), (1, 2, 4, 5, 5)]) =
+    false := by decide
+
+-- With a first transport of length 1 for the first job, the same starts pass.
+example : check (([(1, 0, 9, 1), (1, 0, 9, 1)], 0), [(0, 1, 3, 4, 4), (1, 2, 4, 5, 5)]) =
+    true := by decide
 
 example : Apart 2 0 1 4 := .inl rfl
 
-example : ¬ Apart 2 1 1 4 := by unfold Apart; decide
+example : ¬ Apart 2 1 1 4 := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesWeightedTardiness

@@ -10,141 +10,65 @@ module
 
 public import CSLibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesWeightedTardinessDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Three-machine robot flow shop with total weighted tardiness belongs to NP
 
-Delete globally idle time units to bound the five starts of each job. A certificate lists
-these starts, transport lengths, tardiness, weighted cost and a binary multiplication trace.
-Suffix counts and costs let the verifier distinguish even identical input jobs and check the
-objective by local additions. All checks run on framed strings; none iterates over time units.
+A certificate lists the five start times of each job: three operations and two transports. The
+check on decoded values tests the order of the steps of each job, compares every two jobs and adds
+up the weighted tardiness; it never iterates over time units. Deleting globally idle time units
+turns a schedule within the budget into one within the budget whose start times are at most
+`∑_i (3 + t_i1 + t_i2)`, so a yes-instance has an accepted certificate whose encoding has length
+polynomial in that of the instance.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesWeightedTardiness
 
-open BitstringEncoding Computability BinaryNatEncoding DecodedInputTests
+open MetaMathlibExt.BitstringEncoding Finset
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le)
 
-/-! ### Two local recurrences: multiplication and suffix accounting -/
-
--- Check each adjacent pair, including both endpoints, by two offset scans of the same list.
-private def Walk {A : Type} (R : A → A → Prop) (u : A) (xs : List A) (v : A) : Prop :=
-  List.Forall₂ R (u :: xs) (xs ++ [v])
-
-private theorem walk_cons {A : Type} {R : A → A → Prop} {u x v : A} {xs : List A} :
-    Walk R u (x :: xs) v ↔ R u x ∧ Walk R x xs v := List.forall₂_cons
-
-private abbrev Trace := List (ℕ × ℕ)
-
--- Drop one bit of the weight and update its product with the tardiness `t`.
-private def Digit (t : ℕ) (p q : ℕ × ℕ) : Prop :=
-  (p.1 = q.1 + q.1 ∧ p.2 = q.2 + q.2) ∨
-  (p.1 = q.1 + q.1 + 1 ∧ p.2 = q.2 + q.2 + t)
-
-private theorem product_of_walk {t : ℕ} {p : ℕ × ℕ} {xs : Trace}
-    (h : Walk (Digit t) p xs (0, 0)) : p.2 = p.1 * t := by
-  induction xs generalizing p with
-  | nil =>
-    have hs : Digit t p (0, 0) := (List.forall₂_cons.mp h).1
-    rcases hs with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> simp [h₁, h₂]
-  | cons q xs ih =>
-    obtain ⟨hs, ht⟩ := walk_cons.mp h
-    rcases hs with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> simp [h₁, h₂, ih ht, Nat.add_mul]
-
-private theorem short_trace (w t : ℕ) :
-    ∃ xs : Trace, Walk (Digit t) (w, w * t) xs (0, 0) ∧ xs.length ≤ w.size ∧
-      ∀ p ∈ xs, p.1 ≤ w ∧ p.2 ≤ w * t := by
-  induction w using Nat.binaryRec' with
-  | zero => exact ⟨[], .cons (.inl ⟨rfl, by simp⟩) .nil, le_rfl, by simp⟩
-  | bit b n hb ih =>
-    obtain ⟨xs, hx, hl, hm⟩ := ih
-    have hn : Nat.bit b n ≠ 0 := by
-      rw [Nat.bit_val]
-      cases b <;> simp at hb ⊢
-      omega
-    have hle : n ≤ Nat.bit b n := by rw [Nat.bit_val]; omega
-    have hmul := Nat.mul_le_mul_right t hle
-    refine ⟨(n, n * t) :: xs, walk_cons.mpr ⟨?_, hx⟩, ?_, ?_⟩
-    · cases b
-      · left; simp [two_mul, add_mul]
-      · right; simp [two_mul, add_mul]
-    · rw [List.length_cons, Nat.size_bit hn]
-      exact Nat.succ_le_succ hl
-    · intro p hp
-      rcases List.mem_cons.mp hp with rfl | h
-      · exact ⟨hle, hmul⟩
-      · exact ⟨(hm _ h).1.trans hle, (hm _ h).2.trans hmul⟩
+/-! ### The check on decoded instances and start times -/
 
 private abbrev Instance := RobotFlowShopThreeMachinesWeightedTardinessInstance
 private abbrev Spec := ℕ × ℕ × ℕ × ℕ
+-- One job's starts: on `M_1`, first transport, on `M_2`, second transport, on `M_3`.
 private abbrev Starts := ℕ × ℕ × ℕ × ℕ × ℕ
--- Starts, transport lengths, tardiness bound, cost and multiplication trace.
-private abbrev Record := Starts × (ℕ × ℕ) × ℕ × ℕ × Trace
--- Number of jobs including this one and cost of the jobs strictly after it.
-private abbrev Row := (ℕ × ℕ) × Record
-private abbrev Certificate := (ℕ × ℕ) × List Row
 
-private def cost (r : Record) := r.2.2.2.1
+-- The steps of a job with data `s` and starts `r` follow each other.
+private abbrev Fits (s : Spec) (r : Starts) : Prop :=
+  r.1 + 1 ≤ r.2.1 ∧ r.2.1 + s.1 ≤ r.2.2.1 ∧ r.2.2.1 + 1 ≤ r.2.2.2.1 ∧
+    r.2.2.2.1 + s.2.1 ≤ r.2.2.2.2
 
-private def Link (p q : Row) : Prop :=
-  p.1.1 = q.1.1 + 1 ∧ p.1.2 = q.1.2 + cost q.2
+-- The sets of time units `[u, u + d)` and `[v, v + l)` are disjoint (`apart_iff`).
+private abbrev Apart (u d v l : ℕ) : Prop := d = 0 ∨ l = 0 ∨ u + d ≤ v ∨ v + l ≤ u
 
-private def dummy : Record := ((0, 0, 0, 0, 0), (0, 0), 0, 0, [])
+-- Two jobs have different starts on each machine, their first transports are disjoint, and so are
+-- their second transports.
+private abbrev Separate (s s' : Spec) (r r' : Starts) : Prop :=
+  r.1 ≠ r'.1 ∧ r.2.2.1 ≠ r'.2.2.1 ∧ r.2.2.2.2 ≠ r'.2.2.2.2 ∧
+    Apart r.2.1 s.1 r'.2.1 s'.1 ∧ Apart r.2.2.2.1 s.2.1 r'.2.2.2.1 s'.2.1
 
-private def Fits (s : Spec) (r : Record) : Prop :=
-  let a := r.1.1
-  let b := r.1.2.1
-  let c := r.1.2.2.1
-  let e := r.1.2.2.2.1
-  let f := r.1.2.2.2.2
-  r.2.1.1 = s.1 ∧ r.2.1.2 = s.2.1 ∧
-    a + 1 ≤ b ∧ b + s.1 ≤ c ∧ c + 1 ≤ e ∧ e + s.2.1 ≤ f ∧
-    f + 1 ≤ s.2.2.1 + r.2.2.1 ∧ Walk (Digit r.2.2.1) (s.2.2.2, cost r) r.2.2.2.2 (0, 0)
+-- A certificate lists the starts of the jobs in order; a missing entry is read as all zeros. The
+-- first transport of a job is compared with the second transport of every job, itself included.
+private def check (z : Instance × List Starts) : Bool :=
+  ((List.range z.1.1.length).all fun j => decide (Fits (z.1.1.getD j 0) (z.2.getD j 0))) &&
+  ((List.range z.1.1.length).all fun j => (List.range z.1.1.length).all fun k =>
+    decide ((j = k ∨ Separate (z.1.1.getD j 0) (z.1.1.getD k 0) (z.2.getD j 0) (z.2.getD k 0)) ∧
+      Apart (z.2.getD j 0).2.1 (z.1.1.getD j 0).1
+        (z.2.getD k 0).2.2.2.1 (z.1.1.getD k 0).2.1)) &&
+  decide (((List.range z.1.1.length).map fun j =>
+    (z.1.1.getD j 0).2.2.2 * ((z.2.getD j 0).2.2.2.2 + 1 - (z.1.1.getD j 0).2.2.1)).sum ≤ z.1.2)
 
-private def Apart (u d v l : ℕ) : Prop := d = 0 ∨ l = 0 ∨ u + d ≤ v ∨ v + l ≤ u
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum
 
-private def Separate (r s : Record) : Prop :=
-  r.1.1 ≠ s.1.1 ∧ r.1.2.2.1 ≠ s.1.2.2.1 ∧ r.1.2.2.2.2 ≠ s.1.2.2.2.2 ∧
-  Apart r.1.2.1 r.2.1.1 s.1.2.1 s.2.1.1 ∧
-  Apart r.1.2.2.2.1 r.2.1.2 s.1.2.2.2.1 s.2.1.2 ∧
-  Apart r.1.2.1 r.2.1.1 s.1.2.2.2.1 s.2.1.2
-
-private def Accept (i : Instance) (w : Certificate) : Prop :=
-  w.1.2 ≤ i.2 ∧ Walk Link (w.1, dummy) w.2 ((0, 0), dummy) ∧
-  List.Forall₂ (fun s r => Fits s r.2) i.1 w.2 ∧
-  ∀ p ∈ w.2, ∀ q ∈ w.2, p.1.1 = q.1.1 ∨ Separate p.2 q.2
-
--- The walks pair the lists obtained by prepending and appending their endpoints.
-private theorem testAccept : Checks (fun p : Instance × Certificate => Accept p.1 p.2) := by
-  simp only [Accept, Fits, Walk, cost, Separate, Apart, ne_eq]
-  repeat' first
-    | apply Checks.and
-    | apply Checks.or
-    | apply Checks.not
-    | apply Checks.all
-    | apply BusRouting.Reads.zip
-    | apply Checks.eq
-    | apply Decoded.Reads.le
-    | apply Reads.self
-    | apply Reads.const
-    | apply Reads.fst
-    | apply Reads.snd
-    | apply Reads.pair
-    | apply Decoded.Reads.add
-    | apply BusRouting.Reads.cons
-    | apply BusRouting.Reads.snoc
-
-/-! ### Soundness -/
-
-open Finset
+private theorem polyCheck : PolyRaw check := by
+  unfold check
+  simp only [Separate, Apart, Bool.decide_and, Bool.decide_or, decide_not, ne_eq]
+  fun_prop
 
 private theorem apart_iff {u d v l : ℕ} :
     Apart u d v l ↔ Disjoint (Ico u (u + d)) (Ico v (v + l)) := by
@@ -156,64 +80,35 @@ private theorem apart_iff {u d v l : ℕ} :
     by_contra! hn
     exact h (a := max u v) (by omega) (by omega)
 
-private theorem accounting {p : Row} {xs : List Row} (h : Walk Link p xs ((0, 0), dummy)) :
-    p.1.1 = xs.length + 1 ∧ p.1.2 = (xs.map fun r => cost r.2).sum ∧
-    ∀ j : Fin xs.length, (xs.get j).1.1 + j.val = xs.length := by
-  induction xs generalizing p with
-  | nil =>
-    have hp : Link p ((0, 0), dummy) := (List.forall₂_cons.mp h).1
-    exact ⟨hp.1, hp.2, fun j => Fin.elim0 j⟩
-  | cons r xs ih =>
-    obtain ⟨⟨h₁, h₂⟩, ht⟩ := walk_cons.mp h
-    obtain ⟨hl, hs, hi⟩ := ih ht
-    refine ⟨by simp [h₁, hl], by simp [h₂, hs, add_comm], ?_⟩
-    rintro ⟨_ | k, hk⟩
-    · simpa using hl
-    · rw [List.get_cons_succ]
-      exact congrArg Nat.succ (hi ⟨k, Nat.lt_of_succ_lt_succ hk⟩)
-
-private theorem sound {i : Instance} {w : Certificate} (hw : Accept i w) :
-    RobotFlowShopThreeMachinesWeightedTardinessFeasible i := by
-  obtain ⟨p, xs⟩ := w
-  obtain ⟨hk, hw, hz, hp⟩ := hw
-  change List.Forall₂ (fun s r => Fits s r.2) i.1 xs at hz
-  obtain ⟨r, rfl⟩ : ∃ r : Job i → Row, xs = List.ofFn r := by
-    refine ⟨_, (List.ofFn_get xs).symm.trans (List.ofFn_congr hz.length_eq.symm xs.get)⟩
-  obtain ⟨-, hsum, hid⟩ := accounting hw
-  have fit (j : Job i) : Fits (i.1.get j) (r j).2 := by
-    simpa using hz.get j.isLt (by simp)
-  have idx (j : Job i) : (r j).1.1 + j.val = i.1.length := by
-    simpa using hid ⟨j.val, by simp⟩
-  have sep (j k : Job i) (hne : j ≠ k) : Separate (r j).2 (r k).2 := by
-    refine (hp (r j) (List.mem_ofFn.mpr ⟨j, rfl⟩) (r k)
-      (List.mem_ofFn.mpr ⟨k, rfl⟩)).resolve_left ?_
-    intro he
-    apply hne
-    exact Fin.ext (by have := idx j; have := idx k; omega)
-  refine ⟨fun j => (r j).2.1.1, fun j => (r j).2.1.2.1, fun j => (r j).2.1.2.2.1,
-    fun j => (r j).2.1.2.2.2.1, fun j => (r j).2.1.2.2.2.2, ?_, ?_⟩
-  · refine ⟨fun j => ?_, fun j k he => ?_, fun j k he => ?_, fun j k he => ?_,
-      fun j k hn => ?_, fun j k hn => ?_, fun j k => ?_⟩
-    · obtain ⟨-, -, ha, hb, hc, he, -⟩ := fit j
-      exact ⟨ha, hb, hc, he⟩
-    · exact by_contra fun hn => (sep j k hn).1 he
-    · exact by_contra fun hn => (sep j k hn).2.1 he
-    · exact by_contra fun hn => (sep j k hn).2.2.1 he
-    · rw [← (fit j).1, ← (fit k).1]
-      exact apart_iff.mp (sep j k hn).2.2.2.1
-    · rw [← (fit j).2.1, ← (fit k).2.1]
-      exact apart_iff.mp (sep j k hn).2.2.2.2.1
-    · by_cases hn : j = k
-      · subst k
-        obtain ⟨-, -, -, hb, hc, -⟩ := fit j
-        exact apart_iff.mp (.inr (.inr (.inl (hb.trans (Nat.le_of_succ_le hc)))))
-      rw [← (fit j).1, ← (fit k).2.1]
-      exact apart_iff.mp (sep j k hn).2.2.2.2.2
-  · change p.2 = ((List.ofFn r).map fun x => cost x.2).sum at hsum
-    rw [List.map_ofFn, List.sum_ofFn] at hsum
-    refine le_trans (b := ∑ j, cost (r j).2) (sum_le_sum fun j _ => ?_) (hsum.symm.le.trans hk)
-    obtain ⟨-, -, -, -, -, -, ht, hm⟩ := fit j
-    exact (Nat.mul_le_mul_left _ (Nat.sub_le_iff_le_add'.mpr ht)).trans (product_of_walk hm).symm.le
+-- The check accepts a certificate exactly when the starts read off it form a schedule whose total
+-- weighted tardiness is at most the budget `i.2`.
+private theorem check_iff {i : Instance} {w : List Starts} :
+    check (i, w) = true ↔
+      IsRobotSchedule i (fun j => (w.getD j 0).1) (fun j => (w.getD j 0).2.1)
+        (fun j => (w.getD j 0).2.2.1) (fun j => (w.getD j 0).2.2.2.1)
+        (fun j => (w.getD j 0).2.2.2.2) ∧
+      ∑ j, (i.1.get j).2.2.2 * ((w.getD j 0).2.2.2.2 + 1 - (i.1.get j).2.2.1) ≤ i.2 := by
+  have hs (j : Job i) : i.1.getD j 0 = i.1.get j := List.getD_eq_getElem _ _ j.2
+  have hsum : ((List.range i.1.length).map fun j =>
+      (i.1.getD j 0).2.2.2 * ((w.getD j 0).2.2.2.2 + 1 - (i.1.getD j 0).2.2.1)).sum =
+        ∑ j : Job i, (i.1.get j).2.2.2 * ((w.getD j 0).2.2.2.2 + 1 - (i.1.get j).2.2.1) :=
+    (Finset.sum_range _).trans (sum_congr rfl fun j _ => by rw [hs j])
+  simp only [check, Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq, hsum]
+  refine and_congr_left fun _ => ⟨fun ⟨ho, hp⟩ => ?_, fun ⟨ho, ha, hc, hf, hb, he, hbe⟩ => ?_⟩
+  · have sep (j k : Job i) (hn : j ≠ k) := (hp j j.2 k k.2).1.resolve_left (Fin.val_ne_of_ne hn)
+    simp only [hs] at sep
+    refine ⟨fun j => hs j ▸ ho j j.2, fun j k h => by_contra fun hn => (sep j k hn).1 h,
+      fun j k h => by_contra fun hn => (sep j k hn).2.1 h,
+      fun j k h => by_contra fun hn => (sep j k hn).2.2.1 h,
+      fun j k hn => apart_iff.mp (sep j k hn).2.2.2.1,
+      fun j k hn => apart_iff.mp (sep j k hn).2.2.2.2, fun j k => apart_iff.mp ?_⟩
+    simpa only [hs] using (hp j j.2 k k.2).2
+  · refine ⟨fun j hj => hs ⟨j, hj⟩ ▸ ho ⟨j, hj⟩, fun j hj k hk => ?_⟩
+    rw [hs ⟨j, hj⟩, hs ⟨k, hk⟩]
+    refine ⟨or_iff_not_imp_left.mpr fun hn => ?_, apart_iff.mpr (hbe ⟨j, hj⟩ ⟨k, hk⟩)⟩
+    have hn : (⟨j, hj⟩ : Job i) ≠ ⟨k, hk⟩ := fun h => hn (congrArg Fin.val h)
+    exact ⟨fun h => hn (ha h), fun h => hn (hc h), fun h => hn (hf h),
+      apart_iff.mpr (hb ⟨j, hj⟩ ⟨k, hk⟩ hn), apart_iff.mpr (he ⟨j, hj⟩ ⟨k, hk⟩ hn)⟩
 
 /-! ### Deleting idle time -/
 
@@ -255,7 +150,8 @@ private theorem clock_disjoint {S : Finset ℕ} {u d v l : ℕ}
   · exact .inr (.inr (.inl (clock_gap hu h)))
   · exact .inr (.inr (.inr (clock_gap hv h)))
 
-private def horizon (i : Instance) := ∑ j : Job i, (3 + (i.1.get j).1 + (i.1.get j).2.1)
+-- A bound on the number of time units that are not idle.
+private def horizon (i : Instance) : ℕ := (i.1.map fun s => 3 + s.1 + s.2.1).sum
 
 private theorem compress {i : Instance}
     (h : RobotFlowShopThreeMachinesWeightedTardinessFeasible i) :
@@ -291,8 +187,9 @@ private theorem compress {i : Instance}
     exact Nat.succ_le_succ ((card_le_card inter_subset_right).trans (card_range _).le)
   · intro j
     refine le_trans (b := S.card) (card_le_card inter_subset_left) ?_
-    apply card_biUnion_le.trans
-    refine sum_le_sum fun k _ => ?_
+    refine (card_biUnion_le.trans (sum_le_sum fun k _ => ?_)).trans_eq
+      (Fin.sum_univ_fun_getElem i.1 fun s => 3 + s.1 + s.2.1)
+    change _ ≤ 3 + (i.1.get k).1 + (i.1.get k).2.1
     have h₁ := card_insert_le (a k) (insert (c k) (insert (f k) (B k ∪ E k)))
     have h₂ := card_insert_le (c k) (insert (f k) (B k ∪ E k))
     have h₃ := card_insert_le (f k) (B k ∪ E k)
@@ -302,221 +199,49 @@ private theorem compress {i : Instance}
     unfold busy
     omega
 
-/-! ### Bit bounds -/
-
--- Include a possible extra high bit when the last payload bit is false.
-private theorem instance_bounds {x : List Bool} {i : Instance} (h : bitDecode x = some i) :
-    i.1.length ≤ x.length ∧ i.2.size ≤ x.length + 1 ∧
-    ∀ j : Job i, (i.1.get j).1.size ≤ x.length + 1 ∧
-      (i.1.get j).2.1.size ≤ x.length + 1 ∧ (i.1.get j).2.2.2.size ≤ x.length + 1 := by
-  have num {s : List Bool} {k : ℕ} (hs : bitDecode s = some k) : k.size ≤ s.length + 1 := by
-    have he : decodeNat s = k := Option.some.inj hs
-    simpa only [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, he, length_encodeNat]
-      using Cslib.Complexity.FramedCNF.length_normalizeNat_le s
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  have hx := length_frames x
-  refine ⟨(decoded_list_length_le h₁).trans (by omega), (num h₂).trans (by omega), fun j => ?_⟩
-  let width (s : Spec) := max s.1.size (max s.2.1.size s.2.2.2.size) - 1
-  have hb : (i.1.map width).sum ≤ (firstFrame x).length := by
-    refine sum_le_of_decode width (fun b a ha => ?_) h₁
-    obtain ⟨hu, hr⟩ := decode_pair_fields ha
-    obtain ⟨hv, ht⟩ := decode_pair_fields hr
-    have hw := (decode_pair_fields ht).2
-    have := length_frames b
-    have := length_frames (afterFrame b)
-    have := length_frames (afterFrame (afterFrame b))
-    apply Nat.sub_le_iff_le_add.mpr
-    exact max_le ((num hu).trans (by omega))
-      (max_le ((num hv).trans (by omega)) ((num hw).trans (by omega)))
-  have hj : width (i.1.get j) ≤ (i.1.map width).sum :=
-    List.le_sum_of_mem (List.mem_map.mpr ⟨_, List.get_mem _ j, rfl⟩)
-  have hs := Nat.sub_le_iff_le_add.mp (hj.trans hb)
-  exact max_le_iff.mp (hs.trans (by omega)) |>.imp_right max_le_iff.mp
-
-private theorem horizon_size {x : List Bool} {i : Instance} (h : bitDecode x = some i) :
-    (horizon i + 1).size ≤ 2 * x.length + 4 := by
-  obtain ⟨hl, -, hj⟩ := instance_bounds h
-  have hb : horizon i ≤ i.1.length * 2 ^ (x.length + 3) := by
-    have hs : horizon i ≤ ∑ _j : Job i, 2 ^ (x.length + 3) := by
-      refine sum_le_sum fun j _ => ?_
-      have hu := Nat.size_le.mp (hj j).1
-      have hv := Nat.size_le.mp (hj j).2.1
-      rw [show x.length + 3 = x.length + 1 + 2 by omega, pow_add]
-      have : 0 < 2 ^ (x.length + 1) := by positivity
-      omega
-    simpa [Job] using hs
-  have hh : horizon i < 2 ^ (2 * x.length + 3) := by
-    rw [show 2 * x.length + 3 = x.length + (x.length + 3) by omega, pow_add]
-    exact hb.trans_lt (Nat.mul_lt_mul_of_lt_of_le (hl.trans_lt Nat.lt_two_pow_self) le_rfl
-      (by positivity))
-  rw [Nat.size_le, pow_succ]
-  omega
-
-private def recordBound (m : ℕ) := 32 * m + 16 + m * (2 * (3 * m + 1) + 1)
-
-private theorem record_length {a b c e f u v t z m : ℕ} {xs : Trace}
-    (ha : a.size ≤ m) (hb : b.size ≤ m) (hc : c.size ≤ m) (he : e.size ≤ m)
-    (hf : f.size ≤ m) (hu : u.size ≤ m) (hv : v.size ≤ m) (ht : t.size ≤ m)
-    (hz : z.size ≤ m) (hl : xs.length ≤ m) (hx : ∀ p ∈ xs, p.1.size ≤ m ∧ p.2.size ≤ m) :
-    (bitEncode (((a, b, c, e, f), (u, v), t, z, xs) : Record)).length ≤ recordBound m := by
-  have hs : (bitEncode xs).length ≤ m * (2 * (3 * m + 1) + 1) := by
-    refine (length_bitEncode_list_le (m := 3 * m + 1) ?_).trans (Nat.mul_le_mul_right _ hl)
-    intro p hp
-    rw [bitEncode_pair_nat_length]
-    obtain ⟨h₁, h₂⟩ := hx p hp
-    omega
-  simp only [length_bitEncode_prod, length_bitEncode, recordBound]
-  omega
-
-/-! ### Supplying the suffix fields -/
-
-private def stamp : List Record → List Row
-  | [] => []
-  | r :: xs => ((xs.length + 1, (xs.map cost).sum), r) :: stamp xs
-
-private theorem stamp_map (xs : List Record) : (stamp xs).map Prod.snd = xs := by
-  induction xs <;> simp [stamp, *]
-
-private theorem stamp_walk (xs : List Record) (r : Record) :
-    Walk Link ((xs.length + 1, (xs.map cost).sum), r) (stamp xs) ((0, 0), dummy) := by
-  induction xs generalizing r with
-  | nil => exact .cons ⟨rfl, rfl⟩ .nil
-  | cons a xs ih =>
-    rw [stamp, walk_cons]
-    exact ⟨⟨rfl, by simp [add_comm]⟩, ih a⟩
-
-private def issue (xs : List Record) : Certificate :=
-  ((xs.length + 1, (xs.map cost).sum), stamp xs)
-
-private theorem issue_accept {i : Instance} (r : Job i → Record)
-    (hfit : ∀ j, Fits (i.1.get j) (r j)) (hsep : ∀ j k, j ≠ k → Separate (r j) (r k))
-    (hk : ∑ j, cost (r j) ≤ i.2) : Accept i (issue (List.ofFn r)) := by
-  let rows := stamp (List.ofFn r)
-  have hm : rows.map Prod.snd = List.ofFn r := stamp_map _
-  have hl : rows.length = i.1.length := by simpa using congrArg List.length hm
-  have hr (j : Fin rows.length) : (rows.get j).2 = r (j.cast hl) := by
-    have h := congrArg (fun l => l[j.val]?) hm
-    change rows[j.val].2 = r ⟨j.val, by omega⟩
-    simpa [j.isLt, show j.val < i.1.length by omega] using h
-  refine ⟨?_, stamp_walk _ _, ?_, ?_⟩
-  · simpa [issue, List.map_ofFn, List.sum_ofFn, Function.comp_def] using hk
-  · change List.Forall₂ (fun s p => Fits s p.2) i.1 rows
-    refine List.forall₂_of_length_eq_of_get hl.symm fun k hk hk' => ?_
-    rw [hr]
-    exact hfit ⟨k, hk⟩
-  · change ∀ p ∈ rows, ∀ q ∈ rows, p.1.1 = q.1.1 ∨ Separate p.2 q.2
-    intro p hp q hq
-    obtain ⟨j, rfl⟩ := List.mem_iff_get.mp hp
-    obtain ⟨k, rfl⟩ := List.mem_iff_get.mp hq
-    by_cases h : j = k
-    · exact .inl (by rw [h])
-    · right
-      rw [hr, hr]
-      exact hsep _ _ (fun he => h (Fin.ext (congrArg (@Fin.val i.1.length) he)))
-
-private theorem stamp_length {xs : List Record} {m : ℕ} (hl : xs.length ≤ m)
-    (hs : (xs.map cost).sum.size ≤ m) (hb : ∀ r ∈ xs, (bitEncode r).length ≤ recordBound m) :
-    ∀ p ∈ stamp xs, (bitEncode p).length ≤ 6 * m + 3 + recordBound m := by
-  induction xs with
-  | nil => simp [stamp]
-  | cons a xs ih =>
-    rw [List.length_cons] at hl
-    simp only [List.map_cons, List.sum_cons] at hs
-    have ht := (Nat.size_le_size (Nat.le_add_left (xs.map cost).sum (cost a))).trans hs
-    intro p hp
-    rcases List.mem_cons.mp hp with rfl | hp
-    · rw [length_bitEncode_prod, bitEncode_pair_nat_length]
-      have hn : (xs.length + 1).size ≤ m :=
-        (Nat.size_le.mpr Nat.lt_two_pow_self).trans hl
-      have := hb a List.mem_cons_self
-      dsimp only
-      omega
-    · exact ih (Nat.le_of_succ_le hl) ht (fun r hr => hb _ (List.mem_cons_of_mem _ hr)) p hp
-
-open Polynomial
-
-private noncomputable def budget : Polynomial ℕ :=
-  let m := 2 * X + 4
-  let b := 32 * m + 16 + m * (2 * (3 * m + 1) + 1)
-  6 * m + 3 + X * (2 * (6 * m + 3 + b) + 1)
-
-private theorem issue_length {xs : List Record} {n : ℕ} (hl : xs.length ≤ n)
-    (hs : (xs.map cost).sum.size ≤ 2 * n + 4)
-    (hb : ∀ r ∈ xs, (bitEncode r).length ≤ recordBound (2 * n + 4)) :
-    (bitEncode (issue xs)).length ≤ budget.eval n := by
-  have hn : (xs.length + 1).size ≤ 2 * n + 4 :=
-    (Nat.size_le.mpr Nat.lt_two_pow_self).trans (by omega)
-  have hr : (stamp xs).length ≤ n := by
-    have he := congrArg List.length (stamp_map xs)
-    simpa only [List.length_map] using he.le.trans hl
-  have hh := (length_bitEncode_list_le (stamp_length (by omega) hs hb)).trans
-    (Nat.mul_le_mul_right _ hr)
-  rw [issue, length_bitEncode_prod, bitEncode_pair_nat_length]
-  simp only [budget, eval_add, eval_mul, eval_ofNat, eval_one, eval_X, recordBound] at hh ⊢
-  omega
-
-/-! ### Completeness -/
-
-private theorem complete {x : List Bool} {i : Instance} (hx : bitDecode x = some i)
-    (h : RobotFlowShopThreeMachinesWeightedTardinessFeasible i) :
-    ∃ w, (bitEncode w).length ≤ budget.eval x.length ∧ Accept i w := by
-  obtain ⟨a, b, c, e, f, ⟨ho, ha, hc, hf, hb, he, hbe⟩, hk, hbound⟩ := compress h
-  let s := i.1.get
-  let t (j : Job i) := f j + 1 - (s j).2.2.1
-  let z (j : Job i) := (s j).2.2.2 * t j
-  choose trace hm hl hp using fun j => short_trace (s j).2.2.2 (t j)
-  let r (j : Job i) : Record :=
-    ((a j, b j, c j, e j, f j), ((s j).1, (s j).2.1), t j, z j, trace j)
-  refine ⟨issue (List.ofFn r), ?_, issue_accept r ?_ ?_ hk⟩
-  · obtain ⟨hn, hK, hj⟩ := instance_bounds hx
-    apply issue_length (by simpa using hn)
-    · rw [List.map_ofFn, List.sum_ofFn]
-      exact (Nat.size_le_size hk).trans (by omega)
-    intro p hmem
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hmem
-    obtain ⟨hu, hv, hw⟩ := hj j
-    let m := 2 * x.length + 4
-    have small (d : ℕ) (hd : d ≤ horizon i + 1) : d.size ≤ m :=
-      (Nat.size_le_size hd).trans (horizon_size hx)
-    have hz : z j ≤ i.2 := (single_le_sum (f := z) (fun _ _ => Nat.zero_le _) (mem_univ j)).trans hk
-    have hzm : (z j).size ≤ m := (Nat.size_le_size hz).trans (by unfold m; omega)
-    have hwm : (s j).2.2.2.size ≤ m := hw.trans (by unfold m; omega)
-    obtain ⟨h₁, h₂, h₃, h₄⟩ := ho j
-    have h₅ := hbound j
-    refine record_length (small (a j) (by omega)) (small (b j) (by omega))
-      (small (c j) (by omega)) (small (e j) (by omega)) (small (f j) (by omega))
-      (hu.trans (by omega)) (hv.trans (by omega))
-      (small (t j) (by unfold t; omega)) hzm ((hl j).trans hwm) ?_
-    intro q hq
-    exact ⟨(Nat.size_le_size (hp j q hq).1).trans hwm,
-      (Nat.size_le_size (hp j q hq).2).trans hzm⟩
-  · intro j
-    obtain ⟨h₁, h₂, h₃, h₄⟩ := ho j
-    exact ⟨rfl, rfl, h₁, h₂, h₃, h₄, Nat.sub_le_iff_le_add'.mp le_rfl, hm j⟩
-  · intro j k hn
-    exact ⟨fun h => hn (ha h), fun h => hn (hc h), fun h => hn (hf h),
-      apart_iff.mpr (hb j k hn), apart_iff.mpr (he j k hn), apart_iff.mpr (hbe j k)⟩
+/-! ### Membership in NP -/
 
 /-- **ROBOT FLOW SHOP, TOTAL WEIGHTED TARDINESS `F3;R1|p_ij=1;t_ik|Σw_iT_i` belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem robotFlowShopThreeMachinesWeightedTardiness_mem_NP :
     robotFlowShopThreeMachinesWeightedTardinessDec ∈ Cslib.Complexity.NP := by
-  have hn := polyDecodable_nat
-  have hp := polyDecodable_prod hn hn
-  have hi : PolyDecodable Instance :=
-    polyDecodable_prod (polyDecodable_list (polyDecodable_prod hn (polyDecodable_prod hn hp))) hn
-  have ht : PolyDecodable Starts := polyDecodable_prod hn (polyDecodable_prod hn
-    (polyDecodable_prod hn hp))
-  have hd : PolyDecodable Record := polyDecodable_prod ht (polyDecodable_prod hp
-    (polyDecodable_prod hn (polyDecodable_prod hn (polyDecodable_list hp))))
-  have hc : PolyDecodable Certificate :=
-    polyDecodable_prod hp (polyDecodable_list (polyDecodable_prod hp hd))
-  refine mem_NP_of_checks (good := RobotFlowShopThreeMachinesWeightedTardinessFeasible)
-    (check := Accept) hi hc budget (fun x => ?_) testAccept (fun _ _ h => sound h)
-    (fun x i hx h => ?_)
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cp := polyCanonical_prod cn cn
+  have dp := polyDecodable_prod dn dn
+  obtain ⟨q, hq⟩ := PolyRaw.length_bound (f := horizon) (by unfold horizon; fun_prop)
+  refine mem_NP_of_polyRaw (P := RobotFlowShopThreeMachinesWeightedTardinessFeasible)
+    (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cp))) cn)
+    (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn dp))) dn)
+    (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn (polyCanonical_prod cn cp))))
+    (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn (polyDecodable_prod dn dp))))
+    (fun x => ?_) polyCheck (fun i w h => ⟨_, _, _, _, _, check_iff.mp h⟩)
+    (Polynomial.X * (18 * q + 9)) fun i h => ?_
   · cases hx : bitDecode (α := Instance) x <;>
       simp [robotFlowShopThreeMachinesWeightedTardinessDec, hx]
-  · obtain ⟨w, hl, hw⟩ := complete hx h
-    exact ⟨w, hw, hl⟩
+  · obtain ⟨a, b, c, e, f, hs, hk, hf⟩ := compress h
+    let r (j : Job i) : Starts := (a j, b j, c j, e j, f j)
+    have hr (j : Job i) : (List.ofFn r).getD j 0 = r j := by
+      rw [List.getD_eq_getElem _ _ (by simp), List.getElem_ofFn]
+    refine ⟨List.ofFn r, check_iff.mpr ?_, ?_⟩
+    · simp only [hr]
+      exact ⟨hs, hk⟩
+    refine (PolyRaw.length_encode_list_le _ (9 * q.eval (bitEncode i).length + 4)
+      fun s hs' => ?_).trans ?_
+    · obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hs'
+      have small (d : ℕ) (hd : d ≤ f j) : (bitEncode d).length ≤ q.eval (bitEncode i).length :=
+        (PolyRaw.length_encode_nat_mono (hd.trans (hf j))).trans (hq i)
+      obtain ⟨h₁, h₂, h₃, h₄⟩ := hs.1 j
+      have := small (a j) (by omega)
+      have := small (b j) (by omega)
+      have := small (c j) (by omega)
+      have := small (e j) (by omega)
+      have := small (f j) le_rfl
+      simp only [r, PolyRaw.length_encode_prod (β := ℕ)]
+      omega
+    · have hl := (PolyRaw.length_le_encode_list i.1).trans (PolyRaw.length_encode_fst_le i)
+      simp only [List.length_ofFn, Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_X,
+        Polynomial.eval_ofNat]
+      exact Nat.mul_le_mul hl (by omega)
 
 end MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesWeightedTardiness
