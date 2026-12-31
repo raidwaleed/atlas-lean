@@ -4,51 +4,56 @@ Let $V,b>0$. A planar jet of full thickness $2b$ flows through an otherwise stat
 
 $$U(y)=\begin{cases}V(1-|y|/b)& |y|<b,\\ 0& |y|\ge b.\end{cases}$$
 
-Consider two-dimensional linear disturbances that move the interfaces at $y=b,0,-b$ while preserving each layer's constant vorticity. A normal mode has the factor $e^{i(kx+nt)}$, with time $t$, real wavenumber $k>0$, wavelength $\lambda=2\pi/k$ and $n\in\mathbb C$. A mode grows if $\operatorname{Im}n<0$ and is neutral if $n$ is real.
+A normal mode has the factor $e^{i(kx+nt)}$, with time $t$, real wavenumber $k>0$, wavelength $\lambda=2\pi/k$ and $n\in\mathbb C$. A mode grows if $\operatorname{Im}n<0$ and is neutral if $n$ is real. Write $H_+,H_0,H_-$ for the complex displacement amplitudes of the interfaces at $y=b,0,-b$, respectively. Set $q=kb$, $\gamma=e^{-q}$ and $m=1+2bn/V$. In Rayleigh's displacement formulation a mode is a nonzero triple solving
 
-The transverse velocity amplitude $v$ tends to zero at both infinities. In each open layer it is a linear combination of $e^{ky}$ and $e^{-ky}$ with complex coefficients. Across each corner $y=a$ the normal displacement and pressure are continuous: the two sides share a displacement amplitude $H_a$ and satisfy
-
-$$v(a^-)=v(a^+)=i(n+kU(a))H_a,\qquad \big[(U+n/k)v'-U'v\big]_a=0.$$
-
-At the displaced interface, tangential velocity must also be continuous, so no extra vortex sheet is introduced. Impose this condition even when $n+kU(a)=0$:
-
-$$[v']_a=ik[U']_a H_a.$$
-
-Here primes denote $y$ derivatives and brackets denote the upper trace minus the lower trace. Write $H_+,H_0,H_-$ for the complex amplitudes at $b,0,-b$, respectively. Set $q=kb$, $\gamma=e^{-q}$ and $m=1+2bn/V$. In Rayleigh's displacement formulation a mode is a nonzero triple solving
-
-$$\begin{pmatrix}
+$$
+\begin{pmatrix}
 m & -2\gamma & \gamma^2\\
 \gamma & m+2q-3 & \gamma\\
 \gamma^2 & -2\gamma & m
 \end{pmatrix}
-\begin{pmatrix}H_+\\H_0\\H_-\end{pmatrix}=0.$$
+\begin{pmatrix}H_+\\H_0\\H_-\end{pmatrix}=0.
+$$
 
-The **varicose** mode preserves reflection symmetry: $H_0=0$ and $H_-=-H_+$. It is neutral for every $k>0$, with
+A mode is called **varicose** if $H_0=0$ and $H_-=-H_+$, and **sinuous** if $H_-=H_+$.
 
-$$n=-\frac{V}{2b}(1-e^{-2kb}).$$
+**Theorem.** Let $k>0$ and $n\in\mathbb C$.
 
-For **sinuous** modes the edges move together, $H_-=H_+$. Their dispersion relation is
+- There is a varicose mode with wavenumber $k$ and this $n$ if and only if
 
-$$m^2+(2q-3+\gamma^2)m+\gamma^2(1+2q)=0.$$
+    $$
+    n=-\frac{V}{2b}(1-e^{-2kb}).
+    $$
 
-There is a growing sinuous mode for all sufficiently large $\lambda/(2b)$. For all sufficiently small positive $\lambda/(2b)$ both sinuous roots are real.
+    In particular, varicose modes are neutral.
+- There is a sinuous mode with wavenumber $k$ and this $n$ if and only if
 
-## Depends on
+    $$
+    m^2+(2q-3+\gamma^2)m+\gamma^2(1+2q)=0.
+    $$
 
-None.
+Moreover, for fixed $V$ and $b$:
 
-## Proof depends on
-
-- [Addition law for the complex exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
-- [Value of the complex exponential at zero](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/value-of-the-complex-exponential-at-zero.md)
-- [Modulus of the complex exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md)
-- [Derivative of the complex exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
-- [Taylor's theorem with the Lagrange remainder](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
-- [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+- For all sufficiently large $\lambda/(2b)$ there is a growing sinuous mode with wavelength $\lambda$.
+- For all sufficiently small positive $\lambda/(2b)$ the numbers $n$ for which a sinuous mode with wavelength $\lambda$ exists are exactly two distinct real numbers.
 
 ## Remarks
 
-The source's claims beyond the statement above. Rayleigh's numerical table puts the fastest growth of the sinuous disturbance at a wavelength of roughly $2.5$ times the full jet width $2b$ (p. 482, table for (38) and following sentence).
+The source's claims beyond the statement above. The displacement system comes from two-dimensional linear disturbances that move the interfaces at $y=b,0,-b$ while preserving each layer's constant vorticity. Their transverse velocity amplitude $v$ tends to zero at both infinities. In each open layer it is a linear combination of $e^{ky}$ and $e^{-ky}$ with complex coefficients. Across each corner $y=a$ the normal displacement and pressure are continuous: the two sides share a displacement amplitude $H_a$ and satisfy
+
+$$
+v(a^-)=v(a^+)=i(n+kU(a))H_a,\qquad \big[(U+n/k)v'-U'v\big]_a=0.
+$$
+
+At the displaced interface, tangential velocity must also be continuous, so no extra vortex sheet is introduced. This condition is imposed even when $n+kU(a)=0$:
+
+$$
+[v']_a=ik[U']_a H_a.
+$$
+
+Here primes denote $y$ derivatives and brackets denote the upper trace minus the lower trace.
+
+Rayleigh's numerical table puts the fastest growth of the sinuous disturbance at a wavelength of roughly $2.5$ times the full jet width $2b$ (p. 482, table for (38) and following sentence).
 
 ## Sources
 

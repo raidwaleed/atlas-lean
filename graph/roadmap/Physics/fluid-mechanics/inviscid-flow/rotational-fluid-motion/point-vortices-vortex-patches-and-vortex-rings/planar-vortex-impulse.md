@@ -1,21 +1,20 @@
 # Impulse of a planar vortex system
 
-Let an incompressible liquid of constant density $\rho>0$ occupy the plane, with velocity $(u,v)$ tending to zero at infinity. Assume the velocity is continuous and piecewise smooth. Here piecewise smooth means smooth up to the interfaces from either side, with locally finitely many smooth pieces. Let $\zeta$ be bounded, supported in a bounded region and equal to $\partial_x v-\partial_y u$ almost everywhere. Suppose the total strength $\int_{\mathbb R^2}\zeta\,dA$ vanishes, where $dA=dx\,dy$.
+Let an incompressible liquid of constant density $\rho>0$ occupy the plane $\mathbb R^2$, with velocity $(u,v)$. Assume the following.
 
-Define the planar impulse per unit depth by its components $P,Q$ along the $x,y$ axes and its moment $N$ about the perpendicular axis through the origin:
+- The velocity is continuous and tends to zero at infinity.
+- The velocity is piecewise smooth: the plane is the union of a locally finite family of sets with pairwise disjoint interiors, each of them the closure of its interior, and $(u,v)$ is $C^\infty$ on each of these sets, up to its boundary.
+- Almost everywhere $(u,v)$ is differentiable and $\partial_x u+\partial_y v=0$.
+- The vorticity $\zeta:\mathbb R^2\to\mathbb R$ is bounded and integrable, vanishes outside a bounded region and equals $\partial_x v-\partial_y u$ almost everywhere.
+- The total strength $\int_{\mathbb R^2}\zeta\,dA$ is zero, where $dA=dx\,dy$.
+
+The **planar impulse** per unit depth is the vector $(P,Q)$ with components along the $x$ and $y$ axes
 
 $$
-(P,Q)=\rho\int_{\mathbb R^2}(y,-x)\,\zeta\,dA,\qquad
-N=-\frac{\rho}{2}\int_{\mathbb R^2}(x^2+y^2)\zeta\,dA.
+(P,Q)=\rho\int_{\mathbb R^2}(y,-x)\,\zeta\,dA.
 $$
 
-## Depends on
-
-- [Euclidean Curl](../euclidean-curl.md)
-
-## Proof depends on
-
-None.
+See [Moment of impulse of a planar vortex system](planar-vortex-moment-of-impulse.md) for the moment about the origin, and [Euclidean Curl](../euclidean-curl.md) for the curl in space.
 
 ## Sources
 

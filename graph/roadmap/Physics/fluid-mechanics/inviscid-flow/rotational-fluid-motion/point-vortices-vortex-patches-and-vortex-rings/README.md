@@ -16,6 +16,7 @@ Each point vortex is carried by the flow its neighbours induce. A patch also has
 - [Kelvin waves on a circular vortex](kelvin-waves-on-a-circular-vortex.md)
 - [Kirchhoff's elliptic vortex](kirchhoffs-elliptic-vortex.md)
 - [Impulse of a planar vortex system](planar-vortex-impulse.md)
+- [Moment of impulse of a planar vortex system](planar-vortex-moment-of-impulse.md)
 - [Planar vortex energy functional](planar-vortex-energy.md)
 - [Impulse of a spatial vortex system](impulse-of-a-spatial-vortex-system.md)
 - [Kinetic energy of a spatial vortex system](kinetic-energy-of-a-spatial-vortex-system.md)
