@@ -13,12 +13,12 @@ so along any sequence $m_n$ with $m_n - \frac{3}{2}\log_2 n \to c \in \mathbb{R}
 ## Depends on
 
 - [Bayer–Diaconis formula for $a$-shuffles](../../../../random-walks/recurrence-and-walks-on-graphs-and-groups/random-walks-on-finite-groups/card-sort-eq.md)
-- [Cutoff window and the product condition](aldous-diaconis-cutoff-window-and-product-condition.md)
+- [Cutoff window for a sequence of finite Markov chains](aldous-diaconis-cutoff-window-and-product-condition.md)
 
 ## Proof depends on
 
 - [Bayer–Diaconis formula for $a$-shuffles](../../../../random-walks/recurrence-and-walks-on-graphs-and-groups/random-walks-on-finite-groups/card-sort-eq.md)
-- [Cutoff window and the product condition](aldous-diaconis-cutoff-window-and-product-condition.md)
+- [Cutoff window for a sequence of finite Markov chains](aldous-diaconis-cutoff-window-and-product-condition.md)
 
 ## Sources
 

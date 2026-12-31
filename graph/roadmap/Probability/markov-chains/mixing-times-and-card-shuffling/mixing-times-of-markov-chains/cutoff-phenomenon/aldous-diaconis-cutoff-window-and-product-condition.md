@@ -1,24 +1,25 @@
-# Cutoff window and the product condition
+# Cutoff window for a sequence of finite Markov chains
 
-A cutoff window $(w_n)$ and the Peres product condition $t_{\mathrm{rel}}^{(n)} = o(t_{\mathrm{mix}}^{(n)})$ are defined to quantify the sharpness of total-variation cutoff for finite Markov chains.
-
-Let $(P_n)_{n \ge 1}$ be a sequence of finite irreducible aperiodic Markov chains with stationary distributions $\pi_n$, worst-case total-variation distances $d_n(t) = \max_x \|P_n^t(x, \cdot) - \pi_n\|_{\mathrm{TV}}$, and mixing times $t_{\mathrm{mix}}^{(n)}(\varepsilon)$ (first time $d_n(t) \le \varepsilon$) (with $t_{\mathrm{mix}}^{(n)} := t_{\mathrm{mix}}^{(n)}(1/4)$). The sequence has **cutoff with window** $(w_n)_{n \ge 1}$ around $(t_n)_{n \ge 1}$ if $w_n = o(t_n)$ and
+For $n=1,2,\dots$ let $P_n$ be the transition matrix of an irreducible aperiodic Markov chain on a nonempty finite set $S_n$, with stationary distribution $\pi_n$, and let
 
 $$
-\lim_{c \to +\infty} \limsup_{n \to \infty} d_n\bigl(\lceil t_n + c w_n \rceil\bigr) = 0, \qquad \lim_{c \to -\infty} \liminf_{n \to \infty} d_n\bigl(\lfloor t_n + c w_n \rfloor\bigr) = 1.
+d_n(k)=\max_{x\in S_n}\frac12\sum_{y\in S_n}|P_n^k(x,y)-\pi_n(y)|,\qquad k=0,1,2,\dots,
 $$
 
-For reversible chains with spectral gap $\gamma_n > 0$ and relaxation time $t_{\mathrm{rel}}^{(n)} = 1/\gamma_n$, the **Peres product condition** is $\gamma_n\, t_{\mathrm{mix}}^{(n)} \to \infty$ (equivalently, $t_{\mathrm{rel}}^{(n)} = o(t_{\mathrm{mix}}^{(n)})$).
+be the largest total variation distance to stationarity after $k$ steps. Let $(t_n)$ and $(w_n)$ be sequences of real numbers. The sequence $(P_n)$ is said to have **cutoff with window** $(w_n)$ around $(t_n)$ when $w_n=o(t_n)$, that is, for every $\varepsilon>0$ the inequality $|w_n|\le\varepsilon|t_n|$ holds for all large $n$, and
 
-## Depends on
+$$
+\lim_{c\to+\infty}\limsup_{n\to\infty}d_n\bigl(\lceil t_n+cw_n\rceil\bigr)=0,\qquad
+\lim_{c\to-\infty}\liminf_{n\to\infty}d_n\bigl(\lfloor t_n+cw_n\rfloor\bigr)=1.
+$$
 
-- [Cutoff for a family of distance profiles](../has-cutoff.md)
-- [Being $1/4$-mixed at a given time](../is-mixed-at.md)
+Here $c$ is real, and a negative value of a ceiling or floor is replaced by $0$.
 
-## Proof depends on
+See [Cutoff from a window around centres that tend to infinity](cutoff-from-a-window-with-divergent-centres.md) for the relation to [cutoff for a family of distance profiles](../has-cutoff.md), and [Peres product condition for reversible finite Markov chains](peres-product-condition.md) for a condition on spectral gaps and mixing times.
 
-- [Cutoff for a family of distance profiles](../has-cutoff.md)
-- [Being $1/4$-mixed at a given time](../is-mixed-at.md)
+## Remarks
+
+The centres $t_n$ are not required to tend to infinity. This is not part of the definition.
 
 ## Sources
 

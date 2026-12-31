@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-times-of-markov-chains/cutoff-phenomenon/peres-product-condition-and-relaxation-times.md"}], "id": "af_655a27d10addae1416e61489", "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovMixing.peresProductCondition_iff_isLittleO"}}]}

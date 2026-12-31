@@ -19,7 +19,7 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Among finite-variance unbiased estimators, uniform minimum variance is equivalent to zero covariance at every parameter with every finite-variance unbiased estimator of zero
 2. Functions of a binomial proportion with an unbiased estimator are the polynomials of degree at most the number of trials
-3. Hammersley–Chapman–Robbins inequality without differentiability of the density
+3. [Hammersley–Chapman–Robbins inequality](likelihood-fisher-information-and-efficiency/fisher-information-and-the-cram-r-rao-bound/hammersley-chapman-robbins-inequality.md) without differentiability of the density
 4. Bhattacharyya bounds from higher derivatives of the likelihood
 5. Attainment of the Cramér–Rao bound throughout a regular one-parameter model by a nonconstant unbiased estimator forces exponential form
 6. Maximum likelihood estimators commute with reparametrisation

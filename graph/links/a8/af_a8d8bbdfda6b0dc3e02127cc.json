@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-times-of-markov-chains/cutoff-phenomenon/cutoff-from-a-window-with-divergent-centres.md"}], "id": "af_a8d8bbdfda6b0dc3e02127cc", "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovMixing.HasCutoffWindow.hasCutoff"}}]}

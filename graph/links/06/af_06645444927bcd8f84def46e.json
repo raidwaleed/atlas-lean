@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/harris-ergodicity-and-conductance/positive-harris-recurrence.md"}], "id": "af_06645444927bcd8f84def46e", "object": [{"location": {"declaration": "MathlibExt.Probability.HarrisRecurrence.IsPositiveHarrisRecurrent"}}]}

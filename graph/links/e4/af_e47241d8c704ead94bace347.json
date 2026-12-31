@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/harris-ergodicity-and-conductance/maximal-irreducibility-measure.md"}], "id": "af_e47241d8c704ead94bace347", "object": [{"location": {"declaration": "MathlibExt.Probability.HarrisRecurrence.IsMaxIrreducibilityMeasure"}}]}

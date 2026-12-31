@@ -1,29 +1,16 @@
 # Harris recurrence on a general state space
 
-A $\psi$-irreducible Markov chain on a general measurable space is Harris recurrent if it hits every $\psi$-positive measurable set with probability one from every starting state, ruling out null sets of transient initial conditions.
-
-Let $(\mathcal{X}, \mathcal{B})$ be a measurable space with countably generated $\mathcal{B}$, let $P$ be a Markov transition kernel on $(\mathcal{X}, \mathcal{B})$, and let $(X_n)_{n \ge 0}$ be the canonical Markov chain with law $\mathbb{P}_x$ when $X_0 = x$. The chain is **$\varphi$-irreducible** for a nontrivial $\sigma$-finite measure $\varphi$ on $(\mathcal{X}, \mathcal{B})$ if whenever $\varphi(A) > 0$, every $x \in \mathcal{X}$ admits an integer $n \ge 1$ with $P^n(x, A) > 0$; a maximal irreducibility measure $\psi$ dominates every such $\varphi$.
-
-For $A \in \mathcal{B}$, let $\tau_A = \inf\{n \ge 1 : X_n \in A\}$ and $\eta_A = \sum_{n=1}^\infty \mathbf{1}_A(X_n)$. A $\psi$-irreducible chain is **Harris recurrent** if for every $A \in \mathcal{B}$ with $\psi(A) > 0$ and every $x \in \mathcal{X}$,
+Let $(\mathcal X,\mathcal B)$ be a measurable space with countably generated $\mathcal B$, let $P$ be a Markov transition kernel on it, and let $\mathbb P_x$ be the law of the [Markov chain](../../../construction-of-markov-chains/markov-chain-measure.md) $(X_n)_{n\ge0}$ with $X_0=x$ and transition kernel $P$. Let $\psi$ be a [maximal irreducibility measure](maximal-irreducibility-measure.md) of the chain. For $A\in\mathcal B$ let $\eta_A$ be the [number of visits](number-of-visits-to-a-set.md) to $A$, the number of times $n\ge1$ with $X_n\in A$. The chain is called **Harris recurrent** when, for every $A\in\mathcal B$ with $\psi(A)>0$ and every $x\in\mathcal X$,
 
 $$
-\mathbb{P}_x(\eta_A = \infty) = 1 \qquad \text{(equivalently, } \mathbb{P}_x(\tau_A < \infty) = 1 \text{ for all } x \in \mathcal{X}\text{)}.
+\mathbb P_x(\eta_A=\infty)=1.
 $$
 
-A Harris recurrent chain admits a unique (up to positive scalar multiplication) $\sigma$-finite invariant measure $\pi$; it is **positive Harris recurrent** if $\pi(\mathcal{X}) < \infty$, in which case $\pi$ normalizes to a unique invariant probability measure.
+See [Harris recurrence and almost surely finite return times](harris-recurrence-and-finite-return-times.md) for a criterion with the first return, [Positive Harris recurrence](positive-harris-recurrence.md) for chains that also have an invariant probability measure, and [Invariant measure of a Harris recurrent chain](invariant-measure-of-a-harris-recurrent-chain.md).
 
-## Depends on
+## Remarks
 
-- [Markov chain construction theorem](../../../construction-of-markov-chains/markov-chain-construction.md)
-- [Markov property](../../../markov-and-strong-markov-properties/markov-property-full.md)
-- [Small sets and minorization conditions](small-sets-and-minorization-condition.md)
-
-## Proof depends on
-
-- [Markov chain construction theorem](../../../construction-of-markov-chains/markov-chain-construction.md)
-- [Markov property](../../../markov-and-strong-markov-properties/markov-property-full.md)
-- [Strong Markov property for a.s.-finite stopping times](../../../markov-and-strong-markov-properties/strong-markov-chain-ae-finite.md)
-- [Small sets and minorization conditions](small-sets-and-minorization-condition.md)
+The condition does not depend on the choice of $\psi$: two maximal irreducibility measures of one chain are absolutely continuous with respect to each other, so they have the same sets of positive measure. This remark is not part of the definition.
 
 ## Sources
 

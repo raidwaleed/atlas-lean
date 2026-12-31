@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/harris-ergodicity-and-conductance/return-time-to-a-set.md"}], "id": "af_35f8784d68da1f0308325034", "object": [{"location": {"declaration": "MathlibExt.Probability.HarrisRecurrence.returnTime"}}]}

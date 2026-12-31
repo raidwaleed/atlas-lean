@@ -19,7 +19,7 @@ None.
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
 1. Nummelin's splitting construction and the artificial atom of an irreducible chain
-2. Existence and uniqueness up to scale of a σ-finite invariant measure for a Harris recurrent chain
+2. [Existence and uniqueness up to scale of a σ-finite invariant measure for a Harris recurrent chain](../../foster-lyapunov-criteria/quantitative-mcmc-and-couplings/harris-ergodicity-and-conductance/invariant-measure-of-a-harris-recurrent-chain.md)
 3. Existence of an invariant law for a Feller chain on a Polish space whose averaged laws are tight
 4. Orey’s theorem on convergence to zero of total variation distances between laws from different starts for an aperiodic Harris recurrent chain
 5. Doeblin's condition and uniform ergodicity
