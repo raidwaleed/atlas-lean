@@ -90,18 +90,6 @@ private theorem E_base1 (m : ℤ) :
     rw [hAodd.neg_one_pow, hB.neg_one_pow]
     simp
 
-private theorem RHS_step (m n : ℤ) :
-    (-1 : ℤ) ^ ((m + 1).natAbs) * Int.fib ((n + 2) - m) =
-      (-1 : ℤ) ^ ((m + 1).natAbs) * Int.fib (n - m) +
-      (-1 : ℤ) ^ ((m + 1).natAbs) * Int.fib ((n + 1) - m) := by
-  have h1 : ((n + 2 : ℤ) - m) = (n - m) + 2 := by ring
-  have h2 : ((n + 1 : ℤ) - m) = (n - m) + 1 := by ring
-  rw [h1, h2]
-  have hf := Int.fib_add_two (n - m)
-  have h3 : Int.fib ((n - m) + 2) = Int.fib (n - m) + Int.fib ((n - m) + 1) := by
-    linarith
-  rw [h3, mul_add]
-
 private theorem fib_E (m n : ℤ) :
     Int.fib m * Int.fib (n - 1) - Int.fib (m - 1) * Int.fib n =
       (-1 : ℤ) ^ ((m + 1).natAbs) * Int.fib (n - m) := by

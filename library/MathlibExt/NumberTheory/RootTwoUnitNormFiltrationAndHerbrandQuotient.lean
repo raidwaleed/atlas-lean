@@ -46,10 +46,6 @@ private lemma twoDvd (r : R) : (2 : R) ∣ r ↔ PadicInt.toZMod r = 0 := by
   change ((2 : ℕ) : ℤ_[2]) ∣ r ↔ r ∈ RingHom.ker PadicInt.toZMod
   rw [PadicInt.ker_toZMod, PadicInt.maximalIdeal_eq_span_p, Ideal.mem_span_singleton]
 
-private lemma eightDvd (r : R) : (8 : R) ∣ r ↔ red r = 0 := by
-  change _ ↔ r ∈ RingHom.ker (PadicInt.toZModPow 3)
-  rw [PadicInt.ker_toZModPow, Ideal.mem_span_singleton]; norm_num
-
 private lemma evenImage (k : ℕ) (x : R) :
     image (2 * k) x ↔ ∃ a b : R, (1 + 2 ^ k * a) ^ 2 - 2 * (2 ^ k * b) ^ 2 = x := by
   have pi2 : π ^ 2 = algebraMap R A 2 := by
