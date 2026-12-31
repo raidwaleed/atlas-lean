@@ -90,18 +90,11 @@ private lemma chart_transition_positive_normal {n : ℕ} {M : Type*} [Topologica
     exact mem_image_of_mem _ ⟨hx, hy⟩
   have hzr : z ∈ range I := ⟨e p, rfl⟩
   have hz0 : z 0 = 0 := extChartAt_apply_zero_of_isBoundaryPoint hx hp
-  have hfz : f z = e'.extend I p := by
-    have hxe : p ∈ (e.extend I).source := by simpa [OpenPartialHomeomorph.extend_source] using hx
-    change e'.extend I ((e.extend I).symm (e.extend I p)) = e'.extend I p
-    rw [(e.extend I).left_inv hxe]
+  have hfz : f z = e'.extend I p := congrArg (e'.extend I) (e.extend_left_inv (I := I) hx)
   have hfz0 : f z 0 = 0 := hfz ▸ extChartAt_apply_zero_of_isBoundaryPoint hy hp
   have hs : f.source ∈ 𝓝[range I] z := I.extendCoordChange_source_mem_nhdsWithin hzs
-  have hm : ∀ᶠ w in 𝓝[range I] z, 0 ≤ (f w) 0 := by
-    filter_upwards [hs] with w hw
-    have ht := f.map_source hw
-    rw [I.extendCoordChange_target] at ht
-    rcases ht with ⟨a, _, ha⟩
-    exact ha ▸ a.property
+  have hm : ∀ᶠ w in 𝓝[range I] z, 0 ≤ (f w) 0 :=
+    Eventually.of_forall fun w => (e' ((e.extend I).symm w)).property
   let D := fderivWithin ℝ f f.source z
   have hdv := (I.contDiffOn_extendCoordChange he he' z hzs).differentiableWithinAt one_ne_zero
   have hd : HasFDerivWithinAt f D (range I) z :=
@@ -152,77 +145,38 @@ private lemma boundary_transition_hasFDerivAt {n : ℕ} {M : Type*} [Topological
     let D := fderivWithin ℝ f (range I) (extChartAt I (x : M) (p : M))
     HasFDerivAt ((boundaryChartAt x).symm ≫ₕ boundaryChartAt y)
       ((dropNormal n).comp (D.comp (insertTangent n))) (boundaryChartAt x p) := by
-  dsimp only
-  let I := 𝓡∂ (n + 1)
-  let e := chartAt (EuclideanHalfSpace (n + 1)) (x : M)
-  let e' := chartAt (EuclideanHalfSpace (n + 1)) (y : M)
-  let f := I.extendCoordChange e e'
-  let D := fderivWithin ℝ f (range I) (e.extend I (p : M))
+  intro I f D
   let u := boundaryChartAt x p
-  let c := (boundaryChartAt x).symm ≫ₕ boundaryChartAt y
-  change HasFDerivAt c ((dropNormal n).comp (D.comp (insertTangent n))) u
-  have hu : insertTangent n u = e.extend I (p : M) := by
-    change insertTangent n (boundaryChartAt x p) = e.extend I (p : M)
-    rw [insertTangent_eq_ofBoundaryCoords, boundaryChartAt_apply,
-      ofBoundaryCoords_boundaryCoords (extChartAt_apply_zero_of_isBoundaryPoint hx p.property)]
-    rfl
+  have hu : insertTangent n u = extChartAt I (x : M) (p : M) := by
+    simp only [u, insertTangent_eq_ofBoundaryCoords, boundaryChartAt_apply]
+    exact ofBoundaryCoords_boundaryCoords (extChartAt_apply_zero_of_isBoundaryPoint hx p.property)
   have he := IsManifold.subset_maximalAtlas (I := I) (n := 1) (chart_mem_atlas _ (x : M))
   have he' := IsManifold.subset_maximalAtlas (I := I) (n := 1) (chart_mem_atlas _ (y : M))
   have hdv :=
     (I.contDiffWithinAt_extendCoordChange' he he' hx hy).differentiableWithinAt one_ne_zero
-  have hd : HasFDerivWithinAt f D (range I) (e.extend I (p : M)) := hdv.hasFDerivWithinAt
+  have hd : HasFDerivWithinAt f D (range I) (extChartAt I (x : M) (p : M)) := hdv.hasFDerivWithinAt
   have hmem : ∀ᶠ w in 𝓝 u, insertTangent n w ∈ range I :=
     Filter.Eventually.of_forall fun w => by
       rw [insertTangent_eq_ofBoundaryCoords]
       exact ofBoundaryCoords_mem_range w
   have hinner := hd.comp_hasFDerivAt_of_eq u (insertTangent n).hasFDerivAt hmem hu.symm
   have houter := (dropNormal n).hasFDerivAt.comp u hinner
-  have hx' : p ∈ (boundaryChartAt x).source := by
-    rw [boundaryChartAt_source]
-    exact hx
-  have hy' : p ∈ (boundaryChartAt y).source := by
-    rw [boundaryChartAt_source]
-    exact hy
-  have hcu : u ∈ c.source := by
-    change boundaryChartAt x p ∈ ((boundaryChartAt x).symm ≫ₕ boundaryChartAt y).source
-    rw [OpenPartialHomeomorph.trans_source]
-    refine ⟨(boundaryChartAt x).map_source hx', ?_⟩
-    change (boundaryChartAt x).symm (boundaryChartAt x p) ∈ (boundaryChartAt y).source
-    rwa [(boundaryChartAt x).left_inv hx']
+  have hu' : u ∈ (boundaryChartAt x).target := (boundaryChartAt x).map_source hx
   refine houter.congr_of_eventuallyEq ?_
-  filter_upwards [c.open_source.mem_nhds hcu] with w hw
+  filter_upwards [(boundaryChartAt x).open_target.mem_nhds hu'] with w hw
   change ((boundaryChartAt x).symm ≫ₕ boundaryChartAt y) w =
     dropNormal n (f (insertTangent n w))
   rw [OpenPartialHomeomorph.coe_trans, Function.comp_apply, boundaryChartAt_apply,
-    dropNormal_eq_boundaryCoords, insertTangent_eq_ofBoundaryCoords]
-  change w ∈ ((boundaryChartAt x).symm ≫ₕ boundaryChartAt y).source at hw
-  rw [OpenPartialHomeomorph.trans_source] at hw
-  rw [coe_boundaryChartAt_symm hw.1]
+    dropNormal_eq_boundaryCoords, insertTangent_eq_ofBoundaryCoords, coe_boundaryChartAt_symm hw]
   rfl
 
-private lemma det_normal_first {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
-    (h : ∀ j : Fin n, A 0 j.succ = 0) :
-    A.det = A 0 0 * (A.submatrix Fin.succ Fin.succ).det := by
-  rw [Matrix.det_succ_row_zero, Fin.sum_univ_succ]
+/-- If row `i` of a real square matrix of size `n + 1` vanishes outside column zero,
+its determinant is the entry in column zero times the corresponding signed minor. -/
+private lemma det_normal_row {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
+    (i : Fin (n + 1)) (h : ∀ j : Fin n, A i j.succ = 0) :
+    A.det = (-1 : ℝ) ^ i.val * A i 0 * (A.submatrix i.succAbove Fin.succ).det := by
+  rw [Matrix.det_succ_row A i, Fin.sum_univ_succ]
   simp [h]
-
-private lemma det_normal_last {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
-    (h : ∀ j : Fin n, A (Fin.last n) j.succ = 0) :
-    A.det = (-1 : ℝ) ^ n * A (Fin.last n) 0 *
-      (A.submatrix (Fin.last n).succAbove Fin.succ).det := by
-  rw [Matrix.det_succ_row A (Fin.last n), Fin.sum_univ_succ]
-  simp [h]
-
-private lemma det_pos_iff_of_neg_normal {n : ℕ}
-    (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
-    (h : ∀ j : Fin n, A 0 j.succ = 0) (hv : A 0 0 < 0) :
-    0 < A.det ↔ (A.submatrix Fin.succ Fin.succ).det < 0 := by
-  rw [det_normal_first A h]
-  constructor
-  · intro hpos
-    by_contra! hnonneg
-    exact (not_lt_of_ge (mul_nonpos_of_nonpos_of_nonneg hv.le hnonneg)) hpos
-  · exact mul_pos_of_neg_of_neg hv
 
 private lemma chart_transition_det_factor {n : ℕ} {M : Type*} [TopologicalSpace M]
     [ChartedSpace (EuclideanHalfSpace (n + 1)) M] [IsManifold (𝓡∂ (n + 1)) 1 M]
@@ -237,12 +191,7 @@ private lemma chart_transition_det_factor {n : ℕ} {M : Type*} [TopologicalSpac
     ∃ a : ℝ, 0 < a ∧ (∀ u : HalfSpaceCoords n, D u 0 = a * u 0) ∧
       (Matrix.of fun i j : Fin (n + 1) => D (EuclideanSpace.single j 1) i).det =
         a * (Matrix.of fun i j : Fin n => T (EuclideanSpace.single j 1) i).det := by
-  dsimp only
-  let I := 𝓡∂ (n + 1)
-  let f := I.extendCoordChange (chartAt (EuclideanHalfSpace (n + 1)) (x : M))
-    (chartAt (EuclideanHalfSpace (n + 1)) (y : M))
-  let D := fderivWithin ℝ f (range I) (extChartAt I (x : M) (p : M))
-  let T := fderiv ℝ ((boundaryChartAt x).symm ≫ₕ boundaryChartAt y) (boundaryChartAt x p)
+  intro I f D T
   let A := Matrix.of fun i j : Fin (n + 1) => D (EuclideanSpace.single j 1) i
   let B := Matrix.of fun i j : Fin n => T (EuclideanSpace.single j 1) i
   change ∃ a : ℝ, 0 < a ∧ (∀ u : HalfSpaceCoords n, D u 0 = a * u 0) ∧ A.det = a * B.det
@@ -256,32 +205,25 @@ private lemma chart_transition_det_factor {n : ℕ} {M : Type*} [TopologicalSpac
     rw [hT, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
       insertTangent_single, dropNormal_eq_boundaryCoords, boundaryCoords_apply]
   refine ⟨a, ha, hcoord, ?_⟩
-  have hz (j : Fin n) : A 0 j.succ = 0 := by
-    change D (EuclideanSpace.single j.succ 1) 0 = 0
-    rw [hcoord]
-    simp [Fin.succ_ne_zero]
-  have h00 : A 0 0 = a := by
-    change D (EuclideanSpace.single 0 1) 0 = a
-    rw [hcoord]
-    simp
-  rw [det_normal_first A hz, h00, hminor]
+  have hz (j : Fin n) : A 0 j.succ = 0 := by simp [A, hcoord, Fin.succ_ne_zero]
+  have h00 : A 0 0 = a := by simp [A, hcoord]
+  simpa [h00, hminor] using det_normal_row A 0 hz
 
 private lemma det_augmented_frame {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ)
     (v : Fin (n + 1) → ℝ) (hv : v 0 < 0) :
     let A := Matrix.of fun i j : Fin (n + 1) =>
       Fin.cases (v i) (fun k => Fin.cases 0 (fun l => B l k) i) j
     A.det = v 0 * B.det ∧ (0 < A.det ↔ B.det < 0) := by
-  dsimp only
-  let A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ := Matrix.of fun i j =>
-    Fin.cases (v i) (fun k => Fin.cases 0 (fun l => B l k) i) j
-  change A.det = v 0 * B.det ∧ (0 < A.det ↔ B.det < 0)
-  have hrow (j : Fin n) : A 0 j.succ = 0 := by simp [A]
+  intro A
   have hB : A.submatrix Fin.succ Fin.succ = B := by
     ext i j
     simp [A]
-  have h00 : A 0 0 = v 0 := by simp [A]
-  exact ⟨by rw [det_normal_first A hrow, h00, hB], by
-    rw [← hB]; exact det_pos_iff_of_neg_normal A hrow (h00 ▸ hv)⟩
+  have h00 : A 0 0 = v 0 := rfl
+  have hdet : A.det = v 0 * B.det := by
+    simpa [h00, hB] using det_normal_row A 0 (fun _ => rfl)
+  refine ⟨hdet, ?_⟩
+  rw [hdet]
+  exact smul_pos_iff_of_neg_left (b := B.det) hv
 
 private lemma det_last_standard (n : ℕ) :
     (Matrix.of fun i j : Fin (n + 1) =>
@@ -298,7 +240,8 @@ private lemma det_last_standard (n : ℕ) :
     ext i j
     simp [A, Matrix.one_apply]
   have h0 : A (Fin.last n) 0 = -1 := by simp [A]
-  rw [det_normal_last A hrow, h0, hminor, Matrix.det_one, mul_one, pow_succ]
+  rw [det_normal_row A (Fin.last n) hrow, Fin.val_last, h0, hminor, Matrix.det_one, mul_one,
+    pow_succ]
 
 /-- The outward-first orientation in real half-space charts. A boundary chart transition has
 exactly the determinant sign of the ambient transition: the derivative on the normal quotient
