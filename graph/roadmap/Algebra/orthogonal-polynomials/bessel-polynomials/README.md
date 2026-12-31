@@ -11,6 +11,7 @@
 - [Connection coefficients for a dilated Bessel polynomial](dilated-bessel-polynomial-connection-coefficients.md)
 - [Recurrence for scaled Bessel product coefficients](scaled-bessel-product-coefficient-recurrence.md)
 - [Two scaled Bessel polynomials as a convex combination](two-scaled-bessel-polynomials-as-a-convex-combination.md)
+- [Multiplying a convex combination of scaled Bessel polynomials by one more scaled factor](multiplying-a-convex-combination-by-a-scaled-bessel-factor.md)
 - [Rightmost Newton polygon slope of a reversed Bessel polynomial](rightmost-newton-slope-of-reversed-bessel-polynomial.md)
 - [Bessel factor-degree exclusion for nonnegative offsets](factor-degree-exclusion-for-nonnegative-offsets.md)
 - [Bessel factor-degree exclusion for negative offsets](factor-degree-exclusion-for-negative-offsets.md)
