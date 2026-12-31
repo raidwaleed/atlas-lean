@@ -137,8 +137,12 @@ private lemma beliefReward_add (M : MDP S A ℝ) (b b' : S → ℝ) (a : A) :
   add_dotProduct b b' _
 
 omit [Fintype A] [Nonempty A] [Fintype O] in
--- The belief step is linear in the belief: scaling.
-private lemma beliefStep_smul (M : POMDP S A O ℝ) (c : ℝ) (b : S → ℝ) (a : A) (o : O) :
+/-- **For a POMDP with finitely many states and real transition and observation weights, the
+unnormalized belief $b_{a,o}$ after an action $a$ and an observation $o$ is linear in scaling: for
+every real $c$ and every real vector $b$ on the states, $(c\, b)_{a,o} = c\, b_{a,o}$.**
+
+Source: derived here. -/
+lemma beliefStep_smul (M : POMDP S A O ℝ) (c : ℝ) (b : S → ℝ) (a : A) (o : O) :
     beliefStep M (c • b) a o = c • beliefStep M b a o := by
   funext s'
   simp only [beliefStep, Pi.smul_apply, smul_eq_mul, mul_sum]
@@ -151,8 +155,13 @@ private lemma beliefStep_add (M : POMDP S A O ℝ) (b b' : S → ℝ) (a : A) (o
   funext s'
   simp only [beliefStep, Pi.add_apply, add_mul, sum_add_distrib]
 
--- The values are positively homogeneous: `V_n(c b) = c V_n(b)` for `c ≥ 0`.
-private lemma value_smul (M : POMDP S A O ℝ) (γ : ℝ) (n : ℕ) {c : ℝ} (hc : 0 ≤ c) (b : S → ℝ) :
+/-- **For a POMDP with finitely many states and observations, a nonempty finite set of actions,
+real rewards, transition and observation weights and a real discount $\gamma$, the values of
+backward induction on beliefs are positively homogeneous: $V_n(c\, b) = c\, V_n(b)$ for every
+horizon $n$, every real $c \ge 0$ and every real vector $b$ on the states.**
+
+Source: derived here. -/
+lemma value_smul (M : POMDP S A O ℝ) (γ : ℝ) (n : ℕ) {c : ℝ} (hc : 0 ≤ c) (b : S → ℝ) :
     value M γ n (c • b) = c * value M γ n b := by
   induction n generalizing b with
   | zero => simp [value]

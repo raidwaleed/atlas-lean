@@ -32,13 +32,15 @@ this order:
 ## Main statements
 
 * `POMDP.discountedValue_bounds`: the unique solution `Q_F` and the chain of inequalities.
+* `POMDP.historyWeight`, `POMDP.sum_weight_reward`: the weights of the action-observation
+  histories with their final states, and the expected reward of a step through them.
 
 ## Implementation notes
 
 The fast-informed-bound inequality is proved on trajectories, without beliefs. For a policy, the
-unnormalised filter `α_t (h, s)` is the mass, under the initial weights `b`, of the
-action-observation history `h` of length `t` together with the state `s` reached at its end, a
-probability when `b` sums to one. The potential `Φ_t = ∑ h, max_a ∑ s, α_t (h, s) Q_F (s, a)`
+unnormalised filter `α_t (h, s)` (`POMDP.historyWeight`) is the mass, under the initial weights
+`b`, of the action-observation history `h` of length `t` together with the state `s` reached at its
+end, a probability when `b` sums to one. The potential `Φ_t = ∑ h, max_a ∑ s, α_t (h, s) Q_F (s, a)`
 satisfies `E[r_t] + γ Φ_{t+1} ≤ Φ_t`, and summing over `t` gives the bound. The blind policy has the
 same identity with equality for the potential `∑ h, ∑ s, α_t (h, s) V^a s`.
 
@@ -190,17 +192,24 @@ omit [Nonempty A] in
 private lemma sum_toReal_pmf (p : PMF A) : ∑ a, (p a).toReal = 1 :=
   (isRowStochastic_ofPMF fun _ : Unit => p).2 ()
 
--- The joint weight of an action-observation history and its final state, starting from `b`.
-private noncomputable def filt (M : POMDP S A O ℝ) (b : S → ℝ) (π : ObsPolicy A O) :
+/-- **For a POMDP with finitely many states, a real vector $b$ on the states and a policy $\pi$, the
+weight $\alpha_t(h, s)$ of an action-observation history $h$ with $t$ steps together with the state
+$s$ reached at its end is $b(s)$ for $t = 0$, and the weight of the history $(h, a, o)$ with the
+state $y$ is $\sum_s \alpha_t(h, s)\, \pi(a \mid h)\, P(y \mid s, a)\, Z(o \mid a, y)$.**
+For a stochastic POMDP and a belief $b$ it is the probability of the history and the final state
+under the trajectory law.
+
+Source: introduced here as notation. -/
+noncomputable def POMDP.historyWeight (M : POMDP S A O ℝ) (b : S → ℝ) (π : ObsPolicy A O) :
     (t : ℕ) → ObsHistory A O t → S → ℝ
   | 0, _, s => b s
-  | t + 1, h, y => ∑ s, filt M b π t h.1 s * (π.actionLaw t h.1 h.2.1).toReal *
+  | t + 1, h, y => ∑ s, M.historyWeight b π t h.1 s * (π.actionLaw t h.1 h.2.1).toReal *
       M.prob s h.2.1 y * M.obs h.2.1 y h.2.2
 
 omit [Fintype A] [Nonempty A] in
 -- The filter is nonnegative.
 private lemma filt_nonneg {M : POMDP S A O ℝ} (hM : M.Stochastic) {b : S → ℝ}
-    (hb : ∀ s, 0 ≤ b s) (π : ObsPolicy A O) : ∀ t h s, 0 ≤ filt M b π t h s
+    (hb : ∀ s, 0 ≤ b s) (π : ObsPolicy A O) : ∀ t h s, 0 ≤ M.historyWeight b π t h s
   | 0, _, s => hb s
   | t + 1, h, _ => Finset.sum_nonneg fun s _ =>
       mul_nonneg (mul_nonneg (mul_nonneg (filt_nonneg hM hb π t h.1 s) ENNReal.toReal_nonneg)
@@ -212,7 +221,7 @@ private lemma sum_weight_mul (M : POMDP S A O ℝ) (b : S → ℝ) (π : ObsPoli
     ∀ (t : ℕ) (f : ObsHistory A O t → S → ℝ),
       ∑ τ : Trajectory S A O t, M.weight b π t τ *
           f (Trajectory.obsHistory t τ) (Trajectory.last t τ) =
-        ∑ h, ∑ s, filt M b π t h s * f h s
+        ∑ h, ∑ s, M.historyWeight b π t h s * f h s
   | 0, f => by
     change ∑ s : S, b s * f PUnit.unit s = ∑ h : PUnit, ∑ s, b s * f h s
     simp
@@ -234,12 +243,12 @@ private lemma sum_weight_mul (M : POMDP S A O ℝ) (b : S → ℝ) (π : ObsPoli
               M.prob (Trajectory.last t x) a y * M.obs a y o *
               f (Trajectory.obsHistory t x, a, o) y = _
           ring
-      _ = ∑ h, ∑ s, filt M b π t h s * g h s := hIH
-      _ = ∑ h : ObsHistory A O t, ∑ a, ∑ o, ∑ y, filt M b π (t + 1) (h, a, o) y *
+      _ = ∑ h, ∑ s, M.historyWeight b π t h s * g h s := hIH
+      _ = ∑ h : ObsHistory A O t, ∑ a, ∑ o, ∑ y, M.historyWeight b π (t + 1) (h, a, o) y *
             f (h, a, o) y := by
           refine Finset.sum_congr rfl fun h _ => ?_
-          change ∑ s, filt M b π t h s * g h s = ∑ a : A, ∑ o : O, ∑ y : S,
-            (∑ s : S, filt M b π t h s * (π.actionLaw t h a).toReal *
+          change ∑ s, M.historyWeight b π t h s * g h s = ∑ a : A, ∑ o : O, ∑ y : S,
+            (∑ s : S, M.historyWeight b π t h s * (π.actionLaw t h a).toReal *
               M.prob s a y * M.obs a y o) * f (h, a, o) y
           simp only [hg, Finset.mul_sum, Finset.sum_mul]
           conv_rhs => enter [2, a, 2, o]; rw [Finset.sum_comm]
@@ -250,13 +259,18 @@ private lemma sum_weight_mul (M : POMDP S A O ℝ) (b : S → ℝ) (π : ObsPoli
             Finset.sum_congr rfl fun o _ => Finset.sum_congr rfl fun y _ => by ring
 
 omit [Nonempty A] in
--- The expected reward of a step, through the filter.
-private lemma sum_weight_reward {M : POMDP S A O ℝ} (hM : M.Stochastic) (b : S → ℝ)
+/-- **For a stochastic POMDP with finitely many states, actions and observations, every policy
+$\pi$, every real vector $b$ on the states and every $t$, the expected reward of the step of index
+$t$ under the trajectory weights is $\sum_h \sum_s \alpha_t(h, s) \sum_a \pi(a \mid h)\, r(s, a)$,
+with the weights $\alpha_t$ of the histories and their final states.**
+
+Source: derived here. -/
+theorem POMDP.sum_weight_reward {M : POMDP S A O ℝ} (hM : M.Stochastic) (b : S → ℝ)
     (π : ObsPolicy A O) (t : ℕ) :
     ∑ τ : Trajectory S A O (t + 1), M.weight b π (t + 1) τ *
         M.reward (Trajectory.stateAt (t + 1) τ (Fin.last t))
           (Trajectory.actionAt (t + 1) τ (Fin.last t)) =
-      ∑ h, ∑ s, filt M b π t h s * ∑ a, (π.actionLaw t h a).toReal * M.reward s a := by
+      ∑ h, ∑ s, M.historyWeight b π t h s * ∑ a, (π.actionLaw t h a).toReal * M.reward s a := by
   rw [← sum_weight_mul M b π t (fun h s => ∑ a, (π.actionLaw t h a).toReal * M.reward s a)]
   change ∑ q : Trajectory S A O t × (A × S × O), _ = _
   simp only [Fintype.sum_prod_type]
@@ -286,7 +300,7 @@ private lemma sum_weight_reward {M : POMDP S A O ℝ} (hM : M.Stochastic) (b : S
 omit [Nonempty A] in
 -- The total mass of the filter is that of the initial weights.
 private lemma sum_filt {M : POMDP S A O ℝ} (hM : M.Stochastic) (b : S → ℝ) (π : ObsPolicy A O) :
-    ∀ t, ∑ h, ∑ s, filt M b π t h s = ∑ s, b s
+    ∀ t, ∑ h, ∑ s, M.historyWeight b π t h s = ∑ s, b s
   | 0 => by
     change ∑ h : PUnit, ∑ s, b s = _
     simp
@@ -295,22 +309,22 @@ private lemma sum_filt {M : POMDP S A O ℝ} (hM : M.Stochastic) (b : S → ℝ)
     change ∑ q : ObsHistory A O t × (A × O), _ = _
     simp only [Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun h _ => ?_
-    change ∑ a : A, ∑ o : O, ∑ y : S, ∑ s : S, filt M b π t h s *
+    change ∑ a : A, ∑ o : O, ∑ y : S, ∑ s : S, M.historyWeight b π t h s *
       (π.actionLaw t h a).toReal * M.prob s a y * M.obs a y o = _
     conv_lhs => enter [2, a, 2, o]; rw [Finset.sum_comm]
     conv_lhs => enter [2, a]; rw [Finset.sum_comm]
     conv_lhs => rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun s _ => ?_
-    calc ∑ a, ∑ o, ∑ y, filt M b π t h s * (π.actionLaw t h a).toReal * M.prob s a y *
+    calc ∑ a, ∑ o, ∑ y, M.historyWeight b π t h s * (π.actionLaw t h a).toReal * M.prob s a y *
           M.obs a y o
-        = ∑ a, filt M b π t h s * (π.actionLaw t h a).toReal *
+        = ∑ a, M.historyWeight b π t h s * (π.actionLaw t h a).toReal *
             ∑ y, M.prob s a y * ∑ o, M.obs a y o := by
           refine Finset.sum_congr rfl fun a _ => ?_
           rw [Finset.sum_comm, Finset.mul_sum]
           refine Finset.sum_congr rfl fun y _ => ?_
           rw [Finset.mul_sum, Finset.mul_sum]
           exact Finset.sum_congr rfl fun o _ => by ring
-      _ = filt M b π t h s := by
+      _ = M.historyWeight b π t h s := by
           simp only [hM.2.2, mul_one, hM.1.2]
           rw [← Finset.mul_sum, sum_toReal_pmf, mul_one]
 
@@ -349,31 +363,31 @@ omit [Fintype A] [Fintype O] [Nonempty A] in
 -- and the transition-observation probabilities onto the action values.
 private lemma sum_filt_succ_mul (M : POMDP S A O ℝ) (b : S → ℝ) (π : ObsPolicy A O) (t : ℕ)
     (h : ObsHistory A O t) (a : A) (o : O) (g : S → ℝ) :
-    ∑ y, filt M b π (t + 1) (h, a, o) y * g y =
-      ∑ s, filt M b π t h s * (π.actionLaw t h a).toReal *
+    ∑ y, M.historyWeight b π (t + 1) (h, a, o) y * g y =
+      ∑ s, M.historyWeight b π t h s * (π.actionLaw t h a).toReal *
         ∑ y, M.prob s a y * M.obs a y o * g y := by
-  change ∑ y, (∑ s, filt M b π t h s * (π.actionLaw t h a).toReal * M.prob s a y *
+  change ∑ y, (∑ s, M.historyWeight b π t h s * (π.actionLaw t h a).toReal * M.prob s a y *
     M.obs a y o) * g y = _
   simp only [Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun y _ => by ring
 
--- One step of the potential `Φ t = ∑ h, max_a ∑ s, filt t h s * Q (s, a)` for a fixed point
--- `Q` of the fast-informed-bound operator: reward plus discounted next potential is at most
+-- One step of the potential `Φ t = ∑ h, max_a ∑ s, historyWeight t h s * Q (s, a)` for a fixed
+-- point `Q` of the fast-informed-bound operator: reward plus discounted next potential is at most
 -- the potential.
 private lemma step_le {M : POMDP S A O ℝ} (hM : M.Stochastic) {γ : ℝ} (hγ : 0 ≤ γ) {b : S → ℝ}
     (hb : ∀ s, 0 ≤ b s) (π : ObsPolicy A O) {Q : S × A → ℝ} (hQ : fibOp M γ Q = Q) (t : ℕ) :
-    (∑ h, ∑ s, filt M b π t h s * ∑ a, (π.actionLaw t h a).toReal * M.reward s a) +
+    (∑ h, ∑ s, M.historyWeight b π t h s * ∑ a, (π.actionLaw t h a).toReal * M.reward s a) +
         γ * ∑ h : ObsHistory A O (t + 1), univ.sup' univ_nonempty
-          (fun a => ∑ s, filt M b π (t + 1) h s * Q (s, a)) ≤
-      ∑ h, univ.sup' univ_nonempty (fun a => ∑ s, filt M b π t h s * Q (s, a)) := by
+          (fun a => ∑ s, M.historyWeight b π (t + 1) h s * Q (s, a)) ≤
+      ∑ h, univ.sup' univ_nonempty (fun a => ∑ s, M.historyWeight b π t h s * Q (s, a)) := by
   set G : S → A → O → ℝ := fun s a o => univ.sup' univ_nonempty
     (fun a' => ∑ y, M.prob s a y * M.obs a y o * Q (y, a')) with hG
   have hfix : ∀ s a, Q (s, a) = M.reward s a + γ * ∑ o, G s a o := fun s a =>
     (congrFun hQ (s, a)).symm
   have hnext : ∀ h a o, univ.sup' univ_nonempty
-      (fun a' => ∑ y, filt M b π (t + 1) (h, a, o) y * Q (y, a')) ≤
-      ∑ s, filt M b π t h s * (π.actionLaw t h a).toReal * G s a o := by
+      (fun a' => ∑ y, M.historyWeight b π (t + 1) (h, a, o) y * Q (y, a')) ≤
+      ∑ s, M.historyWeight b π t h s * (π.actionLaw t h a).toReal * G s a o := by
     intro h a o
     simp only [sum_filt_succ_mul M b π t h a o]
     exact sup'_sum_le univ _ (fun s => mul_nonneg (filt_nonneg hM hb π t h s)
@@ -385,40 +399,41 @@ private lemma step_le {M : POMDP S A O ℝ} (hM : M.Stochastic) {γ : ℝ} (hγ 
   set w : A → ℝ := fun a => (π.actionLaw t h a).toReal with hw
   have hw0 : ∀ a, 0 ≤ w a := fun a => ENNReal.toReal_nonneg
   have hw1 : ∑ a, w a = 1 := sum_toReal_pmf _
-  calc (∑ s, filt M b π t h s * ∑ a, w a * M.reward s a) + γ * ∑ a, ∑ o,
-        univ.sup' univ_nonempty (fun a' => ∑ y, filt M b π (t + 1) (h, a, o) y * Q (y, a'))
-      ≤ (∑ s, filt M b π t h s * ∑ a, w a * M.reward s a) +
-          γ * ∑ a, ∑ o, ∑ s, filt M b π t h s * w a * G s a o := by
+  calc (∑ s, M.historyWeight b π t h s * ∑ a, w a * M.reward s a) + γ * ∑ a, ∑ o,
+        univ.sup' univ_nonempty (fun a' => ∑ y, M.historyWeight b π (t + 1) (h, a, o) y * Q (y, a'))
+      ≤ (∑ s, M.historyWeight b π t h s * ∑ a, w a * M.reward s a) +
+          γ * ∑ a, ∑ o, ∑ s, M.historyWeight b π t h s * w a * G s a o := by
         refine add_le_add le_rfl (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun a _ =>
           Finset.sum_le_sum fun o _ => hnext h a o) hγ)
-    _ = ∑ a, w a * ∑ s, filt M b π t h s * Q (s, a) := by
+    _ = ∑ a, w a * ∑ s, M.historyWeight b π t h s * Q (s, a) := by
         simp only [hfix, mul_add, Finset.sum_add_distrib, Finset.mul_sum]
         rw [Finset.sum_comm (s := univ) (t := univ)
-          (f := fun s a => filt M b π t h s * (w a * M.reward s a))]
+          (f := fun s a => M.historyWeight b π t h s * (w a * M.reward s a))]
         congr 1
         · exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun s _ => by ring
         · refine Finset.sum_congr rfl fun a _ => ?_
           rw [Finset.sum_comm]
           exact Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun o _ => by ring
-    _ ≤ ∑ a, w a * univ.sup' univ_nonempty (fun a => ∑ s, filt M b π t h s * Q (s, a)) :=
+    _ ≤ ∑ a, w a * univ.sup' univ_nonempty (fun a => ∑ s, M.historyWeight b π t h s * Q (s, a)) :=
         Finset.sum_le_sum fun a _ => mul_le_mul_of_nonneg_left
-          (Finset.le_sup' (fun a => ∑ s, filt M b π t h s * Q (s, a)) (mem_univ a)) (hw0 a)
-    _ = univ.sup' univ_nonempty (fun a => ∑ s, filt M b π t h s * Q (s, a)) := by
+          (Finset.le_sup' (fun a => ∑ s, M.historyWeight b π t h s * Q (s, a)) (mem_univ a)) (hw0 a)
+    _ = univ.sup' univ_nonempty (fun a => ∑ s, M.historyWeight b π t h s * Q (s, a)) := by
         rw [← Finset.sum_mul, hw1, one_mul]
 
 -- The blind policy that always plays `a`.
 private noncomputable def blind (a : A) : ObsPolicy A O := ⟨fun _ _ => PMF.pure a⟩
 
 omit [Nonempty A] in
--- One step of the potential `Ψ t = ∑ h, ∑ s, filt t h s * V^a s` of the blind policy: reward
--- plus discounted next potential is the potential.
+-- One step of the potential `Ψ t = ∑ h, ∑ s, historyWeight t h s * V^a s` of the blind policy:
+-- reward plus discounted next potential is the potential.
 private lemma blind_step {M : POMDP S A O ℝ} (hM : M.Stochastic) {γ : ℝ} (hγ0 : 0 ≤ γ)
     (hγ1 : γ < 1) (b : S → ℝ) (a : A) (t : ℕ) :
-    (∑ h, ∑ s, filt M b (blind a) t h s *
+    (∑ h, ∑ s, M.historyWeight b (blind a) t h s *
         ∑ a', ((blind a : ObsPolicy A O).actionLaw t h a').toReal * M.reward s a') +
-      γ * ∑ h : ObsHistory A O (t + 1), ∑ s, filt M b (blind a) (t + 1) h s *
+      γ * ∑ h : ObsHistory A O (t + 1), ∑ s, M.historyWeight b (blind a) (t + 1) h s *
         policyValue M.toMDP γ hM.1 hγ0 hγ1 (fun _ => a) s =
-      ∑ h, ∑ s, filt M b (blind a) t h s * policyValue M.toMDP γ hM.1 hγ0 hγ1 (fun _ => a) s := by
+      ∑ h, ∑ s, M.historyWeight b (blind a) t h s *
+        policyValue M.toMDP γ hM.1 hγ0 hγ1 (fun _ => a) s := by
   classical
   set V := policyValue M.toMDP γ hM.1 hγ0 hγ1 (fun _ => a) with hVdef
   have hV : ∀ s, V s = M.reward s a + γ * ∑ y, M.prob s a y * V y := fun s =>
@@ -438,11 +453,11 @@ private lemma blind_step {M : POMDP S A O ℝ} (hM : M.Stochastic) {γ : ℝ} (h
   simp only [sum_filt_succ_mul M b (blind a) t h]
   have h1 : ∀ s, ∑ a', ((blind a : ObsPolicy A O).actionLaw t h a').toReal * M.reward s a' =
       M.reward s a := fun s => hδ h (M.reward s)
-  have h2 : ∑ a', ∑ o, ∑ s, filt M b (blind a) t h s *
+  have h2 : ∑ a', ∑ o, ∑ s, M.historyWeight b (blind a) t h s *
       ((blind a : ObsPolicy A O).actionLaw t h a').toReal *
         ∑ y, M.prob s a' y * M.obs a' y o * V y =
-      ∑ o, ∑ s, filt M b (blind a) t h s * ∑ y, M.prob s a y * M.obs a y o * V y := by
-    rw [← hδ h (fun a' => ∑ o, ∑ s, filt M b (blind a) t h s *
+      ∑ o, ∑ s, M.historyWeight b (blind a) t h s * ∑ y, M.prob s a y * M.obs a y o * V y := by
+    rw [← hδ h (fun a' => ∑ o, ∑ s, M.historyWeight b (blind a) t h s *
       ∑ y, M.prob s a' y * M.obs a' y o * V y)]
     refine Finset.sum_congr rfl fun a' _ => ?_
     simp only [Finset.mul_sum]
@@ -546,8 +561,8 @@ theorem POMDP.discountedValue_bounds {M : POMDP S A O ℝ} (hM : M.Stochastic) {
       M.reward (Trajectory.stateAt (t + 1) τ (Fin.last t))
         (Trajectory.actionAt (t + 1) τ (Fin.last t))| ≤ B * R := by
     intro π t
-    have hB : B = ∑ h, ∑ s, filt M b π t h s := (sum_filt hM b π t).symm
-    rw [sum_weight_reward hM b π t, hB]
+    have hB : B = ∑ h, ∑ s, M.historyWeight b π t h s := (sum_filt hM b π t).symm
+    rw [POMDP.sum_weight_reward hM b π t, hB]
     simp only [Finset.sum_mul]
     refine (abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun h _ => ?_)
     refine (abs_sum_mul_le (filt_nonneg hM hb π t h) fun s => ?_).trans_eq (Finset.sum_mul _ _ _)
@@ -565,19 +580,20 @@ theorem POMDP.discountedValue_bounds {M : POMDP S A O ℝ} (hM : M.Stochastic) {
     have h := tsum_le_of_step hγ0 hγ1 (x := fun t => ∑ τ : Trajectory S A O (t + 1),
         M.weight b π (t + 1) τ * M.reward (Trajectory.stateAt (t + 1) τ (Fin.last t))
           (Trajectory.actionAt (t + 1) τ (Fin.last t)))
-      (Φ := fun t => ∑ h, univ.sup' univ_nonempty (fun a => ∑ s, filt M b π t h s * Q (s, a)))
+      (Φ := fun t => ∑ h, univ.sup' univ_nonempty
+        (fun a => ∑ s, M.historyWeight b π t h s * Q (s, a)))
       (R := B * R) (C := B * C) (hx π) (fun t => by
-        have hB : B = ∑ h, ∑ s, filt M b π t h s := (sum_filt hM b π t).symm
+        have hB : B = ∑ h, ∑ s, M.historyWeight b π t h s := (sum_filt hM b π t).symm
         rw [hB, Finset.sum_mul]
         refine (abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun h _ => ?_)
         exact abs_sup'_le fun a => abs_sum_mul_le (filt_nonneg hM hb π t h) fun s => hC _)
       (fun t => by
-        rw [sum_weight_reward hM b π t]
+        rw [POMDP.sum_weight_reward hM b π t]
         exact step_le hM hγ0 hb π hQ t)
     change ∑' t, γ ^ t * _ ≤ _
     refine h.trans_eq ?_
     change ∑ h : PUnit, _ = _
-    simp [filt]
+    simp [POMDP.historyWeight]
   have hne : Nonempty (ObsPolicy A O) := ⟨blind (Classical.arbitrary A)⟩
   have hbdd : BddAbove (Set.range fun π : ObsPolicy A O => M.discountedValue b π γ) :=
     ⟨_, by rintro _ ⟨π, rfl⟩; exact hupper π⟩
@@ -592,16 +608,16 @@ theorem POMDP.discountedValue_bounds {M : POMDP S A O ℝ} (hM : M.Stochastic) {
     set x : ℕ → ℝ := fun t => ∑ τ : Trajectory S A O (t + 1), M.weight b (blind a) (t + 1) τ *
       M.reward (Trajectory.stateAt (t + 1) τ (Fin.last t))
         (Trajectory.actionAt (t + 1) τ (Fin.last t)) with hxdef
-    set Ψ : ℕ → ℝ := fun t => ∑ h, ∑ s, filt M b (blind a) t h s * V s with hΨ
+    set Ψ : ℕ → ℝ := fun t => ∑ h, ∑ s, M.historyWeight b (blind a) t h s * V s with hΨ
     have hΨb : ∀ t, |Ψ t| ≤ B * C := fun t => by
       simp only [hΨ]
-      have hB : B = ∑ h, ∑ s, filt M b (blind a) t h s := (sum_filt hM b (blind a) t).symm
+      have hB : B = ∑ h, ∑ s, M.historyWeight b (blind a) t h s := (sum_filt hM b (blind a) t).symm
       rw [hB, Finset.sum_mul]
       refine (abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun h _ => ?_)
       exact abs_sum_mul_le (filt_nonneg hM hb (blind a) t h) hC
     have hstep : ∀ t, x t + γ * Ψ (t + 1) = Ψ t := fun t => by
       simp only [hxdef, hΨ]
-      rw [sum_weight_reward hM b (blind a) t]
+      rw [POMDP.sum_weight_reward hM b (blind a) t]
       exact blind_step hM hγ0 hγ1 b a t
     have h1 := tsum_le_of_step hγ0 hγ1 (x := x) (Φ := Ψ) (hx (blind a)) hΨb
       fun t => (hstep t).le
@@ -611,7 +627,7 @@ theorem POMDP.discountedValue_bounds {M : POMDP S A O ℝ} (hM : M.Stochastic) {
     have hΨ0 : Ψ 0 = ∑ s, b s * V s := by
       simp only [hΨ]
       change ∑ h : PUnit, _ = _
-      simp [filt]
+      simp [POMDP.historyWeight]
     simp only [mul_neg, tsum_neg] at h2
     change ∑' t, γ ^ t * x t = _
     rw [← hΨ0]
