@@ -228,6 +228,22 @@ lemma WalkupF_clink {a b : (G.WalkupF z).Dart} (h : G.clink a b)
     rw [nodePerm_symm_apply]
     exact hb
 
+/-- For darts `a` and `b` surviving deletion of `z`, `face a = z` and `z = node b`
+give a `clink` from `a` to `b` in `WalkupF z`. -/
+private lemma WalkupF_clink_of_face_node {a b : (G.WalkupF z).Dart} (ha : G.face a = z)
+    (hb : z = G.node b) : (G.WalkupF z).clink a b := by
+  right
+  apply Subtype.ext
+  have hfe : G.face (G.edge z) = (b : G.Dart) := by
+    rw [← nodePerm_symm_apply, Equiv.symm_apply_eq]
+    exact hb
+  have hne : (a : G.Dart) ≠ G.edge z := by
+    intro e
+    rw [← e, ha] at hfe
+    exact b.2 hfe.symm
+  rw [WalkupF_face_val, Equiv.swap_apply_of_ne_of_ne a.2 hne, ha, Equiv.swap_apply_left,
+    nodePerm_symm_apply, hfe]
+
 end WalkupClink
 
 private lemma ite_ne {a b c d : G.Dart} (h : ¬ c = d) : (if c = d then a else b) = b := by
@@ -310,7 +326,6 @@ private structure JordanData (G : Hypermap) where
   L : G.Dart
   hL : L = (x :: y :: z :: p2).getLast (List.cons_ne_nil _ _)
   hnd : (x :: y :: z :: p2).Nodup
-  hch : List.IsChain G.clink (x :: y :: z :: p2)
   hnt : G.node t = L
   hm : Mem2 (y :: z :: p2) t (G.node x)
   hE : ∀ w q, ¬ (G.WalkupE w).MoebiusPath q
@@ -319,294 +334,202 @@ private structure JordanData (G : Hypermap) where
   hall : ∀ w, w ∈ x :: y :: z :: p2
   hxy : x ≠ y
   hxt : x ≠ t
-  hxz : ¬ x = z
-  hxp2 : x ∉ p2
-  hyz : ¬ y = z
-  hyp2 : y ∉ p2
-  hzp2 : z ∉ p2
-  hp2 : p2.Nodup
+  hxz : x ≠ z
+  hyz : y ≠ z
   hLx : L ≠ x
   hLy : L ≠ y
-  hLzz : L = (z :: p2).getLast (List.cons_ne_nil z p2)
   hcxy : G.clink x y
-  hcyz : G.clink y z
-  hczp : List.IsChain G.clink (z :: p2)
-  hyp1 : x ∉ y :: z :: p2
   hchyzp : List.IsChain G.clink (y :: z :: p2)
-  hchxz : List.IsChain (fun a b => (a = x ∧ b = z) ∨ (G.clink a b ∧ b ∈ p2)) (x :: z :: p2)
-  hndxz : (x :: z :: p2).Nodup
-  havy : ∀ a ∈ x :: z :: p2, a ≠ y
-  hLxz : L = (x :: z :: p2).getLast (List.cons_ne_nil _ _)
 
-variable {G} in
-/-- Step 3 of `planar_Jordan`: `face x = y`. -/
-private lemma JordanData.face_x (d : JordanData G) : G.face d.x = d.y := by
-  obtain ⟨x, y, z, p2, t, L, hL, hnd, hch, hnt, hm, hE, hN, hF, hall, hxy, hxt, hxz, hxp2, hyz,
-    hyp2, hzp2, hp2, hLx, hLy, hLzz, hcxy, hcyz, hczp, hyp1, hchyzp, hchxz, hndxz, havy, hLxz⟩ := d
-  dsimp only at *
-  have hzfe_ne : ∀ {b : G.Dart}, b ∈ p2 → b ≠ z := fun hb e => hzp2 (e ▸ hb)
-  rcases hcxy with hny | h
+namespace JordanData
+
+variable {G}
+
+/-- In the counterexample `d`, any dart on the path with `y` skipped differs from `y`. -/
+private lemma avoid_y (d : JordanData G) (a : G.Dart) (ha : a ∈ d.x :: d.z :: d.p2) : a ≠ d.y := by
+  intro e
+  subst a
+  exact d.hnd.tail.notMem (List.mem_of_ne_of_mem d.hxy.symm ha)
+
+/-- Skipping `y` in the counterexample `d` preserves the absence of repeated darts. -/
+private lemma nodup_skip_y (d : JordanData G) : (d.x :: d.z :: d.p2).Nodup :=
+  d.hnd.sublist ((List.sublist_cons_self d.y _).cons_cons d.x)
+
+/-- After skipping `y` in the counterexample `d`, each step is either `x` to `z` or
+an original link landing in `p2`. -/
+private lemma chain_skip_y (d : JordanData G) :
+    List.IsChain (fun a b => (a = d.x ∧ b = d.z) ∨ (G.clink a b ∧ b ∈ d.p2))
+      (d.x :: d.z :: d.p2) := by
+  rw [List.isChain_cons_cons]
+  exact ⟨Or.inl ⟨rfl, rfl⟩, (isChain_mem_tail d.z d.p2 d.hchyzp.tail).imp fun _ _ h => Or.inr h⟩
+
+/-- Step 3 of `planar_Jordan`: in the counterexample `d`, `face x = y`. -/
+private lemma face_x (d : JordanData G) : G.face d.x = d.y := by
+  rcases d.hcxy with hny | h
   · exfalso
-    obtain ⟨q, hq⟩ := G.exists_moebiusPath_of_lift (W := G.WalkupE x) Subtype.val
-      Subtype.val_injective x (fun a h => ⟨⟨a, h⟩, rfl⟩) (fun a ha => lift_ne G hyp1 ha)
-      (List.nodup_cons.mp hnd).2 hchyzp (fun a b h => WalkupE_clink h) ⟨t, Ne.symm hxt⟩
-      (by rw [WalkupE_node_val, hnt, ite_ne G hLx, hL, List.getLast_cons_cons])
+    obtain ⟨q, hq⟩ := G.exists_moebiusPath_of_lift (W := G.WalkupE d.x) Subtype.val
+      (@Subtype.ext _ _) d.x (fun a h => ⟨⟨a, h⟩, rfl⟩) (fun _ ha => lift_ne G d.hnd.notMem ha)
+      d.hnd.tail d.hchyzp (fun _ _ h => WalkupE_clink h) ⟨d.t, d.hxt.symm⟩
+      (by rw [WalkupE_node_val, d.hnt, ite_ne G d.hLx]; exact d.hL)
       (fun u hu => by
         rw [WalkupE_node_val, hu, ← hny]
         simp only [↓reduceIte]
-        rcases mem2_cons_iff.mp hm with ⟨hty, -⟩ | h
-        · exact absurd (by rw [← hnt, hty, ← hny]) hLx
+        rcases mem2_cons_iff.mp d.hm with ⟨hty, -⟩ | h
+        · exact absurd (by rw [← d.hnt, hty, ← hny]) d.hLx
         · exact h)
-    exact hE x q hq
+    exact d.hE d.x q hq
   · exact h
 
-variable {G} in
-/-- Step 4 of `planar_Jordan`: `face y = z`. -/
-private lemma JordanData.face_y (d : JordanData G) (hfx : G.face d.x = d.y) : G.face d.y = d.z := by
-  obtain ⟨x, y, z, p2, t, L, hL, hnd, hch, hnt, hm, hE, hN, hF, hall, hxy, hxt, hxz, hxp2, hyz,
-    hyp2, hzp2, hp2, hLx, hLy, hLzz, hcxy, hcyz, hczp, hyp1, hchyzp, hchxz, hndxz, havy, hLxz⟩ := d
-  dsimp only at *
-  have hzfe_ne : ∀ {b : G.Dart}, b ∈ p2 → b ≠ z := fun hb e => hzp2 (e ▸ hb)
-  have hnxy_ne : ∀ (hnz : y = G.node z), G.node x ≠ y := fun hnz e =>
-    hxz (G.node_injective (e.trans hnz))
-  have hnx_mem : G.node x ∈ y :: z :: p2 := hm.mem_right
-  rcases hcyz with hnz | h
+/-- Step 4 of `planar_Jordan`: in the counterexample `d`, `face x = y` forces `face y = z`. -/
+private lemma face_y (d : JordanData G) (hfx : G.face d.x = d.y) : G.face d.y = d.z := by
+  rcases d.hchyzp.rel with hnz | h
   · exfalso
-    have hzfe : G.face (G.edge y) = z := by rw [hnz, G.face_edge_node]
-    have hnsy : G.nodePerm.symm y = z := by
-      rw [Equiv.symm_apply_eq]
-      exact hnz
-    have hcl : ∀ a b : (G.WalkupF y).Dart, ((a : G.Dart) = x ∧ (b : G.Dart) = z) ∨
-        (G.clink a b ∧ (b : G.Dart) ∈ p2) → (G.WalkupF y).clink a b := by
+    have hnxy : G.node d.x ≠ d.y := fun e => d.hxz (G.node_injective (e.trans hnz))
+    have hzfe : G.face (G.edge d.y) = d.z := by rw [hnz, G.face_edge_node]
+    -- If the deleted dart was `t`, its predecessor `z` now maps to the last dart.
+    obtain ⟨v, hv, hm⟩ : ∃ v : (G.WalkupF d.y).Dart, ((G.WalkupF d.y).node v : G.Dart) = d.L ∧
+        Mem2 (d.z :: d.p2) (v : G.Dart) (G.node d.x) := by
+      rcases mem2_cons_iff.mp d.hm with ⟨hty, hmem⟩ | hm
+      · refine ⟨⟨d.z, d.hyz.symm⟩, ?_, mem2_head_of_mem (List.mem_of_ne_of_mem hnxy hmem)⟩
+        rw [WalkupF_node_val]
+        simp only [← hnz, ↓reduceIte]
+        rw [← hty, d.hnt]
+      · refine ⟨⟨d.t, lift_ne G d.hnd.tail.notMem hm.mem_left⟩, ?_, hm⟩
+        rw [WalkupF_node_val, d.hnt, ite_ne G d.hLy]
+    obtain ⟨q, hq⟩ := G.exists_moebiusPath_of_lift (W := G.WalkupF d.y) Subtype.val
+      (@Subtype.ext _ _) d.y (fun a h => ⟨⟨a, h⟩, rfl⟩) d.avoid_y d.nodup_skip_y d.chain_skip_y
+      (by
+        rintro a b (⟨ha, hb⟩ | ⟨hc, hb⟩)
+        · exact WalkupF_clink_of_face_node (by rw [ha, hfx]) (by rw [hb, ← hnz])
+        · exact WalkupF_clink hc (by rw [hzfe]; exact lift_ne G d.hnd.tail.tail.notMem hb))
+      v (hv.trans d.hL) (fun u hu => by rw [WalkupF_node_val, hu, ite_ne G hnxy]; exact hm)
+    exact d.hF d.y q hq
+  · exact h
+
+/-- Step 5 of `planar_Jordan`: in the counterexample `d`, `face x = y` and `face y = z`
+force `t = y`. -/
+private lemma t_eq (d : JordanData G) (hfx : G.face d.x = d.y) (hfy : G.face d.y = d.z) :
+    d.t = d.y := by
+  by_contra hty
+  have hm := (mem2_cons_iff.mp d.hm).resolve_left fun h => hty h.1
+  have hnxy := lift_ne G d.hnd.tail.notMem hm.mem_right
+  obtain ⟨q, hq⟩ := G.exists_moebiusPath_of_lift (W := G.WalkupE d.y) Subtype.val
+    (@Subtype.ext _ _) d.y (fun a h => ⟨⟨a, h⟩, rfl⟩) d.avoid_y d.nodup_skip_y d.chain_skip_y
+    (by
+      rintro a b (⟨ha, hb⟩ | ⟨hc, -⟩)
+      · right
+        apply Subtype.ext
+        rw [WalkupE_face_val, ha, hfx, hfy, hb]
+        simp
+      · exact WalkupE_clink hc)
+    ⟨d.t, hty⟩ (by rw [WalkupE_node_val, d.hnt, ite_ne G d.hLy]; exact d.hL)
+    (fun u hu => by rw [WalkupE_node_val, hu, ite_ne G hnxy]; exact hm)
+  exact d.hE d.y q hq
+
+/-- Step 6 of `planar_Jordan`: in the counterexample `d`, `face x = y`, `face y = z` and
+`t = y` force `node x = y`. -/
+private lemma node_x (d : JordanData G) (hfx : G.face d.x = d.y) (hfy : G.face d.y = d.z)
+    (hty : d.t = d.y) : G.node d.x = d.y := by
+  have hny : G.node d.y = d.L := by rw [← hty]; exact d.hnt
+  by_contra hnxy
+  have hny_ne : G.node d.y ≠ d.y := by rw [hny]; exact d.hLy
+  have hne_inv : ∀ w, w ≠ G.face d.y → G.node w ≠ G.edgePerm.symm d.y := by
+    intro w hw e
+    apply hw
+    have : G.edge (G.node w) = d.y := by rw [e]; exact Equiv.apply_symm_apply G.edgePerm d.y
+    rw [← this, G.face_edge_node]
+  obtain ⟨q, hq⟩ := G.exists_moebiusPath_of_lift (W := G.WalkupN d.y) Subtype.val
+    (@Subtype.ext _ _) d.y (fun a h => ⟨⟨a, h⟩, rfl⟩) d.avoid_y d.nodup_skip_y d.chain_skip_y
+    (by
       rintro a b (⟨ha, hb⟩ | ⟨hc, hb⟩)
       · right
         apply Subtype.ext
-        have hxe : (a : G.Dart) ≠ G.edge y := by
-          intro e
-          rw [ha] at e
-          rw [← e, hfx] at hzfe
-          exact hyz hzfe
-        rw [WalkupF_face_val, Equiv.swap_apply_of_ne_of_ne a.2 hxe, ha, hfx,
-          Equiv.swap_apply_left, hnsy, hb]
-      · exact WalkupF_clink hc (by rw [hzfe]; exact hzfe_ne hb)
-    have hnxv : ∀ u : (G.WalkupF y).Dart, (u : G.Dart) = x →
-        ((G.WalkupF y).node u : G.Dart) = G.node x := fun u hu => by
-      rw [WalkupF_node_val, hu, ite_ne G (hnxy_ne hnz)]
-    by_cases hty : t = y
-    · obtain ⟨q, hq⟩ := G.exists_moebiusPath_of_lift (W := G.WalkupF y) Subtype.val
-        Subtype.val_injective y (fun a h => ⟨⟨a, h⟩, rfl⟩) havy hndxz hchxz hcl
-        ⟨z, Ne.symm hyz⟩
-        (by
-          rw [WalkupF_node_val]
-          simp only [← hnz, ↓reduceIte]
-          rw [← hty, hnt, hLxz])
-        (fun u hu => by
-          rw [hnxv u hu]
-          refine mem2_head_of_mem ?_
-          rcases List.mem_cons.mp hnx_mem with h | h
-          · exact absurd h (hnxy_ne hnz)
-          · exact h)
-      exact hF y q hq
-    · obtain ⟨q, hq⟩ := G.exists_moebiusPath_of_lift (W := G.WalkupF y) Subtype.val
-        Subtype.val_injective y (fun a h => ⟨⟨a, h⟩, rfl⟩) havy hndxz hchxz hcl
-        ⟨t, hty⟩
-        (by rw [WalkupF_node_val, hnt, ite_ne G hLy, hLxz])
-        (fun u hu => by
-          rw [hnxv u hu]
-          rcases mem2_cons_iff.mp hm with ⟨h, -⟩ | h
-          · exact absurd h hty
-          · exact h)
-      exact hF y q hq
-  · exact h
-
-variable {G} in
-/-- Step 5 of `planar_Jordan`: `t = y`. -/
-private lemma JordanData.t_eq (d : JordanData G) (hfx : G.face d.x = d.y)
-    (hfy : G.face d.y = d.z) : d.t = d.y := by
-  obtain ⟨x, y, z, p2, t, L, hL, hnd, hch, hnt, hm, hE, hN, hF, hall, hxy, hxt, hxz, hxp2, hyz,
-    hyp2, hzp2, hp2, hLx, hLy, hLzz, hcxy, hcyz, hczp, hyp1, hchyzp, hchxz, hndxz, havy, hLxz⟩ := d
-  dsimp only at *
-  have hzfe_ne : ∀ {b : G.Dart}, b ∈ p2 → b ≠ z := fun hb e => hzp2 (e ▸ hb)
-  by_contra hty
-  have hcl : ∀ a b : (G.WalkupE y).Dart, ((a : G.Dart) = x ∧ (b : G.Dart) = z) ∨
-      (G.clink a b ∧ (b : G.Dart) ∈ p2) → (G.WalkupE y).clink a b := by
-    rintro a b (⟨ha, hb⟩ | ⟨hc, -⟩)
-    · right
-      apply Subtype.ext
-      rw [WalkupE_face_val, ha, hfx, hfy, hb]
-      simp
-    · exact WalkupE_clink hc
-  have hm' : Mem2 (z :: p2) t (G.node x) := by
-    rcases mem2_cons_iff.mp hm with ⟨h, -⟩ | h
-    · exact absurd h hty
-    · exact h
-  have hnxy : G.node x ≠ y := by
-    intro e
-    have := hm'.mem_right
-    rw [e] at this
-    rcases List.mem_cons.mp this with h | h
-    · exact hyz h
-    · exact hyp2 h
-  obtain ⟨q, hq⟩ := G.exists_moebiusPath_of_lift (W := G.WalkupE y) Subtype.val
-    Subtype.val_injective y (fun a h => ⟨⟨a, h⟩, rfl⟩) havy hndxz hchxz hcl ⟨t, hty⟩
-    (by rw [WalkupE_node_val, hnt, ite_ne G hLy, hLxz])
-    (fun u hu => by
-      rw [WalkupE_node_val, hu, ite_ne G hnxy]
-      exact hm')
-  exact hE y q hq
-
-variable {G} in
-/-- Step 6 of `planar_Jordan`: `node x = y`. -/
-private lemma JordanData.node_x (d : JordanData G) (hfx : G.face d.x = d.y) (hfy : G.face d.y = d.z)
-    (hty : d.t = d.y) : G.node d.x = d.y := by
-  obtain ⟨x, y, z, p2, t, L, hL, hnd, hch, hnt, hm, hE, hN, hF, hall, hxy, hxt, hxz, hxp2, hyz,
-    hyp2, hzp2, hp2, hLx, hLy, hLzz, hcxy, hcyz, hczp, hyp1, hchyzp, hchxz, hndxz, havy, hLxz⟩ := d
-  dsimp only at *
-  have hzfe_ne : ∀ {b : G.Dart}, b ∈ p2 → b ≠ z := fun hb e => hzp2 (e ▸ hb)
-  have hny : G.node y = L := by rw [← hty]; exact hnt
-  have hnx_mem' : G.node x ∈ y :: z :: p2 := by
-    rcases mem2_cons_iff.mp hm with ⟨-, h⟩ | h
-    · exact h
-    · exact List.mem_cons_of_mem _ h.mem_right
-  by_contra hnxy
-  have hcl : ∀ a b : (G.WalkupN y).Dart, ((a : G.Dart) = x ∧ (b : G.Dart) = z) ∨
-      (G.clink a b ∧ (b : G.Dart) ∈ p2) → (G.WalkupN y).clink a b := by
-    rintro a b (⟨ha, hb⟩ | ⟨hc, hb⟩)
-    · right
-      apply Subtype.ext
-      rw [WalkupN_face_val, ha, hfx, hfy, hb]
-      simp
-    · exact WalkupN_clink hc (by rw [hfy]; exact hzfe_ne hb)
-  have hny_ne : G.node y ≠ y := by rw [hny]; exact hLy
-  have hne_inv : ∀ w, w ≠ G.face y → G.node w ≠ G.edgePerm.symm y := by
-    intro w hw e
-    apply hw
-    have : G.edge (G.node w) = y := by rw [e]; exact Equiv.apply_symm_apply G.edgePerm y
-    rw [← this, G.face_edge_node]
-  obtain ⟨q, hq⟩ := G.exists_moebiusPath_of_lift (W := G.WalkupN y) Subtype.val
-    Subtype.val_injective y (fun a h => ⟨⟨a, h⟩, rfl⟩) havy hndxz hchxz hcl
-    ⟨z, Ne.symm hyz⟩
+        rw [WalkupN_face_val, ha, hfx, hfy, hb]
+        simp
+      · exact WalkupN_clink hc (by rw [hfy]; exact lift_ne G d.hnd.tail.tail.notMem hb))
+    ⟨d.z, d.hyz.symm⟩
     (by
       rw [WalkupN_node_val]
-      change Equiv.swap y (G.edgePerm.symm y) (G.node (Equiv.swap y (G.face y) z)) = _
+      change Equiv.swap d.y (G.edgePerm.symm d.y) (G.node (Equiv.swap d.y (G.face d.y) d.z)) = _
       rw [hfy, Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne hny_ne
-        (hne_inv y (by rw [hfy]; exact hyz)), hny, hLxz])
+        (hne_inv d.y (by rw [hfy]; exact d.hyz)), hny]
+      exact d.hL)
     (fun u hu => by
-      rw [WalkupN_node_val, hu, hfy, Equiv.swap_apply_of_ne_of_ne hxy hxz,
-        Equiv.swap_apply_of_ne_of_ne hnxy (hne_inv x (by rw [hfy]; exact hxz))]
-      refine mem2_head_of_mem ?_
-      rcases List.mem_cons.mp hnx_mem' with h | h
-      · exact absurd h hnxy
-      · exact h)
-  exact hN y q hq
+      rw [WalkupN_node_val, hu, hfy, Equiv.swap_apply_of_ne_of_ne d.hxy d.hxz,
+        Equiv.swap_apply_of_ne_of_ne hnxy (hne_inv d.x (by rw [hfy]; exact d.hxz))]
+      exact mem2_head_of_mem (List.mem_of_ne_of_mem hnxy d.hm.mem_right))
+  exact d.hN d.y q hq
 
-variable {G} in
-/-- Steps 7-9 of `planar_Jordan`: the three-dart case has genus one, and otherwise Walkup
-transforms at `z` give a smaller counterexample. -/
-private lemma JordanData.false (d : JordanData G) (hpl : G.Planar) (hfx : G.face d.x = d.y)
+/-- Steps 7-9 of `planar_Jordan`: a planar counterexample `d` with `face x = y`, `face y = z`,
+`t = y` and `node x = y` is impossible, by genus in the three-dart case or by deleting `z`. -/
+private lemma false (d : JordanData G) (hpl : G.Planar) (hfx : G.face d.x = d.y)
     (hfy : G.face d.y = d.z) (hty : d.t = d.y) (hnx : G.node d.x = d.y) : False := by
-  obtain ⟨x, y, z, p2, t, L, hL, hnd, hch, hnt, hm, hE, hN, hF, hall, hxy, hxt, hxz, hxp2, hyz,
-    hyp2, hzp2, hp2, hLx, hLy, hLzz, hcxy, hcyz, hczp, hyp1, hchyzp, hchxz, hndxz, havy, hLxz⟩ := d
-  dsimp only at *
-  have hzfe_ne : ∀ {b : G.Dart}, b ∈ p2 → b ≠ z := fun hb e => hzp2 (e ▸ hb)
-  have hny : G.node y = L := by rw [← hty]; exact hnt
+  have hny : G.node d.y = d.L := by rw [← hty]; exact d.hnt
   -- 7. the three-dart case
-  rcases p2 with _ | ⟨t2, p3⟩
-  · have hLz : L = z := by simp [hL]
-    refine G.not_planar_three (fun w => ?_) hxy hxz hyz hfx hfy hnx (hny.trans hLz) hpl
-    simpa using hall w
-  have hnd' := hnd
-  simp only [List.nodup_cons, List.mem_cons, not_or] at hnd'
-  obtain ⟨-, ⟨-, hyt2, hyp3⟩, ⟨hzt2, hzp3⟩, ht2p3, hp3⟩ := hnd'
-  have hLt : L ∈ t2 :: p3 := by
-    rw [hL, List.getLast_cons_cons, List.getLast_cons_cons, List.getLast_cons_cons]
-    exact List.getLast_mem _
-  have hLz : L ≠ z := fun e => by
-    rw [e] at hLt
-    rcases List.mem_cons.mp hLt with h | h
-    · exact hzt2 h
-    · exact hzp3 h
-  have hnyz : G.node y ≠ z := by rw [hny]; exact hLz
-  have hLxy : L = (x :: y :: t2 :: p3).getLast (List.cons_ne_nil _ _) := by
-    rw [hL]
-    simp only [List.getLast_cons_cons]
-  rw [List.isChain_cons_cons] at hczp
-  obtain ⟨hczt, hctp⟩ := hczp
-  have havz : ∀ a ∈ x :: y :: t2 :: p3, a ≠ z := by
+  rcases hp : d.p2 with _ | ⟨t2, p3⟩
+  · have hLz : d.L = d.z := by simp [d.hL, hp]
+    refine G.not_planar_three (fun w => ?_) d.hxy d.hxz d.hyz hfx hfy hnx (hny.trans hLz) hpl
+    simpa [hp] using d.hall w
+  have hnd := d.hnd
+  have hL := d.hL
+  have hczp : List.IsChain G.clink (d.z :: d.p2) := d.hchyzp.tail
+  rw [hp] at hnd hL hczp
+  obtain ⟨hczt, hctp⟩ := List.isChain_cons_cons.mp hczp
+  have hndxy : (d.x :: d.y :: t2 :: p3).Nodup :=
+    hnd.sublist (((List.sublist_cons_self d.z _).cons_cons d.y).cons_cons d.x)
+  have hz : d.z ∉ t2 :: p3 := hnd.tail.tail.notMem
+  have havz : ∀ a ∈ d.x :: d.y :: t2 :: p3, a ≠ d.z := by
     intro a ha e
-    subst e
-    simp only [List.mem_cons] at ha
-    rcases ha with h | h | h | h
-    · exact hxz h.symm
-    · exact hyz h.symm
-    · exact hzt2 h
-    · exact hzp3 h
-  have hndxy : (x :: y :: t2 :: p3).Nodup := by
-    simp only [List.nodup_cons, List.mem_cons, not_or]
-    refine ⟨⟨hxy, ?_, ?_⟩, ⟨hyt2, hyp3⟩, ht2p3, hp3⟩
-    · intro e
-      rw [List.nodup_cons] at hnd
-      exact hnd.1 (by simp [e])
-    · intro e
-      rw [List.nodup_cons] at hnd
-      exact hnd.1 (by simp [e])
-  have hmy : ∀ u : G.Dart, u = y → Mem2 (y :: t2 :: p3) y u := fun u hu =>
-    mem2_head_of_mem (by rw [hu]; exact List.mem_cons_self)
+    subst a
+    exact hz (List.mem_of_ne_of_mem d.hyz.symm (List.mem_of_ne_of_mem d.hxz.symm ha))
+  have hnyz : G.node d.y ≠ d.z := by
+    rw [hny, hL, List.getLast_cons_cons, List.getLast_cons_cons, List.getLast_cons_cons]
+    exact lift_ne G hz (List.getLast_mem _)
+  have hch : List.IsChain (fun a b => (G.clink a b ∧ b ≠ t2) ∨ (a = d.y ∧ b = t2))
+      (d.x :: d.y :: t2 :: p3) := by
+    rw [List.isChain_cons_cons, List.isChain_cons_cons]
+    have hyt2 : d.y ≠ t2 := fun e => hndxy.tail.notMem (e ▸ List.mem_cons_self)
+    refine ⟨Or.inl ⟨Or.inr hfx, hyt2⟩, Or.inr ⟨rfl, rfl⟩, ?_⟩
+    exact (isChain_mem_tail t2 p3 hctp).imp fun _ _ h =>
+      Or.inl ⟨h.1, lift_ne G hndxy.tail.tail.notMem h.2⟩
+  -- The edge and face transforms have the same node permutation.
+  have hlast : ((G.WalkupE d.z).node ⟨d.y, d.hyz⟩ : G.Dart) =
+      (d.x :: d.y :: t2 :: p3).getLast (List.cons_ne_nil _ _) := by
+    rw [WalkupE_node_val, ite_ne G hnyz, hny, hL]
+    rfl
+  have hm : ∀ u : (G.WalkupE d.z).Dart, (u : G.Dart) = d.x →
+      Mem2 (d.y :: t2 :: p3) d.y ((G.WalkupE d.z).node u : G.Dart) := by
+    intro u hu
+    rw [WalkupE_node_val, hu, hnx, ite_ne G d.hyz]
+    exact mem2_head_of_mem List.mem_cons_self
   -- 8. `node t2 = z`
-  have hnt2 : z = G.node t2 := by
+  have hnt2 : d.z = G.node t2 := by
     rcases hczt with h | hfz
     · exact h
     exfalso
-    have hcl : ∀ a b : (G.WalkupE z).Dart, (G.clink a b ∨ ((a : G.Dart) = y ∧
-        (b : G.Dart) = t2)) → (G.WalkupE z).clink a b := by
-      rintro a b (hc | ⟨ha, hb⟩)
-      · exact WalkupE_clink hc
-      · right
-        apply Subtype.ext
-        rw [WalkupE_face_val, ha, hfy, hfz, hb]
-        simp
-    have hch8 : List.IsChain (fun a b => G.clink a b ∨ (a = y ∧ b = t2))
-        (x :: y :: t2 :: p3) := by
-      rw [List.isChain_cons_cons, List.isChain_cons_cons]
-      exact ⟨Or.inl (Or.inr hfx), Or.inr ⟨rfl, rfl⟩, hctp.imp fun u v h => Or.inl h⟩
-    obtain ⟨q, hq⟩ := G.exists_moebiusPath_of_lift (W := G.WalkupE z) Subtype.val
-      Subtype.val_injective z (fun a h => ⟨⟨a, h⟩, rfl⟩) havz hndxy hch8 hcl ⟨y, hyz⟩
-      (by rw [WalkupE_node_val, ite_ne G hnyz, hny, hLxy])
-      (fun u hu => by
-        rw [WalkupE_node_val, hu, hnx, ite_ne G hyz]
-        exact hmy y rfl)
-    exact hE z q hq
+    obtain ⟨q, hq⟩ := G.exists_moebiusPath_of_lift (W := G.WalkupE d.z) Subtype.val
+      (@Subtype.ext _ _) d.z (fun a h => ⟨⟨a, h⟩, rfl⟩) havz hndxy hch
+      (by
+        rintro a b (⟨hc, -⟩ | ⟨ha, hb⟩)
+        · exact WalkupE_clink hc
+        · right
+          apply Subtype.ext
+          rw [WalkupE_face_val, ha, hfy, hfz, hb]
+          simp)
+      ⟨d.y, d.hyz⟩ hlast hm
+    exact d.hE d.z q hq
   -- 9. the final contradiction
-  have hfez : G.face (G.edge z) = t2 := by rw [hnt2, G.face_edge_node]
-  have hnsz : G.nodePerm.symm z = t2 := by
-    rw [Equiv.symm_apply_eq]
-    exact hnt2
-  have hcl : ∀ a b : (G.WalkupF z).Dart, ((G.clink a b ∧ (b : G.Dart) ≠ G.face (G.edge z)) ∨
-      ((a : G.Dart) = y ∧ (b : G.Dart) = t2)) → (G.WalkupF z).clink a b := by
-    rintro a b (⟨hc, hb⟩ | ⟨ha, hb⟩)
-    · exact WalkupF_clink hc hb
-    · right
-      apply Subtype.ext
-      have hye : (a : G.Dart) ≠ G.edge z := by
-        intro e
-        rw [ha] at e
-        rw [← e, hfy] at hfez
-        exact hzt2 hfez
-      rw [WalkupF_face_val, Equiv.swap_apply_of_ne_of_ne a.2 hye, ha, hfy,
-        Equiv.swap_apply_left, hnsz, hb]
-  have hch9 : List.IsChain (fun a b => (G.clink a b ∧ b ≠ G.face (G.edge z)) ∨
-      (a = y ∧ b = t2)) (x :: y :: t2 :: p3) := by
-    rw [List.isChain_cons_cons, List.isChain_cons_cons]
-    refine ⟨Or.inl ⟨Or.inr hfx, by rw [hfez]; exact hyt2⟩, Or.inr ⟨rfl, rfl⟩, ?_⟩
-    exact (isChain_mem_tail t2 p3 hctp).imp fun u v h =>
-      Or.inl ⟨h.1, by rw [hfez]; exact fun e => ht2p3 (e ▸ h.2)⟩
-  obtain ⟨q, hq⟩ := G.exists_moebiusPath_of_lift (W := G.WalkupF z) Subtype.val
-    Subtype.val_injective z (fun a h => ⟨⟨a, h⟩, rfl⟩) havz hndxy hch9 hcl ⟨y, hyz⟩
-    (by rw [WalkupF_node_val, ite_ne G hnyz, hny, hLxy])
-    (fun u hu => by
-      rw [WalkupF_node_val, hu, hnx, ite_ne G hyz]
-      exact hmy y rfl)
-  exact hF z q hq
+  have hfez : G.face (G.edge d.z) = t2 := by rw [hnt2, G.face_edge_node]
+  obtain ⟨q, hq⟩ := G.exists_moebiusPath_of_lift (W := G.WalkupF d.z) Subtype.val
+    (@Subtype.ext _ _) d.z (fun a h => ⟨⟨a, h⟩, rfl⟩) havz hndxy hch
+    (by
+      rintro a b (⟨hc, hb⟩ | ⟨ha, hb⟩)
+      · exact WalkupF_clink hc (by rw [hfez]; exact hb)
+      · exact WalkupF_clink_of_face_node (by rw [ha, hfy]) (by rw [hb, ← hnt2]))
+    ⟨d.y, d.hyz⟩ hlast hm
+  exact d.hF d.z q hq
+
+end JordanData
 
 /-- One step of Gonthier's induction: a planar hypermap all of whose smaller planar hypermaps
 have the Jordan property has it too. -/
@@ -673,46 +596,13 @@ private lemma jordan_step (IH : ∀ H : Hypermap, Fintype.card H.Dart < Fintype.
         exact hxy (G.node_injective (hny.trans this.symm))
       · exact absurd h.mem_left (by simp)
     | cons z p2 => exact ⟨z, p2, rfl⟩
-  have hnd' := hnd
-  simp only [List.nodup_cons, List.mem_cons, not_or] at hnd'
-  obtain ⟨⟨-, hxz, hxp2⟩, ⟨hyz, hyp2⟩, hzp2, hp2⟩ := hnd'
-  have hLzp : L ∈ z :: p2 := by
+  have hxz : x ≠ z := fun e => hxp (by simp [e])
+  have hyz : y ≠ z := fun e => hnd.tail.notMem (e ▸ List.mem_cons_self)
+  have hLy : L ≠ y := by
     rw [hL, List.getLast_cons_cons, List.getLast_cons_cons]
-    exact List.getLast_mem _
-  have hLy : L ≠ y := fun e => by
-    rw [e] at hLzp
-    rcases List.mem_cons.mp hLzp with h | h
-    · exact hyz h
-    · exact hyp2 h
-  have hLzz : L = (z :: p2).getLast (List.cons_ne_nil z p2) := by
-    rw [hL, List.getLast_cons_cons, List.getLast_cons_cons]
-  have hch' := hch
-  rw [List.isChain_cons_cons, List.isChain_cons_cons] at hch'
-  obtain ⟨hcxy, hcyz, hczp⟩ := hch'
-  have hyp1 : x ∉ y :: z :: p2 := hxp
-  have hchyzp : List.IsChain G.clink (y :: z :: p2) := hch.tail
-  have hzfe_ne : ∀ {b : G.Dart}, b ∈ p2 → b ≠ z := fun hb e => hzp2 (e ▸ hb)
-  -- the chain `x :: z :: p2` for the lifts that skip `y`
-  have hchxz : List.IsChain (fun a b => (a = x ∧ b = z) ∨ (G.clink a b ∧ b ∈ p2))
-      (x :: z :: p2) := by
-    rw [List.isChain_cons_cons]
-    exact ⟨Or.inl ⟨rfl, rfl⟩, (isChain_mem_tail z p2 hczp).imp fun u v h => Or.inr h⟩
-  have hndxz : (x :: z :: p2).Nodup := by
-    simp only [List.nodup_cons, List.mem_cons, not_or]
-    exact ⟨⟨hxz, hxp2⟩, hzp2, hp2⟩
-  have havy : ∀ a ∈ x :: z :: p2, a ≠ y := by
-    intro a ha e
-    subst e
-    simp only [List.mem_cons] at ha
-    rcases ha with h | h | h
-    · exact hxy h.symm
-    · exact hyz h
-    · exact hyp2 h
-  have hLxz : L = (x :: z :: p2).getLast (List.cons_ne_nil _ _) := by
-    rw [hLzz, List.getLast_cons_cons]
-  let d : JordanData G := ⟨x, y, z, p2, t, L, hL, hnd, hch, hnt, hm, hE, hN, hF, hall, hxy, hxt,
-    hxz, hxp2, hyz, hyp2, hzp2, hp2, hLx, hLy, hLzz, hcxy, hcyz, hczp, hyp1, hchyzp, hchxz, hndxz,
-    havy, hLxz⟩
+    exact lift_ne G hnd.tail.notMem (List.getLast_mem _)
+  let d : JordanData G := ⟨x, y, z, p2, t, L, hL, hnd, hnt, hm, hE, hN, hF, hall, hxy, hxt,
+    hxz, hyz, hLx, hLy, hch.rel, hch.tail⟩
   have hfx := d.face_x
   have hfy := d.face_y hfx
   have hty := d.t_eq hfx hfy
