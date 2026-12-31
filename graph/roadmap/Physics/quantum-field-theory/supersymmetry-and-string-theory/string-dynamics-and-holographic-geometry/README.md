@@ -12,7 +12,7 @@ Classical string actions and boundary conditions, the Virasoro algebra and the n
 - [Virasoro representation on the open-string Fock space](open-string-virasoro-representation.md)
 - [Physical, spurious and null open-string states](open-string-physical-states.md)
 - [The level of a physical open-string state](level-of-a-physical-open-string-state.md)
-- [Del Giudice–Di Vecchia–Fubini operators](ddf-operators.md)
+- [Del Giudice–Di Vecchia–Fubini operators on the covariant Fock spaces](ddf-operators-on-the-covariant-fock-spaces.md)
 - [Spurious vectors and a null direction split the open-string Fock space](light-cone-splitting-of-the-open-string-fock-space.md)
 - [Transverse vectors of a null direction in the open-string Fock space](transverse-vectors-of-a-null-direction.md)
 - [Spurious vectors of weight one at central charge 26](spurious-vectors-of-weight-one-at-central-charge-26.md)

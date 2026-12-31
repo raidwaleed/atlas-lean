@@ -26,7 +26,7 @@ This is a consistency condition within the bosonic string model. The [subcritica
 
 ## Related results
 
-- [Del Giudice–Di Vecchia–Fubini operators](ddf-operators.md): another construction of transverse states
+- [Del Giudice–Di Vecchia–Fubini operators on the covariant Fock spaces](ddf-operators-on-the-covariant-fock-spaces.md): another construction of transverse states
 
 ## Expansion
 
