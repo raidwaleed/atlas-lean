@@ -79,7 +79,6 @@ Sorting-based construction of the bidirected de Bruijn graph used for double-str
 - [Unique anchors in a window](has-repeated-tmer-window-little-o.md)
 - [Order on `t`-mers from a permutation](random-order.md)
 - [Density of a uniformly drawn scheme](has-random-density.md)
-- [Closed form for the density of the random mod-minimizer](random-mod-minimizer-density.md)
 - [The random mod-minimizer approaches density `1 / w`](random-mod-minimizer-density-tendsto.md)
 - [Mature, nascent and ambiguous classes of compatible reads](read-class-spec.md)
 - [The total RNA count counts the reads compatible with the gene](combined-count-total.md)

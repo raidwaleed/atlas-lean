@@ -6,6 +6,11 @@ size `σ ≥ 2`, `ε > 0` and a fixed `w ≥ 1`, let `k n`, `t n` satisfy `t n �
 If `d n` is the density of the random mod-minimizer with parameters `w`, `k n`, `t n`, then
 `d n → 1 / w`.
 
+## Related topics
+
+- [Closed form for the density of the random mod-minimizer](de-bruijn-graphs-and-k-mer-indexes/mod-minimizer-sampling/random-mod-minimizer-density.md)
+- [The density is at least `1 / w`](../../string-indexes-sketches-and-sequence-complexity/fracminhash-sketching/one-div-le.md), for every sampling scheme
+
 ## Sources
 
 - R. Groot Koerkamp, D. Liu, G. E. Pibiri, "The open-closed mod-minimizer algorithm", *Algorithms for Molecular Biology* 20 (2025) 4, Section "The large-k case: the extended mod-minimizer", Theorem 2 (limit for fixed `w` and `k → ∞`). https://doi.org/10.1186/s13015-025-00270-0
