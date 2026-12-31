@@ -15,7 +15,7 @@ Total disconnectedness means that no connected subset has more than one point.
 - [Clean commutative ring](clean-decomposition.md)
 - [Gelfand ring](gelfand.md)
 - [Every maximal ideal of a commutative ring is prime](../ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal-is-prime.md)
-- [Prime spectrum and residue fields of a ring](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/prime-spectrum-of-a-ring.md), for the Zariski topology on the prime spectrum.
+- The [Zariski topology on the prime spectrum](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/prime-spectrum-of-a-ring.md) has the zero loci as its closed sets, as in §1 of *Reading route: core graduate commutative algebra*.
 - [Subspace topology](../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Connected space](../../../Topology/general-topology/connectedness/connected-space.md)
 - [Total disconnectedness of a set](../../../Topology/general-topology/connectedness/totally-disconnected-sets/connected-pieces-contain-at-most-one-point.md), here the whole maximal spectrum.
