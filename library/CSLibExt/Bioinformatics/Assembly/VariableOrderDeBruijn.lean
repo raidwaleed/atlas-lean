@@ -224,49 +224,23 @@ instance (M : List (List α × α)) (u : List α) : Decidable (HasSources M u) :
 /-! ### Words and suffixes -/
 
 omit [LinearOrder α] in
-private theorem rtake_eq_of_suffix {u l : List α} (h : u <:+ l) : l.rtake u.length = u := by
-  rw [List.rtake]
-  exact (List.suffix_iff_eq_drop.mp h).symm
+private theorem rtake_eq_iff_suffix {u l : List α} : l.rtake u.length = u ↔ u <:+ l :=
+  eq_comm.trans List.suffix_iff_eq_drop.symm
 
 omit [LinearOrder α] in
 private theorem rtake_suffix (l : List α) (k : ℕ) : l.rtake k <:+ l :=
   List.drop_suffix _ _
 
 omit [LinearOrder α] in
-private theorem length_rtake' (l : List α) (k : ℕ) : (l.rtake k).length = min k l.length := by
-  rw [List.rtake, List.length_drop]
-  omega
-
-omit [LinearOrder α] in
-private theorem eq_of_suffix_of_suffix {a b l : List α} (ha : a <:+ l) (hb : b <:+ l)
-    (h : a.length = b.length) : a = b :=
-  (List.suffix_of_suffix_length_le ha hb h.le).eq_of_length h
-
-omit [LinearOrder α] in
 private theorem rtake_rtake {l : List α} {k m : ℕ} (h : k ≤ m) :
-    (l.rtake m).rtake k = l.rtake k :=
-  eq_of_suffix_of_suffix ((rtake_suffix _ _).trans (rtake_suffix _ _)) (rtake_suffix _ _)
-    (by simp only [length_rtake']; omega)
+    (l.rtake m).rtake k = l.rtake k := by
+  simp only [List.rtake_eq_reverse_take_reverse, List.reverse_reverse, List.take_take,
+    Nat.min_eq_left h]
 
 omit [LinearOrder α] in
-private theorem rtake_append_of_le {l₁ l₂ : List α} {k : ℕ} (h : k ≤ l₂.length) :
-    (l₁ ++ l₂).rtake k = l₂.rtake k :=
-  eq_of_suffix_of_suffix (rtake_suffix _ _) ((rtake_suffix _ _).trans (List.suffix_append _ _))
-    (by simp only [length_rtake', List.length_append]; omega)
-
-omit [LinearOrder α] in
-private theorem suffix_of_concat {m l : List α} {a b : α} (h : m ++ [a] <:+ l ++ [b]) :
-    m <:+ l := by
-  rw [← List.reverse_prefix] at h ⊢
-  simp only [List.reverse_append, List.reverse_singleton, List.singleton_append] at h
-  exact (List.cons_prefix_cons.mp h).2
-
-omit [LinearOrder α] in
-private theorem rtake_length_of_length {l : List α} {K : ℕ} (h : l.length = K + 1) :
-    l.rtake K = l.drop 1 := by
-  rw [List.rtake, h]
-  congr 1
-  omega
+private theorem rtake_of_suffix_of_le {u l : List α} (hu : u <:+ l) {k : ℕ} (hk : k ≤ u.length) :
+    l.rtake k = u.rtake k := by
+  rw [← rtake_rtake (l := l) hk, rtake_eq_iff_suffix.mpr hu]
 
 /-! ### Nodes are intervals of the matrix -/
 
@@ -365,7 +339,7 @@ graphs*, arXiv:1411.2718 (2014), Section 4. -/
 theorem shorter_eq_of_mem_longer {M : List (List α × α)} {u x : List α} {k : ℕ}
     (hx : x ∈ longer M u k) : shorter x u.length = u := by
   simp only [longer, Finset.mem_filter] at hx
-  exact rtake_eq_of_suffix hx.2
+  exact rtake_eq_iff_suffix.mpr hx.2
 
 /-- **The first-row choice satisfies the `maxlen` specification.** For every matrix `M`, the
 function `firstMaxlen M` is a `maxlen` choice function for `M` (`IsMaxlenFn`).
@@ -388,13 +362,9 @@ theorem isMaxlenFn_firstMaxlen (M : List (List α × α)) : IsMaxlenFn M (firstM
 /-! ### The reduction of the navigation primitives -/
 
 private theorem mem_backward {M : List (List α × α)} {u y : List α} :
-    y ∈ backward M u ↔ ∃ r ∈ M, (r.1 ++ [r.2]).rtake u.length = u ∧ r.1.rtake u.length = y := by
-  simp only [backward, List.mem_toFinset, List.mem_map, List.mem_filter, decide_eq_true_eq]
-  constructor
-  · rintro ⟨r, ⟨hr, h1⟩, h2⟩
-    exact ⟨r, hr, h1, h2⟩
-  · rintro ⟨r, hr, h1, h2⟩
-    exact ⟨r, ⟨hr, h1⟩, h2⟩
+    y ∈ backward M u ↔ ∃ r ∈ M, u <:+ r.1 ++ [r.2] ∧ r.1.rtake u.length = y := by
+  simp only [backward, List.mem_toFinset, List.mem_map, List.mem_filter, decide_eq_true_eq,
+    rtake_eq_iff_suffix, and_assoc]
 
 private theorem mem_longer {M : List (List α × α)} {u x : List α} {k : ℕ} :
     x ∈ longer M u k ↔ (∃ r ∈ M, r.1.rtake k = x) ∧ u <:+ x := by
@@ -425,27 +395,16 @@ theorem forward_eq_bind_maxlen {K : ℕ} {M : List (List α × α)} (hM : IsBOSS
     · rfl
   · obtain ⟨huβ, r, hr, rfl, hra⟩ := (hmx u (some a)).1 β (Option.mem_def.mpr h)
     have hra' : r.2 = a := hra a rfl
-    have hlen : r.1.length = K := hM.length_label r hr
     obtain ⟨s, hs, hsβ⟩ := ha r hr hra'
-    have htK : (r.1 ++ [a]).rtake r.1.length = s.1 := by
-      rw [hsβ, rtake_length_of_length (by simp)]
-    have hfβ : forward M r.1 a = some ((r.1 ++ [a]).rtake r.1.length) := by
-      have hc : HasEdge M r.1 a ∧ IsNode M ((r.1 ++ [a]).rtake r.1.length) :=
-        ⟨⟨r, hr, List.suffix_refl _, hra'⟩, ⟨s, hs, by rw [htK]⟩⟩
-      simp only [forward]
-      exact ite_eq_left_iff.mpr fun h => absurd hc h
-    obtain ⟨γ, hγ⟩ := huβ
-    have key : ((r.1 ++ [a]).rtake r.1.length).rtake u.length = (u ++ [a]).rtake u.length := by
-      rw [rtake_rtake (by omega), ← hγ, List.append_assoc,
-        rtake_append_of_le (by simp)]
-    have hfu : forward M u a = some ((u ++ [a]).rtake u.length) := by
-      have hc : HasEdge M u a ∧ IsNode M ((u ++ [a]).rtake u.length) := by
-        refine ⟨⟨r, hr, ⟨γ, hγ⟩, hra'⟩, ⟨s, hs, ?_⟩⟩
-        rw [← key, ← htK]
-        exact rtake_suffix _ _
-      simp only [forward]
-      exact ite_eq_left_iff.mpr fun h => absurd hc h
-    rw [hfu, Option.bind_some, hfβ, Option.map_some, shorter, key]
+    have htarget : s.1 <:+ r.1 ++ [a] := hsβ.symm ▸ List.drop_suffix 1 _
+    have step {v : List α} (hv : v <:+ r.1) (hvK : v.length ≤ K) :
+        forward M v a = some (s.1.rtake v.length) := by
+      have hvs : (v ++ [a]).rtake v.length = s.1.rtake v.length := by
+        rw [← rtake_of_suffix_of_le (List.suffix_append_self_iff.mpr hv) (by simp),
+          rtake_of_suffix_of_le htarget (by rwa [hM.length_label s hs])]
+      rw [forward, hvs, ite_eq_left ⟨⟨r, hr, hv, hra'⟩, s, hs, rtake_suffix _ _⟩]
+    rw [step huβ hk, Option.bind_some, step (List.suffix_refl _) (hM.length_label r hr).le,
+      Option.map_some, shorter, rtake_rtake huβ.length_le]
 
 omit [LinearOrder α] in
 /-- **`lastchar` at a lower order through `maxlen`.** Let `u` be a nonempty word labelling a node
@@ -484,73 +443,44 @@ theorem backward_eq_image_maxlen {K : ℕ} {M : List (List α × α)} (hM : IsBO
   constructor
   · intro hy
     obtain ⟨r, hr, hru, rfl⟩ := mem_backward.mp hy
-    have hlen : r.1.length = K := hM.length_label r hr
-    have hu0 : 0 < u.length := List.length_pos_iff.mpr hne
-    -- the last letter of `u` is the last character of `r`
     have hlast : u.getLast hne = r.2 := by
-      have h1 : (r.1 ++ [r.2]).rtake u.length =
-          r.1.rtake (u.length - 1) ++ [r.2] := by
-        have := List.rtake_concat_succ r.1 (u.length - 1) r.2
-        rwa [Nat.sub_add_cancel hu0] at this
-      have hu' : u = r.1.rtake (u.length - 1) ++ [r.2] := hru.symm.trans h1
-      rw [List.getLast_congr hne (by simp) hu', List.getLast_append_singleton]
+      rw [hru.getLast hne, List.getLast_append_singleton]
     obtain ⟨s, hsM, hsr⟩ := ha r hr hlast.symm
-    have hsK : s.1 = (r.1 ++ [r.2]).rtake K := by
-      rw [rtake_length_of_length (by simp [hlen]), hsr, hlast]
-    set w := (r.1 ++ [r.2]).rtake (u.length + 1) with hw
-    have hws : w <:+ s.1 := by
-      rw [hsK, hw, ← rtake_rtake (show u.length + 1 ≤ K by omega)]
-      exact rtake_suffix _ _
+    have htarget : s.1 <:+ r.1 ++ [r.2] := by
+      rw [hsr, hlast]
+      exact List.drop_suffix _ _
+    let w := s.1.rtake (u.length + 1)
+    have hw : w = (r.1 ++ [r.2]).rtake (u.length + 1) :=
+      (rtake_of_suffix_of_le htarget (by rwa [hM.length_label s hsM])).symm
     have huw : u <:+ w := by
-      have : w.rtake u.length = u := by
-        rw [hw, rtake_rtake (by omega), hru]
-      rw [← this]
-      exact rtake_suffix _ _
-    have hwl : w ∈ longer M u (u.length + 1) := by
-      refine mem_longer.mpr ⟨⟨s, hsM, ?_⟩, huw⟩
-      have hsl : s.1.length = K := hM.length_label s hsM
-      rw [← rtake_eq_of_suffix hws]
-      congr 1
-      simp only [hw, length_rtake', List.length_append, List.length_singleton, hlen]
-      omega
+      rw [← rtake_eq_iff_suffix, hw, rtake_rtake (Nat.le_succ _)]
+      exact rtake_eq_iff_suffix.mpr hru
+    have hwl : w ∈ longer M u (u.length + 1) := mem_longer.mpr ⟨⟨s, hsM, rfl⟩, huw⟩
     rcases hmxw : mx w none with _ | β
-    · exact absurd ⟨hws, s, hsM, rfl, fun b hb => by simp at hb⟩ ((hmx w none).2 hmxw s.1)
+    · exact absurd ⟨rtake_suffix _ _, s, hsM, rfl, fun b hb => by simp at hb⟩
+        ((hmx w none).2 hmxw s.1)
     · obtain ⟨hwβ, r', hr', rfl, -⟩ := (hmx w none).1 β (Option.mem_def.mpr hmxw)
       obtain ⟨t, htM, htr⟩ := hs r' hr' (huw.trans hwβ)
-      have hr'len : r'.1.length = K := hM.length_label r' hr'
-      have htlen : t.1.length = K := hM.length_label t htM
-      refine ⟨t.1, ⟨w, hwl, ?_⟩, ?_⟩
+      have ht : r'.1 <:+ t.1 ++ [t.2] := htr ▸ List.drop_suffix 1 _
+      refine ⟨t.1.rtake r'.1.length, ⟨w, hwl, ?_⟩, ?_⟩
       · rw [hmxw, Option.map_some, Option.getD_some]
-        refine mem_backward.mpr ⟨t, htM, ?_, ?_⟩
-        · rw [hr'len, rtake_length_of_length (by simp [htlen]), htr]
-        · rw [hr'len, ← htlen, rtake_eq_of_suffix (List.suffix_refl _)]
-      · -- `t.1 ++ [t.2]` ends with `w = r.1.rtake u.length ++ [r.2]`
-        have hw' : w = r.1.rtake u.length ++ [r.2] := by
-          rw [hw, List.rtake_concat_succ]
-        have htw : r.1.rtake u.length ++ [r.2] <:+ t.1 ++ [t.2] := by
-          rw [← hw']
-          refine hwβ.trans ?_
-          rw [← htr]
-          exact List.drop_suffix _ _
-        have hsuf := suffix_of_concat htw
-        have hl : (r.1.rtake u.length).length = u.length := by
-          rw [length_rtake']
+        exact mem_backward.mpr ⟨t, htM, ht, rfl⟩
+      · -- Both extended rows end in the same word of length `u.length + 1`.
+        have hwlen : w.length = u.length + 1 := by
+          simp only [w, List.rtake, List.length_drop, hM.length_label s hsM]
           omega
-        have h2 := rtake_eq_of_suffix hsuf
-        rw [hl] at h2
-        exact h2
+        have htw := rtake_eq_iff_suffix.mpr (hwβ.trans ht)
+        rw [hwlen, hw] at htw
+        rw [shorter, rtake_rtake (huw.trans hwβ).length_le]
+        simpa only [List.rtake_concat_succ, List.dropLast_concat] using congrArg List.dropLast htw
   · rintro ⟨x, ⟨w, hwl, hx⟩, rfl⟩
     obtain ⟨-, huw⟩ := mem_longer.mp hwl
     rcases hmxw : mx w none with _ | β
     · simp [hmxw] at hx
     · rw [hmxw, Option.map_some, Option.getD_some] at hx
-      obtain ⟨hwβ, r', hr', rfl, -⟩ := (hmx w none).1 β (Option.mem_def.mpr hmxw)
+      have huβ := huw.trans ((hmx w none).1 β (Option.mem_def.mpr hmxw)).1
       obtain ⟨t, htM, htr, rfl⟩ := mem_backward.mp hx
-      have hr'len : r'.1.length = K := hM.length_label r' hr'
-      refine mem_backward.mpr ⟨t, htM, ?_, ?_⟩
-      · refine rtake_eq_of_suffix ?_
-        exact huw.trans (hwβ.trans (htr ▸ rtake_suffix _ _))
-      · rw [shorter, rtake_rtake (by omega)]
+      exact mem_backward.mpr ⟨t, htM, huβ.trans htr, (rtake_rtake huβ.length_le).symm⟩
 
 /-- **Variable-order navigation by suffix truncation.** Let `M` be a BOSS matrix of order `K`, let
 `u` be a nonempty word of length less than `K` labelling a node of `M`, and let `mx` be a `maxlen`
