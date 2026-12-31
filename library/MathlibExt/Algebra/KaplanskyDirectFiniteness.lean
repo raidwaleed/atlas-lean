@@ -9,6 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.MonoidAlgebra.Defs
+public import Mathlib.Algebra.Algebra.Defs
+public import Mathlib.Algebra.CharP.Defs
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 import MathlibExt.GroupTheory.FreeGroupHyperbolic
 import MathlibExt.GroupTheory.PrimeOrderSubgroups.Projection
 import Mathlib.Algebra.Field.ULift
@@ -46,6 +51,8 @@ of all permutations of an infinite set.
   lines through the origin belong to the `l + 1` directions, and the points of one block share the
   corresponding lines. Closed chains of blocks are long, so small cancellation in a semidirect
   product of a free group with a finite group shows that all these copies embed in one group `N`.
+  `MathlibExt.Algebra.KaplanskyDirectFinitenessWanted.exists_plane_copies_orthogonal` states what
+  the design and the embedding give, which `MathlibExt.Algebra.GottschalkSurjunctivity` uses too.
 * The group algebra. The sum over the points of the products of the interpolation functions, times
   the sums over the copies of the plane, is the identity matrix, whose rows and columns belong to
   the holes. Let `Z` be the product of the integers modulo `l` with the functions from the holes to
@@ -1555,7 +1562,7 @@ private theorem design_aux {k : Type} [Field k] [Fintype k] [CharP k 2] {M m l j
 open Classical in
 /-- Points, blocks and vectors such that closed chains are long, with one relation for every
 block, the identity as a sum over all points, and few points compared with the dimension. -/
-private theorem design (n₀ : ℕ) : ∃ (k : Type) (_ : Field k) (_ : CharP k 2)
+private theorem design (n₀ : ℕ) : ∃ (k : Type) (_ : Field k) (_ : Finite k) (_ : CharP k 2)
     (l : ℕ) (_ : Fact l.Prime) (V F O : Type) (_ : Fintype V) (_ : Fintype O)
     (β : V × Option (ZMod l) → F) (x : V → O → k), Odd l ∧
     (∀ v ν, Ch β v v ν → NB ν → ν ≠ [] → n₀ < ν.length) ∧
@@ -1590,8 +1597,8 @@ private theorem design (n₀ : ℕ) : ∃ (k : Type) (_ : Field k) (_ : CharP k 
   have e : Option (ZMod l) ≃ Fin (j + 1) × Bool := Fintype.equivOfCardEq (by
     rw [hcardΛ, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]; omega)
   obtain ⟨V, F, O, _, _, β, x, h⟩ := design_aux hM hMn hm hq γ e hl1
-  exact ⟨k, inferInstance, inferInstance, l, inferInstance, V, F, O, inferInstance, inferInstance,
-    β, x, hodd, h⟩
+  exact ⟨k, inferInstance, inferInstance, inferInstance, l, inferInstance, V, F, O, inferInstance,
+    inferInstance, β, x, hodd, h⟩
 
 /-! ### Free actions of a finite group on an infinite set -/
 
@@ -2237,28 +2244,45 @@ private theorem fiber_sum {E F K A : Type} [Fintype E] [Field K] [Ring A] [Algeb
 
 end Plane
 
-universe u v
-
 open Classical in
-/-- Two elements of a group algebra over a field whose product is one in one order only. -/
-private theorem exists_one_sided : ∃ (K : Type) (_ : Field K) (G : Type) (_ : Group G)
-    (a b : MonoidAlgebra K G), a * b = 1 ∧ b * a ≠ 1 := by
-  obtain ⟨k, _, _, l, _, V, F, O, _, _, β, x, hl, h1, h2, h3, h4⟩ := design 505000
+/-- **Copies of the plane with orthogonal weighted sums.** There are a finite field $K$ of
+characteristic $2$, an odd prime $\ell$, a primitive $\ell$-th root of unity $\zeta$ in $K$, a group
+$N$, finite sets $V$ and $O$, injective group homomorphisms $R_v$ from the additive group
+$(\mathbb{Z}/\ell\mathbb{Z})^2$ to $N$ for $v \in V$, written multiplicatively, and elements
+$x_{v,o}$ of $K$ for $v \in V$ and $o \in O$, such that $|V| < |O| \, \ell^2$ and such that,
+for every ring $A$ which is an algebra over $K$, every monoid homomorphism $\rho \colon N \to A$
+and all $o, o' \in O$,
+$$\sum_{v \in V} x_{v,o} \, x_{v,o'} \sum_{a \in (\mathbb{Z}/\ell\mathbb{Z})^2} \rho(R_v(a)) =
+\delta_{o,o'},$$
+where $\delta_{o,o'}$ is $1$ if $o = o'$ and $0$ otherwise, and $K$ acts on $A$ by its algebra
+structure. -/
+public theorem exists_plane_copies_orthogonal : ∃ (K : Type) (_ : Field K) (_ : Finite K)
+    (_ : CharP K 2) (l : ℕ) (_ : Fact l.Prime) (ζ : K) (N : Type) (_ : Group N) (V O : Type)
+    (_ : Fintype V) (_ : Fintype O) (R : V → Multiplicative (ZMod l × ZMod l) →* N)
+    (x : V → O → K), Odd l ∧ IsPrimitiveRoot ζ l ∧ (∀ v, Function.Injective (R v)) ∧
+    (∀ (A : Type) [Ring A] [Algebra K A] (ρ : N →* A), ∀ o o',
+      ∑ v, (x v o * x v o') • ∑ a : ZMod l × ZMod l, ρ (R v (Multiplicative.ofAdd a)) =
+        if o = o' then 1 else 0) ∧
+    Fintype.card V < Fintype.card O * l ^ 2 := by
+  obtain ⟨k, _, _, _, l, _, V, F, O, _, _, β, x, hl, h1, h2, h3, h4⟩ := design 505000
   have hl0 : NeZero l := ⟨(Fact.out : l.Prime).ne_zero⟩
   obtain ⟨N, _, κ, hκ, hκ'⟩ := embedding (B := Equiv.Perm (ZMod l × ZMod l)) (β := β)
     (L := fst l) (θ := lin) lin_disjoint h1
-  -- a field with a root of unity
+  -- a finite field with a root of unity
   have hlk : (l : k) = 1 := by
     obtain ⟨j, rfl⟩ := hl
     push_cast
     rw [CharTwo.two_eq_zero, zero_mul, zero_add]
   have : NeZero (l : k) := ⟨by rw [hlk]; exact one_ne_zero⟩
   let K := CyclotomicField l k
+  have : Module.Finite k K := IsCyclotomicExtension.finite_of_singleton l k K
+  have : Finite K := Module.finite_of_finite k
   have : CharP K 2 := charP_of_injective_algebraMap (algebraMap k K).injective 2
   have hζ := IsCyclotomicExtension.zeta_spec l k K
-  refine ⟨K, inferInstance, ?_⟩
-  refine perm_algebra hl hζ (fun v => (κ v).comp (tr l)) (fun v => (hκ v).comp tr_inj)
-    (fun v o => algebraMap k K (x v o)) ?_ h4
+  refine ⟨K, inferInstance, inferInstance, inferInstance, l, inferInstance,
+    IsCyclotomicExtension.zeta l k K, N, inferInstance, V, O, inferInstance, inferInstance,
+    fun v => (κ v).comp (tr l), fun v o => algebraMap k K (x v o), hl, hζ,
+    fun v => (hκ v).comp tr_inj, ?_, h4⟩
   intro A _ _ ρ o o'
   have hA : ∀ y : A, y + y = 0 := by
     intro y
@@ -2290,6 +2314,16 @@ private theorem exists_one_sided : ∃ (K : Type) (_ : Field K) (G : Type) (_ : 
     rw [ofAdd_zero, map_one, map_one]
   simp only [h6, ← Finset.sum_smul, ← map_mul, ← map_sum, h2]
   split_ifs <;> simp
+
+universe u v
+
+open Classical in
+/-- Two elements of a group algebra over a field whose product is one in one order only. -/
+private theorem exists_one_sided : ∃ (K : Type) (_ : Field K) (G : Type) (_ : Group G)
+    (a b : MonoidAlgebra K G), a * b = 1 ∧ b * a ≠ 1 := by
+  obtain ⟨K, _, _, _, l, _, ζ, N, _, V, O, _, _, R, x, hl, hζ, hR, hx, hcard⟩ :=
+    exists_plane_copies_orthogonal
+  exact ⟨K, inferInstance, perm_algebra hl hζ R hR x hx hcard⟩
 
 /-- The group algebra over the lifted field of the lifted group contains the group algebra. -/
 private theorem exists_lift (K G : Type) [Field K] [Group G] :

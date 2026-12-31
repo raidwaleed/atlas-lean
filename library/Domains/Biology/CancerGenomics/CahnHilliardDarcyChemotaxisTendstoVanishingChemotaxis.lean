@@ -21,6 +21,7 @@ import Mathlib.MeasureTheory.Measure.WithDensityFinite
 import Mathlib.MeasureTheory.Measure.SeparableMeasure
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Domains.Biology.CancerGenomics.DarcyPermeabilityLimit.Surface
 
 /-!
 # Vanishing-chemotaxis limit of the Cahn–Hilliard–Darcy tumour model
@@ -76,6 +77,7 @@ open MeasureTheory Filter Topology Set
 open scoped ContDiff ENNReal
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 open Domains.Biology.CancerGenomics.CahnHilliardDarcyChemotaxis
+open Domains.Biology.CancerGenomics.DarcyPermeabilityLimit (lipschitz_domain)
 
 namespace WantedExt.Biology.CancerGenomics.CahnHilliardDarcyChemotaxisWanted
 
@@ -1193,89 +1195,6 @@ end PartB
 /-! ### The domain, density of smooth functions, embeddings -/
 section PartC
 variable {Ω : Set (E 3)}
-
-/-- Removing the component along a unit vector does not increase the norm. -/
-private theorem pc_norm_proj_le {ν : E 3} (hν : ‖ν‖ = 1) (w : E 3) :
-    ‖w - (inner ℝ w ν : ℝ) • ν‖ ≤ ‖w‖ := by
-  have h : ‖w - (inner ℝ w ν : ℝ) • ν‖ ^ 2 = ‖w‖ ^ 2 - (inner ℝ w ν : ℝ) ^ 2 := by
-    rw [norm_sub_sq_real, norm_smul, hν, inner_smul_right, mul_one, Real.norm_eq_abs, sq_abs]
-    ring
-  refine le_of_sq_le_sq ?_ (norm_nonneg w)
-  rw [h]
-  linarith [sq_nonneg (inner ℝ w ν : ℝ)]
-
-private theorem isBoundedLipschitzDomain_of_c3 (hΩ : IsBoundedC3Domain Ω) :
-    IsBoundedLipschitzDomain Ω := by
-  obtain ⟨-, hb, ho, hbd⟩ := hΩ
-  refine ⟨ho, hb, fun x hx => ?_⟩
-  obtain ⟨r, hr, ν, hν, g, hg, hinv, hset⟩ := hbd x hx
-  have hgx : ContDiffAt ℝ 1 g x :=
-    (hg.contDiffAt (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hr))).of_le (by norm_num)
-  obtain ⟨K, t, ht, hK⟩ := hgx.exists_lipschitzOnWith
-  obtain ⟨ε, hε, hεt⟩ := Metric.mem_nhds_iff.mp ht
-  let r' := min r ε
-  have hr' : 0 < r' := lt_min hr hε
-  have hsub : Metric.ball x r' ⊆ Metric.ball x r := Metric.ball_subset_ball (min_le_left _ _)
-  have hsub' : Metric.ball x r' ⊆ t := (Metric.ball_subset_ball (min_le_right _ _)).trans hεt
-  obtain ⟨G, hG, hGg⟩ := (hK.mono hsub').extend_real
-  let P : E 3 → E 3 := fun y => y - (inner ℝ (y - x) ν : ℝ) • ν
-  have hP : ∀ y ∈ Metric.ball x r', P y ∈ Metric.ball x r' := by
-    intro y hy
-    rw [Metric.mem_ball, dist_eq_norm] at hy ⊢
-    have h : P y - x = (y - x) - (inner ℝ (y - x) ν : ℝ) • ν := by
-      simp only [P]
-      abel
-    rw [h]
-    exact (pc_norm_proj_le hν _).trans_lt hy
-  have hgP : ∀ y ∈ Metric.ball x r', G (P y) = g y := by
-    intro y hy
-    rw [← hGg (hP y hy)]
-    have h : P y = y + (-(inner ℝ (y - x) ν : ℝ)) • ν := by simp only [P, neg_smul, sub_eq_add_neg]
-    rw [h, hinv]
-  refine ⟨r', hr', -ν, by rwa [norm_neg], K, fun y => -G (P y), ?_, ?_, ?_⟩
-  · refine LipschitzWith.of_dist_le_mul fun y z => ?_
-    rw [dist_neg_neg]
-    refine (hG.dist_le_mul _ _).trans ?_
-    refine mul_le_mul_of_nonneg_left ?_ K.2
-    rw [dist_eq_norm, dist_eq_norm]
-    have h : P y - P z = (y - z) - (inner ℝ (y - z) ν : ℝ) • ν := by
-      have h1 : (inner ℝ (y - z) ν : ℝ) = inner ℝ (y - x) ν - inner ℝ (z - x) ν := by
-        rw [← inner_sub_left]
-        congr 1
-        abel
-      rw [h1, sub_smul]
-      simp only [P]
-      abel
-    rw [h]
-    exact pc_norm_proj_le hν _
-  · intro y c
-    have h : P (y + c • -ν) = P y := by
-      have h1 : y + c • -ν - x = (y - x) - c • ν := by
-        rw [smul_neg]
-        abel
-      simp only [P]
-      rw [h1, inner_sub_left, inner_smul_left, real_inner_self_eq_norm_sq, hν, sub_smul, smul_neg]
-      simp only [one_pow, mul_one, conj_trivial]
-      abel
-    change -G (P (y + c • -ν)) = -G (P y)
-    rw [h]
-  · ext y
-    constructor
-    · rintro ⟨hy, hyb⟩
-      have h : y ∈ Ω ∩ Metric.ball x r := ⟨hy, hsub hyb⟩
-      rw [hset] at h
-      refine ⟨hyb, ?_⟩
-      change -G (P y) < inner ℝ y (-ν)
-      rw [hgP y hyb, inner_neg_right]
-      exact neg_lt_neg h.2
-    · rintro ⟨hyb, hy⟩
-      refine ⟨?_, hyb⟩
-      change -G (P y) < inner ℝ y (-ν) at hy
-      rw [hgP y hyb, inner_neg_right] at hy
-      have h : y ∈ Ω ∩ Metric.ball x r := by
-        rw [hset]
-        exact ⟨hsub hyb, neg_lt_neg_iff.mp hy⟩
-      exact h.1
 
 open scoped Convolution in
 private theorem exists_smooth_tendsto (hΩ : IsBoundedLipschitzDomain Ω) {ℓ : ℝ≥0∞}
@@ -4934,7 +4853,7 @@ private theorem potential_ae {χ b : ℝ} {φ μ σ p : ℝ → E 3 → ℝ} {v 
   have hΨ : Continuous (deriv M.Ψ) := by
     obtain ⟨-, -, -, -, -, -, -, -, -, -, -, h, -⟩ := hχ
     exact h.continuous_deriv (by norm_num)
-  obtain ⟨C, hC, hLinf⟩ := exists_linfty_bound (isBoundedLipschitzDomain_of_c3 hΩ) hΩ.1.nonempty
+  obtain ⟨C, hC, hLinf⟩ := exists_linfty_bound (lipschitz_domain hΩ) hΩ.1.nonempty
   filter_upwards [S.eq_μ, S.φ_l2_h3.2.2.1, S.μ_l2_h1.2.2.1, S.σ_l2_h1.2.2.1] with t he hφ hμ hσ
   have hφ2 := pg_mono_witness (by norm_num : 2 ≤ 3) hφ
   have hN : witnessSobolevNorm 2 2 Ω (fun α => S.Dφ α t) < ⊤ := by
@@ -6141,7 +6060,7 @@ private theorem ph_time_φ (hΩ : IsBoundedC3Domain Ω) :
       IsBochnerSobolev 3 2 2 Ω T u D → AEStronglyMeasurable (Function.uncurry b) (QM Ω T) →
       ∫⁻ t, eLpNorm (u t) ⊤ (OM Ω) * eLpNorm (b t) 2 (OM Ω) ∂(TM T) ≤
         c * (bochnerSobolevNorm 3 2 2 Ω T D * eLpNorm (Function.uncurry b) 2 (QM Ω T)) := by
-  obtain ⟨c, hc, h⟩ := exists_linfty_bound (isBoundedLipschitzDomain_of_c3 hΩ) hΩ.1.nonempty
+  obtain ⟨c, hc, h⟩ := exists_linfty_bound (lipschitz_domain hΩ) hΩ.1.nonempty
   refine ⟨c, hc, fun u b D hu hb => ph_time_holder hc hu ?_ hb⟩
   filter_upwards [hu.2.2.1] with t ht
   exact (h _ _ (ph_witness_mono (by norm_num) ht)).trans
@@ -6152,7 +6071,7 @@ private theorem ph_time_σ (hΩ : IsBoundedC3Domain Ω) :
       IsBochnerSobolev 1 2 2 Ω T u D → AEStronglyMeasurable (Function.uncurry b) (QM Ω T) →
       ∫⁻ t, eLpNorm (u t) (10 / 3) (OM Ω) * eLpNorm (b t) 2 (OM Ω) ∂(TM T) ≤
         c * (bochnerSobolevNorm 1 2 2 Ω T D * eLpNorm (Function.uncurry b) 2 (QM Ω T)) := by
-  obtain ⟨c, hc, h⟩ := exists_l103_bound (isBoundedLipschitzDomain_of_c3 hΩ)
+  obtain ⟨c, hc, h⟩ := exists_l103_bound (lipschitz_domain hΩ)
   refine ⟨c, hc, fun u b D hu hb => ph_time_holder hc hu ?_ hb⟩
   filter_upwards [hu.2.2.1] with t ht
   exact h _ _ ht
@@ -6363,7 +6282,7 @@ private theorem rhsφ_continuous (hΩ : IsBoundedC3Domain Ω) {χ : ℝ}
   have hs : ∀ i : Fin 3, ∑ j, (Pi.single i 1 : Fin 3 → ℕ) j ≤ 1 := fun i => (ph_single_sum i).le
   obtain ⟨-, -, -, -, hmc, -, ⟨m₀', m₁, n₀, n₁, hm0, hm1, -, -, hmb⟩, hΛ, hΘ, -, -, -, -, R₀, -,
     -, hR₀, -, -, hG, -⟩ := hχ
-  obtain ⟨c, hc, h⟩ := exists_linfty_bound (isBoundedLipschitzDomain_of_c3 hΩ) hΩ.1.nonempty
+  obtain ⟨c, hc, h⟩ := exists_linfty_bound (lipschitz_domain hΩ) hΩ.1.nonempty
   have hv : ∀ᵐ t ∂(TM T), ∀ i, MemLp (v i t) 2 (OM Ω) :=
     ae_all_iff.2 fun i => ae_memLp_slice (P.mv i)
   filter_upwards [P.bφ3.2.2.1, P.bσ1.2.2.1, P.bμ.2.2.1, hv] with t tφ tσ tμ tv
@@ -6626,7 +6545,7 @@ private theorem pr_lev_sol (hΩ : IsBoundedC3Domain Ω) {χ b : ℝ} {φ μ σ p
   mv i := pg_memLp_of_slices (S.v_l2 i).1 le_rfl (S.v_l2 i).2
   mDφ i := pg_memLp_D S.φ_l2_h3 (by rw [pr_sum_single]; norm_num)
   mDσ i := pg_memLp_D S.σ_l2_h1 (pr_sum_single i).le
-  l103 := pr_l103_time (isBoundedLipschitzDomain_of_c3 hΩ) S.σ_l2_h1
+  l103 := pr_l103_time (lipschitz_domain hΩ) S.σ_l2_h1
 
 variable {χs bs : ℕ → ℝ} {φs μs σs ps : ℕ → ℝ → E 3 → ℝ} {vs : ℕ → Fin 3 → ℝ → E 3 → ℝ}
   {S : ∀ n : ℕ, RS M K (χs n) (bs n) Ω T (φs n) (μs n) (σs n) (ps n) (vs n)}
@@ -6641,7 +6560,7 @@ private theorem pr_lev_limit (hΩ : IsBoundedC3Domain Ω) (P : Pack S φ μ σ p
   mv := P.mv
   mDφ i := pg_memLp_D P.bφ3 (by rw [pr_sum_single]; norm_num)
   mDσ i := pg_memLp_D P.bσ1 (pr_sum_single i).le
-  l103 := pr_l103_time (isBoundedLipschitzDomain_of_c3 hΩ) P.bσ1
+  l103 := pr_l103_time (lipschitz_domain hΩ) P.bσ1
 
 private theorem pr_conv_integrable {φ μ σ : ℝ → E 3 → ℝ} {v : Fin 3 → ℝ → E 3 → ℝ}
     {Dφ Dσ : (Fin 3 → ℕ) → ℝ → E 3 → ℝ} (L : PrLev Ω T φ μ σ v Dφ Dσ) (i : Fin 3)
@@ -6837,7 +6756,7 @@ private theorem rhsσ_continuous (hΩ : IsBoundedC3Domain Ω) {χ : ℝ}
     refine ae_all_iff.mpr fun i => ?_
     have h54 := pr_conv_slices L.mσ (L.mv i) L.l103
     have hae : ∀ᵐ t ∂(TM T), eLpNorm (σ t) (10 / 3) (OM Ω) ^ (2 : ℝ) < ⊤ := by
-      obtain ⟨C, hC, hb'⟩ := exists_l103_bound (isBoundedLipschitzDomain_of_c3 hΩ)
+      obtain ⟨C, hC, hb'⟩ := exists_l103_bound (lipschitz_domain hΩ)
       filter_upwards [P.bσ1.2.2.1] with t ht
       refine ENNReal.rpow_lt_top_of_nonneg (by norm_num) ?_
       refine ((hb' _ _ ht).trans_lt (ENNReal.mul_lt_top hC.lt_top ?_)).ne
@@ -6948,7 +6867,7 @@ private theorem pr_sup_bound (hΩ : IsBoundedC3Domain Ω) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ ψ : E 3 → ℝ, ContDiff ℝ ∞ ψ → HasCompactSupport ψ →
       ∀ x ∈ closure Ω, ‖ψ x‖ₑ ≤
         C * (eLpNorm ψ 5 (OM Ω) + ∑ i : Fin 3, eLpNorm (partialDeriv i ψ) 5 (OM Ω)) := by
-  have hL := isBoundedLipschitzDomain_of_c3 hΩ
+  have hL := lipschitz_domain hΩ
   have hO := hΩ.2.2.1
   obtain ⟨-, C, -, hC, -, hb⟩ :=
     WantedExt.Analysis.SobolevEmbeddingContinuousWanted.sobolev_embedding_continuous 3
@@ -6990,7 +6909,7 @@ private theorem pr_exists_trace (hΩ : IsBoundedC3Domain Ω) {ζ : E 3 → ℝ}
     {D : (Fin 3 → ℕ) → E 3 → ℝ} (hζ : IsSobolevWitness 1 5 Ω ζ D) :
     ∃ g, IsTraceOn 5 Ω ζ D g := by
   obtain ⟨C, hC, hb⟩ := pr_sup_bound hΩ
-  obtain ⟨ψ, hψ, h0, hi⟩ := exists_smooth_tendsto (isBoundedLipschitzDomain_of_c3 hΩ)
+  obtain ⟨ψ, hψ, h0, hi⟩ := exists_smooth_tendsto (lipschitz_domain hΩ)
     (ℓ := 5) (by norm_num) (by norm_num) hζ
   let d : ℕ → ℝ≥0∞ := fun j => eLpNorm (ψ j - ζ) 5 (OM Ω) +
     ∑ i : Fin 3, eLpNorm (partialDeriv i (ψ j) - D (Pi.single i 1)) 5 (OM Ω)
@@ -7575,7 +7494,7 @@ private theorem exists_pack (hΩ : IsBoundedC3Domain Ω) (hK : 0 < K)
   classical
   have hO : IsOpen Ω := hΩ.2.2.1
   have hb : Bornology.IsBounded Ω := hΩ.2.1
-  have hL := isBoundedLipschitzDomain_of_c3 hΩ
+  have hL := lipschitz_domain hΩ
   have := isFiniteMeasure_om hb
   have := isFiniteMeasure_qm (T := T) hb
   have hB := fun n => normSum_bounds hK (S n) (hbound n)

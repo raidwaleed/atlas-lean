@@ -70,6 +70,14 @@ example : ∃ (K : Type) (_ : Field K) (G : Type) (_ : Group G) (a p : MonoidAlg
     apply ha
     rw [← one_mul a, ← hab, mul_assoc, h, mul_zero]
 
+/-- The copies of the plane come with an odd prime, and with fewer points than the dimension
+allows. -/
+example : ∃ (l : ℕ) (V O : Type) (_ : Fintype V) (_ : Fintype O), Odd l ∧ l.Prime ∧
+    Fintype.card V < Fintype.card O * l ^ 2 := by
+  obtain ⟨K, _, _, _, l, hl, ζ, N, _, V, O, _, _, R, x, hodd, -, -, -, hcard⟩ :=
+    exists_plane_copies_orthogonal
+  exact ⟨l, V, O, inferInstance, inferInstance, hodd, hl.out, hcard⟩
+
 /-- The conjecture fails in two different universes. -/
 example : ¬ conjecture.{1, 2} := conjecture_refuted
 
