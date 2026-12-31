@@ -690,109 +690,30 @@ theorem reduction (A B : Fin 2 → Fin 2 → ℝ) (hA : ∀ j, A 0 j ≠ A 1 j)
         ∀ i j j', B i j - B i j' = d * (Z i j' - Z i j)) ∨
       (∃ d > 0, ∃ C : Fin 2 → Fin 2 → ℝ, (∀ i i' j, A i j - A i' j = C i j - C i' j) ∧
         ∀ i j j', B i j - B i j' = d * (C i j - C i j')) := by
-  have ha0 : A 0 0 - A 1 0 ≠ 0 := sub_ne_zero.2 (hA 0)
-  have ha1 : A 0 1 - A 1 1 ≠ 0 := sub_ne_zero.2 (hA 1)
-  have hb0 : B 0 0 - B 0 1 ≠ 0 := sub_ne_zero.2 (hB 0)
-  have hb1 : B 1 0 - B 1 1 ≠ 0 := sub_ne_zero.2 (hB 1)
-  by_cases h1 : 0 < A 0 0 - A 1 0 ∧ 0 < A 0 1 - A 1 1
-  · left
-    intro j
-    match j with
-    | 0 => linarith [h1.1]
-    | 1 => linarith [h1.2]
-  by_cases h2 : A 0 0 - A 1 0 < 0 ∧ A 0 1 - A 1 1 < 0
-  · right; left
-    intro j
-    match j with
-    | 0 => linarith [h2.1]
-    | 1 => linarith [h2.2]
-  by_cases h3 : 0 < B 0 0 - B 0 1 ∧ 0 < B 1 0 - B 1 1
-  · right; right; left
-    intro i
-    match i with
-    | 0 => linarith [h3.1]
-    | 1 => linarith [h3.2]
-  by_cases h4 : B 0 0 - B 0 1 < 0 ∧ B 1 0 - B 1 1 < 0
-  · right; right; right; left
-    intro i
-    match i with
-    | 0 => linarith [h4.1]
-    | 1 => linarith [h4.2]
-  right; right; right; right
-  obtain ⟨α, hα⟩ : ∃ α, α = (A 0 0 - A 1 0) - (A 0 1 - A 1 1) := ⟨_, rfl⟩
-  obtain ⟨β, hβ⟩ : ∃ β, β = (B 0 0 - B 0 1) - (B 1 0 - B 1 1) := ⟨_, rfl⟩
-  have hα0 : α ≠ 0 := by
-    rw [hα]
-    rcases lt_or_gt_of_ne ha0 with h | h <;> rcases lt_or_gt_of_ne ha1 with h' | h'
-    · exact absurd ⟨h, h'⟩ h2
-    · linarith
-    · linarith
-    · exact absurd ⟨h, h'⟩ h1
-  have hβ0 : β ≠ 0 := by
-    rw [hβ]
-    rcases lt_or_gt_of_ne hb0 with h | h <;> rcases lt_or_gt_of_ne hb1 with h' | h'
-    · exact absurd ⟨h, h'⟩ h4
-    · linarith
-    · linarith
-    · exact absurd ⟨h, h'⟩ h3
-  have hα2 : 0 < α ^ 2 := by positivity
-  rcases lt_or_gt_of_ne (mul_ne_zero hα0 hβ0) with hneg | hpos
-  · left
-    obtain ⟨d, hd⟩ : ∃ d, d = -β / α := ⟨_, rfl⟩
-    have hdα : d * α = -β := by rw [hd]; field_simp
-    have hdpos : 0 < d := by
-      have : d * α ^ 2 = -(α * β) := by rw [sq, ← mul_assoc, hdα]; ring
-      nlinarith
-    have hd0 : d ≠ 0 := hdpos.ne'
-    have hβd : (B 0 0 - B 0 1) / d - (B 1 0 - B 1 1) / d = -α := by
-      rw [div_sub_div_same, div_eq_iff hd0]
-      linear_combination hdα - hβ
-    refine ⟨d, hdpos, ![![A 0 0 - A 1 0, A 0 0 - A 1 0 + (B 0 0 - B 0 1) / d],
-      ![0, (B 1 0 - B 1 1) / d]], rows_of_two fun j => ?_, fun i j j' => ?_⟩
-    · match j with
-      | 0 => simp
-      | 1 =>
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-        linear_combination hα - hβd
-    · have h := cols_of_two (B := B) (Z := fun i j => -![![A 0 0 - A 1 0,
-        A 0 0 - A 1 0 + (B 0 0 - B 0 1) / d], ![0, (B 1 0 - B 1 1) / d]] i j) (d := d)
-        (fun i => ?_) i j j'
-      · linear_combination h
-      · match i with
-        | 0 =>
-          simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-          field_simp
-          ring
-        | 1 =>
-          simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-          field_simp
-          ring
-  · right
-    obtain ⟨d, hd⟩ : ∃ d, d = β / α := ⟨_, rfl⟩
-    have hdα : d * α = β := by rw [hd]; field_simp
-    have hdpos : 0 < d := by
-      have : d * α ^ 2 = α * β := by rw [sq, ← mul_assoc, hdα]; ring
-      nlinarith
-    have hd0 : d ≠ 0 := hdpos.ne'
-    have hβd : (B 0 0 - B 0 1) / d - (B 1 0 - B 1 1) / d = α := by
-      rw [div_sub_div_same, div_eq_iff hd0]
-      linear_combination -hdα - hβ
-    refine ⟨d, hdpos, ![![A 0 0 - A 1 0, A 0 0 - A 1 0 - (B 0 0 - B 0 1) / d],
-      ![0, -(B 1 0 - B 1 1) / d]], rows_of_two fun j => ?_, cols_of_two fun i => ?_⟩
-    · match j with
-      | 0 => simp
-      | 1 =>
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-        linear_combination hβd + hα
-    · match i with
-      | 0 =>
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-        field_simp
-        ring
-      | 1 =>
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-        field_simp
-        ring
+  refine or_iff_not_imp_left.2 fun h1 => or_iff_not_imp_left.2 fun h2 => ?_
+  refine or_iff_not_imp_left.2 fun h3 => or_iff_not_imp_left.2 fun h4 => ?_
+  -- Two equal nonzero differences would have the same sign, making one action dominant.
+  have sub_ne (x y : Fin 2 → ℝ) (hne : x 0 ≠ y 0) (hxy : ¬∀ j, x j < y j)
+      (hyx : ¬∀ j, y j < x j) : x 0 - y 0 - (x 1 - y 1) ≠ 0 := fun he => by
+    rcases lt_or_gt_of_ne hne with h | h
+    · exact hxy (Fin.forall_fin_two.2 ⟨h, by linarith⟩)
+    · exact hyx (Fin.forall_fin_two.2 ⟨h, by linarith⟩)
+  obtain ⟨α, hα⟩ : ∃ α, α = A 0 0 - A 1 0 - (A 0 1 - A 1 1) := ⟨_, rfl⟩
+  obtain ⟨β, hβ⟩ : ∃ β, β = B 0 0 - B 0 1 - (B 1 0 - B 1 1) := ⟨_, rfl⟩
+  have hα0 : α ≠ 0 := hα ▸ sub_ne (A 0) (A 1) (hA 0) h2 h1
+  have hβ0 : β ≠ 0 := hβ ▸ sub_ne (B · 0) (B · 1) (hB 0) h4 h3
+  -- The factor `β / α` is negative in the zero-sum case and positive in the common-payoff case.
+  obtain ⟨C, hC⟩ : ∃ C : Fin 2 → Fin 2 → ℝ, C = ![![A 0 0 - A 1 0,
+    A 0 0 - A 1 0 - (B 0 0 - B 0 1) * α / β], ![0, -(B 1 0 - B 1 1) * α / β]] := ⟨_, rfl⟩
+  have hr := rows_of_two (A := A) (Z := C) <| Fin.forall_fin_two.2 ⟨by simp [hC], by
+    simp only [hC, Matrix.cons_val_zero, Matrix.cons_val_one]
+    field_simp
+    linear_combination β * hα - α * hβ⟩
+  have hc := cols_of_two (B := B) (Z := C) (d := β / α) <| Fin.forall_fin_two.2
+    ⟨by simp [hC]; field_simp, by simp [hC]; field_simp; ring⟩
+  rcases lt_or_gt_of_ne (div_ne_zero hβ0 hα0) with h | h
+  · exact .inl ⟨-(β / α), neg_pos.2 h, C, hr, fun i j j' => by linear_combination hc i j j'⟩
+  · exact .inr ⟨β / α, h, C, hr, hc⟩
 
 /-- **In a two-by-two game in which no player is indifferent between its two actions against a pure
 action of the opponent, fictitious play with positive prior counts has empirical frequencies whose
