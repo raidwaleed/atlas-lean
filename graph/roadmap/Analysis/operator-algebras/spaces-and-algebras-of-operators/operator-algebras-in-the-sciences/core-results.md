@@ -1,4 +1,4 @@
-# Quantum equilibrium states, commutation relations and Hall conductance: core results
+# Operator algebras in models of matter: core results
 
 Mathematical models that rest on algebras of operators: observables of infinite quantum systems, equilibrium states, canonical commutation and anticommutation relations, and topological invariants of matter.
 
@@ -18,16 +18,16 @@ None.
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
-1. Slawny's uniqueness theorem for the Weyl algebra of a nondegenerate symplectic space
-2. Shale–Stinespring Hilbert–Schmidt criterion for unitary implementation of fermionic Bogoliubov transformations in Fock space
-3. Cyclicity and separating property of the GNS vector for the von Neumann algebra of a finite-temperature KMS state
-4. Araki’s uniqueness theorem for finite-temperature equilibrium in translation-invariant one-dimensional quantum spin chains with finite-range interactions
-5. Quantisation of Hall conductance by the Fredholm index of the flux insertion unitary compressed to a localised Fermi projection
-6. Gap labelling for covariant lattice Hamiltonians: integrated density of states in a gap belongs to the trace range on $K_0$
+1. Shale–Stinespring Hilbert–Schmidt criterion for unitary implementation of fermionic Bogoliubov transformations in Fock space
+2. Cyclicity and separating property of the GNS vector for the von Neumann algebra of a finite-temperature KMS state
+3. Araki’s uniqueness theorem for finite-temperature equilibrium in translation-invariant one-dimensional quantum spin chains with finite-range interactions
+4. Quantisation of Hall conductance by the Fredholm index of the flux insertion unitary compressed to a localised Fermi projection
+5. Gap labelling for covariant lattice Hamiltonians: integrated density of states in a gap belongs to the trace range on $K_0$
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Uniqueness and simplicity of the C*-algebra of canonical anticommutation relations (81R15)
+- The Weyl algebra of the canonical commutation relations and Slawny's uniqueness theorem (46L60)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

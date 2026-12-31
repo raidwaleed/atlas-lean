@@ -25,9 +25,9 @@ A good expansion replaces this node by pages that each state one result and cite
 6. Goh condition and generalised Legendre condition for singular extremals
 7. Reduction of normal extremals in a fixed-endpoint problem with smooth uniquely maximising control to the Hamiltonian shooting equation
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
-- Filippov's existence theorem for optimal controls with convex velocity sets (93C15)
+- Filippov's existence theorem for optimal controls with convex velocity sets (49J15)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

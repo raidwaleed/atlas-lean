@@ -1,6 +1,6 @@
 # Shellings of polytopes and complexes
 
-Orders on the facets of a polytope boundary or a pure simplicial complex in which each new facet meets the preceding union along a pure subcomplex of codimension one. Topics include existence, face counts and obstructions to shellability.
+Orders on the facets of a pure simplicial complex in which each new facet meets the preceding union along a pure subcomplex of codimension one. On the boundary of a polytope the intersection has to be a nonempty initial part of a shelling of the new facet's boundary. Topics include existence, face counts and obstructions to shellability.
 
 Mathematics Subject Classification (MSC2020): 52B22.
 

@@ -19,14 +19,14 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Quillen model structure on topological spaces with Serre fibrations
 2. Strøm model structure on topological spaces with Hurewicz fibrations and closed cofibrations
 3. Bousfield–Kan simplicial replacement formula for the homotopy colimit of a diagram of CW complexes
-4. Dwyer–Kan simplicial localisation and its mapping spaces
-5. Dwyer–Kan comparison of hammock localisation mapping spaces with homotopy function complexes in a model category
-6. Freyd's theorem that the homotopy category of spaces is not concrete
+4. Dwyer–Kan comparison of hammock localisation mapping spaces with homotopy function complexes in a model category
+5. Freyd's theorem that the homotopy category of spaces is not concrete
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Dugger's theorem presenting combinatorial model categories by localized simplicial presheaves (18N40)
 - Homotopy category of a category of fibrant objects by fractions of weak equivalences (18N45)
+- Dwyer–Kan hammock localization and its comparison with the standard simplicial localization (18N55)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

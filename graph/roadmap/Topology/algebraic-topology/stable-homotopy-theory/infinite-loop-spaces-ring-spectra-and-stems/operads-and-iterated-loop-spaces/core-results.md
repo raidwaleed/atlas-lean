@@ -24,10 +24,10 @@ A good expansion replaces this node by pages that each state one result and cite
 6. Boardman–Vogt resolution of an operad and homotopy invariant algebraic structures
 7. Action of a chain model of the little two-discs operad on Hochschild cochains (Deligne’s conjecture)
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Kontsevich formality of the little disks operads over the reals (18M70)
-- Dunn's additivity theorem for little cubes operads (18M75)
+- Dunn–Lurie additivity theorem for the little cubes operads (18N70)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

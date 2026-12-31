@@ -26,8 +26,11 @@ A good expansion replaces this node by pages that each state one result and cite
 5. Ciarlet–Destuynder limit of three-dimensional linear elasticity in a thin clamped plate
 6. Reduction of the three-dimensional isotropic quadratic form to the Kirchhoff bending density by minimising over transverse strains
 7. Derivation of the von Kármán plate energy by Gamma-convergence for weak forces
-8. Boggio's formula and positivity of the clamped-plate Green function on a disc
-9. Clamped plates whose deflection under a one-signed load changes sign
+8. Clamped plates whose deflection under a one-signed load changes sign
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Boggio's positivity of the clamped plate Green function in a ball (35J30)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -1,4 +1,4 @@
-# Distributional curvature and Colombeau maps on manifolds: core results
+# Distributions and generalised maps on manifolds: core results
 
 Distributions, currents and their nonlinear extensions on manifolds, and generalised maps whose values lie in a manifold instead of a vector space.
 

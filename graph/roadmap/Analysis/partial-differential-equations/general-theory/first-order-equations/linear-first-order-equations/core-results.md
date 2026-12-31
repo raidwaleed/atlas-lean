@@ -22,8 +22,11 @@ A good expansion replaces this node by pages that each state one result and cite
 2. General solution near a regular point of a smooth real vector field through $n-1$ independent first integrals
 3. Local solution formula for $Xu+au=f$ in flow coordinates near a regular point of a real vector field
 4. Solvability condition for a transport equation along a closed orbit in terms of its integrating factor
-5. Integrating factors and Jacobi's last multiplier
-6. Failure of local solvability for some smooth right-hand sides of the Mizohata equation
+5. Failure of local solvability for some smooth right-hand sides of the Mizohata equation
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Jacobi's last multiplier theorem (34A05)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

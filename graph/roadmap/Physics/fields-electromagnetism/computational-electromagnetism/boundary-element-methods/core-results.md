@@ -18,12 +18,15 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Helmholtz single and double layer potentials and their jump relations
 2. Boundedness of the Helmholtz single layer from Neumann to Dirichlet traces and of the double layer on Dirichlet traces on Lipschitz surfaces
-3. Calderón projector for the Helmholtz equation
-4. Ellipticity up to a compact operator of the single layer operator
-5. Failure of uniqueness for the first-kind equation at interior eigenfrequencies
-6. Unique solvability of the Brakhage–Werner combined layer equation for exterior Dirichlet scattering at every positive real wavenumber
-7. Quasi-optimality and convergence rates of Galerkin boundary elements
-8. Symmetric coupling of finite and boundary elements for transmission problems
+3. Ellipticity up to a compact operator of the single layer operator
+4. Failure of uniqueness for the first-kind equation at interior eigenfrequencies
+5. Unique solvability of the Brakhage–Werner combined layer equation for exterior Dirichlet scattering at every positive real wavenumber
+6. Quasi-optimality and convergence rates of Galerkin boundary elements
+7. Symmetric coupling of finite and boundary elements for transmission problems
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Calderón projector and its identities (65N38)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

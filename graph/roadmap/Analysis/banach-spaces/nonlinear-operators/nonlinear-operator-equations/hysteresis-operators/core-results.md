@@ -6,10 +6,7 @@ Mathematics Subject Classification (MSC2020): 34C55, 47J40.
 
 ## Depends on
 
-- [Continuous Preisach operator](../../../../../Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/preisach.md)
-- [Initial state of the Preisach operator](../../../../../Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/is-initial-state.md)
 - [Picard–Lindelöf theorem with an explicit existence interval](../../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-lindelof-theorem.md)
-- [Preisach plane](../../../../../Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/plane.md)
 
 ## Proof depends on
 
@@ -31,7 +28,7 @@ A good expansion replaces this node by pages that each state one result and cite
 10. Hilpert's inequality and uniqueness for parabolic equations with hysteresis
 11. Visintin's existence theorem for a parabolic equation with a hysteresis term
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Energetic solutions of rate-independent systems: global stability and energy balance (74H80)
 

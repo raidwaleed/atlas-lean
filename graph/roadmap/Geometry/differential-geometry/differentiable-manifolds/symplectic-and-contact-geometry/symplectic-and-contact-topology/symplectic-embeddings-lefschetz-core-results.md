@@ -22,14 +22,14 @@ A good expansion replaces this node by pages that each state one result and cite
 1. McDuff–Schlenk theorem on embedding four-dimensional ellipsoids into balls
 2. Donaldson–Gompf correspondence between symplectic four-manifolds and Lefschetz pencils
 3. Gromov's theorem on the symplectomorphism group of a product of two spheres of equal area
-4. Banyaga’s simplicity theorem for the Hamiltonian diffeomorphism group of a closed connected symplectic manifold of positive dimension
-5. Entov–Polterovich quasimorphisms and partial symplectic quasi-states
-6. Murphy’s h-principle for loose Legendrian embeddings in contact dimension at least five
+4. Murphy’s h-principle for loose Legendrian embeddings in contact dimension at least five
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Taubes's equality of Seiberg–Witten and Gromov invariants (57K43)
 - Donaldson’s symplectic hypersurfaces dual to large multiples of an integral symplectic class on a closed manifold (57R17)
+- Banyaga’s simplicity theorem for Hamiltonian diffeomorphisms of closed connected symplectic manifolds of positive dimension (37J39)
+- Entov–Polterovich quasimorphisms, partial symplectic quasi-states and superheavy sets (37J39)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

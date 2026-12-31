@@ -18,14 +18,14 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Order and norm axioms for JB-algebras and order unit structure in the unital case
 2. Representation of JB-algebras modulo the exceptional ideal by Jordan algebras of self-adjoint operators (Alfsen–Shultz–Størmer)
-3. JBW-algebras as JB-algebras with a predual and their decomposition by type
-4. Representation of JB-star triples by operator triples and exceptional Cartan factors (Friedman–Russo)
-5. Surjective linear isometries of C⋆-algebras are Jordan triple isomorphisms (Kadison)
-6. Alfsen–Shultz characterisation of the state spaces of Jordan and C⋆-algebras
+3. Representation of JB-star triples by operator triples and exceptional Cartan factors (Friedman–Russo)
+4. Surjective linear isometries of C⋆-algebras are Jordan triple isomorphisms (Kadison)
+5. Alfsen–Shultz characterisation of the state spaces of Jordan and C⋆-algebras
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Wright's correspondence between JB-algebras and JB*-algebras by complexification (17C65)
+- JBW-algebras, their preduals and the classification of type I factors (17C65)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

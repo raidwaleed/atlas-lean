@@ -18,7 +18,7 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Dianalytic structure on a surface and morphisms of Klein surfaces
 2. Complex double of a Klein surface with its antiholomorphic involution
-3. Alling–Greenleaf equivalence between compact Klein surfaces and real algebraic function fields
+3. Alling–Greenleaf anti-equivalence between compact Klein surfaces with nonconstant morphisms and algebraic function fields of one variable over the reals
 4. Harnack's bound on the number of ovals of a real curve
 5. Klein's topological types of real curves of given genus
 6. Non-Euclidean crystallographic groups and their signatures

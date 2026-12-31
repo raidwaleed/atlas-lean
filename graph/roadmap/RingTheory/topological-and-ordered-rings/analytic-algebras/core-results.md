@@ -17,12 +17,12 @@ None.
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
 1. Analytic algebras and their homomorphisms
-2. A local homomorphism of complex analytic algebras with finite-dimensional closed fibre is finite
+2. A local homomorphism of complex analytic algebras is finite if its closed fibre is finite-dimensional as a complex vector space
 3. Noether normalisation of an analytic algebra
 4. The normalisation of a reduced analytic algebra is finite
 5. Jacobian criterion for regularity of an analytic algebra
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Mather–Yau theorem that the Tjurina algebra determines an isolated hypersurface singularity of given dimension (32S05)
 - Grauert's theorem on the versal deformation of an isolated singularity (32S30)

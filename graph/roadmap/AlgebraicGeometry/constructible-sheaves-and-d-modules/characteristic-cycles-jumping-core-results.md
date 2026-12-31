@@ -18,7 +18,7 @@ None.
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
 1. Kashiwara's equivalence for modules supported on a closed smooth subvariety
-2. Bernstein–Sato polynomial of a hypersurface germ and rationality of its roots
+2. Existence of the Bernstein–Sato polynomial of a hypersurface germ
 3. Negatives of jumping numbers in the unit interval are roots of the hypersurface Bernstein–Sato polynomial
 4. Bernstein–Sato polynomial of an ideal (Budur, Mustață, Saito)
 5. Beilinson–Bernstein localisation on the flag variety
@@ -26,9 +26,10 @@ A good expansion replaces this node by pages that each state one result and cite
 7. Logarithmic comparison theorem for locally quasi-homogeneous free divisors
 8. Residue exact sequence for logarithmic differentials along a smooth divisor
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Malgrange–Kashiwara theorem relating roots of the Bernstein–Sato polynomial to eigenvalues of monodromy (32S40)
+- Kashiwara's theorem that the roots of the Bernstein–Sato polynomial are negative rational numbers (32S40)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

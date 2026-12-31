@@ -21,13 +21,13 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Projective unitary representations and their lift to a central extension
 3. Bargmann's criterion for lifting projective representations to the universal cover
 4. Kramers degeneracy for time-reversal invariant systems with half-integer spin
-5. Wigner–Eckart theorem and angular momentum selection rules
-6. Decomposition of three quark flavour triplets into $SU(3)$ multiplets
-7. Gell-Mann–Okubo octet relation and decuplet equal spacing from first-order flavour breaking by an isoscalar octet operator
+5. Decomposition of three quark flavour triplets into $SU(3)$ multiplets
+6. Gell-Mann–Okubo octet relation and decuplet equal spacing from first-order flavour breaking by an isoscalar octet operator
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Recoupling coefficients of three angular momenta and Racah's orthogonality relations (17B81)
+- Wigner–Eckart theorem for a finite or compact group (20C35)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

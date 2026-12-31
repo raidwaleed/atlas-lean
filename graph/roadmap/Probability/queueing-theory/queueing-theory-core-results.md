@@ -26,9 +26,9 @@ A good expansion replaces this node by pages that each state one result and cite
 6. Optimality of the preemptive cost-times-rate priority rule for linear holding costs in a multiclass single-server queue with Poisson arrivals and exponential service
 7. The multidimensional reflection map and reflected Brownian motion in an orthant
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
-- Dai's fluid stability criterion and the hypotheses for positive Harris recurrence of a queueing network (90B15)
+- Dai's theorem: stability of the fluid model implies positive Harris recurrence of the queueing network (90B15)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

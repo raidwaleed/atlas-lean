@@ -17,16 +17,16 @@ None.
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
-1. Chernoff product formula
-2. Brenner–Thomée theorem on rational approximation of bounded semigroups
-3. Error of implicit Euler steps for a holomorphic semigroup with nonsmooth initial data
-4. Sheng–Suzuki barrier for splitting methods with positive coefficients
-5. Exponential Euler method for semilinear equations and its order
-6. Discrete maximal regularity of implicit Euler steps
+1. Brenner–Thomée theorem on rational approximation of bounded semigroups
+2. Error of implicit Euler steps for a holomorphic semigroup with nonsmooth initial data
+3. Sheng–Suzuki barrier for splitting methods with positive coefficients
+4. Exponential Euler method for semilinear equations and its order
+5. Discrete maximal regularity of implicit Euler steps
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Crandall–Liggett theorem: the exponential formula for an accretive operator with range condition (47H20)
+- Chernoff's product formula for a family of contractions (47D03)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

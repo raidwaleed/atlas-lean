@@ -1,4 +1,4 @@
-# Centralisers and normal generators of two-sided ideals in rings: core results
+# Centres, centralisers and normal elements of rings: core results
 
 Elements that commute with a whole ring or with a given subset, or generate the same left and right ideal, and what a large centre implies for the ring.
 

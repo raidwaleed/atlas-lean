@@ -19,16 +19,16 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Fredholm property and regularity up to the boundary on Sobolev spaces
 2. Dirichlet and Neumann problems for the Laplacian on a compact manifold with boundary
-3. Calderón projector and the space of Cauchy data
-4. Dirichlet-to-Neumann operator as a pseudodifferential operator of order one
-5. Atiyah–Bott obstruction to local elliptic boundary conditions
-6. Self-adjointness criterion for local elliptic Dirac boundary conditions via the Green pairing
-7. Heat equation on a compact Riemannian manifold with homogeneous Dirichlet or Neumann boundary data by spectral expansion
+3. Dirichlet-to-Neumann operator as a pseudodifferential operator of order one
+4. Atiyah–Bott obstruction to local elliptic boundary conditions
+5. Self-adjointness criterion for local elliptic Dirac boundary conditions via the Green pairing
+6. Heat equation on a compact Riemannian manifold with homogeneous Dirichlet or Neumann boundary data by spectral expansion
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Boutet de Monvel's algebra and the index of its elliptic elements (35S15)
 - Lopatinskii–Shapiro condition and the Fredholm property of elliptic boundary value problems (47F10)
+- Calderón projector and reduction of an elliptic problem to the boundary (35S15)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

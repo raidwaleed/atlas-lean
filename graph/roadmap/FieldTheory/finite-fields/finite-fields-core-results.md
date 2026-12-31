@@ -21,13 +21,13 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Primitive normal basis theorem
 2. Existence of primitive elements with prescribed nonzero trace in finite field extensions of degree at least two
 3. Warning's second theorem on the number of zeros of a low-degree system
-4. Wan's prescribed-coefficient theorem for monic irreducibles over finite fields of sufficiently large degree
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Ax–Katz theorem on the power of $q$ dividing the number of common zeros (11D79)
 - Hasse–Davenport relation between Gauss sums over a field and its extension (11T24)
 - Weil bound for multiplicative character sums of a polynomial not proportional to a power of the character order (11T24)
+- Hansen–Mullen theorem on prescribing a nonleading coefficient of a monic irreducible polynomial, with the constant-term and characteristic-two quadratic exceptions (11T06)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

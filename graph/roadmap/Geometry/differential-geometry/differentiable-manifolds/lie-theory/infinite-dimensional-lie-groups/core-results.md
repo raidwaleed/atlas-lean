@@ -23,13 +23,13 @@ A good expansion replaces this node by pages that each state one result and cite
 5. Regular Lie groups in the sense of Milnor
 6. Groups of smooth maps from a compact manifold to a Lie group
 7. The exponential map of the diffeomorphism group of the circle is not locally surjective
-8. Loop groups, their central extensions and the integrality of the level
-9. Virasoro–Bott group as a central extension of the orientation-preserving diffeomorphism group of the circle
-10. Neeb’s integrability criterion for central extensions by period and flux homomorphisms
+8. Virasoro–Bott group as a central extension of the orientation-preserving diffeomorphism group of the circle
+9. Neeb’s integrability criterion for central extensions by period and flux homomorphisms
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Topology and Fréchet Lie group structure on the diffeomorphism group of a closed manifold (58D05)
+- The central extension of the loop group defined by an integral invariant form (22E67)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

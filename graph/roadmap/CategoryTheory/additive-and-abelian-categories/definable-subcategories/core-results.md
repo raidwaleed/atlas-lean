@@ -17,13 +17,16 @@ None.
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
 1. Positive primitive formulas and pure exact sequences of modules
-2. Baur–Monk reduction of module formulas to Boolean combinations of positive primitive formulas and invariant sentences
-3. Definable subcategories of modules: closure under products, directed colimits and pure submodules
-4. Pure-injective modules, pure-injective hulls and their characterisation by algebraic compactness
-5. The Ziegler spectrum and the bijection between its closed subsets and definable subcategories
-6. Coherent functors and Auslander's formula for the category of finitely presented functors
-7. Definable subcategories correspond to Serre subcategories of the category of coherent functors
-8. The contravariant correspondence between small abelian categories and definable additive categories via exact functors to abelian groups
+2. Definable subcategories of modules: closure under products, directed colimits and pure submodules
+3. Pure-injective modules, pure-injective hulls and their characterisation by algebraic compactness
+4. The Ziegler spectrum and the bijection between its closed subsets and definable subcategories
+5. Coherent functors and Auslander's formula for the category of finitely presented functors
+6. Definable subcategories correspond to Serre subcategories of the category of coherent functors
+7. The contravariant correspondence between small abelian categories and definable additive categories via exact functors to abelian groups
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Baur–Monk elimination for modules to Boolean combinations of positive primitive formulas and invariant sentences (13L05)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

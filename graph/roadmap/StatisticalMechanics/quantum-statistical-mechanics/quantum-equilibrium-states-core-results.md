@@ -24,12 +24,12 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Lieb–Schultz–Mattis theorem for half-integer spin chains
 4. Mermin–Wagner absence of spontaneous continuous symmetry breaking at positive temperature in one- and two-dimensional finite-range quantum Heisenberg models
 5. Ginibre's loop representation of the quantum gas and convergence of its expansion at small activity
-6. Lieb–Seiringer theorem: condensation of a trapped dilute Bose gas in the Gross–Pitaevskii limit
-7. Sütő's theorem: condensation of the ideal Bose gas as the appearance of infinite permutation cycles
+6. Sütő's theorem: condensation of the ideal Bose gas as the appearance of infinite permutation cycles
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Araki’s uniqueness theorem for finite-temperature equilibrium in translation-invariant one-dimensional quantum spin chains with finite-range interactions (47L90)
+- Lieb–Seiringer theorem: complete condensation of the ground state of a trapped dilute Bose gas in the Gross–Pitaevskii limit (81V73)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

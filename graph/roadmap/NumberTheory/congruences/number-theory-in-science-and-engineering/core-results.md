@@ -22,8 +22,11 @@ A good expansion replaces this node by pages that each state one result and cite
 4. Two-level cyclic autocorrelation of a quadratic-residue mask at primes congruent to three modulo four for coded aperture imaging
 5. Reconstruction of a frequency from undersampled residues by the Chinese remainder theorem
 6. Approximation of just intervals by equal temperaments through continued fractions of logarithms
-7. Convergence of the rock-salt Madelung lattice sum over expanding centred cubes and its Ewald representation
-8. Primon gas, whose partition function is the Riemann zeta function
+7. Primon gas, whose partition function is the Riemann zeta function
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Madelung's constant of rock salt: the lattice sum converges over expanding cubes but not over expanding balls (82D25)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

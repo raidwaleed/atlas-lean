@@ -1,6 +1,6 @@
 # Shellings of polytopes and complexes: core results
 
-Orders on the facets of a polytope boundary or a pure simplicial complex in which each new facet meets the preceding union along a pure subcomplex of codimension one. Topics include existence, face counts and obstructions to shellability.
+Orders on the facets of a pure simplicial complex in which each new facet meets the preceding union along a pure subcomplex of codimension one. On the boundary of a polytope the intersection has to be a nonempty initial part of a shelling of the new facet's boundary. Topics include existence, face counts and obstructions to shellability.
 
 Mathematics Subject Classification (MSC2020): 52B22.
 
@@ -24,7 +24,7 @@ A good expansion replaces this node by pages that each state one result and cite
 6. Every triangulated two-dimensional sphere is extendably shellable
 7. Vertex decomposability and the Provan–Billera bound on diameters
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Pure shellable simplicial complexes are Cohen–Macaulay over every field (13F55)
 

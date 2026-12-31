@@ -1,6 +1,6 @@
-# Entire functions as products, interpolation series and integrals: core results
+# Entire functions as interpolation series and integrals: core results
 
-Entire functions written as Laplace or Fourier integrals, interpolation series or canonical products, with the growth conditions that make the representation possible.
+Entire functions written as Laplace or Fourier integrals or as interpolation series, with the growth conditions that make the representation possible.
 
 Mathematics Subject Classification (MSC2020): 30D10.
 

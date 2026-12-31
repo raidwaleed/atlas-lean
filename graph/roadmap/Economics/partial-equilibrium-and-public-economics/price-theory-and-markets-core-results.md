@@ -22,8 +22,11 @@ A good expansion replaces this node by pages that each state one result and cite
 4. Marshall's rules for the elasticity of derived demand
 5. Response of equilibrium prices to a demand shift in a linear multiple-market system with nonsingular excess-demand matrix
 6. Local stability of the lagged-supply cobweb iteration when supply is less elastic than demand at a positive regular equilibrium
-7. Peak-load pricing with a capacity constraint
-8. Hotelling's symmetry conditions for consumer surplus to be independent of the path of prices
+7. Hotelling's symmetry conditions for consumer surplus to be independent of the path of prices
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Boiteux peak-load prices and optimal capacity (91B74)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

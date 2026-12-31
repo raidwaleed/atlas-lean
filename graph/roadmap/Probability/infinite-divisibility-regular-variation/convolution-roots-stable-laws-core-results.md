@@ -1,6 +1,6 @@
 # Convolution roots, stable laws and limits of independent sums: core results
 
-Laws that are convolution powers of every order, their Lévy–Khinchin triplets, and the stable, semistable and self-decomposable classes, together with the regular variation that governs which sums converge to them.
+Laws that are convolution powers of every order, their Lévy–Khinchin triplets, and the stable, semistable and self-decomposable classes. Regular variation governs which normalised sums of independent, identically distributed variables converge to a stable law.
 
 Mathematics Subject Classification (MSC2020): 60E07.
 

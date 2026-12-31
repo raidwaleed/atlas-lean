@@ -21,11 +21,14 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Hirota's bilinear equation and N-soliton tau functions
 3. Phase shift in the collision of two solitons of the Korteweg–de Vries equation
 4. Kink and breather solutions of the sine–Gordon equation
-5. Bogomolny bound for kinks in one-dimensional scalar field theory
-6. Line solitons and lumps of the Kadomtsev–Petviashvili equations
-7. Kwong’s uniqueness theorem for the positive radial ground state of the focusing power nonlinear Schrödinger equation at fixed frequency in the subcritical range
-8. Asymptotic $N$-soliton solutions of the nonintegrable generalised Korteweg–de Vries equation
-9. Eckhaus–Schuur resolution of Korteweg–de Vries solutions into solitons
+5. Line solitons and lumps of the Kadomtsev–Petviashvili equations
+6. Kwong’s uniqueness theorem for the positive radial ground state of the focusing power nonlinear Schrödinger equation at fixed frequency in the subcritical range
+7. Asymptotic $N$-soliton solutions of the nonintegrable generalised Korteweg–de Vries equation
+8. Eckhaus–Schuur resolution of Korteweg–de Vries solutions into solitons
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Kink of the quartic double-well field and the Bogomolny bound (70S20)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

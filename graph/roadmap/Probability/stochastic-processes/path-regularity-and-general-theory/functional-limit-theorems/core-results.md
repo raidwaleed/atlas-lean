@@ -23,7 +23,7 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Convergence of the uniform empirical process to the Brownian bridge and the Kolmogorov limit law
 3. Functional central limit theorem for renewal counting processes by inversion
 4. Limit laws of the maximum, the last zero and the occupation time of a simple symmetric random walk through the invariance principle
-5. Brownian meander limit of positive simple walk paths and Brownian excursion limit with the additional condition of first return to zero at the terminal time
+5. Brownian meander as the limit of simple walk paths positive through step $n$, and Brownian excursion as the limit of those positive up to step $n-1$ that return to zero at an even step $n$
 6. Strassen's strong invariance principle by Skorokhod embedding
 7. Strassen's functional law of the iterated logarithm
 8. Komlós–Major–Tusnády strong approximation of partial sums by a Brownian motion

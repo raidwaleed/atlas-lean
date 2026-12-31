@@ -9,6 +9,7 @@ Mathematics Subject Classification (MSC2020): 52B20.
 - [Pick's theorem](../../../discrete-geometry/part-01/pick-s-theorem/pick.md)
 - [Ehrhart polynomial of a convex lattice polygon](../../../discrete-geometry/part-01/pick-s-theorem/polygon-ehrhart-polynomial.md)
 - [Reflexive polytopes](../../../../Combinatorics/polytopes-simplicial-complexes/weighted-projective-space-simplices/is-reflexive.md)
+- [Lattice polytopes](../../../../Combinatorics/polytopes-simplicial-complexes/ehrhart-polynomials-with-roots-on-the-canonical/lattice-polytope.md)
 
 ## Proof depends on
 

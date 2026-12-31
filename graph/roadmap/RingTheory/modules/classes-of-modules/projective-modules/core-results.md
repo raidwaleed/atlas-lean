@@ -19,14 +19,14 @@ None.
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
 1. Quillen's patching theorem for modules over $R[X]$
-2. Horrocks's theorem on vector bundles over a local ring extended to infinity
+2. Horrocks's theorem that a vector bundle on the affine line over a local ring is trivial if it extends to the projective line
 3. Bass's cancellation theorem
 4. A unimodular row can be completed to an invertible matrix exactly when its stably free kernel is free
 5. The projective module of the tangent bundle of the real two-sphere is stably free and not free
 6. Lindel's theorem on the Bass–Quillen conjecture for regular algebras of finite type over a field
 7. Suslin's theorem on completing unimodular rows with factorial powers
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Serre’s splitting theorem for finitely generated projectives of rank above the dimension of a commutative noetherian ring (19A13)
 - Kaplansky's theorem that a projective module is a direct sum of countably generated modules (16D40)

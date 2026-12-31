@@ -32,6 +32,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 - [Fourier transform and uncertainty principles](../../fourier-transform/README.md)
 - [Fourier series](../../fourier-series/README.md)
 - [Fourier transform on finite abelian groups](../../discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/README.md)
+- [Pontryagin dual groups](../../../../Topology/topological-groups/pontryagin-dual-groups/README.md)
 
 ## Sources
 

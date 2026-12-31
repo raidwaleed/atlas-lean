@@ -18,16 +18,16 @@ None.
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
 1. Local barrier path through a KKT point with linearly independent active gradients, strict complementarity and second-order sufficiency
-2. Finite identification of the active bounds by a convergent projected gradient sequence with fixed positive step at a strictly complementary box-constrained solution
-3. Frank–Wolfe objective gap of order $1/k$ on a compact convex set for a convex function with Lipschitz gradient
-4. Finiteness of filter entries with violation bounded away from zero under a fixed positive acceptance margin and bounded objective and violation values
-5. Wächter–Biegler example of failure of line-search interior point methods
+2. Finiteness of filter entries with violation bounded away from zero under a fixed positive acceptance margin and bounded objective and violation values
+3. Wächter–Biegler example of failure of line-search interior point methods
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Descent of the $\ell^1$ merit function along a nonzero strictly convex quadratic programming step when the penalty exceeds the infinity norm of the subproblem multipliers (90C55)
 - Maratos effect and its removal by a second-order correction (90C55)
 - Convergence of minimisers of the quadratic penalty function (65K05)
+- Frank–Wolfe objective error bound of order $1/k$ for convex functions with Lipschitz gradient on a nonempty compact convex set (90C52)
+- Finite active-set identification by projected gradient descent converging to a strictly complementary solution on a polyhedron with steps bounded away from zero (90C30)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

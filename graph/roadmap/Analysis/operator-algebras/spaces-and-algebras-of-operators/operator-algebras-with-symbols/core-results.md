@@ -1,4 +1,4 @@
-# Quotient symbols and local Fredholm tests for singular integrals: core results
+# Symbols, local principles and Fredholm criteria in operator algebras: core results
 
 Algebras in which a quotient, often by the compact operators or by a commutator ideal, is described by functions called symbols. Local principles compute those quotients and, when possible, detect Fredholm operators.
 

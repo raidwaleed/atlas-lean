@@ -24,7 +24,7 @@ A good expansion replaces this node by pages that each state one result and cite
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
-- Ryll-Nardzewski fixed-point theorem for groups of affine maps (47H10)
+- Ryll-Nardzewski fixed-point theorem for a noncontracting semigroup of weakly continuous affine self-maps of a weakly compact convex set (47H10)
 - Jacobs–de Leeuw–Glicksberg splitting of a weakly almost periodic operator semigroup (47A35)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.

@@ -18,17 +18,16 @@ None.
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
-1. Correspondence between dessins d'enfants and isomorphism classes of connected complex covers of the projective line unramified outside $0,1,\infty$
-2. Dessins as transitive pairs of permutations up to simultaneous conjugation
-3. Plane trees correspond to Shabat polynomials up to affine equivalence
-4. The absolute Galois group acts faithfully on dessins, and on plane trees
-5. Weil's descent criterion and the field of moduli of a dessin
-6. Uniformisation of compact Belyi curves of genus at least two by finite-index subgroups of hyperbolic triangle groups
-7. Rigidity criterion of Belyi, Thompson and Matzat for coverings defined over the rational numbers
+1. Plane trees correspond to Shabat polynomials up to affine equivalence
+2. The absolute Galois group acts faithfully on dessins of every given genus, and on plane trees
+3. Weil's descent criterion and the field of moduli of a dessin
+4. Uniformisation of compact Belyi curves of genus at least two by finite-index subgroups of hyperbolic triangle groups
+5. Rigidity criterion of Belyi, Thompson and Matzat for coverings defined over the rational numbers
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Drinfeld–Ihara embedding of the rational Galois group in the Grothendieck–Teichmüller group (14G32)
+- Equivalence of dessins, transitive permutation pairs up to simultaneous conjugation and connected complex covers of the projective line unramified outside $0,1,\infty$ up to isomorphism (14H57)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

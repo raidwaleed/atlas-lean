@@ -19,7 +19,7 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Weyl's criterion for two torsion-free connections to be projectively equivalent
 2. Projective Weyl and Cotton tensors and the criterion for projective flatness
-3. Beltrami's theorem that a metric with geodesics that are straight in some coordinates has constant curvature
+3. Beltrami's theorem that a Riemannian metric in dimension at least two whose unparametrised geodesics are straight in suitable local coordinates has constant curvature
 4. Thomas–Whitehead connection of a projective structure
 5. Normal projective Cartan connection
 6. Projective metrisability via nondegenerate solutions of the linear metrisability equation (Liouville, Eastwood–Matveev)

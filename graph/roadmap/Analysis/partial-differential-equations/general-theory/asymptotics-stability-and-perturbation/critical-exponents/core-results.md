@@ -17,7 +17,7 @@ None.
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
-1. Fujita's theorem: every positive solution of $u_t=\Delta u+u^p$ blows up for $1<p<1+2/n$, and small solutions are global above this range
+1. Fujita's theorem for the Cauchy problem $u_t=\Delta u+u^p$ on $\mathbb{R}^n$: every positive solution blows up for $1<p<1+2/n$, and for $p>1+2/n$ sufficiently small nonnegative data in $L^1\cap L^\infty$ give global solutions
 2. Blow-up at the critical Fujita exponent
 3. Pohozaev's identity and nonexistence on star-shaped domains
 4. Brezis–Nirenberg theorem on the critical Sobolev exponent with a linear term

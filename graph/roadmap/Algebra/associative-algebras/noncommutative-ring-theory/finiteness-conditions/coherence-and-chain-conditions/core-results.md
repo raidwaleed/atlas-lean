@@ -1,4 +1,4 @@
-# Finiteness criteria for coherent and perfect rings: core results
+# Coherent rings and chain conditions on finitely generated submodules: core results
 
 Conditions on finitely generated, principal or annihilator one-sided ideals of a ring that are weaker than the noetherian or artinian condition, and coherence.
 
@@ -20,8 +20,11 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Free associative algebras over a field are coherent
 3. Soublin's example of a coherent ring whose polynomial ring is not coherent
 4. Coherence as finite generation of annihilators of individual elements and intersections of finitely generated one-sided ideals on the same side
-5. Descending chain condition on principal right ideals as a criterion for left perfectness
-6. Ascending chain condition on $n$-generated submodules of free modules over free algebras
+5. Ascending chain condition on $n$-generated submodules of free modules over free algebras
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Bass's Theorem P characterising perfect rings (16L30)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

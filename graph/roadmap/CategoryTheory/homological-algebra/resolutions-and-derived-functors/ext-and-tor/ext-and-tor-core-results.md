@@ -21,10 +21,14 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Yoneda's description of higher Ext groups by exact sequences and their splicing product
 2. Balance of Ext: resolving either variable gives the same groups
 3. Künneth spectral sequence for complexes over a ring
-4. Tor commutes with filtered colimits, and the resulting criterion for flatness by finitely generated ideals
+4. Tor commutes with filtered colimits in each variable
 5. Change-of-rings spectral sequences for Ext and Tor
 6. Graded-commutative algebra structure on Tor of two commutative algebras
 7. Massey products and matric Massey products in Ext algebras
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Flatness of a left module by vanishing of first Tor against quotients by finitely generated right ideals (16E30)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

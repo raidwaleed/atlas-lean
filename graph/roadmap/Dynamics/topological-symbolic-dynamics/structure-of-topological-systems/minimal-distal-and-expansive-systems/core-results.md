@@ -19,13 +19,13 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Uniformly recurrent points and Gottschalk's theorem that their orbit closures are minimal
 2. Equicontinuous minimal actions of an abelian group are rotations of a compact abelian group
 3. Maximal equicontinuous factor of a compact system
-4. Ellis enveloping semigroup and the theorem that a system is distal exactly when it's a group
+4. Ellis enveloping semigroup of a compact flow, and the theorem that the flow is distal exactly when this semigroup is a group
 5. Auslander–Ellis theorem: every point is proximal to a uniformly recurrent point of its orbit closure
 6. Furstenberg's structure theorem for minimal distal flows
 7. Expansive homeomorphisms, their generators and the finiteness of periodic points of each period
 8. Mañé's theorem that a compact metric space with an expansive homeomorphism has finite dimension
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Existence and uniqueness of the universal minimal flow (22A10)
 

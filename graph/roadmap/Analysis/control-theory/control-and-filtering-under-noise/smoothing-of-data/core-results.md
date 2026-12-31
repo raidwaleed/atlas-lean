@@ -20,9 +20,12 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Rauch–Tung–Striebel backward gain recursion for fixed-interval conditional covariances and adjacent-state cross-covariances
 2. Forward and backward information filters combined in the Mayne–Fraser two-filter smoother
 3. Fixed-lag smoothing by an augmented state
-4. Whittaker–Henderson graduation and its band-matrix equations
-5. Penalized residual sum of squares with integrated squared second derivative over an interval is minimized by a natural cubic spline with knots at the observation sites
-6. Cubic smoothing spline as the posterior mean limit under integrated Brownian motion with diffuse Gaussian intercept and slope and independent equal-variance Gaussian errors at two or more distinct sites
+4. Penalized residual sum of squares with integrated squared second derivative over an interval is minimized by a natural cubic spline with knots at the observation sites
+5. Cubic smoothing spline as the posterior mean limit under integrated Brownian motion with diffuse Gaussian intercept and slope and independent equal-variance Gaussian errors at two or more distinct sites
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Whittaker–Henderson graduation and uniqueness of the smoothed sequence (65D10)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

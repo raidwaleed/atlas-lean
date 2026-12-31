@@ -18,14 +18,14 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Every finite group is the automorphism group of a cubic graph
 2. Classification of finite groups admitting an undirected graphical regular representation
-3. Tutte’s bound of 48 on vertex stabiliser orders in connected finite cubic arc-transitive graphs
-4. Ostrom–Wagner theorem that a finite projective plane with a doubly transitive collineation group is Desarguesian
+3. Ostrom–Wagner theorem that a finite projective plane with a doubly transitive collineation group is Desarguesian
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Equality of the point and block permutation characters of a group of automorphisms of a symmetric two-design (05E18)
 - Block's inequality comparing block orbits with point orbits for a nontrivial two-design (05E18)
 - Sabidussi's characterisation of Cayley graphs by regular subgroups of automorphisms (05C25)
+- Tutte's theorem that finite cubic symmetric graphs are at most 5-arc-transitive (05E18)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

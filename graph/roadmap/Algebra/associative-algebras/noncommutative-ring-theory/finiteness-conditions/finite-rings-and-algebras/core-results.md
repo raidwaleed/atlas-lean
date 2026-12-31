@@ -1,4 +1,4 @@
-# Prime power decomposition of rings and Wedderburn–Malcev splitting: core results
+# Rings with finitely many elements and finite-dimensional algebras: core results
 
 Associative rings with finitely many elements and algebras of finite dimension over a field: splitting off the radical, Galois rings, and counting and listing small examples.
 

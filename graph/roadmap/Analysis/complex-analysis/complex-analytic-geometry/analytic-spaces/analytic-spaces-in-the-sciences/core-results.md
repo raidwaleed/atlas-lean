@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 32C81.
 
 ## Depends on
 
-- [Bargmann–Hall–Wightman analytic continuation theorem](../../../../../Physics/quantum-field-theory/axiomatic-and-constructive-qft/bargmann-hall-wightman-analytic-continuation.md)
+None.
 
 ## Proof depends on
 
@@ -21,7 +21,7 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Picard–Lefschetz formula for an integral over a cycle vanishing at a simple pinch (Pham)
 4. Spectral curves of a holomorphic matrix family as unbranched covers away from the discriminant
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Cutkosky's rule for the discontinuity of a Feynman integral (81Q30)
 - Landau equations for the singularities of a Feynman integral (81Q30)

@@ -1,6 +1,6 @@
 # Monotone flows and cooperative and competitive systems: core results
 
-Flows preserving an order, especially those of cooperative and competitive differential equations. Comparison, order structure of limit sets, convergence to equilibria, cyclic feedback and the dynamics on invariant simplices.
+Flows preserving an order in forward or backward time, notably those of cooperative differential equations forward and of competitive ones backward. Comparison, order structure of limit sets, convergence to equilibria, cyclic feedback and the dynamics on invariant simplices.
 
 Mathematics Subject Classification (MSC2020): 34C12, 37C65.
 
@@ -29,7 +29,7 @@ A good expansion replaces this node by pages that each state one result and cite
 10. Hirsch's carrying simplex of a totally competitive system
 11. Smale's embedding theorem for dynamics on a simplex in a competitive system of one more dimension
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Mallet-Paret–Smith Poincaré–Bendixson theorem for monotone cyclic feedback systems (37N25)
 

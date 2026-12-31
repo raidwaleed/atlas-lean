@@ -16,16 +16,16 @@ None.
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
-1. Kingman's heavy-traffic theorem for the stationary waiting time of a GI/G/1 queue
-2. Kiefer–Wolfowitz workload vector and stability of the GI/G/c queue
-3. Quasi-birth-death processes and Neuts's matrix-geometric stationary distribution
-4. Optimality of joining the shortest queue for identical exponential servers
-5. Naor's model of customers who may balk: individually, socially and revenue-optimal thresholds
+1. Kiefer–Wolfowitz workload vector and stability of the GI/G/c queue
+2. Quasi-birth-death processes and Neuts's matrix-geometric stationary distribution
+3. Optimality of joining the shortest queue for identical exponential servers
+4. Naor's model of customers who may balk: individually, socially and revenue-optimal thresholds
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Optimality of the preemptive cost-times-rate priority rule for linear holding costs in a multiclass single-server queue with Poisson arrivals and exponential service (60K25)
 - Phase-type laws are dense among the laws on the positive half-line (60J28)
+- Kingman’s exponential heavy-traffic limit for stationary waiting times in a single-server renewal queue (60K25)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

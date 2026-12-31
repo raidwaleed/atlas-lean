@@ -10,4 +10,4 @@ Mathematics Subject Classification (MSC2020): class 46N.
 - [Collectively compact approximation, widths and optimal recovery](functional-analysis-in-numerical-analysis/README.md)
 - [Functional analysis in quantum mechanics](functional-analysis-in-quantum-mechanics/README.md)
 - [Functional analysis in statistical mechanics](functional-analysis-in-statistical-mechanics/README.md)
-- [Functional analysis in biological and physical models](functional-analysis-in-the-life-sciences/README.md)
+- [Operator methods for population, epidemic and transport models](functional-analysis-in-the-life-sciences/README.md)

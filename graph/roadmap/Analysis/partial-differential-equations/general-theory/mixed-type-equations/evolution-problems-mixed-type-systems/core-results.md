@@ -17,14 +17,14 @@ None.
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
 1. Lions–Feireisl global finite-energy weak solutions for the three-dimensional barotropic Navier–Stokes system with pressure exponent $\gamma>3/2$
-2. Effective viscous flux and strong convergence of the density
-3. Obstruction to thermal stabilisation from divergence-free elastic eigenmodes in linear isotropic thermoelasticity
-4. Exponential decay for a one-dimensional thermoelastic rod with fixed ends, insulated boundaries and zero mean temperature perturbation
-5. Existence up to first contact for weak solutions of a viscous incompressible fluid coupled to an elastic plate
+2. Obstruction to thermal stabilisation from divergence-free elastic eigenmodes in linear isotropic thermoelasticity
+3. Exponential decay for a one-dimensional thermoelastic rod with fixed ends, insulated boundaries and zero mean temperature perturbation
+4. Existence up to first contact for weak solutions of a viscous incompressible fluid coupled to an elastic plate
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Kazhikhov–Shelukhin global solutions of one-dimensional viscous gas flow (76N06)
+- Effective viscous flux and its weak continuity (76N06)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 34M46.
 
 ## Depends on
 
-- [Oscillatory Liouville–Green approximation on a finite interval](../../../../asymptotic-analysis/oscillator-averaging-and-turning-points/oscillatory-wkb.md)
+None.
 
 ## Proof depends on
 

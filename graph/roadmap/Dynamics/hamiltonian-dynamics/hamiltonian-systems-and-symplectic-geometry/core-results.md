@@ -21,13 +21,13 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Hofer continuity of Floer spectral invariants for normalised Hamiltonians on closed symplectic manifolds
 2. Calabi homomorphism on compactly supported Hamiltonian diffeomorphisms of a connected exact symplectic manifold
-3. Entov–Polterovich quasimorphisms and superheavy sets
-4. Banyaga’s simplicity theorem for Hamiltonian diffeomorphisms of closed connected symplectic manifolds of positive dimension
-5. Lichnerowicz–Poisson cohomology and Casimir functions
-6. Dual pairs of Poisson manifolds
-7. Existence of a symplectic realisation of a Poisson manifold
+3. Banyaga’s simplicity theorem for Hamiltonian diffeomorphisms of closed connected symplectic manifolds of positive dimension
+4. Lichnerowicz–Poisson cohomology and Casimir functions
+5. Dual pairs of Poisson manifolds
+6. Existence of a symplectic realisation of a Poisson manifold
+7. Entov–Polterovich quasimorphisms, partial symplectic quasi-states and superheavy sets
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Conn's linearisation theorem for Poisson structures with compact semisimple isotropy (53D17)
 

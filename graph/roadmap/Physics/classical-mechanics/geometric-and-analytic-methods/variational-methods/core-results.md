@@ -19,11 +19,14 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Action functional on the Sobolev space of periodic curves and regularity of its critical points
 2. Periodic solutions by coercive minimisation for a periodically forced natural system whose potential tends to minus infinity faster than linearly
 3. Two geometrically distinct periodic solutions modulo full turns for the undamped pendulum with periodic forcing of zero mean
-4. Rabinowitz's theorem on periodic solutions of superquadratic second-order systems
-5. Gordon's strong force condition for singular potentials
-6. Equivariant minimisation and choreographies of equal masses
-7. Morse index of a trajectory and conjugate points
-8. Minimisation of the Jacobi length and connecting orbits between maxima of the potential
+4. Gordon's strong force condition for singular potentials
+5. Equivariant minimisation and choreographies of equal masses
+6. Morse index of a trajectory and conjugate points
+7. Minimisation of the Jacobi length and connecting orbits between maxima of the potential
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Rabinowitz's theorem on periodic solutions of superquadratic Hamiltonian systems (34C25)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

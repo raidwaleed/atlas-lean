@@ -19,15 +19,15 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Existence of stationary probabilities for Feller evolutions from a uniform time-averaged moment bound in a compactly embedded stronger Sobolev space
 2. Equality of mean kinetic energy input and mean viscous dissipation for invariant probabilities of the deterministic two-dimensional Navier–Stokes flow on a periodic domain
-3. Statistical solutions of the Navier–Stokes equations and the Foias–Prodi equation
-4. Invariant probabilities from Banach limits of time averages of continuous observables on a compact invariant set
-5. Flandoli–Maslowski theorem on ergodicity of the stochastic two-dimensional Navier–Stokes equations
-6. Foias–Prodi estimate: high modes are determined by low modes
-7. Coupling proof of exponential mixing for randomly kicked dissipative equations
+3. Invariant probabilities from Banach limits of time averages of continuous observables on a compact invariant set
+4. Flandoli–Maslowski theorem on ergodicity of the stochastic two-dimensional Navier–Stokes equations
+5. Foias–Prodi estimate: high modes are determined by low modes
+6. Coupling proof of exponential mixing for randomly kicked dissipative equations
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Disjoint supports of distinct ergodic invariant measures under asymptotic strong Feller regularity and uniqueness given a common accessible point (60H15)
+- Foias–Prodi statistical solutions: existence for initial measures with finite mean energy (76D06)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

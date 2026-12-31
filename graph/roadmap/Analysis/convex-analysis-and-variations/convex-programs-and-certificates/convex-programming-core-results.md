@@ -21,13 +21,13 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Geometric programs and their convex form after a logarithmic change of variables
 3. Dual of a geometric program and the arithmetic–geometric mean inequality
 4. Helly bound: at most the dimension many inequalities preserve the finite minimum of a feasible finite convex program
-5. Weak convergence of alternating projections onto two closed convex sets with nonempty intersection in Hilbert space
-6. Attainment of the minimum of a proper closed convex function on a finite-dimensional space with no nonzero direction of recession
-7. Asymptotic Karush–Kuhn–Tucker conditions without a constraint qualification
+5. Attainment of the minimum of a proper closed convex function on a finite-dimensional space with no nonzero direction of recession
+6. Asymptotic Karush–Kuhn–Tucker conditions without a constraint qualification
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Dykstra's algorithm and strong convergence to the projection onto an intersection (47N10)
+- Bregman's theorem on weak convergence of cyclic projections onto closed convex sets (47N10)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -1,4 +1,4 @@
-# Ideals, irreducible representations and real rank in C⋆-algebras: core results
+# C⋆-algebras: ideals, irreducible representations and basic examples: core results
 
 Norm-closed algebras of Hilbert space operators stable under adjoints, given abstractly by the identity $\lVert a^*a\rVert=\lVert a\rVert^2$: ideals, positivity, irreducible representations and basic examples.
 

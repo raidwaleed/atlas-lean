@@ -22,10 +22,13 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Numerical dispersion relation of the Yee scheme and its anisotropy
 4. Second-order convergence of the Yee scheme in a perfectly conducting box
 5. Second-order convergence in the discrete energy norm for smooth periodic one-dimensional Yee solutions on quasi-uniform staggered grids
-6. Engquist–Majda absorbing boundary conditions and their well-posedness
-7. Bérenger's perfectly matched layer and its reflectionless property for plane waves
-8. Unconditional stability of the alternating-direction implicit scheme
-9. Consistency of the centred finite-difference frequency-domain curl–curl stencil on a uniform Cartesian grid
+6. Bérenger's perfectly matched layer and its reflectionless property for plane waves
+7. Unconditional stability of the alternating-direction implicit scheme
+8. Consistency of the centred finite-difference frequency-domain curl–curl stencil on a uniform Cartesian grid
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Engquist–Majda absorbing boundary conditions for the wave equation (65M06)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

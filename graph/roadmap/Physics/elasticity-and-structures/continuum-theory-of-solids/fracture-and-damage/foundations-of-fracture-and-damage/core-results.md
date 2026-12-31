@@ -21,8 +21,11 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Dugdale's strip-yield zone ahead of a crack
 4. Size effect of cohesive fracture: transition from strength-governed to toughness-governed failure
 5. Maximum hoop stress criterion for the direction of crack extension
-6. Kachanov's damage variable, effective stress and the time to creep rupture
-7. Principle of local symmetry and Cotterell–Rice formula for a slightly curved crack
+6. Principle of local symmetry and Cotterell–Rice formula for a slightly curved crack
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Kachanov–Rabotnov equations for creep damage and rupture under constant load (74R20)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

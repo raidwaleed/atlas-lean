@@ -21,10 +21,10 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Compactness in the uniform topology of trajectories of an upper semicontinuous differential inclusion with compact convex values, linear growth and fixed initial point
 4. Relaxed controls of Young, Warga and Gamkrelidze and existence of an optimal one
 5. Existence of a time-optimal control for a linear system with compact controls and a reachable closed target
+6. Filippov's existence theorem for optimal controls with convex velocity sets
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
-- Filippov's existence theorem for optimal controls with convex velocity sets (93C15)
 - Filippov–Ważewski relaxation theorem (34A60)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.

@@ -20,11 +20,14 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Zak's theorem on tangencies
 2. Zak's linear normality theorem
 3. Zak's classification of Severi varieties
-4. Serre correspondence for smooth subcanonical codimension-two subvarieties of projective space and sections of rank-two bundles
-5. A smooth subcanonical codimension-two subvariety of projective space with split Serre bundle is a complete intersection
-6. Complete intersection criterion for small degree (Bertram, Ein, Lazarsfeld)
-7. Ellingsrud–Peskine finiteness of families of smooth surfaces in four-space not of general type
-8. Barth–Larsen isomorphism on Picard groups for a smooth complex subvariety of dimension $n$ in projective $N$-space with $2n-N\ge2$
+4. A smooth subcanonical codimension-two subvariety of projective space with split Serre bundle is a complete intersection
+5. Complete intersection criterion for small degree (Bertram, Ein, Lazarsfeld)
+6. Ellingsrud–Peskine finiteness of families of smooth surfaces in four-space not of general type
+7. Barth–Larsen isomorphism on Picard groups for a smooth complex subvariety of dimension $n$ in projective $N$-space with $2n-N\ge2$
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Hartshorne–Serre correspondence between rank two bundles and codimension two subschemes (14J60)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

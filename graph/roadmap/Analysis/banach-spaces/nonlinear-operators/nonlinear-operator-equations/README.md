@@ -11,5 +11,5 @@ Mathematics Subject Classification (MSC2020): classes 34C, 47J.
 - [Inclusions with monotone and set-valued operators](monotone-inclusions-and-generalized-equations/README.md)
 - [Iterative solution of nonlinear operator equations](iterative-solution-of-nonlinear-equations/README.md)
 - [Critical point theory and variational methods](critical-point-theory/README.md)
-- [Nonlinear evolution equations and gradient flows](nonlinear-evolution-equations/README.md)
+- [Quasilinear and monotone evolution equations, and convergence of gradient flows](nonlinear-evolution-equations/README.md)
 - [Hysteresis operators and equations with memory](hysteresis-operators/README.md)

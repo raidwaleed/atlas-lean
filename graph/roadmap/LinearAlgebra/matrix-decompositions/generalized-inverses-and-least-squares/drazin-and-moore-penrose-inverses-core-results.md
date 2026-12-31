@@ -23,7 +23,10 @@ A good expansion replaces this node by pages that each state one result and cite
 5. Bott–Duffin inverse of a matrix relative to a subspace
 6. Weighted Moore–Penrose inverse with respect to two positive definite matrices
 7. Convergence of Moore–Penrose inverses along a convergent matrix sequence exactly when the ranks eventually equal the rank of the limit
-8. Wedin's perturbation bound for the Moore–Penrose inverse
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Wedin's perturbation bound for the pseudoinverse (65F20)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

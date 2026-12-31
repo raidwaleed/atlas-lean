@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 03F05.
 
 ## Depends on
 
-- [Craig interpolation for first-order logic](../craig-interpolation-for-first-order-logic.md)
+None.
 
 ## Proof depends on
 

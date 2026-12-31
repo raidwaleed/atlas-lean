@@ -24,7 +24,10 @@ A good expansion replaces this node by pages that each state one result and cite
 5. Vorticity–stream function scheme with Thom's wall formula
 6. Oscillation of central differences at large cell Péclet number and Il'in's exponential fitting
 7. MacCormack scheme for conservation laws and its linear stability
-8. Essentially non-oscillatory interpolation and weighted nonoscillatory schemes
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Weighted essentially non-oscillatory reconstruction and its order (65M08)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

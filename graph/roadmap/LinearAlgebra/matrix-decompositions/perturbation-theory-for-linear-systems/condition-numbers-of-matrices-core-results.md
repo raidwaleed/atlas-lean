@@ -17,13 +17,16 @@ None.
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
-1. Skeel's componentwise condition number and its perturbation bound
-2. Oettli–Prager theorem on the componentwise backward error of an approximate solution
-3. Van der Sluis's theorem on the near-optimality of unit-diagonal scaling for positive definite matrices
-4. Wedin's perturbation bound for full-rank linear least squares problems
-5. Condition number of a simple eigenvalue by its left and right eigenvectors
-6. Exponential lower bounds on the condition number of square Vandermonde matrices with distinct real nodes
-7. Exponential growth of the condition number of the Hilbert matrices
+1. Oettli–Prager theorem on the componentwise backward error of an approximate solution
+2. Van der Sluis's theorem on the near-optimality of unit-diagonal scaling for positive definite matrices
+3. Wedin's perturbation bound for full-rank linear least squares problems
+4. Condition number of a simple eigenvalue by its left and right eigenvectors
+5. Exponential lower bounds on the condition number of square Vandermonde matrices with distinct real nodes
+6. Exponential growth of the condition number of the Hilbert matrices
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Skeel's componentwise condition number and its invariance under row scaling (65F35)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

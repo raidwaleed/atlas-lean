@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 12L05.
 
 ## Depends on
 
-- [Finite Undecidability](finite-undecidability.md)
+None.
 
 ## Proof depends on
 

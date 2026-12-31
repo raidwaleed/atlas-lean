@@ -26,9 +26,9 @@ It also uses these results, which belong to other subjects (codes in brackets). 
 
 - Kostrykin–Schrader description of all self-adjoint vertex conditions (34B45)
 - Combes–Thomas estimate on exponential decay of the Green function away from the spectrum (47B39)
-- Aizenman–Molchanov fractional moment proof of localisation at large disorder (82B44)
 - Essential self-adjointness of the Laplacian on a complete manifold (58J50)
 - Secular equation and trace formula for the spectrum of a compact quantum graph (82D77)
+- Aizenman–Molchanov fractional moment criterion for localisation (47B80)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

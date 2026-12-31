@@ -24,8 +24,9 @@ A good expansion replaces this node by pages that each state one result and cite
 6. Teleparallel action and its equivalence with the Einstein–Hilbert action
 7. Lovelock gravity and second-order field equations in higher dimensions
 8. Fierz–Pauli mass term and the van Dam–Veltman–Zakharov discontinuity
+9. Massless scalar–tensor gravity in the Jordan and Einstein frames
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Ostrogradsky's theorem that a nondegenerate higher-order Lagrangian has a Hamiltonian unbounded below (70H50)
 

@@ -19,14 +19,14 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Convergence of minimisers of the quadratic penalty function
 2. Exact penalty theorem for the $\ell^1$ penalty
 3. Augmented Lagrangian method and convergence of its multipliers
-4. Karmarkar's projective algorithm and its polynomial bound
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Frank–Wolfe objective error bound of order $1/k$ for convex functions with Lipschitz gradient on a nonempty compact convex set (90C52)
 - Rockafellar's convergence theorem for the proximal point algorithm of a maximal monotone operator (47N10)
 - Finite termination of nondegenerate primal active-set iterations for strictly convex quadratic programs (90C20)
 - Iteration bound of order $\sqrt{n}L$ for short-step primal–dual path following (90C51)
+- Karmarkar's projective method and the decrease of its potential function (90C51)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -1,4 +1,4 @@
-# Pointwise order and Dedekind completion for continuous functions: core results
+# Pointwise order and lattice structure of function spaces: core results
 
 Pointwise order on continuous functions and on families of differentiable or real analytic functions: lattice operations, order completeness, lattice approximation and recovery of the underlying space.
 

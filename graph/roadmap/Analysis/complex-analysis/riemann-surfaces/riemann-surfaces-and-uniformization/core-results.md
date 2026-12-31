@@ -1,6 +1,6 @@
 # Compact Riemann surfaces and the uniformization theorem: core results
 
-Closed one-dimensional complex manifolds, their meromorphic functions and coverings, their link with algebraic curves, and the three simply connected surfaces that cover every Riemann surface.
+Closed one-dimensional complex manifolds, their meromorphic functions and coverings, their link with algebraic curves, and the theorem that every Riemann surface has exactly one of the sphere, the plane and the disc as its universal cover.
 
 Mathematics Subject Classification (MSC2020): 30F10.
 
@@ -24,10 +24,9 @@ A good expansion replaces this node by pages that each state one result and cite
 4. Riemann–Hurwitz formula for holomorphic maps between compact Riemann surfaces
 5. Riemann's existence theorem for branched coverings of the sphere
 6. Every compact Riemann surface is the Riemann surface of an algebraic function
-7. Abel's theorem characterising principal divisors by periods
-8. Every compact Riemann surface of genus zero is biholomorphic to the sphere
+7. Every compact Riemann surface of genus zero is biholomorphic to the sphere
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Abel's theorem and Jacobi inversion theorem (14H40)
 

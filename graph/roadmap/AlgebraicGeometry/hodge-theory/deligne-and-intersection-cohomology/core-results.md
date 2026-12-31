@@ -18,16 +18,16 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Deligne cohomology and its exact sequence with the intermediate Jacobian
 2. Cycle class in Deligne cohomology and the Abel–Jacobi map
-3. Beilinson's regulator from algebraic K-theory
-4. Bloch–Ogus theorem on the coniveau spectral sequence
-5. Birational invariance of unramified cohomology of smooth proper varieties
-6. Lawson homology and the Friedlander–Lawson moving theorem
+3. Bloch–Ogus theorem on the coniveau spectral sequence
+4. Birational invariance of unramified cohomology of smooth proper varieties
+5. Lawson homology and the Friedlander–Lawson moving theorem
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Middle perversity intersection cohomology duality for compact pure-dimensional complex spaces over the rationals (32S60)
 - Goresky–Kottwitz–MacPherson description of equivariant cohomology from the one-skeleton (55N91)
 - Pure Hodge structure and hard Lefschetz theorem for intersection cohomology of projective varieties (32S60)
+- Beilinson's regulator to Deligne cohomology and its comparison with Borel's (19F27)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

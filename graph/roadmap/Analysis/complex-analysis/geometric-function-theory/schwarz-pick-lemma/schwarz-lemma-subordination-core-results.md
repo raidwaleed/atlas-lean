@@ -26,7 +26,10 @@ A good expansion replaces this node by pages that each state one result and cite
 6. Julia–Wolff–Carathéodory theorem on angular derivatives
 7. Denjoy–Wolff theorem on iterates of a self-map of the disc
 8. Ahlfors's form of the Schwarz lemma for metrics of negative curvature
-9. Burns–Krantz boundary rigidity theorem
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Burns–Krantz rigidity of a ball self-map satisfying $f(z)-z=o(\|z-p\|^3)$ at a boundary point $p$ (32H12)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -25,11 +25,11 @@ A good expansion replaces this node by pages that each state one result and cite
 5. Almost everywhere convergence of $T_1^*\cdots T_n^*T_n\cdots T_1 f$ for bistochastic Markov operators on a standard probability space and bounded observables
 6. Halmos–von Neumann classification of ergodic systems with discrete spectrum by their eigenvalue groups
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Jacobs–de Leeuw–Glicksberg splitting of a weakly almost periodic operator semigroup (47A35)
-- Akcoglu's pointwise ergodic theorem for positive contractions of $L^p$ (47A35)
 - Dunford–Schwartz pointwise ergodic theorem for operators contracting both $L^1$ and $L^\infty$ (47A35)
+- Akcoglu's pointwise ergodic theorem for positive contractions of $L^p$ with $1<p<\infty$ (47A35)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -1,4 +1,4 @@
-# Maximal ideals of bounded holomorphic functions and Douglas algebras: core results
+# Algebras of bounded holomorphic and smooth functions: core results
 
 Algebras of bounded holomorphic functions, functions smooth on an interval or a plane set, and functions in the disc algebra, with their ideals and maximal ideal spaces.
 

@@ -20,7 +20,7 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Finite-valued sublinear functions on Euclidean space are exactly the support functions of nonempty compact convex sets
 2. The Hausdorff metric on convex bodies and its description by support functions
 3. Almost all boundary points of a convex body are regular
-4. Brunn's characterisation of ellipsoids by planar midpoint sets of parallel chords
+4. Brunn's characterisation of ellipsoids: the midpoints of the chords in each direction lie in a hyperplane
 5. The false centre theorem for convex bodies in dimension at least three with centrally symmetric hyperplane sections through a fixed interior point other than a centre
 6. Alexandrov's uniqueness theorem in dimension at least two for origin-symmetric convex bodies from their hyperplane projection volumes in all directions
 7. Funk's section theorem in dimension at least two for origin-symmetric convex bodies from all central hyperplane section volumes

@@ -25,7 +25,7 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Krasnoselskii's theorem for the sum of a contraction and a compact map
 4. Fan–Glicksberg theorem for upper semicontinuous convex-valued maps in locally convex spaces
 5. Fan–Browder fixed-point theorem for set-valued maps with open fibres
-6. Ryll-Nardzewski fixed-point theorem for groups of affine maps
+6. Ryll-Nardzewski fixed-point theorem for a noncontracting semigroup of weakly continuous affine self-maps of a weakly compact convex set
 7. Kakutani's fixed-point theorem for equicontinuous groups of affine maps
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.

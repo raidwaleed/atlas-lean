@@ -17,18 +17,21 @@ None.
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
-1. The Schubert cell decomposition of a Grassmannian and its Schubert classes
-2. Pieri and Giambelli formulas in the cohomology ring of a Grassmannian
-3. Exactly two projective lines meet four general lines in complex projective three-space
-4. Schubert polynomials by divided differences and the Billey–Jockusch–Stanley formula
-5. Betti numbers of a smooth projective toric variety from the $h$-vector of its polytope
-6. The Bernstein–Kushnirenko theorem on roots of a system and mixed volumes
+1. Billey–Jockusch–Stanley formula for Schubert polynomials
+2. Betti numbers of a smooth projective toric variety from the $h$-vector of its polytope
+3. The Bernstein–Kushnirenko theorem on roots of a system and mixed volumes
+4. Knutson–Miller theorem: Gröbner degenerations of matrix Schubert varieties to subword complexes
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Littlewood–Richardson rule for products of Schubert classes (14N15)
 - Borel presentation of the cohomology ring of a flag variety (14M15)
 - Mikhalkin's correspondence theorem for plane curves (14T20)
+- Schubert cells and the Schubert basis of cohomology (14M15)
+- Pieri's formula (14N15)
+- Giambelli's formula (14N15)
+- Number of lines meeting four general lines and its generalisation to codimension-two spaces (14N15)
+- Schubert polynomials and divided difference operators (14M15)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

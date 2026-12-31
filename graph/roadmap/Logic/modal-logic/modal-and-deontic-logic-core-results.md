@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 03B45.
 
 ## Depends on
 
-- [Van Benthem's characterization theorem](bisimulation/van-benthem-characterisation.md)
+None.
 
 ## Proof depends on
 
@@ -24,7 +24,7 @@ A good expansion replaces this node by pages that each state one result and cite
 6. Fine's theorem that logics of elementary frame classes are canonical
 7. Neighbourhood semantics and completeness of the minimal classical modal logic
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Canonical extension of a Boolean algebra with operators (Jónsson–Tarski) (06E25)
 

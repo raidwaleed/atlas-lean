@@ -23,9 +23,12 @@ A good expansion replaces this node by pages that each state one result and cite
 4. Itô's formula for semimartingales on manifolds
 5. Recurrence criterion by ball volume growth for complete manifolds with nonnegative Ricci curvature
 6. Kendall's coupling of Brownian motions under Ricci curvature bounds
-7. Bismut–Elworthy–Li formula for derivatives of heat semigroups
-8. Feynman–Kac formula for the heat semigroup on differential forms
-9. Smooth transition densities of diffusions under Hörmander’s bracket condition via Malliavin calculus
+7. Feynman–Kac formula for the heat semigroup on differential forms
+8. Smooth transition densities of diffusions under Hörmander’s bracket condition via Malliavin calculus
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Bismut–Elworthy–Li formula for the gradient of a diffusion semigroup (60H07)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

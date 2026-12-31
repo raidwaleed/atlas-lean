@@ -1,4 +1,4 @@
-# Crossed products of homeomorphisms, invariant measures and orbit equivalence: core results
+# Crossed products and other operator algebras of dynamical systems: core results
 
 Actions on C*-algebras and the C*-algebras associated to topological dynamical systems, including crossed products, their simplicity, traces and K-theory.
 

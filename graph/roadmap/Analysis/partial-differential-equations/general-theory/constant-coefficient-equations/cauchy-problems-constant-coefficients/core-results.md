@@ -22,7 +22,7 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Hyperbolicity of a nonhomogeneous symbol via a zero-free complex half-plane uniform in real frequency
 3. Gårding's theorem on the Cauchy problem for hyperbolic polynomials
 4. Stability of strict hyperbolicity of a homogeneous symbol under small real coefficient perturbations
-5. Support of the solution in the dual propagation cone
+5. Support of the forward solution in the sum of the support of the initial data and the propagation cone dual to the hyperbolicity cone
 6. Nontrivial smooth null solutions supported on one side of a characteristic hyperplane for a homogeneous constant coefficient operator
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.

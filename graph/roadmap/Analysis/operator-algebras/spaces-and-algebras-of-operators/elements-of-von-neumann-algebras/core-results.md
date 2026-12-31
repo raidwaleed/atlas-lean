@@ -1,4 +1,4 @@
-# Affiliated operators, traces and invariant projections in finite factors: core results
+# Elements of C⋆- and von Neumann algebras: traces, singular numbers and invariant projections: core results
 
 Single elements of C*-algebras and von Neumann algebras studied through the surrounding algebra: affiliated operators, singular numbers and determinants from a trace, commutators, and invariant subspaces inside the algebra.
 

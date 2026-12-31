@@ -1,4 +1,4 @@
-# Airlines, stock cutting and staffing: operations research in practice: core results
+# Operations research in practice, from airlines to stock cutting: core results
 
 Operations research problems arising in practice: how airlines pair crews and allocate seats, factories cut stock, call centres choose staffing levels, emergency services dispatch vehicles and utilities schedule generators.
 

@@ -1,4 +1,4 @@
-# Reproducing kernels in Paley–Wiener, Hardy and Dirichlet spaces: core results
+# Paley–Wiener, de Branges, Hardy and other Hilbert function spaces: core results
 
 Particular Hilbert spaces whose elements are functions with continuous point evaluations, among them Paley–Wiener spaces, spaces of entire functions, weighted Dirichlet spaces and spaces of Dirichlet series.
 

@@ -22,12 +22,12 @@ A good expansion replaces this node by pages that each state one result and cite
 4. Brown–Gersten–Quillen spectral sequence
 5. Quillen exactness of the Gersten complex for regular local rings essentially of finite type over a field
 6. Bloch's formula for Chow groups by the cohomology of K-theory sheaves
-7. Thomason–Trobaugh localisation theorem
-8. Weil reciprocity as the product formula for norms of tame symbols on a smooth proper curve
+7. Weil reciprocity as the product formula for norms of tame symbols on a smooth proper curve
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Projective bundle theorem for K-theory (19E08)
+- Thomason–Trobaugh localization for perfect complexes with support and Zariski descent (19E08)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

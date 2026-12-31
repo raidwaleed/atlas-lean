@@ -23,10 +23,10 @@ A good expansion replaces this node by pages that each state one result and cite
 5. The Cayley plane as a homogeneous space of the compact group of type $F_4$
 6. Pogorelov's solution of Hilbert's fourth problem in the plane by line measures
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Hamel’s differential equations for smooth Finsler metrics whose unparametrised geodesics are straight lines (53C70)
-- Beltrami's theorem that a metric with geodesics that are straight in some coordinates has constant curvature (53B10)
+- Beltrami's theorem that a Riemannian metric in dimension at least two whose unparametrised geodesics are straight in suitable local coordinates has constant curvature (53B10)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

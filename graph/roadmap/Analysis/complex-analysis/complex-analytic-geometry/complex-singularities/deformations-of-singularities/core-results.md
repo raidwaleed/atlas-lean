@@ -1,4 +1,4 @@
-# Milnor fibres, vanishing cycles and versal deformations: core results
+# Versal unfoldings, discriminants and monodromy of isolated singularities: core results
 
 Families in which a singular point varies or disappears: infinitesimal deformations, versal unfoldings, discriminants, smoothings and the cycles that collapse to the singular point.
 

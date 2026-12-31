@@ -18,12 +18,11 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Extended phase space formulation of a time-dependent Hamiltonian system
 2. Painlevé property for second-order equations rational in the first derivative, with the six irreducible Painlevé families in the Painlevé–Gambier classification
-3. Okamoto's Hamiltonian form of the six Painlevé equations
-4. Affine Weyl group symmetries of the second through sixth Painlevé families
-5. Jimbo–Miwa–Ueno tau function of an isomonodromic deformation
-6. Boundedness of all solutions of a cubic hardening oscillator driven by a smooth periodic external force
+3. Affine Weyl group symmetries of the second through sixth Painlevé families
+4. Jimbo–Miwa–Ueno tau function of an isomonodromic deformation
+5. Boundedness of all solutions of a cubic hardening oscillator driven by a smooth periodic external force
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Schlesinger equations for isomonodromic deformations of a Fuchsian system (32G34)
 - Okamoto's Hamiltonian form and spaces of initial conditions (33E17)

@@ -1,4 +1,4 @@
-# Generalised Wiener functionals and Wick products in white noise analysis: core results
+# Generalised functions of infinitely many variables: core results
 
 Generalised functions on spaces of paths or of tempered distributions with a Gaussian measure as reference, as in white noise analysis and the Malliavin calculus.
 

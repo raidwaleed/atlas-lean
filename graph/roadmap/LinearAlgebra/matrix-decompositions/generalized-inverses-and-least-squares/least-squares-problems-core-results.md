@@ -17,16 +17,16 @@ None.
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
-1. Continuity of the pseudoinverse exactly along perturbations of constant rank
-2. Wedin's perturbation bound for the pseudoinverse
-3. Greville's column-by-column recursion for the pseudoinverse
-4. Quadratic convergence of the Ben-Israel–Cohen iteration for the pseudoinverse
-5. Total least squares solution from the last right singular vector under the singular value gap condition
-6. Uniqueness criterion for feasible equality-constrained least squares by injectivity on the constraint null space
+1. Wedin's perturbation bound for the pseudoinverse
+2. Greville's column-by-column recursion for the pseudoinverse
+3. Quadratic convergence of the Ben-Israel–Cohen iteration for the pseudoinverse
+4. Total least squares solution from the last right singular vector under the singular value gap condition
+5. Uniqueness criterion for feasible equality-constrained least squares by injectivity on the constraint null space
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Wedin's perturbation bound for full-rank linear least squares problems (15A12)
+- Convergence of Moore–Penrose inverses along a convergent matrix sequence exactly when the ranks eventually equal the rank of the limit (15A09)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

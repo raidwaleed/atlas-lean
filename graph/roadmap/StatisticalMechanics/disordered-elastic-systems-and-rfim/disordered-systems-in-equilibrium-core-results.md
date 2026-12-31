@@ -22,10 +22,13 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Griffiths singularities in diluted ferromagnets
 4. Chayes–Chayes–Fisher–Spencer bound on the correlation length exponent of disordered systems
 5. Newman–Stein metastates
-6. Aizenman–Molchanov fractional moment proof of localisation at large disorder
-7. Exponential localisation and pure point spectrum near the band edge for the lattice Anderson model with bounded i.i.d. site potentials of bounded density
-8. Wegner's estimate on the mean number of eigenvalues
-9. Lifshitz tails of the integrated density of states at the band edge
+6. Exponential localisation and pure point spectrum near the band edge for the lattice Anderson model with bounded i.i.d. site potentials of bounded density
+7. Wegner's estimate on the mean number of eigenvalues
+8. Lifshitz tails of the integrated density of states at the band edge
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Aizenman–Molchanov fractional moment criterion for localisation (47B80)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

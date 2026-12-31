@@ -21,13 +21,13 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Vincent's theorem on isolating real roots by continued fractions
 2. Schur–Cohn criterion for all roots to lie in the open unit disc
 3. Laguerre's theorem on the polar derivative of a polynomial
-4. Jensen's theorem on the non-real critical points of a real polynomial
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Apolar polynomials and Grace's theorem (30C15)
 - Budan–Fourier theorem on the zeros of a real polynomial in an interval (26C10)
 - Gauss–Lucas theorem that the critical points of a nonconstant polynomial lie in the convex hull of its zeros (30C15)
+- Jensen discs and the nonreal critical points of real polynomials (30C15)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

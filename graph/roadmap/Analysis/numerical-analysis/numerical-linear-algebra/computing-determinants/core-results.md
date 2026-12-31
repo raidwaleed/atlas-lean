@@ -18,7 +18,7 @@ None.
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
 1. Determinant from a triangular factorisation with permutation sign
-2. Dodgson condensation and its failure when an interior minor vanishes
+2. Dodgson condensation and its breakdown when a contiguous interior minor used as a divisor vanishes
 3. Faddeev–LeVerrier recursion for the characteristic polynomial
 4. Division-free determinant algorithm of Samuelson and Berkowitz
 5. Integer determinant from residues with Hadamard's bound

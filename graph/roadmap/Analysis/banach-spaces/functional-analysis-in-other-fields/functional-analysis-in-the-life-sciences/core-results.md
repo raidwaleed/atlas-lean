@@ -1,4 +1,4 @@
-# Functional analysis in biological and physical models: core results
+# Operator methods for population, epidemic and transport models: core results
 
 Positive operators and evolution equations on spaces of functions and densities in population biology, epidemiology, neuroscience and other sciences, including transport and fragmentation models.
 
@@ -23,7 +23,7 @@ A good expansion replaces this node by pages that each state one result and cite
 5. Substochastic semigroup for the fragmentation equation on the mass-weighted integrable space with bounded fragmentation rate and mass-conserving breakage kernel
 6. Absorbing linear transport with bounded positive scattering as a positive semigroup on integrable particle densities
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Positive semigroup on integrable age densities for bounded mortality and fertility and its transport generator with renewal boundary condition (47N60)
 

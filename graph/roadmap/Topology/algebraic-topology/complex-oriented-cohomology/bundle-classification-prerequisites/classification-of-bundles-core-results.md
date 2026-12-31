@@ -22,10 +22,10 @@ A good expansion replaces this node by pages that each state one result and cite
 4. Classifying space for stable spherical fibrations and its homotopy groups
 5. Classification of numerable principal bundles over arbitrary spaces by homotopy classes into Milnor’s classifying space
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
-- The Schubert cell decomposition of a Grassmannian and its Schubert classes (05E14)
 - Classification of real vector bundles by maps to infinite Grassmannians (57R22)
+- Schubert cells and the Schubert basis of cohomology (14M15)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

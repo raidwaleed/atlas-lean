@@ -27,7 +27,7 @@ A good expansion replaces this node by pages that each state one result and cite
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
-- Bloch–Floquet decomposition of a periodic Schrödinger operator in several dimensions and absolute continuity of its spectrum (35J10)
+- Bloch–Floquet decomposition of a periodic Schrödinger operator in several dimensions and absolute continuity of its spectrum (82D20)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

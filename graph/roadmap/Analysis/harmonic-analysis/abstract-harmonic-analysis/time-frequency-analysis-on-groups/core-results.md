@@ -1,4 +1,4 @@
-# Time-frequency analysis on groups: core results
+# Wavelet, Zak and Weil transforms on groups: core results
 
 Transforms of Fourier type built from square-integrable representations or from phase space over an abelian group: generalised wavelet transforms, ambiguity functions and the Weil representation.
 

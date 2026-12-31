@@ -1,4 +1,4 @@
-# Dynamics of fluid flows, oceans and the atmosphere: core results
+# Point vortices, mixing and low-order models of convection and climate: core results
 
 Finite-dimensional dynamics extracted from fluid flow, ocean and atmosphere: point vortices, particle paths and mixing, truncated convection models and conceptual climate oscillators.
 

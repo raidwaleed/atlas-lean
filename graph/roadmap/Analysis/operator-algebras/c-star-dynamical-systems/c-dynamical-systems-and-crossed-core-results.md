@@ -22,8 +22,11 @@ A good expansion replaces this node by pages that each state one result and cite
 4. Simplicity of the reduced crossed product of a simple C⋆-algebra by a pointwise outer discrete group action (Kishimoto)
 5. Topologically free actions and ideals of the crossed product (Archbold–Spielberg)
 6. Gootman–Rosenberg theorem on primitive ideals of crossed products by amenable groups
-7. Strong orbit equivalence of minimal Cantor homeomorphisms exactly when their crossed products are isomorphic (Giordano–Putnam–Skau)
-8. Finite Rokhlin dimension and nuclear dimension of crossed products
+7. Finite Rokhlin dimension and nuclear dimension of crossed products
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Giordano–Putnam–Skau theorem on strong orbit equivalence of Cantor minimal systems and ordered K-theory (37A55)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -19,11 +19,14 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Periodic solutions of forced second-order systems by Schauder's fixed point theorem
 2. Mawhin's continuation theorem and coincidence degree
 3. Forced pendulum equation: Hamel's theorem on periodic solutions with zero-mean forcing
-4. Landesman–Lazer condition for periodic oscillators at resonance
-5. Normal mode expansion of the abstract wave equation for a positive self-adjoint stiffness operator with compact inverse
-6. Unitarity of the Koopman group of a complete autonomous Hamiltonian flow on square-integrable functions for Liouville measure
-7. Skew-adjointness of the infinitesimal generator of the Liouville unitary group and self-adjointness after multiplication by the imaginary unit
-8. Quadratic operator pencils of damped vibrating systems and overdamping
+4. Normal mode expansion of the abstract wave equation for a positive self-adjoint stiffness operator with compact inverse
+5. Unitarity of the Koopman group of a complete autonomous Hamiltonian flow on square-integrable functions for Liouville measure
+6. Skew-adjointness of the infinitesimal generator of the Liouville unitary group and self-adjointness after multiplication by the imaginary unit
+7. Quadratic operator pencils of damped vibrating systems and overdamping
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Landesman–Lazer condition for problems at resonance (34B15)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

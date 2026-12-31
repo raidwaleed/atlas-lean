@@ -20,12 +20,15 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Penrose–Onsager criterion for condensation by the largest eigenvalue of the one-particle density matrix
 2. Hohenberg’s exclusion of Bose condensation at positive temperature in homogeneous one- and two-dimensional fluids
-3. Bogoliubov's excitation spectrum of a weakly interacting Bose gas
-4. Landau's criterion for the critical velocity of a superfluid
-5. Two-fluid equations and the speed of second sound
-6. Quantisation of circulation and the vortex solution of the Gross–Pitaevskii equation
-7. Appearance of vortices in a rotating condensate above a critical speed
-8. Leggett's upper bound on the superfluid fraction
+3. Landau's criterion for the critical velocity of a superfluid
+4. Two-fluid equations and the speed of second sound
+5. Quantisation of circulation and the vortex solution of the Gross–Pitaevskii equation
+6. Appearance of vortices in a rotating condensate above a critical speed
+7. Leggett's upper bound on the superfluid fraction
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Bogoliubov excitation spectrum in the mean-field regime (81V73)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -1,6 +1,6 @@
 # Algebras with straightening laws
 
-Algebras with a basis of standard monomials indexed by a poset and rules for rewriting other monomials, as for coordinate rings of Grassmannians and determinantal varieties.
+Algebras with generators indexed by a poset, a basis of standard monomials indexed by its multichains, and rules for rewriting other monomials, as for coordinate rings of Grassmannians and determinantal varieties.
 
 Mathematics Subject Classification (MSC2020): 13F50.
 

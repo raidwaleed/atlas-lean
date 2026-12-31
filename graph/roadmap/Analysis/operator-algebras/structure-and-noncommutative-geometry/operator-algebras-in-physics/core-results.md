@@ -1,4 +1,4 @@
-# Quasi-free states, relative entropy and quantum spin dynamics: core results
+# Operator algebras in quantum physics: core results
 
 Algebras of canonical commutation and anticommutation relations, quasi-local algebras of infinite systems, their states and symmetries, and superselection theory.
 

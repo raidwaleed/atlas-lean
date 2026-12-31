@@ -22,11 +22,11 @@ A good expansion replaces this node by pages that each state one result and cite
 4. Smooth linearisation near an attracting fixed point of a smooth interval map with multiplier strictly between zero and one
 5. Embedding an increasing homeomorphism without fixed points in a flow on the line
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Continuous iterative roots of an increasing bijection of an interval (39B12)
-- Scrambled sets, and an uncountable one for every continuous self-map of an interval with a point of least period three (Li–Yorke) (39A33)
 - Singer's theorem on attracting cycles of maps with negative Schwarzian derivative (37E05)
+- Scrambled sets, and an uncountable one for every interval map with a point of period three (Li–Yorke) (39A33)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

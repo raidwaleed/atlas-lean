@@ -17,18 +17,18 @@ None.
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
-1. Weil’s bound for the number of points on a smooth projective geometrically connected curve over a finite field
-2. Stöhr–Voloch point bound for a curve over a finite field with a base-point-free linear series
-3. Chabauty–Coleman bound on the number of rational points
-4. Lichtenbaum's theorem on period and index of curves over $p$-adic fields
-5. Saito's conductor–discriminant formula for a regular model of a curve
-6. Regular minimal models of arithmetic surfaces
-7. Semistability of the Jacobian of a smooth projective curve via unipotence of inertia on first étale cohomology
+1. Stöhr–Voloch point bound for a curve over a finite field with a base-point-free linear series
+2. Chabauty–Coleman bound on the number of rational points
+3. Lichtenbaum's theorem on period and index of curves over $p$-adic fields
+4. Saito's conductor–discriminant formula for a regular model of a curve
+5. Regular minimal models of arithmetic surfaces
+6. Semistability of the Jacobian of a smooth projective curve via unipotence of inertia on first étale cohomology
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Serre's improvement of the Hasse–Weil bound (11G20)
 - Drinfeld–Vlăduţ bound for the asymptotic number of points (11G20)
+- Hasse–Weil bound for the number of rational points of a curve over a finite field (11G20)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

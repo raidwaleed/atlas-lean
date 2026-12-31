@@ -18,8 +18,8 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. A nonnegative real polynomial in one variable is a sum of two squares
 2. Markov–Lukács representation of polynomials nonnegative on an interval
-3. Contrast in several variables: Pólya's theorem on forms positive on a simplex
-4. Contrast in two variables: Motzkin's nonnegative polynomial that is not a sum of squares of polynomials
+3. Pólya's theorem on forms positive on a simplex
+4. Motzkin's nonnegative polynomial that is not a sum of squares of polynomials
 5. Vladimir Markov's bounds for the coefficients of a polynomial bounded on an interval
 6. Extremality of $T_n$ outside $[-1,1]$ in absolute value among polynomials of degree at most $n$ bounded by one in absolute value on $[-1,1]$
 7. Monic polynomials of fixed degree of least $L^1$ norm on $[-1,1]$ and Chebyshev polynomials of the second kind

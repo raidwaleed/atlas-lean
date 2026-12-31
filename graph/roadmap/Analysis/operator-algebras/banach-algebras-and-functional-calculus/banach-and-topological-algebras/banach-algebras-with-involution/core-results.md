@@ -1,4 +1,4 @@
-# Symmetry, hermitian elements and enveloping C⋆-algebras: core results
+# Banach algebras with involution: core results
 
 Banach algebras with a conjugate-linear, product-reversing involution, more general than C⋆-algebras: self-adjoint elements, symmetry and characterisations of C⋆-algebras.
 

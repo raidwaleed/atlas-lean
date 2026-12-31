@@ -21,9 +21,12 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Hadamard well-posedness: continuity of minimisers in the data and its relation to Tykhonov well-posedness
 3. Baire generic well-posedness of bounded continuous convex functions on a nonempty bounded closed convex subset of a Hilbert space in the uniform metric
 4. Hoffman's error bound for systems of linear inequalities
-5. Fiacco's theorem on differentiability of solutions and multipliers of a parametric nonlinear program
-6. Lipschitz dependence of the minimiser of a strongly convex function on a linear perturbation in Hilbert space
-7. Directional derivative of the optimal value of a convex program with perturbed right-hand sides via its optimal multipliers under Slater’s condition
+5. Lipschitz dependence of the minimiser of a strongly convex function on a linear perturbation in Hilbert space
+6. Directional derivative of the optimal value of a convex program with perturbed right-hand sides via its optimal multipliers under Slater’s condition
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Fiacco’s differentiable local solution and multiplier branch under independence of active gradients, strict complementarity and second-order sufficiency (90C31)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

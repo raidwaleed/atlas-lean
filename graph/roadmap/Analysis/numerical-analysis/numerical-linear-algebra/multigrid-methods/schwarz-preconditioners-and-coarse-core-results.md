@@ -22,7 +22,7 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Bramble–Pasciak–Xu multilevel preconditioner and its uniform condition number
 4. Two-level overlapping Schwarz preconditioner and its dependence on the overlap
 5. Steklov–Poincaré interface operator and its spectral equivalence
-6. Balancing domain decomposition and its logarithmic condition number bound
+6. Balancing domain decomposition and its condition number bound $C(1+\log(H/h))^2$ for scalar elliptic problems
 7. Mortar coupling of non-matching grids and its error
 8. Local Fourier analysis of smoothing and of the two-grid operator
 

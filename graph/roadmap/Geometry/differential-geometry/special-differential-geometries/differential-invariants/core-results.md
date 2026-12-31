@@ -1,6 +1,6 @@
 # Moving frames, prolonged group actions and invariants of jets: core results
 
-Functions and tensors built from a geometric object and its derivatives that do not depend on coordinates or on a group acting: moving frames, invariant operators and equivalence problems.
+Functions and tensors built from a geometric object and its derivatives that are independent of coordinates or invariant under a chosen group action: moving frames, invariant operators and equivalence problems.
 
 Mathematics Subject Classification (MSC2020): 53A55.
 

@@ -18,7 +18,7 @@ None.
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
-1. Construction up to explosion from the embedded chain and independent unit exponentials scaled by the successive holding rates
+1. Construction up to explosion from the embedded chain and independent unit exponentials divided by the successive exit rates, with an infinite holding time at rate zero
 2. Compensators of the counting processes of transitions between states
 3. Finite-horizon likelihood ratio for nonexplosive jump chains with the same initial law and common support of the transition rates
 4. Lévy's formula for sums over the jumps of a Markov chain
