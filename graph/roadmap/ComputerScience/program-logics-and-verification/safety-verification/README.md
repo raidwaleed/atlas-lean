@@ -4,7 +4,7 @@
 - [Counterexample-guided abstraction refinement](counterexample-guided-abstraction-refinement.md)
 - [Completeness thresholds for bounded model checking](completeness-thresholds-for-bounded-model.md)
 - [Loop-free path](loop-free-paths-of-a-transition-system.md)
-- [Induction over loop-free paths decides safety](induction-over-loop-free-paths-decides-safety.md)
+- [Induction over loop-free paths decides safety in finite systems](induction-over-loop-free-paths-decides-safety.md)
 - [Strengthened induction with depth](strengthened-induction-with-depth.md)
 - [Existential abstraction preserves ACTL*](existential-abstraction-preserves-actl.md)
 - [Interpolants of bounded model checking refutations over-approximate images](interpolants-of-bounded-model-checking.md)
