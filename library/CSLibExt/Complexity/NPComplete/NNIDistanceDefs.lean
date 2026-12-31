@@ -15,10 +15,23 @@ public import CSLibExt.Complexity.NPComplete.TBRDistanceDefs
 /-!
 # NNI DISTANCE: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.NNIDistanceWanted` use,
-moved here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.NNIDistanceWanted` states the problem and the encoding conventions
-that these definitions follow.
+An instance consists of two unrooted binary trees and a natural number `K`. Each tree has
+one leaf for each taxon in `Fin m`, with no other leaves, and every internal vertex has degree
+three. Can we transform the first tree into the second using at most `K` nearest neighbour
+interchanges? We identify trees by isomorphisms that preserve the taxon labels.
+
+An interchange chooses an edge joining two internal vertices. At each end it chooses one
+of the two branches off that edge, then exchanges the chosen branches (`nniSwap`). The leaf
+labels stay attached to their vertices. `NNIDistanceAtMost` allows a sequence of zero or
+more such steps, up to the given bound.
+
+`nniDistanceDec` decodes a bitstring as `(m, T₁, T₂, K)` using `MetaMathlibExt.BitstringEncoding`.
+Each `TBRDistance.TreeData` records a vertex count, an edge list and the leaf vertex for each
+taxon. `TBRDistance.IsPhyloTree` checks these records before `TBRDistance.toTree` interprets
+them as trees. A decoding failure or an invalid tree record gives a negative answer.
+
+`Domains.Biology.Phylogenetics.NNIDistance` proves the reduction from SAT;
+`CSLibExt.Complexity.NPComplete.NNIDistanceMemNP` proves membership in NP.
 
 Source:
 B. DasGupta, X. He, T. Jiang, M. Li, J. Tromp and L. Zhang, "On computing the nearest neighbor
