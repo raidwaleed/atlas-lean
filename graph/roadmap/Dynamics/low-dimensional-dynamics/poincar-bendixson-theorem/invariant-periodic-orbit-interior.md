@@ -20,15 +20,12 @@ Then $D$ is invariant in both time directions: for every $x\in D$, the maximal s
 - [A nonconstant planar periodic orbit is a Jordan curve](periodic-orbit-is-a-jordan-curve.md)
 - [Jordan curve separation](../../../Topology/not-yet-classified/jordan-curve-separation.md)
 - [Convexity of the maximal time domain](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/convex-maximal-mintegral-curve-domain.md)
+- [Preconnectedness of convex sets](../../../Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/preconnectedness-of-convex-sets.md)
 - [The flow is continuous](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/continuous-on-maximal-mflow.md)
 - [A preconnected set meets the frontier of every set it crosses](../../../Topology/general-topology/connectedness/inter-frontier-nonempty-of-inter-compl.md)
 - [Maximality of the domain](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/integral-curve-of-a-vector-field/subset-maximal-mintegral-curve-domain.md)
 - [Maximality of the curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/integral-curve-of-a-vector-field/eq-on-maximal-mintegral-curve.md)
 - [Changing the initial point along an orbit](changing-the-initial-point-along-an-orbit.md)
-
-## Expansion
-
-Attach connectedness of the image of a time interval under a continuous trajectory for the boundary-crossing argument.
 
 ## Sources
 
