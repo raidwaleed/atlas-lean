@@ -8,8 +8,15 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.FunctionalAnalysis.RadialSobolevExteriorBall
+
+/-!
+# Interior sphere condition at a boundary point
+
+## Implementation notes
+
+The specification says which proposition the condition is, so the condition is that proposition.
+-/
 
 @[expose] public section
 
@@ -17,6 +24,7 @@ open MathlibExt.Analysis.FunctionalAnalysis.RadialSobolevExteriorBallWanted
 
 namespace WantedExt.Analysis.InteriorSphereConditionWanted
 
+set_option linter.unusedVariables false in
 /-- **Interior sphere condition at a boundary point.** Let $n$ be a natural number,
 let $\Omega \subseteq \mathbb{R}^n$ be open, and let $p \in \partial\Omega$.
 The interior sphere condition at $p$ is the proposition that there exist a centre
@@ -29,10 +37,12 @@ https://www.mileshwheeler.com/ma40203/sec-domain.html#def-intball;
 G. Sweers, *Maximum principles, a start*, revision marked 2000, §2, footnote 2
 to Theorem 2.7, printed p. 5,
 https://www.mi.uni-koeln.de/~gsweers/pdf/maxprinc.pdf#page=5. -/
-public def_wanted InteriorSphereCondition (n : ℕ) (Ω : Set (Rn n))
+def InteriorSphereCondition (n : ℕ) (Ω : Set (Rn n))
     (hΩ : IsOpen Ω) (p : Rn n) (hp : p ∈ frontier Ω) :
     { P : Prop // P ↔
       ∃ (c : Rn n) (r : ℝ), 0 < r ∧ Metric.ball c r ⊆ Ω ∧
-        p ∈ frontier (Metric.ball c r) }
+        p ∈ frontier (Metric.ball c r) } :=
+  ⟨∃ (c : Rn n) (r : ℝ), 0 < r ∧ Metric.ball c r ⊆ Ω ∧ p ∈ frontier (Metric.ball c r),
+    Iff.rfl⟩
 
 end WantedExt.Analysis.InteriorSphereConditionWanted
