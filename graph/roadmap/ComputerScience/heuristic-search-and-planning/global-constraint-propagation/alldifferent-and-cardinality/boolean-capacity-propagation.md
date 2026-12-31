@@ -7,7 +7,7 @@ Let $n\ge 1$ be an integer, let $c$ be an integer with $0\le c\le n$, and let $A
 ## Proof depends on
 
 - [Generalized arc consistency](../generalized-arc-consistency.md): relates the support test to domain propagation.
-- [Bounds consistency and range consistency](../bounds-and-range-consistency.md): relates the same support test to bounds propagation on Booleans.
+- [Bounds consistency of a constraint](../bounds-and-range-consistency.md): relates the same support test to bounds propagation on Booleans.
 
 ## Expansion
 

@@ -17,7 +17,7 @@ When $l=1$, the first constraint simply fixes $L=0$.
 
 ## Depends on
 
-- [Bounds consistency and range consistency](../bounds-and-range-consistency.md): the consistency enforced on the three constraints.
+- [Bounds consistency of a constraint](../bounds-and-range-consistency.md): the consistency enforced on the three constraints.
 
 ## Proof depends on
 

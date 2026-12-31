@@ -6,16 +6,21 @@ $$
 \max\; w' = -\sum_{i=1}^{m} x^a_i \quad \text{subject to} \quad A x + I x^a = b, \quad x \ge 0, \quad x^a \ge 0,
 $$
 
-where $I$ is the $m \times m$ identity matrix. On its feasible solutions the objective equals $-e^\top b + (e^\top A) x$, where $e \in \mathbb{R}^m$ is the vector of ones. The artificial variables form a [feasible basis](../../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/is-feasible-basis.md) of this standard-form program, in the sense of [Simplex dictionary, reduced costs, and pivot step](../../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/simplex-dictionary-and-reduced-costs.md), and its basic solution is $x = 0$, $x^a = b$.
+where $I$ is the $m \times m$ identity matrix.
+
+See [Constraint matrix of the Phase I auxiliary program](constraint-matrix-of-the-phase-i-auxiliary-program.md) and [Objective of the Phase I auxiliary program](objective-of-the-phase-i-auxiliary-program.md) for the two parts of the program, [Phase I objective in terms of the original variables](phase-i-objective-on-feasible-solutions.md) for the values of $w'$ on feasible solutions, and [Basis of artificial variables in the Phase I auxiliary program](artificial-variables-as-a-feasible-basis.md) for the basis formed by the artificial variables.
 
 ## Remarks
 
-The source's claims beyond the statement above. The source notes that the restriction $b \ge 0$ loses no generality, since constraints may be multiplied by $-1$. It first writes the auxiliary program as the minimization of $w = \sum_{i=1}^m x^a_i$ and then maximizes $w' = -w$, calling $x = 0$, $x^a = b$ an artificially created basic feasible solution (§2.5, p. LP-15).
+The source's claims beyond the statement above. The source notes that the restriction $b \ge 0$ loses no generality, since constraints may be multiplied by $-1$ (§2.5, p. LP-15).
 
 ## Depends on
 
-- [Simplex dictionary, reduced costs, and pivot step](../../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/simplex-dictionary-and-reduced-costs.md)
-- [Is Feasible Basis](../../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/is-feasible-basis.md)
+None.
+
+## Proof depends on
+
+None.
 
 ## Sources
 

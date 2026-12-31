@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/linear-programming-and-flows/simplex-method-with-bland-s-rule/constraint-matrix-of-the-phase-i-auxiliary-program.md"}], "id": "af_0296c59a5479ee5d70208923", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LPPhaseOne.phaseOneMatrix"}}]}

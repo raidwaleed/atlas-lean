@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/linear-programming-and-flows/simplex-method-with-bland-s-rule/artificial-variables-as-a-feasible-basis.md"}], "id": "af_cf0b853db509d45203a6a23b", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LPPhaseOne.exists_isFeasibleBasis_artificialVariables"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/global-constraint-propagation/range-consistency-on-interval-domains.md"}], "id": "af_d227a2e42b9df0de306c56ea", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ArcConsistency.isRangeConsistent_iff_isGAC"}}]}
