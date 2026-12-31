@@ -19,7 +19,7 @@ order of the states.
 The alphabet of $\mathcal{A}$ has one symbol for each pair of a letter $x \in \Sigma$ and a morphism $f \in \{h, g\}$, so a
 word over it is an input word $x_1 \cdots x_k$ together with a choice of morphisms $f_1, \dots, f_k$. The automaton starts in
 one of two states, each with probability $1/2$. From the first it accepts with probability equal to the value of
-$x_1 \cdots x_k$ as a [radix expansion](radix-encoding-of-pairs-of-words.md) with the letters as digits, from the second with
+$x_1 \cdots x_k$ as a [radix expansion](unique-finite-positive-digit-radix-fractions.md) with the letters as digits, from the second with
 probability equal to the value of the image $f_1(x_1) \cdots f_k(x_k)$ as a radix expansion in another base, coprime to the first.
 The sum of the two values determines the input word and its image separately. So two different words over the alphabet of
 $\mathcal{A}$ have the same acceptance probability exactly when they choose the morphisms differently on the same input word and
@@ -41,7 +41,8 @@ expansion.
 
 ## Proof depends on
 
-- [Encoding pairs of words by radix expansions in coprime bases](radix-encoding-of-pairs-of-words.md)
+- [Unique finite positive-digit radix fractions](unique-finite-positive-digit-radix-fractions.md), for the range and concatenation identities.
+- [Sum coding of two words in coprime bases](sum-coding-of-two-words-in-coprime-bases.md), for injectivity of the pair code.
 
 ## Sources
 
