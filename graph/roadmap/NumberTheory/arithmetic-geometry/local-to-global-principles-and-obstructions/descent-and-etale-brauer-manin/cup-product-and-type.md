@@ -19,11 +19,11 @@ Here $\lambda_*$ is the map induced by $\lambda$ on first Galois cohomology.
 
 ## Proof depends on
 
-- [The fundamental exact sequence for torsor types](type-exact-sequence.md)
+- [Torsors and the truncated cohomology of the multiplicative group](torsors-and-the-truncated-cohomology-of-the-multiplicative-group.md)
 
 ## Expansion
 
-Identify the torsor class with a morphism from the character module to the shifted truncation of $Rp_*\mathbb G_m$. Compare its composition with the character class to the étale cup product, keeping the character class first.
+The morphism from the character module to the shifted truncation of $Rp_*\mathbb G_m$ that a torsor defines, and the comparison of its composition with a character class to the étale cup product, with the character class first, have a page, listed first under Proof depends on. With the map $r$ of that page the statement follows at once, as $r$ is induced by the projection of the truncation onto its top cohomology. The computation does not determine the sign of the map in equation (5) of Harari and Skorobogatov, and it remains to compare this $r$ with it.
 
 ## Sources
 

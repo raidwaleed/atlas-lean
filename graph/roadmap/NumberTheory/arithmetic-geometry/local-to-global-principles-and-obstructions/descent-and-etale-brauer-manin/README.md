@@ -15,6 +15,7 @@ Colliot-Thélène–Sansuc torsor descent sets, comparison of universal torsors 
 
 - [The type of a torsor under a group of multiplicative type](torsor-character-type.md)
 - [The fundamental exact sequence for torsor types](type-exact-sequence.md)
+- [Torsors and the truncated cohomology of the multiplicative group](torsors-and-the-truncated-cohomology-of-the-multiplicative-group.md)
 - [Universal torsors of identity type](identity-type-universal-torsor.md)
 - [Finite support of local evaluations of a torus torsor](torus-evaluation-finite-support.md)
 - [Torsors under a torus over a finite field are trivial](torsors-under-a-torus-over-a-finite-field.md)
