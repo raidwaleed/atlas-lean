@@ -7,15 +7,6 @@ $$ A=\{f\in k[t]:f(0)=f(1)\}. $$
 
 Every $x$ in the field of fractions of $A$ with $x^2,x^3\in A$ already lies in $A$. The domain $A$ is not normal: it is not integrally closed in its field of fractions.
 
-## Depends on
-
-- [Normal domain](../../krull-cohen-seidenberg-theory/normal-domain.md)
-- [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
-- [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
-- [The elements integral over a commutative ring form a subalgebra](../../algebraic-integers-ring.md)
-
 ## Remarks
 
 For a domain this condition agrees with Swan's; see [Testing seminormality in a total ring of fractions that is a product of fields](comparison.md).

@@ -6,15 +6,6 @@ $$
 \left(\bigcap_{P\in Z}\mathfrak p_P\right)^m\subseteq\bigcap_{P\in Z}\mathfrak p_P^{\,m}.
 $$
 
-## Depends on
-
-- [Projective space](../../../../AlgebraicGeometry/varieties-and-projective-geometry/degrees-intersections-and-resultants/b-zout-s-theorem/proj-space.md)
-- [Sum, intersection and product of two ideals](../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Elena Guardo, Brian Harbourne and Adam Van Tuyl, *Symbolic powers versus regular powers of ideals of general points in $\mathbb P^1\times\mathbb P^1$*, Canadian Journal of Mathematics 65 (2013), 823–842, DOI: 10.4153/CJM-2012-045-3; arXiv:1107.4906v2, §2.1, p. 4.

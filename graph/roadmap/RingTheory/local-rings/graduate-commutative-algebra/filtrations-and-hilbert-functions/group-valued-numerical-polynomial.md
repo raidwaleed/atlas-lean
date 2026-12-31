@@ -8,10 +8,6 @@ $$
 
 for every sufficiently large $n$. Multiplication of $b_i$ by an integer is taken in the additive group $B$.
 
-## Depends on
-
-- [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
-
 ## Sources
 
 - The Stacks Project, *Commutative Algebra*, [Definition 10.58.3](https://stacks.math.columbia.edu/tag/00JX), revision 58aa52616ac4dd2abbe09658e4f090f126371076.

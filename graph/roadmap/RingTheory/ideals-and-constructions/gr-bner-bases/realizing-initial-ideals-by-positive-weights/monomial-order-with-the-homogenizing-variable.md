@@ -6,16 +6,6 @@ Let $K$ be a field, $R=K[x_1,\ldots,x_n]$ and $S=R[t]$. Fix positive integer wei
 2. At equal total weight, the monomial with **smaller** exponent of $t$ is larger.
 3. If $i=j$ as well, compare $x^u$ and $x^v$ by $\tau$.
 
-## Depends on
-
-- [Monomial order](../monomial-order.md)
-- [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Proof depends on
-
-None; this is a definition.
-
 ## Sources
 
 - Winfried Bruns and Aldo Conca, [*Gröbner bases and determinantal ideals: An introduction*](https://www.home.uni-osnabrueck.de/wbruns/brunsw/pdf-article/BrunsConca_2003.pdf), in *Commutative Algebra, Singularities and Computer Algebra* (Kluwer, 2003), 9–66, §3, the two orders defined at the bottom of p. 28 and the top of p. 29.

@@ -4,10 +4,6 @@ A commutative ring $A$ with identity is **seminormal** if each pair $u,v\in A$
 with $u^3=v^2$ admits an element $a\in A$ satisfying $a^2=u$ and $a^3=v$.
 This is a condition on equations in $A$; no overring is specified.
 
-## Depends on
-
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-
 ## Sources
 
 - M. A. Vitulli, [*Weak Normality and Seminormality*](https://arxiv.org/pdf/0906.3334v1), arXiv:0906.3334v1 (2009), Definition 2.17, p. 10.

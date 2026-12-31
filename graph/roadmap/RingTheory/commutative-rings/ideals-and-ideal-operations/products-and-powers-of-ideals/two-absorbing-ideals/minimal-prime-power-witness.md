@@ -2,14 +2,6 @@
 
 Let $R$ be a commutative ring with identity $1\ne 0$, let $I$ be an ideal of $R$, and let $P$ be a prime ideal of $R$ containing $I$. Then $P$ is minimal under inclusion among the prime ideals containing $I$ if and only if for every $x\in P$ there exist $s\in R\setminus P$ and a nonnegative integer $n$ such that $sx^n\in I$.
 
-## Depends on
-
-- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
-
-## Proof depends on
-
-- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
-
 ## Remarks
 
 A witness cannot have $n=0$, since then $s=sx^0\in I\subseteq P$.
