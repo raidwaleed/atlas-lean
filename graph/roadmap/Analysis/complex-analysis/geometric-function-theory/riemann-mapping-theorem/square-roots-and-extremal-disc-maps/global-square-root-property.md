@@ -1,11 +1,8 @@
 # The global holomorphic square-root property of a plane domain
 
-A plane domain $U$ has the square-root property if, for every holomorphic $F:U\to\mathbb C$ with $F(z)\ne0$ for every $z\in U$, there exists a holomorphic $g:U\to\mathbb C$ such that $g(z)^2=F(z)$ throughout $U$. The choice is for the whole domain, not just near one point.
+A set $U\subseteq\mathbb C$, for instance a [plane domain](../../univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md), has the square-root property if, for every holomorphic $F:U\to\mathbb C$ with $F(z)\ne0$ for every $z\in U$, there exists a holomorphic $g:U\to\mathbb C$ such that $g(z)^2=F(z)$ throughout $U$. The choice is for the whole set $U$, not just near one point.
 
-## Depends on
-
-- [Is Plane Domain](../../univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+Here a function $h:U\to\mathbb C$ is holomorphic if at every $z\in U$ it is complex differentiable within $U$: there is $c\in\mathbb C$ such that $h(w)-h(z)-c(w-z)=o(|w-z|)$ as $w\to z$ with $w\in U$. For an open set $U$, and so for a plane domain, this is the usual notion.
 
 ## Sources
 
