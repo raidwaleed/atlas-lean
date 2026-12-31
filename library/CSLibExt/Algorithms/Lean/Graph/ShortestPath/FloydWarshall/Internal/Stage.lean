@@ -30,47 +30,29 @@ lemma stageValue_realized {n : Nat} (weight : Fin n → Fin n → WithTop Int)
   induction k generalizing source target distance with
   | zero =>
       simp only [stageValue, initialValue] at hdistance
-      rcases min_choice (weight source target)
-          (if source = target then 0 else ⊤) with hdirect | hdiagonal
-      · have hweight : weight source target = (distance : WithTop Int) := by
-          rw [← hdistance, hdirect]
-        have hedge : weight source target ≠ ⊤ := by simp [hweight]
-        refine ⟨[source, target], weightedPath_pair weight hedge, ?_, ?_⟩
-        · simp [InternalVerticesBelow]
-        · simp [pathWeight, hweight]
-      · by_cases heq : source = target
-        · subst target
-          have hzeroCoe : ((0 : Int) : WithTop Int) = (distance : WithTop Int) := by
-            rw [← hdistance]
-            simpa using hdiagonal.symm
-          have hzero : distance = 0 := by simpa using hzeroCoe.symm
-          subst distance
-          exact ⟨[source], List.isChainFromTo_singleton,
-            by simp [InternalVerticesBelow], by simp [pathWeight]⟩
-        · simp [heq] at hdiagonal
-          rw [hdiagonal] at hdistance
-          simp [heq] at hdistance
+      rcases min_choice (weight source target) (if source = target then 0 else ⊤) with h | h <;>
+        rw [h] at hdistance
+      · exact ⟨[source, target], weightedPath_pair weight (by simp [hdistance]),
+          by simp [InternalVerticesBelow], by simp [pathWeight, hdistance]⟩
+      · split_ifs at hdistance with heq
+        · subst heq
+          exact ⟨[source], List.isChainFromTo_singleton, by simp [InternalVerticesBelow],
+            by simpa [pathWeight] using hdistance⟩
+        · simp at hdistance
   | succ k induction =>
       simp only [stageValue] at hdistance
       let pivot : Fin n := ⟨k, by omega⟩
       rcases min_choice (stageValue weight k (by omega) source target)
           (stageValue weight k (by omega) source pivot +
-            stageValue weight k (by omega) pivot target) with hold | hthrough
-      · have holdDistance : stageValue weight k (by omega) source target =
-            (distance : WithTop Int) := by
-          rw [← hdistance, hold]
-        obtain ⟨path, hpath, hbound, hweight⟩ :=
-          induction (by omega) source target distance holdDistance
+            stageValue weight k (by omega) pivot target) with h | h <;>
+        rw [h] at hdistance
+      · obtain ⟨path, hpath, hbound, hweight⟩ := induction (by omega) _ _ _ hdistance
         exact ⟨path, hpath, internalVerticesBelow_mono (Nat.le_succ k) hbound, hweight⟩
-      · have hsum : stageValue weight k (by omega) source pivot +
-            stageValue weight k (by omega) pivot target = (distance : WithTop Int) := by
-          rw [← hdistance, hthrough]
-        obtain ⟨leftDistance, rightDistance, hleftDistance, hrightDistance, hadd⟩ :=
-          WithTop.add_eq_coe.mp hsum
+      · obtain ⟨_, _, hleftDistance, hrightDistance, hadd⟩ := WithTop.add_eq_coe.mp hdistance
         obtain ⟨left, hleft, hleftBound, hleftWeight⟩ :=
-          induction (by omega) source pivot leftDistance hleftDistance.symm
+          induction (by omega) _ _ _ hleftDistance.symm
         obtain ⟨right, hright, hrightBound, hrightWeight⟩ :=
-          induction (by omega) pivot target rightDistance hrightDistance.symm
+          induction (by omega) _ _ _ hrightDistance.symm
         refine ⟨left ++ right.tail, weightedPath_append_tail weight hleft hright,
           internalVerticesBelow_append_tail hleft hright
             (internalVerticesBelow_mono (Nat.le_succ k) hleftBound)
@@ -85,136 +67,50 @@ lemma stageValue_le_nodup {n : Nat} (weight : Fin n → Fin n → WithTop Int)
     stageValue weight k hk source target ≤ pathWeight weight path := by
   induction k generalizing source target path with
   | zero =>
-      cases path with
-      | nil => exact False.elim (hpath.ne_nil rfl)
-      | cons first rest =>
-          cases rest with
-          | nil =>
-              have hsource : first = source := by simpa using hpath.head_eq
-              have htarget : first = target := by simpa using hpath.getLast_eq
-              subst source
-              subst target
-              simp [stageValue, initialValue, pathWeight]
-          | cons second rest =>
-              cases rest with
-              | nil =>
-                  have hsource : first = source := by simpa using hpath.head_eq
-                  have htarget : second = target := by simpa using hpath.getLast_eq
-                  subst source
-                  subst target
-                  simp [stageValue, initialValue, pathWeight]
-              | cons third rest =>
-                  have himpossible := hbound second (by simp)
-                  omega
+      match path, hpath, hbound with
+      | [], hpath, _ => exact (hpath.ne_nil rfl).elim
+      | [first], hpath, _ | [first, second], hpath, _ =>
+          obtain rfl : _ = source := by simpa using hpath.head_eq
+          obtain rfl : _ = target := by simpa using hpath.getLast_eq
+          simp [stageValue, initialValue, pathWeight]
+      | _ :: second :: _ :: _, _, hbound => exact absurd (hbound second (by simp)) (by omega)
   | succ k induction =>
       let pivot : Fin n := ⟨k, by omega⟩
+      have hprevious {part : List (Fin n)} (hpart : part.Sublist path)
+          (hpivot : ∀ vertex ∈ part.tail.dropLast, vertex ≠ pivot) :
+          InternalVerticesBelow k part := fun vertex hvertex =>
+        have hinner : part.tail.dropLast.Sublist path.tail.dropLast := by
+          simpa using hpart.tail.reverse.tail
+        (Nat.le_of_lt_succ (hbound vertex (hinner.subset hvertex))).lt_of_ne
+          fun h => hpivot vertex hvertex (Fin.ext h)
       by_cases hpivot : pivot ∈ path.tail.dropLast
-      · have hpivotPath : pivot ∈ path :=
-          List.mem_of_mem_tail (List.mem_of_mem_dropLast hpivot)
-        have hpivotNeSource := internalVertex_ne_source hpath hnodup hpivot
-        have hpivotNeTarget := internalVertex_ne_target hpath hnodup hpivot
-        have hpivotDropLast : pivot ∈ path.dropLast :=
-          List.mem_dropLast_of_mem_of_ne_getLast hpivotPath (by
-            simpa [hpath.getLast_eq] using hpivotNeTarget)
-        let index := path.idxOf pivot
-        have hindex : index < path.length := List.idxOf_lt_length_iff.mpr hpivotPath
-        have hindexBeforeLast : index < path.length - 1 :=
-          (List.mem_dropLast_iff_idxOf_lt hpivotPath).mp hpivotDropLast
-        have hget : path[index] = pivot := List.getElem_idxOf (x := pivot) hindex
-        have hindexPos : 0 < index := by
-          by_contra hzero
-          have hindexZero : index = 0 := Nat.eq_zero_of_not_pos hzero
-          have hpivotAtZero : path[0] = pivot := by
-            simpa [hindexZero] using hget
-          have hpivotSource : pivot = source := by
-            calc
-              pivot = path[0] := hpivotAtZero.symm
-              _ = source := hpath.getElem_zero
-          exact hpivotNeSource hpivotSource
-        let left := path.take (index + 1)
-        let right := path.drop index
-        have hleft : IsWeightedPath weight source pivot left := by
-          change List.IsChainFromTo (fun a b => weight a b ≠ ⊤) left source pivot
-          simpa [left, hget] using hpath.take hindex
-        have hright : IsWeightedPath weight pivot target right := by
-          change List.IsChainFromTo (fun a b => weight a b ≠ ⊤) right pivot target
-          simpa [right, hget] using hpath.drop hindex
-        have hleftNodup : left.Nodup := hnodup.sublist (List.take_sublist ..)
-        have hrightNodup : right.Nodup := hnodup.sublist (List.drop_sublist ..)
-        have hleftBound : InternalVerticesBelow k left := by
-          intro vertex hvertex
-          have hvertexLeft : vertex ∈ left :=
-            List.mem_of_mem_tail (List.mem_of_mem_dropLast hvertex)
-          have hvertexPath : vertex ∈ path :=
-            List.Sublist.mem hvertexLeft (List.take_sublist ..)
-          have hneSource := internalVertex_ne_source hleft hleftNodup hvertex
-          have hnePivot := internalVertex_ne_target hleft hleftNodup hvertex
-          have hneTarget : vertex ≠ target := by
-            intro heq
-            subst vertex
-            have htargetMem : path.getLast hpath.ne_nil ∈ left := by
-              simpa [hpath.getLast_eq] using hvertexLeft
-            have heqLists := List.Nodup.eq_of_getLast_mem_of_prefix
-              (List.take_prefix (index + 1) path) htargetMem hnodup
-            have hlen := congrArg List.length heqLists
-            simp [List.length_take] at hlen
-            omega
-          have horiginal := internal_mem_of_mem_of_ne_endpoints hpath hvertexPath
-            hneSource hneTarget
-          have hlt := hbound vertex horiginal
-          have hneValue : vertex.val ≠ k := by
-            intro heq
-            exact hnePivot (Fin.ext heq)
-          omega
-        have hrightBound : InternalVerticesBelow k right := by
-          intro vertex hvertex
-          have hvertexRight : vertex ∈ right :=
-            List.mem_of_mem_tail (List.mem_of_mem_dropLast hvertex)
-          have hvertexPath : vertex ∈ path :=
-            List.Sublist.mem hvertexRight (List.drop_sublist ..)
-          have hnePivot := internalVertex_ne_source hright hrightNodup hvertex
-          have hneTarget := internalVertex_ne_target hright hrightNodup hvertex
-          have hneSource : vertex ≠ source := by
-            intro heq
-            subst vertex
-            have hsourceMem : path.head hpath.ne_nil ∈ right := by
-              simpa [hpath.head_eq] using hvertexRight
-            have heqLists := List.Nodup.eq_of_head_mem_of_suffix
-              (List.drop_suffix index path) hsourceMem hnodup
-            have hlen := congrArg List.length heqLists
-            simp [List.length_drop] at hlen
-            omega
-          have horiginal := internal_mem_of_mem_of_ne_endpoints hpath hvertexPath
-            hneSource hneTarget
-          have hlt := hbound vertex horiginal
-          have hneValue : vertex.val ≠ k := by
-            intro heq
-            exact hnePivot (Fin.ext heq)
-          omega
-        have hleftLe := induction (by omega) hleft hleftNodup hleftBound
-        have hrightLe := induction (by omega) hright hrightNodup hrightBound
-        have hdecomp : left ++ right.tail = path := by
-          dsimp only [left, right]
-          simp [List.tail_drop, List.take_append_drop]
+      · let index := path.idxOf pivot
+        have hindex : index < path.length := List.idxOf_lt_length_iff.mpr
+          (List.mem_of_mem_tail (List.mem_of_mem_dropLast hpivot))
+        have hget : path[index] = pivot := List.getElem_idxOf hindex
+        have hleft : IsWeightedPath weight source pivot (path.take (index + 1)) :=
+          hget ▸ hpath.take hindex
+        have hright : IsWeightedPath weight pivot target (path.drop index) :=
+          hget ▸ hpath.drop hindex
+        have hleftSub := List.take_sublist (index + 1) path
+        have hrightSub := List.drop_sublist index path
+        have hleftNodup := hnodup.sublist hleftSub
+        have hrightNodup := hnodup.sublist hrightSub
         calc
           stageValue weight (k + 1) hk source target ≤
               stageValue weight k (by omega) source pivot +
                 stageValue weight k (by omega) pivot target := min_le_right _ _
-          _ ≤ pathWeight weight left + pathWeight weight right :=
-            add_le_add hleftLe hrightLe
+          _ ≤ pathWeight weight (path.take (index + 1)) + pathWeight weight (path.drop index) :=
+            add_le_add
+              (induction _ hleft hleftNodup (hprevious hleftSub fun _ =>
+                internalVertex_ne_target hleft hleftNodup))
+              (induction _ hright hrightNodup (hprevious hrightSub fun _ =>
+                internalVertex_ne_source hright hrightNodup))
           _ = pathWeight weight path := by
-            rw [← pathWeight_append_tail weight hleft hright, hdecomp]
-      · have hboundPrevious : InternalVerticesBelow k path := by
-          intro vertex hvertex
-          have hlt := hbound vertex hvertex
-          have hne : vertex.val ≠ k := by
-            intro heq
-            have : vertex = pivot := Fin.ext heq
-            subst vertex
-            exact hpivot hvertex
-          omega
-        exact (min_le_left _ _).trans
-          (induction (by omega) hpath hnodup hboundPrevious)
+            rw [← pathWeight_append_tail weight hleft hright, List.tail_drop,
+              List.take_append_drop]
+      · exact (min_le_left _ _).trans (induction (by omega) hpath hnodup
+          (hprevious (.refl _) fun _ h heq => hpivot (heq ▸ h)))
 
 lemma stageValue_le_of_noNegativeCycle {n : Nat}
     (weight : Fin n → Fin n → WithTop Int) (hNoCycle : NoNegativeCycle weight)
@@ -224,16 +120,11 @@ lemma stageValue_le_of_noNegativeCycle {n : Nat}
     stageValue weight k hk source target ≤ pathWeight weight path := by
   obtain ⟨simple, hsimple, hnodup, hweight, hsubset⟩ :=
     exists_nodup_weight_le_of_noNegativeCycle weight hNoCycle hpath
-  have hsimpleBound : InternalVerticesBelow k simple := by
-    intro vertex hvertex
-    have hvertexSimple : vertex ∈ simple :=
-      List.mem_of_mem_tail (List.mem_of_mem_dropLast hvertex)
-    have hneSource := internalVertex_ne_source hsimple hnodup hvertex
-    have hneTarget := internalVertex_ne_target hsimple hnodup hvertex
-    have hvertexPath := hsubset vertex hvertexSimple
-    exact hbound vertex
-      (internal_mem_of_mem_of_ne_endpoints hpath hvertexPath hneSource hneTarget)
-  exact (stageValue_le_nodup weight k hk hsimple hnodup hsimpleBound).trans hweight
+  refine (stageValue_le_nodup weight k hk hsimple hnodup fun vertex hvertex => ?_).trans hweight
+  exact hbound vertex (internal_mem_of_mem_of_ne_endpoints hpath
+    (hsubset vertex (List.mem_of_mem_tail (List.mem_of_mem_dropLast hvertex)))
+    (internalVertex_ne_source hsimple hnodup hvertex)
+    (internalVertex_ne_target hsimple hnodup hvertex))
 
 lemma stageValue_spec {n : Nat} (weight : Fin n → Fin n → WithTop Int)
     (hNoCycle : NoNegativeCycle weight) (k : Nat) (hk : k ≤ n)
