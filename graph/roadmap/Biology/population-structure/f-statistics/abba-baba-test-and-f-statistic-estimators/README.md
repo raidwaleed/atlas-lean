@@ -73,7 +73,9 @@ assumption here requires a separate argument for the covariance bound.
 - [Consistency in probability under summable autocovariances](tendsto-in-measure-mean.md)
 - [Joint consistency of finitely many sample means under summable autocovariances](tendsto-in-measure-mean-pi.md)
 
-- [Consistency, delta variance and weak-denominator behavior of the f4 ratio](statistical-behavior-of-the-f4-ratio-estimate.md)
+- [Pointwise consistency and the delta law for the f₄ ratio](pointwise-consistency-and-the-delta-law-for-the-f4-ratio.md)
+- [Studentization from the delete-one covariance of block vectors](studentization-from-the-delete-one-covariance-of-block-vectors.md)
+- [Weak denominators and nonexistent means of f₄-type ratios](weak-denominators-and-nonexistent-means-of-f4-type-ratios.md)
 
 - [Genome-wide f-statistics at linked loci and their standard errors](genome-wide-f-statistics-and-their-standard-errors.md)
 - [Goodness of fit of a qpGraph model and its limits](qp-graph-goodness-of-fit-and-model-ambiguity.md)
