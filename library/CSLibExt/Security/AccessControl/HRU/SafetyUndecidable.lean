@@ -146,16 +146,15 @@ private theorem exists_mtr_of_enter_delete {R : Type*} (S : Set ℕ) :
       ∃ Q', PrimOp.lts.MTr Q ops Q'
   | [], Q, _, _, _ => ⟨Q, .refl⟩
   | op :: ops, Q, hS, hO, h => by
+    have hops := fun op hop ↦ h op (List.mem_cons_of_mem _ hop)
     obtain ⟨r, a, b, ha, hb, rfl | rfl⟩ := h op List.mem_cons_self
     · obtain ⟨Q₁, h₁⟩ := PrimOp.exists_yields_enter r Q (hS ▸ ha) (hO ▸ hb)
       obtain ⟨hS₁, hO₁, -⟩ := PrimOp.mem_matrix_of_enter h₁
-      obtain ⟨Q', h'⟩ := exists_mtr_of_enter_delete S ops Q₁ (hS₁.trans hS) (hO₁.trans hO)
-        fun op hop ↦ h op (List.mem_cons_of_mem _ hop)
+      obtain ⟨Q', h'⟩ := exists_mtr_of_enter_delete S ops Q₁ (hS₁.trans hS) (hO₁.trans hO) hops
       exact ⟨Q', .stepL h₁ h'⟩
     · obtain ⟨Q₁, h₁⟩ := PrimOp.exists_yields_delete r Q (hS ▸ ha) (hO ▸ hb)
       obtain ⟨hS₁, hO₁, -⟩ := PrimOp.mem_matrix_of_delete h₁
-      obtain ⟨Q', h'⟩ := exists_mtr_of_enter_delete S ops Q₁ (hS₁.trans hS) (hO₁.trans hO)
-        fun op hop ↦ h op (List.mem_cons_of_mem _ hop)
+      obtain ⟨Q', h'⟩ := exists_mtr_of_enter_delete S ops Q₁ (hS₁.trans hS) (hO₁.trans hO) hops
       exact ⟨Q', .stepL h₁ h'⟩
 
 private theorem val_ofNatSucc {k n : ℕ} (h : n < k + 1) : (ofNatSucc k n).val = n := by
@@ -312,33 +311,21 @@ private theorem Rep.inc_step {L B k c i j n : ℕ} {ch : ℕ → List ℕ} {regs
     · simp only [Function.update_of_ne hjj, hjj, false_and, false_or]
   have hnames : ∀ a, (a = n ∨ a = c ∨ ∃ j' < B, a ∈ ch j') ↔
       a = c ∨ ∃ j' < B, a ∈ Function.update ch j (n :: ch j) j' := by
-    intro a
-    constructor
-    · rintro (h | h | ⟨j', hj', h⟩)
-      · exact Or.inr ⟨j, hj, (key j hj a).2 (Or.inl ⟨rfl, h⟩)⟩
-      · exact Or.inl h
-      · exact Or.inr ⟨j', hj', (key j' hj' a).2 (Or.inr h)⟩
-    · rintro (h | ⟨j', hj', h⟩)
-      · exact Or.inr (Or.inl h)
-      · rcases (key j' hj' a).1 h with ⟨-, h⟩ | h
-        · exact Or.inl h
-        · exact Or.inr (Or.inr ⟨j', hj', h⟩)
-  refine ⟨hQ.ctl_le, fun j' hj' ↦ ?_, fun j' hj' ↦ ?_, fun j' hj' ↦ ?_,
+    refine fun a ↦ or_left_comm.trans (or_congr_right ⟨?_, fun ⟨j', hj', h⟩ ↦
+      ((key j' hj' a).1 h).imp And.right fun h ↦ ⟨j', hj', h⟩⟩)
+    rintro (h | ⟨j', hj', h⟩)
+    · exact ⟨j, hj, (key j hj a).2 (Or.inl ⟨rfl, h⟩)⟩
+    · exact ⟨j', hj', (key j' hj' a).2 (Or.inr h)⟩
+  refine ⟨hQ.ctl_le, fun j' hj' ↦ ?_, fun j' hj' ↦ ?_,
+    fun j' hj' h ↦ ((key j' hj' c).1 h).elim (fun h ↦ hnc h.2.symm) (hQ.notMem j' hj'),
     fun j₁ hj₁ j₂ hj₂ a ha₁ ha₂ ↦ ?_, fun a ↦ ?_, fun a ↦ ?_, fun r a b hr ↦ ?_,
     fun r a b hr ↦ ?_, fun r a b j' hj' hr ↦ ?_, fun r a b j' hj' hr ↦ ?_⟩
   · rcases eq_or_ne j' j with rfl | hjj
     · simp [hQ.length_eq j' hj']
     · simp [Function.update_of_ne hjj, hQ.length_eq j' hj']
   · rcases eq_or_ne j' j with rfl | hjj
-    · simp only [Function.update_self, List.nodup_cons]
-      exact ⟨hnch j' hj', hQ.nodup j' hj'⟩
-    · rw [Function.update_of_ne hjj]
-      exact hQ.nodup j' hj'
-  · rcases eq_or_ne j' j with rfl | hjj
-    · simp only [Function.update_self, List.mem_cons, not_or]
-      exact ⟨hnc.symm, hQ.notMem j' hj'⟩
-    · rw [Function.update_of_ne hjj]
-      exact hQ.notMem j' hj'
+    · simp [hnch j' hj', hQ.nodup j' hj']
+    · simp [Function.update_of_ne hjj, hQ.nodup j' hj']
   · rcases (key j₁ hj₁ a).1 ha₁ with ⟨e₁, en₁⟩ | h₁ <;>
       rcases (key j₂ hj₂ a).1 ha₂ with ⟨e₂, en₂⟩ | h₂
     · rw [e₁, e₂]
@@ -387,67 +374,39 @@ private theorem Rep.dec_step {L B k c i j t : ℕ} {l : List ℕ} {ch : ℕ → 
   have hcl : c ∉ l := fun h ↦ hQ.notMem j hj (by rw [hch]; exact List.mem_cons_of_mem _ h)
   have htj : ∀ j' < B, j' ≠ j → t ∉ ch j' := fun j' hj' hjj h ↦
     hjj (hQ.uniq j' hj' j hj t h (by rw [hch]; exact List.mem_cons_self))
-  have hpt : l.headD c ≠ t := by
-    rcases headD_eq_or_mem c l with h | h
-    · rw [h]
-      exact htc.symm
-    · exact fun e ↦ hnd.1 (e ▸ h)
-  have hheadt : ∀ j' < B, j' ≠ j → (ch j').headD c ≠ t := by
-    intro j' hj' hjj
-    rcases headD_eq_or_mem c (ch j') with h | h
-    · rw [h]
-      exact htc.symm
-    · exact fun e ↦ htj j' hj' hjj (e ▸ h)
-  have hlinkt : ∀ j' < B, ∀ a b, Link c (Function.update ch j l j') a b → a ≠ t ∧ b ≠ t := by
-    intro j' hj' a b hab
-    rcases eq_or_ne j' j with rfl | hjj
-    · rw [Function.update_self] at hab
-      refine ⟨?_, fun e ↦ hnd.1 (e ▸ hab.mem_right)⟩
-      rcases hab.mem_left with h | h
-      · rw [h]
-        exact htc.symm
-      · exact fun e ↦ hnd.1 (e ▸ h)
-    · rw [Function.update_of_ne hjj] at hab
-      refine ⟨?_, fun e ↦ htj j' hj' hjj (e ▸ hab.mem_right)⟩
-      rcases hab.mem_left with h | h
-      · rw [h]
-        exact htc.symm
-      · exact fun e ↦ htj j' hj' hjj (e ▸ h)
+  have hhead : ∀ m : List ℕ, t ∉ m → m.headD c ≠ t := fun m hm ↦
+    (headD_eq_or_mem c m).elim (ne_of_eq_of_ne · htc.symm) fun h ↦ ne_of_mem_of_not_mem h hm
+  have hlink : ∀ m : List ℕ, t ∉ m → ∀ a b, Link c m a b → a ≠ t ∧ b ≠ t := fun m hm a b h ↦
+    ⟨h.mem_left.elim (ne_of_eq_of_ne · htc.symm) fun h ↦ ne_of_mem_of_not_mem h hm,
+      ne_of_mem_of_not_mem h.mem_right hm⟩
+  have hpt := hhead l hnd.1
   have hi := hQ.ctl_le
   have key : ∀ j' < B, ∀ a, a ∈ Function.update ch j l j' ↔ a ∈ ch j' ∧ a ≠ t := by
     intro j' hj' a
     rcases eq_or_ne j' j with rfl | hjj
     · rw [Function.update_self, hch, List.mem_cons]
-      exact ⟨fun h ↦ ⟨Or.inr h, fun e ↦ hnd.1 (e ▸ h)⟩, fun ⟨h, hne⟩ ↦ h.resolve_left hne⟩
+      exact ⟨fun h ↦ ⟨Or.inr h, ne_of_mem_of_not_mem h hnd.1⟩, fun ⟨h, hne⟩ ↦ h.resolve_left hne⟩
     · rw [Function.update_of_ne hjj]
-      exact ⟨fun h ↦ ⟨h, fun e ↦ htj j' hj' hjj (e ▸ h)⟩, And.left⟩
+      exact ⟨fun h ↦ ⟨h, ne_of_mem_of_not_mem h (htj j' hj' hjj)⟩, And.left⟩
   have hnames : ∀ a, ((a = c ∨ ∃ j' < B, a ∈ ch j') ∧ a ≠ t) ↔
       a = c ∨ ∃ j' < B, a ∈ Function.update ch j l j' := by
-    intro a
-    constructor
-    · rintro ⟨h | ⟨j', hj', h⟩, hne⟩
-      · exact Or.inl h
-      · exact Or.inr ⟨j', hj', (key j' hj' a).2 ⟨h, hne⟩⟩
-    · rintro (h | ⟨j', hj', h⟩)
-      · exact ⟨Or.inl h, h ▸ htc.symm⟩
-      · obtain ⟨h, hne⟩ := (key j' hj' a).1 h
-        exact ⟨Or.inr ⟨j', hj', h⟩, hne⟩
-  refine ⟨hQ.ctl_le, fun j' hj' ↦ ?_, fun j' hj' ↦ ?_, fun j' hj' ↦ ?_,
-    fun j₁ hj₁ j₂ hj₂ a ha₁ ha₂ ↦ ?_, fun a ↦ ?_, fun a ↦ ?_, fun r a b hr ↦ ?_,
+    refine fun a ↦ ⟨fun ⟨h, hne⟩ ↦ h.imp_right fun ⟨j', hj', h⟩ ↦
+      ⟨j', hj', (key j' hj' a).2 ⟨h, hne⟩⟩, ?_⟩
+    rintro (h | ⟨j', hj', h⟩)
+    · exact ⟨Or.inl h, h ▸ htc.symm⟩
+    · exact ((key j' hj' a).1 h).imp_left fun h ↦ Or.inr ⟨j', hj', h⟩
+  refine ⟨hQ.ctl_le, fun j' hj' ↦ ?_, fun j' hj' ↦ ?_,
+    fun j' hj' h ↦ hQ.notMem j' hj' ((key j' hj' c).1 h).1,
+    fun j₁ hj₁ j₂ hj₂ a ha₁ ha₂ ↦
+      hQ.uniq j₁ hj₁ j₂ hj₂ a ((key j₁ hj₁ a).1 ha₁).1 ((key j₂ hj₂ a).1 ha₂).1,
+    fun a ↦ ?_, fun a ↦ ?_, fun r a b hr ↦ ?_,
     fun r a b hr ↦ ?_, fun r a b j' hj' hr ↦ ?_, fun r a b j' hj' hr ↦ ?_⟩
   · rcases eq_or_ne j' j with rfl | hjj
-    · have := hQ.length_eq j' hj'
-      rw [hch, List.length_cons] at this
-      simp only [Function.update_self]
-      omega
+    · simp [← hQ.length_eq j' hj', hch]
     · simp [Function.update_of_ne hjj, hQ.length_eq j' hj']
   · rcases eq_or_ne j' j with rfl | hjj
-    · rw [Function.update_self]
-      exact hnd.2
-    · rw [Function.update_of_ne hjj]
-      exact hQ.nodup j' hj'
-  · exact fun h ↦ hQ.notMem j' hj' ((key j' hj' c).1 h).1
-  · exact hQ.uniq j₁ hj₁ j₂ hj₂ a ((key j₁ hj₁ a).1 ha₁).1 ((key j₂ hj₂ a).1 ha₂).1
+    · simpa using hnd.2
+    · simpa [Function.update_of_ne hjj] using hQ.nodup j' hj'
   · rw [hS₂, hS₁, Set.mem_sdiff, Set.mem_singleton_iff, hQ.mem_subjects]
     exact hnames a
   · rw [hO₂, hO₁, Set.mem_sdiff, Set.mem_singleton_iff, hQ.mem_objects]
@@ -462,20 +421,18 @@ private theorem Rep.dec_step {L B k c i j t : ℕ} {l : List ℕ} {ch : ℕ → 
     simp only [hm₂, hm₁, Fin.ext_iff, hrp]
     rcases eq_or_ne j' j with rfl | hjj
     · rw [hch, List.headD_cons] at this
-      simp only [Function.update_self]
       grind
-    · have := hheadt j' hj' hjj
-      rw [Function.update_of_ne hjj]
+    · have := hhead _ (htj j' hj' hjj)
       grind
   · have hl := hQ.link_mem r a b j' hj' hr
-    have hlt := hlinkt j' hj' a b
     simp only [hm₂, hm₁, Fin.ext_iff, hrp]
     rcases eq_or_ne j' j with rfl | hjj
-    · rw [hch] at hl
-      simp only [Function.update_self] at hlt ⊢
+    · have := hlink l hnd.1 a b
+      rw [hch] at hl
+      simp only [Function.update_self]
       simp only [Link] at hl
       grind
-    · rw [Function.update_of_ne hjj] at hlt ⊢
+    · have := hlink _ (htj j' hj' hjj) a b
       grind
 
 end Rep
@@ -799,17 +756,11 @@ private theorem exists_canReach_counterStep {prog : List CounterInstr}
   have hj : instrReg ins < regBound prog := instrReg_lt (List.mem_of_getElem? hins)
   have hSO := hR.subjects_eq_objects
   have hc : c ∈ Q.subjects := hR.mem_of_mem (j := 0) (Nat.succ_pos _) (Or.inl rfl)
-  have hctl : ∀ a b, ofNatSucc (maxRight prog) s.pc ∈ Q.matrix a b ↔ a = c ∧ b = c := by
-    intro a b
-    rw [hR.ctl_mem _ a b (by rw [val_ofNatSucc_maxRight (by omega)]; omega),
+  have hctl : ofNatSucc (maxRight prog) s.pc ∈ Q.matrix c c := by
+    rw [hR.ctl_mem _ c c (by rw [val_ofNatSucc_maxRight (by omega)]; omega),
       val_ofNatSucc_maxRight (by omega)]
-    simp only [true_and]
-  -- The conditions of the zero and nonzero tests of register `j`.
-  have hzero : ∀ j, j < regBound prog → s.regs j = 0 →
-      ofNatSucc (maxRight prog) (prog.length + 2 + j) ∈ Q.matrix c c := by
-    intro j hj hz
-    have hch : ch j = [] := List.eq_nil_of_length_eq_zero ((hR.length_eq j hj).trans hz)
-    exact (hR.top_mem _ c c j hj (val_ofNatSucc_maxRight (by omega))).2 ⟨rfl, by rw [hch]; rfl⟩
+    exact ⟨rfl, rfl, rfl⟩
+  -- The conditions of the nonzero test of register `j`.
   have hpos : ∀ j, j < regBound prog → s.regs j ≠ 0 → ∃ t l, ch j = t :: l ∧
       ofNatSucc (maxRight prog) (prog.length + 2 + j) ∈ Q.matrix c t ∧
       ofNatSucc (maxRight prog) (prog.length + 2 + regBound prog + j) ∈
@@ -825,13 +776,18 @@ private theorem exists_canReach_counterStep {prog : List CounterInstr}
   have hctlrun : ∀ (Q₀ : Configuration (Fin (maxRight prog + 1)) ℕ) (S : Set ℕ),
       Q₀.subjects = S → Q₀.objects = S → c ∈ S → ∀ q,
       ∃ Q', PrimOp.lts.MTr Q₀ [.delete (ofNatSucc (maxRight prog) s.pc) c c,
-        .enter (ofNatSucc (maxRight prog) q) c c] Q' := by
-    intro Q₀ S hS hO hcS q
-    refine exists_mtr_of_enter_delete S _ Q₀ hS hO fun op hop ↦ ?_
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hop
-    rcases hop with rfl | rfl
-    · exact ⟨_, _, _, hcS, hcS, Or.inr rfl⟩
-    · exact ⟨_, _, _, hcS, hcS, Or.inl rfl⟩
+        .enter (ofNatSucc (maxRight prog) q) c c] Q' := fun Q₀ S hS hO hcS q ↦
+    exists_mtr_of_enter_delete S _ Q₀ hS hO (by grind)
+  -- A zero test of register `j` succeeds and moves the control to `q`.
+  have hzero : ∀ j q, j < regBound prog → s.regs j = 0 → zeroDesc prog.length s.pc j q ∈
+      cmdDescs prog → ∃ Q', (simSystem prog).lts.CanReach Q Q' ∧
+        RepState prog Q' (counterStep prog s) := by
+    intro j q hj hz hd
+    have hch : ch j = [] := List.eq_nil_of_length_eq_zero ((hR.length_eq j hj).trans hz)
+    obtain ⟨Q', h'⟩ := hctlrun Q Q.subjects rfl hSO.symm hc q
+    exact canReach_of_cmd hQ hpc hd ![c, c, c] (List.forall_mem_cons.2 ⟨hctl,
+      List.forall_mem_cons.2 ⟨(hR.top_mem _ c c j hj (val_ofNatSucc_maxRight (by omega))).2
+        ⟨rfl, by rw [hch]; rfl⟩, List.forall_mem_nil _⟩⟩) h'
   cases ins with
   | inc j =>
     simp only [instrReg] at hj
@@ -851,38 +807,23 @@ private theorem exists_canReach_counterStep {prog : List CounterInstr}
         .enter (ofNatSucc (maxRight prog) (prog.length + 2 + j)) c n,
         .delete (ofNatSucc (maxRight prog) s.pc) c c,
         .enter (ofNatSucc (maxRight prog) (s.pc + 1)) c c] Q₁ hS₁ (by rw [hO₁, hSO])
-      (by
-        intro op hop
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hop
-        rcases hop with rfl | rfl | rfl | rfl | rfl
-        · exact ⟨_, _, _, ht', hn', Or.inl rfl⟩
-        · exact ⟨_, _, _, hc', ht', Or.inr rfl⟩
-        · exact ⟨_, _, _, hc', hn', Or.inl rfl⟩
-        · exact ⟨_, _, _, hc', hc', Or.inr rfl⟩
-        · exact ⟨_, _, _, hc', hc', Or.inl rfl⟩)
-    have hc₁ : ofNatSucc (maxRight prog) s.pc ∈ Q.matrix c c := (hctl c c).2 ⟨rfl, rfl⟩
+      (by grind)
     have ht₁ : ofNatSucc (maxRight prog) (prog.length + 2 + j) ∈ Q.matrix c ((ch j).headD c) :=
       (hR.top_mem _ c _ j hj (val_ofNatSucc_maxRight (by omega))).2 ⟨rfl, rfl⟩
     exact canReach_of_cmd hQ hpc hd ![c, (ch j).headD c, n]
-      (List.forall_mem_cons.2 ⟨hc₁, List.forall_mem_cons.2 ⟨ht₁, List.forall_mem_nil _⟩⟩)
+      (List.forall_mem_cons.2 ⟨hctl, List.forall_mem_cons.2 ⟨ht₁, List.forall_mem_nil _⟩⟩)
       (.stepL h₁ h')
   | dec j =>
     simp only [instrReg] at hj
     by_cases hz : s.regs j = 0
-    · have hd : zeroDesc prog.length s.pc j (s.pc + 1) ∈ cmdDescs prog :=
-        List.mem_cons_of_mem _ (List.mem_flatMap.2 ⟨_, hmem, List.mem_cons_self⟩)
-      obtain ⟨Q', h'⟩ := hctlrun Q Q.subjects rfl hSO.symm hc (s.pc + 1)
-      exact canReach_of_cmd hQ hpc hd ![c, c, c] (List.forall_mem_cons.2 ⟨(hctl c c).2 ⟨rfl, rfl⟩,
-        List.forall_mem_cons.2 ⟨hzero j hj hz, List.forall_mem_nil _⟩⟩) h'
+    · exact hzero j _ hj hz
+        (List.mem_cons_of_mem _ (List.mem_flatMap.2 ⟨_, hmem, List.mem_cons_self⟩))
     · have hd : decDesc prog.length (regBound prog) s.pc j ∈ cmdDescs prog :=
         List.mem_cons_of_mem _
           (List.mem_flatMap.2 ⟨_, hmem, List.mem_cons_of_mem _ List.mem_cons_self⟩)
       obtain ⟨t, l, hch, h₂, h₃⟩ := hpos j hj hz
-      have hl : l.headD c ∈ Q.subjects := by
-        rcases headD_eq_or_mem c l with h | h
-        · rw [h]
-          exact hc
-        · exact hR.mem_of_mem hj (Or.inr (by rw [hch]; exact List.mem_cons_of_mem _ h))
+      have hl : l.headD c ∈ Q.subjects := hR.mem_of_mem hj
+        ((headD_eq_or_mem c l).imp_right fun h ↦ hch ▸ List.mem_cons_of_mem _ h)
       have htS : t ∈ Q.subjects := hR.mem_of_mem hj (Or.inr (by rw [hch]; exact List.mem_cons_self))
       have htc : t ≠ c := fun h ↦ hR.notMem j hj (by rw [hch, h]; exact List.mem_cons_self)
       obtain ⟨Q₁, h₁⟩ := PrimOp.exists_yields_enter
@@ -893,23 +834,20 @@ private theorem exists_canReach_counterStep {prog : List CounterInstr}
       obtain ⟨Q', h'⟩ := hctlrun Q₂ (Q.subjects \ {t}) (by rw [hS₂, hS₁])
         (by rw [hO₂, hO₁, hSO]) ⟨hc, fun h ↦ htc h.symm⟩ (s.pc + 1)
       exact canReach_of_cmd hQ hpc hd ![c, l.headD c, t] (List.forall_mem_cons.2
-        ⟨(hctl c c).2 ⟨rfl, rfl⟩, List.forall_mem_cons.2 ⟨h₂, List.forall_mem_cons.2
+        ⟨hctl, List.forall_mem_cons.2 ⟨h₂, List.forall_mem_cons.2
           ⟨h₃, List.forall_mem_nil _⟩⟩⟩) (.stepL h₁ (.stepL h₂' h'))
   | jz j q =>
     simp only [instrReg] at hj
     by_cases hz : s.regs j = 0
-    · have hd : zeroDesc prog.length s.pc j (min q prog.length) ∈ cmdDescs prog :=
-        List.mem_cons_of_mem _ (List.mem_flatMap.2 ⟨_, hmem, List.mem_cons_self⟩)
-      obtain ⟨Q', h'⟩ := hctlrun Q Q.subjects rfl hSO.symm hc (min q prog.length)
-      exact canReach_of_cmd hQ hpc hd ![c, c, c] (List.forall_mem_cons.2 ⟨(hctl c c).2 ⟨rfl, rfl⟩,
-        List.forall_mem_cons.2 ⟨hzero j hj hz, List.forall_mem_nil _⟩⟩) h'
+    · exact hzero j _ hj hz
+        (List.mem_cons_of_mem _ (List.mem_flatMap.2 ⟨_, hmem, List.mem_cons_self⟩))
     · have hd : posDesc prog.length (regBound prog) s.pc j ∈ cmdDescs prog :=
         List.mem_cons_of_mem _
           (List.mem_flatMap.2 ⟨_, hmem, List.mem_cons_of_mem _ List.mem_cons_self⟩)
       obtain ⟨t, l, -, h₂, h₃⟩ := hpos j hj hz
       obtain ⟨Q', h'⟩ := hctlrun Q Q.subjects rfl hSO.symm hc (s.pc + 1)
       exact canReach_of_cmd hQ hpc hd ![c, l.headD c, t] (List.forall_mem_cons.2
-        ⟨(hctl c c).2 ⟨rfl, rfl⟩, List.forall_mem_cons.2 ⟨h₂, List.forall_mem_cons.2
+        ⟨hctl, List.forall_mem_cons.2 ⟨h₂, List.forall_mem_cons.2
           ⟨h₃, List.forall_mem_nil _⟩⟩⟩) h'
 
 -- A configuration representing a halted state leaks the designated right.
@@ -965,20 +903,19 @@ private theorem mem_initDesc_matrix {k L B x a b : ℕ} (hB : 0 < B) (hk : L + 1
   constructor
   · rintro ⟨-, -, t, ht, rfl, rfl, rfl⟩
     rcases ht with rfl | rfl | ⟨j, hj, rfl⟩ | ⟨m, hm, rfl⟩
-    · exact Or.inl ⟨rfl, rfl, val_ofNatSucc (by dsimp only; omega)⟩
+    · exact Or.inl ⟨rfl, rfl, val_ofNatSucc (Nat.succ_pos k)⟩
     · exact Or.inr (Or.inl ⟨rfl, rfl, val_ofNatSucc (by dsimp only; omega)⟩)
     · exact Or.inr (Or.inr (Or.inl ⟨j, hj, rfl, rfl, val_ofNatSucc (by dsimp only; omega)⟩))
-    · exact Or.inr (Or.inr (Or.inr
-        ⟨rfl, by dsimp only; omega, val_ofNatSucc (by dsimp only; omega)⟩))
-  · rintro (⟨rfl, rfl, hr⟩ | ⟨rfl, rfl, hr⟩ | ⟨j, hj, rfl, rfl, hr⟩ | ⟨rfl, hb, hr⟩)
-    · exact ⟨⟨by omega, by omega⟩, by omega, _, Or.inl rfl, rfl, rfl,
-        Fin.ext (by rw [val_ofNatSucc (by dsimp only; omega), hr])⟩
-    · exact ⟨⟨by omega, by omega⟩, by omega, _, Or.inr (Or.inl rfl), rfl, rfl,
-        Fin.ext (by rw [val_ofNatSucc (by dsimp only; omega), hr])⟩
-    · exact ⟨⟨by omega, by omega⟩, by omega, _, Or.inr (Or.inr (Or.inl ⟨j, hj, rfl⟩)), rfl, rfl,
-        Fin.ext (by rw [val_ofNatSucc (by dsimp only; omega), hr])⟩
-    · exact ⟨⟨by omega, by omega⟩, by omega, _, Or.inr (Or.inr (Or.inr ⟨a, by omega, rfl⟩)),
-        rfl, rfl, Fin.ext (by rw [val_ofNatSucc (by dsimp only; omega), hr])⟩
+    · exact Or.inr (Or.inr (Or.inr ⟨rfl, hm, val_ofNatSucc (by dsimp only; omega)⟩))
+  · have hv : ∀ n ≤ k, r.val = n → ofNatSucc k n = r := fun n hn h ↦
+      Fin.ext (by rw [val_ofNatSucc (by omega), h])
+    rintro (⟨rfl, rfl, hr⟩ | ⟨rfl, rfl, hr⟩ | ⟨j, hj, rfl, rfl, hr⟩ | ⟨rfl, hb, hr⟩)
+    · exact ⟨by omega, by omega, _, Or.inl rfl, rfl, rfl, hv _ (by dsimp only; omega) hr⟩
+    · exact ⟨by omega, by omega, _, Or.inr (Or.inl rfl), rfl, rfl, hv _ (by dsimp only; omega) hr⟩
+    · exact ⟨by omega, by omega, _, Or.inr (Or.inr (Or.inl ⟨j, hj, rfl⟩)), rfl, rfl,
+        hv _ (by dsimp only; omega) hr⟩
+    · exact ⟨by omega, by omega, _, Or.inr (Or.inr (Or.inr ⟨a, by omega, rfl⟩)), rfl, rfl,
+        hv _ (by dsimp only; omega) hr⟩
 
 private theorem rep_init (prog : List CounterInstr) (x : ℕ) :
     RepState prog (ConfigurationDescription.decode (maxRight prog)
@@ -987,85 +924,35 @@ private theorem rep_init (prog : List CounterInstr) (x : ℕ) :
   have hk : prog.length + 1 + 2 * regBound prog ≤ maxRight prog := le_rfl
   have hnames : ∀ a, a < x + 1 ↔ a = 0 ∨ ∃ j < regBound prog,
       a ∈ (if j = 0 then chain x else []) := by
-    intro a
-    constructor
-    · intro ha
-      rcases Nat.eq_zero_or_pos a with h | h
-      · exact Or.inl h
-      · exact Or.inr ⟨0, hB, by rw [ite_eq_left rfl, mem_chain]; omega⟩
-    · rintro (h | ⟨j, -, hj⟩)
-      · omega
-      · rcases j with _ | j
-        · rw [ite_eq_left rfl, mem_chain] at hj
-          omega
-        · simp at hj
+    refine fun a ↦ ⟨fun ha ↦ ?_, by grind [mem_chain]⟩
+    rcases Nat.eq_zero_or_pos a with h | h
+    · exact Or.inl h
+    · exact Or.inr ⟨0, hB, mem_chain.2 ⟨h, by omega⟩⟩
   refine ⟨0, fun j ↦ if j = 0 then chain x else [], ?_⟩
   rw [show min (counterInit [x]).pc prog.length = 0 from Nat.zero_min _]
-  refine ⟨Nat.zero_le _, fun j _ ↦ ?_, fun j _ ↦ ?_, fun j _ ↦ ?_,
-    fun j _ j' _ a ha ha' ↦ ?_, fun a ↦ ?_, fun a ↦ ?_, fun r a b hr ↦ ?_,
-    fun r a b hr ↦ ?_, fun r a b j hj hr ↦ ?_, fun r a b j hj hr ↦ ?_⟩
-  · rcases j with _ | j
-    · simp [counterInit, length_chain]
-    · simp [counterInit]
-  · rcases j with _ | j
-    · simpa using nodup_chain x
-    · simp
-  · rcases j with _ | j
-    · simp [mem_chain]
-    · simp
-  · rcases j with _ | j <;> rcases j' with _ | j'
-    · rfl
-    · simp at ha'
-    · simp at ha
-    · simp at ha
+  refine ⟨Nat.zero_le _, fun j _ ↦ ?_, fun j _ ↦ ?_, fun j _ ↦ ?_, by grind, fun a ↦ ?_,
+    fun a ↦ ?_, fun r a b hr ↦ ?_, fun r a b hr ↦ ?_, fun r a b j hj hr ↦ ?_,
+    fun r a b j hj hr ↦ ?_⟩
+  · cases j <;> simp [counterInit, length_chain]
+  · cases j <;> simp [nodup_chain]
+  · cases j <;> simp [mem_chain]
   · simp only [ConfigurationDescription.decode, initDesc, Set.mem_ofPred_eq, List.mem_range,
       and_self]
     exact hnames a
   · simp only [ConfigurationDescription.decode, initDesc, Set.mem_ofPred_eq, List.mem_range]
     exact hnames a
   · rw [mem_initDesc_matrix hB hk]
-    constructor
-    · rintro (⟨h₁, h₂, h₃⟩ | ⟨-, -, h⟩ | ⟨j, -, -, -, h⟩ | ⟨-, -, h⟩)
-      · exact ⟨h₃, h₁, h₂⟩
-      all_goals omega
-    · rintro ⟨h₁, h₂, h₃⟩
-      exact Or.inl ⟨h₂, h₃, h₁⟩
+    grind
   · rw [mem_initDesc_matrix hB hk]
-    rintro (⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨j, -, -, -, h⟩ | ⟨-, -, h⟩) <;> omega
+    grind
   · rw [mem_initDesc_matrix hB hk]
     rcases j with _ | j
-    · rw [ite_eq_left rfl, headD_chain]
-      constructor
-      · rintro (⟨-, -, h⟩ | ⟨h₁, h₂, -⟩ | ⟨j, -, -, -, h⟩ | ⟨-, -, h⟩)
-        · omega
-        · exact ⟨h₁, h₂⟩
-        · omega
-        · omega
-      · rintro ⟨h₁, h₂⟩
-        exact Or.inr (Or.inl ⟨h₁, h₂, by omega⟩)
-    · rw [ite_eq_right (Nat.succ_ne_zero j), List.headD_nil]
-      constructor
-      · rintro (⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨j', -, h₁, h₂, -⟩ | ⟨-, -, h⟩)
-        · omega
-        · omega
-        · exact ⟨h₁, h₂⟩
-        · omega
-      · rintro ⟨h₁, h₂⟩
-        exact Or.inr (Or.inr (Or.inl ⟨j, by omega, h₁, h₂, by omega⟩))
+    · grind [headD_chain]
+    · refine ⟨by grind, ?_⟩
+      rintro ⟨h₁, h₂⟩
+      exact Or.inr (Or.inr (Or.inl ⟨j, by omega, h₁, h₂, by omega⟩))
   · rw [mem_initDesc_matrix hB hk]
-    rcases j with _ | j
-    · rw [ite_eq_left rfl, link_chain]
-      constructor
-      · rintro (⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨j, hj', -, -, h⟩ | ⟨h₁, h₂, -⟩)
-        · omega
-        · omega
-        · omega
-        · exact ⟨h₁, h₂⟩
-      · rintro ⟨h₁, h₂⟩
-        exact Or.inr (Or.inr (Or.inr ⟨h₁, h₂, by omega⟩))
-    · rw [ite_eq_right (Nat.succ_ne_zero j)]
-      simp only [Link, iff_false]
-      rintro (⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨j', hj', -, -, h⟩ | ⟨-, -, h⟩) <;> omega
+    grind [link_chain, Link]
 
 /-! #### Safety and halting -/
 
