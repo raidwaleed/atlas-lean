@@ -29,6 +29,8 @@
 - [f2, independent-lineage distance and average network distance differ on admixture graphs](f2-drift-metric-versus-network-average-distance.md)
 - [Which drift models have the f-statistics of a star tree](f-equivalence-classes-of-drift-models.md)
 - [A drift model is star-equivalent exactly if its f4 vanish and its f3 are nonnegative](star-equivalence-by-f3-and-f4-statistics.md)
+- [Drift private to single populations gives a star](drift-private-to-single-populations-gives-a-star.md)
+- [Rooted trees with the f2 matrix of a star tree](trees-with-the-f2-matrix-of-a-star-tree.md)
 - [Star equivalence of trees and of models with private drift](star-equivalence-of-trees-and-of-models-with-private-drift.md)
 
 - [Boundary transfer of frequencies and internal drift in an admixture subgraph](boundary-transfer-of-frequencies-and-internal-drift-in-an-admixture-subgraph.md)
