@@ -46,33 +46,14 @@ variable {X : Type u} [MeasurableSpace X] {μ : Measure X} {T : X ≃ᵐ X}
 noncomputable def complexAvg (T : X ≃ᵐ X) (p₁ p₂ : ℕ → ℤ) (f g : X → ℂ) (K : ℕ) (x : X) : ℂ :=
   ((K : ℝ)⁻¹ : ℝ) * ∑ n ∈ range K, f (((T : X ≃ X) ^ p₁ n) x) * g (((T : X ≃ X) ^ p₂ n) x)
 
-private lemma complexAvg_re (p₁ p₂ : ℕ → ℤ) (f g : X → ℂ) (K : ℕ) (x : X) :
-    (complexAvg T p₁ p₂ f g K x).re =
-      bilinearAvg T p₁ p₂ (fun x => (f x).re) (fun x => (g x).re) K x -
-        bilinearAvg T p₁ p₂ (fun x => (f x).im) (fun x => (g x).im) K x := by
-  rw [complexAvg, Complex.re_ofReal_mul]
-  simp only [bilinearAvg, Complex.re_sum, Complex.mul_re, sum_sub_distrib, mul_sub]
-
-private lemma complexAvg_im (p₁ p₂ : ℕ → ℤ) (f g : X → ℂ) (K : ℕ) (x : X) :
-    (complexAvg T p₁ p₂ f g K x).im =
-      bilinearAvg T p₁ p₂ (fun x => (f x).re) (fun x => (g x).im) K x +
-        bilinearAvg T p₁ p₂ (fun x => (f x).im) (fun x => (g x).re) K x := by
-  rw [complexAvg, Complex.im_ofReal_mul]
-  simp only [bilinearAvg, Complex.im_sum, Complex.mul_im, sum_add_distrib, mul_add]
-
-/-- The averages are additive in the first function. -/
-private lemma complexAvg_sub_left (p₁ p₂ : ℕ → ℤ) (f f' g : X → ℂ) (K : ℕ) :
-    complexAvg T p₁ p₂ (f - f') g K =
-      complexAvg T p₁ p₂ f g K - complexAvg T p₁ p₂ f' g K := by
+/-- For any measurable equivalence `T`, integer sequences `p₁`, `p₂`, complex functions `f`, `f'`,
+`g`, `g'` and length `K`, the averages of `f`, `g` minus those of `f'`, `g'` are the averages of
+`f - f'`, `g` plus those of `f'`, `g - g'`. -/
+private lemma complexAvg_sub_complexAvg (p₁ p₂ : ℕ → ℤ) (f f' g g' : X → ℂ) (K : ℕ) :
+    complexAvg T p₁ p₂ f g K - complexAvg T p₁ p₂ f' g' K =
+      complexAvg T p₁ p₂ (f - f') g K + complexAvg T p₁ p₂ f' (g - g') K := by
   funext x
-  simp only [complexAvg, Pi.sub_apply, sub_mul, sum_sub_distrib, mul_sub]
-
-/-- The averages are additive in the second function. -/
-private lemma complexAvg_sub_right (p₁ p₂ : ℕ → ℤ) (f g g' : X → ℂ) (K : ℕ) :
-    complexAvg T p₁ p₂ f (g - g') K =
-      complexAvg T p₁ p₂ f g K - complexAvg T p₁ p₂ f g' K := by
-  funext x
-  simp only [complexAvg, Pi.sub_apply, mul_sub, sum_sub_distrib]
+  simp [complexAvg, sub_mul, mul_sub]
 
 private lemma complexAvg_eq_smul_sum (p₁ p₂ : ℕ → ℤ) (f g : X → ℂ) (K : ℕ) :
     complexAvg T p₁ p₂ f g K = (K : ℝ)⁻¹ • ∑ n ∈ range K,
@@ -149,55 +130,42 @@ private lemma tendsto_lintegral_complexAvg_sub (hT : MeasurePreserving T μ μ) 
     (hg : Measurable g) (hgb : ∃ C, ∀ x, ‖g x‖ ≤ C) (hgi : Integrable g μ) :
     Tendsto (fun k : ℕ × ℕ =>
       ∫⁻ x, ‖complexAvg T p₁ p₂ f g k.1 x - complexAvg T p₁ p₂ f g k.2 x‖ₑ ∂μ) atTop (𝓝 0) := by
-  have hfr : Measurable fun x => (f x).re := Complex.measurable_re.comp hf
-  have hfm : Measurable fun x => (f x).im := Complex.measurable_im.comp hf
-  have hgr : Measurable fun x => (g x).re := Complex.measurable_re.comp hg
-  have hgm : Measurable fun x => (g x).im := Complex.measurable_im.comp hg
-  have hfrb : ∃ C, ∀ x, |(f x).re| ≤ C :=
-    hfb.imp fun C h x => (Complex.abs_re_le_norm _).trans (h x)
-  have hfmb : ∃ C, ∀ x, |(f x).im| ≤ C :=
-    hfb.imp fun C h x => (Complex.abs_im_le_norm _).trans (h x)
-  have hgrb : ∃ C, ∀ x, |(g x).re| ≤ C :=
-    hgb.imp fun C h x => (Complex.abs_re_le_norm _).trans (h x)
-  have hgmb : ∃ C, ∀ x, |(g x).im| ≤ C :=
-    hgb.imp fun C h x => (Complex.abs_im_le_norm _).trans (h x)
-  have h1 := tendsto_lintegral_bilinearAvg_sub hT hp₁ hp₂ hnc hfr hfrb hfi.re hgr hgrb hgi.re
-  have h2 := tendsto_lintegral_bilinearAvg_sub hT hp₁ hp₂ hnc hfm hfmb hfi.im hgm hgmb hgi.im
-  have h3 := tendsto_lintegral_bilinearAvg_sub hT hp₁ hp₂ hnc hfr hfrb hfi.re hgm hgmb hgi.im
-  have h4 := tendsto_lintegral_bilinearAvg_sub hT hp₁ hp₂ hnc hfm hfmb hfi.im hgr hgrb hgi.re
-  have hsum := ((h1.add h2).add h3).add h4
+  let D (u v : X → ℝ) (k : ℕ × ℕ) (x : X) : ℝ :=
+    bilinearAvg T p₁ p₂ u v k.1 x - bilinearAvg T p₁ p₂ u v k.2 x
+  have hre : ∀ {h : X → ℂ}, (∃ C, ∀ x, ‖h x‖ ≤ C) → ∃ C, ∀ x, |(h x).re| ≤ C :=
+    fun hh => hh.imp fun C hC x => (Complex.abs_re_le_norm _).trans (hC x)
+  have him : ∀ {h : X → ℂ}, (∃ C, ∀ x, ‖h x‖ ≤ C) → ∃ C, ∀ x, |(h x).im| ≤ C :=
+    fun hh => hh.imp fun C hC x => (Complex.abs_im_le_norm _).trans (hC x)
+  have hfr := Complex.measurable_re.comp hf
+  have hfm := Complex.measurable_im.comp hf
+  have hgr := Complex.measurable_re.comp hg
+  have hgm := Complex.measurable_im.comp hg
+  have hlim := fun {u v : X → ℝ} =>
+    tendsto_lintegral_bilinearAvg_sub (u := u) (v := v) hT hp₁ hp₂ hnc
+  have hsum := (((hlim hfr (hre hfb) hfi.re hgr (hre hgb) hgi.re).add
+    (hlim hfm (him hfb) hfi.im hgm (him hgb) hgi.im)).add
+    (hlim hfr (hre hfb) hfi.re hgm (him hgb) hgi.im)).add
+    (hlim hfm (him hfb) hfi.im hgr (hre hgb) hgi.re)
   simp only [add_zero] at hsum
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ => bot_le)
     fun k => ?_
-  have hm : ∀ {u v : X → ℝ}, Measurable u → Measurable v → Measurable fun x =>
-      ‖bilinearAvg T p₁ p₂ u v k.1 x - bilinearAvg T p₁ p₂ u v k.2 x‖ₑ := fun hu hv =>
-    ((measurable_bilinearAvg hu hv k.1).sub (measurable_bilinearAvg hu hv k.2)).eNorm
+  have hm : ∀ {u v : X → ℝ}, Measurable u → Measurable v → Measurable fun x => ‖D u v k x‖ₑ :=
+    fun hu hv => ((measurable_bilinearAvg hu hv k.1).sub (measurable_bilinearAvg hu hv k.2)).eNorm
   simp only
   rw [← lintegral_add_right _ (hm hfm hgm), ← lintegral_add_right _ (hm hfr hgm),
     ← lintegral_add_right _ (hm hfm hgr)]
   refine lintegral_mono fun x => ?_
-  simp only [← ofReal_norm]
-  rw [← ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _),
-    ← ENNReal.ofReal_add (by positivity) (norm_nonneg _),
-    ← ENNReal.ofReal_add (by positivity) (norm_nonneg _)]
-  refine ENNReal.ofReal_le_ofReal ((Complex.norm_le_abs_re_add_abs_im _).trans ?_)
-  rw [Complex.sub_re, Complex.sub_im, complexAvg_re, complexAvg_re, complexAvg_im, complexAvg_im]
-  simp only [Real.norm_eq_abs]
-  set a₁ := bilinearAvg T p₁ p₂ (fun x => (f x).re) (fun x => (g x).re) k.1 x
-  set a₂ := bilinearAvg T p₁ p₂ (fun x => (f x).re) (fun x => (g x).re) k.2 x
-  set b₁ := bilinearAvg T p₁ p₂ (fun x => (f x).im) (fun x => (g x).im) k.1 x
-  set b₂ := bilinearAvg T p₁ p₂ (fun x => (f x).im) (fun x => (g x).im) k.2 x
-  set c₁ := bilinearAvg T p₁ p₂ (fun x => (f x).re) (fun x => (g x).im) k.1 x
-  set c₂ := bilinearAvg T p₁ p₂ (fun x => (f x).re) (fun x => (g x).im) k.2 x
-  set d₁ := bilinearAvg T p₁ p₂ (fun x => (f x).im) (fun x => (g x).re) k.1 x
-  set d₂ := bilinearAvg T p₁ p₂ (fun x => (f x).im) (fun x => (g x).re) k.2 x
-  have h5 : |a₁ - b₁ - (a₂ - b₂)| ≤ |a₁ - a₂| + |b₁ - b₂| := by
-    rw [show a₁ - b₁ - (a₂ - b₂) = (a₁ - a₂) - (b₁ - b₂) by ring]
-    exact abs_sub _ _
-  have h6 : |c₁ + d₁ - (c₂ + d₂)| ≤ |c₁ - c₂| + |d₁ - d₂| := by
-    rw [show c₁ + d₁ - (c₂ + d₂) = (c₁ - c₂) + (d₁ - d₂) by ring]
-    exact abs_add_le _ _
-  linarith
+  have hD : complexAvg T p₁ p₂ f g k.1 x - complexAvg T p₁ p₂ f g k.2 x =
+      D (Complex.re ∘ f) (Complex.re ∘ g) k x + -D (Complex.im ∘ f) (Complex.im ∘ g) k x +
+        D (Complex.re ∘ f) (Complex.im ∘ g) k x * Complex.I +
+          D (Complex.im ∘ f) (Complex.re ∘ g) k x * Complex.I := by
+    simp only [Complex.ext_iff, Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im,
+      Complex.neg_re, Complex.neg_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.re_sum, Complex.im_sum, D, complexAvg,
+      bilinearAvg, sum_add_distrib, sum_sub_distrib, Function.comp_apply]
+    constructor <;> ring
+  rw [hD]
+  exact eNorm_add₄_le.trans_eq (by simp [← ofReal_norm]; rfl)
 
 /-- The averages of bounded integrable functions are Cauchy in `L^p` for `1 ≤ p < ∞`. -/
 private lemma tendsto_eLpNorm_complexAvg_sub_of_bounded (hT : MeasurePreserving T μ μ) {e : ℕ}
@@ -212,52 +180,36 @@ private lemma tendsto_eLpNorm_complexAvg_sub_of_bounded (hT : MeasurePreserving 
     have := ENNReal.toReal_mono hp' hp
     simpa using this
   have hr0 : 0 < p.toReal := lt_of_lt_of_le one_pos hr
-  -- a uniform bound for the averages
-  obtain ⟨B, hB⟩ : ∃ B : ℝ, ∀ (k : ℕ × ℕ) x,
-      ‖(complexAvg T p₁ p₂ f g k.1 - complexAvg T p₁ p₂ f g k.2) x‖ ≤ B := by
-    obtain ⟨C, hC⟩ := hfb
-    obtain ⟨C', hC'⟩ := hgb
-    have h2 : ∀ J x, ‖complexAvg T p₁ p₂ f g J x‖ ≤ |C| * |C'| := by
-      intro J x
-      rcases Nat.eq_zero_or_pos J with rfl | hJ
-      · simpa [complexAvg] using mul_nonneg (abs_nonneg C) (abs_nonneg C')
-      have hJ' : (0 : ℝ) < J := by exact_mod_cast hJ
-      rw [complexAvg, norm_mul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.2 hJ'.le),
-        inv_mul_le_iff₀ hJ']
-      calc _ ≤ ∑ n ∈ range J, ‖f (((T : X ≃ X) ^ p₁ n) x) * g (((T : X ≃ X) ^ p₂ n) x)‖ :=
-            norm_sum_le _ _
-        _ ≤ ∑ _n ∈ range J, |C| * |C'| := sum_le_sum fun n _ => by
-            rw [norm_mul]
-            exact mul_le_mul ((hC _).trans (le_abs_self _)) ((hC' _).trans (le_abs_self _))
-              (norm_nonneg _) (abs_nonneg _)
-        _ = _ := by simp
-    exact ⟨|C| * |C'| + |C| * |C'|, fun k x =>
-      (norm_sub_le _ _).trans (add_le_add (h2 k.1 x) (h2 k.2 x))⟩
-  set c : ℝ≥0∞ := ENNReal.ofReal B ^ (p.toReal - 1) with hc
-  have hctop : c ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofReal_ne_top
+  -- an essential bound for the averages
+  have hfm := hf.aestronglyMeasurable (μ := μ)
+  have hgm := hg.aestronglyMeasurable (μ := μ)
+  set B := eLpNorm f ∞ μ * eLpNorm g ∞ μ
+  have hB : B ≠ ∞ := ENNReal.mul_ne_top
+    (hfb.elim fun C hC => (memLp_top_of_bound hfm C (.of_forall hC)).eLpNorm_ne_top)
+    (hgb.elim fun C hC => (memLp_top_of_bound hgm C (.of_forall hC)).eLpNorm_ne_top)
+  set c : ℝ≥0∞ := (B + B) ^ (p.toReal - 1)
+  have hctop : c ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg (by linarith) (ENNReal.add_ne_top.2 ⟨hB, hB⟩)
   have h3 : Tendsto (fun k : ℕ × ℕ => (c * ∫⁻ x, ‖complexAvg T p₁ p₂ f g k.1 x -
       complexAvg T p₁ p₂ f g k.2 x‖ₑ ∂μ) ^ (1 / p.toReal)) atTop (𝓝 0) := by
     have h4 := (ENNReal.Tendsto.const_mul h1 (Or.inr hctop)).ennrpow_const (1 / p.toReal)
     rwa [mul_zero, ENNReal.zero_rpow_of_pos (by positivity)] at h4
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h3 (fun _ => bot_le)
     fun k => ?_
-  have hmeas := (aestronglyMeasurable_complexAvg hT p₁ p₂ hf.aestronglyMeasurable
-    hg.aestronglyMeasurable k.1).sub (aestronglyMeasurable_complexAvg hT p₁ p₂
-    hf.aestronglyMeasurable hg.aestronglyMeasurable k.2)
+  have hmeas := (aestronglyMeasurable_complexAvg hT p₁ p₂ hfm hgm k.1).sub
+    (aestronglyMeasurable_complexAvg hT p₁ p₂ hfm hgm k.2)
+  have hbound := (eLpNorm_sub_le (μ := μ) le_top).trans (add_le_add
+    (eLpNorm_complexAvg_le hT p₁ p₂ (q₁ := ∞) (q₂ := ∞) le_top hfm hgm k.1)
+    (eLpNorm_complexAvg_le hT p₁ p₂ (q₁ := ∞) (q₂ := ∞) le_top hfm hgm k.2))
+  rw [eLpNorm_exponent_top hmeas] at hbound
   simp only
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (one_pos.trans_le hp).ne' hp' hmeas]
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
   rw [← lintegral_const_mul' _ _ hctop]
-  refine lintegral_mono fun x => ?_
-  set d := (complexAvg T p₁ p₂ f g k.1 - complexAvg T p₁ p₂ f g k.2) x with hd
-  have h5 : ‖d‖ₑ ^ p.toReal = ‖d‖ₑ ^ (p.toReal - 1) * ‖d‖ₑ := by
-    conv_rhs => rw [← ENNReal.rpow_one ‖d‖ₑ, ← ENNReal.rpow_mul, one_mul]
-    rw [← ENNReal.rpow_add_of_nonneg _ _ (by linarith) zero_le_one, sub_add_cancel]
-  rw [h5]
-  refine mul_le_mul_left ?_ _
-  refine ENNReal.rpow_le_rpow ?_ (by linarith)
-  rw [← ofReal_norm]
-  exact ENNReal.ofReal_le_ofReal (hB k x)
+  refine lintegral_mono_ae ((ae_le_eLpNormEssSup (μ := μ)
+    (f := complexAvg T p₁ p₂ f g k.1 - complexAvg T p₁ p₂ f g k.2)).mono fun x hx => ?_)
+  rw [show p.toReal = p.toReal - 1 + 1 by ring, ENNReal.rpow_add_of_nonneg _ _ (by linarith)
+    zero_le_one, ENNReal.rpow_one]
+  exact mul_le_mul_left (ENNReal.rpow_le_rpow (hx.trans hbound) (by linarith)) _
 
 /-- The averages of `f ∈ L^{q₁}` and `g ∈ L^{q₂}` are Cauchy in `L^p`. -/
 private lemma tendsto_eLpNorm_complexAvg_sub (hT : MeasurePreserving T μ μ) {e : ℕ} {p₁ p₂ : ℕ → ℤ}
@@ -266,22 +218,10 @@ private lemma tendsto_eLpNorm_complexAvg_sub (hT : MeasurePreserving T μ μ) {e
     {f g : X → ℂ} (hf : MemLp f q₁ μ) (hg : MemLp g q₂ μ) :
     Tendsto (fun k : ℕ × ℕ =>
       eLpNorm (complexAvg T p₁ p₂ f g k.1 - complexAvg T p₁ p₂ f g k.2) p μ) atTop (𝓝 0) := by
-  have hinv := hpq.inv_add_inv_eq_inv
-  have hp' : p ≠ ∞ := by
-    rintro rfl
-    rw [ENNReal.inv_top, add_eq_zero] at hinv
-    exact hq₁ (ENNReal.inv_eq_zero.1 hinv.1)
-  have hpinv : p⁻¹ ≤ 1 := ENNReal.inv_le_one.2 hp
-  have hq₁0 : q₁ ≠ 0 := by
-    rintro rfl
-    rw [ENNReal.inv_zero, top_add] at hinv
-    rw [← hinv] at hpinv
-    exact absurd hpinv (by simp)
-  have hq₂0 : q₂ ≠ 0 := by
-    rintro rfl
-    rw [ENNReal.inv_zero, add_top] at hinv
-    rw [← hinv] at hpinv
-    exact absurd hpinv (by simp)
+  have hq₁p := ENNReal.HolderTriple.le q₁ q₂ p
+  have hp' : p ≠ ∞ := ne_top_of_le_ne_top hq₁ hq₁p
+  have hq₁0 : q₁ ≠ 0 := (one_pos.trans_le (hp.trans hq₁p)).ne'
+  have hq₂0 : q₂ ≠ 0 := (one_pos.trans_le (hp.trans (ENNReal.HolderTriple.le q₂ q₁ p))).ne'
   rw [ENNReal.tendsto_nhds_zero]
   intro ε hε
   have hε6 : ε / 3 / 2 ≠ 0 := by
@@ -297,11 +237,7 @@ private lemma tendsto_eLpNorm_complexAvg_sub (hT : MeasurePreserving T μ μ) {e
   have happrox : ∀ K, eLpNorm (complexAvg T p₁ p₂ f g K - complexAvg T p₁ p₂ f' g' K) p μ ≤
       ε / 3 := by
     intro K
-    have h1 : complexAvg T p₁ p₂ f g K - complexAvg T p₁ p₂ f' g' K =
-        complexAvg T p₁ p₂ (f - f') g K + complexAvg T p₁ p₂ f' (g - g') K := by
-      rw [complexAvg_sub_left, complexAvg_sub_right]
-      abel
-    rw [h1, ← ENNReal.add_halves (ε / 3)]
+    rw [complexAvg_sub_complexAvg, ← ENNReal.add_halves (ε / 3)]
     refine (eLpNorm_add_le hp).trans (add_le_add ?_ ?_)
     · refine (eLpNorm_complexAvg_le hT p₁ p₂ (q₁ := q₁) (q₂ := q₂) hp
         (hf.sub hf').aestronglyMeasurable hg.aestronglyMeasurable K).trans ?_
@@ -320,14 +256,9 @@ private lemma tendsto_eLpNorm_complexAvg_sub (hT : MeasurePreserving T μ μ) {e
         (complexAvg T p₁ p₂ f' g' k.1 - complexAvg T p₁ p₂ f' g' k.2) -
           (complexAvg T p₁ p₂ f g k.2 - complexAvg T p₁ p₂ f' g' k.2) := by
     abel
-  rw [h2]
-  calc _ ≤ eLpNorm ((complexAvg T p₁ p₂ f g k.1 - complexAvg T p₁ p₂ f' g' k.1) +
-        (complexAvg T p₁ p₂ f' g' k.1 - complexAvg T p₁ p₂ f' g' k.2)) p μ +
-          eLpNorm (complexAvg T p₁ p₂ f g k.2 - complexAvg T p₁ p₂ f' g' k.2) p μ :=
-        eLpNorm_sub_le hp
-    _ ≤ (ε / 3 + ε / 3) + ε / 3 :=
-        add_le_add ((eLpNorm_add_le hp).trans (add_le_add (happrox k.1) hk)) (happrox k.2)
-    _ = ε := ENNReal.add_thirds ε
+  rw [h2, ← ENNReal.add_thirds ε]
+  exact (eLpNorm_sub_le hp).trans
+    (add_le_add ((eLpNorm_add_le hp).trans (add_le_add (happrox k.1) hk)) (happrox k.2))
 
 /-- **Norm convergence of bilinear polynomial averages.** Let `T` be an invertible transformation
 preserving the measure `μ`, let `p₁` and `p₂` be polynomial sequences of integers whose difference
@@ -351,9 +282,7 @@ theorem exists_tendsto_eLpNorm_complexAvg_sub (hT : MeasurePreserving T μ μ) {
     refine h1.congr fun k => ?_
     rw [Function.comp_apply, dist_edist, Lp.edist_toLp_toLp]
   obtain ⟨h, hh⟩ := cauchySeq_tendsto_of_complete hC
-  refine ⟨h, Lp.memLp h, ?_⟩
-  rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm'] at hh
-  refine hh.congr fun K => eLpNorm_congr_ae ?_
-  exact (hmem K).coeFn_toLp.sub (EventuallyEq.refl _ _)
+  rw [← Lp.toLp_coeFn h (Lp.memLp h), Lp.tendsto_Lp_iff_tendsto_eLpNorm''] at hh
+  exact ⟨h, Lp.memLp h, hh⟩
 
 end MathlibExt.Dynamics.PolynomialAverages
