@@ -12,12 +12,12 @@ Thus $t=n+k-2$ whenever such a network exists. There is no such network for $n=1
 
 ## Proof depends on
 
-- [Vertex count and finiteness of general phylogenetic networks](general-phylogenetic-network-vertex-count.md)
+- [Vertex count and finiteness of general phylogenetic networks](general-phylogenetic-network-vertex-count.md), for the number $2n+2k-1$ of vertices of a network with $n\ge1$ leaves and $k$ hybrid vertices.
+- The vertex set is the disjoint union of the root, the leaves, the hybrid vertices and the tree vertices, as the four classes have the distinct degree pairs $(0,2)$, $(1,0)$, $(2,1)$ and $(1,2)$, so its cardinality is the sum of theirs (plain text; Mathlib, `Finset.card_disjUnion`); the root class has one element (Mathlib, `Finset.card_singleton`), and the leaves are in bijection with $X$, so there are $n$ of them ([Counting finite types by a bijection](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/counting-using-a-bijection.md)).
 
 ## Expansion
 
-- The partition of the vertices into the root, the leaves, the hybrid vertices and the tree vertices.
-- The tree-vertex count and the obstruction when the sum of the numbers of leaves and hybrid vertices is less than two.
+- Formalize the statement.
 
 ## Sources
 
