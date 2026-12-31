@@ -2,7 +2,12 @@
 
 Counting words, walks and excursions by formal series, with transition weights and additive marks.
 
-- [Length series of unambiguous language operations](length-series-of-unambiguous-language-operations.md)
+- [Length series of a language over a finite alphabet](length-series-of-a-language.md)
+- [Length series of a disjoint union of languages](length-series-of-a-disjoint-union.md)
+- [Length series of an unambiguous product of languages](length-series-of-an-unambiguous-product.md)
+- [Length series of the Kleene star of a uniquely decodable language](length-series-of-a-kleene-star.md)
+- [Unambiguous regular expression](unambiguous-regular-expression.md)
+- [Length series of an unambiguous regular expression](length-series-of-unambiguous-language-operations.md)
 - [Weighted altitude excursions](weighted-altitude-excursions.md)
 - [Finite continued fractions for bounded excursions](finite-excursion-continued-fraction.md)
 - [Formal continued fractions for excursions](formal-excursion-continued-fraction.md)

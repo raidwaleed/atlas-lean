@@ -12,6 +12,7 @@ A [rooted plane tree](../../../../../Biology/bioinformatics/rna-secondary-struct
 - [Lagrange formula for simple varieties of plane trees](plane-simple-variety-coefficients.md)
 - [Number of general plane trees](general-plane-tree-count.md)
 - [Rooted non-plane tree](non-plane-tree.md)
+- [Combinatorial class of rooted non-plane trees](non-plane-tree-class.md)
 - [Degree-restricted rooted non-plane trees](degree-restricted-non-plane-tree.md)
 - [Root decomposition of rooted non-plane trees](non-plane-tree-root-decomposition.md)
 - [Generating function of rooted non-plane trees](non-plane-tree-series.md)

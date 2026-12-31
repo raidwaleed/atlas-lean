@@ -5,6 +5,7 @@ Let $\Omega\subseteq\mathbb Z_{\ge0}$ be a set containing $0$. A rooted non-plan
 ## Depends on
 
 - [Rooted non-plane tree](non-plane-tree.md)
+- [Combinatorial class of rooted non-plane trees](non-plane-tree-class.md)
 
 ## Sources
 

@@ -1,14 +1,10 @@
 # Rooted non-plane tree
 
-For two unlabelled rooted plane trees (general plane trees) $s,t$, define $s\approx t$ recursively on the vertex count of $s$. Write $s_1,\ldots,s_k$ and $t_1,\ldots,t_l$ for their respective lists of child subtrees. The defining condition is $k=l$ together with the existence of a permutation $\pi$ of $\{1,\ldots,k\}$ such that $s_i\approx t_{\pi(i)}$ for every $i$. For $k=l=0$ the empty permutation is allowed.
+For two [rooted plane trees](../../../../../Biology/bioinformatics/rna-secondary-structure/rna-branching-polytope-and-parametric-folding/plane-tree.md) $s$ and $t$, define $s\approx t$ by recursion on the number of vertices of $s$. Write $s_1,\ldots,s_k$ and $t_1,\ldots,t_l$ for the lists of child subtrees of their roots. Then $s\approx t$ holds when $k=l$ and there is a permutation $\pi$ of $\{1,\ldots,k\}$ such that $s_i\approx t_{\pi(i)}$ for every $i$. For $k=l=0$ the empty permutation is allowed. The relation $\approx$ is an equivalence relation.
 
-A rooted non-plane (or rooted unordered) tree is an equivalence class for $\approx$. Write $\mathcal H$ for the set of these classes, graded by the number of vertices in a representative.
+A rooted non-plane (or rooted unordered) tree is an equivalence class of rooted plane trees for $\approx$.
 
-## Depends on
-
-- [Rooted plane tree](../../../../../Biology/bioinformatics/rna-secondary-structure/rna-branching-polytope-and-parametric-folding/plane-tree.md)
-- [Size of a rooted tree](../../../../../ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/euler-tour-tree/size.md)
-- [Combinatorial class](../ordinary-symbolic-method/combinatorial-class.md)
+See [Combinatorial class of rooted non-plane trees](non-plane-tree-class.md).
 
 ## Sources
 
