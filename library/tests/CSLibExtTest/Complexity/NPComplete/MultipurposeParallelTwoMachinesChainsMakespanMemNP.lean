@@ -22,11 +22,15 @@ namespace MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesCh
 private abbrev chain : Edges := [(0, 1), (1, 2)]
 private abbrev closure : Edges := [(0, 1), (1, 2), (0, 2)]
 private abbrev jobs : Inst := ((2, [[(1, [1])], [(2, [2])], [(1, [1, 2])]], 4), closure)
-private abbrev witness : Cert := (3, [0, 1, 2], [(1, 0, 1), (2, 1, 3), (1, 3, 4)], closure)
+private abbrev witness : Cert := ([(1, 0, 1), (2, 1, 3), (1, 3, 4)], closure)
 
 example : WellFormed jobs ∧ MultipurposeParallelTwoMachinesChainsMakespanFeasible jobs := by
   apply sound (c := witness)
-  simp [check, indices, localOk, pairOk, tableOk, cover, closure, row]
+  let d (u : List ℕ) (R : Edges) (j k : ℕ) : Decidable (cover u R j k) := by
+    unfold cover
+    infer_instance
+  unfold check localOk pairOk tableOk
+  refine ⟨rfl, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
 
 example : ¬ tableOk [0, 1, 2] chain chain := by
   intro h
@@ -39,8 +43,8 @@ example : ¬ tableOk [0, 1, 2] [(0, 1), (0, 2)] [(0, 1), (0, 2)] := by
   have branch := (h.2 0 (by decide) 1 (by decide) 2 (by decide)).1
   simp [cover] at branch
 
-example : check ((2, [], 0), []) (0, [], [], []) := by
-  simp [check, indices, tableOk]
+example : check ((2, [], 0), []) ([], []) := by
+  simp [check, tableOk]
 
 example : multipurposeParallelTwoMachinesChainsMakespanDec ∈ Cslib.Complexity.NP :=
   multipurposeParallelTwoMachinesChainsMakespan_mem_NP
