@@ -28,10 +28,16 @@ private lemma smooth (i : R) (h : (-16 * (4 * a ^ 3 + 27 * b ^ 2)) * i = 1) :
       WeierstrassCurve.b₈]; ring
   rw [d] at z; rw [z,zero_mul] at m; exact zero_ne_one m
 variable [(W (f a) (f b)).IsElliptic]
-private def pt (x y : R) (on : y ^ 2 = x ^ 3 + a * x + b) : (W (f a) (f b)).toAffine.Point :=
-  .some (f x) (f y) (equation_iff_nonsingular.mp (by
+omit [DecidableEq k] in
+/-- If `y ^ 2 = x ^ 3 + a * x + b` in `R` and the curve `Y ^ 2 = X ^ 3 + f a * X + f b` over `k` is
+elliptic, then `(f x, f y)` is a nonsingular point of that curve. -/
+private lemma nonsingular_map (x y : R) (on : y ^ 2 = x ^ 3 + a * x + b) :
+    (W (f a) (f b)).toAffine.Nonsingular (f x) (f y) :=
+  equation_iff_nonsingular.mp (by
     rw [equation_iff]
-    simpa [W] using congrArg f on))
+    simpa [W] using congrArg f on)
+private def pt (x y : R) (on : y ^ 2 = x ^ 3 + a * x + b) : (W (f a) (f b)).toAffine.Point :=
+  .some (f x) (f y) (nonsingular_map f a b x y on)
 private lemma addCert (x y z w u v m i : R) (eP : y ^ 2 = x ^ 3 + a * x + b)
     (eQ : w ^ 2 = z ^ 3 + a * z + b)
     (eS : v ^ 2 = u ^ 3 + a * u + b) (ex : u = m ^ 2 - x - z) (ey : v = m * (x - u) - y)
@@ -66,6 +72,30 @@ private lemma cancelCert (x y w : R) (eP : y ^ 2 = x ^ 3 + a * x + b)
     (h : y = -w) : pt f a b x y eP + pt f a b x w eQ = 0 := by
   apply Point.add_of_Y_eq rfl
   simpa [W,negY] using congrArg f h
+/-- One step of an addition chain on `Y ^ 2 = X ^ 3 + f a * X + f b`, assumed elliptic over `k`. Let
+`(x, y)`, `(z, w)` and `(u, v)` satisfy `Y ^ 2 = X ^ 3 + a * X + b` in `R`. If `j • P` and `l • P`
+are the images of `(x, y)` and `(z, w)`, if `j + l = n`, and if the slope `m` and the inverse `i`
+certify in `R` that `(x, y) + (z, w) = (u, v)` (the hypotheses `ex`, `ey` and `op`), then `n • P`
+is the image of `(u, v)`. -/
+private lemma chainStep {P : (W (f a) (f b)).toAffine.Point} {j l n : ℕ} {x y z w u v : R}
+    {eP : y ^ 2 = x ^ 3 + a * x + b} {eQ : w ^ 2 = z ^ 3 + a * z + b}
+    {eS : v ^ 2 = u ^ 3 + a * u + b} (m i : R) (hj : j • P = pt f a b x y eP)
+    (hl : l • P = pt f a b z w eQ) (hn : j + l = n)
+    (ex : u = m ^ 2 - x - z) (ey : v = m * (x - u) - y)
+    (op : ((x - z) * i = 1 ∧ (x - z) * m = y - w) ∨
+      (x = z ∧ y = w ∧ (2 * y) * i = 1 ∧ (2 * y) * m = 3 * x ^ 2 + a)) :
+    n • P = pt f a b u v eS := by
+  rw [← hn, add_nsmul, hj, hl]
+  exact addCert f a b x y z w u v m i eP eQ eS ex ey op
+/-- The last step of an addition chain on `Y ^ 2 = X ^ 3 + f a * X + f b`, assumed elliptic over
+`k`. Let `(x, y)` and `(x, w)` satisfy `Y ^ 2 = X ^ 3 + a * X + b` in `R`. If `j • P` and `l • P`
+are their images, if `j + l = n` and if `y = -w`, then `n • P = 0`. -/
+private lemma chainEnd {P : (W (f a) (f b)).toAffine.Point} {j l n : ℕ} {x y w : R}
+    {eP : y ^ 2 = x ^ 3 + a * x + b} {eQ : w ^ 2 = x ^ 3 + a * x + b}
+    (hj : j • P = pt f a b x y eP) (hl : l • P = pt f a b x w eQ) (hn : j + l = n)
+    (h : y = -w) : n • P = 0 := by
+  rw [← hn, add_nsmul, hj, hl]
+  exact cancelCert f a b x y w eP eQ h
 end
 
 private lemma primeFromOrder (n q u : ℕ) (hn : 1 < n) (hq : q.Prime) (upper : n < (u + 1) ^ 2)
@@ -79,9 +109,7 @@ private lemma primeFromOrder (n q u : ℕ) (hn : 1 < n) (hq : q.Prime) (upper : 
   have ru : r≤u := by nlinarith only [upper,s]
   obtain ⟨E,ell,P,nz,ann⟩ := point r (Nat.minFac_dvd n)
   let chainElliptic : E.IsElliptic := ell
-  have order : addOrderOf P=q := by
-    exact ((Nat.dvd_prime hq).mp (addOrderOf_dvd_of_nsmul_eq_zero ann)).resolve_left
-      (fun o ↦ nz (by simpa [o] using addOrderOf_nsmul_eq_zero P))
+  have order : addOrderOf P=q := have := Fact.mk hq; addOrderOf_eq_prime ann nz
   have div : q ∣ Nat.card E.toAffine.Point := order ▸ addOrderOf_dvd_natCard P
   have lo := Nat.le_of_dvd (Nat.card_pos (α:=E.toAffine.Point)) div
   have H := MathlibExt.AlgebraicGeometry.EllipticCurve.HasseBoundWanted.hasse_bound E
@@ -146,242 +174,72 @@ private lemma cert1000037 :
   let v30 := pt f a b 558769 382543 (by decide +kernel)
   let v31 := pt f a b 629855 791809 (by decide +kernel)
   have hv0 : 1 • v0=v0 := one_nsmul _
-  have s1 : 2 • v0=v1 := by
-    calc
-      _ = 1 • v0 + 1 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [hv0]
-        exact addCert f a b 2 187437 2 187437 300389 656475 921173 555874
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s2 : 4 • v0=v2 := by
-    calc
-      _ = 2 • v0 + 2 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s1]
-        exact addCert f a b 300389 656475 300389 656475 824543 66325 906262 817561
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s3 : 5 • v0=v3 := by
-    calc
-      _ = 4 • v0 + 1 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s2,hv0]
-        exact addCert f a b 824543 66325 2 187437 64195 959217 100246 233296
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s4 : 10 • v0=v4 := by
-    calc
-      _ = 5 • v0 + 5 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s3]
-        exact addCert f a b 64195 959217 64195 959217 874819 451588 717952 400958
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s5 : 11 • v0=v5 := by
-    calc
-      _ = 10 • v0 + 1 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s4,hv0]
-        exact addCert f a b 874819 451588 2 187437 711216 728736 366750 282657
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s6 : 22 • v0=v6 := by
-    calc
-      _ = 11 • v0 + 11 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s5]
-        exact addCert f a b 711216 728736 711216 728736 3711 574730 305717 116998
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s7 : 23 • v0=v7 := by
-    calc
-      _ = 22 • v0 + 1 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s6,hv0]
-        exact addCert f a b 3711 574730 2 187437 939344 155223 962394 176604
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s8 : 46 • v0=v8 := by
-    calc
-      _ = 23 • v0 + 23 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s7]
-        exact addCert f a b 939344 155223 939344 155223 354077 94757 48727 705524
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s9 : 92 • v0=v9 := by
-    calc
-      _ = 46 • v0 + 46 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s8]
-        exact addCert f a b 354077 94757 354077 94757 887982 829603 482218 469360
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s10 : 93 • v0=v10 := by
-    calc
-      _ = 92 • v0 + 1 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s9,hv0]
-        exact addCert f a b 887982 829603 2 187437 591513 234687 710293 229008
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s11 : 186 • v0=v11 := by
-    calc
-      _ = 93 • v0 + 93 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s10]
-        exact addCert f a b 591513 234687 591513 234687 953800 570557 327866 837408
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s12 : 187 • v0=v12 := by
-    calc
-      _ = 186 • v0 + 1 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s11,hv0]
-        exact addCert f a b 953800 570557 2 187437 528951 895162 824348 374092
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s13 : 374 • v0=v13 := by
-    calc
-      _ = 187 • v0 + 187 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s12]
-        exact addCert f a b 528951 895162 528951 895162 170462 767404 699628 985605
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s14 : 375 • v0=v14 := by
-    calc
-      _ = 374 • v0 + 1 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s13,hv0]
-        exact addCert f a b 170462 767404 2 187437 629855 208228 426213 986702
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have s1 : 2 • v0=v1 :=
+    chainStep f a b 921173 555874 hv0 hv0 rfl (by decide) (by decide) (by decide)
+  have s2 : 4 • v0=v2 :=
+    chainStep f a b 906262 817561 s1 s1 rfl (by decide) (by decide) (by decide)
+  have s3 : 5 • v0=v3 :=
+    chainStep f a b 100246 233296 s2 hv0 rfl (by decide) (by decide) (by decide)
+  have s4 : 10 • v0=v4 :=
+    chainStep f a b 717952 400958 s3 s3 rfl (by decide) (by decide) (by decide)
+  have s5 : 11 • v0=v5 :=
+    chainStep f a b 366750 282657 s4 hv0 rfl (by decide) (by decide) (by decide)
+  have s6 : 22 • v0=v6 :=
+    chainStep f a b 305717 116998 s5 s5 rfl (by decide) (by decide) (by decide)
+  have s7 : 23 • v0=v7 :=
+    chainStep f a b 962394 176604 s6 hv0 rfl (by decide) (by decide) (by decide)
+  have s8 : 46 • v0=v8 :=
+    chainStep f a b 48727 705524 s7 s7 rfl (by decide) (by decide) (by decide)
+  have s9 : 92 • v0=v9 :=
+    chainStep f a b 482218 469360 s8 s8 rfl (by decide) (by decide) (by decide)
+  have s10 : 93 • v0=v10 :=
+    chainStep f a b 710293 229008 s9 hv0 rfl (by decide) (by decide) (by decide)
+  have s11 : 186 • v0=v11 :=
+    chainStep f a b 327866 837408 s10 s10 rfl (by decide) (by decide) (by decide)
+  have s12 : 187 • v0=v12 :=
+    chainStep f a b 824348 374092 s11 hv0 rfl (by decide) (by decide) (by decide)
+  have s13 : 374 • v0=v13 :=
+    chainStep f a b 699628 985605 s12 s12 rfl (by decide) (by decide) (by decide)
+  have s14 : 375 • v0=v14 :=
+    chainStep f a b 426213 986702 s13 hv0 rfl (by decide) (by decide) (by decide)
   have hv14 : 1 • v14=v14 := one_nsmul _
-  have s16 : 2 • v14=v15 := by
-    calc
-      _ = 1 • v14 + 1 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [hv14]
-        exact addCert f a b 629855 208228 629855 208228 603521 819108 175636 381142
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s17 : 4 • v14=v16 := by
-    calc
-      _ = 2 • v14 + 2 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s16]
-        exact addCert f a b 603521 819108 603521 819108 1317 676238 808672 813678
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s18 : 5 • v14=v17 := by
-    calc
-      _ = 4 • v14 + 1 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s17,hv14]
-        exact addCert f a b 1317 676238 629855 208228 45451 652632 827843 851342
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s19 : 10 • v14=v18 := by
-    calc
-      _ = 5 • v14 + 5 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s18]
-        exact addCert f a b 45451 652632 45451 652632 709584 704634 570063 285503
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s20 : 20 • v14=v19 := by
-    calc
-      _ = 10 • v14 + 10 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s19]
-        exact addCert f a b 709584 704634 709584 704634 51424 643715 592620 943287
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s21 : 40 • v14=v20 := by
-    calc
-      _ = 20 • v14 + 20 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s20]
-        exact addCert f a b 51424 643715 51424 643715 802337 621771 741326 809827
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s22 : 41 • v14=v21 := by
-    calc
-      _ = 40 • v14 + 1 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s21,hv14]
-        exact addCert f a b 802337 621771 629855 208228 700403 875464 966568 87566
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s23 : 82 • v14=v22 := by
-    calc
-      _ = 41 • v14 + 41 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s22]
-        exact addCert f a b 700403 875464 700403 875464 575412 801005 519182 937770
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s24 : 83 • v14=v23 := by
-    calc
-      _ = 82 • v14 + 1 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s23,hv14]
-        exact addCert f a b 575412 801005 629855 208228 146350 173818 477846 72923
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s25 : 166 • v14=v24 := by
-    calc
-      _ = 83 • v14 + 83 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s24]
-        exact addCert f a b 146350 173818 146350 173818 430350 884692 669845 911559
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s26 : 332 • v14=v25 := by
-    calc
-      _ = 166 • v14 + 166 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s25]
-        exact addCert f a b 430350 884692 430350 884692 916076 811429 481123 495198
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s27 : 333 • v14=v26 := by
-    calc
-      _ = 332 • v14 + 1 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s26,hv14]
-        exact addCert f a b 916076 811429 629855 208228 766535 53735 486693 738006
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s28 : 666 • v14=v27 := by
-    calc
-      _ = 333 • v14 + 333 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s27]
-        exact addCert f a b 766535 53735 766535 53735 109104 253167 820990 485707
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s29 : 667 • v14=v28 := by
-    calc
-      _ = 666 • v14 + 1 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s28,hv14]
-        exact addCert f a b 109104 253167 629855 208228 228835 638022 7209 238065
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s30 : 1334 • v14=v29 := by
-    calc
-      _ = 667 • v14 + 667 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s29]
-        exact addCert f a b 228835 638022 228835 638022 405838 200760 123913 212959
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s31 : 1335 • v14=v30 := by
-    calc
-      _ = 1334 • v14 + 1 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s30,hv14]
-        exact addCert f a b 405838 200760 629855 208228 558769 382543 710709 507824
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s32 : 2670 • v14=v31 := by
-    calc
-      _ = 1335 • v14 + 1335 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s31]
-        exact addCert f a b 558769 382543 558769 382543 629855 791809 292260 898378
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s33 : 2671 • v14=0 := by
-    calc
-      _ = 2670 • v14 + 1 • v14 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s32,hv14]
-        exact cancelCert f a b 629855 791809 208228 (by decide) (by decide) (by decide)
-  let E := W (f a) (f b)
-  have H : E.toAffine.Nonsingular (f 2) (f 187437) := by
-    apply equation_iff_nonsingular.mp; rw [equation_iff]
-    simpa [E,W] using congrArg f (show (187437:ZMod 1000037)^2=2^3+a*2+b by decide)
-  have J : E.toAffine.Nonsingular (f 629855) (f 208228) := by
-    apply equation_iff_nonsingular.mp; rw [equation_iff]
-    simpa [E,W] using congrArg f (show (208228:ZMod 1000037)^2=629855^3+a*629855+b by decide)
-  have result : E.IsElliptic ∧ ∃ (h : E.toAffine.Nonsingular (f 2) (f 187437))
-      (j : E.toAffine.Nonsingular (f 629855) (f 208228)),
-      375 • Point.some _ _ h=Point.some _ _ j ∧ 2671 • Point.some _ _ j=0 :=
-    ⟨chainModel1000037,H,J,s14,s33⟩
-  exact result
+  have s16 : 2 • v14=v15 :=
+    chainStep f a b 175636 381142 hv14 hv14 rfl (by decide) (by decide) (by decide)
+  have s17 : 4 • v14=v16 :=
+    chainStep f a b 808672 813678 s16 s16 rfl (by decide) (by decide) (by decide)
+  have s18 : 5 • v14=v17 :=
+    chainStep f a b 827843 851342 s17 hv14 rfl (by decide) (by decide) (by decide)
+  have s19 : 10 • v14=v18 :=
+    chainStep f a b 570063 285503 s18 s18 rfl (by decide) (by decide) (by decide)
+  have s20 : 20 • v14=v19 :=
+    chainStep f a b 592620 943287 s19 s19 rfl (by decide) (by decide) (by decide)
+  have s21 : 40 • v14=v20 :=
+    chainStep f a b 741326 809827 s20 s20 rfl (by decide) (by decide) (by decide)
+  have s22 : 41 • v14=v21 :=
+    chainStep f a b 966568 87566 s21 hv14 rfl (by decide) (by decide) (by decide)
+  have s23 : 82 • v14=v22 :=
+    chainStep f a b 519182 937770 s22 s22 rfl (by decide) (by decide) (by decide)
+  have s24 : 83 • v14=v23 :=
+    chainStep f a b 477846 72923 s23 hv14 rfl (by decide) (by decide) (by decide)
+  have s25 : 166 • v14=v24 :=
+    chainStep f a b 669845 911559 s24 s24 rfl (by decide) (by decide) (by decide)
+  have s26 : 332 • v14=v25 :=
+    chainStep f a b 481123 495198 s25 s25 rfl (by decide) (by decide) (by decide)
+  have s27 : 333 • v14=v26 :=
+    chainStep f a b 486693 738006 s26 hv14 rfl (by decide) (by decide) (by decide)
+  have s28 : 666 • v14=v27 :=
+    chainStep f a b 820990 485707 s27 s27 rfl (by decide) (by decide) (by decide)
+  have s29 : 667 • v14=v28 :=
+    chainStep f a b 7209 238065 s28 hv14 rfl (by decide) (by decide) (by decide)
+  have s30 : 1334 • v14=v29 :=
+    chainStep f a b 123913 212959 s29 s29 rfl (by decide) (by decide) (by decide)
+  have s31 : 1335 • v14=v30 :=
+    chainStep f a b 710709 507824 s30 hv14 rfl (by decide) (by decide) (by decide)
+  have s32 : 2670 • v14=v31 :=
+    chainStep f a b 292260 898378 s31 s31 rfl (by decide) (by decide) (by decide)
+  have s33 : 2671 • v14=0 := chainEnd f a b s32 hv14 rfl (by decide)
+  exact ⟨chainModel1000037,nonsingular_map f a b 2 187437 (by decide),
+    nonsingular_map f a b 629855 208228 (by decide),s14,s33⟩
 
 private lemma cert2671 : cmLocalOrderCertificate 2671 331 8 2620 113 3 73 1456 1878 := by
   intro r _ hd; let f := ZMod.castHom hd (ZMod r)
@@ -403,123 +261,38 @@ private lemma cert2671 : cmLocalOrderCertificate 2671 331 8 2620 113 3 73 1456 1
   let v13 := pt f a b 624 2406 (by decide +kernel)
   let v14 := pt f a b 1456 793 (by decide +kernel)
   have hv0 : 1 • v0=v0 := one_nsmul _
-  have s1 : 2 • v0=v1 := by
-    calc
-      _ = 1 • v0 + 1 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [hv0]
-        exact addCert f a b 3 73 3 73 2243 1027 2122 2360
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s2 : 4 • v0=v2 := by
-    calc
-      _ = 2 • v0 + 2 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s1]
-        exact addCert f a b 2243 1027 2243 1027 624 265 1512 1000
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s3 : 8 • v0=v3 := by
-    calc
-      _ = 4 • v0 + 4 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s2]
-        exact addCert f a b 624 265 624 265 1456 1878 52 2162
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have s1 : 2 • v0=v1 :=
+    chainStep f a b 2122 2360 hv0 hv0 rfl (by decide) (by decide) (by decide)
+  have s2 : 4 • v0=v2 :=
+    chainStep f a b 1512 1000 s1 s1 rfl (by decide) (by decide) (by decide)
+  have s3 : 8 • v0=v3 :=
+    chainStep f a b 52 2162 s2 s2 rfl (by decide) (by decide) (by decide)
   have hv3 : 1 • v3=v3 := one_nsmul _
-  have s5 : 2 • v3=v4 := by
-    calc
-      _ = 1 • v3 + 1 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [hv3]
-        exact addCert f a b 1456 1878 1456 1878 241 2598 650 1770
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s6 : 4 • v3=v5 := by
-    calc
-      _ = 2 • v3 + 2 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s5]
-        exact addCert f a b 241 2598 241 2598 1899 2308 490 311
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s7 : 5 • v3=v6 := by
-    calc
-      _ = 4 • v3 + 1 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s6,hv3]
-        exact addCert f a b 1899 2308 1456 1878 2036 2075 7 205
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s8 : 10 • v3=v7 := by
-    calc
-      _ = 5 • v3 + 5 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s7]
-        exact addCert f a b 2036 2075 2036 2075 1764 1731 2194 1396
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s9 : 20 • v3=v8 := by
-    calc
-      _ = 10 • v3 + 10 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s8]
-        exact addCert f a b 1764 1731 1764 1731 2288 1410 1722 726
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s10 : 40 • v3=v9 := by
-    calc
-      _ = 20 • v3 + 20 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s9]
-        exact addCert f a b 2288 1410 2288 1410 583 881 1770 2187
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s11 : 41 • v3=v10 := by
-    calc
-      _ = 40 • v3 + 1 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s10,hv3]
-        exact addCert f a b 583 881 1456 1878 2440 890 1843 976
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s12 : 82 • v3=v11 := by
-    calc
-      _ = 41 • v3 + 41 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s11]
-        exact addCert f a b 2440 890 2440 890 2573 1702 342 1334
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s13 : 164 • v3=v12 := by
-    calc
-      _ = 82 • v3 + 82 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s12]
-        exact addCert f a b 2573 1702 2573 1702 745 567 932 481
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s14 : 165 • v3=v13 := by
-    calc
-      _ = 164 • v3 + 1 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s13,hv3]
-        exact addCert f a b 745 567 1456 1878 624 2406 1636 1266
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s15 : 330 • v3=v14 := by
-    calc
-      _ = 165 • v3 + 165 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s14]
-        exact addCert f a b 624 2406 624 2406 1456 793 2619 509
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s16 : 331 • v3=0 := by
-    calc
-      _ = 330 • v3 + 1 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s15,hv3]
-        exact cancelCert f a b 1456 793 1878 (by decide) (by decide) (by decide)
-  let E := W (f a) (f b)
-  have H : E.toAffine.Nonsingular (f 3) (f 73) := by
-    apply equation_iff_nonsingular.mp; rw [equation_iff]
-    simpa [E,W] using congrArg f (show (73:ZMod 2671)^2=3^3+a*3+b by decide)
-  have J : E.toAffine.Nonsingular (f 1456) (f 1878) := by
-    apply equation_iff_nonsingular.mp; rw [equation_iff]
-    simpa [E,W] using congrArg f (show (1878:ZMod 2671)^2=1456^3+a*1456+b by decide)
-  have result : E.IsElliptic ∧ ∃ (h : E.toAffine.Nonsingular (f 3) (f 73))
-      (j : E.toAffine.Nonsingular (f 1456) (f 1878)),
-      8 • Point.some _ _ h=Point.some _ _ j ∧ 331 • Point.some _ _ j=0 :=
-    ⟨chainModel2671,H,J,s3,s16⟩
-  exact result
+  have s5 : 2 • v3=v4 :=
+    chainStep f a b 650 1770 hv3 hv3 rfl (by decide) (by decide) (by decide)
+  have s6 : 4 • v3=v5 :=
+    chainStep f a b 490 311 s5 s5 rfl (by decide) (by decide) (by decide)
+  have s7 : 5 • v3=v6 :=
+    chainStep f a b 7 205 s6 hv3 rfl (by decide) (by decide) (by decide)
+  have s8 : 10 • v3=v7 :=
+    chainStep f a b 2194 1396 s7 s7 rfl (by decide) (by decide) (by decide)
+  have s9 : 20 • v3=v8 :=
+    chainStep f a b 1722 726 s8 s8 rfl (by decide) (by decide) (by decide)
+  have s10 : 40 • v3=v9 :=
+    chainStep f a b 1770 2187 s9 s9 rfl (by decide) (by decide) (by decide)
+  have s11 : 41 • v3=v10 :=
+    chainStep f a b 1843 976 s10 hv3 rfl (by decide) (by decide) (by decide)
+  have s12 : 82 • v3=v11 :=
+    chainStep f a b 342 1334 s11 s11 rfl (by decide) (by decide) (by decide)
+  have s13 : 164 • v3=v12 :=
+    chainStep f a b 932 481 s12 s12 rfl (by decide) (by decide) (by decide)
+  have s14 : 165 • v3=v13 :=
+    chainStep f a b 1636 1266 s13 hv3 rfl (by decide) (by decide) (by decide)
+  have s15 : 330 • v3=v14 :=
+    chainStep f a b 2619 509 s14 s14 rfl (by decide) (by decide) (by decide)
+  have s16 : 331 • v3=0 := chainEnd f a b s15 hv3 rfl (by decide)
+  exact ⟨chainModel2671,nonsingular_map f a b 3 73 (by decide),
+    nonsingular_map f a b 1456 1878 (by decide),s3,s16⟩
 
 private lemma cert331 : cmLocalOrderCertificate 331 37 8 266 287 2 128 302 136 := by
   intro r _ hd; let f := ZMod.castHom hd (ZMod r)
@@ -536,88 +309,28 @@ private lemma cert331 : cmLocalOrderCertificate 331 37 8 266 287 2 128 302 136 :
   let v8 := pt f a b 91 144 (by decide +kernel)
   let v9 := pt f a b 302 195 (by decide +kernel)
   have hv0 : 1 • v0=v0 := one_nsmul _
-  have s1 : 2 • v0=v1 := by
-    calc
-      _ = 1 • v0 + 1 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [hv0]
-        exact addCert f a b 2 128 2 128 81 156 164 203
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s2 : 4 • v0=v2 := by
-    calc
-      _ = 2 • v0 + 2 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s1]
-        exact addCert f a b 81 156 81 156 91 187 65 209
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s3 : 8 • v0=v3 := by
-    calc
-      _ = 4 • v0 + 4 • v0 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s2]
-        exact addCert f a b 91 187 91 187 302 136 22 77
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have s1 : 2 • v0=v1 :=
+    chainStep f a b 164 203 hv0 hv0 rfl (by decide) (by decide) (by decide)
+  have s2 : 4 • v0=v2 :=
+    chainStep f a b 65 209 s1 s1 rfl (by decide) (by decide) (by decide)
+  have s3 : 8 • v0=v3 :=
+    chainStep f a b 22 77 s2 s2 rfl (by decide) (by decide) (by decide)
   have hv3 : 1 • v3=v3 := one_nsmul _
-  have s5 : 2 • v3=v4 := by
-    calc
-      _ = 1 • v3 + 1 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [hv3]
-        exact addCert f a b 302 136 302 136 122 79 323 230
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s6 : 4 • v3=v5 := by
-    calc
-      _ = 2 • v3 + 2 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s5]
-        exact addCert f a b 122 79 122 79 168 4 322 44
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s7 : 8 • v3=v6 := by
-    calc
-      _ = 4 • v3 + 4 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s6]
-        exact addCert f a b 168 4 168 4 74 218 108 207
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s8 : 9 • v3=v7 := by
-    calc
-      _ = 8 • v3 + 1 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s7,hv3]
-        exact addCert f a b 74 218 302 136 39 173 49 45
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s9 : 18 • v3=v8 := by
-    calc
-      _ = 9 • v3 + 9 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s8]
-        exact addCert f a b 39 173 39 173 91 144 13 309
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s10 : 36 • v3=v9 := by
-    calc
-      _ = 18 • v3 + 18 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s9]
-        exact addCert f a b 91 144 91 144 302 195 309 254
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-  have s11 : 37 • v3=0 := by
-    calc
-      _ = 36 • v3 + 1 • v3 := add_nsmul _ _ _
-      _ = _ := by
-        rw [s10,hv3]
-        exact cancelCert f a b 302 195 136 (by decide) (by decide) (by decide)
-  let E := W (f a) (f b)
-  have H : E.toAffine.Nonsingular (f 2) (f 128) := by
-    apply equation_iff_nonsingular.mp; rw [equation_iff]
-    simpa [E,W] using congrArg f (show (128:ZMod 331)^2=2^3+a*2+b by decide)
-  have J : E.toAffine.Nonsingular (f 302) (f 136) := by
-    apply equation_iff_nonsingular.mp; rw [equation_iff]
-    simpa [E,W] using congrArg f (show (136:ZMod 331)^2=302^3+a*302+b by decide)
-  have result : E.IsElliptic ∧ ∃ (h : E.toAffine.Nonsingular (f 2) (f 128))
-      (j : E.toAffine.Nonsingular (f 302) (f 136)),
-      8 • Point.some _ _ h=Point.some _ _ j ∧ 37 • Point.some _ _ j=0 :=
-    ⟨chainModel331,H,J,s3,s11⟩
-  exact result
+  have s5 : 2 • v3=v4 :=
+    chainStep f a b 323 230 hv3 hv3 rfl (by decide) (by decide) (by decide)
+  have s6 : 4 • v3=v5 :=
+    chainStep f a b 322 44 s5 s5 rfl (by decide) (by decide) (by decide)
+  have s7 : 8 • v3=v6 :=
+    chainStep f a b 108 207 s6 s6 rfl (by decide) (by decide) (by decide)
+  have s8 : 9 • v3=v7 :=
+    chainStep f a b 49 45 s7 hv3 rfl (by decide) (by decide) (by decide)
+  have s9 : 18 • v3=v8 :=
+    chainStep f a b 13 309 s8 s8 rfl (by decide) (by decide) (by decide)
+  have s10 : 36 • v3=v9 :=
+    chainStep f a b 309 254 s9 s9 rfl (by decide) (by decide) (by decide)
+  have s11 : 37 • v3=0 := chainEnd f a b s10 hv3 rfl (by decide)
+  exact ⟨chainModel331,nonsingular_map f a b 2 128 (by decide),
+    nonsingular_map f a b 302 136 (by decide),s3,s11⟩
 
 /-- **A three-link elliptic primality certificate for 1000037.**
 The curves are $y^2=x^3+30683x+267748$ modulo $1000037$, $y^2=x^3+2620x+113$ modulo $2671$ and
