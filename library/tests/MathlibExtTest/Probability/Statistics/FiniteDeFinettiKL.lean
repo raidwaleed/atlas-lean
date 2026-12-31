@@ -21,8 +21,9 @@ namespace MathlibExtTest.Probability.FiniteDeFinettiKL
 private abbrev perm3 := cond (uniformOn (Set.univ : Set (Fin 3 → Fin 3))) {x | Function.Injective x}
 private abbrev takeTwo := Fin.castLEEmb (by decide : 2 ≤ 3)
 
--- For two iid uniform draws from three labels, the no-collision chance is 6/9; for the permutation
--- marginal it is 1.
+-- For two iid uniform draws from three labels, the no-collision chance is 6/9, not 1/2: six of the
+-- nine ordered pairs have distinct labels. The six unordered pairs, three of them with distinct
+-- labels, are not equally likely. For the permutation marginal the chance is 1.
 example : klDiv (perm3.map (fun x i ↦ x (takeTwo i))) (empiricalIID perm3 2) =
     ENNReal.ofReal (Real.log (3 / 2)) := by
   have h := (permutation_empiricalIID_exact takeTwo).2
