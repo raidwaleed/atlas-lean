@@ -17,18 +17,6 @@ it does not assert that every learner has a single globally realizable infinite 
 Moreover $\mathrm{VCdim}(\mathcal{H}) \le \mathrm{Ldim}(\mathcal{H})$, and the gap can be infinite:
 thresholds on $[0,1]$ have VC dimension $1$ and infinite Littlestone dimension.
 
-## Depends on
-
-- [Online classification protocol, mistakes and regret](../online-classification-protocol-mistakes-and-regret.md)
-- [Realizing every trace is shattering](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/finite-traces-of-a-concept-class/trace-family-eq-univ-iff.md)
-- [VC dimension as the supremum of shattered sample sizes for Boolean classes](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/graph-dim-bool.md)
-- [Shattering a finite set](finite-set-shattering.md)
-- [VC dimension of a binary classifier class](vc-dimension.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From Theory to Algorithms*, Cambridge University Press, 2014 (author copy), Definitions 21.4–21.5, Lemmas 21.6–21.7, Corollary 21.8, §21.1.1 and Theorem 21.9. <https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf>
