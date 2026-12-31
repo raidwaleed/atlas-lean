@@ -15,6 +15,8 @@ Ramsey's theorem for sets and hypergraphs (including size Ramsey numbers and Par
 - [Euclidean Ramsey configurations](is-euclidean-ramsey.md)
 - [Finite Euclidean Ramsey configurations are cospherical](euclidean-ramsey-configurations-cospherical.md)
 - [Finite Ramsey theorem for pairs](ramsey-two-uniform.md)
+- [Ramsey numbers for sets of fixed size and finitely many colours](finite-ramsey-numbers-for-uniform-sets.md)
+- [The canonical Ramsey theorem of Erdős and Rado](canonical-ramsey-theorem.md)
 - [Infinite Ramsey theorem](infinite-ramsey-theorem.md)
 - [Infinite Ramsey theorem](exists-infinite-homogeneous-forall.md)
 - [Infinite Ramsey theorem](exists-strict-mono-homogeneous.md)
