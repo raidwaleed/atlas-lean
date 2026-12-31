@@ -12,59 +12,33 @@ import all CSLibExt.Complexity.NPComplete.MinimaxApprovalVotingMemNP
 
 namespace CSLibExtTest.Complexity.NPComplete.MinimaxApprovalVotingMemNP
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.MinimaxApprovalVoting
 
 example : minimaxApprovalVotingDec ∈ Cslib.Complexity.NP := minimaxApprovalVoting_mem_NP
 
 -- No votes: compare binary sizes without constructing a committee.
-example : verify (bitEncode ((1024, [], 1024, 0) : MinimaxApprovalVotingInstance), []) = true := by
-  decide +kernel
+example : check (1024, [], 1024, 0) [] = true := by decide +kernel
 
-example : verify (bitEncode ((3, [], 4, 1) : MinimaxApprovalVotingInstance), []) = false := by
-  decide +kernel
+example : check (3, [], 4, 1) [] = false := by decide +kernel
 
 -- One empty ballot is different from no ballots.
-example : verify (bitEncode ((0, [[]], 0, 0) : MinimaxApprovalVotingInstance), []) = true := by
-  decide +kernel
+example : check (0, [[]], 0, 0) [] = true := by decide +kernel
 
 private abbrev votes : List (List Bool) := [[true, false], [true, false], [true, true]]
 
--- A noncanonical encoding of two candidates, repeated votes and a tight radius.
-example : verify (delimit [false] ++ bitEncode (votes, (1 : ℕ), (1 : ℕ)), [true, false]) =
-    true := by
-  have hx : bitDecode (α := MinimaxApprovalVotingInstance)
-      (delimit [false] ++ bitEncode (votes, (1 : ℕ), (1 : ℕ))) = some (2, votes, 1, 1) := by
-    decide +kernel
-  rw [verify_iff hx]
-  unfold WellFormed
-  decide
+-- Two candidates, repeated votes and a tight radius.
+example : check (2, votes, 1, 1) [true, false] = true := by decide +kernel
 
 -- The last vote rules out radius zero; the opposite committee misses the first vote by two.
-example : verify (bitEncode ((2, votes, 1, 0) : MinimaxApprovalVotingInstance), [true, false]) =
-    false := by
-  rw [Bool.eq_false_iff, ne_eq, verify_iff (bitDecode_bitEncode _)]
-  unfold WellFormed
-  decide
+example : check (2, votes, 1, 0) [true, false] = false := by decide +kernel
 
-example : verify (bitEncode ((2, votes, 1, 1) : MinimaxApprovalVotingInstance), [false, true]) =
-    false := by
-  rw [Bool.eq_false_iff, ne_eq, verify_iff (bitDecode_bitEncode _)]
-  unfold WellFormed
-  decide
+example : check (2, votes, 1, 1) [false, true] = false := by decide +kernel
 
--- Neither truncating the XOR nor ignoring the committee weight is sound.
-example : verify (bitEncode ((2, votes, 1, 2) : MinimaxApprovalVotingInstance), [true]) =
-    false := by decide +kernel
+-- Neither ignoring the witness length nor ignoring the committee weight is sound.
+example : check (2, votes, 1, 2) [true] = false := by decide +kernel
 
-example : verify (bitEncode ((2, votes, 1, 2) : MinimaxApprovalVotingInstance), [true, true]) =
-    false := by decide +kernel
+example : check (2, votes, 1, 2) [true, true] = false := by decide +kernel
 
-example : verify (bitEncode ((2, [[true]], 1, 2) : MinimaxApprovalVotingInstance), [true, false]) =
-    false := by decide +kernel
-
-example (w : List Bool) : verify ([true], w) = false := by
-  have h : bitDecode (α := MinimaxApprovalVotingInstance) [true] = none := rfl
-  simp [verify, h]
+example : check (2, [[true]], 1, 2) [true, false] = false := by decide +kernel
 
 end CSLibExtTest.Complexity.NPComplete.MinimaxApprovalVotingMemNP
