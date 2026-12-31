@@ -183,21 +183,10 @@ private lemma degree_mod (f : ℕ → ℕ → ℤ)
     (hx : x ∈ S) : degree f S x % 2 = ((S.card : ℤ) - 1) % 2 := by
   have he := degree_erase f S x x hx
   rw [weight_self, sub_zero] at he
-  rw [← he, degree, Finset.sum_int_mod]
-  have hs : (∑ y ∈ S.erase x, weight f x y % 2) = ((S.erase x).card : ℤ) := by
-    calc
-      _ = ∑ y ∈ S.erase x, (1 : ℤ) := by
-        apply Finset.sum_congr rfl
-        intro y hy
-        have hsign := weight_sign f hf x y (by
-          have := (Finset.mem_erase.mp hy).1
-          omega)
-        rcases hsign with h | h <;> rw [h] <;> decide
-      _ = _ := by simp
-  rw [hs]
-  have hc := Finset.card_erase_add_one hx
-  have hc' : ((S.erase x).card : ℤ) = (S.card : ℤ) - 1 := by omega
-  rw [hc']
+  rw [← he, degree, Finset.sum_int_mod, Finset.sum_eq_card_nsmul (b := 1)]
+  · rw [nsmul_one, ← Finset.card_erase_add_one hx, Nat.cast_add_one, add_sub_cancel_right]
+  · intro y hy
+    rcases weight_sign f hf x y (Finset.ne_of_mem_erase hy).symm with h | h <;> rw [h] <;> decide
 
 private lemma degree_abs_pos (f : ℕ → ℕ → ℤ)
     (hf : ∀ x y, f x y = 1 ∨ f x y = -1) (S : Finset ℕ)
@@ -258,63 +247,30 @@ private lemma degree_constant (f : ℕ → ℕ → ℤ) (S : Finset ℕ) (x : �
     degree f S x = ((S.card : ℤ) - 1) * c := by
   have he := degree_erase f S x x hx
   rw [weight_self, sub_zero] at he
-  rw [← he, degree]
-  have hs : (∑ y ∈ S.erase x, weight f x y) = ((S.erase x).card : ℤ) * c := by
-    calc
-      _ = ∑ _y ∈ S.erase x, c := by
-        apply Finset.sum_congr rfl
-        intro y hy
-        exact hw y (Finset.mem_of_mem_erase hy) (by
-          have := (Finset.mem_erase.mp hy).1
-          omega)
-      _ = _ := by simp
-  rw [hs]
-  have hc := Finset.card_erase_add_one hx
-  have hc' : ((S.erase x).card : ℤ) = (S.card : ℤ) - 1 := by omega
-  rw [hc']
+  rw [← he, degree, Finset.sum_eq_card_nsmul fun y hy =>
+    hw y (Finset.mem_of_mem_erase hy) (Finset.ne_of_mem_erase hy).symm,
+    nsmul_eq_mul, ← Finset.card_erase_add_one hx, Nat.cast_add_one, add_sub_cancel_right]
 
 private lemma odd_saturation_zero (f : ℕ → ℕ → ℤ)
     (hf : ∀ x y, f x y = 1 ∨ f x y = -1) (S : Finset ℕ) (m : ℕ)
-    (hm : ∀ X ⊆ S, imbalance f X ≤ (m : ℤ)) (hc : S.card = 4 * m + 1)
-    (hm₂ : 2 ≤ m) : ∀ x ∈ S, degree f S x = 0 := by
-  have hdel (v : ℕ) (hv : v ∈ S) (x : ℕ) (hx : x ∈ S) (hxv : x ≠ v) :
-      |degree f S x - weight f x v| = 1 := by
-    have he : (S.erase v).card = 4 * m := by
-      have := Finset.card_erase_add_one hv
-      omega
-    have hd := saturated_degrees f hf (S.erase v) m
-      (fun X hX => hm X (hX.trans (Finset.erase_subset _ _))) he x
-      (Finset.mem_erase.mpr ⟨hxv, hx⟩)
-    simpa only [degree_erase f S x v hv] using hd
+    (hm : ∀ X ⊆ S, imbalance f X ≤ (m : ℤ)) (hc : S.card = 4 * m + 1) :
+    ∀ x ∈ S, degree f S x = 0 := by
   intro x hx
-  have hne : (S.erase x).Nonempty := by
-    apply Finset.card_pos.mp
-    have := Finset.card_erase_add_one hx
-    omega
-  obtain ⟨y, hy⟩ := hne
-  have hxy : x ≠ y := by have := (Finset.mem_erase.mp hy).1; omega
-  have h := abs_le.mp (le_of_eq (hdel y (Finset.mem_of_mem_erase hy) x hx hxy))
-  have hw := weight_sign f hf x y hxy
-  have hp := degree_mod f hf S x hx
-  have hc' : (S.card : ℤ) = 4 * (m : ℤ) + 1 := by exact_mod_cast hc
-  have hb : -2 ≤ degree f S x ∧ degree f S x ≤ 2 := by rcases hw with hw | hw <;> omega
-  have heven : degree f S x % 2 = 0 := by rw [hc'] at hp; omega
   by_contra hz
-  by_cases hpos : 0 < degree f S x
-  · have hd : degree f S x = 2 := by omega
-    have hall (v : ℕ) (hv : v ∈ S) (hxv : x ≠ v) : weight f x v = 1 := by
-      have h := abs_le.mp (le_of_eq (hdel v hv x hx hxv))
-      have hw := weight_sign f hf x v hxv
-      rcases hw with hw | hw <;> omega
-    have hs := degree_constant f S x 1 hx hall
+  have hp := degree_mod f hf S x hx
+  obtain ⟨c, hd⟩ : ∃ c, degree f S x = 2 * c := ⟨degree f S x / 2, by omega⟩
+  have hs := degree_constant f S x c hx fun v hv hxv => by
+    have he := Finset.card_erase_add_one hv
+    have h := saturated_degrees f hf (S.erase v) m
+      (fun X hX => hm X (hX.trans (Finset.erase_subset _ _))) (by omega) x
+      (Finset.mem_erase.mpr ⟨hxv, hx⟩)
+    rw [degree_erase f S x v hv] at h
+    have hb := abs_le.mp h.le
+    have hw := weight_sign f hf x v hxv
     omega
-  · have hd : degree f S x = -2 := by omega
-    have hall (v : ℕ) (hv : v ∈ S) (hxv : x ≠ v) : weight f x v = -1 := by
-      have h := abs_le.mp (le_of_eq (hdel v hv x hx hxv))
-      have hw := weight_sign f hf x v hxv
-      rcases hw with hw | hw <;> omega
-    have hs := degree_constant f S x (-1) hx hall
-    omega
+  rw [hd] at hs
+  have h := mul_right_cancel₀ (show c ≠ 0 by omega) hs
+  omega
 
 private lemma positive_extremum_degrees (f : ℕ → ℕ → ℤ)
     (hf : ∀ x y, f x y = 1 ∨ f x y = -1) (S P : Finset ℕ) (m : ℕ)
@@ -342,7 +298,7 @@ private lemma odd_saturation_impossible (f : ℕ → ℕ → ℤ)
     (hm : ∀ X ⊆ S, imbalance f X ≤ (m : ℤ)) (hc : S.card = 4 * m + 1)
     (hm₂ : 2 ≤ m) : False := by
   classical
-  have hzero := odd_saturation_zero f hf S m hm hc hm₂
+  have hzero := odd_saturation_zero f hf S m hm hc
   obtain ⟨v, hv⟩ := Finset.card_pos.mp (show 0 < S.card by omega)
   let E := S.erase v
   let P := E.filter (fun x => 0 ≤ degree f E x)
@@ -359,57 +315,29 @@ private lemma odd_saturation_impossible (f : ℕ → ℕ → ℤ)
   have hpart := saturated_partition f hf E m hbound hE
   change total f P = 2 * (m : ℤ) ∧ total f N = -(2 * (m : ℤ)) at hpart
   obtain ⟨hTP, hTN⟩ := hpart
-  have hsignP (x : ℕ) (hx : x ∈ P) : weight f x v = -1 := by
-    have hxE := hPE hx
-    have hxv : x ≠ v := (Finset.mem_erase.mp hxE).1
-    have hd := degree_erase f S x v hv
-    change degree f E x = degree f S x - weight f x v at hd
-    have hz := hzero x (hPS hx)
-    have hp := (Finset.mem_filter.mp hx).2
-    have hw := weight_sign f hf x v hxv
-    rcases hw with hw | hw <;> omega
-  have hsignN (x : ℕ) (hx : x ∈ N) : weight f x v = 1 := by
-    have hxE := (Finset.mem_sdiff.mp hx).1
-    have hxv : x ≠ v := (Finset.mem_erase.mp hxE).1
-    have hd := degree_erase f S x v hv
-    change degree f E x = degree f S x - weight f x v at hd
-    have hz := hzero x (hNS hx)
-    have hp : ¬ 0 ≤ degree f E x := by
-      intro h
-      exact (Finset.mem_sdiff.mp hx).2 (Finset.mem_filter.mpr ⟨hxE, h⟩)
-    have hw := weight_sign f hf x v hxv
-    rcases hw with hw | hw <;> omega
-  have hPv : degree f P v = -(P.card : ℤ) := by
-    calc
-      _ = ∑ _x ∈ P, (-1 : ℤ) := by
-        apply Finset.sum_congr rfl
-        intro x hx
-        rw [weight_symm f v x, hsignP x hx]
-      _ = _ := by simp
-  have hNv : degree f N v = (N.card : ℤ) := by
-    calc
-      _ = ∑ _x ∈ N, (1 : ℤ) := by
-        apply Finset.sum_congr rfl
-        intro x hx
-        rw [weight_symm f v x, hsignN x hx]
-      _ = _ := by simp
+  have hdeg (x : ℕ) (hx : x ∈ E) : degree f E x = -weight f x v := by
+    rw [degree_erase f S x v hv, hzero x (hES hx), zero_sub]
+  have hsign (x : ℕ) (hx : x ∈ E) : weight f x v = if x ∈ P then -1 else 1 := by
+    have hd := hdeg x hx
+    have hw := weight_sign f hf x v (Finset.ne_of_mem_erase hx)
+    simp only [P, Finset.mem_filter, hx, true_and]
+    split_ifs <;> omega
+  have hPv : degree f P v = P.card • (-1 : ℤ) := Finset.sum_eq_card_nsmul fun x hx => by
+    rw [weight_symm, hsign x (hPE hx), ite_eq_left hx]
+  have hNv : degree f N v = N.card • (1 : ℤ) := Finset.sum_eq_card_nsmul fun x hx => by
+    have hx := Finset.mem_sdiff.mp hx
+    rw [weight_symm, hsign x hx.1, ite_eq_right hx.2]
   have hvzero : degree f E v = 0 := by
     rw [degree_erase f S v v hv, weight_self, hzero v hv]
     rfl
   have hsplit := degree_split f E P hPE v
-  change degree f E v = degree f P v + degree f N v at hsplit
-  rw [hvzero, hPv, hNv] at hsplit
-  have hcards := Finset.sum_sdiff (f := fun _x => (1 : ℤ)) hPE
-  simp only [Finset.sum_const, nsmul_eq_mul, mul_one] at hcards
-  change (N.card : ℤ) + (P.card : ℤ) = (E.card : ℤ) at hcards
-  have hE' : (E.card : ℤ) = 4 * (m : ℤ) := by exact_mod_cast hE
+  rw [hvzero, hPv, hNv, smul_neg, nsmul_one, nsmul_one] at hsplit
+  have hcards : N.card + P.card = E.card := Finset.card_sdiff_add_card_eq_card hPE
   have hPc : P.card = 2 * m := by omega
   have hpos := positive_extremum_degrees f hf S P m hm hPS hPc hTP
   have hNzero (x : ℕ) (hx : x ∈ P) : degree f N x = 0 := by
-    have hd := degree_erase f S x v hv
-    change degree f E x = degree f S x - weight f x v at hd
-    have hz := hzero x (hPS hx)
-    have hs := hsignP x hx
+    have hd := hdeg x (hPE hx)
+    rw [hsign x (hPE hx), ite_eq_left hx] at hd
     have hp := hpos x hx
     have hsp := degree_split f E P hPE x
     change degree f E x = degree f P x + degree f N x at hsp
