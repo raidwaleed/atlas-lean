@@ -36,19 +36,11 @@ variable {R B : Type u} [CommRing R] [CommRing B] [Algebra R B]
 
 private lemma stabilize [IsNoetherianRing R] (s : R) :
     ∃ N : ℕ, ∀ n : ℕ, ∀ r : R, s ^ (N + n) * r = 0 → s ^ N * r = 0 := by
-  let v : ℕ →o Submodule R R := {
-    toFun := fun n ↦ LinearMap.ker (LinearMap.mulLeft R (s ^ n))
-    monotone' := by
-      intro i j hij x hx
-      change s ^ i * x = 0 at hx
-      change s ^ j * x = 0
-      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hij
-      rw [pow_add, mul_right_comm, hx, zero_mul] }
-  obtain ⟨N, h⟩ := monotone_stabilizes_iff_noetherian.mpr (inferInstance : IsNoetherian R R) v
-  refine ⟨N, fun n r hr ↦ ?_⟩
-  change r ∈ v N
-  rw [h (N + n) (by omega)]
-  exact hr
+  obtain ⟨N, hN⟩ := ((LinearMap.mulLeft R s).eventually_iSup_ker_pow_eq).exists
+  refine ⟨N, fun n ↦ ?_⟩
+  have h := le_iSup (fun m : ℕ ↦ LinearMap.ker (LinearMap.mulLeft R s ^ m)) (N + n)
+  rw [hN, LinearMap.pow_mulLeft, LinearMap.pow_mulLeft] at h
+  exact fun _ hr ↦ h hr
 
 private lemma clear [IsNoetherianRing R] (s : R) [IsLocalization.Away s B] (u : Bˣ) :
     ∃ c e : R, (∃ n : ℕ, c ∣ s ^ n) ∧ (∃ n : ℕ, e ∣ s ^ n) ∧
@@ -81,16 +73,10 @@ private lemma clear [IsNoetherianRing R] (s : R) [IsLocalization.Away s B] (u : 
 private lemma local_zero (g : R) [IsLocalization.Away g B] {c e : R}
     (h : ∀ r : R, c * r = 0 → e * r = 0) (y : B)
     (hy : algebraMap R B c * y = 0) : algebraMap R B e * y = 0 := by
-  obtain ⟨n, b, hb⟩ := IsLocalization.Away.surj g y
-  have hc : algebraMap R B (c * b) = algebraMap R B 0 := by
-    rw [map_mul, ← hb, ← mul_assoc, hy, zero_mul, map_zero]
-  obtain ⟨a, ha⟩ := (IsLocalization.eq_iff_exists (Submonoid.powers g) B).mp hc
-  rw [mul_zero, mul_left_comm] at ha
-  have he := congrArg (algebraMap R B) (h _ ha)
-  rw [map_mul, map_mul, ← hb, map_zero, mul_left_comm, ← mul_assoc (algebraMap R B e)] at he
-  have hu := IsLocalization.map_units B a
-  have hv := (IsLocalization.map_units B (⟨g, Submonoid.mem_powers g⟩ : Submonoid.powers g)).pow n
-  exact hv.mul_left_eq_zero.mp (hu.mul_right_eq_zero.mp he)
+  obtain ⟨b, d, rfl⟩ := IsLocalization.exists_mk'_eq (Submonoid.powers g) y
+  rw [IsLocalization.mul_mk'_eq_mk'_of_mul, IsLocalization.mk'_eq_zero_iff] at hy ⊢
+  obtain ⟨a, ha⟩ := hy
+  exact ⟨a, by rw [mul_left_comm]; apply h; rwa [mul_left_comm]⟩
 
 end Algebra
 
@@ -118,24 +104,6 @@ lemma res_smul (M : X.Modules) (h : V ≤ U) (r : Γ(X, U)) (a : Γ(M, U)) :
 /-- The zero section restricts to zero by `map_zero`. -/
 lemma res_zero (P : X.Modules) (i : V ≤ W) : res P i 0 = 0 := map_zero _
 
-private lemma res_self (M : X.Modules) (a : Γ(M, U)) : res M le_rfl a = a := by
-  change M.presheaf.map (𝟙 (op U)) a = a
-  simp
-
-private lemma frame_unit {a b : Γ(L, V)} (ha : IsFrameOn a V) (hb : IsFrameOn b V) :
-    ∃ u : Γ(X, V)ˣ, a = (u : Γ(X, V)) • b := by
-  have bij (t : Γ(L, V)) (ht : IsFrameOn t V) :
-      Function.Bijective (fun g : Γ(X, V) ↦ g • t) := by
-    have h := ht.bijective le_rfl le_rfl
-    change Function.Bijective (fun g : Γ(X, V) ↦ g • res L le_rfl t) at h
-    rwa [res_self] at h
-  obtain ⟨u, hu⟩ := (bij b hb).surjective a
-  obtain ⟨v, hv⟩ := (bij a ha).surjective b
-  dsimp only at hu hv
-  have huv : u * v = 1 := (bij a ha).injective (by
-    rw [mul_smul, hv, hu, one_smul])
-  exact ⟨⟨u, v, huv, (mul_comm _ _).trans huv⟩, hu.symm⟩
-
 /-- The omitted points, indexing the affine charts. -/
 abbrev Cover.Point (D : Cover X) := ↥((D.U : Set X)ᶜ)
 
@@ -154,15 +122,19 @@ theorem exists_multipliers [IsLocallyNoetherian X] (D : Cover X) (x : D.Point)
         res L (X.basicOpen_le (D.s x)) (e • b) := by
   have h := D.inside x
   have k := X.basicOpen_le (D.s x)
-  obtain ⟨u, hu⟩ := frame_unit ((ha.map (homOfLE h)).mono h) ((hb.map (homOfLE k)).mono k)
+  obtain ⟨r, hr⟩ := (hb.bijective k k).surjective (res L h a)
+  obtain ⟨t, ht⟩ := (ha.bijective h h).surjective (res L k b)
+  change r • res L k b = res L h a at hr
+  change t • res L h a = res L k b at ht
+  have hrt : r * t = 1 := (ha.bijective h h).injective (by rw [mul_smul, ht, hr, one_smul])
+  let u : Γ(X, X.basicOpen (D.s x))ˣ := ⟨r, t, hrt, (mul_comm _ _).trans hrt⟩
   have : IsNoetherianRing Γ(X, D.V x) :=
     IsLocallyNoetherian.component_noetherian ⟨_, D.affine x⟩
   have := (D.affine x).isLocalization_basicOpen (D.s x)
-  obtain ⟨c, e, hc, he, hr, hec⟩ := clear (D.s x) u
-  refine ⟨c, e, hc, he, hr, ?_⟩
-  change X.presheaf.map (homOfLE k).op e = X.presheaf.map (homOfLE k).op c * u at hec
-  change res L h a = (u : Γ(X, X.basicOpen (D.s x))) • res L k b at hu
-  rw [res_smul, hec, hu, mul_smul]
+  obtain ⟨c, e, hc, he, hann, hec⟩ := clear (D.s x) u
+  refine ⟨c, e, hc, he, hann, ?_⟩
+  change X.presheaf.map (homOfLE k).op e = X.presheaf.map (homOfLE k).op c * r at hec
+  rw [res_smul, hec, mul_smul, hr]
 
 section Span
 
@@ -236,17 +208,12 @@ private lemma snd_pair (a : Γ(L, U)) (b : Γ(M, U)) :
     (biprod.snd : L ⊞ M ⟶ M).app U (pair a b) = b := by
   simp [pair, ← CategoryTheory.comp_apply, ← Hom.comp_app]
 
-private lemma pair_ext {a b : Γ(L ⊞ M, W)}
-    (h : (biprod.fst : L ⊞ M ⟶ L).app W a = (biprod.fst : L ⊞ M ⟶ L).app W b)
-    (h' : (biprod.snd : L ⊞ M ⟶ M).app W a = (biprod.snd : L ⊞ M ⟶ M).app W b) :
-    a = b := by
-  have he (z : Γ(L ⊞ M, W)) : pair ((biprod.fst : L ⊞ M ⟶ L).app W z)
-      ((biprod.snd : L ⊞ M ⟶ M).app W z) = z := by
-    unfold pair
-    rw [← CategoryTheory.comp_apply, ← CategoryTheory.comp_apply, ← Hom.comp_app,
-      ← Hom.comp_app, ← AddCommGrpCat.hom_add_apply, ← Hom.add_app, biprod.total]
-    rfl
-  exact (he a).symm.trans (by rw [h, h', he])
+/-- For two module sheaves on a scheme and sections over $U$, restriction along
+$W ⊆ U$ takes their pair to the pair of their restrictions. -/
+private lemma res_pair (i : W ≤ U) (a : Γ(L, U)) (b : Γ(M, U)) :
+    res (L ⊞ M) i (pair a b) = pair (res L i a) (res M i b) := by
+  unfold pair
+  exact (map_add _ _ _).trans (congrArg₂ (· + ·) (res_app _ i a) (res_app _ i b))
 
 private lemma frame_mul_zero {a : Γ(L, U)} (ha : IsFrameOn a U) (i : W ≤ U)
     (t : Γ(X, U)) (r : Γ(X, W)) :
@@ -311,15 +278,10 @@ private lemma graph_mono (p : P ⟶ L)
       rw [(ha.smul_eq_zero_iff i i r).mp hr, zero_smul]
     · let t : D.Point := ⟨x, hu⟩
       exact aux x hx _ (D.mem t) _ (.chart t) (hb t)
-  constructor
-  intro Z f g h
-  apply Scheme.Modules.hom_ext
+  apply (SheafOfModules.forget X.ringCatSheaf).mono_of_mono_map
+  apply PresheafOfModules.mono_of_injective
   intro V
-  ext z
-  apply sub_eq_zero.mp
-  apply hz V
-  rw [map_sub, sub_eq_zero, ← CategoryTheory.comp_apply, ← CategoryTheory.comp_apply,
-    ← Hom.comp_app, ← Hom.comp_app, h]
+  exact (injective_iff_map_eq_zero _).mpr (hz V.unop)
 
 end Graph
 
@@ -399,26 +361,23 @@ theorem common_subsheaf (D : Cover X) {a : Γ(L, D.U)} {b : Γ(M, D.U)}
   have compat (x) : ∃ z : Γ(X, X.basicOpen (D.s x)),
       res _ (X.basicOpen_le (D.s x)) (B x) = z • res _ (D.inside x) A := by
     obtain ⟨z, hl, hr⟩ := h x
-    refine ⟨z, pair_ext ?_ ?_⟩
-    · rw [← res_app, Hom.app_smul, ← res_app, fst_pair, fst_pair]
-      exact hl
-    · rw [← res_app, Hom.app_smul, ← res_app, snd_pair, snd_pair]
-      exact hr
+    refine ⟨z, ?_⟩
+    rw [res_pair, res_pair, hl, hr]
+    simp only [pair, Hom.app_smul, smul_add]
+  have vanish (x : D.Point) (W : X.Opens) (i : W ≤ D.V x) (r : Γ(X, W))
+      (hl : r • res L i (c x • v x) = 0) (hr : r • res M i (e x • w x) = 0) :
+      r • res (L ⊞ M) i (B x) = 0 := by
+    rw [res_pair]
+    simp only [pair, smul_add, ← Hom.app_smul, hl, hr, map_zero, add_zero]
   have hpa : IsFrameOn (p.app D.U A) D.U := by rw [show p.app D.U A = a from fst_pair _ _]; exact ha
   have hqb : IsFrameOn (q.app D.U A) D.U := by rw [show q.app D.U A = b from snd_pair _ _]; exact hb
   refine ⟨_, _, _, graph_modification D A B compat p hpa c v hv hp ?_,
     graph_modification D A B compat q hqb e w hw hq ?_⟩
   · intro x W i r hr
     rw [hp] at hr
-    apply pair_ext
-    · rw [Hom.app_smul, ← res_app, fst_pair, hr, map_zero]
-    · rw [Hom.app_smul, ← res_app, snd_pair, map_zero]
-      exact transfer_zero (D.affine x) (hv x) (hw x) (fun r ↦ (he x r).mp) i r hr
+    exact vanish x W i r hr (transfer_zero (D.affine x) (hv x) (hw x) (fun r ↦ (he x r).mp) i r hr)
   · intro x W i r hr
     rw [hq] at hr
-    apply pair_ext
-    · rw [Hom.app_smul, ← res_app, fst_pair, map_zero]
-      exact transfer_zero (D.affine x) (hw x) (hv x) (fun r ↦ (he x r).mpr) i r hr
-    · rw [Hom.app_smul, ← res_app, snd_pair, hr, map_zero]
+    exact vanish x W i r (transfer_zero (D.affine x) (hw x) (hv x) (fun r ↦ (he x r).mpr) i r hr) hr
 
 end MathlibExt.AlgebraicGeometry.CurveFrameBoundary
