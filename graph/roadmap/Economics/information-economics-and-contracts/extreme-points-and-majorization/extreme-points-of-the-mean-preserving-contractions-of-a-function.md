@@ -1,6 +1,6 @@
 # Extreme points of the mean-preserving contractions of a function
 
-In [majorization](majorizes.md), let $f : [0, 1] \to \mathbb{R}$ be non-decreasing and continuous, with its set of [mean-preserving contractions](mean-preserving-contractions.md) $\mathrm{MPC}(f)$. Then $g \in \mathrm{MPC}(f)$ is an extreme point of $\mathrm{MPC}(f)$ if and only if there are intervals $[\underline x_i, \bar x_i)$, possibly empty subintervals $[\underline y_i, \bar y_i) \subseteq [\underline x_i, \bar x_i)$ and numbers $v_i$, $i \in I$, such that for almost every $x \in [0, 1]$,
+In [majorization](majorizes.md), let $f : [0, 1] \to \mathbb{R}$ be non-decreasing and continuous, with its set of [mean-preserving contractions](mean-preserving-contractions.md) $\mathrm{MPC}(f)$. Then $g \in \mathrm{MPC}(f)$ is an extreme point of $\mathrm{MPC}(f)$ if and only if there are pairwise disjoint intervals $[\underline x_i, \bar x_i) \subseteq [0, 1]$, subintervals $[\underline y_i, \bar y_i)$ with $\underline x_i \le \underline y_i \le \bar y_i \le \bar x_i$ (empty when $\underline y_i = \bar y_i$) and numbers $v_i$, $i \in I$, satisfying condition 1 below for every $i$, such that for almost every $x \in [0, 1]$,
 
 $$
 g(x) = \begin{cases} f(x) & \text{if } x \notin \bigcup_{i \in I} [\underline x_i, \bar x_i), \\ f(\underline x_i) & \text{if } x \in [\underline x_i, \underline y_i), \\ v_i & \text{if } x \in [\underline y_i, \bar y_i), \\ f(\bar x_i) & \text{if } x \in [\bar y_i, \bar x_i). \end{cases}
