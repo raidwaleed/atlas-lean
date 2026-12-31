@@ -62,7 +62,7 @@ See §153 of the Knill survey.
 Write `C_n` for the integral singular `n`-chains of `X` and `B₁ ⊆ C₁` for the boundaries.
 A path `γ` gives a singular `1`-simplex `⟨γ⟩` (precompose with `Δ¹ ≃ [0, 1]`). Explicit
 singular `2`-simplices show that, modulo `B₁`, a constant path is `0`,
-`⟨p · q⟩ = ⟨p⟩ + ⟨q⟩`, `⟨p⁻¹⟩ = -⟨p⟩`, and homotopic paths agree. So a loop at `x` defines a
+`⟨p · q⟩ = ⟨p⟩ + ⟨q⟩`, and homotopic paths agree; hence `⟨p⁻¹⟩ = -⟨p⟩`. So a loop at `x` defines a
 class in `H₁`, and this gives a homomorphism from the abelianized fundamental group to `H₁`.
 
 For the inverse, choose a path `c_y` from `x` to every point `y`. A singular `1`-simplex `σ`
@@ -336,17 +336,11 @@ private lemma trans_mem {a b c : X} (p : Path a b) (q : Path b c) :
     (fun w ↦ by
       obtain ⟨h0, h1, h2⟩ := face0 w
       have ht := w.total_fin_two
-      have hn0 := w.weights_nonneg 0
-      have hn1 := w.weights_nonneg 1
-      rw [Path.trans_apply]
-      split_ifs with hle
-      · have hw : w.weights 1 = 0 := by
-          simp only [rT_coe, h1, h2] at hle; linarith
-        rw [path_congr p (t := 1) (by simp only [rT_coe, h1, h2]; push_cast; linarith),
-          path_congr q (t := 0) (by simp [homeomorphI_coe, hw]), p.target, q.source]
-      · apply path_congr
-        simp only [rT_coe, h1, h2, homeomorphI_coe]
-        linarith)
+      have hn := w.weights_nonneg 1
+      rw [← Path.extend_extends', rT_coe, h1, h2,
+        Path.extend_trans_of_half_le _ _ (by linarith), ← Path.extend_extends' q, homeomorphI_coe]
+      congr 1
+      linarith)
     (fun w ↦ by
       obtain ⟨h0, h1, h2⟩ := face1 w
       apply path_congr
@@ -354,45 +348,11 @@ private lemma trans_mem {a b c : X} (p : Path a b) (q : Path b c) :
     (fun w ↦ by
       obtain ⟨h0, h1, h2⟩ := face2 w
       have hl := w.weights_apply_le_one 1
-      rw [Path.trans_apply]
-      split_ifs with hle
-      · apply path_congr
-        simp only [rT_coe, h1, h2, homeomorphI_coe]
-        ring
-      · exfalso
-        simp only [rT_coe, h1, h2] at hle
-        linarith)
+      rw [← Path.extend_extends', rT_coe, h1, h2,
+        Path.extend_trans_of_le_half _ _ (by linarith), ← Path.extend_extends' p, homeomorphI_coe]
+      congr 1
+      ring)
   convert h using 1
-  abel
-
-private lemma rS_mem (w : StdSimplex ℝ (Fin 3)) : w.weights 1 ∈ unitInterval :=
-  ⟨w.weights_nonneg 1, w.weights_apply_le_one 1⟩
-
-/-- The map `Δ² → [0, 1]` whose composite with `p` has faces `p⁻¹`, a constant path and `p`. -/
-private noncomputable def rS : C(StdSimplex ℝ (Fin 3), unitInterval) :=
-  ⟨fun w ↦ ⟨_, rS_mem w⟩, Continuous.subtype_mk (by fun_prop) rS_mem⟩
-
-private lemma rS_coe (w : StdSimplex ℝ (Fin 3)) : (rS w : ℝ) = w.weights 1 := rfl
-
-private lemma symm_mem {a b : X} (p : Path a b) :
-    gen (pathSimplex p) + gen (pathSimplex p.symm) ∈ B X := by
-  have h := triangle_mem p rS p.symm (Path.refl a) p
-    (fun w ↦ by
-      obtain ⟨h0, h1, h2⟩ := face0 w
-      have ht := w.total_fin_two
-      rw [Path.symm_apply]
-      apply path_congr
-      simp only [rS_coe, h1, unitInterval.coe_symm_eq, homeomorphI_coe]
-      linarith)
-    (fun w ↦ by
-      obtain ⟨h0, h1, h2⟩ := face1 w
-      rw [Path.refl_apply, path_congr p (t := 0) (by simp [rS_coe, h1]), p.source])
-    (fun w ↦ by
-      obtain ⟨h0, h1, h2⟩ := face2 w
-      apply path_congr
-      simp [rS_coe, h1, homeomorphI_coe])
-  have h' := add_mem h (refl_mem (X := X) a)
-  convert h' using 1
   abel
 
 private lemma diag_mem₁ (w : StdSimplex ℝ (Fin 3)) : w.weights 2 ∈ unitInterval :=
@@ -470,6 +430,12 @@ private lemma homotopic_mem {a b : X} {p q : Path a b} (hpq : p.Homotopic q) :
         Prod.ext rfl (Subtype.ext (by simp [g₂_snd, h2])), F.source])
   have h := add_mem (sub_mem h₁ h₂) (sub_mem (refl_mem (X := X) a) (refl_mem (X := X) b))
   convert h using 1
+  abel
+
+private lemma symm_mem {a b : X} (p : Path a b) :
+    gen (pathSimplex p) + gen (pathSimplex p.symm) ∈ B X := by
+  convert add_mem (add_mem (trans_mem p p.symm) (homotopic_mem (Path.Homotopic.trans_symm p)))
+    (refl_mem a) using 1
   abel
 
 end PathRelations
