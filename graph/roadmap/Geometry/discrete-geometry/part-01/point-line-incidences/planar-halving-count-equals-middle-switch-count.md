@@ -15,11 +15,14 @@ $$
 
 ## Proof depends on
 
-- The factorization of the orientation determinant into the first-coordinate difference times the signed height difference, and the partition of the other labels into the two open sides.
+- [Planar halving-pair count](planar-halving-pair-count.md): the orientation determinant, general position ($D_P(i,j,\ell)\ne0$ for $\ell\notin\{i,j\}$), and, for $n=2m$, $t_n=\lfloor(2m-2)/2\rfloor=m-1$.
+- [Generic perturbation preserves the planar halving count](generic-perturbation-preserves-planar-halving-count.md): a generic configuration has distinct first coordinates, so $x_j-x_i\ne0$ and $s_{ij}$ is defined.
+- Expanding $\operatorname{orient}$ gives $D_P(i,j,\ell)=(x_j-x_i)(y_\ell-y_i)-(y_j-y_i)(x_\ell-x_i)=(x_j-x_i)\bigl((y_\ell-s_{ij}x_\ell)-(y_i-s_{ij}x_i)\bigr)$, as $y_j-y_i=s_{ij}(x_j-x_i)$ (plain text); a product is positive or negative according to the signs of its factors (Mathlib, `mul_pos_iff`, `mul_neg_iff`).
+- The endpoints have $D_P=0$ and are not below the line; the other $2m-2$ labels form $I_n\setminus\{i,j\}$, as $|I_n|=n$ (Mathlib, `Finset.card_range`, `Finset.card_sdiff_of_subset`, `Finset.card_pair_eq_two_iff`), each with $D_P\ne0$, so on this set "not below" is the same as "above" by the nonzero signed height, and a filter and its complement split it (Mathlib, `Finset.card_filter_add_card_filter_not`). The halving predicate and the $S_m$ predicate then agree on every pair $i<j$, so the two filtered counts over the same domain are equal (Mathlib, `Finset.filter_congr`).
 
 ## Expansion
 
-Factor $D_P(i,j,\ell)=(x_j-x_i)\bigl((y_\ell-s_{ij}x_\ell)-(y_i-s_{ij}x_i)\bigr)$ to match the below and above counts with the two orientation side counts among the $2m-2$ remaining labels.
+- Formalize the statement, derived here.
 
 ## Sources
 
