@@ -4,6 +4,8 @@ Whether a given Turing machine runs within a time bound is undecidable for multi
 
 - [Turing machines running within a time bound](turing-machines-running-within-a-time-bound.md)
 - [Running time in a class with arbitrarily large constants cannot be verified](running-time-in-a-class-with-arbitrarily-large.md)
+- [The first n input letters determine a multi-tape run of at most n steps](short-multi-tape-runs-depend-on-an-input-prefix.md)
+- [Verifying multi-tape time bounds at finitely many input lengths is decidable](multi-tape-time-bounds-at-finitely-many-lengths-are-decidable.md)
 - [Verifying a multi-tape time bound below n+1 at some length is decidable](sublinear-threshold-time-bound-is-decidable.md)
 - [Clocked simulation of a one-tape machine on the empty input](clocked-simulation-on-the-empty-input.md)
 - [Halting time of the clocked simulation](halting-time-of-the-clocked-simulation.md)
