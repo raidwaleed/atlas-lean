@@ -21,4 +21,4 @@ given by $g \otimes x \mapsto g(x)$ for $g \in \operatorname{Hom}_A(X, V)$ and $
 
 ## Sources
 
-- P. Etingof et al., *Introduction to representation theory*, Student Mathematical Library 59, §3.1, Remark 3.1.3, p. 43 (not read; unverified).
+- P. Etingof et al., *Introduction to representation theory*, Student Mathematical Library 59, §3.1, Remark 3.1.3, p. 43.
