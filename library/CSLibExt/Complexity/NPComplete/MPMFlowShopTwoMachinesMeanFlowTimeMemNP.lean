@@ -11,10 +11,12 @@ module
 public import CSLibExt.Complexity.NPComplete.MPMFlowShopTwoMachinesMeanFlowTimeDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -27,12 +29,12 @@ import Mathlib.Tactic.Linarith
 The certificate gives a table of start times, machine assignments and finish times, and a
 prefix sum of the last-stage finish times. It also supplies indices for scanning the table.
 Closure under successor up to each list length guarantees coverage; the verifier never loops
-up to an unchecked binary value. Sums are computed on decoded lists of summands.
+up to an unchecked binary value. It checks consecutive prefix sums by addition.
 A missing table entry has a fixed default and is subject to the same checks as an explicit
 entry. Thus an accepted table always describes a total schedule, even if it is ragged.
 
-The shared decoded-input tests verify the schedule without assuming canonical encodings.
-The outer verifier checks decodability separately, before using the specification of `testsCheck`.
+The typed verifier checks the decoded instance and certificate. It compares machine sets
+by testing inclusion in both directions, so neither order nor repetitions matter.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MPMFlowShopTwoMachinesMeanFlowTime
@@ -40,9 +42,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.MPMFlowShopTwoMachinesMeanFlowTim
 open BitstringEncoding Computability ComplexityTheory
 open MPMFlowShopThreeMachines (MPMFlowShopInstance IsMPMFlowShopSchedule machineSet)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.FramedCNF
 open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod size_le_self)
-open DecodedInputTests (Checks mem_NP_of_checks)
+open DecodedInputTests (Checks)
 
 /-! ### Reading fields and checking predicates on arbitrary successful decodings -/
 
@@ -132,36 +133,6 @@ private theorem covers.mem {r : List ℕ} {l : List (List ℕ)} (h : covers r l)
     obtain ⟨_, hk, rfl⟩ := h.2 j (ih (by omega)) hj
     exact hk
 
-private def distinctSets (r : List ℕ) (l : List (List ℕ)) : Prop :=
-  ∀ p ∈ r, p < l.length → ∀ q ∈ r, q < l.length →
-    (l.getD p []).toFinset = (l.getD q []).toFinset → p = q
-
-private theorem distinct_iff {r : List ℕ} {l : List (List ℕ)} (h : covers r l) :
-    distinctSets r l ↔ (l.map List.toFinset).Nodup := by
-  rw [List.nodup_iff_injective_getElem]
-  constructor
-  · intro hd p q he
-    have hp : p.val < l.length := by simpa using p.isLt
-    have hq : q.val < l.length := by simpa using q.isLt
-    apply Fin.ext
-    apply hd _ (h.mem hp.le) hp _ (h.mem hq.le) hq
-    rw [List.getD_eq_getElem _ _ hp, List.getD_eq_getElem _ _ hq]
-    simpa only [List.getElem_map] using he
-  · intro hd p _ hp q _ hq he
-    rw [List.getD_eq_getElem _ _ hp, List.getD_eq_getElem _ _ hq] at he
-    exact congrArg Fin.val (@hd ⟨p, by simpa⟩ ⟨q, by simpa⟩ (by
-      simpa only [List.getElem_map] using he))
-
-private def valid (i : Inst) (r : List ℕ) : Prop :=
-  FlowShopScheduling.WellFormed i.1 ∧ i.2.length = i.1.1 ∧
-    (∀ μ ∈ i.2, μ ≠ [] ∧ ∀ m ∈ μ, m < 2) ∧ distinctSets r i.2
-
-private theorem valid_iff {i : Inst} {r : List ℕ} (h : covers r i.2) :
-    valid i r ↔ WellFormed i := by
-  unfold valid
-  rw [distinct_iff h]
-  rfl
-
 -- The first two fields of each cell are start and finish; the last is the machine.
 private def compatible (p j q k : ℕ) (u v : Cell) : Prop :=
   (p = q ∧ j = k) ∨ u.2.2 ≠ v.2.2 ∨
@@ -177,42 +148,34 @@ private def localCheck (i : Inst) (c : Cert) (p j : ℕ) : Prop :=
     compatible p j q k u (cell c.2.1 q k)
 
 private def check (i : Inst) (c : Cert) : Prop :=
-  covers c.1 i.2 ∧ covers c.1 i.1.2.1 ∧ valid i c.1 ∧ c.2.2.getD 0 0 = 0 ∧
+  covers c.1 i.2 ∧ covers c.1 i.1.2.1 ∧ WellFormed i ∧ c.2.2.getD 0 0 = 0 ∧
   (∀ n ∈ c.1, i.1.2.1.length = n → c.2.2.getD n 0 ≤ i.1.2.2) ∧
   ∀ p ∈ c.1, p < i.1.1 → ∀ j ∈ c.1, j < i.1.2.1.length → localCheck i c p j
 
 /-! ### Polynomial time for the local checks -/
 
-private theorem testsSet {X : Type} [enc : BitstringEncoding X] {a b : X → List ℕ}
-    (ha : DecodedInputTests.Reads a) (hb : DecodedInputTests.Reads b) :
-    Checks (fun x => (a x).toFinset = (b x).toFinset) := by
-  simp only [Finset.ext_iff, List.mem_toFinset, iff_iff_implies_and_implies, forall_and]
-  exact (Checks.all ha (Checks.mem DecodedInputTests.Reads.self.snd hb.lift)).and
-    (Checks.all hb (Checks.mem DecodedInputTests.Reads.self.snd ha.lift))
+attribute [local fun_prop] PolyRaw.le
 
-private theorem testsCheck : Checks (fun x : Inst × Cert => check x.1 x.2) := by
-  simp only [check, covers, valid, FlowShopScheduling.WellFormed, distinctSets, localCheck,
-    compatible, cell, ← List.length_pos_iff]
-  repeat' first
-    | apply Checks.and
-    | apply Checks.or
-    | apply Checks.all
-    | apply Checks.any
-    | apply Checks.not
-    | apply Checks.imp
-    | apply Checks.mem
-    | apply Checks.lengthEq
-    | apply Decoded.Reads.ltLen
-    | apply Checks.lt
-    | apply Decoded.Reads.le
-    | apply Checks.eq
-    | apply testsSet
-    | exact DecodedInputTests.Reads.self
-    | apply DecodedInputTests.Reads.fst
-    | apply DecodedInputTests.Reads.snd
-    | apply Decoded.Reads.getD
-    | apply Decoded.Reads.add
-    | apply DecodedInputTests.Reads.const
+private instance instDecidableCheck (i : Inst) (c : Cert) : Decidable (check i c) := by
+  unfold check covers WellFormed MPMFlowShopThreeMachines.MPMWellFormed
+    FlowShopScheduling.WellFormed localCheck compatible
+  infer_instance
+
+private theorem polyCheck : PolyRaw (fun x : Inst × Cert => decide (check x.1 x.2)) := by
+  have hd : PolyRaw (fun x : Inst × Cert => decide (x.1.2.map List.toFinset).Nodup) := by
+    refine (PolyRaw.listPairwise (h := fun x : Inst × Cert => x.1.2)
+      (R := fun _ a b => !((a.all fun m => decide (m ∈ b)) && b.all fun m => decide (m ∈ a)))
+      (by fun_prop) (by fun_prop)).congr fun x => ?_
+    rw [Bool.eq_iff_iff]
+    simp only [decide_eq_true_eq, List.nodup_iff_pairwise_ne, List.pairwise_map, ne_eq,
+      Finset.ext_iff, List.mem_toFinset, iff_iff_implies_and_implies, forall_and,
+      Bool.not_eq_true', ← Bool.not_eq_true, Bool.and_eq_true, List.all_eq_true]
+  dsimp +instances only [instDecidableCheck, check, covers, WellFormed,
+    MPMFlowShopThreeMachines.MPMWellFormed, FlowShopScheduling.WellFormed, localCheck,
+    compatible, cell, ne_eq]
+  simp only [Bool.decide_and, Bool.decide_or, decide_not, List.decide_forall_mem,
+    List.decide_exists_mem, decide_implies, dite_eq_ite]
+  fun_prop
 
 /-! ### Soundness -/
 
@@ -224,8 +187,7 @@ private def cost (t : Table) (p n : ℕ) := ∑ j ∈ Finset.range n, (cell t p 
 
 private theorem sound {i : Inst} {c : Cert} (h : check i c) :
     WellFormed i ∧ MPMFlowShopTwoMachinesMeanFlowTimeFeasible i := by
-  obtain ⟨hr, hj, hv, hz, hb, ho⟩ := h
-  have hw := (valid_iff hr).mp hv
+  obtain ⟨hr, hj, hw, hz, hb, ho⟩ := h
   have hm (p : Stage i) : p.val ∈ c.1 := hr.mem (by rw [hw.2.1]; exact p.isLt.le)
   have hl (p : Stage i) (j : Job i) := ho _ (hm p) p.isLt _ (hj.mem j.isLt.le) j.isLt
   let σ : Schedule i := fun p j => (cell c.2.1 p j).1
@@ -293,7 +255,7 @@ private theorem complete {i : Inst} {σ a : Schedule i} (hw : WellFormed i)
     refine ⟨List.mem_range.mpr (by omega), fun j _ hj => ⟨j + 1, List.mem_range.mpr ?_, rfl⟩⟩
     omega
   have hr := hc i.2 (by rw [hw.2.1]; exact le_max_left _ _)
-  refine ⟨hr, hc _ (le_max_right _ _), (valid_iff hr).mpr hw, ?_, ?_, ?_⟩
+  refine ⟨hr, hc _ (le_max_right _ _), hw, ?_, ?_, ?_⟩
   · rw [prefix_eq σ a (Nat.zero_le _)]
     simp [cost]
   · rintro n _ rfl
@@ -332,20 +294,6 @@ private theorem complete {i : Inst} {σ a : Schedule i} (hw : WellFormed i)
 
 /-! ### Certificate length -/
 
-private theorem inputBounds {x : List Bool} {i : Inst} (hx : bitDecode x = some i)
-    (hw : WellFormed i) : i.1.1 ≤ x.length ∧ i.1.2.1.length ≤ x.length ∧
-      i.1.2.2.size ≤ x.length + 1 := by
-  have hr := decoded_snd_list_length_le hx
-  rw [hw.2.1] at hr
-  obtain ⟨s, _, rfl, hs, _⟩ := decoded_pair_parts hx
-  have hj := decoded_middle_list_length_le hs
-  obtain ⟨_, v, rfl, _, hv⟩ := decoded_pair_parts hs
-  obtain ⟨_, b, rfl, _, hb⟩ := decoded_pair_parts hv
-  have e : decodeNat b = i.1.2.2 := Option.some.inj hb
-  have he := length_normalizeNat_le b
-  rw [normalizeNat_eq_encode_decode, BinaryNatEncoding.length_encodeNat, e] at he
-  refine ⟨hr, hj.trans ?_, he.trans ?_⟩ <;> simp only [List.length_append, length_delimit] <;> omega
-
 private theorem finishBound {i : Inst} {σ a : Schedule i} (ha : IsMPMFlowShopSchedule i σ a)
     (hb : ∀ p : Stage i, p.val + 1 = i.1.1 →
       ∑ j, (σ p j + FlowShopScheduling.len i.1 p j) ≤ i.1.2.2) (p : Stage i) (j : Job i) :
@@ -363,15 +311,20 @@ private theorem finishBound {i : Inst} {σ a : Schedule i} (ha : IsMPMFlowShopSc
       exact (ha.2.2 ⟨k, by omega⟩ (by simp; omega) j).trans ((Nat.le_add_right _ _).trans ih)
   exact h p (by omega)
 
-private theorem certBound {x : List Bool} {i : Inst} {σ a : Schedule i}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (ha : IsMPMFlowShopSchedule i σ a)
+private theorem certBound {i : Inst} {σ a : Schedule i}
+    (hw : WellFormed i) (ha : IsMPMFlowShopSchedule i σ a)
     (hb : ∀ p : Stage i, p.val + 1 = i.1.1 →
       ∑ j, (σ p j + FlowShopScheduling.len i.1 p j) ≤ i.1.2.2) :
-    (bitEncode (certificate σ a)).length ≤ 73 * (x.length + 1) ^ 3 := by
-  obtain ⟨hr, hj, hk⟩ := inputBounds hx hw
-  -- With y = |x| + 1 each scalar needs at most y bits. Each list frame doubles its
-  -- payload and adds one bit, so a cell costs at most 5y + 2 bits before framing.
-  let y := x.length + 1
+    (bitEncode (certificate σ a)).length ≤ 73 * ((bitEncode i).length + 1) ^ 3 := by
+  -- Each scalar in the constructed table needs at most y bits, so a cell costs
+  -- at most 5y + 2 bits before framing.
+  let y := (bitEncode i).length + 1
+  have ⟨hr, hj, hk⟩ : i.1.1 < y ∧ i.1.2.1.length < y ∧ i.1.2.2.size ≤ y := by
+    have hr := PolyRaw.length_le_encode_list i.2
+    rw [hw.2.1] at hr
+    have hj := PolyRaw.length_le_encode_list i.1.2.1
+    simp only [y, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    omega
   have hy : 1 ≤ y := by omega
   have hR := bounded_nat_list_encode_length_le (List.range (max i.1.1 i.1.2.1.length + 1)) y
     (by rw [List.length_range]; omega) (fun j hj => (List.mem_range.mp hj).trans_le (by omega))
@@ -416,20 +369,27 @@ in polynomial time. -/
 public theorem mpmFlowShopTwoMachinesMeanFlowTime_mem_NP :
     mpmFlowShopTwoMachinesMeanFlowTimeDec ∈ Cslib.Complexity.NP := by
   classical
+  have cn := polyCanonical_nat
+  have cl := polyCanonical_list cn
+  have cm := polyCanonical_list cl
+  have ct := polyCanonical_list (polyCanonical_list
+    (polyCanonical_prod cn (polyCanonical_prod cn cn)))
   have pn := polyDecodable_nat
   have pl := polyDecodable_list pn
   have pm := polyDecodable_list pl
-  have pi : PolyDecodable Inst := polyDecodable_prod
-    (polyDecodable_prod pn (polyDecodable_prod pm pn)) pm
   have pt := polyDecodable_list (polyDecodable_list
     (polyDecodable_prod pn (polyDecodable_prod pn pn)))
-  have pc : PolyDecodable Cert := polyDecodable_prod pl (polyDecodable_prod pt pl)
-  refine mem_NP_of_checks (good := fun i =>
+  refine mem_NP_of_polyRaw (P := fun i : Inst =>
     WellFormed i ∧ MPMFlowShopTwoMachinesMeanFlowTimeFeasible i)
-    pi pc (Polynomial.C 73 * (Polynomial.X + 1) ^ 3) (fun x => ?_)
-    testsCheck (fun _ _ h => sound h) (fun x i hx h => ?_)
+    (polyCanonical_prod (polyCanonical_prod cn (polyCanonical_prod cm cn)) cm)
+    (polyDecodable_prod (polyDecodable_prod pn (polyDecodable_prod pm pn)) pm)
+    (polyCanonical_prod cl (polyCanonical_prod ct cl))
+    (polyDecodable_prod pl (polyDecodable_prod pt pl))
+    (fun x => ?_) polyCheck (fun _ _ h => sound (of_decide_eq_true h))
+    (Polynomial.C 73 * (Polynomial.X + 1) ^ 3) (fun i h => ?_)
   · cases hx : bitDecode (α := Inst) x <;> simp [mpmFlowShopTwoMachinesMeanFlowTimeDec, hx]
   · obtain ⟨hw, σ, a, ha, hd, hb⟩ := h
-    exact ⟨certificate σ a, complete hw ha hd hb, by simpa using certBound hx hw ha hb⟩
+    exact ⟨certificate σ a, decide_eq_true (complete hw ha hd hb),
+      by simpa using certBound hw ha hb⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MPMFlowShopTwoMachinesMeanFlowTime

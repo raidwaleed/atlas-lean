@@ -27,38 +27,26 @@ private def parallel : MPMFlowShopInstance := ((1, [[1], [1]], 2), [[0, 1]])
 
 private def witness : Cert := ([0, 1, 2], [[(0, 1, 0), (0, 1, 1)]], [0, 1, 2])
 
-private theorem checked : check parallel witness := by
-  simp [check, parallel, witness, covers, valid, distinctSets, localCheck, compatible, cell,
-    MetaMathlibExt.Complexity.NPComplete.FlowShopScheduling.WellFormed]
+private theorem checked : check parallel witness := by decide
 
 -- A sum of one rather than two misses a completion.
-example : ¬check parallel (witness.1, witness.2.1, [0, 1, 1]) := by
-  intro h
-  have e := (h.2.2.2.2.2 0 (by decide) (by decide) 1 (by decide) (by decide)).2.2.2.1
-    rfl 2 (by decide) rfl
-  exact absurd e (by decide)
+example : ¬check parallel (witness.1, witness.2.1, [0, 1, 1]) := by decide
 
-example : ¬check parallel ([0, 2], witness.2) := by
-  intro h
-  exact absurd (h.2.1.mem (j := 1) (by decide)) (by decide)
+example : ¬check parallel ([0, 2], witness.2) := by decide
 
 -- Even empty intervals on one machine cannot start together.
 example : ¬check ((1, [[0], [0]], 1), [[0]])
-    ([0, 1, 2], [[(0, 0, 0), (0, 0, 0)]], [0, 0, 0]) := by
-  intro h
-  have e := (h.2.2.2.2.2 0 (by decide) (by decide) 0 (by decide) (by decide)).2.2.2.2
-    0 (by decide) (by decide) 1 (by decide) (by decide)
-  simp [compatible, cell] at e
+    ([0, 1, 2], [[(0, 0, 0), (0, 0, 0)]], [0, 0, 0]) := by decide
 
 -- The second stage starts too early, even though it uses another machine.
 example : ¬check ((2, [[2, 1]], 4), [[0], [1]])
-    ([0, 1, 2], [[(0, 2, 0)], [(1, 2, 1)]], [0, 2]) := by
-  intro h
-  have e := (h.2.2.2.2.2 0 (by decide) (by decide) 0 (by decide) (by decide)).2.2.1
-    1 (by decide) (by decide) rfl
-  exact absurd e (by decide)
+    ([0, 1, 2], [[(0, 2, 0)], [(1, 2, 1)]], [0, 2]) := by decide
 
 -- Machine lists are compared as sets, even for a shop with no jobs.
+example : check ((2, [], 1), [[0], [1, 0, 1]]) ([0, 1, 2], [], [0]) := by decide
+
+example : ¬check ((2, [], 1), [[0, 1], [1, 0, 1]]) ([0, 1, 2], [], [0]) := by decide
+
 example : mpmFlowShopTwoMachinesMeanFlowTimeDec
     (bitEncode (((2, [], 1), [[0, 1], [1, 0, 1]]) : MPMFlowShopInstance)) = false := by
   classical
