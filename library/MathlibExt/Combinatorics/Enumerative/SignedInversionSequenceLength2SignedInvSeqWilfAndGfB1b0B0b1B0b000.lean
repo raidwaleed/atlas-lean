@@ -201,85 +201,33 @@ private theorem mem_plainSet₁ {n : ℕ} (w : Word₁ n) (a : Fin (n + 1)) :
 open scoped Classical in
 private theorem plainSet₁_card {n : ℕ} (w : Word₁ n) :
     (plainSet₁ w).card = if HasBar₁ w then n - 1 else n := by
-  classical
-  have himage : (plainSet₁ w).card = (Finset.univ.filter fun i => (w.val i).2 = false).card := by
-    apply Finset.card_image_iff.mpr
-    intro i hi j hj he
-    exact w.property.plain i j (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hj).2
-      (congrArg Fin.val he)
-  rw [himage]
-  by_cases h : HasBar₁ w
-  · obtain ⟨i, hi⟩ := h
-    have hs : (Finset.univ.filter fun j => (w.val j).2 = false) = Finset.univ.erase i := by
-      ext j
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase, ne_eq]
-      constructor
-      · intro hj
-        exact ⟨fun he => by simp [he, hi] at hj, trivial⟩
-      · rintro ⟨hne, _⟩
-        cases hj : (w.val j).2
-        · rfl
-        · exact (hne (w.property.bars j i hj hi)).elim
-    rw [ite_eq_left (show HasBar₁ w from ⟨i, hi⟩), hs,
-      Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ,
-      Fintype.card_fin]
-  · have hs : (Finset.univ.filter fun j => (w.val j).2 = false) = Finset.univ := by
-      ext j
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
-      cases hj : (w.val j).2
-      · rfl
-      · exact (h ⟨j, hj⟩).elim
-    simp [h, hs]
+  have hb : (Finset.univ.filter fun i => ¬ (w.val i).2 = false).card =
+      if HasBar₁ w then 1 else 0 := by
+    split_ifs with h
+    · obtain ⟨i, hi⟩ := h
+      exact Finset.card_eq_one.mpr ⟨i, by
+        ext j; simpa using ⟨fun hj => w.property.bars j i hj hi, fun hj => hj ▸ hi⟩⟩
+    · simpa [HasBar₁, Finset.filter_eq_empty_iff] using h
+  have hs := Finset.card_filter_add_card_filter_not (s := Finset.univ) fun i => (w.val i).2 = false
+  rw [hb, Finset.card_fin] at hs
+  rw [plainSet₁, Finset.card_image_of_injOn fun i hi j hj he => w.property.plain i j
+    (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hj).2 (congrArg Fin.val he)]
+  split_ifs at hs ⊢ <;> omega
 
 open scoped Classical in
 private theorem extension₁_card {n : ℕ} (w : Word₁ n) :
     Nat.card (Extension₁ w) = if HasBar₁ w then 2 else n + 2 := by
-  classical
-  let Missing := {a : Fin (n + 1) // a ∉ plainSet₁ w}
-  have hc : Nat.card Missing = n + 1 - (plainSet₁ w).card := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype_compl, Fintype.card_fin,
-      Fintype.card_coe]
-  by_cases h : HasBar₁ w
-  · let f : Extension₁ w ≃ Missing :=
-      { toFun := fun a => ⟨a.val.1, fun ha => by
-          obtain ⟨i, hi, he⟩ := (mem_plainSet₁ w _).mp ha
-          have hb : a.val.2 = false := by
-            cases hb : a.val.2
-            · rfl
-            · exact (a.property.1 hb h).elim
-          exact a.property.2 hb i hi he⟩
-        invFun := fun a => ⟨(a.val, false), by simp, fun _ i hi he =>
-          a.property ((mem_plainSet₁ w a.val).mpr ⟨i, hi, he⟩)⟩
-        left_inv := fun a => by
-          apply Subtype.ext
-          refine Prod.ext rfl ?_
-          cases hb : a.val.2
-          · rfl
-          · exact (a.property.1 hb h).elim
-        right_inv := fun _ => rfl }
-    rw [Nat.card_congr f, hc, plainSet₁_card, ite_eq_left h, ite_eq_left h]
-    have hn : 0 < n := by obtain ⟨i, _⟩ := h; exact Nat.zero_lt_of_lt i.isLt
-    omega
-  · let f : (Fin (n + 1) ⊕ Missing) ≃ Extension₁ w :=
-      { toFun := Sum.elim
-          (fun a => ⟨(a, true), fun _ => h, by simp⟩)
-          (fun a => ⟨(a.val, false), by simp, fun _ i hi he =>
-            a.property ((mem_plainSet₁ w a.val).mpr ⟨i, hi, he⟩)⟩)
-        invFun := fun a => if hb : a.val.2 = true then Sum.inl a.val.1 else
-          Sum.inr ⟨a.val.1, fun ha => by
-            obtain ⟨i, hi, he⟩ := (mem_plainSet₁ w _).mp ha
-            exact a.property.2 (Bool.eq_false_iff.mpr hb) i hi he⟩
-        left_inv := fun a => by cases a <;> simp
-        right_inv := fun a => by
-          apply Subtype.ext
-          by_cases hb : a.val.2 = true
-          · simp only [dite_eq_left hb, Sum.elim_inl]
-            exact Prod.ext rfl hb.symm
-          · simp only [dite_eq_right hb, Sum.elim_inr]
-            exact Prod.ext rfl (Bool.eq_false_iff.mpr hb).symm }
-    rw [← Nat.card_congr f, Nat.card_sum, Nat.card_fin, hc, plainSet₁_card, ite_eq_right h,
-      ite_eq_right h]
-    omega
+  have hf : (Finset.univ.filter fun a : Fin (n + 1) =>
+      ∀ i, (w.val i).2 = false → (w.val i).1 ≠ a.val) = (plainSet₁ w)ᶜ := by
+    ext a; simp [mem_plainSet₁]
+  have hc := congrArg Finset.card hf
+  rw [Finset.card_compl, Fintype.card_fin, plainSet₁_card] at hc
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, ← Nat.cast_id (Finset.card _),
+    ← Finset.sum_boole, Fintype.sum_prod_type_right, Fintype.sum_bool]
+  split_ifs at hc ⊢ with h
+  · have := h.choose.pos
+    simp [h, hc]; omega
+  · simp [h, hc]
 
 private theorem count₁_recurrence (n : ℕ) :
     signedInvAvoidCount B₁ (n + 1) = 2 * signedInvAvoidCount B₁ n + n := by
