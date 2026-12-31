@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.CatalyticLogspace
 public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.TheoryOfComputation.CatalyticLogspaceClpSubsetCzplp
+public import CSLibExt.TheoryOfComputation.CatalyticLogspaceClpSubsetP
 
 /-!
 # Inclusions of CLP in P, of CLP in CZPLP and of CZPLP in ZPP
@@ -39,15 +40,6 @@ set_option autoImplicit false
 namespace Cslib.CatalyticLogspaceWanted
 
 open Cslib.Complexity.Catalytic Cslib.Complexity.Classes
-
-/-- **CLP is contained in P.** For every decision problem $L$ in $\mathsf{CLP}$, its language
-$\{x : L(x) = \mathrm{true}\}$ lies in the class $\mathrm{P}$ of languages decided in polynomial
-time by multi-tape Turing machines: $\mathsf{CLP} \subseteq \mathsf{P}$.
-
-Source: James Cook, Jiatu Li, Ian Mertz and Edward Pyne, *The Structure of Catalytic Space:
-Capturing Randomness and Time via Compression*, STOC (2025), doi:10.1145/3717823.3718112 (the
-version read), §1.2, before Theorem 1.2 (p. 555). -/
-public theorem_wanted clp_subset_p : CLP ⊆ {L | langOf L ∈ Cslib.Turing.MultiTapeTM.Classes.P}
 
 /-- **CZPLP is contained in ZPP.** Every decision problem in $\mathsf{CZPLP}$ lies in
 $\mathsf{ZPP} = \mathsf{RP} \cap \mathsf{coRP}$: $\mathsf{CZPLP} \subseteq \mathsf{ZPP}$. Here
