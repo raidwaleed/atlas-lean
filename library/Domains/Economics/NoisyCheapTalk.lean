@@ -214,6 +214,17 @@ end Law
 
 /-! ### The sender's and the receiver's payoffs -/
 
+-- Two points of `[0, 1]` are at distance at most `1`.
+private theorem abs_sub_le_one {x y : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) :
+    |x - y| ≤ 1 :=
+  abs_sub_le_of_nonneg_of_le hx.1 hx.2 hy.1 hy.2
+
+-- For two points of `[0, 1]`, the quadratic loss `-(x - y)²` has absolute value at most `1`.
+private theorem abs_neg_sub_sq_le_one {x y : ℝ} (hx : x ∈ Icc (0 : ℝ) 1)
+    (hy : y ∈ Icc (0 : ℝ) 1) : |-(x - y) ^ 2| ≤ 1 := by
+  rw [abs_neg, abs_pow]
+  exact pow_le_one₀ (abs_nonneg _) (abs_sub_le_one hx hy)
+
 -- In every equilibrium, `E[U^S] = E[U^R] - b²`.
 private theorem payoffS_eq {b ε : ℝ} {σ : Kernel ℝ ℝ} {ρ : ℝ → ℝ} (hε : ε ∈ Icc (0 : ℝ) 1)
     (h : IsEquilibrium b ε σ ρ) : payoffS b ε σ ρ = payoffR ε σ ρ - b ^ 2 := by
@@ -221,18 +232,11 @@ private theorem payoffS_eq {b ε : ℝ} {σ : Kernel ℝ ℝ} {ρ : ℝ → ℝ}
   have := isProbabilityMeasure_law (σ := σ) hε
   have hmeas : Measurable fun p : ℝ × ℝ => p.1 - ρ p.2 :=
     measurable_fst.sub (h.measurable.comp measurable_snd)
-  have hbound : ∀ p ∈ Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1, |p.1 - ρ p.2| ≤ 1 := by
-    intro p hp
-    have h1 := h.mem_Icc p.2 hp.2
-    rw [abs_le]
-    constructor <;> linarith [hp.1.1, hp.1.2, h1.1, h1.2]
   have hi : Integrable (fun p : ℝ × ℝ => p.1 - ρ p.2) (law ε σ) :=
-    integrable_law hε h.messages hmeas 1 hbound
-  have hi2 : Integrable (fun p : ℝ × ℝ => -(p.1 - ρ p.2) ^ 2) (law ε σ) := by
-    refine integrable_law hε h.messages (hmeas.pow_const 2).neg 1 fun p hp => ?_
-    have := hbound p hp
-    rw [abs_neg, abs_pow]
-    nlinarith [abs_nonneg (p.1 - ρ p.2)]
+    integrable_law hε h.messages hmeas 1 fun p hp => abs_sub_le_one hp.1 (h.mem_Icc _ hp.2)
+  have hi2 : Integrable (fun p : ℝ × ℝ => -(p.1 - ρ p.2) ^ 2) (law ε σ) :=
+    integrable_law hε h.messages (hmeas.pow_const 2).neg 1
+      fun p hp => abs_neg_sub_sq_le_one hp.1 (h.mem_Icc _ hp.2)
   have h0 : ∫ p, (p.1 - ρ p.2) ∂law ε σ = 0 := by
     simpa using h.bayes univ MeasurableSet.univ
   unfold payoffS payoffR
@@ -328,12 +332,7 @@ private theorem ae_closest (h : IsEquilibrium b 0 σ ρ) :
 -- `x - b`.
 private theorem lt_of_closest {x α a' : ℝ} (h : |x - α| ≤ |x - a'|) (h1 : α < a')
     (h2 : a' < α + 2 * b) : x - b < α := by
-  have hsq := sq_le_sq.2 h
-  have key : 2 * x ≤ α + a' := by
-    by_contra hc
-    push Not at hc
-    nlinarith [mul_pos (sub_pos.2 h1) (sub_pos.2 hc)]
-  linarith
+  nlinarith [sq_le_sq.2 h]
 
 -- The receiver's action is the posterior mean of the type on every event about the action.
 private theorem setIntegral_action (h : IsEquilibrium b 0 σ ρ) {S : Set ℝ}
@@ -346,11 +345,9 @@ private theorem integrable_cs (h : IsEquilibrium b 0 σ ρ) :
     Integrable (fun p : ℝ × ℝ => ρ p.2 - p.1) (unif ⊗ₘ σ) := by
   have := h.isMarkovKernel
   rw [← law_zero]
-  refine integrable_law ⟨le_rfl, zero_le_one⟩ h.messages
-    ((h.measurable.comp measurable_snd).sub measurable_fst) 1 fun p hp => ?_
-  have h1 := h.mem_Icc p.2 hp.2
-  rw [abs_le]
-  constructor <;> linarith [hp.1.1, hp.1.2, h1.1, h1.2]
+  exact integrable_law ⟨le_rfl, zero_le_one⟩ h.messages
+    ((h.measurable.comp measurable_snd).sub measurable_fst) 1
+    fun p hp => abs_sub_le_one (h.mem_Icc _ hp.2) hp.1
 
 -- Almost surely, no action available to the sender lies strictly between the induced action and
 -- the induced action plus `2b`.
@@ -383,25 +380,10 @@ private theorem ae_not_gap (h : IsEquilibrium b 0 σ ρ) :
     rw [e, integral_neg, h0, neg_zero]
   have hnn : 0 ≤ᵐ[(unif ⊗ₘ σ).restrict s] fun p : ℝ × ℝ => ρ p.2 - p.1 :=
     (ae_restrict_iff' hsm).2 (hpos.mono fun p hp hps => (hp hps).le)
-  have hsupp : (unif ⊗ₘ σ) ((Function.support fun p : ℝ × ℝ => ρ p.2 - p.1) ∩ s) = 0 := by
-    have := setIntegral_pos_iff_support_of_nonneg_ae hnn (integrable_cs h).integrableOn
-    rw [hint, lt_self_iff_false, false_iff, not_lt, nonpos_iff_eq_zero] at this
-    exact this
-  rw [ae_iff]
-  simp only [not_not]
-  refine le_antisymm ?_ zero_le
-  calc (unif ⊗ₘ σ) {p | ρ p.2 ∈ S}
-      ≤ (unif ⊗ₘ σ) ((Function.support fun p : ℝ × ℝ => ρ p.2 - p.1) ∩ s ∪
-          {p | ¬ (p ∈ s → 0 < ρ p.2 - p.1)}) := by
-        refine measure_mono fun p hp => ?_
-        by_cases hq : 0 < ρ p.2 - p.1
-        · exact Or.inl ⟨hq.ne', hp⟩
-        · exact Or.inr fun hh => hq (hh hp)
-    _ ≤ (unif ⊗ₘ σ) ((Function.support fun p : ℝ × ℝ => ρ p.2 - p.1) ∩ s) +
-          (unif ⊗ₘ σ) {p | ¬ (p ∈ s → 0 < ρ p.2 - p.1)} := measure_union_le _ _
-    _ = 0 := by
-        rw [hsupp, zero_add]
-        exact ae_iff.1 hpos
+  have hz := (ae_restrict_iff' hsm).1
+    ((setIntegral_eq_zero_iff_of_nonneg_ae hnn (integrable_cs h).integrableOn).1 hint)
+  filter_upwards [hpos, hz] with p hp hzp hps
+  exact (hp hps).ne' (hzp hps)
 
 -- The actions induced with positive probability are finitely many.
 private theorem finite_induced (hb : 0 < b) (h : IsEquilibrium b 0 σ ρ) :
@@ -411,52 +393,31 @@ private theorem finite_induced (hb : 0 < b) (h : IsEquilibrium b 0 σ ρ) :
   have hsub : ∀ a ∈ D, a ∈ Icc (0 : ℝ) 1 := by
     rintro a ⟨⟨m, hm, rfl⟩, -⟩
     exact h.mem_Icc m hm
-  have hinj : Set.InjOn (fun a : ℝ => ⌊a / (2 * b)⌋₊) D := by
+  have hinj : Set.InjOn (fun a : ℝ => ⌊a / (2 * b)⌋) D := by
     intro a ha a' ha' heq
-    simp only at heq
-    have h0 := (hsub a ha).1
-    have h0' := (hsub a' ha').1
-    have hq1 : a / (2 * b) < a' / (2 * b) + 1 := by
-      have := Nat.lt_floor_add_one (a / (2 * b))
-      rw [heq] at this
-      linarith [Nat.floor_le (div_nonneg h0' hb2.le)]
-    have hq2 : a' / (2 * b) < a / (2 * b) + 1 := by
-      have := Nat.lt_floor_add_one (a' / (2 * b))
-      rw [← heq] at this
-      linarith [Nat.floor_le (div_nonneg h0 hb2.le)]
-    have h1 : a < a' + 2 * b := by
-      have := (div_lt_iff₀ hb2).1 hq1
-      rwa [add_mul, div_mul_cancel₀ _ hb2.ne', one_mul] at this
-    have h2 : a' < a + 2 * b := by
-      have := (div_lt_iff₀ hb2).1 hq2
-      rwa [add_mul, div_mul_cancel₀ _ hb2.ne', one_mul] at this
+    have hd := Int.abs_sub_lt_one_of_floor_eq_floor heq
+    rw [← sub_div, abs_div, abs_of_pos hb2, div_lt_one hb2, abs_lt] at hd
     by_contra hne
     rcases lt_or_gt_of_ne hne with hlt | hgt
     · obtain ⟨⟨m', hm', hρ⟩, -⟩ := ha'
-      exact ha.2 ⟨m', hm', hρ ▸ hlt, hρ ▸ h2⟩
+      exact ha.2 ⟨m', hm', hρ ▸ hlt, by linarith⟩
     · obtain ⟨⟨m, hm, hρ⟩, -⟩ := ha
-      exact ha'.2 ⟨m, hm, hρ ▸ hgt, hρ ▸ h1⟩
-  refine Set.Finite.of_finite_image ?_ hinj
-  refine (Set.finite_Iic ⌊1 / (2 * b)⌋₊).subset ?_
+      exact ha'.2 ⟨m, hm, hρ ▸ hgt, by linarith⟩
+  refine .of_finite_image ((Set.finite_Icc 0 ⌊1 / (2 * b)⌋).subset ?_) hinj
   rintro _ ⟨a, ha, rfl⟩
-  exact Nat.floor_le_floor (div_le_div_of_nonneg_right (hsub a ha).2 hb2.le)
+  exact ⟨Int.floor_nonneg.2 (div_nonneg (hsub a ha).1 hb2.le),
+    Int.floor_le_floor (div_le_div_of_nonneg_right (hsub a ha).2 hb2.le)⟩
 
 /-! ### Partitions -/
 
 -- A closest point `α` to `y` beats `β < α` only from the midpoint on.
 private theorem mid_le_of_closest {y α β : ℝ} (h : |y - α| ≤ |y - β|) (hβ : β < α) :
     (α + β) / 2 ≤ y := by
-  have hsq := sq_le_sq.2 h
-  by_contra hc
-  push Not at hc
-  nlinarith [mul_pos (sub_pos.2 hβ) (sub_pos.2 hc)]
+  nlinarith [sq_le_sq.2 h]
 
 private theorem le_mid_of_closest {y α β : ℝ} (h : |y - α| ≤ |y - β|) (hβ : α < β) :
     y ≤ (α + β) / 2 := by
-  have hsq := sq_le_sq.2 h
-  by_contra hc
-  push Not at hc
-  nlinarith [mul_pos (sub_pos.2 hβ) (sub_pos.2 hc)]
+  nlinarith [sq_le_sq.2 h]
 
 private theorem le_of_lt_succ {x : ℕ → ℝ} {K : ℕ} (hx : ∀ k < K, x k < x (k + 1)) {i j : ℕ}
     (hij : i ≤ j) (hj : j ≤ K) : x i ≤ x j := by
@@ -689,18 +650,11 @@ theorem cs_payoff (hb : 0 < b) (h : IsEquilibrium b 0 σ ρ) :
     · linarith
     · linarith
   -- The receiver's payoff is the sum over the cells.
-  have hbound : ∀ p ∈ Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1, |-(p.1 - ρ p.2) ^ 2| ≤ 1 := by
-    intro p hp
-    have h1 := h.mem_Icc p.2 hp.2
-    have h2 : |p.1 - ρ p.2| ≤ 1 := by
-      rw [abs_le]
-      constructor <;> linarith [hp.1.1, hp.1.2, h1.1, h1.2]
-    rw [abs_neg, abs_pow]
-    nlinarith [abs_nonneg (p.1 - ρ p.2)]
   have hint : Integrable (fun p : ℝ × ℝ => -(p.1 - ρ p.2) ^ 2) P := by
     rw [hP, ← law_zero]
     exact integrable_law ⟨le_rfl, zero_le_one⟩ h.messages
-      ((measurable_fst.sub (h.measurable.comp measurable_snd)).pow_const 2).neg 1 hbound
+      ((measurable_fst.sub (h.measurable.comp measurable_snd)).pow_const 2).neg 1
+      fun p hp => abs_neg_sub_sq_le_one hp.1 (h.mem_Icc _ hp.2)
   have hU : (⋃ j ∈ Finset.range K, {p : ℝ × ℝ | ρ p.2 = d j}) =ᵐ[P] (univ : Set (ℝ × ℝ)) := by
     rw [Filter.eventuallyEqSet_iff]
     filter_upwards [hae_s] with p hp
@@ -1217,11 +1171,8 @@ private theorem isEquilibrium_construction (hv : Valid b N ε t) :
         (measurable_snd hB)
     have hGb : ∀ θ ∈ Icc (0 : ℝ) 1, ∀ m ∈ Icc (0 : ℝ) 1, |G θ m| ≤ 1 := by
       intro θ hθ m _
-      have hr := receiver_mem hv m
       by_cases hm : m ∈ B
-      · simp only [hG, Set.indicator_of_mem hm]
-        rw [abs_le]
-        constructor <;> linarith [hθ.1, hθ.2, hr.1, hr.2]
+      · simpa only [hG, Set.indicator_of_mem hm] using abs_sub_le_one hθ (receiver_mem hv m)
       · simp [hG, hm]
     rw [← integral_indicator (measurable_snd hB), e, integral_law_sender hv hGm 1 hGb]
     have hinner : ∀ θ, ∫ m, G θ m ∂unif = unif.real B * (θ - act1 ε t) := by
@@ -1261,14 +1212,8 @@ private theorem payoffR_construction (hv : Valid b N ε t) :
   set G : ℝ → ℝ → ℝ := fun θ m => -(θ - receiver b N ε t m) ^ 2 with hG
   have hGm : Measurable (Function.uncurry G) :=
     ((measurable_fst.sub (measurable_receiver.comp measurable_snd)).pow_const 2).neg
-  have hGb : ∀ θ ∈ Icc (0 : ℝ) 1, ∀ m ∈ Icc (0 : ℝ) 1, |G θ m| ≤ 1 := by
-    intro θ hθ m _
-    have hr := receiver_mem hv m
-    have h2 : |θ - receiver b N ε t m| ≤ 1 := by
-      rw [abs_le]
-      constructor <;> linarith [hθ.1, hθ.2, hr.1, hr.2]
-    simp only [hG, abs_neg, abs_pow]
-    nlinarith [abs_nonneg (θ - receiver b N ε t m)]
+  have hGb : ∀ θ ∈ Icc (0 : ℝ) 1, ∀ m ∈ Icc (0 : ℝ) 1, |G θ m| ≤ 1 :=
+    fun θ hθ m _ => abs_neg_sub_sq_le_one hθ (receiver_mem hv m)
   rw [payoffR, integral_law_sender hv hGm 1 hGb]
   have hinner : ∀ θ, ∫ m, G θ m ∂unif = -(θ - act1 ε t) ^ 2 := by
     intro θ
