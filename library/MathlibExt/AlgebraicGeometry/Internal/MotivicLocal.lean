@@ -47,21 +47,6 @@ theorem unitAt_iff {z : V} : UnitAt V z.val ↔ IsUnit z := by
     mem_nonunits_iff, not_or] using
     (not_congr (V.mem_nonunits_iff_or (x := z.val))).symm
 
-private theorem regularAt_iff_isRegularAt [IsDomain R] {V : ValuationSubring (FractionRing R)}
-    (hV : ∀ a, algebraMap R (FractionRing R) a ∈ V) (z : FractionRing R) :
-    RegularAt (algebraMap R (FractionRing R)) V z ↔
-      FractionRing.IsRegularAt ((IsLocalRing.residue V).comp
-        ((algebraMap R (FractionRing R)).codRestrict V.toSubring hV)) z := by
-  let i := (algebraMap R (FractionRing R)).codRestrict V.toSubring hV
-  have hu (b : R) : IsLocalRing.residue V (i b) ≠ 0 ↔
-      UnitAt V (algebraMap R (FractionRing R) b) :=
-    (IsLocalRing.residue_ne_zero_iff_isUnit _).trans (unitAt_iff (z := i b)).symm
-  constructor
-  · rintro ⟨a, b, hb, he⟩
-    exact ⟨b, (hu b).mpr hb, a, he.symm.trans (mul_comm _ _)⟩
-  · rintro ⟨b, hb, a, he⟩
-    exact ⟨a, b, (hu b).mp hb, (mul_comm _ _).trans he.symm⟩
-
 private theorem from_localization (hi : Function.Injective i) (h : AffineDivisor i V) :
     ¬ IsField V ∧ (∀ a, i a ∈ V) ∧ ∀ z ∈ V, RegularAt i V z := by
   have hm := h.mem

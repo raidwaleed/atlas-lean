@@ -494,14 +494,6 @@ private theorem min_eq :
 noncomputable def walkWeight {a b : Vtx} (p : visGraph.Walk a b) : ℝ :=
   PathShortening.polyLen (p.support.map coord)
 
-private theorem last?_eq (l : List Vtx) : last? l = l.getLast? := by
-  induction l with
-  | nil => rfl
-  | cons x xs ih =>
-      cases xs with
-      | nil => rfl
-      | cons y ys => exact ih
-
 theorem head?_support {a b : Vtx} (p : visGraph.Walk a b) :
     p.support.head? = some a := by
   cases p with

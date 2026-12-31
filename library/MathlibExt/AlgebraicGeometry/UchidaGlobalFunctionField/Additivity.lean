@@ -126,10 +126,6 @@ private theorem div_sub_one_mem_nonunits {x y : E} (hx : x - 1 ∈ B.nonunits)
   rw [e, ValuationSubring.mem_nonunits_iff, map_div₀, hvy, div_one]
   exact B.mem_nonunits_iff.mp (B.nonunits.sub_mem hx hy)
 
-private theorem inv_one_add_mem {x : E} (h : x ∈ B.nonunits) : (1 + x)⁻¹ ∈ B := by
-  rw [← B.valuation_le_one_iff, map_inv₀,
-    B.valuation.map_one_add_of_lt (B.mem_nonunits_iff.mp h), inv_one]
-
 private theorem inv_one_add_mem_nonunits {x : E} (h : x ∉ B) : (1 + x)⁻¹ ∈ B.nonunits := by
   rw [← B.valuation_le_one_iff, not_le] at h
   rw [ValuationSubring.mem_nonunits_iff, map_inv₀,
