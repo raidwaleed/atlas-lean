@@ -343,14 +343,12 @@ private theorem eval_headSubst_first {N k : ℕ} {H ts : List Term} (hlen : ts.l
     ((H[i]).subst (headSubst N k H ts)).eval σ = (ts[i]'(hlen ▸ hi)).eval σ := by
   unfold firstVarOcc at hfirst
   rw [List.getElem?_eq_getElem hi] at hfirst
-  split at hfirst
-  · rename_i v hv
-    have hHi : H[i] = .var v := Option.some.inj hv
-    have hidx : H.idxOf (Term.var v) = i := by simpa using hfirst
-    rw [hHi]
+  cases hHi : H[i] with
+  | const c => simp [hHi] at hfirst
+  | var v =>
+    have hidx : H.idxOf (Term.var v) = i := by simpa [hHi] using hfirst
     simp only [Term.subst, headSubst, hidx, hi, ite_true]
     rw [List.getD_eq_getElem]
-  · simp at hfirst
 
 /-- **The answers of an expansion.** On every database `D`, the expansion of `Q'` has the same
 answers as `Q'` with each view atom interpreted by the view's answer on `D`. -/
@@ -361,23 +359,16 @@ theorem answers_expand (V : Fin m → ComparisonQuery ℕ) (Q' : ComparisonQuery
     (le_foldr_max (fun a : (ℕ ⊕ Fin m) × List Term => termsBound a.2) ha).trans
       ((le_max_left _ _).trans (le_max_right _ _))
   have hcomp : ∀ c ∈ Q'.comparisons,
-      termBound c.lhs ≤ queryBound Q' ∧ termBound c.rhs ≤ queryBound Q' := by
-    intro c hc
-    have h : max (termBound c.lhs) (termBound c.rhs) ≤ queryBound Q' :=
-      (le_foldr_max (fun c : Comparison => max (termBound c.lhs) (termBound c.rhs)) hc).trans
-        ((le_max_right _ _).trans (le_max_right _ _))
-    exact ⟨(le_max_left _ _).trans h, (le_max_right _ _).trans h⟩
+      termBound c.lhs ≤ queryBound Q' ∧ termBound c.rhs ≤ queryBound Q' := fun c hc =>
+    max_le_iff.mp ((le_foldr_max (fun c : Comparison => max (termBound c.lhs) (termBound c.rhs))
+      hc).trans ((le_max_right _ _).trans (le_max_right _ _)))
   set N := queryBound Q' with hN
   have hmemA : ∀ (k : ℕ) (hk : k < Q'.atoms.length) x,
-      x ∈ (expandAtom V N k Q'.atoms[k]).1 → x ∈ (expand V Q').atoms := by
-    intro k hk x hx
-    simp only [expand, List.mem_flatMap]
-    exact ⟨⟨k, hk⟩, List.mem_finRange _, by simpa [Fin.getElem_fin, ← hN] using hx⟩
+      x ∈ (expandAtom V N k Q'.atoms[k]).1 → x ∈ (expand V Q').atoms := fun k hk _ hx =>
+    List.mem_flatMap.mpr ⟨⟨k, hk⟩, List.mem_finRange _, hx⟩
   have hmemC : ∀ (k : ℕ) (hk : k < Q'.atoms.length) x,
-      x ∈ (expandAtom V N k Q'.atoms[k]).2 → x ∈ (expand V Q').comparisons := by
-    intro k hk x hx
-    simp only [expand, List.mem_append, List.mem_flatMap]
-    exact Or.inr ⟨⟨k, hk⟩, List.mem_finRange _, by simpa [Fin.getElem_fin, ← hN] using hx⟩
+      x ∈ (expandAtom V N k Q'.atoms[k]).2 → x ∈ (expand V Q').comparisons := fun k hk _ hx =>
+    List.mem_append_right _ (List.mem_flatMap.mpr ⟨⟨k, hk⟩, List.mem_finRange _, hx⟩)
   ext t
   constructor
   · -- An assignment of the expansion gives one of `Q'`.
@@ -391,18 +382,14 @@ theorem answers_expand (V : Fin m → ComparisonQuery ℕ) (Q' : ComparisonQuery
           x ∈ (expand V Q').comparisons := fun x hx => hmemC k hk x (by rw [hQk]; exact hx)
       have hlen : ts.length = (V j).head.length := by
         by_contra hne
-        have := hσc ⟨.lt, .const 0, .const 0⟩ (hexpc _ (by
-          simp [expandAtom, arityGuard, hne]))
-        simp [Comparison.Holds, CompOp.Holds, Term.eval] at this
+        exact lt_irrefl 0 (hσc ⟨.lt, .const 0, .const 0⟩ (hexpc _ (by
+          simp [expandAtom, arityGuard, hne])))
       refine ⟨fun v => (ρ v).eval σ, ⟨fun b hb => ?_, fun c hc => ?_⟩, ?_⟩
       · have := hσa (b.1, b.2.map (Term.subst ρ)) (hmemA k hk _ (by
-          rw [hQk]
-          simp only [expandAtom, List.mem_map]
-          exact ⟨b, hb, rfl⟩))
+          rw [hQk]; exact List.mem_map_of_mem hb))
         simpa [List.map_map, Function.comp_def, Term.eval_subst] using this
-      · exact (Comparison.holds_subst σ ρ c).mp (hexpc _ (by
-          simp only [expandAtom, List.mem_append, List.mem_map]
-          exact Or.inl (Or.inl ⟨c, hc, rfl⟩)) |> hσc _)
+      · exact (Comparison.holds_subst σ ρ c).mp (hσc _ (hexpc _
+          (List.mem_append_left _ (List.mem_append_left _ (List.mem_map_of_mem hc)))))
       · change (V j).head.map (Term.eval fun v => (ρ v).eval σ) = ts.map (Term.eval σ)
         apply List.ext_getElem (by simp [hlen])
         intro i hi _
@@ -425,28 +412,21 @@ theorem answers_expand (V : Fin m → ComparisonQuery ℕ) (Q' : ComparisonQuery
           (V j).Satisfies (dbInterp D) τ ∧ (V j).head.map (Term.eval τ) = ts.map (Term.eval σ) := by
       intro k
       rcases hQk : Q'.atoms[k] with ⟨r | j, ts⟩
-      · exact ⟨fun _ => 0, fun j ts h => by simp at h⟩
-      · obtain ⟨τ, hτ, hτh⟩ := hσa _ (hQk ▸ List.getElem_mem k.isLt)
-        refine ⟨τ, fun j' ts' h => ?_⟩
-        simp only [Prod.mk.injEq, Sum.inr.injEq] at h
-        obtain ⟨rfl, rfl⟩ := h
-        exact ⟨hτ, hτh⟩
+      · exact ⟨fun _ => 0, by simp⟩
+      · obtain ⟨τ, hτ⟩ := hσa _ (hQk ▸ List.getElem_mem k.isLt)
+        exact ⟨τ, by rintro _ _ ⟨⟩; exact hτ⟩
     choose τF hτF using hwit
-    let τN : ℕ → Assign := fun k =>
-      if hk : k < Q'.atoms.length then τF ⟨k, hk⟩ else fun _ => 0
-    let σ' : Assign := fun w =>
-      if w < N then σ w else τN (Nat.unpair (w - N)).1 (Nat.unpair (w - N)).2
+    let σ' : Assign := fun w => if w < N then σ w else
+      if hk : (Nat.unpair (w - N)).1 < Q'.atoms.length then τF ⟨_, hk⟩ (Nat.unpair (w - N)).2 else 0
     have hagree : ∀ v < N, σ' v = σ v := fun v hv => by simp only [σ', hv, ↓reduceIte]
     have hfresh : ∀ (k : Fin Q'.atoms.length) v, (freshVar N k v).eval σ' = τF k v := by
-      intro k v
-      simp only [freshVar, Term.eval, σ', τN, show ¬ N + Nat.pair k v < N by omega,
-        ↓reduceIte, Nat.add_sub_cancel_left, Nat.unpair_pair, k.isLt, ↓reduceDIte]
+      simp [freshVar, Term.eval, σ']
     -- The renaming of a view atom's view, composed with `σ'`, is the witness.
     have hview : ∀ (k : Fin Q'.atoms.length) j ts, Q'.atoms[k] = (Sum.inr j, ts) →
         ts.length = (V j).head.length ∧
           ∀ v, (headSubst N k (V j).head ts v).eval σ' = τF k v := by
       intro k j ts hQk
-      obtain ⟨-, hτh⟩ := hτF k j ts hQk
+      have hτh := (hτF k j ts hQk).2
       have hmem : (Sum.inr j, ts) ∈ Q'.atoms := hQk ▸ List.getElem_mem k.isLt
       have hlen : ts.length = (V j).head.length := by
         simpa using (congrArg List.length hτh).symm
@@ -462,30 +442,21 @@ theorem answers_expand (V : Fin m → ComparisonQuery ℕ) (Q' : ComparisonQuery
     refine ⟨σ', ⟨fun b hb => ?_, fun c hc => ?_⟩, map_eval_eq_of_termsBound_le hhead hagree⟩
     · simp only [expand, ← hN, List.mem_flatMap] at hb
       obtain ⟨k, -, hb⟩ := hb
-      rcases hQk : Q'.atoms[k] with ⟨r | j, ts⟩
-      · rw [hQk] at hb
-        simp only [expandAtom, List.mem_singleton] at hb
-        subst hb
+      rcases hQk : Q'.atoms[k] with ⟨r | j, ts⟩ <;> rw [hQk] at hb
+      · obtain rfl := List.mem_singleton.mp hb
         have hmem : (Sum.inl r, ts) ∈ Q'.atoms := hQk ▸ List.getElem_mem k.isLt
         rw [map_eval_eq_of_termsBound_le (hatom _ hmem) hagree]
         exact hσa _ hmem
-      · rw [hQk] at hb
-        obtain ⟨hτ, -⟩ := hτF k j ts hQk
-        obtain ⟨-, hC⟩ := hview k j ts hQk
-        simp only [expandAtom, List.mem_map] at hb
-        obtain ⟨a, ha, rfl⟩ := hb
-        have := hτ.1 a ha
-        simpa [List.map_map, Function.comp_def, Term.eval_subst, hC] using this
+      · obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hb
+        simpa [List.map_map, Function.comp_def, Term.eval_subst, (hview k j ts hQk).2] using
+          (hτF k j ts hQk).1.1 a ha
     · simp only [expand, ← hN, List.mem_append, List.mem_flatMap] at hc
       rcases hc with hc | ⟨k, -, hc⟩
-      · have h := hσc c hc
-        simpa only [Comparison.Holds, eval_eq_of_termBound_le (hcomp c hc).1 hagree,
-          eval_eq_of_termBound_le (hcomp c hc).2 hagree] using h
-      · rcases hQk : Q'.atoms[k] with ⟨r | j, ts⟩
-        · rw [hQk] at hc
-          simp [expandAtom] at hc
-        · rw [hQk] at hc
-          obtain ⟨hτ, hτh⟩ := hτF k j ts hQk
+      · simpa only [Comparison.Holds, eval_eq_of_termBound_le (hcomp c hc).1 hagree,
+          eval_eq_of_termBound_le (hcomp c hc).2 hagree] using hσc c hc
+      · rcases hQk : Q'.atoms[k] with ⟨r | j, ts⟩ <;> rw [hQk] at hc
+        · exact absurd hc List.not_mem_nil
+        · obtain ⟨hτ, hτh⟩ := hτF k j ts hQk
           obtain ⟨hlen, hC⟩ := hview k j ts hQk
           have hmem : (Sum.inr j, ts) ∈ Q'.atoms := hQk ▸ List.getElem_mem k.isLt
           have hσ'τ : (fun v => (headSubst N k (V j).head ts v).eval σ') = τF k := funext hC
