@@ -16,4 +16,6 @@ open scoped BigOperators
 -- The reverse implication needs no sign choice at a zero score: separation is strict.
 example {n : ℕ} (f : BoolCube n → ℝ) (h : ∀ x, f x = 1 ∨ f x = -1)
     (w : Fin n → ℝ) (s : ∀ x, 0 < f x * ∑ i, w i * cubeVal (x i)) : (𝔼 x, f x) = 0 :=
-  (unbiased_threshold_no_offset f h w 0 (by simpa using s)).mpr s
+  (unbiased_threshold_no_offset f (fun x => by
+    rcases h x with a|a <;> rcases h (fun i => !(x i)) with c|c <;> simp [a,c])
+    w 0 (by simpa using s)).mpr s
