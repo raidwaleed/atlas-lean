@@ -8,6 +8,8 @@ A normal logic program with function symbols is grounded over its Herbrand unive
 
 ## Remarks
 
+This is the stable model semantics of Gelfond and Lifschitz, phrased through levels of proof: requiring each atom to be supported by a rule whose positive body atoms come earlier rules out self-supporting loops.
+
 The source's claims beyond the statement above. Other pages state them as follows.
 
 - $P$ is *consistent* if it has an answer set ([consistency](../../is-consistent.md)), *frugal* if all its answer sets are finite ([frugality](../../is-frugal.md)), and *non-proliferous* if it has only finitely many finite answer sets ([non-proliferation](../../is-non-proliferous.md)).
@@ -15,6 +17,8 @@ The source's claims beyond the statement above. Other pages state them as follow
 - With function symbols, consistency is $\Sigma^1_1$-complete ([consistency of answer set programs with function symbols](asp-consistency-is-sigma11-complete.md)).
 
 For finite ground normal programs, deciding whether an answer set exists is NP-complete (Section 2) (not read; unverified). Frugality and non-proliferation are distinct properties (Section 4, Example 4 after Definition 4) (not read; unverified).
+
+For finite ground programs consistency is NP-complete, and for function-free non-ground programs it is NEXPTIME-complete; with function symbols the grounding can be infinite and the problem leaves the arithmetical hierarchy. Not every frugal program is non-proliferous: a program can generate finite chains of every length, each closed off by a marker atom, while a constraint kills the infinite chain. A non-proliferous program may have arbitrarily many infinite answer sets.
 
 ## Sources
 
