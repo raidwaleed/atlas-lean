@@ -16,16 +16,21 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Geometric representation of a Coxeter group, its faithfulness and the root system
-2. A finite-rank Coxeter group is finite exactly when its canonical bilinear form is positive definite
-3. Classification of finite irreducible Coxeter groups by diagrams
-4. Affine Weyl groups as semidirect products with coroot lattices, and their classification
-5. Parabolic subgroups and minimal coset representatives
-6. Rational growth series of finite-rank Coxeter groups and Solomon’s product formula for finite Coxeter groups
-7. Bruhat order, its subword property and its shellability
-8. Shephard–Todd classification of finite complex reflection groups
+- Geometric representation of a Coxeter group and its faithfulness: [Length in a Coxeter group and the signs of the images of the simple roots](length-and-the-signs-of-roots.md), where the representation is in the second sentence and its faithfulness is item 2
+- A finite-rank Coxeter group is finite exactly when its canonical bilinear form is positive definite: [A Coxeter group with positive definite canonical form is finite](positive-definite-form-gives-a-finite-group.md), for one direction, and [The canonical form of a finite Coxeter group](canonical-form-of-a-finite-coxeter-group.md), for the other direction
+- Parabolic subgroups and minimal coset representatives: [Matsumoto–Tits word theorem for Coxeter groups](../../../Geometry/geometric-group-theory/cat-0-groups/coxeter-groups-and-buildings/matsumoto-tits-word-theorem-coxeter-groups.md), in its item 3, for the Coxeter systems of the parabolic subgroups, and [Minimal coset representatives for parabolic subgroups of a Coxeter group](minimal-coset-representatives.md), for the representatives
+- Rational growth series of finite-rank Coxeter groups: [Growth series of a Coxeter group and of its parabolic subgroups](growth-series-of-a-coxeter-group.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. The root system of a Coxeter group in its geometric representation; a part, a special case or a related result is on [Length in a Coxeter group and the signs of the images of the simple roots](length-and-the-signs-of-roots.md)
+2. Classification of finite irreducible Coxeter groups by diagrams; a part, a special case or a related result is on [Types of irreducible finite Coxeter groups](../../../Combinatorics/symmetric-functions-q-analogues/q-fuss-catalan-numbers-of-coxeter-groups/coxeter-type.md)
+3. Affine Weyl groups as semidirect products with coroot lattices, and their classification
+4. Solomon’s product formula for finite Coxeter groups
+5. Bruhat order, its subword property and its shellability
+6. Shephard–Todd classification of finite complex reflection groups
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
