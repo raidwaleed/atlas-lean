@@ -21,7 +21,9 @@ Conventions: groups of machines and their generators are as in the linked defini
 
 ## Proof depends on
 
-- [Local rules of moving-head Turing machines can be composed, compared and inverted effectively](reversible-turing-machine-local-rule-computability.md)
+- [A local rule for a composite machine can be computed](local-rule-for-a-composite-machine.md)
+- [A local rule for the inverse machine can be computed](local-rule-for-the-inverse-machine.md)
+- [Reversible Turing machines form a recursively presented group with decidable word problem](recursive-presentation-of-the-reversible-machine-group.md)
 - [Elementary Turing machines on the line form a finitely generated group](elementary-machine-finite-generation.md)
 - [A reversible classical machine is a state-symbol permutation followed by a shift](classical-reversible-machine-factorization.md)
 - [Stationary moves can be removed without changing whether a machine has finite order](remove-stationary-machine-steps.md)
