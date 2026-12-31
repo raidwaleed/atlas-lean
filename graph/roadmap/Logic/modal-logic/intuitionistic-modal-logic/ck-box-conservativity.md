@@ -19,7 +19,7 @@ On the left the proof may use both modalities. On the right every formula in the
 ## Proof depends on
 
 - [Soundness and completeness of LCK for CK theorems](lck-ck-equivalence.md)
-- [Diamond-freeness in cut-free LCK derivations](lck-subformula.md)
+- [Whole tree diamond exclusion from a box sequent](whole-tree-diamond-exclusion-from-a-box-sequent.md)
 - [Diamond-free LCK inferences in the box-only system](lck-box-steps.md)
 
 ## Sources
