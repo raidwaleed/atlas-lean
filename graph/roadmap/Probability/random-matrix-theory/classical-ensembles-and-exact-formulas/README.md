@@ -7,3 +7,5 @@ Exactly solvable matrix models: Ginibre and circular ensembles, the HCIZ integra
 - [Edelman-Kostlan-Shub expected number of real eigenvalues](edelman-kostlan-shub-real-eigenvalues.md)
 - [Ginibre's eigenvalue density for the complex Ginibre ensemble](ginibre-eigenvalue-density.md)
 - [Harish-Chandra-Itzykson-Zuber integral formula](harish-chandra-itzykson-zuber-integral.md)
+- [The Jacobi orthogonal and unitary ensembles of two Wishart matrices](jacobi-ensemble-of-two-wishart-matrices.md)
+- [Weyl's integration formula for the unitary group](weyl-integration-formula-for-the-unitary-group.md)
