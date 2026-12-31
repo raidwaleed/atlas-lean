@@ -9,17 +9,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ShellabilityDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.CardinalitySubsetSum
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Tabulate
-import Mathlib.Algebra.Order.BigOperators.Group.List
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import Mathlib.Data.List.Enum
+import Mathlib.Data.List.Flatten
 import Mathlib.Data.List.Perm.Subperm
 import Mathlib.Order.Preorder.Finite
 
@@ -34,13 +27,10 @@ predecessors.
 namespace MetaMathlibExt.Complexity.NPComplete.Shellability
 
 open MathlibExt.Combinatorics.RationalSimplicialHomologyShared (IsFacet topCard)
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop FrameMap
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt.BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 private abbrev Face := Finset ℕ
-private abbrev Bits := List Bool
 
 /-! ### Facets and ridges -/
 
@@ -126,211 +116,53 @@ private theorem ordered_iff {d : ℕ} (hd : 2 ≤ d) {l : List Face}
 
 /-! ### Comparing the input and the certificate -/
 
-private def rowOK (d : ℕ) (_ a : Bits) : Bool :=
-  ((bitDecode (α := List ℕ) a).any fun s => decide s.Nodup) && frameCountEq (bitEncode (d + 1)) a
+private def covered (i s : ShellabilityInstance) : Bool :=
+  i.all fun a => s.any fun b =>
+    (b.all fun v => decide (v ∈ a)) && a.all fun v => decide (v ∈ b)
 
-private def well (d : ℕ) (x : Bits) : Bool := frameLt [] x && allF (rowOK d) [] x
+private theorem covered_spec (i s : ShellabilityInstance) :
+    covered i s = true ↔ i.map List.toFinset ⊆ s.map List.toFinset := by
+  simp only [covered, List.all_eq_true, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+    List.subset_def, List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+  simp only [Finset.Subset.antisymm_iff, Finset.subset_iff, List.mem_toFinset]
 
-private theorem well_spec {x : Bits} {i : ShellabilityInstance} (hx : bitDecode x = some i)
-    (d : ℕ) : well d x = true ↔ WellFormed d i := by
-  have he : decodeNat (bitEncode (d + 1)) = d + 1 :=
-    Option.some.inj (bitDecode_bitEncode (d + 1))
-  rw [well, frameLt_decode hx, allF_decode (P := rowOK d) (c := [])
-    (Q := fun s => decide s.Nodup && decide (s.length = d + 1)) hx (fun a s ha => by
-      rw [rowOK, ha, frameCountEq_decode ha, he]
-      rfl)]
-  simp [wellFormed_iff, show decodeNat [] = 0 from rfl, List.length_pos_iff]
+private def ridgeTest (a b c : List ℕ) : Bool :=
+  a.any fun v => !decide (v ∈ b) && a.all fun x => decide (x = v) || decide (x ∈ c)
 
-private def hasVertex (a v : Bits) : Bool :=
-  anyF (fun w u => decide (decodeNat u = decodeNat w)) v a
-
-private theorem hasVertex_eq {a : Bits} {s : List ℕ} (ha : bitDecode a = some s) (v : Bits) :
-    hasVertex a v = decide (decodeNat v ∈ s) := by
-  rw [hasVertex, anyF_decode (Q := fun u => decide (u = decodeNat v)) ha
-    (fun _ _ hu => by rw [Option.some.inj hu])]
-  rw [Bool.eq_iff_iff]
-  simp
-
-private def same (a b : Bits) : Bool := allF hasVertex b a && allF hasVertex a b
-
-private theorem same_eq {a b : Bits} {s t : List ℕ} (ha : bitDecode a = some s)
-    (hb : bitDecode b = some t) : same a b = decide (s.toFinset = t.toFinset) := by
-  have sub {p q : Bits} {u v : List ℕ} (hp : bitDecode p = some u) (hq : bitDecode q = some v) :
-      allF hasVertex q p = true ↔ u.toFinset ⊆ v.toFinset := by
-    rw [allF_decode (Q := fun x => decide (x ∈ v)) hp
-      (fun _ _ hx => by rw [hasVertex_eq hq, Option.some.inj hx])]
-    simp [Finset.subset_iff]
-  rw [Bool.eq_iff_iff, same, Bool.and_eq_true, sub ha hb, sub hb ha, decide_eq_true_eq,
-    Finset.Subset.antisymm_iff]
-
-private def covered (x w : Bits) := allF (fun c a => anyF same a c) w x
-
-private theorem covered_spec {x w : Bits} {i s : ShellabilityInstance} (hx : bitDecode x = some i)
-    (hw : bitDecode w = some s) :
-    covered x w = true ↔ i.map List.toFinset ⊆ s.map List.toFinset := by
-  rw [covered, allF_decode (P := fun c a => anyF same a c) (c := w)
-    (Q := fun a => s.any fun b => decide (a.toFinset = b.toFinset)) hx
-    (fun _ _ ha => anyF_decode hw (fun _ _ hb => same_eq ha hb))]
-  simp only [List.all_eq_true, List.any_eq_true, decide_eq_true_eq, List.subset_def, List.mem_map]
-  grind
-
-private def ridgeTest (a b c : Bits) : Bool :=
-  anyF (fun p v => !hasVertex (firstFrame p) v &&
-    allF (fun q u => decide (decodeNat u = decodeNat (firstFrame q)) || hasVertex (afterFrame q) u)
-      (delimit v ++ afterFrame (afterFrame p)) (firstFrame (afterFrame p)))
-    (delimit b ++ (delimit a ++ c)) a
-
-private theorem ridgeTest_spec {a b c : Bits} {s t u : List ℕ} (ha : bitDecode a = some s)
-    (hb : bitDecode b = some t) (hc : bitDecode c = some u) :
-    ridgeTest a b c = true ↔ Ridge s.toFinset t.toFinset u.toFinset := by
-  rw [ridgeTest, anyF_decode (Q := fun v => !decide (v ∈ t) &&
-    s.all fun x => decide (x = v) || decide (x ∈ u)) ha (fun v n hv => by
-      simp only [firstFrame_delimit, afterFrame_delimit, hasVertex_eq hb, Option.some.inj hv]
-      congr 1
-      apply allF_decode ha
-      intro w m hw
-      simp only [firstFrame_delimit, afterFrame_delimit, hasVertex_eq hc, Option.some.inj hw,
-        Option.some.inj hv])]
-  simp only [Ridge, List.any_eq_true, List.all_eq_true, Bool.and_eq_true, Bool.not_eq_true',
-    Bool.or_eq_true, decide_eq_false_iff_not, decide_eq_true_eq, Finset.subset_iff,
-    Finset.mem_erase, List.mem_toFinset]
+private theorem ridgeTest_spec (a b c : List ℕ) :
+    ridgeTest a b c = true ↔ Ridge a.toFinset b.toFinset c.toFinset := by
+  simp only [ridgeTest, Ridge, List.any_eq_true, List.all_eq_true, Bool.and_eq_true,
+    Bool.not_eq_true', Bool.or_eq_true, decide_eq_false_iff_not, decide_eq_true_eq,
+    Finset.subset_iff, Finset.mem_erase, List.mem_toFinset]
   grind
 
 /-! ### Quantifying over positions in the shelling order -/
 
-private def positions (w : Bits) : Bits := bitEncode (List.range (frameMarks w).length)
+private def orderedTest (s : ShellabilityInstance) : Bool :=
+  s.zipIdx.all fun j => s.zipIdx.all fun k => !decide (k.2 < j.2) ||
+    s.zipIdx.any fun r => decide (r.2 < j.2) && ridgeTest j.1 k.1 r.1
 
-private theorem position_blocks {w : Bits} {s : ShellabilityInstance} (hw : bitDecode w = some s) :
-    undelimitBlocks (positions w) = some ((List.range s.length).map bitEncode) := by
-  change (undelimitBlocks w).bind (List.mapM bitDecode) = some s at hw
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hw
-  rw [positions, blocks_decode_sound hb, frameMarks_frames, List.length_replicate,
-    length_eq_of_mapM_eq_some bitDecode hm]
-  exact undelimitBlocks_flatten_delimit _
+private theorem orderedTest_spec (s : ShellabilityInstance) :
+    orderedTest s = true ↔ Ordered (s.map List.toFinset) := by
+  simp only [orderedTest, List.all_eq_true, List.any_eq_true, List.forall_mem_zipIdx',
+    List.exists_mem_zipIdx', Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true',
+    decide_eq_false_iff_not, decide_eq_true_eq, ← imp_iff_not_or, ridgeTest_spec,
+    Ordered, Fin.forall_iff, Fin.exists_iff, List.length_map, Fin.getElem_fin, List.getElem_map]
 
-private theorem at_position {w : Bits} {s : ShellabilityInstance} (hw : bitDecode w = some s)
-    (j : Fin s.length) : bitDecode (frameAt (bitEncode j.val) w) = some s[j.val] := by
-  have e : decodeNat (bitEncode j.val) = j.val := Option.some.inj (bitDecode_bitEncode j.val)
-  simpa only [e] using frameAt_decode hw (j := bitEncode j.val) (e.symm ▸ j.isLt)
-
-private def witnessAt (p r : Bits) : Bool :=
-  let j := firstFrame p
-  let k := firstFrame (afterFrame p)
-  let w := afterFrame (afterFrame p)
-  decide (decodeNat r < decodeNat j) && ridgeTest (frameAt j w) (frameAt k w) (frameAt r w)
-
-private def earlierAt (p k : Bits) : Bool :=
-  let j := firstFrame p
-  let w := afterFrame p
-  !decide (decodeNat k < decodeNat j) ||
-    anyF witnessAt (delimit j ++ (delimit k ++ w)) (positions w)
-
-private def orderedTest (w : Bits) : Bool :=
-  allF (fun z j => allF earlierAt (delimit j ++ z) (positions z)) w (positions w)
-
-private theorem orderedTest_spec {w : Bits} {s : ShellabilityInstance} (hw : bitDecode w = some s) :
-    orderedTest w = true ↔ Ordered (s.map List.toFinset) := by
-  have e (n : ℕ) : decodeNat (bitEncode n) = n := Option.some.inj (bitDecode_bitEncode n)
-  simp only [orderedTest, allF, anyF, earlierAt, witnessAt, firstFrame_delimit, afterFrame_delimit,
-    position_blocks hw, List.all_eq_true, List.any_eq_true, List.mem_map, List.mem_range,
-    forall_exists_index, and_imp, forall_apply_eq_imp_iff₂, exists_exists_and_eq_and,
-    Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
-    decide_eq_true_eq, e, ← imp_iff_not_or]
-  simp only [Ordered, Fin.forall_iff, Fin.exists_iff, List.length_map, Fin.getElem_fin,
-    List.getElem_map]
-  constructor
-  · intro h j hj k hk hkj
-    obtain ⟨r, hr, hrj, hR⟩ := h j hj k hk hkj
-    exact ⟨r, hr, hrj, (ridgeTest_spec (at_position hw ⟨j, hj⟩) (at_position hw ⟨k, hk⟩)
-      (at_position hw ⟨r, hr⟩)).mp hR⟩
-  · intro h j hj k hk hkj
-    obtain ⟨r, hr, hrj, hR⟩ := h j hj k hk hkj
-    exact ⟨r, hr, hrj, (ridgeTest_spec (at_position hw ⟨j, hj⟩) (at_position hw ⟨k, hk⟩)
-      (at_position hw ⟨r, hr⟩)).mpr hR⟩
-
-/-! ### Polynomial running time on the raw bitstrings -/
-
-private theorem polyHasVertex {a v : Bits → Bits} (ha : IsPolyTime a) (hv : IsPolyTime v) :
-    IsPolyTime fun x => hasVertex (a x) (v x) := by
-  refine polyAnyF ?_ hv ha
-  exact polyNatEq polyAfterFrame polyFirstFrame
-
-private theorem polyCovered {x w : Bits → Bits} (hx : IsPolyTime x) (hw : IsPolyTime w) :
-    IsPolyTime fun z => covered (x z) (w z) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have hv : IsPolyTime fun z => hasVertex (firstFrame z) (afterFrame z) := polyHasVertex f a
-  have hs : IsPolyTime fun z => same (firstFrame z) (afterFrame z) :=
-    combine Bool.and (polyAllF hv a f) (polyAllF hv f a)
-  refine polyAllF ?_ hw hx
-  exact polyAnyF hs a f
-
-private theorem polyRidgeTest {a b c : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b)
-    (hc : IsPolyTime c) : IsPolyTime fun z => ridgeTest (a z) (b z) (c z) := by
-  have f := polyFirstFrame
-  have t := polyAfterFrame
-  have u := f.comp t
-  refine polyAnyF ?_ (polyPack hb (polyPack ha hc)) ha
-  refine combine Bool.and (polyNotB (polyHasVertex (f.comp f) t))
-    (polyAllF ?_ (polyPack t (u.comp t)) (u.comp f))
-  exact combine Bool.or (polyNatEq t (f.comp f)) (polyHasVertex u t)
-
-private theorem polyPositions {w : Bits → Bits} (hw : IsPolyTime w) :
-    IsPolyTime fun z => positions (w z) := by
-  have hm : IsPolyTime frameMarks := StreamScan.polyScan _ _ _
-  have h := polyTabulate (hw.comp hm) (polyConst [])
-    (f := fun i _ => delimit (encodeNat i.length))
-    (polyFirstFrame.comp CardinalitySubsetSum.polyFramedLength)
-  convert h using 2 with z
-  change (((List.range (frameMarks (w z)).length).map bitEncode).map delimit).flatten = _
-  simp only [Function.comp_apply, List.length_replicate, List.flatMap_def, List.map_map,
-    Function.comp_def, BinaryNatEncoding.bitEncode_nat]
-
-private theorem polyOrderedTest {w : Bits → Bits} (hw : IsPolyTime w) :
-    IsPolyTime fun z => orderedTest (w z) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have j := f.comp f
-  have u := f.comp a
-  have v := u.comp a
-  have hr : IsPolyTime fun z => witnessAt (firstFrame z) (afterFrame z) :=
-    combine Bool.and (polyNatLt a j) (polyRidgeTest (polyFrameAt j v)
-      (polyFrameAt (u.comp f) v) (polyFrameAt a v))
-  have hk : IsPolyTime fun z => earlierAt (firstFrame z) (afterFrame z) :=
-    combine Bool.or (polyNotB (polyNatLt a j))
-      (polyAnyF hr (polyPack j (polyPack a u)) (polyPositions u))
-  refine polyAllF ?_ hw (polyPositions hw)
-  exact polyAllF hk (polyPack a f) (polyPositions f)
-
-private def verify (d : ℕ) (q : Bits × Bits) : Bool :=
-  (bitDecode (α := ShellabilityInstance) q.1).isSome &&
-    (bitDecode (α := ShellabilityInstance) q.2).isSome && well d q.1 &&
+private def verify (d : ℕ) (q : ShellabilityInstance × ShellabilityInstance) : Bool :=
+  !q.1.isEmpty && (q.1.all fun a => decide (a.dedup = a) && decide (a.length = d + 1)) &&
     covered q.1 q.2 && covered q.2 q.1 && orderedTest q.2
 
-private theorem polyVerify (d : ℕ) : IsPolyTime (verify d) := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hd := polyDecodable_list (polyDecodable_list polyDecodable_nat)
-  have hr : IsPolyTime fun z => rowOK d (firstFrame z) (afterFrame z) :=
-    combine Bool.and (BanksWinner.polyNodupNat polyAfterFrame)
-      (polyFrameCountEq (polyConst (bitEncode (d + 1))) polyAfterFrame)
-  have hi := combine Bool.and (polyFrameLt (polyConst []) hx) (polyAllF hr (polyConst []) hx)
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (hd _ hx) (hd _ hw)) hi) (polyCovered hx hw)) (polyCovered hw hx))
-    (polyOrderedTest hw)
-  refine polyFromRaw h ?_
-  rintro ⟨x, w⟩
-  simp only [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl,
-    Function.comp_apply, firstFrame_delimit, afterFrame_delimit, StreamScan.unframeBits_encode,
-    verify, well]
+private theorem polyVerify (d : ℕ) : PolyRaw (verify d) := by
+  unfold verify covered orderedTest ridgeTest
+  fun_prop
 
-private theorem verify_spec {x w : Bits} {i s : ShellabilityInstance} (hx : bitDecode x = some i)
-    (hw : bitDecode w = some s) (d : ℕ) : verify d (x, w) = true ↔
+private theorem verify_spec (d : ℕ) (i s : ShellabilityInstance) : verify d (i, s) = true ↔
     ((WellFormed d i ∧ i.map List.toFinset ⊆ s.map List.toFinset) ∧
       s.map List.toFinset ⊆ i.map List.toFinset) ∧ Ordered (s.map List.toFinset) := by
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, Bool.and_eq_true, well_spec hx,
-    covered_spec hx hw, covered_spec hw hx, orderedTest_spec hw]
+  simp only [verify, Bool.and_eq_true, Bool.not_eq_true', List.isEmpty_eq_false_iff,
+    List.all_eq_true, decide_eq_true_eq, List.dedup_eq_self, wellFormed_iff, covered_spec,
+    orderedTest_spec]
 
 /-! ### Certificate size and correctness -/
 
@@ -344,59 +176,33 @@ private theorem representatives {i : ShellabilityInstance} {l : List Face}
     obtain ⟨s, hs, rfl⟩ := ih (fun _ hg => h (List.mem_cons_of_mem _ hg))
     exact ⟨a :: s, List.cons_subset.mpr ⟨ha, hs⟩, rfl⟩
 
--- Charge each row at most its raw payload length, even for noncanonical binary input.
-private theorem short {x : Bits} {i s : ShellabilityInstance} (hx : bitDecode x = some i)
-    (hs : s.Subperm i) : (bitEncode s).length ≤ 11 * x.length := by
-  let cost (a : List ℕ) := (bitEncode a).length / 3
-  have hc := sum_le_of_decode cost (fun _ _ ha => by
-    have := decoded_list_nat_encode_length_le ha
-    unfold cost
-    omega) hx
-  have hsum : (s.map cost).sum ≤ (i.map cost).sum := by
-    obtain ⟨t, hp, ht⟩ := List.subperm_iff.mp hs
-    rw [← (hp.map cost).sum_eq]
-    exact (ht.map cost).sum_le_sum (fun _ _ => Nat.zero_le _)
-  have bound (t : ShellabilityInstance) :
-      (bitEncode t).length ≤ 6 * (t.map cost).sum + 5 * t.length := by
-    induction t with
-    | nil => exact Nat.zero_le _
-    | cons a t ih =>
-      change (delimit (bitEncode a) ++ bitEncode t).length ≤ _
-      simp only [List.length_append, length_delimit, List.map_cons, List.sum_cons,
-        List.length_cons, cost] at ih ⊢
-      omega
-  have := hs.length_le.trans (decoded_list_length_le hx)
-  have := bound s
-  omega
-
 /-- **SHELLABILITY belongs to NP for pure `d`-dimensional complexes, for every fixed `d ≥ 2`.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem shellability_mem_NP (d : ℕ) (hd : 2 ≤ d) :
     shellabilityDec d ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 11 * Polynomial.X, verify d, polyVerify d, fun x => ?_⟩
-  rw [shellabilityDec_eq_true]
-  cases hx : bitDecode (α := ShellabilityInstance) x with
-  | none => simp [hx, verify]
-  | some i =>
-    simp only [Option.some.injEq, exists_eq_left', shellabilityFeasible_iff]
-    constructor
-    · rintro ⟨hi, l, hn, hf, hall, hp⟩
-      have hli : l ⊆ i.map List.toFinset := fun F hF => (facet_iff hi F).mp (hf F hF)
-      obtain ⟨s, hs, rfl⟩ := representatives hli
-      refine ⟨bitEncode s, ?_, (verify_spec hx (bitDecode_bitEncode s) d).mpr
-        ⟨⟨⟨hi, ?_⟩, hli⟩, (ordered_iff hd (fun _ h => listed_card hi (hli h))).mpr ⟨hn, hp⟩⟩⟩
-      · simpa using short hx ((hn.of_map _).subperm hs)
-      · intro F hF
-        have h := (facet_iff hi F).mpr hF
-        exact hall F h.1 h
-    · rintro ⟨w, _, hv⟩
-      cases hw : bitDecode (α := ShellabilityInstance) w with
-      | none => simp [verify, hw] at hv
-      | some s =>
-        obtain ⟨⟨⟨hi, his⟩, hsi⟩, ho⟩ := (verify_spec hx hw d).mp hv
-        obtain ⟨hn, hp⟩ := (ordered_iff hd (fun _ h => listed_card hi (hsi h))).mp ho
-        exact ⟨hi, s.map List.toFinset, hn, fun F hF => (facet_iff hi F).mpr (hsi hF),
-          fun F _ h => his ((facet_iff hi F).mp h), hp⟩
+  have hc := polyCanonical_list (polyCanonical_list polyCanonical_nat)
+  have hdec := polyDecodable_list (polyDecodable_list polyDecodable_nat)
+  refine mem_NP_of_polyRaw hc hdec hc hdec (P := fun i => WellFormed d i ∧ ShellabilityFeasible d i)
+    (shellabilityDec_eq_true d) (polyVerify d) ?_ Polynomial.X ?_
+  · intro i s hv
+    obtain ⟨⟨⟨hi, his⟩, hsi⟩, ho⟩ := (verify_spec d i s).mp hv
+    obtain ⟨hn, hp⟩ := (ordered_iff hd (fun _ h => listed_card hi (hsi h))).mp ho
+    rw [shellabilityFeasible_iff]
+    exact ⟨hi, s.map List.toFinset, hn, fun F hF => (facet_iff hi F).mpr (hsi hF),
+      fun F _ h => his ((facet_iff hi F).mp h), hp⟩
+  · rintro i ⟨hi, hl⟩
+    obtain ⟨l, hn, hf, hall, hp⟩ := (shellabilityFeasible_iff d i).mp hl
+    have hli : l ⊆ i.map List.toFinset := fun F hF => (facet_iff hi F).mp (hf F hF)
+    obtain ⟨s, hs, rfl⟩ := representatives hli
+    refine ⟨s, (verify_spec d i s).mpr
+      ⟨⟨⟨hi, ?_⟩, hli⟩, (ordered_iff hd (fun _ h => listed_card hi (hli h))).mpr ⟨hn, hp⟩⟩, ?_⟩
+    · intro F hF
+      have h := (facet_iff hi F).mpr hF
+      exact hall F h.1 h
+    · -- The chosen rows form a sublist of a permutation of the input rows.
+      obtain ⟨t, ht, hst⟩ := List.subperm_iff.mp ((hn.of_map _).subperm hs)
+      rw [Polynomial.eval_X, PolyRaw.encode_list s, PolyRaw.encode_list i]
+      exact ((hst.map bitEncode).map delimit).flatten.length_le.trans_eq
+        ((ht.map bitEncode).map delimit).flatten.length_eq
 
 end MetaMathlibExt.Complexity.NPComplete.Shellability
