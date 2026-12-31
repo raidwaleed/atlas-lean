@@ -40,53 +40,43 @@ private lemma mem_image_sq_Icc_self_iff (m : ℕ) :
   · rintro ⟨k, hk, rfl⟩
     exact Finset.mem_image.mpr ⟨k, Finset.mem_Icc.mpr ⟨hk, Nat.le_self_pow two_ne_zero k⟩, rfl⟩
 
-private lemma theta_coeff_window (d : ℕ) (hd : d ≠ 0) (a : ℤ) (n i : ℕ) (hi : i ≤ n) :
+open scoped Classical in
+/-- For `d ≠ 0` and `a : ℤ`, the series `θ(a X^d)` has constant term `1`, coefficient
+`2 * a ^ (i / d)` at degrees `i = d * k ^ 2` with `k ≥ 1`, and zero elsewhere. -/
+private lemma coeff_expand_rescale_theta (d : ℕ) (hd : d ≠ 0) (a : ℤ) (i : ℕ) :
     (expand d hd (rescale a squareThetaSeries)).coeff i =
       (if i = 0 then 1 else 0) +
-        ∑ k ∈ Finset.Icc 1 n, if d * k ^ 2 = i then 2 * a ^ (k ^ 2) else 0 := by
-  classical
-  by_cases hzero : i = 0
-  · subst i
-    rw [Finset.sum_eq_zero]
-    · simp [coeff_expand, coeff_rescale, coeff_squareThetaSeries_small.1]
-    · intro k hk
-      have hkpos := (Finset.mem_Icc.mp hk).1
-      have hne : d * k ^ 2 ≠ 0 := mul_ne_zero hd (pow_ne_zero _ (by omega))
-      simp [hne]
-  rw [ite_eq_right hzero, zero_add]
+        if ∃ k, 1 ≤ k ∧ d * k ^ 2 = i then 2 * a ^ (i / d) else 0 := by
   by_cases hdiv : d ∣ i
   · obtain ⟨j, rfl⟩ := hdiv
-    have hj : j ≠ 0 := by intro h; simp [h] at hzero
-    rw [coeff_expand_mul, coeff_rescale, coeff_squareThetaSeries, ite_eq_right hj]
-    simp only [mem_image_sq_Icc_self_iff]
-    by_cases hs : ∃ k, 1 ≤ k ∧ k ^ 2 = j
-    · obtain ⟨k, hk, rfl⟩ := hs
-      have hkn : k ≤ n := by
-        nlinarith [Nat.le_self_pow two_ne_zero k, Nat.one_le_iff_ne_zero.mpr hd]
-      rw [ite_eq_left ⟨k, hk, rfl⟩]
-      rw [Finset.sum_eq_single_of_mem k (Finset.mem_Icc.mpr ⟨hk, hkn⟩)]
-      · simp [mul_comm]
-      · intro l hl hne
-        have hsq : d * l ^ 2 ≠ d * k ^ 2 := by
-          intro h
-          exact hne (Nat.pow_left_injective (by decide : 2 ≠ 0)
-            (Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hd) h))
-        simp [hsq]
-    · rw [ite_eq_right hs, mul_zero]
-      symm
-      apply Finset.sum_eq_zero
-      intro k hk
-      have hne : d * k ^ 2 ≠ d * j := by
-        intro h
-        exact hs ⟨k, (Finset.mem_Icc.mp hk).1,
-          Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hd) h⟩
-      simp [hne]
-  · rw [coeff_expand_of_not_dvd _ _ _ hdiv]
-    symm
-    apply Finset.sum_eq_zero
-    intro k hk
-    have hne : d * k ^ 2 ≠ i := by intro h; exact hdiv ⟨k ^ 2, h.symm⟩
-    simp [hne]
+    have hd' := Nat.pos_of_ne_zero hd
+    rw [coeff_expand_mul, coeff_rescale, coeff_squareThetaSeries]
+    simp only [mem_image_sq_Icc_self_iff, Nat.mul_left_cancel_iff hd',
+      Nat.mul_div_cancel_left _ hd']
+    by_cases hj : j = 0
+    · simp [hj]
+    · simp [hd, hj, mul_ite, mul_comm]
+  · have hi : i ≠ 0 := fun h => hdiv (by rw [h]; exact dvd_zero d)
+    have hs : ¬ ∃ k, 1 ≤ k ∧ d * k ^ 2 = i := by
+      rintro ⟨k, _, h⟩
+      exact hdiv ⟨k ^ 2, h.symm⟩
+    simp [coeff_expand, hdiv, hi, hs]
+
+open scoped Classical in
+private lemma theta_coeff_window (d : ℕ) (hd : d ≠ 0) (a : ℤ) (n i : ℕ) (hi : i ≤ n) :
+    (if ∃ k, 1 ≤ k ∧ d * k ^ 2 = i then 2 * a ^ (i / d) else 0) =
+      ∑ k ∈ Finset.Icc 1 n, if d * k ^ 2 = i then 2 * a ^ (k ^ 2) else 0 := by
+  split_ifs with hs
+  · obtain ⟨k, hk, rfl⟩ := hs
+    have hd' := Nat.pos_of_ne_zero hd
+    have hkn : k ≤ n := (Nat.le_self_pow two_ne_zero k).trans
+      ((Nat.le_mul_of_pos_left _ hd').trans hi)
+    simp only [Nat.mul_div_cancel_left _ hd', Nat.mul_left_cancel_iff hd',
+      (Nat.pow_left_injective two_ne_zero).eq_iff, Finset.sum_ite_eq',
+      ite_eq_left (Finset.mem_Icc.mpr ⟨hk, hkn⟩)]
+  · symm
+    refine Finset.sum_eq_zero fun k hk => ite_eq_right fun h => ?_
+    exact hs ⟨k, (Finset.mem_Icc.mp hk).1, h⟩
 
 private lemma theta_convolution (d : ℕ) (hd : d ≠ 0) (a : ℤ) (F : ℤ⟦X⟧) (n : ℕ) :
     (expand d hd (rescale a squareThetaSeries) * F).coeff n =
@@ -99,33 +89,13 @@ private lemma theta_convolution (d : ℕ) (hd : d ≠ 0) (a : ℤ) (F : ℤ⟦X�
         ((if i = 0 then 1 else 0) +
           ∑ k ∈ Finset.Icc 1 n, if d * k ^ 2 = i then 2 * a ^ (k ^ 2) else 0) *
             F.coeff (n - i) := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      rw [theta_coeff_window d hd a n i (Nat.le_of_lt_succ (Finset.mem_range.mp hi))]
-    _ = F.coeff n + ∑ k ∈ Finset.Icc 1 n,
-        ∑ i ∈ Finset.range (n + 1),
-          if d * k ^ 2 = i then 2 * a ^ (k ^ 2) * F.coeff (n - i) else 0 := by
-      simp_rw [add_mul, Finset.sum_mul, ite_mul, zero_mul]
-      rw [Finset.sum_add_distrib, Finset.sum_comm]
-      simp
+      refine Finset.sum_congr rfl fun i hi => ?_
+      rw [coeff_expand_rescale_theta,
+        theta_coeff_window d hd a n i (Finset.mem_range_succ_iff.mp hi)]
     _ = _ := by
-      rw [Finset.mul_sum, Finset.sum_filter]
-      congr 1
-      apply Finset.sum_congr rfl
-      intro k hk
-      by_cases hkn : d * k ^ 2 ≤ n
-      · rw [ite_eq_left hkn, Finset.sum_eq_single_of_mem (d * k ^ 2)
-          (Finset.mem_range.mpr (Nat.lt_succ_of_le hkn))]
-        · simp [mul_assoc]
-        · intro i hi hne
-          simp [Ne.symm hne]
-      · rw [ite_eq_right hkn]
-        apply Finset.sum_eq_zero
-        intro i hi
-        have hne : d * k ^ 2 ≠ i := by
-          intro h
-          exact hkn (h ▸ Nat.le_of_lt_succ (Finset.mem_range.mp hi))
-        simp [hne]
+      simp_rw [add_mul, Finset.sum_mul, ite_mul, zero_mul]
+      rw [Finset.sum_add_distrib, Finset.sum_comm, Finset.mul_sum, Finset.sum_filter]
+      simp [Finset.sum_ite_eq, mul_assoc]
 
 private lemma square_shift_indices (n : ℕ) :
     (Finset.Icc 1 (2 * n)).filter (fun k => 2 * k ^ 2 ≤ 2 * n) =
@@ -148,11 +118,8 @@ private lemma even_counts_theta_identity :
   rw [square_shift_indices, ← coeff_squareThetaSeries] at hr
   refine Eq.trans ?_ hr
   congr 2
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hle := (Finset.mem_filter.mp hk).2
-  have hsub : 2 * (n - k ^ 2) = 2 * n - 2 * k ^ 2 := by omega
-  rw [hsub]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Nat.mul_sub]
   congr 1
   apply neg_one_pow_congr
   simp [sq, parity_simps]
@@ -160,38 +127,18 @@ private lemma even_counts_theta_identity :
 private lemma theta_even_coeff (n : ℕ) :
     squareThetaSeries.coeff (2 * n) = (expand 2 two_ne_zero squareThetaSeries).coeff n := by
   classical
-  have hroot (k : ℕ) (hk : k ^ 2 = 2 * n) : ∃ l, k = 2 * l ∧ n = 2 * l ^ 2 := by
-    have he : Even (k ^ 2) := ⟨n, by omega⟩
-    obtain ⟨l, hl⟩ := (Nat.even_pow.mp he).1
-    refine ⟨l, by omega, ?_⟩
-    nlinarith [hl]
-  by_cases hd : 2 ∣ n
-  · obtain ⟨j, rfl⟩ := hd
-    rw [coeff_expand_mul, coeff_squareThetaSeries, coeff_squareThetaSeries]
-    by_cases hj : j = 0
-    · subst j
-      simp
-    have hzero : 2 * (2 * j) ≠ 0 := by omega
-    rw [ite_eq_right hzero, ite_eq_right hj]
-    have hs : (∃ k, 1 ≤ k ∧ k ^ 2 = 2 * (2 * j)) ↔ ∃ l, 1 ≤ l ∧ l ^ 2 = j := by
-      constructor
-      · rintro ⟨k, hk, he⟩
-        obtain ⟨l, hkl, hjl⟩ := hroot k he
-        exact ⟨l, by omega, by omega⟩
-      · rintro ⟨l, hl, he⟩
-        exact ⟨2 * l, by omega, by nlinarith [he]⟩
-    simp only [mem_image_sq_Icc_self_iff, hs]
-  · rw [coeff_expand_of_not_dvd _ _ _ hd, coeff_squareThetaSeries]
-    have hn : 2 * n ≠ 0 := by
-      intro h
-      have hz : n = 0 := by omega
-      exact hd (by rw [hz]; exact dvd_zero 2)
-    rw [ite_eq_right hn]
-    have hs : ¬ ∃ k, 1 ≤ k ∧ k ^ 2 = 2 * n := by
-      rintro ⟨k, _, he⟩
-      obtain ⟨l, _, hl⟩ := hroot k he
-      exact hd ⟨l ^ 2, hl⟩
-    simp only [mem_image_sq_Icc_self_iff, hs, ite_false]
+  have hs : (∃ k, 1 ≤ k ∧ k ^ 2 = 2 * n) ↔ ∃ l, 1 ≤ l ∧ 2 * l ^ 2 = n := by
+    constructor
+    · rintro ⟨k, hk, he⟩
+      have heven : Even (k ^ 2) := ⟨n, by omega⟩
+      obtain ⟨l, hl⟩ := (Nat.even_pow.mp heven).1
+      exact ⟨l, by omega, by nlinarith [hl]⟩
+    · rintro ⟨l, hl, rfl⟩
+      exact ⟨2 * l, by omega, by ring⟩
+  have h₁ := coeff_expand_rescale_theta 1 one_ne_zero 1 (2 * n)
+  have h₂ := coeff_expand_rescale_theta 2 two_ne_zero 1 n
+  simp [hs] at h₁ h₂
+  exact h₁.trans h₂.symm
 
 /-- **Overpartitions of even numbers into odd parts.** Let $\mathrm{po}(m)$ be the number of
 overpartitions of $m$ into odd parts and $\overline{p}(m)$ the number of overpartitions of $m$.
