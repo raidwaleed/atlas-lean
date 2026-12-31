@@ -23,10 +23,8 @@ the sum running over the [symmetric group](../../../GroupTheory/automorphisms/au
 ## Proof depends on
 
 - [Poincaré–Birkhoff–Witt theorem](pbw-graded-form.md) (that $\varphi$ is an isomorphism)
-
-## Expansion
-
-A good expansion adds a page stating that a linear map between exhaustively filtered vector spaces whose associated graded map is bijective is itself bijective, which the source's proof of the corollary uses. The source asserts the compatibility of $\sigma$ with the adjoint actions without proof.
+- [Degree Filtration](../../not-yet-classified/filtration/degree-filtration.md) (the stages $F_n U(\mathfrak g)$ that the proof compares)
+- [Each element of the enveloping algebra lies in a stage of the degree filtration](../../not-yet-classified/filtration/degree-filtration-exhaustive.md)
 
 ## Sources
 
