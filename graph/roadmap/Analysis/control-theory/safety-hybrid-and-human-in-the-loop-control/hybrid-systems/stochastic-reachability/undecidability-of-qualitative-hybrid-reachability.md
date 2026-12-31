@@ -17,7 +17,8 @@ The undecidability concerns descriptions that can effectively express the instan
 
 ## Related topics
 
-- [Qualitative reachability is undecidable for linear stochastic hybrid systems with exponential delays](../qualitative-reachability-for-linear-stochastic-hybrid-systems.md): the same questions for a finitely presented class whose guards may combine several variables.
+- [Almost-sure reachability with five variables and two slopes](../almost-sure-reachability-with-five-variables-and-two-slopes.md) and [The avoid-set membership test already decides nonhalting](../the-avoid-set-membership-test-already-decides-nonhalting.md): the same two questions for a finitely presented class with exponential delays whose guards may combine several variables.
+- [Strict rational tolerance tests on the two-point simulation image](../strict-rational-tolerance-tests-on-the-two-point-simulation-image.md): the corresponding decision problem for a fixed precision.
 
 ## Sources
 
