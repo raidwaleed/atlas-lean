@@ -132,27 +132,13 @@ theorem existsUnique_isSelectAnswer {x : ℕ} (hx : 1 ≤ x) (hxn : x ≤ rank A
     ∃! k, IsSelectAnswer A x k := by
   classical
   have hex : ∃ k, x ≤ rank A k := ⟨n, hxn⟩
-  refine ⟨Nat.find hex, ⟨?_, Nat.find_min' hex hxn, ?_, Nat.find_spec hex⟩, ?_⟩
-  · by_contra h
-    have h0 : Nat.find hex = 0 := by omega
-    have := Nat.find_spec hex
-    rw [h0, rank_zero] at this
-    omega
-  · by_contra h
-    rw [not_lt] at h
-    have hpos : 0 < Nat.find hex := by
-      by_contra h0
-      have := Nat.find_spec hex
-      rw [show Nat.find hex = 0 by omega, rank_zero] at this
-      omega
-    exact Nat.find_min hex (by omega : Nat.find hex - 1 < Nat.find hex) h
-  · rintro k ⟨hk1, hkn, hlt, hle⟩
-    have hmin := Nat.find_min' hex hle
-    by_contra hne
-    have hlt' : Nat.find hex < k := lt_of_le_of_ne hmin (Ne.symm hne)
-    have := rank_mono A (by omega : Nat.find hex ≤ k - 1)
-    have := Nat.find_spec hex
-    omega
+  have hs := Nat.find_spec hex
+  have hpos : 0 < Nat.find hex := by rw [Nat.find_pos, rank_zero, not_le]; exact hx
+  refine ⟨Nat.find hex, ⟨hpos, Nat.find_min' hex hxn,
+    not_le.1 (Nat.find_min hex (Nat.sub_lt hpos Nat.one_pos)), hs⟩, ?_⟩
+  rintro k ⟨-, -, hlt, hle⟩
+  refine le_antisymm (le_of_not_gt fun h => ?_) (Nat.find_min' hex hle)
+  exact hlt.not_ge (hs.trans (rank_mono A (Nat.le_sub_one_of_lt h)))
 
 end RankSelect
 
@@ -167,29 +153,19 @@ theorem IsSuccinctRankStructure.le_mul {n w r t S : ℕ} {enc : (Fin n → Bool)
     {query : ℕ → Program S w ℕ} (h : IsSuccinctRankStructure n w r t S enc query) :
     n ≤ S * w := by
   classical
-  have hrank : ∀ A A' : Fin n → Bool, enc A = enc A' → ∀ k, rank A k = rank A' k := by
-    intro A A' he k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      by_cases hk : k < n
-      · have h1 := (h.2 A (k + 1) (by omega) (by omega)).2
-        have h2 := (h.2 A' (k + 1) (by omega) (by omega)).2
-        rw [he] at h1
-        rw [← h1, ← h2]
-      · rw [rank_succ, rank_succ, ih]
-        simp only [hk, ↓reduceDIte]
   have hinj : Function.Injective fun (A : Fin n → Bool) (i : Fin S) => (enc A i).toFin := by
     intro A A' he
-    have he' : enc A = enc A' := by
-      funext i
-      exact BitVec.toFin_inj.mp (congrFun he i)
+    have he' : enc A = enc A' := funext fun i => BitVec.toFin_inj.mp (congrFun he i)
+    have hrank (k : ℕ) (hk : k ≤ n) : rank A k = rank A' k := by
+      rcases k.eq_zero_or_pos with rfl | h0
+      · simp
+      · rw [← (h.2 A k h0 hk).2, ← (h.2 A' k h0 hk).2, he']
     funext i
-    have hs := hrank A A' he' (i.val + 1)
-    rw [rank_succ, rank_succ, hrank A A' he' i.val] at hs
+    have hs := hrank (i + 1) i.isLt
+    rw [rank_succ, rank_succ, hrank i i.isLt.le, Nat.add_left_cancel_iff] at hs
     simp only [i.isLt, ↓reduceDIte, Fin.eta] at hs
-    have : (A i).toNat = (A' i).toNat := by omega
-    cases hA : A i <;> cases hA' : A' i <;> simp_all
+    revert hs
+    cases A i <;> cases A' i <;> simp
   have hcard := Fintype.card_le_of_injective _ hinj
   simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin] at hcard
   rw [← pow_mul, mul_comm] at hcard
@@ -221,14 +197,9 @@ theorem run_prefixCount (n : ℕ) (mem : Memory n 1) :
         acc + ∑ i ∈ range k, if h' : i < n then (mem ⟨i, h'⟩).toNat else 0
   | 0, _, acc => by simp [prefixCount, Program.run]
   | k + 1, h, acc => by
-    obtain ⟨ih1, ih2⟩ := run_prefixCount n mem k (Nat.le_of_succ_le h) (acc + (mem ⟨k, h⟩).toNat)
-    refine ⟨?_, ?_⟩
-    · simp only [prefixCount, Program.run]
-      omega
-    · simp only [prefixCount, Program.run]
-      rw [ih2, sum_range_succ]
-      simp only [show k < n by omega, ↓reduceDIte]
-      omega
+    have ih := run_prefixCount n mem k (Nat.le_of_succ_le h) (acc + (mem ⟨k, h⟩).toNat)
+    simp only [prefixCount, Program.run, sum_range_succ, show k < n from h, ↓reduceDIte]
+    omega
 
 /-- **Plain storage** (derived here): with one-bit cells, storing the array as it is and summing a
 prefix gives a succinct rank structure with redundancy `0` and `n` probes. -/

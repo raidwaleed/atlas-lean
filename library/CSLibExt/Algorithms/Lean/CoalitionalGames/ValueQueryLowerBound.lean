@@ -115,9 +115,7 @@ theorem run_askAll [DecidableEq Player] (L : List (Finset Player)) (k : (Finset 
     simp only [askAll, run, ih]
     congr 1
     funext T
-    by_cases hT : T = S
-    · simp [hT]
-    · simp [hT]
+    by_cases hT : T = S <;> simp [hT]
 
 theorem queries_askAll [DecidableEq Player] (L : List (Finset Player)) (k : (Finset Player → ℝ) → α)
     (v : CoopGame Player) : (askAll L k).queries v = L := by
@@ -164,33 +162,16 @@ theorem shapleyFormula_indicatorGame (S : Finset Player) (hS : S.Nonempty) (i : 
   rw [shapleyFormula_apply]
   simp only [indicatorGame_charFun_coe]
   by_cases hi : i ∈ S
-  · have h0 : ∀ T ∈ univ.filter (fun T : Finset Player => i ∈ T), T.erase i ≠ S := by
-      intro T _ h
-      exact notMem_erase i T (h ▸ hi)
-    rw [sum_congr rfl fun T hT => by rw [ite_eq_right (h0 T hT)]]
-    simp [hi]
-  · have h0 : ∀ T ∈ univ.filter (fun T : Finset Player => i ∈ T), T ≠ S := by
-      intro T hT h
-      exact hi (h ▸ (mem_filter.1 hT).2)
-    have h1 : ∀ T ∈ univ.filter (fun T : Finset Player => i ∈ T),
-        (T.erase i = S ↔ T = insert i S) := by
-      intro T hT
+  · have h0 (T : Finset Player) : T.erase i ≠ S := fun h => notMem_erase i T (h ▸ hi)
+    simp [h0, hi]
+  · rw [sum_eq_single (insert i S)]
+    · simp [hi, erase_insert hi, card_insert_of_notMem hi]
+    · intro T hT hne
       have hiT := (mem_filter.1 hT).2
-      constructor
-      · rintro rfl
-        exact (insert_erase hiT).symm
-      · rintro rfl
-        exact erase_insert hi
-    rw [sum_congr rfl fun T hT =>
-      show _ = -(if T = insert i S then shapleyWeight (Fintype.card Player) T.card else 0) by
-        rw [ite_eq_right (h0 T hT)]
-        by_cases h : T = insert i S
-        · rw [ite_eq_left ((h1 T hT).2 h), ite_eq_left h]
-          ring
-        · rw [ite_eq_right (mt (h1 T hT).1 h), ite_eq_right h]
-          ring]
-    rw [sum_neg_distrib, sum_ite_eq']
-    simp [hi, card_insert_of_notMem hi]
+      have hTS : T ≠ S := fun h => hi (h ▸ hiT)
+      have herase : T.erase i ≠ S := fun h => hne (h ▸ (insert_erase hiT).symm)
+      simp [hTS, herase]
+    · simp
 
 /-- **Every correct deterministic algorithm asks for every nonempty coalition, on every game.**
 If the query tree `t` returns the Shapley payoff `φᵢ(v)` of player `i` exactly on every game
@@ -200,12 +181,9 @@ theorem mem_queries_of_computes (i : Player) (t : QueryTree Player ℝ)
     (ht : ∀ v : CoopGame Player, t.run v = shapleyFormula v i) (v : CoopGame Player)
     (S : Finset Player) (hS : S.Nonempty) : S ∈ t.queries v := by
   by_contra hq
-  have hagree : ∀ T ∈ t.queries v,
-      v.charFun ↑T = (v + indicatorGame S hS).charFun ↑T := by
-    intro T hT
+  have hrun := (run_eq_and_queries_eq_of_agree t v (v + indicatorGame S hS) fun T hT => by
     change v.charFun ↑T = v.charFun ↑T + (indicatorGame S hS).charFun ↑T
-    rw [indicatorGame_charFun_coe, ite_eq_right fun (h : T = S) => hq (h ▸ hT), add_zero]
-  have hrun := (run_eq_and_queries_eq_of_agree t v _ hagree).1
+    rw [indicatorGame_charFun_coe, ite_eq_right fun (h : T = S) => hq (h ▸ hT), add_zero]).1
   rw [ht, ht, map_add, Pi.add_apply, left_eq_add, shapleyFormula_indicatorGame] at hrun
   split_ifs at hrun
   · exact (shapleyWeight_pos).ne' hrun
@@ -255,18 +233,13 @@ noncomputable def tableReader (i : Player) : QueryTree Player ℝ :=
 theorem run_tableReader (i : Player) (v : CoopGame Player) :
     (tableReader i).run v = shapleyFormula v i := by
   rw [tableReader, run_askAll, shapleyFormula_apply]
-  have hf : ∀ T : Finset Player,
+  have hf (T : Finset Player) :
       (if T ∈ (univ.filter fun S : Finset Player => S.Nonempty).toList then v.charFun ↑T
         else 0) = v.charFun ↑T := by
-    intro T
-    by_cases hT : T.Nonempty
+    rcases T.eq_empty_or_nonempty with rfl | hT
+    · simp [v.empty]
     · simp [hT]
-    · rw [not_nonempty_iff_eq_empty] at hT
-      subst hT
-      simp [v.empty]
-  refine sum_congr rfl fun S _ => ?_
-  dsimp only
-  rw [hf, hf]
+  simp only [hf]
 
 theorem length_queries_tableReader (i : Player) (v : CoopGame Player) :
     ((tableReader i).queries v).length = 2 ^ Fintype.card Player - 1 := by
