@@ -106,20 +106,10 @@ private theorem finiteDimensional_ker_of_comp {U V W : Type*} [AddCommGroup U] [
     [AddCommGroup W] [Module k U] [Module k V] [Module k W] (T : V →ₗ[k] W) (m : U →ₗ[k] V)
     [FiniteDimensional k (LinearMap.ker (T ∘ₗ m))]
     [FiniteDimensional k (V ⧸ LinearMap.range m)] : FiniteDimensional k (LinearMap.ker T) := by
-  let φ : LinearMap.ker T →ₗ[k] V ⧸ LinearMap.range m :=
-    (LinearMap.range m).mkQ ∘ₗ (LinearMap.ker T).subtype
-  have h1 : FiniteDimensional k (LinearMap.ker φ) := by
-    let ψ : LinearMap.ker (T ∘ₗ m) →ₗ[k] LinearMap.ker φ :=
-      LinearMap.codRestrict _ (LinearMap.codRestrict (LinearMap.ker T)
-        (m ∘ₗ (LinearMap.ker (T ∘ₗ m)).subtype) (fun u ↦ u.2)) (fun u ↦ by
-          simpa [φ] using ⟨u.1, rfl⟩)
-    refine Module.Finite.of_surjective ψ ?_
-    rintro ⟨⟨v, hv⟩, hv'⟩
-    obtain ⟨u, rfl⟩ : v ∈ LinearMap.range m := by simpa [φ] using hv'
-    exact ⟨⟨u, hv⟩, rfl⟩
-  have h2 : FiniteDimensional k (LinearMap.ker T ⧸ LinearMap.ker φ) :=
-    Module.Finite.equiv φ.quotKerEquivRange.symm
-  exact Module.Finite.of_submodule_quotient (LinearMap.ker φ)
+  refine Module.Finite.iff_fg.mpr
+    (Submodule.fg_of_fg_map_of_fg_inf_ker (LinearMap.range m).mkQ (IsNoetherian.noetherian _) ?_)
+  rw [Submodule.ker_mkQ, inf_comm, ← Submodule.map_comap_eq, ← LinearMap.ker_comp]
+  exact (Module.Finite.iff_fg.mp ‹_›).map m
 
 /-- Conditions on a family `O` of `k`-subalgebras of a field `K` that make the index of the linear
 map attached to every idele meaningful:
@@ -151,12 +141,7 @@ private theorem IsIntegralIdele.mul {b c : ∀ x, O x} (hb : IsIntegralIdele b)
 
 private theorem finite_ker_mulLeft {b : ∀ x, O x} (hb : IsIntegralIdele b) :
     FiniteDimensional k (LinearMap.ker (LinearMap.mulLeft k b)) := by
-  have h : LinearMap.ker (LinearMap.mulLeft k b) = ⊥ := by
-    rw [LinearMap.ker_eq_bot']
-    intro o ho
-    funext x
-    simpa [hb.1 x] using congrFun ho x
-  rw [h]
+  rw [LinearMap.ker_eq_bot'.mpr fun o ho ↦ funext fun x ↦ by simpa [hb.1 x] using congrFun ho x]
   infer_instance
 
 variable (H : IsAdelic O)
@@ -220,27 +205,20 @@ theorem Internal.finite_ker_coker (a : (adeles O)ˣ) :
   have := H.finite_coker_mulLeft hb
   have := H.finite_coker_mulLeft hc
   have := finite_ker_mulLeft hb
-  have e1 : adelicMap H.finite_notMem (integralAdele b) =
+  have e : adelicMap H.finite_notMem (a : adeles O) ∘ₗ LinearMap.mulLeft k c =
       adelicMap H.finite_notMem 1 ∘ₗ LinearMap.mulLeft k b := by
-    rw [← adelicMap_mul_integralAdele, one_mul]
-  have e2 : adelicMap H.finite_notMem (integralAdele b) =
-      adelicMap H.finite_notMem (a : adeles O) ∘ₗ LinearMap.mulLeft k c := by
-    rw [← adelicMap_mul_integralAdele, h]
-  have k1 : FiniteDimensional k (LinearMap.ker (adelicMap H.finite_notMem (integralAdele b))) := by
-    rw [e1, LinearMap.ker_comp]
+    rw [← adelicMap_mul_integralAdele, ← adelicMap_mul_integralAdele, h, one_mul]
+  have k1 : FiniteDimensional k (LinearMap.ker
+      (adelicMap H.finite_notMem (a : adeles O) ∘ₗ LinearMap.mulLeft k c)) := by
+    rw [e, LinearMap.ker_comp]
     infer_instance
   have k2 : FiniteDimensional k ((adeles O ⧸ LinearMap.range (constants
       H.finite_notMem).toLinearMap) ⧸ LinearMap.range
-        (adelicMap H.finite_notMem (integralAdele b))) := by
-    rw [e1, LinearMap.range_comp]
+        (adelicMap H.finite_notMem (a : adeles O) ∘ₗ LinearMap.mulLeft k c)) := by
+    rw [e, LinearMap.range_comp]
     infer_instance
-  refine ⟨?_, ?_⟩
-  · rw [e2] at k1
-    exact finiteDimensional_ker_of_comp _ (LinearMap.mulLeft k c)
-  · refine Module.Finite.of_surjective _ (Submodule.factor_surjective
-      (?_ : LinearMap.range (adelicMap H.finite_notMem (integralAdele b)) ≤ _))
-    rw [e2]
-    exact LinearMap.range_comp_le_range _ _
+  exact ⟨finiteDimensional_ker_of_comp _ (LinearMap.mulLeft k c), Module.Finite.of_surjective _
+    (Submodule.factor_surjective (LinearMap.range_comp_le_range (LinearMap.mulLeft k c) _))⟩
 
 private theorem index_mul_integralAdele (a : (adeles O)ˣ) {c : ∀ x, O x}
     (hc : IsIntegralIdele c) :
@@ -297,52 +275,36 @@ noncomputable def degree : (adeles O)ˣ →* Multiplicative ℤ :=
 theorem toAdd_degree (a : (adeles O)ˣ) : (H.degree a).toAdd =
     (adelicMap H.finite_notMem (a : adeles O)).index - (adelicMap H.finite_notMem 1).index := rfl
 
-private theorem degree_of_forall_isUnit (a : (adeles O)ˣ) (u : ∀ x, O x) (hu : ∀ x, IsUnit (u x))
-    (h : (a : adeles O) = integralAdele u) : H.degree a = 1 := by
-  have hb : IsIntegralIdele u := ⟨fun x ↦ (hu x).ne_zero, by simp [hu]⟩
-  have hu' : IsUnit u := Pi.isUnit_iff.mpr hu
-  have hbij : Function.Bijective (LinearMap.mulLeft k u) :=
-    ⟨fun x y hxy ↦ hu'.mul_left_cancel hxy, fun y ↦ ⟨hu'.unit⁻¹ * y, by
-      rw [LinearMap.mulLeft_apply, ← mul_assoc, IsUnit.mul_val_inv, one_mul]⟩⟩
-  have h1 := H.index_mul_integralAdele 1 hb
-  rw [Units.val_one, one_mul, ← h, LinearMap.index_of_bijective hbij, add_zero] at h1
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_degree, h1, sub_self, toAdd_one]
+/-- For a family `O` satisfying `IsAdelic`, the idele given by a family `u` of units of the `O x`
+has degree zero. -/
+private theorem degree_map_integralAdele (u : (∀ x, O x)ˣ) :
+    H.degree (Units.map (integralAdele : (∀ x, O x) →ₐ[k] adeles O).toMonoidHom u) = 1 := by
+  have hu : ∀ x, IsUnit (u.1 x) := Pi.isUnit_iff.mp u.isUnit
+  have h1 := H.index_mul_integralAdele 1 (c := u.1) ⟨fun x ↦ (hu x).ne_zero, by simp [hu]⟩
+  rw [Units.val_one, one_mul, ← Units.toLinearMap_mulLeftLinearEquiv, LinearEquiv.index_eq_zero,
+    add_zero] at h1
+  exact Multiplicative.toAdd.injective (sub_eq_zero.mpr h1)
 
-private theorem degree_constants (a : (adeles O)ˣ) (g : Kˣ)
-    (h : (a : adeles O) = constants H.finite_notMem g) : H.degree a = 1 := by
-  set N := LinearMap.range (constants H.finite_notMem).toLinearMap with hN
-  let E : (adeles O ⧸ N) →ₗ[k] (adeles O ⧸ N) := N.mapQ N (LinearMap.mulLeft k (a : adeles O)) (by
-    rintro _ ⟨g', rfl⟩
-    exact ⟨g * g', by rw [h]; exact map_mul (constants H.finite_notMem) _ _⟩)
-  let E' : (adeles O ⧸ N) →ₗ[k] (adeles O ⧸ N) :=
-    N.mapQ N (LinearMap.mulLeft k ((a⁻¹ : (adeles O)ˣ) : adeles O)) (by
-      rintro _ ⟨g', rfl⟩
-      refine ⟨(g⁻¹ : Kˣ) * g', ?_⟩
-      change constants _ _ = ((a⁻¹ : (adeles O)ˣ) : adeles O) * constants _ g'
-      rw [Units.eq_inv_mul_iff_mul_eq, h]
-      change constants _ (g : K) * constants _ ((g⁻¹ : Kˣ) * g') = constants _ g'
-      rw [← map_mul, Units.mul_inv_cancel_left])
-  have hbij : Function.Bijective E := by
-    refine Function.bijective_iff_has_inverse.mpr ⟨E', fun x ↦ ?_, fun x ↦ ?_⟩
-    · obtain ⟨x, rfl⟩ := N.mkQ_surjective x
-      exact congrArg N.mkQ (Units.inv_mul_cancel_left a x)
-    · obtain ⟨x, rfl⟩ := N.mkQ_surjective x
-      exact congrArg N.mkQ (Units.mul_inv_cancel_left a x)
-  have hcomp : adelicMap H.finite_notMem (a : adeles O) = E ∘ₗ adelicMap H.finite_notMem 1 := by
+/-- For a family `O` satisfying `IsAdelic`, the constant idele with value a nonzero element `g` of
+`K` has degree zero. -/
+private theorem degree_map_constants (g : Kˣ) :
+    H.degree (Units.map (constants H.finite_notMem).toMonoidHom g) = 1 := by
+  set a := Units.map (constants H.finite_notMem).toMonoidHom g
+  let N := LinearMap.range (constants H.finite_notMem).toLinearMap
+  let E : (adeles O ⧸ N) ≃ₗ[k] (adeles O ⧸ N) :=
+    Submodule.Quotient.equiv N N (a.mulLeftLinearEquiv k (adeles O)) (by
+      have h : (a.mulLeftLinearEquiv k (adeles O)).toLinearMap ∘ₗ
+          (constants H.finite_notMem).toLinearMap =
+          (constants H.finite_notMem).toLinearMap ∘ₗ (g.mulLeftLinearEquiv k K).toLinearMap := rfl
+      rw [← LinearMap.range_comp, h, LinearMap.range_comp, LinearEquiv.range, Submodule.map_top])
+  have hcomp : adelicMap H.finite_notMem (a : adeles O) =
+      E.toLinearMap ∘ₗ adelicMap H.finite_notMem 1 := by
     ext o
     simp [adelicMap, E]
-  have := H.finite_ker
-  have := H.finite_coker
-  have h1 : FiniteDimensional k (LinearMap.ker E) := by
-    rw [LinearMap.ker_eq_bot.mpr hbij.injective]
-    infer_instance
-  have h2 : FiniteDimensional k ((adeles O ⧸ N) ⧸ LinearMap.range E) := by
-    have := Submodule.Quotient.subsingleton_iff.mpr (LinearMap.range_eq_top.mpr hbij.surjective)
-    exact Module.Finite.of_surjective (0 : k →ₗ[k] _) fun y ↦ ⟨0, Subsingleton.elim _ _⟩
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_degree, hcomp, LinearMap.index_comp, LinearMap.index_of_bijective hbij, zero_add,
-    sub_self, toAdd_one]
+  refine Multiplicative.toAdd.injective (sub_eq_zero.mpr ?_)
+  rw [hcomp, LinearMap.index_eq_finrank_sub, LinearMap.index_eq_finrank_sub, LinearEquiv.ker_comp,
+    (Submodule.Quotient.equiv _ _ E
+      (LinearMap.range_comp (adelicMap H.finite_notMem 1) E.toLinearMap).symm).finrank_eq]
 
 /-- For a family `O` satisfying `IsAdelic`, an idele whose value at each `x` is a unit of `O x`
 times a nonzero element `g` of `K` independent of `x` has degree zero. -/
@@ -351,8 +313,7 @@ theorem degree_eq_one_of_forall_eq_mul (a : (adeles O)ˣ) (u : ∀ x, (O x)ˣ) (
   have ha : a = Units.map (integralAdele : (∀ x, O x) →ₐ[k] adeles O).toMonoidHom
       (MulEquiv.piUnits.symm u) * Units.map (constants H.finite_notMem).toMonoidHom g :=
     Units.ext (Subtype.ext (funext h))
-  rw [ha, map_mul, H.degree_of_forall_isUnit _ (fun x ↦ u x) (fun x ↦ (u x).isUnit) rfl,
-    H.degree_constants _ g rfl, one_mul]
+  rw [ha, map_mul, H.degree_map_integralAdele, H.degree_map_constants, one_mul]
 
 end IsAdelic
 
