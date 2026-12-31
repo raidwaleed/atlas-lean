@@ -1,12 +1,16 @@
 # No uniform complete numerical-range bound has constant below two
 
 Suppose $c$ is real
-and for every pair of positive matrix sizes $n,m$, degree $d\ge 0$, complex matrix $A$ of size
-$n$, and complex matrix coefficients $B_0,\ldots,B_d$ of size $m$, the Euclidean operator norm
-of $\sum_{k=0}^d A^k\otimes B_k$ is at most $c$ times the supremum of the Euclidean operator
-norm of $\sum_{k=0}^d z^k B_k$ on the numerical range of $A$. The numerical range here uses
-$\langle x,Ax\rangle$ for unit vectors $x$, with the inner product linear in its second
-argument. Then $2\le c$. The bound from below is independent of the upper-bound theorem.
+and for every positive matrix size $n$, complex matrix $A$ of size $n$, and complex $1\times 1$
+matrix coefficients $B_0,B_1$, the Euclidean operator norm of $\sum_{k=0}^{1} A^k\otimes B_k$
+is at most $c$ times the supremum of the Euclidean operator norm of $\sum_{k=0}^{1} z^k B_k$
+on the numerical range of $A$. The numerical range here uses $\langle x,Ax\rangle$ for unit
+vectors $x$, with the inner product linear in its second argument. Then $2\le c$. The bound
+from below is independent of the upper-bound theorem.
+
+The cited sharpness statement, whose hypothesis quantifies over all positive coefficient sizes
+$m$ and all degrees $d\ge 0$, is a special case: its hypothesis implies the one here (take
+$m=1$ and $d=1$).
 
 ## Sources
 

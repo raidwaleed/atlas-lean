@@ -13,8 +13,10 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 /-!
 # Self-adjoint operators and an orthogonal complex structure
 
-Let `J` be a skew-adjoint operator on a real inner product space with `J² = -1` and
-`A`, `B` self-adjoint. Then `⟪J A x, B x⟫ = 0` for all `x` if and only if `J A` and `J B` commute.
+Let `J` be an injective skew-adjoint operator on a real inner product space and `A`, `B`
+self-adjoint. Then `⟪J A x, B x⟫ = 0` for all `x` if and only if `J A` and `J B` commute.
+The case of an orthogonal complex structure (`J² = -1`, which makes `J` injective) is a
+special case.
 
 ## Main declarations
 
@@ -27,28 +29,18 @@ open scoped RealInnerProductSpace
 
 namespace LinearMap
 
-/-- In a real inner product space, for a skew-adjoint `J` with `J ∘ J = -1` and self-adjoint `A`,
-`B`, `⟪J (A x), B x⟫ = 0` for all `x` iff `(J ∘ A) ∘ (J ∘ B) = (J ∘ B) ∘ (J ∘ A)`. -/
+/-- In a real inner product space, for an injective skew-adjoint `J` and self-adjoint `A`, `B`,
+`⟪J (A x), B x⟫ = 0` for all `x` iff `(J ∘ A) ∘ (J ∘ B) = (J ∘ B) ∘ (J ∘ A)`. A complex
+structure `J` (`J ∘ J = -1`) is injective, so the complex-structure case is a special case. -/
 theorem inner_comp_eq_zero_iff_commute_of_complexStructure
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (J A B : E →ₗ[ℝ] E)
     (hJ : ∀ x y : E, inner ℝ (J x) y = -(inner ℝ x (J y)))
-    (hJ2 : J.comp J = -(LinearMap.id : E →ₗ[ℝ] E))
+    (hJ2 : Function.Injective J)
     (hA : ∀ x y : E, inner ℝ (A x) y = inner ℝ x (A y))
     (hB : ∀ x y : E, inner ℝ (B x) y = inner ℝ x (B y)) :
     (∀ x : E, inner ℝ (J (A x)) (B x) = 0) ↔
       (J.comp A).comp (J.comp B) = (J.comp B).comp (J.comp A) := by
-  have hJJ (x : E) : J (J x) = -x := by
-    have h :=
-      congrArg (fun T : E →ₗ[ℝ] E => T x) hJ2
-    simpa [LinearMap.comp_apply] using h
-  have hJinj : Function.Injective J := by
-    intro x y hxy
-    have h : J (J x) = J (J y) := by
-      exact congrArg (fun z : E => J z) hxy
-    rw [hJJ x, hJJ y] at h
-    have h' := congrArg (fun z : E => -z) h
-    simpa only [neg_neg] using h'
   constructor
   · intro hq
     apply LinearMap.ext
@@ -79,7 +71,7 @@ theorem inner_comp_eq_zero_iff_commute_of_complexStructure
     have hc :=
       congrArg (fun T : E →ₗ[ℝ] E => T x) hcomm
     simp only [LinearMap.comp_apply] at hc
-    have hab : A (J (B x)) = B (J (A x)) := hJinj hc
+    have hab : A (J (B x)) = B (J (A x)) := hJ2 hc
     have hs :
         inner ℝ x (B (J (A x))) =
           inner ℝ (B (J (A x))) x := by

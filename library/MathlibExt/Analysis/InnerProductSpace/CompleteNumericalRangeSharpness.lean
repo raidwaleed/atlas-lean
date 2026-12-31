@@ -12,7 +12,8 @@ Portions of this file are adapted from:
 `openai/math` at revision `3344da59991ed94f9ba711217b29c1d760badfa6`.
 
 * `lean/ComparatorChallenges/DirectCrouzeix.lean`: the statement of `uniform_sharpness`
-  and the definitions inlined in its hypothesis.
+  and the definitions inlined in its hypothesis (here the hypothesis is weakened to
+  coefficient size `m = 1` and degree `d = 1`, so the cited statement is a special case).
 * `lean/OAI/Analysis/DirectCrouzeix/Sharpness.lean`: the matrix-entry estimate,
   two-dimensional shift witness, and sharpness proof.
 
@@ -71,28 +72,32 @@ private theorem norm_le_one_of_mem_shift_range {z : ℂ}
 
 
 /-- **No uniform complete numerical-range bound has constant below two.** Suppose $c$ is real
-and for every pair of positive matrix sizes $n,m$, degree $d\ge 0$, complex matrix $A$ of size
-$n$, and complex matrix coefficients $B_0,\ldots,B_d$ of size $m$, the Euclidean operator norm
-of $\sum_{k=0}^d A^k\otimes B_k$ is at most $c$ times the supremum of the Euclidean operator
-norm of $\sum_{k=0}^d z^k B_k$ on the numerical range of $A$. The numerical range here uses
-$\langle x,Ax\rangle$ for unit vectors $x$, with the inner product linear in its second
-argument. Then $2\le c$. The bound from below is independent of the upper-bound theorem.
+and for every positive matrix size $n$, complex matrix $A$ of size $n$, and complex $1\times 1$
+matrix coefficients $B_0,B_1$, the Euclidean operator norm of $\sum_{k=0}^{1} A^k\otimes B_k$
+is at most $c$ times the supremum of the Euclidean operator norm of $\sum_{k=0}^{1} z^k B_k$
+on the numerical range of $A$. The numerical range here uses $\langle x,Ax\rangle$ for unit
+vectors $x$, with the inner product linear in its second argument. Then $2\le c$. The bound
+from below is independent of the upper-bound theorem.
+
+The cited sharpness statement, whose hypothesis quantifies over all positive coefficient sizes
+$m$ and all degrees $d\ge 0$, is a special case: its hypothesis implies the one here (take
+$m=1$ and $d=1$).
 
 Source: OpenAI, *A direct proof of the complete Crouzeix inequality*, [sharpness
 statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DirectCrouzeix.lean#L27-L39).
 
 Sources: The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source. -/
 theorem two_le_of_uniform_complete_numericalRange_bound (c : ℝ)
-    (hc : ∀ (n m d : ℕ), 0 < n → 0 < m →
-      ∀ (A : Matrix (Fin n) (Fin n) ℂ) (B : Fin (d + 1) → Matrix (Fin m) (Fin m) ℂ),
-        ‖∑ k : Fin (d + 1), (A ^ (k : ℕ)) ⊗ₖ B k‖ ≤ c * sSup
-          ((fun z : ℂ => ‖∑ k : Fin (d + 1), (z ^ (k : ℕ)) • B k‖) ''
+    (hc : ∀ (n : ℕ), 0 < n →
+      ∀ (A : Matrix (Fin n) (Fin n) ℂ) (B : Fin (1 + 1) → Matrix (Fin 1) (Fin 1) ℂ),
+        ‖∑ k : Fin (1 + 1), (A ^ (k : ℕ)) ⊗ₖ B k‖ ≤ c * sSup
+          ((fun z : ℂ => ‖∑ k : Fin (1 + 1), (z ^ (k : ℕ)) • B k‖) ''
             (star '' MathlibExt.Analysis.InnerProductSpace.ToeplitzHausdorffWanted.numericalRange
               (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin n) A)))) :
     2 ≤ c := by
   let B : Fin 2 → Matrix (Fin 1) (Fin 1) ℂ := ![0, 1]
   let E := star '' numericalRange (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin 2) twoStepShift)
-  have h := hc 2 1 1 (by decide) (by decide) twoStepShift B
+  have h := hc 2 (by decide) twoStepShift B
   change ‖∑ k : Fin 2, (twoStepShift ^ (k : ℕ)) ⊗ₖ B k‖ ≤ c * sSup
     ((fun z : ℂ => ‖∑ k : Fin 2, (z ^ (k : ℕ)) • B k‖) '' E) at h
   have hleft : (∑ k : Fin 2, (twoStepShift ^ (k : ℕ)) ⊗ₖ B k) =
