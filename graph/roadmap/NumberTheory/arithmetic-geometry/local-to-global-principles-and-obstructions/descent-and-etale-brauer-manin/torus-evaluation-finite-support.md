@@ -13,9 +13,14 @@ Here $K_v$ is the completion at $v$. The same $F$ works for all choices of local
 - [Torsors and first cohomology](../../../../AlgebraicGeometry/grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md)
 - [Torsor descent set](colliot-thelene-sansuc-torsor-descent-set.md)
 
+## Proof depends on
+
+- [Spreading out a torus torsor over a smooth proper variety](spreading-out-a-torus-torsor.md)
+- [Local points give trivial fibres of a torus torsor over a proper model](trivial-fibres-of-a-torus-torsor-at-good-places.md), at each finite place outside the set of the spreading out
+
 ## Expansion
 
-Separate spreading out the proper variety, torus and torsor from the good-reduction argument. Track extension of local points by properness, reduction over a henselian valuation ring and Lang’s theorem over the finite residue field.
+Spreading out the proper variety, torus and torsor and the good-reduction argument are on [Spreading out a torus torsor over a smooth proper variety](spreading-out-a-torus-torsor.md) and [Local points give trivial fibres of a torus torsor over a proper model](trivial-fibres-of-a-torus-torsor-at-good-places.md). The limit theorems and Lang’s theorem used there still lack pages.
 
 ## Sources
 

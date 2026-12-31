@@ -20,6 +20,8 @@ Colliot-Thélène–Sansuc torsor descent sets, comparison of universal torsors 
 - [Torsors under a torus over a finite field are trivial](torsors-under-a-torus-over-a-finite-field.md)
 - [Integral torsors of multiplicative type with a generic point](integral-points-of-torsors-with-a-generic-point.md)
 - [Integral local evaluations of a torsor under a group of multiplicative type](integral-local-evaluations-of-a-torsor.md)
+- [Spreading out a torus torsor over a smooth proper variety](spreading-out-a-torus-torsor.md)
+- [Local points give trivial fibres of a torus torsor over a proper model](trivial-fibres-of-a-torus-torsor-at-good-places.md)
 - [Poitou–Tate exactness at the local torsor classes](localization-of-multiplicative-type-classes.md)
 - [The algebraic Brauer class of a cup product with a torsor](cup-product-and-type.md)
 - [Descent through the twists of a given torsor](fixed-type-descent-criterion.md)
