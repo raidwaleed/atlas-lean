@@ -17,7 +17,7 @@ The index set is not required to be finite.
 
 ## Proof depends on
 
-- [The Frobenius map of a regular $F$-finite ring is finite projective](frobenius-is-finite-projective-on-a-regular-f-finite-ring.md)
+- [Global projectivity of finite regular Frobenius twists](global-projectivity-of-finite-regular-frobenius-twists.md)
 - [Multiplication of a projective module by ideals commutes with intersections](../../../../modules/projective-modules-and-intersections-of-ideals.md)
 - [Module over a semiring](../../../../../Algebra/modules/module.md)
 - [Finitely generated module](../../../../modules/finitely-generated-module.md)
@@ -25,7 +25,7 @@ The index set is not required to be finite.
 
 ## Expansion
 
-Lemma 2.3 reduces the intersection identity for a finite projective module to the finite free case by taking a direct summand. Its application here needs $R$, with scalars acting through the Frobenius iterate, to be finite projective; flatness alone is not the arbitrary-intersection argument. Two pages now carry these two inputs: [the Frobenius map is finite projective](frobenius-is-finite-projective-on-a-regular-f-finite-ring.md), and [multiplication by ideals commutes with intersections](../../../../modules/projective-modules-and-intersections-of-ideals.md) for every projective module. The steps below are those of the cited proof.
+Lemma 2.3 reduces the intersection identity for a finite projective module to the finite free case by taking a direct summand. Its application here needs $R$, with scalars acting through the Frobenius iterate, to be finite projective; flatness alone is not the arbitrary-intersection argument. Two pages now carry these two inputs: [the Frobenius map is finite projective](global-projectivity-of-finite-regular-frobenius-twists.md), and [multiplication by ideals commutes with intersections](../../../../modules/projective-modules-and-intersections-of-ideals.md) for every projective module. The steps below are those of the cited proof.
 
 - Prove that for a [Noetherian ring](../../../../noetherian-and-artinian-rings/noetherian-ring.md) $R$, a [module](../../../../../Algebra/modules/module.md) $M$ over $R$ that is [finitely generated](../../../../modules/finitely-generated-module.md) and [free](../../../../../LinearAlgebra/bases-and-dimension/free-module.md), and every family $(J_i)_{i\in I}$ of [ideals](../../ideal.md) of $R$, $\bigcap_{i\in I}J_iM=(\bigcap_{i\in I}J_i)M$ (stated without proof in Blickle, Mustață and Smith, 2008, §2.1, proof of Lemma 2.3, p. 46).
 - Prove that if an $R$-module $M$ is a direct summand of a finitely generated free $R$-module $P$, and $\bigcap_{i\in I}J_iP=(\bigcap_{i\in I}J_i)P$ for every family $(J_i)_{i\in I}$ of ideals of $R$, then $\bigcap_{i\in I}J_iM=(\bigcap_{i\in I}J_i)M$ for every such family (stated without proof in Blickle, Mustață and Smith, 2008, §2.1, proof of Lemma 2.3, p. 46).
