@@ -1,45 +1,46 @@
 # Exact decimation renormalization group of the 1D Ising chain
 
-Summing out every odd spin in a periodic $2N$-site one-dimensional zero-field Ising chain with coupling $K > 0$ produces an exact $N$-site Ising chain with renormalized coupling $\tanh K' = \tanh^2 K$, proving absence of a finite-temperature critical fixed point.
-
-Let $N \ge 1$, fix dimensionless coupling $K > 0$ ($K = \beta J$), and consider the zero-field one-dimensional Ising chain on the periodic ring $\mathbb{Z} / (2N\mathbb{Z})$ with partition function
+For an integer $N\ge1$ and a real coupling $K$ let
 
 $$
-Z_{2N}(K) = \sum_{\sigma \in \{-1, +1\}^{2N}} \exp\Big(K \sum_{j=1}^{2N} \sigma_j \sigma_{j+1}\Big).
+Z_N(K)=\sum_{\sigma\in\{-1,+1\}^N}\exp\Big(K\sum_{j=1}^N\sigma_j\sigma_{j+1}\Big),\qquad \sigma_{N+1}=\sigma_1,
 $$
+
+be the [partition function of the periodic Ising chain](../../exact-solutions/chain-z.md) on $N$ sites at coupling $K$, zero field and inverse temperature $1$. For $N=1$ the single bond joins the spin to itself, and for $N=2$ two bonds join the two spins. Put $R(K)=\tfrac12\log\cosh(2K)$.
 
 **Theorem (Nelson–Fisher, 1975).**
 
-1. (Exact $b = 2$ decimation identity.) Summing independently over the $N$ odd-indexed spins $\sigma_{2j-1} \in \{-1, +1\}$ (each sitting between even neighbors $\tau_{j-1} = \sigma_{2j-2}$ and $\tau_j = \sigma_{2j}$, with cyclic indexing $\tau_0 = \tau_N$) uses the exact identity
+1. (Free energy.) For every real $K$ the limit $f(K)=-\lim_{M\to\infty}M^{-1}\log Z_M(K)$ exists. It is the [free energy per spin](../../exact-solutions/free-energy.md) of the chain at zero field and inverse temperature $1$.
 
-$$
-2 \cosh\big(K(\tau_{j-1} + \tau_j)\big) = \big(4 \cosh(2K)\big)^{1/2} \exp\big(K' \tau_{j-1} \tau_j\big),
-$$
+2. (Exact decimation with $b=2$.) Let $K>0$ and $K'=R(K)$. Then $K'>0$, and $K'$ is the only real number with $\tanh K'=\tanh^2K$. For all $\tau,\tau'\in\{-1,+1\}$,
 
-where the renormalized coupling $K' = R(K) > 0$ is uniquely defined by
+    $$
+    2\cosh\big(K(\tau+\tau')\big)=\big(4\cosh(2K)\big)^{1/2}\exp(K'\tau\tau').
+    $$
 
-$$
-\tanh K' = \tanh^2 K,
-\qquad \text{equivalently} \qquad
-K' = \frac{1}{2} \log \cosh(2K).
-$$
+    For every $N\ge1$,
 
-Consequently, the partition function satisfies $Z_{2N}(K) = (4 \cosh(2K))^{N/2} Z_N(K')$, and the free energy per spin $f(K) = -\lim_{M\to\infty} M^{-1} \log Z_M(K)$ obeys the exact RG equation
+    $$
+    Z_{2N}(K)=\big(4\cosh(2K)\big)^{N/2}Z_N(K'),
+    $$
 
-$$
-f(K) = -\frac{1}{2} \log\big(2 \sqrt{\cosh(2K)}\big) + \frac{1}{2}\, f(K').
-$$
+    and the free energy satisfies
 
-2. (RG fixed points and flow.) On $[0, +\infty]$, $R$ has exactly two fixed points: $K^* = 0$ (stable, $T = \infty$) and $K^* = +\infty$ (unstable, $T = 0$). For every finite $K \in (0, \infty)$, $0 < R(K) < K$ and $R^{(n)}(K) \to 0$ as $n \to \infty$, confirming absence of any finite-temperature phase transition in 1D.
+    $$
+    f(K)=-\tfrac12\log\big(2\sqrt{\cosh(2K)}\big)+\tfrac12f(K').
+    $$
 
-## Depends on
+3. (Fixed points and flow.) The only fixed point of $R$ on $[0,\infty)$ is $0$, and $R(K)\to\infty$ as $K\to\infty$. For every $K>0$, $0<R(K)<K$. For every $K\ge0$ the iterates $R^{(n)}(K)$ tend to $0$ as $n\to\infty$.
 
-- [Partition function of the periodic Ising chain](../../exact-solutions/chain-z.md): $Z_N(K)$ on the ring of $N$ sites, at coupling $K$, zero field and inverse temperature $1$
-- [Free energy per spin of the Ising chain](../../exact-solutions/free-energy.md): $f(K)$, at zero field and inverse temperature $1$
+See [Transfer-matrix solution of the Ising chain](../../exact-solutions/transfer-matrix-solution-of-the-ising-chain.md) for the closed form of the free energy, its analyticity and the absence of a phase transition.
 
-## Proof depends on
+## Remarks
 
-- [Transfer-matrix solution of the Ising chain](../../exact-solutions/transfer-matrix-solution-of-the-ising-chain.md): explicit free energy $f(K) = -\log(2\cosh K)$ matching the RG fixed-point equation
+Write $K=\beta J$ with a fixed $J>0$ and inverse temperature $\beta$. With the value $R(+\infty)=+\infty$, the limit of $R$ at infinity, the map $R$ has exactly two fixed points on $[0,+\infty]$: $K^*=0$, which corresponds to infinite temperature, and $K^*=+\infty$, which corresponds to temperature zero. The iterates from every finite coupling $K\ge0$, however large, tend to $0$; in this sense $0$ is stable and $+\infty$ is unstable. This is not part of the formal statement.
+
+## Proof sketch
+
+In a chain of $2N$ sites each odd-indexed spin $\sigma_{2j-1}$ sits between the even-indexed spins $\tau_{j-1}=\sigma_{2j-2}$ and $\tau_j=\sigma_{2j}$, with $\tau_0=\tau_N$. The sum over the $N$ odd-indexed spins can be taken independently, and each gives a factor $2\cosh(K(\tau_{j-1}+\tau_j))$. The identity for this factor gives the relation between $Z_{2N}(K)$ and $Z_N(K')$, and the relation for $f$ follows by taking logarithms, dividing by $-2N$ and letting $N\to\infty$.
 
 ## Sources
 

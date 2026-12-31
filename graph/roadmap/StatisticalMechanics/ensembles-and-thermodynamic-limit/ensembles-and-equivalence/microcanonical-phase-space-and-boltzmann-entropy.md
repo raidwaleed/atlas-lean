@@ -1,40 +1,38 @@
 # Microcanonical energy-shell measure and Boltzmann entropy density
 
-For a sequence of finite-volume systems with state spaces $\Omega_n$, reference measures $\nu_n$, and mean energy $h_n = H_n / V_n$, the microcanonical Boltzmann entropy density $s(u)$ is the exponential growth rate of the energy-shell measure around energy density $u \in \mathbb{R}$.
-
-Let $(\Omega_n, \mathcal{F}_n, \nu_n)$ be a sequence of measure spaces (probability, finite or $\sigma$-finite) indexed by $n \ge 1$ with diverging scale $V_n > 0$ ($V_n \to \infty$), and let $H_n : \Omega_n \to \mathbb{R}$ be measurable Hamiltonians with mean energy density $h_n(\omega) = H_n(\omega) / V_n$.
-
-For an energy density $u \in \mathbb{R}$ and shell half-width $\delta > 0$, define the finite-volume energy shell
+For $n=0,1,2,\ldots$ let $(\Omega_n,\mathcal F_n,\nu_n)$ be a $\sigma$-finite measure space, for instance a probability space, let $V_n>0$ be real numbers with $V_n\to\infty$, and let $H_n:\Omega_n\to\mathbb R$ be measurable. The function $h_n=H_n/V_n$ is the mean energy. For $u\in\mathbb R$ and $\delta>0$ the energy shell at $u$ of half-width $\delta$ is
 
 $$
-\Sigma_{n,\delta}(u) = \{\omega \in \Omega_n : |h_n(\omega) - u| \le \delta\}.
+\Sigma_{n,\delta}(u)=\{\omega\in\Omega_n:|h_n(\omega)-u|\le\delta\}.
 $$
 
-Whenever $0 < \nu_n(\Sigma_{n,\delta}(u)) < \infty$, the finite-volume microcanonical probability measure on $\Sigma_{n,\delta}(u)$ is the normalized restriction
+1. When $0<\nu_n(\Sigma_{n,\delta}(u))<\infty$, the microcanonical probability measure on the shell is the normalised restriction of $\nu_n$, given for $A\in\mathcal F_n$ by
 
-$$
-\mu_{n,u,\delta}(A) = \frac{\nu_n(A \cap \Sigma_{n,\delta}(u))}{\nu_n(\Sigma_{n,\delta}(u))}.
-$$
+    $$
+    \mu_{n,u,\delta}(A)=\frac{\nu_n(A\cap\Sigma_{n,\delta}(u))}{\nu_n(\Sigma_{n,\delta}(u))}.
+    $$
 
-In units with $k_B = 1$, the upper and lower microcanonical Boltzmann entropy densities at $u \in \mathbb{R}$ are
+    It is not defined for the other shells.
 
-$$
-\overline{s}(u) = \lim_{\delta \downarrow 0} \limsup_{n \to \infty} \frac{1}{V_n} \log \nu_n(\Sigma_{n,\delta}(u)),
-\qquad
-\underline{s}(u) = \lim_{\delta \downarrow 0} \liminf_{n \to \infty} \frac{1}{V_n} \log \nu_n(\Sigma_{n,\delta}(u)),
-$$
+2. The upper and lower microcanonical Boltzmann entropy densities at $u\in\mathbb R$ are the limits
 
-taking values in $[-\infty, +\infty]$ with $\log 0 = -\infty$. When $\underline{s}(u) = \overline{s}(u)$ for all $u \in \mathbb{R}$, their common value $s(u)$ is the microcanonical Boltzmann entropy density; when $\nu_n$ is a probability measure and the laws of $h_n$ satisfy a large deviation principle at speed $V_n$, its rate function satisfies $I(u) = -s(u) \in [0, +\infty]$.
+    $$
+    \overline s(u)=\lim_{\delta\downarrow0}\limsup_{n\to\infty}\frac1{V_n}\log\nu_n(\Sigma_{n,\delta}(u)),
+    \qquad
+    \underline s(u)=\lim_{\delta\downarrow0}\liminf_{n\to\infty}\frac1{V_n}\log\nu_n(\Sigma_{n,\delta}(u)),
+    $$
 
-For a classical $N$-particle continuum system in a bounded domain $\Lambda \subset \mathbb{R}^d$ with phase space $\Lambda^N \times \mathbb{R}^{dN}$, the reference measure used here is the corrected Liouville measure $(N!\, h^{dN})^{-1} dx\,dp$ (where $h > 0$ is a fixed action scale). It is $\sigma$-finite with infinite total mass, so it fits the definitions above only where the energy shells have finite measure, for example when $H$ is the kinetic energy plus a potential bounded below.
+    in units with $k_B=1$, where $\log0=-\infty$ and $\log\infty=\infty$. Both limits exist in $[-\infty,\infty]$.
 
-## Depends on
+3. When $\underline s(u)=\overline s(u)$ for every $u\in\mathbb R$, the common function $s:\mathbb R\to[-\infty,\infty]$ is called the microcanonical Boltzmann entropy density. Otherwise no entropy density is defined.
 
-- [Large deviation principle at speed](../../../Probability/large-deviations/large-deviation-principle/satisfies-ldpat-speed.md): the large deviation principle at speed $V_n$ for the laws of $h_n$
+4. If every $\nu_n$ is a probability measure and the laws of the $h_n$ under $\nu_n$ satisfy the [large deviation principle at speed](../../../Probability/large-deviations/large-deviation-principle/satisfies-ldpat-speed.md) $V_n$ with rate function $I:\mathbb R\to[0,\infty]$, then the entropy density exists and $s(u)=-I(u)$ for every $u\in\mathbb R$.
 
-## Proof depends on
+See [Corrected Liouville measure of a classical particle system](corrected-liouville-measure.md) for the reference measure of particles in a bounded region.
 
-None.
+## Remarks
+
+The shells grow with $\delta$, so the upper and lower limits in $n$ of $V_n^{-1}\log\nu_n(\Sigma_{n,\delta}(u))$ are nondecreasing functions of $\delta$, and the limits as $\delta\downarrow0$ are their infima over $\delta>0$. This is not part of the definition.
 
 ## Sources
 
