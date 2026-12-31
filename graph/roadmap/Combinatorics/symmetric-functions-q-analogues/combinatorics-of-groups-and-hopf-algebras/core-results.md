@@ -14,13 +14,16 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. The subword and lifting properties of the Bruhat order
-2. Factorisation of the length generating function of a finite Coxeter group by its degrees
-3. Stanley's count of reduced words of the longest permutation
-4. Solomon's descent algebra of a finite Coxeter group
-5. The Hopf algebra of quasi-symmetric functions and its duality with noncommutative symmetric functions
+- The subword and lifting properties of the Bruhat order: [Subword property of the Bruhat order](subword-property-of-the-bruhat-order.md) and [Lifting property of the Bruhat order](lifting-property-of-the-bruhat-order.md)
+- The Hopf algebra of quasi-symmetric functions and its duality with noncommutative symmetric functions: [Noncommutative symmetric functions are the graded dual of quasisymmetric functions](quasisymmetric-and-noncommutative-symmetric-functions-are-dual.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Factorisation of the length generating function of a finite Coxeter group by its degrees
+2. Stanley's count of reduced words of the longest permutation
+3. Solomon's descent algebra of a finite Coxeter group
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
