@@ -14,7 +14,7 @@ $\psi \colon B \to D$. If $\varphi, \varphi' \colon A \to B$ are
 
 ## Expansion
 
-A good expansion adds the invariance of $K_1$ under stabilization by matrix algebras.
+The proof is a short check on entries of matrices and needs no further pages. The invariance of $K_1$ under stabilization by matrix algebras is a result of its own, on the page [Matrix stability of operator K1](matrix-stability-of-operator-k1.md). The page has no formal proof yet.
 
 ## Depends on
 
