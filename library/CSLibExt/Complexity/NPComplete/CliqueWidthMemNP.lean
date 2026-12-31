@@ -10,34 +10,32 @@ module
 
 public import CSLibExt.Complexity.NPComplete.CliqueWidthDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameDistinct
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameRows
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolyTime.Fold
-import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.RankWidthCliqueWidth
 
 /-!
 # CLIQUE-WIDTH belongs to NP
 
-The certificate records only the binary branching of an expression. Each row lists vertex-label
-pairs for a nonempty induced subgraph. It either has one vertex or combines two other rows on
-nonempty disjoint vertex sets. There is no need to check the order of the rows: the sets strictly
-shrink when following a split. To combine two rows, each required cross-edge must belong to a
-complete pair of distinct label classes **in the whole union**. Joining these classes therefore
-adds no unwanted edges, even within a child. The parent labels may then coarsen the classes.
+The certificate records only the binary branching of an expression. Each row stands for a nonempty
+induced subgraph and lists its vertices, each with a first and a final label. A row either has one
+vertex, or it combines two other rows on disjoint vertex sets: its vertices and first labels are
+the vertices and final labels of these two rows. There is no need to check the order of the rows,
+since a row is longer than each of the two rows it combines. To combine two rows, each required
+cross-edge must belong to a complete pair of distinct classes of first labels **in the whole
+union**. Joining these classes therefore adds no unwanted edges, even within a child. The final
+labels may then coarsen the classes.
 
 `compress` proves that such rows suffice: traversing an expression backwards, a missing edge
 must still be addable by a complete join, and relabelling cannot separate equal labels. Unary
 operations thus cost no rows. The vertex count is binary, so even one row per vertex could be
-exponential. We retain only edge endpoints and vertex zero; `check_sound` adds the remaining
+exponential. We retain only edge endpoints and vertex zero; `add_isolates` adds the remaining
 isolates back by disjoint union, without needing another label.
 
-`check_tests` implements bounded quantification by polynomial-time loops over framed bit strings.
-`mem_NP_of_checks` also checks decodability of both arguments. `short_bits` bounds the certificate
-by `160 (|x| + 1)³` bits using the actual input fields, not a canonical re-encoding.
+`polyRaw_check` proves that the check on decoded instances and certificates is polynomial-time. A
+yes-instance whose canonical encoding has `L` bits has an accepted certificate of encoded length at
+most `22 (2 L + 1)³` (`check_complete`, `short_bits`).
 -/
 
 @[expose] public section
@@ -48,517 +46,358 @@ namespace MetaMathlibExt.Complexity.NPComplete.CliqueWidth
 
 /-! ### Local checks on the rows -/
 
-local notation "Row" => List (ℕ × ℕ)
+-- The entries of a row are a vertex, its first label and its final label.
+local notation "Row" => List (ℕ × ℕ × ℕ)
 
-private def HasKey (r : Row) (x : ℕ) := ∃ a ∈ r, a.1 = x
+-- The graph of an edge list on all natural numbers. `fromRel` symmetrises the list and drops loops.
+private def Net (E : List (ℕ × ℕ)) : SimpleGraph ℕ := fromRel fun x y => (x, y) ∈ E
 
-private def Valid (i : CliqueWidthInstance) (r : Row) :=
-  (∃ a ∈ r, a.1 < i.1) ∧ ∀ a ∈ r, a.1 < i.1 ∧ a.2 < i.2.2
+-- The vertices of a row with their final labels.
+private def final (r : Row) := r.map fun a => (a.1, a.2.2)
 
--- Test joins on the listed endpoints. `fromRel` symmetrises the list and drops loops.
-private def Merge (E r p q : Row) :=
-  let G := fromRel fun x y : ℕ => ∃ e ∈ E, e = (x, y)
-  (∀ a ∈ p, ∀ b ∈ q, a.1 ≠ b.1) ∧
-  (∀ a ∈ p ++ q, HasKey r a.1) ∧ (∀ a ∈ r, HasKey (p ++ q) a.1) ∧
-  (∀ a ∈ p ++ q, ∀ b ∈ p ++ q, a.2 = b.2 →
-    ∀ x ∈ r, ∀ y ∈ r, x.1 = a.1 → y.1 = b.1 → x.2 = y.2) ∧
-  (∀ a ∈ p, ∀ b ∈ q, G.Adj a.1 b.1 → a.2 ≠ b.2 ∧
-    ∀ x ∈ p ++ q, ∀ y ∈ p ++ q, x.2 = a.2 → y.2 = b.2 → G.Adj x.1 y.1)
+-- `r` combines `p` and `q`: its first labels are their final labels, vertices with equal first
+-- labels have equal final labels, and each edge between the disjoint vertex sets of `p` and `q`
+-- belongs to a complete pair of distinct classes of first labels.
+private def Merge (T : SimpleGraph ℕ) (r p q : Row) :=
+  (r.map fun a => (a.1, a.2.1)) = final p ++ final q ∧
+  (∀ a ∈ r, ∀ b ∈ r, a.2.1 = b.2.1 → a.2.2 = b.2.2) ∧
+  ∀ a ∈ final p, ∀ b ∈ final q, a.1 ≠ b.1 ∧ (T.Adj a.1 b.1 → a.2 ≠ b.2 ∧
+    ∀ x ∈ r, ∀ y ∈ r, x.2.1 = a.2 → y.2.1 = b.2 → T.Adj x.1 y.1)
 
-private def Step (i : CliqueWidthInstance) (c : List Row) (r : Row) :=
-  Valid i r ∧ ((∀ a ∈ r, ∀ b ∈ r, a.1 = b.1) ∨ ∃ p ∈ c, ∃ q ∈ c, Merge i.2.1 r p q)
+private def Step (T : SimpleGraph ℕ) (n k : ℕ) (c : List Row) (r : Row) :=
+  r ≠ [] ∧ (∀ a ∈ r, a.1 < n ∧ a.2.1 < k ∧ a.2.2 < k) ∧
+    (r.length = 1 ∨ ∃ p ∈ c, ∃ q ∈ c, Merge T r p q)
 
 private def Check (i : CliqueWidthInstance) (c : List Row) :=
-  WellFormed i ∧ (∀ r ∈ c, Step i c r) ∧
-  ∃ r ∈ c, ∀ e ∈ i.2.1, HasKey r e.1 ∧ HasKey r e.2
+  WellFormed i ∧ (∀ r ∈ c, Step (Net i.2.1) i.1 i.2.2 c r) ∧
+  ∃ r ∈ c, ∀ e ∈ i.2.1, e.1 ∈ r.map Prod.fst ∧ e.2 ∈ r.map Prod.fst
 
 /-! ### Soundness: construct a labelled induced subgraph for each row -/
 
-/-- Choose one listed label per key. Repeated entries need not be rejected by the verifier. -/
-private def Covers {i : CliqueWidthInstance} {V : Type} (r : Row) (f : V → Fin i.1)
-    (l : V → Fin i.2.2) :=
-  (∀ v, ((f v).val, (l v).val) ∈ r) ∧ ∀ a ∈ r, ∃ v, (f v).val = a.1
+-- Some expression for the subgraph of `T` on the vertices of `r` has the final labels of `r`.
+private def Realizes (T : SimpleGraph ℕ) (k : ℕ) (r : Row) :=
+  ∃ (V : Type) (f : V → ℕ) (l : V → Fin k), Function.Injective f ∧
+    (∀ a, a ∈ final r ↔ ∃ v, (f v, (l v).val) = a) ∧ CWExpressible k V (T.comap f) l
 
-private def Realizes (i : CliqueWidthInstance) (r : Row) :=
-  ∃ (V : Type) (f : V → Fin i.1) (l : V → Fin i.2.2), Function.Injective f ∧
-    Covers (i := i) r f l ∧ CWExpressible i.2.2 V ((Graph i).comap f) l
-
-private theorem realize_merge {i : CliqueWidthInstance} {r p q : Row} (hv : Valid i r)
-    (hm : Merge i.2.1 r p q) (hp : Realizes i p) (hq : Realizes i q) : Realizes i r := by
+private theorem realize_merge {T : SimpleGraph ℕ} {k : ℕ} {r p q : Row} (hk : ∀ a ∈ r, a.2.2 < k)
+    (hm : Merge T r p q) (hp : Realizes T k p) (hq : Realizes T k q) : Realizes T k r := by
   classical
-  obtain ⟨V, f, l, hf, ⟨hl, hfp⟩, hp⟩ := hp
-  obtain ⟨W, g, m, hg, ⟨hm', hgq⟩, hq⟩ := hq
-  obtain ⟨hd, hsub, hsup, hc, hj⟩ := hm
+  obtain ⟨V, f, l, hf, hl, hp⟩ := hp
+  obtain ⟨W, g, m, hg, hl', hq⟩ := hq
+  obtain ⟨hin, hc, hj⟩ := hm
+  simp only [hl, hl', forall_exists_index, forall_apply_eq_imp_iff] at hj
   let u := Sum.elim f g
   let t := Sum.elim l m
-  have hu : Function.Injective u := by
-    rintro (x | x) (y | y) e
-    · exact congrArg Sum.inl (hf e)
-    · exact (hd _ (hl x) _ (hm' y) (congrArg Fin.val e)).elim
-    · exact (hd _ (hl y) _ (hm' x) (congrArg Fin.val e.symm)).elim
-    · exact congrArg Sum.inr (hg e)
-  have ht (x) : ((u x).val, (t x).val) ∈ p ++ q := by
-    cases x with
-    | inl x => exact List.mem_append_left _ (hl x)
-    | inr x => exact List.mem_append_right _ (hm' x)
-  have hr (x) : ∃ z : Fin i.2.2, ((u x).val, z.val) ∈ r := by
-    obtain ⟨⟨a, b⟩, hab, he⟩ := hsub _ (ht x)
-    exact ⟨⟨b, (hv.2 _ hab).2⟩, by simpa only [← show a = (u x).val from he] using hab⟩
+  have ht (a) : a ∈ r.map (fun a => (a.1, a.2.1)) ↔ ∃ x, (u x, (t x).val) = a := by
+    rw [hin]
+    simp [u, t, hl, hl', Sum.exists]
+  have hr (x) : ∃ z : Fin k, (u x, (t x).val, z.val) ∈ r := by
+    obtain ⟨⟨_, _, z⟩, hz, he⟩ := List.mem_map.mp ((ht _).mpr ⟨x, rfl⟩)
+    cases he
+    exact ⟨⟨z, hk _ hz⟩, hz⟩
   choose s hs using hr
-  refine ⟨V ⊕ W, u, s, hu, ⟨hs, ?_⟩, ?_⟩
-  · intro a ha
-    obtain ⟨b, hb, e⟩ := hsup a ha
-    rcases List.mem_append.mp hb with h | h
-    · obtain ⟨x, hx⟩ := hfp _ h
-      exact ⟨.inl x, hx.trans e⟩
-    · obtain ⟨x, hx⟩ := hgq _ h
-      exact ⟨.inr x, hx.trans e⟩
-  · let T := (Graph i).comap u
-    let pairs := Finset.univ.filter fun ab : Fin i.2.2 × Fin i.2.2 =>
-      ab.1 ≠ ab.2 ∧ ∀ x y, t x = ab.1 → t y = ab.2 → T.Adj x y
-    have cross (x : V) (y : W) (e : T.Adj (.inl x) (.inr y)) : (l x, m y) ∈ pairs := by
-      obtain ⟨hne, h⟩ := hj _ (hl x) _ (hm' y) (by
-        simpa [T, u, Graph, Cslib.Complexity.Karp.edgeGraph, fromRel_adj, Fin.ext_iff] using e)
-      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun he => hne (congrArg Fin.val he), ?_⟩
-      intro a b ea eb
-      simpa [T, Graph, Cslib.Complexity.Karp.edgeGraph, fromRel_adj, Fin.ext_iff] using
-        h _ (ht a) _ (ht b) (congrArg Fin.val ea) (congrArg Fin.val eb)
-    have joined := HasRankWidthAtMost.join_pairs (CWExpressible.union hp hq) pairs
-      (fun _ h => (Finset.mem_filter.mp h).2.1)
-    have he : ((Graph i).comap f ⊕g (Graph i).comap g) ⊔
-        fromRel (fun x y => (t x, t y) ∈ pairs) = T := by
-      ext x y
-      rw [sup_adj, fromRel_adj]
-      constructor
-      · rintro (h | ⟨_, h | h⟩)
-        · cases x <;> cases y <;> first | exact h | simp at h
-        · exact (Finset.mem_filter.mp h).2.2 _ _ rfl rfl
-        · exact ((Finset.mem_filter.mp h).2.2 _ _ rfl rfl).symm
-      · intro h
-        cases x with
-        | inl x =>
-          cases y with
-          | inl y => exact .inl h
-          | inr y => exact .inr ⟨h.ne, .inl (cross x y h)⟩
-        | inr x =>
-          cases y with
-          | inl y => exact .inr ⟨h.ne, .inr (cross y x h.symm)⟩
-          | inr y => exact .inl h
-    rw [he] at joined
-    exact HasRankWidthAtMost.coarsen joined fun x y e => Fin.ext
-      (hc _ (ht x) _ (ht y) (congrArg Fin.val e) _ (hs x) _ (hs y) rfl rfl)
+  refine ⟨V ⊕ W, u, s, hf.sumElim hg fun v w => (hj v w).1, fun a => ⟨fun ha => ?_, ?_⟩, ?_⟩
+  · obtain ⟨b, hb, rfl⟩ := List.mem_map.mp ha
+    obtain ⟨x, hx⟩ := (ht _).mp (List.mem_map_of_mem hb)
+    grind
+  · rintro ⟨x, rfl⟩
+    exact List.mem_map.mpr ⟨_, hs x, rfl⟩
+  · let pairs := Finset.univ.filter fun ab : Fin k × Fin k =>
+      ab.1 ≠ ab.2 ∧ ∀ x y, t x = ab.1 → t y = ab.2 → T.Adj (u x) (u y)
+    have cross (v w) (e : T.Adj (f v) (g w)) : (l v, m w) ∈ pairs := by
+      obtain ⟨hne, h⟩ := (hj v w).2 e
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun h => hne (congrArg Fin.val h),
+        fun x y ex ey => h _ (hs x) _ (hs y) (congrArg Fin.val ex) (congrArg Fin.val ey)⟩
+    refine HasRankWidthAtMost.coarsen (l := t) ?_ fun x y e =>
+      Fin.ext (hc _ (hs x) _ (hs y) (congrArg Fin.val e))
+    convert HasRankWidthAtMost.join_pairs (hp.union hq) pairs
+      fun _ h => (Finset.mem_filter.mp h).2.1 using 1
+    ext x y
+    rw [sup_adj, fromRel_adj]
+    constructor
+    · intro h
+      rcases x with v | w <;> rcases y with v' | w'
+      exacts [.inl h, .inr ⟨h.ne, .inl (cross _ _ h)⟩, .inr ⟨h.ne, .inr (cross _ _ h.symm)⟩, .inl h]
+    · rintro (h | ⟨_, h | h⟩)
+      · cases x <;> cases y <;> first | exact h | simp at h
+      · exact (Finset.mem_filter.mp h).2.2 _ _ rfl rfl
+      · exact ((Finset.mem_filter.mp h).2.2 _ _ rfl rfl).symm
 
-private def keys (r : Row) := (r.map Prod.fst).toFinset
+private theorem realize {T : SimpleGraph ℕ} {n k : ℕ} {c : List Row} (hc : ∀ r ∈ c, Step T n k c r)
+    (r : Row) (hr : r ∈ c) : Realizes T k r := by
+  induction hn : r.length using Nat.strong_induction_on generalizing r with
+  | _ _ ih =>
+    subst hn
+    obtain ⟨-, hv, h | ⟨p, hp, q, hq, hm⟩⟩ := hc r hr
+    · obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp h
+      refine ⟨Unit, fun _ => a.1, fun _ => ⟨a.2.2, (hv a (by simp)).2.2⟩,
+        Function.injective_of_subsingleton _, by simp [final, eq_comm], ?_⟩
+      convert CWExpressible.vertex Unit _
+      ext
+      simp
+    · have h₁ := congrArg List.length hm.1
+      have h₂ := List.length_pos_iff.mpr (hc p hp).1
+      have h₃ := List.length_pos_iff.mpr (hc q hq).1
+      simp only [final, List.length_append, List.length_map] at h₁
+      exact realize_merge (fun a ha => (hv a ha).2.2) hm (ih _ (by omega) p hp rfl)
+        (ih _ (by omega) q hq rfl)
 
-private theorem key_iff {r : Row} {x : ℕ} : x ∈ keys r ↔ HasKey r x := by
-  simp [keys, HasKey]
-
-private theorem realize {i : CliqueWidthInstance} {c : List Row} (hc : ∀ r ∈ c, Step i c r)
-    (r : Row) (hr : r ∈ c) : Realizes i r := by
-  generalize he : keys r = s
-  induction s using Finset.strongInductionOn generalizing r with
-  | _ s ih =>
-    subst s
-    obtain ⟨hv, h | ⟨p, hp, q, hq, hm⟩⟩ := hc r hr
-    · obtain ⟨a, ha, hn⟩ := hv.1
-      let f : Unit → Fin i.1 := fun _ => ⟨a.1, hn⟩
-      refine ⟨Unit, f, fun _ => ⟨a.2, (hv.2 a ha).2⟩, Function.injective_of_subsingleton _,
-        ⟨fun _ => ha, fun b hb => ⟨(), h a ha b hb⟩⟩, ?_⟩
-      rw [show (Graph i).comap f = ⊥ by ext x y; simp [f]]
-      exact .vertex _ _
-    · obtain ⟨a, ha, _⟩ := (hc p hp).1.1
-      obtain ⟨b, hb, _⟩ := (hc q hq).1.1
-      have sub : keys (p ++ q) ⊆ keys r := by
-        intro x hx
-        obtain ⟨z, hz, rfl⟩ := key_iff.mp hx
-        exact key_iff.mpr (hm.2.1 z hz)
-      rw [show keys (p ++ q) = keys p ∪ keys q by simp [keys]] at sub
-      obtain ⟨subp, subq⟩ := Finset.union_subset_iff.mp sub
-      refine realize_merge hv hm (ih _ ⟨subp, ?_⟩ p hp rfl) (ih _ ⟨subq, ?_⟩ q hq rfl)
-      · intro he
-        obtain ⟨z, hz, ez⟩ := key_iff.mp (he (subq (key_iff.mpr ⟨b, hb, rfl⟩)))
-        exact hm.1 z hz b hb ez
-      · intro he
-        obtain ⟨z, hz, ez⟩ := key_iff.mp (he (subp (key_iff.mpr ⟨a, ha, rfl⟩)))
-        exact hm.1 a ha z hz ez.symm
-
+-- Every labelled graph of `CWExpressible` is isomorphic to one of `Generated`.
 private theorem generated_of_cw {k : ℕ} {V : Type} {G : SimpleGraph V} {l : V → Fin k}
     (h : CWExpressible k V G l) :
-    ∃ (W : Type) (H : SimpleGraph W) (m : W → Fin k), Generated k W H m ∧
-      ∃ e : V ≃ W, (∀ x y, G.Adj x y ↔ H.Adj (e x) (e y)) ∧ ∀ x, l x = m (e x) := by
+    ∃ (W : Type) (H : SimpleGraph W) (m : W → Fin k) (e : V ≃ W), Generated k W H m ∧
+      G = H.comap e ∧ l = m ∘ e := by
   induction h with
-  | vertex V i =>
-    exact ⟨_, _, _, .vertex i, Equiv.ofUnique V Unit, fun _ _ => Iff.rfl, fun _ => rfl⟩
+  | vertex V i => exact ⟨_, _, _, Equiv.ofUnique V Unit, .vertex i, by ext; simp, rfl⟩
   | union _ _ ih ih' =>
-    obtain ⟨_, _, _, hg, e, he, hl⟩ := ih
-    obtain ⟨_, _, _, hh, d, hd, hm⟩ := ih'
-    refine ⟨_, _, _, .union hg hh, Equiv.sumCongr e d, ?_, ?_⟩
-    · rintro (x | x) (y | y) <;> simp [he, hd]
-    · rintro (x | x) <;> simp [hl, hm]
+    obtain ⟨_, _, _, e, hg, rfl, rfl⟩ := ih
+    obtain ⟨_, _, _, d, hh, rfl, rfl⟩ := ih'
+    exact ⟨_, _, _, e.sumCongr d, .union hg hh, by ext (x | x) (y | y) <;> simp,
+      by ext (x | x) <;> simp⟩
   | join i j hij _ ih =>
-    obtain ⟨_, _, _, hg, e, he, hl⟩ := ih
-    refine ⟨_, _, _, .join i j hij hg, e, ?_, hl⟩
-    intro x y
-    simp [fromRel_adj, he, hl]
+    obtain ⟨_, _, _, e, hg, rfl, rfl⟩ := ih
+    exact ⟨_, _, _, e, .join i j hij hg, by ext; simp [fromRel_adj], rfl⟩
   | relabel i j _ ih =>
-    obtain ⟨_, _, _, hg, e, he, hl⟩ := ih
-    exact ⟨_, _, _, .relabel i j hg, e, he, fun x => by simp [hl]⟩
+    obtain ⟨_, _, _, e, hg, rfl, rfl⟩ := ih
+    exact ⟨_, _, _, e, .relabel i j hg, rfl, rfl⟩
   | iso d _ ih =>
-    obtain ⟨_, _, _, hg, e, he, hl⟩ := ih
-    refine ⟨_, _, _, hg, d.symm.trans e, ?_, fun x => hl _⟩
-    intro x y
-    rw [← comap_symm]
-    exact he (d.symm x) (d.symm y)
+    obtain ⟨_, _, _, e, hg, rfl, rfl⟩ := ih
+    exact ⟨_, _, _, d.symm.trans e, hg, by rw [← comap_symm]; rfl, rfl⟩
+
+-- Let `K` list the vertices of an expression for an induced subgraph of `T`, and let every edge of
+-- `T` have its ends in `K`. Then the subgraph on `K` and all vertices below `n` has an expression
+-- too: the new vertices are isolated, and all of them get the label `color`.
+private theorem add_isolates {T : SimpleGraph ℕ} {k : ℕ} {K : List ℕ} (color : Fin k)
+    (hT : ∀ v w, T.Adj v w → v ∈ K) {V : Type} {f : V → ℕ} {l : V → Fin k}
+    (hf : Function.Injective f) (hK : ∀ x, (∃ v, f v = x) ↔ x ∈ K)
+    (h : CWExpressible k V (T.comap f) l) (n : ℕ) :
+    ∃ (W : Type) (g : W → ℕ) (m : W → Fin k), Function.Injective g ∧
+      (∀ x, (∃ w, g w = x) ↔ x ∈ K ∨ x < n) ∧ CWExpressible k W (T.comap g) m := by
+  induction n with
+  | zero => exact ⟨V, f, l, hf, by simpa using hK, h⟩
+  | succ n ih =>
+    obtain ⟨W, g, m, hg, hs, hG⟩ := ih
+    by_cases hv : ∃ w, g w = n
+    · exact ⟨W, g, m, hg, by grind, hG⟩
+    · have hn (w) : ¬ T.Adj n w := fun h => hv ((hs n).mpr (.inl (hT _ _ h)))
+      refine ⟨W ⊕ Unit, Sum.elim g fun _ => n, Sum.elim m fun _ => color,
+        hg.sumElim (Function.injective_of_subsingleton _) fun x _ h => hv ⟨x, h⟩, ?_, ?_⟩
+      · simp only [Sum.exists, Sum.elim_inl, Sum.elim_inr, hs]
+        grind
+      · convert hG.union (.vertex Unit color)
+        ext (x | x) (y | y) <;> simp [hn, T.adj_comm _ n]
 
 private theorem check_sound {i : CliqueWidthInstance} {c : List Row} (h : Check i c) :
     WellFormed i ∧ CliqueWidthFeasible i := by
-  classical
   obtain ⟨hw, hc, r, hr, he⟩ := h
-  obtain ⟨V, f, l, hf, hcov, hcw⟩ := realize hc r hr
-  obtain ⟨a, ha, _⟩ := (hc _ hr).1.1
-  let color : Fin i.2.2 := ⟨a.2, ((hc _ hr).1.2 _ ha).2⟩
-  have covers (v w : Fin i.1) (hadj : (Graph i).Adj v w) : v ∈ Set.range f := by
-    have hv : HasKey r v.val := by
-      rw [Graph, Cslib.Complexity.Karp.edgeGraph, fromRel_adj] at hadj
-      rcases hadj.2 with e | e
-      · exact (he _ e).1
-      · exact (he _ e).2
-    obtain ⟨p, hp, ep⟩ := hv
-    obtain ⟨x, hx⟩ := hcov.2 p hp
-    exact ⟨x, Fin.ext (hx.trans ep)⟩
-  have extend (s : Finset (Fin i.1)) :
-      ∃ (W : Type) (g : W → Fin i.1) (m : W → Fin i.2.2), Function.Injective g ∧
-        Set.range f ⊆ Set.range g ∧ (∀ v ∈ s, v ∈ Set.range g) ∧
-        CWExpressible i.2.2 W ((Graph i).comap g) m := by
-    induction s using Finset.induction_on with
-    | empty => exact ⟨V, f, l, hf, Set.Subset.rfl, by simp, hcw⟩
-    | insert v s _ ih =>
-      obtain ⟨W, g, m, hg, hs, ht, hG⟩ := ih
-      by_cases hv : v ∈ Set.range g
-      · exact ⟨W, g, m, hg, hs, by simpa using And.intro hv ht, hG⟩
-      let u := Sum.elim g (fun _ : Unit => v)
-      have inc : Set.range g ⊆ Set.range u := by
-        rintro _ ⟨x, rfl⟩
-        exact ⟨.inl x, rfl⟩
-      refine ⟨_, u, Sum.elim m (fun _ => color), ?_, hs.trans inc, ?_, ?_⟩
-      · rintro (x | x) (y | y) e
-        · exact congrArg Sum.inl (hg e)
-        · exact (hv ⟨x, e⟩).elim
-        · exact (hv ⟨y, e.symm⟩).elim
-        · rfl
-      · rw [Finset.forall_mem_insert]
-        exact ⟨⟨.inr (), rfl⟩, fun x hx => inc (ht x hx)⟩
-      · have hnone (w) : ¬ (Graph i).Adj v w := fun e => hv (hs (covers v w e))
-        have hnone' (w) : ¬ (Graph i).Adj w v := fun e => hnone w e.symm
-        rw [show (Graph i).comap u = (Graph i).comap g ⊕g (⊥ : SimpleGraph Unit) by
-          ext x y; cases x <;> cases y <;> simp [u, hnone, hnone']]
-        exact .union hG (.vertex Unit color)
-  obtain ⟨W, g, m, hg, _, hall, hG⟩ := extend Finset.univ
-  let e := Equiv.ofBijective g ⟨hg, fun x => hall x (Finset.mem_univ x)⟩
-  obtain ⟨A, H, t, ht, d, hd, _⟩ := generated_of_cw hG
-  refine ⟨hw, A, H, t, ht, ⟨⟨e.symm.trans d, ?_⟩⟩⟩
-  intro x y
-  change H.Adj (d (e.symm x)) (d (e.symm y)) ↔ _
-  rw [← hd]
-  change (Graph i).Adj (e (e.symm x)) (e (e.symm y)) ↔ (Graph i).Adj x y
-  simp
+  obtain ⟨V, f, l, hf, hl, hcw⟩ := realize hc r hr
+  obtain ⟨a, ha⟩ := List.exists_mem_of_ne_nil _ (hc r hr).1
+  have hK (x) : (∃ v, f v = x) ↔ x ∈ r.map Prod.fst := by
+    rw [show r.map Prod.fst = (final r).map Prod.fst by simp [final]]
+    simp [-Prod.exists, hl]
+  obtain ⟨W, g, m, hg, hs, hG⟩ := add_isolates (T := Net i.2.1)
+    ⟨a.2.2, ((hc r hr).2.1 a ha).2.2⟩
+    (fun _ _ h => h.2.elim (fun h => (he _ h).1) fun h => (he _ h).2) hf hK hcw i.1
+  have hb (x) : g x < i.1 := by
+    rcases (hs _).mp ⟨x, rfl⟩ with h | h
+    · obtain ⟨b, hb, e⟩ := List.mem_map.mp h
+      exact e ▸ ((hc r hr).2.1 b hb).1
+    · exact h
+  let e := Equiv.ofBijective (fun x => (⟨g x, hb x⟩ : Fin i.1))
+    ⟨fun x y h => hg (congrArg Fin.val h), fun x => ((hs x).mpr (.inr x.2)).imp fun _ => Fin.ext⟩
+  obtain ⟨A, H, t, d, ht, hd, -⟩ := generated_of_cw (hG.iso e)
+  refine ⟨hw, A, H, t, ht, ⟨?_⟩⟩
+  convert Iso.comap d H
+  rw [← hd, ← comap_symm]
+  ext x y
+  obtain ⟨x, rfl⟩ := e.surjective x
+  obtain ⟨y, rfl⟩ := e.surjective y
+  simp [Graph, Cslib.Complexity.Karp.edgeGraph, Net, hg.eq_iff,
+    show ∀ x, (e x).val = g x from fun _ => rfl]
 
-/-! ### Completeness: compress the expression on a chosen subset of vertices -/
+/-! ### Completeness: compress the expression on a chosen set of vertices -/
 
-private def Short (i : CliqueWidthInstance) (r : Row) (n : ℕ) :=
-  ∃ c : List Row, r ∈ c ∧ c.length + 1 ≤ 2 * n ∧ ∀ p ∈ c, p.length ≤ n ∧ Step i c p
+-- `r` has distinct vertices and occurs in a list of fewer than `2 * r.length` checked rows, none of
+-- them longer than `r`.
+private def Short (T : SimpleGraph ℕ) (n k : ℕ) (r : Row) :=
+  (r.map Prod.fst).Nodup ∧ ∃ c : List Row, r ∈ c ∧ c.length + 1 ≤ 2 * r.length ∧
+    ∀ p ∈ c, p.length ≤ r.length ∧ Step T n k c p
 
-private theorem Step.mono {i : CliqueWidthInstance} {p : Row} {c d : List Row}
-    (h : Step i c p) (hcd : c ⊆ d) : Step i d p := by
-  refine ⟨h.1, h.2.imp_right ?_⟩
-  rintro ⟨u, hu, v, hv, hm⟩
-  exact ⟨u, hcd hu, v, hcd hv, hm⟩
+private theorem Step.mono {T : SimpleGraph ℕ} {n k : ℕ} {p : Row} {c d : List Row}
+    (h : Step T n k c p) (hcd : c ⊆ d) : Step T n k d p := by
+  grind [Step]
 
-private theorem Short.merge {i : CliqueWidthInstance} {p q r : Row} {a b n : ℕ}
-    (hp : Short i p a) (hq : Short i q b) (hv : Valid i r) (hm : Merge i.2.1 r p q)
-    (hlen : r.length = n) (hn : a + b = n) : Short i r n := by
-  obtain ⟨c, hc, hcl, hpc⟩ := hp
-  obtain ⟨d, hd, hdl, hqd⟩ := hq
-  let t := r :: (c ++ d)
-  have hct : c ⊆ t := fun _ h => List.mem_cons_of_mem _ (List.mem_append_left _ h)
-  have hdt : d ⊆ t := fun _ h => List.mem_cons_of_mem _ (List.mem_append_right _ h)
-  refine ⟨t, List.mem_cons_self, ?_, ?_⟩
-  · simp only [t, List.length_cons, List.length_append]; omega
-  · intro u hu
-    rcases List.mem_cons.mp hu with rfl | hu
-    · exact ⟨hlen.le, hv, .inr ⟨_, hct hc, _, hdt hd, hm⟩⟩
+private theorem Short.merge {T : SimpleGraph ℕ} {n k : ℕ} {p q r : Row} (hp : Short T n k p)
+    (hq : Short T n k q) (hr : ∀ a ∈ r, a.1 < n ∧ a.2.1 < k ∧ a.2.2 < k) (hm : Merge T r p q) :
+    Short T n k r := by
+  obtain ⟨np, c, hc, hcl, hpc⟩ := hp
+  obtain ⟨nq, d, hd, hdl, hqd⟩ := hq
+  have hlen := congrArg List.length hm.1
+  have hfst := congrArg (List.map Prod.fst) hm.1
+  simp only [final, List.length_append, List.length_map, List.map_append, List.map_map,
+    Function.comp_def] at hlen hfst
+  have hct : c ⊆ r :: (c ++ d) := by grind
+  have hdt : d ⊆ r :: (c ++ d) := by grind
+  refine ⟨?_, r :: (c ++ d), List.mem_cons_self, by grind, fun u hu => ?_⟩
+  · rw [hfst, List.nodup_append]
+    refine ⟨np, nq, fun x hx y hy => ?_⟩
+    obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
+    obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hy
+    exact (hm.2.2 _ (List.mem_map_of_mem ha) _ (List.mem_map_of_mem hb)).1
+  · rcases List.mem_cons.mp hu with rfl | hu
+    · exact ⟨le_rfl, List.ne_nil_of_length_pos (by omega), hr, .inr ⟨p, hct hc, q, hdt hd, hm⟩⟩
     rcases List.mem_append.mp hu with h | h
     · exact ⟨(hpc _ h).1.trans (by omega), (hpc _ h).2.mono hct⟩
     · exact ⟨(hqd _ h).1.trans (by omega), (hqd _ h).2.mono hdt⟩
 
-private def Rep {V : Type} {n k : ℕ} (s : Finset V) (f : V → Fin n) (m : V → Fin k)
-    (r : Row) := ∀ a, a ∈ r ↔ ∃ x ∈ s, ((f x).val, (m x).val) = a
+-- Edges still to be added come in complete pairs of distinct label classes.
+private def Pending {V : Type} {k : ℕ} (T : SimpleGraph ℕ) (G : SimpleGraph V) (f : V → ℕ)
+    (l : V → Fin k) :=
+  ∀ x y, T.Adj (f x) (f y) → ¬ G.Adj x y → l x ≠ l y ∧
+    ∀ a b, l a = l x → l b = l y → T.Adj (f a) (f b)
 
-private theorem make_row {i : CliqueWidthInstance} {V : Type} {s : Finset V} (hs : s.Nonempty)
-    (f : V → Fin i.1) (m : V → Fin i.2.2) :
-    ∃ r, Rep s f m r ∧ Valid i r ∧ r.length = s.card := by
-  refine ⟨s.toList.map (fun x => ((f x).val, (m x).val)), ?_, ?_, by simp⟩
-  · simp [Rep]
-  · obtain ⟨x, hx⟩ := hs
-    constructor
-    · exact ⟨_, List.mem_map.mpr ⟨x, Finset.mem_toList.mpr hx, rfl⟩, (f x).isLt⟩
-    · intro a ha
-      obtain ⟨y, _, rfl⟩ := List.mem_map.mp ha
-      exact ⟨(f y).isLt, (m y).isLt⟩
-
-/-- Edges still to be added come in complete pairs of distinct label classes. -/
-private def Pending {i : CliqueWidthInstance} {V : Type} (G : SimpleGraph V) (f : V → Fin i.1)
-    (l : V → Fin i.2.2) :=
-  ∀ x y, (Graph i).Adj (f x) (f y) → ¬ G.Adj x y → l x ≠ l y ∧
-    ∀ a b, l a = l x → l b = l y → (Graph i).Adj (f a) (f b)
-
-private theorem merge_of_pending {i : CliqueWidthInstance} {V W : Type} {s : Finset (V ⊕ W)}
-    {G : SimpleGraph V} {H : SimpleGraph W} {f : V ⊕ W → Fin i.1} {l : V → Fin i.2.2}
-    {m : W → Fin i.2.2} {t : V ⊕ W → Fin i.2.2} {p q r : Row}
-    (hf : Function.Injective f) (hj : Pending (i := i) (G ⊕g H) f (Sum.elim l m))
-    (ht : ∀ a b, Sum.elim l m a = Sum.elim l m b → t a = t b)
-    (hp : Rep s.toLeft (f ∘ Sum.inl) l p) (hq : Rep s.toRight (f ∘ Sum.inr) m q)
-    (hr : Rep s f t r) : Merge i.2.1 r p q := by
-  have hu : Rep s f (Sum.elim l m) (p ++ q) := by
-    intro a
-    rw [List.mem_append, hp, hq]
-    simp [Sum.exists]
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro a ha b hb e
-    obtain ⟨x, _, rfl⟩ := (hp _).mp ha
-    obtain ⟨y, _, rfl⟩ := (hq _).mp hb
-    exact Sum.inl_ne_inr (hf (Fin.ext e))
-  · intro a ha
-    obtain ⟨x, hx, rfl⟩ := (hu _).mp ha
-    exact ⟨_, (hr _).mpr ⟨x, hx, rfl⟩, rfl⟩
-  · intro a ha
-    obtain ⟨x, hx, rfl⟩ := (hr _).mp ha
-    exact ⟨_, (hu _).mpr ⟨x, hx, rfl⟩, rfl⟩
-  · intro a ha b hb e x hx y hy ex ey
-    obtain ⟨u, _, rfl⟩ := (hu _).mp ha
-    obtain ⟨v, _, rfl⟩ := (hu _).mp hb
-    obtain ⟨w, _, rfl⟩ := (hr _).mp hx
-    obtain ⟨z, _, rfl⟩ := (hr _).mp hy
-    obtain rfl : w = u := hf (Fin.ext ex)
-    obtain rfl : z = v := hf (Fin.ext ey)
-    exact congrArg Fin.val (ht _ _ (Fin.ext e))
-  · intro a ha b hb e
-    obtain ⟨u, _, rfl⟩ := (hp _).mp ha
-    obtain ⟨v, _, rfl⟩ := (hq _).mp hb
-    obtain ⟨hne, hxy⟩ := hj (.inl u) (.inr v) (by
-      simpa [Graph, Cslib.Complexity.Karp.edgeGraph, fromRel_adj, Fin.ext_iff] using e) (by simp)
-    refine ⟨fun h => hne (Fin.ext h), ?_⟩
-    intro x hx y hy ex ey
-    obtain ⟨w, _, rfl⟩ := (hu _).mp hx
-    obtain ⟨z, _, rfl⟩ := (hu _).mp hy
-    simpa [Graph, Cslib.Complexity.Karp.edgeGraph, fromRel_adj, Fin.ext_iff] using
-      hxy w z (Fin.ext ex) (Fin.ext ey)
-
-/-- Restrict to `s` and allow any coarsening `t` of the final labels. Only a union with both
-children meeting `s` contributes a new internal row. -/
-private theorem compress {i : CliqueWidthInstance} {V : Type} {G : SimpleGraph V}
-    {l : V → Fin i.2.2} (h : Generated i.2.2 V G l) (s : Finset V) (hs : s.Nonempty)
-    (f : V → Fin i.1) (hf : Function.Injective f) (hG : G ≤ (Graph i).comap f)
-    (hj : Pending (i := i) G f l) (t : V → Fin i.2.2) (ht : ∀ a b, l a = l b → t a = t b) :
-    ∃ r, Rep s f t r ∧ Short i r s.card := by
-  classical
-  induction h with
+-- Let the injective map `f` place an expression for `G` below `n` as a subgraph of `T` whose
+-- missing edges are pending, with some vertex in `K`. Restrict to the vertices in `K` and relabel
+-- by any map `ρ` that keeps labels below `k`: the result is the final labels of a row as in
+-- `Short`. Only a union with a vertex in `K` on both sides contributes a new row.
+private theorem compress {T : SimpleGraph ℕ} {n k : ℕ} {V : Type} {G : SimpleGraph V}
+    {l : V → Fin k} (h : Generated k V G l) (K : List ℕ) (f : V → ℕ) (hf : Function.Injective f)
+    (hn : ∀ x, f x < n) (hG : ∀ x y, G.Adj x y → T.Adj (f x) (f y)) (hj : Pending T G f l)
+    (ρ : ℕ → ℕ) (hρ : ∀ a < k, ρ a < k) (hK : ∃ x, f x ∈ K) :
+    ∃ r, (∀ a, a ∈ final r ↔ ∃ x, f x ∈ K ∧ (f x, ρ (l x)) = a) ∧ Short T n k r := by
+  induction h generalizing ρ with
   | vertex j =>
-    obtain ⟨r, hr, hv, he⟩ := make_row (i := i) hs f t
-    refine ⟨r, hr, [r], by simp, ?_, ?_⟩
-    · have := Finset.card_pos.mpr hs
-      simp only [List.length_cons, List.length_nil]; omega
-    · intro a ha
-      obtain rfl := List.mem_singleton.mp ha
-      refine ⟨he.le, hv, .inl ?_⟩
-      intro x hx y hy
-      obtain ⟨u, _, rfl⟩ := (hr _).mp hx
-      obtain ⟨v, _, rfl⟩ := (hr _).mp hy
-      rfl
+    obtain ⟨⟨⟩, hK⟩ := hK
+    have h₁ := hn ()
+    have h₂ := hρ j j.2
+    exact ⟨[(f (), ρ j, ρ j)], fun a => ⟨fun h => ⟨(), hK, by simp_all [final]⟩,
+      by simp +contextual [final, eq_comm]⟩, by simp, _, List.mem_singleton_self _, by simp,
+      by simp_all [Step]⟩
   | @join V G l a b hab _ ih =>
-    refine ih s hs f hf (le_sup_left.trans hG) ?_ t ht
-    intro x y e hxy
+    refine ih f hf hn (fun x y e => hG x y (.inl e)) (fun x y e hxy => ?_) ρ hρ hK
     by_cases he : (G ⊔ fromRel (fun u v => l u = a ∧ l v = b)).Adj x y
     · rw [sup_adj, fromRel_adj] at he
       obtain ⟨_, hu⟩ := he.resolve_left hxy
-      refine ⟨?_, fun u v eu ev => hG (Or.inr ⟨?_, ?_⟩)⟩
-      · grind
-      · rintro rfl; grind
-      · grind
-    exact hj x y e he
-  | relabel a b _ ih =>
-    refine ih s hs f hf hG ?_ t (fun x y e => ht x y (by simp [e]))
-    intro x y e hxy
-    obtain ⟨hne, h⟩ := hj x y e hxy
-    exact ⟨fun eq => hne (by simp [eq]), fun u v eu ev => h u v (by simp [eu]) (by simp [ev])⟩
+      refine ⟨by grind, fun u v eu ev => hG u v (.inr ⟨?_, by grind⟩)⟩
+      rintro rfl
+      grind
+    · exact hj x y e he
+  | @relabel V G l a b _ ih =>
+    obtain ⟨r, hr, hs⟩ := ih f hf hn hG (fun x y e hxy => by
+      obtain ⟨hne, h⟩ := hj x y e hxy
+      exact ⟨fun eq => hne (by simp [eq]), fun u v eu ev => h u v (by simp [eu]) (by simp [ev])⟩)
+      (fun c => ρ (if c = a then b else c)) (fun c hc => hρ _ (by split <;> simp [hc])) hK
+    exact ⟨r, by simpa [apply_ite Fin.val, Fin.ext_iff] using hr, hs⟩
   | @union V W G H l m _ _ ihl ihr =>
-    have left := fun (hl : s.toLeft.Nonempty) => ihl s.toLeft hl (f ∘ Sum.inl)
-      (hf.comp Sum.inl_injective) (fun {_ _} e => hG (by simpa using e))
-      (fun x y e hxy => by
-        obtain ⟨hne, h⟩ := hj (.inl x) (.inl y) e (by simpa using hxy)
-        exact ⟨hne, fun u v => h (.inl u) (.inl v)⟩)
-    have right := fun (hr : s.toRight.Nonempty) => ihr s.toRight hr (f ∘ Sum.inr)
-      (hf.comp Sum.inr_injective) (fun {_ _} e => hG (by simpa using e))
-      (fun x y e hxy => by
-        obtain ⟨hne, h⟩ := hj (.inr x) (.inr y) e (by simpa using hxy)
-        exact ⟨hne, fun u v => h (.inr u) (.inr v)⟩)
-    have card := Finset.card_toLeft_add_card_toRight (u := s)
-    have := Finset.card_pos.mpr hs
-    by_cases hl : s.toLeft.Nonempty
-    · by_cases hr : s.toRight.Nonempty
-      · obtain ⟨p, hp, sp⟩ := left hl l (fun _ _ e => e)
-        obtain ⟨q, hq, sq⟩ := right hr m (fun _ _ e => e)
-        obtain ⟨r, hrep, hv, he⟩ := make_row (i := i) hs f t
-        exact ⟨r, hrep, sp.merge sq hv (merge_of_pending hf hj ht hp hq hrep) he card⟩
-      · have hz := Finset.not_nonempty_iff_eq_empty.mp hr
-        obtain ⟨p, hp, sp⟩ := left hl (t ∘ Sum.inl) (fun x y => ht (.inl x) (.inl y))
-        rw [hz, Finset.card_empty, Nat.add_zero] at card
-        refine ⟨p, ?_, card ▸ sp⟩
-        intro a
-        rw [hp, Sum.exists]
-        simp only [← Finset.mem_toLeft, ← Finset.mem_toRight, hz, Finset.notMem_empty,
-          false_and, exists_false, or_false, Function.comp_apply]
-    · have hz := Finset.not_nonempty_iff_eq_empty.mp hl
-      rw [hz, Finset.card_empty, Nat.zero_add] at card
-      obtain ⟨q, hq, sq⟩ := right (Finset.card_pos.mp (by omega)) (t ∘ Sum.inr)
-        (fun x y => ht (.inr x) (.inr y))
-      refine ⟨q, ?_, card ▸ sq⟩
-      intro a
-      rw [hq, Sum.exists]
-      simp only [← Finset.mem_toLeft, ← Finset.mem_toRight, hz, Finset.notMem_empty,
-        false_and, exists_false, false_or, Function.comp_apply]
+    have left := ihl (f ∘ Sum.inl) (hf.comp Sum.inl_injective) (fun _ => hn _)
+      (fun _ _ e => hG _ _ (by simpa using e)) fun x y e hxy =>
+        (hj (.inl x) (.inl y) e (by simpa using hxy)).imp_right fun h u v => h (.inl u) (.inl v)
+    have right := ihr (f ∘ Sum.inr) (hf.comp Sum.inr_injective) (fun _ => hn _)
+      (fun _ _ e => hG _ _ (by simpa using e)) fun x y e hxy =>
+        (hj (.inr x) (.inr y) e (by simpa using hxy)).imp_right fun h u v => h (.inr u) (.inr v)
+    by_cases hl : ∃ x, f (.inl x) ∈ K
+    · by_cases hr : ∃ y, f (.inr y) ∈ K
+      · obtain ⟨p, hp, sp⟩ := left id (fun _ h => h) hl
+        obtain ⟨q, hq, sq⟩ := right id (fun _ h => h) hr
+        have hs (a) : a ∈ final p ++ final q ↔
+            ∃ x, f x ∈ K ∧ (f x, (Sum.elim l m x).val) = a := by
+          simp [hp, hq, Sum.exists]
+        refine ⟨(final p ++ final q).map fun a => (a.1, a.2, ρ a.2), fun a => ?_, sp.merge sq ?_
+          ⟨by simp [Function.comp_def], ?_, ?_⟩⟩
+        · rw [final, List.map_map, List.mem_map]
+          simp only [hs]
+          grind
+        · simp only [List.forall_mem_map, hs]
+          rintro _ ⟨x, -, rfl⟩
+          exact ⟨hn x, Fin.isLt _, hρ _ (Fin.isLt _)⟩
+        · simp only [List.forall_mem_map]
+          exact fun a _ b _ h => congrArg ρ h
+        · simp only [List.forall_mem_map, hs, hp, hq]
+          rintro _ ⟨x, -, rfl⟩ _ ⟨y, -, rfl⟩
+          refine ⟨fun e => Sum.inl_ne_inr (hf e), fun e => ?_⟩
+          obtain ⟨hne, h⟩ := hj (.inl x) (.inr y) e (by simp)
+          refine ⟨fun e => hne (Fin.ext e), ?_⟩
+          rintro _ ⟨a, -, rfl⟩ _ ⟨b, -, rfl⟩ ea eb
+          exact h a b (Fin.ext ea) (Fin.ext eb)
+      · obtain ⟨p, hp, sp⟩ := left ρ hρ hl
+        exact ⟨p, by simpa [Sum.exists, not_exists.mp hr] using hp, sp⟩
+    · obtain ⟨q, hq, sq⟩ := right ρ hρ (by simpa [Sum.exists, hl] using hK)
+      exact ⟨q, by simpa [Sum.exists, not_exists.mp hl] using hq, sq⟩
 
 private theorem check_complete {i : CliqueWidthInstance} (hw : WellFormed i)
     (h : CliqueWidthFeasible i) : ∃ c : List Row, Check i c ∧
       c.length ≤ 2 * (2 * i.2.1.length + 1) ∧ ∀ p ∈ c, p.length ≤ 2 * i.2.1.length + 1 := by
-  classical
   obtain ⟨V, G, l, hG, ⟨e⟩⟩ := h
-  let _ := Fintype.ofEquiv _ e.toEquiv
-  let xs := 0 :: (i.2.1.map Prod.fst ++ i.2.1.map Prod.snd)
-  let s := Finset.univ.filter fun x : V => (e.symm x).val ∈ xs
-  have hs : s.Nonempty := by
-    refine ⟨e ⟨0, hw.1⟩, ?_⟩
-    simp [s, xs]
-  have hlen : s.card ≤ 2 * i.2.1.length + 1 := by
-    have hsub : s.image (fun x => (e.symm x).val) ⊆ xs.toFinset := by
-      intro x hx
-      obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
-      exact List.mem_toFinset.mpr (Finset.mem_filter.mp hy).2
-    have hb := (Finset.card_le_card hsub).trans (List.toFinset_card_le _)
-    rw [Finset.card_image_of_injective (f := fun x => (e.symm x).val) _
-      (Fin.val_injective.comp e.symm.injective)] at hb
-    simpa [xs, two_mul] using hb
-  obtain ⟨r, hr, c, hrc, hcl, hall⟩ := compress (i := i) hG s hs e.symm e.symm.injective
-    (fun {_ _} h => e.symm.map_rel_iff.mpr h) (fun _ _ a b => (b (e.symm.map_rel_iff.mp a)).elim)
-    l (fun _ _ e => e)
-  refine ⟨c, ⟨hw, fun _ h => (hall _ h).2, r, hrc, ?_⟩, by omega,
-    fun p hp => (hall p hp).1.trans hlen⟩
-  have key (x : ℕ) (hx : x < i.1) (hm : x ∈ xs) : HasKey r x := by
-    have hs' : e ⟨x, hx⟩ ∈ s := by simp [s, hm]
-    exact ⟨_, (hr _).mpr ⟨_, hs', rfl⟩, by simp⟩
-  intro a ha
-  obtain ⟨h₁, h₂, _⟩ := hw.2.2 a ha
-  exact ⟨key _ h₁ (List.mem_cons_of_mem _ (List.mem_append_left _ (List.mem_map_of_mem ha))),
-    key _ h₂ (List.mem_cons_of_mem _ (List.mem_append_right _ (List.mem_map_of_mem ha)))⟩
+  have he (x y) : (Net i.2.1).Adj (e.symm x).val (e.symm y).val ↔ G.Adj x y := by
+    rw [← e.symm.map_rel_iff]
+    simp [Graph, Cslib.Complexity.Karp.edgeGraph, Net, Fin.ext_iff]
+  let K := 0 :: (i.2.1.map Prod.fst ++ i.2.1.map Prod.snd)
+  obtain ⟨r, hr, hd, c, hrc, hcl, hc⟩ := compress hG K (fun x => (e.symm x).val)
+    (Fin.val_injective.comp e.symm.injective) (fun x => (e.symm x).isLt) (fun x y => (he x y).mpr)
+    (fun x y a b => (b ((he x y).mp a)).elim) id (fun _ h => h) ⟨e ⟨0, hw.1⟩, by simp [K]⟩
+  have hk (x) : x ∈ r.map Prod.fst ↔ x < i.1 ∧ x ∈ K := by
+    rw [show r.map Prod.fst = (final r).map Prod.fst by simp [final], List.mem_map]
+    simp only [hr]
+    exact ⟨by grind, fun ⟨hx, hm⟩ => ⟨_, ⟨e ⟨x, hx⟩, by simpa using hm, rfl⟩, by simp⟩⟩
+  have hrl : r.length ≤ 2 * i.2.1.length + 1 := by
+    simpa [K, two_mul] using hd.length_le_of_subset fun x hx => ((hk x).mp hx).2
+  refine ⟨c, ⟨hw, fun p hp => (hc p hp).2, r, hrc, fun a ha => ?_⟩, by omega,
+    fun p hp => (hc p hp).1.trans hrl⟩
+  obtain ⟨h₁, h₂, -⟩ := hw.2.2 a ha
+  exact ⟨(hk _).mpr ⟨h₁, by grind⟩, (hk _).mpr ⟨h₂, by grind⟩⟩
 
-/-! ### Polynomial-time tests on decoded data -/
+/-! ### The check is polynomial-time -/
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit (Decodable length_bitEncode_list_le)
-open DecodedInputTests
+open MetaMathlibExt BitstringEncoding Cslib.Complexity.PolynomialEncoding FrameLoop
 
-variable {A : Type} [enc : BitstringEncoding A]
-
-private theorem appendPayload {f g : A → Row} (hf : Reads f) (hg : Reads g) :
-    Reads (fun a => f a ++ g a) := by
-  obtain ⟨F, hF, ef⟩ := hf
-  obtain ⟨G, hG, eg⟩ := hg
-  obtain ⟨C, hc, ec⟩ := Decodable.canon (α := Row)
-  refine ⟨_, StreamScan.polyAppend (hF.comp hc) (hG.comp hc), fun h => ?_⟩
-  rw [Function.comp_apply, Function.comp_apply, ec _ _ (ef h), ec _ _ (eg h),
-    ← PolyTime.bitEncode_append, bitDecode_bitEncode]
-
--- Compare canonical frames: different raw payloads can encode the same edge.
-private theorem distinctPairs {e : A → Row} (he : Reads e) : Checks (fun a => (e a).Nodup) := by
-  obtain ⟨E, hE, eE⟩ := he
-  obtain ⟨C, hc, ec⟩ := Decodable.canon (α := Row)
-  refine ⟨_, polyDistinctFrames (hE.comp hc), fun h => ?_⟩
-  rw [Function.comp_apply, ec _ _ (eE h), distinctFrames, FrameRows.countCheck_bitEncode,
-    decide_eq_true_eq]
-
-private theorem check_tests : Checks (fun z : CliqueWidthInstance × List Row => Check z.1 z.2) := by
-  unfold Check WellFormed Step Valid Merge HasKey
-  simp only [fromRel_adj, ne_eq, Prod.ext_iff]
-  repeat' first
-    | apply Checks.and
-    | apply Checks.or
-    | apply Checks.all
-    | apply Checks.any
-    | apply Checks.not
-    | apply Checks.imp
-    | apply distinctPairs
-    | apply Checks.edge
-    | apply Checks.eq
-    | apply Checks.lt
-    | exact Reads.self
-    | exact Reads.const 0
-    | apply appendPayload
-    | apply Reads.fst
-    | apply Reads.snd
+open Classical in
+private theorem polyRaw_check :
+    PolyRaw fun z : CliqueWidthInstance × List Row => decide (Check z.1 z.2) := by
+  simp only [Check, WellFormed, Step, Merge, Net, final, fromRel_adj, ne_eq, ← List.dedup_eq_self,
+    ↓List.decide_forall_mem, ↓List.decide_exists_mem, Bool.decide_and, Bool.decide_or, decide_not,
+    decide_implies, dite_eq_ite, Bool.ite_true_right]
+  fun_prop
 
 /-! ### A cubic bit bound and NP membership -/
 
-open Cslib.Complexity.FramedCNF (length_normalizeNat_le normalizeNat_eq_encode_decode)
-
-private theorem short_bits {i : CliqueWidthInstance} {x : List Bool} (hx : bitDecode x = some i)
-    {c : List Row} (h : Check i c) (hc : c.length ≤ 2 * (2 * i.2.1.length + 1))
-    (hr : ∀ p ∈ c, p.length ≤ 2 * i.2.1.length + 1) :
-    (bitEncode c).length ≤ 160 * (x.length + 1) ^ 3 := by
-  obtain ⟨n, E, k⟩ := i
-  obtain ⟨N, y, rfl, hn, hy⟩ := decoded_pair_parts hx
-  obtain ⟨L, K, rfl, he, hk⟩ := decoded_pair_parts hy
-  have hE := decoded_list_length_le he
-  have hN := length_normalizeNat_le N
-  have hK := length_normalizeNat_le K
-  rw [normalizeNat_eq_encode_decode, BinaryNatEncoding.length_encodeNat,
-    show decodeNat N = n from Option.some.inj hn] at hN
-  rw [normalizeNat_eq_encode_decode, BinaryNatEncoding.length_encodeNat,
-    show decodeNat K = k from Option.some.inj hk] at hK
-  simp only [List.length_append, length_delimit]
-  let X := 2 * N.length + 1 + (2 * L.length + 1 + K.length) + 1
-  dsimp only at hc hr
-  have bound (p : Row) (hp : p ∈ c) : (bitEncode p).length ≤ 2 * X * (2 * (3 * X + 1) + 1) := by
-    have pair (a) (ha : a ∈ p) : (bitEncode a).length ≤ 3 * X + 1 := by
-      obtain ⟨hu, hv⟩ := (h.2.1 p hp).1.2 a ha
-      have := Nat.size_le_size hu.le
-      have := Nat.size_le_size hv.le
-      rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-      dsimp only at *
-      omega
-    exact (length_bitEncode_list_le pair).trans (Nat.mul_le_mul_right _ (by
-      have := hr p hp
-      omega))
-  refine (length_bitEncode_list_le bound).trans ?_
-  have hlen : c.length ≤ 4 * X := by omega
-  refine (Nat.mul_le_mul_right _ hlen).trans ?_
-  change 4 * X * (2 * (2 * X * (2 * (3 * X + 1) + 1)) + 1) ≤ 160 * X ^ 3
-  have hX : 1 ≤ X := by omega
-  have h₁ : X ≤ X ^ 2 := by nlinarith only [hX]
-  have h₂ : X ^ 2 ≤ X ^ 3 := by nlinarith only [Nat.mul_le_mul_left X h₁]
-  linarith only [h₁, h₂, hX]
+-- An accepted certificate within the two length bounds of `check_complete` has a cubic bit length.
+private theorem short_bits {i : CliqueWidthInstance} {c : List Row} (h : Check i c)
+    (hc : c.length ≤ 2 * (2 * i.2.1.length + 1)) (hr : ∀ p ∈ c, p.length ≤ 2 * i.2.1.length + 1) :
+    (bitEncode c).length ≤ 22 * (2 * (bitEncode i).length + 1) ^ 3 := by
+  have hE := PolyRaw.length_le_encode_list i.2.1
+  have hi := PolyRaw.length_encode_prod i
+  rw [PolyRaw.length_encode_prod i.2, BinaryNatEncoding.length_bitEncode,
+    BinaryNatEncoding.length_bitEncode] at hi
+  generalize (bitEncode i).length = L at hi ⊢
+  have row (p) (hp : p ∈ c) : (bitEncode p).length ≤ (2 * L + 1) * (2 * (5 * L + 2) + 1) := by
+    refine (PolyRaw.length_encode_list_le _ (5 * L + 2) fun a ha => ?_).trans
+      (Nat.mul_le_mul_right _ ((hr p hp).trans (by omega)))
+    obtain ⟨h₁, h₂, h₃⟩ := (h.2.1 p hp).2.1 a ha
+    have := Nat.size_le_size h₁.le
+    have := Nat.size_le_size h₂.le
+    have := Nat.size_le_size h₃.le
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
+    omega
+  have hc' : c.length ≤ 2 * (2 * L + 1) := by omega
+  refine (PolyRaw.length_encode_list_le _ _ row).trans ((Nat.mul_le_mul_right _ hc').trans ?_)
+  nlinarith [sq_nonneg L]
 
 /-- **CLIQUE-WIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem cliqueWidth_mem_NP :
     cliqueWidthDec ∈ Cslib.Complexity.NP := by
-  have hrow := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hi := polyDecodable_prod polyDecodable_nat (polyDecodable_prod hrow polyDecodable_nat)
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ CliqueWidthFeasible i) (check := Check)
-    hi (polyDecodable_list hrow) (Polynomial.C 160 * (Polynomial.X + 1) ^ 3) (fun x => ?_)
-    check_tests (fun _ _ h => check_sound h) (fun x i hx h => ?_)
+  classical
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ CliqueWidthFeasible i)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn cn)) cn))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn dn)) dn))
+    (polyCanonical_list (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cn))))
+    (polyDecodable_list (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn dn))))
+    (fun x => ?_) polyRaw_check (fun _ _ h => check_sound (of_decide_eq_true h))
+    (22 * (2 * Polynomial.X + 1) ^ 3) fun i h => ?_
   · cases hx : bitDecode (α := CliqueWidthInstance) x <;> simp [cliqueWidthDec, hx]
   · obtain ⟨c, hcheck, hc, hr⟩ := check_complete h.1 h.2
-    exact ⟨c, hcheck, by simpa using short_bits hx hcheck hc hr⟩
+    exact ⟨c, decide_eq_true hcheck, by simpa using short_bits hcheck hc hr⟩
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueWidth
