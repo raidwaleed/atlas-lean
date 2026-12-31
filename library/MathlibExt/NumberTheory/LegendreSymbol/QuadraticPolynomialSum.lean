@@ -16,6 +16,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Quadratic-polynomial character sums
 
+The quadratic character summed over the values of a quadratic polynomial, and the number of roots
+of a monic quadratic, are both read off from the discriminant.
+
 ## References
 
 * Ram Krishna Pandey and Anshumaan Parashar, [*On Certain Sums with Quadratic Expressions Involving the Legendre Symbol*](https://cs.uwaterloo.ca/journals/JIS/VOL21/Pandey/pandey14.tex), JIS 21 (2018), article 18.4.7, first theorem (thm1), proof lines 145–186.
@@ -102,5 +105,31 @@ public theorem sum_quadraticChar_quadratic (hF : ringChar F ≠ 2) {a : F} (ha :
   rw [← sum_mul, centered_sum hF] at perm
   change _ = (if d = 0 then _ else _) * _
   rw [← perm, mul_assoc, ← pow_two, quadraticChar_sq_one ha, mul_one]
+
+/-- **Roots of a monic quadratic.** In a finite field of odd order $q$, let $l, r$ be elements and
+let $d = l^2 + 4r$. The number of $y$ with $y^2 + ly = r$ is $1$ if $d = 0$, $2$ if
+$d^{(q-1)/2} = 1$, and $0$ otherwise. -/
+public theorem card_filter_sq_add_mul_eq (hF : ringChar F ≠ 2) (l r : F) :
+    ((univ.filter fun y : F => y ^ 2 + l * y = r).card : ℤ) =
+      if l ^ 2 + 4 * r = 0 then 1
+      else if (l ^ 2 + 4 * r) ^ (Fintype.card F / 2) = 1 then 2 else 0 := by
+  let d := l ^ 2 + 4 * r
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hF
+  let e : {y : F // y ^ 2 + l * y = r} ≃ {v : F // v ^ 2 = d} :=
+    { toFun := fun y => ⟨2 * y.val + l, by dsimp [d]; linear_combination 4 * y.prop⟩
+      invFun := fun v => ⟨(v.val - l) / 2, by
+        have h := v.prop; dsimp [d] at h; field_simp [h2]; linear_combination h⟩
+      left_inv := fun y => Subtype.ext (by dsimp; field_simp [h2]; ring)
+      right_inv := fun v => Subtype.ext (by dsimp; field_simp [h2]; ring) }
+  have hcard := Fintype.card_congr e
+  simp only [Fintype.card_subtype] at hcard
+  have hsq := quadraticChar_card_sqrts hF d
+  rw [Set.toFinset_ofPred] at hsq
+  rw [hcard, hsq]
+  change _ = if d = 0 then 1 else if d ^ (Fintype.card F / 2) = 1 then 2 else 0
+  by_cases h0 : d = 0
+  · rw [ite_eq_left h0, h0, quadraticChar_zero]; rfl
+  · rw [ite_eq_right h0, quadraticChar_eq_pow_of_char_ne_two hF h0]
+    split_ifs <;> rfl
 
 end FiniteField
