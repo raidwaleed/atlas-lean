@@ -16,11 +16,7 @@ and the last bound can be replaced by $\exp(-\delta^2\mu/3)$ when $0 \le \delta 
 
 ## Proof sketch
 
-Convexity of $y \mapsto e^{ty}$ gives $e^{ty} \le 1 + y(e^t - 1)$ on $[0,1]$, so each factor of the moment generating function is at most $1 + \mathbb{E}[Y_i](e^t - 1) \le \exp(\mathbb{E}[Y_i](e^t-1))$ and independence multiplies them. Markov's inequality with $t = \ln(1+\delta)$ gives the sharp upper tail, and $\ln(1+\delta) \ge 2\delta/(2+\delta)$ simplifies it. For the lower tail take $t = -\delta$ and use $e^{-\delta} \le 1 - \delta + \delta^2/2$.
-
-## Proof depends on
-
-- [Fixed-direction Chernoff bound](../../large-deviations/cram-r-s-theorem/cramer-upper-bound.md)
+Convexity of $y \mapsto e^{ty}$ gives $e^{ty} \le 1 + y(e^t - 1)$ on $[0,1]$, so each factor of the moment generating function is at most $1 + \mathbb{E}[Y_i](e^t - 1) \le \exp(\mathbb{E}[Y_i](e^t-1))$ and independence multiplies them. Markov's inequality for $e^{tS}$ with $t = \ln(1+\delta)$ gives the first bound of the upper tail, and $\ln(1+\delta) \ge 2\delta/(2+\delta)$ gives the second. For the lower tail with $\mu > 0$, take $t = -\delta$ and use $e^{-\delta} \le 1 - \delta + \delta^2/2$; for $\mu \le 0$ the bound is at least $1$.
 
 ## Sources
 
