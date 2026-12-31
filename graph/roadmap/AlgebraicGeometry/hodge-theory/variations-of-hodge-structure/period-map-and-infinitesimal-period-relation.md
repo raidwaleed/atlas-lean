@@ -1,10 +1,10 @@
 # Period map and Griffiths infinitesimal period relation
 
-A polarized variation of Hodge structure over a connected complex manifold $S$ determines a locally liftable holomorphic period map $\Phi : S \to \Gamma \backslash D$ into an arithmetic quotient of the period domain whose differential lands in the horizontal subbundle $T_h D$.
+A polarized variation of integral Hodge structure over a connected complex manifold $S$ determines a locally liftable holomorphic period map $\Phi : S \to \Gamma \backslash D$ into the quotient of the period domain by monodromy. The differential of the lifted map lands in the horizontal subbundle $T_h D$.
 
 Let $(\mathbb{V}_{\mathbb{Z}}, \mathcal{F}^\bullet, Q)$ be a polarized variation of integral Hodge structure of weight $k$ over a connected complex manifold $S$, with base point $s_0 \in S$ and reference polarized lattice $(H_{\mathbb{Z}}, Q) = (\mathbb{V}_{\mathbb{Z}, s_0}/\mathrm{tors}, Q_{s_0})$. Let $\rho : \pi_1(S, s_0) \to G_{\mathbb{Z}} = \operatorname{Aut}(H_{\mathbb{Z}}, Q)$ be the monodromy representation, let $\Gamma = \operatorname{im}(\rho) \subseteq G_{\mathbb{Z}}$, and let $\pi : \widetilde{S} \to S$ be the universal cover.
 
-1. **Holomorphicity and local liftability.** Parallel transport along paths in $\widetilde{S}$ trivializes $\pi^* \mathbb{V}_{\mathbb{Z}} \cong H_{\mathbb{Z}}$ and maps the pulled-back Hodge filtration $\pi^* \mathcal{F}^\bullet$ to a $\pi_1(S, s_0)$-equivariant holomorphic map $\widetilde{\Phi} : \widetilde{S} \to D$. Because $G_{\mathbb{Z}}$ acts properly discontinuously on $D$ (as $V$ is compact and $G_{\mathbb{Z}}$ is discrete in $G_{\mathbb{R}}$), $\Gamma \backslash D$ is a normal complex analytic space and $\widetilde{\Phi}$ descends to a locally liftable holomorphic **period map**
+1. **Holomorphicity and local liftability.** Parallel transport along paths in $\widetilde{S}$ trivializes $\pi^*(\mathbb{V}_{\mathbb{Z}}/\mathrm{tors}) \cong H_{\mathbb{Z}}$ and maps the pulled-back Hodge filtration $\pi^* \mathcal{F}^\bullet$ to a $\pi_1(S, s_0)$-equivariant holomorphic map $\widetilde{\Phi} : \widetilde{S} \to D$. Because $G_{\mathbb{Z}}$ acts properly discontinuously on $D$ (as $V$ is compact and $G_{\mathbb{Z}}$ is discrete in $G_{\mathbb{R}}$), $\Gamma \backslash D$ is a normal complex analytic space and $\widetilde{\Phi}$ descends to a locally liftable holomorphic **period map**
 
 $$\Phi : S \longrightarrow \Gamma \backslash D.$$
 
