@@ -9,3 +9,4 @@ Identifiability of finite mixtures, convergence theory of EM, learnability of Ga
 - [Robust tensor power method for latent variable models](robust-tensor-power-method-for-latent-variable-models.md)
 - [Statistical guarantees for EM via population contraction](em-population-contraction-statistical-guarantees.md)
 - [Wu's convergence theorem for the EM algorithm](wu-convergence-theorem-for-em.md)
+- [Unbounded likelihood for a nonempty sample in a normal mixture with at least two components and free means and variances](unbounded-likelihood-of-a-normal-mixture.md)

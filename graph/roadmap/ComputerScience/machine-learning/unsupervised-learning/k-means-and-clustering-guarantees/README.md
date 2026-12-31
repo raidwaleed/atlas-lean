@@ -9,3 +9,4 @@ Consistency of k-means, quantizer design rates, k-means++ seeding, worst-case an
 - [Pollard's strong consistency of k-means clustering](strong-consistency-of-k-means.md)
 - [Recursive sparsest cut approximates Dasgupta's hierarchical clustering cost](sparsest-cut-approximation-of-dasgupta-cost.md)
 - [Smoothed polynomial complexity of the k-means method](smoothed-polynomial-complexity-of-lloyd-method.md)
+- [Lance–Williams recurrence for Ward's merging cost](lance-williams-recurrence-for-ward-merging-cost.md)
