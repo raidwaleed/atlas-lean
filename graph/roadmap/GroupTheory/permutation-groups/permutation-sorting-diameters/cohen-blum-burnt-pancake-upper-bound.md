@@ -1,10 +1,14 @@
 # Cohen–Blum upper bound for the burnt pancake diameter
 
-For every integer $n \ge 10$, the burnt pancake diameter satisfies $g(n) \le 2n - 2$, improving the $2n + 3$ bound of Gates and Papadimitriou.
+For every integer $n \ge 10$, the burnt pancake diameter satisfies $g(n) \le 2n - 2$.
 
 For every integer $n \ge 10$, the diameter $g(n)$ of the burnt pancake Cayley graph $BP_n$ satisfies
 
 $$g(n) \le 2n - 2.$$
+
+## Remarks
+
+The source's claims beyond the statement above. The bound $g(n) \le 2n + 3$, which this improves, is due to Gates and Papadimitriou (Theorem 3) (not read; unverified).
 
 ## Depends on
 
