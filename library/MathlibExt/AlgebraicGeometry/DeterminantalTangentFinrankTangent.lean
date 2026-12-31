@@ -41,6 +41,7 @@ namespace WantedExt.AlgebraicGeometry.DeterminantalTangentWanted
 open MathlibExt.AlgebraicGeometry.DeterminantalTangent
 open MathlibExt.AlgebraicGeometry.AffineTangent
 
+
 private def dual {k : Type*} (a b : k) : TrivSqZeroExt k k := (a, b)
 
 private def dualMatrix {k M N : Type*} (A B : Matrix M N k) :
@@ -52,37 +53,8 @@ private theorem dualMatrix_mul {k M N L : Type*} [CommRing k] [Fintype N]
   apply Matrix.ext
   intro i j
   apply TrivSqZeroExt.ext
-  · change (∑ t : N, dual (A i t) (B i t) * dual (C t j) (D t j)).fst =
-      ∑ t : N, A i t * C t j
-    rw [TrivSqZeroExt.fst_sum]
-    apply Finset.sum_congr rfl
-    intro t _
-    rfl
-  · change (∑ t : N, dual (A i t) (B i t) * dual (C t j) (D t j)).snd =
-      (∑ t : N, A i t * D t j) + ∑ t : N, B i t * C t j
-    rw [TrivSqZeroExt.snd_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro t _
-    rfl
-
-private theorem dualMatrix_transform {k M N L P : Type*} [CommRing k] [Fintype M] [Fintype N]
-    (U : Matrix L M k) (V : Matrix N P k) (A B : Matrix M N k) :
-    dualMatrix U 0 * dualMatrix A B * dualMatrix V 0 =
-      dualMatrix (U * A * V) (U * B * V) := by
-  rw [dualMatrix_mul, dualMatrix_mul]
-  simp only [Matrix.zero_mul, Matrix.mul_zero, zero_add, add_zero]
-
-private theorem dualMatrix_fromBlocks {k M₁ M₂ N₁ N₂ : Type*}
-    (A E : Matrix M₁ N₁ k) (B F : Matrix M₁ N₂ k)
-    (C G : Matrix M₂ N₁ k) (D H : Matrix M₂ N₂ k) :
-    dualMatrix (Matrix.fromBlocks A B C D) (Matrix.fromBlocks E F G H) =
-      Matrix.fromBlocks (dualMatrix A E) (dualMatrix B F) (dualMatrix C G) (dualMatrix D H) := by
-  apply Matrix.ext
-  intro i j
-  cases i <;> cases j <;> rfl
-
-private theorem dualMatrix_zero {k M N : Type*} [CommRing k] :
-    dualMatrix (0 : Matrix M N k) 0 = 0 := rfl
+  · exact TrivSqZeroExt.fst_sum _ _
+  · exact (TrivSqZeroExt.snd_sum _ _).trans Finset.sum_add_distrib
 
 private theorem dualMatrix_one {k N : Type*} [CommRing k] [DecidableEq N] :
     dualMatrix (1 : Matrix N N k) 0 = 1 := by
@@ -106,18 +78,6 @@ private theorem eval_dual {k σ : Type*} [Field k] [Fintype σ]
     · change MvPolynomial.eval p f * v i + differential f p v * p i =
         MvPolynomial.eval p f * v i + p i * differential f p v
       rw [mul_comm (differential f p v)]
-
-private theorem eval_minor_dual {k : Type*} [Field k] {m n r : ℕ}
-    (A B : Matrix (Fin m) (Fin n) k) (rows : Fin (r + 1) ↪ Fin m)
-    (cols : Fin (r + 1) ↪ Fin n) :
-    MvPolynomial.aeval (fun ij ↦ dual (A ij.1 ij.2) (B ij.1 ij.2))
-      (minorPolynomial r rows cols : MvPolynomial (Fin m × Fin n) k) =
-      (Matrix.submatrix (fun i j ↦ dual (A i j) (B i j)) rows cols).det := by
-  rw [minorPolynomial, AlgHom.map_det]
-  congr 1
-  apply Matrix.ext
-  intro i j
-  exact MvPolynomial.aeval_X _ _
 
 private def minorsZero {R M N : Type*} [CommRing R] (r : ℕ) (A : Matrix M N R) : Prop :=
   ∀ (rows : Fin (r + 1) → M) (cols : Fin (r + 1) → N),
@@ -178,30 +138,18 @@ private theorem minorsZero_mul_right {R L M N : Type*} [CommRing R] [Fintype N]
     (minorsZero_mul_left r U.transpose A.transpose (minorsZero_transpose r A hA))
   simpa only [Matrix.transpose_mul, Matrix.transpose_transpose] using h
 
-private theorem inverse_transform {k M N L P : Type*} [CommRing k]
+/-- Let `R` be a commutative ring, and let `Ui * U = 1` and `V * Vi = 1` for matrices with finite
+index types. Then the minors of size `r + 1` of `U * A * V` all vanish if and only if those of `A`
+do. -/
+private theorem minorsZero_transform {R M N L P : Type*} [CommRing R]
     [Fintype M] [Fintype N] [Fintype L] [Fintype P] [DecidableEq M] [DecidableEq N]
-    (U : Matrix L M k) (Ui : Matrix M L k) (V : Matrix N P k) (Vi : Matrix P N k)
-    (hU : Ui * U = 1) (hV : V * Vi = 1) (B : Matrix M N k) :
-    Ui * (U * B * V) * Vi = B := by
-  calc
-    _ = (Ui * U) * B * (V * Vi) := by simp only [Matrix.mul_assoc]
-    _ = B := by rw [hU, hV, Matrix.one_mul, Matrix.mul_one]
-
-private theorem minorsZero_transform {k M N L P : Type*} [CommRing k]
-    [Fintype M] [Fintype N] [Fintype L] [Fintype P] [DecidableEq M] [DecidableEq N]
-    (r : ℕ) (U : Matrix L M k) (Ui : Matrix M L k) (V : Matrix N P k) (Vi : Matrix P N k)
-    (hU : Ui * U = 1) (hV : V * Vi = 1) (A B : Matrix M N k) :
-    minorsZero r (dualMatrix A B) ↔ minorsZero r (dualMatrix (U * A * V) (U * B * V)) := by
-  constructor
-  · intro h
-    rw [← dualMatrix_transform]
-    exact minorsZero_mul_right r _ _ (minorsZero_mul_left r _ _ h)
-  · intro h
-    have hh := minorsZero_mul_right r _ (dualMatrix Vi 0)
-      (minorsZero_mul_left r (dualMatrix Ui 0) _ h)
-    rw [dualMatrix_transform, inverse_transform U Ui V Vi hU hV,
-      inverse_transform U Ui V Vi hU hV] at hh
-    exact hh
+    (r : ℕ) (U : Matrix L M R) (Ui : Matrix M L R) (V : Matrix N P R) (Vi : Matrix P N R)
+    (hU : Ui * U = 1) (hV : V * Vi = 1) (A : Matrix M N R) :
+    minorsZero r (U * A * V) ↔ minorsZero r A := by
+  refine ⟨fun h ↦ ?_, fun h ↦ minorsZero_mul_right r _ _ (minorsZero_mul_left r _ _ h)⟩
+  have hA : Ui * (U * A * V) * Vi = (Ui * U) * A * (V * Vi) := by simp only [Matrix.mul_assoc]
+  simpa only [hA, hU, hV, Matrix.one_mul, Matrix.mul_one] using
+    minorsZero_mul_right r _ Vi (minorsZero_mul_left r Ui _ h)
 
 private theorem minorsZero_small {R M N : Type*} [CommRing R] [Fintype M]
     (r : ℕ) (A : Matrix M N R) (hr : Fintype.card M ≤ r) : minorsZero r A := by
@@ -211,148 +159,91 @@ private theorem minorsZero_small {R M N : Type*} [CommRing R] [Fintype M]
   simp only [Fintype.card_fin] at h
   omega
 
-private theorem minorsZero_det {R M N T : Type*} [CommRing R] [Fintype T] [DecidableEq T]
-    (r : ℕ) (A : Matrix M N R) (hA : minorsZero r A) (e : T ≃ Fin (r + 1))
-    (rows : T → M) (cols : T → N) : (A.submatrix rows cols).det = 0 := by
-  rw [← Matrix.det_submatrix_equiv_self e.symm (A.submatrix rows cols)]
-  exact hA (rows ∘ e.symm) (cols ∘ e.symm)
-
-private theorem minorsZero_normal {k : Type*} [CommRing k] (r a b : ℕ)
-    (B : Matrix (Fin r ⊕ Fin a) (Fin r ⊕ Fin b) k) :
-    minorsZero r (dualMatrix (Matrix.fromBlocks 1 0 0 0) B) ↔ B.toBlocks₂₂ = 0 := by
+/-- Over a commutative ring `R`, the minors of size `r + 1` of the block matrix with diagonal blocks
+the `r × r` identity and `X`, and zero blocks elsewhere, all vanish if and only if `X = 0`. -/
+private theorem minorsZero_fromBlocks {R : Type*} [CommRing R] (r a b : ℕ)
+    (X : Matrix (Fin a) (Fin b) R) :
+    minorsZero r (Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) R) 0 0 X) ↔ X = 0 := by
   constructor
   · intro h
-    let C : Matrix (Fin r ⊕ Fin a) (Fin r ⊕ Fin a) k :=
-      Matrix.fromBlocks B.toBlocks₁₁ 0 B.toBlocks₂₁ 0
-    let D : Matrix (Fin r ⊕ Fin b) (Fin r ⊕ Fin b) k :=
-      Matrix.fromBlocks 0 B.toBlocks₁₂ 0 0
-    have he : dualMatrix (1 : Matrix (Fin r ⊕ Fin a) (Fin r ⊕ Fin a) k) (-C) *
-        dualMatrix (Matrix.fromBlocks 1 0 0 0) B *
-        dualMatrix (1 : Matrix (Fin r ⊕ Fin b) (Fin r ⊕ Fin b) k) (-D) =
-        dualMatrix (Matrix.fromBlocks 1 0 0 0) (Matrix.fromBlocks 0 0 0 B.toBlocks₂₂) := by
-      rw [dualMatrix_mul, dualMatrix_mul]
-      simp only [Matrix.one_mul, Matrix.mul_one]
-      congr 1
-      rw [← Matrix.fromBlocks_toBlocks B]
-      simp [C, D, Matrix.fromBlocks_multiply, Matrix.mul_neg,
-        Matrix.fromBlocks_add, Matrix.fromBlocks_neg]
-    have hz := minorsZero_mul_right r _ (dualMatrix 1 (-D))
-      (minorsZero_mul_left r (dualMatrix 1 (-C)) _ h)
-    rw [he] at hz
+    ext i j
+    have hm := h (Sum.map id (fun _ : Fin 1 ↦ i) ∘ finSumFinEquiv.symm)
+      (Sum.map id (fun _ : Fin 1 ↦ j) ∘ finSumFinEquiv.symm)
+    have he : (Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) R) 0 0 X).submatrix
+        (Sum.map id fun _ : Fin 1 ↦ i) (Sum.map id fun _ : Fin 1 ↦ j) =
+        Matrix.fromBlocks 1 0 0 (Matrix.of fun _ _ ↦ X i j) := by
+      ext (x | x) (y | y) <;> rfl
+    rw [← Matrix.submatrix_submatrix, Matrix.det_submatrix_equiv_self, he] at hm
+    simpa using hm
+  · rintro rfl
+    have h := minorsZero_mul_left r (Matrix.fromRows (1 : Matrix (Fin r) (Fin r) R)
+      (0 : Matrix (Fin a) (Fin r) R)) _
+      (minorsZero_small r (Matrix.fromCols (1 : Matrix (Fin r) (Fin r) R)
+        (0 : Matrix (Fin r) (Fin b) R)) (by simp))
+    simpa only [Matrix.fromRows_mul_fromCols, Matrix.one_mul, Matrix.mul_zero,
+      Matrix.zero_mul] using h
+
+/-- Let `k` be a commutative ring, let `Ui * U = 1` and `V * Vi = 1` for matrices over `k` with
+finite index types, and let `U * A * V` be the block matrix with the `r × r` identity as its upper
+left block and zeros elsewhere. Then the minors of size `r + 1` of the dual-number matrix with
+value `A` and derivative `B` all vanish if and only if the lower right block of `U * B * V` is
+zero. -/
+private theorem minorsZero_dualMatrix {k M N : Type*} [CommRing k] [Fintype M] [Fintype N]
+    [DecidableEq M] [DecidableEq N] {r a b : ℕ}
+    (U : Matrix (Fin r ⊕ Fin a) M k) (Ui : Matrix M (Fin r ⊕ Fin a) k)
+    (V : Matrix N (Fin r ⊕ Fin b) k) (Vi : Matrix (Fin r ⊕ Fin b) N k)
+    (hU : Ui * U = 1) (hV : V * Vi = 1) (A B : Matrix M N k)
+    (hA : U * A * V = Matrix.fromBlocks 1 0 0 0) :
+    minorsZero r (dualMatrix A B) ↔ (U * B * V).toBlocks₂₂ = 0 := by
+  obtain ⟨P, Q, S, T, hB⟩ : ∃ P Q S T, U * B * V = Matrix.fromBlocks P Q S T :=
+    ⟨_, _, _, _, (Matrix.fromBlocks_toBlocks _).symm⟩
+  let C : Matrix (Fin r ⊕ Fin a) (Fin r ⊕ Fin a) k := Matrix.fromBlocks P 0 S 0
+  let D : Matrix (Fin r ⊕ Fin b) (Fin r ⊕ Fin b) k := Matrix.fromBlocks 0 Q 0 0
+  have he : dualMatrix U (-(C * U)) * dualMatrix A B * dualMatrix V (-(V * D)) =
+      Matrix.fromBlocks 1 0 0 (dualMatrix 0 T) := by
+    have h : U * A * -(V * D) + (U * B + -(C * U) * A) * V = Matrix.fromBlocks 0 0 0 T := by
+      calc
+        _ = U * B * V - C * (U * A * V) - U * A * V * D := by
+          simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.add_mul, Matrix.mul_assoc]; abel
+        _ = _ := by
+          rw [hA, hB]
+          simp [C, D, Matrix.fromBlocks_multiply, sub_eq_add_neg, Matrix.fromBlocks_neg,
+            Matrix.fromBlocks_add]
+    rw [dualMatrix_mul, dualMatrix_mul, hA, h, ← dualMatrix_one]
     apply Matrix.ext
-    intro i j
-    have hh := minorsZero_det r _ hz finSumFinEquiv
-      (Sum.elim Sum.inl (fun _ : Fin 1 ↦ Sum.inr i))
-      (Sum.elim Sum.inl (fun _ : Fin 1 ↦ Sum.inr j))
-    have hm : (dualMatrix (Matrix.fromBlocks 1 0 0 0)
-        (Matrix.fromBlocks 0 0 0 B.toBlocks₂₂)).submatrix
-        (Sum.elim Sum.inl (fun _ : Fin 1 ↦ Sum.inr i))
-        (Sum.elim Sum.inl (fun _ : Fin 1 ↦ Sum.inr j)) =
-        Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) (TrivSqZeroExt k k)) 0 0
-          (fun _ _ : Fin 1 ↦ dual 0 (B.toBlocks₂₂ i j)) := by
-      rw [dualMatrix_fromBlocks, dualMatrix_one, dualMatrix_zero]
-      apply Matrix.ext
-      intro x y
-      cases x <;> cases y <;> rfl
-    rw [hm] at hh
-    have hd := Matrix.det_fromBlocks_zero₂₁
-      (1 : Matrix (Fin r) (Fin r) (TrivSqZeroExt k k))
-      (0 : Matrix (Fin r) (Fin 1) (TrivSqZeroExt k k))
-      (fun _ _ : Fin 1 ↦ dual 0 (B.toBlocks₂₂ i j))
-    have hh' := hd.symm.trans hh
-    rw [Matrix.det_one, one_mul] at hh'
-    have helem := (Matrix.det_fin_one (fun _ _ : Fin 1 ↦ dual 0 (B.toBlocks₂₂ i j))).symm.trans hh'
-    exact congrArg TrivSqZeroExt.snd helem
-  · intro h
-    let U := Matrix.fromRows (1 : Matrix (Fin r) (Fin r) k) (0 : Matrix (Fin a) (Fin r) k)
-    let V := Matrix.fromCols (1 : Matrix (Fin r) (Fin r) k) (0 : Matrix (Fin r) (Fin b) k)
-    let E := Matrix.fromRows B.toBlocks₁₁ B.toBlocks₂₁
-    let F := Matrix.fromCols (0 : Matrix (Fin r) (Fin r) k) B.toBlocks₁₂
-    have he : dualMatrix U E * dualMatrix V F =
-        dualMatrix (Matrix.fromBlocks 1 0 0 0) B := by
-      rw [dualMatrix_mul]
-      congr 1
-      · simp only [U, V, Matrix.fromRows_mul_fromCols, Matrix.one_mul, Matrix.mul_zero,
-          Matrix.zero_mul]
-      · rw [← Matrix.fromBlocks_toBlocks B, h]
-        simp only [U, V, E, F, Matrix.fromRows_mul_fromCols, Matrix.one_mul, Matrix.mul_one,
-          Matrix.mul_zero, Matrix.zero_mul, Matrix.fromBlocks_add, add_zero, zero_add]
-    rw [← he]
-    exact minorsZero_mul_left r _ _ (minorsZero_small r _ (by simp))
+    rintro (i | i) (j | j) <;> rfl
+  rw [← minorsZero_transform r (dualMatrix U (-(C * U))) (dualMatrix Ui (Ui * C))
+    (dualMatrix V (-(V * D))) (dualMatrix Vi (D * Vi)) ?_ ?_, he, minorsZero_fromBlocks, hB,
+    Matrix.toBlocks_fromBlocks₂₂]
+  · exact ⟨fun h ↦ Matrix.ext fun i j ↦ congrArg TrivSqZeroExt.snd (congrFun₂ h i j),
+      fun h ↦ by rw [h]; rfl⟩
+  · simp [dualMatrix_mul, hU, Matrix.mul_assoc, dualMatrix_one]
+  · simp [dualMatrix_mul, hV, Matrix.mul_assoc, dualMatrix_one]
 
 private theorem mem_tangent_dual {k : Type*} [Field k] {m n r : ℕ}
     (A B : Matrix (Fin m) (Fin n) k) (hA : Matrix.rank A ≤ r) :
     (fun ij ↦ B ij.1 ij.2) ∈ tangent r A ↔
       minorsZero r (dualMatrix A B) := by
   have hz := minorsZero_of_rank r A hA
+  have he (rows : Fin (r + 1) ↪ Fin m) (cols : Fin (r + 1) ↪ Fin n) :
+      ((dualMatrix A B).submatrix rows cols).det =
+        dual 0 (differential (minorPolynomial r rows cols) (fun ij ↦ A ij.1 ij.2)
+          (fun ij ↦ B ij.1 ij.2)) := by
+    have h := eval_dual (fun ij ↦ A ij.1 ij.2) (fun ij ↦ B ij.1 ij.2)
+      (minorPolynomial r rows cols)
+    rw [eval_minorPolynomial, hz rows cols] at h
+    rw [← h, minorPolynomial, AlgHom.map_det]
+    congr 1
+    apply Matrix.ext
+    intro i j
+    exact Eq.symm (MvPolynomial.aeval_X _ _)
   rw [tangent, minorIdeal, tangentIdeal_span]
-  · simp only [Submodule.mem_iInf, LinearMap.mem_ker]
-    constructor
-    · intro h
-      apply minorsZero_of_embeddings
-      intro rows cols
-      have hd := h _ ⟨(rows, cols), rfl⟩
-      have he := eval_dual (fun ij ↦ A ij.1 ij.2) (fun ij ↦ B ij.1 ij.2)
-        (minorPolynomial r rows cols)
-      rw [eval_minor_dual] at he
-      change ((dualMatrix A B).submatrix rows cols).det = _ at he
-      rw [he]
-      apply TrivSqZeroExt.ext
-      · simpa [dual] using hz rows cols
-      · exact hd
-    · intro h f hf
-      obtain ⟨⟨rows, cols⟩, rfl⟩ := hf
-      have he := eval_dual (fun ij ↦ A ij.1 ij.2) (fun ij ↦ B ij.1 ij.2)
-        (minorPolynomial r rows cols)
-      rw [eval_minor_dual] at he
-      have hh := congrArg TrivSqZeroExt.snd (he.symm.trans (h rows cols))
-      exact hh
+  · simp only [Submodule.mem_iInf, LinearMap.mem_ker, Set.forall_mem_range]
+    exact ⟨fun h ↦ minorsZero_of_embeddings r _ fun rows cols ↦
+        (he rows cols).trans (congrArg (dual 0) (h (rows, cols))),
+      fun h p ↦ congrArg TrivSqZeroExt.snd ((he p.1 p.2).symm.trans (h p.1 p.2))⟩
   · rintro f ⟨⟨rows, cols⟩, rfl⟩
     simpa using hz rows cols
-
-private theorem rank_normal_form {k : Type*} [Field k] {m n : ℕ}
-    (A : Matrix (Fin m) (Fin n) k) :
-    ∃ (a b : ℕ)
-      (U : Matrix (Fin A.rank ⊕ Fin a) (Fin m) k)
-      (Ui : Matrix (Fin m) (Fin A.rank ⊕ Fin a) k)
-      (V : Matrix (Fin n) (Fin A.rank ⊕ Fin b) k)
-      (Vi : Matrix (Fin A.rank ⊕ Fin b) (Fin n) k),
-      U * Ui = 1 ∧ Ui * U = 1 ∧ V * Vi = 1 ∧ Vi * V = 1 ∧
-      U * A * V = Matrix.fromBlocks 1 0 0 0 ∧ A.rank + a = m ∧ A.rank + b = n := by
-  have hnf := Matrix.RankManifold.exists_normalForm A rfl
-  rw [Fintype.card_fin m, Fintype.card_fin n] at hnf
-  obtain ⟨U, Ui, V, Vi, hU, hUi, hV, hVi, hn⟩ := hnf
-  exact ⟨m - A.rank, n - A.rank, U, Ui, V, Vi, hU, hUi, hV, hVi, hn,
-    Nat.add_sub_of_le A.rank_le_height, Nat.add_sub_of_le A.rank_le_width⟩
-
-private def normalMap {k : Type*} [Field k] {m n r a b : ℕ}
-    (U : Matrix (Fin r ⊕ Fin a) (Fin m) k)
-    (V : Matrix (Fin n) (Fin r ⊕ Fin b) k) :
-    ((Fin m × Fin n) → k) →ₗ[k] Matrix (Fin a) (Fin b) k where
-  toFun v := (U * Matrix.of (fun i j ↦ v (i, j)) * V).toBlocks₂₂
-  map_add' x y := by
-    change (U * (Matrix.of (fun i j ↦ x (i, j)) +
-      Matrix.of (fun i j ↦ y (i, j))) * V).toBlocks₂₂ = _
-    rw [Matrix.mul_add, Matrix.add_mul]
-    rfl
-  map_smul' c x := by
-    change (U * (c • Matrix.of (fun i j ↦ x (i, j))) * V).toBlocks₂₂ = _
-    rw [Matrix.mul_smul, Matrix.smul_mul]
-    rfl
-
-private theorem normalMap_surjective {k : Type*} [Field k] {m n r a b : ℕ}
-    (U : Matrix (Fin r ⊕ Fin a) (Fin m) k)
-    (Ui : Matrix (Fin m) (Fin r ⊕ Fin a) k)
-    (V : Matrix (Fin n) (Fin r ⊕ Fin b) k)
-    (Vi : Matrix (Fin r ⊕ Fin b) (Fin n) k)
-    (hU : U * Ui = 1) (hV : Vi * V = 1) : Function.Surjective (normalMap U V) := by
-  intro D
-  let C : Matrix (Fin r ⊕ Fin a) (Fin r ⊕ Fin b) k := Matrix.fromBlocks 0 0 0 D
-  let B := Ui * C * Vi
-  refine ⟨fun ij ↦ B ij.1 ij.2, ?_⟩
-  change (U * (Ui * C * Vi) * V).toBlocks₂₂ = D
-  rw [inverse_transform Ui U Vi V hU hV]
-  exact Matrix.toBlocks_fromBlocks₂₂ _ _ _ _
 
 /-- The rank-exactly-`r` stratum has the expected tangent dimension.
 
@@ -364,26 +255,28 @@ theorem finrank_tangent {k : Type*} [Field k] {m n r : ℕ}
     (hA : Matrix.rank A = r) :
     Module.finrank k (tangent r A) = r * (m + n - r) := by
   subst r
-  obtain ⟨a, b, U, Ui, V, Vi, hU, hUi, hV, hVi, hn, ha, hb⟩ := rank_normal_form A
-  have hker : LinearMap.ker (normalMap U V) = tangent A.rank A := by
+  obtain ⟨U, Ui, V, Vi, hU, hUi, hV, hVi, hn⟩ := Matrix.RankManifold.exists_normalForm A rfl
+  let f : ((Fin m × Fin n) → k) →ₗ[k] Matrix (Fin (Fintype.card (Fin m) - A.rank))
+      (Fin (Fintype.card (Fin n) - A.rank)) k :=
+    { toFun v := (U * Matrix.of (fun i j ↦ v (i, j)) * V).toBlocks₂₂
+      map_add' x y := congrArg Matrix.toBlocks₂₂
+        ((congrArg (· * V) (Matrix.mul_add U _ _)).trans (Matrix.add_mul _ _ V))
+      map_smul' c x := congrArg Matrix.toBlocks₂₂
+        ((congrArg (· * V) (Matrix.mul_smul U c _)).trans (Matrix.smul_mul c _ V)) }
+  have hker : LinearMap.ker f = tangent A.rank A := by
     ext v
-    rw [LinearMap.mem_ker]
-    have hm := mem_tangent_dual A (Matrix.of fun i j ↦ v (i, j)) le_rfl
-    change v ∈ tangent A.rank A ↔
-      minorsZero A.rank (dualMatrix A (Matrix.of fun i j ↦ v (i, j))) at hm
-    rw [minorsZero_transform A.rank U Ui V Vi hUi hV, hn, minorsZero_normal] at hm
-    exact hm.symm
-  have hdim : a * b + Module.finrank k (tangent A.rank A) = m * n := by
-    have hd := (normalMap U V).finrank_range_add_finrank_ker
-    rw [LinearMap.range_eq_top.mpr (normalMap_surjective U Ui V Vi hU hVi),
-      hker, finrank_top] at hd
-    simpa only [Module.finrank_matrix, Module.finrank_pi, Fintype.card_prod,
-      Fintype.card_fin, CommSemiring.finrank_self, mul_one] using hd
-  have hsum : m + n - A.rank = A.rank + a + b := by omega
-  have hprod : a * b + A.rank * (m + n - A.rank) = m * n := by
-    calc
-      _ = (A.rank + a) * (A.rank + b) := by rw [hsum]; ring
-      _ = m * n := congrArg₂ (· * ·) ha hb
+    exact ((mem_tangent_dual A (Matrix.of fun i j ↦ v (i, j)) le_rfl).trans
+      (minorsZero_dualMatrix U Ui V Vi hUi hV A _ hn)).symm
+  have hf : Function.Surjective f := fun D ↦ by
+    refine ⟨fun ij ↦ (Ui * Matrix.fromBlocks 0 0 0 D * Vi : Matrix _ _ k) ij.1 ij.2, ?_⟩
+    change (U * (Ui * Matrix.fromBlocks 0 0 0 D * Vi) * V).toBlocks₂₂ = D
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hU, Matrix.one_mul, Matrix.mul_assoc, hVi,
+      Matrix.mul_one, Matrix.toBlocks_fromBlocks₂₂]
+  have hd := f.finrank_range_add_finrank_ker
+  rw [LinearMap.range_eq_top.mpr hf, hker, finrank_top] at hd
+  simp only [Module.finrank_matrix, Module.finrank_pi, Fintype.card_prod,
+    Fintype.card_fin, CommSemiring.finrank_self, mul_one] at hd
+  have hc := Matrix.RankManifold.dim_add_codim A.rank_le_height A.rank_le_width
   omega
 
 end WantedExt.AlgebraicGeometry.DeterminantalTangentWanted
