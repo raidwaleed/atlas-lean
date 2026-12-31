@@ -16,6 +16,8 @@ $$\dot I = -\dot S - c\Big(1 - \frac{\mathcal R_0}{\mu}\Big)I.$$
 
 ## Remarks
 
+For $d > 0$ the $S$-curves themselves coincide only under the conditions of the Proposition. Indeed, the classical $S$ then decreases strictly from $1$ and takes every value in some interval $(a, 1]$ with $a < 1$. If the two curves coincide, the two right-hand sides agree on this interval, so $S$, $S^2$ and $S \log S$ have the same coefficients in both. For $d = \rho = 0$ both curves are constantly $1$, whatever the rates.
+
 The source's claims beyond the statement above. Write $[S]$ for the number of susceptible nodes, $[AB]$ for the number of ordered pairs of adjacent nodes in states $A$ and $B$, and $[ASI]$ for the number of ordered triples of distinct nodes in states $A$, $S$ and $I$ whose middle node is adjacent to both others. The constant-$\kappa$ closure for the source's pairwise system (3) is
 
 $$[ASI] \simeq \kappa\,\frac{[AS][SI]}{[S]} \qquad (A \in \{S, I\}).$$
