@@ -40,8 +40,14 @@ private def spherical (p : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (p.1 * Real.sin p.2.2 * Real.cos p.2.1,
     p.1 * Real.sin p.2.2 * Real.sin p.2.1, p.1 * Real.cos p.2.2)
 
-private theorem polar_symm_mem (r t : ℝ) (hr : 0 < r) (hlt : -Real.pi < t)
-    (hgt : t < Real.pi) : (r, t) ∈ polarCoord.target := ⟨hr, hlt, hgt⟩
+/-- For positive radius, azimuth in $(0,2π)$ and inclination in $(0,π)$, both the
+meridian pair and the projected radius with shifted azimuth lie in the polar target. -/
+private theorem polar_targets {p : ℝ × ℝ × ℝ} (hp : p ∈ domain) :
+    (p.1, p.2.2) ∈ polarCoord.target ∧
+      (p.1 * Real.sin p.2.2, p.2.1 - Real.pi) ∈ polarCoord.target := by
+  rcases hp with ⟨hr, ht, ht', hφ, hφ'⟩
+  exact ⟨⟨hr, (neg_lt_zero.mpr Real.pi_pos).trans hφ, hφ'⟩,
+    mul_pos hr (Real.sin_pos_of_pos_of_lt_pi hφ hφ'), by linarith, by linarith⟩
 
 private theorem domain_measurable : MeasurableSet domain := by
   have h : domain = Ioi (0 : ℝ) ×ˢ (Ioo 0 (2 * Real.pi) ×ˢ Ioo 0 Real.pi) := by
@@ -61,36 +67,23 @@ private theorem meridian (p : ℝ × ℝ × ℝ) :
 -- First recover the projected radius and azimuth, then recover the radius and inclination.
 private theorem spherical_injOn : InjOn spherical domain := by
   intro p hp q hq hpq
-  rcases hp with ⟨hpr, hpt, hpt', hpp, hpp'⟩
-  rcases hq with ⟨hqr, hqt, hqt', hqp, hqp'⟩
-  have pplan := polar_symm_mem (p.1 * Real.sin p.2.2) (p.2.1 - Real.pi)
-    (mul_pos hpr (Real.sin_pos_of_pos_of_lt_pi hpp hpp')) (by linarith) (by linarith)
-  have qplan := polar_symm_mem (q.1 * Real.sin q.2.2) (q.2.1 - Real.pi)
-    (mul_pos hqr (Real.sin_pos_of_pos_of_lt_pi hqp hqp')) (by linarith) (by linarith)
-  have eplan := polarCoord.symm.injOn pplan qplan (by rw [planar, planar, hpq])
-  have eρ : p.1 * Real.sin p.2.2 = q.1 * Real.sin q.2.2 := congrArg Prod.fst eplan
-  have eθ' : p.2.1 - Real.pi = q.2.1 - Real.pi := congrArg Prod.snd eplan
-  have eθ : p.2.1 = q.2.1 := by linarith
-  have pmer := polar_symm_mem p.1 p.2.2 hpr (by linarith [Real.pi_pos]) hpp'
-  have qmer := polar_symm_mem q.1 q.2.2 hqr (by linarith [Real.pi_pos]) hqp'
-  have emer := polarCoord.symm.injOn pmer qmer (by rw [meridian, meridian, hpq, eρ])
-  simp only [Prod.mk.injEq] at emer
-  exact Prod.ext emer.1 (Prod.ext eθ emer.2)
+  obtain ⟨pmer, pplan⟩ := polar_targets hp
+  obtain ⟨qmer, qplan⟩ := polar_targets hq
+  obtain ⟨eρ, eθ⟩ := Prod.mk.inj <| polarCoord.symm.injOn pplan qplan (by rw [planar, planar, hpq])
+  obtain ⟨er, eφ⟩ := Prod.mk.inj <|
+    polarCoord.symm.injOn pmer qmer (by rw [meridian, meridian, hpq, eρ])
+  exact Prod.ext er (Prod.ext (sub_left_inj.mp eθ) eφ)
 
 -- The two inverse planar charts give preimages off the middle-coordinate plane.
 private theorem spherical_image_superset :
     {p : ℝ × ℝ × ℝ | p.2.1 ≠ 0} ⊆ spherical '' domain := by
   rintro ⟨x, y, z⟩ hy
   change y ≠ 0 at hy
-  have hxy : (-x, -y) ∈ polarCoord.source := by
-    change 0 < -x ∨ -y ≠ 0
-    exact Or.inr (neg_ne_zero.mpr hy)
-  obtain ⟨⟨ρ, t⟩, hρt, eρt⟩ := polarCoord.symm_image_target_eq_source.symm ▸ hxy
+  have hxy : (-x, -y) ∈ polarCoord.source := Or.inr (neg_ne_zero.mpr hy)
+  obtain ⟨⟨ρ, t⟩, hρt, eρt⟩ := polarCoord.symm.surjOn hxy
   have hρ : 0 < ρ := hρt.1
-  have hzρ : (z, ρ) ∈ polarCoord.source := by
-    change 0 < z ∨ ρ ≠ 0
-    exact Or.inr hρ.ne'
-  obtain ⟨⟨r, φ⟩, hrφ, erφ⟩ := polarCoord.symm_image_target_eq_source.symm ▸ hzρ
+  have hzρ : (z, ρ) ∈ polarCoord.source := Or.inr hρ.ne'
+  obtain ⟨⟨r, φ⟩, hrφ, erφ⟩ := polarCoord.symm.surjOn hzρ
   have eρ : r * Real.sin φ = ρ := congrArg Prod.snd erφ
   have ez : r * Real.cos φ = z := congrArg Prod.fst erφ
   have hp : 0 < φ := by
@@ -163,12 +156,6 @@ private theorem det_polarLift (p : Triple) : (polarLiftD p).det = p.2.1 := by
 
 private def shifted (p : Triple) : Triple := (p.1, p.2.1, p.2.2 - Real.pi)
 
-private theorem hasFDerivAt_shifted (p : Triple) :
-    HasFDerivAt shifted (ContinuousLinearMap.id ℝ Triple) p := by
-  convert (hasFDerivAt_id (𝕜 := ℝ) p).sub_const (0, 0, Real.pi) using 1
-  funext q
-  simp [shifted, Prod.sub_def]
-
 -- The first polar map is in the meridian plane. Its positive horizontal radius enters
 -- the second polar map; shifting the azimuth by π uses the pinned principal angle.
 private def polarInput (p : Triple) : Triple := shifted (rotate (polarLift (swap12 p)))
@@ -186,59 +173,37 @@ private def polarInputD (p : Triple) : Triple →L[ℝ] Triple :=
 
 private theorem hasFDerivAt_polarInput (p : Triple) :
     HasFDerivAt polarInput (polarInputD p) p := by
-  have hpolar : HasFDerivAt (fun q => polarLift (swap12 q))
-      ((polarLiftD (swap12 p)).comp swap12) p :=
-    (hasFDerivAt_polarLift (swap12 p)).comp p swap12.hasFDerivAt
-  have hrot : HasFDerivAt (fun q => rotate (polarLift (swap12 q))) (polarInputD p) p :=
-    (rotate.hasFDerivAt (x := polarLift (swap12 p))).comp p hpolar
-  change HasFDerivAt (shifted ∘ fun q : Triple => rotate (polarLift (swap12 q))) (polarInputD p) p
-  simpa only [id_comp] using
-    (hasFDerivAt_shifted (rotate (polarLift (swap12 p)))).comp p hrot
+  have h := (hasFDerivAt_polarLift (swap12 p)).comp_continuousLinearMap swap12 p
+  unfold polarInput polarInputD
+  simpa only [Function.comp_def, shifted, Prod.sub_def, sub_zero] using
+    (rotate.comp_hasFDerivAt h).sub_const (0, 0, Real.pi)
 
 private def sphericalD (p : Triple) : Triple →L[ℝ] Triple :=
   rotate.comp (negTail.comp ((polarLiftD (polarInput p)).comp (polarInputD p)))
 
-private theorem hasFDerivAt_chain {f g : Triple → Triple} {df dg : Triple →L[ℝ] Triple}
-    {p : Triple} (hg : HasFDerivAt g dg (f p)) (hf : HasFDerivAt f df p) :
-    HasFDerivAt (g ∘ f) (dg.comp df) p := hg.comp p hf
-
 private theorem hasFDerivAt_spherical (p : Triple) :
     HasFDerivAt spherical (sphericalD p) p := by
-  have hpol := hasFDerivAt_chain (hasFDerivAt_polarLift (polarInput p)) (hasFDerivAt_polarInput p)
-  have hneg := hasFDerivAt_chain (p := p) (f := polarLift ∘ polarInput)
-    (negTail.hasFDerivAt (x := polarLift (polarInput p))) hpol
-  have h := hasFDerivAt_chain (p := p) (f := (negTail : Triple → Triple) ∘ polarLift ∘ polarInput)
-    (rotate.hasFDerivAt (x := negTail (polarLift (polarInput p)))) hneg
-  have heq : spherical = (rotate : Triple → Triple) ∘ negTail ∘ polarLift ∘ polarInput :=
-    spherical_eq_comp
-  exact Eq.mpr (congrArg (fun f : Triple → Triple => HasFDerivAt f (sphericalD p) p) heq) h
+  rw [spherical_eq_comp]
+  have h := (hasFDerivAt_polarLift (polarInput p)).comp p (hasFDerivAt_polarInput p)
+  exact rotate.comp_hasFDerivAt (negTail.comp_hasFDerivAt h)
 
 private theorem abs_det_spherical (p : Triple) (hp : p ∈ domain) :
     |(sphericalD p).det| = p.1 ^ 2 * Real.sin p.2.2 := by
-  rcases hp with ⟨hr, _, _, hφ, hφ'⟩
-  have hρ : 0 < p.1 * Real.sin p.2.2 := mul_pos hr (Real.sin_pos_of_pos_of_lt_pi hφ hφ')
+  have hρ : 0 < p.1 * Real.sin p.2.2 := (polar_targets hp).2.1
   simp only [sphericalD, polarInputD, abs_det_comp, abs_det_swap12, abs_det_negTail,
     abs_det_rotate, det_polarLift, mul_one, one_mul]
   change |p.1 * Real.sin p.2.2| * |p.1| = _
-  rw [abs_of_pos hρ, abs_of_pos hr]
+  rw [abs_of_pos hρ, abs_of_pos hp.1]
   ring
 
 local instance : (volume : Measure Triple).IsAddHaarMeasure :=
   Measure.prod.instIsAddHaarMeasure (volume : Measure ℝ) (volume : Measure (ℝ × ℝ))
 
-private theorem coordinate_plane_null : volume {p : Triple | p.2.1 = 0} = 0 := by
-  change volume (↑second.toLinearMap.ker : Set Triple) = 0
-  apply Measure.addHaar_submodule
-  rw [Ne, LinearMap.ker_eq_top]
-  intro h
-  have he : second (0, 1, 0) = 0 := DFunLike.congr_fun h (0, 1, 0)
-  exact one_ne_zero he
-
 private theorem spherical_image_ae : spherical '' domain =ᵐ[volume] (univ : Set Triple) := by
-  have h : ∀ᵐ p : Triple ∂volume, p.2.1 ≠ 0 := ae_iff.mpr (by simpa using coordinate_plane_null)
-  filter_upwards [h] with p hp
-  simp only [mem_univ, iff_true]
-  exact spherical_image_superset hp
+  have h : ∀ᵐ p : Triple ∂volume, p.2.1 ≠ 0 :=
+    Measure.quasiMeasurePreserving_snd.ae
+      (Measure.quasiMeasurePreserving_fst.ae (volume.ae_ne (0 : ℝ)))
+  exact Filter.eventuallyEqSet_univ.mpr (h.mono fun _ hp => spherical_image_superset hp)
 
 private theorem integral_spherical
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
