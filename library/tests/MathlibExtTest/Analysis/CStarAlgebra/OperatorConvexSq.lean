@@ -24,7 +24,7 @@ open MathlibExt.Analysis.CStarAlgebra.OperatorConvexSq
 example (A B : Matrix (Fin 2) (Fin 2) ℂ) (hA : A.IsHermitian) (hB : B.IsHermitian) :
     ((2⁻¹ : ℝ) • A + (1 - 2⁻¹ : ℝ) • B) * ((2⁻¹ : ℝ) • A + (1 - 2⁻¹ : ℝ) • B) ≤
       (2⁻¹ : ℝ) • (A * A) + (1 - 2⁻¹ : ℝ) • (B * B) :=
-  sq_convex_comb_le hA hB (by norm_num) (by norm_num)
+  sq_convex_comb_le (IsSelfAdjoint.sub hA hB) (by norm_num) (by norm_num)
 
 /-- Convexity in the sense of `ConvexOn`, for matrices. -/
 example : ConvexOn ℝ {A : Matrix (Fin 3) (Fin 3) ℂ | IsSelfAdjoint A} (fun A => A * A) :=
@@ -34,7 +34,7 @@ example : ConvexOn ℝ {A : Matrix (Fin 3) (Fin 3) ℂ | IsSelfAdjoint A} (fun A
 usual convexity of `x ↦ x²`, e.g. at `x = 0`, `y = 2`, `t = 1/2`: `1 ≤ 2`. -/
 example : ((2⁻¹ : ℝ) • (0 : ℝ) + (1 - 2⁻¹ : ℝ) • 2) * ((2⁻¹ : ℝ) • 0 + (1 - 2⁻¹ : ℝ) • 2) ≤
     (2⁻¹ : ℝ) • (0 * 0) + (1 - 2⁻¹ : ℝ) • (2 * 2) :=
-  sq_convex_comb_le (IsSelfAdjoint.all _) (IsSelfAdjoint.all _) (by norm_num) (by norm_num)
+  sq_convex_comb_le (IsSelfAdjoint.all _) (by norm_num) (by norm_num)
 
 /-- Operator monotonicity of the square fails. -/
 example : ¬ ∀ A B : Matrix (Fin 2) (Fin 2) ℂ, A.PosSemidef → A ≤ B → A * A ≤ B * B := by
