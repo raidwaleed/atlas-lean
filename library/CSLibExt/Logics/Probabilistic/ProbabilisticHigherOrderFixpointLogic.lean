@@ -286,6 +286,13 @@ private noncomputable def nextVal {S AP : Type} [Fintype S]
           _ = (∑' t : S, M.transition s t).toReal := by rw [tsum_fintype]
           _ = 1 := by rw [(M.transition s).tsum_coe, ENNReal.toReal_one]⟩⟩
 
+private theorem extend_mono {S : Type} {Γ : List Ty} {τ : Ty} {η ξ : Environment S Γ}
+    (h : η ≤ ξ) (x : Domain S τ) : extendHom η x ≤ extendHom ξ x := by
+  intro σ v
+  cases v with
+  | zero => exact le_rfl
+  | succ w => exact h σ w
+
 -- Recursive quantitative evaluation of PHFL formulas, monotone in the environment.
 private noncomputable def evalFormula {S AP : Type} [Fintype S]
     (M : Cslib.Probabilistic.DTMC S AP) :
@@ -335,24 +342,14 @@ private noncomputable def evalFormula {S AP : Type} [Fintype S]
   | _, _, .mu φ =>
       let fφ := evalFormula M φ
       ⟨fun η => (fφ.comp (extendHom η)).lfp, fun _ _ h =>
-        OrderHom.lfp.mono fun _ => fφ.mono fun σ v => by
-          cases v with
-          | zero => exact le_rfl
-          | succ w => exact h σ w⟩
+        OrderHom.lfp.mono fun x => fφ.mono (extend_mono h x)⟩
   | _, _, .nu φ =>
       let fφ := evalFormula M φ
       ⟨fun η => (fφ.comp (extendHom η)).gfp, fun _ _ h =>
-        OrderHom.gfp.mono fun _ => fφ.mono fun σ v => by
-          cases v with
-          | zero => exact le_rfl
-          | succ w => exact h σ w⟩
+        OrderHom.gfp.mono fun x => fφ.mono (extend_mono h x)⟩
   | _, _, .lam φ =>
       let fφ := evalFormula M φ
-      ⟨fun η => fφ.comp (extendHom η), fun _ _ h _ =>
-        fφ.mono fun σ v => by
-          cases v with
-          | zero => exact le_rfl
-          | succ w => exact h σ w⟩
+      ⟨fun η => fφ.comp (extendHom η), fun _ _ h x => fφ.mono (extend_mono h x)⟩
   | _, _, .app (σ := σ) (τ := τ) φ ψ =>
       let fφ := evalFormula M φ
       let fψ := evalFormula M ψ
@@ -424,50 +421,13 @@ theorem semantics_unique {S AP : Type} [Fintype S]
     (M : Cslib.Probabilistic.DTMC S AP) (E₁ E₂ : Semantics M) : E₁ = E₂ := by
   have heval : ∀ {Γ : List Ty} {τ : Ty} (φ : Formula AP Γ τ), E₁.eval φ = E₂.eval φ := by
     intro Γ τ φ
-    induction φ with
-    | atom p =>
-        ext η
-        funext s
-        rw [E₁.atom_eq, E₂.atom_eq]
-    | var v =>
-        ext η
-        rw [E₁.var_eq, E₂.var_eq]
-    | disj φ ψ ihφ ihψ =>
-        ext η
-        funext s
-        rw [E₁.disj_eq, E₂.disj_eq, ihφ, ihψ]
-    | conj φ ψ ihφ ihψ =>
-        ext η
-        funext s
-        rw [E₁.conj_eq, E₂.conj_eq, ihφ, ihψ]
-    | threshold φ J ih =>
-        ext η
-        funext s
-        rw [E₁.threshold_eq, E₂.threshold_eq, ih]
-    | box φ ih =>
-        ext η
-        funext s
-        rw [E₁.box_eq, E₂.box_eq, ih]
-    | diamond φ ih =>
-        ext η
-        funext s
-        rw [E₁.diamond_eq, E₂.diamond_eq, ih]
-    | next φ ih =>
-        ext η
-        funext s
-        exact Subtype.ext (by rw [E₁.next_eq, E₂.next_eq, ih])
-    | mu φ ih =>
-        ext η
-        rw [E₁.mu_eq, E₂.mu_eq, ih]
-    | nu φ ih =>
-        ext η
-        rw [E₁.nu_eq, E₂.nu_eq, ih]
-    | lam φ ih =>
-        ext η
-        rw [E₁.lam_eq, E₂.lam_eq, ih]
-    | app φ ψ ihφ ihψ =>
-        ext η
-        rw [E₁.app_eq, E₂.app_eq, ihφ, ihψ]
+    induction φ <;> ext η <;> try funext s
+    case' next => apply Subtype.ext
+    all_goals
+      simp only [Semantics.atom_eq, Semantics.var_eq, Semantics.disj_eq, Semantics.conj_eq,
+        Semantics.threshold_eq, Semantics.box_eq, Semantics.diamond_eq, Semantics.next_eq,
+        Semantics.mu_eq, Semantics.nu_eq, Semantics.lam_eq, Semantics.app_eq, *]
+    case lam => rfl
   cases E₁
   cases E₂
   congr
