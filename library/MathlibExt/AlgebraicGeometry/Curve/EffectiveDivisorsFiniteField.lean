@@ -59,36 +59,26 @@ variable (K : Type*) [Field K]
 
 private theorem infinite_heightOneSpectrum_polynomial : Infinite (HeightOneSpectrum K[X]) := by
   by_contra h
-  rw [not_infinite_iff_finite] at h
-  have := Fintype.ofFinite (HeightOneSpectrum K[X])
-  choose p hp hspan using exists_irreducible_span K
-  have hprod : ∏ w, p w ≠ 0 := Finset.prod_ne_zero_iff.mpr fun w _ => (hp w).ne_zero
-  have hdeg : 0 < (X * ∏ w, p w + 1).natDegree := by
-    rw [← C_1, natDegree_add_C, natDegree_X_mul hprod]
-    exact Nat.succ_pos _
-  obtain ⟨g, hg, hdvd⟩ := exists_irreducible_of_natDegree_pos hdeg
-  have hgp : g ∣ p (heightOneSpectrumOfIrreducible K hg) :=
-    (Ideal.span_singleton_eq_span_singleton.mp (hspan (heightOneSpectrumOfIrreducible K hg))).dvd
-  have h1 : g ∣ X * ∏ w, p w :=
-    (hgp.trans (Finset.dvd_prod_of_mem p (Finset.mem_univ _))).mul_left X
-  exact hg.not_isUnit (isUnit_of_dvd_one ((dvd_add_right h1).mp hdvd))
+  have := fintypeOfNotInfinite h
+  have hle : Finset.univ.inf HeightOneSpectrum.asIdeal ≤ (⊥ : Ideal K[X]) := by
+    rw [← IsJacobsonRing.out inferInstance Ideal.isPrime_bot.isRadical]
+    exact le_sInf fun M hM => Finset.inf_le (Finset.mem_univ (⟨M, hM.2.isPrime,
+      Ring.ne_bot_of_isMaximal_of_not_isField hM.2 (not_isField K)⟩ : HeightOneSpectrum K[X]))
+  obtain ⟨w, -, hw⟩ := Ideal.isPrime_bot.inf_le'.mp hle
+  exact w.ne_bot (le_bot_iff.mp hw)
 
 private theorem finite_setOf_ratFunc_deg_le [Finite K] (d : ℕ) :
     {v : Place K (RatFunc K) | v.deg ≤ d}.Finite := by
   classical
-  have : Finite (degreeLT K (d + 1)) :=
-    Finite.of_equiv _ (degreeLTEquiv K (d + 1)).toEquiv.symm
-  let g : K[X] → Place K (RatFunc K) := fun p =>
-    if h : Irreducible p then finitePlace K h else placeInfty K
-  refine (((degreeLT K (d + 1) : Set K[X]).toFinite.image g).insert (placeInfty K)).subset
-    fun v hv => ?_
+  have : Finite (degreeLT K (d + 1)) := .of_equiv _ (degreeLTEquiv K (d + 1)).toEquiv.symm
+  choose p hp hspan using exists_irreducible_span K
+  have hinj : Function.Injective p := fun v w h => HeightOneSpectrum.ext (by rw [hspan, hspan, h])
+  refine ((((degreeLT K (d + 1) : Set K[X]).toFinite.preimage hinj.injOn).image
+    Place.ofHeightOneSpectrum).insert (placeInfty K)).subset fun v hv => ?_
   rcases eq_ofHeightOneSpectrum_or_eq_placeInfty v with ⟨w, rfl⟩ | h
-  · obtain ⟨p, hp, hwp⟩ := exists_irreducible_span K w
-    refine Or.inr ⟨p, mem_degreeLT.mpr ?_, ?_⟩
-    · rw [degree_eq_natDegree hp.ne_zero, ← deg_ofHeightOneSpectrum K hwp]
-      exact_mod_cast Nat.lt_succ_of_le hv
-    · simp only [g, dite_eq_left hp, finitePlace_def]
-      exact congrArg _ (HeightOneSpectrum.ext hwp.symm)
+  · refine Or.inr ⟨w, mem_degreeLT.mpr ?_, rfl⟩
+    rw [degree_eq_natDegree (hp w).ne_zero, ← deg_ofHeightOneSpectrum K (hspan w)]
+    exact_mod_cast Nat.lt_succ_of_le hv
   · exact Or.inl h
 
 end RationalFunctionField
@@ -103,8 +93,7 @@ private theorem apply_mul_deg_le_degree {D : Divisor K F} (hD : 0 ≤ D) (v : Pl
   have h := Divisor.degree_nonneg_of_nonneg (E := D.erase v) fun w => by
     rw [Finsupp.erase_apply]
     split_ifs
-    · exact le_rfl
-    · exact hD w
+    exacts [le_rfl, hD w]
   have h' := congrArg Divisor.degree (Finsupp.single_add_erase v D)
   rw [map_add, Divisor.degree_single] at h'
   linarith
@@ -112,21 +101,22 @@ private theorem apply_mul_deg_le_degree {D : Divisor K F} (hD : 0 ≤ D) (v : Pl
 variable [IsCurveOver K F]
 
 variable (K) in
-private noncomputable def divOf (f : F) : Divisor K F :=
-  open scoped Classical in
-  if hf : f = 0 then 0 else (IsCurveOver.exists_divisor (K := K) f hf).choose
+/-- On a curve over `K`, every `f`, zero included, has a divisor of degree zero whose coefficient at
+each place `v` is `v.ord f`. -/
+private theorem exists_divOf (f : F) :
+    ∃ D : Divisor K F, (∀ v, D v = v.ord f) ∧ Divisor.degree D = 0 := by
+  rcases eq_or_ne f 0 with rfl | hf
+  · exact ⟨0, by simp⟩
+  · exact IsCurveOver.exists_divisor f hf
 
-private theorem divOf_apply (f : F) (v : Place K F) : divOf K f v = v.ord f := by
-  rw [divOf]
-  split_ifs with hf
-  · simp [hf]
-  · exact (IsCurveOver.exists_divisor (K := K) f hf).choose_spec.1 v
+variable (K) in
+private noncomputable def divOf (f : F) : Divisor K F := (exists_divOf K f).choose
 
-private theorem degree_divOf (f : F) : Divisor.degree (divOf K f) = 0 := by
-  rw [divOf]
-  split_ifs with hf
-  · exact map_zero _
-  · exact (IsCurveOver.exists_divisor (K := K) f hf).choose_spec.2
+private theorem divOf_apply (f : F) (v : Place K F) : divOf K f v = v.ord f :=
+  (exists_divOf K f).choose_spec.1 v
+
+private theorem degree_divOf (f : F) : Divisor.degree (divOf K f) = 0 :=
+  (exists_divOf K f).choose_spec.2
 
 private theorem mem_lSpace_iff_nonneg {D : Divisor K F} {f : F} (hf : f ≠ 0) :
     f ∈ LSpace D ↔ 0 ≤ D + divOf K f := by
@@ -192,47 +182,34 @@ Source: M. Rosen, *Number Theory in Function Fields*, 2002; formalized here. -/
 theorem Divisor.finite_setOf_effective_degree_le (d : ℤ) :
     {D : Divisor K F | 0 ≤ D ∧ Divisor.degree D ≤ d}.Finite := by
   classical
-  let S := (Place.finite_setOf_deg_le K F d.toNat).toFinset
-  refine (Set.finite_Icc 0 (Finsupp.indicator S fun _ _ => d)).subset
-    fun D hD => ⟨hD.1, fun v => ?_⟩
-  have h1 := apply_mul_deg_le_degree hD.1 v
+  refine (Set.finite_Icc 0 (Finsupp.indicator (Place.finite_setOf_deg_le K F d.toNat).toFinset
+    fun _ _ => d)).subset fun D hD => ⟨hD.1, fun v => ?_⟩
+  have h1 := (apply_mul_deg_le_degree hD.1 v).trans hD.2
   have h2 : (1 : ℤ) ≤ v.deg := by exact_mod_cast IsCurveOver.one_le_deg v
   have h3 : 0 ≤ D v := hD.1 v
-  have h4 := hD.2
-  by_cases hv : v ∈ S
-  · rw [Finsupp.indicator_of_mem hv]
+  rw [Finsupp.indicator_apply]
+  split_ifs with hv
+  · nlinarith
+  · have : d < v.deg := Int.lt_of_toNat_lt (by simpa using hv)
     nlinarith
-  · rw [Finsupp.indicator_of_notMem hv]
-    by_contra! h5
-    refine hv ((Set.Finite.mem_toFinset _).mpr ?_)
-    change v.deg ≤ d.toNat
-    have : (v.deg : ℤ) ≤ d := by nlinarith
-    omega
 
 private theorem finite_effective (d : ℤ) :
-    Finite {D : Divisor K F // 0 ≤ D ∧ Divisor.degree D = d} := by
-  have h : {D : Divisor K F | 0 ≤ D ∧ Divisor.degree D = d}.Finite :=
-    (Divisor.finite_setOf_effective_degree_le K F d).subset fun D hD => ⟨hD.1, hD.2.le⟩
-  exact h.to_subtype
+    Finite {D : Divisor K F // 0 ≤ D ∧ Divisor.degree D = d} :=
+  Set.Finite.to_subtype (s := {D | 0 ≤ D ∧ Divisor.degree D = d})
+    ((Divisor.finite_setOf_effective_degree_le K F d).subset fun _ hD => ⟨hD.1, hD.2.le⟩)
 
 private theorem finite_lSpace_zero : Finite (LSpace (0 : Divisor K F)) := by
-  have := infinite_place K F
-  obtain ⟨P⟩ : Nonempty (Place K F) := inferInstance
+  obtain ⟨P⟩ := (infinite_place K F).nonempty
   have : Finite P.ResidueField := Module.finite_of_finite K
   have hmem (f : LSpace (0 : Divisor K F)) : (f : F) ∈ P.toValuationSubring := by
-    rcases eq_or_ne (f : F) 0 with h | h
-    · rw [h]
-      exact zero_mem _
-    · exact P.mem_of_ord_nonneg h (by simpa using (mem_lSpace_iff_ord.mp f.2).resolve_left h P)
+    rw [← P.adicValuation_valuationSubring]
+    exact f.2 P
   refine Finite.of_injective (fun f : LSpace (0 : Divisor K F) =>
     IsLocalRing.residue P.toValuationSubring ⟨f, hmem f⟩) fun f g h => ?_
   by_contra hfg
   have h0 : (f : F) - g ≠ 0 := fun h => hfg (Subtype.ext (sub_eq_zero.mp h))
-  refine h0 (eq_zero_of_mem_lSpace_zero (Submodule.sub_mem _ f.2 g.2) (v := P) ?_)
-  rw [← P.mem_maximalIdeal_iff_ord_pos h0 (sub_mem (hmem f) (hmem g)),
-    ← IsLocalRing.residue_eq_zero_iff]
-  exact (map_sub (IsLocalRing.residue P.toValuationSubring) ⟨f, hmem f⟩ ⟨g, hmem g⟩).trans
-    (sub_eq_zero.mpr h)
+  exact h0 (eq_zero_of_mem_lSpace_zero (Submodule.sub_mem _ f.2 g.2)
+    ((P.mem_maximalIdeal_iff_ord_pos h0 (sub_mem (hmem f) (hmem g))).mp (Ideal.Quotient.eq.mp h)))
 
 private theorem finite_lSpace (D : Divisor K F) : Finite (LSpace D) :=
   have := finite_lSpace_zero K F
@@ -255,8 +232,7 @@ private theorem riemannGenusBounded_of_finite : RiemannGenusBounded K F := by
 
 private theorem exists_forall_exists_effective : ∃ D₁ : Divisor K F, ∀ D : Divisor K F,
     Divisor.degree D = Divisor.degree D₁ → ∃ g : F, g ≠ 0 ∧ 0 ≤ D + divOf K g := by
-  have := infinite_place K F
-  obtain ⟨P⟩ : Nonempty (Place K F) := inferInstance
+  obtain ⟨P⟩ := (infinite_place K F).nonempty
   obtain ⟨γ, hγ⟩ := riemannGenusBounded_of_finite K F
   have hP : (1 : ℤ) ≤ P.deg := by exact_mod_cast IsCurveOver.one_le_deg P
   refine ⟨Finsupp.single P (γ.toNat + 1 : ℤ), fun D hD => ?_⟩
@@ -275,24 +251,21 @@ variable {K F}
 private theorem natCard_lSpace_le {D : Divisor K F} {d : ℕ} (hD : Divisor.degree D = d) :
     Nat.card (LSpace D) ≤ Nat.card K ^ d * Nat.card (LSpace (0 : Divisor K F)) := by
   have := finite_lSpace_zero K F
-  by_cases hbot : ∃ g ∈ LSpace D, g ≠ 0
-  · obtain ⟨g, hgD, hg0⟩ := hbot
-    have := finite_lSpace K F (D + divOf K g)
-    have hle : Nat.card (LSpace D) ≤ Nat.card (LSpace (D + divOf K g)) := by
-      refine Nat.card_le_card_of_injective
-        (fun f : LSpace D => (⟨f * g⁻¹, mul_mem_lSpace_add f.2 ?_⟩ : LSpace (D + divOf K g)))
-        fun f f' h => Subtype.ext (mul_right_cancel₀ (inv_ne_zero hg0) (congrArg Subtype.val h))
-      exact mem_lSpace_iff_ord.mpr (Or.inr fun v => by rw [divOf_apply, v.ord_inv])
-    have h := ell_le_degree_add_ellZero ((mem_lSpace_iff_nonneg hg0).mp hgD)
-    rw [map_add, degree_divOf, add_zero, hD] at h
-    refine hle.trans ?_
-    rw [natCard_lSpace, natCard_lSpace, ← pow_add]
-    exact Nat.pow_le_pow_right Nat.card_pos (by exact_mod_cast h)
-  · push Not at hbot
-    have : Subsingleton (LSpace D) :=
-      ⟨fun a b => Subtype.ext ((hbot a a.2).trans (hbot b b.2).symm)⟩
-    exact (Finite.card_le_one_iff_subsingleton.mpr this).trans
-      (Nat.mul_pos (pow_pos Nat.card_pos d) Nat.card_pos)
+  rw [natCard_lSpace, natCard_lSpace, ← pow_add]
+  refine Nat.pow_le_pow_right Nat.card_pos ?_
+  rcases eq_or_ne (LSpace D) ⊥ with hbot | hbot
+  · rw [ell, hbot, finrank_bot]
+    exact Nat.zero_le _
+  obtain ⟨g, hgD, hg0⟩ := (Submodule.ne_bot_iff _).mp hbot
+  have := finiteDimensional_lSpace (D + divOf K g)
+  have hg : g⁻¹ ∈ LSpace (divOf K g) :=
+    mem_lSpace_iff_ord.mpr (Or.inr fun v => by rw [divOf_apply, v.ord_inv])
+  have hle : ell D ≤ ell (D + divOf K g) := LinearMap.finrank_le_finrank_of_injective
+    (f := (LinearMap.mulRight K g⁻¹).restrict fun _ hf => mul_mem_lSpace_add hf hg)
+    fun f f' h => Subtype.ext (mul_right_cancel₀ (inv_ne_zero hg0) (congrArg Subtype.val h))
+  have h := ell_le_degree_add_ellZero ((mem_lSpace_iff_nonneg hg0).mp hgD)
+  rw [map_add, degree_divOf, add_zero, hD] at h
+  omega
 
 private theorem natCard_lSpace_le_mul {D : Divisor K F} (hD : 0 ≤ D) {d : ℕ}
     (hd : Divisor.degree D = d) :
@@ -301,26 +274,19 @@ private theorem natCard_lSpace_le_mul {D : Divisor K F} (hD : 0 ≤ D) {d : ℕ}
   let S := {E : Divisor K F // 0 ≤ E ∧ Divisor.degree E = d}
   have := finite_effective K F d
   have := finite_lSpace_zero K F
-  have hg : ∀ E : S, ∃ g : F, ∀ f : F, f ≠ 0 → D + divOf K f = E → g ≠ 0 ∧ D + divOf K g = E := by
-    intro E
-    by_cases h : ∃ g : F, g ≠ 0 ∧ D + divOf K g = E
-    · obtain ⟨g, hg⟩ := h
-      exact ⟨g, fun _ _ _ => hg⟩
-    · exact ⟨0, fun f hf hfE => absurd ⟨f, hf, hfE⟩ h⟩
-  choose g hg using hg
+  choose! g hg using fun (E : S) (h : ∃ g : F, g ≠ 0 ∧ D + divOf K g = E) => h
   have key : ∀ f : LSpace D, ∃ p : S × LSpace (0 : Divisor K F), (f : F) = p.2 * g p.1 := by
     intro f
     rcases eq_or_ne (f : F) 0 with hf | hf
     · exact ⟨(⟨D, hD, hd⟩, 0), by simp [hf]⟩
     · let E : S := ⟨D + divOf K (f : F), (mem_lSpace_iff_nonneg hf).mp f.2, by
         rw [map_add, degree_divOf, add_zero, hd]⟩
-      obtain ⟨hg0, hgE⟩ := hg E f hf rfl
+      obtain ⟨hg0, hgE⟩ := hg E ⟨f, hf, rfl⟩
       refine ⟨(E, ⟨f * (g E)⁻¹, mem_lSpace_iff_ord.mpr (Or.inr fun v => ?_)⟩),
         (inv_mul_cancel_right₀ hg0 _).symm⟩
       have h := DFunLike.congr_fun (add_left_cancel hgE) v
       rw [divOf_apply, divOf_apply] at h
-      rw [v.ord_mul hf (inv_ne_zero hg0), v.ord_inv, h, add_neg_cancel]
-      exact le_rfl
+      simp [v.ord_mul hf (inv_ne_zero hg0), v.ord_inv, h]
   choose p hp using key
   rw [← Nat.card_prod]
   exact Nat.card_le_card_of_injective p fun f f' h => Subtype.ext (by rw [hp f, hp f', h])
@@ -416,10 +382,8 @@ Source: M. Rosen, *Number Theory in Function Fields*, 2002; formalized here. -/
 theorem Divisor.exists_nsmul_isPrincipal : ∃ h : ℕ, 0 < h ∧ ∀ D : Divisor K F,
     Divisor.degree D = 0 → Divisor.IsPrincipal (h • D) := by
   have := finite_pic0 K F
-  refine ⟨Nat.card (Pic0 K F), Nat.card_pos, fun D hD => ?_⟩
-  have h : Pic0.mk (Nat.card (Pic0 K F) • (⟨D, hD⟩ : Divisor.degZero (K := K) (F := F))) = 0 :=
-    card_nsmul_eq_zero' (x := Pic0.mk (⟨D, hD⟩ : Divisor.degZero (K := K) (F := F)))
-  exact (Pic0.mk_eq_zero_iff _).mp h
+  exact ⟨Nat.card (Pic0 K F), Nat.card_pos, fun D hD =>
+    (Pic0.mk_eq_zero_iff _).mp (card_nsmul_eq_zero' (x := Pic0.mk ⟨D, hD⟩))⟩
 
 end Curve
 
