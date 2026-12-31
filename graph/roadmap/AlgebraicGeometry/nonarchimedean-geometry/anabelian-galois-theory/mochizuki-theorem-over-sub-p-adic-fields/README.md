@@ -25,6 +25,9 @@ differentials of a curve from its fundamental group, and is then extended to cur
 - [Étale fundamental group of a curve over an algebraically closed field of characteristic zero](fundamental-group-of-a-curve-in-characteristic-zero.md)
 - [Open subgroups of the pro-$p$ fundamental group of a hyperbolic curve have trivial centralizer](trivial-centralizers-in-pro-p-curve-groups.md)
 - [A dominant morphism to a hyperbolic curve is determined by its outer homomorphism](dominant-morphisms-determined-by-outer-homomorphisms.md)
+- [Lifting two dominant morphisms to a covering of the target of genus at least two](reduction-to-a-target-of-genus-at-least-two.md)
+- [Morphisms to an abelian variety with the same map to the Tate module agree when they agree at one point](morphisms-to-an-abelian-variety-with-the-same-tate-module-map.md)
+- [No nonzero translation of the Jacobian maps a curve of genus at least two to itself](translations-of-a-jacobian-preserving-the-curve.md)
 
 ## Curves over finite extensions of the p-adic numbers
 
