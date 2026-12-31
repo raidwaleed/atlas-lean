@@ -60,15 +60,7 @@ def bitDot (s x : Fin n → ZMod 2) : ZMod 2 := ∑ i, s i * x i
 def signOfBit (b : ZMod 2) : ℂ := if b = 0 then 1 else -1
 
 theorem add_eq_zero_iff_eq (s t : Fin n → ZMod 2) : s + t = 0 ↔ s = t := by
-  constructor
-  · intro h
-    funext i
-    have := congrFun h i
-    simp only [Pi.add_apply, Pi.zero_apply] at this
-    rw [eq_neg_of_add_eq_zero_left this, ZMod.neg_eq_self_mod_two]
-  · rintro rfl
-    funext i
-    simp [← two_mul, show (2 : ZMod 2) = 0 from rfl]
+  rw [add_eq_zero_iff_eq_neg, show -t = t from funext fun i => ZMod.neg_eq_self_mod_two (t i)]
 
 theorem bitDot_comm (s x : Fin n → ZMod 2) : bitDot s x = bitDot x s := by
   simp only [bitDot, mul_comm]
@@ -171,19 +163,10 @@ theorem hadamard_conjTranspose (n : ℕ) : (hadamard n)ᴴ = hadamard n := by
 characters (Bernstein and Vazirani, Section 8.4). -/
 theorem hadamard_mul_self (n : ℕ) : hadamard n * hadamard n = 1 := by
   ext s t
-  have hst := add_eq_zero_iff_eq s t
-  calc (hadamard n * hadamard n) s t
-      = hadamardScale n * hadamardScale n * ∑ x, signOfBit (bitDot (s + t) x) := by
-        simp only [Matrix.mul_apply, hadamard_apply, mul_sum]
-        refine sum_congr rfl fun x _ => ?_
-        rw [bitDot_add_left, signOfBit_add, bitDot_comm x t]
-        ring
-    _ = (1 : Matrix _ _ ℂ) s t := by
-        rw [sum_signOfBit_bitDot, hadamardScale_mul_self, Matrix.one_apply]
-        by_cases h : s = t
-        · subst h
-          simp [add_eq_zero_iff_eq]
-        · simp only [mt hst.mp h, h, ↓reduceIte, mul_zero]
+  simp_rw [Matrix.mul_apply, hadamard_apply, mul_mul_mul_comm, bitDot_comm _ t, ← signOfBit_add,
+    ← bitDot_add_left, ← mul_sum, sum_signOfBit_bitDot, hadamardScale_mul_self,
+    add_eq_zero_iff_eq, Matrix.one_apply]
+  split_ifs <;> simp
 
 /-- **The Hadamard transform is unitary.** -/
 theorem hadamard_mem_unitaryGroup (n : ℕ) :
@@ -205,30 +188,12 @@ theorem hadamard_eq_smul_sylvesterSignMatrix (n : ℕ) :
 the sense of Mathlib's `Matrix.IsHadamard`: its entries are `±1` and its rows are orthogonal,
 by orthogonality of the parity characters (Bernstein and Vazirani, Section 8.4). -/
 theorem isHadamard_sylvesterSignMatrix (n : ℕ) : (sylvesterSignMatrix n).IsHadamard := by
-  have hmul : sylvesterSignMatrix n * (sylvesterSignMatrix n)ᴴ =
-      (Fintype.card (Fin n → ZMod 2) : ℂ) • (1 : Matrix _ _ ℂ) := by
-    ext s t
-    have : (sylvesterSignMatrix n * (sylvesterSignMatrix n)ᴴ) s t =
-        ∑ x, signOfBit (bitDot (s + t) x) := by
-      simp only [Matrix.mul_apply, conjTranspose_apply, sylvesterSignMatrix, of_apply,
-        star_signOfBit]
-      refine sum_congr rfl fun x _ => ?_
-      rw [bitDot_add_left, signOfBit_add]
-    rw [this, sum_signOfBit_bitDot]
-    simp only [add_eq_zero_iff_eq, Matrix.smul_apply, Matrix.one_apply, Fintype.card_fun,
-      ZMod.card, Fintype.card_fin, Nat.cast_pow, Nat.cast_ofNat]
-    split_ifs <;> simp
-  refine ⟨fun s x => ?_, hmul, ?_⟩
-  · rcases zmod_two_cases (bitDot s x) with h | h
-    · simp [sylvesterSignMatrix, h]
-    · simp only [sylvesterSignMatrix, of_apply, h, signOfBit_one]
-      rw [Unitary.mem_iff]
-      simp
-  · have hT : (sylvesterSignMatrix n)ᴴ = sylvesterSignMatrix n := by
-      ext s x
-      simp [sylvesterSignMatrix, star_signOfBit, bitDot_comm]
-    rw [hT] at hmul ⊢
-    exact hmul
+  refine .of_mul_conjTranspose (fun s x => ?_) ?_ (by simp [isRegular_iff_ne_zero])
+  · simp [Unitary.mem_iff, sylvesterSignMatrix, star_signOfBit, signOfBit_mul_self]
+  · have h := Matrix.mem_unitaryGroup_iff.mp (hadamard_mem_unitaryGroup n)
+    rw [hadamard_eq_smul_sylvesterSignMatrix, star_smul, star_hadamardScale, smul_mul_smul_comm,
+      hadamardScale_mul_self, inv_smul_eq_iff₀ (pow_ne_zero n two_ne_zero)] at h
+    simpa [star_eq_conjTranspose] using h
 
 /-- **Phase oracle.** For `f : Z₂ⁿ → Z₂`, the diagonal unitary `|x⟩ ↦ (-1)^(f x) |x⟩`
 (Cleve, Ekert, Macchiavello and Mosca, arXiv:quant-ph/9708016, equation (3.5)). -/
@@ -259,17 +224,10 @@ noncomputable def fourierSample (f : (Fin n → ZMod 2) → ZMod 2) : (Fin n →
 equation (3.6), with the normalisation restored; Bernstein and Vazirani, Theorem 8.4.2). -/
 theorem fourierSample_apply (f : (Fin n → ZMod 2) → ZMod 2) (t : Fin n → ZMod 2) :
     fourierSample f t = ((2 : ℂ) ^ n)⁻¹ * ∑ x, signOfBit (f x + bitDot t x) := by
-  have h0 : hadamard n *ᵥ Pi.single 0 1 = fun _ => hadamardScale n := by
-    funext s
-    simp [hadamard_apply]
-  have h1 : phaseOracle f *ᵥ (fun _ => hadamardScale n) =
-      fun x => signOfBit (f x) * hadamardScale n := by
-    funext x
-    simp [phaseOracle, mulVec_diagonal]
-  rw [fourierSample, h0, h1, ← hadamardScale_mul_self, mul_sum]
-  simp only [mulVec, dotProduct, hadamard_apply]
+  rw [fourierSample, mulVec_single_one, ← hadamardScale_mul_self, mul_sum]
   refine sum_congr rfl fun x _ => ?_
-  rw [signOfBit_add, bitDot_comm t x]
+  simp only [phaseOracle, mulVec_diagonal, col_apply, hadamard_apply, bitDot_zero_right,
+    signOfBit_zero, signOfBit_add]
   ring
 
 /-- **Bernstein–Vazirani algorithm.** If $f(x) = s\cdot x + b$ for all $x \in \mathbb{Z}_2^n$, then
@@ -289,19 +247,9 @@ theorem fourierSample_of_affine (s : Fin n → ZMod 2) (b : ZMod 2)
     (f : (Fin n → ZMod 2) → ZMod 2) (hf : ∀ x, f x = bitDot s x + b) :
     fourierSample f = signOfBit b • Pi.single s 1 := by
   funext t
-  rw [fourierSample_apply]
-  have : ∀ x, signOfBit (f x + bitDot t x) = signOfBit b * signOfBit (bitDot (s + t) x) :=
-      fun x => by
-    rw [hf, bitDot_add_left, signOfBit_add, signOfBit_add, signOfBit_add]
-    ring
-  simp only [this, ← mul_sum, sum_signOfBit_bitDot]
-  have hst : (s + t = 0) ↔ t = s := (add_eq_zero_iff_eq s t).trans eq_comm
-  by_cases h : t = s
-  · subst h
-    simp [add_eq_zero_iff_eq]
-    field_simp
-  · simp only [mt hst.mp h, ↓reduceIte, mul_zero]
-    simp [h]
+  simp_rw [fourierSample_apply, hf, add_right_comm _ b, ← bitDot_add_left, signOfBit_add, ← sum_mul,
+    sum_signOfBit_bitDot, add_eq_zero_iff_eq, Pi.smul_apply, Pi.single_apply, eq_comm (a := t)]
+  split_ifs <;> simp
 
 /-- **The Bernstein–Vazirani algorithm outputs `s` with certainty.** If `f x = s·x + b`, then
 measuring `H O_f H |0…0⟩` in the computational basis gives `t` with probability
