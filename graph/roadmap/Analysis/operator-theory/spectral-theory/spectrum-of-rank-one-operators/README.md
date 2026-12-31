@@ -17,6 +17,7 @@
 - [Which interlacing spectra come from a positive rank-one perturbation?](inverse-interlacing-for-positive-rank-one-perturbations.md)
 - [Spectrum of $x \mapsto f(x)\,y$ when $f(y) = 0$](spectrum-smul-right-of-apply-eq-zero.md)
 - [Numerical radius of a rank-one operator and all its maximizing vectors](numerical-radius-and-maximizers-of-a-rank-one-map.md)
-- [Averaging the spectral measure over a real rank-one coupling](spectral-averaging-over-a-rank-one-coupling.md)
+- [A measurable rank-one spectral family with normalized averaged Poisson transform](a-measurable-rank-one-spectral-family-with-normalized-averaged-poisson-transform.md)
+- [Sharp Lebesgue averaging over all real rank-one couplings](sharp-lebesgue-averaging-over-all-real-rank-one-couplings.md)
 - [Spectrum of the operator $z \mapsto \langle y, z \rangle\,x$ on a Hilbert space](spectrum-rank-one.md)
 - [An inverse-moment test for atoms created by a rank-one perturbation](embedded-atoms-of-a-rank-one-perturbation.md)
