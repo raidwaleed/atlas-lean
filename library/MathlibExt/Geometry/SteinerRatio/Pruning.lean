@@ -259,32 +259,23 @@ private theorem paid_pair (A B : Plane) :
 private theorem cherry_reduction (h : Hub V L O (.tip A) (.tip B) a) (ih : Smaller V)
     (hc : 206 * ‖A - B‖ + 250 * ‖A - a.head‖ ≤
       250 * (‖O - A‖ + ‖O - B‖ + ‖O - a.head‖)) : Paid V L := by
-  let s := (A, a.head) :: a.rest
-  have hs : Spans s (insert A a.leaves) := by
+  have hs : Spans (a.links A) (insert A a.leaves) := by
     intro P hp
-    obtain ⟨ha, ht⟩ := stable_cons.mp hp
-    have eq (x : Plane) (hx : x ∈ insert A a.leaves) : P x ↔ P a.head := by
-      rcases Finset.mem_insert.mp hx with rfl | hx
-      · exact ha
-      · exact a.rest_connected ht _ hx
+    have eq : ∀ x ∈ insert A a.leaves, P x ↔ P A :=
+      (Finset.forall_mem_insert _ _ _).mpr ⟨Iff.rfl, a.connected A hp⟩
     exact fun x hx y hy => (eq x hx).trans (eq y hy).symm
-  have hv : V = insert A (insert B a.leaves) := by
-    rw [h.parts]; ext; simp [Branch.leaves]; tauto
-  have hne : B ∉ insert A a.leaves := by
-    have hab := h.ab.symm
-    have hb := h.bc
-    simp only [Branch.leaves, Finset.disjoint_singleton_left, Finset.mem_singleton] at hab hb
-    simp [hab, hb]
+  have hv : V = insert B (insert A a.leaves) := by
+    simpa only [Branch.leaves, Finset.singleton_union] using h.swap.parts
   have ht : insert A a.leaves ⊂ V := by
     rw [hv]
-    exact (Finset.ssubset_iff_of_subset
-      (Finset.insert_subset_insert A (Finset.subset_insert B a.leaves))).mpr ⟨B, by simp, hne⟩
-  have pay := (ih _ ht s hs).glue (paid_pair A B) (Finset.mem_insert_self A _) (by simp)
+    apply Finset.ssubset_insert
+    simpa [Branch.leaves] using Finset.disjoint_union_right.mpr ⟨h.ab.symm, h.bc⟩
+  have pay := (ih _ ht _ hs).glue (paid_pair A B) (Finset.mem_insert_self A _) (by simp)
   have he : insert A a.leaves ∪ {A, B} = V := by
-    rw [hv]; ext; simp
+    rw [hv, Finset.insert_comm B A]; ext; simp
   rw [he] at pay
   apply pay.mono
-  rw [h.cost, Branch.cost_tip, Branch.cost_tip, a.cost_eq, linkCost_cons]
+  rw [h.cost, Branch.cost_tip, Branch.cost_tip, a.cost_eq, a.links_eq, linkCost_cons]
   linarith
 
 private theorem shortcut_excluded (h : Hub V L O (.tip A) (.tip B) a) (hl : Lower V L)
@@ -339,87 +330,42 @@ private theorem two_tips (x y z : Plane) (h : (Branch.fork x (.tip y) (.tip z)).
   rw [Branch.leaves, Finset.card_union_of_disjoint h.2.2]
   simp [Branch.leaves]
 
-private theorem three_cluster (H G : Plane) (h : Hub V L C (.fork O (.tip A) (.tip B)) (.tip D) a) :
-    Cluster V L false (arms ‖O - A‖ ‖O - B‖ ‖O - C‖ ‖C - D‖ ‖C - a.head‖ 0)
+/-- A hub at C spanning V at cost L with cherry A, B at O, outside branch a, and either
+a tip D or a second cherry H, G at D gives a cluster with the same terminals and cost.
+The link from C to the outside head is the fifth arm for three tips and a stem for four. -/
+private theorem Hub.cluster (four : Bool) (H G : Plane)
+    (h : Hub V L C (.fork O (.tip A) (.tip B))
+      (if four then .fork D (.tip H) (.tip G) else .tip D) a) :
+    Cluster V L four (arms ‖O - A‖ ‖O - B‖ ‖O - C‖ ‖C - D‖
+      (if four then ‖D - H‖ else ‖C - a.head‖) (if four then ‖D - G‖ else 0))
       (sites O A B C D a.head H G) a := by
   refine ⟨rfl, ?_, ?_, ?_, ?_⟩
   · intro z
     rw [h.parts]
-    simp [tips, Branch.leaves, sites, eq_comm]
-    tauto
+    cases four <;> simp [tips, Branch.leaves, sites, eq_comm] <;> tauto
   · rw [h.card, two_tips _ _ _ h.first]
-    simp [tips, Branch.leaves]
-    omega
+    cases four
+    · simp [tips, Branch.leaves]; omega
+    · simp [tips, two_tips _ _ _ h.second]; omega
   · intro i hi
-    cases i <;> first | rfl | simp [localArms] at hi
+    cases four <;> cases i <;> first | rfl | simp [localArms] at hi
   · rw [h.cost, Branch.cost_fork, a.cost_eq, norm_sub_rev C O]
-    simp [localArms, arms]
-    ring
+    cases four <;> simp [localArms, arms, sites] <;> ring
 
-private theorem four_cluster (h : Hub V L C (.fork O (.tip A) (.tip B))
-    (.fork D (.tip H) (.tip G)) a) :
-    Cluster V L true (arms ‖O - A‖ ‖O - B‖ ‖O - C‖ ‖C - D‖ ‖D - H‖ ‖D - G‖)
-      (sites O A B C D a.head H G) a := by
-  refine ⟨rfl, ?_, ?_, ?_, ?_⟩
-  · intro z
-    rw [h.parts]
-    simp [tips, Branch.leaves, sites, eq_comm]
-    tauto
-  · rw [h.card, two_tips _ _ _ h.first, two_tips _ _ _ h.second]
-    simp [tips]
-    omega
-  · intro i hi
-    cases i <;> rfl
-  · rw [h.cost, Branch.cost_fork, Branch.cost_fork, a.cost_eq, norm_sub_rev C O]
-    simp [localArms, arms, sites]
-    ring
-
-private theorem place_three (h : Hub V L C (.fork O (.tip A) (.tip B)) (.tip D) a)
-    (hl : Lower V L) (ih : Smaller V) (bad : ¬ Paid V L)
-    (g : Fork u v w) (hu : -bearing C a.head = u) (hv : -bearing C D = v)
-    (hw : bearing O C = w) (ha : bearing O A = u) (hb : bearing O B = v) : False := by
+/-- Suppose a fork has directions u, the negative bearing from C to D, and the bearing
+from O to C. If the bearings from O to A and B equal the first two directions respectively,
+the frame with arm lengths OA, OB, OC, CD and arbitrary parameters e and t places the sites
+relative to O, with E displaced from C by −e times u and H and G from D by e times the
+third direction and t times u, respectively. -/
+private theorem oriented_sites (g : Fork u (-bearing C D) (bearing O C))
+    (ha : bearing O A = u) (hb : bearing O B = -bearing C D) (e t : ℝ) :
+    g.frame.pos (arms ‖O - A‖ ‖O - B‖ ‖O - C‖ ‖C - D‖ e t) =
+      sites 0 (A - O) (B - O) (C - O) (D - O) (C - O - e • u)
+        (D - O + e • bearing O C) (D - O + t • u) := by
   have hA : ‖O - A‖ • u = A - O := ha ▸ bearing_scale O A
-  have hB : ‖O - B‖ • v = B - O := hb ▸ bearing_scale O B
-  have hC : ‖O - C‖ • w = C - O := hw ▸ bearing_scale O C
-  have hD : ‖C - D‖ • v = -(D - C) := by rw [← hv, smul_neg, bearing_scale]
-  have hE : ‖C - a.head‖ • u = -(a.head - C) := by rw [← hu, smul_neg, bearing_scale]
-  have hbound := cherry_bounded h.reroot hl ih bad
-  have haff := three_affordable g.frame hbound (norm_nonneg (C - D)) (norm_nonneg (C - a.head))
-  have ho := h.offers hl ih bad g hu O
-  have hp : g.frame.pos (arms ‖O - A‖ ‖O - B‖ ‖O - C‖ ‖C - D‖ ‖C - a.head‖ 0) .E =
-      a.head - O := by
-    rw [frame_sites, hC, hE]
-    simp [sites]
-  obtain ⟨p, _, hm⟩ := affordable_move three_valid (fun _ => hp) ho haff
-  apply bad
-  apply (three_cluster (D + ‖C - a.head‖ • w) D h).prune ih _ hm
-  intro i _
-  rw [frame_sites, hA, hB, hC, hD, hE]
-  cases i <;> simp [sites]; module
-
-private theorem place_four (h : Hub V L C (.fork O (.tip A) (.tip B))
-    (.fork D (.tip H) (.tip G)) a) (hl : Lower V L) (ih : Smaller V) (bad : ¬ Paid V L)
-    (g : Fork u v w) (hu : -bearing C a.head = u) (hv : -bearing C D = v)
-    (hw : bearing O C = w) (ha : bearing O A = u) (hb : bearing O B = v)
-    (hh : bearing D H = w) (hg : bearing D G = u) : False := by
-  have hA : ‖O - A‖ • u = A - O := ha ▸ bearing_scale O A
-  have hB : ‖O - B‖ • v = B - O := hb ▸ bearing_scale O B
-  have hC : ‖O - C‖ • w = C - O := hw ▸ bearing_scale O C
-  have hD : ‖C - D‖ • v = -(D - C) := by rw [← hv, smul_neg, bearing_scale]
-  have hH : ‖D - H‖ • w = H - D := hh ▸ bearing_scale D H
-  have hG : ‖D - G‖ • u = G - D := hg ▸ bearing_scale D G
-  have h₁ := cherry_bounded h.reroot hl ih bad
-  have h₂ := cherry_bounded h.rotate.reroot.swap hl ih bad
-  simp only [Branch.head] at h₁ h₂
-  rw [norm_sub_rev D C] at h₂
-  have haff := four_affordable g.frame h₁ h₂
-  have ho := h.offers hl ih bad g hu O
-  obtain ⟨p, _, hm⟩ := affordable_move four_valid (by simp) ho haff
-  apply bad
-  apply (four_cluster h).prune ih _ hm
-  intro i hn
-  rw [frame_sites, hA, hB, hC, hD, hH, hG]
-  cases i <;> first | exact (hn rfl rfl).elim | (simp only [sites]; module)
+  have hB : ‖O - B‖ • (-bearing C D) = B - O := hb ▸ bearing_scale O B
+  rw [frame_sites, hA, hB, bearing_scale, smul_neg, bearing_scale, sub_neg_eq_add,
+    add_comm (C - O), sub_add_sub_cancel]
 
 private theorem orient {b : Branch} (h : Hub V L C (.fork O (.tip A) (.tip B)) b a)
     (hl : Lower V L) (ih : Smaller V) (bad : ¬ Paid V L)
@@ -444,7 +390,19 @@ theorem Hub.prune_three (h : Hub V L C (.fork O (.tip A) (.tip B)) (.tip D) a)
     (h.directions hl (h.nonterminal ih bad)).neg.rotate.swap
   rw [← bearing_rev C O] at g
   obtain ⟨X, Y, hh, hx, hy⟩ := orient h hl ih bad g
-  exact place_three hh hl ih bad g rfl rfl rfl hx hy
+  have h₁ := cherry_bounded hh.reroot hl ih bad
+  simp only [Branch.head] at h₁
+  have haff := three_affordable g.frame h₁ (norm_nonneg (C - D)) (norm_nonneg (C - a.head))
+  have ho := hh.offers hl ih bad g rfl O
+  have pos := oriented_sites g hx hy ‖C - a.head‖ 0
+  rw [smul_neg, bearing_scale, sub_neg_eq_add, add_comm (C - O), sub_add_sub_cancel] at pos
+  obtain ⟨p, _, hm⟩ := affordable_move three_valid (fun _ => by rw [pos]; rfl) ho haff
+  have hc := hh.cluster false (D + ‖C - a.head‖ • bearing O C) D
+  simp only [Bool.false_eq_true, ite_false] at hc
+  refine bad (hc.prune ih ?_ hm)
+  intro i _
+  rw [pos]
+  cases i <;> simp [sites, add_right_comm (D - O) _ O]
 
 /-- A minimum hub with two cherries satisfies the terminal network bound under
 the induction hypothesis on proper subsets. -/
@@ -458,6 +416,16 @@ theorem Hub.prune_four (h : Hub V L C (.fork O (.tip A) (.tip B))
   have t := g.rotate.rotate
   rw [← bearing_rev C D] at t
   obtain ⟨R, S, ht, hr, hs⟩ := orient hh.rotate hl ih bad t
-  exact place_four ht.rotate.rotate hl ih bad g rfl rfl rfl hx hy hr hs
+  have h₁ := cherry_bounded hh.reroot hl ih bad
+  have h₂ := cherry_bounded ht.reroot.swap hl ih bad
+  simp only [Branch.head] at h₁ h₂
+  rw [norm_sub_rev D C] at h₂
+  have ho := hh.offers hl ih bad g rfl O
+  obtain ⟨p, _, hm⟩ := affordable_move four_valid (by simp) ho (four_affordable g.frame h₁ h₂)
+  refine bad ((ht.rotate.rotate.cluster true R S).prune ih ?_ hm)
+  intro i hn
+  rw [oriented_sites g hx hy, ← hr, ← hs]
+  simp only [ite_true, bearing_scale]
+  cases i <;> first | exact (hn rfl rfl).elim | (simp only [sites]; module)
 
 end MathlibExt.Geometry.SteinerRatio
