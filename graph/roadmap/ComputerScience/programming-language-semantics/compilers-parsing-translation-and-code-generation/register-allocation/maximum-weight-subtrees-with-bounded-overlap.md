@@ -10,15 +10,11 @@ For fixed $r$ the number of arithmetic operations and comparisons is polynomial 
 
 ## Proof depends on
 
-None.
+- [Unique paths in a tree](../../../../GraphTheory/paths-cycles-connectivity/reachability-and-connectedness/exists-unique-path.md), for the facts on the subtrees used by the recurrence
 
 ## Expansion
 
-A good expansion first compares the statement with the proof of Theorem 4 of the paper cited below, where the largest weight that can be kept is computed bottom up over the points of the tree. It then states on separate pages:
-
-- the table indexed by a tree vertex and a set of at most $r$ subtrees through it, with the weight of each subtree counted at its highest vertex, and its recurrence over the children of the vertex;
-- the agreement of the chosen sets across each edge of the tree, which gives one decision for each subtree;
-- the number of table entries and the size of the numbers in them.
+The proof is a dynamic program over the vertices of the tree rooted at one vertex: a table indexed by a vertex and a set of at most $r$ subtrees through it, with the weight of each subtree counted at its highest vertex, a recurrence over the children of the vertex in which the chosen sets agree across each edge, and a count of the table entries and of the size of the numbers in them. It uses the definitions and the uniqueness of paths in a tree, listed under Proof depends on, so no further steps need pages. It remains to compare the statement with the proof of Theorem 4 of the paper cited below.
 
 ## Sources
 
