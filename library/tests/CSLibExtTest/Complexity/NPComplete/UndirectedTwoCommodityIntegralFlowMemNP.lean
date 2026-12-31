@@ -28,24 +28,23 @@ private abbrev path (c : ℕ) : UndirectedTwoCommodityIntegralFlowInstance :=
 private abbrev forward : List (ℕ × ℕ × ℕ) := [(0, 1, 1), (0, 1, 1), (1, 2, 2)]
 private abbrev backward : List (ℕ × ℕ × ℕ) := [(2, 1, 1), (1, 0, 1)]
 
-private theorem pathAccepts : Accepts (path 3) (forward, backward) := by
-  unfold Accepts WellFormed endpoints Valid Supported Joins VertexBalanced
-  decide
+private theorem pathAccepts : check (path 3, forward, backward) = true := by decide
+
+-- Unlike flow records, input edges cannot repeat, even with a different capacity or orientation.
+example : check ((2 ^ 40, (1, 0, 4) :: (path 3).2.1, (path 3).2.2), forward, backward) =
+    false := by decide
+
+example : check ((2 ^ 40, (0, 1, 3) :: (path 3).2.1, (path 3).2.2), forward, backward) =
+    false := by decide
 
 -- Each commodity fits on its own, but the second edge is over capacity.
-example : ¬ Accepts (path 2) (forward, backward) := by
-  unfold Accepts WellFormed endpoints Valid Supported Joins VertexBalanced
-  decide
+example : check (path 2, forward, backward) = false := by decide
 
 -- The first flow delivers two units but creates one unit at the intermediate vertex.
-example : ¬ Accepts (path 3) ([(0, 1, 1), (1, 2, 2)], backward) := by
-  unfold Accepts WellFormed endpoints Valid Supported Joins VertexBalanced
-  decide
+example : check (path 3, [(0, 1, 1), (1, 2, 2)], backward) = false := by decide
 
 -- A direct shortcut from 0 to 2 has no supporting edge.
-example : ¬ Accepts (path 3) ([(0, 2, 2)], backward) := by
-  unfold Accepts WellFormed endpoints Valid Supported Joins VertexBalanced
-  decide
+example : check (path 3, [(0, 2, 2)], backward) = false := by decide
 
 -- The membership theorem supplies short witnesses even for a sparse graph with many vertices.
 example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
@@ -55,7 +54,8 @@ example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     ¬ ∃ w : List Bool, w.length ≤ p.eval 1 ∧ R ([true], w) = true := by
   obtain ⟨p, R, hR, h⟩ := undirectedTwoCommodityIntegralFlow_mem_NP
   refine ⟨p, R, hR, (h _).mp ?_, ?_⟩
-  · simpa [undirectedTwoCommodityIntegralFlowDec] using sound pathAccepts
+  · have ha : Accepts (path 3) (forward, backward) := by simpa [check] using pathAccepts
+    simpa [undirectedTwoCommodityIntegralFlowDec] using sound ha
   · exact fun hw => Bool.false_ne_true ((h [true]).mpr hw)
 
 end CSLibExtTest.Complexity.NPComplete.UndirectedTwoCommodityIntegralFlowMemNP
