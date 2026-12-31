@@ -64,13 +64,8 @@ def Stuck {Config : Type u} {Label : Type v}
 /-- Stuck unfolds to non-final plus terminal. -/
 theorem stuck_iff {Config : Type u} {Label : Type v}
     (S : OpSem Config Label) {c : Config} :
-    S.Stuck c ↔ ¬ S.Final c ∧ S.lts.IsTerminal c := by
-  unfold OpSem.Stuck Cslib.LTS.Stuck Cslib.LTS.IsTerminal
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨h1, fun μ s' h => h2 ⟨μ, s', h⟩⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨h1, fun ⟨μ, s', h⟩ => h2 μ s' h⟩
+    S.Stuck c ↔ ¬ S.Final c ∧ S.lts.IsTerminal c :=
+  ⟨fun h => ⟨h.1, fun μ s' t => h.2 ⟨μ, s', t⟩⟩, fun h => ⟨h.1, fun ⟨μ, s', t⟩ => h.2 μ s' t⟩⟩
 
 /-- Safety: no reachable configuration is stuck. -/
 def Safe {Config : Type u} {Label : Type v}
@@ -95,18 +90,17 @@ theorem steps_iff_reflTransGen {Config : Type u} {Label : Type v}
     (S : OpSem Config Label) {x y : Config} :
     S.Steps x y ↔ Relation.ReflTransGen S.Step x y := by
   constructor
-  · rintro ⟨μs, hm⟩
+  · rintro ⟨_, hm⟩
     induction hm with
-    | refl => exact Relation.ReflTransGen.refl
-    | stepL htr _ ih =>
-      exact Relation.ReflTransGen.head (show S.Step _ _ from ⟨_, htr⟩) ih
+    | refl => exact .refl
+    | stepL htr _ ih => exact .head ⟨_, htr⟩ ih
   · intro h
     induction h with
-    | refl => exact ⟨[], Cslib.LTS.MTr.refl⟩
+    | refl => exact ⟨[], .refl⟩
     | tail _ hstep ih =>
-      obtain ⟨μs, hm⟩ := ih
-      obtain ⟨μ, htr⟩ := hstep
-      exact ⟨μs ++ [μ], Cslib.LTS.MTr.comp S.lts hm (Cslib.LTS.MTr.single S.lts htr)⟩
+      obtain ⟨_, hm⟩ := ih
+      obtain ⟨_, htr⟩ := hstep
+      exact ⟨_, Cslib.LTS.MTr.stepR S.lts hm htr⟩
 
 /-- Infinite bridge: `c` diverges iff some `f : ℕ → Config` has `f 0 = c` and an unlabelled
 step from each `f i` to `f (i + 1)`. The recovered label stream is not a claim about any
@@ -129,22 +123,16 @@ theorem eq_of_steps_of_terminal {Config : Type u} {Label : Type v}
     (S : OpSem Config Label) {x y z : Config}
     (hdet : S.Deterministic) (hxy : S.Steps x y) (hxz : S.Steps x z)
     (hy : S.lts.IsTerminal y) (hz : S.lts.IsTerminal z) : y = z := by
-  obtain ⟨μs1, hm1⟩ := hxy
-  revert hxz hz
+  obtain ⟨_, hm1⟩ := hxy
   induction hm1 with
   | refl =>
-    rintro ⟨μs2, hm2⟩ hz
-    cases hm2 with
-    | refl => rfl
-    | stepL htr _ => exact False.elim (hy _ _ htr)
+    obtain ⟨_, _ | ⟨htr, _⟩⟩ := hxz
+    · rfl
+    · exact (hy _ _ htr).elim
   | stepL htr1 _ ih =>
-    rintro ⟨μs2, hm2⟩ hz
-    cases hm2 with
-    | refl => exact False.elim (hz _ _ htr1)
-    | stepL htr2 hm2' =>
-      have heq := hdet (show S.Step _ _ from ⟨_, htr1⟩) (show S.Step _ _ from ⟨_, htr2⟩)
-      subst heq
-      exact ih hy ⟨_, hm2'⟩ hz
+    obtain ⟨_, _ | ⟨htr2, hm2⟩⟩ := hxz
+    · exact (hz _ _ htr1).elim
+    · exact ih (hdet ⟨_, htr1⟩ ⟨_, htr2⟩ ▸ ⟨_, hm2⟩) hy
 
 /-- Unique final configuration: in a deterministic semantics (`S.Deterministic`), a
 configuration reaches at most one final configuration, derived from the terminal case and
@@ -171,26 +159,15 @@ def imp : OpSem Cslib.IMP.Config Unit where
 
 /-- IMP unlabelled steps coincide with native steps. -/
 theorem imp_step_iff {x y : Cslib.IMP.Config} :
-    OpSem.Step imp x y ↔ Cslib.IMP.Step x y := by
-  constructor
-  · rintro ⟨_, h⟩
-    exact h
-  · intro h
-    exact ⟨(), h⟩
+    OpSem.Step imp x y ↔ Cslib.IMP.Step x y :=
+  ⟨fun ⟨_, h⟩ => h, fun h => ⟨(), h⟩⟩
 
 /-- IMP reachability coincides with native reflexive-transitive closure. -/
 theorem imp_steps_iff {x y : Cslib.IMP.Config} :
     OpSem.Steps imp x y ↔ Cslib.IMP.Steps x y := by
   rw [OpSem.steps_iff_reflTransGen imp]
-  constructor
-  · intro h
-    induction h with
-    | refl => exact Relation.ReflTransGen.refl
-    | tail _ hstep ih => exact Relation.ReflTransGen.tail ih (imp_step_iff.mp hstep)
-  · intro h
-    induction h with
-    | refl => exact Relation.ReflTransGen.refl
-    | tail _ hstep ih => exact Relation.ReflTransGen.tail ih (imp_step_iff.mpr hstep)
+  exact ⟨Relation.ReflTransGen.mono (fun _ _ => imp_step_iff.mp) _ _,
+    Relation.ReflTransGen.mono (fun _ _ => imp_step_iff.mpr) _ _⟩
 
 /-- IMP is deterministically unlabelled. -/
 theorem imp_deterministic : OpSem.Deterministic imp := by
@@ -201,9 +178,7 @@ theorem imp_deterministic : OpSem.Deterministic imp := by
 theorem imp_safe (c : Cslib.IMP.Config) : OpSem.Safe imp c := by
   intro d _ hstuck
   obtain ⟨hnf, hterm⟩ := (OpSem.stuck_iff imp).mp hstuck
-  obtain ⟨cmd, state⟩ := d
-  have hne : cmd ≠ Cslib.IMP.Cmd.skip := hnf
-  obtain ⟨next, hstep⟩ := Cslib.IMP.Step.exists_step hne
+  obtain ⟨next, hstep⟩ := Cslib.IMP.Step.exists_step (command := d.1) (state := d.2) hnf
   exact hterm () next hstep
 
 /-- Closed simply typed terms of type `A` as an operational semantics with unit labels: its
@@ -221,12 +196,8 @@ def stlc {Base : Type u} {A : Stlc.Ty Base} :
 call-by-value step. -/
 theorem stlc_step_iff {Base : Type u} {A : Stlc.Ty Base}
     {x y : Stlc.Tm ([] : List (Stlc.Ty Base)) A} :
-    OpSem.Step stlc x y ↔ Stlc.Step x y := by
-  constructor
-  · rintro ⟨_, h⟩
-    exact h
-  · intro h
-    exact ⟨(), h⟩
+    OpSem.Step stlc x y ↔ Stlc.Step x y :=
+  ⟨fun ⟨_, h⟩ => h, fun h => ⟨(), h⟩⟩
 
 /-- The STLC adapter on closed terms of one type is deterministic: two unlabelled successors
 of the same closed term are equal. -/

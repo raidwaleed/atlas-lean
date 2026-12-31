@@ -99,13 +99,13 @@ theorem Realizes.constant {α : Type*} (inj : α → Constant)
       sumOf ((steps x).map fun y => (y.1, Process.constant (inj y.2)))) :
     Realizes spec (fun x => Process.constant (inj x)) steps := by
   intro x a q
-  rw [Process.constant_step_iff, hspec, step_sumOf_iff]
-  simp only [List.mem_map, Prod.mk.injEq]
+  rw [Process.constant_step_iff, hspec, step_sumOf_iff, List.mem_map]
   constructor
-  · rintro ⟨⟨b, y⟩, hmem, rfl, rfl⟩
+  · rintro ⟨⟨_, y⟩, hmem, he⟩
+    cases he
     exact ⟨y, hmem, rfl⟩
   · rintro ⟨y, hmem, rfl⟩
-    exact ⟨(a, y), hmem, rfl, rfl⟩
+    exact ⟨(a, y), hmem, rfl⟩
 
 /-- **Code-level parallel composition.** Given functions $s$ and $t$ listing the labelled
 transitions of codes $x$ and $y$, the transitions of the pair $(x, y)$ are listed in three
@@ -174,11 +174,8 @@ theorem Realizes.restriction {α : Type*} {f : α → Process Name Constant}
   intro x a q
   rw [Process.restriction_step_iff]
   simp only [hf x, restrictSteps, List.mem_filter, allowedB_iff]
-  constructor
-  · rintro ⟨_, ⟨y, hy, rfl⟩, hallowed, rfl⟩
-    exact ⟨y, ⟨hy, hallowed⟩, rfl⟩
-  · rintro ⟨y, ⟨hy, hallowed⟩, rfl⟩
-    exact ⟨_, ⟨y, hy, rfl⟩, hallowed, rfl⟩
+  exact ⟨fun ⟨_, ⟨y, hy, he⟩, ha, hq⟩ => ⟨y, ⟨hy, ha⟩, he ▸ hq.symm⟩,
+    fun ⟨y, ⟨hy, ha⟩, he⟩ => ⟨_, ⟨y, hy, rfl⟩, ha, he.symm⟩⟩
 
 /-! ## Weak-bisimulation certificates -/
 
@@ -222,26 +219,20 @@ def certCheck (s : α → List (Label Name × α)) (t : β → List (Label Name 
 variable {f : α → Process Name Constant} {g : β → Process Name Constant}
   {s : α → List (Label Name × α)} {t : β → List (Label Name × β)} {rel : List (α × β)}
 
-private theorem backward_match (hf : Realizes spec f s) (hb : backwardCheck s t rel = true) :
-    ∀ (n : Nat) (x : α) (y : β), rel.idxOf (x, y) = n → (x, y) ∈ rel →
-      ∀ a y', (a, y') ∈ t y →
-        ∃ x', (Process.lts spec).STr (f x) a (f x') ∧ (x', y') ∈ rel := by
-  intro n
-  induction n using Nat.strong_induction_on with
+private theorem backward_match (hf : Realizes spec f s) (hb : backwardCheck s t rel = true)
+    (x : α) (y : β) (hxy : (x, y) ∈ rel) (a y') (hy' : (a, y') ∈ t y) :
+    ∃ x', (Process.lts spec).STr (f x) a (f x') ∧ (x', y') ∈ rel := by
+  simp only [backwardCheck, List.all_eq_true] at hb
+  induction hn : rel.idxOf (x, y) using Nat.strong_induction_on generalizing x with
   | _ n ih =>
-    intro x y hn hxy a y' hy'
-    simp only [backwardCheck, List.all_eq_true] at hb
     have h := hb (x, y) hxy (a, y') hy'
     simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, List.contains_iff_mem,
       List.any_eq_true, decide_eq_true_eq] at h
     rcases h with (⟨rfl, hmem⟩ | ⟨⟨b, x'⟩, hx', rfl, hmem⟩) | ⟨⟨b, x''⟩, hx'', ⟨rfl, hmem⟩, hlt⟩
     · exact ⟨x, STr.refl, hmem⟩
-    · have hstep : (Process.lts spec).Tr (f x) b (f x') := (hf x b (f x')).2 ⟨x', hx', rfl⟩
-      exact ⟨x', STr.single hstep, hmem⟩
-    · have hstep : (Process.lts spec).Tr (f x) .tau (f x'') :=
-        (hf x .tau (f x'')).2 ⟨x'', hx'', rfl⟩
-      obtain ⟨x', hweak, hmem'⟩ := ih _ (hn ▸ hlt) x'' y rfl hmem a y' hy'
-      exact ⟨x', τSTr.trans_sTr (τSTr.of_tr hstep) hweak, hmem'⟩
+    · exact ⟨x', STr.single ((hf x b (f x')).2 ⟨x', hx', rfl⟩), hmem⟩
+    · obtain ⟨x', hweak, hmem'⟩ := ih _ (hn ▸ hlt) x'' hmem rfl
+      exact ⟨x', τSTr.trans_sTr (τSTr.of_tr ((hf x .tau (f x'')).2 ⟨x'', hx'', rfl⟩)) hweak, hmem'⟩
 
 /-- **Certificate checks give weak bisimilarity.** Let $f$ realize the code-level transition
 function $s$ and $g$ realize $t$ for a recursive specification, and let $R$ be a list of code
@@ -265,11 +256,10 @@ theorem weaklyBisimilar_of_certCheck (hf : Realizes spec f s) (hg : Realizes spe
       List.any_eq_true] at h
     rcases h with ⟨rfl, hmem⟩ | ⟨⟨b, y'⟩, hy', rfl, hmem⟩
     · exact ⟨g y, STr.refl, x', y, hmem, rfl, rfl⟩
-    · have hstep' : (Process.lts spec).Tr (g y) b (g y') := (hg y b (g y')).2 ⟨y', hy', rfl⟩
-      exact ⟨g y', STr.single hstep', x', y', hmem, rfl, rfl⟩
+    · exact ⟨g y', STr.single ((hg y b (g y')).2 ⟨y', hy', rfl⟩), x', y', hmem, rfl, rfl⟩
   · intro Q' hstep
     obtain ⟨y', hy', rfl⟩ := (hg y a Q').1 hstep
-    obtain ⟨x', hweak, hmem⟩ := backward_match hf hbwd _ x y rfl hxy a y' hy'
+    obtain ⟨x', hweak, hmem⟩ := backward_match hf hbwd x y hxy a y' hy'
     exact ⟨f x', hweak, x', y', hmem, rfl, rfl⟩
 
 /-- **Direct check of the root condition.** Given code-level transition functions $s$ on codes

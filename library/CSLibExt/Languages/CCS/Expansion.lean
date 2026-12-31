@@ -121,23 +121,18 @@ theorem mem_synchronizationsWith_iff {left : Summand Name}
       action = .tau ∧ ∃ rightAction rightNext,
         (rightAction, rightNext) ∈ right ∧
         left.1.Complementary rightAction ∧ next = .parallel left.2 rightNext := by
+  simp only [synchronizationsWith, List.mem_filterMap, Prod.exists]
   constructor
-  · intro h
-    simp only [synchronizationsWith, List.mem_filterMap] at h
-    obtain ⟨branch, hbranch, hmatch⟩ := h
-    rcases branch with ⟨rightAction, rightNext⟩
+  · rintro ⟨rightAction, rightNext, hmember, hmatch⟩
     cases hs : Label.synchronize left.1 rightAction with
     | none => simp [hs] at hmatch
     | some result =>
       simp only [hs, Option.some.injEq, Prod.mk.injEq] at hmatch
-      have complementary := (Label.synchronize_eq_some_iff.mp hs).2
-      exact ⟨hmatch.1.symm, rightAction, rightNext, hbranch, complementary, hmatch.2.symm⟩
+      exact ⟨hmatch.1.symm, rightAction, rightNext, hmember,
+        (Label.synchronize_eq_some_iff.mp hs).2, hmatch.2.symm⟩
   · rintro ⟨rfl, rightAction, rightNext, hmember, complementary, rfl⟩
-    simp only [synchronizationsWith, List.mem_filterMap]
-    refine ⟨(rightAction, rightNext), hmember, ?_⟩
-    have hs : Label.synchronize left.1 rightAction = some .tau :=
-      Label.synchronize_eq_some_iff.mpr ⟨rfl, complementary⟩
-    simp [hs]
+    exact ⟨rightAction, rightNext, hmember,
+      by rw [Label.synchronize_eq_some_iff.mpr ⟨rfl, complementary⟩]⟩
 
 theorem mem_synchronizationMoves_iff {left right : List (Summand Name)}
     {action : Label Name} {next : StaticProcess Name} :
@@ -145,19 +140,11 @@ theorem mem_synchronizationMoves_iff {left right : List (Summand Name)}
       action = .tau ∧ ∃ leftAction leftNext rightAction rightNext,
         (leftAction, leftNext) ∈ left ∧ (rightAction, rightNext) ∈ right ∧
         leftAction.Complementary rightAction ∧ next = .parallel leftNext rightNext := by
-  constructor
-  · intro h
-    simp only [synchronizationMoves, List.mem_flatMap] at h
-    obtain ⟨branch, hbranch, hsync⟩ := h
-    obtain ⟨rfl, rightAction, rightNext, hright, complementary, rfl⟩ :=
-      mem_synchronizationsWith_iff.mp hsync
-    exact ⟨rfl, branch.1, branch.2, rightAction, rightNext, hbranch, hright,
-      complementary, rfl⟩
-  · rintro ⟨rfl, leftAction, leftNext, rightAction, rightNext, hleft, hright,
-      complementary, rfl⟩
-    simp only [synchronizationMoves, List.mem_flatMap]
-    exact ⟨(leftAction, leftNext), hleft, mem_synchronizationsWith_iff.mpr
-      ⟨rfl, rightAction, rightNext, hright, complementary, rfl⟩⟩
+  simp only [synchronizationMoves, List.mem_flatMap, mem_synchronizationsWith_iff, Prod.exists]
+  exact ⟨fun ⟨leftAction, leftNext, hleft, ht, rightAction, rightNext, h⟩ =>
+      ⟨ht, leftAction, leftNext, rightAction, rightNext, hleft, h⟩,
+    fun ⟨ht, leftAction, leftNext, rightAction, rightNext, hleft, h⟩ =>
+      ⟨leftAction, leftNext, hleft, ht, rightAction, rightNext, h⟩⟩
 
 /-- A transition of the syntactic expansion is exactly a left move, a right
 move, or a complementary pair synchronized to `tau`. -/
@@ -173,46 +160,33 @@ theorem expansion_step_iff {left right : List (Summand Name)}
         leftAction.Complementary rightAction ∧ next = .parallel leftNext rightNext) := by
   rw [expansion, expansionSummands, sum_step_iff]
   simp only [List.mem_append, mem_leftMoves_iff, mem_rightMoves_iff,
-    mem_synchronizationMoves_iff]
-  constructor
-  · rintro ((hleft | hright) | hsync)
-    · exact Or.inl hleft
-    · exact Or.inr (Or.inl hright)
-    · exact Or.inr (Or.inr hsync)
-  · rintro (hleft | hright | hsync)
-    · exact Or.inl (Or.inl hleft)
-    · exact Or.inl (Or.inr hright)
-    · exact Or.inr hsync
+    mem_synchronizationMoves_iff, or_assoc]
 
 /-- Milner's finite expansion law: parallel composition of two finite sums is
 strongly bisimilar to the sum of their interleavings and communications. -/
 theorem parallel_sum_bisimilar_expansion (left right : List (Summand Name)) :
     lts.HomBisimilarity (.parallel (sum left) (sum right)) (expansion left right) := by
-  let equation : StaticProcess Name → StaticProcess Name → Prop := fun source target =>
-    source = .parallel (sum left) (sum right) ∧ target = expansion left right
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩,
-    equationClosure_isBisimulation ?_ ?_⟩
-  · rintro source target action next ⟨rfl, rfl⟩ hstep
-    cases hstep with
-    | parallelLeft step =>
-        rw [sum_step_iff] at step
-        refine ⟨_, expansion_step_iff.mpr (Or.inl ⟨_, step, rfl⟩), Or.inl rfl⟩
-    | parallelRight step =>
-        rw [sum_step_iff] at step
-        refine ⟨_, expansion_step_iff.mpr (Or.inr (Or.inl ⟨_, step, rfl⟩)), Or.inl rfl⟩
-    | communicate leftStep rightStep complementary =>
-        rw [sum_step_iff] at leftStep rightStep
-        refine ⟨_, expansion_step_iff.mpr (Or.inr (Or.inr ⟨rfl, _, _, _, _,
-          leftStep, rightStep, complementary, rfl⟩)), Or.inl rfl⟩
-  · rintro source target action next ⟨rfl, rfl⟩ hstep
-    rw [expansion_step_iff] at hstep
-    rcases hstep with ⟨continuation, hmember, rfl⟩ |
-        ⟨continuation, hmember, rfl⟩ |
-        ⟨rfl, leftAction, leftNext, rightAction, rightNext, hleft, hright,
-          complementary, rfl⟩
-    · exact ⟨_, .parallelLeft (sum_step_iff.mpr hmember), Or.inl rfl⟩
-    · exact ⟨_, .parallelRight (sum_step_iff.mpr hmember), Or.inl rfl⟩
-    · exact ⟨_, .communicate (sum_step_iff.mpr hleft) (sum_step_iff.mpr hright)
-        complementary, Or.inl rfl⟩
+  -- The parallel sum and its expansion have the same transitions.
+  have steps (action next) : Step (.parallel (sum left) (sum right)) action next ↔
+      Step (expansion left right) action next := by
+    rw [expansion_step_iff]
+    constructor
+    · intro step
+      cases step with
+      | parallelLeft step => exact .inl ⟨_, sum_step_iff.mp step, rfl⟩
+      | parallelRight step => exact .inr (.inl ⟨_, sum_step_iff.mp step, rfl⟩)
+      | communicate leftStep rightStep complementary =>
+        exact .inr (.inr ⟨rfl, _, _, _, _, sum_step_iff.mp leftStep, sum_step_iff.mp rightStep,
+          complementary, rfl⟩)
+    · rintro (⟨_, hmember, rfl⟩ | ⟨_, hmember, rfl⟩ |
+        ⟨rfl, _, _, _, _, hleft, hright, complementary, rfl⟩)
+      · exact .parallelLeft (sum_step_iff.mpr hmember)
+      · exact .parallelRight (sum_step_iff.mpr hmember)
+      · exact .communicate (sum_step_iff.mpr hleft) (sum_step_iff.mpr hright) complementary
+  refine ⟨EquationClosure fun source target =>
+    source = .parallel (sum left) (sum right) ∧ target = expansion left right, .inr ⟨rfl, rfl⟩,
+    equationClosure_isBisimulation ?_ ?_⟩ <;> rintro _ _ action next ⟨rfl, rfl⟩ step
+  · exact ⟨next, (steps _ _).mp step, .inl rfl⟩
+  · exact ⟨next, (steps _ _).mpr step, .inl rfl⟩
 
 end Cslib.CCS.StaticProcess
