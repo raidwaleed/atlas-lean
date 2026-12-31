@@ -25,7 +25,8 @@ import MathlibExt.Combinatorics.SimpleGraph.CutRank
 
 For every class of finite graphs that is closed under vertex-minors and is not the class of all
 finite graphs, there is a function `f` such that every graph of the class whose cliques have at
-most `k` vertices is `f k`-colourable. The arguments below are derived here.
+most `k` vertices is `f k`-colourable. The theorem is due to J. Davies (2022), credited at the end
+of this file; it is formalized here.
 
 ## Main declarations
 

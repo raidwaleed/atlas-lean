@@ -35,7 +35,7 @@ the binary vertex count is large. The graph of the new instance (`gadget`) has a
 vertices and a clique of `N * N` slots. The slot `(p, j)` is joined to the vertex `p` and, when `p`
 and `j` name the two ends of an edge, also to the vertex `j`.
 
-The construction is a variant, derived here, of the reduction for chordal completions of
+The construction is a variant of the reduction for chordal completions of
 M. Yannakakis, *Computing the minimum fill-in is NP-complete*, SIAM Journal on Algebraic and
 Discrete Methods 2 (1981), 77-79 (not read; unverified).
 -/

@@ -22,7 +22,8 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Range
 This module proves `satDec_polyManyOneRed_threeColor`: SAT reduces to 3-TRP. The reduction composes
 the repository's reductions from SAT to 3-COLOR (`Cslib.Complexity.Karp.reduceCol`) and from
 3-COLOR to GRAPH COLORING (`GraphColoring.Transducer.convF`) with a map from graphs to puzzles made
-of `5 × 6` blocks of hexagons (`puzzle`). This map is derived here.
+of `5 × 6` blocks of hexagons (`puzzle`). The result is due to Baumeister and Rothe (2009),
+credited at the end of this file.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.TantrixRotationPuzzleThreeTwoColors

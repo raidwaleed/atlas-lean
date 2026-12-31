@@ -84,7 +84,8 @@ private theorem polyListed {c : α → List (ℕ × List ℕ)} {q : α → ℕ} 
 of lines and a map $q : \alpha \to \mathbb{N}$ are raw polynomial-time, then so is the test sending
 $x$ to whether the check accepts the list $c(x)$ for the number $q(x)$.
 
-Source: derived here. -/
+Source: V. R. Pratt, Every prime has a succinct certificate, SIAM Journal on Computing 4 (1975),
+214–220; formalized here. -/
 theorem polyRaw_primalityCheck {c : α → List (ℕ × List ℕ)} {q : α → ℕ} (hc : PolyRaw c)
     (hq : PolyRaw q) : PolyRaw (fun x => primalityCheck (c x) (q x)) := by
   have ha : PolyRaw (fun p : α × (ℕ × List ℕ) => p.2.1) := snd_fst
@@ -117,7 +118,8 @@ private theorem cast_pow_eq_one {n : ℕ} (hn : n ≠ 0) (a e : ℕ) :
 /-- **Primality certificates are sound.** If the check accepts some list of lines for the natural
 number $q$, then $q$ is prime.
 
-Source: derived here from `Nat.prime_iff_nonempty_prattCertificate`. -/
+Source: V. R. Pratt, Every prime has a succinct certificate, SIAM Journal on Computing 4 (1975),
+214–220; formalized here from `Nat.prime_iff_nonempty_prattCertificate`. -/
 theorem prime_of_primalityCheck {c : List (ℕ × List ℕ)} {q : ℕ} (h : primalityCheck c q = true) :
     q.Prime := by
   simp only [primalityCheck, Bool.and_eq_true, List.all_eq_true] at h
@@ -249,7 +251,8 @@ private theorem exists_lines {q : ℕ} (hq : q.Prime) :
 that the check accepts for $q$ and whose canonical bitstring encoding has at most $17 s^2$ bits,
 where $s$ is the length of the binary representation of $q$.
 
-Source: derived here from Mathlib's `reverse_lucas_primality`. -/
+Source: V. R. Pratt, Every prime has a succinct certificate, SIAM Journal on Computing 4 (1975),
+214–220; formalized here from Mathlib's `reverse_lucas_primality`. -/
 theorem exists_primalityCheck {q : ℕ} (hq : q.Prime) :
     ∃ c, primalityCheck c q = true ∧ (bitEncode c).length ≤ 17 * q.size ^ 2 := by
   obtain ⟨c, hc, hlen, hsize⟩ := exists_lines hq

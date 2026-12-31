@@ -24,7 +24,7 @@ with `n` vertices and `e` edges, and a clique size `k`. If `k ≤ n`, the reduce
 vertices. These are the vertices of `G` and `|y| - n > e` new ones, adjacent to one another and to
 every vertex of `G`. The budget is `e + (n - k) * (|y| - n)` deletions, which suffice to reach a
 cluster graph exactly when `G` has a clique of `k` vertices. If `n < k`, as for an input that
-codes no formula, the image is a malformed instance. The reduction and its proof are derived here.
+codes no formula, the image is a malformed instance.
 
 Source (NP-completeness of the problem):
 R. Shamir, R. Sharan and D. Tsur, "Cluster graph modification problems", Discrete Applied

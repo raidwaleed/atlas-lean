@@ -33,4 +33,4 @@ Conversely, suppose $n>1$ is not prime and $a^{n-1}\equiv1\pmod n$ for every $a$
 - For the all-base definition: `Nat.IsCarmichaelNumber` in `MathlibExt.NumberTheory.CarmichaelNumber`.
 - For the coprime-base and Fermat test conventions: `Nat.IsCarmichael` in `Mathlib.NumberTheory.CarmichaelNumber` and `Nat.ProbablePrime` and `Nat.FermatPsp` in `Mathlib.NumberTheory.FermatPsp`.
 
-The equivalence is derived here.
+The equivalence follows from Korselt's criterion: A. Korselt, Problème chinois, L'Intermédiaire des Mathématiciens 6 (1899), 142–143.

@@ -151,8 +151,7 @@ straight-line program over the free group on `ℕ` evaluates to the identity is 
 polynomial time, on the canonical bitstring encodings.
 
 Source: M. Lohrey, *Word problems and membership problems on compressed words*, SIAM Journal on
-Computing 35(5) (2006), 1210–1240 (not read; unverified), for the result; the proof is derived
-here. -/
+Computing 35(5) (2006), 1210–1240 (not read; unverified), for the result; formalized here. -/
 theorem polyRaw_value_eq_one : PolyRaw (fun p : Program => decide (value p = 1)) := by
   obtain ⟨q, hq⟩ := exists_state_bound
   have hst := foldl_of_le (c := fun _ : Program => initState) (l := events)

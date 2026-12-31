@@ -60,7 +60,7 @@ Notebook, 21st issue (2026), Archive of Solved Problems, Problem 5.3 (G. M.
 Bergman) (not read; unverified); resolution: P. Pudlák and J. Tůma, Every finite lattice can be
 embedded in a finite partition lattice, Algebra Universalis 10 (1980), 74-95; the paper's title and
 main theorem: every finite lattice embeds in the partition lattice of a finite set,
-https://doi.org/10.1007/BF02482893. The proof is derived here. -/
+https://doi.org/10.1007/BF02482893. -/
 theorem finiteLatticeEmbedsInSubgroupLattice_holds :
     finiteLatticeEmbedsInSubgroupLattice := by
   intro L _ _

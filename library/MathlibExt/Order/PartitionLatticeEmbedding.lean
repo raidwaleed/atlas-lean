@@ -525,7 +525,7 @@ map need not preserve the bottom or the top of $L$.
 
 Source: P. Pudlák and J. Tůma, Every finite lattice can be embedded in a finite partition lattice,
 Algebra Universalis 10 (1980), 74-95, https://doi.org/10.1007/BF02482893 (not read; unverified).
-The proof is derived here. -/
+Formalized here. -/
 public theorem exists_injective_latticeHom_setoid (L : Type u) [Lattice L] [Finite L] :
     ∃ (X : Type u) (_ : Finite X) (f : LatticeHom L (Setoid X)), Function.Injective f := by
   obtain ⟨G, hG⟩ := FiniteGraphCover.exists_conn_inter (fst (L := L)) snd

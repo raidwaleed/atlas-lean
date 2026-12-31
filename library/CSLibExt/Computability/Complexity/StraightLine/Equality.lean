@@ -35,7 +35,7 @@ grammar `G` and two indices `i` and `j` to whether rules `i` and `j` of `G` desc
 string is raw polynomial-time.
 
 Source: W. Plandowski, *Testing equivalence of morphisms on context-free languages*, Algorithms –
-ESA '94, LNCS 855 (1994), 460–470 (not read; unverified), for the result; the proof is derived here,
+ESA '94, LNCS 855 (1994), 460–470 (not read; unverified), for the result; formalized here
 by the recompression technique of A. Jeż, *Recompression: a simple and powerful technique for word
 equations*, Journal of the ACM 63(1) (2016), Article 4 (not read; unverified). -/
 theorem polyRaw_eval_eq :
