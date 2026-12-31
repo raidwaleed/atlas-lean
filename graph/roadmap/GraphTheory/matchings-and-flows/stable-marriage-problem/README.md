@@ -1,12 +1,10 @@
 # Stable marriage problem
 
-- [Strict preference order](strict-total-order.md)
 - [Building a strict total order from a relation](mk.md)
 - [Relation of a strict total order](lt.md)
 - [Irreflexivity of a strict total order](irrefl.md)
 - [Transitivity of a strict total order](trans.md)
 - [Strict total orders are total on distinct elements](total.md)
-- [Strict total orders are determined by their relation](ext.md)
 - [Men's preferences](mprefs.md)
 - [Women's preference profile](wprefs.md)
 - [Perfect matching](perfect-matching.md)
