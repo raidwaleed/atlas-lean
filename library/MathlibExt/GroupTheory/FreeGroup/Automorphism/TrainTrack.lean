@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GroupTheory.FreeGroup.Automorphism.GraphMap
 public import Mathlib.GroupTheory.FreeGroup.CyclicallyReduced
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Mathlib.Algebra.Group.Conj
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -20,15 +21,23 @@ import Mathlib.Tactic.Linarith
 /-!
 # Exponential growth from a weighted train track
 
-Between successive edges of positive weight we retain the group element of the intervening
-zero-weight path. If no such turn in an edge image ever becomes degenerate, substitution
-preserves this property, and free reduction can remove only edges of weight zero.
+Take a finite graph representing an automorphism of a free group of finite rank, with nonnegative
+edge weights. Let `L` be an invariant set of edges such that the image of each edge in `L` has `t`
+times the weight of that edge, with `t > 1`.
 
-In a sufficiently long iterate of an expanding edge some oriented edge of positive weight
-occurs twice. The intervening circuit, including the first occurrence but not the second,
-can be repeated arbitrarily often: its closing turn is already present in the iterate.
-Applying the weight calculation to all these powers gives a lower bound unaffected by
-conjugation, and the marking compares it with cyclically reduced length in the free group.
+Between successive edges of positive weight in a path we retain the group element of the
+intervening zero-weight path. Such a turn is degenerate if the second edge is the reverse of the
+first and this group element is trivial. Assume that no turn in the image of an edge of `L` is
+degenerate at any iterate, including the initial turn. Then substitution preserves this property
+for paths in `L`, and free reduction of a path with this property can remove only edges of weight
+zero.
+
+Now suppose `L` contains an edge `e` of positive weight. In a sufficiently high iterate of `e`,
+some oriented edge of positive weight occurs at least twice. The intervening circuit, including the
+first occurrence but not the second, can be repeated arbitrarily often: its closing turn is already
+present in the iterate. Applying the weight calculation to all these powers gives a lower bound
+unaffected by conjugation, and the marking compares it with cyclically reduced length in the free
+group.
 -/
 
 open FreeGroup (GraphRepresentative IsEdgePath)
@@ -78,23 +87,24 @@ section Turns
 variable {X : Type} [DecidableEq X] {w : X → ℝ}
 
 omit [DecidableEq X] in
-/- For nonnegative letter weights, a word has weight zero exactly when all its letters do. -/
-private theorem wt_eq_zero (hw : ∀ x, 0 ≤ w x) {l : List (X × Bool)} :
+-- For nonnegative letter weights, a word has weight zero exactly when all its letters do.
+public theorem wt_eq_zero (hw : ∀ x, 0 ≤ w x) {l : List (X × Bool)} :
     wt w l = 0 ↔ ∀ a ∈ l, w a.1 = 0 := by
   induction l with
   | nil => simp [wt]
   | cons a l ih =>
     rw [wt_cons, add_eq_zero_iff_of_nonneg (hw _) (wt_nonneg hw _), ih, List.forall_mem_cons]
 
-/- The opposite direction. -/
-private def dflip (d : X × Bool) : X × Bool := (d.1, !d.2)
+-- The opposite direction.
+@[expose, nolint docBlame] public def dflip (d : X × Bool) : X × Bool := (d.1, !d.2)
 
 end Turns
 
-/- Send `(d, g, e)` to the directions chosen by `D`, joining them by the image of `g`
-adjusted by the two prefixes chosen by `P`. In the train track conditions, `D` selects the
-first positive letter after a prefix of weight zero. -/
-private def graphTurn (R : GraphRepresentative φ) (P : R.X × Bool → List (R.X × Bool))
+-- Send `(d, g, e)` to the directions chosen by `D`, joining them by the image of `g` adjusted by
+-- the two prefixes chosen by `P`. In the train track conditions, `D` selects the first positive
+-- letter after a prefix of weight zero.
+@[expose, nolint docBlame]
+public def graphTurn (R : GraphRepresentative φ) (P : R.X × Bool → List (R.X × Bool))
     (D : R.X × Bool → R.X × Bool) (z : (R.X × Bool) × FreeGroup R.X × (R.X × Bool)) :
     (R.X × Bool) × FreeGroup R.X × (R.X × Bool) :=
   (D z.1, (FreeGroup.mk (P z.1))⁻¹ * wordHom R.f z.2.1 * FreeGroup.mk (P z.2.2), D z.2.2)
@@ -297,9 +307,9 @@ private def mapCursor (R : GraphRepresentative φ) (P : R.X × Bool → List (R.
     (D : R.X × Bool → R.X × Bool) (s : Cursor R.X) : Cursor R.X :=
   s.map fun z => (D z.1, (FreeGroup.mk (P z.1))⁻¹ * wordHom R.f z.2)
 
-/- With nonnegative weights, the first positive letter and the prefix preceding it
-are uniquely determined. -/
-private theorem first_pos_unique {X : Type} {u : X → ℝ} (hu : ∀ i, 0 ≤ u i)
+-- With nonnegative weights, the first positive letter and the prefix preceding it are uniquely
+-- determined.
+public theorem first_pos_unique {X : Type} {u : X → ℝ} (hu : ∀ i, 0 ≤ u i)
     {l r p q : List (X × Bool)} {a b : X × Bool} (hl : wt u l = 0) (hr : wt u r = 0)
     (ha : 0 < u a.1) (hb : 0 < u b.1) (he : l ++ a :: p = r ++ b :: q) : l = r ∧ a = b := by
   classical
@@ -474,8 +484,8 @@ private theorem repeated_letter (a : X × Bool) (l : List (X × Bool)) (h : 2 �
   obtain ⟨s, q, rfl⟩ := List.append_of_mem (List.singleton_sublist.mp hb)
   exact ⟨p, b ++ s, q, by simp⟩
 
-/- Compute a sum of real weights from multiplicities in the list. -/
-private theorem weighted_count {X : Type} [Fintype X] [DecidableEq X] (l : List X) (w : X → ℝ) :
+-- Compute a sum of real weights from multiplicities in the list.
+public theorem weighted_count {X : Type} [Fintype X] [DecidableEq X] (l : List X) (w : X → ℝ) :
     (l.map w).sum = ∑ x, (l.count x : ℝ) * w x := by
   rw [Finset.sum_list_map_count]
   simp_rw [nsmul_eq_mul]
