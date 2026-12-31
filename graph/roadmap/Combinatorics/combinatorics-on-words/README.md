@@ -10,7 +10,7 @@ Mathematics Subject Classification (MSC2020): 68R15.
 - [Automatic sequences and numeration systems](automatic-sequences/README.md)
 - [Finite words](finite-words/README.md)
 - [Self-describing and self-generating sequences](self-describing-sequences/README.md)
-- [Possible positive even Barker lengths](positive-even-barker-lengths.md)
+- [Barker sequence conjecture for even lengths](positive-even-barker-lengths.md)
 - [String correlations and pattern occurrences](string-correlations-and-pattern-occurrences/README.md)
 - [Unique decipherability in language monoids](unique-decipherability-in-language-monoids/README.md)
 - [Barker sequences and the length-thirteen conjecture](barker-sequence/README.md)

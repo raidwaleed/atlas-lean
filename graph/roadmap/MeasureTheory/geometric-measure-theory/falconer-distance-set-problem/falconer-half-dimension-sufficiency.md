@@ -2,6 +2,8 @@
 
 For every integer $d\geq2$, if $E\subseteq\mathbb R^d$ is compact and $\dim_{\mathrm H}E>d/2$, then the set $\{|x-y|:x,y\in E\}$ has positive one-dimensional Lebesgue measure. The norm is Euclidean and the dimension comparison is strict, with no claim at equality.
 
+W. Burstein, A. Iosevich and A. Yavicoli, *Falconer's conjecture through descent and chaining*, arXiv:2611.14867 (2026), claim a proof of this statement (not read; unverified).
+
 ## Depends on
 
 - [Distance set](distance-sets/distance-set.md).
@@ -17,5 +19,6 @@ Specify the planar point-and-direction model with its scale, separation and nonc
 
 ## Sources
 
+- W. Burstein, A. Iosevich and A. Yavicoli, *Falconer's conjecture through descent and chaining*, arXiv:2611.14867 (2026), <https://arxiv.org/abs/2611.14867> (not read; unverified).
 - OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FalconerAllDimensions.lean#L9-L16) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/073.md).
 - The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.
