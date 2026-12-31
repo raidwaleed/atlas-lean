@@ -27,4 +27,7 @@ cohomology, and the derived limits of abelian groups that compute the latter, af
 - [The pro-étale topos of a scheme is replete](the-pro-etale-topos-is-replete.md)
 - [The projection from the pro-étale site to the étale site](projection-from-the-pro-etale-to-the-etale-site.md)
 - [Étale cohomology is computed on the pro-étale site](etale-cohomology-on-the-pro-etale-site.md)
+- [Testing the pro-étale unit on injectives over étale affines](testing-the-pro-etale-unit-on-injectives-over-etale-affines.md)
+- [A bounded-below derived unit from its values on injectives](a-bounded-below-derived-unit-from-its-values-on-injectives.md)
+- [One derived comparison for a tower of coefficients](one-derived-comparison-for-a-tower-of-coefficients.md)
 - [The cohomology of a derived limit of complexes](milnor-sequences-for-derived-limits.md)
