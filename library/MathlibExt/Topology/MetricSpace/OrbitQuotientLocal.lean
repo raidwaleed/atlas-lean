@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Topology.MetricSpace.OrbitQuotient
+import Mathlib.Topology.Compactness.CompactlyCoherentSpace
 
 /-!
 # The orbit space near an orbit
@@ -47,7 +48,7 @@ then finite (`ProperlyDiscontinuousSMul.finite_stabilizer`).
 
 noncomputable section
 
-open Set Metric Filter Topology
+open Set Metric
 
 namespace MulAction
 
@@ -268,31 +269,16 @@ at a positive distance from `x`. -/
 theorem exists_pos_le_dist_smul_of_properlyDiscontinuousSMul {Y : Type*} [MetricSpace Y]
     [MulAction Γ Y] [ProperlyDiscontinuousSMul Γ Y] (x : Y) :
     ∃ s > 0, ∀ g : Γ, g • x ≠ x → s ≤ dist x (g • x) := by
-  by_contra! h
-  choose g hg hlt using fun n : ℕ ↦ h (1 / (n + 1)) Nat.one_div_pos_of_nat
-  have hlim : Tendsto (fun n ↦ g n • x) atTop (𝓝 x) := by
-    rw [tendsto_iff_dist_tendsto_zero]
-    refine squeeze_zero (fun _ ↦ dist_nonneg) (fun n ↦ ?_) tendsto_one_div_add_atTop_nhds_zero_nat
-    rw [dist_comm]
-    exact (hlt n).le
-  have hfin : {γ : Γ | ((γ • ·) '' {x} ∩ insert x (range fun n ↦ g n • x)).Nonempty}.Finite :=
-    ProperlyDiscontinuousSMul.finite_disjoint_inter_image isCompact_singleton
-      hlim.isCompact_insert_range
-  have hrange : (range g).Finite := hfin.subset <| by
-    rintro _ ⟨n, rfl⟩
-    exact ⟨g n • x, ⟨x, rfl, rfl⟩, mem_insert_of_mem _ (mem_range_self n)⟩
-  have : Finite (range g) := hrange.to_subtype
-  obtain ⟨γ', hγ⟩ := Finite.exists_infinite_fiber fun n : ℕ ↦ (⟨g n, n, rfl⟩ : range g)
-  obtain ⟨n₀, hn₀⟩ := γ'.2
-  have hinf : {n : ℕ | g n • x = γ'.1 • x}.Infinite := by
-    refine (Set.infinite_coe_iff.1 hγ).mono fun n hn ↦ ?_
-    rw [mem_preimage, mem_singleton_iff] at hn
-    exact congrArg (· • x) (congrArg Subtype.val hn)
-  have hfreq : ∃ᶠ n in atTop, g n • x ∈ ({γ'.1 • x} : Set Y) :=
-    Nat.frequently_atTop_iff_infinite.2 hinf
-  have hfix := isClosed_singleton.mem_of_frequently_of_tendsto hfreq hlim
-  rw [mem_singleton_iff, ← hn₀] at hfix
-  exact hg n₀ hfix.symm
+  have hclosed : IsClosed (orbit Γ x \ {x}) := by
+    refine (CompactlyCoherentSpace.isClosed_iff _).2 fun K hK ↦ ?_
+    have hfin := (finite_disjoint_inter_image (Γ := Γ) (isCompact_singleton (x := x)) hK).image
+      (· • x)
+    rw [← Subtype.preimage_coe_inter_self]
+    refine (hfin.subset ?_).isClosed.preimage continuous_subtype_val
+    rintro _ ⟨⟨⟨g, rfl⟩, -⟩, hg⟩
+    exact ⟨g, ⟨_, ⟨x, rfl, rfl⟩, hg⟩, rfl⟩
+  obtain ⟨s, hs, hball⟩ := Metric.isOpen_iff.1 hclosed.isOpen_compl x fun h ↦ h.2 rfl
+  exact ⟨s, hs, fun g hg ↦ not_lt.1 fun hlt ↦ hball (mem_ball'.2 hlt) ⟨⟨g, rfl⟩, hg⟩⟩
 
 /-- For a properly discontinuous isometric action on a metric space, every point `x` has a ball of
 positive radius `r` whose orbit space under the stabilizer of `x` is isometric, through the
