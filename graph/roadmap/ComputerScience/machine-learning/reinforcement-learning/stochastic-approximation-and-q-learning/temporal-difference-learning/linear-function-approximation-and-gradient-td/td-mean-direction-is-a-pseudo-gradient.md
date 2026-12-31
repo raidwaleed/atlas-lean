@@ -24,7 +24,7 @@ So $-\bar h$ behaves like the gradient of a strongly convex function with minimu
 
 ## Expansion
 
-A good expansion first finds the places of these bounds in the paper of Bhandari, Russo and Singal, and then writes both sides with the random variables $\phi(i)^\top(\theta^*-\theta)$ and $\phi(j)^\top(\theta^*-\theta)$, which have the same law.
+The proof writes both sides with the random variables $\phi(i)^\top(\theta^*-\theta)$ and $\phi(j)^\top(\theta^*-\theta)$ and uses the page listed under Proof depends on; no further steps need pages. It remains to find the places of these bounds in the paper of Bhandari, Russo and Singal.
 
 ## Background
 
