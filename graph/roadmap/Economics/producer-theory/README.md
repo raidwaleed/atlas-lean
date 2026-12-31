@@ -16,3 +16,6 @@ Mathematics Subject Classification (MSC2020): 91B38.
 - [Profit function](profit-function/README.md)
 - [Profit-maximizing production plan](is-profit-max.md)
 - [Production duality, separability and efficiency](production-duality-and-efficiency/README.md)
+- [Production and the firm: core results](production-and-the-firm-core-results.md)
+- [Le Chatelier principle for smooth factor demands](le-chatelier-principle-for-factor-demands.md)
+- [Averch–Johnson effect for a firm with a concave revenue function](averch-johnson-effect.md)
