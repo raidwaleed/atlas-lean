@@ -107,87 +107,15 @@ def earleyAccepts (g : ContextFreeGrammar T) (w : List T) : Prop :=
   ∃ (r : ContextFreeRule T g.NT), r ∈ g.rules ∧ r.input = g.initial ∧
     EarleyChartItem g w ⟨r, r.output.length, [], w⟩
 
-/-- A defined list entry bounds its index by the length.
-Source: Earley, "An efficient context-free parsing algorithm",
-Communications of the ACM 13 (1970), 94-102. -/
-private theorem lt_length_of_getElem?_eq_some {α : Type*} {l : List α}
-    {k : ℕ} {s : α} (h : l[k]? = some s) : k < l.length := by
-  induction k generalizing l with
-  | zero =>
-    cases l with
-    | nil => simp at h
-    | cons b l => simp
-  | succ k ih =>
-    cases l with
-    | nil => simp at h
-    | cons b l => exact Nat.succ_lt_succ (ih h)
-
-/-- The symbol after a dropped prefix is the symbol at that index.
-Source: Earley, "An efficient context-free parsing algorithm",
-Communications of the ACM 13 (1970), 94-102. -/
-private theorem getElem?_of_drop_eq_cons {α : Type*} {l : List α}
-    {k : ℕ} {s : α} {rest : List α} (h : l.drop k = s :: rest) :
-    l[k]? = some s := by
-  induction k generalizing l with
-  | zero =>
-    simp only [List.drop_zero] at h
-    subst h
-    rfl
-  | succ k ih =>
-    cases l with
-    | nil => simp at h
-    | cons b l => exact ih h
-
-/-- Dropping one more symbol after a dropped prefix drops its head.
-Source: Earley, "An efficient context-free parsing algorithm",
-Communications of the ACM 13 (1970), 94-102. -/
-private theorem drop_succ_eq_of_drop_eq_cons {α : Type*} {l : List α}
-    {k : ℕ} {s : α} {rest : List α} (h : l.drop k = s :: rest) :
-    l.drop (k + 1) = rest := by
-  induction k generalizing l with
-  | zero =>
-    simp only [List.drop_zero] at h
-    subst h
-    rfl
-  | succ k ih =>
-    cases l with
-    | nil => simp at h
-    | cons b l => exact ih h
-
-/-- Taking one more symbol appends the symbol at that index.
-Source: Earley, "An efficient context-free parsing algorithm",
-Communications of the ACM 13 (1970), 94-102. -/
-private theorem take_succ_eq_of_getElem? {α : Type*} {l : List α}
-    {k : ℕ} {s : α} (h : l[k]? = some s) :
-    l.take (k + 1) = l.take k ++ [s] := by
-  induction k generalizing l with
-  | zero =>
-    cases l with
-    | nil => simp at h
-    | cons b l =>
-      have h' : b = s := Option.some.inj h
-      subst h'
-      rfl
-  | succ k ih =>
-    cases l with
-    | nil => simp at h
-    | cons b l =>
-      change b :: l.take (k + 1) = (b :: l.take k) ++ [s]
-      rw [ih h, List.cons_append]
-
 /-- The dot of a chart item never passes the end of its production.
 Source: Earley, "An efficient context-free parsing algorithm",
 Communications of the ACM 13 (1970), 94-102. -/
 theorem dot_le_of_earleyChart {w : List T} {r : ContextFreeRule T g.NT}
     {k : ℕ} {pre consumed : List T}
     (h : EarleyChart g w r k pre consumed) : k ≤ r.output.length := by
-  induction h with
-  | init hr hinit => exact Nat.zero_le _
-  | predict h hnext hr' hinput ih => exact Nat.zero_le _
-  | scan h hnext hw ih =>
-    exact Nat.succ_le_of_lt (lt_length_of_getElem?_eq_some hnext)
-  | complete h hnext hr' hinput hcomp ih ihcomp =>
-    exact Nat.succ_le_of_lt (lt_length_of_getElem?_eq_some hnext)
+  cases h with
+  | init | predict => exact Nat.zero_le _
+  | scan h hnext | complete h hnext => exact (List.getElem?_eq_some_iff.mp hnext).1
 
 /-- Soundness: the recognized prefix of a chart item yields the input
 it consumed.
@@ -198,17 +126,14 @@ theorem yields_take_of_earleyChart {w : List T} {r : ContextFreeRule T g.NT}
     (h : EarleyChart g w r k pre consumed) :
     Yields g (r.output.take k) consumed := by
   induction h with
-  | init hr hinit => exact Yields.nil
-  | predict h hnext hr' hinput ih => exact Yields.nil
+  | init | predict => exact Yields.nil
   | scan h hnext hw ih =>
-    rw [take_succ_eq_of_getElem? hnext]
+    rw [List.take_add_one, hnext]
     exact Yields.append ih (Yields.terminal _ Yields.nil)
   | complete h hnext hr' hinput hcomp ih ihcomp =>
     rw [List.take_length] at ihcomp
-    rw [take_succ_eq_of_getElem? hnext]
-    apply Yields.append ih
-    have hy := yields_of_rule hr' ihcomp
-    rwa [hinput] at hy
+    rw [List.take_add_one, hnext]
+    exact Yields.append ih (hinput ▸ yields_of_rule hr' ihcomp)
 
 /-- Completeness: if a chart item waits on a sentential form and that
 form yields a word fitting in the remaining input, the chart contains
@@ -225,43 +150,27 @@ theorem earleyChart_complete_of_yields {w : List T}
   induction h with
   | nil =>
     intro ρ k pre consumed rest hchart hdrop hw
-    have hkeq : k = ρ.output.length := by
-      have hle := dot_le_of_earleyChart hchart
-      have hlen : (ρ.output.drop k).length = 0 := by
-        rw [hdrop]
-        rfl
-      rw [List.length_drop] at hlen
-      have hge : ρ.output.length ≤ k := by omega
-      exact le_antisymm hle hge
-    rw [← hkeq]
-    simpa using hchart
+    have hkeq := (dot_le_of_earleyChart hchart).antisymm (List.drop_eq_nil_iff.mp hdrop)
+    simpa [← hkeq] using hchart
   | terminal a htail ih =>
-    rename_i α' u'
     intro ρ k pre consumed rest hchart hdrop hw
-    have hnext : ρ.output[k]? = some (Symbol.terminal a) :=
-      getElem?_of_drop_eq_cons hdrop
-    have hdrop' : ρ.output.drop (k + 1) = α' :=
-      drop_succ_eq_of_drop_eq_cons hdrop
-    have hscan : EarleyChart g w ρ (k + 1) pre (consumed ++ [a]) :=
-      EarleyChart.scan (rest := u' ++ rest) hchart hnext
-        (by rw [hw]; simp [List.append_assoc])
-    have hcomp := ih (rest := rest) hscan hdrop'
-      (by rw [hw]; simp [List.append_assoc])
-    simpa [List.append_assoc] using hcomp
+    have hnext := congrArg List.head? hdrop
+    have hdrop' := congrArg List.tail hdrop
+    rw [List.head?_drop] at hnext
+    rw [List.tail_drop] at hdrop'
+    simpa using ih (rest := rest) (.scan hchart hnext (by simpa using hw)) hdrop'
+      (by simpa using hw)
   | nonterminal hr hout hrest ihout ihrest =>
     rename_i r α' w₁ w₂
     intro ρ k pre consumed rest hchart hdrop hw
-    have hnext : ρ.output[k]? = some (Symbol.nonterminal r.input) :=
-      getElem?_of_drop_eq_cons hdrop
-    have hdrop' : ρ.output.drop (k + 1) = α' :=
-      drop_succ_eq_of_drop_eq_cons hdrop
-    have hpred := EarleyChart.predict hchart hnext hr rfl
-    have hcomp := ihout (rest := w₂ ++ rest) hpred List.drop_zero
-      (by rw [hw]; simp [List.append_assoc])
-    have hcomplete := EarleyChart.complete hchart hnext hr rfl hcomp
-    have hdone := ihrest (rest := rest) hcomplete hdrop'
-      (by rw [hw]; simp [List.append_assoc])
-    simpa [List.append_assoc] using hdone
+    have hnext := congrArg List.head? hdrop
+    have hdrop' := congrArg List.tail hdrop
+    rw [List.head?_drop] at hnext
+    rw [List.tail_drop] at hdrop'
+    have hcomp := ihout (rest := w₂ ++ rest) (.predict hchart hnext hr rfl) List.drop_zero
+      (by simpa using hw)
+    simpa using ihrest (rest := rest) (.complete hchart hnext hr rfl hcomp) hdrop'
+      (by simpa using hw)
 
 /-- Inversion of a yield from a single nonterminal: it begins with
 one production of that nonterminal.
@@ -281,24 +190,16 @@ Source: Earley, "An efficient context-free parsing algorithm",
 Communications of the ACM 13 (1970), 94-102. -/
 theorem earleyAccepts_iff {w : List T} :
     earleyAccepts g w ↔ w ∈ g.language := by
+  rw [mem_language_iff_yields]
   constructor
   · rintro ⟨r, hr, hinit, hchart⟩
-    have hchart' : EarleyChart g w r r.output.length [] w := hchart
-    have hy := yields_take_of_earleyChart hchart'
+    have hy := yields_take_of_earleyChart hchart
     rw [List.take_length] at hy
-    have hy2 : Yields g [Symbol.nonterminal g.initial] w := by
-      rw [← hinit]
-      exact yields_of_rule hr hy
-    exact mem_language_iff_yields.mpr hy2
-  · intro hw
-    have hy : Yields g [Symbol.nonterminal g.initial] w :=
-      mem_language_iff_yields.mp hw
+    exact hinit ▸ yields_of_rule hr hy
+  · intro hy
     obtain ⟨r, hr, hinit, hout⟩ := exists_rule_of_yields_singleton hy
-    refine ⟨r, hr, hinit, ?_⟩
-    change EarleyChart g w r r.output.length [] w
-    have hchart : EarleyChart g w r 0 [] [] := EarleyChart.init hr hinit
-    have hcomp := earleyChart_complete_of_yields (rest := []) hout hchart
-      List.drop_zero (by simp)
-    simpa using hcomp
+    have hcomp := earleyChart_complete_of_yields (rest := []) hout
+      (.init (w := w) hr hinit) List.drop_zero (by simp)
+    exact ⟨r, hr, hinit, show EarleyChart g w r _ [] w by simpa using hcomp⟩
 
 end Cslib.Language
