@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.VanDerWaerdenConjecture.Internal.TraceBound
+import Mathlib.Algebra.Order.Floor.Semifield
 
 /-!
 # Van der Waerden's conjecture: small degrees and degree six
@@ -60,17 +61,19 @@ def heavy (n H : ℕ) := {p ∈ residual n H 0 0 0 0 (highPower n) |
   ∃ E : NF, finrank ℚ E.val = n ∧ p ∈ fromField E.val n H ∧
     (lightScale n H) ^ (n - 1) ≤ NNReal.sqrt ‖NumberField.discr E.val‖₊ * 2 ^ n}
 
+private lemma sq_le_discr_mul {B : ℝ≥0} {D : ℤ} (h : B ^ (n - 1) ≤ NNReal.sqrt ‖D‖₊ * 2 ^ n) :
+    ((B : ℝ) ^ (n - 1)) ^ 2 ≤ (D.natAbs : ℝ) * 2 ^ (2 * n) := by
+  have hsq := pow_le_pow_left₀ (show (0 : ℝ≥0) ≤ _ from bot_le) h 2
+  rw [mul_pow, NNReal.sq_sqrt, ← pow_mul (2 : ℝ≥0) n 2, Nat.mul_comm n 2,
+    ← NNReal.coe_le_coe] at hsq
+  rw [← Int.cast_natCast, Int.natCast_natAbs]
+  simpa [coe_nnNorm, Int.norm_eq_abs, ← Int.cast_abs] using hsq
+
 private lemma weight_of_heavy (hn : 3 ≤ n) (hH : 1 ≤ H) (hp : p ∈ heavy n H) :
     (H : ℝ) ^ 2 * (pad H (highPower n)) ^ (n + 3) ≤ tax n *
       ∑ r ∈ sieveRange H (highPower n), (indexWeight r.primeFactors p : ℝ) := by
   obtain ⟨hres, E, hd, he, hh⟩ := hp
-  have hh' : ((lightScale n H : ℝ) ^ (n - 1)) ^ 2 ≤
-      ((NumberField.discr E.val).natAbs : ℝ) * (2 : ℝ) ^ (2 * n) := by
-    have hsq := pow_le_pow_left₀ (show (0 : ℝ≥0) ≤ _ by exact bot_le) hh 2
-    rw [mul_pow, NNReal.sq_sqrt, ← pow_mul (2 : ℝ≥0) n 2, Nat.mul_comm n 2] at hsq
-    rw [← NNReal.coe_le_coe] at hsq
-    rw [← Int.cast_natCast, Int.natCast_natAbs]
-    simpa [NNReal.coe_pow, coe_nnNorm, Int.norm_eq_abs, ← Int.cast_abs] using hsq
+  have hh' := sq_le_discr_mul hh
   have hs := goodDisc_prime n E.val
   have hmod := goodDisc_bound hn hH hres he
   have hb := Finset.single_le_sum (f := fun r : ℕ ↦ (indexWeight r.primeFactors p : ℝ))
@@ -82,6 +85,11 @@ private lemma weight_of_heavy (hn : 3 ≤ n) (hH : 1 ≤ H) (hp : p ∈ heavy n 
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   exact le_trans (by exact_mod_cast goodDisc_weight hn hd he)
     (mul_le_mul_of_nonneg_left hb (pow_nonneg (Nat.cast_nonneg _) n))
+
+private lemma one_le_highPower (hn : 3 ≤ n) : 1 ≤ highPower n := by
+  have : 0 < n := by omega
+  unfold highPower
+  exact Nat.one_le_of_lt (by positivity)
 
 private lemma heavy_isBigO (hn : 3 ≤ n) :
     (fun H ↦ ((heavy n H).ncard : ℝ)) =O[atTop] (fun H ↦ (H ^ (n - 1) : ℝ)) := by
@@ -96,8 +104,7 @@ private lemma heavy_isBigO (hn : 3 ≤ n) :
   have hw (q : ℤ[X]) : 0 ≤ w q := Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
   have ht : 0 ≤ tax n := by unfold tax; positivity
   have hu := pad_one hH m
-  have hsmall : S ⊆ (box_finite n H).toFinset := fun _ h ↦ (Set.Finite.mem_toFinset _).mpr
-    (hsub ((Set.Finite.mem_toFinset _).mp h))
+  have hsmall : S ⊆ (box_finite n H).toFinset := Set.Finite.toFinset_mono hsub
   rw [show (heavy n H).ncard = S.card from Set.ncard_eq_toFinset_card _ hf]
   apply le_of_mul_le_mul_right _ (by positivity : 0 < (H : ℝ) ^ 2 * (pad H m) ^ (n + 3))
   rw [← nsmul_eq_mul, ← Finset.sum_const]
@@ -108,12 +115,7 @@ private lemma heavy_isBigO (hn : 3 ≤ n) :
       rw [← Finset.mul_sum]
       exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg hsmall
         (fun q _ _ ↦ hw q)) ht
-    _ ≤ _ := by
-      have hm : 1 ≤ highPower n := by
-        unfold highPower
-        have hp : 0 < n := by omega
-        exact Nat.one_le_of_lt (by positivity)
-      exact mul_le_mul_of_nonneg_left (sieve_upper hn hm hH) ht
+    _ ≤ _ := mul_le_mul_of_nonneg_left (sieve_upper hn (one_le_highPower hn) hH) ht
     _ = _ := by
       have hx : (H : ℝ) ^ n = (H : ℝ) ^ (n - 1) * H := by
         rw [← pow_succ, Nat.sub_add_cancel (by omega)]
@@ -159,8 +161,8 @@ private lemma centered (hn : 3 ≤ n) (hd : finrank ℚ F = n) {x : F} {B : ℝ}
       rw [← ha, ← IsScalarTower.algebraMap_apply, eq_intCast] at h
       rw [h]
       refine (norm_sum_le _ _).trans ?_
-      exact (Finset.sum_le_sum (fun σ _ ↦ hb σ.toRingHom)).trans_eq
-        (by rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, AlgHom.card, hd])
+      exact (Finset.sum_le_card_nsmul _ _ B (fun σ _ ↦ hb σ.toRingHom)).trans_eq
+        (by rw [nsmul_eq_mul, Finset.card_univ, AlgHom.card, hd])
     unfold y
     rw [map_sub, map_mul, map_natCast, map_intCast]
     refine (norm_sub_le _ _).trans ?_
@@ -184,26 +186,12 @@ theorem of_smallRemainder (n : ℕ) (hn : 3 ≤ n)
     (hrem : (fun H ↦ ((smallRemainder n H).ncard : ℝ)) =O[atTop]
       (fun H ↦ (H ^ (n - 1) : ℝ))) :
     (fun H ↦ (E n H : ℝ)) =O[atTop] (fun H ↦ (H ^ (n - 1) : ℝ)) := by
-  have hm : 1 ≤ highPower n := by
-    unfold highPower
-    have hp : 0 < n := by omega
-    exact Nat.one_le_of_lt (by positivity)
-  apply of_residual n hn 0 0 0 0 (highPower n) hm
-  obtain ⟨A, hA⟩ := Asymptotics.isBigO_iff.mp (heavy_isBigO hn)
-  obtain ⟨B, hB⟩ := Asymptotics.isBigO_iff.mp hrem
-  refine Asymptotics.isBigO_iff.mpr ⟨A + B, ?_⟩
-  filter_upwards [hA, hB] with H ha hb
-  have hf : (heavy n H ∪ smallRemainder n H).Finite := by
-    refine (box_finite n H).subset ?_
-    rintro p (hp | hp) <;> exact (residual_sub hp.1).1.1
-  have hs : residual n H 0 0 0 0 (highPower n) ⊆ heavy n H ∪ smallRemainder n H :=
-    fun _ h ↦ or_iff_not_imp_left.mpr fun h' ↦ ⟨h, h'⟩
-  have hu := (Set.ncard_le_ncard hs hf).trans (Set.ncard_union_le _ _)
-  simp only [Real.norm_of_nonneg (Nat.cast_nonneg _)] at ha hb ⊢
-  rw [add_mul]
-  refine (Nat.cast_le.mpr hu).trans ?_
-  rw [Nat.cast_add]
-  exact add_le_add ha hb
+  apply of_residual n hn 0 0 0 0 (highPower n) (one_le_highPower hn)
+  refine Asymptotics.IsBigO.trans (Asymptotics.IsBigO.of_norm_le fun H ↦ ?_)
+    (hrem.add (heavy_isBigO hn))
+  have hf : (heavy n H).Finite := (box_finite n H).subset fun _ hp ↦ (residual_sub hp.1).1.1
+  rw [Real.norm_natCast, ← Nat.cast_add, Nat.cast_le]
+  exact Set.ncard_le_ncard_sdiff_add_ncard _ _ hf
 
 /-- If `n ≥ 3`, `B ≥ 1` and `E ∈ smallFields n B`, then `E` is generated by a complex root of a
 monic polynomial `q ∈ profiles n (4 n B)` of degree `n` with no term of degree `n - 1`, and `q` is
@@ -278,10 +266,8 @@ private lemma thinSlice_card (hn : 3 ≤ n) (q : ℤ[X]) (M : ℕ) (hM : 0 < M) 
   let V (ℓ : S) := Option ↥(critical q ℓ.val)
   have hf (ℓ : S) : Finite (V ℓ) := by unfold V; infer_instance
   have hc (ℓ : S) : Nat.card (V ℓ) ≤ n + 1 := by
-    let := Fintype.ofFinite ↥(critical q ℓ.val)
     unfold V
-    rw [Nat.card_eq_fintype_card, Fintype.card_option, ← Nat.card_eq_fintype_card,
-      Nat.card_coe_set_eq]
+    rw [Finite.card_option, Nat.card_coe_set_eq]
     exact Nat.succ_le_succ (critical_values hn (Finset.mem_filter.mp ℓ.property).2.1 hq)
   let A := thinSlice q n H M
   let code₁ : A → Fin (2 * H / M + 1) := fun p ↦
@@ -316,35 +302,18 @@ private lemma thinSlice_card (hn : 3 ≤ n) (q : ℤ[X]) (M : ℕ) (hM : 0 < M) 
         exact congrArg Subtype.val (Option.some.inj he')
       · simp [code₂, r, hmem, hy] at he'
     have hxy : x.val.coeff 0 = y.val.coeff 0 := by
-      let a := x.val.coeff 0
-      let b := y.val.coeff 0
-      have hx : 0 ≤ a + H := by
-        have := (abs_le.mp (x.property.1.2.2 0 (by omega))).1; unfold a; omega
-      have hy : 0 ≤ b + H := by
-        have := (abs_le.mp (y.property.1.2.2 0 (by omega))).1; unfold b; omega
-      have hc' : ((a + H) / (M : ℤ)).toNat = ((b + H) / (M : ℤ)).toNat :=
-        congrArg (fun z ↦ z.1.val) he
-      have hdiv : (a + H) / (M : ℤ) = (b + H) / (M : ℤ) := by
-        have := Int.ediv_nonneg hx (Nat.cast_nonneg (α := ℤ) M)
-        have := Int.ediv_nonneg hy (Nat.cast_nonneg (α := ℤ) M)
-        omega
-      let c : ℤ := (M : ℤ) * ((b + H) / (M : ℤ)) - H
-      have ha : 0 ≤ a - c ∧ a - c < (modulus s : ℤ) := by
-        have h := Int.emod_add_mul_ediv (a + H) M
-        rw [hdiv] at h
-        have := Int.emod_nonneg (a + H) (by omega : (M : ℤ) ≠ 0)
-        have := Int.emod_lt_of_pos (a + H) (by omega : 0 < (M : ℤ))
-        unfold c; omega
-      have hb : 0 ≤ b - c ∧ b - c < (modulus s : ℤ) := by
-        have h := Int.emod_add_mul_ediv (b + H) M
-        have := Int.emod_nonneg (b + H) (by omega : (M : ℤ) ≠ 0)
-        have := Int.emod_lt_of_pos (b + H) (by omega : 0 < (M : ℤ))
-        unfold c; omega
-      have h := div_code_inj (H := 0) (s := s) (x := a - c) (y := b - c)
-        (fun ℓ h ↦ (hs' ℓ h).1) (by intro ℓ h; simp only [Int.cast_sub, a, b, hemod ℓ h])
-        (by rw [Nat.cast_zero, add_zero, add_zero, Int.ediv_eq_zero_of_lt ha.1 ha.2,
-          Int.ediv_eq_zero_of_lt hb.1 hb.2])
-      exact sub_left_inj.mp h
+      have div_zero (z : A) :
+          (z.val.coeff 0 - M * ((code₁ z).val : ℤ) + H) / (modulus s : ℤ) = 0 := by
+        have hlo := (abs_le.mp (z.property.1.2.2 0 (by omega))).1
+        have hpos : 0 < (M : ℤ) := by exact_mod_cast hM
+        simp only [code₁, Int.toNat_of_nonneg (Int.ediv_nonneg
+          (show 0 ≤ z.val.coeff 0 + H by omega) hpos.le), sub_add_eq_add_sub, ← Int.emod_def]
+        exact Int.ediv_eq_zero_of_lt (Int.emod_nonneg _ hpos.ne')
+          ((Int.emod_lt_of_pos _ hpos).trans (by exact_mod_cast hs))
+      have hdiv := (div_zero x).trans (div_zero y).symm
+      rw [show code₁ x = code₁ y from congrArg Prod.fst he] at hdiv
+      exact sub_left_inj.mp (div_code_inj (fun ℓ h ↦ (hs' ℓ h).1)
+        (fun ℓ h ↦ by rw [Int.cast_sub, Int.cast_sub, hemod ℓ h]) hdiv)
     apply Subtype.ext
     have ht := x.property.2.1.trans y.property.2.1.symm
     rw [shift0, shift0, hxy] at ht
@@ -437,12 +406,10 @@ private lemma thinNull_bound (hn : 3 ≤ n) {t : ℕ} (ht : 3 ≤ t) {e : Fin n 
   rw [Finset.sum_mul]
   have hc : I.card ≤ n := (Finset.card_filter_le _ _).trans_eq (by simp)
   refine le_trans ?_ (Nat.mul_le_mul_right _ hc)
-  rw [show I.card * (t ^ ((∑ j, e j) + n) * (dim n * n)) =
-      ∑ _ ∈ I, t ^ ((∑ j, e j) + n) * (dim n * n) by simp]
-  refine Finset.sum_le_sum fun i hi ↦ ?_
+  refine Finset.sum_le_card_nsmul _ _ _ fun i hi ↦ ?_
   have hu : (U i).ncard ≤ (skinny n t e i).card * (dim n * n) := by
     refine ((skinny n t e i).set_ncard_biUnion_le (pivotSet y i)).trans ?_
-    exact (Finset.sum_le_sum fun v _ ↦ (pivot_bound hn y i v).2).trans_eq (by simp)
+    exact Finset.sum_le_card_nsmul _ _ _ fun v _ ↦ (pivot_bound hn y i v).2
   refine (Nat.mul_le_mul hu
     (Nat.pow_le_pow_right (by omega : 0 < t) (Finset.mem_filter.mp hi).2)).trans ?_
   rw [mul_right_comm]
@@ -465,6 +432,10 @@ private lemma thin_in_box {t : ℕ} (ht : 3 ≤ t) {e : Fin n → ℕ} {a : ℕ}
   · refine (abs_le.mpr (Finset.mem_Icc.mp he)).trans ?_
     exact_mod_cast Nat.pow_le_pow_right (by omega : 0 < t) (ha j)
 
+private lemma modulus_le_of_subset_primeFactors {m : ℕ} {S : Finset ℕ} (hm : 0 < m)
+    (hs : S ⊆ m.primeFactors) : modulus S ≤ m :=
+  Nat.le_of_dvd hm ((Finset.prod_dvd_prod_of_subset _ _ id hs).trans (Nat.prod_primeFactors_dvd _))
+
 private lemma bigDiv_few (hn : 3 ≤ n) {a t : ℕ} (hH : dim n ≤ t ^ a)
     (hf : (dim n).factorial ≤ t ^ a) (ha : 1 ≤ a) (hp : p ∈ box n (t ^ a))
     (hw : W n p ≠ 0) (hpen : penalty n (a * expo n) ≤ t) :
@@ -472,9 +443,8 @@ private lemma bigDiv_few (hn : 3 ≤ n) {a t : ℕ} (hH : dim n ≤ t ^ a)
   let S := bigDiv n 1 1 p
   have hsub : S ⊆ (W n p).natAbs.primeFactors := Finset.filter_subset _ _
   have hpr : ∀ ℓ ∈ S, ℓ.Prime := fun ℓ h ↦ Nat.prime_of_mem_primeFactors (hsub h)
-  have hd : modulus S ∣ (W n p).natAbs :=
-    (Finset.prod_dvd_prod_of_subset _ _ id hsub).trans (Nat.prod_primeFactors_dvd _)
-  have hle := (Nat.le_of_dvd (Int.natAbs_pos.mpr hw) hd).trans (W_height hn hH hf hp)
+  have hle := (modulus_le_of_subset_primeFactors (Int.natAbs_pos.mpr hw) hsub).trans
+    (W_height hn hH hf hp)
   have hv : n + 1 ≤ overhead n := by
     unfold overhead price
     exact (Nat.le_mul_of_pos_right _ (by positivity)).trans (Nat.le_add_right _ _)
@@ -514,9 +484,8 @@ private lemma thinMany_bound (hn : 3 ≤ n) {t a d : ℕ} (ht : 3 ≤ t) {e : Fi
   refine (Nat.mul_le_mul_right _ hle).trans ?_
   have hs : S.card * t ^ a ≤ t ^ ((∑ j, e j) + n) := by rw [← he]; exact skinny_card ht e o
   refine le_trans ?_ (Nat.mul_le_mul_right _ hs)
-  rw [mul_assoc, Finset.sum_mul, show S.card * (t ^ a * (3 * t ^ 2)) = ∑ _ ∈ S,
-    t ^ a * (3 * t ^ 2) by simp]
-  refine Finset.sum_le_sum fun v _ ↦ ?_
+  rw [mul_assoc, Finset.sum_mul]
+  refine Finset.sum_le_card_nsmul _ _ _ fun v _ ↦ ?_
   rcases (A v).eq_empty_or_nonempty with h|⟨p, hp⟩
   · rw [h, Set.ncard_empty, zero_mul]; exact Nat.zero_le _
   have hb : (n + 1) ^ (bigDiv n 1 1 (model v)).card ≤ t ^ 2 := by
@@ -532,17 +501,14 @@ private lemma thinMany_bound (hn : 3 ≤ n) {t a d : ℕ} (ht : 3 ≤ t) {e : Fi
   rw [mul_right_comm, ← mul_assoc (t ^ a)]
   exact Nat.mul_le_mul_right _ hq
 
-private lemma force_many (hn : 3 ≤ n) {q : ℤ[X]} (hq : q.Monic) (hdq : q.natDegree = n)
+private lemma force_many (hn : 3 ≤ n) {q : ℤ[X]} (hb : q ∈ box n H)
     (hd : finrank ℚ F = n) (x : 𝓞 F) (hmin : q = minpoly ℤ x)
     (M : ℕ) (h : (n.factorial * badPart n) ^ n * (modulus (goodDisc n F) * M ^ n) <
       (NumberField.discr F).natAbs) : many q n M := by
   classical
-  let H := (Finset.range n).sup (fun i ↦ (q.coeff i).natAbs)
-  have hb : q ∈ box n H := by
-    refine ⟨hq, by rw [degree_eq_natDegree hq.ne_zero, hdq], fun i hi ↦ ?_⟩
-    rw [← Int.natCast_natAbs]
-    exact Int.ofNat_le.mpr
-      (Finset.le_sup (f := fun j ↦ (q.coeff j).natAbs) (Finset.mem_range.mpr hi))
+  have weight_le {T : Finset ℕ} (hT : ∀ ℓ ∈ T, ℓ.Prime) : indexWeight T q ≤ modulus T ^ n := by
+    rw [modulus, DisjointUnitSums.label, ← Finset.prod_pow]
+    exact Finset.prod_le_prod fun ℓ hℓ ↦ Nat.pow_le_pow_right (hT ℓ hℓ).pos (idx_le hb (hT ℓ hℓ))
   let s := goodDisc n F
   let S := s.filter (fun ℓ ↦ 2 ≤ idx q ℓ)
   have hs : S ⊆ s := Finset.filter_subset _ _
@@ -552,18 +518,11 @@ private lemma force_many (hn : 3 ≤ n) {q : ℤ[X]} (hq : q.Monic) (hdq : q.nat
     obtain ⟨h₁, h₂⟩ := Finset.mem_sdiff.mp hℓ
     have hdvd : ℓ ∣ badPart n := by
       by_contra hne; exact h₂ (Finset.mem_filter.mpr ⟨h₁, hne⟩)
-    exact Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors h₁, hdvd,
-      (Nat.mul_pos (Nat.factorial_pos _) (Int.natAbs_pos.mpr
-        (W_sample (by omega : 3 ≤ n)))).ne'⟩
-  have hbp := badPart_pos (by omega : 3 ≤ n)
-  have hmod : modulus (discPrimes F \ s) ≤ badPart n := Nat.le_of_dvd hbp
-    ((Finset.prod_dvd_prod_of_subset _ _ id hsub).trans (Nat.prod_primeFactors_dvd _))
-  have hw : indexWeight (discPrimes F \ s) q ≤ badPart n ^ n := by
-    refine le_trans ?_ (Nat.pow_le_pow_left hmod n)
-    rw [modulus, DisjointUnitSums.label, ← Finset.prod_pow]
-    refine Finset.prod_le_prod fun ℓ hℓ ↦ ?_
-    have h := Nat.prime_of_mem_primeFactors (hsub hℓ)
-    exact Nat.pow_le_pow_right h.pos (idx_le hb h)
+    exact Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors h₁, hdvd, (badPart_pos hn).ne'⟩
+  have hmod := modulus_le_of_subset_primeFactors (badPart_pos hn) hsub
+  have hw : indexWeight (discPrimes F \ s) q ≤ badPart n ^ n :=
+    (weight_le fun _ hℓ ↦ Nat.prime_of_mem_primeFactors (hsub hℓ)).trans
+      (Nat.pow_le_pow_left hmod n)
   refine ⟨S, ?_, fun ℓ hℓ ↦ ⟨hpr _ (hs hℓ), (goodDisc_eligible n F ℓ (hs hℓ)).2,
     (Finset.mem_filter.mp hℓ).2⟩⟩
   by_contra! hle
@@ -578,10 +537,7 @@ private lemma force_many (hn : 3 ≤ n) {q : ℤ[X]} (hq : q.Monic) (hdq : q.nat
       have hidx : idx q ℓ ≤ 1 := by
         by_contra! h; exact h₂ (Finset.mem_filter.mpr ⟨h₁, h⟩)
       exact (Nat.pow_le_pow_right (hpr ℓ h₁).pos hidx).trans_eq (pow_one _)
-    · refine le_trans ?_ (Nat.pow_le_pow_left hle n)
-      rw [modulus, DisjointUnitSums.label, ← Finset.prod_pow]
-      exact Finset.prod_le_prod fun ℓ hℓ ↦ Nat.pow_le_pow_right (hpr ℓ (hs hℓ)).pos
-        (idx_le hb (hpr ℓ (hs hℓ)))
+    · exact (weight_le fun ℓ hℓ ↦ hpr ℓ (hs hℓ)).trans (Nat.pow_le_pow_left hle n)
   apply h.not_ge
   refine (discr_index_bound hb hd x hmin).trans ?_
   have hs' : s ⊆ discPrimes F := Finset.filter_subset _ _
@@ -594,6 +550,10 @@ namespace Six
 
 private def exps (i : Fin 6) := if i.val = 5 then 0 else 201 * (6 - i.val) + 1
 
+private lemma exps_le (i : Fin 6) : exps i ≤ 1207 := by
+  unfold exps
+  split <;> omega
+
 private def pool (t : ℕ) := thinNull 6 t exps ∪ thinMany 6 t exps (t ^ 80)
 
 private lemma pool_card {t : ℕ} (ht : 3 ≤ t) (ht' : 6 * (dim 6 * 6) ≤ t)
@@ -601,11 +561,10 @@ private lemma pool_card {t : ℕ} (ht : 3 ≤ t) (ht' : 6 * (dim 6 * 6) ≤ t)
     (pool t).Finite ∧ (pool t).ncard ≤ t ^ 3960 := by
   have hsum : (∑ i : Fin 6, exps i) + 6 = 4031 := by decide
   have he : ∀ i, exps i = 0 ∨ 80 ≤ exps i := by intro i; unfold exps; split <;> omega
-  have he' : ∀ i, exps i ≤ 1207 := by intro i; unfold exps; split <;> omega
   have hle := Nat.le_self_pow (by decide : 1207 ≠ 0) t
   have hdim : dim 6 ≤ t := by unfold dim at *; omega
   obtain ⟨hf, h⟩ := thinNull_bound (by decide : 3 ≤ 6) ht he (by norm_num [exps])
-  obtain ⟨hf', h'⟩ := thinMany_bound (by decide : 3 ≤ 6) ht he' (by norm_num [exps]) (by decide)
+  obtain ⟨hf', h'⟩ := thinMany_bound (by decide : 3 ≤ 6) ht exps_le (by norm_num [exps]) (by decide)
     (by decide : 80 ≤ 1207) (hdim.trans hle) (ht''.trans hle) hpen
   rw [hsum, mul_left_comm] at h
   rw [hsum] at h'
@@ -649,14 +608,9 @@ private lemma force_lower {t : ℕ} (hc : (Nat.factorial 6 * badPart 6) ^ 6 ≤ 
     (hd : ((t : ℝ≥0) ^ 180) ^ (6 - 1) ≤ NNReal.sqrt ‖NumberField.discr E.val‖₊ * 2 ^ 6) :
     (Nat.factorial 6 * badPart 6) ^ 6 * (modulus (goodDisc 6 E.val) * (t ^ 80) ^ 6) <
       (NumberField.discr E.val).natAbs := by
-  have hsq := pow_le_pow_left₀ (show (0 : ℝ≥0) ≤ _ by exact bot_le) hd 2
-  rw [mul_pow, NNReal.sq_sqrt, ← pow_mul (2 : ℝ≥0) 6 2] at hsq
-  rw [← NNReal.coe_le_coe] at hsq
   have hd' : t ^ 1800 ≤ (NumberField.discr E.val).natAbs * 2 ^ 12 := by
-    rw [← Nat.cast_le (α := ℝ), Nat.cast_mul, Nat.cast_pow, Nat.cast_pow,
-      ← Int.cast_natCast (NumberField.discr E.val).natAbs, Int.natCast_natAbs]
-    simpa only [NNReal.coe_pow, NNReal.coe_natCast, NNReal.coe_mul, NNReal.coe_ofNat,
-      coe_nnNorm, Int.norm_eq_abs, Int.cast_abs, Nat.cast_ofNat, ← pow_mul] using hsq
+    rw [← Nat.cast_le (α := ℝ), Nat.cast_mul, Nat.cast_pow, Nat.cast_pow, Nat.cast_ofNat]
+    simpa only [NNReal.coe_pow, NNReal.coe_natCast, ← pow_mul] using sq_le_discr_mul hd
   apply lt_of_mul_lt_mul_right _ (by positivity : (0 : ℕ) ≤ 2 ^ 12)
   refine lt_of_lt_of_le ?_ hd'
   refine lt_of_le_of_lt (Nat.mul_le_mul (Nat.mul_le_mul hc (Nat.mul_le_mul_right _ hm)) hconst) ?_
@@ -671,18 +625,14 @@ private def V (H : ℕ) : ℕ := ⌈pad H 1000⌉₊
 
 private lemma V_ge (H : ℕ) : pad H 1000 ≤ (V H : ℝ) := Nat.le_ceil _
 
-private lemma V_upper (hH : 1 ≤ H) : (V H : ℝ) ≤ 2 * pad H 1000 := by
-  have hu := pad_one hH 1000
-  have h := Nat.ceil_lt_add_one (by positivity : 0 ≤ pad H 1000)
-  unfold V
-  linarith
+private lemma le_V_pow (H : ℕ) : (H : ℝ) ≤ (V H : ℝ) ^ 1000 :=
+  (pad_pow H (by decide : 1 ≤ 1000)).symm.trans_le
+    (pow_le_pow_left₀ (by unfold pad; positivity) (V_ge H) _)
 
 private lemma V_eventual (c : ℕ) : ∀ᶠ H in atTop, c ≤ V H := by
   filter_upwards [eventually_ge_atTop (c ^ 1000)] with H hH
   apply (Nat.pow_le_pow_iff_left (by decide : 1000 ≠ 0)).mp
-  refine hH.trans ?_
-  rw [← Nat.cast_le (α := ℝ), Nat.cast_pow, ← pad_pow H (by decide : 1 ≤ 1000)]
-  exact pow_le_pow_left₀ (by unfold pad; positivity) (V_ge H) _
+  exact hH.trans (by exact_mod_cast le_V_pow H)
 
 private lemma scale_le_V (hH : 1 ≤ H) : (lightScale 6 H : ℝ) ≤ (V H : ℝ) ^ 201 := by
   refine le_trans ?_ (pow_le_pow_left₀ (by unfold pad; positivity) (V_ge H) 201)
@@ -693,12 +643,9 @@ private lemma scale_le_V (hH : 1 ≤ H) : (lightScale 6 H : ℝ) ≤ (V H : ℝ)
 private lemma relevant_support (hH : 1 ≤ H) (ht : 3 ≤ V H) {E : NF} (he : E ∈ relevant H) :
     modulus (goodDisc 6 E.val) ≤ V H ^ 1002 := by
   have hH' : (1 : ℝ) ≤ H := by exact_mod_cast hH
-  have h₁ := pad_one hH 1000
   have h₂ : pad H (highPower 6) ≤ pad H 1000 := by
     exact Real.rpow_le_rpow_of_exponent_le hH' (by norm_num [highPower])
-  have hh : (H : ℝ) ≤ (V H : ℝ) ^ 1000 := by
-    exact (pad_pow H (by decide : 1 ≤ 1000)).symm.trans_le
-      (pow_le_pow_left₀ (by linarith) (V_ge H) _)
+  have hh := le_V_pow H
   rw [← Nat.cast_le (α := ℝ), Nat.cast_pow]
   refine he.2.trans ?_
   calc
@@ -725,7 +672,7 @@ private lemma relevant_cover (hH : 1 ≤ H) (ht : 3 ≤ V H) (ht' : 24 ^ 6 * 2 ^
   refine ⟨q, ?_, z, hz, hgen⟩
   by_cases hw : W 6 q = 0
   · exact Or.inl ⟨hthin, hw⟩
-  refine Or.inr ⟨hthin, hw, force_many (by decide) hm hdeg hd x hx _ ?_⟩
+  refine Or.inr ⟨hthin, hw, force_many (by decide) (thin_in_box ht exps_le hthin) hd x hx _ ?_⟩
   exact force_lower hc hconst _ (relevant_support hH ht he)
     (le_of_not_gt fun hlt ↦ h ⟨hd, hp, hlt⟩)
 
@@ -752,11 +699,10 @@ private lemma relevant_count : ∀ᶠ H in atTop,
     intro E hE
     exact (relevant_cover hH ht h24 hc hconst hE.1).resolve_left hE.2
   obtain ⟨hfu, hsize⟩ := field_pool_count hfp hdeg hcov
-  have hsub : relevant H ⊆ S ∪ U := fun _ h ↦ or_iff_not_imp_left.mpr fun h' ↦ ⟨h, h'⟩
-  have hf := hfs.union hfu
-  have hl := (Set.ncard_le_ncard hsub hf).trans ((Set.ncard_union_le _ _).trans
-    (Nat.add_le_add hcard (hsize.trans (Nat.mul_le_mul_right _ hp))))
-  refine ⟨hf.subset hsub, (Nat.cast_le.mpr hl).trans ?_⟩
+  have hl := Set.ncard_le_ncard_sdiff_add_ncard (relevant H) S hfs
+  rw [add_comm] at hl
+  have htotal := hl.trans (Nat.add_le_add hcard (hsize.trans (Nat.mul_le_mul_right _ hp)))
+  refine ⟨hfu.of_sdiff hfs, (Nat.cast_le.mpr htotal).trans ?_⟩
   rw [Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, baseCost, add_mul]
   refine add_le_add ?_ (le_of_eq (mul_comm _ _))
   have hh : 1 ≤ (2 : ℝ) * ((t : ℝ≥0) ^ 180 : ℝ≥0) :=
@@ -777,8 +723,7 @@ private lemma uniform_rank_bound (hH : 1 ≤ H) {E : NF} (hE : E ∈ relevant H)
     rw [mul_pow]
     exact mul_le_mul ((by norm_num : (6 + 1 : ℝ) ≤ 7).trans
       (le_self_pow₀ (by norm_num) (by decide : 1000 ≠ 0)))
-      ((pad_pow H (by decide : 1 ≤ 1000)).symm.trans_le (pow_le_pow_left₀
-        (zero_le_one.trans (pad_one hH 1000)) (V_ge H) _)) (by positivity) (by positivity)
+      (le_V_pow H) (by positivity) (by positivity)
   have h := fromField_card E.val hE.1.1 hH hb hbt
   rw [show ((1000 : ℕ) : ℝ) + 1 = 1001 by norm_num, show ((6 : ℕ) : ℝ) + 1 = 7 by norm_num,
     show (2 : ℝ) * (7 * V H) = 14 * V H by ring] at h
@@ -807,15 +752,17 @@ private lemma six_remainder : (fun H ↦ ((smallRemainder 6 H).ncard : ℝ)) =O[
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
   refine (Nat.cast_le.mpr hu).trans ?_
   rw [Nat.cast_sum]
-  refine (Finset.sum_le_sum fun E hE ↦ uniform_rank_bound hH (hf.mem_toFinset.mp hE)).trans ?_
-  rw [Finset.sum_const, nsmul_eq_mul, show S.card = (relevant H).ncard from
+  refine (Finset.sum_le_card_nsmul S _ _ fun E hE ↦ uniform_rank_bound hH
+    (hf.mem_toFinset.mp hE)).trans ?_
+  rw [nsmul_eq_mul, show S.card = (relevant H).ncard from
     (Set.ncard_eq_toFinset_card _ hf).symm]
   refine (mul_le_mul_of_nonneg_right hc (by positivity)).trans ?_
   have hv := (pad_one hH 1000).trans (V_ge H)
   have hb : (V H : ℝ) ^ (3960 + 6) ≤ 2 ^ 4000 * (H : ℝ) ^ 4 := by
     calc
       _ ≤ (V H : ℝ) ^ 4000 := pow_le_pow_right₀ hv (by decide)
-      _ ≤ (2 * pad H 1000) ^ 4000 := pow_le_pow_left₀ (by positivity) (V_upper hH) _
+      _ ≤ (2 * pad H 1000) ^ 4000 := pow_le_pow_left₀ (by positivity)
+        (Nat.ceil_le_two_mul ((by norm_num : (2 : ℝ)⁻¹ ≤ 1).trans (pad_one hH 1000))) _
       _ = _ := by
         rw [mul_pow, show 4000 = 1000 * 4 by decide, pow_mul (pad H 1000), pad_pow _ (by decide)]
   have hbc : 0 ≤ baseCost := by unfold baseCost; positivity
