@@ -4,4 +4,4 @@ Let $T$ be a finite nonempty undirected tree and $I$ a finite index set, possibl
 
 ## Sources
 
-- F. Bouchez, A. Darte, and F. Rastello, “On the Complexity of Spill Everywhere under SSA Form,” *Proceedings of LCTES 2007*, 2007, pp. 103–112; [open author version](https://arxiv.org/html/0710.3642v1), §2, “Perfect graphs,” for adjacency by intersection, and §3, Proof 3.11, for distinct copies of a singleton subtree.
+- F. Bouchez, A. Darte, and F. Rastello, “On the Complexity of Spill Everywhere under SSA Form,” *Proceedings of LCTES 2007*, 2007, pp. 103–112; [open author version](https://arxiv.org/html/0710.3642v1), §2, “Perfect graphs,” for adjacency by intersection, and §3, proof of Theorem 6, for distinct copies of a singleton subtree.
