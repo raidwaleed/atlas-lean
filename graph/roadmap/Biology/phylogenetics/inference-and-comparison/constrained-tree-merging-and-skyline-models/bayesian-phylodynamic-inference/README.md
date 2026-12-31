@@ -22,5 +22,4 @@ Model components of Bayesian phylodynamic software that infers time-scaled phylo
 - [Unit Increase](unit-increase.md)
 - [Inclusion Bayes Factor](inclusion-bayes-factor.md)
 - [GLM parameterization of discrete phylogeographic diffusion](glm-parameterization-of-discrete-phylogeographic-diffusion.md)
-- [Markov jump counts and rewards](markov-jump-counts-and-rewards.md)
 - [Stepping-stone estimator of the marginal likelihood](stepping-stone-estimator-of-the-marginal-likelihood.md)
