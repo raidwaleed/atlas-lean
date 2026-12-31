@@ -13,6 +13,7 @@ The Halpern–Shoham logic of Allen's interval relations and its Horn fragments,
 - [Removing boxes and conjunctions under modal operators from Horn formulas with fresh variables](removing-boxes-from-horn-formulas-with-fresh-variables.md)
 - [Halting of Turing machines with a left-end marker from the empty tape is undecidable](halting-from-the-empty-tape-is-undecidable.md)
 - [Non-halting reduces to diamond Horn satisfiability over orders with an ascending chain unbounded above](non-halting-reduces-to-diamond-horn-satisfiability.md)
+- [Order reversal mirrors the Horn formulas of the Halpern–Shoham logic](order-reversal-mirrors-horn-formulas.md)
 - [Non-halting reduces to diamond Horn satisfiability over orders with a descending chain unbounded below](non-halting-reduces-to-satisfiability-over-descending-chains.md)
 - [Non-halting reduces to diamond Horn satisfiability under the irreflexive semantics over orders with an infinite ascending chain](non-halting-reduces-to-irreflexive-diamond-horn-satisfiability.md)
 - [Halting reduces to diamond Horn satisfiability over finite orders](halting-reduces-to-finite-diamond-horn-satisfiability.md)

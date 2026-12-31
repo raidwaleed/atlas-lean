@@ -20,10 +20,11 @@ The intervals of a linear order are the pairs $\langle x, y\rangle$ with $x \le 
 ## Proof depends on
 
 - [Non-halting reduces to diamond Horn satisfiability over orders with an ascending chain unbounded above](non-halting-reduces-to-diamond-horn-satisfiability.md)
+- [Order reversal mirrors the Horn formulas of the Halpern–Shoham logic](order-reversal-mirrors-horn-formulas.md), with $\Psi^{\downarrow}_{\mathcal A}=(\Psi_{\mathcal A})^\circ$
 
 ## Expansion
 
-The source's proof of its Theorem 4.3 (i) treats only an order with an infinite ascending chain, and the source states that the case of an infinite descending chain needs symmetric versions of the formulas used, which it leaves to the reader (p. 22). A good expansion adds a page for the order-reversal correspondence between the interval relations of §2 (p. 6) and the mirrored formulas, and obtains this page with it from [Non-halting reduces to diamond Horn satisfiability over orders with an ascending chain unbounded above](non-halting-reduces-to-diamond-horn-satisfiability.md).
+The source's proof of its Theorem 4.3 (i) treats only an order with an infinite ascending chain, and the source states that the case of an infinite descending chain needs symmetric versions of the formulas used, which it leaves to the reader (p. 22). The order-reversal correspondence between the interval relations of §2 (p. 6) and the mirrored formulas has a page, listed under Proof depends on, and gives this page from [Non-halting reduces to diamond Horn satisfiability over orders with an ascending chain unbounded above](non-halting-reduces-to-diamond-horn-satisfiability.md) with $\Psi^{\downarrow}_{\mathcal A}=(\Psi_{\mathcal A})^\circ$. It remains to settle that page.
 
 ## Sources
 
