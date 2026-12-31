@@ -16,17 +16,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Independence systems, their rank quotient, and the greedy guarantee of Jenkyns and Korte–Hausmann
-2. Held–Karp bound for the travelling salesman problem by one-trees equals the subtour relaxation
-3. Weighted matroid intersection by weight splitting
-4. M-convex and L-convex functions on the integer lattice
-5. Conjugacy theorem for discrete convex functions
-6. Discrete separation theorem for submodular and supermodular functions
-7. Valuated matroids and their greedy algorithm
-8. Frank–Tardos preprocessing of a rational objective into small integer coefficients
-9. Megiddo's parametric search for ratio objectives
+- Independence systems, their rank quotient, and the greedy guarantee of Jenkyns and Korte–Hausmann: [Rank quotient and the greedy algorithm on independence systems](rank-quotient-greedy-guarantee.md)
+- Held–Karp bound for the travelling salesman problem by one-trees equals the subtour relaxation: [Held–Karp one-tree bound and the subtour relaxation of the travelling salesman problem](held-karp-one-tree-bound.md), for symmetric costs
+- Weighted matroid intersection by weight splitting: [Edmonds' matroid intersection polytope theorem](../../../../Combinatorics/matroid-theory/matroid-polytopes-and-polymatroids/edmonds-matroid-intersection-polytope.md), in the second part of its statement
+- Discrete separation theorem for submodular and supermodular functions: [Discrete separation of supermodular and submodular set functions](discrete-separation-theorem.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. M-convex and L-convex functions on the integer lattice
+2. Conjugacy theorem for discrete convex functions
+3. Valuated matroids and their greedy algorithm
+4. Frank–Tardos preprocessing of a rational objective into small integer coefficients
+5. Megiddo's parametric search for ratio objectives
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
