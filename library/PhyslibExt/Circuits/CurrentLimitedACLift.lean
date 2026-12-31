@@ -263,16 +263,10 @@ lemma voltageLift_zero (n : ℕ) : voltageLift n 0 = 0 := by
 `W` unchanged. -/
 lemma voltageLift_unit_mul (n : ℕ) (V : Fin n → ℂ) (u : ℂ) (hu : ‖u‖ = 1) :
     voltageLift n (fun k => u * V k) = voltageLift n V := by
-  have hns : Complex.normSq u = 1 := by
-    rw [Complex.normSq_eq_norm_sq, hu]
-    norm_num
-  have hu1 : u * conj u = 1 := by
-    rw [Complex.mul_conj, hns]
-    norm_cast
   ext a b
   simp only [voltageLift_apply, map_mul]
-  calc u * V a * (conj u * conj (V b)) = u * conj u * (V a * conj (V b)) := by ring
-    _ = V a * conj (V b) := by rw [hu1, one_mul]
+  rw [mul_mul_mul_comm, Complex.mul_conj', hu]
+  simp
 
 /-! ## C. Injections through the bus admittance matrix -/
 
@@ -514,42 +508,26 @@ lemma twoBus_rankOne_witness :
       sdpFeasible 2 1 twoBusExample (voltageLift 2 ![1, 1 / 2]) ∧
       acCost 2 1 twoBusExample ![1, 1 / 2] = 1 / 4 ∧
       sdpCost 2 1 twoBusExample (voltageLift 2 ![1, 1 / 2]) = 1 / 4 := by
-  have hS0re : (nodeComplexPower 2 1 twoBusExample.incidence ![1, 1 / 2]
-      twoBusExample.branchAdmittance twoBusExample.shuntAdmittance 0).re = 1 / 2 := by
-    simp [twoBusExample, nodeComplexPower,
-      PhyslibExt.Circuits.BalancedThreePhase.complexPower, nodeInjection, branchDrop,
-      Fin.sum_univ_two, Matrix.of_apply]
+  have hS0 : nodeComplexPower 2 1 twoBusExample.incidence ![1, 1 / 2]
+      twoBusExample.branchAdmittance twoBusExample.shuntAdmittance 0 = (1 / 2 : ℝ) := by
+    simp [twoBusExample, nodeComplexPower, PhyslibExt.Circuits.BalancedThreePhase.complexPower,
+      nodeInjection, branchDrop, map_ofNat (starRingEnd ℂ) 2]
     norm_num
-  have hS0im : (nodeComplexPower 2 1 twoBusExample.incidence ![1, 1 / 2]
-      twoBusExample.branchAdmittance twoBusExample.shuntAdmittance 0).im = 0 := by
-    simp [twoBusExample, nodeComplexPower,
-      PhyslibExt.Circuits.BalancedThreePhase.complexPower, nodeInjection, branchDrop,
-      Fin.sum_univ_two, Matrix.of_apply]
-  have hS1re : (nodeComplexPower 2 1 twoBusExample.incidence ![1, 1 / 2]
-      twoBusExample.branchAdmittance twoBusExample.shuntAdmittance 1).re = -1 / 4 := by
-    simp [twoBusExample, nodeComplexPower,
-      PhyslibExt.Circuits.BalancedThreePhase.complexPower, nodeInjection, branchDrop,
-      Fin.sum_univ_two, Matrix.of_apply]
+  have hS1 : nodeComplexPower 2 1 twoBusExample.incidence ![1, 1 / 2]
+      twoBusExample.branchAdmittance twoBusExample.shuntAdmittance 1 = (-1 / 4 : ℝ) := by
+    simp [twoBusExample, nodeComplexPower, PhyslibExt.Circuits.BalancedThreePhase.complexPower,
+      nodeInjection, branchDrop, map_ofNat (starRingEnd ℂ) 2]
     norm_num
-  have hS1im : (nodeComplexPower 2 1 twoBusExample.incidence ![1, 1 / 2]
-      twoBusExample.branchAdmittance twoBusExample.shuntAdmittance 1).im = 0 := by
-    simp [twoBusExample, nodeComplexPower,
-      PhyslibExt.Circuits.BalancedThreePhase.complexPower, nodeInjection, branchDrop,
-      Fin.sum_univ_two, Matrix.of_apply]
   have hac : acFeasible 2 1 twoBusExample ![1, 1 / 2] := by
-    simp only [acFeasible, Fin.forall_fin_two, Fin.forall_fin_one]
-    rw [hS0re, hS1re, hS0im, hS1im]
+    simp only [acFeasible, Fin.forall_fin_two, Fin.forall_fin_one, hS0, hS1, Complex.ofReal_re,
+      Complex.ofReal_im]
     simp [twoBusExample, branchDrop, Fin.sum_univ_two, Complex.normSq_apply]
     norm_num
   have hacCost : acCost 2 1 twoBusExample ![1, 1 / 2] = 1 / 4 := by
-    simp only [acCost, Fin.sum_univ_two]
-    rw [hS0re, hS1re]
-    simp [twoBusExample]
-    norm_num
+    simp only [acCost, Fin.sum_univ_two, hS0, hS1, Complex.ofReal_re]
+    norm_num [twoBusExample]
   refine ⟨hac, (acFeasible_iff_sdpFeasible_voltageLift 2 1 twoBusExample _).mp hac, hacCost,
-    ?_⟩
-  rw [sdpCost_voltageLift]
-  exact hacCost
+    (sdpCost_voltageLift 2 1 twoBusExample _).trans hacCost⟩
 
 /-- A rank-two PSD matrix (the identity) is relaxation-feasible but is the lift of no
 voltage vector. -/
