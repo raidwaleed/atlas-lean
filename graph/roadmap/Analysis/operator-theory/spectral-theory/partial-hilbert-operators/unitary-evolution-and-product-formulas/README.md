@@ -5,6 +5,7 @@ Working on a separable complex Hilbert space, these pages define the generator o
 - [Infinitesimal generator of a one-parameter unitary group](generator-of-a-one-parameter-unitary-group.md)
 - [The generator of periodic translations on the circle](generator-of-periodic-translations-on-the-circle.md)
 - [The unitary exponential of a self-adjoint operator](unitary-exponential-and-its-domain.md)
+- [The semigroup of a self-adjoint operator bounded from below](semigroup-of-a-self-adjoint-operator-bounded-from-below.md)
 - [A small-time operator-norm dichotomy for unitary evolution](small-time-norm-dichotomy-for-unitary-evolution.md)
 - [Conserved expectation of a strongly commuting observable](conserved-expectation-of-a-strongly-commuting-observable.md)
 - [A Dirac realization of the wave generator on the completed energy space](dirac-generator-on-the-completed-wave-energy-space.md)
