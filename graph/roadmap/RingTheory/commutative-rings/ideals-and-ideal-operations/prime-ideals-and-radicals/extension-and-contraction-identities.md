@@ -16,8 +16,7 @@ Let $\varphi \colon R \to R'$ be a homomorphism of commutative rings with identi
 
 ## Proof depends on
 
-- [Extension and contraction of ideals along a ring homomorphism](extension-and-contraction-of-ideals.md)
-- [Ideal of a ring](../ideal.md)
+- [Testing containment on generators of a left ideal](../../../integral-extensions/splitting-algebras-of-monic-polynomials/testing-containment-on-ideal-generators.md), applied to the image of $\mathfrak a$ to test whether $\mathfrak a^e \subseteq \mathfrak b$.
 
 ## Remarks
 
