@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/universal-hash-macs/carter-wegman-mac-security.md"}], "id": "af_c2258584037b3b5ed5fd5bc1", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/universal-hash-macs/carter-wegman-mac-security.md"}], "id": "af_c2258584037b3b5ed5fd5bc1", "object": [{"location": {"declaration": "Cslib.Crypto.CarterWegman.IsDifferenceUnpredictable.macAdvantage_prfMac_padHash_le"}}]}

@@ -14,7 +14,7 @@ Replace $F(k', \cdot)$ by a random function: each pad at a fresh nonce is unifor
 
 ## Proof depends on
 
-- [One-time and multi-query security of Carter–Wegman MACs](carter-wegman-mac-security.md)
+- [Security of Carter–Wegman MACs with independent counter pads](carter-wegman-mac-counter-pads.md)
 
 ## Sources
 

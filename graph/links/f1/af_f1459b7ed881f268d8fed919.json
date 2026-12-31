@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/universal-hash-macs/strong-and-existential-forgery-deterministic-mac.md"}], "id": "af_f1459b7ed881f268d8fed919", "object": [{"location": {"declaration": "Cslib.Crypto.CarterWegman.macStrongGame_prfMac"}}]}
