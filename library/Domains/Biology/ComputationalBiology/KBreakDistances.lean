@@ -193,31 +193,17 @@ private theorem card_filter_odd_mod_two {α : Type*} (s : Finset α) (f : α →
 private theorem card_image_eq_card_image {α β γ : Type*} [DecidableEq β] [DecidableEq γ]
     {s : Finset α} {f : α → β} {g : α → γ} (h : ∀ a ∈ s, ∀ b ∈ s, f a = f b ↔ g a = g b) :
     (s.image f).card = (s.image g).card := by
-  have h1 : ((s.image fun a => (f a, g a)).image Prod.fst) = s.image f := by
-    rw [Finset.image_image]; rfl
-  have h2 : ((s.image fun a => (f a, g a)).image Prod.snd) = s.image g := by
-    rw [Finset.image_image]; rfl
-  have i1 : ((s.image fun a => (f a, g a)).image Prod.fst).card =
-      (s.image fun a => (f a, g a)).card := by
-    refine Finset.card_image_of_injOn ?_
-    rintro ⟨x1, y1⟩ hx ⟨x2, y2⟩ hy hxy
-    obtain ⟨a, ha, he⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hx)
-    obtain ⟨b, hb, hf⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hy)
-    simp only [Prod.mk.injEq] at he hf hxy
-    obtain ⟨rfl, rfl⟩ := he
-    obtain ⟨rfl, rfl⟩ := hf
-    rw [hxy, (h a ha b hb).1 hxy]
-  have i2 : ((s.image fun a => (f a, g a)).image Prod.snd).card =
-      (s.image fun a => (f a, g a)).card := by
-    refine Finset.card_image_of_injOn ?_
-    rintro ⟨x1, y1⟩ hx ⟨x2, y2⟩ hy hxy
-    obtain ⟨a, ha, he⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hx)
-    obtain ⟨b, hb, hf⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hy)
-    simp only [Prod.mk.injEq] at he hf hxy
-    obtain ⟨rfl, rfl⟩ := he
-    obtain ⟨rfl, rfl⟩ := hf
-    rw [hxy, (h a ha b hb).2 hxy]
-  rw [← h1, ← h2, i1, i2]
+  classical
+  induction s using Finset.induction_on with
+  | empty => rfl
+  | insert a s _ ih =>
+    have hmem : f a ∈ s.image f ↔ g a ∈ s.image g := by
+      simp only [Finset.mem_image]
+      exact exists_congr fun b => and_congr_right fun hb =>
+        h b (Finset.mem_insert_of_mem hb) a (Finset.mem_insert_self a s)
+    rw [Finset.image_insert, Finset.image_insert, Finset.card_insert_eq_ite,
+      Finset.card_insert_eq_ite, if_congr hmem rfl rfl, ih fun b hb c hc =>
+        h b (Finset.mem_insert_of_mem hb) c (Finset.mem_insert_of_mem hc)]
 
 end Counting
 
@@ -235,11 +221,7 @@ theorem changed_comm (X Y : V → V) : changed X Y = changed Y X := by
 theorem mem_changed_left (hX : Function.Involutive X) (hY : Function.Involutive Y) {v : V}
     (hv : v ∈ changed X Y) : X v ∈ changed X Y := by
   rw [mem_changed] at hv ⊢
-  intro h
-  rw [hX v] at h
-  apply hv
-  calc Y v = Y (Y (X v)) := by rw [h]
-    _ = X v := hY _
+  exact fun h => hv (by rw [← hY (X v), h, hX v])
 
 theorem mem_changed_right (hX : Function.Involutive X) (hY : Function.Involutive Y) {v : V}
     (hv : v ∈ changed X Y) : Y v ∈ changed X Y := by
@@ -247,14 +229,8 @@ theorem mem_changed_right (hX : Function.Involutive X) (hY : Function.Involutive
   exact mem_changed_left hY hX hv
 
 theorem changed_nonempty (h : Y ≠ X) : (changed X Y).Nonempty := by
-  by_contra hc
-  rw [Finset.not_nonempty_iff_eq_empty] at hc
-  apply h
-  funext v
-  by_contra hv
-  have : v ∈ changed X Y := mem_changed.2 hv
-  rw [hc] at this
-  exact Finset.notMem_empty v this
+  obtain ⟨v, hv⟩ := Function.ne_iff.1 h
+  exact ⟨v, mem_changed.2 hv⟩
 
 -- The adjacencies of `X` that `Y` lacks are those at the changed vertices.
 theorem adjacencies_sdiff_eq (hXf : ∀ v, X v ≠ v) (hY : Function.Involutive Y) :
@@ -576,27 +552,28 @@ theorem sum_numBlackEdges_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ 
   omega
 
 open Classical in
+-- For involutions `X`, `Y` and `Z` of a finite set, with `X` and `Y` fixed-point-free, the numbers
+-- of odd cycles of `X ∪ Z` and of `Y ∪ Z` through changed vertices have the same parity.
+private theorem card_touched_odd_mod_two (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
+    (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) (hZ : Function.Involutive Z) :
+    (((changed X Y).image (breakpointGraph X Z).connectedComponentMk).filter
+        fun K => Odd (numBlackEdges X K)).card % 2 =
+      (((changed X Y).image (breakpointGraph Y Z).connectedComponentMk).filter
+        fun K => Odd (numBlackEdges Y K)).card % 2 := by
+  rw [card_filter_odd_mod_two, card_filter_odd_mod_two, sum_numBlackEdges_eq hX hXf hY hYf hZ]
+
+open Classical in
 -- Each cycle of `Y ∪ Z` through a changed vertex holds two changed vertices, so there are at most
 -- half as many such cycles as changed vertices.
 theorem two_mul_card_image_le (hX : Function.Involutive X) (hY : Function.Involutive Y)
     (hYf : ∀ v, Y v ≠ v) :
     2 * ((changed X Y).image (breakpointGraph Y Z).connectedComponentMk).card ≤
       (changed X Y).card := by
-  rw [Finset.card_eq_sum_card_image (breakpointGraph Y Z).connectedComponentMk (changed X Y),
-    mul_comm, ← smul_eq_mul, ← Finset.sum_const]
-  refine Finset.sum_le_sum fun K hK => ?_
+  refine Finset.mul_card_image_le_card _ 2 fun K hK => ?_
   obtain ⟨u, hu, rfl⟩ := Finset.mem_image.1 hK
-  have hsub : ({u, Y u} : Finset V) ⊆ (changed X Y).filter fun v =>
-      (breakpointGraph Y Z).connectedComponentMk v =
-        (breakpointGraph Y Z).connectedComponentMk u := by
-    intro v hv
-    rw [Finset.mem_insert, Finset.mem_singleton] at hv
-    rcases hv with rfl | rfl
-    · exact Finset.mem_filter.2 ⟨hu, rfl⟩
-    · exact Finset.mem_filter.2 ⟨mem_changed_right hX hY hu,
-        (ConnectedComponent.eq.2 (reachable_left u)).symm⟩
-  have := Finset.card_le_card hsub
-  rwa [Finset.card_pair (hYf u).symm] at this
+  exact Finset.one_lt_card.2 ⟨u, Finset.mem_filter.2 ⟨hu, rfl⟩, Y u,
+    Finset.mem_filter.2 ⟨mem_changed_right hX hY hu,
+      (ConnectedComponent.eq.2 (reachable_left u)).symm⟩, (hYf u).symm⟩
 
 -- One rearrangement making `β` breaks raises the number of cycles by at most `β - 1`.
 theorem numCycles_add_one_le (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
@@ -620,11 +597,7 @@ theorem numOddCycles_le_add_two (hX : Function.Involutive X) (hXf : ∀ v, X v �
   have h4 := two_mul_numBreaks hX hXf hY
   have h5 := Finset.card_filter_le ((changed X Y).image (breakpointGraph Y Z).connectedComponentMk)
     fun K => Odd (numBlackEdges Y K)
-  have p1 := card_filter_odd_mod_two
-    ((changed X Y).image (breakpointGraph X Z).connectedComponentMk) fun K => numBlackEdges X K
-  have p2 := card_filter_odd_mod_two
-    ((changed X Y).image (breakpointGraph Y Z).connectedComponentMk) fun K => numBlackEdges Y K
-  rw [sum_numBlackEdges_eq hX hXf hY hYf hZ] at p1
+  have h6 := card_touched_odd_mod_two hX hXf hY hYf hZ
   omega
 
 end Framework
@@ -694,19 +667,10 @@ theorem one_le_numBlackEdges [Finite V] (hX : Function.Involutive X) (hXf : ∀ 
   classical
   have := Fintype.ofFinite V
   have h := two_mul_numBlackEdges hX hXf K
-  induction K using ConnectedComponent.ind with
-  | h v =>
-    have hsub : ({v, X v} : Finset V) ⊆ Finset.univ.filter fun w =>
-        (breakpointGraph X Z).connectedComponentMk w =
-          (breakpointGraph X Z).connectedComponentMk v := by
-      intro w hw
-      rw [Finset.mem_insert, Finset.mem_singleton] at hw
-      rcases hw with rfl | rfl
-      · simp
-      · simpa using (ConnectedComponent.eq.2 (reachable_left v)).symm
-    have := Finset.card_le_card hsub
-    rw [Finset.card_pair (hXf v).symm] at this
-    omega
+  obtain ⟨v, hv⟩ := K.exists_rep
+  have : 0 < (Finset.univ.filter fun w => (breakpointGraph X Z).connectedComponentMk w = K).card :=
+    Finset.card_pos.2 ⟨v, Finset.mem_filter.2 ⟨Finset.mem_univ v, hv⟩⟩
+  omega
 
 open Classical in
 -- `∑_K (2 - [K odd]) = 2 c - c_odd`.
@@ -733,9 +697,8 @@ theorem two_mul_numCycles_le (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ 
     have := one_le_numBlackEdges hX hXf K
     split_ifs with h
     · exact this
-    · rcases Nat.even_or_odd (numBlackEdges X K) with he | ho
-      · obtain ⟨r, hr⟩ := he; omega
-      · exact absurd ho h
+    · have := Nat.not_odd_iff.1 h
+      omega
   omega
 
 -- When `2 (n - c) > n - c_odd`, some cycle of `X ∪ Z` has at least three black edges.
@@ -808,33 +771,23 @@ theorem isDCJ_of_isKBreak_two [Finite V] (hX : Function.Involutive X) (hXf : ∀
   have h2 : X (Y p) ≠ Y p := hXf (Y p)
   have h3 : p ≠ Y p := fun h => hYf p h.symm
   have h4 : X p ≠ Y p := fun h => hp' h.symm
-  have h5 : X (Y p) ≠ p := fun h => h4 (by
-    calc X p = X (X (Y p)) := by rw [h]
-      _ = Y p := hX _)
+  have h5 : X (Y p) ≠ p := fun h => h4 (by rw [← hX (Y p), h])
   have h6 : X (Y p) ≠ X p := fun h => h3 (hX.injective h).symm
   have mr : Y p ∈ changed X Y := mem_changed_right hX hY hp
   have mXp : X p ∈ changed X Y := mem_changed_left hX hY hp
   have mXr : X (Y p) ∈ changed X Y := mem_changed_left hX hY mr
   have hall : ∀ w ∈ changed X Y, w = p ∨ w = Y p ∨ w = X p ∨ w = X (Y p) := by
+    have hS : [p, Y p, X p, X (Y p)].toFinset = changed X Y := by
+      refine Finset.eq_of_subset_of_card_le (fun x hx => ?_) ?_
+      · simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl | rfl | rfl <;> assumption
+      · rwa [List.toFinset_card_of_nodup
+          (by simp [h3, h1.symm, h5.symm, h4.symm, h2.symm, h6.symm])]
     intro w hw
-    by_contra hw'
-    push Not at hw'
-    have hsub : [w, p, Y p, X p, X (Y p)].toFinset ⊆ changed X Y := by
-      intro x hx
-      simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hx
-      rcases hx with rfl | rfl | rfl | rfl | rfl <;> assumption
-    have hnd : [w, p, Y p, X p, X (Y p)].Nodup := by
-      simp [hw'.1, hw'.2.1, hw'.2.2.1, hw'.2.2.2, h3, h1.symm, h5.symm, h4.symm, h2.symm,
-        h6.symm]
-    have := Finset.card_le_card hsub
-    rw [List.toFinset_card_of_nodup hnd] at this
-    simp only [List.length_cons, List.length_nil] at this
-    omega
+    simpa [← hS] using hw
   have hYXp : Y (X p) = X (Y p) := by
     rcases hall _ (mem_changed_right hX hY mXp) with h | h | h | h
-    · exact absurd (by
-        calc X p = Y (Y (X p)) := (hY _).symm
-          _ = Y p := by rw [h]) h4
+    · exact absurd (hY.injective (h.trans (hY p).symm)) h4
     · exact absurd (hY.injective h) h1
     · exact absurd h (hYf (X p))
     · exact h
@@ -865,23 +818,14 @@ theorem isChain_isKBreak_two_iff [Finite V] : ∀ (l : List (V → V)) (X : V �
   | [], _, _, _ => by simp
   | Y :: l, X, hX, hXf => by
     rw [List.isChain_cons_cons, List.isChain_cons_cons]
-    constructor
-    · rintro ⟨h, hc⟩
-      exact ⟨isDCJ_of_isKBreak_two hX hXf h, (isChain_isKBreak_two_iff l Y h.1 h.2.1).1 hc⟩
-    · rintro ⟨h, hc⟩
-      have h' := isKBreak_two_of_isDCJ hX hXf h
-      exact ⟨h', (isChain_isKBreak_two_iff l Y h'.1 h'.2.1).2 hc⟩
+    refine (and_congr_left' (isKBreak_two_iff hX hXf)).trans (and_congr_right fun h => ?_)
+    have h' := isKBreak_two_of_isDCJ hX hXf h
+    exact isChain_isKBreak_two_iff l Y h'.1 h'.2.1
 
 omit [Fintype V] in
 theorem kBreakDist_two_eq_dcjDist [Finite V] (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
     kBreakDist 2 X Y = dcjDist X Y := by
-  unfold kBreakDist dcjDist
-  congr 1
-  ext m
-  simp only [Set.mem_ofPred_eq]
-  constructor <;> rintro ⟨l, hc, hl, hm⟩ <;> refine ⟨l, ?_, hl, hm⟩
-  · exact (isChain_isKBreak_two_iff l X hX hXf).1 hc
-  · exact (isChain_isKBreak_two_iff l X hX hXf).2 hc
+  simp only [kBreakDist, dcjDist, isChain_isKBreak_two_iff _ X hX hXf]
 
 end TwoBreak
 
@@ -891,18 +835,24 @@ section Steps
 
 variable {W Z : V → V}
 
+omit [Fintype V] in
+-- For fixed-point-free involutions `W` and `Z` of a finite set with `W p ≠ Z p`, the DCJ of `W`
+-- creating the adjacency `{p, Z p}` gives a fixed-point-free involution and adds one cycle.
+private theorem dcj_split [Finite V] (hW : Function.Involutive W) (hWf : ∀ v, W v ≠ v)
+    (hZ : Function.Involutive Z) (hZf : ∀ v, Z v ≠ v) {p : V} (hp : W p ≠ Z p) :
+    Function.Involutive (dcj W p (Z p)) ∧ (∀ v, dcj W p (Z p) v ≠ v) ∧
+      numCycles (dcj W p (Z p)) Z = numCycles W Z + 1 :=
+  ⟨dcj_involutive hW (hWf p) (hWf (Z p)) (hZf p).symm hp, dcj_ne_self hW hWf (hZf p).symm hp, by
+    rw [numCycles_comm, numCycles_dcj_split hZ hW hZf hWf hp, numCycles_comm]⟩
+
 -- A DCJ creating an adjacency of `Z` is a `2`-break with two breaks that adds one cycle.
 theorem exists_twoBreak_step (hW : Function.Involutive W) (hWf : ∀ v, W v ≠ v)
     (hZ : Function.Involutive Z) (hZf : ∀ v, Z v ≠ v) (hne : W ≠ Z) :
     ∃ W', IsKBreak 2 W W' ∧ numBreaks W W' = 2 ∧ numCycles W' Z = numCycles W Z + 1 := by
-  obtain ⟨p, hp⟩ : ∃ p, W p ≠ Z p := by
-    by_contra h
-    push Not at h
-    exact hne (funext h)
+  obtain ⟨p, hp⟩ := Function.ne_iff.1 hne
   have hD : IsDCJ W (dcj W p (Z p)) := ⟨p, Z p, hWf p, hWf (Z p), (hZf p).symm, hp, rfl⟩
   have hK := isKBreak_two_of_isDCJ hW hWf hD
-  have hc : numCycles (dcj W p (Z p)) Z = numCycles W Z + 1 := by
-    rw [numCycles_comm, numCycles_dcj_split hZ hW hZf hWf hp, numCycles_comm]
+  have hc := (dcj_split hW hWf hZ hZf hp).2.2
   refine ⟨_, hK, le_antisymm (hK.numBreaks_le hW hWf) ?_, hc⟩
   have := numCycles_add_one_le hW hWf hK.1 hK.2.1 hZ hK.2.2.1
   omega
@@ -943,36 +893,23 @@ theorem exists_complete_threeBreak_step (hW : Function.Involutive W) (hWf : ∀ 
     have := (Finset.card_le_card hsub').trans (List.toFinset_card_le _)
     simp only [List.length_cons, List.length_nil] at this
     omega
+  obtain ⟨hW1i, hW1f, hc1⟩ := dcj_split hW hWf hZ hZf hpZ
   set W1 := dcj W p (Z p) with hW1
-  have hW1i : Function.Involutive W1 := dcj_involutive hW (hWf p) (hWf (Z p)) (hZf p).symm hpZ
-  have hW1f : ∀ v, W1 v ≠ v := dcj_ne_self hW hWf (hZf p).symm hpZ
-  have hc1 : numCycles W1 Z = numCycles W Z + 1 := by
-    rw [numCycles_comm, hW1, numCycles_dcj_split hZ hW hZf hWf hpZ, numCycles_comm]
   have hW1Wp : W1 (W p) = W (Z p) := dcj_apply_left_partner (hWf p) hpZ
   have hW1p : W1 p = Z p := dcj_apply_left W p (Z p)
-  have a1 : Z (W p) ≠ p := fun h => hpZ (by
-    calc W p = Z (Z (W p)) := (hZ _).symm
-      _ = Z p := by rw [h])
+  have a1 : Z (W p) ≠ p := fun h => hpZ (by rw [← hZ (W p), h])
   have a2 : Z (W p) ≠ Z p := fun h => hWf p (hZ.injective h)
   have a3 : Z (W p) ≠ W p := hZf (W p)
   have a4 : Z (W p) ≠ W (Z p) := fun h => hq h.symm
   have hW1Z : W1 (Z (W p)) = W (Z (W p)) := dcj_apply_of_ne a1 a2 a3 a4
   have hq' : W1 (W p) ≠ Z (W p) := by rw [hW1Wp]; exact hq
+  obtain ⟨hW2i, hW2f, hc2⟩ := dcj_split hW1i hW1f hZ hZf hq'
   set W2 := dcj W1 (W p) (Z (W p)) with hW2
-  have hW2i : Function.Involutive W2 :=
-    dcj_involutive hW1i (hW1f _) (hW1f _) (hZf (W p)).symm hq'
-  have hW2f : ∀ v, W2 v ≠ v := dcj_ne_self hW1i hW1f (hZf (W p)).symm hq'
-  have hc2 : numCycles W2 Z = numCycles W1 Z + 1 := by
-    rw [numCycles_comm, hW2, numCycles_dcj_split hZ hW1i hZf hW1f hq', numCycles_comm]
   have hW2Wp : W2 (W p) = Z (W p) := dcj_apply_left _ _ _
   have b1 : p ≠ W p := (hWf p).symm
   have b2 : p ≠ Z (W p) := a1.symm
-  have b3 : p ≠ W (Z p) := fun h => hpZ (by
-    calc W p = W (W (Z p)) := by rw [← h]
-      _ = Z p := hW _)
-  have b4 : p ≠ W (Z (W p)) := fun h => a3 (by
-    calc Z (W p) = W (W (Z (W p))) := (hW _).symm
-      _ = W p := by rw [← h])
+  have b3 : p ≠ W (Z p) := fun h => hpZ (by rw [← hW (Z p), ← h])
+  have b4 : p ≠ W (Z (W p)) := fun h => a3 (by rw [← hW (Z (W p)), ← h])
   have hW2p : W2 p = Z p := by
     rw [hW2, dcj_apply_of_ne b1 b2 (by rw [hW1Wp]; exact b3) (by rw [hW1Z]; exact b4), hW1p]
   set S : Finset V := [p, W p, Z p, W (Z p), Z (W p), W (Z (W p))].toFinset with hS
@@ -986,12 +923,8 @@ theorem exists_complete_threeBreak_step (hW : Function.Involutive W) (hWf : ∀ 
     intro h
     rw [h] at hc2
     omega
-  have hS3 : S.card ≤ 2 * 3 := (List.toFinset_card_le _).trans (by simp)
-  have hSc : ∀ v ∈ S, W v ∈ S := by
-    intro v hv
-    simp only [hS, List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hv ⊢
-    rcases hv with h | h | h | h | h | h <;> rw [h] <;> simp [hW p, hW (Z p), hW (Z (W p))]
-  have hK : IsKBreak 3 W W2 := ⟨hW2i, hW2f, hne, S, hS3, hSc, hagree⟩
+  have hK : IsKBreak 3 W W2 := (isKBreak_iff hW).2 ⟨hW2i, hW2f, hne,
+    (card_changed_le_of_agree hagree).trans ((List.toFinset_card_le _).trans (by simp))⟩
   have hb : numBreaks W W2 = 3 := by
     refine le_antisymm (hK.numBreaks_le hW hWf) ?_
     have := numCycles_add_one_le hW hWf hW2i hW2f hZ hne
@@ -1008,71 +941,33 @@ theorem exists_complete_threeBreak_step (hW : Function.Involutive W) (hWf : ∀ 
     have r5 : (breakpointGraph W Z).Reachable p (W (Z (W p))) := r4.trans (reachable_left _)
     rcases hv with h | h | h | h | h | h <;> rw [h] <;> assumption
   have hpch : p ∈ changed W W2 := mem_changed.2 (by rw [hW2p]; exact hpZ.symm)
-  have hA : (changed W W2).image (breakpointGraph W Z).connectedComponentMk =
-      {(breakpointGraph W Z).connectedComponentMk p} := by
-    refine Finset.eq_singleton_iff_unique_mem.2 ⟨Finset.mem_image.2 ⟨p, hpch, rfl⟩, ?_⟩
-    intro K hK
+  have hA : ((changed W W2).image (breakpointGraph W Z).connectedComponentMk).card ≤ 1 := by
+    refine (Finset.card_le_card fun K hK => ?_).trans
+      (Finset.card_singleton ((breakpointGraph W Z).connectedComponentMk p)).le
     obtain ⟨v, hv, rfl⟩ := Finset.mem_image.1 hK
-    have hvS : v ∈ S := by
-      by_contra h
-      exact (mem_changed.1 hv) (hagree v h)
-    exact (ConnectedComponent.eq.2 (hreach v hvS)).symm
+    have hvS : v ∈ S := by_contra fun h => mem_changed.1 hv (hagree v h)
+    exact Finset.mem_singleton.2 (ConnectedComponent.eq.2 (hreach v hvS).symm)
+  have hdist : (breakpointGraph W2 Z).connectedComponentMk p ≠
+      (breakpointGraph W2 Z).connectedComponentMk (W p) := fun h =>
+    (eq_or_eq_of_reachable_of_eq hW2i hZ hW2p (ConnectedComponent.eq.1 h)).elim (hWf p)
+      fun h => hpZ (h.trans hW2p)
+  -- the cycles of `p` and `W p` in `W2 ∪ Z` are trivial, so odd, and touched
+  have hge : 1 < (((changed W W2).image (breakpointGraph W2 Z).connectedComponentMk).filter
+      fun K => Odd (numBlackEdges W2 K)).card :=
+    Finset.one_lt_card.2 ⟨_, Finset.mem_filter.2 ⟨Finset.mem_image_of_mem _ hpch,
+      by rw [numBlackEdges_eq_one hW2i hZ hW2p]; exact odd_one⟩, _,
+      Finset.mem_filter.2 ⟨Finset.mem_image_of_mem _ (mem_changed.2 (by rwa [hW2Wp, hW p])),
+        by rw [numBlackEdges_eq_one hW2i hZ hW2Wp]; exact odd_one⟩, hdist⟩
   have hF := numCycles_add_card_eq hW hW2i hZ
-  rw [hA, Finset.card_singleton] at hF
-  have hpA : (breakpointGraph W2 Z).connectedComponentMk p ∈
-      (changed W W2).image (breakpointGraph W2 Z).connectedComponentMk :=
-    Finset.mem_image.2 ⟨p, hpch, rfl⟩
-  have hWpA : (breakpointGraph W2 Z).connectedComponentMk (W p) ∈
-      (changed W W2).image (breakpointGraph W2 Z).connectedComponentMk :=
-    Finset.mem_image.2 ⟨W p, mem_changed.2 (by rw [hW2Wp, hW p]; exact a1), rfl⟩
-  have hdist : (breakpointGraph W2 Z).connectedComponentMk (W p) ≠
-      (breakpointGraph W2 Z).connectedComponentMk p := by
-    intro h
-    have hmem : W p ∈ ((breakpointGraph W2 Z).connectedComponentMk p).supp := by
-      rw [ConnectedComponent.mem_supp_iff]; exact h
-    rw [supp_eq_pair hW2i hZ hW2p, hW2p] at hmem
-    rcases hmem with h | h
-    · exact hWf p h
-    · exact hpZ h
-  have hodd1 := numBlackEdges_eq_one hW2i hZ hW2p
-  have hodd2 := numBlackEdges_eq_one hW2i hZ hW2Wp
-  have hge : 2 ≤ (((changed W W2).image (breakpointGraph W2 Z).connectedComponentMk).filter
-      fun K => Odd (numBlackEdges W2 K)).card := by
-    have hsub : ({(breakpointGraph W2 Z).connectedComponentMk p,
-        (breakpointGraph W2 Z).connectedComponentMk (W p)} : Finset _) ⊆
-        ((changed W W2).image (breakpointGraph W2 Z).connectedComponentMk).filter
-          fun K => Odd (numBlackEdges W2 K) := by
-      intro K hK
-      rw [Finset.mem_insert, Finset.mem_singleton] at hK
-      rcases hK with rfl | rfl
-      · exact Finset.mem_filter.2 ⟨hpA, by rw [hodd1]; exact odd_one⟩
-      · exact Finset.mem_filter.2 ⟨hWpA, by rw [hodd2]; exact odd_one⟩
-    have := Finset.card_le_card hsub
-    rwa [Finset.card_pair hdist.symm] at this
+  have hO := numOddCycles_add_card_eq hW hW2i hZ
+  have hpar := card_touched_odd_mod_two hW hWf hW2i hW2f hZ
   have hle := Finset.card_filter_le
+    ((changed W W2).image (breakpointGraph W Z).connectedComponentMk)
+    fun K => Odd (numBlackEdges W K)
+  have hle2 := Finset.card_filter_le
     ((changed W W2).image (breakpointGraph W2 Z).connectedComponentMk)
     fun K => Odd (numBlackEdges W2 K)
-  have hO := numOddCycles_add_card_eq hW hW2i hZ
-  rw [hA] at hO
-  have p1 := card_filter_odd_mod_two
-    ((changed W W2).image (breakpointGraph W2 Z).connectedComponentMk) fun K => numBlackEdges W2 K
-  have hsum := sum_numBlackEdges_eq hW hWf hW2i hW2f hZ
-  rw [hA, Finset.sum_singleton] at hsum
-  rw [← hsum] at p1
-  rcases Nat.even_or_odd (numBlackEdges W ((breakpointGraph W Z).connectedComponentMk p)) with
-    he | ho
-  · have he' : ¬ Odd (numBlackEdges W ((breakpointGraph W Z).connectedComponentMk p)) :=
-      Nat.not_odd_iff_even.2 he
-    have h0 : (({(breakpointGraph W Z).connectedComponentMk p} : Finset _).filter
-        fun K => Odd (numBlackEdges W K)).card = 0 := by
-      simp [Finset.filter_singleton, he']
-    have := Nat.even_iff.1 he
-    omega
-  · have h1 : (({(breakpointGraph W Z).connectedComponentMk p} : Finset _).filter
-        fun K => Odd (numBlackEdges W K)).card = 1 := by
-      simp [Finset.filter_singleton, ho]
-    have := Nat.odd_iff.1 ho
-    omega
+  omega
 
 end Steps
 
