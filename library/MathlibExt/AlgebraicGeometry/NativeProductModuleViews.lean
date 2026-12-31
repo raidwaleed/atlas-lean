@@ -39,14 +39,10 @@ open MathlibExt.CategoryTheory.NativeOppositeBimoduleModels
 open MathlibExt.CategoryTheory.NativeRingedAdjointImageModels
 open scoped Manifold ContDiff
 
-variable [∀ Z : TopCat.{0}, HasSheafify (Opens.grothendieckTopology Z) (ModuleCat.{0} ℂ)]
-  (n : ℕ) (X : Type) [TopologicalSpace X]
+variable (n : ℕ) (X : Type) [TopologicalSpace X]
   [ChartedSpace (TemperedDistributionSectionModels.ComplexCoordinates n) X]
   [IsManifold 𝓘(ℂ, TemperedDistributionSectionModels.ComplexCoordinates n) ∞ X]
   [ProjectiveComplexSource] [ProductComplexSource n X]
-  [HasSheafify (Opens.grothendieckTopology X) RingCat.{0}]
-  [HasSheafify (Opens.grothendieckTopology ProjectiveLine) RingCat.{0}]
-  [HasSheafify (Opens.grothendieckTopology (X × ProjectiveLine)) RingCat.{0}]
   [CompactSheafSource ℂ (TopCat.of X)] [IndSpaceSource (TopCat.of X)]
   [CompactSheafSource ℂ (TopCat.of ProjectiveLine)] [IndSpaceSource (TopCat.of ProjectiveLine)]
   [CompactSheafSource ℂ (ProductSpace X)] [IndSpaceSource (ProductSpace X)]

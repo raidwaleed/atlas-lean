@@ -40,10 +40,6 @@ variable [ProjectiveComplexSource]
   [HolomorphicCoefficientSheaves.SheafCondition ProjectiveCoordinates ProjectiveLine]
   [CotangentSectionCalculus (n := 1) (M := ProjectiveLine)]
   [CotangentSheafCondition (n := 1) (M := ProjectiveLine)]
-  [HasSheafify (Opens.grothendieckTopology ProjectiveLine) RingCat.{0}]
-  [HasSheafify (Opens.grothendieckTopology ProjectiveLine) AddCommGrpCat.{0}]
-  [(Opens.grothendieckTopology ProjectiveLine).WEqualsLocallyBijective AddCommGrpCat.{0}]
-  [HasSheafify (Opens.grothendieckTopology ProjectiveLine) (ModuleCat.{0} ℂ)]
   [CompactSheafSource ℂ (TopCat.of ProjectiveLine)] [IndSpaceSource (TopCat.of ProjectiveLine)]
   [DifferentialBetaSource ProjectiveLine (analyticCoefficients 1 ProjectiveLine)]
   [OppositeDifferentialBetaSource ProjectiveLine (analyticCoefficients 1 ProjectiveLine)]
@@ -92,7 +88,6 @@ def minusBetaRight : Bimod KP DP :=
       S.ordinaryRight S.normalizeRight).obj S.rightMinus.object)
 
 variable (Y : TopCat.{0})
-  [HasSheafify (Opens.grothendieckTopology Y) (ModuleCat.{0} ℂ)]
   [CompactSheafSource ℂ Y] [IndSpaceSource Y] (f : Y ⟶ TopCat.of ProjectiveLine)
   (I : InverseMonoidalSource f)
   (Plus : LeftUnitIndModuleInverseSource f I DPop)

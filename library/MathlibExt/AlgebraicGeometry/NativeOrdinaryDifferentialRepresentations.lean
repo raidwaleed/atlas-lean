@@ -33,7 +33,6 @@ open DifferentialOperatorSheaves
 
 variable (M : Type) [TopologicalSpace M]
   (O : (Opens M)ᵒᵖ ⥤ CommAlgCat.{0} ℂ)
-  [HasSheafify (Opens.grothendieckTopology M) RingCat.{0}]
 
 /-- Every native coefficient and every finite operator, including all subopen restrictions, is retained. -/
 structure StructureModuleSource where
@@ -46,7 +45,6 @@ structure StructureModuleSource where
       (op U)).hom P • s) = P.val.val ⟨U, le_refl U⟩ (sections U s)
 
 variable (X : TopCat.{0})
-  [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} ℂ)]
   [CompactSheafSource ℂ X] [CX : IndSpaceSource X]
   (R S : TopCat.Sheaf RingCat.{0} X)
   [RS : BetaRingSource X R] [SS : BetaRingSource X S] (φ : R ⟶ S)
