@@ -14,15 +14,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Bikhchandani–Hirshleifer–Welch model: informational cascades start with probability one and can be wrong
-2. Banerjee's herding model
-3. Smith–Sørensen theorem on asymptotic learning and unbounded private beliefs with identical preferences
-4. Bayesian learning on networks: expanding observations as a condition for asymptotic learning
-5. Bala–Goyal learning from neighbours: agreement of long-run payoffs in a connected network
-6. Ellison–Fudenberg word-of-mouth learning with small samples
-7. Confounded learning and convergence of public beliefs as a martingale
+- Bikhchandani–Hirshleifer–Welch model: informational cascades start with probability one and can be wrong: [Informational cascades with binary signals and a fair coin at ties](informational-cascades-with-binary-signals.md), for two equally likely states
+- Bayesian learning on networks: expanding observations as a condition for asymptotic learning: [Acemoglu–Dahleh–Lobel–Ozdaglar Bayesian learning in social networks](../../imperfect-competition/oligopoly-platforms-and-networks/games-and-contagion-on-networks/adlo-bayesian-social-learning.md), for two states and two actions
+- Bala–Goyal learning from neighbours: agreement of long-run payoffs in a connected network: [Bala–Goyal learning from neighbours](../../imperfect-competition/oligopoly-platforms-and-networks/games-and-contagion-on-networks/bala-goyal-learning-neighbours.md)
+- Convergence of public beliefs as a martingale: [Convergence of public beliefs in social learning with two states](convergence-of-public-beliefs.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Banerjee's herding model
+2. Smith–Sørensen theorem on asymptotic learning and unbounded private beliefs with identical preferences; a part, a special case or a related result is on [Acemoglu–Dahleh–Lobel–Ozdaglar Bayesian learning in social networks](../../imperfect-competition/oligopoly-platforms-and-networks/games-and-contagion-on-networks/adlo-bayesian-social-learning.md)
+3. Ellison–Fudenberg word-of-mouth learning with small samples
+4. Confounded learning
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
