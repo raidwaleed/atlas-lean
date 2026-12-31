@@ -27,7 +27,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.GraphThicknessWanted
+public import CSLibExt.Complexity.NPComplete.GraphThicknessDefs
 public import WantedExt.Complexity.NPComplete.SteinerTreeWanted
 
 @[expose] public section
@@ -63,7 +63,7 @@ is added to `WellFormed`: the parent's well-formedness, every edge weight equal 
 has thickness at most `k`, at least one vertex (so that a subtree exists when `R` is empty), and
 `0 < B` as in [ND12]. Thickness at most `k` is the question of GRAPH THICKNESS
 (`GraphThickness.GraphThicknessFeasible` from
-`WantedExt.Complexity.NPComplete.GraphThicknessWanted`) for the same vertex count, the edge list
+`CSLibExt.Complexity.NPComplete.GraphThicknessDefs`) for the same vertex count, the edge list
 without weights, and the bound `k` (`withThickness`): the edges are split into `k` classes, each
 spanning a planar subgraph on all vertices, with the shared straight-line planarity predicate
 `SimpleGraph.IsPlanar` (by Fáry's theorem, planarity for finite simple graphs).
