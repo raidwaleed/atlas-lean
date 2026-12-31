@@ -55,12 +55,6 @@ private lemma trEval {K : Type*} [Field K] (z : K) (h : z ≠ 0) (n : ℕ) :
     rw [sTr, h₀, h₁]; have hp := mul_inv_cancel₀ h
     linear_combination (z ^ n + z⁻¹ ^ n) * hp
 
-private lemma trTwo (n : ℕ) : sTr (2 : ℤ) n = 2 := by
-  induction n using Nat.twoStepInduction with
-  | zero => rfl
-  | one => rfl
-  | more n h h' => rw [sTr, h, h']; norm_num
-
 private def statement (r : ℕ) (D : Fin (4 * r) → ℤ) : Prop :=
   let h := 4 * r
   let n := 15 * r

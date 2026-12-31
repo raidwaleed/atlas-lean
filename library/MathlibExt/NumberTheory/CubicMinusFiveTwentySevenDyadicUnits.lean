@@ -64,9 +64,6 @@ private lemma evalE (a b c : ℚ) : bas.equivFun.symm (Xv a b c)=val a b c := by
   rw [Basis.equivFun_symm_apply,Fin.sum_univ_three]; simp [basE,Xv,val,Algebra.smul_def]
 private lemma coord (a b c : ℚ) : bas.equivFun (val a b c)=Xv a b c := by
   rw [←evalE,LinearEquiv.apply_symm_apply]
-private lemma cover (x : K) : ∃ a b c : ℚ,x=val a b c := by
-  let v := bas.equivFun x; use v 0,v 1,v 2; apply bas.equivFun.injective
-  rw [coord]; funext i; fin_cases i <;> rfl
 private lemma vt (a b c : ℚ) : val a b c*t=val c (a-5*c) b := by
   unfold val; push_cast; linear_combination (c:K)*cube
 private lemma vt2 (a b c : ℚ) : val a b c*t^2=val b (c-5*b) (a-5*c) := by rw [sq,←mul_assoc,vt,vt]

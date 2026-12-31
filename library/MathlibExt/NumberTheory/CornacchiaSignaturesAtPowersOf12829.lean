@@ -55,8 +55,6 @@ private instance domainR : IsDomain R :=
 private def sgn (b : Bool) : R :=
   if b then -1 else 1
 
-private lemma sgn0 (b : Bool) : sgn b ≠ 0 := by cases b <;> decide
-
 private def term (i j : ℕ) (b : Bool) : R :=
   sgn b * A ^ i * B ^ j
 

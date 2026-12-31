@@ -383,11 +383,6 @@ private lemma smul_eq_galRestrict (σ : L ≃ₐ[F] L) (x : 𝓞 L) :
   rw [algebraMap_galRestrict_apply]
   rfl
 
-private theorem smul_sub_self_mem (hℓ𝔔 : (ℓ : 𝓞 F) ∈ 𝔔) (hℓ𝔔2 : (ℓ : 𝓞 F) ∉ 𝔔 ^ 2)
-    (σ : L ≃ₐ[F] L) (x : 𝓞 L) : σ • x - x ∈ 𝔓 := by
-  rw [smul_eq_galRestrict]
-  exact galRestrict_sub_self_mem ℓ 𝔔 𝔓 hℓ𝔔 hℓ𝔔2 σ x
-
 private lemma galRestrict_zetaInt (σ : L ≃ₐ[F] L) :
     haveI : NeZero ℓ := ⟨hℓ.out.ne_zero⟩
     galRestrict (𝓞 F) F L (𝓞 L) σ (zetaInt F L ℓ) =
