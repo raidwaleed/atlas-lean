@@ -42,78 +42,37 @@ open scoped MonObj
 
 section AffineGroup
 
-variable {E : Type} [Field E] {G : Over (Spec (.of E))} [IsAffine G.left] {R : CommRingCat.{0}}
-  {σ : CommRingCat.of E ⟶ R}
+variable {E : Type} [Field E] {G : Over (Spec (.of E))} [IsAffine G.left]
 
 variable (G) in
 private def scalars : CommRingCat.of E ⟶ Γ(G.left, ⊤) :=
   Spec.preimage (G.left.isoSpec.inv ≫ G.hom)
 
-private def toRingHom (g : Over.mk (Spec.map σ) ⟶ G) : Γ(G.left, ⊤) ⟶ R :=
-  Spec.preimage (g.left ≫ G.left.isoSpec.hom)
-
-private theorem scalars_toRingHom (g : Over.mk (Spec.map σ) ⟶ G) :
-    scalars G ≫ toRingHom g = σ := by
-  apply Spec.map_injective
-  rw [Spec.map_comp, scalars, toRingHom, Spec.map_preimage, Spec.map_preimage, Category.assoc,
-    Iso.hom_inv_id_assoc]
-  exact Over.w g
-
-private theorem toRingHom_injective :
-    Function.Injective (toRingHom : (Over.mk (Spec.map σ) ⟶ G) → _) := by
-  intro g g' h
-  apply Over.OverMorphism.ext
-  rw [← cancel_mono G.left.isoSpec.hom]
-  exact Spec.preimage_injective h
-
-private theorem exists_toRingHom_eq (φ : Γ(G.left, ⊤) ⟶ R) (h : scalars G ≫ φ = σ) :
-    ∃ g : Over.mk (Spec.map σ) ⟶ G, toRingHom g = φ := by
-  refine ⟨Over.homMk (Spec.map φ ≫ G.left.isoSpec.inv) ?_, ?_⟩
-  · change (Spec.map φ ≫ G.left.isoSpec.inv) ≫ G.hom = Spec.map σ
-    rw [← h, Spec.map_comp, scalars, Spec.map_preimage, Category.assoc]
-  · apply Spec.map_injective
-    rw [toRingHom, Spec.map_preimage]
-    change (Spec.map φ ≫ G.left.isoSpec.inv) ≫ G.left.isoSpec.hom = Spec.map φ
-    rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-
--- Restriction of points along a ring map `ψ`, through any map of tests given by `ψ`.
-private theorem toRingHom_comp {R' : CommRingCat.{0}} {σ' : CommRingCat.of E ⟶ R'} (ψ : R ⟶ R')
-    (u : Over.mk (Spec.map σ') ⟶ Over.mk (Spec.map σ)) (hu : u.left = Spec.map ψ)
-    (g : Over.mk (Spec.map σ) ⟶ G) : toRingHom (u ≫ g) = toRingHom g ≫ ψ := by
-  apply Spec.map_injective
-  rw [Spec.map_comp, toRingHom, toRingHom, Spec.map_preimage, Spec.map_preimage, Over.comp_left,
-    hu, Category.assoc]
-
 variable [GrpObj G]
 
 variable (G) in
 private def counit : Γ(G.left, ⊤) ⟶ .of E :=
-  toRingHom (1 : Over.mk (Spec.map (𝟙 (.of E))) ⟶ G)
+  Spec.preimage ((1 : Over.mk (Spec.map (𝟙 (.of E))) ⟶ G).left ≫ G.left.isoSpec.hom)
 
-private theorem toRingHom_one : toRingHom (1 : Over.mk (Spec.map σ) ⟶ G) = counit G ≫ σ := by
-  let u : Over.mk (Spec.map σ) ⟶ Over.mk (Spec.map (𝟙 (CommRingCat.of E))) :=
-    Over.homMk (Spec.map σ) (by simp)
-  rw [counit, ← toRingHom_comp σ u rfl, MonObj.comp_one]
+/-- For an affine group scheme `G` over a field `E`, the counit retracts the scalar map. -/
+private theorem scalars_counit : scalars G ≫ counit G = 𝟙 _ := by
+  apply Spec.map_injective
+  rw [Spec.map_comp, scalars, counit, Spec.map_preimage, Spec.map_preimage, Category.assoc,
+    Iso.hom_inv_id_assoc, Over.w]
+  rfl
 
 private theorem subsingleton_points (h : RingHom.ker (counit G).hom = ⊥)
     (X : Over (Spec (.of E))) : Subsingleton (X ⟶ G) := by
   have hid : counit G ≫ scalars G = 𝟙 _ := by
     ext o
-    have hs : scalars G ≫ counit G = 𝟙 _ := scalars_toRingHom _
-    have ho : scalars G (counit G o) - o ∈ RingHom.ker (counit G).hom := by
-      change counit G (scalars G (counit G o) - o) = 0
-      rw [map_sub, sub_eq_zero]
-      exact congrArg (fun k ↦ k (counit G o)) hs
-    rw [h, Ideal.mem_bot, sub_eq_zero] at ho
-    exact ho
-  have key (g : X ⟶ G) :
-      g.left = X.hom ≫ Spec.map (counit G) ≫ G.left.isoSpec.inv := by
-    have h₁ : G.hom ≫ Spec.map (counit G) = G.left.isoSpec.hom := by
-      rw [← Iso.inv_comp_eq_id, ← Category.assoc, ← Spec.map_preimage (G.left.isoSpec.inv ≫ G.hom),
-        ← Spec.map_comp]
-      exact (congrArg Spec.map hid).trans (Spec.map_id _)
-    rw [← Over.w g, Category.assoc, reassoc_of% h₁, Iso.hom_inv_id, Category.comp_id]
-  exact ⟨fun g g' ↦ Over.OverMorphism.ext ((key g).trans (key g').symm)⟩
+    apply (RingHom.injective_iff_ker_eq_bot _).2 h
+    exact congrArg (fun k ↦ k (counit G o)) (scalars_counit (G := G))
+  have h₁ : G.hom ≫ Spec.map (counit G) = G.left.isoSpec.hom := by
+    rw [← Iso.inv_comp_eq_id, ← Category.assoc, ← Spec.map_preimage (G.left.isoSpec.inv ≫ G.hom),
+      ← Spec.map_comp]
+    exact (congrArg Spec.map hid).trans (Spec.map_id _)
+  refine ⟨fun g g' ↦ Over.OverMorphism.ext ?_⟩
+  rw [← cancel_mono G.left.isoSpec.hom, ← h₁, ← Category.assoc, ← Category.assoc, Over.w, Over.w]
 
 private theorem isBounded_definition {B : Type} [CommRing B] [TopologicalSpace B]
     [IsTopologicalRing B] (D : PairOfDefinition B) (U : Set B) (hU : U ∈ 𝓝 (0 : B)) :
@@ -126,13 +85,15 @@ private theorem isBounded_definition {B : Type} [CommRing B] [TopologicalSpace B
   rintro _ ⟨c, hc, rfl⟩ b hb
   exact hk ((D.ideal ^ k).mul_mem_right ⟨b, hb⟩ hc)
 
--- In a Tate pair over the base field, a nontrivial connected smooth affine group has a nontrivial
--- point congruent to the neutral one modulo any given nonzero ideal.
-private theorem exists_point_ne_one [Smooth G.hom] [GeometricallyConnected G.hom]
+/-- Let `G` be a smooth affine group scheme with geometrically connected fibre over a field `E`
+and nonzero counit kernel. For a Tate pair `Q` at `p`, a ring map `σ` from `E` to its ring and a
+nonzero ideal `K` of that ring, two distinct maps from the coordinate ring of `G` to the ring of
+`Q` extend `σ` and agree modulo `K`. -/
+private theorem exists_congruent_maps [Smooth G.hom] [GeometricallyConnected G.hom]
     (hG : RingHom.ker (counit G).hom ≠ ⊥) {p : ℕ} (Q : TatePair p) (σ : CommRingCat.of E ⟶ Q.ring)
     (K : Ideal Q.ring) (hK : K ≠ ⊥) :
-    ∃ g : Over.mk (Spec.map σ) ⟶ G, g ≠ 1 ∧
-      ∀ o, toRingHom g o - toRingHom (1 : Over.mk (Spec.map σ) ⟶ G) o ∈ K := by
+    ∃ φ ψ : Γ(G.left, ⊤) ⟶ Q.ring, scalars G ≫ φ = σ ∧ scalars G ≫ ψ = σ ∧
+      φ ≠ ψ ∧ ∀ o, φ o - ψ o ∈ K := by
   let := (scalars G).hom.toAlgebra
   let := σ.hom.toAlgebra
   have : Algebra.Smooth E Γ(G.left, ⊤) := by
@@ -148,19 +109,14 @@ private theorem exists_point_ne_one [Smooth G.hom] [GeometricallyConnected G.hom
     exact this.toPreconnectedSpace
   let ε : Γ(G.left, ⊤) →ₐ[E] E :=
     { (counit G).hom with
-      commutes' := fun e ↦ congrArg (fun k : CommRingCat.of E ⟶ .of E ↦ k e)
-        (scalars_toRingHom (1 : Over.mk (Spec.map (𝟙 (.of E))) ⟶ G)) }
+      commutes' := fun e ↦ congrArg (fun k ↦ k e) (scalars_counit (G := G)) }
   obtain ⟨φ, hφ, hφK⟩ := Algebra.Smooth.exists_algHom_ne_of_ideal_ne_bot Q.definition.open_ring
     (isBounded_definition Q.definition) Q.parameter.isUnit Q.parameter_nilpotent ε hG K hK
-  obtain ⟨g, hg⟩ := exists_toRingHom_eq (CommRingCat.ofHom φ.toRingHom)
-    (CommRingCat.hom_ext (RingHom.ext fun e ↦ φ.commutes e))
-  refine ⟨g, ?_, fun o ↦ ?_⟩
-  · rintro rfl
-    apply hφ
-    ext o
-    exact (congrArg (fun k ↦ k o) (hg.symm.trans toRingHom_one))
-  · rw [hg, toRingHom_one]
-    exact hφK o
+  refine ⟨CommRingCat.ofHom φ.toRingHom, counit G ≫ σ, ?_, ?_, fun h ↦ hφ ?_, hφK⟩
+  · exact CommRingCat.hom_ext (RingHom.ext fun e ↦ φ.commutes e)
+  · rw [← Category.assoc, scalars_counit, Category.id_comp]
+  · ext o
+    exact congrArg (fun k ↦ k o) h
 
 end AffineGroup
 
@@ -239,32 +195,32 @@ private theorem chart_section_eq_zero [IsAffine G.left] [Smooth G.hom]
   have hσ : σ ≫ γ = (chartSpace M f).hom.unop := by
     ext e
     exact M.globalRing.apply_symm_apply _
-  obtain ⟨g, hg, hgK⟩ := exists_point_ne_one hG Q σ K hK
-  let u : Over.mk (Spec.map (chartSpace M f).hom.unop) ⟶ Over.mk (Spec.map σ) :=
-    Over.homMk (Spec.map γ) (by
-      change Spec.map γ ≫ Spec.map σ = Spec.map (chartSpace M f).hom.unop
-      rw [← Spec.map_comp, hσ])
-  have key : u ≫ g = u ≫ 1 := by
-    refine point_ext (G := G) N (g := u ≫ g) (g' := u ≫ 1) fun T hT ↦ ?_
-    let ρ : SectionRing p E (chartSpace M f) ⟶ SectionRing p E T.left :=
-      (globalRings p).map T.hom.left.op
-    let v : Over.mk (Spec.map T.left.hom.unop) ⟶ Over.mk (Spec.map (chartSpace M f).hom.unop) :=
-      (affineTests p E).map T.hom
-    change v ≫ u ≫ g = v ≫ u ≫ 1
-    apply toRingHom_injective
-    rw [toRingHom_comp ρ v rfl, toRingHom_comp ρ v rfl, toRingHom_comp γ u rfl,
-      toRingHom_comp γ u rfl]
+  obtain ⟨φ, ψ, hφ, hψ, hneq, hcongr⟩ := exists_congruent_maps hG Q σ K hK
+  -- Turn each map extending σ into a point over the chart using its global ring isomorphism.
+  let point (a : Γ(G.left, ⊤) ⟶ Q.ring) (ha : scalars G ≫ a = σ) :
+      Over.mk (Spec.map (chartSpace M f).hom.unop) ⟶ G :=
+    Over.homMk (Spec.map (a ≫ γ) ≫ G.left.isoSpec.inv) (by
+      change (Spec.map (a ≫ γ) ≫ G.left.isoSpec.inv) ≫ G.hom = Spec.map (chartSpace M f).hom.unop
+      rw [Category.assoc, ← Spec.map_preimage (G.left.isoSpec.inv ≫ G.hom), ← Spec.map_comp]
+      change Spec.map (scalars G ≫ a ≫ γ) = _
+      rw [← Category.assoc, ha, hσ])
+  have key : point φ hφ = point ψ hψ := by
+    refine point_ext (G := G) N (g := point φ hφ) (g' := point ψ hψ) fun T hT ↦ ?_
+    let ρ := (globalRings p).map T.hom.left.op
+    apply Over.OverMorphism.ext
+    change Spec.map ρ ≫ Spec.map (φ ≫ γ) ≫ G.left.isoSpec.inv =
+      Spec.map ρ ≫ Spec.map (ψ ≫ γ) ≫ G.left.isoSpec.inv
+    rw [← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp]
+    congr 2
     ext o
-    have h := Ideal.mem_iInf.1 (hgK o) ⟨T, hT⟩
+    have h := Ideal.mem_iInf.1 (hcongr o) ⟨T, hT⟩
     rw [RingHom.mem_ker, map_sub, sub_eq_zero] at h
     exact h
-  apply hg
-  apply toRingHom_injective
+  apply hneq
+  have h : φ ≫ γ = ψ ≫ γ := Spec.map_injective ((cancel_mono G.left.isoSpec.inv).1
+    (congrArg (fun g ↦ g.left) key))
   ext o
-  apply M.globalRing.injective
-  have h := congrArg toRingHom key
-  rw [toRingHom_comp γ u rfl, toRingHom_comp γ u rfl] at h
-  exact congrArg (fun k ↦ k o) h
+  exact M.globalRing.injective (congrArg (fun k ↦ k o) h)
 
 /-- **Functions are detected by the tests that trivialize a torsor.** Let `E` be a field and `G` a
 smooth affine group scheme over `E` with geometrically connected fibre that has two distinct points
