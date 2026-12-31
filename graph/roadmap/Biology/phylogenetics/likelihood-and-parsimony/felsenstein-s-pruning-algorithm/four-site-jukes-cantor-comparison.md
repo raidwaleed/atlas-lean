@@ -25,7 +25,7 @@ higher than on $T_2$.
 
 ## Depends on
 
-- [Rational pruning bounds for Jukes–Cantor site likelihoods](rational-jukes-cantor-pruning-bounds.md)
+- [Strict rational site likelihood bounds for positive Jukes–Cantor lengths](strict-rational-site-likelihood-bounds-for-positive-jukescantor-lengths.md)
 - [Rounded log-likelihood enclosure from site intervals](rounded-log-likelihood-from-site-intervals.md)
 - [Likelihood comparison by disjoint log-likelihood intervals](disjoint-log-likelihood-intervals.md)
 

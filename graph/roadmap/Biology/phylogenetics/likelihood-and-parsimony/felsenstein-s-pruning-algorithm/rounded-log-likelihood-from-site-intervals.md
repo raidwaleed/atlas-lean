@@ -40,7 +40,7 @@ For the empty alignment, $S_1=D=0$.
 
 ## Depends on
 
-- [Rational pruning bounds for Jukes–Cantor site likelihoods](rational-jukes-cantor-pruning-bounds.md)
+- [Strict rational site likelihood bounds for positive Jukes–Cantor lengths](strict-rational-site-likelihood-bounds-for-positive-jukescantor-lengths.md)
 - [Interval enclosure](../../../../Analysis/numerical-analysis/interval-arithmetic-and-certified-computation/certified-numerical-analysis/encloses.md)
 - [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Round to nearest, ties to even](../../../../ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/fl.md)

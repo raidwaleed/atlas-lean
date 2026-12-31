@@ -10,7 +10,7 @@ the root base is uniform, and sites are independent. The log-likelihood of $T_k$
 
 - [Jukes–Cantor transition probability](../../substitution-models/jukes-cantor-model/jc-prob.md)
 - [Felsenstein's pruning algorithm computes the likelihood conditioned on the root state](prune-eq-brute-lik.md)
-- [Rational pruning bounds for Jukes–Cantor site likelihoods](rational-jukes-cantor-pruning-bounds.md)
+- [Strict rational site likelihood bounds for positive Jukes–Cantor lengths](strict-rational-site-likelihood-bounds-for-positive-jukescantor-lengths.md)
 - [Rounded log-likelihood enclosure from site intervals](rounded-log-likelihood-from-site-intervals.md)
 - [Likelihood comparison by disjoint log-likelihood intervals](disjoint-log-likelihood-intervals.md)
 - [A certified four-site Jukes–Cantor comparison](four-site-jukes-cantor-comparison.md)
