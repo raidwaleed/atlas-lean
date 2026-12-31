@@ -75,18 +75,16 @@ theorem overlap_irrefl (h : SValid n π) (s : Fin (n + 1)) : ¬ Overlap n π s s
   simp only [Set.uIoo_eq_union, Set.mem_union, Set.mem_Ioo] at hc
   omega
 
+private theorem points_eq_endpoints (K : Finset (Fin (n + 1))) :
+    points n π K = K.biUnion fun s => {ep0 n π s, ep1 n π s} := by
+  refine Finset.biUnion_congr rfl fun s _ => ?_
+  ext x
+  simp only [Finset.mem_insert, Finset.mem_singleton, left_eq, right_eq]
+  omega
+
 theorem mem_points_iff (K : Finset (Fin (n + 1))) (x : ℕ) :
     x ∈ points n π K ↔ ∃ s ∈ K, x = ep0 n π s ∨ x = ep1 n π s := by
-  unfold points
-  simp only [Finset.mem_biUnion, Finset.mem_insert, Finset.mem_singleton]
-  constructor
-  · rintro ⟨s, hs, hx⟩
-    rw [left_eq, right_eq] at hx
-    exact ⟨s, hs, by omega⟩
-  · rintro ⟨s, hs, hx⟩
-    refine ⟨s, hs, ?_⟩
-    rw [left_eq, right_eq]
-    omega
+  simp only [points_eq_endpoints, Finset.mem_biUnion, Finset.mem_insert, Finset.mem_singleton]
 
 section Rev
 
@@ -100,36 +98,26 @@ theorem valid_srev : SValid n (srevBlock π i j) :=
 theorem component_srev (t : Fin (n + 1))
     (hu : ∀ s ∈ component n π t, ¬ Crs n π i j s) :
     component n (srevBlock π i j) t = component n π t := by
-  have hv := valid_srev h hij hj
   ext s
   rw [mem_component, mem_component]
-  refine rtg_congr (Overlap n π) (Overlap n (srevBlock π i j))
-    (fun s : Fin (n + 1) => Crs n π i j s) ?_ (overlap_irrefl h) (overlap_irrefl hv) (t := t) ?_ s
-  · intro s t hst
-    exact overlap_srev_iff h i j hij hj s t hst
-  · intro s hs
-    exact hu s (mem_component.mpr hs)
+  exact rtg_congr _ _ (fun s : Fin (n + 1) => Crs n π i j s) (overlap_srev_iff h i j hij hj)
+    (overlap_irrefl h) (overlap_irrefl (valid_srev h hij hj))
+    (fun u hs => hu u (mem_component.mpr hs)) s
+
+private theorem points_srev (K : Finset (Fin (n + 1))) :
+    points n (srevBlock π i j) K = (points n π K).image (rv (2 * i + 1) (2 * j + 2)) := by
+  rw [points_eq_endpoints, points_eq_endpoints, Finset.biUnion_image]
+  refine Finset.biUnion_congr rfl fun s _ => ?_
+  have hs := Nat.lt_succ_iff.mp s.2
+  rw [ep0_srev h i j hij hj hs, ep1_srev h i j hij hj hs,
+    Finset.image_insert, Finset.image_singleton]
 
 /-- The reversal reflects the positions of a component. -/
 theorem mem_points_srev (K : Finset (Fin (n + 1))) (x : ℕ) :
     x ∈ points n (srevBlock π i j) K ↔
       ∃ y ∈ points n π K, x = rv (2 * i + 1) (2 * j + 2) y := by
-  rw [mem_points_iff]
-  constructor
-  · rintro ⟨s, hs, hx⟩
-    have hsn := Nat.lt_succ_iff.mp s.2
-    rw [ep0_srev h i j hij hj hsn, ep1_srev h i j hij hj hsn] at hx
-    rcases hx with hx | hx
-    · exact ⟨ep0 n π s, (mem_points_iff K _).mpr ⟨s, hs, Or.inl rfl⟩, hx⟩
-    · exact ⟨ep1 n π s, (mem_points_iff K _).mpr ⟨s, hs, Or.inr rfl⟩, hx⟩
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨s, hs, hy'⟩ := (mem_points_iff K y).mp hy
-    have hsn := Nat.lt_succ_iff.mp s.2
-    refine ⟨s, hs, ?_⟩
-    rw [ep0_srev h i j hij hj hsn, ep1_srev h i j hij hj hsn]
-    rcases hy' with rfl | rfl
-    · exact Or.inl rfl
-    · exact Or.inr rfl
+  rw [points_srev h hij hj, Finset.mem_image]
+  exact exists_congr fun _ => and_congr_right fun _ => eq_comm
 
 /-- A gray edge that does not cross the reflected interval keeps its triviality. -/
 theorem isNontrivial_srev_iff (t : Fin (n + 1)) (hnc : ¬ Crs n π i j t) :
@@ -155,31 +143,23 @@ edge is a component of the original permutation. -/
 theorem component_srev' (t : Fin (n + 1))
     (hu : ∀ s ∈ component n (srevBlock π i j) t, ¬ Crs n π i j s) :
     component n π t = component n (srevBlock π i j) t := by
-  have hv := valid_srev h hij hj
   ext s
   rw [mem_component, mem_component]
-  refine rtg_congr (Overlap n (srevBlock π i j)) (Overlap n π)
-    (fun s : Fin (n + 1) => Crs n π i j s) ?_ (overlap_irrefl hv) (overlap_irrefl h) (t := t) ?_ s
-  · intro s t hst
-    have := overlap_srev_iff h i j hij hj s t hst
-    have e1 := crs_srev (h := h) hij hj (Nat.lt_succ_iff.mp s.2)
-    have e2 := crs_srev (h := h) hij hj (Nat.lt_succ_iff.mp t.2)
-    unfold Crs at *
-    tauto
-  · intro s hs
-    exact hu s (mem_component.mpr hs)
+  refine rtg_congr _ _ (fun s : Fin (n + 1) => Crs n π i j s) ?_
+    (overlap_irrefl (valid_srev h hij hj)) (overlap_irrefl h)
+    (fun u hs => hu u (mem_component.mpr hs)) s
+  intro u v huv
+  rw [overlap_srev_iff h i j hij hj u v huv]
+  unfold Crs
+  tauto
 
 omit h hij hj in
 theorem mem_unoriented {K : Finset (Fin (n + 1))} :
     K ∈ unorientedComponents n π ↔
       ∃ t, IsNontrivial n π t ∧ (∀ s ∈ component n π t, ¬ IsOriented n π s) ∧
         component n π t = K := by
-  classical
-  unfold unorientedComponents
-  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨t, ⟨h1, h2⟩, h3⟩; exact ⟨t, h1, h2, h3⟩
-  · rintro ⟨t, h1, h2, h3⟩; exact ⟨t, ⟨h1, h2⟩, h3⟩
+  simp only [unorientedComponents, Finset.mem_image, Finset.mem_filter, Finset.mem_univ,
+    true_and, and_assoc]
 
 /-- An unoriented component with no crossing gray edge is an unoriented component after the
 reversal, and conversely. -/
@@ -244,15 +224,12 @@ theorem inn_const_of_untouched (h : SValid n π) (i j : ℕ) {t : Fin (n + 1)}
       have p2 := pos_eq_ep h hsN
       simp only [Set.mem_Icc] at *
       omega
+  have hconst (x : ℕ) hx :=
+    const_of_conn (· ∈ Set.Icc (2 * i + 1) (2 * j + 2)) hstep
+      ((mem_points_component_iff h t x).mp hx).2
   by_cases hqi : ep0 n π t ∈ Set.Icc (2 * i + 1) (2 * j + 2)
-  · left
-    intro x hx
-    rw [mem_points_component_iff h] at hx
-    exact (const_of_conn (· ∈ Set.Icc (2 * i + 1) (2 * j + 2)) hstep hx.2).mpr hqi
-  · right
-    intro x hx hxi
-    rw [mem_points_component_iff h] at hx
-    exact hqi ((const_of_conn (· ∈ Set.Icc (2 * i + 1) (2 * j + 2)) hstep hx.2).mp hxi)
+  · exact Or.inl fun x hx => (hconst x hx).mpr hqi
+  · exact Or.inr fun x hx hxi => hqi ((hconst x hx).mp hxi)
 
 theorem qq_iff_ovl {x y u1 u2 : ℕ} (h1 : x ≠ u1) (h2 : x ≠ u2) (h3 : y ≠ u1) (h4 : y ≠ u2) :
     ((u1 ∈ Set.uIoo x y ∧ Out x y u2) ∨ (u2 ∈ Set.uIoo x y ∧ Out x y u1)) ↔ Ovl x y u1 u2 := by
@@ -274,34 +251,30 @@ theorem q2_rv {a b x y u1 u2 : ℕ} (hab : a ≤ b) (h1 : x ≠ u1) (h2 : x ≠ 
   have h5 : ¬ (Cr a b x y ∧ Cr a b u1 u2) := fun hc => h6 hc.2
   exact ⟨fun hA => ⟨fun _ => h5, fun _ => hA⟩, fun hAP => hAP.mpr h5⟩
 
+-- Reflection may swap the two arcs, so allow the witnesses in either order.
+private theorem not_sg_iff_pair (U : Finset ℕ) (x y : ℕ) :
+    ¬ Sg U x y ↔ ∃ u ∈ U, ∃ v ∈ U,
+      (u ∈ Set.uIoo x y ∧ Out x y v) ∨ (v ∈ Set.uIoo x y ∧ Out x y u) := by
+  rw [not_sg_iff]
+  constructor
+  · rintro ⟨⟨u, hu, hi⟩, ⟨v, hv, ho⟩⟩
+    exact ⟨u, hu, v, hv, Or.inl ⟨hi, ho⟩⟩
+  · rintro ⟨u, hu, v, hv, ⟨hi, ho⟩ | ⟨hi, ho⟩⟩
+    · exact ⟨⟨u, hu, hi⟩, ⟨v, hv, ho⟩⟩
+    · exact ⟨⟨v, hv, hi⟩, ⟨u, hu, ho⟩⟩
+
 /-- Two positions outside `U` are separated by `U` exactly when their reflections are separated by
 the reflection of `U`, when `U` lies entirely inside or entirely outside the reflected interval. -/
 theorem not_sg_rv {a b : ℕ} {U : Finset ℕ} {x y : ℕ} (hab : a ≤ b) (hx : x ∉ U) (hy : y ∉ U)
     (hU : (∀ u ∈ U, u ∈ Set.Icc a b) ∨ (∀ u ∈ U, u ∉ Set.Icc a b)) :
     ¬ Sg (U.image (rv a b)) (rv a b x) (rv a b y) ↔ ¬ Sg U x y := by
-  have hs : ∀ u1 ∈ U, ∀ u2 ∈ U, (u1 ∈ Set.Icc a b ↔ u2 ∈ Set.Icc a b) := by
-    intro u1 h1 u2 h2
-    rcases hU with hU | hU
-    · exact ⟨fun _ => hU u2 h2, fun _ => hU u1 h1⟩
-    · exact ⟨fun h => absurd h (hU u1 h1), fun h => absurd h (hU u2 h2)⟩
-  rw [not_sg_iff, not_sg_iff]
-  constructor
-  · rintro ⟨⟨w1, hw1, a1⟩, ⟨w2, hw2, a2⟩⟩
-    obtain ⟨u1, hu1, rfl⟩ := Finset.mem_image.mp hw1
-    obtain ⟨u2, hu2, rfl⟩ := Finset.mem_image.mp hw2
-    have := (q2_rv hab (fun e => hx (by rw [e]; exact hu1)) (fun e => hx (by rw [e]; exact hu2))
-      (fun e => hy (by rw [e]; exact hu1)) (fun e => hy (by rw [e]; exact hu2))
-      (hs u1 hu1 u2 hu2)).mpr (Or.inl ⟨a1, a2⟩)
-    rcases this with ⟨b1, b2⟩ | ⟨b1, b2⟩
-    · exact ⟨⟨u1, hu1, b1⟩, ⟨u2, hu2, b2⟩⟩
-    · exact ⟨⟨u2, hu2, b1⟩, ⟨u1, hu1, b2⟩⟩
-  · rintro ⟨⟨u1, hu1, a1⟩, ⟨u2, hu2, a2⟩⟩
-    have := (q2_rv hab (fun e => hx (by rw [e]; exact hu1)) (fun e => hx (by rw [e]; exact hu2))
-      (fun e => hy (by rw [e]; exact hu1)) (fun e => hy (by rw [e]; exact hu2))
-      (hs u1 hu1 u2 hu2)).mp (Or.inl ⟨a1, a2⟩)
-    rcases this with ⟨b1, b2⟩ | ⟨b1, b2⟩
-    · exact ⟨⟨_, Finset.mem_image_of_mem _ hu1, b1⟩, ⟨_, Finset.mem_image_of_mem _ hu2, b2⟩⟩
-    · exact ⟨⟨_, Finset.mem_image_of_mem _ hu2, b1⟩, ⟨_, Finset.mem_image_of_mem _ hu1, b2⟩⟩
+  simp only [not_sg_iff_pair, Finset.exists_mem_image]
+  refine exists_congr fun u => and_congr_right fun hu =>
+    exists_congr fun v => and_congr_right fun hv => ?_
+  have hs : u ∈ Set.Icc a b ↔ v ∈ Set.Icc a b := by
+    rcases hU with h | h <;> simp [h u hu, h v hv]
+  exact (q2_rv hab (ne_of_mem_of_not_mem hu hx).symm (ne_of_mem_of_not_mem hv hx).symm
+    (ne_of_mem_of_not_mem hu hy).symm (ne_of_mem_of_not_mem hv hy).symm hs).symm
 
 section Sep
 
@@ -315,30 +288,13 @@ theorem sep_srev_iff {U V W : Finset (Fin (n + 1))} (hU : U ∈ compFam n π)
     Sep (points n (srevBlock π i j)) U V W ↔ Sep (points n π) U V W := by
   have hN := ncFam_compFam h
   have hab : 2 * i + 1 ≤ 2 * j + 2 := by omega
-  have hPU : points n (srevBlock π i j) U = (points n π U).image (rv (2 * i + 1) (2 * j + 2)) := by
-    ext x
-    rw [mem_points_srev h hij hj, Finset.mem_image]
-    constructor
-    · rintro ⟨y, hy, rfl⟩; exact ⟨y, hy, rfl⟩
-    · rintro ⟨y, hy, rfl⟩; exact ⟨y, hy, rfl⟩
-  have hnon : (∀ x ∈ points n π U, x ∈ Set.Icc (2 * i + 1) (2 * j + 2)) ∨
-      (∀ x ∈ points n π U, x ∉ Set.Icc (2 * i + 1) (2 * j + 2)) := by
-    obtain ⟨t, rfl⟩ := mem_compFam.mp hU
-    exact inn_const_of_untouched h i j hu
-  unfold Sep
-  constructor
-  · rintro ⟨h1, h2, x, hx, y, hy, hns⟩
-    rw [mem_points_srev h hij hj] at hx hy
-    obtain ⟨x0, hx0, rfl⟩ := hx
-    obtain ⟨y0, hy0, rfl⟩ := hy
-    rw [hPU] at hns
-    exact ⟨h1, h2, x0, hx0, y0, hy0,
-      (not_sg_rv hab (mem_not_mem hN hU hV h1 hx0) (mem_not_mem hN hU hW h2 hy0) hnon).mp hns⟩
-  · rintro ⟨h1, h2, x, hx, y, hy, hns⟩
-    refine ⟨h1, h2, rv (2 * i + 1) (2 * j + 2) x, (mem_points_srev h hij hj V _).mpr ⟨x, hx, rfl⟩,
-      rv (2 * i + 1) (2 * j + 2) y, (mem_points_srev h hij hj W _).mpr ⟨y, hy, rfl⟩, ?_⟩
-    rw [hPU]
-    exact (not_sg_rv hab (mem_not_mem hN hU hV h1 hx) (mem_not_mem hN hU hW h2 hy) hnon).mpr hns
+  simp only [Sep, points_srev h hij hj, Finset.exists_mem_image]
+  refine and_congr_right fun hUV => and_congr_right fun hUW =>
+    exists_congr fun x => and_congr_right fun hx =>
+    exists_congr fun y => and_congr_right fun hy => ?_
+  refine not_sg_rv hab (mem_not_mem hN hU hV hUV hx) (mem_not_mem hN hU hW hUW hy) ?_
+  obtain ⟨t, rfl⟩ := mem_compFam.mp hU
+  exact inn_const_of_untouched h i j hu
 
 end Sep
 
