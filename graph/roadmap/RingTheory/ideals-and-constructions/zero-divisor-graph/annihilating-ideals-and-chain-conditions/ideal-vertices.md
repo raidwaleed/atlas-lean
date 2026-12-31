@@ -4,13 +4,6 @@ Let $R$ be a commutative ring with identity, and write $(0)$ for its zero ideal.
 
 The *annihilating-ideal graph* $\mathbb{AG}(R)$ is the simple undirected graph with vertex set $\mathbb{A}(R)^*=\mathbb{A}(R)\setminus\{(0)\}$. For vertices $I$ and $J$, adjacency means precisely that $I\ne J$ and $IJ=(0)$. Commutativity makes adjacency symmetric, and the distinctness condition excludes loops.
 
-## Depends on
-
-- [Commutative ring with identity](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
-- [Annihilator of an ideal](ideal-annihilator.md)
-- [A principal witness for an annihilating ideal](principal-annihilating-witness.md) — identifies the two descriptions of the vertex set.
-
 ## Remarks
 
 - The zero ideal is excluded by definition, and $R$ itself is not a vertex because an element that kills $1$ is zero. A nonzero ideal with $I^2=(0)$ is a vertex, with $I$ as its own annihilating witness, but it has no loop.
