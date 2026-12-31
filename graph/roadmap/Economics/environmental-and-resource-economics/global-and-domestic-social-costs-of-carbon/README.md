@@ -11,7 +11,7 @@ The global cost counts every country's marginal damage, while each country's own
 - [Global and domestic social costs of carbon in efficient and Nash emissions](global-and-domestic-social-costs-of-carbon-in-efficient-and-nash-emissions.md)
 - [Moving from Nash to efficient emissions can make a country worse off without transfers](moving-from-nash-to-efficient-emissions-can-make-a-country-worse-off-without-transfers.md)
 - [Conjectural variations that make internalizing the global social cost of carbon rational](conjectural-variations-and-lindahl-shares-that-make-internalizing-the-global-social-cost-of-carbon-rational.md)
-- [Under Nash reversion, emissions below the Nash level resist one-period deviations when countries are patient](under-nash-reversion-emissions-below-the-nash-level-resist-one-period-deviations-when-countries-are-patient.md)
+- [One-period deviations under Nash reversion in the repeated emissions game](under-nash-reversion-emissions-below-the-nash-level-resist-one-period-deviations-when-countries-are-patient.md)
 - [The preferred social cost of carbon exceeds the domestic one and equals the global one for identical countries](the-preferred-social-cost-of-carbon-exceeds-the-domestic-one-and-equals-the-global-one-for-identical-countries.md)
 
 ## Sources
