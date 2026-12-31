@@ -24,8 +24,10 @@ $\bar g+\gamma PJ$; zeroth powers here include $0^0=1$.
 
 ## Expansion
 
-The series calculation splits into the reward weights and the bootstrap weights.
-The limit at one needs control of the resolvent up to and including that endpoint.
+The series calculation splits into the reward weights and the bootstrap weights,
+and the limit at one uses the Neumann series of the resolvent, uniformly up to and
+including that endpoint. The proof uses only the pages listed under Proof depends on,
+so no further steps need pages.
 
 ## Depends on
 
