@@ -12,7 +12,9 @@ public import MathlibExt.RingTheory.UniformTatePair
 import Mathlib.RingTheory.RingHom.Etale
 public import Mathlib.Topology.Algebra.IsUniformGroup.Constructions
 import MathlibExt.AlgebraicGeometry.PerfectoidFieldPairs
+import MathlibExt.AlgebraicGeometry.PerfectoidPointSections
 import MathlibExt.AlgebraicGeometry.PerfectoidRationalLocalization
+import MathlibExt.AlgebraicGeometry.PerfectoidRationalSubsets
 
 /-!
 # Clopen parts and disjoint unions of affine perfectoids
@@ -27,45 +29,11 @@ public noncomputable section
 
 namespace MathlibExt.AlgebraicGeometry.PerfectoidLocalModels
 
-open CategoryTheory Topology
+open CategoryTheory
 open AffinePerfectoidVSite MathlibExt.RingTheory.CompleteHuberPairModels
+open PerfectoidSiteComparison (existsUnique_rational_factor)
 
 variable {p : ℕ} [Fact p.Prime]
-
-private lemma isOpenEmbedding_and_range {P M : Affine p} (T : Finset P.ring) (s : P.ring)
-    (hT : IsOpen (Ideal.span (T : Set P.ring) : Set P.ring))
-    (m : RingMap P.toHuberPair M.toHuberPair) (hf : FractionCondition p T s M.toHuberPair m)
-    (hu : ∀ (C : HuberPair) (f : RingMap P.toHuberPair C), FractionCondition p T s C f →
-      ∃! g : RingMap M.toHuberPair C, g.hom.comp m.hom = f.hom) :
-    IsOpenEmbedding m.spa ∧ Set.range m.spa = rationalSet p P T s := by
-  obtain ⟨v⟩ := nonempty_space M
-  obtain ⟨D, rfl, rfl⟩ := exists_rationalModel P T s hT ⟨_, hf.spa_mem v⟩
-  obtain ⟨i, rfl⟩ := D.exists_iso hf hu
-  let e : Space p M ≃ₜ Space p D.affine :=
-    { toFun := spaceMap p i.hom
-      invFun := spaceMap p i.inv
-      left_inv v := congrArg (fun k : M ⟶ M ↦ spaceMap p k v) i.hom_inv_id
-      right_inv v := congrArg (fun k : D.affine ⟶ D.affine ↦ spaceMap p k v) i.inv_hom_id
-      continuous_toFun := continuous_spaceMap p i.hom
-      continuous_invFun := continuous_spaceMap p i.inv }
-  change IsOpenEmbedding (D.map.spa ∘ e) ∧ Set.range (D.map.spa ∘ e) = _
-  exact ⟨D.embedding.comp e.isOpenEmbedding, by rw [e.surjective.range_comp, D.range]⟩
-
-/-- A pair with the universal property of a rational subset, as a rational model. -/
-private def RationalModel.ofUniversal {P M : Affine p} (T : Finset P.ring) (s : P.ring)
-    (hT : IsOpen (Ideal.span (T : Set P.ring) : Set P.ring))
-    (m : RingMap P.toHuberPair M.toHuberPair) (hf : FractionCondition p T s M.toHuberPair m)
-    (hu : ∀ (C : HuberPair) (f : RingMap P.toHuberPair C), FractionCondition p T s C f →
-      ∃! g : RingMap M.toHuberPair C, g.hom.comp m.hom = f.hom) : RationalModel p P where
-  numerators := T
-  denominator := s
-  open_ideal := hT
-  affine := M
-  map := m
-  fractions := hf
-  universal := hu
-  embedding := (isOpenEmbedding_and_range T s hT m hf hu).1
-  range := (isOpenEmbedding_and_range T s hT m hf hu).2
 
 /-- The whole space as a rational subset. -/
 @[expose] def RationalModel.self (T : Affine p) : RationalModel p T where
@@ -128,10 +96,6 @@ theorem extend_hom (x : U.ring) : h.extend (i.hom x) = e * x := by
     rw [map_sub, sub_eq_zero]
     exact Function.surjInv_eq h.surjective _)
 
-private theorem hom_extend (a : A.ring) : i.hom (h.extend a) = a := by
-  obtain ⟨x, rfl⟩ := h.surjective a
-  rw [extend_hom, map_mul, h.map_idem, one_mul]
-
 /-- The extension by zero of the function `1` is the idempotent `e`. -/
 theorem extend_one : h.extend 1 = e := by
   rw [← map_one i.hom, extend_hom, mul_one]
@@ -156,140 +120,79 @@ include h in
 /-- A map of pairs that sends `e` to one factors uniquely through the clopen part. -/
 private theorem existsUnique_ringMap (C : HuberPair) (f : RingMap U.toHuberPair C)
     (hf : f.hom e = 1) : ∃! g : RingMap A.toHuberPair C, g.hom.comp i.hom = f.hom := by
-  let g : A.ring →+* C.ring :=
-    { toFun a := f.hom (h.extend a)
-      map_one' := by rw [extend_one, hf]
-      map_mul' a b := by rw [map_mul, map_mul]
-      map_zero' := by rw [map_zero, map_zero]
-      map_add' a b := by rw [map_add, map_add] }
-  have hg (x : U.ring) : g (i.hom x) = f.hom x := by
-    change f.hom (h.extend (i.hom x)) = _
-    rw [extend_hom, map_mul, hf, one_mul]
-  have hp : ∀ a ∈ A.plus, g a ∈ C.plus := fun a ha ↦ f.plus _ (h.extend_mem ha)
+  have he (x : U.ring) : f.hom (e * x) = f.hom x := by rw [map_mul, hf, one_mul]
+  let g : A.ring →+* C.ring := i.hom.liftOfSurjective h.surjective ⟨f.hom, fun x hx ↦ by
+    rw [RingHom.mem_ker, ← he, h.mul_eq_zero x hx, map_zero]⟩
+  have hg (x : U.ring) : g (i.hom x) = f.hom x := RingHom.liftOfRightInverse_comp_apply ..
+  have hp : ∀ a ∈ A.plus, g a ∈ C.plus := by
+    intro a ha
+    obtain ⟨x, rfl⟩ := h.surjective a
+    rw [hg, ← he]
+    exact f.plus _ (h.mul_mem x ha)
   refine ⟨⟨g, HuberPair.continuous_of_map_plus g hp (Units.map i.hom.toMonoidHom U.parameter) ?_,
-    hp⟩, RingHom.ext hg, fun k hk ↦ RingMap.ext _ _ (RingHom.ext fun a ↦ ?_)⟩
-  · change IsTopologicallyNilpotent (g (i.hom U.parameter))
-    rw [hg]
-    exact U.parameter_nilpotent.map f.continuous
-  · obtain ⟨x, rfl⟩ := h.surjective a
-    exact (DFunLike.congr_fun hk x).trans (hg x).symm
-
-/-- The inclusion of a rational subset of a clopen part. -/
-private def compMap {M : Affine p} (m : RingMap A.toHuberPair M.toHuberPair) (i : A ⟶ U) :
-    RingMap U.toHuberPair M.toHuberPair where
-  hom := m.hom.comp i.hom
-  continuous := m.continuous.comp i.continuous
-  plus x hx := m.plus _ (i.plus x hx)
-
-/-- The numerators in the whole space of a rational subset of a clopen part. -/
-private def numerators (T : Finset A.ring) : Finset U.ring :=
-  open Classical in insert (1 - e) (T.image h.extend)
-
-private lemma mem_numerators {T : Finset A.ring} {x : U.ring} :
-    x ∈ h.numerators T ↔ x = 1 - e ∨ ∃ t ∈ T, h.extend t = x := by
-  classical
-  simp [numerators]
-
-private lemma span_numerators {T : Finset A.ring}
-    (hT : IsOpen (Ideal.span (T : Set A.ring) : Set A.ring)) :
-    Ideal.span (h.numerators T : Set U.ring) = ⊤ := by
-  let I := Ideal.span (h.numerators T : Set U.ring)
-  let J : Ideal A.ring :=
-    { carrier := {a | h.extend a ∈ I}
-      zero_mem' := by
-        change h.extend 0 ∈ I
-        rw [map_zero]
-        exact I.zero_mem
-      add_mem' := fun {a b} ha hb ↦ by
-        change h.extend (a + b) ∈ I
-        rw [map_add]
-        exact I.add_mem ha hb
-      smul_mem' := fun a b hb ↦ by
-        change h.extend (a * b) ∈ I
-        rw [map_mul]
-        exact I.mul_mem_left _ hb }
-  have hJ : Ideal.span (T : Set A.ring) ≤ J := Ideal.span_le.2 fun t ht ↦
-    Ideal.subset_span (h.mem_numerators.2 (.inr ⟨t, ht, rfl⟩))
-  have h₁ : (1 : A.ring) ∈ J := hJ ((Ideal.eq_top_iff_one _).1 (A.eq_top_of_isOpen hT))
-  have h₂ : 1 - e + h.extend 1 ∈ I :=
-    I.add_mem (Ideal.subset_span (h.mem_numerators.2 (.inl rfl))) h₁
-  rw [extend_one, sub_add_cancel] at h₂
-  exact (Ideal.eq_top_iff_one I).2 h₂
-
-private lemma fractionCondition (D : RationalModel p A) :
-    FractionCondition p (h.numerators D.numerators) (h.extend D.denominator)
-      D.affine.toHuberPair (compMap D.map i) := by
-  obtain ⟨u, hu, hf⟩ := D.fractions
-  refine ⟨u, ?_, fun t ht ↦ ?_⟩
-  · change _ = D.map.hom (i.hom _)
-    rw [hom_extend, hu]
-  · change D.map.hom (i.hom t) * _ ∈ _
-    obtain rfl | ⟨t, ht', rfl⟩ := h.mem_numerators.1 ht
-    · rw [map_sub, map_one, h.map_idem, sub_self, map_zero, zero_mul]
-      exact D.affine.plus.zero_mem
-    · rw [hom_extend]
-      exact hf t ht'
-
-private lemma universal (D : RationalModel p A) (C : HuberPair) (f : RingMap U.toHuberPair C)
-    (hC : FractionCondition p (h.numerators D.numerators) (h.extend D.denominator) C f) :
-    ∃! g : RingMap D.affine.toHuberPair C, g.hom.comp (compMap D.map i).hom = f.hom := by
-  obtain ⟨u, hu, hC⟩ := hC
-  have he : f.hom e = 1 := by
-    have h₁ : e * h.extend D.denominator = h.extend D.denominator := by
-      rw [← h.extend_hom, hom_extend]
-    refine u.isUnit.mul_right_cancel ?_
-    rw [one_mul, hu, ← map_mul, h₁]
-  obtain ⟨g, hg, hg'⟩ := h.existsUnique_ringMap C f he
-  have hg₁ (a : A.ring) : g.hom a = f.hom (h.extend a) := by
-    rw [← DFunLike.congr_fun hg (h.extend a)]
-    change _ = g.hom (i.hom _)
-    rw [hom_extend]
-  obtain ⟨k, hk, hk'⟩ := D.universal C g ⟨u, by rw [hu, hg₁], fun t ht ↦ by
-    rw [hg₁]
-    exact hC _ (h.mem_numerators.2 (.inr ⟨t, ht, rfl⟩))⟩
-  refine ⟨k, ?_, fun k₁ hk₁ ↦ hk' k₁ (RingHom.ext fun a ↦ ?_)⟩
-  · change k.hom.comp (D.map.hom.comp i.hom) = _
-    rw [← RingHom.comp_assoc, hk, hg]
-  · obtain ⟨x, rfl⟩ := h.surjective a
-    exact (DFunLike.congr_fun hk₁ x).trans (DFunLike.congr_fun hg x).symm
-
-/-- A rational subset of a clopen part, as a rational subset of the whole space. -/
-private def rationalModel (D : RationalModel p A) : RationalModel p U :=
-  .ofUniversal (h.numerators D.numerators) (h.extend D.denominator)
-    (by rw [h.span_numerators D.open_ideal]; exact isOpen_univ) (compMap D.map i)
-    (h.fractionCondition D) (h.universal D)
+    hp⟩, RingHom.ext hg, fun k hk ↦ RingMap.ext _ _ ((RingHom.cancel_right h.surjective).1
+      (hk.trans (RingHom.ext hg).symm))⟩
+  change IsTopologicallyNilpotent (g (i.hom U.parameter))
+  rw [hg]
+  exact U.parameter_nilpotent.map f.continuous
 
 include h in
+/-- If `i` is the inclusion of the clopen part of the idempotent `e` and `i ≫ u` is étale, then `u`
+has an étale chart around every point at which `e` is nonzero. -/
 private lemma exists_chart {P : Affine p} {u : U ⟶ P} (hu : IsEtale p (i ≫ u)) (x : Space p U)
     (hx : ¬x.1.relation.vle e 0) : Nonempty (EtaleChart p u x) := by
-  have h₀ : x.1.relation.vle (1 - e) 0 := by
-    refine x.1.relation.vle_mul_cancel hx ?_
-    rw [sub_mul, one_mul, h.idem, sub_self, zero_mul]
-    exact (x.1.relation.vle_total 0 0).elim id id
-  have hr : x ∈ Set.range (h.rationalModel (.self A)).map.spa := by
-    rw [RationalModel.range]
-    change ¬x.1.relation.vle (h.extend 1) 0 ∧ ∀ t ∈ h.numerators {1},
-      x.1.relation.vle t (h.extend 1)
-    rw [extend_one]
-    refine ⟨hx, fun t ht ↦ ?_⟩
-    obtain rfl | ⟨t, ht', rfl⟩ := h.mem_numerators.1 ht
-    · let _ := x.1.relation
-      exact x.1.relation.vle_trans h₀ (ValuativeRel.zero_vle e)
-    · rw [Finset.mem_singleton.1 ht', extend_one]
-      exact (x.1.relation.vle_total e e).elim id id
-  obtain ⟨y, hy⟩ := hr
-  obtain ⟨C⟩ := hu y
-  obtain ⟨z, hz⟩ := C.point
+  have hx' : x ∈ rationalSet p U {1} e := ⟨hx, fun t ht ↦ x.1.relation.vle_mul_cancel hx (by
+    rw [Finset.mem_singleton.1 ht, one_mul, h.idem]
+    exact (x.1.relation.vle_total e e).elim id id)⟩
+  obtain ⟨D, hT, hs⟩ := exists_rationalModel U {1} e (by simp) ⟨x, hx'⟩
+  obtain ⟨j, hj⟩ := D.exists_iso (m := i)
+    (by rw [hT, hs]; exact ⟨1, h.map_idem.symm, by simp [A.plus.one_mem]⟩) fun C f ⟨v, hv, _⟩ ↦
+      h.existsUnique_ringMap C f (v.isUnit.mul_right_cancel (by
+        rw [hv, hs, ← map_mul, h.idem, one_mul]))
+  rw [← hT, ← hs, ← D.range] at hx'
+  obtain ⟨w, rfl⟩ := hx'
+  obtain ⟨C⟩ := hu (spaceMap p j.inv w)
+  obtain ⟨E, hE⟩ := C.source.preimage j.inv ⟨w, C.point⟩
+  obtain ⟨F, hF⟩ := D.trans E
+  rw [hE] at hF
+  let s : C.source.affine ⟶ A := C.source.map
+  let d : D.affine ⟶ U := D.map
+  let t : F.affine ⟶ U := F.map
+  -- The models `F` and `C.source` of the same rational subset are isomorphic.
+  obtain ⟨k, hk, -⟩ := existsUnique_rational_factor F (s ≫ i) fun v ↦ hF ▸
+    ⟨spaceMap p (s ≫ j.hom) v, ⟨v, by
+      change spaceMap p s v = spaceMap p ((s ≫ j.hom) ≫ j.inv) v
+      rw [Category.assoc, j.hom_inv_id, Category.comp_id]⟩, by
+      change spaceMap p ((s ≫ j.hom) ≫ d) v = _
+      rw [Category.assoc, hj]⟩
+  have hr (v) : F.map.spa v ∈ D.map.spa '' (spaceMap p j.inv ⁻¹' Set.range C.source.map.spa) :=
+    hF ▸ Set.mem_range_self v
+  obtain ⟨l, hl, -⟩ := existsUnique_rational_factor D t fun v ↦ Set.image_subset_range _ _ (hr v)
+  obtain ⟨m, hm, -⟩ := existsUnique_rational_factor C.source (l ≫ j.inv) fun v ↦ by
+    obtain ⟨z, hz, he⟩ := hr v
+    rw [← D.embedding.injective (a₁ := spaceMap p l v) (a₂ := z) ?_] at hz
+    · exact hz
+    · exact (congrArg (fun q : F.affine ⟶ U ↦ spaceMap p q v) hl).trans he.symm
+  have hmt : m ≫ s ≫ i = t := by
+    rw [← Category.assoc, hm, Category.assoc, ← hj, j.inv_hom_id_assoc, hl]
+  have hkm : k ≫ m = 𝟙 _ := by
+    refine (existsUnique_rational_factor C.source s fun v ↦ ⟨v, rfl⟩).unique
+      (RingMap.ext _ _ ((RingHom.cancel_right h.surjective).1 ?_)) (Category.id_comp _)
+    change (((k ≫ m) ≫ s) ≫ i).hom = (s ≫ i).hom
+    rw [Category.assoc, Category.assoc, hmt, hk]
+  have hmk : m ≫ k = 𝟙 _ := (existsUnique_rational_factor F t fun v ↦ ⟨v, rfl⟩).unique
+    (by rw [Category.assoc, hk, hmt]) (Category.id_comp _)
   exact ⟨{
-    source := h.rationalModel C.source
-    point := ⟨z, (congrArg (spaceMap p i) hz).trans hy⟩
+    source := F
+    point := hF ▸ ⟨w, C.point, rfl⟩
     target := C.target
     cover := C.cover
     coverMap := C.coverMap
     finite_etale := C.finite_etale
     opening := C.opening
-    identification := C.identification
-    square := (RingHom.comp_assoc _ _ _).trans C.square }⟩
+    identification := ⟨m, k, hmk, hkm⟩ ≪≫ C.identification
+    square := (congrArg (fun q : F.affine ⟶ U ↦ q.hom.comp u.hom) hmt).symm.trans
+      (congrArg m.hom.comp C.square) }⟩
 
 end IsClopenPart
 
@@ -319,7 +222,11 @@ theorem exists_isClopenPart (Q : Affine p) {e : Q.ring} (he : e * e = e) (hne : 
     exact isClosed_singleton.preimage (continuous_const_mul e)
   have hi : IsIntegrallyClosedIn (Q.plus.map (Ideal.Quotient.mk I)) (Q.ring ⧸ I) := by
     refine Subring.isIntegrallyClosedIn_iff.2 fun y hy ↦ ?_
-    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective y
+    obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective y
+    obtain ⟨x, hx, hy'⟩ : ∃ x, e * x = x ∧ Ideal.Quotient.mk I x = Ideal.Quotient.mk I z :=
+      ⟨e * z, by rw [← mul_assoc, he], by
+        rw [Ideal.Quotient.eq, hI, mul_sub, ← mul_assoc, he, sub_self]⟩
+    rw [← hy'] at hy ⊢
     obtain ⟨f, hf, h₀⟩ := hy
     let ψ : Q.plus →+* Q.plus.map (Ideal.Quotient.mk I) :=
       ((Ideal.Quotient.mk I).comp Q.plus.subtype).codRestrict _ fun z ↦ ⟨z, z.2, rfl⟩
@@ -332,17 +239,9 @@ theorem exists_isClopenPart (Q : Affine p) {e : Q.ring} (he : e * e = e) (hne : 
     have h₁ : e * Polynomial.eval₂ (algebraMap Q.plus Q.ring) x g = 0 := by
       rw [← hI, ← Ideal.Quotient.eq_zero_iff_mem, ← h₀]
       exact Polynomial.hom_eval₂ g _ (Ideal.Quotient.mk I) x
-    have h₂ : IsIntegral Q.plus (e * x) := by
-      have : Nontrivial Q.ring := ⟨e, 0, hne⟩
-      refine ⟨(.X * g).scaleRoots ⟨e, hm⟩,
-        (Polynomial.monic_scaleRoots_iff _).2 (Polynomial.monic_X.mul hg),
-        (Polynomial.scaleRoots_eval₂_mul (algebraMap Q.plus Q.ring) x ⟨e, hm⟩).trans ?_⟩
-      rw [Polynomial.natDegree_X_mul hg.ne_zero, Polynomial.eval₂_mul, Polynomial.eval₂_X, pow_succ,
-        mul_assoc]
-      change _ * (e * (x * _)) = 0
-      rw [mul_left_comm e x, h₁, mul_zero, mul_zero]
-    refine ⟨e * x, Subring.isIntegrallyClosedIn_iff.1 Q.plus_integral h₂, ?_⟩
-    rw [Ideal.Quotient.eq, hI, mul_sub, ← mul_assoc, he, sub_self]
+    refine ⟨x, Subring.isIntegrallyClosedIn_iff.1 Q.plus_integral
+      ⟨.X * g, Polynomial.monic_X.mul hg, ?_⟩, rfl⟩
+    rw [Polynomial.eval₂_mul, Polynomial.eval₂_X, ← hx, mul_right_comm, hx, h₁, zero_mul]
   obtain ⟨A, i, hs, hk, hp, -⟩ := PerfectoidSiteComparison.exists_quotient Q I hc
     (fun h ↦ hne (by simpa using (hI 1).1 (h ▸ trivial))) hi
   refine ⟨A, i, he, ?_, hs, fun x hx ↦ (hI x).1 ((hk x).1 hx), fun x hx ↦ ?_⟩
