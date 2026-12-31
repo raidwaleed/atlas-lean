@@ -11,5 +11,6 @@ Multi-region Wilson–Cowan connectome equations, forward box invariance, single
 - [Absence of Turing instability under purely excitatory diffusive Wilson–Cowan coupling](wilson-cowan-excitatory-diffusive-no-turing-instability.md)
 - [Wilson–Cowan connectome with conduction delays](wilson-cowan-connectome-with-conduction-delays.md)
 - [Global solutions of the delayed Wilson–Cowan connectome stay in the unit box](delayed-wilson-cowan-box-invariance.md)
-- [Characteristic equation of the delayed Wilson–Cowan connectome at a uniform equilibrium](characteristic-equation-of-the-delayed-wilson-cowan-connectome.md)
+- [Linearization and characteristic determinant at a uniform delayed equilibrium](linearization-and-characteristic-determinant-at-a-uniform-delayed-equilibrium.md)
+- [Characteristic factors for a common conduction delay](characteristic-factors-for-a-common-conduction-delay.md)
 - [Delay-induced instability of an eigenmode of the Wilson–Cowan connectome](delay-induced-instability-of-a-wilson-cowan-mode.md)

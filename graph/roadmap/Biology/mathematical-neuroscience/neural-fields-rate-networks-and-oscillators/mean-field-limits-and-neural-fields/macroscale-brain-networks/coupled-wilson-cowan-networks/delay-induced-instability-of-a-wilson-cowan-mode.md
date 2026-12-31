@@ -8,7 +8,7 @@ $$
 
 With $T = a + d$, $D = ad - bc$ and $\beta = g\mu$, this is the factor for a real eigenvalue
 $\mu$ of the coupling matrix in
-[Characteristic equation of the delayed Wilson–Cowan connectome at a uniform equilibrium](characteristic-equation-of-the-delayed-wilson-cowan-connectome.md). Suppose
+[Characteristic factors for a common conduction delay](characteristic-factors-for-a-common-conduction-delay.md). Suppose
 that the mode is stable without delay: $T + \beta < 0$ and $D + \beta d > 0$, which says that both roots of
 $f_0$ have negative real part. Put
 
@@ -36,8 +36,8 @@ A good expansion adds pages for:
 
 ## Depends on
 
-- [Characteristic equation of the delayed Wilson–Cowan connectome at a uniform equilibrium](characteristic-equation-of-the-delayed-wilson-cowan-connectome.md), for the
-  meaning of the coefficients
+- [Linearization and characteristic determinant at a uniform delayed equilibrium](linearization-and-characteristic-determinant-at-a-uniform-delayed-equilibrium.md), for the meaning of the coefficients
+- [Characteristic factors for a common conduction delay](characteristic-factors-for-a-common-conduction-delay.md), for the factor associated with $\mu$
 
 ## Proof depends on
 
