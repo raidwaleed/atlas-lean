@@ -16,6 +16,7 @@ Multiplicative large sieve and Barban–Davenport–Halberstam mean-square bound
 - [Sifted sums up to the cube of the cutoff](sifted-sums-up-to-the-cube-of-the-cutoff.md)
 - [Products of two primes near the square root](products-of-two-primes-near-the-square-root.md)
 - [Sifted Liouville weights at the square-root cutoff](liouville-sifted-sums.md)
+- [Comparing bounded sieve weights at a reduced prime cutoff](sieve-weight-comparison-at-a-reduced-cutoff.md)
 - [Selberg's parity barrier for bounded sieve weights](selberg-sieve-weight-barrier.md)
 - [Goldston–Pintz–Yıldırım one-dimensional Selberg sieve weights](gpy-one-dimensional-sieve-weights.md)
 - [Goldston–Pintz–Yıldırım unconditional theorem on small gaps between primes](gpy-unconditional-small-prime-gaps.md)
