@@ -86,130 +86,34 @@ noncomputable def crraUtility (γ : ℝ) (x : ℝ) : ℝ :=
 aversion `a` at every wealth level. -/
 theorem absoluteRiskAversion_caraUtility {a : ℝ} (ha : 0 < a) (x : ℝ) :
     absoluteRiskAversion (caraUtility a) x = a := by
-  have hlin : ∀ y : ℝ, HasDerivAt (fun y : ℝ => a * y) a y := by
-    intro y
-    have h := (hasDerivAt_id' y).const_mul a
-    rwa [mul_one] at h
-  have h1 : ∀ y : ℝ, HasDerivAt (caraUtility a) (a * exp (-(a * y))) y := by
-    intro y
-    have h := (hlin y).neg.exp.neg
-    have hval : a * exp (-(a * y)) = -(exp (-(a * y)) * -a) := by ring
-    rw [hval]
-    exact h
-  have hderiv : deriv (caraUtility a) = fun y => a * exp (-(a * y)) := by
-    funext y
-    exact (h1 y).deriv
-  have h2 : HasDerivAt (fun y : ℝ => a * exp (-(a * y)))
-      (-(a ^ 2) * exp (-(a * x))) x := by
-    have h := ((hlin x).neg.exp).const_mul a
-    have hval : -(a ^ 2) * exp (-(a * x)) = a * (exp (-(a * x)) * -a) := by ring
-    rw [hval]
-    exact h
-  have hDx : deriv (caraUtility a) x = a * exp (-(a * x)) := (h1 x).deriv
-  have hD2x : deriv (deriv (caraUtility a)) x = -(a ^ 2) * exp (-(a * x)) := by
-    rw [hderiv]
-    exact h2.deriv
-  unfold absoluteRiskAversion
-  rw [hD2x, hDx]
-  by_cases ha : a = 0
-  · subst ha
-    simp
-  · have hE : exp (-(a * x)) ≠ 0 := ne_of_gt (exp_pos _)
-    have hmul : a * exp (-(a * x)) ≠ 0 := mul_ne_zero ha hE
-    field_simp
+  have h1 (y : ℝ) : HasDerivAt (caraUtility a) (a * exp (-(a * y))) y :=
+    ((hasDerivAt_const_mul a).fun_neg.exp.fun_neg).congr_deriv (by ring)
+  have h2 : HasDerivAt (fun y : ℝ => a * exp (-(a * y))) (-(a ^ 2) * exp (-(a * x))) x :=
+    ((hasDerivAt_const_mul a).fun_neg.exp.const_mul a).congr_deriv (by ring)
+  rw [absoluteRiskAversion, deriv_eq h1, h2.deriv]
+  field_simp
 
 /-- CRRA utility has constant relative risk aversion `γ` at every positive wealth level. -/
 theorem relativeRiskAversion_crraUtility (γ : ℝ) {x : ℝ} (hx : 0 < x) :
     relativeRiskAversion (crraUtility γ) x = γ := by
-  unfold relativeRiskAversion absoluteRiskAversion
-  by_cases hγ : γ = 1
-  · subst hγ
-    have hlog : crraUtility 1 = Real.log := by
-      funext y
-      simp [crraUtility]
-    rw [hlog]
-    have hD1x : deriv Real.log x = x⁻¹ := Real.deriv_log x
-    have hD2x : deriv (deriv Real.log) x = -((x ^ 2)⁻¹) := by
-      rw [Real.deriv_log', deriv_inv]
-    rw [hD1x, hD2x, neg_neg]
-    have hx0 : x ≠ 0 := ne_of_gt hx
-    have hi0 : x⁻¹ ≠ 0 := inv_ne_zero hx0
-    have hcancel : (x ^ 2)⁻¹ / x⁻¹ = x⁻¹ := by
-      rw [← inv_pow, pow_two]
-      exact mul_div_cancel_right₀ _ hi0
-    rw [hcancel, mul_inv_cancel₀ hx0]
-  · have h1γ : (1 : ℝ) - γ ≠ 0 := sub_ne_zero.mpr (Ne.symm hγ)
-    have hcrra : crraUtility γ = fun y : ℝ => y ^ (1 - γ) / (1 - γ) := by
-      funext y
-      simp [crraUtility, hγ]
-    rw [hcrra]
-    have hD1 : deriv (fun y : ℝ => y ^ (1 - γ) / (1 - γ)) = fun y => y ^ (-γ) := by
-      funext y
-      rw [deriv_div_const, Real.deriv_rpow_const]
-      have hpow2 : (1 - γ : ℝ) - 1 = -γ := by ring
-      rw [hpow2]
-      exact mul_div_cancel_left₀ _ h1γ
-    have hD1x : deriv (fun y : ℝ => y ^ (1 - γ) / (1 - γ)) x = x ^ (-γ) :=
-      congrFun hD1 x
-    have hD2x : deriv (deriv (fun y : ℝ => y ^ (1 - γ) / (1 - γ))) x
-        = -γ * x ^ ((-γ) - 1) := by
-      rw [hD1, Real.deriv_rpow_const]
-    rw [hD1x, hD2x]
-    have hx0 : x ≠ 0 := ne_of_gt hx
-    have hE : x ^ (-γ) ≠ 0 := ne_of_gt (Real.rpow_pos_of_pos hx _)
-    have hsplit : x ^ ((-γ) - 1 : ℝ) = x ^ (-γ) * x ^ (-1 : ℝ) := by
-      have harg : ((-γ) - 1 : ℝ) = (-γ) + (-1) := by ring
-      rw [harg, Real.rpow_add hx]
-    have hrw : x ^ (-1 : ℝ) = x⁻¹ := Real.rpow_neg_one x
-    rw [hsplit, hrw]
-    have hcancel : -(-γ * (x ^ (-γ) * x⁻¹)) / x ^ (-γ) = γ * x⁻¹ := by
-      have hring : -(-γ * (x ^ (-γ) * x⁻¹)) = γ * x⁻¹ * x ^ (-γ) := by ring
-      rw [hring]
-      exact mul_div_cancel_right₀ _ hE
-    rw [hcancel]
-    calc x * (γ * x⁻¹) = γ * (x * x⁻¹) := by ring
-      _ = γ * 1 := by rw [mul_inv_cancel₀ hx0]
-      _ = γ := mul_one γ
+  have hderiv : deriv (crraUtility γ) = fun y => y ^ (-γ) := by
+    funext y
+    unfold crraUtility
+    by_cases hγ : γ = 1
+    · simp only [hγ, ↓reduceIte, Real.deriv_log, Real.rpow_neg_one]
+    · simp only [ite_eq_right hγ]
+      rw [deriv_div_const, Real.deriv_rpow_const, sub_right_comm, sub_self, zero_sub]
+      exact mul_div_cancel_left₀ _ (sub_ne_zero.mpr (Ne.symm hγ))
+  have hpow : x ^ (-γ) ≠ 0 := (Real.rpow_pos_of_pos hx _).ne'
+  rw [relativeRiskAversion, absoluteRiskAversion, hderiv, Real.deriv_rpow_const,
+    Real.rpow_sub_one hx.ne']
+  field_simp
 
 section IntervalJensen
 
 open MeasureTheory Set
 
 variable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-
--- The mean of an integrable random variable with values in an interval lies in the interval.
-private theorem integral_mem_of_ordConnected {I : Set ℝ} (hI : I.OrdConnected) {X : Ω → ℝ}
-    (hX : Integrable X P) (hXI : ∀ ω, X ω ∈ I) : (∫ ω, X ω ∂P) ∈ I := by
-  set m := ∫ ω, X ω ∂P with hm
-  by_cases h1 : ∃ ω, X ω ≤ m
-  · by_cases h2 : ∃ ω, m ≤ X ω
-    · obtain ⟨a, ha⟩ := h1
-      obtain ⟨b, hb⟩ := h2
-      exact hI.out (hXI a) (hXI b) ⟨ha, hb⟩
-    · push Not at h2
-      exfalso
-      have hint : Integrable (fun ω => m - X ω) P := (integrable_const m).sub hX
-      have hpos : 0 < ∫ ω, (m - X ω) ∂P := by
-        rw [integral_pos_iff_support_of_nonneg (fun ω => (sub_pos.2 (h2 ω)).le) hint]
-        have hsupp : Function.support (fun ω => m - X ω) = univ := by
-          ext ω
-          simp [sub_eq_zero, (h2 ω).ne']
-        rw [hsupp]
-        simp
-      rw [integral_sub (integrable_const m) hX] at hpos
-      simp [← hm] at hpos
-  · push Not at h1
-    exfalso
-    have hint : Integrable (fun ω => X ω - m) P := hX.sub (integrable_const m)
-    have hpos : 0 < ∫ ω, (X ω - m) ∂P := by
-      rw [integral_pos_iff_support_of_nonneg (fun ω => (sub_pos.2 (h1 ω)).le) hint]
-      have hsupp : Function.support (fun ω => X ω - m) = univ := by
-        ext ω
-        simp [sub_eq_zero, (h1 ω).ne']
-      rw [hsupp]
-      simp
-    rw [integral_sub hX (integrable_const m)] at hpos
-    simp [← hm] at hpos
 
 -- An integrable random variable bounded below by its mean is almost surely equal to it.
 private theorem ae_eq_integral_of_integral_le {X : Ω → ℝ} (hX : Integrable X P)
@@ -294,10 +198,11 @@ theorem integral_mem_and_integral_comp_le {I : Set ℝ} (hI : I.OrdConnected) {u
     (hu : ConcaveOn ℝ I u) {X : Ω → ℝ} (hX : Integrable X P) (hXI : ∀ ω, X ω ∈ I)
     (huX : Integrable (fun ω => u (X ω)) P) :
     (∫ ω, X ω ∂P) ∈ I ∧ ∫ ω, u (X ω) ∂P ≤ u (∫ ω, X ω ∂P) := by
-  refine ⟨integral_mem_of_ordConnected P hI hX hXI, ?_⟩
   rcases ae_eq_integral_or_integral_mem_interior P hI hX hXI with h | h
-  · exact (integral_comp_of_ae_eq_const P h).le
-  · obtain ⟨d, hd⟩ := exists_supporting_line hu h
+  · obtain ⟨ω, hω⟩ := h.exists
+    exact ⟨Set.mem_of_eq_of_mem hω.symm (hXI ω), (integral_comp_of_ae_eq_const P h).le⟩
+  · refine ⟨interior_subset h, ?_⟩
+    obtain ⟨d, hd⟩ := exists_supporting_line hu h
     have hline : Integrable (fun ω => u (∫ ω, X ω ∂P) + d * (X ω - ∫ ω, X ω ∂P)) P :=
       (integrable_const _).add ((hX.sub (integrable_const _)).const_mul d)
     calc ∫ ω, u (X ω) ∂P
