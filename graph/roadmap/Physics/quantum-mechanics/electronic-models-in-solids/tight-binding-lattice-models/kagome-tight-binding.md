@@ -19,6 +19,11 @@ triangular lattice they span. The kagome lattice has the sites `Λ ∪ (Λ + a�
 The sum over the neighbours is written as a `tsum`; by the first clause it is a sum of four
 terms.
 
+## Proof sketch
+
+The basis displacements $a_1/2$, $-a_2/2$ and their difference $a_3/2$ (up to sign) all have length $\ell$, which gives
+the nearest-neighbour bonds.
+
 ## Context
 
 Research level. The sources write the model in second quantization; with each bond counted once it reads

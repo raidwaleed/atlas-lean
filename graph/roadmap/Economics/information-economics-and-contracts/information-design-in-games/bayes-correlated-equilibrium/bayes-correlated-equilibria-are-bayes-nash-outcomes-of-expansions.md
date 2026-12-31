@@ -18,6 +18,10 @@ $$
 
 **Theorem.** A decision rule $\sigma$ of $(G, S)$ is a Bayes correlated equilibrium of $(G, S)$ if and only if there are an expansion $S^*$ of $S$ and a Bayes Nash equilibrium of $(G, S^*)$ that induces $\sigma$.
 
+## Proof sketch
+
+Both directions are computations from the definitions. The source makes the recommended actions extra signals of a combined information structure, under which truthful play is a Bayes Nash equilibrium, and conversely sums the Bayes Nash conditions over the added signals to obtain obedience.
+
 ## Remarks
 
 The source's claims beyond the statement above. This is the incomplete-information analogue of Aumann's characterization of correlated equilibrium: the extra signals of the expansion can always be taken to be the recommended actions themselves.
