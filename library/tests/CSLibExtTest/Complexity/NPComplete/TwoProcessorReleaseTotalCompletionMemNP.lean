@@ -37,14 +37,16 @@ example : check ([(0, 0)], 1) [(0, 0, 0, 0)] = false := by decide
 example : check ([], 1) [] = true := by decide
 example : check ([], 0) [] = false := by decide
 
--- The raw verifier checks both decoders and requires one row per job.
-example : verify ([], []) = false := by decide
-example : verify (bitEncode (([(1, 0)], 1) : Input), [true]) = false := by decide
-example : verify (bitEncode (([(1, 0)], 1) : Input), []) = false := by decide
-example : verify (bitEncode (([(1, 0)], 1) : Input),
-    bitEncode ([(0, 1, 0, 1)] : List Row)) = true := by decide
+-- The checker requires one row per job.
+example : check ([(1, 0)], 1) [] = false := by decide
+example : check ([(1, 0)], 1) [(0, 1, 0, 1)] = true := by decide
+
+-- Failed decodes reject before the checker runs.
+example : (bitDecode (α := Input) []).elim false (fun i => check i []) = false := by decide
+example : (bitDecode (α := List Row) [true]).elim false (check ([(1, 0)], 1)) = false := by decide
 
 -- An empty job list with a noncanonical binary representation of the positive bound 2.
-example : verify ([false, false], []) = true := by decide
+example : (bitDecode (α := Input) [false, false]).elim false (fun i => check i []) = true := by
+  decide
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorReleaseTotalCompletion
