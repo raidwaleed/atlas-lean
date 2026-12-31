@@ -42,6 +42,6 @@ example : check (2, [(0, 1), (1, 0)], 1)
 example : check (3, [(0, 1), (1, 2), (2, 0)], 2)
     ([(0, 1), (1, 0), (0, 1)], [(0, [0, 1, 2])]) = false := by decide
 
-example : verify ([], []) = false := by decide
+example : pathwidthBipartiteDec [] = false := rfl
 
 end CSLibExtTest.Complexity.NPComplete.PathwidthBipartiteMemNP
