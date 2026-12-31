@@ -14,10 +14,6 @@ The page assumes that tile types are drawn from a fixed countable set $t_1, t_2,
 
 The source's claims beyond the statement above. The source asserts the undecidability of the problem without proof or citation (p. 37). The page reads the vertical condition as ranging over $i \le n$ and $j < m$, the vertically adjacent positions of the rectangle, where the source's bound is $i < m$; the source fixes no coding of instances, and the page adds the coding above.
 
-## Depends on
-
-None.
-
 ## Sources
 
 - C. Lutz and F. Wolter, "The data complexity of description logic ontologies", *Logical Methods in Computer Science* 13(4), Paper 7, pp. 1–46, 2017, doi:10.23638/LMCS-13(4:7)2017; read as [arXiv:1611.02453v3](https://arxiv.org/abs/1611.02453v3), the journal's typeset article with its page numbers: Section 7, p. 37 (the finite rectangle tiling problem).

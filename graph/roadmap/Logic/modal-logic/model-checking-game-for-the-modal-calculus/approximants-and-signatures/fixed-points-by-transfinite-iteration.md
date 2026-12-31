@@ -14,16 +14,6 @@ The source's claims beyond the statement above. Using infinitary disjunctions an
 
 The page adds the convention that, at a limit ordinal, the iterate from $\emptyset$ is the union of the earlier iterates from $\emptyset$, and the iterate from $S$ the intersection of the earlier iterates from $S$; the source speaks only of the rising chain of iterates with the least fixed point as its limit, and of the dual falling chain (§3.2, pp. 6–7).
 
-## Depends on
-
-- [Least fixed point of a monotone map](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
-- [Greatest fixed point of a monotone map](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/gfp.md)
-
-## Proof depends on
-
-- [The least fixed point of a monotone map on a complete lattice](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp.md)
-- [The greatest fixed point of a monotone map on a complete lattice](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-greatest-gfp.md)
-
 ## Sources
 
 - J. Bradfield and C. Stirling, "Modal mu-calculi", in P. Blackburn, J. van Benthem and F. Wolter (eds.), *Handbook of Modal Logic*, Studies in Logic and Practical Reasoning 3, Elsevier, 2007, Chapter 12, pp. 721–756, [doi:10.1016/S1570-2464(07)80015-2](https://doi.org/10.1016/S1570-2464%2807%2980015-2); read in the [authors' preprint](https://www.julianbradfield.org/Research/MLH-bradstir.pdf) of 15 November 2005, whose page numbers are used here: §3.2, pp. 6–7.

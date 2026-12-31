@@ -19,19 +19,6 @@ general not logically equivalent. The end-to-end consequence for a whole proof i
 For RAT: if $\tau$ satisfies $F$ but falsifies $C_j$, every resolvent on $p$ is satisfied by $\tau$, so each clause of $F$ containing $\bar p$ has
 another literal true under $\tau$, and flipping $p$ to true satisfies both $F$ and $C_j$.
 
-## Depends on
-
-- [Reverse unit propagation (RUP)](is-rup.md)
-- [Resolution asymmetric tautology on a pivot](is-rat.md)
-- [Logical equivalence of CNF formulas](logically-equivalent.md)
-- [Satisfiability equivalence of CNF formulas](sat-equivalent.md)
-
-## Proof depends on
-
-- [RUP in terms of conflict derivations](is-rup-iff-up-conflict.md)
-- [The LRAT RAT condition retaining the pivot](is-rat-iff-checker.md)
-- [Pivoted RAT in terms of resolvents](is-rat-iff-resolvent.md)
-
 ## Sources
 
 - L. Cruz-Filipe, M. J. H. Heule, W. A. Hunt Jr., M. Kaufmann and P. Schneider-Kamp, "Efficient certified RAT verification", *CADE 2017*, LNCS 10395, Springer, 2017, <http://www.cs.cmu.edu/~mheule/publications/lrat.pdf>: Section 2 (deletion steps preserve satisfiability), Section 3 (LRAT lines and hints, Figure 3) and Section 4 (algorithm check_RAT and the statement that an accepted proof preserves satisfiability).

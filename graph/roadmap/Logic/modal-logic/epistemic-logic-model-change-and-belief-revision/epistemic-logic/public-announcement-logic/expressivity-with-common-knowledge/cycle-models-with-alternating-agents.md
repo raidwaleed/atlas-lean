@@ -12,14 +12,6 @@ The atom $p$ is true at every world except $a_1$ and $a_{2n+1}$, and the atom $q
 
 The source's claims beyond the statement above. The source notes that in $C_n$ the relations $\xrightarrow{A}$ and $\xrightarrow{B}$ are equivalence relations, that $(\xrightarrow{A})^*$ coincides with $\xrightarrow{A}$, and that $(\xrightarrow{A} \cup \xrightarrow{B})^*$ relates every pair of points (p. 141). The source's figure draws no arrow from a point to itself (p. 111); the page adds that $R_A$ and $R_B$ relate each world to itself.
 
-## Depends on
-
-- [Epistemic models](../../model.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Baltag, L. S. Moss and S. Solecki, "Logics for Epistemic Actions: Completeness, Decidability, Expressivity", *Logics* 1(2):97–147, 2023, [doi:10.3390/logics1020006](https://doi.org/10.3390/logics1020006), which its authors intended as the journal version of their TARK 1998 paper; read in the publisher's open-access PDF as revised on 27 June 2023, whose result and page numbers are used: Section 3.2, pp. 111–112, the models $C_n$; Section 6.2.2, p. 141, their relations.

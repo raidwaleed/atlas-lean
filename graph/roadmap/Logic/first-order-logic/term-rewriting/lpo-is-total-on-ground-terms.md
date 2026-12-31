@@ -10,14 +10,6 @@ Proceed by strong induction on the total number of nodes $|s|+|t|$. Ground terms
 - Otherwise, for each $i$, $s_i \ne t$ and not $s_i \succ_{\mathrm{lpo}} t$, so the induction hypothesis for the pair $(s_i, t)$ gives $t \succ_{\mathrm{lpo}} s_i$. Symmetrically, $s \succ_{\mathrm{lpo}} t_j$ for every $j$. Because $\succ$ is total, $f \succ g$, $g \succ f$ or $f = g$. If $f \succ g$, then $s \succ_{\mathrm{lpo}} t$ by clause 2(b); if $g \succ f$, then $t \succ_{\mathrm{lpo}} s$ by clause 2(b).
 - If $f = g$, then $m = n$. If $s_i = t_i$ for all $i$, then $s = t$. Otherwise let $k$ be the first index with $s_k \ne t_k$. The induction hypothesis gives $s_k \succ_{\mathrm{lpo}} t_k$ or $t_k \succ_{\mathrm{lpo}} s_k$, so the argument lists are lexicographically ordered one way or the other, and clause 2(c) gives $s \succ_{\mathrm{lpo}} t$ or $t \succ_{\mathrm{lpo}} s$.
 
-## Depends on
-
-- [Lexicographic path ordering](lexicographic-path-ordering.md)
-
-## Proof depends on
-
-- [Well-founded induction, here on the sum of the two term sizes](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md)
-
 ## Sources
 
 - U. Waldmann, [*Automated Reasoning*](https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf), winter semester 2019/20, §4.5, Theorem 4.30, p. 120, and the induction on the sum of term sizes. The claim is comparability on ground terms, not on arbitrary open terms.

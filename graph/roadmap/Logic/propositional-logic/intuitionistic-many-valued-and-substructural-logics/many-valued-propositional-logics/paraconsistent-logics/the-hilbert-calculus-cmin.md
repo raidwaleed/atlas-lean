@@ -22,14 +22,6 @@ Carnielli and Marcos define $\mathrm{C_{min}}$ in §3.1 (pp. 47–48 of the copy
 
 The source's claims beyond the statement above. The deduction metatheorem holds for $\mathrm{C_{min}}$, since it holds for any calculus with (Min1) and (Min2) as theorems and modus ponens as its only rule (Theorem 3.1, p. 48); (Min1)–(Min8) axiomatize positive intuitionistic logic, and (Min9) is not derivable from the other ten schemas (Theorem 3.3, pp. 48–49).
 
-## Depends on
-
-- [PForm](../../../../proof-theory/soundness-of-the-propositional-sequent-calculus/pform.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - W. A. Carnielli and J. Marcos, "A taxonomy of C-systems", in W. A. Carnielli, M. E. Coniglio and I. M. L. D'Ottaviano (eds.), *Paraconsistency: The Logical Way to the Inconsistent* (Proceedings of the World Congress held in São Paulo), Marcel Dekker, 2002, doi:[10.1201/9780203910139-3](https://doi.org/10.1201/9780203910139-3); authors' copy [source text](https://www.math.tecnico.ulisboa.pt/~jmarcos/Thesis/10.pdf), reproduced as Chapter 1 of J. Marcos's doctoral thesis and paginated 15–108 there, §2, p. 31 (logics as consequence relations on a denumerable language), §3.1, pp. 47–49 (axioms (Min1)–(Min11), modus ponens and $\mathrm{C_{min}}$; Theorems 3.1 and 3.3).

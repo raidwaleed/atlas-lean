@@ -15,15 +15,6 @@ Write $(M, w) \sim_n (N, v)$ when II has a winning strategy in $\mathcal G_n((M,
 
 The source's claims beyond the statement above. The source does not say what happens when *II* has no reply, nor how play continues after the reply to a $\Diamond^*_{\mathcal B}$-move, for which it says only how the two points are chosen (pp. 139–140); the page adds both assumptions.
 
-## Depends on
-
-- [Epistemic models](../../model.md)
-- [One accessibility step by a group member](../../group-rel.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Baltag, L. S. Moss and S. Solecki, "Logics for Epistemic Actions: Completeness, Decidability, Expressivity", *Logics* 1(2):97–147, 2023, [doi:10.3390/logics1020006](https://doi.org/10.3390/logics1020006), which its authors intended as the journal version of their TARK 1998 paper; read in the publisher's open-access PDF as revised on 27 June 2023, whose result and page numbers are used: Section 2.1, pp. 100–101, the reachability relation; Section 6.2.1, pp. 139–140, the games.

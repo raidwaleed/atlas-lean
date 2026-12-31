@@ -8,14 +8,6 @@ The source takes $\varphi$ in positive normal form. It numbers the least-fixpoin
 
 The page adds the reading of the source's least-fixpoint variables, which are distinct in positive normal form, as the μ-binder occurrences of a formula of the [modal μ-calculus](../../modal-calculus/mu-formula.md) as defined here, whose variables are de Bruijn indices and whose only negations are negated atoms.
 
-## Depends on
-
-- [Formulas of the modal μ-calculus](../../modal-calculus/mu-formula.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. Bradfield and C. Stirling, "Modal mu-calculi", in P. Blackburn, J. van Benthem and F. Wolter (eds.), *Handbook of Modal Logic*, Studies in Logic and Practical Reasoning 3, Elsevier, 2007, Chapter 12, pp. 721–756, [doi:10.1016/S1570-2464(07)80015-2](https://doi.org/10.1016/S1570-2464%2807%2980015-2); read in the [authors' preprint](https://www.julianbradfield.org/Research/MLH-bradstir.pdf) of 15 November 2005, whose page numbers are used here: §3.6, p. 11, with positive normal form from §3.3, p. 8.

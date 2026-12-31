@@ -8,14 +8,6 @@ $$
 (f(x,y),f(x,y+1))\in V.
 $$
 
-## Depends on
-
-- [Grid tiling system](grid-tiling-system.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - I. Pratt-Hartmann and L. Tendera, "The fluted fragment with transitive relations", Annals of Pure and Applied Logic 173(1) (2022), article 103042, doi:10.1016/j.apal.2021.103042; arXiv:2006.11169v1, Section 4, opening definition of a tiling of the natural-number grid, p. 28.

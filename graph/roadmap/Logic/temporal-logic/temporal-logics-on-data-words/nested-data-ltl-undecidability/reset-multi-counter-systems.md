@@ -17,14 +17,6 @@ A *multi-counter system* (MCS) is an rMCS whose transition relation contains no 
 
 The *control-state reachability problem* for rMCS asks, given an rMCS $\mathcal M = (Q, C, \delta, Q_0)$ and a control state $q \in Q$, whether $\mathcal M$ has a finite run containing $q$. The *repeated control-state reachability problem* for rMCS asks, given $\mathcal M = (Q, C, \delta, Q_0)$ and $q \in Q$, whether $\mathcal M$ has an infinite run in which $\rho_{3k} = q$ for infinitely many $k \in \mathbb N$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - N. Decker, P. Habermehl, M. Leucker and D. Thoma, "Ordered Navigation on Multi-attributed Data Words", in *CONCUR 2014 - Concurrency Theory*, Lecture Notes in Computer Science 8704, Springer, 2014, pp. 497-511, doi:[10.1007/978-3-662-44584-6_34](https://doi.org/10.1007/978-3-662-44584-6_34) (not read; unverified); read as arXiv:1404.6064v1 (<https://arxiv.org/abs/1404.6064v1>, 25 pp.): Section 2 ("Multi-counter Systems", p. 5) and Section 5 (p. 12, control-state reachability and repeated control-state reachability in rMCS).
