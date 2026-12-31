@@ -1,28 +1,21 @@
 # Karr affine-equality abstract domain
 
-Karr's affine-equality domain abstracts sets of rational state vectors by affine subspaces of $\mathbb{Q}^n$, canonically represented by reduced row-echelon constraint matrices and linked to the concrete powerset by a Galois insertion.
+Let $K$ be a commutative monoid under addition, with a multiplication that distributes on both sides over addition and for which zero is absorbing on both sides. Multiplication need not be associative or have an identity. Let $n$ be a nonnegative integer.
 
-Let $\mathbb{K}$ be a field (primarily $\mathbb{K} = \mathbb{Q}$) and $n \in \mathbb{N}$. The *Karr affine-equality domain* $\mathrm{Aff}(\mathbb{K}^n)$ is the set of all affine subspaces of $\mathbb{K}^n$ together with the empty set $\bot = \emptyset$:
+The *Karr domain* $\mathrm{Aff}(K^n)$ is a family of subsets of $K^n$. It contains the empty set and precisely the following nonempty sets: the solution sets
 
 $$
-\mathrm{Aff}(\mathbb{K}^n) = \{\emptyset\} \cup \bigl\{\{x \in \mathbb{K}^n \mid A x = b\} \mid m \in \mathbb{N},\; A \in \mathbb{K}^{m \times n},\; b \in \mathbb{K}^m,\; \exists x,\; A x = b\bigr\},
+\{x\in K^n\mid Ax=b\},\qquad
+m\ge 0,\quad A\in K^{m\times n},\quad b\in K^m,
 $$
 
-ordered by set inclusion $\subseteq$, with top element $\top = \mathbb{K}^n$.
+where $m$ is an integer and the system has at least one solution. Here $(Ax)_i=\sum_{j=1}^n A_{ij}x_j$, with an empty sum equal to zero.
 
-Using [reduced row-echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md), each nonempty affine subspace $V \in \mathrm{Aff}(\mathbb{K}^n)$ of codimension $r \in \{0, \dots, n\}$ is represented by its canonical full-row-rank $r \times (n + 1)$ augmented matrix $[A \mid b]$ in reduced row-echelon form (with no pivot in the last column).
+## Remarks
 
-The domain is equipped with concretization $\gamma_{\mathrm{Aff}}(V) = V$, abstraction $\alpha_{\mathrm{Aff}}(S) = \mathrm{aff}(S)$ (the affine hull of $S \subseteq \mathbb{K}^n$, with $\mathrm{aff}(\emptyset) = \emptyset$) forming a [Galois insertion](../../static-analysis/sound-optimal-and-complete-abstractions/sound-optimal-and-complete-abstractions.md) onto the complete lattice $\mathrm{Aff}(\mathbb{K}^n)$, meet given by intersection $V_1 \cap V_2$ (row reduction of stacked equations, returning $\bot$ when an inconsistent row $[0 \cdots 0 \mid 1]$ arises), and join given by affine hull $V_1 \sqcup V_2 = \mathrm{aff}(V_1 \cup V_2)$.
+The following observations concern the inclusion order, not additional data in the definition. The empty set is bottom and the system with no equations gives the whole space as top. Even for $n=0$ these differ: the whole space contains the empty vector.
 
-## Depends on
-
-- [Sound, optimal and complete abstractions](../../static-analysis/sound-optimal-and-complete-abstractions/sound-optimal-and-complete-abstractions.md)
-- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
-
-## Proof depends on
-
-- [Sound, optimal and complete abstractions](../../static-analysis/sound-optimal-and-complete-abstractions/sound-optimal-and-complete-abstractions.md)
-- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
+Over a field, see the [affine subspace characterization](karr-domain-and-affine-subspaces.md), the [affine span insertion and lattice operations](affine-span-insertion-and-lattice-operations.md), and the [canonical augmented matrix](canonical-augmented-matrix-of-an-affine-subspace.md).
 
 ## Sources
 

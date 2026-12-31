@@ -10,7 +10,7 @@ where a bound is included exactly when it is finite.
 
 ## Depends on
 
-- [Strong closure is a normal form for octagons](strong-closure-is-a-normal-form-for-octagons.md)
+- [Strong closure for nonempty rational and real octagons](strong-closure-is-a-normal-form-for-octagons.md)
 - [Difference-bound matrices and octagons](difference-bound-matrices-and-octagons.md)
 
 ## Sources

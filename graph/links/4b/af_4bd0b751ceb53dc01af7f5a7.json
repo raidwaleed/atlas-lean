@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/numerical-abstract-domains/karr-domain-and-affine-subspaces.md"}], "id": "af_4bd0b751ceb53dc01af7f5a7", "object": [{"location": {"declaration": "Cslib.StaticAnalysis.karrDomain_eq_range_coe"}}]}

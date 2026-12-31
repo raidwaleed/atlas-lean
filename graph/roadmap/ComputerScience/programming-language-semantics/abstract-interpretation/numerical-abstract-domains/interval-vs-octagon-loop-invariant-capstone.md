@@ -41,7 +41,7 @@ Intersecting $N_1$ with the exit guard $x \ge 10$ ($m_{0 1} \le -20$) and closin
 
 - [Soundness of interval arithmetic and comparison guards](soundness-of-interval-arithmetic-and-guards.md)
 - [Tight closure is a normal form for integer octagons](tight-closure-for-integer-octagons.md)
-- [Strong closure is a normal form for octagons](../../static-analysis/sound-optimal-and-complete-abstractions/strong-closure-is-a-normal-form-for-octagons.md)
+- [Strong closure for nonempty rational and real octagons](../../static-analysis/sound-optimal-and-complete-abstractions/strong-closure-is-a-normal-form-for-octagons.md)
 - [Union and intersection of octagons](../../static-analysis/sound-optimal-and-complete-abstractions/union-and-intersection-of-octagons.md)
 - [Widening of octagons](../../static-analysis/sound-optimal-and-complete-abstractions/widening-of-octagons.md)
 - [Guarded widening iteration reaches a sound bound](../../static-analysis/widening-and-narrowing/upward.md)

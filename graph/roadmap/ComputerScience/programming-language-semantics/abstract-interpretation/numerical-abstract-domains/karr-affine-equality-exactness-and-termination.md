@@ -14,6 +14,8 @@ Müller-Olm and Seidl apply the analysis to arbitrary programs by disregarding t
 ## Depends on
 
 - [Karr affine-equality abstract domain](karr-affine-equality-abstract-domain.md)
+- [Karr's domain and affine subspaces over a field](karr-domain-and-affine-subspaces.md)
+- [Affine span and the lattice operations in Karr's domain](affine-span-insertion-and-lattice-operations.md)
 - [Sound and complete abstractions transfer least fixed points](../../static-analysis/sound-optimal-and-complete-abstractions/sound-and-complete-abstractions-transfer-least-fix.md)
 - [Kleene iteration reaches the least fixed point under the ascending chain condition](../../../../Order/fixed-points-domain-theory/lfp-eq-i-sup-iterate-of-well-founded-gt.md)
 

@@ -18,12 +18,12 @@ Define the *tight closure* $(m^+)^\diamond$ in $O(N^3)$ time by: (a) computing t
 ## Depends on
 
 - [Difference-bound matrices and octagons](../../static-analysis/sound-optimal-and-complete-abstractions/difference-bound-matrices-and-octagons.md)
-- [Strong closure is a normal form for octagons](../../static-analysis/sound-optimal-and-complete-abstractions/strong-closure-is-a-normal-form-for-octagons.md)
+- [Strong closure for nonempty rational and real octagons](../../static-analysis/sound-optimal-and-complete-abstractions/strong-closure-is-a-normal-form-for-octagons.md)
 - [Signed concretization of a difference-bound matrix](../octagon-domain.md)
 
 ## Proof depends on
 
-- [Strong closure is a normal form for octagons](../../static-analysis/sound-optimal-and-complete-abstractions/strong-closure-is-a-normal-form-for-octagons.md)
+- [Strong closure for nonempty rational and real octagons](../../static-analysis/sound-optimal-and-complete-abstractions/strong-closure-is-a-normal-form-for-octagons.md)
 - [Emptiness of octagons](../../static-analysis/sound-optimal-and-complete-abstractions/emptiness-of-octagons.md)
 - [Coherence of a signed difference-bound matrix](../is-coherent.md)
 

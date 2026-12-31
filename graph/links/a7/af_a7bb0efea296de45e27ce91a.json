@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/numerical-abstract-domains/descending-chain-of-integer-intervals.md"}], "id": "af_a7bb0efea296de45e27ce91a", "object": [{"location": {"declaration": "Cslib.AbstractInterpretation.IntervalLattice.strictAnti_abstraction_Ici"}}]}
