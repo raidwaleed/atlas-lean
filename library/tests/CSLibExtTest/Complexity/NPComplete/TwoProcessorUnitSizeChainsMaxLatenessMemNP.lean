@@ -16,25 +16,19 @@ example : twoProcessorUnitSizeChainsMaxLatenessDec ∈ Cslib.Complexity.NP :=
   twoProcessorUnitSizeChainsMaxLateness_mem_NP
 
 -- A negative due date and a positive bound: completion at 1 gives lateness exactly 2.
-example : accepts (([(1, 0, 1)], [], (2, 0)), ([0, 1], [0], [1], [2])) := by
-  simp [accepts, dates, slots, arcs, indices, start]
+example : check (([(1, 0, 1)], [], (2, 0)), [0]) = true := by decide
 
--- The index list cannot hide position 1 even if both list lengths are present.
-example : ¬ indices ([(1, 1, 0), (1, 1, 0)], [], (0, 0)) ([0, 2], [], [], []) := by
-  simp [indices]
+example : check (([(1, 0, 1)], [], (1, 0)), [0]) = false := by decide
+
+-- A missing start time cannot hide a task: it reads as zero, where the first task fills the slot.
+example : check (([(2, 1, 0), (2, 1, 0)], [], (0, 0)), [0]) = false := by decide
 
 -- Three size-one tasks cannot occupy a slot together.
-example : ¬ slots ([(1, 1, 0), (1, 1, 0), (1, 1, 0)], [], (0, 0))
-    ([0, 1, 2, 3], [0, 0, 0], [], []) := by
-  intro h
-  have := h 0 (by simp) (by decide) 1 (by simp) (by decide) rfl
-  exact (by decide : ¬ (0 = 2 ∨ 1 = 2))
-    (((this.resolve_left (by decide)).2) 2 (by simp) (by decide) rfl)
+example : slot [(1, 1, 0), (1, 1, 0), (1, 1, 0)] [0, 0, 0] 0 = false := by decide
 
 -- Repeated occurrences are rejected even though their endpoints and start times agree.
-example : ¬ arcs ([(1, 1, 0), (1, 2, 0)], [(0, 1), (0, 1)], (0, 0))
-    ([0, 1, 2], [0, 1], [], []) := by
-  intro h
-  exact Nat.zero_ne_one ((h 0 (by simp) (by decide)).2.2.2 1 (by simp) (by decide) (.inl rfl))
+example : arcs 2 [(0, 1), (0, 1)] [0, 1] = false := by decide
+
+example : arcs 2 [(0, 1)] [0, 1] = true := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitSizeChainsMaxLateness
