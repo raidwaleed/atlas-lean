@@ -14,19 +14,23 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. Law of comparative advantage with many goods
-2. Dornbusch–Fischer–Samuelson continuum of goods: borderline good and relative wage
-3. Eaton–Kortum model: trade shares and gravity from Fréchet productivities
-4. Heckscher–Ohlin theorem on the pattern of trade with two goods and two factors
-5. Rybczynski theorem
-6. Factor price equalization inside the cone of diversification
-7. Vanek's equations for the factor content of trade
-8. Gains from trade: free trade allows every consumer to be compensated
-9. Optimal tariff formula, and Metzler's paradox
+- Law of comparative advantage with many goods: [Deardorff general law of comparative advantage](trade-theory-and-policy-theorems/comparative-advantage-and-factor-trade/deardorff-law-of-comparative-advantage.md), on average, for an economy with one consumer
+- Dornbusch–Fischer–Samuelson continuum of goods: borderline good and relative wage: [Dornbusch-Fischer-Samuelson continuum Ricardian equilibrium](trade-theory-and-policy-theorems/comparative-advantage-and-factor-trade/dfs-continuum-ricardian-equilibrium.md)
+- Eaton–Kortum model: trade shares and gravity from Fréchet productivities: [Eaton-Kortum trade shares and source-independent price distribution](trade-theory-and-policy-theorems/heterogeneous-firms-gravity-and-policy/eaton-kortum-source-independent-prices.md), where the formula for the expenditure shares is the gravity relation, at given input costs
+- Heckscher–Ohlin theorem on the pattern of trade with two goods and two factors: [Heckscher–Ohlin trade theorem](heckscher-ohlin-model/heckscher-ohlin-trade-theorem.md), when both countries produce both goods, in autarky and with trade
+- Rybczynski theorem: [Rybczynski endowment-output theorem with magnification](trade-theory-and-policy-theorems/comparative-advantage-and-factor-trade/rybczynski-theorem.md)
+- Factor price equalization inside the cone of diversification: [Samuelson's factor price equalization theorem](heckscher-ohlin-model/samuelson-factor-price-equalization.md)
+- Vanek's equations for the factor content of trade: [Heckscher-Ohlin-Vanek factor-content theorem](trade-theory-and-policy-theorems/comparative-advantage-and-factor-trade/hov-factor-content-theorem.md), under factor price equalization and identical homothetic preferences
+- Gains from trade: free trade allows every consumer to be compensated: [Samuelson-Kemp gains from trade with lump-sum transfers](trade-theory-and-policy-theorems/comparative-advantage-and-factor-trade/samuelson-kemp-gains-from-trade.md), for a small economy at strictly positive world prices
+- Optimal tariff formula: [Optimal tariff equals the inverse foreign export supply elasticity](trade-theory-and-policy-theorems/heterogeneous-firms-gravity-and-policy/optimal-tariff-inverse-elasticity.md), for one imported good in partial equilibrium, at an interior optimum
 
-Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least this one is still missing:
+
+- Metzler's paradox
+
+Search the graph for it first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
 ## Related topics
 
