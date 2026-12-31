@@ -8,14 +8,6 @@ $$S_{\mathrm{LRX}} := \{X, L, R\} \subseteq S_n \setminus \{1\}$$
 
 generates $S_n$ (for $n = 2$, $L = R = X = (1\,2)$ so $|S_{\mathrm{LRX}}| = 1$; for $n \ge 3$, $|S_{\mathrm{LRX}}| = 3$). The *LRX Cayley graph* of $S_n$ is the connected undirected Cayley graph $\mathrm{Cay}(S_n, S_{\mathrm{LRX}})$.
 
-## Depends on
-
-- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. R. Jerrum, *The complexity of finding minimum-length generator sequences*, Theoret. Comput. Sci. 36 (1985), 265–289, Section 2, [DOI: 10.1016/0304-3975(85)90047-7](https://doi.org/10.1016/0304-3975(85)90047-7).

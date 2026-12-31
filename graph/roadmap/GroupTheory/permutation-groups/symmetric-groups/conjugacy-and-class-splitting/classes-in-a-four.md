@@ -6,19 +6,6 @@ $$
 12=1+3+4+4.
 $$
 
-## Depends on
-
-- [Alternating group on a finite set](../alternating-group.md)
-- [Conjugacy class](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md)
-- [Full cycle type of a permutation of a finite set, fixed points included](../permutation-cycle-type.md)
-- [Number of elements of a type, with ∞ for infinite types](../../../../SetTheory/finite-sets/group-order.md)
-
-## Proof depends on
-
-- [Order of a permutation centralizer](order-of-a-permutation-centralizer.md)
-- [Class size times centralizer order](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class-card-mul-centralizer-card.md)
-- [The centralizer of an even permutation inside the alternating group](centralizer-of-an-even-permutation.md)
-
 ## Related results
 
 - [When a symmetric-group class splits in the alternating group](when-a-symmetric-class-splits.md)

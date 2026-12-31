@@ -8,18 +8,6 @@ $$
 
 In particular, $s$ and $s'$ determine the same class in $H^2(Q,A)$. Neither section is required to be a homomorphism.
 
-## Depends on
-
-- [Group extension](../semidirect-products-and-split-extensions/group-extension.md)
-- [The quotient action on an abelian kernel](quotient-action.md)
-- [Cocycle](../finiteness-of-extensions-by-lattices/cocycle.md)
-- [Second cohomology as a quotient of two-cocycles](second-cohomology.md)
-
-## Proof depends on
-
-- [Apply mul inl](../finiteness-of-extensions-by-lattices/apply-mul-inl.md)
-- [Cocycle mul cocycle](../finiteness-of-extensions-by-lattices/cocycle-mul-cocycle.md)
-
 ## Sources
 
 - C. Löh, [*Group Cohomology*](https://loeh.app.uni-regensburg.de/teaching/grouphom_ss19/lecture_notes.pdf), summer semester 2019, §1.5.2, proof of Theorem 1.5.10, “Choosing a section” and “Changing the section”, pp. 34–35.

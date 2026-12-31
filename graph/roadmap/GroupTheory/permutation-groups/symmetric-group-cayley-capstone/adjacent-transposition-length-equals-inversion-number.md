@@ -6,16 +6,6 @@ Let $n \ge 2$ and let $S_{\mathrm{adj}} = \{s_1, \dots, s_{n-1}\} \subseteq S_n$
 
 $$\ell_{S_{\mathrm{adj}}}(\pi) = \mathrm{inv}(\pi).$$
 
-## Depends on
-
-- [Number of inversions of a permutation](../../../Combinatorics/permutations/permutation-statistics/classical-permutation-statistics/perm-inversion-count.md)
-- [Word distance of a finite subset of a group](../../../Geometry/geometric-group-theory/actions-and-coarse-geometry/hilbert-space-compression/word-dist.md)
-
-## Proof depends on
-
-- [Number of inversions of a permutation](../../../Combinatorics/permutations/permutation-statistics/classical-permutation-statistics/perm-inversion-count.md)
-- [Word distance of a finite subset of a group](../../../Geometry/geometric-group-theory/actions-and-coarse-geometry/hilbert-space-compression/word-dist.md)
-
 ## Sources
 
 - A. Björner and F. Brenti, *Combinatorics of Coxeter Groups*, Graduate Texts in Mathematics 231, Springer (2005), Proposition 1.5.2, [DOI: 10.1007/3-540-27596-7](https://doi.org/10.1007/3-540-27596-7).
