@@ -478,10 +478,6 @@ private lemma totallyReal (ρ : D →+* ℂ) (x : D) : ∃ r : ℝ,ρ x=(r:ℂ) 
   have rat (q : ℚ) : real ((ρ.comp b) (QuadraticAlgebra.C q)) := by
     refine ⟨(q:ℝ),?_⟩; change ((ρ.comp b).comp (algebraMap ℚ A)) q=(_:_); simp
   exact lift other ρ (lift plus (ρ.comp a) (lift 2 (ρ.comp b) rat rs) ru.1) ru.2 x
-private lemma charts {K : Type*} [Field K] [CharZero K]
-    (x : K) (nz : x ^ 2 + 2 ≠ 0) (inf : 1 + 2 * x ^ 2 ≠ 0) :
-    (x^2-2)/(x^2+2)+1=2*x^2/(x^2+2) ∧ (1-2*x^2)/(1+2*x^2)-1= -4*x^2/(1+2*x^2) := by
-      constructor <;> field_simp <;> ring
 /-- The real quartic radicals and independent sign of the imaginary generator. -/
 public def GroupAction := ∃ e : (DihedralGroup 4 × Multiplicative (ZMod 2)) ≃* (L ≃ₐ[ℚ] L),
   ∀ g,(∀ j,e g (sqRoots j)=sqRoots (perm g.1 j)) ∧ e g (gen 3)=imagRoots g.2.toAdd
