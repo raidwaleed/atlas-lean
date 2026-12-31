@@ -16,7 +16,15 @@ $$2^n \operatorname{Tr}(O_1 O_2)\, B(x, y) = \operatorname{Tr} O_1 \operatorname
 
 ## Remarks
 
-The homogeneous identity gives the usual one-variable substitution when $1 + 3z \ne 0$ (Shor and Laflamme, equation (6)).
+The source's claims beyond the statement above. The homogeneous identity gives the usual one-variable substitution when $1 + 3z \ne 0$ (Shor and Laflamme, equation (6)).
+
+With $A(z) = A(1, z) = \sum_{d=0}^n A_d z^d$ and $B(z) = B(1, z) = \sum_{d=0}^n B_d z^d$ the identity then reads (p. 1)
+
+$$B(z) = \frac{\operatorname{Tr} O_1 \operatorname{Tr} O_2}{2^n \operatorname{Tr}(O_1 O_2)}\, (1 + 3z)^n\, A\Big( \frac{1 - z}{1 + 3z} \Big).$$
+
+Shor and Laflamme note that this is the form of the [MacWilliams identities](../../../InformationTheory/error-correcting-codes/macwilliams-identity.md) for codes over $\mathrm{GF}(4)$ (p. 2).
+
+If $O_1 = O_2$ is the projector onto a nonzero code, then $0 \le A_d \le B_d$ for every $d$ by the Cauchy–Schwarz inequality (p. 2). Shor and Laflamme use this with linear programming to rule out codes (p. 1). No degenerate five-qubit code encodes one qubit and corrects an arbitrary error on one qubit, so the [perfect five-qubit code](../small-stabilizer-codes/five-qubit-code-is-perfect.md) is the best possible in this respect. No nine-qubit code encodes one qubit and corrects an arbitrary error on two qubits.
 
 ## Related topics
 

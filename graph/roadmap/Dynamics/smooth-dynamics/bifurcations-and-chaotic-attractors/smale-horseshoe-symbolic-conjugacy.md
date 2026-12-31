@@ -9,7 +9,9 @@ Let $F$ be an [affine Smale horseshoe map](smale-horseshoe-map.md) on $S = [0, 1
 
 ## Remarks
 
-The source's claims beyond the statement above. The coding by the two-shift, as Smale and Shub describe it for the horseshoe on the disc (opening section), makes the periodic points dense in $\Lambda$ and gives $F^n$ exactly $2^n$ fixed points in $\Lambda$ for every $n \ge 1$. These are points, not orbits of least period $n$: for $n = 2$ there is just one orbit of least period two. Topological entropy is an invariant of conjugacy, and that of the full shift on $r$ symbols is $\log r$ (Marcus and Williams, section "Invariants of conjugacy and variants of the conjugacy problem"), so $F|_\Lambda$ has entropy $\log 2$.
+The source's claims beyond the statement above. The coding by the two-shift, as Smale and Shub describe it for the horseshoe on the disc (opening section), makes the periodic points dense in $\Lambda$ and gives $F^n$ exactly $2^n$ fixed points in $\Lambda$ for every $n \ge 1$. These are points, not orbits of least period $n$: for $n = 2$ there is just one orbit of least period two. Topological entropy is an invariant of conjugacy, and that of the full shift on $r$ symbols is $\log r$ because the shift has $r^N$ blocks of length $N$ (Marcus and Williams, section "Invariants of conjugacy and variants of the conjugacy problem"), so $F|_\Lambda$ has entropy $\log 2$.
+
+For the horseshoe on the disc, Smale and Shub make the coding explicit (opening section). Write $f$ for their map, $B$ and $D$ for its two rectangles and $\Lambda_f$ for its invariant set. For every sequence $a \in \{0, 1\}^{\mathbb{Z}}$ there is exactly one point $h(a) \in \Lambda_f$ such that, for all $n \in \mathbb{Z}$, $f^n(h(a))$ lies in $B$ if $a_n = 1$ and in $D$ if $a_n = 0$. The map $h$ is a homeomorphism from $\{0, 1\}^{\mathbb{Z}}$ onto $\Lambda_f$ and satisfies $f \circ h = h \circ \sigma$, so every dynamical property of the shift holds equally for $f$ on $\Lambda_f$.
 
 ## Sources
 

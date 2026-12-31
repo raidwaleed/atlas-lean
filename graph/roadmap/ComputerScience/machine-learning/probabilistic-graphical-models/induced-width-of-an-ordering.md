@@ -12,6 +12,8 @@ The source's claims beyond the statement above.
 
 For a nonempty graph, minimising the induced width over vertex orders gives the tree-width when the width of a decomposition is its largest bag size minus one. Using the largest bag size instead increases the value by one (Sections 2.1, p. 46, and 4.2, p. 60).
 
+The minimum of $w^*(d)$ over all orderings $d$ is called the induced width $w^*$ of the graph (Section 2.1, p. 46). For a nonempty graph, the induced graph of a single ordering $d$ also gives a tree decomposition of $H$ whose width, the largest bag size minus one, is $w^*(d)$ (Section 4.2, p. 60). Explicitly, the bag of a vertex $v$ consists of $v$ and its neighbours in $H_d$ that precede it; this bag is joined to that of the latest of these neighbours, if there is one, and the bags of the vertices without such a neighbour are connected as a tree.
+
 ## Related topics
 
 - [Tree-width](../../../GraphTheory/planar-graphs-and-minors/tree-width/README.md)
