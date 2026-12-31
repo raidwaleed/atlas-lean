@@ -16,17 +16,9 @@ $$
 \widehat H^2=\frac{B-W}{B+(n_0-1)W}.
 $$
 
-With equal group sizes $n_i=n$, use $n_0=n$. A negative estimate when $B<W$ is not a negative population variance. If all measurements are identical, both mean squares are zero and the estimate is undefined, not evidence that $H^2=0$.
+Equivalently, $\widehat H^2=\hat\sigma_g^2/(\hat\sigma_g^2+\hat\sigma_e^2)$, the intraclass correlation of the ANOVA estimates $\hat\sigma_g^2=(B-W)/n_0$ and $\hat\sigma_e^2=W$ of the genotype and residual variance components. With equal group sizes $n_i=n$, use $n_0=n$. A negative estimate when $B<W$ is not a negative population variance. If all measurements are identical, both mean squares are zero and the estimate is undefined, not evidence that $H^2=0$.
 
-## Depends on
-
-- [Intraclass correlation](../../../Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/icc.md), restricted to positive total variance for the population interpretation.
-- [Between-group sum of squares](../../../Probability/linear-models-multivariate/cochran-s-theorem/analysis-of-variance/sum-sq-between.md).
-- [Within-group sum of squares](../../../Probability/linear-models-multivariate/cochran-s-theorem/analysis-of-variance/sum-sq-within.md).
-
-## Proof depends on
-
-None. The statistic is defined from the observed means and group sizes; this definition makes no claim of unbiasedness or consistency for their ratio.
+The statistic is defined from the observed means and group sizes; this definition makes no claim of unbiasedness or consistency for their ratio.
 
 ## Sources
 
