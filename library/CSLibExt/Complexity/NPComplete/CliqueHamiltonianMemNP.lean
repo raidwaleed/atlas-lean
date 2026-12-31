@@ -9,28 +9,28 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.CliqueHamiltonianDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.HamiltonianCycle
 
 /-!
 # CLIQUE on Hamiltonian graphs belongs to NP
 
-The verifier checks a cyclic listing of all `n` vertices and a list of `K` clique vertices.
-It requires canonical binary codes in these two lists so that counting equal frames detects
-repeated vertices. The input has no such extra restriction: edge comparisons use decoded values.
-A third part certifies that the edge list is well formed by exhibiting an `n`-colouring.
+The verifier checks the decoded edge list for out-of-range endpoints, loops and repeated
+edges in either orientation. It checks `n ≥ 3`, `K > 0`, a cyclic listing of all `n` vertices
+and a list of `K` distinct vertices forming a clique. The list checks run on canonical
+encodings of the decoded values.
 
-Although `n` is binary, every vertex of a Hamiltonian graph with `n ≥ 3` occurs among the edge
-endpoints. Thus the two vertex lists have length at most twice the number of edges.
+Every vertex of a Hamiltonian graph with `n ≥ 3` occurs among the edge endpoints. Even with
+binary `n`, a yes-instance with canonical encoding of length `m` has an accepted pair of
+lists of encoded length at most `24 * (m + 1) ^ 2`.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.CliqueHamiltonian
@@ -40,7 +40,6 @@ open GraphColoring (GraphColoringInstance Graph)
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan FrameCount
 open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
 private abbrev Bits := List Bool
 
@@ -78,6 +77,10 @@ private def vertices (N D W : Bits) : Bool :=
 private def code {n : ℕ} (v : Fin n) : Bits := encodeNat v.val
 
 private def listing {n : ℕ} (l : List (Fin n)) : Bits := ((l.map code).map delimit).flatten
+
+private theorem listing_eq {n : ℕ} (l : List (Fin n)) : listing l = bitEncode (l.map Fin.val) := by
+  change _ = (((l.map Fin.val).map encodeNat).map delimit).flatten
+  simp [listing, code, Function.comp_def]
 
 private theorem vertices_iff {N D W : Bits} {n d : ℕ} (hn : decodeNat N = n)
     (hd : decodeNat D = d) : vertices N D W = true ↔
@@ -197,65 +200,50 @@ public theorem cliqueCertificate_iff {i : GraphColoringInstance} {N E K : List B
     (S : List Bool) : cliqueCertificate N E K S = true ↔
       ∃ l : List (Fin i.1), S = bitEncode (l.map Fin.val) ∧ l.Nodup ∧ l.length = i.2.2 ∧
         (Graph i).IsClique (l.toFinset : Set (Fin i.1)) := by
-  have hl (l : List (Fin i.1)) : listing l = bitEncode (l.map Fin.val) := by
-    change _ = (((l.map Fin.val).map encodeNat).map delimit).flatten
-    simp [listing, code, Function.comp_def]
   rw [cliqueCertificate, Bool.and_eq_true, vertices_iff hn hk]
   constructor
   · rintro ⟨⟨l, rfl, hd, hlen⟩, hc⟩
-    exact ⟨l, hl l, hd, hlen, (clique_iff (i := i) he l).mp hc⟩
+    exact ⟨l, listing_eq l, hd, hlen, (clique_iff (i := i) he l).mp hc⟩
   · rintro ⟨l, rfl, hd, hlen, hc⟩
-    rw [← hl]
+    rw [← listing_eq]
     exact ⟨⟨l, rfl, hd, hlen⟩, (clique_iff (i := i) he l).mpr hc⟩
 
-/-! ### The verifier on bit strings -/
+/-! ### The verifier on decoded instances and pairs of vertex lists -/
 
--- The certificate consists of colour pairs C and the two vertex lists W and S.
-private def check (N E K C W S : Bits) : Bool :=
-  GraphColoring.Verification.gcCheck (delimit N ++ (delimit E ++ N)) C &&
-    decide (decodeNat (encodeNat 2) < decodeNat N) && decide (decodeNat [] < decodeNat K) &&
-    vertices N N W && tour E W && vertices N K S && clique E S
+private def check (z : GraphColoringInstance × List ℕ × List ℕ) : Bool :=
+  let i := z.1
+  let es := i.2.1
+  decide (es.dedup = es) &&
+    (es.all fun e => decide (e.1 < i.1) && decide (e.2 < i.1) &&
+      !decide (e.1 = e.2) && !decide ((e.2, e.1) ∈ es)) &&
+    decide (2 < i.1) && decide (0 < i.2.2) &&
+    (vertices (encodeNat i.1) (encodeNat i.1) (bitEncode z.2.1) &&
+      tour (bitEncode es) (bitEncode z.2.1) &&
+      cliqueCertificate (encodeNat i.1) (bitEncode es) (encodeNat i.2.2) (bitEncode z.2.2))
 
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := GraphColoringInstance) q.1).isSome &&
-    check (firstFrame q.1) (firstFrame (afterFrame q.1)) (afterFrame (afterFrame q.1))
-      (firstFrame q.2) (firstFrame (afterFrame q.2)) (afterFrame (afterFrame q.2))
-
-private theorem check_iff {i : GraphColoringInstance} {x : Bits} (hx : bitDecode x = some i)
-    (C W S : Bits) :
-    check (firstFrame x) (firstFrame (afterFrame x)) (afterFrame (afterFrame x)) C W S = true ↔
-      (∃ cs, bitDecode C = some cs ∧ GraphColoring.Verification.ok i.1 i.1 i.2.1 cs = true) ∧
+private theorem check_iff (i : GraphColoringInstance) (w s : List ℕ) :
+    check (i, w, s) = true ↔
+      i.2.1.Nodup ∧ (∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
       3 ≤ i.1 ∧ 0 < i.2.2 ∧
-      (∃ l : List (Fin i.1), W = listing l ∧ l.Nodup ∧ l.length = i.1) ∧
-      tour (firstFrame (afterFrame x)) W = true ∧
-      (∃ l : List (Fin i.1), S = listing l ∧ l.Nodup ∧ l.length = i.2.2) ∧
-      clique (firstFrame (afterFrame x)) S = true := by
-  obtain ⟨hn, hr⟩ := decode_pair_fields hx
-  obtain ⟨he, hk⟩ := decode_pair_fields hr
-  have hgc : bitDecode (α := GraphColoringInstance)
-      (delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ firstFrame x)) =
-      some (i.1, i.2.1, i.1) := by
-    simp only [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-      undelimit_delimit, Option.bind_some, hn, he, Option.map_some]
-  simp only [check, Bool.and_eq_true, decide_eq_true_eq, decode_encodeNat, Option.some.inj hn,
-    Option.some.inj hk, vertices_iff (Option.some.inj hn) (Option.some.inj hn),
-    vertices_iff (Option.some.inj hn) (Option.some.inj hk), and_assoc,
-    GraphColoring.Verification.gcCheck, hgc]
-  cases bitDecode (α := List (ℕ × ℕ)) C <;>
-    simp [show decodeNat [] = 0 from rfl, Nat.lt_iff_add_one_le]
+      (∃ l : List (Fin i.1), bitEncode w = listing l ∧ l.Nodup ∧ l.length = i.1) ∧
+      tour (bitEncode i.2.1) (bitEncode w) = true ∧
+      ∃ l : List (Fin i.1), bitEncode s = bitEncode (l.map Fin.val) ∧ l.Nodup ∧ l.length = i.2.2 ∧
+        (Graph i).IsClique (l.toFinset : Set (Fin i.1)) := by
+  have hn := decode_encodeNat i.1
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.dedup_eq_self, List.all_eq_true,
+    Bool.not_eq_true', decide_eq_false_iff_not, and_assoc, vertices_iff hn hn,
+    cliqueCertificate_iff (i := i) hn (bitDecode_bitEncode _) (decode_encodeNat _)]
+  rfl
 
-private theorem sound {i : GraphColoringInstance} {x w : Bits} (hx : bitDecode x = some i)
-    (hv : verify (x, w) = true) : WellFormed i ∧ CliqueHamiltonianFeasible i := by
-  obtain ⟨⟨cs, -, hc⟩, hn, hk, ⟨W, hw, hnd, hl⟩, ht, ⟨S, hs, hsd, hsl⟩, hcl⟩ :=
-    (check_iff hx _ _ _).mp (Bool.and_eq_true_iff.mp hv).2
-  have he := (decode_pair_fields (decode_pair_fields hx).2).1
+private theorem sound (i : GraphColoringInstance) (c : List ℕ × List ℕ)
+    (hv : check (i, c) = true) : WellFormed i ∧ CliqueHamiltonianFeasible i := by
+  obtain ⟨hd, he, hn, hk, ⟨W, hw, hnd, hl⟩, ht, S, -, hsd, hsl, hcl⟩ :=
+    (check_iff i c.1 c.2).mp hv
   rw [hw] at ht
-  rw [hs, clique_iff (i := i) he] at hcl
   have hcard : S.toFinset.card = i.2.2 := (List.toFinset_card_of_nodup hsd).trans hsl
   have hkn := Finset.card_le_univ S.toFinset
   rw [hcard, Fintype.card_fin] at hkn
-  refine ⟨⟨(GraphColoring.Verification.sound hc).1, hk, hkn, hn, ?_⟩,
-    S.toFinset, hcard.ge, hcl⟩
+  refine ⟨⟨⟨hd, he⟩, hk, hkn, hn, ?_⟩, S.toFinset, hcard.ge, hcl⟩
   cases W with
   | nil => simp at hl; omega
   | cons a l =>
@@ -264,7 +252,7 @@ private theorem sound {i : GraphColoringInstance} {x w : Bits} (hx : bitDecode x
     have hu : (l ++ [a]).toFinset = Finset.univ := Finset.eq_univ_of_card _ (by
       rw [List.toFinset_card_of_nodup hd, hp.length_eq, hl, Fintype.card_fin])
     refine SimpleGraph.IsHamiltonian.of_cyclic_list _ (a :: l ++ [a]) (by simp) ?_
-      ((tour_iff (i := i) he a l).mp ht) hd ?_ ?_
+      ((tour_iff (i := i) (bitDecode_bitEncode _) a l).mp ht) hd ?_ ?_
     · rw [List.getLast_append_singleton]; rfl
     · intro v
       exact List.mem_toFinset.mp (hu.symm ▸ Finset.mem_univ v)
@@ -289,48 +277,23 @@ private theorem vertices_le_endpoints {i : GraphColoringInstance} (hw : WellForm
   have h := (Finset.card_le_card hsub).trans (List.toFinset_card_le _)
   simpa [ends, List.length_flatMap, Nat.mul_comm] using h
 
-private theorem listing_bound {n : ℕ} (l : List (Fin n)) (hl : l.length ≤ n) :
-    (listing l).length ≤ n * (2 * n + 1) := by
-  have b := bounded_nat_list_encode_length_le (l.map Fin.val) n (by simpa using hl)
-    (by simp)
-  simpa only [listing, code, List.map_map, Function.comp_def,
-    show bitEncode (l.map Fin.val) = (((l.map Fin.val).map encodeNat).map delimit).flatten
-      from rfl] using b
-
-private theorem complete {i : GraphColoringInstance} {x : Bits} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : CliqueHamiltonianFeasible i) :
-    ∃ w : Bits, w.length ≤ 64 * (x.length + 1) ^ 2 ∧ verify (x, w) = true := by
+private theorem complete (i : GraphColoringInstance) (hw : WellFormed i)
+    (hf : CliqueHamiltonianFeasible i) :
+    ∃ c, check (i, c) = true ∧ (bitEncode c).length ≤ 24 * ((bitEncode i).length + 1) ^ 2 := by
   classical
   have hsize := vertices_le_endpoints hw
-  obtain ⟨hg, hk, hkn, hn, hh⟩ := hw
+  obtain ⟨⟨hd, he⟩, hk, hkn, hn, hh⟩ := hw
   obtain ⟨a, p, hp⟩ := hh (by rw [Fintype.card_fin]; omega)
   let W := p.dropLast.support
   have hwl : W.length = i.1 := hp.isHamiltonian_dropLast.length_support.trans (Fintype.card_fin _)
   obtain ⟨T, hT, hcl⟩ := hf
   obtain ⟨S, hs, hsl⟩ := Finset.exists_subset_card_eq hT
-  have hcol : GraphColoring.GraphColoringFeasible (i.1, i.2.1, i.1) := by
-    simpa [GraphColoring.GraphColoringFeasible, Graph] using (Graph i).colorable_of_fintype
-  obtain ⟨cs, hc, hlen, hb⟩ := GraphColoring.Verification.complete (K := i.1)
-    (n := i.1) (es := i.2.1) hg hcol
-  refine ⟨delimit (bitEncode cs) ++ (delimit (listing W) ++ listing S.toList), ?_, ?_⟩
-  · have h₁ := GraphColoring.Verification.witness_length_le cs (2 * i.2.1.length) hb
-    rw [hlen] at h₁
-    have h₂ := listing_bound W hwl.le
-    have h₃ := listing_bound S.toList (by rw [Finset.length_toList, hsl]; exact hkn)
-    have hm : i.2.1.length ≤ x.length := decoded_middle_list_length_le hx
-    have hnx : i.1 ≤ 2 * x.length := hsize.trans (Nat.mul_le_mul_left _ hm)
-    simp only [List.length_append, length_delimit]
-    have h₄ : i.1 * (2 * i.1 + 1) ≤ 10 * (x.length + 1) ^ 2 := by nlinarith
-    have h₅ : i.2.1.length * (6 * (2 * i.2.1.length) + 3) ≤ 15 * (x.length + 1) ^ 2 := by
-      nlinarith
-    nlinarith
-  · simp only [verify, hx, Option.isSome_some, Bool.true_and, firstFrame_delimit,
-      afterFrame_delimit]
-    have he := (decode_pair_fields (decode_pair_fields hx).2).1
-    refine (check_iff hx _ _ _).mpr ⟨⟨cs, bitDecode_bitEncode _, hc⟩, hn, hk,
-      ⟨W, rfl, hp.isHamiltonian_dropLast.isPath.support_nodup, hwl⟩, ?_,
-      ⟨S.toList, rfl, S.nodup_toList, S.length_toList.trans hsl⟩, ?_⟩
-    · have hwc : (W ++ [a]).IsChain (Graph i).Adj := by
+  refine ⟨(W.map Fin.val, S.toList.map Fin.val), ?_, ?_⟩
+  · refine (check_iff i _ _).mpr ⟨hd, he, hn, hk,
+      ⟨W, (listing_eq W).symm, hp.isHamiltonian_dropLast.isPath.support_nodup, hwl⟩, ?_,
+      S.toList, rfl, S.nodup_toList, S.length_toList.trans hsl, ?_⟩
+    · rw [← listing_eq]
+      have hwc : (W ++ [a]).IsChain (Graph i).Adj := by
         rw [SimpleGraph.Walk.support_dropLast_concat hp.not_nil]
         exact p.isChain_adj_support
       have ha : W.head? = some a := by
@@ -340,16 +303,25 @@ private theorem complete {i : GraphColoringInstance} {x : Bits} (hx : bitDecode 
       | nil => simp at ha
       | cons b l =>
         simp only [List.head?_cons, Option.some.injEq] at ha
-        exact (tour_iff (i := i) he b l).mpr (ha.symm ▸ hwc)
-    · rw [clique_iff (i := i) he, Finset.toList_toFinset]
+        exact (tour_iff (i := i) (bitDecode_bitEncode _) b l).mpr (ha.symm ▸ hwc)
+    · rw [Finset.toList_toFinset]
       exact fun _ hu _ hv hne => hcl (hs hu) (hs hv) hne
+  · have hm : i.2.1.length ≤ (bitEncode i).length :=
+      decoded_middle_list_length_le (bitDecode_bitEncode i)
+    have hnx := hsize.trans (Nat.mul_le_mul_left 2 hm)
+    have hW := bounded_nat_list_encode_length_le (W.map Fin.val) i.1 (by simp [hwl]) (by simp)
+    have hS := bounded_nat_list_encode_length_le (S.toList.map Fin.val) i.1
+      (by simpa [hsl] using hkn) (by simp)
+    rw [PolyRaw.encode_pair, List.length_append, length_delimit]
+    nlinarith [Nat.mul_self_le_mul_self hnx]
 
 /-! ### Polynomial time -/
 
 private theorem polyVertices {N D W : Bits → Bits} (hn : IsPolyTime N) (hd : IsPolyTime D)
     (hw : IsPolyTime W) : IsPolyTime fun s => vertices (N s) (D s) (W s) := by
   have hc : IsPolyTime canonical := (polyScan (fun _ b => (b, [])) badEnd true).comp polyIsEmpty
-  have hcount := (polyPair hw (polyConst [true, true])).comp (isPolyTime_countCheck false)
+  have hcount := (polyPair hw (PolyRaw.const [true, true]).isPolyTime).comp
+    (isPolyTime_countCheck false)
   have hentry : IsPolyTime (fun s => canonical (afterFrame s) &&
       decide (decodeNat (afterFrame s) < decodeNat (firstFrame s))) :=
     combine Bool.and (polyAfterFrame.comp hc) (polyNatLt polyAfterFrame polyFirstFrame)
@@ -385,51 +357,42 @@ public theorem polyCliqueCertificate {N E K S : List Bool → List Bool} (hn : I
     IsPolyTime fun s => cliqueCertificate (N s) (E s) (K s) (S s) :=
   combine Bool.and (polyVertices hn hk hs) (polyClique he hs)
 
-private theorem polyCheck {N E K C W S : Bits → Bits} (hn : IsPolyTime N) (he : IsPolyTime E)
-    (hk : IsPolyTime K) (hc : IsPolyTime C) (hw : IsPolyTime W) (hs : IsPolyTime S) :
-    IsPolyTime fun s => check (N s) (E s) (K s) (C s) (W s) (S s) := by
+private theorem polyCheck : PolyRaw check := by
+  unfold check
+  apply PolyRaw.and_comp
+  · fun_prop
+  -- On canonical encodings, the projections give exactly the fields used by the list checks.
   have f := polyFirstFrame
   have g := polyAfterFrame
-  have hgc := (polyPair (polyPack hn (polyPack he hn)) hc).comp
-    GraphColoring.Verification.isPolyTime_gcCheck
-  have ht : IsPolyTime fun s => tour (E s) (W s) :=
-    polyAll2 (P := edge) (polyEdge f (g.comp f) (g.comp g)) he hw
-      (polyAppend (hw.comp g) ((hw.comp f).comp polyDelimit))
-  have hcl := polyClique he hs
-  have hb := combine Bool.and (combine Bool.and hgc (polyNatLt (polyConst (encodeNat 2)) hn))
-    (polyNatLt (polyConst []) hk)
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and hb
-    (polyVertices hn hn hw)) ht) (polyVertices hn hk hs)) hcl
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have hx := f.comp hu
-  have hw := g.comp hu
-  have hi : PolyDecodable GraphColoringInstance := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-      polyDecodable_nat)) polyDecodable_nat)
-  have h := combine Bool.and (hi _ hx) (polyCheck (hx.comp f) ((hx.comp g).comp f)
-    ((hx.comp g).comp g) (hw.comp f) ((hw.comp g).comp f) ((hw.comp g).comp g))
-  refine polyFromRaw h ?_
-  rintro ⟨x, w⟩
-  simp only [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl,
-    Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode, verify]
+  have hn := f.comp f
+  have he := (f.comp g).comp f
+  have hk := (f.comp g).comp g
+  have hw := g.comp f
+  have hs := g.comp g
+  have ht := polyAll2 (P := edge) (polyEdge f (g.comp f) (g.comp g)) he hw
+    (polyAppend (hw.comp g) ((hw.comp f).comp polyDelimit))
+  refine ⟨_, polyBit (combine Bool.and (combine Bool.and (polyVertices hn hn hw) ht)
+    (polyCliqueCertificate hn he hk hs)), fun z => ?_⟩
+  simp only [PolyRaw.encode_prod, PolyRaw.encode_nat, PolyRaw.encode_bool, Function.comp_apply,
+    firstFrame_delimit, afterFrame_delimit, tour]
 
 /-- **CLIQUE on Hamiltonian graphs belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem cliqueHamiltonian_mem_NP :
     cliqueHamiltonianDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 64 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := GraphColoringInstance) x with
-  | none => simp [cliqueHamiltonianDec, hx, verify]
-  | some i =>
-    simp only [cliqueHamiltonianDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      simpa using complete hx hw hf
-    · rintro ⟨w, -, hv⟩
-      exact sound hx hv
+  have hc := polyCanonical_nat
+  have hd := polyDecodable_nat
+  have hcEdges := polyCanonical_list (polyCanonical_prod hc hc)
+  have hdEdges := polyDecodable_list (polyDecodable_prod hd hd)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ CliqueHamiltonianFeasible i)
+    (polyCanonical_prod hc (polyCanonical_prod hcEdges hc))
+    (polyDecodable_prod hd (polyDecodable_prod hdEdges hd))
+    (polyCanonical_prod (polyCanonical_list hc) (polyCanonical_list hc))
+    (polyDecodable_prod (polyDecodable_list hd) (polyDecodable_list hd)) ?_ polyCheck sound
+    (Polynomial.C 24 * (Polynomial.X + 1) ^ 2) ?_
+  · intro x
+    cases hx : bitDecode (α := GraphColoringInstance) x <;> simp [cliqueHamiltonianDec, hx]
+  · rintro i ⟨hw, hf⟩
+    simpa using complete i hw hf
 
 end MetaMathlibExt.Complexity.NPComplete.CliqueHamiltonian
