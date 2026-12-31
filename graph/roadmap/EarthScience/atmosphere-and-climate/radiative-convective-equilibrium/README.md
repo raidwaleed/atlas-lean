@@ -24,7 +24,8 @@ For each pair, start with the first page and use the second to explore what the 
 - [An interior maximum test for grey tropopause matching](an-interior-maximum-test-for-grey-tropopause-matching.md)
 - [A saturated grey column limit and an independent equilibrium test](a-saturated-grey-column-limit-and-an-independent-equilibrium-test.md)
 - [Green’s-function flux response to an ocean warming pattern](ocean-warming-pattern-response.md)
-- [Warming patterns, cloud phase and state-dependent feedback](pattern-and-cloud-phase-feedback.md)
+- [Effective global feedback without division by ocean warming](effective-global-feedback-without-division-by-ocean-warming.md)
+- [Matched control contrasts and the missing cloud phase intervention](matched-control-contrasts-and-the-missing-cloud-phase-intervention.md)
 
 ## Related topics
 
