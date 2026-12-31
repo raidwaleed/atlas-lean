@@ -1,12 +1,12 @@
 # Majority-vote amplification at any advantage
 
-Let $\Omega$ be a finite set, $G \subseteq \Omega$ with $|G| \ge (1 - \varepsilon)|\Omega|$ for some $0 \le \varepsilon < 1/2$, and $r \ge 1$. Then among all $2r$-tuples $(\omega_1, \dots, \omega_{2r}) \in \Omega^{2r}$, those with at most $r$ entries in $G$ form at most a
+Let $\Omega$ be a finite set, $G \subseteq \Omega$ with $|G| \ge (1 - \varepsilon)|\Omega|$ for some $0 \le \varepsilon \le 1/2$, and let $r \ge 0$ be an integer. Then among all $2r$-tuples $(\omega_1, \dots, \omega_{2r}) \in \Omega^{2r}$, those with at most $r$ entries in $G$ form at most a
 
 $$
 \big(4\varepsilon(1-\varepsilon)\big)^{r}
 $$
 
-fraction. Equivalently, if $2r$ independent votes are each correct with probability at least $1 - \varepsilon$, the probability that they fail to have a strict correct majority is at most $(4\varepsilon(1-\varepsilon))^r$; for $\varepsilon = 1/3$ this is $(8/9)^r$.
+fraction, the fraction being taken as $0$ when $\Omega$ is empty and $r \ge 1$. Equivalently, for nonempty $\Omega$, $2r$ votes drawn uniformly and independently from $\Omega$, each correct when it falls in $G$, fail to have a strict correct majority with probability at most $(4\varepsilon(1-\varepsilon))^r$; for $\varepsilon = 1/3$ this is $(8/9)^r$.
 
 ## Proof sketch
 
