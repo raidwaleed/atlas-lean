@@ -20,13 +20,14 @@ but a counting sentence with at most $k$ variable names distinguishes the graphs
 - [Counting logic and bijective play](../logical-characterizations/bijective-play.md)
 - [The two parity companions of a multigraph](../cfi-companions.md)
 - [The threshold gadget for a companion edge](../threshold-gadget.md)
-- The two strategy claims of Lemma 5.18, the strategies on the modified graph and elimination of vertex colors.
+- [Encoding vertex colors with leaves keeps weak wins of II and counting wins of I](leaf-encoding-keeps-weak-wins-of-ii-and-counting-wins-of-i.md), for the passage from colored to ordinary graphs
+- The two strategy claims of Lemma 5.18 and the strategies on the modified graph.
 
 ## Expansion
 
 Separate the two local strategy claims about the gadget from the strategies on the companions
-after every edge of the complete graph is replaced. Account for the passage from colored to
-ordinary graphs.
+after every edge of the complete graph is replaced. The passage from colored to ordinary graphs
+is on [Encoding vertex colors with leaves keeps weak wins of II and counting wins of I](leaf-encoding-keeps-weak-wins-of-ii-and-counting-wins-of-i.md).
 
 ## Sources
 

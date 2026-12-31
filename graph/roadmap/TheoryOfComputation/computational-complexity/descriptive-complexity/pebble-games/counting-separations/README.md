@@ -22,6 +22,7 @@ distinguish at either end of the interval from $k-1$ to $k$ variables.
 - [Consistent flips in the bijective game on complete graph companions](consistent-flips-in-the-bijective-game.md)
 - [Transferring pebbles to a star in the weak bijective game](transferring-pebbles-to-an-incident-star.md)
 - [Encoding vertex colors with leaves in two bijective games](encoding-vertex-colors-with-leaves.md)
+- [Encoding vertex colors with leaves keeps weak wins of II and counting wins of I](leaf-encoding-keeps-weak-wins-of-ii-and-counting-wins-of-i.md)
 - [Counting logic with $k$ variables distinguishes graphs that agree in weak bijective play](upper.md)
 
 ## Sources
