@@ -8,6 +8,7 @@
 - [Laplace transform deficit from the strict tail](laplace-transform-deficit-from-the-strict-tail.md)
 - [Pollaczek–Khinchine transform of the M/G/1 waiting time](stationary-mg1-waiting-time-transform.md)
 - [Geometric sum representation of the M/G/1 waiting time](geometric-sum-of-residual-service-times.md)
+- [Laplace transform of an independent geometric sum](laplace-transform-of-an-independent-geometric-sum.md)
 - [Variance of the waiting time in the M/G/1 queue](variance-of-the-waiting-time-in-the-mg1-queue.md)
 - [Restart at the first empty departure with an unused service tail](restart-at-the-first-empty-departure-with-an-unused-service-tail.md)
 - [Independent idle delays and regeneration at empty-system arrivals](independent-idle-delays-and-regeneration-at-empty-system-arrivals.md)
