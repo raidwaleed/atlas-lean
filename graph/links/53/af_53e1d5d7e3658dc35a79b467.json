@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/counter-and-vector-addition-systems/determinization-of-one-counter-nets/monotonicity-of-the-language-in-the-initial-counter.md"}], "id": "af_53e1d5d7e3658dc35a79b467", "object": [{"location": {"declaration": "Cslib.CounterNetsWanted.CounterNet.languageFrom_mono"}}]}

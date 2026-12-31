@@ -2,12 +2,13 @@
 
 From a two-register Minsky program one can compute a one-counter net that has an equivalent deterministic net for some initial counter exactly when the program, started with both registers $0$, halts.
 
-**Lemma (Almagor and Yeshurun).** The halting problem for deterministic [two-register Minsky programs](../../../equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md) started with both registers at $0$ is [many-one reducible](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to $\exists$-determinizability of [one-counter nets](determinization-notions-for-one-counter-nets.md): under standard effective encodings, there is a computable map sending a program $P$ with an initial label $s_0$ to a one-counter net $\mathcal{A}$ that is $\exists$-determinizable if and only if the run of $P$ from $\langle s_0, 0, 0 \rangle$ is finite, that is, reaches a label that has no instruction.
+**Lemma (Almagor and Yeshurun).** The halting problem for deterministic [two-register Minsky programs](../../../equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md) started with both registers at $0$ is [many-one reducible](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to $\exists$-determinizability of [one-counter nets](one-counter-nets-and-their-languages.md): under standard effective encodings, there is a computable map sending a program $P$ with an initial label $s_0$ to a one-counter net $\mathcal{A}$ that is $\exists$-determinizable if and only if the run of $P$ from $\langle s_0, 0, 0 \rangle$ is finite, that is, reaches a label that has no instruction.
 
 ## Depends on
 
 - [Two-register Minsky programs and finite-run reachability](../../../equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
-- [Determinization notions for one-counter nets](determinization-notions-for-one-counter-nets.md)
+- [One-counter nets and their languages](one-counter-nets-and-their-languages.md)
+- [∃-determinizable one-counter nets](exists-determinizable-one-counter-nets.md)
 - [Mapping reductions are computed by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on

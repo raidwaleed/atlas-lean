@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/counter-and-vector-addition-systems/determinization-of-one-counter-nets/one-counter-nets-and-their-languages.md"}], "id": "af_74f33cedf575a36ae35b8be6", "object": [{"location": {"declaration": "Cslib.CounterNetsWanted.CounterNet.languageFrom"}}]}

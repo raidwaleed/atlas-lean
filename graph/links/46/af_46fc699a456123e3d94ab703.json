@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/counter-and-vector-addition-systems/determinization-of-one-counter-nets/exists-determinizable-one-counter-nets.md"}], "id": "af_46fc699a456123e3d94ab703", "object": [{"location": {"declaration": "Cslib.CounterNetsWanted.CounterNet.ExistsDeterminizable"}}]}
