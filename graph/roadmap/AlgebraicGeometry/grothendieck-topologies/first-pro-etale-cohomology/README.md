@@ -26,6 +26,8 @@ cohomology, and the derived limits of abelian groups that compute the latter, af
 - [Epimorphic projections and exactness on towers](epimorphic-projections-and-exactness-on-towers.md)
 - [The pro-étale topos of a scheme is replete](the-pro-etale-topos-is-replete.md)
 - [The projection from the pro-étale site to the étale site](projection-from-the-pro-etale-to-the-etale-site.md)
+- [Étale factorizations of a scheme over the base](etale-factorizations-of-a-scheme-over-the-base.md)
+- [Exact inverse image by filtered refinement](exact-inverse-image-by-filtered-refinement.md)
 - [Étale cohomology is computed on the pro-étale site](etale-cohomology-on-the-pro-etale-site.md)
 - [Testing the pro-étale unit on injectives over étale affines](testing-the-pro-etale-unit-on-injectives-over-etale-affines.md)
 - [A bounded-below derived unit from its values on injectives](a-bounded-below-derived-unit-from-its-values-on-injectives.md)

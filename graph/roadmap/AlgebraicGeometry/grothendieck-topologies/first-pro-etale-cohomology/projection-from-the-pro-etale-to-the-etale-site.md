@@ -14,17 +14,43 @@ So the inclusion of the étale $X$-schemes into the weakly étale ones sends cov
 
 On abelian sheaves $\nu^*$ is an exact functor.
 
-## Expansion
-
-A good expansion finds the definition in B. Bhatt and P. Scholze, *The pro-étale topology for schemes*,
-arXiv:1309.1198v2, compares the size conventions of the two sites with those of that article, and states the
-exactness of $\nu^*$ on a page of its own.
-
 ## Depends on
 
 - [Flatness of a map and its diagonal](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/weakly-tale-morphisms/flatness-of-a-map-and-its-diagonal.md),
   for weakly étale morphisms
 - [The pro-étale topology is coarser than the fpqc topology](pro-etale-topology-and-fpqc-topology.md), for the covering families by weakly étale morphisms
+- [Schemes and their affine charts](../../schemes-and-morphisms/schemes-affine-schemes-and-stalks/schemes-and-their-affine-charts/statement.md)
+- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md)
+- [The small étale site](../etale-site-and-fundamental-group/the-tale-topologies-are-subcanonical/small-etale-site-subcanonical.md), for the category of schemes étale over the base.
+- [Grothendieck topologies](../../../CategoryTheory/sites-and-sheaves/grothendieck-topologies-and-coverages/grothendieck-topology.md)
+- [Unique gluing over covering sieves](../../../CategoryTheory/sites-and-sheaves/unique-gluing-over-covering-sieves/statement.md)
+- [Abelian Sheaves](../../../CategoryTheory/sites-and-sheaves/sheaf-cohomology-hypercovers-and-torsors/sheaf-internal-ext-models/abelian-sheaves.md)
+- [Adjunction between functors](../../../CategoryTheory/adjunctions-and-kan-extensions/adjunction.md)
+- [The category of left exact functors](../../../CategoryTheory/limits-and-colimits/preservation-and-creation/left-and-right-exact-functors/the-category-of-left-exact-functors.md)
+- [The category of right exact functors](../../../CategoryTheory/limits-and-colimits/preservation-and-creation/left-and-right-exact-functors/the-category-of-right-exact-functors.md)
+- [Quasi-compactness of a family](../zariski-flat-and-quasi-compact-topologies/quasi-compact-covering-families-of-schemes/quasi-compactness-of-a-family.md)
+- [The covering-family criterion](../zariski-flat-and-quasi-compact-topologies/scheme-covers-defined-by-a-morphism-property/the-covering-family-criterion.md)
+
+## Proof depends on
+
+- Étale morphisms are weakly étale (Mathlib, `AlgebraicGeometry.etale_le_weaklyEtale`).
+- Étale covering families are pro-étale covering families (Mathlib, `AlgebraicGeometry.Scheme.etalePrecoverage_le_proetalePrecoverage`).
+- The category of schemes étale over $X$ has finite limits, preserved by its inclusion into schemes over $X$ (Mathlib, `AlgebraicGeometry.Scheme.Etale` and the finite-limit preservation instance for `AlgebraicGeometry.Scheme.Etale.forget`).
+- [Cover-preserving functors of sites](../../../CategoryTheory/sites-and-sheaves/functors-of-sites-and-pullback/cover-preserving-functors-of-sites/statement.md)
+- [Continuous functors of sites](../../../CategoryTheory/sites-and-sheaves/functors-of-sites-and-pullback/continuous-functors-of-sites/statement.md)
+- [Gluing along a family of arrows](../../../CategoryTheory/sites-and-sheaves/gluing-along-a-family-of-arrows/statement.md)
+- [The pullback condition for a commutative square](../../../CategoryTheory/limits-and-colimits/shapes-of-limits/pullbacks-pushouts-and-cartesian-squares/the-pullback-condition-for-a-commutative-square/statement.md)
+- [Pointwise left Kan extensions](../../../CategoryTheory/adjunctions-and-kan-extensions/kan-extensions-and-dense-functors/pointwise-left-kan-extensions/statement.md)
+- [Pointwise colimit formula for left Kan extension](../l-adic-cohomology/pro-etale-cohomology-functoriality/lan-evaluation.md)
+- [Sheafified left Kan extension is left adjoint to restriction](../etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/sheafified-left-kan-extension-adjunction.md)
+- [Étale factorizations of a scheme over the base](etale-factorizations-of-a-scheme-over-the-base.md)
+- [Exact inverse image by filtered refinement](exact-inverse-image-by-filtered-refinement.md)
+
+## Expansion
+
+Use a universe of schemes closed under finite limits over $X$ and a larger universe of coefficients in which both sites are small. For a given $V$, a transition from $V\to U$ to $V\to U'$ is induced by $U'\to U$ over $X$ compatible with these maps. This is the direction of restriction on sections. The factorization lemma makes this a filtered diagram. Apply the exact inverse image criterion to the inclusion, not to base change along a map of schemes.
+
+It remains to locate the definition in B. Bhatt and P. Scholze, *The pro-étale topology for schemes*, arXiv:1309.1198v2 (not read; unverified), and compare the size conventions of both sites with those of that article.
 
 ## Sources
 
