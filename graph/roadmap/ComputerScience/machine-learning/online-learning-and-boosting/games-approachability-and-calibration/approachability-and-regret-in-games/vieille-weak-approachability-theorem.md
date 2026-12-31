@@ -13,7 +13,7 @@ In the setting of [weak approachability](weak-approachability.md), with finite n
 ## Proof depends on
 
 - [Value of the differential game of cumulated payoffs](value-of-the-cumulated-payoff-differential-game.md)
-- [The n-stage games approximate the differential game of cumulated payoffs](n-stage-games-approximate-the-differential-game.md)
+- [Weak approach or exclusion from the value of the cumulative game](weak-approach-or-exclusion-from-the-value-of-the-cumulative-game.md)
 
 ## Sources
 
