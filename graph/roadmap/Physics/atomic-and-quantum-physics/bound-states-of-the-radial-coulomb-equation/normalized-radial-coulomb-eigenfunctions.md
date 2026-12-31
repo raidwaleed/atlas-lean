@@ -20,12 +20,12 @@ The normalization means $\int_0^\infty |R_{n,\ell}(r)|^2r^2\,dr=1$. The correspo
 
 - [Termination and square integrability at infinity](termination-and-square-integrability-at-infinity.md)
 - [Radial Coulomb eigenvalues at fixed orbital index](eigenvalues-at-fixed-orbital-index.md)
+- [The Laguerre radial function at a Coulomb energy is an eigenfunction](laguerre-radial-function-is-a-coulomb-eigenfunction.md)
 - [Generalized Laguerre square integral with shifted weight](generalized-laguerre-square-integral-with-shifted-weight.md)
 
 ## Expansion
 
-
-The shifted-weight Laguerre integral (10.68), with $j=n-\ell$ and $k=2\ell+1$, supplies the unit norm after the radial rescaling $z=\gamma r/(n+1)$ in (10.66). The remaining proof steps are to connect termination and square integrability at infinity to the eigenvalue at fixed orbital index.
+The shifted-weight Laguerre integral (10.68), with $j=n-\ell$ and $k=2\ell+1$, supplies the unit norm after the radial rescaling $z=\gamma r/(n+1)$ in (10.66). The linked eigenfunction page connects termination and square integrability at infinity to the eigenvalue at fixed orbital index: $u_{n,\ell}$ is a constant multiple of its function. A source check compares that step with the proof of Theorem 10.10.
 
 ## Sources
 
