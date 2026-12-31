@@ -12,7 +12,7 @@ On the projective line, let $A_n$ consist of $0$, $\infty$, and the nonzero elem
 - [Pulling a root back under the reciprocal-sum map](preimages-and-roots.md)
 - [The Galois field with pⁿ elements](../../../finite-field-existence.md)
 - [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
-- [Field theory reading route](../../../../extensions-and-closure/field-theory-reading-route.md), §4 and the norm/trace item of §5, for Frobenius conjugates and the trace.
+- [Summing the Frobenius iterates of a field element](../../../structure-of-finite-fields/trace-as-a-sum-of-frobenius-powers/summing-the-frobenius-iterates-of-a-field-elemen.md), for Frobenius conjugates and the trace, as in §4 and the norm/trace item of §5 of the field theory reading route.
 - [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md), for the exponent of 2 in the degree.
 
 ## Proof depends on

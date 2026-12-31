@@ -21,7 +21,7 @@ outside the unit circle with all their repetitions, and fixes each root on the c
 ## Proof depends on
 
 - [Self-inversive polynomials](self-inversive.md), for conjugate reversal and the nonzero constant coefficient.
-- [The fundamental theorem of algebra](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), for factorization over $\mathbb C$.
+- [The fundamental theorem of algebra](../../real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md) and [The factor theorem for a linear polynomial](../../../polynomials/univariate-polynomial-arithmetic/factor-theorem.md), for factorization over $\mathbb C$.
 - [Root multiplicities sum to the degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
 
 ## Related results

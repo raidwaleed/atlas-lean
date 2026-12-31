@@ -17,7 +17,7 @@ These are equalities of $\mathbb F_q$-subspaces of $E$. The kernel consists of t
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md), for the finite fields in the statement.
-- [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §4 for the $q$-power Frobenius on $E$ over $\mathbb F_q$.
+- [The cardinal-power endomorphism of a finite-field algebra](../../../../FieldTheory/finite-fields/berlekamp-algebra-and-factorization/frobenius-over-the-base-field.md), for the $q$-power Frobenius on $E$ over $\mathbb F_q$, as in §4 of the field theory reading route.
 - [Linear map](../../../modules/linear-map.md) and [Range of a linear map as a subspace of its target](../../../modules/range-linear-map.md), for the endomorphism on $E$ and its rank, the dimension of its image over $\mathbb F_q$.
 - [Determinant of a linear map](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md), taken over $\mathbb F_q$ in the composition identity.
 - [The adjugate of a Dickson matrix is a Dickson matrix](dickson-adjugate.md), for the existence of the adjugate polynomial.

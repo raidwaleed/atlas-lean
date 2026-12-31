@@ -8,7 +8,7 @@ Let $f$ be a binary irreducible of type $(D,n)$ with $n>1$. Its transform factor
 - [Four types of binary irreducible polynomials](two-coefficient-types.md)
 - [Pulling a root back under the reciprocal-sum map](preimages-and-roots.md)
 - [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
-- [Field theory reading route](../../../../extensions-and-closure/field-theory-reading-route.md), §1, for the minimal polynomial of an element.
+- [Minimal polynomial of an algebraic element](../../../../extensions-and-closure/algebraic-extensions-and-degree/minimal-polynomial.md), as in §1 of the field theory reading route.
 
 ## Proof depends on
 

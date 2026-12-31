@@ -20,7 +20,7 @@ This polynomial is separable over $\mathbb Q$. Every complex root $z$ of $f$ is 
 - [Multiplicativity of absolute value](../../../ordered-algebraic-structures/ordered-rings-and-fields/multiplicativity-of-absolute-value/statement.md), for comparing the magnitudes of the two terms in the discriminant formula over $\mathbb Q$.
 - [Order compatibility for semirings](../../../ordered-algebraic-structures/ordered-rings-and-fields/order-compatibility-for-semirings/statement.md), for bounding products of nonnegative factors in the discriminant and powers of a modulus at most one.
 - [Nonzero discriminant and separability of a monic polynomial](discriminant-and-separability.md), for separability over $\mathbb Q$ and simplicity of the roots.
-- [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §2, item 4, for splitting over $\mathbb C$.
+- [Nonconstant complex polynomials have a root](../../../zeros-of-polynomials/real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md) and [The factor theorem for a linear polynomial](../../univariate-polynomial-arithmetic/factor-theorem.md), for splitting over $\mathbb C$, as in §2, item 4, of the field theory reading route.
 - [Normed vector space](../../../../Analysis/banach-spaces/normed-spaces/normed-space.md), for the triangle inequality and the scaling law on $\mathbb C$ as a vector space over itself.
 
 Koley–Reddy use the trinomial discriminant recalled in Theorem 3.1 to exclude a repeated root. The modulus bound is separate: at a root of modulus at most one, the triangle inequality would give $p^k=|z^n+\epsilon_1z^m|\le2$.

@@ -18,7 +18,7 @@ These are identities of rational functions. The change at the output need not be
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here with coefficients in $K$.
 - [The extension degree given by a reduced rational function](extension-degree.md), for the degree convention using the larger degree in a reduced numerator and denominator.
 - [Rational function fields](../exists-alg-equiv-apply-x-eq-moebius.md), for affine changes and inversion as invertible fractional linear substitutions over $K$.
-- [Field theory reading route](../../extensions-and-closure/field-theory-reading-route.md), under **Prerequisites**, for the characteristic of a field.
+- [Characteristic of a field](../../extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for the characteristic of $K$, as in the prerequisites of the field theory reading route.
 
 ## Proof depends on
 

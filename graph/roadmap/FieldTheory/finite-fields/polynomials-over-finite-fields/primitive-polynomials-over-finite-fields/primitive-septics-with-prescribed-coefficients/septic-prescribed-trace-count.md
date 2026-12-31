@@ -5,7 +5,7 @@ Let $q=p^r$ for a prime $p\ge 5$ and an integer $r\ge 1$. Write $K=\mathbb F_q$ 
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../../finite-field-existence.md)
-- [Field theory reading route](../../../../extensions-and-closure/field-theory-reading-route.md)
+- [The subfields of $\mathbb{F}_{p^n}$ correspond to the divisors of $n$](../../../structure-of-finite-fields/subfields-correspond-to-divisors.md), for the subfield $K$ of $L$ of size $q$
 
 ## Proof depends on
 

@@ -13,7 +13,7 @@ $$
 
 ## Proof depends on
 
-- [Field theory reading route](../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §1 for minimal polynomials, degrees of generated fields, the tower law, and the two conjugate roots of an irreducible quadratic over $\mathbb Q$.
+- [Minimal polynomial of an algebraic element](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/minimal-polynomial.md), [The degree of a simple algebraic extension is the degree of the minimal polynomial](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-simple-algebraic-extension.md) and [Tower law for degrees of field extensions](../../../LinearAlgebra/bases-and-dimension/tower-law.md), for minimal polynomials, degrees of generated fields and the tower law, as in §1 of the field theory reading route, and [The roots of an irreducible polynomial form one Galois orbit](../../../FieldTheory/galois-theory/finite-galois-extensions/solvability-by-radicals/cubic-and-quartic-galois-groups/transitivity-on-roots.md), for the two conjugate roots of an irreducible quadratic over $\mathbb Q$.
 - [Integrality via the coefficients of the minimal polynomial](../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/is-integral-iff-coeff-mem-range.md), for the integer coefficients of the monic minimal polynomial of a root of $F$.
 
 ## Proof

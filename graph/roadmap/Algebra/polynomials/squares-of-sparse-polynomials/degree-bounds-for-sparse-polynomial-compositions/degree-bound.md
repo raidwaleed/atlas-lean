@@ -11,7 +11,7 @@ $$
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md), here over $k$, for the finitely supported coefficients.
 - [Substitution of one univariate polynomial into another](../../univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/composition.md), for $g(h(x))$.
 - [Field](../../../rings-and-fields/field.md), for $k$.
-- [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), under Prerequisites, for characteristic zero.
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for characteristic zero, as in the prerequisites of the field theory reading route.
 
 ## Proof depends on
 

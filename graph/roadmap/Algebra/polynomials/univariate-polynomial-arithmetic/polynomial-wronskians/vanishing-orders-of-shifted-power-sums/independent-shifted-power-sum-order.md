@@ -15,7 +15,7 @@ Subtracting the common sum over $j\ge 2$ gives the claimed bound.
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../polynomial-ring.md)
-- [Field theory reading route](../../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), under Prerequisites, for characteristic zero.
+- [Characteristic of a field](../../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for characteristic zero, as in the prerequisites of the field theory reading route.
 
 ## Proof depends on
 

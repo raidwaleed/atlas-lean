@@ -10,7 +10,7 @@ Let $(\beta_i^*)_{0\le i<n}$ be the basis dual to $(\beta_i)$ for the field trac
 
 ## Depends on
 
-- [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §4 for Frobenius.
+- [The cardinal-power endomorphism of a finite-field algebra](../../../../FieldTheory/finite-fields/berlekamp-algebra-and-factorization/frobenius-over-the-base-field.md), for Frobenius, as in §4 of the field theory reading route.
 - [Linear map](../../../modules/linear-map.md), for the underlying $\mathbb F_q$-linear map.
 
 ## Sources

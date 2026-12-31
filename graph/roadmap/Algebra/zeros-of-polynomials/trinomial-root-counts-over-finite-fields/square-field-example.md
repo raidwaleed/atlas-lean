@@ -14,7 +14,7 @@ has exactly $p^k$ distinct roots. They are all nonzero. Its two positive exponen
 
 ## Proof depends on
 
-- [Field theory reading route](../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §4, for the subfield $F=\mathbb F_{p^k}$ of $E$, the extension degree two and the $F$-automorphism $x\mapsto x^{p^k}$.
+- [The subfields of $\mathbb{F}_{p^n}$ correspond to the divisors of $n$](../../../FieldTheory/finite-fields/structure-of-finite-fields/subfields-correspond-to-divisors.md), for the subfield $F=\mathbb F_{p^k}$ of $E$, and [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](../../../FieldTheory/finite-fields/structure-of-finite-fields/frobenius-is-an-automorphism.md), for the $F$-automorphism $x\mapsto x^{p^k}$, as in §4 of the field theory reading route. The extension degree two follows from the sizes of $E$ and $F$.
 - [A finite subgroup of the units of an integral domain is cyclic](../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md), for the nonzero solutions of the binomial $x^{p^k}+x=0$ in the proof on v4 p. 6.
 - [Every subspace of a finite-dimensional space is finite-dimensional](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional-submodule.md), applied to the kernel over the finite field $F$.
 - [A linearly independent family is no larger than a finite spanning set](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/linear-independent-le-span.md), for bounding an independent family by the dimension of $E$ over $F$. The kernel is nonzero and proper in this two-dimensional space, so its dimension is one.

@@ -20,7 +20,7 @@ $$
 - [Rolle's theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/rolle-theorem.md)
 - [Evaluating the formal derivative](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/differentiation-of-polynomial-functions/evaluating-the-formal-derivative.md)
 - [Root multiplicity after formal differentiation](../taylor-expansion-and-double-roots/root-multiplicity-after-formal-differentiation.md)
-- [Field theory reading route](../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), for the fundamental theorem of algebra.
+- [Nonconstant complex polynomials have a root](../real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md), the fundamental theorem of algebra.
 - [Four criteria for an algebraically closed field](../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/criteria-for-an-algebraically-closed-field.md)
 - [Number of roots of a split polynomial](../number-of-roots-of-a-split-polynomial.md)
 

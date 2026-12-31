@@ -26,7 +26,7 @@ Both conditions are identities in the rational function field $K(x)$.
 
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for the two polynomial rings over $K$.
 - [Rational function fields](../exists-alg-equiv-apply-x-eq-moebius.md), for the invertible fractional linear substitution on $K(x)$.
-- [Field theory reading route](../../extensions-and-closure/field-theory-reading-route.md), under **Prerequisites**, for the characteristic assumption that makes $2$ and $4$ invertible.
+- [Characteristic of a field](../../extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for the characteristic assumption that makes $2$ and $4$ invertible, as in the prerequisites of the field theory reading route.
 
 ## Proof depends on
 

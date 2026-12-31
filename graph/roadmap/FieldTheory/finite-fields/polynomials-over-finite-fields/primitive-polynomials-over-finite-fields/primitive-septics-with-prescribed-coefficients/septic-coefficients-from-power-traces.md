@@ -9,7 +9,7 @@ The divisions are in $\mathbb F_q$.
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../../finite-field-existence.md)
-- [Field theory reading route](../../../../extensions-and-closure/field-theory-reading-route.md)
+- [Minimal polynomial of an algebraic element](../../../../extensions-and-closure/algebraic-extensions-and-degree/minimal-polynomial.md), for the polynomial with the coefficients $A,B,C$, and [Summing the Frobenius iterates of a field element](../../../structure-of-finite-fields/trace-as-a-sum-of-frobenius-powers/summing-the-frobenius-iterates-of-a-field-elemen.md), for $s_j$ as the trace of $\alpha^j$ to $\mathbb F_q$
 
 ## Proof depends on
 

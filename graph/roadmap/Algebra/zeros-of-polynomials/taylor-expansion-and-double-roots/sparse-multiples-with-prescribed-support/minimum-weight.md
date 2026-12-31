@@ -8,7 +8,7 @@ For each $k$-element set $J\subseteq\{0,\ldots,n-1\}$, there is exactly one moni
 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Monic polynomials of fixed degree](../../../polynomials/univariate-polynomial-arithmetic/monic-polynomials-of-fixed-degree/statement.md)
-- [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), under **Prerequisites**, for field characteristic.
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for the characteristic of $K$, as in the prerequisites of the field theory reading route.
 - [Number of fixed-cardinality subsets](../../../../SetTheory/finite-sets/card-powerset-card.md)
 
 ## Proof depends on

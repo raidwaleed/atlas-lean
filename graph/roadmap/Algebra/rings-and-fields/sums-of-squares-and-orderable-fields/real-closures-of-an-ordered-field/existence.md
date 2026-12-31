@@ -9,7 +9,7 @@ For any ordered field $(K,P)$, there exists a field extension $R/K$ that is alge
 ## Proof depends on
 
 - [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md), for an ambient algebraic closure of the base.
-- [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), for transitivity of algebraicity in a tower and the algebraic-closure facts in §2.
+- [An algebraic extension of an algebraic extension is algebraic](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/algebraic-over-algebraic-is-algebraic.md), for transitivity of algebraicity in a tower, and [An algebraic extension embeds in an algebraic closure of its base](../../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/algebraic-extensions-embed-in-an-algebraic-closure.md), for the embedding of further algebraic extensions; §2 of the field theory reading route gives the other algebraic-closure facts.
 - [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md), for inclusion of the ordered intermediate fields, respecting their orders.
 - [Zorn's lemma](../../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md), for a maximal such ordered intermediate field.
 - [Extending a prescribed order to a field extension](../order-extension-to-a-field.md), for the restriction condition on the cones along a chain.
