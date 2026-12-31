@@ -15,10 +15,11 @@ There is an algorithm that constructs from a [triangular rule](triangular-tables
 ## Proof depends on
 
 - [Strategy trees of the row-reading pushdown system encode triangles of letters](strategy-trees-encode-triangles-of-letters.md)
+- [Characterization of $\mathsf{AX}$](../../computation-tree-logic/forall-next-iff.md), [$\mathrm{AG}$ holds iff every reachable state satisfies the formula](../../computation-tree-logic/forall-globally-iff-reachable.md) and [$\mathsf{EF}$ means reachability](../../computation-tree-logic/exists-finally-iff-reachable.md), for the meaning of the parts of the formula on a strategy tree
 
 ## Expansion
 
-A good expansion splits the formula into the condition $\chi_\Lambda$ of the page on strategy trees, the first row, the last letter of each row, the letter at a marked position as a function of the three letters around this position in the row before, and the absence of forbidden letters, and proves for each part what it says about the triangle of a strategy tree.
+The formula is the conjunction of the condition $\chi_\Lambda$ of the page on strategy trees with four parts: the first row, the last letter of each row, the letter at a marked position as a function of the three letters around this position in the row before, and the absence of forbidden letters. The proof of what each part says about the triangle of a strategy tree uses only the pages listed above, so no further steps need pages. It remains to compare the construction with Section 4.1 of the paper cited below.
 
 ## Sources
 
