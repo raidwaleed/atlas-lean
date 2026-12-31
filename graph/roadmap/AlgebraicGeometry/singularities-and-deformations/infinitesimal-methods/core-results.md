@@ -14,16 +14,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- Obstruction to lifting a morphism to a smooth scheme over a square-zero extension: [Lifting a morphism to a smooth scheme over a square-zero thickening](lifting-a-morphism-to-a-smooth-scheme.md)
+- Obstruction to lifting a vector bundle to an infinitesimal thickening: [Lifting a vector bundle over a square-zero thickening](lifting-a-vector-bundle.md), for separated schemes and an ideal of square zero
+- Sheaves of principal parts and jets of sections of a line bundle: [Principal parts of a line bundle on a smooth scheme](principal-parts-of-a-line-bundle.md), for smooth morphisms
+- Tangent space of a scheme at a rational point via morphisms from the dual numbers: [Tangent Space Equiv Dual Number Points](../../schemes-and-morphisms/group-schemes-and-hopf-algebras/tangent-spaces-of-schemes/tangent-space-equiv-dual-number-points.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. Infinitesimal thickenings of a scheme and invariance of affineness
-2. Obstruction to lifting a morphism to a smooth scheme over a square-zero extension
-3. Obstruction to lifting a vector bundle to an infinitesimal thickening
-4. Square-zero extensions of a scheme and the cotangent complex
-5. Sheaves of principal parts and jets of sections of a line bundle
-6. Invariance of the étale site under infinitesimal thickenings
-7. Stratifications, crystals and flat connections in characteristic zero
-8. Tangent space of a scheme at a rational point via morphisms from the dual numbers
+2. Square-zero extensions of a scheme and the cotangent complex; a part, a special case or a related result is on [Square-zero extension classes in the affine cotangent complex](../../derived-algebraic-geometry/cotangent-complexes/independent.md)
+3. Invariance of the étale site under infinitesimal thickenings
+4. Stratifications, crystals and flat connections in characteristic zero
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
