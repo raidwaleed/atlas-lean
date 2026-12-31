@@ -10,15 +10,6 @@ In any finite standard HED tree schema with globally unique short-form node name
 
 **Proof sketch.** This is an elementary rooted-tree property derived from the schema rules of HED Specification v3.3.0 Section 3.2.2. Acyclicity guarantees a topological order of $(V, E)$ with $\rho$ minimal. Existence of a root-to-$v$ path holds by reachability. Uniqueness follows by well-founded induction along the topological order: for $v = \rho$, in-degree $0$ leaves only $(\rho)$; for $v \ne \rho$, its unique parent $p(v)$ precedes $v$ and has unique path $\pi(p(v))$, forcing $\pi(v) = \pi(p(v)) \cdot v$. Injectivity holds because $\operatorname{last}(\pi(v)) = v$, and surjectivity holds by induction on path length.
 
-## Depends on
-
-- [Formal Hierarchical Event Descriptor (HED) taxonomy schema](hed-taxonomy-schema-dag.md)
-
-## Proof depends on
-
-- [Formal Hierarchical Event Descriptor (HED) taxonomy schema](hed-taxonomy-schema-dag.md)
-- [Exists topological Order](../../../ComputerScience/graph-algorithms/traversal-and-connectivity/dag-supported-coefficient-matrices-of-linear-str/exists-topological-order.md)
-
 ## Sources
 
 - K. Robbins, D. Truong, S. Appelhoff, A. Delorme and S. Makeig, "Capturing the nature of events and event context using hierarchical event descriptors (HED)", *NeuroImage* 244 (2021), 118595, Section 2.2, [doi:10.1016/j.neuroimage.2021.118595](https://doi.org/10.1016/j.neuroimage.2021.118595).

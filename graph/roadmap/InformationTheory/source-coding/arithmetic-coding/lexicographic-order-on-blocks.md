@@ -6,10 +6,6 @@ Let $\mathcal{X}$ be an alphabet with a [strict total order](../../../Order/orde
 
 The page assumes that the ordering of the alphabet is a strict total order.
 
-## Depends on
-
-- [Strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
-
 ## Sources
 
 - Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, Cambridge University Press, 2025, [doi:10.1017/9781108966351](https://doi.org/10.1017/9781108966351); read in the authors' prepublication copy, <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>, with that copy's page numbers: Section 13.1, p. 245 (the lexicographic order).
