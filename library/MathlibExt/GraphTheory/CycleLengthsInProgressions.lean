@@ -32,7 +32,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Combinatorics.SimpleGraph.Paths
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Data.Rat.Cast.Order
+import MathlibExt.Combinatorics.SimpleGraph.MinDegreePathsCycles
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Data.Nat.ModEq
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 open SimpleGraph
@@ -66,70 +69,32 @@ variable {V : Type} {G : SimpleGraph V} {U : Finset V} {x z : V}
 private def Room (G : SimpleGraph V) (U : Finset V) (D : ℕ) : Prop :=
   ∀ x ∈ U, ∀ B : Finset V, B.card ≤ D → ∃ y ∈ U, G.Adj y x ∧ y ∉ B
 
-section Density
-
-variable [DecidableRel G.Adj]
-
-private def weight (G : SimpleGraph V) [DecidableRel G.Adj] (U : Finset V) : ℕ :=
-  ∑ x ∈ U, ∑ y ∈ U, if G.Adj x y then 1 else 0
-
--- Deleting a vertex costs its degree twice, once in each orientation.
-private lemma weight_erase [DecidableEq V] (hx : x ∈ U) :
-    weight G U = weight G (U.erase x) + 2 * (U.filter (G.Adj x)).card := by
-  have h : ∀ y, (if G.Adj y x then 1 else 0 : ℕ) = if G.Adj x y then 1 else 0 := by
-    intro y
-    simp only [G.adj_comm y x]
-  have e : ∑ y ∈ U.erase x, (if G.Adj x y then 1 else 0 : ℕ) = (U.filter (G.Adj x)).card := by
-    rw [← Nat.cast_id (U.filter (G.Adj x)).card, ← sum_boole]
-    exact sum_erase U (by simp)
-  unfold weight
-  rw [← add_sum_erase U _ hx, sum_boole, Nat.cast_id]
-  have row (y : V) : (∑ w ∈ U, if G.Adj y w then 1 else 0 : ℕ) =
-      (if G.Adj x y then 1 else 0) + ∑ w ∈ U.erase x, if G.Adj y w then 1 else 0 := by
-    rw [← h]
-    exact (add_sum_erase U (fun w => if G.Adj y w then 1 else 0) hx).symm
-  simp_rw [row]
-  rw [sum_add_distrib, e]
-  rw [two_mul]
-  ac_rfl
-
-private lemma prune (D : ℕ) (S : Finset V) (hs : 2 * D * S.card < weight G S) :
-    ∃ U : Finset V, U.Nonempty ∧ Room G U D := by
+/-- Let `G` be a graph on a finite vertex type whose average degree is at least `2 * D + 1`.
+Then some nonempty finite vertex set `U` has `Room G U D`: for every `x ∈ U` and every set `B` of
+at most `D` vertices, `x` has a neighbour in `U` outside `B`. -/
+private lemma room_of_average [Fintype V] [DecidableRel G.Adj] (D : ℕ)
+    (h : 2 * (D : ℚ) + 1 ≤ averageDegree G) : ∃ U : Finset V, U.Nonempty ∧ Room G U D := by
   classical
-  induction S using Finset.strongInductionOn with
-  | _ S ih =>
-    by_cases h : ∀ x ∈ S, D < (S.filter (G.Adj x)).card
-    · refine ⟨S, ?_, ?_⟩
-      · by_contra! he
-        simp [he, weight] at hs
-      intro x hx B hb
-      obtain ⟨y, hy, hyB⟩ := exists_mem_notMem_of_card_lt_card (hb.trans_lt (h x hx))
-      exact ⟨y, (mem_filter.mp hy).1, (mem_filter.mp hy).2.symm, hyB⟩
-    push Not at h
-    obtain ⟨x, hx, hlow⟩ := h
-    apply ih _ (erase_ssubset hx)
-    rw [weight_erase hx] at hs
-    have he : 2 * D * S.card = 2 * D * (S.erase x).card + 2 * D := by
-      rw [← Nat.mul_succ, Nat.succ_eq_add_one, card_erase_add_one hx]
-    omega
-
-private lemma room_of_average [Fintype V] (D : ℕ) (h : 2 * (D : ℚ) + 1 ≤ averageDegree G) :
-    ∃ U : Finset V, U.Nonempty ∧ Room G U D := by
-  unfold averageDegree at h
-  have hpos : 0 < Fintype.card V := by
+  have he : averageDegree G = 2 * G.edgesPerVertex := by
+    rw [averageDegree, ← Nat.cast_sum, sum_degrees_eq_twice_card_edges, edgesPerVertex,
+      Nat.card_eq_fintype_card, ← edgeFinset_card, Nat.cast_mul, Nat.cast_two, mul_div_assoc]
+  have hD : (D : ℚ) < G.edgesPerVertex := by linarith
+  have hE : G.edgeSet.Nonempty := by
+    by_contra! hE
+    simp [edgesPerVertex, hE, (Nat.cast_nonneg D).not_gt] at hD
+  obtain ⟨H, hH, hle⟩ := G.exists_subgraph_edgesPerVertex_lt_minDegree hE
+  have hmin : D < H.coe.minDegree := by exact_mod_cast (hD.trans_le hle).trans hH
+  have : Nonempty H.verts := by
     by_contra! hn
-    rw [Nat.eq_zero_of_le_zero hn, Nat.cast_zero, div_zero] at h
-    exact (not_lt_of_ge h)
-      (add_pos_of_nonneg_of_pos (mul_nonneg (by decide) (Nat.cast_nonneg _)) one_pos)
-  have hl : 2 * (D : ℚ) < (∑ v, (G.degree v : ℚ)) / Fintype.card V :=
-    lt_of_lt_of_le (lt_add_one _) h
-  rw [lt_div_iff₀ (Nat.cast_pos.mpr hpos), ← Nat.cast_sum] at hl
-  apply prune (G := G) D univ
-  simp only [weight, sum_boole, Nat.cast_id, ← G.neighborFinset_eq_filter,
-    card_neighborFinset_eq_degree, card_univ]
-  exact_mod_cast hl
-
-end Density
+    simp at hmin
+  refine ⟨H.verts.toFinset, Set.toFinset_nonempty.mpr Set.Nonempty.of_subtype, fun x hx B hB => ?_⟩
+  obtain ⟨y, hy, hyB⟩ := exists_mem_notMem_of_card_lt_card (s := B.subtype (· ∈ H.verts))
+    (t := H.coe.neighborFinset ⟨x, Set.mem_toFinset.mp hx⟩) <| by
+      rw [card_neighborFinset_eq_degree, card_subtype]
+      exact ((card_filter_le _ _).trans hB).trans_lt (hmin.trans_le <| by
+        convert H.coe.minDegree_le_degree _)
+  exact ⟨y, Set.mem_toFinset.mpr y.2, (H.adj_sub ((mem_neighborFinset _ _ _).mp hy)).symm,
+    fun h => hyB (mem_subtype.mpr h)⟩
 
 -- A path can branch to depth n if, even after banning b vertices, we can extend
 -- at the front and branch to depth n-1. Each step increases the budget by m.
@@ -275,27 +240,19 @@ private lemma segment [DecidableEq V] {a b : V} (hp : p.IsPath)
     (hab : p.support.idxOf a ≤ p.support.idxOf b) :
     ∃ q : G.Walk a b, q.IsPath ∧ q.support ⊆ p.support ∧ x ∉ q.support ∧
       q.length = p.support.idxOf b - p.support.idxOf a := by
-  let l := p.takeUntil b hb
-  have hl := hp.takeUntil hb
-  have hi : (p.takeUntil a ha).length ≤ l.length := by
-    simpa only [l, Walk.length_takeUntil] using hab
-  have he : l.getVert (p.takeUntil a ha).length = a :=
-    (Walk.getVert_takeUntil hb hi).trans (Walk.getVert_length_takeUntil ha)
-  have ha' : a ∈ l.support := he ▸ l.getVert_mem_support _
-  have hk : (l.takeUntil a ha').length = (p.takeUntil a ha).length :=
-    hl.getVert_injOn (l.length_takeUntil_le_length ha') hi
-      ((Walk.getVert_length_takeUntil ha').trans he.symm)
-  refine ⟨l.dropUntil a ha', hl.dropUntil ha',
-    List.Subset.trans (l.support_dropUntil_subset_support ha')
-      (p.support_takeUntil_subset_support hb), ?_, ?_⟩
-  · have hh : ((l.takeUntil _ ha').append (l.dropUntil _ ha')).IsPath := by
-      rw [l.take_spec]; exact hl
-    intro hx
-    exact hh.ne_of_mem_support_of_append hxa (l.takeUntil _ ha').start_mem_support hx rfl
-  · have hlen := congrArg Walk.length (l.take_spec ha')
-    rw [Walk.length_append, hk, Walk.length_takeUntil] at hlen
-    change _ + _ = (p.takeUntil b hb).length at hlen
-    rw [Walk.length_takeUntil] at hlen
+  have hb' : p.support.idxOf b ≤ p.length := by
+    simpa [Nat.lt_succ_iff] using List.idxOf_lt_length_of_mem hb
+  refine ⟨((p.drop (p.support.idxOf a)).take (p.support.idxOf b - p.support.idxOf a)).copy
+    (p.getVert_support_idxOf ha) (by simp [hab, hb]), ?_, ?_, ?_, ?_⟩
+  · simpa using (hp.drop _).take _
+  · simpa using List.Subset.trans (Walk.isSubwalk_take _ _).support_subset
+      (p.isSubwalk_drop _).support_subset
+  · intro hx
+    rw [Walk.support_copy] at hx
+    rw [← p.append_take_drop_eq (p.support.idxOf a)] at hp
+    exact hp.ne_of_mem_support_of_append (by simpa [ha] using hxa) (Walk.start_mem_support _)
+      ((Walk.isSubwalk_take _ _).support_subset hx) rfl
+  · rw [Walk.length_copy, Walk.take_length, Walk.drop_length]
     omega
 
 private lemma start_not_mem_tail (hp : p.IsPath) : x ∉ p.support.tail := by
