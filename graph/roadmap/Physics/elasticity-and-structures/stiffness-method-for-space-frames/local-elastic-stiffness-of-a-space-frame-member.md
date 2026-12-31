@@ -1,8 +1,15 @@
 # Local elastic stiffness of a space frame member
 
-Take a straight prismatic member of length $L>0$ with positive axial rigidity $EA$, torsional rigidity $GJ$ and bending rigidities $EI_y,EI_z$ about its two transverse principal axes. Use right-handed local axes with $x$ directed from end 1 to end 2. At each end $i$ write the translations as $(u_i,v_i,w_i)$ and the infinitesimal rotations about the three axes as $(\theta_{xi},\theta_{yi},\theta_{zi})$.
+Take a straight prismatic member of length $L>0$ with positive axial rigidity $EA$, torsional rigidity $GJ$ and bending rigidities $EI_y,EI_z$ about its two transverse principal axes. Use right-handed local axes with $x$ directed from end 1 to end 2 and $y$, $z$ along the principal axes. At each end $i$ write the translations as $(u_i,v_i,w_i)$ and the infinitesimal rotations about the three axes as $(\theta_{xi},\theta_{yi},\theta_{zi})$.
 
-Use the linear elastic part only, with both shear flexibility parameters set to zero. Let $A(C,L)$ denote the two-node axial matrix with rigidity $C$, and $B(C,L)$ the Euler–Bernoulli beam matrix with flexural rigidity $C$, using deflection and slope at each end in that order. Define the local stiffness matrix $k$ by the following four blocks:
+Use the linear elastic part only, with both shear flexibility parameters set to zero. Let $A(C,L)$ denote the [stiffness matrix of a two-node axial element](../stiffness-method-for-beams-and-frames/axial-stiffness.md) with axial rigidity $C$, and let $B(C,L)$ denote the [stiffness matrix of an Euler–Bernoulli beam element](../stiffness-method-for-beams-and-frames/beam-stiffness.md) with flexural rigidity $C$, in the coordinates deflection and slope at each end, in that order:
+
+$$
+A(C,L)=\frac{C}{L}\begin{pmatrix}1&-1\\-1&1\end{pmatrix},\qquad
+B(C,L)=\frac{C}{L^3}\begin{pmatrix}12&6L&-12&6L\\6L&4L^2&-6L&2L^2\\-12&-6L&12&-6L\\6L&2L^2&-6L&4L^2\end{pmatrix}.
+$$
+
+Let $D=\operatorname{diag}(1,-1,1,-1)$. The local elastic stiffness matrix $k$ of the member is the $12\times12$ matrix with the following four diagonal blocks. Entries between distinct blocks are zero.
 
 | Ordered coordinates | Block |
 | --- | --- |
@@ -11,17 +18,7 @@ Use the linear elastic part only, with both shear flexibility parameters set to 
 | $(v_1,\theta_{z1},v_2,\theta_{z2})$ | $B(EI_z,L)$ |
 | $(w_1,\theta_{y1},w_2,\theta_{y2})$ | $D^{\mathsf T}B(EI_y,L)D$ |
 
-Here $D=\operatorname{diag}(1,-1,1,-1)$. Entries between distinct blocks are zero. The signs in $D$ use the convention that the slope of the $w$ displacement is minus the rotation about $y$.
-
-## Depends on
-
-- [Stiffness matrix of a two-node axial element](../stiffness-method-for-beams-and-frames/axial-stiffness.md), for both two-coordinate blocks.
-- [Stiffness matrix of an Euler–Bernoulli beam element](../stiffness-method-for-beams-and-frames/beam-stiffness.md), for both bending blocks.
-- A right-handed local frame and the signed ordering of the twelve real endpoint coordinates above.
-
-## Proof depends on
-
-None; this is a definition.
+The signs in $D$ use the convention that the slope of the $w$ displacement is minus the rotation about $y$.
 
 ## Sources
 
