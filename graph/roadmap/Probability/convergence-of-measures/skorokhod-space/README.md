@@ -19,6 +19,8 @@
 - [Triangle inequality for the J1 distance on metric-valued paths](j1-triangle-inequality-for-metric-valued-paths.md)
 - [Zero J1 distance and equality of paths](zero-j1-distance-and-path-equality.md)
 - [The J1 metric on càdlàg paths in a metric space](j1-metric-on-cadlag-paths.md)
+- [Identity time change for metric-space-valued paths](identity-time-change-for-metric-space-valued-paths.md)
+- [Uniform error from a J1 time change at a continuous path](uniform-error-from-a-j1-time-change-at-a-continuous-path.md)
 - [J1 convergence to a continuous path is uniform convergence](j1-convergence-to-a-continuous-path-is-uniform.md)
 - [Evaluation maps on the Skorokhod space](evaluation-maps-on-skorokhod-space.md)
 - [Sufficient criterion for relative compactness and tightness in D([0,infinity),E), finite E](sufficient-criterion-for-relative-compactness-an.md)

@@ -19,7 +19,8 @@ For $E=\mathbb R$ with $r(a,b)=|a-b|$ this is the [Skorokhod space of real paths
 ## Proof depends on
 
 - [The J1 metric on càdlàg paths in a metric space](j1-metric-on-cadlag-paths.md)
-- [J1 convergence to a continuous path is uniform convergence](j1-convergence-to-a-continuous-path-is-uniform.md)
+- [Identity time change for metric-space-valued paths](identity-time-change-for-metric-space-valued-paths.md): the inclusion is $1$-Lipschitz.
+- [J1 convergence to a continuous path is uniform convergence](j1-convergence-to-a-continuous-path-is-uniform.md): the inverse on the image is continuous.
 - [Evaluation maps on the Skorokhod space](evaluation-maps-on-skorokhod-space.md)
 - [Pointwise limits of measurable functions are measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable-of-tendsto-metrizable.md)
 
