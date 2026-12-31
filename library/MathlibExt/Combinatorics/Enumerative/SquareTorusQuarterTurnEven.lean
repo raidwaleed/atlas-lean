@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.SquareGridQuarterTurnOdd
 import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenEven
-import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Dynamics.PeriodicPts.Lemmas
 import Mathlib.GroupTheory.GroupAction.Period
 import Mathlib.GroupTheory.Perm.Cycle.Basic
@@ -161,21 +160,12 @@ private theorem period_boardEquiv {A : Type*} [Finite A] (f : Equiv.Perm A)
   exact (period_eq_of_sameCycle f (Equiv.Perm.sameCycle_pow_right.2
     (Equiv.Perm.SameCycle.refl _ _))).symm
 
-private theorem period_dvd_four {A : Type*} (f : Equiv.Perm A) (hf : f ^ 4 = 1) (a : A) :
-    minimalPeriod f a ∣ 4 := by
-  change MulAction.period f a ∣ 4
-  exact (MulAction.period_dvd_orderOf f a).trans (orderOf_dvd_of_pow_eq_one hf)
-
 private theorem period_cases {A : Type*} (f : Equiv.Perm A) (hf : f ^ 4 = 1) (a : A) :
     minimalPeriod f a = 1 ∨ minimalPeriod f a = 2 ∨ minimalPeriod f a = 4 := by
-  have hd := period_dvd_four f hf a
-  rw [show (4 : ℕ) = 2 ^ 2 by decide, Nat.dvd_prime_pow Nat.prime_two] at hd
-  obtain ⟨k, hk, he⟩ := hd
-  obtain rfl | hk' := Nat.eq_zero_or_pos k
-  · simp [he]
-  obtain h | h : k = 1 ∨ k = 2 := by omega
-  · simp [he, h]
-  · simp [he, h]
+  have hd : minimalPeriod f a ∈ Nat.divisors 4 := Nat.mem_divisors.mpr
+    ⟨(MulAction.period_dvd_orderOf f a).trans (orderOf_dvd_of_pow_eq_one hf), by decide⟩
+  simpa only [show Nat.divisors 4 = {1, 2, 4} by decide, Finset.mem_insert,
+    Finset.mem_singleton] using hd
 
 private theorem card_period {A : Type*} [Fintype A] (f : Equiv.Perm A)
     [Fintype (Orbit f)] (d : ℕ) [DecidablePred (fun q : Orbit f => period f q = d)]
@@ -203,33 +193,20 @@ private theorem card_period_two_four {A : Type*} [Fintype A] [DecidableEq A] (f 
       Fintype.card {a : A // (f ^ 2) a = a} - Fintype.card {a : A // f a = a}) ∧
     (Fintype.card {a : A // minimalPeriod f a = 4} =
       Fintype.card A - Fintype.card {a : A // (f ^ 2) a = a}) := by
-  classical
   have hfix (a : A) : (f ^ 2) a = a ↔ minimalPeriod f a ∣ 2 := by
     simpa only [Equiv.Perm.coe_pow, IsPeriodicPt, IsFixedPt] using
       (isPeriodicPt_iff_minimalPeriod_dvd (f := f) (x := a) (n := 2))
   have h1 (a : A) : f a = a ↔ minimalPeriod f a = 1 :=
     minimalPeriod_eq_one_iff_isFixedPt.symm
-  have h2 (a : A) : ((f ^ 2) a = a ∧ f a ≠ a) ↔ minimalPeriod f a = 2 := by
+  have h2 (a : A) : minimalPeriod f a = 2 ↔ (f ^ 2) a = a ∧ ¬ f a = a := by
     rcases period_cases f hf a with h | h | h <;> simp [hfix, h1, h]
-  have h4 (a : A) : (f ^ 2) a ≠ a ↔ minimalPeriod f a = 4 := by
+  have h4 (a : A) : minimalPeriod f a = 4 ↔ ¬ (f ^ 2) a = a := by
     rcases period_cases f hf a with h | h | h <;> simp [hfix, h]
-  have hadd := Finset.card_filter_add_card_filter_not
-    (s := Finset.univ.filter fun a : A => (f ^ 2) a = a) (fun a => f a = a)
-  have hleft : ((Finset.univ.filter fun a : A => (f ^ 2) a = a).filter fun a => f a = a) =
-      Finset.univ.filter fun a => f a = a := by
-    ext a
-    have hi : f a = a → (f ^ 2) a = a := fun h => by simp [hfix, (h1 a).mp h]
-    simpa using (and_iff_right_of_imp hi : ((f ^ 2) a = a ∧ f a = a) ↔ f a = a)
-  have hright : ((Finset.univ.filter fun a : A => (f ^ 2) a = a).filter fun a => f a ≠ a) =
-      Finset.univ.filter fun a => minimalPeriod f a = 2 := by
-    ext a
-    simpa using h2 a
-  have hfour : Fintype.card {a : A // (f ^ 2) a ≠ a} =
-      Fintype.card {a : A // minimalPeriod f a = 4} :=
-    Fintype.card_congr (Equiv.subtypeEquivRight h4)
-  rw [hleft, hright, ← Fintype.card_subtype, ← Fintype.card_subtype, ← Fintype.card_subtype] at hadd
-  refine ⟨by omega, hfour.symm.trans ?_⟩
-  exact Fintype.card_subtype_compl (fun a : A => (f ^ 2) a = a)
+  constructor
+  · simp only [Fintype.card_subtype, h2, Finset.filter_and_not]
+    exact Finset.card_sdiff_of_subset (Finset.monotone_filter_right _ fun a _ h => by
+      simp [pow_two, h])
+  · simp only [h4, Fintype.card_subtype_compl]
 
 private theorem tileFixedCount_four {T : Type*} [Fintype T] [DecidableEq T]
     (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) : tileFixedCount σ 4 = Fintype.card T := by
@@ -247,39 +224,6 @@ private theorem fixed_count_of_order_four {A T : Type*} [Fintype A] [DecidableEq
           Fintype.card {a : A // f a = a}) / 2) := by
   classical
   let : Fintype (Orbit f) := Fintype.ofFinite _
-  let key (q : Orbit f) : Fin 5 := ⟨period f q, by
-    rcases period_cases f hf q.out with h | h | h <;> simp [period, h]⟩
-  have hk (d : Fin 5) : Fintype.card {q // key q = d} =
-      Fintype.card {q : Orbit f // period f q = d.val} :=
-    Fintype.card_congr (Equiv.subtypeEquivRight fun _ => Fin.val_inj.symm)
-  have hc (d : Fin 5) : Fintype.card {a : A // minimalPeriod f a = d.val} =
-      Fintype.card {q // key q = d} * d.val := by rw [hk, card_period]
-  have hzero : Fintype.card {q // key q = 0} = 0 := by
-    apply Fintype.card_eq_zero_iff.mpr
-    exact ⟨fun ⟨q, hq⟩ => (period_pos f q).ne' (congrArg Fin.val hq)⟩
-  have hthree : Fintype.card {q // key q = 3} = 0 := by
-    apply Fintype.card_eq_zero_iff.mpr
-    refine ⟨fun ⟨q, hq⟩ => ?_⟩
-    have h : period f q = 3 := congrArg Fin.val hq
-    have hp := period_dvd_four f hf q.out
-    change period f q ∣ 4 at hp
-    rw [h] at hp
-    exact (by decide : ¬ 3 ∣ 4) hp
-  have h1 := hc 1
-  have h2 := hc 2
-  have h4 := hc 4
-  have hcounts := card_period_two_four f hf
-  change Fintype.card {a : A // minimalPeriod f a = 1} = _ * 1 at h1
-  change Fintype.card {a : A // minimalPeriod f a = 2} = _ * 2 at h2
-  change Fintype.card {a : A // minimalPeriod f a = 4} = _ * 4 at h4
-  rw [Nat.mul_one, card_period_one] at h1
-  obtain ⟨hfix2, hfix4⟩ := hcounts
-  rw [hfix2] at h2
-  rw [hfix4] at h4
-  have h2' : Fintype.card {q // key q = 2} =
-      (Fintype.card {a : A // (f ^ 2) a = a} - Fintype.card {a : A // f a = a}) / 2 := by omega
-  have h4' : Fintype.card {q // key q = 4} =
-      (Fintype.card A - Fintype.card {a : A // (f ^ 2) a = a}) / 4 := by omega
   calc
     Fintype.card {F : A → T // ∀ c, F (f c) = σ (F c)} =
         ∏ q : Orbit f, tileFixedCount σ (period f q) := by
@@ -287,13 +231,17 @@ private theorem fixed_count_of_order_four {A T : Type*} [Fintype A] [DecidableEq
       apply Finset.prod_congr rfl
       intro q _
       exact Fintype.card_congr (Equiv.refl _)
-    _ = ∏ d : Fin 5, tileFixedCount σ d.val ^ Fintype.card {q // key q = d} := by
-      rw [← Fintype.prod_fiberwise' key (fun d => tileFixedCount σ d.val)]
-      simp only [Finset.prod_const, Finset.card_univ]
+    _ = ∏ d ∈ {1, 2, 4}, tileFixedCount σ d ^
+          (Fintype.card {a : A // minimalPeriod f a = d} / d) := by
+      rw [← Finset.prod_fiberwise_of_maps_to' (g := period f) (t := {1, 2, 4}) fun q _ => by
+        simpa only [period, Finset.mem_insert, Finset.mem_singleton] using period_cases f hf q.out]
+      refine Finset.prod_congr rfl fun d hd => ?_
+      have hpos : 0 < d := Nat.pos_of_ne_zero fun h => by simp [h] at hd
+      rw [Finset.prod_const, ← Fintype.card_subtype, card_period, Nat.mul_div_cancel _ hpos]
     _ = _ := by
-      rw [Fin.prod_univ_five, ← h1, h2', h4', hzero, hthree]
-      simp only [Fin.val_zero, Fin.val_one, show (2 : Fin 5).val = 2 by decide,
-        show (4 : Fin 5).val = 4 by decide, pow_zero, one_mul, mul_one, tileFixedCount_four σ hσ]
+      obtain ⟨h2, h4⟩ := card_period_two_four f hf
+      rw [Finset.prod_insert (by decide), Finset.prod_pair (by decide), card_period_one, h2, h4,
+        tileFixedCount_four σ hσ, Nat.div_one]
       ac_rfl
 
 private def shiftedTurn (n : ℕ) (a b : ZMod n) : Equiv.Perm (ZMod n × ZMod n) where
