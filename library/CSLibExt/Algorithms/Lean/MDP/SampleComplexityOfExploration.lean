@@ -242,7 +242,11 @@ theorem transitionPMF_apply (s : S) (a : A) (s' : S) :
     M.transitionPMF s a s' = ENNReal.ofReal (M.prob s a s') := by
   rw [transitionPMF, PMF.ofFintype_apply]
 
-private theorem reward_mem_Icc (s : S) (a : A) : M.reward s a ∈ Set.Icc (0 : ℝ) 1 := by
+/-- **Mean rewards lie in $[0, 1]$: for a finite MDP with reward distributions on $[0, 1]$, every
+mean reward $R(s, a)$ lies in $[0, 1]$.**
+
+Source: derived here. -/
+theorem reward_mem_Icc (s : S) (a : A) : M.reward s a ∈ Set.Icc (0 : ℝ) 1 := by
   have h := M.ae_mem_Icc_rewardLaw s a
   rw [← M.integral_rewardLaw]
   refine (convex_Icc 0 1).integral_mem isClosed_Icc h
@@ -289,8 +293,14 @@ private theorem outcomeKernel_reward_not_mem_Icc (p : S × A) :
   rw [outcomeKernel_apply, hset, Measure.prod_prod,
     show (Set.Icc (0 : ℝ) 1)ᶜ = {r | ¬r ∈ Set.Icc (0 : ℝ) 1} from rfl, h, zero_mul]
 
--- The mean of the reward is the reward of the Markov decision process.
-private theorem integral_fst_outcomeKernel (p : S × A) :
+/-- **The mean reward of the outcome law. For a finite set of states and a countable set of
+actions, both with measurable points, a finite Markov decision process with reward distributions
+and a state-action pair $p$, the mean of the reward under the outcome law at $p$ (the reward drawn
+from the reward law of $p$ and, independently, the next state from its transition probabilities)
+is the mean reward $R(p)$.**
+
+Source: derived here. -/
+theorem integral_fst_outcomeKernel (p : S × A) :
     ∫ c, c.1 ∂M.outcomeKernel p = M.reward p.1 p.2 := by
   rw [outcomeKernel_apply, integral_fun_fst (fun r : ℝ => r), probReal_univ, one_smul,
     M.integral_rewardLaw]
@@ -558,8 +568,14 @@ variable {S A : Type u} [Fintype S] [MeasurableSpace S] [MeasurableSingletonClas
   [MeasurableSpace A] [MeasurableSingletonClass A] [Countable A]
   (M : RewardMDP S A) (ρ : RewardHistoryPolicy S A)
 
--- Under each step law, the reward lies outside `[0, 1]` with probability `0`.
-private theorem stepKernel_reward_not_mem_Icc (t : ℕ) (x : Π i : Iic t, RunPoint S A i) :
+/-- **Rewards of a step lie in $[0, 1]$. For a finite set of states and a countable set of actions,
+both with measurable points, a finite MDP with reward distributions and a learning algorithm, after
+every history up to every time $t$, the reward of the next point lies outside $[0, 1]$ with
+probability $0$ under the step law (the algorithm draws the action, then the reward and the next
+state are drawn for that action at the last state).**
+
+Source: derived here. -/
+theorem stepKernel_reward_not_mem_Icc (t : ℕ) (x : Π i : Iic t, RunPoint S A i) :
     M.stepKernel ρ t x {z | z.2.1 ∉ Set.Icc (0 : ℝ) 1} = 0 := by
   have hB : MeasurableSet {z : A × ℝ × S | z.2.1 ∉ Set.Icc (0 : ℝ) 1} :=
     (measurable_fst.comp measurable_snd) measurableSet_Icc.compl
@@ -568,9 +584,13 @@ private theorem stepKernel_reward_not_mem_Icc (t : ℕ) (x : Π i : Iic t, RunPo
   rw [Kernel.comap_apply]
   exact M.outcomeKernel_reward_not_mem_Icc _
 
--- When the algorithm is continued after a history up to time `m`, the reward received at any
--- time `n ≥ m` lies in `[0, 1]` almost surely.
-private theorem ae_rewardAt_mem_Icc {m n : ℕ} (hmn : m ≤ n) (x : Π i : Iic m, RunPoint S A i) :
+/-- **Rewards of a run lie in $[0, 1]$. For a finite set of states and a countable set of actions,
+both with measurable points, a finite MDP with reward distributions and a learning algorithm, when
+the run is continued after a history up to time $m$, the reward received at any time $n \ge m$ lies
+in $[0, 1]$ almost surely.**
+
+Source: derived here. -/
+theorem ae_rewardAt_mem_Icc {m n : ℕ} (hmn : m ≤ n) (x : Π i : Iic m, RunPoint S A i) :
     ∀ᵐ ω ∂Kernel.traj (M.stepKernel ρ) m x, RunPoint.rewardAt n ω ∈ Set.Icc (0 : ℝ) 1 := by
   rw [ae_iff]
   have hB : MeasurableSet {z : RunPoint S A (n + 1) | z.2.1 ∉ Set.Icc (0 : ℝ) 1} :=
@@ -585,7 +605,13 @@ private theorem ae_rewardAt_mem_Icc {m n : ℕ} (hmn : m ≤ n) (x : Π i : Iic 
     Kernel.map_traj_succ_self]
   exact stepKernel_reward_not_mem_Icc M ρ n y
 
-private theorem integrable_rewardAt {m n : ℕ} (hmn : m ≤ n) (x : Π i : Iic m, RunPoint S A i) :
+/-- **Rewards of a run are integrable: for a finite set of states and a countable set of actions,
+both with measurable points, a finite MDP with reward distributions and a learning algorithm, when
+the run is continued after a history up to time $m$, the reward received at any time $n \ge m$ is
+integrable.**
+
+Source: derived here. -/
+theorem integrable_rewardAt {m n : ℕ} (hmn : m ≤ n) (x : Π i : Iic m, RunPoint S A i) :
     Integrable (RunPoint.rewardAt n) (Kernel.traj (M.stepKernel ρ) m x) :=
   Integrable.of_bound (RunPoint.measurable_rewardAt n).aestronglyMeasurable 1
     ((ae_rewardAt_mem_Icc M ρ hmn x).mono fun ω hω => by
@@ -601,8 +627,13 @@ private theorem integral_comp_eval_succ (n : ℕ) (y : Π i : Iic n, RunPoint S 
     (measurable_pi_apply (n + 1)).aemeasurable hf.aestronglyMeasurable
   rw [← h, ← Kernel.map_apply _ (measurable_pi_apply (n + 1)), Kernel.map_traj_succ_self]
 
--- The run started at `s₀` is the continuation of the history made of `s₀` alone.
-private theorem runMeasure_eq_traj (s₀ : S) :
+/-- **The run from $s_0$ continues the history made of $s_0$ alone: for a finite set of states and a
+countable set of actions, both with measurable points, a finite MDP with reward distributions and a
+learning algorithm, and a start state $s_0$, the law of the run from $s_0$ is the law of the
+continuation of the history made of $s_0$ alone.**
+
+Source: derived here. -/
+theorem runMeasure_eq_traj (s₀ : S) :
     M.runMeasure ρ s₀ =
       Kernel.traj (M.stepKernel ρ) 0 ((MeasurableEquiv.piUnique _).symm s₀) := by
   rw [runMeasure, Kernel.trajMeasure, Measure.map_dirac' (MeasurableEquiv.measurable _),
