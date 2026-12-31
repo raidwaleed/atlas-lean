@@ -5,6 +5,7 @@
 
 - [Alternating sum of merger probabilities](alt-merge-sum.md)
 - [One-generation estimate for the lineage count](abs-lineage-prob-sub-le.md)
+- [Under the Möhle–Sagitov conditions, merger-pattern probabilities converge to the Λ-coalescent rates](merger-pattern-limits-under-mohle-sagitov.md)
 
 ## Offspring moments
 
