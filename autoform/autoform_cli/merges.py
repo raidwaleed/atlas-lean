@@ -1,7 +1,7 @@
 """`autoform merge list|acquire|batch-ready|enqueue|release`: run a merge task, for maintainers.
 
-docs/infra/merging.md#merge-tasks is the specification and .agents/skills/atlas-merge-task the procedure. A merge task
-is a pull request from a branch `merge/<area>[+<area>...]/<suffix>` that holds those areas while its holder lands
+docs/infra/merging.md#merge-tasks is the specification. A merge task is a pull request from a branch
+`merge/<area>[+<area>...]/<suffix>` that holds those areas while its holder lands
 approved pull requests in them with main's scripts/landing/preflight.py. Run these from a clean checkout of upstream
 main kept for this: they read main's .github/merge-areas.json and run main's preflight with the maintainer's own
 `gh` login. acquire, batch-ready --areas, enqueue and release refuse any other checkout (main_checkout).
@@ -111,7 +111,7 @@ def check_areas(root: Path, names: list[str]) -> None:
 
 def batch_ready(args: argparse.Namespace) -> int:
     """The ready-to-merge pull requests, the longest waiting first; with --areas, only those whose changed paths all
-    lie in the areas. That is a cheap filter (atlas-merge-task step 3): preflight checks the paths again, live, with
+    lie in the areas. That is a cheap filter: preflight checks the paths again, live, with
     the merges that landing makes."""
     if args.areas:
         root = main_checkout()
@@ -145,7 +145,7 @@ def inside(root: Path, held: list[str], number: int) -> bool:
 
 
 def acquire_areas(args: argparse.Namespace) -> int:
-    """Open a merge task (atlas-merge-task step 2): an empty commit on main's tree, pushed, never forced, to upstream
+    """Open a merge task: an empty commit on main's tree, pushed, never forced, to upstream
     itself as `merge/<area>[+<area>...]/<login>-<UTC time>`, and a draft pull request from that branch."""
     root = main_checkout()
     check_areas(root, args.areas)

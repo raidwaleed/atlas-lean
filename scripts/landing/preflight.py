@@ -3814,10 +3814,10 @@ def task_problem(task: dict, now: dt.datetime) -> tuple[str, str] | None:
     """Why the merge task does not hold its areas now, and what to do; None when it holds them."""
     name, opened = f"#{task['number']}", parse_time(task["created"])
     if task["state"] != "open":
-        return f"the merge task {name} is {task['state']}", "open a new merge task (atlas-merge-task skill)"
+        return f"the merge task {name} is {task['state']}", "open a new merge task (docs/infra/merging.md#merge-tasks)"
     if task["reopened"]:
         return (f"the merge task {name} was closed once: closing ends a merge task for good, even reopened",
-                "open a new merge task (atlas-merge-task skill)")
+                "open a new merge task (docs/infra/merging.md#merge-tasks)")
     if task["author"].casefold() != (task["caller"] or "").casefold():
         return (f"the merge task {name} is {task['author']}'s, and preflight runs with {task['caller']}'s token",
                 "land pull requests only under a merge task you opened")
@@ -3826,7 +3826,7 @@ def task_problem(task: dict, now: dt.datetime) -> tuple[str, str] | None:
                 "only an author CODEOWNERS names, with write access, runs a merge task")
     if opened is None or now - opened >= MERGE_LAPSE:
         return (f"the merge task {name} has lapsed: a merge task holds its areas for 24 hours",
-                "open a new merge task to go on (atlas-merge-task skill)")
+                "open a new merge task to go on (docs/infra/merging.md#merge-tasks)")
     if not task["areas"]:
         return (f"the head branch of {name}, {task['branch']}, names no merge areas "
                 "(merge/<area>[+<area>...]/<suffix>)", "open the merge task from such a branch")
@@ -3867,7 +3867,7 @@ def evaluate(facts: dict, now: dt.datetime, max_files: int = DEFAULT_MAX_FILES) 
                        "hand_check": hand_check if not ok else False})
 
     def verdict() -> dict:
-        if fork_gone:  # never READY, never queued by preflight: see the atlas-merge-task skill
+        if fork_gone:  # never READY, never queued by preflight
             check("fork", False, "a fork's pull request whose fork is gone: GitHub lists no pull request for a "
                   "fork's runs, and nothing else ties them to this one, so preflight cannot vouch for its checks "
                   "and does not queue it", hand_check=True)
@@ -3883,7 +3883,7 @@ def evaluate(facts: dict, now: dt.datetime, max_files: int = DEFAULT_MAX_FILES) 
             what = (["its required checks, on its page"] if fork_gone else []) + \
                    [c["hand_check"] for c in failing if isinstance(c.get("hand_check"), str)]
             next_step = (f"only hand checks remain: skip it, and list it on the merge task's pull request for the "
-                         f"core maintainers, who check {'; '.join(what)} (see the atlas-merge-task skill)")
+                         f"core maintainers, who check {'; '.join(what)}")
         else:
             next_step = next((c["next"] for c in failing if c["next"] and not c.get("provenance_only")), None) \
                 or next((c["next"] for c in failing if c["next"]), None)
@@ -3896,7 +3896,8 @@ def evaluate(facts: dict, now: dt.datetime, max_files: int = DEFAULT_MAX_FILES) 
                              f"{under} --enqueue")
             else:
                 next_step = (f"queue it with main's copy of preflight, from a clean checkout of main: python3 -I "
-                             f"<main-checkout>/{SELF} {facts['pr']} {under} --enqueue (see the atlas-merge-task skill)")
+                             f"<main-checkout>/{SELF} {facts['pr']} {under} --enqueue "
+                             "(see docs/infra/merging.md#merge-tasks)")
             if warnings:
                 next_step += ", when the queue is short (see the warnings)"
         return {"pr": facts["pr"], "head": facts["head"], "verdict": "READY" if ready else "NOT READY",
@@ -4232,8 +4233,8 @@ def evaluate(facts: dict, now: dt.datetime, max_files: int = DEFAULT_MAX_FILES) 
                         "entries now), so that few builds restart behind it if it fails")
     if facts.get("copy_differs"):
         warnings.append(f"this copy of {SELF}, {AREAS_SCRIPT} or {POLICY_SCRIPT} differs from main's: run main's copy, "
-                        "from a clean checkout of main (see the atlas-merge-task skill); --enqueue will not queue from "
-                        "this one")
+                        "from a clean checkout of main (see docs/infra/merging.md#who-may-approve); --enqueue will not "
+                        "queue from this one")
     return verdict()
 
 
@@ -4250,7 +4251,8 @@ def enqueue(gh: GitHub, result: dict, clock=None) -> dict:
     if facts.get("copy_differs") is not False:
         why = "differs from main's" if facts.get("copy_differs") else "could not be checked against main's"
         return {"ok": False, "error": f"not queued: this copy of {SELF}, {AREAS_SCRIPT} or {POLICY_SCRIPT} {why}; run "
-                                      "main's copy, from a clean checkout of main (see the atlas-merge-task skill)"}
+                                      "main's copy, from a clean checkout of main "
+                                      "(see docs/infra/merging.md#who-may-approve)"}
     if not facts.get("merge_task"):
         return {"ok": False, "error": "not queued: no merge task was checked (--merge-task PR)"}
     checked = [(e["number"], e["head"]) for e in facts["queue"]["entries"] if e["number"] != facts["pr"]]
