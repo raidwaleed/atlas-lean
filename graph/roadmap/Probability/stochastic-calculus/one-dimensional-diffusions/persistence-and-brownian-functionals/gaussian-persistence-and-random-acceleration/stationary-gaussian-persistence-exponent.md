@@ -1,28 +1,20 @@
-# Persistence probability and persistence exponent of Gaussian processes
+# Persistence exponent of a real process
 
-The persistence probability of a continuous centered stationary Gaussian process measures the likelihood that it remains nonpositive throughout $[0, T]$, and its exponential decay rate defines the persistence exponent $\theta$.
-
-Let $(X_t)_{t \ge 0}$ be a real-valued, centered, continuous-path stationary Gaussian process on a probability space $(\Omega, \mathcal{F}, \mathbb{P})$ with unit variance $\mathbb{E}[X_t^2] = 1$ and autocorrelation function $C(t) = \mathbb{E}[X_0 X_t]$ ($t \ge 0$). For each $T > 0$, the **persistence (survival) probability** on $[0, T]$ is
+Let $(X_t)_{t\ge0}$ be a real process on a probability space, and for $T\ge0$ let $P_X(T)\in[0,1]$ be its [persistence probability](persistence-probability.md) on $[0,T]$, the probability that $X_t\le0$ for every $t\in[0,T]$. An element $\theta$ of $[0,\infty]$ is called the **persistence exponent** of $X$ when
 
 $$
-P_X(T) = \mathbb{P}\!\left(\sup_{0 \le t \le T} X_t \le 0\right) = \mathbb{P}\!\left(\inf_{0 \le t \le T} X_t \ge 0\right),
+\lim_{T\to\infty}\frac{-\ln P_X(T)}{T}=\theta,
 $$
 
-the equality holding by symmetry $X \stackrel{d}{=} -X$. Whenever the limit
+where $-\ln0=\infty$. If this limit does not exist in $[0,\infty]$, then $X$ has no persistence exponent.
 
-$$
-\theta = -\lim_{T \to \infty} \frac{1}{T} \ln P_X(T) \in [0, \infty]
-$$
+See [Slepian's comparison inequality and existence of the persistence exponent](slepian-comparison-inequality-for-gaussian-persistence.md) for a condition under which the limit exists.
 
-exists, $\theta$ is called the **persistence exponent** of $X$.
+## Remarks
 
-## Depends on
+The usual setting is that of a centered stationary Gaussian process with continuous paths and variance one. In that setting $X$ and $-X$ have the same persistence probabilities, by the [sign symmetry of persistence for centered Gaussian processes with continuous paths](gaussian-persistence-sign-symmetry.md), so the paths that stay nonnegative on $[0,T]$ give the same exponent as those that stay nonpositive. For a general process, the exponential decay rate of the probability that $X_t\ge0$ for every $t\in[0,T]$, when it exists, is the persistence exponent of $-X$. This is not part of the definition.
 
-- [Closure of Gaussian processes under $L^2$ limits](../../../../distributions/continuous/gaussian-and-log-normal-laws/closure-of-gaussian-laws-under-l-limits/of-tendsto-e-lp-norm-2.md)
-
-## Proof depends on
-
-- [Closure of Gaussian processes under $L^2$ limits](../../../../distributions/continuous/gaussian-and-log-normal-laws/closure-of-gaussian-laws-under-l-limits/of-tendsto-e-lp-norm-2.md)
+For fractional Brownian motion and other self-similar processes, the same name is also used for the exponent $\theta$ of a power law $T^{-\theta+o(1)}$, the decay in $T$ of the probability that the process stays below a fixed positive level on $[0,T]$; see [Persistence exponents for fractional Brownian motion and non-Markovian Gaussian fields](persistence-for-fractional-brownian-motion-and-diffusion-equation.md). That exponent is taken with $\ln T$ in place of $T$, and it is not the one defined here. This is not part of the definition.
 
 ## Sources
 

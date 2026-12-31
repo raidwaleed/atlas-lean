@@ -19,7 +19,8 @@ The starting position is included. In particular, $L_1=|X_1|$.
 ## Proof depends on
 
 - [Time reversal of a finite random walk](time-reversal-of-a-random-walk.md)
-- [Ladder epochs and ladder heights](../fluctuation-theory-and-sparre-andersen/ladder-epochs-and-ladder-heights.md), with strict ascending records.
+- [Strict ascending ladder epoch](../../random-walk-ladder-epochs/strict-ladder-time.md), with strict ascending records.
+- [Height at a finite ascending ladder epoch](../../random-walk-ladder-epochs/strict-ladder-height.md).
 - [Spitzer's maximum identity and the Spitzer–Baxter ladder identity](../fluctuation-theory-and-sparre-andersen/spitzer-baxter-combinatorial-identity.md), for the expected maximum and the discrete Wiener–Hopf factorization.
 - [Characteristic function of a sum of independent random variables](../../../../characteristic-functions/independence-and-characteristic-functions/characteristic-function-independent-sum.md)
 - [Characteristic functions determine finite measures](../../../../characteristic-functions/characteristic-functions-of-finite-measures/inversion-formula/char-fun-determines-finite-measures.md)

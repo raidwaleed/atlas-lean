@@ -18,11 +18,11 @@ which satisfy the exact time-budget constraint $\sum_{j=1}^m \ell_j = n$. Here $
 
 ## Depends on
 
-- [Ladder epochs, ladder heights, and first-passage survival time](../fluctuation-theory-and-sparre-andersen/ladder-epochs-and-ladder-heights.md)
+- [Strict ascending ladder epoch](../../random-walk-ladder-epochs/strict-ladder-time.md)
 
 ## Proof depends on
 
-- [Ladder epochs, ladder heights, and first-passage survival time](../fluctuation-theory-and-sparre-andersen/ladder-epochs-and-ladder-heights.md)
+- [Finite ladder times and first upcrossings](../../random-walk-ladder-epochs/strict-ladder-time-spec.md)
 
 ## Sources
 

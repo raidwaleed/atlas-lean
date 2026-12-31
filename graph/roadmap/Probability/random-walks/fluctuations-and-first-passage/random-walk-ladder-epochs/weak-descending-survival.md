@@ -1,9 +1,19 @@
 # Weak descending passage and survival
 
-Starting at time one, let $\tau$ be the first
-visit of the walk to $(-\infty,0]$, with $\tau=\infty$ if it never occurs. For measurable steps
+Let $X_1,X_2,\ldots$ be real-valued steps on a probability space, and let $S_0=0$ and
+$S_n=X_1+\cdots+X_n$ be the walk with these steps. Starting at time one, let $\tau$ be the first
+visit of the walk to $(-\infty,0]$, with $\tau=\infty$ if it never occurs:
+
+$$
+\tau=\inf\{n\ge1 : S_n\le0\},\qquad \inf\emptyset=\infty .
+$$
+
+For measurable steps
 the event $\{\tau>n\}$ is measurable and
-$\Pr(\tau>n)=\Pr(S_1>0,\ldots,S_n>0)$ for every $n$, including $\Pr(\tau>0)=1$.
+$\Pr(\tau>n)=\Pr(S_1>0,\ldots,S_n>0)$ for every integer $n\ge0$, including $\Pr(\tau>0)=1$. The steps
+need not be independent or identically distributed.
+
+The number $q_n=\Pr(\tau>n)$ is called the $n$-step survival probability of the walk.
 
 ## Sources
 

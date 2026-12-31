@@ -20,12 +20,13 @@ Both series inside the exponentials converge absolutely for $|s| < 1$ because $|
 
 ## Depends on
 
-- [Ladder epochs, ladder heights, and first-passage survival time](ladder-epochs-and-ladder-heights.md)
+- [Strict ascending ladder epoch](../../random-walk-ladder-epochs/strict-ladder-time.md)
+- [Height at a finite ascending ladder epoch](../../random-walk-ladder-epochs/strict-ladder-height.md)
 - [Finite-horizon reflected walk maximum law](../../ident-distrib-endpoint-prefix-max.md)
 
 ## Proof depends on
 
-- [Ladder epochs, ladder heights, and first-passage survival time](ladder-epochs-and-ladder-heights.md)
+- [Finite ladder times and first upcrossings](../../random-walk-ladder-epochs/strict-ladder-time-spec.md)
 - [Cyclic lemma for real partial sums](cyclic-lemma-for-real-partial-sums.md)
 - [Finite-horizon reflected walk maximum law](../../ident-distrib-endpoint-prefix-max.md)
 - [Strong Markov property for i.i.d. sequences: the post-stopping-time sequence is i.i.d](../../../strong-markov-property-of-i-i-d-sequences/strong-markov-iid-post-stopping-time-seq.md)

@@ -10,7 +10,8 @@ where $M_1$ is the positive-meander occupation measure of this walk at generatin
 
 ## Depends on
 
-- [Ladder epochs, ladder heights, and first-passage survival time](../fluctuation-theory-and-sparre-andersen/ladder-epochs-and-ladder-heights.md)
+- [Strict ascending ladder epoch](../../random-walk-ladder-epochs/strict-ladder-time.md)
+- [Height at a finite ascending ladder epoch](../../random-walk-ladder-epochs/strict-ladder-height.md)
 - [Independence of σ-fields, random variables and events](../../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 - [Positive-meander occupation measure](positive-meander-occupation-measure.md)
 

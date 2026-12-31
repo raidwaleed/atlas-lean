@@ -16,11 +16,11 @@ $$
 
 ## Depends on
 
-- [Ladder epochs, ladder heights, and first-passage survival time](ladder-epochs-and-ladder-heights.md)
+- [Weak descending passage and survival](../../random-walk-ladder-epochs/weak-descending-survival.md)
 
 ## Proof depends on
 
-- [Ladder epochs, ladder heights, and first-passage survival time](ladder-epochs-and-ladder-heights.md)
+- [Weak descending passage and survival](../../random-walk-ladder-epochs/weak-descending-survival.md)
 - [Spitzer's combinatorial identity for random-walk maxima](spitzer-baxter-combinatorial-identity.md)
 
 ## Sources

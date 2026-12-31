@@ -15,7 +15,7 @@ so the persistence exponent of $B^H$ is exactly $\theta(H) = 1 - H$ (recovering 
 ## Depends on
 
 
-- [Persistence probability and persistence exponent of Gaussian processes](stationary-gaussian-persistence-exponent.md)
+- [Persistence exponent of a real process](stationary-gaussian-persistence-exponent.md)
 - [Slepian's comparison inequality and existence of the persistence exponent](slepian-comparison-inequality-for-gaussian-persistence.md)
 - [Lamperti's correspondence for self-similar processes](lamperti-transform-for-self-similar-processes.md)
 - [Standard fractional Brownian motion](fractional-brownian-motion.md)

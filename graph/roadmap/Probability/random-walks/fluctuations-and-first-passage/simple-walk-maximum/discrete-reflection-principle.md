@@ -60,11 +60,14 @@ Explicitly, the common value is $2^{-n}\binom{n}{(n + 2a - b)/2}$ when $n + b$ i
 
 ## Depends on
 
-- [Running maximum of a fair simple walk](running-maximum-of-simple-random-walk.md)
+- [Admissible Paths](admissible-paths.md)
+- [Walk Position](walk-position.md)
+- [Running Maximum](running-maximum.md)
 
 ## Proof depends on
 
-- [Running maximum of a fair simple walk](running-maximum-of-simple-random-walk.md)
+- [First passage times and the running maximum of a simple random walk](running-maximum-of-simple-random-walk.md)
+- [Finite path counting](finite-path-counting.md)
 
 ## Sources
 

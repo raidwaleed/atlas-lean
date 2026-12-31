@@ -23,7 +23,8 @@ The Sparre Andersen survival probabilities tend to zero, so the first positive p
 ## Depends on
 
 - [Order statistics and gaps of a one-dimensional random walk](order-statistics-and-gaps-of-random-walks.md)
-- [Ladder epochs, ladder heights, and first-passage survival time](../fluctuation-theory-and-sparre-andersen/ladder-epochs-and-ladder-heights.md)
+- [Finite ladder times and first upcrossings](../../random-walk-ladder-epochs/strict-ladder-time-spec.md)
+- [Height at a finite ascending ladder epoch](../../random-walk-ladder-epochs/strict-ladder-height.md)
 - [Ascending ladder renewal function](pollaczek-spitzer-ladder-renewal-transform.md)
 - [Total variation distance between finite measures](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 - [Integration](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
@@ -35,6 +36,7 @@ The Sparre Andersen survival probabilities tend to zero, so the first positive p
 - [Finite vectors of top gaps via Feller chains](finite-vectors-of-top-gaps-via-feller-chains.md)
 - [Feller chain minima and first ladder heights](feller-chain-minima-and-first-ladder-heights.md)
 - [First ladder-height tail from the renewal function](first-ladder-height-tail-from-renewal-function.md)
+- [Weak descending passage and survival](../../random-walk-ladder-epochs/weak-descending-survival.md)
 
 ## Sources
 
