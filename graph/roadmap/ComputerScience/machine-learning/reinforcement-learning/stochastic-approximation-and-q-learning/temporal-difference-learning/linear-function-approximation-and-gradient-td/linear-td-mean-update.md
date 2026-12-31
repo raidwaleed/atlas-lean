@@ -36,8 +36,9 @@ the stationary weights act on the predicted values, not on the parameters.
 ## Expansion
 
 The mean identity concerns an update with a frozen parameter, not a conditional
-expectation at the random iterate. The two further steps are the normal equations
-and a bound on the quadratic form of the linear part of the mean.
+expectation at the random iterate. The two further steps, the normal equations and
+a bound on the quadratic form of the linear part of the mean, have pages, listed
+last under Proof depends on.
 
 The vector $Ar+b$ can also be computed as a stationary mean. Take the stationary
 chain $(i_t)_{t\in\mathbb Z}$ and sum the trace over the infinite past,
@@ -56,6 +57,8 @@ for every $t$, with no limit to take.
 - [Limiting trace mean](forgetting-the-past-in-a-finite-markov-trace-observation.md)
 - [Resolvent identity for the λ-return](lambda-return-resolvent.md)
 - [Projection formula and contraction of the λ-return](projected-lambda-return-contraction.md)
+- [Weighted normal equations for the projection onto the feature space](weighted-normal-equations-for-the-feature-projection.md), for the zero of the mean
+- [Quadratic form of the linear part of the λ-return](quadratic-form-of-the-linear-part-of-the-lambda-return.md), for the negative definiteness
 
 ## Sources
 

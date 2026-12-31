@@ -23,6 +23,8 @@ stationarity.
 - [Block sums of centred trace products tend to zero almost surely](block-sums-of-centred-trace-products-vanish.md)
 - [One block of a perturbed affine recursion with a negative definite mean](one-block-of-a-perturbed-affine-recursion.md)
 - [Linear stochastic approximation with Markov eligibility traces](linear-stochastic-approximation-with-traces.md)
+- [Weighted normal equations for the projection onto the feature space](weighted-normal-equations-for-the-feature-projection.md)
+- [Quadratic form of the linear part of the λ-return](quadratic-form-of-the-linear-part-of-the-lambda-return.md)
 - [Mean update and negative definiteness for linear TD(λ)](linear-td-mean-update.md)
 - [Almost sure convergence of linear TD(λ)](linear-td-almost-sure-convergence.md)
 
