@@ -45,34 +45,14 @@ theorem card_filter_piFinset_eqOn_of_mem (s : (i : ι) → Finset (α i)) (S : F
   have h : {g ∈ piFinset s | ∀ i, g i.1 = f i} =
       piFinset (fun i => if hi : i ∈ S then {f ⟨i, hi⟩} else s i) := by
     ext g
-    simp only [Finset.mem_filter, mem_piFinset]
-    constructor
-    · rintro ⟨hg, heq⟩ i
-      by_cases hi : i ∈ S
-      · simp [hi, heq ⟨i, hi⟩]
-      · simpa [hi] using hg i
-    · intro hg
-      constructor
-      · intro i
-        by_cases hi : i ∈ S
-        · have heq : g i = f ⟨i, hi⟩ := by simpa [hi] using hg i
-          rw [heq]
-          exact hf ⟨i, hi⟩
-        · simpa [hi] using hg i
-      · intro i
-        simpa [i.2] using hg i.1
-  rw [h, card_piFinset]
-  calc
-    (∏ i, (if hi : i ∈ S then {f ⟨i, hi⟩} else s i).card) =
-        ∏ i, if i ∈ S then 1 else (s i).card := by
-      apply Finset.prod_congr rfl
-      intro i _
-      split_ifs <;> simp
-    _ = ∏ i ∈ Finset.univ \ S, (s i).card := by
-      rw [Finset.sdiff_eq_filter, Finset.prod_filter]
-      apply Finset.prod_congr rfl
-      intro i _
-      by_cases hi : i ∈ S <;> simp [hi]
+    simp only [Finset.mem_filter, mem_piFinset, Subtype.forall, ← forall_and]
+    refine forall_congr' fun i => ?_
+    by_cases hi : i ∈ S
+    · simpa [hi] using fun h : g i = f ⟨i, hi⟩ => h ▸ hf ⟨i, hi⟩
+    · simp [hi]
+  rw [h, card_piFinset, Finset.sdiff_eq_filter, Finset.prod_filter]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  by_cases hi : i ∈ S <;> simp [hi]
 
 variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 

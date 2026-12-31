@@ -82,20 +82,11 @@ theorem prod_sum_eq_sum_piFinsetOn_mul {R : Type*} [CommSemiring R]
 theorem existsUnique_piFinsetOn (P : ι → Prop) [DecidablePred P]
     (T : ι → Finset σ) (d : σ) (t : ι → σ) (ht : ∀ i, P i → t i ∈ T i) :
     ∃! b : ι → σ, b ∈ piFinsetOn P T d ∧ ∀ i, P i → b i = t i := by
-  refine ⟨fun i => if P i then t i else d, ⟨?_, ?_⟩, ?_⟩
-  · rw [mem_piFinsetOn]
-    intro i
-    constructor
-    · intro hi
-      simpa [hi] using ht i hi
-    · intro hi
-      simp [hi]
-  · intro i hi
-    simp [hi]
-  · intro b hb
-    funext i
-    by_cases hi : P i
-    · simpa [hi] using hb.2 i hi
-    · simpa [hi] using ((mem_piFinsetOn P T d b).mp hb.1 i).2 hi
+  refine ⟨fun i => if P i then t i else d, ⟨?_, fun i hi => by simp [hi]⟩, fun b hb => ?_⟩
+  · simpa +contextual using ht
+  · funext i
+    split_ifs with hi
+    · exact hb.2 i hi
+    · exact ((mem_piFinsetOn P T d b).mp hb.1 i).2 hi
 
 end Fintype
