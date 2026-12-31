@@ -16,14 +16,11 @@ where $f^{(0)} = f$.
 
 ## Proof depends on
 
-- [ML estimate for contour integrals](../contour-integrals-and-antiderivatives/norm-contour-integral-le.md): applied to circles of radius less than $R$.
 - [Cauchy estimates along a complex line](../../several-complex-variables/holomorphic-functions-of-several-variables-are-a/norm-iterated-fderiv-apply-diag-le.md): with $E = \mathbb{C}$, $x = w$, $y = r$ and the open disc $D[w, R]$, where the $k$-th derivative of $f$ at $w$ applied to $(r, \dots, r)$ is $r^k f^{(k)}(w)$.
 
 ## Expansion
 
-- Prove that for every real $r$ with $0 < r < R$ and every integer $k \ge 0$, $f^{(k)}(w) = \frac{k!}{2\pi i} \int_{|\zeta - w| = r} \frac{f(\zeta)}{(\zeta - w)^{k+1}} \, d\zeta$, with the circle oriented counterclockwise (Lebl, 2026, version 1.10, Theorem 3.3.4, pp. 74–75).
-- Prove that for $f$ holomorphic near $w$, every $k \ge 0$ and real $r$, $D^k f(w)(r, \dots, r) = r^k f^{(k)}(w)$ (not covered in Lebl, 2026, version 1.10, Section 3.3).
-- Prove that for every real $r$ with $0 < r < R$ and every integer $k \ge 0$, $\bigl|f^{(k)}(w)\bigr| \, r^k \le k! \, M$ ([Cauchy estimates along a complex line](../../several-complex-variables/holomorphic-functions-of-several-variables-are-a/norm-iterated-fderiv-apply-diag-le.md)).
+The proof applies the Cauchy estimates along a complex line, listed under Proof depends on, on each circle of radius $r<R$, with the identity $D^kf(w)(r,\dots,r)=r^kf^{(k)}(w)$ between the $k$-th Fréchet derivative and the $k$-th complex derivative, and lets $r$ tend to $R$. The identity is a short induction on $k$, and the integral formula for the derivatives is not needed, so no step needs a page. Mathlib's `Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le` is a variant, with continuity up to a closed disc and the bound on its boundary circle, not this statement at its own strength. It remains to compare the statement with Theorem 3.3.8 and Exercise 3.3.25(a) of Lebl's book.
 
 ## Sources
 
