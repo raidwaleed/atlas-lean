@@ -13,8 +13,9 @@ import all CSLibExt.Complexity.NPComplete.ChainsTimeLagsUnitMakespanMemNP
 /-!
 # Tests of NP membership for unit jobs with time lags
 
-Check aliasing of start times and the offset column, then extract one verifier for a
-noncanonical deadline, a repeated arc and a truncated input.
+Check that two encodings of time two collide and that the lag test uses the sum of the
+predecessor's start and the lag. Extract one verifier for a noncanonical deadline, a repeated
+arc and a truncated input.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.ChainsTimeLagsUnitMakespanMemNP
@@ -25,19 +26,13 @@ open MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardiness
   (IsOneProcessorSchedule)
 
 -- Both payloads denote time two. Distinct bit strings must not allow a collision.
-example : distinct (delimit [false] ++ delimit [false, true]) = false := by
-  have hd : bitDecode (α := List ℕ) (delimit [false] ++ delimit [false, true]) =
-      some [2, 2] := by decide
-  rw [Bool.eq_false_iff, ne_eq, distinct_iff hd]
-  decide
+example : (bitDecode (α := List ℕ) (delimit [false] ++ delimit [false, true])).map
+    (fun s => (s, check (([1, 1], [], 3), s))) = some ([2, 2], false) := by decide
 
--- An offset strictly below the successor's start still has to equal the actual sum.
-example (d : ℕ) : verify
-    (bitEncode (([1, 1], [(0, 1, 2)], 4) : ChainsTimeLagsUnitMakespanInstance),
-      bitEncode (([0, 3], [0], [1], [d]) : Cert)) = true ↔ d = 2 := by
-  simp only [verify, bitDecode_bitEncode, Option.isSome_some, Bool.true_and,
-    check_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  simp [Valid, columns, respects, offset]
+-- The verifier computes the offset rather than reading it from the certificate.
+example (t l : ℕ) : check (([1, 1], [(0, 1, l)], 4), [t, 3]) = true ↔ t + l < 3 := by
+  simp [check, Valid, respects, offset]
+  omega
 
 -- Two unit jobs, no arcs, deadline two written with an implicit high bit.
 private def tight := delimit (bitEncode ([1, 1] : List ℕ)) ++ [false, false]
