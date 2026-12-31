@@ -318,6 +318,36 @@ private theorem finite_integralClosure [_root_.IsReduced B] :
     have := Algebra.FiniteType.quotient A P.val
     exact finite_integralClosure_of_isDomain A (B ⧸ P.val) k
 
+include k in
+-- A finitely generated algebra `A` over a perfect field has finite integral closure in the fraction
+-- field of every domain `B` finitely generated over `A`: this integral closure is contained in the
+-- integral closure of `B`, which is finite over `B`.
+public theorem Internal.finite_integralClosure_of_isFractionRing [IsDomain B] (L : Type u) [Field L]
+    [Algebra B L] [IsFractionRing B L] [Algebra A L] [IsScalarTower A B L] :
+    Module.Finite A (integralClosure A L) := by
+  have : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing k A
+  let : Algebra k B := ((algebraMap A B).comp (algebraMap k A)).toAlgebra
+  have : IsScalarTower k A B := .of_algebraMap_eq' rfl
+  have : Algebra.FiniteType k B := .trans ‹_› ‹Algebra.FiniteType A B›
+  have : Algebra.QuasiFinite B L := .of_isLocalization (nonZeroDivisors B)
+  let C := integralClosure B L
+  have : Module.Finite B C := finite_of_field k B L
+  let : Algebra A C := ((algebraMap B C).comp (algebraMap A B)).toAlgebra
+  have : IsScalarTower A B C := .of_algebraMap_eq' rfl
+  have : Algebra.FiniteType A C := .trans ‹Algebra.FiniteType A B› inferInstance
+  have : Module.Finite A (integralClosure A C) := finite_integralClosure_of_isDomain A C k
+  let g : integralClosure A L →+* C := (integralClosure A L).val.toRingHom.codRestrict C fun x ↦
+    (show IsIntegral A x.val from x.property).tower_top
+  have hg (x : integralClosure A L) : IsIntegral A (g x) := by
+    refine (isIntegral_algHom_iff
+      ({ C.val.toRingHom with commutes' := fun a ↦ (IsScalarTower.algebraMap_apply A B L a).symm } :
+        C →ₐ[A] L) Subtype.val_injective).1 x.property
+  let i : integralClosure A L →ₐ[A] integralClosure A C :=
+    { g.codRestrict (integralClosure A C) hg with
+      commutes' := fun a ↦ Subtype.ext (Subtype.ext (IsScalarTower.algebraMap_apply A B L a)) }
+  exact Module.Finite.of_injective i.toLinearMap fun x y h ↦
+    Subtype.ext (congrArg (fun z : integralClosure A C ↦ z.val.val) h)
+
 end Specialization
 
 /-! ### Relative normalization -/
