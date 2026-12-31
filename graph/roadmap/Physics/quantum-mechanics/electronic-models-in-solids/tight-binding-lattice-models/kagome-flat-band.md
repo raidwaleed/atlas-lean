@@ -33,7 +33,7 @@ Research level. A half-filled flat band of this kind is the design target of kag
 
 ## Depends on
 
-- [Kagome nearest-neighbour tight-binding model](kagome-nearest-neighbour-tight-binding-model.md)
+- [Kagome nearest-neighbour tight-binding model](kagome-tight-binding.md)
 
 ## Proof depends on
 
