@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.FormalDeRhamModels
+import MathlibExt.CategoryTheory.Adjunction.MapHomotopyCategory
 import MathlibExt.RingTheory.Kaehler.DeRham
 import Mathlib.Algebra.Homology.DerivedCategory.KInjective
 import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
@@ -41,18 +42,14 @@ private lemma existsResolution [EnoughInjectives C] (K : CochainComplex C ℕ) :
     ∃ (L : CochainComplex C ℕ) (u : K ⟶ L), QuasiIso u ∧ ∀ i, Injective (L.X i) := by
   obtain ⟨J, v, hv, hJ, hJ'⟩ := CochainComplex.Plus.modelCategoryQuillen.exists_quasiIso_injective
     (K.extend embeddingUpNat) 0
-  have : J.IsStrictlySupported embeddingUpNat := by
-    constructor
-    intro i hi
-    exact J.isZero_of_isStrictlyGE 0 i (by
-      have h : (i.toNat : ℤ) ≠ i := hi i.toNat
-      omega)
+  have : J.IsStrictlySupported embeddingUpNat := ⟨fun i hi ↦ J.isZero_of_isStrictlyGE 0 i (by
+    have h : (i.toNat : ℤ) ≠ i := hi i.toNat
+    omega)⟩
   let w := v ≫ inv (J.ιStupidTrunc embeddingUpNat)
   have hw : QuasiIso w := by unfold w; infer_instance
-  let L := J.restriction embeddingUpNat
-  obtain ⟨u, hu⟩ := (embeddingUpNat.extendFunctor C).map_surjective (X := K) (Y := L) w
-  refine ⟨L, u, ?_, fun i ↦ hJ _⟩
-  rw [← quasiIso_extendMap_iff u embeddingUpNat]
+  obtain ⟨u, hu⟩ := (embeddingUpNat.extendFunctor C).map_surjective (X := K)
+    (Y := J.restriction embeddingUpNat) w
+  refine ⟨_, u, (quasiIso_extendMap_iff u embeddingUpNat).mp ?_, fun i ↦ hJ _⟩
   change QuasiIso ((embeddingUpNat.extendFunctor C).map u)
   rw [hu]
   exact hw
@@ -132,25 +129,26 @@ open AlgebraicDifferentialSheaves
 variable (R : Type) [CommRing R]
 variable (Y : Over (Spec (CommRingCat.of R)))
 
+/-- For a scheme $Y$ over the spectrum of a commutative ring $R$, the $R$-algebra structure on the
+sections over the open $U$ given by the structure morphism of $Y$. -/
+private abbrev sectionAlgebra (U : Y.left.Opensᵒᵖ) : Algebra R (Y.left.presheaf.obj U) :=
+  ((scalarMap R Y).app U).hom.toAlgebra
+
+attribute [local instance] sectionAlgebra
+
 private def sectionD (i : ℕ) (U : Y.left.Opensᵒᵖ) :
-    (formPresheaf R Y i).obj U ⟶ (formPresheaf R Y (i + 1)).obj U := by
-  let A := Y.left.presheaf.obj U
-  let : Algebra R A := ((scalarMap R Y).app U).hom.toAlgebra
-  let d := KaehlerDifferential.deRhamPow (R := R) (A := A) i
-  exact ConcreteCategory.ofHom (C := ModuleCat R) {
-    toFun := fun x ↦ d x
-    map_add' := fun x y ↦ d.map_add x y
+    (formPresheaf R Y i).obj U ⟶ (formPresheaf R Y (i + 1)).obj U :=
+  ConcreteCategory.ofHom (C := ModuleCat R) {
+    KaehlerDifferential.deRhamPow (R := R) (A := Y.left.presheaf.obj U) i with
     map_smul' := fun r x ↦ Subtype.ext
-      (KaehlerDifferential.deRham_algebraMap_smul (R := R) (A := A) r x.val) }
+      (KaehlerDifferential.deRham_algebraMap_smul (A := Y.left.presheaf.obj U) r x.val) }
 
 private lemma sectionD_generator (i : ℕ) (U : Y.left.Opensᵒᵖ)
     (a : Y.left.presheaf.obj U) (b : Fin i → Y.left.presheaf.obj U) :
     sectionD R Y i U (generator R Y i U a b) = generator R Y (i + 1) U 1 (Fin.cons a b) := by
-  let A := Y.left.presheaf.obj U
-  let : Algebra R A := ((scalarMap R Y).app U).hom.toAlgebra
   unfold generator
   rw [one_smul]
-  exact Subtype.ext (KaehlerDifferential.deRham_smul_ιMulti (R := R) (A := A) i a b)
+  exact Subtype.ext (KaehlerDifferential.deRham_smul_ιMulti (R := R) i a b)
 
 variable {Y} {Z : Over (Spec (CommRingCat.of R))} {U : Z.left.Opensᵒᵖ} {V : Y.left.Opensᵒᵖ}
   (φ : Z.left.presheaf.obj U ⟶ Y.left.presheaf.obj V)
@@ -162,15 +160,11 @@ private def oneFormsMap : CommRingCat.KaehlerDifferential ((scalarMap R Z).app U
   map_add' x y := (CommRingCat.KaehlerDifferential.map hφ).hom.map_add x y
   map_smul' a x := (CommRingCat.KaehlerDifferential.map hφ).hom.map_smul a x
 
-private def formsMap (i : ℕ) : (formPresheaf R Z i).obj U ⟶ (formPresheaf R Y i).obj V := by
+private def formsMap (i : ℕ) : (formPresheaf R Z i).obj U ⟶ (formPresheaf R Y i).obj V :=
   let F := ExteriorAlgebra.powMapₛₗ i φ.hom (oneFormsMap R φ hφ)
-  refine ConcreteCategory.ofHom (C := ModuleCat R) {
-    toFun := fun x ↦ F x
-    map_add' := fun x y ↦ F.map_add x y
-    map_smul' := ?_ }
-  intro a x
-  refine (F.map_smulₛₗ (((scalarMap R Z).app U).hom a) x).trans ?_
-  exact congrArg (fun r : Y.left.presheaf.obj V ↦ r • F x) (CategoryTheory.congr_fun hφ.symm a)
+  ConcreteCategory.ofHom (C := ModuleCat R) { F.toAddMonoidHom with
+    map_smul' := fun a x ↦ (F.map_smulₛₗ (((scalarMap R Z).app U).hom a) x).trans <|
+      congrArg (fun r : Y.left.presheaf.obj V ↦ r • F x) (CategoryTheory.congr_fun hφ.symm a) }
 
 private lemma formsMap_generator (i : ℕ) (a : Z.left.presheaf.obj U)
     (b : Fin i → Z.left.presheaf.obj U) :
@@ -184,12 +178,8 @@ private lemma formsMap_generator (i : ℕ) (a : Z.left.presheaf.obj U)
 
 private lemma formsMap_d (i : ℕ) :
     formsMap R φ hφ i ≫ sectionD R Y i V = sectionD R Z i U ≫ formsMap R φ hφ (i + 1) := by
-  let A := Z.left.presheaf.obj U
-  let B := Y.left.presheaf.obj V
-  let : Algebra R A := ((scalarMap R Z).app U).hom.toAlgebra
-  let : Algebra R B := ((scalarMap R Y).app V).hom.toAlgebra
   ext x
-  exact Subtype.ext (KaehlerDifferential.mapₛₗ_deRham (R := R) (A := A) (R' := R) (B := B)
+  exact Subtype.ext (KaehlerDifferential.mapₛₗ_deRham (R := R) (R' := R)
     φ.hom (oneFormsMap R φ hφ) (fun a ↦ CommRingCat.KaehlerDifferential.map_d hφ a) x.val).symm
 
 variable (Y)
@@ -223,13 +213,8 @@ private lemma forms_ext {i : ℕ} {M : ModuleCat.{0} R}
     (hg : ∀ (a : Z.left.presheaf.obj U) (b : Fin i → Z.left.presheaf.obj U),
       g (generator R Z i U a b) = h (generator R Z i U a b)) : g = h := by
   let A := Z.left.presheaf.obj U
-  let : Algebra R A := ((scalarMap R Z).app U).hom.toAlgebra
-  let g' : (⋀[A]^i Ω[A⁄R]) →+ M := g.hom.toAddMonoidHom
-  let h' : (⋀[A]^i Ω[A⁄R]) →+ M := h.hom.toAddMonoidHom
-  have e : g' = h' := by
-    apply KaehlerDifferential.addMonoidHom_ext_ιMulti (R := R) (A := A)
-    intro a b
-    exact hg a b
+  have e : (g.hom.toAddMonoidHom : ⋀[A]^i Ω[A⁄R] →+ M) = h.hom.toAddMonoidHom :=
+    KaehlerDifferential.addMonoidHom_ext_ιMulti (R := R) (A := A) hg
   ext x
   exact DFunLike.congr_fun e x
 
@@ -255,58 +240,38 @@ private def rawRestriction (i : ℕ) : formPresheaf R Z i ⟶
     exact congrArg₂ (generator R Y i _) (CategoryTheory.congr_fun (f.left.naturality j) a)
       (funext fun l ↦ CategoryTheory.congr_fun (f.left.naturality j) (b l))
 
-private def toPushedForms (i : ℕ) : formPresheaf R Z i ⟶
-    ((TopCat.Sheaf.pushforward (ModuleCat.{0} R) (TopCat.ofHom f.left.base.hom)).obj
-      ((relativeDifferential R Y).natComplex.X i)).obj :=
-  rawRestriction R f i ≫ Functor.whiskerLeft (TopologicalSpace.Opens.map f.left.base).op
+/-- For a morphism $f : Y \to Z$ of schemes over the spectrum of a commutative ring $R$, the map of
+complexes of presheaves from the relative differential forms on $Z$ to the direct image under $f$
+of the sheafified relative differential forms on $Y$, given by restriction of forms along $f$. -/
+private def toPushedForms : CochainComplex.of (formPresheaf R Z) (relativeDifferential R Z).d
+      (relativeDifferential R Z).square ⟶
+    ((sheafToPresheaf (topology R Z) (ModuleCat.{0} R)).mapHomologicalComplex (.up ℕ)).obj
+      (((TopCat.Sheaf.pushforward (ModuleCat.{0} R)
+        (TopCat.ofHom f.left.base.hom)).mapHomologicalComplex (.up ℕ)).obj
+          (relativeDifferential R Y).natComplex) where
+  f i := rawRestriction R f i ≫ Functor.whiskerLeft (TopologicalSpace.Opens.map f.left.base).op
     (toSheafify (topology R Y) (formPresheaf R Y i))
-
-private def sheafRestriction (i : ℕ) : (relativeDifferential R Z).natComplex.X i ⟶
-    (TopCat.Sheaf.pushforward (ModuleCat.{0} R) (TopCat.ofHom f.left.base.hom)).obj
-      ((relativeDifferential R Y).natComplex.X i) :=
-  ⟨sheafifyLift (topology R Z) (toPushedForms R f i) (ObjectProperty.FullSubcategory.property _)⟩
-
-private lemma sheafRestriction_fac (i : ℕ) :
-    toSheafify (topology R Z) (formPresheaf R Z i) ≫ (sheafRestriction R f i).hom =
-      toPushedForms R f i :=
-  toSheafify_sheafifyLift _ _ _
-
-private lemma natComplex_d (i : ℕ) :
-    ((relativeDifferential R Y).natComplex.d i (i + 1)).hom =
-    sheafifyMap (topology R Y) ((relativeDifferential R Y).d i) := by
-  change sheafifyMap (topology R Y) (CochainComplex.of.d (formPresheaf R Y)
-    (relativeDifferential R Y).d i (i + 1)) = _
-  rw [CochainComplex.of_d]
+  comm' i j hij := by
+    obtain rfl : i + 1 = j := hij
+    let F := (TopologicalSpace.Opens.map f.left.base).op
+    let K (W) := CochainComplex.of _ (relativeDifferential R W).d (relativeDifferential R W).square
+    have hK (W) : (K W).d i (i + 1) = (relativeDifferential R W).d i := CochainComplex.of_d _ _ _
+    have h : rawRestriction R f i ≫ F.whiskerLeft ((relativeDifferential R Y).d i) =
+        (relativeDifferential R Z).d i ≫ rawRestriction R f (i + 1) := by
+      ext U : 2
+      exact formsMap_d R (f.left.app U.unop) (scalarSquare R f U) i
+    change (rawRestriction R f i ≫ F.whiskerLeft (toSheafify _ _)) ≫
+      F.whiskerLeft (sheafifyMap (topology R Y) ((K Y).d i (i + 1))) =
+        (K Z).d i (i + 1) ≫ rawRestriction R f (i + 1) ≫ F.whiskerLeft (toSheafify _ _)
+    rw [hK, hK, Category.assoc, ← Functor.whiskerLeft_comp, ← toSheafify_naturality,
+      Functor.whiskerLeft_comp, reassoc_of% h]
 
 private def restrictionMap : (relativeDifferential R Z).natComplex ⟶
     ((TopCat.Sheaf.pushforward (ModuleCat.{0} R)
       (TopCat.ofHom f.left.base.hom)).mapHomologicalComplex (.up ℕ)).obj
-        (relativeDifferential R Y).natComplex where
-  f := sheafRestriction R f
-  comm' i j hij := by
-    obtain rfl : i + 1 = j := hij
-    apply Sheaf.hom_ext
-    let F := TopCat.Sheaf.pushforward (ModuleCat.{0} R) (TopCat.ofHom f.left.base.hom)
-    let d := F.map ((relativeDifferential R Y).natComplex.d i (i + 1))
-    change (sheafRestriction R f i).hom ≫ d.hom =
-      ((relativeDifferential R Z).natComplex.d i (i + 1)).hom ≫ (sheafRestriction R f (i + 1)).hom
-    erw [natComplex_d, ← sheafifyLift_comp (topology R Z) (toPushedForms R f i)
-      (ObjectProperty.FullSubcategory.property _) d.hom (ObjectProperty.FullSubcategory.property _),
-      sheafifyMap_sheafifyLift]
-    congr 1
-    ext U : 2
-    let V := op (f.left ⁻¹ᵁ U.unop)
-    change ((rawRestriction R f i).app U ≫ (toSheafify (topology R Y)
-      (formPresheaf R Y i)).app V) ≫ ((relativeDifferential R Y).natComplex.d i (i + 1)).hom.app V =
-        sectionD R Z i U ≫ (rawRestriction R f (i + 1)).app U ≫
-          (toSheafify (topology R Y) (formPresheaf R Y (i + 1))).app V
-    erw [Category.assoc, natComplex_d]
-    have h := NatTrans.congr_app
-      (toSheafify_naturality (topology R Y) ((relativeDifferential R Y).d i)) V
-    rw [NatTrans.comp_app, NatTrans.comp_app] at h
-    erw [← h, ← Category.assoc, ← Category.assoc (sectionD R Z i U)]
-    exact congrArg (· ≫ (toSheafify (topology R Y) (formPresheaf R Y (i + 1))).app V)
-      (formsMap_d R (f.left.app U.unop) (scalarSquare R f U) i)
+        (relativeDifferential R Y).natComplex :=
+  (((sheafificationAdjunction (topology R Z) (ModuleCat.{0} R)).mapHomologicalComplexAdjunction
+    (.up ℕ)).homEquiv _ _).symm (toPushedForms R f)
 
 private lemma restrictionMap_generator (i : ℕ) (U : Z.left.Opensᵒᵖ)
     (a : Z.left.presheaf.obj U) (b : Fin i → Z.left.presheaf.obj U) :
@@ -314,7 +279,10 @@ private lemma restrictionMap_generator (i : ℕ) (U : Z.left.Opensᵒᵖ)
       (Differential.sheafGenerator R Z (relativeDifferential R Z) i U a b) =
     Differential.sheafGenerator R Y (relativeDifferential R Y) i (op (f.left ⁻¹ᵁ U.unop))
       ((f.left.app U.unop).hom a) (fun j ↦ (f.left.app U.unop).hom (b j)) := by
-  refine (CategoryTheory.congr_fun (NatTrans.congr_app (sheafRestriction_fac R f i) U)
+  have h := (((sheafificationAdjunction (topology R Z)
+    (ModuleCat.{0} R)).mapHomologicalComplexAdjunction (.up ℕ)).homEquiv _ _).apply_symm_apply
+      (toPushedForms R f)
+  refine (CategoryTheory.congr_fun (NatTrans.congr_app (HomologicalComplex.congr_hom h i) U)
     (generator R Z i U a b)).trans ?_
   exact congrArg ((toSheafify (topology R Y) (formPresheaf R Y i)).app
     (op (f.left ⁻¹ᵁ U.unop)))
