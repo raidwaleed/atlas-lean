@@ -1225,46 +1225,6 @@ private lemma ads_logTanIntegral_pi_div_four :
 private def adsResidueSum (j : ℕ) : ℝ :=
   ∑' n : ℕ, (1 : ℝ) / (((8 * n + j : ℕ) : ℝ) ^ 2)
 
-private lemma ads_sin_residue_one (n : ℕ) :
-    Real.sin (((8 * n + 1 : ℕ) : ℝ) * (Real.pi / 4)) = Real.sqrt 2 / 2 := by
-  have harg : ((8 * n + 1 : ℕ) : ℝ) * (Real.pi / 4) =
-      Real.pi / 4 + (n : ℝ) * (2 * Real.pi) := by
-    push_cast
-    ring
-  rw [harg, Real.sin_add_nat_mul_two_pi, Real.sin_pi_div_four]
-
-private lemma ads_sin_residue_three (n : ℕ) :
-    Real.sin (((8 * n + 3 : ℕ) : ℝ) * (Real.pi / 4)) = Real.sqrt 2 / 2 := by
-  have harg : ((8 * n + 3 : ℕ) : ℝ) * (Real.pi / 4) =
-      3 * Real.pi / 4 + (n : ℝ) * (2 * Real.pi) := by
-    push_cast
-    ring
-  rw [harg, Real.sin_add_nat_mul_two_pi,
-    show 3 * Real.pi / 4 = Real.pi - Real.pi / 4 by ring,
-    Real.sin_pi_sub, Real.sin_pi_div_four]
-
-private lemma ads_sin_residue_five (n : ℕ) :
-    Real.sin (((8 * n + 5 : ℕ) : ℝ) * (Real.pi / 4)) = -(Real.sqrt 2 / 2) := by
-  have harg : ((8 * n + 5 : ℕ) : ℝ) * (Real.pi / 4) =
-      5 * Real.pi / 4 + (n : ℝ) * (2 * Real.pi) := by
-    push_cast
-    ring
-  rw [harg, Real.sin_add_nat_mul_two_pi,
-    show 5 * Real.pi / 4 = Real.pi / 4 + Real.pi by ring,
-    Real.sin_add_pi, Real.sin_pi_div_four]
-
-private lemma ads_sin_residue_seven (n : ℕ) :
-    Real.sin (((8 * n + 7 : ℕ) : ℝ) * (Real.pi / 4)) = -(Real.sqrt 2 / 2) := by
-  have harg : ((8 * n + 7 : ℕ) : ℝ) * (Real.pi / 4) =
-      7 * Real.pi / 4 + (n : ℝ) * (2 * Real.pi) := by
-    push_cast
-    ring
-  rw [harg, Real.sin_add_nat_mul_two_pi,
-    show 7 * Real.pi / 4 = 3 * Real.pi / 4 + Real.pi by ring,
-    Real.sin_add_pi,
-    show 3 * Real.pi / 4 = Real.pi - Real.pi / 4 by ring,
-    Real.sin_pi_sub, Real.sin_pi_div_four]
-
 private lemma ads_SineTerm_summable (x : ℝ) : Summable (adsSineTerm x) := by
   unfold adsSineTerm
   simpa only [one_pow, one_mul] using
@@ -1280,70 +1240,40 @@ private lemma ads_tsum_mod_four {f : ℕ → ℝ} (hf : Summable f) :
     (∑' m : ℕ, f (2 + 4 * m)) + ∑' m : ℕ, f (3 + 4 * m)) = _
   ring_nf
 
-/-- If `2 * k + 1 = 8 * n + j`, then the `k`-th sine term at `π / 8` equals
-`sin ((8 * n + j) * (π / 4)) * (1 / (8 * n + j) ^ 2)`. -/
-private lemma ads_SineTerm_pi_div_eight (n j : ℕ) {k : ℕ} (hk : 2 * k + 1 = 8 * n + j) :
-    adsSineTerm (Real.pi / 8) k = Real.sin (((8 * n + j : ℕ) : ℝ) * (Real.pi / 4)) *
-      ((1 : ℝ) / (((8 * n + j : ℕ) : ℝ) ^ 2)) := by
-  unfold adsSineTerm
-  rw [hk]
+/-- If `2 * i + 1 = j`, then the sine terms at `π / 8` with index `4 * n + i`, summed over
+the natural numbers `n`, give `sin (j * (π / 4)) * adsResidueSum j`. -/
+private lemma ads_tsum_SineTerm_pi_div_eight {i j : ℕ} (hij : 2 * i + 1 = j) :
+    (∑' n : ℕ, adsSineTerm (Real.pi / 8) (4 * n + i)) =
+      Real.sin (j * (Real.pi / 4)) * adsResidueSum j := by
+  rw [adsResidueSum, ← tsum_mul_left]
+  refine tsum_congr fun n => ?_
   have harg : 2 * ((8 * n + j : ℕ) : ℝ) * (Real.pi / 8) =
-      ((8 * n + j : ℕ) : ℝ) * (Real.pi / 4) := by ring
-  rw [harg]
-  ring
-
-private lemma ads_SineTerm_pi_div_eight_residue_one (n : ℕ) :
-    adsSineTerm (Real.pi / 8) (4 * n) = Real.sqrt 2 / 2 *
-      ((1 : ℝ) / (((8 * n + 1 : ℕ) : ℝ) ^ 2)) := by
-  rw [ads_SineTerm_pi_div_eight n 1 (by omega), ads_sin_residue_one]
-
-private lemma ads_SineTerm_pi_div_eight_residue_three (n : ℕ) :
-    adsSineTerm (Real.pi / 8) (4 * n + 1) = Real.sqrt 2 / 2 *
-      ((1 : ℝ) / (((8 * n + 3 : ℕ) : ℝ) ^ 2)) := by
-  rw [ads_SineTerm_pi_div_eight n 3 (by omega), ads_sin_residue_three]
-
-private lemma ads_SineTerm_pi_div_eight_residue_five (n : ℕ) :
-    adsSineTerm (Real.pi / 8) (4 * n + 2) = -(Real.sqrt 2 / 2) *
-      ((1 : ℝ) / (((8 * n + 5 : ℕ) : ℝ) ^ 2)) := by
-  rw [ads_SineTerm_pi_div_eight n 5 (by omega), ads_sin_residue_five]
-
-private lemma ads_SineTerm_pi_div_eight_residue_seven (n : ℕ) :
-    adsSineTerm (Real.pi / 8) (4 * n + 3) = -(Real.sqrt 2 / 2) *
-      ((1 : ℝ) / (((8 * n + 7 : ℕ) : ℝ) ^ 2)) := by
-  rw [ads_SineTerm_pi_div_eight n 7 (by omega), ads_sin_residue_seven]
-
-private lemma ads_tsum_SineTerm_pi_div_eight_residue_one :
-    (∑' n : ℕ, adsSineTerm (Real.pi / 8) (4 * n)) =
-      Real.sqrt 2 / 2 * adsResidueSum 1 := by
-  unfold adsResidueSum
-  simp_rw [ads_SineTerm_pi_div_eight_residue_one, tsum_mul_left]
-
-private lemma ads_tsum_SineTerm_pi_div_eight_residue_three :
-    (∑' n : ℕ, adsSineTerm (Real.pi / 8) (4 * n + 1)) =
-      Real.sqrt 2 / 2 * adsResidueSum 3 := by
-  unfold adsResidueSum
-  simp_rw [ads_SineTerm_pi_div_eight_residue_three, tsum_mul_left]
-
-private lemma ads_tsum_SineTerm_pi_div_eight_residue_five :
-    (∑' n : ℕ, adsSineTerm (Real.pi / 8) (4 * n + 2)) =
-      -(Real.sqrt 2 / 2) * adsResidueSum 5 := by
-  unfold adsResidueSum
-  simp_rw [ads_SineTerm_pi_div_eight_residue_five, tsum_mul_left]
-
-private lemma ads_tsum_SineTerm_pi_div_eight_residue_seven :
-    (∑' n : ℕ, adsSineTerm (Real.pi / 8) (4 * n + 3)) =
-      -(Real.sqrt 2 / 2) * adsResidueSum 7 := by
-  unfold adsResidueSum
-  simp_rw [ads_SineTerm_pi_div_eight_residue_seven, tsum_mul_left]
+      j * (Real.pi / 4) + n * (2 * Real.pi) := by
+    push_cast
+    ring
+  rw [adsSineTerm, show 2 * (4 * n + i) + 1 = 8 * n + j by omega, harg,
+    Real.sin_add_nat_mul_two_pi, div_eq_mul_one_div]
 
 private lemma ads_SineSeries_pi_div_eight :
     adsSineSeries (Real.pi / 8) = Real.sqrt 2 / 2 *
       (adsResidueSum 1 + adsResidueSum 3 - adsResidueSum 5 - adsResidueSum 7) := by
-  rw [adsSineSeries, ads_tsum_mod_four (ads_SineTerm_summable (Real.pi / 8)),
-    ads_tsum_SineTerm_pi_div_eight_residue_one,
-    ads_tsum_SineTerm_pi_div_eight_residue_three,
-    ads_tsum_SineTerm_pi_div_eight_residue_five,
-    ads_tsum_SineTerm_pi_div_eight_residue_seven]
+  have h1 : Real.sin ((1 : ℕ) * (Real.pi / 4)) = Real.sqrt 2 / 2 := by
+    rw [Nat.cast_one, one_mul, Real.sin_pi_div_four]
+  have h3 : Real.sin ((3 : ℕ) * (Real.pi / 4)) = Real.sqrt 2 / 2 := by
+    rw [show (3 : ℕ) * (Real.pi / 4) = Real.pi - Real.pi / 4 by push_cast; ring,
+      Real.sin_pi_sub, Real.sin_pi_div_four]
+  have h5 : Real.sin ((5 : ℕ) * (Real.pi / 4)) = -(Real.sqrt 2 / 2) := by
+    rw [show (5 : ℕ) * (Real.pi / 4) = Real.pi / 4 + Real.pi by push_cast; ring,
+      Real.sin_add_pi, Real.sin_pi_div_four]
+  have h7 : Real.sin ((7 : ℕ) * (Real.pi / 4)) = -(Real.sqrt 2 / 2) := by
+    rw [show (7 : ℕ) * (Real.pi / 4) = 2 * Real.pi - Real.pi / 4 by push_cast; ring,
+      Real.sin_two_pi_sub, Real.sin_pi_div_four]
+  have h0 : (∑' n : ℕ, adsSineTerm (Real.pi / 8) (4 * n)) = _ :=
+    ads_tsum_SineTerm_pi_div_eight (i := 0) (j := 1) rfl
+  rw [adsSineSeries, ads_tsum_mod_four (ads_SineTerm_summable (Real.pi / 8)), h0,
+    ads_tsum_SineTerm_pi_div_eight (i := 1) (j := 3) rfl,
+    ads_tsum_SineTerm_pi_div_eight (i := 2) (j := 5) rfl,
+    ads_tsum_SineTerm_pi_div_eight (i := 3) (j := 7) rfl, h1, h3, h5, h7]
   ring
 
 private lemma ads_logTanIntegral_pi_div_eight :
@@ -1355,115 +1285,34 @@ private lemma ads_logTanIntegral_pi_div_eight :
       constructor <;> linarith [Real.pi_pos]),
     ads_SineSeries_pi_div_eight]
 
-private lemma ads_all_inv_sq_summable :
-    Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) :=
-  Real.summable_one_div_nat_pow.mpr (by norm_num)
-
-private lemma ads_even_inv_sq_summable :
-    Summable (fun n : ℕ => (1 : ℝ) / (((2 * n : ℕ) : ℝ) ^ 2)) := by
-  have hinj : Function.Injective (fun n : ℕ => 2 * n) := by
-    intro a b hab
-    exact Nat.mul_left_cancel (by norm_num) hab
-  simpa only [Function.comp_def] using ads_all_inv_sq_summable.comp_injective hinj
-
-private lemma ads_even_inv_sq_tsum :
-    (∑' n : ℕ, (1 : ℝ) / (((2 * n : ℕ) : ℝ) ^ 2)) =
-      (1 / 4 : ℝ) * ∑' n : ℕ, (1 : ℝ) / ((n : ℝ) ^ 2) := by
-  have hterm (n : ℕ) : (1 : ℝ) / (((2 * n : ℕ) : ℝ) ^ 2) =
-      (1 / 4 : ℝ) * ((1 : ℝ) / ((n : ℝ) ^ 2)) := by
-    by_cases hn : n = 0
-    · subst n
-      norm_num
-    · have hcast : ((2 * n : ℕ) : ℝ) = 2 * (n : ℝ) := by
-        push_cast
-        ring
-      rw [hcast]
-      field_simp
-      ring
-  simp_rw [hterm, tsum_mul_left]
-
 private lemma ads_odd_inv_sq_tsum :
     (∑' n : ℕ, (1 : ℝ) / (((2 * n + 1 : ℕ) : ℝ) ^ 2)) =
       Real.pi ^ 2 / 8 := by
-  have hzeta : (∑' n : ℕ, (1 : ℝ) / ((n : ℝ) ^ 2)) = Real.pi ^ 2 / 6 :=
-    hasSum_zeta_two.tsum_eq
-  have hsplit := tsum_even_add_odd
-    (f := fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2))
-    ads_even_inv_sq_summable summable_one_div_odd_sq
-  rw [ads_even_inv_sq_tsum, hzeta] at hsplit
-  linarith [sq_pos_of_pos Real.pi_pos]
-
-private lemma ads_base_residue_one :
-    (∑' n : ℕ, (1 : ℝ) / (((2 * (4 * n) + 1 : ℕ) : ℝ) ^ 2)) =
-      adsResidueSum 1 := by
-  unfold adsResidueSum
-  apply tsum_congr
-  intro n
-  rw [show 2 * (4 * n) + 1 = 8 * n + 1 by omega]
-
-private lemma ads_base_residue_three :
-    (∑' n : ℕ, (1 : ℝ) / (((2 * (4 * n + 1) + 1 : ℕ) : ℝ) ^ 2)) =
-      adsResidueSum 3 := by
-  unfold adsResidueSum
-  apply tsum_congr
-  intro n
-  rw [show 2 * (4 * n + 1) + 1 = 8 * n + 3 by omega]
-
-private lemma ads_base_residue_five :
-    (∑' n : ℕ, (1 : ℝ) / (((2 * (4 * n + 2) + 1 : ℕ) : ℝ) ^ 2)) =
-      adsResidueSum 5 := by
-  unfold adsResidueSum
-  apply tsum_congr
-  intro n
-  rw [show 2 * (4 * n + 2) + 1 = 8 * n + 5 by omega]
-
-private lemma ads_base_residue_seven :
-    (∑' n : ℕ, (1 : ℝ) / (((2 * (4 * n + 3) + 1 : ℕ) : ℝ) ^ 2)) =
-      adsResidueSum 7 := by
-  unfold adsResidueSum
-  apply tsum_congr
-  intro n
-  rw [show 2 * (4 * n + 3) + 1 = 8 * n + 7 by omega]
+  have heven : HasSum (fun n : ℕ => (1 : ℝ) / (((2 * n : ℕ) : ℝ) ^ 2))
+      (1 / 4 * (Real.pi ^ 2 / 6)) := by
+    refine (hasSum_zeta_two.mul_left (1 / 4)).congr_fun fun n => ?_
+    push_cast
+    ring
+  have h := (heven.even_add_odd (f := fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2))
+    summable_one_div_odd_sq.hasSum).unique hasSum_zeta_two
+  linarith
 
 private lemma ads_residue_sum_total :
     adsResidueSum 1 + adsResidueSum 3 + adsResidueSum 5 + adsResidueSum 7 =
       Real.pi ^ 2 / 8 := by
-  have h := ads_tsum_mod_four summable_one_div_odd_sq
-  rw [ads_odd_inv_sq_tsum, ads_base_residue_one, ads_base_residue_three,
-    ads_base_residue_five, ads_base_residue_seven] at h
-  linarith
-
-private lemma ads_shifted_tsum_one :
-    (∑' n : ℕ, (1 : ℝ) / (((n : ℝ) + (1 / 8 : ℝ)) ^ 2)) =
-      64 * adsResidueSum 1 := by
+  rw [← ads_odd_inv_sq_tsum, ads_tsum_mod_four summable_one_div_odd_sq]
   unfold adsResidueSum
-  calc
-    (∑' n : ℕ, (1 : ℝ) / (((n : ℝ) + (1 / 8 : ℝ)) ^ 2)) =
-        ∑' n : ℕ, 64 * ((1 : ℝ) / (((8 * n + 1 : ℕ) : ℝ) ^ 2)) := by
-      apply tsum_congr
-      intro n
-      push_cast
-      have h : 8 * (n : ℝ) + 1 ≠ 0 := by positivity
-      field_simp
-      ring
-    _ = 64 * ∑' n : ℕ, (1 : ℝ) / (((8 * n + 1 : ℕ) : ℝ) ^ 2) :=
-      tsum_mul_left
+  ring_nf
 
-private lemma ads_shifted_tsum_three :
-    (∑' n : ℕ, (1 : ℝ) / (((n : ℝ) + (3 / 8 : ℝ)) ^ 2)) =
-      64 * adsResidueSum 3 := by
-  unfold adsResidueSum
-  calc
-    (∑' n : ℕ, (1 : ℝ) / (((n : ℝ) + (3 / 8 : ℝ)) ^ 2)) =
-        ∑' n : ℕ, 64 * ((1 : ℝ) / (((8 * n + 3 : ℕ) : ℝ) ^ 2)) := by
-      apply tsum_congr
-      intro n
-      push_cast
-      have h : 8 * (n : ℝ) + 3 ≠ 0 := by positivity
-      field_simp
-      ring
-    _ = 64 * ∑' n : ℕ, (1 : ℝ) / (((8 * n + 3 : ℕ) : ℝ) ^ 2) :=
-      tsum_mul_left
+/-- If `s = j / 8` for a natural number `j`, then the sum of `1 / (n + s) ^ 2` over the
+natural numbers `n` is `64 * adsResidueSum j`. -/
+private lemma ads_shifted_tsum (j : ℕ) {s : ℝ} (hs : s = j / 8) :
+    (∑' n : ℕ, (1 : ℝ) / (((n : ℝ) + s) ^ 2)) = 64 * adsResidueSum j := by
+  rw [adsResidueSum, ← tsum_mul_left]
+  refine tsum_congr fun n => ?_
+  push_cast
+  rw [show (n : ℝ) + s = (8 * n + j) / 8 by rw [hs]; ring, div_pow, div_div_eq_mul_div]
+  ring
 
 /-- **Bhandari's arcsine-over-sine integral.** Let $G = \sum_{n \ge 0} (-1)^n/(2n+1)^2$ be
 Catalan's constant, and for $s > 0$ let $S_s = \sum_{n \ge 0} 1/(n + s)^2$. Then the integral
@@ -1490,7 +1339,8 @@ public theorem arcsin_div_sin_integral : ∫ x in (0 : ℝ)..(Real.pi / 2), Real
   (tsum (fun n : ℕ => (1 : ℝ) / (((n : ℝ) + (1 / 8 : ℝ)) ^ 2)) + tsum
   (fun n : ℕ => (1 : ℝ) / (((n : ℝ) + (3 / 8 : ℝ)) ^ 2))) := by
   rw [ads_integral_eq_logTan_values, ads_logTanIntegral_pi_div_eight,
-    ads_logTanIntegral_pi_div_four, ads_shifted_tsum_one, ads_shifted_tsum_three]
+    ads_logTanIntegral_pi_div_four, ads_shifted_tsum 1 (s := 1 / 8) (by norm_num),
+    ads_shifted_tsum 3 (s := 3 / 8) (by norm_num)]
   have hsum := ads_residue_sum_total
   have hdiff : adsResidueSum 1 + adsResidueSum 3 - adsResidueSum 5 -
       adsResidueSum 7 =
