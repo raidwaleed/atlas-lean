@@ -548,25 +548,14 @@ private theorem prefixes_eq_of_length {f g : Bool → List Bool}
     (hlen : ∀ x, (f x).length = (g x).length) : f = g := by
   obtain ⟨m, hm⟩ := hf 1
   obtain ⟨n, hn⟩ := hg 1
-  have hp : f false ++ f true <+: binaryPrefix (max m n) :=
-    by
-      simpa [binaryPrefix, morphIterate_succ_right, morphExtend_singleton, morphIterate_zero, mu]
-        using hm.trans (binaryPrefix_mono (Nat.le_max_left m n))
-  have hq : g false ++ g true <+: binaryPrefix (max m n) :=
-    by
-      simpa [binaryPrefix, morphIterate_succ_right, morphExtend_singleton, morphIterate_zero, mu]
-        using hn.trans (binaryPrefix_mono (Nat.le_max_right m n))
-  have hfalse : f false = g false :=
-    (List.prefix_of_prefix_length_le ((List.prefix_append _ _).trans hp)
-      ((List.prefix_append _ _).trans hq) (le_of_eq (hlen false))).eq_of_length (hlen false)
-  have hboth := (List.prefix_of_prefix_length_le hp hq (by simp [hlen])).eq_of_length (by
-    simp [hlen])
-  rw [hfalse] at hboth
-  have htrue := List.append_cancel_left hboth
-  funext x
-  cases x
-  · exact hfalse
-  · exact htrue
+  have h := (List.prefix_of_prefix_length_le (hm.trans (binaryPrefix_mono (Nat.le_max_left m n)))
+    (hn.trans (binaryPrefix_mono (Nat.le_max_right m n)))
+    (by simp only [List.length_flatMap, hlen, le_refl])).eq_of_length
+    (by simp only [List.length_flatMap, hlen])
+  simp only [binaryPrefix_succ, binaryPrefix, morphIterate_zero, mu, List.flatMap_cons,
+    List.flatMap_nil, List.append_nil] at h
+  obtain ⟨hfalse, htrue⟩ := List.append_inj h (hlen false)
+  exact funext (Bool.rec hfalse htrue)
 
 private theorem sqrt_two_facts :
     (√(2 : ℝ)) ^ 2 = 2 ∧ 1 ≤ √(2 : ℝ) ∧ √(2 : ℝ) ≤ 3/2 := by
@@ -740,20 +729,12 @@ private theorem flatMap_reflect_prefix (f : α → List β) (hn : ∀ x, f x ≠
   | nil => exact List.nil_prefix
   | cons x xs ih =>
     cases v with
-    | nil =>
-      have he : f x ++ xs.flatMap f = [] := List.prefix_nil.mp h
-      exact (hn x (List.append_eq_nil_iff.mp he).1).elim
+    | nil => exact (hn x (List.append_eq_nil_iff.mp (List.prefix_nil.mp h)).1).elim
     | cons y ys =>
       rw [List.flatMap_cons, List.flatMap_cons] at h
-      have hx : f x <+: f y ++ ys.flatMap f := (List.prefix_append _ _).trans h
-      have hy : f y <+: f y ++ ys.flatMap f := List.prefix_append _ _
-      obtain hxy | hyx := List.prefix_or_prefix_of_prefix hx hy
-      · have he := hc _ _ hxy
-        subst y
-        exact List.cons_prefix_cons.mpr ⟨rfl, ih ((List.prefix_append_right_inj _).mp h)⟩
-      · have he := hc _ _ hyx
-        subst y
-        exact List.cons_prefix_cons.mpr ⟨rfl, ih ((List.prefix_append_right_inj _).mp h)⟩
+      obtain rfl : x = y := (List.prefix_or_prefix_of_prefix ((List.prefix_append _ _).trans h)
+        (List.prefix_append _ _)).elim (hc x y) fun hyx => (hc y x hyx).symm
+      exact List.cons_prefix_cons.mpr ⟨rfl, ih ((List.prefix_append_right_inj _).mp h)⟩
 
 private theorem mu_reflect_prefix {u v : List Bool}
     (h : u.flatMap mu <+: v.flatMap mu) : u <+: v :=
@@ -905,33 +886,17 @@ private theorem mu_power_preserving {f : Bool → List Bool} (hf : PrefixPreserv
 private theorem code_boundary {l r : List Sigma} {u : List Bool}
     (h : l ++ a :: r <+: piWord u) : ∃ p : List Bool, l = piWord p := by
   induction u generalizing l with
-  | nil =>
-    have hl := h.length_le
-    simp at hl
+  | nil => simpa using h.length_le
   | cons x xs ih =>
-    cases l with
-    | nil => exact ⟨[], rfl⟩
-    | cons y ys =>
-      have hx : ∃ d : Sigma, code x = [a, d] ∧ d ≠ a := by
-        cases x
-        · exact ⟨c, rfl, by decide⟩
-        · exact ⟨b, rfl, by decide⟩
-      obtain ⟨d, hd, hda⟩ := hx
-      change (y :: ys) ++ a :: r <+: (x :: xs).flatMap code at h
-      rw [List.flatMap_cons, hd] at h
-      have hy : y = a := (List.cons_prefix_cons.mp h).1
-      have ht : ys ++ a :: r <+: d :: piWord xs := (List.cons_prefix_cons.mp h).2
-      cases ys with
-      | nil =>
-        have hbad : a = d := (List.cons_prefix_cons.mp ht).1
-        exact (hda hbad.symm).elim
-      | cons z zs =>
-        obtain ⟨hz, hzpre⟩ := List.cons_prefix_cons.mp ht
-        obtain ⟨p, hp⟩ := ih hzpre
-        refine ⟨x :: p, ?_⟩
-        change y :: z :: zs = (x :: p).flatMap code
-        rw [List.flatMap_cons, hy, hz, hp, hd]
-        rfl
+    match l with
+    | [] => exact ⟨[], rfl⟩
+    | [y] => cases x <;> simp [code, a, b, c] at h
+    | y :: z :: zs =>
+      cases x <;>
+        simp only [code, List.flatMap_cons, List.cons_append, List.nil_append,
+          List.cons_prefix_cons] at h <;>
+        obtain ⟨rfl, rfl, h⟩ := h <;> obtain ⟨p, rfl⟩ := ih h
+      exacts [⟨false :: p, rfl⟩, ⟨true :: p, rfl⟩]
 
 -- Consecutive occurrences of a around either intervening letter mark two cuts in the image.
 private theorem coded_pair_images {f : Morphism} (hf : IsFixedPoint f word) (x : Bool) :
@@ -950,33 +915,12 @@ private theorem coded_pair_images {f : Morphism} (hf : IsFixedPoint f word) (x :
     change ((l ++ code x ++ [a]).flatMap f) <+: firstBlock m at hm
     simpa only [P, V, extend, ← List.flatMap_def, List.flatMap_append, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, hs] using hm
-  have hm₀ : ∃ t, V ++ a :: s = a :: t := by
-    have hx : ∃ d : Sigma, code x = [a, d] := by
-      cases x
-      · exact ⟨c, rfl⟩
-      · exact ⟨b, rfl⟩
-    obtain ⟨d, hd⟩ := hx
-    change ∃ t, ((code x).flatMap f) ++ a :: s = a :: t
-    rw [hd, List.flatMap_cons, hs]
-    exact ⟨s ++ ([d].flatMap f) ++ a :: s, by simp only [List.cons_append, List.append_assoc]⟩
-  obtain ⟨t, ht⟩ := hm₀
-  have hm₂ : P ++ a :: t <+: firstBlock m := by rwa [List.append_assoc, ht] at hm₁
-  obtain ⟨p, hp⟩ := code_boundary hm₂
+  obtain ⟨t, ht⟩ : ∃ t, V = a :: t := by cases x <;> exact ⟨_, congrArg (· ++ _) hs⟩
+  obtain ⟨p, hp⟩ := code_boundary (l := P) (r := t ++ a :: s) (by simpa [ht] using hm₁)
   obtain ⟨q, hq⟩ := code_boundary hm₁
-  have hpq : p <+: q := by
-    apply code_reflect_prefix
-    rw [← hp, ← hq]
-    exact List.prefix_append _ _
-  obtain ⟨u, hu⟩ := hpq
-  have heq : P ++ V = P ++ piWord u := by
-    calc
-      P ++ V = piWord q := hq
-      _ = P ++ piWord u := by
-        rw [← hu]
-        change (p ++ u).flatMap code = _
-        rw [List.flatMap_append]
-        exact congrArg (· ++ piWord u) hp.symm
-  exact ⟨u, List.append_cancel_left heq⟩
+  obtain ⟨u, rfl⟩ : p <+: q :=
+    code_reflect_prefix (by rw [← hp, ← hq]; exact List.prefix_append _ _)
+  exact ⟨u, List.append_cancel_left (hq.trans (by rw [hp]; exact List.flatMap_append))⟩
 
 private theorem fixed_pair_images {f : Morphism} (hf : IsFixedPoint f word) :
     ∃ k, f a ++ f c = firstBlock k ∧ f a ++ f b = secondBlock k := by
