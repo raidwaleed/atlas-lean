@@ -14,3 +14,7 @@ Mathematics Subject Classification (MSC2020): 05C25.
 - [Infinite vertex-transitive graphs](infinite-vertex-transitive-graphs/README.md)
 - [Vertex types and type-preserving group actions](vertex-types-and-type-preserving-group-actions/README.md)
 - [Schottky groups acting on trees](schottky-groups-acting-on-trees/README.md)
+- [Cayley graphs, commuting pairs and zero divisors: core results](cayley-graphs-commuting-pairs-core-results.md)
+- [Sabidussi's characterisation of Cayley graphs by regular groups of automorphisms](sabidussi-characterisation-of-cayley-graphs.md)
+- [Isomorphic Cayley digraphs of a cyclic group of prime order come from multipliers](isomorphic-cayley-digraphs-of-prime-order.md)
+- [Mader's theorem on the edge connectivity of vertex-transitive graphs](mader-edge-connectivity-of-vertex-transitive-graphs.md)
