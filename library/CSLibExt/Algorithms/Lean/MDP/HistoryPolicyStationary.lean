@@ -87,13 +87,8 @@ private theorem sum_law_succ_extend_mul (t : ℕ) (x : History S A t) (F : A →
     ∑ q : A × S, (law M hM π s₀ (t + 1) (x, q)).toReal * F q.1 q.2 =
       (law M hM π s₀ t x).toReal *
         ∑ a, (π.actionLaw t x a).toReal * ∑ s, M.prob (History.last t x) a s * F a s := by
-  rw [Fintype.sum_prod_type]
-  simp only [law_toReal_apply_succ M hM π s₀ t x]
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  rw [Finset.mul_sum, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun s _ => ?_
-  ring
+  simp only [Fintype.sum_prod_type, law_toReal_apply_succ M hM π s₀ t x, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun s _ => by ring
 
 /-- For a stochastic MDP with finitely many states and actions, integrating a function of a
 history of `t + 1` transitions against the trajectory law: first over the last next state, then
@@ -121,40 +116,14 @@ transitions gives the law of the history of `t` transitions. -/
 theorem map_fst_law_succ (t : ℕ) :
     (law M hM π s₀ (t + 1)).map Prod.fst = law M hM π s₀ t := by
   classical
-  refine PMF.ext fun h => ?_
-  rw [PMF.map_apply]
-  change ∑' a : History S A t × (A × S), (if h = Prod.fst a
-    then law M hM π s₀ (t + 1) a else 0) = law M hM π s₀ t h
-  rw [tsum_fintype, Fintype.sum_prod_type]
-  have inner : ∀ x : History S A t, (∑ q : A × S, (if h = Prod.fst (x, q)
-      then law M hM π s₀ (t + 1) (x, q) else 0)) =
-      (if x = h then ∑ q : A × S, law M hM π s₀ (t + 1) (x, q) else 0) := by
-    intro x
-    by_cases hx : x = h
-    · subst hx
-      simp only [ite_true]
-    · have hx' : ¬ h = x := fun hcon => hx hcon.symm
-      simp only [hx, hx', ite_false, Finset.sum_const_zero]
-  simp only [inner]
-  have hsum : (∑ x : History S A t, (if x = h
-      then ∑ q : A × S, law M hM π s₀ (t + 1) (x, q) else 0)) =
-      ∑ q : A × S, law M hM π s₀ (t + 1) (h, q) := by
-    rw [Finset.sum_eq_single h]
-    · simp only [ite_true]
-    · intro b _ hbh
-      simp only [hbh, ite_false]
-    · intro hcon
-      exact absurd (Finset.mem_univ h) hcon
-  rw [hsum]
-  have h2 : (∑ q : A × S, law M hM π s₀ (t + 1) (h, q)) =
-      ENNReal.ofReal
-        (∑ q : A × S, (law M hM π s₀ (t + 1) (h, q)).toReal) := by
-    rw [ENNReal.ofReal_sum_of_nonneg (fun q _ => ENNReal.toReal_nonneg)]
-    refine Finset.sum_congr rfl fun q _ => ?_
-    exact (ENNReal.ofReal_toReal
-      (PMF.apply_ne_top (law M hM π s₀ (t + 1)) (h, q))).symm
-  rw [h2, sum_law_succ_toReal M hM π s₀ t h,
-    ENNReal.ofReal_toReal (PMF.apply_ne_top (law M hM π s₀ t) h)]
+  refine PMF.ext fun h => (ENNReal.toReal_eq_toReal_iff' (PMF.apply_ne_top _ _)
+    (PMF.apply_ne_top _ _)).mp ?_
+  rw [← sum_law_succ_toReal M hM π s₀ t h, ← ENNReal.toReal_sum fun q _ => PMF.apply_ne_top _ _,
+    PMF.map_apply]
+  change (∑' a : History S A t × (A × S), if h = a.1 then law M hM π s₀ (t + 1) a else 0).toReal = _
+  rw [tsum_fintype, Fintype.sum_prod_type, Fintype.sum_eq_single h fun x hx =>
+    Finset.sum_eq_zero fun q _ => ite_eq_right (Ne.symm hx)]
+  simp
 
 private noncomputable def histpol2r_mean (σ : S → A) (f : S → ℝ) (s : S) (t : ℕ) : ℝ :=
   ∑ x : History S A t, (law M hM (ofStationary σ) s t x).toReal * f (History.last t x)
@@ -162,64 +131,39 @@ private noncomputable def histpol2r_mean (σ : S → A) (f : S → ℝ) (s : S) 
 private theorem histpol2r_pure_sum {S A : Type u} [Fintype A] (σ : S → A) (t : ℕ)
     (x : History S A t) (G : A → ℝ) :
     ∑ a, ((ofStationary σ).actionLaw t x a).toReal * G a = G (σ (History.last t x)) := by
-  rw [ofStationary_actionLaw]
-  refine (Finset.sum_eq_single (σ (History.last t x)) ?_ ?_).trans ?_
-  · intro a _ ha
-    rw [PMF.pure_apply_of_ne _ _ ha, ENNReal.toReal_zero, zero_mul]
-  · intro h
-    exact (h (Finset.mem_univ _)).elim
-  · rw [PMF.pure_apply_self, ENNReal.toReal_one, one_mul]
+  classical
+  simp [PMF.pure_apply, apply_ite ENNReal.toReal]
 
 private theorem histpol2r_mean_zero (σ : S → A) (f : S → ℝ) (s : S) :
     histpol2r_mean M hM σ f s 0 = f s := by
+  have hlaw (x : History S A 0) : (law M hM (ofStationary σ) s 0 x).toReal =
+      (ofStationary σ).weight M s 0 x := law_toReal_apply M hM (ofStationary σ) s 0 x
   unfold histpol2r_mean
-  have hlaw : ∀ x : History S A 0, (law M hM (ofStationary σ) s 0 x).toReal
-      = (ofStationary σ).weight M s 0 x :=
-    fun x => law_toReal_apply M hM (ofStationary σ) s 0 x
   simp only [hlaw]
   change ∑ x : S, ((if x = s then 1 else 0) * List.prod ([] : List ℝ)) * f x = f s
-  simp only [List.prod_nil, mul_one]
-  calc ∑ x : S, (if x = s then 1 else 0) * f x = (if s = s then 1 else 0) * f s :=
-        Finset.sum_eq_single s (fun x _ hxs => by simp [hxs])
-          (fun h => (h (Finset.mem_univ s)).elim)
-    _ = f s := by simp
+  simp
 
 private theorem histpol2r_mean_succ (σ : S → A) (f : S → ℝ) (s : S) (u : ℕ) :
     histpol2r_mean M hM σ f s (u + 1) = histpol2r_mean M hM σ
-      (fun s₁ => ∑ s', M.prob s₁ (σ s₁) s' * f s') s u := by
-  unfold histpol2r_mean
-  have hT := sum_law_succ_mul M hM (ofStationary σ) s u (fun _ _ s' => f s')
-  refine hT.trans ?_
-  refine Finset.sum_congr rfl fun x _ => congrArg (HMul.hMul _) ?_
-  exact histpol2r_pure_sum σ u x _
+      (fun s₁ => ∑ s', M.prob s₁ (σ s₁) s' * f s') s u :=
+  (sum_law_succ_mul M hM (ofStationary σ) s u fun _ _ s' => f s').trans
+    (Finset.sum_congr rfl fun x _ => congrArg _ (histpol2r_pure_sum σ u x _))
 
 private theorem histpol2r_tower (σ : S → A) (s : S) (t : ℕ) (f : S → ℝ) :
     histpol2r_mean M hM σ f s (t + 1)
       = ∑ s', M.prob s (σ s) s' * histpol2r_mean M hM σ f s' t := by
   induction t generalizing f with
-  | zero =>
-    rw [histpol2r_mean_succ]
-    simp only [histpol2r_mean_zero]
+  | zero => simp only [histpol2r_mean_succ, histpol2r_mean_zero]
   | succ t ih =>
-    have hms := histpol2r_mean_succ M hM σ f s (t + 1)
-    refine hms.trans ((ih _).trans ?_)
-    refine Finset.sum_congr rfl fun s' _ => congrArg (HMul.hMul _) ?_
-    exact (histpol2r_mean_succ M hM σ f s' t).symm
+    rw [histpol2r_mean_succ, ih]
+    simp only [histpol2r_mean_succ]
 
 private theorem histpol2r_expected_eq_mean (σ : S → A) (s : S) (t : ℕ) :
     expectedReward M hM (ofStationary σ) s t
       = histpol2r_mean M hM σ (fun s' => M.reward s' (σ s')) s t := by
-  unfold expectedReward histpol2r_mean
-  have hT := sum_law_succ_mul M hM (ofStationary σ) s t
-    (fun x a _ => M.reward (History.last t x) a)
-  refine hT.trans ?_
-  refine Finset.sum_congr rfl fun x _ => congrArg (HMul.hMul _) ?_
-  have hps := histpol2r_pure_sum σ t x
-    (fun a => ∑ s', M.prob (History.last t x) a s' * M.reward (History.last t x) a)
-  refine hps.trans ?_
-  change ∑ s', M.prob (History.last t x) (σ (History.last t x)) s'
-      * M.reward (History.last t x) (σ (History.last t x))
-    = M.reward (History.last t x) (σ (History.last t x))
+  refine (sum_law_succ_mul M hM (ofStationary σ) s t
+    fun x a _ => M.reward (History.last t x) a).trans ?_
+  refine Finset.sum_congr rfl fun x _ => congrArg _ ((histpol2r_pure_sum σ t x _).trans ?_)
   rw [← Finset.sum_mul, hM.2, one_mul]
 
 /-- **Stationary deterministic policies embed with their values.** For a stochastic MDP with
@@ -229,75 +173,26 @@ its trajectory laws, is the value `policyValue` of `σ`, the fixed point of the 
 of `σ`, from every initial state. -/
 theorem discountedValue_ofStationary {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (σ : S → A) :
     discountedValue M hM (ofStationary σ) s₀ γ = policyValue M γ hM hγ0 hγ1 σ s₀ := by
-  have hCbound : ∀ s a, |M.reward s a| ≤ ∑ s, ∑ a, |M.reward s a| := by
-    intro s a
-    have h1 : |M.reward s a| ≤ ∑ a, |M.reward s a| :=
-      Finset.single_le_sum (fun a _ => abs_nonneg (M.reward s a)) (Finset.mem_univ a)
-    have h2 : (∑ a, |M.reward s a|) ≤ ∑ s, ∑ a, |M.reward s a| :=
-      Finset.single_le_sum (fun s _ => Finset.sum_nonneg fun a _ => abs_nonneg (M.reward s a))
-        (Finset.mem_univ s)
-    exact h1.trans h2
-  have hsum : ∀ s : S, Summable fun t : ℕ => γ ^ t * expectedReward M hM (ofStationary σ) s t :=
-    fun s => Summable.of_abs (summable_abs_discountedReward M hM (ofStationary σ) s hγ0 hγ1 hCbound)
-  have htower : ∀ (s : S) (t : ℕ), expectedReward M hM (ofStationary σ) s (t + 1)
-      = ∑ s', M.prob s (σ s) s' * expectedReward M hM (ofStationary σ) s' t := by
-    intro s t
-    have h1 := histpol2r_expected_eq_mean M hM σ s (t + 1)
-    have h2 := histpol2r_tower M hM σ s t (fun s' => M.reward s' (σ s'))
-    rw [h1, h2]
-    refine Finset.sum_congr rfl fun s' _ => congrArg (HMul.hMul _) ?_
-    exact (histpol2r_expected_eq_mean M hM σ s' t).symm
-  have hVball : policyBellman M γ σ (fun s => discountedValue M hM (ofStationary σ) s γ)
-      = fun s => discountedValue M hM (ofStationary σ) s γ := by
-    funext s
-    change M.reward s (σ s)
-        + γ * ∑ s', M.prob s (σ s) s' * discountedValue M hM (ofStationary σ) s' γ
-      = discountedValue M hM (ofStationary σ) s γ
-    unfold discountedValue
-    have hsplit : (∑' t : ℕ, γ ^ t * expectedReward M hM (ofStationary σ) s t)
-        = expectedReward M hM (ofStationary σ) s 0
-          + ∑' t : ℕ, γ ^ (t + 1) * expectedReward M hM (ofStationary σ) s (t + 1) := by
-      have h := Summable.tsum_eq_zero_add (hsum s)
-      simpa using h
-    rw [hsplit]
-    have hE0 : expectedReward M hM (ofStationary σ) s 0 = M.reward s (σ s) :=
-      (histpol2r_expected_eq_mean M hM σ s 0).trans
-        (histpol2r_mean_zero M hM σ (fun s' => M.reward s' (σ s')) s)
-    rw [hE0]
-    have h1 : ∀ t : ℕ, γ ^ (t + 1) * expectedReward M hM (ofStationary σ) s (t + 1)
-        = γ * (γ ^ t * (∑ s', M.prob s (σ s) s' * expectedReward M hM (ofStationary σ) s' t)) := by
-      intro t
-      rw [htower s t, pow_succ']
-      ring
-    have h3 : ∀ t : ℕ, γ ^ t * (∑ s', M.prob s (σ s) s' * expectedReward M hM (ofStationary σ) s' t)
-        = ∑ s', M.prob s (σ s) s' * (γ ^ t * expectedReward M hM (ofStationary σ) s' t) := by
-      intro t
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun s' _ => ?_
-      ring
-    have hsum' : ∀ s' : S, Summable
-        fun t : ℕ => M.prob s (σ s) s' * (γ ^ t * expectedReward M hM (ofStationary σ) s' t) :=
-      fun s' => (hsum s').mul_left _
-    have h4 : (∑' t : ℕ, ∑ s', M.prob s (σ s) s'
-          * (γ ^ t * expectedReward M hM (ofStationary σ) s' t))
-        = ∑ s', ∑' t : ℕ, M.prob s (σ s) s' * (γ ^ t * expectedReward M hM (ofStationary σ) s' t) :=
-      Summable.tsum_finsetSum (fun s' _ => hsum' s')
-    have htail : (∑' t : ℕ, γ ^ (t + 1) * expectedReward M hM (ofStationary σ) s (t + 1))
-        = γ * ∑ s', M.prob s (σ s) s'
-          * (∑' t : ℕ, γ ^ t * expectedReward M hM (ofStationary σ) s' t) := by
-      rw [tsum_congr h1, tsum_mul_left, tsum_congr h3, h4]
-      congr 1
-      refine Finset.sum_congr rfl fun s' _ => ?_
-      rw [tsum_mul_left]
-    rw [htail]
-  have hP := policyBellman_policyValue hM hγ0 hγ1 σ
-  have hV : (fun s => discountedValue M hM (ofStationary σ) s γ)
-      = policyValue M γ hM hγ0 hγ1 σ :=
-    eq_policyValue_of_policyBellman_eq hM hγ0 hγ1 σ hVball
-  have hPV : policyValue M γ hM hγ0 hγ1 σ s₀
-      = policyBellman M γ σ (policyValue M γ hM hγ0 hγ1 σ) s₀ := (congrFun hP s₀).symm
-  rw [hPV, ← hV]
-  exact (congrFun hVball s₀).symm
+  have hCbound (s : S) (a : A) : |M.reward s a| ≤ ∑ s, ∑ a, |M.reward s a| :=
+    (Finset.single_le_sum (fun a _ => abs_nonneg (M.reward s a)) (Finset.mem_univ a)).trans
+      (Finset.single_le_sum (fun s _ => Finset.sum_nonneg fun a _ => abs_nonneg (M.reward s a))
+        (Finset.mem_univ s))
+  have hsum (s : S) : Summable fun t : ℕ => γ ^ t * expectedReward M hM (ofStationary σ) s t :=
+    .of_abs (summable_abs_discountedReward M hM (ofStationary σ) s hγ0 hγ1 hCbound)
+  refine congrFun (eq_policyValue_of_policyBellman_eq (V := fun s =>
+    discountedValue M hM (ofStationary σ) s γ) hM hγ0 hγ1 σ (funext fun s => ?_)) s₀
+  change M.reward s (σ s) + γ * ∑ s', M.prob s (σ s) s' *
+    ∑' t : ℕ, γ ^ t * expectedReward M hM (ofStationary σ) s' t =
+      ∑' t : ℕ, γ ^ t * expectedReward M hM (ofStationary σ) s t
+  rw [(hsum s).tsum_eq_zero_add, pow_zero, one_mul]
+  -- The first expected reward is `M.reward s (σ s)`; each later one averages over the next state.
+  simp only [histpol2r_expected_eq_mean, histpol2r_mean_zero, histpol2r_tower] at hsum ⊢
+  simp only [← tsum_mul_left, Finset.mul_sum]
+  rw [← Summable.tsum_finsetSum fun s' _ => ((hsum s').mul_left _).mul_left _]
+  congr 1
+  refine tsum_congr fun t => Finset.sum_congr rfl fun s' _ => ?_
+  rw [pow_succ']
+  ring
 
 end HistoryPolicy
 end Cslib.Algorithms.Lean.MarkovDecision
