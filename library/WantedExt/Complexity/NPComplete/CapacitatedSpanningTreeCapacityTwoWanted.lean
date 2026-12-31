@@ -39,7 +39,7 @@ of the edges in `T` does not exceed `B` and such that for each edge `e` in `T`, 
 set of vertices whose path to `v₀` in `T` contains `e`, then `∑_{u ∈ U(e)} r(u) ≤ c(e)`?
 
 This is the restriction of CAPACITATED SPANNING TREE
-(`WantedExt.Complexity.NPComplete.CapacitatedSpanningTreeWanted`, GJ [ND5]) stated in the comment
+(`CSLibExt.Complexity.NPComplete.CapacitatedSpanningTreeDefs`, GJ [ND5]) stated in the comment
 of [ND5]. The instance type, `CapacitatedSpanningTree.WellFormed` (simple edge list, `v₀` a
 vertex, one requirement per vertex) and `CapacitatedSpanningTreeFeasible` are reused unchanged;
 the restriction is added to well-formedness: every edge entry has capacity `2` and length at most

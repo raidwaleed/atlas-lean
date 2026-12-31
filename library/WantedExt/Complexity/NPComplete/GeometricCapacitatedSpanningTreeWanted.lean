@@ -42,7 +42,7 @@ The points are listed as in GEOMETRIC TRAVELING SALESMAN
 module's `discreteDist`. Points are indexed by their position `Fin m` in the list; `p₀` is
 given by its index. A spanning tree of the complete graph on `P` is any `SimpleGraph` `T` on
 `Fin m` with `T.IsTree` (Mathlib); its edge sum counts each edge `{a, b}` once, as the
-summand for `a < b`. As in `CapacitatedSpanningTreeWanted`, the path from `u` to `p₀` in `T`
+summand for `a < b`. As in `CapacitatedSpanningTreeDefs`, the path from `u` to `p₀` in `T`
 is a `SimpleGraph.Walk` with `IsPath` (unique in a tree), so `u ∈ U(e)` is stated as "some path
 from `u` to `p₀` in `T` contains `e`". The requirement list has one entry per point; the entry
 of `p₀` is never read, since `p₀ ∉ U(e)`.
