@@ -11,7 +11,6 @@ public import MathlibExt.AlgebraicGeometry.HarmonicHolomorphicModuleModels
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
-import Mathlib.Geometry.Manifold.Algebra.SMul
 import Mathlib.Geometry.Manifold.ContMDiff.Defs
 import Mathlib.Geometry.Manifold.MFDeriv.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
@@ -65,32 +64,16 @@ private theorem coord_smul_eq {n : ℕ} {M : Type} [TopologicalSpace M]
     exact map_smul _ _ _
   · simp only [coordinateSection, dite_eq_right hx, smul_zero]
 
-/-- Complex scalar multiplication on fibres is real-smooth. -/
-private instance contMDiffSMul_complex_fiber {r : ℕ} :
-    ContMDiffSMul 𝓘(ℝ, ℂ) 𝓘(ℝ, FiberCoordinates r) ∞ ℂ (FiberCoordinates r) where
-  contMDiff_smul := by
-    have h : ContMDiff (𝓘(ℝ, ℂ).prod 𝓘(ℝ, FiberCoordinates r))
-        𝓘(ℝ, ℂ × FiberCoordinates r) ∞ (@id (ℂ × FiberCoordinates r)) := by
-      rw [contMDiff_prod_module_iff, ← contMDiff_prod_iff]; exact contMDiff_id
-    exact contDiff_smul.contMDiff.comp h
-
-/-- The real chart expression of the scalar extension is the holomorphic chart function. -/
+/-- For a point `z` of the holomorphic chart domain of `U` at `x₀`, the scalar extension at the
+inverse real chart image of `z` is the holomorphic chart function of `f` at `z`. -/
 private theorem scalarExt_chart_mem {n : ℕ} {M : Type} [TopologicalSpace M]
     [ChartedSpace (Coordinates n) M] (U : Opens M)
-    (f : HolomorphicScalars (n := n) U) (x₀ : M) (y : ℂ) (z : Coordinates n)
+    (f : HolomorphicScalars (n := n) U) (x₀ : M) (z : Coordinates n)
     (hz : z ∈ chartDomain ℂ (Coordinates n) M U x₀) :
-    ((extChartAt 𝓘(ℝ, ℂ) y) ∘ scalarExt U f ∘ (extChartAt 𝓘(ℝ, Coordinates n) x₀).symm) z
+    scalarExt U f ((extChartAt 𝓘(ℝ, Coordinates n) x₀).symm z)
       = chartFunction (Coordinates n) M f.val x₀ z := by
-  have hdom : chartDomain ℂ (Coordinates n) M U x₀
-      = chartDomain ℝ (Coordinates n) M U x₀ := rfl
-  rw [hdom] at hz
-  obtain ⟨hzt, hzu⟩ := hz
-  change scalarExt U f ((extChartAt 𝓘(ℝ, Coordinates n) x₀).symm z) = _
-  have hmem : (extChartAt 𝓘(ℝ, Coordinates n) x₀).symm z ∈ U := hzu
-  rw [scalarExt, dite_eq_left hmem]
-  rw [chartFunction, dite_eq_left]
-  · rfl
-  · exact ⟨hzt, hzu⟩
+  rw [chartFunction, dite_eq_left hz]
+  exact dite_eq_left hz.2
 
 /-- Holomorphic functions extend to real-smooth functions on their open. -/
 private theorem contMDiffOn_scalarExt {n : ℕ} {M : Type} [TopologicalSpace M]
@@ -104,20 +87,10 @@ private theorem contMDiffOn_scalarExt {n : ℕ} {M : Type} [TopologicalSpace M]
     isOpen_extChartAt_source x₀, by simp, ?_⟩
   rw [contMDiffOn_iff_of_subset_source' (x := x₀) (y := scalarExt U f x₀)
     Set.inter_subset_right (fun _ _ => by simp)]
-  refine ContDiffOn.mono (ContDiffOn.congr ((f.property x₀).restrict_scalars ℝ)
-    (scalarExt_chart_mem U f x₀ (scalarExt U f x₀))) ?_
-  intro z hz
-  simp only [Set.mem_image] at hz
-  obtain ⟨w, hwmem, rfl⟩ := hz
-  obtain ⟨hwU, hws⟩ := hwmem
-  have hdom : chartDomain ℂ (Coordinates n) M U x₀
-    = chartDomain ℝ (Coordinates n) M U x₀ := rfl
-  rw [hdom, chartDomain]
-  refine ⟨(extChartAt 𝓘(ℝ, Coordinates n) x₀).map_source hws, ?_⟩
-  change (extChartAt 𝓘(ℝ, Coordinates n) x₀).symm
-    ((extChartAt 𝓘(ℝ, Coordinates n) x₀) w) ∈ (U : Set M)
-  rw [(extChartAt 𝓘(ℝ, Coordinates n) x₀).left_inv hws]
-  exact hwU
+  refine (((f.property x₀).restrict_scalars ℝ).congr (scalarExt_chart_mem U f x₀)).mono ?_
+  rintro _ ⟨w, ⟨hwU, hws⟩, rfl⟩
+  exact ⟨(extChartAt 𝓘(ℝ, Coordinates n) x₀).map_source hws,
+    Set.mem_preimage.2 (((extChartAt 𝓘(ℝ, Coordinates n) x₀).left_inv hws).symm ▸ hwU)⟩
 
 /-- Holomorphic scaling preserves smooth sections. -/
 private theorem smooth_smul {n : ℕ} {M : Type} [TopologicalSpace M]
@@ -127,25 +100,8 @@ private theorem smooth_smul {n : ℕ} {M : Type} [TopologicalSpace M]
     (hs : IsSmoothSection B U s) : IsSmoothSection B U (f • s) := by
   intro i
   rw [coord_smul_eq B U f s i]
-  exact ContMDiffOn.smul ((contMDiffOn_scalarExt U f).mono Set.inter_subset_left) (hs i)
-
-/-- The chart domain over an open is a neighborhood of the chart point. -/
-private theorem chartDomain_mem_nhds {n : ℕ} {M : Type} [TopologicalSpace M]
-    [ChartedSpace (Coordinates n) M] (U : Opens M) (x₀ : M) (hx₀ : x₀ ∈ (U : Set M)) :
-    chartDomain ℂ (Coordinates n) M U x₀
-      ∈ 𝓝 ((extChartAt 𝓘(ℂ, Coordinates n) x₀) x₀) := by
-  have h1 : (extChartAt 𝓘(ℂ, Coordinates n) x₀).target
-      ∈ 𝓝 ((extChartAt 𝓘(ℂ, Coordinates n) x₀) x₀) :=
-    (isOpen_extChartAt_target x₀).mem_nhds (mem_extChartAt_target x₀)
-  have hmem : (extChartAt 𝓘(ℂ, Coordinates n) x₀).symm
-      ((extChartAt 𝓘(ℂ, Coordinates n) x₀) x₀) ∈ (U : Set M) := by
-    rw [(extChartAt 𝓘(ℂ, Coordinates n) x₀).left_inv (mem_extChartAt_source x₀)]
-    exact hx₀
-  have h2 : (extChartAt 𝓘(ℂ, Coordinates n) x₀).symm ⁻¹' (U : Set M)
-      ∈ 𝓝 ((extChartAt 𝓘(ℂ, Coordinates n) x₀) x₀) :=
-    (continuousAt_extChartAt_symm'' (mem_extChartAt_target x₀)).preimage_mem_nhds
-      (U.2.mem_nhds hmem)
-  exact Filter.inter_mem h1 h2
+  exact contDiff_smul.contMDiff.comp_contMDiffOn
+    (((contMDiffOn_scalarExt U f).mono Set.inter_subset_left).prodMk_space (hs i))
 
 /-- The real derivative of a holomorphic extension is complex-linear. -/
 private theorem scalarExt_complex_linear {n : ℕ} {M : Type} [TopologicalSpace M]
@@ -157,78 +113,18 @@ private theorem scalarExt_complex_linear {n : ℕ} {M : Type} [TopologicalSpace 
       (↑U ∩ B.core.baseSet i) x₀ (Complex.I • v))
       = Complex.I • (show ℂ from mfderivWithin 𝓘(ℝ, Coordinates n) 𝓘(ℝ, ℂ)
         (scalarExt U f) (↑U ∩ B.core.baseSet i) x₀ v) := by
-  have hpt : (extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀
-      = (extChartAt 𝓘(ℂ, Coordinates n) x₀) x₀ := rfl
-  have hS_nhds : chartDomain ℂ (Coordinates n) M U x₀
-      ∈ 𝓝 ((extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀) := by
-    rw [hpt]
-    exact chartDomain_mem_nhds U x₀ hx₀
-  have hChart : HasFDerivAt (chartFunction (Coordinates n) M f.val x₀)
-      (fderiv ℂ (chartFunction (Coordinates n) M f.val x₀)
-        ((extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀))
-      ((extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀) :=
-    (((f.property x₀).contDiffAt hS_nhds).differentiableAt (by simp)).hasFDerivAt
-  have hChartR := hChart.restrictScalars ℝ
-  have hAgree : ∀ z ∈ chartDomain ℂ (Coordinates n) M U x₀,
-      (scalarExt U f ∘ (extChartAt 𝓘(ℝ, Coordinates n) x₀).symm) z
-        = chartFunction (Coordinates n) M f.val x₀ z := by
-    intro z hz
-    have hdom : chartDomain ℂ (Coordinates n) M U x₀
-        = chartDomain ℝ (Coordinates n) M U x₀ := rfl
-    rw [hdom] at hz
-    obtain ⟨hzt, hzu⟩ := hz
-    change scalarExt U f ((extChartAt 𝓘(ℝ, Coordinates n) x₀).symm z) = _
-    have hmem : (extChartAt 𝓘(ℝ, Coordinates n) x₀).symm z ∈ U := hzu
-    rw [scalarExt, dite_eq_left hmem, chartFunction, dite_eq_left]
-    · rfl
-    · exact ⟨hzt, hzu⟩
-  have hz₀S : (extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀
-      ∈ chartDomain ℂ (Coordinates n) M U x₀ := by
-    have hdom : chartDomain ℂ (Coordinates n) M U x₀
-        = chartDomain ℝ (Coordinates n) M U x₀ := rfl
-    rw [hdom, chartDomain]
-    refine ⟨mem_extChartAt_target x₀, ?_⟩
-    change (extChartAt 𝓘(ℝ, Coordinates n) x₀).symm
-      ((extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀) ∈ (U : Set M)
-    rw [(extChartAt 𝓘(ℝ, Coordinates n) x₀).left_inv (mem_extChartAt_source x₀)]
-    exact hx₀
-  have hWithin : HasFDerivWithinAt
-      (scalarExt U f ∘ (extChartAt 𝓘(ℝ, Coordinates n) x₀).symm)
+  have hS : chartDomain ℂ (Coordinates n) M U x₀ ∈ 𝓝 ((extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀) :=
+    Filter.inter_mem (extChartAt_target_mem_nhds (I := 𝓘(ℝ, Coordinates n)) x₀)
+      (extChartAt_preimage_mem_nhds (U.2.mem_nhds hx₀))
+  have hChart := (((f.property x₀).contDiffAt hS).differentiableAt (by simp)).hasFDerivAt
+  have hMF : HasMFDerivAt 𝓘(ℝ, Coordinates n) 𝓘(ℝ, ℂ) (scalarExt U f) x₀
       ((fderiv ℂ (chartFunction (Coordinates n) M f.val x₀)
-        ((extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀)).restrictScalars ℝ)
-      ((extChartAt 𝓘(ℝ, Coordinates n) x₀).symm ⁻¹' (↑U ∩ B.core.baseSet i)
-        ∩ Set.range 𝓘(ℝ, Coordinates n))
-      ((extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀) := by
-    apply HasFDerivWithinAt.congr_of_eventuallyEq hChartR.hasFDerivWithinAt _ _
-    · apply Filter.eventuallyEq_of_mem (mem_nhdsWithin_of_mem_nhds hS_nhds)
-      intro z hz
-      exact hAgree z hz
-    · exact hAgree _ hz₀S
-  have hCont : ContinuousWithinAt (scalarExt U f) (↑U ∩ B.core.baseSet i) x₀ :=
-    ((contMDiffOn_scalarExt U f).continuousOn.mono
-      Set.inter_subset_left).continuousWithinAt ⟨hx₀, hxbase⟩
-  have hMF : HasMFDerivWithinAt 𝓘(ℝ, Coordinates n) 𝓘(ℝ, ℂ) (scalarExt U f)
-      (↑U ∩ B.core.baseSet i) x₀
-      ((tangentSpaceCastModel 𝓘(ℝ, ℂ) (scalarExt U f x₀)).symm.toContinuousLinearMap ∘L
-        (fderiv ℂ (chartFunction (Coordinates n) M f.val x₀)
-          ((extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀)).restrictScalars ℝ ∘L
-        (tangentSpaceCastModel 𝓘(ℝ, Coordinates n) x₀).toContinuousLinearMap) := by
-    refine ⟨hCont, ?_⟩
-    change HasFDerivWithinAt (scalarExt U f ∘ (extChartAt 𝓘(ℝ, Coordinates n) x₀).symm)
-      ((fderiv ℂ (chartFunction (Coordinates n) M f.val x₀)
-        ((extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀)).restrictScalars ℝ)
-      ((extChartAt 𝓘(ℝ, Coordinates n) x₀).symm ⁻¹' (↑U ∩ B.core.baseSet i)
-        ∩ Set.range 𝓘(ℝ, Coordinates n))
-      ((extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀)
-    exact hWithin
-  have hU : UniqueMDiffWithinAt 𝓘(ℝ, Coordinates n) (↑U ∩ B.core.baseSet i) x₀ :=
-    (U.2.inter (B.core.isOpen_baseSet i)).uniqueMDiffWithinAt ⟨hx₀, hxbase⟩
-  have hEq := hMF.mfderivWithin hU
-  rw [hEq]
-  change ((fderiv ℂ (chartFunction (Coordinates n) M f.val x₀)
-      ((extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀)).restrictScalars ℝ) (Complex.I • v)
-    = Complex.I • ((fderiv ℂ (chartFunction (Coordinates n) M f.val x₀)
-      ((extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀)).restrictScalars ℝ) v
+        ((extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀)).restrictScalars ℝ) :=
+    ⟨(contMDiffOn_scalarExt U f).continuousOn.continuousAt (U.2.mem_nhds hx₀),
+      ((hChart.restrictScalars ℝ).congr_of_eventuallyEq
+        (Filter.eventuallyEq_of_mem hS (scalarExt_chart_mem U f x₀))).hasFDerivWithinAt⟩
+  rw [(hMF.hasMFDerivWithinAt (s := ↑U ∩ B.core.baseSet i)).mfderivWithin
+    ((U.2.inter (B.core.isOpen_baseSet i)).uniqueMDiffWithinAt ⟨hx₀, hxbase⟩)]
   exact (fderiv ℂ (chartFunction (Coordinates n) M f.val x₀)
     ((extChartAt 𝓘(ℝ, Coordinates n) x₀) x₀)).map_smul _ _
 
@@ -264,9 +160,9 @@ private theorem mfderivWithin_smul_apply {n : ℕ} {M : Type} [TopologicalSpace 
     (mvfderivWithin_smul_complex hF hG hs)
   exact h
 
-/-- Module identity for the bar Leibniz rule under a vanishing scalar hypothesis. -/
+/-- Module identity for the bar Leibniz rule, assuming `dFIu = Complex.I • dFu`. -/
 private theorem bar_algebra {r : ℕ} (F : ℂ) (D3 D4 Gx Mx : FiberCoordinates r)
-    (dFu dFIu : ℂ) (h : (1 / 2 : ℂ) • (dFu + Complex.I • dFIu) = 0) :
+    (dFu dFIu : ℂ) (h : dFIu = Complex.I • dFu) :
     (1 / 2 : ℂ) • ((F • D3 + dFu • Gx) + Complex.I • (F • D4 + dFIu • Gx)) + F • Mx
       = F • ((1 / 2 : ℂ) • (D3 + Complex.I • D4) + Mx) := by
   have key : (1 / 2 : ℂ) • ((F • D3 + dFu • Gx) + Complex.I • (F • D4 + dFIu • Gx))
@@ -274,7 +170,8 @@ private theorem bar_algebra {r : ℕ} (F : ℂ) (D3 D4 Gx Mx : FiberCoordinates 
       = F • ((1 / 2 : ℂ) • (D3 + Complex.I • D4) + Mx)
         + ((1 / 2 : ℂ) • (dFu + Complex.I • dFIu)) • Gx := by
     module
-  rw [key, h, zero_smul, add_zero]
+  rw [key, h, smul_smul, Complex.I_mul_I, neg_one_smul, add_neg_cancel, smul_zero, zero_smul,
+    add_zero]
 
 /-- Holomorphic scaling satisfies the bar-derivative Leibniz rule. -/
 private theorem bar_smul {n : ℕ} {M : Type} [TopologicalSpace M]
@@ -301,15 +198,6 @@ private theorem bar_smul {n : ℕ} {M : Type} [TopologicalSpace M]
   have hLu := mfderivWithin_smul_apply hF_diff hG_diff hU u
   have hLIu := mfderivWithin_smul_apply hF_diff hG_diff hU (Complex.I • u)
   have hCL := scalarExt_complex_linear B U f i x.property hx u
-  have hCR : (1 / 2 : ℂ) • ((show ℂ from mfderivWithin 𝓘(ℝ, Coordinates n) 𝓘(ℝ, ℂ)
-      (scalarExt U f) (↑U ∩ B.core.baseSet i) x.val u)
-      + Complex.I • (show ℂ from mfderivWithin 𝓘(ℝ, Coordinates n) 𝓘(ℝ, ℂ)
-        (scalarExt U f) (↑U ∩ B.core.baseSet i) x.val (Complex.I • u))) = 0 := by
-    rw [hCL]
-    generalize (show ℂ from mfderivWithin 𝓘(ℝ, Coordinates n) 𝓘(ℝ, ℂ)
-      (scalarExt U f) (↑U ∩ B.core.baseSet i) x.val u) = a
-    simp only [smul_eq_mul, ← mul_assoc, Complex.I_mul_I]
-    ring
   simp only [barConnectionValue_formula]
   rw [coord_smul_eq B U f s i]
   have hPG : (scalarExt U f • coordinateSection B i U s) x.val
@@ -317,20 +205,7 @@ private theorem bar_smul {n : ℕ} {M : Type} [TopologicalSpace M]
     change scalarExt U f x.val • coordinateSection B i U s x.val = _
     rw [hFx]
   simp only [hLu, hLIu, hPG, hFx, Matrix.mulVec_smul]
-  exact bar_algebra (f.val x)
-    (show FiberCoordinates r from mfderivWithin 𝓘(ℝ, Coordinates n)
-      𝓘(ℝ, FiberCoordinates r) (coordinateSection B i U s)
-      (↑U ∩ B.core.baseSet i) x.val u)
-    (show FiberCoordinates r from mfderivWithin 𝓘(ℝ, Coordinates n)
-      𝓘(ℝ, FiberCoordinates r) (coordinateSection B i U s)
-      (↑U ∩ B.core.baseSet i) x.val (Complex.I • u))
-    (coordinateSection B i U s x.val)
-    (extractedBarConnection B h A i x.val u *ᵥ coordinateSection B i U s x.val)
-    (show ℂ from mfderivWithin 𝓘(ℝ, Coordinates n) 𝓘(ℝ, ℂ)
-      (scalarExt U f) (↑U ∩ B.core.baseSet i) x.val u)
-    (show ℂ from mfderivWithin 𝓘(ℝ, Coordinates n) 𝓘(ℝ, ℂ)
-      (scalarExt U f) (↑U ∩ B.core.baseSet i) x.val (Complex.I • u))
-    hCR
+  exact bar_algebra _ _ _ _ _ _ _ hCL
 
 /-- Holomorphic multiplication satisfies the actual full bar-derivative Leibniz rule. -/
 theorem holomorphic_bar_multiplication {n : ℕ} {M : Type} [TopologicalSpace M]
