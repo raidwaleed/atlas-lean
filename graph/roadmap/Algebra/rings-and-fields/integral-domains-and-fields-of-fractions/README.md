@@ -1,6 +1,6 @@
 # Integral domains and fields of fractions
 
-Which factors can be cancelled in a ring? How does the characteristic constrain a domain? The first pages treat these questions and the example of the integers modulo a positive integer. The remaining pages construct the fraction field and describe how an embedding of the domain extends to fractions.
+Which factors can be cancelled in a ring? How does the characteristic constrain a domain? The first pages treat these questions and the example of the integers modulo a positive integer. The next pages construct the fraction field and describe how an embedding of the domain extends to fractions. Further pages treat coherence, pseudo-valuation domains and overrings of Prüfer domains.
 
 Mathematics Subject Classification (MSC2020): 13G05.
 
@@ -19,6 +19,10 @@ Mathematics Subject Classification (MSC2020): 13G05.
 - [Every element of the fraction field is a quotient of embedded elements](quotients-of-embedded-domain-elements.md)
 - [Extending a domain embedding by taking quotients](extension-to-fractions.md)
 - [Uniqueness of extension to the field of fractions](uniqueness-of-the-extension.md)
+- [Finite character, coherence and overrings of integral domains: core results](finite-character-coherence-core-results.md)
+- [Three equivalent conditions that define pseudo-valuation domains among local domains](pseudo-valuation-domains.md)
+- [An integral domain is coherent if and only if the intersection of any two finitely generated ideals is finitely generated](coherent-domains-and-intersections-of-ideals.md)
+- [Every overring of a Prüfer domain is an intersection of localizations at prime ideals](overrings-of-a-pruefer-domain.md)
 
 ## Related topics
 
