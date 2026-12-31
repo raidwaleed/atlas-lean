@@ -15,8 +15,8 @@ import all CSLibExt.Complexity.NPComplete.ThreeColorabilityC6FreeMemNP
 
 The tests decide the cycle on five vertices, which is accepted, the same graph with four colors,
 the cycle on six vertices with a pendant edge, which GRAPH COLORING accepts but this problem
-rejects, and that graph with one vertex written in two ways. They also run the module's check of
-the two conditions the problem adds to GRAPH COLORING on these inputs.
+rejects, and that graph with one vertex written in two ways. They also run the module's check on
+decoded instances and certificates.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.ThreeColorabilityC6FreeMemNP
@@ -97,23 +97,31 @@ example : threeColorabilityC6FreeDec kiteTwice = false := by
   rintro ⟨⟨-, -, h⟩, -⟩
   exact h kite_isIndContained
 
-/-! ### The check that the problem adds to GRAPH COLORING -/
+/-! ### The check on decoded instances and certificates -/
 
--- The check accepts the pentagon: three colors, and no induced cycle on six vertices.
-example : sideCheck (bitEncode pentagon) = true := by
-  rw [sideCheck_iff (bitDecode_bitEncode _) (by unfold GraphColoring.WellFormed; decide)]
-  refine ⟨rfl, fun ⟨f⟩ => ?_⟩
+-- The check accepts the pentagon with the coloring above: `0` and `2` have color `0`, `1` and `3`
+-- have color `1`, and `4` has color `2`.
+example : Check pentagon ([0, 2], [1, 3]) := by
+  have hw : GraphColoring.WellFormed pentagon := by unfold GraphColoring.WellFormed; decide
+  refine ⟨hw, rfl, (noCycle_iff hw).mpr fun ⟨f⟩ => ?_, by decide⟩
   have := Fintype.card_le_of_injective f f.injective
   simp at this
 
--- The check finds the induced cycle when the vertex `5` is written in two ways.
-example : sideCheck kiteTwice = false := by
-  rw [Bool.eq_false_iff, ne_eq,
-    sideCheck_iff decode_kiteTwice (by unfold GraphColoring.WellFormed; decide)]
-  exact fun h => h.2 kite_isIndContained
+-- The check rejects a certificate that gives the ends of the edge `3 - 4` the same color.
+example : ¬ Check pentagon ([0, 2], [1, 3, 4]) := fun h => h.2.2.2 (3, 4) (by decide) (by decide)
+
+-- The check finds the induced cycle in the instance that `kiteTwice` decodes to, so it rejects every
+-- certificate.
+example (c : List ℕ × List ℕ) : ¬ Check kite c := fun h =>
+  (noCycle_iff h.1).mp h.2.2.1 kite_isIndContained
+
+-- The search for induced cycles finds the cycle on six vertices by evaluation.
+example : ¬ NoCycle [(0, 1), (2, 3), (4, 5), (1, 2), (3, 4), (5, 0)] := by
+  unfold NoCycle
+  decide
 
 -- The check rejects four colors by evaluation.
-example : sideCheck (bitEncode ((4, [(0, 1), (2, 3)], 4) : GraphColoringInstance)) = false := by
+example : ¬ Check (4, [(0, 1), (2, 3)], 4) ([0, 2], [1, 3]) := by
   decide
 
 end CSLibExtTest.Complexity.NPComplete.ThreeColorabilityC6FreeMemNP
