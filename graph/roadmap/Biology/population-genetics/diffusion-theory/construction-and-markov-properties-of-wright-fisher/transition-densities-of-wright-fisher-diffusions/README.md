@@ -10,7 +10,8 @@
 
 - [Decreasing tails of the line-of-descent series](line-of-descent-series-cutoffs.md)
 - [Alternating-series bounds for the line-of-descent probabilities](alternating-series-bounds-for-q-n-t.md)
-- [Exact sampling of the mutation line count from infinity](exact-sampling-of-the-mutation-line-count.md)
+- [Finite refinement away from a cumulative line probability](finite-refinement-away-from-a-cumulative-line-probability.md)
+- [Almost sure termination and law of a single-uniform line-count sampler](almost-sure-termination-and-law-of-a-single-uniform-line-count-sampler.md)
 
 - [Orthonormal normalization of shifted Jacobi polynomials](jacobi-and-gegenbauer-polynomials-on-0-1.md)
 
