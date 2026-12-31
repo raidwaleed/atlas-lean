@@ -124,29 +124,17 @@ theorem upDown_card_eq (d : Fin n → Fin 4) (m : ℤ) :
         (fun k : Fin n => (pos d k).2 ≤ m ∧ m + 1 ≤ (pos d (k + 1)).2)).card
       = (Finset.univ.filter
         (fun k : Fin n => m + 1 ≤ (pos d k).2 ∧ (pos d (k + 1)).2 ≤ m)).card := by
-  classical
-  set g : Fin n → ℤ := fun k => if m + 1 ≤ (pos d k).2 then (1 : ℤ) else 0 with hg
-  have hshift : (∑ k : Fin n, g (k + 1)) = ∑ k, g k :=
-    Equiv.sum_comp (Equiv.addRight (1 : Fin n)) g
+  let g (k : Fin n) : ℤ := if m + 1 ≤ (pos d k).2 then 1 else 0
   have htel : (∑ k : Fin n, (g (k + 1) - g k)) = 0 := by
-    rw [Finset.sum_sub_distrib, hshift, sub_self]
-  have hper : ∀ k : Fin n, g (k + 1) - g k
-      = (if ((pos d k).2 ≤ m ∧ m + 1 ≤ (pos d (k + 1)).2) then (1 : ℤ) else 0)
-        - (if (m + 1 ≤ (pos d k).2 ∧ (pos d (k + 1)).2 ≤ m) then (1 : ℤ) else 0) := by
-    intro k
-    simp only [hg]
-    split_ifs <;> omega
-  have hsum : (∑ k : Fin n,
-        ((if ((pos d k).2 ≤ m ∧ m + 1 ≤ (pos d (k + 1)).2) then (1 : ℤ) else 0)
-          - (if (m + 1 ≤ (pos d k).2 ∧ (pos d (k + 1)).2 ≤ m) then (1 : ℤ) else 0))) = 0 := by
-    have hcong : (∑ k : Fin n,
-        ((if ((pos d k).2 ≤ m ∧ m + 1 ≤ (pos d (k + 1)).2) then (1 : ℤ) else 0)
-          - (if (m + 1 ≤ (pos d k).2 ∧ (pos d (k + 1)).2 ≤ m) then (1 : ℤ) else 0)))
-        = ∑ k : Fin n, (g (k + 1) - g k) :=
-      Finset.sum_congr rfl (fun k _ => (hper k).symm)
-    rw [hcong]; exact htel
-  rw [Finset.sum_sub_distrib, Finset.sum_boole, Finset.sum_boole, sub_eq_zero] at hsum
-  exact_mod_cast hsum
+    rw [Finset.sum_sub_distrib, sub_eq_zero]
+    exact Equiv.sum_comp (Equiv.addRight (1 : Fin n)) g
+  apply Nat.cast_injective (R := ℤ)
+  rw [Finset.natCast_card_filter, Finset.natCast_card_filter, ← sub_eq_zero,
+    ← Finset.sum_sub_distrib]
+  refine (Finset.sum_congr rfl ?_).trans htel
+  intro k _
+  unfold g
+  split_ifs <;> omega
 
 /-- In a nonempty closed lattice walk, a step whose endpoints have different y-coordinates is
 vertical. -/
@@ -161,39 +149,26 @@ private theorem vert_of_snd_ne (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d
 /-- A closed walk crosses each horizontal line `y = m + 1/2` an even number of times. -/
 theorem fullLineCross_even (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0) (m : ℤ) :
     Even (fullLineCross d m) := by
-  classical
-  set Pup : Fin n → Prop := fun k => (pos d k).2 ≤ m ∧ m + 1 ≤ (pos d (k + 1)).2 with hPup
-  set Pdown : Fin n → Prop := fun k => m + 1 ≤ (pos d k).2 ∧ (pos d (k + 1)).2 ≤ m with hPdown
-  have hiff : ∀ k : Fin n,
-      (isVertEdge (d k) ∧ min ((pos d k).2) ((pos d (k + 1)).2) = m) ↔ (Pup k ∨ Pdown k) := by
-    intro k
-    simp only [hPup, hPdown]
+  let up (k : Fin n) := (pos d k).2 ≤ m ∧ m + 1 ≤ (pos d (k + 1)).2
+  let down (k : Fin n) := m + 1 ≤ (pos d k).2 ∧ (pos d (k + 1)).2 ≤ m
+  have hsplit : univ.filter (fun k => isVertEdge (d k) ∧ min (pos d k).2 (pos d (k + 1)).2 = m)
+      = univ.filter up ∪ univ.filter down := by
+    rw [← filter_or]
+    refine filter_congr fun k _ => ?_
+    unfold up down
     constructor
     · rintro ⟨hv, hmin⟩
-      rcases vert_y_step d hclosed k hv with h | h <;> rw [h] at hmin ⊢ <;> omega
-    · rintro (⟨ha, hb⟩ | ⟨ha, hb⟩)
-      · rcases snd_step_bound d hclosed k with h | h | h
-        · omega
-        · exact ⟨vert_of_snd_ne d hclosed k (by omega), by rw [h]; omega⟩
-        · omega
-      · rcases snd_step_bound d hclosed k with h | h | h
-        · omega
-        · omega
-        · exact ⟨vert_of_snd_ne d hclosed k (by omega), by rw [h]; omega⟩
-  have hdisj : Disjoint (Finset.univ.filter Pup) (Finset.univ.filter Pdown) := by
-    rw [Finset.disjoint_filter]
+      have := vert_y_step d hclosed k hv
+      omega
+    · intro h
+      have := snd_step_bound d hclosed k
+      exact ⟨vert_of_snd_ne d hclosed k (by omega), by omega⟩
+  have hdisj : Disjoint (univ.filter up) (univ.filter down) := by
+    rw [disjoint_filter]
     intro k _ hup hdown
-    simp only [hPup] at hup; simp only [hPdown] at hdown; omega
-  have hsplit : (Finset.univ.filter (fun k : Fin n =>
-        isVertEdge (d k) ∧ min ((pos d k).2) ((pos d (k + 1)).2) = m))
-      = (Finset.univ.filter Pup) ∪ (Finset.univ.filter Pdown) := by
-    ext k
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-    exact hiff k
-  have heq : (Finset.univ.filter Pup).card = (Finset.univ.filter Pdown).card := by
-    simp only [hPup, hPdown]; exact upDown_card_eq d m
-  rw [fullLineCross, hsplit, Finset.card_union_of_disjoint hdisj, heq]
-  exact ⟨_, rfl⟩
+    exact (not_lt_of_ge hup.1) hdown.1
+  rw [fullLineCross, hsplit, card_union_of_disjoint hdisj]
+  exact ⟨(univ.filter down).card, congrArg (· + _) (upDown_card_eq d m)⟩
 
 /-- The lattice point `p` lies on the closed segment traversed by step `k`. -/
 def onEdge (d : Fin n → Fin 4) (k : Fin n) (p : ℤ × ℤ) : Prop :=
