@@ -50,7 +50,7 @@ The instance, its well-formedness and the question are those of
 `DominatingSetSplitGraphs.IsSplitGraph` of `DominatingSetSplitGraphsWanted` (a vertex set that is
 a clique, Mathlib's `SimpleGraph.IsClique`, whose complement is independent,
 `SimpleGraph.IsIndepSet`; either part may be empty), as in
-`StronglyChordalSplitHamiltonianPathWanted`.
+`StronglyChordalSplitHamiltonianPathDefs`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

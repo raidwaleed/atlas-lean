@@ -28,7 +28,7 @@ QUESTION: does `G` contain a Hamiltonian circuit?
 This is HAMILTONIAN CIRCUIT (Garey and Johnson [GT37]) restricted to chordal graphs. Müller
 (1996, abstract) proves it NP-complete on chordal bipartite graphs and adds: "As a corollary,
 HAMILTONIAN CIRCUIT is NP-complete for strongly chordal split graphs" (recorded with this quote by
-`StronglyChordalSplitHamiltonianPathWanted`). Bertossi and Bonuccelli prove it NP-complete on
+`HamiltonianCircuitStronglyChordalSplitWanted`). Bertossi and Bonuccelli prove it NP-complete on
 undirected path graphs (`UndirectedPathGraphHamiltonianCircuitWanted`). Strongly chordal split
 graphs and undirected path graphs are chordal, so the chordal case follows. de Figueiredo,
 de Melo, Sasaki and Silva (Table 1, row CHORDAL, column HAM CIR) list the problem as
