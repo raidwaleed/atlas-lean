@@ -73,21 +73,11 @@ omit [DecidableEq V] in
 /-- A consecutive pair avoiding `x` is retained in one of the two pieces cut at `x`. -/
 theorem pair_split {l t : List V} {a b : V} (ha : a ≠ x) (hb : b ≠ x)
     (h : [a, b] <:+: l ++ x :: t) : [a, b] <:+: l ∨ [a, b] <:+: t := by
-  induction l with
-  | nil =>
-    rcases infix_cons_iff.mp h with h | h
-    · exact (ha (cons_prefix_cons.mp h).1).elim
-    · exact Or.inr h
-  | cons c l ih =>
-    rcases infix_cons_iff.mp h with h | h
-    · cases l with
-      | nil => exact (hb (cons_prefix_cons.mp (cons_prefix_cons.mp h).2).1).elim
-      | cons d l =>
-        have h' := cons_prefix_cons.mp h
-        have h'' := cons_prefix_cons.mp h'.2
-        rw [h'.1, h''.1]
-        exact Or.inl ⟨[], l, rfl⟩
-    · exact (ih h).imp_left fun e => e.trans (suffix_cons c l).isInfix
+  rcases infix_append_iff_ne_nil.mp h with h | h | ⟨s, u, _, hu, he, _, hp⟩
+  · exact .inl h
+  · exact .inr ((infix_cons_iff.mp h).resolve_left fun hp => ha (cons_prefix_cons.mp hp).1)
+  · have hmem : u.head hu ∈ [a, b] := he.symm ▸ mem_append_right s (head_mem hu)
+    simp [hp.head hu, ha.symm, hb.symm] at hmem
 
 section
 
@@ -105,27 +95,19 @@ private theorem cut {l t : List V} {a b : V} (hc : Chains R C)
   have e : C.Perm (P :: F) := perm_cons_erase hl
   have hL : L ≠ [] := by simp [L]
   have hp : P.IsChain R := (hc _ hl).2
-  have h₁ : L.IsChain R := hp.left_of_append
-  have h₂ : (b :: t).IsChain R := hp.right_of_append.tail
   refine ⟨L :: (b :: t) :: F, ?_, e.flatten.trans ?_, ?_, ?_, ?_, ?_⟩
-  · intro q hq
-    rcases mem_cons.mp hq with rfl | hq
-    · exact ⟨hL, h₁⟩
-    rcases mem_cons.mp hq with rfl | hq
-    · exact ⟨cons_ne_nil _ _, h₂⟩
-    exact hc q (e.mem_iff.mpr (mem_cons_of_mem _ hq))
+  · rw [Chains, List.forall_mem_cons, List.forall_mem_cons]
+    exact ⟨⟨hL, hp.left_of_append⟩, ⟨cons_ne_nil _ _, hp.right_of_append.tail⟩,
+      fun q hq => hc q (List.mem_of_mem_erase hq)⟩
   · simp only [flatten_cons, P, List.append_assoc, cons_append]
     exact perm_middle
   · refine Perm.trans ?_ ((e.filterMap head?).symm.cons b)
-    have he : P.head? = L.head? := head?_append_of_ne_nil L hL
-    simp only [starts, filterMap_cons, he, head?_cons]
+    simp only [starts, P, filterMap_cons, head?_append_of_ne_nil L hL, head?_cons]
     cases L.head? <;> simp [Perm.swap]
   · refine Perm.trans ?_ ((e.filterMap getLast?).symm.cons a)
-    have he : P.getLast? = (b :: t).getLast? :=
-      (getLast?_append_of_ne_nil L (cons_ne_nil _ _)).trans
-        (getLast?_cons_of_ne_nil (cons_ne_nil _ _))
-    have hlast : L.getLast? = some a := getLast?_concat
-    simp only [ends, filterMap_cons, he, hlast, Perm.refl]
+    simp only [ends, P, filterMap_cons, getLast?_append_of_ne_nil L (cons_ne_nil _ _),
+      getLast?_cons_of_ne_nil (cons_ne_nil _ _), show L.getLast? = some a from getLast?_concat,
+      Perm.refl]
   · rintro u hu v hv ⟨q, hq, h⟩
     rcases mem_cons.mp (e.mem_iff.mp hq) with rfl | hq
     · rcases pair_split (l := L) (t := b :: t) (x := x)
@@ -145,10 +127,9 @@ private theorem prepend {v : V} (hc : Chains R C) (hv : v ∈ starts C) (e : R x
   let F := C.erase (v :: t)
   have g : C.Perm ((v :: t) :: F) := perm_cons_erase hq
   refine ⟨(x :: v :: t) :: F, ?_, g.flatten.cons x, ?_, ?_, ?_, ?_⟩
-  · intro l hl
-    rcases mem_cons.mp hl with rfl | hl
-    · exact ⟨cons_ne_nil _ _, isChain_cons_cons.mpr ⟨e, (hc _ hq).2⟩⟩
-    exact hc _ (g.mem_iff.mpr (mem_cons_of_mem _ hl))
+  · rw [Chains, List.forall_mem_cons]
+    exact ⟨⟨cons_ne_nil _ _, isChain_cons_cons.mpr ⟨e, (hc _ hq).2⟩⟩,
+      fun l hl => hc l (List.mem_of_mem_erase hl)⟩
   · exact (Perm.swap x v (starts F)).trans ((g.filterMap head?).symm.cons x)
   · refine Perm.trans ?_ (g.filterMap getLast?).symm
     simp only [ends, filterMap_cons, getLast?_cons_of_ne_nil (cons_ne_nil _ _), Perm.refl]
@@ -166,13 +147,9 @@ private theorem before_set {l : List V} (h : l.Nodup) (S : Finset V) :
   refine ⟨S.image f, card_image_le, ?_⟩
   rintro p q a b rfl hb
   refine Finset.mem_image.mpr ⟨b, hb, ?_⟩
-  have h' : (p ++ [a] ++ b :: q).Nodup := by simpa using h
-  have hnot : b ∉ p ++ [a] := fun hmem => h'.disjoint hmem (by simp)
-  have hi : (p ++ a :: b :: q).idxOf b = p.length + 1 := by
-    simpa using (idxOf_append_of_notMem (l₂ := b :: q) hnot)
-  dsimp only [f]
-  rw [hi, Nat.add_sub_cancel, getElem?_append_right le_rfl]
-  simp
+  have hi := h.idxOf_getElem (p.length + 1) (by simp)
+  simp [getElem_append_right] at hi
+  simp [f, hi]
 
 private theorem donor {v : V} (hn : C.flatten.Nodup)
     (hs : Supply R C A (2 * m + 3 * U.card + 2 * A.card + B.card))
@@ -211,8 +188,7 @@ private theorem donor {v : V} (hn : C.flatten.Nodup)
     have ha : a ∉ U ∪ B := fun ha => hno.2.2 (g (M.flatten.reverse ++ (b :: t).reverse)
       (l.reverse ++ L.flatten.reverse) x a (by simp only [he, flatten_append, flatten_cons,
         reverse_append, reverse_cons, List.append_assoc, cons_append, nil_append]) ha)
-    exact ⟨fun h => hb (mem_union_left _ h), fun h => hb (mem_union_right _ h),
-      fun h => ha (mem_union_left _ h), fun h => ha (mem_union_right _ h)⟩
+    simpa only [Finset.mem_union, not_or, and_assoc] using And.intro hb ha
 
 end
 
@@ -234,10 +210,7 @@ private theorem improve {v : V} (hc : Chains R C) (hn : C.flatten.Nodup)
   · simpa [hvU, hx, hb] using (s.filter (· ∈ U)).symm
   · simpa [haU] using (t'.filter (· ∈ U)).symm
   · exact fun u hu w hw h => putP u w (cutP u hu w hw h)
-  · intro z hz
-    rcases mem_cons.mp (t'.mem_iff.mp hz) with rfl | hz
-    · exact haB
-    · exact he _ hz
+  · simpa only [t'.mem_iff, List.forall_mem_cons] using And.intro haB he
   · simpa [ha, hxA, hbA] using (s.filter (· ∈ A)).length_eq.symm
 
 private theorem clean {C : List (List V)} (hc : Chains R C) (hn : C.flatten.Nodup)
@@ -261,9 +234,8 @@ private def rev (C : List (List V)) := C.map List.reverse
 
 omit [DecidableEq V] in
 private theorem rev_chains (h : Chains R C) : Chains (flip R) (rev C) := by
-  intro l hl
-  obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hl
-  exact ⟨mt reverse_eq_nil_iff.mp (h q hq).1, isChain_reverse.mpr (h q hq).2⟩
+  rw [Chains, rev, List.forall_mem_map]
+  simpa [Chains, isChain_reverse, flip] using h
 
 omit [DecidableEq V] in
 private theorem rev_perm (C : List (List V)) : C.flatten.Perm (rev C).flatten := by
@@ -290,14 +262,11 @@ private theorem rev_preserves (h : Preserves U C D) : Preserves U (rev C) (rev D
 
 private theorem endpoint_count (l : List V) (hu : Disjoint A U) :
     (l.filter (· ∈ A)).length + (l.filter (· ∈ U)).length ≤ l.length := by
-  induction l with
-  | nil => simp
-  | cons x l ih =>
-    by_cases hx : x ∈ A
-    · have hy := Finset.disjoint_left.mp hu hx
-      simp [hx, hy]
-      omega
-    by_cases hy : x ∈ U <;> simp [hx, hy] <;> omega
+  refine (Nat.add_le_add le_rfl ?_).trans (l.length_eq_length_filter_add (· ∈ A)).symm.le
+  refine (le_of_eq ?_).trans (length_filter_le (· ∈ U) _)
+  rw [List.filter_filter]
+  refine congrArg List.length (List.filter_congr fun x _ => ?_)
+  simpa using fun hx : x ∈ U => Finset.disjoint_right.mp hu hx
 
 private theorem ordered_repair (hc : Chains R C) (hn : C.flatten.Nodup)
     (hu : Disjoint A U) (hw : Disjoint B U) (hab : A.card ≤ B.card)
