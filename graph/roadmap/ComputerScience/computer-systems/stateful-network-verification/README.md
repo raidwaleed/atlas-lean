@@ -2,7 +2,10 @@
 
 Networks of hosts and finite-state middleboxes exchanging packets over channels, the AMDL language for their middleboxes, their ordered, unordered and reverting semantics, and the undecidability of safety under FIFO channels.
 
-- [Stateful networks of middleboxes](stateful-networks-of-middleboxes.md)
+- [Stateful networks of middleboxes](stateful-network.md)
+- [Configurations of a stateful network](stateful-network-configuration.md)
+- [Steps of a stateful network](stateful-network-steps.md)
+- [Safety of a stateful network](stateful-network-safety.md)
 - [Relation states and transitions of AMDL middleboxes](amdl-relation-effect-semantics.md)
 - [Error reachability under ordered reverting semantics](ordered-reverting-error-reachability.md)
 - [Error reachability is undecidable for reverting AMDL networks with FIFO channels](reverting-amdl-fifo-error-reachability-undecidable.md)
