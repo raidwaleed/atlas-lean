@@ -22,7 +22,8 @@ with $c$ the number of cycles of $\mathcal B_N$ and $\pi(\mathcal B_N)$ the path
 
 ## Proof depends on
 
-- [Path-partition characterizations of nonbinary tree-based networks](path-partition-characterizations-of-nonbinary-tree-based-networks.md)
+- [Tree-basedness through binary refinements and spanning trees](tree-basedness-through-binary-refinements-and-spanning-trees.md)
+- [Omnian matchings and tree-based networks](omnian-matchings-and-tree-based-networks.md)
 
 ## Expansion
 

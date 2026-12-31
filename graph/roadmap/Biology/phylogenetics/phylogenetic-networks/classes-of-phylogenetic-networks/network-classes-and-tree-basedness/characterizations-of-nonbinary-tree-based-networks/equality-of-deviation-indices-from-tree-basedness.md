@@ -18,7 +18,9 @@ where $\mathcal G_N$ is the bipartite representation of $N$, $\mathcal B_N$ is t
 
 ## Proof depends on
 
-- [Path-partition characterizations of nonbinary tree-based networks](path-partition-characterizations-of-nonbinary-tree-based-networks.md)
+- [Tree-basedness through binary refinements and spanning trees](tree-basedness-through-binary-refinements-and-spanning-trees.md)
+- [Omnian matchings and tree-based networks](omnian-matchings-and-tree-based-networks.md)
+- [Path partitions and matchings of tree-based networks](path-partitions-and-matchings-of-tree-based-networks.md)
 
 ## Expansion
 
