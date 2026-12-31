@@ -14,16 +14,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. Factorisation of a density over cliques and separators of a decomposable graph
-2. Closed-form maximum likelihood estimate of a decomposable Gaussian graphical model
-3. Covariance selection: the positive definite completion of largest determinant has inverse zero off the graph
-4. Hyper inverse Wishart prior on a decomposable graph
-5. Frydenberg's theorem on Markov equivalence of chain graphs
-6. Ancestral graphs and m-separation after marginalising and conditioning
-7. Generic faithfulness theorem for linear Gaussian directed acyclic graph models
-8. Meinshausen–Bühlmann consistency theorem for Gaussian graph selection by lasso neighbourhoods
+- Closed-form maximum likelihood estimate of a decomposable Gaussian graphical model: [Maximum likelihood estimate of a Gaussian graphical model on a decomposable graph](../../../Probability/linear-models-multivariate/gaussian-graphical-models/decomposable-gaussian-graphical-model-mle.md)
+- Covariance selection: the positive definite completion of largest determinant has inverse zero off the graph: [For a finite graph, the real positive definite completion of largest determinant has an inverse that is zero off the graph](../../../Probability/linear-models-multivariate/gaussian-graphical-models/maximum-determinant-completion.md)
+- Meinshausen–Bühlmann consistency theorem for Gaussian graph selection by lasso neighbourhoods: [Meinshausen-Buhlmann: lasso neighbourhood selection consistently recovers Gaussian graphs](../markov-properties-and-structure-learning/graphical-model-structure-learning-guarantees/neighborhood-selection-recovers-gaussian-graphs.md), under conditions on growth, signal strength and neighbourhood stability
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Factorisation of a density over cliques and separators of a decomposable graph; a part, a special case or a related result is on [Hammersley–Clifford theorem for positive continuous densities](../../../Probability/infinite-divisibility-regular-variation/multivariate-regular-variation-extremal-graphs/hammersley-clifford-theorem-for-positive-continuous-densities.md)
+2. Hyper inverse Wishart prior on a decomposable graph
+3. Frydenberg's theorem on Markov equivalence of chain graphs
+4. Ancestral graphs and m-separation after marginalising and conditioning
+5. Generic faithfulness theorem for linear Gaussian directed acyclic graph models
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
