@@ -26,3 +26,4 @@
 - [Inv infty](inv-infty.md)
 - [Inv coe](inv-coe.md)
 - [Cont MDiff inv](cont-mdiff-inv.md)
+- [A compact connected Riemann surface with a function that is holomorphic except for one simple pole is biholomorphic to the Riemann sphere](a-function-with-one-simple-pole-gives-the-riemann-sphere.md)

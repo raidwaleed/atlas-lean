@@ -5,6 +5,7 @@ Pointwise convergence at a differentiability point, uniform convergence under a 
 - [From one period of Lebesgue measure to circle measure](circle-measure-from-one-period.md)
 - [Circle Fourier coefficients over any period](circle-fourier-coefficients-over-any-period.md)
 - [Fourier convergence at a point of differentiability](fourier-convergence-at-a-point-of-differentiability.md)
+- [Convergence of the Fourier partial sums at a point where the divided difference is integrable](fourier-convergence-from-an-integrable-divided-difference.md)
 - [Uniform Fourier convergence for periodic Lipschitz functions](uniform-fourier-convergence-for-periodic-lipschitz-functions.md)
 - [Interval integrability from continuity on the closed segment](interval-integrability-from-continuity-on-the-segment.md)
 - [A constant left factor in an interval integral](constant-left-factor-in-an-interval-integral.md)
