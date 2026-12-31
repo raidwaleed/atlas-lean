@@ -1274,6 +1274,18 @@ private lemma hs_le_self (m : ℕ) : hs m ≤ m := by
   rw [div_le_one (by positivity)]
   linarith [Nat.cast_nonneg (α := ℝ) i]
 
+private lemma hs_bounds {b : ℕ} (hb : 1 ≤ b) :
+    Real.log b ≤ hs (b - 1) ∧ hs (b - 1) ≤ 1 + Real.log b ∧ Real.log b ≤ hs b ∧
+      hs b ≤ 1 + Real.log b := by
+  have h1 : Real.log (b - 1 + 1 : ℕ) ≤ hs (b - 1) := log_add_one_le_harmonic (b - 1)
+  rw [Nat.sub_add_cancel hb] at h1
+  have h2 : hs b ≤ 1 + Real.log b := harmonic_le_one_add_log b
+  have h3 : hs (b - 1) ≤ hs b := by
+    rw [hs_eq, hs_eq]
+    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by omega))
+      fun i _ _ => by positivity
+  exact ⟨h1, h3.trans h2, h1.trans h3, h2⟩
+
 /-- Elementary facts on the state `π` and its mean number of merging blocks. -/
 private lemma state_facts {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
     2 ≤ bc π ∧ 0 ≤ yc π ∧ yc π ≤ bc π ∧ 1 ≤ hs (π.parts.card - 1) ∧
@@ -1443,9 +1455,10 @@ private lemma P_lpot {m l M : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l) (hM : 0 < 
 
 /-! ### The potentials for the internal blocks -/
 
-/-- The potential of the fraction of internal blocks. -/
-private noncomputable def phi1 (m l : ℝ) (π : SamplePartition n) : ℝ :=
-  4 / l * (yc π + pot m l n π)
+/-- The potential of the fraction of internal blocks, weighted by the loss of `log b` since the
+start of the genealogy. -/
+private noncomputable def phi1 (l : ℝ) (π : SamplePartition n) : ℝ :=
+  (yc π + 16 / l * bc π) * (4 + Real.log (n / bc π))
 
 /-- The potential of the number of internal blocks. -/
 private noncomputable def phi2 (m l : ℝ) (π : SamplePartition n) : ℝ :=
@@ -1461,19 +1474,111 @@ private lemma card_parts_le (π : SamplePartition n) : π.parts.card ≤ n := by
 private lemma bc_le (π : SamplePartition n) : bc π ≤ n :=
   Nat.cast_le.2 (card_parts_le π)
 
+private lemma log_div_bc_nonneg {π : SamplePartition n} (hb : 1 ≤ π.parts.card) :
+    0 ≤ Real.log (n / bc π) := by
+  have h1 : 1 ≤ bc π := by unfold bc; exact_mod_cast hb
+  refine Real.log_nonneg ?_
+  rw [one_le_div (by linarith)]
+  exact bc_le π
+
+/-- The expected relative change of the reciprocal of the number of blocks. -/
+private lemma P_inv {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
+    P π (fun ρ => bc π / bc ρ - 1) ≤ 2 * qc π := by
+  obtain ⟨c, hc⟩ : ∃ c, π.parts.card = c + 1 := ⟨π.parts.card - 1, by omega⟩
+  have hc1 : 1 ≤ c := by omega
+  have hc0 : (0 : ℝ) < c := by exact_mod_cast hc1
+  have hbc : bc π = (c : ℝ) + 1 := by unfold bc; rw [hc]; push_cast; rfl
+  have hqc : qc π = hs c / c := by
+    unfold qc
+    rw [hbc, hc, Nat.add_sub_cancel, add_sub_cancel_right]
+  have h1 := sum_jp_card hc hc1 fun j => ((((c : ℝ) + 1) / j - 1 : ℝ) : ℂ)
+  have h2 : P π (fun ρ => bc π / bc ρ - 1) = ∑ i ∈ range c,
+      ((c : ℝ) + 1) / (c * ((i + 1) * (i + 2))) * (((c : ℝ) + 1) / ((c - i : ℕ) : ℝ) - 1) := by
+    unfold P
+    rw [hbc]
+    exact_mod_cast h1
+  have h3 : ∀ i ∈ range c, ((c : ℝ) + 1) / (c * ((i + 1) * (i + 2))) *
+      (((c : ℝ) + 1) / ((c - i : ℕ) : ℝ) - 1) = ((c : ℝ) + 1) / (c * (c + 2)) *
+        (1 / ((i : ℝ) + 2) + 1 / (((c - 1 - i : ℕ) : ℝ) + 1)) := fun i hi => by
+    have hi' := Finset.mem_range.1 hi
+    obtain ⟨j, rfl⟩ : ∃ j, c = i + j + 1 := ⟨c - i - 1, by omega⟩
+    rw [show i + j + 1 - i = j + 1 by omega, show i + j + 1 - 1 - i = j by omega]
+    push_cast
+    field_simp
+    ring
+  rw [h2, sum_congr rfl h3, ← Finset.mul_sum, Finset.sum_add_distrib, sum_inv_eq,
+    Finset.sum_range_reflect (fun i : ℕ => 1 / ((i : ℝ) + 1)) c, ← hs_eq, hqc]
+  have h4 : hs (c + 1) - 1 ≤ hs c := by
+    rw [hs_eq, hs_eq, Finset.sum_range_succ, add_sub_assoc, add_le_iff_nonpos_right, sub_nonpos,
+      div_le_one (by positivity)]
+    linarith
+  have h5 := hs_ge_one hc1
+  have h6 : 0 ≤ hs (c + 1) - 1 := sub_nonneg.2 (hs_ge_one (by omega))
+  calc _ ≤ 1 / (c : ℝ) * (hs c + hs c) := by
+        gcongr ?_ * (?_ + _)
+        rw [div_le_div_iff₀ (by positivity) hc0]
+        nlinarith
+    _ = _ := by ring
+
 private lemma P_phi1 {m l : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l)
     {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
-    P π (phi1 m l) ≤ phi1 m l π - 4 / l * (yc π * qc π) := by
-  have hl4 : 0 < 4 / l := by positivity
-  have h1 := (P_pot (N := n) hd hl hb).2 (bc_le π)
-  unfold phi1
-  rw [P_mul, P_add]
-  have h2 := P_yc hb
-  rw [show P π (fun ρ => yc ρ) = P π yc from rfl, h2]
-  have h3 : yc π + 1 - yc π * qc π + P π (fun ρ => pot m l n ρ) ≤
-      yc π + pot m l n π - yc π * qc π := by linarith
-  have := mul_le_mul_of_nonneg_left h3 hl4.le
-  linarith
+    P π (phi1 l) ≤ phi1 l π + (6 + Real.log (n / bc π)) ∧ (m ≤ bc π →
+      P π (phi1 l) ≤ phi1 l π - (yc π * qc π / 2 + 1) * (4 + Real.log (n / bc π))) := by
+  obtain ⟨s1, s2, s3, s4, s5, s6, s7⟩ := state_facts hb
+  have hb0 : 0 < bc π := by linarith
+  have hk0 := qc_nonneg hb
+  have hL := log_div_bc_nonneg (π := π) (by omega)
+  have hyk : 0 ≤ yc π * qc π := mul_nonneg s2 hk0
+  -- one merger
+  have h1 : P π (phi1 l) ≤ P π (fun ρ => (((4 + Real.log (n / bc π)) * yc ρ +
+      16 / l * (3 + Real.log (n / bc π)) * bc ρ) + (yc π + 1) * (bc π / bc ρ - 1)) +
+        16 / l * bc π) := by
+    refine P_mono hb fun K hK h2 => ?_
+    have c1 := bc_mp_le hK h2
+    have c2 : 0 < bc (mp π K) :=
+      Nat.cast_pos.2 (one_le_card_parts (by have := card_parts_le π; omega) _)
+    have c3 : yc (mp π K) ≤ yc π + 1 := by
+      linarith [yc_mp hK h2, Nat.cast_nonneg (α := ℝ) (ib π ∩ K).card]
+    have c4 : 0 ≤ yc (mp π K) := Nat.cast_nonneg _
+    have hn : (0 : ℝ) < n := by linarith [bc_le π]
+    have c5 : Real.log (n / bc (mp π K)) =
+        Real.log (n / bc π) + Real.log (bc π / bc (mp π K)) := by
+      rw [← Real.log_mul (by positivity) (by positivity)]
+      congr 1
+      field_simp
+    have c6 := Real.log_le_sub_one_of_pos (show 0 < bc π / bc (mp π K) by positivity)
+    have c7 : 0 ≤ bc π / bc (mp π K) - 1 := by
+      rw [sub_nonneg, one_le_div c2]
+      linarith
+    have c8 : bc (mp π K) * (bc π / bc (mp π K) - 1) = bc π - bc (mp π K) := by field_simp
+    have c9 := mul_le_mul_of_nonneg_left c6
+      (show 0 ≤ yc (mp π K) + 16 / l * bc (mp π K) by positivity)
+    have c10 := mul_le_mul_of_nonneg_right c3 c7
+    unfold phi1
+    rw [c5]
+    linear_combination c9 + c10 + 16 / l * c8
+  rw [P_add, P_add, P_add, P_mul, P_mul, P_mul, P_const,
+    show P π (fun ρ => yc ρ) = P π yc from rfl, show P π (fun ρ => bc ρ) = P π bc from rfl,
+    P_yc hb, P_bc hb] at h1
+  have h2 := mul_le_mul_of_nonneg_left (P_inv hb) (show 0 ≤ yc π + 1 by linarith)
+  have h3 : P π (phi1 l) ≤ phi1 l π + (4 + Real.log (n / bc π)) + 2 * qc π -
+      yc π * qc π * (2 + Real.log (n / bc π)) -
+        16 / l * (bc π * qc π - 1) * (3 + Real.log (n / bc π)) := by
+    unfold phi1 at h1 ⊢
+    linear_combination h1 + h2
+  refine ⟨?_, fun hm => ?_⟩
+  · have h4 : 0 ≤ yc π * qc π * (2 + Real.log (n / bc π)) := by positivity
+    have h5 : 0 ≤ 16 / l * (bc π * qc π - 1) * (3 + Real.log (n / bc π)) := by
+      have : 0 ≤ bc π * qc π - 1 := by nlinarith
+      positivity
+    linarith
+  · have h4 : 4 ≤ 16 / l * (bc π * qc π - 1) := by
+      have h6 := (bq_ge hd hb hm).1
+      calc (4 : ℝ) = 16 / l * (l / 4) := by field_simp; norm_num
+        _ ≤ _ := by gcongr; linarith
+    have h5 := mul_le_mul_of_nonneg_right h4 (show 0 ≤ 3 + Real.log (n / bc π) by linarith)
+    have h6 := mul_nonneg hyk hL
+    linarith
 
 private lemma P_phi2 {m l : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l)
     {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
@@ -1722,9 +1827,8 @@ private lemma exp_neg_taylor {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
       _ = _ := one_mul _
 
 /-- The error of the internal length. -/
-private noncomputable def errI (m l M D x N : ℝ) : ℝ :=
-  x * (2 + D / l * (4 / l * (m + 4 / l * N)) + 2 * D / l ^ 2 * (m + 4 / l * N) +
-    6 * (m + 4 / l * M)) +
+private noncomputable def errI (m l x N : ℝ) : ℝ :=
+  x * (2 + 512 * N / l ^ 3 + 8 * (m + 4 / l * m)) +
   x ^ 2 * (2 / l ^ 2 * (4 / l * (4 / l * (N * (m + 4 / l * N)) +
     (2 * m + 1) * (m + 4 / l * N)) + 2 * m * (m + 4 / l * N)) +
     (2 / l ^ 2 + 2 * N / l ^ 4) * (m + 4 / l * N))
@@ -1856,79 +1960,77 @@ private lemma internal_defect {l x : ℝ} (hl : 4 ≤ l) (hx : 0 ≤ x) {π : Sa
   exact e5
 
 /-- Bound on the additive one-jump residual `dI = P(qI) - qI + y / (b - 1)`. -/
-private lemma internal_drift {m l M D : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l)
-    (hmM : m ≤ M) (hD : 1 ≤ D)
-    (hu : ∀ b : ℕ, 2 ≤ b → b ≤ n → hs (b - 1) ≤ l + 1)
-    (hD2 : ∀ b : ℕ, 2 ≤ b → b ≤ n → M ≤ b → |l - hs (b - 1)| ≤ D) {π : SamplePartition n}
-    (hb : 2 ≤ π.parts.card) :
-    |dI l π| ≤ D / l * (phi1 m l π - P π (phi1 m l)) +
-      2 * D / l ^ 2 * (pot m l n π - P π (pot m l n)) +
-        6 * (pot m l M π - P π (pot m l M)) := by
+private lemma internal_drift {m l : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l) (hln : l = Real.log n)
+    {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
+    |dI l π| ≤ 8 / l ^ 2 * (phi1 l π - P π (phi1 l)) + 8 * (pot m l m π - P π (pot m l m)) := by
   have hl0 : 0 < l := by linarith
-  have hl4 : 0 < 4 / l := by positivity
-  have p0 := P_phi1 hd hl hb
-  obtain ⟨p1, p2⟩ := P_pot (N := M) hd hl hb
-  have p3 := (P_pot (N := n) hd hl hb).2 (bc_le π)
+  obtain ⟨p1, p2⟩ := P_phi1 hd hl hb
+  obtain ⟨q1, q2⟩ := P_pot (N := m) hd hl hb
   obtain ⟨s1, s2, s3, s4, s5, s6, s7⟩ := state_facts hb
+  have hL := log_div_bc_nonneg (π := π) (by omega)
   have hc1 : 0 < bc π - 1 := by linarith
-  set b := bc π with hbdef
+  have hk0 := qc_nonneg hb
+  have hlb : 0 ≤ Real.log (bc π) := Real.log_nonneg (by linarith)
+  have hLl : Real.log (n / bc π) = l - Real.log (bc π) := by
+    rw [Real.log_div (by linarith [bc_le π]) (by linarith), hln]
+  obtain ⟨t1, t2, -, -⟩ := hs_bounds (b := π.parts.card) (by omega)
+  change Real.log (bc π) ≤ _ at t1
+  change _ ≤ 1 + Real.log (bc π) at t2
+  set L := Real.log (n / bc π)
   set y := yc π with hydef
   set k := qc π with hkdef
   set h := hs (π.parts.card - 1) with hhdef
-  have hk0 : 0 ≤ k := qc_nonneg hb
-  set d : ℝ := dI l π with hd0
-  have hddef : d = y / (b - 1) * ((l - h) / l) + (l - b * k + 1) / l ^ 2 := rfl
-  have hbk : b * k = h + k := by rw [← s5]; ring
-  have hy1 : 0 ≤ y / (b - 1) := by positivity
-  have h1 : 0 ≤ 4 / l * (y * k) := by positivity
-  have h2 : D / l * (4 / l * (y * k)) ≤ D / l * (phi1 m l π - P π (phi1 m l)) := by
-    gcongr
-    linarith
-  have h3 : 2 * D / l ^ 2 * 1 ≤ 2 * D / l ^ 2 * (pot m l n π - P π (pot m l n)) := by
-    gcongr
-    linarith
-  have hk1 : |l - b * k + 1| ≤ |l - h| + 1 := by
-    rw [hbk, show l - (h + k) + 1 = (l - h) + (1 - k) by ring]
+  have h1 : |l - h| ≤ 1 + L := by
+    rw [abs_le]
+    constructor <;> linarith
+  have h2 : |l - h| ≤ l := by
+    rw [abs_le]
+    constructor <;> linarith
+  have hk1 : |l - bc π * k + 1| ≤ |l - h| + 1 := by
+    rw [show l - bc π * k + 1 = (l - h) + (1 - k) by rw [← s5]; ring]
     refine (abs_add_le _ _).trans ?_
     gcongr
     rw [abs_of_nonneg (by linarith)]
     linarith
-  have h4 : |d| ≤ y / (b - 1) * (|l - h| / l) + (|l - h| + 1) / l ^ 2 := by
-    rw [hddef]
+  have h3 : |dI l π| ≤ y / (bc π - 1) * (|l - h| / l) + (|l - h| + 1) / l ^ 2 := by
+    unfold dI
     refine (abs_add_le _ _).trans ?_
-    rw [abs_mul, abs_of_nonneg hy1, abs_div, abs_of_pos hl0, abs_div,
-      abs_of_pos (show 0 < l ^ 2 by positivity)]
+    rw [abs_mul, abs_of_nonneg (div_nonneg s2 hc1.le), abs_div, abs_of_pos hl0, abs_div,
+      abs_of_pos (pow_pos hl0 2)]
     gcongr
-  rcases le_or_gt M b with hMb | hMb
-  · have h5 := hD2 _ hb (card_parts_le π) hMb
-    have h7 : y / (b - 1) ≤ 4 / l * (y * k) := div_le_mul_qc hd hl s2 hb (hmM.trans hMb)
-    have h8 : y / (b - 1) * (|l - h| / l) ≤ D / l * (4 / l * (y * k)) := by
-      rw [mul_comm]
+  refine h3.trans ?_
+  rcases le_or_gt m (bc π) with hm | hm
+  · have h4 : y / (bc π - 1) ≤ 4 / l * (y * k) := div_le_mul_qc hd hl s2 hb hm
+    have h5 : 8 / l ^ 2 * ((y * k / 2 + 1) * (4 + L)) ≤ 8 / l ^ 2 * (phi1 l π - P π (phi1 l)) := by
       gcongr
-    have h9 : (|l - h| + 1) / l ^ 2 ≤ 2 * D / l ^ 2 * 1 := by
-      rw [mul_one]
-      gcongr
-      linarith
-    have h10 : 0 ≤ 6 * (pot m l M π - P π (pot m l M)) := by linarith
+      linarith [p2 hm]
+    have h6 : y / (bc π - 1) * (|l - h| / l) ≤ 4 / l * (y * k) * ((1 + L) / l) := by gcongr
+    have h7 : (|l - h| + 1) / l ^ 2 ≤ (2 + L) / l ^ 2 :=
+      div_le_div_of_nonneg_right (by linarith) (by positivity)
+    have h8 : 8 / l ^ 2 * ((y * k / 2 + 1) * (4 + L)) =
+        4 / l * (y * k) * ((1 + L) / l) + (2 + L) / l ^ 2 +
+          (12 * (y * k) + (30 + 7 * L)) / l ^ 2 := by
+      field_simp
+      ring
+    have h9 : 0 ≤ (12 * (y * k) + (30 + 7 * L)) / l ^ 2 := by positivity
     linarith
-  · have h5 := p2 hMb.le
-    have h6 : |l - h| ≤ l := by
-      have := hu _ hb (card_parts_le π)
-      rw [abs_le]
-      constructor <;> linarith
-    have h7 : y / (b - 1) ≤ 2 := by
+  · have h4 : y / (bc π - 1) ≤ 2 := by
       rw [div_le_iff₀ hc1]
       linarith
-    have h8 : y / (b - 1) * (|l - h| / l) ≤ 2 * 1 := by
+    have h5 : y / (bc π - 1) * (|l - h| / l) ≤ 2 * 1 := by
       gcongr
       rw [div_le_one hl0]
-      exact h6
-    have h9 : (|l - h| + 1) / l ^ 2 ≤ 1 := by
+      exact h2
+    have h6 : (|l - h| + 1) / l ^ 2 ≤ 1 := by
       rw [div_le_one (by positivity)]
       nlinarith
-    have h10 : 0 ≤ D / l * (4 / l * (y * k)) := by positivity
-    have h11 : 0 ≤ 2 * D / l ^ 2 * 1 := by positivity
-    linarith
+    have h7 : 8 / l ^ 2 * (-(6 + l)) ≤ 8 / l ^ 2 * (phi1 l π - P π (phi1 l)) := by
+      gcongr
+      linarith
+    have h8 : 8 / l ^ 2 * (6 + l) ≤ 5 := by
+      rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+      nlinarith
+    linarith [q2 hm.le]
 
 private lemma internal_square {m l : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l) (hm : 0 ≤ m)
     {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
@@ -1957,23 +2059,22 @@ private lemma internal_square {m l : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l) (hm
     linarith
 
 /-- **The internal length**: its Laplace transform is close to an explicit exponential. -/
-private lemma norm_expFun_internal_sub_le (hn : 0 < n) {m l M D x : ℝ} (hd : DriftHyp m l)
-    (hl : 4 ≤ l) (hm : 0 ≤ m) (hM : 0 < M) (hmM : m ≤ M) (hx : 0 ≤ x)
-    (hD : 1 ≤ D) (hu : ∀ b : ℕ, 2 ≤ b → b ≤ n → hs (b - 1) ≤ l + 1)
-    (hD2 : ∀ b : ℕ, 2 ≤ b → b ≤ n → M ≤ b → |l - hs (b - 1)| ≤ D) :
+private lemma norm_expFun_internal_sub_le (hn : 0 < n) {m l x : ℝ} (hd : DriftHyp m l)
+    (hl : 4 ≤ l) (hln : l = Real.log n) (hm : 0 ≤ m) (hx : 0 ≤ x) :
     ‖expFun ((-x : ℝ) : ℂ) (fun π : SamplePartition n => (ib π).card) ⊥ -
-      ((Real.exp (-(x * (n / l ^ 2))) : ℝ) : ℂ)‖ ≤ errI m l M D x n := by
+      ((Real.exp (-(x * (n / l ^ 2))) : ℝ) : ℂ)‖ ≤ errI m l x n := by
   have hl0 : 0 < l := by linarith
   have hl4 : 0 < 4 / l := by positivity
   have hN : (0 : ℝ) ≤ n := Nat.cast_nonneg _
   have hy0 : ∀ π : SamplePartition n, 0 ≤ yc π := fun π => Nat.cast_nonneg _
   have hb0 : ∀ π : SamplePartition n, 0 ≤ bc π := fun π => Nat.cast_nonneg _
   have hq0 := fun π : SamplePartition n => qI_nonneg hl π
-  have hp1 : ∀ π : SamplePartition n, 0 ≤ pot m l M π := fun π => pot_nonneg hm hl hM.le π
+  have hp1 : ∀ π : SamplePartition n, 0 ≤ pot m l m π := fun π => pot_nonneg hm hl hm π
   have hp2 : ∀ π : SamplePartition n, 0 ≤ pot m l n π := fun π => pot_nonneg hm hl hN π
-  have hf1 : ∀ π : SamplePartition n, 0 ≤ phi1 m l π := fun π => by
+  have hf1 : ∀ π : SamplePartition n, 0 ≤ phi1 l π := fun π => by
     have := hy0 π
-    have := hp2 π
+    have := hb0 π
+    have := log_div_bc_nonneg (one_le_card_parts hn π)
     unfold phi1
     positivity
   have hf3 : ∀ π : SamplePartition n, 0 ≤ phi3 m l π := fun π => by
@@ -1983,7 +2084,7 @@ private lemma norm_expFun_internal_sub_le (hn : 0 < n) {m l M D x : ℝ} (hd : D
     unfold phi3 phi2
     positivity
   set G : SamplePartition n → ℝ := fun π =>
-    x * (((2 + D / l * phi1 m l π) + 2 * D / l ^ 2 * pot m l n π) + 6 * pot m l M π) +
+    x * ((2 + 8 / l ^ 2 * phi1 l π) + 8 * pot m l m π) +
     x ^ 2 * (2 / l ^ 2 * (phi3 m l π + 2 * m * pot m l n π) +
       (2 / l ^ 2 + 2 * n / l ^ 4) * pot m l n π) with hG
   have key := norm_expFun_sub_le hn (z := ((-x : ℝ) : ℂ)) (by simpa using hx)
@@ -1999,22 +2100,23 @@ private lemma norm_expFun_internal_sub_le (hn : 0 < n) {m l M D x : ℝ} (hd : D
       unfold yc
       rw [this]
       simp
-    have e3 := pot_le (m := m) (N := M) hl (⊥ : SamplePartition n)
+    have e3 := pot_le (m := m) (N := m) hl (⊥ : SamplePartition n)
     have e4 := pot_le (m := m) (N := n) hl (⊥ : SamplePartition n)
     have e5 : qI l (⊥ : SamplePartition n) = n / l ^ 2 := by simp only [qI, e1, e2]; ring
     rw [e5] at key
     refine key.trans ?_
-    have e6 : phi1 m l (⊥ : SamplePartition n) ≤ 4 / l * (m + 4 / l * n) := by
+    have e6 : 8 / l ^ 2 * phi1 l (⊥ : SamplePartition n) = 512 * n / l ^ 3 := by
       unfold phi1
-      rw [e1, zero_add]
-      gcongr
+      rw [e1, e2, div_self (by exact_mod_cast hn.ne'), Real.log_one]
+      field_simp
+      ring
     have e7 : phi3 m l (⊥ : SamplePartition n) ≤ 4 / l * (4 / l * (n * (m + 4 / l * n)) +
         (2 * m + 1) * (m + 4 / l * n)) := by
       unfold phi3 phi2
       rw [e1]
       simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, zero_add]
       gcongr
-    simp only [hG, errI]
+    simp only [hG, errI, e6]
     gcongr
   · intro π hπ
     have hπ1 : π.parts.card = 1 := le_antisymm hπ (one_le_card_parts hn π)
@@ -2038,10 +2140,9 @@ private lemma norm_expFun_internal_sub_le (hn : 0 < n) {m l M D x : ℝ} (hd : D
         Real.norm_of_nonneg (by linarith)]
     rw [h6]
     have h7 : x * qI l π ≤ x * 2 := by gcongr
-    have h8 : 0 ≤ x * (D / l * phi1 m l π + 2 * D / l ^ 2 * pot m l n π + 6 * pot m l M π) := by
+    have h8 : 0 ≤ x * (8 / l ^ 2 * phi1 l π + 8 * pot m l m π) := by
       have := hf1 π
       have := hp1 π
-      have := hp2 π
       positivity
     have h9 : 0 ≤ x ^ 2 * (2 / l ^ 2 * (phi3 m l π + 2 * m * pot m l n π) +
       (2 / l ^ 2 + 2 * n / l ^ 4) * pot m l n π) := by
@@ -2061,14 +2162,14 @@ private lemma norm_expFun_internal_sub_le (hn : 0 < n) {m l M D x : ℝ} (hd : D
       ring
     rw [e1, Complex.norm_real, Real.norm_eq_abs]
     have p3 := (P_pot (N := n) hd hl hb).2 (bc_le π)
-    have e7 := internal_drift hd hl hmM hD hu hD2 hb
+    have e7 := internal_drift hd hl hln hb
     have e8 := internal_square hd hl hm hb
     have e6 : ∑ ρ, jp π ρ * G ρ =
-        x * (((2 + D / l * P π (phi1 m l)) + 2 * D / l ^ 2 * P π (pot m l n)) +
-          6 * P π (pot m l M)) + x ^ 2 * (2 / l ^ 2 * (P π (phi3 m l) + 2 * m * P π (pot m l n)) +
+        x * ((2 + 8 / l ^ 2 * P π (phi1 l)) + 8 * P π (pot m l m)) +
+          x ^ 2 * (2 / l ^ 2 * (P π (phi3 m l) + 2 * m * P π (pot m l n)) +
             (2 / l ^ 2 + 2 * n / l ^ 4) * P π (pot m l n)) := by
       change P π G = _
-      rw [hG, P_add, P_mul, P_mul, P_add, P_add, P_add, P_add, P_mul, P_mul, P_mul, P_mul, P_mul,
+      rw [hG, P_add, P_mul, P_mul, P_add, P_add, P_add, P_mul, P_mul, P_mul, P_mul,
         P_add, P_mul, P_const]
     have e9 : 2 / l ^ 2 * (yc π ^ 2 / (bc π - 1)) + (2 / l ^ 2 + 2 * n / l ^ 4) ≤
         2 / l ^ 2 * ((phi3 m l π - P π (phi3 m l)) +
@@ -2091,11 +2192,16 @@ private lemma norm_expFun_internal_sub_le (hn : 0 < n) {m l M D x : ℝ} (hd : D
 private lemma tendsto_log_div : Tendsto (fun x : ℝ => Real.log x / x) atTop (𝓝 0) := by
   simpa using (Real.isLittleO_log_id_atTop).tendsto_div_nhds_zero
 
-private lemma tendsto_log_sq_div : Tendsto (fun x : ℝ => Real.log x ^ 2 / x) atTop (𝓝 0) := by
-  simpa using (Real.isLittleO_pow_log_id_atTop (n := 2)).tendsto_div_nhds_zero
-
 private lemma tendsto_const_div (c : ℝ) : Tendsto (fun x : ℝ => c / x) atTop (𝓝 0) :=
   tendsto_const_nhds.div_atTop tendsto_id
+
+private lemma tendsto_log_pow_div_sqrt (k : ℕ) :
+    Tendsto (fun x : ℝ => Real.log x ^ k / √x) atTop (𝓝 0) := by
+  simpa only [Real.rpow_natCast, ← Real.sqrt_eq_rpow] using
+    (isLittleO_log_rpow_rpow_atTop (k : ℝ) (one_half_pos (α := ℝ))).tendsto_div_nhds_zero
+
+private lemma tendsto_const_div_sqrt (c : ℝ) : Tendsto (fun x : ℝ => c / √x) atTop (𝓝 0) :=
+  tendsto_const_nhds.div_atTop Real.tendsto_sqrt_atTop
 
 private lemma tendsto_pow_mul_exp_half (k : ℕ) :
     Tendsto (fun x : ℝ => x ^ k * Real.exp (-(x / 2))) atTop (𝓝 0) := by
@@ -2135,6 +2241,28 @@ private lemma tendsto_log_lam (κ : ℝ) :
   have := (Real.continuousAt_log one_ne_zero).tendsto.comp (tendsto_lam_div κ)
   simpa [Function.comp_def] using this
 
+private lemma tendsto_kap_sqrt (κ : ℝ) :
+    Tendsto (fun x : ℝ => (Real.log x + κ) / √x) atTop (𝓝 0) := by
+  have := (tendsto_log_pow_div_sqrt 1).add (tendsto_const_div_sqrt κ)
+  rw [add_zero] at this
+  exact this.congr fun x => by ring
+
+private lemma tendsto_sqrt_mul_log_lam (κ : ℝ) :
+    Tendsto (fun x : ℝ => √x * Real.log (lam κ x / x)) atTop (𝓝 0) := by
+  refine squeeze_zero' ?_ ?_ (tendsto_kap_sqrt κ)
+  all_goals
+    filter_upwards [eventually_gt_atTop 0, Real.tendsto_log_atTop.eventually_ge_atTop (-κ)]
+      with x hx hv
+    have h1 : lam κ x / x = 1 + (Real.log x + κ) / x := by unfold lam; field_simp; ring
+    have h2 : 0 ≤ (Real.log x + κ) / x := div_nonneg (by linarith) hx.le
+    rw [h1]
+  · exact mul_nonneg (Real.sqrt_nonneg x) (Real.log_nonneg (by linarith))
+  · calc √x * Real.log (1 + (Real.log x + κ) / x) ≤ √x * ((Real.log x + κ) / x) := by
+          gcongr
+          linarith [Real.log_le_sub_one_of_pos (show 0 < 1 + (Real.log x + κ) / x by linarith)]
+      _ = (Real.log x + κ) * (√x / x) := by ring
+      _ = _ := by rw [Real.sqrt_div_self, ← div_eq_mul_inv]
+
 private lemma log_lam_eq (κ : ℝ) : ∀ᶠ x : ℝ in atTop, 0 < lam κ x ∧
     Real.log (lam κ x) = Real.log x + Real.log (lam κ x / x) := by
   filter_upwards [eventually_gt_atTop 0, (tendsto_lam_div κ).eventually (lt_mem_nhds zero_lt_one)]
@@ -2156,47 +2284,51 @@ private noncomputable def eps (τ x : ℝ) : ℝ :=
   (Real.pi * τ / 2) ^ 2 * Real.exp (Real.pi * τ / 2)
 
 private lemma tendsto_eps {τ : ℝ} (hτ : 0 < τ) :
-    Tendsto (fun x : ℝ => eps τ x / x) atTop (𝓝 0) := by
+    Tendsto (fun x : ℝ => eps τ x / √x) atTop (𝓝 0) := by
   set κ := Real.log τ with hκ
   have hk := tendsto_kap κ
   have hu := tendsto_lam_div κ
-  have hlu := tendsto_log_lam κ
+  have hlu := tendsto_sqrt_mul_log_lam κ
+  have hlog := tendsto_log_pow_div_sqrt 1
   have hlu' : Tendsto (fun x : ℝ => Real.log (lam κ x / x) / x) atTop (𝓝 0) :=
-    hlu.div_atTop tendsto_id
-  have hks : Tendsto (fun x : ℝ => (Real.log x + κ) ^ 2 / x) atTop (𝓝 0) := by
-    have := (tendsto_log_sq_div.add (tendsto_log_div.const_mul (2 * κ))).add
-      (tendsto_const_div (κ ^ 2))
+    (tendsto_log_lam κ).div_atTop tendsto_id
+  have hks : Tendsto (fun x : ℝ => (Real.log x + κ) ^ 2 / √x) atTop (𝓝 0) := by
+    have := ((tendsto_log_pow_div_sqrt 2).add (hlog.const_mul (2 * κ))).add
+      (tendsto_const_div_sqrt (κ ^ 2))
     simp only [mul_zero, add_zero] at this
     exact this.congr fun x => by ring
-  have h1 : Tendsto (fun x : ℝ => |Real.log (lam κ x / x) + (Real.log x + κ) ^ 2 / x +
-      (Real.log x + κ) / x * Real.log (lam κ x / x)|) atTop (𝓝 0) := by
-    simpa using ((hlu.add hks).add (hk.mul hlu)).abs
-  have h2 : Tendsto (fun x : ℝ => 2 * (Real.log x / x) + 2 / x + |(Real.log x + κ) / x|)
+  have h1 : Tendsto (fun x : ℝ => |(Real.log x + κ) ^ 2 / √x +
+      lam κ x / x * (√x * Real.log (lam κ x / x))|) atTop (𝓝 0) := by
+    simpa using (hks.add (hu.mul hlu)).abs
+  have h2 : Tendsto (fun x : ℝ => 2 * (Real.log x ^ 1 / √x) + 2 / √x + |(Real.log x + κ) / √x|)
       atTop (𝓝 0) := by
-    simpa using ((tendsto_log_div.const_mul 2).add (tendsto_const_div 2)).add hk.abs
-  have hexp : Tendsto (fun x : ℝ => x ^ 2 * Real.exp (-x)) atTop (𝓝 0) :=
-    Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 2
-  have h3 : Tendsto (fun x : ℝ => τ ^ 2 * (lam κ x / x) ^ 2 * (x ^ 2 * Real.exp (-x)) *
-      (|(Real.log x + κ) / x + Real.log (lam κ x / x) / x - 1| + 5 / x)) atTop (𝓝 0) := by
-    simpa using (((hu.pow 2).const_mul (τ ^ 2)).mul hexp).mul
-      (((hk.add hlu').sub_const 1).abs.add (tendsto_const_div 5))
-  have h4 : Tendsto (fun x : ℝ => Real.log x / x + Real.log (1 / x + τ * (lam κ x / x)) / x)
+    simpa using ((hlog.const_mul 2).add (tendsto_const_div_sqrt 2)).add (tendsto_kap_sqrt κ).abs
+  have hexp : Tendsto (fun x : ℝ => x ^ 3 * Real.exp (-x)) atTop (𝓝 0) :=
+    Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 3
+  have h3 : Tendsto (fun x : ℝ => τ ^ 2 * (lam κ x / x) ^ 2 * (x ^ 3 * Real.exp (-x)) *
+      (|(Real.log x + κ) / x + Real.log (lam κ x / x) / x - 1| + 5 / x) * (1 / √x))
       atTop (𝓝 0) := by
+    simpa using ((((hu.pow 2).const_mul (τ ^ 2)).mul hexp).mul
+      (((hk.add hlu').sub_const 1).abs.add (tendsto_const_div 5))).mul (tendsto_const_div_sqrt 1)
+  have h4 : Tendsto (fun x : ℝ => Real.log x ^ 1 / √x +
+      Real.log (1 / x + τ * (lam κ x / x)) / √x) atTop (𝓝 0) := by
     have h5 : Tendsto (fun x : ℝ => 1 / x + τ * (lam κ x / x)) atTop (𝓝 τ) := by
       simpa using (tendsto_const_div 1).add (hu.const_mul τ)
-    have h6 := ((Real.continuousAt_log hτ.ne').tendsto.comp h5).div_atTop tendsto_id
-    simpa using tendsto_log_div.add h6
+    have h6 := ((Real.continuousAt_log hτ.ne').tendsto.comp h5).div_atTop
+      Real.tendsto_sqrt_atTop
+    simpa using hlog.add h6
   have h := ((((h1.const_mul τ).add (h2.const_mul (Real.pi * τ / 2))).add h3).add
     (h4.const_mul (3 * (Real.pi * τ / 2)))).add
-      (tendsto_const_div ((Real.pi * τ / 2) ^ 2 * Real.exp (Real.pi * τ / 2)))
+      (tendsto_const_div_sqrt ((Real.pi * τ / 2) ^ 2 * Real.exp (Real.pi * τ / 2)))
   simp only [mul_zero, add_zero] at h
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop 0, log_lam_eq κ] with x hx hl
   obtain ⟨hl0, hl1⟩ := hl
+  have hs : 0 < √x := Real.sqrt_pos.2 hx
   have e1 : lam κ x * (κ + Real.log (lam κ x) - x) + x ^ 2 =
-      x * (Real.log (lam κ x / x) + (Real.log x + κ) ^ 2 / x +
-        (Real.log x + κ) / x * Real.log (lam κ x / x)) := by
-    rw [hl1]
+      √x * ((Real.log x + κ) ^ 2 / √x + lam κ x / x * (√x * Real.log (lam κ x / x))) := by
+    rw [hl1, mul_add, mul_div_cancel₀ _ hs.ne', mul_left_comm, ← mul_assoc √x,
+      Real.mul_self_sqrt hx.le]
     set v := Real.log (lam κ x / x)
     unfold lam
     field_simp
@@ -2212,63 +2344,45 @@ private lemma tendsto_eps {τ : ℝ} (hτ : 0 < τ) :
     rw [← Real.log_mul hx.ne' (by positivity)]
     congr 1
     field_simp
-  have e4 : |Real.log x + κ| = x * |(Real.log x + κ) / x| := by
-    rw [abs_div, abs_of_pos hx]
+  have e4 : |Real.log x + κ| = √x * |(Real.log x + κ) / √x| := by
+    rw [abs_div, abs_of_pos hs]
     field_simp
   unfold eps
-  rw [← hκ, e1, e2, e3, e4, abs_mul, abs_mul, abs_of_pos hx]
+  rw [← hκ, e1, e2, e3, e4, abs_mul, abs_mul, abs_of_pos hx, abs_of_pos hs]
   field_simp
 
-/-- The error of the internal length vanishes. -/
-private lemma tendsto_errI (r : ℝ) : Tendsto (fun x : ℝ => errI (Real.exp (x / 2)) x
-    (Real.exp x / x ^ 2) (2 * Real.log x + 1) (r * x ^ 2 / Real.exp x) (Real.exp x))
-    atTop (𝓝 0) := by
-  have hp0 : Tendsto (fun x : ℝ => Real.exp (-(x / 2))) atTop (𝓝 0) := by
-    simpa using tendsto_pow_mul_exp_half 0
-  have hp1 : Tendsto (fun x : ℝ => x * Real.exp (-(x / 2))) atTop (𝓝 0) := by
-    simpa using tendsto_pow_mul_exp_half 1
-  have hp2 := tendsto_pow_mul_exp_half 2
-  have hr' : Tendsto (fun x : ℝ => Real.exp (-(x / 2)) + 4 / x) atTop (𝓝 0) := by
-    simpa using hp0.add (tendsto_const_div 4)
-  have hD : Tendsto (fun x : ℝ => (2 * Real.log x + 1) * (Real.exp (-(x / 2)) + 4 / x))
-      atTop (𝓝 0) := by
-    have h1 : Tendsto (fun x : ℝ => (2 * (Real.log x / x) + 1 / x) *
-        (x * Real.exp (-(x / 2)) + 4)) atTop (𝓝 0) := by
-      simpa using ((tendsto_log_div.const_mul 2).add (tendsto_const_div 1)).mul (hp1.add_const 4)
-    refine h1.congr' ?_
+/-- The error of the internal length is `O(1 / x)`. -/
+private lemma errI_le (r : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ x : ℝ in atTop,
+    errI (Real.exp (x / 2)) x (r * x ^ 2 / Real.exp x) (Real.exp x) ≤ C / x := by
+  have a (k j : ℕ) : Tendsto (fun x : ℝ => x ^ k * Real.exp (-(x / 2)) *
+      Real.exp (-(x / 2)) ^ j) atTop (𝓝 0) := by
+    have h1 := (tendsto_pow_mul_exp_half k).mul ((tendsto_pow_mul_exp_half 0).pow j)
+    simpa only [pow_zero, one_mul, zero_mul] using h1
+  obtain ⟨L, hL⟩ : ∃ L, Tendsto (fun x : ℝ => x * errI (Real.exp (x / 2)) x
+      (r * x ^ 2 / Real.exp x) (Real.exp x)) atTop (𝓝 L) := by
+    refine ⟨_, ((((((a 3 1).const_mul (2 * r)).add_const (512 * r)).add
+      (((a 3 0).add ((a 2 0).const_mul 4)).const_mul (8 * r))).add
+      ((((a 1 0).add_const 4).const_mul (34 * r ^ 2)).add
+      (((((a 2 1).const_mul 2).add ((a 1 0).const_mul 8)).add
+        ((a 2 2).add ((a 1 1).const_mul 4))).const_mul (8 * r ^ 2)))).add
+      ((((a 3 1).add ((a 2 0).const_mul 4)).const_mul (4 * r ^ 2)).add
+      (((a 3 2).add ((a 2 1).const_mul 4)).const_mul (2 * r ^ 2)))).congr' ?_⟩
     filter_upwards [eventually_gt_atTop 0] with x hx
+    have hP := Real.exp_pos (x / 2)
+    have e1 := exp_eq_sq_exp_half x
+    have e2 : Real.exp (-(x / 2)) = 1 / Real.exp (x / 2) := by rw [Real.exp_neg, one_div]
+    rw [e1, e2]
+    unfold errI
+    generalize Real.exp (x / 2) = p at hP
     field_simp
-  have h := ((((hp2.mul hp0).const_mul (2 * r)).add (hD.const_mul (6 * r))).add
-    ((hp2.add (tendsto_const_div 4)).const_mul (6 * r))).add
-    (((((hr'.const_mul (32 * r ^ 2)).add
-      ((((hp1.const_mul 2).add (hp1.mul hp0)).mul hr').const_mul (8 * r ^ 2))).add
-      ((hp2.mul hr').const_mul (4 * r ^ 2))).add
-      (((hp2.mul hp0).mul hr').const_mul (2 * r ^ 2))).add (hr'.const_mul (2 * r ^ 2)))
-  simp only [mul_zero, add_zero] at h
-  refine h.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with x hx
-  have hP := Real.exp_pos (x / 2)
-  have e1 := exp_eq_sq_exp_half x
-  have e2 : Real.exp (-(x / 2)) = 1 / Real.exp (x / 2) := by rw [Real.exp_neg, one_div]
-  rw [e1, e2]
-  unfold errI
-  generalize Real.exp (x / 2) = p at hP
-  field_simp
-  ring
+    ring
+  refine ⟨|L| + 1, by positivity, ?_⟩
+  filter_upwards [hL.eventually_lt_const (lt_of_le_of_lt (le_abs_self L) (lt_add_one _)),
+    eventually_gt_atTop 0] with x h1 hx
+  rw [le_div_iff₀ hx, mul_comm]
+  exact h1.le
 
 /-! ### The limits of the exponential functionals -/
-
-private lemma hs_bounds {b : ℕ} (hb : 1 ≤ b) :
-    Real.log b ≤ hs (b - 1) ∧ hs (b - 1) ≤ 1 + Real.log b ∧ Real.log b ≤ hs b ∧
-      hs b ≤ 1 + Real.log b := by
-  have h1 : Real.log (b - 1 + 1 : ℕ) ≤ hs (b - 1) := log_add_one_le_harmonic (b - 1)
-  rw [Nat.sub_add_cancel hb] at h1
-  have h2 : hs b ≤ 1 + Real.log b := harmonic_le_one_add_log b
-  have h3 : hs (b - 1) ≤ hs b := by
-    rw [hs_eq, hs_eq]
-    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by omega))
-      fun i _ _ => by positivity
-  exact ⟨h1, h3.trans h2, h1.trans h3, h2⟩
 
 private lemma driftHyp_exp (x : ℝ) : DriftHyp (Real.exp (x / 2)) x := fun b hb hm => by
   have hb0 : (0 : ℝ) < b := by exact_mod_cast (show 0 < b by omega)
@@ -2299,48 +2413,39 @@ private lemma log_exp_div_sq {x : ℝ} (hx : 0 < x) :
 private lemma tendsto_log_nat : Tendsto (fun n : ℕ => Real.log n) atTop atTop :=
   Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
 
+/-- The Laplace transform of the rescaled internal length is within `O(1 / log n)` of its limit. -/
+private lemma norm_expFun_internal_le {r : ℝ} (hr : 0 ≤ r) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
+    ‖expFun ((-(r * Real.log n ^ 2 / n) : ℝ) : ℂ) (fun π : SamplePartition n => (ib π).card) ⊥ -
+      ((Real.exp (-r) : ℝ) : ℂ)‖ ≤ C / Real.log n := by
+  obtain ⟨C, hC, h⟩ := errI_le r
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [tendsto_log_nat.eventually h, tendsto_log_nat.eventually_ge_atTop 4,
+    eventually_ge_atTop 1] with n hn hx4 hn1
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
+  have hx0 : 0 < Real.log n := by linarith
+  have key := norm_expFun_internal_sub_le hn1 (driftHyp_exp (Real.log n)) hx4 rfl
+    (Real.exp_pos _).le (x := r * Real.log n ^ 2 / n) (by positivity)
+  rw [show r * Real.log n ^ 2 / n * (n / Real.log n ^ 2) = r by field_simp] at key
+  rw [Real.exp_log hn0] at hn
+  exact key.trans hn
+
 /-- The Laplace transform of the rescaled internal length. -/
 private lemma tendsto_expFun_internal {r : ℝ} (hr : 0 ≤ r) :
     Tendsto (fun n : ℕ => expFun ((-(r * Real.log n ^ 2 / n) : ℝ) : ℂ)
       (fun π : SamplePartition n => (ib π).card) ⊥) atTop (𝓝 ((Real.exp (-r) : ℝ) : ℂ)) := by
+  obtain ⟨C, -, h⟩ := norm_expFun_internal_le hr
   rw [tendsto_iff_norm_sub_tendsto_zero]
-  have hlim := (tendsto_errI r).comp tendsto_log_nat
-  refine squeeze_zero' (Eventually.of_forall fun n => norm_nonneg _) ?_ hlim
-  filter_upwards [tendsto_log_nat.eventually eventually_scale, eventually_ge_atTop 1]
-    with n hn hn1
-  obtain ⟨hx4, hlx, hmM⟩ := hn
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
-  have hexp : Real.exp (Real.log n) = n := Real.exp_log hn0
-  simp only [Function.comp_apply]
-  set x := Real.log n with hx
-  have hx0 : 0 < x := by linarith
-  have key := norm_expFun_internal_sub_le (n := n) hn1 (m := Real.exp (x / 2)) (l := x)
-    (M := Real.exp x / x ^ 2) (D := 2 * Real.log x + 1) (x := r * x ^ 2 / Real.exp x)
-    (driftHyp_exp x) hx4 (Real.exp_pos _).le (by positivity) hmM
-    (by positivity) (by linarith) (fun b hb hbn => ?_) (fun b hb hbn hMb => ?_)
-  · rw [hexp] at key ⊢
-    have h1 : r * x ^ 2 / n * (n / x ^ 2) = r := by field_simp
-    rw [h1] at key
-    exact key
-  · have hb0 : (0 : ℝ) < b := by exact_mod_cast (show 0 < b by omega)
-    have h1 := (hs_bounds (b := b) (by omega)).2.1
-    have h2 : Real.log b ≤ x := Real.log_le_log hb0 (by exact_mod_cast hbn)
-    linarith
-  · have hb0 : (0 : ℝ) < b := by exact_mod_cast (show 0 < b by omega)
-    obtain ⟨h1, h2, -, -⟩ := hs_bounds (b := b) (by omega)
-    have h3 : Real.log b ≤ x := Real.log_le_log hb0 (by exact_mod_cast hbn)
-    have h4 := Real.log_le_log (by positivity) hMb
-    rw [log_exp_div_sq hx0] at h4
-    rw [abs_le]
-    constructor <;> linarith
+  exact squeeze_zero' (Eventually.of_forall fun n => norm_nonneg _) h
+    (tendsto_const_nhds.div_atTop tendsto_log_nat)
 
 private lemma tendsto_log_one_add_sq :
-    Tendsto (fun x : ℝ => Real.log (1 + x ^ 2) / x) atTop (𝓝 0) := by
-  have h1 : Tendsto (fun x : ℝ => Real.log 2 / x + 2 * (Real.log x / x)) atTop (𝓝 0) := by
-    simpa using (tendsto_const_div (Real.log 2)).add (tendsto_log_div.const_mul 2)
+    Tendsto (fun x : ℝ => Real.log (1 + x ^ 2) / √x) atTop (𝓝 0) := by
+  have h1 : Tendsto (fun x : ℝ => Real.log 2 / √x + 2 * (Real.log x ^ 1 / √x)) atTop (𝓝 0) := by
+    simpa using (tendsto_const_div_sqrt (Real.log 2)).add
+      ((tendsto_log_pow_div_sqrt 1).const_mul 2)
   refine squeeze_zero' ?_ ?_ h1
   · filter_upwards [eventually_gt_atTop 0] with x hx
-    exact div_nonneg (Real.log_nonneg (by nlinarith)) hx.le
+    exact div_nonneg (Real.log_nonneg (by nlinarith)) (Real.sqrt_nonneg x)
   · filter_upwards [eventually_ge_atTop 1] with x hx
     have hx0 : 0 < x := by linarith
     have h2 : Real.log (1 + x ^ 2) ≤ Real.log 2 + 2 * Real.log x := by
@@ -2350,7 +2455,7 @@ private lemma tendsto_log_one_add_sq :
         ring
       rw [h3]
       exact Real.log_le_log (by positivity) (by nlinarith)
-    calc _ ≤ (Real.log 2 + 2 * Real.log x) / x := by gcongr
+    calc _ ≤ (Real.log 2 + 2 * Real.log x) / √x := by gcongr
       _ = _ := by ring
 
 /-- The error of the total length, as a function of `x = log n`. -/
@@ -2374,27 +2479,53 @@ private lemma tendsto_scale_a (τ κ : ℝ) :
   field_simp
 
 private lemma tendsto_errL (s : ℂ) {τ : ℝ} (hτ : 0 < τ) :
-    Tendsto (errL s τ) atTop (𝓝 0) := by
-  have ha := tendsto_scale_a τ (Real.log τ)
-  have hg : Tendsto (fun x : ℝ => (Real.pi * τ / 2) / Real.exp x) atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop Real.tendsto_exp_atTop
-  have h1 : Tendsto (fun x : ℝ => ‖1 - Complex.exp (-((((Real.pi * τ / 2) / Real.exp x : ℝ) : ℂ) -
-      s * ((τ * lam (Real.log τ) x / Real.exp x : ℝ) : ℂ)))‖) atTop (𝓝 0) := by
-    have hc : Continuous fun p : ℝ × ℝ => ‖1 - Complex.exp (-((p.1 : ℂ) - s * (p.2 : ℂ)))‖ := by
-      fun_prop
-    have := (hc.tendsto (0, 0)).comp (hg.prodMk_nhds ha)
-    simpa [Function.comp_def] using this
+    Tendsto (fun x : ℝ => √x * errL s τ x) atTop (𝓝 0) := by
+  have hu := tendsto_lam_div (Real.log τ)
+  have h1 : Tendsto (fun x : ℝ => √x * ‖1 - Complex.exp (-((((Real.pi * τ / 2) / Real.exp x : ℝ) :
+      ℂ) - s * ((τ * lam (Real.log τ) x / Real.exp x : ℝ) : ℂ)))‖) atTop (𝓝 0) := by
+    have hw : Tendsto (fun x : ℝ => -((((Real.pi * τ / 2) / Real.exp x : ℝ) : ℂ) -
+        s * ((τ * lam (Real.log τ) x / Real.exp x : ℝ) : ℂ))) atTop (𝓝 0) := by
+      simpa using (((tendsto_const_nhds (x := Real.pi * τ / 2)).div_atTop
+        Real.tendsto_exp_atTop).ofReal.sub
+          ((tendsto_scale_a τ (Real.log τ)).ofReal.const_mul s)).neg
+    have hb : Tendsto (fun x : ℝ => 2 * ((Real.pi * τ / 2 / x +
+        ‖s‖ * (τ * (lam (Real.log τ) x / x))) * (x ^ 2 * Real.exp (-x)) * (1 / √x)))
+        atTop (𝓝 0) := by
+      simpa using ((((tendsto_const_div (Real.pi * τ / 2)).add ((hu.const_mul τ).const_mul ‖s‖)).mul
+        (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 2)).mul
+          (tendsto_const_div_sqrt 1)).const_mul 2
+    refine squeeze_zero' (Eventually.of_forall fun x => by positivity) ?_ hb
+    filter_upwards [eventually_gt_atTop 0, log_lam_eq (Real.log τ),
+      hw.norm.eventually_le_const (show ‖(0 : ℂ)‖ < 1 by simp)] with x hx hl hw1
+    have hl0 := hl.1
+    have hπ := Real.pi_pos
+    calc _ ≤ √x * (2 * (Real.pi * τ / 2 / Real.exp x +
+          ‖s‖ * (τ * lam (Real.log τ) x / Real.exp x))) := by
+          gcongr
+          rw [norm_sub_rev]
+          refine (Complex.norm_exp_sub_one_le hw1).trans ?_
+          rw [norm_neg]
+          gcongr
+          refine (norm_sub_le _ _).trans ?_
+          rw [norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg (by positivity),
+            Real.norm_of_nonneg (by positivity)]
+      _ = _ := by
+          have hsx : √x ^ 2 = x := Real.sq_sqrt hx.le
+          rw [Real.exp_neg]
+          field_simp
+          rw [hsx]
   have hp1 : Tendsto (fun x : ℝ => x * Real.exp (-(x / 2))) atTop (𝓝 0) := by
     simpa using tendsto_pow_mul_exp_half 1
   have h2 : Tendsto (fun x : ℝ => 2 * ((τ * (lam (Real.log τ) x / x) + Real.pi * τ / 2 / x) *
-      Real.exp (Real.pi * τ / 2) + τ) * (x ^ 2 * Real.exp (-(x / 2)) + 4 / x)) atTop (𝓝 0) := by
+      Real.exp (Real.pi * τ / 2) + τ) * ((x ^ 3 * Real.exp (-(x / 2)) + 4) / √x)) atTop (𝓝 0) := by
     simpa using (((((tendsto_lam_div (Real.log τ)).const_mul τ).add
       (tendsto_const_div (Real.pi * τ / 2))).mul_const (Real.exp (Real.pi * τ / 2))).add_const τ
-        |>.const_mul 2).mul ((tendsto_pow_mul_exp_half 2).add (tendsto_const_div 4))
-  have h3 : Tendsto (fun x : ℝ => 2 * (eps τ x / x) * (x * Real.exp (-(x / 2)) + 4))
+        |>.const_mul 2).mul (((tendsto_pow_mul_exp_half 3).add_const 4).div_atTop
+          Real.tendsto_sqrt_atTop)
+  have h3 : Tendsto (fun x : ℝ => 2 * (eps τ x / √x) * (x * Real.exp (-(x / 2)) + 4))
       atTop (𝓝 0) := by
     simpa using ((tendsto_eps hτ).const_mul 2).mul (hp1.add_const 4)
-  have h4 : Tendsto (fun x : ℝ => 32 * (Real.log (1 + x ^ 2) / x)) atTop (𝓝 0) := by
+  have h4 : Tendsto (fun x : ℝ => 32 * (Real.log (1 + x ^ 2) / √x)) atTop (𝓝 0) := by
     simpa using tendsto_log_one_add_sq.const_mul 32
   have h := ((h1.add h2).add h3).add h4
   simp only [add_zero] at h
@@ -2402,25 +2533,22 @@ private lemma tendsto_errL (s : ℂ) {τ : ℝ} (hτ : 0 < τ) :
   filter_upwards [eventually_gt_atTop 0] with x hx
   have e1 := exp_eq_sq_exp_half x
   have e2 : Real.exp (-(x / 2)) = 1 / Real.exp (x / 2) := by rw [Real.exp_neg, one_div]
+  have hs : 0 < √x := Real.sqrt_pos.2 hx
+  have e3 : ∀ a : ℝ, a / √x = √x * (a / x) := fun a => by
+    rw [mul_div_assoc', mul_comm, mul_div_assoc, Real.sqrt_div_self, ← div_eq_mul_inv]
   unfold errL
-  congr 1
-  · congr 1
-    · congr 1
-      rw [e2, e1]
-      field_simp
-    · rw [e2, e1]
-      field_simp
-  · ring
+  rw [e3, e3, e3, e2, e1]
+  field_simp
+  ring
 
 /-- The characteristic function of the rescaled total length, before centering. -/
 private lemma tendsto_expFun_total {s : ℂ} (hs' : s = Complex.I ∨ s = -Complex.I) {τ : ℝ}
     (hτ : 0 < τ) :
-    Tendsto (fun n : ℕ => expFun (s * ((τ * Real.log n ^ 2 / n : ℝ) : ℂ))
+    Tendsto (fun n : ℕ => √(Real.log n) * ‖expFun (s * ((τ * Real.log n ^ 2 / n : ℝ) : ℂ))
       (fun π : SamplePartition n => π.parts.card) ⊥ -
         Complex.exp (-((Real.pi * τ / 2 : ℝ) : ℂ) +
-          s * ((τ * lam (Real.log τ) (Real.log n) : ℝ) : ℂ))) atTop (𝓝 0) := by
-  rw [tendsto_zero_iff_norm_tendsto_zero]
-  refine squeeze_zero' (Eventually.of_forall fun n => norm_nonneg _) ?_
+          s * ((τ * lam (Real.log τ) (Real.log n) : ℝ) : ℂ))‖) atTop (𝓝 0) := by
+  refine squeeze_zero' (Eventually.of_forall fun n => by positivity) ?_
     ((tendsto_errL s hτ).comp tendsto_log_nat)
   filter_upwards [tendsto_log_nat.eventually eventually_scale, eventually_ge_atTop 1,
     tendsto_log_nat.eventually (log_lam_eq (Real.log τ)),
@@ -2432,6 +2560,7 @@ private lemma tendsto_expFun_total {s : ℂ} (hs' : s = Complex.I ∨ s = -Compl
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
   have hexp : Real.exp (Real.log n) = n := Real.exp_log hn0
   simp only [Function.comp_apply]
+  refine mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg _)
   set x := Real.log n with hx
   have hx0 : 0 < x := by linarith
   set Λ := lam (Real.log τ) x with hΛ
@@ -2794,27 +2923,25 @@ private noncomputable def XL (n : ℕ) (ω : Steps n) : ℝ :=
 private lemma measurable_XL (n : ℕ) : Measurable (XL n) :=
   (((measurable_totalLength volume n).ennreal_toReal.const_mul _).sub_const _).sub_const _
 
-/-- The characteristic functions of the centered total length converge. -/
-private lemma tendsto_charFun_XL (t : ℝ) :
-    Tendsto (fun n : ℕ => charFun ((inputMeasure volume n).map (XL n)) t) atTop
-      (𝓝 (phiZ t)) := by
+/-- The characteristic functions of the centered total length are within `o(1 / √(log n))` of their
+limits. -/
+private lemma tendsto_sqrt_mul_charFun_XL (t : ℝ) : Tendsto (fun n : ℕ => √(Real.log n) *
+    ‖charFun ((inputMeasure volume n).map (XL n)) t - phiZ t‖) atTop (𝓝 0) := by
   rcases eq_or_ne t 0 with rfl | ht
   · have h1 : ∀ n : ℕ, charFun ((inputMeasure volume n).map (XL n)) 0 = phiZ 0 := fun n => by
       have : IsProbabilityMeasure ((inputMeasure volume n).map (XL n)) :=
         (Measure.isProbabilityMeasure_map_iff (measurable_XL n).aemeasurable).2 inferInstance
       rw [charFun_zero, phiZ]
       simp
-    simp only [h1]
-    exact tendsto_const_nhds
+    simp [h1]
   · have hτ : 0 < |t| := abs_pos.2 ht
     obtain ⟨s, hs, hst⟩ : ∃ s : ℂ, (s = Complex.I ∨ s = -Complex.I) ∧
         s * (|t| : ℝ) = t * Complex.I := by
       rcases lt_or_gt_of_ne ht with h | h
       · exact ⟨-Complex.I, Or.inr rfl, by rw [abs_of_neg h]; push_cast; ring⟩
       · exact ⟨Complex.I, Or.inl rfl, by rw [abs_of_pos h]; ring⟩
-    have h1 := tendsto_expFun_total hs hτ
-    rw [tendsto_iff_norm_sub_tendsto_zero]
-    refine (tendsto_zero_iff_norm_tendsto_zero.1 h1).congr fun n => ?_
+    refine (tendsto_expFun_total hs hτ).congr fun n => ?_
+    congr 1
     set u : ℝ := t * (-Real.log n - Real.log (Real.log n)) with hu
     have h2 : charFun ((inputMeasure volume n).map (XL n)) t = Complex.exp ((u : ℝ) * Complex.I) *
         expFun (s * ((|t| * Real.log n ^ 2 / n : ℝ) : ℂ))
@@ -2844,6 +2971,16 @@ private lemma tendsto_charFun_XL (t : ℝ) :
       push_cast
       ring
     rw [h2, h4, ← mul_sub, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+
+/-- The characteristic functions of the centered total length converge. -/
+private lemma tendsto_charFun_XL (t : ℝ) :
+    Tendsto (fun n : ℕ => charFun ((inputMeasure volume n).map (XL n)) t) atTop
+      (𝓝 (phiZ t)) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  refine ((tendsto_sqrt_mul_charFun_XL t).div_atTop
+    (Real.tendsto_sqrt_atTop.comp tendsto_log_nat)).congr' ?_
+  filter_upwards [tendsto_log_nat.eventually_gt_atTop 0] with n hn
+  exact mul_div_cancel_left₀ _ (Real.sqrt_pos.2 hn).ne'
 
 /-- The characteristic function of an affine image. -/
 private lemma charFun_affine {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) {X : Ω → ℝ}
@@ -3124,5 +3261,45 @@ public theorem tendsto_internalLength_externalLength (μ : ℝ≥0) :
       have h1 := Measure.fst_compProd (inputMeasure volume n) (mutationKernel volume n μ)
       rw [← h1, Measure.fst, Measure.map_map (measurable_XL n) measurable_fst]
       rfl
+
+/-! ### Estimates for the rates of convergence
+
+`Domains.Biology.PopulationGenetics.Coalescent.BolthausenSznitmanLengthsRate` uses these. -/
+
+namespace Internal
+
+-- The expected total length of the genealogy of `n` genes is at most `2 n`.
+lemma lintegral_totalLength_le (hn : 0 < n) :
+    ∫⁻ ω, totalLength volume n ω ∂inputMeasure volume n ≤ 2 * n :=
+  lintegral_total_le hn
+
+-- The characteristic functions of the rescaled and centered total length are within
+-- `o(1 / √(log n))` of their limits.
+lemma tendsto_sqrt_mul_charFun_totalLength (t : ℝ) :
+    Tendsto (fun n : ℕ => √(Real.log n) * ‖charFun ((inputMeasure volume n).map fun ω =>
+      Real.log n ^ 2 / n * (totalLength volume n ω).toReal - Real.log n -
+        Real.log (Real.log n)) t -
+          Complex.exp (-↑(Real.pi / 2 * |t|) + ↑(t * Real.log |t|) * Complex.I)‖) atTop (𝓝 0) :=
+  tendsto_sqrt_mul_charFun_XL t
+
+-- The Laplace transform of the rescaled internal length is within `O(1 / log n)` of its limit.
+lemma laplace_internalLength_le {r : ℝ} (hr : 0 ≤ r) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
+    |∫ ω, Real.exp (-(r * (Real.log n ^ 2 / n * (internalLength volume n ω).toReal)))
+      ∂inputMeasure volume n - Real.exp (-r)| ≤ C / Real.log n := by
+  obtain ⟨C, hC, h⟩ := norm_expFun_internal_le hr
+  refine ⟨C, hC, h.mono fun n hn => ?_⟩
+  have h1 : expFun ((-(r * Real.log n ^ 2 / n) : ℝ) : ℂ)
+      (fun π : SamplePartition n => (ib π).card) ⊥ = ((∫ ω, Real.exp (-(r * (Real.log n ^ 2 / n *
+        (internalLength volume n ω).toReal))) ∂inputMeasure volume n : ℝ) : ℂ) := by
+    rw [expFun, ← integral_complex_ofReal]
+    refine integral_congr_ae (ae_of_all _ fun ω => ?_)
+    simp only
+    rw [← internalLength_eq, Complex.ofReal_exp]
+    congr 1
+    push_cast
+    ring
+  rwa [h1, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs] at hn
+
+end Internal
 
 end WantedExt.Biology.PopulationGenetics.Coalescent.BolthausenSznitmanLengthsWanted
