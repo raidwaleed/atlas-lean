@@ -17,9 +17,15 @@ So the constraints express $|C| = |A| \cdot |B|$ for positive cardinalities, but
 - [Inverse-role constraints for multiplying concept cardinalities](alciscc-cardinality-product-constraints.md)
 - [Finite interpretations](finite-interpretation.md)
 
+## Proof depends on
+
+- [The inverse-role product constraints as conditions on two relations](product-constraints-as-conditions-on-two-relations.md)
+- [Counting a finite Cartesian product](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/counting-a-finite-cartesian-product/counting-a-finite-cartesian-product.md), for $|A_0\times B_0|=|A_0|\cdot|B_0|$
+- [Indexing a finite type by its cardinal](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/indexing-a-finite-type-by-its-cardinal/indexing-a-finite-type-by-its-cardinal.md), for a bijection between two finite sets with the same number of elements
+
 ## Expansion
 
-A good expansion first compares the statement with Example 8 in the paper of Baader, Bednarczyk and Rudolph, then gives the relation $r_0 = A_0 \times B_0$ and a relation $s_0$ that divides $C_0$ into blocks of $|B_0|$ elements, one for each element of $A_0$.
+The page above gives the conditions that $r_0$ and $s_0$ have to satisfy: $r_0 = A_0 \times B_0$, and $s_0$ divides $C_0$ into blocks of $|B_0|$ elements, one for each element of $A_0$. It remains to compare the statement with Example 8 in the paper of Baader, Bednarczyk and Rudolph.
 
 ## Sources
 

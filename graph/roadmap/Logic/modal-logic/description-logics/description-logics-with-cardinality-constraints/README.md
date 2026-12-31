@@ -30,6 +30,7 @@ Without inverse roles, concept satisfiability in $\mathcal{ALCSCC}^{++}$ is NEXP
 - [Inverse-role constraints for multiplying concept cardinalities](alciscc-cardinality-product-constraints.md)
 - [Inverse-role constraints force a Cartesian-product role extension](alciscc-product-role-equals-cartesian-product.md)
 - [Inverse-role multiplication constraints force the product cardinality](alciscc-product-constraints-cardinality.md)
+- [The inverse-role product constraints as conditions on two relations](product-constraints-as-conditions-on-two-relations.md)
 - [Concept inclusions as constraint expressions in ALCSCC++](concept-inclusions-as-constraint-expressions.md)
 - [Realizing the inverse-role product constraints for given concept extensions](realizing-the-product-constraints.md)
 - [The ALCISCC++ concept of a system of products](concept-of-a-system-of-products.md)
