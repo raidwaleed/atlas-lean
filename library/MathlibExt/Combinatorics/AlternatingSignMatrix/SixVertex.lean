@@ -71,58 +71,32 @@ private lemma sixVertex_upState_last {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m
 private lemma sixVertex_leftState_submatrix {m : ℕ}
     (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℤ) (i j : Fin m) :
     leftState (A.submatrix Fin.castSucc Fin.castSucc) i j =
-      leftState A i.castSucc j.castSucc := by
-  unfold leftState
-  rw [sixVertex_sum_lt_castSucc]
-  rfl
+      leftState A i.castSucc j.castSucc :=
+  (sixVertex_sum_lt_castSucc (A i.castSucc) j).symm
 
 private lemma sixVertex_upState_submatrix {m : ℕ}
     (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℤ) (i j : Fin m) :
     upState (A.submatrix Fin.castSucc Fin.castSucc) i j =
-      upState A i.castSucc j.castSucc := by
-  unfold upState
-  rw [sixVertex_sum_lt_castSucc]
-  rfl
+      upState A i.castSucc j.castSucc :=
+  (sixVertex_sum_lt_castSucc (fun k => A k j.castSucc) i).symm
+
+/-- If every inclusive prefix sum of `f : Fin n → ℤ` is zero or one, then so is the sum
+strictly before any index `j : Fin n`. -/
+private lemma sixVertex_sum_lt_zero_or_one {n : ℕ} (f : Fin n → ℤ)
+    (hf : ∀ j : Fin n, (∑ k with k ≤ j, f k) = 0 ∨ (∑ k with k ≤ j, f k) = 1) (j : Fin n) :
+    (∑ k with k < j, f k) = 0 ∨ (∑ k with k < j, f k) = 1 := by
+  obtain ⟨_ | j, hj⟩ := j
+  · simp [Fin.lt_def]
+  · simpa only [Fin.lt_def, Fin.le_iff_val_le_val, Nat.lt_succ_iff] using
+      hf ⟨j, Nat.lt_of_succ_lt hj⟩
 
 private lemma sixVertex_leftState_zero_or_one {n : ℕ} (A : ASMatrix n) (i j : Fin n) :
-    leftState A.1 i j = 0 ∨ leftState A.1 i j = 1 := by
-  obtain ⟨j, hj⟩ := j
-  cases j with
-  | zero =>
-    left
-    refine Finset.sum_eq_zero fun k hk => ?_
-    simp [Fin.lt_def] at hk
-  | succ j =>
-    have h := A.2.2.1 i ⟨j, by omega⟩
-    have hf : (Finset.univ.filter fun k : Fin n => k < ⟨j + 1, hj⟩) =
-        Finset.univ.filter fun k : Fin n => k ≤ ⟨j, by omega⟩ := by
-      ext k
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def,
-        Fin.le_iff_val_le_val]
-      omega
-    unfold leftState
-    rw [hf]
-    exact h
+    leftState A.1 i j = 0 ∨ leftState A.1 i j = 1 :=
+  sixVertex_sum_lt_zero_or_one (A.1 i) (A.2.2.1 i) j
 
 private lemma sixVertex_upState_zero_or_one {n : ℕ} (A : ASMatrix n) (i j : Fin n) :
-    upState A.1 i j = 0 ∨ upState A.1 i j = 1 := by
-  obtain ⟨i, hi⟩ := i
-  cases i with
-  | zero =>
-    left
-    refine Finset.sum_eq_zero fun k hk => ?_
-    simp [Fin.lt_def] at hk
-  | succ i =>
-    have h := A.2.2.2.1 j ⟨i, by omega⟩
-    have hf : (Finset.univ.filter fun k : Fin n => k < ⟨i + 1, hi⟩) =
-        Finset.univ.filter fun k : Fin n => k ≤ ⟨i, by omega⟩ := by
-      ext k
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def,
-        Fin.le_iff_val_le_val]
-      omega
-    unfold upState
-    rw [hf]
-    exact h
+    upState A.1 i j = 0 ∨ upState A.1 i j = 1 :=
+  sixVertex_sum_lt_zero_or_one (fun k => A.1 k j) (A.2.2.2.1 j) i
 
 /-! ### The last row and column of an alternating sign matrix -/
 
@@ -141,10 +115,7 @@ private lemma sixVertex_last_col_nonneg {m : ℕ} (A : ASMatrix (m + 1)) (i : Fi
 private lemma sixVertex_corner {m : ℕ} (A : ASMatrix (m + 1)) :
     A.1 (Fin.last m) (Fin.last m) = 0 ∨ A.1 (Fin.last m) (Fin.last m) = 1 := by
   have h := sixVertex_last_row_nonneg A (Fin.last m)
-  rcases A.2.1 (Fin.last m) (Fin.last m) with h' | h' | h'
-  · omega
-  · exact Or.inl h'
-  · exact Or.inr h'
+  exact (A.2.1 (Fin.last m) (Fin.last m)).resolve_left (by omega)
 
 private lemma sixVertex_last_row_eq_zero {m : ℕ} (A : ASMatrix (m + 1))
     (ha : A.1 (Fin.last m) (Fin.last m) = 1) (j : Fin m) :
@@ -166,15 +137,11 @@ private lemma sixVertex_last_col_eq_zero {m : ℕ} (A : ASMatrix (m + 1))
 
 private lemma sixVertex_exists_one_last_col {m : ℕ} (A : ASMatrix (m + 1)) :
     ∃ i, A.1 i (Fin.last m) = 1 := by
-  by_contra h
-  simp only [not_exists] at h
-  have hle : ∑ i, A.1 i (Fin.last m) ≤ 0 := Finset.sum_nonpos fun i _ => by
-    rcases A.2.1 i (Fin.last m) with h' | h' | h'
-    · omega
-    · omega
-    · exact absurd h' (h i)
-  have := A.2.2.2.2.2 (Fin.last m)
-  omega
+  have hsum : 0 < ∑ i, A.1 i (Fin.last m) := by simp [A.2.2.2.2.2]
+  obtain ⟨i, _, hi⟩ :=
+    (Finset.sum_pos_iff_of_nonneg fun i _ => sixVertex_last_col_nonneg A i).mp hsum
+  have := A.2.1 i (Fin.last m)
+  exact ⟨i, by omega⟩
 
 /-! ### Deleting and adding a corner -/
 
@@ -185,18 +152,14 @@ private lemma sixVertex_restrict_isASM {m : ℕ} (A : ASMatrix (m + 1))
   refine ⟨fun i j => hent _ _, fun i k => ?_, fun j k => ?_, fun i => ?_, fun j => ?_⟩
   · have h := hrow i.castSucc k.castSucc
     unfold IsZeroOrOne rowPartialSum at h ⊢
-    rw [sixVertex_sum_le_castSucc] at h
-    simpa only [Matrix.submatrix_apply] using h
+    simpa only [sixVertex_sum_le_castSucc, Matrix.submatrix_apply] using h
   · have h := hcol j.castSucc k.castSucc
     unfold IsZeroOrOne colPartialSum at h ⊢
-    rw [sixVertex_sum_le_castSucc] at h
-    simpa only [Matrix.submatrix_apply] using h
-  · have h := hrs i.castSucc
-    rw [Fin.sum_univ_castSucc, sixVertex_last_col_eq_zero A ha i, add_zero] at h
-    simpa only [Matrix.submatrix_apply] using h
-  · have h := hcs j.castSucc
-    rw [Fin.sum_univ_castSucc, sixVertex_last_row_eq_zero A ha j, add_zero] at h
-    simpa only [Matrix.submatrix_apply] using h
+    simpa only [sixVertex_sum_le_castSucc, Matrix.submatrix_apply] using h
+  · simpa only [Matrix.submatrix_apply, Fin.sum_univ_castSucc,
+      sixVertex_last_col_eq_zero A ha i, add_zero] using hrs i.castSucc
+  · simpa only [Matrix.submatrix_apply, Fin.sum_univ_castSucc,
+      sixVertex_last_row_eq_zero A ha j, add_zero] using hcs j.castSucc
 
 /-- Delete the last row and column of an alternating sign matrix with corner entry `1`. -/
 private def sixVertexRestrictASM {m : ℕ} (A : ASMatrix (m + 1))
