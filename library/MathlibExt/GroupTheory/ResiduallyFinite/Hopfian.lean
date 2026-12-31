@@ -19,8 +19,9 @@ The proof of Mal'cev's theorem is adapted from the formalization of Puder and Pa
 `FormalizedPapers/GroupTheory/PuderParzanchevski2014/FixedPoints/FreeGroups.lean`.
 -/
 
-private theorem finite_monoidHom_of_fg (G K : Type*) [Group G] [Group K] [Group.FG G]
-    [Finite K] : Finite (G →* K) := by
+-- A finitely generated group has only finitely many homomorphisms to a finite monoid.
+public theorem MonoidHom.finite_of_fg {G K : Type*} [Group G] [Group.FG G] [Monoid K] [Finite K] :
+    Finite (G →* K) := by
   obtain ⟨S, hS⟩ := Group.isMulFG_iff.mp (inferInstance : Group.FG G)
   let restrict : (G →* K) → (S → K) := fun f s ↦ f s
   apply Finite.of_injective restrict
@@ -40,7 +41,7 @@ public theorem MonoidHom.injective_of_surjective_of_fg_of_residuallyFinite
   by_contra hne
   obtain ⟨H, hH⟩ := Group.exists_finiteIndexNormalSubgroup_notMem g hne
   let q := QuotientGroup.mk' H.toSubgroup
-  have : Finite (G →* G ⧸ H.toSubgroup) := finite_monoidHom_of_fg G _
+  have : Finite (G →* G ⧸ H.toSubgroup) := MonoidHom.finite_of_fg
   let precomp : (G →* G ⧸ H.toSubgroup) → (G →* G ⧸ H.toSubgroup) := fun r ↦ r.comp f
   have hinj : Function.Injective precomp := by
     intro r s h
