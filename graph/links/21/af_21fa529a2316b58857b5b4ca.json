@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/smooth-and-formally-smooth-algebras/exists-forall-smooth-quotient-sum-smul.md"}], "id": "af_21fa529a2316b58857b5b4ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.exists_forall_smooth_quotient_sum_smul"}}]}

@@ -6,14 +6,6 @@ Let $X$ be a [smooth](../schemes-and-morphisms/etale-smooth-and-unramified-morph
 
 The source's claims beyond the statement above. The source states the theorem on an arbitrary ambient variety, which may be singular: there, a general member is smooth at every point that lies neither in the base locus nor at a singularity of the ambient variety (Theorem (4.1), p. 16).
 
-## Depends on
-
-- [Smooth morphisms of schemes](../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
-
-## Proof depends on
-
-- [Bertini's theorem for linear systems without base points in characteristic zero](bertini-theorem-for-base-point-free-linear-systems.md)
-
 ## Sources
 
 - S. L. Kleiman, *Bertini and his two fundamental theorems*, preprint, 1997, arXiv:alg-geom/9704018v1, <https://arxiv.org/abs/alg-geom/9704018v1>, whose page numbers are used: §4, Theorem (4.1) (p. 16; the ground field is $\mathbb C$, p. 15), in the case of a smooth ambient variety, with the proof of Zariski that the source describes, which first passes to an open subset on which the system has no base points (pp. 18–19).
