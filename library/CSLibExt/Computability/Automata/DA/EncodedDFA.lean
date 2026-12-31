@@ -106,18 +106,11 @@ private theorem foldr_step_cases (l : List ((ℕ × α) × ℕ)) (s : ℕ) (a : 
         ∀ e ∈ l, e.1 ≠ (s, a)) ∨
       ∃ e ∈ l, e.1 = (s, a) ∧ l.foldr (fun e r => if e.1 = (s, a) then e.2 else r) s = e.2 := by
   induction l with
-  | nil => exact Or.inl ⟨rfl, by simp⟩
+  | nil => simp
   | cons e l ih =>
-      simp only [List.foldr_cons]
       by_cases he : e.1 = (s, a)
-      · exact Or.inr ⟨e, List.mem_cons_self, he, by simp [he]⟩
-      · simp only [he, ite_false]
-        rcases ih with ⟨h, hall⟩ | ⟨e', he', hkey, h⟩
-        · exact Or.inl ⟨h, fun x hx => by
-            rcases List.mem_cons.1 hx with rfl | hx
-            · exact he
-            · exact hall x hx⟩
-        · exact Or.inr ⟨e', List.mem_cons_of_mem _ he', hkey, h⟩
+      · simp [he]
+      · simpa [he] using ih
 
 /-- **Unlisted transitions fix the state.** Let $D$ be an encoded DFA, $s \in \mathbb{N}$ a state
 and $a$ a letter. If $D$ lists no transition from $s$ on $a$, then the transition function of $D$
@@ -155,10 +148,7 @@ theorem step_mem_or_eq (D : EncodedDFA α) (s : ℕ) (a : α) :
     D.step s a ∈ D.trans.map Prod.snd ∨ D.step s a = s := by
   rcases foldr_step_cases D.trans s a with ⟨h, -⟩ | ⟨e, he, -, h⟩
   · exact Or.inr h
-  · left
-    change List.foldr (fun e r => if e.1 = (s, a) then e.2 else r) s D.trans ∈ _
-    rw [h]
-    exact List.mem_map_of_mem he
+  · exact Or.inl (List.mem_map.2 ⟨e, he, h.symm⟩)
 
 /-- **The listed states are closed under transitions.** Let $D$ be an encoded DFA and let $s$ be
 one of its states, that is, its start state or the target of one of its listed transitions. Then
@@ -205,17 +195,13 @@ theorem exists_language_eq [Finite α] {σ : Type*} [Finite σ] (M : DFA α σ) 
   let D : EncodedDFA α :=
     ⟨f M.start, (Finset.univ.filter (· ∈ M.accept)).toList.map f,
       (Finset.univ : Finset (σ × α)).toList.map fun p => ((f p.1, p.2), f (M.step p.1 p.2))⟩
-  have hstep : ∀ s a, D.step (f s) a = f (M.step s a) := by
-    intro s a
-    refine step_eq_of_forall ⟨((f s, a), f (M.step s a)),
-      List.mem_map.2 ⟨(s, a), Finset.mem_toList.2 (Finset.mem_univ _), rfl⟩, rfl⟩ ?_
-    intro e he hkey
+  have hstep (s a) : D.step (f s) a = f (M.step s a) := by
+    refine step_eq_of_forall ⟨_, List.mem_map_of_mem (a := (s, a)) (by simp), rfl⟩
+      fun e he hkey => ?_
     obtain ⟨⟨s', a'⟩, -, rfl⟩ := List.mem_map.1 he
-    simp only [Prod.mk.injEq] at hkey
-    obtain ⟨h1, rfl⟩ := hkey
+    obtain ⟨h1, rfl⟩ := Prod.mk.inj hkey
     rw [hf h1]
-  have heval : ∀ w, D.toDFA.eval w = f (M.eval w) := by
-    intro w
+  have heval (w) : D.toDFA.eval w = f (M.eval w) := by
     induction w using List.reverseRecOn with
     | nil => rfl
     | append_singleton w a ih =>
@@ -224,13 +210,7 @@ theorem exists_language_eq [Finite α] {σ : Type*} [Finite σ] (M : DFA α σ) 
   refine ⟨D, ?_⟩
   ext w
   rw [mem_language_iff, heval, DFA.mem_accepts]
-  constructor
-  · intro h
-    obtain ⟨s, hs, hfs⟩ := List.mem_map.1 h
-    rw [← hf hfs]
-    simpa using hs
-  · intro h
-    exact List.mem_map.2 ⟨_, by simpa using h, rfl⟩
+  exact (List.mem_map_of_injective hf).trans (by simp)
 
 end Semantics
 

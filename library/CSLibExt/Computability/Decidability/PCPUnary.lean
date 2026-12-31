@@ -94,16 +94,6 @@ theorem bottom_replicate (n : ℕ) (d : Domino α) :
     (bottom (List.replicate n d)).length = n * d.2.length := by
   rw [bottom, List.length_flatMap, List.map_replicate, List.sum_replicate, smul_eq_mul]
 
-private theorem primrec_list_any [Primcodable α] {p : Domino α → Bool} (hp : Primrec p) :
-    Primrec fun P : List (Domino α) ↦ P.any p := by
-  refine (Primrec.list_foldr Primrec.id (Primrec.const false)
-    (Primrec.or.comp (hp.comp (Primrec.fst.comp Primrec.snd))
-      (Primrec.snd.comp Primrec.snd)).to₂).of_eq fun P ↦ ?_
-  simp only [id]
-  induction P with
-  | nil => rfl
-  | cons d P ih => simp only [List.foldr_cons, List.any_cons, ih]
-
 variable [Subsingleton α]
 
 /-- **The unary PCP criterion.** Let $\alpha$ be an alphabet with at most one letter, and write
@@ -115,29 +105,18 @@ theorem pcp_iff_of_subsingleton (P : List (Domino α)) :
       ((∃ d ∈ P, d.1.length < d.2.length) ∧ ∃ e ∈ P, e.2.length < e.1.length) := by
   constructor
   · rintro ⟨s, hne, hmem, heq⟩
-    by_contra hcon
-    push Not at hcon
-    obtain ⟨hbal, hmix⟩ := hcon
+    by_contra! ⟨hbal, hmix⟩
     have hlen := congrArg List.length heq
     by_cases hshort : ∃ d ∈ P, d.1.length < d.2.length
     · -- every domino is short on top
-      have hall : ∀ d ∈ swap s, d.2.length < d.1.length := by
-        intro d hd
-        obtain ⟨d', hd', rfl⟩ := List.mem_map.mp hd
-        have h₁ := hbal d' (hmem d' hd')
-        have h₂ := hmix hshort d' (hmem d' hd')
-        simp only [Prod.fst_swap, Prod.snd_swap]
-        omega
-      have := length_bottom_lt_length_top (by simpa [swap] using hne) hall
-      simp only [bottom_swap, top_swap] at this
+      have := length_bottom_lt_length_top (s := swap s) (by simpa [swap] using hne)
+        (List.forall_mem_map.2 fun d hd ↦
+          (hmix hshort d (hmem d hd)).lt_of_ne (hbal d (hmem d hd)))
+      rw [bottom_swap, top_swap] at this
       omega
     · push Not at hshort
-      have hall : ∀ d ∈ s, d.2.length < d.1.length := by
-        intro d hd
-        have h₁ := hbal d (hmem d hd)
-        have h₂ := hshort d (hmem d hd)
-        omega
-      have := length_bottom_lt_length_top hne hall
+      have := length_bottom_lt_length_top hne fun d hd ↦
+        (hshort d (hmem d hd)).lt_of_ne' (hbal d (hmem d hd))
       omega
   · rintro (⟨d, hd, hbal⟩ | ⟨⟨d, hd, hdlt⟩, ⟨e, he, helt⟩⟩)
     · exact ⟨[d], List.cons_ne_nil _ _, by simpa using hd,
@@ -153,10 +132,9 @@ theorem pcp_iff_of_subsingleton (P : List (Domino α)) :
         rw [top, bottom, List.flatMap_append, List.flatMap_append, List.length_append,
           List.length_append, ← top, ← top, ← bottom, ← bottom, top_replicate, top_replicate,
           bottom_replicate, bottom_replicate]
-        obtain ⟨a, ha⟩ := Nat.exists_eq_add_of_lt helt
-        obtain ⟨b, hb⟩ := Nat.exists_eq_add_of_lt hdlt
-        rw [ha, hb, show e.2.length + a + 1 - e.2.length = a + 1 by omega,
-          show d.1.length + b + 1 - d.1.length = b + 1 by omega]
+        obtain ⟨a, ha⟩ := Nat.exists_eq_add_of_le helt.le
+        obtain ⟨b, hb⟩ := Nat.exists_eq_add_of_le hdlt.le
+        rw [ha, hb, Nat.add_sub_cancel_left, Nat.add_sub_cancel_left]
         ring
 
 /-! ### Decidability -/
@@ -184,21 +162,15 @@ letter whose elements have a computable encoding. Then the Post correspondence p
 $\alpha$ is a computable predicate: some computable function decides, for every finite list $P$
 of dominoes over $\alpha$, whether $P$ has a PCP solution. -/
 theorem computablePred_pcp_of_subsingleton : ComputablePred (PCP (α := α)) := by
-  refine ComputablePred.computable_iff.mpr ⟨unaryTest, ?_, ?_⟩
-  · have h1 : Primrec fun d : Domino α ↦ d.1.length == d.2.length :=
-      Primrec.beq.comp (Primrec.list_length.comp Primrec.fst)
-        (Primrec.list_length.comp Primrec.snd)
-    have h2 : Primrec fun d : Domino α ↦ decide (d.1.length < d.2.length) :=
-      (Primrec.nat_lt.comp (Primrec.list_length.comp Primrec.fst)
-        (Primrec.list_length.comp Primrec.snd)).decide
-    have h3 : Primrec fun d : Domino α ↦ decide (d.2.length < d.1.length) :=
-      (Primrec.nat_lt.comp (Primrec.list_length.comp Primrec.snd)
-        (Primrec.list_length.comp Primrec.fst)).decide
-    exact (Primrec.or.comp (primrec_list_any h1)
-      (Primrec.and.comp (primrec_list_any h2)
-        (primrec_list_any h3))).to_comp
-  · funext P
-    exact propext (unaryTest_iff P).symm
+  have ht : Primrec fun d : Domino α ↦ d.1.length := Primrec.list_length.comp Primrec.fst
+  have hb : Primrec fun d : Domino α ↦ d.2.length := Primrec.list_length.comp Primrec.snd
+  have hany {p : Domino α → Bool} (hp : Primrec p) :
+      Primrec fun P : List (Domino α) ↦ P.any p :=
+    Primrec.list_any Primrec.id (hp.comp Primrec.snd).to₂
+  exact ComputablePred.computable_iff.mpr ⟨unaryTest,
+    (Primrec.or.comp (hany (Primrec.beq.comp ht hb)) (Primrec.and.comp
+      (hany (Primrec.nat_lt.comp ht hb).decide) (hany (Primrec.nat_lt.comp hb ht).decide))).to_comp,
+    funext fun P ↦ propext (unaryTest_iff P).symm⟩
 
 /-- **Unary PCP is decidable by a multi-stack machine.** Let $\alpha$ be an alphabet with at most
 one letter whose elements have a computable encoding. Then the Post correspondence problem over

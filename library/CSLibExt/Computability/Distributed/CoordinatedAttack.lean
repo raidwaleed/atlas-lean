@@ -162,60 +162,33 @@ theorem not_solvesCoordinatedAttack [Nontrivial G] [Nontrivial V] (T : ℕ) :
   classical
   obtain ⟨p, q, hpq⟩ := exists_pair_ne G
   obtain ⟨a, b, hab⟩ := exists_pair_ne V
-  -- The common decision of an execution, read off at `p` or, by agreement, at `q`.
+  -- The common decision of an execution, read off at `p`.
   let out (x : G → V) (Δ : ℕ → G → G → Bool) : V := Q.output p (Q.stateAfter x Δ T p)
-  have hout_q : ∀ x Δ, out x Δ = Q.output q (Q.stateAfter x Δ T q) := fun x Δ => hagree x Δ p q
+  -- By agreement, executions that end with the same state of some process `k` decide the same.
+  have hout {x x' Δ Δ'} (k : G) (h : Q.stateAfter x Δ T k = Q.stateAfter x' Δ' T k) :
+      out x Δ = out x' Δ' :=
+    (hagree x Δ p k).trans ((congrArg (Q.output k) h).trans (hagree x' Δ' k p))
   -- Deliver every message of the rounds before `r` and none after.
   let upTo (r : ℕ) : ℕ → G → G → Bool := fun t _ _ => decide (t < r)
   -- Losing the messages of round `r`, first those to every process but `p`, then those to `p`.
-  have hstep : ∀ x r, out x (upTo (r + 1)) = out x (upTo r) := by
-    intro x r
-    let mid : ℕ → G → G → Bool := fun t _ i => decide (t < r) || (decide (t = r) && decide (i = p))
-    have h₁ : out x (upTo (r + 1)) = out x mid := by
-      simp only [out]
-      rw [Q.stateAfter_eq_of_isolated_after x (Δ := upTo (r + 1)) (Δ' := mid) (k := p) (r := r)
-        (fun t ht => by funext j i; simp [upTo, mid, ht, Nat.lt_succ_of_lt ht])
-        (fun j => by simp [upTo, mid])
-        (fun t ht j => by
-          have h₁ : ¬ t < r + 1 := by omega
-          have h₂ : ¬ t < r := by omega
-          have h₃ : t ≠ r := by omega
-          simp [upTo, mid, h₁, h₂, h₃]) T]
-    have h₂ : out x mid = out x (upTo r) := by
-      rw [hout_q, hout_q]
-      rw [Q.stateAfter_eq_of_isolated_after x (Δ := mid) (Δ' := upTo r) (k := q) (r := r)
-        (fun t ht => by funext j i; simp [upTo, mid, ht])
-        (fun j => by simp [upTo, mid, hpq.symm])
-        (fun t ht j => by
-          have h₁ : ¬ t < r := by omega
-          have h₂ : t ≠ r := by omega
-          simp [upTo, mid, h₁, h₂]) T]
-    rw [h₁, h₂]
+  have hstep x r : out x (upTo (r + 1)) = out x (upTo r) := by
+    let mid : ℕ → G → G → Bool := fun t _ i => decide (t < r ∨ t = r ∧ i = p)
+    refine (hout p (Q.stateAfter_eq_of_isolated_after x (Δ' := mid) (r := r) (fun t ht => ?_)
+      (fun j => ?_) (fun t ht j => ?_) T)).trans (hout q (Q.stateAfter_eq_of_isolated_after x
+        (r := r) (fun t ht => ?_) (fun j => ?_) (fun t ht j => ?_) T))
+    any_goals funext j i
+    all_goals simp [upTo, mid, hpq.symm, *]
+    all_goals omega
   -- The execution with no loss decides as the one with no delivery.
-  have hsilent : ∀ x, out x (fun _ _ _ => true) = out x (upTo 0) := by
-    intro x
-    have hT : out x (fun _ _ _ => true) = out x (upTo T) := by
-      simp only [out]
-      rw [Q.stateAfter_congr x (Δ := fun _ _ _ => true) (Δ' := upTo T) (k := T)
-        (fun t ht => by funext j i; simp [upTo, ht]) T (Nat.le_refl T)]
-    have hdown : ∀ r, out x (upTo r) = out x (upTo 0) := by
-      intro r
-      induction r with
-      | zero => rfl
-      | succ r ih => rw [hstep, ih]
-    rw [hT, hdown]
+  have hsilent x : out x (fun _ _ _ => true) = out x (upTo 0) := by
+    refine (hout p (congrFun (Q.stateAfter_congr x (Δ' := upTo T)
+      (fun t ht => by simp [upTo, ht]) T T.le_refl) p)).trans ?_
+    exact Nat.rec rfl (fun r ih => (hstep x r).trans ih) T
   -- With no delivery, the inputs can be changed one batch at a time.
-  have hnone : ∀ t j k, upTo 0 t j k = false := fun t j k => by simp [upTo]
-  have hinputs : out (fun _ => a) (upTo 0) = out (fun _ => b) (upTo 0) := by
-    let xm : G → V := fun k => if k = p then a else b
-    have h₁ : out (fun _ => a) (upTo 0) = out xm (upTo 0) := by
-      simp only [out]
-      rw [Q.stateAfter_eq_of_isolated (x' := xm) (by simp [xm]) (fun t j => hnone t j p) T]
-    have h₂ : out xm (upTo 0) = out (fun _ => b) (upTo 0) := by
-      rw [hout_q, hout_q]
-      rw [Q.stateAfter_eq_of_isolated (x' := fun _ => b) (by simp [xm, hpq.symm])
-        (fun t j => hnone t j q) T]
-    rw [h₁, h₂]
+  have hinputs : out (fun _ => a) (upTo 0) = out (fun _ => b) (upTo 0) :=
+    (hout (x' := fun k => if k = p then a else b) p
+      (Q.stateAfter_eq_of_isolated (by simp) (by simp [upTo]) T)).trans
+      (hout q (Q.stateAfter_eq_of_isolated (by simp [hpq.symm]) (by simp [upTo]) T))
   apply hab
   calc a = out (fun _ => a) (fun _ _ _ => true) := (hvalid a p).symm
     _ = out (fun _ => a) (upTo 0) := hsilent _
