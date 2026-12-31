@@ -333,78 +333,11 @@ private theorem card_filter_ge_eq_sum {n : ℕ} (hn : 0 < n) (p : Nat.Partition 
     ((Icc (height p + 1) (2 * n)).filter
         (fun k => h ≤ diagonalSequence p.parts k)).card =
       ∑ j ∈ Icc h (height p), mult p j := by
-  have eLHS : ((Icc (height p + 1) (2 * n)).filter
-          (fun k => h ≤ diagonalSequence p.parts k)).card =
-        ∑ t ∈ Icc (height p + 1) (2 * n),
-          (if h ≤ diagonalSequence p.parts t then 1 else 0) :=
-    Finset.card_filter _ _
-  have eRHS : (∑ j ∈ Icc h (height p), mult p j) =
-        ∑ j ∈ Icc h (height p), ∑ t ∈ Icc (height p + 1) (2 * n),
-          (if diagonalSequence p.parts t = j then 1 else 0) := by
-    apply sum_congr rfl
-    intro j _
-    rw [mult, Finset.card_filter]
-  rw [eLHS, eRHS, sum_comm]
-  apply sum_congr rfl
-  intro t _
-  have hdt : diagonalSequence p.parts t ≤ height p := diag_le_height hn p t
-  rw [sum_ite_eq]
-  by_cases hle : h ≤ diagonalSequence p.parts t
-  · have hmem : diagonalSequence p.parts t ∈ Icc h (height p) :=
-      mem_Icc.mpr ⟨hle, hdt⟩
-    simp [hle, hmem]
-  · have hmem : diagonalSequence p.parts t ∉ Icc h (height p) := by
-      intro hcon
-      exact hle (mem_Icc.mp hcon).1
-    simp [hle, hmem]
-
-private theorem filter_ge_eq_Icc {n : ℕ} (p : Nat.Partition n) (h : ℕ) :
-    ((Icc (height p + 1) (2 * n)).filter
-        (fun k => h ≤ diagonalSequence p.parts k)) =
-      Icc (height p + 1) (height p +
-        ((Icc (height p + 1) (2 * n)).filter
-          (fun k => h ≤ diagonalSequence p.parts k)).card) := by
-  ext t
-  simp only [mem_filter, mem_Icc]
-  constructor
-  · rintro ⟨⟨hq1t, htL⟩, hdt⟩
-    have hsub : Icc (height p + 1) t ⊆
-        (Icc (height p + 1) (2 * n)).filter
-          (fun k => h ≤ diagonalSequence p.parts k) := by
-      intro u hu
-      obtain ⟨hq1u, hut⟩ := mem_Icc.mp hu
-      have hqu : height p ≤ u := by omega
-      exact mem_filter.mpr ⟨mem_Icc.mpr ⟨hq1u, le_trans hut htL⟩,
-        le_trans hdt (height_antitone p u t hqu hut)⟩
-    have hcard := card_le_card hsub
-    rw [Nat.card_Icc] at hcard
-    refine ⟨hq1t, by omega⟩
-  · rintro ⟨hq1t, htqm⟩
-    have hmL : ((Icc (height p + 1) (2 * n)).filter
-          (fun k => h ≤ diagonalSequence p.parts k)).card ≤ 2 * n - height p := by
-      have hsub := filter_subset (fun k => h ≤ diagonalSequence p.parts k)
-        (Icc (height p + 1) (2 * n))
-      have hcard := card_le_card hsub
-      rw [Nat.card_Icc] at hcard
-      omega
-    have htL : t ≤ 2 * n := by omega
-    refine ⟨⟨hq1t, htL⟩, ?_⟩
-    by_contra hc
-    have hsub : (Icc (height p + 1) (2 * n)).filter
-          (fun k => h ≤ diagonalSequence p.parts k) ⊆
-        Icc (height p + 1) (t - 1) := by
-      intro u hu
-      obtain ⟨huIcc, hdu⟩ := mem_filter.mp hu
-      obtain ⟨hq1u, -⟩ := mem_Icc.mp huIcc
-      refine mem_Icc.mpr ⟨hq1u, ?_⟩
-      by_contra hcon
-      have htu : t ≤ u := by omega
-      have hqt : height p ≤ t := by omega
-      have hle := height_antitone p t u hqt htu
-      exact hc (le_trans hdu hle)
-    have hcard := card_le_card hsub
-    rw [Nat.card_Icc] at hcard
-    omega
+  unfold mult
+  rw [sum_card_fiberwise_eq_card_filter]
+  congr 1
+  refine filter_congr fun t _ => ?_
+  rw [mem_Icc, and_iff_left (diag_le_height hn p t)]
 
 private theorem le_diag_iff_lt_card {n : ℕ} (p : Nat.Partition n)
     (h k : ℕ) (hh : 1 ≤ h) (hk : height p < k) :
@@ -412,39 +345,28 @@ private theorem le_diag_iff_lt_card {n : ℕ} (p : Nat.Partition n)
       k - (height p + 1) <
         ((Icc (height p + 1) (2 * n)).filter
           (fun t => h ≤ diagonalSequence p.parts t)).card := by
-  by_cases hkL : k ≤ 2 * n
-  · have hkIcc : k ∈ Icc (height p + 1) (2 * n) :=
-      mem_Icc.mpr ⟨by omega, hkL⟩
-    have heq := filter_ge_eq_Icc p h
-    constructor
-    · intro hle
-      have hmem : k ∈ (Icc (height p + 1) (2 * n)).filter
-          (fun t => h ≤ diagonalSequence p.parts t) :=
-        mem_filter.mpr ⟨hkIcc, hle⟩
-      rw [heq, mem_Icc] at hmem
-      obtain ⟨-, hkm⟩ := hmem
+  constructor
+  · intro hle
+    have hkL : k ≤ 2 * n := by
+      by_contra! hgt
+      rw [diag_eq_zero_of_gt p k hgt] at hle
       omega
-    · intro hlt
-      have hmem : k ∈ Icc (height p + 1) (height p +
-          ((Icc (height p + 1) (2 * n)).filter
-            (fun t => h ≤ diagonalSequence p.parts t)).card) :=
-        mem_Icc.mpr ⟨by omega, by omega⟩
-      rw [← heq] at hmem
-      exact (mem_filter.mp hmem).2
-  · have hkL' : 2 * n < k := not_le.mp hkL
-    have hd0 : diagonalSequence p.parts k = 0 := diag_eq_zero_of_gt p k hkL'
-    have hmL : ((Icc (height p + 1) (2 * n)).filter
-          (fun t => h ≤ diagonalSequence p.parts t)).card ≤ 2 * n - height p := by
-      have hsub := filter_subset (fun t => h ≤ diagonalSequence p.parts t)
-        (Icc (height p + 1) (2 * n))
-      have hcard := card_le_card hsub
-      rw [Nat.card_Icc] at hcard
-      omega
-    constructor
-    · intro hle
-      omega
-    · intro _
-      omega
+    refine lt_of_lt_of_le ?_ (card_mono (a := Icc (height p + 1) k) ?_)
+    · rw [Nat.card_Icc]; omega
+    · intro t ht
+      obtain ⟨hqt, htk⟩ := mem_Icc.mp ht
+      exact mem_filter.mpr ⟨mem_Icc.mpr ⟨hqt, htk.trans hkL⟩,
+        hle.trans (height_antitone p t k (by omega) htk)⟩
+  · intro hlt
+    by_contra hne
+    apply not_le.mpr hlt
+    refine (card_mono (b := Icc (height p + 1) (k - 1)) ?_).trans ?_
+    · intro t ht
+      obtain ⟨ht, hval⟩ := mem_filter.mp ht
+      refine mem_Icc.mpr ⟨(mem_Icc.mp ht).1, ?_⟩
+      by_contra! hgt
+      exact hne (hval.trans (height_antitone p k t hk.le (by omega)))
+    · rw [Nat.card_Icc]; omega
 
 private theorem seq_eq {n : ℕ} (hn : 0 < n) (p : Nat.Partition n) :
     diagonalSequence p.parts =
@@ -624,22 +546,6 @@ private theorem eq_height {n : ℕ} (p : Nat.Partition n) (q' : ℕ)
       exact nf_next_ne q' s'
     exact h2 h1
 
-private theorem mult_eq_card_of_ge {n : ℕ} (p : Nat.Partition n) (v M : ℕ)
-    (hv : 1 ≤ v) (hM : 2 * n ≤ M) :
-    mult p v = ((Icc (height p + 1) M).filter
-      (fun k => diagonalSequence p.parts k = v)).card := by
-  rw [mult, Finset.card_filter, Finset.card_filter]
-  have hsub : Icc (height p + 1) (2 * n) ⊆ Icc (height p + 1) M :=
-    Icc_subset_Icc le_rfl hM
-  apply sum_subset hsub
-  intro x hxM hx
-  have hx2n : 2 * n < x := by
-    by_contra hc
-    exact hx (mem_Icc.mpr ⟨(mem_Icc.mp hxM).1, not_lt.mp hc⟩)
-  rw [diag_eq_zero_of_gt p x hx2n]
-  have hne : (0 : ℕ) ≠ v := by omega
-  simp [hne]
-
 private theorem card_range_eq_card_Icc (q' : ℕ) (s' : ℕ → ℕ) (v : ℕ) :
     ((Finset.range (((List.range q').reverse.flatMap
         fun j => List.replicate (s' (j + 1)) (j + 1))).length).filter
@@ -663,41 +569,6 @@ private theorem card_range_eq_card_Icc (q' : ℕ) (s' : ℕ → ℕ) (v : ℕ) :
   intro t _
   rw [nf_get_tail]
 
-private theorem count_eq_card_of_ge (q' : ℕ) (s' : ℕ → ℕ) (v M : ℕ)
-    (hv : v ∈ Icc 1 q') (hM : (diagonalNormalForm q' s').length ≤ M) :
-    s' v = ((Icc (q' + 1) M).filter
-      (fun k => diagonalOfList (diagonalNormalForm q' s') k = v)).card := by
-  have hv1 : 1 ≤ v := (mem_Icc.mp hv).1
-  have hcount : s' v = ((Finset.range (((List.range q').reverse.flatMap
-      fun j => List.replicate (s' (j + 1)) (j + 1))).length).filter
-      (fun t => (((List.range q').reverse.flatMap
-        fun j => List.replicate (s' (j + 1)) (j + 1))).getD t 0 = v)).card := by
-    rw [card_filter_getD_eq_count]
-    exact (count_tailBlocks q' s' v hv).symm
-  rw [hcount, card_range_eq_card_Icc]
-  have hlen : q' + (((List.range q').reverse.flatMap
-      fun j => List.replicate (s' (j + 1)) (j + 1))).length =
-      (diagonalNormalForm q' s').length := by
-    rw [length_normalForm, length_tailBlocks]
-  have hsub : Icc (q' + 1) (q' + (((List.range q').reverse.flatMap
-      fun j => List.replicate (s' (j + 1)) (j + 1))).length) ⊆
-      Icc (q' + 1) M := by
-    apply Icc_subset_Icc le_rfl
-    omega
-  rw [Finset.card_filter, Finset.card_filter]
-  apply sum_subset hsub
-  intro x hxM hx
-  have hxB : q' + (((List.range q').reverse.flatMap
-      fun j => List.replicate (s' (j + 1)) (j + 1))).length < x := by
-    by_contra hc
-    exact hx (mem_Icc.mpr ⟨(mem_Icc.mp hxM).1, not_lt.mp hc⟩)
-  have h0 : diagonalOfList (diagonalNormalForm q' s') x = 0 := by
-    apply nf_eq_zero_of_large
-    omega
-  rw [h0]
-  have hne : (0 : ℕ) ≠ v := by omega
-  simp [hne]
-
 private theorem eq_mult {n : ℕ} (p : Nat.Partition n) (q' : ℕ)
     (s' : ℕ → ℕ)
     (heq : diagonalSequence p.parts =
@@ -705,16 +576,19 @@ private theorem eq_mult {n : ℕ} (p : Nat.Partition n) (q' : ℕ)
     (hk : k ∈ Icc 1 (height p)) : s' k = mult p k := by
   have hqq : q' = height p := eq_height p q' s' heq
   subst hqq
-  set M := max (2 * n) (diagonalNormalForm (height p) s').length with hMdef
-  have h2n : 2 * n ≤ M := by
-    rw [hMdef]
-    exact le_max_left _ _
-  have hlen : (diagonalNormalForm (height p) s').length ≤ M := by
-    rw [hMdef]
-    exact le_max_right _ _
-  have e1 := mult_eq_card_of_ge p k M (mem_Icc.mp hk).1 h2n
-  have e2 := count_eq_card_of_ge (height p) s' k M hk hlen
-  rw [e1, e2, heq]
+  have hcount := (count_tailBlocks (height p) s' k hk).symm
+  rw [← card_filter_getD_eq_count, card_range_eq_card_Icc, length_tailBlocks,
+    ← length_normalForm, ← heq] at hcount
+  rw [hcount, mult]
+  -- A positive value can occur only within both bounds, since both tails vanish.
+  congr 1
+  ext t
+  have hpos := (mem_Icc.mp hk).1
+  have hdiag := diag_eq_zero_of_gt p t
+  have hnf := nf_eq_zero_of_large (height p) s' t
+  rw [← heq] at hnf
+  simp only [mem_filter, mem_Icc]
+  omega
 
 end exists_unique_diagonalNormalForm
 
