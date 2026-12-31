@@ -24,10 +24,10 @@ open Finset Polynomial
 
 namespace MetaMathlibExt.FiniteFieldLine
 
-variable {K L : Type} [Field K] [Fintype K] [DecidableEq K] [Field L] [Algebra K L]
+variable {K : Type*} {L : Type*} [Field K] [Fintype K] [DecidableEq K] [Field L] [Algebra K L]
 
 /-- The value of a multiplicative character on the evaluation of a polynomial at `θ`. -/
-@[expose] public noncomputable def weight (K : Type) [Field K] [Algebra K L]
+@[expose] public noncomputable def weight (K : Type*) [Field K] [Algebra K L]
     (θ : L) (χ : MulChar L ℂ) : K[X] →* ℂ :=
   χ.toMonoidHom.comp (aeval θ).toMonoidHom
 
