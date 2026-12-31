@@ -20,11 +20,17 @@ With the asset prices $q^* \in \mathbb{R}^J$, $q_j^* = \sum_{s \in S} V_{s,j}(p_
 
 ## Proof depends on
 
-None.
+- [Pseudo-equilibrium of a real-asset incomplete-markets economy](real-asset-pseudo-equilibrium.md): $\operatorname{im}V(p_1^*)\subseteq M^*$, the budget sets $B_i(p^*,M^*)$, optimality of $x_i^*$ there, commodity market clearing, and $p^*$ strictly positive.
+- [Real Grassmannian](../../../../Geometry/differential-geometry/differentiable-manifolds/standard-examples/smooth-structure-on-grassmannians/real-grassmannian.md): $\dim M^*=J$.
+- [Rank of a matrix](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-a-matrix/rank.md): $\operatorname{rank}V(p_1^*)=\dim\operatorname{im}V(p_1^*)=J$, so $\operatorname{im}V(p_1^*)=M^*$, a subspace of equal finite dimension (Mathlib, `Submodule.eq_of_le_of_finrank_eq`).
+- [Cardinal ranks of the image and kernel](../../../../LinearAlgebra/bases-and-dimension/rank-nullity-theorem/cardinal-ranks-of-the-image-and-kernel.md): the kernel of $\theta\mapsto V(p_1^*)\theta$ on $\mathbb R^J$ has dimension $J-J=0$ (Mathlib, `LinearMap.finrank_range_add_finrank_ker`), so it is the zero subspace (Mathlib, `Submodule.finrank_eq_zero`) and the map is injective (Mathlib, `LinearMap.ker_eq_bot`), which gives the uniqueness of $\theta_i^*$ and $\sum_i\theta_i^*=0$ from $V(p_1^*)\sum_i\theta_i^*=\sum_i\tau_i(p^*,x_i^*)=0$, where commodity clearing gives zero aggregate transfers (Mathlib, `Matrix.mulVec_sum`, `dotProduct_sum`, `Finset.sum_sub_distrib`).
+- [Two-period general equilibrium economy with incomplete asset markets](incomplete-asset-market-gei-economy.md): the sequential budget constraints, with $q^*\cdot\theta=\sum_s(V(p_1^*)\theta)_s$ (Mathlib, `Finset.sum_comm`, `Finset.sum_mul`).
+- [Radner equilibrium of plans, prices, and price expectations](radner-sequential-equilibrium.md): the three conditions of a Radner sequential equilibrium, and $p_0^*,p_s^*\in\mathbb R_+^L\setminus\{0\}$.
+- Optimality uses the monotonicity of $U_i$: a Radner-feasible $(x_i,\theta_i)$ is dominated coordinatewise by a plan in $B_i(p^*,M^*)$, obtained by adding $d_s/p^*_{s,1}$ units of good $1$ in state $s$, where $d_s=(V\theta_i)_s-p^*_s\cdot(x_{i,s}-\omega_{i,s})\ge0$ is the date-$1$ slack; adding $c$ units of good $1$ raises $p^*_s\cdot y_s$ by $c\,p^*_{s,1}$ (single-coordinate dot product), so $\tau_i(y_i)=V\theta_i\in M^*$, and the present-value inequality of the pseudo-budget follows from the original date-$0$ budget (plain text).
 
 ## Expansion
 
-The result is derived here, with no source settling it. A good expansion states it in Lean once the pseudo-equilibrium and the Radner sequential equilibrium are defined there; it needs no further pages.
+- Formalize the statement, derived here.
 
 ## Sources
 
