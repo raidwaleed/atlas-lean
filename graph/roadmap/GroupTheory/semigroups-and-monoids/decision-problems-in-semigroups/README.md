@@ -80,6 +80,8 @@ Mathematics Subject Classification (MSC2020): 20M05.
 - [Has Decidable Word Problem](has-decidable-word-problem.md)
 - [Encoded Semigroup Word Problem](encoded-semigroup-word-problem.md)
 - [Has Decidable Semigroup Word Problem](has-decidable-semigroup-word-problem.md)
+- [Monoid factorisation, decipherable codes and undecidability in semigroups: core results](monoid-factorisation-decipherable-core-results.md)
+- [Rédei's theorem on finitely generated commutative semigroups](redei-theorem.md)
 
 ## Sources
 

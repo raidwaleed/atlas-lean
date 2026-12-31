@@ -16,14 +16,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Levi’s lemma and characterisation of free monoids by equidivisibility, trivial units and a length function with atoms of length one
-2. Uniquely decipherable codes and the Kraft–McMillan inequality
-3. Defect theorem for finite sets of words satisfying a non-trivial relation
-4. Existence of a two-generator finitely presented semigroup with undecidable word problem
-5. Adian's theorem on cancellative and group-embeddable presentations without cycles
-6. Rédei's theorem on finitely generated commutative semigroups being finitely presented
+- Levi’s lemma: [Length-directed Levi's lemma](../../../TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/levi-of-le.md), for two factorisations of a word whose first factors are compared by length
+- Characterisation of free monoids by equidivisibility, trivial units and a length function with atoms of length one: [Levi's characterisation of free monoids](../free-monoids-and-words/levi-characterisation-of-free-monoids.md)
+- Uniquely decipherable codes and the Kraft–McMillan inequality: [A length constraint for uniquely decodable codes](../../../InformationTheory/source-coding/kraft-mcmillan-inequality/a-length-constraint-for-uniquely-decodable-codes.md)
+- Defect theorem for finite sets of words satisfying a non-trivial relation: [Defect theorem for finite sets of words](../free-monoids-and-words/defect-theorem.md)
+- Rédei's theorem on finitely generated commutative semigroups being finitely presented: [Rédei's theorem on finitely generated commutative semigroups](redei-theorem.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Existence of a two-generator finitely presented semigroup with undecidable word problem
+2. Adian's theorem on cancellative and group-embeddable presentations without cycles
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
