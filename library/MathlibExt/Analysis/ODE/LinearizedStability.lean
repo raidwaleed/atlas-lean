@@ -72,41 +72,20 @@ open scoped Matrix
 
 private theorem finite_spectral_gap (s : Finset ℂ) (hs : ∀ μ ∈ s, μ.re < 0) :
     ∃ α : ℝ, 0 < α ∧ ∀ μ ∈ s, μ.re + α < 0 := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact ⟨1, zero_lt_one, by simp⟩
-  | @insert μ s hμ ih =>
-    obtain ⟨α, hα, hαs⟩ := ih (fun z hz => hs z (Finset.mem_insert_of_mem hz))
-    refine ⟨min α (-μ.re / 2), lt_min hα (by linarith [hs μ (by simp)]), ?_⟩
-    intro z hz
-    rcases Finset.mem_insert.mp hz with rfl | hz
-    · have := min_le_right α (-z.re / 2)
-      linarith [hs z (by simp)]
-    · have := min_le_left α (-μ.re / 2)
-      linarith [hαs z hz]
+  have h : ∀ᶠ α : ℝ in 𝓝[>] 0, ∀ μ ∈ s, μ.re + α < 0 :=
+    nhdsWithin_le_nhds ((eventually_all_finset s).2 fun μ hμ =>
+      (Continuous.tendsto' (by fun_prop) 0 μ.re (add_zero _)).eventually_lt_const (hs μ hμ))
+  exact (eventually_mem_nhdsWithin.and h).exists
 
 private theorem polynomial_exp_bound (α r t : ℝ) (k : ℕ) (hr : r + α < 0)
     (ht : 0 ≤ t) :
     t ^ k / (k.factorial : ℝ) * Real.exp (r * t) ≤
       ((-(r + α)) ^ k)⁻¹ * Real.exp (-(α * t)) := by
-  let b := -(r + α)
-  have hb : 0 < b := by dsimp [b]; linarith
-  have hpow : t ^ k / (k.factorial : ℝ) ≤ Real.exp (b * t) / b ^ k := by
-    apply (le_div_iff₀ (pow_pos hb k)).mpr
-    calc
-      t ^ k / (k.factorial : ℝ) * b ^ k = (b * t) ^ k / (k.factorial : ℝ) := by
-        rw [mul_pow]
-        ring_nf
-      _ ≤ Real.exp (b * t) :=
-        Real.pow_div_factorial_le_exp (b * t) (mul_nonneg hb.le ht) k
-  calc
-    t ^ k / (k.factorial : ℝ) * Real.exp (r * t) ≤
-        (Real.exp (b * t) / b ^ k) * Real.exp (r * t) := by gcongr
-    _ = (b ^ k)⁻¹ * Real.exp (-(α * t)) := by
-      rw [div_eq_mul_inv, mul_right_comm, ← Real.exp_add, mul_comm]
-      congr 1
-      dsimp [b]
-      ring_nf
+  have hb : 0 < -(r + α) := by linarith
+  have hpow := Real.pow_div_factorial_le_exp (-(r + α) * t) (mul_nonneg hb.le ht) k
+  rw [show -(α * t) = -(r + α) * t + r * t by ring, Real.exp_add, ← mul_assoc]
+  gcongr
+  rwa [le_inv_mul_iff₀ (pow_pos hb k), ← mul_div_assoc, ← mul_pow]
 
 private theorem exp_apply_of_pow_eq_zero {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] [CompleteSpace E] (N : E →L[ℂ] E) (v : E) (n : ℕ)
@@ -121,17 +100,12 @@ private theorem exp_apply_of_pow_eq_zero {E : Type*} [NormedAddCommGroup E]
     rw [NormedSpace.exp_eq_tsum ℂ]
     exact (ContinuousLinearMap.apply ℂ E v).map_tsum
       (NormedSpace.expSeries_summable' (t • N))
-  rw [hsum]
-  rw [tsum_eq_sum (s := Finset.range n)]
-  · apply Finset.sum_congr rfl
-    intro k hk
-    simp only [smul_pow, smul_apply]
-    rw [← Complex.coe_smul, smul_smul]
-    congr 1
-    simp [div_eq_mul_inv, mul_comm]
-  · intro k hk
-    have hk' : n ≤ k := by simpa using hk
-    simp [smul_pow, hzero k hk']
+  rw [hsum, tsum_eq_sum (s := Finset.range n)
+    fun k hk => by simp [smul_pow, hzero k (by simpa using hk)]]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  simp only [smul_pow, smul_apply, ← Complex.coe_smul, smul_smul]
+  congr 1
+  simp [div_eq_mul_inv, mul_comm]
 
 private theorem exp_apply_gen {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [CompleteSpace E] (f : E →L[ℂ] E) (μ : ℂ) (v : E) (n : ℕ)
@@ -158,37 +132,15 @@ private theorem gen_vector_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace
     (hn : ((f - μ • 1) ^ n) v = 0) (α : ℝ) (hα : μ.re + α < 0) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ t : ℝ, 0 ≤ t →
       ‖(NormedSpace.exp (t • f)) v‖ ≤ M * Real.exp (-(α * t)) := by
-  let M := ∑ k ∈ Finset.range n, ((-(μ.re + α)) ^ k)⁻¹ * ‖((f - μ • 1) ^ k) v‖
   have hb : 0 < -(μ.re + α) := neg_pos.mpr hα
-  refine ⟨M, Finset.sum_nonneg (fun k hk => by positivity), ?_⟩
-  intro t ht
-  rw [exp_apply_gen f μ v n hn t, norm_smul, Complex.norm_exp]
-  simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-  calc
-    Real.exp (t * μ.re) *
-        ‖∑ k ∈ Finset.range n, ((t ^ k / (k.factorial : ℝ) : ℝ) : ℂ) •
-          ((f - μ • 1) ^ k) v‖ ≤
-        Real.exp (t * μ.re) * ∑ k ∈ Finset.range n,
-          ‖((t ^ k / (k.factorial : ℝ) : ℝ) : ℂ) • ((f - μ • 1) ^ k) v‖ := by
-      gcongr
-      exact norm_sum_le _ _
-    _ = ∑ k ∈ Finset.range n,
-        (t ^ k / (k.factorial : ℝ) * Real.exp (μ.re * t)) *
-          ‖((f - μ • 1) ^ k) v‖ := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro k hk
-      rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-      rw [mul_comm t μ.re]
-      ring_nf
-    _ ≤ M * Real.exp (-(α * t)) := by
-      dsimp [M]
-      rw [Finset.sum_mul]
-      apply Finset.sum_le_sum
-      intro k hk
-      rw [mul_right_comm _ _ (Real.exp _)]
-      exact mul_le_mul_of_nonneg_right (polynomial_exp_bound α μ.re t k hα ht)
-        (norm_nonneg _)
+  refine ⟨∑ k ∈ Finset.range n, ((-(μ.re + α)) ^ k)⁻¹ * ‖((f - μ • 1) ^ k) v‖,
+    Finset.sum_nonneg fun k _ => by positivity, fun t ht => ?_⟩
+  rw [exp_apply_gen f μ v n hn t, Finset.smul_sum, Finset.sum_mul]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)
+  rw [norm_smul, norm_smul, Complex.norm_exp, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (by positivity), mul_right_comm _ _ (Real.exp _), ← mul_assoc]
+  refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+  simpa [mul_comm] using polynomial_exp_bound α μ.re t k hα ht
 
 private theorem complex_vector_bound {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] [CompleteSpace E] [FiniteDimensional ℂ E]
@@ -247,15 +199,12 @@ private theorem complex_semigroup_bound {ι : Type*} [Fintype ι]
     ∃ M α : ℝ, 0 < M ∧ 0 < α ∧ ∀ t : ℝ, 0 ≤ t → ∀ v : ι → ℂ,
       ‖(NormedSpace.exp (t • f)) v‖ ≤ M * Real.exp (-(α * t)) * ‖v‖ := by
   classical
-  let s := (Module.End.finite_spectrum f.toLinearMap).toFinset
-  obtain ⟨α, hα, hgap⟩ := finite_spectral_gap s (by simpa [s] using hf)
-  have hgap' : ∀ μ ∈ spectrum ℂ f.toLinearMap, μ.re + α < 0 := by
-    simpa [s] using hgap
+  obtain ⟨α, hα, hgap⟩ := finite_spectral_gap
+    (Module.End.finite_spectrum f.toLinearMap).toFinset (by simpa using hf)
   choose C hC hbound using fun j : ι =>
-    complex_vector_bound f α hgap' (Pi.single j 1)
+    complex_vector_bound f α (by simpa using hgap) (Pi.single j 1)
   have hsum : 0 ≤ ∑ j, C j := Finset.sum_nonneg fun j hj => hC j
-  refine ⟨(∑ j, C j) + 1, α, by linarith, hα, ?_⟩
-  intro t ht v
+  refine ⟨(∑ j, C j) + 1, α, by linarith, hα, fun t ht v => ?_⟩
   have hexpand : v = ∑ j, v j • Pi.single j (1 : ℂ) := by
     ext i
     simp [Pi.single_apply]
@@ -264,16 +213,15 @@ private theorem complex_semigroup_bound {ι : Type*} [Fintype ι]
         ‖∑ j, v j • (NormedSpace.exp (t • f)) (Pi.single j 1)‖ := by
       conv_lhs => rw [hexpand]
       simp
-    _ ≤ ∑ j, ‖v j • (NormedSpace.exp (t • f)) (Pi.single j 1)‖ := norm_sum_le _ _
     _ ≤ ∑ j, C j * Real.exp (-(α * t)) * ‖v‖ := by
-      apply Finset.sum_le_sum
-      intro j hj
+      refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
       rw [norm_smul, mul_comm]
       exact mul_le_mul (hbound j t ht) (norm_le_pi_norm v j)
         (norm_nonneg _) (mul_nonneg (hC j) (Real.exp_nonneg _))
-    _ = (∑ j, C j) * Real.exp (-(α * t)) * ‖v‖ := by
-      rw [Finset.sum_mul, Finset.sum_mul]
-    _ ≤ ((∑ j, C j) + 1) * Real.exp (-(α * t)) * ‖v‖ := by gcongr; linarith
+    _ ≤ ((∑ j, C j) + 1) * Real.exp (-(α * t)) * ‖v‖ := by
+      rw [← Finset.sum_mul, ← Finset.sum_mul]
+      gcongr
+      linarith
 
 open scoped Matrix.Norms.Operator in
 private theorem matrix_exp_ofReal {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -286,13 +234,7 @@ private theorem matrix_exp_ofReal {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 private theorem complexification_norm {ι : Type*} [Fintype ι] (v : ι → ℝ) :
     ‖fun i => (v i : ℂ)‖ = ‖v‖ := by
-  apply le_antisymm
-  · apply (pi_norm_le_iff_of_nonneg (norm_nonneg v)).mpr
-    intro i
-    simpa using norm_le_pi_norm v i
-  · apply (pi_norm_le_iff_of_nonneg (norm_nonneg (fun i => (v i : ℂ)))).mpr
-    intro i
-    simpa using norm_le_pi_norm (fun i => (v i : ℂ)) i
+  simp [Pi.norm_def]
 
 
 namespace Matrix
@@ -426,26 +368,14 @@ private theorem interval_decay {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hlocal : ‖y u‖ ≤ exp (-(2 * b * u)) *
       (M * ‖y 0‖ + W / 2 * (exp (b * u) - 1)) := by
     simpa [B, NormedSpace.exp_zero] using hzu
-  have hexp : exp (b * u) * exp (-(2 * b * u)) = exp (-(b * u)) := by
-    rw [← exp_add]
-    congr 1
-    ring
   have hinv : exp (-(b * u)) * exp (b * u) = 1 := by
     rw [← exp_add]
     simp
-  have hsmall : exp (-(b * u)) ≤ 1 := exp_le_one_iff.mpr (by nlinarith [hu.1])
   have hineq : W ≤ M * ‖y 0‖ + W / 2 := by
-    calc
-      W ≤ exp (b * u) * (exp (-(2 * b * u)) *
-          (M * ‖y 0‖ + W / 2 * (exp (b * u) - 1))) :=
-        mul_le_mul_of_nonneg_left hlocal (le_of_lt (exp_pos _))
-      _ = exp (-(b * u)) * (M * ‖y 0‖) +
-          W / 2 * (1 - exp (-(b * u))) := by
-        rw [← mul_assoc, hexp]
-        nlinarith [hinv]
-      _ ≤ M * ‖y 0‖ + W / 2 := by
-        have hn : 0 ≤ M * ‖y 0‖ := by positivity
-        nlinarith [exp_pos (-(b * u))]
+    have h := mul_le_mul_of_nonneg_left hlocal (exp_pos (b * u)).le
+    rw [← mul_assoc, ← exp_add, show b * u + -(2 * b * u) = -(b * u) by ring] at h
+    have hn : 0 ≤ M * ‖y 0‖ := by positivity
+    nlinarith [exp_pos (-(b * u))]
   have hfinal : ‖y t‖ ≤ (2 * M * ‖y 0‖) / exp (b * t) :=
     (hbound t (Set.right_mem_Icc.mpr ht)).trans (by gcongr; linarith)
   simpa [div_eq_mul_inv, ← exp_neg, mul_assoc, mul_comm, mul_left_comm] using hfinal
@@ -512,16 +442,10 @@ theorem globalSolution_decay_of_hasFDerivAt {f : (ι → ℝ) → ι → ℝ}
       have hlu := hlocal u hu.1 (fun s hs =>
         (hprev ⟨hs.1, hs.2.le⟩).trans_lt (by linarith))
       have hexp : exp (-(b * u)) ≤ 1 := exp_le_one_iff.mpr (by nlinarith [hu.1])
-      have hlt : ‖y u‖ < r / 2 := by
-        have hle : 2 * M * exp (-(b * u)) * ‖y 0‖ ≤ 2 * M * ‖y 0‖ := by
-          calc
-            _ ≤ 2 * M * 1 * ‖y 0‖ := by gcongr
-            _ = _ := by ring
-        exact (hlu.trans hle).trans_lt hsmall
-      have hn : S ∈ 𝓝 u :=
-        ((hy u hu.1).continuousAt.norm.eventually (gt_mem_nhds hlt)).mono
-          (fun s hs => hs.le)
-      exact mem_nhdsWithin_of_mem_nhds hn
+      have hlt : ‖y u‖ < r / 2 := (hlu.trans (mul_le_mul_of_nonneg_right
+        (mul_le_of_le_one_right (by positivity) hexp) (norm_nonneg _))).trans_lt hsmall
+      exact mem_nhdsWithin_of_mem_nhds (((hy u hu.1).continuousAt.norm.eventually
+        (gt_mem_nhds hlt)).mono fun s hs => hs.le)
     exact hsub (Set.right_mem_Icc.mpr ht)
   intro t ht
   exact hlocal t ht (fun s hs => (hstay s hs.1).trans_lt (by linarith))
