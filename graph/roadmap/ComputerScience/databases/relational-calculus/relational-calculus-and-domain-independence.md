@@ -7,10 +7,6 @@ instance together with the constants of $\varphi$. A formula is domain independe
 instance is the same for every domain containing the active domain and the constants of $\varphi$.
 Safe-range formulas form a decidable syntactic class, and every safe-range query is domain independent.
 
-## Depends on
-
-- [Tuple](../relational-algebra/tuple.md)
-
 ## Sources
 
 - S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995 (authors' web edition), §5.3–5.4 and Theorem 5.4.6. <http://webdam.inria.fr/Alice/pdfs/all.pdf>
