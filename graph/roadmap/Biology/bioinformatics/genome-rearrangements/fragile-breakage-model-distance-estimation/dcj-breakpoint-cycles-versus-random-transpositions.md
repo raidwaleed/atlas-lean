@@ -2,17 +2,15 @@
 
 Use the mechanistic DCJ model of expected breakpoints after random DCJ operations: a genome is a perfect matching of $n$ adjacencies (observed, telomeric and fictional), evolving by uniformly random DCJs. The **breakpoint graph** of $G$ and $G_k$ is the union of their adjacencies, a disjoint union of alternating cycles; the **real** breakpoint graph uses the telomere correspondence inherited from the evolutionary process, and the **observed** one closes the paths of observed adjacencies with telomeric and fictional elements so as to maximize the number of cycles; the two cycle counts differ by $o(n)$.
 
-**Theorem.** Let $BCy_k$ be the number of cycles of the breakpoint graph between $G$ and $G_k$ obtained by $k$ random DCJs, and $Cy_k$ the number of cycles of a permutation of $n$ elements obtained from the identity by $k$ uniformly random transpositions. Then
+**Theorem.** Let $BCy_k$ be the number of cycles of the breakpoint graph between $G$ and $G_k$ obtained by $k$ random DCJs, and $Cy_k$ the number of cycles of a permutation of $n$ elements obtained from the identity by $k$ uniformly random transpositions. Then, for $k = O(n \log n)$,
 
 $$\mathbb E[BCy_k] = \mathbb E[Cy_k] + o(n),$$
 
-for the real and the observed breakpoint graph alike. More precisely, for the real breakpoint graph, $\mathbb E[BCy_k] \le \mathbb E[Cy_k] \le \mathbb E[BCy_k] + O(k/\sqrt n)$ for $k \ge \sqrt n$; the observed graph differs from it by $o(n)$ cycles (the coupling bound $BCy_k \le Cy_k$ fails for it: for $k = 1$, a DCJ exchanging the telomeres of two telomeric adjacencies changes no observed adjacency, so the observed graph keeps $n$ cycles while $Cy_1 = n - 1$). Only $k = O(n \log n)$ is informative before saturation, so the error is $o(n)$.
+for the real and the observed breakpoint graph alike. More precisely, for the real breakpoint graph, $\mathbb E[BCy_k] \le \mathbb E[Cy_k] \le \mathbb E[BCy_k] + O(k/\sqrt n)$ for $k \ge \sqrt n$; the observed graph differs from it by $o(n)$ cycles.
 
-**Corollary.** Let $Co_k$ be the number of connected components after adding $k$ uniformly random edges (parallel edges allowed) to $n$ isolated vertices. Berestycki and Durrett proved $\mathbb E[Cy_k] = \mathbb E[Co_k] + O(\sqrt n)$; combined with the theorem,
+## Remarks
 
-$$\mathbb E[BCy_k] = \mathbb E[Co_k] + o(n).$$
-
-So both the exact Eriksen–Hultman formula for $\mathbb E[Cy_k]$ and the expected component count $\mathbb E[Co_k]$ approximate the expected number of DCJ breakpoint-graph cycles within $o(n)$. The source proves no error bound for the computable tree-count series that Berestycki and Durrett use as a proxy for $\mathbb E[Co_k]$, nor for the DCJ distances obtained by inverting these expectations; those are compared only in simulations.
+The source's claims beyond the statement above. Only $k = O(n \log n)$ is informative before saturation, so the error is $o(n)$ (end of the proof of Theorem 2, section "A link with transpositions in the symmetric group"; Abstract). Berestycki and Durrett proved $\mathbb E[Cy_k] = \mathbb E[Co_k] + O(\sqrt n)$, where $Co_k$ is the number of connected components after adding $k$ uniformly random edges (parallel edges allowed) to $n$ isolated vertices (the source's Theorem 3, credited to them); combined with the theorem, $\mathbb E[BCy_k] = \mathbb E[Co_k] + o(n)$ (the source's Corollary, section "A link with random graphs"). So both the exact Eriksen–Hultman formula for $\mathbb E[Cy_k]$ and the expected component count $\mathbb E[Co_k]$ approximate the expected number of DCJ breakpoint-graph cycles within $o(n)$. The source proves no error bound for the computable tree-count series that Berestycki and Durrett use as a proxy for $\mathbb E[Co_k]$, nor for the DCJ distances obtained by inverting these expectations; those are compared only in simulations.
 
 ## Depends on
 
