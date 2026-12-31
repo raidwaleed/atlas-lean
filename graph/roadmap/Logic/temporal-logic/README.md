@@ -34,3 +34,5 @@ Mathematics Subject Classification (MSC2020): 03B44.
 - [Syntax of CSL with disjoint time windows](csl-absolute-time-syntax.md)
 - [Absolute-time satisfaction for CSL](csl-absolute-time-satisfaction.md)
 - [Exact threshold comparison for algebraic exponential sums](csl-exponential-threshold-comparison.md)
+- [Temporal logic: core results](temporal-logic-core-results.md)
+- [The minimal tense logic is sound and complete for all Kripke frames](minimal-tense-logic-completeness.md)

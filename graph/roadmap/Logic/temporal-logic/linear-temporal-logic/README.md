@@ -26,6 +26,7 @@
 - [Satisfaction of an atom at a position](satisfies-at-atom.md)
 - [Relabelling the letters of an ω-word](satisfies-map.md)
 - [Membership in the language of a formula](mem-language.md)
+- [Soundness and completeness of an axiom system for linear temporal logic with next and until](completeness-of-an-axiom-system-for-ltl.md)
 
 ## Token encoding
 
