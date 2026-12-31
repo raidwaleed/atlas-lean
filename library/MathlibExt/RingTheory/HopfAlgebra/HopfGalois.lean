@@ -35,7 +35,6 @@ module
 public import MathlibExt.RingTheory.HopfAlgebra.HopfKer
 public import MathlibExt.RingTheory.HopfAlgebra.LeftIntegral
 public import Mathlib.Algebra.Module.Projective
-import Mathlib.RingTheory.Coalgebra.CoassocSimps
 
 /-!
 # Surjections onto finite free Hopf algebras are Hopf-Galois
@@ -61,46 +60,25 @@ section Surjective
 variable {R : Type u} [CommRing R] {A : Type v} [CommRing A] [HopfAlgebra R A]
   {B : Type w} [CommRing B] [Bialgebra R B] (π : A →ₐc[R] B)
 
+/-- For a map `π : A → B` from a commutative Hopf algebra to a commutative bialgebra over a
+commutative ring `R`, the canonical algebra map sends `∑ S(a₁) ⊗ a₂` to `1 ⊗ π a'`, where
+`Δ a' = ∑ a₁ ⊗ a₂` and `S` is the antipode of `A`. -/
 private theorem canAlgHom_antipode_comul (a' : A) :
     canAlgHom π ((HopfAlgebra.antipode R).rTensor A (Coalgebra.comul a'))
       = (1 : A) ⊗ₜ[R] π a' := by
-  set Φ : (A ⊗[R] A) ⊗[R] A →ₗ[R] A ⊗[R] B :=
-    (π : A →ₐ[R] B).toLinearMap.lTensor A ∘ₗ
-      (LinearMap.mul' R A).rTensor A ∘ₗ
-      ((HopfAlgebra.antipode R (A := A)).rTensor A).rTensor A with hΦ
-  have step1 : (canAlgHom π : A ⊗[R] A →ₐ[R] A ⊗[R] B).toLinearMap
-        ∘ₗ (HopfAlgebra.antipode R (A := A)).rTensor A
-      = Φ ∘ₗ (TensorProduct.assoc R A A A).symm.toLinearMap
-          ∘ₗ (Coalgebra.comul (R := R) (A := A)).lTensor A :=
+  let Φ : (A ⊗[R] A) ⊗[R] A →ₗ[R] A ⊗[R] B := TensorProduct.map
+    (LinearMap.mul' R A ∘ₗ (HopfAlgebra.antipode R).rTensor A) (π : A →ₐ[R] B).toLinearMap
+  have h : (canAlgHom π).toLinearMap ∘ₗ (HopfAlgebra.antipode R).rTensor A
+      = Φ ∘ₗ (TensorProduct.assoc R A A A).symm.toLinearMap ∘ₗ Coalgebra.comul.lTensor A :=
     TensorProduct.ext' fun u v => by
-      have inner : ∀ z : A ⊗[R] A,
-          ((HopfAlgebra.antipode R u : A) ⊗ₜ[R] (1 : B)) *
-              (Algebra.TensorProduct.map (AlgHom.id R A) (π : A →ₐ[R] B)) z
-            = Φ ((TensorProduct.assoc R A A A).symm (u ⊗ₜ[R] z)) := fun z => by
-        induction z with
-        | add x y hx hy =>
-            simp only [map_add, mul_add, TensorProduct.tmul_add] at *; rw [hx, hy]
-        | tmul x y =>
-            simp only [hΦ, Algebra.TensorProduct.map_tmul, AlgHom.coe_id, id_eq,
-              Algebra.TensorProduct.tmul_mul_tmul, one_mul, TensorProduct.assoc_symm_tmul,
-              LinearMap.coe_comp, Function.comp_apply, LinearMap.rTensor_tmul,
-              LinearMap.lTensor_tmul, LinearMap.mul'_apply, AlgHom.toLinearMap_apply]
-      simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.rTensor_tmul,
-        LinearMap.lTensor_tmul, AlgHom.toLinearMap_apply, LinearEquiv.coe_coe,
-        canAlgHom_tmul, HopfAlgebra.coaction, AlgHom.comp_apply]
-      exact inner _
-  have step2 : canAlgHom π ((HopfAlgebra.antipode R).rTensor A (Coalgebra.comul a'))
-      = Φ ((Coalgebra.comul (R := R) (A := A)).rTensor A (Coalgebra.comul a')) := by
-    have h := LinearMap.congr_fun step1 (Coalgebra.comul (R := R) a')
-    have hco := LinearMap.congr_fun (Coalgebra.coassoc (R := R) (A := A)) a'
-    simp only [LinearMap.coe_comp, Function.comp_apply, AlgHom.toLinearMap_apply,
-      LinearEquiv.coe_coe] at h hco
-    rw [h, ← hco, LinearEquiv.symm_apply_apply]
-  rw [step2, hΦ, LinearMap.comp_apply, LinearMap.comp_apply,
-    ← LinearMap.rTensor_comp_apply, ← LinearMap.rTensor_comp_apply, LinearMap.comp_assoc,
-    HopfAlgebra.mul_antipode_rTensor_comul (R := R) (A := A),
-    LinearMap.rTensor_comp_apply, Coalgebra.rTensor_counit_comul,
-    LinearMap.rTensor_tmul, LinearMap.lTensor_tmul]
+      simp [Φ, coaction_apply, ← (ℛ R v).eq, TensorProduct.tmul_sum, Finset.mul_sum]
+  have h' := LinearMap.congr_fun h (Coalgebra.comul a')
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, ← Coalgebra.coassoc_apply,
+    LinearEquiv.symm_apply_apply] at h'
+  refine h'.trans ?_
+  rw [← LinearMap.comp_apply, LinearMap.map_comp_rTensor, LinearMap.comp_assoc,
+    HopfAlgebra.mul_antipode_rTensor_comul, ← LinearMap.map_comp_rTensor, LinearMap.comp_apply,
+    Coalgebra.rTensor_counit_comul]
   simp
 
 /-- **The canonical map of a surjection is surjective.** Let `R` be a commutative ring, `A` a
@@ -130,223 +108,68 @@ variable {R : Type u} [CommRing R] {A : Type v} [CommRing A] [HopfAlgebra R A]
 variable {B : Type w} [CommRing B] [HopfAlgebra R B]
 variable (π : A →ₐc[R] B)
 
-private noncomputable def G (φ : Module.Dual R B) : A ⊗[R] B →ₗ[R] A :=
-  (TensorProduct.rid R A).toLinearMap ∘ₗ φ.lTensor A
+/-- For a linear form `φ` on `B`, the `A`-linear map `A ⊗[R] B → A`, `a ⊗ b ↦ φ b • a`. -/
+private noncomputable def G (φ : Module.Dual R B) : A ⊗[R] B →ₗ[A] A :=
+  (TensorProduct.AlgebraTensorModule.rid R A A).toLinearMap ∘ₗ φ.baseChange A
 
+/-- For a linear form `φ` on `B`, the map `G φ` sends `x ⊗ b` to `φ b • x`. -/
 @[local simp] private theorem G_tmul (φ : Module.Dual R B) (x : A) (b : B) :
-    G (A := A) φ (x ⊗ₜ[R] b) = φ b • x := by
+    G φ (x ⊗ₜ[R] b) = φ b • x := by
   simp [G]
 
+/-- For a linear form `φ` on `B`, the map `G φ` sends `(c ⊗ 1) * w` to `c * G φ w`. -/
 private theorem G_includeLeft_mul (φ : Module.Dual R B) (c : A) (w : A ⊗[R] B) :
-    G φ ((c ⊗ₜ[R] (1 : B)) * w) = c * G φ w := by
-  induction w with
-  | add x y hx hy => rw [mul_add, map_add, map_add, hx, hy, mul_add]
-  | tmul x b => rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul, G_tmul, G_tmul, mul_smul_comm]
+    G φ ((c ⊗ₜ[R] (1 : B)) * w) = c * G φ w :=
+  (congrArg (G φ) (Algebra.smul_def c w).symm).trans (map_smul _ c w)
 
-private noncomputable def T (φ : Module.Dual R B) : A →ₗ[R] A := G φ ∘ₗ (coaction π).toLinearMap
-
-private theorem T_apply (φ : Module.Dual R B) (a : A) : T π φ a = G φ (coaction π a) := rfl
-
-private theorem T_repr (φ : Module.Dual R B) {a : A} {ι : Type*} (𝓡 : Coalgebra.Repr R a ι) :
-    T π φ a = ∑ i ∈ 𝓡.index, φ (π (𝓡.right i)) • 𝓡.left i := by
-  rw [T_apply, HopfKerHopf.coaction_repr π 𝓡, map_sum]
-  simp
-
-private theorem T_mul_of_mem (φ : Module.Dual R B) {s : A} (hs : s ∈ hopfKer π) (a : A) :
-    T π φ (s * a) = s * T π φ a := by
-  rw [T_apply, T_apply, map_mul, coaction_eq_of_mem π hs, G_includeLeft_mul]
-
-private theorem T_mem_hopfKer (φ : Module.Dual R B)
-    (hφ : ∀ b : B, (TensorProduct.rid R B) (φ.lTensor B (Coalgebra.comul b)) = φ b •
-        (1 : B)) (a : A) :
-    T π φ a ∈ hopfKer π := by
+/-- Let `π : A → B` be a map of commutative Hopf algebras over a commutative ring `R` and `φ` a
+linear form on `B` with `(id ⊗ φ) (Δ b) = φ b • 1` for every `b : B`. Then `(id ⊗ φ)` of the
+coaction of any `a : A` lies in the Hopf kernel of `π`. -/
+private theorem G_coaction_mem_hopfKer (φ : Module.Dual R B)
+    (hφ : ∀ b : B, TensorProduct.rid R B (φ.lTensor B (Coalgebra.comul b)) = φ b • (1 : B))
+    (a : A) : G φ (coaction π a) ∈ hopfKer π := by
   rw [mem_hopfKer_iff]
   set 𝓡 := ℛ R a
-  let a₁ : (i : _) → Coalgebra.Repr R (𝓡.left i) (_ × _) := fun i => ℛ R (𝓡.left i)
-  let a₂ : (i : _) → Coalgebra.Repr R (𝓡.right i) (_ × _) := fun i => ℛ R (𝓡.right i)
-  let ψ : A ⊗[R] A →ₗ[R] B := (TensorProduct.rid R B).toLinearMap
-    ∘ₗ TensorProduct.map (π : A →ₐc[R] B).toLinearMap (φ ∘ₗ (π : A →ₐc[R] B).toLinearMap)
-  have hψ : ∀ y z : A, ψ (y ⊗ₜ[R] z) = φ (π z) • π y := by intro y z; simp [ψ]; rfl
-  have key := congr((ψ.lTensor A) $(sum_tmul_tmul_eq 𝓡 a₁ a₂))
-  simp only [map_sum, LinearMap.lTensor_tmul, hψ] at key
-  have lhs : coaction π (T π φ a)
-      = ∑ i ∈ 𝓡.index, ∑ k ∈ (a₁ i).index,
-          (a₁ i).left k ⊗ₜ[R] (φ (π (𝓡.right i)) • π ((a₁ i).right k)) := by
-    rw [T_repr π φ 𝓡, map_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [map_smul, HopfKerHopf.coaction_repr π (a₁ i), Finset.smul_sum]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [TensorProduct.tmul_smul]
-  have rhs : ∀ i ∈ 𝓡.index, ∑ k ∈ (a₂ i).index,
-        𝓡.left i ⊗ₜ[R] (φ (π ((a₂ i).right k)) • π ((a₂ i).left k))
-      = (φ (π (𝓡.right i)) • 𝓡.left i) ⊗ₜ[R] (1 : B) := by
-    intro i _
-    rw [← TensorProduct.tmul_sum, TensorProduct.smul_tmul]
-    congr 1
-    rw [← hφ (π (𝓡.right i)), ← CoalgHomClass.map_comp_comul_apply, ← (a₂ i).eq]
-    simp only [map_sum, TensorProduct.map_tmul, LinearMap.lTensor_tmul, TensorProduct.rid_tmul]
-    rfl
-  rw [lhs, key, Finset.sum_congr rfl rhs, T_repr π φ 𝓡, TensorProduct.sum_tmul]
+  let ψ : A ⊗[R] A →ₗ[R] B := (TensorProduct.rid R B).toLinearMap ∘ₗ φ.lTensor B ∘ₗ
+    TensorProduct.map (π : A →ₗc[R] B).toLinearMap (π : A →ₗc[R] B).toLinearMap
+  have hψ (y z : A) : ψ (y ⊗ₜ[R] z) = φ (π z) • π y := by simp [ψ]
+  have hc (c : A) : ∑ i ∈ (ℛ R c).index, φ (π ((ℛ R c).right i)) • π ((ℛ R c).left i)
+      = φ (π c) • 1 := by
+    rw [← hφ, ← CoalgHomClass.map_comp_comul_apply, ← (ℛ R c).eq]
+    simp
+  have key := congr(ψ.lTensor A
+    $(sum_tmul_tmul_eq 𝓡 (fun i => ℛ R (𝓡.left i)) (fun i => ℛ R (𝓡.right i))))
+  simp only [map_sum, LinearMap.lTensor_tmul, hψ, ← TensorProduct.tmul_sum, hc] at key
+  simpa [HopfKerHopf.coaction_repr π 𝓡, HopfKerHopf.coaction_repr π (ℛ R (𝓡.left _)),
+    Finset.smul_sum, TensorProduct.sum_tmul, TensorProduct.smul_tmul'] using key
 
-section DualBasis
-
-variable [Module.Finite R B] [Module.Free R B] (hπ : Function.Surjective π)
-
-private noncomputable def nΛ :
-    ℕ := (HopfAlgebra.exists_leftIntegral_sum_apply_mul_eq_counit (R := R) (B := B)).choose
-private noncomputable def Λ : Fin (nΛ (R := R) (B := B)) → Module.Dual R B :=
-  (HopfAlgebra.exists_leftIntegral_sum_apply_mul_eq_counit (R := R) (B := B)).choose_spec.choose
-private noncomputable def uΛ : Fin (nΛ (R := R) (B := B)) → B :=
-  (HopfAlgebra.exists_leftIntegral_sum_apply_mul_eq_counit (R := R)
-      (B := B)).choose_spec.choose_spec.choose
-private theorem Λ_integral (j : Fin (nΛ (R := R) (B := B))) (b : B) :
-    (TensorProduct.rid R B) ((Λ j).lTensor B (Coalgebra.comul b)) = (Λ (R := R) j b) • (1 : B) :=
-  (HopfAlgebra.exists_leftIntegral_sum_apply_mul_eq_counit (R := R)
-      (B := B)).choose_spec.choose_spec.choose_spec.1 j b
-private theorem Λ_frob (b : B) : ∑ j, Λ (R := R) j (uΛ j * b) = Coalgebra.counit b :=
-  (HopfAlgebra.exists_leftIntegral_sum_apply_mul_eq_counit (R := R)
-      (B := B)).choose_spec.choose_spec.choose_spec.2 b
-
-include hπ in
-private theorem exists_w (j : Fin (nΛ (R := R) (B := B))) : ∃ w :
-    A ⊗[R] A, canMap π w = (1 : A) ⊗ₜ[R] uΛ j :=
-  HopfAlgebra.canMap_surjective_of_surjective π hπ _
-
-private noncomputable def sw (j : Fin (nΛ (R := R) (B := B))) : Finset (A × A) :=
-  (TensorProduct.exists_finset (exists_w π hπ j).choose).choose
-
-private theorem canMap_sw (j : Fin (nΛ (R := R) (B := B))) :
-    canMap π (∑ p ∈ sw π hπ j, p.1 ⊗ₜ[R] p.2) = (1 : A) ⊗ₜ[R] uΛ j := by
-  change canMap π (∑ p ∈ (TensorProduct.exists_finset (exists_w π hπ j).choose).choose,
-      p.1 ⊗ₜ[R] p.2) = _
-  rw [← (TensorProduct.exists_finset (exists_w π hπ j).choose).choose_spec]
-  exact (exists_w π hπ j).choose_spec
-
-private theorem T_Λ_mem (j : Fin (nΛ (R := R) (B := B))) (a : A) : T π (Λ j) a ∈ hopfKer π :=
-  T_mem_hopfKer π (Λ j) (Λ_integral j) a
-
-private theorem sum_sw (j : Fin (nΛ (R := R) (B := B))) (a : A) :
-    ∑ p ∈ sw π hπ j, p.1 * T π (Λ j) (p.2 * a) = G (Λ j) (((1 : A) ⊗ₜ[R] uΛ j) * coaction π a) := by
-  have : ∀ p ∈ sw π hπ j, p.1 * T π (Λ j) (p.2 * a) = G (Λ j) (canMap π (p.1 ⊗ₜ[R] p.2)
-      * coaction π a) := by
-    intro p _
-    rw [canMap_tmul, mul_assoc, G_includeLeft_mul, T_apply, _root_.map_mul (coaction π)]
-  rw [Finset.sum_congr rfl this, ← canMap_sw π hπ j, map_sum, Finset.sum_mul, map_sum]
-
-private theorem dualBasis (a : A) : ∑ j, ∑ p ∈ sw π hπ j, p.1 * T π (Λ j) (p.2 * a) = a := by
-  simp_rw [sum_sw π hπ]
-  set 𝓡 := ℛ R a
-  have h1 : ∀ j, G (Λ (R := R) j) (((1 : A) ⊗ₜ[R] uΛ j) * coaction π a)
-      = ∑ i ∈ 𝓡.index, Λ (R := R) j (uΛ j * π (𝓡.right i)) • 𝓡.left i := by
-    intro j
-    rw [HopfKerHopf.coaction_repr π 𝓡, Finset.mul_sum, map_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul, G_tmul]
-  simp_rw [h1]
+/-- **Dual basis over the Hopf kernel.** Let `π : A → B` be a surjective map of commutative Hopf
+algebras over a commutative ring `R`, with `B` finite and free over `R`. There are finitely many
+`x i`, `y i` in `A` and linear forms `φ i` on `B` such that `(id ⊗ φ i)` of every coaction lies
+in the Hopf kernel of `π`, and every `a : A` is the sum of the products of `x i` with
+`(id ⊗ φ i)` of the coaction of `y i * a`. -/
+private theorem exists_dualBasis [Module.Finite R B] [Module.Free R B]
+    (hπ : Function.Surjective π) :
+    ∃ (ι : Type v) (_ : Fintype ι) (x y : ι → A) (φ : ι → Module.Dual R B),
+      (∀ i a, G (φ i) (coaction π a) ∈ hopfKer π) ∧
+        ∀ a, ∑ i, x i * G (φ i) (coaction π (y i * a)) = a := by
+  obtain ⟨n, Λ, u, hΛ, hu⟩ := exists_leftIntegral_sum_apply_mul_eq_counit (R := R) (B := B)
+  choose w hw using fun j => canMap_surjective_of_surjective π hπ (1 ⊗ₜ[R] u j)
+  choose S hS using fun j => TensorProduct.exists_finset (w j)
+  refine ⟨Σ j, S j, inferInstance, fun k => k.2.1.1, fun k => k.2.1.2, fun k => Λ k.1,
+    fun k => G_coaction_mem_hopfKer π _ (hΛ k.1), fun a => ?_⟩
+  have h (j) : ∑ p : S j, p.1.1 * G (Λ j) (coaction π (p.1.2 * a))
+      = ∑ i ∈ (ℛ R a).index, Λ j (u j * π ((ℛ R a).right i)) • (ℛ R a).left i := by
+    simp_rw [← G_includeLeft_mul, map_mul, ← mul_assoc, ← canMap_tmul]
+    rw [← map_sum, ← Finset.sum_mul, ← map_sum,
+      Finset.sum_coe_sort (S j) fun p => p.1 ⊗ₜ[R] p.2, ← hS, hw,
+      HopfKerHopf.coaction_repr π (ℛ R a), Finset.mul_sum, map_sum]
+    simp
+  simp_rw [Fintype.sum_sigma, h]
   rw [Finset.sum_comm]
-  simp_rw [← Finset.sum_smul, Λ_frob, CoalgHomClass.counit_comp_apply]
+  simp_rw [← Finset.sum_smul, hu, CoalgHomClass.counit_comp_apply]
   simpa only [map_sum, TensorProduct.rid_tmul, one_smul] using
-    congr(TensorProduct.rid R A $(sum_tmul_counit_eq (R := R) 𝓡))
-
-end DualBasis
-
-
-
-section Galois
-
-variable {R : Type u} [CommRing R] {A : Type v} [CommRing A] [HopfAlgebra R A]
-variable {B : Type w} [CommRing B] [HopfAlgebra R B] [Module.Finite R B] [Module.Free R B]
-variable (π : A →ₐc[R] B) (hπ : Function.Surjective π)
-
-private noncomputable def Θ : A ⊗[R] B →ₗ[R] A ⊗[R] A :=
-  ∑ j, ∑ p ∈ sw π hπ j, (TensorProduct.mk R A A).flip p.1 ∘ₗ G (Λ
-      j) ∘ₗ LinearMap.mulLeft R (coaction π p.2)
-
-private theorem Θ_canMap_tmul (x y : A) :
-    Θ π hπ (canMap π (x ⊗ₜ[R] y)) = ∑ j, ∑ p ∈ sw π hπ j, (x * T π (Λ j) (p.2 * y)) ⊗ₜ[R] p.1 := by
-  simp only [Θ, LinearMap.sum_apply, LinearMap.coe_comp, Function.comp_apply,
-      LinearMap.mulLeft_apply,
-    LinearMap.flip_apply, TensorProduct.mk_apply]
-  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun p _ => ?_
-  congr 1
-  rw [canMap_tmul, mul_left_comm, G_includeLeft_mul, T_apply, _root_.map_mul (coaction π)]
-
-private theorem Θ_canMap_sub_mem (z : A ⊗[R] A) :
-    Θ π hπ (canMap π z) - z ∈ Submodule.span R (balancingRelations π) := by
-  induction z with
-  | add x y hx hy =>
-      have : Θ π hπ (canMap π (x + y)) - (x + y)
-          = (Θ π hπ (canMap π x) - x) + (Θ π hπ (canMap π y) - y) := by
-        rw [map_add, map_add]; abel
-      rw [this]; exact Submodule.add_mem _ hx hy
-  | tmul x y =>
-      have hxy : x ⊗ₜ[R] y = ∑ j, ∑ p ∈ sw π hπ j, x ⊗ₜ[R] (p.1 * T π (Λ j) (p.2 * y)) := by
-        conv_lhs => rw [← dualBasis π hπ y]
-        simp only [TensorProduct.tmul_sum]
-      rw [Θ_canMap_tmul, hxy, ← Finset.sum_sub_distrib]
-      refine Submodule.sum_mem _ fun j _ => ?_
-      rw [← Finset.sum_sub_distrib]
-      refine Submodule.sum_mem _ fun p _ => ?_
-      refine Submodule.subset_span ⟨x, T π (Λ j) (p.2 * y), p.1, T_Λ_mem π j (p.2 * y), ?_⟩
-      rw [mul_comm p.1]
-
-include hπ in
-private theorem isHopfGalois : IsHopfGalois π := by
-  refine ⟨HopfAlgebra.canMap_surjective_of_surjective π hπ, fun z hz => ?_⟩
-  have h := Θ_canMap_sub_mem π hπ z
-  rw [hz, map_zero, zero_sub] at h
-  simpa using Submodule.neg_mem _ h
-
-
-
-end Galois
-
-section Projective
-
-variable {R : Type u} [CommRing R] {A : Type v} [CommRing A] [HopfAlgebra R A]
-variable {B : Type w} [CommRing B] [HopfAlgebra R B] [Module.Finite R B] [Module.Free R B]
-variable (π : A →ₐc[R] B) (hπ : Function.Surjective π)
-
-private abbrev K : Type v := Σ j : Fin (nΛ (R := R) (B := B)), ↥(sw π hπ j)
-
-private noncomputable def tK (k : K π hπ) : A →ₗ[↥(hopfKer π)] ↥(hopfKer π) where
-  toFun a := ⟨T π (Λ k.1) (k.2.1.2 * a), T_Λ_mem π k.1 _⟩
-  map_add' a a' := by ext; simp [mul_add, map_add]
-  map_smul' s a := by
-    ext
-    simp only [Subalgebra.smul_def, smul_eq_mul, RingHom.id_apply, Subalgebra.coe_mul]
-    rw [mul_left_comm, T_mul_of_mem π (Λ k.1) s.2]
-
-@[local simp] private theorem tK_apply_coe (k : K π hπ) (a : A) :
-    (tK π hπ k a : A) = T π (Λ k.1) (k.2.1.2 * a) := rfl
-
-private noncomputable def coordK : A →ₗ[↥(hopfKer π)] (K π hπ → ↥(hopfKer π)) :=
-  LinearMap.pi (tK π hπ)
-
-private noncomputable def recombK : (K π hπ → ↥(hopfKer π)) →ₗ[↥(hopfKer π)] A :=
-  ∑ k : K π hπ, (LinearMap.proj k :
-      (K π hπ → ↥(hopfKer π)) →ₗ[↥(hopfKer π)] ↥(hopfKer π)).smulRight (k.2.1.1 : A)
-
-private theorem recombK_coordK : (recombK π hπ).comp (coordK π hπ) = LinearMap.id := by
-  ext a
-  simp only [recombK, coordK, LinearMap.coe_comp, Function.comp_apply, LinearMap.sum_apply,
-    LinearMap.smulRight_apply, LinearMap.proj_apply, LinearMap.pi_apply, LinearMap.id_apply,
-    Subalgebra.smul_def, tK_apply_coe, smul_eq_mul]
-  rw [Fintype.sum_sigma]
-  conv_rhs => rw [← dualBasis π hπ a]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [← Finset.sum_coe_sort (sw π hπ j)]
-  refine Finset.sum_congr rfl fun p _ => ?_
-  rw [mul_comm]
-
-include hπ in
-private theorem finite_projective :
-    Module.Finite ↥(hopfKer π) A ∧ Module.Projective ↥(hopfKer π) A :=
-  ⟨Module.Finite.of_surjective (recombK π hπ)
-      (fun a => ⟨coordK π hπ a, congr($(recombK_coordK π hπ) a)⟩),
-    Module.Projective.of_split (coordK π hπ) (recombK π hπ) (recombK_coordK π hπ)⟩
-
-end Projective
+    congr(TensorProduct.rid R A $(sum_tmul_counit_eq (R := R) (ℛ R a)))
 
 end HopfAlgebra.HopfGaloisAux
 
@@ -363,8 +186,22 @@ Every surjective bialgebra map `π : A →ₐc[R] B` is Hopf–Galois (`HopfAlge
 canonical map is surjective and its kernel is spanned by the balancing relations over the Hopf
 kernel of `π`. -/
 theorem isHopfGalois_of_surjective (π : A →ₐc[R] B) (hπ : Function.Surjective π) :
-    IsHopfGalois π :=
-  isHopfGalois π hπ
+    IsHopfGalois π := by
+  obtain ⟨ι, _, x, y, φ, hφ, hb⟩ := exists_dualBasis π hπ
+  let Θ : A ⊗[R] B →ₗ[R] A ⊗[R] A := ∑ i, (TensorProduct.mk R A A).flip (x i) ∘ₗ
+    (G (φ i)).restrictScalars R ∘ₗ LinearMap.mulLeft R (coaction π (y i))
+  have hΘ (z : A ⊗[R] A) : Θ (canMap π z) - z ∈ Submodule.span R (balancingRelations π) := by
+    induction z with
+    | add z w hz hw => simpa only [map_add, add_sub_add_comm] using add_mem hz hw
+    | tmul a b =>
+      nth_rw 2 [← hb b]
+      simp only [Θ, LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.mulLeft_apply,
+        LinearMap.restrictScalars_apply, LinearMap.flip_apply, TensorProduct.mk_apply, canMap_tmul,
+        mul_left_comm (coaction π _), ← map_mul, G_includeLeft_mul, TensorProduct.tmul_sum,
+        ← Finset.sum_sub_distrib]
+      exact sum_mem fun i _ => Submodule.subset_span ⟨a, _, x i, hφ i _, by rw [mul_comm (x i)]⟩
+  refine ⟨canMap_surjective_of_surjective π hπ, fun z hz => ?_⟩
+  simpa [hz] using hΘ z
 
 /-- **Finite projectivity over the Hopf kernel.** Let `R` be a commutative ring, and `A`, `B`
 commutative Hopf algebras over `R` with `B` finite and free as an `R`-module. For a surjective
@@ -372,7 +209,19 @@ bialgebra map `π : A →ₐc[R] B`, `A` is a finite projective module over the 
 `HopfAlgebra.hopfKer π`. -/
 theorem finite_projective_hopfKer_of_surjective (π : A →ₐc[R] B)
     (hπ : Function.Surjective π) :
-    Module.Finite ↥(hopfKer π) A ∧ Module.Projective ↥(hopfKer π) A :=
-  finite_projective π hπ
+    Module.Finite ↥(hopfKer π) A ∧ Module.Projective ↥(hopfKer π) A := by
+  obtain ⟨ι, _, x, y, φ, hφ, hb⟩ := exists_dualBasis π hπ
+  let c : A →ₗ[hopfKer π] ι → hopfKer π := LinearMap.pi fun i =>
+    { toFun a := ⟨G (φ i) (coaction π (y i * a)), hφ i _⟩
+      map_add' a b := by ext; simp [mul_add]
+      map_smul' s a := by
+        ext
+        simp [Subalgebra.smul_def, mul_left_comm (y i), coaction_eq_of_mem π s.2,
+          G_includeLeft_mul] }
+  have hc : Fintype.linearCombination (hopfKer π) x ∘ₗ c = LinearMap.id := by
+    ext a
+    simpa [Fintype.linearCombination_apply, c, Subalgebra.smul_def, mul_comm] using hb a
+  exact ⟨.of_surjective (Fintype.linearCombination _ x) fun a => ⟨_, LinearMap.congr_fun hc a⟩,
+    .of_split c _ hc⟩
 
 end HopfAlgebra
