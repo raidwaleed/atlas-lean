@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/uniform-convergence/pointwise-convergent-subsequence-on-a-countable-set.md"}], "id": "af_5fafbe4f768d8280238d0e77", "object": [{"location": {"declaration": "MathlibExt.ArzelaAscoliSequences.exists_subseq_tendsto_of_countable"}}]}

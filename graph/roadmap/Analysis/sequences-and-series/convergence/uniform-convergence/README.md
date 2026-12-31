@@ -14,3 +14,6 @@ Mathematics Subject Classification (MSC2020): 40A30.
 - [Translated peaks: equicontinuity without uniform convergence](translated-peaks/README.md)
 - [Criteria for uniform convergence on intervals](uniform-convergence-criteria/README.md)
 - [Uniform convergence through the extended supremum norm](uniform-norm-convergence/README.md)
+- [A sequence of maps between metric spaces converges continuously if and only if it converges uniformly on compact sets to a continuous limit](continuous-convergence-on-metric-spaces.md)
+- [Double limit theorem for uniformly convergent sequences of maps into a complete metric space](double-limit-theorem-for-uniform-convergence.md)
+- [A pointwise bounded sequence of functions from a countable set to a normed abelian group with compact closed balls has a pointwise convergent subsequence](pointwise-convergent-subsequence-on-a-countable-set.md)
