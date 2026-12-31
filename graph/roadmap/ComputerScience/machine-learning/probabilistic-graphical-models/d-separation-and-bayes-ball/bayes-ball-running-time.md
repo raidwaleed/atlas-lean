@@ -23,6 +23,8 @@ with worst-case bound $O(\lvert V\rvert + \lvert E\rvert)$.
 - [Bayes-ball with top and bottom marks](bayes-ball-marking.md)
 - [Directed adjacency graph](../../../graph-algorithms/traversal-and-connectivity/adjacency-list/directed-adjacency.md)
 - [Incoming and outgoing lists for graph searches](incoming-and-outgoing-lists.md)
+- [Word layout of incoming and outgoing lists](two-list-word-layout.md)
+- [Unit costs for two-list graph access](two-list-access-cost.md)
 
 ## Sources
 

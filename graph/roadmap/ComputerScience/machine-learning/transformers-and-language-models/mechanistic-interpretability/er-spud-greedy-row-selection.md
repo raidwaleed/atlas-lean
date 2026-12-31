@@ -1,14 +1,23 @@
 # Greedy selection of independent ER-SpUD candidates
 
-Let $p$ and $n$ be positive integers with $n\le p$, and let $S$ be a finite subset of $\mathbb R^p$ whose real linear span has dimension at least $n$. Fix a strict total order $\prec$ on $S$ for breaking ties. Initialize the remaining set to $S$ and the selected list to the empty list. While the list has fewer than $n$ vectors, remove the $\prec$-least vector among the remaining vectors with the fewest nonzero coordinates. Append the removed vector if it is outside the real linear span of the current list, taking the span of the empty list to be $\{0\}$. The greedy row-selection output for this order is the list of $n$ vectors in the order in which they were appended. The remaining set cannot be exhausted before the list reaches length $n$: every removed vector lies in the span of the current list, so exhaustion would make that list span $S$.
+Let $p,n$ be nonnegative integers and $S$ a finite set of vectors in $\mathbb R^p$ with a
+fixed strict total order $\prec$ for breaking ties. List each element of $S$ once in nondecreasing
+order of the number of nonzero coordinates, sorting each tied group by $\prec$.
 
-## Depends on
+Start with the empty list of selected rows. Visit the candidates in the order just specified.
+Append a candidate when the list has length less than $n$ and the candidate lies outside the
+real linear span of the rows already selected; otherwise leave the list unchanged. The empty
+list spans $\{0\}$. Return the list in append order after the scan, without imposing a rank
+condition on $S$.
 
-None.
+See [Size and independence of the ER-SpUD output under a rank bound](er-spud-output-under-a-rank-bound.md)
+for the guarantee when the candidates span enough dimensions.
 
-## Proof depends on
+## Remarks
 
-None.
+With $n=0$ no row is appended. With $S=\varnothing$ there is nothing to scan, and for $p=0$
+the only possible candidate is the zero vector, which is already in the initial span.
+These observations are not part of the definition.
 
 ## Sources
 

@@ -1,31 +1,47 @@
 # Point-goal RRT* with the repaired radius
 
-Let $d\ge 2$ be an integer, $F\subseteq[0,1]^d$ a measurable free set of positive Lebesgue measure, and $s,t\in F$ the start and target. Fix a steering limit $\eta>0$ and a radius coefficient $\gamma\ge 0$. Use Euclidean distance and natural logarithms. For a tree with $m\ge 1$ vertices the search radius is
+Fix an integer $d\ge 2$, a Borel free set $F\subseteq [0,1]^d$ of positive Lebesgue measure,
+a start $s\in F$, a target $t\in F$, a steering limit $\eta>0$ and a coefficient $\gamma\ge 0$.
+Use Euclidean distance. Given any sequence $q_0,q_1,\ldots$ in $\mathbb R^d$ and an integer $n\ge 0$,
+a state $T$ is called an output of the run when there is a sequence of states $(T_i)_{i\ge 0}$
+with the specified initial state, $T_n=T$, and each $T_{i+1}$ obtained from $T_i$ by the
+following update with sample $q_i$ for $0\le i < n$.
+
+A state records a nonnegative integer vertex count $m$ and two tables indexed by nonnegative
+integers: positions $p_v\in\mathbb R^d$ and nonnegative integer parent indices $a_v$. The vertices have indices $0,\ldots,m-1$, with $0$ the root in a run. Initially $m=1$, with
+$p_v=s$ and $a_v=0$ at every index. To compute $C(v)$, start at $v$ and follow parent indices
+until reaching $0$ or taking $m$ steps, whichever comes first. Sum the lengths of successive
+segments in the reversed list of positions, with sum zero for a single position.
+For the count $m\ge 1$ before an insertion use the radii
 
 $$
-\rho_m=\min\{\eta,r(m)\},\qquad
-r(m)=\gamma\left(\frac{\log m}{m}\right)^{1/(d+1)}.
+r(m)=\gamma\left(\frac{\log m}{m}\right)^{1/(d+1)},\qquad
+\rho_m=\min\{\eta,r(m)\},
 $$
 
-Start with root $s$ alone. Write $C(v)$ for the sum of edge lengths on the current tree path from $s$ to $v$. A segment passes the collision test if it lies in $F$. The steps below describe a tree run: each accepted insertion gives a fresh vertex, and nearest-vertex ties and scan order are left to the run.
+where $\log$ is natural.
 
-1. Draw a fresh uniform sample $q$ from $F$ and choose a nearest vertex $u$. Steer from $u$ towards $q$ along the segment, travelling at most $\eta$ to a point $w$, taking $w=q$ when $q$ is within reach. If $[u,w]$ fails the collision test, leave the tree unchanged.
-2. For a new vertex $w$, form the set $A$ of old vertices at Euclidean distance at most $\rho_m$ from $w$, counting $m$ **before** insertion. The initial parent candidate is $u$, even if it is outside $A$. Scan $v\in A$ with $[v,w]\subseteq F$, replacing the candidate only for a strict improvement in $C(v)+\lVert v-w\rVert$. Attach $w$ to the resulting candidate.
-3. Visit the vertices $v\in A$ again. If $[w,v]\subseteq F$ and $C(w)+\lVert w-v\rVert<C(v)$, make $w$ the parent of $v$, removing the old incoming edge. Use the current paths for each comparison.
+1. Choose a vertex $u$ nearest to $q_i$, allowing any tie choice. Put $w=q_i$ if
+   $\lVert q_i-p_u\rVert\le\eta$, and otherwise put
+   $w=p_u+(\eta/\lVert q_i-p_u\rVert)(q_i-p_u)$. If the closed segment $[p_u,w]$ is not contained
+   in $F$, keep the state unchanged and end this iteration.
+2. Take $A$ to consist of the old vertices $v$ satisfying both $\rho_m>0$ and
+   $\lVert p_v-w\rVert\le\rho_m$. Start with candidate $c=u$, even if $u\notin A$.
+   Visit each member $v$ of $A$ once, in any order. Replace $c$ by $v$ if $[p_v,w]\subseteq F$ and
+   $C(v)+\lVert p_v-w\rVert < C(c)+\lVert p_c-w\rVert$; otherwise keep $c$.
+3. Insert index $m$ with position $w$ and parent $c$, even if the position already occurs.
+   The count is now $m+1$, so each cost computation may follow up to $m+1$ parent links.
+   Visit each member $v$ of the same $A$ once more, in any order, using the current state at
+   each visit. Set $a_v=m$ if $[w,p_v]\subseteq F$ and $C(m)+\lVert w-p_v\rVert < C(v)$;
+   otherwise keep its parent. Leave all table entries not specified by the updates unchanged.
 
-The output after $n$ iterations is the rooted tree. At zero radius (in particular when $m=1$), the neighbour set for a fresh vertex is empty; the nearest-vertex candidate still applies.
+See [Independent uniform samples for point-goal RRT*](rrt-star-repaired-radius-samples.md) for the sampling law.
 
-## Depends on
+## Remarks
 
-- [Path Problem](../configuration-spaces-for-motion-planning/path-problem.md)
-- [Poly Length](../optimality/poly-length.md)
-- [Free Law](../robust-feasibility/free-law.md)
-- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Law of a random element](../../../../Probability/foundations/probability-measures/probability-measure-map.md)
-
-## Proof depends on
-
-None.
+At $n=0$ the output is the initial state. At $m=1$ or $\gamma=0$ the radius is zero, so the
+neighbour set is empty even at a coincident position. The update does not test for arrival at
+the target. These observations are not part of the definition.
 
 ## Sources
 

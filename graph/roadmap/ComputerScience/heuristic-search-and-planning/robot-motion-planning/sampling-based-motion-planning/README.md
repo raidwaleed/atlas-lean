@@ -16,5 +16,6 @@
 - [Robustly optimal solution of a path-planning problem](robustly-optimal-path.md)
 - [Almost-sure asymptotic optimality of a sampling planner](almost-sure-planner-optimality.md)
 - [Point-goal RRT* with the repaired radius](rrt-star-repaired-radius-tree.md)
+- [Independent uniform samples for point-goal RRT*](rrt-star-repaired-radius-samples.md)
 - [RRT* cost comparison across consecutive balls](rrt-star-consecutive-ball-cost.md)
 - [Fixed-stretch optimality of RRT* with the repaired radius](rrt-star-fixed-stretch-optimality.md)

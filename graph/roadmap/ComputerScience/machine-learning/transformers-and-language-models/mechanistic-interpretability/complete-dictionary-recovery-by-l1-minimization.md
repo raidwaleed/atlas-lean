@@ -31,6 +31,7 @@ as $r$ ranges over sums of two columns of $Y$ (the ER-SpUD(DC) algorithm) recove
 - [Change of variables to coefficient coordinates in ER-SpUD](er-spud-coefficient-change-of-variables.md)
 - [Deterministic support-projection bound for the ER-SpUD objective](er-spud-support-projection-bound.md)
 - [Greedy selection of independent ER-SpUD candidates](er-spud-greedy-row-selection.md)
+- [Size and independence of the ER-SpUD output under a rank bound](er-spud-output-under-a-rank-bound.md)
 
 ## Sources
 

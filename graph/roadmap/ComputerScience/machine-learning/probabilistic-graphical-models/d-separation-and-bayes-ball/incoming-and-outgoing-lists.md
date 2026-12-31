@@ -1,19 +1,23 @@
 # Incoming and outgoing lists for graph searches
 
-For a directed graph with vertex set $\{0,\ldots,n-1\}$ and edge set $E$, the two-list
-representation stores two arrays of lists indexed by vertex. At index $i$ the outgoing list
-contains one entry $j$ for each $(i,j) \in E$, and the incoming list contains one entry $j$
-for each $(j,i) \in E$. A list is empty if there are no edges of the corresponding kind.
+Let $n\ge 0$ be an integer and $E$ a directed edge relation on $V=\{0,\ldots,n-1\}$.
+An incoming and outgoing list representation of $E$ consists of two
+[directed adjacency graphs](../../../graph-algorithms/traversal-and-connectivity/adjacency-list/directed-adjacency.md)
+on $V$. Each has its own enumeration of all vertices without repetition and one ordered list per
+vertex. Write $O_i$ for the outgoing list at $i$ in the first table and $I_i$ for the incoming
+list at $i$ in the second. Neither list may contain a repeated entry, and for every $i,j\in V$,
 
-In the word-RAM cost convention for this representation, vertex indices and pointers fit in
-one word. Reading or writing a word at a given address and comparing two words have constant
-cost. A node flag is stored in an array indexed by vertex. Access to a list means obtaining
-its reference, not reading all its entries.
+$$
+j\in O_i\ \Longleftrightarrow\ (i,j)\in E,
+\qquad
+j\in I_i\ \Longleftrightarrow\ (j,i)\in E.
+$$
 
-## Depends on
+In particular, a row with no edges in its direction is empty. For $n=0$ both enumerations are
+empty and there are no rows.
 
-- [Directed adjacency graph](../../../graph-algorithms/traversal-and-connectivity/adjacency-list/directed-adjacency.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+See [Word layout of incoming and outgoing lists](two-list-word-layout.md) for storage and
+[Unit costs for two-list graph access](two-list-access-cost.md) for the cost convention.
 
 ## Sources
 

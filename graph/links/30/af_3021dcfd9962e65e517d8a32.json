@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/best-arm-identification/stochastic-bandit-forecaster.md"}], "id": "af_3021dcfd9962e65e517d8a32", "object": [{"location": {"declaration": "Cslib.MachineLearning.SimpleRegret.Forecaster"}}]}

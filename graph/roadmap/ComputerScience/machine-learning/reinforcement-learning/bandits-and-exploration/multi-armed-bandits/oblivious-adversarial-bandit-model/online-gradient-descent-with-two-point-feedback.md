@@ -1,40 +1,52 @@
 # Online gradient descent with two-point bandit feedback
 
-Let $d \ge 1$, let $\mathcal K \subseteq \mathbb R^d$ be closed and
-[convex](../../../../../../Geometry/convex-geometry/convex-set.md), with $r \mathbb B \subseteq \mathcal K \subseteq R \mathbb B$
-for some reals $0 < r \le R$, where $\mathbb B$ denotes the closed unit ball of the Euclidean norm $\|\cdot\|$, and let
-$0 < \delta \le r$ and $\eta > 0$. Write $\mathcal K_\delta = (1 - \delta / r) \mathcal K$, a nonempty closed convex subset of $\mathcal K$. For loss functions $\ell_1, \ell_2, \dots : \mathbb R^d \to \mathbb R$, online gradient descent with
-two-point feedback, with radius $\delta$ and learning rate $\eta$, is the randomized forecaster that starts from
-$x_1 = 0$ and, in each round $t = 1, 2, \dots$:
+Let $d\ge 1$ be an integer and $K\subseteq\mathbb R^d$ a closed
+[convex set](../../../../../../Geometry/convex-geometry/convex-set.md). Suppose
+$r\mathbb B\subseteq K\subseteq R\mathbb B$, where $\mathbb B$ is the closed Euclidean unit ball
+and $0 < r\le R$. Fix a query radius $0 < \delta\le r$, a learning rate $\eta>0$ and a sequence
+of loss functions $\ell_t:\mathbb R^d\to\mathbb R$ indexed by $t=0,1,\ldots$.
+Write $K_\delta=(1-\delta/r)K$ and let $P$ be the
+[nearest-point projection](../../../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection.md)
+onto $K_\delta$.
 
-1. draws a direction $S_t$ with the
-   [uniform law on the unit sphere](../../../../../../Probability/high-dimensional-probability/noiseless-gaussian-regression/sphere-law.md)
-   $\mathbb S = \{u \in \mathbb R^d : \|u\| = 1\}$, independently of the earlier rounds;
-2. observes the two values $\ell_t(X_t^+)$ and $\ell_t(X_t^-)$ at the points $X_t^{\pm} = x_t \pm \delta S_t$;
-3. plays the point $\tilde X_t$, equal to $X_t^+$ or to $X_t^-$ with probability $1/2$ each, independently of everything
-   else;
-4. moves to
+Use the product measure $\mathbb P$ under which all directions $S_t$ and coins $B_t$ are
+independent. Each $S_t$ has the [uniform law on the unit sphere](../../../../../../Probability/high-dimensional-probability/noiseless-gaussian-regression/sphere-law.md),
+and each coin gives heads or tails with probability $1/2$ each. Starting at $x_0=0$, evaluate
+$\ell_t$ at $X_t^\pm=x_t\pm\delta S_t$. Play $Y_t=X_t^+$ on heads and $Y_t=X_t^-$ on tails.
+Use both observations in the update
 
 $$
-x_{t+1} = P_{\mathcal K_\delta}\big(x_t - \eta\, \tilde g_t\big),
-\qquad
-\tilde g_t = \frac{d}{2 \delta} \big(\ell_t(X_t^+) - \ell_t(X_t^-)\big) S_t ,
+\widetilde g_t=\frac{d}{2\delta}\big(\ell_t(X_t^+)-\ell_t(X_t^-)\big)S_t,
+\qquad x_{t+1}=P(x_t-\eta\widetilde g_t).
 $$
 
-where $P_{\mathcal K_\delta}$ is the
-[nearest-point projection](../../../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection.md) onto
-$\mathcal K_\delta$. The vector $\tilde g_t$ estimates a gradient from the two values observed in round $t$.
+Let $Y$ map the sequence of direction–coin pairs to the sequence $(Y_t)_{t\ge 0}$.
+The procedure assigns a measure $M$ to the sequence space $(\mathbb R^d)^{\mathbb N}$ with its
+product Borel $\sigma$-algebra. Let $y_*$ denote an unspecified fixed sequence in this space.
+For each measurable set $A$, use the convention
 
-## Depends on
+$$
+M(A)=\begin{cases}
+\mathbb P(Y^{-1}(A)) & \text{if }Y\text{ is }\mathbb P\text{-almost everywhere measurable},\\
+\mathbf 1_{\{y_*\in A\}} & \text{otherwise}.
+\end{cases}
+$$
 
-- [Convex set](../../../../../../Geometry/convex-geometry/convex-set.md)
-- [Sphere Law](../../../../../../Probability/high-dimensional-probability/noiseless-gaussian-regression/sphere-law.md)
-- [Nearest-point projection onto a convex set](../../../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection.md)
+The first case means that $Y$ agrees with a measurable map outside a $\mathbb P$-null set;
+then $M$ is the [law of the played sequence](../../../../../../Probability/foundations/probability-measures/probability-measure-map.md).
+The second case assigns a point mass by convention, not as a claim about the plays.
 
-## Proof depends on
+See [Gradient of a ball average as a sphere average](gradient-of-a-ball-average-as-a-sphere-average.md)
+for the related gradient formula for continuously differentiable losses.
 
-None.
+## Remarks
+
+In one-based notation, round $t$ here is round $t+1$.
+Here $K_\delta$ is nonempty, closed and convex and lies in $K$; when $\delta=r$ it is $\{0\}$.
+If every loss is Borel measurable, the play map is measurable. The vector $\widetilde g_t$ serves
+as a gradient estimate; the update does not require the loss to have a gradient. These observations
+are not part of the definition.
 
 ## Sources
 
-- S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic Multi-armed Bandit Problems*, Foundations and Trends in Machine Learning 5(1) (2012), 1–122, doi:10.1561/2200000024; the version read is arXiv:1204.5721v2, whose page numbers are those of the journal version, Section 6.1: the algorithm OSGD, p. 90, with the gradient estimate (6.1) built from two values, p. 90, run with that estimate on the shrunken set $(1 - \delta / r) \mathcal K$ as in Theorem 6.1, p. 93. The source leaves open how the played point is picked from the two queried points; the definition picks each with probability $1/2$. The source fixes only $\delta > 0$; the definition takes $\delta \le r$.
+- S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic Multi-armed Bandit Problems*, Foundations and Trends in Machine Learning 5(1) (2012), 1–122, doi:10.1561/2200000024; arXiv:1204.5721v2, Section 6.1, OSGD and the two-point estimate (6.1), p. 90, and Theorem 6.1, p. 93 (shrunken set). The conventions here are to start at round zero, select the played point by a fair coin and take $\delta\le r$.
