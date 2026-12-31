@@ -21,6 +21,7 @@ for polygons given only through programs that approximate them.
 - [Anchored carpets neat within every radius give a tiling of the plane](neat-carpets-of-every-radius-give-a-tiling.md)
 - [Tiling the plane with computable polygons is in co-RE](tiling-by-computable-polygons-is-in-co-re.md)
 - [Tiling the plane with three polygons is undecidable](three-polygon-tiling-is-undecidable.md)
+- [Completing a partial tiling by three fixed polygons is co-RE-complete](completing-a-tiling-by-three-fixed-polygons-is-co-re-complete.md)
 - [Tiling a periodic region with two polygons is co-RE-hard](two-polygons-tiling-a-periodic-set.md)
 - [Testing a computable number for zero is co-RE-hard](testing-a-computable-number-for-zero-is-co-re-hard.md)
 - [Tiling the plane with one computable pentagon is co-RE-hard](one-computable-pentagon-tiling-is-co-re-hard.md)
