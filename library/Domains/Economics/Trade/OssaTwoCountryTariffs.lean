@@ -8,11 +8,25 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
-/-! # Ossa's two-country model of tariffs with production relocation -/
+/-!
+# Ossa's two-country model of tariffs with production relocation
+
+Equilibrium data and conditions of the two-country model, the bundle of its model data
+(preferences, technologies, wages and prices, trade factors, tariff revenue, break-even output,
+factory price, indirect utility, welfare, equilibrium and Pareto efficiency of tariffs), and the
+model itself.
+
+## Implementation notes
+
+`ossaTwoCountryTariffsModel` realizes the wanted definition of that name, with its full name,
+statement and docstring. Its specification fixes every field of the bundle, some of them only on
+the stated domains, and imposes nothing elsewhere. The bundle uses the same expressions at every
+argument, so the specification holds by `rfl`. The parameter restrictions belong to the model and
+stay in the signature; the construction uses none of them.
+-/
 
 @[expose] public section
 
@@ -54,6 +68,9 @@ structure ModelData where
   IsEquilibrium : ℝ → ℝ → EquilibriumData → Prop
   IsParetoEfficient : ℝ → ℝ → Prop
 
+-- The construction uses none of the parameter restrictions: they belong to the model, so they
+-- stay in the signature.
+set_option linter.unusedVariables false in
 /-- **Ossa's two-country model of tariffs with production relocation.** For labor
 endowments `0 < L₁, L₂`, elasticity `1 < σ`, manufacturing expenditure share
 `μ ∈ (0, 1)`, technology `0 < f, c`, transport cost `1 < θ` and a finite real
@@ -104,7 +121,7 @@ https://doi.org/10.1086/659371, published version, Section II.A.1 (preferences
 (1), technologies (2)–(3), trade costs and tariffs), Section II.A.2 (numeraire,
 market clearing (4)–(5), break-even output, prices and price indices), the
 welfare expression after (8)–(9), and Appendix A.1 (parameter restrictions). -/
-def_wanted ossaTwoCountryTariffsModel (L₁ L₂ σ μ f c θ tbar : ℝ)
+noncomputable def ossaTwoCountryTariffsModel (L₁ L₂ σ μ f c θ tbar : ℝ)
     (hL₁ : 0 < L₁) (hL₂ : 0 < L₂)
     (hσ : 1 < σ) (hμ : μ ∈ Set.Ioo 0 1)
     (hf : 0 < f) (hc : 0 < c)
@@ -150,6 +167,48 @@ def_wanted ossaTwoCountryTariffsModel (L₁ L₂ σ μ f c θ tbar : ℝ)
               ¬ ((data.welfare e').1 ≥ (data.welfare e).1 ∧
                 (data.welfare e').2 ≥ (data.welfare e).2 ∧
                 ((data.welfare e').1 > (data.welfare e).1 ∨
-                  (data.welfare e').2 > (data.welfare e).2))) }
+                  (data.welfare e').2 > (data.welfare e).2))) } :=
+  let factoryPrice : ℝ := σ * c / (σ - 1)
+  let breakevenOutput : ℝ := f * (σ - 1) / c
+  let tradeFactor : ℝ → ℝ := fun t => θ * (1 + t)
+  let indirectUtility : ℝ → ℝ → ℝ := fun I G => μ ^ μ * (1 - μ) ^ (1 - μ) * I * G ^ (-μ)
+  let welfare : EquilibriumData → ℝ × ℝ := fun e =>
+    (indirectUtility L₁ e.priceIndex₁, indirectUtility L₂ e.priceIndex₂)
+  let IsEquilibrium : ℝ → ℝ → EquilibriumData → Prop := fun t₂₁ t₁₂ e =>
+    t₂₁ ∈ Set.Icc 0 tbar ∧ t₁₂ ∈ Set.Icc 0 tbar ∧
+      EquilibriumConditions L₁ L₂ σ μ factoryPrice breakevenOutput
+        (tradeFactor t₂₁) (tradeFactor t₁₂) e
+  ⟨{ utility := fun m₁ m₂ n₁ n₂ Y =>
+        ((∫ v in (0 : ℝ)..n₁, m₁ v ^ ((σ - 1) / σ)) +
+          (∫ v in (0 : ℝ)..n₂, m₂ v ^ ((σ - 1) / σ))) ^ (μ * σ / (σ - 1)) *
+        Y ^ (1 - μ)
+     manufacturingLabor := fun q => f + c * q
+     nonmanufacturingLabor := fun l => l
+     wage := (1, 1)
+     nonmanufacturingPrice := (1, 1)
+     nonmanufacturingTradeCost := 1
+     tradeFactor := tradeFactor
+     tariffRevenue := fun _ _ => 0
+     breakevenOutput := breakevenOutput
+     factoryPrice := factoryPrice
+     indirectUtility := indirectUtility
+     welfare := welfare
+     IsEquilibrium := IsEquilibrium
+     IsParetoEfficient := fun t₂₁ t₁₂ =>
+        t₂₁ ∈ Set.Icc 0 tbar ∧ t₁₂ ∈ Set.Icc 0 tbar ∧
+          ∀ e : EquilibriumData, IsEquilibrium t₂₁ t₁₂ e →
+            ∀ t₂₁' t₁₂' : ℝ, t₂₁' ∈ Set.Icc 0 tbar → t₁₂' ∈ Set.Icc 0 tbar →
+              ∀ e' : EquilibriumData, IsEquilibrium t₂₁' t₁₂' e' →
+                ¬ ((welfare e').1 ≥ (welfare e).1 ∧
+                  (welfare e').2 ≥ (welfare e).2 ∧
+                  ((welfare e').1 > (welfare e).1 ∨
+                    (welfare e').2 > (welfare e).2)) },
+    by intros; rfl,
+    ⟨by intros; rfl, by intros; rfl, rfl, rfl, rfl⟩,
+    ⟨by intros; rfl, by intros; rfl⟩,
+    ⟨rfl, rfl⟩,
+    by intros; rfl,
+    ⟨by intros; rfl, by intros; rfl⟩,
+    by intros; rfl⟩
 
 end WantedExt.Economics.OssaTwoCountryTariffsWanted
