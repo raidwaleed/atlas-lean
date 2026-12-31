@@ -19,12 +19,12 @@ Let $\eta = \operatorname{diag}(-1, 1, 1, 1)$ on $\mathbb{R}^4$ (with $c = 1$) a
 ## Depends on
 
 - [Einstein field equation with matter and cosmological constant](general-relativity-foundations/einstein-equation-with-matter.md): the vacuum field equation $\mathrm{Ric} = 0$ and the curvature convention whose linearization parts 1 and 2 use
-- [Geodesic deviation as tidal acceleration](general-relativity-foundations/geodesic-deviation-tidal-acceleration.md): the relative acceleration of free test masses in part 4
+- [Geodesic deviation as tidal acceleration](general-relativity-foundations/timelike-geodesic-deviation.md): the relative acceleration of free test masses in part 4
 
 ## Proof depends on
 
 - [Einstein field equation with matter and cosmological constant](general-relativity-foundations/einstein-equation-with-matter.md): linearizing the Ricci tensor of $\eta + h$
-- [Geodesic deviation as tidal acceleration](general-relativity-foundations/geodesic-deviation-tidal-acceleration.md): the deviation equation integrated in part 4
+- [Geodesic deviation as tidal acceleration](general-relativity-foundations/timelike-geodesic-deviation.md): the Jacobi equation for the separation field
 
 ## Expansion
 

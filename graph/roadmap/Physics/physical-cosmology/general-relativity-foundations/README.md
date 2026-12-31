@@ -21,7 +21,10 @@ Follow two threads. Curvature and matter are related by the field equation; its 
 - [Perfect-fluid stress tensor](perfect-fluid-stress-energy.md)
 - [Energy and Euler equations for a relativistic perfect fluid](perfect-fluid-conservation-projections.md)
 - [Proper time and freely falling test particles](geodesic-motion-proper-time.md)
-- [Geodesic deviation as tidal acceleration](geodesic-deviation-tidal-acceleration.md)
+- [Torsion and the interchange of variation derivatives](variation-derivative-symmetry.md)
+- [Curvature and the commutator along a variation](curvature-commutator-along-a-variation.md)
+- [Geodesic deviation as tidal acceleration](timelike-geodesic-deviation.md)
+- [Normal coordinates and tidal acceleration at an event](normal-coordinates-and-tides.md)
 
 ## Sources
 
