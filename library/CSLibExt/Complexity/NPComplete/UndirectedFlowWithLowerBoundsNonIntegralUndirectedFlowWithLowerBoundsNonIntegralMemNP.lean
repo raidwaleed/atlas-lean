@@ -10,6 +10,9 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.UndirectedFlowWithLowerBoundsNonIntegralDefs
+import CSLibExt.Complexity.NPComplete.UndirectedFlowWithLowerBoundsNonIntegralHardness
+import CSLibExt.Computability.Complexity.CookLevin.SATComplete
+import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Algorithms.Lean.Graph.ArcNetworkIntegral
 import CSLibExt.Complexity.NPComplete.UndirectedFlowWithLowerBoundsMemNP
 import Mathlib.Tactic.Linarith
@@ -18,7 +21,11 @@ import Mathlib.Tactic.Ring
 /-!
 # UNDIRECTED FLOW WITH LOWER BOUNDS with non-integral flows belongs to NP
 
-This module proves `undirectedFlowWithLowerBoundsNonIntegral_mem_NP`.
+This module proves `undirectedFlowWithLowerBoundsNonIntegral_mem_NP`. It also transfers the
+SAT reduction for real-valued flows to integral flows by equality of the decisions on every
+bit string. The map on the intermediate bit strings is the identity: neither undecodable inputs
+nor decoded malformed instances are changed, and both problems reject them. Combining the
+reduction with membership gives NP-completeness for integral flows.
 
 The proof shows that allowing real flows does not change the problem. Fix the direction of each
 edge from a feasible real flow. What remains is a directed flow problem with natural lower bounds
@@ -368,3 +375,37 @@ public theorem undirectedFlowWithLowerBoundsNonIntegral_mem_NP :
   exact undirectedFlowWithLowerBounds_mem_NP
 
 end MetaMathlibExt.Complexity.NPComplete.UndirectedFlowWithLowerBoundsNonIntegral
+
+namespace MetaMathlibExt.Complexity.NPComplete.UndirectedFlowWithLowerBounds
+
+open UndirectedFlowWithLowerBoundsNonIntegral
+
+/-- **SAT reduces to UNDIRECTED FLOW WITH LOWER BOUNDS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND37]; Itai (1978). -/
+public theorem satDec_polyManyOneRed_undirectedFlowWithLowerBounds :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec undirectedFlowWithLowerBoundsDec := by
+  rw [← nonIntegralDec_eq]
+  exact satDec_polyManyOneRed_undirectedFlowWithLowerBoundsNonIntegral
+
+/-- **UNDIRECTED FLOW WITH LOWER BOUNDS is NP-complete.**
+On a finite simple undirected graph with specified source and sink (not required to be distinct),
+positive integer capacities, nonnegative integer edge lower bounds at most the corresponding
+capacities and a positive integer requirement, ask for nonnegative integral flow. Each edge
+carries flow in at most one direction, with magnitude between its bounds inclusive. Flow is
+conserved except at the source and sink, and net inflow to the sink must reach the requirement.
+The bit-string problem, rejecting undecodable and malformed inputs, belongs to NP, and every
+problem in NP reduces to it by a polynomial-time many-one reduction.
+
+Sources: M. R. Garey and D. S. Johnson, *Computers and Intractability* (not read; unverified),
+Freeman, 1979, ND37; A. Itai, *Two-commodity flow* (not read; unverified), Journal of the ACM
+25 (1978), 596–611. -/
+public theorem undirectedFlowWithLowerBounds_npComplete :
+    Cslib.Complexity.NPComplete undirectedFlowWithLowerBoundsDec :=
+  Cslib.Complexity.NPComplete.mk undirectedFlowWithLowerBounds_mem_NP
+    (Cslib.Complexity.NPHard.of_polyManyOneRed MetaMathlibExt.cook_levin_SAT_np_complete.2
+      satDec_polyManyOneRed_undirectedFlowWithLowerBounds)
+
+end MetaMathlibExt.Complexity.NPComplete.UndirectedFlowWithLowerBounds

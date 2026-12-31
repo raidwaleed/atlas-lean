@@ -17,6 +17,11 @@ import Mathlib.Tactic.NormNum
 
 The membership theorem is unpacked into a verifier. The verifier is then applied to a yes-instance
 whose witness flow is not integral and to a malformed no-instance.
+
+* Check the SAT reduction for integral flows.
+* Check NP-completeness for integral flows.
+* Reject the undecodable empty string for integral flows.
+* Reject an encoded instance with zero requirement for integral flows.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.UndirectedFlowWithLowerBoundsNonIntegralMemNP
@@ -24,6 +29,17 @@ namespace CSLibExtTest.Complexity.NPComplete.UndirectedFlowWithLowerBoundsNonInt
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.UndirectedFlowWithLowerBounds
 open MetaMathlibExt.Complexity.NPComplete.UndirectedFlowWithLowerBoundsNonIntegral
+
+example : Cslib.Complexity.PolyManyOneRed
+    Cslib.CookLevin.satDec undirectedFlowWithLowerBoundsDec :=
+  satDec_polyManyOneRed_undirectedFlowWithLowerBounds
+
+example : Cslib.Complexity.NPComplete undirectedFlowWithLowerBoundsDec :=
+  undirectedFlowWithLowerBounds_npComplete
+
+example : undirectedFlowWithLowerBoundsDec [] = false := by
+  have h : bitDecode (α := UndirectedFlowWithLowerBoundsInstance) [] = none := rfl
+  simp [undirectedFlowWithLowerBoundsDec, h]
 
 example : nonIntegralDec ∈ Cslib.Complexity.NP :=
   undirectedFlowWithLowerBoundsNonIntegral_mem_NP
@@ -95,5 +111,8 @@ example (p : Polynomial ℕ) (R : List Bool × List Bool → Bool)
   have := (h _).mpr ⟨w, hw, hR⟩
   rw [zeroRequirement_rejected] at this
   exact Bool.false_ne_true this
+
+example : undirectedFlowWithLowerBoundsDec (bitEncode zeroRequirement) = false := by
+  simp [undirectedFlowWithLowerBoundsDec, WellFormed, zeroRequirement]
 
 end CSLibExtTest.Complexity.NPComplete.UndirectedFlowWithLowerBoundsNonIntegralMemNP

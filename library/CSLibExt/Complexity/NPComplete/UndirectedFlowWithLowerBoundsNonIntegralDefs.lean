@@ -23,7 +23,7 @@ such that for each `{u, v} ∈ E` either `f(u, v) = 0` or `f(v, u) = 0`,
 `s` and `t`, and the net flow into `t` is at least `R`?
 
 This is UNDIRECTED FLOW WITH LOWER BOUNDS
-(`WantedExt.Complexity.NPComplete.UndirectedFlowWithLowerBoundsWanted`) with the flow values
+(`CSLibExt.Complexity.NPComplete.UndirectedFlowWithLowerBoundsDefs`) with the flow values
 allowed to be arbitrary nonnegative reals instead of nonnegative integers. The instance, its
 `WellFormed`, the graph `Graph`, the symmetric capacity `capacity` and the lower bound
 `lowerBound` are reused unchanged; only the flow's codomain changes, from `ℕ` to `ℝ`
