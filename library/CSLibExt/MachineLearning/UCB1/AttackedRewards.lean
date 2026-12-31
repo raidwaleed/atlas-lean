@@ -88,64 +88,48 @@ theorem count_le_of_rewards_le (x : Fin K → ℕ → ℝ) (A : ℕ → Fin K) (
   have hcu : 0 < c - u := by linarith
   have hlogmono : ∀ t : ℕ, 2 * log t / (c - u) ^ 2 ≤ 2 * log ((t : ℝ) + 1) / (c - u) ^ 2 := by
     intro t
-    apply div_le_div_of_nonneg_right _ (by positivity)
     rcases Nat.eq_zero_or_pos t with rfl | ht
     · simp
-    · have := log_le_log (by exact_mod_cast ht) (by linarith : (t : ℝ) ≤ (t : ℝ) + 1)
+    · gcongr
       linarith
   -- at a play of `j` after `t ≥ K` plays, `j` had been played at most `2 log t / (c - u)²` times
   have hplay : ∀ t, K ≤ t → A t = j →
       (Nat.count (A · = j) t : ℝ) ≤ 2 * log t / (c - u) ^ 2 := by
     intro t ht hAt
-    set n := Nat.count (A · = j) t with hn
-    set na := Nat.count (A · = a) t with hna
-    have hn1 : 1 ≤ n := one_le_count_of_le hA j ht
-    have hna1 : 1 ≤ na := one_le_count_of_le hA a ht
     have hidx := hA.2 t ht a
     rw [hAt] at hidx
+    set n := Nat.count (A · = j) t
+    set na := Nat.count (A · = a) t
+    have hn1 : (0 : ℝ) < n := by exact_mod_cast one_le_count_of_le hA j ht
+    have hna1 : (0 : ℝ) < na := by exact_mod_cast one_le_count_of_le hA a ht
     have hmean_a : c ≤ (∑ m ∈ range na, x a m) / na := by
-      rw [le_div_iff₀ (by exact_mod_cast hna1)]
-      have := Finset.card_nsmul_le_sum (range na) (x a) c fun m _ => ha m
-      simpa [mul_comm] using this
+      rw [le_div_iff₀ hna1]
+      simpa [mul_comm] using Finset.card_nsmul_le_sum (range na) (x a) c fun m _ => ha m
     have hmean_j : (∑ m ∈ range n, x j m) / n ≤ u := by
-      rw [div_le_iff₀ (by exact_mod_cast hn1)]
-      have := Finset.sum_le_card_nsmul (range n) (x j) u fun m _ => hj m
-      simpa [mul_comm] using this
-    have hbonus_a : 0 ≤ √(2 * log t / na) := sqrt_nonneg _
+      rw [div_le_iff₀ hn1]
+      simpa [mul_comm] using Finset.sum_le_card_nsmul (range n) (x j) u fun m _ => hj m
     have hroot : c - u ≤ √(2 * log t / n) := by
       change (∑ m ∈ range na, x a m) / na + √(2 * log t / na) ≤
         (∑ m ∈ range n, x j m) / n + √(2 * log t / n) at hidx
-      linarith
-    have hsq : (c - u) ^ 2 ≤ 2 * log t / n := by
-      have h := pow_le_pow_left₀ hcu.le hroot 2
-      rwa [sq_sqrt] at h
-      by_contra hneg
-      push Not at hneg
-      rw [sqrt_eq_zero'.2 hneg.le] at hroot
-      linarith
+      linarith [sqrt_nonneg (2 * log t / na)]
+    have hsq := (Real.le_sqrt' hcu).1 hroot
+    rw [le_div_iff₀ hn1] at hsq
     rw [le_div_iff₀ (by positivity)]
-    rw [le_div_iff₀ (by exact_mod_cast hn1)] at hsq
     linarith
   induction T with
   | zero => simp
   | succ T ih =>
-    rw [Nat.count_succ]
+    push_cast
     by_cases hAT : A T = j
-    · simp only [hAT, ↓reduceIte, Nat.cast_add, Nat.cast_one]
-      by_cases hK : K ≤ T
-      · linarith [hplay T hK hAT, hlogmono T]
-      · have h1 := count_le_one_of_le hA j (t := T + 1) (by omega)
-        rw [Nat.count_succ] at h1
-        simp only [hAT, ↓reduceIte] at h1
-        have h0 : Nat.count (A · = j) T = 0 := by omega
-        rw [h0, Nat.cast_zero, zero_add]
-        have : 0 ≤ 2 * log ((T : ℝ) + 1) / (c - u) ^ 2 := by
-          apply div_nonneg _ (by positivity)
-          have := log_nonneg (by linarith [(Nat.cast_nonneg T : (0 : ℝ) ≤ T)] :
-            (1 : ℝ) ≤ (T : ℝ) + 1)
-          linarith
-        linarith
-    · simp only [hAT, ↓reduceIte, Nat.cast_add, add_zero]
+    · by_cases hK : K ≤ T
+      · rw [Nat.count_succ, ite_eq_left hAT]
+        push_cast
+        linarith [hplay T hK hAT, hlogmono T]
+      · refine (Nat.cast_le.2 (count_le_one_of_le hA j (t := T + 1) (by omega))).trans ?_
+        have := log_nonneg (by linarith [T.cast_nonneg (α := ℝ)] : (1 : ℝ) ≤ (T : ℝ) + 1)
+        rw [Nat.cast_one, le_add_iff_nonneg_right]
+        positivity
+    · rw [Nat.count_succ, ite_eq_right hAT, add_zero]
       linarith [hlogmono T]
 
 -- The plays of the arms add up to the number of plays.
@@ -184,32 +168,24 @@ theorem attack_zeroOtherArms (x : Fin K → ℕ → ℝ) (a : Fin K) (c : ℝ) (
     ((∀ j ≠ a, ∀ m, |x j m| ≤ 1) →
       ∑ j, ∑ m ∈ range (Nat.count (A · = j) T), |x j m - (if j = a then x j m else 0)| ≤
         ((K : ℝ) - 1) * (1 + 2 * log T / c ^ 2)) := by
-  have hone : ∀ j ≠ a, (Nat.count (A · = j) T : ℝ) ≤ 1 + 2 * log T / c ^ 2 := by
-    intro j hj
-    have h := count_le_of_rewards_le _ A hA a j 0 c hc (fun m => by simp [ha m])
+  have hone : ∀ j ≠ a, (Nat.count (A · = j) T : ℝ) ≤ 1 + 2 * log T / c ^ 2 := fun j hj => by
+    simpa using count_le_of_rewards_le _ A hA a j 0 c hc (fun m => by simp [ha m])
       (fun m => by simp [hj]) T
-    simpa using h
-  have hcard : ((Finset.univ.erase a).card : ℝ) = (K : ℝ) - 1 := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ a), Finset.card_univ, Fintype.card_fin,
-      Nat.cast_sub (Fin.pos a), Nat.cast_one]
   have hsum_other : ∑ j ∈ Finset.univ.erase a, (Nat.count (A · = j) T : ℝ) ≤
       ((K : ℝ) - 1) * (1 + 2 * log T / c ^ 2) := by
-    rw [← hcard, ← nsmul_eq_mul]
-    exact Finset.sum_le_card_nsmul _ _ _ fun j hj => hone j (Finset.ne_of_mem_erase hj)
+    refine (Finset.sum_le_card_nsmul _ _ _ fun j hj =>
+      hone j (Finset.ne_of_mem_erase hj)).trans_eq ?_
+    rw [nsmul_eq_mul, Finset.card_erase_of_mem (Finset.mem_univ a), Finset.card_univ,
+      Fintype.card_fin, Nat.cast_sub (Fin.pos a), Nat.cast_one]
   refine ⟨hone, ?_, fun hx => ?_⟩
-  · have htot : (T : ℝ) = Nat.count (A · = a) T +
-        ∑ j ∈ Finset.univ.erase a, (Nat.count (A · = j) T : ℝ) := by
-      rw [Finset.add_sum_erase _ (fun j => (Nat.count (A · = j) T : ℝ)) (Finset.mem_univ a)]
-      exact_mod_cast (sum_count A T).symm
+  · have htot := Finset.add_sum_erase _ (fun j => (Nat.count (A · = j) T : ℝ)) (Finset.mem_univ a)
+    rw [← Nat.cast_sum univ, sum_count] at htot
     linarith
   · rw [← Finset.add_sum_erase _ _ (Finset.mem_univ a)]
     simp only [↓reduceIte, sub_self, abs_zero, Finset.sum_const_zero, zero_add]
     refine (Finset.sum_le_sum fun j hj => ?_).trans hsum_other
     have hja : j ≠ a := Finset.ne_of_mem_erase hj
     simp only [hja, ↓reduceIte, sub_zero]
-    calc ∑ m ∈ range (Nat.count (A · = j) T), |x j m|
-        ≤ ∑ _m ∈ range (Nat.count (A · = j) T), (1 : ℝ) :=
-          Finset.sum_le_sum fun m _ => hx j hja m
-      _ = Nat.count (A · = j) T := by simp
+    simpa using Finset.sum_le_card_nsmul (range (Nat.count (A · = j) T)) _ 1 fun m _ => hx j hja m
 
 end Cslib.MachineLearning.UCB1.AttackedRewards

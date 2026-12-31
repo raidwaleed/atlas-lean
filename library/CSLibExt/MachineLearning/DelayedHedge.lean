@@ -68,48 +68,20 @@ private theorem classList_succ (D : ℕ) (ℓ : ℕ → Fin n → ℝ) (T r : �
   congr 1
   by_cases h : T % (D + 1) = r <;> simp [h]
 
--- The forecaster's loss is the sum of the losses of the `D + 1` Hedge copies.
-private theorem sum_roundLoss_eq (η : ℝ) (D : ℕ) (ℓ : ℕ → Fin n → ℝ) (T : ℕ) :
-    ∑ t ∈ range T, ∑ j, delayedHedge η D ℓ t j * ℓ t j =
-      ∑ r ∈ range (D + 1), algLoss η (classList D ℓ T r) (fun _ => 1) := by
+-- If `F` is `0` on the empty list and, for every round `t`, appending the loss of round `t` to the
+-- earlier losses of its copy `t % (D + 1)` adds `f t` to `F`, then the values of `F` on the losses
+-- of the `D + 1` copies in the rounds before `T` add up to `∑ t < T, f t`.
+private theorem sum_classList (D : ℕ) (ℓ : ℕ → Fin n → ℝ) (F : List (Fin n → ℝ) → ℝ) (h0 : F [] = 0)
+    (f : ℕ → ℝ) (hF : ∀ t, F (classList D ℓ t (t % (D + 1)) ++ [ℓ t]) =
+      F (classList D ℓ t (t % (D + 1))) + f t) (T : ℕ) :
+    ∑ r ∈ range (D + 1), F (classList D ℓ T r) = ∑ t ∈ range T, f t := by
   induction T with
-  | zero => simp [classList_zero, algLoss]
+  | zero => simp [classList_zero, h0]
   | succ T ih =>
-    rw [sum_range_succ, ih]
-    simp_rw [classList_succ, algLoss_append]
-    rw [sum_add_distrib]
-    congr 1
     have hmem : T % (D + 1) ∈ range (D + 1) := mem_range.2 (Nat.mod_lt _ (Nat.succ_pos D))
-    rw [sum_eq_single_of_mem _ hmem fun r _ hr => by simp [Ne.symm hr, algLoss]]
-    simp only [ite_true, algLoss, add_zero, roundLoss, delayedHedge, classList]
-    rw [sum_div]
-    exact sum_congr rfl fun j _ => div_mul_eq_mul_div _ _ _
-
--- The loss of an expert is the sum of its losses on the rounds of the `D + 1` copies.
-private theorem sum_loss_eq (D : ℕ) (ℓ : ℕ → Fin n → ℝ) (T : ℕ) (i : Fin n) :
-    ∑ t ∈ range T, ℓ t i = ∑ r ∈ range (D + 1), expertLoss i (classList D ℓ T r) := by
-  induction T with
-  | zero => simp [classList_zero, expertLoss]
-  | succ T ih =>
-    rw [sum_range_succ, ih]
-    simp_rw [classList_succ, expertLoss, List.map_append, List.sum_append]
-    rw [sum_add_distrib]
-    congr 1
-    have hmem : T % (D + 1) ∈ range (D + 1) := mem_range.2 (Nat.mod_lt _ (Nat.succ_pos D))
-    rw [sum_eq_single_of_mem _ hmem fun r _ hr => by simp [Ne.symm hr]]
-    simp
-
--- The copies' numbers of rounds add up to the horizon.
-private theorem sum_length_eq (D : ℕ) (ℓ : ℕ → Fin n → ℝ) (T : ℕ) :
-    ∑ r ∈ range (D + 1), ((classList D ℓ T r).length : ℝ) = T := by
-  induction T with
-  | zero => simp [classList_zero]
-  | succ T ih =>
-    simp_rw [classList_succ, List.length_append, Nat.cast_add]
-    rw [sum_add_distrib, ih]
-    have hmem : T % (D + 1) ∈ range (D + 1) := mem_range.2 (Nat.mod_lt _ (Nat.succ_pos D))
-    rw [sum_eq_single_of_mem _ hmem fun r _ hr => by simp [Ne.symm hr]]
-    simp
+    rw [sum_range_succ f, ← ih, ← add_sum_erase _ _ hmem, ← add_sum_erase _ _ hmem, classList_succ,
+      ite_eq_left rfl, hF, add_right_comm, sum_congr rfl fun r hr => by
+        rw [classList_succ, ite_eq_right (ne_of_mem_erase hr).symm, List.append_nil]]
 
 -- A round `s < t` with `s ≡ t` modulo `D + 1` satisfies `s + D + 1 ≤ t`.
 private theorem add_le_of_mem {D t s : ℕ}
@@ -162,42 +134,33 @@ theorem delayedHedge_regret_le [NeZero n] (D : ℕ) (ℓ : ℕ → Fin n → ℝ
       simp only [classList, List.mem_map, List.mem_filter, List.mem_range] at hv
       obtain ⟨s, ⟨hs, _⟩, rfl⟩ := hv
       exact hℓ s hs j
-    rw [sum_roundLoss_eq, sum_loss_eq D ℓ T i, ← sum_length_eq D ℓ T]
-    calc ∑ r ∈ range (D + 1), algLoss η (classList D ℓ T r) (fun _ => 1)
-        ≤ ∑ r ∈ range (D + 1), (expertLoss i (classList D ℓ T r) + log n / η +
-            η * (classList D ℓ T r).length / 8) :=
-          sum_le_sum fun r _ => algLoss_le_hoeffding hη _ (hb r) i
-      _ = ∑ r ∈ range (D + 1), expertLoss i (classList D ℓ T r) + (D + 1) * log n / η +
-            η * (∑ r ∈ range (D + 1), ((classList D ℓ T r).length : ℝ)) / 8 := by
-          rw [sum_add_distrib, sum_add_distrib, sum_const, card_range, nsmul_eq_mul, mul_sum,
-            sum_div]
-          push_cast
-          ring
+    have hA := sum_classList D ℓ (algLoss η · fun _ => 1) rfl
+      (fun t => ∑ j, delayedHedge η D ℓ t j * ℓ t j) (fun t => by
+        rw [algLoss_append]
+        simp [algLoss, roundLoss, delayedHedge, classList, sum_div, div_mul_eq_mul_div]) T
+    have hL := sum_classList D ℓ (expertLoss i) rfl (ℓ · i) (fun t => by simp [expertLoss]) T
+    have hN := sum_classList D ℓ (fun ls => (ls.length : ℝ)) (by simp) (fun _ => 1) (by simp) T
+    rw [← hA, ← hL]
+    refine (sum_le_sum fun r _ => algLoss_le_hoeffding hη _ (hb r) i).trans_eq ?_
+    rw [sum_add_distrib, sum_add_distrib, sum_const, card_range, nsmul_eq_mul, ← sum_div, ← mul_sum,
+      hN]
+    simp [mul_div_assoc]
   refine ⟨fun η t => ?_, fun η t ℓ' hℓ' => ?_, hbound, fun hn hT i => ?_⟩
   · -- the weights are positive, so the normalized weights form a distribution
-    set w := weights η (((List.range t).filter fun s => s % (D + 1) = t % (D + 1)).map ℓ)
-      (fun _ => 1) with hw
-    have hpos : ∀ j, 0 < w j := fun j => by rw [hw, weights_apply]; positivity
-    have htot : 0 < total w :=
-      sum_pos (fun j _ => hpos j) ⟨0, mem_univ _⟩
-    refine ⟨fun j => div_nonneg (hpos j).le htot.le, ?_⟩
-    change ∑ j, w j / total w = 1
-    rw [← sum_div]
-    exact div_self htot.ne'
+    have hpos : ∀ j, 0 < weights η
+        (((List.range t).filter fun s => s % (D + 1) = t % (D + 1)).map ℓ) (fun _ => 1) j := by
+      intro j; rw [weights_apply]; positivity
+    have htot := total_pos hpos (NeZero.pos n)
+    exact ⟨fun j => div_nonneg (hpos j).le htot.le, (sum_div ..).symm.trans (div_self htot.ne')⟩
   · -- only the rounds `s` with `s + D + 1 ≤ t` enter the weights
-    have hmap : (((List.range t).filter fun s => s % (D + 1) = t % (D + 1)).map ℓ') =
-        (((List.range t).filter fun s => s % (D + 1) = t % (D + 1)).map ℓ) :=
-      List.map_congr_left fun s hs => hℓ' s (add_le_of_mem hs)
-    funext j
     unfold delayedHedge
-    rw [hmap]
+    rw [List.map_congr_left fun s hs => hℓ' s (add_le_of_mem hs)]
   · -- the tuned rate
     have hTpos : (0 : ℝ) < T := by exact_mod_cast hT
     have hL : 0 < (D + 1) * log n :=
       mul_pos (by positivity) (log_pos (by exact_mod_cast hn : (1 : ℝ) < n))
-    have hη : 0 < √(8 * (D + 1) * log n / T) :=
-      sqrt_pos.2 (div_pos (by rw [mul_assoc]; exact mul_pos (by norm_num) hL) hTpos)
-    have h := hbound _ hη i
+    have h := hbound (√(8 * (D + 1) * log n / T))
+      (sqrt_pos.2 (div_pos (by rw [mul_assoc]; exact mul_pos (by norm_num) hL) hTpos)) i
     have htuned := hoeffdingBound_tuned hTpos hL
     unfold hoeffdingBound at htuned
     rw [show 8 * ((D + 1 : ℝ) * log n) = 8 * (D + 1) * log n by ring,

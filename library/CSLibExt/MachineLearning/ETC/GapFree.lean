@@ -54,26 +54,15 @@ variable {k : ℕ}
 -- `Δ exp (-m Δ² / 4) ≤ √(2 / (e m))` for every real `Δ` and every `m > 0`.
 theorem mul_exp_neg_mul_sq_le {m : ℝ} (hm : 0 < m) (Δ : ℝ) :
     Δ * exp (-m * Δ ^ 2 / 4) ≤ √(2 / (exp 1 * m)) := by
-  rcases lt_or_ge Δ 0 with hΔ | hΔ
-  · exact (mul_neg_of_neg_of_pos hΔ (exp_pos _)).le.trans (sqrt_nonneg _)
   refine le_sqrt_of_sq_le ?_
-  set u := m * Δ ^ 2 / 2 with hu
-  have hu0 : 0 ≤ u := by positivity
-  -- `u ≤ exp (u - 1)`, so `u exp (-u) ≤ exp (-1)`.
-  have h1 : u * exp (-u) ≤ exp (-1) := by
-    have h := add_one_le_exp (u - 1)
-    have h2 : u * exp (-u) ≤ exp (u - 1) * exp (-u) :=
-      mul_le_mul_of_nonneg_right (by linarith) (exp_pos _).le
-    rwa [← exp_add, show u - 1 + -u = -1 by ring] at h2
-  have hsq : (Δ * exp (-m * Δ ^ 2 / 4)) ^ 2 = 2 / m * (u * exp (-u)) := by
-    rw [mul_pow, ← exp_nat_mul, hu]
-    field_simp
-    ring_nf
-  rw [hsq]
-  calc 2 / m * (u * exp (-u)) ≤ 2 / m * exp (-1) := mul_le_mul_of_nonneg_left h1 (by positivity)
-    _ = 2 / (exp 1 * m) := by
-      rw [exp_neg]
-      field_simp
+  -- `u exp (-u) ≤ exp (-1)` for `u = m Δ² / 2`
+  calc (Δ * exp (-m * Δ ^ 2 / 4)) ^ 2
+      = 2 / m * (m * Δ ^ 2 / 2 * exp (-(m * Δ ^ 2 / 2))) := by
+        rw [mul_pow, ← exp_nat_mul]
+        field_simp
+        ring_nf
+    _ ≤ 2 / m * exp (-1) := by gcongr; exact mul_exp_neg_le_exp_neg_one _
+    _ = 2 / (exp 1 * m) := by rw [exp_neg]; field_simp
 
 -- A sum over `k ≥ 1` arms of terms at most `c`, one of which is `0`, is at most `(k - 1) c`.
 private theorem sum_le_sub_one_mul [NeZero k] {f : Fin k → ℝ} {c : ℝ} {i₀ : Fin k}
@@ -124,22 +113,13 @@ theorem regret_etc_le_gap_free [NeZero k] {ν : StochasticBandit k}
 -- `n √(2 / (e m)) ≤ √(2 / e) n^(2/3)` when `n^(2/3) ≤ m` and `n ≥ 1`.
 private theorem mul_sqrt_le_rpow {n : ℕ} (hn : 1 ≤ n) {m : ℝ} (hm : (n : ℝ) ^ ((2 : ℝ) / 3) ≤ m) :
     (n : ℝ) * √(2 / (exp 1 * m)) ≤ √(2 / exp 1) * (n : ℝ) ^ ((2 : ℝ) / 3) := by
-  set t : ℝ := (n : ℝ) ^ ((1 : ℝ) / 3) with ht
-  have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have ht0 : 0 < t := rpow_pos_of_pos (by linarith) _
-  have ht2 : (n : ℝ) ^ ((2 : ℝ) / 3) = t ^ 2 := by
-    rw [ht, ← rpow_natCast, ← rpow_mul hn0]
-    norm_num
-  have ht3 : (n : ℝ) = t ^ 3 := by
-    rw [ht, ← rpow_natCast, ← rpow_mul hn0]
-    norm_num
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  set t : ℝ := (n : ℝ) ^ ((1 : ℝ) / 3)
+  have ht0 : 0 < t := rpow_pos_of_pos hn0 _
+  have ht2 : (n : ℝ) ^ ((2 : ℝ) / 3) = t ^ 2 := by rw [← rpow_mul_natCast hn0.le]; norm_num
+  have ht3 : (n : ℝ) = t ^ 3 := by rw [← rpow_mul_natCast hn0.le]; norm_num
   rw [ht2] at hm ⊢
-  have hm0 : 0 < m := lt_of_lt_of_le (by positivity) hm
-  calc (n : ℝ) * √(2 / (exp 1 * m)) ≤ (n : ℝ) * √(2 / (exp 1 * t ^ 2)) := by
-        refine mul_le_mul_of_nonneg_left (sqrt_le_sqrt ?_) hn0
-        exact div_le_div_of_nonneg_left (by norm_num) (by positivity)
-          (mul_le_mul_of_nonneg_left hm (exp_pos 1).le)
+  calc (n : ℝ) * √(2 / (exp 1 * m)) ≤ (n : ℝ) * √(2 / (exp 1 * t ^ 2)) := by gcongr
     _ = √(2 / exp 1) * t ^ 2 := by
         rw [div_mul_eq_div_div, sqrt_div' _ (sq_nonneg t), sqrt_sq ht0.le, ht3]
         field_simp
@@ -175,49 +155,28 @@ theorem regret_etc_ceil_rpow_le [NeZero k] {ν : StochasticBandit k}
   have hk : (0 : ℝ) ≤ (k : ℝ) - 1 := by
     rw [sub_nonneg]
     exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne k)
-  have hgap : ∀ i, 0 ≤ ν.maxMean - ν.mean i := fun i => sub_nonneg.2 (ν.mean_le_maxMean i)
-  have hS0 : 0 ≤ ∑ i, (ν.maxMean - ν.mean i) := sum_nonneg fun i _ => hgap i
-  have hc : 0 ≤ √(2 / exp 1) := sqrt_nonneg _
   have hp0 : (0 : ℝ) ≤ (n : ℝ) ^ ((2 : ℝ) / 3) := rpow_nonneg (Nat.cast_nonneg n) _
   -- The first bound.
   have first : regret ν (etc m) n ≤
       m * ∑ i, (ν.maxMean - ν.mean i) + √(2 / exp 1) * ((k : ℝ) - 1) * (n : ℝ) ^ ((2 : ℝ) / 3) := by
     rcases Nat.eq_zero_or_pos n with rfl | hn1
-    · have hm0 : m = 0 := by
-        rw [hm_def, Nat.cast_zero, zero_rpow (by norm_num), Nat.ceil_zero]
-      have h := regret_etc_le hν hn
-      rw [hm0] at h ⊢
-      simp only [zero_mul, sub_zero, zero_add, CharP.cast_eq_zero, zero_rpow
-        (show (2 : ℝ) / 3 ≠ 0 by norm_num), mul_zero] at h ⊢
-      exact h
-    · have hpow1 : (1 : ℝ) ≤ (n : ℝ) ^ ((2 : ℝ) / 3) :=
-        one_le_rpow (by exact_mod_cast hn1) (by norm_num)
-      have hm1 : 1 ≤ m := Nat.one_le_iff_ne_zero.2 (Nat.ceil_pos.2 (by linarith)).ne'
-      have hmle : (n : ℝ) ^ ((2 : ℝ) / 3) ≤ m := Nat.le_ceil _
+    · have hz : ((0 : ℕ) : ℝ) ^ ((2 : ℝ) / 3) = 0 := by rw [Nat.cast_zero, zero_rpow (by norm_num)]
+      simpa [hm_def, hz] using regret_etc_le hν hn
+    · have hm1 : 1 ≤ m := Nat.ceil_pos.2 (rpow_pos_of_pos (by exact_mod_cast hn1) _)
       refine (regret_etc_le_gap_free hν hm1 hn).trans (add_le_add le_rfl ?_)
-      have hnk : (n : ℝ) - m * k ≤ n := by
-        have : (0 : ℝ) ≤ m * k := by positivity
-        linarith
-      have hnk0 : (0 : ℝ) ≤ (n : ℝ) - m * k := by
-        rw [sub_nonneg]
-        exact_mod_cast hn
       calc ((n : ℝ) - m * k) * (((k : ℝ) - 1) * √(2 / (exp 1 * m)))
           ≤ (n : ℝ) * (((k : ℝ) - 1) * √(2 / (exp 1 * m))) :=
-            mul_le_mul_of_nonneg_right hnk (mul_nonneg hk (sqrt_nonneg _))
+            mul_le_mul_of_nonneg_right (sub_le_self _ (by positivity)) (by positivity)
         _ = ((k : ℝ) - 1) * ((n : ℝ) * √(2 / (exp 1 * m))) := by ring
         _ ≤ ((k : ℝ) - 1) * (√(2 / exp 1) * (n : ℝ) ^ ((2 : ℝ) / 3)) :=
-            mul_le_mul_of_nonneg_left (mul_sqrt_le_rpow hn1 hmle) hk
-        _ = √(2 / exp 1) * ((k : ℝ) - 1) * (n : ℝ) ^ ((2 : ℝ) / 3) := by ring
+            mul_le_mul_of_nonneg_left (mul_sqrt_le_rpow hn1 (Nat.le_ceil _)) hk
+        _ = _ := by ring
   refine ⟨first, fun h1 => first.trans ?_⟩
   -- The second bound: `∑ Δ_i ≤ k - 1` and `m ≤ n^(2/3) + 1`.
   obtain ⟨i₀, hi₀⟩ := ν.exists_mean_eq_maxMean
-  have hS : ∑ i, (ν.maxMean - ν.mean i) ≤ ((k : ℝ) - 1) * 1 :=
-    sum_le_sub_one_mul (i₀ := i₀) (by rw [hi₀, sub_self]) h1
-  have hmlt : (m : ℝ) ≤ (n : ℝ) ^ ((2 : ℝ) / 3) + 1 := (Nat.ceil_lt_add_one hp0).le
-  have hmS : (m : ℝ) * ∑ i, (ν.maxMean - ν.mean i) ≤
-      ((n : ℝ) ^ ((2 : ℝ) / 3) + 1) * ((k : ℝ) - 1) := by
-    rw [mul_one] at hS
-    exact mul_le_mul hmlt hS hS0 (by positivity)
-  nlinarith [hmS]
+  have hS := sum_le_sub_one_mul (i₀ := i₀) (by rw [hi₀, sub_self]) h1
+  have hmS := mul_le_mul (Nat.ceil_lt_add_one hp0).le hS
+    (sum_nonneg fun i _ => sub_nonneg.2 (ν.mean_le_maxMean i)) (by positivity)
+  linarith
 
 end Cslib.MachineLearning.ETC
