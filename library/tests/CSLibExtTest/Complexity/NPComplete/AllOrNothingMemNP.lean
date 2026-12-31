@@ -25,28 +25,14 @@ open MetaMathlibExt.Complexity.NPComplete.AllOrNothing
 private abbrev square : AllOrNothingInstance := (2, [[0, 0], [1, 1]])
 private abbrev diagonal : AllOrNothingInstance := (2, [[0, 1], [1, 0]])
 private abbrev loopCells : List Point := [(0, 0), (0, 1), (1, 1), (1, 0), (0, 0)]
-private abbrev indices := [0, 1, 2, 3, 4, 5]
 
 example : allOrNothingDec (bitEncode square) = true := by
   simp only [allOrNothingDec, bitDecode_bitEncode, decide_eq_true_eq]
-  apply check_sound (w := 2) (U := indices) (D := [[0, 1], [0, 1]]) (p := loopCells)
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · unfold shape; decide
-  · unfold covers; decide
-  · unfold connectedCheck someCell eachCell every lookup near; decide
-  · unfold cycleCheck every pt near; decide
-  · unfold regionCheck eachCell every visited lookup near; decide
-  · unfold entryCheck every enters pt lookup; decide
+  exact check_sound (D := [[0, 1], [0, 1]]) (p := loopCells) (by decide)
 
-example : ¬ entryCheck diagonal indices loopCells := by
-  intro h
-  have := h 0 (by decide) (by decide) 1 (by decide) (by decide) 3 (by decide) (by decide)
-    (by unfold enters lookup pt; decide) (by unfold enters lookup pt; decide)
-  contradiction
+example : entryCheck diagonal loopCells = false := by decide
 
-example : ¬ connectedCheck diagonal 2 indices [[0, 0], [0, 0]] := by
-  unfold connectedCheck someCell eachCell every lookup near
-  decide
+example : connectedCheck diagonal [[0, 0], [0, 0]] = false := by decide
 
 -- No three-edge cycle fits inside a single cell.
 example : allOrNothingDec (bitEncode ((1, [[0]]) : AllOrNothingInstance)) = false := by
