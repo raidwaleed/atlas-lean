@@ -87,14 +87,9 @@ theorem rank_fromBlocks_zero₁₂_zero₂₁ {m n p q : Type*} [Fintype m] [Fin
 theorem rank_eq_zero_iff {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n K) :
     A.rank = 0 ↔ A = 0 := by
   classical
-  constructor
-  · intro h
-    rw [rank, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
-    ext i j
-    have := congrArg (fun f => f (Pi.single j 1) i) h
-    simpa [mulVecLin_apply, mulVec_single] using this
-  · rintro rfl
-    exact rank_zero
+  refine ⟨fun h => ?_, fun h => h ▸ rank_zero⟩
+  rw [rank, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
+  exact ext_of_mulVec_single fun j => by simpa using DFunLike.congr_fun h (Pi.single j 1)
 
 /-- **Schur rank additivity.** If the top-left block `A` is invertible, the rank of
 `[[A, B], [C, D]]` is `card m` plus the rank of the Schur complement `D - C A⁻¹ B`. -/
@@ -104,12 +99,8 @@ theorem rank_fromBlocks_of_isUnit_det {m p q : Type*} [Fintype m] [Fintype p] [F
     (hA : IsUnit A.det) :
     (fromBlocks A B C D).rank = Fintype.card m + (D - C * A⁻¹ * B).rank := by
   let _ := A.invertibleOfIsUnitDet hA
-  have hL : IsUnit (fromBlocks 1 0 (C * ⅟A) 1 : Matrix (m ⊕ p) (m ⊕ p) K).det := by
-    rw [det_fromBlocks_zero₁₂, det_one, det_one, mul_one]
-    exact isUnit_one
-  have hU : IsUnit (fromBlocks 1 (⅟A * B) 0 1 : Matrix (m ⊕ q) (m ⊕ q) K).det := by
-    rw [det_fromBlocks_zero₂₁, det_one, det_one, mul_one]
-    exact isUnit_one
+  have hL : IsUnit (fromBlocks 1 0 (C * ⅟A) 1 : Matrix (m ⊕ p) (m ⊕ p) K).det := by simp
+  have hU : IsUnit (fromBlocks 1 (⅟A * B) 0 1 : Matrix (m ⊕ q) (m ⊕ q) K).det := by simp
   rw [fromBlocks_eq_of_invertible₁₁ A B C D, rank_mul_eq_left_of_isUnit_det _ _ hU,
     rank_mul_eq_right_of_isUnit_det _ _ hL, rank_fromBlocks_zero₁₂_zero₂₁,
     rank_of_isUnit A ((isUnit_iff_isUnit_det A).mpr hA), invOf_eq_nonsing_inv]
@@ -159,19 +150,11 @@ private theorem exists_isUnit_det_submatrix_of_le_rank {ι κ : Type*} [Fintype 
   classical
   obtain ⟨c, hc⟩ := exists_linearIndependent_row_of_le_rank (k := k) Fᵀ
     (by rw [rank_transpose]; exact hF)
-  set G : Matrix ι (Fin k) K := F.submatrix id c with hGdef
-  have hGt : Gᵀ.row = Fᵀ.row ∘ c := by
-    funext j i
-    rfl
-  have hG : G.rank = k := by
-    rw [← rank_transpose, LinearIndependent.rank_matrix (hGt ▸ hc), Fintype.card_fin]
-  obtain ⟨r, hr⟩ := exists_linearIndependent_row_of_rank_eq G hG
-  refine ⟨r, c, ?_⟩
-  have hrow : (F.submatrix r c).row = G.row ∘ r := by
-    funext i j
-    rfl
-  rw [← isUnit_iff_isUnit_det, ← linearIndependent_row_iff_isUnit, hrow]
-  exact hr
+  have hG : (F.submatrix id c).rank = k := by
+    rw [← rank_transpose, LinearIndependent.rank_matrix (M := (F.submatrix id c)ᵀ) hc,
+      Fintype.card_fin]
+  obtain ⟨r, hr⟩ := exists_linearIndependent_row_of_rank_eq _ hG
+  exact ⟨r, c, by rwa [← isUnit_iff_isUnit_det, ← linearIndependent_row_iff_isUnit]⟩
 
 end MinorHelpers
 
@@ -204,11 +187,7 @@ theorem exists_reindex_isUnit_det_toBlocks₁₁ {n r k : ℕ} (F : Matrix (Fin 
   obtain ⟨e₁, he₁⟩ := exists_equiv_sum_symm_inl_fin ρ
   obtain ⟨e₂, he₂⟩ := exists_equiv_sum_symm_inl_fin γ
   refine ⟨e₁, e₂, ?_⟩
-  have hblk : (reindex e₁ e₂ F).toBlocks₁₁ = F.submatrix ρ γ := by
-    ext i j
-    simp [toBlocks₁₁, he₁, he₂]
-  rw [hblk]
-  exact h
+  rwa [show (reindex e₁ e₂ F).toBlocks₁₁ = F.submatrix ρ γ by ext; simp [toBlocks₁₁, he₁, he₂]]
 
 end Matrix
 
@@ -278,11 +257,6 @@ theorem dim_add_codim {n r k : ℕ} (hn : k ≤ n) (hr : k ≤ r) :
 
 section Aux
 
-private theorem mem_tangentSpace {ι κ : Type*} [Fintype ι] [Fintype κ] {F X : Matrix ι κ K} :
-    X ∈ tangentSpace F ↔
-      ∀ (u : ι → K) (v : κ → K), u ᵥ* F = 0 → F *ᵥ v = 0 → u ⬝ᵥ (X *ᵥ v) = 0 :=
-  Iff.rfl
-
 private theorem mem_normalSpace {ι κ : Type*} [Fintype ι] [Fintype κ] {F Y : Matrix ι κ K} :
     Y ∈ normalSpace F ↔ Fᵀ * Y = 0 ∧ Y * Fᵀ = 0 :=
   Iff.rfl
@@ -290,73 +264,14 @@ private theorem mem_normalSpace {ι κ : Type*} [Fintype ι] [Fintype κ] {F Y :
 variable {ι κ ι' κ' : Type*} [Fintype ι] [Fintype κ] [Fintype ι'] [Fintype κ']
   [DecidableEq ι] [DecidableEq κ] [DecidableEq ι'] [DecidableEq κ']
 
-private theorem mul_eq_zero_iff_of_mul_eq_one_left {l m n : Type*} [Fintype l] [Fintype m] [DecidableEq l]
-    {A : Matrix m l K} {A' : Matrix l m K} (h : A' * A = 1) (M : Matrix l n K) :
-    A * M = 0 ↔ M = 0 :=
-  ⟨fun hM => by rw [← Matrix.one_mul M, ← h, Matrix.mul_assoc, hM, Matrix.mul_zero],
-    fun hM => by rw [hM, Matrix.mul_zero]⟩
-
-private theorem mul_eq_zero_iff_of_mul_eq_one_right {l m n : Type*} [Fintype l] [Fintype n] [DecidableEq n]
-    {B : Matrix n l K} {B' : Matrix l n K} (h : B * B' = 1) (M : Matrix m n K) :
-    M * B = 0 ↔ M = 0 :=
-  ⟨fun hM => by rw [← Matrix.mul_one M, ← h, ← Matrix.mul_assoc, hM, Matrix.zero_mul],
-    fun hM => by rw [hM, Matrix.zero_mul]⟩
-
-private theorem mem_tangentSpace_mul_mul_iff (F : Matrix ι κ K)
-    {P : Matrix ι' ι K} {P' : Matrix ι ι' K} {Q : Matrix κ κ' K} {Q' : Matrix κ' κ K}
-    (hP : P * P' = 1) (hP' : P' * P = 1) (hQ : Q * Q' = 1) (hQ' : Q' * Q = 1)
-    (X : Matrix ι' κ' K) :
-    X ∈ tangentSpace (P * F * Q) ↔ P' * X * Q' ∈ tangentSpace F := by
-  simp only [mem_tangentSpace]
-  constructor
-  · intro hX u v hu hv
-    have h1 : (u ᵥ* P') ᵥ* (P * F * Q) = 0 := by
-      rw [vecMul_vecMul, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hP', Matrix.one_mul,
-        ← vecMul_vecMul, hu, zero_vecMul]
-    have h2 : (P * F * Q) *ᵥ (Q' *ᵥ v) = 0 := by
-      rw [mulVec_mulVec, Matrix.mul_assoc, hQ, Matrix.mul_one, ← mulVec_mulVec, hv, mulVec_zero]
-    have h3 := hX (u ᵥ* P') (Q' *ᵥ v) h1 h2
-    rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec]
-    exact h3
-  · intro hX u v hu hv
-    have h1 : (u ᵥ* P) ᵥ* F = 0 := by
-      have h : u ᵥ* (P * F * Q) ᵥ* Q' = 0 := by rw [hu, zero_vecMul]
-      rwa [vecMul_vecMul, Matrix.mul_assoc, hQ, Matrix.mul_one, ← vecMul_vecMul] at h
-    have h2 : F *ᵥ (Q *ᵥ v) = 0 := by
-      have h : P' *ᵥ ((P * F * Q) *ᵥ v) = 0 := by rw [hv, mulVec_zero]
-      rwa [mulVec_mulVec, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hP', Matrix.one_mul,
-        ← mulVec_mulVec] at h
-    have h3 := hX (u ᵥ* P) (Q *ᵥ v) h1 h2
-    have e1 : (P' * X * Q') *ᵥ (Q *ᵥ v) = P' *ᵥ (X *ᵥ v) := by
-      rw [mulVec_mulVec, Matrix.mul_assoc, hQ', Matrix.mul_one, ← mulVec_mulVec]
-    rw [e1, dotProduct_mulVec, vecMul_vecMul, hP, vecMul_one] at h3
-    exact h3
-
-private theorem mem_normalSpace_mul_mul_iff (F : Matrix ι κ K)
-    {P : Matrix ι' ι K} {P' : Matrix ι ι' K} {Q : Matrix κ κ' K} {Q' : Matrix κ' κ K}
-    (hP : P * P' = 1) (hP' : P' * P = 1) (hQ : Q * Q' = 1) (hQ' : Q' * Q = 1)
-    (Y : Matrix ι' κ' K) :
-    Y ∈ normalSpace (P * F * Q) ↔ Pᵀ * Y * Qᵀ ∈ normalSpace F := by
-  have tP : P'ᵀ * Pᵀ = 1 := by rw [← transpose_mul, hP, transpose_one]
-  have tP' : Pᵀ * P'ᵀ = 1 := by rw [← transpose_mul, hP', transpose_one]
-  have tQ : Q'ᵀ * Qᵀ = 1 := by rw [← transpose_mul, hQ, transpose_one]
-  have tQ' : Qᵀ * Q'ᵀ = 1 := by rw [← transpose_mul, hQ', transpose_one]
-  simp only [mem_normalSpace, transpose_mul, Matrix.mul_assoc]
-  have e2 : Fᵀ * (Pᵀ * (Y * Qᵀ)) = Fᵀ * (Pᵀ * Y) * Qᵀ := by simp only [Matrix.mul_assoc]
-  have e3 : Y * (Qᵀ * (Fᵀ * Pᵀ)) = Y * (Qᵀ * Fᵀ) * Pᵀ := by simp only [Matrix.mul_assoc]
-  rw [e2, e3, mul_eq_zero_iff_of_mul_eq_one_left tQ, mul_eq_zero_iff_of_mul_eq_one_right tQ',
-    mul_eq_zero_iff_of_mul_eq_one_right tP', mul_eq_zero_iff_of_mul_eq_one_left tP]
-
 omit [DecidableEq ι'] [DecidableEq κ'] in
 private theorem trace_change {P : Matrix ι' ι K} {P' : Matrix ι ι' K} {Q : Matrix κ κ' K}
     {Q' : Matrix κ' κ K} (hP' : P' * P = 1) (hQ : Q * Q' = 1) (X Y : Matrix ι κ K) :
     ((P * X * Q)ᵀ * (P'ᵀ * Y * Q'ᵀ)).trace = (Xᵀ * Y).trace := by
-  have tP' : Pᵀ * P'ᵀ = 1 := by rw [← transpose_mul, hP', transpose_one]
-  have tQ : Q'ᵀ * Qᵀ = 1 := by rw [← transpose_mul, hQ, transpose_one]
-  have e : (P * X * Q)ᵀ * (P'ᵀ * Y * Q'ᵀ) = Qᵀ * (Xᵀ * Y * Q'ᵀ) := by
-    simp only [transpose_mul, Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc Pᵀ, tP', Matrix.one_mul]
-  rw [e, trace_mul_comm, Matrix.mul_assoc, Matrix.mul_assoc, tQ, Matrix.mul_one]
+  rw [transpose_mul, transpose_mul, Matrix.mul_assoc, trace_mul_comm]
+  simp only [Matrix.mul_assoc]
+  rw [← transpose_mul Q Q', hQ, transpose_one, Matrix.mul_one, ← Matrix.mul_assoc Pᵀ,
+    ← transpose_mul P', hP', transpose_one, Matrix.one_mul]
 
 omit [DecidableEq ι'] [DecidableEq κ'] in
 /-- For matrices over a field `K` with finite index types `ι`, `κ`, `ι'`, `κ'`, where `ι` and
@@ -379,6 +294,40 @@ private def changeEquiv (P : Matrix ι' ι K) (P' : Matrix ι ι' K) (Q : Matrix
   left_inv := mul_mul_mul_mul_cancel hP' hQ
   right_inv := mul_mul_mul_mul_cancel hP hQ'
 
+omit [DecidableEq ι'] [DecidableEq κ'] in
+/-- For matrices over a field `K` with finite index types `ι`, `κ`, `ι'`, `κ'`, where `ι` and
+`κ` have decidable equality: if `P' * P = 1`, `Q * Q' = 1` and `X` lies in the tangent space at
+`F`, then `P X Q` lies in the tangent space at `P F Q`. -/
+private theorem mul_mul_mem_tangentSpace {F X : Matrix ι κ K} {P : Matrix ι' ι K}
+    {P' : Matrix ι ι' K} {Q : Matrix κ κ' K} {Q' : Matrix κ' κ K} (hP' : P' * P = 1)
+    (hQ : Q * Q' = 1) (hX : X ∈ tangentSpace F) : P * X * Q ∈ tangentSpace (P * F * Q) := by
+  intro u v hu hv
+  have h1 := congrArg (· ᵥ* Q') hu
+  have h2 := congrArg (P' *ᵥ ·) hv
+  simp only [vecMul_vecMul, Matrix.mul_assoc, hQ, Matrix.mul_one, zero_vecMul] at h1
+  simp only [mulVec_mulVec, ← Matrix.mul_assoc, hP', Matrix.one_mul, mulVec_zero] at h2
+  rw [← vecMul_vecMul] at h1
+  rw [← mulVec_mulVec] at h2
+  simpa only [mulVec_mulVec, ← dotProduct_mulVec, Matrix.mul_assoc] using hX _ _ h1 h2
+
+omit [DecidableEq ι'] [DecidableEq κ'] in
+/-- For matrices over a field `K` with finite index types `ι`, `κ`, `ι'`, `κ'`, where `ι` and
+`κ` have decidable equality: if `P' * P = 1`, `Q * Q' = 1` and `Y` lies in the normal space at
+`F`, then `P'ᵀ Y Q'ᵀ` lies in the normal space at `P F Q`. -/
+private theorem mul_mul_mem_normalSpace {F Y : Matrix ι κ K} {P : Matrix ι' ι K}
+    {P' : Matrix ι ι' K} {Q : Matrix κ κ' K} {Q' : Matrix κ' κ K} (hP' : P' * P = 1)
+    (hQ : Q * Q' = 1) (hY : Y ∈ normalSpace F) :
+    P'ᵀ * Y * Q'ᵀ ∈ normalSpace (P * F * Q) := by
+  have tP : Pᵀ * P'ᵀ = 1 := by rw [← transpose_mul, hP', transpose_one]
+  have tQ : Q'ᵀ * Qᵀ = 1 := by rw [← transpose_mul, hQ, transpose_one]
+  constructor
+  · rw [show (P * F * Q)ᵀ * (P'ᵀ * Y * Q'ᵀ) = Qᵀ * (Fᵀ * ((Pᵀ * P'ᵀ) * Y)) * Q'ᵀ by
+      simp only [transpose_mul, Matrix.mul_assoc], tP, Matrix.one_mul, hY.1, Matrix.mul_zero,
+      Matrix.zero_mul]
+  · rw [show P'ᵀ * Y * Q'ᵀ * (P * F * Q)ᵀ = P'ᵀ * (Y * ((Q'ᵀ * Qᵀ) * Fᵀ)) * Pᵀ by
+      simp only [transpose_mul, Matrix.mul_assoc], tQ, Matrix.one_mul, hY.2, Matrix.mul_zero,
+      Matrix.zero_mul]
+
 private theorem finrank_tangentSpace_mul_mul (F : Matrix ι κ K)
     {P : Matrix ι' ι K} {P' : Matrix ι ι' K} {Q : Matrix κ κ' K} {Q' : Matrix κ' κ K}
     (hP : P * P' = 1) (hP' : P' * P = 1) (hQ : Q * Q' = 1) (hQ' : Q' * Q = 1) :
@@ -387,7 +336,10 @@ private theorem finrank_tangentSpace_mul_mul (F : Matrix ι κ K)
       (changeEquiv P P' Q Q' hP hP' hQ hQ' : Matrix ι κ K →ₗ[K] Matrix ι' κ' K) := by
     ext X
     rw [Submodule.mem_map_equiv]
-    exact mem_tangentSpace_mul_mul_iff F hP hP' hQ hQ' X
+    change _ ↔ P' * X * Q' ∈ _
+    exact ⟨fun h => by simpa only [mul_mul_mul_mul_cancel hP' hQ] using
+      mul_mul_mem_tangentSpace hP hQ' h, fun h => by
+        simpa only [mul_mul_mul_mul_cancel hP hQ'] using mul_mul_mem_tangentSpace hP' hQ h⟩
   rw [h, LinearEquiv.finrank_map_eq]
 
 private theorem finrank_normalSpace_mul_mul (F : Matrix ι κ K)
@@ -403,7 +355,10 @@ private theorem finrank_normalSpace_mul_mul (F : Matrix ι κ K)
         (changeEquiv P'ᵀ Pᵀ Q'ᵀ Qᵀ tP tP' tQ tQ' : Matrix ι κ K →ₗ[K] Matrix ι' κ' K) := by
     ext Y
     rw [Submodule.mem_map_equiv]
-    exact mem_normalSpace_mul_mul_iff F hP hP' hQ hQ' Y
+    change _ ↔ Pᵀ * Y * Qᵀ ∈ _
+    exact ⟨fun h => by simpa only [mul_mul_mul_mul_cancel hP' hQ] using
+      mul_mul_mem_normalSpace hP hQ' h, fun h => by
+        simpa only [mul_mul_mul_mul_cancel tP tQ'] using mul_mul_mem_normalSpace hP' hQ h⟩
   rw [h, LinearEquiv.finrank_map_eq]
 
 end Aux
@@ -428,68 +383,27 @@ theorem exists_normalForm {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq
   obtain ⟨r, c, hrc⟩ := exists_isUnit_det_submatrix_of_rank_eq F hF
   obtain ⟨e₁, he₁⟩ := exists_equiv_sum_symm_inl' r
   obtain ⟨e₂, he₂⟩ := exists_equiv_sum_symm_inl' c
-  set G := reindex e₁ e₂ F with hG
-  have hA : G.toBlocks₁₁ = F.submatrix r c := by
-    ext i j
-    simp [G, toBlocks₁₁, he₁, he₂]
-  have hAu : IsUnit G.toBlocks₁₁.det := hA ▸ hrc
-  have hGrank : G.rank = Fintype.card (Fin k) := by
-    rw [hG, rank_reindex, hF, Fintype.card_fin]
-  have hD := (rank_eq_iff_toBlocks₂₂_eq_of_isUnit_det_toBlocks₁₁ G hAu).mp hGrank
-  set A := G.toBlocks₁₁ with hAdef
-  set B := G.toBlocks₁₂ with hBdef
-  set C := G.toBlocks₂₁ with hCdef
-  set D := G.toBlocks₂₂ with hDdef
-  have hGblk : G = fromBlocks A B C D := (fromBlocks_toBlocks G).symm
-  let P₀ : Matrix (Fin k ⊕ Fin (Fintype.card ι - k)) ι K := (1 : Matrix ι ι K).submatrix e₁.symm id
-  let P₀' : Matrix ι (Fin k ⊕ Fin (Fintype.card ι - k)) K :=
-    (1 : Matrix ι ι K).submatrix id e₁.symm
-  let Q₀ : Matrix κ (Fin k ⊕ Fin (Fintype.card κ - k)) K := (1 : Matrix κ κ K).submatrix id e₂.symm
-  let Q₀' : Matrix (Fin k ⊕ Fin (Fintype.card κ - k)) κ K :=
-    (1 : Matrix κ κ K).submatrix e₂.symm id
-  have hP₀ : P₀ * P₀' = 1 := by
-    ext a b
-    simp [P₀, P₀', Matrix.mul_apply, Matrix.one_apply]
-  have hP₀' : P₀' * P₀ = 1 := by
-    simp only [P₀, P₀']
-    rw [submatrix_mul_equiv, Matrix.one_mul, submatrix_id_id]
-  have hQ₀ : Q₀ * Q₀' = 1 := by
-    simp only [Q₀, Q₀']
-    rw [submatrix_mul_equiv, Matrix.one_mul, submatrix_id_id]
-  have hQ₀' : Q₀' * Q₀ = 1 := by
-    ext a b
-    simp [Q₀, Q₀', Matrix.mul_apply, Matrix.one_apply]
-  have hPFQ : P₀ * F * Q₀ = G := by
-    ext a b
-    simp [P₀, Q₀, G, Matrix.mul_apply, Matrix.one_apply]
-  have hinv : A⁻¹ * A = 1 := nonsing_inv_mul A hAu
-  have hinv' : A * A⁻¹ = 1 := mul_nonsing_inv A hAu
-  let L : Matrix (Fin k ⊕ Fin (Fintype.card ι - k)) (Fin k ⊕ Fin (Fintype.card ι - k)) K :=
-    fromBlocks A⁻¹ 0 (-(C * A⁻¹)) 1
-  let L' : Matrix (Fin k ⊕ Fin (Fintype.card ι - k)) (Fin k ⊕ Fin (Fintype.card ι - k)) K :=
-    fromBlocks A 0 C 1
-  let R : Matrix (Fin k ⊕ Fin (Fintype.card κ - k)) (Fin k ⊕ Fin (Fintype.card κ - k)) K :=
-    fromBlocks 1 (-(A⁻¹ * B)) 0 1
-  let R' : Matrix (Fin k ⊕ Fin (Fintype.card κ - k)) (Fin k ⊕ Fin (Fintype.card κ - k)) K :=
-    fromBlocks 1 (A⁻¹ * B) 0 1
-  have hL : L * L' = 1 := by
-    simp [L, L', fromBlocks_multiply, hinv, Matrix.mul_assoc]
-  have hL' : L' * L = 1 := by
-    simp [L, L', fromBlocks_multiply, hinv']
-  have hR : R * R' = 1 := by
-    simp [R, R', fromBlocks_multiply]
-  have hR' : R' * R = 1 := by
-    simp [R, R', fromBlocks_multiply]
-  have hLGR : L * G * R = fromBlocks 1 0 0 0 := by
-    rw [hGblk, hD]
-    simp [L, R, fromBlocks_multiply, hinv, Matrix.mul_assoc]
-  refine ⟨L * P₀, P₀' * L', Q₀ * R, R' * Q₀', ?_, ?_, ?_, ?_, ?_⟩
-  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc P₀, hP₀, Matrix.one_mul, hL]
-  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc L', hL', Matrix.one_mul, hP₀']
-  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc R, hR, Matrix.one_mul, hQ₀]
-  · rw [Matrix.mul_assoc, ← Matrix.mul_assoc Q₀', hQ₀', Matrix.one_mul, hR']
-  · rw [show L * P₀ * F * (Q₀ * R) = L * (P₀ * F * Q₀) * R by simp only [Matrix.mul_assoc],
-      hPFQ, hLGR]
+  -- block coordinates: `F` is a permuted `[[A, B], [C, C A⁻¹ B]]`
+  obtain ⟨A, B, C, D, hG⟩ : ∃ A B C D, reindex e₁ e₂ F = fromBlocks A B C D :=
+    ⟨_, _, _, _, (fromBlocks_toBlocks _).symm⟩
+  have hF' : F = (fromBlocks A B C D).submatrix e₁ e₂ := by rw [← hG]; ext; simp
+  have hA : IsUnit A.det := by
+    rwa [show A = F.submatrix r c by ext i j; simp [hF', ← he₁, ← he₂]]
+  obtain rfl : D = C * A⁻¹ * B := sub_eq_zero.1 ((rank_fromBlocks_eq_card_iff A B C D hA).1
+    (by rw [← hG, rank_reindex, hF, Fintype.card_fin]))
+  have h1 := nonsing_inv_mul A hA
+  have h2 := mul_nonsing_inv A hA
+  refine ⟨(fromBlocks A⁻¹ 0 (-(C * A⁻¹)) 1).submatrix id e₁,
+    (fromBlocks A 0 C 1).submatrix e₁ id, (fromBlocks 1 (-(A⁻¹ * B)) 0 1).submatrix e₂ id,
+    (fromBlocks 1 (A⁻¹ * B) 0 1).submatrix id e₂, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [submatrix_mul_equiv]
+    simp [fromBlocks_multiply, h1, Matrix.mul_assoc]
+  · exact (submatrix_mul_equiv _ _ e₁ (Equiv.refl _) e₁).trans (by simp [fromBlocks_multiply, h2])
+  · exact (submatrix_mul_equiv _ _ e₂ (Equiv.refl _) e₂).trans (by simp [fromBlocks_multiply])
+  · rw [submatrix_mul_equiv]
+    simp [fromBlocks_multiply]
+  · rw [hF', submatrix_mul_equiv, submatrix_mul_equiv]
+    simp [fromBlocks_multiply, h1, Matrix.mul_assoc]
 
 end NormalForm
 
@@ -500,49 +414,24 @@ variable {m p q : Type*} [Fintype m] [Fintype p] [Fintype q]
 
 private theorem mem_tangentSpace_fromBlocks_one (X : Matrix (m ⊕ p) (m ⊕ q) K) :
     X ∈ tangentSpace (fromBlocks (1 : Matrix m m K) 0 0 0) ↔ X.toBlocks₂₂ = 0 := by
-  rw [mem_tangentSpace]
-  constructor
-  · intro hX
-    ext i j
-    have hu : Pi.single (Sum.inr i) (1 : K) ᵥ*
-        fromBlocks (1 : Matrix m m K) 0 0 (0 : Matrix p q K) = 0 := by
-      ext a
-      cases a <;> simp
-    have hv : fromBlocks (1 : Matrix m m K) 0 0 (0 : Matrix p q K) *ᵥ
-        Pi.single (Sum.inr j) (1 : K) = 0 := by
-      ext a
-      cases a <;> simp
-    have h := hX _ _ hu hv
-    simpa [mulVec_single, single_dotProduct, toBlocks₂₂] using h
-  · intro hX u v hu hv
-    have hu' : ∀ a, u (Sum.inl a) = 0 := fun a => by
-      have h := congrFun hu (Sum.inl a)
-      simpa [vecMul_fromBlocks] using h
-    have hv' : ∀ b, v (Sum.inl b) = 0 := fun b => by
-      have h := congrFun hv (Sum.inl b)
-      simpa [fromBlocks_mulVec] using h
-    have hX' : ∀ i j, X (Sum.inr i) (Sum.inr j) = 0 := fun i j => congrFun (congrFun hX i) j
+  refine ⟨fun hX => ?_, fun hX u v hu hv => ?_⟩
+  · ext i j
+    simpa [mulVec_single, single_dotProduct, toBlocks₂₂] using hX (Pi.single (Sum.inr i) 1)
+      (Pi.single (Sum.inr j) 1) (by ext (a | a) <;> simp) (by ext (a | a) <;> simp)
+  · have hu' (a) : u (Sum.inl a) = 0 := by simpa [vecMul_fromBlocks] using congrFun hu (Sum.inl a)
+    have hv' (b) : v (Sum.inl b) = 0 := by simpa [fromBlocks_mulVec] using congrFun hv (Sum.inl b)
+    have hX' (i j) : X (Sum.inr i) (Sum.inr j) = 0 := congrFun (congrFun hX i) j
     simp [dotProduct, mulVec, Fintype.sum_sum_type, hu', hv', hX']
 
 omit [DecidableEq p] [DecidableEq q] in
 private theorem mem_normalSpace_fromBlocks_one (Y : Matrix (m ⊕ p) (m ⊕ q) K) :
     Y ∈ normalSpace (fromBlocks (1 : Matrix m m K) 0 0 0) ↔ fromBlocks 0 0 0 Y.toBlocks₂₂ = Y := by
-  rw [mem_normalSpace]
   obtain ⟨A, B, C, D, rfl⟩ : ∃ A B C D, Y = fromBlocks A B C D :=
     ⟨_, _, _, _, (fromBlocks_toBlocks Y).symm⟩
-  have h1 : (fromBlocks (1 : Matrix m m K) 0 0 (0 : Matrix p q K))ᵀ * fromBlocks A B C D =
-      fromBlocks A B 0 0 := by
-    simp [fromBlocks_transpose, fromBlocks_multiply]
-  have h2 : fromBlocks A B C D * (fromBlocks (1 : Matrix m m K) 0 0 (0 : Matrix p q K))ᵀ =
-      fromBlocks A 0 C 0 := by
-    simp [fromBlocks_transpose, fromBlocks_multiply]
-  rw [h1, h2, toBlocks_fromBlocks₂₂, ← fromBlocks_zero, fromBlocks_inj, ← fromBlocks_zero,
-    fromBlocks_inj, fromBlocks_inj]
-  constructor
-  · rintro ⟨⟨hA, hB, -, -⟩, ⟨-, -, hC, -⟩⟩
-    exact ⟨hA.symm, hB.symm, hC.symm, rfl⟩
-  · rintro ⟨hA, hB, hC, -⟩
-    exact ⟨⟨hA.symm, hB.symm, rfl, rfl⟩, ⟨hA.symm, rfl, hC.symm, rfl⟩⟩
+  rw [mem_normalSpace]
+  simp only [fromBlocks_transpose, fromBlocks_multiply, toBlocks_fromBlocks₂₂, ← fromBlocks_zero,
+    fromBlocks_inj]
+  simp [eq_comm, and_assoc, and_left_comm]
 
 /-- `toBlocks₂₂` as a linear map. -/
 private def toBlocks₂₂ₗ : Matrix (m ⊕ p) (m ⊕ q) K →ₗ[K] Matrix p q K where
@@ -582,16 +471,10 @@ private theorem finrank_normalSpace_fromBlocks_one :
   have hrange : normalSpace (fromBlocks (1 : Matrix m m K) 0 0 (0 : Matrix p q K)) =
       LinearMap.range (fromBlocks₂₂ₗ (K := K) (m := m) (p := p) (q := q)) := by
     ext Y
-    rw [mem_normalSpace_fromBlocks_one, LinearMap.mem_range]
-    constructor
-    · intro h
-      exact ⟨Y.toBlocks₂₂, h⟩
-    · rintro ⟨Z, rfl⟩
-      rfl
-  have hinj : Function.Injective (fromBlocks₂₂ₗ (K := K) (m := m) (p := p) (q := q)) := by
-    intro Z W h
-    have h' := congrArg toBlocks₂₂ h
-    simpa [fromBlocks₂₂ₗ] using h'
+    rw [mem_normalSpace_fromBlocks_one]
+    exact ⟨fun h => ⟨_, h⟩, by rintro ⟨Z, rfl⟩; rfl⟩
+  have hinj : Function.Injective (fromBlocks₂₂ₗ (K := K) (m := m) (p := p) (q := q)) :=
+    fun Z W h => by simpa [fromBlocks₂₂ₗ] using congrArg toBlocks₂₂ h
   rw [hrange, LinearMap.finrank_range_of_inj hinj, Module.finrank_matrix, Module.finrank_self,
     mul_one]
 
@@ -649,30 +532,18 @@ theorem finrank_normalSpace (F : Matrix ι κ K) {k : ℕ} (hF : F.rank = k) :
 theorem mem_normalSpace_iff (F Y : Matrix ι κ K) :
     Y ∈ normalSpace F ↔ ∀ X ∈ tangentSpace F, (Xᵀ * Y).trace = 0 := by
   classical
-  constructor
-  · intro hY X hX
-    obtain ⟨P, P', Q, Q', hP, hP', hQ, hQ', hPFQ⟩ := exists_normalForm F rfl
-    have hX0 : P * X * Q ∈ tangentSpace (P * F * Q) := by
-      rwa [mem_tangentSpace_mul_mul_iff F hP hP' hQ hQ', mul_mul_mul_mul_cancel hP' hQ]
-    have hY0 : P'ᵀ * Y * Q'ᵀ ∈ normalSpace (P * F * Q) := by
-      rw [mem_normalSpace_mul_mul_iff F hP hP' hQ hQ']
-      have tP' : Pᵀ * P'ᵀ = 1 := by rw [← transpose_mul, hP', transpose_one]
-      have tQ : Q'ᵀ * Qᵀ = 1 := by rw [← transpose_mul, hQ, transpose_one]
-      rwa [mul_mul_mul_mul_cancel tP' tQ]
-    rw [hPFQ] at hX0 hY0
+  refine ⟨fun hY X hX => ?_, fun h => ⟨?_, ?_⟩⟩
+  · obtain ⟨P, P', Q, Q', hP, hP', hQ, hQ', hPFQ⟩ := exists_normalForm F rfl
     rw [← trace_change hP' hQ X Y]
-    exact trace_eq_zero_fromBlocks_one hX0 hY0
-  · intro h
-    refine ⟨?_, ?_⟩
-    · ext i j
-      have h1 := h (F * single i j 1) (mul_mem_tangentSpace F _)
-      rw [transpose_mul, transpose_single, Matrix.mul_assoc, trace_single_mul, one_smul] at h1
-      exact h1
-    · ext i j
-      have h1 := h (single i j 1 * F) (mul_mem_tangentSpace' F _)
-      rw [transpose_mul, transpose_single, Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc,
-        trace_single_mul, one_smul] at h1
-      exact h1
+    exact trace_eq_zero_fromBlocks_one (hPFQ ▸ mul_mul_mem_tangentSpace hP' hQ hX)
+      (hPFQ ▸ mul_mul_mem_normalSpace hP' hQ hY)
+  · ext i j
+    have h1 := h (F * single i j 1) (mul_mem_tangentSpace F _)
+    rwa [transpose_mul, transpose_single, Matrix.mul_assoc, trace_single_mul, one_smul] at h1
+  · ext i j
+    have h1 := h (single i j 1 * F) (mul_mem_tangentSpace' F _)
+    rwa [transpose_mul, transpose_single, Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc,
+      trace_single_mul, one_smul] at h1
 
 end Algebra
 
@@ -687,18 +558,14 @@ theorem isOpen_setOf_le_rank (k : ℕ) : IsOpen {M : Matrix ι κ ℝ | k ≤ M.
       ⋃ (r : Fin k ↪ ι) (c : Fin k ↪ κ), {M | (M.submatrix r c).det ≠ 0} := by
     ext M
     simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
-    constructor
-    · intro hM
-      obtain ⟨r, c, h⟩ := exists_isUnit_det_submatrix_of_le_rank M hM
+    refine ⟨fun hM => ?_, fun ⟨r, c, h⟩ => ?_⟩
+    · obtain ⟨r, c, h⟩ := exists_isUnit_det_submatrix_of_le_rank M hM
       exact ⟨r, c, h.ne_zero⟩
-    · rintro ⟨r, c, h⟩
-      calc k = (M.submatrix r c).rank := by
-            rw [rank_of_isUnit _ ((isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr h)),
-              Fintype.card_fin]
-        _ ≤ M.rank := rank_submatrix_le M r c
+    · rw [← Fintype.card_fin k, ← rank_of_isUnit _ ((isUnit_iff_isUnit_det _).2 (.mk0 _ h))]
+      exact rank_submatrix_le M r c
   rw [h]
-  refine isOpen_iUnion fun r => isOpen_iUnion fun c => ?_
-  exact isOpen_ne_fun ((continuous_id.matrix_submatrix r c).matrix_det) continuous_const
+  exact isOpen_iUnion fun r => isOpen_iUnion fun c =>
+    isOpen_ne_fun ((continuous_id.matrix_submatrix r c).matrix_det) continuous_const
 
 /-- Near `F`, rank at most `rank F` is the same as rank exactly `rank F`. -/
 theorem eventually_rank_le_iff_rank_eq (F : Matrix ι κ ℝ) :
@@ -710,36 +577,23 @@ theorem eventually_rank_le_iff_rank_eq (F : Matrix ι κ ℝ) :
 /-- The block chart `{M | toBlocks₁₁ M invertible}` is open. -/
 theorem isOpen_setOf_isUnit_det_toBlocks₁₁ {m p q : Type*} [Fintype m] [Fintype p] [Fintype q]
     [DecidableEq m] : IsOpen {M : Matrix (m ⊕ p) (m ⊕ q) ℝ | IsUnit M.toBlocks₁₁.det} := by
-  have h : {M : Matrix (m ⊕ p) (m ⊕ q) ℝ | IsUnit M.toBlocks₁₁.det} =
-      {M | (M.submatrix Sum.inl Sum.inl).det ≠ 0} := by
-    ext M
-    simp only [Set.mem_ofPred_eq, isUnit_iff_ne_zero]
-    rfl
-  rw [h]
-  exact isOpen_ne_fun ((continuous_id.matrix_submatrix _ _).matrix_det) continuous_const
+  simp only [isUnit_iff_ne_zero]
+  exact isOpen_ne_fun ((continuous_id.matrix_submatrix Sum.inl Sum.inl).matrix_det)
+    continuous_const
 
 /-- Over `ℝ` the tangent and normal spaces are complementary. -/
 theorem isCompl_tangentSpace_normalSpace (F : Matrix ι κ ℝ) :
     IsCompl (tangentSpace F) (normalSpace F) := by
   classical
   have hdisj : tangentSpace F ⊓ normalSpace F = ⊥ := by
-    rw [eq_bot_iff]
-    rintro X ⟨hXT, hXN⟩
+    refine eq_bot_iff.2 fun X ⟨hXT, hXN⟩ => ?_
     have h := (mem_normalSpace_iff F X).mp hXN X hXT
-    rw [← conjTranspose_eq_transpose_of_trivial, trace_conjTranspose_mul_self_eq_zero_iff] at h
-    rw [h]
-    exact Submodule.zero_mem _
-  have hk1 : F.rank ≤ Fintype.card ι := rank_le_card_height F
-  have hk2 : F.rank ≤ Fintype.card κ := rank_le_card_width F
-  have hdim : Module.finrank ℝ (tangentSpace F) + Module.finrank ℝ (normalSpace F) =
-      Module.finrank ℝ (Matrix ι κ ℝ) := by
-    rw [finrank_tangentSpace F rfl, finrank_normalSpace F rfl, Module.finrank_matrix,
-      Module.finrank_self, mul_one, dim_add_codim hk1 hk2]
-  refine ⟨disjoint_iff.mpr hdisj, codisjoint_iff.mpr ?_⟩
-  apply Submodule.eq_top_of_finrank_eq
+    rwa [← conjTranspose_eq_transpose_of_trivial, trace_conjTranspose_mul_self_eq_zero_iff] at h
+  refine ⟨disjoint_iff.mpr hdisj, codisjoint_iff.mpr (Submodule.eq_top_of_finrank_eq ?_)⟩
   have h := Submodule.finrank_sup_add_finrank_inf_eq (tangentSpace F) (normalSpace F)
   rw [hdisj, finrank_bot, add_zero] at h
-  rw [h, hdim]
+  rw [h, finrank_tangentSpace F rfl, finrank_normalSpace F rfl, Module.finrank_matrix,
+    Module.finrank_self, mul_one, dim_add_codim (rank_le_card_height F) (rank_le_card_width F)]
 
 section TangentConeHelpers
 
@@ -752,15 +606,12 @@ private theorem mul_mul_mem_tangentConeAt {ι' κ' : Type*} [Fintype ι'] [Finty
   obtain ⟨α, l, hl, c, d, hd0, hds, hcd⟩ := exists_fun_of_mem_tangentConeAt hy
   have hcont : Continuous fun M : Matrix ι κ ℝ => A * M * B :=
     (continuous_const.matrix_mul continuous_id).matrix_mul continuous_const
-  refine mem_tangentConeAt_of_seq l c (fun n => A * d n * B) ?_ ?_ ?_
-  · have h := (hcont.tendsto 0).comp hd0
-    rw [Matrix.mul_zero, Matrix.zero_mul] at h
-    exact h
-  · filter_upwards [hds] with n hn
-    rw [← Matrix.add_mul, ← Matrix.mul_add]
+  refine mem_tangentConeAt_of_seq l c (fun n => A * d n * B)
+    ((hcont.tendsto' 0 0 (by simp)).comp hd0) (hds.mono fun n hn => ?_)
+    (((hcont.tendsto y).comp hcd).congr fun n => ?_)
+  · rw [← Matrix.add_mul, ← Matrix.mul_add]
     exact hst _ hn
-  · have h := (hcont.tendsto y).comp hcd
-    simpa [Function.comp_def, Matrix.mul_smul, Matrix.smul_mul] using h
+  · simp [Matrix.mul_smul, Matrix.smul_mul]
 
 variable {k a b : ℕ}
 
@@ -772,123 +623,65 @@ private theorem tangentConeAt_fromBlocks_one :
         Set (Matrix (Fin k ⊕ Fin a) (Fin k ⊕ Fin b) ℝ)) := by
   ext y
   rw [SetLike.mem_coe, mem_tangentSpace_fromBlocks_one]
-  set F₀ : Matrix (Fin k ⊕ Fin a) (Fin k ⊕ Fin b) ℝ := fromBlocks 1 0 0 0 with hF₀
-  have c11 : Continuous (toBlocks₁₁ : Matrix (Fin k ⊕ Fin a) (Fin k ⊕ Fin b) ℝ → _) :=
-    continuous_id.matrix_submatrix Sum.inl Sum.inl
-  have c12 : Continuous (toBlocks₁₂ : Matrix (Fin k ⊕ Fin a) (Fin k ⊕ Fin b) ℝ → _) :=
-    continuous_id.matrix_submatrix Sum.inl Sum.inr
-  have c21 : Continuous (toBlocks₂₁ : Matrix (Fin k ⊕ Fin a) (Fin k ⊕ Fin b) ℝ → _) :=
-    continuous_id.matrix_submatrix Sum.inr Sum.inl
-  have c22 : Continuous (toBlocks₂₂ : Matrix (Fin k ⊕ Fin a) (Fin k ⊕ Fin b) ℝ → _) :=
-    continuous_id.matrix_submatrix Sum.inr Sum.inr
+  set F₀ : Matrix (Fin k ⊕ Fin a) (Fin k ⊕ Fin b) ℝ := fromBlocks 1 0 0 0
   constructor
   · intro hy
     obtain ⟨α, l, hl, c, d, hd0, hds, hcd⟩ := exists_fun_of_mem_tangentConeAt hy
     have hF₀d : Tendsto (fun n => F₀ + d n) l (𝓝 F₀) := by
       simpa using tendsto_const_nhds.add hd0
-    have hV : ∀ᶠ n in l, IsUnit (F₀ + d n).toBlocks₁₁.det :=
-      hF₀d.eventually_mem (isOpen_setOf_isUnit_det_toBlocks₁₁.mem_nhds (by simp [F₀]))
-    have hkey : ∀ᶠ n in l, c n • (d n).toBlocks₂₂ =
+    -- the Schur complement equation for `F₀ + d n`, scaled by `c n`
+    have hkey : ∀ᶠ n in l, (c n • d n).toBlocks₂₂ =
         (c n • d n).toBlocks₂₁ * ((F₀ + d n).toBlocks₁₁)⁻¹ * (d n).toBlocks₁₂ := by
-      filter_upwards [hds, hV] with n hn hu
-      have hr : (F₀ + d n).rank = Fintype.card (Fin k) := by
-        rw [← rank_le_iff_rank_eq_of_isUnit_det_toBlocks₁₁ _ hu, Fintype.card_fin]
-        exact hn
-      have h := (rank_eq_iff_toBlocks₂₂_eq_of_isUnit_det_toBlocks₁₁ _ hu).mp hr
-      have e22 : (F₀ + d n).toBlocks₂₂ = (d n).toBlocks₂₂ := by
-        ext i j
-        simp [F₀, toBlocks₂₂]
-      have e21 : (F₀ + d n).toBlocks₂₁ = (d n).toBlocks₂₁ := by
-        ext i j
-        simp [F₀, toBlocks₂₁]
-      have e12 : (F₀ + d n).toBlocks₁₂ = (d n).toBlocks₁₂ := by
-        ext i j
-        simp [F₀, toBlocks₁₂]
-      rw [e22, e21, e12] at h
-      rw [h]
-      have es : (c n • d n).toBlocks₂₁ = c n • (d n).toBlocks₂₁ := by
-        ext i j
-        simp [toBlocks₂₁]
-      rw [es, Matrix.smul_mul, Matrix.smul_mul]
-    have hlim1 : Tendsto (fun n => (c n • d n).toBlocks₂₁) l (𝓝 y.toBlocks₂₁) :=
-      (c21.tendsto y).comp hcd
-    have hlim2 : Tendsto (fun n => ((F₀ + d n).toBlocks₁₁)⁻¹) l (𝓝 1) := by
-      have h1 : Tendsto (fun n => (F₀ + d n).toBlocks₁₁) l (𝓝 (1 : Matrix (Fin k) (Fin k) ℝ)) := by
-        have h := (c11.tendsto F₀).comp hF₀d
-        have e : F₀.toBlocks₁₁ = 1 := by simp [F₀]
-        rw [e] at h
-        exact h
-      have hinv : ContinuousAt Inv.inv (1 : Matrix (Fin k) (Fin k) ℝ) := by
-        refine continuousAt_matrix_inv _ ?_
-        rw [det_one, Ring.inverse_eq_inv']
-        exact continuousAt_inv₀ one_ne_zero
-      have h := hinv.tendsto.comp h1
-      rw [inv_one] at h
-      exact h
-    have hlim3 : Tendsto (fun n => (d n).toBlocks₁₂) l (𝓝 0) := by
-      have h := (c12.tendsto 0).comp hd0
-      have e0 : (0 : Matrix (Fin k ⊕ Fin a) (Fin k ⊕ Fin b) ℝ).toBlocks₁₂ = 0 := by
-        ext i j
-        rfl
-      rw [e0] at h
-      exact h
-    have hprod : Tendsto (fun n => (c n • d n).toBlocks₂₁ * ((F₀ + d n).toBlocks₁₁)⁻¹ *
-        (d n).toBlocks₁₂) l (𝓝 0) := by
-      have hc : Continuous fun p : Matrix (Fin a) (Fin k) ℝ × Matrix (Fin k) (Fin k) ℝ ×
-          Matrix (Fin k) (Fin b) ℝ => p.1 * p.2.1 * p.2.2 := by fun_prop
-      have hpair : Tendsto (fun n => ((c n • d n).toBlocks₂₁, ((F₀ + d n).toBlocks₁₁)⁻¹,
-          (d n).toBlocks₁₂)) l
-          (𝓝 (y.toBlocks₂₁, (1 : Matrix (Fin k) (Fin k) ℝ), (0 : Matrix (Fin k) (Fin b) ℝ))) :=
-        hlim1.prodMk_nhds (hlim2.prodMk_nhds hlim3)
-      have hc0 : (fun p : Matrix (Fin a) (Fin k) ℝ × Matrix (Fin k) (Fin k) ℝ ×
-          Matrix (Fin k) (Fin b) ℝ => p.1 * p.2.1 * p.2.2)
-          (y.toBlocks₂₁, (1 : Matrix (Fin k) (Fin k) ℝ), (0 : Matrix (Fin k) (Fin b) ℝ)) = 0 := by
-        simp
-      have h := (hc.tendsto' _ _ hc0).comp hpair
-      refine h.congr fun n => ?_
-      simp only [Function.comp_apply]
-    have hlim22 : Tendsto (fun n => c n • (d n).toBlocks₂₂) l (𝓝 y.toBlocks₂₂) := by
-      have := (c22.tendsto y).comp hcd
-      refine this.congr fun n => ?_
-      ext i j
-      simp [toBlocks₂₂]
-    exact tendsto_nhds_unique (hlim22.congr' hkey) hprod
+      filter_upwards [hds, hF₀d.eventually_mem
+        (isOpen_setOf_isUnit_det_toBlocks₁₁.mem_nhds (by simp [F₀]))] with n hn hu
+      have h := (rank_eq_iff_toBlocks₂₂_eq_of_isUnit_det_toBlocks₁₁ _ hu).mp
+        ((rank_le_iff_rank_eq_of_isUnit_det_toBlocks₁₁ _ hu).1 (by rw [Fintype.card_fin]; exact hn))
+      rw [show (F₀ + d n).toBlocks₂₂ = (d n).toBlocks₂₂ by ext; simp [F₀, toBlocks₂₂],
+        show (F₀ + d n).toBlocks₂₁ = (d n).toBlocks₂₁ by ext; simp [F₀, toBlocks₂₁],
+        show (F₀ + d n).toBlocks₁₂ = (d n).toBlocks₁₂ by ext; simp [F₀, toBlocks₁₂]] at h
+      rw [show (c n • d n).toBlocks₂₁ = c n • (d n).toBlocks₂₁ from rfl, Matrix.smul_mul,
+        Matrix.smul_mul, ← h]
+      rfl
+    have hinv : Tendsto (fun n => ((F₀ + d n).toBlocks₁₁)⁻¹) l (𝓝 1) := by
+      have hc : ContinuousAt Inv.inv F₀.toBlocks₁₁ := continuousAt_matrix_inv _ (by
+        simp [F₀, Ring.inverse_eq_inv'])
+      have h := hc.tendsto.comp (((continuous_id.matrix_submatrix Sum.inl Sum.inl).tendsto F₀).comp
+        hF₀d)
+      rwa [show F₀.toBlocks₁₁ = 1 by simp [F₀], inv_one] at h
+    have h21 : Tendsto (fun n => (c n • d n).toBlocks₂₁) l (𝓝 y.toBlocks₂₁) :=
+      ((continuous_id.matrix_submatrix Sum.inr Sum.inl).tendsto y).comp hcd
+    have h12 : Tendsto (fun n => (d n).toBlocks₁₂) l (𝓝 0) :=
+      ((continuous_id.matrix_submatrix Sum.inl Sum.inr).tendsto' 0 0 rfl).comp hd0
+    have h22 : Tendsto (fun n => (c n • d n).toBlocks₂₂) l (𝓝 y.toBlocks₂₂) :=
+      ((continuous_id.matrix_submatrix Sum.inr Sum.inr).tendsto y).comp hcd
+    have hc : Continuous fun p : Matrix (Fin a) (Fin k) ℝ × Matrix (Fin k) (Fin k) ℝ ×
+        Matrix (Fin k) (Fin b) ℝ => p.1 * p.2.1 * p.2.2 := by fun_prop
+    have hlim := (hc.tendsto (y.toBlocks₂₁, 1, 0)).comp (h21.prodMk_nhds (hinv.prodMk_nhds h12))
+    rw [Matrix.mul_zero] at hlim
+    exact tendsto_nhds_unique (h22.congr' hkey) hlim
   · intro hy
     set Z : Matrix (Fin k ⊕ Fin a) (Fin k ⊕ Fin b) ℝ :=
       fromBlocks 0 0 (y.toBlocks₂₁ * y.toBlocks₁₁) (y.toBlocks₂₁ * y.toBlocks₁₂) with hZ
     have hyb : y = fromBlocks y.toBlocks₁₁ y.toBlocks₁₂ y.toBlocks₂₁ 0 := by
-      have h := fromBlocks_toBlocks y
-      rw [hy] at h
-      exact h.symm
+      rw [← hy, fromBlocks_toBlocks]
     refine mem_tangentConeAt_of_seq (𝓝[≠] (0 : ℝ)) (fun t => t⁻¹)
-      (fun t => t • y + (t ^ 2) • Z) ?_ ?_ ?_
+      (fun t => t • y + (t ^ 2) • Z) ?_ (.of_forall fun t => ?_) ?_
     · have hcont : Continuous fun t : ℝ => t • y + (t ^ 2) • Z := by fun_prop
-      have h : Tendsto (fun t : ℝ => t • y + (t ^ 2) • Z) (𝓝 0) (𝓝 0) :=
-        hcont.tendsto' 0 0 (by simp)
-      exact h.mono_left nhdsWithin_le_nhds
-    · filter_upwards with t
-      have hfac : F₀ + (t • y + (t ^ 2) • Z) =
+      exact (hcont.tendsto' 0 0 (by simp)).mono_left nhdsWithin_le_nhds
+    · have hfac : F₀ + (t • y + (t ^ 2) • Z) =
           fromRows (1 : Matrix (Fin k) (Fin k) ℝ) (t • y.toBlocks₂₁) *
             fromCols (1 + t • y.toBlocks₁₁) (t • y.toBlocks₁₂) := by
         rw [fromRows_mul_fromCols]
         conv_lhs => rw [hyb]
-        simp only [F₀, hZ, fromBlocks_smul, fromBlocks_add]
-        simp only [smul_zero, add_zero, zero_add, Matrix.one_mul, Matrix.smul_mul,
-          Matrix.mul_add, Matrix.mul_one, Matrix.mul_smul, smul_smul, sq]
-      show (F₀ + (t • y + (t ^ 2) • Z)).rank ≤ k
-      rw [hfac]
-      calc _ ≤ (fromRows (1 : Matrix (Fin k) (Fin k) ℝ) (t • y.toBlocks₂₁)).rank :=
-            rank_mul_le_left _ _
-        _ ≤ Fintype.card (Fin k) := rank_le_card_width _
-        _ = k := Fintype.card_fin k
+        simp [F₀, hZ, fromBlocks_smul, fromBlocks_add, Matrix.mul_add, smul_smul, sq]
+      rw [Set.mem_ofPred_eq, hfac]
+      exact (rank_mul_le_left _ _).trans ((rank_le_card_width _).trans_eq (Fintype.card_fin k))
     · have hcont : Continuous fun t : ℝ => y + t • Z := by fun_prop
-      have h : Tendsto (fun t : ℝ => y + t • Z) (𝓝 0) (𝓝 y) :=
-        hcont.tendsto' 0 y (by simp)
-      refine (h.mono_left nhdsWithin_le_nhds).congr' ?_
+      refine ((hcont.tendsto' 0 y (by simp)).mono_left nhdsWithin_le_nhds).congr' ?_
       filter_upwards [self_mem_nhdsWithin] with t ht
       have ht' : t ≠ 0 := ht
-      rw [smul_add, smul_smul, smul_smul, inv_mul_cancel₀ ht', one_smul, sq, ← mul_assoc,
-        inv_mul_cancel₀ ht', one_mul]
+      rw [smul_add, smul_smul, smul_smul, inv_mul_cancel₀ ht', one_smul, sq,
+        inv_mul_cancel_left₀ ht']
 
 end TangentConeHelpers
 
@@ -910,26 +703,15 @@ theorem tangentConeAt_setOf_rank_le (F : Matrix ι κ ℝ) {k : ℕ} (hF : F.ran
   classical
   obtain ⟨P, P', Q, Q', hP, hP', hQ, hQ', hPFQ⟩ := exists_normalForm F hF
   have hcancel := mul_mul_mul_mul_cancel hP' hQ
-  ext y
-  rw [SetLike.mem_coe]
-  constructor
-  · intro hy
-    have h1 := mul_mul_mem_tangentConeAt
-      (t := {M : Matrix (Fin k ⊕ Fin (Fintype.card ι - k)) (Fin k ⊕ Fin (Fintype.card κ - k)) ℝ |
-        M.rank ≤ k}) P Q
+  refine Set.Subset.antisymm (fun y hy => ?_) fun y hy => ?_
+  · have h1 := mul_mul_mem_tangentConeAt (t := {M | M.rank ≤ k}) P Q
       (fun M hM => (rank_mul_mul_eq_of_mul_eq_one hP' hQ M).le.trans hM) hy
-    rw [hPFQ, tangentConeAt_fromBlocks_one, SetLike.mem_coe, ← hPFQ,
-      mem_tangentSpace_mul_mul_iff F hP hP' hQ hQ', hcancel] at h1
-    exact h1
-  · intro hy
-    have h1 : P * y * Q ∈ tangentSpace (P * F * Q) := by
-      rw [mem_tangentSpace_mul_mul_iff F hP hP' hQ hQ', hcancel]
-      exact hy
-    rw [hPFQ, ← SetLike.mem_coe, ← tangentConeAt_fromBlocks_one] at h1
-    have h2 := mul_mul_mem_tangentConeAt (t := {M : Matrix ι κ ℝ | M.rank ≤ k}) P' Q'
+    rw [hPFQ, tangentConeAt_fromBlocks_one, ← hPFQ] at h1
+    simpa only [hcancel, SetLike.mem_coe] using mul_mul_mem_tangentSpace hP hQ' h1
+  · have h1 : P * y * Q ∈ (tangentSpace (P * F * Q) : Set _) := mul_mul_mem_tangentSpace hP' hQ hy
+    rw [hPFQ, ← tangentConeAt_fromBlocks_one, ← hPFQ] at h1
+    simpa only [hcancel] using mul_mul_mem_tangentConeAt (t := {M | M.rank ≤ k}) P' Q'
       (fun M hM => (rank_mul_mul_eq_of_mul_eq_one hP hQ' M).le.trans hM) h1
-    rw [← hPFQ, hcancel, hcancel] at h2
-    exact h2
 
 section LocalGraphHelpers
 
@@ -1050,38 +832,20 @@ private theorem exists_localGraph_fromBlocks_one {k a b d₁ d₂ : ℕ} (hd₁ 
       (fun x hx => hx))
   · refine ⟨{M | IsUnit M.toBlocks₁₁.det},
       isOpen_setOf_isUnit_det_toBlocks₁₁.mem_nhds (by simp), ?_, ?_⟩
-    · ext M
-      simp only [Set.mem_inter_iff, Set.mem_ofPred_eq]
-      constructor
-      · rintro ⟨hM, hr⟩
-        refine ⟨hM, ?_⟩
-        have := (rank_le_iff_rank_eq_of_isUnit_det_toBlocks₁₁ M hM)
-        rw [Fintype.card_fin] at this
-        exact this.mp hr
-      · rintro ⟨hM, hr⟩
-        exact ⟨hM, hr.le⟩
-    · ext M
-      simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_preimage]
-      constructor
-      · rintro ⟨hM, hr⟩
-        refine ⟨hM, ?_, ?_⟩
-        · show φ.symm (e M).1 ∈ S
-          rw [he, ContinuousLinearEquiv.symm_apply_apply]
-          exact hM
-        · have h := (rank_eq_iff_toBlocks₂₂_eq_of_isUnit_det_toBlocks₁₁ M hM).mp
-            (by rw [Fintype.card_fin]; exact hr)
-          rw [he]
-          simp only [g, ContinuousLinearEquiv.symm_apply_apply]
-          rw [h]
-          rfl
-      · rintro ⟨hM, -, hg⟩
-        refine ⟨hM, ?_⟩
-        have h2 : (e M).2 = g (e M).1 := hg
-        rw [he] at h2
-        simp only [g, ContinuousLinearEquiv.symm_apply_apply] at h2
-        have h3 : M.toBlocks₂₂ = M.toBlocks₂₁ * M.toBlocks₁₁⁻¹ * M.toBlocks₁₂ := ψ.injective h2
-        have := (rank_eq_iff_toBlocks₂₂_eq_of_isUnit_det_toBlocks₁₁ M hM).mpr h3
-        rwa [Fintype.card_fin] at this
+    · refine Set.ext fun M => and_congr_right fun hM => ?_
+      simpa using rank_le_iff_rank_eq_of_isUnit_det_toBlocks₁₁ M hM
+    · refine Set.ext fun M => and_congr_right fun hM => ?_
+      have h := rank_eq_iff_toBlocks₂₂_eq_of_isUnit_det_toBlocks₁₁ M hM
+      rw [Fintype.card_fin] at h
+      have hS : φ.symm (e M).1 ∈ S := by rw [he, ContinuousLinearEquiv.symm_apply_apply]; exact hM
+      refine h.trans ⟨fun h2 => ⟨hS, ?_⟩, fun h2 => ψ.injective ?_⟩
+      · rw [he, h2]
+        simp only [g, ContinuousLinearEquiv.symm_apply_apply]
+        rfl
+      · have h3 : (e M).2 = g (e M).1 := h2.2
+        rw [he] at h3
+        simp only [g, ContinuousLinearEquiv.symm_apply_apply] at h3
+        exact h3
 
 end LocalGraphHelpers
 
@@ -1105,10 +869,8 @@ theorem exists_localGraph (F : Matrix ι κ ℝ) {k : ℕ} (hF : F.rank = k) :
   have hk2 : k ≤ Fintype.card κ := hF ▸ rank_le_card_width F
   have hd₁ : k * k + (k * (Fintype.card κ - k) + (Fintype.card ι - k) * k) =
       k * (Fintype.card ι + Fintype.card κ - k) := by
-    obtain ⟨a, ha⟩ := Nat.exists_eq_add_of_le hk1
-    obtain ⟨b, hb⟩ := Nat.exists_eq_add_of_le hk2
-    have h3 : k + a + (k + b) - k = k + a + b := by omega
-    rw [ha, hb, h3, Nat.add_sub_cancel_left, Nat.add_sub_cancel_left]
+    rw [show Fintype.card ι + Fintype.card κ - k =
+      k + ((Fintype.card κ - k) + (Fintype.card ι - k)) by omega]
     ring
   obtain ⟨e₀, U, g, hU, hUF, hg, V₀, hV₀, h1, h2⟩ :=
     exists_localGraph_fromBlocks_one (k := k) (a := Fintype.card ι - k)
@@ -1119,22 +881,12 @@ theorem exists_localGraph (F : Matrix ι κ ℝ) {k : ℕ} (hF : F.rank = k) :
   have hc : ∀ M, c M = P * M * Q := fun M => rfl
   have hrank : ∀ M : Matrix ι κ ℝ, (c M).rank = M.rank :=
     rank_mul_mul_eq_of_mul_eq_one hP' hQ
-  refine ⟨c.trans e₀, U, g, hU, ?_, hg, c ⁻¹' V₀, ?_, ?_, ?_⟩
-  · show (e₀ (c F)).1 ∈ U
-    rw [hc, hPFQ]
+  refine ⟨c.trans e₀, U, g, hU, ?_, hg, c ⁻¹' V₀, ?_, Set.ext fun M => ?_, Set.ext fun M => ?_⟩
+  · rw [ContinuousLinearEquiv.trans_apply, hc, hPFQ]
     exact hUF
   · exact c.continuous.continuousAt.preimage_mem_nhds (by rw [hc, hPFQ]; exact hV₀)
-  · ext M
-    have h1M := Set.ext_iff.mp h1 (c M)
-    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, hrank] at h1M
-    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_ofPred_eq]
-    exact h1M
-  · ext M
-    have h2M := Set.ext_iff.mp h2 (c M)
-    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_preimage, hrank] at h2M
-    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_ofPred_eq,
-      ContinuousLinearEquiv.trans_apply]
-    exact h2M
+  · simpa [hrank] using Set.ext_iff.mp h1 (c M)
+  · simpa [hrank] using Set.ext_iff.mp h2 (c M)
 
 end Real
 
