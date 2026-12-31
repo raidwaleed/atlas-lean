@@ -25,15 +25,13 @@ namespace MathlibExtTest.BrauerLocalInvariant
 open AlgebraicGeometry.BrauerCoefficients AlgebraicGeometry.BrauerLocalInvariant
 open ValuativeRel
 
-variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K]
-  [IsNonarchimedeanLocalField K]
+variable (K : Type) [Field K] [ValuativeRel K]
 
 section Layers
 
 variable (E : IntermediateField K (SeparableClosure K))
   [FiniteDimensional K E] [IsGalois K E]
-  [ValuativeRel E] [TopologicalSpace E] [IsNonarchimedeanLocalField E]
-  [ValuativeExtension K E] (F : FrobeniusLayer K E) (π : Kˣ)
+  [ValuativeRel E] [ValuativeExtension K E] (F : FrobeniusLayer K E) (π : Kˣ)
 
 example (g : Field.absoluteGaloisGroup K) :
     frobeniusExponent K E F g =
@@ -88,7 +86,9 @@ theorem primitiveValue_of_finrank_eq_one (hE : Module.finrank K E = 1)
 
 /-- At degree one the normalization asks for the invariant `1/1 = 0` of the zero
 cocycle, consistently with additivity. -/
-example (I : NormalizedLocalInvariant K) (hπ : valuation K (π : K) = uniformizer K)
+example [TopologicalSpace K] [IsNonarchimedeanLocalField K]
+    [TopologicalSpace E] [IsNonarchimedeanLocalField E]
+    (I : NormalizedLocalInvariant K) (hπ : valuation K (π : K) = uniformizer K)
     (hE : Module.finrank K E = 1) : I.val (cocycleClass K 0) = 0 := by
   have h := I.2 E F π hπ 0 fun g h => by
     rw [inhomogeneousValue_zero, primitiveValue_of_finrank_eq_one K E F π hE]

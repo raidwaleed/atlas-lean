@@ -81,16 +81,6 @@ private lemma continuous_extend : Continuous (restrictEquiv K).symm := by
   intro x hx
   exact DFunLike.congr_fun eq ⟨x, hx⟩
 
-/-- A finite Galois subextension gives an étale map of spectra by
-`Algebra.FormallyEtale.of_isSeparable` and `HasRingHomProperty.Spec_iff`. -/
-private lemma etale_chart (E : IntermediateField K (SeparableClosure K))
-    [FiniteDimensional K E] [IsGalois K E] :
-    Etale (Spec.map (CommRingCat.ofHom (algebraMap K E))) := by
-  apply HasRingHomProperty.Spec_iff.mpr
-  apply RingHom.etale_algebraMap.mpr
-  have := Algebra.FormallyEtale.of_isSeparable K E
-  exact ⟨inferInstance, Algebra.FinitePresentation.of_finiteType.mp inferInstance⟩
-
 local notation "H" => Gal(SeparableClosure K/K)
 
 private lemma finiteTests (f : C(H × H, SepUnits K)) :
@@ -154,7 +144,7 @@ private lemma finiteChart (f : C(H × H, SepUnits K)) :
   have hv (a b : H) : (f (a, b)).toMul.val ∈ E := hE (.inr ⟨_, ⟨(a, b), rfl⟩, rfl⟩)
   let u (a b : H) : Eˣ :=
     Units.mk0 ⟨_, hv a b⟩ (fun e => (f (a, b)).toMul.ne_zero (congrArg E.val e))
-  refine ⟨{ E := E, etale := etale_chart K E }, fun a b => u (r a) (r b),
+  refine ⟨{ E := E }, fun a b => u (r a) (r b),
     fun a b => ?_⟩
   exact congrArg v (hs (r (a.restrictNormal E), r (b.restrictNormal E)) (a, b)
     (fun x hx => ⟨hres a x hx, hres b x hx⟩))

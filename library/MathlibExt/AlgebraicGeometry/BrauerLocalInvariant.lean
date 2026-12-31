@@ -43,15 +43,12 @@ namespace AlgebraicGeometry.BrauerLocalInvariant
 open BrauerCoefficients BrauerCorestriction
 open ValuativeRel Valued.integer
 
-variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K]
-  [IsNonarchimedeanLocalField K]
+variable (K : Type) [Field K] [ValuativeRel K]
 
 section Layers
 
 variable (E : IntermediateField K (SeparableClosure K))
-  [FiniteDimensional K E] [IsGalois K E]
-  [ValuativeRel E] [TopologicalSpace E] [IsNonarchimedeanLocalField E]
-  [ValuativeExtension K E]
+  [ValuativeRel E] [ValuativeExtension K E]
 
 /-- A cyclic unramified layer, pinned to arithmetic Frobenius in the actual
 residue field and to the original field automorphisms on its valuation ring. -/
@@ -67,6 +64,8 @@ structure FrobeniusLayer where
   exponents : Gal(E/K) ≃* Multiplicative (ZMod (Module.finrank K E))
   frobenius_exponent : (exponents frobenius).toAdd = 1
 
+variable [Normal K E]
+
 /-- Restriction to the finite layer, followed by its normalized Frobenius exponent. -/
 def frobeniusExponent (F : FrobeniusLayer K E) (g : Field.absoluteGaloisGroup K) : ℕ :=
   (F.exponents ((AlgEquiv.restrictNormalHom E) g.separableClosure)).toAdd.val
@@ -81,12 +80,13 @@ def primitiveValue (F : FrobeniusLayer K E) (π : Kˣ)
 
 end Layers
 
-/-- An unramified cyclic extension of degree `n` of a nonarchimedean local field `K`, inside its
-separable closure: an intermediate field `E` of `K^sep / K`, finite and Galois over `K`, with a
-valuative relation and a topology making it a nonarchimedean local field that valuatively extends
-`K`; a Frobenius layer on `E` (`FrobeniusLayer`: `E / K` is unramified, with an arithmetic
-Frobenius and an isomorphism of `Gal(E/K)` with `ℤ/[E:K]` sending Frobenius to `1`); and the
-equality `[E : K] = n`. -/
+/-- An unramified cyclic extension of degree `n` of a field `K` with a valuative relation (for
+example a nonarchimedean local field `K`, the classical special case), inside its separable
+closure: an intermediate field `E` of `K^sep / K`, finite and Galois over `K`, with a valuative
+relation and a topology making it a nonarchimedean local field that valuatively extends `K`; a
+Frobenius layer on `E` (`FrobeniusLayer`: `E / K` is unramified, with an arithmetic Frobenius and
+an isomorphism of `Gal(E/K)` with `ℤ/[E:K]` sending Frobenius to `1`); and the equality
+`[E : K] = n`. -/
 structure UnramifiedLayerData (n : ℕ) where
   E : IntermediateField K (SeparableClosure K)
   [finite : FiniteDimensional K E]
@@ -102,13 +102,14 @@ attribute [instance] UnramifiedLayerData.finite UnramifiedLayerData.galoisField
   UnramifiedLayerData.valued UnramifiedLayerData.topological
   UnramifiedLayerData.localField UnramifiedLayerData.extension
 
-/-- The normalized local invariants of a nonarchimedean local field $K$: the additive isomorphisms
+/-- The normalized local invariants of a field $K$ with a discrete valuative relation (the
+classical case being a nonarchimedean local field $K$): the additive isomorphisms
 $\mathrm{inv} : \mathrm{Br}(K) → \mathbb Q/\mathbb Z$ such that, for every finite Galois extension
 $E$ of $K$ in its separable closure that is a nonarchimedean local field valuatively extending $K$,
 every Frobenius layer `F` on $E$ (`FrobeniusLayer`), every uniformizer $π$ of $K$ and every
 two-cocycle `c` whose inhomogeneous values are `primitiveValue K E F π`, the invariant of the class
 of `c` is $1/[E:K]$. -/
-abbrev NormalizedLocalInvariant :=
+abbrev NormalizedLocalInvariant [ValuativeRel.IsDiscrete K] :=
   {inv : Br K ≃+ InvariantTarget //
     ∀ (E : IntermediateField K (SeparableClosure K))
       [FiniteDimensional K E] [IsGalois K E]
