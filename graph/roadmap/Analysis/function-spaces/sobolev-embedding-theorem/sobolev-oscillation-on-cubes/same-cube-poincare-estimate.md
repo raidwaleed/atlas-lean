@@ -27,6 +27,9 @@ $$
 - [Fatou's lemma](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md)
 - [Markov's inequality](../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md): on the cube apply this to $|u_i-u|^p$ with threshold $\varepsilon^p$ to get convergence in measure.
 - [Convergence in probability via subsequential a.s. convergence](../../../../Probability/convergence-of-measures/convergence-in-probability/convergence-in-probability-iff-subsequen.md): with Lebesgue measure restricted to the cube, take the identity subsequence to obtain a subsequence converging almost everywhere.
+- [Averaging a single coordinate segment in a cube](averaging-a-single-coordinate-segment-in-a-cube.md)
+- On a probability space $|\int h|^p\le\int |h|^p$ for $1\le p<\infty$, by Hölder for $p>1$ and the triangle inequality for $p=1$. Apply this also to the uniform measure on the coordinate indices.
+- The classical gradient of a smooth function agrees with its weak gradient. Convergence in $L^p$ implies convergence of the norms by the reverse triangle inequality.
 
 ## Expansion
 
@@ -39,6 +42,8 @@ $$
 Hölder's inequality for the normalized average in $y$ bounds $|u(z)-u_Q|^p$ by the average of $|u(z)-u(y)|^p$. Integrate in $z$ and apply Fubini: in each summand the $n$ used coordinates give the integral of $|Du|^p$ over $Q$, and the $n+1$ unused coordinates give $\ell^{n+1}$. Dividing this factor by $|Q|=\ell^n$ leaves $\ell$. The unnormalized inequality is therefore $\int_Q|u-u_Q|^p\le n^{p+1}\ell^p\int_Q|Du|^p$.
 
 For general $u$, take smooth approximants converging in $W^{1,p}$ on the interior of $Q$. Their cube averages converge by Hölder's inequality, and a subsequence converges almost everywhere on $Q$. Fatou's lemma on the oscillation side and convergence in $L^p$ on the gradient side pass the estimate to $u$ (Theorem 3.12, pp. 70–71).
+
+In the smooth case one can instead telescope the coordinate increments and average over both endpoints with the [segment bound](averaging-a-single-coordinate-segment-in-a-cube.md). With $|\partial_j u|\le|Du|$ this gives $\int_Q|u-u_Q|^p\le\tfrac{n^p}{2}\ell^p\int_Q|Du|^p$.
 
 ## Sources
 
