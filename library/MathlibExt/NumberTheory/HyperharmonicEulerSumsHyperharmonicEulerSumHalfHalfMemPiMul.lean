@@ -177,6 +177,24 @@ private lemma polynomial_moment (k : ℕ) (r a : ℂ) (m : ℕ) (hr : r.re + m <
     rw [pow_succ]
     ring
 
+-- The series converges for all complex `r` and `a` with `Re r < p`.
+public theorem summable_hyperharmonicEulerSum (k : ℕ) (r a : ℂ) {p : ℤ} (hr : r.re < p) :
+    Summable (fun n : ℕ =>
+      generalizedHyperharmonic (n + k) k r / (((n + k : ℕ) : ℂ) + a) ^ p) := by
+  apply (summable_nat_add_iff (f := fun n : ℕ =>
+    generalizedHyperharmonic n k r / ((n : ℂ) + a) ^ p) k).2
+  by_cases hp : 0 < p
+  · exact summable_positive k r a p hp hr
+  · obtain ⟨m, rfl⟩ : ∃ m : ℕ, p = -(m : ℤ) := ⟨(-p).toNat, by omega⟩
+    simpa using (polynomial_moment k r a m (by push_cast at hr; linarith)).summable
+
+-- For `p ≤ 0` the sum is `0`, by the recurrence that removes the first factor.
+public theorem hyperharmonicEulerSum_eq_zero (k : ℕ) (r a : ℂ) {p : ℤ} (hp : p ≤ 0)
+    (hr : r.re < p) : hyperharmonicEulerSum k r p a = 0 := by
+  obtain ⟨m, rfl⟩ : ∃ m : ℕ, p = -(m : ℤ) := ⟨(-p).toNat, by omega⟩
+  rw [hyperharmonicEulerSum_eq_tsum]
+  simpa using (polynomial_moment k r a m (by push_cast at hr; linarith)).tsum_eq
+
 private def halfInteger (d : ℤ) : ℚ := d + 1 / 2
 
 private lemma halfInteger_cast (d : ℤ) : (halfInteger d : ℂ) = d + 1 / 2 := by
@@ -1107,25 +1125,14 @@ public theorem hyperharmonicEulerSum_half_half_mem_pi_mul (k : ℕ) (c d p : ℤ
         hyperharmonicEulerSum k (c + 1 / 2) p (d + 1 / 2) = π * x
     := by
   have hp' := halfInteger_re_lt hp
-  rw [hyperharmonicEulerSum_eq_tsum]
+  refine ⟨summable_hyperharmonicEulerSum k _ _ hp', ?_⟩
   by_cases h : 0 < p
-  · have hs := summable_positive k (c + 1 / 2) (d + 1 / 2) p h hp'
-    refine ⟨(summable_nat_add_iff k).2 hs, ?_⟩
-    obtain ⟨q, rfl⟩ : ∃ q : ℕ, p = (q : ℤ) := ⟨p.toNat, by omega⟩
+  · obtain ⟨q, rfl⟩ : ∃ q : ℕ, p = (q : ℤ) := ⟨p.toNat, by omega⟩
+    rw [hyperharmonicEulerSum_eq_tsum]
     simp only [← halfInteger_cast c, ← halfInteger_cast d, zpow_natCast]
     apply (piPeriod_iff _).1
     exact moment_period moment_base_period c k q d (by omega) hp
-  · obtain ⟨m, rfl⟩ : ∃ m : ℕ, p = -(m : ℤ) :=
-      ⟨(-p).toNat, by omega⟩
-    have hm : (c + (1 / 2 : ℂ)).re + m < 0 := by push_cast at hp'; linarith
-    have hsum := polynomial_moment k (c + 1 / 2) (d + 1 / 2) m hm
-    have hrewrite (n : ℕ) :
-        generalizedHyperharmonic n k (c + 1 / 2) / ((n : ℂ) + (d + 1 / 2)) ^ (-(m : ℤ)) =
-          generalizedHyperharmonic n k (c + 1 / 2) * ((n : ℂ) + (d + 1 / 2)) ^ m := by
-      rw [zpow_neg, zpow_natCast, div_inv_eq_mul]
-    simp_rw [hrewrite]
-    exact ⟨(summable_nat_add_iff k).2 hsum.summable, 0, zero_mem _,
-      hsum.tsum_eq.trans (mul_zero _).symm⟩
+  · exact ⟨0, zero_mem _, by rw [hyperharmonicEulerSum_eq_zero k _ _ (not_lt.1 h) hp', mul_zero]⟩
 
 end
 

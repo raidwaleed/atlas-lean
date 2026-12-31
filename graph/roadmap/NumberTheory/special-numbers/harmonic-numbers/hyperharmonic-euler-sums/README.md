@@ -18,6 +18,7 @@
 - [Beta-function evaluation of hyperharmonic Euler sums](hyperharmonic-euler-sum-eq-iterated-deri.md)
 - [Polygamma structure of hyperharmonic Euler sums](hyperharmonic-euler-sum-mem-adjoin-digam.md)
 - [Hyperharmonic Euler sums with rational parameters](hyperharmonic-euler-sum-rat-mem-pi-mul-a.md)
+- [Hyperharmonic Euler sums with rational parameters, with $\pi$ as a generator](rational-parameters-with-pi-as-a-generator.md)
 - [Duality for hyperharmonic Euler sums](hyperharmonic-euler-sum-duality.md)
 - [Hyperharmonic Euler sums with integer parameter and half-integer shift](hyperharmonic-euler-sum-half-mem-euler-s.md)
 - [Odd harmonic central binomial sums at integer shifts](central-binom-odd-multiple-harmonic-sum.md)
