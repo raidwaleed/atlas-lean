@@ -17,11 +17,12 @@ For the signature $\{<\}$ alone the problem is decidable (Proposition 4.1).
 ## Proof depends on
 
 - [Non-definable cardinality relations define quasi-equicardinality on finite orderings](non-definable-cardinality-relations-define-quasi-equicardinality-on-finite-orderings.md)
+- [MSO satisfiability over finite orderings with addition and multiplication is undecidable](finite-orderings-with-addition-and-multiplication.md)
+- [Equicardinality defines addition and multiplication on finite orderings](equicardinality-defines-addition-and-multiplication-on-finite-orderings.md)
 
 ## Expansion
 
-- Prove that satisfiability of monadic second-order sentences over the finite orderings $[0, q)$ with the graphs of addition and multiplication restricted to $[0, q)$ is undecidable (stated without proof in Bès, Proposition 4.2, citing Trakhtenbrot).
-- Prove that fixed monadic second-order formulas over $<$ and equicardinality define the graphs of addition and multiplication restricted to $[0, q)$ in every finite ordering $[0, q)$ (stated without proof in Bès, proof of Proposition 4.4).
+The two steps have pages, linked under Proof depends on: undecidability of satisfiability over the finite orderings $[0,q)$ with addition and multiplication, and the definition of addition and multiplication from $<$ and equicardinality in every finite ordering. Both are derived here, with source-check items on their pages. The remaining step combines them with the quasi-equicardinality formula: relativize to an initial segment $[0,p)$ on which that formula agrees with equicardinality for all subsets of $[0,p)$, and compare with Bès, Propositions 4.4 and 4.6.
 
 ## Sources
 
