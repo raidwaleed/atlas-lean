@@ -14,6 +14,7 @@ Quasi-Monte Carlo (QMC) rules estimate $\int_{[0,1]^d} f(x)\,dx$ by the equal-we
 - [Integral representation anchored at the upper corner](anchored-integral-representation.md)
 - [Hlawka–Zaremba identity](hlawka-zaremba-identity.md)
 - [Absolute box increment as a mixed-derivative integral](box-increment-mixed-derivative.md)
+- [Last interval in the signed van der Corput splitting](last-interval-in-the-signed-van-der-corput-splitting.md)
 - [Star discrepancy of the van der Corput sequence](van-der-corput-sequence-star-discrepancy.md)
 - [Compatible digit cells for Halton sequences with arbitrary bases](compatible-digit-cells-for-halton-sequences-with-arbitrary-bases.md)
 - [The limiting Halton law and its singularity for shared factors](the-limiting-halton-law-and-its-singularity-for-shared-factors.md)
