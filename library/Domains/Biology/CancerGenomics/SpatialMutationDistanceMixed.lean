@@ -72,6 +72,12 @@ private theorem finiteKernel_apply (η : Measure E) (h : η univ < ∞) : finite
   change (if η univ < ∞ then η else 0) = η
   rw [ite_eq_left h]
 
+private theorem finiteKernel_add_dirac {η : Measure E} (hη : η univ < ∞) (p : E) :
+    finiteKernel E (η + Measure.dirac p) = η + Measure.dirac p := by
+  apply finiteKernel_apply
+  rw [add_apply]
+  exact ENNReal.add_lt_top.2 ⟨hη, by simp⟩
+
 private instance instIsSFiniteKernelFiniteKernel : IsSFiniteKernel (finiteKernel E) := by
   have hm : ∀ n : ℕ, MeasurableSet {η : Measure E | η univ < ∞ ∧ ⌊(η univ).toReal⌋₊ = n} :=
     fun n => (measurableSet_lt (Measure.measurable_coe .univ) measurable_const).inter
@@ -176,10 +182,7 @@ private theorem poisson_lintegral_pairs_le [MeasurableEq E] {g : E → E → ℝ
         lintegral_lintegral_mecke μ hH
     _ ≤ ∫⁻ p, ∫⁻ η, ∫⁻ q, g p q ∂η ∂(poissonPointProcess μ) ∂μ := by
         refine lintegral_mono fun p => lintegral_mono_ae ((ae_poisson_finite μ).mono fun η hη => ?_)
-        have hfin : (η + Measure.dirac p) univ < ∞ := by
-          rw [add_apply]
-          exact ENNReal.add_lt_top.2 ⟨hη, by simp⟩
-        simp only [H, finiteKernel_apply _ hfin]
+        simp only [H, finiteKernel_add_dirac hη p]
         rw [lintegral_add_measure, lintegral_dirac' p (hgp p)]
         simp only [mem_compl_iff, mem_singleton_iff, not_true_eq_false, not_false_eq_true,
           indicator_of_notMem, add_zero]
@@ -200,6 +203,15 @@ private theorem poisson_void {B : Set E} (hB : MeasurableSet B) :
     _ = poissonMeasure (μ B).toNNReal {0} := by simp only [Nat.cast_eq_zero, ofPred_eq_eq_singleton]
     _ = _ := by rw [poissonMeasure_singleton]; simp [ENNReal.toReal]
 
+/-- A Poisson process of finite intensity almost surely gives zero mass to a measurable
+set of intensity zero. -/
+private theorem ae_poisson_null {B : Set E} (hB : MeasurableSet B) (h0 : μ B = 0) :
+    ∀ᵐ η ∂poissonPointProcess μ, η B = 0 := by
+  have hm : MeasurableSet {η : Measure E | η B = 0} :=
+    Measure.measurable_coe hB (measurableSet_singleton 0)
+  refine (prob_compl_eq_zero_iff hm).2 ?_
+  rw [poisson_void μ hB, h0, ENNReal.toReal_zero, neg_zero, Real.exp_zero, ENNReal.ofReal_one]
+
 /-- Mean number of points of `B` that no point of `C` precedes, for the time function `t`. -/
 private theorem poisson_first {B C : Set E} (hB : MeasurableSet B) (hC : MeasurableSet C)
     {t : E → ℝ} (ht : Measurable t) :
@@ -209,14 +221,10 @@ private theorem poisson_first {B C : Set E} (hB : MeasurableSet B) (hC : Measura
   have hCt : ∀ p, MeasurableSet (C ∩ {q | t q < t p}) := fun p =>
     hC.inter (measurableSet_lt ht measurable_const)
   have hN : Measurable fun z : E × Measure E => finiteKernel E z.2 (C ∩ {q | t q < t z.1}) := by
-    have h := measurable_lintegral_finiteKernel (X := E × Measure E) (ξ := Prod.snd) measurable_snd
-      (g := fun z q => (C ∩ {q | t q < t z.1}).indicator 1 q) (by
-        have hs : MeasurableSet {w : (E × Measure E) × E | w.2 ∈ C ∧ t w.2 < t w.1.1} :=
-          (measurable_snd hC).inter
-            (measurableSet_lt (ht.comp measurable_snd)
-              (ht.comp (measurable_fst.comp measurable_fst)))
-        exact (measurable_const (a := (1 : ℝ≥0∞))).indicator hs)
-    simpa only [lintegral_indicator_one (hCt _)] using h
+    have hs : MeasurableSet {w : (E × Measure E) × E | w.2 ∈ C ∧ t w.2 < t w.1.1} :=
+      (measurable_snd hC).inter (measurableSet_lt (ht.comp measurable_snd)
+        (ht.comp (measurable_fst.comp measurable_fst)))
+    exact Kernel.measurable_kernel_prodMk_left (κ := (finiteKernel E).prodMkLeft E) hs
   let G : Set (E × Measure E) := {z | z.1 ∈ B ∧ finiteKernel E z.2 (C ∩ {q | t q < t z.1}) = 0}
   have hG : MeasurableSet G := (measurable_fst hB).inter (hN (measurableSet_singleton 0))
   let h : E → Measure E → ℝ≥0∞ := fun p η => G.indicator 1 (p, η)
@@ -239,13 +247,10 @@ private theorem poisson_first {B C : Set E} (hB : MeasurableSet B) (hC : Measura
             Measure.measurable_coe (hCt p) (measurableSet_singleton 0)
           rw [indicator_of_mem hp, ← poisson_void μ (hCt p), ← lintegral_indicator_one hms]
           refine lintegral_congr_ae ((ae_poisson_finite μ).mono fun η hη => ?_)
-          have hfin : (η + Measure.dirac p) univ < ∞ := by
-            rw [add_apply]
-            exact ENNReal.add_lt_top.2 ⟨hη, by simp⟩
           have h0 : (Measure.dirac p : Measure E) (C ∩ {q | t q < t p}) = 0 := by
             rw [Measure.dirac_apply' _ (hCt p)]
             simp
-          simp only [h, G, finiteKernel_apply _ hfin, hp, true_and, add_apply, h0, add_zero,
+          simp only [h, G, finiteKernel_add_dirac hη p, hp, true_and, add_apply, h0, add_zero,
             indicator, mem_ofPred_eq, Pi.one_apply]
         · simp [h, G, hp]
     _ = _ := by rw [lintegral_indicator hB]
@@ -407,31 +412,19 @@ private theorem ae_isConfig (d : ℕ) (L c H : ℝ) :
   have hbox : MeasurableSet {p : SpaceTime d | p.1 ∈ cube d L ∧ 0 < p.2 ∧ p.2 ≤ H} :=
     (measurable_fst (measurableSet_cube d L)).inter
       (measurable_snd (measurableSet_Ioc (a := (0 : ℝ)) (b := H)))
-  have h3 : ∀ᵐ η ∂poissonPointProcess μ,
-      η {p : SpaceTime d | p.1 ∈ cube d L ∧ 0 < p.2 ∧ p.2 ≤ H}ᶜ = 0 := by
-    rw [ae_iff]
-    have hv := poisson_void μ hbox.compl
-    rw [show μ _ = 0 from horizonIntensity_box_compl d L c H] at hv
-    simp only [ENNReal.toReal_zero, neg_zero, Real.exp_zero, ENNReal.ofReal_one] at hv
-    have hm : MeasurableSet {η : Measure (SpaceTime d) |
-        η {p : SpaceTime d | p.1 ∈ cube d L ∧ 0 < p.2 ∧ p.2 ≤ H}ᶜ = 0} :=
-      Measure.measurable_coe hbox.compl (measurableSet_singleton 0)
-    exact (prob_compl_eq_zero_iff hm).2 hv
+  have h3 := ae_poisson_null μ hbox.compl (horizonIntensity_box_compl d L c H)
   have hS : ∀ s : ℝ, MeasurableSet {q : SpaceTime d | q.2 = s} := fun s =>
     measurable_snd (measurableSet_singleton s)
   have h4 : ∀ᵐ η ∂poissonPointProcess μ, ∀ᵐ p ∂η, η {q | q.2 = p.2} = 1 := by
     classical
     have hN : Measurable fun z : SpaceTime d × Measure (SpaceTime d) =>
         finiteKernel (SpaceTime d) z.2 {q | q.2 = z.1.2} := by
-      have h := measurable_lintegral_finiteKernel (X := SpaceTime d × Measure (SpaceTime d))
-        (ξ := Prod.snd) measurable_snd
-        (g := fun z q => {q : SpaceTime d | q.2 = z.1.2}.indicator 1 q) (by
-          have hs : MeasurableSet {w : (SpaceTime d × Measure (SpaceTime d)) × SpaceTime d |
-              w.2.2 = w.1.1.2} :=
-            measurableSet_eq_fun (measurable_snd.comp measurable_snd)
-              (measurable_snd.comp (measurable_fst.comp measurable_fst))
-          exact (measurable_const (a := (1 : ℝ≥0∞))).indicator hs)
-      simpa only [lintegral_indicator_one (hS _)] using h
+      have hs : MeasurableSet {w : (SpaceTime d × Measure (SpaceTime d)) × SpaceTime d |
+          w.2.2 = w.1.1.2} :=
+        measurableSet_eq_fun (measurable_snd.comp measurable_snd)
+          (measurable_snd.comp (measurable_fst.comp measurable_fst))
+      exact Kernel.measurable_kernel_prodMk_left
+        (κ := (finiteKernel (SpaceTime d)).prodMkLeft (SpaceTime d)) hs
     let h : SpaceTime d → Measure (SpaceTime d) → ℝ≥0∞ := fun p η =>
       if finiteKernel (SpaceTime d) η {q | q.2 = p.2} = 1 then 0 else 1
     have hh : Measurable (Function.uncurry h) :=
@@ -440,18 +433,9 @@ private theorem ae_isConfig (d : ℕ) (L c H : ℝ) :
       rw [lintegral_lintegral_mecke μ hh]
       refine (lintegral_congr fun p => ?_).trans lintegral_zero
       refine (lintegral_congr_ae ?_).trans lintegral_zero
-      have hv := poisson_void μ (hS p.2)
-      rw [show μ _ = 0 from horizonIntensity_time_eq d L c H p.2] at hv
-      simp only [ENNReal.toReal_zero, neg_zero, Real.exp_zero, ENNReal.ofReal_one] at hv
-      have hm : MeasurableSet {η : Measure (SpaceTime d) | η {q : SpaceTime d | q.2 = p.2} = 0} :=
-        Measure.measurable_coe (hS p.2) (measurableSet_singleton 0)
-      have hv' : ∀ᵐ η ∂poissonPointProcess μ, η {q : SpaceTime d | q.2 = p.2} = 0 :=
-        (prob_compl_eq_zero_iff hm).2 hv
-      filter_upwards [ae_poisson_finite μ, hv'] with η hη h0
-      have hfin : (η + Measure.dirac p) univ < ∞ := by
-        rw [add_apply]
-        exact ENNReal.add_lt_top.2 ⟨hη, by simp⟩
-      simp only [h, finiteKernel_apply _ hfin, add_apply, h0, Measure.dirac_apply' _ (hS p.2)]
+      have hv := ae_poisson_null μ (hS p.2) (horizonIntensity_time_eq d L c H p.2)
+      filter_upwards [ae_poisson_finite μ, hv] with η hη h0
+      simp only [h, finiteKernel_add_dirac hη p, add_apply, h0, Measure.dirac_apply' _ (hS p.2)]
       simp
     have hmeas : Measurable fun η : Measure (SpaceTime d) =>
         ∫⁻ p, h p η ∂(finiteKernel (SpaceTime d) η) :=
@@ -675,6 +659,39 @@ section law
 
 variable {π : Measure (Config d L H)} {c : ℝ}
 
+/-- For the Poisson process with horizon intensity, a measurable map into configurations
+agrees almost surely with the identity after forgetting the configuration property. -/
+private theorem exists_config_retraction (d : ℕ) (L c H : ℝ) :
+    ∃ g : Measure (SpaceTime d) → Config d L H, Measurable g ∧
+      ∀ᵐ η ∂poissonPointProcess (horizonIntensity d L c H), (g η).1 = η := by
+  classical
+  obtain ⟨T, hTsub, hTm, hT0⟩ :=
+    exists_measurable_superset_of_null (ae_iff.1 (ae_isConfig d L c H))
+  let f : Measure (SpaceTime d) → Measure (SpaceTime d) := fun η => if η ∈ T then 0 else η
+  have hf : Measurable f := Measurable.ite hTm measurable_const measurable_id
+  have hconf : ∀ η, IsConfig L H (f η) := by
+    intro η
+    unfold f
+    split_ifs with hη
+    · exact ⟨∅, by simp, by simp, by simp⟩
+    · exact of_not_not fun h => hη (hTsub h)
+  refine ⟨fun η => ⟨f η, hconf η⟩, hf.subtype_mk, ?_⟩
+  exact (measure_eq_zero_iff_ae_notMem.1 hT0).mono fun η hη => ite_eq_right hη
+
+/-- Under a Poisson law on configurations, the lower integral of any nonnegative function
+of the underlying measure is bounded by its lower integral against the Poisson process. -/
+private theorem lintegral_law_le (hπ : IsPoissonLaw π c) (Φ : Measure (SpaceTime d) → ℝ≥0∞) :
+    ∫⁻ m, Φ m.1 ∂π ≤ ∫⁻ η, Φ η ∂poissonPointProcess (horizonIntensity d L c H) := by
+  obtain ⟨g, hg, he⟩ := exists_config_retraction d L c H
+  rw [← hπ] at he ⊢
+  have hmap : (π.map Subtype.val).map g = π := by
+    rw [Measure.map_map hg measurable_subtype_coe]
+    refine (Measure.map_congr ?_).trans Measure.map_id
+    exact (ae_of_ae_map measurable_subtype_coe.aemeasurable he).mono fun m hm => Subtype.ext hm
+  calc ∫⁻ m, Φ m.1 ∂π = ∫⁻ m, Φ m.1 ∂(π.map Subtype.val).map g := by rw [hmap]
+    _ ≤ ∫⁻ η, Φ (g η).1 ∂π.map Subtype.val := lintegral_map_le _ hg.aemeasurable
+    _ = _ := lintegral_congr_ae (he.mono fun η hη => congrArg Φ hη)
+
 private theorem lintegral_law (hπ : IsPoissonLaw π c) {Φ : Measure (SpaceTime d) → ℝ≥0∞}
     (hΦ : Measurable Φ) :
     ∫⁻ m, Φ m.1 ∂π = ∫⁻ η, Φ η ∂poissonPointProcess (horizonIntensity d L c H) := by
@@ -698,27 +715,9 @@ private theorem law_pairs (hπ : IsPoissonLaw π c) {g : SpaceTime d → SpaceTi
     (hg : Measurable (Function.uncurry g)) :
     ∫⁻ m, ∫⁻ p, ∫⁻ q, ({p}ᶜ : Set (SpaceTime d)).indicator (g p) q ∂m.1 ∂m.1 ∂π ≤
       ∫⁻ p, ∫⁻ q, g p q ∂horizonIntensity d L c H ∂horizonIntensity d L c H := by
-  have hg' : Measurable (Function.uncurry fun p q : SpaceTime d =>
-      ({p}ᶜ : Set (SpaceTime d)).indicator (g p) q) :=
-    hg.indicator (s := {z : SpaceTime d × SpaceTime d | z.2 = z.1}ᶜ)
-      (measurableSet_eq_fun measurable_snd measurable_fst).compl
-  let Φ : Measure (SpaceTime d) → ℝ≥0∞ := fun η =>
-    ∫⁻ p, ∫⁻ q, ({p}ᶜ : Set (SpaceTime d)).indicator (g p) q ∂finiteKernel _ η ∂finiteKernel _ η
-  have hΦ : Measurable Φ := by
-    refine measurable_lintegral_finiteKernel (ξ := id) measurable_id (g := fun η p =>
-      ∫⁻ q, ({p}ᶜ : Set (SpaceTime d)).indicator (g p) q ∂finiteKernel _ η) ?_
-    exact measurable_lintegral_finiteKernel (X := Measure (SpaceTime d) × SpaceTime d)
-      (ξ := Prod.fst) measurable_fst
-      (g := fun z q => ({z.2}ᶜ : Set (SpaceTime d)).indicator (g z.2) q)
-      (hg'.comp ((measurable_snd.comp measurable_fst).prodMk measurable_snd))
-  calc _ = ∫⁻ m, Φ m.1 ∂π := lintegral_congr fun m => by
-        simp only [Φ, finiteKernel_apply _ (config_finite m)]
-    _ = ∫⁻ η, Φ η ∂poissonPointProcess (horizonIntensity d L c H) := lintegral_law hπ hΦ
-    _ = ∫⁻ η, ∫⁻ p, ∫⁻ q, ({p}ᶜ : Set (SpaceTime d)).indicator (g p) q ∂η ∂η
-          ∂poissonPointProcess (horizonIntensity d L c H) :=
-        lintegral_congr_ae ((ae_poisson_finite _).mono fun η hη => by
-          simp only [Φ, finiteKernel_apply _ hη])
-    _ ≤ _ := poisson_lintegral_pairs_le _ hg
+  exact (lintegral_law_le hπ fun η =>
+    ∫⁻ p, ∫⁻ q, ({p}ᶜ : Set (SpaceTime d)).indicator (g p) q ∂η ∂η).trans
+      (poisson_lintegral_pairs_le _ hg)
 
 private theorem law_void (hπ : IsPoissonLaw π c) {B : Set (SpaceTime d)} (hB : MeasurableSet B) :
     π {m | m.1 B = 0} =
@@ -735,36 +734,10 @@ private theorem law_first (hπ : IsPoissonLaw π c) {B C : Set (SpaceTime d)} (h
         (Real.exp (-(horizonIntensity d L c H (C ∩ {q | q.2 < p.2})).toReal))
           ∂horizonIntensity d L c H := by
   rw [← poisson_first _ hB hC measurable_snd]
-  have hCt : ∀ p : SpaceTime d, MeasurableSet (C ∩ {q | q.2 < p.2}) := fun p =>
-    hC.inter (measurableSet_lt measurable_snd measurable_const)
-  have hN : Measurable fun z : Measure (SpaceTime d) × SpaceTime d =>
-      finiteKernel (SpaceTime d) z.1 (C ∩ {q | q.2 < z.2.2}) := by
-    have h := measurable_lintegral_finiteKernel (X := Measure (SpaceTime d) × SpaceTime d)
-      (ξ := Prod.fst) measurable_fst (g := fun z q => (C ∩ {q | q.2 < z.2.2}).indicator 1 q) (by
-        have hs : MeasurableSet {w : (Measure (SpaceTime d) × SpaceTime d) × SpaceTime d |
-            w.2 ∈ C ∧ w.2.2 < w.1.2.2} :=
-          (measurable_snd hC).inter (measurableSet_lt (measurable_snd.comp measurable_snd)
-            (measurable_snd.comp (measurable_snd.comp measurable_fst)))
-        exact (measurable_const (a := (1 : ℝ≥0∞))).indicator hs)
-    simpa only [lintegral_indicator_one (hCt _)] using h
-  let G : Set (Measure (SpaceTime d) × SpaceTime d) :=
-    {z | z.2 ∈ B ∧ finiteKernel (SpaceTime d) z.1 (C ∩ {q | q.2 < z.2.2}) = 0}
-  have hG : MeasurableSet G := (measurable_snd hB).inter (hN (measurableSet_singleton 0))
-  let Φ : Measure (SpaceTime d) → ℝ≥0∞ := fun η => finiteKernel _ η {p | (η, p) ∈ G}
-  have hGη : ∀ η : Measure (SpaceTime d), MeasurableSet {p | (η, p) ∈ G} := fun η =>
-    hG.preimage measurable_prodMk_left
-  have hΦ : Measurable Φ := by
-    have h := measurable_lintegral_finiteKernel (X := Measure (SpaceTime d)) (ξ := id) measurable_id
-      (g := fun η p => {p | (η, p) ∈ G}.indicator 1 p)
-      ((measurable_const (a := (1 : ℝ≥0∞))).indicator hG)
-    simp only [lintegral_indicator_one (hGη _), id] at h
-    exact h
-  have hΦfin : ∀ η : Measure (SpaceTime d), η univ < ∞ →
-      Φ η = η {p | p ∈ B ∧ η (C ∩ {q | q.2 < p.2}) = 0} := fun η hη => by
-    simp only [Φ, G, mem_ofPred_eq, finiteKernel_apply η hη]
-  calc _ = ∫⁻ m, Φ m.1 ∂π := lintegral_congr fun m => (hΦfin _ (config_finite m)).symm
-    _ = ∫⁻ η, Φ η ∂poissonPointProcess (horizonIntensity d L c H) := lintegral_law hπ hΦ
-    _ = _ := lintegral_congr_ae ((ae_poisson_finite _).mono fun η hη => hΦfin η hη)
+  let Φ := fun η : Measure (SpaceTime d) => η {p | p ∈ B ∧ η (C ∩ {q | q.2 < p.2}) = 0}
+  refine le_antisymm (lintegral_law_le hπ Φ) ?_
+  rw [← hπ]
+  exact lintegral_map_le Φ measurable_subtype_coe.aemeasurable
 
 end law
 
@@ -815,29 +788,13 @@ private theorem exists_config {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
       exact h2.ne h4
     · rw [indicator_of_notMem (by exact h3)] at h1
       exact (ENNReal.ofReal_pos.2 (Real.exp_pos _)).ne h1
-  have hnice : ∀ᵐ m ∂P.map (fun ω => (η ω).restrict {p | p.2 ≤ H}), IsConfig L H m := by
-    rw [hlaw]; exact ae_isConfig d L c H
-  obtain ⟨T, hTsub, hTm, hT0⟩ := exists_measurable_superset_of_null (ae_iff.1 hnice)
-  have h0 : IsConfig L H (0 : Measure (SpaceTime d)) := ⟨∅, by simp, by simp, by simp⟩
-  let g : Ω → Measure (SpaceTime d) := fun ω => if hf.mk _ ω ∈ T then 0 else hf.mk _ ω
-  have hgm : Measurable g :=
-    Measurable.ite (hf.measurable_mk hTm) measurable_const hf.measurable_mk
-  have hgn : ∀ ω, IsConfig L H (g ω) := fun ω => by
-    by_cases hω : hf.mk _ ω ∈ T
-    · simp only [g, hω, ite_true]; exact h0
-    · simp only [g, hω, ite_false]
-      by_contra hne
-      exact hω (hTsub hne)
-  have hae : ∀ᵐ ω ∂P, g ω = (η ω).restrict {p | p.2 ≤ H} := by
-    have h1 : ∀ᵐ ω ∂P, (η ω).restrict {p | p.2 ≤ H} ∉ T := by
-      refine ae_of_ae_map hf (p := fun m => m ∉ T) ?_
-      exact measure_eq_zero_iff_ae_notMem.1 hT0
-    filter_upwards [h1, hf.ae_eq_mk] with ω h1 h2
-    rw [h2] at h1
-    simp only [g, h1, ite_false]
-    exact h2.symm
-  refine ⟨fun ω => ⟨g ω, hgn ω⟩, hgm.subtype_mk, hae, ?_⟩
-  rw [IsPoissonLaw, Measure.map_map measurable_subtype_coe hgm.subtype_mk, ← hlaw]
+  obtain ⟨g, hg, he⟩ := exists_config_retraction d L c H
+  rw [← hlaw] at he
+  have hae : ∀ᵐ ω ∂P, (g (hf.mk _ ω)).1 = (η ω).restrict {p | p.2 ≤ H} := by
+    filter_upwards [ae_of_ae_map hf he, hf.ae_eq_mk] with ω hω heq
+    exact (congrArg (fun m => (g m).1) heq.symm).trans hω
+  refine ⟨g ∘ hf.mk _, hg.comp hf.measurable_mk, hae, ?_⟩
+  rw [IsPoissonLaw, Measure.map_map measurable_subtype_coe (hg.comp hf.measurable_mk), ← hlaw]
   exact Measure.map_congr hae
 
 /-- Independent processes have independent restrictions to the times up to `H`. -/
