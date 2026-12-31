@@ -8,6 +8,8 @@ The aperiodic domino problem asks whether a multidimensional subshift, given by 
 - [The State Recurrence problem](state-recurrence-problem.md)
 - [State Recurrence is Σ¹₁-complete](state-recurrence-is-sigma-1-1-complete.md)
 - [Lifts of effective subshifts to one more dimension are sofic](lifts-of-effective-subshifts-are-sofic.md)
+- [Infinite runs as words with decidable prefixes](infinite-runs-as-words-with-decidable-prefixes.md)
+- [An effective planar subshift with columns arranged by 2-adic valuation](columns-arranged-by-two-adic-valuation.md)
 - [Machine recurrence as aperiodicity of a three-dimensional sofic subshift](machine-recurrence-as-aperiodicity-in-dimension-three.md)
 - [Nonempty strongly aperiodic shifts of finite type in every dimension at least two](a-nonempty-finite-type-shift-with-no-period-in-any-dimension-at-least-two.md)
 - [Raising dimension preserves the existence of an aperiodic sofic configuration](raising-dimension-preserves-the-existence-of-an-aperiodic-sofic-configuration.md)
