@@ -25,6 +25,7 @@ The pages introduce mapping classes, intersection numbers, Dehn twists and their
 - [A reduction system from short curve iterates](reduction-by-short-curve-iterates.md)
 - [Continuation of a marked Teichmüller segment](continuation-of-a-marked-teichmuller-segment.md)
 - [Translation along a line through a displacement minimizer](translation-along-a-line-through-a-displacement-minimizer.md)
+- [Periodic and pseudo-Anosov mapping classes](periodic-and-pseudo-anosov-mapping-classes/README.md)
 - [Nielsen–Thurston classification of surface homeomorphisms](classification-of-mapping-classes.md)
 - [Masur–Minsky theorem: hyperbolicity of the curve complex](masur-minsky-hyperbolicity-of-curve-complex.md)
 - [The arc-and-curve graph of a surface](arc-and-curve-graph-of-a-surface.md)

@@ -23,9 +23,14 @@ For the torus $T^2$ ($\chi = 0$), the same trichotomy corresponds to periodic/el
 - [Order of an element of a group](../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md)
 - [Surfaces carrying a hyperbolic metric](../../differential-geometry/differentiable-manifolds/finsler-metrics/carries-hyperbolic-metric.md)
 - [Mapping class group of the torus is SL_2(Z)](mapping-class-group-of-torus.md)
+- [Pseudo-Anosov homeomorphisms](periodic-and-pseudo-anosov-mapping-classes/pseudo-anosov-homeomorphism.md), for the singular measured foliations
 
 ## Proof depends on
 
+- [Mapping classes that fix a point of Teichmüller space have finite order](periodic-and-pseudo-anosov-mapping-classes/mapping-classes-that-fix-a-marked-surface.md), for an attained infimum of $0$
+- [A positive attained displacement gives a pseudo-Anosov representative](periodic-and-pseudo-anosov-mapping-classes/pseudo-anosov-representative-from-an-invariant-line.md), for a positive attained infimum
+- [Pseudo-Anosov classes are neither periodic nor reducible](periodic-and-pseudo-anosov-mapping-classes/pseudo-anosov-classes-are-neither-periodic-nor-reducible.md), for the disjointness of type (3) from the other two
+- [Periodic, parabolic and hyperbolic matrices of determinant one with integer entries](periodic-and-pseudo-anosov-mapping-classes/periodic-parabolic-and-hyperbolic-integer-matrices.md), for the torus
 - [Teichmüller displacement of a mapping class](teichmuller-displacement-of-a-mapping-class.md)
 - [A reduction system from short curve iterates](reduction-by-short-curve-iterates.md)
 - [Translation along a line through a displacement minimizer](translation-along-a-line-through-a-displacement-minimizer.md)
@@ -34,8 +39,11 @@ For the torus $T^2$ ($\chi = 0$), the same trichotomy corresponds to periodic/el
 
 ## Expansion
 
-- For the displacement proof, handle the fixed-point case by the finite stabilizer of a marked surface. Treat realization of periodic classes as a separate direction. For an unattained infimum use a reduction system from a short curve orbit.
-- For a positive attained minimum, pass from the invariant line to the horizontal and vertical measured foliations of a quadratic differential. Check their scaling, uniqueness of the stretch factor and incompatibility with periodic and reducible classes. Deal separately with the trace test on the torus, taking the two central matrices in the periodic case.
+The three cases of the displacement have pages, listed above: an attained infimum of $0$, an unattained infimum, and a positive attained infimum. So have the disjointness of type (3) from the other two and the trace test for the torus. Together they give that every class has at least one of the three types; a class can be both periodic and reducible. What remains:
+
+- Expand the pages that are still planned, in particular the two on pseudo-Anosov classes.
+- Treat the realization of every periodic class by an isometry of some hyperbolic metric, the case of cyclic groups of Nielsen realization, as a separate direction.
+- Show that the stretch factor depends only on the mapping class.
 - For the compactification route, construct Fenchel–Nielsen coordinates, the projective measured foliation boundary and the continuous action on the closed ball. Apply the fixed-point theorem and distinguish the possible invariant foliations without assuming unique ergodicity from projective invariance alone.
 - Separate further questions on algebraicity of the stretch factor, intersection growth for essential curves and canonical reduction systems.
 
