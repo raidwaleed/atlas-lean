@@ -35,4 +35,5 @@ the same conditional law for the next state.
 - [The mean direction of linear TD(0) is a pseudo-gradient](td-mean-direction-is-a-pseudo-gradient.md)
 - [Finite-time bounds for linear TD(0) with independent observations](finite-time-bounds-for-linear-td-with-independent-observations.md)
 - [Bias of projected linear TD(0) along a Markov trajectory](bias-of-projected-td-along-a-markov-trajectory.md)
+- [One-step recursion for the squared distance of projected TD(0)](one-step-recursion-for-projected-td.md)
 - [Finite-time bounds for projected linear TD(0) on a Markov trajectory](finite-time-bounds-for-projected-td-on-a-markov-trajectory.md)
