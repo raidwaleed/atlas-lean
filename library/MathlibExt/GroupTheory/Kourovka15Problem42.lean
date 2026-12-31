@@ -14,6 +14,7 @@ public import Batteries.Util.ProofWanted
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import MathlibExt.GroupTheory.HigmanInfiniteSimple.Cantor
 import MathlibExt.GroupTheory.HigmanInfiniteSimple.Generators
+import MathlibExt.GroupTheory.ThompsonGroupFPInfinity.Fractions
 
 /-!
 # The group algebra of Thompson's group `F` over `ℚ` fails the Ore condition
@@ -37,8 +38,10 @@ The proof has two independent halves.
   If `ℚ[F]` satisfied the Ore condition, then, as it has no zero divisors, column elimination would
   produce a nonzero kernel vector.
 
-The group `F` acts on binary sequences by its two generators. The action is faithful and preserves
-the lexicographic order, so `F` has a left-invariant linear order and `ℚ[F]` has no zero divisors.
+The group `F` acts on binary sequences by its two generators; the first half uses this action. The
+group `F` also acts on the rationals by increasing permutations. That action is faithful, because
+every element of `F` is a quotient of two positive words, and two positive words that act in the
+same way are equal in `F`. So `F` has a left-invariant linear order and `ℚ[F]` has no zero divisors.
 
 ## Main results
 
@@ -541,16 +544,10 @@ private theorem exists_moved [Nonempty X] {G : Type*} [Group G] [DecidableEq G]
   have hs' (h) (hh : h ∈ ({h₀, h₁, h₂, h₃, h₄, h₅, h₆} : Finset G)) :=
     abs_le.mp ((abs_sum_mul_right_sub_le ψ h0 h4 A h).trans
       (mul_le_mul_of_nonneg_left (hcon h hh).le (by norm_num)))
-  have k₀ := hs' h₀ (by simp)
-  have k₁ := hs' h₁ (by simp)
-  have k₂ := hs' h₂ (by simp)
-  have k₃ := hs' h₃ (by simp)
-  have k₄ := hs' h₄ (by simp)
-  have k₅ := hs' h₅ (by simp)
-  have k₆ := hs' h₆ (by simp)
   have hpos : 0 < (A.card : ℝ) * δ ^ 2 := by have := hA.card_pos; positivity
-  have he : δ ^ 2 / 300 * (A.card : ℝ) = (A.card : ℝ) * δ ^ 2 / 300 := by ring
-  rw [he] at k₀ k₁ k₂ k₃ k₄ k₅ k₆
+  simp only [show δ ^ 2 / 300 * (A.card : ℝ) = (A.card : ℝ) * δ ^ 2 / 300 by ring,
+    Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq] at hs'
+  obtain ⟨k₀, k₁, k₂, k₃, k₄, k₅, k₆⟩ := hs'
   linarith [k₀.1, k₀.2, k₁.1, k₁.2, k₂.1, k₂.2, k₃.1, k₃.2, k₄.1, k₄.2, k₅.1, k₅.2, k₆.1, k₆.2]
 end
 
@@ -958,57 +955,19 @@ private theorem lift_1 (σ : Equiv.Perm BinSeq) (v : BinSeq) :
     lift σ (cons true v) = cons true (σ v) := by
   rw [lift]; exact ThompsonV.iota_t_t σ v
 
-private theorem lift_symm_0 (σ : Equiv.Perm BinSeq) (v : BinSeq) :
-    (lift σ)⁻¹ (cons false v) = cons false v := by
-  rw [lift, ThompsonV.iota_t_inv]; exact ThompsonV.iota_t_f σ⁻¹ v
-
-private theorem lift_symm_1 (σ : Equiv.Perm BinSeq) (v : BinSeq) :
-    (lift σ)⁻¹ (cons true v) = cons true (σ⁻¹ v) := by
-  rw [lift, ThompsonV.iota_t_inv]; exact ThompsonV.iota_t_t σ⁻¹ v
+private theorem lift_inv (σ : Equiv.Perm BinSeq) : (lift σ)⁻¹ = lift σ⁻¹ := ThompsonV.iota_t_inv σ
 
 private theorem conj_lift_lift (σ : Equiv.Perm BinSeq) :
     rot⁻¹ * lift σ * rot = lift (lift σ) := by
   ext1 w
-  simp only [Equiv.Perm.mul_apply]
-  obtain ⟨_ | _, v, rfl⟩ := exists_cons w
-  · rw [rot_0, lift_0, lift_0, rot_symm_00]
-  · obtain ⟨_ | _, u, rfl⟩ := exists_cons v
-    · rw [rot_10, lift_0, rot_symm_01, lift_1, lift_0]
-    · rw [rot_11, lift_1, rot_symm_1, lift_1, lift_1]
-
-private theorem commute_rot (σ : Equiv.Perm BinSeq) :
-    Commute (rot * (lift rot)⁻¹) (lift (lift σ)) := by
-  ext1 w
-  simp only [Equiv.Perm.mul_apply]
-  obtain ⟨_ | _, v, rfl⟩ := exists_cons w
-  · rfl
-  · obtain ⟨_ | _, u, rfl⟩ := exists_cons v
-    · obtain ⟨_ | _, t, rfl⟩ := exists_cons u <;> rfl
-    · rfl
+  obtain ⟨_ | _, v, rfl⟩ := exists_cons w <;> obtain ⟨_ | _, u, rfl⟩ := exists_cons v <;>
+    simp only [Equiv.Perm.mul_apply, rot_0, rot_10, rot_11, rot_symm_00, rot_symm_01, rot_symm_1,
+      lift_0, lift_1]
 
 /-- The first generator of Thompson's group. -/
 private abbrev X₀ : ThompsonGroupF := PresentedGroup.of 0
 /-- The second generator of Thompson's group. -/
 private abbrev X₁ : ThompsonGroupF := PresentedGroup.of 1
-
-/-- The action of Thompson's group on binary sequences. -/
-private noncomputable def act : ThompsonGroupF →* Equiv.Perm BinSeq :=
-  PresentedGroup.toGroup (f := ![rot, lift rot]) (by
-    have h1 := (commute_rot rot).commutator_eq
-    have h2 := (commute_rot (lift rot)).commutator_eq
-    rw [commutatorElement_def, ← conj_lift_lift] at h1
-    rw [commutatorElement_def, ← conj_lift_lift, ← conj_lift_lift] at h2
-    rintro r (rfl | rfl)
-    · simpa using h1
-    · simpa [pow_two, mul_assoc] using h2)
-
-private theorem act_X₀ : act X₀ = rot := by simp [act]
-private theorem act_X₁ : act X₁ = lift rot := by simp [act]
-
-/-- The two branch maps, which put the prefixes `001` and `10` in front of a sequence. -/
-private def cone : Bool → BinSeq → BinSeq
-  | false, w => cons false (cons false (cons true w))
-  | true, w => cons true (cons false w)
 
 /-- The generators `x₀, x₁, x₂, …` of the infinite presentation of Thompson's group. -/
 private def gen : ℕ → ThompsonGroupF
@@ -1018,31 +977,74 @@ private def gen : ℕ → ThompsonGroupF
 private theorem gen_succ_succ (n : ℕ) : gen (n + 2) = X₀⁻¹ * gen (n + 1) * X₀ := by
   simp only [gen, pow_succ' X₀⁻¹, pow_succ X₀, mul_assoc]
 
+/-- Elements `s 0, s 1, …` of a group with `s j * s i = s i * s (j + 1)` for `i < j` define a
+homomorphism from Thompson's group that sends the first two generators to `s 0` and `s 1`. -/
+private def ofSlide {G : Type*} [Group G] (s : ℕ → G)
+    (hs : ∀ {i j}, i < j → s j * s i = s i * s (j + 1)) : ThompsonGroupF →* G :=
+  PresentedGroup.toGroup (f := ![s 0, s 1]) (by
+    have h (n : ℕ) : s (n + 2) = (s 0)⁻¹ * s (n + 1) * s 0 := by
+      rw [mul_assoc, hs n.succ_pos, inv_mul_cancel_left]
+    have hc (n : ℕ) : Commute (s 0 * (s 1)⁻¹) (s (n + 2)) := by
+      rw [commute_iff_eq, ← mul_assoc, hs (by omega), mul_assoc, mul_assoc,
+        inv_mul_eq_iff_eq_mul.mpr]
+      rw [← mul_assoc, ← hs (by omega), mul_inv_cancel_right]
+    have h1 := (hc 0).commutator_eq
+    have h2 := (hc 1).commutator_eq
+    rw [commutatorElement_def, h] at h1
+    rw [commutatorElement_def, h, h] at h2
+    rintro r (rfl | rfl)
+    · simpa using h1
+    · simpa [pow_two, mul_assoc] using h2)
+
+private theorem ofSlide_gen {G : Type*} [Group G] (s : ℕ → G)
+    (hs : ∀ {i j}, i < j → s j * s i = s i * s (j + 1)) : ∀ n, ofSlide s hs (gen n) = s n
+  | 0 => PresentedGroup.toGroup.of _
+  | 1 => by unfold ofSlide; simp [gen]
+  | n + 2 => by
+    rw [gen_succ_succ, map_mul, map_mul, map_inv, ofSlide_gen s hs (n + 1),
+      show ofSlide s hs X₀ = s 0 from ofSlide_gen s hs 0, mul_assoc, hs n.succ_pos,
+      inv_mul_cancel_left]
+
 /-- The permutation by which the generator with index `n` acts. -/
 private noncomputable def level : ℕ → Equiv.Perm BinSeq
   | 0 => rot
   | n + 1 => lift (level n)
 
-private theorem act_gen : ∀ n, act (gen n) = level n
-  | 0 => act_X₀
-  | 1 => by simp [gen, level, act_X₁]
-  | n + 2 => by
-    rw [gen_succ_succ, map_mul, map_mul, map_inv, act_X₀, act_gen (n + 1)]
-    exact conj_lift_lift _
+private theorem level_slide : ∀ {i j : ℕ}, i < j → level j * level i = level i * level (j + 1)
+  | 0, j + 1, _ => by
+    change lift (level j) * rot = rot * lift (lift (level j))
+    rw [← conj_lift_lift, mul_assoc, mul_inv_cancel_left]
+  | i + 1, j + 1, h => by
+    change ThompsonV.iota [true] _ * ThompsonV.iota [true] _ =
+      ThompsonV.iota [true] _ * ThompsonV.iota [true] _
+    rw [← map_mul, ← map_mul, level_slide (Nat.lt_of_succ_lt_succ h)]
+
+/-- The action of Thompson's group on binary sequences. -/
+private noncomputable def act : ThompsonGroupF →* Equiv.Perm BinSeq := ofSlide level level_slide
+
+private theorem act_X₀ : act X₀ = rot := ofSlide_gen level level_slide 0
+private theorem act_X₁ : act X₁ = lift rot := ofSlide_gen level level_slide 1
+
+/-- The two branch maps, which put the prefixes `001` and `10` in front of a sequence. -/
+private def cone : Bool → BinSeq → BinSeq
+  | false, w => cons false (cons false (cons true w))
+  | true, w => cons true (cons false w)
+
+/-! ### A left-invariant order -/
+
+open ThompsonPL (splitGroup splitGen splitGen_slide strictMono_of_mem ofPositive
+  ofPositive_injective)
+open ThompsonPositive (PositiveMonoid)
 
 private theorem gen_one : gen 1 = X₁ := by simp [gen]
 
-private theorem commute_gen_two : Commute (X₀ * X₁⁻¹) (gen 2) := by
-  have h : (1 : ThompsonGroupF) = _ := (PresentedGroup.one_of_mem (rels := thompsonRelators)
-    (Set.mem_insert _ _)).symm
-  rw [← commutatorElement_eq_one_iff_commute, h]
-  simp [commutatorElement_def, gen, X₀, X₁, PresentedGroup.of, mul_assoc]
-
-private theorem commute_gen_three : Commute (X₀ * X₁⁻¹) (gen 3) := by
-  have h : (1 : ThompsonGroupF) = _ := (PresentedGroup.one_of_mem (rels := thompsonRelators)
-    (Set.mem_insert_of_mem _ rfl)).symm
-  rw [← commutatorElement_eq_one_iff_commute, h]
-  simp [commutatorElement_def, gen, X₀, X₁, PresentedGroup.of, mul_assoc]
+private theorem commute_gen_two_three :
+    Commute (X₀ * X₁⁻¹) (gen 2) ∧ Commute (X₀ * X₁⁻¹) (gen 3) := by
+  have h {r} (hr : r ∈ thompsonRelators) := PresentedGroup.one_of_mem hr
+  constructor <;> rw [← commutatorElement_eq_one_iff_commute]
+  · simpa [commutatorElement_def, gen, PresentedGroup.of, mul_assoc] using h (Set.mem_insert _ _)
+  · simpa [commutatorElement_def, gen, PresentedGroup.of, mul_assoc] using
+      h (Set.mem_insert_of_mem _ rfl)
 
 /-- If `x₀ x₁⁻¹` commutes with the generator with index `n + 2`, then `x₁` conjugates it to the
 generator with index `n + 3`, as `x₀` does. -/
@@ -1060,13 +1062,13 @@ private theorem gen_shift {a b c : ℕ} (h : gen (a + 1) * gen (b + 1) = gen (b 
 
 private theorem gen_step (n : ℕ) : gen (n + 2) * gen (n + 1) = gen (n + 1) * gen (n + 3) := by
   induction n with
-  | zero => exact gen_mul_one commute_gen_two
+  | zero => exact gen_mul_one commute_gen_two_three.1
   | succ n ih => exact gen_shift ih
 
 private theorem commute_gen (n : ℕ) :
     Commute (X₀ * X₁⁻¹) (gen (n + 2)) ∧ Commute (X₀ * X₁⁻¹) (gen (n + 3)) := by
   induction n with
-  | zero => exact ⟨commute_gen_two, commute_gen_three⟩
+  | zero => exact commute_gen_two_three
   | succ n ih =>
     refine ⟨ih.2, ?_⟩
     have : gen (n + 4) = (gen (n + 2))⁻¹ * gen (n + 3) * gen (n + 2) := by
@@ -1091,282 +1093,64 @@ private theorem gen_rel {k n : ℕ} (h : k < n) : gen n * gen k = gen k * gen (n
       have := gen_shift (a := k + 1 + m) (b := k) (c := k + 1 + m + 1) ih
       convert this using 3 <;> omega
 
-/-- The positive word with the given indices. -/
-private def pw (l : List ℕ) : ThompsonGroupF := (l.map gen).prod
+/-- The homomorphism from the positive Thompson monoid that sends its `n`-th generator to `x_n`. -/
+private def ofPos : PositiveMonoid →* ThompsonGroupF :=
+  PresentedMonoid.lift gen (by
+    rintro _ _ ⟨h⟩
+    simp only [map_mul]
+    exact gen_rel h)
 
-private theorem pw_cons (n : ℕ) (l : List ℕ) : pw (n :: l) = gen n * pw l := by simp [pw]
-
-private theorem inv_gen_mul_pw (l : List ℕ) : ∀ k, ∃ p q, (gen k)⁻¹ * pw l = pw p * (pw q)⁻¹ := by
-  induction l with
-  | nil => exact fun k => ⟨[], [k], by simp [pw]⟩
-  | cons n l ih =>
-    intro k
-    rcases lt_trichotomy k n with h | rfl | h
-    · obtain ⟨p, q, hpq⟩ := ih k
-      refine ⟨(n + 1) :: p, q, ?_⟩
-      rw [pw_cons, pw_cons, mul_assoc, ← hpq, inv_mul_eq_iff_eq_mul]
-      simp only [← mul_assoc]
-      rw [← gen_rel h]; simp
-    · exact ⟨l, [], by simp [pw]⟩
-    · obtain ⟨p, q, hpq⟩ := ih (k + 1)
-      refine ⟨n :: p, q, ?_⟩
-      rw [pw_cons, pw_cons, mul_assoc, ← hpq, inv_mul_eq_iff_eq_mul]
-      simp only [← mul_assoc]
-      rw [gen_rel h]; simp
-
-/-- Every element of Thompson's group is a quotient of two positive words. -/
-private theorem exists_pw (g : ThompsonGroupF) : ∃ p q, g = pw p * (pw q)⁻¹ := by
+/-- Every element of Thompson's group is a quotient of two positive elements. -/
+private theorem exists_fraction (g : ThompsonGroupF) : ∃ u v, g = ofPos u * (ofPos v)⁻¹ := by
   have hg : g ∈ Subgroup.closure (Set.range (PresentedGroup.of (rels := thompsonRelators))) := by
     rw [PresentedGroup.closure_range_of]; trivial
-  have hr : ∀ x ∈ Set.range (PresentedGroup.of (rels := thompsonRelators)), ∃ k, x = gen k := by
+  have hr : ∀ x ∈ Set.range (PresentedGroup.of (rels := thompsonRelators)), ∃ u, x = ofPos u := by
     rintro _ ⟨i, rfl⟩
     fin_cases i
-    · exact ⟨0, rfl⟩
-    · exact ⟨1, gen_one.symm⟩
+    · exact ⟨ThompsonPositive.gen 0, rfl⟩
+    · exact ⟨ThompsonPositive.gen 1, gen_one.symm⟩
   induction hg using Subgroup.closure_induction_left with
-  | one => exact ⟨[], [], by simp [pw]⟩
+  | one => exact ⟨1, 1, by simp⟩
   | mul_left x hx y _ ih =>
-    obtain ⟨k, rfl⟩ := hr x hx
-    obtain ⟨p, q, rfl⟩ := ih
-    exact ⟨k :: p, q, by rw [pw_cons, mul_assoc]⟩
+    obtain ⟨w, rfl⟩ := hr x hx
+    obtain ⟨u, v, rfl⟩ := ih
+    exact ⟨w * u, v, by rw [map_mul, mul_assoc]⟩
   | inv_mul_cancel x hx y _ ih =>
-    obtain ⟨k, rfl⟩ := hr x hx
-    obtain ⟨p, q, rfl⟩ := ih
-    obtain ⟨p', q', h⟩ := inv_gen_mul_pw p k
-    refine ⟨p', q ++ q', ?_⟩
-    rw [← mul_assoc, h]
-    simp [pw, mul_assoc]
+    obtain ⟨w, rfl⟩ := hr x hx
+    obtain ⟨u, v, rfl⟩ := ih
+    obtain ⟨a, b, h⟩ := ThompsonPositive.exists_common_right w u
+    refine ⟨a, v * b, ?_⟩
+    rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← map_mul, h, map_mul, map_mul, mul_inv_rev]
+    group
 
-/-- A nonempty positive word can be rewritten to start with its smallest index. -/
-private theorem pw_min : ∀ l : List ℕ, l ≠ [] →
-    ∃ i l', pw l = gen i * pw l' ∧ l'.length + 1 = l.length ∧ ∀ j ∈ l', i ≤ j
-  | [], h => (h rfl).elim
-  | [n], _ => ⟨n, [], by simp [pw], rfl, by simp⟩
-  | n :: m :: l, _ => by
-    obtain ⟨i, l', h, hlen, hle⟩ := pw_min (m :: l) (by simp)
-    rcases le_or_gt n i with hn | hn
-    · refine ⟨n, i :: l', by rw [pw_cons, h, pw_cons], by simpa using hlen, ?_⟩
-      simp only [List.mem_cons, forall_eq_or_imp]
-      exact ⟨hn, fun j hj => hn.trans (hle j hj)⟩
-    · refine ⟨i, (n + 1) :: l', ?_, by simpa using hlen, ?_⟩
-      · rw [pw_cons, h, pw_cons, ← mul_assoc, gen_rel hn, mul_assoc]
-      · simp only [List.mem_cons, forall_eq_or_imp]
-        exact ⟨by omega, hle⟩
+/-- The action of Thompson's group on the rationals: `x_n` acts by the elementary split at `n`. -/
+private def splitAct : ThompsonGroupF →* splitGroup := ofSlide splitGen splitGen_slide
 
-private theorem cons_lt {a b : Bool} {v w : BinSeq} :
-    toLex (cons a v) < toLex (cons b w) ↔ a < b ∨ a = b ∧ toLex v < toLex w := by
-  constructor
-  · rintro ⟨_ | i, h, hi⟩
-    · exact Or.inl hi
-    · exact Or.inr ⟨h 0 i.succ_pos, i, fun j hj => h (j + 1) (Nat.succ_lt_succ hj), hi⟩
-  · rintro (h | ⟨rfl, i, h, hi⟩)
-    · exact ⟨0, fun j hj => (Nat.not_lt_zero j hj).elim, h⟩
-    · exact ⟨i + 1, fun j hj => by
-        cases j with
-        | zero => rfl
-        | succ j => exact h j (Nat.lt_of_succ_lt_succ hj), hi⟩
-
-private theorem cons_le {a : Bool} {v w : BinSeq} :
-    toLex (cons a v) ≤ toLex (cons a w) ↔ toLex v ≤ toLex w := by
-  refine not_lt.symm.trans ((not_congr (cons_lt.trans ?_)).trans not_lt)
-  simp only [lt_self_iff_false, true_and, false_or]
-  exact Iff.rfl
-
-private theorem cons_false_le (u : BinSeq) : toLex (cons false u) ≤ toLex u := by
-  refine not_lt.mp ?_
-  rintro ⟨i, h, hi⟩
-  have hu : ∀ j ≤ i, cons false u j = false := by
-    intro j
-    induction j with
-    | zero => exact fun _ => rfl
-    | succ j ih => exact fun hj => (h j hj).trans (ih (Nat.le_of_succ_le hj))
-  have h2 : u i < cons false u i := hi
-  rw [hu i le_rfl] at h2
-  exact absurd h2 (by cases u i <;> decide)
-
-private theorem le_cons_true (u : BinSeq) : toLex u ≤ toLex (cons true u) := by
-  refine not_lt.mp ?_
-  rintro ⟨i, h, hi⟩
-  have hu : ∀ j ≤ i, cons true u j = true := by
-    intro j
-    induction j with
-    | zero => exact fun _ => rfl
-    | succ j ih => exact fun hj => (h j hj).symm.trans (ih (Nat.le_of_succ_le hj))
-  have h2 : cons true u i < u i := hi
-  rw [hu i le_rfl] at h2
-  exact absurd h2 (by cases u i <;> decide)
-
-/-- The permutation `σ` is strictly increasing for the lexicographic order. -/
-private def Mono (σ : Equiv.Perm BinSeq) : Prop :=
-  ∀ u v, toLex u < toLex v → toLex (σ u) < toLex (σ v)
-
-private theorem mono_rot : Mono rot := by
-  intro u v h
-  obtain ⟨a, u, rfl⟩ := exists_cons u
-  obtain ⟨b, v, rfl⟩ := exists_cons v
-  obtain ⟨c, u, rfl⟩ := exists_cons u
-  obtain ⟨d, v, rfl⟩ := exists_cons v
-  cases a <;> cases b <;> cases c <;> cases d <;>
-    simp_all [rot_0, rot_10, rot_11, cons_lt]
-
-private theorem mono_lift {σ : Equiv.Perm BinSeq} (hσ : Mono σ) : Mono (lift σ) := by
-  intro u v h
-  obtain ⟨a, u, rfl⟩ := exists_cons u
-  obtain ⟨b, v, rfl⟩ := exists_cons v
-  rcases cons_lt.mp h with h' | ⟨rfl, h'⟩
-  · obtain ⟨rfl, rfl⟩ := Bool.lt_iff.mp h'
-    exact cons_lt.mpr (Or.inl h')
-  · cases a
-    · exact cons_lt.mpr (Or.inr ⟨rfl, h'⟩)
-    · exact cons_lt.mpr (Or.inr ⟨rfl, hσ _ _ h'⟩)
-
-private theorem mono_act (g : ThompsonGroupF) : Mono (act g) := by
-  have hg : g ∈ Subgroup.closure (Set.range (PresentedGroup.of (rels := thompsonRelators))) := by
-    rw [PresentedGroup.closure_range_of]; trivial
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨i, rfl⟩ := hx
-    fin_cases i
-    · change Mono (act X₀); rw [act_X₀]; exact mono_rot
-    · change Mono (act X₁); rw [act_X₁]; exact mono_lift mono_rot
-  | one => intro u v h; simpa using h
-  | mul x y _ _ hx hy =>
-    intro u v h
-    rw [map_mul]
-    exact hx _ _ (hy _ _ h)
-  | inv x _ hx =>
-    intro u v h
-    by_contra hcon
-    have key : ∀ w, act x (act x⁻¹ w) = w := fun w => by simp
-    rcases (not_lt.mp hcon).lt_or_eq with h' | h'
-    · have := hx _ _ h'
-      rw [key, key] at this
-      exact lt_asymm h this
-    · have := congrArg (fun z => toLex (act x (ofLex z))) h'
-      simp only [ofLex_toLex, key] at this
-      exact h.ne this.symm
-
-/-- The sequence `1 ⋯ 1 0 1 1 1 ⋯` with `n` ones before the zero. The generator with index `n` moves
-it, and the generators with larger index fix it. -/
-private def pt : ℕ → BinSeq
-  | 0 => cons false fun _ => true
-  | n + 1 => cons true (pt n)
-
-private theorem level_le : ∀ (n : ℕ) (w : BinSeq), toLex (level n w) ≤ toLex w
-  | 0, w => by
-    obtain ⟨a, u, rfl⟩ := exists_cons w
-    cases a
-    · change toLex (cons false (cons false u)) ≤ _
-      exact cons_le.mpr (cons_false_le u)
-    · obtain ⟨b, v, rfl⟩ := exists_cons u
-      cases b
-      · exact (cons_lt.mpr (Or.inl (by decide))).le
-      · change toLex (cons true v) ≤ _
-        exact cons_le.mpr (le_cons_true v)
-  | n + 1, w => by
-    obtain ⟨a, u, rfl⟩ := exists_cons w
-    cases a
-    · exact le_rfl
-    · exact cons_le.mpr (level_le n u)
-
-private theorem level_pt_lt : ∀ n, toLex (level n (pt n)) < toLex (pt n)
-  | 0 => by
-    refine cons_lt.mpr (Or.inr ⟨rfl, ?_⟩)
-    exact ⟨0, fun j hj => (Nat.not_lt_zero j hj).elim, by decide⟩
-  | n + 1 => cons_lt.mpr (Or.inr ⟨rfl, level_pt_lt n⟩)
-
-private theorem level_pt_eq : ∀ {m n : ℕ}, n < m → level m (pt n) = pt n
-  | _ + 1, 0, _ => rfl
-  | _ + 1, _ + 1, h => congrArg (cons true) (level_pt_eq (Nat.lt_of_succ_lt_succ h))
-
-private theorem act_pw_le (l : List ℕ) (w : BinSeq) : toLex (act (pw l) w) ≤ toLex w := by
-  induction l with
-  | nil => simp [pw]
-  | cons n l ih =>
-    rw [pw_cons, map_mul, act_gen]
-    exact (level_le n _).trans ih
-
-private theorem act_pw_eq {l : List ℕ} {n : ℕ} (h : ∀ j ∈ l, n < j) : act (pw l) (pt n) = pt n := by
-  induction l with
-  | nil => simp [pw]
-  | cons m l ih =>
-    simp only [List.mem_cons, forall_eq_or_imp] at h
-    rw [pw_cons, map_mul, act_gen, Equiv.Perm.mul_apply, ih h.2, level_pt_eq h.1]
-
-private theorem act_gen_mul_pw_lt (i : ℕ) (l : List ℕ) :
-    toLex (act (gen i * pw l) (pt i)) < toLex (pt i) := by
-  rw [map_mul, act_gen, Equiv.Perm.mul_apply]
-  rcases (act_pw_le l (pt i)).lt_or_eq with h | h
-  · exact (level_le i _).trans_lt h
-  · rw [show act (pw l) (pt i) = pt i from h]
-    exact level_pt_lt i
-
-/-- Positive words that act in the same way are equal. -/
-private theorem pw_eq_of_act : ∀ (n : ℕ) (l m : List ℕ), l.length ≤ n → act (pw l) = act (pw m) →
-    pw l = pw m := by
-  have one_ne : ∀ l, l ≠ [] → act (pw l) ≠ 1 := fun l hl h => by
-    obtain ⟨i, l', hl', -⟩ := pw_min l hl
-    have := act_gen_mul_pw_lt i l'
-    rw [← hl', h] at this
-    exact lt_irrefl _ this
-  have index_le : ∀ i j l' m', (∀ k ∈ m', j ≤ k) → act (gen i * pw l') = act (gen j * pw m') →
-      j ≤ i := fun i j l' m' hm h => by
-    by_contra hij
-    have h1 := act_gen_mul_pw_lt i l'
-    rw [h, ← pw_cons, act_pw_eq] at h1
-    · exact lt_irrefl _ h1
-    · simp only [List.mem_cons, forall_eq_or_imp]
-      exact ⟨by omega, fun k hk => by have := hm k hk; omega⟩
-  intro n
-  induction n with
-  | zero =>
-    intro l m hl h
-    obtain rfl := List.length_eq_zero_iff.mp (Nat.le_zero.mp hl)
-    by_contra hne
-    exact one_ne m (by rintro rfl; exact hne rfl) (by rw [← h]; simp [pw])
-  | succ n ih =>
-    intro l m hl h
-    by_cases hl0 : l = []
-    · subst hl0
-      by_contra hne
-      exact one_ne m (by rintro rfl; exact hne rfl) (by rw [← h]; simp [pw])
-    by_cases hm0 : m = []
-    · subst hm0
-      exact (one_ne l hl0 (by rw [h]; simp [pw])).elim
-    obtain ⟨i, l', h1, hlen, hi⟩ := pw_min l hl0
-    obtain ⟨j, m', h2, -, hj⟩ := pw_min m hm0
-    rw [h1, h2] at h ⊢
-    obtain rfl := le_antisymm (index_le j i m' l' hi h.symm) (index_le i j l' m' hj h)
-    rw [ih l' m' (by omega) (by simpa using h)]
-
-/-- Thompson's group acts faithfully on binary sequences. -/
-private theorem act_injective : Function.Injective act := by
+/-- Thompson's group acts faithfully on the rationals. -/
+private theorem splitAct_injective : Function.Injective splitAct := by
+  have h : splitAct.comp ofPos = ofPositive := PresentedMonoid.ext _ fun n =>
+    ofSlide_gen splitGen splitGen_slide n
   rw [injective_iff_map_eq_one]
   intro g hg
-  obtain ⟨p, q, rfl⟩ := exists_pw g
-  rw [map_mul, map_inv, mul_inv_eq_one] at hg
-  rw [pw_eq_of_act _ p q le_rfl hg, mul_inv_cancel]
+  obtain ⟨u, v, rfl⟩ := exists_fraction g
+  rw [map_mul, map_inv, mul_inv_eq_one, ← MonoidHom.comp_apply, ← MonoidHom.comp_apply, h] at hg
+  rw [ofPositive_injective hg, mul_inv_cancel]
 
 /-- Thompson's group has unique products, since it has a left-invariant linear order. -/
 private theorem uniqueProds : UniqueProds ThompsonGroupF := by
-  obtain ⟨ι, i, hi⟩ : ∃ (ι : Type) (i : ι → BinSeq), Function.Surjective i :=
-    ⟨BinSeq, id, Function.surjective_id⟩
-  obtain ⟨_, _⟩ := exists_wellFoundedLT (α := ι)
-  let e : ThompsonGroupF → Lex (ι → Lex BinSeq) := fun g => toLex fun j => toLex (act g (i j))
-  have he : Function.Injective e := fun g h hgh => act_injective <| Equiv.ext fun w => by
-    obtain ⟨j, rfl⟩ := hi w
-    exact congrFun (congrArg ofLex hgh) j
+  obtain ⟨i, hi⟩ := exists_surjective_nat ℚ
+  let e : ThompsonGroupF → Lex (ℕ → ℚ) := fun g => toLex fun j => (splitAct g).1 (i j)
+  have he : Function.Injective e := fun g h hgh => splitAct_injective <| Subtype.ext <|
+    Equiv.ext fun x => by
+      obtain ⟨j, rfl⟩ := hi x
+      exact congrFun (congrArg ofLex hgh) j
   let _ : LinearOrder ThompsonGroupF := LinearOrder.lift' e he
   have : MulLeftStrictMono ThompsonGroupF := ⟨fun g a b h => by
     obtain ⟨j, h1, h2⟩ := (h : e a < e b)
-    refine (⟨j, fun k hk => ?_, ?_⟩ : e (g * a) < e (g * b))
-    · have h3 : act a (i k) = act b (i k) := h1 k hk
-      change toLex (act (g * a) _) = toLex (act (g * b) _)
-      simp only [map_mul, Equiv.Perm.mul_apply, h3]
-    · have h3 : toLex (act a (i j)) < toLex (act b (i j)) := h2
-      change toLex (act (g * a) _) < toLex (act (g * b) _)
-      simp only [map_mul, Equiv.Perm.mul_apply]
-      exact mono_act g _ _ h3⟩
+    refine (⟨j, fun k hk => ?_, ?_⟩ : e (g * a) < e (g * b)) <;>
+      simp only [e, map_mul]
+    · exact congrArg (splitAct g).1 (h1 k hk)
+    · exact strictMono_of_mem (splitAct g).2 h2⟩
   infer_instance
 
 /-! ### The conclusion -/
@@ -1375,92 +1159,9 @@ private theorem cone_injective : ∀ b, Function.Injective (cone b)
   | false => fun v w h => by simpa [cone] using h
   | true => fun v w h => by simpa [cone] using h
 
-section Words
-
-private theorem word_eq (h : ThompsonGroupF) (u v : List Bool)
-    (h1 : ∀ x, act h (cone false x) = iter cone u x)
-    (h2 : ∀ x, act h (cone true x) = iter cone v x) :
-    ∃ g : ThompsonGroupF, ∀ x, act g (cone false x) = iter cone u x ∧
-      act g (cone true x) = iter cone v x :=
-  ⟨h, fun x => ⟨h1 x, h2 x⟩⟩
-
 private theorem act_mul_apply (g h : ThompsonGroupF) (w : BinSeq) :
     act (g * h) w = act g (act h w) := by
   rw [map_mul, Equiv.Perm.mul_apply]
-
-private theorem act_inv_X₀ (w : BinSeq) : act X₀⁻¹ w = rot⁻¹ w := by
-  rw [map_inv, act_X₀]
-
-private theorem act_inv_X₁ (w : BinSeq) : act X₁⁻¹ w = (lift rot)⁻¹ w := by
-  rw [map_inv, act_X₁]
-
-private theorem act_X₀_apply (w : BinSeq) : act X₀ w = rot w := by rw [act_X₀]
-
-private theorem act_X₁_apply (w : BinSeq) : act X₁ w = lift rot w := by rw [act_X₁]
-
-local macro "eval_word" : tactic => `(tactic| (
-  dsimp only [iter, cone]
-  repeat
-    first
-      | rw [act_mul_apply]
-      | rw [act_X₀_apply]
-      | rw [act_X₁_apply]
-      | rw [act_inv_X₀]
-      | rw [act_inv_X₁]
-      | rw [rot_0]
-      | rw [rot_10]
-      | rw [rot_11]
-      | rw [rot_symm_00]
-      | rw [rot_symm_01]
-      | rw [rot_symm_1]
-      | rw [lift_0]
-      | rw [lift_1]
-      | rw [lift_symm_0]
-      | rw [lift_symm_1]))
-
-private theorem word1 : ∃ h : ThompsonGroupF, ∀ x,
-    act h (cone false x) = iter cone [false, false] x ∧
-    act h (cone true x) = iter cone [true] x :=
-  word_eq (X₀ * X₀ * X₁ * X₁ * X₁ * X₀⁻¹ * X₀⁻¹ * X₁⁻¹ * X₁⁻¹ * X₀⁻¹) _ _
-    (fun _ => by eval_word) (fun _ => by eval_word)
-
-private theorem word2 : ∃ h : ThompsonGroupF, ∀ x,
-    act h (cone false x) = iter cone [false, false] x ∧
-    act h (cone true x) = iter cone [false, true] x :=
-  word_eq (X₀ * X₀ * X₁ * X₁ * X₁ * X₀⁻¹ * X₀⁻¹ * X₀⁻¹ * X₁) _ _
-    (fun _ => by eval_word) (fun _ => by eval_word)
-
-private theorem word3 : ∃ h : ThompsonGroupF, ∀ x,
-    act h (cone false x) = iter cone [false, false] x ∧
-    act h (cone true x) = iter cone [true, false] x :=
-  word_eq (X₁ * X₁ * X₁ * X₀ * X₀ * X₁ * X₁ * X₁ * X₀⁻¹ * X₀⁻¹ * X₁⁻¹ * X₁⁻¹ * X₁⁻¹ * X₀⁻¹) _ _
-    (fun _ => by eval_word) (fun _ => by eval_word)
-
-private theorem word4 : ∃ h : ThompsonGroupF, ∀ x,
-    act h (cone false x) = iter cone [false, false] x ∧
-    act h (cone true x) = iter cone [true, true] x :=
-  word_eq (X₁ * X₀ * X₀ * X₁ * X₁ * X₁ * X₀⁻¹ * X₀⁻¹ * X₁⁻¹ * X₁⁻¹ * X₁⁻¹ * X₀⁻¹ * X₁) _ _
-    (fun _ => by eval_word) (fun _ => by eval_word)
-
-private theorem word5 : ∃ h : ThompsonGroupF, ∀ x,
-    act h (cone false x) = iter cone [false, true] x ∧
-    act h (cone true x) = iter cone [true, false] x :=
-  word_eq (X₁ * X₁ * X₁ * X₀ * X₀ * X₁ * X₀⁻¹ * X₁ * X₀⁻¹ * X₁⁻¹ * X₁⁻¹ * X₀⁻¹) _ _
-    (fun _ => by eval_word) (fun _ => by eval_word)
-
-private theorem word6 : ∃ h : ThompsonGroupF, ∀ x,
-    act h (cone false x) = iter cone [false, true] x ∧
-    act h (cone true x) = iter cone [true, true] x :=
-  word_eq (X₁ * X₀ * X₀ * X₁ * X₀⁻¹ * X₁ * X₀⁻¹ * X₁⁻¹ * X₁⁻¹ * X₀⁻¹ * X₁) _ _
-    (fun _ => by eval_word) (fun _ => by eval_word)
-
-private theorem word7 : ∃ h : ThompsonGroupF, ∀ x,
-    act h (cone false x) = iter cone [true, false] x ∧
-    act h (cone true x) = iter cone [true, true] x :=
-  word_eq (X₁ * X₁ * X₁ * X₀⁻¹ * X₀⁻¹ * X₀⁻¹ * X₁) _ _
-    (fun _ => by eval_word) (fun _ => by eval_word)
-
-end Words
 
 /-- Seven elements of Thompson's group that carry the pair of branches of `cone` to the pairs of
 iterated branches needed in `exists_moved`. -/
@@ -1471,7 +1172,16 @@ private theorem words : ∀ p ∈ [([false, false], [true]), ([false, false], [f
     ∃ h : ThompsonGroupF, ∀ x, act h (cone false x) = iter cone p.1 x ∧
       act h (cone true x) = iter cone p.2 x := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
-  exact ⟨word1, word2, word3, word4, word5, word6, word7⟩
+  refine ⟨⟨X₀ * X₀ * X₁ * X₁ * X₁ * X₀⁻¹ * X₀⁻¹ * X₁⁻¹ * X₁⁻¹ * X₀⁻¹, ?_⟩,
+    ⟨X₀ * X₀ * X₁ * X₁ * X₁ * X₀⁻¹ * X₀⁻¹ * X₀⁻¹ * X₁, ?_⟩,
+    ⟨X₁ * X₁ * X₁ * X₀ * X₀ * X₁ * X₁ * X₁ * X₀⁻¹ * X₀⁻¹ * X₁⁻¹ * X₁⁻¹ * X₁⁻¹ * X₀⁻¹, ?_⟩,
+    ⟨X₁ * X₀ * X₀ * X₁ * X₁ * X₁ * X₀⁻¹ * X₀⁻¹ * X₁⁻¹ * X₁⁻¹ * X₁⁻¹ * X₀⁻¹ * X₁, ?_⟩,
+    ⟨X₁ * X₁ * X₁ * X₀ * X₀ * X₁ * X₀⁻¹ * X₁ * X₀⁻¹ * X₁⁻¹ * X₁⁻¹ * X₀⁻¹, ?_⟩,
+    ⟨X₁ * X₀ * X₀ * X₁ * X₀⁻¹ * X₁ * X₀⁻¹ * X₁⁻¹ * X₁⁻¹ * X₀⁻¹ * X₁, ?_⟩,
+    ⟨X₁ * X₁ * X₁ * X₀⁻¹ * X₀⁻¹ * X₀⁻¹ * X₁, ?_⟩⟩ <;>
+    refine fun _ => ⟨?_, ?_⟩ <;> dsimp only [iter, cone] <;>
+    simp only [act_mul_apply, map_inv, act_X₀, act_X₁, rot_0, rot_10, rot_11, rot_symm_00,
+      rot_symm_01, rot_symm_1, lift_inv, lift_0, lift_1]
 
 /-- The group algebra of Thompson's group over `ℚ` does not satisfy the Ore condition. -/
 private theorem not_satisfies_ore : ¬ ∀ a b : MonoidAlgebra ℚ ThompsonGroupF,
