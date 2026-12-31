@@ -3,3 +3,7 @@
 The real raw evaluator resolves the equal `4` pair stably and preserves the
 nonzero-base range's payload-bearing neighboring cells.  The exposed equality
 does not identify which terminal branch produced that final state.
+
+## Remarks
+
+The same equality is also checked by closed kernel reduction of the fixture.
