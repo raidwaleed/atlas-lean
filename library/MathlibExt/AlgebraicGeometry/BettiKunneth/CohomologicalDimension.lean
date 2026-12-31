@@ -11,6 +11,7 @@ module
 public import MathlibExt.AlgebraicGeometry.BettiKunneth.InjectiveCoefficients
 public import Mathlib.Topology.TietzeExtension
 public import Mathlib.Topology.UnitInterval
+import MathlibExt.Algebra.Homology.ShortComplex.ShortExactSequences
 
 /-!
 # Cohomological dimension of compact spaces with local coordinates
@@ -63,10 +64,6 @@ private theorem shortExact_of_st (S : ShortComplex (RationalSheaf Z))
   mono_f := mono_of_st _ fun z => (h z).mono_f
   epi_g := epi_of_st _ fun z => (h z).epi_g
 
-private theorem shortExact_kernel {F G : RationalSheaf Z} (q : F ⟶ G) [Epi q] :
-    (ShortComplex.mk (kernel.ι q) q (kernel.condition q)).ShortExact where
-  exact := ShortComplex.exact_of_f_is_kernel _ (kernelIsKernel q)
-
 namespace IsRestr
 
 variable {F F' F'' G : RationalSheaf Z} {q : F ⟶ F'} {q' : F' ⟶ F''} {S S' : Set Z}
@@ -90,12 +87,20 @@ private theorem comp_eq_zero (h : IsRestr q S) {A : RationalSheaf Z} {n : ℕ} (
   obtain ⟨g', rfl⟩ := h.exists_desc g hG
   rw [← Ext.mk₀_comp_mk₀, ← Ext.comp_assoc_of_third_deg_zero, hβ, Ext.zero_comp]
 
+/-- If an Ext class with rational sheaf coefficients vanishes on a closed set `T`,
+its image under any morphism of coefficient sheaves also vanishes on `T`. -/
+private theorem comp_toRestr_eq_zero {A : RationalSheaf Z} {n : ℕ} (β : Ext A F n)
+    {T : Closeds Z} (hβ : β.comp (Ext.mk₀ ((toRestr T).app F)) (add_zero n) = 0) (f : F ⟶ G) :
+    (β.comp (Ext.mk₀ f) (add_zero n)).comp (Ext.mk₀ ((toRestr T).app G)) (add_zero n) = 0 := by
+  rw [Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀]
+  exact (isRestr_toRestr T F).comp_eq_zero β hβ _ (isRestr_toRestr T G).zero
+
 /-- A class vanishing on `S` comes from the kernel of the restriction to `S`. -/
 private theorem exists_kernel (h : IsRestr q S) {A : RationalSheaf Z} {n : ℕ} (β : Ext A F n)
     (hβ : β.comp (Ext.mk₀ q) (add_zero n) = 0) :
     ∃ κ : Ext A (kernel q) n, κ.comp (Ext.mk₀ (kernel.ι q)) (add_zero n) = β := by
   have := h.epi
-  exact Ext.covariant_sequence_exact₂ A (shortExact_kernel q) β hβ
+  exact Ext.covariant_sequence_exact₂ A (ShortComplex.kernelSequence_shortExact q) β hβ
 
 /-- The kernel of the restriction to `S` has zero stalks on `S`. -/
 private theorem isZero_st_kernel (h : IsRestr q S) {z : Z} (hz : z ∈ S) :
@@ -106,17 +111,9 @@ private theorem isZero_st_kernel (h : IsRestr q S) {z : Z} (hz : z ∈ S) :
 /-- The kernel of the restriction to `S` agrees with the sheaf outside `S`. -/
 private theorem isIso_st_kernel (h : IsRestr q S) {z : Z} (hz : z ∉ S) :
     IsIso ((st z).map (kernel.ι q)) := by
-  have h0 : (st z).map q = 0 := (h.zero z hz).eq_of_tgt _ _
-  have h1 : kernel.ι ((st z).map q) = (PreservesKernel.iso (st z) q).inv ≫
-      (st z).map (kernel.ι q) := by
-    rw [Iso.eq_inv_comp, PreservesKernel.iso_hom]
-    exact kernelComparison_comp_ι _ _
-  have hk {A B : ModuleCat.{0} ℚ} (f : A ⟶ B) (hf : f = 0) : IsIso (kernel.ι f) := by
-    subst hf
-    infer_instance
-  have h2 := hk _ h0
-  rw [h1] at h2
-  exact IsIso.of_isIso_comp_left (PreservesKernel.iso (st z) q).inv _
+  have := h.epi
+  have hs := (ShortComplex.kernelSequence_shortExact q).map_of_exact (st z)
+  exact hs.isIso_f_iff.mpr (h.zero z hz)
 
 end IsRestr
 
@@ -149,14 +146,12 @@ private theorem eq_zero_of_restr_eq_zero {F : RationalSheaf Z} (A B : Closeds Z)
     · have h1 := rBA.zero z hz
       have h2 : IsIso ((st z).map j) := by
         have h3 := rA.isIso_st_kernel hz
-        by_cases hz' : z ∈ (B : Set Z)
-        · have h4 := rB.iso z hz'
-          rw [Functor.map_comp]
-          infer_instance
-        · have h4 := hF z fun h => h.elim hz hz'
-          have h5 : IsZero ((st z).obj (kernel ((toRestr A).app F))) :=
-            h4.of_iso (asIso ((st z).map (kernel.ι ((toRestr A).app F))))
-          exact ⟨0, h5.eq_of_src _ _, (rB.zero z hz').eq_of_src _ _⟩
+        have h4 : IsIso ((st z).map ((toRestr B).app F)) := by
+          by_cases hz' : z ∈ (B : Set Z)
+          · exact rB.iso z hz'
+          · exact (hF z fun h => h.elim hz hz').isIso (rB.zero z hz') _
+        rw [Functor.map_comp]
+        infer_instance
       exact (ShortComplex.Splitting.ofIsIsoOfIsZero _ h2 h1).shortExact
   have hκ : κ.comp (Ext.mk₀ j) (add_zero _) = 0 := by
     rw [← Ext.mk₀_comp_mk₀, ← Ext.comp_assoc_of_third_deg_zero]
@@ -168,9 +163,6 @@ private theorem eq_zero_of_restr_eq_zero {F : RationalSheaf Z} (A B : Closeds Z)
 private def slab (g : C(Z, ℝ)) (a b : ℝ) : Closeds Z :=
   ⟨g ⁻¹' Set.Icc a b, isClosed_Icc.preimage g.continuous⟩
 
-private theorem mem_slab {g : C(Z, ℝ)} {a b : ℝ} {z : Z} :
-    z ∈ (slab g a b : Set Z) ↔ a ≤ g z ∧ g z ≤ b := Iff.rfl
-
 /-- **Slicing.** On a compact Hausdorff space, if a sheaf has no cohomology above degree `m` on the
 level sets of a real function, then it has no cohomology above degree `m + 1`. -/
 private theorem noCohAbove_of_slices [CompactSpace Z] [T2Space Z] (g : C(Z, ℝ))
@@ -181,58 +173,40 @@ private theorem noCohAbove_of_slices [CompactSpace Z] [T2Space Z] (g : C(Z, ℝ)
   have hloc (t : ℝ) : ∃ V : Set ℝ, IsOpen V ∧ t ∈ V ∧ ∀ a b, Set.Icc a b ⊆ V →
       β.comp (Ext.mk₀ ((toRestr (slab g a b)).app F)) (add_zero _) = 0 := by
     obtain ⟨O, hO, hOS⟩ := exists_open_ext_restr_eq_zero (k + 1) β (slab g t t) (h t _ (by omega) _)
-    have hc : IsClosedMap g := g.continuous.isClosedMap
-    refine ⟨(g '' (O : Set Z)ᶜ)ᶜ, (hc _ O.isOpen.isClosed_compl).isOpen_compl, ?_, ?_⟩
-    · rintro ⟨z, hz, rfl⟩
-      exact hz (hO ⟨le_rfl, le_rfl⟩)
-    · intro a b hab
-      refine hOS _ fun z hz => ?_
-      by_contra hn
-      exact hab hz ⟨z, hn, rfl⟩
+    refine ⟨Set.kernImage g O, isClosedMap_iff_kernImage.mp g.continuous.isClosedMap O.isOpen,
+      ?_, fun a b hab => hOS _ (Set.subset_kernImage_iff.mp hab)⟩
+    rintro z rfl
+    exact hO ⟨le_rfl, le_rfl⟩
   choose V hVo hVt hV using hloc
   have hglue (a b c : ℝ) (hab : a ≤ b) (hbc : b ≤ c)
       (h₁ : β.comp (Ext.mk₀ ((toRestr (slab g a b)).app F)) (add_zero _) = 0)
       (h₂ : β.comp (Ext.mk₀ ((toRestr (slab g b c)).app F)) (add_zero _) = 0) :
       β.comp (Ext.mk₀ ((toRestr (slab g a c)).app F)) (add_zero _) = 0 := by
     have r := isRestr_toRestr (slab g a c) F
-    have r₁ := isRestr_toRestr (slab g a b) F
-    have r₂ := isRestr_toRestr (slab g b c) F
     refine eq_zero_of_restr_eq_zero (slab g a b) (slab g b c) (fun z hz => r.zero z fun h => hz ?_)
-      _ ?_ ?_ fun ε => ?_
-    · rcases le_total (g z) b with h3 | h3
-      · exact Or.inl ⟨h.1, h3⟩
-      · exact Or.inr ⟨h3, h.2⟩
-    · rw [Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀]
-      exact r₁.comp_eq_zero β h₁ _ (isRestr_toRestr (slab g a b) _).zero
-    · rw [Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀]
-      exact r₂.comp_eq_zero β h₂ _ (isRestr_toRestr (slab g b c) _).zero
+      _ (IsRestr.comp_toRestr_eq_zero β h₁ _) (IsRestr.comp_toRestr_eq_zero β h₂ _) fun ε => ?_
+    · exact Set.Icc_subset_Icc_union_Icc (b := b) h
     · have h3 := (r.trans (isRestr_toRestr (slab g b c) _)).trans (isRestr_toRestr (slab g a b) _)
       have h4 : ((slab g a c : Set Z) ∩ slab g b c) ∩ slab g a b = slab g b b := by
-        ext z
-        simp only [Set.mem_inter_iff, mem_slab]
-        constructor
-        · rintro ⟨⟨-, h5, -⟩, -, h6⟩
-          exact ⟨h5, h6⟩
-        · rintro ⟨h5, h6⟩
-          exact ⟨⟨⟨hab.trans h5, h6.trans hbc⟩, h5, h6.trans hbc⟩, hab.trans h5, h6⟩
+        change (g ⁻¹' Set.Icc a c ∩ g ⁻¹' Set.Icc b c) ∩ g ⁻¹' Set.Icc a b = g ⁻¹' Set.Icc b b
+        rw [← Set.preimage_inter, Set.inter_eq_self_of_subset_right (Set.Icc_subset_Icc_left hab),
+          ← Set.preimage_inter, Set.inter_comm, Set.Icc_inter_Icc_eq_singleton hab hbc,
+          Set.Icc_self]
       rw [h4] at h3
       obtain ⟨e, -⟩ := (isRestr_toRestr (slab g b b) F).exists_iso h3
       exact (h b).of_iso e k (by omega) ε
-  obtain ⟨M, hM⟩ := (isCompact_range g.continuous).isBounded.subset_closedBall 0
-  have hM' (z : Z) : g z ∈ Set.Icc (-|M|) |M| := by
-    have h1 := hM ⟨z, rfl⟩
-    rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs] at h1
-    exact abs_le.mp (h1.trans (le_abs_self M))
-  have hle : -|M| ≤ |M| := neg_le_self (abs_nonneg M)
+  obtain ⟨M, hM, hbound⟩ := (isCompact_range g.continuous).isBounded.exists_pos_norm_le
+  have hM' (z : Z) : g z ∈ Set.Icc (-M) M := abs_le.mp (hbound _ ⟨z, rfl⟩)
+  have hle : -M ≤ M := neg_le_self hM.le
   obtain ⟨t, ht0, htm, ⟨N, hN⟩, htc⟩ := exists_monotone_Icc_subset_open_cover_Icc hle
-    (c := fun s : ℝ => (Subtype.val ⁻¹' V s : Set (Set.Icc (-|M|) |M|)))
+    (c := fun s : ℝ => (Subtype.val ⁻¹' V s : Set (Set.Icc (-M) M)))
     (fun s => (hVo s).preimage continuous_subtype_val)
     (fun s _ => Set.mem_iUnion.mpr ⟨s.1, hVt s.1⟩)
   have hind (n : ℕ) :
-      β.comp (Ext.mk₀ ((toRestr (slab g (-|M|) (t n))).app F)) (add_zero _) = 0 := by
+      β.comp (Ext.mk₀ ((toRestr (slab g (-M) (t n))).app F)) (add_zero _) = 0 := by
     induction n with
     | zero =>
-      refine hV (-|M|) _ _ ?_
+      refine hV (-M) _ _ ?_
       rw [ht0, Set.Icc_self, Set.singleton_subset_iff]
       exact hVt _
     | succ n ih =>
@@ -242,7 +216,7 @@ private theorem noCohAbove_of_slices [CompactSpace Z] [T2Space Z] (g : C(Z, ℝ)
       exact hs (a := ⟨x, (t n).2.1.trans hx.1, hx.2.trans (t (n + 1)).2.2⟩) ⟨hx.1, hx.2⟩
   have h1 := hind N
   rw [hN N le_rfl] at h1
-  have h2 := (isRestr_toRestr (slab g (-|M|) |M|) F).comp_eq_zero β h1 (𝟙 F)
+  have h2 := (isRestr_toRestr (slab g (-M) M) F).comp_eq_zero β h1 (𝟙 F)
     fun z hz => (hz (hM' z)).elim
   exact (Ext.comp_mk₀_id β).symm.trans h2
 
@@ -300,25 +274,19 @@ private theorem CohDimLE.union {A : Closeds Z} {B : Set Z} {m : ℕ} (hA : CohDi
 private theorem CohDimLE.of_cover {ι : Type*} [Finite ι] {N : ι → Closeds Z} {m : ℕ}
     (hN : ∀ i, CohDimLE (N i : Set Z) m) (hc : ∀ z, ∃ i, z ∈ (N i : Set Z)) (F : RationalSheaf Z) :
     NoCohAbove F m := by
-  classical
-  have := Fintype.ofFinite ι
-  have h (s : Finset ι) : CohDimLE {z | ∃ i ∈ s, z ∈ (N i : Set Z)} m := by
-    induction s using Finset.induction_on with
+  have h (s : Set ι) (hs : s.Finite) : CohDimLE (⋃ i ∈ s, (N i : Set Z)) m := by
+    induction s, hs using Set.Finite.induction_on with
     | empty =>
       intro F hF k hk β
       have h0 : IsZero F := isZero_of_st fun z => hF z (by simp)
       have h1 : 𝟙 F = 0 := h0.eq_of_src _ _
       rw [← Ext.comp_mk₀_id β, h1, Ext.mk₀_zero, Ext.comp_zero]
-    | insert i s _ ih =>
-      have h1 : {z | ∃ j ∈ insert i s, z ∈ (N j : Set Z)} =
-          (N i : Set Z) ∪ {z | ∃ j ∈ s, z ∈ (N j : Set Z)} := by
-        ext z
-        simp
-      rw [h1]
+    | @insert i s _ _ ih =>
+      rw [Set.biUnion_insert]
       exact (hN i).union ih
-  refine h Finset.univ F fun z hz => ?_
-  obtain ⟨i, hi⟩ := hc z
-  exact (hz ⟨i, Finset.mem_univ i, hi⟩).elim
+  have hU := h Set.univ Set.finite_univ
+  rw [Set.biUnion_univ, Set.iUnion_eq_univ_iff.mpr hc] at hU
+  exact hU F fun z hz => (hz trivial).elim
 
 /-- **Cohomological dimension.** On a compact Hausdorff space in which every point has a
 neighbourhood on which `m` continuous real functions separate the points, no sheaf has cohomology
@@ -331,16 +299,12 @@ theorem noCohAbove_of_local_coordinates [CompactSpace Z] [T2Space Z] {m : ℕ}
     obtain ⟨O, hO, φ, hφ⟩ := h z
     refine ⟨O, hO, fun S hS => ?_⟩
     let e : C(S, O) := ⟨Set.inclusion hS, continuous_inclusion hS⟩
-    have hg (i : Fin m) := ContinuousMap.exists_restrict_eq S.isClosed
-      ((⟨fun x => x i, continuous_apply i⟩ : C(Fin m → ℝ, ℝ)).comp (φ.comp e))
-    choose g hg using hg
-    refine cohDimLE_of_injOn m g S fun x hx y hy hxy => ?_
-    have h1 (i : Fin m) (x : S) : g i x = φ (e x) i := congrArg (fun f => f x) (hg i)
-    have h2 : φ (e ⟨x, hx⟩) = φ (e ⟨y, hy⟩) := by
-      funext i
-      rw [← h1 i ⟨x, hx⟩, ← h1 i ⟨y, hy⟩]
-      exact congrFun hxy i
-    exact congrArg (fun p : O => (p : Z)) (hφ h2)
+    obtain ⟨g, hg⟩ := (φ.comp e).exists_restrict_eq S.isClosed
+    refine cohDimLE_of_injOn m ((ContinuousMap.piEquiv Z _).symm g) S
+      (Set.injOn_iff_injective.mpr ?_)
+    change Function.Injective (g.restrict (S : Set Z))
+    rw [hg]
+    exact hφ.comp (Set.inclusion_injective hS)
   obtain ⟨ι, _, N, hN, hc⟩ := exists_closed_cover (fun S : Closeds Z => CohDimLE (S : Set Z) m) hloc
   exact CohDimLE.of_cover hN hc F
 
