@@ -18,8 +18,6 @@ Equivalently the one-sided left shift on $A^{\mathbb N}$ with its product σ-alg
 
 ## Expansion
 
-- Equivalence between one-sided Bernoulli factors and measurable labels with iid forward readings.
-- The entropy bound for an iid observation.
 - A compact metric model modulo null sets with a Borel endomorphism.
 - Existence of an iid label of law $p$ when $H(p)<h_\mu(T)$, including infinite source entropy.
 - Existence of an iid label at equal entropy, including the point-mass case.
@@ -33,6 +31,7 @@ Equivalently the one-sided left shift on $A^{\mathbb N}$ with its product σ-alg
 
 ## Proof depends on
 
+- [One-sided Bernoulli factors and labels with independent readings](one-sided-bernoulli-factors-and-iid-labels.md), for the two forms of the criterion and the necessity of the entropy bound
 - [Iteration of an almost-everywhere intertwining](../kolmogorov-sinai-entropy/iterate-comp-ae-eq.md) and [Dynkin's π–λ theorem](../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
 - [Entropy under factors](../kolmogorov-sinai-entropy/ks-entropy-le-of-factor-ae.md), [the shift entropy lower bound](../kolmogorov-sinai-entropy/of-real-le-ks-entropy-shift.md) and [invariance under isomorphism modulo null sets](../kolmogorov-sinai-entropy/ks-entropy-eq-of-is-isomorphic-mod0.md)
 - [The finite-name entropy limit](../entropy-of-factors-and-processes/pinsker-factor/entropy-of-finite-partitions/existence-of-the-entropy-relative-to-a-partition.md) and [monotonicity under refinement](../entropy-of-factors-and-processes/pinsker-factor/entropy-of-finite-partitions/monotonicity-of-the-entropy-relative-to-a-partition.md)

@@ -9,4 +9,5 @@ Which independent processes can be read from the orbit of a measure-preserving t
 - [Image of the Bernoulli shift pullback on measure classes](image-of-the-bernoulli-shift-pullback-on-measure-classes.md)
 - [Independence and triviality of the Bernoulli future](independence-and-triviality-of-the-bernoulli-future.md)
 - [Which way do Bernoulli shifts factor?](bernoulli-factor-directions.md)
+- [One-sided Bernoulli factors and labels with independent readings](one-sided-bernoulli-factors-and-iid-labels.md)
 - [The one-sided Bernoulli factor criterion](one-sided-bernoulli-factor-criterion.md)
