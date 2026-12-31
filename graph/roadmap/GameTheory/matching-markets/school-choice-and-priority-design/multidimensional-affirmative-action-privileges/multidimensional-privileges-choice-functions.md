@@ -9,15 +9,6 @@ Within a class, $(s, p, t')$ ranks above $(s', p, t'')$ if $\theta_p(s) > \theta
 
 The source orders vectors by "the number in the binary base that they represent". The proofs that use it need only that $t \le t'$ componentwise implies $v(t) \le v(t')$, with equality only when $t = t'$.
 
-## Depends on
-
-- [College admission with multidimensional privileges](college-admission-with-multidimensional-privileges.md)
-- [Matching with slot-specific priorities](../slot-specific-priorities/matching-with-slot-specific-priorities.md)
-
-## Proof depends on
-
-None: a definition has no proof.
-
 ## Sources
 
 - Orhan Aygün and Inácio Bó, "College admission with multidimensional privileges: The Brazilian affirmative action case", American Economic Journal: Microeconomics (2021), Section VI.A, the slot-specific priorities of the multidimensional privileges choice function; read in the authors' accepted manuscript. <https://doi.org/10.1257/mic.20170364>

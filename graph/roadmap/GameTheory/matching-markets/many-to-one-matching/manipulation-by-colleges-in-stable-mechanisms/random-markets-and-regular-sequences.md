@@ -16,14 +16,6 @@ A sequence of random markets $(\tilde\Gamma^1, \tilde\Gamma^2, \dots)$ with $\ti
 
 The length of students' lists stays fixed, quotas stay bounded, the number of students grows at most linearly in the number of colleges, and college preferences are otherwise arbitrary. The source notes that condition 3 may use a bound other than $\bar q$; with a separate constant the definition here is unchanged in substance.
 
-## Depends on
-
-- [College admissions with responsive preferences and dropping strategies](college-admissions-with-responsive-preferences-and-dropping-strategies.md)
-
-## Proof depends on
-
-None: a definition has no proof.
-
 ## Sources
 
 - Fuhito Kojima and Parag A. Pathak, "Incentives and stability in large two-sided matching markets", American Economic Review 99 (2009), 608–627, Section II.A, the random market and Definition 2 with its footnote 21; read in the published article as posted by MIT Economics and its online appendix on the American Economic Association site. <https://doi.org/10.1257/aer.99.3.608>

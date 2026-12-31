@@ -14,11 +14,6 @@ $$
 
 where both sums run over all orders of arrival $\sigma$. Equivalently, $W(v)$ is the smallest convex subset of $\mathbb{R}^N$ that contains every marginal vector.
 
-## Depends on
-
-- [Cooperative game with transferable utility](coop-game.md)
-- [Convex set](../../../Geometry/convex-geometry/convex-set.md)
-
 ## Sources
 
 - [Hans Peters, *Game Theory: A Multi-Leveled Approach*](https://doi.org/10.1007/978-3-662-46950-7_18), 2nd ed., Springer (2015), chapter 18, §18.1, Definition 18.1, p. 327; the marginal-vector formula also appears in the proof of Theorem 18.3, p. 328.
