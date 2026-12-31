@@ -36,6 +36,8 @@ This module defines
   `[0, ∞)²`, vanishing when `S = 0` or `I = 0`) and the nonnegative Neumann-`H²` initial data;
 * `incidence`: the mixed incidence `∑ᵢ θᵢ fᵢ(S, I)`;
 * `Model.IsStrongSolution`: strong solutions of the state system for a weight vector `θ`;
+* `Model.IsLinearizedSolution`: solutions of the system linearized at a state `(S, I)` of `θ`
+  in a direction `θ̃ ∈ ℝᵐ`, with zero initial data and homogeneous Neumann conditions;
 * `Model.cost`: the regularized least-squares cost `J`;
 
 and proves that the mixed incidence is nonnegative for weights in the simplex and that the cost
@@ -54,13 +56,16 @@ is nonnegative when `σ ≥ 0`.
   `HasNeumannLaplacian`, and the Neumann-`H²` initial data through `MemNeumannH2`.
 * `‖θ‖²` is written `∑ᵢ θᵢ²`, the squared Euclidean norm (the norm Mathlib puts on `Fin m → ℝ`
   is the sup norm).
+* The partial derivatives `∂_S fᵢ`, `∂_I fᵢ` at `(S, I) ∈ [0, ∞)²` are those of the derivative of
+  `fᵢ` within `[0, ∞)²` (`fderivWithin`): `fderivWithin ℝ fᵢ ([0, ∞) ×ˢ [0, ∞)) (S, I) (a, b)`
+  is `∂_S fᵢ(S, I) a + ∂_I fᵢ(S, I) b`.
 * Integrals are Lebesgue integrals, `0` for a non-integrable integrand.
 
 ## References
 
 * M. Mehdaoui and M. Tilioua, "A note on quantifying the contributions of incidence functions in
   spatio-temporal epidemic models", arXiv:2509.09301 (2025),
-  <https://doi.org/10.48550/arXiv.2509.09301>, problem formulation and Section 3. Published
+  <https://doi.org/10.48550/arXiv.2509.09301>, problem formulation, Section 2 and Section 3. Published
   version: Acta Biotheoretica 74 (2026), 1, <https://doi.org/10.1007/s10441-025-09512-5>.
 -/
 
@@ -188,6 +193,33 @@ def IsStrongSolution (θ : Fin m → ℝ) (S I R : E N × ℝ → ℝ) : Prop :=
       Rt z - M.d₃ * LR z = M.γ * I z) ∧
   MemLp S ⊤ (volume.restrict M.Q) ∧ MemLp I ⊤ (volume.restrict M.Q) ∧
   MemLp R ⊤ (volume.restrict M.Q) ∧ ∀ᵐ z ∂(volume.restrict M.Q), 0 ≤ S z ∧ 0 ≤ I z
+
+/-- **Solution of the linearized system.** For weights `θ`, a state `(S, I)` (in applications the
+strong solution for `θ`) and a direction `θ̃ ∈ ℝᵐ`, `(S̄, Ī, R̄)` solves the linearized system if
+there are time derivatives `S̄_t, Ī_t, R̄_t` with zero initial values, spatial weak partial
+derivatives and Neumann Laplacians `L_S̄, L_Ī, L_R̄` (`HasWeakTimeDerivInitial` with initial value
+`0`, `HasNeumannLaplacian`) such that almost everywhere in `Q`
+`S̄_t - d₁ L_S̄ = -∑ᵢ θ̃ᵢ fᵢ(S, I) - ∑ᵢ θᵢ (∂_S fᵢ(S, I) S̄ + ∂_I fᵢ(S, I) Ī)`,
+`Ī_t - d₂ L_Ī = ∑ᵢ θ̃ᵢ fᵢ(S, I) + ∑ᵢ θᵢ (∂_S fᵢ(S, I) S̄ + ∂_I fᵢ(S, I) Ī) - γ Ī`,
+`R̄_t - d₃ L_R̄ = γ Ī`.
+The right side of the `Ī` equation is `-(S̄_t - d₁ L_S̄) - γ Ī`. The partial derivatives are those
+of `fᵢ` within `[0, ∞)²`: `∂_S fᵢ(S, I) S̄ + ∂_I fᵢ(S, I) Ī` is
+`fderivWithin ℝ fᵢ ([0, ∞) ×ˢ [0, ∞)) (S, I) (S̄, Ī)`. The homogeneous Neumann conditions enter
+through the Neumann identity of `HasNeumannLaplacian`.
+
+Source: M. Mehdaoui and M. Tilioua, arXiv:2509.09301, Theorem 2.1 (the linearized system). -/
+def IsLinearizedSolution (θ θt : Fin m → ℝ) (S I Sb Ib Rb : E N × ℝ → ℝ) : Prop :=
+  ∃ Sbt Ibt Rbt LS LI LR : E N × ℝ → ℝ, ∃ DS DI DR : Fin N → E N × ℝ → ℝ,
+    HasWeakTimeDerivInitial M.Ω M.T Sb Sbt 0 ∧ HasWeakTimeDerivInitial M.Ω M.T Ib Ibt 0 ∧
+    HasWeakTimeDerivInitial M.Ω M.T Rb Rbt 0 ∧ HasNeumannLaplacian M.Ω M.T Sb DS LS ∧
+    HasNeumannLaplacian M.Ω M.T Ib DI LI ∧ HasNeumannLaplacian M.Ω M.T Rb DR LR ∧
+    ∀ᵐ z ∂(volume.restrict M.Q),
+      Sbt z - M.d₁ * LS z = -incidence M.f θt (S z) (I z) -
+        ∑ i, θ i * fderivWithin ℝ (M.f i) (Ici 0 ×ˢ Ici 0) (S z, I z) (Sb z, Ib z) ∧
+      Ibt z - M.d₂ * LI z = incidence M.f θt (S z) (I z) +
+        ∑ i, θ i * fderivWithin ℝ (M.f i) (Ici 0 ×ˢ Ici 0) (S z, I z) (Sb z, Ib z) -
+          M.γ * Ib z ∧
+      Rbt z - M.d₃ * LR z = M.γ * Ib z
 
 /-- **Regularized least-squares cost.** For observations `S^ob, I^ob`, a regularization weight
 `σ`, weights `θ` and densities `S, I`,
