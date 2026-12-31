@@ -9,9 +9,7 @@ module
 
 public import CSLibExt.MachineLearning.BradleyTerryPlackettLuce
 public import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -78,23 +76,13 @@ noncomputable def fragmentReturn (r : S → S → ℝ) (γ : ℝ) {L : ℕ} (s :
 -- The telescoping sum over the steps of a fragment.
 private lemma sum_succ_sub_castSucc {L : ℕ} (g : Fin (L + 1) → ℝ) :
     ∑ t : Fin L, (g t.succ - g t.castSucc) = g (Fin.last L) - g 0 := by
-  cases L with
-  | zero => simp
-  | succ n =>
-    have h : (univ : Finset (Fin (n + 1))) = Iic (Fin.last n) := by
-      ext t
-      simp [Fin.le_last]
-    rw [h, Fin.sum_Iic_sub, Fin.succ_last]
+  rw [sum_sub_distrib]
+  linarith [Fin.sum_univ_succ g, Fin.sum_univ_castSucc g]
 
 -- The return of a fragment of two steps.
 private lemma fragmentReturn_two (r : S → S → ℝ) (γ : ℝ) (a m e : S) :
     fragmentReturn r γ ![a, m, e] = r a m + γ * r m e := by
   simp [fragmentReturn, Fin.sum_univ_two]
-
--- The return of a fragment of one step.
-private lemma fragmentReturn_one (r : S → S → ℝ) (γ : ℝ) (a b : S) :
-    fragmentReturn r γ ![a, b] = r a b := by
-  simp [fragmentReturn]
 
 /-- **Adding $\gamma\varphi(b) - \varphi(a) + c$ to the reward of every step from $a$ to $b$ adds
 $\gamma^L\varphi(s_L) - \varphi(s_0) + c\sum_{t<L}\gamma^t$ to the return of every fragment
@@ -170,8 +158,8 @@ theorem agree_common_ends_iff (r r' : S → S → ℝ) (γ : ℝ) :
         fragmentReturn r' γ s - fragmentReturn r' γ s' =
           fragmentReturn r γ s - fragmentReturn r γ s' := by
     rintro ⟨φ, c, h⟩ L s s' h0 hL
-    have hr : r' = fun a b => r a b + γ * φ b - φ a + c := funext fun a => funext fun b => h a b
-    rw [hr, fragmentReturn_shaped, fragmentReturn_shaped, h0, hL]
+    rw [show r' = fun a b => r a b + γ * φ b - φ a + c from funext₂ h, fragmentReturn_shaped,
+      fragmentReturn_shaped, h0, hL]
     ring
   -- agreement on fragments of two steps with common ends gives a potential and a constant
   have htwo : (∀ s s' : Fin 3 → S, s 0 = s' 0 → s 2 = s' 2 →
@@ -179,25 +167,15 @@ theorem agree_common_ends_iff (r r' : S → S → ℝ) (γ : ℝ) :
         fragmentReturn r γ s - fragmentReturn r γ s') →
       ∃ φ : S → ℝ, ∃ c : ℝ, ∀ a b, r' a b = r a b + γ * φ b - φ a + c := by
     intro h
-    rcases isEmpty_or_nonempty S with hS | hS
-    · exact ⟨fun _ => 0, 0, fun a => (IsEmpty.false a).elim⟩
-    obtain ⟨o⟩ := hS
+    rcases isEmpty_or_nonempty S with hS | ⟨⟨o⟩⟩
+    · exact ⟨fun _ => 0, 0, isEmptyElim⟩
     refine ⟨fun x => -(r' x o - r x o), γ * (r' o o - r o o), fun a b => ?_⟩
     have hab := h ![a, b, o] ![a, o, o] rfl rfl
     simp only [fragmentReturn_two] at hab
     linarith
   -- Bradley–Terry probabilities are the logistic function of the difference of the returns
-  have hbt : ∀ (L : ℕ) (s s' : Fin (L + 1) → S),
-      bradleyTerry (fun q : Unit × (Fin (L + 1) → S) => fragmentReturn r' γ q.2) () s s' =
-        bradleyTerry (fun q : Unit × (Fin (L + 1) → S) => fragmentReturn r γ q.2) () s s' ↔
-      fragmentReturn r' γ s - fragmentReturn r' γ s' =
-        fragmentReturn r γ s - fragmentReturn r γ s' := fun L s s' => by
-    rw [bradleyTerry_eq_sigmoid, bradleyTerry_eq_sigmoid, Real.sigmoid_inj]
-  refine ⟨⟨fun hP s s' h0 h2 => hall hP 2 s s' h0 h2, htwo⟩,
-    ⟨hall, fun h => htwo fun s s' h0 h2 => h 2 s s' h0 h2⟩, ⟨fun hP L s s' h0 hL => ?_, ?_⟩⟩
-  · exact (hbt L s s').2 (hall hP L s s' h0 hL)
-  · intro h
-    exact htwo fun s s' h0 h2 => (hbt 2 s s').1 (h 2 s s' h0 h2)
+  simp only [bradleyTerry_eq_sigmoid, Real.sigmoid_inj, and_self]
+  exact ⟨⟨fun hP => hall hP 2, htwo⟩, hall, fun h => htwo (h 2)⟩
 
 /-! ### Fragments with a common start -/
 
@@ -251,46 +229,24 @@ theorem agree_common_start (r r' : S → S → ℝ) (γ : ℝ) :
     · intro h
       refine ⟨fun a => r' a a - r a a, fun a b => ?_⟩
       have hab := h ![a, b] ![a, a] rfl
-      simp only [fragmentReturn_one] at hab
+      simp [fragmentReturn] at hab
       linarith
     · rintro ⟨f, hf⟩ s s' h0
-      have e : ∀ s : Fin 2 → S, s = ![s 0, s 1] := fun s => by
-        funext k
-        fin_cases k <;> rfl
-      rw [e s, e s', fragmentReturn_one, fragmentReturn_one, fragmentReturn_one,
-        fragmentReturn_one, hf, hf, h0]
-      ring
-  refine ⟨?_, hone, fun hγ h1 h2 => ?_, fun hγ hf L s s' h0 => ?_⟩
+      simp [fragmentReturn, hf, h0]
+  refine ⟨?_, hone, fun hγ h1 h2 => ?_, fun hγ ⟨f, hf⟩ L s s' h0 => ?_⟩
   · -- a constant changes every return of length `L` by the same amount
     rintro ⟨c, hc⟩ L s s'
-    have hr : r' = fun a b => r a b + γ * (fun _ => (0 : ℝ)) b - (fun _ => (0 : ℝ)) a + c :=
-      funext fun a => funext fun b => by rw [hc]; ring
-    rw [hr, fragmentReturn_shaped, fragmentReturn_shaped]
+    simp only [fragmentReturn, hc, mul_add, sum_add_distrib]
     ring
   · obtain ⟨f, hf⟩ := hone.1 h1
-    rcases isEmpty_or_nonempty S with hS | hS
-    · exact ⟨0, fun a => (IsEmpty.false a).elim⟩
-    obtain ⟨o⟩ := hS
+    rcases isEmpty_or_nonempty S with hS | ⟨⟨o⟩⟩
+    · exact ⟨0, isEmptyElim⟩
     -- the first-step offset `f` is constant
-    have hconst : ∀ m, f m = f o := fun m => by
-      have h := h2 ![m, m, m] ![m, o, m] rfl
-      simp only [fragmentReturn_two, hf] at h
-      have : γ * (f m - f o) = 0 := by linarith
-      exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_left hγ)
-    exact ⟨f o, fun a b => by rw [hf, hconst]⟩
+    refine ⟨f o, fun a b => ?_⟩
+    have h := h2 ![a, a, a] ![a, o, a] rfl
+    simp only [fragmentReturn_two, hf] at h
+    rw [hf, mul_left_cancel₀ hγ (show γ * f a = γ * f o by linarith)]
   · -- with `γ = 0` only the first step counts
-    obtain ⟨f, hf⟩ := hf
-    have hr : ∀ s : Fin (L + 1) → S, fragmentReturn r' γ s =
-        fragmentReturn r γ s + ∑ t : Fin L, γ ^ (t : ℕ) * f (s t.castSucc) := fun s => by
-      simp only [fragmentReturn, hf, mul_add, sum_add_distrib]
-    have hfirst : ∑ t : Fin L, γ ^ (t : ℕ) * f (s t.castSucc) =
-        ∑ t : Fin L, γ ^ (t : ℕ) * f (s' t.castSucc) := by
-      refine sum_congr rfl fun t _ => ?_
-      by_cases ht : (t : ℕ) = 0
-      · have : t.castSucc = 0 := Fin.ext (by simp [ht])
-        rw [this, h0]
-      · rw [hγ, zero_pow ht, zero_mul, zero_mul]
-    rw [hr, hr, hfirst]
-    ring
+    cases L <;> simp [fragmentReturn, Fin.sum_univ_succ, hf, h0, hγ]
 
 end Cslib.MachineLearning.ComparisonsOfFragments

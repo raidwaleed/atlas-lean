@@ -11,7 +11,6 @@ module
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Logic.Function.Iterate
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # A dispute settled by bisection
@@ -154,28 +153,13 @@ private theorem rounds_invariant {s₀ c : S} {H : ℕ} (hH : 1 ≤ H) (k : ℕ)
     set d := (step σ κ)^[k] ⟨0, H, s₀, c, []⟩
     obtain ⟨h1, h2, h3⟩ := ih
     by_cases hlt : d.lo + 1 < d.hi
-    · have hpow : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
-      by_cases hκ : κ d (σ d) = true
-      · simp only [step, hlt, hκ, ↓reduceIte, List.length_append, List.length_singleton]
-        refine ⟨by omega, ?_, by omega⟩
-        have h4 : 2 * (d.hi - (d.lo + d.hi) / 2 - 1) ≤ d.hi - d.lo - 1 := by omega
-        calc (d.hi - (d.lo + d.hi) / 2 - 1) * 2 ^ (k + 1)
-            = (2 * (d.hi - (d.lo + d.hi) / 2 - 1)) * 2 ^ k := by rw [hpow]; ring
-          _ ≤ (d.hi - d.lo - 1) * 2 ^ k := Nat.mul_le_mul_right _ h4
-          _ < H := h2
-      · simp only [step, hlt, hκ, Bool.false_eq_true, ↓reduceIte, List.length_append,
-          List.length_singleton]
-        refine ⟨by omega, ?_, by omega⟩
-        have h4 : 2 * ((d.lo + d.hi) / 2 - d.lo - 1) ≤ d.hi - d.lo - 1 := by omega
-        calc ((d.lo + d.hi) / 2 - d.lo - 1) * 2 ^ (k + 1)
-            = (2 * ((d.lo + d.hi) / 2 - d.lo - 1)) * 2 ^ k := by rw [hpow]; ring
-          _ ≤ (d.hi - d.lo - 1) * 2 ^ k := Nat.mul_le_mul_right _ h4
-          _ < H := h2
-    · rw [step_of_not_lt hlt]
-      refine ⟨h1, ?_, by omega⟩
-      have : d.hi - d.lo - 1 = 0 := by omega
-      rw [this, zero_mul]
-      omega
+    · rw [step, ite_eq_left hlt]
+      split_ifs
+      all_goals
+        simp only [List.length_append, List.length_singleton, pow_succ', ← mul_assoc]
+        exact ⟨by omega, (Nat.mul_le_mul_right _ (by omega)).trans_lt h2, by omega⟩
+    · rw [step_of_not_lt hlt, show d.hi - d.lo - 1 = 0 by omega, zero_mul]
+      exact ⟨h1, hH, by omega⟩
 
 -- After `⌈log₂ H⌉` rounds the interval has length one.
 private theorem lo_succ_eq_hi {s₀ c : S} {H : ℕ} (hH : 1 ≤ H) :
@@ -197,6 +181,22 @@ private theorem play_eq_of_le {s₀ c : S} {H : ℕ} (hH : 1 ≤ H) {n : ℕ} (h
     step_of_not_lt (by omega)
   rw [play, Nat.add_comm, Function.iterate_add_apply, ← play]
   exact Function.iterate_fixed hfix j
+
+-- Suppose accepted midpoint claims are true, and `B` relates `c` and each rejected midpoint
+-- claim to the corresponding true state. For `H ≥ 1` and `n ≥ ⌈log₂ H⌉`, `B` then relates the
+-- upper claim to `f` applied to the lower claim.
+private theorem final_check {B : S → S → Prop} {f : S → S} {s₀ c : S} {H n : ℕ} (hH : 1 ≤ H)
+    (hn : Nat.clog 2 H ≤ n) (hc : B c (f^[H] s₀))
+    (hσ : ∀ d, κ d (σ d) = true → σ d = f^[(d.lo + d.hi) / 2] s₀)
+    (hB : ∀ d, κ d (σ d) ≠ true → B (σ d) (f^[(d.lo + d.hi) / 2] s₀)) :
+    B (play σ κ s₀ c H n).chi (f (play σ κ s₀ c H n).clo) := by
+  obtain ⟨h1, h2⟩ := play_induction (σ := σ) (κ := κ)
+    (fun d => d.clo = f^[d.lo] s₀ ∧ B d.chi (f^[d.hi] s₀)) ⟨rfl, hc⟩ (fun d hd => by
+      unfold step
+      split_ifs with _ hκ
+      exacts [⟨hσ d hκ, hd.2⟩, ⟨hd.1, hB d hκ⟩, hd]) (Nat.clog 2 H)
+  rwa [play_eq_of_le hH hn, h1, ← Function.iterate_succ_apply' f, Nat.succ_eq_add_one,
+    lo_succ_eq_hi hH]
 
 end Lemmas
 
@@ -253,23 +253,7 @@ theorem dispute_false_claim (f : S → S) (s₀ c : S) {H : ℕ} (hH : 1 ≤ H) 
     (hκ : ∀ d c', κ d c' = true ↔ c' = f^[(d.lo + d.hi) / 2] s₀) (n : ℕ)
     (hn : Nat.clog 2 H ≤ n) :
     f (play σ κ s₀ c H n).clo ≠ (play σ κ s₀ c H n).chi := by
-  -- the lower end is true and the upper end is false
-  have hinv : ∀ k, (play σ κ s₀ c H k).clo = f^[(play σ κ s₀ c H k).lo] s₀ ∧
-      (play σ κ s₀ c H k).chi ≠ f^[(play σ κ s₀ c H k).hi] s₀ := by
-    refine play_induction (fun d => d.clo = f^[d.lo] s₀ ∧ d.chi ≠ f^[d.hi] s₀) ⟨rfl, hc⟩ ?_
-    intro d ⟨h1, h2⟩
-    by_cases hlt : d.lo + 1 < d.hi
-    · by_cases hr : κ d (σ d) = true
-      · simp only [step, hlt, hr, ↓reduceIte]
-        exact ⟨(hκ d (σ d)).mp hr, h2⟩
-      · simp only [step, hlt, hr, Bool.false_eq_true, ↓reduceIte]
-        exact ⟨h1, fun h => hr ((hκ d (σ d)).mpr h)⟩
-    · rw [step_of_not_lt hlt]
-      exact ⟨h1, h2⟩
-  obtain ⟨h1, h2⟩ := hinv n
-  have hend := (dispute_rounds σ κ s₀ c hH n hn).1
-  rw [h1, ← Function.iterate_succ_apply' f, Nat.succ_eq_add_one, hend]
-  exact fun h => h2 h.symm
+  exact (final_check (B := (· ≠ ·)) hH hn hc (fun d => (hκ d _).mp) fun d => mt (hκ d _).mpr).symm
 
 /-- **For a computation of $H \ge 1$ steps, a true claim passes the final check when the solver
 claims the true states, whatever the critic answers.** A computation has a set of states, a step $f$
@@ -294,21 +278,6 @@ theorem dispute_true_claim (f : S → S) (s₀ c : S) {H : ℕ} (hH : 1 ≤ H) (
     (σ : Dispute S → S) (κ : Dispute S → S → Bool)
     (hσ : ∀ d, σ d = f^[(d.lo + d.hi) / 2] s₀) (n : ℕ) (hn : Nat.clog 2 H ≤ n) :
     f (play σ κ s₀ c H n).clo = (play σ κ s₀ c H n).chi := by
-  -- both ends are true
-  have hinv : ∀ k, (play σ κ s₀ c H k).clo = f^[(play σ κ s₀ c H k).lo] s₀ ∧
-      (play σ κ s₀ c H k).chi = f^[(play σ κ s₀ c H k).hi] s₀ := by
-    refine play_induction (fun d => d.clo = f^[d.lo] s₀ ∧ d.chi = f^[d.hi] s₀) ⟨rfl, hc⟩ ?_
-    intro d ⟨h1, h2⟩
-    by_cases hlt : d.lo + 1 < d.hi
-    · by_cases hr : κ d (σ d) = true
-      · simp only [step, hlt, hr, ↓reduceIte]
-        exact ⟨hσ d, h2⟩
-      · simp only [step, hlt, hr, Bool.false_eq_true, ↓reduceIte]
-        exact ⟨h1, hσ d⟩
-    · rw [step_of_not_lt hlt]
-      exact ⟨h1, h2⟩
-  obtain ⟨h1, h2⟩ := hinv n
-  have hend := (dispute_rounds σ κ s₀ c hH n hn).1
-  rw [h1, ← Function.iterate_succ_apply' f, Nat.succ_eq_add_one, hend, h2]
+  exact (final_check (B := Eq) hH hn hc (fun d _ => hσ d) fun d _ => hσ d).symm
 
 end Cslib.MachineLearning.VerifiableRewards.DisputeByBisection
