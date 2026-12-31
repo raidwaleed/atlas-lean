@@ -73,12 +73,7 @@ private lemma through (n : ℕ) (A : Finset V) (x : V) :
 private lemma link (n : ℕ) (A : Finset V) (x : V) (hx : x ∈ A) :
     #(inside G n (A.filter (G.Adj x))) = #{s ∈ inside G (n + 1) A | x ∈ s} := by
   rw [through]
-  congr 1
-  ext s
-  simp only [inside, mem_filter]
-  exact ⟨fun ⟨hc, h, he⟩ => ⟨⟨hc, (insert_erase h) ▸
-    (insert_subset_iff.mpr ⟨hx, he⟩ : insert x (s.erase x) ⊆ A)⟩, h⟩,
-    fun ⟨⟨hc, he⟩, h⟩ => ⟨hc, h, (erase_subset ..).trans he⟩⟩
+  simp only [inside, filter_filter, erase_subset_iff_of_mem hx, and_comm]
 
 private lemma sum_links (n : ℕ) (A : Finset V) :
     ∑ x ∈ A, #(inside G n (A.filter (G.Adj x))) = (n + 1) * #(inside G (n + 1) A) := by
@@ -116,12 +111,9 @@ private lemma edges_erase {A : Finset V} {x : V} (hx : x ∈ A) :
 private lemma deg_pair {A : Finset V} {x y : V} (hx : x ∈ A) (hy : y ∈ A) (hne : y ≠ x) :
     deg G A x + deg G A y ≤ edges G A + 1 := by
   have h := edges_erase G (mem_erase.mpr ⟨hne, hy⟩)
-  have i : deg G A y ≤ deg G (A.erase x) y + 1 := by
-    unfold deg
-    rw [filter_erase]
-    by_cases hxy : x ∈ A.filter (G.Adj y)
-    · rw [card_erase_of_mem hxy]; omega
-    · rw [erase_eq_of_notMem hxy]; omega
+  have i : deg G A y - 1 ≤ deg G (A.erase x) y := by
+    rw [deg, deg, filter_erase]
+    exact pred_card_le_card_erase
   have := edges_erase G hx
   omega
 
@@ -199,6 +191,22 @@ private lemma average_cut {A : Finset V}
   rw [mul_add (Fintype.card V)]
   omega
 
+/-- For finite subsets $s,B$ of a finite type with decidable equality, at most one point
+of $s$ in $B$ has all other points of $s$ outside $B$, and none does if $|s ∩ B| > 1$. -/
+private lemma lone_vertex_bound (s B : Finset V) :
+    #{x ∈ B | x ∈ s ∧ s.erase x ⊆ Bᶜ} ≤ if #(s ∩ B) ≤ 1 then 1 else 0 := by
+  split
+  · refine (card_le_card ?_).trans (show #(s ∩ B) ≤ 1 by assumption)
+    exact fun x hx => mem_inter.mpr ⟨(mem_filter.mp hx).2.1, (mem_filter.mp hx).1⟩
+  · rename_i h
+    rw [Nat.le_zero, card_eq_zero, filter_eq_empty_iff]
+    rintro x _ ⟨_, he⟩
+    apply h
+    refine (card_le_card (t := {x}) ?_).trans_eq (card_singleton _)
+    intro y hy
+    obtain ⟨hys, hyB⟩ := mem_inter.mp hy
+    exact mem_singleton.mpr (by_contra fun hne => mem_compl.mp (he (mem_erase.mpr ⟨hne, hys⟩)) hyB)
+
 -- A crossing triangle has exactly one vertex on one of the two sides.
 private lemma crossing_triangles (A : Finset V) :
     (∑ x ∈ A, edges G (Aᶜ.filter (G.Adj x))) +
@@ -208,33 +216,12 @@ private lemma crossing_triangles (A : Finset V) :
   refine (sum_le_card_nsmul _ _ 1 fun s hs => ?_).trans (by simp)
   rw [← card_filter, ← card_filter]
   have hc := (mem_cliqueFinset_iff.mp hs).2
-  let S := {x ∈ A | x ∈ s ∧ s.erase x ⊆ Aᶜ}
-  let T := {y ∈ Aᶜ | y ∈ s ∧ s.erase y ⊆ A}
-  have hS : #S ≤ 1 := by
-    apply card_le_one.mpr
-    intro x hx y hy
-    obtain ⟨_, _, h⟩ := mem_filter.mp hx
-    obtain ⟨hy, hys, _⟩ := mem_filter.mp hy
-    exact by_contra fun hn => mem_compl.mp (h (mem_erase.mpr ⟨Ne.symm hn, hys⟩)) hy
-  have hT : #T ≤ 1 := by
-    apply card_le_one.mpr
-    intro x hx y hy
-    obtain ⟨_, _, h⟩ := mem_filter.mp hx
-    obtain ⟨hy, hys, _⟩ := mem_filter.mp hy
-    exact by_contra fun hn => mem_compl.mp hy (h (mem_erase.mpr ⟨Ne.symm hn, hys⟩))
-  change #S + #T ≤ 1
-  by_contra! h
-  obtain ⟨x, hx⟩ := card_pos.mp (show 0 < #S by omega)
-  obtain ⟨y, hy⟩ := card_pos.mp (show 0 < #T by omega)
-  have hsub : s ⊆ {x, y} := by
-    intro z hz
-    simp only [mem_insert, mem_singleton]
-    by_contra! hne
-    exact mem_compl.mp ((mem_filter.mp hx).2.2 (mem_erase.mpr ⟨hne.1, hz⟩))
-      ((mem_filter.mp hy).2.2 (mem_erase.mpr ⟨hne.2, hz⟩))
-  have := (card_le_card hsub).trans (card_insert_le ..)
-  rw [card_singleton] at this
-  omega
+  have h := lone_vertex_bound s Aᶜ
+  rw [compl_compl] at h
+  refine (Nat.add_le_add (lone_vertex_bound s A) h).trans ?_
+  rw [← sdiff_eq_inter_compl]
+  have := card_inter_add_card_sdiff s A
+  split_ifs <;> omega
 
 -- Loss at x: edges on the opposite side which do not complete a triangle with x.
 private def loss (B : Finset V) (x : V) := edges G B - edges G (B.filter (G.Adj x))
@@ -247,14 +234,8 @@ private lemma lost_at_vertex (B : Finset V) (x : V) :
     rwa [inside_one] at h
   have sub : inside G 2 B ⊆ inside G 2 (B.filter (G.Adj x)) ∪
       U.biUnion (fun y => {s ∈ inside G 2 B | y ∈ s}) := by
-    intro s hs
-    obtain ⟨hc, h⟩ := mem_filter.mp hs
-    rw [mem_union, mem_biUnion]
-    by_cases hall : ∀ y ∈ s, G.Adj x y
-    · exact Or.inl (mem_filter.mpr ⟨hc, fun y hy => mem_filter.mpr ⟨h hy, hall y hy⟩⟩)
-    · push Not at hall
-      obtain ⟨y, hy, hxy⟩ := hall
-      exact Or.inr ⟨y, mem_filter.mpr ⟨h hy, hxy⟩, mem_filter.mpr ⟨hs, hy⟩⟩
+    simp only [U, inside, subset_iff, mem_union, mem_biUnion, mem_filter]
+    grind
   rw [loss, Nat.sub_le_iff_le_add, add_comm, sum_congr rfl eq]
   exact (card_le_card sub).trans ((card_union_le ..).trans (Nat.add_le_add_left card_biUnion_le _))
 
@@ -336,22 +317,14 @@ private lemma loss_bound {A : Finset V} {c : ℕ}
     rw [show M - 1 = #((missing G A Aᶜ).erase (x, y)) from (card_erase_of_mem hxy).symm]
     apply sum_le_card_nsmul _ _ (c - 1)
     rintro ⟨u, v⟩ h
-    obtain ⟨_, hp⟩ := mem_erase.mp h
-    obtain ⟨hu, hv⟩ := mem_product.mp (mem_filter.mp hp).1
-    dsimp only at hu hv
-    have hd := cap hp
-    by_cases hux : u = x
-    · simp [f, hux]; split <;> subst u <;> omega
-    by_cases hvy : v = y
-    · simp [f, hvy]; split <;> subst v <;> omega
-    have ha := deg_pair G hx hu hux
-    have hb := deg_pair G hy hv hvy
-    simp only [f, mem_erase, hux, hvy, hu, hv, and_self, ne_eq, not_false_eq_true, ↓reduceIte]
-    omega
-  have zero : f (x, y) = 0 := by simp [f]
-  have hsum := sum_erase_add (missing G A Aᶜ) f hxy
-  rw [zero, add_zero] at hsum
-  rw [hsum] at hf
+    have hd := cap (mem_erase.mp h).2
+    simp only [f, mem_erase]
+    split_ifs with hu hv
+    · have ha := deg_pair G hx hu.2 hu.1
+      have hb := deg_pair G hy hv.2 hv.1
+      omega
+    all_goals omega
+  rw [sum_erase _ (show f (x, y) = 0 by simp [f])] at hf
   have hrest : (∑ u ∈ A.erase x, loss G Aᶜ u) + (∑ v ∈ Aᶜ.erase y, loss G A v) ≤
       (M - 1) * (c - 1) := (charge G (erase_subset ..) (erase_subset ..)).trans hf
   have hm : 0 < M := card_pos.mpr ⟨_, hxy⟩
@@ -396,15 +369,11 @@ private lemma surplus {n k a b u v m t p q r M : ℕ} (hn : k = n / 2)
     (hsize : u + v = n) (hu : u + a = k) (hv : k + b = v)
     (hm : m = n ^ 2 / 4 + t) (he : p + q + r = m) (hr : M + r = u * v) :
     p + q = t + M + a * b := by
-  have hdiv : n ^ 2 / 4 = (u + a) * (v - a) := by
-    have h : a ≤ v := by omega
-    have hv' : v - a + a = v := by omega
-    have e : n = (u + a) + (v - a) := by omega
-    rcases show v - a = u + a ∨ v - a = u + a + 1 by omega with h' | h' <;>
-      rw [e, h'] <;> exact Nat.div_eq_of_lt_le (by nlinarith) (by nlinarith)
+  have hdiv : n ^ 2 / 4 = (u + a) * (u + b) := by
+    have e : n = (u + a) + (u + b) := by omega
+    rcases show b = a ∨ b = a + 1 by omega with h | h <;>
+      rw [e, h] <;> exact Nat.div_eq_of_lt_le (by nlinarith) (by nlinarith)
   rw [hdiv] at hm
-  have hv' : v - a = u + b := by omega
-  rw [hv'] at hm
   nlinarith [congrArg (fun z => u * z) (show v = u + a + b by omega)]
 
 private theorem lower_bound {n t : ℕ} (hn : Fintype.card V = n) (ht : t < n / 2)
