@@ -13,10 +13,8 @@ import MathlibExt.Algebra.Homology.QuasiIsoElements
 import MathlibExt.AlgebraicTopology.DoldKan.QuasiIso
 import MathlibExt.AlgebraicTopology.ModuleMooreComplex
 import Mathlib.Algebra.Category.ModuleCat.Colimits
-import MathlibExt.AlgebraicTopology.SimplicialSet.Realization.Homotopy
-import MathlibExt.Topology.Homotopy.WeakHomotopyEquivalenceLaws
+import MathlibExt.AlgebraicTopology.QuasicategoricalHomotopyLimit
 import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
-import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 import MathlibExt.Algebra.Category.CommAlgCat.Free
 import Mathlib.AlgebraicTopology.SimplicialSet.Presentable
 import Mathlib.CategoryTheory.Adjunction.Whiskering
@@ -46,7 +44,6 @@ kernel, and a Moore chain bounding it corrects the lift without changing the oth
 public noncomputable section
 
 open CategoryTheory Limits Opposite SSet AlgebraicTopology
-open MonoidalCategory CartesianMonoidalCategory
 open MathlibExt.AlgebraicGeometry.SimplicialAlgebraGeometry
 open MathlibExt.AlgebraicGeometry.SimplicialDerivedModels
 open scoped Simplicial
@@ -284,76 +281,6 @@ private lemma boundaryOfTrivial (hp : IsAlgebraTrivialFibration p) :
       ← raw_map, hx, raw_packZero]
   | succ n => exact correctBoundary p hp a b sq
 
-section Cylinder
-
-private def ends (X : SSet.{u}) : SSet.{u} where
-  obj n := X.obj n × Bool
-  map f := ↾fun v => (X.map f v.1, v.2)
-  map_id n := by rw [X.map_id]; rfl
-  map_comp f g := by rw [X.map_comp]; rfl
-
-private def endsMap {X Y : SSet.{u}} (a b : X ⟶ Y) : ends X ⟶ Y where
-  app n := ↾fun v => if v.2 then b.app n v.1 else a.app n v.1
-  naturality n m f := by
-    ext ⟨x, t⟩
-    cases t
-    · exact NatTrans.naturality_apply a f x
-    · exact NatTrans.naturality_apply b f x
-
-private def endInclusion (X : SSet.{u}) := endsMap (X := X) ι₀ ι₁
-private instance monoEndInclusion (X : SSet.{u}) : Mono (endInclusion X) := by
-  apply +allowSynthFailures NatTrans.mono_of_mono_app
-  intro n
-  rw [mono_iff_injective]
-  intro ⟨x, t⟩ ⟨y, s⟩ h
-  let first (z : (X ⊗ Δ[1]).obj n) : X.obj n := z.1
-  let vertex (z : (X ⊗ Δ[1]).obj n) : Fin 2 := (stdSimplex.objEquiv z.2).toOrderHom 0
-  cases t <;> cases s
-  · exact Prod.ext (congrArg first h) rfl
-  · exact False.elim (Fin.zero_ne_one (n := 0) (congrArg vertex h))
-  · exact False.elim (Fin.zero_ne_one (n := 0) (congrArg vertex h).symm)
-  · exact Prod.ext (congrArg first h) rfl
-
-private lemma weakOfBoundary {X Y : SSet.{u}} (p : X ⟶ Y) (hp : modelCategoryQuillen.I.rlp p) :
-    WeakEquivalence p := by
-  rw [← SSet.rlp_monomorphisms] at hp
-  let empty := (⊥ : Y.Subcomplex)
-  have initialLift := hp empty.ι (MorphismProperty.monomorphisms.infer_property _)
-  let base : CommSq (Subcomplex.isInitialBot.to X) empty.ι p (𝟙 Y) :=
-    ⟨Subcomplex.isInitialBot.hom_ext _ _⟩
-  let s := base.lift
-  have section_eq : s ≫ p = 𝟙 Y := base.fac_right
-  have endLift := hp (endInclusion X) (MorphismProperty.monomorphisms.infer_property _)
-  let sq : CommSq (endsMap (p ≫ s) (𝟙 X)) (endInclusion X) p (fst X Δ[1] ≫ p) := by
-    constructor
-    ext n ⟨x, t⟩
-    cases t
-    · exact ConcreteCategory.congr_hom (NatTrans.congr_app (by simp [section_eq] :
-        (p ≫ s) ≫ p = p) n) x
-    · rfl
-  let H : SSet.Homotopy (p ≫ s) (𝟙 X) := {
-    h := sq.lift
-    h₀ := by
-      change ι₀ ≫ sq.lift = p ≫ s
-      ext n x
-      exact ConcreteCategory.congr_hom (NatTrans.congr_app sq.fac_left n)
-        (⟨x, false⟩ : (ends X).obj n)
-    h₁ := by
-      change ι₁ ≫ sq.lift = 𝟙 X
-      ext n x
-      exact ConcreteCategory.congr_hom (NatTrans.congr_app sq.fac_left n)
-        (⟨x, true⟩ : (ends X).obj n)
-    rel := by ext n x; exact False.elim x.1.property }
-  have leftH := H.homotopic_toTop
-  rw [SSet.toTop.map_comp, SSet.toTop.map_id] at leftH
-  apply IsWeakHomotopyEquivalence.ofEquiv (X := SSet.toTop.obj X) (Y := SSet.toTop.obj Y)
-    ⟨(SSet.toTop.map p).hom, (SSet.toTop.map s).hom, leftH, ?_⟩
-  change (SSet.toTop.map s ≫ SSet.toTop.map p).hom.Homotopic _
-  rw [← SSet.toTop.map_comp, section_eq, SSet.toTop.map_id]
-  exact .refl _
-
-end Cylinder
-
 variable (k : Type u) [CommRing k]
 private abbrev polynomial : SSet.{u} ⥤ SAlg k :=
   (Functor.whiskeringRight _ _ _).obj (CommAlgCat.free.{u, u} k)
@@ -422,6 +349,6 @@ noncomputable def simplicial_algebra_replacement_functor (k : Type u) [CommRing 
   trivialFibration A := by
     let p := (factData k).p.app (Arrow.mk (initial.to A))
     have hb := (generators_iff (p := p)).mp ((factData k).hp _)
-    refine ⟨?_, weakOfBoundary _ hb⟩
     rw [← SSet.rlp_monomorphisms] at hb
-    exact MorphismProperty.antitone_rlp modelCategoryQuillen.J_le_monomorphisms _ hb
+    exact ⟨MorphismProperty.antitone_rlp modelCategoryQuillen.J_le_monomorphisms _ hb,
+      WantedExt.AlgebraicGeometry.QuasicategoricalModelsWanted.weak_of_rlp hb⟩
