@@ -104,20 +104,12 @@ private lemma dixon_zw_mul (x y theta phi : ℝ)
       (y : ℂ) * Complex.exp (Complex.I * phi) =
         ((x : ℂ) * Complex.exp (Complex.I * theta)) *
         ((y : ℂ) * Complex.exp (Complex.I * phi)) := by
-  rw [hxy]
-  push_cast
-  have hexp : Complex.exp (Complex.I * ((theta : ℂ) + phi)) =
-      Complex.exp (Complex.I * theta) * Complex.exp (Complex.I * phi) := by
-    rw [mul_add, Complex.exp_add]
-  rw [hexp]
+  rw [hxy, Complex.ofReal_mul, mul_add, Complex.exp_add]
   ring
 
 private lemma dixon_norm_z (x theta : ℝ) (hx0 : 0 ≤ x) :
     ‖((x : ℂ) * Complex.exp (Complex.I * theta))‖ = x := by
-  have e : ‖Complex.exp (Complex.I * (theta : ℂ))‖ = 1 := by
-    rw [mul_comm Complex.I]
-    exact Complex.norm_exp_ofReal_mul_I theta
-  rw [Complex.norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hx0, e, mul_one]
+  rw [Complex.norm_mul, Complex.norm_of_nonneg hx0, Complex.norm_exp_I_mul_ofReal, mul_one]
 
 private lemma dixon_z_ne_one (x y theta phi : ℝ)
     (h : (x : ℂ) * Complex.exp (Complex.I * theta) +
@@ -126,14 +118,7 @@ private lemma dixon_z_ne_one (x y theta phi : ℝ)
         ((y : ℂ) * Complex.exp (Complex.I * phi))) :
     (x : ℂ) * Complex.exp (Complex.I * theta) ≠ 1 := by
   intro hz
-  have h2 : (1 : ℂ) + (y : ℂ) * Complex.exp (Complex.I * phi) =
-      (1 : ℂ) * ((y : ℂ) * Complex.exp (Complex.I * phi)) := by
-    rw [← hz]; exact h
-  rw [one_mul] at h2
-  have h1 : (1 : ℂ) = 0 := by
-    have h3 := congrArg (· - (y : ℂ) * Complex.exp (Complex.I * phi)) h2
-    simp at h3
-  exact one_ne_zero h1
+  simp [hz] at h
 
 private lemma dixon_w_eq_div (x y theta phi : ℝ)
     (h : (x : ℂ) * Complex.exp (Complex.I * theta) +
@@ -207,51 +192,9 @@ private lemma dixon_side_pos (x theta : ℝ)
   linarith
 
 private lemma dixon_aux_summable_inv_sq_shift :
-    Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ) : ℝ) ^ 2))) := by
-  have h2 : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) :=
-    (Real.summable_one_div_nat_pow (p := 2)).mpr (by norm_num)
-  have h := (summable_nat_add_iff (f := fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) 1).mpr h2
-  simpa [Nat.cast_add, Nat.cast_one] using h
-
-private lemma dixon_norm_dilogCos_le (rho angle : ℝ) (h0 : 0 ≤ rho) (h1 : rho ≤ 1) (j : ℕ) :
-    ‖chapter9DilogCosTerm rho angle j‖ ≤ 1 / ((((j + 1 : ℕ) : ℝ) ^ 2)) := by
-  have hk : (0 : ℝ) < ((((j + 1 : ℕ) : ℝ) ^ 2)) := by positivity
-  have hcos : |Real.cos ((((j + 1 : ℕ) : ℝ)) * angle)| ≤ 1 := Real.abs_cos_le_one _
-  have hpow : rho ^ (j + 1) ≤ 1 := pow_le_one₀ h0 h1
-  have hnn : (0 : ℝ) ≤ rho ^ (j + 1) := pow_nonneg h0 _
-  unfold chapter9DilogCosTerm
-  simp only
-  rw [Real.norm_eq_abs, abs_div, abs_of_pos hk]
-  apply div_le_div_of_nonneg_right _ hk.le
-  calc |rho ^ (j + 1) * Real.cos _|
-      = rho ^ (j + 1) * |Real.cos _| := by rw [abs_mul, abs_of_nonneg hnn]
-    _ ≤ 1 * 1 := mul_le_mul hpow hcos (abs_nonneg _) zero_le_one
-    _ = 1 := mul_one 1
-
-private lemma dixon_norm_dilogSin_le (rho angle : ℝ) (h0 : 0 ≤ rho) (h1 : rho ≤ 1) (j : ℕ) :
-    ‖chapter9DilogSinTerm rho angle j‖ ≤ 1 / ((((j + 1 : ℕ) : ℝ) ^ 2)) := by
-  have hk : (0 : ℝ) < ((((j + 1 : ℕ) : ℝ) ^ 2)) := by positivity
-  have hsin : |Real.sin ((((j + 1 : ℕ) : ℝ)) * angle)| ≤ 1 := Real.abs_sin_le_one _
-  have hpow : rho ^ (j + 1) ≤ 1 := pow_le_one₀ h0 h1
-  have hnn : (0 : ℝ) ≤ rho ^ (j + 1) := pow_nonneg h0 _
-  unfold chapter9DilogSinTerm
-  simp only
-  rw [Real.norm_eq_abs, abs_div, abs_of_pos hk]
-  apply div_le_div_of_nonneg_right _ hk.le
-  calc |rho ^ (j + 1) * Real.sin _|
-      = rho ^ (j + 1) * |Real.sin _| := by rw [abs_mul, abs_of_nonneg hnn]
-    _ ≤ 1 * 1 := mul_le_mul hpow hsin (abs_nonneg _) zero_le_one
-    _ = 1 := mul_one 1
-
-private lemma dixon_summable_dilogCos (rho angle : ℝ) (h0 : 0 ≤ rho) (h1 : rho ≤ 1) :
-    Summable (chapter9DilogCosTerm rho angle) :=
-  Summable.of_norm_bounded dixon_aux_summable_inv_sq_shift
-    (dixon_norm_dilogCos_le rho angle h0 h1)
-
-private lemma dixon_summable_dilogSin (rho angle : ℝ) (h0 : 0 ≤ rho) (h1 : rho ≤ 1) :
-    Summable (chapter9DilogSinTerm rho angle) :=
-  Summable.of_norm_bounded dixon_aux_summable_inv_sq_shift
-    (dixon_norm_dilogSin_le rho angle h0 h1)
+    Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ) : ℝ) ^ 2))) :=
+  (summable_nat_add_iff (f := fun n : ℕ => 1 / (n : ℝ) ^ 2) 1).mpr
+    (Real.summable_one_div_nat_pow.mpr (by norm_num))
 
 /-- The complex dilogarithm summand `u^(j+1)/(j+1)^2`. -/
 private def dixonL (u : ℂ) (j : ℕ) : ℂ :=
@@ -291,15 +234,9 @@ private lemma dixon_Lterm_im (x theta : ℝ) (j : ℕ) :
 
 private lemma dixon_norm_Lterm_le (u : ℂ) (hu : ‖u‖ ≤ 1) (j : ℕ) :
     ‖dixonL u j‖ ≤ (1 : ℝ) / ((((j + 1 : ℕ) : ℝ) ^ 2)) := by
-  have hk : (0 : ℝ) < ((((j + 1 : ℕ) : ℝ) ^ 2)) := by positivity
-  have hpow : ‖u‖ ^ (j + 1) ≤ 1 := pow_le_one₀ (norm_nonneg _) hu
-  unfold dixonL
-  rw [norm_div, Complex.norm_pow]
-  have hden : ‖((((j + 1 : ℕ) : ℝ) : ℂ) ^ 2)‖ = ((((j + 1 : ℕ) : ℝ) ^ 2)) := by
-    rw [Complex.norm_pow, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (by positivity)]
-  rw [hden]
-  exact div_le_div_of_nonneg_right hpow hk.le
+  rw [dixonL, norm_div, Complex.norm_pow, Complex.norm_pow,
+    Complex.norm_of_nonneg (Nat.cast_nonneg _)]
+  exact div_le_div_of_nonneg_right (pow_le_one₀ (norm_nonneg _) hu) (sq_nonneg _)
 
 private lemma dixon_summable_Lterm (u : ℂ) (hu : ‖u‖ ≤ 1) : Summable (dixonL u) :=
   Summable.of_norm_bounded dixon_aux_summable_inv_sq_shift (dixon_norm_Lterm_le u hu)
@@ -394,15 +331,7 @@ private lemma dixon_hasDerivAt_Li (u : ℂ) (hu : ‖u‖ < 1) :
         le_mul_of_one_le_right (pow_nonneg hr0.le _) hc1
   have hy0 : (0 : ℂ) ∈ Metric.ball (0 : ℂ) r := by
     rw [Metric.mem_ball, dist_self]; exact hr0
-  have hsum0 : Summable (fun j : ℕ => dixonL (0 : ℂ) j) := by
-    have h0terms : ∀ j : ℕ, dixonL (0 : ℂ) j = 0 := by
-      intro j
-      unfold dixonL
-      rw [zero_pow (by omega : j + 1 ≠ 0), zero_div]
-    have hfun : (fun j : ℕ => dixonL (0 : ℂ) j) = fun _ => (0 : ℂ) :=
-      funext (fun j => h0terms j)
-    rw [hfun]
-    exact summable_zero
+  have hsum0 := dixon_summable_Lterm 0 (by simp)
   have hy : u ∈ Metric.ball (0 : ℂ) r := by
     rw [Metric.mem_ball, dist_zero_right]; exact hr1
   have h := hasDerivAt_tsum_of_isPreconnected (u := fun j : ℕ => r ^ j)
@@ -414,18 +343,6 @@ private lemma dixon_hasDerivAt_Li (u : ℂ) (hu : ‖u‖ < 1) :
 private lemma dixon_uM_eq (u : ℂ) (hu : ‖u‖ < 1) :
     u * dixonM u = -Complex.log (1 - u) := by
   have hlog := Complex.hasSum_taylorSeries_neg_log hu
-  have hMsumm : Summable (fun j : ℕ => u ^ j / ((((j + 1 : ℕ) : ℝ) : ℂ))) := by
-    apply Summable.of_norm_bounded (g := fun j : ℕ => ‖u‖ ^ j)
-      (summable_geometric_of_lt_one (norm_nonneg _) hu)
-    intro j
-    rw [norm_div, Complex.norm_pow, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (by positivity : (0 : ℝ) ≤ ((j + 1 : ℕ) : ℝ))]
-    rw [div_le_iff₀ (by positivity : (0 : ℝ) < ((j + 1 : ℕ) : ℝ))]
-    have hc1 : (1 : ℝ) ≤ ((j + 1 : ℕ) : ℝ) := by
-      have hle : (1 : ℕ) ≤ j + 1 := Nat.le_add_left 1 j
-      exact_mod_cast hle
-    have hnn : (0 : ℝ) ≤ ‖u‖ ^ j := pow_nonneg (norm_nonneg _) _
-    exact le_mul_of_one_le_right hnn hc1
   unfold dixonM
   rw [← tsum_mul_left]
   have hshift : (fun j : ℕ => u * (u ^ j / ((((j + 1 : ℕ) : ℝ) : ℂ))))
@@ -475,6 +392,23 @@ private lemma dixon_norm_V_lt_one (u : ℂ) (hu2 : u.re < 1 / 2) :
   rw [e, div_lt_one hpos]
   exact hlt
 
+/-- For complex $z$ with $\Re z \le 1/2$, $1-z$ lies off the nonpositive real axis. -/
+private lemma dixon_one_sub_mem_slitPlane {z : ℂ} (hz : z.re ≤ 1 / 2) :
+    1 - z ∈ Complex.slitPlane := by
+  rw [Complex.mem_slitPlane_iff, Complex.sub_re, Complex.one_re]
+  left
+  linarith
+
+/-- For complex $z$ with $\Re z \le 1/2$, the principal logarithm satisfies
+$\log(1-z/(z-1)) = -\log(1-z)$. -/
+private lemma dixon_log_one_sub_V {z : ℂ} (hz : z.re ≤ 1 / 2) :
+    Complex.log (1 - dixonV z) = -Complex.log (1 - z) := by
+  have hmem := dixon_one_sub_mem_slitPlane hz
+  have hinv : 1 - dixonV z = (1 - z)⁻¹ := by
+    rw [dixonV, ← neg_sub 1 z, div_neg, sub_neg_eq_add,
+      one_add_div (Complex.slitPlane_ne_zero hmem), sub_add_cancel, one_div]
+  rw [hinv, Complex.log_inv _ (Complex.slitPlane_arg_ne_pi hmem)]
+
 private lemma dixon_F_hasDerivAt_aux (u : ℂ) (hu1 : ‖u‖ < 1) (hu2 : u.re < 1 / 2)
     (hu10 : u - 1 ≠ 0) :
     HasDerivAt dixonF
@@ -483,12 +417,7 @@ private lemma dixon_F_hasDerivAt_aux (u : ℂ) (hu1 : ‖u‖ < 1) (hu2 : u.re <
           + Complex.log (1 - u) * (((0 : ℂ) - 1) / (1 - u)))) u := by
   have hLi := dixon_hasDerivAt_Li u hu1
   have hV := dixon_hasDerivAt_V u hu10
-  have hmem : (1 : ℂ) - u ∈ Complex.slitPlane := by
-    rw [Complex.mem_slitPlane_iff]
-    left
-    have hre : ((1 : ℂ) - u).re = 1 - u.re := by
-      rw [Complex.sub_re, Complex.one_re]
-    rw [hre]; linarith [hu2]
+  have hmem := dixon_one_sub_mem_slitPlane hu2.le
   have hvv : ‖dixonV u‖ < 1 := dixon_norm_V_lt_one u hu2
   have hLiv := dixon_hasDerivAt_Li (dixonV u) hvv
   have hcomp : HasDerivAt (dixonLi ∘ dixonV)
@@ -533,41 +462,12 @@ private lemma dixon_Fderiv_zero (u : ℂ) (hu1 : ‖u‖ < 1) (hu2 : u.re < 1 / 
     rw [dixon_V_zero, dixon_M_zero]
     simp only [sub_zero, Complex.log_one, mul_zero, zero_mul, add_zero]
     norm_num
-  · have h1u : (1 : ℂ) - u ≠ 0 := by
-      have e : (1 : ℂ) - u = -(u - 1) := by ring
-      rw [e]; exact neg_ne_zero.mpr hu10
-    have hMu : dixonM u = -Complex.log (1 - u) / u := by
-      have h := dixon_uM_eq u hu1
-      have h' : dixonM u * u = -Complex.log (1 - u) := by
-        rw [mul_comm]; exact h
-      exact (eq_div_iff hune).mpr h'
-    have hv0 : dixonV u ≠ 0 := by
-      unfold dixonV
-      exact div_ne_zero hune hu10
-    have hvv : ‖dixonV u‖ < 1 := dixon_norm_V_lt_one u hu2
-    have hMv : dixonM (dixonV u) = -Complex.log (1 - dixonV u) / dixonV u := by
-      have h := dixon_uM_eq (dixonV u) hvv
-      have h' : dixonM (dixonV u) * dixonV u = -Complex.log (1 - dixonV u) := by
-        rw [mul_comm]; exact h
-      exact (eq_div_iff hv0).mpr h'
-    have h1v : 1 - dixonV u = 1 / (1 - u) := by
-      unfold dixonV
-      field_simp
-      ring
-    have harg : ((1 : ℂ) - u).arg ≠ Real.pi := by
-      have hb : |((1 : ℂ) - u).arg| < Real.pi / 2 := by
-        rw [Complex.abs_arg_lt_pi_div_two_iff]
-        left
-        have e : ((1 : ℂ) - u).re = 1 - u.re := by
-          rw [Complex.sub_re, Complex.one_re]
-        rw [e]; linarith [hu2]
-      intro hcon
-      rw [hcon, abs_of_pos Real.pi_pos] at hb
-      linarith [Real.pi_pos]
-    have hlog1v : Complex.log (1 - dixonV u) = -Complex.log (1 - u) := by
-      rw [h1v, one_div]
-      exact Complex.log_inv _ harg
-    rw [hMu, hMv, hlog1v]
+  · have h1u := Complex.slitPlane_ne_zero (dixon_one_sub_mem_slitPlane hu2.le)
+    have hM (v : ℂ) (hv : ‖v‖ < 1) (hv0 : v ≠ 0) :
+        dixonM v = -Complex.log (1 - v) / v := by
+      rw [eq_div_iff hv0, mul_comm, dixon_uM_eq v hv]
+    have hv0 : dixonV u ≠ 0 := div_ne_zero hune hu10
+    rw [hM u hu1 hune, hM _ (dixon_norm_V_lt_one u hu2) hv0, dixon_log_one_sub_V hu2.le]
     unfold dixonV
     field_simp
     ring
@@ -632,25 +532,16 @@ private lemma dixon_F_zero : dixonF 0 = 0 := by
   rw [hLi0, hv0, hLi0]
   simp
 
-private lemma dixon_tsum_re (x theta : ℝ) (h0 : 0 ≤ x) (h1 : x ≤ 1) :
-    (dixonLi ((x : ℂ) * Complex.exp (Complex.I * theta))).re
-      = ∑' j : ℕ, chapter9DilogCosTerm x theta j := by
-  have hnorm : ‖((x : ℂ) * Complex.exp (Complex.I * theta))‖ ≤ 1 := by
-    rw [dixon_norm_z x theta h0]; exact h1
-  have hs := dixon_summable_Lterm _ hnorm
-  unfold dixonLi
-  rw [Complex.re_tsum hs]
-  exact tsum_congr (fun j => dixon_Lterm_re x theta j)
-
-private lemma dixon_tsum_im (x theta : ℝ) (h0 : 0 ≤ x) (h1 : x ≤ 1) :
-    (dixonLi ((x : ℂ) * Complex.exp (Complex.I * theta))).im
-      = ∑' j : ℕ, chapter9DilogSinTerm x theta j := by
-  have hnorm : ‖((x : ℂ) * Complex.exp (Complex.I * theta))‖ ≤ 1 := by
-    rw [dixon_norm_z x theta h0]; exact h1
-  have hs := dixon_summable_Lterm _ hnorm
-  unfold dixonLi
-  rw [Complex.im_tsum hs]
-  exact tsum_congr (fun j => dixon_Lterm_im x theta j)
+/-- Let $x, \theta$ be real and $z = x e^{i\theta}$ with $|z| \le 1$. The series
+$\sum_{k \ge 1} x^k \cos(k\theta)/k^2$ and $\sum_{k \ge 1} x^k \sin(k\theta)/k^2$
+sum to the real and imaginary parts of the dilogarithm at $z$, respectively. -/
+private lemma dixon_hasSum_dilog (x theta : ℝ)
+    (hz : ‖(x : ℂ) * Complex.exp (Complex.I * theta)‖ ≤ 1) :
+    let z := (x : ℂ) * Complex.exp (Complex.I * theta)
+    HasSum (chapter9DilogCosTerm x theta) (dixonLi z).re ∧
+      HasSum (chapter9DilogSinTerm x theta) (dixonLi z).im := by
+  simpa only [dixonLi, dixon_Lterm_re, dixon_Lterm_im] using
+    (Complex.hasSum_iff _ _).mp (dixon_summable_Lterm _ hz).hasSum
 
 private lemma dixon_Li_continuousOn :
     ContinuousOn dixonLi (Metric.closedBall (0 : ℂ) 1) := by
@@ -756,13 +647,8 @@ private lemma dixon_F_boundary (z w : ℂ) (hz1 : ‖z‖ ≤ 1) (hz2 : z.re ≤
       (Filter.Tendsto.comp
         (dixon_Li_continuousOn.continuousWithinAt hwmem) hVg_sub)
     rwa [← hVw] at h
-  have h1zslit : (1 : ℂ) - z ∈ Complex.slitPlane := by
-    rw [Complex.mem_slitPlane_iff]
-    left
-    have e : ((1 : ℂ) - z).re = 1 - z.re := by
-      rw [Complex.sub_re, Complex.one_re]
-    rw [e]; linarith [hz2]
-  have hlogc : ContinuousAt Complex.log (1 - z) := continuousAt_clog h1zslit
+  have hlogc : ContinuousAt Complex.log (1 - z) :=
+    continuousAt_clog (dixon_one_sub_mem_slitPlane hz2)
   have h1g : Tendsto (fun t : ℝ => (1 : ℂ) - ((((t : ℝ)) : ℂ) * z)) (𝓝[<] (1 : ℝ))
       (𝓝 (1 - z)) :=
     tendsto_const_nhds.sub hg
@@ -796,34 +682,13 @@ private lemma dixon_F_boundary (z w : ℂ) (hz1 : ‖z‖ ≤ 1) (hz2 : z.re ≤
   unfold dixonF at hFz
   rwa [hVw] at hFz
 
-private lemma dixon_claim (z w : ℂ) (hz2 : z.re ≤ 1 / 2) (hz3 : z ≠ 1)
-    (hw : w = z / (z - 1))
+private lemma dixon_claim (z w : ℂ) (hz2 : z.re ≤ 1 / 2) (hw : w = dixonV z)
     (hFz : dixonLi z + dixonLi w
       + (1 / 2 : ℂ) * (Complex.log (1 - z) * Complex.log (1 - z)) = 0) :
     dixonLi z + dixonLi w
       = (1 / 2 : ℂ) * Complex.log (1 - z) * Complex.log (1 - w) := by
-  have hu10 : z - 1 ≠ 0 := sub_ne_zero.mpr hz3
-  have h1u : (1 : ℂ) - z ≠ 0 := by
-    have e : (1 : ℂ) - z = -(z - 1) := by ring
-    rw [e]; exact neg_ne_zero.mpr hu10
-  have harg : ((1 : ℂ) - z).arg ≠ Real.pi := by
-    have hb : |((1 : ℂ) - z).arg| < Real.pi / 2 := by
-      rw [Complex.abs_arg_lt_pi_div_two_iff]
-      left
-      have e : ((1 : ℂ) - z).re = 1 - z.re := by
-        rw [Complex.sub_re, Complex.one_re]
-      rw [e]; linarith [hz2]
-    intro hcon
-    rw [hcon, abs_of_pos Real.pi_pos] at hb
-    linarith [Real.pi_pos]
-  have h1w : (1 : ℂ) - w = (1 - z)⁻¹ := by
-    rw [hw]
-    field_simp
-    ring
-  have hlogw : Complex.log (1 - w) = -Complex.log (1 - z) := by
-    rw [h1w]
-    exact Complex.log_inv _ harg
-  rw [hlogw]
+  subst w
+  rw [dixon_log_one_sub_V hz2]
   linear_combination hFz
 
 /-- **Entry 25 of Chapter 9 of Ramanujan's notebooks.** Let $x, y \in [0, 1]$ and let $\theta$
@@ -887,19 +752,13 @@ theorem ramanujan_part1_ch9_entry25_dixon (x y theta phi : ℝ)
         / (((x : ℂ) * Complex.exp (Complex.I * theta)) - 1) :=
     dixon_w_eq_div x y theta phi hxy' hz_ne
   have hFz := dixon_F_boundary _ _ hnormz hrez hz_ne hw_eq hnormw
-  have hclaim := dixon_claim _ _ hrez hz_ne hw_eq hFz
+  have hclaim := dixon_claim _ _ hrez hw_eq hFz
   have hAx_pos := dixon_side_pos x theta hrez
   have hAy_pos := dixon_side_pos y phi hrew
   have hnvx := dixon_side_nonvanish x theta hrez
   have hnvy := dixon_side_nonvanish y phi hrew
-  have hsCx := dixon_summable_dilogCos x theta hx.1 hx.2
-  have hsCy := dixon_summable_dilogCos y phi hy.1 hy.2
-  have hsSx := dixon_summable_dilogSin x theta hx.1 hx.2
-  have hsSy := dixon_summable_dilogSin y phi hy.1 hy.2
-  have hcos_re_x := dixon_tsum_re x theta hx.1 hx.2
-  have hcos_re_y := dixon_tsum_re y phi hy.1 hy.2
-  have hsin_im_x := dixon_tsum_im x theta hx.1 hx.2
-  have hsin_im_y := dixon_tsum_im y phi hy.1 hy.2
+  obtain ⟨hsCx, hsSx⟩ := dixon_hasSum_dilog x theta hnormz
+  obtain ⟨hsCy, hsSy⟩ := dixon_hasSum_dilog y phi hnormw
   have hhalf_x : (1 : ℝ) / 2 ≤ 1 - x * Real.cos theta := by
     have h := hrez; rw [dixon_re_z] at h; linarith
   have hhalf_y : (1 : ℝ) / 2 ≤ 1 - y * Real.cos phi := by
@@ -911,14 +770,15 @@ theorem ramanujan_part1_ch9_entry25_dixon (x y theta phi : ℝ)
   have e12 : ((1 / 2 : ℂ)) = ((((1 / 2 : ℝ)) : ℂ)) := by simp
   have hre0 := congrArg Complex.re hclaim
   have him0 := congrArg Complex.im hclaim
-  rw [Complex.add_re, hcos_re_x, hcos_re_y, e12, Complex.mul_re, Complex.mul_re,
+  rw [Complex.add_re, ← hsCx.tsum_eq, ← hsCy.tsum_eq, e12, Complex.mul_re, Complex.mul_re,
     Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, hPre, hPim, hQre,
     hQim] at hre0
-  rw [Complex.add_im, hsin_im_x, hsin_im_y, e12, Complex.mul_im, Complex.mul_re,
+  rw [Complex.add_im, ← hsSx.tsum_eq, ← hsSy.tsum_eq, e12, Complex.mul_im, Complex.mul_re,
     Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, hPre, hPim, hQre,
     hQim] at him0
   intro Ax Ay ux uy
-  refine ⟨hnvx, hnvy, hAx_pos, hAy_pos, hsCx, hsCy, hsSx, hsSy, ?_, ?_⟩
+  refine ⟨hnvx, hnvy, hAx_pos, hAy_pos, hsCx.summable, hsCy.summable,
+    hsSx.summable, hsSy.summable, ?_, ?_⟩
   · change (∑' j : ℕ, chapter9DilogCosTerm x theta j)
           + (∑' j : ℕ, chapter9DilogCosTerm y phi j)
         = Real.log (1 - 2 * x * Real.cos theta + x ^ 2)
