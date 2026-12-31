@@ -20,7 +20,7 @@ where $\partial T$ runs counterclockwise along the three sides. Then $g$ is holo
 
 ## Proof depends on
 
-- [Primitives from triangle integrals on a star-like set](../contour-integrals-and-antiderivatives/primitives-from-triangle-integrals.md)
+- [Vanishing triangle integrals give a primitive by integration along segments](vanishing-triangle-integrals-give-a-primitive-by-integration-along-segments.md)
 - [Holomorphic functions are infinitely differentiable](holomorphic-is-infinitely-differentiable.md)
 
 ## Related topics
