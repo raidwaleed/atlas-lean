@@ -10,139 +10,75 @@ module
 
 public import CSLibExt.Complexity.NPComplete.UnitOpenShopNoWaitPrecedenceTotalCompletionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # No-wait unit open shop with precedence and total completion time belongs to NP
 
-A certificate gives an index list, the starts and ends of the job windows, running totals of
-completion times, and the matrix of operation times. Successor checks force the list to cover all
-jobs and, when there is a job, all machines. Thus the verifier loops only over explicit lists,
-not up to a binary input number. Strict increase along arcs rules out cycles.
-
-`Reads` and `Checks` track polynomial-time computations on payloads that decode successfully.
-They allow noncanonical inputs: the verifier separately checks that both arguments decode.
+For a well-formed instance with a feasible schedule, record each job's window start and
+operation times. The job's `m` unit operations start at distinct integer times in a window of
+length `m`, so they fill it. The verifier sums the window ends and enumerates machines from
+each input row, not from the binary machine count, which can be large when there are no jobs.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.UnitOpenShopNoWaitPrecedenceTotalCompletion
 
 open MetaMathlibExt BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.UnitFlowShopPrecedenceMakespan
-open DecodedInputTests
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit
 
 private abbrev Input := UnitFlowShopPrecedenceMakespanInstance
-private abbrev Cert := List ℕ × List ℕ × List ℕ × List ℕ × List (List ℕ)
+private abbrev Cert := List (ℕ × List ℕ)
 
-/-- Lookup is total. A short table implicitly supplies zeros for missing entries. -/
-private def time (t : List (List ℕ)) (j k : ℕ) := (t.getD j []).getD k 0
-
-/-- Index coverage, unit jobs, precedence, running totals, windows and non-overlap. -/
-private def Valid (i : Input) (w : Cert) : Prop :=
-  let I := w.1
-  let s := fun j => w.2.1.getD j 0
-  let c := fun j => w.2.2.1.getD j 0
-  let b := fun j => w.2.2.2.1.getD j 0
-  let t := time w.2.2.2.2
+private abbrev Valid (i : Input) (w : Cert) : Prop :=
+  let jobs := List.range i.2.1.length
+  let machines := fun j => List.range (i.2.1.getD j []).length
+  let s := fun j => (w.getD j (0, [])).1
+  let t := fun j k => (w.getD j (0, [])).2.getD k 0
   0 < i.1 ∧ (∀ r ∈ i.2.1, r.length = i.1 ∧ ∀ p ∈ r, p = 1) ∧
-    (∀ a ∈ i.2.2.1, a.1 < i.2.1.length ∧ a.2 < i.2.1.length ∧ c a.1 ≤ s a.2) ∧
-    (∃ z ∈ I, z = 0) ∧
-    ∀ j ∈ I, j < i.2.1.length →
-      s j + i.1 = c j ∧
-      (∃ l ∈ I, j + 1 = l ∧ b j + c j = b l ∧ b l ≤ i.2.2.2) ∧
-      ∀ k ∈ I, k < i.1 →
-        (∃ l ∈ I, k + 1 = l) ∧ s j ≤ t j k ∧ t j k < c j ∧
-        (∀ l ∈ I, l < i.1 → t j k = t j l → k = l) ∧
-        ∀ u ∈ I, u < i.2.1.length → t j k = t u k → j = u
+    (∀ a ∈ i.2.2.1, a.1 < i.2.1.length ∧ a.2 < i.2.1.length ∧ s a.1 + i.1 ≤ s a.2) ∧
+    (jobs.map fun j => s j + i.1).sum ≤ i.2.2.2 ∧
+    ∀ j ∈ jobs, ∀ k ∈ machines j, s j ≤ t j k ∧ t j k < s j + i.1 ∧
+      (∀ l ∈ machines j, t j k = t j l → k = l) ∧
+      ∀ u ∈ jobs, t j k = t u k → j = u
 
-/-! ### Reading and testing decoded data with frame loops -/
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum
 
-/-- Decompose the check by its logical connectives and table lookups. Each bounded quantifier
-pairs the current context with the new entry; the projections recover the variables in scope. -/
-private theorem testsValid : Checks (fun q : Input × Cert => Valid q.1 q.2) := by
-  unfold Valid time
-  dsimp only
-  repeat' first
-    | apply Checks.and
-    | apply Checks.all
-    | apply Checks.any
-    | apply Checks.imp
-    | apply Decoded.Reads.ltLen
-    | apply Checks.lengthEq
-    | apply Checks.lt
-    | apply Decoded.Reads.le
-    | apply Checks.eq
-    | exact Reads.self
-    | apply Reads.fst
-    | apply Reads.snd
-    | apply Decoded.Reads.getD
-    | apply Decoded.Reads.add
-    | exact Reads.const _
-
-/-! ### Extracting a schedule -/
+private theorem testsValid : PolyRaw (fun q : Input × Cert => decide (Valid q.1 q.2)) := by
+  simp only [Valid, Bool.decide_and, List.decide_forall_mem, decide_implies, dite_eq_ite]
+  fun_prop
 
 private theorem sound {i : Input} {w : Cert} (hw : Valid i w) :
     WellFormed i ∧ UnitOpenShopNoWaitPrecedenceTotalCompletionFeasible i := by
   obtain ⟨m, P, A, K⟩ := i
-  obtain ⟨I, S, C, B, T⟩ := w
-  simp only [Valid] at hw
-  obtain ⟨hm, hP, hA, ⟨_, hz, rfl⟩, H⟩ := hw
-  let cost := fun j => C.getD j 0
-  -- The initial running total need not be zero: a larger one only tightens the budget.
-  have prefixBound (j : ℕ) (hj : j ≤ P.length) : j ∈ I ∧
-      (∑ u ∈ Finset.range j, cost u) ≤ B.getD j 0 ∧ (∑ u ∈ Finset.range j, cost u) ≤ K := by
-    induction j with
-    | zero => simp [hz]
-    | succ j ih =>
-      obtain ⟨hI, hB, -⟩ := ih (by omega)
-      obtain ⟨_, hl, rfl, he, hk⟩ := (H j hI hj).2.1
-      rw [Finset.sum_range_succ]
-      have h := (Nat.add_le_add_right hB (cost j)).trans_eq he
-      exact ⟨hl, h, h.trans hk⟩
-  have hjI (j : Fin P.length) := (prefixBound j j.isLt.le).1
-  have job (j : Fin P.length) := H j (hjI j) j.isLt
-  have hkI (j : Fin P.length) (k : ℕ) (hk : k ≤ m) : k ∈ I := by
-    induction k with
-    | zero => exact hz
-    | succ k ih =>
-      obtain ⟨_, he, rfl⟩ := ((job j).2.2 k (ih (by omega)) hk).1
-      exact he
-  have op (j : Fin P.length) (k : Fin m) := (job j).2.2 k (hkI j k k.isLt.le) k.isLt
-  have arc (u v : Fin P.length) (h : Prec A u v) : S.getD u 0 < S.getD v 0 := by
-    have e := (job u).1
-    have f := (hA (u.val, v.val) h).2.2
-    dsimp only at f
-    omega
-  have path (u v : Fin P.length) (h : Relation.TransGen (Prec A) u v) :
-      S.getD u 0 < S.getD v 0 := by
+  simp only [Valid, List.mem_range, ← List.sum_toFinset _ List.nodup_range,
+    List.toFinset_range, Finset.sum_range] at hw
+  obtain ⟨hm, hP, hA, hsum, H⟩ := hw
+  let s := fun j => (w.getD j (0, [])).1
+  have op (j : Fin P.length) (k : Fin m) := by
+    have h := H j j.isLt
+    rw [List.getD_eq_getElem _ _ j.isLt, (hP _ (List.getElem_mem j.isLt)).1] at h
+    exact h k k.isLt
+  have arc (u v : Fin P.length) (h : Prec A u v) : s u < s v :=
+    (Nat.lt_add_of_pos_right hm).trans_le (hA (u.val, v.val) h).2.2
+  have path (u v : Fin P.length) (h : Relation.TransGen (Prec A) u v) : s u < s v := by
     induction h with
     | single h => exact arc _ _ h
     | tail _ h ih => exact ih.trans (arc _ _ h)
   refine ⟨⟨hm, hP, fun a ha => ⟨(hA a ha).1, (hA a ha).2.1⟩,
-    fun j h => (lt_irrefl _ (path j j h))⟩, fun k j => time T j k, ⟨?_, ?_, ?_⟩, ?_, ?_⟩
-  · intro k j u he
-    exact Fin.ext ((op j k).2.2.2.2 u (hjI u) u.isLt he)
-  · intro j k l he
-    exact Fin.ext ((op j k).2.2.2.1 l (hkI j l l.isLt.le) l.isLt he)
+    fun j h => lt_irrefl _ (path j j h)⟩, fun k j => (w.getD j (0, [])).2.getD k 0,
+    ⟨?_, ?_, ?_⟩, fun j => ⟨s j, fun k => ⟨(op j k).1, (op j k).2.1⟩⟩, ?_⟩
+  · exact fun k j u he => Fin.ext ((op j k).2.2.2 u u.isLt he)
+  · exact fun j k l he => Fin.ext ((op j k).2.2.1 l l.isLt he)
   · intro u v h k l
-    exact (Nat.succ_le_of_lt (op u k).2.2.1).trans
-      (((hA (u.val, v.val) h).2.2).trans (op v l).2.1)
-  · intro j
-    refine ⟨S.getD j 0, fun k => ⟨(op j k).2.1, ?_⟩⟩
-    rw [(job j).1]
-    exact (op j k).2.2.1
-  · have h := (prefixBound P.length le_rfl).2.2
-    rw [← Fin.sum_univ_eq_sum_range] at h
-    exact (Finset.sum_le_sum fun j _ => Finset.sup_le fun k _ =>
-      Nat.succ_le_of_lt (op j k).2.2.1).trans h
-
-/-! ### Constructing a short certificate -/
+    exact (Nat.succ_le_of_lt (op u k).2.1).trans (((hA (u.val, v.val) h).2.2).trans (op v l).1)
+  · exact (Finset.sum_le_sum fun j _ => Finset.sup_le fun k _ =>
+      Nat.succ_le_of_lt (op j k).2.1).trans hsum
 
 /-- With no repeated time, every slot of a unit job's window is occupied. -/
 private theorem fills {m s : ℕ} {t : Fin m → ℕ} (hi : Function.Injective t)
@@ -161,67 +97,54 @@ private theorem tab {α : Type} {n : ℕ} (f : Fin n → α) (d : α) {j : ℕ} 
     (List.ofFn f).getD j d = f ⟨j, hj⟩ := by
   rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_ofFn]
 
-/-- The two list dimensions (the second only when used) and the bit size of the budget
-are bounded by the input length, allowing one extra bit for a noncanonical final field. -/
-private theorem dimensions {x : List Bool} {m K : ℕ} {P : List (List ℕ)} {A : List (ℕ × ℕ)}
-    (hx : bitDecode x = some (m, P, A, K)) (hp : UnitJobs m P) :
-    P.length ≤ x.length ∧ (Fin P.length → m ≤ x.length) ∧ K.size ≤ x.length + 1 := by
-  obtain ⟨p, r, rfl, -, hr⟩ := decoded_pair_parts hx
-  obtain ⟨q, u, rfl, hq, hu⟩ := decoded_pair_parts hr
-  obtain ⟨a, b, rfl, -, hb⟩ := decoded_pair_parts hu
-  have hn := decoded_list_length_le hq
-  have hs := sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h) hq
-  have hk := Cslib.Complexity.FramedCNF.length_normalizeNat_le b
-  rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-    BinaryNatEncoding.length_encodeNat, Option.some.inj hb] at hk
-  simp only [List.length_append, length_delimit]
-  refine ⟨by omega, fun j => ?_, by omega⟩
-  have hj := List.getElem_mem (l := P) j.isLt
-  have e : P[j.val].length ≤ (P.map List.length).sum :=
-    List.le_sum_of_mem (List.mem_map_of_mem hj)
-  rw [(hp _ hj).1] at e
-  omega
+private theorem certSize {m K : ℕ} {P : List (List ℕ)} (A : List (ℕ × ℕ))
+    (hP : ∀ r ∈ P, r.length = m) (s : Fin P.length → ℕ) (σ : Fin m → Fin P.length → ℕ)
+    (hs : ∀ j, s j ≤ K) (ht : ∀ k j, σ k j ≤ K) :
+    (bitEncode (List.ofFn fun j => (s j, List.ofFn fun k => σ k j))).length ≤
+      4 * ((bitEncode (m, P, A, K)).length + 1) ^ 2 := by
+  let L := (bitEncode (m, P, A, K)).length
+  -- Count the operations and one delimiter per row, without bounding `m` for an empty table.
+  have slots (R : List (List ℕ)) (hR : ∀ r ∈ R, r.length = m) :
+      R.length * (m + 1) ≤ (bitEncode R).length := by
+    induction R with
+    | nil => simp
+    | cons r rs ih =>
+      rw [List.forall_mem_cons] at hR
+      rw [List.length_cons, Nat.succ_mul, length_bitEncode_cons]
+      have := ih hR.2
+      have := length_le_length_bitEncode r
+      omega
+  have hL : P.length * (m + 1) ≤ L := by
+    refine (slots P hP).trans ?_
+    simp only [L, length_bitEncode_prod]
+    omega
+  have hsize {v : ℕ} (hv : v ≤ K) : (bitEncode v).length ≤ L := by
+    simp only [L, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    have := Nat.size_le_size hv
+    omega
+  refine (length_bitEncode_list_le (m := (m + 1) * (2 * L + 1)) ?_).trans ?_
+  · intro r hr
+    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
+    rw [length_bitEncode_prod, Nat.succ_mul m, Nat.add_comm (m * _)]
+    refine Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left 2 (hsize (hs j))) 1) ?_
+    refine (length_bitEncode_list_le (m := L) ?_).trans_eq (by simp)
+    intro v hv
+    obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hv
+    exact hsize (ht k j)
+  · rw [List.length_ofFn]
+    calc
+      _ ≤ P.length * (m + 1) * (4 * L + 3) := by ring_nf; omega
+      _ ≤ L * (4 * L + 3) := Nat.mul_le_mul_right _ hL
+      _ ≤ 4 * (L + 1) ^ 2 := by ring_nf; omega
 
-private theorem certSize {L m n K : ℕ} (hn : n ≤ L) (hm : Fin n → m ≤ L)
-    (hk : K.size ≤ L + 1) (s c : Fin n → ℕ) (b : Fin (n + 1) → ℕ) (t : Fin n → Fin m → ℕ)
-    (hs : ∀ j, s j ≤ K) (hc : ∀ j, c j ≤ K) (hb : ∀ j, b j ≤ K) (ht : ∀ j k, t j k ≤ K) :
-    (bitEncode (List.range (L + 1), List.ofFn s, List.ofFn c, List.ofFn b,
-      List.ofFn fun j => List.ofFn (t j))).length ≤ 40 * (L + 1) ^ 3 := by
-  let d := (L + 1) * (2 * (L + 1) + 1)
-  have row {p : ℕ} (f : Fin p → ℕ) (hp : p ≤ L + 1) (hf : ∀ j, f j ≤ K) :
-      (bitEncode (List.ofFn f)).length ≤ d := by
-    refine (list_nat_encode_length_le _ (L + 1) ?_).trans (Nat.mul_le_mul_right _ ?_)
-    · intro v hv
-      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hv
-      exact (Nat.size_le_size (hf j)).trans hk
-    · simpa using hp
-  have hT := length_bitEncode_list_le (l := List.ofFn fun j => List.ofFn (t j)) (m := d)
-    fun r hr => by
-      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
-      exact row (t j) (Nat.le_succ_of_le (hm j)) (ht j)
-  rw [List.length_ofFn] at hT
-  have hI := bounded_nat_list_encode_length_le (List.range (L + 1)) (L + 1)
-    (by simp) fun _ h => List.mem_range.mp h
-  have hS := row s (by omega) hs
-  have hC := row c (by omega) hc
-  have hB := row b (by omega) hb
-  have hM := hT.trans (Nat.mul_le_mul_right _ (show n ≤ L + 1 by omega))
-  simp only [length_bitEncode_prod]
-  calc
-    _ ≤ 4 * (2 * d + 1) + (L + 1) * (2 * d + 1) := by change _ ≤ d at hI; omega
-    _ ≤ 40 * (L + 1) ^ 3 := by unfold d; ring_nf; omega
-
-private theorem complete {x : List Bool} {i : Input} (hx : bitDecode x = some i) (hw : WellFormed i)
+private theorem complete {i : Input} (hw : WellFormed i)
     (hf : UnitOpenShopNoWaitPrecedenceTotalCompletionFeasible i) :
-    ∃ w : Cert, (bitEncode w).length ≤ 40 * (x.length + 1) ^ 3 ∧ Valid i w := by
+    ∃ w : Cert, Valid i w ∧ (bitEncode w).length ≤ 4 * ((bitEncode i).length + 1) ^ 2 := by
   obtain ⟨m, P, A, K⟩ := i
   obtain ⟨hm, hP, hA, -⟩ := hw
-  obtain ⟨hn, hmL, hk⟩ := dimensions hx hP
   obtain ⟨σ, ⟨hmach, hjob, hprec⟩, hwin, hsum⟩ := hf
   choose s hs using hwin
   let c (j : Fin P.length) := s j + m
-  have first (j : Fin P.length) : ∃ k, σ k j = s j :=
-    fills (hjob j) (hs j) (s j) le_rfl (by omega)
   have last (j : Fin P.length) : ∃ k, σ k j + 1 = c j := by
     obtain ⟨k, h⟩ := fills (hjob j) (hs j) (s j + m - 1) (by omega) (by omega)
     exact ⟨k, by unfold c; omega⟩
@@ -231,66 +154,59 @@ private theorem complete {x : List Bool} {i : Input} (hx : bitDecode x = some i)
     obtain ⟨k, he⟩ := last j
     rw [← he]
     exact Finset.le_sup (f := fun k => σ k j + 1) (Finset.mem_univ k)
-  have hc (j : Fin P.length) : c j ≤ K :=
-    (Finset.single_le_sum (f := c) (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)).trans total
-  let cost := fun j => (List.ofFn c).getD j 0
-  let b (l : Fin (P.length + 1)) := ∑ j ∈ Finset.range l.val, cost j
-  have hb (l : Fin (P.length + 1)) : b l ≤ K := by
-    refine (Finset.sum_le_sum_of_subset (f := cost) (Finset.range_mono
-      (show l.val ≤ P.length by omega))).trans ?_
-    rw [← Fin.sum_univ_eq_sum_range]
-    exact (Finset.sum_le_sum fun j _ => (tab c 0 j.isLt).le).trans total
-  refine ⟨(List.range (x.length + 1), List.ofFn s, List.ofFn c, List.ofFn b,
-    List.ofFn fun j => List.ofFn fun k => σ k j),
-    certSize hn hmL hk s c b (fun j k => σ k j) (fun j => (Nat.le_add_right _ _).trans (hc j))
-      hc hb (fun j k => (hs j k).2.le.trans (hc j)), ?_⟩
-  simp only [Valid, time, List.mem_range]
-  refine ⟨hm, hP, ?_, ⟨0, by omega, rfl⟩, ?_⟩
-  · intro a ha
-    obtain ⟨hu, hv⟩ := hA _ ha
-    refine ⟨hu, hv, ?_⟩
-    rw [tab c 0 hu, tab s 0 hv]
-    obtain ⟨k, he⟩ := last ⟨a.1, hu⟩
-    obtain ⟨l, hf⟩ := first ⟨a.2, hv⟩
-    rw [← he, ← hf]
-    exact hprec ⟨a.1, hu⟩ ⟨a.2, hv⟩ ha k l
-  intro j _ hj
-  rw [tab s 0 hj, tab c 0 hj, tab _ [] hj]
-  refine ⟨rfl, ⟨j + 1, by omega, rfl, ?_, ?_⟩, ?_⟩
-  · rw [tab b 0 (by omega : j < P.length + 1), tab b 0 (by omega : j + 1 < P.length + 1)]
-    simp only [b, Finset.sum_range_succ, cost, tab c 0 hj]
-  · rw [tab b 0 (by omega : j + 1 < P.length + 1)]
-    exact hb _
-  intro k _ hkm
-  have hml := hmL ⟨j, hj⟩
-  rw [tab _ 0 hkm]
-  refine ⟨⟨k + 1, by omega, rfl⟩, (hs _ _).1, (hs _ _).2, ?_, ?_⟩
-  · intro l _ hl
-    rw [tab _ 0 hl]
-    exact fun he => congrArg Fin.val (hjob _ he)
-  · intro u _ hu
-    rw [tab _ [] hu, tab _ 0 hkm]
-    exact fun he => congrArg Fin.val (hmach _ he)
+  let row := fun j => (s j, List.ofFn fun k => σ k j)
+  refine ⟨List.ofFn row, ?_, ?_⟩
+  · simp only [Valid, List.mem_range, ← List.sum_toFinset _ List.nodup_range,
+      List.toFinset_range, Finset.sum_range]
+    refine ⟨hm, hP, ?_, ?_, ?_⟩
+    · intro a ha
+      obtain ⟨hu, hv⟩ := hA _ ha
+      refine ⟨hu, hv, ?_⟩
+      rw [tab row _ hu, tab row _ hv]
+      obtain ⟨k, he⟩ := last ⟨a.1, hu⟩
+      obtain ⟨l, hl⟩ := fills (hjob ⟨a.2, hv⟩) (hs _) (s _) le_rfl (by omega)
+      change c ⟨a.1, hu⟩ ≤ s ⟨a.2, hv⟩
+      rw [← he, ← hl]
+      exact hprec ⟨a.1, hu⟩ ⟨a.2, hv⟩ ha k l
+    · refine (Finset.sum_le_sum fun j _ => ?_).trans total
+      rw [tab row _ j.isLt]
+    · intro j hj
+      rw [List.getD_eq_getElem _ _ hj, (hP _ (List.getElem_mem hj)).1, tab row _ hj]
+      intro k hk
+      simp only [row, tab _ _ hk]
+      refine ⟨(hs _ _).1, (hs _ _).2, ?_, ?_⟩
+      · intro l hl
+        rw [tab _ _ hl]
+        exact fun he => congrArg Fin.val (hjob _ he)
+      · intro u hu
+        rw [tab _ _ hu, tab _ _ hk]
+        exact fun he => congrArg Fin.val (hmach _ he)
+  · have hc (j : Fin P.length) : c j ≤ K :=
+      (Finset.single_le_sum (f := c) (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)).trans total
+    exact certSize A (fun r hr => (hP r hr).1) s σ (fun j => (Nat.le_add_right _ _).trans (hc j))
+      (fun k j => (hs j k).2.le.trans (hc j))
 
 /-- **NO-WAIT OPEN SHOP O|p_ij=1;prec;no-wait|ΣC_i belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem unitOpenShopNoWaitPrecedenceTotalCompletion_mem_NP :
     unitOpenShopNoWaitPrecedenceTotalCompletionDec ∈ Cslib.Complexity.NP := by
-  classical
+  have cn := polyCanonical_nat
+  have cl := polyCanonical_list cn
+  have ci : PolyCanonical Input := polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list cl)
+    (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn cn)) cn))
   have hn := polyDecodable_nat
   have hl := polyDecodable_list hn
-  have hm := polyDecodable_list hl
-  have hi : PolyDecodable Input := polyDecodable_prod hn (polyDecodable_prod hm
+  have hi : PolyDecodable Input := polyDecodable_prod hn (polyDecodable_prod (polyDecodable_list hl)
     (polyDecodable_prod (polyDecodable_list (polyDecodable_prod hn hn)) hn))
-  have hc : PolyDecodable Cert := polyDecodable_prod hl (polyDecodable_prod hl
-    (polyDecodable_prod hl (polyDecodable_prod hl hm)))
-  refine mem_NP_of_checks
-    (good := fun i => WellFormed i ∧ UnitOpenShopNoWaitPrecedenceTotalCompletionFeasible i)
-    (check := Valid) hi hc (Polynomial.C 40 * (Polynomial.X + 1) ^ 3)
-    (fun x => ?_) testsValid (fun _ _ h => sound h) (fun x i hx hg => ?_)
+  refine mem_NP_of_polyRaw
+    (P := fun i => WellFormed i ∧ UnitOpenShopNoWaitPrecedenceTotalCompletionFeasible i)
+    ci hi (polyCanonical_list (polyCanonical_prod cn cl))
+    (polyDecodable_list (polyDecodable_prod hn hl)) (fun x => ?_) testsValid
+    (fun _ _ h => sound (of_decide_eq_true h)) (Polynomial.C 4 * (Polynomial.X + 1) ^ 2) ?_
   · cases hx : bitDecode (α := Input) x <;>
       simp [unitOpenShopNoWaitPrecedenceTotalCompletionDec, hx]
-  · obtain ⟨c, hlen, hc⟩ := complete hx hg.1 hg.2
-    exact ⟨c, hc, by simpa using hlen⟩
+  · intro i hg
+    obtain ⟨w, hv, hlen⟩ := complete hg.1 hg.2
+    exact ⟨w, decide_eq_true hv, by simpa using hlen⟩
 
 end MetaMathlibExt.Complexity.NPComplete.UnitOpenShopNoWaitPrecedenceTotalCompletion
