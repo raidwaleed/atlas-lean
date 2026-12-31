@@ -22,6 +22,7 @@ Mathematics Subject Classification (MSC2020): 60H07.
 - [Smooth entries of the inverse Malliavin covariance](smooth-entries-of-the-inverse-malliavin-covariance.md)
 - [Smoothness of the divergence by even moments](smoothness-of-the-divergence-by-even-moments.md)
 - [Schwartz density of a nondegenerate Wiener functional](malliavin-schwartz-density.md)
+- [The characteristic function of a nondegenerate Wiener functional is a Schwartz function](characteristic-function-of-a-nondegenerate-wiener-functional.md)
 - [Hörmander's condition and Malliavin nondegeneracy for Stratonovich SDEs](hormander-condition-for-stratonovich-sdes.md)
 - [A small path estimate for Itô processes with Hölder coefficients](a-small-path-estimate-for-ito-processes-with-holder-coefficients.md)
 - [Propagating smallness through a finite bracket family](propagating-smallness-through-a-finite-bracket-family.md)

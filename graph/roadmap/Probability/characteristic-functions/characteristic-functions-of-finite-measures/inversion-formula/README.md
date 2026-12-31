@@ -15,6 +15,7 @@ for the point mass at $0$, $\varphi \equiv 1$, and with $a = -1$, $b = 1$ the in
 
 - [Inversion formula for characteristic functions](levy-inversion-formula.md)
 - [Characteristic functions determine finite measures](char-fun-determines-finite-measures.md)
+- [A finite measure with integrable characteristic function has a continuous density](density-from-an-integrable-characteristic-function.md)
 
 ## Background
 

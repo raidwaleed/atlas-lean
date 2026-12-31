@@ -24,15 +24,13 @@ for every pair of multi-indices $\alpha,\beta$ of $n$ nonnegative integers, incl
 
 ## Proof depends on
 
-- [Iterated integration by parts for a nondegenerate Wiener functional](iterated-malliavin-integration-by-parts.md)
-- [Characteristic function of a measure](../../../characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md)
-- [Fourier transform on the Schwartz space](../../../../Analysis/harmonic-analysis/fourier-transform/fourier-transform-clm.md)
-- [Fourier inversion formula](../../../../Analysis/harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
+- [The characteristic function of a nondegenerate Wiener functional is a Schwartz function](characteristic-function-of-a-nondegenerate-wiener-functional.md): $\varphi_F\in\mathcal S(\mathbb R^n)$, in particular integrable.
+- [A finite measure with integrable characteristic function has a continuous density](../../../characteristic-functions/characteristic-functions-of-finite-measures/inversion-formula/density-from-an-integrable-characteristic-function.md): the law of $F$ has the nonnegative continuous density $p_F(y)=(2\pi)^{-n}\int e^{-i\langle\xi,y\rangle}\varphi_F(\xi)\,d\xi$.
+- [Fourier transform on the Schwartz space](../../../../Analysis/harmonic-analysis/fourier-transform/fourier-transform-clm.md): with $\mathcal Fg(w)=\int e^{-2\pi i\langle v,w\rangle}g(v)\,dv$, $p_F(y)=(2\pi)^{-n}\mathcal F\varphi_F(y/2\pi)$, and $\mathcal F\varphi_F$ is a Schwartz function; composing with the linear map $y\mapsto y/2\pi$ and multiplying by a constant keep the Schwartz space, as they rescale each seminorm by a constant (plain text for the rescaling): with $q(y)=g(y/2\pi)$, $y^\alpha\partial^\beta q(y)=(2\pi)^{|\alpha|-|\beta|}\,w^\alpha(\partial^\beta g)(w)$ at $w=y/2\pi$.
 
 ## Expansion
 
-- Schwartz regularity of the characteristic function of $F$.
-- Fourier inversion for finite measures with integrable characteristic functions.
+- Formalize the statement.
 
 ## Sources
 
