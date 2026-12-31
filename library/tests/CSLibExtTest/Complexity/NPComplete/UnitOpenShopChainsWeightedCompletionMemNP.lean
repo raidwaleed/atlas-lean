@@ -24,30 +24,34 @@ example : unitOpenShopChainsWeightedCompletionDec ∈ Cslib.Complexity.NP :=
   unitOpenShopChainsWeightedCompletion_mem_NP
 
 private def accepts (i : TwoProcessorUnitFlowShopChainsTardinessInstance)
-    (js a b r : List ℕ) := verify (bitEncode i, bitEncode (js, a, b, r))
+    (s : List (ℕ × ℕ)) := check (i, s)
 
-example : accepts ([], [], 0) [] [] [] [0] = true := by decide
+example : accepts ([], [], 0) [] = true := by decide
 
 -- Opposite machine orders, with the same completion time for both jobs.
-example : accepts ([3, 2], [], 10) [0, 1] [0, 1] [1, 0] [0, 6, 10] = true := by decide
-example : accepts ([3, 2], [], 9) [0, 1] [0, 1] [1, 0] [0, 6, 10] = false := by decide
-example : accepts ([3, 2], [], 9) [0, 1] [0, 1] [1, 0] [0, 6, 9] = false := by decide
-example : accepts ([3, 2], [], 9) [0] [0, 1] [1, 0] [0, 6] = false := by decide
+example : accepts ([3, 2], [], 10) [(0, 1), (1, 0)] = true := by decide
+example : accepts ([3, 2], [], 9) [(0, 1), (1, 0)] = false := by decide
 
--- Repeating the same arc preserves the relation. Sharing only a tail does not form chains.
-example : accepts ([0, 1], [(0, 1), (0, 1)], 4) [0, 1] [1, 2] [0, 3] [0, 0, 4] = true := by
-  decide +kernel
-example : accepts ([0, 0, 0], [(0, 1), (0, 2)], 0) [0, 1, 2] [0, 2, 3] [1, 3, 2]
-    [0, 0, 0, 0] = false := by decide +kernel
+-- A job without listed start times starts both operations at `0`.
+example : accepts ([3, 2], [], 10) [(0, 1)] = false := by decide
+
+-- Repeating the same arc preserves the relation. Sharing only a tail or only a head does not form
+-- chains.
+example : accepts ([0, 1], [(0, 1), (0, 1)], 4) [(1, 0), (2, 3)] = true := by decide
+example : accepts ([0, 0, 0], [(0, 1), (0, 2)], 0) [(0, 1), (2, 3), (3, 2)] = false := by decide
+example : accepts ([0, 0, 0], [(0, 2), (1, 2)], 0) [(0, 1), (1, 0), (2, 3)] = false := by decide
+
+-- An arc naming a missing job.
+example : accepts ([0], [(0, 1)], 0) [(0, 1), (2, 3)] = false := by decide
 
 -- A precedence violation, a machine collision and concurrent operations of one job.
-example : accepts ([0, 0], [(0, 1)], 0) [0, 1] [0, 1] [1, 0] [0, 0, 0] = false := by decide
-example : accepts ([0, 0], [], 0) [0, 1] [0, 0] [1, 2] [0, 0, 0] = false := by decide
-example : accepts ([0], [], 0) [0] [0] [0] [0, 0] = false := by decide
+example : accepts ([0, 0], [(0, 1)], 0) [(0, 1), (1, 0)] = false := by decide
+example : accepts ([0, 0], [], 0) [(0, 1), (0, 2)] = false := by decide
+example : accepts ([0], [], 0) [(0, 0)] = false := by decide
 
 -- Noncanonical binary weight two, followed by empty arcs and bound four.
-example : verify (delimit (delimit [false]) ++ (delimit [] ++ bitEncode (4 : ℕ)),
-    bitEncode (([0], [0], [1], [0, 4]) : List ℕ × List ℕ × List ℕ × List ℕ)) = true := by decide
-example : verify ([true], []) = false := by decide
+example : (bitDecode (delimit (delimit [false]) ++ (delimit [] ++ bitEncode (4 : ℕ)))).map
+    (accepts · [(0, 1)]) = some true := by decide
+example : (bitDecode [true]).map (accepts · []) = none := by decide
 
 end CSLibExtTest.Complexity.NPComplete.UnitOpenShopChainsWeightedCompletionMemNP
