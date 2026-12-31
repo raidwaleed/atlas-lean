@@ -1,6 +1,6 @@
 # Low-degree extensions with individual degree |H| - 1
 
-Let $\mathbb{F}$ be a field, $H \subseteq \mathbb{F}$ a finite set and $m \ge 1$. For every function $f : H^m \to \mathbb{F}$, the low-degree extension
+Let $\mathbb{F}$ be a field, $H \subseteq \mathbb{F}$ a nonempty finite set and $m \ge 1$. For every function $f : H^m \to \mathbb{F}$, the low-degree extension
 
 $$\hat f(x) = \sum_{u \in H^m} f(u) \prod_{i=1}^{m} L_{u_i}(x_i), \qquad L_a(y) = \prod_{b \in H,\ b \ne a} \frac{y - b}{a - b},$$
 
