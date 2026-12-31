@@ -33,7 +33,7 @@ Use the operator norm induced by the vector maximum norm in each dimension. The 
 
 ## Related results
 
-- [Matrix mortality reduces to two generators](../matrix-mortality-and-freeness/mortality-reduces-to-two-generators.md) uses an extra factor of two in its block row. This factor is absent here.
+- [Matrix mortality reduces to two generators](../matrix-mortality-and-freeness/a-zero-word-criterion-with-two-distinct-integral-generators.md) uses an extra factor of two in its block row. This factor is absent here.
 
 ## Sources
 
