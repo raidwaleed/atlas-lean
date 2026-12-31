@@ -16,6 +16,7 @@ Statistical inference, outlier-robust filtrations, and multidimensional persiste
 - [Uniform error of subsample tails against the support](subsample-tail-against-the-support.md)
 - [Subsampling radius for support diagrams](subsampling-radius-for-support-diagrams.md)
 - [Smoothed density and its bootstrap quantile](smoothed-density-and-bootstrap-quantile.md)
+- [Strict exceedance of a data-dependent quantile](strict-exceedance-of-a-data-dependent-quantile.md)
 - [Bootstrap radius for smoothed density diagrams](bootstrap-radius-for-smoothed-density-diagrams.md)
 - [Uniform inverse and first variation for trimmed squared distances](uniform-inverse-and-first-variation-for-trimmed-squared-distances.md)
 - [Bootstrap process limit for squared distance to a measure](bootstrap-process-limit-for-squared-distance-to-a-measure.md)
