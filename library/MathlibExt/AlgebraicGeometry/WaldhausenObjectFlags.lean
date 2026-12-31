@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.WaldhausenFlagContraction
+import MathlibExt.CategoryTheory.Limits.Shapes.BiproductFunctor
 
 /-!
 # The simplicial set of exact flags, and flags over the vertices of a flag
@@ -25,7 +26,7 @@ set_option backward.isDefEq.respectTransparency false
 
 namespace MathlibExt.AlgebraicGeometry.WaldhausenExactFlags
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.FunctorMix Opposite Simplicial
+open CategoryTheory CategoryTheory.Limits Opposite Simplicial
 open MathlibExt.ArtinRees SSet.OrdinalSum MonoidalCategory CartesianMonoidalCategory
 
 universe u v
@@ -158,19 +159,22 @@ section Sum
 
 variable {𝓙 : Type*} [Category 𝓙]
 
-/-- The pointwise direct sum of two diagrams. -/
-@[simps] private def sumFunctor (A B : 𝓙 ⥤ C) : 𝓙 ⥤ C where
-  obj j := A.obj j ⊞ B.obj j
-  map f := biprod.map (A.map f) (B.map f)
-  map_id j := by ext <;> simp
-  map_comp f g := by ext <;> simp
+open scoped Classical in
+/-- The pointwise direct sum of two diagrams `A` and `B`, except that its object at `j` is `A.obj j`
+where `B.obj j` is a zero object. -/
+private def strictSum (A B : 𝓙 ⥤ C) : 𝓙 ⥤ C :=
+  (A.prod' B ⋙ biprodFunctor C).copyObj
+    (fun j => if IsZero (B.obj j) then A.obj j else A.obj j ⊞ B.obj j) fun j =>
+      if h : IsZero (B.obj j) then (isoBiprodZero h).symm ≪≫ eqToIso (ite_eq_left h).symm
+      else eqToIso (ite_eq_right h).symm
 
-/-- The first projection of a pointwise direct sum. -/
-@[simps] private def sumFst (A B : 𝓙 ⥤ C) : sumFunctor A B ⟶ A where
-  app j := biprod.fst
+/-- If every object of the diagram `B` is a zero object, then `strictSum A B` is `A`. -/
+private lemma strictSum_eq (A B : 𝓙 ⥤ C) (hB : ∀ j, IsZero (B.obj j)) : strictSum A B = A :=
+  CategoryTheory.Functor.ext (fun j => ite_eq_left (hB j)) fun i j f => by
+    simp [strictSum, Functor.copyObj, hB]
 
-/-- The second projection of a pointwise direct sum. -/
-@[simps] private def sumSnd (A B : 𝓙 ⥤ C) : sumFunctor A B ⟶ B where
+/-- The projection from the pointwise direct sum of two diagrams to the second one. -/
+private def sumSnd (A B : 𝓙 ⥤ C) : A.prod' B ⋙ biprodFunctor C ⟶ B where
   app j := biprod.snd
 
 private lemma shortExact_biprod {S T : ShortComplex C} (hS : S.ShortExact) (hT : T.ShortExact)
@@ -188,7 +192,7 @@ private lemma shortExact_biprod {S T : ShortComplex C} (hS : S.ShortExact) (hT :
 
 private lemma isSFlag_sum (hb : ∀ {X Y : C}, P X → P Y → P (X ⊞ Y)) {k : ℕ}
     {A B : Arrow (Fin (k + 1)) ⥤ C} (hA : IsSFlag P k A) (hB : IsSFlag P k B) :
-    IsSFlag P k (sumFunctor A B) := by
+    IsSFlag P k (A.prod' B ⋙ biprodFunctor C) := by
   refine ⟨fun a => hb (hA.1 a) (hB.1 a), fun i => ?_, fun i j l h h' => ?_⟩
   · exact (biprod_isZero_iff _ _).mpr ⟨hA.2.1 i, hB.2.1 i⟩
   · obtain ⟨w, hw⟩ := hA.2.2 i j l h h'
@@ -203,28 +207,11 @@ lemma killed_iso (hiso : ∀ {X Y : C}, (X ≅ Y) → P X → P Y) {X Y : C} (e 
     (h : killed P F X) : killed P F Y :=
   h.imp (fun h => h.of_iso e.symm) fun h => ⟨hiso e h.1, h.2.of_iso (F.mapIso e).symm⟩
 
-private lemma isZero_map_biprod {X Y : C} (hX : IsZero (F.obj X)) (hY : IsZero (F.obj Y)) :
-    IsZero (F.obj (X ⊞ Y)) := by
-  rw [IsZero.iff_id_eq_zero, ← F.map_id, ← biprod.total, F.map_add, F.map_comp, F.map_comp,
-    hX.eq_of_src (F.map biprod.inl) 0, hY.eq_of_src (F.map biprod.inr) 0, comp_zero, comp_zero,
-    add_zero]
-
-include hz in
-private lemma killed_biprod (hb : ∀ {X Y : C}, P X → P Y → P (X ⊞ Y)) {X Y : C} (hX : killed P F X)
-    (hY : killed P F Y) : killed P F (X ⊞ Y) :=
-  .inr ⟨hb (killed_le hz X hX) (killed_le hz Y hY), isZero_map_biprod
-    (hX.elim (fun h => F.map_isZero h) And.right) (hY.elim (fun h => F.map_isZero h) And.right)⟩
-
 private lemma isIso_map_snd {X Y : C} (hX : IsZero (F.obj X)) :
     IsIso (F.map (biprod.snd : X ⊞ Y ⟶ Y)) := by
   refine ⟨F.map biprod.inr, ?_, by rw [← F.map_comp, biprod.inr_snd, F.map_id]⟩
   rw [← F.map_comp, ← F.map_id, ← biprod.total, F.map_add, F.map_comp biprod.fst,
     hX.eq_of_tgt (F.map biprod.fst) 0, zero_comp, zero_add]
-
-omit [F.Additive] in
-private lemma isIso_biprod_fst {X Y : C} (hY : IsZero Y) : IsIso (biprod.fst : X ⊞ Y ⟶ X) := by
-  refine ⟨biprod.inl, ?_, biprod.inl_fst⟩
-  rw [← biprod.total, hY.eq_of_tgt (biprod.snd : X ⊞ Y ⟶ Y) 0, zero_comp, add_zero]
 
 end Sum
 
@@ -233,83 +220,48 @@ section First
 variable (hiso : ∀ {X Y : C}, (X ≅ Y) → P X → P Y) (hb : ∀ {X Y : C}, P X → P Y → P (X ⊞ Y))
   (B : SLevel P 1)
 
-omit [Abelian D] [F.Additive] in
-private lemma isSFlag_restriction_const (c : Fin 2) (k : ℕ) :
-    IsSFlag (killed P F) k (restriction (OrderHom.const _ c) B.obj) :=
-  ⟨fun _ => .inl (B.property.2.1 c),
-    (restriction_isSFlag P (OrderHom.const _ c) B.obj B.property).2⟩
-
-/-- Adding the zero object of a flag at a vertex. -/
-private def addVertex (c : Fin 2) : flagObjects (killed P F) ⟶ flagObjects (killed P F) where
-  app k := ↾fun (A : SLevel (killed P F) k.unop.len) =>
-    ⟨sumFunctor A.obj (restriction (OrderHom.const _ c) B.obj),
-      isSFlag_sum (killed_biprod hz hb) A.property (isSFlag_restriction_const B c _)⟩
-  naturality _ _ _ := rfl
-
-/-- The homotopy between adding a zero object and the identity. -/
-private def addVertexHomotopy (c : Fin 2) :
-    flagObjects (killed P F) ⊗ Δ[1] ⟶ flagObjects (killed P F) where
-  app k := ↾fun (x : SLevel (killed P F) k.unop.len × (Δ[1] : SSet).obj k) =>
-    ⟨mix (sumFst x.1.obj (restriction (OrderHom.const _ c) B.obj))
-      (fun a => (SSet.stdSimplex.objEquiv x.2).toOrderHom a.right)
-      (fun f => (SSet.stdSimplex.objEquiv x.2).toOrderHom.monotone (leOfHom f.right)), by
-      have := isIso_fromSource (sumFst x.1.obj (restriction (OrderHom.const _ c) B.obj))
-        (fun a => (SSet.stdSimplex.objEquiv x.2).toOrderHom a.right)
-        (fun f => (SSet.stdSimplex.objEquiv x.2).toOrderHom.monotone (leOfHom f.right))
-        fun a _ => isIso_biprod_fst (B.property.2.1 c)
-      exact (isSFlag_sum (killed_biprod hz hb) x.1.property
-        (isSFlag_restriction_const B c _)).of_iso
-        (killed_iso hiso) (asIso (fromSource _ _ _))⟩
-  naturality _ _ _ := rfl
-
-include hiso in
-private lemma realizationEquiv_addVertex (c : Fin 2) :
-    SSet.RealizationEquiv (addVertex (F := F) hz hb B c) := by
-  have h0 : SSet.ι₀ ≫ addVertexHomotopy (F := F) hz hiso hb B c = addVertex hz hb B c := rfl
-  have h1 : SSet.ι₁ ≫ addVertexHomotopy (F := F) hz hiso hb B c = 𝟙 _ := rfl
-  rw [← h0, SSet.RealizationEquiv.end_iff, h1]
-  exact .of_isIso _
-
 variable {W : SLevel Q 1} (β : B.obj ⋙ F ≅ W.obj)
 
-/-- Adding the restrictions of a flag over `W` to the flags of killed objects. -/
+/-- Let `P` hold for zero objects and be stable under isomorphisms and binary direct sums, let `W`
+be an exact flag with one step, let `F` be additive, and let `B` be an exact flag with objects in
+`P` whose image under `F` is isomorphic to `W` by `β`. This map sends an exact flag of objects
+killed by `F` and a monotone sequence of vertices of `W` to the flag over `W` given by the
+`strictSum` of the flag and the restriction of `B` to these vertices. -/
 private def addFlag : flagObjects (killed P F) ⊗ Δ[1] ⟶ flagParts P F W where
   app k := ↾fun (x : SLevel (killed P F) k.unop.len × (Δ[1] : SSet).obj k) =>
-    { vertex := (SSet.stdSimplex.objEquiv x.2).toOrderHom
-      flag := ⟨sumFunctor x.1.obj (restriction (SSet.stdSimplex.objEquiv x.2).toOrderHom B.obj),
-        isSFlag_sum hb ⟨fun a => killed_le hz _ (x.1.property.1 a), x.1.property.2⟩
-          (restriction_isSFlag P _ B.obj B.property)⟩
+    let v := (SSet.stdSimplex.objEquiv x.2).toOrderHom
+    let e := Functor.isoCopyObj (x.1.obj.prod' (restriction v B.obj) ⋙ biprodFunctor C) _ _
+    let p := Functor.whiskerRight (sumSnd x.1.obj (restriction v B.obj)) F
+    { vertex := v
+      flag := ⟨strictSum x.1.obj (restriction v B.obj),
+        (isSFlag_sum hb ⟨fun a => killed_le hz _ (x.1.property.1 a), x.1.property.2⟩
+          (restriction_isSFlag P _ B.obj B.property)).of_iso hiso e⟩
       iso :=
-        have h1 (a) : IsIso ((Functor.whiskerRight (sumSnd x.1.obj
-            (restriction (SSet.stdSimplex.objEquiv x.2).toOrderHom B.obj)) F).app a) :=
-          isIso_map_snd (isZero_killedFlag x.1 a)
-        have := NatIso.isIso_of_isIso_app (Functor.whiskerRight (sumSnd x.1.obj
-            (restriction (SSet.stdSimplex.objEquiv x.2).toOrderHom B.obj)) F)
-        asIso (Functor.whiskerRight (sumSnd x.1.obj
-            (restriction (SSet.stdSimplex.objEquiv x.2).toOrderHom B.obj)) F) ≪≫
-          Functor.isoWhiskerLeft
-            (orderFunctor (SSet.stdSimplex.objEquiv x.2).toOrderHom).mapArrow β }
+        have h1 (a) : IsIso (p.app a) := isIso_map_snd (isZero_killedFlag x.1 a)
+        have := NatIso.isIso_of_isIso_app p
+        Functor.isoWhiskerRight e.symm F ≪≫ asIso p ≪≫
+          Functor.isoWhiskerLeft (orderFunctor v).mapArrow β }
   naturality k l θ := by
     refine ConcreteCategory.hom_ext _ _ fun x => ?_
     refine FlagPart.mk_ext _ (𝟙 _) (fun _ => rfl) (fun _ => rfl) fun a => ?_
     exact (congrArg (· ≫ _) (F.map_id _)).trans (Category.id_comp _)
 
-private lemma ends_addFlag (c : Fin 2) : ![SSet.ι₀, SSet.ι₁] c ≫ addFlag (F := F) hz hb B β =
-    addVertex hz hb B c ≫ vertexInc W hz c := by
+/-- Let `P` hold for zero objects and be stable under isomorphisms and binary direct sums, let `W`
+be an exact flag with one step, let `F` be additive, and let `B` be an exact flag with objects in
+`P` whose image under `F` is isomorphic to `W` by `β`. At the end `c` of the interval, the map
+`addFlag` is the inclusion `vertexInc` at the vertex `c` of `W`. -/
+private lemma ends_addFlag (c : Fin 2) :
+    ![SSet.ι₀, SSet.ι₁] c ≫ addFlag (F := F) hz hiso hb B β = vertexInc W hz c := by
   rw [SSet.ends_eq]
   refine NatTrans.ext (funext fun k => ConcreteCategory.hom_ext _ _ fun A => ?_)
-  exact FlagPart.eq_of_isZero rfl rfl (isZero_restriction_const c)
+  exact FlagPart.eq_of_isZero rfl (ObjectProperty.FullSubcategory.ext
+    (strictSum_eq _ _ fun _ => B.property.2.1 c)) (isZero_restriction_const c)
 
 include hiso hb β in
 private lemma realizationEquiv_vertexInc_first_iff :
     SSet.RealizationEquiv (vertexInc (F := F) W hz 0) ↔
       SSet.RealizationEquiv (vertexInc (F := F) W hz 1) := by
-  have h (c : Fin 2) : SSet.RealizationEquiv (vertexInc (F := F) W hz c) ↔
-      SSet.RealizationEquiv (![SSet.ι₀, SSet.ι₁] c ≫ addFlag (F := F) hz hb B β) := by
-    rw [ends_addFlag]
-    have h1 := realizationEquiv_addVertex (F := F) hz hiso hb B c
-    exact ⟨h1.comp, h1.of_comp_left⟩
-  rw [h 0, h 1]
+  rw [← ends_addFlag hz hiso hb B β 0, ← ends_addFlag hz hiso hb B β 1]
   exact SSet.RealizationEquiv.end_iff _
 
 end First
