@@ -14,7 +14,6 @@ public import MathlibExt.InformationTheory.HammingBall
 public import Mathlib.Algebra.BigOperators.Expect
 import MathlibExt.Probability.HoeffdingBounded
 import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.GroupTheory.Coset.Basic
 import Mathlib.Tactic
 
 /-!
@@ -68,28 +67,21 @@ calculation here. -/
 theorem collision_fraction (h : ℕ) {e f : Fin n → ZMod 2} (hne : e ≠ f) :
     ((univ.filter (fun H : Matrix (Fin h) (Fin n) (ZMod 2) ↦ syndrome H e = syndrome H f)).card :
       ℝ) / Fintype.card (Matrix (Fin h) (Fin n) (ZMod 2)) = 1 / (2 : ℝ) ^ h := by
-  classical
-  let L : Mat h n →+ W h := { toFun := fun H ↦ H *ᵥ (e - f), map_zero' := zero_mulVec _,
-                                map_add' := fun H G ↦ add_mulVec H G _ }
-  have onto : Function.Surjective L := by
-    have solve (v : W n) (hv : v ≠ 0) (y : W h) : ∃ H : Mat h n, H *ᵥ v = y := by
-      obtain ⟨j, hj⟩ := Function.ne_iff.mp hv
-      change v j ≠ 0 at hj
-      exact ⟨vecMulVec y (Pi.single j (v j)⁻¹), by simp [vecMulVec_mulVec, single_dotProduct, hj]⟩
-    exact fun y ↦ solve (e - f) (sub_ne_zero.mpr hne) y
-  let K := Fintype.card L.ker
-  have fib (s : W h) : Fintype.card {H // L H = s} = K :=
-    Fintype.card_congr (AddMonoidHom.fiberEquivKerOfSurjective onto s)
-  have total : Fintype.card (Mat h n) = 2 ^ h * K := by
-    rw [← Fintype.card_congr (Equiv.sigmaFiberEquiv L), Fintype.card_sigma]; simp [fib, ZMod.card]
-  have hf : (univ.filter (fun H : Mat h n ↦ syndrome H e = syndrome H f)) =
-      univ.filter (fun H ↦ L H = 0) := by
-    apply filter_congr; intro H _
+  let x := e - f
+  let L : Mat h n →+ W h :=
+    { toFun := fun H ↦ H *ᵥ x, map_zero' := zero_mulVec _, map_add' := fun H G ↦ add_mulVec H G x }
+  obtain ⟨j, hj⟩ := Function.ne_iff.mp hne
+  have hx : x j ≠ 0 := sub_ne_zero.mpr hj
+  have onto : Function.Surjective L := fun y ↦ ⟨vecMulVec y (Pi.single j (x j)⁻¹), by
+    simp [L, vecMulVec_mulVec, single_dotProduct, hx]⟩
+  have hf (H : Mat h n) : syndrome H e = syndrome H f ↔ L H = 0 := by
     change H *ᵥ e = H *ᵥ f ↔ H *ᵥ (e - f) = 0
     rw [mulVec_sub, sub_eq_zero]
-  rw [hf, ← Fintype.card_subtype, fib, total]; push_cast
-  have hk : (K : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Fintype.card_ne_zero (α := L.ker))
-  field_simp
+  simp_rw [hf]
+  rw [← Fintype.card_subtype, div_eq_div_iff (by positivity) (by positivity), one_mul]
+  norm_cast
+  simpa [W, Nat.card_eq_fintype_card, ZMod.card] using!
+    AddSubgroup.card_ker_mul_card_of_surjective onto
 
 private def miss (H : Mat h n) (T : Finset (W n)) (e : W n) : ℝ :=
   if decode H T e = some 0 then 0 else 1

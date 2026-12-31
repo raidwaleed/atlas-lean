@@ -31,42 +31,26 @@ variable {F : Type*} [Field F] [Fintype F] [DecidableEq F] {n k : ℕ}
 
 local notation "Gen" F:arg n:arg k:arg => Matrix (Fin n) (Fin k) F
 
-private lemma row_count (x : Fin k → F) (hx : x ≠ 0) :
-    (univ.filter fun v : Fin k → F ↦ v ⬝ᵥ x = 0).card * Fintype.card F = Fintype.card F ^ k := by
-  classical
-  let f : (Fin k → F) →+ F := { toFun := fun v ↦ v ⬝ᵥ x, map_zero' := zero_dotProduct _,
-                                map_add' := fun _ _ ↦ add_dotProduct .. }
-  obtain ⟨i, hi⟩ := Function.ne_iff.mp hx
-  have hxi : x i ≠ 0 := hi
-  have onto : Function.Surjective f := fun a ↦ ⟨Pi.single i (a / x i), by
-    change Pi.single i _ ⬝ᵥ x = _; rw [single_dotProduct, div_mul_cancel₀ _ hxi]⟩
-  have hcount (b : F) : (univ.filter fun v ↦ f v = b).card = Fintype.card f.ker := by
-    rw [← Fintype.card_subtype]
-    exact Fintype.card_congr (AddMonoidHom.fiberEquivKerOfSurjective onto b)
-  change (univ.filter fun v ↦ f v = 0).card * _ = _
-  rw [hcount, Nat.mul_comm]
-  have h := sum_card_fiberwise_eq_card_filter (univ : Finset (Fin k → F)) (univ : Finset F) f
-  simpa [hcount] using h
-
 private def event (x : Fin k → F) (S : Finset (Fin n)) : Finset (Gen F n k) :=
-  Fintype.piFinset fun i ↦ if i ∈ S then univ.filter (fun v ↦ v ⬝ᵥ x = 0) else univ
+  univ.filter fun G ↦ (fun i : S ↦ (G *ᵥ x) i) = 0
 
 private lemma event_count (x : Fin k → F) (hx : x ≠ 0) (S : Finset (Fin n)) :
     (event x S).card * Fintype.card F ^ S.card = Fintype.card (Gen F n k) := by
-  classical
-  let q := Fintype.card F
-  have h : ∏ i : Fin n, (if i ∈ S then q else 1) = q ^ S.card := by simp [prod_ite_mem]
-  let rows (i : Fin n) := if i ∈ S then univ.filter (fun v : Fin k → F ↦ v ⬝ᵥ x = 0) else univ
-  change (Fintype.piFinset rows).card * q ^ S.card = _
-  rw [Fintype.card_piFinset, ← h, ← prod_mul_distrib]
-  calc _ = ∏ _i : Fin n, q ^ k := by
-             apply prod_congr rfl; intro i _; by_cases hS : i ∈ S
-             · simpa [rows, hS, q] using row_count x hx
-             · simp [rows, hS, q]
-       _ = _ := by
-         rw [prod_const, card_univ, Fintype.card_fin]
-         change (Fintype.card F ^ k) ^ n = Fintype.card (Fin n → Fin k → F)
-         convert (Fintype.card_fun (α := Fin n) (β := Fin k → F)).symm using 1; simp
+  let L : Gen F n k →+ (S → F) :=
+    { toFun := fun G i ↦ (G *ᵥ x) i, map_zero' := by ext; simp,
+      map_add' := fun A B ↦ by ext; simp [add_mulVec] }
+  obtain ⟨j, hj⟩ := Function.ne_iff.mp hx
+  change x j ≠ 0 at hj
+  have onto : Function.Surjective L := by
+    intro y
+    let z (i : Fin n) := if h : i ∈ S then y ⟨i, h⟩ else 0
+    refine ⟨fun i ↦ Pi.single j (z i / x j), funext fun i ↦ ?_⟩
+    change Pi.single j (z i / x j) ⬝ᵥ x = y i
+    rw [single_dotProduct, div_mul_cancel₀ _ hj]
+    simp [z]
+  change (univ.filter fun G ↦ L G = 0).card * _ = _
+  rw [← Fintype.card_subtype]
+  simpa [Nat.card_eq_fintype_card] using! AddSubgroup.card_ker_mul_card_of_surjective onto
 
 /-- **Failure of separation at a prescribed agreement count.** Over a finite field with decidable
 equality, a generator with $k$ input positions and $n$ output positions fails at threshold $s$
@@ -103,11 +87,8 @@ theorem bad_fraction (F : Type*) [Field F] [Fintype F] [DecidableEq F] (n k s : 
     obtain ⟨x, hx, he⟩ := (mem_filter.mp hG).2
     obtain ⟨S, hS, hs⟩ := exists_subset_card_eq he
     exact mem_biUnion.mpr ⟨S, mem_powersetCard.mpr ⟨subset_univ _, hs⟩, mem_biUnion.mpr
-      ⟨x, mem_erase.mpr ⟨hx, mem_univ _⟩, Fintype.mem_piFinset.mpr fun i ↦ by
-        by_cases hi : i ∈ S
-        · rw [ite_eq_left hi]
-          exact mem_filter.mpr ⟨mem_univ _, (mem_filter.mp (hS hi)).2⟩
-        · simp [hi]⟩⟩
+      ⟨x, mem_erase.mpr ⟨hx, mem_univ _⟩, mem_filter.mpr ⟨mem_univ _,
+        funext fun i ↦ (mem_filter.mp (hS i.property)).2⟩⟩⟩
   let Q := Fintype.card F ^ s
   have localBound (S) (hs : S ∈ U) : (M.biUnion (fun x ↦ event x S)).card * Q ≤
       Fintype.card F ^ k * Fintype.card (Gen F n k) := by

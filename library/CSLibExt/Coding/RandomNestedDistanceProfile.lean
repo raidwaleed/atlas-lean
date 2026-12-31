@@ -130,19 +130,16 @@ private theorem light_ratio (x : Fin k → F) (hx : x ≠ 0) (n e : ℕ) :
   change x j ≠ 0 at hj
   have onto : Function.Surjective L := fun y ↦ ⟨vecMulVec (Pi.single j (x j)⁻¹) y, by
     simp [L, encode, vecMul_vecMulVec, dotProduct_single, hj]⟩
-  let K := Fintype.card L.ker
-  have hf (y : Fin n → F) : (univ.filter fun G ↦ L G = y).card = K := by
+  have hf (y : Fin n → F) : (univ.filter fun G ↦ L G = y).card = Fintype.card L.ker := by
     rw [← Fintype.card_subtype]
     exact Fintype.card_congr (AddMonoidHom.fiberEquivKerOfSurjective onto y)
-  have count (U : Finset (Fin n → F)) : (univ.filter fun G ↦ L G ∈ U).card = U.card * K := by
-    rw [← sum_card_fiberwise_eq_card_filter univ U L]; simp [hf]
-  have tot : Fintype.card (Matrix (Fin k) (Fin n) F) = Fintype.card F ^ n * K := by
-    simpa using count univ
-  have he : light x n e = univ.filter (fun G ↦ L G ∈ Hamming.ball 0 e) := by
-    ext G
-    simp only [light, mem_filter, mem_univ, true_and, Hamming.mem_ball, hammingDist_zero_left]
-    rfl
-  rw [he, count, tot, Hamming.card_ball, Fintype.card_fin]; push_cast
+  simp_rw [light, ← hammingDist_zero_left, ← Hamming.mem_ball]
+  erw [← sum_card_fiberwise_eq_card_filter univ _ L]
+  rw [← Nat.card_eq_fintype_card, ← AddSubgroup.card_ker_mul_card_of_surjective onto,
+    Nat.mul_comm (Nat.card L.ker), Nat.card_fun, Nat.card_fin]
+  simp_rw [hf, sum_const, smul_eq_mul, Hamming.card_ball, Fintype.card_fin,
+    Nat.card_eq_fintype_card]
+  push_cast
   exact mul_div_mul_right _ _ (Nat.cast_ne_zero.mpr (Fintype.card_ne_zero (α := L.ker)))
 
 /-- **First-nonzero-block union bound.** Choose one uniform $k\times n$ generator over a field

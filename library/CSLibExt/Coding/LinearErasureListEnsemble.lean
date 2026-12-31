@@ -111,26 +111,20 @@ private theorem trapped_ratio {j : ℕ} (v : Fin j → Fin k → F) (hi : Linear
       map_add' := fun A B ↦ by ext; simp [visible] }
   have onto : Function.Surjective L := by
     intro y
-    let Y (b : Fin j) (i : Fin n) := if hi : i ∈ S then y b ⟨i,hi⟩ else 0
-    let B := Basis.span hi
-    let f := B.constr F Y
-    obtain ⟨g, hg⟩ := f.exists_extend
+    let Y (b : Fin j) (i : Fin n) := if h : i ∈ S then y b ⟨i, h⟩ else 0
+    obtain ⟨g, hg⟩ := ((Basis.span hi).constr F Y).exists_extend
     have hgv (b : Fin j) : g (v b) = Y b := by
-      simpa only [LinearMap.comp_apply, Submodule.subtype_apply, B, Basis.coe_span_apply, f,
-        Basis.constr_basis] using LinearMap.congr_fun hg (B b)
+      simpa only [LinearMap.comp_apply, Submodule.subtype_apply, Basis.coe_span_apply,
+        Basis.constr_basis] using LinearMap.congr_fun hg (Basis.span hi b)
     refine ⟨(LinearMap.toMatrix' g)ᵀ, funext fun b ↦ funext fun i ↦ ?_⟩
     change (v b ᵥ* (LinearMap.toMatrix' g)ᵀ) i = _
     simp [vecMul_transpose, LinearMap.toMatrix'_mulVec, hgv, Y]
-  let a := Fintype.card L.ker
-  have fib (y : Fin j → S → F) : Fintype.card {G // L G = y} = a :=
-    Fintype.card_congr (AddMonoidHom.fiberEquivKerOfSurjective onto y)
-  have tot : Fintype.card (Matrix (Fin k) (Fin n) F) = Fintype.card F ^ (S.card * j) * a := by
-    rw [← Fintype.card_congr (Equiv.sigmaFiberEquiv L), Fintype.card_sigma]; simp [fib, pow_mul]
-  have he : trapped v S = univ.filter (fun G ↦ L G = 0) := by
-    apply filter_congr; intro G _; exact ⟨fun h ↦ funext h, fun h b ↦ congrFun h b⟩
-  rw [he, ← Fintype.card_subtype, fib, tot]; push_cast
-  have ha : (a : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Fintype.card_ne_zero (α := L.ker))
-  field_simp
+  have he : trapped v S = univ.filter (fun G ↦ L G = 0) :=
+    filter_congr fun _ _ ↦ funext_iff.symm
+  rw [he, ← Fintype.card_subtype, div_eq_div_iff (by positivity) (by positivity), one_mul]
+  norm_cast
+  simpa [Nat.card_eq_fintype_card, pow_mul] using!
+    AddSubgroup.card_ker_mul_card_of_surjective onto
 
 /-- **Uniform generator bound without a union over visible symbols.**
 For a finite field $F$ with $q=|F|$, draw a uniform $k\times n$ matrix. The probability that some
