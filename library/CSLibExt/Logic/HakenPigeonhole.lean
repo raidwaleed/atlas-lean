@@ -59,11 +59,8 @@ private theorem asg_pVar (g : ℕ → Option ℕ) (i l : ℕ) :
 private theorem asg_cases {g g' : ℕ → Option ℕ} {v : ℕ} (h : asg g' v ≠ asg g v) :
     ∃ x y, v = pVar x y := by
   by_cases h0 : v.unpair.1 = 0
-  · refine ⟨v.unpair.2.unpair.1, v.unpair.2.unpair.2, ?_⟩
-    have h1 := Nat.pair_unpair v
-    have h2 := Nat.pair_unpair v.unpair.2
-    simp only [pVar, var]
-    rw [h2, ← h0, h1]
+  · exact ⟨v.unpair.2.unpair.1, v.unpair.2.unpair.2, by
+      rw [pVar, var, Nat.pair_unpair, ← h0, Nat.pair_unpair]⟩
   · simp [asg, h0] at h
 
 /-- `g` is a critical assignment with missing pigeon `k` that extends the partial matching `P`. -/
@@ -91,137 +88,53 @@ private noncomputable def mono (n : ℕ) (C : CNFClause) : Finset (ℕ × ℕ) :
   (Finset.range (n + 1) ×ˢ Finset.range n).filter (fun p =>
     (pVar p.1 p.2, true) ∈ C ∨ ∃ j ∈ Finset.range (n + 1), j ≠ p.1 ∧ (pVar j p.2, false) ∈ C)
 
-private theorem mem_image_snd {P : Finset (ℕ × ℕ)} {y : ℕ} :
-    y ∈ P.image Prod.snd ↔ ∃ a, (a, y) ∈ P := by
-  simp
-
 private theorem mem_free {n : ℕ} {P : Finset (ℕ × ℕ)} {x : ℕ} :
     x ∈ free n P ↔ x ≤ n ∧ ∀ l, (x, l) ∉ P := by
   simp [free]
 
-private theorem card_le_of_isMatching {n : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsMatching n P) :
-    P.card ≤ n := by
-  have hsub : P.image Prod.snd ⊆ Finset.range n := by
-    intro y hy
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hy
-    simpa using (hP.1 p hp).2
-  have := Finset.card_le_card hsub
-  rwa [Finset.card_image_of_injOn hP.2.2, Finset.card_range] at this
-
 private theorem card_free {n : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsMatching n P) :
     (free n P).card = n + 1 - P.card := by
-  have hsub : P.image Prod.fst ⊆ Finset.range (n + 1) := by
-    intro x hx
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hx
-    simpa [Nat.lt_succ_iff] using (hP.1 p hp).1
-  have : free n P = Finset.range (n + 1) \ P.image Prod.fst := by
-    ext x
-    simp only [free, Finset.mem_filter, Finset.mem_sdiff]
-  rw [this, Finset.card_sdiff_of_subset hsub, Finset.card_range,
+  have hsub : P.image Prod.fst ⊆ Finset.range (n + 1) := Finset.image_subset_iff.2 fun p hp =>
+    Finset.mem_range.2 (Nat.lt_succ_of_le (hP.1 p hp).1)
+  rw [free, ← Finset.sdiff_eq_filter, Finset.card_sdiff_of_subset hsub, Finset.card_range,
     Finset.card_image_of_injOn hP.2.1]
 
 /-- Every free pigeon is the missing pigeon of some critical assignment extending `P`. -/
 private theorem exists_crit {n : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsMatching n P) {k : ℕ}
     (hk : k ∈ free n P) : ∃ g, Crit n P k g := by
   classical
-  set R' := (free n P).erase k with hR'def
-  set H := (Finset.range n).filter (fun y => y ∉ P.image Prod.snd) with hHdef
-  have hPn := card_le_of_isMatching hP
-  have hcard : R'.card = H.card := by
-    have hsub : P.image Prod.snd ⊆ Finset.range n := by
-      intro y hy
-      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hy
-      simpa using (hP.1 p hp).2
-    have hH : H = Finset.range n \ P.image Prod.snd := by
-      ext y
-      simp only [H, Finset.mem_filter, Finset.mem_sdiff]
-    rw [Finset.card_erase_of_mem hk, card_free hP, hH, Finset.card_sdiff_of_subset hsub,
-      Finset.card_range, Finset.card_image_of_injOn hP.2.2]
-    omega
-  let e := Finset.equivOfCardEq hcard
-  let g : ℕ → Option ℕ := fun x =>
-    if hx : x ∈ R' then some (e ⟨x, hx⟩ : ℕ)
-    else if h : ∃ l, (x, l) ∈ P then some h.choose else none
-  have hgR : ∀ x (hx : x ∈ R'), g x = some (e ⟨x, hx⟩ : ℕ) := fun x hx => dite_eq_left hx
-  have hgP : ∀ x l, (x, l) ∈ P → g x = some l := by
-    intro x l hxl
-    have hx : x ∉ R' := by
-      intro hx
-      exact (mem_free.1 (Finset.mem_of_mem_erase hx)).2 l hxl
-    have hex : ∃ l, (x, l) ∈ P := ⟨l, hxl⟩
-    have hc := hex.choose_spec
-    have heq : ((x, hex.choose) : ℕ × ℕ) = (x, l) := hP.2.1 hc hxl rfl
-    simp only [g, dite_eq_right hx, dite_eq_left hex]
-    rw [show hex.choose = l from (Prod.ext_iff.1 heq).2]
-  have hkR : k ∉ R' := Finset.notMem_erase k _
-  have hkP : ∀ l, (k, l) ∉ P := (mem_free.1 hk).2
-  have hgk : g k = none := by
-    have : ¬ ∃ l, (k, l) ∈ P := fun ⟨l, hl⟩ => hkP l hl
-    simp only [g, dite_eq_right hkR, dite_eq_right this]
-  have hmemR : ∀ x, x ≤ n → x ≠ k → (∀ l, (x, l) ∉ P) → x ∈ R' := by
-    intro x hx hxk hxP
-    exact Finset.mem_erase.2 ⟨hxk, mem_free.2 ⟨hx, hxP⟩⟩
-  have heH : ∀ x (hx : x ∈ R'), (e ⟨x, hx⟩ : ℕ) < n ∧ ∀ a, (a, (e ⟨x, hx⟩ : ℕ)) ∉ P := by
-    intro x hx
-    have := (e ⟨x, hx⟩).2
-    simp only [H, Finset.mem_filter, Finset.mem_range, mem_image_snd, not_exists] at this
-    exact this
-  have hRP : ∀ x (hx : x ∈ R') l, (x, l) ∉ P := by
-    intro x hx l hl
-    exact (mem_free.1 (Finset.mem_of_mem_erase hx)).2 l hl
-  refine ⟨g, (mem_free.1 hk).1, hgk, ?_, ?_, ?_⟩
-  · intro i hi hik
-    by_cases hiP : ∃ l, (i, l) ∈ P
-    · obtain ⟨l, hl⟩ := hiP
-      exact ⟨l, (hP.1 _ hl).2, hgP i l hl⟩
-    · have hiR : i ∈ R' := hmemR i hi hik (fun l hl => hiP ⟨l, hl⟩)
-      exact ⟨_, (heH i hiR).1, hgR i hiR⟩
-  · intro i _ i' _ l h1 h2
-    by_cases hiR : i ∈ R'
-    · by_cases hiR' : i' ∈ R'
-      · rw [hgR i hiR] at h1
-        rw [hgR i' hiR'] at h2
-        have : e ⟨i, hiR⟩ = e ⟨i', hiR'⟩ := Subtype.ext (by
-          rw [Option.some_inj] at h1 h2
-          rw [h1, h2])
-        exact congrArg Subtype.val (e.injective this)
-      · have hiP' : ∃ l, (i', l) ∈ P := by
-          by_contra hcon
-          have : g i' = none := by
-            simp only [g, dite_eq_right hiR', dite_eq_right hcon]
-          rw [this] at h2
-          simp at h2
-        obtain ⟨l', hl'⟩ := hiP'
-        rw [hgP i' l' hl', Option.some_inj] at h2
-        rw [hgR i hiR, Option.some_inj] at h1
-        rw [h2, ← h1] at hl'
-        exact absurd hl' ((heH i hiR).2 i')
-    · have hiP : ∃ l, (i, l) ∈ P := by
-        by_contra hcon
-        have : g i = none := by
-          simp only [g, dite_eq_right hiR, dite_eq_right hcon]
-        rw [this] at h1
-        simp at h1
-      obtain ⟨m, hm⟩ := hiP
-      rw [hgP i m hm, Option.some_inj] at h1
-      subst h1
-      by_cases hiR' : i' ∈ R'
-      · rw [hgR i' hiR', Option.some_inj] at h2
-        rw [← h2] at hm
-        exact absurd hm ((heH i' hiR').2 i)
-      · have hiP' : ∃ l, (i', l) ∈ P := by
-          by_contra hcon
-          have : g i' = none := by
-            simp only [g, dite_eq_right hiR', dite_eq_right hcon]
-          rw [this] at h2
-          simp at h2
-        obtain ⟨m', hm'⟩ := hiP'
-        rw [hgP i' m' hm', Option.some_inj] at h2
-        subst h2
-        have := hP.2.2 hm hm' rfl
-        exact (Prod.ext_iff.1 this).1
-  · intro p hp
-    exact hgP p.1 p.2 hp
+  obtain ⟨hkn, hkP⟩ := mem_free.1 hk
+  have hf (x : ℕ) : ∃ l, x ∈ P.image Prod.fst → (x, l) ∈ P := by
+    by_cases h : x ∈ P.image Prod.fst
+    · obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 h
+      exact ⟨p.2, fun _ => hp⟩
+    · exact ⟨0, fun h' => absurd h' h⟩
+  choose f hf using hf
+  -- Extend the matching to a bijection of the pigeons other than `k` with the holes.
+  obtain ⟨e, he⟩ := Finset.exists_equiv_extend_of_card_eq (α := (Finset.range (n + 1)).erase k)
+    (t := Finset.range n) (by simp [Nat.lt_succ_of_le hkn])
+    (s := Finset.univ.filter fun x => (x : ℕ) ∈ P.image Prod.fst) (f := fun x => f x)
+    (Finset.image_subset_iff.2 fun x hx =>
+      Finset.mem_range.2 (hP.1 _ (hf x (Finset.mem_filter.1 hx).2)).2)
+    fun x hx y hy hxy => Subtype.ext (congrArg Prod.fst (hP.2.2
+      (hf x (Finset.mem_filter.1 hx).2) (hf y (Finset.mem_filter.1 hy).2) hxy))
+  let g (x : ℕ) : Option ℕ :=
+    if hx : x ∈ (Finset.range (n + 1)).erase k then some (e ⟨x, hx⟩) else none
+  have hg {i l : ℕ} (h : g i = some l) : ∃ hi, (e ⟨i, hi⟩ : ℕ) = l :=
+    Option.dite_none_right_eq_some.1 h |>.imp fun _ => Option.some.inj
+  refine ⟨g, hkn, by simp [g], fun i hi hik => ?_, fun i _ i' _ l h h' => ?_, fun p hp => ?_⟩
+  · have hi' : i ∈ (Finset.range (n + 1)).erase k :=
+      Finset.mem_erase.2 ⟨hik, Finset.mem_range.2 (Nat.lt_succ_of_le hi)⟩
+    exact ⟨_, Finset.mem_range.1 (e ⟨i, hi'⟩).2, dite_eq_left hi'⟩
+  · obtain ⟨hi, h⟩ := hg h
+    obtain ⟨hi', h'⟩ := hg h'
+    exact congrArg Subtype.val (e.injective (Subtype.ext (h.trans h'.symm)))
+  · have hpi := Finset.mem_image_of_mem Prod.fst hp
+    have hp' : p.1 ∈ (Finset.range (n + 1)).erase k := Finset.mem_erase.2
+      ⟨fun h => hkP p.2 (h ▸ hp), Finset.mem_range.2 (Nat.lt_succ_of_le (hP.1 p hp).1)⟩
+    have := congrArg Prod.snd (hP.2.1 (hf p.1 hpi) hp rfl)
+    simp only [g, dite_eq_left hp', he ⟨p.1, hp'⟩ (Finset.mem_filter.2 ⟨Finset.mem_univ _, hpi⟩)]
+    exact congrArg some this
 
 private theorem forces_mono {n : ℕ} {P : Finset (ℕ × ℕ)} {S S' : Finset ℕ} {C : CNFClause}
     (hSS' : S ⊆ S') (h : Forces n P S C) : Forces n P S' C :=
@@ -297,20 +210,6 @@ private theorem descent {n : ℕ} {P : Finset (ℕ × ℕ)} {T : ℕ} (hT : 1 �
     · right
       exact ⟨C', by simp [hC'], h1, h2⟩
 
-private theorem exists_minimal_forces {n : ℕ} {P : Finset (ℕ × ℕ)} {C : CNFClause} :
-    ∀ S : Finset ℕ, Forces n P S C →
-      ∃ S' ⊆ S, Forces n P S' C ∧ ∀ i ∈ S', ¬ Forces n P (S'.erase i) C := by
-  intro S
-  induction S using Finset.strongInduction with
-  | H S ih =>
-    intro hS
-    by_cases h : ∃ i ∈ S, Forces n P (S.erase i) C
-    · obtain ⟨i, hi, hF⟩ := h
-      obtain ⟨S', hS', hF', hmin⟩ := ih (S.erase i) (Finset.erase_ssubset hi) hF
-      exact ⟨S', hS'.trans (Finset.erase_subset _ _), hF', hmin⟩
-    · simp only [not_exists, not_and] at h
-      exact ⟨S, subset_rfl, hS, h⟩
-
 private theorem forces_empty_of_hit {n : ℕ} {P : Finset (ℕ × ℕ)} {C : CNFClause}
     (hP : IsMatching n P) {p : ℕ × ℕ} (hm : p ∈ mono n C) (hp : p ∈ P) :
     Forces n P ∅ C := by
@@ -332,92 +231,37 @@ private theorem swap_literal {n : ℕ} {P : Finset (ℕ × ℕ)} {S : Finset ℕ
     (hji : j ≠ i) (hgj : g j = some l) :
     (pVar i l, true) ∈ C ∨ (pVar j l, false) ∈ C := by
   obtain ⟨hin, hgi, htot, hinj, hcons⟩ := hc
-  have hln : l < n := by
-    obtain ⟨l', hl', hgl'⟩ := htot j hjn hji
-    rw [hgj, Option.some_inj] at hgl'
-    rwa [hgl']
-  let g' : ℕ → Option ℕ := fun x => if x = i then some l else if x = j then none else g x
-  have hg'i : g' i = some l := by simp [g']
-  have hg'j : g' j = none := by simp [g', hji]
-  have hg'x : ∀ x, x ≠ i → x ≠ j → g' x = g x := by
-    intro x hxi hxj
-    simp [g', hxi, hxj]
-  have hiP : ∀ m, (i, m) ∉ P := by
-    intro m hm
-    have := hcons _ hm
-    rw [hgi] at this
-    simp at this
-  have hc' : Crit n P j g' := by
-    refine ⟨hjn, hg'j, ?_, ?_, ?_⟩
-    · intro x hx hxj
-      by_cases hxi : x = i
-      · subst hxi
-        exact ⟨l, hln, hg'i⟩
-      · rw [hg'x x hxi hxj]
-        exact htot x hx hxi
-    · intro x hx x' hx' m h1 h2
-      by_cases hxi : x = i
-      · by_cases hx'i : x' = i
-        · rw [hxi, hx'i]
-        · by_cases hx'j : x' = j
-          · rw [hx'j, hg'j] at h2
-            simp at h2
-          · rw [hxi, hg'i] at h1
-            rw [hg'x x' hx'i hx'j, ← h1] at h2
-            exact absurd (hinj x' hx' j hjn l h2 hgj) hx'j
-      · by_cases hxj : x = j
-        · rw [hxj, hg'j] at h1
-          simp at h1
-        · rw [hg'x x hxi hxj] at h1
-          by_cases hx'i : x' = i
-          · rw [hx'i, hg'i] at h2
-            rw [← h2] at h1
-            exact absurd (hinj x hx j hjn l h1 hgj) hxj
-          · by_cases hx'j : x' = j
-            · rw [hx'j, hg'j] at h2
-              simp at h2
-            · rw [hg'x x' hx'i hx'j] at h2
-              exact hinj x hx x' hx' m h1 h2
-    · intro p hp
-      have h1 : p.1 ≠ i := fun h => hiP p.2 (h ▸ hp)
-      have h2 : p.1 ≠ j := fun h => hjP p.2 (h ▸ hp)
-      rw [hg'x _ h1 h2]
-      exact hcons p hp
-  obtain ⟨⟨v, b⟩, hmem, hvb⟩ := hS j g' hc' hjS
+  -- Exchange the holes of `i` and `j`.
+  have hle (x : ℕ) (hx : x ≤ n) : Equiv.swap i j x ≤ n := by
+    rw [Equiv.swap_apply_def]
+    split_ifs <;> assumption
+  have hc' : Crit n P j (g ∘ Equiv.swap i j) := by
+    refine ⟨hjn, by simpa using hgi, fun x hx hxj => htot _ (hle x hx) fun h => hxj ?_,
+      fun x hx x' hx' m h1 h2 => (Equiv.swap i j).injective
+        (hinj _ (hle x hx) _ (hle x' hx') m h1 h2), fun p hp => ?_⟩
+    · exact (Equiv.swap i j).injective (h.trans (Equiv.swap_apply_right i j).symm)
+    · rw [Function.comp_apply, Equiv.swap_apply_of_ne_of_ne, hcons p hp]
+      · rintro rfl
+        simp [hcons p hp] at hgi
+      · rintro rfl
+        exact hjP p.2 hp
+  obtain ⟨⟨v, b⟩, hmem, hvb⟩ := hS j _ hc' hjS
   have hvb' : asg g v ≠ b := fun h => hsat ⟨(v, b), hmem, h⟩
-  change asg g' v = b at hvb
-  have hne : asg g' v ≠ asg g v := fun h => hvb' (h ▸ hvb)
-  obtain ⟨x, y, rfl⟩ := asg_cases hne
-  simp only [asg_pVar] at hvb hvb' hne
+  change asg _ v = b at hvb
+  obtain ⟨x, y, rfl⟩ := asg_cases fun h => hvb' (h ▸ hvb)
+  rw [asg_pVar] at hvb hvb'
+  rw [Function.comp_apply] at hvb
   by_cases hxi : x = i
-  · subst hxi
-    rw [hg'i] at hvb
-    rw [hgi] at hvb'
-    have hb : b = true := by
-      cases b
-      · exact (hvb' (by simp)).elim
-      · rfl
-    subst hb
-    have hy : l = y := by
-      by_contra h
-      simp [h] at hvb
-    subst hy
-    exact Or.inl hmem
+  · rw [hxi, Equiv.swap_apply_left, hgj] at hvb
+    rw [hxi, hgi, ← hvb] at hvb'
+    obtain rfl : l = y := by simpa using hvb'
+    exact Or.inl (by simpa [hxi, ← hvb] using hmem)
   · by_cases hxj : x = j
-    · subst hxj
-      rw [hg'j] at hvb
-      rw [hgj] at hvb'
-      have hb : b = false := by
-        rw [← hvb]
-        simp
-      subst hb
-      have hy : l = y := by
-        by_contra h
-        exact hvb' (by simp [h])
-      subst hy
-      exact Or.inr hmem
-    · rw [hg'x x hxi hxj] at hne
-      exact (hne rfl).elim
+    · rw [hxj, Equiv.swap_apply_right, hgi] at hvb
+      rw [hxj, hgj, ← hvb] at hvb'
+      obtain rfl : l = y := by simpa using hvb'
+      exact Or.inr (by simpa [hxj, ← hvb] using hmem)
+    · exact absurd (by rwa [Equiv.swap_apply_of_ne_of_ne hxi hxj] at hvb) hvb'
 
 /-- The width bound: a minimally forced clause has many monotone pairs. -/
 private theorem card_mono_ge {n : ℕ} {P : Finset (ℕ × ℕ)} {S : Finset ℕ} {C : CNFClause}
@@ -479,32 +323,24 @@ private theorem exists_wide_clause {n : ℕ} {P : Finset (ℕ × ℕ)} (hP : IsM
     (hT : 1 ≤ T) (hR : 3 * T ≤ (free n P).card) {l : List CNFClause}
     (h : CNF.DAGDerivation (formula n) l) (hnil : [] ∈ l) :
     ∃ C ∈ l, Disjoint (mono n C) P ∧ 2 * T ^ 2 ≤ (mono n C).card := by
+  classical
   rcases descent (P := P) hT h with hall | ⟨C, hC, ⟨S, hS, hF⟩, hno⟩
-  · exfalso
-    obtain ⟨S, hS, hF⟩ := hall [] hnil
-    obtain ⟨k, hk, hkS⟩ : ∃ k ∈ free n P, k ∉ S := by
-      by_contra hcon
-      have hsub : free n P ⊆ S := fun k hk => by
-        by_contra h'
-        exact hcon ⟨k, hk, h'⟩
-      have := Finset.card_le_card hsub
-      omega
+  · obtain ⟨S, hS, hF⟩ := hall [] hnil
+    obtain ⟨k, hk, hkS⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := S) (t := free n P)
+      (by omega)
     obtain ⟨g, hg⟩ := exists_crit hP hk
     simpa using hF k g hg hkS
-  · obtain ⟨S', hS'S, hF', hmin⟩ := exists_minimal_forces S hF
-    refine ⟨C, hC, ?_, ?_⟩
-    · rw [Finset.disjoint_left]
-      intro p hpm hpP
-      exact hno ∅ (by simp) (forces_empty_of_hit hP hpm hpP)
-    · have hcard := card_mono_ge hF' hmin
-      have h1 : S'.card ≤ 2 * T := (Finset.card_le_card hS'S).trans hS
-      have h2 : T < S'.card := by
-        by_contra hlt
-        exact hno S' (by omega) hF'
-      obtain ⟨b, hb⟩ : ∃ b, S'.card + b = 2 * T := ⟨2 * T - S'.card, by omega⟩
-      have hrs : T + b ≤ (free n P).card - S'.card := by omega
-      have key : 2 * T ^ 2 ≤ S'.card * (T + b) := by nlinarith
-      exact key.trans ((Nat.mul_le_mul_left _ hrs).trans hcard)
+  · obtain ⟨S', hS'S, hF', hmin⟩ := exists_minimal_le_of_wellFoundedLT (Forces n P · C) S hF
+    refine ⟨C, hC, Finset.disjoint_left.2 fun p hpm hpP =>
+      hno ∅ (by simp) (forces_empty_of_hit hP hpm hpP), ?_⟩
+    have hcard := card_mono_ge hF' fun i hi h =>
+      Finset.notMem_erase i S' (hmin h (Finset.erase_subset i S') hi)
+    have h1 : S'.card ≤ 2 * T := (Finset.card_le_card hS'S).trans hS
+    have h2 : T < S'.card := not_le.1 fun hle => hno S' hle hF'
+    obtain ⟨b, hb⟩ : ∃ b, S'.card + b = 2 * T := ⟨2 * T - S'.card, by omega⟩
+    have hrs : T + b ≤ (free n P).card - S'.card := by omega
+    have key : 2 * T ^ 2 ≤ S'.card * (T + b) := by nlinarith
+    exact key.trans ((Nat.mul_le_mul_left _ hrs).trans hcard)
 
 /-- The fat clauses of `Fs` that the partial matching `P` does not meet. -/
 private noncomputable def bad (n W : ℕ) (Fs : Finset CNFClause) (P : Finset (ℕ × ℕ)) :
@@ -515,22 +351,16 @@ private theorem exists_popular {α β : Type*} (B : Finset α) (X : Finset β) (
     [∀ p C, Decidable (r p C)] (a : ℕ) (hB : B.Nonempty) (ha : 0 < a)
     (h : ∀ C ∈ B, a ≤ (X.filter (fun p => r p C)).card) :
     ∃ p ∈ X, B.card * a ≤ X.card * (B.filter (fun C => r p C)).card := by
-  obtain ⟨C₀, hC₀⟩ := hB
+  by_contra! hcon
   have hX : X.Nonempty := by
-    have := h C₀ hC₀
-    obtain ⟨p, hp⟩ := Finset.card_pos.1 (lt_of_lt_of_le ha this)
-    exact ⟨p, (Finset.mem_filter.1 hp).1⟩
-  have hswap : ∑ p ∈ X, (B.filter (fun C => r p C)).card =
-      ∑ C ∈ B, (X.filter (fun p => r p C)).card := by
-    simp only [Finset.card_filter]
-    exact Finset.sum_comm
-  have hlow : B.card * a ≤ ∑ p ∈ X, (B.filter (fun C => r p C)).card := by
-    rw [hswap]
-    have := Finset.card_nsmul_le_sum B (fun C => (X.filter (fun p => r p C)).card) a h
-    simpa [smul_eq_mul] using this
-  apply Finset.exists_le_of_sum_le hX
-  rw [Finset.sum_const, smul_eq_mul, ← Finset.mul_sum]
-  exact Nat.mul_le_mul_left _ hlow
+    obtain ⟨C₀, hC₀⟩ := hB
+    exact (Finset.card_pos.1 (ha.trans_le (h C₀ hC₀))).mono (Finset.filter_subset _ _)
+  have hlow := Finset.card_nsmul_le_sum B (fun C => (X.filter fun p => r p C).card) a h
+  have hlt := Finset.sum_lt_sum_of_nonempty hX hcon
+  rw [← Finset.mul_sum, Finset.sum_const, smul_eq_mul] at hlt
+  simp only [Finset.card_filter, smul_eq_mul] at hlow hlt
+  rw [Finset.sum_comm] at hlt
+  exact absurd (Nat.mul_le_mul_left X.card hlow) (not_le.2 hlt)
 
 private theorem greedy_step {n W a : ℕ} {Fs : Finset CNFClause} {P : Finset (ℕ × ℕ)}
     (hP : IsMatching n P) (ha : 0 < a) (hW : a + P.card * (2 * n + 1) ≤ W)
@@ -540,93 +370,48 @@ private theorem greedy_step {n W a : ℕ} {Fs : Finset CNFClause} {P : Finset (�
   classical
   by_cases hB : (bad n W Fs P).Nonempty
   swap
-  · refine ⟨P, hP, Nat.le_succ _, ?_⟩
-    rw [Finset.not_nonempty_iff_eq_empty.1 hB]
-    simp
-  set U := Finset.range (n + 1) ×ˢ Finset.range n with hU
-  let av : ℕ × ℕ → Prop := fun p => p.1 ∉ P.image Prod.fst ∧ p.2 ∉ P.image Prod.snd
-  set X := U.filter av with hX
-  have hmonoU : ∀ C, mono n C ⊆ U := by
-    intro C p hp
-    simp only [mono, Finset.mem_filter] at hp
-    exact hp.1
-  have hcov : ∀ C ∈ bad n W Fs P, a ≤ (X.filter (fun p => p ∈ mono n C)).card := by
+  · exact ⟨P, hP, Nat.le_succ _, by simp [Finset.not_nonempty_iff_eq_empty.1 hB]⟩
+  set X := (Finset.range (n + 1) ×ˢ Finset.range n).filter
+    fun p => p.1 ∉ P.image Prod.fst ∧ p.2 ∉ P.image Prod.snd with hX
+  have hcov : ∀ C ∈ bad n W Fs P, a ≤ (X.filter fun p => p ∈ mono n C).card := by
     intro C hC
     have hCW := (Finset.mem_filter.1 hC).2.1
     have hsub : mono n C ⊆ X.filter (fun p => p ∈ mono n C) ∪
-        (U.filter (fun p => p.1 ∈ P.image Prod.fst) ∪
-          U.filter (fun p => p.2 ∈ P.image Prod.snd)) := by
+        (P.image Prod.fst ×ˢ Finset.range n ∪ Finset.range (n + 1) ×ˢ P.image Prod.snd) := by
       intro p hp
-      have hpU := hmonoU C hp
-      by_cases h1 : p.1 ∈ P.image Prod.fst
-      · exact Finset.mem_union_right _ (Finset.mem_union_left _ (Finset.mem_filter.2 ⟨hpU, h1⟩))
-      · by_cases h2 : p.2 ∈ P.image Prod.snd
-        · exact Finset.mem_union_right _
-            (Finset.mem_union_right _ (Finset.mem_filter.2 ⟨hpU, h2⟩))
-        · exact Finset.mem_union_left _
-            (Finset.mem_filter.2 ⟨Finset.mem_filter.2 ⟨hpU, h1, h2⟩, hp⟩)
-    have hA : (U.filter (fun p => p.1 ∈ P.image Prod.fst)).card ≤ P.card * n := by
-      have : U.filter (fun p => p.1 ∈ P.image Prod.fst) ⊆ P.image Prod.fst ×ˢ Finset.range n := by
-        intro p hp
-        simp only [hU, Finset.mem_filter, Finset.mem_product] at hp
-        exact Finset.mem_product.2 ⟨hp.2, hp.1.2⟩
-      refine (Finset.card_le_card this).trans ?_
-      rw [Finset.card_product, Finset.card_range]
-      exact Nat.mul_le_mul_right _ Finset.card_image_le
-    have hB' : (U.filter (fun p => p.2 ∈ P.image Prod.snd)).card ≤ P.card * (n + 1) := by
-      have : U.filter (fun p => p.2 ∈ P.image Prod.snd) ⊆
-          Finset.range (n + 1) ×ˢ P.image Prod.snd := by
-        intro p hp
-        simp only [hU, Finset.mem_filter, Finset.mem_product] at hp
-        exact Finset.mem_product.2 ⟨hp.1.1, hp.2⟩
-      refine (Finset.card_le_card this).trans ?_
-      rw [Finset.card_product, Finset.card_range, Nat.mul_comm]
-      exact Nat.mul_le_mul_right _ Finset.card_image_le
-    have := (Finset.card_le_card hsub).trans
+      have hpU := hp
+      simp only [mono, Finset.mem_filter, Finset.mem_product] at hpU
+      simp only [hX, Finset.mem_union, Finset.mem_filter, Finset.mem_product, hpU.1, hp]
+      tauto
+    have hc := (Finset.card_le_card hsub).trans
       ((Finset.card_union_le _ _).trans (Nat.add_le_add_left (Finset.card_union_le _ _) _))
+    rw [Finset.card_product, Finset.card_product, Finset.card_range, Finset.card_range] at hc
+    have h1 : (P.image Prod.fst).card ≤ P.card := Finset.card_image_le
+    have h2 : (P.image Prod.snd).card ≤ P.card := Finset.card_image_le
     nlinarith
   obtain ⟨p, hpX, hpop⟩ := exists_popular (bad n W Fs P) X (fun p C => p ∈ mono n C) a hB ha hcov
-  have hpX' := Finset.mem_filter.1 hpX
-  have hpU : p.1 ≤ n ∧ p.2 < n := by
-    have := hpX'.1
-    simp only [hU, Finset.mem_product, Finset.mem_range] at this
-    exact ⟨Nat.lt_succ_iff.1 this.1, this.2⟩
-  have hpP : p ∉ P := fun h => hpX'.2.1 (Finset.mem_image_of_mem _ h)
-  refine ⟨insert p P, ?_, Finset.card_insert_le _ _, ?_⟩
-  · refine ⟨?_, ?_, ?_⟩
-    · intro q hq
-      rcases Finset.mem_insert.1 hq with rfl | hq
-      · exact hpU
-      · exact hP.1 q hq
-    · rw [Finset.coe_insert, Set.injOn_insert (by simpa using hpP)]
-      refine ⟨hP.2.1, ?_⟩
-      rw [← Finset.coe_image]
-      exact_mod_cast hpX'.2.1
-    · rw [Finset.coe_insert, Set.injOn_insert (by simpa using hpP)]
-      refine ⟨hP.2.2, ?_⟩
-      rw [← Finset.coe_image]
-      exact_mod_cast hpX'.2.2
-  · set B := bad n W Fs P
-    set cnt := (B.filter (fun C => p ∈ mono n C)).card
-    have hsub : bad n W Fs (insert p P) ⊆ B.filter (fun C => ¬ p ∈ mono n C) := by
+  obtain ⟨hpU, hp1, hp2⟩ := Finset.mem_filter.1 hpX
+  rw [Finset.mem_product, Finset.mem_range, Finset.mem_range] at hpU
+  have hpP : p ∉ (P : Set (ℕ × ℕ)) := fun h => hp1 (Finset.mem_image_of_mem _ h)
+  refine ⟨insert p P, ⟨fun q hq => ?_, ?_, ?_⟩, Finset.card_insert_le _ _, ?_⟩
+  · obtain rfl | hq := Finset.mem_insert.1 hq
+    · exact ⟨Nat.lt_succ_iff.1 hpU.1, hpU.2⟩
+    · exact hP.1 q hq
+  · rw [Finset.coe_insert, Set.injOn_insert hpP, ← Finset.coe_image]
+    exact ⟨hP.2.1, hp1⟩
+  · rw [Finset.coe_insert, Set.injOn_insert hpP, ← Finset.coe_image]
+    exact ⟨hP.2.2, hp2⟩
+  · have hsub : bad n W Fs (insert p P) ⊆ (bad n W Fs P).filter fun C => p ∉ mono n C := by
       intro C hC
       obtain ⟨hCF, hCW, hdis⟩ := Finset.mem_filter.1 hC
-      refine Finset.mem_filter.2 ⟨Finset.mem_filter.2 ⟨hCF, hCW,
-        hdis.mono_right (Finset.subset_insert _ _)⟩, ?_⟩
-      intro hpC
-      exact Finset.disjoint_left.1 hdis hpC (Finset.mem_insert_self _ _)
+      rw [Finset.disjoint_insert_right] at hdis
+      exact Finset.mem_filter.2 ⟨Finset.mem_filter.2 ⟨hCF, hCW, hdis.2⟩, hdis.1⟩
     have hsplit := Finset.card_filter_add_card_filter_not
-      (s := B) (fun C => p ∈ mono n C)
-    have hXcard : X.card ≤ n * (n + 1) := by
-      refine (Finset.card_filter_le _ _).trans ?_
-      rw [hU, Finset.card_product, Finset.card_range, Finset.card_range, Nat.mul_comm]
-    have hBcnt : B.card ≤ 50 * cnt := by
-      have h1 : B.card * a ≤ 50 * a * cnt :=
-        hpop.trans ((Nat.mul_le_mul_right _ hXcard).trans (Nat.mul_le_mul_right _ hna))
-      have h2 : B.card * a ≤ (50 * cnt) * a := by
-        calc B.card * a ≤ 50 * a * cnt := h1
-          _ = (50 * cnt) * a := by ring
-      exact Nat.le_of_mul_le_mul_right h2 ha
+      (s := bad n W Fs P) fun C => p ∈ mono n C
+    have hXcard : X.card ≤ n * (n + 1) := (Finset.card_filter_le _ _).trans
+      (by rw [Finset.card_product, Finset.card_range, Finset.card_range, Nat.mul_comm])
+    have hBcnt := Nat.le_of_mul_le_mul_right (hpop.trans ((Nat.mul_le_mul_right _
+      (hXcard.trans hna)).trans_eq (Nat.mul_right_comm _ _ _))) ha
     have := Finset.card_le_card hsub
     omega
 
@@ -654,22 +439,6 @@ private theorem greedy {n W a q : ℕ} (Fs : Finset CNFClause) (ha : 0 < a)
       _ ≤ 49 * (49 ^ k * Fs.card) := Nat.mul_le_mul_left _ hbound
       _ = 49 ^ (k + 1) * Fs.card := by ring
 
-private theorem head_mem {φ : CNF} {l : List CNFClause} (h : CNF.DAGDerivation φ l) :
-    ∀ x, l.head? = some x → x ∈ φ := by
-  induction h with
-  | nil => simp
-  | @snoc l C _ hC ih =>
-    intro x hx
-    cases l with
-    | nil =>
-      simp only [List.nil_append, List.head?_cons, Option.some_inj] at hx
-      subst hx
-      rcases hC with h | ⟨_, _, _, h1, _⟩
-      · exact h
-      · simp at h1
-    | cons y ys =>
-      exact ih x (by simpa using hx)
-
 private theorem nil_not_mem_formula {n : ℕ} (hn : 1 ≤ n) : ([] : CNFClause) ∉ formula n := by
   intro h
   simp only [formula, List.mem_append, placements, separateP, List.mem_map, List.mem_flatMap,
@@ -682,13 +451,16 @@ private theorem nil_not_mem_formula {n : ℕ} (hn : 1 ≤ n) : ([] : CNFClause) 
 
 private theorem two_le_length {n : ℕ} (hn : 1 ≤ n) {l : List CNFClause}
     (h : CNF.DAGDerivation (formula n) l) (hlast : l.getLast? = some []) : 2 ≤ l.length := by
-  match l, h, hlast with
-  | [], _, hlast => simp at hlast
-  | [x], h, hlast =>
-    simp only [List.getLast?_singleton, Option.some_inj] at hlast
-    subst hlast
-    exact absurd (head_mem h [] rfl) (nil_not_mem_formula hn)
-  | _ :: _ :: _, _, _ => simp
+  cases h with
+  | nil => simp at hlast
+  | @snoc l C hl hC =>
+    cases l with
+    | cons => simp
+    | nil =>
+      obtain rfl : C = [] := by simpa using hlast
+      obtain h | ⟨_, _, _, h, _⟩ := hC
+      · exact absurd h (nil_not_mem_formula hn)
+      · simp at h
 
 end Helpers
 
@@ -712,55 +484,34 @@ public theorem exists_exponential_resolution_lower_bound :
     := by
   refine ⟨1 / 2800, by norm_num, ?_⟩
   intro n hn clauses hderivation hlast
-  have hnil : [] ∈ clauses := List.mem_of_getLast? hlast
-  have hlen2 : 2 ≤ clauses.length := two_le_length hn hderivation hlast
   obtain ⟨q, hq⟩ : ∃ q, q = n / 40 := ⟨_, rfl⟩
   rcases Nat.eq_zero_or_pos q with hq0 | hqpos
   · have hn40 : (n : ℝ) ≤ 40 := by exact_mod_cast (show n ≤ 40 by omega)
     calc (2 : ℝ) ^ (1 / 2800 * (n : ℝ)) ≤ 2 ^ (1 : ℝ) :=
           Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
       _ = 2 := Real.rpow_one 2
-      _ ≤ clauses.length := by exact_mod_cast hlen2
+      _ ≤ clauses.length := by exact_mod_cast two_le_length hn hderivation hlast
   · have hnq : n ≤ 40 * q + 39 := by omega
     have hqn : 40 * q ≤ n := by omega
     have hW : 129 * q ^ 2 + q * (2 * n + 1) ≤ 2 * (12 * q) ^ 2 := by nlinarith
     have hna : n * (n + 1) ≤ 50 * (129 * q ^ 2) := by nlinarith
     obtain ⟨P, hP, hPcard, hbad⟩ := greedy clauses.toFinset (by positivity) hW hna q le_rfl
-    have hR : 3 * (12 * q) ≤ (free n P).card := by
-      rw [card_free hP]
-      omega
-    obtain ⟨C, hC, hdisj, hwide⟩ := exists_wide_clause hP (T := 12 * q) (by omega) hR
-      hderivation hnil
+    obtain ⟨C, hC, hdisj, hwide⟩ := exists_wide_clause hP (T := 12 * q) (by omega)
+      (by rw [card_free hP]; omega) hderivation (List.mem_of_getLast? hlast)
     have hCbad : C ∈ bad n (2 * (12 * q) ^ 2) clauses.toFinset P :=
       Finset.mem_filter.2 ⟨List.mem_toFinset.2 hC, hwide, hdisj⟩
-    have hpos : 1 ≤ (bad n (2 * (12 * q) ^ 2) clauses.toFinset P).card :=
-      Finset.card_pos.2 ⟨C, hCbad⟩
     have hnat : 50 ^ q ≤ 49 ^ q * clauses.length :=
-      calc 50 ^ q = 50 ^ q * 1 := (Nat.mul_one _).symm
-        _ ≤ 50 ^ q * (bad n (2 * (12 * q) ^ 2) clauses.toFinset P).card :=
-          Nat.mul_le_mul_left _ hpos
-        _ ≤ 49 ^ q * clauses.toFinset.card := hbad
-        _ ≤ 49 ^ q * clauses.length := Nat.mul_le_mul_left _ (List.toFinset_card_le _)
-    have hreal : ((50 : ℝ) / 49) ^ q ≤ clauses.length := by
-      rw [div_pow, div_le_iff₀ (by positivity)]
-      have : ((50 ^ q : ℕ) : ℝ) ≤ ((49 ^ q * clauses.length : ℕ) : ℝ) := by exact_mod_cast hnat
-      push_cast at this
-      linarith
-    have hx0 : (0 : ℝ) ≤ (2 : ℝ) ^ (1 / 2800 * (n : ℝ)) := by positivity
-    have hpow : ((2 : ℝ) ^ (1 / 2800 * (n : ℝ))) ^ 35 ≤ (((50 : ℝ) / 49) ^ q) ^ 35 := by
-      rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
-      have hexp : 1 / 2800 * (n : ℝ) * ((35 : ℕ) : ℝ) ≤ (q : ℝ) := by
-        have : (n : ℝ) ≤ 80 * q := by exact_mod_cast (show n ≤ 80 * q by omega)
-        push_cast
-        linarith
-      calc (2 : ℝ) ^ (1 / 2800 * (n : ℝ) * ((35 : ℕ) : ℝ)) ≤ (2 : ℝ) ^ (q : ℝ) :=
-            Real.rpow_le_rpow_of_exponent_le (by norm_num) hexp
-        _ = (2 : ℝ) ^ q := Real.rpow_natCast 2 q
-        _ ≤ (((50 : ℝ) / 49) ^ 35) ^ q := by
-            apply pow_le_pow_left₀ (by norm_num)
-            norm_num
-        _ = (((50 : ℝ) / 49) ^ q) ^ 35 := by rw [← pow_mul, ← pow_mul, Nat.mul_comm]
-    have := (pow_le_pow_iff_left₀ hx0 (by positivity) (by norm_num : (35 : ℕ) ≠ 0)).1 hpow
-    linarith
+      (Nat.le_mul_of_pos_right _ (Finset.card_pos.2 ⟨C, hCbad⟩)).trans
+        (hbad.trans (Nat.mul_le_mul_left _ (List.toFinset_card_le _)))
+    have hn80 : (n : ℝ) ≤ 80 * q := by exact_mod_cast (show n ≤ 80 * q by omega)
+    calc (2 : ℝ) ^ (1 / 2800 * (n : ℝ)) ≤ 2 ^ ((35 : ℝ)⁻¹ * q) :=
+          Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+      _ = (2 ^ (35 : ℝ)⁻¹) ^ q := by rw [Real.rpow_mul (by norm_num), Real.rpow_natCast]
+      _ ≤ (50 / 49) ^ q := pow_le_pow_left₀ (by positivity)
+          ((Real.rpow_inv_le_iff_of_pos (by norm_num) (by norm_num) (by norm_num)).2
+            (by norm_num)) q
+      _ ≤ clauses.length := by
+          rw [div_pow, div_le_iff₀ (by positivity), mul_comm]
+          exact_mod_cast hnat
 
 end Cslib.Logic.LegacyPL.Pigeonhole
