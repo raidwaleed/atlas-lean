@@ -13,6 +13,7 @@ module
 public import MathlibExt.Algebra.Homology.SpectralObjectMap
 public import MathlibExt.Algebra.Homology.SpectralObject.Functor
 public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
+import Mathlib.CategoryTheory.Preadditive.LeftExact
 
 /-!
 # Exact change of coefficients for spectral objects
@@ -175,28 +176,32 @@ def coefficientChangeSpectralObjectIdIso (C : Type uC) [Category.{vC} C] [Abelia
     (𝟭 C).coefficientChangeSpectralObject ι ≅ 𝟭 (Abelian.SpectralObject C ι) :=
   by exact Iso.refl ((𝟭 C).coefficientChangeSpectralObject ι)
 
-/-- Additive homology-preserving coefficient functors compose with the same property.
-The proof uses the native finite-limit and finite-colimit consequences of homology
-preservation, without adding hypotheses to either coefficient functor. -/
+/-- Homology-preserving coefficient functors that preserve zero morphisms compose with the
+same property. Additive homology-preserving functors are the special case. The proof uses
+the finite-limit and finite-colimit consequences of preserving kernels and cokernels,
+without adding hypotheses to either coefficient functor. -/
 instance preservesHomology_comp (U : C ⥤ D)
-    [U.Additive] [U.PreservesHomology] (V : D ⥤ E) [V.Additive] [V.PreservesHomology] :
+    [U.PreservesZeroMorphisms] [U.PreservesHomology] (V : D ⥤ E)
+    [V.PreservesZeroMorphisms] [V.PreservesHomology] :
     (U ⋙ V).PreservesHomology := by
-  let instFiniteLimitsFirst : PreservesFiniteLimits U :=
-    Functor.preservesFiniteLimits_of_preservesHomology U
-  let instFiniteColimitsFirst : PreservesFiniteColimits U :=
-    Functor.preservesFiniteColimits_of_preservesHomology U
-  let instFiniteLimitsSecond : PreservesFiniteLimits V :=
-    Functor.preservesFiniteLimits_of_preservesHomology V
-  let instFiniteColimitsSecond : PreservesFiniteColimits V :=
-    Functor.preservesFiniteColimits_of_preservesHomology V
+  have := fun {X Y : C} (f : X ⟶ Y) ↦ PreservesHomology.preservesKernel U f
+  have := fun {X Y : C} (f : X ⟶ Y) ↦ PreservesHomology.preservesCokernel U f
+  have := fun {X Y : D} (f : X ⟶ Y) ↦ PreservesHomology.preservesKernel V f
+  have := fun {X Y : D} (f : X ⟶ Y) ↦ PreservesHomology.preservesCokernel V f
+  have : PreservesFiniteLimits U := preservesFiniteLimits_of_preservesKernels U
+  have : PreservesFiniteColimits U := preservesFiniteColimits_of_preservesCokernels U
+  have : PreservesFiniteLimits V := preservesFiniteLimits_of_preservesKernels V
+  have : PreservesFiniteColimits V := preservesFiniteColimits_of_preservesCokernels V
   infer_instance
 
-/-- For additive homology-preserving coefficient functors U : C → D and V : D → E,
-changing coefficients by U followed by V is naturally isomorphic to changing them by
-their composite. The interval components are the functor associators, and the boundary
-maps in both descriptions are V(U(δ)). -/
-def coefficientChangeSpectralObjectCompIso (U : C ⥤ D) [U.Additive] [U.PreservesHomology]
-    (V : D ⥤ E) [V.Additive] [V.PreservesHomology]
+/-- For homology-preserving coefficient functors U : C → D and V : D → E that preserve
+zero morphisms, changing coefficients by U followed by V is naturally isomorphic to changing
+them by their composite. Additive homology-preserving functors are the special case. The
+interval components are the functor associators, and the boundary maps in both descriptions
+are V(U(δ)). -/
+def coefficientChangeSpectralObjectCompIso (U : C ⥤ D)
+    [U.PreservesZeroMorphisms] [U.PreservesHomology]
+    (V : D ⥤ E) [V.PreservesZeroMorphisms] [V.PreservesHomology]
     (ι : Type uI) [Category.{vI} ι] :
     (U ⋙ V).coefficientChangeSpectralObject ι ≅
       U.coefficientChangeSpectralObject ι ⋙ V.coefficientChangeSpectralObject ι := by

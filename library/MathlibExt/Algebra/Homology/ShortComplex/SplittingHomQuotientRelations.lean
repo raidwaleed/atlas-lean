@@ -15,8 +15,9 @@ public import Mathlib.GroupTheory.QuotientGroup.Basic
 /-!
 # Representative equality and endpoint naturality
 
-Classes agree precisely when their last endpoints agree, or their difference is in the first-
-map image. Source and row maps preserve that equality, and the last row component describes
+Classes agree precisely when their last endpoints agree, or, when the first map is a
+kernel of the second (for instance, given a splitting), their difference is in the
+first-map image. Source and row maps preserve that equality, and the last row component describes
 the Hom quotient reader.
 
 Let C be preadditive and let S₁ → S₂ → S₃ be a short complex with splitting s.
@@ -57,17 +58,26 @@ theorem homQuotient_mk_eq_iff (x y : P ⟶ S.X₂) :
         QuotientAddGroup.mk y ↔ x ≫ S.g = y ≫ S.g := by
   exact (QuotientAddGroup.kerLift_injective (Preadditive.rightComp P S.g)).eq_iff.symm
 
-include s in
-/-- Point quotient equality is exactly ambiguity by a first-map morphism image.
+/-- Point quotient equality is exactly ambiguity by a first-map morphism image, whenever
+the first map is a kernel of the second.
 
 \([x]=[y]\Longleftrightarrow\exists a,\ a\star f=x-y\).
 
+A splitting s makes f a kernel of g, so the split setting of this file is the special case.
+
 Source: derived here. -/
-theorem homQuotient_mk_eq_iff_first_difference (x y : P ⟶ S.X₂) :
+theorem homQuotient_mk_eq_iff_first_difference
+    (hS : IsLimit (KernelFork.ofι S.f S.zero)) (x y : P ⟶ S.X₂) :
     (QuotientAddGroup.mk x : (P ⟶ S.X₂) ⧸ ((Preadditive.rightComp P S.g)).ker) =
         QuotientAddGroup.mk y ↔ ∃ a : P ⟶ S.X₁, a ≫ S.f = x - y := by
   rw [homQuotient_mk_eq_iff]
-  exact comp_g_eq_iff_exists_comp_f_sub s P x y
+  constructor
+  · intro h
+    have h0 : (x - y) ≫ S.g = 0 := by rw [Preadditive.sub_comp, h, sub_self]
+    obtain ⟨a, ha⟩ := KernelFork.IsLimit.lift' hS (x - y) h0
+    exact ⟨a, ha⟩
+  · rintro ⟨a, ha⟩
+    rw [← sub_eq_zero, ← Preadditive.sub_comp, ← ha, Category.assoc, S.zero, comp_zero]
 
 /-- Source precomposition preserves Hom quotient representative equality.
 
