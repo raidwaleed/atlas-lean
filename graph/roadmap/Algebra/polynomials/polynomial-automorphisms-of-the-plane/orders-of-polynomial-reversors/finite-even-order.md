@@ -1,4 +1,4 @@
-# Finite even order of a polynomial reversor
+# A sufficient condition for polynomial reversors to have finite even order
 
 Let $G$ be the group, under composition, of polynomial maps $\mathbb C^2\to\mathbb C^2$ that have polynomial inverses. Suppose $g\in G$ is not conjugate in $G$ to either of the following:
 
@@ -17,7 +17,7 @@ has finite even order: the least positive integer $m$ with $R^m=\mathrm{id}$ und
 - [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md), for the two polynomial coordinates of a plane map.
 - [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md), for composition and a two-sided polynomial inverse.
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md), here over $\mathbb C$, for the triangular coordinate $p(y)$.
-- [Linear groups, their centers and finite orders](../../../../GroupTheory/linear-groups/general-linear-groups/centers-and-orders/README.md), for the description of $\mathrm{GL}_2(\mathbb C)$ as the group of invertible complex $2\times2$ matrices.
+- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md), applied to the ring of complex $2\times 2$ matrices to express the invertibility of $A$.
 - [Conjugation homomorphism from a group to its automorphism group](../../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md), applied within $G$ to the exclusions and the reversor equation.
 - [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md), here for a reversor under composition.
 
@@ -26,7 +26,7 @@ has finite even order: the least positive integer $m$ with $R^m=\mathrm{id}$ und
 - [Jung–van der Kulk theorem](../jung-van-der-kulk-theorem.md), over $\mathbb C$ and over $\mathbb R$, for the action of $G$ on a tree, in which $g$ fixes no vertex
 - [Classification of tree automorphisms: elliptic versus hyperbolic](../../../../Geometry/geometric-group-theory/bass-serre-theory/tree-automorphism-classification.md), for the axis of $g$
 - [Reversors of a hyperbolic automorphism of a tree](../../../../Geometry/geometric-group-theory/bass-serre-theory/reversors-of-a-hyperbolic-tree-automorphism.md), for the action of $R$ on the axis and the even order
-- [Plane automorphisms that fix a line of the tree have finite order](plane-automorphisms-that-fix-a-line-of-the-tree.md), applied to $R^2$
+- [Plane polynomial automorphisms that fix a line of the Bass–Serre tree pointwise have finite order](plane-automorphisms-that-fix-a-line-of-the-tree.md), applied to $R^2$
 
 ## Related results
 
