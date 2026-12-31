@@ -292,32 +292,38 @@ theorem costBoundedWith_true_iff :
     simp only [CostBoundedWith, ite_true, IsQueryBoundedWith]
     exact forall_congr' fun b => costBoundedWith_true_iff
 
+/-- If `cont x j` implies `cont' x (j + r)` for every output and residual budget, a computation
+bounded by `q` with `cont` is bounded by `q + r` with `cont'` for the same costly operations. -/
+private theorem CostBoundedWith.shift {r : ℕ} (h : ∀ x j, cont x j → cont' x (j + r)) :
+    ∀ {q : ℕ} {c : Q.FreeM α}, CostBoundedWith costly cont q c →
+      CostBoundedWith costly cont' (q + r) c
+  | q, .pure x, hc => (costBoundedWith_pure' _ _).mpr (h x q ((costBoundedWith_pure' _ _).mp hc))
+  | 0, .liftBind _ _, hc => by
+    have ih := fun b => CostBoundedWith.shift h (hc.2 b)
+    cases r with
+    | zero => exact ⟨hc.1, ih⟩
+    | succ r =>
+      rw [Nat.add_succ, CostBoundedWith, hc.1]
+      exact ih
+  | q + 1, .liftBind a _, hc => by
+    rw [Nat.succ_add, CostBoundedWith, Nat.add_right_comm q r 1]
+    have ih := fun b => CostBoundedWith.shift h (hc b)
+    cases ha : costly a <;> rw [ha] at ih <;> exact ih
+
 /-- A cost bound with a weaker continuation condition still holds. -/
 theorem CostBoundedWith.mono_cont (h : ∀ x j, cont x j → cont' x j) :
     ∀ {q : ℕ} {c : Q.FreeM α}, CostBoundedWith costly cont q c →
       CostBoundedWith costly cont' q c
-  | q, .pure x, hc => by cases q <;> exact h x _ hc
-  | 0, .liftBind _ _, hc => ⟨hc.1, fun b => CostBoundedWith.mono_cont h (hc.2 b)⟩
-  | _ + 1, .liftBind _ _, hc => fun b => CostBoundedWith.mono_cont h (hc b)
+  | _, _, hc => CostBoundedWith.shift (r := 0) h hc
 
 /-- Cost bounds are monotone in the budget, for a continuation condition monotone in the
 budget. -/
 theorem CostBoundedWith.mono (hcont : ∀ x j j', j ≤ j' → cont x j → cont x j') :
     ∀ {q q' : ℕ} {c : Q.FreeM α}, q ≤ q' → CostBoundedWith costly cont q c →
       CostBoundedWith costly cont q' c
-  | q, q', .pure x, hq, hc => by
-    cases q <;> cases q' <;> exact hcont x _ _ hq hc
-  | q, q', .liftBind a k, hq, hc => by
-    cases ha : costly a
-    · rw [costBoundedWith_liftBind_of_free ha] at hc ⊢
-      exact fun b => CostBoundedWith.mono hcont hq (hc b)
-    · obtain ⟨q₀, rfl⟩ : ∃ q₀, q = q₀ + 1 := by
-        cases q with
-        | zero => exact absurd hc (not_costBoundedWith_zero_of_costly ha)
-        | succ q₀ => exact ⟨q₀, rfl⟩
-      obtain ⟨q₁, rfl⟩ : ∃ q₁, q' = q₁ + 1 := ⟨q' - 1, by omega⟩
-      rw [costBoundedWith_liftBind_of_costly ha] at hc ⊢
-      exact fun b => CostBoundedWith.mono hcont (by omega) (hc b)
+  | _, _, _, hq, hc => by
+    obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hq
+    exact CostBoundedWith.shift (fun x j => hcont x j _ (Nat.le_add_right j r)) hc
 
 /-- **Sequential composition**: if `c` stays within budget `q` and leaves budget `j` at an output
 `x` from which `f x` stays within `j`, then `c >>= f` stays within `q`. No loss. -/
@@ -344,18 +350,7 @@ continuation condition that holds whenever at least `r` is left. -/
 theorem CostBoundedWith.add_right {r : ℕ} (hcont : ∀ x j, r ≤ j → cont x j) :
     ∀ {q : ℕ} {c : Q.FreeM α}, CostBoundedWith costly (fun _ _ => True) q c →
       CostBoundedWith costly cont (q + r) c
-  | q, .pure x, _ => (costBoundedWith_pure' _ x).mpr (hcont x _ (Nat.le_add_left r q))
-  | q, .liftBind a k, hc => by
-    cases ha : costly a
-    · rw [costBoundedWith_liftBind_of_free ha] at hc ⊢
-      exact fun b => CostBoundedWith.add_right hcont (hc b)
-    · obtain ⟨q₀, rfl⟩ : ∃ q₀, q = q₀ + 1 := by
-        cases q with
-        | zero => exact absurd hc (not_costBoundedWith_zero_of_costly ha)
-        | succ q₀ => exact ⟨q₀, rfl⟩
-      rw [show q₀ + 1 + r = (q₀ + r) + 1 by omega, costBoundedWith_liftBind_of_costly ha]
-      rw [costBoundedWith_liftBind_of_costly ha] at hc
-      exact fun b => CostBoundedWith.add_right hcont (hc b)
+  | _, _, hc => CostBoundedWith.shift (fun x j _ => hcont x _ (Nat.le_add_left r j)) hc
 
 /-- Bounds without a continuation condition are monotone in the budget. -/
 theorem CostBoundedWith.mono_true {q q' : ℕ} {c : Q.FreeM α} (hq : q ≤ q')
@@ -450,19 +445,14 @@ theorem evalPMF_simulate {h : (a : P.A) → (WithSample Smp Q).FreeM (P.B a)}
     ∀ c : (WithSample Smp P).FreeM α,
       evalPMF (withSampleOracle Smp O') (simulate h c) = evalPMF (withSampleOracle Smp O) c
   | .pure _ => rfl
-  | .liftBind (.inl i) k => by
-    change (Smp.dist i).bind (fun b => evalPMF _ (simulate h (k b))) =
-      (Smp.dist i).bind fun b => evalPMF _ (k b)
-    congr 1
-    funext b
-    exact evalPMF_simulate hO (k b)
-  | .liftBind (.inr a) k => by
-    change evalPMF _ (PFunctor.FreeM.bind (h a) fun b => simulate h (k b)) =
-      (O a).bind fun b => evalPMF _ (k b)
-    rw [evalPMF_freeMBind, hO]
-    congr 1
-    funext b
-    exact evalPMF_simulate hO (k b)
+  | .liftBind a k => by
+    have ih := congrArg (PMF.bind (withSampleOracle Smp O a))
+      (funext fun b => evalPMF_simulate hO (k b))
+    cases a with
+    | inl => exact ih
+    | inr =>
+      rw [simulate, evalPMF_freeMBind, hO]
+      exact ih
 
 /-- **Query cost of a simulation**: `q` queries, each answered by a subroutine of at most `q'`
 queries, cost at most `q * q'` queries. -/
@@ -471,21 +461,14 @@ theorem oracleBounded_simulate {h : (a : P.A) → (WithSample Smp Q).FreeM (P.B 
     ∀ {q : ℕ} {c : (WithSample Smp P).FreeM α}, OracleBounded q c →
       OracleBounded (q * q') (simulate h c)
   | q, .pure _, _ => by cases q * q' <;> trivial
-  | q, .liftBind (.inl i) k, hc => by
-    have hc := (FreeM.costBoundedWith_liftBind_of_free (Q := WithSample Smp P)
-      (cont := fun _ _ => True) (costly := Sum.isRight) (a := Sum.inl i) (k := k) rfl q).mp hc
-    exact oracleBoundedWith_sampleThen fun b => oracleBounded_simulate hh (hc b)
-  | q, .liftBind (.inr a) k, hc => by
-    obtain ⟨q₀, rfl⟩ : ∃ q₀, q = q₀ + 1 := by
-      cases q with
-      | zero => exact absurd hc (FreeM.not_costBoundedWith_zero_of_costly rfl)
-      | succ q₀ => exact ⟨q₀, rfl⟩
-    have hc := (FreeM.costBoundedWith_liftBind_of_costly (Q := WithSample Smp P)
-      (cont := fun _ _ => True) (costly := Sum.isRight) (a := Sum.inr a) (k := k) rfl q₀).mp hc
-    rw [show (q₀ + 1) * q' = q' + q₀ * q' by rw [Nat.succ_mul, Nat.add_comm]]
-    change OracleBounded _ (PFunctor.FreeM.bind (h a) fun b => simulate h (k b))
+  | q, .liftBind (.inl _) k, hc => by
+    have hk : ∀ b, OracleBounded q (k b) := (FreeM.costBoundedWith_liftBind_of_free rfl q).mp hc
+    exact oracleBoundedWith_sampleThen fun b => oracleBounded_simulate hh (hk b)
+  | 0, .liftBind (.inr _) _, hc => absurd hc (FreeM.not_costBoundedWith_zero_of_costly rfl)
+  | q + 1, .liftBind (.inr a) _, hc => by
+    rw [simulate, Nat.succ_mul, Nat.add_comm]
     refine FreeM.CostBoundedWith.bind (FreeM.CostBoundedWith.add_right ?_ (hh a))
-    exact fun b j hj => FreeM.CostBoundedWith.mono_true hj (oracleBounded_simulate hh (hc b))
+    exact fun b j hj => OracleBounded.mono hj (oracleBounded_simulate hh (hc b))
 
 /-- **Sampling cost of a simulation**: a computation with at most `q` queries and `s` sampling
 steps, whose queries are answered by subroutines of at most `s'` sampling steps, makes at most
@@ -495,31 +478,17 @@ theorem sampleBounded_simulate {h : (a : P.A) → (WithSample Smp Q).FreeM (P.B 
     ∀ {q s : ℕ} {c : (WithSample Smp P).FreeM α}, OracleBounded q c → SampleBounded s c →
       SampleBounded (s + q * s') (simulate h c)
   | q, s, .pure _, _, _ => by cases s + q * s' <;> trivial
-  | q, s, .liftBind (.inl i) k, hq, hs => by
-    have hq := (FreeM.costBoundedWith_liftBind_of_free (Q := WithSample Smp P)
-      (cont := fun _ _ => True) (costly := Sum.isRight) (a := Sum.inl i) (k := k) rfl q).mp hq
-    obtain ⟨s₀, rfl⟩ : ∃ s₀, s = s₀ + 1 := by
-      cases s with
-      | zero => exact absurd hs (FreeM.not_costBoundedWith_zero_of_costly rfl)
-      | succ s₀ => exact ⟨s₀, rfl⟩
-    have hs := (FreeM.costBoundedWith_liftBind_of_costly (Q := WithSample Smp P)
-      (cont := fun _ _ => True) (costly := Sum.isLeft) (a := Sum.inl i) (k := k) rfl s₀).mp hs
-    rw [show s₀ + 1 + q * s' = (s₀ + q * s') + 1 by omega]
-    exact sampleBoundedWith_sampleThen fun b => sampleBounded_simulate hh (hq b) (hs b)
-  | q, s, .liftBind (.inr a) k, hq, hs => by
-    obtain ⟨q₀, rfl⟩ : ∃ q₀, q = q₀ + 1 := by
-      cases q with
-      | zero => exact absurd hq (FreeM.not_costBoundedWith_zero_of_costly rfl)
-      | succ q₀ => exact ⟨q₀, rfl⟩
-    have hq := (FreeM.costBoundedWith_liftBind_of_costly (Q := WithSample Smp P)
-      (cont := fun _ _ => True) (costly := Sum.isRight) (a := Sum.inr a) (k := k) rfl q₀).mp hq
-    have hs := (FreeM.costBoundedWith_liftBind_of_free (Q := WithSample Smp P)
-      (cont := fun _ _ => True) (costly := Sum.isLeft) (a := Sum.inr a) (k := k) rfl s).mp hs
-    rw [show s + (q₀ + 1) * s' = s' + (s + q₀ * s') by rw [Nat.succ_mul]; omega]
-    change SampleBounded _ (PFunctor.FreeM.bind (h a) fun b => simulate h (k b))
+  | _, 0, .liftBind (.inl _) _, _, hs => absurd hs (FreeM.not_costBoundedWith_zero_of_costly rfl)
+  | q, s + 1, .liftBind (.inl _) k, hq, hs => by
+    have hk : ∀ b, OracleBounded q (k b) := (FreeM.costBoundedWith_liftBind_of_free rfl q).mp hq
+    rw [Nat.succ_add]
+    exact sampleBoundedWith_sampleThen fun b => sampleBounded_simulate hh (hk b) (hs b)
+  | 0, _, .liftBind (.inr _) _, hq, _ => absurd hq (FreeM.not_costBoundedWith_zero_of_costly rfl)
+  | q + 1, s, .liftBind (.inr a) k, hq, hs => by
+    have hk : ∀ b, SampleBounded s (k b) := (FreeM.costBoundedWith_liftBind_of_free rfl s).mp hs
+    rw [simulate, Nat.succ_mul, ← Nat.add_assoc, Nat.add_comm]
     refine FreeM.CostBoundedWith.bind (FreeM.CostBoundedWith.add_right ?_ (hh a))
-    exact fun b j hj =>
-      FreeM.CostBoundedWith.mono_true hj (sampleBounded_simulate hh (hq b) (hs b))
+    exact fun b j hj => SampleBounded.mono hj (sampleBounded_simulate hh (hq b) (hk b))
 
 end Simulate
 
