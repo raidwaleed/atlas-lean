@@ -12,11 +12,11 @@ In the coverability semantics no algorithm decides whether the language of a vec
 ## Proof depends on
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines with increment, decrement and zero-test transitions](../../../equivalence-of-models/counter-machines/two-counter-machines-with-zero-test-transitions.md)
+- [Many-one reducibility of predicates](../../../degrees-and-hierarchies/many-one-reducibility/a-computable-transformation-of-inputs.md)
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability by multi-stack machines is closed under complement](../../../computability/decidable-and-recognizable-predicates/not.md)
 - [Dickson's lemma for finite products of well-quasi-orders](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/dickson-s-lemma.md)
-
-## Expansion
-
-A good expansion adds a page, from a source whose refereed text proves it, for the closure of the languages of $\varepsilon$-free history-deterministic VASS under finite unions in the coverability semantics.
 
 ## Sources
 
