@@ -10,14 +10,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.GeneralizedInstantInsanityDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Logics.Propositional.CookReckhowProperties
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.List.FinRange
 import Mathlib.Tactic.FinCases
 
@@ -35,9 +32,9 @@ colors on a side are exactly the colors `0, …, |C| - 1`, each once.
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance with a
   stacking, and the side colors of a stacking of a well-formed instance pass; that certificate
   has at most `14 (|x| + 1)²` bits on an encoding `x` (`length_certificateOf_le`).
-* `checkPoly`: polynomial-time tests on decoded inputs check each cube against its entry.
-  For each side, a projection over the canonicalized certificate gives a list of colors for
-  the distinctness test `BanksWinner.nodupRaw`.
+* `checkPoly`: the check runs in polynomial time on canonical encodings. `PolyRaw.zip` pairs
+  cubes with entries, and a side has distinct colors exactly when removing duplicates leaves
+  its color list unchanged. `mem_NP_of_polyRaw` handles decoding and canonicalization.
 * `generalizedInstantInsanity_mem_NP`: GENERALIZED INSTANT INSANITY belongs to NP.
 -/
 
@@ -46,9 +43,8 @@ colors on a side are exactly the colors `0, …, |C| - 1`, each once.
 namespace MetaMathlibExt.Complexity.NPComplete.GeneralizedInstantInsanity
 
 open MetaMathlibExt BitstringEncoding
-open Cslib.Complexity.PolynomialEncoding FrameLoop Decoded
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit
-open DecodedInputTests (Checks mem_NP_of_checks)
 
 /-! ### The check on decoded instances -/
 
@@ -211,75 +207,43 @@ private theorem check_complete {i : GeneralizedInstantInsanityInstance} (hw : We
 
 /-! ### Polynomial-time tests on decoded inputs -/
 
--- Each fixed orientation only projects fields of the cube and compares four colors.
-private theorem checksCube {α : Type} [enc : BitstringEncoding α] {c : α → Cube}
-    {e : α → ℕ × ℕ × ℕ × ℕ} (hc : Reads c) (he : Reads e) :
-    Checks (fun z => cubeOk (c z) (e z) = true) := by
-  have face (a : Fin 3) (s : Bool) : Reads (fun z => faceColor (c z) a s) := by
-    have pair : Reads (fun z => oppositePair (c z) a) := by
-      fin_cases a
-      · exact hc.left
-      · exact hc.right.left
-      · exact hc.right.right
-    cases s
-    · exact pair.left
-    · exact pair.right
-  unfold cubeOk
-  induction orientations with
-  | nil => exact ⟨_, Cslib.Complexity.isPolyTime_const false, fun _ => Iff.rfl⟩
-  | cons o os ih =>
-    have ho : Checks (fun z => shows (c z) o (e z) = true) := by
-      simp only [shows, Bool.and_eq_true, decide_eq_true_eq]
-      exact ((((face o.1 o.2.2.1).eq he.left).both
-        ((face o.1 (!o.2.2.1)).eq he.right.left)).both
-        ((face o.2.1 o.2.2.2).eq he.right.right.left)).both
-        ((face o.2.1 (!o.2.2.2)).eq he.right.right.right)
-    simpa only [List.any_cons, Bool.or_eq_true] using ho.or ih
+private theorem checkPoly : PolyRaw (fun z : GeneralizedInstantInsanityInstance × Certificate =>
+    check z.1 z.2) := by
+  -- The axes and sides are fixed lists, not part of the input.
+  have allFixed {α ι : Type} [enc : BitstringEncoding α] {l : List ι} {p : α → ι → Bool}
+      (hp : ∀ i, PolyRaw fun z => p z i) : PolyRaw fun z => l.all (p z) := by
+    induction l with
+    | nil => exact .const true
+    | cons i l ih => exact (hp i).and_comp ih
+  have face (a : Fin 3) (s : Bool) : PolyRaw (fun c : Cube => faceColor c a s) := by
+    fin_cases a <;> cases s <;> dsimp [faceColor, oppositePair] <;> fun_prop
+  have pairs : PolyRaw (fun z : GeneralizedInstantInsanityInstance × Certificate =>
+      z.1.2.zip z.2) := .comp (.pair (.comp .fst .snd) .snd) .zip
+  unfold check
+  refine .and_comp (.and_comp ?_ ?_) ?_
+  · refine .and_comp (by fun_prop) (.all_comp (by fun_prop) ?_)
+    unfold colorsOk
+    apply allFixed
+    intro a
+    fun_prop
+  · refine .and_comp (by fun_prop) (.all_comp pairs ?_)
+    unfold cubeOk
+    induction orientations with
+    | nil => exact .const false
+    | cons o os ih =>
+      refine .or_comp ?_ ih
+      unfold shows
+      fun_prop
+  · apply allFixed
+    intro k
+    have proj : PolyRaw (side k) := by fin_cases k <;> dsimp [side] <;> fun_prop
+    simp only [← List.dedup_eq_self]
+    fun_prop
 
--- The raw list map needs canonical entries, even when the certificate was noncanonical.
-private theorem checksSide (k : Fin 4) : Checks (fun z : GeneralizedInstantInsanityInstance ×
-    Certificate => (z.2.map (side k)).Nodup) := by
-  have proj : PolyRaw (side k) := by
-    fin_cases k
-    · exact PolyRaw.fst
-    · exact PolyRaw.snd.comp PolyRaw.fst
-    · exact (PolyRaw.snd.comp PolyRaw.snd).comp PolyRaw.fst
-    · exact (PolyRaw.snd.comp PolyRaw.snd).comp PolyRaw.snd
-  have canon : PolyCanonical Certificate := polyCanonical_list (polyCanonical_prod polyCanonical_nat
-    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat polyCanonical_nat)))
-  obtain ⟨_, hC, eC⟩ := canon
-  obtain ⟨_, hM, eM⟩ := PolyRaw.listMap (α := Certificate) (f := fun _ => side k) PolyRaw.id
-    (PolyRaw.snd.comp proj)
-  refine ⟨_, BanksWinner.polyNodupRaw true ((polyAfterFrame.comp hC).comp hM), ?_⟩
-  intro s z hz
-  simp only [Function.comp_apply, eC _ _ (decode_pair_fields hz).2, eM,
-    BanksWinner.nodupRaw_nat (bitDecode_bitEncode _), decide_eq_true_eq]
+/-! ### Length of the witness built from a stacking -/
 
-private theorem checkPoly : Checks (fun z : GeneralizedInstantInsanityInstance × Certificate =>
-    check z.1 z.2 = true) := by
-  let Input := GeneralizedInstantInsanityInstance × Certificate
-  have input : Reads (fun z : Input => z) := source
-  have n := input.left.left
-  have cubes := input.left.right
-  have c : Reads (fun z : Input × Cube => z.2) := source.right
-  have colors := cubes.all (R := fun z a => colorsOk z.1.1 a = true) (by
-    simp only [colorsOk_iff]
-    exact (c.left.left.lt n.up).both ((c.left.right.lt n.up).both
-      ((c.right.left.left.lt n.up).both ((c.right.left.right.lt n.up).both
-        ((c.right.right.left.lt n.up).both (c.right.right.right.lt n.up))))))
-  have placements := BusRouting.Reads.zip cubes input.right (p := fun _ a e => cubeOk a e = true)
-    (checksCube source.right.left source.right.right)
-  have sides : Checks (fun z : Input => ∀ k : Fin 4, (z.2.map (side k)).Nodup) := by
-    simpa [Fin.forall_fin_succ] using
-      (checksSide 0).and ((checksSide 1).and ((checksSide 2).and (checksSide 3)))
-  simpa only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_finRange,
-    forall_const, List.forall₂_iff_zip, Prod.forall] using
-    ((Checks.and (cubes.lenEq n) colors).and placements).and sides
-
-/-! ### The certificate is short -/
-
-/-- **The certificate is short.** The certificate of a stacking of a well-formed instance is at
-most `14 (|x| + 1)²` bits long on an encoding `x`. -/
+/-- If `x` decodes to a well-formed instance, the four colors per cube selected by any axes
+`fb`, `lr` and face choices `sf`, `sr` take at most `14 (|x| + 1)²` bits to encode. -/
 private theorem length_certificateOf_le {x : List Bool} {i : GeneralizedInstantInsanityInstance}
     (hx : bitDecode x = some i) (hw : WellFormed i) (fb lr : Fin i.2.length → Fin 3)
     (sf sr : Fin i.2.length → Bool) :
@@ -315,13 +279,17 @@ public theorem generalizedInstantInsanity_mem_NP :
     polyDecodable_prod hn (polyDecodable_list (polyDecodable_prod hp (polyDecodable_prod hp hp)))
   have hc : PolyDecodable Certificate :=
     polyDecodable_list (polyDecodable_prod hn (polyDecodable_prod hn hp))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ GeneralizedInstantInsanityFeasible i)
-    (check := fun i c => check i c = true) hi hc (Polynomial.C 14 * (Polynomial.X + 1) ^ 2)
-    (fun x => ?_) checkPoly (fun _ _ => check_sound) (fun x i hx hg => ?_)
+  have cn := polyCanonical_nat
+  have cp := polyCanonical_prod cn cn
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ GeneralizedInstantInsanityFeasible i)
+    (polyCanonical_prod cn (polyCanonical_list (polyCanonical_prod cp (polyCanonical_prod cp cp))))
+    hi (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cp))) hc
+    (fun x => ?_) checkPoly (fun _ _ => check_sound) (Polynomial.C 14 * (Polynomial.X + 1) ^ 2)
+    (fun i hg => ?_)
   · cases hx : bitDecode (α := GeneralizedInstantInsanityInstance) x <;>
       simp [generalizedInstantInsanityDec, hx]
   · obtain ⟨hw, fb, lr, sf, sr, hne, h₁, h₂, h₃, h₄⟩ := hg
     exact ⟨certificateOf i.2 fb lr sf sr, check_complete hw hne h₁ h₂ h₃ h₄,
-      by simpa using length_certificateOf_le hx hw fb lr sf sr⟩
+      by simpa using length_certificateOf_le (bitDecode_bitEncode i) hw fb lr sf sr⟩
 
 end MetaMathlibExt.Complexity.NPComplete.GeneralizedInstantInsanity
