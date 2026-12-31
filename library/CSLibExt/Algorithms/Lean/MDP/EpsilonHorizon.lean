@@ -96,22 +96,14 @@ theorem mul_pow_div_le_of_epsilonHorizonTime_le {Rmax γ ε : ℝ} (hR : 0 ≤ R
     Rmax * γ ^ T / (1 - γ) ≤ ε := by
   have h1γ : 0 < 1 - γ := sub_pos.2 hγ1
   rw [div_le_iff₀ h1γ]
-  by_cases hsmall : Rmax ≤ ε * (1 - γ)
-  · calc Rmax * γ ^ T ≤ Rmax * 1 := mul_le_mul_of_nonneg_left (pow_le_one₀ hγ0 hγ1.le) hR
-      _ ≤ ε * (1 - γ) := by rw [mul_one]; exact hsmall
-  · have hT' : epsilonHorizonTime Rmax γ ε ≤ T := hT.resolve_left hsmall
-    have hεγ : 0 < ε * (1 - γ) := mul_pos hε h1γ
-    have hx : 0 < Rmax / (ε * (1 - γ)) := div_pos (hεγ.trans (not_le.1 hsmall)) hεγ
-    have hlog : Real.log (Rmax / (ε * (1 - γ))) ≤ (1 - γ) * T := by
-      rw [epsilonHorizonTime, inv_mul_le_iff₀ h1γ] at hT'
-      exact hT'
-    have hexp : Rmax ≤ Real.exp ((1 - γ) * T) * (ε * (1 - γ)) :=
-      (div_le_iff₀ hεγ).1 ((Real.log_le_iff_le_exp hx).1 hlog)
-    calc Rmax * γ ^ T ≤ Rmax * Real.exp (-((1 - γ) * T)) :=
-          mul_le_mul_of_nonneg_left (pow_le_exp_neg hγ0 T) hR
-      _ ≤ ε * (1 - γ) := by
-          rw [Real.exp_neg, mul_inv_le_iff₀ (Real.exp_pos _)]
-          linarith
+  rcases le_or_gt Rmax (ε * (1 - γ)) with hsmall | hlarge
+  · exact (mul_le_of_le_one_right hR (pow_le_one₀ hγ0 hγ1.le)).trans hsmall
+  · have hεγ : 0 < ε * (1 - γ) := mul_pos hε h1γ
+    have hT' := hT.resolve_left hlarge.not_ge
+    rw [epsilonHorizonTime, inv_mul_le_iff₀ h1γ,
+      Real.log_le_iff_le_exp (div_pos (hεγ.trans hlarge) hεγ), div_le_iff₀ hεγ] at hT'
+    refine (mul_le_mul hT' (pow_le_exp_neg hγ0 T) (by positivity) (by positivity)).trans_eq ?_
+    rw [mul_right_comm, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]
 
 namespace History
 
@@ -166,12 +158,9 @@ theorem truncatedDiscountedValue_eq_sum (γ : ℝ) (T : ℕ) :
         (History.discountedReturn M γ T p.1 + γ ^ T * M.reward (History.last T p.1) p.2.1)) = _
     simp only [mul_add, Finset.sum_add_distrib]
     congr 1
-    · rw [truncatedDiscountedValue, Fintype.sum_prod_type]
-      refine Finset.sum_congr rfl fun x _ => ?_
-      rw [← sum_law_succ_toReal M hM π s₀ T x, Finset.sum_mul]
-    · rw [expectedReward, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun p _ => ?_
-      ring
+    · simp only [truncatedDiscountedValue, Fintype.sum_prod_type (α₂ := A × S),
+        ← sum_law_succ_toReal M hM π s₀ T, Finset.sum_mul]
+    · simp only [expectedReward, Finset.mul_sum, mul_left_comm]
 
 omit [DecidableEq S] in
 /-- **Every reward of a Markov decision process with finitely many states and actions is at most,
@@ -197,13 +186,10 @@ private theorem expectedReward_nonneg (hr : ∀ s a, 0 ≤ M.reward s a) (t : �
 
 private theorem expectedReward_le {C : ℝ} (hC : ∀ s a, M.reward s a ≤ C) (t : ℕ) :
     expectedReward M hM π s₀ t ≤ C := by
-  calc expectedReward M hM π s₀ t
-      ≤ ∑ p : History S A t × (A × S), (law M hM π s₀ (t + 1) p).toReal * C :=
-        Finset.sum_le_sum fun _ _ => mul_le_mul_of_nonneg_left (hC _ _) ENNReal.toReal_nonneg
-    _ = C := by
-        rw [← Finset.sum_mul]
-        change (∑ h : History S A (t + 1), (law M hM π s₀ (t + 1) h).toReal) * C = C
-        rw [sum_law_toReal, one_mul]
+  refine (Finset.sum_le_sum fun _ _ =>
+    mul_le_mul_of_nonneg_left (hC _ _) ENNReal.toReal_nonneg).trans_eq ?_
+  rw [← Finset.sum_mul]
+  exact (congrArg (· * C) (sum_law_toReal M hM π s₀ (t + 1))).trans (one_mul C)
 
 -- For `0 ≤ γ < 1` the `T`-step discounted returns converge to the discounted value.
 theorem tendsto_truncatedDiscountedValue {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) :
@@ -232,21 +218,13 @@ theorem discountedValue_le_truncatedDiscountedValue_add {γ C : ℝ} (hγ0 : 0 �
     (hC : ∀ s a, M.reward s a ≤ C) (T : ℕ) :
     discountedValue M hM π s₀ γ ≤
       truncatedDiscountedValue M hM π s₀ γ T + C * γ ^ T / (1 - γ) := by
-  rw [discountedValue_eq_add_tail M hM π s₀ hγ0 hγ1 T]
-  refine add_le_add le_rfl ?_
-  have htail : Summable fun k : ℕ => γ ^ (k + T) * expectedReward M hM π s₀ (k + T) :=
-    (summable_nat_add_iff T).2 (summable_discountedReward M hM π s₀ hγ0 hγ1)
-  have hgeom : Summable fun k : ℕ => γ ^ T * C * γ ^ k :=
-    (summable_geometric_of_lt_one hγ0 hγ1).mul_left _
-  calc ∑' k : ℕ, γ ^ (k + T) * expectedReward M hM π s₀ (k + T)
-      ≤ ∑' k : ℕ, γ ^ T * C * γ ^ k := by
-        refine htail.tsum_le_tsum (fun k => ?_) hgeom
-        calc γ ^ (k + T) * expectedReward M hM π s₀ (k + T) ≤ γ ^ (k + T) * C :=
-              mul_le_mul_of_nonneg_left (expectedReward_le M hM π s₀ hC _) (pow_nonneg hγ0 _)
-          _ = γ ^ T * C * γ ^ k := by ring
-    _ = C * γ ^ T / (1 - γ) := by
-        rw [tsum_mul_left, tsum_geometric_of_lt_one hγ0 hγ1, div_eq_mul_inv]
-        ring
+  rw [discountedValue_eq_add_tail M hM π s₀ hγ0 hγ1 T, div_eq_mul_inv,
+    ← tsum_geometric_of_lt_one hγ0 hγ1, ← tsum_mul_left]
+  refine add_le_add le_rfl (((summable_nat_add_iff T).2
+    (summable_discountedReward M hM π s₀ hγ0 hγ1)).tsum_le_tsum (fun k => ?_)
+      ((summable_geometric_of_lt_one hγ0 hγ1).mul_left _))
+  rw [mul_assoc, ← pow_add, add_comm T, mul_comm C]
+  exact mul_le_mul_of_nonneg_left (expectedReward_le M hM π s₀ hC _) (pow_nonneg hγ0 _)
 
 /-- **Epsilon-horizon time truncation.** Let $M$ be a stochastic Markov decision process with
 finitely many states and actions whose reward at each state $i$ is $R(i)$ whatever the action, with
@@ -280,16 +258,12 @@ theorem epsilon_horizon_truncation {R : S → ℝ} {Rmax γ ε : ℝ}
       ∀ T : ℕ, (Rmax ≤ ε * (1 - γ) ∨ epsilonHorizonTime Rmax γ ε ≤ T) → ∀ i : S,
         truncatedDiscountedValue M hM π i γ T ≤ discountedValue M hM π i γ ∧
           discountedValue M hM π i γ ≤ truncatedDiscountedValue M hM π i γ T + ε := by
-  have hr0 : ∀ s a, 0 ≤ M.reward s a := fun s a => (hR s a).symm ▸ hR0 s
-  have hrmax : ∀ s a, M.reward s a ≤ Rmax := fun s a => (hR s a).symm ▸ hRmax s
   refine ⟨fun i => tendsto_truncatedDiscountedValue M hM π i hγ0 hγ1, fun T hT i =>
-    ⟨truncatedDiscountedValue_le_discountedValue M hM π i hγ0 hγ1 hr0 T, ?_⟩⟩
-  calc discountedValue M hM π i γ
-      ≤ truncatedDiscountedValue M hM π i γ T + Rmax * γ ^ T / (1 - γ) :=
-        discountedValue_le_truncatedDiscountedValue_add M hM π i hγ0 hγ1 hrmax T
-    _ ≤ truncatedDiscountedValue M hM π i γ T + ε :=
-        add_le_add le_rfl (mul_pow_div_le_of_epsilonHorizonTime_le ((hR0 i).trans (hRmax i)) hγ0
-          hγ1 hε hT)
+    ⟨truncatedDiscountedValue_le_discountedValue M hM π i hγ0 hγ1
+      (fun s a => (hR s a).symm ▸ hR0 s) T, ?_⟩⟩
+  exact (discountedValue_le_truncatedDiscountedValue_add M hM π i hγ0 hγ1
+    (fun s a => (hR s a).symm ▸ hRmax s) T).trans (add_le_add le_rfl
+      (mul_pow_div_le_of_epsilonHorizonTime_le ((hR0 i).trans (hRmax i)) hγ0 hγ1 hε hT))
 
 end HistoryPolicy
 
