@@ -75,13 +75,14 @@ theorem integral_exp_le_of_le {X : Ω → ℝ} (hX : MemLp X 2 μ) {b v t : ℝ}
       rw [Freedman.coefficient]
       ring_nf
 
-/-- **Bennett's inequality and its Bernstein relaxation: for a random variable $X \le b$ with
-$b > 0$ and $\mathbb{E}[e^{tX}] \le \exp\big(\frac{v}{b^2}(e^{tb} - 1 - tb)\big)$ for every
-$t \ge 0$, with $v > 0$, every $\varepsilon \ge 0$ has
+/-- **Bennett's inequality and its Bernstein relaxation: for a random variable $X$ bounded above
+almost surely, $b > 0$ and $v > 0$ with
+$\mathbb{E}[e^{tX}] \le \exp\big(\frac{v}{b^2}(e^{tb} - 1 - tb)\big)$ for every $t \ge 0$, every
+$\varepsilon \ge 0$ has
 $\Pr[X \ge \varepsilon] \le \exp\big(-\frac{v}{b^2} h(\frac{b\varepsilon}{v})\big)$, which is at
 most $\exp\big(-\frac{\varepsilon^2}{2(v + b\varepsilon/3)}\big)$, where
 $h(u) = (1 + u)\log(1 + u) - u$.** Let $X$ be a real random variable, measurable up to a null set,
-with $X \le b$ almost surely for some $b > 0$, and let $v > 0$ be such that
+with $X \le c$ almost surely for some real $c$, let $b > 0$, and let $v > 0$ be such that
 $\mathbb{E}[e^{tX}] \le \exp\big(\frac{v}{b^2}(e^{tb} - 1 - tb)\big)$ for every $t \ge 0$. Then
 for every $\varepsilon \ge 0$, with the natural logarithm,
 
@@ -90,11 +91,15 @@ $$
   \le \exp\Big(-\frac{\varepsilon^2}{2(v + b\varepsilon/3)}\Big).
 $$
 
+The bound $c$ only makes the exponential moments finite and may differ from $b$: for the mean of
+$n$ independent variables at most $1$, the moment bound holds with $b = 1/n$ while the mean is at
+most $1$.
+
 Source: in substance, G. Bennett, *Probability inequalities for the sum of independent random
 variables*, Journal of the American Statistical Association 57 (1962); D. A. Freedman, *On tail
 probabilities for martingales*, The Annals of Probability 3 (1975). -/
 theorem measureReal_ge_le_bennett {X : Ω → ℝ} (hXm : AEMeasurable X μ) {b v : ℝ} (hb : 0 < b)
-    (hv : 0 < v) (hcap : ∀ᵐ ω ∂μ, X ω ≤ b)
+    (hv : 0 < v) {c : ℝ} (hcap : ∀ᵐ ω ∂μ, X ω ≤ c)
     (hmgf : ∀ t, 0 ≤ t → μ[fun ω ↦ exp (t * X ω)] ≤ exp (v / b ^ 2 * (exp (t * b) - 1 - t * b)))
     {ε : ℝ} (hε : 0 ≤ ε) :
     μ.real {ω | ε ≤ X ω} ≤
@@ -110,7 +115,7 @@ theorem measureReal_ge_le_bennett {X : Ω → ℝ} (hXm : AEMeasurable X μ) {b 
   constructor
   · have hint : Integrable (fun ω ↦ exp (t₀ * X ω)) μ := by
       refine Integrable.of_bound (continuous_exp.comp_aestronglyMeasurable
-        (hXm.aestronglyMeasurable.const_mul t₀)) (exp (t₀ * b)) ?_
+        (hXm.aestronglyMeasurable.const_mul t₀)) (exp (t₀ * c)) ?_
       filter_upwards [hcap] with ω hω
       rw [Real.norm_of_nonneg (exp_pos _).le]
       exact exp_le_exp.2 (mul_le_mul_of_nonneg_left hω ht₀)
