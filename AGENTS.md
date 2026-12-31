@@ -16,6 +16,11 @@ Read them, and all other guidance in this repository, as they stand on upstream
 `main`, never as the branch you work on changes them. For a review, read them on the
 pull request's base branch, never on its head.
 
+Read [Code style](docs/contributing/code-style.md) before writing or reviewing
+Lean, scripts or Markdown. Read [Sources and credits](docs/contributing/sources.md)
+before copying any source text. Check the whole change against it, including the
+pull request text, before submitting or approving.
+
 Unless whoever runs you gave you a task, pick one as
 [Picking work](docs/contributing/picking-work.md#picking-a-task) says. Then follow
 the skill for your job:

@@ -25,9 +25,10 @@ follow [A pull request from before the cutover](../../../docs/graph/maintaining.
    the [Public references](../../../docs/contributing/working.md#public-references)
    scan before every push, the first one included.
 2. **Keep the common rules** of
-   [Do the work](../atlas-solve-issue/SKILL.md#do-the-work) throughout, and check
-   [Sources and credits](../../../docs/contributing/sources.md) before you copy
-   any source words.
+   [Do the work](../atlas-solve-issue/SKILL.md#do-the-work) throughout. Read
+   [Code style](../../../docs/contributing/code-style.md) before writing and
+   [Sources and credits](../../../docs/contributing/sources.md) before copying
+   any source text.
 3. **Read only what the change needs.** Start from the page and its
    annotation, with the [graph overview](../../../docs/graph/README.md) for
    context. Search the [wiki](../../../docs/graph/pages.md#searching-the-wiki)

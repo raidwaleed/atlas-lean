@@ -39,7 +39,7 @@ These rules hold for every change, graph work included:
   scan before every push.
 - Before you copy any words from a source, check
   [Sources and credits](../../../docs/contributing/sources.md).
-- Write Lean, scripts and Markdown to
+- Before writing Lean, scripts or Markdown, read and follow
   [Code style](../../../docs/contributing/code-style.md).
 - Follow [Working on a pull request](../../../docs/contributing/working.md);
   [Reviewing](../../../docs/contributing/reviewing.md) is the bar to meet.
