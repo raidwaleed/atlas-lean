@@ -15,6 +15,7 @@ Translation and modulation operators on $L^2(\mathbb{R}^d)$, the Heisenberg comm
 - [Moyal orthogonality relation for the Short-Time Fourier Transform](moyal-orthogonality-relation.md)
 - [Bounded operators that commute with all time-frequency shifts are scalar](operators-commuting-with-all-time-frequency-shifts.md)
 - [STFT inversion formula and reproducing-kernel range](stft-inversion-and-reproducing-kernel.md)
+- [Change of window for the Short-Time Fourier Transform](change-of-window-for-the-stft.md)
 - [Cross-Wigner distribution](wigner-distribution.md)
 - [Ambiguity function and symplectic Fourier duality](ambiguity-function-and-symplectic-fourier-transform.md)
 - [Wigner–Moyal formula and marginal identities](wigner-moyal-formula-and-marginals.md)

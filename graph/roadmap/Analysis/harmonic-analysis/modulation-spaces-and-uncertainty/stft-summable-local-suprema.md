@@ -21,16 +21,15 @@ $$
 
 ## Proof depends on
 
+- [Change of window for the Short-Time Fourier Transform](../time-frequency-representations/change-of-window-for-the-stft.md)
+- [Summed local suprema of a convolution](local-suprema-of-a-convolution.md), for $m=2d$
 - [STFT inversion formula and reproducing-kernel range](../time-frequency-representations/stft-inversion-and-reproducing-kernel.md)
 - [Gaussian-window STFT of time-frequency shifted Gaussians](gaussian-stft-phase-space-localization.md)
 - [Heisenberg commutation relations and Fourier intertwining](../time-frequency-representations/heisenberg-commutation-relations.md)
 
 ## Expansion
 
-A good expansion first compares the statement with §12.1 of Gröchenig's book, then gives pages for:
-
-- the pointwise domination of $|V_g f|$ by the convolution $|V_\phi f| * |V_g \phi|$;
-- the bound, by a constant depending only on $d$, of the sum of the suprema over unit cubes of $K * H$ by $\|K\|_{L^1}$ times the same sum for $H$, for nonnegative $K \in L^1(\mathbb R^{2d})$ and continuous $H \ge 0$.
+The domination by a convolution and the bound for its local suprema have pages, listed above, and the statement follows from them. It remains to compare the statement with §12.1 of Gröchenig's book.
 
 ## Sources
 
