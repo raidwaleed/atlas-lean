@@ -48,24 +48,12 @@ private def hs_mapX {R : Type u} [CommRing R] {L L' : Type v}
     change PolynomialModule.map R f (p • q) = p • PolynomialModule.map R f q
     rw [PolynomialModule.map_smul, Algebra.algebraMap_self, Polynomial.map_id]
 
-/-- The coefficients of a `coeffLinearEquiv` preimage. -/
-private theorem hs_symm_coeff {R : Type u} [CommRing R] {L : Type v}
-    [AddCommGroup L] [Module R L] (c : ℕ →₀ L) :
-    ((PolynomialModule.coeffLinearEquiv R R).symm c).coeff = c :=
-  LinearEquiv.apply_symm_apply (PolynomialModule.coeffLinearEquiv R R) c
-
-/-- Extension of scalars to `R[X]` preserves module projectivity. (module level) -/
-private theorem hs_projective_polynomialModule_module {R : Type u} [CommRing R]
-    {L : Type v} [AddCommGroup L] [Module R L] [Module.Projective R L] :
-    Module.Projective R[X] (PolynomialModule R L) :=
-  Module.Projective.of_equiv'
-    (PolynomialModule.polynomialTensorProductLEquivPolynomialModule R L)
-
 /-- Extension of scalars to `R[X]` preserves categorical projectivity. -/
 private theorem hs_projective_polynomialModule {R : Type u} [CommRing R] [Small.{v} R[X]]
     {L : Type v} [AddCommGroup L] [Module R L] [Module.Projective R L] :
     Projective (ModuleCat.of R[X] (PolynomialModule R L)) :=
-  (IsProjective.iff_projective _).mp hs_projective_polynomialModule_module
+  (IsProjective.iff_projective _).mp <| Module.Projective.of_equiv'
+    (PolynomialModule.polynomialTensorProductLEquivPolynomialModule R L)
 
 /-- Base change of projective dimension along `R → R[X]`. -/
 private theorem hs_baseChange_pd {R : Type u} [CommRing R] [Small.{v} R] [Small.{v} R[X]]
@@ -74,10 +62,8 @@ private theorem hs_baseChange_pd {R : Type u} [CommRing R] [Small.{v} R] [Small.
     HasProjectiveDimensionLE (ModuleCat.of R[X] (PolynomialModule R L)) d := by
   induction d generalizing L with
   | zero =>
-      have h0 : Projective (ModuleCat.of R L) :=
-        (projective_iff_hasProjectiveDimensionLE_zero _).mpr ‹_›
-      have hmod : Module.Projective R L := (IsProjective.iff_projective L).mpr h0
-      have hmodI := hmod
+      have hmod : Module.Projective R L := (IsProjective.iff_projective L).mpr
+        ((projective_iff_hasProjectiveDimensionLE_zero _).mpr ‹_›)
       exact (projective_iff_hasProjectiveDimensionLE_zero _).mp hs_projective_polynomialModule
   | succ d ih =>
       rcases ModuleCat.enoughProjectives.1 (ModuleCat.of R L) with ⟨⟨P, f⟩⟩
@@ -86,7 +72,6 @@ private theorem hs_baseChange_pd {R : Type u} [CommRing R] [Small.{v} R] [Small.
         LinearMap.shortExact_shortComplexKer hsurj
       have hK : HasProjectiveDimensionLT (LinearMap.shortComplexKer f.hom).X₁ (d + 1) :=
         (T_exact.hasProjectiveDimensionLT_X₃_iff d ‹_›).mp ‹_›
-      have hKI := hK
       have ihK := ih (LinearMap.ker f.hom)
       have hcomp : (hs_mapX f.hom).comp (hs_mapX (LinearMap.ker f.hom).subtype) = 0 := by
         refine LinearMap.ext fun q => PolynomialModule.coeff_eq_zero.mp ?_
@@ -97,7 +82,6 @@ private theorem hs_baseChange_pd {R : Type u} [CommRing R] [Small.{v} R] [Small.
           rw [← ModuleCat.ofHom_comp, hcomp, ModuleCat.ofHom_zero])
       have hPmod : Module.Projective R (P : Type v) :=
         (IsProjective.iff_projective (P : Type v)).mpr ‹_›
-      have hPmodI := hPmod
       have hPX₂ : Projective T'.X₂ := hs_projective_polynomialModule
       have T'_exact : T'.ShortExact := by
         have hinj := Submodule.injective_subtype (LinearMap.ker f.hom)
@@ -124,86 +108,42 @@ private theorem hs_coeff_X_smul_succ {R : Type u} [CommRing R] {N : Type v}
   rw [← Polynomial.monomial_one_one_eq_X, PolynomialModule.monomial_smul_apply]
   simp
 
-/-- Coefficients of `X • q` at index zero. -/
-private theorem hs_coeff_X_smul_zero {R : Type u} [CommRing R] {N : Type v}
-    [AddCommGroup N] [Module R N] (q : PolynomialModule R N) :
-    ((Polynomial.X : R[X]) • q).coeff 0 = 0 := by
-  rw [← Polynomial.monomial_one_one_eq_X, PolynomialModule.monomial_smul_apply]
-  simp
-
-/-- The tensor equivalence sends `Xⁱ ⊗ₜ m` to `single i m`. -/
-private theorem hs_equiv_tmul {R : Type u} [CommRing R] {N : Type v}
-    [AddCommGroup N] [Module R N] (i : ℕ) (m : N) :
-    (PolynomialModule.polynomialTensorProductLEquivPolynomialModule R N)
-      (((Polynomial.X : R[X]) ^ i) ⊗ₜ[R] m) = PolynomialModule.single R i m := by
-  change (LinearMap.liftBaseChange R[X] (PolynomialModule.lsingle R 0))
-    (((Polynomial.X : R[X]) ^ i) ⊗ₜ[R] m) = _
-  rw [LinearMap.liftBaseChange_tmul]
-  have hls : PolynomialModule.lsingle R (M := N) 0 m = PolynomialModule.single R 0 m := by
-    apply PolynomialModule.coeff_injective
-    ext n
-    rw [PolynomialModule.lsingle_apply, PolynomialModule.coeff_single]
-    simp [Finsupp.single_apply]
-  rw [hls, ← Polynomial.monomial_one_right_eq_X_pow,
-    PolynomialModule.monomial_smul_single, add_zero, one_smul]
-
 section hs_char
 
 variable {R : Type u} [CommRing R] {N : Type v}
   [AddCommGroup N] [Module R[X] N] [Module R N] [IsScalarTower R R[X] N]
 
-/-- Multiply by `X` as an `R`-linear endomorphism. -/
-private def hs_xAct : N →ₗ[R] N :=
-  ((Polynomial.X : R[X]) • (LinearMap.id : N →ₗ[R[X]] N)).restrictScalars R
-
-/-- `hs_xAct m = X • m`. -/
-private theorem hs_xAct_apply (m : N) :
-    hs_xAct (R := R) m = (Polynomial.X : R[X]) • m := rfl
-
 /-- Evaluation of coefficients: `Σ single i mᵢ ↦ Σ Xⁱ • mᵢ`. -/
-private def hs_phi : PolynomialModule R N →ₗ[R[X]] N :=
-  (LinearMap.liftBaseChange R[X] (LinearMap.id : N →ₗ[R] N)).comp
-    (PolynomialModule.polynomialTensorProductLEquivPolynomialModule R N).symm.toLinearMap
+private def hs_phi : PolynomialModule R N →ₗ[R[X]] N where
+  toFun q := PolynomialModule.eval (Polynomial.X : R[X]) (PolynomialModule.map R[X] .id q)
+  map_add' := by simp
+  map_smul' p q := by
+    rw [PolynomialModule.map_smul, PolynomialModule.eval_smul, Polynomial.eval_map_algebraMap,
+      Polynomial.aeval_X_left_apply, RingHom.id_apply]
 
 /-- `p ↦ X • p − (X acting on each coefficient)`. -/
 private def hs_psi : PolynomialModule R N →ₗ[R[X]] PolynomialModule R N :=
   (Polynomial.X : R[X]) • (LinearMap.id : PolynomialModule R N →ₗ[R[X]] _) -
-    hs_mapX hs_xAct
+    hs_mapX (Algebra.lsmul R R N (Polynomial.X : R[X]))
 
 /-- `hs_phi` on singletons. -/
 private theorem hs_phi_single (i : ℕ) (m : N) :
     hs_phi (PolynomialModule.single R i m) = (Polynomial.X : R[X]) ^ i • m := by
-  have hsymm : (PolynomialModule.polynomialTensorProductLEquivPolynomialModule R N).symm
-      (PolynomialModule.single R i m) = ((Polynomial.X : R[X]) ^ i) ⊗ₜ[R] m :=
-    (LinearEquiv.symm_apply_eq _).mpr (hs_equiv_tmul i m).symm
-  change (LinearMap.liftBaseChange R[X] (LinearMap.id : N →ₗ[R] N))
-    ((PolynomialModule.polynomialTensorProductLEquivPolynomialModule R N).symm
-      (PolynomialModule.single R i m)) = _
-  rw [hsymm, LinearMap.liftBaseChange_tmul, LinearMap.id_apply]
+  simp [hs_phi]
 
 /-- `hs_psi` on singletons. -/
 private theorem hs_psi_single (i : ℕ) (m : N) :
     hs_psi (PolynomialModule.single R i m) = PolynomialModule.single R (i + 1) m
       - PolynomialModule.single R i ((Polynomial.X : R[X]) • m) := by
-  have hsub : hs_psi (PolynomialModule.single R i m)
-      = ((Polynomial.X : R[X]) •
-          (LinearMap.id : PolynomialModule R N →ₗ[R[X]] _))
-          (PolynomialModule.single R i m)
-        - hs_mapX hs_xAct (PolynomialModule.single R i m) := rfl
-  have h1 : ((Polynomial.X : R[X]) •
-      (LinearMap.id : PolynomialModule R N →ₗ[R[X]] _)) (PolynomialModule.single R i m)
-      = PolynomialModule.single R (i + 1) m := by
-    rw [← Polynomial.monomial_one_one_eq_X, LinearMap.smul_apply, LinearMap.id_apply,
-      PolynomialModule.monomial_smul_single, add_comm (1 : ℕ) i, one_smul]
-  rw [hsub, h1]
-  change _ - PolynomialModule.map R hs_xAct (PolynomialModule.single R i m) = _
-  rw [PolynomialModule.map_single, hs_xAct_apply]
+  change (Polynomial.X : R[X]) • PolynomialModule.single R i m -
+    PolynomialModule.map R (Algebra.lsmul R R N (Polynomial.X : R[X]))
+      (PolynomialModule.single R i m) = _
+  rw [← Polynomial.monomial_one_one_eq_X, PolynomialModule.monomial_smul_single, add_comm 1 i,
+    one_smul, PolynomialModule.map_single, Algebra.lsmul_coe]
 
 /-- `hs_phi` is surjective. -/
-private theorem hs_phi_surjective : Function.Surjective (hs_phi (R := R) (N := N)) := by
-  intro m
-  refine ⟨PolynomialModule.single R 0 m, ?_⟩
-  rw [hs_phi_single, pow_zero, one_smul]
+private theorem hs_phi_surjective : Function.Surjective (hs_phi (R := R) (N := N)) :=
+  fun m => ⟨PolynomialModule.single R 0 m, by rw [hs_phi_single, pow_zero, one_smul]⟩
 
 /-- `hs_phi (hs_psi q) = 0` for all `q`. -/
 private theorem hs_phi_psi_apply (q : PolynomialModule R N) : hs_phi (hs_psi q) = 0 := by
@@ -216,61 +156,29 @@ private theorem hs_phi_psi_apply (q : PolynomialModule R N) : hs_phi (hs_psi q) 
 
 /-- `hs_phi ∘ₗ hs_psi = 0`. -/
 private theorem hs_phi_comp_psi :
-    (hs_phi (R := R) (N := N)).comp (hs_psi (R := R) (N := N)) = 0 := by
-  apply LinearMap.ext
-  intro q
-  simp only [LinearMap.comp_apply, LinearMap.zero_apply]
-  exact hs_phi_psi_apply q
+    (hs_phi (R := R) (N := N)).comp (hs_psi (R := R) (N := N)) = 0 :=
+  LinearMap.ext hs_phi_psi_apply
 
 /-- `hs_psi` is injective. -/
 private theorem hs_psi_injective : Function.Injective (hs_psi (R := R) (N := N)) := by
   rw [injective_iff_map_eq_zero]
   intro q hq
-  have hsplit : ∀ n, (hs_psi (R := R) (N := N) q).coeff (n + 1)
-      = q.coeff n - (Polynomial.X : R[X]) • q.coeff (n + 1) := by
-    intro n
-    have hsub : hs_psi (R := R) (N := N) q
-        = (Polynomial.X : R[X]) • q - hs_mapX (hs_xAct (R := R)) q := rfl
-    have e1 : (PolynomialModule.coeffLinearEquiv R R) (hs_psi (R := R) (N := N) q)
-        = (PolynomialModule.coeffLinearEquiv R R) ((Polynomial.X : R[X]) • q)
-          - (PolynomialModule.coeffLinearEquiv R R)
-            (hs_mapX (hs_xAct (R := R)) q) := by
-      rw [hsub]
-      exact map_sub _ _ _
-    have e2 : ∀ p : PolynomialModule R N,
-        (PolynomialModule.coeffLinearEquiv R R) p = p.coeff := fun p => rfl
-    rw [e2, e2, e2] at e1
-    have e3 := congrArg (fun c => c (n + 1)) e1
-    simp only [Finsupp.sub_apply] at e3
-    rw [hs_coeff_X_smul_succ] at e3
-    exact e3
-  have hrec : ∀ n, q.coeff n = (Polynomial.X : R[X]) • q.coeff (n + 1) := by
-    intro n
-    have hqn : (hs_psi (R := R) (N := N) q).coeff (n + 1) = 0 := by simp [hq]
-    rw [hsplit] at hqn
-    exact sub_eq_zero.mp hqn
+  have hrec : ∀ n, q.coeff n = (Polynomial.X : R[X]) • q.coeff (n + 1) := fun n => by
+    have h : ((Polynomial.X : R[X]) • q).coeff (n + 1) - (Polynomial.X : R[X]) • q.coeff (n + 1)
+        = 0 := congrArg (fun p : PolynomialModule R N => p.coeff (n + 1)) hq
+    rwa [hs_coeff_X_smul_succ, sub_eq_zero] at h
   have hpow : ∀ (n j : ℕ),
       q.coeff n = ((Polynomial.X : R[X]) ^ j) • q.coeff (n + j) := by
     intro n j
     induction j with
     | zero => simp
-    | succ j ih =>
-        have h := hrec (n + j)
-        rw [pow_succ, mul_smul, ih, h, Nat.add_assoc]
-  have hzero : ∀ n, q.coeff n = 0 := by
-    intro n
-    have h := hpow n (q.coeff.support.sup id + 1)
-    have hmem : q.coeff (n + (q.coeff.support.sup id + 1)) = 0 := by
-      apply Finsupp.notMem_support_iff.mp
-      intro hcon
-      have hle : n + (q.coeff.support.sup id + 1) ≤ q.coeff.support.sup id := by
-        have h2 := Finset.le_sup (f := id) (s := q.coeff.support) hcon
-        simpa using h2
-      omega
-    rw [hmem, smul_zero] at h
-    exact h
-  rw [← PolynomialModule.coeff_eq_zero]
-  exact Finsupp.ext fun n => by simpa using hzero n
+    | succ j ih => rw [pow_succ, mul_smul, ih, hrec (n + j), Nat.add_assoc]
+  obtain ⟨j, hj⟩ := q.coeff.support.exists_nat_subset_range
+  refine PolynomialModule.coeff_eq_zero.mp (Finsupp.ext fun n => ?_)
+  have hmem : q.coeff (n + j) = 0 := Finsupp.notMem_support_iff.mp fun h => by
+    have := Finset.mem_range.mp (hj h)
+    omega
+  rw [hpow n j, hmem, smul_zero, Finsupp.zero_apply]
 
 /-- Every `p` differs from `single 0 (phi p)` by an element of the range of `psi`. -/
 private theorem hs_sub_single_mem_range (p : PolynomialModule R N) :
@@ -287,22 +195,11 @@ private theorem hs_sub_single_mem_range (p : PolynomialModule R N) :
           rw [hs_phi_single, pow_zero, one_smul, sub_self]
           exact Submodule.zero_mem _
       | succ i ih =>
-          have hphi : hs_phi (R := R) (N := N) (PolynomialModule.single R (i + 1) m)
-              = (Polynomial.X : R[X]) ^ (i + 1) • m := hs_phi_single _ _
-          rw [hphi, pow_succ, mul_smul]
-          have hdecomp : PolynomialModule.single R (i + 1) m
-                - PolynomialModule.single R 0
-                  ((Polynomial.X : R[X]) ^ i • (Polynomial.X : R[X]) • m)
-              = hs_psi (R := R) (N := N) (PolynomialModule.single R i m)
-                + (PolynomialModule.single R i ((Polynomial.X : R[X]) • m)
-                  - PolynomialModule.single R 0
-                    ((Polynomial.X : R[X]) ^ i • (Polynomial.X : R[X]) • m)) := by
-            rw [hs_psi_single]
-            abel
           have ih' := ih ((Polynomial.X : R[X]) • m)
           rw [hs_phi_single] at ih'
-          rw [hdecomp]
-          exact Submodule.add_mem _ (LinearMap.mem_range_self _ _) ih'
+          have h := Submodule.add_mem _
+            (LinearMap.mem_range_self hs_psi (PolynomialModule.single R i m)) ih'
+          rwa [hs_psi_single, sub_add_sub_cancel, ← mul_smul, ← pow_succ, ← hs_phi_single] at h
 
 /-- Exactness of `hs_psi` followed by `hs_phi`. -/
 private theorem hs_exact_psi_phi :
@@ -311,11 +208,9 @@ private theorem hs_exact_psi_phi :
   apply le_antisymm
   · intro p hp
     have h := hs_sub_single_mem_range (R := R) (N := N) p
-    have hp0 : hs_phi (R := R) (N := N) p = 0 := hp
-    rw [hp0, PolynomialModule.single_zero, sub_zero] at h
-    exact h
+    rwa [LinearMap.mem_ker.mp hp, PolynomialModule.single_zero, sub_zero] at h
   · rintro p ⟨q, rfl⟩
-    exact LinearMap.congr_fun (hs_phi_comp_psi (R := R) (N := N)) q
+    exact hs_phi_psi_apply q
 
 /-- The characteristic short exact sequence. -/
 private theorem hs_char_shortExact :
@@ -334,21 +229,12 @@ private theorem hs_polynomial_step {R : Type u} [CommRing R] [Small.{v} R] [Smal
   let : Module R (N : Type v) := Module.compHom _ (algebraMap R R[X])
   have htower : IsScalarTower R R[X] (N : Type v) :=
     IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-  have htowerI := htower
   have hL : HasProjectiveDimensionLE (ModuleCat.of R (N : Type v)) d :=
     h (ModuleCat.of R (N : Type v))
-  have hLI := hL
   have hNLT : HasProjectiveDimensionLT (ModuleCat.of R[X]
       (PolynomialModule R (N : Type v))) (d + 1) := hs_baseChange_pd d (N : Type v)
-  have hNLTI := hNLT
-  have h2 : HasProjectiveDimensionLT (ModuleCat.of R[X]
-      (PolynomialModule R (N : Type v))) (d + 2) :=
-    hasProjectiveDimensionLT_of_ge (ModuleCat.of R[X] (PolynomialModule R (N : Type v)))
-      (n := d + 1) (m := d + 2) (h := by omega)
-  have hS := hs_char_shortExact (R := R) (N := (N : Type v))
-  have h3 : HasProjectiveDimensionLT (ModuleCat.of R[X] (N : Type v)) (d + 2) :=
-    hS.hasProjectiveDimensionLT_X₃ (d + 1) hNLT h2
-  exact h3
+  exact (hs_char_shortExact (R := R) (N := (N : Type v))).hasProjectiveDimensionLT_X₃ (d + 1) hNLT
+    (hasProjectiveDimensionLT_of_ge _ (d + 1) (d + 2) (by omega))
 
 attribute [local instance] RingHomInvPair.of_ringEquiv
 
@@ -360,7 +246,6 @@ private theorem hs_ringEquiv {A B : Type u} [CommRing A] [CommRing B]
   let : Module B (N : Type v) := Module.compHom _ (RingEquiv.toRingHom e.symm)
   have hN' : HasProjectiveDimensionLE (ModuleCat.of B (N : Type v)) d :=
     h (ModuleCat.of B (N : Type v))
-  have hN'I := hN'
   let e' : (ModuleCat.of B (N : Type v)) ≃ₛₗ[RingHomClass.toRingHom e.symm] N :=
     { toFun := id
       map_add' := fun _ _ => rfl
@@ -374,10 +259,8 @@ private theorem hs_ringEquiv {A B : Type u} [CommRing A] [CommRing B]
 private theorem hs_field (k : Type u) [Field k] [Small.{v} k] :
     hs_AllLE.{u, v} (R := k) 0 := by
   intro N
-  have hproj : Module.Projective k (N : Type v) := Module.Projective.of_free
-  have hprojI := hproj
   exact (projective_iff_hasProjectiveDimensionLE_zero _).mp
-    ((IsProjective.iff_projective (N : Type v)).mp hproj)
+    ((IsProjective.iff_projective (N : Type v)).mp .of_free)
 
 /-- Over the polynomial ring in `n` variables over a field `k` small in universe `v`,
 every module in that universe has projective dimension at most `n`. -/
@@ -389,7 +272,6 @@ public theorem hs_mvPolynomial (k : Type u) [Field k] [Small.{v} k]
   | succ n ih =>
       have hsmall : Small.{v} (Polynomial (MvPolynomial (Fin n) k)) :=
         small_map (MvPolynomial.finSuccEquiv k n).symm.toEquiv
-      have hsmallI := hsmall
       have hpoly := hs_polynomial_step (R := MvPolynomial (Fin n) k) n ih
       exact hs_ringEquiv (MvPolynomial.finSuccEquiv k n).toRingEquiv (n + 1) hpoly
 
@@ -398,25 +280,8 @@ private theorem hs_small_of_nontrivial {k : Type u} [Field k] {n : ℕ} {M : Typ
     [AddCommGroup M] [Module (MvPolynomial (Fin n) k) M] [Nontrivial M] :
     Small.{v} k := by
   obtain ⟨m₀, hm₀⟩ := exists_ne (0 : M)
-  have hinj : Function.Injective
-      (fun c : k => (MvPolynomial.C c : MvPolynomial (Fin n) k) • m₀) := by
-    intro a b hab
-    change (MvPolynomial.C a : MvPolynomial (Fin n) k) • m₀
-      = (MvPolynomial.C b : MvPolynomial (Fin n) k) • m₀ at hab
-    by_contra hne
-    have hdiff : ((MvPolynomial.C a - MvPolynomial.C b :
-        MvPolynomial (Fin n) k)) • m₀ = 0 := by
-      rw [sub_smul, hab, sub_self]
-    have hsub : (MvPolynomial.C (a - b) : MvPolynomial (Fin n) k) • m₀ = 0 := by
-      rw [map_sub]
-      exact hdiff
-    have h2 : m₀ = 0 := by
-      have hmul : ((MvPolynomial.C (a - b)⁻¹ * MvPolynomial.C (a - b) :
-          MvPolynomial (Fin n) k)) • m₀ = 0 := by
-        rw [mul_smul, hsub, smul_zero]
-      rwa [← map_mul, inv_mul_cancel₀ (sub_ne_zero.mpr hne), map_one, one_smul] at hmul
-    exact hm₀ h2
-  exact small_of_injective hinj
+  let : Module k M := Module.compHom M (MvPolynomial.C : k →+* MvPolynomial (Fin n) k)
+  exact small_of_injective (smul_left_injective k hm₀)
 
 end MathlibExt.RingTheory.Polynomial.HilbertSyzygyWanted
 
@@ -455,7 +320,6 @@ theorem hilbert_syzygy
       hzero.hasProjectiveDimensionLT_zero
     exact hasProjectiveDimensionLT_of_ge _ (n := 0) (m := n + 1) (h := Nat.zero_le _)
   · have hksmall : Small k := hs_small_of_nontrivial (k := k) (n := n) (M := M)
-    have hksmallI := hksmall
     exact hs_mvPolynomial k n (ModuleCat.of _ M)
 
 end MathlibExt.RingTheory.Polynomial.HilbertSyzygyWanted
