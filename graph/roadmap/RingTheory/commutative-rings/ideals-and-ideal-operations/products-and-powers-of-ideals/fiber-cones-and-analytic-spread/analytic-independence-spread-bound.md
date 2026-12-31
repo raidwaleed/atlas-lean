@@ -24,10 +24,12 @@ Here $\ell(I)$ is the Krull dimension of the fiber cone of $I$. The bound also a
 - [Krull dimension equals transcendence degree](../../../../local-rings/units-residues-dimension-and-depth-of-local-ring/ring-krull-dim-eq-to-enat-trdeg-of-finit.md)
 - [Ideals of a quotient ring correspond to ideals containing the kernel](../../operations-on-ideals/correspondence-theorem-for-ideals-of-a-quotient.md)
 - [The preimage of a prime ideal under a ring homomorphism is prime](../../prime-ideals-and-radicals/preimage-of-prime-ideal.md)
+- [A minimal prime inside a given prime](../../../a-minimal-prime-inside-a-given-prime.md)
+- [Every algebraically independent set extends to a transcendence basis](../../../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/algebraically-independent-set-extends-to-a-transcendence-basis.md), for the bound by the transcendence degree
 
 ## Expansion
 
-The remaining ingredients are finite generation of the fiber cone over the residue field, existence of a minimal prime inside each prime, and the bound on the size of an algebraically independent family in a finite-type domain by its transcendence degree.
+The proof passes to a quotient of the fiber cone by a minimal prime in which the tuple stays algebraically independent, and compares the dimension of this domain with its transcendence degree. The finite generation of the fiber cone over the residue field follows at once from that of the Rees algebra. The minimal prime inside a given prime and the extension of an algebraically independent set to a transcendence basis have pages, listed above. No further steps need pages. The pages on analytic independence and on the fiber cone are still planned; it remains to settle them.
 
 ## Sources
 
