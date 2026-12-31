@@ -38,12 +38,16 @@ $\lambda_\eta$ on the generic fibre.
 
 ## Proof depends on
 
-- [Homomorphisms and Lie algebras of semi-abelian schemes](../abelian-schemes/homomorphisms-and-lie-algebras-of-semi-abelian-schemes.md), part 1, for extension of the generic polarization to the semi-abelian dual
+- [Spreading out a homomorphism of generic fibres of group schemes](spreading-out-a-generic-group-homomorphism.md), to obtain a homomorphism on a dense open once the semi-abelian model of the dual is given.
+- [Separated scheme morphisms](../../schemes-and-morphisms/properties-of-morphisms/finiteness-presentation-and-separatedness/separated-scheme-morphisms/statement.md), for quasi-separatedness of the semi-abelian source.
+- [Local finite presentation over a locally noetherian base](../../schemes-and-morphisms/properties-of-morphisms/finiteness-presentation-and-separatedness/local-finite-presentation-over-a-locally-noetherian-base.md), for the semi-abelian target.
+- [Homomorphisms and Lie algebras of semi-abelian schemes](../abelian-schemes/homomorphisms-and-lie-algebras-of-semi-abelian-schemes.md), part 1, for extension from that dense open to the entire base
 - [Grothendieck's existence theorem](../deformations-and-p-divisible-groups/grothendieck-existence-theorem.md), part 3, for algebraization of the formal quotient with its ample line bundle
 
 ## Expansion
 
-Separate the Raynaud extension and its dual, the extraction of periods by Fourier expansions of
+Check the construction of the semi-abelian dual against the cited references. Separate the
+Raynaud extension and its dual, the extraction of periods by Fourier expansions of
 theta functions, and independence of the auxiliary ample line bundle. For the inverse, separate
 relatively complete models, quotients by the period lattice on the infinitesimal thickenings,
 functoriality and the verification of the two quasi-inverse identities.
