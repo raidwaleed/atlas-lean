@@ -719,45 +719,20 @@ theorem key_of_lt {m : ℕ} {a b : Fin m} (h : a < b) : key a b = (a, b) := by
 
 theorem key_eq_key_iff {m : ℕ} {a b c d : Fin m} :
     key a b = key c d ↔ (a = c ∧ b = d) ∨ (a = d ∧ b = c) := by
-  simp only [key, Prod.mk.injEq]
-  constructor
-  · rintro ⟨h1, h2⟩
-    rcases le_total a b with hab | hab <;> rcases le_total c d with hcd | hcd
-    · rw [min_eq_left hab, min_eq_left hcd] at h1
-      rw [max_eq_right hab, max_eq_right hcd] at h2
-      exact Or.inl ⟨h1, h2⟩
-    · rw [min_eq_left hab, min_eq_right hcd] at h1
-      rw [max_eq_right hab, max_eq_left hcd] at h2
-      exact Or.inr ⟨h1, h2⟩
-    · rw [min_eq_right hab, min_eq_left hcd] at h1
-      rw [max_eq_left hab, max_eq_right hcd] at h2
-      exact Or.inr ⟨h2, h1⟩
-    · rw [min_eq_right hab, min_eq_right hcd] at h1
-      rw [max_eq_left hab, max_eq_left hcd] at h2
-      exact Or.inl ⟨h2, h1⟩
-  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · exact ⟨rfl, rfl⟩
-    · exact ⟨min_comm _ _, max_comm _ _⟩
+  simp only [key, Prod.mk.injEq, min_def, max_def]
+  split_ifs <;> grind only
 
 theorem key_left_inj {m : ℕ} {x a b : Fin m} : key x a = key x b ↔ a = b := by
   rw [key_eq_key_iff]
-  constructor
-  · rintro (⟨-, h⟩ | ⟨h1, h2⟩)
-    · exact h
-    · exact h2.trans h1
-  · exact fun h => Or.inl ⟨rfl, h⟩
+  grind only
 
 theorem card_key_fiber_le {m : ℕ} (e : Coord m) :
     (univ.filter (fun q : Coord m => key q.1 q.2 = e)).card ≤ 2 := by
   have hsub : univ.filter (fun q : Coord m => key q.1 q.2 = e) ⊆ {(e.1, e.2), (e.2, e.1)} := by
     rintro ⟨a, b⟩ hq
-    have hq' : key a b = e := (mem_filter.mp hq).2
-    simp only [key] at hq'
-    rcases le_total a b with hab | hab
-    · rw [min_eq_left hab, max_eq_right hab] at hq'
-      simp [← hq']
-    · rw [min_eq_right hab, max_eq_left hab] at hq'
-      simp [← hq']
+    rw [← (mem_filter.mp hq).2]
+    simp only [key, min_def, max_def]
+    split_ifs <;> simp
   exact (card_le_card hsub).trans card_le_two
 
 def baseGraph {m : ℕ} (u : Coord m → Bool) : SimpleGraph (Fin m) where
@@ -1959,22 +1934,10 @@ theorem pr_not_codegOK (θ : Thr) {p : ℝ} (hp : p ∈ Set.Icc 0 1) :
       intro z _ u u' h
       simp only [Y, h (key x z) (by simp [S]), h (key y z) (by simp [S])]
     have hS : (A : Set (Fin m)).PairwiseDisjoint S := by
-      intro z hz z' hz' hne
-      have hz1 : z ≠ x ∧ z ≠ y := by
-        constructor <;>
-        · rintro rfl
-          simp [A] at hz
-      refine Set.disjoint_left.mpr fun e he he' => ?_
-      simp only [S, Set.mem_insert_iff, Set.mem_singleton_iff] at he he'
-      rcases he with rfl | rfl <;> rcases he' with h | h
-      · exact hne (key_left_inj.mp h)
-      · rcases key_eq_key_iff.mp h with ⟨h1, -⟩ | ⟨-, h2⟩
-        · exact hxy h1
-        · exact hz1.2 h2
-      · rcases key_eq_key_iff.mp h with ⟨h1, -⟩ | ⟨-, h2⟩
-        · exact hxy h1.symm
-        · exact hz1.1 h2
-      · exact hne (key_left_inj.mp h)
+      intro z hz z' _ hne
+      simp [A] at hz
+      simp only [S, Set.disjoint_insert_left, Set.disjoint_singleton_left]
+      simp [key_eq_key_iff, hne, hz.1, hz.2]
     have hY : ∀ z ∈ A, ∀ u, Y z u ∈ Set.Icc 0 1 := fun z _ u =>
       ⟨mul_nonneg (bit_nonneg _) (bit_nonneg _), by
         nlinarith [bit_nonneg (u (key x z)), bit_le_one (u (key x z)),
@@ -1982,10 +1945,8 @@ theorem pr_not_codegOK (θ : Thr) {p : ℝ} (hp : p ∈ Set.Icc 0 1) :
     have hmean : ∑ z ∈ A, (edgeLaw m p hp).ev (Y z) ≤ m * p ^ 2 := by
       have h1 : ∀ z ∈ A, (edgeLaw m p hp).ev (Y z) = p ^ 2 := by
         intro z _
-        refine ev_bit_mul hp fun h => ?_
-        rcases key_eq_key_iff.mp h with ⟨h1, -⟩ | ⟨h1, h2⟩
-        · exact hxy h1
-        · exact hxy (h1.trans h2)
+        apply ev_bit_mul hp
+        rwa [key_comm x z, key_comm y z, ne_eq, key_left_inj]
       rw [sum_congr rfl h1, sum_const, nsmul_eq_mul]
       refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg p)
       have : A.card ≤ m := (card_le_univ A).trans_eq (by simp)
@@ -1998,11 +1959,7 @@ theorem pr_not_codegOK (θ : Thr) {p : ℝ} (hp : p ∈ Set.Icc 0 1) :
       ext z
       simp only [mem_filter, mem_univ, true_and, baseGraph_adj, A, mem_compl, mem_insert,
         mem_singleton, not_or]
-      constructor
-      · rintro ⟨⟨h1, h2⟩, h3, h4⟩
-        exact ⟨⟨fun h => h1 h.symm, fun h => h3 h.symm⟩, h2, h4⟩
-      · rintro ⟨⟨h1, h3⟩, h2, h4⟩
-        exact ⟨⟨fun h => h1 h.symm, h2⟩, fun h => h3 h.symm, h4⟩
+      rw [and_and_and_comm, ne_comm (a := x), ne_comm (a := y)]
     rw [hcard, natCast_card_filter] at hu
     refine hu.trans (le_of_eq (sum_congr rfl fun z _ => ?_))
     by_cases h1 : u (key x z) = true <;> by_cases h2 : u (key y z) = true <;>
