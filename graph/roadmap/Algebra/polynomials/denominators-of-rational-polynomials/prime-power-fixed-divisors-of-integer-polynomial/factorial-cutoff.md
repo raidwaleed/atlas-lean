@@ -1,10 +1,10 @@
 # A finite generating set from factorial valuations at every exponent
 
-Fix a prime $p$ and integers $n\geq 1$ and $0\leq j<p$. Write $Q_{n,j}$ for the ideal of polynomials $f\in\mathbb Z[X]$ such that $p^n\mid f(j+pt)$ for every $t\in\mathbb Z$. Set $G_0=1$ and $G_k(X)=\prod_{h=0}^{k-1}(X-hp)$ for integers $k\geq 1$.
+Fix a prime $p$ and integers $n\geq 1$ and $0\leq j < p$. Write $Q_{n,j}$ for the ideal of polynomials $f\in\mathbb Z[X]$ such that $p^n\mid f(j+pt)$ for every $t\in\mathbb Z$. Set $G_0=1$ and $G_k(X)=\prod_{h=0}^{k-1}(X-hp)$ for integers $k\geq 1$.
 
 Write $v_p(m)$ for the exponent of $p$ in a positive integer $m$. Let $b$ be the **least** nonnegative integer $k$ with $v_p((pk)!)\geq n$. Then $Q_{n,j}$ is generated in $\mathbb Z[X]$ by the polynomials
 
-$$p^{\,n-v_p((pk)!)}G_k(X-j)\quad(0\le k<b),\qquad G_b(X-j).$$
+$$p^{\,n-v_p((pk)!)}G_k(X-j)\quad(0\le k < b),\qquad G_b(X-j).$$
 
 The last generator is unscaled, including when its valuation weight overshoots the prescribed exponent. This is an ideal generating set; no uniqueness or minimality of the generating set is asserted.
 
@@ -19,7 +19,7 @@ The last generator is unscaled, including when its valuation weight overshoots t
 ## Proof depends on
 
 - [The divisibility of a spaced falling product on multiples of p](spaced-products.md)
-- [Remainders modulo spaced products preserve divisibility on a residue class](spaced-product-remainder.md)
+- [Optimal finite testing and the exact defect of spaced remainders](optimal-finite-testing-and-the-exact-defect-of-spaced-remainders.md), for preservation of $Q_{n,j}$ under taking the remainder.
 - [Divisibility of the coefficients from successive linear divisions](successive-linear-division.md)
 - [Contracting a prime-power condition to a single residue class](one-residue-class.md), for the evaluation test.
 

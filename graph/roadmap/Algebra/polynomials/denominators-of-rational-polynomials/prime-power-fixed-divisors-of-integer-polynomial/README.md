@@ -43,7 +43,8 @@ A rational polynomial can take integer values even when it has a nontrivial coef
 - [Strict containment of the ordinary power over zero when the exponent exceeds p](strict-ordinary-power.md)
 - [Translated weighted generators when the exponent exceeds p](translated-weighted-generators.md)
 - [Bounds for the factorial valuation cutoff](factorial-cutoff-bounds.md)
-- [Remainders modulo spaced products preserve divisibility on a residue class](spaced-product-remainder.md)
+- [Exact image and invariant factors of a residue-class value table](exact-image-and-invariant-factors-of-a-residue-class-value-table.md)
+- [Optimal finite testing and the exact defect of spaced remainders](optimal-finite-testing-and-the-exact-defect-of-spaced-remainders.md)
 - [A finite generating set from factorial valuations at every exponent](factorial-cutoff.md)
 - [Ordinary powers inside a single evaluation ideal](ordinary-power-single-lift.md) — a single lift gives a strict containment exactly when the exponent exceeds one.
 - [Product and intersection of ordinary residue-class ideal powers](ordinary-power-factorization.md) — the ordinary power of the first fixed-divisor ideal factors over the residues modulo the prime.
