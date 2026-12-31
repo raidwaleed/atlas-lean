@@ -4,7 +4,7 @@
 
 $$H_S = 2\sum_{k=1}^K c_k p_k(1-p_k), \qquad H_T = 2P(1-P), \qquad D_{ST} = H_T - H_S, \qquad F_{ST} = D_{ST}/H_T,$$
 
-and write $E[Q] = \frac1L\sum_{\ell=1}^L Q_\ell$ for the average over loci.
+and write $E[Q] = \frac1L\sum_{\ell=1}^L Q_\ell$ for the average over loci. The denominators require $L \ge 1$, every population nonempty ($n_k \ge 1$, so that $p_{k\ell}$ is defined) and every locus polymorphic in the sample ($0 < P_\ell < 1$, so that $H_T > 0$ and the scaling below by $\sqrt{P_\ell(1-P_\ell)}$ is defined).
 
 **Decomposition.** The column-centered matrix $Z$ has entries $z_{i\ell} = x_{i\ell} - P_\ell$. For $i$ in population $k$ write $z_{i\ell} = z^{ST}_{i\ell} + z^{S}_{i\ell}$ with
 
