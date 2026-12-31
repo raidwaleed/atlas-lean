@@ -13,13 +13,15 @@ If one step between tuples of integers can be described by a formula of first-or
 
 ## Proof depends on
 
-- [Uniform arithmetic decoding of finite integer lists](uniform-arithmetic-decoding-of-finite-integer-lists.md)
+- [Uniform arithmetic decoding of finite integer lists](uniform-arithmetic-decoding-of-finite-integer-lists.md): the relation $D(a,b,i,z)$ is defined by one formula, is false when one of $a,b,i$ is negative, decodes at most one $z$ for given $a,b,i$, and every finite list $z_0,\dots,z_m$ of integers is decoded at the indices $0,\dots,m$ by some natural numbers $a,b$; one pair $(a_j,b_j)$ is used for each of the $k$ coordinates.
+- [First-order arithmetic as an assertion language](first-order-arithmetic-as-an-assertion-language.md): quantifiers range over all integers, so $m\ge0$ and $0\le i<m$ are written with $<$ and $=$, as $0<m\vee m=0$ and $(0<i\vee i=0)\wedge i<m$, and $i+1$ is a term.
+- [Truth of a finite conjunction](../../../../Logic/first-order-logic/truth-of-a-finite-conjunction.md): $\mathrm{Dec}(\bar a,\bar b,i,y)=\bigwedge_{j}D(a_j,b_j,i,y_j)$ holds exactly when each conjunct holds.
+- Substituting the defining formulas of $R$ and of $D$ after renaming their bound variables apart from the free variables of the context, so that no variable is captured; capture-avoiding substitution preserves truth at the supplied term values, and each quantifier over a $k$-tuple abbreviates $k$ quantifiers over single integers (plain text).
+- Induction on $i\le m$ for the decoded chain (plain text).
 
 ## Expansion
 
-- A formula of $\mathcal N$ saying that natural numbers $a_1,\dots,a_k$ and $b_1,\dots,b_k$ decode, at the index $i$, the tuple $y\in\mathbb Z^k$, and the uniqueness of this tuple.
-- The formula for $R^*$ that quantifies over the length $m$ of a chain and over codes of its $k$ coordinate sequences.
-- Both directions of the equivalence between this formula and the existence of a chain, including the chain of length $m=0$.
+- Formalize the lemma.
 
 ## Sources
 
