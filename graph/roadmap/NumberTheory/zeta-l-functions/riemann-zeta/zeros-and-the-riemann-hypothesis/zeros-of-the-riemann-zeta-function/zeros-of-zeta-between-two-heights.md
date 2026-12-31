@@ -6,7 +6,7 @@ $$
 \theta(T)=\operatorname{Im}\log\Gamma\Bigl(\frac14+\frac{iT}2\Bigr)-\frac T2\log\pi ,
 $$
 
-with the logarithm of the gamma function that is holomorphic on $\mathbb C\setminus(-\infty,0]$ and real on the positive real axis, and let $\alpha(T)$ be the [change of the argument of $\zeta$](argument-of-zeta-on-a-horizontal-segment.md) from $2$ through $2+iT$ to $\frac12+iT$. Then
+with the logarithm of the gamma function that is holomorphic on $\mathbb C\setminus(-\infty,0]$ and real on the positive real axis. For $T\in\{T_1,T_2\}$ let $\alpha(T)$ be the [change of the argument of $\zeta$](argument-of-zeta-on-a-horizontal-segment.md) from $2$ through $2+iT$ to $\frac12+iT$. Then
 
 $$
 N(T_1,T_2)=\frac1\pi\bigl(\theta(T_2)-\theta(T_1)+\alpha(T_2)-\alpha(T_1)\bigr).
