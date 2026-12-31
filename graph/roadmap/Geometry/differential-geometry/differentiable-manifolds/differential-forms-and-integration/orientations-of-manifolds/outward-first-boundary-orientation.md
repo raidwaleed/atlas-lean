@@ -1,4 +1,4 @@
-# Stokes theorem on manifolds with boundary
+# Outward-first orientation in half-space coordinates
 
 The outward-first orientation in real half-space charts. A boundary chart transition has
 exactly the determinant sign of the ambient transition: the derivative on the normal quotient
