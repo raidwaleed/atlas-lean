@@ -15,6 +15,10 @@ are positive definite. Admissibility records the regularity and nonsingularity n
 to interpret the displayed derivative and inverse covariance. Square-integrability makes
 the two marginal moments finite; no joint response distribution is specified.
 
+## Remarks
+
+Write $\mu_i$ for the mean vector, $D_i=\partial\mu_i/\partial\beta^\top$ and $V_i$ for the working covariance. With $U(\beta)=\sum_iD_i^\top V_i^{-1}(Y_i-\mu_i)$, a Fisher scoring step is $\beta\leftarrow\beta+(\sum_iD_i^\top V_i^{-1}D_i)^{-1}U(\beta)$ when the inverse exists. Alternate these steps with moment updates of the working correlation and scale from the Pearson residuals. Common correlation structures include independence, exchangeable, first-order autoregressive and unstructured. At the true mean the score has expectation zero for fixed working weights, not necessarily for weights estimated from the same responses.
+
 ## Sources
 
 - K.-Y. Liang and S. L. Zeger, "Longitudinal data analysis using generalized linear models", Biometrika 73 (1986), 13–22, https://doi.org/10.1093/biomet/73.1.13.
