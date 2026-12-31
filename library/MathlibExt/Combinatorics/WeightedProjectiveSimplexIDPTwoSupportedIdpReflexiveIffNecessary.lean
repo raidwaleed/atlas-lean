@@ -223,165 +223,58 @@ private theorem small_coordinates_height {n : ℕ} (q : Fin n → ℕ) (m : ℕ)
     Finset.sum_neg_distrib, ← Finset.mul_sum]
   simp only [Fintype.sum_option] at hs
   linarith
-private theorem zero_lattice_mem {n : ℕ} (q : Fin n → ℕ) :
-    IsLatticePoint (weightedSimplex q) (fun _ => 0) := by
-  have hpos : (0 : ℝ) < 1 + ∑ i, (q i : ℝ) := by
-    have := Finset.sum_nonneg (fun i (_ : i ∈ Finset.univ) => Nat.cast_nonneg (q i) (α := ℝ))
-    linarith
-  apply point_mem_of_parameter q (fun _ => 0) (1 / (1 + ∑ i, (q i : ℝ)))
-  · positivity
-  · intro i
-    simp only [Int.cast_zero, zero_add]
-    positivity
-  · simp [ne_of_gt hpos]
-private theorem first_family_idp {n : ℕ} (q : Fin n → ℕ) (a b : ℕ) (ha : 1 ≤ a)
-    (hq : ∀ i, q i = 1 ∨ q i = a + 1)
-    (hsum : ∀ f : ℕ → ℝ, ∑ i, f (q i) = a * f 1 + b * f (a + 1)) :
+/-- A weighted simplex with the weight `A` repeated `a` times and the weight `1 + A * a` repeated
+`b` times has the integer decomposition property when `1 ≤ a` (`ha`) and `A` is `1` or `b + 1`
+(`hA`). The multiplicities are given by `hq`, that every weight is one of these two values, and
+`hsum`, that `∑ i, f (q i) = a * f A + b * f (1 + A * a)` for every `f : ℕ → ℝ`. -/
+private theorem two_weight_idp {n : ℕ} (q : Fin n → ℕ) (a b A : ℕ) (ha : 1 ≤ a)
+    (hA : A = 1 ∨ A = b + 1) (hq : ∀ i, q i = A ∨ q i = 1 + A * a)
+    (hsum : ∀ f : ℕ → ℝ, ∑ i, f (q i) = a * f A + b * f (1 + A * a)) :
     HasIDP (weightedSimplex q) := by
-  have hane : a ≠ 0 := by omega
-  have hApos : (0 : ℝ) < (a : ℝ) + 1 := by positivity
-  let z : Fin n → ℤ := fun i => if q i = 1 then 0 else -1
-  have hz : IsLatticePoint (weightedSimplex q) z := by
-    apply point_mem_of_parameter q z (1 / (a + 1 : ℝ))
-    · positivity
-    · intro i
-      rcases hq i with hi | hi
-      · have hnon : (0 : ℝ) ≤ 1 / (a + 1 : ℝ) := by positivity
-        simpa [z, hi] using hnon
-      · simp [z, hi, hane, ne_of_gt hApos]
-    · have hqsum : ∑ i, (q i : ℝ) = a + b * (a + 1 : ℝ) := by
-        simpa using hsum (fun d => (d : ℝ))
-      have hzs : ∑ i, (z i : ℝ) = -(b : ℝ) := by
-        simpa [z, hane] using hsum (fun d => if d = 1 then 0 else (-1 : ℝ))
-      rw [hqsum, hzs]
-      field_simp
-      ring
-  apply idp_of_small_coordinates q
-  intro m hm w c hc hcm hcw hfrac
-  have hf := small_coordinates_floor q w c hc hcw hfrac
-  have hfzero : ⌊c none⌋₊ = 0 := by
-    have : (⌊c none⌋₊ : ℝ) < 1 := lt_of_le_of_lt (Nat.floor_le (hc none)) (hfrac none)
-    have : ⌊c none⌋₊ < 1 := by exact_mod_cast this
-    omega
-  let t := ⌊((a + 1 : ℕ) : ℝ) * c none⌋₊
-  have hwshape : ∀ i, w i = if q i = 1 then 0 else -(t : ℤ) := by
-    intro i
-    rw [hf i]
-    rcases hq i with hi | hi
-    · simp [hi, hfzero]
-    · simp [hi, hane, t]
-  have hwsum : ∑ i, (w i : ℝ) = -(b : ℝ) * t := by
-    have := hsum (fun d => if d = 1 then 0 else -(t : ℝ))
-    simpa [hwshape, hane] using this
-  have hheight := small_coordinates_height q m w c hcm hcw
-  have ht_real : (t : ℝ) ≤ (a + 1 : ℝ) * c none := by
-    simpa only [t, Nat.cast_add, Nat.cast_one] using
-      Nat.floor_le (mul_nonneg (Nat.cast_nonneg (a + 1) (α := ℝ)) (hc none))
-  have ht : t ≤ m := by
-    have hqsum := hsum (fun d => (d : ℝ))
-    simp only [Nat.cast_one, mul_one, Nat.cast_add] at hqsum
-    rw [hqsum, hwsum] at hheight
-    have : (t : ℝ) ≤ m := by nlinarith [Nat.cast_nonneg b (α := ℝ)]
-    exact_mod_cast this
-  let l := List.replicate t z ++ List.replicate (m - t) (fun _ : Fin n => (0 : ℤ))
-  apply decomposition_of_list (weightedSimplex q) m w l
-  · simp only [l, List.length_append, List.length_replicate]
-    omega
-  · intro v hv
-    simp only [l, List.mem_append, List.mem_replicate] at hv
-    rcases hv with ⟨_, rfl⟩ | ⟨_, rfl⟩
-    · exact hz
-    · exact zero_lattice_mem q
-  · intro i
-    simp only [l, List.map_append, List.map_replicate, List.sum_append,
-      List.sum_replicate, nsmul_eq_mul, mul_zero, add_zero]
-    rw [hwshape i]
-    dsimp [z]
-    split_ifs <;> simp
-private theorem second_family_idp {n : ℕ} (q : Fin n → ℕ) (a b : ℕ) (ha : 1 ≤ a)
-    (hq : ∀ i, q i = b + 1 ∨ q i = 1 + (b + 1) * a)
-    (hsum : ∀ f : ℕ → ℝ,
-      ∑ i, f (q i) = a * f (b + 1) + b * f (1 + (b + 1) * a)) :
-    HasIDP (weightedSimplex q) := by
-  let A := b + 1
-  let B := 1 + (b + 1) * a
-  change ∀ i, q i = A ∨ q i = B at hq
-  change ∀ f : ℕ → ℝ, ∑ i, f (q i) = a * f A + b * f B at hsum
-  have hBA : B ≠ A := by dsimp [A, B]; nlinarith
-  have hApos : (0 : ℝ) < A := by dsimp [A]; positivity
-  have hBpos : (0 : ℝ) < B := by dsimp [B]; positivity
-  have hAr : (A : ℝ) = b + 1 := by simp [A]
-  have hBr : (B : ℝ) = 1 + (A : ℝ) * a := by simp [A, B]
-  have hqsum := hsum (fun d => (d : ℝ))
-  have hN : 1 + ((a : ℝ) * A + b * B) = (A : ℝ) * B := by
-    rw [hAr, hBr, hAr]
+  obtain ⟨B, hB⟩ : ∃ B, B = 1 + A * a := ⟨_, rfl⟩
+  rw [← hB] at hq hsum
+  have hBA : B ≠ A := by nlinarith
+  have hApos : (0 : ℝ) < A := by exact_mod_cast (by omega : 0 < A)
+  have hBr : (B : ℝ) = 1 + A * a := by simp [hB]
+  have hBpos : (0 : ℝ) < B := by rw [hBr]; positivity
+  have hN : 1 + ∑ i, (q i : ℝ) = (b + 1) * B := by
+    rw [hsum (fun d => (d : ℝ)), hBr]
     ring
-  let zB : Fin n → ℤ := fun i => if q i = A then -1 else -(a : ℤ)
-  have hzB : IsLatticePoint (weightedSimplex q) zB := by
-    apply point_mem_of_parameter q zB (1 / (A : ℝ))
-    · positivity
-    · intro i
-      rcases hq i with hi | hi
-      · simp [zB, hi, ne_of_gt hApos]
-      · have heq : -(a : ℝ) + 1 / (A : ℝ) * B = 1 / (A : ℝ) := by
-          rw [hBr]
-          field_simp
-          ring
-        simp only [zB, hi, hBA, ite_false, Int.cast_neg, Int.cast_natCast]
-        change 0 ≤ -(a : ℝ) + 1 / (A : ℝ) * B
-        rw [heq]
-        positivity
-    · have hzs : ∑ i, (zB i : ℝ) = -(a : ℝ) - b * a := by
-        simpa [zB, hBA, sub_eq_add_neg] using
-          hsum (fun d => if d = A then (-1 : ℝ) else -(a : ℝ))
-      rw [hqsum, hN, hzs, hBr, hAr]
-      field_simp
-      ring
-  let z : ℕ → Fin n → ℤ := fun s i =>
-    if q i = A then -(s : ℤ) else -((a * s + 1 : ℕ) : ℤ)
-  have hz : ∀ s, s < A → IsLatticePoint (weightedSimplex q) (z s) := by
+  -- `p s t` has coordinate `-s` at each weight `A` and `-t` at each weight `B`.
+  let p : ℕ → ℕ → Fin n → ℤ := fun s t i => if q i = A then -(s : ℤ) else -(t : ℤ)
+  have hpsum : ∀ s t, ∑ i, (p s t i : ℝ) = a * -(s : ℝ) + b * -(t : ℝ) := by
+    intro s t
+    simpa [p, hBA] using hsum (fun d => if d = A then -(s : ℝ) else -(t : ℝ))
+  have hp : ∀ (s t : ℕ) (θ : ℝ), 0 ≤ θ → (s : ℝ) ≤ θ * A → (t : ℝ) ≤ θ * B →
+      θ * ((b + 1) * B) = 1 + a * s + b * t → IsLatticePoint (weightedSimplex q) (p s t) := by
+    intro s t θ hθ hs ht h
+    refine point_mem_of_parameter q _ θ hθ (fun i => ?_) (by rw [hN, hpsum, h]; ring)
+    rcases hq i with hi | hi
+    · simpa [p, hi] using hs
+    · simpa [p, hi, hBA] using ht
+  have hp₀ : IsLatticePoint (weightedSimplex q) (p 0 0) :=
+    hp 0 0 (1 / ((b + 1) * B)) (by positivity) (by push_cast; positivity)
+      (by push_cast; positivity) (by push_cast; field_simp; ring)
+  have hp₁ : ∀ s < A, IsLatticePoint (weightedSimplex q) (p s (a * s + 1)) := by
     intro s hs
-    apply point_mem_of_parameter q (z s) ((a * s + 1 : ℕ) / (B : ℝ))
-    · positivity
-    · intro i
-      rcases hq i with hi | hi
-      · have heq : -(s : ℝ) + ((a * s + 1 : ℕ) : ℝ) / B * A =
-            ((A : ℝ) - s) / B := by
-          push_cast
-          rw [hBr]
-          field_simp
-          ring
-        have hnon : (0 : ℝ) ≤ (A : ℝ) - s := by
-          have : (s : ℝ) ≤ A := by exact_mod_cast hs.le
-          linarith
-        simp only [z, hi, ite_true, Int.cast_neg, Int.cast_natCast]
-        change 0 ≤ -(s : ℝ) + ((a * s + 1 : ℕ) : ℝ) / B * A
-        rw [heq]
-        exact div_nonneg hnon hBpos.le
-      · simp [z, hi, hBA, ne_of_gt hBpos]
-    · have hzs : ∑ i, (z s i : ℝ) =
-          (a : ℝ) * -(s : ℝ) + b * -((a * s + 1 : ℕ) : ℝ) := by
-        simpa [z, hBA] using
-          hsum (fun d => if d = A then -(s : ℝ) else -((a * s + 1 : ℕ) : ℝ))
-      rw [hqsum, hN, hzs, hAr]
-      push_cast
+    have : (s : ℝ) ≤ A := by exact_mod_cast hs.le
+    refine hp s _ ((a * s + 1) / B) (by positivity) ?_ ?_ ?_
+    · rw [div_mul_eq_mul_div, le_div_iff₀ hBpos, hBr]
+      nlinarith
+    · rw [div_mul_cancel₀ _ hBpos.ne', Nat.cast_add_one, Nat.cast_mul]
+    · push_cast
       field_simp
       ring
   apply idp_of_small_coordinates q
   intro m hm w c hc hcm hcw hfrac
   let s := ⌊(A : ℝ) * c none⌋₊
   let t := ⌊(B : ℝ) * c none⌋₊
-  have hf := small_coordinates_floor q w c hc hcw hfrac
-  have hwshape : ∀ i, w i = if q i = A then -(s : ℤ) else -(t : ℤ) := by
-    intro i
-    rw [hf i]
-    rcases hq i with hi | hi
-    · simp [hi, s]
-    · simp [hi, hBA, t]
-  have hwsum : ∑ i, (w i : ℝ) = (a : ℝ) * -(s : ℝ) + b * -(t : ℝ) := by
-    simpa [hwshape, hBA] using hsum (fun d => if d = A then -(s : ℝ) else -(t : ℝ))
+  have hw : w = p s t := by
+    ext i
+    rw [small_coordinates_floor q w c hc hcw hfrac i]
+    rcases hq i with hi | hi <;> simp [p, hi, hBA, s, t]
   have hheight := small_coordinates_height q m w c hcm hcw
-  rw [hqsum, hN, hwsum] at hheight
+  rw [hN, hw, hpsum] at hheight
   have hslow : (s : ℝ) ≤ (A : ℝ) * c none :=
     Nat.floor_le (mul_nonneg (Nat.cast_nonneg _) (hc none))
   have htlow : (t : ℝ) ≤ (B : ℝ) * c none :=
@@ -390,68 +283,59 @@ private theorem second_family_idp {n : ℕ} (q : Fin n → ℕ) (a b : ℕ) (ha 
   have hs : s < A := by
     have : (s : ℝ) < A := by nlinarith [hfrac none]
     exact_mod_cast this
-  have htas : a * s ≤ t := by
-    have : ((a * s : ℕ) : ℝ) < (t : ℝ) + 1 := by
-      push_cast
+  obtain ⟨u, hut⟩ : ∃ u, t = a * s + u := by
+    refine Nat.exists_eq_add_of_le (Nat.lt_succ_iff.mp ?_)
+    have : (a : ℝ) * s < t + 1 := by
       rw [hBr] at hthi
       nlinarith [hc none]
-    have : a * s < t + 1 := by exact_mod_cast this
-    omega
-  let u := t - a * s
-  have hut : t = a * s + u := by dsimp [u]; omega
+    exact_mod_cast this
   have hutr : (t : ℝ) = (a : ℝ) * s + u := by exact_mod_cast hut
   have hum : u ≤ m := by
-    have hmul := mul_le_mul_of_nonneg_left htlow (Nat.cast_nonneg A (α := ℝ))
-    have : (u : ℝ) ≤ m := by rw [hAr] at hheight hmul; nlinarith
+    have : (u : ℝ) ≤ m := by nlinarith
     exact_mod_cast this
-  by_cases hu : u = 0
+  rw [hw, hut]
+  -- Now `w` is `s • p 1 a` when `u = 0`, and `p s (a * s + 1) + (u - 1) • p 0 1` otherwise.
+  rcases u with _ | u
   · have hsm : s ≤ m := by
-      have hmul := mul_le_mul_of_nonneg_left hslow (Nat.cast_nonneg B (α := ℝ))
-      have : (s : ℝ) ≤ m := by
-        rw [hu, Nat.cast_zero, add_zero] at hutr
-        rw [hBr, hAr] at hheight hmul
-        nlinarith
-      exact_mod_cast this
-    let l := List.replicate s zB ++ List.replicate (m - s) (fun _ : Fin n => (0 : ℤ))
-    apply decomposition_of_list (weightedSimplex q) m w l
-    · simp only [l, List.length_append, List.length_replicate]
-      omega
+      rcases hA with rfl | rfl
+      · omega
+      · have : (s : ℝ) ≤ m := by
+          push_cast at hBr hslow hutr
+          nlinarith
+        exact_mod_cast this
+    refine decomposition_of_list _ m _
+      (List.replicate s (p 1 a) ++ List.replicate (m - s) (p 0 0)) (by simp; omega) ?_ ?_
     · intro v hv
-      simp only [l, List.mem_append, List.mem_replicate] at hv
-      rcases hv with ⟨_, rfl⟩ | ⟨_, rfl⟩
-      · exact hzB
-      · exact zero_lattice_mem q
+      simp only [List.mem_append, List.mem_replicate] at hv
+      rcases hv with ⟨hs₀, rfl⟩ | ⟨_, rfl⟩
+      · -- Here `s ≠ 0` and `s < A`, so `A ≠ 1`.
+        have hAb : (A : ℝ) = b + 1 := by exact_mod_cast (by omega : A = b + 1)
+        refine hp 1 a (1 / A) (by positivity) ?_ ?_ ?_
+        · simp [hApos.ne']
+        · rw [hBr, one_div, inv_mul_eq_div, le_div_iff₀ hApos]
+          linarith
+        · rw [← hAb, hBr, one_div, inv_mul_cancel_left₀ hApos.ne', hAb]
+          push_cast
+          ring
+      · exact hp₀
     · intro i
-      simp only [l, List.map_append, List.map_replicate, List.sum_append,
-        List.sum_replicate, nsmul_eq_mul, mul_zero, add_zero]
-      rw [hwshape i]
-      dsimp [zB]
-      split_ifs
-      · simp
-      · simp only [hut, hu, add_zero, Nat.cast_mul]
-        ring
-  · let l := z s :: (List.replicate (u - 1) (z 0) ++
-        List.replicate (m - u) (fun _ : Fin n => (0 : ℤ)))
-    apply decomposition_of_list (weightedSimplex q) m w l
-    · simp only [l, List.length_cons, List.length_append, List.length_replicate]
-      omega
+      simp only [p, List.map_append, List.map_replicate, List.sum_append, List.sum_replicate]
+      split_ifs <;> simp
+      ring
+  · refine decomposition_of_list _ m _
+      (p s (a * s + 1) :: (List.replicate u (p 0 1) ++ List.replicate (m - (u + 1)) (p 0 0)))
+      (by simp; omega) ?_ ?_
     · intro v hv
-      simp only [l, List.mem_cons, List.mem_append, List.mem_replicate] at hv
+      simp only [List.mem_cons, List.mem_append, List.mem_replicate] at hv
       rcases hv with rfl | ⟨_, rfl⟩ | ⟨_, rfl⟩
-      · exact hz s hs
-      · exact hz 0 (by exact_mod_cast hApos)
-      · exact zero_lattice_mem q
+      · exact hp₁ s hs
+      · simpa using hp₁ 0 (by omega)
+      · exact hp₀
     · intro i
-      simp only [l, List.map_cons, List.sum_cons, List.map_append, List.map_replicate,
-        List.sum_append, List.sum_replicate, nsmul_eq_mul, mul_zero, add_zero]
-      rw [hwshape i]
-      dsimp [z]
-      split_ifs
-      · simp
-      · rw [Nat.cast_sub (by omega : 1 ≤ u)]
-        push_cast
-        have hutint : (t : ℤ) = (a : ℤ) * s + u := by exact_mod_cast hut
-        nlinarith
+      simp only [p, List.map_cons, List.sum_cons, List.map_append, List.map_replicate,
+        List.sum_append, List.sum_replicate]
+      split_ifs <;> simp
+      ring
 
 private theorem two_supported_reflexive (r x : Fin 2 → ℕ)
     (hrpos : ∀ i, 1 ≤ r i) (hxpos : ∀ i, 1 ≤ x i) (hrinc : StrictMono r)
@@ -526,10 +410,10 @@ public theorem two_supported_idp_reflexive_iff_necessary (r x : Fin 2 → ℕ)
     change HasIDP (weightedSimplex q)
     rcases (two_supported_classification r x hrpos hxpos hrinc).mp h with
       ⟨h₀, h₁⟩ | ⟨h₀, h₁⟩
-    · apply first_family_idp q (x 0) (x 1) (hxpos 0)
-      · simpa [h₀, h₁, Nat.add_comm] using hq
-      · simpa [h₀, h₁, Nat.add_comm] using hsum
-    · apply second_family_idp q (x 0) (x 1) (hxpos 0)
+    · apply two_weight_idp q (x 0) (x 1) 1 (hxpos 0) (.inl rfl)
+      · simpa [h₀, h₁] using hq
+      · simpa [h₀, h₁] using hsum
+    · apply two_weight_idp q (x 0) (x 1) (x 1 + 1) (hxpos 0) (.inr rfl)
       · simpa [h₀, h₁, Nat.add_comm] using hq
       · simpa [h₀, h₁, Nat.add_comm] using hsum
 
