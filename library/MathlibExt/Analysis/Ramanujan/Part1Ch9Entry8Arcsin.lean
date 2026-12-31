@@ -17,9 +17,6 @@ import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.RingTheory.Etale.Weakly
-import Mathlib.RingTheory.Flat.TorsionFree
-import Mathlib.RingTheory.TotallySplit
 
 @[expose] public section
 
@@ -221,105 +218,17 @@ private lemma hasSum_odd_log {t : ℝ} (ht : |t| < 1) :
 private lemma hasSum_T_eq {t : ℝ} (ht : |t| < 1) :
     HasSum (fun n : ℕ => chapter9OddHarmonic (n + 1) * t ^ n)
       ((∑' j, t ^ j / (((2 * j + 1 : ℕ)) : ℝ)) / (1 - t)) := by
-  have hnormt : ‖(|t| : ℝ)‖ < 1 := by rwa [Real.norm_eq_abs, abs_abs]
-  have hgeot : Summable (fun n : ℕ => |t| ^ n) :=
-    summable_geometric_of_abs_lt_one (by rwa [abs_abs])
-  have ha : Summable (fun n : ℕ => chapter9OddHarmonic (n + 1) * t ^ n) := by
-    have hbase := summable_n1_mul_pow (s := |t|) hnormt
-    apply Summable.of_norm_bounded hbase
-    intro n
-    have hHn : ‖chapter9OddHarmonic (n + 1)‖ ≤ (n : ℝ) + 1 := by
-      exact_mod_cast norm_oddHarmonic_le (n + 1)
-    calc ‖chapter9OddHarmonic (n + 1) * t ^ n‖
-        = ‖chapter9OddHarmonic (n + 1)‖ * ‖t‖ ^ n := by
-          rw [norm_mul, norm_pow]
-      _ ≤ ((n : ℝ) + 1) * |t| ^ n := by
-          have htN : ‖t‖ ^ n ≤ |t| ^ n := by rw [Real.norm_eq_abs]
-          exact mul_le_mul hHn htN (by positivity) (by positivity)
-  have hb : Summable (fun n : ℕ => chapter9OddHarmonic (n + 1) * t ^ (n + 1)) := by
-    have e : (fun n : ℕ => chapter9OddHarmonic (n + 1) * t ^ (n + 1))
-        = fun n : ℕ => t * (chapter9OddHarmonic (n + 1) * t ^ n) := by
-      funext n
-      ring
-    rw [e]
-    exact ha.mul_left t
-  have hu : Summable (fun n : ℕ => t ^ n / (((2 * n + 1 : ℕ)) : ℝ)) := by
-    apply Summable.of_norm_bounded hgeot
-    intro n
-    refine (norm_div_odd_le _ n).trans ?_
-    rw [norm_pow, Real.norm_eq_abs]
-  have hT := ha.hasSum
-  have hTt : HasSum (fun n : ℕ => chapter9OddHarmonic (n + 1) * t ^ (n + 1))
-      (t * ∑' n, chapter9OddHarmonic (n + 1) * t ^ n) := by
-    have h := ha.hasSum.mul_left t
-    apply h.congr_fun
-    intro n
-    ring
-  have hAB : HasSum
-      (fun n : ℕ => chapter9OddHarmonic (n + 1) * t ^ n
-        - chapter9OddHarmonic (n + 1) * t ^ (n + 1))
-      ((∑' n, chapter9OddHarmonic (n + 1) * t ^ n)
-        - t * ∑' n, chapter9OddHarmonic (n + 1) * t ^ n) :=
-    hT.sub hTt
-  have key : ∀ N : ℕ,
-      (∑ n ∈ range N, (chapter9OddHarmonic (n + 1) * t ^ n
-        - chapter9OddHarmonic (n + 1) * t ^ (n + 1)))
-      = (∑ n ∈ range N, t ^ n / (((2 * n + 1 : ℕ)) : ℝ))
-        - chapter9OddHarmonic N * t ^ N := by
-    intro N
-    induction N with
-    | zero => simp [chapter9OddHarmonic]
-    | succ N ih =>
-      have hH : chapter9OddHarmonic (N + 1)
-          = chapter9OddHarmonic N + 1 / (((2 * N + 1 : ℕ)) : ℝ) := by
-        simpa [chapter9OddHarmonic] using
-          Finset.sum_range_succ (fun j : ℕ => (1 : ℝ) / (((2 * j + 1 : ℕ)) : ℝ)) N
-      simp only [Finset.sum_range_succ]
-      rw [ih, hH]
-      ring
-  have herr : Summable (fun N : ℕ => (N : ℝ) * |t| ^ N) := by
-    simpa [pow_one] using summable_pow_mul_geometric_of_norm_lt_one 1 hnormt
-  have herrlim : Tendsto (fun N : ℕ => chapter9OddHarmonic N * t ^ N) atTop
-      (nhds 0) := by
-    refine squeeze_zero_norm ?_ herr.tendsto_atTop_zero
-    intro N
-    have hHN : ‖chapter9OddHarmonic N‖ ≤ (N : ℝ) := norm_oddHarmonic_le N
-    calc ‖chapter9OddHarmonic N * t ^ N‖
-        = ‖chapter9OddHarmonic N‖ * ‖t‖ ^ N := by rw [norm_mul, norm_pow]
-      _ ≤ (N : ℝ) * |t| ^ N := by
-          have htN : ‖t‖ ^ N ≤ |t| ^ N := by rw [Real.norm_eq_abs]
-          exact mul_le_mul hHN htN (by positivity) (by positivity)
-  have pfun : (fun N : ℕ => ∑ n ∈ range N, (chapter9OddHarmonic (n + 1) * t ^ n
-      - chapter9OddHarmonic (n + 1) * t ^ (n + 1)))
-      = fun N : ℕ => (∑ n ∈ range N, t ^ n / (((2 * n + 1 : ℕ)) : ℝ))
-        - chapter9OddHarmonic N * t ^ N := funext key
-  have hlim : Tendsto
-      (fun N : ℕ => ∑ n ∈ range N, (chapter9OddHarmonic (n + 1) * t ^ n
-        - chapter9OddHarmonic (n + 1) * t ^ (n + 1))) atTop
-      (nhds (∑' n, t ^ n / (((2 * n + 1 : ℕ)) : ℝ))) := by
-    have h1 := hu.hasSum.tendsto_sum_nat
-    rw [pfun]
-    simpa using h1.sub herrlim
-  have h2 := hAB.tendsto_sum_nat
-  have huniq := tendsto_nhds_unique h2 hlim
-  have hAB2 : HasSum
-      (fun n : ℕ => chapter9OddHarmonic (n + 1) * t ^ n
-        - chapter9OddHarmonic (n + 1) * t ^ (n + 1))
-      (∑' n, t ^ n / (((2 * n + 1 : ℕ)) : ℝ)) := by
-    rw [← huniq]
-    exact hAB
-  have hval : (∑' n, chapter9OddHarmonic (n + 1) * t ^ n)
-      - t * (∑' n, chapter9OddHarmonic (n + 1) * t ^ n)
-      = ∑' n, t ^ n / (((2 * n + 1 : ℕ)) : ℝ) := HasSum.unique hAB hAB2
-  have h1t : (1 : ℝ) - t ≠ 0 := by
-    have := abs_lt.mp ht
-    linarith [ne_of_gt (show (0 : ℝ) < 1 - t by linarith)]
-  have hfin : (∑' n, chapter9OddHarmonic (n + 1) * t ^ n)
-      = (∑' n, t ^ n / (((2 * n + 1 : ℕ)) : ℝ)) / (1 - t) := by
-    rw [eq_div_iff h1t]
-    linear_combination hval
-  rw [hfin] at hT
-  exact hT
+  have hg := summable_geometric_of_abs_lt_one ht
+  have hu : Summable (fun n : ℕ => t ^ n / ((2 * n + 1 : ℕ) : ℝ)) :=
+    Summable.of_norm_bounded hg.norm fun n => norm_div_odd_le _ n
+  -- Multiplication by the geometric series takes partial sums of the coefficients.
+  have h := hasSum_sum_range_mul_of_summable_norm hu.norm hg.norm
+  rw [tsum_geometric_of_abs_lt_one ht, ← div_eq_mul_inv] at h
+  refine h.congr_fun fun n => ?_
+  rw [chapter9OddHarmonic, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  rw [div_mul_eq_mul_div, one_mul, div_mul_eq_mul_div, ← pow_add,
+    Nat.add_sub_of_le (Nat.le_of_lt_succ (mem_range.mp hj))]
 
 private lemma Y_hasDerivAt {R x : ℝ} (hR0 : 0 < R) (hR1 : R < 1)
     (hx : x ∈ Set.Ioo (-R) R) :
@@ -499,97 +408,36 @@ private lemma derivEq_ne {x0 : ℝ} (hx0 : |x0| < 1) (hx00 : x0 ≠ 0) :
     = (1 / 8 : ℝ) * ((-1 / (1 - x0)) * Real.log (1 - x0)
       + Real.log (1 - x0) * (-1 / (1 - x0)))
       + (1 / 2 : ℝ) * (∑' n, x0 ^ n / (((n + 1 : ℕ)) : ℝ)) := by
-  have hx1 : x0 < 1 := by
-    have h := abs_lt.mp hx0
-    linarith
-  have h2x : (2 : ℝ) - x0 ≠ 0 := ne_of_gt (by linarith)
-  have h1x : (1 : ℝ) - x0 ≠ 0 := ne_of_gt (by linarith)
+  have hx1 : x0 < 1 := (abs_lt.mp hx0).2
   have h2xpos : (0 : ℝ) < 2 - x0 := by linarith
+  have h2x := h2xpos.ne'
+  have h1x := (sub_pos.mpr hx1).ne'
   have hY0lt : |x0 / (2 - x0)| < 1 := by
     rw [abs_div, abs_of_pos h2xpos, div_lt_one h2xpos]
-    calc |x0| < 1 := hx0
-      _ < 2 - x0 := by linarith
+    exact hx0.trans (by linarith)
   have hY0ne : x0 / (2 - x0) ≠ 0 := div_ne_zero hx00 h2x
-  have hY0sq : |(x0 / (2 - x0)) ^ 2| < 1 :=
-    abs_sq_lt_one_of_abs_lt_one hY0lt
-  have hD' : (∑' n, x0 ^ n / (((n + 1 : ℕ)) : ℝ))
-      = -Real.log (1 - x0) / x0 := by
-    have hlog := Real.hasSum_pow_div_log_of_abs_lt_one (x := x0) hx0
-    have h2 := hlog.div_const x0
-    have e : (fun n : ℕ => (x0 ^ (n + 1) / ((n : ℝ) + 1)) / x0)
-        = (fun n : ℕ => x0 ^ n / (((n + 1 : ℕ)) : ℝ)) := by
-      funext n
-      have hcast : (((n + 1 : ℕ)) : ℝ) = (n : ℝ) + 1 := by
-        push_cast
-        ring
-      have hn1 : ((n : ℝ) + 1) ≠ 0 := ne_of_gt (by positivity)
-      rw [hcast]
+  have hD := (Real.hasDerivAt_li2PowerSeries_tsum hx0).unique
+    (Real.hasDerivAt_li2PowerSeries hx0 hx00)
+  have hT := (hasSum_T_eq (abs_sq_lt_one_of_abs_lt_one hY0lt)).tsum_eq
+  simp_rw [← pow_mul] at hT
+  have hU : (∑' j, (x0 / (2 - x0)) ^ (2 * j) / ((2 * j + 1 : ℕ) : ℝ))
+      = (∑' j, (x0 / (2 - x0)) ^ (2 * j + 1) / ((2 * j + 1 : ℕ) : ℝ))
+        / (x0 / (2 - x0)) := by
+    rw [← tsum_div_const]
+    refine tsum_congr fun j => ?_
+    rw [pow_succ, div_right_comm, mul_div_cancel_right₀ _ hY0ne]
+  have hlog : Real.log (1 + x0 / (2 - x0)) - Real.log (1 - x0 / (2 - x0))
+      = -Real.log (1 - x0) := by
+    have hp : 0 < 1 + x0 / (2 - x0) := by linarith [(abs_lt.mp hY0lt).1]
+    have hm : 1 - x0 / (2 - x0) = (1 + x0 / (2 - x0)) * (1 - x0) := by
       field_simp
       ring
-    rw [e] at h2
-    exact h2.tsum_eq
-  have hFfac : (∑' n, chapter9OddHarmonic (n + 1) * (x0 / (2 - x0)) ^ (2 * n)
-        * (2 / (2 - x0) ^ 2))
-      = (∑' n, chapter9OddHarmonic (n + 1) * ((x0 / (2 - x0)) ^ 2) ^ n)
-        * (2 / (2 - x0) ^ 2) := by
-    have ef : (fun n : ℕ => chapter9OddHarmonic (n + 1) * (x0 / (2 - x0)) ^ (2 * n)
-          * (2 / (2 - x0) ^ 2))
-        = (fun n : ℕ => (chapter9OddHarmonic (n + 1)
-          * ((x0 / (2 - x0)) ^ 2) ^ n) * (2 / (2 - x0) ^ 2)) := by
-      funext n
-      rw [← pow_mul]
-    rw [ef, tsum_mul_right]
-  have hTval : (∑' n, chapter9OddHarmonic (n + 1) * ((x0 / (2 - x0)) ^ 2) ^ n)
-      = (∑' j, ((x0 / (2 - x0)) ^ 2) ^ j / (((2 * j + 1 : ℕ)) : ℝ))
-        / (1 - (x0 / (2 - x0)) ^ 2) :=
-    (hasSum_T_eq (t := (x0 / (2 - x0)) ^ 2) hY0sq).tsum_eq
-  have hUval : (∑' j, ((x0 / (2 - x0)) ^ 2) ^ j / (((2 * j + 1 : ℕ)) : ℝ))
-      = (∑' j, (x0 / (2 - x0)) ^ (2 * j + 1) / (((2 * j + 1 : ℕ)) : ℝ))
-        / (x0 / (2 - x0)) := by
-    have hSU : (∑' j, (x0 / (2 - x0)) ^ (2 * j + 1) / (((2 * j + 1 : ℕ)) : ℝ))
-        = (x0 / (2 - x0))
-          * (∑' j, ((x0 / (2 - x0)) ^ 2) ^ j / (((2 * j + 1 : ℕ)) : ℝ)) := by
-      have es : (fun j : ℕ => (x0 / (2 - x0)) ^ (2 * j + 1) / (((2 * j + 1 : ℕ)) : ℝ))
-          = (fun j : ℕ => (x0 / (2 - x0))
-            * (((x0 / (2 - x0)) ^ 2) ^ j / (((2 * j + 1 : ℕ)) : ℝ))) := by
-        funext j
-        rw [← pow_mul, pow_succ']
-        ring
-      rw [es, tsum_mul_left]
-    rw [hSU, mul_div_cancel_left₀ _ hY0ne]
-  have h1pY : (1 : ℝ) + x0 / (2 - x0) = 2 / (2 - x0) := by
-    calc (1 : ℝ) + x0 / (2 - x0)
-        = (2 - x0) / (2 - x0) + x0 / (2 - x0) := by rw [div_self h2x]
-      _ = ((2 - x0) + x0) / (2 - x0) := by rw [add_div]
-      _ = 2 / (2 - x0) := by rw [show (2 : ℝ) - x0 + x0 = 2 by ring]
-  have h1mY : (1 : ℝ) - x0 / (2 - x0) = 2 * (1 - x0) / (2 - x0) := by
-    calc (1 : ℝ) - x0 / (2 - x0)
-        = (2 - x0) / (2 - x0) - x0 / (2 - x0) := by rw [div_self h2x]
-      _ = ((2 - x0) - x0) / (2 - x0) := by rw [← sub_div]
-      _ = 2 * (1 - x0) / (2 - x0) := by
-          rw [show (2 : ℝ) - x0 - x0 = 2 * (1 - x0) by ring]
-  have hSclosed : (∑' j, (x0 / (2 - x0)) ^ (2 * j + 1) / (((2 * j + 1 : ℕ)) : ℝ))
-      = -Real.log (1 - x0) / 2 := by
-    have hSval := (hasSum_odd_log hY0lt).tsum_eq
-    rw [hSval, h1pY, h1mY]
-    have e1 : Real.log (2 / (2 - x0)) = Real.log 2 - Real.log (2 - x0) :=
-      Real.log_div (by norm_num) h2x
-    have e2 : Real.log (2 * (1 - x0) / (2 - x0))
-        = Real.log 2 + Real.log (1 - x0) - Real.log (2 - x0) := by
-      rw [Real.log_div (mul_ne_zero (by norm_num) h1x) h2x,
-        Real.log_mul (by norm_num) h1x]
-    rw [e1, e2]
+    rw [hm, Real.log_mul hp.ne' h1x]
     ring
   have h1mY2 : 1 - (x0 / (2 - x0)) ^ 2 = 4 * (1 - x0) / (2 - x0) ^ 2 := by
-    have e : (x0 / (2 - x0)) ^ 2 = x0 ^ 2 / (2 - x0) ^ 2 := div_pow _ _ _
-    rw [e]
-    calc 1 - x0 ^ 2 / (2 - x0) ^ 2
-        = (2 - x0) ^ 2 / (2 - x0) ^ 2 - x0 ^ 2 / (2 - x0) ^ 2 := by
-          rw [div_self (pow_ne_zero 2 h2x)]
-      _ = ((2 - x0) ^ 2 - x0 ^ 2) / (2 - x0) ^ 2 := by rw [sub_div]
-      _ = 4 * (1 - x0) / (2 - x0) ^ 2 := by
-          rw [show (2 - x0) ^ 2 - x0 ^ 2 = 4 * (1 - x0) by ring]
-  rw [hFfac, hTval, hUval, hSclosed, hD', h1mY2]
+    field_simp
+    ring
+  rw [tsum_mul_right, hT, hU, (hasSum_odd_log hY0lt).tsum_eq, hlog, hD, h1mY2]
   field_simp
   ring
 
@@ -599,35 +447,12 @@ private lemma derivEq_zero :
     = (1 / 8 : ℝ) * ((-1 / (1 - 0)) * Real.log (1 - 0)
       + Real.log (1 - 0) * (-1 / (1 - 0)))
       + (1 / 2 : ℝ) * (∑' n, (0 : ℝ) ^ n / (((n + 1 : ℕ)) : ℝ)) := by
-  have htsumF : (∑' n, chapter9OddHarmonic (n + 1) * (0 / (2 - 0)) ^ (2 * n)
-        * (2 / (2 - 0) ^ 2)) = 1 / 2 := by
-    have ef : (fun n : ℕ => chapter9OddHarmonic (n + 1) * (0 / (2 - 0)) ^ (2 * n)
-          * (2 / (2 - 0) ^ 2))
-        = (fun n : ℕ => if n = 0 then (1 / 2 : ℝ) else 0) := by
-      funext n
-      have h00 : (0 : ℝ) / (2 - 0) = 0 := zero_div _
-      by_cases hn : n = 0
-      · subst hn
-        rw [ite_eq_left rfl]
-        norm_num [h00, chapter9OddHarmonic, Finset.sum_range_one]
-      · rw [ite_eq_right hn, h00, zero_pow (by omega : 2 * n ≠ 0)]
-        ring
-    rw [ef]
-    exact (hasSum_ite_eq 0 (1 / 2 : ℝ)).tsum_eq
-  have htsumD : (∑' n, (0 : ℝ) ^ n / (((n + 1 : ℕ)) : ℝ)) = 1 := by
-    have eD : (fun n : ℕ => (0 : ℝ) ^ n / (((n + 1 : ℕ)) : ℝ))
-        = (fun n : ℕ => if n = 0 then (1 : ℝ) else 0) := by
-      funext n
-      by_cases hn : n = 0
-      · subst hn
-        rw [ite_eq_left rfl]
-        norm_num
-      · rw [ite_eq_right hn, zero_pow hn]
-        exact zero_div _
-    rw [eD]
-    exact (hasSum_ite_eq 0 (1 : ℝ)).tsum_eq
-  rw [htsumF, htsumD]
-  norm_num [Real.log_one]
+  rw [tsum_eq_single 0, tsum_eq_single 0]
+  · norm_num [chapter9OddHarmonic]
+  · intro n hn
+    rw [zero_pow hn, zero_div]
+  · intro n hn
+    rw [zero_div, zero_pow (by omega : 2 * n ≠ 0), mul_zero, zero_mul]
 
 /-- **Ramanujan's odd harmonic series identity.** Let $x$ be a real number with $|x| < 1$. For
 $n \ge 0$ put $h_n = 1 + \frac{1}{3} + \cdots + \frac{1}{2n+1}$, for real $y$ let
