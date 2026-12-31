@@ -11,3 +11,4 @@ If the image of a product is a unit in a commutative ring, the images of both fa
 - [Elements made invertible by localization (`IsLocalization.mem_saturation_iff_isUnit_algebraMap`)](elements-made-invertible-by-localization.md).
 - [Localizing at the saturation gives the same localization property](localizing-at-the-saturation.md)
 - [A common localization map determines the saturated denominators](recovering-saturation-from-the-localization-map.md)
+- [Localizations of a commutative ring at multiplicative subsets with the same saturation are uniquely isomorphic as algebras over that ring](equal-saturations-give-isomorphic-localizations.md)

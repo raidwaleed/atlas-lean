@@ -24,3 +24,6 @@ Mathematics Subject Classification (MSC2020): 13B30.
 - [Reduced fractions over a unique factorization domain](reduced-fractions-over-a-unique-factorization-do/README.md)
 - [Replacing denominators in a finite product by coordinate projections](replacing-denominators-in-a-finite-product-by-co/README.md)
 - [Coefficient localization of a multivariate polynomial ring](coefficient-localization-of-a-multivariate-polyn/README.md)
+- [Localisation of commutative rings and local-global principles: core results](localisation-of-commutative-rings-core-results.md)
+- [Exactness and bijectivity of linear maps over a commutative ring can be checked at its maximal ideals](exactness-is-a-local-property.md)
+- [Maximal ideals of the semilocalization of a commutative ring at finitely many prime ideals](semilocalization-at-finitely-many-primes.md)

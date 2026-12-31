@@ -14,14 +14,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. Bijectivity and exactness of module maps are local properties
-2. Gluing modules and elements along a cover by principal open sets
-3. Semilocalisation at finitely many prime ideals
-4. Equality of saturated denominator sets induces a unique isomorphism of localisations as algebras
-5. Domains whose overrings are all localisations
-6. The maximal flat epimorphic extension of a commutative ring
+- Bijectivity and exactness of module maps are local properties: [Exactness and bijectivity of linear maps over a commutative ring can be checked at its maximal ideals](exactness-is-a-local-property.md)
+- Semilocalisation at finitely many prime ideals: [Maximal ideals of the semilocalization of a commutative ring at finitely many prime ideals](semilocalization-at-finitely-many-primes.md)
+- Equality of saturated denominator sets induces a unique isomorphism of localisations as algebras: [Localizations of a commutative ring at multiplicative subsets with the same saturation are uniquely isomorphic as algebras over that ring](elements-made-invertible-by-localization/equal-saturations-give-isomorphic-localizations.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Gluing modules and elements along a cover by principal open sets
+2. Domains whose overrings are all localisations
+3. The maximal flat epimorphic extension of a commutative ring
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
