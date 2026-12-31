@@ -36,7 +36,7 @@ Hence the EMs of any network are obtained, after discarding the two-cycles and m
 the extreme rays of the pointed cone
 $\{ v' \in \mathbb{R}^{q + |\mathrm{Rev}|} : N' v' = 0,\ v' \ge 0 \}$.
 
-## Expansion
+## Proof sketch
 
 For the lemma, write $P$ as $\{ v : A v \ge 0 \}$ with $A = [\, N^{T}\ \ -N^{T}\ \ I \,]^{T}$; the
 identity block makes $A$ full rank, so $P$ is pointed. The $2m$ rows coming from $\pm N$ are active

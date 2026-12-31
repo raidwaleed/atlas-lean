@@ -21,7 +21,7 @@ $$W_1\big(\mathrm{Law}(Z_n), \eta\big) \le \left(1 - \tfrac{\delta(1 - L_1 - L_2
 
 If $s(x,\mu)$ does not depend on $x$, then $\eta = \beta_{\delta,\bar s}$ where $\bar s$ is the unique solution of $s(0, \beta_{\delta,\bar s}) = \bar s$.
 
-## Expansion
+## Remarks
 
 Under a diffusive scaling in which $\delta_N \to 0$ and the reproduction bias vanishes at a matching rate, with time sped up by $N$, the chains converge to Wright–Fisher diffusions with drift and, in the non-linear case, to a McKean–Vlasov Wright–Fisher diffusion, with propagation of chaos for the corresponding $M$-host systems.
 

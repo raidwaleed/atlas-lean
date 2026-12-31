@@ -27,7 +27,7 @@ $$
 
 The source's (9) prints $\overline F_3(u)$ in the inner integral of the first excess term, which makes that term infinite; $\overline F_3(-u)$ follows from the conditional mean displayed before its Theorem 2. The first excess term is the noise from random mRNA lifetimes and translation bursts; the second is the noise from gene switching, which vanishes when $\delta_+ \in \{0, 1\}$.
 
-## Expansion
+## Proof sketch
 
 The marked Poisson process $\mathcal{M} = \int \mathbf{1}\{Y(u) = 1\}\,\delta_{(u,v)}\,\mathcal{N}_{\lambda_2}(\mathrm{d}u, \mathrm{d}v)$ of mRNA creation times and lifetimes is a Poisson process thinned by the independent gene state. Conditionally on $Y$, $M$ is Poisson with mean $\lambda_2\int \mathbf{1}\{Y(u) = 1\}(1 - F_2(-u))\,\mathrm{d}u$, so the law of total variance gives the Poisson term $\mathbb{E}(M)$ plus the variance of this conditional mean. That variance is computed from the stationary covariance of the telegraph process, $\operatorname{Cov}(Y(u), Y(w)) = \delta_+(1 - \delta_+)e^{-\Lambda|u - w|}$. For proteins the same conditioning is applied twice, first on $Y$ and then on the mRNA process, with Laplace functionals of marked Poisson processes. With exponential lifetimes the formulas recover the classical Markovian results obtained from Fokker-Planck equations. Comparing exponential with deterministic or Gaussian lifetimes of the same mean shows that the shape of the lifetime distribution, not only its mean, changes the protein variance.
 

@@ -18,7 +18,7 @@ In the source (Reich, Thangaraj, Patterson, Price and Singh, footnote ‡ to Tab
 
 The estimate of $D$ comes from the group-specific drift fitted in an admixture model whose $f$-statistics are corrected for inbreeding (Table 2, footnote *). The source finds that many Indian groups descend from strong founder events, which in nine of the fifteen groups it assesses give a higher probability of recessive disease than consanguinity, and concludes that recessive diseases should be identified, and their causal genes mapped, in these groups (the discussion of Table 2 and the paper's closing paragraph).
 
-## Expansion
+## Proof sketch
 
 The two routes to recent identity are disjoint: consanguinity contributes probability $F$, and founder-event identity requires first escaping consanguinity (probability $1 - F$) and then coalescing in the founder bottleneck (probability $D$). A case arises through either route with the same probability $q$, so $\mu(K) = q\,(F + D(1 - F))$ and $\mu(K \cap C^c \cap B) = q\,D(1 - F)$, and conditioning on a case gives the ratio, as $q \ne 0$. Without the equal case rates the fraction can differ: with $F = 1/10$ and $D = 1/3$, a case probability $1$ through consanguinity and $1/6$ through the founder event make the founder event account for $1/3$ of the cases, not $3/4$.
 

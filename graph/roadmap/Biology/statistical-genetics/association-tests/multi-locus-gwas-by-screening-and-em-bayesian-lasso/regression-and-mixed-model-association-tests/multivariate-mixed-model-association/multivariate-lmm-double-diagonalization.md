@@ -12,7 +12,7 @@ with $A \in \mathbb{R}^{c\times d}$, $\beta \in \mathbb{R}^d$, $V_g$ positive se
 2. *(Trait decoupling.)* Let $V_e^{-1/2} V_g V_e^{-1/2} = Q \operatorname{diag}(\delta_1,\dots,\delta_d) Q^\top$ with $Q$ orthogonal and put $S = Q^\top V_e^{-1/2}$. Then $S(\lambda_i V_g + V_e)S^\top = \operatorname{diag}(\lambda_i\delta_k + 1)_{k=1}^d$, so after transforming each $\tilde y_i$ by $S$ the $nd$ scalar responses are independent with variances $\lambda_i\delta_k + 1$.
 3. *(Cost.)* Hence the log-likelihood, with determinant $\sum_i \log\det(\lambda_i V_g + V_e)$, and its derivatives in $(V_g, V_e)$ can be evaluated without any $nd \times nd$ inverse. After one $O(n^3)$ eigendecomposition shared by all SNPs, each SNP costs $O(n^2)$ to rotate $x$ plus optimization iterations linear in $n$, which makes the exact likelihood-ratio test of $H_0 : \beta = 0$, with $V_g$ and $V_e$ re-estimated under both hypotheses for every SNP, feasible genome-wide.
 
-## Expansion
+## Proof sketch
 
 1. $\operatorname{vec}(U^\top G) = (I_d \otimes U^\top)\operatorname{vec}(G)$ has covariance $V_g \otimes \operatorname{diag}(\lambda_i)$, and $U^\top E$ keeps covariance $V_e \otimes I_n$; reading the Kronecker structure row by row gives independent rows with covariance $\lambda_i V_g + V_e$.
 2. $S V_e S^\top = Q^\top Q = I_d$ and $S V_g S^\top = \operatorname{diag}(\delta_k)$, so a single $d \times d$ transformation simultaneously diagonalizes every row covariance.

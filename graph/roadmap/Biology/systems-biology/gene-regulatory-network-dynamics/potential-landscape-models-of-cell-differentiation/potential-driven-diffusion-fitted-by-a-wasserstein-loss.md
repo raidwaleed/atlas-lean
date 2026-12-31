@@ -10,7 +10,7 @@ $$\min_{\Psi \in \mathcal{K}} \; \sum_{i=1}^{n} W_2\big(\hat\rho(t_i, \cdot), \r
 
 where $\hat\rho(t_i,\cdot)$ is the empirical distribution of the cells observed at $t_i$, $\rho_\Psi(t_i,\cdot)$ the distribution obtained by simulating the model forward from the previous time point, $W_2$ the quadratic Wasserstein distance and $\tau \ge 0$ the weight of an entropic regularizer.
 
-## Expansion
+## Remarks
 
 The marginal density of the diffusion solves the Fokker-Planck equation $\partial_t \rho = \nabla\cdot(\rho \nabla\Psi) + \sigma^2 \Delta\rho$, whose stationary solution, when normalizable, is the Gibbs density $\propto e^{-\Psi/\sigma^2}$; cells therefore flow from high to low potential and accumulate in its basins, which play the role of fates in Waddington's landscape. Because cells are destroyed by sequencing, trajectories are never observed and individual cells at different times are indistinguishable; the Wasserstein distance between point clouds is the analogue, for cross-sections of indistinguishable particles, of the Euclidean error between observed and predicted trajectory points. In PRESCIENT, $\Psi$ is a two-layer neural network, $\mu = -\nabla\Psi$ is obtained by automatic differentiation, $W_2$ is approximated by a multiscale Sinkhorn algorithm, and the fitted model is used to simulate trajectories from unseen initial states and from in-silico perturbed expression profiles.
 

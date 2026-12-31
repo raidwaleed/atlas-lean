@@ -10,7 +10,7 @@ $$\ln \mathcal{R}(t) = \ln \mathcal{R}(0) + s\,t, \qquad \text{so} \qquad s = \f
 
 Given measurements at times $t_1, \dots, t_n$, the regression estimate of $s$ is the least-squares slope of $\ln \mathcal{R}(t_\ell)$ on $t_\ell$. The selection coefficient does not depend on the initial ratio $\mathcal{R}(0)$; $s < 0$ in the absence of drug measures the fitness cost of resistance.
 
-## Expansion
+## Proof sketch
 
 The frequency-model derivation is [Log-odds grow linearly under repeated haploid selection on two types](../log-odds-iterate-select.md). With frequency $p_t = N_R(t)/(N_R(t) + N_S(t))$ the ratio is the odds $p_t/(1 - p_t)$, so the linear growth of the log-odds under constant haploid fitnesses with $\ln(w_R/w_S) = s$ is exactly the displayed identity. The source counts about $10^5$ fluorescently tagged cells per time point, which resolves $|s|$ down to about $0.003$, and observes the same $s$ from initial resistant fractions of $10^{-4}$ and $1/2$, as frequency independence predicts.
 

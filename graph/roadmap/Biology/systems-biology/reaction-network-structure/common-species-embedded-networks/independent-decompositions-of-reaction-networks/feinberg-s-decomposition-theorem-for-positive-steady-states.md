@@ -10,7 +10,7 @@ A partition $\mathcal R=\mathcal R_1\sqcup\dots\sqcup\mathcal R_\alpha$ induces 
 
 $$E_1\cap E_2\cap\dots\cap E_\alpha=E .$$
 
-## Expansion
+## Remarks
 
 Since $f=f_1+\dots+f_\alpha$, a common zero of all $f_i$ is a zero of $f$, which is the inclusion. If the decomposition is independent and $f(x)=0$, then $0=\sum_i f_i(x)$ with $f_i(x)\in S_i$, and the directness of the sum forces $f_i(x)=0$ for each $i$. The result holds for any kinetics, mass-action or power-law, provided each reaction keeps its rate function in its subnetwork. The paper uses it to derive analytic steady-state parametrizations: compute the finest independent decomposition, solve each small subnetwork (for instance via deficiency-zero, weakly reversible translations whose complex-balanced equilibria have monomial parametrizations), and intersect. In the two-species example $R_1:\emptyset\to A$, $R_2:\emptyset\to B$, $R_3:A+B\to B$, $R_4:B\to\emptyset$ with mass action, the partition $\{R_1,R_3\},\{R_2,R_4\}$ has ranks $1+1=2$, and the unique positive steady state is $(a,b)=(k_1k_4/(k_2k_3),\,k_2/k_4)$.
 

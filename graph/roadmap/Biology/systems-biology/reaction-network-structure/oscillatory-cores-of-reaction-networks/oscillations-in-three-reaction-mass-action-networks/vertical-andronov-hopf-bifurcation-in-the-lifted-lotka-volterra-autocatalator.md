@@ -30,7 +30,7 @@ Andronov–Hopf bifurcation** as $\kappa_2/\kappa_3$ passes through $1$, simulta
 stoichiometric class with $C > 0$: a two-parameter family of periodic orbits exists exactly at
 $\kappa_2 = \kappa_3$, and isolated periodic orbits never occur. In the remaining cases there is no periodic orbit: the class has no positive equilibrium, or a line of equilibria (when $C = 0$ and $d\kappa_2^2 = \kappa_1\kappa_3$), or a unique positive equilibrium that is a saddle (when $C < 0$ and $d\kappa_2^2 < \kappa_1\kappa_3$).
 
-## Expansion
+## Proof sketch
 
 The map $(x,y)\mapsto(y/x, 1/x)$ is a diffeomorphism of the open quadrant, and multiplying the vector
 field by $w > 0$ only reparametrizes time, so orbits and their stability are preserved. In the new

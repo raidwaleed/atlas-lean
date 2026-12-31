@@ -6,7 +6,7 @@ Let $w : \Sigma^L \to \mathbb{R}$ be a fitness landscape on $L$-locus genotypes 
 
 A reading note, not part of the statement: if instead each individual recombined independently with probability $r$, the number of non-optimal recombiners would be random, and the deterministic count above would no longer apply as stated.
 
-## Expansion
+## Proof sketch
 
 Recombining pairs are of three types: $\{g_{\max}, g_{\max}\}$, which produce only $g_{\max}$; $\{g, g'\}$ with $g, g' \neq g_{\max}$, which cannot increase the count of non-optimal genotypes because each pair yields two offspring; and mixed pairs $\{g_{\max}, g\}$, which can yield at most two non-optimal offspring, i.e. one more than before. Each mixed pair contains one of the $rM$ non-optimal recombiners, so there are at most $rM$ mixed pairs and the count rises from $M$ to at most $M + rM = (1 + r)M$; the worst case is that every non-optimal recombiner is paired with $g_{\max}$.
 

@@ -15,7 +15,7 @@ with positive rate constants $k_i$ and parameters $\beta, \delta > 0$.
 
 So the model of wild-type Lck combines bistability with oscillatory transients, in contrast to the single-site model without the inhibitory site, which has no periodic solutions.
 
-## Expansion
+## Proof sketch
 
 A Bogdanov–Takens point is an equilibrium whose linearization has a double zero eigenvalue with a single Jordan block. One solves for parameters making both the trace and determinant of the Jacobian vanish at a positive equilibrium, then verifies the two nondegeneracy coefficients of the normal form and transversality in two unfolding parameters. The unfolding of a generic Bogdanov–Takens point contains a Hopf curve and a homoclinic curve, which yields the periodic and homoclinic orbits; the extra stable equilibria come from a nearby cusp-type fold structure of the steady-state set.
 

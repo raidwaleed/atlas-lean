@@ -18,7 +18,7 @@ $$\theta\in L^2(0,T;H^1)\cap L^\infty(0,T;L^1)\cap L^q(0,T;L^{3q}),\quad \theta>
 
 satisfying the $\varphi$, $\mu$ and $\sigma$ equations weakly and, instead of the temperature equation, the entropy production inequality: the entropy $s=\log\theta+\varphi$ is transported with nonnegative production at least $|\nabla\mu|^2/\theta+\kappa(\theta)|\nabla\theta|^2/\theta^2$, tested against all non-negative smooth test functions vanishing at time $T$.
 
-## Expansion
+## Proof sketch
 
 Testing the nutrient equation with $-\sigma_-$ gives $\sigma\ge0$, and testing it with $(\sigma-\bar\sigma)_+$ for a suitable constant $\bar\sigma\ge1$ gives $\|\sigma\|_{L^\infty((0,T)\times\Omega)}\le c_T$ with a constant $c_T$ depending on $T$ (the source's (4.1)); the source does not claim $\sigma\le1$. The total energy (Ginzburg–Landau free energy plus thermal energy) is controlled using the fact that the heat source $|\nabla\mu|^2$ exactly compensates the dissipation in the phase equation, while the proliferation term is bounded through $h$ and $\sigma$. The entropy balance, obtained by dividing the temperature equation by $\theta$, gives $L^2$ bounds on $\nabla\log\theta$ and on $\theta^{q/2}$ gradients, which with the nonlinear Poincaré inequality yield the $L^q(L^{3q})$ bound. The quadratic source $|\nabla\mu|^2$ is only $L^1$, so the temperature equation cannot be passed to the limit as an equality; the entropy inequality is weakly lower semicontinuous (Ioffe's theorem), which is why the solution concept is the weak entropy one.
 

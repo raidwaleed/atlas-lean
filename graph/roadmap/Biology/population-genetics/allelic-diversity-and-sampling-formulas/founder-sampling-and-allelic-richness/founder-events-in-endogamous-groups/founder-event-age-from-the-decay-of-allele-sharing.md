@@ -6,7 +6,7 @@ $$g \approx \frac{100}{2d}$$
 
 generations ago.
 
-## Expansion
+## Proof sketch
 
 A segment inherited identical by descent from a common ancestor $g$ generations back is broken by crossovers occurring as a Poisson process of rate $2g$ per Morgan along the two lines of descent, so the probability that identity at one site extends to a site $x$ Morgans away is $e^{-2gx}$. Converting to centimorgans divides the rate by 100. The source checks the procedure by simulation; for the Vysya the fitted decay constant is $0.461$ cM, giving $100/(2 \times 0.461) \approx 108$ generations.
 

@@ -9,7 +9,7 @@ Let a gene regulatory network on $N$ genes be given by Boolean update functions 
 
 Consequently the attractors are exactly the terminal strongly connected components of $T$, and they can be enumerated by repeatedly picking a seed state, computing $FR$ and $BR$, recording $FR$ as an attractor when item 1 holds, and deleting $BR$ from the remaining state space. Under the synchronous relation every attractor is a single directed cycle (a steady state or a limit cycle); the steady states (fixed points $f(x) = x$) are the same for the synchronous and asynchronous relations, while cyclic attractors generally differ.
 
-## Expansion
+## Proof sketch
 
 If $FR(i) \subseteq BR(i)$, every $j \in FR(i)$ can return to $i$, so $FR(j) = FR(i)$ and $FR(i)$ is an attractor containing $i$; conversely, if $i$ lies in an attractor $A$ then $FR(i) = A$ and every state of $A$ reaches $i$. If $i$ is transient then some state reachable from $i$ cannot return; any $k$ reaching $i$ also reaches that state, so $k$ is transient. Since $FR(i)$ is closed under successors and strongly connected, it is a terminal strongly connected component, and every state that reaches it without being in it is transient. Representing state sets and the transition relation as reduced ordered binary decision diagrams makes the image computations symbolic, which handles networks far beyond explicit enumeration of $2^N$ states; fixed points coincide across semantics because $f(x) = x$ is exactly the condition that no gene can change. A combined strategy finds candidate attractors synchronously and then verifies them asynchronously.
 

@@ -10,13 +10,13 @@ Consider a multi-tissue gene network as a multilayer network with $L$ layers (ti
 
 **Theorem (convergence).** For $0 \le p < 1$ each of these fixed-point equations has a unique solution, and the iteration $y \mapsto pBy + c$ defining it converges to that solution from any starting vector.
 
-## Expansion
+## Proof sketch
 
 Each equation has the form $y = pBy + c$ with $B \in \{A, A^{[i]}, M\}$ and a constant vector $c$ (for global-type centralities $c$ contains $pCl$, already determined). Since $0 \le A^{[i]} \le A \le M$ entrywise, Perron-Frobenius monotonicity gives $\rho(pB) \le p\,\rho(M) < 1$. Unrolling the iteration $k$ times gives $y = (pB)^k y + \sum_{j<k} (pB)^j c$, the first term vanishes and the Neumann series converges, so $y = (I - pB)^{-1} c$ is the unique solution. Interpretation: local centrality is a random walk with restart confined to one tissue; global centrality adds steps across tissues weighted by the local centrality of the arrival node, so a gene scores highly if it reaches, within or across tissues, genes that are themselves locally central; query-set centrality ranks genes by their multi-hop influence on a chosen gene set (for example hormone-responsive genes) in a target tissue.
 
 ## Remarks
 
-Kumar et al. state the result as Theorem 1 in Methods: for 0 ≤ p < 1, every MultiCens centrality measure that Eqs 5–10 define (local, global, layer-specific, local-set and query-set centrality) converges. The source works with an undirected network ($M$, $A$, $C$ and each $A^{[i,i]}$ symmetric), and its proof of Lemma 1 takes $A + C$ to be row stochastic. The page's hypothesis $\rho(M) \le 1$ covers the source's stochastic case and drops symmetry; the versatility clause (Eq 4) and the uniqueness of the solution are derived in the Expansion.
+Kumar et al. state the result as Theorem 1 in Methods: for 0 ≤ p < 1, every MultiCens centrality measure that Eqs 5–10 define (local, global, layer-specific, local-set and query-set centrality) converges. The source works with an undirected network ($M$, $A$, $C$ and each $A^{[i,i]}$ symmetric), and its proof of Lemma 1 takes $A + C$ to be row stochastic. The page's hypothesis $\rho(M) \le 1$ covers the source's stochastic case and drops symmetry; the versatility clause (Eq 4) and the uniqueness of the solution are derived in the Proof sketch.
 
 ## Sources
 

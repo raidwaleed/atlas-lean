@@ -22,7 +22,7 @@ a product of multinomial coefficients over the multinomial count of all labeling
 - If every edge is signed ($q_r = 0$), then $QS = CS$ on every table with these margins.
 - For the $2 \times 2$, $2 \times 3$, $3 \times 3$ and $4 \times 3$ tables of the pooled enrichment, unsigned, correctness and quaternary cases, the tables with given margins are exactly the completions of their upper-left blocks that have those margins.
 
-## Expansion
+## Proof sketch
 
 With all margins fixed, a table is determined by how the $n_+$ up-, $n_-$ down- and $n_0$ unchanged labels are distributed among the four prediction groups; the numerator counts the labelings producing a given table. For the enrichment score only the split of the $n_+ + n_-$ changed genes between the unsigned group and the unpredicted group matters, and summing the full table probability over the remaining free cells collapses it to a single hypergeometric term. Adding a constant combination of the free cells to a score shifts but does not reshape its distribution, which is why the quaternary score can count unsigned evidence without changing the inference machinery.
 

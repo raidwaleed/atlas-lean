@@ -45,7 +45,7 @@ All integrals are Lebesgue integrals over positive real times.
 
 Under the same single-background assumption, when $i_\bullet$ lies between the neutral sites, $\mathrm{Cor}(\omega_t)\to0$ as $t\to\infty$.
 
-## Expansion
+## Proof sketch
 
 In the ancestral initiation graph the line ancestral to $\{L,R\}$ is hit at rate $\varrho_{\rm s}$ by splittings that separate $L$ from $R$. With probability $e^{-\varrho_{\rm s}t}$ no such splitting occurs, and the delivered pair has the law $\omega^{\rm ns}_t$. Otherwise the two alleles come from independent leaves and contribute no correlation. For the limit, the $\{L,R\}$ line hitchhikes with the selected site for an $\mathrm{Exp}(\varrho_{\rm ns})$ time and then detaches. Its type is therefore sampled from the pure-selection solution at that random time, which gives the integral formula. Because disequilibrium is a second-order quantity, the single-ancestry heuristic $\mathrm{Cor}(\omega^{(0)}_{1/\varrho_{\rm ns}})$ only approximates this limit.
 

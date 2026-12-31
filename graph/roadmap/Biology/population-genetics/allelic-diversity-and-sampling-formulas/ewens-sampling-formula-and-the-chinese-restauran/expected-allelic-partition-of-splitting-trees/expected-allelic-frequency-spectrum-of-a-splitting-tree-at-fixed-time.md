@@ -20,7 +20,7 @@ These are exact finite-time formulas, valid for any lifetime law and any age of 
 
 In the source, $W_\theta$ is the scale function tied to how long clonal families live, namely the standard lifetime, killed when the first mutation occurs (Section 2.2), and the formula defining it above is its Theorem 3.1 at $\gamma = 1$, as restated in Section 4.1. The conditional mean of $Z_0(t)$ is its Corollary 4.4, stated for every positive real $t$ and every positive integer $n$.
 
-## Expansion
+## Proof sketch
 
 The genealogy of the individuals alive at time $t$ is a **coalescent point process**: the coalescence times between consecutive individuals are i.i.d. with $\mathbb P(H > x) = 1/W(x)$, stopped at the first value exceeding $t$, so the population size is geometric. Mutations fall on the branches of this comb as Poisson points of rate $\theta$. Scanning the individuals from left to right, the next individual carrying no mutation besides those of a reference lineage forms a renewal sequence whose excursion lengths and heights $(B^\theta_i, H^\theta_i)$ are i.i.d., with generating function $1/(1 - \mathbb E[\gamma^{B^\theta}; H^\theta \le x]) = W_\theta(x;\gamma)$ related to $W$ by the displayed integral identity (Theorem 3.1). Counting, for each mutation at height $x$, the size of the clonal family it founds, whose law is expressed through $W_\theta(x)$, and integrating over the mutation's position gives the formula for $A_\theta(k,t)$; the factor $W(t)$ comes from conditioning on survival. The ancestral class is the clonal family of the root lineage.
 

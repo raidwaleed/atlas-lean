@@ -16,7 +16,7 @@ $$k_1 + k_2 - \gamma\eta - k_1\gamma\tau > 0.$$
 
 In particular, larger delays $\tau$ and remodelling rates $\gamma$ (through the product $\gamma\tau$) are destabilizing, and so, perhaps counter-intuitively, is larger friction $\eta$ with the substrate.
 
-## Expansion
+## Proof sketch
 
 Perturbations $e^{\lambda t}$ about the equilibrium satisfy $\det(\lambda I + \mathbf{A} + \mathbf{B}e^{-\lambda\tau}) = 0$, i.e.
 

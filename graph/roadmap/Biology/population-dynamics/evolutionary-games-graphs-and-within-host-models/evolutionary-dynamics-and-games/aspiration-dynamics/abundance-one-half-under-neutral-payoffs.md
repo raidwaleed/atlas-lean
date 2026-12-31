@@ -7,7 +7,7 @@
 1. If $\beta = 0$, then $\langle x_A \rangle = \tfrac12$ for all aspirations $e_1, \dots, e_N$ and all decision functions.
 2. If all payoff entries are equal, $a_k = b_k = h$ for all $k$, then $\langle x_A \rangle = \tfrac12$ for every $\beta \ge 0$, every choice of aspirations and every family of decision functions.
 
-## Expansion
+## Proof sketch
 
 In both cases each individual's switching probability depends only on its own aspiration and on a payoff that does not distinguish $A$ from $B$. The global relabelling $A \leftrightarrow B$ therefore maps the transition kernel to itself, so the unique stationary distribution is invariant under it and the two strategies are equally abundant. Part 2 holds at every selection intensity, which is what makes the aspiration-independence of the weak-selection criterion possible.
 

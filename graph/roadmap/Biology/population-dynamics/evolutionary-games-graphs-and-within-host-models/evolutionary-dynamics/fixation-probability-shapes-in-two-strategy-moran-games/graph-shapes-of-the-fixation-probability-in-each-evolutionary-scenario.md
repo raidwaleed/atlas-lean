@@ -24,7 +24,7 @@ Write $\rho_A = \pi_1$ and $\rho_B = 1 - \pi_{N-1}$ for the fixation probabiliti
 
 So each evolutionary scenario determines a definite qualitative shape of $i \mapsto \pi_i$.
 
-## Expansion
+## Proof sketch
 
 Because $f_i$ and $g_i$ are affine in $i$, the ratio $r_i$ is monotone in $i$. In the dominance scenarios $r_i$ stays on one side of $1$, so $d_{i+1}/d_i = r_i^{-1}$ keeps a fixed side of $1$ and $\pi$ is convex or concave; comparing with the chord $i/N$ gives the sign of $\pi_i - i/N$. In the coexistence (coordination) scenarios $r_i$ decreases (increases) and crosses $1$ once, which produces the unique inflection point. A concave-then-convex (or convex-then-concave) sequence through $(0,0)$ and $(N,1)$ crosses the chord $i/N$ at most once, which gives the single-crossing statements. Frequency-independent fitness ($a = b$, $c = d$) recovers the classical Moran process with constant relative fitness, and $w = 0$ the neutral case $\pi_i = i/N$.
 

@@ -14,7 +14,7 @@ $$Z_\lambda = \Pr[T_\lambda < \infty] = \int_0^\infty e^{-\lambda t}f(t)\,dt, \q
 
 Stronger inactivation thus delivers fewer molecules but faster and more tightly timed ones: it filters out molecules that took long diffusive paths. If the number of molecules reaching the nucleus is held fixed by activating $N_0 \propto 1/Z_\lambda$ molecules, the arrival signal sharpens and moves earlier as $\lambda$ grows, at the cost of activating many more molecules. The same statements hold for the voxel (semi-discrete) version of the model on reconstructed cell geometries.
 
-## Expansion
+## Proof sketch
 
 $\frac{d}{d\lambda}Z_\lambda = -\int_0^\infty t e^{-\lambda t}f(t)\,dt < 0$ because the diffusion first passage density is positive for all $t > 0$. For the conditional CDF, $\frac{\partial}{\partial\lambda}\log F_\lambda(t) = \mathbb{E}[T_\lambda \mid T_\lambda < \infty] - \mathbb{E}[T_\lambda \mid T_\lambda < t] > 0$, since conditioning on arriving before $t$ strictly lowers the mean when $f$ has mass on both sides of $t$. Monotonicity of $F_\lambda(t)$ for every $t$ is stochastic ordering of the conditional laws, which gives the monotonicity of the conditional mean, median and every other quantile. The identity $\langle T_\lambda\rangle = -\partial_\lambda\log Z_\lambda$ is the Laplace-transform derivative.
 

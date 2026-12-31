@@ -14,7 +14,7 @@ Call a diagonal game *equivalent to zero-sum* if it is antisymmetric up to a mat
 
 **Theorem 4.** A polymatrix game with self-loops is volume conservative in cumulative-payoff space if and only if each of its diagonal games is equivalent to a zero-sum game. In particular, volume conservation at every point of a nonempty open set forces volume conservation everywhere.
 
-## Expansion
+## Proof sketch
 
 On the interior of the product simplex the log-ratio map $\mathbf f : x_i \mapsto \bigl(\ln(x_{i,2}/x_{i,1}), \dots, \ln(x_{i,n_i}/x_{i,1})\bigr)$ inverts $\mathbf f^{-1}$, and the source shows that it conjugates the replicator flow $\phi$ to the flow $\psi$ of $v$, $\psi^t = \mathbf f \circ \phi^t \circ \mathbf f^{-1}$. By Liouville's formula $\psi$ preserves Lebesgue volume iff the divergence of $v$ vanishes, so Theorems 2 and 3 are the source's statements about $\psi$ read as volume conservation. In cumulative-payoff space the divergence is $\sum_{i,\alpha} \partial \dot y_{i,\alpha}/\partial y_{i,\alpha}$, and a player's own coordinates enter its payoffs only through its self-loop game, so only the diagonal games contribute; for a one-population game the divergence is the polynomial
 

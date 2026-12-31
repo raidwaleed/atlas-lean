@@ -25,7 +25,7 @@ thus $x_1^{NS}<x_2^{NS}$ if $\mu_1/\mu_2>\hat D_1/\hat D_2$ and $x_1^{NS}>x_2^{N
 
 The statement above contains, as a special case, the allocation equation at an interior equilibrium of the full model under Condition **H** together with $N(0)>N_2^-$, where $N(0)$ is the initial colony size and $N_2^-$ the smaller root of $\mu_2(b+N^2)-rN=0$.
 
-## Expansion
+## Proof sketch
 
 Without social switching, the allocation balances recruitment proportional to the relative stimulus against task-specific mortality, which gives $(1-x_1)^2=\frac{\mu_1\hat D_2}{\mu_2\hat D_1}x_1^2$ and the square-root formula: the inside share is governed by the ratio of the relative cost $\mu_1/\mu_2$ to the relative demand $\hat D_1/\hat D_2$. The social term pulls the allocation toward the demand-proportional value $x_1^{SI}$, at which it vanishes; comparing the curves $(1-x_1)^2$ and $\frac{\mu_1\hat D_2}{\mu_2\hat D_1}x_1^2+SI(x_1)$ on either side of $x_1^{SI}$ places the full equilibrium between $x_1^{NS}$ and $x_1^{SI}$. Biologically, contacts send foragers back inside when the product of mortality and demand of the inside task dominates, and recruit more foragers otherwise.
 

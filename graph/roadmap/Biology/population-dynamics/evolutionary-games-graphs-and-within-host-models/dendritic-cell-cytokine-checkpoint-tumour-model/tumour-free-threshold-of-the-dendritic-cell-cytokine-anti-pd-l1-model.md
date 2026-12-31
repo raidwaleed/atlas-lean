@@ -23,7 +23,7 @@ $$\alpha-\gamma,\quad \frac{\mu\rho}{\lambda+\omega}-\kappa=\kappa(R_0-1),\quad 
 
 So $E_0$ is locally asymptotically stable if $\alpha<\gamma$ and $R_0<1$, and unstable if $\alpha>\gamma$ or $R_0>1$.
 
-## Expansion
+## Proof sketch
 
 At $T=C=0$ the $T$-row of the Jacobian reduces to $\alpha-\gamma$ on the diagonal, and the $C$-row to $\phi T+\rho D-\kappa=\rho\mu/(\omega+\lambda)-\kappa$, because both equations carry their own variable as a factor. The remaining block is the linear dendritic-cell–cytokine cascade, with negative diagonal entries. $R_0$ compares T-cell expansion fed by the steady dendritic-cell pool, $\rho\mu/(\omega+\lambda)$, with T-cell death $\kappa$. The tumour eigenvalue $\alpha-\gamma$ does not involve $R_0$: in this model the tumour is cleared near $E_0$ only if dendritic-cell killing outpaces intrinsic growth. The source's Theorem 1 states the threshold in $R_0$ alone. Its own eigenvalue list contains $\alpha-\gamma$, so the condition $\alpha<\gamma$ must be added. The source also replaces $d/dt$ with a fractal-fractional Atangana–Baleanu derivative. The statement here is for the integer-order system.
 

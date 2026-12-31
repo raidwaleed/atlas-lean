@@ -12,7 +12,7 @@ independently over $j$, with the *same* local scale $\psi_j$ in every population
 
 Given marginal summary statistics $\hat\beta_k = X_k^\top y_k/N_k$ and an ancestry-matched LD matrix $D_k \approx X_k^\top X_k/N_k$, the likelihood depends on the data only through $(\hat\beta_k, D_k)$, and the posterior is sampled by a Gibbs sampler with block updates of $\beta_k$. For fixed $\phi$ the posterior means give one score per discovery population; the final predictor is a linear combination of these standardized scores, with $\phi$ and weights tuned on validation data.
 
-## Expansion
+## Proof sketch
 
 Conditionally on $(\psi, \sigma_k^2)$ the model is Gaussian: using $X_k^\top X_k = N_kD_k$ and $X_k^\top y_k = N_k\hat\beta_k$, the posterior precision of $\beta_k$ is $(N_k/\sigma_k^2)(D_k + \Psi^{-1})$ with $\Psi = \operatorname{diag}(\psi_j)$, so
 

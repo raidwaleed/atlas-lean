@@ -17,7 +17,7 @@ A positive equilibrium $x^*$ exists iff $\mathcal{R}_0 > 1$, and then it is uniq
 
 In particular, unlike Hutchinson's delayed logistic equation, no delay produces sustained oscillations; a longer maturation delay only lowers $\mathcal{R}_0$ and, past $\tau_H = \ln(\gamma/\mu)/\mu$, drives the population extinct: $\mathcal{R}_0 > 1$ if and only if $\tau < \tau_H$.
 
-## Expansion
+## Proof sketch
 
 At a positive equilibrium the per-capita recruitment $\gamma e^{-\mu\tau - \kappa\tau x}$ is decreasing and the per-capita loss $\mu + \kappa x$ increasing in $x$, so they cross once iff $\gamma e^{-\mu\tau} > \mu$. Local stability comes from the characteristic equation; global attractivity uses the comparison theorem for cooperative delay differential equations to trap solutions between upper and lower solutions, and the theory of chain transitive sets to rule out limit sets other than equilibria. For two competing species with this structure, the extinction of species $i$ whenever $\mathcal{R}_0^{(i)} \le 1$ carries over, and an adaptive-dynamics analysis shows that with identical parameters except the delay, a mutant with a shorter delay invades, so selection pushes the delay down unless growth rate and delay are positively correlated.
 

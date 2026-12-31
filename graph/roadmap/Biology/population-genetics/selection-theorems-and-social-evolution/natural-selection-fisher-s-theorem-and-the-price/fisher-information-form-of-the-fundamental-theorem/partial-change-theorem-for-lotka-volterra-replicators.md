@@ -14,7 +14,7 @@ $$\sum_{i=1}^n \dot p_i\, f_i\bigl(P(t)\bigr) = \operatorname{Var}(f) \ge 0.$$
 
 If every $s\mapsto f_i(P(s))$ is differentiable at $t$, with derivative $g_i$, then $\dot{\bar f}(t)=\operatorname{Var}(f)+\sum_i p_i g_i$. This equals $\operatorname{Var}(f)$ exactly when $\sum_i p_i g_i=0$.
 
-## Expansion
+## Proof sketch
 
 The quotient rule and the Lotka–Volterra equations give $\dot p_i = f_i p_i - p_i\sum_j f_j p_j$, the replicator equation. Then $\sum_i f_i\dot p_i = \sum_i f_i(f_i - \bar f)p_i$, and subtracting $\bar f\sum_i (f_i - \bar f)p_i = 0$ gives $\sum_i (f_i - \bar f)^2 p_i$. This is the reading of Fisher's theorem advocated by Price and Ewens: only the frequency-change term equals the variance, and it carries no guarantee that mean fitness increases.
 

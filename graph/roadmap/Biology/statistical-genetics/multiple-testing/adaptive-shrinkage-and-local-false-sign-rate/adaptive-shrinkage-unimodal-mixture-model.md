@@ -15,7 +15,7 @@ $$L(\pi) = \prod_{j=1}^J \sum_{k=0}^K \pi_k\,\mathcal N\big(\hat\beta_j; 0, \sig
 
 which is log-concave on the simplex (its logarithm $\log L(\pi) = \sum_j \log \sum_k \pi_k \mathcal{N}(\hat{\beta}_j; 0, \sigma_k^2 + \hat{s}_j^2)$ is concave in $\pi$ on the simplex), so $\hat\pi$ solves a convex optimization problem. Given $\hat\pi$, each posterior $p(\beta_j \mid \hat\beta_j, \hat s_j, \hat\pi)$ is a mixture of a point mass at $0$ and $K$ normal distributions. In practice $\hat\pi$ maximizes a penalized likelihood that keeps $\hat\pi_0$ as large as the data allow, to avoid underestimating the null proportion.
 
-## Expansion
+## Proof sketch
 
 Integrating $\beta_j \sim \mathcal N(0, \sigma_k^2)$ against the normal likelihood gives $\mathcal N(0, \sigma_k^2 + \hat s_j^2)$ for each component. Because the grid is fixed, $\log L(\pi) = \sum_j \log(\sum_k \pi_k c_{jk})$ with fixed $c_{jk} > 0$ is a sum of logarithms of linear functions of $\pi$, hence concave; interior-point methods or EM solve it. Within component $k \ge 1$, the posterior of $\beta_j$ is $\mathcal N\big(\frac{\sigma_k^2}{\sigma_k^2+\hat s_j^2}\hat\beta_j, \frac{\sigma_k^2\hat s_j^2}{\sigma_k^2+\hat s_j^2}\big)$, so shrinkage adapts both to the estimated signal distribution and to each measurement's precision. Replacing normals by uniforms allows asymmetric unimodal $g$.
 

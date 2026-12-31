@@ -28,7 +28,7 @@ $$\lim_{n\to\infty}\ \sup_{f\in[0,1]}\big|\hat F_n(f)-F(f)\big|=0\quad\text{almo
 
 So the surviving fitnesses are asymptotically uniform on $[f_c,1]$: the population self-organizes above a sharp threshold, unlike the classical Glivenko–Cantelli limit, which is the sampling law itself.
 
-## Expansion
+## Proof sketch
 
 The representation is the Lindley recursion for reflected walks, proved by induction from $L_{n+1}(f)=L_n(f)+\max(C_{n+1}(f)-(I_{n+1})_-,-L_n(f))$. For the limit, the strong law gives $S_n(f)/n\to f\,\mathbb{E}I_+-\mathbb{E}I_-$, and $M_n(f)/n\to -(f-f_c)_-\mathbb{E}I_+$ since the running minimum grows linearly exactly when the drift is negative. Hence $L_n(f)/n\to(f-f_c)_+\mathbb{E}I_+$ almost surely, and dividing by $X_n/n\to(1-f_c)\mathbb{E}I_+$ gives pointwise convergence to $F$. Monotonicity of $f\mapsto L_n(f)$ and continuity of $F$ upgrade this to uniform convergence, as in the classical Glivenko–Cantelli argument. The result is equivalent to Michael and Volkov's coupling theorem.
 

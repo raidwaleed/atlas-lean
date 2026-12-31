@@ -24,7 +24,7 @@ $$\lim_{K\to\infty}\rho^{(K)}_j=\eta_j .$$
 
 $S_1$ is the spectrum (up to sign) of the Ornstein–Uhlenbeck generator $b(x_*)f''+(b'(x_*)-d'(x_*))xf'$ describing fluctuations of size $\sqrt K$ around $Kx_*$; $S_2$ is that of a linear binary branching process with birth rate $b'(0)$ and death rate $d'(0)$, killed at $0$, describing the dynamics near extinction. For the logistic process the two sets coincide away from $0$, giving asymptotically double eigenvalues.
 
-## Expansion
+## Proof sketch
 
 Taylor expansion of the rates at $n=Kx_*+\sqrt K\,y$ turns $L_K$ acting on $u((n-Kx_*)/\sqrt K)$ into the Ornstein–Uhlenbeck generator up to $O(K^{-1/2})$, whose eigenvalues are $-k(d'(x_*)-b'(x_*))$ with Hermite eigenfunctions. Near $n=1$, the rates are $n\,b'(0)+O(n^2/K)$ and $n\,d'(0)+O(n^2/K)$, so $L_K$ is within $O(1/K)$ of the generator of the killed linear birth–death process, whose spectrum in its own weighted $\ell^2$ space is $-k(b'(0)-d'(0))$, $k\ge1$. The two limits live at different scales and in different function spaces, so the proof works with eigenvectors: quasi-eigenvectors built from each limit show every point of $S_1\cup S_2$ is a limit of eigenvalues (with multiplicity), and a splitting of each eigenvector of $L_K$ into a piece localized near $1$ and a piece localized near $Kx_*$, plus compactness (Fréchet–Kolmogorov–Riesz) for each piece, shows there are no other limits.
 

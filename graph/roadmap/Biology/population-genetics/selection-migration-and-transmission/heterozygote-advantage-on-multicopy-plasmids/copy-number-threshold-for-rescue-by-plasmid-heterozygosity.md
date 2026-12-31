@@ -23,7 +23,7 @@ The source's claims beyond the statement above.
 
 - Dewan and Uecker (2025, Theorem 2) describe long-run equality of type abundances under random replication without specifying that the comparison is between means.
 
-## Expansion
+## Proof sketch
 
 Embed the process in discrete generations: a type-$i$ cell reproduces before dying with probability $\rho_i$ and then yields two daughters, so the mean offspring matrix is $m_{ij} = 2\rho_i\,P(i \to j)$, where $P(i \to j)$ is the probability that a given daughter has $j$ mutant copies. By the extinction criterion for multitype Galton–Watson processes (no final classes), establishment is possible exactly when the spectral radius of $M$ exceeds $1$. Homozygous types produce only homozygous offspring and are eventually lost, so only the heterozygote block $\{1,\dots,n-1\}$ matters, and there every row is multiplied by the same factor $2\rho_{\rm het}$. The threshold therefore reduces to computing the largest eigenvalue of the heterozygote block of $P(i \to j)$, which combinatorial identities give in closed form; the condition $2\rho_{\rm het}\cdot(\text{that eigenvalue}) > 1$ rearranges to the stated bounds. For $n = 2$ and regular replication, a heterozygote gives each daughter one mutant copy with probability $4/6$, so the condition is $\tfrac43\rho_{\rm het} > 1$, i.e. $s_{\max} > 2$. The rescue formula integrates the Poisson rate $u\,n\,P_{\rm est}\,\lambda_0 N_0 e^{s_{\min}t}$ of successful mutations over time.
 

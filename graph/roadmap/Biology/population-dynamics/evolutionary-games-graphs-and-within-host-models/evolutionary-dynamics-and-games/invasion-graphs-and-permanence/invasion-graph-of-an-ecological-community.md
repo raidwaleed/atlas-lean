@@ -32,7 +32,7 @@ $$S \neq T, \qquad r_j(S) > 0 \ \text{for all } j \in T \setminus S, \qquad r_i(
 If some trajectory in $\Gamma_0$ has its $\alpha$-limit set in $F(S)$ and its $\omega$-limit set in
 $F(T)$ with $T \ne S$, then $S \to T$ is an edge.
 
-## Expansion
+## Proof sketch
 
 Linearizing the equation of a rare species $i$ along a trajectory gives
 $\log(\tilde x_i(t)/\tilde x_i(0)) = \int_0^t f_i(z \cdot s)\, ds$, whose time average converges to

@@ -22,7 +22,7 @@ has conditional expectation given selection equal to the conditional variance of
 
 Xie et al. discuss the selection bias in estimated exposure effects (§2) and suggest $\eta=0.5$ as a default for the randomized procedure (§3.2, citing Ma, Wang and Wu 2023).
 
-## Expansion
+## Proof sketch
 
 The randomized event depends on the data only through $\hat\beta_{Xj}+\sigma_{Xj}Z_j$. Conditioning on selection, $\hat\beta_{Xj}-\sigma_{Xj}Z_j/\eta^2$ (suitably scaled) is independent of the selection statistic, so it stays unbiased; Rao–Blackwellizing it, i.e. taking its conditional expectation given $\hat\beta_{Xj}$ and the selection event, removes the added noise and gives the closed form above as a truncated-normal mean correction. The correction is negligible for strong instruments far from the cutoff, which are selected with probability close to one, and acts mainly on SNPs near $\lambda$.
 

@@ -17,7 +17,7 @@ Then:
 
 The polygenic score weights are the minimizer $\hat\beta(\lambda, s)$; it is unique because $f_s$ is strictly convex.
 
-## Expansion
+## Proof sketch
 
 Take $W = R_s^{1/2}$ and $v = R_s^{-1/2} r$; then $\lVert v - W\beta\rVert^2 = v^\top v - 2\beta^\top r + \beta^\top R_s \beta$, which differs from $f_s - 2\lambda\lVert\beta\rVert_1$ by a constant. Positive definiteness of $R_s$ follows because $X_r^\top X_r \succeq 0$ and $s > 0$; strict convexity of the quadratic gives uniqueness.
 

@@ -25,7 +25,7 @@ where $\mathrm{BF}_{\mathrm{av}} = \sum_{\gamma \ne \gamma_0} w_\gamma\, p(Y \mi
 
 **Hypotheses.** The traits and the family of non-null partitions averaged over are finite. At the observed data, for each partition in the family, $p(Y_U) > 0$, $p(Y_D \mid Y_U) > 0$, $p(Y_I \mid Y_U, Y_D) > 0$ and $p(Y_D \mid Y_U, g) \ge 0$, and the null likelihood $p(Y \mid g, H_0)$ takes the same value along every split. The weights $w_\gamma$ are nonnegative and sum to one, and the prior probabilities of the null and the alternative are $\pi_0 > 0$ and $\pi_0^c = 1 - \pi_0 > 0$.
 
-## Expansion
+## Proof sketch
 
 The factors $p(Y_U)$ and $p(Y_I \mid Y_U, Y_D)$ are common to the alternative and the null and cancel in the ratio, leaving the conditional likelihood ratio.
 

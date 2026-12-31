@@ -30,7 +30,7 @@ so $\gamma$ is the slope of a second zero-intercept regression of $-\ln(1 - \hat
 
 **Chase.** After a long labelling period followed by wash-out, labelled RNA decays as $l(t) = l_0 e^{-\gamma t}$.
 
-## Expansion
+## Proof sketch
 
 Both equations are linear with constant forcing and decay rate $\gamma$; the integrating factor $e^{\gamma t}$ gives the solutions. At steady state $\alpha = \gamma r$, so $l = k\,r$ with $k = \rho(1 - e^{-\gamma t})$ independently of $\alpha$ (which holds for every real $\rho$, including $\rho = 0$ where $k = 0$ and $\alpha = r_0 = 0$ where $l = r = 0$). In the unit-efficiency model ($\rho = 1$) with $t > 0$, inverting $k = 1 - e^{-\gamma t}$ gives $\gamma$, and inverting $l(t)$ gives $\alpha$; both are absolute rates because the labelling time $t$ is an experimental clock. If $0 < \rho < 1$ is ignored, $k$ underestimates $1 - e^{-\gamma t}$ and $\gamma$ is biased downward.
 

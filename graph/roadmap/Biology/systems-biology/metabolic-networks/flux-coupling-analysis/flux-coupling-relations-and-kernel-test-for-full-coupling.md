@@ -8,7 +8,7 @@ A reaction $i$ is **blocked** if $v_i = 0$ for all $v \in C$. Unblocked reaction
 
 **Lemma (kernel test).** Suppose no reaction of $(S, \mathrm{Irr})$ is blocked. Then $i \backsim j$ if and only if there is $\lambda \ne 0$ with $v_i = \lambda v_j$ for every $v \in \ker S$.
 
-## Expansion
+## Proof sketch
 
 The "if" direction is immediate since $C \subseteq \ker S$. For "only if", take $v \in \ker S$ with $v_i \ne \lambda v_j$ and let $L = \{ l \in \mathrm{Irr} : v_l < 0 \}$. Because every reaction is unblocked, for each $l \in L$ there is $g^{(l)} \in C$ with $g^{(l)}_l = 1$. Then $w = v - \sum_{l \in L} v_l\, g^{(l)}$ lies in $\ker S$ and has $w_l \ge 0$ on $\mathrm{Irr}$, so $w \in C$; since $g^{(l)} \in C$ satisfies the proportionality, $w_i - \lambda w_j = v_i - \lambda v_j \ne 0$, contradicting $i \backsim j$. The unblocked hypothesis is essential: a blocked reaction would make the cone strictly smaller than the irreversibility-respecting part of the kernel in ways the kernel cannot see. After blocked reactions are removed, the lemma lets fully coupled pairs be read off a basis of the null space of $S$ (proportional rows of a kernel basis matrix).
 

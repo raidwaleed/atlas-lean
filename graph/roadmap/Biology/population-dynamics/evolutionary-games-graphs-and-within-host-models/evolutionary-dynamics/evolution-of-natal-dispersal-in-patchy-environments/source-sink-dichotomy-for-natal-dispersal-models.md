@@ -21,7 +21,7 @@ $$
 
 When all patches are sources and $u_i^*$ denotes the carrying capacity ($g_i(u_i^*) = 1$), the ideal free distribution $u^*$ is an equilibrium iff the *ideal free* balance condition $\sum_j d_{ij} f_j(u_j^*) u_j^* = f_i(u_i^*) u_i^*$ holds for every $i$, i.e. each patch receives as many offspring as it produces.
 
-## Expansion
+## Proof sketch
 
 At equilibrium, dividing patch $i$'s equation by $m_i(u_i^*) u_i^*$ gives $\sum_j d_{ij} f_j u_j^* = f_i u_i^* / g_i(u_i^*)$. Summing over $i$ and using column-stochasticity, total offspring produced equals total offspring settled, so $\sum_i f_i u_i^* (1/g_i(u_i^*) - 1) = 0$; hence either every $g_i = 1$ or the $g_i - 1$ take both signs. The Mouquet–Loreau metapopulation model, $\dot u_i = (1 - u_i) \sum_j d_{ij} b_j u_j - m_i u_i$, is the case $s_i = 1 - u_i$, $f_i = b_i$, $g_i = b_i(1 - u_i)/m_i$.
 

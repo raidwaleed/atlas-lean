@@ -26,7 +26,7 @@ $$\frac{\lambda_1}{\lambda_2} \ll 1 \iff \frac{Ke_0}{(K_M + e_0)^2} \ll 1 ;$$
 
 when this quantity is not small, no quasi-steady-state reduction that requires local spectral separation, standard, total or other, can be valid near the stationary point.
 
-## Expansion
+## Remarks
 
 In a QSS reduction of singular-perturbation type, trajectories collapse quickly onto a slow invariant curve, which near the stationary point is tangent to the slow eigendirection. If the two eigenvalues are comparable, the linearization has no fast direction along which to collapse, so a reduction that requires this local spectral separation fails. Expressing the eigenvalue ratio through trace and determinant avoids square roots and gives an explicit polynomial inequality in the rate constants, complementing sufficient conditions for validity such as $e_0/(K_M + s_0) \ll 1$.
 

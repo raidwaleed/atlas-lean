@@ -10,7 +10,7 @@ $$\mathrm{pext}(v) = \frac{E_v}{\sum_{t=1}^{T} e_t},$$
 
 defined when the gene is expressed. It is the share of the gene's transcriptional output in that tissue that carries the annotated consequence.
 
-## Expansion
+## Remarks
 
 The following properties are derived from the definition; no cited passage states them. $\mathrm{pext}(v)$ lies in $[0, 1]$: $\mathrm{pext}(v) = 1$ when every expressed transcript is affected, and $\mathrm{pext}(v) \approx 0$ when the annotation rests on transcripts that are not expressed there. Two properties make it a useful filter on variant annotations. It is invariant under rescaling all transcript expression in a tissue, so tissues of different sequencing depth are comparable. And it is a weighted indicator: $\mathrm{pext}(v) = \sum_t w_t \mathbb{1}\{t \in S_v\}$ with weights $w_t = e_t/\sum_s e_s$ summing to one, so it interpolates between the binary annotation on a canonical transcript ($w$ a point mass) and the fraction of transcripts affected ($w$ uniform).
 

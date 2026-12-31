@@ -10,7 +10,7 @@ Let $h_n=f_n/g_n$ be the relative growth rate, and assume $f_1 > 0$ (otherwise $
 
 **Proposition.** Consequently, $\mathrm{VMR}(X)>1$ implies positive autoregulation at some level, $\mathrm{VMR}(X)<1$ implies negative autoregulation at some level, and $\mathrm{VMR}(X)=1$ means either no autoregulation or both signs at different levels. No assumption on the degradation rates $g_n$ is needed.
 
-## Expansion
+## Proof sketch
 
 From $nP_n=h_nP_{n-1}$ one gets $\mathbb E[X]=\mathbb E[h_{X+1}]$ and $\mathbb E[X^2]=\mathbb E[(X+1)h_{X+1}]$, hence
 

@@ -36,7 +36,7 @@ Here histories sufficiently close to the constant $E_0$ admit forward solutions,
 
 The lethal state $(\sigma/\delta,0,0)$ is an equilibrium with eigenvalues $-\delta$, $r_2-n\sigma/\delta$ and $r_3>0$. It is always an unstable saddle: Lyapunov stability fails and there are roots of both signs, even when the middle root is zero.
 
-## Expansion
+## Remarks
 
 In the coordinate order $(E,N,T)$ the characteristic matrix at $E_0$ is upper triangular. The factor $e^{-z\tau}$ occurs only off the diagonal. The quantity $n\sigma/\delta$ is the per-capita kill exerted by the tumour-free immune equilibrium $\sigma/\delta$; the condition says immune kill plus competition from normal tissue must exceed intrinsic tumour growth. If the condition fails, this criterion no longer guarantees a stable tumour-free state, which motivates the optimal control formulation of the companion article. Coexisting equilibria $(f(T^*),T^*,1-(c_2/r_3)T^*)$ solve a cubic in $T^*$ and can number zero to three; for those, stability can be lost at a critical delay through a Hopf bifurcation.
 

@@ -21,7 +21,7 @@ $$\lim_{t\to\infty}e^{\beta t}\,\|u(t)-u^*\|_{L^2(\Omega)}=0,$$
 
 and $u(t)\rightharpoonup u^*$ weakly in $H^1_0(\Omega)$.
 
-## Expansion
+## Proof sketch
 
 Because $\varphi$ is decreasing, $-\mathbb 1_{\Omega_1}\varphi$ is monotone, so $A$ is a maximal monotone operator on $H$ and the Kōmura–Kato theory of monotone evolution equations gives part 1. Stationary solutions are the critical points of the energy
 

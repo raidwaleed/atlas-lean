@@ -16,7 +16,7 @@ $$M<\frac{da+bs}{b(1-s)},$$
 
 and unstable if the reverse strict inequality holds.
 
-## Expansion
+## Proof sketch
 
 At $O$ the linearization has eigenvalue $1$ in the $y$ direction, so $O$ is unstable. At $A$ the Jacobian is triangular in the variables $(x,z)$ relative to $y$: the $x$ direction has eigenvalue $1-l-a\cdot\tfrac1a=-l$, negative for $l>0$, the $y$ direction (logistic growth) has eigenvalue $-1$, and the $z$ direction has
 

@@ -18,7 +18,7 @@ $$\frac{a_1}{a_2} > \max\left\{\frac{b_1}{c_2}, \frac{c_1}{b_2}\right\},$$
 
 then the solution $(u, v)$ converges uniformly to $(a_1/b_1, 0)$ as $t \to \infty$.
 
-## Expansion
+## Proof sketch
 
 Fear only lowers the per-capita growth of $v$, so $(u, v)$ is bounded by comparison with the classical fear-free Lotka–Volterra system: $v \le \bar v$ where $(\bar u, \bar v)$ solves the system with $k \equiv 0$. Under the classical exclusion condition $\bar v \to 0$, and nonnegativity squeezes $v \to 0$; the $u$-equation then reduces to logistic growth with limit $a_1/b_1$. Fear can therefore never rescue the weaker competitor, but by bending the $v$-nullcline it can create interior equilibria and a saddle-node bifurcation in $a_1$, where the classical model only has exclusion or coexistence.
 

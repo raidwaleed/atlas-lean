@@ -25,7 +25,7 @@ $$\frac{1-(f/g)^{-i}}{1-(f/g)^{-N}}\le\alpha_{ij}\le\frac{1-(f/h)^{-i}}{1-(f/h)^
 
 with analogous bounds for $\beta_{ij}$ and $\gamma_{ij}$; hence, at fixed positive frequencies, the fittest type fixes with probability tending to $1$ as $N\to\infty$.
 
-## Expansion
+## Proof sketch
 
 The comparison chain is built from the same uniform random variables as the Moran chain so that its A-count never exceeds (lower bound) or never falls below (upper bound) the Moran A-count; the extra conditions on $a_{i\mp1}$ prevent the two counts from crossing when they are adjacent. A birth–death chain with birth/death ratio $r_i=a_i/b_i$ has the explicit fixation probability $\pi_i=\big(1+\sum_{\ell=1}^{i-1}\prod_{k\le\ell}r_k^{-1}\big)/\big(1+\sum_{\ell=1}^{N-1}\prod_{k\le\ell}r_k^{-1}\big)$, increasing in every $r_k$. With constant fitnesses the ratio $Z^+_{ij}/Z^-_{ij}$ is a fitness-weighted average of $f/g$ and $f/h$, which yields the two-type Moran formulas as bounds.
 

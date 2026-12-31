@@ -14,7 +14,7 @@ and it is then unique:
 
 $$P^*=\frac{(am-c)f+cd}{bmf},\qquad Q^*=\frac{(f-d)\,(amf-cf+cd)}{b\,d\,m^2 f}.$$
 
-## Expansion
+## Proof sketch
 
 At an interior equilibrium the predator equation gives $fP=d(mQ+P)$, so $Q=(f-d)P/(dm)$, which is positive only if $f>d$; then $mQ+P=fP/d$. Substituting into the prey equation, $a-bP-cQ/(mQ+P)=a-bP-c(f-d)/(mf)=0$, which is linear in $P$ and gives $P^*$; positivity of $P^*$ is the second condition, and $Q^*=(f-d)P^*/(dm)$. Yasin et al. report the stability criterion of the coexistence point in terms of the sign of $(c-mf)d^2-(c-ma-md)f^2$ from earlier work.
 

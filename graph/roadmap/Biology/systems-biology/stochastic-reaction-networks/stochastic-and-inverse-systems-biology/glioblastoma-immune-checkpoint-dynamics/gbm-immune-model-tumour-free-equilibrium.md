@@ -24,7 +24,7 @@ Hence the tumor-free equilibrium is locally asymptotically stable if $\lambda_C 
 
 - [Explicit solution of the logistic equation](../../../../population-dynamics/logistic-and-delayed-growth/logistic-growth-equation/logistic.md)
 
-## Expansion
+## Proof sketch
 
 With $C = 0$ the $M$ equation forces $M = 0$, and the $T$ equation reduces to $d_T T(1 + \rho T^2) = a_T$; the cubic $d_T\rho T^3 + d_T T - a_T$ has one sign change, hence by Descartes' rule exactly one positive root, and implicit differentiation gives the monotonicity. At $C = 0$ the Jacobian is block triangular: the $C$ row has the single entry $\lambda_C - \eta T_0^*$, the $M$ row contributes $-d_M$, and $\lambda_2$ is the derivative of $a_T/(1 + \rho T^2) - d_T T$ at $T_0^*$. Positivity uses $dT/dt = a_T > 0$ on $\{T = 0\}$ and the exponential representation of $C$.
 

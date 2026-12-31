@@ -29,7 +29,7 @@ flux uses at most $K$ non-equivalent EFMs.
 
 **Corollary.** If a vertex optimum uses $K$ EFMs, all $K$ enzyme constraints are active.
 
-## Expansion
+## Proof sketch
 
 Writing $v = \sum_{i=1}^{M} \lambda_i \mathrm{EFM}_i$ with $\lambda_i \ge 0$ (possible because EFMs
 generate the pointed cone) gives $v_r = \sum_i \lambda_i$ and, using $e_j = v_j / (k_{\mathrm{cat},j}

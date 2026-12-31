@@ -16,7 +16,7 @@ where $u(a,b) = abR + a(1-b)S + (1-a)bT + (1-a)(1-b)P$; it is an expected payoff
 - *Unequal reaction times.* Take cooperators $(1;0;0)$ and defectors $(0;0;0)$, where a cooperator sees another cooperator's choice with probability $p_{11}$, a cooperator sees a defector's choice with probability $p_{12}$, a defector sees a cooperator's choice with probability $p_{21}$ and a defector sees another defector's choice with probability $p_{22}$, all real numbers; with cooperators as type 1 and defectors as type 2, a player of type $i$ meeting a player of type $j$ earns $E_{p_{ij}, p_{ji}}$ of its own strategy against the partner's. If $0 \le p_{11} \le 1/2$ and $0 < p_{21} < p_{12} < 1$, then, whatever $p_{22}$, cooperators and defectors are bistable, with $E_{ij}$ this payoff of type $i$ against type $j$, if and only if $p_{12} > \frac{T-R}{T-P} + \frac{2R - S - T}{T - P}\,p_{11}$.
 - For $(T,R,P,S) = (5,3,1,0)$, under the same conditions on $p_{11}$, $p_{12}$ and $p_{21}$, cooperators and defectors are bistable if and only if $p_{12} > \tfrac12 + \tfrac14 p_{11}$, and they are bistable, so that cooperators resist invasion by defectors, whenever $p_{12} > 5/8$.
 
-## Expansion
+## Proof sketch
 
 $E$ is affine in each strategy entry, so best responses are found entrywise. Against any partner, replacing $s_2 > 0$ by $0$ changes the payoff by $p\,s'_1 s_2(T - R) \ge 0$ and replacing $s_3 > 0$ by $0$ gains through $P > S$, giving the dominance lemma. Against $(0; x; 0)$ the payoff of $(s_1; 0; 0)$ is $P + s_1\,p(R - S)\big(x - \frac{1-p}{p}\frac{P-S}{R-S}\big)$, so defecting is a best response iff the bound holds, and any other candidate equilibrium can be improved by switching to unconditional defection.
 

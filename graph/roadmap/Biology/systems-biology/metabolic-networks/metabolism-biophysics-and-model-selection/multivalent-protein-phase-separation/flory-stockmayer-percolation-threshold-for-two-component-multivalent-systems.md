@@ -6,7 +6,7 @@
 
 $$f_1 f_2\,(s_1 - 1)(s_2 - 1) > 1 .$$
 
-## Expansion
+## Proof sketch
 
 On a Bethe-lattice picture, a bound sticker of species $1$ leads to a species-$2$ molecule, which offers $s_2 - 1$ further stickers, each bound with probability $f_2$, each leading to a species-$1$ molecule offering $s_1 - 1$ stickers bound with probability $f_1$. The expected number of new branches per two steps is $f_1 f_2 (s_1 - 1)(s_2 - 1)$. With independent offspring, the branching process has a positive probability of survival to infinite depth, giving an infinite cluster, exactly when this exceeds $1$. There is one exception: for $s_1 = s_2 = 2$ and $f_1 = f_2 = 1$ the expected number is $1$, but every molecule has exactly one successor, so the chain never ends.
 

@@ -4,7 +4,7 @@
 
 **Proposition.** If $\partial f/\partial x$ and $\partial g/\partial y$ are both nonpositive everywhere, or both nonnegative everywhere, in the open quadrant, and are not both identically zero there, then the system has no limit cycle in the open quadrant.
 
-## Expansion
+## Proof sketch
 
 Use the Dulac function $B(x,y)=1/(xy)$. Then
 

@@ -16,7 +16,7 @@ $$H(\mathbf p) \ge H_{\min}(p_1, n) = \bigl(\lceil 1/p_1 \rceil - 1\bigr) h(p_1)
 
 For $p_1 \ge 1/2$ the minimizer is $(p_1, 1 - p_1, 0, \dots, 0)$. Both bounds decrease in $p_1$; the lower bound is piecewise, with breakpoints where $1/p_1$ is an integer, and does not depend on $n$ beyond its domain.
 
-## Expansion
+## Proof sketch
 
 Shannon entropy is Schur-concave: if $\mathbf p$ is majorized by $\mathbf q$ then $H(\mathbf p) \ge H(\mathbf q)$. Among ordered vectors with first entry $p_1$, the vector spreading $1 - p_1$ evenly is majorized by all others and the vector concentrating $1 - p_1$ on as few entries as the ordering allows majorizes all others, which gives both bounds. The interval $[H_{\min}(p_1,n), H_{\max}(p_1,n)]$ is much narrower than $[0, \log n]$ when one class dominates, so the same entropy can mean very different communities: the abundance vectors $(0.5, 0.492, 0.001, \dots, 0.001)$ and $(0.85, 1/60, \dots, 1/60)$ with $n = 10$ both have $H \approx 0.75$, but only the second is pinned down by its dominant species.
 

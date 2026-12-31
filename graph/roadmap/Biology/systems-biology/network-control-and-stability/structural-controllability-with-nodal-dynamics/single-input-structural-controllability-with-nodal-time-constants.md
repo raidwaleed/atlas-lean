@@ -16,7 +16,7 @@ $$\dot{\mathbf x}(t) = \hat A \mathbf x(t) + B\mathbf u(t), \qquad \hat A = A - 
 
 The source's claims beyond the statement above. Cowan et al., proof of Proposition 1 (citing Lin). Cowan et al., trace paragraph following Proposition 1, on pure integrators without self-links.
 
-## Expansion
+## Proof sketch
 
 Because generic controllability only needs one witness parameter set, choose $B = (1,\dots,1)^{\mathsf T}$, zero out every off-diagonal edge, and give the diagonal entries of $\hat A$ pairwise distinct values $\lambda_1,\dots,\lambda_N$, with $\lambda_i = 0$ at the node without a parameter, if there is one. The Kalman matrix is then the Vandermonde matrix $[\lambda_i^{k}]_{i, k}$ with $0\le k\le N-1$, which is nonsingular for distinct $\lambda_i$. Lin's theorem lifts this single controllable instance to structural controllability, hence $N_D = 1$.
 

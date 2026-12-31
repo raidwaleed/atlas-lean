@@ -25,6 +25,16 @@ and multiplying $\lambda_1 > 1$ by $2(1 - s_f) > 0$ gives $s_f > s_m(1 - s_f)$, 
 the interval of the statement $\lambda_0 > 1$ and $\lambda_1 > 1$, and both states are unstable by the two items
 of the page on the stability of the monomorphic states.
 
+The following are derived here by substitution into (4a) and (4b), not stated in the source.
+
+- $\lambda_0 > 1$ exactly when $s_m > s_f/(1 + s_f)$, and $\lambda_1 > 1$ exactly when $s_m < s_f/(1 - s_f)$; the
+  reversed strict inequalities give $\lambda_0 < 1$ and $\lambda_1 < 1$. So $(0, 0)$ is locally asymptotically
+  stable when $s_m < s_f/(1 + s_f)$, and $(1, 1)$ when $s_m > s_f/(1 - s_f)$.
+- The curves $s_f = s_m/(1 - s_m)$ and $s_f = s_m/(1 + s_m)$, which bound the region of admissible polymorphic
+  equilibria on p. 174 and in Figure 1, are the curves $s_m = s_f/(1 + s_f)$ and $s_m = s_f/(1 - s_f)$.
+- The interval of the statement has length
+  $\frac{s_f}{1 - s_f} - \frac{s_f}{1 + s_f} = \frac{2s_f^2}{1 - s_f^2}$.
+
 ## Remarks
 
 The two inequalities are the conditions (7a) and (7b) of Kidwell, Clegg, Stewart and Prout (p. 178) for the
@@ -35,18 +45,6 @@ variability is maintained only when the two selection intensities nearly coincid
 (pp. 174–175). The source takes $s_m, s_f \in (0, 1)$ (p. 173) but also treats $s = 1$, an allele lethal in one
 sex (pp. 173, 175); the statement excludes it. Kidwell, Clegg, Stewart and Prout note that under opposing additive
 selection the polymorphic equilibria are always stable (p. 175).
-
-## Expansion
-
-The following are derived here by substitution into (4a) and (4b), not stated in the source.
-
-- $\lambda_0 > 1$ exactly when $s_m > s_f/(1 + s_f)$, and $\lambda_1 > 1$ exactly when $s_m < s_f/(1 - s_f)$; the
-  reversed strict inequalities give $\lambda_0 < 1$ and $\lambda_1 < 1$. So $(0, 0)$ is locally asymptotically
-  stable when $s_m < s_f/(1 + s_f)$, and $(1, 1)$ when $s_m > s_f/(1 - s_f)$.
-- The curves $s_f = s_m/(1 - s_m)$ and $s_f = s_m/(1 + s_m)$, which bound the region of admissible polymorphic
-  equilibria on p. 174 and in Figure 1, are the curves $s_m = s_f/(1 + s_f)$ and $s_m = s_f/(1 - s_f)$.
-- The interval of the statement has length
-  $\frac{s_f}{1 - s_f} - \frac{s_f}{1 + s_f} = \frac{2s_f^2}{1 - s_f^2}$.
 
 ## Sources
 

@@ -12,7 +12,7 @@ $$x^*(0) = (I - \Phi)^{-1} \sum_{s=0}^{p-1} \Phi(p, s+1)\, \Lambda(s),$$
 
 and every solution satisfies $x(t) - x^*(t) \to 0$ geometrically as $t \to \infty$. If $\Lambda \ge 0$ and $\Upsilon \ge 0$, then $x^* \ge 0$.
 
-## Expansion
+## Proof sketch
 
 Iterating the recursion over one period gives the affine map $x(t+p) = \Phi\, x(t) + \sum_{s=0}^{p-1} \Phi(p, s+1)\Lambda(s)$ at times $t \equiv 0 \pmod p$. A $p$-periodic solution is a fixed point of this map. When $\rho(\Phi) < 1$, $I - \Phi$ is invertible, so the fixed point exists and is unique, and the homogeneous equation has no nontrivial periodic solution. The difference $e(t) = x(t) - x^*(t)$ solves the homogeneous equation, so $e(kp) = \Phi^k e(0) \to 0$ geometrically. Nonnegativity follows from the Neumann series $(I - \Phi)^{-1} = \sum_{j \ge 0} \Phi^j$, whose terms are all nonnegative.
 

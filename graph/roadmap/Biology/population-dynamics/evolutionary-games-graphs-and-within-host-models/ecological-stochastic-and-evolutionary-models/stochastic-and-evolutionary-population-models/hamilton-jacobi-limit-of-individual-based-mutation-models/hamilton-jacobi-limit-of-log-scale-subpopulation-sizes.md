@@ -16,7 +16,7 @@ so that subpopulation $i$ has size $K^{\beta^K_i(t)}$ at time $t\log K$. Let $\w
 
 $$\partial_t\beta(t,x)=b(x)-d(x)+p(x)\int_{\mathbb R}G(h)\,e^{h\,\partial_x\beta(t,x)}\,\mathrm dh,\qquad \beta(0,\cdot)=\beta_0.$$
 
-## Expansion
+## Proof sketch
 
 Without mutation each subpopulation is a supercritical branching process and $\beta$ grows at rate $b-d$; a subpopulation of size $K^{\beta(x)}$ also seeds trait $x-h/\log K$ at rate about $p(x)G(h)K^{\beta(x)}$, which on the $\log K$ scale feeds the neighbour at the exponential rate $e^{h\partial_x\beta}$. The proof proves tightness by controlling the discrete gradients $(\beta^K_{i+1}-\beta^K_i)/\delta_K$ through martingale estimates and a discrete maximum principle, then identifies every limit point as a viscosity sub- and supersolution and concludes by uniqueness. This derives directly from the individual-based model the Hamilton–Jacobi dynamics that the PDE theory of concentration in selection–mutation equations obtains only after a deterministic limit, without passing through large-population PDEs.
 

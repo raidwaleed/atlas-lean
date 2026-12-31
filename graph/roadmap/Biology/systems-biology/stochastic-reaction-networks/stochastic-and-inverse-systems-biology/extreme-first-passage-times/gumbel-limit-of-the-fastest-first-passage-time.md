@@ -36,7 +36,7 @@ $$\mathbb{E}[T_N] = b_N - \gamma a_N + o(a_N), \qquad \operatorname{Var}(T_N) = 
 
 where $\gamma$ is the Euler–Mascheroni constant. Hence $\mathbb{E}[T_N] \sim C / \ln N$.
 
-## Expansion
+## Remarks
 
 The two real branches in the first normalisation are specified by:
 

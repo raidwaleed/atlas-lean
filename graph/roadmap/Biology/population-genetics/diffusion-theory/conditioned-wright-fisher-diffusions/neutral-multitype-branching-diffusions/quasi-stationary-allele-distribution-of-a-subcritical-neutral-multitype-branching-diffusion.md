@@ -14,7 +14,7 @@ $$\zeta(\phi) = \sum_{i=1}^d \frac{\pi_i}{1+\phi_i} - \theta\sum_{i,j=1}^d \pi_j
 
 Burden and Griffiths presuppose this limit, the Laplace transform of the quasi-stationary distribution (the Yaglom limit of $\mathbf X(t)$ given survival), in their Lemma 1, its equation (24).
 
-## Expansion
+## Proof sketch
 
 Because mutation is neutral, the total mass $\sum_i X_i$ is a single-type Feller diffusion, and only the type composition feels the mutation matrix. In the subcritical case surviving populations are young and small, so composition is far from equilibrium: one solves the first-order PDE for the Laplace transform of the quasi-stationary law perturbatively in $\theta$, the zeroth-order solution being a mixture of single-type exponential laws, and fixes the integration constants from the first moments of the quasi-stationary law.
 

@@ -15,7 +15,7 @@ the current falls as $b_0^2 e^{-2t/\tau}$, with time constant $\tau/2$; and if $
 $b(t) = 1 - e^{-t/\tau}$, the current recovers as $(1 - e^{-t/\tau})^2$, an S-shaped curve with
 zero initial slope and an inflection point at $t = \tau \ln 2$.
 
-## Expansion
+## Proof sketch
 
 Squaring an exponential doubles its rate, which explains why, when the lipid is removed by a
 voltage-sensitive phosphatase, current inhibition is faster than the loss of the lipid reported by

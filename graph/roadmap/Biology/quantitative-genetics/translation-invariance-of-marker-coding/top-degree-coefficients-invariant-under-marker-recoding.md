@@ -24,7 +24,7 @@ and for every monomial $m$ of the highest total degree $D$ the coefficients agre
 
 The top-degree coefficients are the additive effects in an additive model, the pairwise interaction effects in a model of total degree 2, the three-way interactions in degree 3, and so on. Coefficients of lower total degree generally change under the translation; in an incomplete model a coefficient forced to zero in $f$ may need to be nonzero in $\tilde f$, so the map $f\mapsto\tilde f$ need not stay inside the model.
 
-## Expansion
+## Proof sketch
 
 Equality of the residual sums of squares holds by construction, since $\tilde f$ and $f$ take the same value at corresponding points. For a top-degree monomial $m(M_{l_1},\dots,M_{l_d})$, expanding $m(\tilde M_{l_1}+P_{l_1},\dots,\tilde M_{l_d}+P_{l_d})$ reproduces $m(\tilde M_{l_1},\dots,\tilde M_{l_d})$ as the only summand of total degree $D$; every other summand has lower degree and is absorbed into lower-order coefficients. Completeness is exactly what guarantees those lower-order coefficients are free parameters, so that $\tilde f$ belongs to the same model class.
 

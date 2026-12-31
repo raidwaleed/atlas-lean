@@ -12,7 +12,7 @@ and its parameters $\theta$ are estimated by fitting $\Sigma(\theta)$ to $S$ wit
 
 **Heterogeneity statistic $Q_{\mathrm{SNP}}$.** Compare the common-pathway model, in which the SNP acts on the indicators only through the factor, with the independent-pathways model, in which the SNP has separate direct paths to the factor's indicators. The difference in model $\chi^2$ is $Q_{\mathrm{SNP}}$, asymptotically $\chi^2$ with degrees of freedom equal to the number of extra paths under the common-pathway null; large values flag SNPs whose effects are not mediated by the factor.
 
-## Expansion
+## Remarks
 
 Because $S$ and $V_S$ come from summary statistics alone, traits whose GWAS share participants can be modelled jointly: overlap inflates the cross-trait LD-score intercepts and enters $V_S$, but does not bias the genetic covariances. In 14 psychiatric disorders a correlated five-factor model (compulsive, schizophrenia–bipolar, neurodevelopmental, internalizing and substance-use-disorder factors) fitted with comparative fit index $0.973$ and standardized root mean square residual $0.073$ on the held-out chromosomes, and a second-order general factor was modelled above them.
 

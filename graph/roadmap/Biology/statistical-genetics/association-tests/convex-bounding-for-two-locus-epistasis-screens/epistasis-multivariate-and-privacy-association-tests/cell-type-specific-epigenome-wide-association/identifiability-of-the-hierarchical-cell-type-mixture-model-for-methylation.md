@@ -14,7 +14,7 @@ Then $L(\Theta \mid O) = L(\tilde\Theta \mid O)$ for all $O$ implies $\Theta = \
 
 ## Remarks
 
-**The source's version.** Luo, Yang and Wei's Theorem 1 gives identifiability of the HIRE model when (a) each cell type $k$ has a CpG site $r_k$ with $B_\ell(r_k)=0$ for every phenotype $\ell$, $\mu_{r_kk}=1$ and $\mu_{r_kk'}=0$ for $k'\ne k$, and (b) the matrix $\mathbf{P}$ of cellular compositions satisfies $\operatorname{rank}((\mathbf{J}_1\odot\mathbf{P}^T,\mathbf{J}_{x_1}\odot\mathbf{P}^T,\dots,\mathbf{J}_{x_\ell}\odot\mathbf{P}^T,\dots,\mathbf{J}_{x_q}\odot\mathbf{P}^T))=(q+1)K$ and $\operatorname{rank}((\mathbf{1}_n,\mathbf{P}^T)\odot(\mathbf{1}_n,\mathbf{P}^T))=K+1$; that is, $L(\Theta\mid\mathbf{O})=L(\tilde\Theta\mid\mathbf{O})$ for all $\mathbf{O}$ forces $\Theta=\tilde\Theta$ (Methods, "Identifiability of HIRE"). As printed, with (a) on $\Theta$ alone, or on each parameter set at its own sites, this fails; see the Expansion.
+**The source's version.** Luo, Yang and Wei's Theorem 1 gives identifiability of the HIRE model when (a) each cell type $k$ has a CpG site $r_k$ with $B_\ell(r_k)=0$ for every phenotype $\ell$, $\mu_{r_kk}=1$ and $\mu_{r_kk'}=0$ for $k'\ne k$, and (b) the matrix $\mathbf{P}$ of cellular compositions satisfies $\operatorname{rank}((\mathbf{J}_1\odot\mathbf{P}^T,\mathbf{J}_{x_1}\odot\mathbf{P}^T,\dots,\mathbf{J}_{x_\ell}\odot\mathbf{P}^T,\dots,\mathbf{J}_{x_q}\odot\mathbf{P}^T))=(q+1)K$ and $\operatorname{rank}((\mathbf{1}_n,\mathbf{P}^T)\odot(\mathbf{1}_n,\mathbf{P}^T))=K+1$; that is, $L(\Theta\mid\mathbf{O})=L(\tilde\Theta\mid\mathbf{O})$ for all $\mathbf{O}$ forces $\Theta=\tilde\Theta$ (Methods, "Identifiability of HIRE"). As printed, with (a) on $\Theta$ alone, or on each parameter set at its own sites, this fails; see the Proof sketch.
 
 Its proof uses the anchor sites of $\tilde\Theta$ at the same sites as those of $\Theta$: setting $j = r_k$ in Eq. (8), it computes $LHS=\mathbf{P}_i^T\boldsymbol{\mu}_{r_k}+\sum_{\ell=1}^q x_{i\ell}\mathbf{P}_i^T\mathbf{B}_\ell(r_k)=\mathbf{P}_i^T\boldsymbol{\mu}_{r_k}=0+P_{ki}\cdot 1+0=P_{ki}$, likewise $RHS=\tilde P_{ki}$, hence $P_{ki}=\tilde P_{ki}$ for all $i$ and $k$, and so $\mathbf{P}=\tilde{\mathbf{P}}$ (Methods, proof of Theorem 1).
 
@@ -30,7 +30,7 @@ $$O_{ji} = \delta_{j1}\, p_{1i}\, Z_i + \sum_{k=1}^K \mu_{jk}\, p_{ki} + \epsilo
 
 so the cell proportion multiplies the phenotype effect; the coefficient $\tau_j$ of $Z_i$ in the additive model $O_{ji} = \alpha_j + \tau_j Z_i + \sum_{k<K} b_{jk}\hat p_{ki} + \epsilon_{ji}$ generally differs from $\delta_{j1}$.
 
-## Expansion
+## Proof sketch
 
 Equality of the likelihoods for all data forces equality of every marginal normal law of $O_{ji}$, hence of its mean and variance for every $(i,j)$. At an anchor site $r_k$ the mean is exactly $p_{ki}$, so condition (a) pins down every composition vector $P_i$; this removes the rotation ambiguity that makes plain non-negative matrix factorization $O = \mu P$ non-identifiable (with constant compositions, $u_1 p_1 + u_2 p_2$ can be rewritten as $(u_1 + p_2 C)p_1 + (u_2 - p_1 C)p_2$). With $P$ known, the means at each site are linear in $(\mu_j, B_1(j),\dots,B_q(j))$ through the design matrix in the first rank condition, and the variances are linear in $(\sigma^2_{\epsilon j}, \sigma^2_{j1},\dots,\sigma^2_{jK})$ through the squared-composition matrix in the second, so full column rank makes both solutions unique. The second condition formalizes the requirement that cellular compositions vary enough across samples.
 

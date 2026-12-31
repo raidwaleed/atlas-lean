@@ -19,7 +19,7 @@ R(t)&=(\lambda_n+\alpha_n)x_n(t).
 
 The derivative at zero is the right derivative. Neither function is constrained at negative times.
 
-## Expansion
+## Remarks
 
 For a reader at any of the last $\ell$ sites, the coverage tested by the hopping flux is beyond the chain, so $f_i(x)=\lambda_i x_i$ there. At site $n$ the output counts both the exit flux $\lambda_n x_n$ and the drop-off flux $\alpha_n x_n$.
 

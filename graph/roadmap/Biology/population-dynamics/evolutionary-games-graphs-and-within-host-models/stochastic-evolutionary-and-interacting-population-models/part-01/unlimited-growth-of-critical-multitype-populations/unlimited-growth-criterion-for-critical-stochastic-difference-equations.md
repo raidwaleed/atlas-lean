@@ -19,7 +19,7 @@ with $|h_1(\mathbf y)| \le c_2\|\mathbf y\|^\alpha$ (and $h_1 \equiv 0$ if $\alp
 
 This extends the one-dimensional Lamperti–Kersting criterion: growth is decided by comparing twice the drift along the Perron direction with the conditional variance, roughly $\lim 2r\, g(rv)u / \sigma^2(rv)$ against $1$, because $M$ preserves the component along $v$ and contracts the others.
 
-## Expansion
+## Proof sketch
 
 The proof follows Kersting's one-dimensional argument applied to the scalar projection $\mathbf X_n u$. If $c_1 < d_1/2$, a second-order expansion shows that $\log(\mathbf X_n u)$ is a supermartingale over blocks of $k$ steps once $\mathbf X_n u$ is large (Lemma 2.1), which rules out escape to infinity. If $c_1 > d_1/2$, the function $L(x) = 1/\log x$ evaluated at $\mathbf X_n u$ is a supermartingale over such blocks (Lemma 2.2), giving escape with positive probability. The transverse component $\mathbf Y_n$ is controlled because $M$ contracts it geometrically, so its contributions to the conditional drift and variance are of lower order (Lemmas 4.1 to 4.3).
 
