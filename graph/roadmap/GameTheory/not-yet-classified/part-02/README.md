@@ -135,7 +135,6 @@
 - [Complete EFX allocations exist for three additive agents](exists-is-complete-partial-efxpredicate.md)
 - [Mixed and totally mixed Nash equilibrium sets are semialgebraic](mixed-nash-totally-mixed-nash-is-semialg.md)
 - [Oligopoly pricing on parallel links achieves at least 5/6 of the optimal surplus](oligopoly-priced-social-surplus-five-six.md)
-- [Bayes correlated equilibria are the Bayes Nash behavior of expanded information structures](is-bayes-correlated-equilibrium-iff-exis.md)
 - [Envy-free prices for a utilitarian assignment](exists-envy-free-of-is-utilitarian.md)
 - [The Blair core of many-to-many matching](is-blair-core.md)
 - [Improvements for an agent in a housing market](is-improvement-for.md)

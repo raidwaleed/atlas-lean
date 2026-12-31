@@ -139,7 +139,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Complete EFX allocations exist for three additive agents](part-02/exists-is-complete-partial-efxpredicate.md)
 - [Mixed and totally mixed Nash equilibrium sets are semialgebraic](part-02/mixed-nash-totally-mixed-nash-is-semialg.md)
 - [Oligopoly pricing on parallel links achieves at least 5/6 of the optimal surplus](part-02/oligopoly-priced-social-surplus-five-six.md)
-- [Bayes correlated equilibria are the Bayes Nash behavior of expanded information structures](part-02/is-bayes-correlated-equilibrium-iff-exis.md)
 - [Envy-free prices for a utilitarian assignment](part-02/exists-envy-free-of-is-utilitarian.md)
 - [The Blair core of many-to-many matching](part-02/is-blair-core.md)
 - [Improvements for an agent in a housing market](part-02/is-improvement-for.md)

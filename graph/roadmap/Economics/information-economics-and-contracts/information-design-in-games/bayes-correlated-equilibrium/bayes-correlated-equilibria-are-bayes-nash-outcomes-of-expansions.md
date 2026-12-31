@@ -20,14 +20,6 @@ $$
 
 This is the incomplete-information analogue of Aumann's characterization of correlated equilibrium: the extra signals of the expansion can always be taken to be the recommended actions themselves.
 
-## Depends on
-
-- [Bayes correlated equilibrium](bayes-correlated-equilibrium.md)
-
-## Proof depends on
-
-No page beyond the definition linked under Depends on: both directions are computations from the definitions. The source makes the recommended actions extra signals of a combined information structure, under which truthful play is a Bayes Nash equilibrium, and conversely sums the Bayes Nash conditions over the added signals to obtain obedience.
-
 ## Sources
 
 - D. Bergemann and S. Morris, "Bayes correlated equilibrium and the comparison of information structures in games", *Theoretical Economics* 11(2) (2016), 487–522, <https://doi.org/10.3982/te1808>: Definitions 3–5, the induced decision rule of Section 2.2, and Theorem 1 with its proof.
