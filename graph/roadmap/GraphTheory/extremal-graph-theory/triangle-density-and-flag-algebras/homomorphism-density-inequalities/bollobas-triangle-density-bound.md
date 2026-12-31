@@ -14,15 +14,6 @@ Which edge densities admit a graph attaining [Goodman's bound](../goodman-ordere
 
 Equality with $L$ is different. For example, one edge and one isolated vertex give $x=2/9$ and $y=0=L(2/9)$, in the interior of the first interval. The reduction to undecidability uses the zeros of $y-g(x)$, not the zeros of $y-L(x)$.
 
-## Depends on
-
-- [Finite simple graph](../../../planar-graphs-and-minors/graph-minors/fin-graph.md)
-- [Homomorphism density](../../../random-graphs/graph-limits/hom-density.md)
-
-## Proof depends on
-
-- [Homomorphism density counts homomorphisms](../../../random-graphs/graph-limits/hom-density-adj-weight.md)
-
 ## Sources
 
 - H. Hatami and S. Norine, “Undecidability of linear inequalities in graph homomorphism densities”, *J. Amer. Math. Soc.* 24 (2011), 547–565, [doi:10.1090/S0894-0347-2010-00687-X](https://doi.org/10.1090/S0894-0347-2010-00687-X). [arXiv:1005.2382v3](https://arxiv.org/abs/1005.2382v3), §5, p. 12: Theorem 5.2 (Bollobás), formula (5.3), and the complete-graph equality examples immediately following it; §2, p. 3 for the normalization.
