@@ -200,30 +200,18 @@ private theorem hasPeriod_stretch {W : List α} {ℓ i j : ℕ} (hij : i ≤ j)
     List.getElem?_eq_getElem (by omega), List.getElem?_eq_getElem (by omega),
     h (i + t) (by omega) (by omega)]
 
-/- Along a stretch with period `ℓ`, the length-`ℓ` block at `j` is the block at `i` rotated
-`j - i` times. -/
-private theorem drop_take_eq_rotate {W : List α} {ℓ i j : ℕ} (hij : i ≤ j)
-    (hj : j + ℓ ≤ W.length) (h : ∀ k (_ : i ≤ k) (_ : k < j), W[k] = W[k + ℓ]) :
-    (W.drop j).take ℓ = ((W.drop i).take ℓ).rotate (j - i) := by
-  apply List.ext_getElem
-  · simp only [List.length_take, List.length_drop, List.length_rotate]
-    omega
-  · intro t h₁ h₂
-    simp only [List.length_take, List.length_drop] at h₁
-    have hℓ : 0 < ℓ := by omega
-    have hmod : (t + (j - i)) % ℓ < ℓ := Nat.mod_lt _ hℓ
-    -- The stretch from `i` has period `ℓ`, so its letter at `t + (j - i)` is its letter at
-    -- `(t + (j - i)) % ℓ`.
-    have key := (hasPeriod_stretch hij hj h).getElem?_mod ℓ (t + (j - i)) _
-      (by simp only [List.length_take, List.length_drop]; omega)
-    rw [List.getElem?_take_of_lt (by omega), List.getElem?_take_of_lt (by omega),
-      List.getElem?_drop, List.getElem?_drop, show i + (t + (j - i)) = j + t by omega,
-      List.getElem?_eq_getElem (by omega : i + (t + (j - i)) % ℓ < W.length),
-      List.getElem?_eq_getElem (by omega : j + t < W.length), Option.some_inj] at key
-    rw [List.getElem_rotate]
-    simp only [List.getElem_take, List.getElem_drop, List.length_take, List.length_drop,
-      show min ℓ (W.length - i) = ℓ by omega]
-    exact key.symm
+/- In `x ++ s = s ++ y`, crossing each letter of `s` rotates `x` one step to the left. -/
+private theorem eq_rotate_of_append_eq {x s y : List α} (h : x ++ s = s ++ y) :
+    y = x.rotate s.length := by
+  induction s generalizing x with
+  | nil => simpa using h.symm
+  | cons a s ih =>
+    cases x with
+    | nil => simpa using h.symm
+    | cons b x =>
+      obtain ⟨rfl, htail⟩ := List.cons.inj h
+      rw [List.length_cons, List.rotate_cons_succ]
+      exact ih (by simpa using htail)
 
 /- Along a stretch with period `ℓ`, the length-`ℓ` block at `i` followed by the stretch `S` from
 `i` to `j` is `S` followed by the block at `j`: the stretch is a prefix of its first `ℓ` letters
@@ -232,25 +220,11 @@ private theorem drop_take_append_eq {W : List α} {ℓ i j : ℕ} (hij : i ≤ j
     (hj : j + ℓ ≤ W.length) (h : ∀ k (_ : i ≤ k) (_ : k < j), W[k] = W[k + ℓ]) :
     (W.drop i).take ℓ ++ (W.drop i).take (j - i) =
       (W.drop i).take (j - i) ++ (W.drop j).take ℓ := by
-  have hP := hasPeriod_stretch hij hj h
-  set V := (W.drop i).take (j - i + ℓ) with hV
-  have hlen : V.length = j - i + ℓ := by
-    simp only [hV, List.length_take, List.length_drop]
-    omega
-  have h₁ : V.take ℓ = (W.drop i).take ℓ := by
-    rw [hV, List.take_take, Nat.min_eq_left (by omega)]
-  have h₂ : V.take (j - i) = (W.drop i).take (j - i) := by
-    rw [hV, List.take_take, Nat.min_eq_left (by omega)]
-  have h₃ : V.drop (j - i) = (W.drop j).take ℓ := by
-    rw [hV, List.drop_take, List.drop_drop, show j - i + ℓ - (j - i) = ℓ by omega,
-      show i + (j - i) = j by omega]
-  have hpre : V = (V.take ℓ ++ V).take V.length := List.prefix_iff_eq_take.mp hP
-  have hlt : (V.take ℓ).length = ℓ := by
-    rw [List.length_take]
-    omega
-  rw [List.take_append, hlt, List.take_of_length_le (by omega), hlen,
-    show j - i + ℓ - ℓ = j - i by omega] at hpre
-  rw [← h₁, ← h₂, ← h₃, ← hpre, List.take_append_drop]
+  have hpre := List.prefix_iff_eq_take.mp (hasPeriod_stretch hij hj h).drop_prefix
+  rw [List.length_drop, List.length_take_of_le (by rw [List.length_drop]; omega),
+    Nat.add_sub_cancel, List.take_take, Nat.min_eq_left (by omega)] at hpre
+  conv_lhs => rw [← hpre, List.drop_take, Nat.add_sub_cancel, ← List.take_add]
+  rw [Nat.add_comm ℓ, List.take_add, List.drop_drop, Nat.add_sub_of_le hij]
 
 /- A rotation of a list is the list of a tuple in the rotation orbit of the tuple of its
 entries. -/
@@ -297,6 +271,12 @@ private theorem IsValid.block {R : List α} {x : IndelCall α} (hx : x.IsValid R
     simp only [longer] at hx ⊢
     exact hx
 
+private theorem block_length_and_ne_nil {W e : List α} {q ℓ : ℕ} (hℓ : 0 < ℓ)
+    (hq : q + ℓ ≤ W.length) (he : e = (W.drop q).take ℓ) : e.length = ℓ ∧ e ≠ [] := by
+  have hlen : e.length = ℓ := by
+    rw [he, List.length_take_of_le (by rw [List.length_drop]; omega)]
+  exact ⟨hlen, List.length_pos_iff.mp (hlen.symm ▸ hℓ)⟩
+
 /-- Let $x = (t,p,d)$ be an indel call on a reference word $R$ over any alphabet, with $n = |d|$.
 Assume $x$ is valid: $n > 0$ and either $t$ is insertion with $p \le |R|$, or $t$ is deletion
 with $p + n \le |R|$ and the $n$ letters after the first $p$ letters of $R$ spell $d$.
@@ -318,45 +298,30 @@ theorem equivalent_iff {R : List α} {x : IndelCall α} (hx : x.IsValid R)
   cases t with
   | insertion =>
     simp only at hx' ⊢
-    have hcd := List.contiguity_of_equivalent_deletions R d.length
-    have hp := (hcd.2.2.2.2.2.2 p d (R.take p ++ d ++ R.drop p) hx' rfl).1 rfl
+    have hins := (List.contiguity_of_equivalent_deletions R d.length).2.2.2.2.2.2
+    have hp := (hins p d (R.take p ++ d ++ R.drop p) hx' rfl).1 rfl
     constructor
-    · rintro ⟨-, ⟨he, hu⟩, htu, hlen, halt⟩
-      subst htu
-      simp only at hu halt
-      have hq := (hcd.2.2.2.2.2.2 q e (R.take p ++ d ++ R.drop p) hu hlen.symm).1 halt.symm
+    · rintro ⟨-, ⟨-, hu⟩, rfl, hlen, halt⟩
+      have hq := (hins q e _ hu hlen.symm).1 halt.symm
       exact ⟨rfl, hq.1, hq.2.1.trans hp.2.1.symm, hq.2.2.symm⟩
     · rintro ⟨rfl, hq, hD, he⟩
-      have hlen : e.length = d.length := by
-        rw [he, List.length_take, List.length_drop]
-        omega
+      obtain ⟨hlen, hne⟩ := block_length_and_ne_nil hℓ hq he
       have hqR : q ≤ R.length := by
         simp only [List.length_append, List.length_take, List.length_drop] at hq
         omega
-      refine ⟨⟨hd, hx'⟩, ⟨?_, hqR⟩, rfl, hlen.symm, ?_⟩
-      · rw [← List.length_pos_iff, hlen]
-        exact hℓ
-      · exact ((hcd.2.2.2.2.2.2 q e (R.take p ++ d ++ R.drop p) hqR hlen).2
-          ⟨hq, hD.trans hp.2.1, he.symm⟩).symm
+      exact ⟨⟨hd, hx'⟩, ⟨hne, hqR⟩, rfl, hlen.symm,
+        ((hins q e _ hqR hlen).2 ⟨hq, hD.trans hp.2.1, he.symm⟩).symm⟩
   | deletion =>
     simp only at hx' ⊢
     constructor
-    · rintro ⟨-, ⟨he, hu⟩, htu, hlen, halt⟩
-      subst htu
-      simp only at hu halt
-      rw [← hlen] at hu halt
+    · rintro ⟨-, ⟨-, hu⟩, rfl, hlen, halt⟩
+      simp only [← hlen] at hu halt
       exact ⟨rfl, hu.1, halt.symm, hu.2.symm⟩
     · rintro ⟨rfl, hq, hD, he⟩
-      have hlen : e.length = d.length := by
-        rw [he, List.length_take, List.length_drop]
-        omega
-      refine ⟨⟨hd, hx'⟩, ⟨?_, ?_⟩, rfl, hlen.symm, ?_⟩
-      · rw [← List.length_pos_iff, hlen]
-        exact hℓ
-      · rw [hlen]
-        exact ⟨hq, he.symm⟩
-      · rw [hlen]
-        exact hD.symm
+      obtain ⟨hlen, hne⟩ := block_length_and_ne_nil hℓ hq he
+      refine ⟨⟨hd, hx'⟩, ⟨hne, ?_⟩, rfl, hlen.symm, ?_⟩ <;> rw [hlen]
+      · exact ⟨hq, he.symm⟩
+      · exact hD.symm
 
 theorem Equivalent.symm {R : List α} {x y : IndelCall α} (h : x.Equivalent R y) :
     y.Equivalent R x :=
@@ -403,18 +368,6 @@ private theorem upsCoordinate_spec {R : List α} {x : IndelCall α} (hx : x.IsVa
   obtain ⟨a, b, hb, hap, hpb, hcls, hper⟩ := exists_interval hx
   set W := IndelCall.longer R x with hW
   set ℓ := x.str.length with hℓ
-  -- The blocks of `W` along `[a, b]` are the rotations of the block at `a`.
-  have hrot : ∀ q, a ≤ q → q ≤ b → (W.drop q).take ℓ = ((W.drop a).take ℓ).rotate (q - a) :=
-    fun q haq hqb => drop_take_eq_rotate haq (by omega) fun k hak hkq => hper k hak (by omega)
-  have hcls' : ∀ y : IndelCall α, x.Equivalent R y ↔
-      y.type = x.type ∧ a ≤ y.pos ∧ y.pos ≤ b ∧ y.str = ((W.drop a).take ℓ).rotate (y.pos - a) := by
-    intro y
-    rw [hcls y]
-    constructor
-    · rintro ⟨ht, hay, hyb, he⟩
-      exact ⟨ht, hay, hyb, he.trans (hrot _ hay hyb)⟩
-    · rintro ⟨ht, hay, hyb, he⟩
-      exact ⟨ht, hay, hyb, he.trans (hrot _ hay hyb).symm⟩
   have hreg : regionOfEquivalence R x = Set.Icc a b := by
     ext q
     constructor
@@ -423,11 +376,17 @@ private theorem upsCoordinate_spec {R : List α} {x : IndelCall α} (hx : x.IsVa
       exact ⟨hay, hyb⟩
     · rintro ⟨haq, hqb⟩
       exact ⟨⟨x.type, q, (W.drop q).take ℓ⟩, (hcls _).2 ⟨rfl, haq, hqb, rfl⟩, rfl⟩
-  refine ⟨a, b, (W.drop a).take ℓ, ?_, hap, hpb, hreg, hcls'⟩
-  have hab : a ≤ b := hap.trans hpb
-  obtain ⟨t, p, d⟩ := x
-  cases t <;>
-    simp only [upsCoordinate, hreg, csInf_Icc hab, csSup_Icc hab, hW, hℓ, IndelCall.longer]
+  refine ⟨a, b, (W.drop a).take ℓ, ?_, hap, hpb, hreg, fun y => ?_⟩
+  · have hab : a ≤ b := hap.trans hpb
+    obtain ⟨t, p, d⟩ := x
+    cases t <;>
+      simp only [upsCoordinate, hreg, csInf_Icc hab, csSup_Icc hab, hW, hℓ, IndelCall.longer]
+  · simp only [hcls, and_congr_right_iff]
+    intro _ hay hyb
+    have hrot := eq_rotate_of_append_eq (drop_take_append_eq (W := W) (ℓ := ℓ) hay
+      (by omega) fun k hak hky => hper k hak (by omega))
+    rw [List.length_take_of_le (by rw [List.length_drop]; omega)] at hrot
+    rw [hrot]
 
 /-- **Equivalent indels are cyclic permutations.** Let `R` be a word over a type `α`, read as a
 reference sequence, and let `x = (t, p, d)` be an indel call valid on `R` (`IndelCall.IsValid`):
@@ -507,25 +466,14 @@ theorem equivalent_indels_are_cyclic_permutations (R : List α) (x : IndelCall �
     obtain ⟨hzt, haz, hzb, hze⟩ := (hcls' z).1 hz
     set W := IndelCall.longer R x with hW
     have hS : (W.drop y.pos).take (z.pos - y.pos) = (R.drop y.pos).take (z.pos - y.pos) := by
-      obtain ⟨t, p, d⟩ := x
-      cases t with
+      -- For an insertion, the alternate sequence of `z` agrees with `R` before `z.pos`.
+      rw [← List.drop_take, ← List.drop_take, hW, IndelCall.longer, ← hzt, hz.2.2.2.2]
+      cases ht : z.type with
       | deletion => rfl
       | insertion =>
-        -- `W` is also the alternate sequence of `z`, which agrees with `R` before `z.pos`.
-        have hzalt : W = R.take z.pos ++ z.str ++ R.drop z.pos := by
-          have := hz.2.2.2.2
-          obtain ⟨u, q, e⟩ := z
-          simp only at hzt
-          subst hzt
-          simpa [hW, IndelCall.longer, IndelCall.alt] using this
-        have hzR : z.pos ≤ R.length := by
-          have := hz.2.1.2
-          obtain ⟨u, q, e⟩ := z
-          simp only at hzt
-          subst hzt
-          simpa [IndelCall.IsValid] using this
-        rw [← List.drop_take, ← List.drop_take, hzalt, List.append_assoc,
-          List.take_left' (List.length_take_of_le hzR)]
+        have hzR := hz.2.1.2
+        rw [ht] at hzR
+        rw [IndelCall.alt, ht, List.append_assoc, List.take_left' (List.length_take_of_le hzR)]
     have hconj : y.str ++ (R.drop y.pos).take (z.pos - y.pos) =
         (R.drop y.pos).take (z.pos - y.pos) ++ z.str := by
       rw [hye, hze, ← hS]
