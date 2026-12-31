@@ -77,92 +77,24 @@ $\sum_{n \in \mathbb{Z}} |\hat f(n)| < \infty$. -/
 def InWienerAlgebra (f : C(AddCircle T, ℂ)) : Prop :=
   Summable (fourierCoeff f)
 
-/-- The fiber of the addition map `ℤ × ℤ → ℤ` over `n`: the pairs `(k, j)`
-with `k + j = n`. -/
-private abbrev fiberSet (n : ℤ) : Set (ℤ × ℤ) :=
-  (fun p : ℤ × ℤ => p.1 + p.2) ⁻¹' {n}
-
-/-- Reindexing a fiber of the addition map by its first coordinate. -/
-private def fiberEquiv (n : ℤ) : fiberSet n ≃ ℤ where
-  toFun p := p.1.1
-  invFun k := ⟨(k, n - k), by simp [fiberSet]⟩
-  left_inv p := by
-    obtain ⟨⟨k, j⟩, hj⟩ := p
-    have hj' : k + j = n := hj
-    apply Subtype.ext
-    simp only
-    congr 1
-    omega
-  right_inv k := rfl
-
-/-- A sum over a fiber of the addition map is a sum over the first
-coordinate. -/
-private theorem fiber_tsum_eq {F : ℤ × ℤ → ℂ} (n : ℤ) :
-    (∑' b : fiberSet n, F b.1) = ∑' k, F (k, n - k) := by
-  have hcongr : (∑' b : fiberSet n, F b.1)
-      = ∑' b : fiberSet n, F (b.1.1, n - b.1.1) := by
-    apply tsum_congr
-    intro b
-    obtain ⟨⟨k, j⟩, hj⟩ := b
-    have hj' : k + j = n := hj
-    change F (k, j) = F (k, n - k)
-    rw [show (k, n - k) = (k, j) from Prod.ext rfl (by omega)]
-  calc (∑' b : fiberSet n, F b.1)
-      = ∑' b : fiberSet n, F (b.1.1, n - b.1.1) := hcongr
-    _ = ∑' k, F (k, n - k) := (fiberEquiv n).tsum_eq (fun k => F (k, n - k))
-
-/-- The real-valued version of `fiber_tsum_eq`. -/
-private theorem fiber_tsum_eq_real {F : ℤ × ℤ → ℝ} (n : ℤ) :
-    (∑' b : fiberSet n, F b.1) = ∑' k, F (k, n - k) := by
-  have hcongr : (∑' b : fiberSet n, F b.1)
-      = ∑' b : fiberSet n, F (b.1.1, n - b.1.1) := by
-    apply tsum_congr
-    intro b
-    obtain ⟨⟨k, j⟩, hj⟩ := b
-    have hj' : k + j = n := hj
-    change F (k, j) = F (k, n - k)
-    rw [show (k, n - k) = (k, j) from Prod.ext rfl (by omega)]
-  calc (∑' b : fiberSet n, F b.1)
-      = ∑' b : fiberSet n, F (b.1.1, n - b.1.1) := hcongr
-    _ = ∑' k, F (k, n - k) := (fiberEquiv n).tsum_eq (fun k => F (k, n - k))
-
-/-- The norms of the terms of a convolution fiber are summable. -/
-private theorem summable_norm_conv_inner {a b : ℤ → ℂ}
+/-- For absolutely summable families $a,b$ on $\mathbb Z$ in a complete normed ring,
+$k \mapsto a(k)b(n-k)$ is summable for every integer $n$. -/
+private theorem summable_conv_fiber {R : Type*} [NormedRing R] [CompleteSpace R] {a b : ℤ → R}
     (ha : Summable fun n => ‖a n‖) (hb : Summable fun n => ‖b n‖) (n : ℤ) :
-    Summable fun k => ‖a k‖ * ‖b (n - k)‖ := by
-  have hB : ∀ k, ‖b (n - k)‖ ≤ ∑' j, ‖b j‖ :=
-    fun k => hb.le_tsum (n - k) (fun _ _ => norm_nonneg _)
-  refine Summable.of_nonneg_of_le (fun k => mul_nonneg (norm_nonneg _) (norm_nonneg _))
-    (fun k => mul_le_mul_of_nonneg_left (hB k) (norm_nonneg _)) ?_
-  simpa using ha.mul_right (∑' j, ‖b j‖)
+    Summable fun k => a k * b (n - k) :=
+  (summable_mul_of_summable_norm ha hb).comp_injective
+    (i := fun k => (k, n - k)) (fun _ _ h => congrArg Prod.fst h)
 
-/-- The terms of a convolution fiber are summable. -/
-private theorem summable_conv_fiber {a b : ℤ → ℂ}
-    (ha : Summable fun n => ‖a n‖) (hb : Summable fun n => ‖b n‖) (n : ℤ) :
-    Summable fun k => a k * b (n - k) := by
-  have hnorm : Summable fun k => ‖a k * b (n - k)‖ := by
-    have hB : ∀ k, ‖b (n - k)‖ ≤ ∑' j, ‖b j‖ :=
-      fun k => hb.le_tsum (n - k) (fun _ _ => norm_nonneg _)
-    refine Summable.of_nonneg_of_le (fun k => norm_nonneg _)
-      (fun k => norm_mul_le _ _)
-      (Summable.of_nonneg_of_le (fun k => mul_nonneg (norm_nonneg _) (norm_nonneg _))
-        (fun k => mul_le_mul_of_nonneg_left (hB k) (norm_nonneg _))
-        (by simpa using ha.mul_right (∑' j, ‖b j‖)))
-  exact hnorm.of_norm
-
-/-- The convolution of two absolutely summable families has a sum: the
-convolution sums, over `n`, give the product of the sums. -/
-private theorem hasSum_conv {a b : ℤ → ℂ}
+/-- The convolution of two absolutely summable families on $\mathbb Z$ in a complete normed
+ring sums to the product of their sums, in the same order. -/
+private theorem hasSum_conv {R : Type*} [NormedRing R] [CompleteSpace R] {a b : ℤ → R}
     (ha : Summable fun n => ‖a n‖) (hb : Summable fun n => ‖b n‖) :
     HasSum (fun n => ∑' k, a k * b (n - k)) ((∑' n, a n) * ∑' n, b n) := by
-  have hF : Summable fun p : ℤ × ℤ => a p.1 * b p.2 :=
-    summable_mul_of_summable_norm ha hb
-  have hsum : HasSum (fun p : ℤ × ℤ => a p.1 * b p.2) ((∑' n, a n) * ∑' n, b n) := by
-    rw [tsum_mul_tsum_of_summable_norm ha hb]
-    exact hF.hasSum
-  have hfib := hsum.tsum_fiberwise (fun p : ℤ × ℤ => p.1 + p.2)
-  refine hfib.congr_fun fun n => ?_
-  exact (fiber_tsum_eq (n := n) (F := fun p : ℤ × ℤ => a p.1 * b p.2)).symm
+  -- Reindex the product by (n, k) ↦ (k, n - k), then sum over k first.
+  let e := (Equiv.prodComm ℤ ℤ).trans (Equiv.prodCongrRight Equiv.subRight)
+  rw [tsum_mul_tsum_of_summable_norm ha hb]
+  have h := e.hasSum_iff.mpr (summable_mul_of_summable_norm ha hb).hasSum
+  exact h.prod_fiberwise fun n => (summable_conv_fiber ha hb n).hasSum
 
 /-- The convolution of two absolutely summable families is summable. -/
 private theorem summable_conv {a b : ℤ → ℂ}
@@ -170,57 +102,14 @@ private theorem summable_conv {a b : ℤ → ℂ}
     Summable fun n => ∑' k, a k * b (n - k) :=
   (hasSum_conv ha hb).summable
 
-/-- The norm of a norm is the norm, for real numbers. -/
-private theorem norm_summable_of_norm {a : ℤ → ℂ} (ha : Summable fun n => ‖a n‖) :
-    Summable fun n => ‖(‖a n‖ : ℝ)‖ := by
-  simpa only [norm_norm] using ha
-
-/-- The norms of the convolution sums are summable. -/
-private theorem summable_norm_conv {a b : ℤ → ℂ}
-    (ha : Summable fun n => ‖a n‖) (hb : Summable fun n => ‖b n‖) :
-    Summable fun n => ‖∑' k, a k * b (n - k)‖ := by
-  have hF : Summable fun p : ℤ × ℤ => ‖a p.1‖ * ‖b p.2‖ :=
-    Summable.mul_of_nonneg ha hb (fun _ => norm_nonneg _) (fun _ => norm_nonneg _)
-  have hsum : HasSum (fun p : ℤ × ℤ => ‖a p.1‖ * ‖b p.2‖)
-      ((∑' n, ‖a n‖) * ∑' n, ‖b n‖) := by
-    have e := tsum_mul_tsum_of_summable_norm (f := fun n => ‖a n‖) (g := fun n => ‖b n‖)
-      (norm_summable_of_norm ha) (norm_summable_of_norm hb)
-    rw [e]
-    exact hF.hasSum
-  have hfib := hsum.tsum_fiberwise (fun p : ℤ × ℤ => p.1 + p.2)
-  have hinner : HasSum (fun n => ∑' k, ‖a k‖ * ‖b (n - k)‖)
-      ((∑' n, ‖a n‖) * ∑' n, ‖b n‖) := by
-    refine hfib.congr_fun fun n => ?_
-    exact (fiber_tsum_eq_real (n := n)
-      (F := fun p : ℤ × ℤ => ‖a p.1‖ * ‖b p.2‖)).symm
-  refine Summable.of_nonneg_of_le (fun n => norm_nonneg _)
-    (fun n => (norm_tsum_le_tsum_norm (summable_conv_fiber ha hb n).norm).trans
-      (Summable.tsum_le_tsum (fun k => norm_mul_le _ _)
-        (summable_conv_fiber ha hb n).norm (summable_norm_conv_inner ha hb n)))
-    hinner.summable
-
 /-- The `ℓ¹` norm of a convolution is at most the product of the `ℓ¹` norms. -/
 private theorem tsum_norm_conv_le {a b : ℤ → ℂ}
     (ha : Summable fun n => ‖a n‖) (hb : Summable fun n => ‖b n‖) :
     ∑' n, ‖∑' k, a k * b (n - k)‖ ≤ (∑' n, ‖a n‖) * ∑' n, ‖b n‖ := by
-  have hF : Summable fun p : ℤ × ℤ => ‖a p.1‖ * ‖b p.2‖ :=
-    Summable.mul_of_nonneg ha hb (fun _ => norm_nonneg _) (fun _ => norm_nonneg _)
-  have hsum : HasSum (fun p : ℤ × ℤ => ‖a p.1‖ * ‖b p.2‖)
-      ((∑' n, ‖a n‖) * ∑' n, ‖b n‖) := by
-    have e := tsum_mul_tsum_of_summable_norm (f := fun n => ‖a n‖) (g := fun n => ‖b n‖)
-      (norm_summable_of_norm ha) (norm_summable_of_norm hb)
-    rw [e]
-    exact hF.hasSum
-  have hinner : HasSum (fun n => ∑' k, ‖a k‖ * ‖b (n - k)‖)
-      ((∑' n, ‖a n‖) * ∑' n, ‖b n‖) := by
-    refine (hsum.tsum_fiberwise (fun p : ℤ × ℤ => p.1 + p.2)).congr_fun fun n => ?_
-    exact (fiber_tsum_eq_real (n := n)
-      (F := fun p : ℤ × ℤ => ‖a p.1‖ * ‖b p.2‖)).symm
-  refine (Summable.tsum_le_tsum
-    (fun n => (norm_tsum_le_tsum_norm (summable_conv_fiber ha hb n).norm).trans
-      (Summable.tsum_le_tsum (fun k => norm_mul_le _ _)
-        (summable_conv_fiber ha hb n).norm (summable_norm_conv_inner ha hb n)))
-    (summable_norm_conv ha hb) hinner.summable).trans_eq hinner.tsum_eq
+  have h := hasSum_conv ha.norm hb.norm
+  refine ((summable_conv ha hb).norm.tsum_le_tsum ?_ h.summable).trans_eq h.tsum_eq
+  intro n
+  simpa only [norm_mul] using norm_tsum_le_tsum_norm (summable_conv_fiber ha hb n).norm
 
 /-- The Fourier coefficients of a product are the convolution of the
 Fourier coefficients. -/
@@ -228,65 +117,16 @@ private theorem fourierCoeff_mul {f g : C(AddCircle T, ℂ)}
     (hf : Summable (fourierCoeff f)) (hg : Summable (fourierCoeff g)) :
     fourierCoeff (f * g) =
       fun n => ∑' k, fourierCoeff f k * fourierCoeff g (n - k) := by
-  have ha : Summable fun n => ‖fourierCoeff f n‖ := hf.norm
-  have hb : Summable fun n => ‖fourierCoeff g n‖ := hg.norm
-  apply fourierCoeff_eq_of_hasSum_of_summable_norm (c :=
-    fun n => ∑' k, fourierCoeff f k * fourierCoeff g (n - k))
-  · intro x
-    have hfn : ∀ m : ℤ, ‖fourier m x‖ = 1 := fun m => by
-      rw [fourier_apply]
-      exact Circle.norm_coe _
-    have hfx : HasSum (fun m => fourierCoeff f m • fourier m x) (f x) :=
-      has_pointwise_sum_fourier_series_of_summable hf x
-    have hgx : HasSum (fun k => fourierCoeff g k • fourier k x) (g x) :=
-      has_pointwise_sum_fourier_series_of_summable hg x
-    have hnormF : Summable fun m => ‖fourierCoeff f m • fourier m x‖ := by
-      simpa [norm_smul, hfn] using ha
-    have hnormG : Summable fun k => ‖fourierCoeff g k • fourier k x‖ := by
-      simpa [norm_smul, hfn] using hb
-    have hpair : Summable fun p : ℤ × ℤ =>
-        (fourierCoeff f p.1 • fourier p.1 x) * (fourierCoeff g p.2 • fourier p.2 x) :=
-      (Summable.mul_norm hnormF hnormG).of_norm
-    have hsum : HasSum (fun p : ℤ × ℤ =>
-        (fourierCoeff f p.1 • fourier p.1 x) * (fourierCoeff g p.2 • fourier p.2 x))
-        (f x * g x) := by
-      have e := tsum_mul_tsum_of_summable_norm hnormF hnormG
-      rw [hfx.tsum_eq, hgx.tsum_eq] at e
-      rw [e]
-      exact hpair.hasSum
-    have hfib := hsum.tsum_fiberwise (fun p : ℤ × ℤ => p.1 + p.2)
-    have hterm : ∀ (n k : ℤ),
-        (fourierCoeff f k • fourier k x) * (fourierCoeff g (n - k) • fourier (n - k) x)
-          = (fourierCoeff f k * fourierCoeff g (n - k)) • fourier n x := by
-      intro n k
-      rw [smul_eq_mul, smul_eq_mul, smul_eq_mul]
-      have hfour : fourier k x * fourier (n - k) x = fourier n x := by
-        calc fourier k x * fourier (n - k) x = fourier (k + (n - k)) x := fourier_add.symm
-          _ = fourier n x := by rw [show k + (n - k) = n by omega]
-      rw [← hfour]
-      ring
-    have hfiber : ∀ n : ℤ,
-        HasSum (fun k => (fourierCoeff f k • fourier k x) *
-          (fourierCoeff g (n - k) • fourier (n - k) x))
-          ((∑' k, fourierCoeff f k * fourierCoeff g (n - k)) • fourier n x) := by
-      intro n
-      have h := (summable_conv_fiber ha hb n).hasSum.smul_const (fourier n x)
-      refine h.congr_fun fun k => ?_
-      rw [hterm]
-    have hconv : HasSum (fun n => (∑' k, fourierCoeff f k * fourierCoeff g (n - k)) •
-        fourier n x) (f x * g x) := by
-      refine hfib.congr_fun fun n => ?_
-      have h1 : (∑' b : fiberSet n, (fourierCoeff f b.1.1 • fourier b.1.1 x) *
-          (fourierCoeff g b.1.2 • fourier b.1.2 x))
-          = ∑' k, (fourierCoeff f k • fourier k x) *
-            (fourierCoeff g (n - k) • fourier (n - k) x) :=
-        fiber_tsum_eq (n := n) (F := fun p : ℤ × ℤ =>
-          (fourierCoeff f p.1 • fourier p.1 x) *
-            (fourierCoeff g p.2 • fourier p.2 x))
-      exact (hfiber n).tsum_eq.symm.trans h1.symm
-    refine hconv.congr_fun fun n => ?_
-    rw [smul_eq_mul, smul_eq_mul, mul_comm]
-  · exact summable_norm_conv ha hb
+  refine fourierCoeff_eq_of_hasSum_of_summable_norm ?_ (summable_conv hf.norm hg.norm).norm
+  intro x
+  have hfx := has_pointwise_sum_fourier_series_of_summable hf x
+  have hgx := has_pointwise_sum_fourier_series_of_summable hg x
+  have hconv := hasSum_conv hfx.summable.norm hgx.summable.norm
+  rw [hfx.tsum_eq, hgx.tsum_eq] at hconv
+  refine hconv.congr_fun fun n => ?_
+  simp only [smul_eq_mul, ← tsum_mul_left]
+  refine tsum_congr fun k => ?_
+  rw [mul_mul_mul_comm (fourierCoeff f k), ← fourier_add, add_sub_cancel, mul_comm]
 
 /-- A continuous function on the circle is integrable for Haar measure. -/
 private theorem continuous_integrable (f : C(AddCircle T, ℂ)) :
