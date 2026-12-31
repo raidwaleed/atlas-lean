@@ -39,6 +39,9 @@ concerns all spherical Hecke functions.
 - [Geometric comparison of Arthur and Clozel](geometric-comparison.md)
 - [Spectral comparison of Arthur and Clozel](spectral-comparison.md)
 - [Discrete trace comparison for cyclic base change](discrete-trace-comparison.md)
+- [Matching orbital integrals on norm-one slices](matching-orbital-integrals-on-norm-one-slices.md)
+- [Slicing a trace with a split central character](slicing-a-trace-with-a-split-central-character.md)
+- [The degree factor in the split central integral](the-degree-factor-in-the-split-central-integral.md)
 
 ## Sources
 
