@@ -13,7 +13,9 @@ public import Mathlib.RingTheory.FiniteType
 public import Mathlib.RingTheory.Flat.Basic
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 
+import Mathlib.RingTheory.Flat.TorsionFree
 import Mathlib.RingTheory.IntegralClosure.GoingDown
+import Mathlib.RingTheory.LocalRing.Module
 import Mathlib.RingTheory.NoetherNormalization
 import Mathlib.RingTheory.Polynomial.IsIntegral
 import Mathlib.RingTheory.Valuation.Integral
@@ -23,11 +25,12 @@ import Mathlib.RingTheory.ZariskisMainTheorem
 # Lifting residue-field points of flat algebras over a valuation ring
 
 First pass to a domain by flat going down. A Noether normalization of its special fibre lifts to
-an injective polynomial subring: a nonzero relation can be divided by a coefficient that divides
-all its coefficients, so its reduction would still be nonzero. The algebra is quasi-finite over
-these parameters at the specified point. Zariski's main theorem identifies a neighbourhood there
-with an open in an integral extension. Going down over the normal polynomial ring then specializes
-the parameters to lifts of their residues, keeping the specified closed point.
+an injective polynomial subring: by flatness, elements of the algebra whose images in the special
+fibre are linearly independent over the residue field are linearly independent over the valuation
+ring. The algebra is quasi-finite over these parameters at the specified point. Zariski's main
+theorem identifies a neighbourhood there with an open in an integral extension. Going down over the
+normal polynomial ring then specializes the parameters to lifts of their residues, keeping the
+specified closed point.
 -/
 
 namespace ValuationRing
@@ -38,28 +41,13 @@ private theorem onto_of_integral (R K D : Type*) [CommRing R]
     [IsIntegrallyClosed R] [Field K] [Algebra R K] [IsFractionRing R K] [IsAlgClosed K]
     [CommRing D] [IsDomain D] [Algebra R D] [FaithfulSMul R D] [Algebra.IsIntegral R D] :
     Function.Surjective (algebraMap R D) := by
-  let L := FractionRing D
-  let σ : K →+* L := IsFractionRing.lift (A := R) (K := K)
-    (g := (algebraMap D L).comp (algebraMap R D))
-    ((IsFractionRing.injective D L).comp (FaithfulSMul.algebraMap_injective R D))
-  let : Algebra K L := σ.toAlgebra
-  have : IsScalarTower R K L := IsScalarTower.of_algebraMap_eq fun r => by
-    change algebraMap R L r = σ (algebraMap R K r)
-    rw [IsScalarTower.algebraMap_apply R D L]
-    exact (IsFractionRing.lift_algebraMap (g := (algebraMap D L).comp (algebraMap R D)) _ _).symm
+  have : IsDomain R := (FaithfulSMul.algebraMap_injective R D).isDomain _
   intro x
-  let z := algebraMap D L x
-  have hz : IsIntegral R z := (Algebra.IsIntegral.isIntegral (R := R) x).algebraMap
-  have hz' : IsIntegral K z := hz.tower_top
-  let T := integralClosure K L
-  obtain ⟨k, hk⟩ := (IsAlgClosed.algebraMap_bijective_of_isIntegral (k := K) (K := T)).2
-    (⟨z, hz'⟩ : T)
-  have hk' : algebraMap K L k = z := congrArg Subtype.val hk
-  obtain ⟨r, hr⟩ := IsIntegrallyClosed.isIntegral_iff.mp
-    ((isIntegral_algebraMap_iff (A := K) (B := L)).mp (hk' ▸ hz : IsIntegral R (algebraMap K L k)))
-  refine ⟨r, IsFractionRing.injective D L ?_⟩
-  rw [← IsScalarTower.algebraMap_apply R D L, IsScalarTower.algebraMap_apply R K L, hr]
-  exact hk'
+  have hx := Algebra.IsIntegral.isIntegral (R := R) x
+  exact minpoly.mem_range_of_degree_eq_one R x <|
+    ((minpoly.monic hx).degree_map (algebraMap R K)).symm.trans <|
+      IsAlgClosed.degree_eq_one_of_irreducible K <|
+        (minpoly.monic hx).irreducible_iff_irreducible_map_fraction_map.mp (minpoly.irreducible hx)
 
 private theorem integral_lift (R K P C k : Type*) [CommRing R] [IsDomain R] [IsIntegrallyClosed R]
     [Field K] [Algebra R K] [IsFractionRing R K] [IsAlgClosed K]
@@ -81,15 +69,12 @@ private theorem integral_lift (R K P C k : Type*) [CommRing R] [IsDomain R] [IsI
   obtain ⟨Q, hQ, hprime, hlies⟩ := J.exists_ideal_le_liesOver_of_le (p := p) (q := J.under P) hp
   let D := C ⧸ Q
   let f := (Ideal.Quotient.mk Q).comp (algebraMap P C)
-  let e : P ⧸ Q.under P ≃+* R := (Ideal.quotEquivOfEq (Q.over_def p).symm).trans
-    (RingHom.quotientKerEquivOfSurjective ha)
-  let g : R →+* D := (algebraMap (P ⧸ Q.under P) D).comp e.symm.toRingHom
-  have hg : Function.Injective g := Ideal.algebraMap_quotient_injective.comp e.symm.injective
-  have hga (x : P) : g (a x) = f x := by
-    change algebraMap (P ⧸ Q.under P) D (e.symm (a x)) = _
-    have he : e (Ideal.Quotient.mk _ x) = a x := rfl
-    rw [← he, e.symm_apply_apply]
-    rfl
+  have hker (x : P) : a x = 0 ↔ f x = 0 :=
+    (Q.mem_of_liesOver p x).trans Ideal.Quotient.eq_zero_iff_mem.symm
+  let g : R →+* D := a.liftOfSurjective ha ⟨f, fun x => (hker x).1⟩
+  have hga (x : P) : g (a x) = f x := a.liftOfSurjective_comp_apply ha _ x
+  have hg : Function.Injective g := (injective_iff_map_eq_zero g).2 <| ha.forall.2 fun x hx =>
+    (hker x).2 ((hga x).symm.trans hx)
   have hgint : g.IsIntegral := by
     apply RingHom.IsIntegral.tower_top a g
     rw [show g.comp a = f from RingHom.ext hga]
@@ -157,54 +142,23 @@ private theorem quasiFinite_lift (R K P B : Type*) [CommRing R] [IsDomain R] [Is
   simp only [hc, map_mul, map_pow, hc' r] at H
   exact mul_left_cancel₀ (pow_ne_zero m hr') H
 
-private theorem exists_coeff_dvd_all {R ι : Type*} [CommRing R] [IsDomain R] [ValuationRing R]
-    (s : Finset ι) (hs : s.Nonempty) (f : ι → R) : ∃ i ∈ s, ∀ j ∈ s, f i ∣ f j := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp at hs
-  | insert a s ha ih =>
-    by_cases h : s.Nonempty
-    · obtain ⟨i, hi, hd⟩ := ih h
-      rcases ValuationRing.dvd_total (f a) (f i) with h' | h'
-      · exact ⟨a, Finset.mem_insert_self .., fun j hj => (Finset.mem_insert.mp hj).elim
-          (fun e => e ▸ dvd_refl _) (fun hmem => h'.trans (hd j hmem))⟩
-      · exact ⟨i, Finset.mem_insert_of_mem hi, fun j hj => (Finset.mem_insert.mp hj).elim
-          (fun e => e ▸ h') (hd j)⟩
-    · simp_all
-
-private theorem injective_of_injective_reduction {R B D : Type*}
-    [CommRing R] [IsDomain R] [ValuationRing R]
-    [CommRing B] [IsDomain B] [Algebra R B] [FaithfulSMul R B] [CommRing D]
-    {n : ℕ} (g : MvPolynomial (Fin n) R →ₐ[R] B) (π : B →+* D)
-    (u : MvPolynomial (Fin n) (ResidueField R) →+* D) (hu : Function.Injective u)
-    (hcomm : π.comp g.toRingHom = u.comp (MvPolynomial.map (residue R))) :
-    Function.Injective g := by
-  classical
-  apply (injective_iff_map_eq_zero _).2
-  intro f hf
-  by_contra hne
-  obtain ⟨i, hi, hd⟩ :=
-    exists_coeff_dvd_all f.support (MvPolynomial.support_nonempty.mpr hne) f.coeff
-  let a := f.coeff i
-  have ha : a ≠ 0 := MvPolynomial.mem_support_iff.mp hi
-  obtain ⟨q, he⟩ := (MvPolynomial.C_dvd_iff_dvd_coeff a f).2 fun j => by
-    by_cases hj : j ∈ f.support
-    · exact hd j hj
-    · have h0 : f.coeff j = 0 := by simpa [MvPolynomial.mem_support_iff] using hj
-      simp [h0]
-  have hc : q.coeff i = 1 := by
-    have he' : a = a * q.coeff i := by
-      simpa only [MvPolynomial.coeff_C_mul] using
-        congrArg (fun g : MvPolynomial (Fin n) R => g.coeff i) he
-    exact mul_left_cancel₀ ha ((mul_one a).trans he').symm
-  have hq : g q = 0 := by
-    rw [he, map_mul, MvPolynomial.C_eq_algebraMap, g.commutes] at hf
-    exact (mul_eq_zero.mp hf).resolve_left fun e =>
-      ha ((FaithfulSMul.algebraMap_injective R B) (e.trans (map_zero _).symm))
-  have hm : MvPolynomial.map (residue R) q = 0 := hu <| by
-    simpa [hq] using (DFunLike.congr_fun hcomm q).symm
-  have hcoeff := congrArg (fun q : MvPolynomial (Fin n) (ResidueField R) => q.coeff i) hm
-  simp [MvPolynomial.coeff_map, hc] at hcoeff
+/-- Let `R` be a local ring, `B` a flat commutative `R`-algebra, and `D` a commutative algebra over
+the residue field of `R`, with compatible `R`-algebra structure. An `R`-algebra map `g` from a
+polynomial ring in finitely many variables to `B` is injective if some `R`-algebra map `π : B → D`
+and some injective algebra map `u` over the residue field satisfy `π (g Xᵢ) = u Xᵢ` for all `i`. -/
+private theorem injective_of_injective_reduction {R B D : Type*} [CommRing R] [IsLocalRing R]
+    [CommRing B] [Algebra R B] [Module.Flat R B] [CommRing D] [Algebra R D]
+    [Algebra (ResidueField R) D] [IsScalarTower R (ResidueField R) D]
+    {n : ℕ} (g : MvPolynomial (Fin n) R →ₐ[R] B) (π : B →ₐ[R] D)
+    (u : MvPolynomial (Fin n) (ResidueField R) →ₐ[ResidueField R] D) (hu : Function.Injective u)
+    (h : ∀ i, π (g (X i)) = u (X i)) : Function.Injective g := by
+  refine LinearMap.injective_of_linearIndependent (f := g.toLinearMap)
+    (basisMonomials (Fin n) R).span_eq <| Module.IsLocalRing.linearIndependent_of_flat _ <|
+      .of_comp (Algebra.TensorProduct.lift (Algebra.ofId _ D) π fun _ _ => .all _ _).toLinearMap ?_
+  convert (basisMonomials (Fin n) (ResidueField R)).linearIndependent.map' u.toLinearMap
+    (LinearMap.ker_eq_bot.2 hu) using 1
+  ext m
+  simp [-prod_X_pow_eq_monomial, ← prod_X_pow_eq_monomial, h]
 
 private theorem isIntegrallyClosed_mvPolynomial_fin (R : Type*)
     [CommRing R] [IsDomain R] [IsIntegrallyClosed R] (n : ℕ) :
@@ -240,26 +194,21 @@ private theorem exists_lift_of_domain (R K B : Type*) [CommRing R] [IsDomain R] 
   have : IsIntegrallyClosed P := isIntegrallyClosed_mvPolynomial_fin R d
   choose y hy using fun i : Fin d => Ideal.Quotient.mk_surjective (u (X i))
   let g : P →ₐ[R] B := MvPolynomial.aeval y
-  let π := Ideal.Quotient.mk J
+  let π := Ideal.Quotient.mkₐ R J
   let ρ : P →+* MvPolynomial (Fin d) k := MvPolynomial.map (residue R)
-  have hπ : π.comp g.toRingHom = u.toRingHom.comp ρ := by
-    apply MvPolynomial.ringHom_ext
-    · intro c
-      change π (g (C c)) = u (MvPolynomial.map (residue R) (C c))
-      rw [MvPolynomial.map_C]
-      exact (congrArg π (g.commutes c)).trans (u.commutes (residue R c)).symm
-    · intro i
-      change π (MvPolynomial.aeval y (X i)) = u (MvPolynomial.map (residue R) (X i))
-      rw [MvPolynomial.aeval_X, MvPolynomial.map_X]
-      exact hy i
-  have hg := injective_of_injective_reduction g π u.toRingHom hu hπ
+  have hπ (i) : π (g (X i)) = u (X i) := (congrArg π (aeval_X y i)).trans (hy i)
+  have : Module.Flat R B := Module.Flat.flat_iff_torsion_eq_bot_of_isBezout.2 <|
+    Submodule.isTorsionFree_iff_torsion_eq_bot.1 inferInstance
+  have hg := injective_of_injective_reduction g π u hu hπ
   let : Algebra P B := g.toRingHom.toAlgebra
   have : IsScalarTower R P B := IsScalarTower.of_algebraMap_eq fun r => (g.commutes r).symm
   have : FaithfulSMul P B := (faithfulSMul_iff_algebraMap_injective P B).2 hg
   have : Algebra.FiniteType P B := Algebra.FiniteType.of_restrictScalars_finiteType R P B
   have hFD : (algebraMap P D).Finite := by
-    change (π.comp g.toRingHom).Finite
-    rw [hπ]
+    rw [show algebraMap P D = u.toRingHom.comp ρ from MvPolynomial.ringHom_ext
+      (fun c => (congrArg π (g.commutes c)).trans <| .symm <|
+        (congrArg u (map_C _ c)).trans (u.commutes (residue R c)))
+      fun i => (hπ i).trans (congrArg u (map_X _ i)).symm]
     exact RingHom.Finite.comp hf (RingHom.Finite.of_surjective ρ
       (MvPolynomial.map_surjective _ residue_surjective))
   -- The fibre at the given parameters is a quotient of the finite special-fibre algebra.
