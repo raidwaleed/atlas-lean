@@ -69,8 +69,12 @@ def IsCohnElkiesFunction {n : ℕ} (r : ℝ) (f : SchwartzMap (EuclideanSpace �
     (∀ x, r ≤ ‖x‖ → f x ≤ 0) ∧
     ∀ ξ, (𝓕 (fun x => (f x : ℂ)) ξ).im = 0 ∧ 0 ≤ (𝓕 (fun x => (f x : ℂ)) ξ).re
 
-/-- Dimension `8`, radius `√2` (Oberwolfach Report 1/2005, p. 36): a Cohn-Elkies function proving
-the optimality of the `E₈` packing exists. -/
+/-- The proposition that a Cohn-Elkies auxiliary function for the radius `√2` exists on `ℝ⁸`
+(Oberwolfach Report 1/2005, p. 36): a radial real Schwartz function `f` with `f(0) = f̂(0) = 1`,
+`f(x) ≤ 0` for every `x` with `‖x‖ ≥ √2`, and `f̂` real and nonnegative everywhere, where
+`f̂(ξ) = ∫ f(x) e^{-2πi⟨x, ξ⟩} dx`. It says nothing about sphere packings; this module proves
+neither the Cohn-Elkies linear programming bound, nor the density of the `E₈` packing, nor its
+optimality. -/
 def cohnElkiesFunctionDimEight : Prop :=
   ∃ f : SchwartzMap (EuclideanSpace ℝ (Fin 8)) ℝ, IsCohnElkiesFunction (Real.sqrt 2) f
 
@@ -2461,9 +2465,14 @@ private lemma fourier_re {f : EuclideanSpace ℝ (Fin 8) → ℂ} (hf : Integrab
   ring
 
 /--
-Resolved true: Viazovska constructed (Theorem 3) a radial Schwartz function `g` on `ℝ⁸` with `g(x) ≤
-0` for `|x| ≥ √2`, `ĝ ≥ 0` and `g(0) = ĝ(0) = 1`, proving that `E₈` gives the densest sphere packing
-in dimension 8. Source: A. Kumar (with H. Cohn), in Gitter und Anwendungen, Oberwolfach Reports 2
+There is a radial real Schwartz function `g` on `ℝ⁸` with `g(0) = ĝ(0) = 1`, `g(x) ≤ 0` for every
+`x` with `‖x‖ ≥ √2`, and `ĝ` real and nonnegative everywhere, where
+`ĝ(ξ) = ∫ g(x) e^{-2πi⟨x, ξ⟩} dx`. Viazovska (Theorem 3) constructed such a function, the auxiliary
+function that the Cohn-Elkies linear programming bound needs in dimension 8 for the radius `√2`.
+Only its existence is proved here: this module proves neither that bound, nor the density of the
+`E₈` packing, nor its optimality.
+
+Source: A. Kumar (with H. Cohn), in Gitter und Anwendungen, Oberwolfach Reports 2
 (2005), no. 1, p. 36, DOI 10.4171/OWR/2005/01; resolution: M. S. Viazovska, The sphere packing
 problem in dimension 8, Ann. of Math. (2) 185 (2017), arXiv:1603.04246, Theorem 3: there is a radial
 Schwartz function g : ℝ⁸ → ℝ with g(x) ≤ 0 for |x| ≥ √2, ĝ(x) ≥ 0 for all x and g(0) = ĝ(0) = 1,
