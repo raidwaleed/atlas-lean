@@ -22,9 +22,10 @@ namespace MathlibExt.GroupTheory.FiniteGroupConvolutionWanted
 /-!
 # Convolution of functions on a finite group
 
-The convolution product on complex-valued functions on a finite group, with
-its monoid structure and the Fourier-side diagonalization: pairing the
-convolution against a one-dimensional character splits as a product.
+Convolution of complex-valued functions on a finite group is associative, and pairing
+with a one-dimensional complex character takes convolution to multiplication.
+With decidable equality on the group, the delta function at the identity is a left unit.
+If the group is abelian, convolution is commutative.
 
 Sources: `undergrad.yaml`, section "Representation theory of finite groups",
 entry "convolution" (reference-only, no Lean formalization);
@@ -37,21 +38,6 @@ $f, g : G \to \mathbb{C}$, the convolution $f \ast g : G \to \mathbb{C}$ is defi
 $(f \ast g)(x) = \sum_{y \in G} f(y)\, g(y^{-1} x)$ for $x \in G$. -/
 def conv {G : Type*} [Group G] [Fintype G] (f g : G → ℂ) : G → ℂ :=
   fun x => ∑ y : G, f y * g (y⁻¹ * x)
-
-private theorem conv_assoc_inner {G : Type*} [Group G] [Fintype G]
-    (g h : G → ℂ) (z x : G) :
-    (∑ y : G, g (z⁻¹ * y) * h (y⁻¹ * x)) =
-      ∑ w : G, g w * h (w⁻¹ * (z⁻¹ * x)) := by
-  symm
-  refine Fintype.sum_equiv (Equiv.mulLeft z) _ _ fun w => ?_
-  simp [mul_assoc]
-
-private theorem conv_assoc_apply {G : Type*} [Group G] [Fintype G]
-    (f g h : G → ℂ) (x : G) : conv (conv f g) h x = conv f (conv g h) x := by
-  simp only [conv]
-  simp_rw [Finset.sum_mul]
-  rw [Finset.sum_comm]
-  simp_rw [mul_assoc, ← Finset.mul_sum, conv_assoc_inner]
 
 /--
 **Associativity of convolution.** Let $G$ be a finite group and write $f \ast g$ for the
@@ -70,12 +56,11 @@ Applications, Ch. 1 (the group algebra).
 public theorem conv_assoc {G : Type*} [Group G] [Fintype G]
     (f g h : G → ℂ) : conv (conv f g) h = conv f (conv g h) := by
   funext x
-  exact conv_assoc_apply f g h x
-
-private theorem conv_single_one_apply {G : Type*} [Group G] [Fintype G]
-    [DecidableEq G] (f : G → ℂ) (x : G) :
-    conv (Pi.single (1 : G) (1 : ℂ)) f x = f x := by
-  simp [conv, Pi.single_apply]
+  simp only [conv, Finset.sum_mul, Finset.mul_sum, mul_assoc]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun z _ =>
+    Fintype.sum_equiv (Equiv.mulLeft z⁻¹) _ _ fun y => ?_
+  simp [mul_assoc]
 
 /--
 **The delta function at the identity is a left unit for convolution.** Let $G$ be a finite group,
@@ -95,13 +80,7 @@ Applications, Ch. 1 (identity of the group algebra).
 public theorem conv_single_one {G : Type*} [Group G] [Fintype G]
     [DecidableEq G] (f : G → ℂ) : conv (Pi.single (1 : G) (1 : ℂ)) f = f := by
   funext x
-  exact conv_single_one_apply f x
-
-private theorem conv_comm_apply {G : Type*} [CommGroup G] [Fintype G]
-    (f g : G → ℂ) (x : G) : conv f g x = conv g f x := by
-  simp only [conv]
-  refine Fintype.sum_equiv ((Equiv.inv G).trans (Equiv.mulRight x)) _ _ fun y => ?_
-  simp [mul_comm]
+  simp [conv, Pi.single_apply]
 
 /--
 **Convolution on a finite abelian group is commutative.** Let $G$ be a finite abelian group and
@@ -120,37 +99,8 @@ Applications, Ch. 2 (commutative group algebra of an abelian group).
 public theorem conv_comm_of_comm {G : Type*} [CommGroup G] [Fintype G]
     (f g : G → ℂ) : conv f g = conv g f := by
   funext x
-  exact conv_comm_apply f g x
-
-private theorem conv_charPair_inner {G : Type*} [Group G] [Fintype G]
-    (φ : G →* ℂ) (g : G → ℂ) (y : G) :
-    (∑ x : G, φ x * g (y⁻¹ * x)) = φ y * ∑ z : G, φ z * g z := by
-  rw [← Equiv.sum_comp (Equiv.mulLeft y)]
-  simp [map_mul, Finset.mul_sum, mul_assoc]
-
-private theorem conv_charPair_apply {G : Type*} [Group G] [Fintype G]
-    (φ : G →* ℂ) (f g : G → ℂ) :
-    (∑ x : G, φ x * conv f g x) =
-      (∑ x : G, φ x * f x) * (∑ x : G, φ x * g x) := by
-  simp only [conv]
-  rw [Fintype.sum_mul_sum]
-  simp_rw [Finset.mul_sum]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro y _
-  calc
-    (∑ x : G, φ x * (f y * g (y⁻¹ * x))) =
-        f y * ∑ x : G, φ x * g (y⁻¹ * x) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro x _
-      ac_rfl
-    _ = f y * (φ y * ∑ z : G, φ z * g z) := by rw [conv_charPair_inner]
-    _ = ∑ z : G, (φ y * f y) * (φ z * g z) := by
-      simp_rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro z _
-      ac_rfl
+  refine Fintype.sum_equiv ((Equiv.inv G).trans (Equiv.mulRight x)) _ _ fun y => ?_
+  simp [mul_comm]
 
 /--
 **Convolution theorem for one-dimensional characters.** Let $G$ be a finite group, let
@@ -176,6 +126,12 @@ public theorem charPair_conv {G : Type*} [Group G] [Fintype G]
     (φ : G →* ℂ) (f g : G → ℂ) :
     (∑ x : G, φ x * conv f g x) =
       (∑ x : G, φ x * f x) * (∑ x : G, φ x * g x) := by
-  exact conv_charPair_apply φ f g
+  rw [Fintype.sum_mul_sum]
+  simp only [conv, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun y _ =>
+    (Fintype.sum_equiv (Equiv.mulLeft y) _ _ fun z => ?_).symm
+  simp only [Equiv.coe_mulLeft, map_mul, inv_mul_cancel_left]
+  exact mul_mul_mul_comm _ _ _ _
 
 end MathlibExt.GroupTheory.FiniteGroupConvolutionWanted
