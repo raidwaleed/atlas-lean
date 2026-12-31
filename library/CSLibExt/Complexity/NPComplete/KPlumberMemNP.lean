@@ -10,12 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.KPlumberDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.List.Forall2
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
@@ -33,12 +30,9 @@ not from a possibly very large binary dimension.
 
 namespace MetaMathlibExt.Complexity.NPComplete.KPlumber
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 private abbrev Grid := List (List Tile)
 private def blank : Tile := (false, false, false, false)
@@ -241,282 +235,94 @@ private lemma valid_complete {i : KPlumberInstance} (hw : WellFormed i) (hf : KP
   rw [← hj', he _ _ hc]
   exact ⟨rot _ _, ht _ hr _ hc⟩
 
-/-! ### Reading the certificate on raw bit strings -/
+/-! ### Checking the decoded grid -/
 
-private abbrev Bits := List Bool
-
--- Tile codes are unique. In contrast, the two dimensions need not be canonically encoded.
-private def UniqueCode (α : Type) [BitstringEncoding α] : Prop :=
-  ∀ {x : Bits} {a : α}, bitDecode x = some a → x = bitEncode a
-
-private lemma unique_prod {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (ha : UniqueCode α) (hb : UniqueCode β) : UniqueCode (α × β) := by
-  rintro x ⟨a, b⟩ h
-  obtain ⟨p, r, rfl, hp, hr⟩ := decoded_pair_parts h
-  rw [ha hp, hb hr]
-  rfl
-
-private lemma unique_tile : UniqueCode Tile :=
-  unique_prod bool_eq_of_decode (unique_prod bool_eq_of_decode
-    (unique_prod bool_eq_of_decode bool_eq_of_decode))
-
-private lemma unique_list {α : Type} [BitstringEncoding α] (ha : UniqueCode α) :
-    UniqueCode (List α) := by
-  intro x as h
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  have he : bs = as.map bitEncode := by
-    have hrel := List.mapM_eq_some_iff_forall₂.mp hm
-    clear h hb hm
-    induction hrel with
-    | nil => rfl
-    | cons hd _ ih => rw [List.map_cons, ha hd, ih]
-  rw [blocks_decode_sound hb, he]
-  rfl
-
-private def readTile (x : Bits) : Tile :=
-  ((firstFrame x).headD false, (firstFrame (afterFrame x)).headD false,
-    (firstFrame (afterFrame (afterFrame x))).headD false,
-    (afterFrame (afterFrame (afterFrame x))).headD false)
-
-private def fitsB (_ x y : Bits) : Bool :=
+private def fitsB (a b : Tile) : Bool :=
   (List.finRange 4).any fun k => (List.finRange 4).all fun s =>
-    tileSide (readTile y) s == rotatedSide (readTile x) k s
+    decide (tileSide b s = rotatedSide a k s)
 
-private def across (_ x y : Bits) : Bool := (readTile x).2.1 == (readTile y).2.2.2
-private def down (_ x y : Bits) : Bool := (readTile x).2.2.1 == (readTile y).1
-private def rows (_ x y : Bits) : Bool := all2 down [] x y
+-- Check lengths as well as corresponding entries: `zip` alone discards unmatched entries.
+private def pairedB {α : Type} (p : α → α → Bool) (l r : List α) : Bool :=
+  decide (l.length = r.length) && (l.zip r).all fun t => p t.1 t.2
 
-private def shifted (P : Bits → Bits → Bits → Bool) (z x : Bits) : Bool :=
-  all2 P [] (delimit z ++ x) (x ++ delimit z)
+private def check (i : KPlumberInstance) (g : Grid) : Bool :=
+  let pad := (g.headD []).map fun _ => blank
+  decide (0 < i.1) && decide (0 < i.2.1) && decide (g.length = i.1) &&
+    (g.all fun row => decide (row.length = i.2.1) &&
+      pairedB (fun a b => decide (a.2.1 = b.2.2.2)) (blank :: row) (row ++ [blank])) &&
+    pairedB (pairedB fun a b : Tile => decide (a.2.2.1 = b.1)) (pad :: g) (g ++ [pad]) &&
+    pairedB fitsB i.2.2 g.flatten
 
-private def rowB (w x : Bits) : Bool :=
-  frameCountEq w x && shifted across (bitEncode blank) x
-
-private def padRow (g : Bits) : Bits := marks (delimit (bitEncode blank)) (firstFrame g)
-
-private def check (x g : Bits) : Bool :=
-  !(firstFrame x).isEmpty && !(firstFrame (afterFrame x)).isEmpty &&
-  frameCountEq (firstFrame x) g && allF rowB (firstFrame (afterFrame x)) g &&
-  shifted rows (padRow g) g && all2 fitsB [] (afterFrame (afterFrame x)) (unframeBits g)
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := KPlumberInstance) q.1).isSome && (bitDecode (α := Grid) q.2).isSome &&
-    check q.1 q.2
-
-private lemma lockstep {α : Type} [BitstringEncoding α] (ha : UniqueCode α)
-    (P : Bits → Bits → Bits → Bool) (R : α → α → Prop)
-    (h : ∀ a b, P [] (bitEncode a) (bitEncode b) ↔ R a b) (l r : List α) :
-    all2 P [] (bitEncode l) (bitEncode r) ↔ List.Forall₂ R l r := by
-  classical
-  rw [all2_decode (bitDecode_bitEncode l) (bitDecode_bitEncode r)
-    (Q := fun a b => decide (R a b)) (by
-      intro x y a b hx hy
-      rw [ha hx, ha hy, Bool.eq_iff_iff, decide_eq_true_eq, h])]
-  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Prod.forall,
-    List.forall₂_iff_zip]
-
-private lemma shifted_iff {α : Type} [BitstringEncoding α] (ha : UniqueCode α)
-    (P : Bits → Bits → Bits → Bool) (R : α → α → Prop)
-    (h : ∀ a b, P [] (bitEncode a) (bitEncode b) ↔ R a b) (z : α) (l : List α) :
-    shifted P (bitEncode z) (bitEncode l) ↔ List.Forall₂ R (z :: l) (l ++ [z]) := by
-  rw [← lockstep ha P R h]
-  have he : bitEncode (l ++ [z]) = bitEncode l ++ delimit (bitEncode z) := by
-    change (((l ++ [z]).map bitEncode).map delimit).flatten =
-      ((l.map bitEncode).map delimit).flatten ++ _
-    simp
-  rw [he]
-  rfl
-
-private lemma rowB_iff (w : Bits) (r : List Tile) :
-    rowB w (bitEncode r) ↔ r.length = decodeNat w ∧ Horizontal r := by
-  rw [rowB, Bool.and_eq_true, frameCountEq_decode (bitDecode_bitEncode r), decide_eq_true_eq]
-  exact and_congr_right fun _ => shifted_iff unique_tile across
-    (fun a b => a.2.1 = b.2.2.2) (fun _ _ => beq_iff_eq) blank r
-
-private lemma padRow_eq {g : Grid} {n : ℕ} (hg : 0 < g.length)
-    (hw : ∀ row ∈ g, row.length = n) :
-    padRow (bitEncode g) = bitEncode (List.replicate n blank) := by
-  cases g with
-  | nil => simp at hg
-  | cons r g =>
-    change marks _ (firstFrame (delimit (bitEncode r) ++ bitEncode g)) = _
-    rw [firstFrame_delimit]
-    change marks _ ((r.map bitEncode).map delimit).flatten =
-      (((List.replicate n blank).map bitEncode).map delimit).flatten
-    rw [marks_frames, List.length_map, hw r (by simp), List.map_replicate, List.map_replicate]
-
-private lemma flatten_code (g : Grid) : unframeBits (bitEncode g) = bitEncode g.flatten := by
-  induction g with
-  | nil => change unframeBits [] = []; simp [unframeBits]
-  | cons r g ih =>
-    change unframeBits (delimit (bitEncode r) ++ bitEncode g) = _
-    unfold unframeBits at ih ⊢
-    rw [blocks_frame, ih]
-    change _ = ((((r :: g).flatten).map bitEncode).map delimit).flatten
-    simp only [List.flatten_cons, List.map_append, List.flatten_append, List.nil_append]
-    change _ = bitEncode r ++ bitEncode g.flatten
-    simp
-
-private lemma fitsB_iff (a b : Tile) : fitsB [] (bitEncode a) (bitEncode b) ↔ Fits a b := by
-  have read (t : Tile) : readTile (bitEncode t) = t := by
-    obtain ⟨n, e, s, w⟩ := t
-    change readTile (delimit [n] ++ (delimit [e] ++ (delimit [s] ++ [w]))) = _
-    simp [readTile]
-  simp [fitsB, Fits, read]
-
-private lemma check_iff {x : Bits} {i : KPlumberInstance} (hx : bitDecode x = some i) (g : Grid) :
-    check x (bitEncode g) ↔ Valid i g := by
-  obtain ⟨m, n, ts⟩ := i
-  obtain ⟨hm, hrest⟩ := decode_pair_fields hx
-  obtain ⟨hn, ht⟩ := decode_pair_fields hrest
-  have em : decodeNat (firstFrame x) = m := Option.some.inj hm
-  have en : decodeNat (firstFrame (afterFrame x)) = n := Option.some.inj hn
-  have pos (b : Bits) : (!b.isEmpty) = true ↔ 0 < decodeNat b := by
-    rw [Nat.pos_iff_ne_zero, Ne, decodeNat_eq_zero_iff]
-    cases b <;> simp
-  have hr (w : Bits) : allF rowB w (bitEncode g) = g.all (fun row => rowB w (bitEncode row)) :=
-    allF_decode (bitDecode_bitEncode g) fun _ _ h => by rw [unique_list unique_tile h]
-  have hv (z : List Tile) : shifted rows (bitEncode z) (bitEncode g) ↔ Vertical g z :=
-    shifted_iff (unique_list unique_tile) rows (List.Forall₂ fun a b : Tile => a.2.2.1 = b.1)
-      (lockstep unique_tile down _ (fun _ _ => beq_iff_eq)) z g
-  simp only [check, Bool.and_eq_true, pos, frameCountEq_decode (bitDecode_bitEncode g),
-    decide_eq_true_eq, hr, List.all_eq_true, rowB_iff, em, en, unique_list unique_tile ht,
-    flatten_code, lockstep unique_tile fitsB Fits fitsB_iff, and_assoc, Valid]
-  refine and_congr_right fun hm' => and_congr_right fun _ => and_congr_right fun hl =>
+private lemma check_iff (i : KPlumberInstance) (g : Grid) : check i g ↔ Valid i g := by
+  have fit (a b : Tile) : fitsB a b ↔ Fits a b := by simp [fitsB, Fits]
+  simp only [check, pairedB, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+    Prod.forall, fit, and_assoc, Valid, Horizontal, Vertical, List.forall₂_iff_zip]
+  refine and_congr_right fun hm => and_congr_right fun _ => and_congr_right fun hl =>
     and_congr_right fun hw => ?_
-  rw [padRow_eq (by omega) (fun row hrow => (hw row hrow).1), hv]
+  have h : (g.headD []).length = i.2.1 := by
+    cases g with
+    | nil => simp at hl; omega
+    | cons row g => exact (hw row List.mem_cons_self).1
+  rw [List.map_const', h]
 
-/-! ### Cost of the verifier -/
-
-private lemma polySide {x : Bits → Bits} (hx : IsPolyTime x) (s : Fin 4) :
-    IsPolyTime fun b => tileSide (readTile (x b)) s := by
-  have h := hx.comp polyAfterFrame
-  have h' := h.comp polyAfterFrame
+@[local fun_prop]
+private lemma polySide {α : Type} [BitstringEncoding α] {t : α → Tile} (ht : PolyRaw t)
+    (s : Fin 4) : PolyRaw fun a => tileSide (t a) s := by
   fin_cases s
-  · exact polyHead (hx.comp polyFirstFrame)
-  · exact polyHead (h.comp polyFirstFrame)
-  · exact polyHead (h'.comp polyFirstFrame)
-  · exact polyHead (h'.comp polyAfterFrame)
+  · exact ht.fst_comp
+  · exact ht.snd_comp.fst_comp
+  · exact ht.snd_comp.snd_comp.fst_comp
+  · exact ht.snd_comp.snd_comp.snd_comp
 
-private lemma polyFits {x y : Bits → Bits} (hx : IsPolyTime x) (hy : IsPolyTime y) :
-    IsPolyTime fun b => fitsB [] (x b) (y b) := by
-  have one (k : Fin 4) (l : List (Fin 4)) : IsPolyTime fun b => l.all fun s =>
-      tileSide (readTile (y b)) s == rotatedSide (readTile (x b)) k s := by
-    induction l with
-    | nil => exact combine (fun _ _ => true) polyIsEmpty polyIsEmpty
-    | cons s l ih =>
-      simp only [List.all_cons]
-      exact combine Bool.and (combine (· == ·) (polySide hy s) (polySide hx (s - k))) ih
-  unfold fitsB
-  generalize List.finRange 4 = ks at *
-  have many (l : List (Fin 4)) : IsPolyTime fun b => l.any fun k => ks.all fun s =>
-      tileSide (readTile (y b)) s == rotatedSide (readTile (x b)) k s := by
-    induction l with
-    | nil => exact combine (fun _ _ => false) polyIsEmpty polyIsEmpty
-    | cons k l ih =>
-      simp only [List.any_cons]
-      exact combine Bool.or (one k ks) ih
-  exact many ks
+@[local fun_prop]
+private lemma polyFits {α : Type} [BitstringEncoding α] {a b : α → Tile} (ha : PolyRaw a)
+    (hb : PolyRaw b) : PolyRaw fun x => fitsB (a x) (b x) := by
+  simp only [fitsB, rotatedSide, show List.finRange 4 = [0, 1, 2, 3] from rfl,
+    List.any_cons, List.any_nil, List.all_cons, List.all_nil, Bool.and_true, Bool.or_false]
+  fun_prop
 
-private lemma polyShifted {P : Bits → Bits → Bits → Bool}
-    (hp : IsPolyTime fun b => P (firstFrame b) (firstFrame (afterFrame b))
-      (afterFrame (afterFrame b))) {z x : Bits → Bits} (hz : IsPolyTime z) (hx : IsPolyTime x) :
-    IsPolyTime fun b => shifted P (z b) (x b) :=
-  polyAll2 hp (polyConst []) (polyPack hz hx) (polyAppend hx (hz.comp polyDelimit))
+attribute [local fun_prop] PolyRaw.zip in
+private lemma polyCheck : PolyRaw fun z : KPlumberInstance × Grid => check z.1 z.2 := by
+  unfold check pairedB
+  fun_prop
 
-private lemma polyCheck {x g : Bits → Bits} (hx : IsPolyTime x) (hg : IsPolyTime g) :
-    IsPolyTime fun b => check (x b) (g b) := by
-  have a := polyAfterFrame.comp polyFirstFrame
-  have b := polyAfterFrame.comp polyAfterFrame
-  have hrow : IsPolyTime fun u => rowB (firstFrame u) (afterFrame u) :=
-    combine Bool.and (polyFrameCountEq polyFirstFrame polyAfterFrame)
-      (polyShifted (P := across) (combine (· == ·) (polySide a 1) (polySide b 3))
-        (polyConst (bitEncode blank)) polyAfterFrame)
-  have hrows : IsPolyTime fun u => rows (firstFrame u) (firstFrame (afterFrame u))
-      (afterFrame (afterFrame u)) :=
-    polyAll2 (P := down) (combine (· == ·) (polySide a 2) (polySide b 0)) (polyConst []) a b
-  have hz : IsPolyTime padRow := polyFirstFrame.comp (polyBlocks _ _ _)
-  have hflat : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hdim := hx.comp polyFirstFrame
-  have hwd := hx.comp a
-  have hshape := combine Bool.and (polyNotB (hdim.comp polyIsEmpty))
-    (polyNotB (hwd.comp polyIsEmpty))
-  have hsize := combine Bool.and hshape (polyFrameCountEq hdim hg)
-  have hor := combine Bool.and hsize (polyAllF hrow hwd hg)
-  have hver := combine Bool.and hor (polyShifted hrows (hg.comp hz) hg)
-  exact combine Bool.and hver
-    (polyAll2 (P := fitsB) (polyFits a b) (polyConst []) (hx.comp b) (hg.comp hflat))
-
-private lemma polyVerify : IsPolyTime verify := by
-  have ht : PolyDecodable Tile := polyDecodable_prod polyDecodable_bool
-    (polyDecodable_prod polyDecodable_bool
-      (polyDecodable_prod polyDecodable_bool polyDecodable_bool))
-  have hr := polyDecodable_list ht
-  have hi := polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat hr)
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp hu
-  have g := polyAfterFrame.comp hu
-  have decode := combine Bool.and (hi _ x) (polyDecodable_list hr _ g)
-  refine polyFromRaw (combine Bool.and decode (polyCheck x g)) ?_
-  rintro ⟨u, v⟩
-  rw [show bitEncode (u, v) = delimit (bitEncode u) ++ bitEncode v from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
-
--- Each tile uses ten bits, hence twenty-one as a frame. Framing the rows doubles
--- that cost and adds a single terminator per row.
-private lemma grid_length (g : Grid) :
-    (bitEncode g).length = 42 * g.flatten.length + g.length := by
-  have row_length (r : List Tile) : (bitEncode r).length = 21 * r.length := by
-    induction r with
-    | nil => rfl
-    | cons t r ih =>
-      change (delimit (bitEncode t) ++ bitEncode r).length = _
-      rw [List.length_append, length_delimit, show (bitEncode t).length = 10 from rfl,
-        ih, List.length_cons]
-      omega
-  induction g with
-  | nil => rfl
-  | cons r g ih =>
-    change (delimit (bitEncode r) ++ bitEncode g).length = _
-    rw [List.length_append, length_delimit, row_length, ih, List.flatten_cons, List.length_append,
-      List.length_cons]
-    omega
-
-private lemma short {x : Bits} {i : KPlumberInstance} {g : Grid}
-    (hx : bitDecode x = some i) (h : Valid i g) : (bitEncode g).length ≤ 43 * x.length := by
-  obtain ⟨m, n, ts⟩ := i
-  obtain ⟨-, hn, hl, hw, -, ht⟩ := h
-  dsimp only at hn hl hw ht
-  obtain ⟨p, r, rfl, -, hr⟩ := decoded_pair_parts hx
-  have hts := decoded_snd_list_length_le hr
-  have hm := Nat.le_mul_of_pos_right m hn
-  have he := (row_major fun row hrow => (hw row hrow).1).1
-  rw [hl] at he
-  have htm := ht.length_eq.trans he
-  rw [grid_length, ← ht.length_eq, hl, List.length_append]
-  omega
+-- In the grid from `valid_complete`, each tile uses 10 bits, or 21 in a list. Framing
+-- each nonempty row doubles that cost and adds one bit per row, so 43 bits per tile suffice.
+private lemma short {i : KPlumberInstance} {g : Grid} (h : Valid i g) :
+    (bitEncode g).length ≤ (bitEncode i).length * 43 := by
+  obtain ⟨-, hn, -, hw, -, ht⟩ := h
+  have hlen := (PolyRaw.length_le_encode_list i.2.2).trans
+    ((PolyRaw.length_encode_snd_le i.2).trans (PolyRaw.length_encode_snd_le i))
+  rw [ht.length_eq, (row_major fun row hr => (hw row hr).1).1] at hlen
+  calc
+    _ ≤ g.length * (2 * (i.2.1 * 21) + 1) := by
+      refine PolyRaw.length_encode_list_le g _ fun row hr => ?_
+      rw [← (hw row hr).1]
+      exact PolyRaw.length_encode_list_le row 10 fun _ _ => le_rfl
+    _ ≤ g.length * (i.2.1 * 43) := Nat.mul_le_mul_left _ (by omega)
+    _ ≤ _ := by rw [← Nat.mul_assoc]; exact Nat.mul_le_mul_right _ hlen
 
 /-- **KPLUMBER belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
 polynomial time. -/
 public theorem kPlumber_mem_NP :
     kPlumberDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 43 * Polynomial.X, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := KPlumberInstance) x with
-  | none => simp [kPlumberDec, hx, verify]
-  | some i =>
-    simp only [kPlumberDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨g, hg⟩ := valid_complete hw hf
-      exact ⟨bitEncode g, by simpa using short hx hg, by simp [verify, hx, check_iff hx, hg]⟩
-    · rintro ⟨w, -, hv⟩
-      simp only [verify, Bool.and_eq_true] at hv
-      obtain ⟨⟨-, hd⟩, hc⟩ := hv
-      obtain ⟨g, hg⟩ := Option.isSome_iff_exists.mp hd
-      rw [unique_list (unique_list unique_tile) hg] at hc
-      exact valid_sound ((check_iff hx g).mp hc)
+  have hc : PolyCanonical Tile := polyCanonical_prod polyCanonical_bool
+    (polyCanonical_prod polyCanonical_bool
+      (polyCanonical_prod polyCanonical_bool polyCanonical_bool))
+  have hd : PolyDecodable Tile := polyDecodable_prod polyDecodable_bool
+    (polyDecodable_prod polyDecodable_bool
+      (polyDecodable_prod polyDecodable_bool polyDecodable_bool))
+  have rc := polyCanonical_list hc
+  have rd := polyDecodable_list hd
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ KPlumberFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat rc))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat rd))
+    (polyCanonical_list rc) (polyDecodable_list rd) ?_ polyCheck
+    (fun i g h => valid_sound ((check_iff i g).mp h)) (Polynomial.X * Polynomial.C 43) ?_
+  · intro x
+    cases hx : bitDecode (α := KPlumberInstance) x <;> simp [kPlumberDec, hx]
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨g, hg⟩ := valid_complete hw hf
+    exact ⟨g, (check_iff i g).mpr hg, by simpa using short hg⟩
 
 end MetaMathlibExt.Complexity.NPComplete.KPlumber
