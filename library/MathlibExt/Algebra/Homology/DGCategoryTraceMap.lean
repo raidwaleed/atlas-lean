@@ -115,18 +115,14 @@ private lemma incl_rotation (a : C) (xs : List C) (b : C) {n : ℕ}
     eqToHom_trans_assoc]
   rfl
 
-private lemma cast_tensor (X : Cochains k) {Y Z : Cochains k} (h : Y = Z) :
-    eqToHom (congrArg (X ⊗ ·) h) = 𝟙 X ⊗ₘ eqToHom h := by
-  subst Z
-  simp
-
 private lemma splitLast_cons (a x : C) (xs : List C) (b c : C) :
     splitLast a (x :: xs) b c = (𝟙 (dgHomComplex k a x) ⊗ₘ splitLast x xs b c) ≫
       (α_ _ _ _).inv := by
   let h := congrArg word (pathFactors_append_last C x b c xs)
   unfold splitLast
-  erw [cast_tensor (dgHomComplex k a x) h, appendIso, Iso.trans_hom, tensorIso_hom,
-    Iso.refl_hom, Iso.symm_hom, tensorHom_comp_tensorHom_assoc, Category.id_comp]
+  erw [← whiskerLeft_eqToHom (dgHomComplex k a x) h, ← id_tensorHom, appendIso,
+    Iso.trans_hom, tensorIso_hom, Iso.refl_hom, Iso.symm_hom, tensorHom_comp_tensorHom_assoc,
+    Category.id_comp]
   rfl
 
 private def mapLast (a : C) (xs : List C) (b c : C) :
@@ -136,17 +132,14 @@ private def mapLast (a : C) (xs : List C) (b c : C) :
     eqToHom (congrArg (fun l => pathTensor D (F.obj a) l (F.obj c))
       (List.map_append (f := F.obj) (l₁ := xs) (l₂ := [b])))
 
-private lemma map_cons (a x : C) (xs : List C) (b : C) :
-    mapPathTensor F a (x :: xs) b = F.map a x ⊗ₘ mapPathTensor F x xs b := by
-  rw [mapPathTensor]
-
 private lemma mapLast_cons (a x : C) (xs : List C) (b c : C) :
     mapLast F a (x :: xs) b c = F.map a x ⊗ₘ mapLast F x xs b c := by
   let h := congrArg (fun l => pathTensor D (F.obj x) l (F.obj c))
     (List.map_append (f := F.obj) (l₁ := xs) (l₂ := [b]))
   change (mapPathTensor F a (x :: (xs ++ [b])) c ≫
     eqToHom (congrArg (dgHomComplex k (F.obj a) (F.obj x) ⊗ ·) h)) = _
-  rw [map_cons, cast_tensor _ h, tensorHom_comp_tensorHom, Category.comp_id]
+  rw [mapPathTensor, ← whiskerLeft_eqToHom _ h, ← id_tensorHom, tensorHom_comp_tensorHom,
+    Category.comp_id]
   rfl
 
 private lemma splitLast_nil (a b c : C) :
@@ -156,10 +149,6 @@ private lemma splitLast_nil (a b c : C) :
   simp only [pathFactors, appendIso, Iso.trans_hom, Iso.symm_hom, tensorIso_hom,
     Iso.refl_hom, eqToHom_refl]
   exact Category.id_comp _
-
-private lemma map_nil (a b : C) :
-    mapPathTensor F a [] b = F.map a b ⊗ₘ 𝟙 (𝟙_ (Cochains k)) := by
-  rw [mapPathTensor]
 
 private lemma split_naturality {A B X Y Z X' Y' Z' : Cochains k}
     (f : A ⟶ B) (g : X ⟶ X') (u : Y ⟶ Y') (v : Z ⟶ Z')
@@ -175,36 +164,23 @@ private lemma map_splitLast (a : C) (xs : List C) (b c : C) :
         (mapPathTensor F a xs b ⊗ₘ mapPathTensor F b [] c) := by
   induction xs generalizing a with
   | nil =>
-    have he : mapLast F a [] b c = F.map a b ⊗ₘ mapPathTensor F b [] c := by
-      unfold mapLast
-      erw [eqToHom_refl, Category.comp_id]
-      exact map_cons F a b [] c
-    erw [he, splitLast_nil (F.obj a) (F.obj b) (F.obj c), splitLast_nil a b c, map_nil F a b]
+    erw [mapLast, eqToHom_refl, Category.comp_id, splitLast_nil (F.obj a) (F.obj b) (F.obj c),
+      splitLast_nil a b c, mapPathTensor.eq_1 F a b]
     exact split_naturality (F.map a b) (mapPathTensor F b [] c) (𝟙 _) (mapPathTensor F b [] c)
       (λ_ _).inv (λ_ _).inv (by rw [leftUnitor_inv_naturality, id_tensorHom])
   | cons x xs ih =>
     erw [mapLast_cons, splitLast_cons (F.obj a) (F.obj x) (xs.map F.obj) (F.obj b) (F.obj c),
-      splitLast_cons a x xs b c, map_cons F a x xs]
+      splitLast_cons a x xs b c, mapPathTensor.eq_2]
     exact split_naturality (F.map a x) _ _ _ _ _ (ih x)
-
-private lemma map_contract_aux (a b c : C) {V W : Cochains k} (g : V ⟶ W) :
-    (F.map a b ⊗ₘ F.map b c ⊗ₘ g) ≫ (α_ _ _ _).inv ≫
-      (eComp (Cochains k) (F.obj a) (F.obj b) (F.obj c) ⊗ₘ 𝟙 W) =
-    (α_ _ _ _).inv ≫ (eComp (Cochains k) a b c ⊗ₘ 𝟙 V) ≫ (F.map a c ⊗ₘ g) := by
-  rw [associator_inv_naturality_assoc, tensorHom_comp_tensorHom,
-    tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp, F.map_comp]
 
 private lemma map_contract (a b : C) (xs : List C) (c : C) :
     mapPathTensor F a (b :: xs) c ≫
       contractFirst D (F.obj a) (F.obj b) (xs.map F.obj) (F.obj c) =
     contractFirst C a b xs c ≫ mapPathTensor F a xs c := by
-  cases xs with
-  | nil =>
-    rw [map_cons, map_nil, map_nil]
-    exact (map_contract_aux F a b c (𝟙 (𝟙_ (Cochains k)))).trans (Category.assoc ..).symm
-  | cons x xs =>
-    rw [map_cons, map_cons, map_cons]
-    exact (map_contract_aux F a b x (mapPathTensor F x xs c)).trans (Category.assoc ..).symm
+  cases xs <;>
+    dsimp only [List.map, mapPathTensor, contractFirst, contractHead] <;>
+    simp only [Category.assoc, associator_inv_naturality_assoc, tensorHom_comp_tensorHom,
+      Category.comp_id, Category.id_comp, F.map_comp]
 
 private lemma map_head (n : ℕ) :
     barMap F (n + 1) ≫ headFace D n = headFace C n ≫ barMap F n := by
@@ -213,16 +189,14 @@ private lemma map_head (n : ℕ) :
   · cases h
   rw [incl_map_assoc, incl_head_assoc, incl_map]
   have hD : (F.obj b :: xs.map F.obj).length = n + 1 := by simpa using h
-  erw [incl_head (F.obj a) (F.obj b) (xs.map F.obj) hD]
-  exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ incl (F.obj a) (xs.map F.obj) (Nat.succ.inj hD))
-      (map_contract F a b xs a)).trans (Category.assoc ..))
+  erw [incl_head (F.obj a) (F.obj b) (xs.map F.obj) hD, ← Category.assoc, map_contract,
+    Category.assoc]
 
 private lemma map_extra (n : ℕ) :
     barMap F n ≫ extraDegeneracy D n = extraDegeneracy C n ≫ barMap F (n + 1) := by
   apply bar_ext
   intro a xs h
-  erw [incl_map_assoc, incl_extra, incl_extra_assoc, incl_map, map_cons F a a xs,
+  erw [incl_map_assoc, incl_extra, incl_extra_assoc, incl_map, mapPathTensor.eq_2,
     leftUnitor_inv_naturality_assoc, ← id_tensorHom, tensorHom_comp_tensorHom_assoc,
     tensorHom_comp_tensorHom_assoc, Category.comp_id, Category.id_comp, F.map_id]
   rfl
@@ -264,8 +238,8 @@ private lemma map_rotation (n : ℕ) :
     · cases h
     rw [List.concat_eq_append] at hb
     subst xs
-    rw [incl_mapLast_assoc, incl_rotation, incl_rotation_assoc, incl_map, map_cons F b a ys,
-      ← Category.assoc, map_splitLast, Category.assoc, map_nil]
+    rw [incl_mapLast_assoc, incl_rotation, incl_rotation_assoc, incl_map, mapPathTensor.eq_2,
+      ← Category.assoc, map_splitLast, Category.assoc, mapPathTensor.eq_1]
     exact congrArg (splitLast a ys b a ≫ ·) (rotate_naturality_assoc
       (mapPathTensor F a ys b) (F.map b a)
       (incl (F.obj b) (F.obj a :: ys.map F.obj) (n := n + 1) (by simpa using h)))
@@ -338,12 +312,9 @@ private lemma map_faces (r : ℤ) (n : ℕ) (x : TraceSummand C r n) :
 private lemma map_differential (r : ℤ) :
     ModuleCat.ofHom (traceTermMap F r) ≫ ModuleCat.ofHom (traceDifferential D r) =
       ModuleCat.ofHom (traceDifferential C r) ≫ ModuleCat.ofHom (traceTermMap F (r + 1)) := by
-  rw [← ModuleCat.ofHom_comp, ← ModuleCat.ofHom_comp]
-  congr 1
-  apply DirectSum.linearMap_ext k
-  intro n
-  ext x : 1
-  simp only [LinearMap.comp_apply, traceDifferential, traceTermMap, includeTrace,
+  refine ModuleCat.hom_ext (DirectSum.linearMap_ext k fun n => LinearMap.ext fun x => ?_)
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
+    traceDifferential, traceTermMap, includeTrace,
     DirectSum.toModule_lof, LinearMap.add_apply, LinearMap.smul_apply, map_add, map_zsmul]
   rw [map_internal, map_faces]
   rfl
@@ -351,12 +322,9 @@ private lemma map_differential (r : ℤ) :
 private lemma map_connes (r : ℤ) :
     ModuleCat.ofHom (traceTermMap F r) ≫ ModuleCat.ofHom (connesDifferential D r) =
       ModuleCat.ofHom (connesDifferential C r) ≫ ModuleCat.ofHom (traceTermMap F (r - 1)) := by
-  rw [← ModuleCat.ofHom_comp, ← ModuleCat.ofHom_comp]
-  congr 1
-  apply DirectSum.linearMap_ext k
-  intro n
-  ext x : 1
-  simp only [LinearMap.comp_apply, connesDifferential, traceTermMap, includeTrace,
+  refine ModuleCat.hom_ext (DirectSum.linearMap_ext k fun n => LinearMap.ext fun x => ?_)
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
+    connesDifferential, traceTermMap, includeTrace,
     DirectSum.toModule_lof]
   have e := congrArg (fun g => g.f (r + (n : ℤ))) (map_connesBar F n)
   simp only [HomologicalComplex.comp_f] at e
