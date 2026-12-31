@@ -65,45 +65,6 @@ private theorem runCount_cons_cons_self (a : α) (l : List α) :
     runCount (a :: a :: l) = runCount (a :: l) := by
   simp [runCount_cons (l := a :: l)]
 
-private theorem runCount_cons_le (a : α) (l : List α) : runCount (a :: l) ≤ runCount l + 1 := by
-  rw [runCount_cons]
-  split_ifs <;> omega
-
-private theorem runCount_append_le (l₁ l₂ : List α) :
-    runCount (l₁ ++ l₂) ≤ runCount l₁ + runCount l₂ := by
-  induction l₁ with
-  | nil => simp [runCount]
-  | cons a l₁ ih =>
-    rcases l₁ with _ | ⟨b, l₁⟩
-    · have := runCount_cons_le a l₂
-      simp only [List.nil_append, List.cons_append] at this ⊢
-      have h1 : runCount [a] = 1 := rfl
-      omega
-    · have e1 : runCount ((a :: b :: l₁) ++ l₂) =
-          runCount ((b :: l₁) ++ l₂) + (if b = a then 0 else 1) := by
-        simp [runCount_cons]
-      have e2 : runCount (a :: b :: l₁) = runCount (b :: l₁) + (if b = a then 0 else 1) := by
-        simp [runCount_cons]
-      rw [e1, e2]
-      split_ifs <;> omega
-
-private theorem le_runCount_append (l₁ l₂ : List α) :
-    runCount l₁ + runCount l₂ ≤ runCount (l₁ ++ l₂) + 1 := by
-  induction l₁ with
-  | nil => simp [runCount]
-  | cons a l₁ ih =>
-    rcases l₁ with _ | ⟨b, l₁⟩
-    · have h1 : runCount [a] = 1 := rfl
-      simp only [List.nil_append, List.cons_append, h1, runCount_cons a l₂]
-      omega
-    · have e1 : runCount ((a :: b :: l₁) ++ l₂) =
-          runCount ((b :: l₁) ++ l₂) + (if b = a then 0 else 1) := by
-        simp [runCount_cons]
-      have e2 : runCount (a :: b :: l₁) = runCount (b :: l₁) + (if b = a then 0 else 1) := by
-        simp [runCount_cons]
-      rw [e1, e2]
-      split_ifs <;> omega
-
 /-- **Inserting a letter adds at most two runs.** For words `l₁`, `l₂` and a letter `a`,
 `runCount (l₁ ++ a :: l₂) ≤ runCount (l₁ ++ l₂) + 2`.
 
@@ -112,10 +73,16 @@ arXiv:1809.07320v5 (2021), Section 3, proof of Theorem 2 (a symbol in the middle
 different symbol creates two additional runs). -/
 theorem runCount_append_cons_le (l₁ l₂ : List α) (a : α) :
     runCount (l₁ ++ a :: l₂) ≤ runCount (l₁ ++ l₂) + 2 := by
-  have h1 := runCount_append_le l₁ (a :: l₂)
-  have h2 := le_runCount_append l₁ l₂
-  have h3 := runCount_cons_le a l₂
-  omega
+  induction l₁ with
+  | nil =>
+    simp only [List.nil_append, runCount_cons]
+    split_ifs <;> omega
+  | cons b l₁ ih =>
+    rcases l₁ with _ | ⟨c, l₁⟩
+    · simp only [List.cons_append, List.nil_append, runCount_cons]
+      split_ifs <;> omega
+    · simp only [List.cons_append, runCount_cons b, List.head?_cons, Option.some.injEq] at ih ⊢
+      omega
 
 omit [DecidableEq α] in
 private theorem exists_eq_append_cons_of_sublist {l₀ l : List α} (h : l₀ <+ l) (hne : l₀ ≠ l) :
@@ -161,18 +128,6 @@ private theorem runCount_replicate_append (n : ℕ) (a : α) (l : List α) :
     rw [List.replicate_succ, List.cons_append, runCount_cons, hh]
     simpa using ih
 
-omit [DecidableEq α] in
-private theorem head?_flatMap_replicate (l : List β) (c : β → ℕ) (g : β → α) :
-    (l.flatMap fun x => List.replicate (c x) (g x)).head? =
-      ((l.filter fun x => c x ≠ 0).map g).head? := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    rw [List.flatMap_cons, List.filter_cons]
-    rcases h : c x with _ | n
-    · simpa [h] using ih
-    · simp [List.replicate_succ]
-
 /-- **Replacing letters by blocks keeps the runs.** For a list `l`, block lengths `c` and letters
 `g`, the word obtained by replacing each `x ∈ l` by `c x` copies of `g x` has as many runs as the
 word `g x` over the `x ∈ l` with `c x ≠ 0`.
@@ -183,16 +138,16 @@ same symbol). -/
 theorem runCount_flatMap_replicate (l : List β) (c : β → ℕ) (g : β → α) :
     runCount (l.flatMap fun x => List.replicate (c x) (g x)) =
       runCount ((l.filter fun x => c x ≠ 0).map g) := by
+  -- The induction also needs that the two words have the same `head?`.
+  suffices h : (l.flatMap fun x => List.replicate (c x) (g x)).head? =
+      ((l.filter fun x => c x ≠ 0).map g).head? ∧ _ from h.2
   induction l with
-  | nil => rfl
+  | nil => exact ⟨rfl, rfl⟩
   | cons x l ih =>
     rw [List.flatMap_cons, List.filter_cons]
     rcases h : c x with _ | n
     · simpa [h] using ih
-    · have hx : decide (n + 1 ≠ 0) = true := by simp
-      simp only [hx, ↓reduceIte]
-      rw [List.map_cons, runCount_replicate_append, runCount_cons, runCount_cons,
-        head?_flatMap_replicate, ih]
+    · exact ⟨by simp [List.replicate_succ], by simp [runCount_replicate_append, runCount_cons, ih]⟩
 
 /-- **Runs do not see injective relabelling.** For an injective map `f`,
 `runCount (l.map f) = runCount l`.
