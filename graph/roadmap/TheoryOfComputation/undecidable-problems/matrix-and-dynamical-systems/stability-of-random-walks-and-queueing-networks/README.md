@@ -20,6 +20,7 @@ Stability, stationary distributions and large deviation rates of constrained ran
 - [Excursions of the coin walk of a two-counter machine](excursions-of-the-coin-walk.md)
 - [Constrained random walk of a two-counter machine](constrained-walk-of-a-two-counter-machine.md)
 - [Two-register counter programs as two-counter machines of the walk](two-register-programs-as-machines-of-the-walk.md)
+- [Deterministic zero-test two-counter machines as machines with a halting state](zero-test-machines-as-machines-with-a-halting-state.md)
 - [Comparing a stationary probability of a constrained random walk with a rational number is undecidable](comparing-a-stationary-probability-is-undecidable.md)
 - [Large deviation rates of constrained random walks are undecidable](large-deviation-rates-of-constrained-walks-are-undecidable.md)
 - [Stationary probabilities of constrained random walks can be approximated](stationary-probabilities-of-constrained-walks-are-approximable.md)

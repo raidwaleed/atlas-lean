@@ -13,12 +13,15 @@ Consequently (Gamarnik) there is no algorithm that decides, given such a walk, s
 
 ## Proof depends on
 
-- [Constrained random walk of a two-counter machine](constrained-walk-of-a-two-counter-machine.md)
-- [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Constrained random walk of a two-counter machine](constrained-walk-of-a-two-counter-machine.md), for $\pi(0) = 1/(6 - 3 \cdot 2^{-T})$
+- [Deterministic zero-test two-counter machines as machines with a halting state](zero-test-machines-as-machines-with-a-halting-state.md), for the passage to the machines used by the walk
+- [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md), for the undecidable halting problem
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability by multi-stack machines is closed under complement](../../../computability/decidable-and-recognizable-predicates/not.md)
 
 ## Expansion
 
-A good expansion first compares the statement with Theorem 2 of Gamarnik's paper. The remaining step is the passage from the counter machines of [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md), which change or test one counter at a time, to the machines used by the walk.
+The passage from the counter machines of [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md), which change or test one counter at a time, to the machines used by the walk has a page, listed above, for the deterministic machines of [Two-counter machines with increment, decrement and zero-test transitions](../../../equivalence-of-models/counter-machines/two-counter-machines-with-zero-test-transitions.md). It remains to check that the halting problem of the first page is stated for these deterministic machines started at $(q_0, 0, 0)$, and to compare the statement with Theorem 2 of Gamarnik's paper.
 
 ## Sources
 
