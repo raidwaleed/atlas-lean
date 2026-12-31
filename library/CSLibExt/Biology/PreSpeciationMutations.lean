@@ -160,41 +160,6 @@ private lemma edgeCost_split (z : CompleteLabeling) :
     afterMutations, leafStates, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   split_ifs <;> simp_all <;> norm_num
 
-private lemma pair_lower (A C : Finset Nucleotide) (s a c : Nucleotide)
-    (ha : a ∈ A) (hc : c ∈ C) :
-    (merge (A, 0) (C, 0)).2 +
-      (if s ∈ (merge (A, 0) (C, 0)).1 then 0 else 1) ≤
-      changeCost s a + changeCost s c := by
-  by_cases hi : (A ∩ C).Nonempty
-  · simp only [merge, hi, ite_true, zero_add]
-    by_cases hs : s ∈ A ∩ C
-    · simp [hs]
-    · have hh : s ≠ a ∨ s ≠ c := by
-        by_contra h
-        push Not at h
-        exact hs (Finset.mem_inter.mpr ⟨h.1 ▸ ha, h.2 ▸ hc⟩)
-      simp only [hs, ite_false, changeCost]
-      rcases hh with hsa | hsc
-      · simp only [hsa, ite_false]
-        omega
-      · simp only [hsc, ite_false]
-        omega
-  · simp only [merge, hi, ite_false, zero_add]
-    by_cases hs : s ∈ A ∪ C
-    · have hh : s ≠ a ∨ s ≠ c := by
-        by_contra h
-        push Not at h
-        exact hi ⟨s, Finset.mem_inter.mpr ⟨h.1 ▸ ha, h.2 ▸ hc⟩⟩
-      simp only [hs, ite_true, changeCost]
-      rcases hh with hsa | hsc
-      · simp only [hsa, ite_false]
-        omega
-      · simp only [hsc, ite_false]
-        omega
-    · have hsa : s ≠ a := fun h => hs (Finset.mem_union_left C (h ▸ ha))
-      have hsc : s ≠ c := fun h => hs (Finset.mem_union_right A (h ▸ hc))
-      simp [hs, changeCost, hsa, hsc]
-
 private lemma transfer_lower (F : Finset Nucleotide) (r s : Nucleotide) :
     (if r ∈ F then 0 else 1) ≤ changeCost r s + (if s ∈ F then 0 else 1) := by
   by_cases hrs : r = s
@@ -204,16 +169,22 @@ private lemma transfer_lower (F : Finset Nucleotide) (r s : Nucleotide) :
     split_ifs <;> omega
 
 private lemma merge_lower (p q : Finset Nucleotide × ℕ) (s : Nucleotide) :
-    (merge p q).2 ≤ p.2 + q.2 +
+    (merge p q).2 + (if s ∈ (merge p q).1 then 0 else 1) ≤ p.2 + q.2 +
       (if s ∈ p.1 then 0 else 1) + (if s ∈ q.1 then 0 else 1) := by
-  by_cases hi : (p.1 ∩ q.1).Nonempty
-  · simp only [merge, hi, ite_true]
-    split_ifs <;> omega
-  · have hh : ¬(s ∈ p.1 ∧ s ∈ q.1) := fun h =>
-      hi ⟨s, Finset.mem_inter.mpr h⟩
-    simp only [merge, hi, ite_false]
-    by_cases hp : s ∈ p.1 <;> by_cases hq : s ∈ q.1 <;>
-      simp only [hp, hq, ite_true, ite_false] <;> simp_all
+  by_cases hp : s ∈ p.1 <;> by_cases hq : s ∈ q.1
+  · have hi : (p.1 ∩ q.1).Nonempty := ⟨s, Finset.mem_inter.mpr ⟨hp, hq⟩⟩
+    simp [merge, hi, hp, hq]
+  all_goals by_cases hi : (p.1 ∩ q.1).Nonempty <;> simp [merge, hi, hp, hq]
+
+private lemma pair_lower (A C : Finset Nucleotide) (s a c : Nucleotide)
+    (ha : a ∈ A) (hc : c ∈ C) :
+    (merge (A, 0) (C, 0)).2 +
+      (if s ∈ (merge (A, 0) (C, 0)).1 then 0 else 1) ≤
+      changeCost s a + changeCost s c := by
+  refine (merge_lower (A, 0) (C, 0) s).trans ?_
+  simp only [zero_add]
+  exact Nat.add_le_add (by simpa [ha] using transfer_lower A s a)
+    (by simpa [hc] using transfer_lower C s c)
 
 private lemma score_lower (A B C D : Finset Nucleotide) (z : CompleteLabeling)
     (hz : Allowed A B C D z) :
@@ -264,6 +235,11 @@ private lemma merge_score (p q : Finset Nucleotide × ℕ) :
     (merge p q).2 = p.2 + q.2 + (merge (p.1, 0) (q.1, 0)).2 := by
   by_cases hi : (p.1 ∩ q.1).Nonempty <;> simp [merge, hi]
 
+private lemma mem_optimalLabelings {A B C D : Finset Nucleotide} {z : CompleteLabeling} :
+    z ∈ optimalLabelings A B C D ↔ Allowed A B C D z ∧
+      edgeCost fTree z.1 z.2 = (mutationScore A B C D : WithTop ℕ) := by
+  simp only [optimalLabelings, Finset.mem_filter, Finset.mem_univ, true_and]
+
 private lemma optimal_nonempty (A B C D : Finset Nucleotide)
     (hA : A.Nonempty) (hB : B.Nonempty) (hC : C.Nonempty) (hD : D.Nonempty) :
     (optimalLabelings A B C D).Nonempty := by
@@ -278,10 +254,7 @@ private lemma optimal_nonempty (A B C D : Finset Nucleotide)
   let z : CompleteLabeling := (r, ((l, ((a, PUnit.unit), (c, PUnit.unit))),
     (t, ((b, PUnit.unit), (d, PUnit.unit)))))
   refine ⟨z, ?_⟩
-  change z ∈ Finset.univ.filter (fun z => Allowed A B C D z ∧
-    edgeCost fTree z.1 z.2 = (mutationScore A B C D : WithTop ℕ))
-  rw [Finset.mem_filter]
-  simp only [Finset.mem_univ, true_and]
+  rw [mem_optimalLabelings]
   constructor
   · intro i
     fin_cases i <;> simp [z, leafStates, leafSets, ha, hb, hc, hd]
@@ -299,11 +272,8 @@ private lemma cost_of_optimal (A B C D : Finset Nucleotide)
     (Ω : Finset CompleteLabeling) (hΩ : Ω = optimalLabelings A B C D)
     (z : CompleteLabeling) (hz : z ∈ Ω) :
     beforeMutations z + afterMutations z = mutationScore A B C D := by
-  have h : Allowed A B C D z ∧
-      edgeCost fTree z.1 z.2 = (mutationScore A B C D : WithTop ℕ) := by
-    simpa only [hΩ, optimalLabelings, Finset.mem_filter, Finset.mem_univ, true_and] using hz
-  rw [edgeCost_split] at h
-  exact WithTop.coe_inj.mp h.2
+  rw [hΩ, mem_optimalLabelings, edgeCost_split] at hz
+  exact WithTop.coe_inj.mp hz.2
 
 private lemma after_of_optimal (A B C D : Finset Nucleotide)
     (Ω : Finset CompleteLabeling) (hΩ : Ω = optimalLabelings A B C D)
@@ -369,9 +339,8 @@ private lemma singleton_optimal (σ : Fin 4 → Nucleotide) :
     optimalLabelings {σ 0} {σ 1} {σ 2} {σ 3} =
       (internalOptimal σ).image (buildLabeling σ) := by
   ext z
-  simp only [optimalLabelings, Finset.mem_filter, Finset.mem_univ, true_and,
-    singleton_allowed, edgeCost_split, Finset.mem_image,
-    internalOptimal]
+  simp only [mem_optimalLabelings, singleton_allowed, edgeCost_split, Finset.mem_image,
+    internalOptimal, Finset.mem_filter, Finset.mem_univ, true_and]
   constructor
   · rintro ⟨hs, hc⟩
     let v := (z.1, z.2.1.1, z.2.2.1)
@@ -411,29 +380,16 @@ private abbrev singletonStats (σ : Fin 4 → Nucleotide) : Prop :=
     (classExpectedBefore (motifClass σ) = 0 →
       ∀ v ∈ internalOptimal σ, beforeMutations (buildLabeling σ v) = 0)
 
-private lemma stats_zero : ∀ b c d : Nucleotide, singletonStats ![0, b, c, d] := by
-  decide +kernel
-
-private lemma stats_one : ∀ b c d : Nucleotide, singletonStats ![1, b, c, d] := by
-  decide +kernel
-
-private lemma stats_two : ∀ b c d : Nucleotide, singletonStats ![2, b, c, d] := by
-  decide +kernel
-
-private lemma stats_three : ∀ b c d : Nucleotide, singletonStats ![3, b, c, d] := by
-  decide +kernel
+private lemma singleton_stats_vec (a : Nucleotide) :
+    ∀ b c d : Nucleotide, singletonStats ![a, b, c, d] := by
+  fin_cases a <;> decide +kernel
 
 private lemma singleton_statistics (σ : Fin 4 → Nucleotide) : singletonStats σ := by
   have he : σ = ![σ 0, σ 1, σ 2, σ 3] := by
     funext i
     fin_cases i <;> rfl
   rw [he]
-  generalize σ 0 = a
-  fin_cases a
-  · exact stats_zero _ _ _
-  · exact stats_one _ _ _
-  · exact stats_two _ _ _
-  · exact stats_three _ _ _
+  exact singleton_stats_vec _ _ _ _
 
 private lemma singleton_expected (σ : Fin 4 → Nucleotide) :
     expectedBefore {σ 0} {σ 1} {σ 2} {σ 3} = classExpectedBefore (motifClass σ) := by
@@ -457,23 +413,9 @@ private lemma score_three_cards (A B C D : Finset Nucleotide)
     (hA : A.Nonempty) (hB : B.Nonempty) (hC : C.Nonempty) (hD : D.Nonempty)
     (hN : mutationScore A B C D = 3) :
     A.card = 1 ∧ B.card = 1 ∧ C.card = 1 ∧ D.card = 1 := by
-  have hAC : ¬(A ∩ C).Nonempty := by
-    intro hi
-    simp only [mutationScore, fitchData, merge, hi, ite_true] at hN
-    split_ifs at hN <;> omega
-  have hBD : ¬(B ∩ D).Nonempty := by
-    intro hi
-    simp only [mutationScore, fitchData, merge, hi, hAC, ite_true, ite_false] at hN
-    split_ifs at hN <;> omega
-  have hLR : ¬((A ∪ C) ∩ (B ∪ D)).Nonempty := by
-    intro hi
-    simp [mutationScore, fitchData, merge, hAC, hBD, hi] at hN
-  have hdAC : Disjoint A C :=
-    Finset.disjoint_iff_inter_eq_empty.mpr (Finset.not_nonempty_iff_eq_empty.mp hAC)
-  have hdBD : Disjoint B D :=
-    Finset.disjoint_iff_inter_eq_empty.mpr (Finset.not_nonempty_iff_eq_empty.mp hBD)
-  have hdLR : Disjoint (A ∪ C) (B ∪ D) :=
-    Finset.disjoint_iff_inter_eq_empty.mpr (Finset.not_nonempty_iff_eq_empty.mp hLR)
+  obtain ⟨hdAC, hdBD, hdLR⟩ : Disjoint A C ∧ Disjoint B D ∧ Disjoint (A ∪ C) (B ∪ D) := by
+    simp only [mutationScore, fitchData, merge, ← Finset.not_disjoint_iff_nonempty_inter] at hN
+    split_ifs at hN <;> simp_all
   have hc := (Finset.card_le_univ ((A ∪ C) ∪ (B ∪ D)))
   rw [Finset.card_union_of_disjoint hdLR, Finset.card_union_of_disjoint hdAC,
     Finset.card_union_of_disjoint hdBD] at hc
@@ -511,88 +453,58 @@ private lemma assignment_lower (A B C D : Finset Nucleotide) (σ : Fin 4 → Nuc
   have hne := optimal_nonempty {σ 0} {σ 1} {σ 2} {σ 3}
     (Finset.singleton_nonempty _) (Finset.singleton_nonempty _)
     (Finset.singleton_nonempty _) (Finset.singleton_nonempty _)
-  simp only [optimalLabelings, Finset.Nonempty, Finset.mem_filter, Finset.mem_univ,
-    true_and, singleton_allowed] at hne
+  simp only [Finset.Nonempty, mem_optimalLabelings, singleton_allowed] at hne
   obtain ⟨z, hleaf, hcost⟩ := hne
-  have hz : Allowed A B C D z := by
-    intro i
-    rw [hleaf]
-    exact hσ i
+  have hz : Allowed A B C D z := by simpa only [Allowed, hleaf] using hσ
   have h := score_lower A B C D z hz
   rw [hcost] at h
   exact WithTop.coe_le_coe.mp h
 
-private lemma optimal_leaf_score (A B C D : Finset Nucleotide)
+private abbrev eligible (A B C D : Finset Nucleotide) (σ : Fin 4 → Nucleotide) : Prop :=
+  (∀ i, σ i ∈ leafSets A B C D i) ∧
+    mutationScore {σ 0} {σ 1} {σ 2} {σ 3} = mutationScore A B C D
+
+private lemma eligible_leaf_states (A B C D : Finset Nucleotide)
     (Ω : Finset CompleteLabeling) (hΩ : Ω = optimalLabelings A B C D)
-    (z : CompleteLabeling) (hz : z ∈ Ω) :
-    mutationScore {leafStates z 0} {leafStates z 1} {leafStates z 2} {leafStates z 3} =
-      mutationScore A B C D := by
-  have hh : Allowed A B C D z ∧
-      edgeCost fTree z.1 z.2 = (mutationScore A B C D : WithTop ℕ) := by
-    simpa only [hΩ, optimalLabelings, Finset.mem_filter, Finset.mem_univ, true_and] using hz
-  have h₁ := assignment_lower A B C D (leafStates z) hh.1
-  have ha := (singleton_allowed (leafStates z) z).mpr rfl
-  have h₂ := score_lower {leafStates z 0} {leafStates z 1} {leafStates z 2}
-    {leafStates z 3} z ha
-  rw [hh.2] at h₂
-  exact le_antisymm (WithTop.coe_le_coe.mp h₂) h₁
+    {z} (hz : z ∈ Ω) : eligible A B C D (leafStates z) := by
+  rw [hΩ, mem_optimalLabelings] at hz
+  obtain ⟨ha, hc⟩ := hz
+  refine ⟨ha, le_antisymm ?_ (assignment_lower A B C D (leafStates z) ha)⟩
+  have h := score_lower _ _ _ _ z ((singleton_allowed (leafStates z) z).mpr rfl)
+  rw [hc] at h
+  exact WithTop.coe_le_coe.mp h
 
 open scoped Classical in
 private lemma optimal_fiber (A B C D : Finset Nucleotide)
     (Ω : Finset CompleteLabeling) (hΩ : Ω = optimalLabelings A B C D)
     (σ : Fin 4 → Nucleotide) :
     Ω.filter (fun z => leafStates z = σ) =
-      if (∀ i, σ i ∈ leafSets A B C D i) ∧
-        mutationScore {σ 0} {σ 1} {σ 2} {σ 3} = mutationScore A B C D then
-        optimalLabelings {σ 0} {σ 1} {σ 2} {σ 3} else ∅ := by
-  by_cases hσ : (∀ i, σ i ∈ leafSets A B C D i) ∧
-      mutationScore {σ 0} {σ 1} {σ 2} {σ 3} = mutationScore A B C D
-  · rw [ite_eq_left hσ]
+      if eligible A B C D σ then optimalLabelings {σ 0} {σ 1} {σ 2} {σ 3} else ∅ := by
+  split
+  · rename_i hσ
     ext z
-    simp only [Finset.mem_filter, hΩ, optimalLabelings, Finset.mem_univ, true_and,
-      singleton_allowed]
-    constructor
-    · rintro ⟨⟨_, hc⟩, hl⟩
-      refine ⟨hl, ?_⟩
-      simpa only [hσ.2] using hc
-    · rintro ⟨hl, hc⟩
-      refine ⟨⟨?_, ?_⟩, hl⟩
-      · intro i
-        rw [hl]
-        exact hσ.1 i
-      · simpa only [hσ.2] using hc
-  · rw [ite_eq_right hσ]
+    simp only [Finset.mem_filter, hΩ, mem_optimalLabelings, singleton_allowed, hσ.2]
+    exact ⟨fun ⟨⟨_, hc⟩, hl⟩ => ⟨hl, hc⟩,
+      fun ⟨hl, hc⟩ => ⟨⟨by simpa only [Allowed, hl] using hσ.1, hc⟩, hl⟩⟩
+  · rename_i hσ
     apply Finset.eq_empty_iff_forall_notMem.mpr
     intro z hz
-    obtain ⟨hz, hl⟩ := Finset.mem_filter.mp hz
-    have ha : Allowed A B C D z := by
-      have h : Allowed A B C D z ∧
-          edgeCost fTree z.1 z.2 = (mutationScore A B C D : WithTop ℕ) := by
-        simpa only [hΩ, optimalLabelings, Finset.mem_filter, Finset.mem_univ, true_and] using hz
-      exact h.1
-    apply hσ
-    refine ⟨?_, ?_⟩
-    · intro i
-      simpa only [hl] using ha i
-    · simpa only [hl] using optimal_leaf_score A B C D Ω hΩ z hz
+    obtain ⟨hzΩ, rfl⟩ := Finset.mem_filter.mp hz
+    exact hσ (eligible_leaf_states A B C D Ω hΩ hzΩ)
 
-private abbrev eligible (A B C D : Finset Nucleotide) (σ : Fin 4 → Nucleotide) : Prop :=
-  (∀ i, σ i ∈ leafSets A B C D i) ∧
-    mutationScore {σ 0} {σ 1} {σ 2} {σ 3} = mutationScore A B C D
+private def eligibleAssignments (A B C D : Finset Nucleotide) : Finset (Fin 4 → Nucleotide) :=
+  Finset.univ.filter (eligible A B C D)
 
 open scoped Classical in
 private lemma sum_leaf_assignments (A B C D : Finset Nucleotide)
     (Ω : Finset CompleteLabeling) (hΩ : Ω = optimalLabelings A B C D)
     (f : CompleteLabeling → ℚ) :
-    ∑ z ∈ Ω, f z = ∑ σ : Fin 4 → Nucleotide,
-      if eligible A B C D σ then
-        ∑ z ∈ optimalLabelings {σ 0} {σ 1} {σ 2} {σ 3}, f z else 0 := by
-  rw [← Finset.sum_fiberwise Ω leafStates f]
+    ∑ z ∈ Ω, f z = ∑ σ ∈ eligibleAssignments A B C D,
+      ∑ z ∈ optimalLabelings {σ 0} {σ 1} {σ 2} {σ 3}, f z := by
+  rw [← Finset.sum_fiberwise Ω leafStates f, eligibleAssignments, Finset.sum_filter]
   apply Finset.sum_congr rfl
   intro σ _
   rw [optimal_fiber A B C D Ω hΩ σ]
-  change (∑ z ∈ (if eligible A B C D σ then
-    optimalLabelings {σ 0} {σ 1} {σ 2} {σ 3} else ∅), f z) = _
   split_ifs <;> rfl
 
 private lemma singleton_total (σ : Fin 4 → Nucleotide) :
@@ -601,97 +513,78 @@ private lemma singleton_total (σ : Fin 4 → Nucleotide) :
   rw [singleton_sum]
   exact (singleton_statistics σ).2.2.1
 
-open scoped Classical in
 private lemma weighted_sum (A B C D : Finset Nucleotide) :
     (∑ z ∈ optimalLabelings A B C D, (beforeMutations z : ℚ)) =
-      ∑ σ : Fin 4 → Nucleotide, if eligible A B C D σ then
-        (classLabelingCount (motifClass σ) : ℚ) * classExpectedBefore (motifClass σ) else 0 := by
+      ∑ σ ∈ eligibleAssignments A B C D,
+        (classLabelingCount (motifClass σ) : ℚ) * classExpectedBefore (motifClass σ) := by
   rw [sum_leaf_assignments A B C D _ rfl]
   simp only [singleton_total]
 
-open scoped Classical in
 private lemma weighted_card (A B C D : Finset Nucleotide) :
     ((optimalLabelings A B C D).card : ℚ) =
-      ∑ σ : Fin 4 → Nucleotide, if eligible A B C D σ then
-        (classLabelingCount (motifClass σ) : ℚ) else 0 := by
+      ∑ σ ∈ eligibleAssignments A B C D, (classLabelingCount (motifClass σ) : ℚ) := by
   rw [Finset.card_eq_sum_ones, Nat.cast_sum]
   rw [sum_leaf_assignments A B C D _ rfl]
   simp only [Nat.cast_one, Finset.sum_const, nsmul_eq_mul, mul_one, singleton_card,
     (singleton_statistics _).2.1]
 
-open scoped Classical in
 private lemma motif_count_sum (A B C D : Finset Nucleotide) (k : MotifClass) :
     (motifCount A B C D k : ℚ) =
-      ∑ σ : Fin 4 → Nucleotide, if eligible A B C D σ ∧ motifClass σ = k then 1 else 0 := by
-  rw [motifCount, Finset.card_filter, Nat.cast_sum]
+      ∑ σ ∈ eligibleAssignments A B C D, if motifClass σ = k then 1 else 0 := by
+  rw [motifCount, Finset.card_filter, Nat.cast_sum, eligibleAssignments, Finset.sum_filter]
   apply Finset.sum_congr rfl
   intro σ _
-  simp only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
+  simp only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero, ← ite_and]
   congr 1
   apply propext
   change ((∀ i, σ i ∈ leafSets A B C D i) ∧ motifClass σ = k ∧
     mutationScore {σ 0} {σ 1} {σ 2} {σ 3} = mutationScore A B C D) ↔ _
   exact ⟨fun h => ⟨⟨h.1, h.2.2⟩, h.2.1⟩, fun h => ⟨h.1.1, h.2, h.1.2⟩⟩
 
-private lemma eligible_score (A B C D : Finset Nucleotide) (σ : Fin 4 → Nucleotide)
-    (he : eligible A B C D σ) :
-    classScore (motifClass σ) = mutationScore A B C D := by
-  exact (singleton_statistics σ).1.symm.trans he.2
+private lemma sum_eligible_congr {A B C D : Finset Nucleotide} {n : ℕ}
+    (hN : mutationScore A B C D = n) {f g : (Fin 4 → Nucleotide) → ℚ}
+    (h : ∀ σ, classScore (motifClass σ) = n → f σ = g σ) :
+    ∑ σ ∈ eligibleAssignments A B C D, f σ = ∑ σ ∈ eligibleAssignments A B C D, g σ := by
+  apply Finset.sum_congr rfl
+  intro σ hσ
+  have he : eligible A B C D σ := (Finset.mem_filter.mp hσ).2
+  exact h σ ((singleton_statistics σ).1.symm.trans (he.2.trans hN))
 
-open scoped Classical in
 private lemma score_one_sum (A B C D : Finset Nucleotide) (hN : mutationScore A B C D = 1) :
     (∑ z ∈ optimalLabelings A B C D, (beforeMutations z : ℚ)) =
       2 * (motifCount A B C D .tata : ℚ) := by
   rw [weighted_sum, motif_count_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro σ _
-  by_cases he : eligible A B C D σ
-  · have hs := (eligible_score A B C D σ he).trans hN
-    cases hk : motifClass σ <;>
-      simp_all [classScore, classLabelingCount, classExpectedBefore, eligible]
-  · simp [he]
+  apply sum_eligible_congr hN
+  intro σ hs
+  cases hk : motifClass σ <;> simp_all [classScore, classLabelingCount, classExpectedBefore]
 
-open scoped Classical in
 private lemma score_one_card (A B C D : Finset Nucleotide) (hN : mutationScore A B C D = 1) :
     ((optimalLabelings A B C D).card : ℚ) =
       2 * (motifCount A B C D .tata : ℚ) + (motifCount A B C D .aaat : ℚ) := by
   rw [weighted_card, motif_count_sum, motif_count_sum, Finset.mul_sum,
     ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro σ _
-  by_cases he : eligible A B C D σ
-  · have hs := (eligible_score A B C D σ he).trans hN
-    cases hk : motifClass σ <;>
-      simp_all [classScore, classLabelingCount, eligible]
-  · simp [he]
+  apply sum_eligible_congr hN
+  intro σ hs
+  cases hk : motifClass σ <;> simp_all [classScore, classLabelingCount]
 
-open scoped Classical in
 private lemma score_two_sum (A B C D : Finset Nucleotide) (hN : mutationScore A B C D = 2) :
     (∑ z ∈ optimalLabelings A B C D, (beforeMutations z : ℚ)) =
       4 * (motifCount A B C D .acat : ℚ) := by
   rw [weighted_sum, motif_count_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro σ _
-  by_cases he : eligible A B C D σ
-  · have hs := (eligible_score A B C D σ he).trans hN
-    cases hk : motifClass σ <;>
-      simp_all [classScore, classLabelingCount, classExpectedBefore, eligible]; norm_num
-  · simp [he]
+  apply sum_eligible_congr hN
+  intro σ hs
+  cases hk : motifClass σ <;> simp_all [classScore, classLabelingCount, classExpectedBefore]
+  norm_num
 
-open scoped Classical in
 private lemma score_two_card (A B C D : Finset Nucleotide) (hN : mutationScore A B C D = 2) :
     ((optimalLabelings A B C D).card : ℚ) =
       5 * (motifCount A B C D .acat : ℚ) + 2 * (motifCount A B C D .atta : ℚ) +
         (motifCount A B C D .caat : ℚ) := by
   rw [weighted_card, motif_count_sum, motif_count_sum, motif_count_sum,
     Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro σ _
-  by_cases he : eligible A B C D σ
-  · have hs := (eligible_score A B C D σ he).trans hN
-    cases hk : motifClass σ <;>
-      simp_all [classScore, classLabelingCount, eligible]
-  · simp [he]
+  apply sum_eligible_congr hN
+  intro σ hs
+  cases hk : motifClass σ <;> simp_all [classScore, classLabelingCount]
 
 /-- Expected pre-speciation mutations on the four-leaf F-tree with nonempty ambiguous DNA
 leaf sets. The Fitch union count is the attained minimum total edge cost. The uniform labeling
