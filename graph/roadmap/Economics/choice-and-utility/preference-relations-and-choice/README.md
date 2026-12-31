@@ -25,6 +25,9 @@ Mathematics Subject Classification (MSC2020): 91B08.
 - [Rational choice from a finite nonempty menu is nonempty](choice-nonempty.md)
 - [Choice by preference maximization satisfies contraction consistency](maximizing-choice-satisfies-contraction-consistency.md)
 - [A menu-dependent choice rule that is not rationalizable](menu-dependent-choice-is-not-rationalizable.md)
+- [Individual preferences and choice: core results](individual-preferences-and-choice-core-results.md)
+- [Weak axiom and choice functions rationalized by a weak order](weak-axiom-and-choice-rationalized-by-a-weak-order.md)
+- [Maximal elements of an acyclic relation with open lower sections on a compact space](maximal-elements-of-acyclic-relations-on-compact-spaces.md)
 
 ## Sources
 
