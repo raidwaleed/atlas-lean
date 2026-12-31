@@ -6,6 +6,10 @@ $$
 1.2886\leq\gamma_*<1.30.
 $$
 
+## Remarks
+
+The source's claims beyond the statement above. Damian and O’Rourke (CCCG 2003, §4) confine the optimal ratio, which they write $\gamma^*$, to the interval $[1.28868, 1.29950]$ and name the remaining gap of $0.01082$. The lower end is their Theorem 4 (§4.3): the optimal ratio over the convex partitions of a square is at least $1.28868$.
+
 ## Depends on
 
 - [Optimal circularity of the unit square](optimal-circularity-of-the-unit-square.md)
