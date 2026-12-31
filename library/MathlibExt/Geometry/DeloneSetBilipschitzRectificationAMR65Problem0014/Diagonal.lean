@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Geometry.DeloneSetBilipschitzRectificationAMR65Problem0014.Curve
+import Mathlib.Analysis.Convex.Extrema
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -128,6 +129,24 @@ private theorem wedge_open (t : ℝ) : IsOpen (wedge t) :=
   (isOpen_lt continuous_const continuous_re).inter
     ((isOpen_lt continuous_const continuous_im).inter
       (isOpen_lt (continuous_re.add continuous_im) continuous_const))
+
+/-- For $t \le 1$, every point on the frontier of $\{x+iy : x>0,\ y>0,\ x+y<t\}$
+lies on $[0,1]$ or $[0,i]$ or has nonnegative coordinates summing to $t$. -/
+private theorem frontier_wedge {t : ℝ} (ht : t ≤ 1) {z : ℂ} (hz : z ∈ frontier (wedge t)) :
+    z ∈ segment ℝ (0 : ℂ) 1 ∨ z ∈ segment ℝ (0 : ℂ) I ∨
+      0 ≤ z.re ∧ 0 ≤ z.im ∧ z.re + z.im = t := by
+  have H : closure (wedge t) ⊆ {w : ℂ | 0 ≤ w.re ∧ 0 ≤ w.im ∧ w.re + w.im ≤ t} :=
+    closure_minimal (fun _ h ↦ ⟨h.1.le, h.2.1.le, h.2.2.le⟩)
+      ((isClosed_le continuous_const continuous_re).inter
+        ((isClosed_le continuous_const continuous_im).inter
+          (isClosed_le (continuous_re.add continuous_im) continuous_const)))
+  rw [(wedge_open _).frontier_eq] at hz
+  obtain ⟨ha, hb, hc⟩ := H hz.1
+  rcases ha.eq_or_lt with he | ha
+  · exact .inr (.inl (on_imag.mpr ⟨he.symm, hb, by linarith⟩))
+  rcases hb.eq_or_lt with he | hb
+  · exact .inl (on_real.mpr ⟨he.symm, ha.le, by linarith⟩)
+  exact .inr (.inr ⟨ha.le, hb.le, hc.eq_or_lt.resolve_right fun hl ↦ hz.2 ⟨ha, hb, hl⟩⟩)
 
 private theorem propagation {s : Set ℂ} (hs : IsPreconnected s) (hu : IsOpen U)
     (hm : (s ∩ U).Nonempty) (hd : Disjoint s (frontier U)) : s ⊆ U := by
@@ -275,49 +294,25 @@ private theorem Model.clear (m : Model K V C U) {t : ℝ} (ht : 0 < t) (ht' : t 
   · exact hy.ne' (on_real.mp h).1
   · exact hx.ne' (on_imag.mp h).1
   obtain ⟨i, hi, j, hj, hs, hC⟩ := m.cover _ h
-  have aux (u : ℂ) (hu : u ∈ V) (hsu : segment ℝ x u ⊆ C) (hle : height u ≤ height x) : False := by
-    let Q := {z : ℂ | 0 < z.re ∧ 0 < z.im}
-    have hQ : IsOpen Q := (isOpen_lt continuous_const continuous_re).inter
-      (isOpen_lt continuous_const continuous_im)
-    have hq : closure Q ⊆ {z : ℂ | 0 ≤ z.re ∧ 0 ≤ z.im} :=
-      closure_minimal (fun z hz ↦ ⟨hz.1.le, hz.2.le⟩)
-        ((isClosed_le continuous_const continuous_re).inter
-          (isClosed_le continuous_const continuous_im))
-    have sub : segment ℝ x u ⊆ Q := by
-      refine (convex_segment _ _).isPreconnected.subset_of_closure_inter_subset hQ
-        ⟨x, left_mem_segment .., hx, hy⟩ ?_
-      rintro w ⟨hw, hw'⟩
-      obtain ⟨ha, hb⟩ := hq hw
-      have hh : w.re + w.im < 1 := by
-        change height w < 1
-        rw [segment_eq_image] at hw'
-        obtain ⟨s, hs, rfl⟩ := hw'
-        rw [height_comb]
-        change height x < t at hxy
-        nlinarith [hs.1]
-      constructor
-      · apply ha.lt_of_ne
-        intro he
-        have eq := m.right w (hsu hw') (on_imag.mpr ⟨he.symm, hb, by linarith⟩)
-        rw [eq, I_re, I_im] at hh
-        linarith
-      · apply hb.lt_of_ne
-        intro he
-        have eq := m.left w (hsu hw') (on_real.mpr ⟨he.symm, ha, by linarith⟩)
-        rw [eq, one_re, one_im] at hh
-        linarith
-    obtain ⟨ha, hb⟩ := sub (right_mem_segment ..)
-    exact (not_lt.mpr (hmark _ hu ha hb)) (hle.trans_lt hxy)
   have hcv : Convex ℝ (segment ℝ i j) := convex_segment ..
-  by_cases hle : height i ≤ height x
-  · exact aux i hi.2 ((hcv.segment_subset hs (left_mem_segment ..)).trans hC) hle
-  refine aux j hj.2 ((hcv.segment_subset hs (right_mem_segment ..)).trans hC) ?_
-  rw [segment_eq_image] at hs
-  obtain ⟨r, hr, rfl⟩ := hs
-  rw [height_comb] at hle ⊢
-  rcases le_total (height i) (height j) with h | h
-  · exact (hle (by nlinarith [mul_nonneg hr.1 (sub_nonneg.mpr h)])).elim
-  · nlinarith [mul_nonneg (sub_nonneg.mpr hr.2) (sub_nonneg.mpr h)]
+  have bound {u : ℂ} (hu : u ∈ V) (hus : u ∈ segment ℝ i j) : t ≤ height u := by
+    by_contra! hlt
+    have sub : segment ℝ x u ⊆ wedge t := by
+      refine propagation (convex_segment _ _).isPreconnected (wedge_open t)
+        ⟨x, left_mem_segment .., hx, hy, hxy⟩ ?_
+      rw [disjoint_left]
+      intro w hw hfr
+      have hwC := hC (hcv.segment_subset hs hus hw)
+      have hwlt : w.re + w.im < t :=
+        (convex_halfSpace_lt (reLm + imLm).isLinear t).segment_subset hxy hlt hw
+      rcases frontier_wedge ht' hfr with ha | hb | hc
+      · exact ht'.not_gt (by simpa [m.left w hwC ha] using hwlt)
+      · exact ht'.not_gt (by simpa [m.right w hwC hb] using hwlt)
+      · exact hwlt.ne hc.2.2
+    obtain ⟨ha, hb, _⟩ := sub (right_mem_segment ..)
+    exact hlt.not_ge (hmark u hu ha hb)
+  exact hxy.not_ge ((convex_halfSpace_ge (reLm + imLm).isLinear t).segment_subset
+    (bound hi.2 (left_mem_segment ..)) (bound hj.2 (right_mem_segment ..)) hs)
 
 private theorem Model.base_hit (m : Model K V C U) (hw : wedge 1 ⊆ U)
     (hm : ∀ z ∈ V, 0 < z.re → 0 < z.im → 1 < height z)
@@ -325,37 +320,23 @@ private theorem Model.base_hit (m : Model K V C U) (hw : wedge 1 ⊆ U)
     segment ℝ (1 : ℂ) I ⊆ C := by
   obtain ⟨u, hu, v, hv, hs, hC⟩ := m.cover x hx
   have hcv : Convex ℝ (segment ℝ u v) := convex_segment ..
-  have hle {y} (hy : y ∈ segment ℝ u v) : 1 ≤ height y := by
-    by_contra! hlt
-    let f (t : ℝ) := (1 - t) • x + t • y
-    have hf : Continuous f := by unfold f; fun_prop
-    have ha : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < (f t).re ∧ 0 < (f t).im := by
-      have hg : {w : ℂ | 0 < w.re ∧ 0 < w.im} ∈ 𝓝 (f 0) :=
-        ((isOpen_lt continuous_const continuous_re).inter
-          (isOpen_lt continuous_const continuous_im)).mem_nhds
-          (by simpa [f] using And.intro hr hi)
-      exact (hf.continuousWithinAt).eventually hg
-    have hevt : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), 0 < t ∧ t < 1 := by
-      filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (gt_mem_nhds zero_lt_one)]
-        with _ ht ht' using ⟨ht, ht'⟩
-    obtain ⟨t, hpos, ht, h₁⟩ := (ha.and hevt).exists
-    have hmem : f t ∈ U := hw ⟨hpos.1, hpos.2, by
-      change height (f t) < 1
-      unfold f; rw [height_comb, hh]; nlinarith [show 0 < t from ht]⟩
-    have hbad : f t ∈ K := by
-      rw [m.split]
-      exact Or.inr (hC (hcv hs hy (sub_nonneg.mpr h₁.le) ht.le (by ring)))
-    rw [← m.fr, m.op.frontier_eq] at hbad
-    exact hbad.2 hmem
-  have hu' := hle (left_mem_segment ..)
-  have hv' := hle (right_mem_segment ..)
+  have hmin : IsMinOn height (segment ℝ u v) x := by
+    refine IsMinOn.of_isLocalMinOn_of_convexOn hs ?_ ((reLm + imLm).convexOn hcv)
+    have hQ : {w : ℂ | 0 < w.re ∧ 0 < w.im} ∈ 𝓝 x :=
+      ((isOpen_lt continuous_const continuous_re).inter
+        (isOpen_lt continuous_const continuous_im)).mem_nhds ⟨hr, hi⟩
+    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds hQ] with y hy hpos
+    have hyK : y ∈ K := by rw [m.split]; exact .inr (hC hy)
+    rw [← m.fr, m.op.frontier_eq] at hyK
+    exact hh.le.trans (le_of_not_gt fun hlt ↦ hyK.2 (hw ⟨hpos.1, hpos.2, hlt⟩))
+  have hu' : 1 ≤ height u := hh.ge.trans (hmin (left_mem_segment ..))
+  have hv' : 1 ≤ height v := hh.ge.trans (hmin (right_mem_segment ..))
   have hnu : u ≠ x := fun e ↦ (hm x (e ▸ hu.2) hr hi).ne hh.symm
   have hnv : v ≠ x := fun e ↦ (hm x (e ▸ hv.2) hr hi).ne hh.symm
-  obtain ⟨t, ht, ht', he⟩ : ∃ t : ℝ, 0 < t ∧ t < 1 ∧ (1 - t) • u + t • v = x := by
-    have hop := mem_openSegment_of_ne_left_right hnu hnv hs
-    rw [openSegment_eq_image] at hop
-    obtain ⟨t, ⟨ht, ht'⟩, he⟩ := hop
-    exact ⟨t, ht, ht', he⟩
+  have hop := mem_openSegment_of_ne_left_right hnu hnv hs
+  rw [openSegment_eq_image] at hop
+  obtain ⟨t, ⟨ht, ht'⟩, he⟩ := hop
+  have hlt : x.re < 1 := by unfold height at hh; linarith
   rw [← he, height_comb] at hh
   have heu : height u = 1 := by nlinarith [mul_nonneg ht.le (sub_nonneg.mpr hv')]
   have hev : height v = 1 := by nlinarith
@@ -365,9 +346,6 @@ private theorem Model.base_hit (m : Model K V C U) (hw : wedge 1 ⊆ U)
   have hreal : (1 - t) * u.re + t * v.re = x.re := by
     simpa only [Complex.add_re, Complex.smul_re, smul_eq_mul] using congrArg Complex.re he
   have hsp : Icc (0 : ℝ) 1 ⊆ Complex.re '' segment ℝ u v := by
-    have hlt : x.re < 1 := by
-      have hh' : height x = 1 := by rw [← he, height_comb, heu, hev]; ring
-      unfold height at hh'; linarith
     rcases extremes hu.2 heu with hu0 | hu1 <;> rcases extremes hv.2 hev with hv0 | hv1
     · nlinarith
     · exact (Icc_subset_Icc hu0 hv1).trans (hcv.isPreconnected.intermediate_value
@@ -378,15 +356,21 @@ private theorem Model.base_hit (m : Model K V C U) (hw : wedge 1 ⊆ U)
   intro y hy
   obtain ⟨hy₁, hy₂, hy₃⟩ := on_base.mp hy
   obtain ⟨z, hz, hz'⟩ := hsp ⟨hy₁, by linarith⟩
-  have hez : height z = 1 := by
-    rw [segment_eq_image] at hz
-    obtain ⟨s, _, rfl⟩ := hz
-    rw [height_comb, heu, hev]; ring
+  have hez : height z = 1 :=
+    (convex_hyperplane (reLm + imLm).isLinear 1).segment_subset heu hev hz
   have heq : z = y := Complex.ext hz' (by unfold height at hez; linarith)
   exact heq ▸ hC hz
 
 private theorem Model.dichotomy (m : Model K V C U) : Convex ℝ U ∨
     ∃ x ∈ V, ∃ y ∈ V, x ≠ y ∧ openSegment ℝ x y ⊆ U := by
+  have radial {x : ℂ} (hx : 0 < x.re) (hy : 0 < x.im) :
+      openSegment ℝ (0 : ℂ) x ⊆ wedge (height x) := by
+    rw [openSegment_eq_image]
+    rintro _ ⟨t, ⟨ht, ht'⟩, rfl⟩
+    refine ⟨by simpa using mul_pos ht hx, by simpa using mul_pos ht hy, ?_⟩
+    change height _ < _
+    rw [height_comb]
+    simpa [height] using mul_lt_of_lt_one_left (add_pos hx hy) ht'
   let S := {z ∈ V | 0 < z.re ∧ 0 < z.im ∧ height z ≤ 1}
   by_cases hs : S.Nonempty
   · have hcompact := (m.fin.subset (show S ⊆ V from fun _ h ↦ h.1)).isCompact
@@ -397,15 +381,8 @@ private theorem Model.dichotomy (m : Model K V C U) : Convex ℝ U ∨
       rcases le_total (height z) 1 with ht | ht
       · exact hmin ⟨hz, h₁, h₂, ht⟩
       · exact hx₃.trans ht)
-    refine Or.inr ⟨0, m.marks.1, x, hx, ?_, ?_⟩
-    · intro he; subst x; simp at hx₁
-    · rw [openSegment_eq_image]
-      rintro _ ⟨t, ⟨ht, ht'⟩, rfl⟩
-      apply sub
-      simp only [smul_zero, zero_add, wedge, mem_ofPred_eq, Complex.smul_re, Complex.smul_im,
-        smul_eq_mul, height]
-      exact ⟨mul_pos ht hx₁, mul_pos ht hx₂, by
-        rw [← mul_add]; exact mul_lt_of_lt_one_left hpos ht'⟩
+    refine Or.inr ⟨0, m.marks.1, x, hx, ?_, (radial hx₁ hx₂).trans sub⟩
+    intro he; subst x; simp at hx₁
   have hm (z) (hz : z ∈ V) (h₁ : 0 < z.re) (h₂ : 0 < z.im) : 1 < height z :=
     lt_of_not_ge fun h ↦ hs ⟨z, hz, h₁, h₂, h⟩
   have hw := m.clear zero_lt_one le_rfl (fun z hz h₁ h₂ ↦ (hm z hz h₁ h₂).le)
@@ -414,21 +391,12 @@ private theorem Model.dichotomy (m : Model K V C U) : Convex ℝ U ∨
     have hd : Disjoint U (frontier (wedge 1)) := by
       rw [disjoint_left]
       intro x hx hfr
-      have H : closure (wedge 1) ⊆ {z : ℂ | 0 ≤ z.re ∧ 0 ≤ z.im ∧ z.re + z.im ≤ 1} :=
-        closure_minimal (fun _ h ↦ ⟨h.1.le, h.2.1.le, h.2.2.le⟩)
-          ((isClosed_le continuous_const continuous_re).inter
-            ((isClosed_le continuous_const continuous_im).inter
-              (isClosed_le (continuous_re.add continuous_im) continuous_const)))
-      obtain ⟨ha, hb, hc⟩ := H hfr.1
-      have hn : x ∉ wedge 1 := by rw [(wedge_open _).frontier_eq] at hfr; exact hfr.2
       have hxK : x ∈ K := by
         rw [m.split]
-        rcases ha.eq_or_lt with he | ha
-        · exact .inl (.inr (on_imag.mpr ⟨he.symm, hb, by linarith⟩))
-        rcases hb.eq_or_lt with he | hb
-        · exact .inl (.inl (on_real.mpr ⟨he.symm, ha.le, by linarith⟩))
-        exact .inr (h (on_base.mpr ⟨ha.le, hb.le, hc.eq_or_lt.resolve_right
-          (fun hl ↦ hn ⟨ha, hb, hl⟩)⟩))
+        rcases frontier_wedge le_rfl hfr with ha | hb | hc
+        · exact .inl (.inl ha)
+        · exact .inl (.inr hb)
+        · exact .inr (h (on_base.mpr hc))
       rw [← m.fr, m.op.frontier_eq] at hxK
       exact hxK.2 hx
     obtain ⟨x, hx, hu⟩ := m.near zero_lt_one le_rfl
@@ -444,12 +412,8 @@ private theorem Model.dichotomy (m : Model K V C U) : Convex ℝ U ∨
     have hy : 0 < x.im := by simp [x, ht]
     have hh : height x = 1 := by simp [height, x]
     have hcl : x ∈ closure U := by
-      have sub : openSegment ℝ (0 : ℂ) x ⊆ wedge 1 := by
-        rw [openSegment_eq_image]
-        rintro _ ⟨u, ⟨hu, hu'⟩, rfl⟩
-        refine ⟨by simpa using mul_pos hu hx, by simpa using mul_pos hu hy, ?_⟩
-        change height _ < _
-        rw [height_comb, hh]; simpa [height]
+      have sub := radial hx hy
+      rw [hh] at sub
       exact closure_mono (sub.trans hw) (by rw [closure_openSegment]; exact right_mem_segment ..)
     by_contra hn
     have hK : x ∈ K := by rw [← m.fr, m.op.frontier_eq]; exact ⟨hcl, hn⟩
