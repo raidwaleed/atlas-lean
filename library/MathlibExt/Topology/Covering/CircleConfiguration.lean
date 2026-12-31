@@ -147,22 +147,43 @@ private lemma count_before (u : Ordered n) (i j : Fin n) :
   have e : Finset.univ.filter (· < idx u i j) = Finset.Iio (idx u i j) := by ext; simp
   rw [e, Fin.card_Iio]
 
+/-- For `n ≠ 0` and real `r`, `n` times the class of `r / n` on the circle is the class of `r`. -/
+private lemma nsmul_coe_div (r : ℝ) : n • (↑(r / n) : UnitAddCircle) = ↑r := by
+  rw [← AddCircle.coe_nsmul, nsmul_eq_mul, mul_comm,
+    div_mul_cancel₀ _ (by exact_mod_cast NeZero.ne n)]
+
+private def fraction (j : Fin n) :=
+  (j.val : ℝ) / (n : ℝ)
+
+private lemma frac_mem (i : Fin n) : fraction i ∈ Ico 0 (0 + 1) := by
+  have hn : 0 < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne n)
+  constructor; · exact div_nonneg (Nat.cast_nonneg _) hn.le
+  · rw [zero_add]; exact (div_lt_one hn).mpr (by exact_mod_cast i.isLt)
+
+private lemma frac_strict : StrictMono (fraction (n := n)) := fun _ _ h ↦
+  div_lt_div_of_pos_right (by exact_mod_cast h)
+    (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne n))
+
+/-- For `n ≠ 0`, every point `t` of the circle with `n • t = 0` is the class of `i / n` for some
+`0 ≤ i < n`. -/
+private lemma frac_root {t : UnitAddCircle} (h : n • t = 0) : ∃ i : Fin n, ↑(fraction i) = t := by
+  obtain ⟨a, ha, he⟩ :=
+    (AddCircle.nsmul_eq_zero_iff (Nat.pos_of_ne_zero (NeZero.ne n))).mp h
+  exact ⟨⟨a, ha⟩, by rwa [mul_one] at he⟩
+
 private lemma avg_change (u : Ordered n) (i j : Fin n) :
-    avg u j = avg u i - offset u i j + (idx u i j).val / (n : ℝ) := by
+    avg u j = avg u i - offset u i j + fraction (idx u i j) := by
   have hn : (n : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne n
-  unfold avg; rw [Finset.sum_congr rfl (fun k _ ↦ off_change u i j k)]
+  unfold avg fraction; rw [Finset.sum_congr rfl (fun k _ ↦ off_change u i j k)]
   rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, count_before]; simp; field_simp
 
 private lemma mean_change (u : Ordered n) (i j : Fin n) :
-    mean u j = mean u i + ↑((idx u i j).val / (n : ℝ)) := by
+    mean u j = mean u i + ↑(fraction (idx u i j)) := by
   unfold mean
   rw [avg_change u i j, AddCircle.coe_add, AddCircle.coe_sub, offCast]; abel
 
 private lemma power_mean (u : Ordered n) (i : Fin n) : n • mean u i = ∑ j, v u j := by
-  have hn : (n : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne n
-  rw [mean, nsmul_add, ← AddCircle.coe_nsmul, nsmul_eq_mul]
-  change n • _ + (↑((n : ℝ) * ((∑ j, offset u i j) / (n : ℝ))) : UnitAddCircle) = _
-  rw [mul_comm (n : ℝ), div_mul_cancel₀ _ hn]
+  rw [mean, avg, nsmul_add, nsmul_coe_div]
   change
     n • _ + (QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : ℝ))) (∑ j, offset u i j) = _
   rw [map_sum]; change n • _ + (∑ j, (↑(offset u i j) : UnitAddCircle)) = _
@@ -240,28 +261,13 @@ lemma total_unordered (u : Ordered n) : total (unordered u) = ∑ i, u.val i := 
 
 private lemma root_label (u : Ordered n) (q : UnitAddCircle)
     (h : n • q = total (unordered u)) : ∃! i, mean u i = q := by
-  have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-  have z : n • (q - mean u 0) = 0 := by
-    rw [nsmul_sub, h, power_mean, total_unordered, sub_self]
-  obtain ⟨a, ha, he⟩ := (AddCircle.nsmul_eq_zero_iff hn).mp z
-  let i := (idx u 0).symm ⟨a, ha⟩
-  have val_eq (j : Fin n) : mean u j = mean u 0 + ↑((idx u 0 j).val / (n : ℝ)) :=
-    mean_change ..
-  refine ⟨i, ?_, fun j hj ↦ ?_⟩
-  · change mean u i = q; rw [val_eq]; unfold i; rw [Equiv.apply_symm_apply]
-    simp only [mul_one] at he; rw [he]; abel
-  · apply (idx u 0).injective; apply Fin.ext
-    have he' : (↑((idx u 0 j).val / (n : ℝ)) : UnitAddCircle) = ↑((a : ℝ) / (n : ℝ)) := by
-      change mean u j = q at hj; rw [val_eq] at hj; simp only [mul_one] at he
-      rw [he, ← hj]; abel
-    have bounds (t : Fin n) : ((t.val : ℝ) / (n : ℝ)) ∈ Ico 0 (0 + 1) :=
-      by
-      constructor
-      · positivity
-      · rw [zero_add, div_lt_one (by positivity)]; exact_mod_cast t.isLt
-    have eq := (AddCircle.coe_eq_coe_iff_of_mem_Ico (bounds _) (bounds ⟨a, ha⟩)).mp he'
-    rw [div_left_inj₀ (by positivity : (n : ℝ) ≠ 0)] at eq; unfold i
-    rw [Equiv.apply_symm_apply]; exact_mod_cast eq
+  obtain ⟨a, ha⟩ := frac_root (n := n) (t := q - mean u 0) (by
+    rw [nsmul_sub, h, power_mean, total_unordered, sub_self])
+  refine ⟨(idx u 0).symm a, ?_, fun j hj ↦ (idx u 0).eq_symm_apply.mpr ?_⟩
+  · change mean u _ = q; rw [mean_change u 0, Equiv.apply_symm_apply, ha]; abel
+  · apply frac_strict.injective
+    apply (AddCircle.coe_eq_coe_iff_of_mem_Ico (frac_mem _) (frac_mem a)).mp
+    rw [ha, ← hj, mean_change u 0 j]; abel
 
 omit [NeZero n] in
 private lemma avg_perm (u : Ordered n) (e : Equiv.Perm (Fin n)) (i : Fin n) :
@@ -316,6 +322,21 @@ private lemma atMark_eq {Y : Type*} (a : Ordered n → Fin n → Y)
   have hi : j = e i := w.property (t.trans (congrArg (fun z : Ordered n ↦ v z i) he))
   change a w j = a u i; rw [hi, he, perm]
 
+omit [NeZero n] in
+/-- Let `a u i` be a point of a topological space `Y` for each ordered configuration `u` and label
+`i`. If `a` is unchanged when the points are relabelled together with the mark (`perm`), and
+`u ↦ a u i` is continuous for each `i` (`cont`), then the function `atMark a` that `a` induces on
+marked configurations is continuous. -/
+private lemma atMark_cont {Y : Type*} [TopologicalSpace Y] (a : Ordered n → Fin n → Y)
+    (perm : ∀ u e i, a (permute u e) i = a u (e i)) (cont : ∀ i, Continuous fun u ↦ a u i) :
+    Continuous (atMark a) := by
+  apply
+    family_cont (n := n) (s := {z : Base n × UnitAddCircle | z.2 ∈ points z.1}) (a :=
+      fun i u ↦ v u i) unorderedOpen
+      (fun i ↦ (continuous_apply i).comp continuous_subtype_val) (fun _ _ ↦ Iff.rfl) (atMark a)
+  intro i; change Continuous (fun u ↦ atMark a (marked u i))
+  simpa only [atMark_eq a perm] using cont i
+
 private abbrev avgAt (z : Marked n) :=
   atMark avg z
 
@@ -324,13 +345,8 @@ private lemma avg_marked (u : Ordered n) (i : Fin n) : avgAt (marked u i) = avg 
   atMark_eq avg avg_perm u i
 
 omit [NeZero n] in
-private lemma avgAt_cont : Continuous (avgAt (n := n)) := by
-  apply
-    family_cont (n := n) (s := {z : Base n × UnitAddCircle | z.2 ∈ points z.1}) (a :=
-      fun i u ↦ v u i) unorderedOpen
-      (fun i ↦ (continuous_apply i).comp continuous_subtype_val) (fun _ _ ↦ Iff.rfl) avgAt
-  intro i; change Continuous (fun u ↦ avgAt (marked u i)); simp only [avg_marked]
-  exact avgCont i
+private lemma avgAt_cont : Continuous (avgAt (n := n)) :=
+  atMark_cont avg avg_perm avgCont
 
 omit [NeZero n] in
 private theorem marked_ind {P : Marked n → Prop} (h : ∀ u i, P (marked u i))
@@ -439,14 +455,6 @@ theorem covering : IsCoveringMap (forget (n := n)) := by
 
 /-! ## Collision-free straightening to regular polygons -/
 
-private def fraction (j : Fin n) :=
-  (j.val : ℝ) / (n : ℝ)
-
-private lemma frac_mem (i : Fin n) : fraction i ∈ Ico 0 (0 + 1) := by
-  have hn : 0 < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne n)
-  constructor; · exact div_nonneg (Nat.cast_nonneg _) hn.le
-  · rw [zero_add]; exact (div_lt_one hn).mpr (by exact_mod_cast i.isLt)
-
 private def center (n : ℕ) :=
   (∑ i : Fin n, fraction i) / (n : ℝ)
 
@@ -530,56 +538,61 @@ private lemma move_cont : Continuous (fun z : unitInterval × Ordered n ↦ move
         ((continuous_subtype_val.comp continuous_fst).mul
           (((avgCont j).comp continuous_snd).sub continuous_const)))
 
-private lemma fracInjective : Injective (fraction (n := n)) := by
-  intro i j e
-  apply Fin.ext; unfold fraction at e
-  rw [div_left_inj₀ (by exact_mod_cast NeZero.ne n : (n : ℝ) ≠ 0)] at e; exact_mod_cast e
+abbrev Shape (n : ℕ) [NeZero n] :=
+  { d : Fin n → ℝ // StrictMono d ∧ d 0 = 0 ∧ ∀ i, d i ∈ Ico 0 (0 + 1) }
 
-private lemma power_frac (i : Fin n) : n • (↑(fraction i) : UnitAddCircle) = 0 := by
-  have hn : (n : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne n
-  rw [← AddCircle.coe_nsmul, nsmul_eq_mul, fraction, mul_comm, div_mul_cancel₀ _ hn]
-  exact (AddCircle.coe_eq_zero_iff _).mpr ⟨i.val, by simp⟩
+private def average (d : Shape n) :=
+  (∑ j, d.val j) / (n : ℝ)
 
-private def poly (p : UnitAddCircle) : Ordered n :=
-  ⟨fun i ↦ p - ↑(center n) + ↑(fraction i), fun {i j} h ↦
-    fracInjective
-      ((AddCircle.coe_eq_coe_iff_of_mem_Ico (frac_mem i) (frac_mem j)).mp
+private def fromShape (s : UnitAddCircle) (d : Shape n) : Ordered n :=
+  ⟨fun j ↦ s - ↑(average d) + ↑(d.val j), fun {i j} h ↦
+    d.property.1.injective
+      ((AddCircle.coe_eq_coe_iff_of_mem_Ico (d.property.2.2 i) (d.property.2.2 j)).mp
         (add_left_cancel h))⟩
+
+private lemma shape_off (s : UnitAddCircle) (d : Shape n) :
+    offset (fromShape s d) 0 = d.val := by
+  funext j
+  apply (AddCircle.coe_eq_coe_iff_of_mem_Ico (memOff ..) (d.property.2.2 j)).mp
+  rw [offCast]; change s - ↑(average d) + ↑(d.val j) - (s - ↑(average d) + ↑(d.val 0)) = _
+  rw [d.property.2.1, AddCircle.coe_zero, add_zero]; abel
+
+private lemma idx_back (s : UnitAddCircle) (d : Shape n) : idx (fromShape s d) 0 = 1 := by
+  rw [idx, shape_off, Tuple.sort_eq_refl_iff_monotone.mpr d.property.1.monotone]; rfl
+
+private lemma avg_back (s : UnitAddCircle) (d : Shape n) :
+    avg (fromShape s d) 0 = average d := by rw [avg, shape_off]; rfl
+
+private lemma mean_back (s : UnitAddCircle) (d : Shape n) : mean (fromShape s d) 0 = s := by
+  rw [mean, avg_back]; change s - ↑(average d) + ↑(d.val 0) + ↑(average d) = s
+  rw [d.property.2.1, AddCircle.coe_zero, add_zero, sub_add_cancel]
+
+/-- The equally spaced angles `0, 1 / n, …, (n - 1) / n`, for `n ≠ 0`. -/
+private def regular : Shape n :=
+  ⟨fraction, frac_strict, by simp [fraction], frac_mem⟩
+
+private abbrev poly (p : UnitAddCircle) : Ordered n :=
+  fromShape p regular
 
 private lemma poly_range (p : UnitAddCircle) :
     range (v (poly (n := n) p)) = {t | n • t = n • (p - ↑(center n))} := by
   ext t; constructor
   · rintro ⟨i, rfl⟩; change n • (p - ↑(center n) + (↑(fraction i) : UnitAddCircle)) = _
-    rw [nsmul_add, power_frac, add_zero]
+    rw [nsmul_add, fraction, nsmul_coe_div, add_eq_left]
+    exact (AddCircle.coe_eq_zero_iff _).mpr ⟨i.val, by simp⟩
   · intro ht
-    have e : n • (t - (p - ↑(center n))) = 0 := by rw [nsmul_sub]; exact sub_eq_zero.mpr ht
-    obtain ⟨a, ha, h⟩ :=
-      (AddCircle.nsmul_eq_zero_iff (Nat.pos_of_ne_zero (NeZero.ne n))).mp e
-    refine ⟨⟨a, ha⟩, ?_⟩
-    change p - ↑(center n) + (↑((a : ℝ) / (n : ℝ)) : UnitAddCircle) = t
-    simp only [mul_one] at h; rw [h]; abel
+    obtain ⟨i, hi⟩ := frac_root (n := n) (t := t - (p - ↑(center n))) (by
+      rw [nsmul_sub]; exact sub_eq_zero.mpr ht)
+    exact ⟨i, eq_sub_iff_add_eq'.mp hi⟩
 
 private lemma poly_eq {p q : UnitAddCircle} (h : n • p = n • q) :
     unordered (poly (n := n) p) = unordered (poly q) := by
   apply Quotient.sound
   change range _ = range _; rw [poly_range, poly_range, nsmul_sub, nsmul_sub, h]
 
-private lemma off_poly (p : UnitAddCircle) (j : Fin n) : offset (poly p) 0 j = fraction j :=
-  by
-  apply (AddCircle.coe_eq_coe_iff_of_mem_Ico (memOff ..) (frac_mem j)).mp; rw [offCast]
-  change p - ↑(center n) + ↑(fraction j) - (p - ↑(center n) + ↑(fraction (0 : Fin n))) = _
-  simp [fraction]
-
-private lemma avg_poly (p : UnitAddCircle) : avg (poly (n := n) p) 0 = center n := by
-  unfold avg center; simp_rw [off_poly]
-
-private lemma mean_poly (p : UnitAddCircle) : mean (poly (n := n) p) 0 = p := by
-  rw [mean, avg_poly]; change p - ↑(center n) + ↑(fraction (0 : Fin n)) + ↑(center n) = p
-  simp [fraction]
-
 private lemma total_poly (p : UnitAddCircle) :
     total (unordered (poly (n := n) p)) = n • p := by
-  rw [total_unordered, ← power_mean _ 0, mean_poly]
+  rw [total_unordered, ← power_mean _ 0, mean_back]
 
 private def powMap (n : ℕ) : C(UnitAddCircle, UnitAddCircle) :=
   ⟨(n • ·), by fun_prop⟩
@@ -635,10 +648,9 @@ private lemma last_move (u : Ordered n) :
     change
       v u j + ↑((1 : unitInterval).val * (avg u j - center n)) =
         mean u 0 - ↑(center n) + ↑(fraction (idx u 0 j))
-    rw [show (1 : unitInterval).val = (1 : ℝ) from rfl, one_mul, AddCircle.coe_sub]
-    have h := mean_change u 0 j
-    change v u j + ↑(avg u j) = mean u 0 + ↑(fraction (idx u 0 j)) at h
-    rw [← add_sub_assoc, h]; abel
+    rw [show (1 : unitInterval).val = (1 : ℝ) from rfl, one_mul, AddCircle.coe_sub,
+      ← add_sub_assoc, show v u j + ↑(avg u j) = _ from mean_change u 0 j]
+    abel
   rw [e, perm_eq]
 
 /-- **Distinct points on a circle deform to a regular polygon without collisions.**
@@ -674,15 +686,7 @@ lemma deformation_over (t : unitInterval) (b : Base n) :
     rw [sweep_mk, total_unordered, total_unordered, ← power_mean _ 0, mean_move, power_mean]
 
 private lemma regular_avg (p : UnitAddCircle) (j : Fin n) : avg (poly p) j = center n := by
-  have eq : idx (poly p) 0 j = j :=
-    by
-    have hh : Monotone (offset (poly (n := n) p) 0) := fun a b h ↦ by
-      rw [off_poly, off_poly]
-      exact
-        div_le_div_of_nonneg_right (by exact_mod_cast h : (a.val : ℝ) ≤ b.val)
-          (by positivity)
-    simp [idx, Tuple.sort_eq_refl_iff_monotone.mpr hh]
-  rw [avg_change _ 0 j, avg_poly, off_poly, eq, fraction]; ring
+  rw [avg_change _ 0 j, avg_back, shape_off, idx_back]; exact sub_add_cancel _ _
 
 lemma deformation_fixes (t : unitInterval) (q : UnitAddCircle) :
     deformation (t, polygon (n := n) q) = polygon q := by
@@ -701,9 +705,6 @@ def sumEquiv : Base n ≃ₕ UnitAddCircle where
     rw [e]
 
 /-! ## Coordinates from an ordered list of angles -/
-
-abbrev Shape (n : ℕ) [NeZero n] :=
-  { d : Fin n → ℝ // StrictMono d ∧ d 0 = 0 ∧ ∀ i, d i ∈ Ico 0 (0 + 1) }
 
 private def shape (u : Ordered n) (i : Fin n) : Shape n :=
   ⟨offset u i ∘ (idx u i).symm, increasing u i, by
@@ -736,42 +737,16 @@ private abbrev shapeAt (z : Marked n) :=
 private lemma shape_marked (u : Ordered n) (i : Fin n) : shapeAt (marked u i) = shape u i :=
   atMark_eq shape shape_perm u i
 
-private lemma shapeAt_cont : Continuous (shapeAt (n := n)) := by
-  apply
-    family_cont (n := n) (s := {z : Base n × UnitAddCircle | z.2 ∈ points z.1}) (a :=
-      fun i u ↦ v u i) unorderedOpen
-      (fun i ↦ (continuous_apply i).comp continuous_subtype_val) (fun _ _ ↦ Iff.rfl) shapeAt
-  intro i; change Continuous (fun u ↦ shapeAt (marked u i)); simp only [shape_marked]
-  exact shapeCont i
-
-private def average (d : Shape n) :=
-  (∑ j, d.val j) / (n : ℝ)
-
-private def fromShape (s : UnitAddCircle) (d : Shape n) : Ordered n :=
-  ⟨fun j ↦ s - ↑(average d) + ↑(d.val j), fun {i j} h ↦
-    d.property.1.injective
-      ((AddCircle.coe_eq_coe_iff_of_mem_Ico (d.property.2.2 i) (d.property.2.2 j)).mp
-        (add_left_cancel h))⟩
-
-private lemma shape_off (s : UnitAddCircle) (d : Shape n) :
-    offset (fromShape s d) 0 = d.val := by
-  funext j
-  apply (AddCircle.coe_eq_coe_iff_of_mem_Ico (memOff ..) (d.property.2.2 j)).mp
-  rw [offCast]; change s - ↑(average d) + ↑(d.val j) - (s - ↑(average d) + ↑(d.val 0)) = _
-  rw [d.property.2.1, AddCircle.coe_zero, add_zero]; abel
+private lemma shapeAt_cont : Continuous (shapeAt (n := n)) :=
+  atMark_cont shape shape_perm shapeCont
 
 private lemma avg_shape (u : Ordered n) (i : Fin n) : average (shape u i) = avg u i := by
   unfold average avg; congr 1; exact Equiv.sum_comp (idx u i).symm (offset u i)
 
 private lemma shape_back (s : UnitAddCircle) (d : Shape n) : shape (fromShape s d) 0 = d :=
   by
-  apply Subtype.ext; change (offset _ 0) ∘ Tuple.sort (offset _ 0) = d.val
-  rw [shape_off, Tuple.sort_eq_refl_iff_monotone.mpr d.property.1.monotone]; rfl
-
-private lemma mean_back (s : UnitAddCircle) (d : Shape n) : mean (fromShape s d) 0 = s := by
-  change s - ↑(average d) + ↑(d.val 0) + ↑((∑ j, offset (fromShape s d) 0 j) / (n : ℝ)) = s
-  rw [shape_off, d.property.2.1, AddCircle.coe_zero, add_zero]
-  change s - ↑(average d) + ↑(average d) = _; abel
+  apply Subtype.ext; change offset _ 0 ∘ (idx _ 0).symm = d.val
+  rw [idx_back, shape_off]; rfl
 
 def coordinates : Marked n ≃ₜ UnitAddCircle × Shape n where
   toFun z := ((meanRoot z).val.2, shapeAt z)
@@ -854,33 +829,14 @@ lemma winding_apply (b : Base n) (g : FundamentalGroup (Base n) b) :
 private lemma shift_kernel (k : ZMod n) : n • ZMod.toAddCircle k = 0 := by
   rw [← map_nsmul, nsmul_eq_mul, ZMod.natCast_self, zero_mul, map_zero]
 
+private def shiftH (k : ZMod n) :
+    Function.Pullback (total (n := n)) (n • ·) ≃ₜ Function.Pullback (total (n := n)) (n • ·) :=
+  ((Homeomorph.refl _).prodCongr (.addRight (ZMod.toAddCircle k))).subtype fun z ↦ by
+    change _ ↔ total z.1 = n • (z.2 + ZMod.toAddCircle k); rw [nsmul_add, shift_kernel, add_zero]
+
 private def shiftRoot (k : ZMod n) (z : Function.Pullback (total (n := n)) (n • ·)) :
     Function.Pullback (total (n := n)) (n • ·) :=
-  ⟨(z.val.1, z.val.2 + ZMod.toAddCircle k), by
-    change total z.val.1 = n • (z.val.2 + ZMod.toAddCircle k)
-    rw [nsmul_add, shift_kernel, add_zero]
-    exact z.property⟩
-
-private def shiftH (k : ZMod n) :
-    Function.Pullback (total (n := n)) (n • ·) ≃ₜ Function.Pullback (total (n := n)) (n • ·) where
-  toFun := shiftRoot k
-  invFun := shiftRoot (-k)
-  left_inv
-    z :=
-    Subtype.ext
-      (Prod.ext rfl (by change _ + ZMod.toAddCircle k + ZMod.toAddCircle (-k) = _; simp))
-  right_inv
-    z :=
-    Subtype.ext
-      (Prod.ext rfl (by change _ + ZMod.toAddCircle (-k) + ZMod.toAddCircle k = _; simp))
-  continuous_toFun :=
-    ((continuous_fst.comp continuous_subtype_val).prodMk
-          ((continuous_snd.comp continuous_subtype_val).add continuous_const)).subtype_mk
-      _
-  continuous_invFun :=
-    ((continuous_fst.comp continuous_subtype_val).prodMk
-          ((continuous_snd.comp continuous_subtype_val).add continuous_const)).subtype_mk
-      _
+  ⟨(z.val.1, z.val.2 + ZMod.toAddCircle k), (shiftH k z).property⟩
 
 def advance (k : ZMod n) : deck (forget (n := n)) :=
   ⟨rootHomeomorph.trans ((shiftH k).trans rootHomeomorph.symm),
@@ -893,13 +849,18 @@ private lemma root_advance (k : ZMod n) (z : Marked n) :
     rootHomeomorph (advance k • z) = shiftRoot k (rootHomeomorph z) :=
   rootHomeomorph.apply_symm_apply _
 
+lemma advance_zero (z : Marked n) : advance (0 : ZMod n) • z = z := by
+  apply rootHomeomorph.injective; rw [root_advance]
+  exact
+    Subtype.ext (Prod.ext (by rfl) (by change _ + ZMod.toAddCircle (0 : ZMod n) = _; simp))
+
 private lemma shift_rank (u : Ordered n) (i j : Fin n) :
     advance ((idx u i j).val : ZMod n) • marked u i = marked u j := by
   apply rootHomeomorph.injective; rw [root_advance]; apply Subtype.ext
   refine Prod.ext ?_ ?_
   · rfl
   change (meanRoot (marked u i)).val.2 + ZMod.toAddCircle _ = (meanRoot (marked u j)).val.2
-  rw [root_marked, root_marked, mean_change u i j, ZMod.toAddCircle_natCast]
+  rw [root_marked, root_marked, mean_change u i j, ZMod.toAddCircle_natCast]; rfl
 
 private lemma advance_free (x : Marked n) {k l : ZMod n}
     (h : advance k • x = advance l • x) : k = l := by
@@ -931,7 +892,7 @@ private instance pathShape : PathConnectedSpace (Shape n) := by
       constructor; · positivity
       · have ht := (lerp_mem (t := ⟨b, hb, by linarith⟩) ⟨hx₀, hx₁⟩ ⟨hy₀, hy₁⟩).2
         unfold lerp at ht; dsimp at ht; rwa [show 1 - b = a by linarith] at ht
-  · exact ⟨_, (shape (poly (n := n) 0) 0).property⟩
+  · exact ⟨_, regular.property⟩
 
 instance pathMarked : PathConnectedSpace (Marked n) :=
   coordinates.symm.surjective.pathConnectedSpace coordinates.symm.continuous
@@ -977,11 +938,6 @@ def deckEquiv : Multiplicative (ZMod n) ≃* deck (forget (n := n)) := by
   obtain ⟨k, hk⟩ := advance_transitive (deck.proj_smul d x).symm
   exact ⟨Multiplicative.ofAdd k, covering.deck_eq_of_smul_eq hk⟩
 
-private lemma power_lift (z : UnitAddCircle) (r : ℝ) :
-    n • (z + (↑(r / n) : UnitAddCircle)) = n • z + ↑r := by
-  rw [nsmul_add, ← AddCircle.coe_nsmul, nsmul_eq_mul, mul_comm (n : ℝ),
-    div_mul_cancel₀ _ (by exact_mod_cast NeZero.ne n)]
-
 private lemma path_transport {b : Base n} (γ : Path b b) (x : forget ⁻¹' { b }) :
     (covering.monodromy (.mk γ) x).val =
       advance (((windingEquiv b (.of (.mk γ))).toAdd : ℤ) : ZMod n) • x.val := by
@@ -998,7 +954,7 @@ private lemma path_transport {b : Base n} (γ : Path b b) (x : forget ⁻¹' { b
     ⟨fun t ↦
       ⟨(γ t, z.val.2 + ↑((L t - L 0) / n)), by
         change total (γ t) = n • (z.val.2 + ((↑((L t - L 0) / n) : UnitAddCircle)))
-        rw [power_lift, show n • z.val.2 = total z.val.1 from z.property.symm, base,
+        rw [nsmul_add, nsmul_coe_div, show n • z.val.2 = total z.val.1 from z.property.symm, base,
           AddCircle.coe_sub, hl, hl, γ.source]; abel⟩,
       by
       apply Continuous.subtype_mk
@@ -1070,13 +1026,7 @@ theorem section_iff : (∃ s : C(Base n, Marked n), ∀ b, forget (s b) = b) ↔
       exact congrArg s γ.target
     rw [transport] at fixed
     have h1 : advance (1 : ZMod n) • x.val = x.val := by simpa [g] using fixed
-    have h0 : advance (0 : ZMod n) • x.val = x.val := by
-      apply rootHomeomorph.injective
-      rw [root_advance]
-      exact
-        Subtype.ext
-          (Prod.ext (by rfl) (by change _ + ZMod.toAddCircle (0 : ZMod n) = _; simp))
-    have e := advance_free x.val (h1.trans h0.symm)
+    have e := advance_free x.val (h1.trans (advance_zero x.val).symm)
     by_contra hn; have : Nontrivial (ZMod n) := ZMod.nontrivial_iff.mpr hn
     exact one_ne_zero e
   · rintro rfl
@@ -1091,98 +1041,67 @@ theorem section_iff : (∃ s : C(Base n, Marked n), ∀ b, forget (s b) = b) ↔
 
 /-! ## The open simplex of gaps -/
 
-private def boundary (d : Shape n) (k : ℕ) : ℝ :=
-  if h : k < n then d.val ⟨k, h⟩ else 1
+private def boundary (d : Shape n) : Fin (n + 1) → ℝ :=
+  Fin.snoc d.val 1
 
-private def entry (g : Fin n → ℝ) (k : ℕ) :=
-  if h : k < n then g ⟨k, h⟩ else 0
+private lemma lt_boundary (d : Shape n) {i : Fin n} {k : Fin (n + 1)} (h : i.castSucc < k) :
+    d.val i < boundary d k := by
+  induction k using Fin.lastCases with
+  | last => simpa [boundary] using (d.property.2.2 i).2
+  | cast j => simpa [boundary] using d.property.1 (Fin.castSucc_lt_castSucc_iff.mp h)
 
-private def partialSum (g : Fin n → ℝ) (k : ℕ) :=
-  ∑ i ∈ Finset.range k, entry g i
+private lemma prefix_gaps (d : Shape n) (k : Fin (n + 1)) :
+    Fin.partialSum (fun i ↦ boundary d i.succ - d.val i) k = boundary d k := by
+  induction k using Fin.induction with
+  | zero => rw [Fin.partialSum_zero, boundary, Fin.snoc_apply_zero, d.property.2.1]
+  | succ i ih => rw [Fin.partialSum_succ, ih]; simp [boundary]
 
 omit [NeZero n] in
-private lemma prefix_succ (g : Fin n → ℝ) (k : ℕ) :
-    partialSum g (k + 1) = partialSum g k + entry g k :=
-  Finset.sum_range_succ _ _
-
-omit [NeZero n] in
-private lemma prefix_n (g : ↥(simplexInterior (Fin n))) : partialSum g.val n = 1 := by
-  rw [partialSum, ← Fin.sum_univ_eq_sum_range]; simpa [entry] using g.property.2
+private lemma prefix_n (g : ↥(simplexInterior (Fin n))) :
+    Fin.partialSum g.val (Fin.last n) = 1 := by
+  simpa [Fin.partialSum, List.take_of_length_le, List.sum_ofFn] using g.property.2
 
 private def gaps (d : Shape n) : ↥(simplexInterior (Fin n)) :=
-  ⟨fun i ↦ boundary d (i.val + 1) - d.val i,
-    by
-    constructor
-    · intro i; apply sub_pos.mpr; unfold boundary; split
-      · exact d.property.1 (show i < ⟨i.val + 1, _⟩ by exact Nat.lt_succ_self _)
-      · simpa using (d.property.2.2 i).2
-    · have eq (i : Fin n) : d.val i = boundary d i.val := by simp [boundary]
-      simp_rw [eq]
-      rw [Fin.sum_univ_eq_sum_range (fun k ↦ boundary d (k + 1) - boundary d k),
-        Finset.sum_range_sub]
-      simp [boundary, Nat.pos_of_ne_zero (NeZero.ne n), d.property.2.1]⟩
+  ⟨fun i ↦ boundary d i.succ - d.val i,
+    fun i ↦ sub_pos.mpr (lt_boundary d i.castSucc_lt_succ), by
+    simpa [Fin.partialSum, List.take_of_length_le, List.sum_ofFn, boundary] using
+      prefix_gaps d (Fin.last n)⟩
 
 private def sums (g : ↥(simplexInterior (Fin n))) : Shape n := by
-  let a (i : Fin (n + 1)) := partialSum g.val i.val
-  have strict : StrictMono a :=
+  have strict : StrictMono (Fin.partialSum g.val) :=
     Fin.strictMono_iff_lt_succ.mpr fun i ↦ by
-      change partialSum g.val i.val < partialSum g.val (i.val + 1); rw [prefix_succ]
-      simp [entry, g.property.1]
-  refine ⟨fun i ↦ a i.castSucc, strict.comp Fin.strictMono_castSucc, ?_, fun i ↦ ?_⟩
-  · simp [a, partialSum]
-  · have z : a 0 = 0 := by simp [a, partialSum]
-    have top : a (Fin.last n) = 1 := prefix_n g
-    exact
-      ⟨z ▸ strict.monotone (Fin.zero_le i.castSucc), by
-        rw [zero_add, ← top]
-        exact strict (Fin.castSucc_lt_last i)⟩
+      rw [Fin.partialSum_succ]; exact lt_add_of_pos_right _ (g.property.1 i)
+  refine
+    ⟨fun i ↦ Fin.partialSum g.val i.castSucc, strict.comp Fin.strictMono_castSucc, by simp,
+      fun i ↦ ⟨?_, ?_⟩⟩
+  · exact (Fin.partialSum_zero g.val).ge.trans (strict.monotone (Fin.zero_le _))
+  · rw [zero_add, ← prefix_n g]; exact strict (Fin.castSucc_lt_last i)
 
-private lemma prefix_gaps (d : Shape n) {k : ℕ} (hk : k ≤ n) :
-    partialSum (gaps d).val k = boundary d k := by
-  induction k with
-  | zero => simp [partialSum, boundary, Nat.pos_of_ne_zero (NeZero.ne n), d.property.2.1]
-  | succ k ih =>
-    have h : k < n := hk; rw [prefix_succ, ih (Nat.le_of_lt h)]
-    simp only [entry, dite_eq_left h]
-    change boundary d k + (boundary d (k + 1) - d.val ⟨k, h⟩) = _
-    rw [show boundary d k = _ from dite_eq_left h]; abel
-
-private lemma boundary_sums (g : ↥(simplexInterior (Fin n))) {k : ℕ} (hk : k ≤ n) :
-    boundary (sums g) k = partialSum g.val k := by
-  unfold boundary; split
-  · rfl
-  · rename_i hn; rw [show k = n by omega, prefix_n]
+private lemma boundary_sums (g : ↥(simplexInterior (Fin n))) :
+    boundary (sums g) = Fin.partialSum g.val := by
+  rw [← Fin.snoc_init_self (Fin.partialSum g.val), prefix_n]; rfl
 
 private def gapChart : Shape n ≃ₜ ↥(simplexInterior (Fin n)) where
   toFun := gaps
   invFun := sums
-  left_inv
-    d :=
-    Subtype.ext
-      (funext fun i ↦ by
-        change partialSum (gaps d).val i.val = d.val i
-        rw [prefix_gaps d i.isLt.le]; simp [boundary])
-  right_inv
-    g :=
-    Subtype.ext
-      (funext fun i ↦ by
-        change boundary (sums g) (i.val + 1) - partialSum g.val i.val = g.val i
-        rw [boundary_sums g i.isLt, prefix_succ]; simp [entry])
+  left_inv d :=
+    Subtype.ext (funext fun i ↦ (prefix_gaps d i.castSucc).trans (Fin.snoc_castSucc ..))
+  right_inv g :=
+    Subtype.ext (funext fun i ↦ by
+      change boundary (sums g) i.succ - Fin.partialSum g.val i.castSucc = g.val i
+      rw [boundary_sums, Fin.partialSum_succ, add_sub_cancel_left])
   continuous_toFun := by
-    apply Continuous.subtype_mk; apply continuous_pi; intro i
-    change Continuous (fun d : Shape n ↦ boundary d (i.val + 1) - d.val i); unfold boundary
-    split
-    · exact
-        ((continuous_apply _).comp continuous_subtype_val).sub
-          ((continuous_apply _).comp continuous_subtype_val)
-    · exact continuous_const.sub ((continuous_apply _).comp continuous_subtype_val)
+    have h : Continuous (boundary (n := n)) :=
+      continuous_subtype_val.finSnoc (A := fun _ ↦ ℝ) continuous_const
+    exact Continuous.subtype_mk (continuous_pi fun i ↦
+      ((continuous_apply i.succ).comp h).sub ((continuous_apply i).comp continuous_subtype_val)) _
   continuous_invFun := by
-    apply Continuous.subtype_mk; apply continuous_pi; intro i
-    change Continuous fun g : ↥(simplexInterior (Fin n)) ↦ partialSum g.val i.val
-    apply continuous_finsetSum
-    intro j _; unfold entry; split
-    · exact (continuous_apply _).comp continuous_subtype_val
-    · exact continuous_const
+    refine Continuous.subtype_mk (continuous_pi fun i ↦ ?_) _
+    induction i.castSucc using Fin.induction with
+    | zero => simpa only [Fin.partialSum_zero] using continuous_const
+    | succ i ih =>
+      simp only [Fin.partialSum_succ]
+      exact ih.add ((continuous_apply i).comp continuous_subtype_val)
 
 /-- **A marked circle configuration is a circular mean and a positive gap vector.**
 
@@ -1233,16 +1152,17 @@ def gapLength (z : Marked n) (k : ZMod n) :=
   (gapCoordinates z).2.val (slot k)
 
 private lemma boundary_next (d : Shape n) (k : ZMod n) :
-    (↑(boundary d (k.val + 1)) : UnitAddCircle) = ↑(d.val (slot (k + 1))) := by
+    (↑(boundary d (slot k).succ) : UnitAddCircle) = ↑(d.val (slot (k + 1))) := by
   have eq : k + 1 = ((k.val + 1 : ℕ) : ZMod n) := by simp
   by_cases h : k.val + 1 < n
   · have hv : (k + 1).val = k.val + 1 := eq ▸ ZMod.val_natCast_of_lt h
-    rw [boundary, dite_eq_left h,
-      show (⟨k.val + 1, h⟩ : Fin n) = slot (k + 1) from Fin.ext hv.symm]
+    rw [boundary, show (slot k).succ = (slot (k + 1)).castSucc from Fin.ext hv.symm,
+      Fin.snoc_castSucc]
   · have hn : k.val + 1 = n := by have := k.val_lt; omega
     have hz : k + 1 = 0 := by rw [eq, hn, ZMod.natCast_self]
-    rw [boundary, dite_eq_right h, hz, show slot (0 : ZMod n) = 0 from Fin.ext (by simp),
-      d.property.2.1, AddCircle.coe_period, AddCircle.coe_zero]
+    rw [boundary, show (slot k).succ = Fin.last n from Fin.ext hn, Fin.snoc_last, hz,
+      show slot (0 : ZMod n) = 0 from Fin.ext (by simp), d.property.2.1, AddCircle.coe_period,
+      AddCircle.coe_zero]
 
 private lemma advance_add (k l : ZMod n) (z : Marked n) :
     advance k • (advance l • z) = advance (k + l) • z := by
@@ -1253,7 +1173,7 @@ private lemma gap_cast (z : Marked n) (k : ZMod n) :
     (↑(gapLength z k) : UnitAddCircle) =
       (advance (k + 1) • z).val.2 - (advance k • z).val.2 := by
   let d := (coordinates z).2
-  change (↑(boundary d (k.val + 1) - d.val (slot k)) : UnitAddCircle) = _
+  change (↑(boundary d (slot k).succ - d.val (slot k)) : UnitAddCircle) = _
   rw [AddCircle.coe_sub, boundary_next, advance_mark, advance_mark]
   change _ = z.val.2 + ↑(d.val (slot (k + 1))) - (z.val.2 + ↑(d.val (slot k))); abel
 
@@ -1290,9 +1210,7 @@ lemma polygon_points {q : UnitAddCircle} (x : UnitAddCircle) :
   by
   obtain ⟨p, rfl⟩ := (powOpen n).surjective q; change x ∈ points (polygon (n • p)) ↔ _
   rw [polygon_pow, points_unordered, poly_range]; change n • x = n • (p - ↑(center n)) ↔ _
-  rw [nsmul_sub, ← AddCircle.coe_nsmul, nsmul_eq_mul, center, mul_comm (n : ℝ),
-    div_mul_cancel₀ _ (by exact_mod_cast NeZero.ne n)]
-  rfl
+  rw [nsmul_sub, center, nsmul_coe_div]; rfl
 
 lemma gapLength_apply (z : Marked n) (k : ZMod n) :
     gapLength z k = (gapCoordinates z).2.val ⟨k.val, k.val_lt⟩ := by rfl
@@ -1309,11 +1227,6 @@ lemma degree (b : Base n) : Nat.card (forget ⁻¹' { b }) = n := by
 
 lemma mark_eq_iff (k l : ZMod n) (z : Marked n) : advance k • z = advance l • z ↔ k = l :=
   ⟨advance_free z, fun h ↦ h ▸ rfl⟩
-
-lemma advance_zero (z : Marked n) : advance (0 : ZMod n) • z = z := by
-  apply rootHomeomorph.injective; rw [root_advance]
-  exact
-    Subtype.ext (Prod.ext (by rfl) (by change _ + ZMod.toAddCircle (0 : ZMod n) = _; simp))
 
 theorem successor_point (z : Marked n) :
     (advance (1 : ZMod n) • z).val.2 = z.val.2 + (gapLength z 0 : UnitAddCircle) := by
