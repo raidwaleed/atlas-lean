@@ -17,15 +17,16 @@ public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.Order.Filter.Extr
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.FDeriv.Prod
+import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
 import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 import Mathlib.MeasureTheory.Integral.IntegrableOn
 import Mathlib.Topology.Algebra.Order.LiminfLimsup
@@ -115,14 +116,6 @@ private theorem hasDerivAt_comp_snd_snd {H : ℝ × (Fin n → ℝ) × ℝ → �
     HasDerivAt (fun e => H (z, x, e)) (fderiv ℝ H (z, x, ε) (0, 0, 1)) ε :=
   (hH _).hasFDerivAt.comp_hasDerivAt ε
     ((hasDerivAt_const ε z).prodMk ((hasDerivAt_const ε x).prodMk (hasDerivAt_id ε)))
-
--- The mean value theorem between two points in either order, for a real function with a derivative
--- at every point of the closed interval between them.
-private theorem exists_mul_eq_sub {f f' : ℝ → ℝ} {a b : ℝ}
-    (hf : ∀ c ∈ uIcc a b, HasDerivAt f (f' c) c) : ∃ c ∈ uIcc a b, f' c * (b - a) = f b - f a := by
-  obtain ⟨c, hc, h⟩ := domain_mvt (fun c hc => (hf c hc).hasFDerivAt.hasFDerivWithinAt)
-    (convex_uIcc a b) left_mem_uIcc right_mem_uIcc
-  exact ⟨c, segment_subset_uIcc a b hc, by simpa [mul_comm] using h.symm⟩
 
 namespace WorkerModel
 
@@ -248,123 +241,64 @@ theorem hasDerivAt_supply {x : Fin n → ℝ} {ε₀ : ℝ} (hx : x ∈ W.X) (h�
       (deriv (fun e => deriv (fun z => W.U z x e) (W.supply x ε₀)) ε₀ /
         (deriv (deriv W.P) (W.supply x ε₀) -
           deriv (fun z => deriv (fun z' => W.U z' x ε₀) z) (W.supply x ε₀))) ε₀ := by
-  set f := W.supply x with hf
-  set s₀ := f ε₀ with hs₀def
+  set f := W.supply x
+  set s₀ := f ε₀
   have hE : W.E ∈ 𝓝 ε₀ := mem_interior_iff_mem_nhds.1 hε₀
   have hε₀E : ε₀ ∈ W.E := interior_subset hε₀
   have hŨ : Differentiable ℝ fun q : ℝ × (Fin n → ℝ) × ℝ => W.U q.1 q.2.1 q.2.2 :=
     W.contDiff_U.differentiable (by norm_num)
-  set G : ℝ × (Fin n → ℝ) × ℝ → ℝ :=
-    fun q => fderiv ℝ (fun q : ℝ × (Fin n → ℝ) × ℝ => W.U q.1 q.2.1 q.2.2) q (1, 0) with hGdef
+  let G : ℝ × (Fin n → ℝ) × ℝ → ℝ :=
+    fun q => fderiv ℝ (fun q : ℝ × (Fin n → ℝ) × ℝ => W.U q.1 q.2.1 q.2.2) q (1, 0)
   have hG : ContDiff ℝ 1 G :=
     (W.contDiff_U.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
   have hGd : Differentiable ℝ G := hG.differentiable (by norm_num)
   have hUz : ∀ z e, deriv (fun z => W.U z x e) z = G (z, x, e) := fun z e =>
     (hasDerivAt_comp_fst hŨ z x e).deriv
-  have hUz₁ : ∀ e, (fun z => deriv (fun z' => W.U z' x e) z) = fun z => G (z, x, e) :=
-    fun e => funext fun z => hUz z e
-  have hUz₂ : ∀ z, (fun e => deriv (fun z' => W.U z' x e) z) = fun e => G (z, x, e) :=
-    fun z => funext fun e => hUz z e
-  set Gz : ℝ → ℝ → ℝ := fun z e => fderiv ℝ G (z, x, e) (1, 0) with hGzdef
-  set Ge : ℝ → ℝ → ℝ := fun z e => fderiv ℝ G (z, x, e) (0, 0, 1) with hGedef
-  have hcGz : Continuous fun q : ℝ × (Fin n → ℝ) × ℝ => fderiv ℝ G q (1, 0) :=
-    (hG.continuous_fderiv (by norm_num)).clm_apply continuous_const
-  have hcGe : Continuous fun q : ℝ × (Fin n → ℝ) × ℝ => fderiv ℝ G q (0, 0, 1) :=
-    (hG.continuous_fderiv (by norm_num)).clm_apply continuous_const
-  rw [hUz₂ s₀, (hasDerivAt_comp_snd_snd hGd s₀ x ε₀).deriv, hUz₁ ε₀,
-    (hasDerivAt_comp_fst hGd s₀ x ε₀).deriv]
-  rw [hUz₁ ε₀, (hasDerivAt_comp_fst hGd s₀ x ε₀).deriv] at hD
-  change deriv (deriv W.P) s₀ - Gz s₀ ε₀ ≠ 0 at hD
-  change HasDerivAt f (Ge s₀ ε₀ / (deriv (deriv W.P) s₀ - Gz s₀ ε₀)) ε₀
-  -- the price function near the optimum
-  have hs₀ : s₀ ∈ interior W.Z := W.supply_mem_interior hx hε₀E
-  have hP1 : ContDiffOn ℝ 1 (deriv W.P) (interior W.Z) :=
-    (W.contDiffOn_P.mono interior_subset).deriv_of_isOpen isOpen_interior (by norm_num)
-  have hP2 : ContinuousOn (deriv (deriv W.P)) (interior W.Z) :=
-    hP1.continuousOn_deriv_of_isOpen isOpen_interior le_rfl
-  have hP1d : ∀ c ∈ interior W.Z, HasDerivAt (deriv W.P) (deriv (deriv W.P) c) c := fun c hc =>
-    ((hP1.differentiableOn (by norm_num) c hc).differentiableAt
-      (isOpen_interior.mem_nhds hc)).hasDerivAt
-  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.1 isOpen_interior s₀ hs₀
+  simp only [hUz, (hasDerivAt_comp_fst hGd s₀ x ε₀).deriv,
+    (hasDerivAt_comp_snd_snd hGd s₀ x ε₀).deriv] at hD ⊢
+  have hs₀ : W.Z ∈ 𝓝 s₀ := mem_interior_iff_mem_nhds.1 (W.supply_mem_interior hx hε₀E)
   -- the supply function is continuous at `ε₀`
   have hfc : ContinuousAt f ε₀ := by
     have h := (W.continuousOn_supply (x, ε₀) ⟨hx, hε₀E⟩).comp
       (continuous_const.prodMk continuous_id).continuousWithinAt
       (fun e (he : e ∈ W.E) => (⟨hx, he⟩ : (x, e) ∈ W.X ×ˢ W.E))
     exact h.continuousAt hE
-  -- the first-order condition along `ε`
-  have hfoc : ∀ e ∈ W.E, deriv W.P (f e) = G (f e, x, e) := fun e he => by
-    have := W.deriv_sub_deriv_supply hx he
-    rw [hUz] at this
-    linarith
-  -- the two mean value theorems
-  have hkey : ∀ᶠ e in 𝓝[≠] ε₀, ∃ c ∈ uIcc s₀ (f e), ∃ d ∈ uIcc ε₀ e,
-      (deriv (deriv W.P) c - Gz c e) * (f e - s₀) = Ge s₀ d * (e - ε₀) := by
-    have h1 : ∀ᶠ e in 𝓝[≠] ε₀, e ∈ W.E ∧ f e ∈ Metric.ball s₀ r :=
-      Filter.Eventually.and (nhdsWithin_le_nhds hE)
-        (nhdsWithin_le_nhds (hfc (Metric.ball_mem_nhds s₀ hr)))
-    refine h1.mono fun e ⟨heE, hfe⟩ => ?_
-    have hseg : uIcc s₀ (f e) ⊆ interior W.Z :=
-      ((convex_ball s₀ r).ordConnected.uIcc_subset (Metric.mem_ball_self hr) hfe).trans hball
-    obtain ⟨c, hc, hceq⟩ := exists_mul_eq_sub (f := fun z => deriv W.P z - G (z, x, e))
-      (f' := fun z => deriv (deriv W.P) z - Gz z e)
-      (fun c hc => (hP1d c (hseg hc)).sub (hasDerivAt_comp_fst hGd c x e))
-    obtain ⟨d, hd, hdeq⟩ := exists_mul_eq_sub (f := fun e' => G (s₀, x, e'))
-      (f' := fun e' => Ge s₀ e')
-      (fun d _ => hasDerivAt_comp_snd_snd hGd s₀ x d)
-    refine ⟨c, hc, d, hd, ?_⟩
-    have h₁ := hfoc e heE
-    have h₂ := hfoc ε₀ hε₀E
-    rw [hceq, hdeq]
-    rw [← hs₀def] at h₂
-    linarith
-  -- choose the intermediate points
-  let ξ : ℝ → ℝ := fun e => Classical.epsilon fun c => c ∈ uIcc s₀ (f e) ∧ ∃ d ∈ uIcc ε₀ e,
-      (deriv (deriv W.P) c - Gz c e) * (f e - s₀) = Ge s₀ d * (e - ε₀)
-  let η : ℝ → ℝ := fun e => Classical.epsilon fun d => d ∈ uIcc ε₀ e ∧
-      (deriv (deriv W.P) (ξ e) - Gz (ξ e) e) * (f e - s₀) = Ge s₀ d * (e - ε₀)
-  have hξη : ∀ᶠ e in 𝓝[≠] ε₀, ξ e ∈ uIcc s₀ (f e) ∧ η e ∈ uIcc ε₀ e ∧
-      (deriv (deriv W.P) (ξ e) - Gz (ξ e) e) * (f e - s₀) = Ge s₀ (η e) * (e - ε₀) :=
-    hkey.mono fun e he => by
-      have hξ := Classical.epsilon_spec he
-      have hη := Classical.epsilon_spec hξ.2
-      exact ⟨hξ.1, hη.1, hη.2⟩
-  -- limits of the intermediate points
-  have hfl : Tendsto f (𝓝[≠] ε₀) (𝓝 s₀) := hfc.tendsto.mono_left nhdsWithin_le_nhds
-  have hid : Tendsto (fun e : ℝ => e) (𝓝[≠] ε₀) (𝓝 ε₀) := tendsto_nhdsWithin_of_tendsto_nhds
-    tendsto_id
-  have hξl : Tendsto ξ (𝓝[≠] ε₀) (𝓝 s₀) := by
-    have hd : Tendsto (fun e => |f e - s₀|) (𝓝[≠] ε₀) (𝓝 0) := by
-      simpa using (hfl.sub_const s₀).abs
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (g := fun e => s₀ - |f e - s₀|)
-      (h := fun e => s₀ + |f e - s₀|) (by simpa using tendsto_const_nhds.sub hd)
-      (by simpa using tendsto_const_nhds.add hd) ?_ ?_ <;>
-    · refine hξη.mono fun e he => ?_
-      have := abs_le.1 ((abs_sub_left_of_mem_uIcc he.1).trans le_rfl)
-      linarith [this.1, this.2]
-  have hηl : Tendsto η (𝓝[≠] ε₀) (𝓝 ε₀) := by
-    have hd : Tendsto (fun e => |e - ε₀|) (𝓝[≠] ε₀) (𝓝 0) := by
-      simpa using (hid.sub_const ε₀).abs
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (g := fun e => ε₀ - |e - ε₀|)
-      (h := fun e => ε₀ + |e - ε₀|) (by simpa using tendsto_const_nhds.sub hd)
-      (by simpa using tendsto_const_nhds.add hd) ?_ ?_ <;>
-    · refine hξη.mono fun e he => ?_
-      have := abs_le.1 ((abs_sub_left_of_mem_uIcc he.2.1).trans le_rfl)
-      linarith [this.1, this.2]
-  -- limits of the two factors
-  have hA : Tendsto (fun e => deriv (deriv W.P) (ξ e) - Gz (ξ e) e) (𝓝[≠] ε₀)
-      (𝓝 (deriv (deriv W.P) s₀ - Gz s₀ ε₀)) := by
-    refine ((hP2.continuousAt (isOpen_interior.mem_nhds hs₀)).tendsto.comp hξl).sub ?_
-    exact (hcGz.tendsto (s₀, x, ε₀)).comp (hξl.prodMk_nhds (tendsto_const_nhds.prodMk_nhds hid))
-  have hB : Tendsto (fun e => Ge s₀ (η e)) (𝓝[≠] ε₀) (𝓝 (Ge s₀ ε₀)) :=
-    (hcGe.tendsto (s₀, x, ε₀)).comp (tendsto_const_nhds.prodMk_nhds
-      (tendsto_const_nhds.prodMk_nhds hηl))
-  rw [hasDerivAt_iff_tendsto_slope]
-  refine (hB.div hA hD).congr' ?_
-  filter_upwards [hξη, hA.eventually_ne hD, self_mem_nhdsWithin] with e he hAe hne
-  rw [slope_def_field, ← hs₀def, Pi.div_apply, eq_div_iff (sub_ne_zero.2 hne),
-    div_mul_eq_mul_div, div_eq_iff hAe]
-  linarith [he.2.2]
+  -- The first-order condition is `H (e, f e) = 0`.
+  let H : ℝ × ℝ → ℝ := fun q => deriv W.P q.2 - G (q.2, x, q.1)
+  have hfoc : ∀ e ∈ W.E, H (e, f e) = 0 := fun e he => by
+    simpa only [hUz] using W.deriv_sub_deriv_supply hx he
+  have hP : ContDiffAt ℝ 1 (deriv W.P) s₀ :=
+    (W.contDiffOn_P.contDiffAt hs₀).derivWithin (by norm_num)
+  let H' := fderiv ℝ H (ε₀, s₀)
+  have hH : HasStrictFDerivAt H H' (ε₀, s₀) := by
+    have h : ContDiffAt ℝ 1 H (ε₀, s₀) :=
+      (hP.comp (ε₀, s₀) (f := Prod.snd) contDiffAt_snd).sub
+        (hG.comp (contDiff_snd.prodMk (contDiff_const.prodMk contDiff_fst))).contDiffAt
+    exact h.hasStrictFDerivAt_fderiv one_ne_zero
+  -- Restrict the derivative to the two coordinate lines.
+  have hsnd : H' (0, 1) = deriv (deriv W.P) s₀ - fderiv ℝ G (s₀, x, ε₀) (1, 0) := by
+    have hz := hH.hasFDerivAt.comp_hasDerivAt s₀
+      ((hasDerivAt_const s₀ ε₀).prodMk (hasDerivAt_id s₀))
+    exact hz.unique (hP.differentiableAt_one.hasDerivAt.sub (hasDerivAt_comp_fst hGd s₀ x ε₀))
+  have hfst : H' (1, 0) = -fderiv ℝ G (s₀, x, ε₀) (0, 0, 1) := by
+    have he := hH.hasFDerivAt.comp_hasDerivAt ε₀
+      ((hasDerivAt_id ε₀).prodMk (hasDerivAt_const ε₀ s₀))
+    exact he.unique ((hasDerivAt_comp_snd_snd hGd s₀ x ε₀).const_sub (deriv W.P s₀))
+  -- The partial derivative in `z` acts by multiplication by the nonzero denominator.
+  let A := ContinuousLinearEquiv.unitsEquivAut ℝ (Units.mk0 _ hD)
+  have hA : (A : ℝ →L[ℝ] ℝ) = H' ∘L .inr ℝ ℝ ℝ := by
+    ext
+    simp [A, hsnd]
+  have hinv : (H' ∘L .inr ℝ ℝ ℝ).IsInvertible := ⟨A, hA⟩
+  -- Continuity keeps the supply on the local branch through `(ε₀, s₀)`.
+  have hfψ : f =ᶠ[𝓝 ε₀] hH.implicitFunctionOfProdDomain hinv := by
+    filter_upwards [(continuousAt_id.prodMk hfc).eventually
+      (hH.eventually_apply_eq_iff_implicitFunctionOfProdDomain hinv), hE] with e he heE
+    exact (he.mp ((hfoc e heE).trans (hfoc ε₀ hε₀E).symm)).symm
+  have hψ := (hH.hasStrictFDerivAt_implicitFunctionOfProdDomain hinv).hasFDerivAt.hasDerivAt
+  refine (hψ.congr_of_eventuallyEq hfψ).congr_deriv ?_
+  rw [← hA, ContinuousLinearMap.inverse_equiv]
+  simp [A, hfst, div_eq_mul_inv]
 
 -- Where the denominator is nonzero, it is negative and the derivative is positive.
 theorem pos_deriv_supply {x : Fin n → ℝ} {ε₀ : ℝ} (hx : x ∈ W.X) (hε₀ : ε₀ ∈ interior W.E)
