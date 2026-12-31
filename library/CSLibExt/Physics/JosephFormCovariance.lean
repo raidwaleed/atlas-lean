@@ -49,15 +49,11 @@ private theorem linear_covariance
     (A : Matrix m n ℝ) (B : Matrix q p ℝ) (i : m) (j : q) :
     cov[fun ω => ∑ a, A i a * X ω a, fun ω => ∑ b, B j b * Y ω b; μ] =
       (A * (Matrix.of fun a b => cov[fun ω => X ω a, fun ω => Y ω b; μ]) * Bᵀ) i j := by
-  rw [covariance_fun_sum_fun_sum (fun a => (hX a).const_mul _) (fun b => (hY b).const_mul _)]
+  rw [covariance_fun_sum_fun_sum (fun a => (hX a).const_mul _) (fun b => (hY b).const_mul _),
+    Finset.sum_comm]
   simp only [covariance_const_mul_left, covariance_const_mul_right, Matrix.mul_apply,
     Matrix.transpose_apply, Matrix.of_apply, Finset.sum_mul]
-  rw [Finset.sum_comm]
-  congr 1
-  funext b
-  congr 1
-  funext a
-  ring
+  exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun a _ => by ring
 private theorem error_identity {n p : Type*} [Fintype n] [DecidableEq n]
     [Fintype p] [DecidableEq p] (H : Matrix p n ℝ) (K : Matrix n p ℝ)
     (x xPrior : EuclideanSpace ℝ n) (v : EuclideanSpace ℝ p) :
@@ -84,20 +80,13 @@ private theorem complete_square {n p : Type*} [Fintype n] [DecidableEq n]
     ∀ K : Matrix n p ℝ,
       (1 - K * H) * P * (1 - K * H)ᵀ + K * R * Kᵀ =
         (1 - L * H) * P + (K - L) * S * (K - L)ᵀ := by
-  dsimp only
-  let S := H * P * Hᵀ + R
-  let L := P * Hᵀ * S⁻¹
+  intro S L K
   have hS : Sᵀ = S := by simp [S, Matrix.transpose_mul, hP.eq, hR.eq, Matrix.mul_assoc]
-  have hLS : L * S = P * Hᵀ := by
-    dsimp [L]
-    rw [Matrix.mul_assoc, nonsing_inv_mul S hinv, Matrix.mul_one]
+  have hLS : L * S = P * Hᵀ := nonsing_inv_mul_cancel_right _ _ hinv
   have hSL : S * Lᵀ = H * P := by
-    have ht := congrArg Matrix.transpose hLS
-    simpa [Matrix.transpose_mul, hS, hP.eq] using ht
-  intro K
+    simpa [Matrix.transpose_mul, hS, hP.eq] using congrArg Matrix.transpose hLS
   rw [joseph_expansion]
-  change P - K * (H * P) - (P * Hᵀ) * Kᵀ + K * S * Kᵀ =
-    (1 - L * H) * P + (K - L) * S * (K - L)ᵀ
+  change P - K * (H * P) - (P * Hᵀ) * Kᵀ + K * S * Kᵀ = _
   simp only [Matrix.transpose_sub, Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul]
   rw [Matrix.mul_assoc K S Lᵀ, Matrix.mul_assoc L S Lᵀ, hSL, hLS]
   simp only [Matrix.mul_assoc]
@@ -162,59 +151,38 @@ public theorem josephFormCovariance
   constructor
   · intro K
     have he (ω : Ω) := error_identity H K (x ω) (xPrior ω) (v ω)
-    have hA (A : Matrix n n ℝ) (i : n) :
-        MemLp (fun ω => toEuclideanLin A (x ω - xPrior ω) i) 2 μ := by
-      simpa only [toEuclideanLin, toLpLin_apply, Matrix.mulVec, dotProduct] using
-        memLp_finsetSum Finset.univ (fun a _ => (hPrior₂ a).const_mul (A i a))
-    have hB (B : Matrix n p ℝ) (i : n) :
-        MemLp (fun ω => toEuclideanLin B (v ω) i) 2 μ := by
-      simpa only [toEuclideanLin, toLpLin_apply, Matrix.mulVec, dotProduct] using
-        memLp_finsetSum Finset.univ (fun a _ => (hNoise₂ a).const_mul (B i a))
-    have hc (A : Matrix n n ℝ) (B : Matrix n p ℝ) (i j : n) :
-        cov[fun ω => toEuclideanLin A (x ω - xPrior ω) i,
-          fun ω => toEuclideanLin B (v ω) j; μ] = 0 := by
-      have h := linear_covariance μ (fun ω i => (x ω - xPrior ω) i)
-        (fun ω i => v ω i) hPrior₂ hNoise₂ A B i j
-      have hz : (Matrix.of fun a b =>
-          cov[fun ω => (x ω - xPrior ω) a, fun ω => v ω b; μ]) = (0 : Matrix n p ℝ) := by
-        ext a b
-        exact hUncorrelated a b
-      rw [hz, Matrix.mul_zero, Matrix.zero_mul] at h
-      simpa only [toEuclideanLin, toLpLin_apply, Matrix.mulVec, dotProduct,
-        Matrix.zero_apply] using h
+    -- The coordinates of the two parts of the posterior error are square-integrable.
+    have hX (i : n) := memLp_finsetSum (μ := μ) Finset.univ
+      fun a _ => (hPrior₂ a).const_mul ((1 - K * H : Matrix n n ℝ) i a)
+    have hY (i : n) := memLp_finsetSum (μ := μ) Finset.univ
+      fun a _ => (hNoise₂ a).const_mul (K i a)
+    have hc (i j : n) := linear_covariance μ _ _ hPrior₂ hNoise₂ (1 - K * H) K i j
+    simp only [hUncorrelated, show (Matrix.of fun _ _ => 0 : Matrix n p ℝ) = 0 from rfl,
+      Matrix.mul_zero, Matrix.zero_mul, Matrix.zero_apply] at hc
     have hpsd : ((1 - K * H) * P * (1 - K * H)ᵀ + K * R * Kᵀ).PosSemidef := by
       simpa only [conjTranspose_eq_transpose_of_trivial] using
         (hP.mul_mul_conjTranspose_same (1 - K * H)).add
           (hR.mul_mul_conjTranspose_same K)
     refine ⟨he, ?_, hpsd.isHermitian.isSymm, hpsd⟩
     ext i j
-    simp only [Matrix.of_apply]
-    simp_rw [he]
-    change cov[fun ω => toEuclideanLin (1 - K * H) (x ω - xPrior ω) i - toEuclideanLin K (v ω) i,
-      fun ω => toEuclideanLin (1 - K * H) (x ω - xPrior ω) j - toEuclideanLin K (v ω) j; μ] = _
-    rw [covariance_fun_sub_fun_sub (hA _ i) (hB _ i) (hA _ j) (hB _ j),
-      hc, covariance_comm (fun ω => toEuclideanLin K (v ω) i), hc]
-    have hAA := linear_covariance μ (fun ω i => (x ω - xPrior ω) i)
-      (fun ω i => (x ω - xPrior ω) i) hPrior₂ hPrior₂ (1 - K * H) (1 - K * H) i j
-    have hBB := linear_covariance μ (fun ω i => v ω i)
-      (fun ω i => v ω i) hNoise₂ hNoise₂ K K i j
-    simp only [hPriorCov] at hAA
-    simp only [hNoiseCov] at hBB
-    change _ = (((1 - K * H) * P * (1 - K * H)ᵀ) : Matrix n n ℝ) i j at hAA
-    change _ = ((K * R * Kᵀ) : Matrix n n ℝ) i j at hBB
-    simpa only [toEuclideanLin, toLpLin_apply, Matrix.mulVec, dotProduct,
-      sub_zero, Matrix.add_apply] using congrArg₂ (· + ·) hAA hBB
+    simp_rw [Matrix.of_apply, he]
+    change cov[fun ω => ∑ a, (1 - K * H : Matrix n n ℝ) i a * (x ω - xPrior ω) a -
+        ∑ a, K i a * v ω a,
+      fun ω => ∑ a, (1 - K * H : Matrix n n ℝ) j a * (x ω - xPrior ω) a -
+        ∑ a, K j a * v ω a; μ] = _
+    rw [covariance_fun_sub_fun_sub (hX i) (hY i) (hX j) (hY j), hc,
+      covariance_comm (fun ω => ∑ a, K i a * v ω a), hc,
+      linear_covariance μ _ _ hPrior₂ hPrior₂, linear_covariance μ _ _ hNoise₂ hNoise₂]
+    simp only [hPriorCov, hNoiseCov, sub_zero, Matrix.add_apply]
+    rfl
   · intro hinv
     let L := gain H R (⟨0, P⟩ : Belief n)
-    have hs := complete_square P R H hP.isHermitian.isSymm hR.isHermitian.isSymm hinv
-    change ∀ K, _ = (1 - L * H) * P + (K - L) * (H * P * Hᵀ + R) * (K - L)ᵀ at hs
+    have hs : ∀ K, _ = (1 - L * H) * P + (K - L) * (H * P * Hᵀ + R) * (K - L)ᵀ :=
+      complete_square P R H hP.isHermitian.isSymm hR.isHermitian.isSymm hinv
     open scoped Matrix.Norms.Elementwise in
     have hderiv : HasFDerivAt (𝕜 := ℝ)
         (fun K : Matrix n p ℝ => (1 - K * H) * P * (1 - K * H)ᵀ + K * R * Kᵀ) 0 L := by
-      rw [show (fun K : Matrix n p ℝ =>
-          (1 - K * H) * P * (1 - K * H)ᵀ + K * R * Kᵀ) =
-          (fun K => (1 - L * H) * P + (K - L) * (H * P * Hᵀ + R) * (K - L)ᵀ)
-          from funext hs]
+      rw [funext hs]
       let B := (mulLinearMap (l := n) (m := p) (n := n) (A := ℝ) ℝ).toContinuousBilinearMap
       have h := hasFDerivAt_sub_const (𝕜 := ℝ) (x := L) L
       have hf := (mulRightLinearMap n ℝ
