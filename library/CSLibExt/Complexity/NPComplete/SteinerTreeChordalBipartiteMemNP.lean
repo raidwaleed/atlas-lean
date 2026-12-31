@@ -10,17 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SteinerTreeChordalBipartiteDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.ChocoBananaMemNP
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Complexity.NPComplete.SteinerTreeMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Data.List.ProdSigma
@@ -32,8 +25,9 @@ For every three-edge walk `a b c d` whose ends are not adjacent, keep only edges
 vertices that can lie on a chordless return path: among the neighbours of `b` only `a` is
 allowed, and among the neighbours of `c` only `d`. In a bipartite graph a shortest remaining
 return path would close a chordless cycle of length at least six. Conversely any such cycle
-supplies a return path. We certify disconnection by cuts, using only edge endpoints, not a
-list of all vertices up to the binary vertex count.
+supplies a return path. We certify disconnection by cuts and terminal connectivity by a table
+of decreasing ranks on pairs of vertices in the selected subgraph. For a yes-instance, edge
+endpoints and terminals suffice for both constructions, even with a binary vertex count.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.SteinerTreeChordalBipartite
@@ -111,7 +105,8 @@ private theorem no_return (hg : IsChordalBipartite G) (ht : triple G.Adj a b c d
     have ha := p.end_mem_support
     have hd := p.start_mem_support
     have hn : s(a, b) ∉ p.edges := fun hm => hb (p.snd_mem_support_of_mem_edges hm)
-    grind [Sym2.eq_iff]
+    have hne := hbc.ne
+    grind only [Sym2.eq_iff]
   obtain ⟨e, he⟩ := hg.2 a w hw hl
   have hp : p.IsChordless := by
     apply isChordless_iff_forall_mem_edges.mpr
@@ -130,7 +125,7 @@ private theorem no_return (hg : IsChordalBipartite G) (ht : triple G.Adj a b c d
   have caseB (z) (hz : z ∈ p.support) := (clean z hz).1
   have caseC (z) (hz : z ∈ p.support) := (clean z hz).2
   have both (hx : x ∈ p.support) (hy : y ∈ p.support) := hp.mem_edges hx hy hxy
-  grind [Sym2.eq_iff]
+  grind only [Sym2.eq_iff]
 
 private theorem of_no_return (hg : G.IsBipartite)
     (h : ∀ a b c d, triple G.Adj a b c d → ¬(remaining G a b c d).Reachable d a) :
@@ -158,7 +153,7 @@ private theorem of_no_return (hg : G.IsBipartite)
         have hda : ¬ G.Adj d a := by
           intro hda
           have hm := edges (.inr (.inr (.inr hd))) (.inl rfl) hda
-          have hm' : s(d, a) ∈ p.edges := by grind [Sym2.eq_iff]
+          have hm' : s(d, a) ∈ p.edges := by grind only [Sym2.eq_iff]
           have := hp.length_eq_one_of_mem_edges hm'
           simp only [length_cons] at hl
           omega
@@ -169,11 +164,11 @@ private theorem of_no_return (hg : G.IsBipartite)
           · intro hbx
             have hm := edges (.inr (.inl rfl)) (.inr (.inr (.inr hx))) hbx
             have hn : s(b, x) ∉ p.edges := fun m => hb (p.fst_mem_support_of_mem_edges m)
-            grind [Sym2.eq_iff]
+            grind only [Sym2.eq_iff]
           · intro hcx
             have hm := edges (.inr (.inr (.inl rfl))) (.inr (.inr (.inr hx))) hcx
             have hn : s(c, x) ∉ p.edges := fun m => hc (p.fst_mem_support_of_mem_edges m)
-            grind [Sym2.eq_iff]
+            grind only [Sym2.eq_iff]
         exact ⟨p.transfer _ (by
           intro e he
           induction e using Sym2.inductionOn with
@@ -184,15 +179,24 @@ end Cycles
 
 /-! ### A list of cuts on the active vertices -/
 
-private abbrev Edges := List SteinerTree.Edge
+private abbrev Edges := List (ℕ × ℕ × ℕ)
 private abbrev Cert := ℕ × List ℕ × List ℕ × List (List ℕ)
 
 private def linked (E : Edges) (x y : ℕ) : Prop :=
-  x ≠ y ∧ ∃ e ∈ E, SteinerTree.joins x y e
+  x ≠ y ∧ ∃ e ∈ E, (e.1 = x ∧ e.2.1 = y) ∨ (e.1 = y ∧ e.2.1 = x)
 
-private theorem linked_iff {i : SteinerTreeInstance} {x y : Fin i.1} :
-    linked i.2.1 x y ↔ (SteinerTree.Graph i i.2.1).Adj x y := by
-  rw [SteinerTree.adj_iff, linked, ne_eq, ne_eq, Fin.ext_iff]
+private theorem linked_iff {i : SteinerTreeInstance} {T : Edges} {x y : Fin i.1} :
+    linked T x y ↔ (SteinerTree.Graph i T).Adj x y := by
+  change _ ↔ x ≠ y ∧ ((x.val, y.val) ∈ T.map (fun e => (e.1, e.2.1)) ∨
+    (y.val, x.val) ∈ T.map (fun e => (e.1, e.2.1)))
+  simp only [linked, ne_eq, Fin.ext_iff, List.mem_map, Prod.mk.injEq, and_or_left, exists_or]
+
+private theorem linked.left_mem {E : Edges} {x y : ℕ} {L : List ℕ} (h : linked E x y)
+    (ends : ∀ e ∈ E, e.1 ∈ L ∧ e.2.1 ∈ L) : x ∈ L := by
+  obtain ⟨-, e, he, hxy⟩ := h
+  rcases hxy with ⟨rfl, -⟩ | ⟨-, rfl⟩
+  · exact (ends e he).1
+  · exact (ends e he).2
 
 private def separates (E : Edges) (L : List ℕ) (a b c d : ℕ) (S : List ℕ) : Prop :=
   d ∈ S ∧ a ∉ S ∧ ∀ x ∈ L, ∀ y ∈ L, linked E x y →
@@ -212,11 +216,8 @@ private theorem valid_sound {i : SteinerTreeInstance} {q : Cert} (hv : valid i q
   obtain ⟨k, L, C, cuts⟩ := q
   obtain ⟨hn, hk, he, hc, hs⟩ := hv
   let G := SteinerTree.Graph i i.2.1
-  have cover {x y : Fin i.1} (h : G.Adj x y) : x.val ∈ L := by
-    obtain ⟨-, e, hem, hxy⟩ := linked_iff.mpr h
-    rcases hxy with ⟨hx, -⟩ | ⟨-, hx⟩
-    · exact hx ▸ (he e hem).2.1
-    · exact hx ▸ (he e hem).2.2
+  have cover {x y : Fin i.1} (h : G.Adj x y) : x.val ∈ L :=
+    (linked_iff.mpr h).left_mem fun e hem => (he e hem).2
   have hb : G.IsBipartite := by
     refine ⟨Coloring.mk (fun x => if x.val ∈ C then (0 : Fin 2) else 1) ?_⟩
     intro x y hxy
@@ -274,80 +275,64 @@ private theorem valid_cert {i : SteinerTreeInstance} (hw : WellFormed i) (U : Li
   rw [side_mem hx, side_mem hy]
   exact ⟨fun h => h.trans e.reachable, fun h => h.trans e.symm.reachable⟩
 
-/-! ### Polynomial-time checks on decoded frames -/
+/-! ### Connecting the terminals -/
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory
+-- Each row (x, y, k) claims reachability from x to y in the selected edges. A nontrivial
+-- row needs one edge to a row with the same destination and a strictly smaller rank.
+private abbrev Table := List (ℕ × ℕ × ℕ)
+private abbrev Witness := Edges × Table × Cert
+
+private def check (i : SteinerTreeInstance) (w : Witness) : Prop :=
+  SteinerTree.WellFormed i ∧ valid i w.2.2 ∧
+  w.1 = i.2.1.filter (fun e => decide (e ∈ w.1)) ∧ (w.1.map fun e => e.2.2).sum ≤ w.2.2.1 ∧
+  (∀ a ∈ i.2.2.1, ∀ b ∈ i.2.2.1, ∃ p ∈ w.2.1, p.1 = a ∧ p.2.1 = b) ∧
+  ∀ p ∈ w.2.1, p.1 = p.2.1 ∨ ∃ q ∈ w.2.1,
+    q.1 < i.1 ∧ linked w.1 p.1 q.1 ∧ q.2.1 = p.2.1 ∧ q.2.2 < p.2.2
+
+private theorem sound {i : SteinerTreeInstance} {w : Witness} (h : check i w) :
+    WellFormed i ∧ SteinerTreeFeasible (toEdgeBudget i) := by
+  obtain ⟨T, D, c⟩ := w
+  obtain ⟨hi, hv, ht, hk, hp, hs⟩ := h
+  have reach (k : ℕ) (x y : Fin i.1) (hm : (x.val, y.val, k) ∈ D) :
+      (SteinerTree.Graph i T).Reachable x y := by
+    induction k using Nat.strong_induction_on generalizing x with
+    | ind k ih =>
+      rcases hs _ hm with he | ⟨⟨z, b, m⟩, hz, hzn, hxz, hb, hmk⟩
+      · exact (Fin.ext he : x = y) ▸ Reachable.rfl
+      · change b = y.val at hb
+        subst b
+        have step : (SteinerTree.Graph i T).Adj x ⟨z, hzn⟩ := linked_iff.mp hxz
+        exact step.reachable.trans (ih m hmk ⟨z, hzn⟩ hz)
+  have sub : T.Sublist i.2.1 := by
+    dsimp only at ht
+    rw [ht]
+    exact List.filter_sublist
+  refine ⟨valid_sound hv hi, T, sub, ?_, hi.2.2.2.2, ?_⟩
+  · change (T.map fun e => e.2.2).sum ≤ i.2.2.2 - 1
+    rw [← hv.2.1, Nat.add_sub_cancel]
+    exact hk
+  · intro a ha hna b hb hnb
+    obtain ⟨⟨x, y, k⟩, hm, rfl, rfl⟩ := hp a ha b hb
+    exact reach k ⟨x, hna⟩ ⟨y, hnb⟩ hm
+
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open ChocoBanana (Bits Reads Checks boundVar literal)
+open PolyRaw (length_encode_list_le length_encode_prod)
 
-section Checks
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum in
+open Classical in
+private theorem polyCheck : PolyRaw fun z : SteinerTreeInstance × Witness =>
+    decide (check z.1 z.2) := by
+  have implies (p q : Prop) [Decidable (p → q)] [Decidable p] [Decidable q] :
+      decide (p → q) = (!decide p || decide q) := by
+    rw [Bool.eq_iff_iff]
+    simp [imp_iff_not_or]
+  simp only [check, SteinerTree.WellFormed, valid, triple, separates, allowed, linked,
+    ← List.dedup_eq_self, ne_eq, List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and,
+    Bool.decide_or, ↓decide_not, implies, Bool.decide_iff_dist, beq_eq_decide]
+  fun_prop
 
-variable {Γ : Type} {D : Γ → Bits → Prop} {E : Γ → Edges} {L S : Γ → List ℕ}
-  {a b c d x y : Γ → ℕ}
-
-private theorem checkLinked (h : Reads D E) (u : Reads D x) (v : Reads D y) :
-    Checks D (fun g => linked (E g) (x g) (y g)) := by
-  unfold linked
-  refine (u.eq v).not.and ?_
-  apply Checks.ex h
-  exact ((boundVar.fst.eq u.up).and (boundVar.snd.fst.eq v.up)).or
-    ((boundVar.fst.eq v.up).and (boundVar.snd.fst.eq u.up))
-
-private theorem checkAllowed (h : Reads D E) (ha : Reads D a) (hb : Reads D b)
-    (hc : Reads D c) (hd : Reads D d) (hx : Reads D x) :
-    Checks D (fun g => allowed (linked (E g)) (a g) (b g) (c g) (d g) (x g)) :=
-  ((checkLinked h hb hx).imp (hx.eq ha)).and ((checkLinked h hc hx).imp (hx.eq hd))
-
-private theorem checkCut (h : Reads D E) (hl : Reads D L) (ha : Reads D a)
-    (hb : Reads D b) (hc : Reads D c) (hd : Reads D d) (hs : Reads D S) :
-    Checks D (fun g => separates (E g) (L g) (a g) (b g) (c g) (d g) (S g)) := by
-  unfold separates
-  refine (hd.mem hs).and ((ha.mem hs).not.and ?_)
-  apply Checks.all hl
-  apply Checks.all hl.up
-  refine (checkLinked h.up.up boundVar.up boundVar).imp ?_
-  refine (checkAllowed h.up.up ha.up.up hb.up.up hc.up.up hd.up.up boundVar.up).imp ?_
-  refine (checkAllowed h.up.up ha.up.up hb.up.up hc.up.up hd.up.up boundVar).imp ?_
-  exact (boundVar.up.mem hs.up.up).iff (boundVar.mem hs.up.up)
-
-private theorem checkTriples (h : Reads D E) (hl : Reads D L) {T : Γ → List (List ℕ)}
-    (ht : Reads D T) (ha : Reads D a) (hb : Reads D b) (hc : Reads D c) (hd : Reads D d) :
-    Checks D (fun g => triple (linked (E g)) (a g) (b g) (c g) (d g) →
-      ∃ S ∈ T g, separates (E g) (L g) (a g) (b g) (c g) (d g) S) := by
-  refine Checks.imp ?_ ?_
-  · exact (checkLinked h ha hb).and ((checkLinked h hb hc).and
-      ((checkLinked h hc hd).and (checkLinked h hd ha).not))
-  apply Checks.ex ht
-  exact checkCut h.up hl.up ha.up hb.up hc.up hd.up boundVar
-
-private theorem checkValid {i : Γ → SteinerTreeInstance} {q : Γ → Cert}
-    (hi : Reads D i) (hq : Reads D q) : Checks D (fun g => valid (i g) (q g)) := by
-  have hl := hq.snd.fst
-  have he := hi.snd.fst
-  have hc := hq.snd.snd.fst
-  unfold valid
-  refine ((literal 0).lt hi.fst).and ((hq.fst.next hi.snd.snd.snd).and
-    (Checks.and ?_ (Checks.and ?_ ?_)))
-  · apply Checks.all he
-    exact (boundVar.snd.snd.eq (literal 1)).and
-      ((boundVar.fst.mem hl.up).and (boundVar.snd.fst.mem hl.up))
-  · apply Checks.all hl
-    apply Checks.all hl.up
-    exact (checkLinked he.up.up boundVar.up boundVar).imp
-      ((boundVar.up.mem hc.up.up).iff (boundVar.mem hc.up.up)).not
-  apply Checks.all hl
-  apply Checks.all hl.up
-  apply Checks.all hl.up.up
-  apply Checks.all hl.up.up.up
-  exact checkTriples he.up.up.up.up hl.up.up.up.up hq.snd.snd.snd.up.up.up.up
-    boundVar.up.up.up boundVar.up.up boundVar.up boundVar
-
-end Checks
-
-/-! ### Size of the additional certificate -/
-
-open MaximumLeafSpanningTree (length_encode_list_le)
-open MaximumWeightConnectedSubgraph (size_decodeNat_le)
+/-! ### Size of the constructed witness -/
 
 private theorem cert_size {i : SteinerTreeInstance} {N : ℕ} (hn : i.1.size ≤ N + 1)
     (hk : i.2.2.2.size ≤ N + 1) {U : List (Fin i.1)} (hu : U.length ≤ 2 * N)
@@ -377,170 +362,112 @@ private theorem cert_size {i : SteinerTreeInstance} {N : ℕ} (hn : i.1.size ≤
     exact (Nat.size_le_size (Nat.sub_le _ _)).trans hk
   have hl : (bitEncode t.2.1).length ≤ B := bound U hu
   have hc : (bitEncode t.2.2.1).length ≤ B := hs _
-  change (delimit (bitEncode t.1) ++ (delimit (bitEncode t.2.1) ++
-    (delimit (bitEncode t.2.2.1) ++ bitEncode t.2.2.2))).length ≤ _
-  simp only [List.length_append, length_delimit]
+  change (bitEncode t).length ≤ _
+  simp only [length_encode_prod]
   unfold B at ht hl hc
   ring_nf at ht hl hc ⊢
   omega
 
-private theorem short {x : Bits} {i : SteinerTreeInstance} (hx : bitDecode x = some i)
-    (hw : WellFormed i) :
-    ∃ q : Cert, valid i q ∧ (bitEncode q).length ≤ 300 * (x.length + 1) ^ 6 := by
-  have hsize : i.1.size ≤ x.length + 1 ∧ i.2.2.2.size ≤ x.length + 1 ∧
-      i.2.1.length ≤ x.length := by
-    obtain ⟨n, es, rs, k⟩ := i
-    obtain ⟨a, b, rfl, ha, hb⟩ := decoded_pair_parts hx
-    obtain ⟨c, d, rfl, hc, hd⟩ := decoded_pair_parts hb
-    obtain ⟨e, f, rfl, _, hf⟩ := decoded_pair_parts hd
-    have hn := size_decodeNat_le a
-    have hk := size_decodeNat_le f
-    rw [Option.some.inj ha] at hn
-    rw [Option.some.inj hf] at hk
-    have := decoded_list_length_le hc
-    simp only [List.length_append, length_delimit]
-    omega
+private theorem complete {i : SteinerTreeInstance} (hw : WellFormed i)
+    (hf : SteinerTreeFeasible (toEdgeBudget i)) :
+    ∃ w : Witness, check i w ∧ (bitEncode w).length ≤ 400 * ((bitEncode i).length + 1) ^ 6 := by
+  classical
+  obtain ⟨T, hT, hk, hr, hp⟩ := hf
+  simp only [toEdgeBudget] at hT hk hr hp
   let U : List (Fin i.1) :=
     i.2.1.attach.map (fun e => ⟨e.val.1, (hw.1.2.1 e.val e.property).1⟩) ++
-    i.2.1.attach.map (fun e => ⟨e.val.2.1, (hw.1.2.1 e.val e.property).2.1⟩)
-  have hu : U.length ≤ 2 * x.length := by
-    simp only [U, List.length_append, List.length_map, List.length_attach]
-    omega
+    i.2.1.attach.map (fun e => ⟨e.val.2.1, (hw.1.2.1 e.val e.property).2.1⟩) ++
+    i.2.2.1.attach.map (fun t => ⟨t.val, hr _ t.property⟩)
+  have ends (e) (he : e ∈ i.2.1) : e.1 ∈ U.map Fin.val ∧ e.2.1 ∈ U.map Fin.val := by
+    simp only [U, List.map_append, List.map_map, List.mem_append]
+    exact ⟨.inl (.inl (List.mem_map.mpr ⟨⟨e, he⟩, List.mem_attach .., rfl⟩)),
+      .inl (.inr (List.mem_map.mpr ⟨⟨e, he⟩, List.mem_attach .., rfl⟩))⟩
+  let G := SteinerTree.Graph i T
+  let pairs := (U ×ˢ U).filter (fun p => decide (G.Reachable p.1 p.2))
+  let D := pairs.map fun p => (p.1.val, p.2.val, G.dist p.1 p.2)
+  have row {x y : Fin i.1} (hx : x ∈ U) (hy : y ∈ U) (h : G.Reachable x y) :
+      (x.val, y.val, G.dist x y) ∈ D :=
+    List.mem_map.mpr ⟨(x, y), by simp [pairs, hx, hy, h], rfl⟩
   obtain ⟨f⟩ := hw.2.2.1.1
-  refine ⟨cert i U f, valid_cert hw U ?_ f, cert_size hsize.1 hsize.2.1 hu f⟩
-  intro e he
-  simp only [U, List.map_append, List.map_map, List.mem_append]
-  exact ⟨.inl (List.mem_map.mpr ⟨⟨e, he⟩, List.mem_attach .., rfl⟩),
-    .inr (List.mem_map.mpr ⟨⟨e, he⟩, List.mem_attach .., rfl⟩)⟩
-
-/-! ### Combining the two verifiers on raw strings -/
-
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyFromRaw polyLengthLe polySize)
-open StreamScan (polyPair polyBlocks unframeBits unframeBits_encode)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-
--- Preserve the three input frames, even when they are noncanonical, and replace the budget.
-private def parent (x c : Bits) : Bits :=
-  delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++
-    (delimit (firstFrame (afterFrame (afterFrame x))) ++ firstFrame c))
-
-private theorem parent_spec {x c : Bits} {i : SteinerTreeInstance} {q : Cert}
-    (hx : bitDecode x = some i) (hc : bitDecode c = some q) (hv : valid i q) :
-    SteinerTree.steinerTreeDec (parent x c) = true ↔
-      SteinerTree.WellFormed i ∧ SteinerTreeFeasible (toEdgeBudget i) := by
-  classical
-  have hd : bitDecode (parent x c) = some (toEdgeBudget i) := by
-    obtain ⟨n, es, ts, k⟩ := i
-    obtain ⟨l, L, C, cuts⟩ := q
-    have hk : l + 1 = k := hv.2.1
-    obtain ⟨hn, hr⟩ := decode_pair_fields hx
-    obtain ⟨he, hr⟩ := decode_pair_fields hr
-    obtain ⟨ht, -⟩ := decode_pair_fields hr
-    have hl := (decode_pair_fields hc).1
-    simp only [toEdgeBudget, parent, ← hk, Nat.add_sub_cancel]
-    simp only [SteinerTreeInstance, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-      undelimit_delimit, Option.bind_some, hn, he, ht, hl, Option.map_some]
-  simp only [SteinerTree.steinerTreeDec, hd, decide_eq_true_eq]
-  rfl
-
--- Explicitly enforce the parent verifier's own length bound. The outer certificate has
--- a larger allowance, and the NP theorem makes no promise outside the original bound.
-private def verify (p : Polynomial ℕ) (V : Bits × Bits → Bool) (r : Bits → Bool)
-    (z : Bits × Bits) : Bool :=
-  let c := firstFrame z.2
-  let w := afterFrame z.2
-  let y := parent z.1 c
-  (bitDecode (α := SteinerTreeInstance) z.1).isSome &&
-    ((bitDecode (α := Cert) c).isSome && (r (delimit z.1 ++ c) &&
-      (decide (w.length ≤ p.eval y.length) && V (y, w))))
-
-private theorem polyVerify (p : Polynomial ℕ) {V : Bits × Bits → Bool} {r : Bits → Bool}
-    (hV : IsPolyTime V) (hr : IsPolyTime r) : IsPolyTime (verify p V r) := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp hu
-  have z := polyAfterFrame.comp hu
-  have c := z.comp polyFirstFrame
-  have w := z.comp polyAfterFrame
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have y := polyPack (x.comp f) (polyPack ((x.comp a).comp f)
-    (polyPack (((x.comp a).comp a).comp f) (c.comp f)))
-  have n := polyDecodable_nat
-  have l := polyDecodable_list n
-  have E := polyDecodable_list (polyDecodable_prod n (polyDecodable_prod n n))
-  have hi : PolyDecodable SteinerTreeInstance :=
-    polyDecodable_prod n (polyDecodable_prod E (polyDecodable_prod l n))
-  have hc : PolyDecodable Cert := polyDecodable_prod n
-    (polyDecodable_prod l (polyDecodable_prod l (polyDecodable_list l)))
-  have bound := (polyPair (y.comp (polySize p)) w).comp polyLengthLe
-  have h := combine Bool.and (hi _ x) (combine Bool.and (hc _ c)
-    (combine Bool.and ((polyPack x c).comp hr) (combine Bool.and bound ((polyPair y w).comp hV))))
-  refine polyFromRaw h ?_
-  rintro ⟨s, t⟩
-  have he : bitEncode (s, t) = delimit (bitEncode s) ++ bitEncode t := rfl
-  simp only [Function.comp_apply, he, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    List.length_replicate, verify, parent]
-  rfl
-
-private noncomputable def extra : Polynomial ℕ := Polynomial.C 300 * (Polynomial.X + 1) ^ 6
-
-private noncomputable def total (p : Polynomial ℕ) :=
-  Polynomial.C 2 * extra + 1 + p.comp (Polynomial.X + extra + Polynomial.C 3)
-
-private theorem total_bound {x c w : Bits} {p : Polynomial ℕ}
-    (hc : c.length ≤ 300 * (x.length + 1) ^ 6) (hw : w.length ≤ p.eval (parent x c).length) :
-    (delimit c ++ w).length ≤ (total p).eval x.length := by
-  have hl : (parent x c).length ≤ x.length + extra.eval x.length + 3 := by
-    have := length_frames x
-    have := length_frames (afterFrame x)
-    have := length_frames (afterFrame (afterFrame x))
-    have := length_frames c
-    simp only [parent, List.length_append, length_delimit, extra, Polynomial.eval_mul,
-      Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_one,
-      Polynomial.eval_X]
+  refine ⟨(T, D, cert i U f), ⟨hw.1, valid_cert hw U ends f, ?_, hk, ?_, ?_⟩, ?_⟩
+  · have h := hT.filter (fun e => decide (e ∈ T))
+    rw [List.filter_eq_self.mpr (fun e he => decide_eq_true he)] at h
+    exact h.eq_of_length_le ((hw.1.1.filter _).subperm (fun _ he =>
+      of_decide_eq_true (List.mem_filter.mp he).2)).length_le
+  · have mem (t) (ht : t ∈ i.2.2.1) : (⟨t, hr t ht⟩ : Fin i.1) ∈ U :=
+      List.mem_append_right _ (List.mem_map.mpr ⟨⟨t, ht⟩, List.mem_attach .., rfl⟩)
+    intro a ha b hb
+    exact ⟨_, row (mem a ha) (mem b hb) (hp a ha _ b hb _), rfl, rfl⟩
+  · intro p hm
+    obtain ⟨⟨x, y⟩, hxy, rfl⟩ := List.mem_map.mp hm
+    obtain ⟨hu, h⟩ := List.mem_filter.mp hxy
+    have r : G.Reachable x y := of_decide_eq_true h
+    obtain ⟨w, hw'⟩ := r.exists_walk_length_eq_dist
+    cases w with
+    | nil => exact .inl rfl
+    | @cons _ z _ hxz w =>
+      have hz : z ∈ U := by
+        apply (List.mem_map_of_injective Fin.val_injective).mp
+        exact (linked_iff.mpr hxz.symm).left_mem fun e he => ends e (hT.subset he)
+      exact .inr ⟨_, row hz (List.mem_product.mp hu).2 ⟨w⟩, z.isLt, linked_iff.mpr hxz, rfl,
+        (dist_le w).trans_lt (by rw [← hw', length_cons]; exact Nat.lt_succ_self _)⟩
+  · let N := (bitEncode i).length
+    have hn : i.1.size ≤ N + 1 ∧ i.2.2.2.size ≤ N + 1 ∧ U.length ≤ 2 * N ∧
+        (bitEncode i.2.1).length ≤ N := by
+      have := PolyRaw.length_le_encode_list i.2.1
+      have := PolyRaw.length_le_encode_list i.2.2.1
+      simp only [N, U, length_encode_prod, BinaryNatEncoding.length_bitEncode,
+        List.length_append, List.length_map, List.length_attach]
+      omega
+    have hc := cert_size hn.1 hn.2.1 hn.2.2.1 f
+    have he := (Cslib.Complexity.PolyTimeKit.length_bitEncode_sublist hT).trans hn.2.2.2
+    have hd : (bitEncode D).length ≤ (2 * N) ^ 2 * (2 * (5 * (N + 1) + 2) + 1) := by
+      refine (length_encode_list_le D (5 * (N + 1) + 2) ?_).trans (Nat.mul_le_mul_right _ ?_)
+      · intro p hm
+        obtain ⟨⟨x, y⟩, hxy, rfl⟩ := List.mem_map.mp hm
+        have h : G.Reachable x y := of_decide_eq_true (List.mem_filter.mp hxy).2
+        obtain ⟨w, hw', heq⟩ := h.exists_path_of_dist
+        have hd : G.dist x y < i.1 := by simpa only [heq, Nat.card_fin] using hw'.length_lt_natCard
+        have small (z : ℕ) (hz : z < i.1) := (Nat.size_le_size hz.le).trans hn.1
+        simp only [length_encode_prod, BinaryNatEncoding.length_bitEncode]
+        have := small x x.isLt
+        have := small y y.isLt
+        have := small _ hd
+        omega
+      · simp only [D, List.length_map, pairs, sq]
+        apply (List.length_filter_le ..).trans
+        rw [List.length_product]
+        exact Nat.mul_le_mul hn.2.2.1 hn.2.2.1
+    rw [length_encode_prod, length_encode_prod (D, cert i U f)]
+    change 2 * (bitEncode T).length + 1 + (2 * (bitEncode D).length + 1 +
+      (bitEncode (cert i U f)).length) ≤ 400 * (N + 1) ^ 6
+    ring_nf at hc hd ⊢
     omega
-  have hm := hw.trans (TM2Composition.eval_mono p hl)
-  have hce : c.length ≤ extra.eval x.length := by simpa [extra] using hc
-  simp only [total, List.length_append, length_delimit, Polynomial.eval_add, Polynomial.eval_mul,
-    Polynomial.eval_C, Polynomial.eval_comp, Polynomial.eval_X, Polynomial.eval_one]
-  omega
 
 /-- **STEINER TREE IN CHORDAL BIPARTITE GRAPHS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem steinerTreeChordalBipartite_mem_NP :
     steinerTreeChordalBipartiteDec ∈ Cslib.Complexity.NP := by
   classical
-  let D (g : SteinerTreeInstance × Cert) (s : Bits) :=
-    bitDecode (firstFrame s) = some g.1 ∧ bitDecode (afterFrame s) = some g.2
-  have hi : Reads D Prod.fst := ⟨_, polyFirstFrame, fun _ _ h => h.1⟩
-  have hc : Reads D Prod.snd := ⟨_, polyAfterFrame, fun _ _ h => h.2⟩
-  obtain ⟨r, hr, hcheck⟩ := checkValid hi hc
-  obtain ⟨p, V, hV, hp⟩ := SteinerTree.steinerTree_mem_NP
-  refine ⟨total p, verify p V r, polyVerify p hV hr, fun x => ?_⟩
-  cases hx : bitDecode (α := SteinerTreeInstance) x with
-  | none => simp [steinerTreeChordalBipartiteDec, hx, verify]
-  | some i =>
-    simp only [steinerTreeChordalBipartiteDec, hx, decide_eq_true_eq]
-    have spec {c : Bits} {q : Cert} (hd : bitDecode c = some q) :
-        r (delimit x ++ c) = true ↔ valid i q :=
-      hcheck (i, q) _ (by simp [D, hx, hd])
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨q, hv, hq⟩ := short hx hw
-      have hd := bitDecode_bitEncode q
-      obtain ⟨w, hl, ha⟩ := (hp _).mp ((parent_spec hx hd hv).mpr ⟨hw.1, hf⟩)
-      refine ⟨delimit (bitEncode q) ++ w, total_bound hq hl, ?_⟩
-      simp only [verify, firstFrame_delimit, afterFrame_delimit, hx, hd, Option.isSome_some,
-        Bool.true_and, Bool.and_eq_true, decide_eq_true_eq]
-      exact ⟨(spec hd).mpr hv, hl, ha⟩
-    · rintro ⟨z, -, hz⟩
-      cases hd : bitDecode (α := Cert) (firstFrame z) with
-      | none => simp [verify, hd] at hz
-      | some q =>
-        simp only [verify, hx, hd, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
-          decide_eq_true_eq] at hz
-        have hv := (spec hd).mp hz.1
-        obtain ⟨hi, hf⟩ := (parent_spec hx hd hv).mp ((hp _).mpr ⟨_, hz.2⟩)
-        exact ⟨valid_sound hv hi, hf⟩
+  have c := polyCanonical_nat
+  have d := polyDecodable_nat
+  have cl := polyCanonical_list c
+  have dl := polyDecodable_list d
+  have ce := polyCanonical_list (polyCanonical_prod c (polyCanonical_prod c c))
+  have de := polyDecodable_list (polyDecodable_prod d (polyDecodable_prod d d))
+  have cc := polyCanonical_prod c
+    (polyCanonical_prod cl (polyCanonical_prod cl (polyCanonical_list cl)))
+  have dc := polyDecodable_prod d
+    (polyDecodable_prod dl (polyDecodable_prod dl (polyDecodable_list dl)))
+  refine mem_NP_of_polyRaw (α := SteinerTreeInstance) (β := Witness)
+    (polyCanonical_prod c (polyCanonical_prod ce (polyCanonical_prod cl c)))
+    (polyDecodable_prod d (polyDecodable_prod de (polyDecodable_prod dl d)))
+    (polyCanonical_prod ce (polyCanonical_prod ce cc))
+    (polyDecodable_prod de (polyDecodable_prod de dc))
+    (P := fun i => WellFormed i ∧ SteinerTreeFeasible (toEdgeBudget i))
+    (fun x => ?_) polyCheck (fun _ _ h => sound (of_decide_eq_true h))
+    (Polynomial.C 400 * (Polynomial.X + 1) ^ 6) (fun i h => ?_)
+  · cases h : bitDecode (α := SteinerTreeInstance) x <;> simp [steinerTreeChordalBipartiteDec, h]
+  · simpa using complete h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.SteinerTreeChordalBipartite
