@@ -49,6 +49,8 @@ a separate question.
 - [Coinduction from the regular algebra bimodule](coinduction-from-the-regular-algebra-bimodule.md)
 - [The derived adjoint triple at an algebra unit](the-derived-adjoint-triple-at-an-algebra-unit.md)
 - [Three descriptions of the category of local modules](local-categories.md)
+- [Local objects for a functor with two adjoints](local-objects-for-a-functor-with-two-adjoints.md)
+- [Coinducing a localization after restriction](coinducing-a-localization-after-restriction.md)
 - [Detecting smashing by restriction of scalars](smashing-criterion.md)
 - [Wolbert’s comparison for smashing localization](smashing-equivalence.md)
 
