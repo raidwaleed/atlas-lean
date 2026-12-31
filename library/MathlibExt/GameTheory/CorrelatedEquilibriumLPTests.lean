@@ -58,13 +58,22 @@ private theorem mem_region (p : ((i : ι) → S i) → ℝ) : p ∈ region u ↔
     ring
   simp only [region, mem_ofPred_eq, h, IsCorrelatedEq, NoRegretDynamics.IsDistribution, and_assoc]
 
-private theorem region_eq : region u = {p | IsCorrelatedEq cost p 0} :=
+/-- **For a finite player set and finite action sets, all with decidable equality, and a rational
+payoff table $u$, the region of the rational obedience constraints is the set of correlated
+equilibria with error $0$ for the costs $-u$.**
+
+Source: derived here. -/
+theorem region_eq : region u = {p | IsCorrelatedEq cost p 0} :=
   Set.ext fun p => mem_region u p
 
 private theorem region_compact : IsCompact (region u) := by
   rw [region_eq]; exact isCompact_setOf_isCorrelatedEq _ _
 
-private theorem region_nonempty [∀ i, Nonempty (S i)] : (region u).Nonempty := by
+/-- **For a finite player set and nonempty finite action sets, all with decidable equality, and a
+rational payoff table $u$, the region of the rational obedience constraints is nonempty.**
+
+Source: derived here. -/
+theorem region_nonempty [∀ i, Nonempty (S i)] : (region u).Nonempty := by
   rw [region_eq]
   exact (PriceOfAnarchy.mixedNashEquilibria_nonempty cost).mono
     (PriceOfAnarchy.mixedNashEquilibria_subset_correlatedEquilibria cost)
@@ -222,6 +231,15 @@ theorem profile_support_test (L U : Finset ((i : ι) → S i)) :
       exact h (hz s hn)
 
 omit [DecidableEq ι] [∀ i, DecidableEq (S i)] in
+/-- **For finitely many players with finite action sets, the row indices $(i, a, b)$ of the
+obedience constraints, one for each player $i$ and each ordered pair of its actions, equal actions
+included, number $\sum_i |S_i|^2$.**
+
+Source: derived here. -/
+theorem card_obedienceRows : Fintype.card (Σ i, S i × S i) = ∑ i, (Fintype.card (S i))^2 := by
+  simp [Fintype.card_sigma, Fintype.card_prod, pow_two]
+
+omit [DecidableEq ι] [∀ i, DecidableEq (S i)] in
 /-- **Number of obedience rows.** With finitely many players and nonempty finite action sets,
 write $N$ for the number of joint profiles. The row indices $(i,a,b)$ in the coordinate and
 margin LPs range over each player $i$ and ordered pairs of their actions, including equal
@@ -235,8 +253,7 @@ theorem obedience_row_count [∀ i, Nonempty (S i)] [DecidableEq ι] :
     Fintype.card (Σ i, S i × S i) = ∑ i, (Fintype.card (S i))^2 ∧
     Fintype.card (Σ i, S i × S i) ≤ Fintype.card ι * (Fintype.card ((i : ι) → S i))^2 := by
   classical
-  have hrow : Fintype.card (Σ i, S i × S i) = ∑ i, (Fintype.card (S i))^2 := by
-    simp [Fintype.card_sigma, Fintype.card_prod, pow_two]
+  have hrow := card_obedienceRows (S := S)
   refine ⟨hrow, ?_⟩
   rw [hrow]
   let s : (i : ι) → S i := fun _ => Classical.choice inferInstance
