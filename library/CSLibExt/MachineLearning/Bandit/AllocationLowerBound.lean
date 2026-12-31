@@ -471,144 +471,20 @@ end Finite
 
 section Bridge
 
--- The natural reward `1` or `0` of a Boolean outcome.
-private def rew (b : Bool) : ℕ := if b then 1 else 0
+-- The four outcome counts of a history of Boolean outcomes add up to its number of rounds.
+private theorem sum_boolOutcomeCount {t : ℕ} (h : Fin t → Fin 2 × Bool) :
+    boolOutcomeCount (0, true) h + boolOutcomeCount (0, false) h +
+      (boolOutcomeCount (1, true) h + boolOutcomeCount (1, false) h) = t := by
+  have := sum_pullCount (History.ofBool h)
+  rwa [Fin.sum_univ_two, pullCount_ofBool, pullCount_ofBool] at this
 
--- The history with real rewards of a history of Boolean outcomes.
-private noncomputable def emb {t : ℕ} (h : Fin t → Fin 2 × Bool) : History 2 t :=
-  fun i ↦ ((h i).1, (rew (h i).2 : ℝ))
-
--- Different histories of Boolean outcomes give different histories of real rewards.
-private theorem emb_injective (t : ℕ) : Function.Injective (emb (t := t)) := by
-  intro g h hgh
-  funext i
-  have h1 := congrFun hgh i
-  simp only [emb, Prod.mk.injEq] at h1
-  refine Prod.ext h1.1 ?_
-  have h2 := h1.2
-  cases hg : (g i).2 <;> cases hh : (h i).2 <;> simp_all [rew]
-
--- Appending a round commutes with passing to real rewards.
-private theorem emb_snoc {t : ℕ} (g : Fin t → Fin 2 × Bool) (x : Fin 2 × Bool) :
-    emb (Fin.snoc g x : Fin (t + 1) → Fin 2 × Bool) = Fin.snoc (emb g) (x.1, (rew x.2 : ℝ)) := by
-  funext i
-  induction i using Fin.lastCases with
-  | last => simp [emb]
-  | cast i => simp [emb]
-
--- The number of rounds of `h` with outcome `v`.
-private def cnt {t : ℕ} (v : Fin 2 × Bool) (h : Fin t → Fin 2 × Bool) : ℕ :=
-  #{i | h i = v}
-
--- Appending a round with outcome `x` adds one to the count of `x`.
-private theorem cnt_snoc {t : ℕ} (v : Fin 2 × Bool) (g : Fin t → Fin 2 × Bool)
-    (x : Fin 2 × Bool) :
-    cnt v (Fin.snoc g x : Fin (t + 1) → Fin 2 × Bool) = cnt v g + if x = v then 1 else 0 := by
-  simp only [cnt, Finset.card_filter, Fin.sum_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last]
-
--- The four counts add up to the number of rounds.
-private theorem cnt_sum {t : ℕ} (h : Fin t → Fin 2 × Bool) :
-    cnt (0, true) h + cnt (0, false) h + (cnt (1, true) h + cnt (1, false) h) = t := by
-  induction t with
-  | zero => simp [cnt]
-  | succ t ih =>
-    have ih' := ih (Fin.init h)
-    rw [← Fin.snoc_init_self h]
-    simp only [cnt_snoc]
-    generalize h (Fin.last t) = x
-    obtain ⟨a, b⟩ := x
-    fin_cases a <;> cases b <;> simp <;> omega
-
--- The probability of a Boolean outcome under a Bernoulli arm.
-private theorem law_atom (θ : Fin 2 → unitInterval) (a : Fin 2) (b : Bool) :
-    (bernoulliEnvironment fun j ↦ (θ j : ℝ)).law a {(rew b : ℝ)} =
-      ENNReal.ofReal (if b then (θ a : ℝ) else 1 - θ a) := by
-  rw [reward_atom, Bayesian.binomialKernel_apply_singleton _ _ (θ a).2.1 (θ a).2.2]
-  cases b <;> simp [rew]
-
--- The probability of a history of Boolean outcomes is a policy factor, free of the parameters,
--- times the probability of its outcomes.
-private theorem exists_atom_eq (π : Policy 2) {t : ℕ} (h : Fin t → Fin 2 × Bool) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ θ : Fin 2 → unitInterval,
-      (canonicalLaw (bernoulliEnvironment fun j ↦ (θ j : ℝ)) π t).real {emb h} =
-        C * lik (cnt (0, true)) (cnt (0, false)) (cnt (1, true)) (cnt (1, false)) (θ 0) (θ 1)
-          h := by
-  induction t with
-  | zero =>
-    refine ⟨1, zero_le_one, fun θ ↦ ?_⟩
-    rw [measureReal_def, canonicalLaw_zero,
-      Measure.dirac_apply_of_mem (Set.mem_singleton_iff.2 (Subsingleton.elim _ _))]
-    simp [lik, cnt]
-  | succ t ih =>
-    obtain ⟨C, hC0, hC⟩ := ih (Fin.init h)
-    rw [← Fin.snoc_init_self h]
-    generalize Fin.init h = g at hC ⊢
-    generalize h (Fin.last t) = x
-    obtain ⟨a, b⟩ := x
-    refine ⟨C * (π.kernel t (emb g) {a}).toReal, by positivity, fun θ ↦ ?_⟩
-    have hθ0 := (θ a).2.1
-    have hθ1 := (θ a).2.2
-    rw [emb_snoc, measureReal_def, history_atom_snoc, ENNReal.toReal_mul, ENNReal.toReal_mul,
-      ← measureReal_def, hC θ, law_atom, ENNReal.toReal_ofReal (by split_ifs <;> linarith)]
-    simp only [lik, cnt_snoc]
-    fin_cases a <;> cases b <;> simp [pow_succ] <;> ring
-
--- The histories of Boolean outcomes carry the whole probability.
-private theorem sum_atom (π : Policy 2) (θ : Fin 2 → unitInterval) (t : ℕ) :
-    ∑ h : Fin t → Fin 2 × Bool,
-      canonicalLaw (bernoulliEnvironment fun j ↦ (θ j : ℝ)) π t {emb h} = 1 := by
-  set ν := bernoulliEnvironment fun j ↦ (θ j : ℝ) with hν
-  induction t with
-  | zero =>
-    rw [Fintype.sum_unique, canonicalLaw_zero,
-      Measure.dirac_apply_of_mem (Set.mem_singleton_iff.2 (Subsingleton.elim _ _))]
-  | succ t ih =>
-    have hlaw : ∀ a, ν.law a {(rew true : ℝ)} + ν.law a {(rew false : ℝ)} = 1 := by
-      intro a
-      rw [hν, law_atom, law_atom]
-      simp only [↓reduceIte, Bool.false_eq_true]
-      rw [← ENNReal.ofReal_add (θ a).2.1 (sub_nonneg.2 (θ a).2.2)]
-      simp
-    have hg : ∀ g : Fin t → Fin 2 × Bool, ∑ x : Fin 2 × Bool,
-        canonicalLaw ν π t {emb g} * π.kernel t (emb g) {x.1} * ν.law x.1 {(rew x.2 : ℝ)} =
-          canonicalLaw ν π t {emb g} := by
-      intro g
-      simp only [mul_assoc, ← Finset.mul_sum]
-      conv_rhs => rw [← mul_one (canonicalLaw ν π t {emb g})]
-      congr 1
-      rw [Fintype.sum_prod_type]
-      simp only [Fintype.sum_bool, ← mul_add, hlaw, mul_one]
-      rw [sum_measure_singleton, Finset.coe_univ, measure_univ]
-    rw [← (Fin.snocEquiv fun _ ↦ Fin 2 × Bool).sum_comp]
-    simp only [Fin.snocEquiv_apply]
-    rw [Fintype.sum_prod_type, Finset.sum_comm]
-    simp only [emb_snoc, history_atom_snoc, hg]
-    exact ih
-
--- Integrals under the canonical law of Bernoulli arms are finite sums over the histories of
--- Boolean outcomes.
-private theorem integral_eq_sum (π : Policy 2) (θ : Fin 2 → unitInterval) {t : ℕ}
-    (f : History 2 t → ℝ) :
-    ∫ y, f y ∂canonicalLaw (bernoulliEnvironment fun j ↦ (θ j : ℝ)) π t =
-      ∑ h : Fin t → Fin 2 × Bool,
-        (canonicalLaw (bernoulliEnvironment fun j ↦ (θ j : ℝ)) π t).real {emb h} * f (emb h) := by
-  classical
-  set μ := canonicalLaw (bernoulliEnvironment fun j ↦ (θ j : ℝ)) π t with hμ
-  set E : Finset (History 2 t) := Finset.univ.image emb with hE
-  have hinj : ∀ g ∈ (Finset.univ : Finset (Fin t → Fin 2 × Bool)), ∀ h ∈ Finset.univ,
-      emb g = emb h → g = h := fun g _ h _ hgh ↦ emb_injective t hgh
-  have hE1 : μ E = 1 := by
-    rw [← sum_measure_singleton, Finset.sum_image hinj]
-    exact sum_atom π θ t
-  have hae : ∀ᵐ y ∂μ, y ∈ (E : Set (History 2 t)) := by
-    rw [ae_iff]
-    change μ (E : Set (History 2 t))ᶜ = 0
-    rw [measure_compl E.measurableSet (measure_ne_top _ _), hE1, measure_univ, tsub_self]
-  calc ∫ y, f y ∂μ = ∫ y in (E : Set (History 2 t)), f y ∂μ := by
-        rw [Measure.restrict_eq_self_of_ae_mem hae]
-    _ = _ := by
-        rw [setIntegral_finset E (IntegrableOn.of_finite E.finite_toSet), Finset.sum_image hinj]
-        simp only [smul_eq_mul]
+-- For two arms, the Bernoulli likelihood of a history is the probability factor of its counts.
+private theorem likelihood_eq_lik {t : ℕ} (θ : Fin 2 → ℝ) (h : Fin t → Fin 2 × Bool) :
+    bernoulliHistoryLikelihood θ h = lik (boolOutcomeCount (0, true))
+      (boolOutcomeCount (0, false)) (boolOutcomeCount (1, true)) (boolOutcomeCount (1, false))
+        (θ 0) (θ 1) h := by
+  rw [bernoulliHistoryLikelihood, Fin.prod_univ_two, lik]
+  ring
 
 end Bridge
 
@@ -648,23 +524,24 @@ theorem exists_le_estimation_regret {n : ℕ} (hn : 1600 ≤ n) (π : Policy 2)
             ∂canonicalLaw (bernoulliEnvironment fun j ↦ (![p, q] j : ℝ)) π n -
           ((p : ℝ) * (1 - p) + q * (1 - q)) / n := by
   classical
-  choose C hC0 hC using fun h : Fin n → Fin 2 × Bool ↦ exists_atom_eq π h
-  have hmass : ∀ p : ℝ, 0 ≤ p → p ≤ 1 → ∑ h, C h *
-      lik (cnt (0, true)) (cnt (0, false)) (cnt (1, true)) (cnt (1, false)) p 0 h = 1 := by
+  choose C hC0 hC using fun h : Fin n → Fin 2 × Bool ↦ exists_canonicalLaw_real_ofBool_eq π h
+  have hmass : ∀ p : ℝ, 0 ≤ p → p ≤ 1 →
+      ∑ h, C h * lik (boolOutcomeCount (0, true)) (boolOutcomeCount (0, false))
+        (boolOutcomeCount (1, true)) (boolOutcomeCount (1, false)) p 0 h = 1 := by
     intro p hp0 hp1
     set θ : Fin 2 → unitInterval := ![⟨p, hp0, hp1⟩, 0] with hθ
-    have h1 := sum_atom π θ n
-    have hr : ∑ h : Fin n → Fin 2 × Bool,
-        (canonicalLaw (bernoulliEnvironment fun j ↦ (θ j : ℝ)) π n).real {emb h} = 1 := by
-      simp only [measureReal_def]
-      rw [← ENNReal.toReal_sum fun _ _ ↦ measure_ne_top _ _, h1, ENNReal.toReal_one]
+    have hr : ∑ h : Fin n → Fin 2 × Bool, (canonicalLaw (bernoulliEnvironment fun j ↦ (θ j : ℝ))
+        π n).real {History.ofBool h} = 1 := by
+      simpa using (integral_canonicalLaw_bernoulli_eq_sum π (fun j ↦ (θ j : ℝ)) (fun j ↦ (θ j).2)
+        (fun _ ↦ (1 : ℝ))).symm
     rw [← hr]
     refine Finset.sum_congr rfl fun h _ ↦ ?_
-    rw [hC h θ]
+    rw [hC h (fun j ↦ (θ j : ℝ)) (fun j ↦ (θ j).2), likelihood_eq_lik]
     simp [hθ]
-  obtain ⟨p, q, hp0, hp1, hq, hk⟩ := exists_le_loss (cnt (0, true)) (cnt (0, false))
-    (cnt (1, true)) (cnt (1, false)) hn C hC0 (fun h ↦ cnt_sum h) hmass
-    (fun h ↦ est (emb h) 0) (fun h ↦ est (emb h) 1)
+  obtain ⟨p, q, hp0, hp1, hq, hk⟩ := exists_le_loss (boolOutcomeCount (0, true))
+    (boolOutcomeCount (0, false)) (boolOutcomeCount (1, true)) (boolOutcomeCount (1, false)) hn C
+    hC0 (fun h ↦ sum_boolOutcomeCount h) hmass (fun h ↦ est (History.ofBool h) 0)
+    (fun h ↦ est (History.ofBool h) 1)
   have hq01 : 0 ≤ q ∧ q ≤ 1 := by
     rcases hq with hq | hq
     · rw [hq]
@@ -680,12 +557,13 @@ theorem exists_le_estimation_regret {n : ℕ} (hn : 1600 ≤ n) (π : Policy 2)
   set θ : Fin 2 → unitInterval := ![⟨p, hp0, hp1⟩, ⟨q, hq01⟩] with hθ
   have hint : ∀ k, ∫ h, (est h k - (θ k : ℝ)) ^ 2
       ∂canonicalLaw (bernoulliEnvironment fun j ↦ (θ j : ℝ)) π n =
-      ∑ h, C h * lik (cnt (0, true)) (cnt (0, false)) (cnt (1, true)) (cnt (1, false)) p q h *
-        (est (emb h) k - θ k) ^ 2 := by
+      ∑ h, C h * lik (boolOutcomeCount (0, true)) (boolOutcomeCount (0, false))
+        (boolOutcomeCount (1, true)) (boolOutcomeCount (1, false)) p q h *
+          (est (History.ofBool h) k - θ k) ^ 2 := by
     intro k
-    rw [integral_eq_sum]
+    rw [integral_canonicalLaw_bernoulli_eq_sum π (fun j ↦ (θ j : ℝ)) (fun j ↦ (θ j).2)]
     refine Finset.sum_congr rfl fun h _ ↦ ?_
-    rw [hC h θ]
+    rw [hC h (fun j ↦ (θ j : ℝ)) (fun j ↦ (θ j).2), likelihood_eq_lik]
     simp [hθ]
   rcases hk with hk | hk
   · refine ⟨0, ?_⟩

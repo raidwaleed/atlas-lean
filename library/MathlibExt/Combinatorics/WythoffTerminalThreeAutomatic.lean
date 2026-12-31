@@ -114,8 +114,10 @@ private def delta (q : Fin 12) (d : Bool) : Fin 12 :=
 
 private def out : Fin 12 → ℕ := ![1, 2, 2, 1, 0, 1, 1, 2, 1, 2, 1, 1]
 
-private def read (p : ℕ × ℕ) (d : Bool) : ℕ × ℕ :=
-  (p.2 + d.toNat, p.1 + p.2 + 2 * d.toNat)
+-- Appending a digit, with the digit's value as a natural number.
+private theorem step_eq (p : ℕ × ℕ) (d : Bool) :
+    fibValuePairStep p d = (p.2 + d.toNat, p.1 + p.2 + 2 * d.toNat) := by
+  cases d <;> rfl
 
 private def small : Fin 12 → ℕ × ℕ :=
   ![(0, 0), (1, 2), (2, 3), (3, 5), (4, 7), 0, 0, 0, 0, 0, 0, 0]
@@ -147,7 +149,7 @@ private theorem brackets : ∀ (q : Fin 12) (d : Bool), 5 ≤ q.val → delta q 
       6 ≤ d.toNat + hi (delta q d) i + i.val + u.val := by decide
 
 private theorem window_step (n s : ℕ) (q : Fin 12) (d : Bool) (hq : 5 ≤ q.val)
-    (hd : delta q d ≠ 0) (w : Window (n, s) q) : Spec (read (n, s) d) (delta q d) := by
+    (hd : delta q d ≠ 0) (w : Window (n, s) q) : Spec (fibValuePairStep (n, s) d) (delta q d) := by
   obtain ⟨hn, hns, rows⟩ := w
   change 5 ≤ n at hn
   change n ≤ s at hns
@@ -167,7 +169,7 @@ private theorem window_step (n s : ℕ) (q : Fin 12) (d : Bool) (hq : 5 ≤ q.va
       change a (n - 5) + 4 ≤ s + 0
       omega
   obtain ⟨hq', hb⟩ := brackets q d hq hd
-  rw [Spec, ite_eq_right (by omega)]
+  rw [step_eq, Spec, ite_eq_right (by omega)]
   change 5 ≤ s + d.toNat ∧ s + d.toNat ≤ n + s + 2 * d.toNat ∧ _
   refine ⟨by omega, by omega, fun i => ?_⟩
   obtain ⟨l, u, h₁, h₂, h₃, h₄⟩ := hb i
@@ -183,15 +185,15 @@ private theorem window_step (n s : ℕ) (q : Fin 12) (d : Bool) (hq : 5 ≤ q.va
 
 private theorem small_step (q : Fin 5) (d : Bool)
     (ok : d = true → delta ⟨q.val, by omega⟩ true ≠ 0) :
-    Spec (read (small ⟨q.val, by omega⟩) d) (delta ⟨q.val, by omega⟩ d) := by
+    Spec (fibValuePairStep (small ⟨q.val, by omega⟩) d) (delta ⟨q.val, by omega⟩ d) := by
   obtain ⟨h₀, h₁, h₂, h₃, h₄, h₅, h₆⟩ := initial
   fin_cases q <;> cases d <;> first
     | exact (ok rfl rfl).elim
-    | norm_num [Spec, Window, read, small, delta, lo, hi, Fin.forall_fin_succ,
+    | norm_num [Spec, Window, fibValuePairStep, small, delta, lo, hi, Fin.forall_fin_succ,
         h₀, h₁, h₂, h₃, h₄, h₅, h₆]
 
 private theorem step_spec (p : ℕ × ℕ) (q : Fin 12) (d : Bool) (h : Spec p q)
-    (ok : d = true → delta q true ≠ 0) : Spec (read p d) (delta q d) := by
+    (ok : d = true → delta q true ≠ 0) : Spec (fibValuePairStep p d) (delta q d) := by
   by_cases hq : q.val < 5
   · rw [Spec, ite_eq_left hq] at h
     subst p
@@ -203,29 +205,7 @@ private theorem step_spec (p : ℕ × ℕ) (q : Fin 12) (d : Bool) (h : Spec p q
       · exact ok rfl
     exact window_step p.1 p.2 q d (by omega) hd h
 
--- The shift error stays strictly between φ - 2 and φ - 1, even for untrimmed words.
 private noncomputable abbrev phi := Real.goldenRatio
-private noncomputable def err (p : ℕ × ℕ) : ℝ := p.2 - phi * p.1
-private def Frame (p : ℕ × ℕ) : Prop := phi - 2 < err p ∧ err p < phi - 1
-
-private theorem frame_step (p : ℕ × ℕ) (d : Bool) (h : Frame p) : Frame (read p d) := by
-  have he : err (read p d) = (1 - phi) * err p + (2 - phi) * d.toNat := by
-    simp only [err, read, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
-    linear_combination -(p.1 : ℝ) * Real.goldenRatio_sq
-  have hn : 1 - phi < 0 := by linarith [Real.one_lt_goldenRatio]
-  have hl := mul_lt_mul_of_neg_left h.2 hn
-  have hu := mul_lt_mul_of_neg_left h.1 hn
-  unfold Frame
-  rw [he]
-  cases d <;> simp only [Bool.toNat_false, Bool.toNat_true, Nat.cast_zero, Nat.cast_one,
-    mul_zero, add_zero, mul_one]
-  all_goals constructor <;> nlinarith [Real.goldenRatio_sq, Real.goldenRatio_lt_two]
-
-private theorem frame_fold (w : List Bool) (p : ℕ × ℕ) (h : Frame p) :
-    Frame (w.foldl read p) := by
-  induction w generalizing p with
-  | nil => exact h
-  | cons d w ih => exact ih _ (frame_step p d h)
 
 -- The value after k trailing zeros. A digit at the next position has weight F(k+2).
 private def weight : ℕ → ℕ × ℕ → ℕ
@@ -233,10 +213,11 @@ private def weight : ℕ → ℕ × ℕ → ℕ
   | k + 1, p => Nat.fib k * p.1 + Nat.fib (k + 1) * p.2
 
 private theorem weight_read (k : ℕ) (p : ℕ × ℕ) (d : Bool) :
-    weight k (read p d) = weight (k + 1) p + d.toNat * Nat.fib (k + 2) := by
+    weight k (fibValuePairStep p d) = weight (k + 1) p + d.toNat * Nat.fib (k + 2) := by
   cases k with
-  | zero => simp [weight, read]
+  | zero => simp [weight, step_eq]
   | succ k =>
+    rw [step_eq]
     change Nat.fib k * (p.2 + d.toNat) + Nat.fib (k + 1) * (p.1 + p.2 + 2 * d.toNat) =
       Nat.fib (k + 1) * p.1 + Nat.fib (k + 2) * p.2 + d.toNat * Nat.fib (k + 3)
     rw [show Nat.fib (k + 3) = Nat.fib (k + 1) + Nat.fib (k + 2) from Nat.fib_add_two,
@@ -246,7 +227,8 @@ private theorem weight_read (k : ℕ) (p : ℕ × ℕ) (d : Bool) :
 private theorem digits (k r : ℕ) (p : ℕ × ℕ) (q : Fin 12) (hr : r < Nat.fib (k + 2))
     (allow : delta q true = 0 → r < Nat.fib (k + 1)) (h : Spec p q) :
     let w := fibGreedyDigits k r
-    (w.foldl read p).1 = weight k p + r ∧ Spec (w.foldl read p) (w.foldl delta q) := by
+    (w.foldl fibValuePairStep p).1 = weight k p + r ∧
+      Spec (w.foldl fibValuePairStep p) (w.foldl delta q) := by
   induction k generalizing r p q with
   | zero =>
     have : r = 0 := by simpa using hr
@@ -266,7 +248,7 @@ private theorem digits (k r : ℕ) (p : ℕ × ℕ) (q : Fin 12) (hr : r < Nat.f
       omega
     · have hz : delta (delta q false) true ≠ 0 :=
         (by decide : ∀ q : Fin 12, delta (delta q false) true ≠ 0) q
-      obtain ⟨hv, hs⟩ := ih r (read p false) (delta q false) (Nat.lt_of_not_ge take)
+      obtain ⟨hv, hs⟩ := ih r (fibValuePairStep p false) (delta q false) (Nat.lt_of_not_ge take)
         (fun he => (hz he).elim) (step_spec p q false h (by simp))
       refine ⟨?_, hs⟩
       simpa only [List.foldl_cons, weight_read, Bool.toNat_false, zero_mul, add_zero] using hv
@@ -308,7 +290,7 @@ private theorem lower_formula (n : ℕ) :
     (a n : ℤ) = ⌊((n + 2 : ℕ) : ℝ) * phi⌋ + correction (n + 1) - 1 := by
   let k := fibDigitCount (n + 1) (n + 1 + 1) 0
   let w := fibGreedyDigits k (n + 1)
-  let p := w.foldl read (0, 0)
+  let p := w.foldl fibValuePairStep (0, 0)
   have bound : n + 1 < Nat.fib (k + 2) := by
     apply count_bound
     rw [Nat.zero_add]
@@ -321,8 +303,7 @@ private theorem lower_formula (n : ℕ) :
   have hval : p.1 = n + 1 := by simpa only [hw, zero_add] using hn
   have ho := readout p (w.foldl delta 0) (by omega) hs
   have hcorr : correction (n + 1) = out (w.foldl delta 0) := congrArg out (fold_trim w)
-  have hf := frame_fold w (0, 0) (by
-    simp [Frame, err, phi, Real.one_lt_goldenRatio, Real.goldenRatio_lt_two])
+  have hf := fibValuePair_snd_sub_goldenRatio_mul_fst_mem_Ioo w
   change phi - 2 < (p.2 : ℝ) - phi * p.1 ∧ (p.2 : ℝ) - phi * p.1 < phi - 1 at hf
   have hfloor : ⌊((n + 2 : ℕ) : ℝ) * phi⌋ = (p.2 : ℤ) + 1 := by
     rw [hval] at hf

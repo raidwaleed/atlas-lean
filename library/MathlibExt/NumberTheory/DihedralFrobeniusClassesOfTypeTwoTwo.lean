@@ -21,15 +21,6 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 open NumberField Ideal Polynomial Equiv
 open scoped NumberField Pointwise
-private lemma fixed {p : ℕ} [Fact p.Prime] {T : Type*} [Field T] (j : ZMod p →+* T) (a : T) :
-    a^p=a ↔ a∈j.range := by
-  let F : (ZMod p)[X] := X^p-X
-  have sp : F.Splits := by simpa [F] using FiniteField.splits_X_pow_card_sub_X (K:=ZMod p) p
-  have nz : F≠0 := X_pow_sub_X_ne_zero (Fact.out : Nat.Prime p).one_lt
-  constructor
-  · intro H; apply sp.mem_range_of_isRoot nz
-    simpa [F,Polynomial.IsRoot] using sub_eq_zero.mpr H
-  · rintro ⟨b,rfl⟩; rw [← map_pow,ZMod.pow_card]
 private lemma fourRoots {R : Type*} [CommRing R] [IsDomain R] (a b w : R)
     (A : a ^ 4 = b ^ 4) (W : w ^ 2 = -1) : a=b ∨ a=w*b ∨ a= -b ∨ a= -(w*b) := by
   have z : (a^2)^2=(b^2)^2 := by simpa [← pow_mul] using A
@@ -92,10 +83,13 @@ private lemma chart {p : ℕ} [Fact p.Prime] (odd : p ≠ 2) {T : Type*} [Field 
   refine ⟨wp,fun q ↦ ⟨?_,par.mpr (Or.inl q)⟩,?_,fun q ↦ par.mpr (Or.inr q)⟩
   · have wi : w^p=w := by simpa [show p%4=1 by omega] using wp
     constructor
-    · intro h; rw [h] at F; obtain ⟨b,B⟩ := (fixed j a).mp F
+    · intro h; rw [h] at F; have := charP_of_injective_ringHom j.injective p
+      obtain ⟨b,B⟩ := RingHom.mem_fieldRange.mp
+        ((bot_le : ⊥ ≤ j.fieldRange) ((Subfield.mem_bot_iff_pow_eq_self T p).mpr F))
       exact ⟨b,j.injective (by rw [map_pow,B,A,map_ofNat])⟩
     · rintro ⟨b,B⟩; have ba : (j b)^4=a^4 := by rw [← map_pow,B,map_ofNat,A]
-      have J := (fixed j (j b)).mpr ⟨_,rfl⟩; have op' := Nat.odd_iff.mpr op
+      have J : j b^p=j b := by rw [← map_pow,ZMod.pow_card]
+      have op' := Nat.odd_iff.mpr op
       have ap : a^p=a := by
         rcases fourRoots (j b) a w ba W with h|h|h|h <;> rw [h] at J
         · exact J

@@ -28,15 +28,6 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 open Polynomial NumberField Ideal Module Equiv
 open scoped NumberField Pointwise
-private lemma fixed {p : ℕ} [Fact p.Prime] {T : Type*} [Field T] (j : ZMod p →+* T) (a : T) :
-    a^p=a ↔ a∈j.range := by
-  let F : (ZMod p)[X] := X^p-X
-  have sp : F.Splits := by simpa [F] using FiniteField.splits_X_pow_card_sub_X (K:=ZMod p) p
-  have nz : F≠0 := X_pow_sub_X_ne_zero (Fact.out : Nat.Prime p).one_lt
-  constructor
-  · intro H; apply sp.mem_range_of_isRoot nz
-    simpa [F,Polynomial.IsRoot] using sub_eq_zero.mpr H
-  · rintro ⟨b,rfl⟩; rw [← map_pow,ZMod.pow_card]
 open Classical in
 /-- **Frobenius elements and roots modulo $p$.** Let $F \in \mathbb{Z}[X]$ be monic and let $p$ be
 a prime such that $F$ is separable over $\mathbb{Q}$ and its reduction $\bar F$ modulo $p$ is
@@ -121,13 +112,17 @@ public theorem exists_isArithFrobAt_card_fixedPoints_eq_card_roots {F : ℤ[X]} 
       rw [aeval_def,← eval_map]; change (h.map j).eval (j b.1)=0
       rw [eval_map,eval₂_at_apply,b.property,map_zero])
     obtain ⟨z,B⟩ := onto ⟨_,hh⟩; have Z : red z=j b.1 := Subtype.ext_iff.mp B
-    exact ⟨⟨z,inj ((key z).trans (Z ▸ (fixed j (j b.1)).mpr ⟨_,rfl⟩))⟩,Z⟩
+    have J : j b.1^p=j b.1 := by rw [← map_pow,ZMod.pow_card]
+    exact ⟨⟨z,inj ((key z).trans (Z ▸ J))⟩,Z⟩
   choose l hl using lift
   have bij : Function.Bijective l := by
     constructor
     · intro b c e; apply Subtype.ext; apply j.injective; rw [← hl,← hl,e]
     · intro z; have W : (red z.1)^p=red z.1 := (key z.1).symm.trans (congrArg red z.property)
-      obtain ⟨a,A⟩ := (fixed j _).mp W; have R : h.IsRoot a := by
+      have := charP_of_injective_ringHom j.injective p
+      obtain ⟨a,A⟩ := RingHom.mem_fieldRange.mp
+        ((bot_le : ⊥ ≤ j.fieldRange) ((Subfield.mem_bot_iff_pow_eq_self T p).mpr W))
+      have R : h.IsRoot a := by
         apply j.injective; rw [map_zero,← eval₂_at_apply,← eval_map,A]; exact rv z.1
       refine ⟨⟨a,R⟩,Subtype.ext (inj ((hl ⟨a,R⟩).trans A))⟩
   refine ⟨(Fintype.card_congr (Equiv.ofBijective l bij)).symm,?_⟩

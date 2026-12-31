@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.MachineLearning.VerifiableRewards.LeaveOneOutBaseline
 public import Mathlib.Data.Matrix.Mul
+import MathlibExt.Algebra.BigOperators.ProductWeights
 
 /-!
 # Baselines for corrected answers
@@ -156,29 +157,13 @@ private theorem sum_prod_smul_eq_zero (π : T → ℝ) {n : ℕ} (i : Fin n) (G 
     (hG : ∀ z, ∑ u, π u • G u z = 0)
     (hind : ∀ u y z, (∀ k, k ≠ i → y k = z k) → G u y = G u z) :
     ∑ y : Fin n → T, (∏ k, π (y k)) • G (y i) y = 0 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := i.isLt; omega⟩
-  rw [← (Fin.insertNthEquiv (fun _ ↦ T) i).sum_comp, Fintype.sum_prod_type]
-  simp only [Fin.insertNthEquiv_apply, Fin.insertNth_apply_same]
-  have hprod : ∀ (u : T) (y : Fin m → T),
-      ∏ k, π (Fin.insertNth (α := fun _ ↦ T) i u y k) = π u * ∏ k, π (y k) :=
-    fun u y ↦ by rw [Fin.prod_univ_succAbove _ i]; simp
-  simp only [hprod]
-  rcases isEmpty_or_nonempty T with hT | ⟨⟨w⟩⟩
-  · simp
-  have hrw : ∀ (u : T) (y : Fin m → T), G u (Fin.insertNth (α := fun _ ↦ T) i u y) =
-      G u (Fin.insertNth (α := fun _ ↦ T) i w y) :=
-    fun u y ↦ hind u _ _ fun k hk ↦ by
-      obtain ⟨k', rfl⟩ := Fin.exists_succAbove_eq hk
-      simp
-  simp only [hrw]
-  rw [sum_comm]
-  refine sum_eq_zero fun y _ ↦ ?_
-  have := hG (Fin.insertNth (α := fun _ ↦ T) i w y)
-  calc ∑ u, (π u * ∏ k, π (y k)) • G u (Fin.insertNth (α := fun _ ↦ T) i w y)
-      = (∏ k, π (y k)) • ∑ u, π u • G u (Fin.insertNth (α := fun _ ↦ T) i w y) := by
-        rw [smul_sum]
-        exact sum_congr rfl fun u _ ↦ by rw [smul_smul, mul_comm]
-    _ = 0 := by rw [this, smul_zero]
+  refine ext_inner_right ℝ fun w ↦ ?_
+  simp only [inner_zero_left, sum_inner, real_inner_smul_left]
+  exact MetaMathlibExt.sum_prod_mul_eq_zero_of_sum_mul_eq_zero π i (fun u y ↦ inner ℝ (G u y) w)
+    (fun z ↦ by
+      simpa only [sum_inner, real_inner_smul_left, inner_zero_left] using
+        congrArg (fun x ↦ inner ℝ x w) (hG z))
+    (fun u y z h ↦ by rw [hind u y z h])
 
 -- For real functions `F_j` of mean `0`, `E (∑_j F_j(y_j))² = ∑_j E F_j²`.
 private theorem sum_prod_mul_sq_sum (π : T → ℝ) (hπ : ∑ z, π z = 1) {n : ℕ} (F : Fin n → T → ℝ)
