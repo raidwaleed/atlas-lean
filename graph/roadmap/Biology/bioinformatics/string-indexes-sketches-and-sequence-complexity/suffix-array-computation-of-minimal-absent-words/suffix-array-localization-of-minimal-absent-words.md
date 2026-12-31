@@ -1,22 +1,22 @@
 # Suffix-array localization of minimal absent words
 
-**Definitions.** Let $y = y[0]\dots y[n-1]$ be a word over an ordered alphabet $\Sigma$ of constant size $\sigma$. A word $x$ of length $m \ge 2$ is a *minimal absent word* of $y$ if $x$ does not occur in $y$ but every proper factor of $x$ does. For a factor $x_1$ of $y$ define the left-context sets
+**Definitions.** Let $y = y[0]\dots y[n-1]$ be a word of length $n \ge 1$ over an ordered alphabet $\Sigma$ of constant size $\sigma$. A word $x$ of length $m \ge 2$ is a *minimal absent word* of $y$ if $x$ does not occur in $y$ but every proper factor of $x$ does. For a factor $x_1$ of $y$ define the left-context sets
 
 $$B_1(x_1) = \{\, y[j-1] : x_1 \text{ occurs at position } j \,\}, \qquad B_2(x_1) = \{\, y[j-1] : x_1[0..|x_1|-2] \text{ occurs at position } j \,\}.$$
 
-Let $\mathrm{SA}$ be the suffix array of $y$ and $\mathrm{LCP}[i]$ the length of the longest common prefix of the suffixes at ranks $i-1$ and $i$.
+Here $j \ge 1$, and the empty word occurs at every position $0, \dots, n$. Let $\mathrm{SA}$ be the suffix array of the $n$ nonempty suffixes of $y$ and $\mathrm{LCP}[i]$ the length of the longest common prefix of the suffixes at ranks $i-1$ and $i$, with $\mathrm{LCP}[0] = \mathrm{LCP}[n] = 0$.
 
-**Lemma (context characterization).** $x$ is a minimal absent word of $y$ if and only if $x[0] \in B_2(x_1) \setminus B_1(x_1)$, where $x_1 = x[1..m-1]$.
+**Lemma (context characterization).** Let $x$ be a word of length $m \ge 2$ such that $x_1 = x[1..m-1]$ occurs in $y$. Then $x$ is a minimal absent word of $y$ if and only if $x[0] \in B_2(x_1) \setminus B_1(x_1)$.
 
 **Lemma (localization).** If $x$ is a minimal absent word of $y$ and $x_1 = x[1..m-1]$, then for some rank $i \in [0, n-1]$ either $x_1 = y[\mathrm{SA}[i] .. \mathrm{SA}[i] + \mathrm{LCP}[i]]$ or $x_1 = y[\mathrm{SA}[i] .. \mathrm{SA}[i] + \mathrm{LCP}[i+1]]$.
 
-**Theorem.** Hence all minimal absent words of $y$ are obtained by computing $B_1$ and $B_2$ for the $2n$ candidate factors $S_{2i} = y[\mathrm{SA}[i]..\mathrm{SA}[i]+\mathrm{LCP}[i]]$ and $S_{2i+1} = y[\mathrm{SA}[i]..\mathrm{SA}[i]+\mathrm{LCP}[i+1]]$ and reporting each letter of $B_2(S_j) \setminus B_1(S_j)$; with a top-down and a bottom-up stack pass over $\mathrm{SA}$ and $\mathrm{LCP}$ this takes $O(n)$ time and space, each minimal absent word being reported in constant time as a tuple $\langle a, (i,j)\rangle$ meaning $x = a\, y[i..j]$.
+**Theorem.** Hence all minimal absent words of $y$ are obtained by computing $B_1$ and $B_2$ for the candidate factors $S_{2i} = y[\mathrm{SA}[i]..\mathrm{SA}[i]+\mathrm{LCP}[i]]$ and $S_{2i+1} = y[\mathrm{SA}[i]..\mathrm{SA}[i]+\mathrm{LCP}[i+1]]$, $0 \le i < n$, leaving out each window that runs past the end of $y$ (so there are at most $2n$ candidates), reporting the word $a\,S_j$ for each letter $a$ of $B_2(S_j) \setminus B_1(S_j)$, and taking the union of the reported words; with a top-down and a bottom-up stack pass over $\mathrm{SA}$ and $\mathrm{LCP}$ this takes $O(n)$ time and space, each minimal absent word being reported in constant time as a tuple $\langle a, (i,j)\rangle$ meaning $x = a\, y[i..j]$.
 
 For example, $y = \mathtt{AABABABB}$ has exactly seven minimal absent words: $\mathtt{AAA}$, $\mathtt{AABABB}$, $\mathtt{AABB}$, $\mathtt{BAA}$, $\mathtt{BABABA}$, $\mathtt{BBA}$, $\mathtt{BBB}$.
 
 ## Expansion
 
-If $p \in B_2(x_1) \setminus B_1(x_1)$, then $p\,x_1[0..|x_1|-2]$ and $x_1$ both occur while $p\,x_1$ does not, so every proper factor of $p\,x_1$ occurs; the converse reads the same facts backwards. For localization, take an occurrence of $x[0..m-2]$ at $j$ and of $x_1$ at $k$: the suffixes starting at $j+1$ and $k$ share exactly $x_2 = x[1..m-2]$ as longest common prefix (it cannot extend, or $x$ would occur), so all $\mathrm{LCP}$ values between their ranks are at least $m-2$ with equality somewhere; the extreme rank achieving equality spells $x_1$ through one of the two candidate windows. Since there are only $2n$ candidates and each left-context set has at most $\sigma$ letters, the number of minimal absent words is $O(\sigma n)$, matching the known upper bound, and the algorithm is linear for fixed $\sigma$. Minimal absent words are used as alignment-free signatures for comparing genomes.
+If $p \in B_2(x_1) \setminus B_1(x_1)$, then $p\,x_1[0..|x_1|-2]$ and $x_1$ both occur while $p\,x_1$ does not, so every proper factor of $p\,x_1$ occurs; the converse reads the same facts backwards. For localization with $m = 2$, use the first suffix beginning with $x_1$: its preceding $\mathrm{LCP}$ is zero, including at rank zero, and its window is $x_1$. For $m \ge 3$, take an occurrence of $x[0..m-2]$ at $j$ and of $x_1$ at $k$: the suffixes starting at $j+1$ and $k$ share exactly $x_2 = x[1..m-2]$ as longest common prefix (it cannot extend, or $x$ would occur), so all $\mathrm{LCP}$ values between their ranks are at least $m-2$ with equality somewhere. At the place of equality nearest to the rank of $k$, the suffix on the side of $k$ begins with $x_1$, and one of its two candidate windows spells $x_1$. Since there are at most $2n$ candidates and each left-context set has at most $\sigma$ letters, the number of minimal absent words is $O(\sigma n)$, matching the known upper bound, and the algorithm is linear for fixed $\sigma$. Minimal absent words are used as alignment-free signatures for comparing genomes.
 
 ## Sources
 
