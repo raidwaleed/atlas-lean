@@ -18,6 +18,9 @@ Cayley trees of free groups, free actions on graphs, the characterization of fre
 - [A free group on at least two generators contains free subgroups with arbitrarily large finite bases](free-groups-contain-free-subgroups-of-large-finite-rank.md)
 - [Torsion-free subgroups of a free product of two finite groups are free](torsion-free-subgroups-of-free-products-of-finite-groups.md)
 - [Freeness on vertices and absence of inversions](is-free-graph-action-iff.md)
+- [Centraliser of a hyperbolic automorphism of a tree](centraliser-of-a-hyperbolic-tree-automorphism.md)
+- [Ihara's theorem for the special linear group of degree two over a local field](ihara-theorem.md)
+- [Property (FA) for integral special linear groups of degree at least three](property-fa-for-integral-special-linear-groups.md)
 
 ## Related topics
 
