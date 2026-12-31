@@ -20,16 +20,35 @@ Then there are a positive level $N$ and a sequence $b:\mathbb N\to R$ such that 
 - [Formal Hecke eigensystems](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-algebras-and-deformation-rings/formal-hecke-operators-and-reduction-modulo-3-of/is-eigensystem.md)
 - [Quadratic character modulo three](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-algebras-and-deformation-rings/formal-hecke-operators-and-reduction-modulo-3-of/chi-neg-three.md)
 - [Width-one Fourier coefficients](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/fourier-expansions-of-modular-forms/q-coeff.md)
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
+- [Finite field with a prescribed prime power cardinality](../../../../FieldTheory/finite-fields/finite-field-existence.md)
+- [Section of reduction modulo three](explicit-section-of-reduction-modulo-three.md), for the ring and reduction convention.
+- [Cyclotomic action on roots of unity](../../../../NumberTheory/algebraic-number-theory/galois-representations/cyclotomic-character/ell-adic-cyclotomic-character-spec.md), reduced modulo three.
+- [Trace of a square matrix](../../../../LinearAlgebra/linear-maps-and-duality/trace-of-a-linear-map/trace.md)
+- [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
+- [The congruence subgroup $\Gamma_1(N)$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
+- [Cusp form](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/cusp-form.md)
 
 ## Proof depends on
 
-- [Weight-one trace realization without level control](weight-one-traces-for-a-lift-of-a-surjective-mod-three-representation.md)
 - [Existence of a valuation and Frobenius](../../../../RingTheory/valuation-rings/inertia-and-places-above-a-prime/frobenius-exists/exists-is-frobenius-at-rat.md)
 - [Frobenius at a prescribed valuation](../../../../RingTheory/valuation-rings/inertia-and-places-above-a-prime/frobenius-exists/exists-is-frobenius-at-of-lies-over-prim.md)
+- [The characteristic-zero lift of a surjective mod-three representation](characteristic-zero-lift-of-a-surjective-mod-three-representation.md)
+- [The two signs of the decomposition action at three](the-two-signs-of-the-decomposition-action-at-three.md)
+- [Even conductor exponents away from three for the octahedral lift](even-conductor-exponents-away-from-three-for-the-octahedral-lift.md)
+- [Residue classes of weight-one coefficients after removing threes](residue-classes-of-weight-one-coefficients-after-removing-threes.md)
+- [Primitive forms of specified weight and character](../../../../NumberTheory/algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-rankin-bound/primitive-forms-of-type-k-epsilon.md)
+- [Hecke relations and Euler product at the primitive level](../../../../NumberTheory/algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-rankin-bound/euler-product-of-a-primitive-form.md)
+- [Arithmetic Frobenius on roots of unity away from their order](../../../../NumberTheory/algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/proof-of-the-lambda-adic-representations-of-eigenforms/arithmetic-frobenius-on-roots-of-unity.md)
+- [Local Artin conductor](../../../../RingTheory/ramification/finite-ramification-conductors/artin-conductor.md)
+- [Artin local denominator](../../../../NumberTheory/zeta-l-functions/dirichlet-l-functions/artin-l-functions/artin-local-denominator.md), written with the variable $X$.
+- Open input: weight-one newform matching for this odd irreducible octahedral lift $V$. Require a primitive form at its Artin conductor $N$ whose character agrees with $\chi_{-3}$ on integers prime to $3N$. For every prime $p$ and every place $A$ above it, require $v_p(N)$ to equal the local Artin exponent and the primitive local denominator to equal $\det(1-XF\mid V^{I_A})$ for arithmetic Frobenius $F$. This includes the ramified places.
 
 ## Expansion
 
-Separate the conductor calculation for the complex lift from the adjustments to its Fourier coefficients. At three, isolate the noncentral image of order two, the dimension of its invariant space and the resulting conductor exponent. Track the exponent again at the final level, not just at the conductor.
+Compare [Weight-one trace realization without level control](weight-one-traces-for-a-lift-of-a-surjective-mod-three-representation.md): existence at an unspecified level does not control the exponent of three.
+
+Use the one specified place above three to obtain exponent one and a sign for the coefficient at three. At every other prime the exponent is zero or two, and it is two precisely when the inertia image is nontrivial. Apply the Hecke relations at the matched primitive level itself. The lift’s trace table determines which of $\mathbb Z$ and $\sqrt{-2}\mathbb Z$ contains each good prime coefficient. Propagate this distinction along the recurrence before pulling back the coefficients through the embedding. Neither changing the level nor replacing the form by an old form is needed. Matching at the conductor, including the bad factors, remains open.
 
 ## Sources
 
