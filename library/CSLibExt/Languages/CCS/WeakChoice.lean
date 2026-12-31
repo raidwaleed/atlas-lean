@@ -42,49 +42,32 @@ open Cslib Cslib.LTS
 
 variable {Action : Type*} [HasTau Action]
 
-private theorem silentClosure_choice_left_to_rooted
-    {left right before after target : FiniteProcess Action} {label : Action}
-    (hprefix : (lts (Action := Action)).τSTr left before)
-    (hmiddle : Step before label after)
-    (hsuffix : (lts (Action := Action)).τSTr after target) :
-    RootedWeakStep (lts := lts (Action := Action))
-      (.choice left right) label target := by
-  rcases Relation.ReflTransGen.cases_head hprefix with hEq | ⟨middle, head, tail⟩
-  · subst before
-    exact ⟨.choice left right, after, Relation.ReflTransGen.refl, .choiceLeft hmiddle,
-      hsuffix⟩
-  · exact ⟨before, after, τSTr.cons (.choiceLeft head) tail, hmiddle, hsuffix⟩
-
-private theorem silentClosure_choice_right_to_rooted
-    {left right before after target : FiniteProcess Action} {label : Action}
-    (hprefix : (lts (Action := Action)).τSTr right before)
-    (hmiddle : Step before label after)
-    (hsuffix : (lts (Action := Action)).τSTr after target) :
-    RootedWeakStep (lts := lts (Action := Action))
-      (.choice left right) label target := by
-  rcases Relation.ReflTransGen.cases_head hprefix with hEq | ⟨middle, head, tail⟩
-  · subst before
-    exact ⟨.choice left right, after, Relation.ReflTransGen.refl, .choiceRight hmiddle,
-      hsuffix⟩
-  · exact ⟨before, after, τSTr.cons (.choiceRight head) tail, hmiddle, hsuffix⟩
+/-- If every step of `source` is also a step of `source'`, then every rooted weak transition of
+`source` is also one of `source'`, with the same label and target. -/
+private theorem rootedWeakStep_of_step_imp {source source' target : FiniteProcess Action}
+    {label : Action} (himp : ∀ {action next}, Step source action next → Step source' action next)
+    (hstep : RootedWeakStep (lts := lts (Action := Action)) source label target) :
+    RootedWeakStep (lts := lts (Action := Action)) source' label target := by
+  obtain ⟨before, after, hprefix, hmiddle, hsuffix⟩ := hstep
+  rcases Relation.ReflTransGen.cases_head hprefix with rfl | ⟨middle, head, tail⟩
+  · exact ⟨source', after, .refl, himp hmiddle, hsuffix⟩
+  · exact ⟨before, after, τSTr.cons (himp head) tail, hmiddle, hsuffix⟩
 
 /-- A rooted weak transition of the left summand lifts through choice. -/
 theorem rootedWeakStep_choiceLeft {left target right : FiniteProcess Action}
     {label : Action}
     (hstep : RootedWeakStep (lts := (lts (Action := Action))) left label target) :
     RootedWeakStep (lts := lts (Action := Action))
-      (.choice left right) label target := by
-  obtain ⟨before, after, hprefix, hmiddle, hsuffix⟩ := hstep
-  exact silentClosure_choice_left_to_rooted hprefix hmiddle hsuffix
+      (.choice left right) label target :=
+  rootedWeakStep_of_step_imp .choiceLeft hstep
 
 /-- A rooted weak transition of the right summand lifts through choice. -/
 theorem rootedWeakStep_choiceRight {right target left : FiniteProcess Action}
     {label : Action}
     (hstep : RootedWeakStep (lts := (lts (Action := Action))) right label target) :
     RootedWeakStep (lts := lts (Action := Action))
-      (.choice left right) label target := by
-  obtain ⟨before, after, hprefix, hmiddle, hsuffix⟩ := hstep
-  exact silentClosure_choice_right_to_rooted hprefix hmiddle hsuffix
+      (.choice left right) label target :=
+  rootedWeakStep_of_step_imp .choiceRight hstep
 
 /-- Compatibility specialization of generic observational congruence to the
 finite CCS transition system. -/
@@ -96,40 +79,20 @@ theorem prefix_observationCongruent (action : Action) {left right : FiniteProces
     (hcontinuation :
       HomWeakBisimilarity (lts (Action := Action)) left right) :
     ObservationCongruent (.prefix action left) (.prefix action right) := by
-  constructor
-  · intro label next hstep
-    change Step (.prefix action left) label next at hstep
-    rw [prefix_step_iff] at hstep
-    obtain ⟨rfl, rfl⟩ := hstep
-    exact ⟨right, rootedWeakStep_of_tr (.prefix _ _), hcontinuation⟩
-  · intro label next hstep
-    change Step (.prefix action right) label next at hstep
-    rw [prefix_step_iff] at hstep
-    obtain ⟨rfl, rfl⟩ := hstep
-    exact ⟨left, rootedWeakStep_of_tr (.prefix _ _), hcontinuation⟩
+  constructor <;> intro label next hstep <;> obtain ⟨rfl, rfl⟩ := prefix_step_iff.1 hstep
+  · exact ⟨right, rootedWeakStep_of_tr (.prefix _ _), hcontinuation⟩
+  · exact ⟨left, rootedWeakStep_of_tr (.prefix _ _), hcontinuation⟩
 
 /-- Binary choice preserves observational congruence. -/
 theorem choice_observationCongruent {left₁ left₂ right₁ right₂ : FiniteProcess Action}
     (hleft : ObservationCongruent left₁ left₂)
     (hright : ObservationCongruent right₁ right₂) :
     ObservationCongruent (.choice left₁ right₁) (.choice left₂ right₂) := by
-  constructor
-  · intro label next hstep
-    change Step (.choice left₁ right₁) label next at hstep
-    rw [choice_step_iff] at hstep
-    rcases hstep with hstep | hstep
-    · obtain ⟨next', hnext', hrel⟩ := hleft.1 hstep
-      exact ⟨next', rootedWeakStep_choiceLeft hnext', hrel⟩
-    · obtain ⟨next', hnext', hrel⟩ := hright.1 hstep
-      exact ⟨next', rootedWeakStep_choiceRight hnext', hrel⟩
-  · intro label next hstep
-    change Step (.choice left₂ right₂) label next at hstep
-    rw [choice_step_iff] at hstep
-    rcases hstep with hstep | hstep
-    · obtain ⟨next', hnext', hrel⟩ := hleft.2 hstep
-      exact ⟨next', rootedWeakStep_choiceLeft hnext', hrel⟩
-    · obtain ⟨next', hnext', hrel⟩ := hright.2 hstep
-      exact ⟨next', rootedWeakStep_choiceRight hnext', hrel⟩
+  constructor <;> intro label next hstep <;> rcases choice_step_iff.1 hstep with hstep | hstep
+  · exact (hleft.1 hstep).imp fun _ h => h.imp_left rootedWeakStep_choiceLeft
+  · exact (hright.1 hstep).imp fun _ h => h.imp_left rootedWeakStep_choiceRight
+  · exact (hleft.2 hstep).imp fun _ h => h.imp_left rootedWeakStep_choiceLeft
+  · exact (hright.2 hstep).imp fun _ h => h.imp_left rootedWeakStep_choiceRight
 
 /-- Prefix preserves observational congruence componentwise. -/
 theorem prefix_observationCongruent_congr (action : Action) {left right : FiniteProcess Action}
@@ -141,37 +104,15 @@ theorem prefix_observationCongruent_congr (action : Action) {left right : Finite
 theorem tau_prefix_weaklyBisimilar (process : FiniteProcess Action) :
     HomWeakBisimilarity (lts (Action := Action))
       (.prefix HasTau.τ process) process := by
-  let relation : FiniteProcess Action → FiniteProcess Action → Prop := fun left right =>
-    left = .prefix HasTau.τ process ∧ right = process ∨ left = right
-  have hbisim : IsWeakBisimulation
-      (lts (Action := Action)) (lts (Action := Action)) relation := by
-    apply _root_.Cslib.LTS.IsSWBisimulation.isWeakBisimulation
-    intro left right hrel label
-    constructor
-    · intro next hstep
-      rcases hrel with hpair | heq
-      · rcases hpair with ⟨hleft, hright⟩
-        rw [hleft] at hstep
-        change Step (.prefix HasTau.τ process) label next at hstep
-        rw [prefix_step_iff] at hstep
-        obtain ⟨hlabel, hnext⟩ := hstep
-        rw [hright]
-        subst label
-        rw [← hnext]
-        exact ⟨next, STr.refl, Or.inr rfl⟩
-      · exact ⟨next, STr.single (heq ▸ hstep), Or.inr rfl⟩
-    · intro next hstep
-      rcases hrel with hpair | heq
-      · rcases hpair with ⟨hleft, hright⟩
-        rw [hright] at hstep
-        change Step process label next at hstep
-        rw [hleft]
-        exact ⟨next,
-          _root_.Cslib.LTS.STr.tr (τSTr.of_tr (.prefix HasTau.τ process)) hstep
-            τSTr.refl,
-          Or.inr rfl⟩
-      · exact ⟨next, STr.single (heq.symm ▸ hstep), Or.inr rfl⟩
-  exact ⟨relation, Or.inl ⟨rfl, rfl⟩, hbisim⟩
+  refine ⟨fun left right => left = .prefix HasTau.τ process ∧ right = process ∨ left = right,
+    Or.inl ⟨rfl, rfl⟩, _root_.Cslib.LTS.IsSWBisimulation.isWeakBisimulation ?_⟩
+  rintro left right (⟨rfl, rfl⟩ | rfl) label <;> refine ⟨fun next hstep => ?_, fun next hstep => ?_⟩
+  · obtain ⟨rfl, rfl⟩ := prefix_step_iff.1 hstep
+    exact ⟨next, STr.refl, Or.inr rfl⟩
+  · exact ⟨next, _root_.Cslib.LTS.STr.tr (τSTr.of_tr (.prefix HasTau.τ right)) hstep τSTr.refl,
+      Or.inr rfl⟩
+  · exact ⟨next, STr.single hstep, Or.inr rfl⟩
+  · exact ⟨next, STr.single hstep, Or.inr rfl⟩
 
 /-- Commutativity of choice, restated at the observational-congruence level. -/
 theorem choice_comm_observationCongruent (left right : FiniteProcess Action) :
