@@ -1,10 +1,17 @@
-# The equivalence fails without the payoff or the probability boost
+# Limits of equilibria of perturbed evidence games with one zero bonus or minimum probability
 
-The game below satisfies all assumptions in [Evidence game](evidence-game.md), and the conclusion of [Commitment does not help in evidence games](commitment-does-not-help-in-evidence-games.md) fails for limits of equilibria of perturbed games in which the payoff boost or the probability boost is dropped. Unless stated otherwise, $h_t(x) = -(x - t)^2$ and the prior is uniform; reward vectors and strategies list types in increasing order. An *equilibrium* is defined by (A) and (P) as in [Equilibrium of an evidence game](equilibrium-of-an-evidence-game.md), with each type maximizing its own payoff where types differ; a reward scheme gives type $t$ its preferred reward among $\{\rho(s) : s \in L(t)\}$.
+Consider an [evidence game](evidence-game.md) with types $T = \{0, 2, 4, 6\}$, the uniform prior on $T$, the message sets $L(0) = \{0, 4\}$, $L(2) = T$, $L(4) = \{4\}$ and $L(6) = \{4, 6\}$, and the principal's payoffs $h_t(x) = -(x - t)^2$ for $t \in T$ and $x \in \mathbb R$. Outcomes list the types in increasing order.
 
-*Without the payoff or the probability boost.* $T = \{0, 2, 4, 6\}$, $L(0) = \{0, 4\}$, $L(2) = T$, $L(4) = \{4\}$, $L(6) = \{4, 6\}$. The unique optimal mechanism outcome is $(2, 4, 2, 4)$; the outcome $(3, 3, 3, 3)$ is a limit of equilibria of the perturbed games $\Gamma^\varepsilon$ both when $\varepsilon_6 = 0$ and all other $\varepsilon_t, \varepsilon_{t|t}$ equal $\varepsilon \to 0$, and when $\varepsilon_{6|6} = 0$ and all others equal $\varepsilon \to 0$.
+For a number $0 < \varepsilon \le 1$, let $\Gamma^\varepsilon$ be the perturbed game of [Truth-leaning equilibrium of an evidence game](truth-leaning-equilibrium-of-an-evidence-game.md) with one of the following two choices of the bonuses $\varepsilon_t$ and the minimum probabilities $\varepsilon_{t \mid t}$, the value $0$ also being allowed where it is named:
 
-The perturbed games are those of the page on truth-leaning equilibria, with the value $0$ also allowed for the named boost. In the second case message $6$ may be sent by no type; it then has no posterior, and its reward is not restricted, as in (P).
+- $\varepsilon_6 = 0$, and all other bonuses and all minimum probabilities equal $\varepsilon$;
+- $\varepsilon_{6 \mid 6} = 0$, and all other minimum probabilities and all bonuses equal $\varepsilon$.
+
+An equilibrium of $\Gamma^\varepsilon$ is a pair $(\sigma, \rho)$ that satisfies the two conditions stated on that page, the second one for every message $s$ with $\bar\sigma(s) > 0$. In the second case message $6$ may be sent by no type; it then has no posterior, and its reward is not restricted, as in (P) of [Equilibrium of an evidence game](equilibrium-of-an-evidence-game.md).
+
+For each of the two choices, the games $\Gamma^\varepsilon$ with sufficiently small $\varepsilon$ have equilibria $(\sigma^\varepsilon, \rho^\varepsilon)$ whose outcomes, with entries $\max_{s \in L(t)} \rho^\varepsilon(s)$, converge to $(3, 3, 3, 3)$ as $\varepsilon \to 0$. The vector $(3, 3, 3, 3)$ is not an [optimal mechanism outcome](optimal-mechanism-outcome-of-an-evidence-game.md) of the unperturbed game.
+
+See [Optimal mechanism outcome of a four-type evidence game](optimal-mechanism-outcome-of-a-four-type-evidence-game.md) for the optimal mechanism outcome of this game, and [Commitment does not help in evidence games](commitment-does-not-help-in-evidence-games.md) for truth-leaning equilibria.
 
 ## Depends on
 
@@ -15,7 +22,7 @@ The perturbed games are those of the page on truth-leaning equilibria, with the 
 
 ## Proof depends on
 
-- The theorem `Domains.Economics.MechanismDesign.EvidenceGames.isOptimalMechanismOutcome_iff_twoPieces` of the library, for the optimal mechanism outcome only; the two limits are proved in the description of this change
+- [Optimal mechanism outcome of a four-type evidence game](optimal-mechanism-outcome-of-a-four-type-evidence-game.md)
 
 ## Sources
 
