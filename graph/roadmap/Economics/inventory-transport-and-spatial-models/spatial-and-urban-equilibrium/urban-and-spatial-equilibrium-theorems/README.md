@@ -19,3 +19,5 @@ Flagship mathematical results and companion definitions in urban and spatial gen
 - [Henderson systems of cities](henderson-systems-of-cities.md)
 - [Gabaix Zipf's law from Gibrat's law](gabaix-zipf-gibrat.md)
 - [Puga bell-shaped agglomeration](puga-regional-inequality.md)
+- [Von Thünen rings for linear bid rents](von-thunen-rings.md)
+- [Equilibrium of the closed monocentric city](closed-monocentric-city-equilibrium.md)
