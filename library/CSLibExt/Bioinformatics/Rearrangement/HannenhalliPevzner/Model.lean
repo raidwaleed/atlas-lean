@@ -31,60 +31,31 @@ open WantedExt.Biology.ComputationalBiology.HannenhalliPevznerWanted
 the reflected position of `l`. -/
 theorem revBlock_getElem? (l : List ℤ) (i j p : ℕ) (hij : i ≤ j) (hj : j < l.length) :
     (revBlock l i j)[p]? = l[rv i j p]? := by
-  rw [revBlock_eq]
-  unfold rv
-  by_cases h1 : p < i
-  · rw [List.getElem?_append_left (by simp; omega), List.getElem?_append_left (by simp; omega),
-      List.getElem?_take_of_lt h1]
-    simp [show ¬ (i ≤ p) by omega]
-  · by_cases h2 : p ≤ j
-    · have hc : i ≤ p ∧ p ≤ j := ⟨by omega, h2⟩
-      simp only [hc, and_self, ↓reduceIte]
-      rw [List.getElem?_append_left (by simp; omega),
-        List.getElem?_append_right (by simp; omega)]
-      simp only [List.length_take]
-      rw [List.getElem?_reverse (by simp; omega)]
-      simp only [List.length_take, List.length_drop, List.getElem?_take, List.getElem?_drop]
-      have e1 : min (j + 1 - i) (l.length - i) = j + 1 - i := by omega
-      rw [e1, show min i l.length = i by omega]
-      simp only [show j + 1 - i - 1 - (p - i) < j + 1 - i by omega, ↓reduceIte]
-      rw [show i + (j + 1 - i - 1 - (p - i)) = i + j - p by omega]
-    · have hc : ¬ (i ≤ p ∧ p ≤ j) := fun h => h2 h.2
-      simp only [hc, ↓reduceIte]
-      rw [List.getElem?_append_right (by simp; omega)]
-      simp only [List.length_append, List.length_take, List.length_reverse, List.length_drop]
-      rw [show min i l.length + min (j + 1 - i) (l.length - i) = j + 1 by omega]
-      rw [List.getElem?_drop]
-      congr 1
-      omega
+  simp only [revBlock_eq, List.getElem?_append, List.length_append, List.length_reverse,
+    List.length_take, List.length_drop]
+  split_ifs
+  · rw [List.getElem?_take_of_lt (by omega), rv, ite_eq_right (by omega)]
+  · rw [List.getElem?_reverse (by simp; omega), List.getElem?_take, List.getElem?_drop,
+      List.length_take, List.length_drop, ite_eq_left (by omega), rv, ite_eq_left (by omega)]
+    congr 1
+    omega
+  · rw [List.getElem?_drop, rv, ite_eq_right (by omega)]
+    congr 1
+    omega
 
 /-- The unsigned image of a valid signed permutation is a permutation of `0..2n+1`. -/
 theorem image_perm {n : ℕ} {π : List ℤ} (h : SValid n π) :
     (image n π).Perm (List.range (2 * n + 2)) := by
-  have hd := dbl_valid h
-  unfold UValid at hd
-  have h1 : (0 :: dbl π ++ [((2 * n + 1 : ℕ) : ℤ)]).Perm
-      (0 :: List.map Int.ofNat (List.Icc 1 (2 * n)) ++ [((2 * n + 1 : ℕ) : ℤ)]) :=
-    (List.Perm.cons 0 hd).append_right _
-  have h2 := h1.map Int.toNat
   unfold image
-  refine h2.trans ?_
-  have : List.map Int.toNat (0 :: List.map Int.ofNat (List.Icc 1 (2 * n)) ++
-      [((2 * n + 1 : ℕ) : ℤ)]) = List.range (2 * n + 2) := by
-    simp only [List.map_append, List.map_cons, List.map_map]
-    unfold List.Icc
-    rw [List.range_succ, List.range_eq_range']
-    rw [List.range'_succ]
-    simp [Function.comp_def]
-    omega
-  rw [this]
+  refine (((List.Perm.cons 0 (dbl_valid h)).append_right _).map Int.toNat).trans
+    (List.Perm.of_eq ?_)
+  rw [List.range_succ, List.range_eq_range', List.range'_succ]
+  simp [List.Icc, Function.comp_def]
+  omega
 
 /-- The doubling of a valid signed permutation has `2n` entries. -/
 theorem dbl_length {n : ℕ} {π : List ℤ} (h : SValid n π) : (dbl π).length = 2 * n := by
-  have hd := dbl_valid h
-  unfold UValid at hd
-  have := hd.length_eq
-  simpa [List.Icc] using this
+  simpa [List.Icc] using List.Perm.length_eq (dbl_valid h)
 
 /-- The unsigned image has `2n+2` entries. -/
 theorem image_length {n : ℕ} {π : List ℤ} (h : SValid n π) : (image n π).length = 2 * n + 2 := by
@@ -104,25 +75,15 @@ theorem mem_image {n : ℕ} {π : List ℤ} (h : SValid n π) {v : ℕ} (hv : v 
 theorem frame_getElem? (L : List ℤ) (x : ℤ) (q : ℕ) :
     (0 :: (L ++ [x]))[q + 1]? =
       if q < L.length then L[q]? else if q = L.length then some x else none := by
-  rw [List.getElem?_cons_succ]
-  by_cases h : q < L.length
-  · rw [List.getElem?_append_left h]
-    simp [h]
-  · rw [List.getElem?_append_right (by omega)]
-    by_cases h2 : q = L.length
-    · subst h2; simp
-    · simp only [h, h2, ↓reduceIte]
-      simp
-      omega
+  rw [List.getElem?_cons_succ, List.getElem?_append, List.getElem?_singleton]
+  split_ifs <;> first | rfl | omega
 
 /-- The entries of the unsigned image after the first one. -/
 theorem image_getElem?_succ {n : ℕ} {π : List ℤ} (h : SValid n π) (q : ℕ) :
     (image n π)[q + 1]? = (if q < 2 * n then (dbl π)[q]? else if q = 2 * n then
       some ((2 * n + 1 : ℕ) : ℤ) else none).map Int.toNat := by
   unfold image
-  rw [List.getElem?_map]
-  have : (0 :: dbl π ++ [((2 * n + 1 : ℕ) : ℤ)]) = 0 :: (dbl π ++ [((2 * n + 1 : ℕ) : ℤ)]) := rfl
-  rw [this, frame_getElem?, dbl_length h]
+  rw [List.getElem?_map, List.cons_append, frame_getElem?, dbl_length h]
 
 /-- The first entry of the unsigned image is `0`. -/
 theorem image_getElem?_zero (n : ℕ) (π : List ℤ) : (image n π)[0]? = some 0 := by
@@ -135,23 +96,17 @@ theorem image_srev_getElem? {n : ℕ} {π : List ℤ} (h : SValid n π) (i j : �
     (hj : j < n) (p : ℕ) :
     (image n (srevBlock π i j))[p]? = (image n π)[rv (2 * i + 1) (2 * j + 2) p]? := by
   have hv := srevBlock_valid n π i j h hij (by rw [SValid_length n π h]; exact hj)
-  have hdl := dbl_srevBlock n π i j h hij
   rcases p with _ | q
-  · rw [image_getElem?_zero]
-    have : rv (2 * i + 1) (2 * j + 2) 0 = 0 := by unfold rv; split_ifs <;> omega
-    rw [this, image_getElem?_zero]
-  · have e1 : rv (2 * i + 1) (2 * j + 2) (q + 1) = rv (2 * i) (2 * j + 1) q + 1 := by
-      unfold rv; split_ifs <;> omega
-    rw [e1, image_getElem?_succ hv, image_getElem?_succ h, hdl]
-    have e2 : (rv (2 * i) (2 * j + 1) q < 2 * n) ↔ (q < 2 * n) := by
-      unfold rv; split_ifs <;> omega
-    have e3 : (rv (2 * i) (2 * j + 1) q = 2 * n) ↔ (q = 2 * n) := by
-      unfold rv; split_ifs <;> omega
-    rw [if_congr e2 rfl rfl, if_congr e3 rfl rfl]
-    by_cases hq : q < 2 * n
-    · simp only [hq, ↓reduceIte]
-      rw [revBlock_getElem? _ _ _ _ (by omega) (by rw [dbl_length h]; omega)]
-    · simp only [hq, ↓reduceIte]
+  · rw [rv, ite_eq_right (by omega), image_getElem?_zero, image_getElem?_zero]
+  · obtain ⟨hshift, hlt, heq⟩ :
+        rv (2 * i + 1) (2 * j + 2) (q + 1) = rv (2 * i) (2 * j + 1) q + 1 ∧
+        (rv (2 * i) (2 * j + 1) q < 2 * n ↔ q < 2 * n) ∧
+        (rv (2 * i) (2 * j + 1) q = 2 * n ↔ q = 2 * n) := by
+      unfold rv
+      split_ifs <;> omega
+    rw [hshift, image_getElem?_succ hv, image_getElem?_succ h, dbl_srevBlock n π i j h hij,
+      revBlock_getElem? _ _ _ _ (by omega) (by rw [dbl_length h]; omega)]
+    simp only [hlt, heq]
 
 /-- The value of the unsigned image at a position (`0` past the end). -/
 def img (n : ℕ) (π : List ℤ) (p : ℕ) : ℕ := (image n π).getD p 0
