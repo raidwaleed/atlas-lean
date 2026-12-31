@@ -29,3 +29,7 @@ Mathematics Subject Classification (MSC2020): 68P10.
 - [Algorithm analysis models](algorithm-analysis-models/README.md)
 - [Selection bounds](selection-bounds/README.md)
 - [Word-RAM Integer Algorithms](word-ram-integer-algorithms/README.md)
+- [Searching and sorting: core results](searching-and-sorting-core-results.md)
+- [Comparisons needed to search a matrix with sorted rows and columns](searching-a-sorted-matrix.md)
+- [An $h$-sorted sequence stays $h$-sorted when it is $k$-sorted](sorting-in-steps-preserves-other-steps.md)
+- [Shellsort with the increments $2^p 3^q$ makes $O(n \log^2 n)$ comparisons](shellsort-with-pratt-increments.md)
