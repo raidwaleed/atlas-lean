@@ -18,18 +18,8 @@ Consequently, for all $s, t \in \mathbb{R}$, $B_s \circ B_t = B_{s+t}$ outside a
 
 ## Proof depends on
 
-- [A phase point has at most one regular billiard chain](uniqueness-of-regular-chains.md), for the chain of $B_t(z, d)$
-- [Unfolding a billiard chain into a straight line](unfolding-a-billiard-chain.md),
-  for the images of the lines that contain the sides, used in 2
-- [Almost every phase point of a triangle has a regular billiard chain](existence-of-regular-chains.md), for the consequence, which is about almost every point
-
-## Expansion
-
-A good expansion starts by checking the consequence, with its exceptional null set, against the
-[ergodicity page](../ergodicity-of-irrational-triangle-billiards.md). It then has pages for
-
-- the shift of a regular chain by a time $t$ that is not a collision time, which is part 1;
-- the null set of the phase points with a collision at a given time $t$, which is part 2.
+- [Shifting a regular billiard chain by a time between collisions](shift-of-a-regular-chain-by-a-time.md), for 1
+- [Phase points of a triangle with a collision at a given time are a null set](collisions-at-a-given-time-are-a-null-set.md), for 2
 
 ## Sources
 
