@@ -19,15 +19,15 @@ For a moving-tape machine $S$, the following conditions are equivalent:
 - [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Finite patterns and cylinders](../../../../TheoryOfComputation/equivalence-of-models/cellular-automata/group-foundations/finite-patterns-and-cylinders.md)
+- [Product topology](../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md), for the topology on pairs of a tape and a state
+- [Product measure for an arbitrary family of probability spaces](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/infinite-pi.md), for the uniform measure $\mu$
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md), for the sets $B$
 
 ## Proof depends on
 
+- [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md), for comparing measures that agree on cylinders
 - [Centering the tape preserves and reflects injectivity and surjectivity](centering-preserves-injectivity-and-surjectivity.md)
 - [Bijective moving-head machines have finite local inverses](bijective-moving-head-machines-have-finite-local-inverses.md)
-
-## Expansion
-
-Separate the finite partition into cylinders on which the rule acts by a fixed rewrite and translation from the disjointness and coverage criteria for their images. Keep preservation under preimages distinct from preservation under direct images.
 
 ## Sources
 
