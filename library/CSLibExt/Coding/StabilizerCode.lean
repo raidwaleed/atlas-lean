@@ -83,35 +83,10 @@ theorem groupElem_mul {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c : Fin r 
     groupElem a b c T * groupElem a b c T' = groupElem a b c (symmDiff T T') := by
   refine ofFn_prod_mul _ _ _ ?_ ?_
   · intro j
-    by_cases hjT : j ∈ T <;> by_cases hjT' : j ∈ T'
-    · rw [ite_eq_left hjT, ite_eq_left hjT', hsq j]
-      have hmem : j ∉ symmDiff T T' := by
-        intro hcon
-        rw [Finset.mem_symmDiff] at hcon
-        rcases hcon with ⟨_, hn⟩ | ⟨_, hn⟩ <;> contradiction
-      rw [ite_eq_right hmem]
-    · rw [ite_eq_left hjT, ite_eq_right hjT', mul_one]
-      have hmem : j ∈ symmDiff T T' := by
-        rw [Finset.mem_symmDiff]
-        exact Or.inl ⟨hjT, hjT'⟩
-      rw [ite_eq_left hmem]
-    · rw [ite_eq_right hjT, ite_eq_left hjT', one_mul]
-      have hmem : j ∈ symmDiff T T' := by
-        rw [Finset.mem_symmDiff]
-        exact Or.inr ⟨hjT', hjT⟩
-      rw [ite_eq_left hmem]
-    · rw [ite_eq_right hjT, ite_eq_right hjT', mul_one]
-      have hmem : j ∉ symmDiff T T' := by
-        intro hcon
-        rw [Finset.mem_symmDiff] at hcon
-        rcases hcon with ⟨h, _⟩ | ⟨h, _⟩ <;> contradiction
-      rw [ite_eq_right hmem]
+    by_cases hjT : j ∈ T <;> by_cases hjT' : j ∈ T' <;>
+      simp [Finset.mem_symmDiff, hjT, hjT', hsq]
   · intro i j
-    by_cases hiT : i ∈ T <;> by_cases hjT' : j ∈ T' <;> simp only [hiT, hjT', ite_true, ite_false]
-    · exact hcomm i j
-    · exact Commute.one_right _
-    · exact Commute.one_left _
-    · exact Commute.one_right _
+    split_ifs <;> simp [hcomm]
 
 /-- The two `X^a Z^b` carriers agree (helper form). -/
 private theorem pauli_eq_pauliXZ_aux {n : ℕ} (a b : Fin n → ZMod 2) :
@@ -293,13 +268,7 @@ private theorem groupElem_eq_smul_pauli {n r : ℕ} {a b : Fin r → Fin n → Z
 private theorem pair_sum_smul {n r : ℕ} (a b : Fin r → Fin n → ZMod 2)
     (g : Fin r → ZMod 2) (S : Finset (Fin r)) :
     ∑ j ∈ S, g j • (a j, b j) = (∑ j ∈ S, g j • a j, ∑ j ∈ S, g j • b j) := by
-  induction S using Finset.induction with
-  | empty => rw [Finset.sum_empty, Finset.sum_empty, Finset.sum_empty]; rfl
-  | insert i t hit ih =>
-    have hsmul : ∀ (x y : Fin n → ZMod 2) (c : ZMod 2),
-        c • (x, y) = (c • x, c • y) := fun _ _ _ => rfl
-    rw [Finset.sum_insert hit, Finset.sum_insert hit, Finset.sum_insert hit, hsmul, ih,
-      Prod.mk_add_mk]
+  exact (prod_mk_sum S (fun j => g j • a j) (fun j => g j • b j)).symm
 
 /-- Vanishing generator sums force the index set to be empty, by independence. -/
 private theorem eq_empty_of_sums_eq_zero {n r : ℕ} (a b : Fin r → Fin n → ZMod 2)
@@ -358,30 +327,18 @@ private theorem sum_mul_mem_stabilizerGroup {n r : ℕ} {a b : Fin r → Fin n �
     (hs : s ∈ stabilizerGroup a b c) :
     (∑ t ∈ stabilizerGroup a b c, s * t) = ∑ u ∈ stabilizerGroup a b c, u := by
   classical
-  have hG : stabilizerGroup a b c = Finset.univ.image (groupElem a b c) := rfl
-  obtain ⟨S₀, _, rfl⟩ := Finset.mem_image.mp (hG ▸ hs)
-  refine Finset.sum_bij (fun t _ => groupElem a b c S₀ * t) ?_ ?_ ?_ ?_
-  · intro t ht
-    obtain ⟨T, _, rfl⟩ := Finset.mem_image.mp (hG ▸ ht)
-    rw [hG, Finset.mem_image]
-    exact ⟨symmDiff S₀ T, Finset.mem_univ _, (groupElem_mul hsq hcomm S₀ T).symm⟩
-  · intro t₁ ht₁ t₂ ht₂ h12
-    have hss : groupElem a b c S₀ * groupElem a b c S₀ = 1 :=
-      groupElem_self_mul hsq hcomm S₀
-    have h : groupElem a b c S₀ * (groupElem a b c S₀ * t₁)
-        = groupElem a b c S₀ * (groupElem a b c S₀ * t₂) :=
-      congrArg (groupElem a b c S₀ * ·) h12
-    rw [← mul_assoc, ← mul_assoc, hss, one_mul, one_mul] at h
-    exact h
-  · intro u hu
-    refine ⟨groupElem a b c S₀ * u, ?_, ?_⟩
-    · obtain ⟨T, _, rfl⟩ := Finset.mem_image.mp (hG ▸ hu)
-      rw [hG, Finset.mem_image]
-      exact ⟨symmDiff S₀ T, Finset.mem_univ _, (groupElem_mul hsq hcomm S₀ T).symm⟩
-    · show groupElem a b c S₀ * (groupElem a b c S₀ * u) = u
-      rw [← mul_assoc, groupElem_self_mul hsq hcomm S₀, one_mul]
-  · intro t ht
-    rfl
+  rw [stabilizerGroup] at hs
+  obtain ⟨S₀, _, rfl⟩ := Finset.mem_image.mp hs
+  have hmem : ∀ t ∈ stabilizerGroup a b c, groupElem a b c S₀ * t ∈ stabilizerGroup a b c := by
+    intro t ht
+    rw [stabilizerGroup] at ht ⊢
+    obtain ⟨T, _, rfl⟩ := Finset.mem_image.mp ht
+    rw [groupElem_mul hsq hcomm]
+    exact Finset.mem_image_of_mem _ (Finset.mem_univ _)
+  have hinv : Function.Involutive (groupElem a b c S₀ * ·) := by
+    intro t
+    simp only [← mul_assoc, groupElem_self_mul hsq hcomm, one_mul]
+  exact Finset.sum_nbij' _ _ hmem hmem (fun t _ => hinv t) (fun t _ => hinv t) (fun _ _ => rfl)
 
 /-- A product of factors fixing `x` fixes `x`. -/
 private theorem mulVec_ofFn_prod_fix {n r : ℕ}
@@ -481,20 +438,20 @@ theorem conjTranspose_codeProjector {n r : ℕ} {a b : Fin r → Fin n → ZMod 
     (hcomm : ∀ j k, Commute (generator a b c j) (generator a b c k)) :
     (codeProjector a b c)ᴴ = codeProjector a b c := by
   classical
-  have hG : stabilizerGroup a b c = Finset.univ.image (groupElem a b c) := rfl
-  have hH : ∀ s ∈ stabilizerGroup a b c, sᴴ = s := by
-    intro s hs
-    rw [hG] at hs
-    obtain ⟨T, _, rfl⟩ := Finset.mem_image.mp hs
-    exact groupElem_hermitian hsq hcomm T
-  have hstar : star (((stabilizerGroup a b c).card : ℂ)⁻¹)
-      = ((stabilizerGroup a b c).card : ℂ)⁻¹ := by
-    rw [star_inv₀, star_natCast]
-  have hP : codeProjector a b c
-      = ((stabilizerGroup a b c).card : ℂ)⁻¹ • ∑ s ∈ stabilizerGroup a b c, s := rfl
-  rw [hP, Matrix.conjTranspose_smul, hstar, Matrix.conjTranspose_sum]
+  rw [codeProjector, Matrix.conjTranspose_smul, star_inv₀, star_natCast, Matrix.conjTranspose_sum]
   congr 1
-  exact Finset.sum_congr rfl (fun s hs => hH s hs)
+  refine Finset.sum_congr rfl fun s hs => ?_
+  rw [stabilizerGroup] at hs
+  obtain ⟨T, _, rfl⟩ := Finset.mem_image.mp hs
+  exact groupElem_hermitian hsq hcomm T
+
+/-- For any `r` binary label pairs `a`, `b` on `n` qubits and complex scalars `c`, the empty
+subset contributes the identity to the set of products. -/
+private theorem one_mem_stabilizerGroup {n r : ℕ} (a b : Fin r → Fin n → ZMod 2) (c : Fin r → ℂ) :
+    1 ∈ stabilizerGroup a b c := by
+  classical
+  rw [stabilizerGroup, Finset.mem_image]
+  exact ⟨∅, Finset.mem_univ _, groupElem_empty a b c⟩
 
 /-- For commuting involutive generators, the code projector is idempotent. -/
 theorem codeProjector_mul_self {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c : Fin r → ℂ}
@@ -502,15 +459,8 @@ theorem codeProjector_mul_self {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c
     (hcomm : ∀ j k, Commute (generator a b c j) (generator a b c k)) :
     codeProjector a b c * codeProjector a b c = codeProjector a b c := by
   classical
-  have hG : stabilizerGroup a b c = Finset.univ.image (groupElem a b c) := rfl
-  have hmem1 : groupElem a b c ∅ ∈ stabilizerGroup a b c := by
-    rw [hG]
-    exact Finset.mem_image_of_mem _ (Finset.mem_univ _)
-  have hcard : (stabilizerGroup a b c).card ≠ 0 :=
-    ne_of_gt (Finset.card_pos.mpr ⟨_, hmem1⟩)
-  have hN : ((stabilizerGroup a b c).card : ℂ) ≠ 0 := by exact_mod_cast hcard
-  have hP : codeProjector a b c
-      = ((stabilizerGroup a b c).card : ℂ)⁻¹ • ∑ s ∈ stabilizerGroup a b c, s := rfl
+  have hN : ((stabilizerGroup a b c).card : ℂ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Finset.card_ne_zero_of_mem (one_mem_stabilizerGroup a b c))
   have hSS : (∑ s ∈ stabilizerGroup a b c, s) * (∑ t ∈ stabilizerGroup a b c, t)
       = (stabilizerGroup a b c).card • (∑ u ∈ stabilizerGroup a b c, u) := by
     rw [Finset.sum_mul]
@@ -518,16 +468,8 @@ theorem codeProjector_mul_self {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c
     trans ∑ s ∈ stabilizerGroup a b c, ∑ u ∈ stabilizerGroup a b c, u
     · exact Finset.sum_congr rfl (fun s hs => sum_mul_mem_stabilizerGroup hsq hcomm s hs)
     · rw [Finset.sum_const]
-  rw [hP, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hSS, ← Nat.cast_smul_eq_nsmul ℂ,
-    smul_smul]
-  congr 1
-  calc (((stabilizerGroup a b c).card : ℂ)⁻¹ * ((stabilizerGroup a b c).card : ℂ)⁻¹)
-          * (stabilizerGroup a b c).card
-        = ((stabilizerGroup a b c).card : ℂ)⁻¹
-          * (((stabilizerGroup a b c).card : ℂ)⁻¹ * (stabilizerGroup a b c).card) := by
-          rw [mul_assoc]
-    _ = ((stabilizerGroup a b c).card : ℂ)⁻¹ * 1 := by rw [inv_mul_cancel₀ hN]
-    _ = ((stabilizerGroup a b c).card : ℂ)⁻¹ := mul_one _
+  rw [codeProjector, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hSS,
+    ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, inv_mul_cancel_right₀ hN]
 
 /-- For commuting involutive generators, the range of the code projector is the code space. -/
 theorem range_toLin'_codeProjector {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c : Fin r → ℂ}
@@ -535,55 +477,26 @@ theorem range_toLin'_codeProjector {n r : ℕ} {a b : Fin r → Fin n → ZMod 2
     (hcomm : ∀ j k, Commute (generator a b c j) (generator a b c k)) :
     LinearMap.range (Matrix.toLin' (codeProjector a b c)) = codeSpace a b c := by
   classical
-  have hG : stabilizerGroup a b c = Finset.univ.image (groupElem a b c) := rfl
-  have hP : codeProjector a b c
-      = ((stabilizerGroup a b c).card : ℂ)⁻¹ • ∑ s ∈ stabilizerGroup a b c, s := rfl
-  have hmem1 : groupElem a b c ∅ ∈ stabilizerGroup a b c := by
-    rw [hG]
-    exact Finset.mem_image_of_mem _ (Finset.mem_univ _)
-  have hN : ((stabilizerGroup a b c).card : ℂ) ≠ 0 := by
-    have hcard : (stabilizerGroup a b c).card ≠ 0 :=
-      ne_of_gt (Finset.card_pos.mpr ⟨_, hmem1⟩)
-    exact_mod_cast hcard
+  have hN : ((stabilizerGroup a b c).card : ℂ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Finset.card_ne_zero_of_mem (one_mem_stabilizerGroup a b c))
   have hMjP : ∀ j : Fin r,
       generator a b c j * codeProjector a b c = codeProjector a b c := by
     intro j
     have hMjmem : generator a b c j ∈ stabilizerGroup a b c := by
-      rw [hG, generator_eq_groupElem_singleton, Finset.mem_image]
+      rw [stabilizerGroup, generator_eq_groupElem_singleton, Finset.mem_image]
       exact ⟨{j}, Finset.mem_univ _, rfl⟩
-    rw [hP, Matrix.mul_smul, Finset.mul_sum,
+    rw [codeProjector, Matrix.mul_smul, Finset.mul_sum,
       sum_mul_mem_stabilizerGroup hsq hcomm _ hMjmem]
   ext y
+  simp only [codeSpace, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
+    LinearMap.id_apply, sub_eq_zero]
   constructor
-  · intro hy
-    obtain ⟨x, rfl⟩ := LinearMap.mem_range.mp hy
-    show Matrix.toLin' (codeProjector a b c) x ∈ codeSpace a b c
-    show Matrix.toLin' (codeProjector a b c) x ∈
-      ⨅ j, LinearMap.ker (Matrix.toLin' (generator a b c j) - LinearMap.id)
-    rw [Submodule.mem_iInf]
-    intro j
-    rw [LinearMap.mem_ker, LinearMap.sub_apply]
-    have hcomp : Matrix.toLin' (generator a b c j) (Matrix.toLin' (codeProjector a b c) x)
-        = Matrix.toLin' (codeProjector a b c) x := by
-      rw [← Matrix.toLin'_mul_apply, hMjP j]
-    rw [hcomp]
-    have hid : (LinearMap.id : ((Fin n → ZMod 2) → ℂ) →ₗ[ℂ]
-        ((Fin n → ZMod 2) → ℂ)) (Matrix.toLin' (codeProjector a b c) x)
-        = Matrix.toLin' (codeProjector a b c) x := rfl
-    rw [hid, sub_self]
-  · intro hy
-    have hfix : ∀ j : Fin r, Matrix.toLin' (generator a b c j) y = y := by
-      intro j
-      have hker : y ∈ LinearMap.ker (Matrix.toLin' (generator a b c j) - LinearMap.id) := by
-        have hx : y ∈ ⨅ k, LinearMap.ker (Matrix.toLin' (generator a b c k)
-          - LinearMap.id) := hy
-        exact ((Submodule.mem_iInf _).mp hx) j
-      have h0 := LinearMap.mem_ker.mp hker
-      simp only [LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero] at h0
-      exact h0
+  · rintro ⟨x, rfl⟩ j
+    rw [← Matrix.toLin'_mul_apply, hMjP j]
+  · intro hfix
     have hsfix : ∀ s ∈ stabilizerGroup a b c, s *ᵥ y = y := by
       intro s hs
-      rw [hG] at hs
+      rw [stabilizerGroup] at hs
       obtain ⟨T, _, rfl⟩ := Finset.mem_image.mp hs
       have hfac : ∀ j : Fin r, (if j ∈ T then generator a b c j else 1) *ᵥ y = y := by
         intro j
@@ -594,7 +507,7 @@ theorem range_toLin'_codeProjector {n r : ℕ} {a b : Fin r → Fin n → ZMod 2
           exact Matrix.one_mulVec y
       exact mulVec_ofFn_prod_fix (fun j => if j ∈ T then generator a b c j else 1) y hfac
     have hPy : Matrix.toLin' (codeProjector a b c) y = y := by
-      rw [hP, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.sum_mulVec]
+      rw [codeProjector, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.sum_mulVec]
       trans ((stabilizerGroup a b c).card : ℂ)⁻¹ • ∑ s ∈ stabilizerGroup a b c, y
       · congr 1
         exact Finset.sum_congr rfl (fun s hs => hsfix s hs)
@@ -652,17 +565,14 @@ theorem trace_codeProjector {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c : 
     (hind : LinearIndependent (ZMod 2) fun j => (a j, b j)) :
     (codeProjector a b c).trace = (2 : ℂ) ^ (n - r) := by
   classical
-  have hG : stabilizerGroup a b c = Finset.univ.image (groupElem a b c) := rfl
   have hcard : (stabilizerGroup a b c).card = 2 ^ r := card_stabilizerGroup hsq hcomm hind
   have hle : r ≤ n := le_of_linearIndependent hsq hcomm hind
-  have hP : codeProjector a b c
-      = ((stabilizerGroup a b c).card : ℂ)⁻¹ • ∑ s ∈ stabilizerGroup a b c, s := rfl
   have hcard2 : Fintype.card (Fin n → ZMod 2) = 2 ^ n := by
     rw [Module.card_eq_pow_finrank (K := ZMod 2) (V := Fin n → ZMod 2),
       ZMod.card, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
   have htr : ∀ s ∈ stabilizerGroup a b c, s.trace = if s = 1 then (2 : ℂ) ^ n else 0 := by
     intro s hs
-    rw [hG] at hs
+    rw [stabilizerGroup] at hs
     obtain ⟨T, _, rfl⟩ := Finset.mem_image.mp hs
     by_cases hT : T = ∅
     · subst hT
@@ -682,27 +592,14 @@ theorem trace_codeProjector {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c : 
       have htr0 : (pauli (∑ j ∈ T, a j) (∑ j ∈ T, b j)).trace = 0 :=
         trace_pauli_eq_zero_of_ne _ _ hAB
       rw [hσeq, Matrix.trace_smul, htr0, smul_zero]
-  have h1mem : (1 : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ)
-      ∈ stabilizerGroup a b c := by
-    have h1e : (1 : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ)
-        = groupElem a b c ∅ :=
-      (groupElem_empty _ _ _).symm
-    rw [h1e, hG]
-    exact Finset.mem_image_of_mem _ (Finset.mem_univ _)
   have hsum : ∑ s ∈ stabilizerGroup a b c, s.trace = (2 : ℂ) ^ n := by
-    trans ∑ s ∈ stabilizerGroup a b c, (if s = 1 then (2 : ℂ) ^ n else 0)
-    · exact Finset.sum_congr rfl (fun s hs => htr s hs)
-    · rw [Finset.sum_eq_single 1]
-      · rw [ite_eq_left rfl]
-      · intro s _ hs1
-        exact ite_eq_right hs1
-      · intro hcon
-        exact absurd h1mem hcon
+    rw [Finset.sum_congr rfl htr]
+    exact Finset.sum_ite_eq_of_mem' _ 1 (fun _ => (2 : ℂ) ^ n) (one_mem_stabilizerGroup a b c)
   have h2n : (2 : ℂ) ^ n = (2 : ℂ) ^ (n - r) * (2 : ℂ) ^ r := by
     rw [← pow_add, Nat.sub_add_cancel hle]
   have hcast : (((2 ^ r : ℕ)) : ℂ) = (2 : ℂ) ^ r := by norm_cast
   have hY : (2 : ℂ) ^ r ≠ 0 := pow_ne_zero _ two_ne_zero
-  simp only [hP, Matrix.trace_smul, Matrix.trace_sum, hsum, smul_eq_mul, hcard, hcast]
+  simp only [codeProjector, Matrix.trace_smul, Matrix.trace_sum, hsum, smul_eq_mul, hcard, hcast]
   rw [h2n, mul_comm ((2 : ℂ) ^ (n - r)) ((2 : ℂ) ^ r), ← mul_assoc, inv_mul_cancel₀ hY,
     one_mul]
 
@@ -737,18 +634,8 @@ theorem finrank_stabilizerCode {n r : ℕ} (a b : Fin r → Fin n → ZMod 2) (c
     rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hPP]
   have hproj := LinearMap.IsIdempotentElem.isProj_range _ hidem
   have htrace := LinearMap.IsProj.trace hproj
-  have hmat : LinearMap.trace ℂ ((Fin n → ZMod 2) → ℂ)
-      (Matrix.toLin' (codeProjector a b c)) = (codeProjector a b c).trace := by
-    rw [LinearMap.trace_eq_matrix_trace _ (Pi.basisFun ℂ (Fin n → ZMod 2)) _,
-      LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin']
-  have hPtrace : (codeProjector a b c).trace = (2 : ℂ) ^ (n - r) :=
-    trace_codeProjector hsq' hcomm' hind
-  have hce : LinearMap.trace ℂ ((Fin n → ZMod 2) → ℂ)
-      (Matrix.toLin' (codeProjector a b c)) = (2 : ℂ) ^ (n - r) := by
-    rw [hmat, hPtrace]
-  have hcast : (2 : ℂ) ^ (n - r) = ((2 ^ (n - r) : ℕ) : ℂ) := by norm_cast
-  have hfin_cast := htrace.symm.trans (hce.trans hcast)
-  exact Nat.cast_injective (R := ℂ) hfin_cast
+  rw [Matrix.trace_toLin'_eq, trace_codeProjector hsq' hcomm' hind] at htrace
+  exact_mod_cast htrace.symm
 
 /-- The Pauli operator `X^a Z^b` with phase `sign (b ⬝ᵥ v)` and the matrix with phase
 `(-1)^(b ⬝ᵥ v)` are equal: both send `|v⟩` to `(-1)^(b · v) |v + a⟩`. -/
