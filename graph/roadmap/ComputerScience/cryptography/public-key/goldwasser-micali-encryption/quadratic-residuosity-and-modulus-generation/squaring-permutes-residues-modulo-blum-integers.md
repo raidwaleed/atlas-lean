@@ -6,14 +6,6 @@ If $N = pq$ is a Blum integer, then every quadratic residue modulo $N$ has exact
 
 For a prime $p \equiv 3 \pmod 4$, $-1$ is a non-residue, so of the two roots $\pm r$ modulo $p$ exactly one is a residue; combine the two primes by the Chinese remainder theorem. $J_N(-1) = (-1)(-1) = 1$ while $-1$ is not a square.
 
-## Depends on
-
-- [Composite Jacobi symbol, pseudosquares and Blum integers](jacobi-symbol-and-blum-integers.md)
-
-## Proof depends on
-
-- [A square-root oracle factors pq on exactly half of the units](../../rabin-cryptosystem/two-mul-card-gcd-mem-eq-totient.md)
-
 ## Sources
 
 - J. Katz and Y. Lindell, "Introduction to Modern Cryptography", 3rd edition, CRC Press, 2020.

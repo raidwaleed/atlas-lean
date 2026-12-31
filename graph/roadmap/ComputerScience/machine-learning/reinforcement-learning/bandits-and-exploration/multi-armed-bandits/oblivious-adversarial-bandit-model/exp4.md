@@ -38,17 +38,6 @@ $p_j(t) \ge \gamma/K > 0$, so $\hat x_j(t)$ is well defined. Exp4 is the policy 
 history, chooses arm $j$ with probability $p_j(t)$. Here $\exp$ is the
 [exponential function](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md).
 
-## Depends on
-
-- [Power series of the exponential function](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
-- [Oblivious adversarial bandits](../oblivious-adversarial-bandits.md)
-- [Policy for an oblivious adversarial bandit](policy.md)
-- [History of play on a reward table](history.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - P. Auer, N. Cesa-Bianchi, Y. Freund and R. E. Schapire, "The Nonstochastic Multiarmed Bandit Problem", SIAM Journal on Computing 32(1) (2002), 48–77, Section 2 (the model, pp. 51–52), Section 7 (an expert as an infinite sequence of probability vectors, p. 65) and Figure 5 (algorithm Exp4, whose parameter is a real number $\gamma \in (0, 1]$, p. 66). The version read is the published text. <https://doi.org/10.1137/S0097539701398375>

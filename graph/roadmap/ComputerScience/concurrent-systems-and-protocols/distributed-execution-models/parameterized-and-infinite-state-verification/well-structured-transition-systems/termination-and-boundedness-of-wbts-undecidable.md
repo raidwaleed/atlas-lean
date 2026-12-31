@@ -8,17 +8,6 @@ Well behaved transition systems relax well-structured ones by asking only that t
 
 Under the analogous monotonicity and effectiveness hypotheses both problems are decidable for well-structured transition systems; for WBTS the same paper shows termination decidable for post-effective classes of finitely branching WBTS with upward and downward transitive monotonicity, and boundedness decidable for post-effective classes of finitely branching WBTS with upward and downward strict monotonicity and a partial ordering (Theorem 5.7); its decision procedure explores a finite antichain tree (Definition 5.2).
 
-## Depends on
-
-- [Well-structured transition systems](../../../well-structured-transition-systems/wsts.md)
-- [Strong compatibility](../../../well-structured-transition-systems/strongly-compatible.md)
-- [Finite branching](../../../well-structured-transition-systems/finitely-branching.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-- [Halting is undecidable](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
 ## Expansion
 
 For the $i$-th Turing machine $T_i$, take states $X = \{0, -1, -2, \dots\}$ with the usual order of $\mathbb{Z}$, which has no infinite antichain, and transitions $x \to x - 1$ exactly when $T_i$ does not halt on its own encoding within $|x|$ steps. Each state has at most one successor, the relation is decidable by running $T_i$ for finitely many steps, and monotonicity holds because larger states have smaller absolute value. From $0$ there is an infinite run, equivalently infinitely many reachable states, exactly when $T_i$ does not halt on its encoding.

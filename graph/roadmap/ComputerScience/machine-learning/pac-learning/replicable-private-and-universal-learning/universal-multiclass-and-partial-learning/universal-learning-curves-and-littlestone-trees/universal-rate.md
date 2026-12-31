@@ -15,11 +15,6 @@ The constants may depend on $P$. The definition is stated for deterministic lear
 
 The source's claims beyond the statement above. Letting the constants depend on $P$ is what separates this model from the distribution-free PAC model, whose guarantees must hold uniformly over $P$ (Bousquet et al., Section 1.2, p. 3). The source states its definition for deterministic learners to keep the exposition simple, and notes that all its lower bounds also hold for randomized learners (footnote 1, p. 4).
 
-## Depends on
-
-- [Expected risk](../../../../generalization-bounds-and-concentration/risk.md)
-- [Scaled Rate](../../scaled-rate.md)
-
 ## Sources
 
 - O. Bousquet, S. Hanneke, S. Moran, R. van Handel, A. Yehudayoff, "A Theory of Universal Learning", STOC (2021), arXiv:2011.04483, Section 1.4 (Definition 1.4) and Definition 3.3.

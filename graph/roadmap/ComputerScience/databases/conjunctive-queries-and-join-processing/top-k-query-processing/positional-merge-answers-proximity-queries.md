@@ -16,12 +16,6 @@ of the window of $p$ lists exactly the triples $(d, p, q)$ with $p \in P_d(t_1)$
 $\lvert p - q \rvert \le m$. Outputting each document $d$ for which some window is nonempty returns, in increasing
 order, exactly the documents that [match the proximity query](proximity-query-match.md) $t_1 \mathbin{/m} t_2$.
 
-## Depends on
-
-- [Positional index](positional-index.md)
-- [Document matching a proximity query](proximity-query-match.md)
-- [Inverted index and sorted postings intersection](inverted-index-and-sorted-postings-intersection.md)
-
 ## Sources
 
 - C. D. Manning, P. Raghavan and H. Schütze, *Introduction to Information Retrieval*, Cambridge University Press, 2008, authors' online edition, Section 2.4.2 (the method used for phrase queries also answers proximity queries $t_1 \mathbin{/k} t_2$ over a positional index), <https://nlp.stanford.edu/IR-book/html/htmledition/positional-indexes-1.html>.

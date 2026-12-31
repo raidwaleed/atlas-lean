@@ -13,10 +13,6 @@ An *interpretation* in a category with finite products and a [strong monad](stro
 products, and a term in context $\Gamma$ to a morphism from $[\![\Gamma]\!]$, with $[\![\, [e]_T ]\!] = [\![e]\!] ; \eta$ and
 $[\![\mathrm{let}_T\ x \Leftarrow e_1\ \mathrm{in}\ e_2]\!] = \langle \mathrm{id}, [\![e_1]\!] \rangle ; t ; [\![e_2]\!]^*$; an equation holds when both sides denote the same morphism.
 
-## Depends on
-
-- [Strong monads](strong-monads.md)
-
 ## Sources
 
 - E. Moggi, "Notions of computation and monads", *Information and Computation* 93(1):55–92, 1991, <https://doi.org/10.1016/0890-5401(91)90052-4>: Section 3.1, Definition 3.7 with Tables 8, 9 and 10 (types, terms and inference rules of the metalanguage).

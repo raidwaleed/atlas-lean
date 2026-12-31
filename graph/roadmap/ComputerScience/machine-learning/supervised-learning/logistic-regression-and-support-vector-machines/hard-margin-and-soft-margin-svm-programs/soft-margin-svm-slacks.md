@@ -16,14 +16,6 @@ $$
 
 and $\xi_i=\max\{0,1-s_i\}$ for every $i$. The offset $b$ is not penalized.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Background
 
 - [Soft-margin support vector machine objective](../svm-objective.md): the same hinge terms and penalty, with a sum rather than a mean.

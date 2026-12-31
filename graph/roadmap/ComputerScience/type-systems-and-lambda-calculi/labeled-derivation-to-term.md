@@ -8,15 +8,6 @@ Use the same atoms for implicational formulas and simple types, reading implicat
 
 A bound label may be renamed together with the occurrences bound by its introduction or abstraction, without capturing any free occurrence. Free labels retain their names and declarations.
 
-## Depends on
-
-- [Implicational propositions](simply-typed-lambda-calculus-semantics-typing-normalization/curry-howard-correspondence-for-the-simply-typed/is-imp-prop.md)
-- [Simple types as implicational propositions](simply-typed-lambda-calculus-semantics-typing-normalization/curry-howard-correspondence-for-the-simply-typed/to-prop.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J.-Y. Girard, Y. Lafont and P. Taylor, Proofs and Types, Cambridge University Press (1989), 2003 web reprint, §§3.1.1–3.1.2 and §3.5, clauses 1, 4 and 5.

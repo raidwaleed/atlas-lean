@@ -6,14 +6,6 @@ $$
 \frac12\sum_{c=0}^{q-1}\bigl|\Pr(Y=c)-\Pr(U=c)\bigr|<2^{-\kappa}.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Octavian Catrina and Amitabh Saxena, "Secure Computation with Fixed-Point Numbers", Financial Cryptography and Data Security (2010), LNCS 6052, DOI 10.1007/978-3-642-14577-3_6, §2.1, statistical distance, and §2.3, “Shared random values,” bounded uniform mask.

@@ -12,14 +12,6 @@ and $\varepsilon = \sqrt{D/(RAT)}$ gives regret at most $2\sqrt{DRAT}$. For $N$ 
 
 For a fixed perturbation, FPL is FTRL with the linear regularizer $\langle v_a, u\rangle/\varepsilon$, so the be-the-leader lemma bounds its regret by $D/\varepsilon$ plus stability terms. Shifting the cumulative cost by $\ell_t$ shifts the leader regions by $\varepsilon\ell_t$ relative to the cube; by translation invariance of volume the probability that the leader changes is at most the volume of the cube minus its translate, at most $\varepsilon\sum_i|\ell_t(i)| \le \varepsilon A$, and a change costs at most $R$.
 
-## Depends on
-
-- [Follow the regularized leader](follow-the-regularized-leader.md)
-
-## Proof depends on
-
-- [Be-the-leader: FTRL regret is at most regularizer range plus stability](ftrl-be-the-leader-lemma.md)
-
 ## Sources
 
 - Adam Kalai and Santosh Vempala, "Efficient Algorithms for Online Decision Problems", Journal of Computer and System Sciences, 2005.

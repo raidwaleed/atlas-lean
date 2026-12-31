@@ -6,11 +6,6 @@ For honestly generated HQC keys and ciphertexts, the decoder input equals the en
 
 Substitute $s = x + hy$ and $u = r_1 + h r_2$: the terms $h y r_2$ cancel in $v - uy$ by commutativity of $\mathcal{R}$, leaving the stated error. Correctness then follows from the decoding guarantee of the concatenated code.
 
-## Depends on
-
-- [HQC public-key encryption](hqc-public-key-encryption.md)
-- [Public-key encryption with explicit coins, $\delta$-correctness and $\gamma$-spreadness](../../chosen-ciphertext-security/fujisaki-okamoto-kem-transforms/pke-with-explicit-coins.md)
-
 ## Sources
 
 - Philippe Gaborit et al., "Hamming Quasi-Cyclic (HQC)", Version 5.1, November 9, 2026.

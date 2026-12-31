@@ -6,14 +6,6 @@ $$
 \left|p-\tfrac12\right|\le |p-q|.
 $$
 
-## Depends on
-
-- [Binary Bayes Classifier](../../pac-learning/1-nearest-neighbor-rule/binary-bayes-classifier.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J.-Y. Audibert and A. B. Tsybakov, [*Fast learning rates for plug-in classifiers*](https://arxiv.org/pdf/0708.2321v1), Annals of Statistics 35 (2007), electronic reprint, proof of Lemma 3.1, pp. 8–9 (pointwise implication, with labels interchanged here so that ties go to $0$).

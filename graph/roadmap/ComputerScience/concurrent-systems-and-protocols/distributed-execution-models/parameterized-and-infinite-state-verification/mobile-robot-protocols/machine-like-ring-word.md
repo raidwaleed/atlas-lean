@@ -9,14 +9,6 @@ $$
 
 Here the product denotes concatenation in increasing order of $j$; each $a_j$ and $b_j$ is independently a nonnegative integer. Exactly one of $P_1,P_2$ is $R$ and the other is $F$; exactly one of $P_3,P_4,P_5$ is $R$ and the other two are $F$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Arnaud Sangnier, Nathalie Sznajder, Maria Potop-Butucaru and Sébastien Tixeuil, "Parameterized Verification of Algorithms for Oblivious Robots on a Ring", Formal Methods in Computer-Aided Design (FMCAD), 2017, doi:10.23919/FMCAD.2017.8102262; arXiv:1706.05193v1, Section 3, Theorem 2 proof sketch, p. 9.

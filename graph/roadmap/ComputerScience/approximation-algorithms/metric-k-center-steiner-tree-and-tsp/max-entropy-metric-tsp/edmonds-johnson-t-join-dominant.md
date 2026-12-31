@@ -18,16 +18,6 @@ so every point $y$ of the dominant satisfies $c^{\top} y \ge c(J)$ for a minimum
 
 If some component of $G$ contains an odd number of vertices of $T$, both sides are $+\infty$; assume otherwise, so that $T$-joins exist. Every $T$-join lies in the dominant, so the left side is at least the right side. With $c \ge 0$, an inclusion-minimal $T$-join is the edge-disjoint union of $|T|/2$ paths pairing up the vertices of $T$, so the minimum cost of a $T$-join is the minimum cost of a perfect matching of $T$ under shortest-path distances. Edmonds and Johnson prove the reverse inequality with the blossom method behind Edmonds' perfect matching polytope theorem: a primal-dual algorithm outputs a $T$-join $J$ together with a packing $z$ of $T$-odd cuts satisfying the constraints above with $\sum_S z_S = c(J)$, and weak duality gives $c^{\top} y \ge \sum_S z_S$ for every $y \in P_T^{\uparrow}(G)$. The polyhedral form follows by separation: both sides of the second equation are closed convex sets closed under adding $\mathbb{R}_{\ge 0}^{E}$, and their minima agree for every $c \ge 0$.
 
-## Depends on
-
-- [T-joins and the T-join dominant polyhedron](t-join-dominant.md)
-
-## Proof depends on
-
-- [Edmonds' perfect matching polytope theorem](../../../../GraphTheory/matchings-and-flows/matching-polytope/perfect-matching-polytope-eq.md)
-- [Strong linear programming duality](../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/strong-linear-programming-duality.md)
-- [Strict separation of a point from a closed convex set](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md)
-
 ## Sources
 
 - Jack Edmonds, Ellis L. Johnson, "Matching, Euler Tours and the Chinese Postman", Mathematical Programming 5 (1973), 88-124.

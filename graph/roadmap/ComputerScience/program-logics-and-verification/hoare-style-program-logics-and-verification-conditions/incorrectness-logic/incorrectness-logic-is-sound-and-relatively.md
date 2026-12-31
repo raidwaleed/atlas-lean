@@ -13,14 +13,6 @@ variables. Then:
 Completeness uses semantic assertions; it does not assume an expressive syntactic assertion language and does not
 contradict undecidability of the underlying implications.
 
-## Depends on
-
-- [Soundness of incorrectness logic](soundness-of-incorrectness-logic.md)
-
-## Proof depends on
-
-- [Soundness of incorrectness logic](soundness-of-incorrectness-logic.md)
-
 ## Sources
 
 - P. W. O'Hearn, "Incorrectness logic", *Proceedings of the ACM on Programming Languages* 4(POPL), Article 10, 2020: Theorem 5 (soundness), Section 5.1 and Theorem 6 (completeness for finitely supported predicates).

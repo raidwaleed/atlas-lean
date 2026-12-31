@@ -6,10 +6,6 @@ Let $q > 0$ and $d \ge 1$. (i) If $2^d < q$ then $\mathrm{Compress}_d(\mathrm{De
 
 All three are statements about nearest-integer rounding of the rationals $2^d x/q$ and $q y/2^d$: rounding twice moves a point by at most half a step at each scale, and the step $q/2^d > 1$ in (i) ensures the round trip is exact.
 
-## Depends on
-
-- [Coefficient compression in ML-KEM](ml-kem-compression.md)
-
 ## Sources
 
 - National Institute of Standards and Technology, "Module-Lattice-Based Key-Encapsulation Mechanism Standard", National Institute of Standards and Technology, 2024.

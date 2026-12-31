@@ -18,15 +18,6 @@ This defines $P_t$ by recursion on $t$: $P_1$ is uniform, and every probability 
 estimates $\hat Y_s(j)$ are well defined. When the rewards lie in $[0, 1]$, $1 - r_s$ is the loss of the arm played in
 round $s$ and $\hat Y_s(j)$ is its importance-weighted estimate for arm $j$.
 
-## Depends on
-
-- [Policy for an oblivious adversarial bandit](policy.md)
-- [Power series of the exponential function](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic Multi-armed Bandit Problems*, Foundations and Trends in Machine Learning 5(1) (2012), 1–122, doi:10.1561/2200000024; the version read is arXiv:1204.5721v2, whose page numbers are those of the journal version, Section 3.1, the algorithm Exp3 with a non-increasing sequence of parameters $(\eta_t)$, p. 23, and the distributions it uses in round $t$ in the proof of Theorem 3.1, equation (3.9), p. 25, where round $t$ uses the rate $\eta_t$, as the definition above does; the source's description of the algorithm computes the distribution of round $t + 1$ from $\eta_t$, so that its round $t$ uses $\eta_{t-1}$. Losses are rewards subtracted from $1$ (Chapter 3, pp. 21–22).

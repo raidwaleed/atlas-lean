@@ -6,11 +6,6 @@ Let $A$ be a probabilistic oracle program over an interface $(Q, R)$, and let $S
 
 Induction on the program tree: $\mathsf{return}$ and $\mathsf{sample}$ commute with substitution, and a query node unfolds into the run of $S(q)$ followed by the continuation, which is exactly how the induced handler is defined. The query bound follows by the same induction.
 
-## Depends on
-
-- [Probabilistic oracle program and its semantics against a stateful handler](probabilistic-oracle-program.md)
-- [Query bound](../oracle-algorithms/is-query-bounded.md)
-
 ## Sources
 
 - D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography", draft textbook, version 0.6, 2023.

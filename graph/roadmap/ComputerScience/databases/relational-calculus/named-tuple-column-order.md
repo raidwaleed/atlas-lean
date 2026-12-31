@@ -13,13 +13,6 @@ $$
 
 for $i \in [n]$ and $a \in U$. This includes the empty schema.
 
-## Depends on
-
-- [Finite set](../../../SetTheory/finite-sets/finite-set.md)
-- [Cardinality of a finite set](../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
-- [Bijective function](../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
-- [Tuple over a schema](../relational-algebra/is-over.md)
-
 ## Sources
 
 - Mathlib, [Equiv.arrowCongr](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Logic/Equiv/Defs.lean#L453-L457), with $p$ on attributes and the identity on $D$.

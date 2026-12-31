@@ -4,14 +4,6 @@ Let $S$ be a set of sources, $V$ a set of views and $p : S \to V \to S$ a total 
 Fischer, Hu and Pacheco call $p$ **source-stable** (SourceStability) if for every
 $s \in S$ there exists $v \in V$ with $p(s,v) = s$ (not read; unverified).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 Source: [S. Fischer, Z. Hu and H. Pacheco, *A clear picture of lens laws (functional pearl)*, in *Mathematics of Program Construction (MPC 2015)*, Lecture Notes in Computer Science 9129, Springer, 2015, pp. 215–223 (Section 3 (SourceStability))][fischer2015lenslaws].

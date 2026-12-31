@@ -8,14 +8,6 @@ $$
 
 Here $a$ and $b$ use only the input marginal of the noisy example pair $(x,Y)$; neither is a conditional probability.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Kearns, "Efficient Noise-Tolerant Learning from Statistical Queries", Journal of the ACM 45(6) (November 1998), 983–1006, Section 5, Lemma 2, pp. 990–992, equation (4). https://homepages.math.uic.edu/~lreyzin/papers/kearns98.pdf

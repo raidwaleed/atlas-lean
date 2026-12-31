@@ -15,14 +15,6 @@ $$
 
 Here $C\mathbin{\sqcup}D$ (written `C [] D` in code) may execute either branch. The conjunction checks both branches even when their successful results differ. For every $Q$, the preconditions of `assume false` and `assert false` are **equivalent** to `true` and `false`, respectively; the equations produce formulas, up to renaming bound variables.
 
-## Depends on
-
-- [Executions of verification commands](executions.md)
-
-## Proof depends on
-
-Definition by structural recursion; no separate proof prerequisites.
-
 ## Sources
 
 - Peter Müller, [*Building Deductive Program Verifiers*](https://pm.inf.ethz.ch/publications/Mueller19.pdf), §2.1, the six equations for the weakest precondition of a guarded command, specialized to integer variables.

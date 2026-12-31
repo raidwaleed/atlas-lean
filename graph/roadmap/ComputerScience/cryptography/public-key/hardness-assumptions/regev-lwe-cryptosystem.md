@@ -11,14 +11,6 @@ Let $n \ge 1$ and $m \ge 1$ be integers, let $p \ge 2$ be an integer, and let $\
 
 - Decryption: for $x \in \mathbb{Z}_p$ let $|x| = x$ if $x \in \{0, 1, \dots, \lfloor p/2 \rfloor\}$ and $|x| = p - x$ otherwise, the distance of $x$ from $0$. A ciphertext $(u, v)$ decrypts to $0$ if $x = v - \langle u, s \rangle$ is closer to $0$ than to $\lfloor p/2 \rfloor$, that is, if $|x| < |x - \lfloor p/2 \rfloor|$, and to $1$ otherwise.
 
-## Depends on
-
-- [Public-key encryption scheme](../../security-games/generic-security-games/pkescheme.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - O. Regev, *On lattices, learning with errors, random linear codes, and cryptography*, Journal of the ACM 56(6) (2009), Article 34, doi:[10.1145/1568318.1568324](https://doi.org/10.1145/1568318.1568324) (not read; unverified); read in arXiv:2401.03703v1 (licensed CC BY 4.0, identical to the 2009 version apart from a fix in the proof of Claim 3.13), whose numbering and pages are used: §5, pp. 31–32, for the parameters, the keys, encryption and decryption, and p. 32 for the distance $|x|$ of an element of $\mathbb{Z}_p$ from $0$; §2, p. 12, for $\mathbb{Z}_p$. <https://arxiv.org/abs/2401.03703v1>

@@ -20,15 +20,6 @@ The [verification conditions of annotated IMP commands](../../verification-condi
 
 For $\Leftarrow$, induction on $C$ shows that $\mathrm{vc}(C, Q)$ implies $\vdash_2\{\mathrm{pre}(C, Q)\}\,\lfloor C\rfloor\,\{Q\}$, and consequence weakens the precondition to $P$. For $\Rightarrow$, induction on the derivation builds $C$. It uses two weakening properties: if $Q' \le Q$ pointwise, then $\mathrm{pre}(C,Q') \le \mathrm{pre}(C,Q)$, and $\mathrm{vc}(C,Q)$ implies $\mathrm{vc}(C,Q')$. Both directions use only the rules of $\vdash_2$, not the timed semantics.
 
-## Depends on
-
-- [Quantitative Hoare logic](quantitative-hoare-logic.md)
-- [Timed big-step semantics of IMP with integer states](big-step-semantics-of-imp-with-execution-time.md)
-
-## Proof depends on
-
-- [Quantitative Hoare logic](quantitative-hoare-logic.md)
-
 ## Sources
 
 - M. P. L. Haslbeck and T. Nipkow, "Hoare logics for time bounds: a study in meta theory", *Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2018)*, LNCS 10805, Springer, 2018, pp. 155–171, open access, <https://doi.org/10.1007/978-3-319-89960-2_9>, Section 3.2, "Verification Condition Generator", Lemma 3 (soundness, by induction on the command) and Lemma 4 (completeness).

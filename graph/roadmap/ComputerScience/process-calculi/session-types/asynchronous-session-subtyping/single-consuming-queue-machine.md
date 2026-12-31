@@ -4,14 +4,6 @@ A deterministic queue machine consists of a finite state set $Q$, a finite queue
 
 The machine is **single consuming** if, whenever $\delta(q,a)=(r,\varepsilon)$ for $q,r\in Q$ and $a\in\Gamma$, the word component of $\delta(r,b)$ is nonempty for every $b\in\Gamma$. This condition applies to the entire transition table, including states unreachable from $s$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Mario Bravetti, Marco Carbone and Gianluigi Zavattaro, "On the boundary between decidability and undecidability of asynchronous session subtyping", Theoretical Computer Science 722, 19–51 (2018), doi:10.1016/j.tcs.2018.02.010, arXiv:1703.00659v3, Section 4.3, Definition 4.7.

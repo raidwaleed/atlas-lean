@@ -6,11 +6,6 @@
 
 If the radius exceeded $2r^*_k$, the $k$ chosen centers and the farthest remaining point would be $k + 1$ points pairwise more than $2 r^*_k$ apart, so two of them would share an optimal center, contradicting the triangle inequality (the packing lower bound).
 
-## Depends on
-
-- [The k-center objective](k-center-objective.md)
-- [Approximation algorithms and approximation ratios](../approximation-ratios-and-guarantees/approximation-algorithms-and-approximation-ratios.md)
-
 ## Sources
 
 - T. F. Gonzalez, "Clustering to Minimize the Maximum Intercluster Distance", Theoretical Computer Science 38, 1985.
