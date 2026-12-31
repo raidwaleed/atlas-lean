@@ -89,67 +89,50 @@ private theorem count_recurrence (n : ℕ) :
     simp only [List.cons.injEq] at hz
     omega
   have hu : fixedLists arndtV (n + 5) = longer ∪ prefixed := by
+    let valid (k : ℕ) (xs : List ℕ) := xs.sum = k ∧ Pattern Odd 3 xs
+    have prepend (ys : List ℕ) : valid (n + 5) (1 :: 3 :: ys) ↔ valid (n + 1) ys := by
+      simp [valid, pattern_pair, Nat.odd_iff]
+      omega
+    have increase (b : ℕ) (ys : List ℕ) (hb : 1 < b) :
+        valid (n + 5) (1 :: (b + 2) :: ys) ↔ valid (n + 3) (1 :: b :: ys) := by
+      by_cases hy : Pattern Odd 3 ys <;> simp [valid, pattern_pair, Nat.odd_iff, hy]
+      omega
     ext xs
+    rw [Finset.mem_union, Finset.mem_map (f := increaseSecond), Finset.mem_map (f := prependPair)]
+    simp only [mem_fixedLists]
     constructor
     · intro hx
-      obtain ⟨b, ys, rfl, hb⟩ := exists_pair_of_mem (by omega) hx
-      obtain ⟨hs, ho, -, hy⟩ : (1 + (b + ys.sum) = n + 5) ∧ Odd b ∧ 3 ≤ b ∧ Pattern Odd 3 ys := by
-        simpa [pattern_pair] using mem_fixedLists.mp hx
+      obtain ⟨b, ys, rfl, hb⟩ := exists_pair_of_mem (by omega) (mem_fixedLists.mpr hx)
       by_cases h : b = 3
       · subst b
-        exact Finset.mem_union_right _ (Finset.mem_map.mpr
-          ⟨ys, mem_fixedLists.mpr ⟨by omega, hy⟩, rfl⟩)
-      · have hodd := Nat.odd_iff.mp ho
-        apply Finset.mem_union_left _ (Finset.mem_map.mpr ⟨1 :: (b - 2) :: ys, ?_, ?_⟩)
-        · simp [↓mem_fixedLists, pattern_pair, Nat.odd_iff, hy]
-          omega
-        · change 1 :: (b - 2 + 2) :: ys = _
-          rw [Nat.sub_add_cancel (by omega)]
-    · intro hx
-      rcases Finset.mem_union.mp hx with hl | hp
-      · obtain ⟨l, hmem, rfl⟩ := Finset.mem_map.mp hl
-        obtain ⟨b, ys, rfl, hb⟩ := exists_pair_of_mem (n := n + 3) (by omega) hmem
-        change 1 :: (b + 2) :: ys ∈ fixedLists arndtV (n + 5)
-        simp only [mem_fixedLists, List.sum_cons, pattern_pair, true_and, Nat.odd_iff] at hmem ⊢
-        exact ⟨by omega, by omega, by omega, hmem.2.2.2⟩
-      · obtain ⟨ys, hy, rfl⟩ := Finset.mem_map.mp hp
-        change 1 :: 3 :: ys ∈ fixedLists arndtV (n + 5)
-        obtain ⟨hs, hy⟩ := mem_fixedLists.mp hy
-        simp [↓mem_fixedLists, pattern_pair, Nat.odd_iff, hy, hs]
-        omega
+        exact .inr ⟨ys, (prepend ys).mp hx, rfl⟩
+      obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le' (show 2 ≤ b by omega)
+      exact .inl ⟨1 :: c :: ys, (increase c ys (by omega)).mp hx, rfl⟩
+    · rintro (⟨l, hl, rfl⟩ | ⟨ys, hy, rfl⟩)
+      · obtain ⟨b, ys, rfl, hb⟩ := exists_pair_of_mem (by omega) (mem_fixedLists.mpr hl)
+        exact (increase b ys (by omega)).mpr hl
+      · exact (prepend ys).mpr hy
   rw [hu, Finset.card_union_of_disjoint hd]
   simp [longer, prefixed]
 
 private theorem small_lists (n : ℕ) (hn : n ≤ 4) :
     fixedLists arndtV n = ({[], [1], [1, 3]} : Finset (List ℕ)).filter (·.sum = n) := by
   ext xs
-  rw [mem_fixedLists, Finset.mem_filter]
-  constructor
-  · rintro ⟨hs, hp⟩
-    refine ⟨?_, hs⟩
-    match xs with
-    | [] => simp
-    | [a] => simpa [Pattern] using hp
-    | a :: b :: ys =>
-      obtain ⟨rfl, _, hb, ht⟩ := (pattern_pair ..).mp hp
-      simp only [List.sum_cons] at hs
-      have hb3 : b = 3 := by omega
-      have hempty : ys = [] := by
-        cases ys with
-        | nil => rfl
-        | cons d ds =>
-          have hd := ht 0 (by simp)
-          simp at hd hs
-          omega
-      simp [hb3, hempty]
-  · rintro ⟨h, hs⟩
-    refine ⟨hs, ?_⟩
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h
-    rcases h with rfl | rfl | rfl
-    · simp [Pattern]
-    · simp [Pattern]
-    · rw [pattern_pair]
-      simp [Pattern, Nat.odd_iff]
+  rw [mem_fixedLists, Finset.mem_filter, and_comm]
+  refine and_congr_left fun hs => ?_
+  match xs with
+  | [] => simp [Pattern]
+  | [a] => simp [Pattern]
+  | [a, b] =>
+    simp at hs
+    simp [↓pattern_pair, Pattern, Nat.odd_iff]
+    omega
+  | a :: b :: d :: ds =>
+    refine iff_of_false (fun hp => ?_) (by simp)
+    obtain ⟨rfl, _, hb, ht⟩ := (pattern_pair ..).mp hp
+    have hd : d = 1 := ht 0 (by simp)
+    simp only [List.sum_cons] at hs
+    omega
 
 private theorem small_counts :
     (fixedLists arndtV 1).card = 1 ∧ (fixedLists arndtV 4).card = 1 ∧
