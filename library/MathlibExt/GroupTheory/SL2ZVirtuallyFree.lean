@@ -88,45 +88,35 @@ namespace MathlibExt.GroupTheory.SL2ZVirtuallyFreeWanted
 open scoped MatrixGroups
 open Matrix Matrix.SpecialLinearGroup MathlibExt.GroupTheory.SL2ZFreeSubgroup
 
-/-- The matrices with odd diagonal entries and even off-diagonal entries. -/
-private def levelTwo : Subgroup SL(2, ℤ) where
+/-- For integers `d` and `e` with `d * e = 4`, the subgroup of `SL(2, ℤ)` with diagonal
+entries congruent to `1` modulo `d` and even off-diagonal entries. -/
+private def level (d e : ℤ) (h : d * e = 4) : Subgroup SL(2, ℤ) where
   carrier := {M | ∃ m n r s : ℤ,
-      ((M : Matrix (Fin 2) (Fin 2) ℤ) 0 0 = 2 * m + 1 ∧
+      ((M : Matrix (Fin 2) (Fin 2) ℤ) 0 0 = d * m + 1 ∧
        (M : Matrix (Fin 2) (Fin 2) ℤ) 0 1 = 2 * r ∧
        (M : Matrix (Fin 2) (Fin 2) ℤ) 1 0 = 2 * s ∧
-       (M : Matrix (Fin 2) (Fin 2) ℤ) 1 1 = 2 * n + 1)}
+       (M : Matrix (Fin 2) (Fin 2) ℤ) 1 1 = d * n + 1)}
   mul_mem' := by
     rintro A B ⟨m, n, r, s, ha, hb, hc, hd⟩ ⟨m', n', r', s', ha', hb', hc', hd'⟩
-    refine ⟨2 * m * m' + m + m' + 2 * r * s', 2 * s * r' + 2 * n * n' + n + n',
-      (2 * m + 1) * r' + r * (2 * n' + 1), s * (2 * m' + 1) + (2 * n + 1) * s',
+    refine ⟨d * m * m' + m + m' + e * r * s', e * s * r' + d * n * n' + n + n',
+      (d * m + 1) * r' + r * (d * n' + 1), s * (d * m' + 1) + (d * n + 1) * s',
       ?_, ?_, ?_, ?_⟩ <;>
-    simp only [coe_mul, Matrix.mul_apply, Fin.sum_univ_two, ha, hb, hc, hd, ha', hb', hc', hd'] <;>
-    ring
+      simp only [coe_mul, Matrix.mul_apply, Fin.sum_univ_two, ha, hb, hc, hd, ha', hb', hc', hd']
+    · linear_combination -r * s' * h
+    · ring
+    · ring
+    · linear_combination -s * r' * h
   one_mem' := ⟨0, 0, 0, 0, by simp⟩
   inv_mem' := by
     rintro A ⟨m, n, r, s, ha, hb, hc, hd⟩
     refine ⟨n, m, -r, -s, ?_⟩
     simp [SL2_inv_expl, ha, hb, hc, hd]
 
+/-- The matrices with odd diagonal entries and even off-diagonal entries. -/
+private abbrev levelTwo := level 2 2 rfl
+
 /-- The matrices with diagonal entries `1` modulo `4` and even off-diagonal entries. -/
-private def levelFour : Subgroup SL(2, ℤ) where
-  carrier := {M | ∃ m n r s : ℤ,
-      ((M : Matrix (Fin 2) (Fin 2) ℤ) 0 0 = 4 * m + 1 ∧
-       (M : Matrix (Fin 2) (Fin 2) ℤ) 0 1 = 2 * r ∧
-       (M : Matrix (Fin 2) (Fin 2) ℤ) 1 0 = 2 * s ∧
-       (M : Matrix (Fin 2) (Fin 2) ℤ) 1 1 = 4 * n + 1)}
-  mul_mem' := by
-    rintro A B ⟨m, n, r, s, ha, hb, hc, hd⟩ ⟨m', n', r', s', ha', hb', hc', hd'⟩
-    refine ⟨4 * m * m' + m + m' + r * s', s * r' + 4 * n * n' + n + n',
-      (4 * m + 1) * r' + r * (4 * n' + 1), s * (4 * m' + 1) + (4 * n + 1) * s',
-      ?_, ?_, ?_, ?_⟩ <;>
-    simp only [coe_mul, Matrix.mul_apply, Fin.sum_univ_two, ha, hb, hc, hd, ha', hb', hc', hd'] <;>
-    ring
-  one_mem' := ⟨0, 0, 0, 0, by simp⟩
-  inv_mem' := by
-    rintro A ⟨m, n, r, s, ha, hb, hc, hd⟩
-    refine ⟨n, m, -r, -s, ?_⟩
-    simp [SL2_inv_expl, ha, hb, hc, hd]
+private abbrev levelFour := level 4 1 rfl
 
 private theorem levelFour_le_levelTwo : levelFour ≤ levelTwo := by
   rintro M ⟨m, n, r, s, ha, hb, hc, hd⟩
@@ -233,36 +223,6 @@ private theorem shears_le_levelFour : shears ≤ levelFour := by
   · exact ⟨0, 0, 1, 0, by simp [generators_zero_coe]⟩
   · exact ⟨0, 0, 0, 1, by simp [generators_one_coe]⟩
 
-private theorem generators_zero_mul (M : SL(2, ℤ)) :
-    ((generators 0 * M : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) 0 0 =
-        (M : Matrix (Fin 2) (Fin 2) ℤ) 0 0 + 2 * (M : Matrix (Fin 2) (Fin 2) ℤ) 1 0 ∧
-      ((generators 0 * M : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) 1 0 =
-        (M : Matrix (Fin 2) (Fin 2) ℤ) 1 0 := by
-  constructor <;> simp [coe_mul, Matrix.mul_apply, Fin.sum_univ_two, generators_zero_coe]
-
-private theorem generators_zero_inv_mul (M : SL(2, ℤ)) :
-    (((generators 0)⁻¹ * M : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) 0 0 =
-        (M : Matrix (Fin 2) (Fin 2) ℤ) 0 0 + -(2 * (M : Matrix (Fin 2) (Fin 2) ℤ) 1 0) ∧
-      (((generators 0)⁻¹ * M : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) 1 0 =
-        (M : Matrix (Fin 2) (Fin 2) ℤ) 1 0 := by
-  constructor <;> simp [coe_mul, Matrix.mul_apply, Fin.sum_univ_two,
-    generators_zero_coe]
-
-private theorem generators_one_mul (M : SL(2, ℤ)) :
-    ((generators 1 * M : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) 0 0 =
-        (M : Matrix (Fin 2) (Fin 2) ℤ) 0 0 ∧
-      ((generators 1 * M : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) 1 0 =
-        2 * (M : Matrix (Fin 2) (Fin 2) ℤ) 0 0 + (M : Matrix (Fin 2) (Fin 2) ℤ) 1 0 := by
-  constructor <;> simp [coe_mul, Matrix.mul_apply, Fin.sum_univ_two, generators_one_coe]
-
-private theorem generators_one_inv_mul (M : SL(2, ℤ)) :
-    (((generators 1)⁻¹ * M : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) 0 0 =
-        (M : Matrix (Fin 2) (Fin 2) ℤ) 0 0 ∧
-      (((generators 1)⁻¹ * M : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) 1 0 =
-        -(2 * (M : Matrix (Fin 2) (Fin 2) ℤ) 0 0) + (M : Matrix (Fin 2) (Fin 2) ℤ) 1 0 := by
-  constructor <;> simp [coe_mul, Matrix.mul_apply, Fin.sum_univ_two,
-    generators_one_coe]
-
 private theorem generators_zero_zpow_coe (r : ℤ) :
     ((generators 0 ^ r : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) = !![1, 2 * r; 0, 1] := by
   have h : generators 0 = ModularGroup.T ^ (2 : ℤ) := by
@@ -300,21 +260,20 @@ private theorem mem_shears_of_mem_levelFour (k : ℕ) : ∀ M : SL(2, ℤ), M �
             ((M : Matrix (Fin 2) (Fin 2) ℤ) 1 0).natAbs := by
         have h0 : generators 0 ∈ shears := Subgroup.subset_closure (by simp)
         have h1 : generators 1 ∈ shears := Subgroup.subset_closure (by simp)
-        by_cases hsize : (2 * s).natAbs < (4 * m + 1).natAbs
-        · by_cases hsign : (0 < 4 * m + 1 ↔ 0 < 2 * s)
-          · refine ⟨(generators 0)⁻¹, Subgroup.inv_mem _ h0, ?_⟩
-            rw [(generators_zero_inv_mul M).1, (generators_zero_inv_mul M).2, ha, hc]
-            omega
-          · refine ⟨generators 0, h0, ?_⟩
-            rw [(generators_zero_mul M).1, (generators_zero_mul M).2, ha, hc]
-            omega
-        · by_cases hsign : (0 < 4 * m + 1 ↔ 0 < 2 * s)
-          · refine ⟨(generators 1)⁻¹, Subgroup.inv_mem _ h1, ?_⟩
-            rw [(generators_one_inv_mul M).1, (generators_one_inv_mul M).2, ha, hc]
-            omega
-          · refine ⟨generators 1, h1, ?_⟩
-            rw [(generators_one_mul M).1, (generators_one_mul M).2, ha, hc]
-            omega
+        by_cases hsize : (2 * s).natAbs < (4 * m + 1).natAbs <;>
+          by_cases hsign : (0 < 4 * m + 1 ↔ 0 < 2 * s)
+        · refine ⟨_, shears.inv_mem h0, ?_⟩
+          simp [Matrix.mul_apply, Fin.sum_univ_two, generators_zero_coe, ha, hc]
+          omega
+        · refine ⟨_, h0, ?_⟩
+          simp [Matrix.mul_apply, Fin.sum_univ_two, generators_zero_coe, ha, hc]
+          omega
+        · refine ⟨_, shears.inv_mem h1, ?_⟩
+          simp [Matrix.mul_apply, Fin.sum_univ_two, generators_one_coe, ha, hc]
+          omega
+        · refine ⟨_, h1, ?_⟩
+          simp [Matrix.mul_apply, Fin.sum_univ_two, generators_one_coe, ha, hc]
+          omega
       obtain ⟨g, hg, hlt⟩ := hstep
       have hgM : g * M ∈ shears :=
         ih _ (Subgroup.mul_mem _ (shears_le_levelFour hg) ⟨m, n, r, s, ha, hb, hc, hd⟩) (by omega)
