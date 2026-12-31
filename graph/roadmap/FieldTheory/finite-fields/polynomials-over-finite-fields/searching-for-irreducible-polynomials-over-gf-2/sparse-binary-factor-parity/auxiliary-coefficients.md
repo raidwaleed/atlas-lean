@@ -10,14 +10,11 @@ Then $G\equiv 1+2G_2+4G_4\pmod8$, coefficientwise. Every exponent occurring in $
 
 - [The allowed exponents and the zero–one lift](allowed-exponents.md)
 - [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Coefficients of the formal derivative](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/coefficients-of-the-formal-derivative/statement.md), for $F'$.
 
 ## Proof depends on
 
 - [The allowed exponents and the zero–one lift](allowed-exponents.md)
-
-## Expansion
-
-Compute each intermediate coefficient as $n(n-i)$ and the constant coefficient as $n^2$. Sorting by the residue of $n-i$ separates the coefficients even but not divisible by four, those divisible by four but not eight, and those that vanish modulo eight.
 
 ## Sources
 

@@ -9,14 +9,11 @@ Form the monic polynomial $f=X^n+\sum_{i\in S}X^i+1$ over $\mathbb F_2$. Its zer
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [The subsemiring of polynomials that lift](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/lifting-polynomials-through-coefficient-maps/image-subsemiring.md), for the reduction of the coefficients from $\mathbb Z[X]$ to $\mathbb F_2[X]$.
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-Specify the coefficient map from the integers to the binary field, the strict bound on the small exponents and the separate congruence class below the leading degree.
 
 ## Sources
 

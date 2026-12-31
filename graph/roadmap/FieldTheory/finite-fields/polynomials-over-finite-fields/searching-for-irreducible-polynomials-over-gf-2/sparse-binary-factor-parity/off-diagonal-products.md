@@ -14,10 +14,6 @@ No restriction on the individual diagonal entries is required.
 
 - [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 
-## Expansion
-
-In a nonidentity permutation term a two-cycle gives a vanishing opposite-entry product. If the term has a longer cycle, at least three even factors occur, giving zero modulo eight.
-
 ## Sources
 
 - A. W. Bluher, [*A Swan-like Theorem*](https://arxiv.org/pdf/math/0406538v2), Finite Fields and Their Applications 12 (2006), 128–138; arXiv:math/0406538v2, §4, Lemma 4.1 and its proof, p. 4.
