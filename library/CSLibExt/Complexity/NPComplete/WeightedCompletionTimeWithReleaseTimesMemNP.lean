@@ -10,16 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.WeightedCompletionTimeWithReleaseTimesDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.BigOperators.Fin
 
 /-!
@@ -36,12 +29,8 @@ never iterates over time.
 namespace MetaMathlibExt.Complexity.NPComplete.WeightedCompletionTimeWithReleaseTimes
 
 open SequencingToMinimizeWeightedTardiness (IsOneProcessorSchedule)
-open BitstringEncoding Computability ComplexityTheory
+open BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open ResourceConstrainedScheduling (polyAddEq blocks_of_decode decodeNat_eq_of_decode)
-open MinimumEquivalentDigraph (length_encode_list_le size_decodeNat_le)
 
 /-! ### Checks on decoded slots -/
 
@@ -189,185 +178,26 @@ private theorem verdict_complete {i : Inst} (hw : WellFormed i)
     · simp [h]
     · simp [Nat.not_lt.mpr h]
 
-/-! ### The verifier on bit strings -/
+/-! ### Polynomial time and size of the certificate -/
 
--- Task triples `(l, r, w)` and slots, read field by field.
-private def jobOf (p : List Bool) : ℕ × ℕ × ℕ :=
-  let q := afterFrame p
-  ⟨decodeNat (firstFrame p), decodeNat (firstFrame q), decodeNat (afterFrame q)⟩
+attribute [local fun_prop] PolyRaw.zip in
+private theorem polyVerdict : PolyRaw fun z : Inst × List Slot => verdict z.1 z.2 := by
+  unfold verdict fitsTask linked apart before acc cost start stop
+  simp only [← List.map_uncurry_zip_eq_zipWith, List.and, List.all_map, Function.comp_def,
+    Function.uncurry_def, id_eq]
+  fun_prop
 
--- After the running total, a slot frame has the shape of a task triple.
-private def slotOf (p : List Bool) : Slot := ⟨decodeNat (firstFrame p), jobOf (afterFrame p)⟩
-
-private theorem jobOf_of_decode {p : List Bool} {j : ℕ × ℕ × ℕ} (h : bitDecode p = some j) :
-    jobOf p = j := by
-  have h₁ := decode_pair_fields h
-  have h₂ := decode_pair_fields h₁.2
-  rcases j with ⟨a, b, c⟩
-  simp only [jobOf, Prod.mk.injEq]
-  exact ⟨decodeNat_eq_of_decode h₁.1, decodeNat_eq_of_decode h₂.1, decodeNat_eq_of_decode h₂.2⟩
-
-private theorem slotOf_of_decode {p : List Bool} {x : Slot} (h : bitDecode p = some x) :
-    slotOf p = x := by
-  have h₁ := decode_pair_fields h
-  rcases x with ⟨a, rest⟩
-  simp only [slotOf, Prod.mk.injEq]
-  exact ⟨decodeNat_eq_of_decode h₁.1, jobOf_of_decode h₁.2⟩
-
--- Each task frame of `x` against the slot frame of `w` at the same position, with context `K`.
-private def taskLoop (x w : List Bool) : Bool :=
-  all2 (fun k a b => fitsTask (decodeNat k) (jobOf a) (slotOf b)) (afterFrame x) (firstFrame x) w
-
--- Each slot frame against the one before it, the origin frame padding both ends.
-private def chainLoop (w : List Bool) : Bool :=
-  let o := delimit (bitEncode origin)
-  all2 (fun _ a b => linked (slotOf a) (slotOf b)) [] (o ++ w) (w ++ o)
-
--- Every ordered pair of slot frames; the outer frame is the inner loop's context.
-private def pairLoop (w : List Bool) : Bool :=
-  allF (fun ws a => allF (fun p q => apart (slotOf p) (slotOf q)) a ws) w w
-
-private def rawCheck (x w : List Bool) : Bool :=
-  decide (0 < decodeNat (afterFrame x)) && taskLoop x w && chainLoop w && pairLoop w
-
-private theorem rawCheck_eq {x w : List Bool} {i : Inst} {xs : List Slot}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some xs) : rawCheck x w = verdict i xs := by
-  obtain ⟨hj, hk⟩ := decode_pair_fields hx
-  obtain ⟨js, hjs, hjf⟩ := blocks_of_decode hj
-  obtain ⟨bs, hbs, hbf⟩ := blocks_of_decode hw
-  have hK : decodeNat (afterFrame x) = i.2 := decodeNat_eq_of_decode hk
-  have hjm : js.map jobOf = i.1 := by
-    rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff]
-    exact hjf.imp fun _ _ hb => jobOf_of_decode hb
-  have hbm : bs.map slotOf = xs := by
-    rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff]
-    exact hbf.imp fun _ _ hb => slotOf_of_decode hb
-  have ho : slotOf (bitEncode origin) = origin := slotOf_of_decode (bitDecode_bitEncode origin)
-  have hpre : delimit (bitEncode origin) ++ (bs.map delimit).flatten =
-      ((bitEncode origin :: bs).map delimit).flatten := rfl
-  have hpost : (bs.map delimit).flatten ++ delimit (bitEncode origin) =
-      ((bs ++ [bitEncode origin]).map delimit).flatten := by simp
-  unfold rawCheck taskLoop chainLoop pairLoop verdict
-  dsimp only
-  rw [hK, hjs, hbs, hpre, hpost, all2_frames, all2_frames]
-  simp only [allF, undelimitBlocks_flatten_delimit]
-  rw [← hjm, ← hbm]
-  have hlen : (bitEncode origin :: bs).length = (bs ++ [bitEncode origin]).length := by simp
-  have hmc : origin :: bs.map slotOf = (bitEncode origin :: bs).map slotOf := by
-    rw [List.map_cons, ho]
-  have hma : bs.map slotOf ++ [origin] = (bs ++ [bitEncode origin]).map slotOf := by
-    rw [List.map_append, List.map_singleton, ho]
-  rw [hmc, hma, List.zipWith_map, List.zipWith_map, ← List.map_uncurry_zip_eq_zipWith,
-    ← List.map_uncurry_zip_eq_zipWith]
-  simp only [hK, hlen, decide_true, Bool.true_and, List.length_map, List.and, List.all_map,
-    Function.comp_def, Function.uncurry_def, id_eq, Bool.decide_and, Bool.and_assoc]
-  rw [Bool.eq_iff_iff]
-  simp only [Bool.and_eq_true, decide_eq_true_eq]
-  constructor <;> rintro ⟨h₁, h₂, h₃⟩ <;> exact ⟨h₁, h₂.symm, h₃⟩
-
-private def accepts : List Bool × List Bool → Bool
-  | (x, w) => (bitDecode (α := List Slot) w).isSome && rawCheck x w &&
-    (bitDecode (α := Inst) x).isSome
-
-open Cslib.Complexity
-
-private theorem polyRawCheck {x w : List Bool → List Bool} (hx : IsPolyTime x) (hw : IsPolyTime w) :
-    IsPolyTime fun s => rawCheck (x s) (w s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  -- In an `all2` step, the context is `f`, the left frame `f ∘ g` and the right frame `g ∘ g`.
-  have l := g.comp f
-  have r := g.comp g
-  -- Fields of a task triple and of a slot, as maps on its frame.
-  have j₀ := f
-  have j₁ := g.comp f
-  have j₂ := g.comp g
-  have s₀ := f
-  have s₁ := g.comp f
-  have s₂ := (g.comp g).comp f
-  have s₃ := (g.comp g).comp g
-  have zero := polyConst []
-  -- The product test reads back the encoding of the product.
-  have mulTest : IsPolyTime fun s => decide (decodeNat (afterFrame (afterFrame (firstFrame
-      (afterFrame s)))) * decodeNat (afterFrame (afterFrame (afterFrame (afterFrame
-        (afterFrame s))))) = decodeNat (firstFrame (afterFrame (afterFrame (afterFrame s))))) := by
-    simpa only [decode_encodeNat, Function.comp_apply] using
-      polyNatEq (polyEncodeMul (l.comp j₂) (r.comp s₃)) (r.comp s₁)
-  have fitTest : IsPolyTime fun s =>
-      fitsTask (decodeNat (firstFrame s)) (jobOf (firstFrame (afterFrame s)))
-        (slotOf (afterFrame (afterFrame s))) := by
-    unfold fitsTask jobOf slotOf start stop cost acc
-    exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      (combine Bool.and (polyNatLt zero (l.comp j₀)) (polyNatLt zero (l.comp j₂)))
-      (polyNotB (polyNatLt (r.comp s₂) (l.comp j₁))))
-      (polyAddEq (r.comp s₂) (l.comp j₀) (r.comp s₃)))
-      mulTest)
-      (polyNotB (polyNatLt f (r.comp s₀)))
-  have linkTest : IsPolyTime fun s =>
-      linked (slotOf (firstFrame (afterFrame s))) (slotOf (afterFrame (afterFrame s))) := by
-    unfold linked slotOf jobOf acc cost stop
-    exact combine Bool.or (polyNatEq (r.comp s₃) zero)
-      (polyAddEq (l.comp s₀) (r.comp s₁) (r.comp s₀))
-  have apartTest : IsPolyTime fun s => apart (slotOf (firstFrame s)) (slotOf (afterFrame s)) := by
-    unfold apart before slotOf jobOf acc start stop
-    exact combine Bool.or
-      (combine Bool.and (polyNotB (polyNatEq (f.comp s₂) (g.comp s₂)))
-        (combine Bool.or (polyNatLt (f.comp s₂) (g.comp s₂))
-          (polyNotB (polyNatLt (f.comp s₂) (g.comp s₃)))))
-      (polyNatEq (f.comp s₀) (g.comp s₀))
-  have origin' := polyConst (delimit (bitEncode origin))
-  have inner := polyAllF (P := fun p q => apart (slotOf p) (slotOf q)) apartTest g f
-  exact combine Bool.and (combine Bool.and (combine Bool.and
-    (polyNatLt zero (hx.comp g))
-    (polyAll2 (P := fun k a b => fitsTask (decodeNat k) (jobOf a) (slotOf b)) fitTest
-      (hx.comp g) (hx.comp f) hw))
-    (polyAll2 (P := fun _ a b => linked (slotOf a) (slotOf b)) linkTest zero
-      (StreamScan.polyAppend origin' hw) (StreamScan.polyAppend hw origin')))
-    (polyAllF (P := fun ws a => allF (fun p q => apart (slotOf p) (slotOf q)) a ws) inner hw hw)
-
-private theorem polyAccepts : IsPolyTime accepts := by
-  have hn := polyDecodable_nat
-  have hjob : PolyDecodable (ℕ × ℕ × ℕ) := polyDecodable_prod hn (polyDecodable_prod hn hn)
-  have hslot : PolyDecodable Slot :=
-    polyDecodable_prod hn (polyDecodable_prod hn (polyDecodable_prod hn hn))
-  have hinst : PolyDecodable Inst := polyDecodable_prod (polyDecodable_list hjob) hn
-  have hcert : PolyDecodable (List Slot) := polyDecodable_list hslot
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have first := polyFirstFrame.comp hu
-  have rest := polyAfterFrame.comp hu
-  have h := combine Bool.and (combine Bool.and (hcert _ rest) (polyRawCheck first rest))
-    (hinst _ first)
-  refine polyFromRaw h fun q => ?_
-  rcases q with ⟨p, c⟩
-  have he : bitEncode (p, c) = delimit (bitEncode p) ++ bitEncode c := rfl
-  simp [accepts, he, StreamScan.unframeBits_encode]
-
-/-! ### Size of the certificate -/
-
-private theorem length_slot_le {k : ℕ} {x : Slot}
-    (h : acc x ≤ k ∧ cost x ≤ k ∧ start x ≤ k ∧ stop x ≤ k) :
-    (bitEncode x).length ≤ 7 * k.size + 3 := by
-  obtain ⟨ha, hc, hs, hf⟩ := h
-  change (delimit (bitEncode (acc x)) ++ (delimit (bitEncode (cost x)) ++
-    (delimit (bitEncode (start x)) ++ bitEncode (stop x)))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-  have := Nat.size_le_size ha
-  have := Nat.size_le_size hc
-  have := Nat.size_le_size hs
-  have := Nat.size_le_size hf
-  omega
-
-private theorem certificate_short {x : List Bool} {i : Inst} (hx : bitDecode x = some i)
-    (s : Task i → Slot) (h : verdict i (List.ofFn s) = true) :
-    (bitEncode (List.ofFn s)).length ≤ x.length * (14 * (x.length + 1) + 7) := by
-  have hn : i.1.length ≤ x.length := decoded_fst_list_length_le hx
-  have hk : i.2.size ≤ x.length + 1 := by
-    have he : decodeNat (afterFrame x) = i.2 := decodeNat_eq_of_decode (decode_pair_fields hx).2
-    exact he ▸ (size_decodeNat_le _).trans (Nat.add_le_add_right (length_afterFrame_le x) 1)
-  refine (length_encode_list_le _ (7 * i.2.size + 3) fun y hy => ?_).trans
+open PolyRaw in
+private theorem certificate_short {i : Inst} (s : Task i → Slot)
+    (h : verdict i (List.ofFn s) = true) :
+    (bitEncode (List.ofFn s)).length ≤
+      (bitEncode i).length * (14 * (bitEncode i).length + 7) := by
+  have hn : i.1.length ≤ (bitEncode i).length :=
+    (length_le_encode_list i.1).trans (length_encode_fst_le i)
+  have hk := length_encode_snd_le i
+  refine (length_encode_list_le _ (7 * (bitEncode i).length + 3) fun y hy => ?_).trans
     (Nat.mul_le_mul (by simpa using hn) (by omega))
   obtain ⟨t, rfl⟩ := List.mem_ofFn.mp hy
-  refine length_slot_le ?_
   obtain ⟨-, hfit, hlink, -⟩ := (verdict_ofFn i s).mp h
   obtain ⟨hl, hw, -, hst, hc, ha⟩ := hfit t
   have hne : stop (s t) ≠ 0 := by omega
@@ -376,35 +206,39 @@ private theorem certificate_short {x : List Bool} {i : Inst} (hx : bitDecode x =
   have hstop : stop (s t) ≤ cost (s t) := by
     rw [← hc]
     exact Nat.le_mul_of_pos_left _ hw
-  exact ⟨ha, by omega, by omega, by omega⟩
+  have ha' := length_encode_nat_mono ha
+  have hc' := length_encode_nat_mono (show cost (s t) ≤ i.2 by omega)
+  have hs' := length_encode_nat_mono (show start (s t) ≤ i.2 by omega)
+  have hf' := length_encode_nat_mono (show stop (s t) ≤ i.2 by omega)
+  simp only [acc, cost, start, stop] at ha' hc' hs' hf'
+  simp only [length_encode_prod]
+  omega
 
 /-- **SEQUENCING WITH RELEASE TIMES TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem weightedCompletionTimeWithReleaseTimes_mem_NP :
     weightedCompletionTimeWithReleaseTimesDec ∈ Cslib.Complexity.NP := by
-  classical
-  open Polynomial in
-    refine ⟨X * (C 14 * (X + 1) + C 7), accepts, polyAccepts, fun x => ?_⟩
-  cases hx : bitDecode (α := Inst) x with
-  | none => simp [weightedCompletionTimeWithReleaseTimesDec, hx, accepts]
-  | some i =>
-    simp only [weightedCompletionTimeWithReleaseTimesDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨s, hs⟩ := verdict_complete hw hf
-      refine ⟨bitEncode (List.ofFn s), by simpa using certificate_short hx s hs, ?_⟩
-      simp [accepts, hx, rawCheck_eq hx (bitDecode_bitEncode (List.ofFn s)), hs]
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := List Slot) w with
-      | none => simp [accepts, hw] at hv
-      | some xs =>
-        have hc : verdict i xs = true := by simpa [accepts, hx, hw, rawCheck_eq hx hw] using hv
-        have hlen : xs.length = i.1.length := by
-          simp only [verdict, Bool.and_eq_true, decide_eq_true_eq] at hc
-          exact hc.1.1.1.2
-        obtain ⟨s, rfl⟩ : ∃ s : Task i → Slot, xs = List.ofFn s :=
-          ⟨fun t => xs.get (Fin.cast hlen.symm t),
-            List.ext_getElem (by simpa using hlen) fun _ _ _ => by simp⟩
-        exact verdict_sound s hc
+  have hc := polyCanonical_nat
+  have hd := polyDecodable_nat
+  have hc₃ := polyCanonical_prod hc (polyCanonical_prod hc hc)
+  have hd₃ := polyDecodable_prod hd (polyDecodable_prod hd hd)
+  refine mem_NP_of_polyRaw
+    (P := fun i : Inst => WellFormed i ∧ WeightedCompletionTimeWithReleaseTimesFeasible i)
+    (polyCanonical_prod (polyCanonical_list hc₃) hc)
+    (polyDecodable_prod (polyDecodable_list hd₃) hd)
+    (polyCanonical_list (polyCanonical_prod hc hc₃))
+    (polyDecodable_list (polyDecodable_prod hd hd₃)) (fun x => ?_) polyVerdict (fun i xs h => ?_)
+    (Polynomial.X * (Polynomial.C 14 * Polynomial.X + Polynomial.C 7)) ?_
+  · cases hx : bitDecode (α := Inst) x <;> simp [weightedCompletionTimeWithReleaseTimesDec, hx]
+  · have hlen : xs.length = i.1.length := by
+      simp only [verdict, Bool.and_eq_true, decide_eq_true_eq] at h
+      exact h.1.1.1.2
+    obtain ⟨s, rfl⟩ : ∃ s : Task i → Slot, xs = List.ofFn s :=
+      ⟨fun t => xs.get (Fin.cast hlen.symm t),
+        List.ext_getElem (by simpa using hlen) fun _ _ _ => by simp⟩
+    exact verdict_sound s h
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨s, hs⟩ := verdict_complete hw hf
+    exact ⟨List.ofFn s, hs, by simpa using certificate_short s hs⟩
 
 end MetaMathlibExt.Complexity.NPComplete.WeightedCompletionTimeWithReleaseTimes
