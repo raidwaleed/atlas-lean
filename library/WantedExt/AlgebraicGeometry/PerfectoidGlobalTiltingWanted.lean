@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.PerfectoidGlobalTiltingGlobaltiltingunitisiso
 public import MathlibExt.AlgebraicGeometry.PerfectoidUntiltingSites
 
 /-!
@@ -63,18 +64,6 @@ public theorem_wanted relativeTiltingContinuous (p : ℕ) [Fact p.Prime]
     (K : AffineUntilting p) (_hK : IsField K.pair.ring) :
     (relativeTilting p K).IsContinuous (relativeVTopology p K)
       ((topology p).over K.tilt.pair)
-
-/-- The tilting unit is an isomorphism: let $p$ be a prime and $K$ an affine perfectoid untilt whose
-ring is a field, and assume the relative tilting functor continuous for the v-topologies and
-restriction of sheaves along it (`untiltSheaves`) a right adjoint, with left adjoint `tiltSheaves`.
-Then for every v-sheaf of sets $F$ on affine perfectoid untilts over $K$, the unit
-$F \to \mathrm{untilt}(\mathrm{tilt}\,F)$ of this adjunction is an isomorphism. -/
-public theorem_wanted globalTiltingUnitIsIso (p : ℕ) [Fact p.Prime]
-    (K : AffineUntilting p) (_hK : IsField K.pair.ring)
-    [(relativeTilting p K).IsContinuous (relativeVTopology p K)
-      ((topology p).over K.tilt.pair)]
-    [(untiltSheaves p K).IsRightAdjoint]
-    (F : Sheaf (relativeVTopology p K) (Type 1)) : IsIso ((tiltingUnit p K).app F)
 
 /-- The tilting counit is an isomorphism: let $p$ be a prime and $K$ an affine perfectoid untilt
 whose ring is a field, and assume the relative tilting functor continuous for the v-topologies and
