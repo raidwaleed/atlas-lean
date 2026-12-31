@@ -20,4 +20,6 @@ Imagine drawing a straight stripe across neighboring orbits. The two ends move a
 - [The linear balance of uniform drifts of dust and gas](uniform-drifts-of-dust-and-gas.md)
 - [Opposite radial drifts of dust and gas](drift-of-dust-and-gas.md)
 - [Inertial dust modes in an elliptical vortex](inertial-dust-modes.md)
+- [Characteristic quartic of inertial dust modes](inertial-dust-mode-quartic.md)
+- [Hurwitz stability of the inertial dust quartic](inertial-dust-quartic-hurwitz-stability.md)
 - [A steady dust profile on elliptical streamlines](steady-dust-in-a-vortex.md)

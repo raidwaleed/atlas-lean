@@ -23,8 +23,8 @@ For each $d>0$, all the exponents have strictly negative real part if and only i
 
 ## Proof depends on
 
-- [Eigenvalues and the characteristic polynomial](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/has-eigenvalue-iff-is-root-charpoly.md)
-- [Routh–Hurwitz criterion](../../../../Analysis/numerical-analysis/discretization-of-differential-equations/linear-multistep-methods/absolute-stability-and-a-stability/routh-hurwitz-criterion.md)
+- [Characteristic quartic of inertial dust modes](inertial-dust-mode-quartic.md)
+- [Hurwitz stability of the inertial dust quartic](inertial-dust-quartic-hurwitz-stability.md)
 
 ## Sources
 
