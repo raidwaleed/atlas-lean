@@ -1,3 +1,3 @@
 # Zero-inflated negative binomial graphical models
 
-- [Compatibility of local zero-inflated negative binomial conditionals requires competitive interactions](compatibility-of-local-zinb-conditionals-requires-competitive-interactions.md)
+- [Compatible zero-inflated negative binomial conditionals and their log-mean slopes](compatibility-of-local-zinb-conditionals-requires-competitive-interactions.md)
