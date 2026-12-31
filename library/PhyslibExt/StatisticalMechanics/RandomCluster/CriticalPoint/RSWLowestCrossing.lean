@@ -217,44 +217,23 @@ lemma rlc_ray_eq_below_right_of_avoids {n : ℤ}
     (havoid : (t : Site 2) ∉ w.support) :
     jec_rayCount (t : Site 2) w =
       crossCount (jec_belowSet ((t : Site 2) 1)) w := by
-  classical
   rw [jec_rayCount, crossCount]
-  refine List.countP_congr ?_
-  intro e he
+  refine List.countP_congr fun e he => ?_
   obtain ⟨u, v⟩ := e
-  have hadj : (hypercubicLattice 2).Adj u v := w.adj_of_mem_edges he
-  have huSupp : u ∈ w.support := w.fst_mem_support_of_mem_edges he
-  have hvSupp : v ∈ w.support := w.snd_mem_support_of_mem_edges he
-  have huR := hbox u huSupp
-  have hvR := hbox v hvSupp
+  have hu := w.fst_mem_support_of_mem_edges he
+  have hv := w.snd_mem_support_of_mem_edges he
+  have huR := hbox u hu
+  have hvR := hbox v hv
   have ht0 : (t : Site 2) 0 = 2 * n := t.2.2
+  have hne : ∀ q ∈ w.support, q 0 = 2 * n → q 1 ≠ (t : Site 2) 1 := fun q hq h0 h1 =>
+    havoid ((funext fun i => by fin_cases i; exacts [h0.trans ht0.symm, h1] : q = t) ▸ hq)
   simp only [decide_eq_true_eq]
-  change jec_rayEdge (t : Site 2) s(u, v) ↔
-    bdEdge (jec_belowSet ((t : Site 2) 1)) s(u, v)
-  rw [jec_rayEdge_mk,
-    jec_belowSet_bdEdge ((t : Site 2) 1) u v hadj]
-  constructor
-  · rintro ⟨⟨hcol, _hle⟩, hrow⟩
-    exact ⟨hcol, hrow⟩
-  · rintro ⟨hcol, hrow⟩
-    refine ⟨⟨hcol, ?_⟩, hrow⟩
-    rw [mem_rect] at huR hvR
-    by_contra hle
-    have hcolEq : u 0 = 2 * n := by omega
-    rcases hrow with hrow | hrow
-    · have hvEq : v = (t : Site 2) := by
-        funext i
-        fin_cases i
-        · have hv0 : v 0 = 2 * n := by omega
-          exact hv0.trans ht0.symm
-        · exact hrow.2
-      exact havoid (hvEq ▸ hvSupp)
-    · have huEq : u = (t : Site 2) := by
-        funext i
-        fin_cases i
-        · exact hcolEq.trans ht0.symm
-        · exact hrow.2
-      exact havoid (huEq ▸ huSupp)
+  change jec_rayEdge (t : Site 2) s(u, v) ↔ bdEdge (jec_belowSet ((t : Site 2) 1)) s(u, v)
+  rw [jec_rayEdge_mk, jec_belowSet_bdEdge ((t : Site 2) 1) u v (w.adj_of_mem_edges he)]
+  rw [mem_rect] at huR hvR
+  have := hne u hu
+  have := hne v hv
+  omega
 
 -- The unused instance binder is part of the signature; removing it changes the statement.
 set_option linter.unusedDecidableInType false in
@@ -268,32 +247,14 @@ lemma rlc_harris_cylinder {E : Type*} [Countable E] [DecidableEq E]
         * (bernoulliProductMeasure (E := E) p hp).real B
       ≤ (bernoulliProductMeasure (E := E) p hp).real (A ∩ B) := by
   classical
-  let F := T ∪ U
-  have hAF : DependsOn (A.indicator (fun _ => (1 : ℝ))) (F : Set E) :=
-    hA.mono (by simp [F])
-  have hBF : DependsOn (B.indicator (fun _ => (1 : ℝ))) (F : Set E) :=
-    hB.mono (by simp [F])
-  have hcylA : A = cylinder F (F.restrict '' A) :=
-    eq_cylinder_restrict_image A F hAF
-  have hcylB : B = cylinder F (F.restrict '' B) :=
-    eq_cylinder_restrict_image B F hBF
-  have hPA : (bernoulliProductMeasure (E := E) p hp).real A =
-      (bernoulliProductMeasure (E := ↥F) p hp).real (F.restrict '' A) := by
-    conv_lhs => rw [hcylA]
-    rw [realProb_cylinder]
-  have hPB : (bernoulliProductMeasure (E := E) p hp).real B =
-      (bernoulliProductMeasure (E := ↥F) p hp).real (F.restrict '' B) := by
-    conv_lhs => rw [hcylB]
-    rw [realProb_cylinder]
-  have hPAB : (bernoulliProductMeasure (E := E) p hp).real (A ∩ B) =
-      (bernoulliProductMeasure (E := ↥F) p hp).real
-        ((F.restrict '' A) ∩ (F.restrict '' B)) := by
-    conv_lhs => rw [hcylA, hcylB, inter_cylinder_same]
-    rw [realProb_cylinder]
-  rw [hPA, hPB, hPAB]
-  exact harris_inequality hp
-    (isIncreasing_restrict_image A hAinc F)
-    (isIncreasing_restrict_image B hBinc F)
+  have hAF : DependsOn (A.indicator fun _ => (1 : ℝ)) (T ∪ U : Finset E) := hA.mono (by simp)
+  have hBF : DependsOn (B.indicator fun _ => (1 : ℝ)) (T ∪ U : Finset E) := hB.mono (by simp)
+  conv_rhs => rw [eq_cylinder_restrict_image A _ hAF, eq_cylinder_restrict_image B _ hBF,
+    inter_cylinder_same, realProb_cylinder]
+  conv_lhs => rw [eq_cylinder_restrict_image A _ hAF, eq_cylinder_restrict_image B _ hBF,
+    realProb_cylinder, realProb_cylinder]
+  exact harris_inequality hp (isIncreasing_restrict_image A hAinc _)
+    (isIncreasing_restrict_image B hBinc _)
 
 -- The unused instance binder is part of the signature; removing it changes the statement.
 set_option linter.unusedDecidableInType false in
@@ -308,19 +269,11 @@ lemma rlc_harris_three_cylinder {E : Type*} [Countable E] [DecidableEq E]
         * (bernoulliProductMeasure (E := E) p hp).real B
         * (bernoulliProductMeasure (E := E) p hp).real C
       ≤ (bernoulliProductMeasure (E := E) p hp).real (A ∩ B ∩ C) := by
-  let μ := bernoulliProductMeasure (E := E) p hp
-  have hAB : μ.real A * μ.real B ≤ μ.real (A ∩ B) :=
-    rlc_harris_cylinder p hp hAinc hBinc T U hA hB
-  have hABdep : DependsOn ((A ∩ B).indicator (fun _ => (1 : ℝ)))
-      ((T ∪ U : Finset E) : Set E) := by
+  have hABdep : DependsOn ((A ∩ B).indicator (fun _ => (1 : ℝ))) ((T ∪ U : Finset E) : Set E) := by
     simpa only [Finset.coe_union] using dependsOn_inter hA hB
-  have hABC : μ.real (A ∩ B) * μ.real C ≤ μ.real (A ∩ B ∩ C) :=
-    rlc_harris_cylinder p hp (hAinc.inter hBinc) hCinc (T ∪ U) V hABdep hC
-  calc
-    μ.real A * μ.real B * μ.real C
-        ≤ μ.real (A ∩ B) * μ.real C :=
-          mul_le_mul_of_nonneg_right hAB measureReal_nonneg
-    _ ≤ μ.real (A ∩ B ∩ C) := hABC
+  exact (mul_le_mul_of_nonneg_right (rlc_harris_cylinder p hp hAinc hBinc T U hA hB)
+    measureReal_nonneg).trans
+      (rlc_harris_cylinder p hp (hAinc.inter hBinc) hCinc (T ∪ U) V hABdep hC)
 
 -- The unused instance binder is part of the signature; removing it changes the statement.
 set_option linter.unusedDecidableInType false in
@@ -336,36 +289,12 @@ lemma rlc_diagonal_event_lower_bound {E : Type*} [Countable E] [DecidableEq E]
     (hBprob : α / 2 ≤ (bernoulliProductMeasure (E := E) p hp).real B)
     (hCprob : α ≤ (bernoulliProductMeasure (E := E) p hp).real C)
     (hforce : A ∩ B ∩ C ⊆ Diag) :
-    α ^ 3 / 4 ≤ (bernoulliProductMeasure (E := E) p hp).real Diag := by
-  let μ := bernoulliProductMeasure (E := E) p hp
-  have hfkg : μ.real A * μ.real B * μ.real C ≤ μ.real (A ∩ B ∩ C) :=
-    rlc_harris_three_cylinder p hp hAinc hBinc hCinc T U V hAdep hBdep hCdep
-  have hlower : (α / 2) * (α / 2) * α ≤ μ.real A * μ.real B * μ.real C := by
-    have hAB : (α / 2) * (α / 2) ≤ μ.real A * μ.real B := by
-      exact mul_le_mul hAprob hBprob (by positivity) measureReal_nonneg
-    exact mul_le_mul hAB hCprob hα
-      (mul_nonneg measureReal_nonneg measureReal_nonneg)
+    α ^ 3 / 4 ≤ (bernoulliProductMeasure (E := E) p hp).real Diag :=
   calc
-    α ^ 3 / 4 = (α / 2) * (α / 2) * α := by ring
-    _ ≤ μ.real A * μ.real B * μ.real C := hlower
-    _ ≤ μ.real (A ∩ B ∩ C) := hfkg
-    _ ≤ μ.real Diag := measureReal_mono hforce
-
-lemma rlc_connector_half_of_dual_reflection {E : Type*}
-    (mu : Measure (ConfigSpace E)) [IsProbabilityMeasure mu]
-    (sigma : ConfigSpace E → ConfigSpace E)
-    (hsigma : MeasurePreserving sigma mu mu)
-    (Connect : Set (ConfigSpace E)) (hConnect : MeasurableSet Connect)
-    (hdual : Connectᶜ ⊆ sigma ⁻¹' Connect) :
-    (1 : ℝ) / 2 ≤ mu.real Connect := by
-  have hmono : mu.real Connectᶜ ≤ mu.real (sigma ⁻¹' Connect) :=
-    measureReal_mono hdual
-  have hpres : mu.real (sigma ⁻¹' Connect) = mu.real Connect :=
-    hsigma.measureReal_preimage hConnect.nullMeasurableSet
-  have hcompl : mu.real Connectᶜ = 1 - mu.real Connect := by
-    rw [measureReal_compl hConnect, probReal_univ]
-  rw [hpres, hcompl] at hmono
-  linarith
+    α ^ 3 / 4 = α / 2 * (α / 2) * α := by ring
+    _ ≤ _ := by gcongr
+    _ ≤ _ := rlc_harris_three_cylinder p hp hAinc hBinc hCinc T U V hAdep hBdep hCdep
+    _ ≤ _ := measureReal_mono hforce
 
 lemma rlc_connector_half_of_dual_comparison {E : Type*}
     (mu : Measure (ConfigSpace E)) [IsProbabilityMeasure mu]
@@ -377,16 +306,20 @@ lemma rlc_connector_half_of_dual_comparison {E : Type*}
     (hdual : Connectᶜ ⊆ sigma ⁻¹' DualConnect)
     (hcompare : mu.real DualConnect ≤ mu.real Connect) :
     (1 : ℝ) / 2 ≤ mu.real Connect := by
-  have hmono : mu.real Connectᶜ ≤
-      mu.real (sigma ⁻¹' DualConnect) :=
-    measureReal_mono hdual
-  have hpres : mu.real (sigma ⁻¹' DualConnect) =
-      mu.real DualConnect :=
-    hsigma.measureReal_preimage hDualConnect.nullMeasurableSet
-  have hcompl : mu.real Connectᶜ = 1 - mu.real Connect := by
-    rw [measureReal_compl hConnect, probReal_univ]
-  rw [hpres, hcompl] at hmono
+  have hmono := measureReal_mono (μ := mu) hdual
+  rw [hsigma.measureReal_preimage hDualConnect.nullMeasurableSet, measureReal_compl hConnect,
+    probReal_univ] at hmono
   linarith
+
+lemma rlc_connector_half_of_dual_reflection {E : Type*}
+    (mu : Measure (ConfigSpace E)) [IsProbabilityMeasure mu]
+    (sigma : ConfigSpace E → ConfigSpace E)
+    (hsigma : MeasurePreserving sigma mu mu)
+    (Connect : Set (ConfigSpace E)) (hConnect : MeasurableSet Connect)
+    (hdual : Connectᶜ ⊆ sigma ⁻¹' Connect) :
+    (1 : ℝ) / 2 ≤ mu.real Connect :=
+  rlc_connector_half_of_dual_comparison mu sigma hsigma Connect Connect hConnect hConnect hdual
+    le_rfl
 
 /-- The `i`-th piece of the first-witness decomposition: the event that the configuration lies in
   `W i` but in no `W j` with `j < i`. -/
@@ -404,34 +337,15 @@ lemma rlc_firstWitness_pairwiseDisjoint {N : ℕ}
     (W : Fin N → Set (ConfigSpace E)) :
     Pairwise (Disjoint on rlc_firstWitness W) := by
   intro i j hij
-  rcases lt_or_gt_of_ne hij with hij' | hji'
-  · change Disjoint (rlc_firstWitness W i) (rlc_firstWitness W j)
-    rw [Set.disjoint_left]
-    intro omega hi hj
-    exact (rlc_mem_firstWitness_iff.mp hj).2 i hij'
-      (rlc_mem_firstWitness_iff.mp hi).1
-  · change Disjoint (rlc_firstWitness W i) (rlc_firstWitness W j)
-    rw [Set.disjoint_left]
-    intro omega hi hj
-    exact (rlc_mem_firstWitness_iff.mp hi).2 j hji'
-      (rlc_mem_firstWitness_iff.mp hj).1
+  wlog h : i < j generalizing i j
+  · exact (this hij.symm (hij.lt_or_gt.resolve_left h)).symm
+  · exact Set.disjoint_left.mpr fun _ hi hj => (rlc_mem_firstWitness_iff.mp hj).2 i h hi.1
 
 lemma rlc_iUnion_firstWitness {N : ℕ} (W : Fin N → Set (ConfigSpace E)) :
     (⋃ i, rlc_firstWitness W i) = ⋃ i, W i := by
-  classical
-  apply Set.Subset.antisymm
-  · exact Set.iUnion_mono fun i => sdiff_subset
-  · intro omega homega
-    simp only [Set.mem_iUnion] at homega ⊢
-    obtain ⟨i, hi⟩ := homega
-    let P : ℕ → Prop := fun k => ∃ hk : k < N, omega ∈ W ⟨k, hk⟩
-    have hP : ∃ k, P k := ⟨i, i.isLt, hi⟩
-    let k := Nat.find hP
-    have hk : P k := Nat.find_spec hP
-    refine ⟨⟨k, hk.1⟩, rlc_mem_firstWitness_iff.mpr ⟨hk.2, ?_⟩⟩
-    intro j hji hj
-    have hmin : k ≤ j := Nat.find_min' hP ⟨j.isLt, hj⟩
-    exact (not_le_of_gt hji) hmin
+  refine Set.Subset.antisymm (Set.iUnion_mono fun i => sdiff_subset) fun omega homega => ?_
+  obtain ⟨i, hi, hmin⟩ := wellFounded_lt.has_min {i | omega ∈ W i} (Set.mem_iUnion.mp homega)
+  exact Set.mem_iUnion.mpr ⟨i, rlc_mem_firstWitness_iff.mpr ⟨hi, fun j hj h => hmin j h hj⟩⟩
 
 /-- The union of the supports `T j` over `j ≤ i`. -/
 noncomputable def rlc_exploredSupport {N : ℕ} [DecidableEq E]
@@ -446,87 +360,33 @@ lemma rlc_mem_exploredSupport {N : ℕ} [DecidableEq E]
     Finset.mem_univ, true_and]
   exact ⟨j, hji, he⟩
 
+/-- An event that is preserved when a configuration changes only off `S` depends on `S`. -/
+private lemma dependsOn_indicator {A : Set (ConfigSpace E)} {S : Set E}
+    (h : ∀ ω ω' : ConfigSpace E, (∀ e ∈ S, ω e = ω' e) → ω ∈ A → ω' ∈ A) :
+    DependsOn (A.indicator fun _ => (1 : ℝ)) S := by
+  intro ω ω' hag
+  have hiff : ω ∈ A ↔ ω' ∈ A := ⟨h _ _ hag, h _ _ fun e he => (hag e he).symm⟩
+  by_cases hm : ω ∈ A
+  · rw [Set.indicator_of_mem hm, Set.indicator_of_mem (hiff.1 hm)]
+  · rw [Set.indicator_of_notMem hm, Set.indicator_of_notMem (mt hiff.2 hm)]
+
 lemma rlc_firstWitness_dependsOn {N : ℕ} [DecidableEq E]
     (W : Fin N → Set (ConfigSpace E)) (T : Fin N → Finset E)
     (hW : ∀ i, DependsOn ((W i).indicator (fun _ => (1 : ℝ))) (T i : Set E))
     (i : Fin N) :
     DependsOn ((rlc_firstWitness W i).indicator (fun _ => (1 : ℝ)))
-      (rlc_exploredSupport T i : Set E) := by
-  intro omega omega' hagree
-  have hwiff : ∀ j : Fin N, j ≤ i → (omega ∈ W j ↔ omega' ∈ W j) := by
-    intro j hji
-    apply indic_iff
-    apply hW j
-    intro e he
-    exact hagree e (rlc_mem_exploredSupport hji he)
-  have hfirst : omega ∈ rlc_firstWitness W i ↔ omega' ∈ rlc_firstWitness W i := by
-    rw [rlc_mem_firstWitness_iff, rlc_mem_firstWitness_iff]
-    constructor
-    · rintro ⟨hi, hmin⟩
-      refine ⟨(hwiff i le_rfl).mp hi, ?_⟩
-      intro j hji hj'
-      exact hmin j hji ((hwiff j hji.le).mpr hj')
-    · rintro ⟨hi, hmin⟩
-      refine ⟨(hwiff i le_rfl).mpr hi, ?_⟩
-      intro j hji hj
-      exact hmin j hji ((hwiff j hji.le).mp hj)
-  by_cases hmem : omega ∈ rlc_firstWitness W i
-  · rw [Set.indicator_of_mem hmem, Set.indicator_of_mem (hfirst.mp hmem)]
-  · rw [Set.indicator_of_notMem hmem,
-      Set.indicator_of_notMem (fun h => hmem (hfirst.mpr h))]
+      (rlc_exploredSupport T i : Set E) :=
+  dependsOn_indicator fun omega omega' hagree h => by
+    have hwiff : ∀ j : Fin N, j ≤ i → (omega ∈ W j ↔ omega' ∈ W j) := fun j hji =>
+      indic_iff (hW j fun e he => hagree e (rlc_mem_exploredSupport hji he))
+    rw [rlc_mem_firstWitness_iff] at h ⊢
+    exact ⟨(hwiff i le_rfl).mp h.1, fun j hji hj => h.2 j hji ((hwiff j hji.le).mpr hj)⟩
 
 lemma rlc_firstWitness_inter_pairwiseDisjoint {N : ℕ}
     (W X : Fin N → Set (ConfigSpace E)) :
     Pairwise (Disjoint on fun i => rlc_firstWitness W i ∩ X i) := by
   intro i j hij
   exact (rlc_firstWitness_pairwiseDisjoint W hij).mono inter_subset_left inter_subset_left
-
-lemma rlc_exploration_lower_bound {N : ℕ} [Countable E] [DecidableEq E]
-    (p : ℝ≥0) (hp : p ≤ 1)
-    (W X : Fin N → Set (ConfigSpace E))
-    (T U : Fin N → Finset E) (Goal : Set (ConfigSpace E)) (c : ℝ)
-    (hW : ∀ i, DependsOn ((W i).indicator (fun _ => (1 : ℝ))) (T i : Set E))
-    (hX : ∀ i, DependsOn ((X i).indicator (fun _ => (1 : ℝ))) (U i : Set E))
-    (hdisj : ∀ i, Disjoint (rlc_exploredSupport T i) (U i))
-    (hprob : ∀ i, c ≤ (bernoulliProductMeasure (E := E) p hp).real (X i))
-    (hglue : ∀ i, rlc_firstWitness W i ∩ X i ⊆ Goal) :
-    c * (bernoulliProductMeasure (E := E) p hp).real (⋃ i, W i)
-      ≤ (bernoulliProductMeasure (E := E) p hp).real Goal := by
-  classical
-  let mu := bernoulliProductMeasure (E := E) p hp
-  let F : Fin N → Set (ConfigSpace E) := fun i => rlc_firstWitness W i ∩ X i
-  have hfirstDep : ∀ i, DependsOn
-      ((rlc_firstWitness W i).indicator (fun _ => (1 : ℝ)))
-      (rlc_exploredSupport T i : Set E) :=
-    fun i => rlc_firstWitness_dependsOn W T hW i
-  have hfirstMeas : ∀ i, MeasurableSet (rlc_firstWitness W i) :=
-    fun i => measurableSet_of_dependsOn (hfirstDep i)
-  have hFMeas : ∀ i, MeasurableSet (F i) := by
-    intro i
-    exact (hfirstMeas i).inter (measurableSet_of_dependsOn (hX i))
-  have hfactor : ∀ i, mu.real (F i) =
-      mu.real (rlc_firstWitness W i) * mu.real (X i) := by
-    intro i
-    exact indep_cylinder_inf p hp _ _ _ _ (hdisj i) (hfirstDep i) (hX i)
-  have hterm : ∀ i, c * mu.real (rlc_firstWitness W i) ≤ mu.real (F i) := by
-    intro i
-    rw [hfactor i, mul_comm c]
-    exact mul_le_mul_of_nonneg_left (hprob i) measureReal_nonneg
-  have hFsub : (⋃ i, F i) ⊆ Goal := by
-    intro omega homega
-    simp only [Set.mem_iUnion] at homega
-    obtain ⟨i, hi⟩ := homega
-    exact hglue i hi
-  calc
-    c * mu.real (⋃ i, W i)
-        = c * ∑ i, mu.real (rlc_firstWitness W i) := by
-          rw [← rlc_iUnion_firstWitness W,
-            measureReal_iUnion_fintype (rlc_firstWitness_pairwiseDisjoint W) hfirstMeas]
-    _ = ∑ i, c * mu.real (rlc_firstWitness W i) := by rw [Finset.mul_sum]
-    _ ≤ ∑ i, mu.real (F i) := Finset.sum_le_sum fun i _ => hterm i
-    _ = mu.real (⋃ i, F i) :=
-      (measureReal_iUnion_fintype (rlc_firstWitness_inter_pairwiseDisjoint W X) hFMeas).symm
-    _ ≤ mu.real Goal := measureReal_mono hFsub (measure_ne_top mu Goal)
 
 -- The unused instance binder is part of the signature; removing it changes the statement.
 set_option linter.unusedFintypeInType false in
@@ -546,39 +406,31 @@ lemma rlc_stoppingPartition_lower_bound {I : Type*} [Fintype I]
     (hglue : ∀ i, Part i ∩ X i ⊆ Goal) :
     c * (bernoulliProductMeasure (E := E) p hp).real H
       ≤ (bernoulliProductMeasure (E := E) p hp).real Goal := by
-  classical
-  let mu := bernoulliProductMeasure (E := E) p hp
-  let F : I → Set (ConfigSpace E) := fun i => Part i ∩ X i
-  have hPartMeas : ∀ i, MeasurableSet (Part i) :=
-    fun i => measurableSet_of_dependsOn (hPart i)
-  have hXMeas : ∀ i, MeasurableSet (X i) :=
-    fun i => measurableSet_of_dependsOn (hX i)
-  have hFMeas : ∀ i, MeasurableSet (F i) :=
-    fun i => (hPartMeas i).inter (hXMeas i)
-  have hFpair : Pairwise (Disjoint on F) := by
-    intro i j hij
-    exact (hpair hij).mono inter_subset_left inter_subset_left
-  have hfactor : ∀ i,
-      mu.real (F i) = mu.real (Part i) * mu.real (X i) := by
-    intro i
-    exact indep_cylinder_inf p hp _ _ _ _ (hdisj i) (hPart i) (hX i)
-  have hterm : ∀ i, c * mu.real (Part i) ≤ mu.real (F i) := by
-    intro i
-    rw [hfactor i, mul_comm c]
-    exact mul_le_mul_of_nonneg_left (hprob i) measureReal_nonneg
-  have hFsub : (⋃ i, F i) ⊆ Goal := by
-    intro omega homega
-    simp only [Set.mem_iUnion] at homega
-    obtain ⟨i, hi⟩ := homega
-    exact hglue i hi
-  calc
-    c * mu.real H = c * ∑ i, mu.real (Part i) := by
-      rw [← hpart, measureReal_iUnion_fintype hpair hPartMeas]
-    _ = ∑ i, c * mu.real (Part i) := by rw [Finset.mul_sum]
-    _ ≤ ∑ i, mu.real (F i) := Finset.sum_le_sum fun i _ => hterm i
-    _ = mu.real (⋃ i, F i) :=
-      (measureReal_iUnion_fintype hFpair hFMeas).symm
-    _ ≤ mu.real Goal := measureReal_mono hFsub (measure_ne_top mu Goal)
+  have hPartMeas i : MeasurableSet (Part i) := measurableSet_of_dependsOn (hPart i)
+  have hFMeas i : MeasurableSet (Part i ∩ X i) :=
+    (hPartMeas i).inter (measurableSet_of_dependsOn (hX i))
+  have hFpair : Pairwise (Disjoint on fun i => Part i ∩ X i) := fun i j hij =>
+    (hpair hij).mono inter_subset_left inter_subset_left
+  rw [← hpart, measureReal_iUnion_fintype hpair hPartMeas, Finset.mul_sum]
+  refine le_trans (Finset.sum_le_sum fun i _ => ?_) ((measureReal_iUnion_fintype
+    hFpair hFMeas).symm.trans_le (measureReal_mono (Set.iUnion_subset hglue)))
+  rw [indep_cylinder_inf p hp _ _ _ _ (hdisj i) (hPart i) (hX i), mul_comm c]
+  exact mul_le_mul_of_nonneg_left (hprob i) measureReal_nonneg
+
+lemma rlc_exploration_lower_bound {N : ℕ} [Countable E] [DecidableEq E]
+    (p : ℝ≥0) (hp : p ≤ 1)
+    (W X : Fin N → Set (ConfigSpace E))
+    (T U : Fin N → Finset E) (Goal : Set (ConfigSpace E)) (c : ℝ)
+    (hW : ∀ i, DependsOn ((W i).indicator (fun _ => (1 : ℝ))) (T i : Set E))
+    (hX : ∀ i, DependsOn ((X i).indicator (fun _ => (1 : ℝ))) (U i : Set E))
+    (hdisj : ∀ i, Disjoint (rlc_exploredSupport T i) (U i))
+    (hprob : ∀ i, c ≤ (bernoulliProductMeasure (E := E) p hp).real (X i))
+    (hglue : ∀ i, rlc_firstWitness W i ∩ X i ⊆ Goal) :
+    c * (bernoulliProductMeasure (E := E) p hp).real (⋃ i, W i)
+      ≤ (bernoulliProductMeasure (E := E) p hp).real Goal :=
+  rlc_stoppingPartition_lower_bound p hp _ Goal (rlc_firstWitness W) X (rlc_exploredSupport T) U c
+    (rlc_iUnion_firstWitness W) (rlc_firstWitness_pairwiseDisjoint W)
+    (rlc_firstWitness_dependsOn W T hW) hX hdisj hprob hglue
 
 -- The unused instance binder is part of the signature; removing it changes the statement.
 set_option linter.unusedFintypeInType false in
@@ -603,22 +455,14 @@ lemma rlc_bernoulli_rsw_stopping_sixth_power
     (hconnector : ∀ i, (1 : ℝ) / 2 ≤
       (bernoulliProductMeasure (E := E) p hp).real (X i))
     (hglue : ∀ i, Part i ∩ X i ⊆ Goal) :
-    α ^ 6 / 32 ≤ (bernoulliProductMeasure (E := E) p hp).real Goal := by
-  let μ := bernoulliProductMeasure (E := E) p hp
-  have hdiag : μ.real E₀ * μ.real E₁ ≤ μ.real (E₀ ∩ E₁) :=
-    rlc_harris_cylinder p hp hE₀inc hE₁inc S₀ S₁ hE₀dep hE₁dep
-  have hdiagLower : (α ^ 3 / 4) * (α ^ 3 / 4) ≤ μ.real E₀ * μ.real E₁ := by
-    exact mul_le_mul hE₀prob hE₁prob (by positivity) measureReal_nonneg
-  have hexplore : (1 : ℝ) / 2 * μ.real (E₀ ∩ E₁) ≤ μ.real Goal :=
-    rlc_stoppingPartition_lower_bound p hp (E₀ ∩ E₁) Goal Part X T U (1 / 2)
-      hpart hpair hPart hX hdisj hconnector hglue
+    α ^ 6 / 32 ≤ (bernoulliProductMeasure (E := E) p hp).real Goal :=
   calc
     α ^ 6 / 32 = (1 : ℝ) / 2 * ((α ^ 3 / 4) * (α ^ 3 / 4)) := by ring
-    _ ≤ (1 : ℝ) / 2 * (μ.real E₀ * μ.real E₁) :=
-      mul_le_mul_of_nonneg_left hdiagLower (by norm_num)
-    _ ≤ (1 : ℝ) / 2 * μ.real (E₀ ∩ E₁) :=
-      mul_le_mul_of_nonneg_left hdiag (by norm_num)
-    _ ≤ μ.real Goal := hexplore
+    _ ≤ 1 / 2 * _ := by gcongr
+    _ ≤ 1 / 2 * _ := mul_le_mul_of_nonneg_left
+      (rlc_harris_cylinder p hp hE₀inc hE₁inc S₀ S₁ hE₀dep hE₁dep) (by norm_num)
+    _ ≤ _ := rlc_stoppingPartition_lower_bound p hp (E₀ ∩ E₁) Goal Part X T U (1 / 2)
+      hpart hpair hPart hX hdisj hconnector hglue
 
 lemma rlc_bernoulli_rsw_sixth_power {N : ℕ} [Countable E] [DecidableEq E]
     (p : ℝ≥0) (hp : p ≤ 1) (α : ℝ) (hα : 0 ≤ α)
@@ -638,23 +482,11 @@ lemma rlc_bernoulli_rsw_sixth_power {N : ℕ} [Countable E] [DecidableEq E]
     (hconnector : ∀ i, (1 : ℝ) / 2 ≤
       (bernoulliProductMeasure (E := E) p hp).real (X i))
     (hglue : ∀ i, rlc_firstWitness W i ∩ X i ⊆ Goal) :
-    α ^ 6 / 32 ≤ (bernoulliProductMeasure (E := E) p hp).real Goal := by
-  let μ := bernoulliProductMeasure (E := E) p hp
-  have hdiag : μ.real E₀ * μ.real E₁ ≤ μ.real (E₀ ∩ E₁) :=
-    rlc_harris_cylinder p hp hE₀inc hE₁inc S₀ S₁ hE₀dep hE₁dep
-  have hdiagLower : (α ^ 3 / 4) * (α ^ 3 / 4) ≤ μ.real E₀ * μ.real E₁ := by
-    exact mul_le_mul hE₀prob hE₁prob (by positivity) measureReal_nonneg
-  have hexplore : (1 : ℝ) / 2 * μ.real (E₀ ∩ E₁) ≤ μ.real Goal := by
-    rw [← hpartition]
-    exact rlc_exploration_lower_bound p hp W X T U Goal (1 / 2)
-      hW hX hdisj hconnector hglue
-  calc
-    α ^ 6 / 32 = (1 : ℝ) / 2 * ((α ^ 3 / 4) * (α ^ 3 / 4)) := by ring
-    _ ≤ (1 : ℝ) / 2 * (μ.real E₀ * μ.real E₁) := by
-      exact mul_le_mul_of_nonneg_left hdiagLower (by norm_num)
-    _ ≤ (1 : ℝ) / 2 * μ.real (E₀ ∩ E₁) := by
-      exact mul_le_mul_of_nonneg_left hdiag (by norm_num)
-    _ ≤ μ.real Goal := hexplore
+    α ^ 6 / 32 ≤ (bernoulliProductMeasure (E := E) p hp).real Goal :=
+  rlc_bernoulli_rsw_stopping_sixth_power p hp α hα E₀ E₁ Goal S₀ S₁ hE₀inc hE₁inc hE₀dep hE₁dep
+    hE₀prob hE₁prob (rlc_firstWitness W) X (rlc_exploredSupport T) U
+    ((rlc_iUnion_firstWitness W).trans hpartition) (rlc_firstWitness_pairwiseDisjoint W)
+    (rlc_firstWitness_dependsOn W T hW) hX hdisj hconnector hglue
 
 /-- The finite rectangle `rect a b c d` as a `Fintype`. -/
 noncomputable instance rlc_rectFintype (a b c d : ℤ) : Fintype (rect a b c d) :=
@@ -693,31 +525,22 @@ lemma rlc_betweenEvent_isIncreasing {a b c d : ℤ}
   rintro ⟨x, y, hxy⟩
   exact ⟨x, y, StatMech.TwoDim.connectedWithin_mono homega hxy⟩
 
+private lemma connectedWithin_of_agree {a b c d : ℤ} {omega omega' : ConfigSpace (Sym2 (Site 2))}
+    (hagree : ∀ e ∈ (edgesWithinFinset (rect_finite a b c d).toFinset : Set (Sym2 (Site 2))),
+      omega e = omega' e) {x y : rect a b c d}
+    (h : ConnectedWithin 2 omega (rect a b c d) x y) :
+    ConnectedWithin 2 omega' (rect a b c d) x y := by
+  have hS : (((rect_finite a b c d).toFinset : Finset _) : Set (Site 2)) = rect a b c d := by simp
+  have hcongr := withinConn_congr (rect_finite a b c d).toFinset x y hagree
+  rw [hS] at hcongr
+  exact (hcongr.mp ⟨x.2, y.2, h⟩).2.2
+
 lemma rlc_betweenEvent_dependsOn {a b c d : ℤ}
     (P Q : Finset (rect a b c d)) :
     DependsOn ((rlc_betweenEvent P Q).indicator (fun _ => (1 : ℝ)))
       (StatMech.Percolation.edgesWithinFinset (rlc_rectFinset a b c d) :
-        Set (Sym2 (Site 2))) := by
-  intro omega omega' hagree
-  have hcoord : ∀ u v : Site 2, u ∈ rect a b c d → v ∈ rect a b c d →
-      omega s(u, v) = omega' s(u, v) := by
-    intro u v hu hv
-    apply hagree
-    change s(u, v) ∈ StatMech.Percolation.edgesWithinFinset (rlc_rectFinset a b c d)
-    rw [StatMech.Percolation.mem_edgesWithinFinset]
-    exact ⟨u, by simpa using hu, v, by simpa using hv, rfl⟩
-  have hG : openSubgraphInduce 2 omega (rect a b c d) =
-      openSubgraphInduce 2 omega' (rect a b c d) := by
-    apply SimpleGraph.ext
-    ext u v
-    simp only [openSubgraphInduce_adj, openSubgraph_adj]
-    rw [hcoord u v u.2 v.2]
-  have hiff : omega ∈ rlc_betweenEvent P Q ↔ omega' ∈ rlc_betweenEvent P Q := by
-    simp only [rlc_betweenEvent, Set.mem_ofPred_eq, ConnectedWithin, hG]
-  by_cases hmem : omega ∈ rlc_betweenEvent P Q
-  · rw [Set.indicator_of_mem hmem, Set.indicator_of_mem (hiff.mp hmem)]
-  · rw [Set.indicator_of_notMem hmem,
-      Set.indicator_of_notMem (fun h => hmem (hiff.mpr h))]
+        Set (Sym2 (Site 2))) :=
+  dependsOn_indicator fun _ _ hag ⟨x, y, hxy⟩ => ⟨x, y, connectedWithin_of_agree hag hxy⟩
 
 lemma rlc_betweenEvent_measurableSet {a b c d : ℤ}
     (P Q : Finset (rect a b c d)) : MeasurableSet (rlc_betweenEvent P Q) :=
@@ -749,21 +572,8 @@ def rlc_betweenPathOpen {a b c d : ℤ} {P Q : Finset (rect a b c d)}
 lemma rlc_betweenPathOpen_dependsOn {a b c d : ℤ}
     {P Q : Finset (rect a b c d)} (gamma : RlcBetweenPath P Q) :
     DependsOn ((rlc_betweenPathOpen gamma).indicator (fun _ => (1 : ℝ)))
-      (rlc_betweenPathEdges gamma : Set (Sym2 (Site 2))) := by
-  intro omega omega' hagree
-  have hiff : omega ∈ rlc_betweenPathOpen gamma ↔
-      omega' ∈ rlc_betweenPathOpen gamma := by
-    constructor
-    · intro h e he
-      rw [← hagree e he]
-      exact h e he
-    · intro h e he
-      rw [hagree e he]
-      exact h e he
-  by_cases hmem : omega ∈ rlc_betweenPathOpen gamma
-  · rw [Set.indicator_of_mem hmem, Set.indicator_of_mem (hiff.mp hmem)]
-  · rw [Set.indicator_of_notMem hmem,
-      Set.indicator_of_notMem (fun h => hmem (hiff.mpr h))]
+      (rlc_betweenPathEdges gamma : Set (Sym2 (Site 2))) :=
+  dependsOn_indicator fun _ _ hag h e he => (hag e he).symm.trans (h e he)
 
 /-- The left side of a rectangle is finite. -/
 noncomputable instance rlc_leftSideFintype (a b c d : ℤ) :
@@ -801,20 +611,8 @@ def rlc_pathOpen {a b c d : ℤ} (gamma : RlcCrossingPath a b c d) :
 
 lemma rlc_pathOpen_dependsOn {a b c d : ℤ} (gamma : RlcCrossingPath a b c d) :
     DependsOn ((rlc_pathOpen gamma).indicator (fun _ => (1 : ℝ)))
-      (rlc_pathEdges gamma : Set (Sym2 (Site 2))) := by
-  intro omega omega' hagree
-  have hiff : omega ∈ rlc_pathOpen gamma ↔ omega' ∈ rlc_pathOpen gamma := by
-    constructor
-    · intro h e he
-      rw [← hagree e he]
-      exact h e he
-    · intro h e he
-      rw [hagree e he]
-      exact h e he
-  by_cases hmem : omega ∈ rlc_pathOpen gamma
-  · rw [Set.indicator_of_mem hmem, Set.indicator_of_mem (hiff.mp hmem)]
-  · rw [Set.indicator_of_notMem hmem,
-      Set.indicator_of_notMem (fun h => hmem (hiff.mpr h))]
+      (rlc_pathEdges gamma : Set (Sym2 (Site 2))) :=
+  dependsOn_indicator fun _ _ hag h e he => (hag e he).symm.trans (h e he)
 
 lemma rlc_pathOpen_measurableSet {a b c d : ℤ} (gamma : RlcCrossingPath a b c d) :
     MeasurableSet (rlc_pathOpen gamma) :=
@@ -845,114 +643,56 @@ noncomputable def rlc_openWalkOfEdges {a b c d : ℤ}
         Finset.image_insert, Finset.mem_insert]
       exact Or.inr he
 
+/-- Two sites of a rectangle are joined by an open path inside it exactly when some lattice path
+  inside it has only open edges. -/
+private lemma connectedWithin_iff_exists_path {a b c d : ℤ}
+    {omega : ConfigSpace (Sym2 (Site 2))} {x y : rect a b c d} :
+    ConnectedWithin 2 omega (rect a b c d) x y ↔
+      ∃ q : ((hypercubicLattice 2).induce (rect a b c d)).Path x y,
+        ∀ e ∈ q.1.edges.toFinset.image (Sym2.map Subtype.val), omega e = true := by
+  refine ⟨fun hxy => ?_, fun ⟨q, hq⟩ => ⟨rlc_openWalkOfEdges omega q.1 hq⟩⟩
+  obtain ⟨q0⟩ := hxy
+  have hle : openSubgraphInduce 2 omega (rect a b c d) ≤
+      (hypercubicLattice 2).induce (rect a b c d) := by
+    intro u v huv
+    rw [openSubgraphInduce_adj, openSubgraph_adj] at huv
+    exact huv.1
+  refine ⟨(q0.mapLe hle).toPath, fun e he => ?_⟩
+  simp only [Finset.mem_image, List.mem_toFinset] at he
+  obtain ⟨z, hz, rfl⟩ := he
+  have hz0 := SimpleGraph.Walk.edges_mapLe_eq_edges hle q0 ▸
+    (q0.mapLe hle).edges_toPath_subset_edges hz
+  induction z using Sym2.inductionOn with
+  | _ u v =>
+    have hadj := q0.adj_of_mem_edges hz0
+    rw [openSubgraphInduce_adj, openSubgraph_adj] at hadj
+    simpa using hadj.2
+
 lemma rlc_iUnion_pathOpen (a b c d : ℤ) :
     (⋃ gamma : RlcCrossingPath a b c d, rlc_pathOpen gamma) =
       horizontalCrossingEvent a b c d := by
   ext omega
-  constructor
-  · intro h
-    simp only [Set.mem_iUnion] at h
-    obtain ⟨gamma, hgamma⟩ := h
-    refine ⟨gamma.1, gamma.2.1, ⟨rlc_openWalkOfEdges omega gamma.2.2.1 ?_⟩⟩
-    change ∀ e ∈ gamma.2.2.1.edges.toFinset.image (Sym2.map Subtype.val),
-      omega e = true at hgamma
-    exact hgamma
-  · rintro ⟨x, y, hxy⟩
-    let q0 := hxy.some
-    have hle : openSubgraphInduce 2 omega (rect a b c d) ≤
-        (hypercubicLattice 2).induce (rect a b c d) := by
-      intro u v huv
-      rw [openSubgraphInduce_adj, openSubgraph_adj] at huv
-      exact huv.1
-    let q := q0.mapLe hle
-    let gamma : RlcCrossingPath a b c d := ⟨x, y, q.toPath⟩
-    simp only [Set.mem_iUnion]
-    refine ⟨gamma, ?_⟩
-    intro e he
-    simp only [rlc_pathEdges, Finset.mem_image, List.mem_toFinset] at he
-    obtain ⟨z, hz, rfl⟩ := he
-    have hzq : z ∈ q.edges := q.edges_toPath_subset_edges hz
-    have hedge : q.edges = q0.edges := SimpleGraph.Walk.edges_mapLe_eq_edges hle q0
-    have hzq0 : z ∈ q0.edges := hedge ▸ hzq
-    induction z using Sym2.inductionOn with
-    | _ u v =>
-      have hadj := q0.adj_of_mem_edges hzq0
-      rw [openSubgraphInduce_adj, openSubgraph_adj] at hadj
-      simpa using hadj.2
+  refine ⟨fun h => ?_, fun ⟨x, y, hxy⟩ => ?_⟩
+  · obtain ⟨gamma, hgamma⟩ := Set.mem_iUnion.mp h
+    exact ⟨gamma.1, gamma.2.1, connectedWithin_iff_exists_path.2 ⟨gamma.2.2, hgamma⟩⟩
+  · obtain ⟨q, hq⟩ := connectedWithin_iff_exists_path.1 hxy
+    exact Set.mem_iUnion.mpr ⟨⟨x, y, q⟩, hq⟩
 
 lemma rlc_iUnion_betweenPathOpen {a b c d : ℤ}
     (P Q : Finset (rect a b c d)) :
     (⋃ gamma : RlcBetweenPath P Q, rlc_betweenPathOpen gamma) =
       rlc_betweenEvent P Q := by
   ext omega
-  constructor
-  · intro h
-    simp only [Set.mem_iUnion] at h
-    obtain ⟨gamma, hgamma⟩ := h
-    refine ⟨gamma.1, gamma.2.1, ⟨rlc_openWalkOfEdges omega gamma.2.2.1 ?_⟩⟩
-    change ∀ e ∈ gamma.2.2.1.edges.toFinset.image (Sym2.map Subtype.val),
-      omega e = true at hgamma
-    exact hgamma
-  · rintro ⟨x, y, hxy⟩
-    let q0 := hxy.some
-    have hle : openSubgraphInduce 2 omega (rect a b c d) ≤
-        (hypercubicLattice 2).induce (rect a b c d) := by
-      intro u v huv
-      rw [openSubgraphInduce_adj, openSubgraph_adj] at huv
-      exact huv.1
-    let q := q0.mapLe hle
-    let gamma : RlcBetweenPath P Q := ⟨x, y, q.toPath⟩
-    simp only [Set.mem_iUnion]
-    refine ⟨gamma, ?_⟩
-    intro e he
-    simp only [rlc_betweenPathEdges, Finset.mem_image, List.mem_toFinset] at he
-    obtain ⟨z, hz, rfl⟩ := he
-    have hzq : z ∈ q.edges := q.edges_toPath_subset_edges hz
-    have hedge : q.edges = q0.edges := SimpleGraph.Walk.edges_mapLe_eq_edges hle q0
-    have hzq0 : z ∈ q0.edges := hedge ▸ hzq
-    induction z using Sym2.inductionOn with
-    | _ u v =>
-      have hadj := q0.adj_of_mem_edges hzq0
-      rw [openSubgraphInduce_adj, openSubgraph_adj] at hadj
-      simpa using hadj.2
+  refine ⟨fun h => ?_, fun ⟨x, y, hxy⟩ => ?_⟩
+  · obtain ⟨gamma, hgamma⟩ := Set.mem_iUnion.mp h
+    exact ⟨gamma.1, gamma.2.1, connectedWithin_iff_exists_path.2 ⟨gamma.2.2, hgamma⟩⟩
+  · obtain ⟨q, hq⟩ := connectedWithin_iff_exists_path.1 hxy
+    exact Set.mem_iUnion.mpr ⟨⟨x, y, q⟩, hq⟩
 
 lemma rlc_verticalCrossingEvent_dependsOn (a b c d : ℤ) :
     DependsOn ((verticalCrossingEvent a b c d).indicator (fun _ => (1 : ℝ)))
-      (edgesWithinFinset (rect_finite a b c d).toFinset : Set (Sym2 (Site 2))) := by
-  let S := (rect_finite a b c d).toFinset
-  have hSco : (S : Set (Site 2)) = rect a b c d := by
-    ext z
-    simp [S]
-  intro omega omega' hagree
-  have hconn : ∀ (x y : Site 2),
-      (∃ (hx : x ∈ rect a b c d) (hy : y ∈ rect a b c d),
-        ConnectedWithin 2 omega (rect a b c d) ⟨x, hx⟩ ⟨y, hy⟩) ↔
-      (∃ (hx : x ∈ rect a b c d) (hy : y ∈ rect a b c d),
-        ConnectedWithin 2 omega' (rect a b c d) ⟨x, hx⟩ ⟨y, hy⟩) := by
-    intro x y
-    rw [← hSco]
-    exact withinConn_congr S x y hagree
-  have hevent : omega ∈ verticalCrossingEvent a b c d ↔
-      omega' ∈ verticalCrossingEvent a b c d := by
-    constructor
-    · rintro ⟨x, y, hxy⟩
-      have hc : ∃ (hx' : (x : Site 2) ∈ rect a b c d)
-          (hy' : (y : Site 2) ∈ rect a b c d),
-          ConnectedWithin 2 omega (rect a b c d) ⟨x, hx'⟩ ⟨y, hy'⟩ :=
-        ⟨bottomSide_subset x.2, topSide_subset y.2, hxy⟩
-      obtain ⟨_, _, hc'⟩ := (hconn x y).mp hc
-      exact ⟨x, y, hc'⟩
-    · rintro ⟨x, y, hxy⟩
-      have hc : ∃ (hx' : (x : Site 2) ∈ rect a b c d)
-          (hy' : (y : Site 2) ∈ rect a b c d),
-          ConnectedWithin 2 omega' (rect a b c d) ⟨x, hx'⟩ ⟨y, hy'⟩ :=
-        ⟨bottomSide_subset x.2, topSide_subset y.2, hxy⟩
-      obtain ⟨_, _, hc'⟩ := (hconn x y).mpr hc
-      exact ⟨x, y, hc'⟩
-  by_cases hmem : omega ∈ verticalCrossingEvent a b c d
-  · rw [Set.indicator_of_mem hmem, Set.indicator_of_mem (hevent.mp hmem)]
-  · rw [Set.indicator_of_notMem hmem,
-      Set.indicator_of_notMem (fun h => hmem (hevent.mpr h))]
+      (edgesWithinFinset (rect_finite a b c d).toFinset : Set (Sym2 (Site 2))) :=
+  dependsOn_indicator fun _ _ hag ⟨x, y, hxy⟩ => ⟨x, y, connectedWithin_of_agree hag hxy⟩
 
 /-- The event that some site of the left side of `rect a b c d` lying in `L` is joined to some site
   of its right side lying in `R` by an open path inside the rectangle. -/
@@ -973,41 +713,9 @@ lemma rlc_lrRestrictedEvent_isIncreasing (a b c d : ℤ) (L R : Set (Site 2)) :
 lemma rlc_lrRestrictedEvent_dependsOn (a b c d : ℤ) (L R : Set (Site 2)) :
     DependsOn ((rlc_lrRestrictedEvent a b c d L R).indicator
       (fun _ => (1 : ℝ)))
-      (edgesWithinFinset (rect_finite a b c d).toFinset : Set (Sym2 (Site 2))) := by
-  let S := (rect_finite a b c d).toFinset
-  have hSco : (S : Set (Site 2)) = rect a b c d := by
-    ext z
-    simp [S]
-  intro omega omega' hagree
-  have hconn : ∀ (x y : Site 2),
-      (∃ (hx : x ∈ rect a b c d) (hy : y ∈ rect a b c d),
-        ConnectedWithin 2 omega (rect a b c d) ⟨x, hx⟩ ⟨y, hy⟩) ↔
-      (∃ (hx : x ∈ rect a b c d) (hy : y ∈ rect a b c d),
-        ConnectedWithin 2 omega' (rect a b c d) ⟨x, hx⟩ ⟨y, hy⟩) := by
-    intro x y
-    rw [← hSco]
-    exact withinConn_congr S x y hagree
-  have hevent : omega ∈ rlc_lrRestrictedEvent a b c d L R ↔
-      omega' ∈ rlc_lrRestrictedEvent a b c d L R := by
-    constructor
-    · rintro ⟨x, y, hx, hy, hxy⟩
-      have hc : ∃ (hx' : (x : Site 2) ∈ rect a b c d)
-          (hy' : (y : Site 2) ∈ rect a b c d),
-          ConnectedWithin 2 omega (rect a b c d) ⟨x, hx'⟩ ⟨y, hy'⟩ :=
-        ⟨leftSide_subset x.2, rightSide_subset y.2, hxy⟩
-      obtain ⟨_, _, hc'⟩ := (hconn x y).mp hc
-      exact ⟨x, y, hx, hy, hc'⟩
-    · rintro ⟨x, y, hx, hy, hxy⟩
-      have hc : ∃ (hx' : (x : Site 2) ∈ rect a b c d)
-          (hy' : (y : Site 2) ∈ rect a b c d),
-          ConnectedWithin 2 omega' (rect a b c d) ⟨x, hx'⟩ ⟨y, hy'⟩ :=
-        ⟨leftSide_subset x.2, rightSide_subset y.2, hxy⟩
-      obtain ⟨_, _, hc'⟩ := (hconn x y).mpr hc
-      exact ⟨x, y, hx, hy, hc'⟩
-  by_cases hmem : omega ∈ rlc_lrRestrictedEvent a b c d L R
-  · rw [Set.indicator_of_mem hmem, Set.indicator_of_mem (hevent.mp hmem)]
-  · rw [Set.indicator_of_notMem hmem,
-      Set.indicator_of_notMem (fun h => hmem (hevent.mpr h))]
+      (edgesWithinFinset (rect_finite a b c d).toFinset : Set (Sym2 (Site 2))) :=
+  dependsOn_indicator fun _ _ hag ⟨x, y, hx, hy, hxy⟩ =>
+    ⟨x, y, hx, hy, connectedWithin_of_agree hag hxy⟩
 
 /-- The closed lower half-plane `{z | z 1 ≤ 0}`. -/
 def rlc_lowerHalf : Set (Site 2) := {z | z 1 ≤ 0}
@@ -1177,39 +885,20 @@ lemma rlc_flipY_lrRestricted_iff (a b n : ℤ) (L R : Set (Site 2))
   refine ⟨xf, yf, ⟨x, hxL, rfl⟩, ⟨y, hyR, rfl⟩, ?_⟩
   exact hxy.map (rlc_flipYInducedHom a b n omega)
 
-lemma rlc_flipY_image_univ : rlc_flipY '' (Set.univ : Set (Site 2)) = Set.univ := by
-  ext x
-  constructor
-  · intro _
-    trivial
-  · intro _
-    exact ⟨rlc_flipY x, Set.mem_univ _, rlc_flipY_involutive x⟩
+lemma rlc_flipY_image_univ : rlc_flipY '' (Set.univ : Set (Site 2)) = Set.univ :=
+  Set.image_univ_of_surjective rlc_flipY.surjective
 
 lemma rlc_flipY_image_upper : rlc_flipY '' rlc_upperHalf = rlc_lowerHalf := by
+  rw [Equiv.image_eq_preimage_symm]
   ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    change 0 ≤ y 1 at hy
-    change -(y 1) ≤ 0
-    omega
-  · intro hx
-    change x 1 ≤ 0 at hx
-    refine ⟨rlc_flipY x, ?_, rlc_flipY_involutive x⟩
-    change 0 ≤ -(x 1)
-    omega
+  change 0 ≤ -(x 1) ↔ x 1 ≤ 0
+  omega
 
 lemma rlc_flipY_image_lower : rlc_flipY '' rlc_lowerHalf = rlc_upperHalf := by
+  rw [Equiv.image_eq_preimage_symm]
   ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    change y 1 ≤ 0 at hy
-    change 0 ≤ -(y 1)
-    omega
-  · intro hx
-    change 0 ≤ x 1 at hx
-    refine ⟨rlc_flipY x, ?_, rlc_flipY_involutive x⟩
-    change -(x 1) ≤ 0
-    omega
+  change -(x 1) ≤ 0 ↔ 0 ≤ x 1
+  omega
 
 /-- The event that some site of the left side of `[0, 2n] × [-n, n]` is joined to some site of its
   right side at height `≤ 0` by an open path inside the rectangle. -/
@@ -1260,45 +949,26 @@ lemma rlc_flip_upperToRight (n : ℤ)
   simpa [rlc_lowerToRight, rlc_upperToRight, rlc_flipY_image_univ,
     rlc_flipY_image_upper] using ht
 
+private lemma measureReal_eq_of_flipY {p : ℝ≥0} {hp : p ≤ 1}
+    {A B : Set (ConfigSpace (Sym2 (Site 2)))} (hA : MeasurableSet A)
+    (hAB : ∀ ω ∈ A, rlc_flipYConfig ω ∈ B) (hBA : ∀ ω ∈ B, rlc_flipYConfig ω ∈ A) :
+    (bernoulliProductMeasure (E := Sym2 (Site 2)) p hp).real A =
+      (bernoulliProductMeasure (E := Sym2 (Site 2)) p hp).real B := by
+  rw [← (rlc_flipY_measurePreserving p hp).measureReal_preimage hA.nullMeasurableSet]
+  congr 1
+  exact Set.Subset.antisymm (fun ω h => rlc_flipYConfig_involutive ω ▸ hAB _ h) hBA
+
 lemma rlc_rightToUpper_reflection_prob (p : ℝ≥0) (hp : p ≤ 1) (n : ℤ) :
     (bernoulliProductMeasure (E := Sym2 (Site 2)) p hp).real (rlc_rightToUpper n) =
-      (bernoulliProductMeasure (E := Sym2 (Site 2)) p hp).real (rlc_rightToLower n) := by
-  let mu := bernoulliProductMeasure (E := Sym2 (Site 2)) p hp
-  have hpre : rlc_flipYConfig ⁻¹' rlc_rightToUpper n = rlc_rightToLower n := by
-    ext omega
-    constructor
-    · intro h
-      have := rlc_flip_rightToUpper n h
-      rwa [rlc_flipYConfig_involutive] at this
-    · exact rlc_flip_rightToLower n
-  calc
-    mu.real (rlc_rightToUpper n) =
-        mu.real (rlc_flipYConfig ⁻¹' rlc_rightToUpper n) :=
-      ((rlc_flipY_measurePreserving p hp).measureReal_preimage
-        (measurableSet_of_dependsOn
-          (rlc_lrRestrictedEvent_dependsOn 0 (2 * n) (-n) n
-            Set.univ rlc_upperHalf)).nullMeasurableSet).symm
-    _ = mu.real (rlc_rightToLower n) := by rw [hpre]
+      (bernoulliProductMeasure (E := Sym2 (Site 2)) p hp).real (rlc_rightToLower n) :=
+  measureReal_eq_of_flipY (measurableSet_of_dependsOn (rlc_lrRestrictedEvent_dependsOn _ _ _ _ _ _))
+    (fun _ => rlc_flip_rightToUpper n) fun _ => rlc_flip_rightToLower n
 
 lemma rlc_lowerToRight_reflection_prob (p : ℝ≥0) (hp : p ≤ 1) (n : ℤ) :
     (bernoulliProductMeasure (E := Sym2 (Site 2)) p hp).real (rlc_lowerToRight n) =
-      (bernoulliProductMeasure (E := Sym2 (Site 2)) p hp).real (rlc_upperToRight n) := by
-  let mu := bernoulliProductMeasure (E := Sym2 (Site 2)) p hp
-  have hpre : rlc_flipYConfig ⁻¹' rlc_lowerToRight n = rlc_upperToRight n := by
-    ext omega
-    constructor
-    · intro h
-      have := rlc_flip_lowerToRight n h
-      rwa [rlc_flipYConfig_involutive] at this
-    · exact rlc_flip_upperToRight n
-  calc
-    mu.real (rlc_lowerToRight n) =
-        mu.real (rlc_flipYConfig ⁻¹' rlc_lowerToRight n) :=
-      ((rlc_flipY_measurePreserving p hp).measureReal_preimage
-        (measurableSet_of_dependsOn
-          (rlc_lrRestrictedEvent_dependsOn 0 (2 * n) (-n) n
-            rlc_lowerHalf Set.univ)).nullMeasurableSet).symm
-    _ = mu.real (rlc_upperToRight n) := by rw [hpre]
+      (bernoulliProductMeasure (E := Sym2 (Site 2)) p hp).real (rlc_upperToRight n) :=
+  measureReal_eq_of_flipY (measurableSet_of_dependsOn (rlc_lrRestrictedEvent_dependsOn _ _ _ _ _ _))
+    (fun _ => rlc_flip_lowerToRight n) fun _ => rlc_flip_upperToRight n
 
 lemma rlc_horizontal_subset_right_halves (n : ℤ) :
     horizontalCrossingEvent 0 (2 * n) (-n) n ⊆
@@ -1316,33 +986,28 @@ lemma rlc_horizontal_subset_left_halves (n : ℤ) :
   · exact Or.inr ⟨x, y, hx, Set.mem_univ _, hxy⟩
   · exact Or.inl ⟨x, y, hx, Set.mem_univ _, hxy⟩
 
+private lemma half_le_of_subset_union {μ : Measure (ConfigSpace (Sym2 (Site 2)))}
+    [IsProbabilityMeasure μ] {H A B : Set (ConfigSpace (Sym2 (Site 2)))} {α : ℝ} (hH : α ≤ μ.real H)
+    (hsub : H ⊆ A ∪ B) (hAB : μ.real A = μ.real B) : α / 2 ≤ μ.real A := by
+  linarith [measureReal_mono (μ := μ) hsub, measureReal_union_le (μ := μ) A B]
+
 lemma rlc_rightToUpper_half_localization (p : ℝ≥0) (hp : p ≤ 1)
     (n : ℤ) (alpha : ℝ)
     (hcross : alpha ≤ (bernoulliProductMeasure (E := Sym2 (Site 2)) p hp).real
       (horizontalCrossingEvent 0 (2 * n) (-n) n)) :
     alpha / 2 ≤ (bernoulliProductMeasure (E := Sym2 (Site 2)) p hp).real
-      (rlc_rightToUpper n) := by
-  let mu := bernoulliProductMeasure (E := Sym2 (Site 2)) p hp
-  have hmono : mu.real (horizontalCrossingEvent 0 (2 * n) (-n) n) ≤
-      mu.real (rlc_rightToUpper n ∪ rlc_rightToLower n) :=
-    measureReal_mono (rlc_horizontal_subset_right_halves n) (measure_ne_top _ _)
-  have hunion := measureReal_union_le (μ := mu) (rlc_rightToUpper n) (rlc_rightToLower n)
-  rw [← rlc_rightToUpper_reflection_prob p hp n] at hunion
-  linarith
+      (rlc_rightToUpper n) :=
+  half_le_of_subset_union hcross (rlc_horizontal_subset_right_halves n)
+    (rlc_rightToUpper_reflection_prob p hp n)
 
 lemma rlc_lowerToRight_half_localization (p : ℝ≥0) (hp : p ≤ 1)
     (n : ℤ) (alpha : ℝ)
     (hcross : alpha ≤ (bernoulliProductMeasure (E := Sym2 (Site 2)) p hp).real
       (horizontalCrossingEvent 0 (2 * n) (-n) n)) :
     alpha / 2 ≤ (bernoulliProductMeasure (E := Sym2 (Site 2)) p hp).real
-      (rlc_lowerToRight n) := by
-  let mu := bernoulliProductMeasure (E := Sym2 (Site 2)) p hp
-  have hmono : mu.real (horizontalCrossingEvent 0 (2 * n) (-n) n) ≤
-      mu.real (rlc_lowerToRight n ∪ rlc_upperToRight n) :=
-    measureReal_mono (rlc_horizontal_subset_left_halves n) (measure_ne_top _ _)
-  have hunion := measureReal_union_le (μ := mu) (rlc_lowerToRight n) (rlc_upperToRight n)
-  rw [← rlc_lowerToRight_reflection_prob p hp n] at hunion
-  linarith
+      (rlc_lowerToRight n) :=
+  half_le_of_subset_union hcross (rlc_horizontal_subset_left_halves n)
+    (rlc_lowerToRight_reflection_prob p hp n)
 
 lemma rlc_rightDiagonal_lower_bound (p : ℝ≥0) (hp : p ≤ 1)
     (n : ℤ) (hn : 0 < n) (alpha : ℝ) (halpha : 0 ≤ alpha)
@@ -1489,39 +1154,12 @@ lemma rlc_iUnion_restrictedPathOpen (a b c d : ℤ) (L R : Set (Site 2)) :
     (⋃ gamma : RlcRestrictedCrossingPath a b c d L R,
       rlc_pathOpen gamma.1) = rlc_lrRestrictedEvent a b c d L R := by
   ext omega
-  constructor
-  · intro h
-    simp only [Set.mem_iUnion] at h
-    obtain ⟨gamma, hgamma⟩ := h
-    refine ⟨gamma.1.1, gamma.1.2.1, gamma.2.1, gamma.2.2,
-      ⟨rlc_openWalkOfEdges omega gamma.1.2.2.1 ?_⟩⟩
-    change ∀ e ∈ gamma.1.2.2.1.edges.toFinset.image (Sym2.map Subtype.val),
-      omega e = true at hgamma
-    exact hgamma
-  · rintro ⟨x, y, hx, hy, hxy⟩
-    let q0 := hxy.some
-    have hle : openSubgraphInduce 2 omega (rect a b c d) ≤
-        (hypercubicLattice 2).induce (rect a b c d) := by
-      intro u v huv
-      rw [openSubgraphInduce_adj, openSubgraph_adj] at huv
-      exact huv.1
-    let q := q0.mapLe hle
-    let gamma0 : RlcCrossingPath a b c d := ⟨x, y, q.toPath⟩
-    let gamma : RlcRestrictedCrossingPath a b c d L R :=
-      ⟨gamma0, hx, hy⟩
-    simp only [Set.mem_iUnion]
-    refine ⟨gamma, ?_⟩
-    intro e he
-    simp only [rlc_pathEdges, Finset.mem_image, List.mem_toFinset] at he
-    obtain ⟨z, hz, rfl⟩ := he
-    have hzq : z ∈ q.edges := q.edges_toPath_subset_edges hz
-    have hedge : q.edges = q0.edges := SimpleGraph.Walk.edges_mapLe_eq_edges hle q0
-    have hzq0 : z ∈ q0.edges := hedge ▸ hzq
-    induction z using Sym2.inductionOn with
-    | _ u v =>
-      have hadj := q0.adj_of_mem_edges hzq0
-      rw [openSubgraphInduce_adj, openSubgraph_adj] at hadj
-      simpa using hadj.2
+  refine ⟨fun h => ?_, fun ⟨x, y, hx, hy, hxy⟩ => ?_⟩
+  · obtain ⟨gamma, hgamma⟩ := Set.mem_iUnion.mp h
+    exact ⟨gamma.1.1, gamma.1.2.1, gamma.2.1, gamma.2.2,
+      connectedWithin_iff_exists_path.2 ⟨gamma.1.2.2, hgamma⟩⟩
+  · obtain ⟨q, hq⟩ := connectedWithin_iff_exists_path.1 hxy
+    exact Set.mem_iUnion.mpr ⟨⟨⟨x, y, q⟩, hx, hy⟩, hq⟩
 
 /-- Diagonal crossing paths of `[0, 2n] × [-n, n]`: from the lower half of the left side to the
   upper half of the right side. -/
@@ -1751,52 +1389,38 @@ def rlc_swappedRightPathSupport {n : ℤ}
   {p | ∃ z ∈ gamma.1.2.2.1.support,
     p = crf_swap (z : Site 2)}
 
+/-- For `c < d`, the coordinate swaps of the sites of a crossing path of `[a, b] × [c, d]` form an
+  arc-separating set of the swapped rectangle `[c, d] × [a, b]`. -/
+private lemma arcSeparatingSet_swap {a b c d : ℤ} (hcd : c < d) (gamma : RlcCrossingPath a b c d) :
+    ArcSeparatingSet {p | ∃ z ∈ gamma.2.2.1.support, p = crf_swap (z : Site 2)} c d a b := by
+  let f : ((hypercubicLattice 2).induce (rect a b c d)) →g hypercubicLattice 2 :=
+    ⟨fun z => crf_swap (z : Site 2), fun {x y} hxy =>
+      (crf_adj_swap (x : Site 2) (y : Site 2)).mp hxy⟩
+  have hstart : crf_swap (gamma.1 : Site 2) = ![(gamma.1 : Site 2) 1, a] := by
+    have hs := gamma.1.2
+    rw [mem_leftSide] at hs
+    ext i
+    fin_cases i <;> simp [hs.2]
+  have hend : crf_swap (gamma.2.1 : Site 2) = ![(gamma.2.1 : Site 2) 1, b] := by
+    have he := gamma.2.1.2
+    rw [mem_rightSide] at he
+    ext i
+    fin_cases i <;> simp [he.2]
+  have hsupp : ∀ p ∈ ((gamma.2.2.1.map f).copy hstart hend).support,
+      ∃ z ∈ gamma.2.2.1.support, p = crf_swap (z : Site 2) := by
+    intro p hp
+    rw [SimpleGraph.Walk.support_copy] at hp
+    obtain ⟨z, hz, rfl⟩ := List.mem_map.mp ((SimpleGraph.Walk.support_map f _) ▸ hp)
+    exact ⟨z, hz, rfl⟩
+  refine jec_arcSeparatingSet c d a b _ _ hcd _ (fun p hp => ?_) _ hsupp
+  obtain ⟨z, -, rfl⟩ := hsupp p hp
+  exact (crf_mem_rect_swap a b c d (z : Site 2)).mp z.2
+
 lemma rlc_rightPath_arcSeparatingSet {n : ℤ} (hn : 0 < n)
     (gamma : RlcRightDiagonalPath n) :
     ArcSeparatingSet (rlc_swappedRightPathSupport gamma)
-      (-n) n 0 (2 * n) := by
-  let a0 : ℤ := (gamma.1.1 : Site 2) 1
-  let b0 : ℤ := (gamma.1.2.1 : Site 2) 1
-  have hstart : crf_swap (gamma.1.1 : Site 2) = ![a0, 0] := by
-    have hs := gamma.1.1.2
-    rw [mem_leftSide] at hs
-    ext i
-    fin_cases i <;> simp [a0, hs.2]
-  have hend : crf_swap (gamma.1.2.1 : Site 2) = ![b0, 2 * n] := by
-    have he := gamma.1.2.1.2
-    rw [mem_rightSide] at he
-    ext i
-    fin_cases i <;> simp [b0, he.2]
-  let V : (hypercubicLattice 2).Walk ![a0, 0] ![b0, 2 * n] :=
-    (rlc_swappedRightPathWalk gamma).copy hstart hend
-  have hVbox : ∀ p ∈ V.support, p ∈ rect (-n) n 0 (2 * n) := by
-    intro p hp
-    dsimp only [V] at hp
-    rw [SimpleGraph.Walk.support_copy] at hp
-    change p ∈ (SimpleGraph.Walk.map (rlc_swapRightInducedHom n)
-      gamma.1.2.2.1).support at hp
-    have hsupp := SimpleGraph.Walk.support_map
-      (rlc_swapRightInducedHom n)
-      (show ((hypercubicLattice 2).induce (rect 0 (2 * n) (-n) n)).Walk _ _
-        from gamma.1.2.2.1)
-    rw [hsupp, List.mem_map] at hp
-    obtain ⟨z, hz, rfl⟩ := hp
-    exact (crf_mem_rect_swap 0 (2 * n) (-n) n (z : Site 2)).mp z.2
-  have hVP : ∀ p ∈ V.support,
-      p ∈ rlc_swappedRightPathSupport gamma := by
-    intro p hp
-    dsimp only [V] at hp
-    rw [SimpleGraph.Walk.support_copy] at hp
-    change p ∈ (SimpleGraph.Walk.map (rlc_swapRightInducedHom n)
-      gamma.1.2.2.1).support at hp
-    have hsupp := SimpleGraph.Walk.support_map
-      (rlc_swapRightInducedHom n)
-      (show ((hypercubicLattice 2).induce (rect 0 (2 * n) (-n) n)).Walk _ _
-        from gamma.1.2.2.1)
-    rw [hsupp, List.mem_map] at hp
-    obtain ⟨z, hz, rfl⟩ := hp
-    exact ⟨z, hz, rfl⟩
-  exact jec_arcSeparatingSet (-n) n 0 (2 * n) a0 b0 (by omega) V hVbox _ hVP
+      (-n) n 0 (2 * n) :=
+  arcSeparatingSet_swap (by omega) gamma.1
 
 /-- A set of sites chosen (by `Classical.choose`) from the arc-separation lemma for the swapped
   right diagonal path in the swapped rectangle `[-n, n] × [0, 2n]`: it contains the sites of that
@@ -1874,41 +1498,8 @@ def rlc_swappedLeftPathSupport {n : ℤ}
 lemma rlc_leftPath_arcSeparatingSet {n : ℤ} (hn : 0 < n)
     (gamma : RlcLeftDiagonalPath n) :
     ArcSeparatingSet (rlc_swappedLeftPathSupport gamma)
-      (-n) n (-2 * n) 0 := by
-  let a0 : ℤ := (gamma.1.1 : Site 2) 1
-  let b0 : ℤ := (gamma.1.2.1 : Site 2) 1
-  have hstart : crf_swap (gamma.1.1 : Site 2) = ![a0, -2 * n] := by
-    have hs := gamma.1.1.2
-    rw [mem_leftSide] at hs
-    ext i
-    fin_cases i <;> simp [a0, hs.2]
-  have hend : crf_swap (gamma.1.2.1 : Site 2) = ![b0, 0] := by
-    have he := gamma.1.2.1.2
-    rw [mem_rightSide] at he
-    ext i
-    fin_cases i <;> simp [b0, he.2]
-  let V : (hypercubicLattice 2).Walk ![a0, -2 * n] ![b0, 0] :=
-    (rlc_swappedLeftPathWalk gamma).copy hstart hend
-  have hVbox : ∀ p ∈ V.support, p ∈ rect (-n) n (-2 * n) 0 := by
-    intro p hp
-    dsimp only [V] at hp
-    rw [SimpleGraph.Walk.support_copy] at hp
-    change p ∈ (SimpleGraph.Walk.map (rlc_swapLeftInducedHom n)
-      gamma.1.2.2.1).support at hp
-    simp only [SimpleGraph.Walk.support_map, List.mem_map] at hp
-    obtain ⟨z, hz, rfl⟩ := hp
-    exact (crf_mem_rect_swap (-2 * n) 0 (-n) n (z : Site 2)).mp z.2
-  have hVP : ∀ p ∈ V.support,
-      p ∈ rlc_swappedLeftPathSupport gamma := by
-    intro p hp
-    dsimp only [V] at hp
-    rw [SimpleGraph.Walk.support_copy] at hp
-    change p ∈ (SimpleGraph.Walk.map (rlc_swapLeftInducedHom n)
-      gamma.1.2.2.1).support at hp
-    simp only [SimpleGraph.Walk.support_map, List.mem_map] at hp
-    obtain ⟨z, hz, rfl⟩ := hp
-    exact ⟨z, hz, rfl⟩
-  exact jec_arcSeparatingSet (-n) n (-2 * n) 0 a0 b0 (by omega) V hVbox _ hVP
+      (-n) n (-2 * n) 0 :=
+  arcSeparatingSet_swap (by omega) gamma.1
 
 /-- A set of sites chosen (by `Classical.choose`) from the arc-separation lemma for the swapped
   left diagonal path in the swapped rectangle `[-n, n] × [-2n, 0]`: it contains the sites of that
@@ -2055,69 +1646,37 @@ noncomputable def rlc_pathVertices {a b c d : ℤ}
     (gamma : RlcCrossingPath a b c d) : Finset (Site 2) :=
   gamma.2.2.1.support.toFinset.image Subtype.val
 
+private lemma image_support_reverse_map {A B : Set (Site 2)} {G : SimpleGraph A}
+    {H : SimpleGraph B} (f : G →g H) {σ : Site 2 → Site 2} (hf : ∀ z, (f z : Site 2) = σ z)
+    {x y : A} (w : G.Walk x y) :
+    (w.reverse.map f).support.toFinset.image Subtype.val =
+      (w.support.toFinset.image Subtype.val).image σ := by
+  ext z
+  simp only [Finset.mem_image, List.mem_toFinset, SimpleGraph.Walk.support_map,
+    SimpleGraph.Walk.support_reverse, List.mem_map, List.mem_reverse, exists_exists_and_eq_and, hf]
+
+private lemma image_edges_reverse_map {A B : Set (Site 2)} {G : SimpleGraph A}
+    {H : SimpleGraph B} (f : G →g H) {σ : Site 2 → Site 2} (hf : ∀ z, (f z : Site 2) = σ z)
+    {x y : A} (w : G.Walk x y) :
+    (w.reverse.map f).edges.toFinset.image (Sym2.map Subtype.val) =
+      (w.edges.toFinset.image (Sym2.map Subtype.val)).image (Sym2.map σ) := by
+  have hcomp : Subtype.val ∘ f = σ ∘ Subtype.val := funext hf
+  ext z
+  simp only [Finset.mem_image, List.mem_toFinset, SimpleGraph.Walk.edges_map,
+    SimpleGraph.Walk.edges_reverse, List.mem_map, List.mem_reverse, exists_exists_and_eq_and,
+    Sym2.map_map, hcomp]
+
 lemma rlc_pathVertices_rot180RightPath {n : ℤ}
     (gamma : RlcRightDiagonalPath n) :
     rlc_pathVertices (rlc_rot180RightPath gamma).1 =
-      (rlc_pathVertices gamma.1).image rlc_rot180 := by
-  classical
-  let w := gamma.1.2.2.1.reverse.map (rlc_rot180RightInducedHom n)
-  change w.support.toFinset.image Subtype.val =
-    (gamma.1.2.2.1.support.toFinset.image Subtype.val).image rlc_rot180
-  ext z
-  simp only [Finset.mem_image, List.mem_toFinset]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    have hu' : u ∈ List.map (rlc_rot180RightInducedHom n)
-        gamma.1.2.2.1.reverse.support := by
-      rw [← SimpleGraph.Walk.support_map]
-      exact hu
-    rw [List.mem_map, SimpleGraph.Walk.support_reverse] at hu'
-    obtain ⟨v, hv, huv⟩ := hu'
-    refine ⟨(v : Site 2), ⟨v, by simpa using hv, rfl⟩, ?_⟩
-    exact congrArg Subtype.val huv
-  · rintro ⟨v, ⟨u, hu, huv⟩, hvz⟩
-    subst v
-    refine ⟨rlc_rot180RightInducedHom n u, ?_, ?_⟩
-    · have humap : rlc_rot180RightInducedHom n u ∈
-          (gamma.1.2.2.1.reverse.map
-            (rlc_rot180RightInducedHom n)).support := by
-        rw [SimpleGraph.Walk.support_map, List.mem_map,
-          SimpleGraph.Walk.support_reverse]
-        exact ⟨u, by simpa using hu, rfl⟩
-      exact humap
-    · exact hvz
+      (rlc_pathVertices gamma.1).image rlc_rot180 :=
+  image_support_reverse_map (rlc_rot180RightInducedHom n) (fun _ => rfl) gamma.1.2.2.1
 
 lemma rlc_pathVertices_rot180LeftPath {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) :
     rlc_pathVertices (rlc_rot180LeftPath gamma).1 =
-      (rlc_pathVertices gamma.1).image rlc_rot180 := by
-  classical
-  let w := gamma.1.2.2.1.reverse.map (rlc_rot180LeftInducedHom n)
-  change w.support.toFinset.image Subtype.val =
-    (gamma.1.2.2.1.support.toFinset.image Subtype.val).image rlc_rot180
-  ext z
-  simp only [Finset.mem_image, List.mem_toFinset]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    have hu' : u ∈ List.map (rlc_rot180LeftInducedHom n)
-        gamma.1.2.2.1.reverse.support := by
-      rw [← SimpleGraph.Walk.support_map]
-      exact hu
-    rw [List.mem_map, SimpleGraph.Walk.support_reverse] at hu'
-    obtain ⟨v, hv, huv⟩ := hu'
-    refine ⟨(v : Site 2), ⟨v, by simpa using hv, rfl⟩, ?_⟩
-    exact congrArg Subtype.val huv
-  · rintro ⟨v, ⟨u, hu, huv⟩, hvz⟩
-    subst v
-    refine ⟨rlc_rot180LeftInducedHom n u, ?_, ?_⟩
-    · have humap : rlc_rot180LeftInducedHom n u ∈
-          (gamma.1.2.2.1.reverse.map
-            (rlc_rot180LeftInducedHom n)).support := by
-        rw [SimpleGraph.Walk.support_map, List.mem_map,
-          SimpleGraph.Walk.support_reverse]
-        exact ⟨u, by simpa using hu, rfl⟩
-      exact humap
-    · exact hvz
+      (rlc_pathVertices gamma.1).image rlc_rot180 :=
+  image_support_reverse_map (rlc_rot180LeftInducedHom n) (fun _ => rfl) gamma.1.2.2.1
 
 lemma rlc_pathVertices_rot180_roundtrip_left {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) :
@@ -2138,94 +1697,14 @@ lemma rlc_pathVertices_rot180_roundtrip_right {n : ℤ}
 lemma rlc_pathEdges_rot180RightPath {n : ℤ}
     (gamma : RlcRightDiagonalPath n) :
     rlc_pathEdges (rlc_rot180RightPath gamma).1 =
-      (rlc_pathEdges gamma.1).image (Sym2.map rlc_rot180) := by
-  classical
-  let hom := rlc_rot180RightInducedHom n
-  let w := gamma.1.2.2.1.reverse.map hom
-  change w.edges.toFinset.image (Sym2.map Subtype.val) =
-    (gamma.1.2.2.1.edges.toFinset.image
-      (Sym2.map Subtype.val)).image (Sym2.map rlc_rot180)
-  have hcomp (d : Sym2 (rect 0 (2 * n) (-n) n)) :
-      Sym2.map Subtype.val (Sym2.map hom d) =
-        Sym2.map rlc_rot180 (Sym2.map Subtype.val d) := by
-    induction d using Sym2.inductionOn with
-    | _ u v => rfl
-  ext e
-  simp only [Finset.mem_image, List.mem_toFinset]
-  constructor
-  · rintro ⟨e0, he0, heq⟩
-    have he0' : e0 ∈ List.map (Sym2.map hom)
-        gamma.1.2.2.1.reverse.edges := by
-      rw [← SimpleGraph.Walk.edges_map]
-      exact he0
-    rw [List.mem_map, SimpleGraph.Walk.edges_reverse] at he0'
-    obtain ⟨d, hd, hde⟩ := he0'
-    refine ⟨Sym2.map Subtype.val d,
-      ⟨d, by simpa using hd, rfl⟩, ?_⟩
-    calc
-      Sym2.map rlc_rot180 (Sym2.map Subtype.val d) =
-          Sym2.map Subtype.val (Sym2.map hom d) := (hcomp d).symm
-      _ = Sym2.map Subtype.val e0 := congrArg (Sym2.map Subtype.val) hde
-      _ = e := heq
-  · rintro ⟨a, ⟨d, hd, hda⟩, hae⟩
-    refine ⟨Sym2.map hom d, ?_, ?_⟩
-    · have hdmap : Sym2.map hom d ∈
-          (gamma.1.2.2.1.reverse.map hom).edges := by
-        rw [SimpleGraph.Walk.edges_map, List.mem_map,
-          SimpleGraph.Walk.edges_reverse]
-        exact ⟨d, by simpa using hd, rfl⟩
-      exact hdmap
-    · calc
-        Sym2.map Subtype.val (Sym2.map hom d) =
-            Sym2.map rlc_rot180 (Sym2.map Subtype.val d) := hcomp d
-        _ = Sym2.map rlc_rot180 a := congrArg (Sym2.map rlc_rot180) hda
-        _ = e := hae
+      (rlc_pathEdges gamma.1).image (Sym2.map rlc_rot180) :=
+  image_edges_reverse_map (rlc_rot180RightInducedHom n) (fun _ => rfl) gamma.1.2.2.1
 
 lemma rlc_pathEdges_rot180LeftPath {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) :
     rlc_pathEdges (rlc_rot180LeftPath gamma).1 =
-      (rlc_pathEdges gamma.1).image (Sym2.map rlc_rot180) := by
-  classical
-  let hom := rlc_rot180LeftInducedHom n
-  let w := gamma.1.2.2.1.reverse.map hom
-  change w.edges.toFinset.image (Sym2.map Subtype.val) =
-    (gamma.1.2.2.1.edges.toFinset.image
-      (Sym2.map Subtype.val)).image (Sym2.map rlc_rot180)
-  have hcomp (d : Sym2 (rect (-2 * n) 0 (-n) n)) :
-      Sym2.map Subtype.val (Sym2.map hom d) =
-        Sym2.map rlc_rot180 (Sym2.map Subtype.val d) := by
-    induction d using Sym2.inductionOn with
-    | _ u v => rfl
-  ext e
-  simp only [Finset.mem_image, List.mem_toFinset]
-  constructor
-  · rintro ⟨e0, he0, heq⟩
-    have he0' : e0 ∈ List.map (Sym2.map hom)
-        gamma.1.2.2.1.reverse.edges := by
-      rw [← SimpleGraph.Walk.edges_map]
-      exact he0
-    rw [List.mem_map, SimpleGraph.Walk.edges_reverse] at he0'
-    obtain ⟨d, hd, hde⟩ := he0'
-    refine ⟨Sym2.map Subtype.val d,
-      ⟨d, by simpa using hd, rfl⟩, ?_⟩
-    calc
-      Sym2.map rlc_rot180 (Sym2.map Subtype.val d) =
-          Sym2.map Subtype.val (Sym2.map hom d) := (hcomp d).symm
-      _ = Sym2.map Subtype.val e0 := congrArg (Sym2.map Subtype.val) hde
-      _ = e := heq
-  · rintro ⟨a, ⟨d, hd, hda⟩, hae⟩
-    refine ⟨Sym2.map hom d, ?_, ?_⟩
-    · have hdmap : Sym2.map hom d ∈
-          (gamma.1.2.2.1.reverse.map hom).edges := by
-        rw [SimpleGraph.Walk.edges_map, List.mem_map,
-          SimpleGraph.Walk.edges_reverse]
-        exact ⟨d, by simpa using hd, rfl⟩
-      exact hdmap
-    · calc
-        Sym2.map Subtype.val (Sym2.map hom d) =
-            Sym2.map rlc_rot180 (Sym2.map Subtype.val d) := hcomp d
-        _ = Sym2.map rlc_rot180 a := congrArg (Sym2.map rlc_rot180) hda
-        _ = e := hae
+      (rlc_pathEdges gamma.1).image (Sym2.map rlc_rot180) :=
+  image_edges_reverse_map (rlc_rot180LeftInducedHom n) (fun _ => rfl) gamma.1.2.2.1
 
 lemma rlc_pathEdges_rot180_roundtrip_left {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) :
@@ -2239,39 +1718,26 @@ lemma rlc_pathEdges_rot180_roundtrip_left {n : ℤ}
     | _ u v => simp
   rw [hinvol, Finset.image_id]
 
+/-- The coordinate swaps of the sites on the walk of a crossing path form the image under the swap
+  of its site set `rlc_pathVertices`. -/
+private lemma swappedSupport_eq_image {a b c d : ℤ} (gamma : RlcCrossingPath a b c d) :
+    {p | ∃ z ∈ gamma.2.2.1.support, p = crf_swap (z : Site 2)} =
+      crf_swap '' (rlc_pathVertices gamma : Set (Site 2)) := by
+  ext p
+  simp only [rlc_pathVertices, Set.mem_ofPred_eq, Set.mem_image, Finset.mem_coe, Finset.mem_image,
+    List.mem_toFinset, exists_exists_and_eq_and, @eq_comm _ p]
+
 lemma rlc_swappedRightPathSupport_eq {n : ℤ}
     (gamma : RlcRightDiagonalPath n) :
     rlc_swappedRightPathSupport gamma =
-      crf_swap '' (rlc_pathVertices gamma.1 : Set (Site 2)) := by
-  ext p
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨(z : Site 2), ?_, rfl⟩
-    simp only [rlc_pathVertices, Finset.mem_coe, Finset.mem_image,
-      List.mem_toFinset]
-    exact ⟨z, hz, rfl⟩
-  · rintro ⟨z, hz, rfl⟩
-    simp only [rlc_pathVertices, Finset.mem_coe, Finset.mem_image,
-      List.mem_toFinset] at hz
-    obtain ⟨u, hu, rfl⟩ := hz
-    exact ⟨u, hu, rfl⟩
+      crf_swap '' (rlc_pathVertices gamma.1 : Set (Site 2)) :=
+  swappedSupport_eq_image gamma.1
 
 lemma rlc_swappedLeftPathSupport_eq {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) :
     rlc_swappedLeftPathSupport gamma =
-      crf_swap '' (rlc_pathVertices gamma.1 : Set (Site 2)) := by
-  ext p
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨(z : Site 2), ?_, rfl⟩
-    simp only [rlc_pathVertices, Finset.mem_coe, Finset.mem_image,
-      List.mem_toFinset]
-    exact ⟨z, hz, rfl⟩
-  · rintro ⟨z, hz, rfl⟩
-    simp only [rlc_pathVertices, Finset.mem_coe, Finset.mem_image,
-      List.mem_toFinset] at hz
-    obtain ⟨u, hu, rfl⟩ := hz
-    exact ⟨u, hu, rfl⟩
+      crf_swap '' (rlc_pathVertices gamma.1 : Set (Site 2)) :=
+  swappedSupport_eq_image gamma.1
 
 lemma rlc_belowSet_boundary_path {n : ℤ} (hn : 0 < n)
     (gamma : RlcRightDiagonalPath n) {u v : Site 2}
@@ -2332,16 +1798,90 @@ def rlc_rightPathAvoidGraph {n : ℤ} (gamma : RlcRightDiagonalPath n) :
     exact ⟨h.1.symm, h.2.2.1, h.2.1, h.2.2.2.2, h.2.2.2.1⟩
   loopless := ⟨fun u h => (hypercubicLattice 2).irrefl h.1⟩
 
+/-- The lattice graph on `B` with the sites of `P` removed: the common form of
+  `rlc_rightPathAvoidGraph` and `rlc_leftPathAvoidGraph`. -/
+private def avoidGraph (B : Set (Site 2)) (P : Finset (Site 2)) : SimpleGraph (Site 2) where
+  Adj u v := (hypercubicLattice 2).Adj u v ∧ u ∈ B ∧ v ∈ B ∧ u ∉ P ∧ v ∉ P
+  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.2.1, h.2.1, h.2.2.2.2, h.2.2.2.1⟩⟩
+  loopless := ⟨fun _ h => (hypercubicLattice 2).irrefl h.1⟩
+
+/-- The sites reachable from a site of `S` off `P` in `avoidGraph B P`: the common form of the four
+  strict regions of a diagonal path. -/
+private def reachSet (B : Set (Site 2)) (P : Finset (Site 2)) (S : Set (Site 2)) : Set (Site 2) :=
+  {z | ∃ x ∈ S, x ∉ P ∧ (avoidGraph B P).Reachable x z}
+
+section ReachSet
+
+variable {B S : Set (Site 2)} {P Q : Finset (Site 2)} {u v : Site 2}
+
+private lemma avoidGraph_walk_dest (hu : u ∈ B) (huP : u ∉ P) (w : (avoidGraph B P).Walk u v) :
+    v ∈ B ∧ v ∉ P := by
+  induction w with
+  | nil => exact ⟨hu, huP⟩
+  | cons hab _ ih => exact ih hab.2.2.1 hab.2.2.2.2
+
+private lemma mem_and_notMem_of_mem_reachSet (hS : S ⊆ B) (hu : u ∈ reachSet B P S) :
+    u ∈ B ∧ u ∉ P := by
+  obtain ⟨x, hx, hxP, ⟨w⟩⟩ := hu
+  exact avoidGraph_walk_dest (hS hx) hxP w
+
+private lemma reachSet_disjoint (hS : S ⊆ B) : Disjoint (reachSet B P S) (P : Set (Site 2)) :=
+  Set.disjoint_left.2 fun _ hu => (mem_and_notMem_of_mem_reachSet hS hu).2
+
+private lemma reachSet_step (hS : S ⊆ B) (hu : u ∈ reachSet B P S) (hv : v ∈ B) (hvP : v ∉ P)
+    (hadj : (hypercubicLattice 2).Adj u v) : v ∈ reachSet B P S := by
+  obtain ⟨huB, huP⟩ := mem_and_notMem_of_mem_reachSet hS hu
+  obtain ⟨x, hx, hxP, ⟨w⟩⟩ := hu
+  exact ⟨x, hx, hxP, ⟨w.concat ⟨hadj, huB, hv, huP, hvP⟩⟩⟩
+
+private lemma reachSet_boundary (hS : S ⊆ B) (hu : u ∈ B) (hv : v ∈ B)
+    (hadj : (hypercubicLattice 2).Adj u v) (hbd : bdEdge (reachSet B P S) s(u, v)) :
+    u ∈ P ∨ v ∈ P := by
+  rw [bdEdge_mk] at hbd
+  by_contra! h
+  by_cases hu' : u ∈ reachSet B P S
+  · exact hbd.mp hu' (reachSet_step hS hu' hv h.2 hadj)
+  · exact hu' (reachSet_step hS (not_not.mp (mt hbd.mpr hu')) hu h.1 hadj.symm)
+
+/-- A set `T` that contains `S` contains `reachSet B P S`, provided every lattice edge with both
+  endpoints in `B` and exactly one endpoint in `T` has an endpoint in `P`. -/
+private lemma reachSet_subset {T : Set (Site 2)} (hST : S ⊆ T)
+    (hT : ∀ {u v : Site 2}, u ∈ B → v ∈ B → (hypercubicLattice 2).Adj u v →
+      bdEdge T s(u, v) → u ∈ P ∨ v ∈ P) : reachSet B P S ⊆ T := by
+  rintro z ⟨x, hx, -, ⟨w⟩⟩
+  have hxT := hST hx
+  clear hx
+  induction w with
+  | nil => exact hxT
+  | cons hab _ ih =>
+    refine ih (by_contra fun hb => ?_)
+    have h := hT hab.2.1 hab.2.2.1 hab.1 (by rw [bdEdge_mk]; exact iff_of_true hxT hb)
+    exact h.elim hab.2.2.2.1 hab.2.2.2.2
+
+private lemma reachSet_mono (hS : S ⊆ B) (h : Disjoint (reachSet B P S) (Q : Set (Site 2))) :
+    reachSet B P S ⊆ reachSet B Q S := by
+  rintro z ⟨x, hx, hxP, ⟨w⟩⟩
+  have hmem : x ∈ reachSet B P S := ⟨x, hx, hxP, .refl _⟩
+  have hreach : ∀ {a b : Site 2} (_ : (avoidGraph B P).Walk a b), a ∈ reachSet B P S →
+      (avoidGraph B Q).Reachable a b := by
+    intro a b q ha
+    induction q with
+    | nil => exact .refl _
+    | cons hab _ ih =>
+      have hb := reachSet_step hS ha hab.2.2.1 hab.2.2.2.2 hab.1
+      exact (SimpleGraph.Adj.reachable (G := avoidGraph B Q) ⟨hab.1, hab.2.1, hab.2.2.1,
+        Set.disjoint_left.1 h ha, Set.disjoint_left.1 h hb⟩).trans (ih hb)
+  exact ⟨x, hx, Set.disjoint_left.1 h hmem, hreach w hmem⟩
+
+end ReachSet
+
 lemma rlc_rightPathAvoidGraph_walk_dest {n : ℤ}
     (gamma : RlcRightDiagonalPath n) {x z : Site 2}
     (hxR : x ∈ rect 0 (2 * n) (-n) n)
     (hxP : x ∉ rlc_pathVertices gamma.1)
     (w : (rlc_rightPathAvoidGraph gamma).Walk x z) :
-    z ∈ rect 0 (2 * n) (-n) n ∧ z ∉ rlc_pathVertices gamma.1 := by
-  induction w with
-  | nil => exact ⟨hxR, hxP⟩
-  | @cons a b c hab w ih =>
-      exact ih hab.2.2.1 hab.2.2.2.2
+    z ∈ rect 0 (2 * n) (-n) n ∧ z ∉ rlc_pathVertices gamma.1 :=
+  avoidGraph_walk_dest hxR hxP w
 
 /-- The sites reachable from a site of the top side of `[0, 2n] × [-n, n]` not on the path, by a
   lattice walk inside that rectangle avoiding the sites of the path: the strict region above a right
@@ -2354,19 +1894,14 @@ def rlc_strictTopSet {n : ℤ} (gamma : RlcRightDiagonalPath n) :
 
 lemma rlc_strictTopSet_subset_box {n : ℤ}
     (gamma : RlcRightDiagonalPath n) :
-    rlc_strictTopSet gamma ⊆ rect 0 (2 * n) (-n) n := by
-  rintro z ⟨x, hxTop, hxP, hreach⟩
-  obtain ⟨w⟩ := hreach
-  exact (rlc_rightPathAvoidGraph_walk_dest gamma hxTop.1 hxP w).1
+    rlc_strictTopSet gamma ⊆ rect 0 (2 * n) (-n) n :=
+  fun _ hz => (mem_and_notMem_of_mem_reachSet topSide_subset hz).1
 
 lemma rlc_strictTopSet_disjoint_path {n : ℤ}
     (gamma : RlcRightDiagonalPath n) :
     Disjoint (rlc_strictTopSet gamma)
-      (rlc_pathVertices gamma.1 : Set (Site 2)) := by
-  rw [Set.disjoint_left]
-  rintro z ⟨x, hxTop, hxP, hreach⟩ hzPath
-  obtain ⟨w⟩ := hreach
-  exact (rlc_rightPathAvoidGraph_walk_dest gamma hxTop.1 hxP w).2 hzPath
+      (rlc_pathVertices gamma.1 : Set (Site 2)) :=
+  reachSet_disjoint topSide_subset
 
 lemma rlc_strictTopSet_step {n : ℤ}
     (gamma : RlcRightDiagonalPath n) {u v : Site 2}
@@ -2374,13 +1909,8 @@ lemma rlc_strictTopSet_step {n : ℤ}
     (hvR : v ∈ rect 0 (2 * n) (-n) n)
     (hvp : v ∉ rlc_pathVertices gamma.1)
     (hadj : (hypercubicLattice 2).Adj u v) :
-    v ∈ rlc_strictTopSet gamma := by
-  obtain ⟨x, hxTop, hxPath, huv⟩ := hu
-  obtain ⟨w⟩ := huv
-  have huData := rlc_rightPathAvoidGraph_walk_dest gamma hxTop.1 hxPath w
-  have hstep : (rlc_rightPathAvoidGraph gamma).Adj u v :=
-    ⟨hadj, huData.1, hvR, huData.2, hvp⟩
-  exact ⟨x, hxTop, hxPath, ⟨w.concat hstep⟩⟩
+    v ∈ rlc_strictTopSet gamma :=
+  reachSet_step topSide_subset hu hvR hvp hadj
 
 lemma rlc_strictTopSet_boundary_path {n : ℤ}
     (gamma : RlcRightDiagonalPath n) {u v : Site 2}
@@ -2388,50 +1918,15 @@ lemma rlc_strictTopSet_boundary_path {n : ℤ}
     (hvR : v ∈ rect 0 (2 * n) (-n) n)
     (hadj : (hypercubicLattice 2).Adj u v)
     (hbd : bdEdge (rlc_strictTopSet gamma) s(u, v)) :
-    u ∈ rlc_pathVertices gamma.1 ∨ v ∈ rlc_pathVertices gamma.1 := by
-  rw [bdEdge_mk] at hbd
-  by_cases hu : u ∈ rlc_strictTopSet gamma
-  · right
-    by_contra hvp
-    exact (hbd.mp hu) (rlc_strictTopSet_step gamma hu hvR hvp hadj)
-  · left
-    by_contra hup
-    have hv : v ∈ rlc_strictTopSet gamma := by
-      by_contra hv
-      exact hu (hbd.mpr hv)
-    exact hu (rlc_strictTopSet_step gamma hv huR hup hadj.symm)
+    u ∈ rlc_pathVertices gamma.1 ∨ v ∈ rlc_pathVertices gamma.1 :=
+  reachSet_boundary topSide_subset huR hvR hadj hbd
 
 lemma rlc_strictTopSet_mono_of_disjoint_path {n : ℤ}
     (gamma lambda : RlcRightDiagonalPath n)
     (hdisj : Disjoint (rlc_strictTopSet gamma)
       (rlc_pathVertices lambda.1 : Set (Site 2))) :
-    rlc_strictTopSet gamma ⊆ rlc_strictTopSet lambda := by
-  rintro z hz
-  obtain ⟨x, hxTop, hxGamma, hreach⟩ := hz
-  have hxMem : x ∈ rlc_strictTopSet gamma :=
-    ⟨x, hxTop, hxGamma, SimpleGraph.Reachable.refl x⟩
-  have hxLambda : x ∉ rlc_pathVertices lambda.1 := fun hx =>
-    (Set.disjoint_left.mp hdisj) hxMem hx
-  obtain ⟨w⟩ := hreach
-  have lift_walk : ∀ {a b : Site 2}
-      (q : (rlc_rightPathAvoidGraph gamma).Walk a b),
-      a ∈ rlc_strictTopSet gamma →
-      (rlc_rightPathAvoidGraph lambda).Walk a b := by
-    intro a b q haTop
-    induction q with
-    | nil => exact .nil
-    | @cons a b c hab q ih =>
-        have hbTop := rlc_strictTopSet_step gamma haTop hab.2.2.1
-          hab.2.2.2.2 hab.1
-        have haLambda : a ∉ rlc_pathVertices lambda.1 := fun ha =>
-          (Set.disjoint_left.mp hdisj) haTop ha
-        have hbLambda : b ∉ rlc_pathVertices lambda.1 := fun hb =>
-          (Set.disjoint_left.mp hdisj) hbTop hb
-        exact .cons
-          ⟨hab.1, (rlc_strictTopSet_subset_box gamma haTop), hab.2.2.1,
-            haLambda, hbLambda⟩
-          (ih hbTop)
-  exact ⟨x, hxTop, hxLambda, ⟨lift_walk w hxMem⟩⟩
+    rlc_strictTopSet gamma ⊆ rlc_strictTopSet lambda :=
+  reachSet_mono topSide_subset hdisj
 
 /-- The sites reachable from a site of the bottom side of `[0, 2n] × [-n, n]` not on the path, by a
   lattice walk inside that rectangle avoiding the sites of the path: the strict region below a right
@@ -2444,18 +1939,13 @@ def rlc_strictBelowSet {n : ℤ} (gamma : RlcRightDiagonalPath n) :
 
 lemma rlc_strictBelowSet_subset_box {n : ℤ}
     (gamma : RlcRightDiagonalPath n) :
-    rlc_strictBelowSet gamma ⊆ rect 0 (2 * n) (-n) n := by
-  rintro z ⟨x, hxBottom, hxP, hreach⟩
-  obtain ⟨w⟩ := hreach
-  exact (rlc_rightPathAvoidGraph_walk_dest gamma hxBottom.1 hxP w).1
+    rlc_strictBelowSet gamma ⊆ rect 0 (2 * n) (-n) n :=
+  fun _ hz => (mem_and_notMem_of_mem_reachSet bottomSide_subset hz).1
 
 lemma rlc_strictBelowSet_disjoint_path {n : ℤ}
     (gamma : RlcRightDiagonalPath n) :
-    Disjoint (rlc_strictBelowSet gamma) (rlc_pathVertices gamma.1 : Set (Site 2)) := by
-  rw [Set.disjoint_left]
-  rintro z ⟨x, hxBottom, hxP, hreach⟩ hzPath
-  obtain ⟨w⟩ := hreach
-  exact (rlc_rightPathAvoidGraph_walk_dest gamma hxBottom.1 hxP w).2 hzPath
+    Disjoint (rlc_strictBelowSet gamma) (rlc_pathVertices gamma.1 : Set (Site 2)) :=
+  reachSet_disjoint bottomSide_subset
 
 lemma rlc_strictBelowSet_step {n : ℤ}
     (gamma : RlcRightDiagonalPath n) {u v : Site 2}
@@ -2463,46 +1953,15 @@ lemma rlc_strictBelowSet_step {n : ℤ}
     (hvR : v ∈ rect 0 (2 * n) (-n) n)
     (hvp : v ∉ rlc_pathVertices gamma.1)
     (hadj : (hypercubicLattice 2).Adj u v) :
-    v ∈ rlc_strictBelowSet gamma := by
-  obtain ⟨x, hxBottom, hxPath, huv⟩ := hu
-  obtain ⟨w⟩ := huv
-  have huData := rlc_rightPathAvoidGraph_walk_dest gamma
-    hxBottom.1 hxPath w
-  have hstep : (rlc_rightPathAvoidGraph gamma).Adj u v :=
-    ⟨hadj, huData.1, hvR, huData.2, hvp⟩
-  exact ⟨x, hxBottom, hxPath, ⟨w.concat hstep⟩⟩
+    v ∈ rlc_strictBelowSet gamma :=
+  reachSet_step bottomSide_subset hu hvR hvp hadj
 
 lemma rlc_strictBelowSet_mono_of_disjoint_path {n : ℤ}
     (gamma lambda : RlcRightDiagonalPath n)
     (hdisj : Disjoint (rlc_strictBelowSet gamma)
       (rlc_pathVertices lambda.1 : Set (Site 2))) :
-    rlc_strictBelowSet gamma ⊆ rlc_strictBelowSet lambda := by
-  rintro z hz
-  obtain ⟨x, hxBottom, hxGamma, hreach⟩ := hz
-  have hxMem : x ∈ rlc_strictBelowSet gamma :=
-    ⟨x, hxBottom, hxGamma, SimpleGraph.Reachable.refl x⟩
-  have hxLambda : x ∉ rlc_pathVertices lambda.1 := fun hx =>
-    (Set.disjoint_left.mp hdisj) hxMem hx
-  obtain ⟨w⟩ := hreach
-  have lift_walk : ∀ {a b : Site 2}
-      (q : (rlc_rightPathAvoidGraph gamma).Walk a b),
-      a ∈ rlc_strictBelowSet gamma →
-      (rlc_rightPathAvoidGraph lambda).Walk a b := by
-    intro a b q haBelow
-    induction q with
-    | nil => exact .nil
-    | @cons a b c hab q ih =>
-        have hbBelow := rlc_strictBelowSet_step gamma haBelow hab.2.2.1
-          hab.2.2.2.2 hab.1
-        have haLambda : a ∉ rlc_pathVertices lambda.1 := fun ha =>
-          (Set.disjoint_left.mp hdisj) haBelow ha
-        have hbLambda : b ∉ rlc_pathVertices lambda.1 := fun hb =>
-          (Set.disjoint_left.mp hdisj) hbBelow hb
-        exact .cons
-          ⟨hab.1, (rlc_strictBelowSet_subset_box gamma haBelow), hab.2.2.1,
-            haLambda, hbLambda⟩
-          (ih hbBelow)
-  exact ⟨x, hxBottom, hxLambda, ⟨lift_walk w hxMem⟩⟩
+    rlc_strictBelowSet gamma ⊆ rlc_strictBelowSet lambda :=
+  reachSet_mono bottomSide_subset hdisj
 
 lemma rlc_strictBelowSet_boundary_path {n : ℤ}
     (gamma : RlcRightDiagonalPath n) {u v : Site 2}
@@ -2510,18 +1969,8 @@ lemma rlc_strictBelowSet_boundary_path {n : ℤ}
     (hvR : v ∈ rect 0 (2 * n) (-n) n)
     (hadj : (hypercubicLattice 2).Adj u v)
     (hbd : bdEdge (rlc_strictBelowSet gamma) s(u, v)) :
-    u ∈ rlc_pathVertices gamma.1 ∨ v ∈ rlc_pathVertices gamma.1 := by
-  rw [bdEdge_mk] at hbd
-  by_cases hu : u ∈ rlc_strictBelowSet gamma
-  · right
-    by_contra hvp
-    exact (hbd.mp hu) (rlc_strictBelowSet_step gamma hu hvR hvp hadj)
-  · left
-    by_contra hup
-    have hv : v ∈ rlc_strictBelowSet gamma := by
-      by_contra hv
-      exact hu (hbd.mpr hv)
-    exact hu (rlc_strictBelowSet_step gamma hv huR hup hadj.symm)
+    u ∈ rlc_pathVertices gamma.1 ∨ v ∈ rlc_pathVertices gamma.1 :=
+  reachSet_boundary bottomSide_subset huR hvR hadj hbd
 
 /-- The coordinate swap `(x, y) ↦ (y, x)` on the graph avoiding a right diagonal path
   (`rlc_rightPathAvoidGraph gamma`), as a homomorphism into the lattice graph of `ℤ²`. -/
@@ -2533,102 +1982,24 @@ noncomputable def rlc_swapRightAvoidHom {n : ℤ}
     intro u v huv
     exact (crf_adj_swap u v).mp huv.1
 
-lemma rlc_topSide_disjoint_strictBelowSet {n : ℤ} (hn : 0 < n)
-    (gamma : RlcRightDiagonalPath n) :
-    Disjoint (topSide 0 (2 * n) (-n) n) (rlc_strictBelowSet gamma) := by
-  rw [Set.disjoint_left]
-  intro z hzTop hzBelow
-  obtain ⟨x, hxBottom, hxPath, hreach⟩ := hzBelow
-  obtain ⟨w⟩ := hreach
-  let ws : (hypercubicLattice 2).Walk (crf_swap x) (crf_swap z) :=
-    w.map (rlc_swapRightAvoidHom gamma)
-  have hwsBox : ∀ p ∈ ws.support, p ∈ rect (-n) n 0 (2 * n) := by
-    intro p hp
-    dsimp only [ws] at hp
-    have hsupp := SimpleGraph.Walk.support_map
-      (rlc_swapRightAvoidHom gamma) w
-    have hp' : p ∈ List.map (⇑(rlc_swapRightAvoidHom gamma)) w.support := by
-      rw [← hsupp]
-      exact hp
-    rw [List.mem_map] at hp'
-    obtain ⟨q, hq, rfl⟩ := hp'
-    have hqData := rlc_rightPathAvoidGraph_walk_dest gamma
-      hxBottom.1 hxPath (w.takeUntil q hq)
-    exact (crf_mem_rect_swap 0 (2 * n) (-n) n q).mp hqData.1
-  obtain ⟨p, hpws, hpPath⟩ := tpc_two_paths_cross_of_sep
-    (rlc_rightPath_arcSeparatingSet hn gamma)
-    ((crf_mem_rect_swap 0 (2 * n) (-n) n x).mp hxBottom.1)
-    ((crf_mem_rect_swap 0 (2 * n) (-n) n z).mp hzTop.1)
-    (by simpa using hxBottom.2) (by simpa using hzTop.2) ws hwsBox
-  dsimp only [ws] at hpws
-  have hsupp := SimpleGraph.Walk.support_map
-    (rlc_swapRightAvoidHom gamma) w
-  have hpws' : p ∈ List.map (⇑(rlc_swapRightAvoidHom gamma)) w.support := by
-    rw [← hsupp]
-    exact hpws
-  rw [List.mem_map] at hpws'
-  obtain ⟨q, hq, hqp⟩ := hpws'
-  rw [rlc_swappedRightPathSupport_eq] at hpPath
-  obtain ⟨r, hrPath, hrp⟩ := hpPath
-  have hqr : (q : Site 2) = r := by
-    apply crf_swap.injective
-    exact hqp.trans hrp.symm
-  have hqData := rlc_rightPathAvoidGraph_walk_dest gamma
-    hxBottom.1 hxPath (w.takeUntil q hq)
-  exact hqData.2 (hqr ▸ hrPath)
-
 lemma rlc_strictBelowSet_subset_belowSet {n : ℤ} (hn : 0 < n)
     (gamma : RlcRightDiagonalPath n) :
-    rlc_strictBelowSet gamma ⊆ rlc_belowSet hn gamma := by
-  rintro z ⟨x, hxBottom, hxPath, hreach⟩
-  obtain ⟨w⟩ := hreach
-  have hxBelow : x ∈ rlc_belowSet hn gamma :=
-    rlc_bottomSide_subset_belowSet hn gamma hxBottom
-  have walk_stays : ∀ {a c : Site 2}
-      (q : (rlc_rightPathAvoidGraph gamma).Walk a c),
-      a ∈ rlc_belowSet hn gamma → c ∈ rlc_belowSet hn gamma := by
-    intro a c q haBelow
-    induction q with
-    | nil => exact haBelow
-    | @cons a b c hab q ih =>
-      have hbBelow : b ∈ rlc_belowSet hn gamma := by
-        by_contra hbBelow
-        have hbd : bdEdge (rlc_belowSet hn gamma) s(a, b) := by
-          rw [bdEdge_mk]
-          exact iff_of_true haBelow hbBelow
-        rcases rlc_belowSet_boundary_path hn gamma hab.2.1 hab.2.2.1
-            hab.1 hbd with haPath | hbPath
-        · exact hab.2.2.2.1 haPath
-        · exact hab.2.2.2.2 hbPath
-      exact ih hbBelow
-  exact walk_stays w hxBelow
+    rlc_strictBelowSet gamma ⊆ rlc_belowSet hn gamma :=
+  reachSet_subset (rlc_bottomSide_subset_belowSet hn gamma) (rlc_belowSet_boundary_path hn gamma)
+
+lemma rlc_topSide_disjoint_strictBelowSet {n : ℤ} (hn : 0 < n)
+    (gamma : RlcRightDiagonalPath n) :
+    Disjoint (topSide 0 (2 * n) (-n) n) (rlc_strictBelowSet gamma) :=
+  (rlc_topSide_disjoint_belowSet hn gamma).mono_right (rlc_strictBelowSet_subset_belowSet hn gamma)
 
 lemma rlc_strictTopSet_disjoint_belowSet {n : ℤ} (hn : 0 < n)
     (gamma : RlcRightDiagonalPath n) :
     Disjoint (rlc_strictTopSet gamma) (rlc_belowSet hn gamma) := by
-  rw [Set.disjoint_left]
-  rintro z ⟨x, hxTop, hxPath, hreach⟩ hzBelow
-  obtain ⟨w⟩ := hreach
-  have hxOutside : x ∉ rlc_belowSet hn gamma :=
-    (Set.disjoint_left.mp (rlc_topSide_disjoint_belowSet hn gamma)) hxTop
-  have walk_stays : ∀ {a c : Site 2}
-      (q : (rlc_rightPathAvoidGraph gamma).Walk a c),
-      a ∉ rlc_belowSet hn gamma → c ∉ rlc_belowSet hn gamma := by
-    intro a c q haOutside
-    induction q with
-    | nil => exact haOutside
-    | @cons a b c hab q ih =>
-      have hbOutside : b ∉ rlc_belowSet hn gamma := by
-        intro hbBelow
-        have hbd : bdEdge (rlc_belowSet hn gamma) s(a, b) := by
-          rw [bdEdge_mk]
-          exact iff_of_false haOutside (not_not.mpr hbBelow)
-        rcases rlc_belowSet_boundary_path hn gamma hab.2.1 hab.2.2.1
-            hab.1 hbd with haPath | hbPath
-        · exact hab.2.2.2.1 haPath
-        · exact hab.2.2.2.2 hbPath
-      exact ih hbOutside
-  exact (walk_stays w hxOutside) hzBelow
+  rw [← Set.subset_compl_iff_disjoint_right]
+  exact reachSet_subset (Set.subset_compl_iff_disjoint_right.2
+    (rlc_topSide_disjoint_belowSet hn gamma)) fun hu hv hadj hbd =>
+      rlc_belowSet_boundary_path hn gamma hu hv hadj (by
+        rw [bdEdge_mk] at hbd ⊢; simp only [Set.mem_compl_iff] at hbd; tauto)
 
 lemma rlc_strictTopSet_disjoint_strictBelowSet {n : ℤ} (hn : 0 < n)
     (gamma : RlcRightDiagonalPath n) :
@@ -2645,70 +2016,30 @@ lemma rlc_disjointRightPaths_not_mutually_top {n : ℤ} (hn : 0 < n)
         (rlc_pathVertices delta.1 : Set (Site 2)) ⊆
           rlc_strictTopSet gamma) := by
   rintro ⟨hgammaTop, hdeltaTop⟩
-  let x : Site 2 := ![0, -n]
-  have hxBottom : x ∈ bottomSide 0 (2 * n) (-n) n := by
-    rw [mem_bottomSide, mem_rect]
-    simp [x]
+  have hbox : ∀ t, -n ≤ t → t ≤ n → (![0, t] : Site 2) ∈ rect 0 (2 * n) (-n) n := by
+    intro t h1 h2
+    simp only [mem_rect, Matrix.cons_val_zero, Matrix.cons_val_one]
     omega
-  by_cases hxDelta : x ∈ rlc_pathVertices delta.1
-  · have hxNotGamma : x ∉ rlc_pathVertices gamma.1 := fun hxGamma =>
-      (Finset.disjoint_left.mp hdisj) hxGamma hxDelta
-    have hxBelowGamma : x ∈ rlc_strictBelowSet gamma :=
-      ⟨x, hxBottom, hxNotGamma, SimpleGraph.Reachable.refl x⟩
-    exact (Set.disjoint_left.mp
-      (rlc_strictTopSet_disjoint_strictBelowSet hn gamma))
-        (hdeltaTop hxDelta) hxBelowGamma
-  · have hxBelowDelta : x ∈ rlc_strictBelowSet delta :=
-      ⟨x, hxBottom, hxDelta, SimpleGraph.Reachable.refl x⟩
-    have hbelowDisjGamma : Disjoint (rlc_strictBelowSet delta)
-        (rlc_pathVertices gamma.1 : Set (Site 2)) := by
-      rw [Set.disjoint_left]
-      intro z hzBelow hzGamma
-      exact (Set.disjoint_left.mp
-        (rlc_strictTopSet_disjoint_strictBelowSet hn delta))
-          (hgammaTop hzGamma) hzBelow
-    have hbelowMono : rlc_strictBelowSet delta ⊆
-        rlc_strictBelowSet gamma :=
-      rlc_strictBelowSet_mono_of_disjoint_path
-        delta gamma hbelowDisjGamma
-    let y : Site 2 := ![0, n]
-    have hyTop : y ∈ topSide 0 (2 * n) (-n) n := by
-      rw [mem_topSide, mem_rect]
-      simp [y]
-      omega
-    have hyNotBelow : y ∉ rlc_strictBelowSet delta := fun hy =>
-      (Set.disjoint_left.mp
-        (rlc_topSide_disjoint_strictBelowSet hn delta)) hyTop hy
-    let w : (hypercubicLattice 2).Walk x y := sw_vertSeg 0 (-n) n
-    have hwRect : ∀ z ∈ w.support, z ∈ rect 0 (2 * n) (-n) n := by
-      intro z hz
-      have hz' := sw_vertSeg_support_subset 0 (-n) n hz
-      obtain ⟨t, ht, rfl⟩ := hz'
-      rw [Set.uIcc_of_le (by omega)] at ht
-      change -n ≤ t ∧ t ≤ n at ht
-      rw [mem_rect]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-      omega
-    obtain ⟨a, b, hab, haBelow, hbNotBelow, haRect, hbRect⟩ :=
-      crr_walk_exit_set_in_box (rlc_strictBelowSet delta)
-        (rect 0 (2 * n) (-n) n) w hwRect hxBelowDelta hyNotBelow
-    have hbd : bdEdge (rlc_strictBelowSet delta) s(a, b) := by
-      rw [bdEdge_mk]
-      exact iff_of_true haBelow hbNotBelow
-    have hbDelta : b ∈ rlc_pathVertices delta.1 := by
-      rcases rlc_strictBelowSet_boundary_path delta haRect hbRect hab hbd with
-        haDelta | hbDelta
-      · exact False.elim ((Set.disjoint_left.mp
-          (rlc_strictBelowSet_disjoint_path delta)) haBelow haDelta)
-      · exact hbDelta
-    have hbNotGamma : b ∉ rlc_pathVertices gamma.1 := fun hbGamma =>
-      (Finset.disjoint_left.mp hdisj) hbGamma hbDelta
-    have haBelowGamma : a ∈ rlc_strictBelowSet gamma := hbelowMono haBelow
-    have hbBelowGamma : b ∈ rlc_strictBelowSet gamma :=
-      rlc_strictBelowSet_step gamma haBelowGamma hbRect hbNotGamma hab
-    exact (Set.disjoint_left.mp
-      (rlc_strictTopSet_disjoint_strictBelowSet hn gamma))
-        (hdeltaTop hbDelta) hbBelowGamma
+  have hbelow (eta : RlcRightDiagonalPath n) (h : ![0, -n] ∉ rlc_pathVertices eta.1) :
+      ![0, -n] ∈ rlc_strictBelowSet eta :=
+    ⟨_, mem_bottomSide.mpr ⟨hbox _ le_rfl (by omega), by simp⟩, h, .refl _⟩
+  have htop (eta : RlcRightDiagonalPath n) :=
+    Set.disjoint_left.mp (rlc_strictTopSet_disjoint_strictBelowSet hn eta)
+  by_cases hx : ![0, -n] ∈ rlc_pathVertices delta.1
+  · exact htop gamma (hdeltaTop hx) (hbelow gamma (Finset.disjoint_right.mp hdisj hx))
+  obtain ⟨a, b, hab, ha, hb, -, hbR⟩ := crr_walk_exit_set_in_box (rlc_strictBelowSet delta)
+    (rect 0 (2 * n) (-n) n) (sw_vertSeg 0 (-n) n) (fun z hz => by
+      rw [sw_vertSeg_mem_support, Set.uIcc_of_le (by omega)] at hz
+      obtain ⟨t, ht, rfl⟩ := hz
+      exact hbox t ht.1 ht.2) (hbelow delta hx)
+    (Set.disjoint_left.mp (rlc_topSide_disjoint_strictBelowSet hn delta)
+      (mem_topSide.mpr ⟨hbox _ (by omega) le_rfl, by simp⟩))
+  have hbd : b ∈ rlc_pathVertices delta.1 :=
+    by_contra fun h => hb (rlc_strictBelowSet_step delta ha hbR h hab)
+  exact htop gamma (hdeltaTop hbd) (rlc_strictBelowSet_step gamma
+    (rlc_strictBelowSet_mono_of_disjoint_path delta gamma
+      ((rlc_strictTopSet_disjoint_strictBelowSet hn delta).symm.mono_right hgammaTop) ha) hbR
+    (Finset.disjoint_right.mp hdisj hbd) hab)
 
 /-- The lattice graph on the left rectangle with the sites of the given path removed. -/
 def rlc_leftPathAvoidGraph {n : ℤ} (gamma : RlcLeftDiagonalPath n) :
@@ -2727,11 +2058,8 @@ lemma rlc_leftPathAvoidGraph_walk_dest {n : ℤ}
     (hxR : x ∈ rect (-2 * n) 0 (-n) n)
     (hxP : x ∉ rlc_pathVertices gamma.1)
     (w : (rlc_leftPathAvoidGraph gamma).Walk x z) :
-    z ∈ rect (-2 * n) 0 (-n) n ∧ z ∉ rlc_pathVertices gamma.1 := by
-  induction w with
-  | nil => exact ⟨hxR, hxP⟩
-  | @cons a b c hab w ih =>
-      exact ih hab.2.2.1 hab.2.2.2.2
+    z ∈ rect (-2 * n) 0 (-n) n ∧ z ∉ rlc_pathVertices gamma.1 :=
+  avoidGraph_walk_dest hxR hxP w
 
 /-- The strict region below a left diagonal path: the sites reachable from a site of the bottom
   side of `[-2n, 0] × [-n, n]` not on the path, by a lattice walk inside that rectangle avoiding the
@@ -2744,19 +2072,14 @@ def rlc_strictBottomSet {n : ℤ} (gamma : RlcLeftDiagonalPath n) :
 
 lemma rlc_strictBottomSet_subset_box {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) :
-    rlc_strictBottomSet gamma ⊆ rect (-2 * n) 0 (-n) n := by
-  rintro z ⟨x, hxBottom, hxP, hreach⟩
-  obtain ⟨w⟩ := hreach
-  exact (rlc_leftPathAvoidGraph_walk_dest gamma hxBottom.1 hxP w).1
+    rlc_strictBottomSet gamma ⊆ rect (-2 * n) 0 (-n) n :=
+  fun _ hz => (mem_and_notMem_of_mem_reachSet bottomSide_subset hz).1
 
 lemma rlc_strictBottomSet_disjoint_path {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) :
     Disjoint (rlc_strictBottomSet gamma)
-      (rlc_pathVertices gamma.1 : Set (Site 2)) := by
-  rw [Set.disjoint_left]
-  rintro z ⟨x, hxBottom, hxP, hreach⟩ hzPath
-  obtain ⟨w⟩ := hreach
-  exact (rlc_leftPathAvoidGraph_walk_dest gamma hxBottom.1 hxP w).2 hzPath
+      (rlc_pathVertices gamma.1 : Set (Site 2)) :=
+  reachSet_disjoint bottomSide_subset
 
 lemma rlc_strictBottomSet_step {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) {u v : Site 2}
@@ -2764,13 +2087,8 @@ lemma rlc_strictBottomSet_step {n : ℤ}
     (hvR : v ∈ rect (-2 * n) 0 (-n) n)
     (hvp : v ∉ rlc_pathVertices gamma.1)
     (hadj : (hypercubicLattice 2).Adj u v) :
-    v ∈ rlc_strictBottomSet gamma := by
-  obtain ⟨x, hxBottom, hxPath, huv⟩ := hu
-  obtain ⟨w⟩ := huv
-  have huData := rlc_leftPathAvoidGraph_walk_dest gamma hxBottom.1 hxPath w
-  have hstep : (rlc_leftPathAvoidGraph gamma).Adj u v :=
-    ⟨hadj, huData.1, hvR, huData.2, hvp⟩
-  exact ⟨x, hxBottom, hxPath, ⟨w.concat hstep⟩⟩
+    v ∈ rlc_strictBottomSet gamma :=
+  reachSet_step bottomSide_subset hu hvR hvp hadj
 
 lemma rlc_strictBottomSet_boundary_path {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) {u v : Site 2}
@@ -2778,44 +2096,20 @@ lemma rlc_strictBottomSet_boundary_path {n : ℤ}
     (hvR : v ∈ rect (-2 * n) 0 (-n) n)
     (hadj : (hypercubicLattice 2).Adj u v)
     (hbd : bdEdge (rlc_strictBottomSet gamma) s(u, v)) :
-    u ∈ rlc_pathVertices gamma.1 ∨ v ∈ rlc_pathVertices gamma.1 := by
-  rw [bdEdge_mk] at hbd
-  by_cases hu : u ∈ rlc_strictBottomSet gamma
-  · right
-    by_contra hvp
-    exact (hbd.mp hu) (rlc_strictBottomSet_step gamma hu hvR hvp hadj)
-  · left
-    by_contra hup
-    have hv : v ∈ rlc_strictBottomSet gamma := by
-      by_contra hv
-      exact hu (hbd.mpr hv)
-    exact hu (rlc_strictBottomSet_step gamma hv huR hup hadj.symm)
+    u ∈ rlc_pathVertices gamma.1 ∨ v ∈ rlc_pathVertices gamma.1 :=
+  reachSet_boundary bottomSide_subset huR hvR hadj hbd
 
 lemma rlc_strictTopSet_eq_of_pathVertices_eq {n : ℤ}
     (gamma delta : RlcRightDiagonalPath n)
     (hverts : rlc_pathVertices gamma.1 = rlc_pathVertices delta.1) :
-    rlc_strictTopSet gamma = rlc_strictTopSet delta := by
-  have hgraph : rlc_rightPathAvoidGraph gamma =
-      rlc_rightPathAvoidGraph delta := by
-    ext u v
-    simp only [rlc_rightPathAvoidGraph]
-    rw [hverts]
-  ext z
-  simp only [rlc_strictTopSet, Set.mem_ofPred_eq]
-  rw [hgraph, hverts]
+    rlc_strictTopSet gamma = rlc_strictTopSet delta :=
+  congrArg (reachSet (rect 0 (2 * n) (-n) n) · (topSide 0 (2 * n) (-n) n)) hverts
 
 lemma rlc_strictBottomSet_eq_of_pathVertices_eq {n : ℤ}
     (gamma delta : RlcLeftDiagonalPath n)
     (hverts : rlc_pathVertices gamma.1 = rlc_pathVertices delta.1) :
-    rlc_strictBottomSet gamma = rlc_strictBottomSet delta := by
-  have hgraph : rlc_leftPathAvoidGraph gamma =
-      rlc_leftPathAvoidGraph delta := by
-    ext u v
-    simp only [rlc_leftPathAvoidGraph]
-    rw [hverts]
-  ext z
-  simp only [rlc_strictBottomSet, Set.mem_ofPred_eq]
-  rw [hgraph, hverts]
+    rlc_strictBottomSet gamma = rlc_strictBottomSet delta :=
+  congrArg (reachSet (rect (-2 * n) 0 (-n) n) · (bottomSide (-2 * n) 0 (-n) n)) hverts
 
 /-- Rotation by `π` as a homomorphism from the graph avoiding a right diagonal path `gamma`
   (`rlc_rightPathAvoidGraph gamma`) to the graph avoiding its rotated left path
@@ -2914,63 +2208,26 @@ lemma rlc_rot180_mem_strictBottom_iff_mem_strictTop {n : ℤ}
     (gamma : RlcRightDiagonalPath n) (z : Site 2) :
     rlc_rot180 z ∈ rlc_strictBottomSet (rlc_rot180RightPath gamma) ↔
       z ∈ rlc_strictTopSet gamma := by
-  constructor
-  · intro hz
-    have hdouble := rlc_rot180_mem_strictTop_of_mem_strictBottom
-      (rlc_rot180RightPath gamma) hz
-    have heq := rlc_strictTopSet_eq_of_pathVertices_eq
-      (rlc_rot180LeftPath (rlc_rot180RightPath gamma)) gamma
-      (rlc_pathVertices_rot180_roundtrip_right gamma)
-    rw [heq] at hdouble
-    simpa using hdouble
-  · exact rlc_rot180_mem_strictBottom_of_mem_strictTop gamma
+  refine ⟨fun hz => ?_, rlc_rot180_mem_strictBottom_of_mem_strictTop gamma⟩
+  simpa [rlc_strictTopSet_eq_of_pathVertices_eq _ gamma
+    (rlc_pathVertices_rot180_roundtrip_right gamma)] using
+    rlc_rot180_mem_strictTop_of_mem_strictBottom (rlc_rot180RightPath gamma) hz
 
 lemma rlc_rot180_mem_strictTop_iff_mem_strictBottom {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) (z : Site 2) :
     rlc_rot180 z ∈ rlc_strictTopSet (rlc_rot180LeftPath gamma) ↔
       z ∈ rlc_strictBottomSet gamma := by
-  constructor
-  · intro hz
-    have hdouble := rlc_rot180_mem_strictBottom_of_mem_strictTop
-      (rlc_rot180LeftPath gamma) hz
-    have heq := rlc_strictBottomSet_eq_of_pathVertices_eq
-      (rlc_rot180RightPath (rlc_rot180LeftPath gamma)) gamma
-      (rlc_pathVertices_rot180_roundtrip_left gamma)
-    rw [heq] at hdouble
-    simpa using hdouble
-  · exact rlc_rot180_mem_strictTop_of_mem_strictBottom gamma
+  refine ⟨fun hz => ?_, rlc_rot180_mem_strictTop_of_mem_strictBottom gamma⟩
+  simpa [rlc_strictBottomSet_eq_of_pathVertices_eq _ gamma
+    (rlc_pathVertices_rot180_roundtrip_left gamma)] using
+    rlc_rot180_mem_strictBottom_of_mem_strictTop (rlc_rot180LeftPath gamma) hz
 
 lemma rlc_strictBottomSet_mono_of_disjoint_path {n : ℤ}
     (gamma lambda : RlcLeftDiagonalPath n)
     (hdisj : Disjoint (rlc_strictBottomSet gamma)
       (rlc_pathVertices lambda.1 : Set (Site 2))) :
-    rlc_strictBottomSet gamma ⊆ rlc_strictBottomSet lambda := by
-  rintro z hz
-  obtain ⟨x, hxBottom, hxGamma, hreach⟩ := hz
-  have hxMem : x ∈ rlc_strictBottomSet gamma :=
-    ⟨x, hxBottom, hxGamma, SimpleGraph.Reachable.refl x⟩
-  have hxLambda : x ∉ rlc_pathVertices lambda.1 := fun hx =>
-    (Set.disjoint_left.mp hdisj) hxMem hx
-  obtain ⟨w⟩ := hreach
-  have lift_walk : ∀ {a b : Site 2}
-      (q : (rlc_leftPathAvoidGraph gamma).Walk a b),
-      a ∈ rlc_strictBottomSet gamma →
-      (rlc_leftPathAvoidGraph lambda).Walk a b := by
-    intro a b q haBottom
-    induction q with
-    | nil => exact .nil
-    | @cons a b c hab q ih =>
-        have hbBottom := rlc_strictBottomSet_step gamma haBottom hab.2.2.1
-          hab.2.2.2.2 hab.1
-        have haLambda : a ∉ rlc_pathVertices lambda.1 := fun ha =>
-          (Set.disjoint_left.mp hdisj) haBottom ha
-        have hbLambda : b ∉ rlc_pathVertices lambda.1 := fun hb =>
-          (Set.disjoint_left.mp hdisj) hbBottom hb
-        exact .cons
-          ⟨hab.1, (rlc_strictBottomSet_subset_box gamma haBottom), hab.2.2.1,
-            haLambda, hbLambda⟩
-          (ih hbBottom)
-  exact ⟨x, hxBottom, hxLambda, ⟨lift_walk w hxMem⟩⟩
+    rlc_strictBottomSet gamma ⊆ rlc_strictBottomSet lambda :=
+  reachSet_mono bottomSide_subset hdisj
 
 /-- The strict region above a left diagonal path: the sites reachable from a site of the top side
   of `[-2n, 0] × [-n, n]` not on the path, by a lattice walk inside that rectangle avoiding the
@@ -2983,18 +2240,13 @@ def rlc_strictAboveSet {n : ℤ} (gamma : RlcLeftDiagonalPath n) :
 
 lemma rlc_strictAboveSet_subset_box {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) :
-    rlc_strictAboveSet gamma ⊆ rect (-2 * n) 0 (-n) n := by
-  rintro z ⟨x, hxTop, hxP, hreach⟩
-  obtain ⟨w⟩ := hreach
-  exact (rlc_leftPathAvoidGraph_walk_dest gamma hxTop.1 hxP w).1
+    rlc_strictAboveSet gamma ⊆ rect (-2 * n) 0 (-n) n :=
+  fun _ hz => (mem_and_notMem_of_mem_reachSet topSide_subset hz).1
 
 lemma rlc_strictAboveSet_disjoint_path {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) :
-    Disjoint (rlc_strictAboveSet gamma) (rlc_pathVertices gamma.1 : Set (Site 2)) := by
-  rw [Set.disjoint_left]
-  rintro z ⟨x, hxTop, hxP, hreach⟩ hzPath
-  obtain ⟨w⟩ := hreach
-  exact (rlc_leftPathAvoidGraph_walk_dest gamma hxTop.1 hxP w).2 hzPath
+    Disjoint (rlc_strictAboveSet gamma) (rlc_pathVertices gamma.1 : Set (Site 2)) :=
+  reachSet_disjoint topSide_subset
 
 lemma rlc_strictAboveSet_step {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) {u v : Site 2}
@@ -3002,13 +2254,8 @@ lemma rlc_strictAboveSet_step {n : ℤ}
     (hvR : v ∈ rect (-2 * n) 0 (-n) n)
     (hvp : v ∉ rlc_pathVertices gamma.1)
     (hadj : (hypercubicLattice 2).Adj u v) :
-    v ∈ rlc_strictAboveSet gamma := by
-  obtain ⟨x, hxTop, hxPath, huv⟩ := hu
-  obtain ⟨w⟩ := huv
-  have huData := rlc_leftPathAvoidGraph_walk_dest gamma hxTop.1 hxPath w
-  have hstep : (rlc_leftPathAvoidGraph gamma).Adj u v :=
-    ⟨hadj, huData.1, hvR, huData.2, hvp⟩
-  exact ⟨x, hxTop, hxPath, ⟨w.concat hstep⟩⟩
+    v ∈ rlc_strictAboveSet gamma :=
+  reachSet_step topSide_subset hu hvR hvp hadj
 
 lemma rlc_strictAboveSet_boundary_path {n : ℤ}
     (gamma : RlcLeftDiagonalPath n) {u v : Site 2}
@@ -3016,18 +2263,8 @@ lemma rlc_strictAboveSet_boundary_path {n : ℤ}
     (hvR : v ∈ rect (-2 * n) 0 (-n) n)
     (hadj : (hypercubicLattice 2).Adj u v)
     (hbd : bdEdge (rlc_strictAboveSet gamma) s(u, v)) :
-    u ∈ rlc_pathVertices gamma.1 ∨ v ∈ rlc_pathVertices gamma.1 := by
-  rw [bdEdge_mk] at hbd
-  by_cases hu : u ∈ rlc_strictAboveSet gamma
-  · right
-    by_contra hvp
-    exact (hbd.mp hu) (rlc_strictAboveSet_step gamma hu hvR hvp hadj)
-  · left
-    by_contra hup
-    have hv : v ∈ rlc_strictAboveSet gamma := by
-      by_contra hv
-      exact hu (hbd.mpr hv)
-    exact hu (rlc_strictAboveSet_step gamma hv huR hup hadj.symm)
+    u ∈ rlc_pathVertices gamma.1 ∨ v ∈ rlc_pathVertices gamma.1 :=
+  reachSet_boundary topSide_subset huR hvR hadj hbd
 
 /-- The coordinate swap `(x, y) ↦ (y, x)` on the graph avoiding a left diagonal path
   (`rlc_leftPathAvoidGraph gamma`), as a homomorphism into the lattice graph of `ℤ²`. -/
@@ -3039,110 +2276,26 @@ noncomputable def rlc_swapLeftAvoidHom {n : ℤ}
     intro u v huv
     exact (crf_adj_swap u v).mp huv.1
 
+lemma rlc_strictAboveSet_subset_aboveSet {n : ℤ} (hn : 0 < n)
+    (gamma : RlcLeftDiagonalPath n) :
+    rlc_strictAboveSet gamma ⊆ rlc_aboveSet hn gamma :=
+  reachSet_subset (rlc_leftTopSide_subset_aboveSet hn gamma) (rlc_aboveSet_boundary_path hn gamma)
+
 lemma rlc_leftBottomSide_disjoint_strictAboveSet {n : ℤ} (hn : 0 < n)
     (gamma : RlcLeftDiagonalPath n) :
     Disjoint (bottomSide (-2 * n) 0 (-n) n)
-      (rlc_strictAboveSet gamma) := by
-  rw [Set.disjoint_left]
-  intro z hzBottom hzAbove
-  obtain ⟨x, hxTop, hxPath, hreach⟩ := hzAbove
-  obtain ⟨w⟩ := hreach
-  let ws : (hypercubicLattice 2).Walk (crf_swap z) (crf_swap x) :=
-    w.reverse.map (rlc_swapLeftAvoidHom gamma)
-  have hwsBox : ∀ p ∈ ws.support, p ∈ rect (-n) n (-2 * n) 0 := by
-    intro p hp
-    dsimp only [ws] at hp
-    have hsupp := SimpleGraph.Walk.support_map
-      (rlc_swapLeftAvoidHom gamma) w.reverse
-    have hp' : p ∈ List.map (⇑(rlc_swapLeftAvoidHom gamma))
-        w.reverse.support := by
-      rw [← hsupp]
-      exact hp
-    rw [List.mem_map] at hp'
-    obtain ⟨q, hq, rfl⟩ := hp'
-    have hq' : q ∈ w.support := by
-      simpa [SimpleGraph.Walk.support_reverse] using hq
-    have hqData := rlc_leftPathAvoidGraph_walk_dest gamma
-      hxTop.1 hxPath (w.takeUntil q hq')
-    exact (crf_mem_rect_swap (-2 * n) 0 (-n) n q).mp hqData.1
-  obtain ⟨p, hpws, hpPath⟩ := tpc_two_paths_cross_of_sep
-    (rlc_leftPath_arcSeparatingSet hn gamma)
-    ((crf_mem_rect_swap (-2 * n) 0 (-n) n z).mp hzBottom.1)
-    ((crf_mem_rect_swap (-2 * n) 0 (-n) n x).mp hxTop.1)
-    (by simpa using hzBottom.2) (by simpa using hxTop.2) ws hwsBox
-  dsimp only [ws] at hpws
-  have hsupp := SimpleGraph.Walk.support_map
-    (rlc_swapLeftAvoidHom gamma) w.reverse
-  have hpws' : p ∈ List.map (⇑(rlc_swapLeftAvoidHom gamma))
-      w.reverse.support := by
-    rw [← hsupp]
-    exact hpws
-  rw [List.mem_map] at hpws'
-  obtain ⟨q, hq, hqp⟩ := hpws'
-  have hq' : q ∈ w.support := by
-    simpa [SimpleGraph.Walk.support_reverse] using hq
-  rw [rlc_swappedLeftPathSupport_eq] at hpPath
-  obtain ⟨r, hrPath, hrp⟩ := hpPath
-  have hqr : (q : Site 2) = r := by
-    apply crf_swap.injective
-    exact hqp.trans hrp.symm
-  have hqData := rlc_leftPathAvoidGraph_walk_dest gamma
-    hxTop.1 hxPath (w.takeUntil q hq')
-  exact hqData.2 (hqr ▸ hrPath)
-
-lemma rlc_strictAboveSet_subset_aboveSet {n : ℤ} (hn : 0 < n)
-    (gamma : RlcLeftDiagonalPath n) :
-    rlc_strictAboveSet gamma ⊆ rlc_aboveSet hn gamma := by
-  rintro z ⟨x, hxTop, hxPath, hreach⟩
-  obtain ⟨w⟩ := hreach
-  have hxAbove : x ∈ rlc_aboveSet hn gamma :=
-    rlc_leftTopSide_subset_aboveSet hn gamma hxTop
-  have walk_stays : ∀ {a c : Site 2}
-      (q : (rlc_leftPathAvoidGraph gamma).Walk a c),
-      a ∈ rlc_aboveSet hn gamma → c ∈ rlc_aboveSet hn gamma := by
-    intro a c q haAbove
-    induction q with
-    | nil => exact haAbove
-    | @cons a b c hab q ih =>
-      have hbAbove : b ∈ rlc_aboveSet hn gamma := by
-        by_contra hbAbove
-        have hbd : bdEdge (rlc_aboveSet hn gamma) s(a, b) := by
-          rw [bdEdge_mk]
-          exact iff_of_true haAbove hbAbove
-        rcases rlc_aboveSet_boundary_path hn gamma hab.2.1 hab.2.2.1
-            hab.1 hbd with haPath | hbPath
-        · exact hab.2.2.2.1 haPath
-        · exact hab.2.2.2.2 hbPath
-      exact ih hbAbove
-  exact walk_stays w hxAbove
+      (rlc_strictAboveSet gamma) :=
+  (rlc_leftBottomSide_disjoint_aboveSet hn gamma).mono_right
+    (rlc_strictAboveSet_subset_aboveSet hn gamma)
 
 lemma rlc_strictBottomSet_disjoint_aboveSet {n : ℤ} (hn : 0 < n)
     (gamma : RlcLeftDiagonalPath n) :
     Disjoint (rlc_strictBottomSet gamma) (rlc_aboveSet hn gamma) := by
-  rw [Set.disjoint_left]
-  rintro z ⟨x, hxBottom, hxPath, hreach⟩ hzAbove
-  obtain ⟨w⟩ := hreach
-  have hxOutside : x ∉ rlc_aboveSet hn gamma :=
-    (Set.disjoint_left.mp
-      (rlc_leftBottomSide_disjoint_aboveSet hn gamma)) hxBottom
-  have walk_stays : ∀ {a c : Site 2}
-      (q : (rlc_leftPathAvoidGraph gamma).Walk a c),
-      a ∉ rlc_aboveSet hn gamma → c ∉ rlc_aboveSet hn gamma := by
-    intro a c q haOutside
-    induction q with
-    | nil => exact haOutside
-    | @cons a b c hab q ih =>
-      have hbOutside : b ∉ rlc_aboveSet hn gamma := by
-        intro hbAbove
-        have hbd : bdEdge (rlc_aboveSet hn gamma) s(a, b) := by
-          rw [bdEdge_mk]
-          exact iff_of_false haOutside (not_not.mpr hbAbove)
-        rcases rlc_aboveSet_boundary_path hn gamma hab.2.1 hab.2.2.1
-            hab.1 hbd with haPath | hbPath
-        · exact hab.2.2.2.1 haPath
-        · exact hab.2.2.2.2 hbPath
-      exact ih hbOutside
-  exact (walk_stays w hxOutside) hzAbove
+  rw [← Set.subset_compl_iff_disjoint_right]
+  exact reachSet_subset (Set.subset_compl_iff_disjoint_right.2
+    (rlc_leftBottomSide_disjoint_aboveSet hn gamma)) fun hu hv hadj hbd =>
+      rlc_aboveSet_boundary_path hn gamma hu hv hadj (by
+        rw [bdEdge_mk] at hbd ⊢; simp only [Set.mem_compl_iff] at hbd; tauto)
 
 lemma rlc_strictBottomSet_disjoint_strictAboveSet {n : ℤ} (hn : 0 < n)
     (gamma : RlcLeftDiagonalPath n) :
@@ -3217,26 +2370,10 @@ lemma rlc_rightUpperUnionSet_exit_mem_paths {n : ℤ}
     (hvR : v ∈ rect 0 (2 * n) (-n) n)
     (hv : v ∉ rlc_rightUpperUnionSet gamma delta)
     (hadj : (hypercubicLattice 2).Adj u v) :
-    v ∈ rlc_pathVertices gamma.1 ∨ v ∈ rlc_pathVertices delta.1 := by
-  rcases hu with huGamma | huDelta
-  · have hvGamma : v ∉ rlc_strictTopSet gamma := fun h => hv (Or.inl h)
-    have hbd : bdEdge (rlc_strictTopSet gamma) s(u, v) := by
-      rw [bdEdge_mk]
-      exact iff_of_true huGamma hvGamma
-    rcases rlc_strictTopSet_boundary_path gamma
-        (rlc_strictTopSet_subset_box gamma huGamma) hvR hadj hbd with huP | hvP
-    · exact False.elim ((Set.disjoint_left.mp
-        (rlc_strictTopSet_disjoint_path gamma)) huGamma huP)
-    · exact Or.inl hvP
-  · have hvDelta : v ∉ rlc_strictTopSet delta := fun h => hv (Or.inr h)
-    have hbd : bdEdge (rlc_strictTopSet delta) s(u, v) := by
-      rw [bdEdge_mk]
-      exact iff_of_true huDelta hvDelta
-    rcases rlc_strictTopSet_boundary_path delta
-        (rlc_strictTopSet_subset_box delta huDelta) hvR hadj hbd with huP | hvP
-    · exact False.elim ((Set.disjoint_left.mp
-        (rlc_strictTopSet_disjoint_path delta)) huDelta huP)
-    · exact Or.inr hvP
+    v ∈ rlc_pathVertices gamma.1 ∨ v ∈ rlc_pathVertices delta.1 :=
+  hu.imp
+    (fun h => by_contra fun hvP => hv (Or.inl (rlc_strictTopSet_step gamma h hvR hvP hadj)))
+    (fun h => by_contra fun hvP => hv (Or.inr (rlc_strictTopSet_step delta h hvR hvP hadj)))
 
 /-- The union of the strict regions below two left diagonal paths. -/
 def rlc_leftLowerUnionSet {n : ℤ}
@@ -3267,26 +2404,10 @@ lemma rlc_leftLowerUnionSet_exit_mem_paths {n : ℤ}
     (hvR : v ∈ rect (-2 * n) 0 (-n) n)
     (hv : v ∉ rlc_leftLowerUnionSet gamma delta)
     (hadj : (hypercubicLattice 2).Adj u v) :
-    v ∈ rlc_pathVertices gamma.1 ∨ v ∈ rlc_pathVertices delta.1 := by
-  rcases hu with huGamma | huDelta
-  · have hvGamma : v ∉ rlc_strictBottomSet gamma := fun h => hv (Or.inl h)
-    have hbd : bdEdge (rlc_strictBottomSet gamma) s(u, v) := by
-      rw [bdEdge_mk]
-      exact iff_of_true huGamma hvGamma
-    rcases rlc_strictBottomSet_boundary_path gamma
-        (rlc_strictBottomSet_subset_box gamma huGamma) hvR hadj hbd with huP | hvP
-    · exact False.elim ((Set.disjoint_left.mp
-        (rlc_strictBottomSet_disjoint_path gamma)) huGamma huP)
-    · exact Or.inl hvP
-  · have hvDelta : v ∉ rlc_strictBottomSet delta := fun h => hv (Or.inr h)
-    have hbd : bdEdge (rlc_strictBottomSet delta) s(u, v) := by
-      rw [bdEdge_mk]
-      exact iff_of_true huDelta hvDelta
-    rcases rlc_strictBottomSet_boundary_path delta
-        (rlc_strictBottomSet_subset_box delta huDelta) hvR hadj hbd with huP | hvP
-    · exact False.elim ((Set.disjoint_left.mp
-        (rlc_strictBottomSet_disjoint_path delta)) huDelta huP)
-    · exact Or.inr hvP
+    v ∈ rlc_pathVertices gamma.1 ∨ v ∈ rlc_pathVertices delta.1 :=
+  hu.imp
+    (fun h => by_contra fun hvP => hv (Or.inl (rlc_strictBottomSet_step gamma h hvR hvP hadj)))
+    (fun h => by_contra fun hvP => hv (Or.inr (rlc_strictBottomSet_step delta h hvR hvP hadj)))
 
 /-- The intersection of the strict regions below two right diagonal paths. -/
 def rlc_commonStrictBelowSet {n : ℤ}
@@ -3311,11 +2432,8 @@ lemma rlc_bottom_mem_commonStrictBelowSet {n : ℤ}
 lemma rlc_topSide_disjoint_commonStrictBelowSet {n : ℤ} (hn : 0 < n)
     (gamma delta : RlcRightDiagonalPath n) :
     Disjoint (topSide 0 (2 * n) (-n) n)
-      (rlc_commonStrictBelowSet gamma delta) := by
-  rw [Set.disjoint_left]
-  intro z hzTop hzCommon
-  exact (Set.disjoint_left.mp (rlc_topSide_disjoint_strictBelowSet hn gamma))
-    hzTop hzCommon.1
+      (rlc_commonStrictBelowSet gamma delta) :=
+  (rlc_topSide_disjoint_strictBelowSet hn gamma).mono_right Set.inter_subset_left
 
 lemma rlc_commonStrictBelowSet_boundary_paths {n : ℤ}
     (gamma delta : RlcRightDiagonalPath n) {u v : Site 2}
@@ -3396,26 +2514,12 @@ lemma rlc_jointBottomSet_subset_commonStrictBelowSet {n : ℤ}
     (gamma delta : RlcRightDiagonalPath n) :
     rlc_jointBottomSet gamma delta ⊆
       rlc_commonStrictBelowSet gamma delta := by
+  have hG : rlc_rightPairAvoidGraph gamma delta ≤ rlc_rightPathAvoidGraph gamma := fun _ _ h =>
+    ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1⟩
+  have hD : rlc_rightPairAvoidGraph gamma delta ≤ rlc_rightPathAvoidGraph delta := fun _ _ h =>
+    ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2.2⟩
   rintro z ⟨x, hxBottom, hxGamma, hxDelta, hreach⟩
-  obtain ⟨w⟩ := hreach
-  have wg : (rlc_rightPathAvoidGraph gamma).Walk x z := by
-    apply w.transfer (rlc_rightPathAvoidGraph gamma)
-    intro e he
-    induction e using Sym2.inductionOn with
-    | _ u v =>
-        have huv := w.adj_of_mem_edges he
-        exact ⟨huv.1, huv.2.1, huv.2.2.1,
-          huv.2.2.2.1, huv.2.2.2.2.1⟩
-  have wd : (rlc_rightPathAvoidGraph delta).Walk x z := by
-    apply w.transfer (rlc_rightPathAvoidGraph delta)
-    intro e he
-    induction e using Sym2.inductionOn with
-    | _ u v =>
-        have huv := w.adj_of_mem_edges he
-        exact ⟨huv.1, huv.2.1, huv.2.2.1,
-          huv.2.2.2.2.2.1, huv.2.2.2.2.2.2⟩
-  exact ⟨⟨x, hxBottom, hxGamma, ⟨wg⟩⟩,
-    ⟨x, hxBottom, hxDelta, ⟨wd⟩⟩⟩
+  exact ⟨⟨x, hxBottom, hxGamma, hreach.mono hG⟩, ⟨x, hxBottom, hxDelta, hreach.mono hD⟩⟩
 
 lemma rlc_jointBottomSet_exit_mem_paths {n : ℤ}
     (gamma delta : RlcRightDiagonalPath n) {u v : Site 2}
@@ -3434,6 +2538,15 @@ lemma rlc_jointBottomSet_exit_mem_paths {n : ℤ}
       huData.2.2, hvPath.2⟩
   exact hv ⟨x, hxBottom, hxGamma, hxDelta, ⟨w.concat hstep⟩⟩
 
+/-- For `0 < n`, a site of `[0, 2n] × [-n, n]` adjacent to a site of the strict region below a right
+  diagonal path is not in the strict region above that path. -/
+private lemma notMem_strictTopSet_of_adj {n : ℤ} (hn : 0 < n) (gamma : RlcRightDiagonalPath n)
+    {u v : Site 2} (hu : u ∈ rlc_strictBelowSet gamma) (hvR : v ∈ rect 0 (2 * n) (-n) n)
+    (hadj : (hypercubicLattice 2).Adj u v) : v ∉ rlc_strictTopSet gamma := fun hv =>
+  Set.disjoint_left.mp (rlc_strictTopSet_disjoint_strictBelowSet hn gamma) hv
+    (rlc_strictBelowSet_step gamma hu hvR
+      (Set.disjoint_left.mp (rlc_strictTopSet_disjoint_path gamma) hv) hadj)
+
 lemma rlc_jointBottomSet_boundary_trace_safe {n : ℤ} (hn : 0 < n)
     (gamma delta : RlcRightDiagonalPath n) {u v : Site 2}
     (hu : u ∈ rlc_jointBottomSet gamma delta)
@@ -3442,34 +2555,12 @@ lemma rlc_jointBottomSet_boundary_trace_safe {n : ℤ} (hn : 0 < n)
     (hvPath : v ∈ rlc_pathVertices gamma.1 ∨
       v ∈ rlc_pathVertices delta.1) :
     v ∉ rlc_rightUpperUnionSet gamma delta := by
-  have huBelow := rlc_jointBottomSet_subset_commonStrictBelowSet
-    gamma delta hu
-  intro hvTop
-  rcases hvTop with hvTopGamma | hvTopDelta
-  · rcases hvPath with hvGamma | hvDelta
-    · exact (Set.disjoint_left.mp
-        (rlc_strictTopSet_disjoint_path gamma)) hvTopGamma hvGamma
-    · have hvNotGamma : v ∉ rlc_pathVertices gamma.1 := by
-        intro hvGamma
-        exact (Set.disjoint_left.mp
-          (rlc_strictTopSet_disjoint_path gamma)) hvTopGamma hvGamma
-      have hvBelowGamma := rlc_strictBelowSet_step gamma huBelow.1
-        hvR hvNotGamma hadj
-      exact (Set.disjoint_left.mp
-        (rlc_strictTopSet_disjoint_strictBelowSet hn gamma))
-          hvTopGamma hvBelowGamma
-  · rcases hvPath with hvGamma | hvDelta
-    · have hvNotDelta : v ∉ rlc_pathVertices delta.1 := by
-        intro hvDelta
-        exact (Set.disjoint_left.mp
-          (rlc_strictTopSet_disjoint_path delta)) hvTopDelta hvDelta
-      have hvBelowDelta := rlc_strictBelowSet_step delta huBelow.2
-        hvR hvNotDelta hadj
-      exact (Set.disjoint_left.mp
-        (rlc_strictTopSet_disjoint_strictBelowSet hn delta))
-          hvTopDelta hvBelowDelta
-    · exact (Set.disjoint_left.mp
-        (rlc_strictTopSet_disjoint_path delta)) hvTopDelta hvDelta
+  have huBelow := rlc_jointBottomSet_subset_commonStrictBelowSet gamma delta hu
+  rintro (hvTop | hvTop) <;> rcases hvPath with hvPath | hvPath
+  · exact Set.disjoint_left.mp (rlc_strictTopSet_disjoint_path gamma) hvTop hvPath
+  · exact notMem_strictTopSet_of_adj hn gamma huBelow.1 hvR hadj hvTop
+  · exact notMem_strictTopSet_of_adj hn delta huBelow.2 hvR hadj hvTop
+  · exact Set.disjoint_left.mp (rlc_strictTopSet_disjoint_path delta) hvTop hvPath
 
 lemma rlc_jointBottomSet_exit_mem_paths_and_safe {n : ℤ} (hn : 0 < n)
     (gamma delta : RlcRightDiagonalPath n) {u v : Site 2}
@@ -3521,24 +2612,10 @@ lemma rlc_bottomTraceVertex_safe {n : ℤ} (hn : 0 < n)
     (gamma delta : RlcRightDiagonalPath n) {v : Site 2}
     (hvBottom : v ∈ bottomSide 0 (2 * n) (-n) n) :
     v ∉ rlc_rightUpperUnionSet gamma delta := by
-  intro hvTop
-  rcases hvTop with hvTopGamma | hvTopDelta
-  · by_cases hvGamma : v ∈ rlc_pathVertices gamma.1
-    · exact (Set.disjoint_left.mp
-        (rlc_strictTopSet_disjoint_path gamma)) hvTopGamma hvGamma
-    · have hvBelowGamma : v ∈ rlc_strictBelowSet gamma :=
-        ⟨v, hvBottom, hvGamma, SimpleGraph.Reachable.refl v⟩
-      exact (Set.disjoint_left.mp
-        (rlc_strictTopSet_disjoint_strictBelowSet hn gamma))
-          hvTopGamma hvBelowGamma
-  · by_cases hvDelta : v ∈ rlc_pathVertices delta.1
-    · exact (Set.disjoint_left.mp
-        (rlc_strictTopSet_disjoint_path delta)) hvTopDelta hvDelta
-    · have hvBelowDelta : v ∈ rlc_strictBelowSet delta :=
-        ⟨v, hvBottom, hvDelta, SimpleGraph.Reachable.refl v⟩
-      exact (Set.disjoint_left.mp
-        (rlc_strictTopSet_disjoint_strictBelowSet hn delta))
-          hvTopDelta hvBelowDelta
+  have h (gamma : RlcRightDiagonalPath n) : v ∉ rlc_strictTopSet gamma := fun hv =>
+    Set.disjoint_left.mp (rlc_strictTopSet_disjoint_strictBelowSet hn gamma) hv
+      ⟨v, hvBottom, Set.disjoint_left.mp (rlc_strictTopSet_disjoint_path gamma) hv, .refl v⟩
+  exact fun hvTop => hvTop.elim (h gamma) (h delta)
 
 /-- The path sites adjacent to the joint bottom region (`rlc_jointBottomTraceBoundary`), together
   with the sites of either path on the bottom side of `[0, 2n] × [-n, n]`. -/
@@ -3596,11 +2673,8 @@ lemma rlc_top_mem_commonStrictAboveSet {n : ℤ}
 lemma rlc_leftBottomSide_disjoint_commonStrictAboveSet {n : ℤ}
     (hn : 0 < n) (gamma delta : RlcLeftDiagonalPath n) :
     Disjoint (bottomSide (-2 * n) 0 (-n) n)
-      (rlc_commonStrictAboveSet gamma delta) := by
-  rw [Set.disjoint_left]
-  intro z hzBottom hzCommon
-  exact (Set.disjoint_left.mp
-    (rlc_leftBottomSide_disjoint_strictAboveSet hn gamma)) hzBottom hzCommon.1
+      (rlc_commonStrictAboveSet gamma delta) :=
+  (rlc_leftBottomSide_disjoint_strictAboveSet hn gamma).mono_right Set.inter_subset_left
 
 lemma rlc_commonStrictAboveSet_boundary_paths {n : ℤ}
     (gamma delta : RlcLeftDiagonalPath n) {u v : Site 2}
