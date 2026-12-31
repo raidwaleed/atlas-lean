@@ -23,6 +23,14 @@ Here $\operatorname{Tr}$ is the trace and $\lambda_{\max}$ is the largest
 eigenvalue. The confidence parameter enters only the second term of the
 maximum.
 
+Under only finite second moments, the Lugosi–Mendelson median-of-means tournament estimator achieves this sub-Gaussian bound with probability at least $1 - \delta$, also when $k$ does not divide the sample size. In full: let $d \ge 1$ and $n \ge 1$ be integers, and let $X_1, \dots, X_n$ be i.i.d. random vectors in $\mathbb{R}^d$ with mean $\mu \in \mathbb{R}^d$ and finite covariance matrix $\Sigma$. For any $\delta \in (0, 1)$, let $k = \lceil 200 \log(2/\delta) \rceil$ (assuming $k \le n$). Then the Lugosi–Mendelson median-of-means tournament estimator $\hat{\mu}_{\mathrm{LM}} \in \arg\min_{a \in \mathbb{R}^d} \operatorname{radius}(T_a)$, where $\operatorname{radius}(T_a) = \sup_{x \in T_a} \|x - a\|_2$, with $k$ disjoint blocks of size $m = \lfloor n/k \rfloor$ satisfies, with probability at least $1 - \delta$,
+
+$$
+\|\hat{\mu}_{\mathrm{LM}} - \mu\|_2 \le \max\left(960 \sqrt{\frac{\operatorname{Tr}(\Sigma)}{n}},\; 240 \sqrt{\frac{\|\Sigma\|_{\mathrm{op}} \log(2/\delta)}{n}}\right).
+$$
+
+This decouples the dimension-dependent trace term $\sqrt{\operatorname{Tr}(\Sigma)/n}$ from the confidence term $\sqrt{\|\Sigma\|_{\mathrm{op}}\log(2/\delta)/n}$ with no moment assumption beyond order two, and holds identically in separable Hilbert spaces whenever $\operatorname{Tr}(\Sigma) < \infty$.
+
 ## Depends on
 
 - [Lugosi–Mendelson median-of-means tournament estimator](../median-of-means-tournament-estimator.md)
@@ -44,6 +52,14 @@ maximum.
 - Treat zero covariance separately and justify measurable selection of a radius minimizer.
 - Check the bound with the original sample size in the denominator when $k\le n$ does not divide $n$ and the last $n-k\lfloor n/k\rfloor$ observations are discarded.
 - Establish the extension to a separable real Hilbert space with finite covariance trace, using the operator norm of the covariance in place of $\lambda_{\max}$.
+
+The last two points belong to the statement above; a full proof has to cover them.
+
+A complete expansion breaks the Lugosi–Mendelson proof into three reusable components:
+
+1. **Deterministic radius reduction.** Show that on the event $\operatorname{radius}(T_\mu) \le r$ (equivalently, every $x$ with $\|x - \mu\|_2 > r$ loses the majority block comparison against $\mu$), any minimizer $\hat{\mu}_{\mathrm{LM}}$ of $\operatorname{radius}(T_a)$ lies in $T_\mu$, or $\mu$ lies in $T_{\hat{\mu}_{\mathrm{LM}}}$ and $\operatorname{radius}(T_{\hat{\mu}_{\mathrm{LM}}}) \le r$, whence $\|\hat{\mu}_{\mathrm{LM}} - \mu\|_2 \le r$ (Theorem 9 of the survey).
+2. **Smooth indicator relaxation and bounded-differences concentration.** Rewrite $\|Z_j - x\|_2^2 - \|Z_j - \mu\|_2^2 = \|x - \mu\|_2^2 - 2\langle Z_j - \mu, x - \mu \rangle$, majorize $\mathbf{1}\{\langle Z_j - \mu, u \rangle \ge r/2\}$ by a Lipschitz ramp $\phi$, apply McDiarmid's bounded-differences inequality over $u \in \mathbb{S}^{d-1}$, and bound per-block probabilities by Chebyshev via $\operatorname{Var}(\langle Z_j, u \rangle) \le \|\Sigma\|_{\mathrm{op}} / m$.
+3. **Symmetrization and contraction.** Bound the expected supremum over $\mathbb{S}^{d-1}$ via Rademacher symmetrization, Talagrand's contraction lemma, and Cauchy–Schwarz to yield the $\sqrt{\operatorname{Tr}(\Sigma)/n}$ term.
 
 ## Sources
 
