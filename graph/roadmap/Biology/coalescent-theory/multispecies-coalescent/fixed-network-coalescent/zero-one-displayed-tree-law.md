@@ -41,25 +41,23 @@ This includes networks without reticulations and networks in which some or all e
 
 ## Proof depends on
 
-- [With zero-one inheritance the active graph is a rooted tree](../../../population-structure/admixture-graph-models/admixture-graphs/is-rooted-tree-active-graph.md)
-- [With zero-one inheritance routing is deterministic](../../../population-structure/admixture-graph-models/admixture-graphs/route-prob-of-zero-one.md)
-- [Coalescence along one branch](../branch-step.md)
-- [Tavaré’s formula for block-count transitions](../../ancestral-lineage-counting-and-tavar-s-formula/exp-block-counting-generator-apply.md)
-- [Chapman–Kolmogorov equation for the transition semigroup](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-add.md)
-- [Transition function at time zero is the identity](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-zero.md)
-- [Random joining](../../ranked-labeled-histories-of-coalescent-trees/random-joining.md)
-- [Tavaré’s probabilities sum to one](../sum-tavare-prob.md)
-- [Law of the lineages leaving a species-tree branch](../exit-law.md)
-- [The multispecies coalescent as a constructed process](../msc-realization-gene-tree-probability-equals-the.md)
-- [Root branch length does not affect gene-tree probabilities](../gene-tree-prob-node-length.md)
+- [With zero-one inheritance the active graph is a rooted tree](../../../population-structure/admixture-graph-models/admixture-graphs/is-rooted-tree-active-graph.md), for the active graph as a rooted tree on which all lineages travel.
+- [With zero-one inheritance routing is deterministic](../../../population-structure/admixture-graph-models/admixture-graphs/route-prob-of-zero-one.md), for routing weight $1$ along the active parent and $0$ otherwise, so that only histories on the active tree contribute.
+- [Coalescence along one branch](../branch-step.md), for the law of the survivors and merger clusters on one branch: Tavaré's count of survivors and the first mergers of a random-joining history.
+- [Lineages after the first coalescence events of a ranked history](../merge-along.md) and [Clusters formed along a ranked history](../clades-along.md), for composing the survivor lists of two consecutive merger sequences and taking the union of their cluster sets.
+- [Tavaré’s formula for block-count transitions](../../ancestral-lineage-counting-and-tavar-s-formula/exp-block-counting-generator-apply.md), for $q_{mj}(t)=(e^{tG_n})_{mj}$, so that Tavaré's probabilities are entries of a transition semigroup.
+- [Chapman–Kolmogorov equation for the transition semigroup](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-add.md), for $\sum_{j_1}q_{mj_1}(s)q_{j_1j}(t)=q_{mj}(s+t)$ when two branches are joined into one.
+- [Transition function at time zero is the identity](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-zero.md), for a branch of length $0$, which passes its input through unchanged.
+- [Random joining](../../ranked-labeled-histories-of-coalescent-trees/random-joining.md), for its product form: conditionally on the number of current lineages and on the prefix of mergers already made, the remaining pair choices are uniform on the current list, so they form a random-joining history of the surviving lineages; and a permutation of the positions maps uniform pair choices to uniform pair choices, so it preserves the law of the cluster set, though not the ordered lists.
+- [Tavaré’s probabilities sum to one](../sum-tavare-prob.md), for the total mass $1$ of each branch step, so that a pendant edge with one lineage contributes the factor $1$.
+- [Law of the lineages leaving a species-tree branch](../exit-law.md), for the recursive exit law on $T_N$, matched branch by branch with the network weight on the reduced tree.
+- [The multispecies coalescent as a constructed process](../msc-realization-gene-tree-probability-equals-the.md), for the right-hand side as the law of the cluster set of independent coalescents on the branches of $T_N$.
+- [Root branch length does not affect gene-tree probabilities](../gene-tree-prob-node-length.md), only for setting the unused root length to zero. The absorption of the path above the new root into the root population uses the conditional suffix law and Tavaré's normalization: given the exit count $j$ and a fixed prefix, only the suffix is freshly random; averaging over the prefix, the full history given $j$ alone is a random-joining history of the entering lineages, and averaging over $j$ keeps it so (plain text).
+- The network weight under Depends on: given their inputs, the branch steps on different edges are independent, and an edge that receives no lineage makes no draw and contributes the factor $1$ (plain text, from the definition of the network weight).
 
 ## Expansion
 
-1. Show that replacing each path $P_a$ by one branch of length $\ell_a$ preserves the joint
-   law of the surviving lineages and all merger clusters, not just the number of survivors.
-   Include branches of length zero.
-2. Establish the equality for each topology after pruning and suppression, including the case
-   of a path above the new root.
+- Formalize the statement.
 
 ## Sources
 
