@@ -7,8 +7,14 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.ModelTheory.AlgebraCongruence
+
+/-!
+# Simple algebras
+
+An algebra of a finite type is simple when it has at least two elements and its only
+congruences are the identity relation and the full relation.
+-/
 
 @[expose] public section
 
@@ -24,10 +30,13 @@ $\{(a, a) : a \in A\}$ or the full relation $A \times A$.
 
 Sources: S. Burris and H. P. Sankappanavar, *A Course in Universal Algebra* (1981),
 Millennium Edition (2012 update), Chapter II, §8, Definition 8.8, p. 59. -/
-def_wanted IsSimpleAlgebra (L : Language.{u, v}) (A : Type w)
+def IsSimpleAlgebra (L : Language.{u, v}) (A : Type w)
     [L.Structure A] [L.IsFiniteTypeAlgebra A] :
     {p : Prop // p ↔ Nontrivial A ∧
       ∀ r : A → A → Prop, IsAlgebraCongruence L A r →
-        r = (fun a b => a = b) ∨ r = (fun _ _ => True)}
+        r = (fun a b => a = b) ∨ r = (fun _ _ => True)} :=
+  ⟨Nontrivial A ∧
+      ∀ r : A → A → Prop, IsAlgebraCongruence L A r →
+        r = (fun a b => a = b) ∨ r = (fun _ _ => True), Iff.rfl⟩
 
 end WantedExt.Algebra.SimpleAlgebrasWanted
