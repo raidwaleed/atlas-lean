@@ -178,26 +178,18 @@ private theorem d_middle (q : ℤ) :
 private theorem d_last (q : ℤ) :
     K.d q (q + 1) ≫ lastComponent K (q + 1) = 0 := by
   have h : K.d q (q + 1) ≫ boundaryπ K (q + 1) = 0 := by
-    apply (cancel_mono (kernel.ι (K.homologyπ ((q + 1) + 1)))).1
-    simp only [Category.assoc, boundaryπ, kernel.lift_ι, HomologicalComplex.d_toCycles, zero_comp]
+    apply zero_of_comp_mono (boundaryι K (q + 1 + 1))
+    rw [Category.assoc, boundaryπ_ι, HomologicalComplex.d_comp_d]
   rw [lastComponent, ← Category.assoc, h, zero_comp]
 
 private theorem component_comm (q : ℤ) :
     component K q ≫ (target K).d q (q + 1) = K.d q (q + 1) ≫ component K (q + 1) := by
-  have h : component K q ≫ step K q = lastComponent K q ≫ biprod.inl := by
-    rw [step, ← Category.assoc, component_last]
-  have hcomponents : lastComponent K q ≫ biprod.inl =
-      K.d q (q + 1) ≫ component K (q + 1) := by
-    apply biprod.hom_ext
-    · simpa only [Category.assoc, biprod.inl_fst, Category.comp_id, component_first] using
-        (d_first K q).symm
-    · apply biprod.hom_ext
-      · simpa only [Category.assoc, biprod.inl_snd_assoc, zero_comp, comp_zero, component,
-          biprod.lift_snd_assoc, biprod.lift_fst] using (d_middle K q).symm
-      · simpa only [Category.assoc, biprod.inl_snd_assoc, zero_comp, comp_zero, component,
-          biprod.lift_snd_assoc, biprod.lift_snd] using (d_last K q).symm
-  exact (congrArg (fun d : term K q ⟶ term K (q + 1) => component K q ≫ d)
-    (target_d_succ K q)).trans (h.trans hcomponents)
+  rw [target_d_succ]
+  change component K q ≫ step K q = K.d q (q + 1) ≫ component K (q + 1)
+  rw [step, ← Category.assoc, component_last]
+  apply biprod.hom_ext
+  · simp [component_first, d_first]
+  · apply biprod.hom_ext <;> simp [component, d_middle, d_last]
 
 /-- The cochain map obtained by the two injective extensions and the boundary projection. -/
 @[no_expose]
@@ -207,32 +199,25 @@ def embedding : K ⟶ target K :=
 private theorem mono_component (q : ℤ) : Mono (component K q) := by
   apply Preadditive.mono_of_cancel_zero
   intro X f hf
-  have hlast : f ≫ lastComponent K q = 0 := by
-    simpa only [Category.assoc, component_last, zero_comp] using
-      congrArg (fun g : X ⟶ term K q => g ≫ lastProjection K q) hf
+  have hproj {Y : C} (p : term K q ⟶ Y) : f ≫ component K q ≫ p = 0 := by
+    rw [← Category.assoc, hf, zero_comp]
   have hp : f ≫ boundaryπ K q = 0 := by
-    apply (cancel_mono (Injective.ι (boundary K (q + 1)))).1
-    simpa only [Category.assoc, zero_comp, lastComponent] using hlast
+    apply zero_of_comp_mono (Injective.ι (boundary K (q + 1)))
+    simpa only [Category.assoc, component_last, lastComponent] using hproj (lastProjection K q)
   have hd : f ≫ K.d q (q + 1) = 0 := by
-    rw [← boundaryπ_ι K q, ← Category.assoc, hp, zero_comp]
+    rw [← boundaryπ_ι K q, reassoc_of% hp, zero_comp]
   let z := K.liftCycles f (q + 1) (CochainComplex.next ℤ q) hd
   have hz : z ≫ K.iCycles q = f :=
     K.liftCycles_i f (q + 1) (CochainComplex.next ℤ q) hd
-  have hmid : f ≫ middleComponent K q = 0 := by
-    simpa only [Category.assoc, component_middle, zero_comp] using
-      congrArg (fun g : X ⟶ term K q => g ≫ middleProjection K q) hf
   have hzπ : z ≫ K.homologyπ q = 0 := by
-    apply (cancel_mono (Injective.ι (K.homology q))).1
-    rw [zero_comp, Category.assoc, ← middle_extension, ← Category.assoc, hz, hmid]
+    apply zero_of_comp_mono (Injective.ι (K.homology q))
+    rw [Category.assoc, ← middle_extension, reassoc_of% hz, ← component_middle, hproj]
   let b := kernel.lift (K.homologyπ q) z hzπ
   have hb : b ≫ boundaryι K q = f := by
     simpa only [b, boundaryι, kernel.lift_ι_assoc] using hz
-  have hfirst : f ≫ firstComponent K q = 0 := by
-    simpa only [Category.assoc, component_first, zero_comp] using
-      congrArg (fun g : X ⟶ term K q => g ≫ biprod.fst) hf
   have hb0 : b = 0 := by
-    apply (cancel_mono (Injective.ι (boundary K q))).1
-    rw [zero_comp, ← first_extension, ← Category.assoc, hb, hfirst]
+    apply zero_of_comp_mono (Injective.ι (boundary K q))
+    rw [← first_extension, reassoc_of% hb, ← component_first, hproj]
   simpa only [hb0, zero_comp] using hb.symm
 
 instance (q : ℤ) : Mono ((embedding K).f q) :=
@@ -250,21 +235,15 @@ private theorem target_d_middleProjection (p q : ℤ) :
   by_cases h : (ComplexShape.up ℤ).Rel p q
   · change p + 1 = q at h
     subst q
-    have hstep : step K p ≫ middleProjection K (p + 1) = 0 := by
-      simp only [step, middleProjection, Category.assoc, biprod.inl_snd_assoc,
-        comp_zero, zero_comp]
-    exact (congrArg (fun d : term K p ⟶ term K (p + 1) =>
-      d ≫ middleProjection K (p + 1)) (target_d_succ K p)).trans hstep
-  · exact (congrArg (fun d : term K p ⟶ term K q => d ≫ middleProjection K q)
-      ((target K).shape p q h)).trans zero_comp
+    rw [target_d_succ]
+    change step K p ≫ middleProjection K (p + 1) = 0
+    simp [step, middleProjection]
+  · erw [(target K).shape p q h, zero_comp]
 
 private theorem target_toCycles_middleProjection (q : ℤ) :
-    ((target K).sc q).toCycles ≫ ((target K).iCycles q ≫ middleProjection K q) = 0 := by
-  let S : ShortComplex C := (target K).sc q
-  let projection : S.X₂ ⟶ homologyTarget K q := middleProjection K q
-  have hf : S.f ≫ projection = 0 :=
-    target_d_middleProjection K ((ComplexShape.up ℤ).prev q) q
-  exact (ShortComplex.toCycles_i_assoc S projection).trans hf
+    ((target K).sc q).toCycles ≫ ((target K).iCycles q ≫ middleProjection K q) = 0 :=
+  (ShortComplex.toCycles_i_assoc ((target K).sc q) (middleProjection K q)).trans
+    (target_d_middleProjection K ((ComplexShape.up ℤ).prev q) q)
 
 /-- Projection onto the middle summand descends to the target's native homology. -/
 def homologyReadout (q : ℤ) : (target K).homology q ⟶ homologyTarget K q :=
@@ -283,24 +262,10 @@ theorem homologyMap_embedding_readout (q : ℤ) :
     HomologicalComplex.homologyMap (embedding K) q ≫ homologyReadout K q =
       Injective.ι (K.homology q) := by
   apply (cancel_epi (K.homologyπ q)).1
-  let projection : (target K).X q ⟶ homologyTarget K q := middleProjection K q
-  have hπ : (target K).homologyπ q ≫ homologyReadout K q =
-      (target K).iCycles q ≫ projection := homologyπ_readout K q
-  have hcomponent : (embedding K).f q ≫ projection = middleComponent K q :=
-    component_middle K q
-  calc
-    K.homologyπ q ≫ HomologicalComplex.homologyMap (embedding K) q ≫ homologyReadout K q =
-        HomologicalComplex.cyclesMap (embedding K) q ≫
-          (target K).homologyπ q ≫ homologyReadout K q :=
-      HomologicalComplex.homologyπ_naturality_assoc (embedding K) q (homologyReadout K q)
-    _ = HomologicalComplex.cyclesMap (embedding K) q ≫ (target K).iCycles q ≫ projection :=
-      congrArg (fun f : (target K).cycles q ⟶ homologyTarget K q =>
-        HomologicalComplex.cyclesMap (embedding K) q ≫ f) hπ
-    _ = K.iCycles q ≫ (embedding K).f q ≫ projection :=
-      HomologicalComplex.cyclesMap_i_assoc (embedding K) q projection
-    _ = K.iCycles q ≫ middleComponent K q :=
-      congrArg (fun f : K.X q ⟶ homologyTarget K q => K.iCycles q ≫ f) hcomponent
-    _ = K.homologyπ q ≫ Injective.ι (K.homology q) := middle_extension K q
+  erw [HomologicalComplex.homologyπ_naturality_assoc, homologyπ_readout,
+    HomologicalComplex.cyclesMap_i_assoc]
+  change K.iCycles q ≫ component K q ≫ middleProjection K q = _
+  rw [component_middle, middle_extension]
 
 /-- The embedding induces a monomorphism on the actual homology objects. -/
 theorem homologyMap_embedding_mono (q : ℤ) :
