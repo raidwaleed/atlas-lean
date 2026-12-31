@@ -11,12 +11,8 @@ module
 public import CSLibExt.Complexity.NPComplete.GridGraphHamiltonianCircuitDefs
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 import CSLibExt.Complexity.NPComplete.GeometricTravelingSalesmanDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Range
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.HamiltonianCycle
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.List.FinRange
@@ -25,9 +21,11 @@ import Mathlib.Data.List.Perm.Subperm
 /-!
 # Hamiltonian circuits in grid graphs of maximum degree three belong to NP
 
-A witness reorders the input frames into a tour, so it needs no more bits than the input.
-The verifier compares integer points, not their possibly nonunique encodings. A point violates
-the degree bound exactly when all four unit displacements occur among its neighbours.
+For a yes-instance, reordering the decoded points into a tour gives an accepted witness
+whose encoding has the same length as the canonical encoding of the instance.
+The verifier compares integer points, not their possibly nonunique encodings. For pairwise
+distinct input points, a vertex has degree greater than three exactly when all four unit
+displacements occur among its neighbours.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitGridGraphsMaxDegreeThree
@@ -56,14 +54,12 @@ noncomputable def hamiltonianCircuitGridGraphsMaxDegreeThreeDec :
 
 end
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyFromRaw polyConst)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 open HamiltonianCycleUndirected (Graph)
 open GeometricTravelingSalesman (point toInt)
 
-private abbrev Bits := List Bool
+private abbrev Code := (ℕ × ℕ) × (ℕ × ℕ)
 private abbrev Pt := ℤ × ℤ
 private abbrev Inst := GridGraphHamiltonianCircuitInstance
 
@@ -211,186 +207,76 @@ private theorem tour_iff {i : Inst} (hn : 3 ≤ i.length) :
       · simpa only [List.length_append, List.length_singleton, Nat.add_sub_cancel,
           hl.length_eq, List.length_finRange] using hn
 
-/-! ### Checking the four directions and the cyclic order on raw frames -/
+/-! ### Checking the four directions and the cyclic order on decoded points -/
 
-private def rawCoord (s : Bits) : ℤ := toInt (decodeNat (firstFrame s), decodeNat (afterFrame s))
-
-private def rawPt (s : Bits) : Pt := (rawCoord (firstFrame s), rawCoord (afterFrame s))
-
-private theorem map_rawPt {bs : List Bits} {i : Inst} (hm : bs.mapM bitDecode = some i) :
-    bs.map rawPt = i.map point := by
-  have coord {s : Bits} {a : ℕ × ℕ} (h : bitDecode s = some a) : rawCoord s = toInt a := by
-    obtain ⟨hl, hr⟩ := decode_pair_fields h
-    exact congrArg toInt (Prod.ext (Option.some.inj hl) (Option.some.inj hr))
-  rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-  apply (List.mapM_eq_some_iff_forall₂.mp hm).imp
-  intro b a h
-  obtain ⟨hx, hy⟩ := decode_pair_fields h
-  exact Prod.ext (coord hx) (coord hy)
+private def displaced (d : Pt) (a b : Code) : Bool := decide (point a - point b = d)
 
 -- Cross-add the two parts of each coordinate and the fixed displacement. This also works
 -- when the positive and negative parts are both nonzero.
-private theorem polyCoordDiff (z : ℤ) {f g : Bits → Bits} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime fun s => decide (rawCoord (f s) - rawCoord (g s) = z) := by
-  have a := polyEncodeAdd (hf.comp polyFirstFrame) (hg.comp polyAfterFrame)
-  have b := polyEncodeAdd (hf.comp polyAfterFrame) (hg.comp polyFirstFrame)
-  convert polyNatEq (polyEncodeAdd a (polyConst (encodeNat (-z).toNat)))
-    (polyEncodeAdd b (polyConst (encodeNat z.toNat))) using 2 with s
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, decide_eq_true_iff]
-  simp only [decode_encodeNat, rawCoord, toInt, Function.comp_apply]
-  omega
+private theorem polyPointDiff {α : Type} [BitstringEncoding α] (d : Pt) {f g : α → Code}
+    (hf : PolyRaw f) (hg : PolyRaw g) : PolyRaw (fun x => displaced d (f x) (g x)) := by
+  have coord (u v : ℕ × ℕ) (z : ℤ) :
+      toInt u - toInt v = z ↔ u.1 + v.2 + (-z).toNat = u.2 + v.1 + z.toNat := by
+    unfold toInt
+    omega
+  simp only [displaced, point, Prod.ext_iff, Prod.fst_sub, Prod.snd_sub, coord]
+  fun_prop
 
-private theorem polyPointDiff (d : Pt) {f g : Bits → Bits} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime fun s => decide (rawPt (f s) - rawPt (g s) = d) := by
-  convert combine Bool.and
-    (polyCoordDiff d.1 (hf.comp polyFirstFrame) (hg.comp polyFirstFrame))
-    (polyCoordDiff d.2 (hf.comp polyAfterFrame) (hg.comp polyAfterFrame)) using 2 with s
-  simp [rawPt, Prod.ext_iff]
+attribute [local fun_prop] polyPointDiff PolyRaw.zip
 
-private def displaced (d : Pt) (a b : Bits) : Bool := decide (rawPt a - rawPt b = d)
+private def distinct (i : Inst) : Bool := decide (i.map point).Nodup
 
--- Check each suffix for a second occurrence of its head. Beyond the last frame the suffix
--- is empty, so using the input bit length as an upper bound adds no constraints.
-private def repeats (x : Bits) : Bool := anyF (displaced 0) (firstFrame x) (afterFrame x)
-
-private def distinct (x : Bits) : Bool :=
-  (List.range x.length).all fun k => !repeats (afterFrame^[k] x)
-
-private theorem polyDistinct : IsPolyTime distinct := by
-  have hid : IsPolyTime (fun x : Bits => x) := KeyTheorems.PHCollapse.polyDecode
-    KeyTheorems.PHCollapse.polyEncode
-  have hs := polyCountIterate polyAfterFrame length_afterFrame_le
-    (PolyCount.length polyFirstFrame) polyAfterFrame
-  have hr : IsPolyTime repeats := polyAnyF (P := displaced 0)
-    (polyPointDiff 0 polyFirstFrame polyAfterFrame) polyFirstFrame polyAfterFrame
-  have ht := Cslib.Complexity.PolynomialEncoding.polyFlatMapRange
-    (f := fun x k => if repeats (afterFrame^[k] x) then [true] else []) (PolyCount.length hid)
-    (polyIte (hs.comp hr) (polyConst [true]) (polyConst []))
-  convert ht.comp polyIsEmpty using 1
-  funext x
+private theorem polyDistinct : PolyRaw distinct := by
+  refine (PolyRaw.listPairwise (h := fun i : Inst => i) (R := fun _ a b => !displaced 0 a b)
+    PolyRaw.id (by fun_prop)).congr fun i => ?_
   rw [Bool.eq_iff_iff]
-  simp [distinct, List.isEmpty_iff, Function.comp_apply]
+  simp [distinct, List.Nodup, List.pairwise_map, displaced, sub_eq_zero]
 
-private theorem distinct_decode {x : Bits} {i : Inst} (hx : bitDecode x = some i) :
-    distinct x = true ↔ (i.map point).Nodup := by
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hx
-  have scan (n : ℕ) (l : List Bits) (h : l.length ≤ n) :
-      ((List.range n).all fun k => !repeats (afterFrame^[k] (l.map delimit).flatten)) = true ↔
-        (l.map rawPt).Nodup := by
-    induction n generalizing l with
-    | zero => simp [List.eq_nil_of_length_eq_zero (Nat.eq_zero_of_le_zero h)]
-    | succ n ih =>
-      rw [List.range_succ_eq_map]
-      simp only [List.all_cons, Function.iterate_zero_apply, List.all_map, Function.comp_def,
-        Function.iterate_succ_apply, Bool.and_eq_true, Bool.not_eq_true']
-      cases l with
-      | nil =>
-        have e : repeats [] = false := rfl
-        simpa only [List.map_nil, List.flatten_nil, afterFrame_nil, e, true_and] using
-          ih [] (by simp)
-      | cons b l =>
-        simp only [List.map_cons, List.flatten_cons, afterFrame_delimit, ih l (by simpa using h),
-          List.nodup_cons]
-        apply and_congr_left'
-        rw [repeats, firstFrame_delimit, afterFrame_delimit, anyF, undelimitBlocks_flatten_delimit]
-        simp only [List.any_eq_false, displaced, decide_eq_true_iff, sub_eq_zero,
-          List.mem_map, not_exists, not_and]
-        exact forall_congr' fun _ => imp_congr_right fun _ => ne_comm
-  rw [← map_rawPt hm, distinct]
-  simpa only [blocks_decode_sound hb] using scan x.length bs (blocks_length_le hb)
+private def around (w : Inst) : Bool :=
+  !w.isEmpty && (w.zip (w.drop 1 ++ w.take 1)).all fun p => dirs.any fun d => displaced d p.1 p.2
 
-private def lowDegree (x a : Bits) : Bool := !(dirs.all fun d => anyF (displaced d) a x)
-
-private def neighbours (_ a b : Bits) : Bool := dirs.any fun d => displaced d a b
-
-private def around (w : Bits) : Bool :=
-  all2 neighbours [] w (afterFrame w ++ delimit (firstFrame w))
-
-private def verify (q : Bits × Bits) : Bool :=
-  let x := q.1
+private def verify (q : Inst × Inst) : Bool :=
+  let i := q.1
   let w := q.2
-  (bitDecode (α := Inst) x).isSome && (bitDecode (α := Inst) w).isSome &&
-    frameLt (bitEncode 2) x && distinct x && allF lowDegree x x &&
-    all2 (fun _ _ _ => true) [] x w && allF (fun c a => anyF (displaced 0) a c) w x && around w
+  decide (2 < i.length) && distinct i &&
+    i.all (fun a => !(dirs.all fun d => i.any (displaced d a))) &&
+    decide (i.length = w.length) && i.all (fun a => w.any (displaced 0 a)) && around w
 
-private theorem polyVerify : IsPolyTime verify := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := f.comp hu
-  have hw := g.comp hu
-  have hp := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hi := polyDecodable_list (polyDecodable_prod hp hp)
-  have hd (d : Pt) : IsPolyTime fun s => displaced d (firstFrame s) (afterFrame s) :=
-    polyPointDiff d f g
-  have hdeg : IsPolyTime fun s => lowDegree (firstFrame s) (afterFrame s) := by
-    have h (d : Pt) := polyAnyF (hd d) g f
-    simp only [lowDegree, dirs, List.all_cons, List.all_nil, Bool.and_true]
-    exact polyNotB (combine Bool.and (h _) (combine Bool.and (h _)
-      (combine Bool.and (h _) (h _))))
-  have he : IsPolyTime fun s => neighbours (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) := by
-    have h (d : Pt) := polyPointDiff d (g.comp f) (g.comp g)
-    simp only [neighbours, dirs, List.any_cons, List.any_nil, Bool.or_false]
-    exact combine Bool.or (h _) (combine Bool.or (h _) (combine Bool.or (h _) (h _)))
-  have h₁ := combine Bool.and (combine Bool.and (hi _ hx) (hi _ hw))
-    (polyFrameLt (polyConst (bitEncode 2)) hx)
-  have h₂ := combine Bool.and (combine Bool.and h₁ (hx.comp polyDistinct)) (polyAllF hdeg hx hx)
-  have h₃ := polyAll2 (P := fun _ _ _ => true) ((polyConst []).comp polyIsEmpty)
-    (polyConst []) hx hw
-  have h₄ := polyAllF (P := fun c a => anyF (displaced 0) a c) (polyAnyF (hd 0) g f) hw hx
-  have h₅ := polyAll2 he (polyConst []) hw (polyAppend (hw.comp g) ((hw.comp f).comp polyDelimit))
-  apply polyFromRaw (combine Bool.and (combine Bool.and (combine Bool.and h₂ h₃) h₄) h₅)
-  rintro ⟨x, w⟩
-  simp only [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl,
-    Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode, verify, around]
+attribute [local fun_prop] polyDistinct
 
-/-! ### Decoding and correctness -/
+private theorem polyVerify : PolyRaw verify := by
+  unfold verify
+  simp only [around, dirs, List.all_cons, List.all_nil, Bool.and_true, List.any_cons, List.any_nil,
+    Bool.or_false]
+  fun_prop
 
-private theorem around_iff {w : Bits} {ws : List Bits} (hw : undelimitBlocks w = some ws) :
-    around w = true ↔ Tour (ws.map rawPt) := by
-  rw [blocks_decode_sound hw]
-  cases ws with
+private theorem around_iff (w : Inst) : around w = true ↔ Tour (w.map point) := by
+  cases w with
   | nil => exact iff_of_false (by decide) id
   | cons a l =>
-    have rot : afterFrame ((a :: l).map delimit).flatten ++
-        delimit (firstFrame ((a :: l).map delimit).flatten) = ((l ++ [a]).map delimit).flatten := by
-      simp
-    rw [around, rot, all2_frames]
-    change _ ↔ ((rawPt a :: l.map rawPt) ++ [rawPt a]).IsChain Near
+    change ((a :: l).zip (l ++ [a])).all (fun p => dirs.any fun d => displaced d p.1 p.2) =
+      true ↔ ((point a :: l.map point) ++ [point a]).IsChain Near
     rw [List.isChain_cons_append_singleton_iff_forall₂]
-    change _ ↔ List.Forall₂ Near ((a :: l).map rawPt) (l.map rawPt ++ [rawPt a])
+    change _ ↔ List.Forall₂ Near ((a :: l).map point) (l.map point ++ [point a])
     rw [← List.map_singleton, ← List.map_append, List.forall₂_map_left_iff,
-      List.forall₂_map_right_iff, List.forall₂_iff_zip, Bool.and_eq_true, decide_eq_true_iff,
-      List.all_eq_true]
-    apply and_congr_right'
-    simp [Prod.forall, neighbours, displaced, Near]
+      List.forall₂_map_right_iff, List.forall₂_iff_zip]
+    simp [Prod.forall, displaced, Near]
 
-private theorem verify_iff {x w : Bits} {i : Inst} (hx : bitDecode x = some i)
-    {ws : List Bits} (hw : undelimitBlocks w = some ws) (hd : (bitDecode (α := Inst) w).isSome) :
-    verify (x, w) = true ↔ 3 ≤ i.length ∧ WellFormed i ∧
-      (ws.map rawPt).Perm (i.map point) ∧ Tour (ws.map rawPt) := by
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hx
-  have hp := map_rawPt hm
-  have hdeg : allF lowDegree x x = true ↔ Subcubic (i.map point) := by
-    rw [← hp]
-    simp [allF, hb, lowDegree, anyF, displaced, Subcubic, List.mem_map]
-  have hcov : allF (fun c a => anyF (displaced 0) a c) w x = true ↔
-      i.map point ⊆ ws.map rawPt := by
-    rw [← hp]
-    have h (a b : Bits) : displaced 0 a b = true ↔ rawPt b = rawPt a := by
+private theorem verify_iff (i w : Inst) :
+    verify (i, w) = true ↔ 3 ≤ i.length ∧ WellFormed i ∧
+      (w.map point).Perm (i.map point) ∧ Tour (w.map point) := by
+  have hdeg : i.all (fun a => !(dirs.all fun d => i.any (displaced d a))) = true ↔
+      Subcubic (i.map point) := by
+    simp [displaced, Subcubic, List.mem_map, -Prod.forall, -Prod.exists]
+  have hcov : i.all (fun a => w.any (displaced 0 a)) = true ↔ i.map point ⊆ w.map point := by
+    have h (a b : Code) : displaced 0 a b = true ↔ point b = point a := by
       rw [displaced, decide_eq_true_iff, sub_eq_zero, eq_comm]
-    simp [allF, hb, anyF, hw, h, List.subset_def, List.mem_map]
-  have heq : all2 (fun _ _ _ => true) [] x w = true ↔
-      (i.map point).length = (ws.map rawPt).length := by
-    rw [← hp]
-    simp [all2, hb, hw]
-  have hn : frameLt (bitEncode 2) x = true ↔ 3 ≤ i.length := by
-    rw [frameLt_decode hx, decide_eq_true_iff]
-    rfl
-  simp only [verify, hx, hd, Option.isSome_some, Bool.and_eq_true, true_and, hn,
-    distinct_decode hx, hdeg, heq, hcov, around_iff hw, wellFormed_iff, and_assoc]
+    rw [List.subset_def, List.forall_mem_map]
+    simp only [List.all_eq_true, List.any_eq_true, h, List.mem_map]
+  simp only [verify, distinct, Bool.and_eq_true, decide_eq_true_iff, hdeg, hcov, around_iff,
+    wellFormed_iff, and_assoc]
   refine and_congr_right' (and_congr_right fun hnd => and_congr_right' ?_)
+  rw [← List.length_map (f := point) (as := i), ← List.length_map (f := point) (as := w)]
   exact ⟨fun ⟨hl, hc, ht⟩ => ⟨((hnd.subperm hc).perm_of_length_le hl.ge).symm, ht⟩,
     fun ⟨hp, ht⟩ => ⟨hp.symm.length_eq, hp.symm.subset, ht⟩⟩
 
@@ -398,35 +284,24 @@ private theorem verify_iff {x w : Bits} {i : Inst} (hx : bitDecode x = some i)
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem hamiltonianCircuitGridGraphsMaxDegreeThree_mem_NP :
     hamiltonianCircuitGridGraphsMaxDegreeThreeDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.X, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := Inst) x with
-  | none => simp [hamiltonianCircuitGridGraphsMaxDegreeThreeDec, hx, verify]
-  | some i =>
-    simp only [hamiltonianCircuitGridGraphsMaxDegreeThreeDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hi, hn, hG⟩
-      obtain ⟨ps, hp, ht⟩ := (tour_iff (i := i) hn).mp hG
-      obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hx
-      rw [← map_rawPt hm] at hp
-      obtain ⟨ws, rfl, hws⟩ := lift_perm hp
-      let w := (ws.map delimit).flatten
-      have hw : undelimitBlocks w = some ws := undelimitBlocks_flatten_delimit ws
-      have hd : (bitDecode (α := Inst) w).isSome := by
-        have h : (bitDecode (α := Inst) x).isSome := by simp [hx]
-        rw [decode_list_isSome, allF, hb] at h
-        rw [decode_list_isSome, allF, hw]
-        exact hws.all_eq.trans h
-      refine ⟨w, ?_, (verify_iff hx hw hd).mpr ⟨hn, hi, ?_, ht⟩⟩
-      · rw [Polynomial.eval_X, blocks_decode_sound hb]
-        exact (hws.map delimit).flatten.length_eq.le
-      · rw [← map_rawPt hm]
-        exact hws.map rawPt
-    · rintro ⟨w, -, hv⟩
-      cases hj : bitDecode (α := Inst) w with
-      | none => simp [verify, hj] at hv
-      | some j =>
-        obtain ⟨ws, hw, -⟩ := Option.bind_eq_some_iff.mp hj
-        obtain ⟨hn, hi, hp, ht⟩ := (verify_iff hx hw (by simp [hj])).mp hv
-        exact ⟨hi, hn, (tour_iff hn).mpr ⟨_, hp, ht⟩⟩
+  have hc := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have hd := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  have hcan : PolyCanonical Inst := polyCanonical_list (polyCanonical_prod hc hc)
+  have hdec : PolyDecodable Inst := polyDecodable_list (polyDecodable_prod hd hd)
+  refine mem_NP_of_polyRaw hcan hdec hcan hdec (P := fun i => WellFormed i ∧
+    HamiltonianCycleUndirected.HamiltonianCycleUndirectedFeasible (toHamiltonianInstance i))
+    ?_ polyVerify ?_ Polynomial.X ?_
+  · intro x
+    cases hx : bitDecode (α := Inst) x <;>
+      simp [hamiltonianCircuitGridGraphsMaxDegreeThreeDec, hx]
+  · intro i w hv
+    obtain ⟨hn, hi, hp, ht⟩ := (verify_iff i w).mp hv
+    exact ⟨hi, hn, (tour_iff hn).mpr ⟨_, hp, ht⟩⟩
+  · rintro i ⟨hi, hn, hG⟩
+    obtain ⟨ps, hp, ht⟩ := (tour_iff (i := i) hn).mp hG
+    obtain ⟨w, rfl, hw⟩ := lift_perm hp
+    refine ⟨w, (verify_iff i w).mpr ⟨hn, hi, hp, ht⟩, ?_⟩
+    rw [Polynomial.eval_X]
+    exact ((hw.map bitEncode).map delimit).flatten.length_eq.le
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitGridGraphsMaxDegreeThree
