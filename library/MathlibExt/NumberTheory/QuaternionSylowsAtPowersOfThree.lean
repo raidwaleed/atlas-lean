@@ -136,11 +136,7 @@ private lemma qnormal : qrep.range.Normal := by
       (a 0 0) (a 0 1) (a 1 0) (a 1 1) ((det_fin_two _).symm.trans a.property) g
   use h; apply (eq_mul_inv_iff_mul_eq).mpr; apply Subtype.ext;
   change qm h * a.val = a.val * qm g
-  have E : a.val = !![a 0 0, a 0 1; a 1 0, a 1 1] := by
-    ext i j;
-    fin_cases i <;> fin_cases j <;> rfl
-  conv_lhs => rhs; rw [E]
-  conv_rhs => lhs; rw [E]
+  rw [Matrix.eta_fin_two a.val]
   exact H
 
 private lemma conjSyl {G : Type*} [Group G] (g : G) (P : Sylow 2 G) :
@@ -158,12 +154,9 @@ private lemma normalImage {G H : Type*} [Group G] [Group H] [Finite G] (f : G �
     exact (mem_normalizer_iff.mp N (f x)).mp (H₁ h)
   obtain ⟨z, Z⟩ := exists_smul_eq S ((y • P).subtype H₂) (P.subtype H₁)
   have zz : (z.val * y) • P = P := by
-    apply Sylow.ext; rw [mul_smul, conjSyl];
-    have E := congrArg (fun t : Sylow 2 S ↦ t.toSubgroup.map S.subtype) Z
-    rw [conjSyl, Sylow.coe_subtype, Sylow.coe_subtype, Subgroup.map_map] at E
-    have M (a : Subgroup G) (h : a ≤ S) : (a.subgroupOf S).map S.subtype = a := by
-      rw [subgroupOf_map_subtype, inf_eq_left.mpr h]
-    rw [M _ H₁] at E; rw [← M _ H₂, Subgroup.map_map]; exact E
+    rw [Sylow.smul_subtype] at Z
+    rw [mul_smul]
+    exact Sylow.subtype_injective Z
   obtain ⟨x, X, E⟩ := (show f z.val ∈ P.map f from z.property)
   refine
     ⟨x⁻¹ * (z.val * y), (normalizer _).mul_mem ((normalizer _).inv_mem (le_normalizer X)) ?_,
@@ -207,11 +200,7 @@ private lemma qNormalGL : glQ.Normal := by
     exact (Matrix.isUnit_iff_isUnit_det _ |>.mp a.isUnit).ne_zero
   obtain ⟨h, H⟩ := qt _ _ _ _ det g; refine ⟨qrep h, ⟨h, rfl⟩, ?_⟩;
   apply eq_mul_inv_iff_mul_eq.mpr; apply Units.ext; change qm h * a.val = a.val * qm g
-  have E : a.val = !![a.val 0 0, a.val 0 1; a.val 1 0, a.val 1 1] := by
-    ext i j;
-    fin_cases i <;> fin_cases j <;> rfl
-  conv_lhs => rhs; rw [E]
-  conv_rhs => lhs; rw [E]
+  rw [Matrix.eta_fin_two a.val]
   exact H
 
 private def stable : Subgroup GL3
@@ -228,20 +217,12 @@ private def stable : Subgroup GL3
         simp only [← mul_assoc, mul_neg, neg_mul, A, neg_neg] <;>
       tauto
   inv_mem' := by
-    intro a A; let v := (a⁻¹ : GL3).val; have l : v * a.val = 1 := a.inv_val;
-    have r : a.val * v = 1 := a.val_inv
+    intro a A
     rcases A with E | E
-    · left; change v * I0 = I0 * v
-      have H := congrArg (fun t : mat (ZMod 3) ↦ v * t * v) E
-      change v * (a.val * I0) * v = v * (I0 * a.val) * v at H;
-      rw [← mul_assoc v a.val, l, one_mul, mul_assoc _ _ v, mul_assoc _ _ v, r, mul_one] at H;
-      exact H.symm
-    · right; change v * I0 = -I0 * v
-      have H := congrArg (fun t : mat (ZMod 3) ↦ v * t * v) E
-      change v * (a.val * I0) * v = v * (-I0 * a.val) * v at H;
-      rw [← mul_assoc v a.val, l, one_mul, mul_assoc _ _ v, mul_assoc _ _ v, r, mul_one,
-        mul_neg] at H;
-      rw [neg_mul, H, neg_neg]
+    · exact Or.inl (SemiconjBy.units_inv_symm_left E).eq
+    · right
+      simpa only [mul_neg, neg_mul, neg_neg] using
+        congrArg Neg.neg (SemiconjBy.units_inv_symm_left E).eq
 
 private abbrev tuple :=
   ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3
@@ -252,9 +233,8 @@ private def tupleMat (x : tuple) : mat (ZMod 3) :=
 private def baseEntries (g : GL3) : tuple :=
   (g.val 0 0, g.val 0 1, g.val 1 0, g.val 1 1)
 
-private lemma tupleEntries (g : GL3) : tupleMat (baseEntries g) = g.val := by
-  ext i j;
-  fin_cases i <;> fin_cases j <;> rfl
+private lemma tupleEntries (g : GL3) : tupleMat (baseEntries g) = g.val :=
+  (Matrix.eta_fin_two g.val).symm
 
 private def good (g : mat (ZMod 3)) : Prop :=
   g.det ≠ 0 ∧ (g * I0 = I0 * g ∨ g * I0 = -I0 * g)
@@ -289,16 +269,18 @@ private lemma stableCard : Nat.card stable = 16 := by
   · rintro ⟨x, H⟩; let a := GeneralLinearGroup.mkOfDetNeZero (tupleMat x) H.1;
     exact ⟨⟨a, H.2⟩, Subtype.ext (by rcases x with ⟨a, b, c, d⟩; rfl)⟩
 
+private lemma stableIndex : stable.index = 3 := by
+  have h := stable.index_mul_card
+  rw [stableCard, baseCards.2] at h
+  omega
+
 private noncomputable def gSyl : Sylow 2 GL3 :=
   (IsPGroup.iff_card.mpr (show ∃ s, Nat.card stable = 2 ^ s from ⟨4, stableCard⟩)).toSylow
-    (by have h := stable.index_mul_card; rw [stableCard, baseCards.2] at h; omega)
+    (by rw [stableIndex]; omega)
 
 private lemma gCount : Nat.card (Sylow 2 GL3) = 3 := by
-  have idx : stable.index = 3 := by
-    have h := stable.index_mul_card;
-    rw [stableCard, baseCards.2] at h; omega
   have d : Nat.card (Sylow 2 GL3) ∣ 3 :=
-    (gSyl.card_dvd_index).trans (show stable.index ∣ 3 from dvd_of_eq idx)
+    gSyl.card_dvd_index.trans (dvd_of_eq stableIndex)
   rcases (Nat.dvd_prime (by decide)).mp d with h | h
   · let U : Subsingleton (Sylow 2 GL3) := (Nat.card_eq_one_iff_unique.mp h).1
     have N : stable.Normal :=
@@ -314,28 +296,14 @@ private lemma gCount : Nat.card (Sylow 2 GL3) = 3 := by
 private lemma lifts {a b : ℕ} (A : 0 < a) (B : 0 < b) (u : ZMod a) :
     ({x : ZMod (a * b) | ZMod.castHom (dvd_mul_right a b) (ZMod a) x = u}).ncard = b := by
   let na : NeZero a := ⟨A.ne'⟩; let nab : NeZero (a * b) := ⟨(Nat.mul_pos A B).ne'⟩
-  let f (i : Fin b) : ZMod (a * b) := ((u.val + a * i.val : ℕ) : ZMod (a * b))
-  have fv (i : Fin b) : (f i).val = u.val + a * i.val := by
-    rw [ZMod.val_natCast, Nat.mod_eq_of_lt]; have h := u.val_lt;
-    have t := Nat.mul_le_mul_left a (show i.val + 1 ≤ b from i.isLt); rw [Nat.mul_succ] at t;
-    omega
-  have inj : Function.Injective f := by
-    intro i j H; have t := congrArg ZMod.val H;
-    rw [fv, fv] at t; apply Fin.ext; exact Nat.eq_of_mul_eq_mul_left A (Nat.add_left_cancel t)
-  have ran :
-    Set.range f = {x : ZMod (a * b) | ZMod.castHom (dvd_mul_right a b) (ZMod a) x = u} := by
-    ext x; constructor
-    · rintro ⟨i, rfl⟩; change ZMod.castHom _ _ ((u.val + a * i.val : ℕ) : ZMod (a * b)) = u;
-      rw [map_natCast, Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, zero_mul, add_zero,
-        ZMod.natCast_zmod_val]
-    · intro h; change ZMod.castHom _ _ x = u at h; have E := congrArg ZMod.val h;
-      rw [← ZMod.natCast_zmod_val x, map_natCast, ZMod.val_natCast] at E
-      have bound : x.val / a < b :=
-        (Nat.div_lt_iff_lt_mul A).mpr (by simpa only [mul_comm b a] using x.val_lt)
-      refine ⟨⟨x.val / a, bound⟩, ZMod.val_injective _ ?_⟩; rw [fv, ← E];
-      exact Nat.mod_add_div ..
-  rw [← ran, ← Nat.card_coe_set_eq, Nat.card_congr (Equiv.ofInjective f inj).symm,
-    Nat.card_fin]
+  let f := (ZMod.castHom (dvd_mul_right a b) (ZMod a)).toAddMonoidHom
+  have hf : Function.Surjective f := ZMod.castHom_surjective (dvd_mul_right a b)
+  rw [← Nat.card_coe_set_eq]
+  refine (Nat.card_congr (AddMonoidHom.fiberEquivKerOfSurjective hf u)).trans ?_
+  have h := AddSubgroup.card_ker_mul_card_of_surjective hf
+  rw [Nat.card_eq_fintype_card (α := ZMod a), Nat.card_eq_fintype_card (α := ZMod (a * b)),
+    ZMod.card, ZMod.card] at h
+  exact Nat.eq_of_mul_eq_mul_right A (h.trans (mul_comm ..))
 
 private abbrev glred (k : ℕ) : GL (Fin 2) (R k) →* GL3 :=
   GeneralLinearGroup.map (red3 k)
@@ -402,6 +370,10 @@ private lemma surSL (k : ℕ) : Function.Surjective (slred k) := by
   refine ⟨⟨b, hb⟩, Subtype.ext ?_⟩; ext i j; change red3 k (b i j) = a i j;
   fin_cases i <;> fin_cases j <;> simp [b, map_mul, invred, entries]
 
+private lemma unitsCard (k : ℕ) : Nat.card (R k)ˣ = 3 ^ k * 2 := by
+  rw [Nat.card_eq_fintype_card, ZMod.card_units_eq_totient,
+    Nat.totient_prime_pow_succ (by decide : Nat.Prime 3) k]
+
 private lemma towerCards (k : ℕ) :
     Nat.card (glred k).ker = 3 ^ (4 * k) ∧
       Nat.card (GL (Fin 2) (R k)) = 48 * 3 ^ (4 * k) ∧
@@ -409,10 +381,7 @@ private lemma towerCards (k : ℕ) :
   have K : Nat.card (glred k).ker = 3 ^ (4 * k) := glLifts k 1
   have C := Subgroup.card_ker_mul_card_of_surjective (surGL k); rw [K, baseCards.2] at C
   have D := Matrix.card_SL_mul_card_units (n := Fin 2) (R := R k)
-  have U : Nat.card (R k)ˣ = 3 ^ k * 2 := by
-    rw [Nat.card_eq_fintype_card, ZMod.card_units_eq_totient,
-      Nat.totient_prime_pow_succ (by decide : Nat.Prime 3) k]
-  rw [U, ← C] at D;
+  rw [unitsCard, ← C] at D
   have fact : (3 : ℕ) ^ (4 * k) = 3 ^ (3 * k) * 3 ^ k := by rw [← pow_add]; congr 1; omega
   have SC : Nat.card (SL(2, R k)) = 24 * 3 ^ (3 * k) := by
     apply Nat.eq_of_mul_eq_mul_right (by positivity : 0 < 3 ^ k * 2); rw [D, fact]; ring
@@ -472,15 +441,10 @@ private lemma sizes (k : ℕ) :
   let K := normalizer (P : Set (GL (Fin 2) (R k)));
   let L := normalizer (Q : Set (SL(2, R k))); let f := (glred k).subgroupMap K;
   let g := (slred k).subgroupMap L
-  have sk : Nat.card g.ker = 1 :=
-    (Nat.card_eq_one_iff_unique).mpr
-      ⟨⟨fun a b ↦ by
-          apply Subtype.ext; apply Subtype.ext;
-          exact
-            (slTrivial k Q a.val.val (congrArg Subtype.val a.property) a.val.property).trans
-              (slTrivial k Q b.val.val (congrArg Subtype.val b.property)
-                  b.val.property).symm⟩,
-        inferInstance⟩
+  have sk : Nat.card g.ker = 1 := by
+    rw [← Subgroup.eq_bot_iff_card, Subgroup.eq_bot_iff_forall]
+    intro x hx
+    exact Subtype.ext (slTrivial k Q x.val (congrArg Subtype.val hx) x.property)
   let C := { a : R k // red3 k a = 1 };
   let φ (u : f.ker) : C :=
     ⟨u.val.val.val 0 0, congrArg (fun y : K.map (glred k) ↦ y.val.val 0 0) u.property⟩
@@ -551,10 +515,8 @@ private lemma intersection (k : ℕ) (P : Sylow 2 (GL (Fin 2) (R k))) :
             a.val.property⟩
     apply Nat.card_le_card_of_injective f; intro a b h; apply Subtype.ext; apply Subtype.ext;
     apply Units.ext; exact congrArg (fun c : C ↦ c.val.val) h
-  have U : Nat.card (R k)ˣ = 3 ^ k * 2 := by
-    rw [Nat.card_eq_fintype_card, ZMod.card_units_eq_totient,
-      Nat.totient_prime_pow_succ (by decide : Nat.Prime 3) k]
-  have d1 := d.range.card_subgroup_dvd_card; rw [U] at d1;
+  have d1 := d.range.card_subgroup_dvd_card
+  rw [unitsCard] at d1
   have S := Subgroup.card_ker_mul_card_range d;
   change Nat.card d.ker * Nat.card d.range = Nat.card P.toSubgroup at S; rw [orderP] at S
   have d2 : Nat.card d.range ∣ 16 := ⟨_, S.symm.trans (mul_comm ..)⟩
@@ -575,14 +537,9 @@ private lemma intersection (k : ℕ) (P : Sylow 2 (GL (Fin 2) (R k))) :
 private lemma conjugates {G H : Type*} [Group G] [Group H] (f : G →* H) (g : G)
     (P : Sylow 2 H) :
     ((f g • P).toSubgroup.comap f) = (P.comap f).map (MulAut.conj g).toMonoidHom := by
-  rw [conjSyl]; ext x; constructor
-  · rintro ⟨y, Y, E⟩; use g⁻¹ * x * g; constructor
-    · change f (g⁻¹ * x * g) ∈ P; rw [map_mul, map_mul, map_inv];
-      change f g * y * (f g)⁻¹ = f x at E;
-      rw [← E, show (f g)⁻¹ * (f g * y * (f g)⁻¹) * f g = y by group]; exact Y
-    · change g * (g⁻¹ * x * g) * g⁻¹ = x; group
-  · rintro ⟨y, Y, rfl⟩; use f y; refine ⟨Y, ?_⟩; change f g * f y * (f g)⁻¹ = f (g * y * g⁻¹);
-    rw [map_mul, map_mul, map_inv]
+  rw [conjSyl]
+  ext x
+  simp only [mem_comap, mem_map_equiv, MulAut.conj_symm_apply, map_mul, map_inv]
 
 private lemma uniform (k : ℕ) :
     ∀ Q : Sylow 2 (SL(2, R k)),
@@ -598,23 +555,9 @@ private lemma uniform (k : ℕ) :
   let F (Q : Sylow 2 (SL(2, R k))) := { P // t P = Q }
   have iso (Q S : Sylow 2 (SL(2, R k))) : Nonempty (F Q ≃ F S) := by
     obtain ⟨g, G⟩ := exists_smul_eq (SL(2, R k)) Q S
-    exact
-      ⟨{  toFun := fun p ↦ ⟨SpecialLinearGroup.toGL g • p.val, by rw [equiv, p.property, G]⟩
-          invFun := fun p ↦
-            ⟨SpecialLinearGroup.toGL g⁻¹ • p.val, by
-              rw [equiv, p.property, ← G, inv_smul_smul]⟩
-          left_inv := fun p ↦
-            Subtype.ext
-              (by
-                change
-                  SpecialLinearGroup.toGL g⁻¹ • (SpecialLinearGroup.toGL g • p.val) = p.val;
-                rw [map_inv, inv_smul_smul])
-          right_inv := fun p ↦
-            Subtype.ext
-              (by
-                change
-                  SpecialLinearGroup.toGL g • (SpecialLinearGroup.toGL g⁻¹ • p.val) = p.val;
-                rw [map_inv, smul_inv_smul]) }⟩
+    refine ⟨Equiv.subtypeEquiv (MulAction.toPerm (SpecialLinearGroup.toGL g)) ?_⟩
+    intro P
+    rw [MulAction.toPerm_apply, equiv, ← G, (MulAction.injective g).eq_iff]
   intro Q; have H := Nat.card_congr (Equiv.sigmaFiberEquiv t); rw [Nat.card_sigma] at H
   have E (s) : Nat.card (F s) = Nat.card (F Q) := Nat.card_congr (iso s Q).some
   change (∑ s, Nat.card (F s)) = _ at H;
