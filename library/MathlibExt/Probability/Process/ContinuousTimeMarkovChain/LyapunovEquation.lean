@@ -13,11 +13,12 @@ public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.LinearAlgebra.Matrix.Gershgorin
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
 
 /-!
 # The Lyapunov equation of a transposed rate matrix
@@ -97,37 +98,35 @@ private theorem lyapunov_mem {L : Matrix ι ι ℝ} (hcol : ∀ j, ∑ i, L i j 
           simp only [Matrix.add_apply, sum_add_distrib]
       _ = 0 := by rw [h1, h2, add_zero]
 
-/-- A weighted Dirichlet identity: for `L v = 0` and zero column sums of `L`,
-`∑_{i,k} L i k v k (a i - a k)² = -2 ∑_{i,k} L i k v k a i a k`. -/
-private theorem sum_sq_sub_eq {L : Matrix ι ι ℝ} (hcol : ∀ j, ∑ i, L i j = 0) {v : ι → ℝ}
-    (hv : L *ᵥ v = 0) (a : ι → ℝ) :
-    ∑ i, ∑ k, L i k * v k * (a i - a k) ^ 2 = -2 * ∑ i, ∑ k, L i k * v k * a i * a k := by
-  have h1 : ∑ i, ∑ k, L i k * v k * a i ^ 2 = 0 := by
-    have hrow : ∀ i, ∑ k, L i k * v k = 0 := fun i => by
-      simpa [mulVec, dotProduct] using congrFun hv i
-    simp [← sum_mul, hrow]
-  have h2 : ∑ i, ∑ k, L i k * v k * a k ^ 2 = 0 := by
-    rw [sum_comm]
-    have : ∀ k, ∑ i, L i k * v k * a k ^ 2 = (∑ i, L i k) * (v k * a k ^ 2) := fun k => by
-      rw [sum_mul]; exact sum_congr rfl fun i _ => by ring
-    simp [this, hcol]
-  have e : ∀ i k, L i k * v k * (a i - a k) ^ 2 =
-      L i k * v k * a i ^ 2 + L i k * v k * a k ^ 2 - 2 * (L i k * v k * a i * a k) :=
-    fun i k => by ring
-  simp only [e, sum_sub_distrib, sum_add_distrib, ← mul_sum, h1, h2]
-  ring
+/-- Gershgorin's theorem for the columns of `L`: if `Lᵀ` is a rate matrix, then `det (L - μ) ≠ 0`
+for every nonzero complex number `μ` with nonnegative real part. -/
+private theorem det_sub_ne_zero [DecidableEq ι] {L : Matrix ι ι ℝ} (hL : IsRateMatrix Lᵀ) {μ : ℂ}
+    (h : 0 ≤ μ.re) (h0 : μ ≠ 0) : (L.map ((↑) : ℝ → ℂ) - μ • (1 : Matrix ι ι ℂ)).det ≠ 0 := by
+  refine det_ne_zero_of_sum_col_lt_diag fun k => ?_
+  have hs : ∑ i ∈ univ.erase k, ‖(L.map ((↑) : ℝ → ℂ) - μ • (1 : Matrix ι ι ℂ)) i k‖ = -L k k := by
+    rw [← transpose_apply L, hL.diag_eq k, neg_neg]
+    exact sum_congr rfl fun i hi => by
+      have hp : 0 ≤ L i k := hL.nonneg_of_ne (ne_of_mem_erase hi).symm
+      simp [ne_of_mem_erase hi, abs_of_nonneg hp]
+  have hd : L k k ≤ 0 := hL.diag_nonpos k
+  rw [hs]
+  refine lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) ?_
+  have hμ : 0 < μ.re ^ 2 + μ.im ^ 2 := by
+    simpa [Complex.normSq_apply, sq] using Complex.normSq_pos.2 h0
+  simp only [Matrix.sub_apply, map_apply, Matrix.smul_apply, one_apply_eq, smul_eq_mul, mul_one,
+    Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.ofReal_re,
+    Complex.ofReal_im]
+  nlinarith
 
 /- Proof of injectivity (the source proves uniqueness from the shape of the kernel, and existence
 by the Fredholm alternative together with an integral formula valid under detailed balance; the
-argument here works without detailed balance). If `L C + C Lᵀ = 0` with `C ∈ 𝒴`, write
-`P = L + c 1` with `c ≥ 0` large enough that `P` has nonnegative entries (uniformization); the
-triangle inequality shows that `L |C| + |C| Lᵀ` has nonnegative entries, so the row sums of `|C|`
-form a nonnegative vector in `ker L`, a multiple of the null vector `v`. Hence `C` vanishes on the
-rows and columns where `v` vanishes. With `U i j = C i j / (v i v j)`, the energy
-`∑ U i j (L C) i j` is zero because `L C` is antisymmetric and `U` symmetric, and it equals
-`-½ ∑_j v j ∑_{i,k} L i k v k (U i j - U k j)²`, a sum of nonpositive terms. So `U · j` is constant
-along every edge of positive weight, every column of `C` lies in `ker L`, and the zero column sums
-force `C = 0`. Surjectivity follows because `𝒴` is finite-dimensional. -/
+argument here works without detailed balance). If `L C + C Lᵀ = 0` with `C ∈ 𝒴`, then `C`
+intertwines `-Lᵀ` with `L`, so it maps the generalized eigenspace of `-Lᵀ` over `ℂ` for `μ` into
+that of `L` for `μ`. If `μ.re < 0`, the former is zero by Gershgorin's theorem. Otherwise `L - μ`
+maps the vectors with zero sum, among them the range of `C`, injectively into themselves: by
+Gershgorin's theorem if `μ ≠ 0`, and because `ker L` is spanned by `v`, whose sum is positive, if
+`μ = 0`. So `C` vanishes on every generalized eigenspace of `-Lᵀ`, and `C = 0`. Surjectivity
+follows because `𝒴` is finite-dimensional. -/
 
 /-- Injectivity of the Lyapunov operator on `𝒴` (the uniqueness half of Lemma 1). -/
 private theorem eq_zero_of_lyapunov_eq_zero {L : Matrix ι ι ℝ} (hL : IsRateMatrix Lᵀ)
@@ -135,199 +134,75 @@ private theorem eq_zero_of_lyapunov_eq_zero {L : Matrix ι ι ℝ} (hL : IsRateM
     (hv0 : v ≠ 0) (hvnn : ∀ i, 0 ≤ v i) {C : Matrix ι ι ℝ} (hC : C ∈ symmZeroColSum ι)
     (h : L * C + C * Lᵀ = 0) : C = 0 := by
   classical
-  obtain ⟨hs, hc⟩ := hC
-  have hcol : ∀ j, ∑ i, L i j = 0 := fun j => by simpa [transpose_apply] using hL.sum_row j
-  have hoff : ∀ i k, i ≠ k → 0 ≤ L i k := fun i k hik => by
-    simpa [transpose_apply] using hL.nonneg_of_ne hik.symm
-  have hsymm : ∀ i j, C i j = C j i := fun i j => by
-    rw [← transpose_apply C j i, hs]
-  -- every vector of `ker L` is a multiple of `v`
-  have hspan : ∀ w : ι → ℝ, L *ᵥ w = 0 → ∃ a : ℝ, a • v = w := by
-    intro w hw
+  -- a vector of `ker L` with zero sum vanishes, over `ℝ` and over `ℂ`
+  have hR (w : ι → ℝ) (hw : L *ᵥ w = 0) (hs : ∑ i, w i = 0) : w = 0 := by
     have hv' : (⟨v, by simpa using hv⟩ : LinearMap.ker L.mulVecLin) ≠ 0 := fun h0 =>
       hv0 (congrArg Subtype.val h0)
     obtain ⟨a, ha⟩ := (finrank_eq_one_iff_of_ne_zero' _ hv').1 hker ⟨w, by simpa using hw⟩
-    exact ⟨a, congrArg Subtype.val ha⟩
-  have hvsum : 0 < ∑ i, v i := by
-    obtain ⟨i, hi⟩ : ∃ i, v i ≠ 0 := by
-      by_contra hne
-      push Not at hne
-      exact hv0 (funext hne)
-    exact lt_of_lt_of_le (lt_of_le_of_ne (hvnn i) (Ne.symm hi))
-      (single_le_sum (fun j _ => hvnn j) (mem_univ i))
-  -- Step 1: the row sums of `|C|` lie in `ker L`.
-  obtain ⟨c, hc0, hP⟩ := hL.exists_add_smul_one_nonneg
-  set P : Matrix ι ι ℝ := L + c • (1 : Matrix ι ι ℝ) with hPdef
-  have hPnn : ∀ a b, 0 ≤ P a b := fun a b => by
-    have := hP b a
-    rw [Matrix.add_apply, transpose_apply, Matrix.smul_apply] at this
-    rw [hPdef, Matrix.add_apply, Matrix.smul_apply]
-    by_cases hab : a = b
-    · subst hab; simpa using this
-    · simpa [Matrix.one_apply_ne hab, Matrix.one_apply_ne (Ne.symm hab)] using this
-  set D : Matrix ι ι ℝ := Matrix.of fun i j => |C i j| with hDdef
-  have hPl : ∀ X : Matrix ι ι ℝ, P * X = L * X + c • X := fun X => by
-    rw [hPdef, Matrix.add_mul, Matrix.smul_mul, Matrix.one_mul]
-  have hPr : ∀ X : Matrix ι ι ℝ, X * Pᵀ = X * Lᵀ + c • X := fun X => by
-    rw [hPdef, transpose_add, transpose_smul, transpose_one, Matrix.mul_add, Matrix.mul_smul,
-      Matrix.mul_one]
-  have hsplit : ∀ X : Matrix ι ι ℝ, P * X + X * Pᵀ = (L * X + X * Lᵀ) + (2 * c) • X := fun X => by
-    rw [hPl, hPr, two_mul, add_smul]
-    abel
-  have hPC : P * C + C * Pᵀ = (2 * c) • C := by rw [hsplit, h, zero_add]
-  have hPD : P * D + D * Pᵀ = (L * D + D * Lᵀ) + (2 * c) • D := hsplit D
-  have key : ∀ i j, 0 ≤ (L * D + D * Lᵀ) i j := by
-    intro i j
-    have tri : |(P * C + C * Pᵀ) i j| ≤ (P * D + D * Pᵀ) i j := by
-      rw [Matrix.add_apply, Matrix.add_apply]
-      refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
-      · rw [Matrix.mul_apply, Matrix.mul_apply]
-        refine (abs_sum_le_sum_abs _ _).trans (le_of_eq (sum_congr rfl fun k _ => ?_))
-        rw [abs_mul, abs_of_nonneg (hPnn i k)]
-        rfl
-      · rw [Matrix.mul_apply, Matrix.mul_apply]
-        refine (abs_sum_le_sum_abs _ _).trans (le_of_eq (sum_congr rfl fun k _ => ?_))
-        rw [abs_mul, transpose_apply, abs_of_nonneg (hPnn j k)]
-        rfl
-    rw [hPC, hPD] at tri
-    have h2c : (0 : ℝ) ≤ 2 * c := by positivity
-    simp only [Matrix.smul_apply, smul_eq_mul, Matrix.add_apply, abs_mul, abs_of_nonneg h2c] at tri
-    have hDij : D i j = |C i j| := rfl
-    rw [hDij] at tri
-    rw [Matrix.add_apply]
-    linarith
-  set r : ι → ℝ := D *ᵥ 1 with hrdef
-  have hLr_eq : L *ᵥ r = (L * D + D * Lᵀ) *ᵥ 1 := by
-    have hz : (D * Lᵀ) *ᵥ (1 : ι → ℝ) = 0 := by
-      rw [← mulVec_mulVec, hL.mulVec_one, mulVec_zero]
-    rw [hrdef, mulVec_mulVec, add_mulVec, hz, add_zero]
-  have hLr_nn : ∀ i, 0 ≤ (L *ᵥ r) i := fun i => by
-    rw [hLr_eq]
-    simp only [mulVec, dotProduct, Pi.one_apply, mul_one]
-    exact sum_nonneg fun j _ => key i j
-  have hLr_sum : ∑ i, (L *ᵥ r) i = 0 := by
-    simp only [mulVec, dotProduct]
+    obtain rfl : a • v = w := congrArg Subtype.val ha
+    have hvs : ∑ i, v i ≠ 0 := fun h0 => hv0 (funext fun i =>
+      (sum_eq_zero_iff_of_nonneg fun i _ => hvnn i).1 h0 i (mem_univ i))
+    simp_all [← mul_sum]
+  set L' := L.map ((↑) : ℝ → ℂ) with hL'
+  set C' := C.map ((↑) : ℝ → ℂ) with hC'
+  have hK (w : ι → ℂ) (hw : L' *ᵥ w = 0) (hs : ∑ i, w i = 0) : w = 0 := by
+    have hre := hR (fun i => (w i).re) (funext fun i => by
+      simpa [hL', mulVec, dotProduct] using congrArg Complex.re (congrFun hw i))
+      (by simpa using congrArg Complex.re hs)
+    have him := hR (fun i => (w i).im) (funext fun i => by
+      simpa [hL', mulVec, dotProduct] using congrArg Complex.im (congrFun hw i))
+      (by simpa using congrArg Complex.im hs)
+    exact funext fun i => Complex.ext (congrFun hre i) (congrFun him i)
+  -- a matrix with zero column sums maps every vector to a vector with zero sum
+  have sum0 {A : Matrix ι ι ℝ} (hA : ∀ j, ∑ i, A i j = 0) (x : ι → ℂ) :
+      ∑ i, (A.map ((↑) : ℝ → ℂ) *ᵥ x) i = 0 := by
+    simp only [mulVec, dotProduct, map_apply]
     rw [sum_comm]
-    simp [← sum_mul, hcol]
-  have hLr : L *ᵥ r = 0 := funext fun i =>
-    (sum_eq_zero_iff_of_nonneg (fun i _ => hLr_nn i)).1 hLr_sum i (mem_univ i)
-  -- Step 2: `C` vanishes on the rows and columns where `v` vanishes.
-  obtain ⟨a, ha⟩ := hspan r hLr
-  have hrow : ∀ i, v i = 0 → ∀ j, C i j = 0 := by
-    intro i hvi j
-    have hri : r i = 0 := by rw [← ha]; simp [hvi]
-    have hsum : ∑ j, |C i j| = 0 := by simpa [hrdef, hDdef, mulVec, dotProduct] using hri
-    exact abs_eq_zero.1
-      ((sum_eq_zero_iff_of_nonneg (fun j _ => abs_nonneg (C i j))).1 hsum j (mem_univ j))
-  have hcolz : ∀ j, v j = 0 → ∀ i, C i j = 0 := fun j hvj i => by
-    rw [hsymm]; exact hrow j hvj i
-  -- Step 3: the energy argument.
-  set U : Matrix ι ι ℝ := Matrix.of fun i j => C i j / (v i * v j) with hUdef
-  have hCU : ∀ i j, C i j = v i * v j * U i j := by
-    intro i j
-    by_cases hij : v i * v j = 0
-    · rcases mul_eq_zero.1 hij with hi | hj
-      · simp [hrow i hi j, hi]
-      · simp [hcolz j hj i, hj]
-    · simp only [hUdef, of_apply]
-      exact (mul_div_cancel₀ (C i j) hij).symm
-  have hUsymm : ∀ i j, U j i = U i j := fun i j => by
-    simp only [hUdef, of_apply, hsymm j i, mul_comm (v j)]
-  have hW : ∀ i j, (L * C) j i = -(L * C) i j := by
-    intro i j
-    have h1 : (L * C + C * Lᵀ) i j = 0 := by rw [h]; rfl
-    have h2 : (C * Lᵀ) i j = (L * C) j i := by
-      simp only [Matrix.mul_apply, transpose_apply]
-      exact sum_congr rfl fun k _ => by rw [hsymm i k, mul_comm]
-    rw [Matrix.add_apply, h2] at h1
-    linarith
-  set S : ℝ := ∑ i, ∑ j, U i j * (L * C) i j with hSdef
-  have hS0 : S = 0 := by
-    have hneg : S = -S := by
-      calc S = ∑ i, ∑ j, U j i * (L * C) j i := by rw [hSdef, sum_comm]
-        _ = -S := by
-          rw [hSdef, ← sum_neg_distrib]
-          exact sum_congr rfl fun i _ => by
-            rw [← sum_neg_distrib]
-            exact sum_congr rfl fun j _ => by rw [hUsymm, hW]; ring
-    linarith
-  -- the weight of the squared differences in column `j`
-  set Q : ι → ℝ := fun j => ∑ i, ∑ k, L i k * v k * (U i j - U k j) ^ 2 with hQdef
-  have hterm_nn : ∀ i k j, 0 ≤ L i k * v k * (U i j - U k j) ^ 2 := by
-    intro i k j
-    by_cases hik : i = k
-    · subst hik; simp
-    · exact mul_nonneg (mul_nonneg (hoff i k hik) (hvnn k)) (sq_nonneg _)
-  have hQnn : ∀ j, 0 ≤ Q j := fun j => sum_nonneg fun i _ => sum_nonneg fun k _ => hterm_nn i k j
-  have hSQ : S = -(1 / 2) * ∑ j, v j * Q j := by
-    have hLC : ∀ i j, (L * C) i j = v j * ∑ k, L i k * v k * U k j := by
-      intro i j
-      simp only [Matrix.mul_apply, mul_sum]
-      exact sum_congr rfl fun k _ => by rw [hCU k j]; ring
-    have hcolQ : ∀ j, ∑ i, U i j * (L * C) i j = -(1 / 2) * (v j * Q j) := by
-      intro j
-      have hd : ∑ i, ∑ k, L i k * v k * (U i j - U k j) ^ 2 =
-          -2 * ∑ i, ∑ k, L i k * v k * U i j * U k j := sum_sq_sub_eq hcol hv (fun i => U i j)
-      have e : ∑ i, U i j * (L * C) i j = v j * ∑ i, ∑ k, L i k * v k * U i j * U k j := by
-        simp only [hLC, mul_sum]
-        exact sum_congr rfl fun i _ => sum_congr rfl fun k _ => by ring
-      rw [e, hQdef]
-      simp only
-      rw [hd]
-      ring
-    rw [hSdef, sum_comm]
-    simp only [hcolQ, ← mul_sum]
-  have hvQ : ∀ j, v j * Q j = 0 := by
-    have hsum : ∑ j, v j * Q j = 0 := by
-      have := hSQ; rw [hS0] at this; linarith
-    exact fun j => (sum_eq_zero_iff_of_nonneg (fun j _ => mul_nonneg (hvnn j) (hQnn j))).1 hsum j
-      (mem_univ j)
-  -- Step 4: `L C = 0`.
-  have hLC0 : ∀ i j, (L * C) i j = 0 := by
-    intro i j
-    by_cases hvj : v j = 0
-    · simp only [Matrix.mul_apply]
-      exact sum_eq_zero fun k _ => by rw [hcolz j hvj k, mul_zero]
-    · have hQj : Q j = 0 := by
-        rcases mul_eq_zero.1 (hvQ j) with h0 | h0
-        · exact absurd h0 hvj
-        · exact h0
-      have hterm : ∀ i k, L i k * v k * (U i j - U k j) ^ 2 = 0 := fun i k =>
-        (sum_eq_zero_iff_of_nonneg (fun k _ => hterm_nn i k j)).1
-          ((sum_eq_zero_iff_of_nonneg (fun i _ => sum_nonneg fun k _ => hterm_nn i k j)).1 hQj i
-            (mem_univ i)) k (mem_univ k)
-      have hrep : ∀ k, L i k * C k j = v j * U i j * (L i k * v k) := by
-        intro k
-        rw [hCU k j]
-        by_cases hz : L i k * v k = 0
-        · have : L i k * (v k * v j * U k j) = (L i k * v k) * (v j * U k j) := by ring
-          rw [this, hz]; ring
-        · have hsq : (U i j - U k j) ^ 2 = 0 := by
-            rcases mul_eq_zero.1 (hterm i k) with h0 | h0
-            · exact absurd h0 hz
-            · exact h0
-          have hUk : U k j = U i j := by
-            have := pow_eq_zero_iff (n := 2) (by norm_num) |>.1 hsq
-            linarith
-          rw [hUk]; ring
-      simp only [Matrix.mul_apply, hrep, ← mul_sum]
-      have hrowv : ∑ k, L i k * v k = 0 := by simpa [mulVec, dotProduct] using congrFun hv i
-      rw [hrowv, mul_zero]
-  -- Step 5: every column of `C` lies in `ker L`, hence vanishes.
+    simp [← sum_mul, ← Complex.ofReal_sum, hA]
+  have hcomm : (toLin' L').comp (toLin' C') = (toLin' C').comp (toLin' (-L'ᵀ)) := by
+    rw [← toLin'_mul, ← toLin'_mul]
+    have e : L * C = C * -Lᵀ := by rw [Matrix.mul_neg]; exact eq_neg_of_add_eq_zero_left h
+    have e' := congrArg (Matrix.map · Complex.ofRealHom) e
+    simp only [Matrix.map_mul] at e'
+    exact congrArg _ (e'.trans (congrArg _ (by ext; simp [hL'])))
+  -- `C` vanishes on every generalized eigenspace of `-Lᵀ`
+  have hall : ⊤ ≤ LinearMap.ker (toLin' C') := by
+    rw [← Module.End.iSup_maxGenEigenspace_eq_top (toLin' (-L'ᵀ))]
+    refine iSup_le fun μ x hx => ?_
+    obtain ⟨k, hk⟩ := (Module.End.mem_maxGenEigenspace _ _ _).1 hx
+    rcases lt_or_ge μ.re 0 with hμ | hμ
+    · have hdet := det_sub_ne_zero hL (μ := -μ) (by simpa using hμ.le)
+        (neg_ne_zero.2 fun h0 => by simp [h0] at hμ)
+      have hi : Function.Injective (toLin' (-L'ᵀ) - μ • 1 : Module.End ℂ (ι → ℂ)) := by
+        refine (injective_iff_map_eq_zero _).2 fun y hy =>
+          eq_zero_of_mulVec_eq_zero (M := (L' - (-μ) • 1)ᵀ) (by rwa [det_transpose]) ?_
+        rw [← neg_eq_zero, ← hy]
+        simp [add_mulVec, smul_mulVec, sub_eq_add_neg, add_comm]
+      rw [FunLike.coe_pow_eq_iterate] at hk
+      rw [hi.iterate k (hk.trans ((Function.iterate_fixed (map_zero _) k).symm))]
+      exact zero_mem _
+    · have hk' := LinearMap.congr_fun (Module.End.commute_pow_left_of_commute
+        (g₂ := toLin' L' - μ • 1) (g := toLin' (-L'ᵀ) - μ • 1) (f := toLin' C')
+        (by rw [LinearMap.sub_comp, LinearMap.comp_sub, hcomm]; ext; simp) k) x
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, hk, map_zero] at hk'
+      have hs : ∑ i, toLin' C' x i = 0 := by simpa using sum0 hC.2 x
+      rw [LinearMap.mem_ker]
+      generalize toLin' C' x = y at hk' hs
+      clear hk
+      induction k generalizing y with
+      | zero => simpa using hk'
+      | succ k ih =>
+        rw [pow_succ, mul_apply_eq_comp] at hk'
+        have hy := ih _ hk' (by
+          simpa [sum_sub_distrib, ← mul_sum, hs] using sum0 (fun j => hL.sum_row j) y)
+        by_cases h0 : μ = 0
+        · exact hK y (by simpa [h0] using hy) hs
+        · exact eq_zero_of_mulVec_eq_zero (det_sub_ne_zero hL hμ h0)
+            (by simpa [sub_mulVec, smul_mulVec] using hy)
+  have hz : C' = 0 := toLin'.injective (by
+    rw [map_zero]; exact LinearMap.ker_eq_top.1 (top_le_iff.1 hall))
   ext i j
-  obtain ⟨b, hb⟩ := hspan (fun i => C i j) (funext fun i => by
-    simpa [Matrix.mul_apply, mulVec, dotProduct] using hLC0 i j)
-  have hb0 : b = 0 := by
-    have hsumj : ∑ i, C i j = b * ∑ i, v i := by
-      rw [mul_sum]
-      exact sum_congr rfl fun i _ => by simpa using (congrFun hb i).symm
-    rw [hc j] at hsumj
-    rcases mul_eq_zero.1 hsumj.symm with h0 | h0
-    · exact h0
-    · exact absurd h0 hvsum.ne'
-  have hCij : C i j = b * v i := by simpa using (congrFun hb i).symm
-  rw [hCij, hb0, zero_mul]
-  rfl
+  simpa [hC'] using congrFun (congrFun hz i) j
 
 /-- **Lyapunov equation on symmetric matrices with zero column sums.** Let $L$ be a real
 $\iota \times \iota$ matrix, $\iota$ finite, with $L_{ij} \geq 0$ for $i \neq j$ and
