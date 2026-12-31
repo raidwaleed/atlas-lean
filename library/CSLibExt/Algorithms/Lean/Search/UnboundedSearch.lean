@@ -145,56 +145,27 @@ private theorem bisect_spec : ∀ (m lo t : ℕ), lo ≤ t → t < lo + 2 ^ m �
     simp only [bisectAnswers, bisectLow]
     omega
   | m + 1, lo, t, h1, h2 => by
-    by_cases ht : t < lo + 2 ^ m
-    · have ih := bisect_spec m lo t h1 ht
-      have hA : bisectAnswers lo (m + 1) t = true :: bisectAnswers lo m t := by
-        simp [bisectAnswers, ht]
-      refine ⟨?_, fun k hk => ?_⟩
-      · rw [hA, bisectLow]
-        simpa using ih.1
-      · rw [hA]
-        cases k with
-        | zero =>
-          refine ⟨by simp [bisectNext, bisectLow], ?_⟩
-          simp [bisectLow, ht]
-        | succ k =>
-          obtain ⟨h3, h4⟩ := ih.2 k (by omega)
-          have hlen : ((bisectAnswers lo m t).take k).length = k := by
-            simp [length_bisectAnswers]; omega
-          refine ⟨?_, ?_⟩
-          · simp only [List.take_succ_cons, bisectNext, List.length_cons, hlen, bisectLow,
-              ↓reduceIte, Nat.add_sub_cancel]
-            rw [ite_eq_right (by omega)]
-          · simp only [List.take_succ_cons, bisectLow, ↓reduceIte, Nat.add_sub_cancel,
-              List.getElem?_cons_succ]
-            rw [show m - (k + 1) = m - 1 - k by omega]
-            exact h4
-    · push Not at ht
-      have ih := bisect_spec m (lo + 2 ^ m) t ht (by rw [pow_succ] at h2; omega)
-      have hA : bisectAnswers lo (m + 1) t = false :: bisectAnswers (lo + 2 ^ m) m t := by
-        simp [bisectAnswers, not_lt.2 ht]
-      refine ⟨?_, fun k hk => ?_⟩
-      · rw [hA, bisectLow]
-        simpa using ih.1
-      · rw [hA]
-        cases k with
-        | zero =>
-          refine ⟨by simp [bisectNext, bisectLow], ?_⟩
-          simp only [List.getElem?_cons_zero, List.take_zero, bisectLow, Nat.add_sub_cancel,
-            Nat.sub_zero, Option.some.injEq]
-          exact (decide_eq_false (by omega)).symm
-        | succ k =>
-          obtain ⟨h3, h4⟩ := ih.2 k (by omega)
-          have hlen : ((bisectAnswers (lo + 2 ^ m) m t).take k).length = k := by
-            simp [length_bisectAnswers]; omega
-          refine ⟨?_, ?_⟩
-          · simp only [List.take_succ_cons, bisectNext, List.length_cons, hlen, bisectLow,
-              Bool.false_eq_true, ↓reduceIte, Nat.add_sub_cancel]
-            rw [ite_eq_right (by omega)]
-          · simp only [List.take_succ_cons, bisectLow, Bool.false_eq_true, ↓reduceIte,
-              Nat.add_sub_cancel, List.getElem?_cons_succ]
-            rw [show m - (k + 1) = m - 1 - k by omega]
-            exact h4
+    let start := if t < lo + 2 ^ m then lo else lo + 2 ^ m
+    have hA : bisectAnswers lo (m + 1) t =
+        decide (t < lo + 2 ^ m) :: bisectAnswers start m t := by
+      by_cases h : t < lo + 2 ^ m <;> simp [bisectAnswers, h, start]
+    have hstart : start ≤ t ∧ t < start + 2 ^ m := by
+      rw [pow_succ] at h2
+      unfold start
+      split <;> omega
+    have ih := bisect_spec m start t hstart.1 hstart.2
+    rw [hA]
+    refine ⟨by simpa [bisectLow, start] using ih.1, fun k hk => ?_⟩
+    cases k with
+    | zero => simp [bisectNext, bisectLow]
+    | succ k =>
+      have hlen : ((bisectAnswers start m t).take k).length = k := by
+        simp [length_bisectAnswers]; omega
+      constructor
+      · simp only [List.take_succ_cons, bisectNext, List.length_cons, hlen,
+          ite_eq_right (not_le.mpr hk)]
+      · simpa [bisectLow, start, show m - (k + 1) = m - 1 - k by omega] using
+          (ih.2 k (by omega)).2
 
 -- At the end of the answers, bisection stops with the target.
 private theorem bisectNext_answers {m lo t : ℕ} (h1 : lo ≤ t) (h2 : t < lo + 2 ^ m) :
@@ -494,52 +465,36 @@ theorem doublingSearch_questions (h : List Bool) (q : ℕ → Bool) :
 private theorem history_take {σ : Strategy} {n c : ℕ} (h : FindsWith σ n c) :
     ∀ k ≤ c, history σ n k = (history σ n c).take k ∧
       (k < c → ∃ q, σ (history σ n k) = .ask q) := by
-  -- the history grows exactly when a question is asked
-  have hgrow : ∀ k, (history σ n (k + 1) = history σ n k ∧
-      ∃ g, σ (history σ n k) = .stop g) ∨
-      ∃ q, σ (history σ n k) = .ask q ∧ history σ n (k + 1) = history σ n k ++ [q n] := by
-    intro k
-    rcases hs : σ (history σ n k) with g | q
-    · left; exact ⟨by simp [history, hs], g, rfl⟩
-    · right; exact ⟨q, rfl, by simp [history, hs]⟩
   have hlen : ∀ k, (history σ n k).length ≤ k := by
     intro k
     induction k with
-    | zero => simp [history]
+    | zero => exact le_rfl
     | succ k ih =>
-      rcases hgrow k with ⟨h1, -⟩ | ⟨q, -, h1⟩
-      · rw [h1]; omega
-      · rw [h1]; simp; omega
-  have hpre : ∀ k l, history σ n k <+: history σ n (k + l) := by
-    intro k l
-    induction l with
-    | zero => exact List.prefix_refl _
-    | succ l ih =>
-      rcases hgrow (k + l) with ⟨h1, -⟩ | ⟨q, -, h1⟩
-      · rw [← Nat.add_assoc, h1]; exact ih
-      · rw [← Nat.add_assoc, h1]; exact ih.trans (List.prefix_append _ _)
-  -- a history of length `k + 1` after `k + 1` steps comes from a question after `k` steps
-  have hback : ∀ k, (history σ n (k + 1)).length = k + 1 →
-      (history σ n k).length = k ∧ ∃ q, σ (history σ n k) = .ask q := by
+      rw [history]
+      cases σ (history σ n k) <;> simp <;> omega
+  obtain ⟨hc, -⟩ := h
+  induction c with
+  | zero => simp [history]
+  | succ c ih =>
     intro k hk
-    rcases hgrow k with ⟨h1, -⟩ | ⟨q, hq, h1⟩
-    · rw [h1] at hk
-      have := hlen k
-      omega
-    · rw [h1] at hk
-      simp only [List.length_append, List.length_singleton, Nat.add_right_cancel_iff] at hk
-      exact ⟨hk, q, hq⟩
-  have hfull : ∀ d k, k + d = c → (history σ n k).length = k := by
-    intro d
-    induction d with
-    | zero => intro k hk; rw [Nat.add_zero] at hk; subst hk; exact h.1
-    | succ d ih => intro k hk; exact (hback k (ih (k + 1) (by omega))).1
-  intro k hk
-  refine ⟨?_, fun hkc => ?_⟩
-  · have hp := hpre k (c - k)
-    rw [Nat.add_sub_cancel' hk] at hp
-    rw [List.prefix_iff_eq_take.1 hp, hfull (c - k) k (by omega)]
-  · exact (hback k (hfull (c - (k + 1)) (k + 1) (by omega))).2
+    rcases hk.lt_or_eq with hlt | rfl
+    · rw [history] at hc ⊢
+      cases hs : σ (history σ n c) with
+      | stop g =>
+        simp [hs] at hc
+        have := hlen c
+        omega
+      | ask q =>
+        simp only [hs, List.length_append, List.length_singleton, Nat.add_right_cancel_iff] at hc
+        have hkc := Nat.lt_succ_iff.mp hlt
+        obtain ⟨hp, hq⟩ := ih hc k hkc
+        refine ⟨?_, fun _ => ?_⟩
+        · rw [List.take_append_of_le_length (by omega)]
+          exact hp
+        · rcases hkc.lt_or_eq with hlt' | rfl
+          · exact hq hlt'
+          · exact ⟨q, hs⟩
+    · simp [List.take_of_length_le hc.le]
 
 -- The final answers of two different numbers found by one strategy are different, and neither
 -- is a prefix of the other.
