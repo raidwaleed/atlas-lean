@@ -80,10 +80,9 @@ public theorem sum_gammaBinom_shift_of_binomial_poly_identity' (s n m r : ℕ)
     (-1 : ℂ) ^ p k * f k * (C x ^ (2 * (u - p k) + v) * S x ^ (2 * p k + v))
   let R (k : ℕ) (x : ℝ) :=
     (-1 : ℂ) ^ q k * g k * (C x ^ (2 * (u - q k) + v) * S x ^ v)
-  let c : ℂ := (2 : ℂ) ^ (-2 * u - 2 * v) * Real.pi
   have htwo : (2 : ℂ) ≠ 0 := by norm_num
-  have hc : c ≠ 0 := mul_ne_zero (cpow_ne_zero_iff.mpr (Or.inl htwo))
-    (ofReal_ne_zero.mpr Real.pi_ne_zero)
+  have hc : (2 : ℂ) ^ (-2 * u - 2 * v) * Real.pi ≠ 0 :=
+    mul_ne_zero (cpow_ne_zero_iff.mpr (Or.inl htwo)) (ofReal_ne_zero.mpr Real.pi_ne_zero)
   have hshift (j : ℕ) : -1 < (2 * (j : ℂ) + v).re := by
     norm_num [add_re, mul_re]
     linarith [Nat.cast_nonneg (α := ℝ) j]
@@ -92,11 +91,10 @@ public theorem sum_gammaBinom_shift_of_binomial_poly_identity' (s n m r : ℕ)
       (hshift (p k))).const_mul _
   have hR (k : ℕ) (hk : k ∈ Icc m r) : IntervalIntegrable (R k) volume 0 Real.pi :=
     (intervalIntegrable_cos_half_cpow_mul_sin_half_cpow _ _ (hq k hk) hv).const_mul _
+  -- At `t = -(cos (x / 2) ^ 2)⁻¹` the polynomial identity becomes `∑ L k x = ∑ R k x`.
   have hpoint : Set.EqOn (fun x => ∑ k ∈ Icc s n, L k x) (fun x => ∑ k ∈ Icc m r, R k x)
       (Set.Ioo 0 Real.pi) := by
-    intro x hx
-    have hx₀ := hx.1
-    have hxπ := hx.2
+    rintro x ⟨hx₀, hxπ⟩
     have hC : C x ≠ 0 := ofReal_ne_zero.mpr
       (Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith⟩).ne'
     have hS : S x ≠ 0 := ofReal_ne_zero.mpr
@@ -104,111 +102,56 @@ public theorem sum_gammaBinom_shift_of_binomial_poly_identity' (s n m r : ℕ)
     have hsq : C x ^ 2 + S x ^ 2 = 1 := by
       dsimp only [C, S]
       exact_mod_cast Real.cos_sq_add_sin_sq (x / 2)
-    have hbase : 1 + -(C x ^ 2)⁻¹ = -(S x ^ 2) / C x ^ 2 := by
+    have hbase : 1 + -1 * (C x ^ 2)⁻¹ = -1 * S x ^ 2 * (C x ^ 2)⁻¹ := by
       field_simp
       linear_combination hsq
-    let weight := C x ^ (2 * u + v) * S x ^ v
-    have h := congrArg (fun y : ℂ => weight * y) (hP (-(C x ^ 2)⁻¹))
-    change weight * (∑ k ∈ Icc s n, _) = weight * (∑ k ∈ Icc m r, _) at h
-    rw [Finset.mul_sum, Finset.mul_sum] at h
-    have hcancel (j : ℕ) :
-        C x ^ (2 * (u - j) + v) = C x ^ (2 * u + v) / C x ^ (2 * j : ℕ) := by
-      rw [show 2 * (u - (j : ℂ)) + v = 2 * u + v - ((2 * j : ℕ) : ℂ) by
-        push_cast; ring, cpow_sub _ _ hC, cpow_natCast]
-    calc
-      (∑ k ∈ Icc s n, L k x) =
-          ∑ k ∈ Icc s n, weight * (f k * (1 + -(C x ^ 2)⁻¹) ^ p k) := by
-        refine Finset.sum_congr rfl fun k _ => ?_
-        dsimp only [L, weight]
-        rw [hcancel, cpow_add _ _ hS,
-          show 2 * (p k : ℂ) = ((2 * p k : ℕ) : ℂ) by push_cast; rfl,
-          cpow_natCast, hbase, div_pow,
-          show -(S x ^ (2 : ℕ)) = (-1 : ℂ) * S x ^ 2 by ring, mul_pow]
-        simp only [← pow_mul]
-        ring
-      _ = ∑ k ∈ Icc m r, weight * (g k * (-(C x ^ 2)⁻¹) ^ q k) := h
-      _ = ∑ k ∈ Icc m r, R k x := by
-        refine Finset.sum_congr rfl fun k _ => ?_
-        dsimp only [R, weight]
-        rw [hcancel, show -(C x ^ (2 : ℕ))⁻¹ = (-1 : ℂ) * (C x ^ 2)⁻¹ by ring,
-          mul_pow, inv_pow, ← pow_mul]
-        ring
-  have hLeval (k : ℕ) (hk : k ∈ Icc s n) :
-      (∫ x in (0 : ℝ)..Real.pi, L k x) = c *
-        ((-1) ^ p k * f k *
-          gammaBinom (2 * (u - p k) + v) ((2 * (u - p k) + v) / 2) *
-          gammaBinom (2 * p k + v) ((2 * p k + v) / 2) *
-          (gammaBinom (u + v) ((2 * p k + v) / 2))⁻¹) := by
-    dsimp only [L, C, S]
-    rw [intervalIntegral.integral_const_mul,
-      integral_cos_half_cpow_mul_sin_half_cpow _ _ (hp k hk) (hshift (p k)),
-      show -(2 * (u - (p k : ℂ)) + v) - (2 * p k + v) = -2 * u - 2 * v by ring,
-      show (2 * (u - (p k : ℂ)) + v + (2 * p k + v)) / 2 = u + v by ring]
-    have he : gammaBinom (u + v) ((2 * (u - p k) + v) / 2) =
-        gammaBinom (u + v) ((2 * p k + v) / 2) := by
-      simp only [gammaBinom]
-      rw [show u + v - (2 * (u - (p k : ℂ)) + v) / 2 + 1 =
-        (2 * p k + v) / 2 + 1 by ring,
-        show u + v - (2 * (p k : ℂ) + v) / 2 + 1 =
-          (2 * (u - p k) + v) / 2 + 1 by ring, mul_comm]
-    rw [he]
-    dsimp only [c]
-    ring
-  have hReval (k : ℕ) (hk : k ∈ Icc m r) :
-      (∫ x in (0 : ℝ)..Real.pi, R k x) = c * gammaBinom v (v / 2) *
-        ((-1) ^ q k * g k * 2 ^ (2 * q k) *
-          gammaBinom (2 * (u - q k) + v) ((2 * (u - q k) + v) / 2) *
-          (gammaBinom (u - q k + v) (v / 2))⁻¹) := by
-    dsimp only [R, C, S]
+    have hcos (j : ℕ) :
+        C x ^ (2 * (u - j) + v) = C x ^ (2 * u + v) * ((C x ^ 2)⁻¹) ^ j := by
+      rw [show 2 * (u - (j : ℂ)) + v = 2 * u + v - ((2 * j : ℕ) : ℂ) by push_cast; ring,
+        cpow_sub _ _ hC, cpow_natCast, pow_mul, inv_pow, div_eq_mul_inv]
+    have hsin (j : ℕ) : S x ^ (2 * j + v) = (S x ^ 2) ^ j * S x ^ v := by
+      rw [cpow_add _ _ hS, ← pow_mul, ← cpow_natCast, Nat.cast_mul, Nat.cast_ofNat]
+    have h := congrArg (C x ^ (2 * u + v) * S x ^ v * ·) (hP (-1 * (C x ^ 2)⁻¹))
+    simp only [hbase, mul_sum, mul_pow] at h
+    refine (sum_congr rfl fun k _ => ?_).trans (h.trans (sum_congr rfl fun k _ => ?_))
+    · simp only [L, hcos, hsin]
+      ring
+    · simp only [R, hcos]
+      ring
+  have hI := intervalIntegral.integral_congr_Ioo_of_le (μ := volume) Real.pi_pos.le hpoint
+  rw [intervalIntegral.integral_finsetSum hL, intervalIntegral.integral_finsetSum hR] at hI
+  have hsymm (a b : ℂ) : gammaBinom a b = gammaBinom a (a - b) := by
+    rw [gammaBinom, gammaBinom, sub_sub_cancel, mul_comm (Gamma _)]
+  have hvΓ : gammaBinom v (v / 2) ≠ 0 := by
+    have hn : Gamma (v / 2 + 1) ≠ 0 := Gamma_ne_zero_of_re_pos (by
+      rw [add_re, div_ofNat_re, one_re]
+      linarith)
+    rw [gammaBinom, show v - v / 2 = v / 2 by ring]
+    refine div_ne_zero (Gamma_ne_zero_of_re_pos ?_) (mul_ne_zero hn hn)
+    rw [add_re, one_re]
+    linarith
+  -- Clear the two nonzero constants; each side is then the sum of the evaluated integrals.
+  refine (eq_inv_mul_iff_mul_eq₀ hvΓ).mpr (mul_left_cancel₀ hc ?_)
+  simp only [mul_sum]
+  refine (sum_congr rfl fun k hk => ?_).trans (hI.symm.trans (sum_congr rfl fun k hk => ?_))
+  · dsimp only [R, C, S]
     rw [intervalIntegral.integral_const_mul,
       integral_cos_half_cpow_mul_sin_half_cpow _ _ (hq k hk) hv,
       show -(2 * (u - (q k : ℂ)) + v) - v =
         (-2 * u - 2 * v) + ((2 * q k : ℕ) : ℂ) by push_cast; ring,
       cpow_add _ _ htwo, cpow_natCast,
-      show (2 * (u - (q k : ℂ)) + v + v) / 2 = u - q k + v by ring]
-    have he : gammaBinom (u - q k + v) ((2 * (u - q k) + v) / 2) =
-        gammaBinom (u - q k + v) (v / 2) := by
-      simp only [gammaBinom]
-      rw [show u - (q k : ℂ) + v - (2 * (u - q k) + v) / 2 + 1 = v / 2 + 1 by ring,
-        show u - (q k : ℂ) + v - v / 2 + 1 =
-          (2 * (u - q k) + v) / 2 + 1 by ring, mul_comm]
-    rw [he]
-    dsimp only [c]
+      show (2 * (u - (q k : ℂ)) + v + v) / 2 = u - q k + v by ring,
+      hsymm (u - q k + v) (v / 2),
+      show u - (q k : ℂ) + v - v / 2 = (2 * (u - q k) + v) / 2 by ring]
     ring
-  have hI := intervalIntegral.integral_congr_Ioo_of_le (μ := volume) Real.pi_pos.le hpoint
-  rw [intervalIntegral.integral_finsetSum hL, intervalIntegral.integral_finsetSum hR] at hI
-  have hI' :
-      (∑ k ∈ Icc s n,
-        (-1) ^ p k * f k *
-          gammaBinom (2 * (u - p k) + v) ((2 * (u - p k) + v) / 2) *
-          gammaBinom (2 * p k + v) ((2 * p k + v) / 2) *
-          (gammaBinom (u + v) ((2 * p k + v) / 2))⁻¹) =
-        gammaBinom v (v / 2) *
-          (∑ k ∈ Icc m r,
-            (-1) ^ q k * g k * 2 ^ (2 * q k) *
-              gammaBinom (2 * (u - q k) + v) ((2 * (u - q k) + v) / 2) *
-              (gammaBinom (u - q k + v) (v / 2))⁻¹) := by
-    apply mul_left_cancel₀ hc
-    rw [← mul_assoc]
-    calc
-      _ = ∑ k ∈ Icc s n, ∫ x in (0 : ℝ)..Real.pi, L k x := by
-        rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun k hk => (hLeval k hk).symm
-      _ = ∑ k ∈ Icc m r, ∫ x in (0 : ℝ)..Real.pi, R k x := hI
-      _ = _ := by
-        rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun k hk => hReval k hk
-  have hvΓ : gammaBinom v (v / 2) ≠ 0 := by
-    rw [gammaBinom, show v - v / 2 + 1 = v / 2 + 1 by ring]
-    apply div_ne_zero
-    · apply Gamma_ne_zero_of_re_pos
-      rw [add_re, one_re]
-      linarith
-    · have hn : Gamma (v / 2 + 1) ≠ 0 := Gamma_ne_zero_of_re_pos (by
-        rw [add_re, div_ofNat_re, one_re]
-        linarith)
-      exact mul_ne_zero hn hn
-  rw [hI', ← mul_assoc, inv_mul_cancel₀ hvΓ, one_mul]
+  · dsimp only [L, C, S]
+    rw [intervalIntegral.integral_const_mul,
+      integral_cos_half_cpow_mul_sin_half_cpow _ _ (hp k hk) (hshift (p k)),
+      show -(2 * (u - (p k : ℂ)) + v) - (2 * p k + v) = -2 * u - 2 * v by ring,
+      show (2 * (u - (p k : ℂ)) + v + (2 * p k + v)) / 2 = u + v by ring,
+      hsymm (u + v) ((2 * p k + v) / 2),
+      show u + v - (2 * (p k : ℂ) + v) / 2 = (2 * (u - p k) + v) / 2 by ring]
+    ring
 
 end
 
