@@ -33,98 +33,25 @@ theorem exists_equiv_leftInvariant_setoid (G : Type*) [Group G] (H : Subgroup G)
     ∃ e : {K : Subgroup G // H ≤ K} ≃
         {P : Setoid G // (∀ g {a b}, P.r a b → P.r (g * a) (g * b)) ∧ ∀ h : G, h ∈ H → P.r 1 h},
       ∀ K L, K.1 ≤ L.1 ↔ ∀ a b : G, (e K).1.r a b → (e L).1.r a b := by
-  have setoid_ext :
-      ∀ {P Q : Setoid G}, (∀ a b, P.r a b ↔ Q.r a b) → P = Q := by
-    intro P Q h
-    cases P with
-    | mk prel piseqv =>
-      cases Q with
-      | mk qrel qiseqv =>
-        have hrel : prel = qrel := by
-          funext a b
-          exact propext (h a b)
-        subst qrel
-        rfl
-  let e : {K : Subgroup G // H ≤ K} ≃
-      {P : Setoid G //
-        (∀ g {a b}, P.r a b → P.r (g * a) (g * b)) ∧
-          ∀ h : G, h ∈ H → P.r 1 h} :=
-    { toFun := fun K =>
-        ⟨
-          { r := fun a b => a⁻¹ * b ∈ K.1
-            iseqv := {
-              refl := by
-                intro a
-                simp
-              symm := by
-                intro a b hab
-                have h := K.1.inv_mem hab
-                simpa using h
-              trans := by
-                intro a b c hab hbc
-                have h := K.1.mul_mem hab hbc
-                simpa [mul_assoc] using h
-            } },
-          by
-            constructor
-            · intro g a b hab
-              change (g * a)⁻¹ * (g * b) ∈ K.1
-              simpa [mul_assoc] using hab
-            · intro h hh
-              change 1⁻¹ * h ∈ K.1
-              simpa using K.2 hh
-        ⟩
-      invFun := fun P =>
-        ⟨
-          { carrier := {g | P.1.r 1 g}
-            one_mem' := P.1.iseqv.refl 1
-            mul_mem' := by
-              intro a b ha hb
-              apply P.1.iseqv.trans ha
-              simpa using P.2.1 a hb
-            inv_mem' := by
-              intro a ha
-              apply P.1.iseqv.symm
-              simpa using P.2.1 (a⁻¹) ha },
-          by
-            intro h hh
-            exact P.2.2 h hh
-        ⟩
-      left_inv := by
-        intro K
-        apply Subtype.ext
-        apply Subgroup.ext
-        intro g
-        change (1 : G)⁻¹ * g ∈ K.1 ↔ g ∈ K.1
-        simp
-      right_inv := by
-        intro P
-        apply Subtype.ext
-        apply setoid_ext
-        intro a b
-        change P.1.r 1 (a⁻¹ * b) ↔ P.1.r a b
-        constructor
-        · intro hab
-          have h := P.2.1 a hab
-          simpa [mul_assoc] using h
-        · intro hab
-          have h := P.2.1 (a⁻¹) hab
-          simpa [mul_assoc] using h }
-  refine ⟨e, ?_⟩
-  intro K L
-  constructor
-  · intro hKL a b hab
-    have hk : a⁻¹ * b ∈ K.1 := by
-      change a⁻¹ * b ∈ K.1 at hab
-      exact hab
-    change a⁻¹ * b ∈ L.1
-    exact hKL hk
-  · intro hrel g hg
-    have hk : (e K).1.r 1 g := by
-      change 1⁻¹ * g ∈ K.1
-      simpa using hg
-    have hl := hrel 1 g hk
-    change 1⁻¹ * g ∈ L.1 at hl
-    simpa using hl
+  have rel_one_iff (P : Setoid G) (hP : ∀ g {a b}, P.r a b → P.r (g * a) (g * b)) (a b : G) :
+      P.r 1 (a⁻¹ * b) ↔ P.r a b :=
+    ⟨fun h => by simpa using hP a h, fun h => by simpa using hP a⁻¹ h⟩
+  refine ⟨{
+    toFun := fun K => ⟨⟨fun a b => a⁻¹ * b ∈ K.1, fun a => by simp,
+      fun h => by simpa using K.1.inv_mem h,
+      fun h h' => by simpa [mul_assoc] using K.1.mul_mem h h'⟩,
+      fun g a b h => by simpa [mul_assoc] using h, fun h hh => by simpa using K.2 hh⟩
+    invFun := fun P => ⟨{
+      carrier := {g | P.1.r 1 g}
+      one_mem' := P.1.iseqv.refl 1
+      mul_mem' := fun {a _} ha hb => P.1.iseqv.trans ha (by simpa using P.2.1 a hb)
+      inv_mem' := fun {a} ha => P.1.iseqv.symm (by simpa using P.2.1 a⁻¹ ha) }, P.2.2⟩
+    left_inv := fun K => Subtype.ext (Subgroup.ext fun g => by
+      change (1 : G)⁻¹ * g ∈ K.1 ↔ g ∈ K.1
+      simp)
+    right_inv := fun P => Subtype.ext (Setoid.ext (rel_one_iff P.1 P.2.1)) }, fun K L => ?_⟩
+  refine ⟨fun h a b hab => h hab, fun h g hg => ?_⟩
+  have hl : 1⁻¹ * g ∈ L.1 := h 1 g (by simpa using hg : 1⁻¹ * g ∈ K.1)
+  simpa using hl
 
 end Subgroup
