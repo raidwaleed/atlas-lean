@@ -1,5 +1,11 @@
 # Feature-type-penalized graphical lasso
 
+Sparse Gaussian graphical models of gene expression whose nodes are both total expression levels and relative isoform abundances. After normalization, let $S$ be the sample covariance matrix of the [total expression](total-expression.md) (TE) of the genes and the [isoform ratios](isoform-ratio.md) (IR) of their isoforms, without the [least abundant isoform](is-least-abundant-choice.md) of each gene. The *transcriptome-wide network* is the support of the [estimated precision matrix](is-estimate.md) $\hat\Theta$ for $S$ and the [feature-type penalty matrix](penalty-matrix.md): an edge joins features $r\ne c$ when $\hat\Theta_{rc}\ne0$.
+
+TE–TE edges indicate co-regulated transcription, TE–IR edges indicate a gene whose expression level is associated with another gene's splicing (for example a splicing factor and its target), and IR–IR edges indicate co-regulated splicing.
+
+The objective is the negative Gaussian log-likelihood of a precision matrix plus a weighted lasso penalty; a zero entry of $\Theta$ means conditional independence of the two features given all others in a Gaussian model, so edges are partial rather than marginal correlations. Using isoform ratios instead of isoform-level expression matters because transcriptional regulation changes all isoform levels of a gene together, while splicing regulation changes their proportions; a network on isoform expression levels would confound the two mechanisms. Separate penalties let the densities of the three edge classes be tuned independently despite their very different numbers of candidate pairs. Saha et al. leave the diagonal unpenalized ($\lambda_d = 0$), use a small penalty $\lambda_s = 0.05$ between features of the same gene, choose $\lambda_{tt}, \lambda_{ti}, \lambda_{ii}$ to give a scale-free topology, and fit per-tissue networks for 16 GTEx tissues with a scalable graphical lasso solver; network hubs were strongly enriched for splicing and RNA-binding genes.
+
 ## Total expression and isoform ratios
 
 - [Total expression of a gene](total-expression.md)
@@ -71,3 +77,8 @@
 - [Partial correlations lie in `(-1, 1)`](abs-partial-corr-lt-one.md)
 - [Partial correlation in the Gaussian model with precision `Θ`](partial-correlation-submatrix-inv.md)
 - [Conditional independence in the Gaussian model](cond-indep-fun-iff-not-adj.md)
+
+## Sources
+
+- A. Saha, Y. Kim, A. D. H. Gewirtz, et al., "Co-expression networks reveal the tissue-specific regulation of transcription and splicing", Genome Research 27 (2017), 1843–1858, <https://doi.org/10.1101/gr.216721.116> (PMC5668942), Methods "Per-tissue Transcriptome-Wide Networks", Equations (1)–(2).
+- J. Friedman, T. Hastie, R. Tibshirani, "Sparse inverse covariance estimation with the graphical lasso", Biostatistics 9 (2008), 432–441, <https://doi.org/10.1093/biostatistics/kxm045>.
