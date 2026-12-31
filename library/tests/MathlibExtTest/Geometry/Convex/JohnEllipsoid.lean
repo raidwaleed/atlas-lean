@@ -59,7 +59,7 @@ example (T : Matrix (Fin 2) (Fin 2) ℝ) (c : EuclideanSpace ℝ (Fin 2))
     refine ⟨Matrix.PosDef.one, h.le, fun T' c' _ hsub => ?_⟩
     rw [h]
     exact measure_mono hsub
-  have hK := john_ellipsoid 2 (by norm_num) (closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1)
+  have hK := john_ellipsoid 2 (closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1)
     (isCompact_closedBall _ _) (convex_closedBall _ _)
     (by rw [interior_closedBall _ one_ne_zero]; exact ⟨0, by simp⟩)
   exact hK.2.1 T 1 c 0 h hmax
@@ -67,7 +67,7 @@ example (T : Matrix (Fin 2) (Fin 2) ℝ) (c : EuclideanSpace ℝ (Fin 2))
 -- Symmetry: a maximal ellipsoid of the origin-symmetric unit ball is centered at the origin.
 example (T : Matrix (Fin 2) (Fin 2) ℝ) (c : EuclideanSpace ℝ (Fin 2))
     (h : IsMaximalEllipsoid (closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1) T c) : c = 0 := by
-  have hK := john_ellipsoid 2 (by norm_num) (closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1)
+  have hK := john_ellipsoid 2 (closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1)
     (isCompact_closedBall _ _) (convex_closedBall _ _)
     (by rw [interior_closedBall _ one_ne_zero]; exact ⟨0, by simp⟩)
   exact hK.2.2 (fun x hx => by simpa using hx) T c h
@@ -75,6 +75,6 @@ example (T : Matrix (Fin 2) (Fin 2) ℝ) (c : EuclideanSpace ℝ (Fin 2))
 -- Existence for the unit ball in the line.
 example : ∃ (T : Matrix (Fin 1) (Fin 1) ℝ) (c : EuclideanSpace ℝ (Fin 1)),
     IsMaximalEllipsoid (closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1) T c :=
-  (john_ellipsoid 1 le_rfl (closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1)
+  (john_ellipsoid 1 (closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1)
     (isCompact_closedBall _ _) (convex_closedBall _ _)
     (by rw [interior_closedBall _ one_ne_zero]; exact ⟨0, by simp⟩)).1

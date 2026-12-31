@@ -87,12 +87,8 @@ example (P : Finset (EuclideanSpace ℝ (Fin 2))) (hcard : P.card = 576)
         (Real.sqrt_nonneg _)
       _ = 2 := Real.mul_self_sqrt (by norm_num)
       _ ≤ _ := by linarith
-  have hlen : 2 * Real.sqrt P.card = 48 := by rw [hcard]; norm_num
-  have hside : 2 * Real.sqrt P.card / 12 = 4 := by rw [hlen]; norm_num
-  have h := card_densityGridCell_le_of_isAlphaDense P (k := 12) hα hdense hgeneral hmin
-    (by norm_num) (by rw [hcard]; norm_num) (fun _ => 0)
-    (by simpa only [hlen, zero_add] using henclosed)
-    (by simpa only [Nat.cast_ofNat, hside, zero_add] using hoff) (fun _ => 11)
+  have h := card_densityGridCell_le_of_isAlphaDense P (k := 12) hα hmin
+    (by norm_num) (by rw [hcard]; norm_num) (fun _ => 0) (fun _ => 11)
   norm_num [hcard] at h
   simp only [Fin.forall_fin_two, Set.mem_Icc]
   exact_mod_cast h

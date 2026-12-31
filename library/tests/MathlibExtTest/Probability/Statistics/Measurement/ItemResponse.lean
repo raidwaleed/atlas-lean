@@ -174,7 +174,7 @@ example (θ : ℝ) :
       {fun _ => false} := by decide
   have h2 : Finset.univ.filter (fun x : Fin 2 → Bool => totalScore x = 2) =
       {fun _ => true} := by decide
-  have h := raschPMF_given_totalScore (by decide) difficulties difficulties_centered
+  have h := raschPMF_given_totalScore difficulties
   constructor
   · rw [((h 0 (by decide)).2 θ).2 _ (by decide), h0, Finset.sum_singleton,
       div_self (Real.exp_pos _).ne']
@@ -188,7 +188,7 @@ example (θ : ℝ) :
       Real.exp 1 / (Real.exp 1 + Real.exp (-1)) := by
   have h1 : Finset.univ.filter (fun x : Fin 2 → Bool => totalScore x = 1) =
       {![true, false], ![false, true]} := by decide
-  have h := raschPMF_given_totalScore (by decide) difficulties difficulties_centered 1 (by decide)
+  have h := raschPMF_given_totalScore difficulties 1 (by decide)
   dsimp only
   rw [(h.2 θ).2 _ (by decide), h1, Finset.sum_pair (by decide)]
   norm_num [Finset.sum_filter, Fin.sum_univ_two, difficulties]

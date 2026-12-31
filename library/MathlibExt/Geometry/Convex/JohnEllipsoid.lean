@@ -680,7 +680,7 @@ private lemma IsMaximalEllipsoid.unique {K : Set (EuclideanSpace ℝ (Fin n))} (
   have := h₁.det_le hpd hsub'
   linarith
 
-/-- **John's maximal-volume inscribed ellipsoid.** Let `K ⊆ ℝⁿ` (`n ≥ 1`) be compact and convex
+/-- **John's maximal-volume inscribed ellipsoid.** Let `K ⊆ ℝⁿ` be compact and convex
 with nonempty interior. Then:
 
 1. (Existence.) some ellipsoid `T(B₂ⁿ) + c`, with `T` positive definite and symmetric, contained
@@ -688,8 +688,7 @@ with nonempty interior. Then:
 2. (Uniqueness.) two such maximal ellipsoids have the same `T` and the same `c`;
 3. (Symmetry.) if `K = -K`, the center `c` of a maximal ellipsoid is `0`.
 
-The hypothesis `1 ≤ n` of the page is not used, as the statement holds in dimension `0`, and is
-named `_hn`.
+The cited statement takes `1 ≤ n`; the theorem also holds in dimension `0`.
 
 Source: [R. Howard, *The John ellipsoid theorem* (§2, Lemma 2.1, and §4, Lemma 4.1, Proposition 4.2
 and Theorem 3)][howard1997john], for items 1 and 2. The source does not state item 3, which is
@@ -698,7 +697,7 @@ of the same volume, with center `-c`. The proof of its Theorem 2 (§3, p. 6) say
 variant of Lemma 2.1 gives a symmetric ellipsoid of maximal volume in a symmetric body, for the
 `√n` bound, without relating it to the unique maximal ellipsoid. The page's other sources, John
 (1948) and Artstein-Avidan, Giannopoulos and Milman, were not opened. -/
-theorem john_ellipsoid (n : ℕ) (_hn : 1 ≤ n) (K : Set (EuclideanSpace ℝ (Fin n)))
+theorem john_ellipsoid (n : ℕ) (K : Set (EuclideanSpace ℝ (Fin n)))
     (hKc : IsCompact K) (hKconv : Convex ℝ K) (hKint : (interior K).Nonempty) :
     (∃ (T : Matrix (Fin n) (Fin n) ℝ) (c : EuclideanSpace ℝ (Fin n)), IsMaximalEllipsoid K T c) ∧
     (∀ (T₁ T₂ : Matrix (Fin n) (Fin n) ℝ) (c₁ c₂ : EuclideanSpace ℝ (Fin n)),

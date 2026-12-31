@@ -286,13 +286,12 @@ theorem totalScore_sufficient_rasch {ι : Type*} [Fintype ι]
     ENNReal.coe_toNNReal (hh _)]
   exact raschPMF_factor_eq b x θ
 
-/-- **Rasch pattern probability given the raw score.** For `k ≥ 1` items with centered
-difficulties `b`, the patterns of any score `r ≤ k` have a positive normalizing sum `Z`.
-At every ability the score has positive probability. Conditional on that score, each
-pattern has probability `w x / Z`, independent of ability, where `w x` is the exponential
-of minus the sum of difficulties of the items answered correctly. This includes both
-extreme scores. The item count and centering hypotheses specify the model convention.
-The cancellation itself also holds for zero items and uncentered difficulties.
+/-- **Rasch pattern probability given the raw score.** For `k` items with real difficulties `b`,
+the patterns of any score `r ≤ k` have a positive normalizing sum `Z`. At every ability the score
+has positive probability. Conditional on that score, each pattern has probability `w x / Z`,
+independent of ability, where `w x` is the exponential of minus the sum of difficulties of the
+items answered correctly (including both extreme scores). The cited model takes `k ≥ 1` and
+centered difficulties `∑ i, b i = 0`; the cancellation also holds for `k = 0` and arbitrary `b`.
 
 Source: [Helmut Strasser, *The covariance structure of cml-estimates in the Rasch model*
 (manuscript of 23 August 2012, §1, p. 2 and §3, p. 10, definitions
@@ -302,8 +301,8 @@ negative of the difficulty used here.
 Source: [Patrick Mair and Reinhold Hatzinger, *Extended Rasch Modeling: The eRm Package
 for the Application of IRT Models in R* (§2.2, (3), p. 3)][mair2007extended]
 (not read; unverified). -/
-theorem raschPMF_given_totalScore {k : ℕ} (_hk : 1 ≤ k) (b : Fin k → ℝ)
-    (_hb : ∑ i, b i = 0) (r : ℕ) (hr : r ≤ k) :
+theorem raschPMF_given_totalScore {k : ℕ} (b : Fin k → ℝ)
+    (r : ℕ) (hr : r ≤ k) :
     let D := Finset.univ.filter (fun x : Fin k → Bool => totalScore x = r)
     let w := fun x : Fin k → Bool =>
       Real.exp (-∑ i ∈ Finset.univ.filter (fun i => x i = true), b i)

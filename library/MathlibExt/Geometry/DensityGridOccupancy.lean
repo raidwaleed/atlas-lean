@@ -296,26 +296,21 @@ public theorem card_densityGridCell_le (P : Finset (EuclideanSpace ℝ (Fin 2)))
     _ = _ := by rw [hLs]; ring
 
 open MathlibExt.Geometry.PointSetDensityWanted in
-/-- **Occupancy bound for a cell in the density grid.** Let $P$ be an $\alpha$-dense set of $n$
-plane points, with $\alpha\ge\sqrt{2}\,3^{1/4}/\sqrt{\pi}$. Suppose no three sites are collinear
-and the minimum distance between distinct sites is $1$. For an integer $k\ge 3\alpha^2$ with
-$n\ge\lceil 12k^2/\alpha^2\rceil$, enclose $P$ in an axis-aligned square of side $\alpha\sqrt n$.
-Subdivide it into $k$ rows and $k$ columns with no site on a grid line. Then each cell contains
-at most $2\alpha^2 n/k^2$ sites. The closed intervals in the count give the same sites as the
-open cell because its boundary is empty of sites. Density, general position, enclosure, and
-boundary avoidance are hypotheses of the grid construction; the local packing estimate needs
-only the separation and the cell size.
+/-- **Occupancy bound for a cell in the density grid.** Let $P$ be a finite set of $n$ plane
+points with minimum distance $1$ between distinct points, and let
+$\alpha\ge\sqrt{2}\,3^{1/4}/\sqrt{\pi}$ and $k\ge 3\alpha^2$ with
+$n\ge\lceil 12k^2/\alpha^2\rceil$. Subdivide any axis-aligned square of side $\alpha\sqrt n$
+into $k$ rows and $k$ columns; then each closed cell contains at most $2\alpha^2 n/k^2$ points of
+$P$. The cited grid construction also assumes $\alpha$-density, general position, enclosure of $P$,
+and boundary avoidance; the local packing estimate needs only the separation and cell size.
 
 Source: [A. Dumitrescu and J. Pach, *Partitioning Complete Geometric Graphs on Dense Point Sets
 into Plane Subgraphs* (§2, p. 9:4, equation (3) and Lemma 8)][dumitrescu2024partitioning]. -/
 public theorem card_densityGridCell_le_of_isAlphaDense (P : Finset (EuclideanSpace ℝ (Fin 2)))
     {α : ℝ} (hα : Real.sqrt 2 * Real.sqrt (Real.sqrt 3) / Real.sqrt Real.pi ≤ α)
-    (_hdense : IsAlphaDense α P)
-    (_hgeneral : EuclideanGeometry.NonTrilinear (P : Set (EuclideanSpace ℝ (Fin 2))))
     (hmin : (P : Set (EuclideanSpace ℝ (Fin 2))).infsep = 1)
     {k : ℕ} (hk : 3 * α ^ 2 ≤ k) (hn : ⌈12 * (k : ℝ) ^ 2 / α ^ 2⌉₊ ≤ P.card)
-    (o : Fin 2 → ℝ) (_henclosed : ∀ p ∈ P, ∀ j, p j ∈ Icc (o j) (o j + α * Real.sqrt P.card))
-    (_hoff : ∀ p ∈ P, ∀ j (r : Fin (k + 1)), p j ≠ o j + (r : ℕ) * (α * Real.sqrt P.card / k))
+    (o : Fin 2 → ℝ)
     (cell : Fin 2 → Fin k) :
     let L := α * Real.sqrt P.card / k
     let a := fun j => o j + (cell j : ℕ) * L

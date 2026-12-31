@@ -25,17 +25,17 @@ private theorem complement_div {a q : ℕ} (haq : a ≤ q) (hq : 0 < q) :
     ((q - a : ℕ) : ℝ) / q = 1 - (a : ℝ) / q := by
   rw [Nat.cast_sub haq, sub_div, div_self (Nat.cast_ne_zero.mpr hq.ne')]
 
-/-- **Spacing of reduced fractions modulo one.** Let $Q$ be a positive integer and let
-$a/q$ and $b/r$ be distinct reduced fractions with $1 \le a \le q \le Q$ and
+/-- **Spacing of rational fractions modulo one.** Let $Q$ be a positive integer and let
+$a/q$ and $b/r$ be distinct fractions with $1 \le a \le q \le Q$ and
 $1 \le b \le r \le Q$. Writing $\|x\|=\min_{k\in\mathbb Z}|x-k|$, we have
-$\|a/q-b/r\|\ge 1/(qr)\ge 1/Q^2$. The coprimality assumptions describe the reduced
-fractions in the statement; distinctness alone suffices for the estimate in this range.
+$\|a/q-b/r\|\ge 1/(qr)\ge 1/Q^2$. The cited statement is for reduced fractions; distinctness
+alone suffices for the bound in this range.
 
 Source: [H. L. Montgomery and R. C. Vaughan, *The large sieve* (1973, §2, p. 123,
 before (2.6))][montgomeryVaughan1973LargeSieve]. -/
 public theorem fareyFractionSpacing {Q a b q r : ℕ} (hQ : 0 < Q)
     (ha : 1 ≤ a) (haq : a ≤ q) (hqQ : q ≤ Q) (hb : 1 ≤ b) (hbr : b ≤ r) (hrQ : r ≤ Q)
-    (_haqCop : a.Coprime q) (_hbrCop : b.Coprime r) (hne : (a : ℝ) / q ≠ (b : ℝ) / r) :
+    (hne : (a : ℝ) / q ≠ (b : ℝ) / r) :
     1 / ((q : ℝ) * r) ≤ MetaMathlibExt.distToNearestInt ((a : ℝ) / q - (b : ℝ) / r) ∧
       1 / (Q : ℝ) ^ 2 ≤ 1 / ((q : ℝ) * r) := by
   have hq : 0 < q := ha.trans haq

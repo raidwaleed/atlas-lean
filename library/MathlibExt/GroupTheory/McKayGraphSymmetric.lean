@@ -76,7 +76,7 @@ representations* (§2, Corollary 2.1, p. 2, formula (2.1) with the multiset of n
 self-duality of the standard representation on p. 3)][suter2005quantumv1]
 (not read; unverified). -/
 theorem multiplicity_tprod_symm (G : Subgroup (Matrix.specialUnitaryGroup (Fin 2) ℂ))
-    [Fintype G] (_hG : G ≠ ⊥) :
+    [Fintype G] :
     (∀ {m n : ℕ} (ρU : G →* Matrix.GeneralLinearGroup (Fin m) ℂ)
         (ρW : G →* Matrix.GeneralLinearGroup (Fin n) ℂ),
         IsIrreducibleRep ρU → IsIrreducibleRep ρW →
