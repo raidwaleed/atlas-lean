@@ -13,7 +13,7 @@ compact operator on $L^2(M,S)$.
 - [Integer Sobolev spaces of bundle sections](weak-sobolev-sections.md)
 - [Minimal and maximal domains of a Dirac operator](minimal-and-maximal-dirac-domains.md)
 - [Densely defined operators and adjoints](../../../../../Analysis/operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
-- [Spectrum and eigenvalues of a closed operator](../../../../../Analysis/operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Resolvent set of an operator with a domain](../../../../../Analysis/operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md)
 
 ## Proof depends on
 

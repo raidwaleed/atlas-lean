@@ -15,7 +15,8 @@ possibly $-\infty$, which is the bottom of the [spectrum](../../../../Analysis/o
 - [Scaled Cartesian Hermite products in three dimensions](../../../../Analysis/hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/cartesian-hermite-eigenbases/scaled-cartesian-hermite-products.md)
 - [Schwartz functions and their seminorm topology](../../../../Analysis/distributions/tempered-distributions/definitions-and-examples/schwartz-space.md)
 - [Closable operator and its closure](../../../../Analysis/operator-theory/symmetric-and-closed-unbounded-operators/closable-operator-and-closure.md)
-- [Spectrum and eigenvalues of a closed operator](../../../../Analysis/operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Spectrum of an operator with a domain](../../../../Analysis/operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Eigenvalues of an operator with a domain](../../../../Analysis/operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/eigenvalues-of-an-operator-with-a-domain.md)
 
 ## Proof depends on
 

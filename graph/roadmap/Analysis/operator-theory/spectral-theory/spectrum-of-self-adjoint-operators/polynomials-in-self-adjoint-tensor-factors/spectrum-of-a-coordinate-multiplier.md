@@ -4,7 +4,7 @@ Let $\mu$ be a $\sigma$-finite positive Borel measure on $\mathbb R$. Let $A$ be
 
 ## Depends on
 
-- [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Spectrum of an operator with a domain](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 
 ## Proof depends on
 

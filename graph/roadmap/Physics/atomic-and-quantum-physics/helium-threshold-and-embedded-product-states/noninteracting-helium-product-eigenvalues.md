@@ -15,7 +15,8 @@ Some of these product eigenvalues belong to the essential spectrum of $H_0$, mea
 ## Depends on
 
 - [Fixed-nucleus Coulomb Hamiltonian for one or two electrons](fixed-nucleus-coulomb-hamiltonian.md)
-- [Spectrum and eigenvalues of a closed operator](../../../Analysis/operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Spectrum of an operator with a domain](../../../Analysis/operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Eigenvalues of an operator with a domain](../../../Analysis/operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/eigenvalues-of-an-operator-with-a-domain.md)
 - [Essential spectrum of a possibly unbounded self-adjoint operator](../../../Analysis/operator-theory/compact-and-fredholm/compact-operators/essential-spectrum-as-the-intersection-of-compactly-perturbed-spectra.md): the convention for the essential spectrum.
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): take order two and exponent two, applied componentwise to real and imaginary parts.

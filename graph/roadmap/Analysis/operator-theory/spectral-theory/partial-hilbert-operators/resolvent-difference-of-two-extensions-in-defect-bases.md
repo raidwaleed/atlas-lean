@@ -10,7 +10,7 @@ These are successive Hilbert-space expansions on vectors. The input coefficients
 
 ## Depends on
 
-- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Resolvent set of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md)
 - [Symmetric operator](../../symmetric-and-closed-unbounded-operators/symmetric-operator.md)
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): self-adjointness includes equality of domains.
 - [The adjoint of a partial linear map](adjoint-of-a-partial-linear-map.md): the defect space consists of those $v\in D(A^*)$ with $A^*v=wv$.

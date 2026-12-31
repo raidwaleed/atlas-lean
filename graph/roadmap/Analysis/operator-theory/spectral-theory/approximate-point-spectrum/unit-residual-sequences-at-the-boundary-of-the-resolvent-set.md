@@ -8,7 +8,8 @@ If such a sequence exists, then $z\in\sigma(A)$. Conversely, every $z\in\partial
 
 ## Depends on
 
-- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Resolvent set of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md)
+- [Spectrum of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): the vectors must belong to the actual domain $D(A)$.
 - [Closedness of a partial linear map](../partial-hilbert-operators/closed-partial-linear-map.md): closedness concerns the graph in the Hilbert-space product.
 - [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md): the frontier of the open resolvent set consists of spectral points approachable from the resolvent set.

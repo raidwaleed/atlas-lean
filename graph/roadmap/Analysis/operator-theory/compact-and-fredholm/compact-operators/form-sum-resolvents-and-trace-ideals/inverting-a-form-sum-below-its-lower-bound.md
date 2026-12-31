@@ -15,7 +15,7 @@ $$(S+\lambda I)^{-1}=P(I+C)^{-1}P.$$
 - [Lower bound for a symmetric Hilbert-space operator](../../../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/lower-bound-of-a-symmetric-operator.md)
 - [Spectral form domain and quadratic form of a self-adjoint operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectral-form-domain-of-a-self-adjoint-operator.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
-- [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Resolvent set of an operator with a domain](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md)
 - [Shifted norm of a semibounded Hermitian form](../../../spectral-theory/partial-hilbert-operators/quadratic-forms-and-friedrichs-extension/shifted-norm-of-a-semibounded-form.md)
 - [Operator representing a closed semibounded form](../../../spectral-theory/partial-hilbert-operators/quadratic-forms-and-friedrichs-extension/operator-representing-a-closed-semibounded-form.md)
 - [Relative form compactness at a real shift](../../resolvent-differences-for-line-potentials/relative-form-compactness.md): the representative at a real shift is used here without the compactness condition.

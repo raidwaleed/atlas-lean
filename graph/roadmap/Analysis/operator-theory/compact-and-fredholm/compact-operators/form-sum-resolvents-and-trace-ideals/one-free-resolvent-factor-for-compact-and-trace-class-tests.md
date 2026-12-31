@@ -14,7 +14,7 @@ Let $q_B(v,u)=\langle Dv,JDu\rangle$ on $D(D)$, with the inner product linear in
 - [Spectral form domain and quadratic form of a self-adjoint operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectral-form-domain-of-a-self-adjoint-operator.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Polar decomposition of a closed densely defined operator](../../../spectral-theory/spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md)
-- [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Resolvent set of an operator with a domain](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md)
 - [Operator representing a closed semibounded form](../../../spectral-theory/partial-hilbert-operators/quadratic-forms-and-friedrichs-extension/operator-representing-a-closed-semibounded-form.md)
 - [Representation of a densely defined closed nonnegative form](../../../spectral-theory/spectral-measures-and-integrals/closed-nonnegative-form-representation.md): after adding a scalar multiple of the inner product to make the form nonnegative.
 - [Trace-class operators on an arbitrary Hilbert space](../../../spectral-theory/trace-class-and-traces/trace-class-operators.md)

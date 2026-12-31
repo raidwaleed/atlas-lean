@@ -8,7 +8,8 @@ If $\int_{\mathbb R}V(x)\,dx<0$, then $H$ has a negative eigenvalue below its es
 
 ## Depends on
 
-- [Spectrum and eigenvalues of a closed operator](../../../operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the conclusion concerns eigenvalues of the self-adjoint operator.
+- [Spectrum of an operator with a domain](../../../operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Eigenvalues of an operator with a domain](../../../operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/eigenvalues-of-an-operator-with-a-domain.md): the conclusion concerns eigenvalues of the self-adjoint operator.
 - [Sobolev class `W^{k,p}(U)`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): the form domain uses the square-integrable weak first derivative.
 - [Representation of a densely defined closed nonnegative form](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/closed-nonnegative-form-representation.md): shift the lower-bounded form by a sufficiently large constant times the squared norm to use the nonnegative representation.
 

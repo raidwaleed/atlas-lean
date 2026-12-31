@@ -6,7 +6,7 @@ Let $A$ and $A_j$ for integers $j\ge 1$ be self-adjoint operators on the same co
 
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Essentially self-adjoint operator and core](../symmetric-and-closed-unbounded-operators/essentially-self-adjoint-operator-and-core.md)
-- [Spectrum and eigenvalues of a closed operator](../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Resolvent set of an operator with a domain](../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md)
 - [Strong resolvent convergence on subspaces](../spectral-theory/spectrum-of-self-adjoint-operators/spectral-projections-at-continuity-points/strong-resolvent-convergence-on-subspaces.md)
 
 ## Proof depends on

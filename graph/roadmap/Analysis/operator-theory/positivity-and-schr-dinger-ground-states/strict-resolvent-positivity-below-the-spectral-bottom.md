@@ -4,7 +4,8 @@ On $L^2(\mathbb R^n)$ let $H=-\Delta+V$ with real multiplication potential $V$. 
 
 ## Depends on
 
-- [Spectrum and eigenvalues of a closed operator](../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Resolvent set of an operator with a domain](../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md)
+- [Spectrum of an operator with a domain](../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [Preserving and improving positivity in $L^2$](preserving-and-improving-positivity-in-l2.md)
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Essentially self-adjoint operator and core](../symmetric-and-closed-unbounded-operators/essentially-self-adjoint-operator-and-core.md)

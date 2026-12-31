@@ -9,7 +9,7 @@ All the operators in these commutation tests are bounded and defined on all of $
 
 ## Depends on
 
-- [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the resolvent set and its bounded inverse operators.
+- [Resolvent set of an operator with a domain](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md): the resolvent set and its bounded inverse operators.
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md): self-adjointness concerns the operator together with its domain.
 - [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): the test operator is bounded on the whole Hilbert space.
 - [The unitary exponential of a self-adjoint operator](unitary-exponential-and-its-domain.md): the group $U(t)$ is the bounded spectral exponential $e^{-itA}$ for each real time.

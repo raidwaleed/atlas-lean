@@ -17,7 +17,7 @@ In particular, the spectrum of $H_0$ is purely absolutely continuous and equals 
 - [Angular-frequency Fourier transform in square mean](../../../harmonic-analysis/modulation-spaces-and-uncertainty/angular-frequency-fourier-transform-in-square-mean.md), for the unitary normalization of $\widehat\psi$.
 - [Lebesgue measure of a half-open interval](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure-of-a-half-open-interval.md), for the normalization of Lebesgue measure on the Borel sets of $\mathbb R$.
 - [Polar coordinates for additive Haar measure](../../../harmonic-analysis/real-variable-methods/polar-coordinates-for-additive-haar-measure.md), for surface measure on the unit sphere.
-- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Spectrum of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [Absolutely continuous, singular continuous and pure point spectral subspaces](../../spectral-theory/spectrum-of-self-adjoint-operators/spectral-subspaces-of-the-three-measure-types.md), for the three restrictions of $H_0$ whose spectra are denoted by $\sigma_{\mathrm{ac}}$, $\sigma_{\mathrm{sc}}$ and $\sigma_{\mathrm{pp}}$.
 
 ## Proof depends on

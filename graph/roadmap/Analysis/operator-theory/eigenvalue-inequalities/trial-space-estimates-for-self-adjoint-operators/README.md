@@ -2,7 +2,9 @@
 
 The pages here define the spectrum and eigenvalues of a closed operator and the spectral form domain, link the result that the spectral measure vanishes off the spectrum, describe the spectral data of a shifted square, and give trial-space bounds for spectral projections of half-lines and intervals and Temple’s inequality for an isolated eigenvalue.
 
-- [Spectrum and eigenvalues of a closed operator](spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Resolvent set of an operator with a domain](resolvent-set-of-an-operator-with-a-domain.md)
+- [Spectrum of an operator with a domain](spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Eigenvalues of an operator with a domain](eigenvalues-of-an-operator-with-a-domain.md)
 - [Spectral form domain and quadratic form of a self-adjoint operator](spectral-form-domain-of-a-self-adjoint-operator.md)
 - [Trial-space bound for half-line spectral projections](trial-space-bound-for-half-line-spectral-projections.md)
 - [Spectral projection and form of a shifted square](spectral-data-of-a-shifted-square.md)

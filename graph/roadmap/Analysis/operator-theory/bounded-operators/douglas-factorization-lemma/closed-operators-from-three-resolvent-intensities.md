@@ -31,7 +31,7 @@ More generally a fixed noncollinear triple admits the bound $2(|d_1|+|d_2|)(M+\m
 ## Depends on
 
 - [Closedness of a partial linear map](../../spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md): the class of operators $T$.
-- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the resolvent set containing the three shifts.
+- [Resolvent set of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md): the resolvent set containing the three shifts.
 - [Adjoint of a bounded operator between Hilbert spaces](../adjoints-projections-and-block-operators/hilbert-adjoint-operator.md): the adjoints $K_j^*$, $X^*$ and $U^*$, and unitarity of $U$.
 - [Positive operator on a real or complex inner product space](../positive-operator-hilbert.md): the nonnegative operators $G_j$, their square roots $C_j$ and the order $a_jG_0\le G_j\le b_jG_0$.
 

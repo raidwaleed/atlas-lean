@@ -12,7 +12,7 @@ The bar on $S$ is the closure of its graph. There is no set closure on either ri
 
 ## Depends on
 
-- [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the meaning of $\sigma(\cdot)$ for $\overline S$, $A$, $B$ and $A\otimes B$.
+- [Spectrum of an operator with a domain](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the meaning of $\sigma(\cdot)$ for $\overline S$, $A$, $B$ and $A\otimes B$.
 - [The adjoint of a partial linear map](../../../spectral-theory/partial-hilbert-operators/adjoint-of-a-partial-linear-map.md): $A$ and $B$ are self-adjoint, that is, equal to their adjoints, domains included.
 - [Tensor polynomial on the common power domain](../../../spectral-theory/spectrum-of-self-adjoint-operators/polynomials-in-self-adjoint-tensor-factors/tensor-polynomial-on-the-common-power-domain.md): $S$ is the tensor polynomial for $P(x,y)=x+y$ on its degree-one domain.
 - [Closedness of a partial linear map](../../../spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md): the closure of the tensor sum is an operator on the completed Hilbert tensor product.
