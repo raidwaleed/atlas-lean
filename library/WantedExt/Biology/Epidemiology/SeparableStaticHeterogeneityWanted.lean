@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import WantedExt.Biology.IntegratedCompartmentalModelsWanted
+public import Domains.Biology.IntegratedCompartmentalModels
 
 /-!
 # Separable static heterogeneity by redefining the depletion function
