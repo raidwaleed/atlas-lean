@@ -11,6 +11,18 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
+/-!
+# Acknowledgment intervals and policies of infinite expected cost
+
+The theorem below compares a minimizing batch size with policies of finite expected cost. The
+comparison also holds for infinite expected cost, and is then strict. Let $w_m\ge0$ be a policy's
+expected visit counts of the batch sizes $m\ge1$, with $\sum_m w_m(1-q^m)=1$. In $[0,\infty]$ its
+expected cost $\sum_m w_m(cm+h)$ is the mean of the finite ratios $(cm+h)/(1-q^m)$ with weights
+$w_m(1-q^m)$. So it is at least the smallest ratio, which is finite, and equality requires that
+every size visited with positive weight is minimizing.
+This extension is derived here in words; Lean assumes a finite expected cost.
+-/
+
 namespace InformationTheory
 open Finset
 
