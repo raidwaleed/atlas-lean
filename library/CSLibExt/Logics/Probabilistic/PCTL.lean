@@ -242,12 +242,7 @@ theorem Sat_untilBounded_iff {s : S} (x : InfinitePath M s) (φ₁ φ₂ : State
 theorem Sat_untilBounded_zero {s : S} (x : InfinitePath M s) (φ₁ φ₂ : StateFormula AP) :
     PathFormula.Sat M μ Adv x (.untilBounded φ₁ 0 φ₂) ↔
       StateFormula.Sat M μ Adv (x.states 0) φ₂ := by
-  rw [Sat_untilBounded_iff]
-  constructor
-  · rintro ⟨i, hi, h₂, -⟩
-    rwa [Nat.le_zero.mp hi] at h₂
-  · intro h
-    exact ⟨0, le_rfl, h, by omega⟩
+  simp [Sat_untilBounded_iff]
 
 /-- **Bounded until is monotone in the bound.** -/
 theorem untilBounded_mono {s : S} (x : InfinitePath M s) (φ₁ φ₂ : StateFormula AP)
@@ -262,10 +257,7 @@ theorem untilBounded_mono {s : S} (x : InfinitePath M s) (φ₁ φ₂ : StateFor
 theorem Sat_until_iff {s : S} (x : InfinitePath M s) (φ₁ φ₂ : StateFormula AP) :
     PathFormula.Sat M μ Adv x (.«until» φ₁ φ₂) ↔
       ∃ k, PathFormula.Sat M μ Adv x (.untilBounded φ₁ k φ₂) := by
-  rw [PathFormula.Sat]
-  constructor
-  · rintro ⟨k, hk⟩; exact ⟨k, by rw [PathFormula.Sat]; exact hk⟩
-  · rintro ⟨k, hk⟩; rw [PathFormula.Sat] at hk; exact ⟨k, hk⟩
+  simp only [PathFormula.Sat]
 
 /-- **Until unfolds to a witness index**: the path satisfies `φ₁ U φ₂` exactly when some
 position satisfies `φ₂` with all earlier positions satisfying `φ₁`. -/
@@ -273,14 +265,8 @@ theorem Sat_until_iff_exists {s : S} (x : InfinitePath M s) (φ₁ φ₂ : State
     PathFormula.Sat M μ Adv x (.«until» φ₁ φ₂) ↔
       ∃ i, StateFormula.Sat M μ Adv (x.states i) φ₂ ∧
         ∀ j < i, StateFormula.Sat M μ Adv (x.states j) φ₁ := by
-  rw [Sat_until_iff]
-  constructor
-  · rintro ⟨k, hk⟩
-    rw [Sat_untilBounded_iff] at hk
-    obtain ⟨i, -, h₂, h₁⟩ := hk
-    exact ⟨i, h₂, h₁⟩
-  · rintro ⟨i, h₂, h₁⟩
-    exact ⟨i, by rw [Sat_untilBounded_iff]; exact ⟨i, le_rfl, h₂, h₁⟩⟩
+  simp only [Sat_until_iff, Sat_untilBounded_iff]
+  exact ⟨fun ⟨_, i, _, h⟩ => ⟨i, h⟩, fun ⟨i, h⟩ => ⟨i, i, le_rfl, h⟩⟩
 
 /-! ### Measurability of the path sets
 
@@ -300,14 +286,8 @@ theorem legal_ofFn (s : S) (x : InfinitePath M s) :
   | (n + 1), k => by
     rw [List.ofFn_succ]
     refine ⟨x.step_enabled k, x.step_pos k, ?_⟩
-    have h := legal_ofFn s x n (k + 1)
-    have he : (fun i : Fin n => (x.actions (k + 1 + i), x.states (k + 1 + i + 1)))
-        = (fun i : Fin n => (x.actions (k + i.succ), x.states (k + i.succ + 1))) := by
-      funext i
-      have hv : (i.succ : ℕ) = (i : ℕ) + 1 := Fin.val_succ i
-      congr 2 <;> omega
-    rw [he] at h
-    exact h
+    simpa only [Fin.val_succ, Fin.val_zero, zero_add, add_assoc, add_comm 1] using
+      legal_ofFn s x n (k + 1)
 
 /-- **The trace of an infinite path is a legal history.** -/
 theorem trace_legal (s : S) (x : InfinitePath M s) (n : ℕ) :
@@ -328,17 +308,11 @@ theorem measurableSet_trace (s : S) (n : ℕ) (P : S × List (A × S) → Prop) 
     simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
     constructor
     · intro hx
-      have hleg : Legal M (x.trace n).1 (x.trace n).2 := trace_legal M s x n
-      have hlen : History.length (⟨x.trace n, hleg⟩ : History M) = n := by
-        simp [History.length, InfinitePath.trace]
-      refine ⟨⟨⟨x.trace n, hleg⟩, hlen, hx⟩, ?_⟩
-      change x.trace (History.length (⟨x.trace n, hleg⟩ : History M)) = (x.trace n)
-      rw [hlen]
-    · rintro ⟨⟨ρ, hlen, hP⟩, hx⟩
-      have hc : x.trace (History.length ρ) = ρ.val := hx
-      rw [hlen] at hc
-      rw [hc]
-      exact hP
+      let ρ : History M := ⟨x.trace n, trace_legal M s x n⟩
+      have hlen : History.length ρ = n := by simp [ρ, History.length, InfinitePath.trace]
+      exact ⟨⟨ρ, hlen, hx⟩, congrArg x.trace hlen⟩
+    · rintro ⟨⟨ρ, hlen, hP⟩, (hx : x.trace (History.length ρ) = ρ.val)⟩
+      rwa [← hlen, hx]
   rw [hset]
   exact MeasurableSet.iUnion fun ρ =>
     MeasurableSpace.measurableSet_generateFrom (Set.mem_range_self ρ.val)
@@ -354,47 +328,31 @@ theorem traceState_trace (s : S) (x : InfinitePath M s) (n i : ℕ) (hi : i ≤ 
     traceState (x.trace n) i = x.states i := by
   cases i with
   | zero => simp [traceState, InfinitePath.trace]
-  | succ j =>
-    have hj : j < n := by omega
-    simp [traceState, InfinitePath.trace, hj]
+  | succ j => simp [traceState, InfinitePath.trace, Nat.lt_of_succ_le hi]
 
 /-- **`X φ` cuts out a measurable set**: it depends only on the first step.
 
 Derived here. -/
 theorem measurableSet_next (s : S) (φ : StateFormula AP) :
     MeasurableSet (satPaths M μ Adv (s := s) (.next φ)) := by
-  have h : satPaths M μ Adv (s := s) (.next φ)
-      = {x : InfinitePath M s | StateFormula.Sat M μ Adv (traceState (x.trace 1) 1) φ} := by
-    ext x
-    simp only [satPaths, Set.mem_ofPred_eq]
-    rw [Sat_next_iff, ← traceState_trace M s x 1 1 le_rfl]
-  rw [h]
-  exact measurableSet_trace M s 1 (fun p => StateFormula.Sat M μ Adv (traceState p 1) φ)
+  convert measurableSet_trace M s 1 (fun p => StateFormula.Sat M μ Adv (traceState p 1) φ) using 1
+  ext x
+  simp [satPaths, traceState_trace]
 
 /-- **`φ₁ U^{≤ k} φ₂` cuts out a measurable set**: it depends only on the first `k` steps.
 
 Derived here. -/
 theorem measurableSet_untilBounded (s : S) (φ₁ φ₂ : StateFormula AP) (k : ℕ) :
     MeasurableSet (satPaths M μ Adv (s := s) (.untilBounded φ₁ k φ₂)) := by
-  have h : satPaths M μ Adv (s := s) (.untilBounded φ₁ k φ₂)
-      = {x : InfinitePath M s | ∃ i ≤ k,
-          StateFormula.Sat M μ Adv (traceState (x.trace k) i) φ₂ ∧
-          ∀ j < i, StateFormula.Sat M μ Adv (traceState (x.trace k) j) φ₁} := by
-    ext x
-    simp only [satPaths, Set.mem_ofPred_eq]
-    rw [Sat_untilBounded_iff]
-    constructor
-    · rintro ⟨i, hik, h₂, h₁⟩
-      exact ⟨i, hik, by rwa [traceState_trace M s x k i hik],
-        fun j hj => by rw [traceState_trace M s x k j (by omega)]; exact h₁ j hj⟩
-    · rintro ⟨i, hik, h₂, h₁⟩
-      refine ⟨i, hik, ?_, fun j hj => ?_⟩
-      · rwa [traceState_trace M s x k i hik] at h₂
-      · have := h₁ j hj; rwa [traceState_trace M s x k j (by omega)] at this
-  rw [h]
-  exact measurableSet_trace M s k (fun p => ∃ i ≤ k,
+  convert measurableSet_trace M s k (fun p => ∃ i ≤ k,
     StateFormula.Sat M μ Adv (traceState p i) φ₂ ∧
-    ∀ j < i, StateFormula.Sat M μ Adv (traceState p j) φ₁)
+    ∀ j < i, StateFormula.Sat M μ Adv (traceState p j) φ₁) using 1
+  ext x
+  simp only [satPaths, Set.mem_ofPred_eq, Sat_untilBounded_iff]
+  refine exists_congr fun i => and_congr_right fun hi => ?_
+  rw [traceState_trace M s x k i hi]
+  exact and_congr_right fun _ => forall_congr' fun j => forall_congr' fun hj => by
+    rw [traceState_trace M s x k j (hj.le.trans hi)]
 
 /-- **The sets of paths satisfying path formulas are measurable**, so the probability
 operator's clause is well posed. `X φ` and `φ₁ U^{≤ k} φ₂` depend on only finitely many
@@ -412,13 +370,9 @@ theorem satPaths_measurable (s : S) (ψ : PathFormula AP) :
   | next φ => exact measurableSet_next M μ Adv s φ
   | untilBounded φ₁ k φ₂ => exact measurableSet_untilBounded M μ Adv s φ₁ φ₂ k
   | «until» φ₁ φ₂ =>
-    have h : satPaths M μ Adv (s := s) (.«until» φ₁ φ₂)
-        = ⋃ k : ℕ, satPaths M μ Adv (s := s) (.untilBounded φ₁ k φ₂) := by
-      ext x
-      simp only [satPaths, Set.mem_ofPred_eq, Set.mem_iUnion]
-      rw [Sat_until_iff]
-    rw [h]
-    exact MeasurableSet.iUnion fun k => measurableSet_untilBounded M μ Adv s φ₁ φ₂ k
+    convert MeasurableSet.iUnion (measurableSet_untilBounded M μ Adv s φ₁ φ₂) using 1
+    ext x
+    simp only [satPaths, Set.mem_ofPred_eq, Set.mem_iUnion, Sat_until_iff]
 
 end Semantics
 
