@@ -103,50 +103,27 @@ theorem uniformGrid_val_of_le {N k : ℕ} (hN : 1 ≤ N) (hk : k ≤ N) :
 theorem uniformGrid_gap (N k : ℕ) :
     ((uniformGrid N (k + 1) : unitInterval) : ℝ) -
         (uniformGrid N k : ℝ) ≤ 1 / (N : ℝ) := by
-  have hrr : ((uniformGrid N k : unitInterval) : ℝ) ≤
-      ((uniformGrid N (k + 1) : unitInterval) : ℝ) := by
-    exact_mod_cast uniformGrid_monotone N (Nat.le_succ k)
-  have hlip := Set.abs_projIcc_sub_projIcc (a := (0 : ℝ)) (b := 1)
-    (h := zero_le_one) (c := (((k + 1 : ℕ) : ℝ) / (N : ℝ)))
-    (d := ((k : ℝ) / (N : ℝ)))
-  rw [← uniformGrid_coe, ← uniformGrid_coe,
-    abs_of_nonneg (sub_nonneg.mpr hrr)] at hlip
-  have hcd : (((k + 1 : ℕ) : ℝ) / (N : ℝ)) - (k : ℝ) / (N : ℝ) =
-      1 / (N : ℝ) := by
-    rw [Nat.cast_add, Nat.cast_one, add_div]
-    ring
-  rw [hcd] at hlip
-  rw [abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / (N : ℝ))] at hlip
-  exact hlip
+  unfold uniformGrid
+  refine (le_abs_self _).trans ((Set.abs_projIcc_sub_projIcc zero_le_one).trans ?_)
+  rw [← sub_div, Nat.cast_succ, add_sub_cancel_left, abs_of_nonneg (by positivity)]
 
 /-- A point between two adjacent uniform grid points is within `1 / N` of
 the left endpoint. -/
 theorem dist_uniformGrid_left_le {N k : ℕ} (t : unitInterval)
     (hlo : uniformGrid N k ≤ t) (hhi : t ≤ uniformGrid N (k + 1)) :
     dist t (uniformGrid N k) ≤ 1 / (N : ℝ) := by
-  have hloR : ((uniformGrid N k : unitInterval) : ℝ) ≤ (t : ℝ) := by
-    exact_mod_cast hlo
-  have hhiR : (t : ℝ) ≤ ((uniformGrid N (k + 1) : unitInterval) : ℝ) := by
-    exact_mod_cast hhi
-  have hgap := uniformGrid_gap N k
-  rw [Subtype.dist_eq, Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hloR)]
-  linarith
+  rw [← Subtype.coe_le_coe] at hlo hhi
+  rw [Subtype.dist_eq, Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hlo)]
+  exact le_trans (sub_le_sub_right hhi _) (uniformGrid_gap N k)
 
 /-- Restricting the positive `(n + 1)`-grid to its `n + 2` finite vertices is
 strictly increasing. -/
 theorem uniformGrid_strictMono (n : ℕ) :
     StrictMono (fun i : Fin (n + 2) => uniformGrid (n + 1) i) := by
   intro i j hij
-  have hi : i.val ≤ n + 1 := by omega
-  have hj : j.val ≤ n + 1 := by omega
-  change ((uniformGrid (n + 1) i : unitInterval) : ℝ) <
-    ((uniformGrid (n + 1) j : unitInterval) : ℝ)
-  rw [uniformGrid_val_of_le (by omega) hi,
-    uniformGrid_val_of_le (by omega) hj]
-  have hijR : (i.val : ℝ) < (j.val : ℝ) := by
-    exact_mod_cast hij
-  exact (div_lt_div_iff_of_pos_right
-    (by positivity : (0 : ℝ) < ((n + 1 : ℕ) : ℝ))).mpr hijR
+  rw [← Subtype.coe_lt_coe, uniformGrid_val_of_le (Nat.succ_pos _) i.le_last,
+    uniformGrid_val_of_le (Nat.succ_pos _) j.le_last]
+  exact div_lt_div_of_pos_right (Nat.cast_lt.mpr hij) (by positivity)
 
 /-- The last vertex of the positive `(n + 1)`-grid is literally `1`. -/
 @[simp]
@@ -217,41 +194,18 @@ theorem exists_uniformGrid_subordinate {X : Type u} [TopologicalSpace X]
       Set.range (p.subpath (unitInterval.uniformGrid N k)
         (unitInterval.uniformGrid N (k + 1))) ⊆ U i := by
   let c : ι → Set unitInterval := fun i => p ⁻¹' (U i : Set X)
-  have hcOpen : ∀ i, IsOpen (c i) := by
-    intro i
-    exact p.continuous.isOpen_preimage _ (U i).isOpen
-  have hcCover : Set.univ ⊆ ⋃ i, c i := by
-    intro t _
-    obtain ⟨i, hi⟩ := hU.exists_mem (p t)
-    exact Set.mem_iUnion.mpr ⟨i, hi⟩
+  have hcOpen : ∀ i, IsOpen (c i) := fun i => p.continuous.isOpen_preimage _ (U i).isOpen
+  have hcCover : Set.univ ⊆ ⋃ i, c i := fun t _ => Set.mem_iUnion.mpr (hU.exists_mem (p t))
   obtain ⟨δ, hδpos, hδ⟩ :=
     lebesgue_number_lemma_of_metric isCompact_univ hcOpen hcCover
   obtain ⟨n, hn⟩ := exists_nat_one_div_lt hδpos
-  have hN : (1 : ℝ) / ((n + 1 : ℕ) : ℝ) < δ := by
-    have hcast : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by
-      push_cast
-      ring
-    rw [hcast]
-    exact hn
-  refine ⟨n + 1, by omega, fun k => ?_⟩
-  have hmono : unitInterval.uniformGrid (n + 1) k ≤
-      unitInterval.uniformGrid (n + 1) (k + 1) :=
-    unitInterval.uniformGrid_monotone _ (Nat.le_succ k)
-  have hball : ∀ t : unitInterval,
-      t ∈ Set.uIcc (unitInterval.uniformGrid (n + 1) k)
-          (unitInterval.uniformGrid (n + 1) (k + 1)) →
-        dist t (unitInterval.uniformGrid (n + 1) k) < δ := by
-    intro t ht
-    rw [Set.uIcc_of_le hmono] at ht
-    obtain ⟨hlo, hhi⟩ := Set.mem_Icc.mp ht
-    exact lt_of_le_of_lt
-      (unitInterval.dist_uniformGrid_left_le t hlo hhi) hN
+  have hN : (1 : ℝ) / ((n + 1 : ℕ) : ℝ) < δ := by simpa only [Nat.cast_succ] using hn
+  refine ⟨n + 1, Nat.succ_pos _, fun k => ?_⟩
   obtain ⟨i, hi⟩ := hδ (unitInterval.uniformGrid (n + 1) k) (Set.mem_univ _)
   refine ⟨i, ?_⟩
-  intro y hy
-  simp only [Path.range_subpath] at hy
-  obtain ⟨t, ht, rfl⟩ := hy
-  exact hi (Metric.mem_ball.mpr (hball t ht))
+  rw [p.range_subpath_of_le _ _ (unitInterval.uniformGrid_monotone _ (Nat.le_succ k))]
+  rintro _ ⟨t, ht, rfl⟩
+  exact hi (Metric.mem_ball.mpr ((unitInterval.dist_uniformGrid_left_le t ht.1 ht.2).trans_lt hN))
 
 /-- Every path admits a finite, strictly increasing grid subordinate to an
 arbitrary indexed open cover. -/
