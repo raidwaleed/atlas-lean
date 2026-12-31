@@ -10,13 +10,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SerialBatchingWeightedLateJobsDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.NatPair
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.BigOperators.Fin
 
 /-!
@@ -39,10 +37,10 @@ namespace MetaMathlibExt.Complexity.NPComplete.SerialBatchingWeightedLateJobs
 
 open SerialBatchingWeightedCompletion
   (numJobs proc weight batchCompletion completion IsBatchSchedule)
-open MetaMathlibExt BitstringEncoding Computability
-open Cslib.Complexity.PolynomialEncoding FrameLoop Decoded
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le)
-open MinimumEquivalentDigraph (size_decodeNat_le)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
+  (length_bitEncode_prod length_bitEncode_list_le length_bitEncode_le_of_mem)
 
 private abbrev Inst := SerialBatchingWeightedLateJobsInstance
 private abbrev Job (i : Inst) := Fin (numJobs i.1)
@@ -199,57 +197,15 @@ private theorem complete {i : Inst} (hw : WellFormed i) {b : Job i → ℕ}
 
 /-! ### Checks on decoded rows -/
 
--- The executable verifier uses the same predicate as the polynomial-time proof.
-private def check (x w : List Bool) : Bool :=
-  match bitDecode x, bitDecode w with
-  | some i, some c => @decide (Accept i c) (by unfold Accept Valid; infer_instance)
-  | _, _ => false
+private def verify (z : Inst × Cert) : Bool :=
+  @decide (Accept z.1 z.2) (by unfold Accept Valid; infer_instance)
 
-private def verify (q : List Bool × List Bool) :=
-  (bitDecode (α := Inst) q.1).isSome && ((bitDecode (α := Cert) q.2).isSome && check q.1 q.2)
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum
 
-private theorem check_iff {x w : List Bool} {i : Inst} {c : Cert}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : check x w = true ↔ Accept i c := by
-  simp [check, hx, hw]
-
-private theorem validPoly : Test fun z : (Inst × Cert) × Row =>
-    Valid z.1.1.1.1 z.1.2.1 z.2 := by
-  have h := Readable.input (Γ := (Inst × Cert) × Row)
-  have rs := h.fst.snd.fst
-  have r := h.snd
-  simp only [Valid, ← List.forall₂_eq_eq_eq (α := ℕ), List.forall₂_map_left_iff,
-    part, ite_eq_iff, List.sum_cons]
-  refine Test.and (BusRouting.Reads.zip rs r.snd.snd.snd.snd ?_) (Test.and
-    (Test.eq (r.fst.add (h.fst.fst.fst.fst.add r.snd.snd.snd.snd.sum)) r.snd.fst)
-    (Test.all rs ?_))
-  · have t := (Readable.input (Γ := ((Inst × Cert) × Row) × Row × ℕ)).snd
-    have e := Test.eq t.fst.fst (Readable.input.fst.snd.fst)
-    exact (e.and (Test.eq t.fst.snd.snd.snd.fst.fst t.snd)).or
-      (e.not.and (Test.eq (.const 0) t.snd))
-  · exact (Test.lt r.fst.lift Readable.input.snd.fst).imp
-      (Test.le r.snd.fst.lift Readable.input.snd.fst)
-
-private theorem acceptPoly : Test fun z : Inst × Cert => Accept z.1 z.2 := by
-  have h := Readable.input (Γ := Inst × Cert)
-  have rs := h.snd.fst
-  have ws := h.snd.snd.snd
-  have total := h.snd.snd.fst
-  simp only [Accept, ← List.forall₂_eq_eq_eq (α := ℕ × ℕ), ← List.forall₂_eq_eq_eq (α := ℕ),
-    List.forall₂_map_left_iff, charge, ite_eq_iff]
-  refine Test.and (Test.lt (.const 0) h.fst.fst.fst) (Test.and
-    (BusRouting.Reads.zip rs h.fst.fst.snd.fst ?_) (Test.and
-      (BusRouting.Reads.zip rs h.fst.snd ?_) (Test.and (Test.all rs validPoly) (Test.and
-        (BusRouting.Reads.zip rs ws ?_) ((Test.eq ws.sum total).and
-          (Test.le total h.fst.fst.snd.snd))))))
-  · have t := (Readable.input (Γ := (Inst × Cert) × Row × ℕ × ℕ)).snd
-    have j := t.fst.snd.snd.snd.fst
-    simp only [Prod.ext_iff]
-    exact (Test.eq j.fst t.snd.fst).and (Test.eq j.snd t.snd.snd)
-  · exact Test.eq Readable.input.snd.fst.snd.snd.fst Readable.input.snd.snd
-  · have t := (Readable.input (Γ := (Inst × Cert) × Row × ℕ)).snd
-    have late := Test.lt t.fst.snd.snd.fst t.fst.snd.fst
-    exact (late.and (Test.eq t.fst.snd.snd.snd.fst.snd t.snd)).or
-      (late.not.and (Test.eq (.const 0) t.snd))
+private theorem acceptPoly : PolyRaw verify := by
+  unfold verify Accept Valid charge part job date parts
+  simp only [Bool.decide_and, List.decide_forall_mem, decide_implies, dite_eq_ite]
+  fun_prop
 
 /-! ### Bit length of the certificate -/
 
@@ -266,38 +222,23 @@ private theorem horizon_size {i : Inst} {n : ℕ} (hn : numJobs i.1 ≤ n)
   have := Nat.mul_le_mul_left (numJobs i.1) (Nat.size_le.mp hs).le
   omega
 
-private theorem short {x : List Bool} {i : Inst} (hx : bitDecode x = some i) (hw : WellFormed i)
-    {b : Job i → ℕ} (hk : cost i b id ≤ i.1.2.2)
-    (hc : ∀ j, completion i.1 b id j ≤ horizon i) :
-    (bitEncode (certificate i b)).length ≤ 100 * (x.length + 1) ^ 3 := by
-  have hn : numJobs i.1 ≤ x.length := hw.2 ▸ decoded_snd_list_length_le hx
-  obtain ⟨h₁, hd⟩ := decode_pair_fields hx
-  obtain ⟨hs, h₂⟩ := decode_pair_fields h₁
-  obtain ⟨hj, hK⟩ := decode_pair_fields h₂
-  have := length_frames x
-  have := length_frames (firstFrame x)
-  have := length_frames (afterFrame (firstFrame x))
-  have hs' := size_decodeNat_le (firstFrame (firstFrame x))
-  have hK' := size_decodeNat_le (afterFrame (afterFrame (firstFrame x)))
-  rw [Option.some.inj hs] at hs'
-  rw [Option.some.inj hK] at hK'
-  have h (j : Job i) : (proc i.1 j).size ≤ x.length + 1 ∧ (weight i.1 j).size ≤ x.length + 1 ∧
-      (dueDate i j).size ≤ x.length + 1 := by
-    have hpw := sum_le_of_decode (fun a : ℕ × ℕ => a.1.size + a.2.size - 1) (by
-      rintro p ⟨a, b⟩ h
-      apply Nat.sub_le_iff_le_add.mpr
-      simpa only [BinaryNatEncoding.length_encodeNat] using NatPair.decoded_payload_length_le h) hj
-    have hm := (List.le_sum_of_mem (List.mem_map_of_mem (i.1.2.1.get_mem j))).trans hpw
-    have hd' := sum_le_of_decode (fun a : ℕ => a.size - 1)
-      (fun p a h => Nat.sub_le_iff_le_add.mpr (Option.some.inj h ▸ size_decodeNat_le p)) hd
+private theorem short {i : Inst} (hw : WellFormed i) {b : Job i → ℕ}
+    (hk : cost i b id ≤ i.1.2.2) (hc : ∀ j, completion i.1 b id j ≤ horizon i) :
+    (bitEncode (certificate i b)).length ≤ 100 * ((bitEncode i).length + 1) ^ 3 := by
+  generalize hsize : (bitEncode i).length = n
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode] at hsize
+  have hn : numJobs i.1 ≤ n := (PolyRaw.length_le_encode_list i.1.2.1).trans (by omega)
+  have h (j : Job i) : (proc i.1 j).size ≤ n + 1 ∧ (weight i.1 j).size ≤ n + 1 ∧
+      (dueDate i j).size ≤ n + 1 := by
     have hjd : j.val < i.2.length := hw.2.symm ▸ j.isLt
-    have hdm := (List.le_sum_of_mem (List.mem_map_of_mem (List.getElem_mem hjd))).trans hd'
+    have hpw := length_bitEncode_le_of_mem (i.1.2.1.get_mem j)
+    have hd := length_bitEncode_le_of_mem (List.getElem_mem hjd)
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode] at hpw hd
     simp only [proc, weight, dueDate, List.getD_eq_getElem _ _ hjd]
     omega
-  let n := x.length
   let m := n * (2 * (n + 1) + 1)
   let rs := List.ofFn (row i b)
-  have hh := horizon_size hn (hs'.trans (by omega)) (fun j => (h j).1)
+  have hh := horizon_size hn (by omega) (fun j => (h j).1)
   have hrows : (bitEncode rs).length ≤ n * (2 * (m + 16 * n + 22) + 1) := by
     refine (length_bitEncode_list_le (l := rs) (m := m + 16 * n + 22) ?_).trans
       (Nat.mul_le_mul_right _ (by simpa [rs] using hn))
@@ -320,7 +261,6 @@ private theorem short {x : List Bool} {i : Inst} (hx : bitDecode x = some i) (hw
     simp only [row, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
     unfold proc at hp
     unfold weight at hv
-    unfold n
     omega
   have hws : (bitEncode (rs.map charge)).length ≤ m := by
     refine (list_nat_encode_length_le _ (n + 1) ?_).trans
@@ -331,34 +271,30 @@ private theorem short {x : List Bool} {i : Inst} (hx : bitDecode x = some i) (hw
     split
     · exact (h j).2.1
     · simp
-  have ht := (Nat.size_le_size hk).trans hK'
+  have ht := Nat.size_le_size hk
   change (bitEncode (rs, cost i b id, rs.map charge)).length ≤ _
   simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
   calc
     _ ≤ 2 * (n * (2 * (m + 16 * n + 22) + 1)) + 1 + (2 * (n + 1) + 1 + m) := by omega
     _ ≤ _ := by
-      unfold m n
-      nlinarith only [Nat.zero_le x.length, Nat.zero_le (x.length ^ 2), Nat.zero_le (x.length ^ 3)]
+      unfold m
+      nlinarith only [Nat.zero_le n, Nat.zero_le (n ^ 2), Nat.zero_le (n ^ 3)]
 
 /-- **SERIAL-BATCHING WEIGHTED NUMBER OF LATE JOBS (`1|s-batch|∑ w_i U_i`) belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem serialBatchingWeightedLateJobs_mem_NP :
     serialBatchingWeightedLateJobsDec ∈ Cslib.Complexity.NP := by
-  classical
-  have n := polyDecodable_nat
-  have pair := polyDecodable_prod n n
-  have hi : PolyDecodable Inst := polyDecodable_prod
-    (polyDecodable_prod n (polyDecodable_prod (polyDecodable_list pair) n)) (polyDecodable_list n)
-  have hr : PolyDecodable Row := polyDecodable_prod n (polyDecodable_prod n
-    (polyDecodable_prod n (polyDecodable_prod pair (polyDecodable_list n))))
-  have hc : PolyDecodable Cert := polyDecodable_prod (polyDecodable_list hr)
-    (polyDecodable_prod n (polyDecodable_list n))
-  refine DecodedInputTests.mem_NP_of_checks
-    (good := fun i => WellFormed i ∧ SerialBatchingWeightedLateJobsFeasible i) (check := Accept)
-    hi hc (Polynomial.C 100 * (Polynomial.X + 1) ^ 3) (fun x => ?_) acceptPoly
-    (fun _ _ h => sound h) (fun x i hx h => ?_)
+  have hv (i : Inst) (c : Cert) : verify (i, c) = true ↔ Accept i c := by simp [verify]
+  refine mem_NP_of_polyRaw (α := Inst) (β := Cert) ?ci ?di ?cc ?dc
+    (P := fun i => WellFormed i ∧ SerialBatchingWeightedLateJobsFeasible i)
+    (fun x => ?_) acceptPoly (fun i c h => sound ((hv i c).mp h))
+    (Polynomial.C 100 * (Polynomial.X + 1) ^ 3) (fun i h => ?_)
+  case ci | cc =>
+    repeat' first | exact polyCanonical_nat | apply polyCanonical_prod | apply polyCanonical_list
+  case di | dc =>
+    repeat' first | exact polyDecodable_nat | apply polyDecodable_prod | apply polyDecodable_list
   · cases hx : bitDecode (α := Inst) x <;> simp [serialBatchingWeightedLateJobsDec, hx]
   · obtain ⟨b, hs, hk, hb⟩ := bounded_schedule h.1 h.2
-    exact ⟨certificate i b, complete h.1 hs hk, by simpa using short hx h.1 hk hb⟩
+    exact ⟨certificate i b, (hv i _).mpr (complete h.1 hs hk), by simpa using short h.1 hk hb⟩
 
 end MetaMathlibExt.Complexity.NPComplete.SerialBatchingWeightedLateJobs
