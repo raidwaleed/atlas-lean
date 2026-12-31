@@ -1,32 +1,60 @@
 # Ott–Antonsen invariant manifold for globally coupled phase oscillators
 
-For the continuum limit of the Kuramoto model of globally coupled phase oscillators, and the extensions treated by Ott and Antonsen (2008), describe the state by a density $f(\omega, \theta, t)$ of oscillators with natural frequency $\omega$, distributed with density $g$, and phase $\theta$. The source considers densities of the form
+Let $K,\Lambda,\Omega$ be real numbers and let $g$ be a probability density on $\mathbb R$, the density of the natural frequencies. For $|\alpha|<1$ let
 
-$$f = \frac{g(\omega)}{2\pi}\Bigl[1 + \sum_{n \ge 1}\bigl(\alpha(\omega, t)^n e^{in\theta} + \text{c.c.}\bigr)\Bigr],$$
+$$
+p_\alpha(\theta)=\frac{1-|\alpha|^2}{2\pi\,|1-\alpha e^{i\theta}|^2}
+$$
 
-(the series is unnumbered in the source), for which the evolution equation reduces to the single equation $\partial_t\alpha + (K/2)(r\alpha^2 - r^*) + i\omega\alpha = 0$ (Eq. (6)), independent of the Fourier mode, where $r$ is the order parameter. The series converges, to the Poisson kernel $\frac{g(\omega)}{2\pi}\,\frac{1 - |\alpha|^2}{|1 - \alpha e^{i\theta}|^2}$ (the summed form, Eq. (8)), exactly when $|\alpha| < 1$; the case $|\alpha| = 1$ gives no density, only a Dirac measure in $\theta$ as a weak limit. The source shows that Eq. (6) leaves the circle $|\alpha| = 1$ invariant for real $\omega$ (Eq. (9)), so $|\alpha| < 1$ is preserved. Let $M$ be the set of such densities with $|\alpha(\omega, t)| < 1$ for real $\omega$ and $\alpha$ analytically continuable into the lower half $\omega$-plane, without singularities there and with $|\alpha| \to 0$ as $\operatorname{Im}\omega \to -\infty$; these conditions are preserved by Eq. (6), so $M$ is invariant under the dynamics. For a Lorentzian $g$ the order parameter on $M$ obeys a closed low-dimensional ordinary differential equation (Eq. (10) for $\rho = |r|$, with constant phase, for the Lorentzian centered at $0$ with half-width $1$; Eq. (14) is the corresponding equation for the extension with external forcing), which gives an exact solution for the macroscopic nonlinear dynamics of the Kuramoto model.
+be the [Poisson density](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/poisson-density.md) on $\mathbb T=\mathbb R/(2\pi\mathbb Z)$. A function $\alpha$ on the closed lower half-plane is an [admissible](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/admissible.md) amplitude if
+
+- it is continuous there and holomorphic on the open lower half-plane,
+- $|\alpha(w)|\le1$ for every $w$ with $\operatorname{Im}w\le0$, and $|\alpha(\omega)|<1$ for real $\omega$,
+- $\alpha(w)\to0$ as $\operatorname{Im}w\to-\infty$, uniformly in $\operatorname{Re}w$.
+
+The **Ott–Antonsen manifold** $M$ is the set of the probability measures
+
+$$
+\mu_\alpha=p_{\alpha(\omega)}(\theta)\,d\theta\;g(\omega)\,d\omega
+$$
+
+on $\mathbb T\times\mathbb R$ with $\alpha$ admissible.
+
+**Theorem.** Let $\alpha_0$ be admissible, and let $(f_t)_{t\ge0}$, with order parameter $\eta$, be the [driven continuum Kuramoto flow](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/driven-continuum-kuramoto-flow.md) from $f_0=\mu_{\alpha_0}$. Put $F(t)=K\eta(t)+\Lambda$. Then there is a family of admissible amplitudes $\alpha_t$, $t\ge0$, such that $f_t=\mu_{\alpha_t}$ for every $t\ge0$ and, for every $w$ with $\operatorname{Im}w\le0$, the function $t\mapsto\alpha_t(w)$ solves the [ansatz equation](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/ansatz-field.md)
+
+$$
+\partial_t\alpha_t(w)=-\tfrac12\bigl(F(t)\,\alpha_t(w)^2-\overline{F(t)}\bigr)-i(w-\Omega)\,\alpha_t(w).
+$$
+
+Moreover $\overline{\eta(t)}=\int_{\mathbb R}\alpha_t(\omega)g(\omega)\,d\omega$. In particular $M$ is forward invariant under the flow.
+
+For $K>0$ and $\Lambda=\Omega=0$ this concerns the [continuum Kuramoto flow](continuum-kuramoto-flow.md), and the equation reads $\partial_t\alpha+\frac K2(\eta\alpha^2-\overline\eta)+iw\alpha=0$.
 
 ## Depends on
 
-
-None.
+- [Driven continuum Kuramoto flow](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/driven-continuum-kuramoto-flow.md)
+- [Admissible amplitudes](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/admissible.md)
+- [Poisson density](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/poisson-density.md)
+- [Ansatz field](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/ansatz-field.md)
 
 ## Proof depends on
 
-- [Rational form of the Ott–Antonsen density](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/poisson-density-eq-div-norm-sq.md)
-- [Damping and rotation in the ansatz field](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/ansatz-field-eq-damping-add.md)
-- [The ansatz solves the continuity equation](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/continuity-poisson-density.md)
-- [For continuous r and Im w ≤ 0, the open unit disk is forward invariant](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/exists-unique-ansatz-solution.md)
+- [Well-posedness of the driven continuum Kuramoto flow](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/well-posedness-of-the-driven-continuum-kuramoto-flow.md)
+- [The ansatz equation preserves the admissible amplitudes](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/ansatz-equation-preserves-admissible-amplitudes.md)
+- [The phase flow carries Ott–Antonsen densities to Ott–Antonsen densities](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/phase-flow-carries-ott-antonsen-densities.md)
 - [Density and order-parameter moment](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/poisson-density-moments.md)
-- [Lorentzian evaluation](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/integral-mul-lorentzian.md)
-- [The Lorentzian ansatz manifold is invariant and closes on the order parameter](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/exists-order-parameter-invariant.md)
-- [Radial form of the undriven order field](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/order-field-undriven-eq-smul.md)
-- [The Kuramoto reduction](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/has-deriv-at-norm-order.md)
+
+## Related results
+
+- [Order parameter of the driven Kuramoto flow on the Lorentzian Ott–Antonsen manifold](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/order-parameter-equation-on-the-lorentzian-manifold.md): the closed equation for $\eta$
+- [Convergence of the Fourier series of the Ott–Antonsen density](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/fourier-series-of-the-ott-antonsen-density.md)
+- [Distance to the unit circle along the ansatz equation](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/distance-to-the-unit-circle-along-the-ansatz-equation.md)
+- [Dirac limits of the Ott–Antonsen densities](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/dirac-limits-of-ott-antonsen-densities.md)
 
 ## Expansion
 
-1. Prove that with external forcing $\Lambda$ the Ott–Antonsen ansatz remains invariant and closes on the order parameter (Ott and Antonsen 2008, Section IV.b).
+The steps have pages, listed under Proof depends on. What is left is to combine them: the order parameter of the flow gives the forcing $F$, the ansatz equation with this forcing gives the amplitudes, and the phase flow carries $\mu_{\alpha_0}$ to $\mu_{\alpha_t}$.
 
 ## Sources
 
-- E. Ott and T. M. Antonsen, Low dimensional behavior of large systems of globally coupled oscillators, Chaos 18 (2008), 037113, Eqs. (6), (8), (9), (10), (14). <https://arxiv.org/abs/0806.0004>
+- E. Ott and T. M. Antonsen, Low dimensional behavior of large systems of globally coupled oscillators, Chaos 18 (2008), 037113, Section III and Eqs. (6), (8), (9), and Section IV.b for the drive. <https://arxiv.org/abs/0806.0004> (not read; unverified). The bound $|\alpha|\le1$ on the whole closed lower half-plane is part of the definition used here, and it was not compared with the source. The proof for a general density $g$ is derived here.

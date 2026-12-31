@@ -21,11 +21,16 @@ $$
 ## Depends on
 
 - [Kuramoto complex order parameter and mean-field form](kuramoto-order-parameter-and-mean-field-form.md)
-- [Ott–Antonsen invariant manifold for globally coupled phase oscillators](../../../Biology/mathematical-neuroscience/coupled-oscillators/ott-antonsen-invariant-manifold-for-globally-coupled-phase-oscillators.md)
+- [Continuum Kuramoto flow and order parameter](../../../Biology/mathematical-neuroscience/coupled-oscillators/continuum-kuramoto-flow.md)
 
 ## Proof depends on
 
 None.
+
+## Related topics
+
+- [Dirac limits of the Ott–Antonsen densities](../../../Biology/mathematical-neuroscience/ott-antonsen-ansatz-for-the-continuum-kuramoto-m/dirac-limits-of-ott-antonsen-densities.md): the phase law of a locked oscillator is a Dirac measure
+- [Ott–Antonsen invariant manifold for globally coupled phase oscillators](../../../Biology/mathematical-neuroscience/coupled-oscillators/ott-antonsen-invariant-manifold-for-globally-coupled-phase-oscillators.md): phase laws with a density, which do not include the locked ones
 
 ## Sources
 
