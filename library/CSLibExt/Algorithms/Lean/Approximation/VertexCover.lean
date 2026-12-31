@@ -79,10 +79,8 @@ pair, for a total running time of $|L|$, the length of $L$. -/
 theorem vertexCoverScan_time (cover : Finset V) (edges : List (V × V)) :
     (vertexCoverScan cover edges).time = edges.length := by
   induction edges generalizing cover with
-  | nil => simp [vertexCoverScan]
-  | cons e es ih =>
-      obtain ⟨u, v⟩ := e
-      by_cases h : u ∈ cover ∨ v ∈ cover <;> simp [vertexCoverScan, h, ih, Nat.add_comm]
+  | nil => rfl
+  | cons e es ih => simp [vertexCoverScan, apply_ite TimeM.time, ih, Nat.add_comm]
 
 /-- **Running time of APPROX-VERTEX-COVER.** For every list $L$ of ordered pairs of vertices, the
 cost of APPROX-VERTEX-COVER on $L$ is the length of $L$: one unit per listed pair. -/
@@ -101,12 +99,10 @@ theorem subset_vertexCoverScan (cover : Finset V) (edges : List (V × V)) :
   induction edges generalizing cover with
   | nil => simp [vertexCoverScan]
   | cons e es ih =>
-      obtain ⟨u, v⟩ := e
-      by_cases h : u ∈ cover ∨ v ∈ cover
-      · simpa [vertexCoverScan, h] using ih cover
-      · simp only [vertexCoverScan, h, ite_false, ret_bind]
-        exact (Finset.subset_insert _ _).trans
-          ((Finset.subset_insert _ _).trans (ih _))
+      simp only [vertexCoverScan, ret_bind, apply_ite TimeM.ret]
+      split_ifs
+      · exact ih cover
+      · exact fun x hx => ih _ (by simp [hx])
 
 theorem vertexCoverScan_covers (cover : Finset V) (edges : List (V × V)) :
     ∀ e ∈ edges, e.1 ∈ (vertexCoverScan cover edges).ret ∨
@@ -114,18 +110,9 @@ theorem vertexCoverScan_covers (cover : Finset V) (edges : List (V × V)) :
   induction edges generalizing cover with
   | nil => simp
   | cons e es ih =>
-      obtain ⟨u, v⟩ := e
-      intro f hf
-      rcases List.mem_cons.1 hf with rfl | hf
-      · by_cases h : u ∈ cover ∨ v ∈ cover
-        · simp only [vertexCoverScan, h, ite_true, ret_bind]
-          exact h.imp (fun hu => subset_vertexCoverScan _ _ hu)
-            (fun hv => subset_vertexCoverScan _ _ hv)
-        · simp only [vertexCoverScan, h, ite_false, ret_bind]
-          exact Or.inl (subset_vertexCoverScan _ _ (by simp))
-      · by_cases h : u ∈ cover ∨ v ∈ cover
-        · simpa [vertexCoverScan, h] using ih cover f hf
-        · simpa [vertexCoverScan, h] using ih _ f hf
+      have hsub := @subset_vertexCoverScan V _
+      simp only [vertexCoverScan, ret_bind, apply_ite TimeM.ret]
+      grind
 
 /-- **APPROX-VERTEX-COVER covers every listed pair.** For every list $L$ of ordered pairs of
 vertices and every pair $(u, v)$ in $L$, the cover that APPROX-VERTEX-COVER returns on $L$
@@ -164,34 +151,18 @@ theorem card_vertexCoverScan_le (G : SimpleGraph V) (S : Set V) (hS : G.IsVertex
   | nil => simpa [vertexCoverScan] using hcover
   | cons e es ih =>
       obtain ⟨u, v⟩ := e
-      have hes : ∀ e ∈ es, G.Adj e.1 e.2 := fun e he => hsound e (List.mem_cons_of_mem _ he)
       have huv : G.Adj u v := hsound (u, v) List.mem_cons_self
-      by_cases h : u ∈ cover ∨ v ∈ cover
-      · simpa [vertexCoverScan, h] using ih cover hes hcover
-      · simp only [vertexCoverScan, h, ite_false, ret_bind]
-        apply ih _ hes
-        replace h := not_or.1 h
-        have hne : u ≠ v := huv.ne
-        have hu : u ∉ insert v cover := by simp [hne, h.1]
-        rw [Finset.card_insert_of_notMem hu, Finset.card_insert_of_notMem h.2,
-          Finset.filter_insert, Finset.filter_insert]
-        rcases hS huv with huS | hvS
-        · by_cases hvS : v ∈ S
-          · simp only [huS, hvS, ite_true]
-            rw [Finset.card_insert_of_notMem (by simp [hne, h.1]),
-              Finset.card_insert_of_notMem (by simp [h.2])]
-            omega
-          · simp only [huS, hvS, ite_true, ite_false]
-            rw [Finset.card_insert_of_notMem (by simp [h.1])]
-            omega
-        · by_cases huS : u ∈ S
-          · simp only [huS, hvS, ite_true]
-            rw [Finset.card_insert_of_notMem (by simp [hne, h.1]),
-              Finset.card_insert_of_notMem (by simp [h.2])]
-            omega
-          · simp only [huS, hvS, ite_true, ite_false]
-            rw [Finset.card_insert_of_notMem (by simp [h.2])]
-            omega
+      have hS' : u ∈ S ∨ v ∈ S := hS huv
+      have hes : ∀ e ∈ es, G.Adj e.1 e.2 := fun e he => hsound e (List.mem_cons_of_mem _ he)
+      simp only [vertexCoverScan, ret_bind, apply_ite TimeM.ret]
+      split_ifs with h
+      · exact ih cover hes hcover
+      · rw [not_or] at h
+        have hu : u ∉ insert v cover := by simp [huv.ne, h.1]
+        refine ih _ hes ?_
+        rw [Finset.card_insert_of_notMem hu, Finset.card_insert_of_notMem h.2, Finset.card_filter,
+          Finset.sum_insert hu, Finset.sum_insert h.2, ← Finset.card_filter]
+        split_ifs <;> first | omega | simp_all
 
 /-- **APPROX-VERTEX-COVER is at most twice any vertex cover.** Let $G$ be a simple graph and $L$ a
 list of ordered pairs of vertices such that $u$ and $v$ are adjacent in $G$ for every $(u, v)$ in
@@ -203,14 +174,12 @@ theorem card_approxVertexCover_le_two_mul (G : SimpleGraph V) (edges : List (V �
     ((approxVertexCover edges).ret.card : ℕ∞) ≤ 2 * S.encard := by
   classical
   have h := card_vertexCoverScan_le G S hS ∅ edges hsound (by simp)
-  set C := (approxVertexCover edges).ret
-  have hfilter : ((C.filter (· ∈ S)).card : ℕ∞) ≤ S.encard := by
-    rw [← Set.encard_coe_eq_coe_finsetCard]
-    exact Set.encard_le_encard (fun x hx => (Finset.mem_filter.1 hx).2)
-  calc (C.card : ℕ∞) ≤ ((2 * (C.filter (· ∈ S)).card : ℕ) : ℕ∞) := by
-        exact_mod_cast h
-    _ = 2 * ((C.filter (· ∈ S)).card : ℕ∞) := by push_cast; rfl
-    _ ≤ 2 * S.encard := by gcongr
+  calc ((approxVertexCover edges).ret.card : ℕ∞)
+      ≤ 2 * (((approxVertexCover edges).ret.filter (· ∈ S)).card : ℕ∞) := by exact_mod_cast h
+    _ ≤ 2 * S.encard := by
+        rw [← Set.encard_coe_eq_coe_finsetCard]
+        gcongr
+        exact fun x hx => (Finset.mem_filter.1 hx).2
 
 /-- **APPROX-VERTEX-COVER is a 2-approximation.** Let $G$ be a simple graph and $L$ a list of
 ordered pairs of vertices that lists exactly the edges of $G$, each in at least one orientation:
@@ -257,33 +226,19 @@ theorem exists_matching_vertexCoverScan (G : SimpleGraph V) (cover : Finset V)
       obtain ⟨u, v⟩ := e
       have hes : ∀ e ∈ es, G.Adj e.1 e.2 := fun e he => hsound e (List.mem_cons_of_mem _ he)
       have huv : u ≠ v := (hsound (u, v) List.mem_cons_self).ne
-      by_cases h : u ∈ cover ∨ v ∈ cover
-      · obtain ⟨A, hA, hnew, hpair, hmem, hcard⟩ := ih cover hes
-        refine ⟨A, hA.cons _, hnew, hpair, ?_, ?_⟩
-        · simpa only [vertexCoverScan, h, ite_true, ret_bind] using hmem
-        · simpa only [vertexCoverScan, h, ite_true, ret_bind] using hcard
-      · obtain ⟨hu, hv⟩ := not_or.1 h
-        obtain ⟨A, hA, hnew, hpair, hmem, hcard⟩ := ih (insert u (insert v cover)) hes
-        refine ⟨(u, v) :: A, hA.cons_cons _, ?_, ?_, ?_, ?_⟩
-        · intro e he
-          rcases List.mem_cons.1 he with rfl | he
-          · exact ⟨hu, hv⟩
-          · have := hnew e he
-            simp only [Finset.mem_insert, not_or] at this
-            exact ⟨this.1.2.2, this.2.2.2⟩
-        · refine List.Pairwise.cons (fun f hf => ?_) hpair
-          have := hnew f hf
-          simp only [Finset.mem_insert, not_or] at this
-          exact ⟨Ne.symm this.1.1, Ne.symm this.2.1, Ne.symm this.1.2.1, Ne.symm this.2.2.1⟩
-        · intro x
-          simp only [vertexCoverScan, h, ite_false, ret_bind, hmem, Finset.mem_insert,
-            List.mem_cons, or_and_right, exists_or, exists_eq_left]
-          generalize (∃ e, e ∈ A ∧ (x = e.fst ∨ x = e.snd)) = Q
-          tauto
-        · simp only [vertexCoverScan, h, ite_false, ret_bind, hcard, List.length_cons]
-          rw [Finset.card_insert_of_notMem (by simp [huv, hu]),
-            Finset.card_insert_of_notMem hv]
-          omega
+      simp only [vertexCoverScan, ret_bind, apply_ite TimeM.ret]
+      split_ifs with h
+      · obtain ⟨A, hA, hrest⟩ := ih cover hes
+        exact ⟨A, hA.cons _, hrest⟩
+      · obtain ⟨A, hA, hnew, hpair, hmem, hcard⟩ := ih (insert u (insert v cover)) hes
+        refine ⟨(u, v) :: A, hA.cons_cons _, by grind,
+          .cons (fun f hf => ⟨by grind, by grind, by grind, by grind⟩) hpair, fun x => ?_, ?_⟩
+        · simp only [hmem, Finset.mem_insert, List.mem_cons, or_and_right, exists_or,
+            exists_eq_left]
+          grind
+        rw [hcard, List.length_cons, Finset.card_insert_of_notMem (by grind),
+          Finset.card_insert_of_notMem (by grind)]
+        omega
 
 /-- **The edges APPROX-VERTEX-COVER takes form a maximal matching of the listed pairs.** Let $G$
 be a simple graph and $L$ a list of ordered pairs of vertices such that $u$ and $v$ are adjacent
@@ -301,11 +256,7 @@ theorem approxVertexCover_matching (G : SimpleGraph V) (edges : List (V × V))
   obtain ⟨A, hA, -, hpair, hmem, hcard⟩ := exists_matching_vertexCoverScan G ∅ edges hsound
   have hmem' : ∀ x, x ∈ (approxVertexCover edges).ret ↔ ∃ e ∈ A, x = e.1 ∨ x = e.2 := by
     simpa [approxVertexCover] using hmem
-  refine ⟨A, hA, hpair, fun e he => ?_, hmem', by simpa [approxVertexCover] using hcard⟩
-  rcases approxVertexCover_covers edges e he with h | h
-  · obtain ⟨f, hf, hx⟩ := (hmem' _).1 h
-    exact ⟨f, hf, by tauto⟩
-  · obtain ⟨f, hf, hx⟩ := (hmem' _).1 h
-    exact ⟨f, hf, by tauto⟩
+  exact ⟨A, hA, hpair, fun e he => by grind [approxVertexCover_covers edges e he], hmem',
+    by simpa [approxVertexCover] using hcard⟩
 
 end Cslib.Algorithms.Lean.TimeM
