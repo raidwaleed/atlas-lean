@@ -1,30 +1,24 @@
 # Dimer configuration and partition function on a finite weighted graph
 
-A dimer configuration on a finite graph is a perfect matching covering every vertex exactly once, and the dimer partition function sums the edge-weight products over all dimer configurations.
+Let $G=(V,E)$ be a finite simple graph with real edge weights $\mathrm{wt}:E\to\mathbb R$. A **dimer configuration** (or **perfect matching**) of $G$ is a subgraph $M$ of $G$ that contains every vertex of $G$ and in which every vertex has exactly one neighbour. Write $e\in M$ when $e$ is an edge of $M$, and write $\mathcal M(G)$ for the finite set of all dimer configurations of $G$.
 
-Let $G = (V, E)$ be a finite simple graph with $|V| = 2n$ even ($n \ge 1$), equipped with positive edge weights $\mathrm{wt} : E \to (0, \infty)$. A **dimer configuration** (or **perfect matching**) of $G$ is a subset $M \subseteq E$ such that every vertex $v \in V$ is incident to exactly one edge in $M$. Write $\mathcal{M}(G)$ for the set of all dimer configurations of $G$.
-
-The **dimer partition function** of $(G, \mathrm{wt})$ is
+The **dimer partition function** of $(G,\mathrm{wt})$ is
 
 $$
-Z(G, \mathrm{wt}) := \sum_{M \in \mathcal{M}(G)} \prod_{e \in M} \mathrm{wt}(e).
+Z(G,\mathrm{wt})=\sum_{M\in\mathcal M(G)}\ \prod_{e\in M}\mathrm{wt}(e).
 $$
 
-When $\mathcal{M}(G) \ne \emptyset$, we have $Z(G, \mathrm{wt}) > 0$, and the **Boltzmann dimer probability measure** on $\mathcal{M}(G)$ assigns to each matching $M \in \mathcal{M}(G)$ the probability
+When all weights are positive and $\mathcal M(G)\ne\emptyset$, so that [$Z(G,\mathrm{wt})>0$](positivity-of-the-dimer-partition-function.md), the **Boltzmann dimer probability measure** on $\mathcal M(G)$ gives each $M\in\mathcal M(G)$ the probability
 
 $$
-\mathbb{P}_{G, \mathrm{wt}}(M) := \frac{1}{Z(G, \mathrm{wt})} \prod_{e \in M} \mathrm{wt}(e).
+\mathbb P_{G,\mathrm{wt}}(M)=\frac{1}{Z(G,\mathrm{wt})}\prod_{e\in M}\mathrm{wt}(e).
 $$
 
-When $\mathrm{wt} \equiv 1$, $Z(G, 1) = |\mathcal{M}(G)|$ counts the perfect matchings of $G$ (domino tilings when $G$ is a subgraph of $\mathbb{Z}^2$), and $\mathbb{P}_{G, 1}$ is the uniform measure on $\mathcal{M}(G)$.
+See [Dimer configurations as edge sets](dimer-configurations-as-edge-sets.md) for the description by sets $M\subseteq E$. See [Dimer partition function with unit weights](dimer-partition-function-with-unit-weights.md) and [Boltzmann dimer measure with unit weights](boltzmann-dimer-measure-with-unit-weights.md) for the case $\mathrm{wt}\equiv1$.
 
-## Depends on
+## Remarks
 
-None.
-
-## Proof depends on
-
-None.
+If $|V|$ is odd, then $\mathcal M(G)=\emptyset$ and $Z(G,\mathrm{wt})=0$, because a dimer configuration pairs off the vertices. If $V=\emptyset$, the empty subgraph is the only dimer configuration and $Z(G,\mathrm{wt})=1$, the empty product. This is not part of the definition.
 
 ## Sources
 

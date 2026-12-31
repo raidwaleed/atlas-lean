@@ -4,6 +4,7 @@ Which features of a model could you recover if you knew the law of the measureme
 
 - [What can the observation law tell us?](identifiability-from-observable-laws.md)
 - [One light, two switches: identifying Bernoulli probabilities](identifying-two-bernoulli-switches.md)
+- [Identification interval for two possibly dependent switches](identification-interval-for-two-dependent-switches.md)
 - [Observability in a linear flowsheet model](observability-in-a-linear-flowsheet-model.md)
 - [Estimable linear functions of fixed-design coefficients](estimable-linear-functions.md)
 - [Identifiability of a linear degradation path](identifiability-of-a-linear-degradation-path.md)

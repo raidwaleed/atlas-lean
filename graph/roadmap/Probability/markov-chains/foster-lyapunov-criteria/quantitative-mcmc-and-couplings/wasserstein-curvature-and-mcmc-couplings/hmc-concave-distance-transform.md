@@ -1,22 +1,18 @@
 # Concave distance transform for HMC contraction
 
-For real parameters $a>0$ and $R_1>0$, define $f_{a,R_1}:[0,\infty)\to[0,\infty)$ by
+For real parameters $a$ and $R_1$, the concave distance transform is the function $f_{a,R_1}:\mathbb R\to\mathbb R$ given by
 
 $$
-f_{a,R_1}(r)=\int_0^r e^{-a\min\{s,R_1\}}\,ds.
+f_{a,R_1}(r)=\int_0^r e^{-a\min\{s,R_1\}}\,ds,
 $$
 
-For every integer $d\ge1$, the associated distance on $\mathbb R^d$ is $d_{a,R_1}(x,y)=f_{a,R_1}(\|x-y\|)$, where $\|\cdot\|$ is the Euclidean norm. The transform vanishes at zero, is strictly increasing and concave, and is affine on $[R_1,\infty)$. It satisfies
+where for $r<0$ the integral from $0$ to $r$ means $-\int_r^0 e^{-a\min\{s,R_1\}}\,ds$.
 
-$$
-e^{-aR_1}r\le f_{a,R_1}(r)\le r\qquad(r\ge0).
-$$
-
-Since the integrand is nonincreasing, the increment over an interval of length $s\ge0$ is at most $f_{a,R_1}(s)$. This gives subadditivity, so the Euclidean triangle inequality yields the triangle inequality for $d_{a,R_1}$. The two comparison constants do not depend on $d$.
+See [Monotonicity and concavity of the HMC distance transform](hmc-distance-transform-concavity.md) and [Linear bounds for the HMC distance transform](hmc-distance-transform-linear-bounds.md) for its properties, and [Metric from the HMC distance transform](hmc-distance-transform-metric.md) for the distance on $\mathbb R^d$.
 
 ## Remarks
 
-For exact HMC with integration time $T>0$ and separation parameter $\mathcal R\ge0$, the authors use $a=T^{-1}$ and $R_1=\tfrac52(\mathcal R+T)$. The numbered locators refer to the arXiv preprint rather than the refereed journal version.
+The intended ranges are $a>0$, $R_1>0$ and $r\ge0$. In these ranges the slope $e^{-a\min\{r,R_1\}}$ of the transform decreases on $[0,R_1]$ from $1$ to $e^{-aR_1}$ and is constant on $[R_1,\infty)$. For exact HMC with integration time $T>0$ and separation parameter $\mathcal R\ge0$, the authors use $a=T^{-1}$ and $R_1=\tfrac52(\mathcal R+T)$. The numbered locators refer to the arXiv preprint rather than the refereed journal version. This is not part of the definition.
 
 ## Sources
 

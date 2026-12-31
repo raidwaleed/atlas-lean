@@ -3,6 +3,10 @@
 Planar dimer models and Kasteleyn orientations, Pfaffian and determinant partition functions, the Kasteleyn–Temperley–Fisher grid formula, Kenyon's determinantal local statistics, Thurston's height function, Temperley's spanning-tree bijection, and Kenyon's conformal invariance and Gaussian free field scaling limit for domino tilings.
 
 - [Dimer configuration and partition function on a finite weighted graph](dimer-configuration-and-partition-function.md)
+- [Dimer configurations as edge sets](dimer-configurations-as-edge-sets.md)
+- [Positivity of the dimer partition function](positivity-of-the-dimer-partition-function.md)
+- [Dimer partition function with unit weights](dimer-partition-function-with-unit-weights.md)
+- [Boltzmann dimer measure with unit weights](boltzmann-dimer-measure-with-unit-weights.md)
 - [Kasteleyn orientation and Kasteleyn matrix of a planar graph](kasteleyn-orientation-and-matrix.md)
 - [Existence of a Kasteleyn orientation on every finite planar graph](existence-of-kasteleyn-orientation.md)
 - [Kasteleyn's Pfaffian and determinant theorem for planar dimer models](kasteleyn-pfaffian-and-determinant-theorem.md)

@@ -30,7 +30,10 @@ Wasserstein contraction of Markov kernels, Ollivier–Ricci coarse curvature and
 - [Free-flight comparison for exact Hamiltonian trajectories](hmc-exact-flow-free-flight-bounds.md) — bounds the position and momentum errors relative to constant-velocity motion.
 - [Squared-distance contraction under synchronous exact HMC](hmc-synchronous-squared-distance-contraction.md) — contracts well-separated starts for every common initial velocity.
 - [Branchwise distance bounds for shifted momentum coupling](hmc-shifted-momentum-branch-bounds.md) — controls the exact-flow displacement on the shift and reflection branches.
-- [Concave distance transform for HMC contraction](hmc-concave-distance-transform.md) — defines the metric with a decreasing slope at short distances and a constant positive slope thereafter.
+- [Concave distance transform for HMC contraction](hmc-concave-distance-transform.md) — defines a function of the distance; for positive parameters its slope decreases at short distances and is constant and positive thereafter.
+- [Monotonicity and concavity of the HMC distance transform](hmc-distance-transform-concavity.md)
+- [Linear bounds for the HMC distance transform](hmc-distance-transform-linear-bounds.md)
+- [Metric from the HMC distance transform](hmc-distance-transform-metric.md) — the distance on $\mathbb R^d$ built from the transform.
 - [Reflection coupling of Langevin diffusions](langevin-diffusion-reflection-coupling.md)
 - [Global mean distance drift of reflection-coupled Euler steps](euler-global-mean-distance-drift.md)
 - [Mean distance drift at large separation for reflection-coupled Euler steps](euler-large-separation-distance-drift.md)
