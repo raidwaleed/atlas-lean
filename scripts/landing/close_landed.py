@@ -32,7 +32,7 @@ REPO = "repos/facebookresearch/atlas-lean"
 # A note has at most 600 characters, and no mention, link or number of a pull request. After `-` there must be one.
 ROW = re.compile(r"([1-9][0-9]*)\t([0-9a-f]{40})\t([0-9a-f]{40}|-(?=\t\S))\t"
                  r"((?!.*(?:@|://|www\.|\]\(|#\d|GH-\d))[^\t]{,600})")
-MOST = 9031  # The list has this many rows. A longer one also needs a higher number here, so that its reviewer sees it.
+MOST = 8957  # The list has this many rows. A longer one also needs a higher number here, so that its reviewer sees it.
 CLOSES = 50
 FIRST = 5
 PAUSE = 60 * 60  # seconds
@@ -41,6 +41,8 @@ SINCE = "2026-12-31"  # No run was before this day.
 MINUTES = 8  # No close starts later than this, so that the workflow's limit of ten minutes cuts none off.
 FIELDS = """state isDraft headRefOid closedAt
 timelineItems(itemTypes: [REOPENED_EVENT], first: 1) { nodes { ... on ReopenedEvent { createdAt } } }"""
+READY = """closedAt timelineItems(itemTypes: [READY_FOR_REVIEW_EVENT, HEAD_REF_FORCE_PUSHED_EVENT], last: 1) { nodes {
+... on ReadyForReviewEvent { createdAt } ... on HeadRefForcePushedEvent { createdAt } } }"""
 COMMENTS = "comments(last: 20) { nodes { body } }"
 
 
@@ -99,15 +101,16 @@ def due(row: Row, pull: dict) -> bool:
 
 
 def changed(pull: dict) -> str:
-    """When the pull request was closed, or first reopened: GitHub drops the date of the close when that happens. It's
-    empty for one that never was."""
+    """When the pull request was closed, or first reopened: GitHub drops the date of the close when that happens. With
+    READY, when it was last marked as ready or got another head by force. It's empty for one that never was."""
     return max([pull["closedAt"] or "", *(event["createdAt"] for event in pull["timelineItems"]["nodes"])])
 
 
 def look(rows: list[Row]) -> list[dict]:
     """The pull requests of the first rows, as far down as this run needs them: to a hundred of which at least CLOSES
-    are due, and none was closed or reopened since SINCE. The script works from the top, so it hasn't got that far yet:
-    every pull request that it has ever closed is in the rows above, and is counted before the next close."""
+    are due, and were all the time since SINCE. The script works from the top and leaves none of those open, so it has
+    never got any further: every pull request that it has ever closed is found here, and is counted before the next
+    close. That is so only while new rows go at the end of the list."""
     found = []
     for start in range(0, len(rows), 100):
         if start:
@@ -115,8 +118,11 @@ def look(rows: list[Row]) -> list[dict]:
         batch = rows[start:start + 100]
         hundred = pulls(batch)
         found += hundred
-        if sum(map(due, batch, hundred)) >= CLOSES and max(map(changed, hundred)) < SINCE:
-            break
+        if sum(map(due, batch, hundred)) >= CLOSES:
+            time.sleep(1)
+            ready = map(changed, pulls(batch, READY))
+            if sum(due(row, pull) and date < SINCE for row, pull, date in zip(batch, hundred, ready)) >= CLOSES:
+                break
     return found
 
 
