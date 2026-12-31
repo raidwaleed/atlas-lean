@@ -23,6 +23,7 @@ Admissible representations of real reductive groups such as U(p, q): Harish-Chan
 - [Schwartz functions and densities on a real reductive group](schwartz-functions-on-a-real-reductive-group.md)
 - [Tempered generalized functions on a real reductive group](tempered-generalized-functions-on-a-real-reductive-group.md)
 - [Casselman–Wallach representations of a real reductive group](casselman-wallach-representations-of-a-real-reductive-group.md)
+- [Closed range and openness of a strong transpose](closed-range-strong-transpose.md)
 - [Matrix coefficients of distributional vectors](matrix-coefficients-of-distributional-vectors.md)
 - [Archimedean Gelfand–Kazhdan criterion](archimedean-gelfand-kazhdan-criterion.md)
 - [The centre of the universal enveloping algebra as adjoint invariants](centre-of-the-universal-enveloping-algebra.md)
