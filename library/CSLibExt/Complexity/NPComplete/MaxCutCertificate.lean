@@ -31,8 +31,8 @@ with the GRAPH COLORING verifier `GraphColoring.Verification.ok`, which also che
   decodable fields, and polynomial-time.
 
 The proofs reuse the public lemmas `cut_of_bipartite` and `bipartite_of_cut` and the raw lookups
-`coords` and `occurs` of `SimpleMaxCutCoBipartiteMemNP`. These checks package the cut part of the
-certificate there for reuse in other membership proofs.
+`coords` and `occurs` of `SimpleMaxCutCoBipartiteMemNP`. These checks package the cut part of a
+certificate for reuse in other membership proofs.
 -/
 
 @[expose] public section
