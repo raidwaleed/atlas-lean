@@ -1,6 +1,6 @@
 # Lei-Rinaldo consistency of spectral clustering in stochastic block models
 
-Spectral clustering with eigenvectors ordered by absolute eigenvalue recovers stochastic block model communities consistently when the maximum expected degree grows at least logarithmically and the error bound below tends to zero.
+Spectral clustering with eigenvectors ordered by absolute eigenvalue recovers stochastic block model communities consistently when the maximum expected degree grows at least logarithmically and the error bound below tends to zero. For a fixed number of communities of comparable size and a fixed connectivity pattern of full rank, the logarithmic degree alone is sufficient.
 
 **Theorem (Lei–Rinaldo).** Let $A$ be the adjacency matrix of a stochastic block model on $n$ nodes with $K$ communities $G_1,\dots,G_K$ of sizes $n_1,\dots,n_K$, membership matrix $\Theta\in\{0,1\}^{n\times K}$ and connectivity matrix $B\in[0,1]^{K\times K}$ of full rank $K$, and let $P=\Theta B\Theta^\top$ (diagonal included), so $A_{ij}\sim\operatorname{Bernoulli}(P_{ij})$ independently for $i<j$. Let $\alpha_n=\max_{k,l}B_{kl}$ and let $\gamma_n$ be the smallest nonzero singular value (smallest absolute nonzero eigenvalue) of $P$, and suppose $n\alpha_n\ge c_0\log n$. Let $\hat U\in\mathbb R^{n\times K}$ contain orthonormal eigenvectors of $A$ for its $K$ eigenvalues of largest absolute value, and let $\hat\Theta$ be obtained by a $(1+\varepsilon)$-approximate k-means algorithm on the rows of $\hat U$. Then there are constants $c,C>0$ depending on $c_0$ such that, if
 
@@ -13,6 +13,8 @@ then with probability at least $1-n^{-1}$ there are subsets $S_k\subseteq G_k$ a
 $$
 \sum_{k=1}^K\frac{|S_k|}{n_k}\le C\,(2+\varepsilon)\,\frac{K\,n\,\alpha_n}{\gamma_n^2}.
 $$
+
+In particular, a maximum expected degree of order at least $\log n$ is sufficient for consistency in the following case. Let $K$ be fixed, let every community have at least a fixed positive fraction of the nodes, let $B=\rho_nB_0$ with $\rho_n>0$ and a fixed matrix $B_0$ of rank $K$, and let $\varepsilon$ stay bounded. The nonzero singular values of $P=\Theta B\Theta^\top$ are those of $N^{1/2}BN^{1/2}$ with $N=\operatorname{diag}(n_1,\dots,n_K)$, so $\gamma_n$ is at least a constant times $n\rho_n$, while $\alpha_n$ is a constant times $\rho_n$. The bound is then $O(1/(n\rho_n))$, which tends to $0$ if $n\alpha_n\ge c_0\log n$. In general the expected degree alone does not control $\gamma_n$.
 
 The degree-corrected block model, with spherical k-median clustering of row-normalized eigenvectors, is treated separately in the source under additional assumptions.
 
