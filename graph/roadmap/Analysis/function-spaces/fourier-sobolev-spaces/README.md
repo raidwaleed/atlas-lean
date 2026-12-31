@@ -11,6 +11,7 @@ The pages here define $H^s(\mathbb R^n)$ through the Fourier transform and the s
 - [Riemann–Lebesgue lemma on $\mathbb R^n$](riemann-lebesgue-on-euclidean-space.md)
 - [L¹ ∩ L² agreement for the Fourier transform in arbitrary dimension](l1-cap-l2-agreement-in-arbitrary-dimension.md)
 - [Complex Gaussian damping of the inverse Fourier integral](complex-gaussian-damping-of-the-inverse-integral.md)
+- [Gaussian integration by closed-ball averages](gaussian-integration-by-closed-ball-averages.md)
 - [Almost-everywhere convergence of Gaussian averages](almost-everywhere-convergence-of-gaussian-averages.md)
 - [Almost-everywhere Fourier inversion for integrable pairs](almost-everywhere-fourier-inversion.md)
 - [Classical derivatives from integrable Fourier moments](classical-derivatives-from-integrable-fourier-moments.md)
