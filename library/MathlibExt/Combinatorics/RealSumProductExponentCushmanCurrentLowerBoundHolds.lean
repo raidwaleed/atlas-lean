@@ -99,6 +99,21 @@ private lemma weight_dif_eq (A B : Finset ℝ) (x : ℝ) :
   simp only [dif, weight, fiber, card_eq_sum_ones, sum_filter, sum_product_right,
     sub_eq_iff_eq_add, sum_ite_eq']
 
+-- Every difference in A - B is represented, at most once for each element of A.
+open Classical in
+private lemma dif_fiber_bounds {A B : Finset ℝ} {x : ℝ} (hx : x ∈ A - B) :
+    0 < (fiber (A ×ˢ B) (fun a => a.1 - a.2) x).card ∧
+      (fiber (A ×ˢ B) (fun a => a.1 - a.2) x).card ≤ A.card := by
+  refine ⟨?_, dif_le_card _ _ _⟩
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sub.mp hx
+  exact card_pos.mpr ⟨(a, b), mem_filter.mpr ⟨mem_product.mpr ⟨ha, hb⟩, rfl⟩⟩
+
+open Classical in
+private lemma card_dif_mem (A B D : Finset ℝ) :
+    (((A ×ˢ B).filter fun x => x.1 - x.2 ∈ D).card : ℝ) = ∑ d ∈ D, dif A B d := by
+  rw [← sum_fibers (A ×ˢ B) D (fun x => x.1 - x.2), Nat.cast_sum]
+  rfl
+
 private lemma dif_zero (A B : Finset ℝ) {x : ℝ} (hx : x ∉ A - B) : dif A B x = 0 :=
   weight_eq_zero hx
 
@@ -174,15 +189,13 @@ private lemma one_le_bins (n : ℕ) : (1 : ℝ) ≤ bins n :=
 private def band {α : Type*} (S : Finset α) (f : α → ℕ) (i : ℕ) : Finset α :=
   fiber S (fun x => Nat.log 2 (f x)) i
 
-private lemma band_bounds {α : Type*} {S : Finset α} {f : α → ℕ} {x : α} {i : ℕ}
-    (hx : x ∈ band S f i) (hf : 0 < f x) :
-    2 ^ i ≤ f x ∧ f x < 2 * 2 ^ i := by
-  have h : Nat.log 2 (f x) = i := (mem_filter.mp hx).2
-  constructor
-  · rw [← h]
-    exact Nat.pow_log_le_self _ hf.ne'
-  · simpa only [pow_succ, mul_comm, ← h] using
-      Nat.lt_pow_succ_log_self (b := 2) (by norm_num) (f x)
+private lemma band_bounds {α : Type*} {S : Finset α} {f : α → ℕ} {n : ℕ} {x : α} {i : ℕ}
+    (hf : ∀ x ∈ S, 0 < f x ∧ f x ≤ n) (hx : x ∈ band S f i) :
+    (2 : ℝ) ^ i ≤ f x ∧ (f x : ℝ) ≤ 2 * 2 ^ i := by
+  obtain ⟨hxS, h⟩ := mem_filter.mp hx
+  rw [← h, ← pow_succ']
+  exact ⟨mod_cast Nat.pow_log_le_self 2 (hf x hxS).1.ne',
+    mod_cast (Nat.lt_pow_succ_log_self (b := 2) (by norm_num) (f x)).le⟩
 
 private lemma sum_bands {α : Type*} (S : Finset α) (f : α → ℕ) (n : ℕ)
     (hf : ∀ x ∈ S, f x ≤ n) (g : α → ℝ) :
@@ -204,8 +217,7 @@ private lemma exists_band {α : Type*} (S : Finset α) (f : α → ℕ) (n : ℕ
       refine sum_le_sum fun j _ => ?_
       dsimp only [g]
       rw [mul_comm, ← nsmul_eq_mul, ← sum_const]
-      refine sum_le_sum fun x hx => Real.rpow_le_rpow (Nat.cast_nonneg _) ?_ hp
-      exact_mod_cast (band_bounds hx (hf x (mem_filter.mp hx).1).1).2.le
+      exact sum_le_sum fun x hx => Real.rpow_le_rpow (Nat.cast_nonneg _) (band_bounds hf hx).2 hp
     _ ≤ ∑ _j ∈ range (bins n), g i := sum_le_sum hmax
     _ = _ := by simp [g, mul_assoc]
 
@@ -236,18 +248,8 @@ private lemma energy_two (A : Finset ℝ) : energy A A 2 = (A.addEnergy A : ℝ)
   rw [sum_sq_fibers _ _ _ (fun x hx => sub_mem_sub (mem_product.mp hx).1 (mem_product.mp hx).2)]
   congr 1
   unfold Finset.addEnergy
-  refine card_bij' (fun x _ => (x.1, x.2.2, x.2.1)) (fun x _ => (x.1, x.2.2, x.2.1))
-    ?_ ?_ ?_ ?_
-  · intro x hx
-    simp only [mem_filter, mem_product] at hx ⊢
-    exact ⟨⟨hx.1.1, hx.1.2.2, hx.1.2.1⟩, by linarith only [hx.2]⟩
-  · intro x hx
-    simp only [mem_filter, mem_product] at hx ⊢
-    exact ⟨⟨hx.1.1, hx.1.2.2, hx.1.2.1⟩, by linarith only [hx.2]⟩
-  · intro x _
-    rfl
-  · intro x _
-    rfl
+  refine card_equiv ((Equiv.refl _).prodCongr (Equiv.prodComm _ _)) fun x => ?_
+  simp [and_comm, sub_eq_sub_iff_add_eq_add, add_comm x.2.1]
 
 -- A sum is popular if it has at least 1/L times the average number of representations.
 open Classical in
@@ -326,12 +328,8 @@ private lemma richPart_size (A : Finset ℝ) (hA : A.Nonempty) {L : ℝ} (hL : 0
 private lemma energy_bounds (A : Finset ℝ) {p : ℝ} (hp₁ : 1 ≤ p) (hp₂ : p ≤ 2) :
     (A.card : ℝ) ^ 2 ≤ energy A A p ∧ energy A A p ≤ (A.card : ℝ) ^ 3 := by
   classical
-  have hpos (x) (hx : x ∈ A - A) : 1 ≤ dif A A x := by
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sub.mp hx
-    unfold dif weight
-    exact_mod_cast (one_le_card.mpr ⟨(a, b), mem_filter.mpr
-      ⟨mem_product.mpr ⟨ha, hb⟩, rfl⟩⟩ :
-        1 ≤ (fiber (A ×ˢ A) (fun p => p.1 - p.2) (a - b)).card)
+  have hpos (x) (hx : x ∈ A - A) : 1 ≤ dif A A x :=
+    Nat.one_le_cast.mpr (dif_fiber_bounds hx).1
   have h₁ : (∑ x ∈ A - A, dif A A x) = (A.card : ℝ) ^ 2 := by
     simpa [energy, moment, sq] using energy_one A A
   constructor
@@ -446,6 +444,29 @@ private def GridBound (K : ℝ) : Prop :=
     ((incidences X Y L).card : ℝ) ≤ K *
       (((X.card : ℝ) * Y.card * L.card) ^ (2 / 3 : ℝ) + L.card)
 
+-- A line meets each column of a grid at most once, and each row at most once unless horizontal.
+open Classical in
+private lemma line_card_le (X Y : Finset ℝ) (l : ℝ × ℝ) :
+    ((X ×ˢ Y).filter (onLine l)).card ≤ X.card ∧
+      (l.1 ≠ 0 → ((X ×ˢ Y).filter (onLine l)).card ≤ Y.card) := by
+  refine ⟨card_le_card_of_injOn Prod.fst
+    (fun p hp => (mem_product.mp (mem_filter.mp hp).1).1) fun p hp q hq h => ?_,
+    fun hl => card_le_card_of_injOn Prod.snd
+      (fun p hp => (mem_product.mp (mem_filter.mp hp).1).2) fun p hp q hq h => ?_⟩
+  all_goals
+    have hp' : p.2 = l.1 * p.1 + l.2 := (mem_filter.mp hp).2
+    have hq' : q.2 = l.1 * q.1 + l.2 := (mem_filter.mp hq).2
+  · exact Prod.ext h (by rw [hp', hq', h])
+  · exact Prod.ext (mul_left_cancel₀ hl (add_right_cancel (hp'.symm.trans (h.trans hq')))) h
+
+private lemma rpow_pow_eq {x p : ℝ} (hx : 0 ≤ x) {n k : ℕ} (h : p * n = k) :
+    (x ^ p) ^ n = x ^ k := by
+  rw [← Real.rpow_mul_natCast hx, h, Real.rpow_natCast]
+
+private lemma cube_rpow_two_thirds {x : ℝ} (hx : 0 ≤ x) :
+    (x ^ (2 / 3 : ℝ)) ^ (3 : ℕ) = x ^ (2 : ℕ) :=
+  rpow_pow_eq hx (by norm_num)
+
 private lemma incidence_bound :
     ∃ K : ℝ, 1 ≤ K ∧ GridBound K := by
   classical
@@ -515,36 +536,13 @@ private lemma incidence_bound :
   have hD : 0 ≤ D := by dsimp [D]; positivity
   have hst' : (I.card : ℝ) ≤ C * (D + a * b + c) :=
     (Nat.cast_le.mpr hI).trans hst
-  have hx : I.card ≤ L.card * X.card := by
-    rw [← card_product]
-    refine card_le_card_of_injOn (fun lp : (ℝ × ℝ) × (ℝ × ℝ) => (lp.1, lp.2.1))
-      (fun lp h => mem_product.mpr ⟨(mem_product.mp (mem_filter.mp h).1).1,
-        (mem_product.mp (mem_product.mp (mem_filter.mp h).1).2).1⟩) ?_
-    intro lp hp lq hq h
-    rcases Prod.mk.inj h with ⟨hl, hn⟩
-    exact Prod.ext hl (Prod.ext hn (by
-      have hp' : onLine lp.1 lp.2 := (mem_filter.mp hp).2
-      have hq' : onLine lq.1 lq.2 := (mem_filter.mp hq).2
-      unfold onLine at hp' hq'
-      rw [hp', hq', hl, hn]))
-  have hy : I.card ≤ L.card * Y.card := by
-    rw [← card_product]
-    refine card_le_card_of_injOn (fun lp : (ℝ × ℝ) × (ℝ × ℝ) => (lp.1, lp.2.2))
-      (fun lp h => mem_product.mpr ⟨(mem_product.mp (mem_filter.mp h).1).1,
-        (mem_product.mp (mem_product.mp (mem_filter.mp h).1).2).2⟩) ?_
-    intro lp hp lq hq h
-    rcases Prod.mk.inj h with ⟨hl, hn⟩
-    have hp' : onLine lp.1 lp.2 := (mem_filter.mp hp).2
-    have hq' : onLine lq.1 lq.2 := (mem_filter.mp hq).2
-    unfold onLine at hp' hq'
-    rw [hl, hn, hq'] at hp'
-    exact Prod.ext hl (Prod.ext
-      (mul_left_cancel₀ (hL _ (mem_product.mp (mem_filter.mp hq).1).1)
-        (add_right_cancel hp'.symm)) hn)
-  have hcube : D ^ 3 = (a * b * c) ^ 2 := by
-    dsimp only [D]
-    rw [← Real.rpow_mul_natCast (by positivity)]
-    norm_num
+  have hsum : I.card = ∑ l ∈ L, ((X ×ˢ Y).filter (onLine l)).card :=
+    card_slice L (X ×ˢ Y) onLine
+  have hx : I.card ≤ L.card * X.card :=
+    hsum.trans_le (sum_le_card_nsmul _ _ _ fun l _ => (line_card_le X Y l).1)
+  have hy : I.card ≤ L.card * Y.card :=
+    hsum.trans_le (sum_le_card_nsmul _ _ _ fun l hl => (line_card_le X Y l).2 (hL l hl))
+  have hcube : D ^ 3 = (a * b * c) ^ 2 := cube_rpow_two_thirds (by positivity)
   change (I.card : ℝ) ≤ (2 * C + 1) * (D + c)
   by_cases h : a * b ≤ c ^ 2
   · have h' : a * b ≤ D := by
@@ -586,11 +584,6 @@ private lemma incidence_bound :
         _ = _ := by ring
     refine hcu.trans (hmain.trans ?_)
     nlinarith only [hD, hc, mul_nonneg hC.le hD, mul_nonneg hC.le hc]
-
-private lemma cube_rpow_two_thirds {x : ℝ} (hx : 0 ≤ x) :
-    (x ^ (2 / 3 : ℝ)) ^ (3 : ℕ) = x ^ (2 : ℕ) := by
-  rw [← Real.rpow_mul_natCast hx]
-  norm_num
 
 open Classical in
 private lemma incidence_large {K : ℝ} (hK : 0 ≤ K)
@@ -684,18 +677,24 @@ private lemma popular_diff_lower (B P D : Finset ℝ) :
     have h : (F.card : ℝ) ^ 2 ≤ (Y.card : ℝ) * T.card := by
       exact_mod_cast card_image_cauchy F Y f hf
     exact h.trans (by rw [← hZ]; gcongr)
-  have hY : (Y.card : ℝ) = ∑ d ∈ D, dif P P d := by
-    rw [← sum_fibers (P ×ˢ P) D (fun x => x.1 - x.2), Nat.cast_sum]
-    rfl
-  have hU : (U.card : ℝ) = ∑ d ∈ D, dif R R d := by
-    rw [← sum_fibers (R ×ˢ R) D (fun x => x.1 - x.2), Nat.cast_sum]
-    rfl
+  have hY : (Y.card : ℝ) = ∑ d ∈ D, dif P P d := card_dif_mem P P D
+  have hU : (U.card : ℝ) = ∑ d ∈ D, dif R R d := card_dif_mem R R D
   rw [← hU, ← hY]
   have h : (B.card : ℝ) * U.card ≤ 2 * F.card := by exact_mod_cast hlower
   calc
     _ ≤ (2 * (F.card : ℝ)) ^ 2 := pow_le_pow_left₀ (by positivity) h _
     _ = 4 * (F.card : ℝ) ^ 2 := by ring
     _ ≤ _ := by nlinarith only [mul_le_mul_of_nonneg_left hF (by norm_num : 0 ≤ (4 : ℝ))]
+
+-- If each pair in Y has a popular first coordinate, attaching the representations of that
+-- coordinate as a sum of two elements of B gives at least the popular weight for each pair.
+open Classical in
+private lemma popular_weight_le (B : Finset ℝ) (L : ℝ) (Y : Finset (ℝ × ℝ))
+    (hY : ∀ p ∈ Y, p.1 ∈ popular B L) :
+    (B.card : ℝ) ^ 2 * (Y.card : ℝ) ≤ L * ((B + B).card : ℝ) *
+      (Y.sigma fun p => fiber (B ×ˢ B) (fun b => b.1 + b.2) p.1).card := by
+  rw [card_sigma, Nat.cast_sum, mul_sum, mul_comm, ← nsmul_eq_mul, ← sum_const]
+  exact sum_le_sum fun p hp => (mem_filter.mp (hY p hp)).2
 
 -- For the reverse bound, expand the first popular sum into its many representations.
 open Classical in
@@ -706,17 +705,9 @@ private lemma popular_diff_upper (B D : Finset ℝ) (L : ℝ) (hL : 0 ≤ L) :
   let P := popular B L
   let Y := (P ×ˢ P).filter fun x => x.1 - x.2 ∈ D
   let T := Y.sigma fun x => fiber (B ×ˢ B) (fun b => b.1 + b.2) x.1
-  have hY : (Y.card : ℝ) = ∑ d ∈ D, dif P P d := by
-    rw [← sum_fibers (P ×ˢ P) D (fun p => p.1 - p.2), Nat.cast_sum]
-    rfl
-  have hT : (T.card : ℝ) = ∑ p ∈ Y, supAdd B B p.1 := by simp [T, card_sigma, supAdd, weight]
-  have hW : (B.card : ℝ) ^ 2 * (Y.card : ℝ) ≤ L * ((B + B).card : ℝ) * T.card := by
-    rw [hT, mul_sum]
-    exact (by
-      simpa [mul_comm] using
-        (sum_le_sum (s := Y) (fun p hp =>
-          ((mem_filter.mp (mem_product.mp (mem_filter.mp hp).1).1).2 :
-            (B.card : ℝ) ^ 2 ≤ L * ((B + B).card : ℝ) * supAdd B B p.1))))
+  have hY : (Y.card : ℝ) = ∑ d ∈ D, dif P P d := card_dif_mem P P D
+  have hW : (B.card : ℝ) ^ 2 * (Y.card : ℝ) ≤ L * ((B + B).card : ℝ) * T.card :=
+    popular_weight_le B L Y fun p hp => (mem_product.mp (mem_filter.mp hp).1).1
   let Z := (B - D) ∪ (P - B)
   let K := Z.sigma fun z => fiber (B ×ˢ D) (fun p => p.1 - p.2) z ×ˢ
     fiber (P ×ˢ B) (fun p => p.1 - p.2) z
@@ -757,9 +748,7 @@ private lemma energy_pos (A B : Finset ℝ) (hA : A.Nonempty) (hB : B.Nonempty) 
   classical
   obtain ⟨a, ha⟩ := hA
   obtain ⟨b, hb⟩ := hB
-  have ht : 0 < dif A B (a - b) := by
-    rw [weight_dif_eq]
-    exact Nat.cast_pos.mpr (card_pos.mpr ⟨b, mem_filter.mpr ⟨hb, by simpa using ha⟩⟩)
+  have ht : 0 < dif A B (a - b) := Nat.cast_pos.mpr (dif_fiber_bounds (sub_mem_sub ha hb)).1
   exact sum_pos' (fun x _ => Real.rpow_nonneg (dif_nonneg A B x) _)
     ⟨a - b, sub_mem_sub ha hb, Real.rpow_pos_of_pos ht _⟩
 
@@ -776,13 +765,8 @@ private lemma popular_convolution_pointwise (B : Finset ℝ) (L : ℝ) (hL : 0 �
   let P := popular B L
   let S := fiber (P ×ˢ B) (fun s => s.1 - s.2) x
   let T := S.sigma fun s => fiber (B ×ˢ B) (fun b => b.1 + b.2) s.1
-  have hT : (T.card : ℝ) = ∑ s ∈ S, supAdd B B s.1 := by simp [T, card_sigma, supAdd, weight]
-  have hW : (B.card : ℝ) ^ 2 * (S.card : ℝ) ≤ L * ((B + B).card : ℝ) * T.card := by
-    rw [hT, mul_sum]
-    have h := sum_le_sum (s := S) (fun p hp =>
-      ((mem_filter.mp (mem_product.mp (mem_filter.mp hp).1).1).2 :
-        (B.card : ℝ) ^ 2 ≤ L * ((B + B).card : ℝ) * supAdd B B p.1))
-    simpa [mul_comm] using h
+  have hW : (B.card : ℝ) ^ 2 * (S.card : ℝ) ≤ L * ((B + B).card : ℝ) * T.card :=
+    popular_weight_le B L S fun p hp => (mem_product.mp (mem_filter.mp hp).1).1
   let D := (B - B).filter fun d => x + d ∈ B
   let U := D.sigma fun d => fiber (B ×ˢ B) (fun p => p.1 - p.2) d
   have hU : (U.card : ℝ) = ∑ d ∈ D, dif B B d := by simp [U, card_sigma, dif, weight]
@@ -827,10 +811,7 @@ private lemma popular_cubic_bound (B : Finset ℝ) (hB : B.Nonempty) {L K : ℝ}
   let C := L * ((B + B).card : ℝ) / (B.card : ℝ) ^ 2
   have hc : 0 ≤ C := by dsimp [C]; positivity
   have hb : 0 < (B.card : ℝ) ^ 2 := pow_pos (Nat.cast_pos.mpr hB.card_pos) _
-  have hf (d) (hd : d ∈ B - B) : 0 < f d ∧ f d ≤ B.card := by
-    refine ⟨?_, dif_le_card _ _ _⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sub.mp hd
-    exact card_pos.mpr ⟨(a, b), mem_filter.mpr ⟨mem_product.mpr ⟨ha, hb⟩, rfl⟩⟩
+  have hf (d) (hd : d ∈ B - B) : 0 < f d ∧ f d ≤ B.card := dif_fiber_bounds hd
   have hpoint (x : ℝ) : dif P B x ≤ C * ∑ i ∈ range W, (2 * k i) * dif B (D i) x := by
     have h := popular_convolution_pointwise B L hL x
     rw [sum_filter, ← sum_bands (B - B) f B.card (fun d hd => (hf d hd).2)] at h
@@ -838,10 +819,7 @@ private lemma popular_cubic_bound (B : Finset ℝ) (hB : B.Nonempty) {L K : ℝ}
         ∑ i ∈ range W, (2 * k i) * dif B (D i) x := by
       refine sum_le_sum fun i _ => ?_
       rw [← sum_filter, weight_dif_eq, mul_comm, ← nsmul_eq_mul, ← sum_const]
-      refine sum_le_sum fun d hd => ?_
-      have hm := (mem_filter.mp hd).1
-      change (f d : ℝ) ≤ 2 * (2 : ℝ) ^ i
-      exact_mod_cast (band_bounds hm (hf _ (mem_filter.mp hm).1).1).2.le
+      exact sum_le_sum fun d hd => (band_bounds hf (mem_filter.mp hd).1).2
     dsimp only [C]
     rw [div_mul_eq_mul_div]
     apply (le_div_iff₀ hb).mpr
@@ -885,10 +863,9 @@ private lemma popular_cubic_bound (B : Finset ℝ) (hB : B.Nonempty) {L K : ℝ}
       (energy B B (3 / 2)) ^ (2 / 3 : ℝ) := by
     have hh : (D i).card * (k i) ^ (3 / 2 : ℝ) ≤ energy B B (3 / 2) := calc
       _ = ∑ _d ∈ D i, (k i) ^ (3 / 2 : ℝ) := by simp
-      _ ≤ ∑ d ∈ D i, dif B B d ^ (3 / 2 : ℝ) := by
-        refine sum_le_sum fun d hd => Real.rpow_le_rpow (by dsimp [k]; positivity) ?_ (by norm_num)
-        change (2 : ℝ) ^ i ≤ (f d : ℝ)
-        exact_mod_cast (band_bounds hd (hf _ (mem_filter.mp hd).1).1).1
+      _ ≤ ∑ d ∈ D i, dif B B d ^ (3 / 2 : ℝ) :=
+        sum_le_sum fun d hd => Real.rpow_le_rpow (by dsimp [k]; positivity)
+          (band_bounds hf hd).1 (by norm_num)
       _ ≤ _ := sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun d _ _ =>
         Real.rpow_nonneg (dif_nonneg _ _ _) _
     have hh' := Real.rpow_le_rpow (by dsimp [k]; positivity) hh (by norm_num : 0 ≤ (2 : ℝ) / 3)
@@ -1017,10 +994,7 @@ private lemma energy_quotient_bound {K : ℝ} (hK : 0 ≤ K) (hgrid : GridBound 
   classical
   let S := U - B
   let f (z : ℝ) := (fiber (U ×ˢ B) (fun p => p.1 - p.2) z).card
-  have hf (z) (hz : z ∈ S) : 0 < f z ∧ f z ≤ U.card := by
-    refine ⟨?_, dif_le_card _ _ _⟩
-    obtain ⟨u, hu, b, hb, rfl⟩ := mem_sub.mp hz
-    exact card_pos.mpr ⟨(u, b), mem_filter.mpr ⟨mem_product.mpr ⟨hu, hb⟩, rfl⟩⟩
+  have hf (z) (hz : z ∈ S) : 0 < f z ∧ f z ≤ U.card := dif_fiber_bounds hz
   obtain ⟨i, _, hi⟩ := exists_band S f U.card hf (by norm_num : (0 : ℝ) ≤ 3)
   let D := band S f i
   let k := (2 : ℝ) ^ i
@@ -1028,9 +1002,7 @@ private lemma energy_quotient_bound {K : ℝ} (hK : 0 ≤ K) (hgrid : GridBound 
     simpa only [energy, moment, dif, weight, Real.rpow_ofNat] using hi
   have hval := quotient_incidence hK hgrid P U B D (filter_subset _ _) hUP hP ha ht
     (by dsimp [k]; positivity : 0 ≤ k) (k := k) hrep
-    (fun d hd => by
-      change (2 : ℝ) ^ i ≤ (f d : ℝ)
-      exact_mod_cast (band_bounds hd (hf _ (mem_filter.mp hd).1).1).1)
+    (fun d hd => (band_bounds hf hd).1)
   calc
     _ ≤ t ^ 3 * (bins U.card * (2 * k) ^ (3 : ℕ) * D.card) :=
       mul_le_mul_of_nonneg_left hid (pow_nonneg ht _)
@@ -1078,14 +1050,7 @@ private lemma secants_cubic {K : ℝ} (hK : 1 ≤ K) (hgrid : GridBound K) (W : 
     constructor
     · obtain ⟨pq, hpq, rfl⟩ := mem_image.mp hl
       exact card_pos.mpr ⟨pq.1, (mem_product.mp (edge_endpoints W hpq)).1⟩
-    · refine card_le_card_of_injOn Prod.fst
-        (fun p hp => (mem_product.mp (mem_filter.mp hp).1).1) ?_
-      intro p hp q hq h
-      exact Prod.ext h (by
-        have hp' : onLine l p := (mem_filter.mp hp).2
-        have hq' : onLine l q := (mem_filter.mp hq).2
-        unfold onLine at hp' hq'
-        rw [hp', hq', h])
+    · exact (line_card_le W W l).1
   obtain ⟨i, _, hi⟩ := exists_band S f W.card hf (by norm_num : (0 : ℝ) ≤ 3)
   let D := band S f i
   let k := (2 : ℝ) ^ i
@@ -1107,10 +1072,7 @@ private lemma secants_cubic {K : ℝ} (hK : 1 ≤ K) (hgrid : GridBound K) (W : 
     rw [hcount, Nat.cast_sum]
     calc
       _ = ∑ _l ∈ D, k := by simp [d, mul_comm]
-      _ ≤ _ := by
-        refine sum_le_sum fun l hl => ?_
-        change (2 : ℝ) ^ i ≤ (f l : ℝ)
-        exact_mod_cast (band_bounds hl (hf _ (mem_filter.mp hl).1).1).1
+      _ ≤ _ := sum_le_sum fun l hl => (band_bounds hf hl).1
   have hbound : k ^ 3 * d ≤ (2 * K) ^ 3 * w ^ 4 := by
     rcases le_or_gt k (2 * K) with hk | hk
     · have hD : D.card ≤ W.card ^ 4 := by
@@ -1213,45 +1175,29 @@ private lemma slope_counts {K : ℝ} (hK : 1 ≤ K) (hgrid : GridBound K) (W S :
     _ = _ := by ring
 
 open Classical in
+private lemma card_quotient_fiber (A : Finset ℝ) (hA : ∀ a ∈ A, a ≠ 0) (r : ℝ) :
+    (fiber (A ×ˢ A) (fun p => p.2 / p.1) r).card = (quoSet A r).card := by
+  simp only [fiber, quoSet, card_eq_sum_ones, sum_filter, sum_product]
+  refine sum_congr rfl fun a ha => ?_
+  simp only [div_eq_iff (hA a ha), sum_ite_eq']
+
+open Classical in
 private lemma energy_mul_quotient (A B T : Finset ℝ) (hA : ∀ a ∈ A, a ≠ 0)
     (_hB : ∀ b ∈ B, b ≠ 0) (hT : A / A ⊆ T) :
     (A.mulEnergy B : ℝ) =
       ∑ r ∈ T, ((quoSet A r).card : ℝ) * (quoSet B r).card := by
-  let C := T.sigma fun r => quoSet A r ×ˢ quoSet B r
-  have hc : (C.card : ℝ) =
-      ∑ r ∈ T, ((quoSet A r).card : ℝ) * (quoSet B r).card := by
-    simp [C, card_sigma, card_product]
-  rw [← hc]
-  congr 1
+  have hfib (p : ℝ × ℝ) (hp : p ∈ A ×ˢ A) :
+      ((B ×ˢ B).filter fun q => p.1 * q.1 = p.2 * q.2).card = (quoSet B (p.2 / p.1)).card := by
+    have h (b c : ℝ) : p.1 * b = p.2 * c ↔ b = p.2 / p.1 * c := by
+      rw [div_mul_eq_mul_div, eq_div_iff (hA _ (mem_product.mp hp).1), mul_comm b]
+    simp only [quoSet, card_eq_sum_ones, sum_filter, sum_product_right, h, sum_ite_eq']
   unfold Finset.mulEnergy
-  let f (p : (ℝ × ℝ) × ℝ × ℝ) : (r : ℝ) × (ℝ × ℝ) := ⟨p.1.1 / p.1.2, p.1.2, p.2.1⟩
-  let g (rb : (r : ℝ) × (ℝ × ℝ)) := ((rb.1 * rb.2.1, rb.2.1), rb.2.2, rb.1 * rb.2.2)
-  refine card_bij' (fun p _ => f p) (fun r _ => g r) ?_ ?_ ?_ ?_
-  · rintro ⟨⟨a, a'⟩, b, b'⟩ hp
-    simp only [mem_filter, mem_product] at hp
-    obtain ⟨⟨⟨ha, ha'⟩, hb, hb'⟩, h⟩ := hp
-    have h₀ := hA _ ha'
-    have h₁ : a / a' * a' = a := div_mul_cancel₀ a h₀
-    have h₂ : a / a' * b = b' := by
-      rw [div_mul_eq_mul_div, div_eq_iff h₀]
-      rwa [mul_comm b' a']
-    simp only [f, C, mem_sigma, quoSet, mem_filter, mem_product, h₁, h₂]
-    exact ⟨hT (div_mem_div ha ha'), ⟨ha', ha⟩, hb, hb'⟩
-  · rintro ⟨r, a, b⟩ h
-    simp only [C, mem_sigma, quoSet, mem_filter, mem_product] at h
-    obtain ⟨_, ⟨ha, hra⟩, hb, hrb⟩ := h
-    simp only [g, mem_filter, mem_product]
-    exact ⟨⟨⟨hra, ha⟩, hb, hrb⟩, by ring⟩
-  · rintro ⟨⟨a, a'⟩, b, b'⟩ h
-    simp only [mem_filter, mem_product] at h
-    have ha' := hA _ h.1.1.2
-    have he : a / a' * b = b' := by
-      rw [div_mul_eq_mul_div, div_eq_iff ha', mul_comm b' a']
-      exact h.2
-    simp only [g, f, div_mul_cancel₀ _ ha', he]
-  · rintro ⟨r, a, b⟩ h
-    simp only [C, mem_sigma, quoSet, mem_filter, mem_product] at h
-    simp only [g, f, mul_div_cancel_right₀ _ (hA _ h.2.1.1)]
+  rw [card_slice (A ×ˢ A) (B ×ˢ B) (fun p q => p.1 * q.1 = p.2 * q.2), sum_congr rfl hfib,
+    ← sum_fiberwise_of_maps_to' (g := fun p : ℝ × ℝ => p.2 / p.1) (t := T)
+      (fun p hp => hT (div_mem_div (mem_product.mp hp).2 (mem_product.mp hp).1))
+      (fun r => (quoSet B r).card)]
+  simp only [sum_const, Nat.nsmul_eq_mul, Nat.cast_sum, Nat.cast_mul, ← card_quotient_fiber A hA,
+    fiber]
 
 open Classical in
 private lemma mixed_mul_sq (A B : Finset ℝ) (hA : ∀ a ∈ A, a ≠ 0)
@@ -1331,10 +1277,7 @@ private lemma contact_bound {K : ℝ} (hK : 1 ≤ K) (hgrid : GridBound K)
   have hsum : ∑ d ∈ D, dif W W d = ∑ d ∈ U, dif W W d := by
     refine sum_subset inter_subset_left fun d hd hD => ?_
     exact dif_zero _ _ (fun h => hD (mem_inter.mpr ⟨hd, h⟩))
-  have hF (d) (hd : d ∈ D) : 0 < F d ∧ F d ≤ W.card := by
-    refine ⟨?_, dif_le_card _ _ _⟩
-    obtain ⟨a, ha, b, hb, he⟩ := mem_sub.mp (mem_inter.mp hd).2
-    exact card_pos.mpr ⟨(a, b), mem_filter.mpr ⟨mem_product.mpr ⟨ha, hb⟩, he⟩⟩
+  have hF (d) (hd : d ∈ D) : 0 < F d ∧ F d ≤ W.card := dif_fiber_bounds (mem_inter.mp hd).2
   obtain ⟨i, _, hi⟩ := exists_band D F W.card hF (by norm_num : (0 : ℝ) ≤ 1)
   let Z := band D F i
   let t := (2 : ℝ) ^ i
@@ -1343,9 +1286,7 @@ private lemma contact_bound {K : ℝ} (hK : 1 ≤ K) (hgrid : GridBound K)
   have hhi : ∑ d ∈ U, dif W W d ≤ 2 * ℓ * t * Z.card := by
     rw [← hsum]
     simpa only [dif, weight, Real.rpow_one, t, ℓ, mul_left_comm, mul_assoc] using hi
-  have hz (r : ℝ) (hr : r ∈ Z) : t ≤ dif W W r := by
-    change (2 : ℝ) ^ i ≤ (F r : ℝ)
-    exact_mod_cast (band_bounds hr (hF _ (mem_filter.mp hr).1).1).1
+  have hz (r : ℝ) (hr : r ∈ Z) : t ≤ dif W W r := (band_bounds hF hr).1
   have he := rich_dif_energy hK hgrid W Z (fun x hx => hU _ (hZ hx)) ht hz
   have henergy : (A.card : ℝ) ^ 4 * (Z.card : ℝ) ^ 4 ≤
       ((A * U).card : ℝ) ^ 2 * (A.mulEnergy A : ℝ) * (Z.mulEnergy Z : ℝ) := by
@@ -1434,9 +1375,7 @@ private lemma intersection_contact (A : Finset ℝ) {r s u v : ℝ} (hrs : r ≠
   let W := ((quoSet A r).image (a * ·)) ∪ ((quoSet A s).image (b * ·))
   let U := (W ×ˢ W).filter fun w => w.1 - w.2 ∈ quoSet A u
   refine ⟨W, (card_union_le _ _).trans (Nat.add_le_add card_image_le card_image_le), ?_⟩
-  have hU : (U.card : ℝ) = ∑ z ∈ quoSet A u, dif W W z := by
-    rw [← sum_fibers (W ×ˢ W) (quoSet A u) (fun p => p.1 - p.2), Nat.cast_sum]
-    rfl
+  have hU : (U.card : ℝ) = ∑ z ∈ quoSet A u, dif W W z := card_dif_mem W W _
   rw [← hU]
   apply Nat.cast_le.mpr
   let F := Function.invFun (rayAdd r s)
@@ -1642,10 +1581,7 @@ private lemma quotient_slice (A J : Finset ℝ) (hA : A.Nonempty)
   have hF : F.card = ∑ z ∈ A, (T z).card := card_slice A A (fun a u => u / a ∈ J)
   have hsum : F.card = ∑ r ∈ J, (quoSet A r).card := by
     rw [← sum_fibers (A ×ˢ A) J (fun p => p.2 / p.1)]
-    refine sum_congr rfl fun r _ => ?_
-    simp only [fiber, quoSet, card_eq_sum_ones, sum_filter, sum_product]
-    refine sum_congr rfl fun z hz => ?_
-    simp only [div_eq_iff (h₀ z hz), sum_ite_eq']
+    exact sum_congr rfl fun r _ => card_quotient_fiber A h₀ r
   refine ⟨a, ha, T a, filter_subset _ _, fun u hu => (mem_filter.mp hu).2, ?_⟩
   calc
     _ = ∑ _r ∈ J, k := by simp
@@ -1728,12 +1664,8 @@ private lemma rich_slice {K : ℝ} (hK : 1 ≤ K) (hgrid : GridBound K)
   let k := (2 : ℝ) ^ i
   have hk : 0 < k := by dsimp [k]; positivity
   have hd : 0 ≤ d := by positivity
-  have hklo (r : ℝ) (hr : r ∈ D) : k ≤ (f r : ℝ) := by
-    dsimp only [k]
-    exact_mod_cast (band_bounds hr (hf _ (mem_filter.mp hr).1).1).1
-  have hkhi (r : ℝ) (hr : r ∈ D) : (f r : ℝ) ≤ 2 * k := by
-    dsimp only [k]
-    exact_mod_cast (band_bounds hr (hf _ (mem_filter.mp hr).1).1).2.le
+  have hklo (r : ℝ) (hr : r ∈ D) : k ≤ (f r : ℝ) := (band_bounds hf hr).1
+  have hkhi (r : ℝ) (hr : r ∈ D) : (f r : ℝ) ≤ 2 * k := (band_bounds hf hr).2
   have he : (A.mulEnergy A : ℝ) ≤ 4 * ℓ * d * k ^ 2 := by
     rw [energy_mul_quotient A A _ h₀ h₀ Subset.rfl]
     simp only [Real.rpow_two, ← sq] at hi ⊢
@@ -1890,9 +1822,8 @@ private lemma rich_slice {K : ℝ} (hK : 1 ≤ K) (hgrid : GridBound K)
     _ = _ := by dsimp only [n, c]; ring
 
 private lemma cubic_root_mul (E : ℝ) (hE : 0 ≤ E) :
-    (E ^ (1 / 3 : ℝ)) ^ (3 : ℕ) = E := by
-  rw [← Real.rpow_mul_natCast hE]
-  norm_num
+    (E ^ (1 / 3 : ℝ)) ^ (3 : ℕ) = E :=
+  (rpow_pow_eq hE (k := 1) (by norm_num)).trans (pow_one E)
 
 private lemma quotient_cubic_norm {K : ℝ} (hK : 0 ≤ K) (hgrid : GridBound K)
     (P U D : Finset ℝ) (hUP : U.card ≤ P.card) (hP : ∀ z ∈ P, z ≠ 0)
@@ -1906,9 +1837,7 @@ private lemma quotient_cubic_norm {K : ℝ} (hK : 0 ≤ K) (hgrid : GridBound K)
   apply le_of_pow_le_pow_left₀ (n := 3) (by decide) (by positivity)
   simp only [mul_pow, cubic_root_mul _ (energy_nonneg _ _ _), cubic_root_mul _ hℓ₀,
     cube_rpow_two_thirds (Nat.cast_nonneg _)]
-  have hmp : (m ^ (4 / 3 : ℝ)) ^ (3 : ℕ) = m ^ (4 : ℕ) := by
-    rw [← Real.rpow_mul_natCast hm₀]
-    norm_num
+  have hmp : (m ^ (4 / 3 : ℝ)) ^ (3 : ℕ) = m ^ (4 : ℕ) := rpow_pow_eq hm₀ (by norm_num)
   rw [hmp]
   calc
     _ ≤ _ := h₀
@@ -1992,13 +1921,8 @@ private lemma regular_subset {K : ℝ} (hK : 1 ≤ K) (hgrid : GridBound K)
         Real.sqrt c * ℓ ^ (15 / 2 : ℝ) * m ^ (25 / 2 : ℝ) * ((U.card : ℝ) * t) := by
       apply le_of_pow_le_pow_left₀ (n := 2) (by decide) (by positivity)
       rw [← pow_mul]
-      have tmp (z : ℝ) (hz : 0 ≤ z) (j : ℕ) :
-          (z ^ ((j : ℝ) / 2)) ^ (2 : ℕ) = z ^ j := by
-        rw [← Real.rpow_mul_natCast hz, Nat.cast_ofNat, div_mul_cancel₀ _ (by norm_num),
-          Real.rpow_natCast]
-      have hℓsq := tmp ℓ hℓ₀.le 15
-      have hmsq := tmp m hm.le 25
-      simp only [Nat.cast_ofNat] at hℓsq hmsq
+      have hℓsq : (ℓ ^ (15 / 2 : ℝ)) ^ 2 = ℓ ^ 15 := rpow_pow_eq hℓ₀.le (by norm_num)
+      have hmsq : (m ^ (25 / 2 : ℝ)) ^ 2 = m ^ 25 := rpow_pow_eq hm.le (by norm_num)
       simp only [mul_pow, Real.sq_sqrt hc.le, hℓsq, hmsq]
       simpa only [c, mul_pow] using hb
     have hn19 : n ^ 19 ≤
@@ -2125,11 +2049,8 @@ private lemma bin_bound_log {n : ℕ} (hn : 0 < n) :
   nlinarith only [hl, hp', inv_pos.mpr h₂]
 
 private lemma set_size_le_max (A : Finset ℝ) (hA : A.Nonempty) : A.card ≤ sumProductMaxCard A := by
-  obtain ⟨a, ha⟩ := hA
   rw [sumProductMaxCard_eq]
-  refine le_max_of_le_left ?_
-  exact card_le_card_of_injOn (a + ·) (fun b hb => add_mem_add ha hb)
-    (fun _ _ _ _ h => add_left_cancel h)
+  exact le_max_of_le_left (card_le_card_add_left hA)
 
 open Classical in
 private lemma positive_log_bound :
@@ -2221,10 +2142,7 @@ private lemma positive_log_bound :
       0 < (neighbors B S u).card)
     exact ⟨u + v, (mem_filter.mp hv).2⟩
   let f (x : ℝ) := (fiber (U ×ˢ U) (fun p => p.1 - p.2) x).card
-  have hf (x) (hx : x ∈ U - U) : 0 < f x ∧ f x ≤ U.card := by
-    refine ⟨?_, dif_le_card _ _ _⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_sub.mp hx
-    exact card_pos.mpr ⟨(a, b), mem_filter.mpr ⟨mem_product.mpr ⟨ha, hb⟩, rfl⟩⟩
+  have hf (x) (hx : x ∈ U - U) : 0 < f x ∧ f x ≤ U.card := dif_fiber_bounds hx
   obtain ⟨i, _, hi⟩ := exists_band (U - U) f U.card hf (by norm_num : (0 : ℝ) ≤ 12 / 7)
   let D := band (U - U) f i
   let d : ℝ := D.card
@@ -2322,10 +2240,7 @@ private lemma positive_log_bound :
     have hb' : t * d ≤ ∑ x ∈ D, dif U U x := by
       calc
         _ = ∑ _x ∈ D, t := by simp [d, mul_comm]
-        _ ≤ _ := by
-          refine sum_le_sum fun x hx => ?_
-          change (2 : ℝ) ^ i ≤ (f x : ℝ)
-          exact_mod_cast (band_bounds hx (hf _ (mem_filter.mp hx).1).1).1
+        _ ≤ _ := sum_le_sum fun x hx => (band_bounds hf hx).1
     have hl : (b * (t * d)) ^ 2 ≤ 4 * energy B B 3 * q := by
       refine (pow_le_pow_left₀ (by positivity) ?_ _).trans hlow
       exact mul_le_mul_of_nonneg_left hb' hb.le
