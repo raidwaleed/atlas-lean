@@ -24,6 +24,9 @@ This chapter develops enriched categories, their functor-category hom objects, e
 - [Enriched evaluation at an object](enriched-evaluation.md)
 - [Joint enriched evaluation](joint-evaluation.md)
 - [Precomposition and postcomposition on enriched mapping objects](mapping-variance.md)
+- [Representing objects of an enriched bifunctor form an enriched functor](representing-objects-of-an-enriched-bifunctor.md)
+- [Tensors and cotensors in an enriched category](tensors-in-an-enriched-category.md)
+- [Ends and coends in an enriched category](coends-in-an-enriched-category.md)
 
 ## Naturality and further constructions
 
