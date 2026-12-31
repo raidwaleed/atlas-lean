@@ -10,33 +10,39 @@ module
 
 import all CSLibExt.Complexity.NPComplete.SequencingWithReleaseTimesAndDeadlinesTwoValuesMemNP
 
-/-! # Interval certificate tests for sequencing with two release times and two deadlines -/
+/-! # Start-time tests for sequencing with two release times and two deadlines -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.SequencingWithReleaseTimesAndDeadlinesTwoValues
 
-open BitstringEncoding ReleaseDeadlinesScheduling
+open ReleaseDeadlinesScheduling
 
 example : sequencingWithReleaseTimesAndDeadlinesTwoValuesDec ∈ Cslib.Complexity.NP :=
   sequencingWithReleaseTimesAndDeadlinesTwoValues_mem_NP
 
 example : verify ([], []) = true := by decide
-example : verify ([true], []) = false := by decide
+example : sequencingWithReleaseTimesAndDeadlinesTwoValuesDec [true] = false := by rfl
 
-private def twins := bitEncode ([(1, 0, 2), (1, 0, 2)] : ReleaseDeadlinesSchedulingInstance)
+private def twins : ReleaseDeadlinesSchedulingInstance := [(1, 0, 2), (1, 0, 2)]
 
 -- Jobs need not occur in chronological order. Touching endpoints are allowed.
-example : verify (twins, bitEncode ([(1, 2), (0, 1)] : List (ℕ × ℕ))) = true := by decide
+example : verify (twins, [1, 0]) = true := by decide
 
--- An identical frame cannot be used for both jobs, nor can one frame be omitted.
-example : verify (twins, bitEncode ([(0, 1), (0, 1)] : List (ℕ × ℕ))) = false := by decide
-example : verify (twins, bitEncode ([(0, 1)] : List (ℕ × ℕ))) = false := by decide
+-- Identical jobs still need separate, non-overlapping intervals.
+example : verify (twins, [0, 0]) = false := by decide
+example : verify (twins, [0]) = false := by decide
+example : verify (twins, [1, 1]) = false := by decide
+example : verify ([(2, 0, 4), (2, 0, 4)], [0, 1]) = false := by decide
 
--- Distinct payloads for the same interval: both `[false]` and `[false, true]` decode to 2.
-example : verify (twins, delimit (delimit [true] ++ [false]) ++
-    delimit (delimit [true] ++ [false, true])) = false := by decide
+-- Starting before release or finishing after the deadline is not allowed.
+example : verify ([(1, 1, 2)], [0]) = false := by decide
+example : verify ([(1, 1, 2)], [2]) = false := by decide
 
--- Valid intervals for a feasible schedule, but three release times are not allowed.
-example : verify (bitEncode ([(1, 0, 3), (1, 1, 3), (1, 2, 3)] : ReleaseDeadlinesSchedulingInstance),
-    bitEncode ([(0, 1), (1, 2), (2, 3)] : List (ℕ × ℕ))) = false := by decide
+-- Zero processing time is disallowed even when the job fits in its window.
+example : verify ([(0, 0, 1)], [0]) = false := by decide
+
+-- Two distinct release times and deadlines are allowed, but not three of either.
+example : verify ([(1, 0, 1), (2, 1, 3)], [0, 1]) = true := by decide
+example : verify ([(1, 0, 3), (1, 1, 3), (1, 2, 3)], [0, 1, 2]) = false := by decide
+example : verify ([(1, 0, 1), (1, 0, 2), (1, 0, 3)], [0, 1, 2]) = false := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.SequencingWithReleaseTimesAndDeadlinesTwoValues
