@@ -11,5 +11,4 @@ Absorbing Markov chains for life cycles in which every transition pays a random 
 - [Variance, coefficient of variation, Crow's index and skewness of lifetime reproductive output](lifetime-reproductive-output-statistics.md)
 - [Mean lifetime reproductive output of a newborn and `R₀`](lifetime-reproductive-output-r0.md)
 - [Moments of lifetime reproductive output in a Markov chain with rewards](moments-of-lifetime-reproductive-output.md)
-- [Finite-horizon moment recursions for reproductive output](finite-horizon-moment-recursions-for-reproductive-output.md)
 - [Within- and between-trajectory variance of lifetime reproductive output](within-and-between-trajectory-variance-of-lifetime-reproductive-output.md)
