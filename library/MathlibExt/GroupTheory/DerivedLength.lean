@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
+public import Mathlib.Data.Nat.Find
 public import Mathlib.GroupTheory.Solvable
 public import Mathlib.Order.Bounds.Defs
 
@@ -25,7 +25,10 @@ Sources: K. Conrad, *Subgroup series I*, author's PDF generated 18 June 2025, Se
 p. 14, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries1.pdf>; J. S. Milne,
 *Group Theory*, version 4.01 (2025), Chapter 6, "Solvable groups", p. 93,
 <https://www.jmilne.org/math/CourseNotes/GT.pdf>. -/
-public def_wanted derivedLength (G : Type*) [Group G] [Group.IsSolvable G] :
-    {n : ℕ // IsLeast {k : ℕ | Subgroup.derivedSeries G k = ⊥} n}
+noncomputable def derivedLength (G : Type*) [Group G] [Group.IsSolvable G] :
+    {n : ℕ // IsLeast {k : ℕ | Subgroup.derivedSeries G k = ⊥} n} := by
+  classical
+  have h : ∃ k, Subgroup.derivedSeries G k = ⊥ := Group.IsSolvable.solvable
+  exact ⟨Nat.find h, Nat.find_spec h, fun _ hk ↦ Nat.find_min' h hk⟩
 
 end WantedExt.GroupTheory.DerivedLength
