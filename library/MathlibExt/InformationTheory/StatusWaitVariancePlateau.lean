@@ -23,6 +23,16 @@ last delivered update. Twice $T$ times the largest reduction in time-average age
 constant wait equals $p(1-p)(l-s)^2-(1-p)(l-T)_+^2/p$, where $x_+=\max(0,x)$.
 Thus the entire service-time variance is saved on this scale exactly for $T\ge l$.
 
+Motivation, not formalized here: age measures a prediction error. Let $W$ be a standard Wiener
+process, so that its values are centred and $W(a)$, $W(b)$ have covariance $\min(a,b)$. For
+$0\le a\le b$, predicting $W(b)$ by the sample $W(a)$ has mean squared error
+$\mathbb{E}[(W(b)-W(a))^2]=b-2a+a=b-a$, the age at time $b$ of a sample taken at time $a$ (see also
+`StatMech.SLE.IsStandardBrownianMotion.variance_increment`). Suppose that each update carries a
+sample of $W$ taken when it is generated, and that the service durations are independent of $W$.
+The waits depend on these durations only, so the update times are independent of $W$ as well. The
+time-average age is then the time average of the mean squared error made by predicting the current
+value of $W$ by the last delivered sample.
+
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, p. 418, displays the Wiener covariance $\min(s,t)$. Proved here: the
 sharp two-duration age saving for the stated cycle-area formula.
