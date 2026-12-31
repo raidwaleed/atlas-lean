@@ -29,9 +29,22 @@ example : starCheck (square 1) ([0, 2], 0) = true := by decide
 example : IsStarConvex (Graph (square 1)) :=
   (starCheck_sound (s := ([0, 2], 0)) (by decide)).1
 
-example : checkSide (bitEncode (square 1), bitEncode (([0, 2], 0) : List ℕ × ℕ)) = true := by
-  rw [checkSide_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+-- Deleting 0 leaves a path; the two singleton cuts isolate its two edges.
+example : verify (square 1, ([0, 2], 0), [0], [[1], [3]]) = true := by decide
+
+-- One cut is missing, or the cycle is intact, or the deletion exceeds the budget.
+example : verify (square 1, ([0, 2], 0), [0], [[1]]) = false := by decide
+
+example : verify (square 1, ([0, 2], 0), [], [[0], [1], [2], [3]]) = false := by decide
+
+example : verify (square 1, ([0, 2], 0), [0, 2], []) = false := by decide
+
+-- A lone centre needs no edges or cuts. A repeated edge in either order is malformed.
+example : verify ((1, [], 1), ([0], 0), [], []) = true := by decide
+
+example : verify ((2, [(0, 1), (0, 1)], 1), ([0], 0), [0], []) = false := by decide
+
+example : verify ((2, [(0, 1), (1, 0)], 1), ([0], 0), [0], []) = false := by decide
 
 -- The other side works too, with either of its vertices as the centre.
 example : starCheck (square 1) ([1, 3], 3) = true := by decide
@@ -63,12 +76,12 @@ example : starCheck hexagon ([0, 2, 4], 2) = false := by decide
 
 example : starCheck hexagon ([1, 3, 5], 1) = false := by decide
 
--- Undecodable strings are rejected, by the language and by the raw check.
+-- Neither an instance nor a certificate can be decoded from this string.
 example : feedbackVertexSetStarConvexDec [true] = false := by
   have h : bitDecode (α := FeedbackVertexSetInstance) [true] = none := rfl
   simp [feedbackVertexSetStarConvexDec, h]
 
-example : checkSide (bitEncode (square 1), [true]) = false := by decide
+example : bitDecode (α := Certificate) [true] = none := rfl
 
 example : feedbackVertexSetStarConvexDec ∈ Cslib.Complexity.NP :=
   feedbackVertexSetStarConvex_mem_NP
