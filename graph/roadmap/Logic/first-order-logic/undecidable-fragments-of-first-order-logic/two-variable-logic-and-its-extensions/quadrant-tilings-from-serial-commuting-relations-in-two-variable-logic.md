@@ -30,7 +30,7 @@ convention on paths of length zero gives the same equivalence.
 
 ## Proof depends on
 
-- [Grid tilings from square completion](../guarded-and-fluted-fragments/grid-tilings-from-square-completion.md), for pulling labels back along a grid map in the functional case
+- [Successors with square completion give grids and pullback tilings](../guarded-and-fluted-fragments/successors-with-square-completion-give-grids-and-pullback-tilings.md), for pulling labels back along a grid map in the functional case
 - [König’s lemma](../../../proof-theory/reverse-mathematics-and-the-big-five/konig.md), for a branch of compatible finite tile patterns in the relational case
 
 ## Expansion

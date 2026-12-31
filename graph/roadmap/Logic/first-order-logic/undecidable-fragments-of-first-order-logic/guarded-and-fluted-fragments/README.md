@@ -24,4 +24,5 @@ The guarded, two-variable guarded and fluted fragments of first-order logic and 
 - [Guarded labels on the endpoints of grid edges](guarded-labels-on-the-endpoints-of-grid-edges.md)
 - [Three guarded variables and one functional relation characterize grids](three-guarded-variables-characterize-grids.md)
 - [A grid map in the region reachable from a point with both successors](grid-map-from-a-point-with-both-successors.md)
-- [Grid tilings from square completion](grid-tilings-from-square-completion.md)
+- [Successors with square completion give grids and pullback tilings](successors-with-square-completion-give-grids-and-pullback-tilings.md)
+- [Closing a cyclic diagonal yields two independent periods on a finite grid image](closing-a-cyclic-diagonal-yields-two-independent-periods-on-a-finite-grid-image.md)

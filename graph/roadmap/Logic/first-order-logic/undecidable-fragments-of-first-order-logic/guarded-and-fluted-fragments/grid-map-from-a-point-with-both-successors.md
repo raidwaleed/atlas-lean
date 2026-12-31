@@ -20,7 +20,7 @@ None.
 
 ## Proof depends on
 
-- [Grid tilings from square completion](grid-tilings-from-square-completion.md)
+- [Successors with square completion give grids and pullback tilings](successors-with-square-completion-give-grids-and-pullback-tilings.md)
 
 ## Expansion
 

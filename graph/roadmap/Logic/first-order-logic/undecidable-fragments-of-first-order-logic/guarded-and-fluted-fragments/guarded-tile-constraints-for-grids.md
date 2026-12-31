@@ -29,7 +29,7 @@ Here $\chi_{\mathcal C}$ requires at most one tile label per element. Each $F$-e
 - [Domino systems on square tori](../../../modal-logic/undecidable-modal-logics/elementary-modal-logics/square-torus-domino-tiling.md)
 - [Periodic tilings on every common multiple torus](periodic-tilings-on-every-common-multiple-torus.md)
 - [Guarded labels on the endpoints of grid edges](guarded-labels-on-the-endpoints-of-grid-edges.md)
-- [Grid tilings from square completion](grid-tilings-from-square-completion.md), only the pullback assertion for a given grid map, applied on the set of edge endpoints.
+- [Successors with square completion give grids and pullback tilings](successors-with-square-completion-give-grids-and-pullback-tilings.md), only the pullback assertion for a given grid map, applied on the set of edge endpoints.
 - A positive common multiple of two positive integers is given by their product. Interpreting fresh unary symbols leaves satisfaction of sentences in the old signature unchanged.
 
 ## Expansion
