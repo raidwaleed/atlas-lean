@@ -5,6 +5,7 @@
 - [Spacetime](spacetime.md)
 - [Is Timelike](is-timelike.md)
 - [Is Null](is-null.md)
+- [A null pair through a null vector](null-pair-through-a-null-vector.md)
 - [Is Causal](is-causal.md)
 - [Is Future Timelike](is-future-timelike.md)
 - [Is Future Null](is-future-null.md)
@@ -15,4 +16,5 @@
 - [Ricci curvature of a spacetime](ricci.md)
 - [Null convergence condition](null-convergence.md)
 - [Geodesic velocity curves](is-geodesic-velocity-curve-on.md)
+- [Affine reparametrization of integral curves with tangential acceleration](affine-reparametrization-of-integral-curves-with-tangential-acceleration.md)
 - [Future null geodesic incompleteness](is-future-null-geodesically-incomplete.md)
