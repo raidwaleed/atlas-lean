@@ -41,7 +41,7 @@ QUESTION: does `G` have a Hamiltonian path, that is, a simple path through every
 (endpoints not specified)?
 
 This is HAMILTONIAN PATH (`HamiltonianPathUndirectedWanted`, Garey and Johnson [GT39]) restricted
-to 4-regular graphs. Picouleau proves that for every fixed `k ≥ 3` deciding whether a `k`-regular
+to 4-regular graphs. Picouleau proves that for every fixed `k > 3` deciding whether a `k`-regular
 graph has a Hamiltonian cycle, or a Hamiltonian path, is NP-complete (and, for planar graphs,
 NP-complete for `k = 4` and `k = 5`); `k = 4` is this problem. 4-regularity is Mathlib's
 `SimpleGraph.IsRegularOfDegree 4` (every vertex has degree 4), as in

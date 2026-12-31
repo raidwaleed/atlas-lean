@@ -40,13 +40,11 @@ has degree exactly `k`.
 QUESTION: does `G` contain a Hamiltonian path, that is, a simple path through every vertex
 (endpoints not specified)?
 
-Picouleau (1994, abstract): "The problem of deciding whether a 3-regular graph has a hamiltonian
-cycle (or path) was proved NP-complete. In this paper, we prove that for any fixed k [larger
-than 3], deciding whether a k-regular graph has a hamiltonian cycle (or path) is a NP-complete
-problem." The case `k = 3` is in Garey and Johnson: the [GT39] comment reads "Remains
-NP-complete under restrictions (1) and (2) for HAMILTONIAN CIRCUIT", restriction (1) of [GT37]
-being "G is planar, cubic, 3-connected, and has no face with fewer than 5 edges" (Garey, Johnson
-and Tarjan 1976).
+Picouleau (1994, abstract) recalls that the problem was known to be NP-complete for 3-regular
+graphs, and proves it for every fixed k > 3, for cycles and for paths. The case `k = 3` is in Garey
+and Johnson: by the comment to [GT39] the problem stays NP-complete under restrictions (1) and (2)
+of HAMILTONIAN CIRCUIT, and restriction (1) of [GT37] is to planar, cubic, 3-connected graphs
+without a face of fewer than five edges (Garey, Johnson and Tarjan 1976).
 
 `k` is fixed, not part of the instance: the decision problem is
 `regularHamiltonianPathDec k`, and the theorem holds for every `k ≥ 3`. The instance, its

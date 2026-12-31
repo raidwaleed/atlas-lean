@@ -11,9 +11,9 @@ LICENSE file in the root directory of this source tree.
 
 Source:
 C. Picouleau, "Complexity of the hamiltonian cycle in regular graph problem", Theoretical
-Computer Science 131 (1994), 463-473, doi:10.1016/0304-3975(94)90185-6 ("we prove that for
-any fixed k ≥ 3, deciding whether a k-regular graph has a hamiltonian cycle (or path) is a
-NP-complete problem");
+Computer Science 131 (1994), 463-473, doi:10.1016/0304-3975(94)90185-6 (abstract: for every fixed
+k > 3 it is NP-complete to decide whether a k-regular graph has a Hamiltonian cycle, and likewise
+for a Hamiltonian path; the case k = 3 was known);
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [GT39] HAMILTONIAN PATH (the parent problem).
 -/
@@ -42,7 +42,7 @@ QUESTION: does `G` contain a Hamiltonian path, i.e. a simple path through every 
 not specified)?
 
 This is HAMILTONIAN PATH (Garey and Johnson [GT39]) restricted to 5-regular graphs; Picouleau (1994)
-proves it NP-complete for every fixed degree `k ≥ 3`. The instance type, the graph, the parent
+proves it NP-complete for every fixed degree `k > 3`. The instance type, the graph, the parent
 well-formedness condition and the question are those of `HamiltonianPathUndirectedWanted`
 (`HamiltonianPathUndirectedInstance`: vertex count and edge list on `Fin n`; `Graph`;
 `HamiltonianPathUndirected.WellFormed`: `0 < n` and a simple edge list;
