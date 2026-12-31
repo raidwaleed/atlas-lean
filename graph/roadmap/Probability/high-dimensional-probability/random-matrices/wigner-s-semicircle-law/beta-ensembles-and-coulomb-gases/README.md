@@ -25,3 +25,7 @@ General one-dimensional $\beta$-ensembles with confining potentials, Dumitriu–
 - [Bulk gap universality for beta-ensembles via approximate transport maps](bulk-gap-universality-of-beta-ensembles-by-transport-maps.md)
 - [Fixed-energy bulk universality for beta-ensembles with β ≥ 1](fixed-energy-bulk-universality-of-beta-ensembles.md)
 - [Local laws for Coulomb gases at any temperature](armstrong-serfaty-local-laws-for-coulomb-gases.md)
+- [Thermal equilibrium density for the Coulomb kernel](thermal-equilibrium-density-for-the-coulomb-kernel.md)
+- [Thermal Coulomb equation by bounded variations](thermal-coulomb-equation-by-bounded-variations.md)
+- [Dilation of the off-diagonal Coulomb energy](dilation-of-the-off-diagonal-coulomb-energy.md)
+- [Thermal factorization of the Coulomb weight](thermal-factorization-of-the-coulomb-weight.md)
