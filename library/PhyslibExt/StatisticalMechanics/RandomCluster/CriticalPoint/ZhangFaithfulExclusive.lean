@@ -342,20 +342,9 @@ lemma zfe_faithfulMatchedExclusive (N : ℕ) :
     intro z hz
     apply hVdbox z
     simpa [Vdc] using hz
-  have ha0 : alpha ≤ a0 ∧ a0 ≤ beta := by
-    have hx := (StatMech.RSW.Box.bottomSide_subset xV.2)
-    simp only [mem_rect] at hx
-    simp only [alpha, beta, a0]
-    omega
-  have hb0 : alpha ≤ b0 ∧ b0 ≤ beta := by
-    have hy := (StatMech.RSW.Box.topSide_subset yV.2)
-    simp only [mem_rect] at hy
-    simp only [alpha, beta, b0]
-    omega
   have hsep : ArcSeparatingSet {z | z ∈ Vdc.support} alpha beta c d :=
     jec_arcSeparatingSet alpha beta c d a0 b0 (by
-      simp only [alpha, beta]; omega) (by simp only [c, d]; omega)
-      ha0.1 ha0.2 hb0.1 hb0.2 Vdc hVdcbox _ (by intro p hp; exact hp)
+      simp only [alpha, beta]; omega) Vdc hVdcbox _ (by intro p hp; exact hp)
   have hxHbox : zfe_primalEmb (xH : Site 2) ∈ rect alpha beta c d :=
     hHdbox _ Hd.start_mem_support
   have hyHbox : zfe_primalEmb (yH : Site 2) ∈ rect alpha beta c d :=

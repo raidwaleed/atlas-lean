@@ -418,15 +418,10 @@ lemma sampled_grid_walks_intersect
   have hVBox : ∀ z ∈ V.support, z ∈ rect 0 (n : ℤ) 0 (n : ℤ) := by
     intro z hz
     exact hVBox0 z (by simpa [V] using hz)
-  have ha0lo : 0 ≤ a0 := gridFloor_coord_nonneg (heta ⟨0, by simp⟩) 0
-  have ha0hi : a0 ≤ (n : ℤ) := gridFloor_coord_le (heta ⟨0, by simp⟩) 0
-  have hb0lo : 0 ≤ b0 := gridFloor_coord_nonneg (heta ⟨1, by simp⟩) 0
-  have hb0hi : b0 ≤ (n : ℤ) := gridFloor_coord_le (heta ⟨1, by simp⟩) 0
   have hnZ : (0 : ℤ) < (n : ℤ) := by exact_mod_cast hn
   have hsep : ArcSeparatingSet {z : Site 2 | z ∈ V.support}
       0 (n : ℤ) 0 (n : ℤ) :=
-    jec_arcSeparatingSet 0 (n : ℤ) 0 (n : ℤ) a0 b0 hnZ hnZ.le
-      ha0lo ha0hi hb0lo hb0hi V hVBox _ (fun _ h ↦ h)
+    jec_arcSeparatingSet 0 (n : ℤ) 0 (n : ℤ) a0 b0 hnZ V hVBox _ (fun _ h ↦ h)
   have hHBox : ∀ z ∈ H.support, z ∈ rect 0 (n : ℤ) 0 (n : ℤ) := by
     intro z hz
     exact sampledGrid_walk_mem_rect gamma hgamma hNH hz

@@ -1046,7 +1046,7 @@ lemma rlc_rightDiagonal_of_three (n : ℤ) (hn : 0 < n) :
   obtain ⟨xb, yt, hcv⟩ := hvertical
   have hsep : CrossingSeparatesH omega 0 (2 * n) 0 (2 * n) (-n) n :=
     crossingSeparatesH_of_crossingArcSides omega 0 (2 * n) 0 (2 * n) (-n) n
-      (StatMech.Lattice.jec_crossingArcSides omega (by omega) (by omega))
+      (StatMech.Lattice.jec_crossingArcSides omega (by omega))
   have hmeet : HVMeetProperty omega 0 (2 * n) 0 (2 * n) (-n) n :=
     hvMeet_of_crossingSeparatesH omega 0 (2 * n) 0 (2 * n) (-n) n hsep
   have h00 : (0 : ℤ) ≤ 0 := le_rfl
@@ -1769,10 +1769,6 @@ lemma rlc_rightPath_arcSeparatingSet {n : ℤ} (hn : 0 < n)
     fin_cases i <;> simp [b0, he.2]
   let V : (hypercubicLattice 2).Walk ![a0, 0] ![b0, 2 * n] :=
     (rlc_swappedRightPathWalk gamma).copy hstart hend
-  have hs := gamma.1.1.2
-  have he := gamma.1.2.1.2
-  rw [mem_leftSide, mem_rect] at hs
-  rw [mem_rightSide, mem_rect] at he
   have hVbox : ∀ p ∈ V.support, p ∈ rect (-n) n 0 (2 * n) := by
     intro p hp
     dsimp only [V] at hp
@@ -1800,10 +1796,7 @@ lemma rlc_rightPath_arcSeparatingSet {n : ℤ} (hn : 0 < n)
     rw [hsupp, List.mem_map] at hp
     obtain ⟨z, hz, rfl⟩ := hp
     exact ⟨z, hz, rfl⟩
-  exact jec_arcSeparatingSet (-n) n 0 (2 * n) a0 b0
-    (by omega) (by omega)
-    hs.1.2.2.1 hs.1.2.2.2 he.1.2.2.1 he.1.2.2.2
-    V hVbox _ hVP
+  exact jec_arcSeparatingSet (-n) n 0 (2 * n) a0 b0 (by omega) V hVbox _ hVP
 
 /-- A set of sites chosen (by `Classical.choose`) from the arc-separation lemma for the swapped
   right diagonal path in the swapped rectangle `[-n, n] × [0, 2n]`: it contains the sites of that
@@ -1896,10 +1889,6 @@ lemma rlc_leftPath_arcSeparatingSet {n : ℤ} (hn : 0 < n)
     fin_cases i <;> simp [b0, he.2]
   let V : (hypercubicLattice 2).Walk ![a0, -2 * n] ![b0, 0] :=
     (rlc_swappedLeftPathWalk gamma).copy hstart hend
-  have hs := gamma.1.1.2
-  have he := gamma.1.2.1.2
-  rw [mem_leftSide, mem_rect] at hs
-  rw [mem_rightSide, mem_rect] at he
   have hVbox : ∀ p ∈ V.support, p ∈ rect (-n) n (-2 * n) 0 := by
     intro p hp
     dsimp only [V] at hp
@@ -1919,10 +1908,7 @@ lemma rlc_leftPath_arcSeparatingSet {n : ℤ} (hn : 0 < n)
     simp only [SimpleGraph.Walk.support_map, List.mem_map] at hp
     obtain ⟨z, hz, rfl⟩ := hp
     exact ⟨z, hz, rfl⟩
-  exact jec_arcSeparatingSet (-n) n (-2 * n) 0 a0 b0
-    (by omega) (by omega)
-    hs.1.2.2.1 hs.1.2.2.2 he.1.2.2.1 he.1.2.2.2
-    V hVbox _ hVP
+  exact jec_arcSeparatingSet (-n) n (-2 * n) 0 a0 b0 (by omega) V hVbox _ hVP
 
 /-- A set of sites chosen (by `Classical.choose`) from the arc-separation lemma for the swapped
   left diagonal path in the swapped rectangle `[-n, n] × [-2n, 0]`: it contains the sites of that
