@@ -271,16 +271,9 @@ private theorem coyonedaInsert_weight
     rw [leftUnitor_inv_braiding_assoc]
     rw [id_tensorHom]
     exact e_comp_id V a c
-  have hBase' :
-      (((λ_ (a ⟶[V] c)).inv ≫ eId V c ▷ (a ⟶[V] c)) ≫
-          (β_ (c ⟶[V] c) (a ⟶[V] c)).hom) ≫
-          eComp V a c c =
-        𝟙 (a ⟶[V] c) := by
-    simpa only [Category.assoc] using hBase
-  rw [← comp_whiskerRight_assoc]
-  rw [← comp_whiskerRight_assoc]
-  rw [← comp_whiskerRight]
-  rw [hBase']
+  rw [← comp_whiskerRight_assoc, ← comp_whiskerRight_assoc, ← comp_whiskerRight]
+  simp only [Category.assoc] at hBase ⊢
+  rw [hBase]
   simp
 
 private theorem coyonedaInsert_diagram
@@ -380,25 +373,8 @@ public noncomputable def ι (a : A) : objects W F a ⟶ weightedCoend W F :=
 /-- The hom-object-parametrized balancing equation for the characteristic map. -/
 public theorem condition (a b : A) :
     face0 W F a b ≫ ι W F a = face1 W F a b ≫ ι W F b := by
-  have hWeight :
-      Sigma.ι (coendSource W F) (a, b) ≫ weightRelation W F =
-        weightAction W F a b ≫ Sigma.ι (coendTarget W F) a := by
-    simp [weightRelation]
-  have hDiagram :
-      Sigma.ι (coendSource W F) (a, b) ≫ diagramRelation W F =
-        diagramAction W F a b ≫ Sigma.ι (coendTarget W F) b := by
-    simp [diagramRelation]
-  have h := congrArg
-    (fun k ↦ Sigma.ι (coendSource W F) (a, b) ≫ k)
-    (coequalizer.condition (weightRelation W F)
-      (diagramRelation W F))
-  conv_lhs at h =>
-    rw [← Category.assoc, hWeight,
-      Category.assoc]
-  conv_rhs at h =>
-    rw [← Category.assoc, hDiagram,
-      Category.assoc]
-  simpa only [ι] using h
+  have h := Sigma.ι (relations W F) (a, b) ≫= coequalizer.condition (leftMap W F) (rightMap W F)
+  simpa [ι] using h
 
 /-- Descend a balanced family from a weighted coend. -/
 @[no_expose]
@@ -591,112 +567,6 @@ public theorem mapDiagramGraded_ι
 
 section FunctorialityLaws
 
-private theorem mapWeightGraded_id_of_component
-    (W₀ : EnrichedFunctor V Aᵒᵖ V) (F₀ : EnrichedFunctor V A V)
-    (t : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) W₀ W₀)
-    (h : ∀ a, (eHomEquiv V).symm (t.app (op a)) = 𝟙 (W₀.obj (op a)))
-    [HasCoproduct (relations W₀ F₀)] [HasCoproduct (objects W₀ F₀)]
-    [HasCoequalizer (leftMap W₀ F₀) (rightMap W₀ F₀)] :
-    mapWeightGraded F₀ t = 𝟙 (weightedCoend W₀ F₀) := by
-  apply hom_ext
-  intro a
-  rw [mapWeightGraded_ι]
-  rw [h]
-  simp
-
-private theorem mapWeightGraded_comp_of_component
-    {W₀ W₁ W₂ : EnrichedFunctor V Aᵒᵖ V} (F₀ : EnrichedFunctor V A V)
-    (t₀₁ : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) W₀ W₁)
-    (t₁₂ : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) W₁ W₂)
-    (t₀₂ : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) W₀ W₂)
-    (h : ∀ a, (eHomEquiv V).symm (t₀₂.app (op a)) =
-      (eHomEquiv V).symm (t₀₁.app (op a)) ≫
-        (eHomEquiv V).symm (t₁₂.app (op a)))
-    [HasCoproduct (relations W₀ F₀)] [HasCoproduct (objects W₀ F₀)]
-    [HasCoequalizer (leftMap W₀ F₀) (rightMap W₀ F₀)]
-    [HasCoproduct (relations W₁ F₀)] [HasCoproduct (objects W₁ F₀)]
-    [HasCoequalizer (leftMap W₁ F₀) (rightMap W₁ F₀)]
-    [HasCoproduct (relations W₂ F₀)] [HasCoproduct (objects W₂ F₀)]
-    [HasCoequalizer (leftMap W₂ F₀) (rightMap W₂ F₀)] :
-    mapWeightGraded F₀ t₀₂ =
-      mapWeightGraded F₀ t₀₁ ≫ mapWeightGraded F₀ t₁₂ := by
-  apply hom_ext
-  intro a
-  rw [mapWeightGraded_ι, h]
-  let f := (eHomEquiv V).symm (t₀₁.app (op a))
-  let g := (eHomEquiv V).symm (t₁₂.app (op a))
-  change ((f ≫ g) ⊗ₘ 𝟙 (F₀.obj a)) ≫ ι W₂ F₀ a = _
-  rw [show ((f ≫ g) ⊗ₘ 𝟙 (F₀.obj a)) =
-      (f ⊗ₘ 𝟙 (F₀.obj a)) ≫ (g ⊗ₘ 𝟙 (F₀.obj a)) by
-    rw [MonoidalCategory.tensorHom_comp_tensorHom]
-    simp only [Category.comp_id]]
-  calc
-    _ = (f ⊗ₘ 𝟙 (F₀.obj a)) ≫
-        ((g ⊗ₘ 𝟙 (F₀.obj a)) ≫ ι W₂ F₀ a) := Category.assoc _ _ _
-    _ = (f ⊗ₘ 𝟙 (F₀.obj a)) ≫
-        (ι W₁ F₀ a ≫ mapWeightGraded F₀ t₁₂) := by
-      rw [mapWeightGraded_ι]
-    _ = ((f ⊗ₘ 𝟙 (F₀.obj a)) ≫ ι W₁ F₀ a) ≫
-        mapWeightGraded F₀ t₁₂ := (Category.assoc _ _ _).symm
-    _ = (ι W₀ F₀ a ≫ mapWeightGraded F₀ t₀₁) ≫
-        mapWeightGraded F₀ t₁₂ := by
-      rw [mapWeightGraded_ι]
-    _ = _ := Category.assoc _ _ _
-
-private theorem mapDiagramGraded_id_of_component
-    (W₀ : EnrichedFunctor V Aᵒᵖ V) (F₀ : EnrichedFunctor V A V)
-    (t : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) F₀ F₀)
-    (h : ∀ a, (eHomEquiv V).symm (t.app a) = 𝟙 (F₀.obj a))
-    [HasCoproduct (relations W₀ F₀)] [HasCoproduct (objects W₀ F₀)]
-    [HasCoequalizer (leftMap W₀ F₀) (rightMap W₀ F₀)] :
-    mapDiagramGraded W₀ t = 𝟙 (weightedCoend W₀ F₀) := by
-  apply hom_ext
-  intro a
-  rw [mapDiagramGraded_ι]
-  rw [h]
-  simp
-
-private theorem mapDiagramGraded_comp_of_component
-    (W₀ : EnrichedFunctor V Aᵒᵖ V)
-    {F₀ F₁ F₂ : EnrichedFunctor V A V}
-    (t₀₁ : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) F₀ F₁)
-    (t₁₂ : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) F₁ F₂)
-    (t₀₂ : GradedNatTrans ((Center.ofBraided V).obj (𝟙_ V)) F₀ F₂)
-    (h : ∀ a, (eHomEquiv V).symm (t₀₂.app a) =
-      (eHomEquiv V).symm (t₀₁.app a) ≫
-        (eHomEquiv V).symm (t₁₂.app a))
-    [HasCoproduct (relations W₀ F₀)] [HasCoproduct (objects W₀ F₀)]
-    [HasCoequalizer (leftMap W₀ F₀) (rightMap W₀ F₀)]
-    [HasCoproduct (relations W₀ F₁)] [HasCoproduct (objects W₀ F₁)]
-    [HasCoequalizer (leftMap W₀ F₁) (rightMap W₀ F₁)]
-    [HasCoproduct (relations W₀ F₂)] [HasCoproduct (objects W₀ F₂)]
-    [HasCoequalizer (leftMap W₀ F₂) (rightMap W₀ F₂)] :
-    mapDiagramGraded W₀ t₀₂ =
-      mapDiagramGraded W₀ t₀₁ ≫ mapDiagramGraded W₀ t₁₂ := by
-  apply hom_ext
-  intro a
-  rw [mapDiagramGraded_ι, h]
-  let f := (eHomEquiv V).symm (t₀₁.app a)
-  let g := (eHomEquiv V).symm (t₁₂.app a)
-  change (𝟙 (W₀.obj (op a)) ⊗ₘ (f ≫ g)) ≫ ι W₀ F₂ a = _
-  rw [show (𝟙 (W₀.obj (op a)) ⊗ₘ (f ≫ g)) =
-      (𝟙 (W₀.obj (op a)) ⊗ₘ f) ≫
-        (𝟙 (W₀.obj (op a)) ⊗ₘ g) by
-    rw [MonoidalCategory.tensorHom_comp_tensorHom]
-    simp only [Category.id_comp]]
-  calc
-    _ = (𝟙 (W₀.obj (op a)) ⊗ₘ f) ≫
-        ((𝟙 (W₀.obj (op a)) ⊗ₘ g) ≫ ι W₀ F₂ a) := Category.assoc _ _ _
-    _ = (𝟙 (W₀.obj (op a)) ⊗ₘ f) ≫
-        (ι W₀ F₁ a ≫ mapDiagramGraded W₀ t₁₂) := by
-      rw [mapDiagramGraded_ι]
-    _ = ((𝟙 (W₀.obj (op a)) ⊗ₘ f) ≫ ι W₀ F₁ a) ≫
-        mapDiagramGraded W₀ t₁₂ := (Category.assoc _ _ _).symm
-    _ = (ι W₀ F₀ a ≫ mapDiagramGraded W₀ t₀₁) ≫
-        mapDiagramGraded W₀ t₁₂ := by
-      rw [mapDiagramGraded_ι]
-    _ = _ := Category.assoc _ _ _
-
 /-! ## Functoriality laws -/
 
 /-- The graded weight map of the unit-graded identity is the identity. -/
@@ -706,8 +576,9 @@ public theorem mapWeightGraded_id
     [HasCoequalizer (leftMap W₀ F₀) (rightMap W₀ F₀)] :
     mapWeightGraded F₀ (GradedNatTrans.unitId W₀) =
       𝟙 (weightedCoend W₀ F₀) :=
-  mapWeightGraded_id_of_component W₀ F₀ (GradedNatTrans.unitId W₀)
-    (fun a => GradedNatTrans.unitId_component W₀ (op a))
+  hom_ext _ _ fun a => by
+    rw [mapWeightGraded_ι, GradedNatTrans.unitId_component]
+    simp
 
 /-- Graded weight maps preserve source-first composition. -/
 public theorem mapWeightGraded_comp
@@ -722,9 +593,10 @@ public theorem mapWeightGraded_comp
     [HasCoequalizer (leftMap W₂ F₀) (rightMap W₂ F₀)] :
     mapWeightGraded F₀ (GradedNatTrans.unitComp t₀₁ t₁₂) =
       mapWeightGraded F₀ t₀₁ ≫ mapWeightGraded F₀ t₁₂ :=
-  mapWeightGraded_comp_of_component F₀ t₀₁ t₁₂
-    (GradedNatTrans.unitComp t₀₁ t₁₂)
-    (fun a => GradedNatTrans.unitComp_component t₀₁ t₁₂ (op a))
+  hom_ext _ _ fun a => by
+    rw [mapWeightGraded_ι, GradedNatTrans.unitComp_component, ← Category.assoc,
+      mapWeightGraded_ι, Category.assoc, mapWeightGraded_ι, tensorHom_comp_tensorHom_assoc,
+      Category.id_comp]
 
 /-- The graded diagram map of the unit-graded identity is the identity. -/
 public theorem mapDiagramGraded_id
@@ -733,8 +605,9 @@ public theorem mapDiagramGraded_id
     [HasCoequalizer (leftMap W₀ F₀) (rightMap W₀ F₀)] :
     mapDiagramGraded W₀ (GradedNatTrans.unitId F₀) =
       𝟙 (weightedCoend W₀ F₀) :=
-  mapDiagramGraded_id_of_component W₀ F₀ (GradedNatTrans.unitId F₀)
-    (GradedNatTrans.unitId_component F₀)
+  hom_ext _ _ fun a => by
+    rw [mapDiagramGraded_ι, GradedNatTrans.unitId_component]
+    simp
 
 /-- Graded diagram maps preserve source-first composition. -/
 public theorem mapDiagramGraded_comp
@@ -750,9 +623,10 @@ public theorem mapDiagramGraded_comp
     [HasCoequalizer (leftMap W₀ F₂) (rightMap W₀ F₂)] :
     mapDiagramGraded W₀ (GradedNatTrans.unitComp t₀₁ t₁₂) =
       mapDiagramGraded W₀ t₀₁ ≫ mapDiagramGraded W₀ t₁₂ :=
-  mapDiagramGraded_comp_of_component W₀ t₀₁ t₁₂
-    (GradedNatTrans.unitComp t₀₁ t₁₂)
-    (GradedNatTrans.unitComp_component t₀₁ t₁₂)
+  hom_ext _ _ fun a => by
+    rw [mapDiagramGraded_ι, GradedNatTrans.unitComp_component, ← Category.assoc,
+      mapDiagramGraded_ι, Category.assoc, mapDiagramGraded_ι, tensorHom_comp_tensorHom_assoc,
+      Category.id_comp]
 
 end FunctorialityLaws
 
