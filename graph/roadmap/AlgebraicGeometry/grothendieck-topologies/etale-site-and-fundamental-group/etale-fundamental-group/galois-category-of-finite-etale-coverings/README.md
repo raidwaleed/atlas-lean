@@ -40,6 +40,8 @@ constant function on the target.
 - [Monomorphisms of finite étale coverings](monomorphisms-of-finite-etale-coverings.md)
 - [Connected finite étale coverings](connected-finite-etale-coverings.md)
 - [The geometric fibre functor reflects isomorphisms](geometric-fibre-functor-reflects-isomorphisms.md)
+- [The geometric fibre functors of a connected scheme are isomorphic](geometric-fibre-functors-of-a-connected-scheme-are-isomorphic.md)
+- [The homomorphism of étale fundamental groups given by a morphism and a path](homomorphism-of-fundamental-groups-along-a-path.md)
 - [Finite étale coverings form a pre-Galois category with a fibre functor](finite-etale-coverings-form-a-pre-galois-category.md)
 - [A Galois category is equivalent to finite continuous Aut(F)-sets](galois-category-equivalence.md)
 - [The arithmetic fundamental group is the automorphism group of the fibre functor](arithmetic-fundamental-group-is-aut-of-the-fibre-functor.md)

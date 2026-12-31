@@ -28,19 +28,23 @@ $$\Phi_{X,Y} \colon \operatorname{Hom}_k^{\mathrm{dom}}(X, Y) \to \operatorname{
 - [Homotopy exact sequence for the étale fundamental group](../homotopy-exact-sequence-for-etale-fundamental-group.md)
 - [Hyperbolic curves and Grothendieck's anabelian Hom/Isom conjecture](../hyperbolic-curves-and-isomorphism-conjecture.md), for hyperbolic curves
 - [Geometrically pro-$p$ étale fundamental group](geometrically-pro-p-fundamental-group.md), for $\Pi_Y^{(p)}$ and $\Delta_Y^{(p)}$
+- [The homomorphism of étale fundamental groups given by a morphism and a path](../../../grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/galois-category-of-finite-etale-coverings/homomorphism-of-fundamental-groups-along-a-path.md),
+  for paths and for $f_*$
 
 ## Proof depends on
 
+- [The geometric fibre functors of a connected scheme are isomorphic](../../../grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/galois-category-of-finite-etale-coverings/geometric-fibre-functors-of-a-connected-scheme-are-isomorphic.md),
+  for the existence of paths in $X$ and in $Y_{\bar k}$
+- [Finite étale schemes over a separably closed field](../../../grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/galois-category-of-finite-etale-coverings/finite-etale-schemes-over-a-separably-closed-field.md),
+  for the paths in $\operatorname{Spec} \bar k$
 - [Finite étale coverings of a normal scheme and its function field](../../../grothendieck-topologies/cyclic-etale-coverings/etale-coverings-of-a-normal-scheme.md),
   for the surjections from the absolute Galois groups of the function fields of $X$ and $Y$ onto $\Pi_X$ and
-  $\Pi_Y$; the image of the first Galois group in the second is the open subgroup of the algebraic closure of
-  the function field of $Y$ in that of $X$, a finite extension
-
-## Expansion
-
-A good expansion starts by checking the definition of the natural maps against the first source and the statement on the function field against the
-second, at the locators below. It then has a page for the change of the path, and one for the image of the absolute Galois group of the function
-field of $X$ in that of $Y$ under a dominant morphism.
+  $\Pi_Y$
+- [The image of restriction between absolute Galois groups](../../../../FieldTheory/galois-theory/infinite-galois-theory-and-absolute-galois-groups/image-of-restriction-between-absolute-galois-groups.md),
+  for the function field of $X$ over that of $Y$
+- [Stalks of smooth schemes over a regular ring are regular](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/is-regular-local-ring-stalk-of-smooth.md)
+  and [A regular local ring is a unique factorization domain](../../../../RingTheory/local-rings/regular-local-rings/regular-local-ufd.md),
+  for the normality of $X$ and $Y$
 
 ## Sources
 
