@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/distribution-shift-and-robustness/certified-neural-network-verification/crown-linear-upper-bound-propagation.md"}], "id": "af_9195128428bbc1b6d7f0c92c", "object": [{"location": {"declaration": "Cslib.MachineLearning.Robustness.crownUpperCoeff"}}]}
