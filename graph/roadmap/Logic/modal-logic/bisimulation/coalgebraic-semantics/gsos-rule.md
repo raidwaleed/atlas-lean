@@ -41,10 +41,6 @@ $P$ and $Q$, the transitions of $P \mid Q$ in the
 are exactly those obtained from these rules by putting $P$ for $x_1$, $Q$ for $x_2$ and, for $y$ and $z$, processes
 that make the premises true.
 
-## Expansion
-
-What remains is to check the rule format and the definition of an image finite set of rules against the source below.
-
 ## Depends on
 
 - [Term monad of a signature](term-monad-of-a-signature.md)
@@ -59,5 +55,6 @@ What remains is to check the rule format and the definition of an image finite s
 ## Sources
 
 - D. Turi and G. Plotkin, "Towards a mathematical operational semantics", LICS 1997, 280–291,
-  [doi:10.1109/LICS.1997.614955](https://doi.org/10.1109/LICS.1997.614955), Section 1, format (3) and the image finite sets of
-  rules (not read; unverified). The condition $m^a_i \ge 1$ is defined here.
+  [doi:10.1109/LICS.1997.614955](https://doi.org/10.1109/LICS.1997.614955), read in G. Plotkin's copy on
+  31 December 2026: Section 1, format (3) with the image finite sets of rules, and Definition 1.1 (the distinct
+  variables). The condition $m^a_i \ge 1$ is defined here.
