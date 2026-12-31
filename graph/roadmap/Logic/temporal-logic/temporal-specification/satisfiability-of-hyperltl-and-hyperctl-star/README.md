@@ -22,6 +22,7 @@ The satisfiability, realizability and alternation-level problems of HyperLTL and
 - [Encoding split-input LTL synthesis in universal HyperLTL](split-input-synthesis-to-hyperltl.md)
 - [HyperLTL alternation-level membership lies in Π¹₁](hyperltl-alternation-upper-bound.md)
 - [The translation from finite-word first-order logic to HyperLTL preserves truth](finite-word-to-hyperltl-translation.md)
+- [Strictness of the HyperLTL quantifier alternation hierarchy](strictness-of-the-hyperltl-alternation-hierarchy.md)
 - [Split trace sets for HyperLTL](split-hyperltl-trace-sets.md)
 - [HyperLTL combines specifications on the two parts of a split trace set](hyperltl-composition-on-split-sets.md)
 - [Translating LTL from the root convention of A₀ to split-input traces](a0-to-split-input-ltl.md)

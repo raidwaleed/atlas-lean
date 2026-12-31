@@ -12,8 +12,8 @@ For each fixed $n > 0$, deciding whether a HyperLTL sentence is equivalent to so
 
 ## Proof depends on
 
-
 - [HyperLTL alternation-level membership lies in Π¹₁](hyperltl-alternation-upper-bound.md)
+- [Strictness of the HyperLTL quantifier alternation hierarchy](strictness-of-the-hyperltl-alternation-hierarchy.md)
 - [The translation from finite-word first-order logic to HyperLTL preserves truth](finite-word-to-hyperltl-translation.md)
 - [Split trace sets for HyperLTL](split-hyperltl-trace-sets.md)
 - [HyperLTL combines specifications on the two parts of a split trace set](hyperltl-composition-on-split-sets.md)
@@ -22,7 +22,7 @@ For each fixed $n > 0$, deciding whether a HyperLTL sentence is equivalent to so
 
 *Upper bound.* Test non-equivalence by satisfiability of the prenex form of the symmetric difference. Then quantify existentially over the effectively enumerable codes of $\Sigma_n$ sentences, using closure of $\Pi^1_1$ under existential number quantification. The upper-bound lemma records the resulting membership in $\Pi^1_1$; a general account of the analytical hierarchy should state the closure property separately.
 
-*Strictness witness.* The forward translation of Lemma 4.4 is one ingredient of Theorem 4.2. The remaining argument uses strictness of the finite-word first-order hierarchy, the prefix-preserving translation back on stretched encodings, and the restriction to finite trace sets whose traces are eventually empty. The hardness proof for $n>1$ also needs the version of this witness whose traces all switch to the marker at a common time.
+*Strictness witness.* The strictness page gives, for each $n$, a $\Sigma_{n+1}$-sentence equivalent to no $\Sigma_n$-sentence, by the forward translation of Lemma 4.4, strictness of the finite-word first-order hierarchy and a prefix-preserving translation back on stretched encodings. The hardness proofs still need the witness restricted to finite trace sets whose traces are eventually empty, and, for $n>1$, the version whose traces all switch to the marker at a common time.
 
 *Lower bound for $n>1$.* Reduce HyperLTL unsatisfiability, the $\Pi^1_1$-complete complement of satisfiability. Lemma 4.12 combines the witness and the input sentence on split sets, but does not by itself exclude nonsplit models. The reduction still needs the split-model restriction, the boundedness test of Lemma 4.11, and the level-preserving decomposition of Lemma 4.13. Check both directions: an unsatisfiable input gives an unsatisfiable output, which has a $\Sigma_n$ representative; for a satisfiable input, fixing a right-hand model in the decomposition would turn any $\Sigma_n$ representative of the output into one for the strictness witness.
 

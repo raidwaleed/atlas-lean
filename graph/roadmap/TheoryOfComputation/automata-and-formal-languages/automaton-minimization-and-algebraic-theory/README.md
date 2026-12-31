@@ -22,3 +22,4 @@ Myhill–Nerode equivalence, minimal automata, minimization algorithms (Moore, H
 - [Nonregularity from distinguishing contexts](distinguishing-contexts/README.md)
 - [Eilenberg's variety theorem](eilenberg-correspondence.md)
 - [Schützenberger's theorem, converse direction: aperiodic syntactic monoid implies star-free](schutzenberger-converse.md)
+- [Strictness of the quantifier alternation hierarchy of first-order logic on finite words](strictness-of-the-first-order-quantifier-alternation-hierarchy-on-words.md)
