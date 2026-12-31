@@ -10,6 +10,7 @@ where $\mathcal{M}$ is the fragment of [Hennessy–Milner logic](hennessy-milner
 
 - [Hennessy–Milner logic](hennessy-milner-logic.md)
 - [Observational equivalence by stratification](observational-equivalence-by-stratification.md)
+- [Image-finite observation relation](image-finite-observation-relation.md)
 
 ## Sources
 

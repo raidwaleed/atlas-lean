@@ -1,10 +1,12 @@
 # Observational equivalence is the maximal fixed point for image-finite systems
 
-Let $P$ be a set of processes and $(R_i)_{i \in I}$ a family of binary relations on $P$, the observation relations; $(p, p') \in R_i$ is an $i$-experiment on $p$. If every $R_i$ is image-finite, then [observational equivalence](observational-equivalence-by-stratification.md) $\sim$ is the maximum solution of $S = E(S)$. Since $E$ is monotone on the complete lattice of relations, its maximum fixed point is also the largest $S$ with $S \subseteq E(S)$, so for image-finite systems $\sim$ is strong bisimilarity with respect to the relations $R_i$.
+Let $P$ be a set of processes and $(R_i)_{i \in I}$ a family of binary relations on $P$, the observation relations; $(p, p') \in R_i$ is an $i$-experiment on $p$. If every $R_i$ is image-finite, then [observational equivalence](observational-equivalence-by-stratification.md) $\sim$ is the maximum solution of $S = E(S)$, where $E$ is the map on relations that defines the [approximants of observational equivalence](approximants-of-observational-equivalence.md). Since $E$ is monotone on the complete lattice of relations, its maximum fixed point is also the largest $S$ with $S \subseteq E(S)$, so for image-finite systems $\sim$ is strong bisimilarity with respect to the relations $R_i$.
 
 ## Depends on
 
 - [Observational equivalence by stratification](observational-equivalence-by-stratification.md)
+- [Approximants of observational equivalence](approximants-of-observational-equivalence.md)
+- [Image-finite observation relation](image-finite-observation-relation.md)
 
 ## Sources
 
