@@ -4,6 +4,8 @@ Decision problems about the lowest energy and the lower boundedness of Hamiltoni
 
 - [Polynomial bosonic Hamiltonians and their ground-energy problems](polynomial-bosonic-hamiltonians.md)
 - [Polynomials in the number operators have the values of the polynomial as eigenvalues](polynomials-in-number-operators-have-their-values-as-eigenvalues.md)
+- [Quadratic systems from one polynomial equation by product variables](quadratic-systems-from-one-polynomial-equation-by-product-variables.md)
+- [A binary numeral as the solution of linear equations](a-binary-numeral-as-the-solution-of-linear-equations.md)
 - [Bounded quadratic Diophantine systems for recursively enumerable sets](bounded-quadratic-diophantine-systems-for-recursively-enumerable-sets.md)
 - [A bounded-coefficient Hamiltonian for quadratic systems](a-bounded-coefficient-hamiltonian-for-quadratic-systems.md)
 - [The ground energy of degree-8 bosonic Hamiltonians is undecidable](degree-8-bosonic-ground-energy-is-undecidable.md)
