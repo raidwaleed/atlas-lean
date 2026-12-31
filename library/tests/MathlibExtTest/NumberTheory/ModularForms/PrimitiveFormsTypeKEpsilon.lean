@@ -51,7 +51,6 @@ example (W : ModularForm.AtkinLehnerDatum (2 * 1) 2) (f : CuspForm (Gamma1 (2 * 
     (hf : f ∈ typeSubmodule (2 * 1) 2
       ((1 : DirichletCharacter ℂ 1).changeLevel (Dvd.intro_left 2 rfl))) :
     ModularForm.alSlash W 2 (ModularForm.alSlash W 2 ⇑f) = ⇑f := by
-  have h := liAtkinLehner_sq (p := 2) (M := 1) (by norm_num) (by norm_num) 1
-    (by simp) W f hf
+  have h := liAtkinLehner_sq (p := 2) (M := 1) 1 W f hf
   norm_num [MulChar.one_apply, isUnit_of_subsingleton] at h
   exact h

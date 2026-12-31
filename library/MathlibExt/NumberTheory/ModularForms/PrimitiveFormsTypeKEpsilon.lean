@@ -346,8 +346,8 @@ W. Stein, *Newforms and Euler Products*, Math 252 lecture notes, 10 November 200
 (slash normalization) and p. 96, paragraph after Definition 11.1.8 (operator $W_q^M$ and its
 square), with exponent $1$, lower-left entry equal to the level and character induced from the
 level divided by the prime (not read; unverified). -/
-theorem liAtkinLehner_sq (_hpM : ¬ p ∣ M) (_hk : 1 ≤ k) (εM : DirichletCharacter ℂ M)
-    (_hε : εM (-1) = (-1) ^ k) (W : AtkinLehnerDatum (p * M) p)
+theorem liAtkinLehner_sq (εM : DirichletCharacter ℂ M)
+    (W : AtkinLehnerDatum (p * M) p)
     (f : CuspForm (Gamma1 (p * M)) k)
     (hf : f ∈ typeSubmodule (p * M) k (εM.changeLevel (Dvd.intro_left p rfl))) :
     let V : (ℍ → ℂ) → ℍ → ℂ := fun g => (((p : ℝ) ^ (1 - (k : ℝ) / 2) : ℝ) : ℂ) • alSlash W k g

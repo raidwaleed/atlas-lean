@@ -31,14 +31,13 @@ example (z₀ : ℂ) (p : ℂ → ℝ) :
   simp [pressureForceX, pressureForceY, pitchingMoment]
 
 -- A fluid at rest exerts no net pressure force and no pitching moment on the body.
-example {ρ p₀ : ℝ} {K : Set ℂ} {z₀ : ℂ} (γ : Path z₀ z₀) {p : ℂ → ℝ} (hρ : 0 < ρ)
-    (hK : IsCompact K)
-    (hγ : γ.IsPiecewiseC1) (hsimple : Set.InjOn γ {t | (t : ℝ) < 1})
-    (hC : Set.range γ = frontier K) (hpos : ∀ w ∈ interior K, Complex.windingNumber γ w = 1)
+example {ρ p₀ : ℝ} {K : Set ℂ} {z₀ : ℂ} (γ : Path z₀ z₀) {p : ℂ → ℝ}
+    (hγ : γ.IsPiecewiseC1)
+    (hC : Set.range γ = frontier K)
     (hp : ContinuousOn p (closure Kᶜ)) (hrest : ∀ z ∈ Kᶜ, p z = p₀) :
     pressureForceX γ p = 0 ∧ pressureForceY γ p = 0 ∧ pitchingMoment γ p = 0 := by
-  obtain ⟨hF, hM⟩ := blasius_force_and_moment (ρ := ρ) (p₀ := p₀) (W := fun _ => 0) γ hρ hK hγ
-    hsimple hC hpos (differentiableOn_const 0) continuousOn_const hp
+  obtain ⟨hF, hM⟩ := blasius_force_and_moment (ρ := ρ) (p₀ := p₀) (W := fun _ => 0) γ hγ
+    hC continuousOn_const hp
     (fun z hz => by simp [hrest z hz]) (fun t _ => by simp)
   have h0 : ∀ f : ℂ → ℂ, (∀ z, f z = 0) → (∫ᶜ z in γ, f z • (1 : ℂ →L[ℂ] ℂ)) = 0 := by
     intro f hf

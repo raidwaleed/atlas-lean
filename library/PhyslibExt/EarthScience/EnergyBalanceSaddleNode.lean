@@ -228,7 +228,7 @@ Source: as stated on the repository page `smooth-ebm-saddle-node-bifurcation.md`
 [H. Kaper and H. Engler, *Mathematics and Climate* (Chapters 3–4)][kaper2013mathematics]
 (not read; unverified) and [Y. A. Kuznetsov, *Elements of Applied Bifurcation Theory*
 (Section 3.2)][kuznetsov2004elements] (not read; unverified). -/
-theorem smooth_ebm_saddle_node_bifurcation {C A B : ℝ} (hC : 0 < C) (_hA : 0 < A) (_hB : 0 < B)
+theorem smooth_ebm_saddle_node_bifurcation {C A B : ℝ} (hC : 0 < C)
     {α : ℝ → ℝ} (hα : ContDiff ℝ 2 α) (hα01 : ∀ T, α T ∈ Set.Ico 0 1) {Tc Qc : ℝ} (hQc : 0 < Qc)
     (heq : Qc * (1 - α Tc) - (A + B * Tc) = 0) (hmarg : -Qc * deriv α Tc - B = 0)
     (hnd : iteratedDeriv 2 α Tc ≠ 0) :

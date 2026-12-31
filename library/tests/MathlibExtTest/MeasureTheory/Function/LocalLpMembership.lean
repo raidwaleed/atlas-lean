@@ -16,9 +16,9 @@ open scoped ENNReal
 open MathlibExt.MeasureTheory.Function.LocalLpMembership
 
 -- A nonzero constant is locally in `L^p` on `ℝⁿ`: each bounded set has a finite integral.
-example {n : ℕ} (hn : 1 ≤ n) {p : ℝ≥0∞} (hp₁ : 1 ≤ p) (hp : p ≠ ∞) :
+example {n : ℕ} {p : ℝ≥0∞} (hp₁ : 1 ≤ p) (hp : p ≠ ∞) :
     MemLpLoc (fun _ : EuclideanSpace ℝ (Fin n) => (1 : ℝ)) p univ volume := by
-  refine ((memLpLoc_univ_tfae hn hp₁ hp aestronglyMeasurable_const).out 1 3).2 fun A hA _ => ?_
+  refine ((memLpLoc_univ_tfae hp₁ hp aestronglyMeasurable_const).out 1 3).2 fun A hA _ => ?_
   simpa using hA.measure_lt_top
 
 -- The set matters: `x⁻¹` is locally integrable on `(0, ∞)` but not on `ℝ`.

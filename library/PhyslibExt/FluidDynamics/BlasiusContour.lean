@@ -155,11 +155,10 @@ The page also credits, with no full reference (no DOI or public link), H. Blasiu
 The page also credits, with no full reference (no DOI or public link), L. M. Milne-Thomson,
 *Theoretical Hydrodynamics*, 5th ed. (Macmillan, 1968), Section 6.41 (not read; unverified). -/
 theorem blasius_force_and_moment {ρ p₀ : ℝ} {K : Set ℂ} {z₀ : ℂ} (γ : Path z₀ z₀)
-    {W : ℂ → ℂ} {p : ℂ → ℝ} (_hρ : 0 < ρ) (_hK : IsCompact K)
+    {W : ℂ → ℂ} {p : ℂ → ℝ}
     (hγ : γ.IsPiecewiseC1)
-    (_hsimple : InjOn γ {t | (t : ℝ) < 1}) (hC : range γ = frontier K)
-    (_hpos : ∀ w ∈ interior K, windingNumber γ w = 1)
-    (_hW : DifferentiableOn ℂ W Kᶜ) (hWc : ContinuousOn W (closure Kᶜ))
+    (hC : range γ = frontier K)
+    (hWc : ContinuousOn W (closure Kᶜ))
     (hp : ContinuousOn p (closure Kᶜ)) (hB : ∀ z ∈ Kᶜ, p z + ρ * ‖W z‖ ^ 2 / 2 = p₀)
     (hs : ∀ t ∈ Icc (0 : ℝ) 1, (W (γ.extend t) * deriv γ.extend t).im = 0) :
     ((pressureForceX γ p : ℂ) - I * pressureForceY γ p =
