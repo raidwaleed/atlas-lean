@@ -13,6 +13,7 @@ public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Ring.GeomSum
 
 /-!
 # A STRIPS task whose shortest plan counts through all states of its atoms
@@ -73,21 +74,20 @@ def counterTask (n : ℕ) : Task (Fin n) where
 
 -- The powers of two below `2 ^ j` add up to `2 ^ j - 1`.
 private theorem sum_range_two_pow (j : ℕ) : ∑ m ∈ range j, 2 ^ m + 1 = 2 ^ j := by
-  induction j with
-  | zero => simp
-  | succ j ih => rw [sum_range_succ, pow_succ]; omega
+  simpa using geom_sum_mul_add (1 : ℕ) j
 
 -- The bits below `k` are worth `2 ^ k - 1` together.
 private theorem sum_lt (n : ℕ) (k : Fin n) :
     ∑ b ∈ univ.filter (· < k), 2 ^ b.val + 1 = 2 ^ k.val := by
-  have : (univ.filter (· < k)).map Fin.valEmbedding = range k.val := by
-    ext m
-    simp only [mem_map, mem_filter, mem_univ, true_and, Fin.valEmbedding_apply, mem_range]
-    exact ⟨fun ⟨b, hb, hbm⟩ => hbm ▸ hb, fun hm => ⟨⟨m, by omega⟩, hm, rfl⟩⟩
-  have h := sum_map (univ.filter (· < k)) Fin.valEmbedding (fun m => 2 ^ m)
-  simp only [Fin.valEmbedding_apply] at h
-  rw [← h, this]
-  exact sum_range_two_pow k.val
+  have h := sum_range_two_pow k.val
+  rw [← Nat.Iio_eq_range, ← Fin.map_valEmbedding_Iio, sum_map] at h
+  rwa [show univ.filter (· < k) = Iio k by ext; simp]
+
+-- Applying the operator clears the lower bits and sets bit `k`.
+private theorem counterOp_apply {n : ℕ} (k : Fin n) (s : Finset (Fin n)) :
+    (counterOp n k).apply s = insert k (s \ univ.filter (· < k)) := by
+  simp only [Operator.apply, counterOp, union_singleton]
+  exact insert_sdiff_of_notMem _ (by simp)
 
 /-- **An applicable counter operator adds exactly $1$ to the number written by the bits.** For an
 operator $k$ of the counter applicable in a state $s$, the number $\sum_{b} 2^b$ of the bits of the
@@ -100,18 +100,7 @@ theorem value_apply {n : ℕ} {k : Fin n} {s : Finset (Fin n)}
     ∑ b ∈ (counterOp n k).apply s, 2 ^ b.val = ∑ b ∈ s, 2 ^ b.val + 1 := by
   obtain ⟨hpre, hneg⟩ := hs
   simp only [counterOp, disjoint_singleton_left] at hpre hneg
-  have happly : (counterOp n k).apply s = insert k (s \ univ.filter (· < k)) := by
-    ext b
-    simp only [Operator.apply, counterOp, mem_sdiff, mem_union, mem_singleton, mem_filter,
-      mem_univ, true_and, mem_insert]
-    constructor
-    · rintro ⟨h | rfl, hb⟩
-      · exact Or.inr ⟨h, hb⟩
-      · exact Or.inl rfl
-    · rintro (rfl | ⟨h, hb⟩)
-      · exact ⟨Or.inr rfl, lt_irrefl _⟩
-      · exact ⟨Or.inl h, hb⟩
-  rw [happly, sum_insert (fun h => hneg (mem_sdiff.1 h).1)]
+  rw [counterOp_apply, sum_insert (fun h => hneg (mem_sdiff.1 h).1)]
   have hsplit := sum_sdiff hpre (f := fun b : Fin n => 2 ^ b.val)
   have := sum_lt n k
   omega
@@ -143,48 +132,21 @@ private theorem executes_fill (n : ℕ) : ∀ m ≤ n, ∀ s : Finset (Fin n), D
     simp [fill, low, Task.Executes.nil]
   | succ m ih =>
     intro hm s hs
-    have hmn : m < n := by omega
-    simp only [fill, hmn, dite_true]
-    have hs' : Disjoint s (low n m) :=
-      disjoint_of_subset_right (fun b => by simp [low]; omega) hs
-    have hm_s : (⟨m, hmn⟩ : Fin n) ∉ s := fun h =>
-      disjoint_left.1 hs h (by simp [low])
-    have h1 := ih (by omega) s hs'
-    have happ : (counterOp n ⟨m, hmn⟩).applicable (s ∪ low n m) := by
-      refine ⟨fun b hb => ?_, ?_⟩
-      · simp only [counterOp, mem_filter, mem_univ, true_and, Fin.lt_def] at hb
-        exact mem_union_right _ (mem_filter.2 ⟨mem_univ _, hb⟩)
-      · simp only [counterOp, disjoint_singleton_left, mem_union, not_or]
-        exact ⟨hm_s, by simp [low]⟩
-    have happly : (counterOp n ⟨m, hmn⟩).apply (s ∪ low n m) = insert ⟨m, hmn⟩ s := by
+    have hmn : m < n := hm
+    let k : Fin n := ⟨m, hmn⟩
+    have hlow : low n (m + 1) = insert k (low n m) := by
       ext b
-      simp only [Operator.apply, counterOp, mem_sdiff, mem_union, mem_singleton, mem_filter,
-        mem_univ, true_and, mem_insert, low, Fin.lt_def]
-      constructor
-      · rintro ⟨(h | h) | rfl, hb⟩
-        · exact Or.inr h
-        · omega
-        · exact Or.inl rfl
-      · rintro (rfl | h)
-        · exact ⟨Or.inr rfl, lt_irrefl _⟩
-        · refine ⟨Or.inl (Or.inl h), fun hb => ?_⟩
-          exact disjoint_left.1 hs h (by simp [low]; omega)
-    have hs2 : Disjoint (insert ⟨m, hmn⟩ s) (low n m) := by
-      rw [disjoint_insert_left]
-      exact ⟨by simp [low], hs'⟩
-    have h2 := ih (by omega) _ hs2
-    have hunion : insert ⟨m, hmn⟩ s ∪ low n m = s ∪ low n (m + 1) := by
-      ext b
-      simp only [mem_union, mem_insert, low, mem_filter, mem_univ, true_and, Fin.ext_iff]
-      by_cases hb : b ∈ s
-      · simp [hb]
-      · simp only [hb, or_false, false_or]
-        omega
-    rw [hunion] at h2
-    refine executes_append h1 ?_
+      simp [low, k, Fin.ext_iff]
+      omega
+    rw [hlow, disjoint_insert_right] at hs
+    have hk : k ∉ low n m := by simp [low, k]
+    have happ : (counterOp n k).applicable (s ∪ low n m) :=
+      ⟨subset_union_right, disjoint_singleton_left.2 (by simp [hs.1, hk])⟩
+    rw [fill, dite_eq_left hmn, hlow, union_insert, ← insert_union]
+    refine executes_append (ih hmn.le s hs.2) ?_
     refine Task.Executes.cons (List.mem_ofFn.2 ⟨_, rfl⟩) happ ?_
-    rw [happly]
-    exact h2
+    erw [counterOp_apply, union_sdiff_cancel_right hs.2]
+    exact ih hmn.le _ (disjoint_insert_left.2 ⟨hk, hs.2⟩)
 
 -- For `m ≤ n` the plan `fill n m` has `2 ^ m - 1` operators.
 private theorem length_fill (n : ℕ) : ∀ m ≤ n, (fill n m).length + 1 = 2 ^ m := by
@@ -193,10 +155,8 @@ private theorem length_fill (n : ℕ) : ∀ m ≤ n, (fill n m).length + 1 = 2 ^
   | zero => intro _; simp [fill]
   | succ m ih =>
     intro hm
-    have hmn : m < n := by omega
-    simp only [fill, hmn, dite_true, List.length_append, List.length_cons]
-    have := ih (by omega)
-    rw [pow_succ]
+    have := ih (Nat.le_of_succ_le hm)
+    simp [fill, show m < n from hm, pow_succ]
     omega
 
 -- Every operator of the task is one of the counter operators.
