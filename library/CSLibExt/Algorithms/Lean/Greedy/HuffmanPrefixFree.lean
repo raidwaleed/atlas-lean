@@ -77,12 +77,10 @@ private theorem branch_eq_some {bit : Bool} {x y : Entry α} (h : branch bit x =
     x.2 = bit :: y.2 := by
   rcases x with ⟨p, _ | ⟨b, bits⟩⟩
   · simp [branch] at h
-  · by_cases hb : b = bit
-    · subst hb
-      simp only [branch, ↓reduceIte, Option.some.injEq] at h
-      subst h
-      rfl
-    · simp [branch, hb] at h
+  · simp only [branch] at h
+    split_ifs at h with hb
+    cases h
+    rw [hb]
 
 private theorem totalWeight_eq_weight {tree : HuffmanTree α} {entries : List (Entry α)}
     (h : tree.weightedLeaves.Perm (entries.map Prod.fst)) :
@@ -115,33 +113,20 @@ private theorem cost_branches (entries : List (Entry α)) :
   induction entries with
   | nil => simp [cost, weight]
   | cons x entries ih =>
-      rcases x with ⟨p, _ | ⟨b, bits⟩⟩
-      · simp only [cost, weight, branch, List.filterMap_cons, List.map_cons, List.sum_cons,
-          List.length_nil, Nat.mul_zero, Nat.zero_add] at ih ⊢
-        exact ih
-      · cases b with
-        | false =>
-            simp only [cost, weight, branch, List.filterMap_cons, Bool.false_eq_true,
-              ↓reduceIte, List.map_cons, List.sum_cons, List.length_cons, Nat.mul_succ] at ih ⊢
-            omega
-        | true =>
-            simp only [cost, weight, branch, List.filterMap_cons, Bool.true_eq_false,
-              ↓reduceIte, List.map_cons, List.sum_cons, List.length_cons, Nat.mul_succ] at ih ⊢
-            omega
+      rcases x with ⟨p, _ | ⟨_ | _, bits⟩⟩ <;>
+        simp only [cost, weight, branch, List.filterMap_cons, Bool.false_eq_true,
+          Bool.true_eq_false, ↓reduceIte, List.map_cons, List.sum_cons, List.length_cons,
+          List.length_nil, Nat.mul_succ, Nat.mul_zero] at ih ⊢ <;>
+        omega
 
 private theorem pairwise_branch (bit : Bool) {entries : List (Entry α)}
     (h : entries.Pairwise (IncompRel (· <+: ·) on Prod.snd)) :
     (entries.filterMap (branch bit)).Pairwise (IncompRel (· <+: ·) on Prod.snd) := by
   rw [List.pairwise_filterMap]
-  refine h.imp ?_
-  intro x y hxy x' hx' y' hy'
-  have hx := branch_eq_some hx'
-  have hy := branch_eq_some hy'
-  refine ⟨fun hpre => hxy.1 ?_, fun hpre => hxy.2 ?_⟩
-  · rw [hx, hy]
-    exact (List.prefix_cons_inj bit).mpr hpre
-  · rw [hx, hy]
-    exact (List.prefix_cons_inj bit).mpr hpre
+  refine h.imp fun {x y} hxy x' hx' y' hy' => ?_
+  simp only [Function.onFun, branch_eq_some hx', branch_eq_some hy'] at hxy
+  exact ⟨fun hpre => hxy.1 ((List.prefix_cons_inj bit).mpr hpre),
+    fun hpre => hxy.2 ((List.prefix_cons_inj bit).mpr hpre)⟩
 
 private theorem length_le_of_mem_branch (bit : Bool) {entries : List (Entry α)} {n : Nat}
     (h : ∀ x ∈ entries, x.2.length ≤ n + 1) :
@@ -184,38 +169,28 @@ private theorem exists_tree (n : Nat) :
       rcases entries with _ | ⟨x, _ | ⟨y, rest⟩⟩
       · exact absurd rfl hne
       · exact ⟨.leaf x.1.1 x.1.2, List.Perm.refl _, Nat.zero_le _⟩
-      · have hnil := ne_nil_of_pairwise hpw
-        have hperm := perm_branches hnil
+      · have hperm := perm_branches (ne_nil_of_pairwise hpw)
         have hcost := cost_branches (x :: y :: rest)
-        have hpw0 := pairwise_branch false hpw
-        have hpw1 := pairwise_branch true hpw
-        have hlen0 := length_le_of_mem_branch false hlen
-        have hlen1 := length_le_of_mem_branch true hlen
-        generalize (x :: y :: rest).filterMap (branch false) = left at hperm hcost hpw0 hlen0
-        generalize (x :: y :: rest).filterMap (branch true) = right at hperm hcost hpw1 hlen1
-        by_cases hleft : left = []
-        · subst hleft
-          by_cases hright : right = []
-          · subst hright
-            simp at hperm
-          · -- Every codeword starts with `true`: contract the unary root.
-            obtain ⟨rightTree, hpermRight, hcostRight⟩ := ih right hright hpw1 hlen1
-            refine ⟨rightTree, hpermRight.trans hperm.symm, ?_⟩
-            rw [hcost]
-            omega
-        · obtain ⟨leftTree, hpermLeft, hcostLeft⟩ := ih left hleft hpw0 hlen0
-          by_cases hright : right = []
-          · -- Every codeword starts with `false`: contract the unary root.
-            subst hright
-            simp only [List.map_nil, List.append_nil] at hperm
-            refine ⟨leftTree, hpermLeft.trans hperm.symm, ?_⟩
-            rw [hcost]
-            omega
-          · obtain ⟨rightTree, hpermRight, hcostRight⟩ := ih right hright hpw1 hlen1
-            refine ⟨.fork leftTree rightTree, (hpermLeft.append hpermRight).trans hperm.symm, ?_⟩
-            rw [HuffmanTree.weightedPathLength_fork, totalWeight_eq_weight hpermLeft,
-              totalWeight_eq_weight hpermRight, hcost]
-            omega
+        have hbranch (bit : Bool) (hbit : (x :: y :: rest).filterMap (branch bit) ≠ []) :=
+          ih _ hbit (pairwise_branch bit hpw) (length_le_of_mem_branch bit hlen)
+        have hleft := hbranch false
+        have hright := hbranch true
+        generalize (x :: y :: rest).filterMap (branch false) = left at hperm hcost hleft
+        generalize (x :: y :: rest).filterMap (branch true) = right at hperm hcost hright
+        rcases eq_or_ne left [] with rfl | hl
+        · -- Every codeword starts with `true`: contract the unary root.
+          obtain ⟨tree, hp, hc⟩ := hright (by rintro rfl; simp at hperm)
+          exact ⟨tree, hp.trans hperm.symm, by omega⟩
+        obtain ⟨leftTree, hpermLeft, hcostLeft⟩ := hleft hl
+        rcases eq_or_ne right [] with rfl | hr
+        · -- Every codeword starts with `false`: contract the unary root.
+          rw [List.map_nil, List.append_nil] at hperm
+          exact ⟨leftTree, hpermLeft.trans hperm.symm, by omega⟩
+        obtain ⟨rightTree, hpermRight, hcostRight⟩ := hright hr
+        refine ⟨.fork leftTree rightTree, (hpermLeft.append hpermRight).trans hperm.symm, ?_⟩
+        rw [HuffmanTree.weightedPathLength_fork, totalWeight_eq_weight hpermLeft,
+          totalWeight_eq_weight hpermRight, hcost]
+        omega
 
 end HuffmanPrefixFree
 
@@ -236,36 +211,25 @@ theorem huffman_optimal_prefixFree {α : Type u} [DecidableEq α]
     simp [huffman] at hresult
   have hnd : (input.map Prod.fst).Nodup := by
     by_contra hdup
-    have hnone := huffman_eq_none_iff.mpr (Or.inr hdup)
-    rw [hresult] at hnone
-    cases hnone
+    cases hresult.symm.trans (huffman_eq_none_iff.mpr (Or.inr hdup))
   let entries : List (Entry α) := input.map fun pair => (pair, code pair.1)
   have hfst : entries.map Prod.fst = input := by
     simp only [entries, List.map_map]
     exact List.map_id input
   have hpw : entries.Pairwise (IncompRel (· <+: ·) on Prod.snd) := by
     rw [List.pairwise_map]
-    refine (List.pairwise_map.mp hnd).imp_of_mem ?_
-    intro p q hp hq hpq
-    have hp' : p.1 ∈ input.map Prod.fst := List.mem_map_of_mem hp
-    have hq' : q.1 ∈ input.map Prod.fst := List.mem_map_of_mem hq
-    exact ⟨hcode (a₁ := ⟨p.1, hp'⟩) (a₂ := ⟨q.1, hq'⟩)
-        fun h => hpq (congrArg Subtype.val h),
-      hcode (a₁ := ⟨q.1, hq'⟩) (a₂ := ⟨p.1, hp'⟩)
-        fun h => hpq (congrArg Subtype.val h).symm⟩
+    refine (List.pairwise_map.mp hnd).imp_of_mem fun {p q} hp hq hpq => ?_
+    have hc := @hcode ⟨p.1, List.mem_map_of_mem hp⟩ ⟨q.1, List.mem_map_of_mem hq⟩
+    have hc' := @hcode ⟨q.1, List.mem_map_of_mem hq⟩ ⟨p.1, List.mem_map_of_mem hp⟩
+    exact ⟨hc fun h => hpq (congrArg Subtype.val h),
+      hc' fun h => hpq (congrArg Subtype.val h).symm⟩
   obtain ⟨competitor, hperm, hcost⟩ :=
     exists_tree (entries.map fun x => x.2.length).sum entries
       (fun h => hne (List.map_eq_nil_iff.mp h)) hpw
       fun x hx => List.le_sum_of_mem (List.mem_map_of_mem (f := fun x : Entry α => x.2.length) hx)
-  have hadmissible : competitor.Admissible input := by
-    rw [← hfst]
-    exact hperm
-  calc tree.weightedPathLength ≤ competitor.weightedPathLength :=
-        huffman_optimal hresult hadmissible
-    _ ≤ cost entries := hcost
-    _ = (input.map fun pair => pair.2 * (code pair.1).length).sum := by
-        simp only [cost, entries, List.map_map]
-        rfl
+  refine (huffman_optimal hresult (hfst ▸ hperm)).trans (hcost.trans (le_of_eq ?_))
+  simp only [cost, entries, List.map_map]
+  rfl
 
 /-- The tree returned by `huffman` has `encodedLength` at most the cost
 `Σ weight * (code symbol).length`, summed over `input`, of every binary code that is prefix-free

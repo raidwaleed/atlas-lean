@@ -71,8 +71,6 @@ empty rod is zero. -/
 private theorem table_zero [AddCommMonoid α] [LinearOrder α] [IsOrderedAddMonoid α]
     (prices : Vector α n) : table prices 0 = 0 := by
   obtain ⟨c, hc⟩ := (extendedBottomUpCutRod_correct prices 0 (Nat.zero_le n)).1
-  have h0 : (0 : Fin (n + 1)).val = 0 := by simp
-  simp only [table, h0]
   exact hc.symm.trans (compositionRevenue_zero prices c)
 
 /-- If addition preserves the order (`IsOrderedAddMonoid α`), the table entry at length `j`
@@ -99,43 +97,17 @@ theorem dpProblem_solution [AddCommMonoid α] [LinearOrder α]
     [IsOrderedAddMonoid α] (prices : Vector α n) (j : Fin (n + 1)) :
     (dpProblem prices).solution j
       = (extendedBottomUpCutRod prices).ret.1[j.val] := by
-  have heq : (fun x => table prices x) = (dpProblem prices).solution :=
-    (dpProblem prices).eq_solution (g := fun x => table prices x) (fun x => by
-      have hstep : (dpProblem prices).step x (fun y _ => table prices y) =
-          (if h : x = 0 then (0 : α)
-            else Finset.univ.sup'
-              ⟨⟨0, by
-                have hv : x.val ≠ 0 := by simpa using h
-                omega⟩, Finset.mem_univ _⟩
-              fun i : Fin x.val =>
-                prices[i.val]'(by omega) +
-                  table prices ⟨x.val - (i.val + 1), by omega⟩) := rfl
-      by_cases hx : x = 0
-      · subst hx
-        rw [table_zero, hstep, dite_eq_left rfl]
-      · rw [hstep, dite_eq_right hx]
-        have hval : x.val ≠ 0 := by simpa using hx
-        have hpos : 0 < x.val := Nat.pos_of_ne_zero hval
-        have hjn : x.val ≤ n := Fin.is_le x
-        apply le_antisymm
-        · obtain ⟨i, -, hi, -⟩ :=
-            extendedBottomUpCutRod_firstCut prices x.val hpos hjn
-          have hmem : i ∈ Finset.univ := Finset.mem_univ i
-          have hle := Finset.le_sup'
-            (fun i : Fin x.val => prices[i.val]'(by omega) +
-              table prices ⟨x.val - (i.val + 1), by omega⟩) hmem
-          have hmain : table prices x =
-              (fun i : Fin x.val => prices[i.val]'(by omega) +
-                table prices ⟨x.val - (i.val + 1), by omega⟩) i := by
-            change (extendedBottomUpCutRod prices).ret.1[x.val] =
-              prices[i.val]'(by omega) +
-                (extendedBottomUpCutRod prices).ret.1[x.val - (i.val + 1)]
-            exact hi.symm
-          rw [hmain]
-          exact hle
-        · refine Finset.sup'_le _ _ fun i _ => candidate_le_table prices x i)
-  have h : table prices j = (dpProblem prices).solution j := congrFun heq j
-  exact h.symm
+  refine (congrFun ((dpProblem prices).eq_solution (g := table prices) fun x => ?_) j).symm
+  by_cases hx : x = 0
+  · refine Eq.trans ?_ (dite_eq_left hx).symm
+    exact hx ▸ table_zero prices
+  · obtain ⟨i, -, hi, -⟩ := extendedBottomUpCutRod_firstCut prices x.val
+      (Nat.pos_of_ne_zero (by simpa using hx)) (Fin.is_le x)
+    refine Eq.trans ?_ (dite_eq_right hx).symm
+    refine le_antisymm (hi.symm.trans_le ?_)
+      (Finset.sup'_le _ _ fun i _ => candidate_le_table prices x i)
+    exact Finset.le_sup' (fun i : Fin x.val => prices[i.val]'(by omega) +
+      table prices ⟨x.val - (i.val + 1), by omega⟩) (Finset.mem_univ i)
 
 /-- If addition preserves the order (`IsOrderedAddMonoid α`), the framework solution for rod
 cutting is the greatest composition revenue. -/
@@ -155,29 +127,6 @@ theorem dpProblem_solution_last [AddCommMonoid α] [LinearOrder α]
   rw [dpProblem_solution]
   exact extendedBottomUpCutRod_revenue_eq prices
 
-/-- Every length reaches the full rod by single-step extensions. -/
-private theorem reach_last_aux [AddCommMonoid α] [LinearOrder α]
-    (prices : Vector α n) (d : ℕ) (y : Fin (n + 1)) (h : y.val + d = n) :
-    Relation.ReflTransGen
-      (DynamicProgramming.DependsOn (dpProblem prices).deps) y (Fin.last n) := by
-  induction d generalizing y with
-  | zero =>
-      have hlast : (Fin.last n).val = n := rfl
-      have hy : y = Fin.last n := Fin.ext (by omega)
-      subst hy
-      exact Relation.ReflTransGen.refl
-  | succ d ih =>
-      have hyz : y ∈ (dpProblem prices).deps ⟨y.val + 1, by omega⟩ := by
-        simp only [dpProblem, List.mem_map]
-        refine ⟨⟨0, by omega⟩, List.mem_finRange _, ?_⟩
-        refine Fin.ext ?_
-        change y.val + 1 - (0 + 1) = y.val
-        omega
-      have hz : (⟨y.val + 1, by omega⟩ : Fin (n + 1)).val + d = n := by
-        change y.val + 1 + d = n
-        omega
-      exact Relation.ReflTransGen.head hyz (ih _ hz)
-
 /-- From any initial table, bottom-up evaluation of the instance in increasing order of
 length incurs the same candidate cost as the library's bottom-up algorithm. -/
 theorem dpProblem_bottomUp_time [AddCommMonoid α] [LinearOrder α]
@@ -186,9 +135,7 @@ theorem dpProblem_bottomUp_time [AddCommMonoid α] [LinearOrder α]
       = (bottomUpCutRod prices).time := by
   rw [(dpProblem prices).bottomUp_time_univ (List.nodup_finRange (n + 1))
     (fun x => List.mem_finRange x) T]
-  change (∑ x : Fin (n + 1), ((x : ℕ))) = (bottomUpCutRod prices).time
-  rw [Fin.sum_univ_eq_sum_range (fun i => i)]
-  exact (bottomUpCutRod_time_sum prices).symm
+  exact (Fin.sum_univ_eq_sum_range (fun i => i) (n + 1)).trans (bottomUpCutRod_time_sum prices).symm
 
 /-- From the empty cache, evaluating the full rod incurs the same candidate cost as
 `bottomUpCutRod`: every length is reachable from the full rod. -/
@@ -196,15 +143,18 @@ theorem dpProblem_memo_time [AddCommMonoid α] [LinearOrder α]
     [Inhabited α] (prices : Vector α n) :
     ((dpProblem prices).memo (Fin.last n) fun _ => none).time
       = (bottomUpCutRod prices).time := by
-  rw [(dpProblem prices).memo_time (Fin.last n)]
   have hreach : (dpProblem prices).reach (Fin.last n) = Finset.univ := by
     ext y
     simp only [DynamicProgramming.Problem.mem_reach, Finset.mem_univ, iff_true]
-    exact reach_last_aux prices (n - y.val) y
-      (Nat.add_sub_cancel' (Fin.is_le y))
-  rw [hreach]
-  change (∑ x : Fin (n + 1), ((x : ℕ))) = (bottomUpCutRod prices).time
-  rw [Fin.sum_univ_eq_sum_range (fun i => i)]
-  exact (bottomUpCutRod_time_sum prices).symm
+    rcases (Fin.le_last y).eq_or_lt with rfl | hy
+    · exact .refl
+    · have hyn : y.val < n := hy
+      have hdep : y ∈ (dpProblem prices).deps (Fin.last n) := by
+        simp only [dpProblem, List.mem_map]
+        exact ⟨⟨n - (y.val + 1), by rw [Fin.val_last]; omega⟩, List.mem_finRange _,
+          Fin.ext (by simp only [Fin.val_last]; omega)⟩
+      exact .single hdep
+  rw [(dpProblem prices).memo_time (Fin.last n), hreach]
+  exact (Fin.sum_univ_eq_sum_range (fun i => i) (n + 1)).trans (bottomUpCutRod_time_sum prices).symm
 
 end Cslib.Algorithms.Lean.RodCutting
