@@ -25,7 +25,7 @@ has exactly $p^k$ distinct roots. They are all nonzero. Its two positive exponen
 
 ## Expansion
 
-Formalize the exact root count by identifying the fiber of the linear map in Kelley–Owen, Theorem 1.3 (v4, statement p. 2, proof p. 6).
+The fiber of the linear map is identified, and the root count proved, with the pages listed under Proof depends on; the proof is in the change that wrote this section, together with the computation that the coset bound equals $p^k$ here. No further steps need pages. It remains to formalize the exact root count of Kelley–Owen, Theorem 1.3 (v4, statement p. 2, proof p. 6).
 
 ## Related results
 
