@@ -71,8 +71,7 @@ and Temporal Logics: Expressiveness vs. Complexity*, Journal of Artificial Intel
 (2005), doi:10.1613/jair.1537 (Appendix B.2, proof of Theorem 3.6, range and pair conjuncts and the
 index sequence extracted after equation (22), pp. 204–205). -/
 public theorem existsUnique_pairIndexSequence (M : Model Atom ℕ Space)
-    (hM : M.flow = Flow.ofLinearOrder ℕ) {k : ℕ} (_hk : 1 ≤ k) (r : Atom) (p : Fin k → Atom)
-    (_hp : Function.Injective p) (_hr : ∀ i, p i ≠ r) :
+    (hM : M.flow = Flow.ofLinearOrder ℕ) {k : ℕ} (r : Atom) (p : Fin k → Atom) :
     let ρ : Formula Atom := .everywhere (.atom r)
     let π : Fin k → Formula Atom := fun i => .everywhere (.atom (p i))
     let imp : Formula Atom → Formula Atom → Formula Atom := fun φ ψ => .neg (.conj φ (.neg ψ))

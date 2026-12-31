@@ -133,7 +133,7 @@ Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases* (authors
 edition, Theorem 4.4.8 and step (ii) of its proof, pp. 60–61)][abiteboul1995foundations]
 (not read; unverified)
 -/
-theorem answers_eq_projected_join (D : DB) (Q : Query) (_hne : 1 ≤ Q.body.length) (hQ : Q.Safe) :
+theorem answers_eq_projected_join (D : DB) (Q : Query) (hQ : Q.Safe) :
     answers D Q = (fun t => Q.reconstruct (Q.headOrder.map (tupleAssign t))) ''
       (Tuple.restrict Q.headVars.toFinset '' atomJoin D Q) := by
   ext x

@@ -191,7 +191,6 @@ Paradigm*, Advances in Cryptology (ASIACRYPT 2000), LNCS 1976, 2000 (not read; u
 theorem plaintextIntegrity_of_unforgeable
     (M : (n : ℕ) → MACScheme (Fin n → Bool) (L n) (T n))
     (E : (n : ℕ) → SymmEncScheme ((Fin n → Bool) × T n) (K n) (C n))
-    (_hE : ∀ n, (E n).Correct)
     (Efficient : (R : ℕ → Type) → ((n : ℕ) → CtxtForger (Fin n → Bool) (C n) (R n)) → Prop)
     (Native : (S : ℕ → SampleFam.{0}) → ((n : ℕ) → MMACForger (S n) (Fin n → Bool) (T n)) → Prop)
     (hM : ∀ S : ℕ → SampleFam.{0}, AsymptoticallySecure

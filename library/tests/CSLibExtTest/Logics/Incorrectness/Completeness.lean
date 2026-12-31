@@ -43,7 +43,7 @@ example : Derivable {σ : State ℕ ℕ | σ 0 = 0}
     (.seq (.nondet 0) (.seq (.assume isOne) .error)) .er {σ | σ 0 = 1} := by
   have h (n : ℕ) : FinitelySupported {σ : State ℕ ℕ | σ 0 = n} :=
     ⟨{0}, Set.finite_singleton 0, fun σ τ he => congrArg (· = n) (he 0 rfl)⟩
-  refine (derivable_sound_and_relatively_complete ⟨.refl ℕ⟩).2 _ _ _ _ (h 0) (h 1) ?_
+  refine derivable_sound_and_relatively_complete.2 _ _ _ _ (h 0) (h 1) ?_
   intro τ hτ
   have hB : isOne.eval τ = true := by
     simpa [isOne, Test.eval, Expr.eval] using hτ

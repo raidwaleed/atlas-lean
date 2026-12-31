@@ -208,8 +208,7 @@ Source: D. Egolf, S. Lasser and K. Fisher, "Verbatim: a verified lexer generator
 
 Source: J. A. Brzozowski, "Derivatives of regular expressions", *Journal of the ACM*
 11(4):481–494, 1964 (not read; unverified). -/
-theorem lex_eq_iff_isLexing
-    (_hlabels : ∀ l r s, (r, l) ∈ rules → (s, l) ∈ rules → r = s) :
+theorem lex_eq_iff_isLexing :
     lex rules w = (ts, rest) ↔ IsLexing rules w ts rest := by
   induction ts generalizing w with
   | nil =>
@@ -223,15 +222,13 @@ theorem lex_eq_iff_isLexing
     simp only [firstToken?_eq_some_iff, ih, and_assoc, exists_and_left, exists_eq_left]
 
 omit [DecidableEq α] in
-/-- When each label determines one regular expression, the token list and the
-remainder are jointly unique, since `lex_eq_iff_isLexing` identifies each pair with
-the value of `lex`. -/
+/-- The token list and the remainder of an `IsLexing` derivation are jointly unique, since
+`lex_eq_iff_isLexing` identifies each pair with the value of `lex`. -/
 theorem isLexing_unique
-    (hlabels : ∀ l r s, (r, l) ∈ rules → (s, l) ∈ rules → r = s)
     {us : List (List α × Label)} {u : List α}
     (ht : IsLexing rules w ts rest) (hu : IsLexing rules w us u) :
     (ts, rest) = (us, u) := by
   classical
-  exact ((lex_eq_iff_isLexing hlabels).mpr ht).symm.trans ((lex_eq_iff_isLexing hlabels).mpr hu)
+  exact (lex_eq_iff_isLexing.mpr ht).symm.trans (lex_eq_iff_isLexing.mpr hu)
 
 end Cslib.Language.Lexing
