@@ -23,9 +23,8 @@ semantics but not bag equivalent, as the bag database holding the tuple $(a)$ of
 
 ## Proof depends on
 
-- [Answer multiplicity of a conjunctive query on a bag database](output-multiplicity-on-a-bag-database.md)
-- [Canon DB](conjunctive-queries-and-the-chandra-merlin-theor/canon-db.md), the canonical database of a query without constants
-- [A polynomial has at most as many roots as its degree](../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
+- [Reindexing bag valuations under a query isomorphism](reindexing-bag-valuations.md)
+- [A surjection from a weighted canonical database test](surjection-from-a-weighted-canonical-database.md)
 
 A second proof (Green) goes through provenance polynomials:
 
@@ -35,7 +34,7 @@ A second proof (Green) goes through provenance polynomials:
 
 ## Expansion
 
-A good expansion starts by checking the statement against Theorem 5.2 of the source cited below, p. 65. It then separates the reindexing of valuations, which gives one direction, from the converse: freeze the variables, vary the weights of the distinct frozen facts independently, recover the monomial that records the full occurrence counts at the frozen head, and use both directions to obtain a bijection. The canonical database alone records which atoms occur, not how often.
+Check the head and repetition conventions against Theorem 5.2, p. 65. Apply the weighted canonical database test in both directions. The resulting surjections need not be inverses, but each is a bijection because the two finite variable sets have the same cardinality.
 
 ## Sources
 
