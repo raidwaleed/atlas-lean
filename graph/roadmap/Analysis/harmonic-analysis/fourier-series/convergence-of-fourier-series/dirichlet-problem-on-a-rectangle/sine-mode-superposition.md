@@ -25,7 +25,7 @@ Both series are summed in increasing order of $n$. The edge values are evaluatio
 
 ## Depends on
 
-- [Dirichlet data on the open edges of a rectangle](one-edge-dirichlet-problem.md)
+- [One-edge Dirichlet problem on a rectangle](zero-data-on-three-open-edges.md)
 - [A normalized sine mode for the rectangular Dirichlet problem](normalized-dirichlet-sine-mode.md)
 - [Convergence of a series in order](../../../../sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md)
 - [Harmonicity on a set](../../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)

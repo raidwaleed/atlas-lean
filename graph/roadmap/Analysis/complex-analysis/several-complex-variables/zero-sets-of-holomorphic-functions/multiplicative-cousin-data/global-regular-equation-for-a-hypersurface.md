@@ -4,12 +4,14 @@ Let $U\subseteq\mathbb C^n$ be a domain on which the multiplicative Cousin probl
 
 ## Depends on
 
-- [Multiplicative Cousin data and holomorphic splittings](multiplicative-difference-data.md)
+- [Solvability of the multiplicative Cousin problem](solvability-of-the-multiplicative-cousin-problem.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 
 ## Proof depends on
 
+- [Multiplicative Cousin data](multiplicative-difference-data.md): the ratios of the local equations on the overlaps, extended to holomorphic functions without zeros.
+- [Holomorphic splitting of multiplicative Cousin data](holomorphic-splitting-of-cousin-data.md): the functions $a_i$ in the next line.
 - [Holomorphic coefficient sheaf condition](../../../../../AlgebraicGeometry/hodge-theory/harmonic-bundles-and-nonabelian-hodge-theory/harmonic-holomorphic-modules/holomorphic-coefficient-sheaf-condition.md): once the overlap ratios are holomorphic units, take a splitting $g_i/g_j=a_i/a_j$. The local holomorphic functions $g_i/a_i$ agree on overlaps, so they glue to $F$. Their zero sets are unchanged, and at a zero one has $dF=dg_i/a_i\ne0$.
 - [Regular holomorphic equations for the same hypersurface differ by a unit](regular-defining-equation-quotient-is-a-unit.md)
 

@@ -1,32 +1,22 @@
-# Monge–Ampère bracket and Airy stress potential
+# Monge–Ampère bracket
 
-The Monge–Ampère bracket is a symmetric bilinear differential operator on planar $C^2$ functions whose diagonal recovers the Hessian determinant, and the Airy stress potential represents divergence-free symmetric two-dimensional stress tensors via rotated second derivatives.
-
-**Definition.** Let $\omega \subset \mathbb{R}^2$ be an open domain with Cartesian coordinates $(x, y)$.
-
-**1. (Monge–Ampère bracket.)** For $u, v \in C^2(\omega; \mathbb{R})$, define the symmetric bilinear **Monge–Ampère bracket** $[u, v] \colon \omega \to \mathbb{R}$ by
+Use Cartesian coordinates $(x,y)$ on $\mathbb R^2$. For a function $u:\mathbb R^2\to\mathbb R$, write $Du(q)$ for its derivative at a point $q$, a linear form on $\mathbb R^2$, taken to be zero where $u$ is not differentiable, and $D^2u(p)$ for the derivative at $p$ of the map $q\mapsto Du(q)$, taken to be zero where this map is not differentiable. For vectors $a,b\in\mathbb R^2$ let $D^2u(p)(a,b)$ be the value on $b$ of the derivative of $q\mapsto Du(q)$ at $p$ in the direction $a$. With $e_x=(1,0)$ and $e_y=(0,1)$ put
 
 $$
-[u, v] = u_{xx} v_{yy} + u_{yy} v_{xx} - 2 u_{xy} v_{xy}.
+u_{xx}(p)=D^2u(p)(e_x,e_x),\qquad u_{yy}(p)=D^2u(p)(e_y,e_y),\qquad u_{xy}(p)=D^2u(p)(e_x,e_y).
 $$
 
-In particular, $\frac{1}{2}[w, w] = w_{xx} w_{yy} - w_{xy}^2 = \det D^2 w$ is the Hessian determinant of $w$.
-
-**2. (Airy stress potential.)** Given a scalar potential $\Phi \in C^2(\omega; \mathbb{R})$, the associated symmetric two-dimensional **Airy stress tensor** $\boldsymbol{\sigma}(\Phi) \colon \omega \to \operatorname{Sym}_2(\mathbb{R})$ is defined by
+The Monge–Ampère bracket of two functions $u,v:\mathbb R^2\to\mathbb R$ is the function $[u,v]:\mathbb R^2\to\mathbb R$ given at every point by
 
 $$
-\sigma_{xx} = \Phi_{yy}, \qquad \sigma_{yy} = \Phi_{xx}, \qquad \sigma_{xy} = \sigma_{yx} = -\Phi_{xy},
+[u,v]=u_{xx}v_{yy}+u_{yy}v_{xx}-2u_{xy}v_{xy}.
 $$
 
-equivalently $\boldsymbol{\sigma}(\Phi) = \operatorname{cof}(D^2 \Phi)$. When $\Phi \in C^3(\omega; \mathbb{R})$, equality of mixed partial derivatives gives $\partial_x \sigma_{xx} + \partial_y \sigma_{xy} = 0$ and $\partial_x \sigma_{xy} + \partial_y \sigma_{yy} = 0$, so $\nabla \cdot \boldsymbol{\sigma}(\Phi) = \mathbf{0}$ identically.
+See [Symmetry of the Monge–Ampère bracket](symmetry-of-the-monge-ampere-bracket.md), [Linearity of the Monge–Ampère bracket in its first argument for $C^2$ functions](linearity-of-the-bracket-in-its-first-argument.md), [Linearity of the Monge–Ampère bracket in its second argument for $C^2$ functions](linearity-of-the-bracket-in-its-second-argument.md) and [Hessian determinant of a $C^2$ function as half a Monge–Ampère bracket](hessian-determinant-as-half-a-bracket.md) for its properties, and [Airy stress tensor of a potential](airy-stress-tensor-of-a-potential.md) for the stresses that a potential defines.
 
-## Depends on
+## Remarks
 
-None.
-
-## Proof depends on
-
-None.
+When $u$ is twice continuously differentiable near $p$, the numbers $u_{xx}(p)$, $u_{yy}(p)$ and $u_{xy}(p)$ are the usual second partial derivatives. The value $[u,v]\,(p)$ depends only on the values of $u$ and $v$ near $p$. So for an open set $\omega\subseteq\mathbb R^2$ and $u,v\in C^2(\omega;\mathbb R)$, the formula defines $[u,v]:\omega\to\mathbb R$, whatever values $u$ and $v$ are given outside $\omega$. This is not part of the definition.
 
 ## Sources
 

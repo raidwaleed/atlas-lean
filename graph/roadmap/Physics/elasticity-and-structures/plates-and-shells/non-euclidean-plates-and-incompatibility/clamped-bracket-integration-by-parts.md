@@ -18,11 +18,11 @@ $$
 ## Depends on
 
 - [Monge–Ampère bracket of Sobolev plate fields](sobolev-monge-ampere-bracket.md)
-- [Cofactor matrix of the Airy potential](monge-ampere-bracket-and-airy-stress-function.md)
+- [Airy stress tensor of a $C^2$ potential as the adjugate of the Hessian matrix](airy-stress-tensor-as-adjugate-of-the-hessian.md)
 
 ## Proof depends on
 
-- [Divergence of the smooth Airy stress](monge-ampere-bracket-and-airy-stress-function.md)
+- [Vanishing divergence of the Airy stress tensor of a $C^3$ potential](vanishing-divergence-of-the-airy-stress-tensor.md)
 - [Integration identity for the formal transpose](../../../../Analysis/distributions/distributional-derivatives/integration-identity-for-the-formal-transpose.md)
 - [Approximation by compactly supported smooth functions](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/zero-boundary-sobolev-space-wkp0.md)
 - [Zero-boundary Sobolev embedding for $n=p=2$ and $q=4$](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/rellich-kondrachov-compactness-on-domains.md)

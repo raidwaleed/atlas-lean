@@ -37,13 +37,19 @@ In particular, a stress-free in-plane state ($\Phi \equiv 0$) requires $\det D^2
 - [Classical Föppl–von Kármán nonlinear plate equations](classical-foppl-von-karman-plate-equations.md)
 - [Gauss Theorema Egregium obstruction to flat stress-free embeddings](gauss-theorema-egregium-obstruction-to-stress-free-embedding.md)
 - [Saint-Venant compatibility and the linearized incompatibility tensor](saint-venant-compatibility-and-incompatibility-tensor.md)
+- [Monge–Ampère bracket](monge-ampere-bracket-and-airy-stress-function.md)
+- [Airy stress tensor of a potential](airy-stress-tensor-of-a-potential.md)
 
 ## Proof depends on
 
 - [Classical Föppl–von Kármán nonlinear plate equations](classical-foppl-von-karman-plate-equations.md)
 - [Gauss Theorema Egregium obstruction to flat stress-free embeddings](gauss-theorema-egregium-obstruction-to-stress-free-embedding.md)
 - [Saint-Venant compatibility and the linearized incompatibility tensor](saint-venant-compatibility-and-incompatibility-tensor.md)
-- [Monge–Ampère bracket and Airy stress potential](monge-ampere-bracket-and-airy-stress-function.md)
+- [Monge–Ampère bracket](monge-ampere-bracket-and-airy-stress-function.md)
+- [Hessian determinant of a $C^2$ function as half a Monge–Ampère bracket](hessian-determinant-as-half-a-bracket.md)
+- [Airy stress tensor of a potential](airy-stress-tensor-of-a-potential.md)
+- [Airy stress tensor of a $C^2$ potential as the adjugate of the Hessian matrix](airy-stress-tensor-as-adjugate-of-the-hessian.md)
+- [Vanishing divergence of the Airy stress tensor of a $C^3$ potential](vanishing-divergence-of-the-airy-stress-tensor.md)
 
 ## Sources
 

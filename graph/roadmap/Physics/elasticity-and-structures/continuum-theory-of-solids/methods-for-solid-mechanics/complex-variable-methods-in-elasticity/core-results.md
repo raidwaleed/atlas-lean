@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 74S70.
 
 ## Depends on
 
-- [Monge–Ampère bracket and Airy stress potential](../../../plates-and-shells/non-euclidean-plates-and-incompatibility/monge-ampere-bracket-and-airy-stress-function.md)
+- [Airy stress tensor of a potential](../../../plates-and-shells/non-euclidean-plates-and-incompatibility/airy-stress-tensor-of-a-potential.md)
 
 ## Proof depends on
 

@@ -1,17 +1,9 @@
-# Closed analytic discs and the compactness condition for their images
+# Closed analytic disc
 
-A closed analytic disc in $U\subseteq\mathbb C^n$ is a continuous map $\phi:\overline{\mathbb D}\to U$ that is holomorphic and nonconstant on $\mathbb D$. Its boundary image is $\phi(\partial\mathbb D)$; this need not be the topological boundary of its image in $\mathbb C^n$.
+Let $n\ge0$ and $U\subseteq\mathbb C^n$. Write $\mathbb D=\{\zeta\in\mathbb C:|\zeta| < 1\}$ and $\overline{\mathbb D}=\{\zeta\in\mathbb C:|\zeta|\le1\}$. A map $\phi:\overline{\mathbb D}\to U$ is called a closed analytic disc in $U$ when it is continuous on $\overline{\mathbb D}$ and its restriction to $\mathbb D$ is holomorphic and not constant.
 
-The disc compactness condition for $U$ requires that for every family of such maps, if the union of their boundary images has compact closure in $U$, so does the union of their full images. Compact closure in $U$ means that the closure in $\mathbb C^n$ is compact and lies in $U$.
-
-## Depends on
-
-- [Open unit disc](../../../geometric-function-theory/riemann-mapping-theorem/unit-disk.md)
-- [Closed unit disc in the complex plane](../../../../../Topology/manifolds-geometric-topology/classification-of-surfaces/closed-unit-disc.md)
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-- [Compact space](../../../../../Topology/topological-spaces/compact-space.md)
+See [Boundary image of a map on the closed unit disc](boundary-image-of-a-closed-analytic-disc.md) for the image of the unit circle, and [Disc compactness condition](disc-compactness-condition.md) for a condition on families of closed analytic discs.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §1.4, Definition 1.4.5, p. 34; §2.5, Theorem 2.5.2 and the relative-compactness convention, p. 90, and condition (iv) in Theorem 2.5.6, p. 92.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §1.4, Definition 1.4.5, p. 34.

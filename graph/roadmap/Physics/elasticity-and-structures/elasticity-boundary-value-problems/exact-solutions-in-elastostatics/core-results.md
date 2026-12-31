@@ -8,7 +8,7 @@ Mathematics Subject Classification (MSC2020): 74G05.
 
 - [Boussinesq vertical stress under a point load](../../boussinesq-point-load-on-an-elastic-half-space/boussinesq-vertical-stress.md)
 - [Exact uniaxial tension and simple shear responses of a Mooney–Rivlin solid](../../../../Biology/biophysics/cardiac-and-muscular-mechanobiology/mooney-rivlin-uniaxial-and-simple-shear-responses.md)
-- [Monge–Ampère bracket and Airy stress potential](../../plates-and-shells/non-euclidean-plates-and-incompatibility/monge-ampere-bracket-and-airy-stress-function.md)
+- [Airy stress tensor of a potential](../../plates-and-shells/non-euclidean-plates-and-incompatibility/airy-stress-tensor-of-a-potential.md)
 
 ## Proof depends on
 

@@ -1,4 +1,4 @@
-# Disc compactness forces plurisubharmonicity of the boundary-distance function
+# Disc compactness of a proper domain forces plurisubharmonicity of the negative logarithm of its boundary distance
 
 Suppose $U\subsetneq\mathbb C^n$ is a domain satisfying the disc compactness condition: any family of closed analytic discs in $U$ whose boundary images together stay relatively compact in $U$ also has relatively compact union of full images. Then $z\mapsto-\log\operatorname{dist}(z,\partial U)$ is plurisubharmonic on $U$.
 
@@ -6,7 +6,8 @@ All distances use the Euclidean norm $\|z\|=(\sum_{j=1}^n|z_j|^2)^{1/2}$; $\rho(
 
 ## Depends on
 
-- [Closed analytic discs and the compactness condition for their images](closed-analytic-discs.md)
+- [Closed analytic disc](closed-analytic-discs.md)
+- [Disc compactness condition](disc-compactness-condition.md)
 - [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Real logarithm](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Is Plurisubharmonic](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/is-plurisubharmonic.md)

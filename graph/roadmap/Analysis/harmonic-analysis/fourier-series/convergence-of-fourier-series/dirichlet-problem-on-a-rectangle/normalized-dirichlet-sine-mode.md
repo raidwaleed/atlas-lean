@@ -19,7 +19,7 @@ $$
 
 ## Depends on
 
-- [Dirichlet data on the open edges of a rectangle](one-edge-dirichlet-problem.md)
+- [One-edge Dirichlet problem on a rectangle](zero-data-on-three-open-edges.md)
 - [Is Harmonic On](../../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Complex sine](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-sine.md) on real arguments
 - [Complex hyperbolic sine](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-hyperbolic-sine.md) on real arguments
