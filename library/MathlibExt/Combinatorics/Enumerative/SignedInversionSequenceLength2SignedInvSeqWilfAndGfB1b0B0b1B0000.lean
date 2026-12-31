@@ -41,59 +41,35 @@ private def Good (lastPlain : Bool) {n : ℕ} (e : Fin n → ℕ × Bool) : Prop
 
 private theorem good_iff (lastPlain : Bool) {n : ℕ} (e : Fin n → ℕ × Bool) :
     (∀ p ∈ patterns lastPlain, ¬ SignedInvSeqContains e p) ↔ Good lastPlain e := by
-  have pair (i j : Fin n) (hij : i < j) :
-      (∀ p ∈ patterns lastPlain, ¬ SignedInvSeqContains e p) →
-        ⟨compare (e i).1 (e j).1, (e i).2, (e j).2⟩ ∉ patterns lastPlain :=
-    fun h hm => h _ hm ⟨i, j, hij, rfl, rfl, rfl⟩
+  have pair (x y : ℕ) (a b : Bool) : ⟨compare x y, a, b⟩ ∉ patterns lastPlain ↔
+      (a = true → b = true → x = y) ∧ (x = y → (if lastPlain then a else b) = true) := by
+    rcases hc : compare x y <;> cases a <;> cases b <;> cases lastPlain <;>
+      simp_all [patterns, compare_lt_iff_lt, compare_gt_iff_gt] <;> omega
   constructor
   · intro h
-    refine ⟨?_, ?_, ?_⟩
-    · intro i j hi hj he
-      rcases lt_trichotomy i j with hij | hij | hij
-      · have hp := pair i j hij h
-        simp [patterns, hi, hj, he] at hp
-      · exact hij
-      · have hp := pair j i hij h
-        simp [patterns, hi, hj, he] at hp
-    · intro i j hi hj
-      rcases lt_trichotomy i j with hij | hij | hij
-      · have hp := pair i j hij h
-        simp only [patterns, Finset.mem_insert, Finset.mem_singleton,
-          SignedPattern2.mk.injEq, hi, hj] at hp
-        cases hc : compare (e i).1 (e j).1 <;> simp [hc] at hp
-        exact compare_eq_iff_eq.mp hc
-      · subst j; rfl
-      · have hp := pair j i hij h
-        simp only [patterns, Finset.mem_insert, Finset.mem_singleton,
-          SignedPattern2.mk.injEq, hi, hj] at hp
-        cases hc : compare (e j).1 (e i).1 <;> simp [hc] at hp
-        exact (compare_eq_iff_eq.mp hc).symm
-    · intro i hi j he
+    have rule (i j : Fin n) (hij : i < j) :=
+      (pair _ _ _ _).mp fun hm => h _ hm ⟨i, j, hij, rfl, rfl, rfl⟩
+    have hend (i j : Fin n) (hi : (e i).2 = false) (he : (e j).1 = (e i).1) :
+        if lastPlain then j ≤ i else i ≤ j := by
       cases lastPlain
-      · change i ≤ j
-        by_contra hn
-        have hp := pair j i (lt_of_not_ge hn) h
-        cases hj : (e j).2 <;> simp [patterns, hi, hj, he] at hp
-      · change j ≤ i
-        by_contra hn
-        have hp := pair i j (lt_of_not_ge hn) h
-        cases hj : (e j).2 <;> simp [patterns, hi, hj, he] at hp
-  · rintro ⟨hplain, hbar, hend⟩ p hp ⟨i, j, hij, hc, hi, hj⟩
-    simp only [patterns, Finset.mem_insert, Finset.mem_singleton] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · have he := hbar i j hi hj
-      rw [he] at hc
-      simp at hc
-    · have he := hbar i j hi hj
-      rw [he] at hc
-      simp at hc
-    · have he := compare_eq_iff_eq.mp hc
+      · exact le_of_not_gt fun hn => by simpa [hi] using (rule j i hn).2 he
+      · exact le_of_not_gt fun hn => by simpa [hi] using (rule i j hn).2 he.symm
+    refine ⟨fun i j hi hj he => ?_, fun i j hi hj => ?_, fun i hi j => hend i j hi⟩
+    · have hij := hend i j hi he.symm
+      have hji := hend j i hj he
       cases lastPlain
-      · have hle := hend j hj i he
-        exact (not_lt_of_ge hle) hij
-      · have hle := hend i hi j he.symm
-        exact (not_lt_of_ge hle) hij
-    · exact (_root_.ne_of_lt hij) (hplain i j hi hj (compare_eq_iff_eq.mp hc))
+      · exact le_antisymm hij hji
+      · exact le_antisymm hji hij
+    · rcases lt_trichotomy i j with hij | rfl | hij
+      · exact (rule i j hij).1 hi hj
+      · rfl
+      · exact ((rule j i hij).1 hj hi).symm
+  · rintro ⟨-, hbar, hend⟩ ⟨_, _, _⟩ hp ⟨i, j, hij, rfl, rfl, rfl⟩
+    refine (pair _ _ _ _).mpr ⟨hbar i j, fun he => ?_⟩ hp
+    by_contra hn
+    cases lastPlain
+    · exact hij.not_ge (hend j (by simpa using hn) i he)
+    · exact hij.not_ge (hend i (by simpa using hn) j he.symm)
 
 private def positions {n : ℕ} (e : Fin n → ℕ × Bool) (i : Fin n) : Finset (Fin n) :=
   Finset.univ.filter fun j => (e j).1 = (e i).1
@@ -440,69 +416,31 @@ private theorem tail_card (n m : ℕ) (used : Finset ℕ) (t b : ℕ)
   induction n generalizing m used b with
   | zero => rw [tail_zero]; simp only [tailCount, pow_zero, ite_self]
   | succ n ih =>
-    have hau (a : Available m used) : a.val ∉ used := (Finset.mem_sdiff.mp a.property).2
-    have hab (a : Available m used) : a.val ≤ m :=
-      Nat.le_of_lt_succ (Finset.mem_range.mp (Finset.mem_sdiff.mp a.property).1)
-    have hui (a : Available m used) : insert a.val used ⊆ Finset.range (m + 1 + 1) := by
-      intro x hx
-      simp only [Finset.mem_insert] at hx
-      rcases hx with rfl | hx
-      · have := hab a; simp only [Finset.mem_range]; omega
-      · have hb := Finset.mem_range.mp (hu hx)
-        simp only [Finset.mem_range]; omega
-    have hub : used ⊆ Finset.range (m + 1 + 1) :=
-      hu.trans (Finset.range_mono (by omega))
+    have hub : used ⊆ Finset.range (m + 1 + 1) := hu.trans (Finset.range_mono (by omega))
     have ha (a : Available m used) :
         Nat.card (Tails (m + 1) (insert a.val used) t n) =
-          if t ∈ insert a.val used then (b + 1) ^ n else tailCount b n :=
-      ih (m + 1) (insert a.val used) b (hui a) (by omega)
-        (by rw [Finset.card_insert_of_notMem (hau a)]; omega)
-    have hb : Nat.card (Tails (m + 1) used t n) =
-        if t ∈ used then (b + 1 + 1) ^ n else tailCount (b + 1) n :=
-      ih (m + 1) used (b + 1) hub (by omega) (by omega)
-    have hc : Fintype.card (Available m used) = b + 1 := by
-      rw [Fintype.card_coe]
+          if t ∈ insert a.val used then (b + 1) ^ n else tailCount b n := by
+      obtain ⟨hm, hn⟩ := Finset.mem_sdiff.mp a.property
+      exact ih (m + 1) _ b
+        (Finset.insert_subset (Finset.range_mono (by omega) hm) hub) (by omega)
+        (by rw [Finset.card_insert_of_notMem hn]; omega)
+    have hc : (Finset.range (m + 1) \ used).card = b + 1 := by
       rw [Finset.card_sdiff_of_subset hu, Finset.card_range]
       omega
     rw [Nat.card_congr (tailSplitEquiv m used t n ht), Nat.card_sum, Nat.card_sigma]
+    simp_rw [ha]
     by_cases htu : t ∈ used
     · have : IsEmpty {e : Tails (m + 1) used t n // t ∉ used} :=
         ⟨fun e => e.property htu⟩
-      rw [Nat.card_of_isEmpty]
-      simp only [htu, ite_true, add_zero]
-      simp_rw [ha, Finset.mem_insert, htu, or_true, ite_true]
-      simp only [Finset.sum_const, Finset.card_univ, hc, smul_eq_mul]
-      exact (_root_.pow_succ' (b + 1) n).symm
-    · have he : {e : Tails (m + 1) used t n // t ∉ used} ≃
-          Tails (m + 1) used t n :=
-        { toFun := Subtype.val, invFun := fun e => ⟨e, htu⟩,
-          left_inv := fun _ => rfl, right_inv := fun _ => rfl }
-      rw [Nat.card_congr he, hb]
-      simp only [htu, ite_false, tailCount]
-      let a : Available m used := ⟨t, by simp [Finset.mem_sdiff, ht, htu]⟩
-      rw [Finset.sum_eq_add_sum_sdiff_singleton_of_mem (Finset.mem_univ a)]
-      rw [ha a]
-      simp only [a, Finset.mem_insert_self, ite_true]
-      have hs : (∑ x ∈ Finset.univ \ {a},
-          Nat.card (Tails (m + 1) (insert x.val used) t n)) = b * tailCount b n := by
-        have hxa (x : Available m used) (hx : x ∈ Finset.univ \ {a}) : t ≠ x.val := by
-          have hne := (Finset.mem_sdiff.mp hx).2
-          intro heq
-          apply hne
-          simp only [Finset.mem_singleton]
-          exact Subtype.ext heq.symm
-        simp_rw [ha]
-        calc
-          _ = ∑ _x ∈ Finset.univ \ {a}, tailCount b n :=
-            Finset.sum_congr rfl fun x hx => by simp [Finset.mem_insert, htu, hxa x hx]
-          _ = b * tailCount b n := by
-            simp only [Finset.sum_const, smul_eq_mul]
-            have hsz : (Finset.univ \ {a}).card = b := by
-              rw [Finset.card_sdiff_of_subset (Finset.singleton_subset_iff.mpr (Finset.mem_univ a)),
-                Finset.card_univ, Finset.card_singleton, hc]
-              omega
-            rw [hsz]
-      rw [hs]
+      simp [htu, hc, _root_.pow_succ']
+    · let a : Available m used := ⟨t, by simp [ht, htu]⟩
+      have hs (x : Available m used) : t ∈ insert x.val used ↔ a = x := by
+        simp [a, htu, Subtype.ext_iff]
+      rw [Nat.card_congr (Equiv.subtypeUnivEquiv fun _ => htu),
+        ih (m + 1) used (b + 1) hub (by omega) (by omega)]
+      simp only [hs, Finset.sum_ite, Finset.filter_eq, Finset.filter_ne, Finset.mem_univ, htu,
+        Finset.sum_const, Finset.card_erase_of_mem, Finset.card_univ, Fintype.card_coe, hc]
+      simp [tailCount]
       omega
 
 private abbrev Words (n : ℕ) :=
