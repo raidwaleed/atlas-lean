@@ -1,15 +1,17 @@
-# At most deg H / k irreducible factors of degree k
+# At most deg H / k irreducible factors of degree at least k
 
-Let $K$ be a field, $k$ a natural number, $S$ a finite set of monic irreducible polynomials of
-degree $k$ over $K$, and $H \ne 0$ a polynomial over $K$. Then
+Let $K$ be a domain with unique factorisation, for instance a field, $k$ a natural number, $S$ a
+finite set of monic irreducible polynomials of degree at least $k$ over $K$, and $H \ne 0$ a
+polynomial over $K$. Then
 
 $$\#\{f \in S : f \mid H\} \cdot k \le \deg H.$$
 
-Distinct monic irreducible polynomials are coprime, so the product of those dividing $H$ divides
-$H$, and its degree is $k$ times their number.
+Distinct monic irreducible polynomials are non-associated primes of $K[X]$, so the product of those
+dividing $H$ divides $H$, and its degree is at least $k$ times their number.
 
-Rabin uses this over $\mathbb{Z}_2$ with $k$ prime; the statement here holds over every field and
-for every $k$.
+Rabin uses this over $\mathbb{Z}_2$ for polynomials of degree exactly $k$, with $k$ prime; that is
+the special case. The statement here holds over every domain with unique factorisation, every field
+among them, and for every $k$.
 
 ## Sources
 

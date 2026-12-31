@@ -18,6 +18,7 @@ import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 import Mathlib.FieldTheory.Normal.Defs
 import Mathlib.FieldTheory.Separable
 import Mathlib.RingTheory.AdjoinRoot
+import Mathlib.RingTheory.Polynomial.UniqueFactorization
 
 /-!
 # Fingerprinting by random irreducible polynomials: the counting bound
@@ -30,7 +31,8 @@ counting fact (his equation (6)): a nonzero polynomial `H` has at most `deg H / 
 irreducible factors of degree `k`, because their product divides `H`.
 
 * `card_filter_dvd_mul_le_natDegree`: for any finite set `S` of monic irreducible polynomials of
-  degree `k` over a field, `#{f ∈ S | f ∣ H} · k ≤ deg H` for `H ≠ 0`.
+  degree at least `k` over a field, or more generally over a domain with unique factorisation,
+  `#{f ∈ S | f ∣ H} · k ≤ deg H` for `H ≠ 0`.
 * `card_filter_exists_dvd_mul_le_sum_natDegree`: the same for the polynomials dividing some
   nonzero member of a finite family `g i`, with `∑ deg (g i)` on the right. With `g i = a - aᵢ`
   (pattern against the `i`-th text window, `deg ≤ n`) this is Rabin's
@@ -44,8 +46,10 @@ minimal polynomial of degree dividing `k`, hence equal to `k`; every monic irred
 degree `k` has a root in `GF(p^k)` (since `𝔽_p[X]/(f)` has `p^k` elements, it is isomorphic to
 `GF(p^k)`); and the roots of `f` there are `k` distinct elements, all with minimal polynomial `f`.
 
-The counting bounds hold over every field and every degree `k`, and the irreducible count over
-every prime field, which is more general than the source's `ℤ₂`.
+The counting bounds hold over every domain with unique factorisation (every field among them),
+for every `k` and for polynomials of degree at least `k`; Rabin's bound, over `ℤ₂` and for degree
+exactly `k`, is the special case. The irreducible count holds over every prime field, which is more
+general than the source's `ℤ₂`.
 -/
 
 @[expose] public section
@@ -56,48 +60,65 @@ namespace MetaMathlibExt.Fingerprint
 
 open Polynomial
 
-variable {K : Type*} [Field K]
-
-/-- Distinct monic irreducible polynomials are coprime. -/
-private theorem isCoprime_of_monic_irreducible {f g : K[X]} (hf : f.Monic) (hg : g.Monic)
-    (hfi : Irreducible f) (hgi : Irreducible g) (hfg : f ≠ g) : IsCoprime f g := by
-  rw [hfi.coprime_iff_not_dvd]
-  intro hdvd
-  exact hfg (eq_of_monic_of_associated hf hg (hfi.associated_of_dvd hgi hdvd))
+variable {K : Type*} [CommRing K] [IsDomain K] [UniqueFactorizationMonoid K]
 
 open Classical in
-/-- **At most `deg H / k` irreducible factors of degree `k`.** Let `S` be a finite set of monic
-irreducible polynomials of degree `k` over a field and `H ≠ 0`. The members of `S` that divide `H`
-number at most `deg H / k`, in the form `#{f ∈ S | f ∣ H} · k ≤ deg H`: their product divides `H`
-(Rabin, *Fingerprinting by random polynomials*, TR-15-81, 1981, proof of Theorem 3,
-equation (6)). -/
+/-- **At most `deg H / k` irreducible factors of degree at least `k`.** Let `K` be a domain with
+unique factorisation, for instance a field, let `S` be a finite set of monic irreducible
+polynomials of degree at least `k` over `K` and let `H ≠ 0`. The members of `S` that divide `H`
+number at most `deg H / k`, in the form `#{f ∈ S | f ∣ H} · k ≤ deg H`: they are pairwise
+non-associated primes of `K[X]`, so their product divides `H` (Rabin, *Fingerprinting by random
+polynomials*, TR-15-81, 1981, proof of Theorem 3, equation (6)). Rabin's bound, over `ℤ₂` for
+polynomials of degree exactly `k`, is the special case. -/
 theorem card_filter_dvd_mul_le_natDegree (S : Finset K[X]) (k : ℕ)
-    (hS : ∀ f ∈ S, f.Monic ∧ Irreducible f ∧ f.natDegree = k) {H : K[X]} (hH : H ≠ 0) :
+    (hS : ∀ f ∈ S, f.Monic ∧ Irreducible f ∧ k ≤ f.natDegree) {H : K[X]} (hH : H ≠ 0) :
     (S.filter (· ∣ H)).card * k ≤ H.natDegree := by
   set T := S.filter (· ∣ H) with hT
-  have hTS : ∀ f ∈ T, f.Monic ∧ Irreducible f ∧ f.natDegree = k := fun f hf =>
-    hS f (Finset.mem_filter.1 hf).1
-  have hprod : (∏ f ∈ T, f) ∣ H := by
-    refine Finset.prod_dvd_of_coprime ?_ fun f hf => (Finset.mem_filter.1 hf).2
-    intro f hf g hg hfg
-    exact isCoprime_of_monic_irreducible (hTS f hf).1 (hTS g hg).1 (hTS f hf).2.1
-      (hTS g hg).2.1 hfg
-  have hdeg : (∏ f ∈ T, f).natDegree = T.card * k := by
+  have hTS : ∀ f ∈ T, f.Monic ∧ Irreducible f ∧ k ≤ f.natDegree ∧ f ∣ H := fun f hf =>
+    ⟨(hS f (Finset.mem_filter.1 hf).1).1, (hS f (Finset.mem_filter.1 hf).1).2.1,
+      (hS f (Finset.mem_filter.1 hf).1).2.2, (Finset.mem_filter.1 hf).2⟩
+  -- The members of `T` are primes of `K[X]`, no two associated, so their product divides `H`.
+  have hprod : ∀ U ⊆ T, (∏ f ∈ U, f) ∣ H := by
+    intro U
+    induction U using Finset.induction_on with
+    | empty => intro _; simp
+    | insert a U haU ih =>
+      intro hsub
+      have ha := hTS a (hsub (Finset.mem_insert_self a U))
+      have hU := ih ((Finset.subset_insert a U).trans hsub)
+      have hprime : Prime a := UniqueFactorizationMonoid.irreducible_iff_prime.mp ha.2.1
+      have hndvd : ¬ a ∣ ∏ f ∈ U, f := by
+        intro hdvd
+        obtain ⟨b, hb, hab⟩ := hprime.exists_mem_finset_dvd hdvd
+        have hb' := hTS b (hsub (Finset.mem_insert_of_mem hb))
+        have := eq_of_monic_of_associated ha.1 hb'.1 (ha.2.1.associated_of_dvd hb'.2.1 hab)
+        exact haU (this ▸ hb)
+      obtain ⟨Q, hQ⟩ := hU
+      have haQ : a ∣ Q := by
+        rcases hprime.dvd_or_dvd (hQ ▸ ha.2.2.2) with h | h
+        · exact absurd h hndvd
+        · exact h
+      obtain ⟨Q', hQ'⟩ := haQ
+      rw [Finset.prod_insert haU]
+      exact ⟨Q', by rw [hQ, hQ']; ring⟩
+  have hdeg : T.card * k ≤ (∏ f ∈ T, f).natDegree := by
     rw [natDegree_prod_of_monic T (fun f => f) fun f hf => (hTS f hf).1]
-    rw [Finset.sum_congr rfl fun f hf => (hTS f hf).2.2, Finset.sum_const, smul_eq_mul]
-  rw [← hdeg]
-  exact natDegree_le_of_dvd hprod hH
+    calc T.card * k = ∑ _f ∈ T, k := by rw [Finset.sum_const, smul_eq_mul]
+      _ ≤ ∑ f ∈ T, f.natDegree := Finset.sum_le_sum fun f hf => (hTS f hf).2.2.1
+  exact hdeg.trans (natDegree_le_of_dvd (hprod T le_rfl) hH)
 
 open Classical in
-/-- **The fingerprint error count.** Let `S` be a finite set of monic irreducible polynomials of
-degree `k` over a field and `g i` (`i ∈ I`) a finite family of polynomials. The members of `S`
-that divide some nonzero `g i` number at most `(∑ deg (g i)) / k`. With `g i = a - aᵢ`, the
+/-- **The fingerprint error count.** Let `K` be a domain with unique factorisation, for instance a
+field, let `S` be a finite set of monic irreducible polynomials of degree at least `k` over `K` and
+let `g i` (`i ∈ I`) be a finite family of polynomials. The members of `S` that divide some nonzero
+`g i` number at most `(∑ deg (g i)) / k`. With `g i = a - aᵢ`, the
 difference between the pattern polynomial and the `i`-th text window, these are exactly the
 moduli for which the fingerprint algorithm reports a false match, and the bound is Rabin's
 `ℓ k = deg P ≤ deg H ≤ n m` (*Fingerprinting by random polynomials*, TR-15-81, 1981, proof of
-Theorem 3, equations (5) and (6)). -/
+Theorem 3, equations (5) and (6)). Rabin's bound, over `ℤ₂` for moduli of degree exactly `k`, is
+the special case. -/
 theorem card_filter_exists_dvd_mul_le_sum_natDegree (S : Finset K[X]) (k : ℕ)
-    (hS : ∀ f ∈ S, f.Monic ∧ Irreducible f ∧ f.natDegree = k) {ι : Type*} (I : Finset ι)
+    (hS : ∀ f ∈ S, f.Monic ∧ Irreducible f ∧ k ≤ f.natDegree) {ι : Type*} (I : Finset ι)
     (g : ι → K[X]) :
     (S.filter fun f => ∃ i ∈ I, g i ≠ 0 ∧ f ∣ g i).card * k ≤ ∑ i ∈ I, (g i).natDegree := by
   set J := I.filter fun i => g i ≠ 0

@@ -26,11 +26,11 @@ namespace MetaMathlibExt.Fingerprint
 open Polynomial
 
 private theorem hS : ∀ f ∈ ({X - C 1, X - C 2} : Finset ℚ[X]),
-    f.Monic ∧ Irreducible f ∧ f.natDegree = 1 := by
+    f.Monic ∧ Irreducible f ∧ 1 ≤ f.natDegree := by
   intro f hf
   simp only [Finset.mem_insert, Finset.mem_singleton] at hf
   rcases hf with rfl | rfl <;>
-    exact ⟨monic_X_sub_C _, irreducible_X_sub_C _, natDegree_X_sub_C _⟩
+    exact ⟨monic_X_sub_C _, irreducible_X_sub_C _, (natDegree_X_sub_C _).ge⟩
 
 private theorem hH : (X - C (1 : ℚ)) * (X - C 2) ≠ 0 :=
   mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)
