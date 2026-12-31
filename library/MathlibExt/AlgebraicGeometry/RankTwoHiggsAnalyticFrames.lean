@@ -100,10 +100,12 @@ def regularEvaluation (C : ComplexScheme) (U : C.left.Opens) (a : Γ(C.left, U))
   classical
   exact fun p => if h : p.Mem U then ComplexPoints.eval a p h else 0
 
-variable (C : ComplexScheme) [AnalyticRealization.AnalyticManifold C 1]
-  [IsManifold 𝓘(ℝ, Coordinates 1) ∞ (space C)]
+variable (C : ComplexScheme) [ChartedSpace (Coordinates 1) (space C)]
 
-/-- Actual affine sheaf frames fix all smooth transition and Higgs matrices. -/
+/-- Actual affine sheaf frames fix all smooth transition and Higgs matrices.
+Only a complex charted-space structure on the points of `C` is used; the
+analytic-manifold structure `AnalyticRealization.AnalyticManifold C 1` of the
+analytic setting is the special case. -/
 structure AnalyticFrames (E : TwistedBundle C.left (canonicalLine C) 2) where
   bundle : SmoothComplexBundle 1 (space C) 2
   higgs : HolomorphicHiggsField bundle

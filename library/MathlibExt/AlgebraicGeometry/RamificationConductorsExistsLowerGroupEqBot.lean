@@ -17,8 +17,11 @@ import Mathlib.RingTheory.Localization.FractionRing
 /-!
 # Termination of the lower ramification filtration
 
-The lower ramification filtration of a finite Galois extension of
-nonarchimedean local fields is trivial at some natural-number index.
+The lower ramification filtration of a finite extension `L/K`, with `L` a
+nonarchimedean local field, is trivial at some natural-number index. No
+hypothesis on `K` beyond being a field, and no Galois or valuative-extension
+hypothesis, is needed. Serre's setting, a finite Galois extension of
+nonarchimedean local fields, is the special case.
 
 Authors: Jean-Pierre Serre.
 Source: Corps Locaux, Chapter IV, §1;
@@ -33,14 +36,15 @@ namespace WantedExt.AlgebraicGeometry.RamificationConductors
 
 open MathlibExt.NumberTheory.FiniteRamificationConductors
 
-/-- The lower ramification filtration of a finite Galois extension of
-nonarchimedean local fields terminates: some `G_N` is trivial. -/
+/-- The lower ramification filtration of a finite extension `L/K`, with `L` a
+nonarchimedean local field, terminates: some `G_N` is trivial. A finite Galois
+extension of nonarchimedean local fields (Serre, Corps Locaux IV §1) is the
+special case. -/
 public theorem exists_lowerGroup_eq_bot
-    (K : Type u) [Field K] [ValuativeRel K] [TopologicalSpace K]
-    [IsNonarchimedeanLocalField K]
+    (K : Type u) [Field K]
     (L : Type v) [Field L] [ValuativeRel L] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [Algebra K L] [ValuativeExtension K L]
-    [Module.Finite K L] [IsGalois K L] :
+    [IsNonarchimedeanLocalField L] [Algebra K L]
+    [Module.Finite K L] :
     ∃ N : ℕ, lowerGroup K L N = ⊥ := by
   classical
   let : IsNoetherianRing (integerRing L) := inferInstanceAs (IsNoetherianRing 𝒪[L])

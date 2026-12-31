@@ -22,6 +22,11 @@ representation scheme and its base-change action. The character is
 `f(g⋅M)=χθ(g)^m f(M)`. With this convention, King's numerical inequality
 is `θ(dim W) ≥ 0` for every subrepresentation when `θ(dim M)=0`.
 
+The coordinate ring, representation scheme, base-change action, determinant
+character and evaluation are stated over any commutative ring `k`; the field
+setting of King and Reineke is the special case. The semistability predicates
+are stated over a field, as in those sources.
+
 Sources: A. King, *Moduli of representations of finite-dimensional
 algebras*, Quart. J. Math. 45 (1994), §3; M. Reineke,
 https://arxiv.org/abs/0802.2147, §3, Theorem 3.8 and the displayed
@@ -53,7 +58,7 @@ structure FiniteQuiver where
 attribute [instance] FiniteQuiver.vertices FiniteQuiver.arrows
   FiniteQuiver.decVertices FiniteQuiver.decArrows
 
-variable (Q : FiniteQuiver) (d : Q.Vertex → ℕ) (k : Type u) [Field k]
+variable (Q : FiniteQuiver) (d : Q.Vertex → ℕ) (k : Type u)
 
 /-- The actual affine representation space of compatible arrow matrices. -/
 abbrev Representation := (a : Q.Arrow) → Matrix (Fin (d (Q.target a))) (Fin (d (Q.source a))) k
@@ -61,16 +66,24 @@ abbrev Representation := (a : Q.Arrow) → Matrix (Fin (d (Q.target a))) (Fin (d
 /-- Every matrix entry is an actual coordinate of the affine scheme. -/
 abbrev Coordinate := (a : Q.Arrow) × (Fin (d (Q.target a)) × Fin (d (Q.source a)))
 
-/-- The actual polynomial ring of matrix-entry coordinates. -/
+section CommRing
+
+variable [CommRing k]
+
+/-- The actual polynomial ring of matrix-entry coordinates, over any commutative
+ring `k` (a field is the special case). -/
 abbrev CoordinateRing := MvPolynomial (Coordinate Q d) k
 
-/-- The actual affine representation scheme. -/
+/-- The actual affine representation scheme, over any commutative ring `k` (a field
+is the special case). -/
 abbrev representationScheme : Scheme.{u} := Spec (CommRingCat.of (CoordinateRing Q d k))
 
-/-- Vertex base changes are the actual product of general linear groups. -/
+/-- Vertex base changes are the actual product of general linear groups, over any
+commutative ring `k` (a field is the special case). -/
 abbrev BaseChangeGroup := (v : Q.Vertex) → Matrix.GeneralLinearGroup (Fin (d v)) k
 
-/-- The normalized action sends an arrow to `g_target A g_source⁻¹`. -/
+/-- The normalized action sends an arrow to `g_target A g_source⁻¹`, over any
+commutative ring `k` (a field is the special case). -/
 def baseChange (g : BaseChangeGroup Q d k) (M : Representation Q d k) : Representation Q d k :=
   fun a ↦ (g (Q.target a)).val * M a * ((g (Q.source a))⁻¹).val
 
@@ -83,7 +96,8 @@ theorem baseChange_mul (g h : BaseChangeGroup Q d k) (M : Representation Q d k) 
   funext a
   simp [baseChange, Matrix.mul_assoc, mul_inv_rev]
 
-/-- The determinant character is an actual monoid homomorphism to units. -/
+/-- The determinant character is an actual monoid homomorphism to units, over any
+commutative ring `k` (a field is the special case). -/
 def determinantCharacter (θ : Q.Vertex → ℤ) : BaseChangeGroup Q d k →* kˣ where
   toFun g := ∏ v, (Matrix.GeneralLinearGroup.det (g v)) ^ (θ v)
   map_one' := by simp
@@ -92,9 +106,14 @@ def determinantCharacter (θ : Q.Vertex → ℤ) : BaseChangeGroup Q d k →* k�
     simp only [Pi.mul_apply, map_mul, mul_zpow]
     exact Finset.prod_mul_distrib
 
-/-- Evaluate a polynomial at the actual arrow matrix entries. -/
+/-- Evaluate a polynomial at the actual arrow matrix entries, over any commutative
+ring `k` (a field is the special case). -/
 def evaluate (M : Representation Q d k) (f : CoordinateRing Q d k) : k :=
   MvPolynomial.eval (fun x ↦ M x.1 x.2.1 x.2.2) f
+
+end CommRing
+
+variable [Field k]
 
 /-- Polynomial semi-invariance is a global law for every actual base
 change and every actual representation, not an assumption only on one orbit.
