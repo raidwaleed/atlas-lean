@@ -6,17 +6,10 @@ $$e^2=e\qquad\text{and}\qquad I=Re.$$
 
 The uniqueness concerns idempotent generators, not all generators of the principal ideal. The statement includes the zero ideal and the unit ideal; it does not require $R$ to be a domain.
 
-## Depends on
+## Informally uses
 
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../ideals-and-ideal-operations/ideal.md), for the principal ideal of multiples of one element.
 - [Finitely generated module](../../../modules/finitely-generated-module.md), applied to $I$ as an $R$-module.
-- [Idempotent element for a multiplication](../../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotent-element.md), for the idempotent generator $e$.
-
-## Proof depends on
-
 - [Cayley–Hamilton with coefficients in powers of an ideal](../../../modules/nakayama-and-finite-modules/ideal-controlled-annihilating-polynomial.md), the determinant argument underlying (10.3), applied to the identity map on $I$ with $I=I^2$.
-- [Idempotent generators of finitely generated ideals](../idempotent-generator.md), for existence of an idempotent generator, without the uniqueness assertion.
 
 ## Related results
 

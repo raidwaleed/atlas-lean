@@ -10,26 +10,16 @@ Let $I$ be any ideal in a commutative ring $R$ with identity. Regard $R/I$ as an
 
 Projective means that module maps out of $R/I$ lift across surjective $R$-linear maps. In the flatness test, tensoring with $R/I$ preserves injections. Finite generation in conditions 2 and 3 is a condition on the ideal, not on the cyclic quotient; it is not assumed at the outset.
 
-## Depends on
+## Informally uses
 
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../ideals-and-ideal-operations/ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../ideals-and-ideal-operations/quotient-ring.md)
-- [Quotient module](../../../../Algebra/modules/quotient-module.md), for the quotient considered as a module.
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
-- [Submodule](../../../../Algebra/modules/submodule.md), applied to complementary submodules of the regular module $R$.
 - [Ideal criterion for flatness of a module over a commutative ring](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md), for flatness of the quotient as an $R$-module.
-- [Projectivity via a section of the canonical free cover](../../../../Algebra/modules/finite-presentations-of-modules/projective-modules-and-the-canonical-free-cover.md), for projectivity of $R/I$ in condition 1.
 - [Idempotent element for a multiplication](../../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotent-element.md), for the idempotent $e$ in condition 4.
-
-## Proof depends on
-
 - [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md), for the sequence formed by $I$, $R$ and $R/I$.
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md), since $R$ is free on one generator as a module over itself.
 - [Elementwise criterion for pure ideals](../pure-iff-forall-exists-eq-mul.md), for the flat-quotient condition: each $x\in I$ satisfies $x=xy$ for some $y\in I$, hence belongs to $I^2$.
-- [The unique idempotent generating a finitely generated ideal equal to its square](unique-generator.md), using only existence of the idempotent generator.
 - [Product decompositions and idempotents](../../../ideals-and-constructions/products-of-rings-and-fields/ring-product-iff-nontrivial-idempotent.md), for the complementary factors in the nontrivial idempotent case; the endpoint ideals require no nontrivial factors.
-- [Projective semimodules are flat](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/projective-semimodules-are-flat.md), for the step from condition 1 to condition 2.
 
 ## Related results
 
