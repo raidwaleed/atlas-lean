@@ -25,10 +25,6 @@ for all positive integers $n$; consequently, the [limit superior and limit infer
 - [Greatest lower bounds under inclusion](greatest-lower-bounds-under-inclusion.md) — the inequalities $b_n\le b_{n+1}$.
 - [Convergence criterion for monotone real sequences](monotone-convergence.md)
 
-## Expansion
-
-- A common bound for $|a_n|$ and $|b_n|$ in terms of a uniform bound for $|x_k|$.
-
 ## Sources
 
 - Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3 (15 May 2026; PDF SHA-256 `9c204ae1f1ee1641fa604a6456c0d13db4390db44633ee2df9c9d97b5486b7a6`), §2.3, Proposition 2.3.2(i), pp. 73–74.

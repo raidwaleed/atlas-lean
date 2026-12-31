@@ -6,13 +6,6 @@ $$
 \lim_{k\to\infty} x_{n_k} = \limsup_{n\to\infty} x_n, \qquad \lim_{k\to\infty} x_{m_k} = \liminf_{n\to\infty} x_n.
 $$
 
-## Expansion
-
-Let $a_n=\sup\{x_j:j\ge n\}$ be the [supremum](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md) of the tail starting at $n$.
-
-- Existence of positive integer indices $1=n_1<n_2<\cdots$ such that $a_{n_{k-1}+1}-x_{n_k}<1/k$ for every $k\ge2$ (Lebl, 2026, §2.3, proof of Theorem 2.3.4, pp. 75–76).
-- For any such indices, the estimate $0\le a_{n_k}-x_{n_k}<1/k$ for every $k\ge2$ (Lebl, 2026, §2.3, proof of Theorem 2.3.4, p. 76).
-
 ## Depends on
 
 - [Real sequences](real-sequence.md)
@@ -29,6 +22,7 @@ Let $a_n=\sup\{x_j:j\ge n\}$ be the [supremum](../../../Order/ordered-sets/preor
 - [Existence of suprema in the real line](../../../SetTheory/number-systems/order-completeness-of-the-real-line/real-supremum-existence.md)
 - [Limits along subsequences](subsequence-convergence.md)
 - [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
+- [Approximation to a real supremum](../../../SetTheory/number-systems/order-completeness-of-the-real-line/approximation-to-supremum.md), for the choice of the indices $n_k$.
 
 ## Sources
 
