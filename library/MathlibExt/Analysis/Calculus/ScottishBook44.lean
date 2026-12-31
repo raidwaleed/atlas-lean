@@ -118,9 +118,16 @@ private lemma endpoint_on_axis {f : ℝ → ℝ → ℝ} (haxis : ∀ y, f 0 y =
 
 private lemma product_of_row {f : ℝ → ℝ → ℝ} (hf : DoublyRuledGraph f)
     (hbottom : ∀ x, f x 0 = 0) (haxis : ∀ y, f 0 y = 0)
-    {b k : ℝ} (hb : b ≠ 0) (hk : k ≠ 0) (htop : ∀ x, f x b = k * x) :
+    {b k : ℝ} (hb : b ≠ 0) (htop : ∀ x, f x b = k * x) :
     ∀ x y : ℝ, f x y = (k / b) * x * y := by
   intro x y
+  by_cases hk : k = 0
+  · -- the transversal through `(x, y)` itself has height `0` there
+    subst hk
+    obtain ⟨p, q, hp, h⟩ := transversal_endpoints hf hbottom htop x (y / b)
+    have hxy := h (y / b)
+    rw [hp, div_mul_cancel₀ _ hb] at hxy
+    simp [hxy]
   obtain ⟨p, q, hp, h⟩ := transversal_endpoints hf hbottom htop x 0
   obtain ⟨p', q', hq', h'⟩ := transversal_endpoints hf hbottom htop x 1
   simp only [zero_mul, add_zero] at hp
@@ -173,12 +180,8 @@ private lemma product_of_horizontal {f : ℝ → ℝ → ℝ} (hf : DoublyRuledG
     simpa [div_mul_cancel₀ _ hu] using hl.2 ((r - x) / u)
   have h₀ := hrow 0
   rw [haxis] at h₀
-  have hk : w / u ≠ 0 := by
-    apply div_ne_zero _ hu
-    rintro rfl
-    exact hxy (by simpa using h₀.symm)
   have hy : y ≠ 0 := by rintro rfl; exact hxy (hbottom x)
-  refine ⟨(w / u) / y, product_of_row hf hbottom haxis hy hk fun r ↦ ?_⟩
+  refine ⟨(w / u) / y, product_of_row hf hbottom haxis hy fun r ↦ ?_⟩
   rw [hrow]
   linear_combination -h₀
 

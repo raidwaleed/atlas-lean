@@ -30,18 +30,23 @@ open scoped NNReal
 namespace Real
 
 /-- **Extending a function with bounded second derivative and preserving a Lipschitz slope.**
-On a nonempty open real interval $(a,b)$, suppose $f$ is twice differentiable and
-$|f''(x)|\le K$. There is a $C^1$ function on the whole real line agreeing with $f$ on $(a,b)$
-whose derivative is $K$-Lipschitz.
+On an open real interval $(a,b)$, suppose $f$ is twice differentiable and $|f''(x)|\le K$. There
+is a $C^1$ function on the whole real line agreeing with $f$ on $(a,b)$ whose derivative is
+$K$-Lipschitz. If $b \le a$ the interval is empty and the zero function works.
 
 Source: Differentiable extension from $(0,1)$ to $[0,1)$ is posed as an exercise in Jiří Lebl,
 [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.3, Exercise 4.3.9(a),
 p. 175. The general interval and the global $C^1$ extension with the same bound on the
 Lipschitz constant of its derivative are derived here. -/
-theorem exists_contDiff_extension_lipschitz_deriv {a b : ℝ} (hab : a < b) {f : ℝ → ℝ}
+theorem exists_contDiff_extension_lipschitz_deriv {a b : ℝ} {f : ℝ → ℝ}
     (hf : DifferentiableOn ℝ f (Ioo a b)) (hd : DifferentiableOn ℝ (deriv f) (Ioo a b))
     {K : ℝ≥0} (hb : ∀ x ∈ Ioo a b, ‖deriv (deriv f) x‖₊ ≤ K) :
     ∃ g : ℝ → ℝ, EqOn g f (Ioo a b) ∧ ContDiff ℝ 1 g ∧ LipschitzWith K (deriv g) := by
+  rcases le_or_gt b a with hba | hab
+  · -- the interval is empty: extend by zero
+    refine ⟨fun _ ↦ 0, fun x hx ↦ absurd (hx.1.trans hx.2) (not_lt.2 hba), contDiff_const, ?_⟩
+    rw [deriv_const']
+    exact (LipschitzWith.const (α := ℝ) (0 : ℝ)).weaken (zero_le (a := K))
   obtain ⟨p, hp, heq⟩ := ((convex_Ioo a b).lipschitzOnWith_of_nnNorm_deriv_le
     (fun x hx => hd.differentiableAt (isOpen_Ioo.mem_nhds hx)) hb).extend_real
   obtain ⟨c, hac, hcb⟩ := exists_between hab
@@ -67,7 +72,7 @@ theorem exists_differentiable_extension_of_bounded_second_deriv {f : ℝ → ℝ
     (hb : ∃ K : ℝ≥0, ∀ x ∈ Ioo 0 1, ‖deriv (deriv f) x‖₊ ≤ K) :
     ∃ g : ℝ → ℝ, EqOn g f (Ioo 0 1) ∧ DifferentiableOn ℝ g (Ico 0 1) := by
   obtain ⟨K, hK⟩ := hb
-  obtain ⟨g, heq, hg, _⟩ := exists_contDiff_extension_lipschitz_deriv zero_lt_one hf hd hK
+  obtain ⟨g, heq, hg, _⟩ := exists_contDiff_extension_lipschitz_deriv hf hd hK
   exact ⟨g, heq, (hg.differentiable (by decide)).differentiableOn⟩
 
 private noncomputable def waveSlope (x : ℝ) : ℝ := x * sin (log x)

@@ -14,7 +14,7 @@ open scoped NNReal
 
 -- The slope bound may be zero: affine data still admit a global extension.
 example : ∃ g : ℝ → ℝ, EqOn g id (Ioo (-2) 3) ∧ ContDiff ℝ 1 g ∧ LipschitzWith 0 (deriv g) := by
-  apply exists_contDiff_extension_lipschitz_deriv (by norm_num) differentiableOn_id
+  apply exists_contDiff_extension_lipschitz_deriv differentiableOn_id
   · simp [differentiableOn_const]
   · simp
 
