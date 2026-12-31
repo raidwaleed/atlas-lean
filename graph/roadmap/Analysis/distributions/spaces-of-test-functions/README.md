@@ -13,3 +13,6 @@ Mathematics Subject Classification (MSC2020): 46F05.
 - [Mixed Partial](mixed-partial.md)
 - [Variable Order Ball](variable-order-ball.md)
 - [Of Is Test Function On](of-is-test-function-on.md)
+- [Continuity criterion for distributions by derivative bounds on compact sets](continuity-criterion-by-derivative-bounds-on-compact-sets.md)
+- [Sequential completeness of the space of distributions](sequential-completeness-of-the-space-of-distributions.md)
+- [Local representation of a distribution by a derivative of a continuous function](local-representation-by-a-derivative-of-a-continuous-function.md)

@@ -14,15 +14,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page; the hypotheses and the exact statements are on the pages:
 
-1. Continuity criterion for distributions by a finite derivative bound on each compact support set
-2. Sequential completeness of the space of distributions
-3. Distributions are locally finite-order derivatives of continuous functions
-4. Bounded sets in the test function space have common compact support and uniformly bounded derivatives of every order
-5. Structure of tempered distributions as derivatives of functions of polynomial growth
-6. Beurling and Roumieu ultradistributions with nonquasianalytic weights
-7. Nontriviality of the Gelfand–Shilov spaces
+- [Continuity criterion for distributions by derivative bounds on compact sets](continuity-criterion-by-derivative-bounds-on-compact-sets.md)
+- [Sequential completeness of the space of distributions](sequential-completeness-of-the-space-of-distributions.md)
+- [Local representation of a distribution by a derivative of a continuous function](local-representation-by-a-derivative-of-a-continuous-function.md)
+- [Convergence of test functions](convergence-of-test-functions.md), whose paragraph on completeness covers the bounded sets of test functions
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Structure of tempered distributions as derivatives of functions of polynomial growth; [Regular tempered distributions of polynomially weighted integrable functions](../tempered-distributions/definitions-and-examples/regular-tempered-distribution.md) is about tempered distributions given by integration against a function
+2. Beurling and Roumieu ultradistributions with nonquasianalytic weights
+3. Nontriviality of the Gelfand–Shilov spaces
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
