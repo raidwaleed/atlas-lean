@@ -27,6 +27,14 @@ The inverse square root is taken only on the support of the average state. For s
 positive label priors, pull a highest eigenvector back through that inverse root. The relative
 scale of each effect does not change its posterior, so one common positive scale leaves a
 positive inconclusive effect.
+
+The theorem `maximum_confidence` assumes strictly positive priors. One measurement attains every
+bound for priors that may be zero, too (derived here, outside the theorem): before the common
+rescaling, take the identity as the effect of each label with prior zero. The outcome that
+declares such a label then has positive probability, although its posterior and its spectral bound
+are both zero. An arbitrary highest eigenvector is not enough here: the whitened signal is zero,
+so the vector may lie in the kernel of the average state, and its effect would then have
+probability zero.
 -/
 
 noncomputable section
