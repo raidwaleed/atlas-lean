@@ -100,7 +100,7 @@ K. Chapman, P. Reiter and C. Shonkwiler, *Open and closed random walks with fixe
 $\mathbb R^d$*, author version dated 4 June 2018, *Journal of Physics A* **51** (2018), 434002,
 §4.4, proof of Proposition 15, p. 15, the justification for averaging over the diagonal sign
 matrices (not read; unverified). -/
-theorem sign_averaging_outer_product_mean (d : ℕ) (_hd : 2 ≤ d) (i j : Fin d) :
+theorem sign_averaging_outer_product_mean (d : ℕ) (i j : Fin d) :
     ∫ x, ((((2 : ℝ) ^ d)⁻¹ • ∑ D ∈ Finset.univ.image
         (fun ε : Fin d → ℤˣ => Matrix.diagonal fun k => ((ε k : ℤ) : ℝ)),
           Matrix.vecMulVec (D *ᵥ ⇑x) (D *ᵥ ⇑x)) i j)

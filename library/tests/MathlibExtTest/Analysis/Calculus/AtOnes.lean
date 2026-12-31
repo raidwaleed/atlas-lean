@@ -22,15 +22,7 @@ example (x : Entries 2 2 → ℝ)
     (hx : x ∈ tangent {X (0, 0) * X (1, 1) - X (0, 1)}) :
     x (0, 0) + x (1, 1) - x (0, 1) = 0 := by
   let p : MvPolynomial (Entries 2 2) ℝ := X (0, 0) * X (1, 1) - X (0, 1)
-  have hp : 1 ≤ p.totalDegree := by
-    apply Nat.one_le_iff_ne_zero.mpr
-    intro h
-    have hc := totalDegree_eq_zero_iff_eq_C.mp h
-    have he := congrArg (eval 1) hc
-    have he' := congrArg (eval (Pi.single (0, 1) 1)) hc
-    simp [p] at he
-    simp [p, ← he] at he'
-  obtain ⟨hle, _, hex⟩ := result {p} (by simpa using hp) (by simp [locus, p])
+  obtain ⟨hle, _, hex⟩ := result {p}
   rw [← hex]
   simpa [p, Submodule.mem_iInf, LinearMap.mem_ker] using hle hx
 

@@ -29,13 +29,13 @@ that the graph $G - e$, obtained from $G$ by deleting $e$ and keeping every vert
 connected. Let $T$ be a spanning tree of $G$: a subgraph of $G$ that contains every vertex of $G$
 and is a tree. Then $e$ is an edge of $T$.
 
-The proof uses neither the finiteness of $V$ nor the hypothesis that $e$ is an edge of $G$, which
-follows from the other two hypotheses; both are kept from the statement of the graph page.
+That $e$ is an edge of $G$ follows automatically from $G$ being connected while $G \setminus \{e\}$
+is not; finiteness of $V$ is also unused.
 
 Source: derived here; the graph page records the statement from J. Erickson, *Algorithms*, 1st
 paperback edition (2019), Chapter 6, Exercise 5(b), p. 246 (not read; unverified). -/
 theorem mem_edgeSet_of_isSpanningTree_of_not_connected_deleteEdges {V : Type*} [_finite : Finite V]
-    {G : SimpleGraph V} (hG : G.Connected) {e : Sym2 V} (_he : e ∈ G.edgeSet)
+    {G : SimpleGraph V} (hG : G.Connected) {e : Sym2 V}
     (hbridge : ¬ (G.deleteEdges {e}).Connected) (T : G.Subgraph) (hT : IsSpanningTree T) :
     e ∈ T.edgeSet := by
   by_contra heT

@@ -98,8 +98,7 @@ https://doi.org/10.48550/arXiv.1804.11249 (not read; unverified).
 
 Source: [The Mathlib Community, *Mathlib* (MvPolynomial.as_sum, MvPolynomial.pderiv_monomial
 and MvPolynomial.eval_monomial)][mathlib-v4-36-0]. -/
-theorem result {n m : ℕ} (P : Set (MvPolynomial (Entries n m) ℝ))
-    (_hp : ∀ p ∈ P, 1 ≤ p.totalDegree) (_hj : (1 : Entries n m → ℝ) ∈ locus P) :
+theorem result {n m : ℕ} (P : Set (MvPolynomial (Entries n m) ℝ)) :
     (tangent P ≤ ⨅ p ∈ P, LinearMap.ker (lin p)) ∧
     (∀ x ∈ tangent P, ∀ p ∈ P, (∑ k ∈ p.support, p.coeff k * ∑ i, (k i : ℝ) * x i) = 0) ∧
     ∀ (a b c : Entries n m) (x : Entries n m → ℝ), lin (X a * X b - X c) x = x a + x b - x c := by

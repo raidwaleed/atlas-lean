@@ -135,8 +135,7 @@ in the composition and fractional-linear identities.
 Source: [C. Fuchs and U. Zannier, *Composite rational functions expressible with few terms*
 (notation, pp. 176–177, and §3, conditions (H1) and (H2),
 p. 186)][fuchs2012composite] (not read; unverified). -/
-theorem rules [IsAlgClosed K] [CharZero K] (h : LaurentPolynomial K)
-    (_hn : ¬ ∃ k, embed h = C k) :
+theorem rules [IsAlgClosed K] [CharZero K] (h : LaurentPolynomial K) :
     let f := embed h
     let split := fun p q : RatFunc K =>
       1 < max p.num.natDegree p.denom.natDegree ∧ 1 < max q.num.natDegree q.denom.natDegree ∧

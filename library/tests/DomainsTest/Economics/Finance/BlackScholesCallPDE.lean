@@ -23,7 +23,7 @@ namespace PremiumTest
 -- The right derivative in calendar time has the opposite sign to that in remaining time.
 example : derivWithin (fun u ↦ C 1 (1 / 2) 1 1 u 1) (Ici 0) 0 =
     -gaussianPDFReal 0 1 1 / 2 - exp (-(1 / 2)) / 4 := by
-  have h := (pde 1 (1 / 2) 1 1 zero_lt_one (by norm_num) zero_lt_one zero_lt_one).2.2.2.2
+  have h := (pde 1 (1 / 2) 1 1 zero_lt_one zero_lt_one).2.2.2.2
   have right := (h 0 ⟨le_rfl, zero_lt_one⟩ 1 zero_lt_one).1
   rw [right.derivWithin (uniqueDiffWithinAt_Ici 0)]
   norm_num [theta, C, delta, gamma, blackScholesCall, blackScholesDelta, d2, d1,
@@ -39,7 +39,7 @@ example {s : ℝ} (hs : 0 < s) : 0 < deriv (deriv (C 1 0 1 2 1)) s := by
 -- Both the first and second spot terms contribute at the interior point (1, 2).
 example : deriv (fun u ↦ C 1 1 1 2 u 2) 1 + 2 * deriv (C 1 1 1 2 1) 2 +
     2 * deriv (deriv (C 1 1 1 2 1)) 2 = C 1 1 1 2 1 2 := by
-  have h := (pde 1 1 1 2 zero_lt_one zero_lt_one zero_lt_one (by norm_num)).2.2.2.2
+  have h := (pde 1 1 1 2 zero_lt_one zero_lt_one).2.2.2.2
   have eq := (h 1 (by norm_num) 2 (by norm_num)).2.2.2
   norm_num at eq
   exact eq

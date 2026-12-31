@@ -61,7 +61,7 @@ public theorem twoPathComparison (y : Bool → ℝ) (hy : y ∈ pricedFeasible 1
     cases i <;> simp [delay, n]
   dsimp only
   rw [← hL]
-  apply strictSerialSurplus_half equilibrium (by norm_num) _ _ _ _ hy
+  apply strictSerialSurplus_half equilibrium (by norm_num) _ _ _ hy
   · intro i j
     cases i
     · exact convexOn_const _ (convex_Ici _)
@@ -75,10 +75,6 @@ public theorem twoPathComparison (y : Bool → ℝ) (hy : y ∈ pricedFeasible 1
     · exact div_le_div_of_nonneg_right huv (by norm_num)
   · intro i j
     cases i <;> norm_num [delay]
-  · intro i j
-    cases i
-    · exact (differentiable_const _).differentiableOn
-    · exact (differentiable_id.div_const _).differentiableOn
 
 example : IsSerialEquilibrium (n := fun _ : Bool => 1) (fun _ _ _ => 0) 1 1
     (fun _ _ => 1) (fun _ => 0) := weakSerialSurplus_zero.1
@@ -129,8 +125,7 @@ public theorem absDelayComparison (y : Unit → ℝ) (hy : y ∈ pricedFeasible 
     nlinarith [mul_le_mul_of_nonneg_left hbound hq, sq_pos_of_ne_zero (sub_ne_zero.mpr hne)]
   refine ⟨not_differentiableAt_abs_zero, ?_⟩
   rw [← hL]
-  apply strictSerialSurplus_half he (by norm_num) _ (fun _ _ => hm) (fun _ _ => abs_zero) _ hy
-  · exact fun _ _ => (convexOn_id (convex_Ici _)).congr fun _ ht => (abs_of_nonneg ht).symm
-  · exact fun _ _ => differentiable_id.differentiableOn.congr fun _ ht => abs_of_nonneg ht
+  apply strictSerialSurplus_half he (by norm_num) _ (fun _ _ => hm) (fun _ _ => abs_zero) hy
+  exact fun _ _ => (convexOn_id (convex_Ici _)).congr fun _ ht => (abs_of_nonneg ht).symm
 
 end MathlibExtTest.GameTheory.ParallelSerialPricing
