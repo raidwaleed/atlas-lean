@@ -172,9 +172,6 @@ private noncomputable def r7 {R : Type*} [CommRing R] (x y : R) : R[X] :=
         51018336 * x * y ^ 3 +
       y ^ 6)
 
-private lemma coeff7 {R : Type*} [CommRing R] (x y : R) : (r7 x y).coeff 0 = lead7 x y :=
-  by unfold r7 lead7; exact coeff_C_zero
-
 private noncomputable def q0 {R : Type*} [CommRing R] (_x _y : R) : R[X] :=
   C (1) * X ^ 3 + C (3) * X ^ 2 + C (11) * X ^ 1 + C (39)
 
