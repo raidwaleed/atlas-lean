@@ -497,14 +497,28 @@ def levelToConstructedAdjunction (level : ModelCategory C) :
   ExplicitModelIdentity.identityAdjunction level
     (modelCategory I K W hW hRight hAcyclic givenI givenK)
 
-/-- Actual cofibration equality and weak inclusion prove the level-to-constructed Quillen pair. -/
+/-- If every level cofibration lies in the I-left class and every level trivial cofibration
+lies in `W`, the level-to-constructed identity is a Quillen pair. Both inclusions are also
+necessary. Equal cofibration classes together with an inclusion of all level weak
+equivalences in `W`, as in `ExplicitModelIdentity.identityAdjunction_isQuillen`, are a
+special case. -/
 theorem levelToConstructedAdjunction_isQuillen (level : ModelCategory C)
-    (hCof : level.categoryWithCofibrations.cofibrations = I.rlp.llp)
-    (hWeak : level.categoryWithWeakEquivalences.weakEquivalences ≤ W) :
+    (hCof : level.categoryWithCofibrations.cofibrations ≤ I.rlp.llp)
+    (hWeak : level.categoryWithCofibrations.cofibrations ⊓
+      level.categoryWithWeakEquivalences.weakEquivalences ≤ W) :
     (levelToConstructedAdjunction I K W hW hRight hAcyclic
-      givenI givenK level).IsQuillenAdjunction :=
-  ExplicitModelIdentity.identityAdjunction_isQuillen level
-    (modelCategory I K W hW hRight hAcyclic givenI givenK) hCof hWeak
+      givenI givenK level).IsQuillenAdjunction where
+  preservesCofibrations := by
+    intro X Y f hf
+    change level.categoryWithCofibrations.cofibrations f.hom at hf
+    change I.rlp.llp f.hom
+    exact hCof _ hf
+  preservesTrivialCofibrations := by
+    intro X Y f hf
+    change level.categoryWithCofibrations.cofibrations f.hom ∧
+      level.categoryWithWeakEquivalences.weakEquivalences f.hom at hf
+    change I.rlp.llp f.hom ∧ W f.hom
+    exact ⟨hCof _ hf.1, hWeak _ hf⟩
 
 end Model
 
