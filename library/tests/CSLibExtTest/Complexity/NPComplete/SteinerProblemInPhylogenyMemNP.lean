@@ -24,10 +24,7 @@ private def opposite (k : ℕ) : SteinerProblemInPhylogenyInstance :=
 -- The intermediate vertex is not a species. The records need not be in depth order.
 private def bridge : Certificate := ([false, false], [(2, [true, true]), (1, [true, false])])
 
-example : verify (bitEncode (opposite 2), bitEncode bridge) = true := by
-  simp only [verify, bitDecode_bitEncode, Option.isSome_some, Bool.true_and]
-  rw [checkRaw_eq (bitDecode_bitEncode (opposite 2)) (bitDecode_bitEncode bridge)]
-  decide
+example : check (opposite 2) bridge = true := by decide
 
 example : steinerProblemInPhylogenyDec (bitEncode (opposite 2)) = true := by
   simp only [steinerProblemInPhylogenyDec, bitDecode_bitEncode, decide_eq_true_eq]
@@ -49,13 +46,9 @@ example : check (0, [[], []], 0) ([], []) = true := by decide
 example : check (0, [], 0) ([], []) = false := by decide
 example : check (opposite (2 ^ 80)) bridge = true := by decide
 
-example (w : List Bool) : verify ([true], w) = false := by
-  have hx : bitDecode (α := SteinerProblemInPhylogenyInstance) [true] = none := rfl
-  simp [verify, hx]
-
-example (x : List Bool) : verify (x, [true]) = false := by
-  have hw : bitDecode (α := Certificate) [true] = none := rfl
-  simp [verify, hw]
+-- A truncated frame cannot encode an instance or a certificate.
+example : steinerProblemInPhylogenyDec [true] = false := rfl
+example : (bitDecode (α := Certificate) [true]).isSome = false := rfl
 
 example : steinerProblemInPhylogenyDec ∈ Cslib.Complexity.NP :=
   steinerProblemInPhylogeny_mem_NP

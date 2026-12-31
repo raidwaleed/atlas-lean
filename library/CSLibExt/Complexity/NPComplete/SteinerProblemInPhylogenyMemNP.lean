@@ -10,37 +10,36 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SteinerProblemInPhylogenyDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import Batteries.Data.List.Lemmas
-import Mathlib.Tactic.Linarith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ZipXor
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+import Mathlib.Tactic.Linarith
 
 /-!
 # STEINER PROBLEM IN PHYLOGENY belongs to NP
 
-A certificate lists a root and one record (depth, sequence) per other vertex. Edges are
-implicit: each record must have a neighbour at the root or at a smaller depth. Choosing such
-parents gives paths to the root. Even with repeated labels, the induced graph on the distinct
-vertices is connected, so it has a spanning tree with at most one edge per record.
+The verifier checks a decoded instance against a root sequence and a list of (depth, sequence)
+records. If the check passes, the species list is nonempty, all sequences have the prescribed
+length, every species occurs, and the record count is within budget. Each record has a neighbour
+at the root or at a smaller depth. Following these neighbours connects every label to the root,
+so the graph induced by the distinct labels has a spanning tree with no more edges than records.
 
-The budget is binary. To bound the certificate independently of its value, connect the species
-to one of them by walks flipping one bit at a time. Use this connected set when the budget
-allows it, and the vertices of a feasible tree otherwise. In either case the number of records
-is at most the total length of the input sequences.
+For a well-formed, feasible instance, `complete` constructs a witness with both record count and
+depths at most the total length of the input sequences. If the budget covers the total length of
+all sequences after the first, connect each of them to the first by single-bit flips. Otherwise,
+use the vertices of a feasible tree. The encoded length of the resulting witness is at most
+`10 * (n + 1) ^ 2`, where `n` is the length of the canonical instance encoding.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.SteinerProblemInPhylogeny
 
-open SimpleGraph MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open SimpleGraph MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
 
 private abbrev Bits := List Bool
 private abbrev Entry := ℕ × Bits
@@ -294,218 +293,65 @@ private theorem complete {m K : ℕ} {ss : List Bits} (hw : WellFormed (m, ss, K
 
 /-! ### Certificate size -/
 
-private theorem input_bound {x : Bits} {m K : ℕ} {ss : List Bits}
-    (hx : bitDecode x = some (m, ss, K)) (hw : WellFormed (m, ss, K)) :
-    m ≤ x.length ∧ ss.length * m ≤ x.length := by
-  obtain ⟨a, b, rfl, _, hb⟩ := decoded_pair_parts hx
-  obtain ⟨c, d, rfl, hc, _⟩ := decoded_pair_parts hb
-  have hsum := sum_le_of_decode (α := Bits) List.length (fun _ _ => decoded_list_length_le) hc
-  have he : ss.map List.length = ss.map (fun _ => m) := List.map_congr_left hw.2
-  rw [he, List.map_const', List.sum_replicate_nat] at hsum
-  have hm : m ≤ ss.length * m := Nat.le_mul_of_pos_left _ (List.length_pos_of_ne_nil hw.1)
-  simp only [List.length_append, length_delimit]
-  omega
-
-private theorem rows_length {n : ℕ} (l : List Entry)
-    (h : ∀ e ∈ l, e.1 ≤ n ∧ e.2.length ≤ n) :
-    (bitEncode l).length ≤ l.length * (10 * n + 3) := by
-  induction l with
-  | nil => exact Nat.zero_le _
-  | cons e l ih =>
-    obtain ⟨⟨hd, hl⟩, ht⟩ := List.forall_mem_cons.mp h
-    have hs : e.1.size ≤ n := Nat.size_le.mpr (hd.trans_lt Nat.lt_two_pow_self)
-    have := ih ht
-    change (delimit (delimit (bitEncode e.1) ++ bitEncode e.2) ++ bitEncode l).length ≤ _
-    rw [List.length_cons, Nat.succ_mul]
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      length_bitEncode_bits]
-    omega
-
-private theorem short_certificate {x : Bits} {m K : ℕ} {ss : List Bits}
-    (hx : bitDecode x = some (m, ss, K)) (hw : WellFormed (m, ss, K))
+private theorem short_certificate {m K : ℕ} {ss : List Bits} (hw : WellFormed (m, ss, K))
     (hf : SteinerProblemInPhylogenyFeasible (m, ss, K)) :
     ∃ c : Certificate, check (m, ss, K) c = true ∧
-      (bitEncode c).length ≤ 10 * (x.length + 1) ^ 2 := by
+      (bitEncode c).length ≤ 10 * ((bitEncode (m, ss, K)).length + 1) ^ 2 := by
   obtain ⟨⟨r, l⟩, hc, hl, hd⟩ := complete hw hf
-  obtain ⟨hm, hn⟩ := input_bound hx hw
   obtain ⟨_, hr, he, _⟩ := check_iff.mp hc
-  have hb := (rows_length l (n := x.length) (fun e h =>
-    ⟨(hd e h).trans hn, (he e h).le.trans hm⟩)).trans (Nat.mul_le_mul_right _ (hl.trans hn))
+  let n := (bitEncode (m, ss, K)).length
+  have hn : ss.length * m ≤ n := by
+    have hsum := sum_le_of_decode List.length (fun _ _ => decoded_list_length_le)
+      (bitDecode_bitEncode ss)
+    have hmap : ss.map List.length = ss.map (fun _ => m) := List.map_congr_left hw.2
+    rw [hmap, List.map_const', List.sum_replicate_nat] at hsum
+    simp only [n, length_bitEncode_prod]
+    omega
+  have hm := (Nat.le_mul_of_pos_left m (List.length_pos_of_ne_nil hw.1)).trans hn
+  have hrows := length_bitEncode_list_le (l := l) (m := 5 * n + 1) fun e h => by
+    rw [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode, length_bitEncode_bits, he e h]
+    have := (size_le_self e.1).trans ((hd e h).trans hn)
+    omega
+  have hb := hrows.trans (Nat.mul_le_mul_right _ (hl.trans hn))
   refine ⟨(r, l), hc, ?_⟩
-  change (delimit (bitEncode r) ++ bitEncode l).length ≤ _
-  rw [List.length_append, length_delimit, length_bitEncode_bits, hr]
-  nlinarith
-
-/-! ### Reading the frames of an arbitrary input and certificate -/
-
-private def diffRaw (x y : Bits) := mismatches (unframeBits x) (unframeBits y)
-
-private def presentRaw (w s : Bits) : Bool :=
-  decide ((diffRaw s (firstFrame w)).length = 0) ||
-    anyF (fun a e => decide ((diffRaw a (afterFrame e)).length = 0)) s (afterFrame w)
-
-private def parentRaw (w e : Bits) : Bool :=
-  decide ((diffRaw (afterFrame e) (firstFrame w)).length = 1) ||
-    anyF (fun a p => decide (decodeNat (firstFrame p) < decodeNat (firstFrame a)) &&
-      decide ((diffRaw (afterFrame a) (afterFrame p)).length = 1)) e (afterFrame w)
-
-private def checkRaw (x w : Bits) : Bool :=
-  let ss := firstFrame (afterFrame x)
-  let m := firstFrame x
-  let k := afterFrame (afterFrame x)
-  frameLt [] ss && allF frameCountEq m ss && frameCountEq m (firstFrame w) &&
-    allF (fun d e => frameCountEq d (afterFrame e)) m (afterFrame w) &&
-    !frameLt k (afterFrame w) && allF presentRaw w ss && allF parentRaw w (afterFrame w)
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := SteinerProblemInPhylogenyInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-private theorem unframe_decode {x s : Bits} (h : bitDecode x = some s) : unframeBits x = s := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some s at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  rw [blocks_decode_sound hb, ← unframeBits_encode s]
-  congr 1
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  clear h hb hm
-  induction hf with
-  | nil => rfl
-  | cons ha _ ih =>
-    rw [bool_eq_of_decode ha, List.map_cons, List.flatten_cons, ih]
-    rfl
-
-private theorem nat_decode {x : Bits} {n : ℕ} (h : bitDecode x = some n) : decodeNat x = n :=
-  Option.some.inj h
-
-private theorem checkRaw_eq {x w : Bits} {m K : ℕ} {ss : List Bits} {r : Bits} {l : List Entry}
-    (hx : bitDecode x = some (m, ss, K)) (hw : bitDecode w = some (r, l)) :
-    checkRaw x w = check (m, ss, K) (r, l) := by
-  obtain ⟨hm, hsk⟩ := decode_pair_fields hx
-  obtain ⟨hs, hk⟩ := decode_pair_fields hsk
-  obtain ⟨hr, hl⟩ := decode_pair_fields hw
-  have hpos : frameLt [] (firstFrame (afterFrame x)) = !ss.isEmpty := by
-    rw [frameLt_decode hs]
-    change decide (0 < ss.length) = _
-    cases ss <;> simp
-  have hss : allF frameCountEq (firstFrame x) (firstFrame (afterFrame x)) =
-      ss.all (fun s => decide (s.length = m)) := allF_decode hs fun b s hb => by
-    rw [frameCountEq_decode hb, nat_decode hm]
-  have hrows : allF (fun d e => frameCountEq d (afterFrame e)) (firstFrame x) (afterFrame w) =
-      l.all (fun e => decide (e.2.length = m)) := allF_decode hl fun b e hb => by
-    rw [frameCountEq_decode (decode_pair_fields hb).2, nat_decode hm]
-  have hspecies : allF presentRaw w (firstFrame (afterFrame x)) = ss.all (present (r, l)) := by
-    refine allF_decode hs fun b s hb => ?_
-    unfold presentRaw present
-    simp only [diffRaw, unframe_decode hb, unframe_decode hr]
-    congr 1
-    exact anyF_decode hl fun y e hy => by
-      simp only [unframe_decode hb, unframe_decode (decode_pair_fields hy).2]
-  have hparents : allF parentRaw w (afterFrame w) = l.all (parent (r, l)) := by
-    refine allF_decode hl fun b e hb => ?_
-    obtain ⟨hd, he⟩ := decode_pair_fields hb
-    unfold parentRaw parent
-    simp only [diffRaw, unframe_decode he, unframe_decode hr]
-    congr 1
-    refine anyF_decode hl fun y p hy => ?_
-    obtain ⟨hd', hp⟩ := decode_pair_fields hy
-    simp only [nat_decode hd', nat_decode hd, unframe_decode he, unframe_decode hp]
-  simp only [checkRaw, check, hpos, hss, frameCountEq_decode hr, nat_decode hm, hrows,
-    frameLt_decode hl, nat_decode hk, hspecies, hparents]
+  change (bitEncode (r, l)).length ≤ 10 * (n + 1) ^ 2
+  rw [length_bitEncode_prod, length_bitEncode_bits, hr]
+  nlinarith only [hb, hm]
 
 /-! ### Polynomial running time -/
 
-private theorem polyDiff {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun x => diffRaw (a x) (b x) := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  let step (_ : Unit) (z : Bool) : Unit × Bits := ((), if z then [true] else [])
-  have hf : (fun x : Bits => x.filter id) = scan step (fun _ => []) () := by
-    funext x
-    induction x with
-    | nil => rfl
-    | cons z xs ih => cases z <;> simp [scan, step, ih]
-  have hp : IsPolyTime fun x : Bits => x.filter id := hf ▸ polyScan step (fun _ => []) ()
-  exact ((polyPair (ha.comp hu) (hb.comp hu)).comp ZipXor.isPolyTime_zipWith_xor).comp hp
+@[local fun_prop]
+private theorem polyMismatches {α : Type} [enc : BitstringEncoding α] {a b : α → Bits}
+    (ha : PolyRaw a) (hb : PolyRaw b) : PolyRaw (fun x => mismatches (a x) (b x)) :=
+  PolyRaw.filter_comp (p := fun _ => id)
+    (PolyRaw.comp (PolyRaw.pair ha hb) (PolyRaw.of_bitsPair ZipXor.isPolyTime_zipWith_xor))
+    PolyRaw.snd
 
-private theorem polyZero {f : Bits → Bits} (hf : IsPolyTime f) :
-    IsPolyTime fun s => decide ((f s).length = 0) := by
-  convert hf.comp polyIsEmpty using 2 with s
-  simp only [Function.comp_apply]
-  cases f s <;> rfl
-
-private theorem polyOne {f : Bits → Bits} (hf : IsPolyTime f) :
-    IsPolyTime fun s => decide ((f s).length = 1) := by
-  convert combine Bool.and (polyNotB (hf.comp polyIsEmpty))
-    ((hf.comp polyTail).comp polyIsEmpty) using 2 with s
-  simp only [Function.comp_apply]
-  match f s with
-  | [] => rfl
-  | [_] => rfl
-  | _ :: _ :: _ => simp
-
-private theorem polyCheck {x w : Bits → Bits} (hx : IsPolyTime x) (hw : IsPolyTime w) :
-    IsPolyTime fun s => checkRaw (x s) (w s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have hspecies : IsPolyTime fun s => presentRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyZero (polyDiff A (F.comp F)))
-      (polyAnyF (P := fun a e => decide ((diffRaw a (afterFrame e)).length = 0))
-        (polyZero (polyDiff F (A.comp A))) A (F.comp A))
-  have hparents : IsPolyTime fun s => parentRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyOne (polyDiff (A.comp A) (F.comp F)))
-      (polyAnyF (P := fun e p => decide (decodeNat (firstFrame p) < decodeNat (firstFrame e)) &&
-        decide ((diffRaw (afterFrame e) (afterFrame p)).length = 1))
-        (combine Bool.and (polyNatLt (A.comp F) (F.comp F))
-          (polyOne (polyDiff (F.comp A) (A.comp A)))) A (F.comp A))
-  have hm := hx.comp F
-  have hs := (hx.comp A).comp F
-  have hl := hw.comp A
-  have hpos := polyFrameLt (Complexity.KeyTheorems.PHCollapse.polyConst []) hs
-  have hss := polyAllF (P := frameCountEq) (polyFrameCountEq F A) hm hs
-  have hrows := polyAllF (P := fun d e => frameCountEq d (afterFrame e))
-    (polyFrameCountEq F (A.comp A)) hm hl
-  have hbudget := polyNotB (polyFrameLt ((hx.comp A).comp A) hl)
-  have hsize := combine Bool.and (combine Bool.and (combine Bool.and hpos hss)
-    (polyFrameCountEq hm (hw.comp F))) hrows
-  exact combine Bool.and (combine Bool.and (combine Bool.and hsize hbudget)
-    (polyAllF hspecies hw hs)) (polyAllF hparents hw hl)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hb := polyDecodable_list polyDecodable_bool
-  have hi := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod (polyDecodable_list hb) polyDecodable_nat)
-  have hc := polyDecodable_prod hb (polyDecodable_list (polyDecodable_prod polyDecodable_nat hb))
-  have h := combine Bool.and (combine Bool.and (hi _ hx) (hc _ hw)) (polyCheck hx hw)
-  refine Complexity.KeyTheorems.PHCollapse.polyFromRaw h ?_
-  rintro ⟨x, w⟩
-  rw [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
+private theorem polyCheck :
+    PolyRaw (fun z : SteinerProblemInPhylogenyInstance × Certificate => check z.1 z.2) := by
+  unfold check present parent
+  fun_prop
 
 /-- **STEINER PROBLEM IN PHYLOGENY belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem steinerProblemInPhylogeny_mem_NP :
     steinerProblemInPhylogenyDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 10 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := SteinerProblemInPhylogenyInstance) x with
-  | none => simp [steinerProblemInPhylogenyDec, hx, verify]
-  | some i =>
-    obtain ⟨m, ss, K⟩ := i
-    simp only [steinerProblemInPhylogenyDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨⟨r, l⟩, hc, hlen⟩ := short_certificate hx hw hf
-      refine ⟨bitEncode (r, l), by simpa using hlen, ?_⟩
-      simp [verify, hx, bitDecode_bitEncode, checkRaw_eq hx (bitDecode_bitEncode (r, l)), hc]
-    · rintro ⟨w, _, h⟩
-      cases hd : bitDecode (α := Certificate) w with
-      | none => simp [verify, hd] at h
-      | some c =>
-        obtain ⟨r, l⟩ := c
-        apply sound (r := r) (l := l)
-        simpa [verify, hx, hd, checkRaw_eq hx hd] using h
+  have hb := polyCanonical_list polyCanonical_bool
+  have hb' := polyDecodable_list polyDecodable_bool
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ SteinerProblemInPhylogenyFeasible i)
+    (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_prod (polyCanonical_list hb) polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_prod (polyDecodable_list hb') polyDecodable_nat))
+    (polyCanonical_prod hb (polyCanonical_list (polyCanonical_prod polyCanonical_nat hb)))
+    (polyDecodable_prod hb' (polyDecodable_list (polyDecodable_prod polyDecodable_nat hb')))
+    ?_ polyCheck ?_ (Polynomial.C 10 * (Polynomial.X + 1) ^ 2) ?_
+  · intro x
+    cases hx : bitDecode (α := SteinerProblemInPhylogenyInstance) x <;>
+      simp [steinerProblemInPhylogenyDec, hx]
+  · rintro ⟨m, ss, K⟩ ⟨r, l⟩ h
+    exact sound h
+  · rintro ⟨m, ss, K⟩ ⟨hw, hf⟩
+    simpa using short_certificate hw hf
 
 end MetaMathlibExt.Complexity.NPComplete.SteinerProblemInPhylogeny
