@@ -18,6 +18,10 @@ namespace ParallelTape
 open List (headI)
 
 /-- **A legal tick optionally advances each zero with a strictly shallower predecessor.**
+The depth before a zero is the number of preceding ones. List zeros from right to left, so
+that each entry is followed by the depth of the previous zero on the tape. A missing
+predecessor at the start of the tape has depth zero, the value of `List.headI` on the empty
+list. These depths are nonincreasing in the stored order, since moving left only removes ones.
 An eligible zero has a one immediately on its left. Different eligible pairs are
 disjoint, so every subset of the eligible exchanges is simultaneous. Testing uses
 old rather than updated predecessor depths.
@@ -25,7 +29,7 @@ old rather than updated predecessor depths.
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.2, addressed tape cells and local moves, p. 3,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture gives
-local tape steps. The exchange relation is local. Defined here. -/
+local tape steps. The depth list and the exchange relation are local. Defined here. -/
 inductive Tick : List Nat → List Nat → Prop
   | nil : Tick [] []
   | cons {a b s t} : Tick s t → (b=a ∨ (headI s<a ∧ b=a-1)) → Tick (a::s) (b::t)

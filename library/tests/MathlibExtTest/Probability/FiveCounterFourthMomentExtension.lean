@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Probability.FiveCounterFourthMomentExtension
+import all MathlibExt.Probability.FiveCounterFourthMomentExtension
 import Mathlib.Tactic
 
 /-! # Sharp fourth-moment extension for five sketch signs
@@ -21,5 +21,9 @@ open MathlibExt.Probability.FiveCounterFourthMomentExtension
 example : ∃! p : Fin 16 → ℝ, (∀ i, 0 ≤ p i) ∧
     moments p = ![1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] := by
   exact (extend 0 0 0 0 0 (by norm_num)).2 (by norm_num)
+
+-- An explicit law: under uniform weights the product of the first four signs, mask fifteen,
+-- has mean zero.
+example : moments (fun _ ↦ 1/16) 15=0 := by norm_num [moments,Fin.sum_univ_succ,sign]
 
 end FiveCounterFourthMomentExtensionTest
