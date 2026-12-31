@@ -6,15 +6,9 @@ $$
 w_0=0,\qquad w_n=\max\{0,w_{n-1}+x_n\}\quad(n=1,2,\ldots).
 $$
 
-In a single-server queue serving customers in arrival order, number the customers starting at $1$ and suppose the first customer finds the server idle. If $u_n\ge 0$ is the service time of customer $n$ and $v_n\ge 0$ is the time from arrival $n$ to arrival $n+1$, take $x_n=u_n-v_n$. With this indexing, $w_n$ is the waiting time before service of customer $n+1$.
+## Remarks
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+In a single-server queue serving customers in arrival order, number the customers starting at $1$ and suppose the first customer finds the server idle. Each customer starts service as soon as they have arrived and the preceding customer has finished. If $u_n\ge 0$ is the service time of customer $n$ and $v_n\ge 0$ is the time from arrival $n$ to arrival $n+1$, take $x_n=u_n-v_n$. With this indexing, $w_n$ is the waiting time before service of customer $n+1$. This is not part of the formal statement.
 
 ## Sources
 
