@@ -20,6 +20,8 @@ the estimator here targets an odds ratio, not an exact risk ratio.
 - [Conditional law of the exposed-case count](conditional-law.md)
 - [Joint case counts for a fixed exposure set](joint-case-counts-for-a-fixed-exposure-set.md)
 - [Moments of the stratified cross-product contrast](contrast-moments.md)
+- [Shifting the exposed-case count by one](shifting-the-exposed-case-count-by-one.md)
+- [Second moment of a single-table contrast](second-moment-of-a-single-table-contrast.md)
 - [Chi-square limit of the corrected Mantel–Haenszel test](corrected-test-limit.md)
 - [Normal limit of the standardized exposed-case count](normal-limit-of-the-standardized-exposed-case-count.md)
 - [Strong consistency with many bounded strata](bounded-strata.md)

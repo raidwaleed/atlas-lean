@@ -12,6 +12,7 @@ Mathematics Subject Classification (MSC2020): 05A10.
 - [Wilf–Zeilberger pairs and creative telescoping](wilf-zeilberger-creative-telescoping/README.md)
 - [q-Analogues and multivariate Wilf–Zeilberger telescoping](q-and-multivariate-wz-telescoping/README.md)
 - [Choosing one element](choosing-one-element.md)
+- [A product identity for adjacent binomial coefficients](a-product-identity-for-adjacent-binomial-coefficients.md)
 - [Choose Dvd Classification](choose-sub-one-dvd-mul-iff.md)
 - [Combinatorial identities and bijective proofs](bijective-combinatorics/README.md)
 - [Central Binom Wallis Bounds](two-mul-sixteen-pow-lt-central-binom-sq.md)
