@@ -48,11 +48,15 @@ open Cslib.Complexity.PolynomialEncoding FrameLoop
 -- A segment or box `(lo, hi)` with natural coordinates.
 abbrev Seg := (ℕ × ℕ) × (ℕ × ℕ)
 
-private def proper (p : Seg) : Bool :=
+/-- The segment `p` is horizontal or vertical, with its first endpoint strictly before its
+second. -/
+def proper (p : Seg) : Bool :=
   (decide (p.1.1 = p.2.1) && decide (p.1.2 < p.2.2)) ||
   (decide (p.1.2 = p.2.2) && decide (p.1.1 < p.2.1))
 
-private theorem proper_iff (p : Seg) : proper p = true ↔
+/-- `proper p` holds exactly when `p.1 < p.2` in the coordinatewise order of `ℕ × ℕ` and the two
+endpoints share a coordinate. -/
+theorem proper_iff (p : Seg) : proper p = true ↔
     p.1 < p.2 ∧ (p.1.1 = p.2.1 ∨ p.1.2 = p.2.2) := by
   simp only [proper, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, lt_iff_le_not_ge,
     Prod.le_def]
@@ -63,7 +67,9 @@ def touch (p q : Seg) : Bool :=
   !(decide (p.2.1 < q.1.1) || decide (q.2.1 < p.1.1) ||
     decide (p.2.2 < q.1.2) || decide (q.2.2 < p.1.2))
 
-private theorem touch_iff {p q : Seg} (hp : proper p) (hq : proper q) : touch p q = true ↔
+/-- For two horizontal or vertical segments, `touch` holds exactly when their closed boxes of
+`ℕ × ℕ` meet. -/
+theorem touch_iff {p q : Seg} (hp : proper p) (hq : proper q) : touch p q = true ↔
     (Set.Icc p.1 p.2 ∩ Set.Icc q.1 q.2).Nonempty := by
   have ⟨hp₁, hp₂⟩ := Prod.le_def.mp ((proper_iff p).mp hp).1.le
   have ⟨hq₁, hq₂⟩ := Prod.le_def.mp ((proper_iff q).mp hq).1.le
