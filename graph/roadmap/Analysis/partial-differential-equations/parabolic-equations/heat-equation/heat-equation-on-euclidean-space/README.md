@@ -24,5 +24,6 @@ The pages here give heat convolution for data of Gaussian growth, the Duhamel fo
 - [Derivative bounds for the flat function exp(−t^(−α))](derivative-bounds-for-a-flat-function.md)
 - [Estimates for Tychonoff's series](estimates-for-tychonoffs-series.md)
 - [Tychonoff's nonuniqueness example for the heat equation, with its growth](tychonoffs-example-with-a-growth-bound.md)
-- [Finite-mass similarity profiles for forward and backward quadratic diffusion](forward-and-backward-quadratic-diffusion-profiles.md)
+- [Moving-edge weak formulation for the quadratic similarity cap](moving-edge-weak-formulation-for-the-quadratic-similarity-cap.md)
+- [Nonexistence of a nonzero finite-mass backward quadratic profile](nonexistence-of-a-nonzero-finite-mass-backward-quadratic-profile.md)
 - [No self-similar backward heat flow has the sign function as its initial trace](no-backward-heat-similarity-profile-for-the-sign-datum.md)
