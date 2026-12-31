@@ -20,8 +20,8 @@ example : robotFlowShopThreeMachinesTotalTardinessDec ∈ Cslib.Complexity.NP :=
   robotFlowShopThreeMachinesTotalTardiness_mem_NP
 
 -- No jobs and a truncated input have different answers even with the same empty witness.
-example : checkSchedule (bitEncode (([], 0) : Input), []) = true := by decide
-example : checkSchedule ([true], []) = false := by decide
+example : check (([], 0), []) = true := by decide
+example : (bitDecode (α := Input) [true]).any (fun i => check (i, [])) = false := by decide
 
 -- A zero-duration trip occupies no time, even inside another trip. Touching endpoints are legal.
 example : apart 3 0 2 4 = true := by decide
@@ -36,10 +36,10 @@ example : fits (1, 1, 3, 2) 6 4 ⟨0, 1, 2, 3, 4, 6⟩ = false := by decide
 -- Identical on-time jobs can share a budget, but not an operation start.
 private def duplicateJobs : Input := ([(0, 0, 5, 1), (0, 0, 5, 1)], 0)
 
-example : checkSchedule (bitEncode duplicateJobs, certificate (n := 2)
+example : check (duplicateJobs, certificate (n := 2)
     (fun j => ⟨j, j.val + 1, j.val + 1, j.val + 2, j.val + 2, 0⟩)) = true := by decide +kernel
 
-example : checkSchedule (bitEncode duplicateJobs, certificate (n := 2)
+example : check (duplicateJobs, certificate (n := 2)
     (fun _ => ⟨0, 1, 1, 2, 2, 0⟩)) = false := by decide +kernel
 
 end MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesTotalTardiness

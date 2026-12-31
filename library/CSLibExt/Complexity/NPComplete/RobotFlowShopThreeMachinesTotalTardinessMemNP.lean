@@ -10,15 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesTotalTardinessDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.CardinalitySubsetSum
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Tabulate
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.BigOperators.Fin
 
 /-!
@@ -34,14 +28,12 @@ any need to compress idle periods.
 namespace MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesTotalTardiness
 
 open RobotFlowShopThreeMachinesWeightedTardiness
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan FrameMap
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 private abbrev Input := RobotFlowShopThreeMachinesWeightedTardinessInstance
-local notation "Bits" => List Bool
 local notation "Data" => ℕ × ℕ × ℕ × ℕ
+private abbrev Row := ℕ × ℕ × ℕ × ℕ × ℕ × ℕ
 
 private structure Record where
   a : ℕ
@@ -51,23 +43,13 @@ private structure Record where
   f : ℕ
   budget : ℕ
 
-private def readData (p : Bits) : Data :=
-  (decodeNat (firstFrame p), decodeNat (firstFrame (afterFrame p)),
-    decodeNat (firstFrame (afterFrame (afterFrame p))),
-    decodeNat (afterFrame (afterFrame (afterFrame p))))
+private def pack (r : Record) : Row := (r.a, r.b, r.c, r.e, r.f, r.budget)
 
-private def unpack (p : Bits) : Record :=
-  let q := afterFrame (afterFrame p)
-  let d := readData q
-  ⟨decodeNat (firstFrame p), decodeNat (firstFrame (afterFrame p)), d.1, d.2.1, d.2.2.1, d.2.2.2⟩
-
-private def pack (r : Record) : Bits :=
-  delimit (encodeNat r.a) ++ (delimit (encodeNat r.b) ++ (delimit (encodeNat r.c) ++
-    (delimit (encodeNat r.e) ++ (delimit (encodeNat r.f) ++ encodeNat r.budget))))
-
-/-- Position zero is reserved for an initial budget. Every bit string determines starts and
-budgets, even if the defaults for missing frames are used. -/
-private def entry (w : Bits) (n : ℕ) : Record := unpack (frameAt (encodeNat n) w)
+/-- Read row `n` of `w` with one-based indexing, returning zeros for the initial budget at
+index zero and for missing rows. -/
+private def entry (w : List Row) (n : ℕ) : Record :=
+  let s := (default :: w).getD n default
+  ⟨s.1, s.2.1, s.2.2.1, s.2.2.2.1, s.2.2.2.2.1, s.2.2.2.2.2⟩
 
 private def fits (d : Data) (K prior : ℕ) (r : Record) : Bool :=
   decide (d.2.2.2 = 1) && decide (r.a < r.b) && !decide (r.c < r.b + d.1) &&
@@ -82,150 +64,27 @@ private def compatible (j k : ℕ) (d g : Data) (r s : Record) : Bool :=
     (!decide (r.a = s.a) && !decide (r.c = s.c) && !decide (r.f = s.f) &&
       apart r.b d.1 s.b g.1 && apart r.e d.2.1 s.e g.2.1))
 
-private def indices (x : Bits) : Bits :=
-  (((List.range (frameMarks (firstFrame x)).length).map encodeNat).map delimit).flatten
+private def check (z : Input × List Row) : Bool :=
+  let jobs := z.1.1
+  let indices := List.range jobs.length
+  indices.all fun j =>
+    let d := jobs.getD j default
+    let r := entry z.2 (j + 1)
+    fits d z.1.2 (entry z.2 j).budget r && indices.all fun k =>
+      compatible j k d (jobs.getD k default) r (entry z.2 (k + 1))
 
-private def inspectPair (ctx k : Bits) : Bool :=
-  let j := firstFrame ctx
-  let jobs := firstFrame (firstFrame (afterFrame ctx))
-  let w := afterFrame (afterFrame ctx)
-  compatible (decodeNat j) (decodeNat k) (readData (frameAt j jobs)) (readData (frameAt k jobs))
-    (entry w (decodeNat j + 1)) (entry w (decodeNat k + 1))
+private theorem polyVerify : PolyRaw check := by
+  unfold check
+  simp only [fits, compatible, apart, entry]
+  fun_prop
 
-private def inspectJob (ctx j : Bits) : Bool :=
-  let x := firstFrame ctx
-  let w := afterFrame ctx
-  fits (readData (frameAt j (firstFrame x))) (decodeNat (afterFrame x))
-      (entry w (decodeNat j)).budget (entry w (decodeNat j + 1)) &&
-    allF inspectPair (delimit j ++ ctx) (indices x)
-
-private def checkSchedule (p : Bits × Bits) : Bool :=
-  (bitDecode (α := Input) p.1).isSome &&
-    allF inspectJob (delimit p.1 ++ p.2) (indices p.1)
-
-/-! ### Polynomial running time -/
-
-private theorem polyIndicesOf {x : Bits → Bits} (hx : IsPolyTime x) :
-    IsPolyTime fun s => indices (x s) := by
-  have hm : IsPolyTime frameMarks := polyScan _ _ _
-  have h := polyTabulate ((hx.comp polyFirstFrame).comp hm) (polyConst [])
-    (f := fun u _ => delimit (encodeNat u.length))
-    (polyFirstFrame.comp CardinalitySubsetSum.polyFramedLength)
-  simpa only [indices, Function.comp_def, List.length_replicate, List.map_map,
-    List.flatMap_def] using h
-
-private theorem polyApart {b t e u : Bits → Bits} (hb : IsPolyTime b) (ht : IsPolyTime t)
-    (he : IsPolyTime e) (hu : IsPolyTime u) : IsPolyTime fun s =>
-      apart (decodeNat (b s)) (decodeNat (t s)) (decodeNat (e s)) (decodeNat (u s)) := by
-  have zero := polyConst (encodeNat 0)
-  simpa only [apart, decode_encodeNat] using combine Bool.or (combine Bool.or (combine Bool.or
-    (polyNatEq ht zero) (polyNatEq hu zero)) (polyNotB (polyNatLt he (polyEncodeAdd hb ht))))
-    (polyNotB (polyNatLt hb (polyEncodeAdd he hu)))
-
-private theorem polyEntryBits {w j : Bits → Bits} (hw : IsPolyTime w) (hj : IsPolyTime j)
-    (n : ℕ) : IsPolyTime fun s => frameAt (encodeNat (decodeNat (j s) + n)) (w s) := by
-  simpa only [decode_encodeNat] using polyFrameAt (polyEncodeAdd hj (polyConst (encodeNat n))) hw
-
-private theorem polyInspectPair :
-    IsPolyTime fun s => inspectPair (firstFrame s) (afterFrame s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have j := F.comp F
-  have k := A
-  have ctx := F.comp A
-  have jobs := (ctx.comp F).comp F
-  have d := polyFrameAt j jobs
-  have g := polyFrameAt k jobs
-  have r := polyEntryBits (ctx.comp A) j 1
-  have s := polyEntryBits (ctx.comp A) k 1
-  have b := r.comp A
-  have b' := s.comp A
-  have c := b.comp A
-  have c' := b'.comp A
-  have e := c.comp A
-  have e' := c'.comp A
-  exact combine Bool.and
-    (polyApart (b.comp F) (d.comp F) (e'.comp F) ((g.comp A).comp F))
-    (combine Bool.or (polyNatEq j k) (combine Bool.and (combine Bool.and (combine Bool.and
-      (combine Bool.and (polyNotB (polyNatEq (r.comp F) (s.comp F)))
-        (polyNotB (polyNatEq (c.comp F) (c'.comp F))))
-      (polyNotB (polyNatEq ((e.comp A).comp F) ((e'.comp A).comp F))))
-      (polyApart (b.comp F) (d.comp F) (b'.comp F) (g.comp F)))
-      (polyApart (e.comp F) ((d.comp A).comp F) (e'.comp F) ((g.comp A).comp F))))
-
-private theorem polyInspectJob : IsPolyTime fun s => inspectJob (firstFrame s) (afterFrame s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have x := F.comp F
-  have w := F.comp A
-  have d := polyFrameAt A (x.comp F)
-  have due := (d.comp A).comp A
-  have r := polyEntryBits w A 1
-  have b := r.comp A
-  have c := b.comp A
-  have e := c.comp A
-  have f := e.comp A
-  have total := f.comp A
-  have prev := polyEntryBits w A 0
-  have p := ((((prev.comp A).comp A).comp A).comp A).comp A
-  refine combine Bool.and ?_ (polyAllF (P := inspectPair) polyInspectPair (polyPack A F)
-    (polyIndicesOf x))
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and
-      (polyNatEq (due.comp A) (polyConst (encodeNat 1))) (polyNatLt (r.comp F) (b.comp F)))
-      (polyNotB (polyNatLt (c.comp F) (polyEncodeAdd (b.comp F) (d.comp F)))))
-      (polyNatLt (c.comp F) (e.comp F)))
-      (polyNotB (polyNatLt (f.comp F) (polyEncodeAdd (e.comp F) ((d.comp A).comp F)))))
-      (polyNotB (polyNatLt (x.comp A) total))) (polyNotB (polyNatLt total p)))
-      (polyNatLt (polyEncodeAdd p (f.comp F)) (polyEncodeAdd total (due.comp F)))
-  simp only [decode_encodeNat, Nat.add_zero] at h
-  exact h
-
-private theorem polyVerify : IsPolyTime checkSchedule := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp hu
-  have w := polyAfterFrame.comp hu
-  have n := polyDecodable_nat
-  have dec : PolyDecodable Input := polyDecodable_prod
-    (polyDecodable_list (polyDecodable_prod n (polyDecodable_prod n (polyDecodable_prod n n)))) n
-  refine polyFromRaw (combine Bool.and (dec _ x) (polyAllF (P := inspectJob) polyInspectJob
-    (polyPack x w) (polyIndicesOf x))) ?_
-  rintro ⟨u, v⟩
-  simp only [Function.comp_apply, show bitEncode (u, v) = delimit (bitEncode u) ++ bitEncode v
-    from rfl, firstFrame_delimit, afterFrame_delimit, unframeBits_encode, checkSchedule]
-
-/-! ### Interpreting the verifier on an arbitrary decoding -/
-
-private theorem data_eq {p : Bits} {d : Data} (h : bitDecode p = some d) : readData p = d := by
-  obtain ⟨h₁, h'⟩ := decode_pair_fields h
-  obtain ⟨h₂, h''⟩ := decode_pair_fields h'
-  obtain ⟨h₃, h₄⟩ := decode_pair_fields h''
-  exact Prod.ext (Option.some.inj h₁) (Prod.ext (Option.some.inj h₂)
-    (Prod.ext (Option.some.inj h₃) (Option.some.inj h₄)))
-
-private theorem all_indices {x : Bits} {i : Input} (hx : bitDecode x = some i)
-    (P : Bits → Bits → Bool) (c : Bits) :
-    allF P c (indices x) = true ↔ ∀ j : Job i, P c (encodeNat j) = true := by
-  obtain ⟨bs, hb, hd⟩ := MinimumEquivalentDigraph.list_frames (decode_pair_fields hx).1
-  simp only [indices, hb, frameMarks_frames, List.length_replicate, hd.length_eq,
-    allF, undelimitBlocks_flatten_delimit, List.all_eq_true, List.mem_map, List.mem_range,
-    forall_exists_index, and_imp, forall_apply_eq_imp_iff₂, Fin.forall_iff]
-
-private def Valid (i : Input) (w : Bits) : Prop :=
+private def Valid (i : Input) (w : List Row) : Prop :=
   ∀ j : Job i, fits (i.1.get j) i.2 (entry w j).budget (entry w (j.val + 1)) = true ∧
     ∀ k : Job i, compatible j k (i.1.get j) (i.1.get k)
       (entry w (j.val + 1)) (entry w (k.val + 1)) = true
 
-private theorem checkSchedule_iff {x : Bits} {i : Input} (hx : bitDecode x = some i) (w : Bits) :
-    checkSchedule (x, w) = true ↔ Valid i w := by
-  obtain ⟨hl, hk⟩ := decode_pair_fields hx
-  have hK : decodeNat (afterFrame x) = i.2 := Option.some.inj hk
-  have hd (j : Job i) : readData (frameAt (encodeNat j) (firstFrame x)) = i.1.get j := by
-    have h := frameAt_decode hl (j := encodeNat j) (by simp)
-    simpa using data_eq h
-  simp only [checkSchedule, hx, Option.isSome_some, Bool.true_and, all_indices hx, inspectJob,
-    firstFrame_delimit, afterFrame_delimit, Bool.and_eq_true, inspectPair, decode_encodeNat,
-    hK, hd, Valid]
+private theorem check_iff (i : Input) (w : List Row) : check (i, w) = true ↔ Valid i w := by
+  simp +contextual [check, Valid, Fin.forall_iff]
 
 private theorem apart_iff (b t e u : ℕ) : apart b t e u = true ↔
     Disjoint (Finset.Ico b (b + t)) (Finset.Ico e (e + u)) := by
@@ -262,7 +121,7 @@ private theorem charge_le {n K : ℕ} (p : ℕ → ℕ) (t : Fin n → ℕ)
   have he := (Finset.sum_range_succ p n).symm.trans (Finset.sum_range_succ' p n)
   omega
 
-private theorem sound {i : Input} {w : Bits} (h : Valid i w) :
+private theorem sound {i : Input} {w : List Row} (h : Valid i w) :
     WellFormed i ∧ RobotFlowShopThreeMachinesWeightedTardinessFeasible i := by
   let r (j : Job i) := entry w (j.val + 1)
   have hf (j : Job i) := (fits_iff _ _ _ _).mp (h j).1
@@ -285,13 +144,12 @@ private theorem sound {i : Input} {w : Bits} (h : Valid i w) :
 
 /-! ### Constructing a short certificate -/
 
-private def certificate {n : ℕ} (r : Fin n → Record) : Bits :=
-  (([] :: List.ofFn (fun j => pack (r j))).map delimit).flatten
+private def certificate {n : ℕ} (r : Fin n → Record) : List Row :=
+  List.ofFn fun j => pack (r j)
 
 private theorem entry_certificate {n : ℕ} (r : Fin n → Record) (j : Fin n) :
     entry (certificate r) (j.val + 1) = r j := by
-  simp only [entry, certificate, frameAt, undelimitBlocks_flatten_delimit, decode_encodeNat]
-  simp [List.getD, unpack, readData, pack]
+  simp [entry, certificate, List.getD, pack]
 
 private theorem certificate_exists {i : Input} (hw : WellFormed i)
     (h : RobotFlowShopThreeMachinesWeightedTardinessFeasible i) :
@@ -310,8 +168,7 @@ private theorem certificate_exists {i : Input} (hw : WellFormed i)
   let r (j : Job i) : Record := ⟨a j, b j, c j, e j, f j, p (j.val + 1)⟩
   have prev (j : Job i) : (entry (certificate r) j).budget = p j := by
     obtain ⟨_ | k, hk⟩ := j
-    · simp only [p, Finset.range_zero, Finset.sum_empty, entry, certificate,
-        frameAt, undelimitBlocks_flatten_delimit, decode_encodeNat]
+    · simp only [p, Finset.range_zero, Finset.sum_empty]
       rfl
     · rw [entry_certificate r ⟨k, by omega⟩]
   refine ⟨r, fun j => ?_⟩
@@ -324,82 +181,56 @@ private theorem certificate_exists {i : Input} (hw : WellFormed i)
   have ne : j ≠ k := fun h => hne (congrArg Fin.val h)
   exact ⟨ha.ne ne, hc.ne ne, hf.ne ne, hb j k ne, he j k ne⟩
 
-private theorem time_size {x : Bits} {i : Input} (hx : bitDecode x = some i) (j : Job i) :
-    (i.2 + (i.1.get j).2.2.1).size ≤ x.length + 2 := by
-  obtain ⟨hj, hk⟩ := decode_pair_fields hx
-  have hK : decodeNat (afterFrame x) = i.2 := Option.some.inj hk
-  have bound : i.2.size ≤ x.length + 1 := by
-    rw [← hK]
-    exact (MinimumEquivalentDigraph.size_decodeNat_le _).trans
-      (Nat.succ_le_succ (length_afterFrame_le _))
-  have hd (p : Bits) (d : Data) (hp : bitDecode p = some d) : d.2.2.1.size ≤ p.length := by
-    obtain ⟨_, q, rfl, -, hq⟩ := decoded_pair_parts hp
-    obtain ⟨_, z, rfl, -, hz⟩ := decoded_pair_parts hq
-    obtain ⟨u, _, rfl, hu, -⟩ := decoded_pair_parts hz
-    have hu' : decodeNat u = d.2.2.1 := Option.some.inj hu
-    rw [← hu']
-    simp only [List.length_append, length_delimit]
-    have := MinimumEquivalentDigraph.size_decodeNat_le u
-    omega
-  have sum := sum_le_of_decode (fun d : Data => d.2.2.1.size) hd hj
-  have due : (i.1.get j).2.2.1.size ≤ x.length + 1 := by
-    have := length_frames x
-    exact (List.le_sum_of_mem (List.mem_map_of_mem (f := fun d : Data => d.2.2.1.size)
-      (List.get_mem _ j))).trans (sum.trans (by omega))
-  apply Nat.size_le.mpr
-  rw [pow_succ]
-  have := Nat.size_le.mp bound
-  have := Nat.size_le.mp due
-  omega
-
-private theorem length_certificate {x : Bits} {i : Input} (hx : bitDecode x = some i)
-    {r : Job i → Record} (hv : Valid i (certificate r)) :
-    (certificate r).length ≤ 55 * (x.length + 1) ^ 2 := by
-  have short (j : Job i) : (delimit (pack (r j))).length ≤ 55 * (x.length + 1) := by
+private theorem length_certificate {i : Input} {r : Job i → Record}
+    (hv : Valid i (certificate r)) :
+    (bitEncode (certificate r)).length ≤
+      (bitEncode i).length * (22 * (bitEncode i).length + 11) := by
+  -- In a row, each of the five starts is delimited and the final budget is not.
+  refine (PolyRaw.length_encode_list_le _ (11 * (bitEncode i).length + 5) ?_).trans ?_
+  · intro row hrow
+    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hrow
     have h := (hv j).1
     rw [entry_certificate, fits_iff] at h
     obtain ⟨-, ⟨h₁, h₂, h₃, h₄⟩, hK, hs⟩ := h
+    have bound : (bitEncode (i.2 + (i.1.get j).2.2.1)).length ≤ (bitEncode i).length := by
+      have hm := PolyRaw.length_encode_mem_le (List.get_mem i.1 j)
+      have ha := PolyRaw.length_encode_add_le i.2 (i.1.get j).2.2.1
+      simp only [PolyRaw.length_encode_prod] at hm ⊢
+      omega
     have sz (m : ℕ) (hm : m ≤ i.2 + (i.1.get j).2.2.1) :=
-      (Nat.size_le_size hm).trans (time_size hx j)
+      (PolyRaw.length_encode_nat_mono hm).trans bound
     have := sz (r j).a (by omega)
     have := sz (r j).b (by omega)
     have := sz (r j).c (by omega)
     have := sz (r j).e (by omega)
     have := sz (r j).f (by omega)
     have := sz (r j).budget (by omega)
-    simp only [pack, length_delimit, List.length_append, BinaryNatEncoding.length_encodeNat]
+    conv_lhs => simp only [pack, PolyRaw.length_encode_prod]
     omega
-  rw [certificate, List.length_flatten]
-  refine (List.sum_le_length_nsmul _ (55 * (x.length + 1)) ?_).trans ?_
-  · intro m hm
-    obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hm
-    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq
-    rcases List.mem_cons.mp hp with h | h
-    · subst p
-      change 1 ≤ 55 * (x.length + 1)
-      omega
-    · obtain ⟨j, rfl⟩ := List.mem_ofFn.mp h
-      exact short j
-  · simp only [List.length_map, List.length_cons, List.length_ofFn, smul_eq_mul]
-    have := decoded_fst_list_length_le hx
-    nlinarith
+  · simp only [certificate, List.length_ofFn]
+    exact Nat.mul_le_mul ((PolyRaw.length_le_encode_list _).trans (PolyRaw.length_encode_fst_le i))
+      (by omega)
 
 /-- **ROBOT FLOW SHOP, TOTAL TARDINESS `F3;R1|p_ij=1;t_ik|ΣT_i` belongs to NP.** A yes-instance
 has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem robotFlowShopThreeMachinesTotalTardiness_mem_NP :
     robotFlowShopThreeMachinesTotalTardinessDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 55 * (Polynomial.X + 1) ^ 2, checkSchedule, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := Input) x with
-  | none => simp [robotFlowShopThreeMachinesTotalTardinessDec, hx, checkSchedule]
-  | some i =>
-    simp only [robotFlowShopThreeMachinesTotalTardinessDec, hx, decide_eq_true_eq,
-      checkSchedule_iff hx]
-    constructor
-    · rintro ⟨hw, h⟩
-      obtain ⟨r, hv⟩ := certificate_exists hw h
-      exact ⟨certificate r, by simpa using length_certificate hx hv, hv⟩
-    · rintro ⟨w, -, hv⟩
-      exact sound hv
+  have c := polyCanonical_nat
+  have d := polyDecodable_nat
+  have cj := polyCanonical_prod c (polyCanonical_prod c (polyCanonical_prod c c))
+  have dj := polyDecodable_prod d (polyDecodable_prod d (polyDecodable_prod d d))
+  refine mem_NP_of_polyRaw (polyCanonical_prod (polyCanonical_list cj) c)
+    (polyDecodable_prod (polyDecodable_list dj) d)
+    (polyCanonical_list (polyCanonical_prod c (polyCanonical_prod c cj)))
+    (polyDecodable_list (polyDecodable_prod d (polyDecodable_prod d dj)))
+    (P := fun i => WellFormed i ∧ RobotFlowShopThreeMachinesWeightedTardinessFeasible i)
+    ?_ polyVerify (fun i w h => sound ((check_iff i w).mp h))
+    (Polynomial.X * (Polynomial.C 22 * Polynomial.X + Polynomial.C 11)) ?_
+  · intro x
+    cases hx : bitDecode (α := Input) x <;> simp [robotFlowShopThreeMachinesTotalTardinessDec, hx]
+  · rintro i ⟨hw, h⟩
+    obtain ⟨r, hv⟩ := certificate_exists hw h
+    exact ⟨certificate r, (check_iff _ _).mpr hv, by simpa using length_certificate hv⟩
 
 end MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesTotalTardiness
