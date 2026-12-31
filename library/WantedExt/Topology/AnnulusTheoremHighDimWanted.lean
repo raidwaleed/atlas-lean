@@ -32,7 +32,7 @@ into a Batteries `theorem_wanted` (data/instance holes into
 `def_wanted`), replaced `EvalTools.Markers` with
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
 and placed the declarations in the `MathlibExt.Topology.AnnulusTheoremHighDimWanted` namespace. The
-shared annulus infrastructure is imported from `WantedExt.Topology.AnnulusShared` instead of being
+shared annulus infrastructure is imported from `MathlibExt.Topology.AnnulusShared` instead of being
 copied here. Mathematical
 statements are unchanged. Source: R. C. Kirby, *Stable homeomorphisms and the annulus conjecture*,
 Ann. of Math. 89 (1969).
@@ -40,7 +40,7 @@ Ann. of Math. 89 (1969).
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Topology.AnnulusShared
+public import MathlibExt.Topology.AnnulusShared
 public import Mathlib
 
 @[expose] public section
@@ -60,7 +60,7 @@ The closed region between two disjoint, nested, locally flat embedded
 `Sⁿ⁻¹ × [0,1]`. This was the hard core of Kirby's proof of the stable
 homeomorphism conjecture, via the torus trick.
 
-See `AnnulusShared` (`WantedExt.Topology.AnnulusShared`) for the shared definitions (`FlatSphere`,
+See `AnnulusShared` (`MathlibExt.Topology.AnnulusShared`) for the shared definitions (`FlatSphere`,
 `inside`,
 `regionBetween`, local flatness). The `n = 4` case (Quinn) is a separate eval
 problem, `annulus_theorem_dim_four`, of a quite different difficulty.

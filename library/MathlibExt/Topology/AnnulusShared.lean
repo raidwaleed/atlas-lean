@@ -23,16 +23,19 @@ limitations under the License.
 
 Attribution and modification notice (Apache License 2.0, Section 4):
 taken from leanprover/lean-eval at commit
-38361be884302c7edce1908c4aef8296eb2cb27e, modules `LeanEval.Topology.AnnulusTheoremDimFour` and `LeanEval.Topology.AnnulusTheoremHighDim` —
+38361be884302c7edce1908c4aef8296eb2cb27e, modules
+`LeanEval.Topology.AnnulusTheoremDimFour` and
+`LeanEval.Topology.AnnulusTheoremHighDim` —
 distributed under the Apache License, Version 2.0. lean-eval ships no
 `NOTICE` file. This neutral helper module is shared by the
-dimension-four and high-dimensional annulus-theorem wanted entries, so
+dimension-four and high-dimensional annulus theorems, so
 both theorems speak about the same `FlatSphere`, `inside`, and
 `regionBetween`. The definitions are unchanged apart from the namespace.
 -/
 module
 
-public import Mathlib
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Topology.OpenPartialHomeomorph.Basic
 
 @[expose] public section
 
@@ -41,13 +44,13 @@ namespace MathlibExt.Topology.AnnulusShared
 open Metric (sphere)
 
 /-!
-# Shared infrastructure for the Annulus Theorem eval problems
+# Shared infrastructure for the annulus theorem
 
 The annulus theorem states that the closed region between two disjoint, nested,
 *locally flat* embedded `(n-1)`-spheres in `ℝⁿ` is homeomorphic to `Sⁿ⁻¹ × [0,1]`.
-This module collects the definitions shared by the two eval problems for the
-theorem (`AnnulusTheoremDimFour` — Quinn (1982), and `AnnulusTheoremHighDim` —
-Kirby (1969)), so both entries use the same `FlatSphere` API.
+This module collects the definitions shared by the statements of its two cases,
+dimension four (`annulus_theorem_dim_four`, Quinn (1982)) and dimensions at least five
+(`annulus_theorem_high_dim`, Kirby (1969)), so both use the same `FlatSphere` API.
 -/
 
 /-- **Ambient Euclidean space.** For a natural number $n$, the ambient space is the real

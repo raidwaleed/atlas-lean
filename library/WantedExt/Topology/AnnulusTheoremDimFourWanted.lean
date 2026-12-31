@@ -32,7 +32,7 @@ into a Batteries `theorem_wanted` (data/instance holes into
 `def_wanted`), replaced `EvalTools.Markers` with
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
 and placed the declarations in the `MathlibExt.Topology.AnnulusTheoremDimFourWanted` namespace. The
-shared annulus infrastructure is imported from `WantedExt.Topology.AnnulusShared` instead of being
+shared annulus infrastructure is imported from `MathlibExt.Topology.AnnulusShared` instead of being
 copied here. Mathematical
 statements are unchanged. Source: F. Quinn, *Ends of maps III: dimensions 4 and 5*, J. Differential
 Geom. 17 (1982), building on M. H. Freedman, *The topology of four-dimensional manifolds*, J.
@@ -41,7 +41,7 @@ Differential Geom. 17 (1982).
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Topology.AnnulusShared
+public import MathlibExt.Topology.AnnulusShared
 public import Mathlib
 
 @[expose] public section
@@ -61,7 +61,7 @@ in `ℝ⁴` is homeomorphic to `S³ × [0,1]`. This four-dimensional case of the
 annulus theorem is of an entirely different difficulty from the `n ≥ 5` case: it
 was settled by Quinn (1982), building on Freedman's topology of 4-manifolds.
 
-See `AnnulusShared` (`WantedExt.Topology.AnnulusShared`) for the shared definitions (`FlatSphere`,
+See `AnnulusShared` (`MathlibExt.Topology.AnnulusShared`) for the shared definitions (`FlatSphere`,
 `inside`,
 `regionBetween`, local flatness). The `n ≥ 5` case (Kirby) is a separate eval
 problem, `annulus_theorem_high_dim`.
