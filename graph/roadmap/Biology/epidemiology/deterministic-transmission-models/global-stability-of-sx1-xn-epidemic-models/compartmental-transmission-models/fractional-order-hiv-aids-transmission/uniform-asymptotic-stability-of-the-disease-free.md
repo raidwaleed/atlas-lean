@@ -16,6 +16,8 @@ $$\mathcal N=\beta\bigl(\xi_2(\xi_1+\rho\eta_A)+\eta_C\phi\xi_1\bigr),\qquad \ma
 
 **Theorem.** For every order $\alpha\in(0,1)$: if $R_0<1$, $\Sigma_0$ is uniformly asymptotically stable in $\Omega$.
 
+**Reading.** All model parameters are nonnegative, as the proof of Theorem 3.1 uses, with $\mu>0$ so that $\Lambda/\mu$ is defined. A solution starting at a time $t_0\in\mathbb R$ is a function $x=(S,I,C,A)$ on $[t_0,\infty)$ with $x(t_0)\in\Omega$ that is continuous on $[t_0,\infty)$ and continuously differentiable on $(t_0,\infty)$, such that for every $t>t_0$ and each component $f$ the function $\xi\mapsto f'(\xi)/(t-\xi)^{\alpha}$ is integrable on $[t_0,t]$ and the four equations hold at $t$; no derivative at $t_0$ is required. The source defines uniform asymptotic stability only through its reference [12] and the Lyapunov criterion of its Theorem 2.3. It is read here as two properties of these solutions, with distances in the maximum norm on $\mathbb R^4$: uniform stability (for every $\varepsilon>0$ there is $\delta>0$, independent of $t_0$, such that every solution starting within $\delta$ of $\Sigma_0$ stays within $\varepsilon$ of it for all $t\ge t_0$) and uniform attraction of every solution starting in $\Omega$ (for every $\varepsilon>0$ there is $T\ge0$, independent of $t_0$ and of the solution, such that the solution is within $\varepsilon$ of $\Sigma_0$ for all $t\ge t_0+T$).
+
 ## Sources
 
 - Cristiana J. Silva, Delfim F.M. Torres, "Stability of a fractional HIV/AIDS model", Mathematics and Computers in Simulation 164 (2019), 180–190, <https://doi.org/10.1016/j.matcom.2019.03.016>. Published version of arXiv:1903.02534, cited next; locators there refer to the arXiv version.
