@@ -15,6 +15,7 @@ Satisfiability, entailment and related decision problems for fragments of separa
 - [Root allocation in every predicate-free Greibach unfolding](root-allocation-in-every-predicate-free-greibach-unfolding.md)
 - [Why the grammar entailment is left-connected but need not be right-connected](why-the-grammar-entailment-is-left-connected-but-need-not-be-right-connected.md)
 - [Heap segment encoding a binary word](heap-segment-encoding-a-binary-word.md)
+- [Unique decoding of a binary heap segment](unique-decoding-of-a-binary-heap-segment.md)
 - [Decomposing a nonempty heap word at an interior cut](decomposing-a-nonempty-heap-word-at-an-interior-cut.md)
 - [Heap predicates and Greibach derivation trees](heap-predicates-and-greibach-derivation-trees.md)
 - [The entailment problem of a binary Greibach grammar is valid exactly when every nonempty word is generated](greibach-grammar-entailment-validity.md)
