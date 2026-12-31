@@ -129,24 +129,11 @@ theorem isFeasibleSchedule_embedSchedule {J : Type*} [Fintype J] {G : Digraph J}
     IsFeasibleSchedule (splitTail G) (splitHead G) (splitDuration G d) (embedSchedule d s) := by
   intro e
   cases e with
-  | job j =>
-      show s j + d j ≤ s j + d j
-      exact le_refl _
-  | precedence i j h =>
-      show s i + d i + 0 ≤ s j
-      have hle := hs h
-      omega
-  | fromSource j h =>
-      show 0 + 0 ≤ s j
-      omega
-  | toSink j h =>
-      show s j + d j + 0 ≤ projectFinish d s
-      have hle : s j + d j ≤ projectFinish d s :=
-        Finset.le_sup (s := Finset.univ) (f := fun j => s j + d j) (Finset.mem_univ j)
-      omega
-  | sourceSink =>
-      show 0 + 0 ≤ projectFinish d s
-      omega
+  | job j => exact Nat.le_refl _
+  | precedence i j h => exact hs h
+  | fromSource j h => exact Nat.zero_le _
+  | toSink j h => exact Finset.le_sup (f := fun j => s j + d j) (Finset.mem_univ j)
+  | sourceSink => exact Nat.zero_le _
 /-- Finish times agree, network to table, precedence part: the input event times of every
 feasible event schedule of the split network are precedence-feasible start ticks. -/
 theorem isPrecedenceFeasible_input {J : Type*} {G : Digraph J} {d : J → ℕ}
@@ -156,38 +143,27 @@ theorem isPrecedenceFeasible_input {J : Type*} {G : Digraph J} {d : J → ℕ}
   intro i j h
   have h1 : τ (.input i) + d i ≤ τ (.output i) := hτ (.job i)
   have h2 : τ (.output i) + 0 ≤ τ (.input j) := hτ (.precedence i j h)
-  show τ (.input i) + d i ≤ τ (.input j)
+  change τ (.input i) + d i ≤ τ (.input j)
   omega
-private noncomputable def transGenSucc {J : Type*} [Fintype J] (r : J → J → Prop) (j : J) :
-    Finset J := by
-  classical
-  exact Finset.univ.filter (fun i => Relation.TransGen r j i)
-private theorem transGenSucc_card_lt {J : Type*} [Fintype J] {r : J → J → Prop}
-    (hirr : ∀ v, ¬ Relation.TransGen r v v) {j k : J} (hjk : r j k) :
-    (transGenSucc r k).card < (transGenSucc r j).card := by
-  apply Finset.card_lt_card
-  rw [Finset.ssubset_iff_subset_ne]
-  constructor
-  · intro x hx
-    simp only [transGenSucc, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-    exact Relation.TransGen.head hjk hx
-  · intro heq
-    have hk : k ∈ transGenSucc r j := by
-      simp only [transGenSucc, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact Relation.TransGen.single hjk
-    rw [← heq] at hk
-    simp only [transGenSucc, Finset.mem_filter, Finset.mem_univ, true_and] at hk
-    exact hirr k hk
-private theorem wf_of_card_measure {J : Type*} {r : J → J → Prop}
-    (m : J → Finset J) (h : ∀ i j, r i j → (m i).card < (m j).card) :
-    WellFounded r := by
-  refine Subrelation.wf ?_ (measure (fun j => (m j).card)).wf
-  intro a b hab
-  exact h a b hab
-private theorem wf_conv_of_acyclic {J : Type*} [Finite J] {G : Digraph J} (hG : G.IsAcyclic) :
-    WellFounded (fun k j => G.Adj j k) :=
-  wf_of_card_measure (@transGenSucc J (Fintype.ofFinite J) G.Adj)
-    (fun _ _ hij => @transGenSucc_card_lt J (Fintype.ofFinite J) _ hG _ _ hij)
+
+-- It suffices to start at jobs with no predecessors and propagate along a single edge.
+private theorem induction_from_start {J : Type*} [Finite J] {G : Digraph J} (hG : G.IsAcyclic)
+    {motive : J → Prop} (j : J) (start : ∀ j, (∀ i, ¬ G.Adj i j) → motive j)
+    (step : ∀ i j, G.Adj i j → motive i → motive j) : motive j := by
+  induction j using (Digraph.isAcyclic_iff_wellFounded.mp hG).induction with
+  | h j ih =>
+    by_cases hstart : ∀ i, ¬ G.Adj i j
+    · exact start j hstart
+    · simp only [not_forall, not_not] at hstart
+      obtain ⟨i, hij⟩ := hstart
+      exact step i j hij (ih i hij)
+
+private theorem induction_from_finish {J : Type*} [Finite J] {G : Digraph J} (hG : G.IsAcyclic)
+    {motive : J → Prop} (j : J) (finish : ∀ j, (∀ k, ¬ G.Adj j k) → motive j)
+    (step : ∀ j k, G.Adj j k → motive k → motive j) : motive j :=
+  induction_from_start (G := ⟨fun k j => G.Adj j k⟩)
+    (fun v h => hG v (Relation.transGen_swap.mp h)) j finish (fun k j => step j k)
+
 /-- Finish times agree, network to table, finish part: for a finite acyclic table, the project
 finish of the start ticks read off the input events of a feasible event schedule is at most the
 sink event time. Acyclicity is needed: a cyclic part of the table that cannot reach the sink
@@ -196,24 +172,16 @@ theorem projectFinish_input_le_sink {J : Type*} [Fintype J] {G : Digraph J} {d :
     (hG : G.IsAcyclic) {τ : SplitEvent J → ℕ}
     (hτ : IsFeasibleSchedule (splitTail G) (splitHead G) (splitDuration G d) τ) :
     projectFinish d (fun j => τ (.input j)) ≤ τ .sink := by
-  have hout : ∀ j, τ (.output j) ≤ τ .sink := by
-    intro j
-    induction j using (wf_conv_of_acyclic hG).induction with
-    | h j ih =>
-        by_cases hfin : ∀ k, ¬ G.Adj j k
-        · have h : τ (.output j) + 0 ≤ τ .sink := hτ (.toSink j hfin)
-          omega
-        · simp only [not_forall, not_not] at hfin
-          obtain ⟨k, hkj⟩ := hfin
-          have ihk := ih k hkj
-          have hprec : τ (.output j) + 0 ≤ τ (.input k) := hτ (.precedence j k hkj)
-          have hjob : τ (.input k) + d k ≤ τ (.output k) := hτ (.job k)
-          omega
-  show Finset.univ.sup (fun j => τ (.input j) + d j) ≤ τ .sink
-  refine Finset.sup_le fun j _ => ?_
-  show τ (.input j) + d j ≤ τ .sink
-  have hj : τ (.input j) + d j ≤ τ (.output j) := hτ (.job j)
-  exact hj.trans (hout j)
+  suffices h : ∀ j, τ (.output j) ≤ τ .sink from
+    Finset.sup_le fun j _ => Nat.le_trans (hτ (.job j)) (h j)
+  intro j
+  induction j using induction_from_finish hG with
+  | finish j hfin => exact hτ (.toSink j hfin)
+  | step j k hjk ih =>
+    have hprec : τ (.output j) + 0 ≤ τ (.input k) := hτ (.precedence j k hjk)
+    have hjob : τ (.input k) + d k ≤ τ (.output k) := hτ (.job k)
+    omega
+
 /-- Path durations agree, accounting: the duration of any list of split arcs is the total
 duration of the jobs of its duration arcs, counted with multiplicity; zero-lag arcs add
 nothing. -/
@@ -223,313 +191,75 @@ theorem sum_map_splitDuration {J : Type*} {G : Digraph J} (d : J → ℕ)
   induction l with
   | nil => rfl
   | cons e l ih =>
-      cases e with
-      | job j =>
-          show d j + (l.map (splitDuration G d)).sum =
-            d j + ((l.filterMap SplitArc.job?).map d).sum
-          rw [ih]
-      | precedence i j h =>
-          show 0 + (l.map (splitDuration G d)).sum =
-            ((l.filterMap SplitArc.job?).map d).sum
-          rw [ih]
-          exact zero_add _
-      | fromSource j h =>
-          show 0 + (l.map (splitDuration G d)).sum =
-            ((l.filterMap SplitArc.job?).map d).sum
-          rw [ih]
-          exact zero_add _
-      | toSink j h =>
-          show 0 + (l.map (splitDuration G d)).sum =
-            ((l.filterMap SplitArc.job?).map d).sum
-          rw [ih]
-          exact zero_add _
-      | sourceSink =>
-          show 0 + (l.map (splitDuration G d)).sum =
-            ((l.filterMap SplitArc.job?).map d).sum
-          rw [ih]
-          exact zero_add _
-private theorem job?_some {J : Type*} {G : Digraph J} {e : SplitArc G} {j : J}
-    (h : SplitArc.job? e = some j) : e = .job j := by
-  cases e with
-  | job j' =>
-    simp [SplitArc.job?] at h
-    subst h
-    rfl
-  | precedence i j' h' => simp [SplitArc.job?] at h
-  | fromSource j' h' => simp [SplitArc.job?] at h
-  | toSink j' h' => simp [SplitArc.job?] at h
-  | sourceSink => simp [SplitArc.job?] at h
-private theorem tail_input {J : Type*} {G : Digraph J} {e : SplitArc G} {j : J}
-    (h : splitTail G e = .input j) : e = .job j := by
-  cases e with
-  | job j' =>
-    simp [splitTail] at h
-    subst h
-    rfl
-  | precedence i j' h' => simp [splitTail] at h
-  | fromSource j' h' => simp [splitTail] at h
-  | toSink j' h' => simp [splitTail] at h
-  | sourceSink => simp [splitTail] at h
-private theorem tail_source {J : Type*} {G : Digraph J} {e : SplitArc G}
-    (h : splitTail G e = .source) : (∃ j h', e = .fromSource j h') ∨ e = .sourceSink := by
-  cases e with
-  | job j' => simp [splitTail] at h
-  | precedence i j' h' => simp [splitTail] at h
-  | fromSource j' h' => exact Or.inl ⟨j', h', rfl⟩
-  | toSink j' h' => simp [splitTail] at h
-  | sourceSink => exact Or.inr rfl
-private theorem tail_output {J : Type*} {G : Digraph J} {e : SplitArc G} {i : J}
-    (h : splitTail G e = .output i) :
-    (∃ j h', e = .precedence i j h') ∨ (∃ h', e = .toSink i h') := by
-  cases e with
-  | job j' => simp [splitTail] at h
-  | precedence i' j' h' =>
-    simp [splitTail] at h
-    subst h
-    exact Or.inl ⟨j', h', rfl⟩
-  | fromSource j' h' => simp [splitTail] at h
-  | toSink i' h' =>
-    simp [splitTail] at h
-    subst h
-    exact Or.inr ⟨h', rfl⟩
-  | sourceSink => simp [splitTail] at h
-private theorem tail_sink {J : Type*} {G : Digraph J} {e : SplitArc G}
-    (h : splitTail G e = .sink) : False := by
-  cases e <;> simp [splitTail] at h
-private theorem walk_from_sink_nil {J : Type*} {G : Digraph J} {d : SplitEvent J}
-    {l : List (SplitArc G)} (h : IsArcWalk (splitTail G) (splitHead G) .sink d l) :
-    l = [] := by
-  cases l with
-  | nil => rfl
-  | cons a l' =>
-    obtain ⟨-, hhead, -, -⟩ := h
-    exact False.elim (tail_sink (hhead a (by simp)))
-private theorem walk_input_jobs_nil {J : Type*} {G : Digraph J} {j₀ : J} {d : SplitEvent J}
-    {l : List (SplitArc G)} (h : IsArcWalk (splitTail G) (splitHead G) (.input j₀) d l)
-    (hempty : l.filterMap SplitArc.job? = []) : l = [] ∧ .input j₀ = d := by
-  cases l with
+    rw [List.map_cons, List.sum_cons, ih]
+    cases e with
+    | job j => rfl
+    | _ => exact Nat.zero_add _
+
+-- Constraints on the first job of a walk leaving each event.
+private def CanStart {J : Type*} (G : Digraph J) : SplitEvent J → J → Prop
+  | .source, j => ∀ i, ¬ G.Adj i j
+  | .sink, _ => False
+  | .input i, j => j = i
+  | .output i, j => G.Adj i j
+
+-- Necessary conditions on a walk to the sink that traverses no job arcs.
+private def CanEnd {J : Type*} (G : Digraph J) : SplitEvent J → List (SplitArc G) → Prop
+  | .source, l => l = [.sourceSink]
+  | .sink, l => l = []
+  | .input _, _ => False
+  | .output i, _ => ∀ k, ¬ G.Adj i k
+
+private theorem walk_jobs_to_sink {J : Type*} {G : Digraph J} {l : List (SplitArc G)}
+    {o : SplitEvent J} (hl : IsArcWalk (splitTail G) (splitHead G) o .sink l) :
+    (l.filterMap SplitArc.job?).IsChain G.Adj ∧
+      (∀ j ∈ (l.filterMap SplitArc.job?).head?, CanStart G o j) ∧
+      (∀ j ∈ (l.filterMap SplitArc.job?).getLast?, ∀ k, ¬ G.Adj j k) ∧
+      (l.filterMap SplitArc.job? = [] → CanEnd G o l) := by
+  induction l generalizing o with
   | nil =>
-    obtain ⟨hnil, -, -, -⟩ := h
-    exact ⟨rfl, hnil rfl⟩
-  | cons a l' =>
-    obtain ⟨-, hhead, -, -⟩ := h
-    have ha : a = .job j₀ := tail_input (hhead a (by simp))
-    subst ha
-    rw [List.filterMap_cons_some (f := SplitArc.job?) rfl] at hempty
-    simp at hempty
-private theorem walk_source_output {J : Type*} [Finite J] {G : Digraph J} (hG : G.IsAcyclic)
-    (j : J) : ∃ l, IsArcWalk (splitTail G) (splitHead G) .source (.output j) l := by
-  refine WellFounded.fix
-    (C := fun j => ∃ l, IsArcWalk (splitTail G) (splitHead G) .source (.output j) l)
-    (Digraph.isAcyclic_iff_wellFounded.mp hG) ?_ j
-  intro j IH
-  by_cases hstart : ∀ i, ¬ G.Adj i j
-  · exact ⟨[.fromSource j hstart, .job j], walk_cons_mk rfl (walk_singleton rfl rfl)⟩
-  · have hex : ∃ i, G.Adj i j := by
-      by_contra hcon
-      exact hstart (fun i hij => hcon ⟨i, hij⟩)
-    obtain ⟨i, hij⟩ := hex
-    obtain ⟨w, hw⟩ := IH i hij
-    refine ⟨(w ++ [.precedence i j hij]) ++ [.job j], ?_⟩
-    apply walk_snoc
-    · apply walk_snoc
-      · exact hw
-      · rfl
-    · rfl
-private theorem walk_output_sink {J : Type*} [Finite J] {G : Digraph J} (hG : G.IsAcyclic)
-    (j : J) : ∃ l, IsArcWalk (splitTail G) (splitHead G) (.output j) .sink l := by
-  refine WellFounded.fix
-    (C := fun j => ∃ l, IsArcWalk (splitTail G) (splitHead G) (.output j) .sink l)
-    (wf_conv_of_acyclic hG) ?_ j
-  intro j IH
-  by_cases hfin : ∀ k, ¬ G.Adj j k
-  · exact ⟨[.toSink j hfin], walk_singleton rfl rfl⟩
-  · have hex : ∃ k, G.Adj j k := by
-      by_contra hcon
-      exact hfin (fun k hjk => hcon ⟨k, hjk⟩)
-    obtain ⟨k, hjk⟩ := hex
-    obtain ⟨w, hw⟩ := IH k hjk
-    exact ⟨.precedence j k hjk :: .job k :: w, walk_cons_mk rfl (walk_cons_mk rfl hw)⟩
-private theorem walk_jobs_aux {J : Type*} {G : Digraph J} :
-    ∀ (l : List (SplitArc G)) (o d : SplitEvent J),
-      IsArcWalk (splitTail G) (splitHead G) o d l →
-      (l.filterMap SplitArc.job?).IsChain G.Adj ∧
-      (∀ j₀, o = .input j₀ → ∀ j ∈ (l.filterMap SplitArc.job?).head?, j = j₀) ∧
-      (∀ i, o = .output i → ∀ j ∈ (l.filterMap SplitArc.job?).head?, G.Adj i j) ∧
-      (o = .source → ∀ j ∈ (l.filterMap SplitArc.job?).head?, ∀ i, ¬ G.Adj i j) ∧
-      (d = .sink → ∀ j ∈ (l.filterMap SplitArc.job?).getLast?, ∀ k, ¬ G.Adj j k) ∧
-      (o = .source → d = .sink → l.filterMap SplitArc.job? = [] → l = [.sourceSink]) := by
-  intro l
-  induction l with
-  | nil =>
-    intro o d hl
-    obtain ⟨hnil, -, -, -⟩ := hl
-    refine ⟨List.isChain_nil, fun j₀ _ j hj => by simp at hj, fun i _ j hj => by simp at hj,
-      fun _ j hj => by simp at hj, fun _ j hj => by simp at hj, fun ho hd _ => ?_⟩
-    have hsd : (.source : SplitEvent J) = .sink := ho.symm.trans ((hnil rfl).trans hd)
-    simp at hsd
-  | cons a l' IH =>
-    intro o d hl
-    have htl : IsArcWalk (splitTail G) (splitHead G) (splitHead G a) d l' := walk_tail hl
-    obtain ⟨hc', hIn', hOut', hSrc', hSnk', hIff'⟩ := IH _ _ htl
-    obtain ⟨-, hhead, -, -⟩ := hl
-    have htail : splitTail G a = o := hhead a (by simp)
-    refine ⟨?chain, ?hin, ?hout, ?hsrc, ?hsnk, ?hiff⟩
-    · cases a with
-      | job j =>
-        rw [List.filterMap_cons_some (f := SplitArc.job?) rfl]
-        apply List.isChain_cons.2
-        constructor
-        · intro m hm
-          exact hOut' j rfl m hm
-        · exact hc'
-      | precedence i j h' =>
-        rw [List.filterMap_cons_none (f := SplitArc.job?) rfl]
-        exact hc'
-      | fromSource j h' =>
-        rw [List.filterMap_cons_none (f := SplitArc.job?) rfl]
-        exact hc'
-      | toSink j h' =>
-        rw [List.filterMap_cons_none (f := SplitArc.job?) rfl]
-        exact hc'
-      | sourceSink =>
-        rw [List.filterMap_cons_none (f := SplitArc.job?) rfl]
-        exact hc'
-    · intro j₀ ho j hj
-      have ha : a = .job j₀ := tail_input (htail.trans ho)
-      subst ha
-      rw [List.filterMap_cons_some (f := SplitArc.job?) rfl, List.head?_cons] at hj
-      simp at hj
-      exact hj.symm
-    · intro i ho j hj
-      cases tail_output (htail.trans ho) with
-      | inl hex =>
-        obtain ⟨j', h', rfl⟩ := hex
-        rw [List.filterMap_cons_none (f := SplitArc.job?) rfl] at hj
-        have hjej : j = j' := hIn' j' rfl j hj
-        subst hjej
-        exact h'
-      | inr hex =>
-        obtain ⟨h', rfl⟩ := hex
-        rw [List.filterMap_cons_none (f := SplitArc.job?) rfl] at hj
-        have hnil' : l' = [] := walk_from_sink_nil htl
-        subst hnil'
-        simp at hj
-    · intro ho j hj i hij
-      cases tail_source (htail.trans ho) with
-      | inl hex =>
-        obtain ⟨j', h', rfl⟩ := hex
-        rw [List.filterMap_cons_none (f := SplitArc.job?) rfl] at hj
-        have hjej : j = j' := hIn' j' rfl j hj
-        subst hjej
-        exact (h' i) hij
-      | inr hs =>
-        subst hs
-        rw [List.filterMap_cons_none (f := SplitArc.job?) rfl] at hj
-        have hnil' : l' = [] := walk_from_sink_nil htl
-        subst hnil'
-        simp at hj
-    · intro hd j hj k hkj
-      by_cases hja : SplitArc.job? a = none
-      · rw [List.filterMap_cons_none (f := SplitArc.job?) hja] at hj
-        exact hSnk' hd j hj k hkj
-      · cases a with
-        | job j'' =>
-          rw [List.filterMap_cons_some (f := SplitArc.job?) rfl] at hj
-          by_cases hempty : l'.filterMap SplitArc.job? = []
-          · rw [hempty] at hj
-            simp at hj
-            subst hj
-            cases l' with
-            | nil =>
-              obtain ⟨hnil, -, -, -⟩ := htl
-              have hcon : (.output j'' : SplitEvent J) = .sink := (hnil rfl).trans hd
-              simp at hcon
-            | cons b l'' =>
-              have hhead' := htl.2.1
-              have htb : splitTail G b = .output j'' := hhead' b (by simp)
-              obtain hbo | hbo := tail_output htb
-              · obtain ⟨m', h', hb⟩ := hbo
-                rw [hb] at htl hempty
-                have hempty'' : l''.filterMap SplitArc.job? = [] := by
-                  have htmp := hempty
-                  rwa [List.filterMap_cons_none (f := SplitArc.job?) rfl] at htmp
-                have htl2 : IsArcWalk (splitTail G) (splitHead G)
-                    (splitHead G (.precedence j'' m' h')) d l'' := walk_tail htl
-                have hcon := walk_input_jobs_nil htl2 hempty''
-                have hcon2 : (.input m' : SplitEvent J) = .sink := hcon.2.trans hd
-                simp at hcon2
-              · obtain ⟨h', hb⟩ := hbo
-                exact (h' k) hkj
-          · rw [List.getLast?_cons_of_ne_nil hempty] at hj
-            exact hSnk' hd j hj k hkj
-        | precedence i' j''' h' => simp [SplitArc.job?] at hja
-        | fromSource j''' h' => simp [SplitArc.job?] at hja
-        | toSink j''' h' => simp [SplitArc.job?] at hja
-        | sourceSink => simp [SplitArc.job?] at hja
-    · intro ho hd hempty
-      cases tail_source (htail.trans ho) with
-      | inl hex =>
-        obtain ⟨j', h', rfl⟩ := hex
-        have hempty' : l'.filterMap SplitArc.job? = [] := by
-          rwa [List.filterMap_cons_none (f := SplitArc.job?) rfl] at hempty
-        have hcon := walk_input_jobs_nil htl hempty'
-        have hcon2 : (.input j' : SplitEvent J) = .sink := hcon.2.trans hd
-        simp at hcon2
-      | inr hs =>
-        subst hs
-        have hnil' : l' = [] := walk_from_sink_nil htl
-        subst hnil'
-        rfl
-private theorem exists_walk_output_of_chain {J : Type*} {G : Digraph J} :
-    ∀ (c : List J), c.IsChain G.Adj → (∀ j ∈ c.getLast?, ∀ k, ¬ G.Adj j k) →
-      ∀ (i : J), (∀ j ∈ c.head?, G.Adj i j) → (c = [] → ∀ k, ¬ G.Adj i k) →
-      ∃ l, IsArcWalk (splitTail G) (splitHead G) (.output i) .sink l ∧
-        l.filterMap SplitArc.job? = c := by
-  intro c
-  induction c with
-  | nil =>
-    intro _ _ i _ hi
-    refine ⟨[.toSink i (hi rfl)], walk_singleton rfl rfl, ?_⟩
-    rfl
-  | cons j c' IH =>
-    intro hc hlast i h hi
-    have hij : G.Adj i j := h j (by simp)
-    have hc' : c'.IsChain G.Adj := (List.isChain_cons.1 hc).2
-    have hpair : ∀ m ∈ c'.head?, G.Adj j m := (List.isChain_cons.1 hc).1
-    have hlast' : ∀ m ∈ c'.getLast?, ∀ k, ¬ G.Adj m k :=
-      fun m hm k hkm => hlast m (List.mem_getLast?_cons hm) k hkm
-    have hi' : c' = [] → ∀ k, ¬ G.Adj j k := by
-      intro he
-      subst he
-      exact hlast j (by simp)
-    obtain ⟨l', hl', hfm'⟩ := IH hc' hlast' j hpair hi'
-    refine ⟨.precedence i j hij :: .job j :: l', walk_cons_mk rfl (walk_cons_mk rfl hl'), ?_⟩
-    rw [List.filterMap_cons_none (f := SplitArc.job?) rfl, List.filterMap_cons_some (f := SplitArc.job?) rfl, hfm']
+    obtain rfl := hl.1 rfl
+    simp [CanEnd]
+  | cons a l ih =>
+    obtain ⟨rfl, hl'⟩ := walk_cons_pair hl
+    obtain ⟨hc, hh, hf, he⟩ := ih hl'
+    cases a <;> simp only [splitHead, splitTail, List.filterMap_cons, SplitArc.job?] at hh he ⊢
+    case job j =>
+      refine ⟨List.isChain_cons.2 ⟨hh, hc⟩, by simp [CanStart], ?_, by simp⟩
+      cases hj : l.filterMap SplitArc.job? with
+      | nil => simpa using show ∀ k, ¬ G.Adj j k from he hj
+      | cons m c => simpa [hj] using hf
+    case precedence i j h | fromSource j h =>
+      refine ⟨hc, fun m hm => ?_, hf, fun hj => (he hj).elim⟩
+      obtain rfl : m = j := hh m hm
+      exact h
+    case toSink j h => exact ⟨hc, fun m hm => (hh m hm).elim, hf, fun _ => h⟩
+    case sourceSink =>
+      exact ⟨hc, fun m hm => (hh m hm).elim, hf, fun hj =>
+        congrArg (SplitArc.sourceSink :: ·) (he hj)⟩
+
+private theorem exists_walk_output_of_chain {J : Type*} {G : Digraph J} (c : List J) (i : J)
+    (hc : (i :: c).IsChain G.Adj) (hlast : ∀ j ∈ (i :: c).getLast?, ∀ k, ¬ G.Adj j k) :
+    ∃ l, IsArcWalk (splitTail G) (splitHead G) (.output i) .sink l ∧
+      l.filterMap SplitArc.job? = c := by
+  induction c generalizing i with
+  | nil => exact ⟨[.toSink i (hlast i rfl)], walk_singleton rfl rfl, rfl⟩
+  | cons j c ih =>
+    obtain ⟨hij, hc⟩ := List.isChain_cons_cons.1 hc
+    obtain ⟨l, hl, hfm⟩ := ih j hc (by simpa using hlast)
+    exact ⟨.precedence i j hij :: .job j :: l, walk_cons_mk rfl (walk_cons_mk rfl hl),
+      congrArg (j :: ·) hfm⟩
 private theorem chain_sum_le_of_head {J : Type*} [Fintype J] {G : Digraph J} {d s : J → ℕ}
-    (hs : IsPrecedenceFeasible G d s) :
-    ∀ (c : List J), c.IsChain G.Adj → ∀ j ∈ c.head?, s j + (c.map d).sum ≤ projectFinish d s := by
-  intro c
-  induction c with
-  | nil => intro hc j hj; simp at hj
-  | cons j' c' IH =>
-    intro hc j hj
-    simp at hj
-    subst hj
-    cases c' with
-    | nil =>
-      have hmem := Finset.le_sup (s := Finset.univ) (f := fun j => s j + d j)
-        (Finset.mem_univ j')
-      simpa [projectFinish] using hmem
-    | cons m rest =>
-      have hpair : G.Adj j' m := (List.isChain_cons.1 hc).1 m (by simp)
-      have hc' : (m :: rest).IsChain G.Adj := (List.isChain_cons.1 hc).2
-      have hstep : s j' + d j' ≤ s m := hs hpair
-      have ih : s m + ((m :: rest).map d).sum ≤ projectFinish d s :=
-        IH hc' m (by simp)
-      have hsum : ((j' :: m :: rest).map d).sum = d j' + ((m :: rest).map d).sum := by simp
-      rw [hsum]
-      omega
+    (hs : IsPrecedenceFeasible G d s) (c : List J) (j : J) (hc : (j :: c).IsChain G.Adj) :
+    s j + ((j :: c).map d).sum ≤ projectFinish d s := by
+  induction c generalizing j with
+  | nil => simpa [projectFinish] using Finset.le_sup (f := fun j => s j + d j) (Finset.mem_univ j)
+  | cons m c ih =>
+    obtain ⟨hjm, hc⟩ := List.isChain_cons_cons.1 hc
+    have h₁ := hs hjm
+    have h₂ := ih m hc
+    rw [List.map_cons, List.sum_cons]
+    omega
 /-- Path durations agree, network to table: the job sequence of every source-to-sink walk of
 the split network is a precedence chain of jobs that begins at a start job and ends at a
 finish job, and it is empty exactly when the walk is the declared source-to-sink arc. -/
@@ -539,13 +269,8 @@ theorem isChain_filterMap_job?_of_isArcWalk {J : Type*} {G : Digraph J}
       (∀ j ∈ (l.filterMap SplitArc.job?).head?, ∀ i, ¬ G.Adj i j) ∧
       (∀ j ∈ (l.filterMap SplitArc.job?).getLast?, ∀ k, ¬ G.Adj j k) ∧
       (l.filterMap SplitArc.job? = [] ↔ l = [.sourceSink]) := by
-  obtain ⟨hc, -, -, hs, hf, hi⟩ := walk_jobs_aux l _ _ hl
-  refine ⟨hc, hs rfl, hf rfl, ?_⟩
-  constructor
-  · exact hi rfl rfl
-  · intro hl'
-    subst hl'
-    rfl
+  obtain ⟨hc, hs, hf, he⟩ := walk_jobs_to_sink hl
+  exact ⟨hc, hs, hf, he, by rintro rfl; rfl⟩
 /-- Path durations agree, table to network: every precedence chain of jobs that begins at a
 start job and ends at a finish job is the job sequence of a source-to-sink walk of the split
 network; the empty chain is the job sequence of the declared source-to-sink arc. -/
@@ -556,19 +281,10 @@ theorem exists_isArcWalk_filterMap_job?_eq {J : Type*} {G : Digraph J} {c : List
       l.filterMap SplitArc.job? = c := by
   cases c with
   | nil => exact ⟨[.sourceSink], walk_singleton rfl rfl, rfl⟩
-  | cons j c' =>
-    have hstart' : ∀ i, ¬ G.Adj i j := hstart j (by simp)
-    have hc' : c'.IsChain G.Adj := (List.isChain_cons.1 hc).2
-    have hpair : ∀ m ∈ c'.head?, G.Adj j m := (List.isChain_cons.1 hc).1
-    have hlast' : ∀ m ∈ c'.getLast?, ∀ k, ¬ G.Adj m k :=
-      fun m hm k hkm => hfinish m (List.mem_getLast?_cons hm) k hkm
-    have hi' : c' = [] → ∀ k, ¬ G.Adj j k := by
-      intro he
-      subst he
-      exact hfinish j (by simp)
-    obtain ⟨l', hl', hfm'⟩ := exists_walk_output_of_chain c' hc' hlast' j hpair hi'
-    refine ⟨.fromSource j hstart' :: .job j :: l', walk_cons_mk rfl (walk_cons_mk rfl hl'), ?_⟩
-    rw [List.filterMap_cons_none (f := SplitArc.job?) rfl, List.filterMap_cons_some (f := SplitArc.job?) rfl, hfm']
+  | cons j c =>
+    obtain ⟨l, hl, hfm⟩ := exists_walk_output_of_chain c j hc hfinish
+    exact ⟨.fromSource j (hstart j rfl) :: .job j :: l, walk_cons_mk rfl (walk_cons_mk rfl hl),
+      congrArg (j :: ·) hfm⟩
 /-- Critical-path lower bound for the job table, transported from the owner bound
 through the split network: under precedence-feasible start ticks, the project finish is at
 least the total duration of every precedence chain of jobs, a critical (longest) chain
@@ -577,10 +293,8 @@ theorem sum_map_le_projectFinish {J : Type*} [Fintype J] {G : Digraph J} {d s : 
     (hs : IsPrecedenceFeasible G d s) {c : List J} (hc : c.IsChain G.Adj) :
     (c.map d).sum ≤ projectFinish d s := by
   cases c with
-  | nil => simp
-  | cons j c' =>
-    have h := chain_sum_le_of_head hs (j :: c') hc j (by simp)
-    omega
+  | nil => exact Nat.zero_le _
+  | cons j c => exact Nat.le_trans (Nat.le_add_left _ _) (chain_sum_le_of_head hs c j hc)
 /-- Source/sink reachability of the split network of a finite acyclic table: every event is
 reached from the source by a walk and reaches the sink by a walk, so every job lies on a
 source-to-sink walk. A finite table with a job unreachable from the source is therefore cyclic,
@@ -589,220 +303,73 @@ theorem exists_isArcWalk_source_sink {J : Type*} [Finite J] {G : Digraph J} (hG 
     (v : SplitEvent J) :
     (∃ l, IsArcWalk (splitTail G) (splitHead G) .source v l) ∧
       ∃ l, IsArcWalk (splitTail G) (splitHead G) v .sink l := by
+  have toInput (j : J) : ∃ l, IsArcWalk (splitTail G) (splitHead G) .source (.input j) l := by
+    induction j using induction_from_start hG with
+    | start j h => exact ⟨[.fromSource j h], walk_singleton rfl rfl⟩
+    | step i j hij ih =>
+      obtain ⟨w, hw⟩ := ih
+      exact ⟨_, walk_snoc (a := SplitArc.precedence i j hij)
+        (walk_snoc (a := SplitArc.job i) hw rfl) rfl⟩
+  have fromOutput (j : J) : ∃ l, IsArcWalk (splitTail G) (splitHead G) (.output j) .sink l := by
+    induction j using induction_from_finish hG with
+    | finish j h => exact ⟨[.toSink j h], walk_singleton rfl rfl⟩
+    | step j k hjk ih =>
+      obtain ⟨w, hw⟩ := ih
+      exact ⟨.precedence j k hjk :: .job k :: w, walk_cons_mk rfl (walk_cons_mk rfl hw)⟩
   cases v with
-  | source =>
-    constructor
-    · exact ⟨[], walk_nil⟩
-    · exact ⟨[.sourceSink], walk_singleton rfl rfl⟩
-  | sink =>
-    constructor
-    · exact ⟨[.sourceSink], walk_singleton rfl rfl⟩
-    · exact ⟨[], walk_nil⟩
+  | source => exact ⟨⟨[], walk_nil⟩, [.sourceSink], walk_singleton rfl rfl⟩
+  | sink => exact ⟨⟨[.sourceSink], walk_singleton rfl rfl⟩, [], walk_nil⟩
   | input j =>
-    constructor
-    · by_cases hstart : ∀ i, ¬ G.Adj i j
-      · exact ⟨[.fromSource j hstart], walk_singleton rfl rfl⟩
-      · have hex : ∃ i, G.Adj i j := by
-          by_contra hcon
-          exact hstart (fun i hij => hcon ⟨i, hij⟩)
-        obtain ⟨i, hij⟩ := hex
-        obtain ⟨w, hw⟩ := walk_source_output hG i
-        refine ⟨w ++ [.precedence i j hij], ?_⟩
-        apply walk_snoc
-        · exact hw
-        · rfl
-    · obtain ⟨w, hw⟩ := walk_output_sink hG j
-      exact ⟨.job j :: w, walk_cons_mk rfl hw⟩
+    obtain ⟨w, hw⟩ := fromOutput j
+    exact ⟨toInput j, .job j :: w, walk_cons_mk rfl hw⟩
   | output j =>
-    constructor
-    · exact walk_source_output hG j
-    · exact walk_output_sink hG j
-private theorem walk_singleton_job {J : Type*} {G : Digraph J} {m1 m2 : SplitEvent J} {j : J}
-    (hl : IsArcWalk (splitTail G) (splitHead G) m1 m2 [SplitArc.job (G := G) j]) :
-    m1 = .input j ∧ m2 = .output j := by
-  obtain ⟨h1, h2, h3, h4⟩ := hl
-  have hh : splitTail G (SplitArc.job (G := G) j) = m1 :=
-    h2 (SplitArc.job (G := G) j) (by simp [List.head?_cons])
-  have ht : splitHead G (SplitArc.job (G := G) j) = m2 :=
-    h4 (SplitArc.job (G := G) j) (by simp [List.getLast?_singleton])
-  exact ⟨hh.symm, ht.symm⟩
-private theorem walk_from_input_jobfree_nil {J : Type*} {G : Digraph J} {j : J}
-    {d : SplitEvent J} {l : List (SplitArc G)}
-    (hl : IsArcWalk (splitTail G) (splitHead G) (.input j) d l)
-    (hfree : ∀ a ∈ l, a.job? = none) : l = [] := by
-  cases l with
-  | nil => rfl
-  | cons a rest =>
-      obtain ⟨htail, _⟩ := walk_cons_pair hl
-      cases a with
-      | job j' =>
-          have hnone := hfree _ List.mem_cons_self
-          simp [SplitArc.job?] at hnone
-      | precedence i j' h =>
-          simp [splitTail] at htail
-      | fromSource j' h =>
-          simp [splitTail] at htail
-      | toSink j' h =>
-          simp [splitTail] at htail
-      | sourceSink =>
-          simp [splitTail] at htail
-private theorem adj_of_walk_output_input {J : Type*} {G : Digraph J} {i j : J}
-    {l : List (SplitArc G)}
-    (hl : IsArcWalk (splitTail G) (splitHead G) (.output i) (.input j) l)
-    (hfree : ∀ a ∈ l, a.job? = none) (hne : l ≠ []) : G.Adj i j := by
-  cases l with
-  | nil => exact absurd rfl hne
-  | cons a rest =>
-      obtain ⟨htail, hrest⟩ := walk_cons_pair hl
-      have hfree' : ∀ a ∈ rest, a.job? = none :=
-        fun a ha => hfree a (List.mem_cons.mpr (Or.inr ha))
-      cases a with
-      | job j' =>
-          have hnone := hfree _ List.mem_cons_self
-          simp [SplitArc.job?] at hnone
-      | precedence i' j' h =>
-          have hi : i' = i := by simpa [splitTail] using htail
-          have hnil : rest = [] := walk_from_input_jobfree_nil hrest hfree'
-          subst hnil
-          obtain ⟨_, _, _, h4⟩ := hl
-          have hj : splitHead G (SplitArc.precedence (G := G) i' j' h) = .input j :=
-            h4 _ (by simp [List.getLast?_singleton])
-          have hj' : j' = j := by simpa [splitHead] using hj
-          cases hi
-          cases hj'
-          exact h
-      | fromSource j' h =>
-          simp [splitTail] at htail
-      | toSink j' h =>
-          have hrest' : IsArcWalk (splitTail G) (splitHead G) .sink (.input j) rest := hrest
-          have hnil : rest = [] := walk_from_sink_nil hrest'
-          subst hnil
-          obtain ⟨_, _, _, h4⟩ := hl
-          have hs : splitHead G (SplitArc.toSink (G := G) j' h) = .input j :=
-            h4 _ (by simp [List.getLast?_singleton])
-          simp [splitHead] at hs
-      | sourceSink =>
-          simp [splitTail] at htail
-private theorem closed_jobfree_nil {J : Type*} {G : Digraph J} {v : SplitEvent J}
-    {l : List (SplitArc G)} (hl : IsArcWalk (splitTail G) (splitHead G) v v l)
-    (hfree : ∀ a ∈ l, a.job? = none) : l = [] := by
-  cases l with
-  | nil => rfl
-  | cons a rest =>
-      obtain ⟨htail, hrest⟩ := walk_cons_pair hl
-      have hfree' : ∀ a ∈ rest, a.job? = none :=
-        fun a ha => hfree a (List.mem_cons.mpr (Or.inr ha))
-      cases a with
-      | job j' =>
-          have hnone := hfree _ List.mem_cons_self
-          simp [SplitArc.job?] at hnone
-      | precedence i' j' h =>
-          have hnil : rest = [] := walk_from_input_jobfree_nil hrest hfree'
-          subst hnil
-          obtain ⟨_, _, _, h4⟩ := hl
-          have hhead : splitHead G (SplitArc.precedence (G := G) i' j' h) = v :=
-            h4 _ (by simp [List.getLast?_singleton])
-          have hcontra : SplitEvent.output i' = SplitEvent.input j' :=
-            htail.trans hhead.symm
-          cases hcontra
-      | fromSource j' h =>
-          have hnil : rest = [] := walk_from_input_jobfree_nil hrest hfree'
-          subst hnil
-          obtain ⟨_, _, _, h4⟩ := hl
-          have hhead : splitHead G (SplitArc.fromSource (G := G) j' h) = v :=
-            h4 _ (by simp [List.getLast?_singleton])
-          have hcontra : SplitEvent.source = SplitEvent.input j' :=
-            htail.trans hhead.symm
-          cases hcontra
-      | toSink j' h =>
-          have hrest' : IsArcWalk (splitTail G) (splitHead G) .sink v rest := hrest
-          have hnil : rest = [] := walk_from_sink_nil hrest'
-          subst hnil
-          obtain ⟨_, _, _, h4⟩ := hl
-          have hhead : splitHead G (SplitArc.toSink (G := G) j' h) = v :=
-            h4 _ (by simp [List.getLast?_singleton])
-          have hcontra : SplitEvent.output j' = SplitEvent.sink :=
-            htail.trans hhead.symm
-          cases hcontra
-      | sourceSink =>
-          have hrest' : IsArcWalk (splitTail G) (splitHead G) .sink v rest := hrest
-          have hnil : rest = [] := walk_from_sink_nil hrest'
-          subst hnil
-          obtain ⟨_, _, _, h4⟩ := hl
-          have hhead : splitHead G (SplitArc.sourceSink (G := G)) = v :=
-            h4 _ (by simp [List.getLast?_singleton])
-          have hcontra : SplitEvent.source = SplitEvent.sink :=
-            htail.trans hhead.symm
-          cases hcontra
-private theorem split_first_job {J : Type*} {G : Digraph J} {l : List (SplitArc G)}
-    (hex : ∃ j, SplitArc.job (G := G) j ∈ l) :
-    ∃ pre j post, l = pre ++ [SplitArc.job (G := G) j] ++ post ∧
-      ∀ x ∈ pre, x.job? = none := by
-  obtain ⟨i, hi⟩ := hex
-  have hfind : (l.findSome? SplitArc.job?).isSome :=
-    List.findSome?_isSome_iff.mpr ⟨.job i, hi, rfl⟩
-  obtain ⟨j, hj⟩ := Option.isSome_iff_exists.mp hfind
-  obtain ⟨pre, a, post, hsplit, ha, hfree⟩ := List.findSome?_eq_some_iff.mp hj
-  refine ⟨pre, j, post, ?_, hfree⟩
-  rw [hsplit, job?_some ha, List.append_assoc, List.singleton_append]
-private theorem split_last_job {J : Type*} {G : Digraph J} {l : List (SplitArc G)}
-    (hex : ∃ j, SplitArc.job (G := G) j ∈ l) :
-    ∃ pre j post, l = pre ++ [SplitArc.job (G := G) j] ++ post ∧
-      ∀ x ∈ post, x.job? = none := by
-  obtain ⟨i, hi⟩ := hex
-  obtain ⟨pre, j, post, hsplit, hfree⟩ :=
-    split_first_job (l := l.reverse) ⟨i, List.mem_reverse.mpr hi⟩
-  refine ⟨post.reverse, j, pre.reverse, ?_, fun x hx => hfree x (List.mem_reverse.mp hx)⟩
-  simpa only [List.reverse_reverse, List.reverse_append, List.reverse_singleton, List.append_assoc]
-    using congrArg List.reverse hsplit
-private theorem transGen_of_chain_append {J : Type*} {G : Digraph J} {b : J}
-    {c : List J} {a : J} (hc : (a :: (c ++ [b])).IsChain G.Adj) :
-    Relation.TransGen G.Adj a b := by
-  induction c generalizing a with
-  | nil =>
-      rw [List.nil_append] at hc
-      obtain ⟨hedge, _⟩ := List.isChain_cons_cons.mp hc
-      exact Relation.TransGen.single hedge
-  | cons d e ih =>
-      rw [List.cons_append] at hc
-      obtain ⟨had, hchain⟩ := List.isChain_cons_cons.mp hc
-      exact (Relation.TransGen.single had).trans (ih hchain)
-private theorem isChain_jobs {J : Type*} {G : Digraph J} {o d : SplitEvent J}
-    {l : List (SplitArc G)} (hl : IsArcWalk (splitTail G) (splitHead G) o d l) :
-    (l.filterMap SplitArc.job?).IsChain G.Adj :=
-  (walk_jobs_aux l o d hl).1
-private theorem jobfree_of_no_job {J : Type*} {G : Digraph J} {l : List (SplitArc G)}
-    (h : ¬ ∃ j, SplitArc.job (G := G) j ∈ l) : ∀ a ∈ l, a.job? = none := by
-  intro a ha
+    obtain ⟨w, hw⟩ := toInput j
+    exact ⟨⟨_, walk_snoc (a := SplitArc.job j) hw rfl⟩, fromOutput j⟩
+
+-- A nonempty walk between job events must cross a precedence edge, except that
+-- the duration arc alone can take a job's input to its own output.
+private def Advances {J : Type*} (G : Digraph J) : SplitEvent J → SplitEvent J → Prop
+  | _, .source => False
+  | .sink, _ => False
+  | .source, _ => True
+  | _, .sink => True
+  | .input i, .output j => i = j ∨ Relation.TransGen G.Adj i j
+  | .input i, .input j | .output i, .output j | .output i, .input j => Relation.TransGen G.Adj i j
+
+private theorem Advances.prepend {J : Type*} {G : Digraph J} (a : SplitArc G) {v : SplitEvent J}
+    (h : Advances G (splitHead G a) v) : Advances G (splitTail G a) v := by
   cases a with
-  | job j => exact absurd ⟨j, ha⟩ h
-  | precedence _ _ _ => rfl
-  | fromSource _ _ => rfl
-  | toSink _ _ => rfl
-  | sourceSink => rfl
-private theorem wrap_edge {J : Type*} {G : Digraph J} {pre post : List (SplitArc G)}
-    {jA jB : J} {v : SplitEvent J}
-    (hpost : IsArcWalk (splitTail G) (splitHead G) (.output jA) v post)
-    (hpre : IsArcWalk (splitTail G) (splitHead G) v (.input jB) pre)
-    (hfree_post : ∀ a ∈ post, a.job? = none)
-    (hfree_pre : ∀ a ∈ pre, a.job? = none) : G.Adj jA jB := by
-  have hseg := walk_append_mk hpost hpre
-  have hfree : ∀ a ∈ post ++ pre, a.job? = none := by
-    intro a ha
-    cases List.mem_append.mp ha with
-    | inl h => exact hfree_post a h
-    | inr h => exact hfree_pre a h
-  have hne : post ++ pre ≠ [] := by
-    intro hnil
-    rw [List.append_eq_nil_iff] at hnil
-    obtain ⟨hpost_nil, hpre_nil⟩ := hnil
-    obtain ⟨hpe, _, _, _⟩ := hpost
-    obtain ⟨hpre_e, _, _, _⟩ := hpre
-    have h1 : SplitEvent.output jA = v := hpe hpost_nil
-    have h2 : v = SplitEvent.input jB := hpre_e hpre_nil
-    have hcontra : SplitEvent.output jA = SplitEvent.input jB := h1.trans h2
-    cases hcontra
-  exact adj_of_walk_output_input hseg hfree hne
+  | job j =>
+    cases v with
+    | output k => exact Or.inr h
+    | _ => exact h
+  | precedence i j hij =>
+    cases v with
+    | input k => exact Relation.TransGen.head hij h
+    | output k =>
+      change j = k ∨ Relation.TransGen G.Adj j k at h
+      rcases h with rfl | h
+      · exact .single hij
+      · exact Relation.TransGen.head hij h
+    | _ => exact h
+  | fromSource => cases v <;> trivial
+  | toSink | sourceSink => cases v <;> exact h.elim
+
+private theorem advances_of_walk {J : Type*} {G : Digraph J} {u v : SplitEvent J}
+    {l : List (SplitArc G)} (hl : IsArcWalk (splitTail G) (splitHead G) u v l) (hne : l ≠ []) :
+    Advances G u v := by
+  induction l generalizing u with
+  | nil => exact absurd rfl hne
+  | cons a l ih =>
+    obtain ⟨rfl, hl'⟩ := walk_cons_pair hl
+    by_cases hnil : l = []
+    · rw [← hl'.1 hnil]
+      cases a with
+      | job j => exact Or.inl rfl
+      | precedence i j h => exact .single h
+      | _ => trivial
+    · exact Advances.prepend a (ih hl' hnil)
+
 /-- The split network of an acyclic table has no nonempty closed walk: such a walk would run
 through a cycle of precedences. This is the closed-walk premise of
 `exists_isFeasibleSchedule_eq_sum` for the split network; no finiteness is needed. -/
@@ -810,87 +377,23 @@ theorem eq_nil_of_isArcWalk_split_self {J : Type*} {G : Digraph J} (hG : G.IsAcy
     ∀ v (l : List (SplitArc G)), IsArcWalk (splitTail G) (splitHead G) v v l → l = [] := by
   intro v l hl
   by_contra hne
-  have hasJob : ∃ j, SplitArc.job (G := G) j ∈ l := by
-    by_contra hnoj
-    exact hne (closed_jobfree_nil hl (jobfree_of_no_job hnoj))
-  obtain ⟨pre₁, j₁, post₁, hsplit₁, hfree₁⟩ := split_first_job hasJob
-  rw [hsplit₁, List.append_assoc] at hl
-  obtain ⟨m1, hpre₁, hmid₁⟩ := walk_append hl
-  obtain ⟨m2, hsing₁, hpost₁⟩ := walk_append hmid₁
-  obtain ⟨hm1, hm2⟩ := walk_singleton_job hsing₁
-  subst hm1
-  subst hm2
-  obtain hpost_job | hpost_nojob := Classical.em (∃ j, SplitArc.job (G := G) j ∈ post₁)
-  · obtain ⟨pre₂, j_k, post₂, hsplit₂, hfree₂⟩ := split_last_job hpost_job
-    rw [hsplit₂, List.append_assoc] at hpost₁
-    obtain ⟨m3, hpre₂, hmid₂⟩ := walk_append hpost₁
-    obtain ⟨m4, hsing₂, hpost₂⟩ := walk_append hmid₂
-    obtain ⟨hm3, hm4⟩ := walk_singleton_job hsing₂
-    subst hm3
-    subst hm4
-    have hfm1 : pre₁.filterMap SplitArc.job? = [] :=
-      List.filterMap_eq_nil_iff.mpr hfree₁
-    have hfm2 : post₂.filterMap SplitArc.job? = [] :=
-      List.filterMap_eq_nil_iff.mpr hfree₂
-    have hchain := isChain_jobs hl
-    rw [hsplit₂] at hchain
-    have hjobs : (pre₁ ++ ([SplitArc.job (G := G) j₁] ++
-          ((pre₂ ++ [SplitArc.job (G := G) j_k]) ++ post₂))).filterMap SplitArc.job? =
-        j₁ :: (pre₂.filterMap SplitArc.job? ++ [j_k]) := by
-      simp [List.filterMap_append, hfm1, hfm2, SplitArc.job?]
-    rw [hjobs] at hchain
-    have htrans : Relation.TransGen G.Adj j₁ j_k := transGen_of_chain_append hchain
-    have hedge : G.Adj j_k j₁ := wrap_edge hpost₂ hpre₁ hfree₂ hfree₁
-    exact hG j₁ (htrans.trans (Relation.TransGen.single hedge))
-  · have hfreePost := jobfree_of_no_job hpost_nojob
-    have hedge : G.Adj j₁ j₁ := wrap_edge hpost₁ hpre₁ hfreePost hfree₁
-    exact hG j₁ (Relation.TransGen.single hedge)
+  have h := advances_of_walk hl hne
+  cases v with
+  | input j => exact hG j h
+  | output j => exact hG j h
+  | _ => exact h
 /-- The split network of a finite table has finitely many arcs: one duration arc per job, at most
 one precedence arc per ordered pair of jobs, at most one source arc and one sink arc per job, and
 the declared arc. This is the finiteness premise of `exists_isFeasibleSchedule_eq_sum` for the
 split network. -/
 instance finite_splitArc {J : Type*} [Finite J] (G : Digraph J) : Finite (SplitArc G) := by
-  letI := Classical.propDecidable
-  letI : DecidableEq (SplitArc G) := fun a b => Classical.propDecidable (a = b)
-  have hJ : Fintype J := Fintype.ofFinite J
-  refine @Finite.of_fintype _ ⟨?_, ?_⟩
-  · exact (@Finset.univ J hJ).image SplitArc.job ∪
-      ((@Finset.univ J hJ).biUnion fun i =>
-        (((@Finset.univ J hJ).filter (fun j => G.Adj i j)).attach.image
-          (fun x : { x : J // x ∈ (@Finset.univ J hJ).filter (fun j => G.Adj i j) } =>
-            SplitArc.precedence i x.1 (Finset.mem_filter.mp x.2).2))) ∪
-      (((@Finset.univ J hJ).filter (fun j => ∀ i, ¬ G.Adj i j)).attach.image
-        (fun x : { x : J // x ∈ (@Finset.univ J hJ).filter (fun j => ∀ i, ¬ G.Adj i j) } =>
-          SplitArc.fromSource x.1 (Finset.mem_filter.mp x.2).2)) ∪
-      (((@Finset.univ J hJ).filter (fun j => ∀ k, ¬ G.Adj j k)).attach.image
-        (fun x : { x : J // x ∈ (@Finset.univ J hJ).filter (fun j => ∀ k, ¬ G.Adj j k) } =>
-          SplitArc.toSink x.1 (Finset.mem_filter.mp x.2).2)) ∪
-      {SplitArc.sourceSink}
-  · intro a
-    cases a with
-    | job j =>
-      simp only [Finset.mem_union]
-      refine Or.inl (Or.inl (Or.inl (Or.inl ?_)))
-      exact Finset.mem_image.mpr ⟨j, @Finset.mem_univ J hJ j, rfl⟩
-    | precedence i j h =>
-      simp only [Finset.mem_union]
-      refine Or.inl (Or.inl (Or.inl (Or.inr ?_)))
-      refine Finset.mem_biUnion.mpr ⟨i, @Finset.mem_univ J hJ i, ?_⟩
-      refine Finset.mem_image.mpr ⟨⟨j, ?_⟩, Finset.mem_attach _ _, rfl⟩
-      exact Finset.mem_filter.mpr ⟨@Finset.mem_univ J hJ j, h⟩
-    | fromSource j h =>
-      simp only [Finset.mem_union]
-      refine Or.inl (Or.inl (Or.inr ?_))
-      refine Finset.mem_image.mpr ⟨⟨j, ?_⟩, Finset.mem_attach _ _, rfl⟩
-      exact Finset.mem_filter.mpr ⟨@Finset.mem_univ J hJ j, h⟩
-    | toSink j h =>
-      simp only [Finset.mem_union]
-      refine Or.inl (Or.inr ?_)
-      refine Finset.mem_image.mpr ⟨⟨j, ?_⟩, Finset.mem_attach _ _, rfl⟩
-      exact Finset.mem_filter.mpr ⟨@Finset.mem_univ J hJ j, h⟩
-    | sourceSink =>
-      simp only [Finset.mem_union]
-      refine Or.inr ?_
-      exact Finset.mem_singleton.mpr rfl
+  let f : SplitArc G → Option (Fin 4 × J × J)
+    | .job j => some (0, j, j)
+    | .precedence i j _ => some (1, i, j)
+    | .fromSource j _ => some (2, j, j)
+    | .toSink j _ => some (3, j, j)
+    | .sourceSink => none
+  refine Finite.of_injective f fun a b h => ?_
+  cases a <;> cases b <;> simp_all [f]
 
 end Cslib.Scheduling.ProjectNetwork
