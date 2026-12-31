@@ -87,19 +87,18 @@ $$
 The first identity uses the head convention of `FluidDynamics.PorousMedia.darcyFlux_isotropic`
 and the constant-factor rule `MathlibExt.Probability.FokkerPlanck.pderiv_const_mul`.
 The second is derived here from `MathlibExt.Probability.FokkerPlanck.pderiv_mul`. The
-underscored hypotheses retain the physical signs, time interval and time regularity of the
-model; the substitution itself only needs the local laws and spatial regularity.
+The physical model also assumes `I` is an open interval, `h > 0`, `C¹` time regularity, and
+`K, S > 0`; the substitution itself needs only the local laws and spatial regularity.
 
 Source: [M. L. Kavvas, T. Tu, A. Ercan and J. Polsinelli, *Fractional governing equations of
 transient groundwater flow in unconfined aquifers with multi-fractional dimensions in
 fractional time* (§2, pp. 3–5, (3), (7)–(8) and (16) for the geometry, storage and balance;
 §3, p. 5, (18) and (20) for the discharge; §4, p. 6, (23) for the ordinary, integer-order
 equation)][kavvas2020fractional] (not read; unverified). -/
-theorem law {U : Set Plane} {I : Set ℝ} (hu : IsOpen U) (_hi : IsOpen I) (_int : I.OrdConnected)
-    (h : ℝ → Plane → ℝ) (_hp : ∀ t ∈ I, ∀ x ∈ U, 0 < h t x)
+theorem law {U : Set Plane} {I : Set ℝ} (hu : IsOpen U)
+    (h : ℝ → Plane → ℝ)
     (space : ∀ t ∈ I, ContDiffOn ℝ 2 (h t) U)
-    (_time : ∀ x ∈ U, ContDiffOn ℝ 1 (fun s ↦ h s x) I)
-    (K S : ℝ) (_hk : 0 < K) (_hs : 0 < S) (Q : ℝ → Plane → Plane)
+    (K S : ℝ) (Q : ℝ → Plane → Plane)
     (darcy : ∀ t ∈ I, ∀ x ∈ U, Q t x = (-K * h t x) • grad (h t) x)
     (balance : ∀ t ∈ I, ∀ x ∈ U, S * deriv (fun s ↦ h s x) t + divergence (Q t) x = 0) :
     ∀ t ∈ I, ∀ x ∈ U,

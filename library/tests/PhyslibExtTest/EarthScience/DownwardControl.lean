@@ -79,8 +79,8 @@ example {x z : ℝ} (hx : x ∈ Ioo 0 (π / 2)) (hz : 0 < z) :
   have top (y : ℝ) : Tendsto (fun s => density 1 s * W y s) atTop (𝓝 0) := by
     simpa only [density, div_one, W, zero_mul] using
       tendsto_exp_neg_atTop_nhds_zero.mul_const (W y 0)
-  have h := diagnosis (G := fun _ _ => 1) isOpen_Ioo ordConnected_Ioo (Or.inl (Subset.refl I))
-    1 (1 / 2) zero_lt_one (by norm_num) zero_lt_one V W contDiffOn_const cv cw
+  have h := diagnosis (G := fun _ _ => 1) isOpen_Ioo (Or.inl (Subset.refl I))
+    1 (1 / 2) zero_lt_one (by norm_num) V W contDiffOn_const cw
     (by intro y hy s _; norm_num [coriolis, V]; field_simp [(sn y hy).ne'])
     (fun y hy s _ => mass y hy s) (fun y _ => top y)
     (fun s _ => ⟨constant_weights I s 1, by simpa only [deriv_const] using constant_weights I s 0⟩)

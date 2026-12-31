@@ -198,13 +198,13 @@ the label derivative of the velocity along the circuit. Label derivatives are on
 piece endpoints, so the two tangents at a corner need not agree.
 
 At every time in `I` the circulation `∮ u · dx` has derivative `−∮ ρ⁻¹ ∇p · dx`. Both line
-integrals are sums over the pieces. The assumption `_interval` retains the physical time
-interval, although the derivative at each time uses only an open neighborhood.
+integrals are sums over the pieces (the physical setting takes `I` an open interval, though the
+derivative at each time uses only openness of `I`).
 
 Source: [H. Lamb, *Hydrodynamics* (6th ed., 1932, Dover printing, 1945, Arts. 5 (1) and 6 (2),
 pp. 3–4; Art. 32 (4), p. 35; Art. 33, line-element calculation before (2) and circulation
 law (3), p. 36; Art. 166a (1)–(3), p. 247)][lamb1932hydrodynamics] (not read; unverified). -/
-theorem result (hI : IsOpen I) (_interval : I.OrdConnected) (hU : IsOpen U)
+theorem result (hI : IsOpen I) (hU : IsOpen U)
     (hu : ContDiffOn ℝ 1 u (I ×ˢ U)) (hρ : ContDiffOn ℝ 1 ρ (I ×ˢ U))
     (hp : ContDiffOn ℝ 1 p (I ×ˢ U)) (hφ : ContDiffOn ℝ 1 φ (I ×ˢ U))
     (pos : ∀ z ∈ I ×ˢ U, 0 < ρ z) (eq : law (I ×ˢ U) u ρ p φ)
