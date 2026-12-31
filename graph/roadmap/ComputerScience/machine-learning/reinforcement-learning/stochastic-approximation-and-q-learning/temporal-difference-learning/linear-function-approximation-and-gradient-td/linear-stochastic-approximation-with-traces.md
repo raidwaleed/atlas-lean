@@ -31,7 +31,9 @@ For $d=0$ there is only the zero vector.
 The probabilistic step is simultaneous control of weighted coefficient sums on
 successive blocks of prescribed total step size. The deterministic step compares
 one block to the affine mean recursion, with an error estimate that allows the
-starting norm of the block to be arbitrarily large.
+starting norm of the block to be arbitrarily large. Both steps have pages of their own,
+listed first under Proof depends on; combining them over blocks of smaller and smaller
+total step size needs no further page.
 
 ## Depends on
 
@@ -40,8 +42,9 @@ starting norm of the block to be arbitrarily large.
 
 ## Proof depends on
 
-- [Weighted second-moment bound for trace products](a-square-sum-estimate-for-weighted-trace-fluctuations.md)
-- [A nonnegative function with finite integral is finite almost everywhere](../../../../../../Probability/concentration-inequalities/markov-s-inequality/ae-lt-top.md)
+- [Block sums of centred trace products tend to zero almost surely](block-sums-of-centred-trace-products-vanish.md), for the probabilistic step
+- [One block of a perturbed affine recursion with a negative definite mean](one-block-of-a-perturbed-affine-recursion.md), for the deterministic step
+- [Bounded trace and limiting mean matrix](forgetting-the-past-in-a-finite-markov-trace-observation.md)
 
 ## Sources
 
