@@ -12,12 +12,10 @@ public import CSLibExt.Complexity.NPComplete.PathwidthDefs
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.PathwidthLayout
-import Mathlib.Tactic.Linarith
 
 /-!
 # PATHWIDTH belongs to NP
@@ -51,15 +49,10 @@ noncomputable def pathwidthDec :
 
 end
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory Finset
-open MaximumLeafSpanningTree (gcInst gcCheck_eq)
-open GraphColoring.Verification (gcCheck isPolyTime_gcCheck)
+open MetaMathlibExt BitstringEncoding Finset
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open Cslib.Complexity.PolyTimeKit
 
-private abbrev Bits := List Bool
-private abbrev Edge := ℕ × ℕ
 private abbrev Row := ℕ × ℕ × ℕ × ℕ
 
 private def fits (n k : ℕ) (r : Row) : Bool :=
@@ -72,11 +65,15 @@ private def compatible (r s : Row) : Bool :=
     decide (r.2.2.1 = s.2.2.1) && decide (r.2.2.2 = s.2.2.2)
   else !(decide (r.2.1 = s.2.1) && meet r.2.2 s.2.2)
 
-private def covers (e : Edge) (r s : Row) : Bool :=
+private def covers (e : ℕ × ℕ) (r s : Row) : Bool :=
   decide (r.1 = e.1) && decide (s.1 = e.2) && meet r.2.2 s.2.2
 
+private instance instDecidableWellFormed (i : PathwidthChordalGraphsInstance) :
+    Decidable (WellFormed i) := inferInstanceAs (Decidable (_ ∧ _))
+
+-- The verifier on a decoded instance and a decoded certificate.
 private def check (i : PathwidthChordalGraphsInstance) (rs : List Row) : Bool :=
-  rs.all (fits i.1 i.2.2) && (rs.all fun r => rs.all (compatible r)) &&
+  decide (WellFormed i) && rs.all (fits i.1 i.2.2) && (rs.all fun r => rs.all (compatible r)) &&
     i.2.1.all fun e => rs.any fun r => rs.any (covers e r)
 
 private theorem meet_iff (a b : ℕ × ℕ) : meet a b = true ↔ a.1 ≤ b.2 ∧ b.1 ≤ a.2 := by
@@ -87,11 +84,11 @@ private theorem fits_iff (n k : ℕ) (r : Row) : fits n k r = true ↔
   simp [fits, and_assoc]
 
 private theorem sound {i : PathwidthChordalGraphsInstance} {rs : List Row}
-    (h : check i rs = true) : PathwidthChordalGraphsFeasible i := by
+    (h : check i rs = true) : WellFormed i ∧ PathwidthChordalGraphsFeasible i := by
   classical
   simp only [check, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, fits_iff, covers,
     decide_eq_true_eq] at h
-  obtain ⟨⟨hf, hc⟩, he⟩ := h
+  obtain ⟨⟨⟨hw, hf⟩, hc⟩, he⟩ := h
   -- Choose a single row for each vertex; repetitions have identical intervals.
   have select (v : Fin i.1) : ∃ r : Row, r.1 = v.val ∧
       (r ∈ rs ∨ r = (v.val, 0, i.1 + v.val, i.1 + v.val)) ∧
@@ -123,7 +120,7 @@ private theorem sound {i : PathwidthChordalGraphsInstance} {rs : List Row}
     obtain ⟨-, f, -⟩ := bounds v
     exact ⟨⟨max (I u).1 (I v).1, (max_le c b).trans_lt d⟩,
       (hit ..).mpr ⟨le_max_left .., max_le c b⟩, (hit ..).mpr ⟨le_max_right .., max_le a f⟩⟩
-  refine ⟨_, X, ⟨fun v => ⟨⟨_, (bounds v).2.2⟩, (hit ..).mpr ⟨(bounds v).2.1, le_rfl⟩⟩,
+  refine ⟨hw, _, X, ⟨fun v => ⟨⟨_, (bounds v).2.2⟩, (hit ..).mpr ⟨(bounds v).2.1, le_rfl⟩⟩,
     ?_, ?_⟩, ?_⟩
   · intro u v huv
     change _ ∧ ((u.val, v.val) ∈ i.2.1 ∨ (v.val, u.val) ∈ i.2.1) at huv
@@ -187,7 +184,7 @@ private theorem slots {n k : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
 
 private theorem complete {i : PathwidthChordalGraphsInstance} (hw : WellFormed i)
     (hf : PathwidthChordalGraphsFeasible i) :
-    ∃ rs, check i rs = true ∧ rs.length = 2 * i.2.1.length ∧ ∀ r ∈ rs, r.1 < i.1 := by
+    ∃ rs, check i rs = true ∧ (bitEncode rs).length ≤ 5 * (bitEncode i).length ^ 2 := by
   classical
   have layout := SimpleGraph.hasPathwidthAtMost_iff_layout.mp
     (show (Graph i).HasPathwidthAtMost i.2.2 from hf)
@@ -221,11 +218,11 @@ private theorem complete {i : PathwidthChordalGraphsInstance} (hw : WellFormed i
   let left (a : {a // a ∈ i.2.1}) : Fin i.1 := ⟨a.val.1, (hw.1.2 _ a.property).1⟩
   let right (a : {a // a ∈ i.2.1}) : Fin i.1 := ⟨a.val.2, (hw.1.2 _ a.property).2.1⟩
   let vs := i.2.1.attach.map left ++ i.2.1.attach.map right
-  refine ⟨vs.map mk, ?_, by simp [vs, two_mul], ?_⟩
+  refine ⟨vs.map mk, ?_, ?_⟩
   · simp only [check, Bool.and_eq_true, List.all_eq_true, List.forall_mem_map, fits_iff,
       List.any_eq_true, covers, decide_eq_true_eq, meet_iff]
-    refine ⟨⟨fun v _ => ⟨Nat.le_of_lt_succ (c v).isLt, hlast v v (.inl rfl), (e (last v)).isLt⟩,
-      fun x _ y _ => compat x y⟩, fun a ha => ?_⟩
+    refine ⟨⟨⟨hw, fun v _ => ⟨Nat.le_of_lt_succ (c v).isLt, hlast v v (.inl rfl),
+      (e (last v)).isLt⟩⟩, fun x _ y _ => compat x y⟩, fun a ha => ?_⟩
     let p : {a // a ∈ i.2.1} := ⟨a, ha⟩
     have hadj : (Graph i).Adj (left p) (right p) :=
       ⟨fun h => (hw.1.2 _ ha).2.2.1 (congrArg Fin.val h), .inl ha⟩
@@ -233,222 +230,43 @@ private theorem complete {i : PathwidthChordalGraphsInstance} (hw : WellFormed i
     refine ⟨mk (left p), List.mem_map_of_mem (List.mem_append_left _ (List.mem_map_of_mem hp)),
       mk (right p), List.mem_map_of_mem (List.mem_append_right _ (List.mem_map_of_mem hp)),
       ⟨rfl, rfl⟩, hlast _ _ (.inr hadj.symm), hlast _ _ (.inr hadj)⟩
-  · intro r hr
-    obtain ⟨v, -, rfl⟩ := List.mem_map.mp hr
-    exact v.isLt
-
-/-! ### Reading the intervals from framed bit strings -/
-
-private def edge (s : Bits) : Edge := (decodeNat (firstFrame s), decodeNat (afterFrame s))
-
-private theorem edge_eq {s : Bits} {e : Edge} (h : bitDecode s = some e) : edge s = e :=
-  Prod.ext (Option.some.inj (decode_pair_fields h).1) (Option.some.inj (decode_pair_fields h).2)
-
-private def readRow (s : Bits) : Row :=
-  (decodeNat (firstFrame s), decodeNat (firstFrame (afterFrame s)),
-    edge (afterFrame (afterFrame s)))
-
-private theorem readRow_eq {s : Bits} {r : Row} (h : bitDecode s = some r) : readRow s = r := by
-  obtain ⟨hv, ht⟩ := decode_pair_fields h
-  obtain ⟨hc, hi⟩ := decode_pair_fields ht
-  exact Prod.ext (Option.some.inj hv) (Prod.ext (Option.some.inj hc) (edge_eq hi))
-
--- Pass the edge and the first candidate row to the inner search for a second row.
-private def secondRow (p s : Bits) : Bool :=
-  covers (edge (firstFrame p)) (readRow (afterFrame p)) (readRow s)
-
-private def firstRow (p r : Bits) : Bool :=
-  anyF secondRow (delimit (firstFrame p) ++ r) (afterFrame p)
-
-private def covered (w e : Bits) : Bool := anyF firstRow (delimit e ++ w) w
-
-private theorem covered_eq {w e : Bits} {rs : List Row} {a : Edge}
-    (hw : bitDecode w = some rs) (he : bitDecode e = some a) :
-    covered w e = rs.any fun r => rs.any (covers a r) := by
-  apply anyF_decode hw
-  intro r u hr
-  simp only [firstRow, firstFrame_delimit, afterFrame_delimit]
-  apply anyF_decode hw
-  intro s v hs
-  simp only [secondRow, firstFrame_delimit, afterFrame_delimit, edge_eq he, readRow_eq hr,
-    readRow_eq hs]
-
-private def checkRaw (x w : Bits) : Bool :=
-  let n := firstFrame x
-  let es := firstFrame (afterFrame x)
-  let k := afterFrame (afterFrame x)
-  allF (fun p r => fits (decodeNat (firstFrame p)) (decodeNat (afterFrame p)) (readRow r))
-    (delimit n ++ k) w &&
-    allF (fun l a => allF (fun b c => compatible (readRow b) (readRow c)) a l) w w &&
-    allF covered w es
-
-private theorem checkRaw_eq {x w : Bits} {i : PathwidthChordalGraphsInstance} {rs : List Row}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some rs) : checkRaw x w = check i rs := by
-  obtain ⟨hn, ht⟩ := decode_pair_fields hx
-  obtain ⟨he, hk⟩ := decode_pair_fields ht
-  unfold checkRaw check
-  dsimp only
-  congr 1
-  · congr 1
-    · apply allF_decode hw
-      intro r a hr
-      simp only [firstFrame_delimit, afterFrame_delimit, Option.some.inj hn, Option.some.inj hk,
-        readRow_eq hr]
-    · apply allF_decode hw
-      intro r a hr
-      apply allF_decode hw
-      intro s b hs
-      rw [readRow_eq hr, readRow_eq hs]
-  · exact allF_decode he fun _ _ ha => covered_eq hw ha
-
-private def verify (q : Bits × Bits) : Bool :=
-  let es := firstFrame (afterFrame q.1)
-  (bitDecode (α := PathwidthChordalGraphsInstance) q.1).isSome &&
-    (bitDecode (α := List Row) q.2).isSome &&
-    gcCheck (gcInst (firstFrame q.1) es) es &&
-    decide (0 < decodeNat (afterFrame (afterFrame q.1))) && checkRaw q.1 q.2
-
-open GraphColoring.Verification in
-private theorem verify_iff {x w : Bits} {i : PathwidthChordalGraphsInstance} {rs : List Row}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some rs) :
-    verify (x, w) = true ↔ WellFormed i ∧ check i rs = true := by
-  obtain ⟨hn, ht⟩ := decode_pair_fields hx
-  obtain ⟨he, hk⟩ := decode_pair_fields ht
-  -- With the edge list itself as the colours, the colouring test checks exactly simplicity.
-  have hg : ok i.1 i.1 i.2.1 i.2.1 = true ↔ GraphColoring.WellFormed i := by
-    refine ⟨fun h => (GraphColoring.Verification.sound h).1, fun h => ?_⟩
-    simp only [ok, recs, List.zipWith_self, Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true,
-      bne_iff_ne, List.all_eq_true, List.forall_mem_map, single_iff, allPairs_iff,
-      List.pairwise_map, true_and]
-    refine ⟨⟨em _, fun e he => ?_⟩, h.1.imp_of_mem ?_⟩
-    · obtain ⟨a, b, c, -⟩ := h.2 e he
-      exact ⟨a, b, a, b, c, c⟩
-    · intro a b ha hb hab
-      rw [pairOk_iff]
-      have rev := (h.2 a ha).2.2.2
-      refine ⟨fun h => hab (Prod.ext h.1 h.2), fun h => ?_, id, id, id, id⟩
-      have swap : (a.2, a.1) = b := Prod.ext h.2 h.1
-      exact rev (swap.symm ▸ hb)
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
-    gcCheck_eq hn he he, hg, Option.some.inj hk, decide_eq_true_eq, checkRaw_eq hx hw]
-  rfl
-
-/-! ### Polynomial time -/
-
-private theorem polyMeet {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => meet (edge (a s)) (edge (b s)) :=
-  combine Bool.and (polyNotB (polyNatLt (hb.comp polyAfterFrame) (ha.comp polyFirstFrame)))
-    (polyNotB (polyNatLt (ha.comp polyAfterFrame) (hb.comp polyFirstFrame)))
-
-private theorem polyCovered : IsPolyTime fun s => covered (firstFrame s) (afterFrame s) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have e := f.comp f
-  have r := f.comp a
-  have interval := a.comp a
-  have h : IsPolyTime fun s => secondRow (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (polyNatEq (r.comp f) (e.comp f))
-      (polyNatEq (a.comp f) (e.comp a))) (polyMeet (r.comp interval) (a.comp interval))
-  exact polyAnyF (P := firstRow) (polyAnyF (P := secondRow) h (polyPack e a) r) (polyPack a f) f
-
-private theorem polyCheck {x w : Bits → Bits} (hx : IsPolyTime x) (hw : IsPolyTime w) :
-    IsPolyTime fun s => checkRaw (x s) (w s) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have slot := a.comp f
-  have interval := a.comp a
-  have u := f.comp interval
-  have v := a.comp interval
-  have hc : IsPolyTime fun s => compatible (readRow (firstFrame s)) (readRow (afterFrame s)) :=
-    polyIteB (polyNatEq (f.comp f) (a.comp f)) (combine Bool.and
-      (polyNatEq (u.comp f) (v.comp f)) (polyNatEq (u.comp a) (v.comp a)))
-      (polyNotB (combine Bool.and (polyNatEq (f.comp slot) (a.comp slot)) (polyMeet u v)))
-  unfold checkRaw
-  refine combine Bool.and (combine Bool.and ?_ ?_) (polyAllF (P := covered) polyCovered hw
-    (hx.comp slot))
-  · apply polyAllF _ (polyPack (hx.comp f) (hx.comp interval)) hw
-    exact combine Bool.and (combine Bool.and (polyNotB (polyNatLt (f.comp a) (a.comp slot)))
-      (polyNotB (polyNatLt (v.comp a) (v.comp f)))) (polyNatLt (v.comp a) (f.comp f))
-  · apply polyAllF _ hw hw
-    exact polyAllF (P := fun b c => compatible (readRow b) (readRow c)) hc a f
-
-private theorem polyVerify : IsPolyTime verify := by
-  have unframe : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have x := polyFirstFrame.comp unframe
-  have w := polyAfterFrame.comp unframe
-  have a := x.comp polyAfterFrame
-  have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have inst : PolyDecodable PathwidthChordalGraphsInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list pair)
-      polyDecodable_nat)
-  have cert : PolyDecodable (List Row) := polyDecodable_list (polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod polyDecodable_nat pair))
-  have n := x.comp polyFirstFrame
-  have es := a.comp polyFirstFrame
-  have hg := (StreamScan.polyPair (StreamScan.polyAppend
-    (StreamScan.polyAppend (n.comp StreamScan.polyDelimit) (es.comp StreamScan.polyDelimit)) n)
-    es).comp isPolyTime_gcCheck
-  have hk := polyNatLt (polyConst []) (a.comp polyAfterFrame)
-  have raw := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (inst _ x) (cert _ w)) hg) hk) (polyCheck x w)
-  refine polyFromRaw raw fun ⟨b, c⟩ => ?_
-  rw [show bitEncode (b, c) = delimit (bitEncode b) ++ bitEncode c from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
-  rfl
-
-/-! ### Certificate length and membership -/
-
-private theorem short {x : Bits} {i : PathwidthChordalGraphsInstance} (hx : bitDecode x = some i)
-    {rs : List Row} (hc : check i rs = true) (hl : rs.length = 2 * i.2.1.length)
-    (hb : ∀ r ∈ rs, r.1 < i.1) :
-    (bitEncode rs).length ≤ (Polynomial.C 42 * (Polynomial.X + 1) ^ 2).eval x.length := by
-  obtain ⟨hn, ht⟩ := decode_pair_fields hx
-  have sn := MinimumEquivalentDigraph.size_decodeNat_le (firstFrame x)
-  have sk := MinimumEquivalentDigraph.size_decodeNat_le (afterFrame (afterFrame x))
-  rw [Option.some.inj hn] at sn
-  rw [Option.some.inj (decode_pair_fields ht).2] at sk
-  have hs := length_frames x
-  have ht' := length_afterFrame_le (afterFrame x)
-  simp only [check, Bool.and_eq_true, List.all_eq_true] at hc
-  have hf := hc.1.1
-  refine (MinimumEquivalentDigraph.length_encode_list_le rs (7 * (x.length + 1) + 3) ?_).trans ?_
-  · intro r hr
-    obtain ⟨a, b, c⟩ := (fits_iff ..).mp (hf _ hr)
-    have := (Nat.size_le_size (hb _ hr).le).trans sn
-    have := (Nat.size_le_size a).trans sk
-    have := (Nat.size_le_size (b.trans c.le)).trans sn
-    have := (Nat.size_le_size c.le).trans sn
-    change (delimit (bitEncode r.1) ++ (delimit (bitEncode r.2.1) ++ bitEncode r.2.2)).length ≤ _
-    rw [List.length_append, List.length_append, length_delimit, length_delimit,
-      BinaryNatEncoding.length_bitEncode, BinaryNatEncoding.length_bitEncode,
-      BinaryNatEncoding.bitEncode_pair_nat_length]
-    omega
-  · have hlen : rs.length ≤ 2 * x.length := hl.trans_le
-      (Nat.mul_le_mul_left 2 (decoded_middle_list_length_le hx))
-    apply (Nat.mul_le_mul_right _ hlen).trans
-    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
-      Polynomial.eval_X, Polynomial.eval_one]
-    nlinarith
+  · have hrow : ∀ r ∈ vs.map mk, (bitEncode r).length ≤ 5 * i.1.size + 2 * i.2.2.size + 3 := by
+      intro r hr
+      obtain ⟨v, -, rfl⟩ := List.mem_map.mp hr
+      have size (x : Fin i.1) := Nat.size_le_size x.isLt.le
+      have := size v
+      have := size (e v)
+      have := size (e (last v))
+      have := Nat.size_le_size (Nat.le_of_lt_succ (c v).isLt)
+      simp only [mk, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      omega
+    have hE := length_le_length_bitEncode i.2.1
+    have hl : (vs.map mk).length = 2 * i.2.1.length := by simp [vs, two_mul]
+    have hi := length_bitEncode_prod i
+    rw [length_bitEncode_prod i.2] at hi
+    simp only [BinaryNatEncoding.length_bitEncode] at hi
+    calc
+      _ ≤ _ := length_bitEncode_list_le hrow
+      _ ≤ (bitEncode i).length * (5 * (bitEncode i).length) :=
+        Nat.mul_le_mul (by omega) (by omega)
+      _ = _ := by ring
 
 /-- **PATHWIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
 in polynomial time. -/
 public theorem pathwidth_mem_NP :
     pathwidthDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 42 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := PathwidthChordalGraphsInstance) x with
-  | none => simp [pathwidthDec, hx, verify]
-  | some i =>
-    simp only [pathwidthDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨rs, hc, hl, hb⟩ := complete hw hf
-      exact ⟨bitEncode rs, short hx hc hl hb, (verify_iff hx (bitDecode_bitEncode rs)).mpr ⟨hw, hc⟩⟩
-    · rintro ⟨w, -, hv⟩
-      cases hr : bitDecode (α := List Row) w with
-      | none => simp [verify, hr] at hv
-      | some rs =>
-        obtain ⟨hw, hc⟩ := (verify_iff hx hr).mp hv
-        exact ⟨hw, sound hc⟩
+  have hV : PolyRaw fun z : PathwidthChordalGraphsInstance × List Row => check z.1 z.2 := by
+    unfold check WellFormed fits compatible covers meet
+    simp only [← List.dedup_eq_self, ne_eq, Bool.decide_and, decide_not, List.decide_forall_mem]
+    fun_prop
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ PathwidthChordalGraphsFeasible i)
+    ?canonI ?decI ?canonC ?decC (fun x => ?_) hV (fun _ _ => sound) (5 * Polynomial.X ^ 2) ?_
+  case canonI | canonC =>
+    repeat' first | exact polyCanonical_nat | apply polyCanonical_prod | apply polyCanonical_list
+  case decI | decC =>
+    repeat' first | exact polyDecodable_nat | apply polyDecodable_prod | apply polyDecodable_list
+  · cases h : bitDecode (α := PathwidthChordalGraphsInstance) x <;> simp [pathwidthDec, h]
+  · rintro i ⟨hw, hf⟩
+    simpa using complete hw hf
 
 end MetaMathlibExt.Complexity.NPComplete.Pathwidth
