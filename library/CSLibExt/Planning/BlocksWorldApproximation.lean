@@ -170,6 +170,12 @@ private theorem misplaced_iff {u g : State n} {b : Fin n} :
     · exact ⟨b, Relation.ReflTransGen.refl, h⟩
     · exact misplaced_of_sits hbd hd
 
+/-- If `b` sits on the table in `u`, it is misplaced exactly when it sits on a block in `g`. -/
+private theorem misplaced_on_table_iff {u g : State n} {b : Fin n} (hb : u b = none) :
+    Misplaced u g b ↔ g b ≠ none := by
+  rw [misplaced_iff, hb]
+  simp [eq_comm]
+
 -- The blocks below a block other than a clear block `b` do not include `b`, and do not change
 -- when only the support of `b` changes.
 private theorem below_transfer {u u' : State n} {b : Fin n} (hu : ∀ y, y ≠ b → u' y = u y)
@@ -224,48 +230,27 @@ private theorem phase_one (g : State n) :
       hmin a ⟨misplaced_of_sits hab hbS.1, by rw [hab]; simp⟩ (Relation.TransGen.single hab)
     set u' := Function.update u b none with hu'
     have hsame : ∀ y, y ≠ b → u' y = u y := fun y hy => Function.update_of_ne hy _ _
-    have hcb' : Clear u' b := fun y hy => by
-      by_cases hyb : y = b
-      · subst hyb
-        simp [u'] at hy
-      · rw [hsame y hyb] at hy
-        exact hcb y hy
+    have key : ∀ y z, u' y = some z → u y = some z := by
+      intro y z
+      by_cases hyb : y = b <;> simp [hu', hyb]
+    have hcb' : Clear u' b := fun y hy => hcb y (key y b hy)
     have hu'b : u' b = none := Function.update_self _ _ _
-    have hstat : ∀ a, Misplaced u' g a ↔ if a = b then g b ≠ none else Misplaced u g a := by
-      intro a
-      split_ifs with hab
-      · subst hab
-        rw [misplaced_iff, hu'b]
-        simp [eq_comm]
-      · exact misplaced_congr hsame hcb hcb' hab
-    have key : ∀ y z, u' y = some z → u y = some z := fun y z hyz => by
-      by_cases hyb : y = b
-      · subst hyb
-        rw [hu'b] at hyz
-        simp at hyz
-      · rwa [hsame y hyb] at hyz
     have hacyc : ∀ c, ¬ Relation.TransGen (fun x y => u' x = some y) c c := fun c hc =>
       hu c (Relation.TransGen.mono key c c hc)
     have hS : {a | Misplaced u' g a ∧ u' a ≠ none} = {a | Misplaced u g a ∧ u a ≠ none} \ {b} := by
       ext a
-      simp only [Set.mem_ofPred_eq, Set.mem_sdiff, Set.mem_singleton_iff]
       by_cases hab : a = b
-      · subst hab
-        simp [hu'b]
-      · rw [hstat a, ite_eq_right hab, hsame a hab]
-        tauto
+      · simp [hab, hu'b]
+      · simp [hab, hsame a hab, misplaced_congr hsame hcb hcb' hab]
     obtain ⟨v, hreach, hv, hinv⟩ := ih u' hacyc (by
       rw [hS, Set.ncard_sdiff_singleton_of_mem hbS, hk]
       rfl)
     refine ⟨v, hreach.head u u' v k ⟨⟨b, hcb, Or.inl ⟨hbS.2, rfl⟩⟩, b, rfl⟩, hv, ?_⟩
     rw [hinv]
     ext a
-    simp only [Set.mem_ofPred_eq]
-    rw [hstat a]
-    split_ifs with hab
-    · subst hab
-      simp [hbS.1]
-    · rfl
+    by_cases hab : a = b
+    · simp [hab, misplaced_on_table_iff hu'b, hbS.1]
+    · simp [misplaced_congr hsame hcb hcb' hab]
 
 -- Second part: with every misplaced block on the table, put the misplaced blocks on their goal
 -- supports.
@@ -295,62 +280,38 @@ private theorem phase_two (g : State n)
     have : Std.Irrefl r := ⟨hg⟩
     obtain ⟨b, hbM, hmin⟩ := (Finite.wellFounded_of_trans_of_irrefl r).has_min _ hne
     have hub : u b = none := hinv b hbM
-    obtain ⟨d, hgb⟩ : ∃ d, g b = some d := by
-      rcases hgb : g b with _ | d
-      · exfalso
-        rcases misplaced_iff.1 hbM with h | ⟨d, hd, -⟩
-        · exact h (by rw [hub, hgb])
-        · rw [hub] at hd
-          simp at hd
-      · exact ⟨d, rfl⟩
+    obtain ⟨d, hgb⟩ := Option.ne_none_iff_exists'.mp ((misplaced_on_table_iff hub).mp hbM)
     have hdM : ¬ Misplaced u g d := fun h => hmin d h (Relation.TransGen.single hgb)
     have hdb : d ≠ b := fun e => hg b (Relation.TransGen.single (e ▸ hgb))
+    have placed {a z : Fin n} (ha : u a = some z) : ¬ Misplaced u g a := fun hm =>
+      Option.some_ne_none z (ha.symm.trans (hinv a hm))
     have hcd : Clear u d := by
       intro a had
-      by_cases haM : Misplaced u g a
-      · rw [hinv a haM] at had
-        simp at had
-      · have hag : u a = g a := by
-          by_contra h
-          exact haM ⟨a, Relation.ReflTransGen.refl, h⟩
-        rw [hag] at had
-        have := hgi a b d had hgb
-        subst this
-        rw [hub] at hag
-        rw [← hag] at had
-        simp at had
-    have hcb : Clear u b := fun a hab => by
-      have := hinv a (misplaced_of_sits hab hbM)
-      rw [this] at hab
-      simp at hab
+      have hag : u a = g a := by
+        by_contra h
+        exact placed had (misplaced_iff.mpr (.inl h))
+      obtain rfl := hgi a b d (hag.symm.trans had) hgb
+      exact placed had hbM
+    have hcb : Clear u b := fun a hab => placed hab (misplaced_of_sits hab hbM)
     set u' := Function.update u b (g b) with hu'
     have hsame : ∀ y, y ≠ b → u' y = u y := fun y hy => Function.update_of_ne hy _ _
     have hu'b : u' b = some d := by rw [hu', Function.update_self, hgb]
-    have hcb' : Clear u' b := fun y hy => by
+    have hcb' : Clear u' b := by
+      intro y
       by_cases hyb : y = b
-      · subst hyb
-        rw [hu'b] at hy
-        exact hdb (Option.some_injective _ hy)
-      · rw [hsame y hyb] at hy
-        exact hcb y hy
+      · simp [hyb, hu'b, hdb]
+      · exact (hsame y hyb).symm ▸ hcb y
     have hbM' : ¬ Misplaced u' g b := by
       rw [misplaced_iff, hu'b, hgb]
-      rintro (h | ⟨d', hd', hd'M⟩)
-      · exact h rfl
-      · obtain rfl := Option.some_injective _ hd'
-        exact hdM ((misplaced_congr hsame hcb hcb' hdb).1 hd'M)
+      simpa using mt (misplaced_congr hsame hcb hcb' hdb).mp hdM
     have hM : {a | Misplaced u' g a} = {a | Misplaced u g a} \ {b} := by
       ext a
-      simp only [Set.mem_ofPred_eq, Set.mem_sdiff, Set.mem_singleton_iff]
       by_cases hab : a = b
-      · subst hab
-        simp [hbM']
-      · rw [misplaced_congr hsame hcb hcb' hab]
-        tauto
+      · simp [hab, hbM']
+      · simp [hab, misplaced_congr hsame hcb hcb' hab]
     have hinv' : ∀ a, Misplaced u' g a → u' a = none := fun a ha => by
-      have hab : a ≠ b := fun e => hbM' (e ▸ ha)
-      rw [hsame a hab]
-      exact hinv a ((misplaced_congr hsame hcb hcb' hab).1 ha)
+      obtain ⟨haM, hab⟩ := (Set.ext_iff.mp hM a).mp ha
+      exact (hsame a hab).trans (hinv a haM)
     have hreach := ih u' hinv' (by rw [hM, Set.ncard_sdiff_singleton_of_mem hbM, hk]; rfl)
     exact hreach.head u u' g k ⟨⟨b, hcb, Or.inr ⟨d, hdb, hcd, by rw [hu', hgb]⟩⟩, b, rfl⟩
 
@@ -369,11 +330,7 @@ private theorem unstack_build (s g : State n)
   congr 1
   ext b
   simp only [Set.mem_ofPred_eq, iff_self_and]
-  intro hb hgb
-  rcases misplaced_iff.1 hb with h | ⟨d, hd, -⟩
-  · exact h (by rw [hv b hb, hgb])
-  · rw [hv b hb] at hd
-    simp at hd
+  exact fun hb => (misplaced_on_table_iff (hv b hb)).mp hb
 
 /-- **From an initial state with no cycle to a goal state with no cycle and no two blocks on one
 block, some plan has at most twice as many moves as there are misplaced blocks, a block being
@@ -451,19 +408,14 @@ Source: introduced here, as notation. -/
 def reversedTower (n : ℕ) : State n := fun b =>
   if h : b.1 + 1 < n then some ⟨b.1 + 1, h⟩ else none
 
--- No cycle when every block supported by a block has a support of smaller index.
-private theorem no_cycle_of_lt {f : State n} (hf : ∀ x y, f x = some y → y.1 < x.1)
-    {a b : Fin n} (h : Relation.TransGen (fun x y => f x = some y) a b) : b.1 < a.1 := by
-  induction h with
-  | single h => exact hf _ _ h
-  | tail _ h ih => exact (hf _ _ h).trans ih
-
--- No cycle when every block supported by a block has a support of larger index.
-private theorem no_cycle_of_gt {f : State n} (hf : ∀ x y, f x = some y → x.1 < y.1)
-    {a b : Fin n} (h : Relation.TransGen (fun x y => f x = some y) a b) : a.1 < b.1 := by
-  induction h with
-  | single h => exact hf _ _ h
-  | tail _ h ih => exact ih.trans (hf _ _ h)
+/-- If every block in `f` that sits on a block is related to its support by a transitive,
+irreflexive relation `r`, no block `b` is above itself. -/
+private theorem no_cycle_of_support {f : State n} (r : Fin n → Fin n → Prop)
+    (ht : ∀ {x y z}, r x y → r y z → r x z) (hi : ∀ x, ¬ r x x)
+    (hf : ∀ x y, f x = some y → r x y) (b : Fin n) :
+    ¬ Relation.TransGen (fun x y => f x = some y) b b := by
+  have : IsTrans (Fin n) r := ⟨fun _ _ _ => ht⟩
+  exact fun h => hi b (Relation.transGen_minimal (r' := r) hf b b h)
 
 /-- **For every $n$, no block is above itself in the tower of $n$ blocks or in the reversed tower,
 and no two blocks sit on the same block in the reversed tower.** For every natural number $n$: in
@@ -476,13 +428,13 @@ theorem towers_acyclic (n : ℕ) :
     (∀ b, ¬ Relation.TransGen (fun x y => tower n x = some y) b b) ∧
       (∀ b, ¬ Relation.TransGen (fun x y => reversedTower n x = some y) b b) ∧
       ∀ a b d, reversedTower n a = some d → reversedTower n b = some d → a = b := by
-  refine ⟨fun b h => Nat.lt_irrefl _ (no_cycle_of_lt (fun x y hxy => ?_) h),
-    fun b h => Nat.lt_irrefl _ (no_cycle_of_gt (fun x y hxy => ?_) h), fun a b d ha hb => ?_⟩
-  · revert hxy
+  refine ⟨no_cycle_of_support (· > ·) (fun h k => Fin.lt_trans k h) Fin.lt_irrefl ?_,
+    no_cycle_of_support (· < ·) Fin.lt_trans Fin.lt_irrefl ?_, fun a b d ha hb => ?_⟩
+  · intro x y
     simp only [tower]
     split_ifs <;> simp [Fin.ext_iff]
     omega
-  · revert hxy
+  · intro x y
     simp only [reversedTower]
     split_ifs <;> simp [Fin.ext_iff]
     omega
@@ -514,17 +466,14 @@ private theorem move_midway {n j : ℕ} (hn : 2 ≤ n) (hj : j < n) :
   let c : Fin n := ⟨n - 1 - j, by omega⟩
   have hupd : midway n (j + 1) = Function.update (midway n j) c (reversedTower n c) := by
     funext b
-    by_cases hb : b = c
-    · subst hb
-      rw [Function.update_self]
+    rw [Function.update_apply]
+    split_ifs with hb
+    · subst b
       simp only [midway, c]
       rw [ite_eq_left (by omega)]
-    · rw [Function.update_of_ne hb]
-      have hb' : b.1 ≠ n - 1 - j := fun e => hb (Fin.ext e)
+    · have hb' : b.1 ≠ n - 1 - j := fun e => hb (Fin.ext e)
       simp only [midway]
-      by_cases h : n ≤ b.1 + j
-      · rw [ite_eq_left h, ite_eq_left (by omega)]
-      · rw [ite_eq_right h, ite_eq_right (by omega)]
+      split_ifs <;> first | rfl | omega
   have hclear : Clear (midway n j) c := by
     intro a ha
     simp only [midway, tower, reversedTower, c] at ha
@@ -536,18 +485,12 @@ private theorem move_midway {n j : ℕ} (hn : 2 ≤ n) (hj : j < n) :
     · intro a ha
       simp only [midway, tower, reversedTower, c] at ha hc
       split_ifs at ha <;> simp [Fin.ext_iff] at ha <;> omega
-    · rw [hupd]
-      congr 1
-      simp only [reversedTower]
-      rw [dite_eq_left hc]
+    · simpa [reversedTower, hc] using hupd
   · left
     refine ⟨?_, ?_⟩
     · simp only [midway, tower, reversedTower, c] at hc ⊢
       split_ifs <;> simp <;> omega
-    · rw [hupd]
-      congr 1
-      simp only [reversedTower]
-      rw [dite_eq_right hc]
+    · simpa [reversedTower, hc] using hupd
 
 -- The last `m` moves of the shortest plan.
 private theorem reach_midway {n : ℕ} (hn : 2 ≤ n) :
