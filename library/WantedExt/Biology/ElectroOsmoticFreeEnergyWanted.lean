@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.MembraneFreeEnergyWanted
+public import Domains.Biology.MembraneFreeEnergy
 
 /-!
 # Free energy of electrodiffusion with osmotic water flow and membrane capacitance
