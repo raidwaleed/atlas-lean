@@ -13,10 +13,10 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 import CSLibExt.Computability.Complexity.Karp.CliqueEmit
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decode
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.Digraph.FiniteDAG
 
 /-!
@@ -24,12 +24,12 @@ import MathlibExt.Combinatorics.Digraph.FiniteDAG
 
 The certificate lists a block label for each vertex. We use positions in a topological order
 of the occupied blocks as labels, so checking that labels never decrease along an arc suffices.
-Unit weights and costs reduce both budget checks to lengths of filtered lists. The weight list
-bounds the vertex count even though the latter is written in binary.
+Unit weights and costs reduce both budget checks to lengths of filtered lists. The weight list of a
+well-formed instance bounds the vertex count even though the latter is written in binary.
 
-The restricted definitions come from `AcyclicPartitionUnitWeightsWanted`. As in
-`MinBisectionMemNP`, the verifier works on the decoded input, not just canonical encodings.
-Here `PolyRaw.decodeElim` handles canonicalization and rejection of undecodable strings.
+`check` tests a decoded instance and a decoded list of labels. It accepts exactly when the instance
+is well formed and the list is `Valid` for it (`check_iff`). `mem_NP_of_polyRaw` then gives
+membership in NP.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.AcyclicPartitionUnitWeights
@@ -54,11 +54,9 @@ noncomputable def acyclicPartitionUnitWeightsDec :
 
 end
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-
-private abbrev Arc := ℕ × ℕ × ℕ
-private abbrev Input := AcyclicPartitionInstance × List ℕ
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding
+open FrameLoop (polyDecodable_nat polyDecodable_prod polyDecodable_list)
 
 private def Valid (i : AcyclicPartitionInstance) (l : List ℕ) : Prop :=
   l.length = i.1 ∧
@@ -158,154 +156,63 @@ private theorem complete (hw : WellFormed i) (hf : AcyclicPartitionFeasible i) :
     simp only [q, List.mem_range.mp hv, ↓reduceDIte]
     exact (Fin.isLt _).trans_le bound
 
-/-! ### Polynomial-time operations on canonical encodings -/
+/-! ### The check on decoded values -/
 
-private theorem polyDistinct : PolyRaw (fun l : List (ℕ × ℕ) => decide l.Nodup) := by
-  simp_rw [← List.dedup_eq_self]
-  exact PolyRaw.decide_eq (PolyRaw.dedup_comp PolyRaw.id) PolyRaw.id
+private def check (z : AcyclicPartitionInstance × List ℕ) : Bool :=
+  decide (z.1.2.1.length = z.1.1) && z.1.2.1.all (fun x => decide (x = 1)) &&
+    decide ((z.1.2.2.1.map fun a => (a.1, a.2.1)).dedup = z.1.2.2.1.map fun a => (a.1, a.2.1)) &&
+    z.1.2.2.1.all (fun a => decide (a.1 < z.1.1) && decide (a.2.1 < z.1.1) &&
+      !decide (a.1 = a.2.1) && decide (a.2.2 = 1)) &&
+    decide (0 < z.1.2.2.2.1) && decide (0 < z.1.2.2.2.2) && decide (z.2.length = z.1.1) &&
+    z.1.2.2.1.all (fun a => decide (z.2.getD a.1 0 ≤ z.2.getD a.2.1 0)) &&
+    z.2.all (fun b => decide ((z.2.filter fun y => decide (y = b)).length ≤ z.1.2.2.2.1)) &&
+    decide ((z.1.2.2.1.filter fun a => !decide (z.2.getD a.1 0 = z.2.getD a.2.1 0)).length ≤
+      z.1.2.2.2.2)
 
-private theorem polyNe : PolyRaw (fun z : ℕ × ℕ => decide (z.1 ≠ z.2)) := by
-  refine (PolyRaw.natEq.ite (PolyRaw.const false) (PolyRaw.const true)).congr fun z => ?_
-  simp
-
-/-! ### Instance and certificate checks -/
-
-private def well (i : AcyclicPartitionInstance) : Bool :=
-  decide (i.2.1.length = i.1) && i.2.1.all (fun x => decide (x = 1)) &&
-    decide (i.2.2.1.map fun a => (a.1, a.2.1)).Nodup &&
-    i.2.2.1.all (fun a => decide (a.1 < i.1) && decide (a.2.1 < i.1) &&
-      decide (a.1 ≠ a.2.1) && decide (a.2.2 = 1)) &&
-    decide (0 < i.2.2.2.1) && decide (0 < i.2.2.2.2)
-
-private theorem well_iff : well i = true ↔ WellFormed i := by
-  simp only [well, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, and_assoc]
-  constructor
-  · rintro ⟨hl, hw, hd, ha, hb, hk⟩
-    refine ⟨⟨hl, fun x hx => by rw [hw x hx]; decide, hd, ?_, hb, hk⟩, hw,
-      fun a hm => (ha a hm).2.2.2⟩
-    intro a hm
-    obtain ⟨hu, hv, hn, he⟩ := ha a hm
-    exact ⟨hu, hv, hn, by rw [he]; decide⟩
-  · rintro ⟨⟨hl, -, hd, ha, hb, hk⟩, hw, he⟩
-    refine ⟨hl, hw, hd, ?_, hb, hk⟩
-    intro a hm
-    obtain ⟨hu, hv, hn, -⟩ := ha a hm
-    exact ⟨hu, hv, hn, he a hm⟩
-
-private theorem polyWell : PolyRaw well := by
-  have n : PolyRaw (fun i : AcyclicPartitionInstance => i.1) := PolyRaw.fst
-  have w : PolyRaw (fun i : AcyclicPartitionInstance => i.2.1) := PolyRaw.snd.comp PolyRaw.fst
-  have t : PolyRaw (fun i : AcyclicPartitionInstance => i.2.2) := PolyRaw.snd.comp PolyRaw.snd
-  have es := t.comp PolyRaw.fst
-  have u := (PolyRaw.snd (α := AcyclicPartitionInstance) (β := Arc)).comp PolyRaw.fst
-  have r := (PolyRaw.snd (α := AcyclicPartitionInstance) (β := Arc)).comp PolyRaw.snd
-  have v := r.comp PolyRaw.fst
-  have m := (PolyRaw.fst (β := Arc)).comp n
-  have ends := es.listMap (f := fun _ a => (a.1, a.2.1)) (u.pair v)
-  unfold well
-  repeat' apply PolyRaw.boolOp Bool.and
-  · exact ((w.comp PolyRaw.length).pair n).comp PolyRaw.natEq
-  · apply PolyRaw.all_comp w
-    exact (PolyRaw.snd.pair (PolyRaw.const 1)).comp PolyRaw.natEq
-  · exact ends.comp polyDistinct
-  · apply PolyRaw.all_comp es
-    repeat' apply PolyRaw.boolOp Bool.and
-    · exact (u.pair m).comp PolyRaw.natLt
-    · exact (v.pair m).comp PolyRaw.natLt
-    · exact (u.pair v).comp polyNe
-    · exact ((r.comp PolyRaw.snd).pair (PolyRaw.const 1)).comp PolyRaw.natEq
-  · exact ((PolyRaw.const 0).pair ((t.comp PolyRaw.snd).comp PolyRaw.fst)).comp PolyRaw.natLt
-  · exact ((PolyRaw.const 0).pair ((t.comp PolyRaw.snd).comp PolyRaw.snd)).comp PolyRaw.natLt
-
-private def check (z : Input) : Bool :=
-  let i := z.1
-  let l := z.2
-  well i && decide (l.length = i.1) &&
-    i.2.2.1.all (fun a => decide (l.getD a.1 0 ≤ l.getD a.2.1 0)) &&
-    l.all (fun b => decide ((l.filter fun y => decide (y = b)).length ≤ i.2.2.2.1)) &&
-    decide ((i.2.2.1.filter fun a => decide (l.getD a.1 0 ≠ l.getD a.2.1 0)).length ≤ i.2.2.2.2)
+attribute [local fun_prop] PolyRaw.le in
+private theorem polyRaw_check : PolyRaw check := by
+  unfold check
+  fun_prop
 
 private theorem check_iff {l : List ℕ} : check (i, l) = true ↔ WellFormed i ∧ Valid i l := by
-  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, and_assoc, well_iff,
-    Valid]
-
-private theorem polyCheck : PolyRaw check := by
-  have i : PolyRaw (fun z : Input => z.1) := PolyRaw.fst
-  have l : PolyRaw (fun z : Input => z.2) := PolyRaw.snd
-  have t := (i.comp PolyRaw.snd).comp PolyRaw.snd
-  have es := t.comp PolyRaw.fst
-  have k := (t.comp PolyRaw.snd).comp PolyRaw.snd
-  have b := (t.comp PolyRaw.snd).comp PolyRaw.fst
-  have a := PolyRaw.snd (α := Input) (β := Arc)
-  have ls := (PolyRaw.fst (β := Arc)).comp l
-  have u := ls.getD_comp (a.comp PolyRaw.fst) 0
-  have v := ls.getD_comp ((a.comp PolyRaw.snd).comp PolyRaw.fst) 0
-  have cut := PolyRaw.filter_comp (p := fun z a => decide (z.2.getD a.1 0 ≠ z.2.getD a.2.1 0))
-    es ((u.pair v).comp polyNe)
-  have block := PolyRaw.filter_comp (p := fun z y => decide (y = z.2))
-    ((PolyRaw.fst (β := ℕ)).comp l)
-    ((PolyRaw.snd.pair (PolyRaw.fst.comp PolyRaw.snd)).comp PolyRaw.natEq)
-  unfold check
-  dsimp only
-  iterate 4 apply PolyRaw.boolOp Bool.and
-  · exact i.comp polyWell
-  · exact ((l.comp PolyRaw.length).pair (i.comp PolyRaw.fst)).comp PolyRaw.natEq
-  · apply PolyRaw.all_comp es
-    exact (u.pair v).comp BinaryNatArith.natLe_raw
-  · apply PolyRaw.all_comp l
-    exact ((block.comp PolyRaw.length).pair (PolyRaw.fst.comp b)).comp BinaryNatArith.natLe_raw
-  · exact ((cut.comp PolyRaw.length).pair k).comp BinaryNatArith.natLe_raw
-
-/-! ### Decoding the two strings and bounding the witness -/
-
-private def verify (z : List Bool × List Bool) : Bool :=
-  (bitDecode (delimit z.1 ++ z.2)).elim false check
-
-private theorem polyVerify : IsPolyTime verify := by
-  have pack : PolyRaw (fun z : List Bool × List Bool => delimit z.1 ++ z.2) :=
-    (PolyRaw.fst.comp (PolyRaw.of_bits polyDelimit)).append PolyRaw.snd
-  have cn := polyCanonical_nat
-  have cl := polyCanonical_list cn
-  have cp := polyCanonical_prod cn cn
-  have ca := polyCanonical_list (polyCanonical_prod cn cp)
-  have hc : PolyCanonical Input := polyCanonical_prod
-    (polyCanonical_prod cn (polyCanonical_prod cl (polyCanonical_prod ca cp))) cl
-  have dn := polyDecodable_nat
-  have dl := polyDecodable_list dn
-  have dp := polyDecodable_prod dn dn
-  have da := polyDecodable_list (polyDecodable_prod dn dp)
-  have hd : PolyDecodable Input := polyDecodable_prod
-    (polyDecodable_prod dn (polyDecodable_prod dl (polyDecodable_prod da dp))) dl
-  exact pack.isPolyTime.comp (PolyRaw.decodeElim hc hd polyCheck false)
-
-private theorem verify_iff (x w : List Bool) : verify (x, w) = true ↔
-    ∃ (i : AcyclicPartitionInstance) (l : List ℕ), bitDecode x = some i ∧ bitDecode w = some l ∧
-      WellFormed i ∧ Valid i l := by
-  simp only [verify, bitDecode_prod (α := AcyclicPartitionInstance) (β := List ℕ),
-    undelimit_delimit]
-  cases hx : bitDecode (α := AcyclicPartitionInstance) x <;>
-    cases hw : bitDecode (α := List ℕ) w <;> simp [check_iff]
+  simp only [check, WellFormed, AcyclicPartition.WellFormed, Valid, Bool.and_eq_true,
+    decide_eq_true_eq, List.all_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
+    List.dedup_eq_self, decide_not, ne_eq, and_assoc]
+  constructor
+  · rintro ⟨hl, hw, hd, ha, hb, hk, h⟩
+    refine ⟨hl, fun x hx => hw x hx ▸ one_pos, hd, fun a hm => ?_, hb, hk, hw,
+      fun a hm => (ha a hm).2.2.2, h⟩
+    obtain ⟨hu, hv, hn, hc⟩ := ha a hm
+    exact ⟨hu, hv, hn, hc ▸ one_pos⟩
+  · rintro ⟨hl, -, hd, ha, hb, hk, hw, hc, h⟩
+    refine ⟨hl, hw, hd, fun a hm => ?_, hb, hk, h⟩
+    obtain ⟨hu, hv, hn, -⟩ := ha a hm
+    exact ⟨hu, hv, hn, hc a hm⟩
 
 /-- **ACYCLIC PARTITION with unit weights and costs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem acyclicPartitionUnitWeights_mem_NP :
     acyclicPartitionUnitWeightsDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.X * (Polynomial.C 2 * Polynomial.X + 1), verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := AcyclicPartitionInstance) x with
-  | none => simp [acyclicPartitionUnitWeightsDec, hx, verify_iff]
-  | some i =>
-    simp only [acyclicPartitionUnitWeightsDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨l, hl, hsmall⟩ := complete hw hf
-      have hn : i.1 ≤ x.length := hw.1.1.symm.le.trans (decoded_middle_list_length_le hx)
-      refine ⟨bitEncode l, ?_, (verify_iff _ _).mpr ⟨i, l, hx, bitDecode_bitEncode l, hw, hl⟩⟩
-      simpa using bounded_nat_list_encode_length_le l x.length (hl.1.le.trans hn)
-        (fun b hm => (hsmall b hm).trans_le hn)
-    · rintro ⟨w, -, h⟩
-      obtain ⟨j, l, hj, -, hw, hl⟩ := (verify_iff x w).mp h
-      obtain rfl := Option.some.inj (hj.symm.trans hx)
-      exact ⟨hw, sound hw hl⟩
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list cn) (polyCanonical_prod
+      (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cn)))
+      (polyCanonical_prod cn cn))))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dn) (polyDecodable_prod
+      (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn dn)))
+      (polyDecodable_prod dn dn))))
+    (polyCanonical_list cn) (polyDecodable_list dn)
+    (P := fun i => WellFormed i ∧ AcyclicPartitionFeasible i) (fun x => ?_) polyRaw_check
+    (fun i l h => ⟨(check_iff.mp h).1, sound (check_iff.mp h).1 (check_iff.mp h).2⟩)
+    (Polynomial.X * (2 * Polynomial.X + 1)) fun i ⟨hw, hf⟩ => ?_
+  · cases h : bitDecode (α := AcyclicPartitionInstance) x <;>
+      simp [acyclicPartitionUnitWeightsDec, h]
+  · obtain ⟨l, hl, hsmall⟩ := complete hw hf
+    have hn : i.1 ≤ (bitEncode i).length :=
+      hw.1.1.symm.le.trans (decoded_middle_list_length_le (bitDecode_bitEncode i))
+    refine ⟨l, check_iff.mpr ⟨hw, hl⟩, ?_⟩
+    simpa using bounded_nat_list_encode_length_le l _ (hl.1.le.trans hn)
+      fun b hm => (hsmall b hm).trans_le hn
 
 end MetaMathlibExt.Complexity.NPComplete.AcyclicPartitionUnitWeights
