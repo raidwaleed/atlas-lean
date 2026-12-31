@@ -16,7 +16,7 @@ So the exponent $n^{1/(d-1)}$ is optimal up to the constant, and in particular p
 
 ## Proof depends on
 
-- [Håstad's switching lemma](hastad-s-switching-lemma.md)
+- [Håstad's switching lemma](../hastad-switching-lemma.md)
 
 ## Sources
 
