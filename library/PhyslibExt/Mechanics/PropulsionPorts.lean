@@ -183,36 +183,19 @@ lemma velocity_increment_eq_log {m v m' v' : ℝ → ℝ} {ve tb : ℝ} (htb : 0
     (hm : ∀ t ∈ Icc 0 tb, HasDerivAt m (m' t) t) (hv : ∀ t ∈ Icc 0 tb, HasDerivAt v (v' t) t)
     (hpos : ∀ t ∈ Icc 0 tb, 0 < m t) (hlaw : ∀ t ∈ Icc 0 tb, m t * v' t = -ve * m' t) :
     v tb - v 0 = ve * Real.log (m 0 / m tb) := by
-  have h0mem : (0 : ℝ) ∈ Icc 0 tb := ⟨le_refl 0, htb⟩
-  have htbmem : tb ∈ Icc 0 tb := ⟨htb, le_refl tb⟩
-  have hm0_ne : m 0 ≠ 0 := ne_of_gt (hpos 0 h0mem)
-  have hmtb_ne : m tb ≠ 0 := ne_of_gt (hpos tb htbmem)
-  have hlog : ∀ t ∈ Icc 0 tb, HasDerivAt (fun t => Real.log (m t)) (m' t / m t) t :=
-    fun t ht => (hm t ht).log (ne_of_gt (hpos t ht))
-  have hder0 : ∀ t ∈ Icc 0 tb, v' t + ve * (m' t / m t) = 0 := by
+  have h0mem : (0 : ℝ) ∈ Icc 0 tb := left_mem_Icc.2 htb
+  have htbmem : tb ∈ Icc 0 tb := right_mem_Icc.2 htb
+  have hF : ∀ t ∈ uIcc 0 tb, HasDerivAt (fun t => v t + ve * Real.log (m t)) 0 t := by
     intro t ht
-    have hne : m t ≠ 0 := ne_of_gt (hpos t ht)
-    have h1 := hlaw t ht
+    rw [uIcc_of_le htb] at ht
+    have hne := (hpos t ht).ne'
+    refine ((hv t ht).fun_add (((hm t ht).log hne).const_mul ve)).congr_deriv ?_
     field_simp
-    linear_combination h1
-  have hF : ∀ t ∈ Icc 0 tb,
-      HasDerivAt (fun t => v t + ve * Real.log (m t)) 0 t := by
-    intro t ht
-    have h := (hv t ht).fun_add (HasDerivAt.const_mul ve (hlog t ht))
-    simpa [hder0 t ht] using h
-  have huIcc : uIcc 0 tb = Icc 0 tb := uIcc_of_le htb
-  have hderiv : ∀ x ∈ uIcc 0 tb,
-      HasDerivAt (fun t => v t + ve * Real.log (m t)) ((fun _ => (0 : ℝ)) x) x := by
-    rw [huIcc]
-    simpa using hF
-  have hint : IntervalIntegrable (fun _ => (0 : ℝ)) MeasureTheory.volume 0 tb :=
-    intervalIntegrable_const
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint
-  have hzero : (v tb + ve * Real.log (m tb)) - (v 0 + ve * Real.log (m 0)) = 0 := by
-    simpa using hFTC.symm
-  have hlogdiv := Real.log_div hm0_ne hmtb_ne
-  rw [hlogdiv]
-  linear_combination hzero
+    linear_combination hlaw t ht
+  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt hF intervalIntegrable_const
+  rw [intervalIntegral.integral_zero] at hFTC
+  rw [Real.log_div (hpos 0 h0mem).ne' (hpos tb htbmem).ne']
+  linear_combination -hFTC
 
 /-- Nonincreasing mass admits both cases: for `ve > 0` the increment is nonnegative, zero exactly
 when the end masses are equal (no net burn), and positive exactly when mass was expelled. No
@@ -222,44 +205,16 @@ lemma velocity_increment_burn_and_boundary {m v m' v' : ℝ → ℝ} {ve tb : �
     (hv : ∀ t ∈ Icc 0 tb, HasDerivAt v (v' t) t) (hpos : ∀ t ∈ Icc 0 tb, 0 < m t)
     (hlaw : ∀ t ∈ Icc 0 tb, m t * v' t = -ve * m' t) (hanti : AntitoneOn m (Icc 0 tb)) :
     0 ≤ v tb - v 0 ∧ (v tb - v 0 = 0 ↔ m tb = m 0) ∧ (0 < v tb - v 0 ↔ m tb < m 0) := by
-  have hmain := velocity_increment_eq_log htb hm hv hpos hlaw
-  have h0mem : (0 : ℝ) ∈ Icc 0 tb := ⟨le_refl 0, htb⟩
-  have htbmem : tb ∈ Icc 0 tb := ⟨htb, le_refl tb⟩
-  have hm0_pos : 0 < m 0 := hpos 0 h0mem
-  have hmtb_pos : 0 < m tb := hpos tb htbmem
-  have hm0_ne : m 0 ≠ 0 := ne_of_gt hm0_pos
-  have hmtb_ne : m tb ≠ 0 := ne_of_gt hmtb_pos
-  have hle : m tb ≤ m 0 := hanti h0mem htbmem htb
-  have hr_pos : 0 < m 0 / m tb := div_pos hm0_pos hmtb_pos
-  have hr_nonneg : 0 ≤ m 0 / m tb := le_of_lt hr_pos
-  have h1le : 1 ≤ m 0 / m tb := by
-    rw [le_div_iff₀ hmtb_pos, one_mul]
-    exact hle
-  have hlog_nonneg : 0 ≤ Real.log (m 0 / m tb) := Real.log_nonneg h1le
-  have hve_ne : ve ≠ 0 := ne_of_gt hve
-  have hinc_nonneg : 0 ≤ v tb - v 0 := by
-    rw [hmain]
-    exact mul_nonneg (le_of_lt hve) hlog_nonneg
-  refine ⟨hinc_nonneg, ?_, ?_⟩
-  · rw [hmain]
-    constructor
-    · intro h
-      have hlog0 : Real.log (m 0 / m tb) = 0 := by
-        rcases (mul_eq_zero.mp h) with hve0 | hlog0
-        · exact absurd hve0 hve_ne
-        · exact hlog0
-      have hr1 : m 0 / m tb = 1 := by
-        rcases (Real.log_eq_zero.mp hlog0) with h0 | h1 | hneg
-        · exact absurd h0 hr_pos.ne'
-        · exact h1
-        · exfalso
-          linarith [hr_pos, hneg]
-      have heq : m 0 = m tb := (div_eq_one_iff_eq hmtb_ne).mp hr1
-      exact heq.symm
-    · intro h
-      rw [h, div_self hm0_ne, Real.log_one, mul_zero]
-  · rw [hmain, mul_pos_iff_of_pos_left hve, Real.log_pos_iff hr_nonneg,
-      lt_div_iff₀ hmtb_pos, one_mul]
+  rw [velocity_increment_eq_log htb hm hv hpos hlaw]
+  have h0mem : (0 : ℝ) ∈ Icc 0 tb := left_mem_Icc.2 htb
+  have htbmem : tb ∈ Icc 0 tb := right_mem_Icc.2 htb
+  have h0 := hpos 0 h0mem
+  have h1 := hpos tb htbmem
+  have hr : 1 ≤ m 0 / m tb := (one_le_div h1).2 (hanti h0mem htbmem htb)
+  refine ⟨mul_nonneg hve.le (Real.log_nonneg hr), ?_, ?_⟩
+  · rw [mul_eq_zero_iff_left hve.ne', Real.log_eq_zero, or_iff_right (div_pos h0 h1).ne',
+      or_iff_left (by linarith), div_eq_one_iff_eq h1.ne', eq_comm]
+  · rw [mul_pos_iff_of_pos_left hve, Real.log_pos_iff (div_pos h0 h1).le, one_lt_div h1]
 
 /-! ## B. Specific impulse -/
 
@@ -313,11 +268,8 @@ lemma parcel_momentum_iff {m q h : ℝ} (hmh : m - q * h ≠ 0) (v ve F w : ℝ)
   constructor <;> intro hh <;> linear_combination hh
 
 /-- For `m > 0` and `h` small enough the remaining mass `m - q h` is positive. -/
-lemma eventually_parcel_mass_pos {m : ℝ} (hm : 0 < m) (q : ℝ) : ∀ᶠ h in 𝓝 0, 0 < m - q * h := by
-  have hcont : ContinuousAt (fun h : ℝ => m - q * h) 0 := by fun_prop
-  have hmem : (fun h : ℝ => m - q * h) 0 ∈ Set.Ioi (0 : ℝ) := by simpa using hm
-  have hnbhd := isOpen_Ioi.mem_nhds hmem
-  simpa using Tendsto.eventually hcont hnbhd
+lemma eventually_parcel_mass_pos {m : ℝ} (hm : 0 < m) (q : ℝ) : ∀ᶠ h in 𝓝 0, 0 < m - q * h :=
+  ContinuousAt.eventually_lt continuousAt_const (by fun_prop) (by simpa using hm)
 
 /-- Exact slope of one step with `h ≠ 0` and nonzero remaining mass `m - q h`:
 `(v_h - v) / h = (ve q + F) / (m - q h)`. -/
@@ -337,30 +289,13 @@ lemma parcel_slope_eq {m q h : ℝ} (hh : h ≠ 0) (hmh : m - q * h ≠ 0) (v ve
 lemma parcel_slope_tendsto {m : ℝ} (hm : 0 < m) (v q ve F : ℝ) :
     Tendsto (fun h => (parcelVelocity m v q ve F h - v) / h) (𝓝[≠] 0)
       (𝓝 ((ve * q + F) / m)) := by
-  have hm' : m ≠ 0 := ne_of_gt hm
-  have heq : (fun h : ℝ => (parcelVelocity m v q ve F h - v) / h)
-      =ᶠ[𝓝[≠] 0] ((fun _ : ℝ => ve * q + F) / (fun h : ℝ => m - q * h)) := by
-    have hpos : ∀ᶠ h in 𝓝[≠] (0 : ℝ), 0 < m - q * h :=
-      Eventually.filter_mono nhdsWithin_le_nhds (eventually_parcel_mass_pos hm q)
-    filter_upwards [self_mem_nhdsWithin, hpos] with h hh0 hpos
-    have hh : h ≠ 0 := by simpa using hh0
-    have hmh : m - q * h ≠ 0 := ne_of_gt hpos
-    simp only [Pi.div_apply]
-    exact parcel_slope_eq hh hmh v ve F
-  have hden : Tendsto (fun h : ℝ => m - q * h) (𝓝[≠] (0 : ℝ)) (𝓝 m) := by
-    have h0 : Tendsto (fun h : ℝ => m - q * h) (𝓝 (0 : ℝ)) (𝓝 m) := by
-      have hq : Tendsto (fun _ : ℝ => q) (𝓝 (0 : ℝ)) (𝓝 q) := tendsto_const_nhds
-      have hid : Tendsto (fun h : ℝ => h) (𝓝 (0 : ℝ)) (𝓝 0) := tendsto_id
-      have hm : Tendsto (fun _ : ℝ => m) (𝓝 (0 : ℝ)) (𝓝 m) := tendsto_const_nhds
-      have h1 := hm.sub (hq.mul hid)
-      simpa using h1
-    exact Tendsto.mono_left h0 nhdsWithin_le_nhds
-  have hlim : Tendsto ((fun _ : ℝ => ve * q + F) / (fun h : ℝ => m - q * h)) (𝓝[≠] 0)
-      (𝓝 ((ve * q + F) / m)) := by
-    have hnum : Tendsto (fun _ : ℝ => ve * q + F) (𝓝[≠] (0 : ℝ)) (𝓝 (ve * q + F)) :=
-      tendsto_const_nhds
-    exact hnum.div hden hm'
-  exact Tendsto.congr' heq.symm hlim
+  have hden : Tendsto (fun h : ℝ => m - q * h) (𝓝[≠] 0) (𝓝 m) := by
+    simpa using ((show Continuous fun h : ℝ => m - q * h by fun_prop).tendsto 0).mono_left
+      nhdsWithin_le_nhds
+  refine (tendsto_const_nhds.div hden hm.ne').congr' ?_
+  filter_upwards [self_mem_nhdsWithin,
+    (eventually_parcel_mass_pos hm q).filter_mono nhdsWithin_le_nhds] with h hh hpos
+  exact (parcel_slope_eq hh hpos.ne' v ve F).symm
 
 /-- A differentiable mass history `M` that is burning at `t`, `M' = m' < 0`, with `M t > 0`. A
 forward parcel step from `t` to `t + h`, `h > 0`, expels the actual mass `M t - M (t + h)`, at the
@@ -377,41 +312,14 @@ lemma parcel_continuum {M : ℝ → ℝ} {m' t : ℝ} (hM : HasDerivAt M m' t) (
             (M t - M (t + h)) * (v - ve) = M t * v + F * h) ∧
       Tendsto (fun h => (parcelVelocity (M t) v ((M t - M (t + h)) / h) ve F h - v) / h)
         (𝓝[>] 0) (𝓝 ((F - ve * m') / M t)) := by
-  have hbase : Tendsto (fun h : ℝ => t + h) (𝓝 (0 : ℝ)) (𝓝 t) := by
-    have ht : Tendsto (fun _ : ℝ => t) (𝓝 (0 : ℝ)) (𝓝 t) := tendsto_const_nhds
-    have hid : Tendsto (fun h : ℝ => h) (𝓝 (0 : ℝ)) (𝓝 0) := tendsto_id
-    have h1 := ht.add hid
-    simpa using h1
-  have hq : Tendsto (fun h => (M t - M (t + h)) / h) (𝓝[≠] 0) (𝓝 (-m')) := by
-    have hslope := hM.tendsto_slope
-    have hbase' : Tendsto (fun h : ℝ => t + h) (𝓝[≠] (0 : ℝ)) (𝓝 t) :=
-      Tendsto.mono_left hbase nhdsWithin_le_nhds
-    have hwith : ∀ᶠ h in 𝓝[≠] (0 : ℝ), t + h ∈ ({t}ᶜ : Set ℝ) := by
-      filter_upwards [self_mem_nhdsWithin] with h hh
-      simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at hh ⊢
-      intro hcon
-      exact hh (by linear_combination hcon)
-    have hcomp : Tendsto (fun h : ℝ => t + h) (𝓝[≠] (0 : ℝ)) (𝓝[≠] t) :=
-      tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hbase' hwith
-    have h2 := hslope.comp hcomp
-    have h2' : Tendsto (fun h : ℝ => slope M t (t + h)) (𝓝[≠] (0 : ℝ)) (𝓝 m') := h2
-    have heq : (fun h : ℝ => (M t - M (t + h)) / h)
-        =ᶠ[𝓝[≠] 0] (fun h : ℝ => -(slope M t (t + h))) := by
-      filter_upwards [self_mem_nhdsWithin] with h hh
-      have hh0 : h ≠ 0 := by simpa using hh
-      have hht : t + h - t ≠ 0 := by
-        intro hc
-        exact hh0 (by linear_combination hc)
-      unfold slope
-      simp only [smul_eq_mul, vsub_eq_sub]
-      field_simp
-      ring
-    have h3 : Tendsto (fun h : ℝ => -(slope M t (t + h))) (𝓝[≠] 0) (𝓝 (-m')) := h2'.neg
-    exact Tendsto.congr' heq.symm h3
+  have hq : Tendsto (fun h => (M t - M (t + h)) / h) (𝓝[≠] 0) (𝓝 (-m')) :=
+    (hasDerivAt_iff_tendsto_slope_zero.1 hM).neg.congr fun h => by
+      rw [smul_eq_mul, ← mul_neg, neg_sub, div_eq_inv_mul]
   have hq' : Tendsto (fun h => (M t - M (t + h)) / h) (𝓝[>] 0) (𝓝 (-m')) :=
     hq.mono_left (nhdsWithin_mono _ fun x hx => (Set.mem_Ioi.mp hx).ne')
-  have hMt : Tendsto (fun h : ℝ => M (t + h)) (𝓝 (0 : ℝ)) (𝓝 (M t)) :=
-    hM.continuousAt.tendsto.comp hbase
+  have hMt : Tendsto (fun h : ℝ => M (t + h)) (𝓝 (0 : ℝ)) (𝓝 (M t)) := by
+    have h : ContinuousAt M (t + 0) := by simpa using hM.continuousAt
+    simpa [Function.comp_def] using h.tendsto.comp ((continuous_const_add t).tendsto 0)
   have hposev : ∀ᶠ h in 𝓝 (0 : ℝ), 0 < M (t + h) := hMt.eventually (lt_mem_nhds hpos)
   have hrate : ∀ᶠ h in 𝓝[>] (0 : ℝ), 0 < (M t - M (t + h)) / h :=
     hq'.eventually (lt_mem_nhds (neg_pos.mpr hdec))
