@@ -14,6 +14,7 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.NumberTheory.PrimeCounting
 public import MathlibExt.NumberTheory.GleefulNumbers
 public import MathlibExt.NumberTheory.GleefulNumbersGleefulRepCountLe
+public import MathlibExt.NumberTheory.GleefulNumbersLeGleefulrepcount
 
 /-!
 # Explicit bounds for counting gleeful representations
@@ -33,6 +34,9 @@ paper's displayed functions evaluated at `y = M₀`.
 
 Proved and moved to `MathlibExt.NumberTheory.GleefulNumbersGleefulRepCountLe`:
 `gleefulRepCount_le`.
+
+Proved and moved to `MathlibExt.NumberTheory.GleefulNumbersLeGleefulrepcount`:
+`le_gleefulRepCount`.
 -/
 
 namespace MetaMathlibExt
@@ -77,32 +81,6 @@ public theorem_wanted le_maxChainLength (k M₀ M x : ℕ) (hk : 1 < k) (hM₀ :
       (Real.log (y / 2) / (Real.log y + 2 * Real.log (Real.log (y + 2)))) ^
         ((k : ℝ) / (k + 1))
     (k + 1) * (x : ℝ) ^ ((1 : ℝ) / (k + 1)) / Real.log x ^ ((k : ℝ) / (k + 1)) * D ≤ M
-
-/-- **Lower bound for the number of gleeful representations.** Let $p_1 = 2, p_2 = 3, \dots$ be
-the primes in increasing order, and for natural numbers $k$ and $x$ let $s_k(x)$ be the number
-of pairs $(n, m)$ of natural numbers with $m \ge 1$ and $p_{n+1}^k + \cdots + p_{n+m}^k \le x$.
-Let $k > 1$, $M_0 \ge 6$ and $x$ be natural numbers with $p_1^k + \cdots + p_{M_0}^k \le x$. Put
-$y = M_0$, let $\log$ be the natural logarithm, and set
-$$D = \frac{y}{y+3} \Big(\frac{\log(y/2)}{\log y + 2 \log\log(y+2)}\Big)^{k/(k+1)}$$
-and $L = \frac{y-1}{y} D^2$. Then
-$$\frac{(k+1)^2}{2} \cdot \frac{x^{2/(k+1)}}{(\log x)^{2k/(k+1)}} \cdot L \le s_k(x).$$
-
-The paper prints the exponent of $\log x$ as $k/(k+1)$; its proof gives $2k/(k+1)$, which is
-stated here. The printed form contradicts the upper bound for $s_k(x)$ for large $x$.
-
-Source: Sara Moore and Jonathan P. Sorenson, *Explicit Bounds and Parallel
-Algorithms for Counting Multiply Gleeful Numbers*, INTEGERS 26 (2026), Article A84,
-Theorem 2 and its proof (`integers-2026-A84-thm-2`), with `D`, `L` from Section 2. -/
-public theorem_wanted le_gleefulRepCount (k M₀ x : ℕ) (hk : 1 < k) (hM₀ : 6 ≤ M₀)
-    (hx : ∑ i ∈ Finset.range M₀, Nat.nth Nat.Prime i ^ k ≤ x) :
-    let y : ℝ := M₀
-    let κ : ℝ := k
-    let D := (y / (y + 3)) *
-      (Real.log (y / 2) / (Real.log y + 2 * Real.log (Real.log (y + 2)))) ^ (κ / (κ + 1))
-    let L := (y - 1) / y * D ^ 2
-    (κ + 1) ^ 2 / 2 * ((x : ℝ) ^ (2 / (κ + 1)) / Real.log x ^ (2 * κ / (κ + 1))) * L ≤
-      ({q : ℕ × ℕ | 0 < q.2 ∧
-        ∑ i ∈ Finset.range q.2, Nat.nth Nat.Prime (q.1 + i) ^ k ≤ x}.ncard : ℝ)
 
 end
 
