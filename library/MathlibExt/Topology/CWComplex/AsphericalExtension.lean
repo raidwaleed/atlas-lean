@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Topology.Sphere.ContinuousLinearEquiv
+import MathlibExt.Topology.Homotopy.DiskCylinderRetraction
 import MathlibExt.Topology.Homotopy.SphereSimplyConnected
 import Mathlib.Topology.Homotopy.Lifting
 import Mathlib.Geometry.Manifold.Instances.Sphere
@@ -44,49 +45,20 @@ private abbrev Disk (n : ℕ) := closedBall (0 : Fin n → ℝ) 1
 
 private abbrev Sphere (n : ℕ) := sphere (0 : Fin n → ℝ) 1
 
-private def rad (n : ℕ) : C(I × Sphere n, Disk n) where
-  toFun z := ⟨z.1.val • z.2.val, by
-    rw [mem_closedBall_zero_iff, norm_smul, norm_eq_of_mem_sphere z.2, Real.norm_eq_abs,
-      abs_of_nonneg z.1.2.1, mul_one]
-    exact z.1.2.2⟩
-  continuous_toFun := Continuous.subtype_mk (by fun_prop) _
-
-private lemma rad_quot (n : ℕ) [Nonempty (Sphere n)] : IsQuotientMap (rad n) := by
-  apply (rad n).continuous.isClosedMap.isQuotientMap (rad n).continuous
-  intro z
-  by_cases h : z.val = 0
-  · exact ⟨⟨0, Classical.arbitrary _⟩, Subtype.ext (by simpa [rad] using h.symm)⟩
-  · let r : I := ⟨‖z.val‖, norm_nonneg _, mem_closedBall_zero_iff.mp z.2⟩
-    let s : Sphere n := ⟨‖z.val‖⁻¹ • z.val, by simp [Sphere, norm_smul, h]⟩
-    refine ⟨(r, s), Subtype.ext ?_⟩
-    change ‖z.val‖ • (‖z.val‖⁻¹ • z.val) = z.val
-    rw [smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.mpr h), one_smul]
-
-private lemma fill_null {Y : Type*} [TopologicalSpace Y] {n : ℕ} [Nonempty (Sphere n)]
+/-- A nullhomotopic map from the boundary of an `n`-cell to a topological space extends over
+its disk. Adapted from `DiskFamily.fill_null` in `CWFamilyConnectivity.lean`. -/
+private lemma fill_null {Y : Type*} [TopologicalSpace Y] {n : ℕ}
     (f : C(Sphere n, Y)) (hf : f.Nullhomotopic) :
     ∃ g : C(Disk n, Y), ∀ t : Sphere n, g ⟨t.val, sphere_subset_closedBall t.2⟩ = f t := by
-  obtain ⟨y, ⟨H⟩⟩ := hf
-  let h := H.symm
-  have hfac : FactorsThrough h.toContinuousMap (rad n) := by
-    rintro ⟨t, s⟩ ⟨u, v⟩ he
-    have hs : t.val • s.val = u.val • v.val := congrArg Subtype.val he
-    have ht : t = u := Subtype.ext (by
-      simpa [norm_smul, norm_eq_of_mem_sphere, abs_of_nonneg t.2.1, abs_of_nonneg u.2.1]
-        using congrArg norm hs)
-    subst u
-    by_cases h0 : t = 0
-    · subst t
-      exact (h.apply_zero s).trans (h.apply_zero v).symm
-    · have ht' : t.val ≠ 0 := fun e ↦ h0 (Subtype.ext e)
-      have hsv : s = v := Subtype.ext (smul_right_injective _ ht' hs)
-      rw [hsv]
-  let q := rad_quot n
-  refine ⟨q.lift h.toContinuousMap hfac, fun t ↦ ?_⟩
-  have eqt := DFunLike.congr_fun (q.lift_comp h.toContinuousMap hfac) (1, t)
-  have hr : rad n (1, t) = ⟨t.val, sphere_subset_closedBall t.2⟩ := Subtype.ext (one_smul ℝ t.val)
-  change q.lift h.toContinuousMap hfac (rad n (1, t)) = _ at eqt
-  rw [← hr]
-  exact eqt.trans (h.apply_one t)
+  let B : Set (Disk n) := {z | ‖z.val‖ = 1}
+  let rim : C(B, Sphere n) := ⟨fun z ↦ ⟨z.val.val, mem_sphere_zero_iff_norm.mpr z.2⟩,
+    continuous_subtype_val.subtype_val.subtype_mk _⟩
+  obtain ⟨y, ⟨H⟩⟩ := hf.comp_left rim
+  obtain ⟨G, _, hG⟩ := Metric.UnitBallCylinder.sphere_hasHomotopyExtensionProperty (Fin n → ℝ) Y
+    (ContinuousMap.const _ y) H.symm.toContinuousMap H.symm.apply_zero
+  refine ⟨G.comp (.prodMk (.const _ 1) (.id _)), fun t ↦ ?_⟩
+  let z : B := ⟨⟨t.val, sphere_subset_closedBall t.2⟩, norm_eq_of_mem_sphere t⟩
+  exact (hG 1 z).trans (H.symm.apply_one z)
 
 variable {Y E : Type*} [TopologicalSpace Y] [TopologicalSpace E] {p : E → Y}
 
