@@ -67,26 +67,17 @@ theorem block_neg {d : ℤ} (hd : d < 0) :
 given by its digits. -/
 theorem block_right {d : ℤ} (hd : 0 < d) (hd' : d ≤ 2 * L + 1) :
     block c χ ω L d = .reg (rightForcing ω (d - 1).toNat) := by
-  have h1 : ¬ d < 0 := by omega
-  have h2 : d ≠ 0 := by omega
-  simp [block, h1, h2, hd']
+  simp [block, hd.not_gt, hd.ne', hd']
 
 /-- The site of a block at the time `2 * L + 2` is the affine branch with offset `offsetX`. -/
 theorem block_exit : block c χ ω L (2 * L + 2) = .reg offsetX := by
-  have h1 : ¬ (2 * (L : ℤ) + 2) < 0 := by omega
-  have h2 : (2 * (L : ℤ) + 2) ≠ 0 := by omega
-  have h3 : ¬ (2 * (L : ℤ) + 2) ≤ 2 * L + 1 := by omega
-  simp [block, h1, h2]
+  simp (disch := omega) [block, ite_eq_right]
 
 /-- The sites of a block at the times after `2 * L + 2` are the affine branch with offset
 `offsetB false`. -/
 theorem block_rest {d : ℤ} (hd : 2 * (L : ℤ) + 2 < d) :
     block c χ ω L d = .reg (offsetB false) := by
-  have h1 : ¬ d < 0 := by omega
-  have h2 : d ≠ 0 := by omega
-  have h3 : ¬ d ≤ 2 * L + 1 := by omega
-  have h4 : d ≠ 2 * L + 2 := by omega
-  simp [block, h1, h2, h3, h4]
+  simp (disch := omega) [block, ite_eq_right]
 
 /-- The number `gapWidth` lies between `2 / 10 ^ 20` and `3 / 10 ^ 20`. -/
 theorem gapWidth_bounds : 2 / 10 ^ 20 ≤ gapWidth ∧ gapWidth ≤ 3 / 10 ^ 20 := by
@@ -104,54 +95,24 @@ theorem restPoint_bounds : 42 / 10 ≤ restPoint ∧ restPoint ≤ 43 / 10 := by
   constructor <;> norm_num [offsetB, mult, jac]
 
 private theorem abs_offsetX_le : |offsetX| ≤ 50 := by
-  have h1 := gapWidth_bounds
-  have h2 := restPoint_bounds
-  have h3 := jac_pos
-  have h4 := jac_le
-  have h5 := ten_le_mult
-  have h6 := mult_le
-  have h7 : |jac * (1 - restPoint) / mult| ≤ 1 := by
-    rw [abs_div, abs_mul, abs_of_pos h3, abs_of_pos mult_pos, div_le_iff₀ mult_pos]
-    have : |1 - restPoint| ≤ 4 := by rw [abs_le]; constructor <;> linarith
-    nlinarith
-  have h8 : 0 ≤ jac * (3 + 1 / mult) := by
-    have := mult_pos
-    positivity
-  have h9 : jac * (3 + 1 / mult) ≤ 1 := by
-    have : 1 / mult ≤ 1 := by
-      rw [div_le_iff₀ mult_pos]; linarith
-    nlinarith
-  have h7' := abs_le.mp h7
-  rw [offsetX, abs_le]
-  constructor <;> nlinarith
+  norm_num [abs_le, offsetX, gapWidth, multSq, restPoint, offsetB, mult, jac]
 
 /-- If the critical point `c` lies between `51 / 10` and `64 / 10` and all digits `ω i` are at most
 `99`, all sites of the block are admissible. -/
 theorem block_bounded (hc : c ∈ Set.Icc (51 / 10 : ℝ) (64 / 10)) (hω : ∀ i, ω i ≤ 99) (d : ℤ) :
     (block c χ ω L d).Bounded := by
-  rcases lt_trichotomy d 0 with h | rfl | h
-  · rw [block_neg h]
-    exact abs_leftForcing_le _ _
-  · rw [block_zero]
-    exact hc
-  · rcases le_or_gt d (2 * L + 1) with h1 | h1
-    · rw [block_right h h1]
-      exact abs_rightForcing_le hω _
-    · rcases eq_or_ne d (2 * L + 2) with rfl | h2
-      · rw [block_exit]
-        exact abs_offsetX_le
-      · rw [block_rest (by omega)]
-        exact abs_offsetB_le _
+  unfold block
+  split_ifs
+  · exact abs_leftForcing_le _ _
+  · exact hc
+  · exact abs_rightForcing_le hω _
+  · exact abs_offsetX_le
+  · exact abs_offsetB_le _
 
 private theorem block_offset {d : ℤ} (hd : d ≠ 0) :
     block c χ ω L d = .reg (block c χ ω L d).offset := by
-  rcases lt_or_gt_of_ne hd with h | h
-  · rw [block_neg h]; rfl
-  · rcases le_or_gt d (2 * L + 1) with h1 | h1
-    · rw [block_right h h1]; rfl
-    · rcases eq_or_ne d (2 * L + 2) with rfl | h2
-      · rw [block_exit]; rfl
-      · rw [block_rest (by omega)]; rfl
+  simp only [block, ite_eq_right hd]
+  split_ifs <;> rfl
 
 private theorem abs_block_offset_le (hω : ∀ i, ω i ≤ 99) (hc : c ∈ Set.Icc (51 / 10 : ℝ) (64 / 10))
     {d : ℤ} (hd : d ≠ 0) : |(block c χ ω L d).offset| ≤ 50 := by
@@ -256,24 +217,9 @@ theorem abs_block_defect_le (hE : IsPerturbation E E') {v : ℝ} {h l : ℕ}
     simp only [Nat.cast_one, sub_self] at k1 k2
     obtain ⟨e, he1, he2, he⟩ := hE.exists_deriv_eq (z 0) x
     have k3 : |(E' e - E' (z 0)) * (x - z 0)| ≤ tiny * (x - z 0) ^ 2 := by
-      have h2 : |e - z 0| ≤ |x - z 0| := by
-        rcases le_total (z 0) x with h | h
-        · rw [min_eq_left h] at he1
-          rw [max_eq_right h] at he2
-          rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
-          linarith
-        · rw [min_eq_right h] at he1
-          rw [max_eq_left h] at he2
-          rw [abs_of_nonpos (by linarith), abs_of_nonpos (by linarith)]
-          linarith
-      rw [abs_mul, ← sq_abs (x - z 0)]
-      calc _ ≤ (tiny * |e - z 0|) * |x - z 0| := by
-            gcongr
-            exact hE.deriv_lipschitz _ _
-        _ ≤ (tiny * |x - z 0|) * |x - z 0| := by
-            refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
-            exact mul_le_mul_of_nonneg_left h2 ht.le
-        _ = _ := by ring
+      rw [abs_mul, ← sq_abs (x - z 0), sq, ← mul_assoc]
+      refine mul_le_mul_of_nonneg_right ((hE.deriv_lipschitz _ _).trans ?_) (abs_nonneg _)
+      exact mul_le_mul_of_nonneg_left (Set.abs_sub_left_of_mem_uIcc ⟨he1, he2⟩) ht.le
     have k1' := abs_le.mp k1
     have k2' := abs_le.mp k2
     have k3' := abs_le.mp k3
