@@ -99,9 +99,6 @@ private lemma HSet : (H:Set GroupAt)=Set.range HT :=
 private lemma HInj : Function.Injective HT := by decide +kernel
 private noncomputable def HE := enumEquiv H HT HSet HInj
 private lemma HSize : Nat.card H=16 := (Nat.card_congr HE.symm).trans (Nat.card_fin _)
-private lemma HIndex : H.index=3 := by
-  have h := H.index_mul_card; rw [HSize,ambient] at h
-  exact Nat.eq_of_mul_eq_mul_right (by decide) h
 private def C8G0 : GroupAt := unit !![1, 2; 1, 1] !![2, 2; 1, 2] (by decide +kernel)
 private def C8Gs : Fin 1→GroupAt := ![C8G0]
 /-- The cyclic Cartan restriction. -/

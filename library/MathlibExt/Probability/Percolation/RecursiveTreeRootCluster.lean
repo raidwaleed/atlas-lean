@@ -539,9 +539,6 @@ private lemma nTop : Tendsto (fun n : ℕ ↦ (n + 1 : ℝ)) atTop atTop :=
 
 private lemma Ltop : Tendsto L atTop atTop := Real.tendsto_log_atTop.comp nTop
 
-private lemma invN : Tendsto (fun n : ℕ ↦ (n + 1 : ℝ)⁻¹) atTop (𝓝 0) :=
-    tendsto_inv_atTop_zero.comp nTop
-
 private lemma LnN : Tendsto (fun n : ℕ ↦ L n / (n + 1 : ℝ)) atTop (𝓝 0) :=
     Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp nTop
 

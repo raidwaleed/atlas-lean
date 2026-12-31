@@ -153,11 +153,6 @@ private lemma progression {p a k : ℕ} [hp : Fact p.Prime] (P : Odd p) (U : a.C
     · rintro ⟨_,j,J⟩;have E : n=h*(p^(k-c)*(2*j+1)) := by rw [J];dsimp [L];ring
       rw [E];apply (add _ (oddp.mul (show Odd (2*j+1) from ⟨j,rfl⟩))).mpr; exact dvd_mul_right ..
   · exact iff_of_false (fun T ↦ ev ((D n).mp ((dvd_pow_self p K.ne').trans T)).1) (fun T ↦ ev T.1)
-private lemma offset (L n : ℕ) (P : 0 < L) : (∃ j : ℕ,n = L * (2 * j + 1)) ↔ n%(2 * L) = L := by
-  constructor
-  · rintro ⟨j,rfl⟩;rw [show L*(2*j+1)=j*(2*L)+L by ring,Nat.mul_add_mod_self_right,
-      Nat.mod_eq_of_lt (by omega)]
-  · intro E;refine ⟨n/(2*L),?_⟩;have H := Nat.div_add_mod' n (2*L);rw [E] at H;linear_combination -H
 private lemma twoOdd {a n : ℕ} (A : Odd a)
     (N : Odd n) : multiplicity 2 (a^n+1)=multiplicity 2 (a+1) := by
   obtain ⟨j,J⟩ := N;let f : ℕ → ℤ := fun t ↦ (a:ℤ)^(2*t+1)+1

@@ -692,18 +692,6 @@ private lemma tdet_det_le {n : ℕ} (T : Matrix (Fin n) (Fin n) ℝ) (w v : Fin 
         rw [Finset.prod_mul_distrib, Equiv.prod_comp σ w]
     _ = _ := by simp [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
-private theorem deriv_bound (N : ℕ) (ξ : ℝ) : ∃ B : ℝ, 0 < B ∧ ∀ S : ℤ[X], S.natDegree ≤ N →
-    |aeval ξ S| ≤ B * S.supNorm ∧ |aeval ξ (derivative S)| ≤ B * S.supNorm := by
-  refine ⟨(N + 1) * (2 * max 1 |ξ|) ^ N, by positivity, fun S hS => ⟨?_, ?_⟩⟩
-  · have h := tdet_hasse N ξ S hS 0
-    rw [hasseDeriv_zero'] at h
-    rw [h]
-    exact tdet_sum_bound N ξ S 0
-  · have h := tdet_hasse N ξ S hS 1
-    rw [hasseDeriv_one'] at h
-    rw [h]
-    exact tdet_sum_bound N ξ S 1
-
 private theorem det_bound (N : ℕ) (hN : 1 ≤ N) (ξ : ℝ) : ∃ K : ℝ, 0 < K ∧
     ∀ S : Fin (N + 1) → ℤ[X], (∀ j, (S j).natDegree ≤ N) →
       LinearIndependent ℝ (fun j => (S j).map (Int.castRingHom ℝ)) →

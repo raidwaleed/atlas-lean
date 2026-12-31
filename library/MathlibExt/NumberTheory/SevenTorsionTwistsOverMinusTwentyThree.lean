@@ -136,8 +136,6 @@ private lemma tally {H : Subgroup GroupAt} {n : ℕ} (e : Fin n ≃ H) (f : Fin 
   rw [←Nat.card_congr q,Nat.card_eq_fintype_card,Fintype.card_subtype]
 private lemma APts (v : Vec) : MulAction.orbit A v=(Finset.univ.image (fun i =>
     (AT i).val.mulVec v):Set Vec) := tabulate AE _ _ (fun _ => rfl)
-private lemma ALines (l : Option F) : lines A l=(Finset.univ.image (fun i => line
-    (AT i) l):Set (Option F)) := tabulate AE _ _ (fun _ => rfl)
 private lemma ASig : Set.range (fun g : A => sig g.val)=(Finset.univ.image (fun i => sig
     (AT i)):Set (F×F×ℕ)) := tabulate AE _ _ (fun _ => rfl)
 private lemma AFreq (P : GroupAt → Prop) [DecidablePred P] : Nat.card {g : A // P
