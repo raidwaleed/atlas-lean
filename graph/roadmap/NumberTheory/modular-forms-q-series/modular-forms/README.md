@@ -18,6 +18,9 @@ Mathematics Subject Classification (MSC2020): 11F11.
 - [The Dedekind eta function and eta products](dedekind-eta-function-and-eta-products/README.md)
 - [Modular forms for cocompact groups](modular-form-eq-const-and-eq-zero-of-is.md)
 - [Sturm bounds for modular forms](sturm-bounds-for-modular-forms/README.md)
+- [Monomial basis of the integral cusp forms of level one](monomial-basis-of-integral-cusp-forms.md)
+- [Holomorphic Poincaré series and the space of cusp forms](poincare-series-and-cusp-forms.md)
+- [Algebraic independence of the Eisenstein series of weights two, four and six](algebraic-independence-of-e2-e4-e6.md)
 - [Peaked exponents for Siegel units](exists-peaked-exponent.md)
 
 - [Automorphic forms on adelic GL₂](automorphic-forms-on-adelic-gl/README.md)
