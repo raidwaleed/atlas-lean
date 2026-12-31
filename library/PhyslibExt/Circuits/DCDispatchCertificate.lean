@@ -331,11 +331,11 @@ lemma ratPrimal_feasible_iff (nN nE nG : ℕ) (tail head : Fin nE → Fin nN)
         (castVec pmin) (castVec pmax) (castVec fmin) (castVec fmax)
         (castVec pg) (castVec θ) := by
   have hx : ∀ i, ((ratEncode nN nG pg θ i : ℚ) : ℝ) = encode nN nG (castVec pg) (castVec θ) i :=
-    fun i => congrFun (castVec_ratEncode nN nG pg θ) i
+    congrFun (castVec_ratEncode nN nG pg θ)
   have hr : ∀ j, ((ratLpRhs nN nE nG d pmin pmax fmin fmax j : ℚ) : ℝ) =
       lpRhs nN nE nG (castVec d) (castVec pmin) (castVec pmax) (castVec fmin)
         (castVec fmax) j :=
-    fun j => congrFun (castVec_ratLpRhs nN nE nG d pmin pmax fmin fmax) j
+    congrFun (castVec_ratLpRhs nN nE nG d pmin pmax fmin fmax)
   have hm : ∀ j, (((ratLpMatrix nN nE nG tail head b gbus ref *ᵥ ratEncode nN nG pg θ) j :
       ℚ) : ℝ) = (lpMatrix nN nE nG tail head (castVec b) gbus ref *ᵥ
         encode nN nG (castVec pg) (castVec θ)) j := by
@@ -543,11 +543,8 @@ lemma checks_eq_false_of_not_dispatchFeasible (nN nE nG : ℕ) (tail head : Fin 
       (castVec pg) (castVec θ)) :
     checksDispatchCertificate nN nE nG tail head b gbus d ref pmin pmax fmin fmax cost
       pg θ lam ρ μhi μlo ηhi ηlo ε = false := by
-  cases hc : checksDispatchCertificate nN nE nG tail head b gbus d ref pmin pmax fmin fmax cost
-      pg θ lam ρ μhi μlo ηhi ηlo ε
-  · rfl
-  · exact absurd ((checksDispatchCertificate_eq_true_iff nN nE nG tail head b gbus d ref pmin pmax
-      fmin fmax cost pg θ lam ρ μhi μlo ηhi ηlo ε).1 hc).1 h
+  rw [Bool.eq_false_iff, Ne, checksDispatchCertificate_eq_true_iff]
+  exact fun H => h H.1
 
 /-- A dual witness that is not dual feasible (a negative bound multiplier
 or a failed stationarity equation) is rejected. -/
@@ -559,11 +556,8 @@ lemma checks_eq_false_of_not_dualFeasible (nN nE nG : ℕ) (tail head : Fin nE �
     (h : ¬ IsDualFeasible nN nE nG tail head b gbus ref cost lam ρ μhi μlo ηhi ηlo) :
     checksDispatchCertificate nN nE nG tail head b gbus d ref pmin pmax fmin fmax cost
       pg θ lam ρ μhi μlo ηhi ηlo ε = false := by
-  cases hc : checksDispatchCertificate nN nE nG tail head b gbus d ref pmin pmax fmin fmax cost
-      pg θ lam ρ μhi μlo ηhi ηlo ε
-  · rfl
-  · exact absurd ((checksDispatchCertificate_eq_true_iff nN nE nG tail head b gbus d ref pmin pmax
-      fmin fmax cost pg θ lam ρ μhi μlo ηhi ηlo ε).1 hc).2.1 h
+  rw [Bool.eq_false_iff, Ne, checksDispatchCertificate_eq_true_iff]
+  exact fun H => h H.2.1
 
 /-- A witness whose gap exceeds the budget is rejected. -/
 lemma checks_eq_false_of_lt_gap (nN nE nG : ℕ) (tail head : Fin nE → Fin nN)
@@ -574,11 +568,8 @@ lemma checks_eq_false_of_lt_gap (nN nE nG : ℕ) (tail head : Fin nE → Fin nN)
     (h : ε < cost ⬝ᵥ pg - dualLowerBound nN nE nG d pmin pmax fmin fmax lam μhi μlo ηhi ηlo) :
     checksDispatchCertificate nN nE nG tail head b gbus d ref pmin pmax fmin fmax cost
       pg θ lam ρ μhi μlo ηhi ηlo ε = false := by
-  cases hc : checksDispatchCertificate nN nE nG tail head b gbus d ref pmin pmax fmin fmax cost
-      pg θ lam ρ μhi μlo ηhi ηlo ε
-  · rfl
-  · exact absurd ((checksDispatchCertificate_eq_true_iff nN nE nG tail head b gbus d ref pmin pmax
-      fmin fmax cost pg θ lam ρ μhi μlo ηhi ηlo ε).1 hc).2.2.2 (not_le.mpr h)
+  rw [Bool.eq_false_iff, Ne, checksDispatchCertificate_eq_true_iff]
+  exact fun H => h.not_ge H.2.2.2
 
 /-! ## F. Soundness through the encoding -/
 
@@ -607,24 +598,9 @@ lemma checks_lp_certificate (nN nE nG : ℕ) (tail head : Fin nE → Fin nN)
     (ratLpMatrix nN nE nG tail head b gbus ref) (ratLpRhs nN nE nG d pmin pmax fmin fmax)
     (ratLpObjective nN nG cost) (ratEncode nN nG pg θ)
     (dualVector nN nE nG lam ρ μhi μlo ηhi ηlo) ε h
-  have ex : (fun i => ((ratEncode nN nG pg θ i : ℚ) : ℝ)) =
-      encode nN nG (castVec pg) (castVec θ) := castVec_ratEncode nN nG pg θ
-  have eb : (fun j => ((ratLpRhs nN nE nG d pmin pmax fmin fmax j : ℚ) : ℝ)) =
-      lpRhs nN nE nG (castVec d) (castVec pmin) (castVec pmax) (castVec fmin) (castVec fmax) :=
-    castVec_ratLpRhs nN nE nG d pmin pmax fmin fmax
-  have ec : (fun i => ((ratLpObjective nN nG cost i : ℚ) : ℝ)) =
-      lpObjective nN nG (castVec cost) := castVec_ratLpObjective nN nG cost
-  have ex' : ∀ i, ((ratEncode nN nG pg θ i : ℚ) : ℝ) = encode nN nG (castVec pg) (castVec θ) i :=
-    fun i => congrFun ex i
-  have eb' : ∀ j, ((ratLpRhs nN nE nG d pmin pmax fmin fmax j : ℚ) : ℝ) =
-      lpRhs nN nE nG (castVec d) (castVec pmin) (castVec pmax) (castVec fmin) (castVec fmax) j :=
-    fun j => congrFun eb j
-  have ec' : ∀ i, ((ratLpObjective nN nG cost i : ℚ) : ℝ) = lpObjective nN nG (castVec cost) i :=
-    fun i => congrFun ec i
   rw [ratLpMatrix_map] at hr
-  simp only [ex', eb', ec'] at hr
-  obtain ⟨⟨h0, h1⟩, -, -, h4⟩ := hr
-  exact ⟨h0, h1, h4⟩
+  simp only [← castVec_ratEncode, ← castVec_ratLpRhs, ← castVec_ratLpObjective]
+  exact ⟨hr.1.1, hr.1.2, hr.2.2.2⟩
 
 /-! ## G. Headline -/
 
@@ -662,12 +638,7 @@ theorem dispatch_certificate_correct (nN nE nG : ℕ) (tail head : Fin nE → Fi
     (ratLpMatrix nN nE nG tail head b gbus ref) (ratLpRhs nN nE nG d pmin pmax fmin fmax)
     (ratLpObjective nN nG cost) (ratEncode nN nG pg θ)
     (dualVector nN nE nG lam ρ μhi μlo ηhi ηlo) ε h
-  have ec : (fun i => ((ratLpObjective nN nG cost i : ℚ) : ℝ)) =
-      lpObjective nN nG (castVec cost) := castVec_ratLpObjective nN nG cost
-  have ec' : ∀ i, ((ratLpObjective nN nG cost i : ℚ) : ℝ) = lpObjective nN nG (castVec cost) i :=
-    fun i => congrFun ec i
   rw [ratLpMatrix_map] at hr
-  simp only [ec'] at hr
   obtain ⟨-, ⟨hy, hc⟩, -, -⟩ := hr
   have hdot : ∀ {k : ℕ} (u v : Fin k → ℚ), ((u ⬝ᵥ v : ℚ) : ℝ) = castVec u ⬝ᵥ castVec v := by
     intro k u v
@@ -687,7 +658,8 @@ theorem dispatch_certificate_correct (nN nE nG : ℕ) (tail head : Fin nE → Fi
       (lpMatrix nN nE nG tail head (castVec b) gbus ref)
       (lpRhs nN nE nG (castVec d) (castVec pmin) (castVec pmax) (castVec fmin) (castVec fmax))
       (lpObjective nN nG (castVec cost)) hz hAz
-      (y := castVec (dualVector nN nE nG lam ρ μhi μlo ηhi ηlo)) hy hc
+      (y := castVec (dualVector nN nE nG lam ρ μhi μlo ηhi ηlo)) hy
+      (by rw [← castVec_ratLpObjective]; exact hc)
     have w4 : lpRhs nN nE nG (castVec d) (castVec pmin) (castVec pmax) (castVec fmin)
           (castVec fmax) ⬝ᵥ castVec (dualVector nN nE nG lam ρ μhi μlo ηhi ηlo) =
         -((dualLowerBound nN nE nG d pmin pmax fmin fmax lam μhi μlo ηhi ηlo : ℚ) : ℝ) := by
