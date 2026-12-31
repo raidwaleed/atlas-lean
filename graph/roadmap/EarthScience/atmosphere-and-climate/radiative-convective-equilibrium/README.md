@@ -18,6 +18,8 @@ For each pair, start with the first page and use the second to explore what the 
 
 - [Transmission-preserving bins for a Malkmus band](malkmus-band-transmission-bins.md)
 - [Correlated-k quadrature and longwave flux ordering](correlated-k-longwave-flux-ordering.md)
+- [Ordering of longwave fluxes by layer optical depths](longwave-flux-ordering-by-layer-optical-depths.md)
+- [Path transmission does not order longwave fluxes](path-transmission-does-not-order-longwave-fluxes.md)
 - [Manabe–Strickler heat budget for a convective layer](convective-layer-heat-budget.md)
 - [Weighted pooling with a prescribed lapse bound on a pressure grid](weighted-pooling-with-a-prescribed-lapse-bound-on-a-pressure-grid.md)
 - [Convergence of pressure-weighted adjustment after affine cooling](convergence-of-pressure-weighted-adjustment-after-affine-cooling.md)
