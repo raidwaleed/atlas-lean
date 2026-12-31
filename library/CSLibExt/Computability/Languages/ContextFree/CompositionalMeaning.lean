@@ -121,107 +121,16 @@ theorem surface_inverse_meanings (D : Type) (person : D → Prop)
       meaning D person admire tr h hr ↔
         (tr = surfaceTree ∧ ∀ x : D, person x → ∃ y : D, person y ∧ admire x y) ∨
         (tr = inverseTree ∧ ∃ y : D, person y ∧ ∀ x : D, person x → admire x y)) := by
-  have hLeafSubj : ∀ (h : IsValidTree Token g (PDerivTree.leaf catSubj everybodyTok)),
-      compileAt catSubj (PDerivTree.leaf catSubj everybodyTok) rfl h =
-        everybodyTm := by
-    intro h
-    unfold compileAt
-    rw [compile_leaf_everybody]
-  have hLeafObj : ∀ (h : IsValidTree Token g (PDerivTree.leaf catObj someoneTok)),
-      compileAt catObj (PDerivTree.leaf catObj someoneTok) rfl h =
-        someoneTm := by
-    intro h
-    unfold compileAt
-    rw [compile_leaf_someone]
-  have hLeafTV : ∀ (h : IsValidTree Token g (PDerivTree.leaf catTV admiresTok)),
-      compileAt catTV (PDerivTree.leaf catTV admiresTok) rfl h =
-        admiresTm := by
-    intro h
-    unfold compileAt
-    rw [compile_leaf_admires]
-  have hVL : IsValidTree Token g (PDerivTree.leaf catSubj everybodyTok) := by
-    simp only [IsValidTree]
-    decide
-  have hVO : IsValidTree Token g (PDerivTree.leaf catObj someoneTok) := by
-    simp only [IsValidTree]
-    decide
-  have hVT : IsValidTree Token g (PDerivTree.leaf catTV admiresTok) := by
-    simp only [IsValidTree]
-    decide
-  have hVR : IsValidTree Token g (PDerivTree.node catVP catTV catObj
-      (PDerivTree.leaf catTV admiresTok)
-      (PDerivTree.leaf catObj someoneTok)) := by
-    simp only [IsValidTree]
-    refine ⟨?_, rfl, rfl, hVT, hVO⟩
-    decide
-  have hVP : compileAt catVP (PDerivTree.node catVP catTV catObj
-        (PDerivTree.leaf catTV admiresTok)
-        (PDerivTree.leaf catObj someoneTok)) rfl hVR =
-      actVP admiresTm someoneTm := by
-    have hEq := compile_node_vp_apply_object
-      (PDerivTree.leaf catTV admiresTok)
-      (PDerivTree.leaf catObj someoneTok)
-      hVT hVO rfl rfl hVR
-    unfold compileAt
-    rw [hEq, hLeafTV hVT, hLeafObj hVO]
-  have hSP : IsValidTree Token g (PDerivTree.node catSP catSubj catTV
-      (PDerivTree.leaf catSubj everybodyTok)
-      (PDerivTree.leaf catTV admiresTok)) := by
-    simp only [IsValidTree]
-    refine ⟨?_, rfl, rfl, hVL, hVT⟩
-    decide
-  have hSPc : compileAt catSP (PDerivTree.node catSP catSubj catTV
-        (PDerivTree.leaf catSubj everybodyTok)
-        (PDerivTree.leaf catTV admiresTok)) rfl hSP =
-      actSP everybodyTm admiresTm := by
-    have hEq := compile_node_sp_apply_subject
-      (PDerivTree.leaf catSubj everybodyTok)
-      (PDerivTree.leaf catTV admiresTok)
-      hVL hVT rfl rfl hSP
-    unfold compileAt
-    rw [hEq, hLeafSubj hVL, hLeafTV hVT]
-  have hSurf : compileAt catS surfaceTree rfl surfaceTree_valid =
-      actS1 everybodyTm (actVP admiresTm someoneTm) := by
-    have hEq := compile_node_s_subject_wide
-      (PDerivTree.leaf catSubj everybodyTok)
-      (PDerivTree.node catVP catTV catObj
-        (PDerivTree.leaf catTV admiresTok)
-        (PDerivTree.leaf catObj someoneTok))
-      hVL hVR rfl rfl surfaceTree_valid
-    unfold surfaceTree compileAt
-    rw [hEq, hLeafSubj hVL, hVP]
-  have hInv : compileAt catS inverseTree rfl inverseTree_valid =
-      actSObj (actSP everybodyTm admiresTm) someoneTm := by
-    have hEq := compile_node_s_object_wide
-      (PDerivTree.node catSP catSubj catTV
-        (PDerivTree.leaf catSubj everybodyTok)
-        (PDerivTree.leaf catTV admiresTok))
-      (PDerivTree.leaf catObj someoneTok)
-      hSP hVO rfl rfl inverseTree_valid
-    unfold inverseTree compileAt
-    rw [hEq, hSPc, hLeafObj hVO]
   have hSurfM : meaning D person admire surfaceTree surfaceTree_valid rfl ↔
-      ∀ x : D, person x → ∃ y : D, person y ∧ admire x y := by
-    unfold meaning
-    rw [hSurf]
-    rfl
+      ∀ x : D, person x → ∃ y : D, person y ∧ admire x y := Iff.rfl
   have hInvM : meaning D person admire inverseTree inverseTree_valid rfl ↔
-      ∃ y : D, person y ∧ ∀ x : D, person x → admire x y := by
-    unfold meaning
-    rw [hInv]
-    rfl
-  refine ⟨hSurfM, hInvM, ?_⟩
-  intro tr h hr
-  have hClass : tr = surfaceTree ∨ tr = inverseTree :=
-    (valid_sentence_trees tr).mp ⟨h, hr⟩
-  have hNe : surfaceTree ≠ inverseTree := by decide
-  obtain rfl | rfl := hClass
-  · show meaning D person admire surfaceTree surfaceTree_valid rfl ↔ _
-    rw [hSurfM]
-    simp [hNe]
-  · show meaning D person admire inverseTree inverseTree_valid rfl ↔ _
-    rw [hInvM]
-    simp [hNe.symm]
+      ∃ y : D, person y ∧ ∀ x : D, person x → admire x y := Iff.rfl
+  refine ⟨hSurfM, hInvM, fun tr h hr => ?_⟩
+  obtain rfl | rfl := (valid_sentence_trees tr).mp ⟨h, hr⟩
+  · rw [hSurfM]
+    simp [surface_ne_inverse]
+  · rw [hInvM]
+    simp [surface_ne_inverse.symm]
 
 end Cslib.Language.CompositionalFragment
 

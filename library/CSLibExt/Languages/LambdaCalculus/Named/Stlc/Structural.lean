@@ -168,25 +168,16 @@ theorem free_in_context [DecidableEq Var] {Γ : Context Var} {t : Term Var} {A :
     (ht : HasType Γ t A) {x : Var} (hx : x ∈ t.freeVars) : ∃ B, Γ x = some B := by
   induction ht with
   | var hlookup =>
-      simp only [Term.freeVars, Finset.mem_singleton] at hx
-      subst x
+      obtain rfl := Finset.mem_singleton.mp hx
       exact ⟨_, hlookup⟩
-  | @abs Γ y B C body _ ih =>
-      rw [Term.freeVars, Finset.mem_erase] at hx
-      obtain ⟨hxy, hxbody⟩ := hx
-      obtain ⟨D, hD⟩ := ih hxbody
-      exact ⟨D, by simpa [Context.bind, hxy] using hD⟩
-  | app _ _ ihf iha =>
-      rw [Term.freeVars, Finset.mem_union] at hx
-      exact hx.elim ihf iha
+  | abs _ ih =>
+      obtain ⟨hxy, hxbody⟩ := Finset.mem_erase.mp hx
+      simpa [Context.bind, hxy] using ih hxbody
+  | app _ _ ihf iha => exact (Finset.mem_union.mp hx).elim ihf iha
   | tru => simp [Term.freeVars] at hx
   | fls => simp [Term.freeVars] at hx
   | ite _ _ _ ihc iht ihe =>
-      rw [Term.freeVars, Finset.mem_union, Finset.mem_union] at hx
-      rcases hx with (hc | ht) | he
-      · exact ihc hc
-      · exact iht ht
-      · exact ihe he
+      exact (Finset.mem_union.mp hx).elim (fun h => (Finset.mem_union.mp h).elim ihc iht) ihe
 
 /-- **Context invariance.** Typing is unchanged when the context changes only away from the free
 variables of the term.
@@ -195,31 +186,21 @@ Source: Software Foundations 4.0, `StlcProp.context_invariance`. -/
 theorem context_invariance [DecidableEq Var] {Γ Γ' : Context Var} {t : Term Var} {A : Ty}
     (ht : HasType Γ t A) (hagree : ∀ x, x ∈ t.freeVars → Γ x = Γ' x) : HasType Γ' t A := by
   induction ht generalizing Γ' with
-  | var hlookup =>
-      apply HasType.var
-      rw [← hagree _ (by simp [Term.freeVars])]
-      exact hlookup
-  | @abs Γ x B C body hbody ih =>
-      apply HasType.abs
-      apply ih
-      intro y hy
+  | var hlookup => exact .var (by rw [← hagree _ (by simp [Term.freeVars]), hlookup])
+  | @abs _ x _ _ _ _ ih =>
+      refine .abs (ih fun y hy => ?_)
       by_cases hyx : y = x
-      · subst y
-        simp
-      · simp only [Context.bind_of_ne _ _ hyx]
-        apply hagree y
-        exact Finset.mem_erase.mpr ⟨hyx, hy⟩
+      · simp [hyx]
+      · simpa only [Context.bind_of_ne _ _ hyx] using hagree y (Finset.mem_erase.mpr ⟨hyx, hy⟩)
   | app _ _ ihf iha =>
-      apply HasType.app
-      · exact ihf fun x hx => hagree x (Finset.mem_union_left _ hx)
-      · exact iha fun x hx => hagree x (Finset.mem_union_right _ hx)
-  | tru => exact HasType.tru
-  | fls => exact HasType.fls
+      exact .app (ihf fun x hx => hagree x (Finset.mem_union_left _ hx))
+        (iha fun x hx => hagree x (Finset.mem_union_right _ hx))
+  | tru => exact .tru
+  | fls => exact .fls
   | ite _ _ _ ihc iht ihe =>
-      apply HasType.ite
-      · exact ihc fun x hx => hagree x (by simp [Term.freeVars, hx])
-      · exact iht fun x hx => hagree x (by simp [Term.freeVars, hx])
-      · exact ihe fun x hx => hagree x (by simp [Term.freeVars, hx])
+      exact .ite (ihc fun x hx => hagree x (by simp [Term.freeVars, hx]))
+        (iht fun x hx => hagree x (by simp [Term.freeVars, hx]))
+        (ihe fun x hx => hagree x (by simp [Term.freeVars, hx]))
 
 /-- **A closed typed term is typed in every context.** -/
 theorem typing_of_closed [DecidableEq Var] {v : Term Var} {A : Ty}
@@ -241,38 +222,25 @@ theorem substitution_preserves_typing [DecidableEq Var] {Γ : Context Var} {x : 
   | var y =>
       cases ht with
       | var hlookup =>
-          by_cases hyx : y = x
-          · subst y
-            have hUA : U = A := Option.some.inj (by simpa using hlookup)
-            subst A
-            simpa only [Term.subst, ite_eq_left rfl, ite_true] using typing_of_closed hv Γ
-          · have hvar : HasType Γ (.var y) A :=
-              HasType.var (by simpa [Context.bind, hyx] using hlookup)
-            simpa only [Term.subst, ite_eq_right hyx] using hvar
+          rw [Term.subst]
+          split_ifs with hyx
+          · subst hyx
+            obtain rfl : U = A := by simpa using hlookup
+            exact typing_of_closed hv Γ
+          · exact .var (by simpa [Context.bind, hyx] using hlookup)
   | abs y B body ih =>
       cases ht with
-      | @abs _ _ _ C _ hbody =>
-          by_cases hyx : y = x
-          · subst y
-            have habs : HasType Γ (.abs x B body) (B ⇒ C) :=
-              HasType.abs (by simpa [Context.bind_shadow] using hbody)
-            simpa only [Term.subst, ite_eq_left rfl, ite_true] using habs
-          · rw [Context.bind_comm Γ U B (Ne.symm hyx)] at hbody
-            have habs : HasType Γ (.abs y B (Term.subst x v body)) (B ⇒ C) :=
-              HasType.abs (ih hbody)
-            simpa only [Term.subst, ite_eq_right hyx] using habs
-  | app f a ihf iha =>
-      cases ht with
-      | app hf ha => exact HasType.app (ihf hf) (iha ha)
-  | tru =>
-      cases ht
-      exact HasType.tru
-  | fls =>
-      cases ht
-      exact HasType.fls
+      | abs hbody =>
+          rw [Term.subst]
+          split_ifs with hyx
+          · subst hyx
+            exact .abs (by simpa [Context.bind_shadow] using hbody)
+          · exact .abs (ih (Context.bind_comm Γ U B (Ne.symm hyx) ▸ hbody))
+  | app f a ihf iha => cases ht with | app hf ha => exact .app (ihf hf) (iha ha)
+  | tru => cases ht; exact .tru
+  | fls => cases ht; exact .fls
   | ite c t e ihc iht ihe =>
-      cases ht with
-      | ite hc ht he => exact HasType.ite (ihc hc) (iht ht) (ihe he)
+      cases ht with | ite hc ht he => exact .ite (ihc hc) (iht ht) (ihe he)
 
 /-- **Structural lemmas for typing judgments.** In the named simply typed lambda calculus with
 booleans, a value typed `bool` in the empty context is `tru` or `fls`, and a value typed `A ⇒ B`
@@ -295,10 +263,7 @@ theorem structural_lemmas_for_typing_judgments [DecidableEq Var] :
     (∀ {Γ : Context Var} {x : Var} {U A : Ty} {t v : Term Var},
       HasType (Context.bind Γ x U) t A → HasType Context.empty v U →
       HasType Γ (Term.subst x v t) A) := by
-  exact ⟨fun ht hv => canonical_forms_bool ht hv,
-    fun ht hv => canonical_forms_arr ht hv,
-    fun ht hx => free_in_context ht hx,
-    fun ht hagree => context_invariance ht hagree,
-    fun ht hv => substitution_preserves_typing ht hv⟩
+  exact ⟨canonical_forms_bool, canonical_forms_arr, fun ht hx => free_in_context ht hx,
+    context_invariance, substitution_preserves_typing⟩
 
 end Cslib.Languages.LambdaCalculus.Named.Stlc
