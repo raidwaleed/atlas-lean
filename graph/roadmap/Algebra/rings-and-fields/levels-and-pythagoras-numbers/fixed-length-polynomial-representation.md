@@ -2,18 +2,6 @@
 
 Let $k$ be a field of characteristic different from $2$, let $t$ be an indeterminate, and let $k(t)$ be the fraction field of $k[t]$. For every integer $m\ge1$ and every $f\in k[t]$, if $f$ is a sum of $m$ squares in $k(t)$, then it is a sum of $m$ squares in $k[t]$. Zero summands are allowed. The converse follows from the inclusion $k[t]\subseteq k(t)$.
 
-## Depends on
-
-- [Field](../field.md)
-- [Fraction classes of an integral domain form a field](../integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
-- [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Finite sums of squares](../sums-of-squares-and-orderable-fields/sum-of-squares.md)
-
-## Proof depends on
-
-- [Every element of the fraction field is a quotient of embedded elements](../integral-domains-and-fields-of-fractions/quotients-of-embedded-domain-elements.md)
-- [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
 ## Proof
 
 For $m$-tuples write $x\cdot y=\sum_{i=1}^m x_i y_i$ and $Q(x)=x\cdot x$. If a nonzero tuple $w$ over $k$ satisfies $Q(w)=0$, choose a tuple $v$ over $k$ with $w\cdot v=1$ by taking a single nonzero coordinate at an index where $w$ is nonzero. Put $v_0=v-\frac{Q(v)}2w$. Then $Q(v_0)=0$ and $w\cdot v_0=1$, so $Q(v_0+\frac f2w)=f$ gives a polynomial representation.

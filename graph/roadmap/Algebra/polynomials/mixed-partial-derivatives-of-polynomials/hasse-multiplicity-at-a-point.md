@@ -6,15 +6,6 @@ $$
 P(X+Z)=\sum_{\alpha\in\mathbb N^n}(D^\alpha P)(X)Z^\alpha.
 $$
 
-## Depends on
-
-- [Field](../../rings-and-fields/field.md)
-- [Multivariate polynomials over a commutative semiring](../multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
-
-## Proof depends on
-
-None; this is a definition.
-
 ## Related results
 
 - [Hasse differentiation of order $k$](../univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/definition.md), for the one-variable convention.

@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/integer-residue-fields-and-domains.md"}], "id": "af_b1e653f83bda31038a38f6dc", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/integer-residue-fields-and-domains.md"}], "id": "af_b1e653f83bda31038a38f6dc", "object": [{"location": {"declaration": "MetaMathlibExt.ZMod.isField_iff_prime_and_isDomain_iff_prime"}}]}
