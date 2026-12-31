@@ -150,21 +150,16 @@ private lemma reflect_twice (x : Space) : reflect (reflect x) = x := by
 
 private lemma reflect_dist_le (x y : Space) :
     dist (reflect x) (reflect y) ≤ dist x y + Real.sqrt (dist x.1 y.1) := by
-  rw [Prod.dist_eq, max_le_iff]
-  constructor
-  · exact (le_max_left _ _).trans (le_add_of_nonneg_right (Real.sqrt_nonneg _))
-  · calc
-      _ ≤ dist (increment x.1) (increment y.1) + dist x.2 y.2 := dist_sub_sub_le _ _ _ _
-      _ ≤ _ := by
-        linarith [dist_increment_le x.1 y.1, show dist x.2 y.2 ≤ dist x y from le_max_right _ _]
+  refine max_le ((le_max_left _ _).trans (le_add_of_nonneg_right (Real.sqrt_nonneg _))) ?_
+  apply (dist_sub_sub_le (increment x.1) x.2 (increment y.1) y.2).trans
+  rw [add_comm]
+  exact add_le_add (le_max_right _ _) (dist_increment_le _ _)
 
 private lemma distortion (x y : Space) :
     |dist x y - dist (reflect x) (reflect y)| ≤ Real.sqrt (dist x.1 y.1) := by
   have h := reflect_dist_le (reflect x) (reflect y)
   rw [reflect_twice, reflect_twice] at h
-  exact abs_le.mpr ⟨by linarith [reflect_dist_le x y], by
-    change dist x y ≤ dist (reflect x) (reflect y) + Real.sqrt (dist x.1 y.1) at h
-    linarith⟩
+  exact abs_sub_le_iff.mpr ⟨sub_le_iff_le_add'.mpr h, sub_le_iff_le_add'.mpr (reflect_dist_le x y)⟩
 
 private lemma continuous_reflect : Continuous reflect := by
   have hi : Continuous increment := by
@@ -176,20 +171,13 @@ private def shift (s : ℝ) (f : Fiber) : Fiber :=
   f.compContinuous ⟨(· + s), continuous_id.add continuous_const⟩
 
 private lemma shift_dist (s : ℝ) (f g : Fiber) : dist (shift s f) (shift s g) = dist f g := by
-  apply le_antisymm
-  · exact (BoundedContinuousFunction.dist_le dist_nonneg).2 fun r ↦
-      BoundedContinuousFunction.dist_coe_le_dist (r + s)
-  · refine (BoundedContinuousFunction.dist_le dist_nonneg).2 fun r ↦ ?_
-    have h := BoundedContinuousFunction.dist_coe_le_dist (f := shift s f) (g := shift s g) (r - s)
-    simpa [shift] using h
+  rw [BoundedContinuousFunction.dist_eq_iSup, BoundedContinuousFunction.dist_eq_iSup]
+  exact (Equiv.addRight s).iSup_comp (g := fun r ↦ dist (f r) (g r))
 
 private lemma increment_add (s t : ℝ) :
     increment (s + t) = increment s + shift s (increment t) := by
   ext r
-  change Real.sqrt |r + (s + t)| - Real.sqrt |r| =
-    (Real.sqrt |r + s| - Real.sqrt |r|) + (Real.sqrt |r + s + t| - Real.sqrt |r + s|)
-  rw [add_assoc]
-  abel
+  simp [increment, shift, add_assoc, sub_add_sub_cancel']
 
 /-- A shift of the real line together with a translation in the function space. -/
 @[ext] private structure Motion where
@@ -236,35 +224,27 @@ private lemma reflect_move (g : Motion) (x : Space) :
     reflect (g • x) = (⟨g.offset, increment g.offset - g.vertical⟩ : Motion) • reflect x := by
   refine Prod.ext rfl ?_
   change increment (g.offset + x.1) - (g.vertical + shift g.offset x.2) = _
-  rw [increment_add]
-  ext r
-  change (increment g.offset r + increment x.1 (r + g.offset)) -
-    (g.vertical r + x.2 (r + g.offset)) =
-    increment g.offset r - g.vertical r + (increment x.1 (r + g.offset) - x.2 (r + g.offset))
-  abel
+  rw [increment_add, add_sub_add_comm]
+  rfl
 
 private lemma ratio_close (ε : ℝ) (hε : 0 < ε) :
     ∃ R : ℝ, ∀ x y : Space, R ≤ dist x y →
       |dist x y / dist (reflect x) (reflect y) - 1| < ε := by
-  refine ⟨(2 + 2 / ε) ^ 2, fun x y hxy ↦ ?_⟩
+  refine ⟨(2 + ε⁻¹) ^ 2, fun x y hxy ↦ ?_⟩
   let a := dist x y
   let b := dist (reflect x) (reflect y)
   have herr : |a - b| ≤ Real.sqrt a :=
     (distortion x y).trans (Real.sqrt_le_sqrt (le_max_left _ _))
-  have hs : 2 + 2 / ε ≤ Real.sqrt a := (Real.le_sqrt' (by positivity)).2 hxy
-  have hs₂ : 2 ≤ Real.sqrt a := by linarith [show 0 < 2 / ε by positivity]
-  have hsq : (Real.sqrt a) ^ 2 = a := Real.sq_sqrt dist_nonneg
-  have hab : a / 2 ≤ b := by
-    nlinarith [(abs_le.mp herr).2, mul_nonneg (sub_nonneg.mpr hs₂) (Real.sqrt_nonneg a)]
-  have hb : 0 < b := by nlinarith [sq_nonneg (Real.sqrt a - 2)]
-  have hh : 2 < Real.sqrt a * ε := (div_lt_iff₀ hε).1 (by linarith)
+  have hs : 2 + ε⁻¹ ≤ Real.sqrt a := Real.le_sqrt_of_sq_le hxy
+  have hp : 0 < Real.sqrt a := lt_of_lt_of_le (by positivity) hs
+  have h : Real.sqrt a / ε < b := by
+    rw [div_eq_mul_inv]
+    linarith [mul_le_mul_of_nonneg_left hs hp.le, Real.mul_self_sqrt (show 0 ≤ a from dist_nonneg),
+      (abs_le.mp herr).2]
+  have hb := (div_pos hp hε).trans h
   change |a / b - 1| < ε
   rw [div_sub_one hb.ne', abs_div, abs_of_pos hb, div_lt_iff₀ hb]
-  apply herr.trans_lt
-  calc
-    Real.sqrt a < ε * (a / 2) := by
-      nlinarith [mul_pos (sub_pos.mpr hh) (show 0 < Real.sqrt a by linarith)]
-    _ ≤ ε * b := by gcongr
+  exact herr.trans_lt ((div_lt_iff₀' hε).mp h)
 
 private lemma half_dist (x y : Space) :
     max (dist x (midpoint ℝ x y)) (dist (midpoint ℝ x y) y) = dist x y / 2 := by
@@ -319,24 +299,14 @@ private lemma gap_at (t : ℝ) (ht : 0 ≤ t) :
     ∃ x y : Space, Real.sqrt t ≤ |dist x y - dist (reflect x) (reflect y)| := by
   let y : Space := (t, BoundedContinuousFunction.const ℝ (-t))
   refine ⟨0, y, ?_⟩
-  have h₁ : dist (0 : Space) y = t := by
-    simp [y, Prod.dist_eq, Real.norm_eq_abs, abs_of_nonneg ht]
-  have h₀ : increment 0 = 0 := by
-    ext r
-    change Real.sqrt |r + 0| - Real.sqrt |r| = 0
-    simp
-  have h₂ : t + Real.sqrt t ≤ dist (reflect 0) (reflect y) := by
-    refine le_trans ?_ (le_max_right _ _)
-    have he := BoundedContinuousFunction.dist_coe_le_dist
-      (f := (reflect 0).2) (g := (reflect y).2) 0
-    refine le_trans ?_ he
-    change t + Real.sqrt t ≤ dist ((increment 0) 0 - 0)
-      ((Real.sqrt |0 + t| - Real.sqrt |0|) - (-t))
-    rw [h₀]
-    simp [Real.dist_eq, abs_of_nonneg ht]
-    linarith [neg_le_abs (-t + -Real.sqrt t)]
-  rw [h₁, abs_sub_comm]
-  exact le_trans (by linarith : Real.sqrt t ≤ dist (reflect 0) (reflect y) - t) (le_abs_self _)
+  rw [abs_sub_comm]
+  refine le_trans ?_ (le_abs_self _)
+  rw [le_sub_iff_add_le]
+  refine le_trans ?_ (le_max_right _ _)
+  refine le_trans ?_ (BoundedContinuousFunction.dist_coe_le_dist
+    (f := (reflect 0).2) (g := (reflect y).2) 0)
+  simp [y, reflect, increment, Prod.dist_eq, Real.norm_eq_abs, abs_of_nonneg ht,
+    abs_of_nonneg (add_nonneg (Real.sqrt_nonneg t) ht)]
 
 /--
 **Negation of the unrestricted cocompact bounded-difference conjecture, as a statement.** There
