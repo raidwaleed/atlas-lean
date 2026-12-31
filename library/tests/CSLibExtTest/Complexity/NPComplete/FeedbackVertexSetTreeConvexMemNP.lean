@@ -41,9 +41,13 @@ example : WellFormed (4, square, 1) := by
     decide
   exact ⟨wf, check_sound wf (R := rows) (by decide)⟩
 
-example : raw (bitEncode ((4, square, 1) : FeedbackVertexSetInstance)) (bitEncode rows) = true := by
-  rw [raw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+-- Both edges at 0 mark the same deletion. The surviving edges point towards 2.
+private def forest : List Row := [(0, 1, 1, 0), (1, 2, 1, 1), (3, 2, 3, 1), (0, 3, 3, 0)]
+
+example : verify ((4, square, 1), rows, forest) = true := by decide
+example : verify ((4, square, 0), rows, forest) = false := by decide
+example : verify ((4, square, 0), rows,
+    [(0, 1, 0, 4), (1, 2, 1, 3), (2, 3, 2, 2), (3, 0, 3, 1)]) = false := by decide
 
 -- Two roots in one neighbourhood do not certify connectivity.
 example : check 3 [(1, 0), (1, 2)] [(1, 0, 0, 0), (1, 2, 2, 0)] = false := by decide
