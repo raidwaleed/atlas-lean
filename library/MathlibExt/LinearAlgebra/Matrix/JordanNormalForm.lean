@@ -55,24 +55,9 @@ theorem toMatrix_eq_jordanBlock
     LinearMap.toMatrix b b f = jordanBlock (d + 1) μ := by
   ext i j
   refine Fin.cases ?_ (fun q => ?_) j
-  · rw [LinearMap.toMatrix_apply, hzero]
-    by_cases hi : i = 0
-    · subst i
-      simp [jordanBlock]
-    · simp [jordanBlock, hi]
-  · rw [LinearMap.toMatrix_apply, hsucc]
-    have hne : q.succ ≠ q.castSucc := by
-      intro hq
-      have := congrArg Fin.val hq
-      simp at this
-    by_cases hp : i = q.castSucc
-    · subst i
-      simp [jordanBlock, hne.symm]
-    by_cases hd : i = q.succ
-    · subst i
-      simp [jordanBlock, hne]
-    have hpval : i.val ≠ q.val := fun h => hp (Fin.ext h)
-    simp [jordanBlock, hp, hd, hpval]
+  · simp [LinearMap.toMatrix_apply, hzero, jordanBlock, Finsupp.single_apply, eq_comm]
+  · simp [LinearMap.toMatrix_apply, hsucc, jordanBlock, Finsupp.single_apply, Fin.ext_iff]
+    grind
 
 /-- **Matrix of an endomorphism on a basis of Jordan chains.** Let $V$ be a vector space over a
 field $K$, let $f$ be a linear endomorphism of $V$, and let $\iota$ be a finite set. For each
@@ -91,77 +76,16 @@ theorem toMatrix_eq_blockDiagonal_jordanBlock
       Matrix.blockDiagonal' (fun i ↦ jordanBlock (d i + 1) (μ i)) := by
   classical
   ext ⟨i, r⟩ ⟨j, q⟩
-  refine Fin.cases ?_ (fun t ↦ ?_) q
-  · rw [LinearMap.toMatrix_apply, hzero]
-    by_cases hij : i = j
-    · subst j
-      by_cases hr : r = 0
-      · subst r
-        simp [Matrix.blockDiagonal'_apply_eq, jordanBlock]
-      · simp [Matrix.blockDiagonal'_apply_eq, jordanBlock, hr]
-    · simp [Matrix.blockDiagonal'_apply, hij]
-  · rw [LinearMap.toMatrix_apply, hsucc]
-    by_cases hij : i = j
-    · subst j
-      have hne : t.succ ≠ t.castSucc := by
-        intro ht
-        have := congrArg Fin.val ht
-        simp at this
-      by_cases hp : r = t.castSucc
-      · subst r
-        simp [Matrix.blockDiagonal'_apply_eq, jordanBlock, hne.symm]
-      by_cases hd : r = t.succ
-      · subst r
-        simp [Matrix.blockDiagonal'_apply_eq, jordanBlock, hne]
-      have hpval : r.val ≠ t.val := fun h ↦ hp (Fin.ext h)
-      simp [Matrix.blockDiagonal'_apply_eq, jordanBlock, hp, hd, hpval]
-    · simp [Matrix.blockDiagonal'_apply, hij]
+  rcases eq_or_ne i j with rfl | hij
+  · rw [Matrix.blockDiagonal'_apply_eq]
+    refine Fin.cases ?_ (fun t ↦ ?_) q
+    · simp [LinearMap.toMatrix_apply, hzero, jordanBlock, Finsupp.single_apply, eq_comm]
+    · simp [LinearMap.toMatrix_apply, hsucc, jordanBlock, Finsupp.single_apply, Fin.ext_iff]
+      grind
+  · refine Fin.cases ?_ (fun t ↦ ?_) q <;>
+      simp [LinearMap.toMatrix_apply, hzero, hsucc, Matrix.blockDiagonal'_apply, hij]
 
 end LinearMap
-
-private def jordanRangeMap
-    {V : Type*} [AddCommGroup V] [Module K V] (f : Module.End K V) :
-    V →ₗ[K] f.range :=
-  f.codRestrict f.range fun x => ⟨x, rfl⟩
-
-private noncomputable def jordanRangePreimage
-    {V : Type*} [AddCommGroup V] [Module K V] (f : Module.End K V) (x : f.range) : V :=
-  Classical.choose x.property
-
-private theorem jordanRangePreimage_spec
-    {V : Type*} [AddCommGroup V] [Module K V] (f : Module.End K V) (x : f.range) :
-    f (jordanRangePreimage f x) = x :=
-  Classical.choose_spec x.property
-
-private noncomputable def jordanLiftedChains
-    {V ι : Type*} [AddCommGroup V] [Module K V] (f : Module.End K V)
-    (d : ι → ℕ) (b : Basis (Σ i, Fin (d i + 1)) K f.range) :
-    (Σ i, Fin (d i + 1 + 1)) → V :=
-  fun p => Fin.lastCases
-    (jordanRangePreimage f (b ⟨p.1, Fin.last (d p.1)⟩))
-    (fun q => (b ⟨p.1, q⟩ : f.range).1) p.2
-
-private def jordanAugmentEquiv {ι J : Type*} (d : ι → ℕ) :
-    ((Σ i, Fin (d i + 1 + 1)) ⊕ J) ≃
-      (Σ q : ι ⊕ J, Fin (Sum.elim (fun i => d i + 1) (fun _ => 0) q + 1)) where
-  toFun
-    | Sum.inl p => ⟨Sum.inl p.1, p.2⟩
-    | Sum.inr j => ⟨Sum.inr j, 0⟩
-  invFun
-    | ⟨Sum.inl i, j⟩ => Sum.inl ⟨i, j⟩
-    | ⟨Sum.inr j, _⟩ => Sum.inr j
-  left_inv x := by cases x <;> rfl
-  right_inv x := by
-    obtain ⟨i, j⟩ := x
-    cases i with
-    | inl i => rfl
-    | inr i =>
-      change (⟨Sum.inr i, (0 : Fin 1)⟩ :
-        Σ q : ι ⊕ J, Fin (Sum.elim (fun i => d i + 1) (fun _ => 0) q + 1)) =
-          ⟨Sum.inr i, j⟩
-      congr
-      apply Fin.ext
-      omega
 
 private theorem jordan_sumExtend_inl
     {V ι : Type*} [AddCommGroup V] [Module K V]
@@ -182,149 +106,88 @@ private theorem jordan_liftedChains_linearIndependent
   let _ := Fintype.ofFinite ι
   rw [Fintype.linearIndependent_iff]
   intro a ha
-  have hFa : ∑ p, a p • F (c p) = 0 := calc
-    _ = F (∑ p, a p • c p) := by simp
-    _ = 0 := by rw [ha, map_zero]
+  -- Applying F isolates the successor coefficients, leaving only the chain bottoms to check.
   have himage : ∑ p : Σ i, Fin (d i + 1), a ⟨p.1, p.2.succ⟩ • b p = 0 := by
-    rw [Fintype.sum_sigma] at hFa ⊢
-    simpa only [Fin.sum_univ_succ, hc0, hcs, smul_zero, zero_add] using hFa
-  have hsucc := (Fintype.linearIndependent_iff.mp b.linearIndependent)
-    (fun p => a ⟨p.1, p.2.succ⟩) himage
-  have hsucc' : ∀ i (j : Fin (d i + 1)), a ⟨i, j.succ⟩ = 0 :=
-    fun i j => hsucc ⟨i, j⟩
-  have hbottom : ∑ i, a ⟨i, 0⟩ • E (b ⟨i, 0⟩) = 0 := by
-    rw [Fintype.sum_sigma] at ha
-    calc
-      _ = ∑ i, ∑ j, a ⟨i, j⟩ • c ⟨i, j⟩ := by
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [Fin.sum_univ_succ, hc0']
-        simp [hsucc']
-      _ = 0 := ha
+    have h := congrArg F ha
+    simpa [Fintype.sum_sigma, Fin.sum_univ_succ (n := d _ + 1), hc0, hcs] using h
+  have hsucc (i) (j : Fin (d i + 1)) : a ⟨i, j.succ⟩ = 0 :=
+    Fintype.linearIndependent_iff.mp b.linearIndependent (fun p => a ⟨p.1, p.2.succ⟩) himage ⟨i, j⟩
   have hbottomLI : LinearIndependent K (fun i => E (b ⟨i, 0⟩)) :=
-    (b.linearIndependent.comp (fun i => ⟨i, 0⟩) (by
-      intro i j h
-      exact (Sigma.ext_iff.mp h).1)).map' E hE
-  have hzero := (Fintype.linearIndependent_iff.mp hbottomLI)
-    (fun i => a ⟨i, 0⟩) hbottom
+    (b.linearIndependent.comp (fun i => ⟨i, 0⟩) fun i j h => (Sigma.ext_iff.mp h).1).map' E hE
+  have hzero := Fintype.linearIndependent_iff.mp hbottomLI (fun i => a ⟨i, 0⟩) (by
+    simpa [Fintype.sum_sigma, Fin.sum_univ_succ (n := d _ + 1), hsucc, hc0'] using ha)
   rintro ⟨i, j⟩
-  refine Fin.cases (hzero i) (fun q => ?_) j
-  simpa using hsucc' i q
+  exact Fin.cases (hzero i) (hsucc i) j
 
 private theorem jordan_nilpotentRangeStep
     {V ι : Type v} [AddCommGroup V] [Module K V] [FiniteDimensional K V] [Finite ι]
     (f : Module.End K V) (d : ι → ℕ)
     (b : Basis (Σ i, Fin (d i + 1)) K f.range)
-    (hmap : Set.MapsTo f f.range f.range)
-    (hz : ∀ i, (f.restrict hmap) (b ⟨i, 0⟩) = 0)
-    (hs : ∀ i (j : Fin (d i)),
-      (f.restrict hmap) (b ⟨i, j.succ⟩) = b ⟨i, j.castSucc⟩) :
+    (hz : ∀ i, f (b ⟨i, 0⟩) = 0)
+    (hs : ∀ i (j : Fin (d i)), f (b ⟨i, j.succ⟩) = b ⟨i, j.castSucc⟩) :
     ∃ (ι' : Type v) (_ : Fintype ι') (d' : ι' → ℕ)
       (b' : Basis (Σ i, Fin (d' i + 1)) K V),
       (∀ i, f (b' ⟨i, 0⟩) = 0) ∧
         ∀ i (j : Fin (d' i)), f (b' ⟨i, j.succ⟩) = b' ⟨i, j.castSucc⟩ := by
   let _ := Fintype.ofFinite ι
-  let c := jordanLiftedChains f d b
-  have hc0 : ∀ i, jordanRangeMap f (c ⟨i, 0⟩) = 0 := by
-    intro i
-    have h0 : (0 : Fin (d i + 1 + 1)) = (0 : Fin (d i + 1)).castSucc := by rfl
-    rw [h0]
-    simp only [c, jordanLiftedChains, Fin.lastCases_castSucc]
-    exact hz i
-  have hcs : ∀ i (j : Fin (d i + 1)),
-      jordanRangeMap f (c ⟨i, j.succ⟩) = b ⟨i, j⟩ := by
-    intro i j
-    refine Fin.lastCases ?_ (fun q => ?_) j
-    · rw [Fin.succ_last]
-      simp only [Nat.succ_eq_add_one, c, jordanLiftedChains, Fin.lastCases_last]
-      apply Subtype.ext
-      exact jordanRangePreimage_spec f (b ⟨i, Fin.last (d i)⟩)
-    · rw [Fin.succ_castSucc]
-      simp only [c, jordanLiftedChains, Fin.lastCases_castSucc]
-      exact hs i q
-  have hc0' : ∀ i, c ⟨i, 0⟩ = f.range.subtype (b ⟨i, 0⟩) := by
-    intro i
-    have h0 : (0 : Fin (d i + 1 + 1)) = (0 : Fin (d i + 1)).castSucc := by rfl
-    rw [h0]
-    simp only [c, jordanLiftedChains, Fin.lastCases_castSucc]
-    rfl
+  -- Prolong every chain by a preimage of its last vector.
+  choose y hy using fun i => (b ⟨i, Fin.last (d i)⟩).2
+  let c : (Σ i, Fin (d i + 1 + 1)) → V := fun p =>
+    Fin.lastCases (y p.1) (fun q => (b ⟨p.1, q⟩ : V)) p.2
+  have hcb (i) (q : Fin (d i + 1)) : c ⟨i, q.castSucc⟩ = b ⟨i, q⟩ := by
+    simp only [c, Fin.lastCases_castSucc]
+  have hcs (i) (q : Fin (d i + 1)) : f (c ⟨i, q.succ⟩) = b ⟨i, q⟩ := by
+    refine Fin.lastCases ?_ (fun q => ?_) q
+    · simp only [Fin.succ_last, c, Fin.lastCases_last, hy]
+    · rw [Fin.succ_castSucc, hcb, hs]
+  have hc0' (i) : c ⟨i, 0⟩ = b ⟨i, 0⟩ := hcb i 0
+  have hc0 (i) : f (c ⟨i, 0⟩) = 0 := by rw [hc0', hz]
   have hc : LinearIndependent K c :=
-    jordan_liftedChains_linearIndependent d b (jordanRangeMap f) f.range.subtype
-      (by simp) c hc0 hcs hc0'
+    jordan_liftedChains_linearIndependent d b f.rangeRestrict f.range.subtype
+      (by simp) c (fun i => Subtype.ext (hc0 i)) (fun i j => Subtype.ext (hcs i j)) hc0'
+  -- Correct the added basis vectors so that `f` kills them.
   let B := Basis.sumExtend hc
   let J := Basis.sumExtendIndex hc
   let g : f.range →ₗ[K] V := b.constr K fun p => c ⟨p.1, p.2.succ⟩
-  have hFg : jordanRangeMap f ∘ₗ g = LinearMap.id := by
-    apply b.ext
-    intro p
-    rw [LinearMap.comp_apply]
-    change jordanRangeMap f ((b.constr K fun p => c ⟨p.1, p.2.succ⟩) (b p)) = _
-    rw [Basis.constr_basis]
-    exact hcs p.1 p.2
-  let w : ((Σ i, Fin (d i + 1 + 1)) ⊕ J) → V := fun q =>
-    match q with
-    | Sum.inl p => c p
-    | Sum.inr j => B (Sum.inr j) - g (jordanRangeMap f (B (Sum.inr j)))
-  have hgmem (x : f.range) : g x ∈ Submodule.span K (Set.range c) := by
+  have hfg (x : f.range) : f (g x) = x :=
+    LinearMap.congr_fun (f := f ∘ₗ g) (g := f.range.subtype)
+      (b.ext fun p => (congrArg f (b.constr_basis K _ p)).trans (hcs p.1 p.2)) x
+  let w : ((Σ i, Fin (d i + 1 + 1)) ⊕ J) → V :=
+    Sum.elim c fun j => B (Sum.inr j) - g (f.rangeRestrict (B (Sum.inr j)))
+  have hgmem (x : f.range) : g x ∈ Submodule.span K (Set.range w) := by
     rw [← b.sum_repr x]
     simp only [map_sum, map_smul, g, Basis.constr_basis]
-    exact Submodule.sum_mem _ fun p _ =>
-      Submodule.smul_mem _ _ (Submodule.subset_span
-        (Set.mem_range_self (⟨p.1, p.2.succ⟩ : Σ i, Fin (d i + 1 + 1))))
-  have hcspan : Submodule.span K (Set.range c) ≤ Submodule.span K (Set.range w) :=
-    Submodule.span_mono <| by
-      rintro _ ⟨p, rfl⟩
-      exact Set.mem_range_self (Sum.inl p)
+    exact Submodule.sum_mem _ fun p _ => Submodule.smul_mem _ _
+      (Submodule.subset_span ⟨Sum.inl ⟨p.1, p.2.succ⟩, rfl⟩)
   have hwspan : ⊤ ≤ Submodule.span K (Set.range w) := by
     rw [← B.span_eq]
     apply Submodule.span_le.2
-    rintro _ ⟨q, rfl⟩
-    cases q with
-    | inl p =>
-      rw [jordan_sumExtend_inl c hc p]
-      exact Submodule.subset_span (Set.mem_range_self (Sum.inl p))
-    | inr j =>
-      rw [show B (Sum.inr j) =
-        w (Sum.inr j) + g (jordanRangeMap f (B (Sum.inr j))) by simp [w]]
-      exact Submodule.add_mem _ (Submodule.subset_span (Set.mem_range_self (Sum.inr j)))
-        (hcspan (hgmem _))
+    rintro _ ⟨p | j, rfl⟩
+    · rw [jordan_sumExtend_inl c hc p]
+      exact Submodule.subset_span ⟨Sum.inl p, rfl⟩
+    · rw [← sub_add_cancel (B (Sum.inr j)) (g (f.rangeRestrict (B (Sum.inr j))))]
+      exact Submodule.add_mem _ (Submodule.subset_span ⟨Sum.inr j, rfl⟩) (hgmem _)
   let _ : Finite ((Σ i, Fin (d i + 1 + 1)) ⊕ J) := Module.Finite.finite_basis B
-  let _ : Finite J := Finite.of_injective
-    (fun j : J => (Sum.inr j : (Σ i, Fin (d i + 1 + 1)) ⊕ J)) Sum.inr_injective
+  let _ : Finite J := Finite.of_injective _
+    (Sum.inr_injective (α := Σ i, Fin (d i + 1 + 1)) (β := J))
   let _ := Fintype.ofFinite J
   let D := basisOfTopLeSpanOfCardEqFinrank w hwspan
     (Module.finrank_eq_card_basis B).symm
-  have hwker (j : J) : f (w (Sum.inr j)) = 0 := by
-    change f (B (Sum.inr j) - g (jordanRangeMap f (B (Sum.inr j)))) = 0
-    have hh := DFunLike.congr_fun hFg (jordanRangeMap f (B (Sum.inr j)))
-    have hh' : f (g (jordanRangeMap f (B (Sum.inr j)))) = f (B (Sum.inr j)) := by
-      have hh' := congrArg Subtype.val hh
-      change f (g (jordanRangeMap f (B (Sum.inr j)))) = f (B (Sum.inr j)) at hh'
-      exact hh'
-    rw [map_sub, hh']
-    simp
+  -- Each extra kernel vector is a chain of length one.
   let d' : ι ⊕ J → ℕ := Sum.elim (fun i => d i + 1) (fun _ => 0)
-  let e := jordanAugmentEquiv (J := J) d
-  let b' := D.reindex e
-  have hc0V : ∀ i, f (c ⟨i, 0⟩) = 0 := by
-    intro i
-    have hi := congrArg Subtype.val (hc0 i)
-    change f (c ⟨i, 0⟩) = 0 at hi
-    exact hi
-  have hcsV : ∀ i (q : Fin (d i + 1)), f (c ⟨i, q.succ⟩) = c ⟨i, q.castSucc⟩ := by
-    intro i q
-    have hi := congrArg Subtype.val (hcs i q)
-    change f (c ⟨i, q.succ⟩) = (b ⟨i, q⟩ : f.range).1 at hi
-    simpa only [c, jordanLiftedChains, Fin.lastCases_castSucc] using hi
+  let e : (Σ q, Fin (d' q + 1)) ≃ ((Σ i, Fin (d i + 1 + 1)) ⊕ J) :=
+    (Equiv.sumSigmaDistrib fun q => Fin (d' q + 1)).trans
+      (Equiv.sumCongr (Equiv.refl _) (Equiv.sigmaUnique J fun _ => Fin 1))
+  let b' := D.reindex e.symm
+  have hD (q) : b' q = w (e q) := by simp [b', D]
   refine ⟨ι ⊕ J, inferInstance, d', b', ?_, ?_⟩
-  · rintro (i | j)
-    · simp only [b', d', e, D, w, Basis.reindex_apply, jordanAugmentEquiv,
-        coe_basisOfTopLeSpanOfCardEqFinrank]
-      convert hc0V i using 1
-      rfl
-    · simpa [b', d', e, D, w, Basis.reindex_apply, jordanAugmentEquiv] using hwker j
+  · rintro (i | j) <;> rw [hD]
+    · exact hc0 i
+    · change f (w (Sum.inr j)) = 0
+      simp [w, hfg]
   · rintro (i | j) q
-    · simpa [b', d', e, D, w, Basis.reindex_apply, jordanAugmentEquiv] using hcsV i q
+    · rw [hD, hD]
+      exact (hcs i q).trans (hcb i q).symm
     · exact Fin.elim0 q
 
 private theorem jordan_exists_chainBasis_of_isNilpotent_aux
@@ -336,34 +199,18 @@ private theorem jordan_exists_chainBasis_of_isNilpotent_aux
         ∀ i (j : Fin (d i)), f (b ⟨i, j.succ⟩) = b ⟨i, j.castSucc⟩ := by
   induction hn : finrank K V using Nat.strong_induction_on generalizing V with
   | ind n ih =>
-      by_cases hn0 : n = 0
-      · have hzero : finrank K V = 0 := hn.trans hn0
-        have _ : Subsingleton V := Module.finrank_zero_iff.mp hzero
-        let ι := PEmpty
-        let d : ι → ℕ := PEmpty.elim
-        let b : Basis (Σ i, Fin (d i + 1)) K V := Basis.empty V
-        refine ⟨ι, inferInstance, d, b, ?_, ?_⟩
-        · intro i
-          exact i.elim
-        · intro i
-          exact i.elim
-      · have hnpos : 0 < n := Nat.pos_of_ne_zero hn0
-        let _ : Nontrivial V := Module.nontrivial_of_finrank_pos (hn.symm ▸ hnpos)
-        have hmap : Set.MapsTo f f.range f.range := by
-          rintro _ ⟨x, rfl⟩
-          exact ⟨f x, rfl⟩
-        have hrange : f.range ≠ ⊤ := by
-          intro htop
-          exact hf.not_isUnit ((LinearMap.isUnit_iff_range_eq_top f).2 htop)
-        have hrank : finrank K f.range < n := by
-          rw [← hn]
-          exact Submodule.finrank_lt hrange
-        have hfr : IsNilpotent (f.restrict hmap) :=
-          Module.End.isNilpotent.restrict hmap hf
-        obtain ⟨ι, hι, d, b, hz, hs⟩ :=
-          ih (finrank K f.range) hrank (f.restrict hmap) hfr rfl
-        let _ : Fintype ι := hι
-        exact jordan_nilpotentRangeStep f d b hmap hz hs
+      subst hn
+      rcases (finrank K V).eq_zero_or_pos with hn0 | hnpos
+      · have _ : Subsingleton V := Module.finrank_zero_iff.mp hn0
+        exact ⟨PEmpty, inferInstance, PEmpty.elim, Basis.empty V, nofun, nofun⟩
+      · let _ : Nontrivial V := Module.nontrivial_of_finrank_pos hnpos
+        have hmap : Set.MapsTo f f.range f.range := fun x _ => ⟨x, rfl⟩
+        have hrange : f.range ≠ ⊤ := fun htop =>
+          hf.not_isUnit ((LinearMap.isUnit_iff_range_eq_top f).2 htop)
+        obtain ⟨ι, hι, d, b, hz, hs⟩ := ih _ (Submodule.finrank_lt hrange) (f.restrict hmap)
+          (Module.End.isNilpotent.restrict hmap hf) rfl
+        exact jordan_nilpotentRangeStep f d b (fun i => congrArg Subtype.val (hz i))
+          fun i j => congrArg Subtype.val (hs i j)
 
 namespace Module.End
 
@@ -383,25 +230,16 @@ theorem exists_jordanBasis_of_isNilpotent
       LinearMap.toMatrix b b f =
         Matrix.blockDiagonal' (fun i ↦ jordanBlock (d i + 1) 0) := by
   classical
-  obtain ⟨ι, hι, d, b, hzero, hsucc⟩ := jordan_exists_chainBasis_of_isNilpotent_aux f hf
-  let _ : Fintype ι := hι
-  let eι := Fintype.equivFin ι
-  let d' : Fin (Fintype.card ι) → ℕ := fun i ↦ d (eι.symm i)
-  let eσ : (Σ i, Fin (d i + 1)) ≃ (Σ i, Fin (d' i + 1)) :=
-    Equiv.sigmaCongrLeft' eι
-  let b' := b.reindex eσ
-  have hzero' : ∀ i, f (b' ⟨i, 0⟩) = 0 := by
-    intro i
-    simpa [b', eσ, d', eι, Basis.reindex_apply, Equiv.sigmaCongrLeft'] using
-      hzero (eι.symm i)
-  have hsucc' : ∀ i (j : Fin (d' i)),
-      f (b' ⟨i, j.succ⟩) = b' ⟨i, j.castSucc⟩ := by
-    intro i j
-    simpa [b', eσ, d', eι, Basis.reindex_apply, Equiv.sigmaCongrLeft'] using
-      hsucc (eι.symm i) j
-  refine ⟨Fintype.card ι, d', b', hzero', hsucc', ?_⟩
-  exact LinearMap.toMatrix_eq_blockDiagonal_jordanBlock d' b' f (fun _ ↦ 0)
-    (by simpa using hzero') (by simpa using hsucc')
+  obtain ⟨ι, _, d, b, hzero, hsucc⟩ := jordan_exists_chainBasis_of_isNilpotent_aux f hf
+  let e := Fintype.equivFin ι
+  let d' := d ∘ e.symm
+  let b' : Basis (Σ i, Fin (d' i + 1)) K V := b.reindex (Equiv.sigmaCongrLeft' e)
+  have hb (i j) : b' ⟨i, j⟩ = b ⟨e.symm i, j⟩ := by simp [b', Equiv.sigmaCongrLeft']
+  have hzero' (i) : f (b' ⟨i, 0⟩) = 0 := by rw [hb, hzero]
+  have hsucc' (i) (j : Fin (d' i)) : f (b' ⟨i, j.succ⟩) = b' ⟨i, j.castSucc⟩ := by
+    rw [hb, hb, hsucc]
+  exact ⟨_, d', b', hzero', hsucc', LinearMap.toMatrix_eq_blockDiagonal_jordanBlock d' b' f
+    (fun _ ↦ 0) (by simpa using hzero') (by simpa using hsucc')⟩
 
 /-- **Jordan chain basis for an endomorphism with split characteristic polynomial.** Let $V$ be
 a finite-dimensional vector space over a field $K$ and let $f$ be a linear endomorphism of $V$
@@ -433,58 +271,26 @@ theorem exists_jordanBasis_of_charpoly_splits
     simpa only [N, E, hsub] using
       f.isNilpotent_restrict_maxGenEigenspace_sub_algebraMap (a : K) (hsub a)
   have hex (a : S) := exists_jordanBasis_of_isNilpotent (N a) (hnil a)
-  choose k d b hb using hex
-  have hzeroN (a : S) := (hb a).1
-  have hsuccN (a : S) := (hb a).2.1
-  have hzeroV (a : S) (i : Fin (k a)) :
-      f (b a ⟨i, 0⟩ : E a) = (a : K) • (b a ⟨i, 0⟩ : E a) := by
-    have h := congrArg Subtype.val (hzeroN a i)
-    change f (b a ⟨i, 0⟩ : E a) - (a : K) • (b a ⟨i, 0⟩ : E a) = 0 at h
-    exact sub_eq_zero.mp h
-  have hsuccV (a : S) (i : Fin (k a)) (j : Fin (d a i)) :
-      f (b a ⟨i, j.succ⟩ : E a) =
-        (a : K) • (b a ⟨i, j.succ⟩ : E a) + (b a ⟨i, j.castSucc⟩ : E a) := by
-    have h := congrArg Subtype.val (hsuccN a i j)
-    change f (b a ⟨i, j.succ⟩ : E a) - (a : K) • (b a ⟨i, j.succ⟩ : E a) =
-      (b a ⟨i, j.castSucc⟩ : E a) at h
-    rw [sub_eq_iff_eq_add] at h
-    simpa only [add_comm] using h
+  choose k d b hzeroN hsuccN _ using hex
   let hinter : DirectSum.IsInternal E :=
     (MathlibExt.LinearAlgebra.SpectralProjectors.normalized_cofactor_eq_projector f hf).2.choose
-  let B := hinter.collectedBasis b
-  let I := Σ a : S, Fin (k a)
-  let dI : I → ℕ := fun q ↦ d q.1 q.2
-  let μI : I → K := fun q ↦ (q.1 : K)
-  let eassoc : (Σ a : S, Σ i : Fin (k a), Fin (d a i + 1)) ≃
-      (Σ q : I, Fin (dI q + 1)) :=
-    (Equiv.sigmaAssoc (fun a (i : Fin (k a)) ↦ Fin (d a i + 1))).symm
-  let BI := B.reindex eassoc
-  have hzeroI : ∀ q, f (BI ⟨q, 0⟩) = μI q • BI ⟨q, 0⟩ := by
-    rintro ⟨a, i⟩
-    simpa [BI, B, eassoc, dI, μI, Basis.reindex_apply, Equiv.sigmaAssoc,
-      DirectSum.IsInternal.collectedBasis_coe] using hzeroV a i
-  have hsuccI : ∀ q (j : Fin (dI q)),
-      f (BI ⟨q, j.succ⟩) = μI q • BI ⟨q, j.succ⟩ + BI ⟨q, j.castSucc⟩ := by
-    rintro ⟨a, i⟩ j
-    simpa [BI, B, eassoc, dI, μI, Basis.reindex_apply, Equiv.sigmaAssoc,
-      DirectSum.IsInternal.collectedBasis_coe] using hsuccV a i j
-  let eI := Fintype.equivFin I
-  let d' : Fin (Fintype.card I) → ℕ := fun i ↦ dI (eI.symm i)
-  let μ' : Fin (Fintype.card I) → K := fun i ↦ μI (eI.symm i)
-  let eσ : (Σ q, Fin (dI q + 1)) ≃ (Σ i, Fin (d' i + 1)) :=
-    Equiv.sigmaCongrLeft' eI
-  let b' := BI.reindex eσ
-  have hzero' : ∀ i, f (b' ⟨i, 0⟩) = μ' i • b' ⟨i, 0⟩ := by
-    intro i
-    simpa [b', eσ, d', μ', eI, Basis.reindex_apply, Equiv.sigmaCongrLeft'] using
-      hzeroI (eI.symm i)
-  have hsucc' : ∀ i (j : Fin (d' i)),
-      f (b' ⟨i, j.succ⟩) = μ' i • b' ⟨i, j.succ⟩ + b' ⟨i, j.castSucc⟩ := by
-    intro i j
-    simpa [b', eσ, d', μ', eI, Basis.reindex_apply, Equiv.sigmaCongrLeft'] using
-      hsuccI (eI.symm i) j
-  refine ⟨Fintype.card I, d', μ', b', hzero', hsucc', ?_⟩
-  exact LinearMap.toMatrix_eq_blockDiagonal_jordanBlock d' b' f μ' hzero' hsucc'
+  let e := (Fintype.equivFin (Σ a : S, Fin (k a))).symm
+  let d' := fun i ↦ d (e i).1 (e i).2
+  let b' : Basis (Σ i, Fin (d' i + 1)) K V := (hinter.collectedBasis b).reindex
+    ((Equiv.sigmaCongrLeft (β := fun q : Σ a : S, Fin (k a) ↦ Fin (d q.1 q.2 + 1)) e).trans
+      (Equiv.sigmaAssoc fun a (i : Fin (k a)) ↦ Fin (d a i + 1))).symm
+  have hb (i j) : b' ⟨i, j⟩ = (b (e i).1 ⟨(e i).2, j⟩ : E (e i).1) := by
+    rw [Basis.reindex_apply, DirectSum.IsInternal.collectedBasis_coe]
+    rfl
+  have hzero' (i) : f (b' ⟨i, 0⟩) = ((e i).1 : K) • b' ⟨i, 0⟩ := by
+    rw [hb]
+    exact sub_eq_zero.mp (congrArg Subtype.val (hzeroN (e i).1 (e i).2))
+  have hsucc' (i) (j : Fin (d' i)) :
+      f (b' ⟨i, j.succ⟩) = ((e i).1 : K) • b' ⟨i, j.succ⟩ + b' ⟨i, j.castSucc⟩ := by
+    rw [hb, hb]
+    exact sub_eq_iff_eq_add'.mp (congrArg Subtype.val (hsuccN (e i).1 (e i).2 j))
+  exact ⟨_, d', _, b', hzero', hsucc',
+    LinearMap.toMatrix_eq_blockDiagonal_jordanBlock d' b' f _ hzero' hsucc'⟩
 
 end Module.End
 
@@ -522,42 +328,18 @@ theorem exists_jordan_normal_form_of_splits
   classical
   let f := Matrix.toLin' A
   let std := Pi.basisFun K n
-  have hf : f.charpoly.Splits := by
-    simpa only [f, Matrix.charpoly_toLin'] using h
-  obtain ⟨k, d, μ, b, hzero, hsucc, hJ⟩ :=
-    Module.End.exists_jordanBasis_of_charpoly_splits f hf
-  let s : Fin k → ℕ := fun i ↦ d i + 1
-  let e : (Σ i, Fin (s i)) ≃ n := b.indexEquiv std
+  obtain ⟨k, d, μ, b, -, -, hJ⟩ := Module.End.exists_jordanBasis_of_charpoly_splits f
+    (by simpa only [f, Matrix.charpoly_toLin'] using h)
+  let e : (Σ i, Fin (d i + 1)) ≃ n := b.indexEquiv std
   let bN := b.reindex e
-  let P := std.toMatrix bN
-  have hright : P * bN.toMatrix std = 1 := by
-    simpa only [P] using Basis.toMatrix_mul_toMatrix_flip std bN
-  have hP : IsUnit P := IsUnit.of_mul_eq_one _ hright
-  have hinv : P⁻¹ = bN.toMatrix std := Matrix.inv_eq_right_inv hright
+  have hright : std.toMatrix bN * bN.toMatrix std = 1 := Basis.toMatrix_mul_toMatrix_flip std bN
+  refine ⟨k, _, μ, std.toMatrix bN, e, fun i ↦ Nat.succ_pos _, .of_mul_eq_one _ hright, ?_⟩
   have hJN : LinearMap.toMatrix bN bN f = Matrix.reindex e e
-      (Matrix.blockDiagonal' (fun i ↦ jordanBlock (s i) (μ i))) := by
+      (Matrix.blockDiagonal' (fun i ↦ jordanBlock (d i + 1) (μ i))) := by
     ext i j
-    simp only [LinearMap.toMatrix_apply, bN, Basis.reindex_apply,
-      Basis.repr_reindex_apply, Matrix.reindex_apply]
-    have hentry := congrFun (congrFun hJ (e.symm i)) (e.symm j)
-    simpa only [s, LinearMap.toMatrix_apply, Matrix.submatrix_apply] using hentry
-  have hchange :
-      P * LinearMap.toMatrix bN bN f * bN.toMatrix std = A := by
-    calc
-      P * LinearMap.toMatrix bN bN f * bN.toMatrix std =
-          LinearMap.toMatrix std std f := by
-            simpa only [P] using
-              basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix std bN std bN f
-      _ = A := by
-        simp only [f, std, LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin']
-  refine ⟨k, s, μ, P, e, ?_, hP, ?_⟩
-  · intro i
-    simp only [s]
-    omega
-  · calc
-      A = P * LinearMap.toMatrix bN bN f * bN.toMatrix std := hchange.symm
-      _ = P * Matrix.reindex e e
-          (Matrix.blockDiagonal' (fun i ↦ jordanBlock (s i) (μ i))) * P⁻¹ := by
-        rw [hJN, hinv]
+    simp [← hJ, LinearMap.toMatrix_apply, bN]
+  rw [← hJN, Matrix.inv_eq_right_inv hright,
+    basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix]
+  simp only [f, std, LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin']
 
 end MathlibExt.LinearAlgebra.Matrix.JordanNormalFormWanted
