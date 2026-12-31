@@ -1,6 +1,7 @@
 # Perron method and harmonic measure
 
-- [Blind calibration of disk Poisson profiles](blind-calibration-of-disk-poisson-profiles.md)
+- [Exact ratio and consistency test for blind disk profiles](exact-ratio-and-consistency-test-for-blind-disk-profiles.md)
+- [Sharp angular registration stability from two or three labeled poles](sharp-angular-registration-stability-from-two-or-three-labeled-poles.md)
 - [Sharp radial bounds for disc temperatures](sharp-radial-bounds-for-disc-temperatures.md)
 - [Superharmonic functions](is-superharmonic-on.md)
 - [The signed extremal Poisson curve of a boundary histogram](the-signed-extremal-poisson-curve-of-a-boundary-histogram.md)
