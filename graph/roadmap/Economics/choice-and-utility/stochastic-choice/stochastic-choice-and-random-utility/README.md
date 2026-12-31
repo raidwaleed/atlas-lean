@@ -21,3 +21,4 @@ Flagship mathematical results and companion definitions in stochastic choice and
 - [Echenique–Saito general Luce model](echenique-saito-general-luce.md)
 - [Tversky–Russo simple scalability theorem](tversky-russo-simple-scalability.md)
 - [Frick–Iijima–Strzalecki dynamic random utility](dynamic-random-utility.md)
+- [Nested logit choice probabilities](nested-logit-choice-probabilities.md)

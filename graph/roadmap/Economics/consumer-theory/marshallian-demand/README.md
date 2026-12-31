@@ -9,6 +9,7 @@
 - [Affordable quantities are bounded at positive prices](coord-le-of-mem-budget-set-consumption-s.md)
 - [Nonnegative budget sets are compact at positive prices](is-compact-budget-set-consumption-set.md)
 - [Existence of Marshallian demand for continuous utility](exists-is-marshallian-demand.md)
+- [Local differentiability of interior demand at a unique regular optimum](local-differentiability-of-interior-demand.md)
 
 ## Sources
 
