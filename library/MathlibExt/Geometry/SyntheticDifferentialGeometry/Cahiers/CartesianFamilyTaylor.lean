@@ -104,49 +104,40 @@ theorem coordinatesWithBody_apply [Finite ι] (basis : Module.Basis ι ℝ W)
       (smoothPullback body hbody (increment (0 : E(n)) i) ⊗ₜ[ℝ] (1 : W)) +
         ((basis.baseChange S(b)).equivFun).symm (offset i) := by rfl
 
+/-- For any finite basis of `W`, smooth `body` and offsets, with no augmentation condition, the
+assembled tuple evaluates at `x` to the scalar `body x i` plus the evaluated offset. -/
+private theorem eval_coordinatesWithBody [Finite ι] (basis : Module.Basis ι ℝ W)
+    (body : E(b) → E(n)) (hbody : ContDiff ℝ ∞ body) (offset : Fin n → ι → S(b)) (x : E(b))
+    (i : Fin n) : S(b).tensorEval W x (coordinatesWithBody basis body hbody offset i) =
+      algebraMap ℝ W (body x i) +
+        S(b).tensorEval W x (((basis.baseChange S(b)).equivFun).symm (offset i)) := by
+  simp [coordinatesWithBody, increment, Algebra.algebraMap_eq_smul_one]
+
 /-- If the offsets have zero augmentation, the assembled tuple has the prescribed body. -/
 theorem familyBody_coordinatesWithBody [Finite ι] (basis : Module.Basis ι ℝ W)
     (ε : W →ₐ[ℝ] ℝ) (body : E(b) → E(n)) (hbody : ContDiff ℝ ∞ body)
     (offset : Fin n → ι → S(b))
     (hzero : ∀ i, familyAugmentation ε b (((basis.baseChange S(b)).equivFun).symm (offset i)) = 0) :
     familyBody ε (coordinatesWithBody basis body hbody offset) = body := by
-  funext x
-  apply (WithLp.ofLp_injective 2)
-  funext i
-  change familyBody ε (coordinatesWithBody basis body hbody offset) x i = body x i
-  rw [familyBody_apply]
-  simp only [coordinatesWithBody, map_add, Subalgebra.tensorEval_tmul, map_smul, map_one,
-    smul_eq_mul, mul_one, ← familyAugmentation_apply, hzero,
-    Subalgebra.coe_zero, Pi.zero_apply, add_zero, smoothPullback_apply]
-  change (body x - 0) i = body x i
-  rw [sub_zero]
+  ext x i
+  rw [familyBody_apply, eval_coordinatesWithBody, map_add, AlgHom.commutes,
+    ← familyAugmentation_apply, hzero]
+  exact add_zero _
 
 private def derivativeCoefficient (k : ℕ) (f : S(n)) (body : E(b) → E(n))
     (hbody : ContDiff ℝ ∞ body) (u : Fin k → Fin n) : S(b) :=
   ⟨fun x ↦ (k.factorial : ℝ)⁻¹ * iteratedFDeriv ℝ k f.val (body x)
       (fun i ↦ EuclideanSpace.single (u i) 1), by
-    let ev := ContinuousMultilinearMap.apply (𝕜 := ℝ) (F := ℝ) (fun _ : Fin k ↦ E(n))
-      (fun i ↦ EuclideanSpace.single (u i) (1 : ℝ))
-    have hf : ContDiff ℝ ((↑(⊤ : ℕ∞) : WithTop ℕ∞) + (↑k : WithTop ℕ∞)) f.val := by
-      simpa only [← WithTop.coe_natCast, ← WithTop.coe_add, top_add] using
-        (show ContDiff ℝ ∞ f.val from f.property)
-    have hd := hf.iteratedFDeriv_right' (m := (↑(⊤ : ℕ∞) : WithTop ℕ∞)) (i := k)
-    exact contDiff_const.mul (ev.contDiff.comp (hd.comp hbody))⟩
-
-private def difference (ε : W →ₐ[ℝ] ℝ) (z : F(b, W)) : F(b, W) :=
-  z + ((-familyAugmentation ε b z) ⊗ₜ[ℝ] (1 : W))
-
-private theorem eval_difference (ε : W →ₐ[ℝ] ℝ) (z : F(b, W)) (x : E(b)) :
-    S(b).tensorEval W x (difference ε z) =
-      S(b).tensorEval W x z - algebraMap ℝ W (ε (S(b).tensorEval W x z)) := by
-  simp only [difference, map_add, Subalgebra.tensorEval_tmul, Subalgebra.coe_neg, Pi.neg_apply,
-    neg_smul, familyAugmentation_apply, Algebra.algebraMap_eq_smul_one, sub_eq_add_neg]
+    have hd := (show ContDiff ℝ ∞ f.val from f.property).iteratedFDeriv_right (m := ∞) (i := k)
+      (by exact_mod_cast le_top)
+    exact contDiff_const.mul ((ContinuousMultilinearMap.apply ℝ (fun _ : Fin k ↦ E(n)) ℝ
+      _).contDiff.comp (hd.comp hbody))⟩
 
 private def tensorTaylor (ε : W →ₐ[ℝ] ℝ) (k : ℕ) (coords : Fin n → F(b, W))
     (f : S(n)) : F(b, W) :=
   ∑ m ∈ Finset.range (k + 1), ∑ u : Fin m → Fin n,
     (derivativeCoefficient m f (familyBody ε coords) (contDiff_familyBody ε coords) u ⊗ₜ[ℝ]
-      (1 : W)) * ∏ j, difference ε (coords (u j))
+      (1 : W)) * ∏ j, (coords (u j) - familyAugmentation ε b (coords (u j)) ⊗ₜ[ℝ] (1 : W))
 
 private theorem eval_tensorTaylor (ε : W →ₐ[ℝ] ℝ) (k : ℕ) (coords : Fin n → F(b, W))
     (hk : RingHom.ker ε.toRingHom ^ (k + 1) = ⊥) (f : S(n)) (x : E(b)) :
@@ -155,16 +146,11 @@ private theorem eval_tensorTaylor (ε : W →ₐ[ℝ] ℝ) (k : ℕ) (coords : F
   rw [evaluateAugmented_apply, polynomial]
   have hbody : familyBody ε coords x = WithLp.toLp 2
       (fun i ↦ ε (S(b).tensorEval W x (coords i))) := by
-    apply (WithLp.ofLp_injective 2)
-    funext i
+    ext i
     exact familyBody_apply ε coords x i
-  simp only [tensorTaylor, map_sum, homogeneous, diagonalPolynomial, map_smul,
-    Subalgebra.tensorEval_tmul, map_mul, map_prod, eval_difference, aeval_C, aeval_X]
-  apply Finset.sum_congr rfl
-  intro m hm
-  rw [Finset.smul_sum]
-  apply Finset.sum_congr rfl
-  intro u hu
+  simp only [tensorTaylor, map_sum, homogeneous, diagonalPolynomial, map_smul, Finset.smul_sum,
+    map_sub, map_mul, map_prod, Subalgebra.tensorEval_tmul, familyAugmentation_apply, aeval_C,
+    aeval_X]
   simp only [derivativeCoefficient, hbody, Algebra.smul_def, map_mul, mul_one, mul_assoc]
 
 section Evaluation
@@ -198,12 +184,8 @@ private theorem eval_familyValue (f : S(n)) (x : E(b)) :
       evaluateAugmented ε k (fun i ↦ S(b).tensorEval W x (coords i)) hk f := by
   apply basis.repr.injective
   ext j
-  have h : ((basis.baseChange S(b)).equivFun (familyValue basis ε k hk coords f) j).val x =
-      basis.repr (S(b).tensorEval W x (familyValue basis ε k hk coords f)) j := by
-    simpa only [Module.Basis.equivFun_apply] using
-      (S(b).baseChange_repr_apply_eval basis (familyValue basis ε k hk coords f) x j)
-  rw [← h, familyValue, LinearEquiv.apply_symm_apply]
-  rfl
+  rw [← S(b).baseChange_repr_apply_eval, ← Module.Basis.equivFun_apply, familyValue,
+    LinearEquiv.apply_symm_apply, familyTaylorCoefficient_apply]
 
 /-- Given a finite basis of `W` and an augmentation `ε` with `(ker ε)^(k+1) = 0`, evaluate a
 smooth function on the specified coordinate tuple in `C∞(ℝᵇ) ⊗[ℝ] W`. This algebra homomorphism
@@ -235,23 +217,10 @@ theorem tensorEval_evaluateFamily_withBody (body : E(b) → E(n)) (hbody : ContD
         (evaluateFamily basis ε k hk (coordinatesWithBody basis body hbody offset) f) =
       aeval (fun i ↦ S(b).tensorEval W x (((basis.baseChange S(b)).equivFun).symm (offset i)))
         (polynomial k f.val (body x)) := by
-  let tuple := coordinatesWithBody basis body hbody offset
-  have h := AlgHom.congr_fun (tensorEval_comp_evaluateFamily basis ε k hk tuple x) f
-  change S(b).tensorEval W x (evaluateFamily basis ε k hk tuple f) = _
-  simp only [AlgHom.comp_apply] at h
-  rw [h, evaluateAugmented_apply]
-  have hbody' := familyBody_coordinatesWithBody basis ε body hbody offset hzero
-  have hscalar (i : Fin n) : ε (S(b).tensorEval W x (tuple i)) = body x i := by
-    rw [← familyBody_apply]
-    exact congrArg (fun g : E(b) → E(n) ↦ g x i) hbody'
-  have hinput (i : Fin n) : S(b).tensorEval W x (tuple i) =
-      algebraMap ℝ W (body x i) +
-        S(b).tensorEval W x (((basis.baseChange S(b)).equivFun).symm (offset i)) := by
-    simp only [tuple, coordinatesWithBody, map_add, Subalgebra.tensorEval_tmul,
-      Algebra.algebraMap_eq_smul_one, smoothPullback_apply]
-    change (body x - 0) i • (1 : W) + _ = _
-    rw [sub_zero]
-  simp_rw [hscalar, hinput, add_sub_cancel_left]
+  refine (eval_familyValue basis ε k hk _ f x).trans ?_
+  have hbody' := congrFun (familyBody_coordinatesWithBody basis ε body hbody offset hzero) x
+  simp_rw [evaluateAugmented_apply, ← familyBody_apply, hbody', eval_coordinatesWithBody,
+    add_sub_cancel_left]
 
 /-- Expansion of a realized Taylor family in the coefficient basis gives its smooth pointwise
 Taylor coefficients. -/
@@ -263,14 +232,9 @@ theorem tensorFunctionCoords_evaluateFamily (f : S(n)) :
 /-- The realized family evaluates each ordinary smooth coordinate to its prescribed tensor. -/
 @[simp]
 theorem evaluateFamily_coordinate (i : Fin n) :
-    evaluateFamily basis ε k hk coords (increment (0 : E(n)) i) = coords i := by
-  apply S(b).tensorEval_ext basis
-  intro x
-  rw [show S(b).tensorEval W x (evaluateFamily basis ε k hk coords (increment (0 : E(n)) i)) =
-      evaluateAugmented ε k (fun j ↦ S(b).tensorEval W x (coords j)) hk
-        (increment (0 : E(n)) i) from AlgHom.congr_fun
-          (tensorEval_comp_evaluateFamily basis ε k hk coords x) _]
-  simp
+    evaluateFamily basis ε k hk coords (increment (0 : E(n)) i) = coords i :=
+  S(b).tensorEval_ext basis fun x ↦ (eval_familyValue basis ε k hk coords _ x).trans
+    (evaluateAugmented_coordinate ε k _ hk i)
 
 /-- With a finite basis of `W` and an augmentation `ε` satisfying `(ker ε)^(k+1) = 0`, any
 real algebra homomorphism into the smooth tensor family equals the constructed Taylor evaluator
@@ -278,14 +242,10 @@ for its coordinate values. -/
 theorem evaluateFamily_unique (φ : S(n) →ₐ[ℝ] F(b, W))
     (hφ : ∀ i, φ (increment (0 : E(n)) i) = coords i) :
     φ = evaluateFamily basis ε k hk coords := by
-  apply AlgHom.ext
-  intro f
-  apply S(b).tensorEval_ext basis
-  intro x
-  have h := evaluateAugmented_unique ε k (fun i ↦ S(b).tensorEval W x (coords i)) hk
-    ((S(b).tensorEval W x).comp φ) (by intro i; rw [AlgHom.comp_apply, hφ])
-  exact (AlgHom.congr_fun h f).trans
-    (AlgHom.congr_fun (tensorEval_comp_evaluateFamily basis ε k hk coords x) f).symm
+  refine AlgHom.ext fun f ↦ S(b).tensorEval_ext basis fun x ↦ ?_
+  exact (AlgHom.congr_fun (evaluateAugmented_unique ε k _ hk ((S(b).tensorEval W x).comp φ)
+    fun i ↦ congrArg (S(b).tensorEval W x) (hφ i)) f).trans
+      (eval_familyValue basis ε k hk coords f x).symm
 
 /-- For an augmented coefficient algebra `W` with a finite basis and `(ker ε)^(k+1) = 0`,
 Cartesian coordinate tuples in the smooth tensor algebra classify all real algebra homomorphisms
