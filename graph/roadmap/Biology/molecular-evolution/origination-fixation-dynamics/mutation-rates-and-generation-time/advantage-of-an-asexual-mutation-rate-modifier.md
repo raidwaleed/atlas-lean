@@ -24,11 +24,14 @@ So a modifier has no indirect advantage in the first generation. Its relative fi
 
 ## Proof depends on
 
-- [Finite sums of independent Poisson variables are Poisson](../../../../Probability/distributions/discrete/poisson-laws-and-binomial-thinning/poisson-distribution/has-law-sum-poisson-measure.md)
+- [A Poisson mutation load stays Poisson in an asexual population](../../../population-genetics/mutation-selection-balance/a-poisson-mutation-load-stays-poisson.md): for the load and the mean fitness of the carriers
+- [Closed form of a finite geometric sum](../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geom-sum-eq.md): for the second formula
+- [Powers of a nonnegative number below one tend to zero](../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/powers-of-a-nonnegative-number-below-one-tend-to-zero.md): for the limit of the relative fitness
 
 ## Expansion
 
-First find the passages of the cited articles that concern the selective advantage of a modifier through the deleterious mutations it avoids, and give their locators. The proof follows the load of the carriers, which stays Poisson distributed.
+- Find the passages of the cited articles that concern the selective advantage of a modifier through the deleterious mutations it avoids, and give their locators.
+- Establish the two formulas in Lean or locate a settling source for them.
 
 ## Sources
 
