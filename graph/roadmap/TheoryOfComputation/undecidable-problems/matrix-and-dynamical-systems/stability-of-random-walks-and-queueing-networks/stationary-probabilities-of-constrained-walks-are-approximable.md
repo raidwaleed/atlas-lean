@@ -12,11 +12,12 @@ So each stationary probability is a computable real number, uniformly in the wal
 
 ## Proof depends on
 
+- [Exponential tail of the return time to the origin under a linear Lyapunov function](exponential-tail-of-the-return-time-under-a-linear-lyapunov-function.md)
 - [Stationary distribution of a constrained random walk with a linear Lyapunov function](stationary-distribution-under-a-linear-lyapunov-function.md)
 
 ## Expansion
 
-A good expansion first compares the statement with Theorem 6 of Gamarnik's paper, which rests on the mixing bounds of Meyn and Tweedie for geometric Lyapunov functions, then gives a page for the exponential bound on the length of an excursion from the origin, with constants computed from the walk and its linear Lyapunov function.
+The exponential bound on the length of an excursion from the origin, with constants computed from the walk and its linear Lyapunov function, has a page of its own, listed first under Proof depends on; the truncation of the excursion formula needs no further page. It remains to compare the statement with Theorem 6 of Gamarnik's paper, which rests on the mixing bounds of Meyn and Tweedie for geometric Lyapunov functions.
 
 ## Sources
 
