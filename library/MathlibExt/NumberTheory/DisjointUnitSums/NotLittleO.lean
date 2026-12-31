@@ -15,9 +15,17 @@ N}` with `∑_{n ∈ A_i} 1/n = 1` for all `i`. Estimate `k(N)`. Is `k(N) = o(lo
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import MathlibExt.NumberTheory.DisjointUnitSums.Basic
+import Mathlib.Analysis.Asymptotics.Lemmas
+import MathlibExt.NumberTheory.DisjointUnitSums.Asymptotic
+
+/-!
+# The number of disjoint unit sums is not little-o of the logarithm
+
+The quotient by the natural logarithm already tends to one. The proposed little-o
+estimate would give the same quotient a different limit.
+-/
 
 @[expose] public section
 
@@ -52,6 +60,11 @@ erdosproblems.com/296: Hunter and Sawhney observed that Theorem 3 of [Bl21] (A �
 argument, gives k(N) = (1 - o(1)) log N; k(N) ≤ ∑_{n ≤ N} 1/n is trivial,
 https://www.erdosproblems.com/296.
 -/
-public theorem_wanted maxDisjointUnitSumsLittleO_refuted : ¬ maxDisjointUnitSumsLittleO
+public theorem maxDisjointUnitSumsLittleO_refuted : ¬ maxDisjointUnitSumsLittleO := by
+  intro h
+  unfold maxDisjointUnitSumsLittleO at h
+  have h₁ := maxDisjointUnitSumsAsymptotic_holds
+  unfold maxDisjointUnitSumsAsymptotic at h₁
+  exact one_ne_zero (tendsto_nhds_unique h₁ h.tendsto_div_nhds_zero)
 
 end MathlibExt.NumberTheory.DisjointUnitSumsCountErdosProblem296Wanted
