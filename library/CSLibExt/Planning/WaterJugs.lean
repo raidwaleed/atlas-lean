@@ -108,23 +108,11 @@ private theorem good_inv (a b : ℕ) : (jugs a b).TrInv (Good a b) := by
   | emptyA => exact ⟨Nat.zero_le _, hy, dvd_zero _, hgy, Or.inl rfl⟩
   | emptyB => exact ⟨hx, Nat.zero_le _, hgx, dvd_zero _, Or.inr (Or.inr (Or.inl rfl))⟩
   | pourAB =>
-    have hm : Nat.gcd a b ∣ min x (b - y) := by
-      rcases min_choice x (b - y) with h | h <;> rw [h]
-      · exact hgx
-      · exact Nat.dvd_sub hgb hgy
-    refine ⟨by simp only [move]; omega, by simp only [move]; omega,
-      Nat.dvd_sub hgx hm, Nat.dvd_add hgy hm, ?_⟩
-    simp only [move]
-    omega
+    have hm : Nat.gcd a b ∣ min x (b - y) := min_rec' _ hgx (Nat.dvd_sub hgb hgy)
+    refine ⟨?_, ?_, Nat.dvd_sub hgx hm, Nat.dvd_add hgy hm, ?_⟩ <;> dsimp only [move] <;> omega
   | pourBA =>
-    have hm : Nat.gcd a b ∣ min y (a - x) := by
-      rcases min_choice y (a - x) with h | h <;> rw [h]
-      · exact hgy
-      · exact Nat.dvd_sub hga hgx
-    refine ⟨by simp only [move]; omega, by simp only [move]; omega,
-      Nat.dvd_add hgx hm, Nat.dvd_sub hgy hm, ?_⟩
-    simp only [move]
-    omega
+    have hm : Nat.gcd a b ∣ min y (a - x) := min_rec' _ hgy (Nat.dvd_sub hga hgx)
+    refine ⟨?_, ?_, Nat.dvd_add hgx hm, Nat.dvd_sub hgy hm, ?_⟩ <;> dsimp only [move] <;> omega
 
 /-- **With jugs of capacities $a$ and $b$, both empty at the start, where a move fills a jug,
 empties a jug, or pours one jug into the other until the first is empty or the second is full, every
@@ -147,85 +135,39 @@ private theorem reach_step {a b : ℕ} {s u : ℕ × ℕ} (μ : Move)
   obtain ⟨μs, hμs⟩ := h
   exact ⟨μ :: μs, LTS.MTr.stepL rfl hμs⟩
 
--- Pouring `A` into `B` and emptying `B` when full leaves `(x + y) mod b` in `B`.
-private theorem reach_mod {a b : ℕ} (hb : 1 ≤ b) :
-    ∀ x y, y ≤ b → (jugs a b).CanReach (x, y) (0, (x + y) % b) := by
-  intro x
-  induction x using Nat.strong_induction_on with
-  | _ x ih =>
-    intro y hy
-    rcases Nat.eq_zero_or_pos x with rfl | hx
-    · rcases Nat.lt_or_ge y b with h | h
-      · rw [Nat.zero_add, Nat.mod_eq_of_lt h]
-        exact LTS.CanReach.refl _ _
-      · have hyb : y = b := le_antisymm hy h
-        subst hyb
-        refine reach_step .emptyB ?_
-        simp only [move, Nat.zero_add, Nat.mod_self]
-        exact LTS.CanReach.refl _ _
-    rcases Nat.lt_or_ge y b with h | h
-    · refine reach_step .pourAB ?_
-      simp only [move]
-      have := ih (x - min x (b - y)) (by omega) (y + min x (b - y)) (by omega)
-      rwa [show x - min x (b - y) + (y + min x (b - y)) = x + y by omega] at this
-    · have hyb : y = b := le_antisymm hy h
-      subst hyb
-      refine reach_step .emptyB (reach_step .pourAB ?_)
-      simp only [move, Nat.sub_zero, Nat.zero_add]
-      have := ih (x - min x y) (by omega) (min x y) (by omega)
-      rwa [show x - min x y + min x y = x by omega, ← Nat.add_mod_right x y] at this
+-- From `(x, y)` with `y < b`, pouring `A` into `B`, emptying `B` when full and refilling `A` `k`
+-- times leaves `A` empty and `(a k + x + y) mod b` in `B`.
+private theorem reach_mod {a b : ℕ} (k x y : ℕ) (hy : y < b) :
+    (jugs a b).CanReach (x, y) (0, (a * k + x + y) % b) := by
+  refine reach_step .pourAB ?_
+  dsimp only [move]
+  rcases Nat.lt_or_ge (x + y) b with h | h
+  · rw [show min x (b - y) = x by omega, Nat.sub_self, Nat.add_comm y]
+    cases k with
+    | zero =>
+      rw [Nat.mul_zero, Nat.zero_add, Nat.mod_eq_of_lt h]
+      exact LTS.CanReach.refl _ _
+    | succ k =>
+      rw [Nat.mul_succ, Nat.add_assoc]
+      exact reach_step .fillA (reach_mod k a (x + y) h)
+  · rw [show min x (b - y) = b - y by omega, Nat.mod_eq_sub_mod (by omega),
+      show a * k + x + y - b = a * k + (x - (b - y)) + 0 by omega]
+    exact reach_step .emptyB (reach_mod k _ 0 (by omega))
+termination_by (k, x)
 
--- Filling `A` and pouring it into `B` again and again leaves `k a mod b` in `B`.
-private theorem reach_mul {a b : ℕ} (hb : 1 ≤ b) :
-    ∀ k : ℕ, (jugs a b).CanReach (0, 0) (0, (k * a) % b) := by
-  intro k
-  induction k with
-  | zero =>
-    simp only [Nat.zero_mul, Nat.zero_mod]
-    exact LTS.CanReach.refl _ _
-  | succ k ih =>
-    obtain ⟨μs, hμs⟩ := ih
-    obtain ⟨νs, hνs⟩ := reach_step (a := a) (b := b) (s := (0, (k * a) % b)) .fillA
-      (reach_mod hb a ((k * a) % b) (Nat.mod_lt _ (by omega)).le)
-    refine ⟨μs ++ νs, LTS.MTr.comp _ hμs ?_⟩
-    rwa [show (a + k * a % b) % b = (k + 1) * a % b by
-      rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod, Nat.succ_mul, Nat.add_comm]] at hνs
-
--- Every multiple `r < b` of `gcd a b` is the content of `B` in a reachable state.
-private theorem reach_B {a b r : ℕ} (hb : 1 ≤ b) (hr : Nat.gcd a b ∣ r) (hrb : r < b) :
+-- Every multiple `r ≤ b` of `gcd a b` is the content of `B` in a reachable state, for `b ≥ 1`.
+private theorem reach_B {a b r : ℕ} (hb : 1 ≤ b) (hr : Nat.gcd a b ∣ r) (hrb : r ≤ b) :
     ∃ x, (jugs a b).CanReach (0, 0) (x, r) := by
-  rcases Nat.eq_or_lt_of_le (Nat.le_of_dvd (by omega) (Nat.gcd_dvd_right a b)) with hg | hg
-  · obtain ⟨q, rfl⟩ := hr
-    rw [hg] at hrb ⊢
-    have : q = 0 := by
-      rcases Nat.eq_zero_or_pos q with h | h
-      · exact h
-      · exact absurd hrb (not_lt.2 (Nat.le_mul_of_pos_right b h))
-    subst this
-    refine ⟨0, ?_⟩
-    rw [Nat.mul_zero]
-    exact LTS.CanReach.refl _ _
+  rcases hrb.eq_or_lt with rfl | hrb
+  · exact ⟨0, reach_step .fillB (LTS.CanReach.refl _ _)⟩
+  rcases (Nat.le_of_dvd hb (Nat.gcd_dvd_right a b)).eq_or_lt with hg | hg
+  · rw [Nat.eq_zero_of_dvd_of_lt (hg ▸ hr) hrb]
+    exact ⟨0, LTS.CanReach.refl _ _⟩
   · obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_gcd hg
     obtain ⟨q, rfl⟩ := hr
-    refine ⟨0, ?_⟩
-    have := reach_mul (a := a) hb (m * q)
-    rwa [show m * q * a % b = Nat.gcd a b * q by
-      rw [show m * q * a = a * m * q by rw [Nat.mul_comm, ← Nat.mul_assoc],
-        ← Nat.mod_mul_mod, hm, Nat.mod_eq_of_lt hrb]] at this
-
--- The jugs with exchanged roles.
-private def swapMove : Move → Move
-  | .fillA => .fillB
-  | .fillB => .fillA
-  | .emptyA => .emptyB
-  | .emptyB => .emptyA
-  | .pourAB => .pourBA
-  | .pourBA => .pourAB
-
--- Exchanging the roles of the jugs exchanges the moves.
-private theorem move_swap (a b : ℕ) (μ : Move) (s : ℕ × ℕ) :
-    move a b (swapMove μ) s.swap = (move b a μ s).swap := by
-  cases μ <;> rfl
+    have := reach_mod (a := a) (m * q) 0 0 hb
+    rw [Nat.add_zero, ← Nat.mul_assoc, ← Nat.mod_mul_mod, hm, Nat.mod_eq_of_lt hrb] at this
+    exact ⟨0, this⟩
 
 -- A plan for the jugs `b` and `a` gives a plan for `a` and `b` with the contents exchanged.
 private theorem canReach_swap {a b : ℕ} {s t : ℕ × ℕ} (h : (jugs b a).CanReach s t) :
@@ -233,12 +175,11 @@ private theorem canReach_swap {a b : ℕ} {s t : ℕ × ℕ} (h : (jugs b a).Can
   obtain ⟨μs, hμs⟩ := h
   induction hμs with
   | refl => exact LTS.CanReach.refl _ _
-  | @stepL s1 μ s2 μs s3 htr _ ih =>
-    refine reach_step (swapMove μ) ?_
-    rw [move_swap]
-    have htr' : s2 = move b a μ s1 := htr
-    rw [← htr']
-    exact ih
+  | @stepL _ μ _ _ _ htr _ ih =>
+    cases htr
+    cases μ
+    exacts [reach_step .fillB ih, reach_step .fillA ih, reach_step .emptyB ih,
+      reach_step .emptyA ih, reach_step .pourBA ih, reach_step .pourAB ih]
 
 /-- **For jugs of capacities $a, b \ge 1$, both empty at the start, where a move fills a jug,
 empties a jug, or pours one jug into the other until the first is empty or the second is full, an
@@ -259,21 +200,11 @@ theorem measurable_iff {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (c : ℕ) :
     · exact ⟨hgx, le_max_of_le_left hx⟩
     · exact ⟨hgy, le_max_of_le_right hy⟩
   · rintro ⟨hg, hc⟩
-    rcases Nat.lt_or_ge c b with hcb | hcb
-    · obtain ⟨x, hx⟩ := reach_B hb hg hcb
-      exact ⟨(x, c), hx, Or.inr rfl⟩
-    rcases Nat.eq_or_lt_of_le hcb with hbc | hcb'
-    · exact ⟨(0, b), reach_step .fillB (LTS.CanReach.refl _ _), Or.inr hbc⟩
-    have hca : c ≤ a := by
-      rcases le_total a b with h | h
-      · rw [max_eq_right h] at hc; omega
-      · rwa [max_eq_left h] at hc
-    rcases Nat.lt_or_ge c a with hca' | hca'
-    · obtain ⟨y, hy⟩ := reach_B (a := b) (b := a) ha (by rwa [Nat.gcd_comm]) hca'
+    rcases le_max_iff.1 hc with hc | hc
+    · obtain ⟨y, hy⟩ := reach_B ha (Nat.gcd_comm a b ▸ hg) hc
       exact ⟨(c, y), canReach_swap hy, Or.inl rfl⟩
-    · have : c = a := le_antisymm hca hca'
-      subst this
-      exact ⟨(c, 0), reach_step .fillA (LTS.CanReach.refl _ _), Or.inl rfl⟩
+    · obtain ⟨x, hx⟩ := reach_B hb hg hc
+      exact ⟨(x, c), hx, Or.inr rfl⟩
 
 -- The six moves.
 private def allMoves : List Move := [.fillA, .fillB, .emptyA, .emptyB, .pourAB, .pourBA]
