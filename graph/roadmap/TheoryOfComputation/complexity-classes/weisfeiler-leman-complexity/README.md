@@ -11,6 +11,8 @@
 - [Tuple colors of `k`-dimensional Weisfeiler–Leman refinement](tuple-color.md)
 - [`k`-dimensional Weisfeiler–Leman tuple coloring](tuple-color-2.md)
 - [Tuple histogram](tuple-histogram.md)
+- [Equal tuple colors at the next round are given by a bijection of replacement vertices](tuple-colors-and-bijections-of-replacement-vertices.md)
+- [Stability of tuple colors passes to a second graph that shares a color k + 1 rounds later](stability-of-tuple-colors-passes-to-a-second-graph.md)
 - [Weisfeiler–Leman equivalence](equivalent.md)
 - [Identification](identifies.md)
 - [Weisfeiler–Leman identification dimension](wldim.md)
