@@ -55,23 +55,9 @@ noncomputable def halfspaceWitness (d : ℕ) :
 open scoped Classical in
 /-- The witness set has `d + 1` points. -/
 theorem halfspaceWitness_card (d : ℕ) : (halfspaceWitness d).card = d + 1 := by
-  have h0 : (0 : EuclideanSpace ℝ (Fin d)) ∉
-      Finset.image (fun i : Fin d => EuclideanSpace.single i (1 : ℝ))
-        Finset.univ := by
-    intro hmem
-    rw [Finset.mem_image] at hmem
-    obtain ⟨j, _, hj⟩ := hmem
-    have h2 := congrArg (fun x : EuclideanSpace ℝ (Fin d) => x j) hj
-    simp at h2
-  have hinj : Function.Injective
-      (fun i : Fin d => EuclideanSpace.single i (1 : ℝ)) := by
-    intro i j h
-    by_contra hne
-    have hji : j ≠ i := Ne.symm hne
-    have h2 := congrArg (fun x : EuclideanSpace ℝ (Fin d) => x j) h
-    simp [hji] at h2
-  rw [halfspaceWitness, Finset.card_insert_of_notMem h0,
-    Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin]
+  rw [halfspaceWitness, Finset.card_insert_of_notMem (by simp), Finset.card_image_of_injective _
+    fun i j h => by simpa using congrArg (fun x : EuclideanSpace ℝ (Fin d) => x i) h,
+    Finset.card_univ, Fintype.card_fin]
 
 /-- The witness set is shattered: given target values, set the bias from the value at
 the origin and each weight coordinate from the value at the matching basis vector. -/
@@ -82,41 +68,16 @@ theorem halfspaceClass_shatters (d : ℕ) :
   set b : ℝ := if (0 : EuclideanSpace ℝ (Fin d)) ∈ W' then 1 else -1 with hb
   set w : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 (fun i =>
     (if EuclideanSpace.single i (1 : ℝ) ∈ W' then (1 : ℝ) else -1) - b) with hw
-  have hwj : ∀ j : Fin d, w j =
-      (if EuclideanSpace.single j (1 : ℝ) ∈ W' then (1 : ℝ) else -1) - b :=
-    fun j => rfl
-  have h0 : (0 : EuclideanSpace ℝ (Fin d)) ∈ W' ↔ 0 < ⟪w, 0⟫_ℝ + b := by
-    rw [inner_zero_right, zero_add]
-    by_cases h : (0 : EuclideanSpace ℝ (Fin d)) ∈ W' <;> simp [hb, h]
-  have h1 : ∀ j : Fin d, EuclideanSpace.single j (1 : ℝ) ∈ W' ↔
-      0 < ⟪w, EuclideanSpace.single j (1 : ℝ)⟫_ℝ + b := by
-    intro j
-    rw [EuclideanSpace.inner_single_right, RCLike.conj_to_real, hwj j]
-    by_cases h : EuclideanSpace.single j (1 : ℝ) ∈ W' <;> simp [h]
-  refine ⟨fun x => decide (0 < ⟪w, x⟫_ℝ + b), ⟨w, b, rfl⟩, ?_⟩
-  rw [halfspaceWitness]
-  ext x
-  simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff,
-    decide_eq_true_eq, Finset.mem_coe, Finset.mem_insert, Finset.mem_image,
-    Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨hpos, rfl | ⟨j, rfl⟩⟩
-    · exact h0.mpr hpos
-    · exact (h1 j).mpr hpos
-  · intro hx
-    have hxmem := hW' hx
-    simp only [halfspaceWitness, Finset.mem_coe, Finset.mem_insert,
-      Finset.mem_image, Finset.mem_univ, true_and] at hxmem
-    rcases hxmem with rfl | ⟨j, rfl⟩
-    · exact ⟨h0.mp hx, Or.inl rfl⟩
-    · exact ⟨(h1 j).mp hx, Or.inr ⟨j, rfl⟩⟩
-
-/-- An affine functional maps a convex combination to the combination of values. -/
-private theorem halfspace_affine_eval (d : ℕ) (w : EuclideanSpace ℝ (Fin d))
-    (b : ℝ) (x y : EuclideanSpace ℝ (Fin d)) (u v : ℝ) (huv : u + v = 1) :
-    u * ⟪w, x⟫_ℝ + v * ⟪w, y⟫_ℝ + b
-      = u * (⟪w, x⟫_ℝ + b) + v * (⟪w, y⟫_ℝ + b) := by
-  linear_combination (-b) * huv
+  have key : ∀ x ∈ halfspaceWitness d, (0 < ⟪w, x⟫_ℝ + b ↔ x ∈ W') := by
+    intro x hx
+    simp only [halfspaceWitness, Finset.mem_insert, Finset.mem_image, Finset.mem_univ,
+      true_and] at hx
+    rcases hx with rfl | ⟨j, rfl⟩
+    · by_cases h : (0 : EuclideanSpace ℝ (Fin d)) ∈ W' <;> simp [hb, h]
+    · by_cases h : EuclideanSpace.single j (1 : ℝ) ∈ W' <;>
+        simp [EuclideanSpace.inner_single_right, hw, h]
+  exact ⟨_, ⟨w, b, rfl⟩, Set.ext fun x => ⟨fun h => (key x h.2).1 (of_decide_eq_true h.1),
+    fun h => ⟨decide_eq_true ((key x (hW' h)).2 h), hW' h⟩⟩⟩
 
 /-- No set of `d + 2` points is shattered. The points are affinely dependent, so a
 Radon partition has intersecting convex hulls; an affine functional positive on one
@@ -125,88 +86,19 @@ theorem halfspaceClass_not_shatters (d : ℕ)
     (s : Finset (EuclideanSpace ℝ (Fin d))) (hs : s.card = d + 2) :
     ¬ SetShatters (halfspaceClass d) ↑s := by
   intro hshat
-  have hcard : Fintype.card ↥s = d + 2 := by rw [Fintype.card_coe, hs]
   have hdep : ¬ AffineIndependent ℝ ((↑) : ↥s → EuclideanSpace ℝ (Fin d)) := by
-    rw [← finrank_vectorSpan_le_iff_not_affineIndependent ℝ _ hcard]
-    calc Module.finrank ℝ
-            (vectorSpan ℝ (Set.range ((↑) : ↥s → EuclideanSpace ℝ (Fin d))))
-          ≤ Module.finrank ℝ (⊤ : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :=
-            Submodule.finrank_mono le_top
-        _ = d := by rw [finrank_top, finrank_euclideanSpace_fin]
-  obtain ⟨I, hI⟩ := Convex.radon_partition hdep
-  obtain ⟨p, hp⟩ := hI
-  rw [Set.mem_inter_iff] at hp
-  obtain ⟨hpI, hpIc⟩ := hp
-  have hsub : ((↑) : ↥s → EuclideanSpace ℝ (Fin d)) '' I ⊆ ↑s := by
-    intro x hx
-    obtain ⟨y, _, rfl⟩ := hx
-    exact Finset.mem_coe.mpr y.property
-  obtain ⟨c, hc, hc_eq⟩ :=
-    hshat (((↑) : ↥s → EuclideanSpace ℝ (Fin d)) '' I) hsub
-  obtain ⟨w, b, rfl⟩ := hc
-  have hpos : ∀ y : ↥s, (y : EuclideanSpace ℝ (Fin d)) ∈
-      ((↑) : ↥s → EuclideanSpace ℝ (Fin d)) '' I → 0 < ⟪w, y⟫_ℝ + b := by
-    intro y hy
-    have hmem : (y : EuclideanSpace ℝ (Fin d)) ∈
-        (fun x => decide (0 < ⟪w, x⟫_ℝ + b)) ⁻¹' {true} ∩ ↑s := by
-      rw [hc_eq]
-      exact hy
-    simp only [Set.mem_inter_iff, Set.mem_preimage,
-      Set.mem_singleton_iff] at hmem
-    exact of_decide_eq_true hmem.1
-  have hneg : ∀ y : ↥s, (y : EuclideanSpace ℝ (Fin d)) ∈
-      ((↑) : ↥s → EuclideanSpace ℝ (Fin d)) '' Iᶜ → ⟪w, y⟫_ℝ + b ≤ 0 := by
-    intro y hy
-    have hyW : (y : EuclideanSpace ℝ (Fin d)) ∈ (↑s : Set _) :=
-      Finset.mem_coe.mpr y.property
-    have hynot : (y : EuclideanSpace ℝ (Fin d)) ∉
-        ((↑) : ↥s → EuclideanSpace ℝ (Fin d)) '' I := by
-      rintro ⟨z, hzI, hzy⟩
-      obtain ⟨z', hz'I, hzy'⟩ := hy
-      have hzz : z' = z := Subtype.coe_injective (hzy'.trans hzy.symm)
-      rw [hzz] at hz'I
-      exact hz'I hzI
-    have hcon : (y : EuclideanSpace ℝ (Fin d)) ∉
-        (fun x => decide (0 < ⟪w, x⟫_ℝ + b)) ⁻¹' {true} ∩ ↑s := by
-      rw [hc_eq]
-      exact hynot
-    simp only [Set.mem_inter_iff, Set.mem_preimage,
-      Set.mem_singleton_iff] at hcon
-    have h1 : decide (0 < ⟪w, (y : EuclideanSpace ℝ (Fin d))⟫_ℝ + b) ≠ true :=
-      fun hh => hcon ⟨hh, hyW⟩
-    have hneg1 : ¬ (0 < ⟪w, (y : EuclideanSpace ℝ (Fin d))⟫_ℝ + b) :=
-      fun hh => h1 (by simpa using hh)
-    exact not_lt.mp hneg1
-  have hconv1 : Convex ℝ
-      {x : EuclideanSpace ℝ (Fin d) | 0 < ⟪w, x⟫_ℝ + b} := by
-    rw [convex_iff_forall_pos]
-    intro x hx y hy u v hu hv huv
-    simp only [Set.mem_ofPred_eq] at hx hy ⊢
-    rw [inner_add_right, inner_smul_right, inner_smul_right,
-      halfspace_affine_eval d w b x y u v huv]
-    exact add_pos (mul_pos hu hx) (mul_pos hv hy)
-  have hconv2 : Convex ℝ
-      {x : EuclideanSpace ℝ (Fin d) | ⟪w, x⟫_ℝ + b ≤ 0} := by
-    rw [convex_iff_forall_pos]
-    intro x hx y hy u v hu hv huv
-    simp only [Set.mem_ofPred_eq] at hx hy ⊢
-    rw [inner_add_right, inner_smul_right, inner_smul_right,
-      halfspace_affine_eval d w b x y u v huv]
-    exact add_nonpos (mul_nonpos_of_nonneg_of_nonpos hu.le hx)
-      (mul_nonpos_of_nonneg_of_nonpos hv.le hy)
-  have hsub1 : ((↑) : ↥s → EuclideanSpace ℝ (Fin d)) '' I ⊆
-      {x : EuclideanSpace ℝ (Fin d) | 0 < ⟪w, x⟫_ℝ + b} := by
-    intro x hx
-    obtain ⟨y, hyI, rfl⟩ := hx
-    exact hpos y ⟨y, hyI, rfl⟩
-  have hsub2 : ((↑) : ↥s → EuclideanSpace ℝ (Fin d)) '' Iᶜ ⊆
-      {x : EuclideanSpace ℝ (Fin d) | ⟪w, x⟫_ℝ + b ≤ 0} := by
-    intro x hx
-    obtain ⟨y, hyI, rfl⟩ := hx
-    exact hneg y ⟨y, hyI, rfl⟩
-  have h1 : 0 < ⟪w, p⟫_ℝ + b := convexHull_min hsub1 hconv1 hpI
-  have h2 : ⟪w, p⟫_ℝ + b ≤ 0 := convexHull_min hsub2 hconv2 hpIc
-  exact not_lt_of_ge h2 h1
+    rw [← finrank_vectorSpan_le_iff_not_affineIndependent ℝ _ (by rw [Fintype.card_coe, hs])]
+    exact (Submodule.finrank_le _).trans finrank_euclideanSpace_fin.le
+  obtain ⟨I, p, hpI, hpIc⟩ := Convex.radon_partition hdep
+  obtain ⟨_, ⟨w, b, rfl⟩, hc⟩ := hshat (Subtype.val '' I) (Subtype.coe_image_subset _ _)
+  have hmem (y : ↥s) : -b < ⟪w, (y : EuclideanSpace ℝ (Fin d))⟫_ℝ ↔ y ∈ I := by
+    simpa [neg_lt_iff_pos_add] using Set.ext_iff.1 hc y
+  have hlin : IsLinearMap ℝ fun x => ⟪w, x⟫_ℝ := (innerₛₗ ℝ w).isLinear
+  have h1 : -b < ⟪w, p⟫_ℝ := (convex_halfSpace_gt hlin (-b)).convexHull_subset_iff.2
+    (Set.image_subset_iff.2 fun y hy => (hmem y).2 hy) hpI
+  have h2 : ⟪w, p⟫_ℝ ≤ -b := (convex_halfSpace_le hlin (-b)).convexHull_subset_iff.2
+    (Set.image_subset_iff.2 fun y hy => not_lt.1 (mt (hmem y).1 hy)) hpIc
+  exact h2.not_gt h1
 
 /-- Any shattered finite set has at most `d + 1` points. -/
 theorem halfspaceClass_card_le_of_shatters (d : ℕ)
@@ -228,21 +120,11 @@ theorem halfspaceClass_hasFiniteVCDim (d : ℕ) :
 
 /-- The VC dimension of affine halfspaces in `ℝᵈ` is `d + 1`. -/
 theorem halfspaceClass_vcDim (d : ℕ) : vcDim (halfspaceClass d) = d + 1 := by
-  have hlower_mem : d + 1 ∈ {n : ℕ | ∃ W : Finset (EuclideanSpace ℝ (Fin d)),
+  have hmem : d + 1 ∈ {n : ℕ | ∃ W : Finset (EuclideanSpace ℝ (Fin d)),
       W.card = n ∧ SetShatters (halfspaceClass d) ↑W} :=
     ⟨halfspaceWitness d, halfspaceWitness_card d, halfspaceClass_shatters d⟩
-  have hbdd : BddAbove {n : ℕ | ∃ W : Finset (EuclideanSpace ℝ (Fin d)),
-      W.card = n ∧ SetShatters (halfspaceClass d) ↑W} :=
-    halfspaceClass_hasFiniteVCDim d
-  have hne : {n : ℕ | ∃ W : Finset (EuclideanSpace ℝ (Fin d)),
-      W.card = n ∧ SetShatters (halfspaceClass d) ↑W}.Nonempty :=
-    ⟨d + 1, hlower_mem⟩
-  have hle : ∀ n ∈ {n : ℕ | ∃ W : Finset (EuclideanSpace ℝ (Fin d)),
-      W.card = n ∧ SetShatters (halfspaceClass d) ↑W}, n ≤ d + 1 := by
-    intro n hn
-    obtain ⟨W, hWc, hW⟩ := hn
-    rw [← hWc]
-    exact halfspaceClass_card_le_of_shatters d hW
-  exact le_antisymm (csSup_le hne hle) (le_csSup hbdd hlower_mem)
+  refine le_antisymm (csSup_le ⟨_, hmem⟩ ?_) (le_csSup (halfspaceClass_hasFiniteVCDim d) hmem)
+  rintro _ ⟨W, rfl, hW⟩
+  exact halfspaceClass_card_le_of_shatters d hW
 
 end Cslib.MachineLearning.PACLearning
