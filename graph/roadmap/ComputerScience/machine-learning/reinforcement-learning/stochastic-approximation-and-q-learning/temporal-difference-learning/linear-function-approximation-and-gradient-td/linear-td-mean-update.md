@@ -41,14 +41,14 @@ and a bound on the quadratic form of the linear part of the mean.
 
 ## Depends on
 
-- [Trace and transition observations](markov-trace-moments.md)
+- [Trace and transition observations](forgetting-the-past-in-a-finite-markov-trace-observation.md)
 - [The λ-return operator](lambda-return-resolvent.md)
 - [Weighted projection onto the feature space](projected-lambda-return-contraction.md)
 
 ## Proof depends on
 
 - [Full support of the stationary distribution](../../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/stationary-pos.md)
-- [Limiting trace mean](markov-trace-moments.md)
+- [Limiting trace mean](forgetting-the-past-in-a-finite-markov-trace-observation.md)
 - [Resolvent identity for the λ-return](lambda-return-resolvent.md)
 - [Projection formula and contraction of the λ-return](projected-lambda-return-contraction.md)
 

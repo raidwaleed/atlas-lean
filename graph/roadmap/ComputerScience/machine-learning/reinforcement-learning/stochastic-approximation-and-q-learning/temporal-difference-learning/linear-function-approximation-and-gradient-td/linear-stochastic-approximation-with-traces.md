@@ -4,7 +4,7 @@ Let $(i_t)_{t\ge0}$ be a Markov chain on a finite nonempty set $S$ with arbitrar
 initial law, irreducible aperiodic transition matrix $P$ and stationary distribution
 $\pi$. Take $d\ge0$, a trace decay $0\le q<1$, and functions
 $f:S\to\mathbb R^d$, $h:S\times S\to\mathbb R^d$ and $c:S\times S\to\mathbb R$.
-Use the [trace](markov-trace-moments.md) $z_t=\sum_{k=0}^t q^k f(i_{t-k})$.
+Use the [trace](forgetting-the-past-in-a-finite-markov-trace-observation.md) $z_t=\sum_{k=0}^t q^k f(i_{t-k})$.
 Let $F$ have rows $f(i)^\top$, and let $U$ have rows
 $\sum_j P_{ij}[h(i,j)^\top, c(i,j)]$. With $I$ the identity on $\mathbb R^S$, split
 the limiting mean into its first $d$ columns and its last column:
@@ -36,13 +36,13 @@ starting norm of the block to be arbitrarily large.
 ## Depends on
 
 - [Finite-state Markov chain](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
-- [Trace and limiting mean matrix](markov-trace-moments.md)
+- [Trace and limiting mean matrix](forgetting-the-past-in-a-finite-markov-trace-observation.md)
 
 ## Proof depends on
 
-- [Weighted second-moment bound for trace products](markov-trace-moments.md)
+- [Weighted second-moment bound for trace products](a-square-sum-estimate-for-weighted-trace-fluctuations.md)
 - [A nonnegative function with finite integral is finite almost everywhere](../../../../../../Probability/concentration-inequalities/markov-s-inequality/ae-lt-top.md)
 
 ## Sources
 
-- Derived here for the trace convention of [Markov trace moments](markov-trace-moments.md).
+- Derived here for the trace convention of the [finite Markov trace observation](forgetting-the-past-in-a-finite-markov-trace-observation.md).
