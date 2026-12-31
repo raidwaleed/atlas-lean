@@ -12,6 +12,7 @@ The Radau IIA methods, which use the right end of the step as a node, have order
 ## Collocation
 
 - [Collocation method with given nodes](collocation-method.md)
+- [When condition B determines the output weights](when-condition-b-determines-the-output-weights.md)
 - [The conditions B(s) and C(s) determine a method with distinct nodes](collocation-methods-and-the-simplifying-conditions.md)
 - [Polynomial collocation at distinct Runge–Kutta nodes](polynomial-collocation-at-distinct-runge-kutta-nodes.md)
 - [Collocation polynomial reconstruction and stage correspondence](collocation-polynomial-reconstruction-and-stage-correspondence.md)
