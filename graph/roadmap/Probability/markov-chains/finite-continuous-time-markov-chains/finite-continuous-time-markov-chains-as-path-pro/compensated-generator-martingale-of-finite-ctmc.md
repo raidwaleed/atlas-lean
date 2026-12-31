@@ -6,7 +6,7 @@ $$M_t=f(X_t)-f(X_0)-\int_0^t (Qf)(X_u)\,du$$
 
 is an integrable real martingale for the natural filtration $\mathcal F_t=\sigma(X_u:0\le u\le t)$: it is adapted and $\mathbb E_\mu[M_t\mid\mathcal F_s]=M_s$ almost surely for every pair of real times $0\le s\le t$. This is the martingale identity for $Q$ with every real function on the finite state set as a test function.
 
-Both $f$ and $Qf$ are bounded. The path is jointly measurable. To see that the integral up to time $t$ is measurable for $\mathcal F_t$, approximate each $u\in[0,t]$ by the first point at or after $u$ of a uniform grid of $[0,t]$. Every grid coordinate is $\mathcal F_t$-measurable, and the right-continuity of the path gives the limit, with the fixed state used at and after any explosion. Thus $M_t$ is integrable and adapted. For $0\le s\le t$, the [conditional transition formula](conditional-expectation-of-finite-ctmc-state-function.md) applies both to $f$ and to $Qf$. Testing against every event in $\mathcal F_s$ and using Fubini for the bounded integrand gives
+Both $f$ and $Qf$ are bounded. The path is jointly measurable. To see that the integral up to time $t$ is measurable for $\mathcal F_t$, approximate each $u\in[0,t]$ by the first point at or after $u$ of a uniform grid of $[0,t]$. Every grid coordinate is $\mathcal F_t$-measurable, and the right-continuity of the path gives the limit, with the fixed state used at and after any explosion. Thus $M_t$ is integrable and adapted. For $0\le s\le t$, the [conditional transition formula](../cond-exp-ctmc-path-measure.md) applies both to $f$ and to $Qf$. Testing against every event in $\mathcal F_s$ and using Fubini for the bounded integrand gives
 
 $$\mathbb E_\mu\left[\int_s^t(Qf)(X_u)\,du\;\middle|\;\mathcal F_s\right]=\int_s^t (P_{u-s}Qf)(X_s)\,du.$$
 
@@ -23,7 +23,7 @@ In particular, if $Qf=0$, then $f(X_t)$ is a martingale. For a birth–death cha
 
 ## Proof depends on
 
-- [Conditional expectation of a finite-chain state function](conditional-expectation-of-finite-ctmc-state-function.md)
+- [Conditional expectation from the whole past of a finite continuous-time chain](../cond-exp-ctmc-path-measure.md)
 - [Joint measurability of the path](measurable-ctmc-path-uncurry.md) and [non-explosion](ae-tendsto-ctmc-jump-time.md)
 - [Kolmogorov backward equation](../the-transition-semigroup-of-a-finite-continuous/has-deriv-at-ctmc-transition-backward.md) and [commutation with the transition matrix](../the-transition-semigroup-of-a-finite-continuous/commute-ctmc-transition.md)
 - [Fubini's theorem](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)

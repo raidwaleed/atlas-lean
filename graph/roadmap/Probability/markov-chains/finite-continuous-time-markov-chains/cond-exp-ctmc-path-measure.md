@@ -11,3 +11,5 @@ $E[f(X_t)\mid\mathcal F_s]=(P_{t-s}f)(X_s)$ almost surely.
 
 - T. J. Sargent and J. Stachurski, *Continuous Time Markov Chains*, [Chapter 3, equation (3.8)](https://continuous-time-mcs.quantecon.org/markov_prop.html#equation-markovprop), for the conditional probability of each state given the entire history. The state-function form here is for an arbitrary real function rather than a single state.
 - R. Durrett, *Essentials of Stochastic Processes*, second-edition manuscript, [§4.1, p. 119, and §4.2, (4.7)–(4.8), pp. 124–125](https://services.math.duke.edu/~rtd/EOSP/EOSP2E.pdf#page=123), for the finite-history Markov property and the transition matrix exponential.
+- J. R. Norris, *Markov Chains*, Cambridge University Press, 1997, §2.8 (the finite-dimensional Markov-chain law and the Markov property).
+- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley, 1986, Chapter 4, §1, Proposition 1.7, equation (1.31).
