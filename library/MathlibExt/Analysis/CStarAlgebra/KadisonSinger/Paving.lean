@@ -57,441 +57,23 @@ public def FiniteMSSBound : Prop :=
         ‖∑ i, Matrix.vecMulVec (v i (ω i)) (star (v i (ω i)))‖ ≤
           (1 + Real.sqrt η) ^ 2
 
-private noncomputable def ksLiftVector {r d : ℕ} (a : Fin r) (u : Fin d → ℂ) :
-    Fin r × Fin d → ℂ :=
-  fun x ↦ if x.1 = a then (Real.sqrt r : ℂ) * u x.2 else 0
-
-private def ksMatrixEntryLM {m n : Type} (x : m) (y : n) : Matrix m n ℂ →ₗ[ℂ] ℂ :=
-  (LinearMap.proj y : (n → ℂ) →ₗ[ℂ] ℂ).comp
-    (LinearMap.proj x : Matrix m n ℂ →ₗ[ℂ] (n → ℂ))
-
-private lemma ksSum_lift_outer {r d : ℕ} (hr : 0 < r) (u : Fin d → ℂ)
-    (x y : Fin r × Fin d) :
-    ∑ a : Fin r, (((r : ℝ)⁻¹ : ℂ) *
-      (ksLiftVector a u x * star (ksLiftVector a u y))) =
-      if x.1 = y.1 then u x.2 * star (u y.2) else 0 := by
-  have hcoef : ((r : ℂ)⁻¹ * (Real.sqrt r : ℂ) * (Real.sqrt r : ℂ)) = 1 := by
-    calc
-      (r : ℂ)⁻¹ * (Real.sqrt r : ℂ) * (Real.sqrt r : ℂ) =
-          (r : ℂ)⁻¹ * ((Real.sqrt r * Real.sqrt r : ℝ) : ℂ) := by
-        push_cast
-        ring
-      _ = (r : ℂ)⁻¹ * (r : ℂ) := by
-        rw [Real.mul_self_sqrt (Nat.cast_nonneg r)]
-        norm_num
-      _ = 1 := by simp [hr.ne']
-  by_cases hxy : x.1 = y.1
-  · simp only [ksLiftVector]
-    rw [show y.1 = x.1 from hxy.symm]
-    have hsum :
-        (∑ a : Fin r, (((r : ℝ)⁻¹ : ℂ) *
-          ((if x.1 = a then (Real.sqrt r : ℂ) * u x.2 else 0) *
-            star (if x.1 = a then (Real.sqrt r : ℂ) * u y.2 else 0)))) =
-          (((r : ℝ)⁻¹ : ℂ) *
-            (((Real.sqrt r : ℂ) * u x.2) * star ((Real.sqrt r : ℂ) * u y.2))) := by
-      let f : Fin r → ℂ := fun a ↦ (((r : ℝ)⁻¹ : ℂ) *
-        ((if x.1 = a then (Real.sqrt r : ℂ) * u x.2 else 0) *
-          star (if x.1 = a then (Real.sqrt r : ℂ) * u y.2 else 0)))
-      change (∑ a, f a) = _
-      calc
-        (∑ a, f a) = f x.1 := by
-          apply Finset.sum_eq_single_of_mem x.1 (Finset.mem_univ _)
-          intro a ha hax
-          have hxa : x.1 ≠ a := Ne.symm hax
-          simp [f, hxa]
-        _ = _ := by simp [f]
-    rw [hsum]
-    simp only [map_mul, RCLike.star_def, Complex.conj_ofReal]
-    calc
-      (↑r)⁻¹ * ((↑√↑r * u x.2) * (↑√↑r * (starRingEnd ℂ) (u y.2))) =
-          (((↑r)⁻¹ * ↑√↑r * ↑√↑r) * (u x.2 * (starRingEnd ℂ) (u y.2))) := by
-        ring
-      _ = u x.2 * (starRingEnd ℂ) (u y.2) := by rw [hcoef, one_mul]
-  · simp only [hxy, ↓reduceIte, ksLiftVector]
-    apply Finset.sum_eq_zero
-    intro a ha
-    by_cases hxa : x.1 = a
-    · have hya : y.1 ≠ a := fun h ↦ hxy (hxa.trans h.symm)
-      simp [hxa, hya]
-    · simp [hxa]
-
-private lemma ksLift_covariance_sum {m d r : ℕ} (hr : 0 < r)
-    (u : Fin m → Fin d → ℂ)
-    (hframe : ∑ i, Matrix.vecMulVec (u i) (star (u i)) = 1) :
-    ((∑ i, ∑ a : Fin r, (((r : ℝ)⁻¹ : ℂ) •
-      Matrix.vecMulVec (ksLiftVector a (u i)) (star (ksLiftVector a (u i))))) :
-        Matrix (Fin r × Fin d) (Fin r × Fin d) ℂ) = 1 := by
-  apply funext
-  intro x
-  apply funext
-  intro y
-  change ksMatrixEntryLM x y
-      (∑ i, ∑ a : Fin r, (((r : ℝ)⁻¹ : ℂ) •
-        Matrix.vecMulVec (ksLiftVector a (u i)) (star (ksLiftVector a (u i))))) =
-    ksMatrixEntryLM x y (1 : Matrix (Fin r × Fin d) (Fin r × Fin d) ℂ)
-  simp only [map_sum, map_smul]
-  change (∑ i, ∑ a : Fin r, (((r : ℝ)⁻¹ : ℂ) *
-    (ksLiftVector a (u i) x * star (ksLiftVector a (u i) y)))) =
-      (1 : Matrix (Fin r × Fin d) (Fin r × Fin d) ℂ) x y
-  rw [Matrix.one_apply]
-  simp_rw [ksSum_lift_outer hr]
-  have hf := congrArg (ksMatrixEntryLM x.2 y.2) hframe
-  simp only [map_sum] at hf
-  change (∑ i, u i x.2 * star (u i y.2)) =
-    (1 : Matrix (Fin d) (Fin d) ℂ) x.2 y.2 at hf
-  rw [Matrix.one_apply] at hf
-  by_cases hxy : x.1 = y.1
-  · simp only [hxy, ↓reduceIte]
-    simpa [Prod.ext_iff, hxy] using hf
-  · simp [Prod.ext_iff, hxy]
-
-private lemma ksLift_norm_sq {r d : ℕ} (a : Fin r) (u : Fin d → ℂ) :
-    ∑ x : Fin r × Fin d, ‖ksLiftVector a u x‖ ^ 2 =
-      r * ∑ k, ‖u k‖ ^ 2 := by
-  rw [Fintype.sum_prod_type]
-  let f : Fin r → ℝ := fun b ↦ ∑ k, ‖ksLiftVector a u (b, k)‖ ^ 2
-  change (∑ b, f b) = _
-  calc
-    (∑ b, f b) = f a := by
-      apply Finset.sum_eq_single_of_mem a (Finset.mem_univ _)
-      intro b hb hba
-      simp [f, ksLiftVector, hba]
-    _ = r * ∑ k, ‖u k‖ ^ 2 := by
-      simp only [f, ksLiftVector, ite_true, norm_mul, Complex.norm_real]
-      rw [Real.norm_eq_abs]
-      rw [abs_of_nonneg (Real.sqrt_nonneg _)]
-      simp_rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg r)]
-      rw [Finset.mul_sum]
-
-private noncomputable def ksPavingProj {n r : ℕ} (c : Fin n → Fin r) (j : Fin r) :
-    Matrix (Fin n) (Fin n) ℂ :=
-  Matrix.diagonal (fun i ↦ if c i = j then 1 else 0)
-
-private lemma ksFiltered_columns {n r : ℕ} (S : Matrix (Fin n) (Fin n) ℂ)
-    (c : Fin n → Fin r) (j : Fin r) :
-    ((∑ i ∈ Finset.univ.filter (fun i ↦ c i = j),
-      Matrix.vecMulVec (fun k ↦ S k i) (star (fun k ↦ S k i))) :
-        Matrix (Fin n) (Fin n) ℂ) =
-      S * ksPavingProj c j * Matrix.conjTranspose S := by
-  apply funext
-  intro a
-  apply funext
-  intro b
-  change ksMatrixEntryLM a b
-      (∑ i ∈ Finset.univ.filter (fun i ↦ c i = j),
-        Matrix.vecMulVec (fun k ↦ S k i) (star (fun k ↦ S k i))) =
-    ksMatrixEntryLM a b (S * ksPavingProj c j * Matrix.conjTranspose S)
-  simp only [map_sum, ksMatrixEntryLM]
-  change (∑ i ∈ Finset.univ.filter (fun i ↦ c i = j), S a i * star (S b i)) =
-    (S * ksPavingProj c j * Matrix.conjTranspose S) a b
-  have hinner (i : Fin n) :
-      (S * ksPavingProj c j) a i = S a i * (if c i = j then 1 else 0) := by
-    simp [ksPavingProj]
-  rw [Matrix.mul_apply]
-  simp_rw [hinner]
-  rw [Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro i hi
-  by_cases hc : c i = j <;> simp [hc]
-
-private lemma ksAll_columns {n : ℕ} (S : Matrix (Fin n) (Fin n) ℂ) :
-    ((∑ i, Matrix.vecMulVec (fun k ↦ S k i) (star (fun k ↦ S k i))) :
-      Matrix (Fin n) (Fin n) ℂ) = S * Matrix.conjTranspose S := by
-  apply funext
-  intro a
-  apply funext
-  intro b
-  change ksMatrixEntryLM a b
-      (∑ i, Matrix.vecMulVec (fun k ↦ S k i) (star (fun k ↦ S k i))) =
-    ksMatrixEntryLM a b (S * Matrix.conjTranspose S)
-  simp only [map_sum, ksMatrixEntryLM]
-  change (∑ i, S a i * star (S b i)) = (S * Matrix.conjTranspose S) a b
-  rw [Matrix.mul_apply]
-  simp
-
-private lemma ksColumn_norm_sq {n : ℕ} (S B : Matrix (Fin n) (Fin n) ℂ)
-    (hSB : Matrix.conjTranspose S * S = B) (i : Fin n) :
-    ((∑ k, ‖S k i‖ ^ 2 : ℝ) : ℂ) = B i i := by
-  have hi := congrFun (congrFun hSB i) i
-  simpa [Matrix.mul_apply, RCLike.star_def, RCLike.conj_mul] using hi
-
-private lemma ksPavingProj_star {n r : ℕ} (c : Fin n → Fin r) (j : Fin r) :
-    Matrix.conjTranspose (ksPavingProj c j) = ksPavingProj c j := by
-  ext a b
-  by_cases hab : a = b
-  · subst b
-    simp [ksPavingProj, Matrix.conjTranspose_apply]
-  · simp [ksPavingProj, Matrix.conjTranspose_apply, hab, Ne.symm hab]
-
-private lemma ksPavingProj_sq {n r : ℕ} (c : Fin n → Fin r) (j : Fin r) :
-    ksPavingProj c j * ksPavingProj c j = ksPavingProj c j := by
-  rw [show ksPavingProj c j = Matrix.diagonal (fun i ↦ if c i = j then 1 else 0) by rfl]
-  rw [Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext i
-  by_cases hc : c i = j <;> simp [hc]
-
-private lemma ksPavingProj_mul_of_refines {n r s : ℕ}
-    (c : Fin n → Fin r) (j : Fin r) (d : Fin n → Fin s) (k : Fin s)
-    (h : ∀ i, c i = j → d i = k) :
-    ksPavingProj c j * ksPavingProj d k = ksPavingProj c j := by
-  simp only [ksPavingProj, Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext i
-  by_cases hc : c i = j
-  · simp [hc, h i hc]
-  · simp [hc]
-
-private lemma ksPavingProj_mul_of_refines' {n r s : ℕ}
-    (c : Fin n → Fin r) (j : Fin r) (d : Fin n → Fin s) (k : Fin s)
-    (h : ∀ i, c i = j → d i = k) :
-    ksPavingProj d k * ksPavingProj c j = ksPavingProj c j := by
-  simp only [ksPavingProj, Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext i
-  by_cases hc : c i = j
-  · simp [hc, h i hc]
-  · simp [hc]
-
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
-private noncomputable def ksBlockEmbedding {r d : ℕ}
-    (j : Fin r) : Matrix (Fin r × Fin d) (Fin d) ℂ :=
-  fun x a => if x = (j, a) then 1 else 0
+/-- The vector in `r` copies of `ℂ ^ d` equal to `√r u` in the copy `a` and to `0` in the others. -/
+private noncomputable def ksLift {r d : ℕ} (a : Fin r) (u : Fin d → ℂ) : Fin d × Fin r → ℂ :=
+  fun x ↦ if x.2 = a then (Real.sqrt r : ℂ) * u x.1 else 0
 
-private def ksBlock {r d : ℕ}
-    (M : Matrix (Fin r × Fin d) (Fin r × Fin d) ℂ) (j : Fin r) :
-    Matrix (Fin d) (Fin d) ℂ :=
-  fun a b => M (j, a) (j, b)
-
-private noncomputable def ksMatrixCLM {m n : Type} [Fintype m] [Fintype n] [DecidableEq n]
-    (A : Matrix m n ℂ) : EuclideanSpace ℂ n →L[ℂ] EuclideanSpace ℂ m :=
-  (Matrix.toEuclideanLin (m := m) (n := n) (𝕜 := ℂ)).trans LinearMap.toContinuousLinearMap A
-
-private noncomputable def ksOperatorNorm {m n : Type} [Fintype m] [Fintype n] [DecidableEq n]
-    (A : Matrix m n ℂ) : ℝ :=
-  ‖ksMatrixCLM A‖
-
-private lemma ksOperatorNorm_mul {l m n : Type} [Fintype l] [Fintype m] [Fintype n]
-    [DecidableEq l] [DecidableEq n]
-    (A : Matrix m n ℂ) (B : Matrix n l ℂ) :
-    ksOperatorNorm (A * B) ≤ ksOperatorNorm A * ksOperatorNorm B := by
-  unfold ksOperatorNorm ksMatrixCLM
-  have h := ((Matrix.toEuclideanLin (n := n) (m := m) (𝕜 := ℂ)).trans
-    LinearMap.toContinuousLinearMap A).opNorm_comp_le
-      ((Matrix.toEuclideanLin (n := l) (m := n) (𝕜 := ℂ)).trans
-        LinearMap.toContinuousLinearMap B)
-  convert! h
-  ext1 x
-  exact congr(WithLp.toLp 2 ($(Matrix.toLin'_mul A B) x))
-
-private lemma ksOperatorNorm_conjTranspose {m n : Type} [Fintype m] [Fintype n]
-    [DecidableEq m] [DecidableEq n] (A : Matrix m n ℂ) :
-    ksOperatorNorm (Matrix.conjTranspose A) = ksOperatorNorm A := by
-  unfold ksOperatorNorm ksMatrixCLM
-  rw [Matrix.toEuclideanLin_eq_toLin_orthonormal, LinearEquiv.trans_apply,
-    Matrix.toLin_conjTranspose, LinearMap.adjoint_toContinuousLinearMap]
-  exact ContinuousLinearMap.adjoint.norm_map _
-
-private lemma ksBlockEmbedding_star_mul_self {r d : ℕ} (j : Fin r) :
-    Matrix.conjTranspose
-        (ksBlockEmbedding j : Matrix (Fin r × Fin d) (Fin d) ℂ) * ksBlockEmbedding j =
-      (1 : Matrix (Fin d) (Fin d) ℂ) := by
-  ext a b
-  simp [ksBlockEmbedding, Matrix.mul_apply, Matrix.one_apply, eq_comm]
-
-private lemma ksBlockEmbedding_norm_le {r d : ℕ} [Nonempty (Fin d)] (j : Fin r) :
-    ‖(ksBlockEmbedding j : Matrix (Fin r × Fin d) (Fin d) ℂ)‖ ≤ 1 := by
-  have hsq : ‖(ksBlockEmbedding j : Matrix (Fin r × Fin d) (Fin d) ℂ)‖ *
-      ‖(ksBlockEmbedding j : Matrix (Fin r × Fin d) (Fin d) ℂ)‖ = 1 := by
-    rw [← Matrix.l2_opNorm_conjTranspose_mul_self, ksBlockEmbedding_star_mul_self, norm_one]
-  nlinarith [norm_nonneg (ksBlockEmbedding j : Matrix (Fin r × Fin d) (Fin d) ℂ)]
-
-private lemma ksBlockCompression_eq {r d : ℕ}
-    (M : Matrix (Fin r × Fin d) (Fin r × Fin d) ℂ) (j : Fin r) :
-    Matrix.conjTranspose (ksBlockEmbedding j) * M * ksBlockEmbedding j =
-      ksBlock M j := by
-  ext a b
-  change (∑ x : Fin r × Fin d, (∑ y : Fin r × Fin d,
-    star (ksBlockEmbedding j y a) * M y x) * ksBlockEmbedding j x b) = _
-  simp [ksBlockEmbedding, ksBlock]
-
-private lemma ksBlock_norm_le {r d : ℕ} [Nonempty (Fin d)]
-    (M : Matrix (Fin r × Fin d) (Fin r × Fin d) ℂ) (j : Fin r) :
-    ksOperatorNorm (ksBlock M j) ≤ ksOperatorNorm M := by
-  rw [← ksBlockCompression_eq M j]
-  rw [Matrix.mul_assoc]
-  have hE : ksOperatorNorm
-      (ksBlockEmbedding j : Matrix (Fin r × Fin d) (Fin d) ℂ) ≤ 1 := by
-    unfold ksOperatorNorm ksMatrixCLM
-    rw [← Matrix.l2_opNorm_def]
-    exact ksBlockEmbedding_norm_le j
-  have hM_nonneg : 0 ≤ ksOperatorNorm M := by
-    exact norm_nonneg _
-  have hE_nonneg : 0 ≤ ksOperatorNorm
-      (ksBlockEmbedding j : Matrix (Fin r × Fin d) (Fin d) ℂ) := by
-    exact norm_nonneg _
-  calc
-    ksOperatorNorm (Matrix.conjTranspose (ksBlockEmbedding j) *
-        (M * ksBlockEmbedding j)) ≤
-        ksOperatorNorm (Matrix.conjTranspose (ksBlockEmbedding j)) *
-          ksOperatorNorm (M * ksBlockEmbedding j) := by
-      exact ksOperatorNorm_mul (Matrix.conjTranspose (ksBlockEmbedding j))
-        (M * ksBlockEmbedding j)
-    _ ≤ ksOperatorNorm (Matrix.conjTranspose (ksBlockEmbedding j)) *
-        (ksOperatorNorm M * ksOperatorNorm (ksBlockEmbedding j)) :=
-      mul_le_mul_of_nonneg_left
-        (ksOperatorNorm_mul M (ksBlockEmbedding j))
-        (by exact norm_nonneg (ksMatrixCLM (Matrix.conjTranspose (ksBlockEmbedding j))))
-    _ = ksOperatorNorm (ksBlockEmbedding j) *
-        (ksOperatorNorm M * ksOperatorNorm (ksBlockEmbedding j)) := by
-      rw [show ksOperatorNorm (Matrix.conjTranspose (ksBlockEmbedding j)) =
-          ksOperatorNorm (ksBlockEmbedding j) by
-        exact ksOperatorNorm_conjTranspose (ksBlockEmbedding j)]
-    _ = (ksOperatorNorm (ksBlockEmbedding j) * ksOperatorNorm M) *
-        ksOperatorNorm (ksBlockEmbedding j) := by ring
-    _ ≤ ksOperatorNorm M * ksOperatorNorm (ksBlockEmbedding j) :=
-      mul_le_mul_of_nonneg_right
-        (by simpa using mul_le_mul_of_nonneg_right hE hM_nonneg)
-        hE_nonneg
-    _ ≤ ksOperatorNorm M * 1 :=
-      mul_le_mul_of_nonneg_left hE hM_nonneg
-    _ = ksOperatorNorm M := mul_one _
-
-private lemma ksPavingProj_norm_le {n r : ℕ} (c : Fin n → Fin r) (j : Fin r) :
-    ‖ksPavingProj c j‖ ≤ 1 := by
-  have hsq : ‖ksPavingProj c j‖ * ‖ksPavingProj c j‖ = ‖ksPavingProj c j‖ := by
-    rw [← Matrix.l2_opNorm_conjTranspose_mul_self, ksPavingProj_star, ksPavingProj_sq]
-  nlinarith [norm_nonneg (ksPavingProj c j)]
-
-private lemma ksRefine_order_bound {n r s : ℕ}
-    (B : Matrix (Fin n) (Fin n) ℂ) (a : ℝ)
-    (c : Fin n → Fin r) (j : Fin r) (d : Fin n → Fin s) (k : Fin s)
-    (h : ∀ i, c i = j → d i = k)
-    (hbound : ksPavingProj d k * B * ksPavingProj d k ≤ a • ksPavingProj d k) :
-    ksPavingProj c j * B * ksPavingProj c j ≤ a • ksPavingProj c j := by
-  let Q := ksPavingProj c j
-  let P := ksPavingProj d k
-  have hQP : Q * P = Q := ksPavingProj_mul_of_refines c j d k h
-  have hPQ : P * Q = Q := ksPavingProj_mul_of_refines' c j d k h
-  have hQself : IsSelfAdjoint Q :=
-    (show Q.IsHermitian from ksPavingProj_star c j).isSelfAdjoint
-  have hc := hQself.conjugate_le_conjugate hbound
-  calc
-    Q * B * Q = Q * (P * B * P) * Q := by
-      rw [show Q * (P * B * P) * Q = (Q * P) * B * (P * Q) by noncomm_ring]
-      rw [hQP, hPQ]
-    _ ≤ Q * (a • P) * Q := hc
-    _ = a • Q := by
-      rw [show Q * (a • P) * Q = a • (Q * P * Q) by
-        simp only [mul_smul_comm, smul_mul_assoc]]
-      rw [hQP, ksPavingProj_sq]
-
-private lemma ksCompression_le_smul_projection {n r : ℕ}
-    (B : Matrix (Fin n) (Fin n) ℂ) (hB0 : 0 ≤ B)
-    (c : Fin n → Fin r) (j : Fin r) (a : ℝ)
-    (hnorm : ‖ksPavingProj c j * B * ksPavingProj c j‖ ≤ a) :
-    ksPavingProj c j * B * ksPavingProj c j ≤ a • ksPavingProj c j := by
-  let Q := ksPavingProj c j
-  let X := Q * B * Q
-  have hQstar : Matrix.conjTranspose Q = Q := ksPavingProj_star c j
-  have hQsq : Q * Q = Q := ksPavingProj_sq c j
-  have hQself : IsSelfAdjoint Q :=
-    (show Q.IsHermitian from hQstar).isSelfAdjoint
-  have hX0 : 0 ≤ X := by
-    have hx := star_left_conjugate_nonneg hB0 Q
-    simpa only [X, Matrix.star_eq_conjTranspose, hQstar] using hx
-  have hXleNorm : X ≤ (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) ‖X‖ :=
-    IsSelfAdjoint.le_algebraMap_norm_self X (IsSelfAdjoint.of_nonneg hX0)
-  have hmap : (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) ‖X‖ ≤
-      (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) a :=
-    algebraMap_mono _ hnorm
-  have hc := hQself.conjugate_le_conjugate (hXleNorm.trans hmap)
-  change X ≤ a • Q
-  calc
-    X = Q * X * Q := by
-      symm
-      calc
-        Q * X * Q = (Q * Q) * B * (Q * Q) := by
-          simp only [X]
-          noncomm_ring
-        _ = X := by rw [hQsq]
-    _ ≤ Q * (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) a * Q := hc
-    _ = a • Q := by simp [Algebra.algebraMap_eq_smul_one, hQsq]
-
-private lemma ksMSS_outcome_for_frame
-    (hMSS : FiniteMSSBound.{0}) {m d r : ℕ} (hr : 0 < r)
-    (u : Fin m → Fin d → ℂ) (δ : ℝ) (hδ : 0 ≤ δ)
-    (hframe : ∑ i, Matrix.vecMulVec (u i) (star (u i)) = 1)
-    (hu : ∀ i, ∑ k, ‖u i k‖ ^ 2 ≤ δ) :
-    ∃ c : Fin m → Fin r,
-      ‖∑ i, Matrix.vecMulVec (ksLiftVector (c i) (u i))
-        (star (ksLiftVector (c i) (u i)))‖ ≤
-          (1 + Real.sqrt (r * δ)) ^ 2 := by
-  apply hMSS m (Fin r × Fin d) (fun _ ↦ r) (fun _ ↦ hr)
-    (fun _ _ ↦ (r : ℝ)⁻¹) (fun i a ↦ ksLiftVector a (u i)) (r * δ)
-  · positivity
-  · intro i a
-    positivity
-  · intro i
-    simp [hr.ne']
-  · simpa only [Complex.ofReal_inv, Complex.ofReal_natCast] using
-      ksLift_covariance_sum hr u hframe
-  · intro i
-    calc
-      ∑ a : Fin r, (r : ℝ)⁻¹ * ∑ x, ‖ksLiftVector a (u i) x‖ ^ 2 =
-          r * ∑ k, ‖u i k‖ ^ 2 := by
-        simp_rw [ksLift_norm_sq]
-        simp [hr.ne']
-      _ ≤ r * δ := mul_le_mul_of_nonneg_left (hu i) (Nat.cast_nonneg r)
-
-private def ksColorGram {m d r : ℕ} (u : Fin m → Fin d → ℂ)
-    (c : Fin m → Fin r) (j : Fin r) : Matrix (Fin d) (Fin d) ℂ :=
-  ∑ i ∈ Finset.univ.filter (fun i ↦ c i = j), Matrix.vecMulVec (u i) (star (u i))
-
-private lemma ksBlock_outcome_eq {m d r : ℕ} (u : Fin m → Fin d → ℂ)
-    (c : Fin m → Fin r) (j : Fin r) :
-    ksBlock (∑ i, Matrix.vecMulVec (ksLiftVector (c i) (u i))
-      (star (ksLiftVector (c i) (u i)))) j = (r : ℂ) • ksColorGram u c j := by
-  apply funext
-  intro a
-  apply funext
-  intro b
-  change ksMatrixEntryLM (j, a) (j, b)
-      (∑ i, Matrix.vecMulVec (ksLiftVector (c i) (u i))
-        (star (ksLiftVector (c i) (u i)))) =
-    ksMatrixEntryLM a b ((r : ℂ) • ksColorGram u c j)
-  simp only [ksColorGram, map_sum, map_smul, ksMatrixEntryLM, smul_eq_mul]
-  change (∑ i, ksLiftVector (c i) (u i) (j, a) *
-      star (ksLiftVector (c i) (u i) (j, b))) =
-    (r : ℂ) * ∑ i ∈ Finset.univ.filter (fun i ↦ c i = j),
-      u i a * star (u i b)
-  rw [Finset.mul_sum]
-  rw [Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro i hi
-  by_cases hc : c i = j
-  · subst j
-    simp only [ksLiftVector, ite_true, map_mul, RCLike.star_def, Complex.conj_ofReal]
-    calc
-      ↑√↑r * u i a * (↑√↑r * (starRingEnd ℂ) (u i b)) =
-          ((↑√↑r * ↑√↑r) * (u i a * (starRingEnd ℂ) (u i b))) := by ring
-      _ = (r : ℂ) * (u i a * (starRingEnd ℂ) (u i b)) := by
-        norm_cast
-        rw [Real.mul_self_sqrt (Nat.cast_nonneg r)]
-        norm_num
-  · have hjc : j ≠ c i := Ne.symm hc
-    simp [ksLiftVector, hc, hjc]
-
-private lemma ksMSS_rescale {r : ℕ} (hr : 0 < r) {δ : ℝ} :
-    (1 + Real.sqrt (r * δ)) ^ 2 / r =
-      (1 / Real.sqrt r + Real.sqrt δ) ^ 2 := by
-  rw [Real.sqrt_mul (Nat.cast_nonneg r)]
-  have hspos : 0 < Real.sqrt (r : ℝ) := Real.sqrt_pos.2 (Nat.cast_pos.2 hr)
-  have hsne : Real.sqrt (r : ℝ) ≠ 0 := ne_of_gt hspos
-  have hs2 : Real.sqrt (r : ℝ) ^ 2 = r := Real.sq_sqrt (Nat.cast_nonneg r)
-  field_simp [hsne]
-  nlinarith
+private lemma ksLift_vecMulVec_apply {r d : ℕ} (a : Fin r) (u : Fin d → ℂ)
+    (x y : Fin d × Fin r) :
+    Matrix.vecMulVec (ksLift a u) (star (ksLift a u)) x y =
+      if x.2 = a ∧ y.2 = a then (r : ℂ) * (u x.1 * star (u y.1)) else 0 := by
+  have hr : (Real.sqrt r : ℂ) * Real.sqrt r = r := by
+    exact_mod_cast Real.mul_self_sqrt (Nat.cast_nonneg r)
+  by_cases hx : x.2 = a <;> by_cases hy : y.2 = a <;>
+    simp only [Matrix.vecMulVec_apply, ksLift, Pi.star_apply, hx, hy, ite_true, ite_false,
+      star_zero, mul_zero, zero_mul, and_true, and_false]
+  rw [star_mul', ← hr, RCLike.star_def, Complex.conj_ofReal]
+  ring
 
 private theorem ksExists_fin_frame_partition
     (hMSS : FiniteMSSBound.{0}) {m d r : ℕ} (hr : 0 < r)
@@ -502,45 +84,53 @@ private theorem ksExists_fin_frame_partition
       ‖((∑ i ∈ Finset.univ.filter (fun i ↦ c i = j),
         Matrix.vecMulVec (u i) (star (u i))) : Matrix (Fin d) (Fin d) ℂ)‖ ≤
           (1 / Real.sqrt r + Real.sqrt δ) ^ 2 := by
-  cases d with
-  | zero =>
-      let c : Fin m → Fin r := fun _ ↦ ⟨0, hr⟩
-      refine ⟨c, ?_⟩
-      intro j
-      have hzero :
-          ((∑ i ∈ Finset.univ.filter (fun i ↦ c i = j),
-            Matrix.vecMulVec (u i) (star (u i))) : Matrix (Fin 0) (Fin 0) ℂ) = 0 :=
-        Subsingleton.elim _ _
-      rw [hzero, norm_zero]
-      positivity
-  | succ d =>
-      obtain ⟨c, hc⟩ := ksMSS_outcome_for_frame hMSS hr u δ hδ hframe hu
-      refine ⟨c, ?_⟩
-      intro j
-      let M : Matrix (Fin r × Fin (d + 1)) (Fin r × Fin (d + 1)) ℂ :=
-        ∑ i, Matrix.vecMulVec (ksLiftVector (c i) (u i))
-          (star (ksLiftVector (c i) (u i)))
-      have hfull : ksOperatorNorm M ≤ (1 + Real.sqrt (r * δ)) ^ 2 := by
-        unfold ksOperatorNorm ksMatrixCLM
-        rw [← Matrix.l2_opNorm_def]
-        exact hc
-      have hblock : ksOperatorNorm (ksBlock M j) ≤
-          (1 + Real.sqrt (r * δ)) ^ 2 :=
-        (ksBlock_norm_le M j).trans hfull
-      have hblock_eq : ksBlock M j = (r : ℂ) • ksColorGram u c j := by
-        exact ksBlock_outcome_eq u c j
-      rw [hblock_eq] at hblock
-      have hscale : ksOperatorNorm ((r : ℂ) • ksColorGram u c j) =
-          r * ‖ksColorGram u c j‖ := by
-        unfold ksOperatorNorm ksMatrixCLM
-        rw [← Matrix.l2_opNorm_def, norm_smul]
-        simp
-      rw [hscale] at hblock
-      change ‖ksColorGram u c j‖ ≤ (1 / Real.sqrt r + Real.sqrt δ) ^ 2
-      calc
-        ‖ksColorGram u c j‖ ≤ (1 + Real.sqrt (r * δ)) ^ 2 / r :=
-          (le_div_iff₀ (Nat.cast_pos.2 hr)).2 (by simpa [mul_comm] using hblock)
-        _ = (1 / Real.sqrt r + Real.sqrt δ) ^ 2 := ksMSS_rescale hr
+  have hr' : (0 : ℝ) < r := Nat.cast_pos.2 hr
+  have hr0 : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hr.ne'
+  have hsum : ∑ i, ∑ a : Fin r, (((r : ℝ)⁻¹ : ℝ) : ℂ) •
+      Matrix.vecMulVec (ksLift a (u i)) (star (ksLift a (u i))) = 1 := by
+    ext x y
+    have hf := congrFun₂ hframe x.1 y.1
+    have hs (i) : ∑ a : Fin r, (((r : ℝ)⁻¹ : ℝ) : ℂ) *
+        Matrix.vecMulVec (ksLift a (u i)) (star (ksLift a (u i))) x y =
+          if x.2 = y.2 then u i x.1 * star (u i y.1) else 0 := by
+      rw [Finset.sum_eq_single_of_mem x.2 (Finset.mem_univ _) fun a _ ha ↦ by
+        simp [ksLift_vecMulVec_apply, ha.symm]]
+      simp [ksLift_vecMulVec_apply, hr0, eq_comm]
+    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, hs]
+    by_cases h : x.2 = y.2
+    · simpa [h, Matrix.sum_apply, Matrix.vecMulVec_apply, Matrix.one_apply, Prod.ext_iff] using hf
+    · simp [h, Prod.ext_iff]
+  have hnorm (i) : ∑ a : Fin r, (r : ℝ)⁻¹ * ∑ x, ‖ksLift a (u i) x‖ ^ 2 ≤ r * δ := by
+    have h (a : Fin r) : ∑ x, ‖ksLift a (u i) x‖ ^ 2 = r * ∑ k, ‖u i k‖ ^ 2 := by
+      simp [Fintype.sum_prod_type, ksLift, apply_ite, ite_pow, mul_pow, Finset.mul_sum]
+    simp only [h, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    rw [mul_inv_cancel_left₀ hr'.ne']
+    exact mul_le_mul_of_nonneg_left (hu i) hr'.le
+  obtain ⟨c, hc⟩ := hMSS m (Fin d × Fin r) (fun _ ↦ r) (fun _ ↦ hr) (fun _ _ ↦ (r : ℝ)⁻¹)
+    (fun i a ↦ ksLift a (u i)) (r * δ) (by positivity) (fun _ _ ↦ by positivity)
+    (fun _ ↦ by simp [hr.ne']) hsum hnorm
+  refine ⟨c, fun j ↦ ?_⟩
+  set M := ∑ i, Matrix.vecMulVec (ksLift (c i) (u i)) (star (ksLift (c i) (u i)))
+  have hM : 0 ≤ M := Finset.sum_nonneg fun i _ ↦
+    (Matrix.posSemidef_vecMulVec_self_star _).nonneg
+  -- Restrict the Loewner bound on `M` to the block of color `j`.
+  have hle := (Matrix.le_iff.1 ((CStarAlgebra.norm_le_iff_le_algebraMap M (by positivity) hM).1
+    hc)).submatrix (fun k ↦ (k, j))
+  have hblock : (1 + Real.sqrt (r * δ)) ^ 2 = r * (1 / Real.sqrt r + Real.sqrt δ) ^ 2 := by
+    nth_rw 2 [← Real.sq_sqrt hr'.le]
+    rw [Real.sqrt_mul hr'.le, ← mul_pow, mul_add, mul_one_div_cancel (Real.sqrt_pos.2 hr').ne']
+  rw [CStarAlgebra.norm_le_iff_le_algebraMap _ (by positivity) (Finset.sum_nonneg fun i _ ↦
+    (Matrix.posSemidef_vecMulVec_self_star _).nonneg), Matrix.le_iff]
+  convert hle.smul (show (0 : ℝ) ≤ (r : ℝ)⁻¹ by positivity) using 1
+  ext k l
+  simp only [M, hblock, Matrix.sub_apply, Matrix.smul_apply, Matrix.submatrix_apply,
+    Matrix.sum_apply, ksLift_vecMulVec_apply, Matrix.algebraMap_matrix_apply, Prod.mk.injEq,
+    and_true, and_self, eq_comm (a := j)]
+  simp only [Matrix.vecMulVec_apply, Pi.star_apply, Finset.sum_filter]
+  simp only [← Finset.mul_sum, ← mul_ite_zero, Complex.real_smul]
+  push_cast
+  split_ifs <;> field_simp
+  ring
 
 /-- **Partitioning a Parseval frame with the finite MSS bound.** Assume the finite-support
 Marcus–Spielman–Srivastava bound holds. Let $I$ be a finite index set, let $d$ and $r$ be natural
@@ -559,260 +149,134 @@ public theorem exists_frame_partition_of_finiteMSS
         Matrix.vecMulVec (u i) (star (u i))) : Matrix (Fin d) (Fin d) ℂ)‖ ≤
           (1 / Real.sqrt r + Real.sqrt δ) ^ 2 := by
   classical
-  let e : I ≃ Fin (Fintype.card I) := Fintype.equivFin I
-  let v : Fin (Fintype.card I) → Fin d → ℂ := fun i ↦ u (e.symm i)
-  have hv_frame : ∑ i, Matrix.vecMulVec (v i) (star (v i)) = 1 := by
-    exact (e.symm.sum_comp (fun i ↦ Matrix.vecMulVec (u i) (star (u i)))).trans hframe
-  have hv_norm : ∀ i, ∑ k, ‖v i k‖ ^ 2 ≤ δ := by
-    intro i
-    exact hu (e.symm i)
-  obtain ⟨c, hc⟩ := ksExists_fin_frame_partition hMSS hr v δ hδ hv_frame hv_norm
-  let c' : I → Fin r := fun i ↦ c (e i)
-  refine ⟨c', ?_⟩
-  intro j
-  have hsum :
-      ((∑ i ∈ Finset.univ.filter (fun i ↦ c' i = j),
-        Matrix.vecMulVec (u i) (star (u i))) : Matrix (Fin d) (Fin d) ℂ) =
-      ∑ i ∈ Finset.univ.filter (fun i ↦ c i = j),
-        Matrix.vecMulVec (v i) (star (v i)) := by
-    rw [Finset.sum_filter, Finset.sum_filter]
-    simpa [c', v] using e.sum_comp (fun i ↦
-      if c i = j then Matrix.vecMulVec (v i) (star (v i)) else 0)
-  rw [hsum]
-  exact hc j
+  let e := Fintype.equivFin I
+  obtain ⟨c, hc⟩ := ksExists_fin_frame_partition hMSS hr (fun i ↦ u (e.symm i)) δ hδ
+    ((e.symm.sum_comp fun i ↦ Matrix.vecMulVec (u i) (star (u i))).trans hframe)
+    fun i ↦ hu (e.symm i)
+  refine ⟨fun i ↦ c (e i), fun j ↦ (congrArg norm ?_).trans_le (hc j)⟩
+  rw [Finset.sum_filter, Finset.sum_filter]
+  simpa using e.sum_comp fun i ↦
+    if c i = j then Matrix.vecMulVec (u (e.symm i)) (star (u (e.symm i))) else 0
 
-private theorem ksPositive_half_paving
-    (hMSS : FiniteMSSBound.{0}) {n r : ℕ} (hr : 0 < r)
-    (B : Matrix (Fin n) (Fin n) ℂ) (hB0 : 0 ≤ B) (hB1 : B ≤ 1)
-    (hdiag : ∀ i, B i i = (((1 / 2 : ℝ) : ℂ))) :
-    ∃ c : Fin n → Fin r, ∀ j,
-      ‖ksPavingProj c j * B * ksPavingProj c j‖ ≤
-        (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2 := by
-  let S : Matrix (Fin n) (Fin n) ℂ := CFC.sqrt B
-  let T : Matrix (Fin n) (Fin n) ℂ := CFC.sqrt (1 - B)
-  let u : Fin n ⊕ Fin n → Fin n → ℂ :=
-    Sum.elim (fun i k ↦ S k i) (fun i k ↦ T k i)
-  have hSstar : Matrix.conjTranspose S = S :=
-    (IsSelfAdjoint.of_nonneg (CFC.sqrt_nonneg B)).isHermitian.eq
-  have hTstar : Matrix.conjTranspose T = T :=
-    (IsSelfAdjoint.of_nonneg (CFC.sqrt_nonneg (1 - B))).isHermitian.eq
-  have hSS : S * S = B := CFC.sqrt_mul_sqrt_self B hB0
-  have hTT : T * T = 1 - B :=
-    CFC.sqrt_mul_sqrt_self (1 - B) (sub_nonneg.mpr hB1)
-  have hframe : ∑ i, Matrix.vecMulVec (u i) (star (u i)) = 1 := by
-    rw [Fintype.sum_sum_type]
-    change (∑ i, Matrix.vecMulVec (fun k ↦ S k i) (star (fun k ↦ S k i))) +
-      ∑ i, Matrix.vecMulVec (fun k ↦ T k i) (star (fun k ↦ T k i)) = 1
-    rw [ksAll_columns, ksAll_columns, hSstar, hTstar, hSS, hTT]
-    noncomm_ring
-  have hu : ∀ i, ∑ k, ‖u i k‖ ^ 2 ≤ (1 / 2 : ℝ) := by
-    intro i
-    cases i with
-    | inl i =>
-        change ∑ k, ‖S k i‖ ^ 2 ≤ (1 / 2 : ℝ)
-        have hcol := ksColumn_norm_sq S B (by simpa [hSstar] using hSS) i
-        have heq : (∑ k, ‖S k i‖ ^ 2 : ℝ) = 1 / 2 := by
-          apply Complex.ofReal_injective
-          exact hcol.trans (hdiag i)
-        exact heq.le
-    | inr i =>
-        change ∑ k, ‖T k i‖ ^ 2 ≤ (1 / 2 : ℝ)
-        have hcol := ksColumn_norm_sq T (1 - B) (by simpa [hTstar] using hTT) i
-        have hcomp : (1 - B) i i = (((1 / 2 : ℝ) : ℂ)) := by
-          simp [hdiag i]
-          norm_num
-        have heq : (∑ k, ‖T k i‖ ^ 2 : ℝ) = 1 / 2 := by
-          apply Complex.ofReal_injective
-          exact hcol.trans hcomp
-        exact heq.le
-  obtain ⟨cSum, hcSum⟩ :=
-    exists_frame_partition_of_finiteMSS hMSS hr u (1 / 2) (by norm_num) hframe hu
-  let c : Fin n → Fin r := fun i ↦ cSum (Sum.inl i)
-  refine ⟨c, ?_⟩
-  intro j
-  let L : Matrix (Fin n) (Fin n) ℂ :=
-    ∑ i ∈ Finset.univ.filter (fun i ↦ cSum (Sum.inl i) = j),
-      Matrix.vecMulVec (fun k ↦ S k i) (star (fun k ↦ S k i))
-  let R : Matrix (Fin n) (Fin n) ℂ :=
-    ∑ i ∈ Finset.univ.filter (fun i ↦ cSum (Sum.inr i) = j),
-      Matrix.vecMulVec (fun k ↦ T k i) (star (fun k ↦ T k i))
-  let G : Matrix (Fin n) (Fin n) ℂ :=
-    ∑ i ∈ Finset.univ.filter (fun i ↦ cSum i = j),
-      Matrix.vecMulVec (u i) (star (u i))
-  have hG : G = L + R := by
-    simp only [G, L, R, Finset.sum_filter]
-    rw [Fintype.sum_sum_type]
-    rfl
-  have hL0 : 0 ≤ L := by
-    apply Finset.sum_nonneg
-    intro i hi
-    exact (Matrix.posSemidef_vecMulVec_self_star _).nonneg
-  have hR0 : 0 ≤ R := by
-    apply Finset.sum_nonneg
-    intro i hi
-    exact (Matrix.posSemidef_vecMulVec_self_star _).nonneg
-  have hLG : L ≤ G := by
-    rw [hG]
-    exact le_add_of_nonneg_right hR0
-  have hLnorm : ‖L‖ ≤ (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2 :=
-    (CStarAlgebra.norm_le_norm_of_le_of_nonneg hLG hL0).trans (hcSum j)
-  have hL : L = S * ksPavingProj c j * Matrix.conjTranspose S := by
-    exact ksFiltered_columns S c j
-  let Q := ksPavingProj c j
-  let X := S * Q
-  have hQstar : Matrix.conjTranspose Q = Q := ksPavingProj_star c j
-  have hQsq : Q * Q = Q := ksPavingProj_sq c j
-  have hleft : S * Q * Matrix.conjTranspose S = X * star X := by
-    rw [hSstar]
-    simp only [X, star_mul, Matrix.star_eq_conjTranspose, hQstar, hSstar]
-    calc
-      S * Q * S = S * (Q * S) := Matrix.mul_assoc S Q S
-      _ = S * ((Q * Q) * S) := by rw [hQsq]
-      _ = (S * Q) * (Q * S) := by simp only [Matrix.mul_assoc]
-  have hright : Q * B * Q = star X * X := by
-    simp only [X, star_mul, Matrix.star_eq_conjTranspose, hQstar, hSstar]
-    rw [← hSS]
-    simp [Matrix.mul_assoc]
-  change ‖Q * B * Q‖ ≤ _
-  calc
-    ‖Q * B * Q‖ = ‖star X * X‖ := congrArg norm hright
-    _ = ‖X‖ * ‖X‖ := CStarRing.norm_star_mul_self
-    _ = ‖X * star X‖ := CStarRing.norm_self_mul_star.symm
-    _ = ‖S * Q * Matrix.conjTranspose S‖ := congrArg norm hleft.symm
-    _ = ‖L‖ := congrArg norm hL.symm
-    _ ≤ _ := hLnorm
+/-- The diagonal projection onto the indices of color `j`. -/
+private noncomputable def ksPavingProj {n r : ℕ} (c : Fin n → Fin r) (j : Fin r) :
+    Matrix (Fin n) (Fin n) ℂ :=
+  Matrix.diagonal (fun i ↦ if c i = j then 1 else 0)
 
-private theorem ksPositive_half_paving_order
-    (hMSS : FiniteMSSBound.{0}) {n r : ℕ} (hr : 0 < r)
-    (B : Matrix (Fin n) (Fin n) ℂ) (hB0 : 0 ≤ B) (hB1 : B ≤ 1)
-    (hdiag : ∀ i, B i i = (((1 / 2 : ℝ) : ℂ))) :
-    ∃ c : Fin n → Fin r, ∀ j,
-      ksPavingProj c j * B * ksPavingProj c j ≤
-        (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2 • ksPavingProj c j := by
-  obtain ⟨c, hc⟩ := ksPositive_half_paving hMSS hr B hB0 hB1 hdiag
-  refine ⟨c, ?_⟩
-  intro j
-  exact ksCompression_le_smul_projection B hB0 c j _ (hc j)
+private lemma ksPavingProj_isSelfAdjoint {n r : ℕ} (c : Fin n → Fin r) (j : Fin r) :
+    IsSelfAdjoint (ksPavingProj c j) :=
+  Matrix.isHermitian_diagonal_of_self_adjoint _ (by ext i; simp [apply_ite]) |>.isSelfAdjoint
+
+/-- If `c i = j` implies `d i = k` for every `i`, then left multiplication by the projection onto
+the indices with `d i = k` fixes the projection onto the indices with `c i = j`. -/
+private lemma ksPavingProj_mul {n r s : ℕ} (c : Fin n → Fin r) (j : Fin r) (d : Fin n → Fin s)
+    (k : Fin s) (h : ∀ i, c i = j → d i = k) :
+    ksPavingProj d k * ksPavingProj c j = ksPavingProj c j := by
+  simp only [ksPavingProj, Matrix.diagonal_mul_diagonal]
+  congr 1
+  ext i
+  by_cases hc : c i = j <;> simp [hc, h i]
+
+/-- For a self-adjoint complex matrix `S` with columns `sᵢ` and a decidable predicate `p`, the sum
+of `sᵢ sᵢ*` over the `i` with `p i` is `S D S`, where `D` is the diagonal matrix with entry `1` at
+the indices satisfying `p` and `0` elsewhere. -/
+private lemma ksColumns {n : ℕ} {S : Matrix (Fin n) (Fin n) ℂ} (hS : IsSelfAdjoint S)
+    (p : Fin n → Prop) [DecidablePred p] :
+    ∑ i with p i, Matrix.vecMulVec (S · i) (star (S · i)) =
+      S * Matrix.diagonal (fun i ↦ if p i then 1 else 0) * S := by
+  ext a b
+  simp only [Matrix.sum_apply, Finset.sum_filter, Matrix.mul_apply (M := S * _),
+    Matrix.mul_diagonal, Matrix.vecMulVec_apply, Pi.star_apply]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [← hS.isHermitian.apply i b]
+  split_ifs <;> simp
 
 /-- **Paving one side of a Hermitian matrix.** Assume the finite-support
 Marcus–Spielman–Srivastava bound holds, let $r > 0$, and let $A$ be a Hermitian complex
 $n \times n$ matrix with zero diagonal and operator norm $\|A\| \le 1$. Then there is a coloring
-$c$ with $r$ colors such that $P_j A P_j \le (2(1/\sqrt{r} + \sqrt{1/2})^2 - 1) P_j$ for every
-color $j$, where $P_j$ is the diagonal projection onto the indices of color $j$. It is obtained
-by paving the positive matrix $\frac12(1 + A)$. -/
-private theorem ksHermitian_half_paving_order
+$c$ with $r$ colors such that $Q A Q \le (2(1/\sqrt{r} + \sqrt{1/2})^2 - 1) Q^2$ for every
+color $j$ and every self-adjoint complex $n \times n$ matrix $Q$ with $P_j Q = Q$, where $P_j$ is
+the diagonal projection onto the indices of color $j$. It is obtained by paving the positive
+matrix $\frac12(1 + A)$. -/
+private theorem ksHermitian_half_paving
     (hMSS : FiniteMSSBound.{0}) {n r : ℕ} (hr : 0 < r)
     (A : Matrix (Fin n) (Fin n) ℂ) (hA : A.IsHermitian)
     (hdiagA : ∀ i, A i i = 0) (hnormA : ‖A‖ ≤ 1) :
-    ∃ c : Fin n → Fin r, ∀ j,
-      ksPavingProj c j * A * ksPavingProj c j ≤
-        (2 * (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2 - 1) • ksPavingProj c j := by
-  have hAself : IsSelfAdjoint A := hA.isSelfAdjoint
-  have hmap : (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) ‖A‖ ≤
-      (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) 1 :=
-    algebraMap_mono _ hnormA
-  have hAle : A ≤ 1 := by
-    calc
-      A ≤ (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) ‖A‖ :=
-        IsSelfAdjoint.le_algebraMap_norm_self A hAself
-      _ ≤ (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) 1 := hmap
-      _ = 1 := by simp
-  have hnegOneLe : -(1 : Matrix (Fin n) (Fin n) ℂ) ≤ A := by
-    calc
-      -(1 : Matrix (Fin n) (Fin n) ℂ) =
-          -(algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) 1 := by simp
-      _ ≤ -(algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) ‖A‖ := neg_le_neg hmap
-      _ ≤ A := IsSelfAdjoint.neg_algebraMap_norm_le_self A hAself
-  let B : Matrix (Fin n) (Fin n) ℂ := (1 / 2 : ℝ) • (1 + A)
-  have hB0 : 0 ≤ B := by
-    have hsum : 0 ≤ (1 : Matrix (Fin n) (Fin n) ℂ) + A := by
-      have hs := add_le_add_left hnegOneLe 1
-      simpa [add_comm] using hs
-    exact smul_nonneg (by norm_num) hsum
-  have hB1 : B ≤ 1 := by
-    have hs : (1 : Matrix (Fin n) (Fin n) ℂ) + A ≤ 1 + 1 :=
-      by simpa [add_comm] using add_le_add_left hAle 1
-    change (1 / 2 : ℝ) • ((1 : Matrix (Fin n) (Fin n) ℂ) + A) ≤ 1
-    calc
-      (1 / 2 : ℝ) • ((1 : Matrix (Fin n) (Fin n) ℂ) + A) ≤
-          (1 / 2 : ℝ) • ((1 : Matrix (Fin n) (Fin n) ℂ) + 1) :=
-        smul_le_smul_of_nonneg_left hs (by norm_num)
-      _ = 1 := by module
-  have hBdiag : ∀ i, B i i = (((1 / 2 : ℝ) : ℂ)) := by
-    intro i
-    simp [B, hdiagA i]
-  obtain ⟨c, hc⟩ := ksPositive_half_paving_order hMSS hr B hB0 hB1 hBdiag
-  refine ⟨c, ?_⟩
-  intro j
-  let α : ℝ := (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2
-  let Q := ksPavingProj c j
-  have hQsq : Q * Q = Q := ksPavingProj_sq c j
-  have hId : (2 : ℝ) • B = 1 + A := by
-    simp [B, smul_smul]
-  have hX : Q * A * Q = (2 : ℝ) • (Q * B * Q) - Q := by
-    symm
-    calc
-      (2 : ℝ) • (Q * B * Q) - Q = Q * ((2 : ℝ) • B) * Q - Q := by
-        simp only [mul_smul_comm, smul_mul_assoc]
-      _ = Q * (1 + A) * Q - Q := by rw [hId]
-      _ = Q * A * Q := by simp [mul_add, add_mul, hQsq]
-  change Q * A * Q ≤ (2 * α - 1) • Q
-  rw [hX]
-  calc
-    (2 : ℝ) • (Q * B * Q) - Q ≤ (2 : ℝ) • (α • Q) - Q :=
-      sub_le_sub_right (smul_le_smul_of_nonneg_left (hc j) (by norm_num)) Q
-    _ = (2 * α - 1) • Q := by
-      simp [smul_smul]
-      module
-
-private theorem ksHermitian_paving_of_mss
-    (hMSS : FiniteMSSBound.{0}) {n r : ℕ} (hr : 0 < r)
-    (A : Matrix (Fin n) (Fin n) ℂ) (hA : A.IsHermitian)
-    (hdiagA : ∀ i, A i i = 0) (hnormA : ‖A‖ ≤ 1) :
-    ∃ c : Fin n → Fin (r * r), ∀ j,
-      ‖ksPavingProj c j * A * ksPavingProj c j‖ ≤
-        2 * (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2 - 1 := by
-  obtain ⟨cp, hcp⟩ := ksHermitian_half_paving_order hMSS hr A hA hdiagA hnormA
-  obtain ⟨cm, hcm⟩ := ksHermitian_half_paving_order hMSS hr (-A) hA.neg
-    (fun i ↦ by simp [hdiagA i]) (by rwa [norm_neg])
-  let c : Fin n → Fin (r * r) := fun i ↦ finProdFinEquiv (cp i, cm i)
-  refine ⟨c, ?_⟩
-  intro j
-  let p : Fin r × Fin r := finProdFinEquiv.symm j
-  have hpairs : ∀ i, c i = j → (cp i, cm i) = p := by
-    intro i hi
-    simpa [c, p] using congrArg finProdFinEquiv.symm hi
-  let α : ℝ := (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2
-  let β : ℝ := 2 * α - 1
-  let Q := ksPavingProj c j
-  let X := Q * A * Q
-  have hupper : X ≤ β • Q :=
-    ksRefine_order_bound A β c j cp p.1
-      (fun i hi ↦ congrArg Prod.fst (hpairs i hi)) (hcp p.1)
-  have hnegUpper : -X ≤ β • Q := by
-    have hm := ksRefine_order_bound (-A) β c j cm p.2
-      (fun i hi ↦ congrArg Prod.snd (hpairs i hi)) (hcm p.2)
-    simpa [X, Matrix.mul_neg, Matrix.neg_mul] using hm
-  have hbeta : 0 ≤ β := by
-    have hx : 0 ≤ 1 / Real.sqrt (r : ℝ) := by positivity
-    have hy : 0 ≤ Real.sqrt (1 / 2 : ℝ) := Real.sqrt_nonneg _
-    have hy2 : Real.sqrt (1 / 2 : ℝ) ^ 2 = 1 / 2 := Real.sq_sqrt (by norm_num)
-    dsimp [β, α]
-    nlinarith [mul_nonneg hx hy]
-  have hQnorm : ‖Q‖ ≤ 1 := ksPavingProj_norm_le c j
-  have hendpoint : ‖β • Q‖ ≤ β := by
-    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hbeta]
-    nlinarith [norm_nonneg Q]
-  have hXself : IsSelfAdjoint X := by
-    have hXherm := Matrix.isHermitian_conjTranspose_mul_mul Q hA
-    rw [ksPavingProj_star c j] at hXherm
-    exact hXherm.isSelfAdjoint
-  change ‖X‖ ≤ β
-  calc
-    ‖X‖ ≤ max ‖-(β • Q)‖ ‖β • Q‖ :=
-      IsSelfAdjoint.norm_le_max_of_le_of_le (neg_le.mpr hnegUpper) hupper hXself
-    _ = ‖β • Q‖ := by simp
-    _ ≤ β := hendpoint
+    ∃ c : Fin n → Fin r, ∀ j, ∀ Q, IsSelfAdjoint Q → ksPavingProj c j * Q = Q →
+      Q * A * Q ≤ (2 * (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2 - 1) • (Q * Q) := by
+  have hmap := algebraMap_mono (Matrix (Fin n) (Fin n) ℂ) hnormA
+  rw [map_one] at hmap
+  have hAle : A ≤ 1 := (IsSelfAdjoint.le_algebraMap_norm_self A hA.isSelfAdjoint).trans hmap
+  have hAge : -1 ≤ A :=
+    (neg_le_neg hmap).trans (IsSelfAdjoint.neg_algebraMap_norm_le_self A hA.isSelfAdjoint)
+  set B : Matrix (Fin n) (Fin n) ℂ := (1 / 2 : ℝ) • (1 + A) with hB
+  have hB0 : 0 ≤ B := smul_nonneg (by norm_num) (neg_le_iff_add_nonneg'.1 hAge)
+  have hB1 : 0 ≤ 1 - B := by
+    rw [show 1 - B = (1 / 2 : ℝ) • (1 - A) by rw [hB]; module]
+    exact smul_nonneg (by norm_num) (sub_nonneg.2 hAle)
+  have hBd (i) : B i i = (1 / 2 : ℝ) := by simp [hB, hdiagA i]
+  clear_value B
+  set S := CFC.sqrt B
+  set T := CFC.sqrt (1 - B)
+  have hS : IsSelfAdjoint S := .of_nonneg (CFC.sqrt_nonneg B)
+  have hT : IsSelfAdjoint T := .of_nonneg (CFC.sqrt_nonneg _)
+  have hSS : S * S = B := CFC.sqrt_mul_sqrt_self B hB0
+  have hTT : T * T = 1 - B := CFC.sqrt_mul_sqrt_self _ hB1
+  have hcol {S B : Matrix (Fin n) (Fin n) ℂ} (hS : IsSelfAdjoint S) (hSS : S * S = B) (i)
+      (hBd : B i i = (1 / 2 : ℝ)) : ∑ k, ‖S k i‖ ^ 2 ≤ (1 / 2 : ℝ) := by
+    refine le_of_eq (Complex.ofReal_injective ?_)
+    rw [← hBd, ← hSS, Matrix.mul_apply]
+    push_cast
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [← hS.isHermitian.apply i k, RCLike.star_def, RCLike.conj_mul]
+    rfl
+  let u : Fin n ⊕ Fin n → Fin n → ℂ := Sum.elim (fun i k ↦ S k i) fun i k ↦ T k i
+  have hframe : ∑ i, Matrix.vecMulVec (u i) (star (u i)) = 1 := by
+    have h1 := ksColumns hS fun _ ↦ True
+    have h2 := ksColumns hT fun _ ↦ True
+    simp only [Finset.filter_true, ite_true, Matrix.diagonal_one, mul_one, hSS, hTT] at h1 h2
+    rw [Fintype.sum_sum_type]
+    exact (congrArg₂ _ h1 h2).trans (add_sub_cancel _ _)
+  have hu : ∀ i, ∑ k, ‖u i k‖ ^ 2 ≤ (1 / 2 : ℝ) := by
+    rintro (i | i)
+    · exact hcol hS hSS i (hBd i)
+    · refine hcol hT hTT i ?_
+      rw [Matrix.sub_apply, hBd, Matrix.one_apply_eq]
+      norm_num
+  obtain ⟨c, hc⟩ :=
+    exists_frame_partition_of_finiteMSS hMSS hr u (1 / 2) (by norm_num) hframe hu
+  refine ⟨fun i ↦ c (.inl i), fun j Q hQ hPQ ↦ ?_⟩
+  set P := ksPavingProj (fun i ↦ c (.inl i)) j with hP
+  have hPs : IsSelfAdjoint P := ksPavingProj_isSelfAdjoint _ j
+  have hPP : P * P = P := ksPavingProj_mul _ j _ j fun _ ↦ id
+  have hQP : Q * P = Q := by simpa [hQ.star_eq, hPs.star_eq] using congrArg star hPQ
+  have hnorm : ‖P * B * P‖ ≤ (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2 := by
+    have h1 : star (S * P) * (S * P) = P * B * P := by
+      rw [star_mul, hS.star_eq, hPs.star_eq, ← hSS]
+      noncomm_ring
+    have h2 : S * P * star (S * P) = S * P * S := by
+      rw [star_mul, hS.star_eq, hPs.star_eq, ← mul_assoc, mul_assoc S P P, hPP]
+    rw [← h1, CStarRing.norm_star_mul_self, ← CStarRing.norm_self_mul_star, h2, hP, ksPavingProj,
+      ← ksColumns hS]
+    refine (CStarAlgebra.norm_le_norm_of_le_of_nonneg ?_ (Finset.sum_nonneg fun i _ ↦
+      (Matrix.posSemidef_vecMulVec_self_star _).nonneg)).trans (hc j)
+    rw [Finset.sum_filter, Finset.sum_filter, Fintype.sum_sum_type]
+    refine le_add_of_nonneg_right (Finset.sum_nonneg fun i _ ↦ ?_)
+    split_ifs
+    · exact (Matrix.posSemidef_vecMulVec_self_star _).nonneg
+    · exact le_rfl
+  have hPB : IsSelfAdjoint (P * B * P) := by
+    simpa [hPs.star_eq] using (IsSelfAdjoint.of_nonneg hB0).conjugate P
+  have hle := hQ.conjugate_le_conjugate ((IsSelfAdjoint.le_algebraMap_norm_self _ hPB).trans
+    (algebraMap_mono _ hnorm))
+  rw [show Q * (P * B * P) * Q = Q * P * B * (P * Q) by noncomm_ring, hQP, hPQ,
+    Algebra.algebraMap_eq_smul_one, mul_smul_comm, mul_one, smul_mul_assoc] at hle
+  calc Q * A * Q = (2 : ℝ) • (Q * B * Q) - Q * Q := by
+        rw [← smul_mul_assoc, ← mul_smul_comm, hB, smul_smul]
+        norm_num [mul_add, add_mul]
+    _ ≤ (2 : ℝ) • ((1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2 • (Q * Q)) - Q * Q :=
+        sub_le_sub_right (smul_le_smul_of_nonneg_left hle zero_le_two) _
+    _ = _ := by module
 
 /-- **Anderson paving from the finite MSS bound.** Assume the finite-support
 Marcus–Spielman–Srivastava bound holds. Let $n$ and $r$ be natural numbers with $r > 0$, and let
@@ -830,7 +294,30 @@ public theorem andersonPaving_of_finiteMSS
       ‖Matrix.diagonal (fun i ↦ if c i = j then (1 : ℂ) else 0) * A *
         Matrix.diagonal (fun i ↦ if c i = j then (1 : ℂ) else 0)‖ ≤
           2 * (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2 - 1 := by
-  simpa only [ksPavingProj] using
-    ksHermitian_paving_of_mss hMSS hr A hA hdiagA hnormA
+  obtain ⟨cp, hcp⟩ := ksHermitian_half_paving hMSS hr A hA hdiagA hnormA
+  obtain ⟨cm, hcm⟩ := ksHermitian_half_paving hMSS hr (-A) hA.neg (by simp [hdiagA])
+    (by rwa [norm_neg])
+  set β := 2 * (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2 - 1
+  have hβ : 0 ≤ β := by
+    have hy : Real.sqrt (1 / 2 : ℝ) ^ 2 = 1 / 2 := Real.sq_sqrt (by norm_num)
+    have : 0 ≤ 1 / Real.sqrt (r : ℝ) * Real.sqrt (1 / 2 : ℝ) := by positivity
+    simp only [β]
+    nlinarith [sq_nonneg (1 / Real.sqrt (r : ℝ))]
+  let c : Fin n → Fin (r * r) := fun i ↦ finProdFinEquiv (cp i, cm i)
+  refine ⟨c, fun j ↦ ?_⟩
+  change ‖ksPavingProj c j * A * ksPavingProj c j‖ ≤ β
+  have hpair (i) (hi : c i = j) : (cp i, cm i) = finProdFinEquiv.symm j :=
+    (Equiv.eq_symm_apply _).2 hi
+  have hQ := ksPavingProj_isSelfAdjoint c j
+  have h1 := hcp _ _ hQ (ksPavingProj_mul c j cp _ fun i hi ↦ congrArg Prod.fst (hpair i hi))
+  have h2 := hcm _ _ hQ (ksPavingProj_mul c j cm _ fun i hi ↦ congrArg Prod.snd (hpair i hi))
+  rw [mul_neg, neg_mul, neg_le] at h2
+  refine (IsSelfAdjoint.norm_le_max_of_le_of_le h2 h1
+    (by simpa [hQ.star_eq] using hA.isSelfAdjoint.conjugate (ksPavingProj c j))).trans ?_
+  rw [norm_neg, max_self, ksPavingProj_mul c j c j fun _ ↦ id, norm_smul, Real.norm_of_nonneg hβ]
+  refine mul_le_of_le_one_right hβ ?_
+  rw [ksPavingProj, Matrix.l2_opNorm_diagonal, pi_norm_le_iff_of_nonneg zero_le_one]
+  intro i
+  split_ifs <;> simp
 
 end MathlibExt.Analysis.CStarAlgebra.KadisonSinger
