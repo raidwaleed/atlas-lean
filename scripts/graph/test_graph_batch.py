@@ -835,6 +835,10 @@ class Describe(unittest.TestCase):
                                          "state it, is gone or deprecated on `main` now: compare what replaced it, if "
                                          "anything, with the page", []),
                          "- `A/b.md`, #26: a candidate is gone or deprecated")
+        self.assertEqual(batch.left_line("A/b.md", "`Ext.a`, the one declaration in its topic that #26 adds and that "
+                                         "could state it, is a Lean `def` on `main` now, and the page records the kind "
+                                         "`theorem`: linking it is an editor's call", ["Ext.a"]),
+                         "- `A/b.md`, #26: its one candidate is of another sort now; 1 given no page")
         # A clause ends at a "; " outside code only.
         self.assertEqual(batch.left_line("A/c.md", "#6 names it; it holds `Ext.«a; b»` back: relinking it is an "
                                          "editor's call", []), "- `A/c.md`, #6: it holds a declaration back")
@@ -3337,9 +3341,15 @@ class Batches(unittest.TestCase):
         roadmap = self.root / "graph/roadmap"
         page = (roadmap / sylow / "sylow-counting.md").read_text()
         self.assertEqual(page, "# Sylow counting\n\nSylow counting holds.\n\n## Sources\n\n- A book.\n")
-        # A linked page loses its own dependency sections: the build writes those its Lean records.
+        # A linked page loses its own dependency sections: the build writes those its Lean records, as the description
+        # says.
         for name in ("gapped", "dep", "proof-dep", "def-dep"):
             self.assertNotIn("epends on", (roadmap / sylow / f"{name}.md").read_text())
+        self.assertIn("The page keeps its article id and its text; its recorded kind and counterparts go, and so do "
+                      "its own `## Depends on` and `## Proof depends on`, which `sync_wiki.py lean-facts` writes for a "
+                      "linked page from the Lean. A page whose own sections link other pages is linked only to a "
+                      "definition or a proved result, whose Lean records all it uses. Compare each page with its "
+                      "declaration:\n", text)
         pages = {path.name for path in roadmap.rglob("*.md")}
         withheld = ["far_thm", "held_fix", "several_a", "several_b", "shared_thm", "two_a", "two_b", "kindless_thm",
                     "unlisted_thm", "extra_thm", "field_thm", "node_thm", "ren_a", "wgap_stmt", "van_b",
@@ -3444,6 +3454,28 @@ class Batches(unittest.TestCase):
                       result.stdout)
         self.assertIn("The declarations it withholds, so with no page: Ext.extra_thm, Ext.far_thm, ", result.stdout)
         self.assertEqual(written.read_text(), text)
+
+    def test_a_candidate_a_later_merge_makes_a_definition_is_not_linked(self) -> None:
+        # Two pages of a theorem whose own dependency sections link a page, each with one candidate, a proved theorem. A
+        # later pull request replaces the second by a definition of the same name: complete, but it states no result.
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
+        kept, replaced = ("af_" + digits * 12 for digits in ("f1", "f2"))
+        self.planned(f"{sylow}/kept.md", kept, depends=True)
+        self.planned(f"{sylow}/replaced.md", replaced, depends=True)
+        page = self.root / f"graph/roadmap/{sylow}/replaced.md"
+        self.base = self.commit("planned pages")
+        before = self.rows()[replaced], page.read_text()
+        self.merge(1, lambda: self.add(wanted, "kept_thm"), f"Graph: {kept}\n")
+        self.merge(2, lambda: self.add(wanted, "replaced_thm"), f"Graph: {replaced}\n")
+        self.merge(3, lambda: (self.remove(wanted, "replaced_thm"), self.declare(wanted, "def", "replaced_thm")))
+        text = self.description("--base", self.base)
+        self.assertIn(f"- linked `{kept}` (kind `theorem`) to `Ext.kept_thm` (a Lean `theorem`)", text)
+        self.assertIn(f"- `{replaced}` (`{sylow}/replaced.md`): `Ext.replaced_thm`, the one declaration in its topic "
+                      "that #2 adds and that could state it, is a Lean `def` on `main` now, and the page records the "
+                      "kind `theorem`: linking it is an editor's call; given no page: `Ext.replaced_thm`\n", text)
+        self.assertEqual((self.rows()[replaced], page.read_text()), before)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_what_replaced_a_candidate_is_withheld_for_any_page_left_unlinked(self) -> None:
         sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"

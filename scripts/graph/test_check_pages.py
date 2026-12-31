@@ -946,6 +946,61 @@ class Lean(Fixture):
                                  BASE["library/MathlibExt/Foo.lean"].replace("theorem a", "private theorem a")})
         self.assertFound(self.check(head, base=base), "lean", "credits MathlibExt.Foo.a, which the change removes")
 
+    def test_a_declaration_made_private_is_looked_for_in_the_other_files(self) -> None:
+        # The change makes `a` private in its file; the row's credit stands while a file it leaves alone declares `a`.
+        foo, zoo = "library/MathlibExt/Foo.lean", "library/MathlibExt/Zoo.lean"
+        public = BASE[foo]
+        private = public.replace("theorem a", "private theorem a")
+        base = self.repo.commit({zoo: public.replace("theorem g", "theorem z")})
+        head = self.repo.commit({foo: private})
+        self.assertEqual(self.errors(self.check(head, base=base), "lean"), [])
+        # With no public copy left, it is an error, whether the private one is in the change's file or in another.
+        for other, left in ((None, private),
+                            (private.replace("theorem g", "theorem z"), public.replace("theorem a", "theorem b"))):
+            with self.subTest(other=other):
+                base = self.repo.commit({foo: public, zoo: other})
+                head = self.repo.commit({foo: left})
+                self.assertFound(self.check(head, base=base), "lean", "credits MathlibExt.Foo.a, which the change "
+                                 f"leaves private ({foo}): relink the row to its successor, keeping its id, or hold "
+                                 "the declaration back (docs/graph/maintaining.md)")
+        # A row that holds it back passes, and one that lists it as a duplicate.
+        for own in ({"held": {"declaration": "MathlibExt.Foo.a", "reason": "private by design"}},
+                    {"duplicates": ["MathlibExt.Foo.a"]}):
+            with self.subTest(own=own):
+                credit = "MathlibExt.Foo.z" if "duplicates" in own else None
+                head = self.repo.commit(self.links(rows_with(a_md=row("Algebra/a.md", af(3), credit, **own))))
+                self.assertEqual(self.errors(self.check(head, base=base), "lean"), [])
+
+    def test_the_change_s_own_first_credit_of_what_it_removes_or_makes_private_is_an_error(self) -> None:
+        # No row of the base names `a`: the rows of the head say what its credits are.
+        foo = "library/MathlibExt/Foo.lean"
+        lean = BASE[foo]
+        planned = self.links(rows_with(a_md=row("Algebra/a.md", af(3))))
+        for left, said in ((lean.replace("theorem a", "private theorem a"), "leaves private"),
+                           (lean.replace("theorem a", "theorem b"), "removes or renames")):
+            with self.subTest(said=said):
+                base = self.repo.commit({foo: lean, **planned})
+                head = self.repo.commit({foo: left, **self.links(rows_with())})
+                self.assertFound(self.check(head, base=base), "lean",
+                                 f"credits MathlibExt.Foo.a, which the change {said}")
+
+    def test_a_credit_of_mathlib_s_declaration_of_the_name_passes(self) -> None:
+        # A page switches from the project's `geom_sum_eq`, or from none, to Mathlib's, as the change makes the
+        # project's private or removes it; and the change edits a private one once the page credits Mathlib's.
+        foo, planned = "library/MathlibExt/Foo.lean", row("Algebra/a.md", af(3))
+        ours = row("Algebra/a.md", af(3), "geom_sum_eq")
+        mathlib = json.dumps({**json.loads(planned), "extensions": {"org.autoform": {"mathlib": True}}, "object": [{
+            "type": "lean", "uri": "https://github.com/leanprover-community/mathlib4",
+            "location": {"declaration": "geom_sum_eq", "module": "Mathlib.Algebra.Field.GeomSum"}}]})
+        public = "\ntheorem geom_sum_eq : True := trivial\n"
+        private = public.replace("theorem", "private theorem")
+        for before, old, new in ((ours, public, private), (planned, public, private), (ours, public, ""),
+                                 (planned, public, ""), (mathlib, private, private.replace("True", "1 = 1"))):
+            with self.subTest(before=before, new=new):
+                base = self.repo.commit({foo: BASE[foo] + old, **self.links(rows_with(a_md=before))})
+                head = self.repo.commit({foo: BASE[foo] + new, **self.links(rows_with(a_md=mathlib))})
+                self.assertEqual([f.line() for f in self.check(head, base=base)], [])
+
     def test_a_removed_declaration_relinked_passes(self) -> None:
         lines = rows_with(a_md=row("Algebra/a.md", af(3), "MathlibExt.Foo.a'"))
         head = self.repo.commit({"library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"].replace("theorem a :",
@@ -1262,6 +1317,28 @@ class Lean(Fixture):
             with self.subTest(copies=len(more)):
                 self.assertEqual(self.restated(before, alias.replace("MathlibExt.Bar.rel", "Bar.rel") + "\n" + near, "rel",
                                                base_files={"library/MathlibExt/Bar.lean": moved, **more}), [])
+
+    def test_an_alias_passes_over_a_protected_declaration_it_names_without_its_namespace(self) -> None:
+        # The alias's own namespace holds a protected `rel'`, which `rel'` does not name there, and the namespace around
+        # it a public one, in a file the change leaves as it was.
+        before = "/-- The relation. -/\ndef rel (S : Type) (s t : S) : Prop := s = t\n"
+        same = before.replace("rel ", "rel' ")
+        other = same.replace("s = t", "s ≠ t")
+        near, alias = other.replace("def", "protected def"), "\nalias rel := rel'\n"
+
+        def around(text: str) -> dict[str, str]:
+            return {"library/MathlibExt/Bar.lean": f"namespace MathlibExt\n\n{text}\nend MathlibExt\n"}
+
+        self.assertEqual(self.restated(before, near + alias, "rel", base_files=around(same)), [])
+        # Named with its namespace, or private too, it is what the alias names.
+        for after in (near + alias.replace("rel'", "Foo.rel'"), near.replace("protected", "private protected") + alias):
+            with self.subTest(after=after):
+                self.assertRestated(self.restated(before, after, "rel", base_files=around(same)), "rel")
+        # Nor is a further one, in a file the change adds, taken for the public one around it.
+        self.assertEqual(self.restated(before, near + alias, "rel", {"library/MathlibExt/Baz.lean": other},
+                                       around(same)), [])
+        self.assertRestated(self.restated(before, near + alias, "rel", {"library/MathlibExt/Baz.lean": same},
+                                          around(other)), "rel")
 
     def test_a_docstring_with_a_display_formula_on_its_own_lines_passes(self) -> None:
         # The generator sets the formula apart as a block of its own, so its page pairs every delimiter.

@@ -42,8 +42,9 @@ Errors are what the site's build fails on or publishes broken, on what the chang
   head's tree and rows, as cards.check_moves checks it in the site's ledger step; and the reconciliation of every
   change of address or id since the base with the rows the change adds, as cards.reconcile does it in
   `check the cards`, which reads the checkout's files where this check reads the head's tree (see reconcile below);
-- a Lean declaration the change removes or renames that a row of the head still credits, holds back (`held`) or
-  lists among its `duplicates`, the last two of which no required check catches and stop every graph-sync batch;
+- a Lean declaration the change removes or renames that a row of the head credits as the project's, holds back
+  (`held`) or lists among its `duplicates`, the last two of which no required check catches and stop every graph-sync
+  batch; and one it leaves private, written so, that a row of the head credits so;
 - a changed path with a `..`, `.` or empty part, or an absolute one, which a crafted tree may hold and no checkout
   writes: the check reads nothing of it.
 
@@ -63,8 +64,8 @@ row feeds its page from it (`from: docstring`) at the base or the head, docstrin
 MathlibExt, CSLibExt, PhyslibExt, Domains or WantedExt, its page when the change leaves the page as it was ("linked page
 not updated": check that the page still states what the declaration states, and if not fix it as
 docs/contributing/working.md's "Say how a pull request touches the graph" says). Only those Lean files are read, at both
-commits, with Autoform's source index of a folder holding just them; a removed name, or the target of an alias, is
-looked for in the head's other Lean files before it counts as removed or as unknown.
+commits, with Autoform's source index of a folder holding just them; a name removed or made private, or the target of
+an alias, is looked for in the head's other Lean files before it counts as removed, as private or as unknown.
 
 It prints the first 100 findings, errors first, then the time it took and what it checked; --report FILE writes them
 all, up to 1,000 of each kind, as JSON (schema `atlas-check-pages/v1`). It exits 1 when it finds an error, 0
@@ -1423,9 +1424,11 @@ class Check:
         return any(is_page(path) and not path.endswith("/README.md") and self.head.is_file(path)
                    for path in self.head.under(folder))
 
-    def credited_by(self, side: Side, names: set[str]) -> dict[str, list[tuple[Row, str]]]:
-        """By declaration, among *names*, the rows of *side* that credit it (`credit`), hold it back (`held`) or list
-        it among their duplicates (`duplicate`, sync_wiki.listed_duplicates)."""
+    def credited_by(self, side: Side, names: set[str],
+                    owners: tuple[str, ...] = ("atlas", "mathlib")) -> dict[str, list[tuple[Row, str]]]:
+        """By declaration, among *names*, the rows of *side* that credit it (`credit`), as the project's or Mathlib's
+        (*owners*), hold it back (`held`) or list it among their duplicates (`duplicate`,
+        sync_wiki.listed_duplicates)."""
         found: dict[str, list[tuple[Row, str]]] = {}
         if not names:
             return found
@@ -1439,7 +1442,7 @@ class Check:
             if not listed and not named & names or row.data is None:
                 continue
             owner, name = credit(row.data)
-            if owner in ("atlas", "mathlib") and name in names:
+            if owner in owners and name in names:
                 found.setdefault(name, []).append((row, "credit"))
             if (marker := held(row.data)) in names:
                 found.setdefault(marker, []).append((row, "held"))
@@ -1652,10 +1655,11 @@ class Check:
             return
         from autoform_cli.lean import index_project
 
-        def index(commit: str, paths: list[str]) -> tuple[dict, dict[str, list[str]]]:
+        def index(commit: str, paths: list[str], wide: bool = False) -> tuple[dict, dict[str, list[str]]]:
             """The declarations of the Lean files *paths* at *commit*, each by name as (path, line, private, keyword,
             target): an alias's *target* is the declaration it names, as (path, line, keyword, name), when the index
-            can tell which (SourceIndex.reached), else None; and the lines of each file."""
+            can tell which (SourceIndex.reached, or alias_target when *wide*, *paths* holding every file that may
+            declare it), else None; and the lines of each file."""
             entries = self.git.tree(commit, *paths) if paths else {}
             wanted = {path: entry[2] for path, entry in entries.items() if entry[0] in REGULAR and entry[1] == "blob"}
             data = self.git.blobs(list(wanted.values()))
@@ -1684,7 +1688,7 @@ class Check:
                 for name, declaration in found.items():
                     target = None
                     if getattr(declaration, "alias", None) is not None:
-                        reached = alias_target(source, declaration)
+                        reached = alias_target(source, declaration) if wide else source.reached(declaration)
                         target = (where(reached), reached.line, reached.keyword, reached.name) if reached else None
                     declared[name] = (where(declaration), declaration.line, declaration.private, declaration.keyword,
                                       target)
@@ -1694,8 +1698,8 @@ class Check:
         after, after_lines = index(self.head.commit, [new for _, new in files if new])
         self.counted["modules"] += len({path for pair in files for path in pair if path})
         removed, edited = [], []
-        # An alias the change's files hold whose target they do not: the head's files that name its target are read
-        # with them, once, so that the index can follow it.
+        # An alias the change's files hold whose target is not above it in its file: the head's files that name its
+        # target are read with them, once, so that the index can follow it to the nearest declaration of that name.
         unresolved = {name for name, entry in after.items() if entry[3] == "alias" and entry[4] is None
                       and name in before}
         if unresolved:
@@ -1706,12 +1710,11 @@ class Check:
             others = sorted(path for path in self.git.grep(self.head.commit, words,
                                                            *(wiki.source_folder(library) for library in LIBRARIES))
                             if in_libraries(path) and path not in heads) if words else []
-            if others:
-                wider, wider_lines = index(self.head.commit, heads + others)
-                for name in unresolved:
-                    if name in wider and wider[name][4] is not None:
-                        after[name] = wider[name]
-                        after_lines.update({path: wider_lines[path] for path in (wider[name][0], wider[name][4][0])})
+            wider, wider_lines = index(self.head.commit, heads + others, wide=True)
+            for name in unresolved:
+                if name in wider and wider[name][4] is not None:
+                    after[name] = wider[name]
+                    after_lines.update({path: wider_lines[path] for path in (wider[name][0], wider[name][4][0])})
         for name, (new_path, new_line, private, _keyword, _target) in sorted(after.items()):
             # The page the next graph-sync batch writes from a docstring the change adds or edits fails the site's
             # check, or shows math as typed, as that batch's make warns or stops (docs/graph/maintaining.md, Graph-sync
@@ -1734,8 +1737,8 @@ class Check:
                         continue
                     self.warning("lean", f"{new_path}:{new_line}", f"the docstring of {name} {what}: “{item}”; write "
                                  "`$G$ =`, not `$G = $`, and a `$` that is no delimiter in code")
-        for name, (path, line, _private, keyword, _target) in sorted(before.items()):
-            if name not in after:
+        for name, (path, line, private, keyword, _target) in sorted(before.items()):
+            if name not in after or after[name][2] and not private:
                 removed.append(name)
                 continue
             new_path, new_line, _, new_keyword, target = after[name]
@@ -1757,33 +1760,33 @@ class Check:
                                                ("docstring", old_doc != new_doc)) if changed]
             if what:
                 edited.append((name, what, f"{new_path}:{new_line}"))
-        names = set(removed) | {name for name, _, _ in edited}
-        if not names:
-            return
-        credited = self.credited_by(self.base, names)
-        for name in list(removed):
-            if name in credited:
-                continue
-            removed.remove(name)
+        # The rows that name the project's declarations: one that credits Mathlib's of the same name does not.
+        now = self.credited_by(self.head, set(removed), ("atlas",))
+        removed = [name for name in removed if name in now]
+        declared: dict = {}
         if removed:
-            # A name the change's files no longer declare may be declared in another file of the head. All the files that
-            # hold its word are read together, the change's own too: private copies in several of them declare nothing.
+            # A name the change's files no longer declare, or make private, may be declared in another file of the head.
+            # All the files that hold its word are read together, the change's own too: private copies in several of
+            # them declare nothing, and one alone does not stand for a public declaration.
             short = {name.rsplit(".", 1)[-1].strip("«»") for name in removed}
             holding = sorted(path for path in self.git.grep(self.head.commit, sorted(short),
                                                             *(wiki.source_folder(library) for library in LIBRARIES))
                              if in_libraries(path))
             if holding:
                 declared, _ = index(self.head.commit, holding)
-                removed = [name for name in removed if name not in declared]
-        now = self.credited_by(self.head, set(removed))
+                removed = [name for name in removed
+                           if name not in declared or declared[name][2] and not before[name][2]]
         for name in removed:
             path = before[name][0]
-            for row, how in now.get(name, []):
+            for row, how in now[name]:
                 page = self.head.page_of(row)
                 if how == "credit":
-                    self.error("lean", row.where, f"credits {name}, which the change removes or renames ({path}): "
-                               "relink the row to its successor, keeping its id", pages=(page,) if page else ())
-                else:
+                    lost, more = "removes or renames", ""
+                    if name in declared:
+                        lost, more = "leaves private", ", or hold the declaration back (docs/graph/maintaining.md)"
+                    self.error("lean", row.where, f"credits {name}, which the change {lost} ({path}): relink the row "
+                               f"to its successor, keeping its id{more}", pages=(page,) if page else ())
+                elif name not in declared:  # A private declaration may be held back, or listed as a duplicate.
                     what = "holds back" if how == "held" else "lists as a duplicate"
                     entry = "held marker" if how == "held" else "duplicates entry"
                     self.error("lean", row.where, f"{what} {name}, which the change removes or renames ({path}): "
@@ -1792,6 +1795,7 @@ class Check:
         fed_at_head = {self.head.page_of(r)
                        for rows in self.credited_by(self.head, {n for n, w, _ in edited if w == ["docstring"]}).values()
                        for r, how in rows if how == "credit" and own_extension(r.data).get("from") == "docstring"}
+        credited = self.credited_by(self.base, {name for name, _, _ in edited}, ("atlas",))
         for name, what, where in edited:
             for row, how in credited.get(name, []):
                 page = self.base.page_of(row)
@@ -2194,7 +2198,10 @@ def alias_target(source, declaration):
     """The declaration an alias names, through any chain, or None: SourceIndex.reached, which knows it when the
     target is above the alias in its file, else the first of the alias's candidate names that the index declares
     once, as Lean takes the first it can see, here assuming the file that declares it is imported. What Lean does
-    not see there does not count: a declaration below the alias, and a private or wanted one of another file."""
+    not see there does not count: a declaration below the alias, a private or wanted one of another file, and a
+    protected one, unless private too, that the alias names without its namespace. One that a `module` leaves
+    private without saying so does count: the index does not tell it from a public one. A nearer one that the index
+    lacks, such as Mathlib's, goes unseen."""
     for _ in range(20):
         if declaration.alias is None:
             return declaration
@@ -2204,7 +2211,8 @@ def alias_target(source, declaration):
         for candidate in declaration.alias.candidates:
             found = [item for item in source.occurrences(candidate)
                      if (item.line < declaration.line if item.path == declaration.path
-                         else not (item.private or item.keyword.endswith("_wanted")))]
+                         else not (item.private or item.keyword.endswith("_wanted")))
+                     and (item.private or not (item.protected and declaration.alias.atomic))]
             if len(found) > 1:
                 return None
             if found:

@@ -2671,7 +2671,8 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
     still pageless, which may state no other page a `Graph:` line names; it then writes the page's row as linked_row
     does and drops the page's own dependency sections (link_edits). It links a page whose own dependency sections link
     any page (own_prerequisites) only to a complete declaration (complete), whose Lean records what it needs, as a
-    linked page's must (docs/graph/pages.md, "Leave no gaps"). Otherwise it links nothing, and gives
+    linked page's must (docs/graph/pages.md, "Leave no gaps"), and none to a declaration that a later merge replaced,
+    under the same name, by one of a sort that does not fit the page's kind. Otherwise it links nothing, and gives
     no page to the pageless candidates in the page's topic, or to all the pageless candidates if none is there, of
     every pull request that names it: they are left for an editor (LinkPlan.left, LinkPlan.withheld). For a candidate
     gone or deprecated at *head*, it withholds as well what the merges that took it away added in the page's topic or in
@@ -2844,7 +2845,12 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
             if state == "keep":
                 pass
             elif len(near) == 1 and near[0] in pageless:
-                if article not in needs or complete(now[near[0]][0]):
+                declared = now[near[0]][0]
+                if not fits(declared, kind):
+                    why = (f"`{near[0]}`, the one declaration in its topic that #{number} adds and that could state "
+                           f"it, is a Lean `{declared.declaration}` on `main` now, and the page records the kind "
+                           f"`{kind}`: linking it is an editor's call")
+                elif article not in needs or complete(declared):
                     target = near[0]
                 else:
                     why = (f"{needs[article]}, and `{near[0]}`, its one candidate, is not complete, so its Lean may "
@@ -4371,6 +4377,7 @@ LEFT_KINDS = (("does not choose between them", "several pull requests name it"),
               ("own dependency sections link", "its own dependency sections link pages"),
               ("cannot drop its own dependency sections", "its dependency sections cannot be cut as Autoform reads them"),
               ("is gone or deprecated on `main` now", "a candidate is gone or deprecated"),
+              ("and the page records the kind", "its one candidate is of another sort now"),
               ("documented declarations in its topic", "several candidates in its topic"),
               ("right in a field's folder", "it sits right in a field's folder"),
               ("only elsewhere", "its candidates are all outside its topic"),
@@ -4511,9 +4518,10 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
         part("Planned pages linked", [
             "A merged pull request's `Graph:` line names each of these planned pages, and the pull request adds one "
             "documented declaration in the page's topic that could state it, which the batch links. The page keeps its "
-            "article id and its text, whose own `## Depends on` and `## Proof depends on` link nothing; its recorded "
-            "kind and counterparts go, and so do those sections, which `sync_wiki.py lean-facts` writes for a linked "
-            "page from the Lean. Compare each page with its declaration:", ""],
+            "article id and its text; its recorded kind and counterparts go, and so do its own `## Depends on` and "
+            "`## Proof depends on`, which `sync_wiki.py lean-facts` writes for a linked page from the Lean. A page "
+            "whose own sections link other pages is linked only to a definition or a proved result, whose Lean records "
+            "all it uses. Compare each page with its declaration:", ""],
             [f"- linked `{link.article}` (kind `{link.kind}`) to `{link.declaration}` (a Lean `{link.keyword}`), from "
              f"#{link.number}'s `Graph:` line: `{link.page}`" for link in links.links],
             f"{len(links.links)} planned pages linked, too many to list here; compare each with its declaration:")
