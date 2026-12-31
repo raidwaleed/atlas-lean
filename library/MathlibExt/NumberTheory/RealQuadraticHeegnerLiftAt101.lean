@@ -141,6 +141,13 @@ torsion would divide five, contradicting this nonzero multiple. Thus the non-tor
 is conditional on `GoodReduction`. The exponential naive height of the abscissa is N, not the
 canonical height of the point.
 
+Background, not formalized here: P is in fact non-torsion, without assuming `GoodReduction`. The
+curve has discriminant −11⁵, so 5 is a prime of good reduction. Since 101 ≡ 1 mod 5, it splits in
+ℚ(√101), so ℚ(√101) embeds in ℚ₅ and P is a point over ℚ₅. Reduction modulo 5 is injective on the
+torsion points over ℚ₅, because its kernel, the formal group of E on 5ℤ₅, is torsion-free. They
+therefore embed into the group of points modulo 5, which has order five, and a torsion P would
+satisfy 5P=0. But 5P is nonzero.
+
 The prime 11 is inert. For the residues of N/d and A/C modulo 11¹⁰⁰, rational reconstruction is
 unique with numerator and denominator at most 10³⁴ and 10⁵⁰ in absolute value, respectively.
 The computation checks that the three reduced complete quotients (b+√101)/(2a), each determined
