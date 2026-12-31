@@ -86,18 +86,9 @@ private theorem getLast?_desc {hi lo : ℕ} (h : lo ≤ hi) : (desc hi lo).getLa
   rfl
 
 private theorem head?_desc {hi lo : ℕ} (h : lo ≤ hi) : (desc hi lo).head? = some hi := by
-  rw [desc, List.head?_reverse, List.getLast?_range']
-  split_ifs with h'
-  · omega
-  · congr 1
-    omega
-
-private theorem getLast?_range'_of_pos {s l : ℕ} (h : 1 ≤ l) :
-    (List.range' s l).getLast? = some (s + l - 1) := by
-  rw [List.getLast?_range']
-  split_ifs with h'
-  · omega
-  · rfl
+  rw [desc, List.head?_reverse, List.getLast?_range', ite_eq_right (by omega)]
+  congr 1
+  omega
 
 private theorem mem_C {q m x : ℕ} : x ∈ C q m ↔ x = 0 ∨ (m ≤ x ∧ x ≤ q) := by
   simp [C, mem_desc]
@@ -110,20 +101,11 @@ private theorem C_succ (q : ℕ) : C q (q + 1) = [0] := by
   rw [C, desc_eq_nil (Nat.lt_succ_self q)]
 
 private theorem getLast?_D {q m l : ℕ} (hl : 1 ≤ l) : (D q m l).getLast? = some (q + l) := by
-  have hne : List.range' (q + 1) l ≠ [] := by
-    rw [Ne, List.range'_eq_nil_iff]
-    omega
-  rw [D, List.getLast?_append_of_ne_nil _ hne, getLast?_range'_of_pos hl]
-  congr 1
-  omega
+  rw [D, List.getLast?_append, List.getLast?_range', ite_eq_right (by omega), Option.some_or,
+    Nat.add_right_comm, Nat.add_sub_cancel]
 
 private theorem getLast?_E {q m j i : ℕ} (h : i ≤ j) : (E q m j i).getLast? = some i := by
-  have hne : desc j i ≠ [] := by
-    intro h'
-    have := (mem_desc (hi := j) (lo := i) (x := i)).mpr ⟨le_rfl, h⟩
-    rw [h'] at this
-    simp at this
-  rw [E, List.getLast?_append_of_ne_nil _ hne, getLast?_desc h]
+  rw [E, List.getLast?_append, getLast?_desc h, Option.some_or]
 
 private theorem mem_D {q m l x : ℕ} :
     x ∈ D q m l ↔ x ∈ C q m ∨ (q + 1 ≤ x ∧ x < q + 1 + l) := by
@@ -152,57 +134,37 @@ private theorem isForm_of_chain {q : ℕ} (hq : 1 ≤ q) (p : List ℕ) :
     have hvp : v ∉ p := fun h => (List.nodup_append.mp hnodup).2.2 v h v (by simp) rfl
     have hadj' : ∀ u, p.getLast? = some u → adjN q u v := fun u hu =>
       hadj u (by rw [hu]; rfl) v (by simp)
+    unfold adjN at hadj'
     rcases ih hhead' hchain' hnodup' with ⟨m, hm1, hm2, rfl⟩ | ⟨m, l, hm1, hm2, hl1, hl2, rfl⟩ |
       ⟨m, j, i, hi1, hij, hjm, hm2, rfl⟩
     · rcases Nat.lt_or_ge q m with hmq | hmq
       · -- the path `[0]`
-        have hm : m = q + 1 := by omega
-        subst m
+        obtain rfl : q + 1 = m := by omega
         rw [C_succ] at hadj' ⊢
         have h0 := hadj' 0 rfl
-        unfold adjN at h0
-        have hv : v = q := by omega
-        subst v
+        obtain rfl : q = v := by omega
         refine Or.inl ⟨q, hq, by omega, ?_⟩
         rw [C, desc_self]
         rfl
       · have h0 := hadj' m (getLast?_C hmq)
-        unfold adjN at h0
-        rcases h0 with h0 | h0 | h0 | h0 | h0
-        · omega
+        obtain ⟨hm, rfl⟩ | rfl : (2 ≤ m ∧ v = m - 1) ∨ v = q + 1 := by omega
         · refine Or.inl ⟨m - 1, by omega, by omega, ?_⟩
-          have hv : v = m - 1 := by omega
-          rw [hv, C, C, List.cons_append, desc_append hm1 (by omega)]
+          rw [C, C, List.cons_append, desc_append hm1 (by omega)]
         · refine Or.inr (Or.inl ⟨m, 1, hm1, hmq, le_rfl, hq, ?_⟩)
-          rw [D, h0.2.2, List.range'_one]
-        · omega
-        · omega
+          rw [D, List.range'_one]
     · have h0 := hadj' (q + l) (getLast?_D hl1)
-      unfold adjN at h0
-      rcases h0 with h0 | h0 | h0 | h0 | h0
-      · omega
-      · omega
-      · omega
-      · refine Or.inr (Or.inl ⟨m, l + 1, hm1, hm2, by omega, by omega, ?_⟩)
-        have hv : v = q + 1 + l := by omega
-        rw [hv, D, D, List.append_assoc, ← List.range'_1_concat]
-      · have hlq : l = q := by omega
-        subst l
-        have hvm : v < m := by
-          by_contra hvm
-          exact hvp (mem_D.mpr (Or.inl (mem_C.mpr (Or.inr ⟨by omega, h0.2.2⟩))))
-        refine Or.inr (Or.inr ⟨m, v, v, h0.2.1, le_rfl, hvm, hm2, ?_⟩)
+      obtain ⟨hl, rfl⟩ | ⟨rfl, hv1, hvq⟩ :
+          (l < q ∧ v = q + 1 + l) ∨ (q = l ∧ 1 ≤ v ∧ v ≤ q) := by omega
+      · refine Or.inr (Or.inl ⟨m, l + 1, hm1, hm2, by omega, hl, ?_⟩)
+        rw [D, D, List.append_assoc, ← List.range'_1_concat]
+      · rw [mem_D, mem_C] at hvp
+        refine Or.inr (Or.inr ⟨m, v, v, hv1, le_rfl, by omega, hm2, ?_⟩)
         rw [E, D, desc_self]
     · have h0 := hadj' i (getLast?_E hij)
-      unfold adjN at h0
-      rcases h0 with h0 | h0 | h0 | h0 | h0
-      · omega
-      · refine Or.inr (Or.inr ⟨m, j, i - 1, by omega, by omega, hjm, hm2, ?_⟩)
-        have hv : v = i - 1 := by omega
-        rw [hv, E, E, List.append_assoc, desc_append hi1 (by omega)]
-      · exact absurd (mem_E.mpr (Or.inr (Or.inl ⟨by omega, by omega⟩))) (h0.2.2 ▸ hvp)
-      · omega
-      · omega
+      rw [mem_E] at hvp
+      obtain ⟨hi, rfl⟩ : 2 ≤ i ∧ v = i - 1 := by omega
+      refine Or.inr (Or.inr ⟨m, j, i - 1, by omega, by omega, hjm, hm2, ?_⟩)
+      rw [E, E, List.append_assoc, desc_append hi1 (by omega)]
 
 /-! ### The forms are simple paths, and their lengths -/
 
@@ -370,97 +332,56 @@ private def decode (q v L : ℕ) : List ℕ :=
   if L = 0 then C q (if v = 0 then q + 1 else v)
   else if q < v then D q (L / (q + 1)) (v - q) else E q (L / (q + 1)) (L % (q + 1)) v
 
-private theorem IsForm.exists_length {q : ℕ} (hq : 1 ≤ q) {f : List ℕ} (hf : IsForm q f) :
-    ∃ L : ℕ, pathLength (dR q) f = L := by
-  rcases hf with ⟨m, -, -, rfl⟩ | ⟨m, l, hm1, hm2, hl1, hl2, rfl⟩ |
-    ⟨m, j, i, hi1, hij, hjm, hm2, rfl⟩
-  · exact ⟨0, by rw [pathLength_C hq, Nat.cast_zero]⟩
-  · exact ⟨_, pathLength_D hq hm1 hm2 hl1 hl2⟩
-  · exact ⟨_, pathLength_E hq hi1 hij hjm hm2⟩
-
-private theorem IsForm.eq_decode {q : ℕ} (hq : 1 ≤ q) {f : List ℕ} (hf : IsForm q f) {v L : ℕ}
-    (hv : f.getLast? = some v) (hL : pathLength (dR q) f = L) : f = decode q v L := by
+/-- For `1 ≤ q`, every list `f` with `IsForm q f` has a last vertex `v` and a natural number `L` as
+its length, and `f` is the list `decode q v L` that `v` and `L` determine. -/
+private theorem IsForm.exists_eq_decode {q : ℕ} (hq : 1 ≤ q) {f : List ℕ} (hf : IsForm q f) :
+    ∃ v L : ℕ, f.getLast? = some v ∧ pathLength (dR q) f = L ∧ f = decode q v L := by
   rcases hf with ⟨m, hm1, hm2, rfl⟩ | ⟨m, l, hm1, hm2, hl1, hl2, rfl⟩ |
     ⟨m, j, i, hi1, hij, hjm, hm2, rfl⟩
-  · rw [pathLength_C hq] at hL
-    have hL0 : L = 0 := by exact_mod_cast hL.symm
-    subst L
+  · have hL : pathLength (dR q) (C q m) = (0 : ℕ) := by rw [pathLength_C hq, Nat.cast_zero]
     rcases Nat.lt_or_ge q m with hmq | hmq
-    · have hm : m = q + 1 := by omega
-      subst m
-      rw [C_succ] at hv
-      have hv0 : v = 0 := by simpa using hv.symm
-      subst v
-      simp [decode, C_succ]
-    · rw [getLast?_C hmq] at hv
-      have := Option.some.inj hv
-      subst v
-      simp [decode, show m ≠ 0 by omega]
-  · rw [pathLength_D hq hm1 hm2 hl1 hl2] at hL
-    have hL' : L = (q + 1) * m := by exact_mod_cast hL.symm
-    rw [getLast?_D hl1] at hv
-    have := Option.some.inj hv
-    subst v L
+    · obtain rfl : q + 1 = m := by omega
+      exact ⟨0, 0, by rw [C_succ]; rfl, hL, by simp [decode]⟩
+    · exact ⟨m, 0, getLast?_C hmq, hL, by simp [decode, show m ≠ 0 by omega]⟩
+  · refine ⟨_, _, getLast?_D hl1, pathLength_D hq hm1 hm2 hl1 hl2, ?_⟩
     have hpos : (q + 1) * m ≠ 0 := Nat.mul_ne_zero (by omega) (by omega)
     simp only [decode, hpos, ↓reduceIte, show q < q + l by omega,
       Nat.mul_div_cancel_left m (Nat.succ_pos q), Nat.add_sub_cancel_left]
-  · rw [pathLength_E hq hi1 hij hjm hm2] at hL
-    have hL' : L = (q + 1) * m + j := by exact_mod_cast hL.symm
-    rw [getLast?_E hij] at hv
-    have := Option.some.inj hv
-    subst v L
-    have hpos : (q + 1) * m + j ≠ 0 := by
-      have : 1 ≤ (q + 1) * m := Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
-      omega
-    have hdiv : ((q + 1) * m + j) / (q + 1) = m := by
-      rw [Nat.mul_add_div (Nat.succ_pos q), Nat.div_eq_of_lt (by omega), Nat.add_zero]
-    have hmod : ((q + 1) * m + j) % (q + 1) = j := by
-      rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
-    simp only [decode, hpos, ↓reduceIte, show ¬ q < i by omega, hdiv, hmod]
+  · refine ⟨_, _, getLast?_E hij, pathLength_E hq hi1 hij hjm hm2, ?_⟩
+    have hj : j < q + 1 := by omega
+    simp only [decode, show (q + 1) * m + j ≠ 0 by omega, ↓reduceIte, show ¬ q < i by omega,
+      Nat.mul_add_div (Nat.succ_pos q), Nat.div_eq_of_lt hj, Nat.add_zero, Nat.mul_add_mod,
+      Nat.mod_eq_of_lt hj]
 
 -- Two forms with the same last vertex and the same length are equal.
 private theorem IsForm.eq_of_getLast?_eq {q : ℕ} (hq : 1 ≤ q) {f f' : List ℕ} (hf : IsForm q f)
     (hf' : IsForm q f') (hlast : f.getLast? = f'.getLast?)
     (hlen : pathLength (dR q) f = pathLength (dR q) f') : f = f' := by
-  obtain ⟨L, hL⟩ := hf.exists_length hq
-  obtain ⟨v, hv⟩ : ∃ v, f.getLast? = some v := by
-    rcases hf with ⟨m, -, -, rfl⟩ | ⟨m, l, -, -, -, -, rfl⟩ | ⟨m, j, i, -, -, -, -, rfl⟩ <;>
-      exact Option.ne_none_iff_exists'.mp (by simp [C, D, E])
-  rw [hf.eq_decode hq hv hL, hf'.eq_decode hq (hlast ▸ hv) (hlen ▸ hL)]
+  obtain ⟨v, L, hv, hL, h⟩ := hf.exists_eq_decode hq
+  obtain ⟨v', L', hv', hL', h'⟩ := hf'.exists_eq_decode hq
+  rw [hv, hv', Option.some_inj] at hlast
+  rw [hL, hL', Nat.cast_inj] at hlen
+  rw [h, h', hlast, hlen]
 
 -- A form ending at `A_i` with `1 ≤ i < q` that is strictly shorter than the path `E q (i + 1) i i`
 -- is the path along the first chain.
 private theorem IsForm.eq_C_of_lt {q i : ℕ} (hq : 1 ≤ q) (hi1 : 1 ≤ i) (hiq : i < q)
     {f : List ℕ} (hf : IsForm q f) (hv : f.getLast? = some i)
     (hlt : pathLength (dR q) f < pathLength (dR q) (E q (i + 1) i i)) : f = C q i := by
-  rw [pathLength_E hq hi1 le_rfl (by omega) (by omega)] at hlt
   rcases hf with ⟨m, hm1, hm2, rfl⟩ | ⟨m, l, hm1, hm2, hl1, hl2, rfl⟩ |
     ⟨m, j, i', hi1', hij, hjm, hm2, rfl⟩
   · rcases Nat.lt_or_ge q m with hmq | hmq
-    · have hm : m = q + 1 := by omega
-      subst m
-      rw [C_succ] at hv
-      have hv0 : (0 : ℕ) = i := by simpa using hv
+    · obtain rfl : q + 1 = m := by omega
+      rw [C_succ, List.getLast?_singleton, Option.some_inj] at hv
       omega
-    · rw [getLast?_C hmq] at hv
-      have := Option.some.inj hv
-      subst m
-      rfl
-  · rw [getLast?_D hl1] at hv
-    have := Option.some.inj hv
+    · rw [Option.some.inj ((getLast?_C hmq).symm.trans hv)]
+  · have := Option.some.inj ((getLast?_D hl1).symm.trans hv)
     omega
-  · rw [getLast?_E hij] at hv
-    have := Option.some.inj hv
-    subst i
-    rw [pathLength_E hq hi1' hij hjm hm2] at hlt
-    have hlt' : (q + 1) * m + j < (q + 1) * (i' + 1) + i' := by exact_mod_cast hlt
-    rcases Nat.lt_or_ge m (i' + 2) with hm | hm
-    · have hm' : m = i' + 1 := by omega
-      subst m
-      omega
-    · have h1 : (q + 1) * (i' + 2) ≤ (q + 1) * m := Nat.mul_le_mul_left _ hm
-      have h2 : (q + 1) * (i' + 2) = (q + 1) * (i' + 1) + (q + 1) := by ring
-      omega
+  · obtain rfl := Option.some.inj ((getLast?_E hij).symm.trans hv)
+    rw [pathLength_E hq hi1' hij hjm hm2, pathLength_E hq hi1 le_rfl (by omega) (by omega),
+      Nat.cast_lt] at hlt
+    have := Nat.mul_le_mul_left (q + 1) (show i' + 1 ≤ m by omega)
+    omega
 
 /-! ### The graph on `Fin (2 * q + 1)` -/
 
@@ -498,14 +419,11 @@ private theorem isSimplePath_graph_iff {q : ℕ} {s t : Fin (2 * q + 1)}
     IsSimplePath (graph q) s t p ↔ (p.map Fin.val).head? = some s.val ∧
       (p.map Fin.val).getLast? = some t.val ∧ (p.map Fin.val).IsChain (adjN q) ∧
       (p.map Fin.val).Nodup := by
-  rw [KShortestPseudoTree.isSimplePath_iff, List.head?_map, List.getLast?_map, List.isChain_map,
-    List.nodup_map_iff Fin.val_injective]
   have hinj := Option.map_injective (Fin.val_injective (n := 2 * q + 1))
-  constructor
-  · rintro ⟨h1, h2, h3, h4⟩
-    exact ⟨by rw [h1]; rfl, by rw [h2]; rfl, h3, h4⟩
-  · rintro ⟨h1, h2, h3, h4⟩
-    exact ⟨hinj (h1.trans rfl), hinj (h2.trans rfl), h3, h4⟩
+  rw [KShortestPseudoTree.isSimplePath_iff, List.head?_map, List.getLast?_map, List.isChain_map,
+    List.nodup_map_iff Fin.val_injective, ← Option.map_some, ← Option.map_some, hinj.eq_iff,
+    hinj.eq_iff]
+  rfl
 
 private theorem isForm_of_mem_simplePaths {q : ℕ} (hq : 1 ≤ q) {t : Fin (2 * q + 1)}
     {p : List (Fin (2 * q + 1))} (hp : p ∈ simplePaths (graph q) 0 t) :
@@ -515,11 +433,8 @@ private theorem isForm_of_mem_simplePaths {q : ℕ} (hq : 1 ≤ q) {t : Fin (2 *
 
 private theorem lt_of_mem_E {q m j i x : ℕ} (hjm : j < m) (hm2 : m ≤ q) (hx : x ∈ E q m j i) :
     x < 2 * q + 1 := by
-  rcases mem_E.mp hx with hx | hx | hx
-  · have := mem_C.mp hx
-    omega
-  · omega
-  · omega
+  rw [mem_E, mem_C] at hx
+  omega
 
 -- The vertex `A_i`.
 private def vtx (q i : ℕ) (hi : i ≤ q) : Fin (2 * q + 1) := ⟨i, by omega⟩
@@ -584,69 +499,40 @@ public theorem exists_card_pseudoTree_ge {k : ℕ} (hk : 2 ≤ k) (N : ℕ) :
   · -- The prefixes `D q (i + 1) l` of the second shortest paths are distinct tree nodes.
     set S := Finset.Icc 1 (q - 1) ×ˢ Finset.Icc 1 q with hS
     set F : ℕ × ℕ → List (Fin (2 * q + 1)) := fun x => toFin q (D q (x.1 + 1) x.2) with hF
-    have hFval : ∀ x ∈ S, (F x).map Fin.val = D q (x.1 + 1) x.2 := by
+    have hmem : ∀ x ∈ S, 1 ≤ x.1 ∧ x.1 < q ∧ 1 ≤ x.2 ∧ x.2 ≤ q := by
       intro x hx
       rw [hS, Finset.mem_product, Finset.mem_Icc, Finset.mem_Icc] at hx
-      refine map_val_toFin fun y hy => ?_
-      rcases mem_D.mp hy with hy | hy
-      · have := mem_C.mp hy
-        omega
-      · omega
+      omega
+    have hFval : ∀ x ∈ S, (F x).map Fin.val = D q (x.1 + 1) x.2 := by
+      intro x hx
+      obtain ⟨-, hx2, -, hx4⟩ := hmem x hx
+      exact map_val_toFin fun y hy =>
+        lt_of_mem_E x.1.lt_succ_self hx2 ((D_prefix_E (i := x.1) hx4).subset hy)
     have hinj : Set.InjOn F S := by
       intro x hx y hy hxy
-      have hx' := hx
-      have hy' := hy
-      rw [Finset.mem_coe, hS, Finset.mem_product, Finset.mem_Icc, Finset.mem_Icc] at hx' hy'
+      obtain ⟨-, hx2, hx3, hx4⟩ := hmem x hx
+      obtain ⟨-, hy2, hy3, hy4⟩ := hmem y hy
       have hD : D q (x.1 + 1) x.2 = D q (y.1 + 1) y.2 := by
         rw [← hFval x hx, ← hFval y hy, hxy]
-      have hl : x.2 = y.2 := by
-        have h := congrArg List.getLast? hD
-        rw [getLast?_D hx'.2.1, getLast?_D hy'.2.1] at h
-        have := Option.some.inj h
-        omega
-      have hm : x.1 = y.1 := by
-        have h := congrArg (pathLength (dR q)) hD
-        rw [pathLength_D hq (by omega) (by omega) hx'.2.1 hx'.2.2,
-          pathLength_D hq (by omega) (by omega) hy'.2.1 hy'.2.2] at h
-        have h' : (q + 1) * (x.1 + 1) = (q + 1) * (y.1 + 1) := by exact_mod_cast h
-        have := Nat.eq_of_mul_eq_mul_left (Nat.succ_pos q) h'
-        omega
-      exact Prod.ext hm hl
+      have hl := congrArg List.getLast? hD
+      rw [getLast?_D hx3, getLast?_D hy3, Option.some_inj] at hl
+      have hm := congrArg (pathLength (dR q)) hD
+      rw [pathLength_D hq (by omega) hx2 hx3 hx4, pathLength_D hq (by omega) hy2 hy3 hy4,
+        Nat.cast_inj] at hm
+      have := Nat.eq_of_mul_eq_mul_left (Nat.succ_pos q) hm
+      exact Prod.ext (by omega) (by omega)
     have hsub : S.image F ⊆ pseudoTree (graph q) (len q) 0 k := by
-      intro p hp
-      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hp
-      have hx' := hx
-      rw [hS, Finset.mem_product, Finset.mem_Icc, Finset.mem_Icc] at hx'
-      have hiq : x.1 < q := by omega
-      refine mem_pseudoTree.mpr (Or.inr ⟨vtx q x.1 hiq.le, ?_, toFin q (E q (x.1 + 1) x.1 x.1),
-        topPaths_mono hk (mem_topPaths_two hq hx'.1.1 hiq), ?_, ?_⟩)
-      · intro h
-        have := congrArg Fin.val h
-        simp only [vtx, Fin.val_zero] at this
-        omega
-      · intro h
-        have := congrArg List.length h
-        simp [hF, toFin, D, C] at this
-      · exact (D_prefix_E hx'.2.2).map _
-    have hcardS : S.card = (q - 1) * q := by
-      rw [hS, Finset.card_product, Nat.card_Icc, Nat.card_Icc]
-      congr 1
-    have hcard : (q - 1) * q ≤ (pseudoTree (graph q) (len q) 0 k).card := by
-      rw [← hcardS, ← Finset.card_image_of_injOn hinj]
-      exact Finset.card_le_card hsub
-    rw [Fintype.card_fin]
-    have hq2 : (2 : ℝ) ≤ q := by
-      rw [hqdef]
-      push_cast
-      linarith [(N.cast_nonneg : (0 : ℝ) ≤ N)]
-    have hcard' : ((q : ℝ) - 1) * q ≤ (pseudoTree (graph q) (len q) 0 k).card := by
-      have : (((q - 1) * q : ℕ) : ℝ) = ((q : ℝ) - 1) * q := by
-        rw [Nat.cast_mul, Nat.cast_sub hq, Nat.cast_one]
-      rw [← this]
-      exact_mod_cast hcard
-    have : ((2 * q + 1 : ℕ) : ℝ) ^ 2 / 16 ≤ ((q : ℝ) - 1) * q := by
-      push_cast
-      nlinarith
-    linarith
+      refine Finset.image_subset_iff.mpr fun x hx => ?_
+      obtain ⟨hx1, hx2, -, hx4⟩ := hmem x hx
+      exact mem_pseudoTree.mpr (Or.inr ⟨vtx q x.1 hx2.le, Fin.ne_of_val_ne (Nat.ne_of_gt hx1),
+        toFin q (E q (x.1 + 1) x.1 x.1), topPaths_mono hk (mem_topPaths_two hq hx1 hx2),
+        by simp [hF, toFin, D, C], (D_prefix_E hx4).map _⟩)
+    have hcard : ((N : ℝ) + 1) * (N + 2) ≤ (pseudoTree (graph q) (len q) 0 k).card := by
+      have h := Finset.card_le_card hsub
+      rw [Finset.card_image_of_injOn hinj, hS, Finset.card_product, Nat.card_Icc, Nat.card_Icc] at h
+      exact_mod_cast h
+    rw [Fintype.card_fin, hqdef]
+    push_cast
+    nlinarith [(N.cast_nonneg : (0 : ℝ) ≤ N)]
 
 end Cslib.Bioinformatics.GeneNetworks.KShortestPseudoTree.ChainExample
