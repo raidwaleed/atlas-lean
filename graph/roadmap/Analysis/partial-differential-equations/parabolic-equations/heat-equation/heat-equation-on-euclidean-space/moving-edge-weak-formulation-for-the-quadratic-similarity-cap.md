@@ -54,7 +54,7 @@ from the one-sided spatial derivatives at the moving edges.
 
 ## Related topics
 
-- [Finite-mass similarity profiles for diffusion with a power-law coefficient](finite-mass-similarity-for-power-law-diffusion.md) gives the forward example with $m=1$ and $C=R^2/6$.
+- [Weak moving interfaces and initial measures of the finite-mass power-law family](weak-moving-interfaces-and-initial-measures-of-the-finite-mass-power-law-family.md) gives the forward example with $m=1$ and $C=R^2/6$.
 
 ## Sources
 
