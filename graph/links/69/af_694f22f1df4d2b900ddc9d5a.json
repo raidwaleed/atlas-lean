@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/flatness-and-etaleness-criteria-steps/flat.md"}], "id": "af_694f22f1df4d2b900ddc9d5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AbelianSchemeCat.IsIsogeny.flat"}}]}

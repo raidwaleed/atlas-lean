@@ -45,3 +45,5 @@ The equational criterion tests flatness by triviality of finite linear relations
 ## Faithfully flat base change
 
 - [What faithfully flat base change detects](faithfully-flat-detection-and-descent/README.md)
+
+- [Descent of flatness along a faithfully flat module](flat-of-faithfully-flat-of-flat.md)
