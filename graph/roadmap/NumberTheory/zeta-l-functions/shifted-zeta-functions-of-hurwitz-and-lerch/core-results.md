@@ -14,16 +14,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Hurwitz zeta function and its meromorphic continuation with a simple pole at one
-2. Hurwitz's formula for the zeta function with a shift as a Fourier series
-3. Values of the Hurwitz zeta function at nonpositive integers by Bernoulli polynomials
-4. Dirichlet $L$-functions as combinations of Hurwitz zeta functions at rational shifts
-5. Lerch's transformation formula for the periodic zeta function with a shift
-6. Laurent expansion at one and the generalised Stieltjes constants
-7. Davenport–Heilbronn theorem on infinitely many zeros to the right of one for rational shifts strictly between zero and one other than one half
-8. Lerch transcendent as a Mellin integral for a shifted geometric series
+- Hurwitz zeta function and its meromorphic continuation with a simple pole at one: [Lerch's formula for the Hurwitz zeta function at $s = 0$](../dirichlet-l-functions/lerch-formula-hurwitz-zeta.md), in its first sentence
+- Values of the Hurwitz zeta function at nonpositive integers by Bernoulli polynomials: [Values of the Hurwitz zeta function at nonpositive integers](hurwitz-zeta-at-nonpositive-integers.md)
+- Laurent expansion at one and the generalised Stieltjes constants: [Laurent expansion of the Hurwitz zeta function at one](laurent-expansion-of-the-hurwitz-zeta-function.md)
+- Lerch transcendent as a Mellin integral for a shifted geometric series: [Integral representation of the Lerch transcendent](integral-for-the-lerch-transcendent.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Hurwitz's formula for the zeta function with a shift as a Fourier series
+2. Dirichlet $L$-functions as combinations of Hurwitz zeta functions at rational shifts; a part, a special case or a related result is on [The derivative at $s = 0$ of a Dirichlet $L$-function through the gamma function](../dirichlet-l-functions/dirichlet-l-derivative-at-zero-gamma.md)
+3. Lerch's transformation formula for the periodic zeta function with a shift
+4. Davenport–Heilbronn theorem on infinitely many zeros to the right of one for rational shifts strictly between zero and one other than one half
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
