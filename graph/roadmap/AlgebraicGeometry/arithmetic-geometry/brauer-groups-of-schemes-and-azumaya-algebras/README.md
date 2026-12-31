@@ -5,3 +5,6 @@ Azumaya algebras over schemes and the second cohomology of the multiplicative gr
 Mathematics Subject Classification (MSC2020): 14F22.
 
 - [Azumaya algebras, étale cohomology and residues of Brauer classes: core results](core-results.md)
+- [Restriction of Brauer classes on a regular integral Noetherian scheme to its function field](restriction-to-the-function-field.md)
+- [Brauer group of a smooth curve over an algebraically closed field](brauer-group-of-a-smooth-curve.md)
+- [Brauer group of a smooth connected complex projective variety](brauer-group-of-a-complex-projective-variety.md)
