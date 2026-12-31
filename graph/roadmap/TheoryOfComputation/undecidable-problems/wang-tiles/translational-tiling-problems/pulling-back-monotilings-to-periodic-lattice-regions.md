@@ -40,13 +40,15 @@ cover its region exactly once and meet no point outside it.
 
 ## Proof depends on
 
-None.
+- [Lifting a monotiling along a quotient map](../../../../Combinatorics/tilings-board-placements/periodic-tiling-conjecture/lifting-a-monotiling-along-a-quotient-map.md), for the exact coverage by lifted translation sets
+- [Exchanging one cell of a tile forces a period of the tiling set](../../../../Combinatorics/tilings-board-placements/periodic-tiling-conjecture/exchanging-one-cell-of-a-tile-forces-a-period.md), for the invariance under $\ker\pi$ of the translation set at height zero in a tiling of $P'$ by nonempty $T$
 
 ## Expansion
 
-The missing results are computability of the tile and period data, exact coverage by lifted
-translation sets, and invariance under $\ker\pi$ of the height-zero translation set in any
-tiling of $P'$ by nonempty $T$.
+The exact coverage by lifted translation sets and the invariance under $\ker\pi$ of the
+translation set at height zero in any tiling of $P'$ by nonempty $T$ have pages, listed above, for general abelian groups. The
+computability of the tile and period data and the decomposition of a tiling of $P'$ into slabs
+of height $q$ are short and need no page. It remains to settle the two pages.
 
 ## Sources
 
