@@ -129,15 +129,23 @@ private structure ChangeBounds (n lo hi : ℕ) : Prop where
   reachesLo : lo ∈ Set.range (changes n)
   reachesHi : hi ∈ Set.range (changes n)
 
+/-- A window of `n` edges starting at `i` has at most `n` changes. -/
+private theorem changes_le_length (n i : ℕ) : changes n i ≤ n := by
+  induction n generalizing i with
+  | zero => rfl
+  | succ n ih =>
+    rw [changes]
+    exact Nat.add_le_add (ih _) (edge_le_one i)
+
+/-- If `h` gives attained bounds `[lo, hi]` for `n` edges, then `lo ≤ hi ≤ n`. -/
+private theorem ChangeBounds.endpoints_le {n lo hi : ℕ} (h : ChangeBounds n lo hi) :
+    lo ≤ hi ∧ hi ≤ n := by
+  obtain ⟨i, rfl⟩ := h.reachesHi
+  exact ⟨(h.bounds i).1, changes_le_length n i⟩
+
 private theorem exists_changeBounds (n : ℕ) : ∃ lo hi, ChangeBounds n lo hi := by
-  have le_length (k i : ℕ) : changes k i ≤ k := by
-    induction k generalizing i with
-    | zero => rfl
-    | succ k ih =>
-      rw [changes]
-      exact Nat.add_le_add (ih _) (edge_le_one i)
   let s := Set.range (changes n)
-  have hb : BddAbove s := ⟨n, fun _ ⟨i, hi⟩ => hi ▸ le_length n i⟩
+  have hb : BddAbove s := ⟨n, fun _ ⟨i, hi⟩ => hi ▸ changes_le_length n i⟩
   have hne : s.Nonempty := Set.range_nonempty _
   exact ⟨sInf s, sSup s, fun i =>
     ⟨Nat.sInf_le (Set.mem_range_self i), le_csSup hb (Set.mem_range_self i)⟩,
@@ -195,88 +203,6 @@ private theorem edge_double_add_one (i : ℕ) : edge (2 * i + 1) = 1 - edge i :=
     thueMorse_double]
   cases thueMorse i <;> cases thueMorse (i + 1) <;> rfl
 
-private theorem edge_four (i : ℕ) :
-    edge (4 * i) = 1 ∧ edge (4 * i + 1) = 0 ∧
-      edge (4 * i + 2) = 1 ∧ edge (4 * i + 3) = edge i := by
-  rw [show 4 * i + 3 = 2 * (2 * i + 1) + 1 by omega,
-    show 4 * i + 2 = 2 * (2 * i + 1) by omega, show 4 * i = 2 * (2 * i) by omega]
-  simp [edge_double_add_one, edge_double]
-  have := edge_le_one i
-  omega
-
-private theorem edge_four_prefix (i r : ℕ) (hr : r < 3) :
-    edge (4 * i + r) = if r = 1 then 0 else 1 := by
-  obtain ⟨h₀, h₁, h₂, _⟩ := edge_four i
-  obtain rfl | rfl | rfl : r = 0 ∨ r = 1 ∨ r = 2 := by omega
-  · exact h₀
-  · exact h₁
-  · exact h₂
-
-private theorem changes_aligned (n i : ℕ) :
-    changes (4 * n) (4 * i) = 2 * n + changes n i := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [show 4 * (n + 1) = 4 * n + 1 + 1 + 1 + 1 by omega]
-    simp only [changes_snoc, ih]
-    obtain ⟨h₀, h₁, h₂, h₃⟩ := edge_four (i + n)
-    simp only [Nat.mul_add, Nat.add_assoc] at h₀ h₁ h₂ h₃ ⊢
-    omega
-
--- Shifting the start by up to three positions replaces each removed edge by an equal one.
-private theorem changes_four_mul (n i r : ℕ) (hr : r < 4) :
-    changes (4 * n) (4 * i + r) = 2 * n + changes n i := by
-  induction r with
-  | zero => exact changes_aligned n i
-  | succ r ih =>
-    have hs := changes_snoc (4 * n) (4 * i + r)
-    change changes (4 * n) (4 * i + r + 1) + edge (4 * i + r) = _ at hs
-    rw [ih (by omega), show 4 * i + r + 4 * n = 4 * (i + n) + r by omega,
-      edge_four_prefix i r (by omega), edge_four_prefix (i + n) r (by omega)] at hs
-    exact Nat.add_right_cancel hs
-
-private theorem bounds_four_add_one {n lo hi : ℕ} (h : ChangeBounds n lo hi) :
-    ChangeBounds (4 * n + 1) (2 * n + lo) (2 * n + hi + 1) := by
-  have count (i r : ℕ) (hr : r < 4) :
-      changes (4 * n + 1) (4 * i + r) = 2 * n + changes n i + edge (4 * (i + n) + r) := by
-    rw [changes_snoc, changes_four_mul n i r hr, show 4 * i + r + 4 * n = 4 * (i + n) + r by omega]
-  constructor
-  · intro j
-    have hc := count (j / 4) (j % 4) (by omega)
-    rw [show 4 * (j / 4) + j % 4 = j by omega] at hc
-    have := h.bounds (j / 4)
-    have := edge_le_one (4 * (j / 4 + n) + j % 4)
-    omega
-  · obtain ⟨i, hi⟩ := h.reachesLo
-    exact ⟨4 * i + 1, by rw [count i 1 (by decide), (edge_four (i + n)).2.1, hi, Nat.add_zero]⟩
-  · obtain ⟨i, hi⟩ := h.reachesHi
-    exact ⟨4 * i + 0, by rw [count i 0 (by decide), Nat.add_zero, (edge_four (i + n)).1, hi]⟩
-
-private theorem bounds_four_sub_one {n lo hi : ℕ} (hn : 0 < n) (h : ChangeBounds n lo hi) :
-    ChangeBounds (4 * n - 1) (2 * n + lo - 1) (2 * n + hi) := by
-  have count (i r : ℕ) (hr : r < 4) :
-      changes (4 * n - 1) (4 * i + r) + edge (4 * i + r + (4 * n - 1)) =
-        2 * n + changes n i := by
-    rw [← changes_snoc, show 4 * n - 1 + 1 = 4 * n by omega, changes_four_mul n i r hr]
-  constructor
-  · intro j
-    have hc := count (j / 4) (j % 4) (by omega)
-    rw [show 4 * (j / 4) + j % 4 = j by omega] at hc
-    have := h.bounds (j / 4)
-    have := edge_le_one (j + (4 * n - 1))
-    omega
-  · obtain ⟨i, hi⟩ := h.reachesLo
-    refine ⟨4 * i + 1, ?_⟩
-    have hc := count i 1 (by decide)
-    rw [show 4 * i + 1 + (4 * n - 1) = 4 * (i + n) by omega, (edge_four (i + n)).1, hi] at hc
-    omega
-  · obtain ⟨i, hi⟩ := h.reachesHi
-    refine ⟨4 * i + 2, ?_⟩
-    have hc := count i 2 (by decide)
-    rw [show 4 * i + 2 + (4 * n - 1) = 4 * (i + n) + 1 by omega,
-      (edge_four (i + n)).2.1, hi, Nat.add_zero] at hc
-    exact hc
-
 private theorem alternations_factor (n i : ℕ) :
     alternations (factorList thueMorse (n + 1) i) = changes n i := by
   induction n generalizing i with
@@ -322,21 +248,31 @@ private theorem changes_two_mul (n i : ℕ) :
       edge_double, edge_double_add_one]
     omega
 
--- Reflection exchanges the two attained endpoints of the shorter change-count interval.
-private theorem bounds_two_mul {n lo hi : ℕ} (h : ChangeBounds n lo hi) :
-    ChangeBounds (2 * n) (2 * n - hi) (2 * n - lo) := by
-  obtain ⟨iLo, hiLo⟩ := h.reachesLo
-  obtain ⟨iHi, hiHi⟩ := h.reachesHi
-  have hLo := (changes_two_mul n iLo).1
-  have hHi := (changes_two_mul n iHi).1
-  refine ⟨fun i => ?_, ⟨2 * iHi, by omega⟩, ⟨2 * iLo, by omega⟩⟩
+/-- Let `h` and `h'` give attained bounds `[lo, hi]` and `[lo', hi']` for `n` and `m` edges,
+with the first counts pointwise at most the second (`hle`). If the `k`-edge counts at even
+and odd starts respectively complement those counts to `k` (`count`), their attained bounds
+are `[k - hi', k - lo]`. -/
+private theorem bounds_of_reflection {n m k lo hi lo' hi' : ℕ}
+    (h : ChangeBounds n lo hi) (h' : ChangeBounds m lo' hi')
+    (hle : ∀ i, changes n i ≤ changes m i)
+    (count : ∀ i, changes k (2 * i) + changes n i = k ∧
+      changes k (2 * i + 1) + changes m i = k) :
+    ChangeBounds k (k - hi') (k - lo) := by
+  obtain ⟨iLo, rfl⟩ := h.reachesLo
+  obtain ⟨iHi, rfl⟩ := h'.reachesHi
+  refine ⟨fun i => ?_, ⟨2 * iHi + 1, Nat.eq_sub_of_add_eq (count iHi).2⟩,
+    ⟨2 * iLo, Nat.eq_sub_of_add_eq (count iLo).1⟩⟩
   obtain ⟨j, hj⟩ : ∃ j, i = 2 * j ∨ i = 2 * j + 1 := ⟨i / 2, by omega⟩
-  have hb := h.bounds j
-  rcases hj with rfl | rfl
-  · have := (changes_two_mul n j).1
-    omega
-  · have := (changes_two_mul n j).2
-    omega
+  have := (h.bounds j).1
+  have := (h'.bounds j).2
+  have := hle j
+  have := count j
+  rcases hj with rfl | rfl <;> omega
+
+/-- Given attained bounds `h` for `n` edges, both start parities reflect them for `2 * n`. -/
+private theorem bounds_two_mul {n lo hi : ℕ} (h : ChangeBounds n lo hi) :
+    ChangeBounds (2 * n) (2 * n - hi) (2 * n - lo) :=
+  bounds_of_reflection h h (fun _ => le_rfl) (changes_two_mul n)
 
 /-- **Reduced complexity of the Thue–Morse word at odd lengths.** Let $t$ be the Thue–Morse
 sequence and $\rho^{\mathrm{red}}_t$ its reduced factor complexity. For every odd natural
@@ -370,19 +306,40 @@ private theorem changes_two_mul_add_one (n i : ℕ) :
     show 2 * i + 1 + 2 * n = 2 * (i + n) + 1 by omega, edge_double, edge_double_add_one]
   omega
 
--- The witnesses rule out truncation when converting the attained bounds to signed differences.
-private theorem extrema_of_add_bounds {n lo hi : ℕ}
-    (bounds : ∀ i, n ≤ changes n i + hi ∧ changes n i + lo ≤ n)
-    (reachesMin : ∃ i, changes n i + hi = n) (reachesMax : ∃ i, changes n i + lo = n) :
-    (minAlt (n + 1) : ℤ) = (n : ℤ) - hi ∧ (maxAlt (n + 1) : ℤ) = (n : ℤ) - lo := by
-  obtain ⟨i, hMin⟩ := reachesMin
-  obtain ⟨j, hMax⟩ := reachesMax
-  have h : ChangeBounds n (n - hi) (n - lo) := by
-    refine ⟨fun k => ?_, ⟨i, by omega⟩, ⟨j, by omega⟩⟩
-    have := bounds k
-    omega
-  have := extrema_of_bounds h
-  omega
+/-- Given attained bounds `h` for `n` edges and `h'` for `n + 1` edges, the bounds for
+`2 * n + 1` edges reflect the longer window's maximum `hi'` and the shorter one's minimum `lo`. -/
+private theorem bounds_two_mul_add_one {n lo hi lo' hi' : ℕ}
+    (h : ChangeBounds n lo hi) (h' : ChangeBounds (n + 1) lo' hi') :
+    ChangeBounds (2 * n + 1) (2 * n + 1 - hi') (2 * n + 1 - lo) := by
+  apply bounds_of_reflection h h' _ (changes_two_mul_add_one n)
+  intro i
+  rw [changes_snoc]
+  exact Nat.le_add_right _ _
+
+/-- For positive `n` (`hn`), given attained bounds `h` for `n` edges and `h'` for `n - 1`
+edges, the bounds for `2 * n - 1` edges reflect the maximum `hi` and the minimum `lo'`. -/
+private theorem bounds_two_mul_sub_one {n lo hi lo' hi' : ℕ} (hn : 0 < n)
+    (h : ChangeBounds n lo hi) (h' : ChangeBounds (n - 1) lo' hi') :
+    ChangeBounds (2 * n - 1) (2 * n - 1 - hi) (2 * n - 1 - lo') := by
+  rw [show 2 * n - 1 = 2 * (n - 1) + 1 by omega]
+  exact bounds_two_mul_add_one h' (by rwa [Nat.sub_add_cancel hn])
+
+/-- If `h` gives attained bounds `[lo, hi]` for `n` edges, the bounds for `4 * n + 1`
+are `[2 * n + lo, 2 * n + hi + 1]`. -/
+private theorem bounds_four_add_one {n lo hi : ℕ} (h : ChangeBounds n lo hi) :
+    ChangeBounds (4 * n + 1) (2 * n + lo) (2 * n + hi + 1) := by
+  obtain ⟨lo', hi', h'⟩ := exists_changeBounds (n + 1)
+  have := h.endpoints_le
+  convert bounds_two_mul_add_one (bounds_two_mul h) (bounds_two_mul_add_one h h') using 1 <;> omega
+
+/-- For positive `n` (`hn`), if `h` gives attained bounds `[lo, hi]` for `n` edges, the
+bounds for `4 * n - 1` are `[2 * n + lo - 1, 2 * n + hi]`. -/
+private theorem bounds_four_sub_one {n lo hi : ℕ} (hn : 0 < n) (h : ChangeBounds n lo hi) :
+    ChangeBounds (4 * n - 1) (2 * n + lo - 1) (2 * n + hi) := by
+  obtain ⟨lo', hi', h'⟩ := exists_changeBounds (n - 1)
+  have := h.endpoints_le
+  convert bounds_two_mul_sub_one (by omega) (bounds_two_mul h)
+    (bounds_two_mul_sub_one hn h h') using 1 <;> omega
 
 /-- **Doubling recurrences for Thue–Morse alternation extrema.** For a natural number $k$, let
 $m_k$ and $M_k$ be the least and the largest number of alternations (positions where two adjacent
@@ -405,37 +362,14 @@ public theorem minAlt_maxAlt_two_mul (n : ℕ) (hn : 2 ≤ n) :
   have hmin' := (extrema_of_bounds h').1
   rw [hn'] at hmin'
   rw [hmin, hmax, hmin']
-  obtain ⟨iLo, hiLo⟩ := h.reachesLo
-  obtain ⟨iHi, hiHi⟩ := h.reachesHi
-  obtain ⟨iLo', hiLo'⟩ := h'.reachesLo
-  -- A factor of even length has one fewer edge than a factor of odd length.
-  have evenCount (i : ℕ) := changes_two_mul_add_one (n - 1) i
-  simp only [hn', show 2 * (n - 1) + 1 = 2 * n - 1 by omega] at evenCount
-  -- Extending the short window by an edge cannot decrease its count. The even-start
-  -- factors attain the maximum using the short window; the odd-start factors attain
-  -- the minimum using the long window.
-  have evenBounds (i : ℕ) :
-      2 * n - 1 ≤ changes (2 * n - 1) i + hi ∧ changes (2 * n - 1) i + lo' ≤ 2 * n - 1 := by
-    obtain ⟨j, hj⟩ : ∃ j, i = 2 * j ∨ i = 2 * j + 1 := ⟨i / 2, by omega⟩
-    have hs := changes_snoc (n - 1) j
-    rw [hn'] at hs
-    have hlo := (h'.bounds j).1
-    have hhi := (h.bounds j).2
-    rcases hj with rfl | rfl
-    · have := (evenCount j).1
-      omega
-    · have := (evenCount j).2
-      omega
-  have heven := extrema_of_add_bounds evenBounds
-    ⟨2 * iHi + 1, by rw [← hiHi]; exact (evenCount iHi).2⟩
-    ⟨2 * iLo', by rw [← hiLo']; exact (evenCount iLo').1⟩
+  -- An even-length factor has one fewer edge than the next odd-length factor.
+  have heven := extrema_of_bounds (bounds_two_mul_sub_one (by omega) h h')
   rw [show 2 * n - 1 + 1 = 2 * n by omega] at heven
-  -- For odd length both start parities use the same smaller window.
-  obtain ⟨hoddMin, hoddMax⟩ := extrema_of_bounds (bounds_two_mul h)
-  -- The attained extrema are at most `2 * n`, so the subtractions do not truncate.
-  have hH := (changes_two_mul n iHi).1
-  have hL := (changes_two_mul n iLo).1
-  exact ⟨by omega, by omega, by omega, by omega⟩
+  have hodd := extrema_of_bounds (bounds_two_mul h)
+  -- Attainment rules out truncation in the natural-number subtractions.
+  have := h.endpoints_le
+  have := h'.endpoints_le
+  omega
 
 /-- **Quadrupling recurrences for Thue–Morse alternation extrema.** For a natural number $k$, let
 $m_k$ and $M_k$ be the least and the largest number of alternations (positions where two adjacent
