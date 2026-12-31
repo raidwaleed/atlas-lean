@@ -21,6 +21,9 @@ Fix a supported history $h$ at step $k$ and center the next value at its conditi
 ## Depends on
 
 - [Finite-horizon adaptive discrete process and its supermartingales](finite-horizon-adaptive-discrete-process.md)
+- [Submartingales of a finite-horizon adaptive discrete process](adaptive-discrete-submartingale.md)
+- [Martingales of a finite-horizon adaptive discrete process](adaptive-discrete-martingale.md)
+- [Law of an adaptive history](../adaptive-event-count/history-law.md)
 
 ## Proof depends on
 
