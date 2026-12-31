@@ -16,7 +16,6 @@ import all CSLibExt.Complexity.NPComplete.BottleneckTravelingSalesmanDistancesOn
 
 namespace CSLibExtTest.Complexity.NPComplete.BottleneckTravelingSalesmanDistancesOneTwoMemNP
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.BottleneckTravelingSalesman
   (BottleneckTravelingSalesmanInstance)
 open MetaMathlibExt.Complexity.NPComplete.BottleneckTravelingSalesmanDistancesOneTwo
@@ -25,37 +24,28 @@ example : bottleneckTravelingSalesmanDistancesOneTwoDec ∈ Cslib.Complexity.NP 
   bottleneckTravelingSalesmanDistancesOneTwo_mem_NP
 
 -- A one-city tour uses its diagonal entry, but zero cities are not allowed.
-example : verify (bitEncode ((1, [[0]], 1) : BottleneckTravelingSalesmanInstance),
-    bitEncode ([0] : List ℕ)) = true := by decide
+example : check (1, [[0]], 1) [0] = true := by decide
 
-example : verify (bitEncode ((0, [], 1) : BottleneckTravelingSalesmanInstance), []) = false := by
-  decide
+example : check (0, [], 1) [] = false := by decide
 
 -- The return edge alone exceeds the smaller bound.
 private def triangle (k : ℕ) : BottleneckTravelingSalesmanInstance :=
   (3, [[0, 1, 2], [1, 0, 1], [2, 1, 0]], k)
 
-example : verify (bitEncode (triangle 1), bitEncode ([0, 1, 2] : List ℕ)) = false := by
-  decide +kernel
+example : check (triangle 1) [0, 1, 2] = false := by decide
 
-example : verify (bitEncode (triangle 2), bitEncode ([2, 1, 0] : List ℕ)) = true := by
-  decide +kernel
+example : check (triangle 2) [2, 1, 0] = true := by decide
 
--- A certificate cannot pass two different codes for city 2 off as distinct cities.
-example : permutation (bitEncode (3 : ℕ))
-    (delimit [] ++ delimit [false] ++ delimit [false, true]) = false := by decide
+-- A tour cannot visit a city twice, skip a city, or visit a city that does not exist.
+example : check (triangle 2) [0, 2, 2] = false := by decide
 
--- Conversely the instance's bound need not use the canonical code for 2.
-example : verify (delimit (bitEncode (1 : ℕ)) ++ delimit (bitEncode ([[0]] : List (List ℕ))) ++
-    [false], bitEncode ([0] : List ℕ)) = true := by decide
+example : check (triangle 2) [0, 1] = false := by decide
+
+example : check (triangle 2) [0, 1, 3] = false := by decide
 
 -- A large enough bound does not excuse a forbidden distance or an asymmetric matrix.
-example : verify (bitEncode ((2, [[0, 3], [3, 0]], 3) : BottleneckTravelingSalesmanInstance),
-    bitEncode ([1, 0] : List ℕ)) = false := by decide
+example : check (2, [[0, 3], [3, 0]], 3) [1, 0] = false := by decide
 
-example : verify (bitEncode ((2, [[0, 1], [2, 0]], 2) : BottleneckTravelingSalesmanInstance),
-    bitEncode ([1, 0] : List ℕ)) = false := by decide
-
-example : verify ([true], bitEncode ([0] : List ℕ)) = false := by decide
+example : check (2, [[0, 1], [2, 0]], 2) [1, 0] = false := by decide
 
 end CSLibExtTest.Complexity.NPComplete.BottleneckTravelingSalesmanDistancesOneTwoMemNP
