@@ -120,6 +120,18 @@ private lemma sum_logit_eq {f : Y} {c : ℝ → ℝ} {z : ℝ → Y → ℝ}
     ite_eq_left (mem_univ f)]
   ring
 
+-- Along the flow, `exp (-z y) - exp (-z y₀)` is constant for answers `y` and `y₀` other than `f`.
+private lemma exp_neg_diff_eq {f y y₀ : Y} (hy : y ≠ f) (hy₀ : y₀ ≠ f)
+    {c : ℝ → ℝ} {z : ℝ → Y → ℝ}
+    (hz : ∀ t y, HasDerivAt (fun τ => z τ y)
+      (-(c t) * ((if y = f then 1 else 0) - softmax (z t) y)) t) (t : ℝ) :
+    exp (-z t y) - exp (-z t y₀) = exp (-z 0 y) - exp (-z 0 y₀) := by
+  suffices h : ∀ τ, HasDerivAt (fun τ => exp (-z τ y) - exp (-z τ y₀)) 0 τ from
+    is_const_of_deriv_eq_zero (fun τ => (h τ).differentiableAt) (fun τ => (h τ).deriv) t 0
+  intro τ
+  convert (hasDerivAt_exp_neg_logit hz hy τ).sub (hasDerivAt_exp_neg_logit hz hy₀ τ) using 1
+  ring
+
 -- Along the flow, the logits are those of the path law, up to the factor `∑ exp (z 0)`.
 private lemma exp_logit_eq {f : Y} {y₀ : Y} (hy₀ : y₀ ≠ f) {c : ℝ → ℝ} {z : ℝ → Y → ℝ}
     (hz : ∀ t y, HasDerivAt (fun τ => z τ y)
@@ -131,17 +143,10 @@ private lemma exp_logit_eq {f : Y} {y₀ : Y} (hy₀ : y₀ ≠ f) {c : ℝ → 
   have : Nonempty Y := ⟨f⟩
   have hZ₀ := sum_exp_pos (z 0)
   set Z₀ := ∑ y', exp (z 0 y') with hZ₀def
-  have hdiff : ∀ y, y ≠ f → exp (-z t y) - exp (-z t y₀) = exp (-z 0 y) - exp (-z 0 y₀) := by
-    intro y hy
-    suffices h : ∀ τ, HasDerivAt (fun τ => exp (-z τ y) - exp (-z τ y₀)) 0 τ from
-      is_const_of_deriv_eq_zero (fun τ => (h τ).differentiableAt) (fun τ => (h τ).deriv) t 0
-    intro τ
-    convert (hasDerivAt_exp_neg_logit hz hy τ).sub (hasDerivAt_exp_neg_logit hz hy₀ τ) using 1
-    ring
   have hone : ∀ y, y ≠ f → 1 - Z₀ * (exp (-z 0 y₀) - exp (-z t y₀)) * softmax (z 0) y =
       exp (z 0 y) * exp (-z t y) := by
     intro y hy
-    have h := hdiff y hy
+    have h := exp_neg_diff_eq hy hy₀ hz t
     have e : exp (z 0 y) * exp (-z 0 y) = 1 := by rw [← exp_add, add_neg_cancel, exp_zero]
     have h' : exp (-z t y) = exp (-z 0 y) - exp (-z 0 y₀) + exp (-z t y₀) := by linarith
     rw [softmax, ← hZ₀def, h']
@@ -161,12 +166,10 @@ private lemma exp_logit_eq {f : Y} {y₀ : Y} (hy₀ : y₀ ≠ f) {c : ℝ → 
     rw [Finset.prod_congr rfl fun y' hy' => by
       rw [exp_add, ← hone y' (Finset.ne_of_mem_erase hy')]]
     field_simp
-  · rw [unlearningWeight, ite_eq_right hy, hone y hy, softmax, ← hZ₀def]
-    have h1 := exp_pos (z 0 y)
-    have h2 := exp_pos (-z t y)
-    have e : exp (z t y) * exp (-z t y) = 1 := by rw [← exp_add, add_neg_cancel, exp_zero]
+  · rw [unlearningWeight, ite_eq_right hy, hone y hy, softmax, ← hZ₀def, exp_neg]
+    have := exp_pos (z 0 y)
+    have := exp_pos (z t y)
     field_simp
-    linarith [e]
 
 -- The position on the path moves forward.
 private lemma position_monotone {f : Y} {y₀ : Y} (hy₀ : y₀ ≠ f) {c : ℝ → ℝ} {z : ℝ → Y → ℝ}
@@ -237,48 +240,18 @@ theorem unlearning_ratio_monotone {f : Y} {c : ℝ → ℝ} {z : ℝ → Y → �
     {y y' : Y} (hy : y ≠ f) (hy' : y' ≠ f) (hlt : softmax (z 0) y' < softmax (z 0) y) :
     Monotone fun t => softmax (z t) y / softmax (z t) y' := by
   have : Nonempty Y := ⟨f⟩
-  have hZ₀ := sum_exp_pos (z 0)
-  have hmono := position_monotone hy hc hz
-  -- the ratio along the path
-  have hratio : ∀ t, softmax (z t) y / softmax (z t) y' =
-      (softmax (z 0) y * (1 - (∑ x, exp (z 0 x)) * (exp (-z 0 y) - exp (-z t y)) *
-        softmax (z 0) y')) /
-      (softmax (z 0) y' * (1 - (∑ x, exp (z 0 x)) * (exp (-z 0 y) - exp (-z t y)) *
-        softmax (z 0) y)) := fun t => by
-    obtain ⟨hone, hexp⟩ := exp_logit_eq hy hz t
-    have hpy := hone y hy
-    have hpy' := hone y' hy'
-    have h1 : 0 < exp (z 0 y) * exp (-z t y) := by positivity
-    have h2 : 0 < exp (z 0 y') * exp (-z t y') := by positivity
-    rw [softmax, softmax, div_div_div_cancel_right₀ (sum_exp_pos (z t)).ne', hexp y, hexp y',
-      unlearningWeight, unlearningWeight, ite_eq_right hy, ite_eq_right hy',
-      mul_div_mul_left _ _ hZ₀.ne']
-    rw [hpy, hpy'] at *
-    have h3 := softmax_pos (z 0) y
-    have h4 := softmax_pos (z 0) y'
-    field_simp
-  intro t t' htt'
-  obtain ⟨hone, -⟩ := exp_logit_eq hy hz t
-  obtain ⟨hone', -⟩ := exp_logit_eq hy hz t'
-  have hp := hone y hy
-  have hq := hone y' hy'
-  have hp' := hone' y hy
-  have hq' := hone' y' hy'
-  have hpos1 : 0 < exp (z 0 y) * exp (-z t y) := by positivity
-  have hpos2 : 0 < exp (z 0 y') * exp (-z t y') := by positivity
-  have hpos3 : 0 < exp (z 0 y) * exp (-z t' y) := by positivity
-  have hpos4 : 0 < exp (z 0 y') * exp (-z t' y') := by positivity
-  have hu := hmono htt'
-  simp only at hu
-  simp only [hratio]
-  set u := (∑ x, exp (z 0 x)) * (exp (-z 0 y) - exp (-z t y))
-  set u' := (∑ x, exp (z 0 x)) * (exp (-z 0 y) - exp (-z t' y))
-  have ha := softmax_pos (z 0) y
-  have hb := softmax_pos (z 0) y'
-  rw [div_le_div_iff₀ (by rw [hp]; positivity) (by rw [hp']; positivity)]
-  have : (1 - u * softmax (z 0) y') * (1 - u' * softmax (z 0) y) ≤
-      (1 - u' * softmax (z 0) y') * (1 - u * softmax (z 0) y) := by nlinarith
-  have hab := mul_pos ha hb
+  -- the ratio is `exp (-z y') / exp (-z y)`, whose numerator minus denominator is constant
+  have hratio (t : ℝ) : softmax (z t) y / softmax (z t) y' = exp (-z t y') / exp (-z t y) := by
+    rw [softmax, softmax, div_div_div_cancel_right₀ (sum_exp_pos (z t)).ne',
+      exp_neg, exp_neg, inv_div_inv]
+  have horder : exp (-z 0 y) < exp (-z 0 y') := by
+    rwa [softmax, softmax, div_lt_div_iff_of_pos_right (sum_exp_pos (z 0)), exp_lt_exp,
+      ← neg_lt_neg_iff, ← exp_lt_exp] at hlt
+  intro s t hst
+  have h := (mul_le_mul_iff_right₀ (sum_exp_pos (z 0))).mp (position_monotone hy hc hz hst)
+  simp only [hratio, div_le_div_iff₀ (exp_pos _) (exp_pos _)]
+  rw [sub_eq_iff_eq_add.mp (exp_neg_diff_eq hy' hy hz s),
+    sub_eq_iff_eq_add.mp (exp_neg_diff_eq hy' hy hz t)]
   nlinarith
 
 /-- **For at least two answers and a factor $c \ge 0$ with a primitive that tends to $+\infty$, the
@@ -297,13 +270,10 @@ theorem tendsto_unlearning_forgotten {f : Y} (hY : ∃ y, y ≠ f) {c C : ℝ �
   have : Nonempty Y := ⟨f⟩
   -- the logit of `f` decreases, the others increase
   have hzf : Antitone fun t => z t f := antitone_of_hasDerivAt_nonpos (fun t => hz t f) fun t => by
-    have h1 : softmax (z t) f ≤ 1 := by
-      rw [← sum_softmax (z t)]
-      exact Finset.single_le_sum (f := fun y => softmax (z t) y)
-        (fun y _ => (softmax_pos (z t) y).le) (mem_univ f)
-    have := hc t
     rw [Pi.zero_apply, ite_eq_left rfl]
-    nlinarith
+    apply mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (hc t))
+    rw [sub_nonneg, ← sum_softmax (z t)]
+    exact Finset.single_le_sum (fun y _ => (softmax_pos (z t) y).le) (mem_univ f)
   set W : ℝ → ℝ := fun t => ∑ y ∈ univ.erase f, exp (z t y) with hW
   have hWmono : Monotone W := fun a b hab => Finset.sum_le_sum fun y hy => by
     have hyf := Finset.ne_of_mem_erase hy
@@ -319,13 +289,10 @@ theorem tendsto_unlearning_forgotten {f : Y} (hY : ∃ y, y ≠ f) {c C : ℝ �
     by_contra hcon
     push Not at hcon
     set K := exp (z 0 f) + b with hK
-    have hKpos : 0 < K := by
-      have := hcon 0; have := hW0 0; have := exp_pos (z 0 f); linarith
+    have hKpos : 0 < K := add_pos (exp_pos _) ((hW0 0).trans (hcon 0))
     have hZK : ∀ t, 0 ≤ t → ∑ y, exp (z t y) ≤ K := fun t ht => by
       rw [hZ t]
-      have := exp_le_exp.2 (hzf ht)
-      have := hcon t
-      linarith
+      exact add_le_add (exp_le_exp.2 (hzf ht)) (hcon t).le
     -- `exp (-z t y₀) + C t / K` decreases on `[0, ∞)`
     have hanti : AntitoneOn (fun t => exp (-z t y₀) + C t / K) (Set.Ici 0) := by
       refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
@@ -334,11 +301,8 @@ theorem tendsto_unlearning_forgotten {f : Y} (hY : ∃ y, y ≠ f) {c C : ℝ �
         (fun t _ => ((hasDerivAt_exp_neg_logit hz hy₀ t).add
           ((hC t).div_const K)).hasDerivWithinAt) fun t ht => ?_
       rw [interior_Ici, Set.mem_Ioi] at ht
-      have hZt := sum_exp_pos (z t)
-      have := hZK t ht.le
-      have := hc t
       rw [neg_div, ← sub_eq_neg_add, sub_nonpos]
-      exact div_le_div_of_nonneg_left this hZt (hZK t ht.le)
+      exact div_le_div_of_nonneg_left (hc t) (sum_exp_pos _) (hZK t ht.le)
     obtain ⟨T, hT⟩ := eventually_atTop.1 (hCtop.eventually_ge_atTop (C 0 + K * (exp (-z 0 y₀) + 1)))
     have h := hanti (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 (le_max_right T 0))
       (le_max_right T 0)
@@ -356,10 +320,7 @@ theorem tendsto_unlearning_forgotten {f : Y} (hY : ∃ y, y ≠ f) {c C : ℝ �
     (Eventually.of_forall fun t => (softmax_pos (z t) f).le) ?_
   filter_upwards [eventually_ge_atTop 0] with t ht
   rw [softmax, hZ t]
-  have h1 := exp_le_exp.2 (hzf ht)
-  have h2 := hW0 t
-  have h3 := exp_pos (z t f)
-  rw [div_le_div_iff₀ (by positivity) h2]
-  nlinarith
+  exact div_le_div₀ (exp_pos _).le (exp_le_exp.2 (hzf ht)) (hW0 t)
+    (le_add_of_nonneg_left (exp_pos _).le)
 
 end Cslib.MachineLearning.VerifiableRewards
