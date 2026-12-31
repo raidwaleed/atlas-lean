@@ -59,17 +59,13 @@ public theorem character_isClassFunction {G k : Type*} [Group G] [Field k]
     (V : FDRep k G) : IsClassFunction V.character :=
   fun g h => FDRep.char_conj V g h
 
-private theorem classFunction_eq_of_isConj {G k : Type*} [Group G]
-    {f : G → k} (hf : IsClassFunction f) {x y : G} (hxy : IsConj x y) : f x = f y := by
-  obtain ⟨h, rfl⟩ := isConj_iff.mp hxy
-  exact (hf x h).symm
-
 /-- **Class functions agree on conjugate elements.** Let $G$ be a group and let
 $f : G \to k$ be a class function with values in a set $k$. If $x, y \in G$ are conjugate,
 then $f(x) = f(y)$. -/
 public theorem IsClassFunction.eq_of_isConj {G k : Type*} [Group G]
-    {f : G → k} (hf : IsClassFunction f) {x y : G} (hxy : IsConj x y) : f x = f y :=
-  classFunction_eq_of_isConj hf hxy
+    {f : G → k} (hf : IsClassFunction f) {x y : G} (hxy : IsConj x y) : f x = f y := by
+  obtain ⟨h, rfl⟩ := isConj_iff.mp hxy
+  exact (hf x h).symm
 
 /--
 **Class functions factor through conjugacy classes.** Let $G$ be a group and $k$ a set,
@@ -95,13 +91,8 @@ public theorem isClassFunction_iff_factor_conjClasses {G k : Type*}
   · intro hf
     exact ⟨Quotient.lift f fun _ _ => hf.eq_of_isConj, fun _ => rfl⟩
   · rintro ⟨q, hq⟩ x h
-    calc
-      f (h * x * h⁻¹) = q (ConjClasses.mk (h * x * h⁻¹)) := hq _
-      _ = q (ConjClasses.mk x) := by
-        apply congrArg q
-        exact
-          (ConjClasses.mk_eq_mk_iff_isConj.2 (isConj_iff.2 ⟨h, rfl⟩)).symm
-      _ = f x := (hq x).symm
+    have hx : IsConj x (h * x * h⁻¹) := isConj_iff.mpr ⟨h, rfl⟩
+    rw [hq, hq x, ConjClasses.mk_eq_mk_iff_isConj.mpr hx]
 
 /-- **Class functions as functions on conjugacy classes.** Let $G$ be a group and $k$ a
 field, and write $[x]$ for the conjugacy class of $x \in G$. This is the $k$-linear
