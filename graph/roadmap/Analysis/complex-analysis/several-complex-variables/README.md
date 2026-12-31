@@ -33,5 +33,6 @@ Holomorphic functions on C^n: Hartogs extension and separate analyticity, Weiers
 - [Polynomial numerators of rows of a bivariate series](exists-polynomial-rows.md)
 - [Separated recurrences with torus weights](exists-torus-weight-sum.md)
 - [Conjugate reflection of an entire function on the real coordinate slice](conjugate-reflection-of-an-entire-function-on-the-real-coordinate-slice.md)
+- [A holomorphic function on a connected open subset of $\mathbb C^n$ that vanishes on a nonempty open piece of a maximal totally real subspace is zero](vanishing-on-a-maximal-totally-real-subspace.md)
 
 - [Symmetry of bounded semialgebraic sets with compact holomorphic quotient, as a statement](semialgebraic-bounded-domains-with-compact-quotient.md)

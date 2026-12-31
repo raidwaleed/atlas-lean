@@ -9,6 +9,7 @@
 - [Analytic On Nhd of tendsto Locally Uniformly On](analytic-on-nhd-of-tendsto-locally-unifo.md)
 - [Cont Diff On of tendsto Locally Uniformly On](cont-diff-on-of-tendsto-locally-uniforml.md)
 - [Hurwitz's theorem for nowhere-zero holomorphic functions in several variables](hurwitz-limit-in-several-variables.md)
+- [Vitali's convergence theorem for locally bounded sequences of holomorphic functions of several variables](vitali-convergence-in-several-variables.md)
 - [Uniform control of the diagonal tails in the Bergman kernel expansion](uniform-control-of-the-diagonal-tails-in-the-bergman-kernel-expansion.md)
 - [Uniform Gaussian recovery on the evaluation slice](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/local-polynomial-approximation-of-cr-data/uniform-gaussian-recovery-on-a-slice.md)
 - [A uniform lower bound for the Gaussian phase on the cutoff annulus](a-uniform-lower-bound-for-the-gaussian-phase-on-the-cutoff-annulus.md)
