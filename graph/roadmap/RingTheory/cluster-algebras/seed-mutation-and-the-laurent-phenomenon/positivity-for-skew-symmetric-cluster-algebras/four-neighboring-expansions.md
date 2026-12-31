@@ -28,10 +28,13 @@ Here brackets over $R$ allow finite sums of products with coefficients in $R$ an
 ## Proof depends on
 
 - [Matrix mutation](../matrix-mutation.md)
+- [Four summands for paths of two or three edges](four-summands-for-short-paths.md), for the first cases of the induction
 
 ## Expansion
 
-Separate the first cases of the induction on path length from the longer alternating suffixes. Track the four allowed pairs of variables through substitution. Isolate the estimates that exclude negative powers in the two distinguished directions.
+Paths of two and three edges have a page, listed above, with a proof that does not use skew-symmetry or geometric type. In these cases only the pairs $(z_d,w_e)$, $(z_d,x_{e;t})$ and $(x_{d;t},x_{e;t})$ are needed. It remains to treat paths of four or more edges.
+
+For these, treat the longer alternating suffixes. Track the four allowed pairs of variables through substitution. Isolate the estimates that exclude negative powers in the two distinguished directions.
 
 ## Sources
 

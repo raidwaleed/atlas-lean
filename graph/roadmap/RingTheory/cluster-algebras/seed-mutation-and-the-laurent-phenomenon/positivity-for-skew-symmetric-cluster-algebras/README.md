@@ -7,6 +7,8 @@ The Laurent phenomenon allows negative exponents. For a skew-symmetric exchange 
 - [Mutation of a labeled seed with coefficients](mutation-of-a-labeled-seed-with-coefficients.md)
 - [Patterns and the coefficient subalgebra of cluster variables](patterns-and-the-coefficient-subalgebra-of-cluster-variables.md)
 - [Laurent positivity along two mutation directions](two-mutation-directions.md)
+- [Two successive mutations compared with one](two-mutations-compared-with-one.md)
+- [Four summands for paths of two or three edges](four-summands-for-short-paths.md)
 - [Four summands in neighboring clusters](four-neighboring-expansions.md)
 - [Nonnegative Laurent coefficients in every cluster](nonnegative-laurent-coefficients.md)
 
