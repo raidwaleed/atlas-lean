@@ -45,22 +45,66 @@ abbrev Sample := Bool × (ℕ → Bool × Bool)
 @[expose] noncomputable def periodLaw (μ : I) : Measure (Bool × Bool) :=
   (bernoulliMeasure true false μ).prod (bernoulliMeasure true false fair)
 
+/-- **Law of the model.** For a prior $\theta_0$ and an informed fraction $\mu$, the product law of
+the value bit, set ($V = V_H$) with probability $\theta_0$, and the infinite sequence of pairs of
+trader-type and fair-coin bits, one pair for each period and independent across periods: in each
+pair the trader-type bit is set (informed trader) with probability $\mu$, the fair-coin bit is set
+with probability $1/2$, and the two bits are independent.
+
+Allowing $\theta_0 \in \{0, 1\}$ and $\mu = 1$ is introduced here; the page's
+$\theta_0 \in (0, 1)$ and $\mu \in [0, 1)$ are the intended ones.
+
+Source: as defined on the repository page `glosten-milgrom-quotes.md` in the folder
+`glosten-milgrom-model/` of `graph/roadmap/Economics/asset-pricing-and-financial-risk/part-02/`,
+which credits L. R. Glosten and P. R. Milgrom, *Bid, ask and transaction prices in a specialist
+market with heterogeneously informed traders*, *Journal of Financial Economics* 14(1):71–100, 1985
+(not read; unverified). -/
 @[expose] noncomputable def law (p μ : I) : Measure Sample :=
   (bernoulliMeasure true false p).prod (Measure.infinitePi fun _ : ℕ ↦ periodLaw μ)
 
 @[expose] def valueEvent (v : Bool) : Set Sample := {ω | ω.1 = v}
 
+/-- **Value of the asset.** For reals $V_L$ and $V_H$, the value $V \in \{V_L, V_H\}$ of the asset:
+$V_H$ when the value bit is set and $V_L$ otherwise.
+
+Allowing any reals $V_L$ and $V_H$ is introduced here; $V_L < V_H$ are the intended ones.
+
+Source: as defined on the repository page `glosten-milgrom-quotes.md` in the folder
+`glosten-milgrom-model/` of `graph/roadmap/Economics/asset-pricing-and-financial-risk/part-02/`,
+which credits L. R. Glosten and P. R. Milgrom, *Bid, ask and transaction prices in a specialist
+market with heterogeneously informed traders*, *Journal of Financial Economics* 14(1):71–100, 1985
+(not read; unverified). -/
 @[expose] def value (low high : ℝ) (ω : Sample) : ℝ := if ω.1 then high else low
 
 @[expose] def orderOf (v : Bool) (bits : Bool × Bool) : Bool :=
   if bits.1 then v else bits.2
 
+/-- **Trade direction.** The trade direction in period $n + 1$: an informed trader buys if
+$V = V_H$ and sells if $V = V_L$, and an uninformed trader buys or sells according to the period's
+fair-coin bit.
+
+Conventions: period $n + 1$ of the model has index $n$, and a buy is encoded as true and a sell as
+false.
+
+Source: as defined on the repository page `glosten-milgrom-quotes.md` in the folder
+`glosten-milgrom-model/` of `graph/roadmap/Economics/asset-pricing-and-financial-risk/part-02/`,
+which credits L. R. Glosten and P. R. Milgrom, *Bid, ask and transaction prices in a specialist
+market with heterogeneously informed traders*, *Journal of Financial Economics* 14(1):71–100, 1985
+(not read; unverified). -/
 @[expose] def order (n : ℕ) (ω : Sample) : Bool := orderOf ω.1 (ω.2 n)
 
 @[expose] def history (n : ℕ) (ω : Sample) (i : Fin n) : Bool := order i ω
 
 @[expose] def atom {n : ℕ} (h : Fin n → Bool) : Set Sample := history n ⁻¹' {h}
 
+/-- **Filtration of the order history.** The filtration $(\mathcal H_t)_{t \ge 0}$, where
+$\mathcal H_t$ is the σ-algebra generated only by the first $t$ trade directions.
+
+Source: as defined on the repository page `glosten-milgrom-quotes.md` in the folder
+`glosten-milgrom-model/` of `graph/roadmap/Economics/asset-pricing-and-financial-risk/part-02/`,
+which credits L. R. Glosten and P. R. Milgrom, *Bid, ask and transaction prices in a specialist
+market with heterogeneously informed traders*, *Journal of Financial Economics* 14(1):71–100, 1985
+(not read; unverified). -/
 @[expose] def orderFiltration : Filtration ℕ (inferInstance : MeasurableSpace Sample) where
   seq n := MeasurableSpace.comap (history n) inferInstance
   mono' := by
@@ -73,12 +117,43 @@ abbrev Sample := Bool × (ℕ → Bool × Bool)
     (Measurable.of_discrete (f := fun a : Bool × (Bool × Bool) ↦ orderOf a.1 a.2)).comp
       (measurable_fst.prodMk ((measurable_pi_apply i.val).comp measurable_snd))).comap_le
 
+/-- **Order probabilities given the value.** For an informed fraction $\mu$, the probability of a
+trade direction given the value: given $V = V_H$, a buy has probability
+$\mu + (1 - \mu)/2 = (1 + \mu)/2$ and a sell $(1 - \mu)/2$; given $V = V_L$, a buy has probability
+$(1 - \mu)/2$ and a sell $(1 + \mu)/2$.
+
+Allowing $\mu = 1$ is introduced here; the page's $\mu \in [0, 1)$ are the intended ones.
+
+Conventions: the value bit is set for $V_H$ and the direction bit for a buy, so the probability is
+$(1 + \mu)/2$ when the two bits agree and $(1 - \mu)/2$ otherwise.
+
+Source: as defined on the repository page `glosten-milgrom-quotes.md` in the folder
+`glosten-milgrom-model/` of `graph/roadmap/Economics/asset-pricing-and-financial-risk/part-02/`,
+which credits L. R. Glosten and P. R. Milgrom, *Bid, ask and transaction prices in a specialist
+market with heterogeneously informed traders*, *Journal of Financial Economics* 14(1):71–100, 1985
+(not read; unverified). -/
 @[expose] noncomputable def likelihood (μ : I) (v d : Bool) : ℝ :=
   if v = d then (1 + (μ : ℝ)) / 2 else (1 - (μ : ℝ)) / 2
 
 @[expose] noncomputable def jointWeight (p μ : I) {n : ℕ} (h : Fin n → Bool) (v : Bool) : ℝ :=
   (if v then (p : ℝ) else 1 - (p : ℝ)) * ∏ i, likelihood μ v (h i)
 
+/-- **Posterior probability of the high value.** For a prior $\theta_0$, an informed fraction $\mu$
+and an order history $h$ of $n$ trade directions, the posterior
+$\theta = \mathbb P(V = V_H \mid \mathcal H_n)$ on the event that the first $n$ trade directions are
+$h$, by Bayes' rule: $\theta_0$ times the product of the probabilities of the orders of $h$ given
+$V = V_H$, divided by the sum of this weight and the same weight for $V = V_L$ with prior
+$1 - \theta_0$.
+
+Allowing $\theta_0 \in \{0, 1\}$ and $\mu = 1$ is introduced here, where the denominator may vanish
+and the value is then $0$ by the convention $x / 0 = 0$; the page's $\theta_0 \in (0, 1)$ and
+$\mu \in [0, 1)$ are the intended ones.
+
+Source: as defined on the repository page `glosten-milgrom-quotes.md` in the folder
+`glosten-milgrom-model/` of `graph/roadmap/Economics/asset-pricing-and-financial-risk/part-02/`,
+which credits L. R. Glosten and P. R. Milgrom, *Bid, ask and transaction prices in a specialist
+market with heterogeneously informed traders*, *Journal of Financial Economics* 14(1):71–100, 1985
+(not read; unverified). -/
 @[expose] noncomputable def posterior (p μ : I) {n : ℕ} (h : Fin n → Bool) : ℝ :=
   jointWeight p μ h true / (jointWeight p μ h true + jointWeight p μ h false)
 
@@ -86,9 +161,38 @@ abbrev Sample := Bool × (ℕ → Bool × Bool)
     (h : Fin n → Bool) : ℝ :=
   low + (high - low) * posterior p μ h
 
+/-- **Ask and bid quotes.** For a prior $\theta_0$, an informed fraction $\mu$, values $V_L$ and
+$V_H$, an order history $h$ of the first $t - 1$ trade directions and a trade direction $d$ at $t$,
+the quote $V_L + (V_H - V_L)\,\mathbb P(V = V_H \mid \mathcal H_{t-1}, d \text{ at } t)$, with the
+posterior after $h$ followed by $d$: the ask
+$a_t = \mathbb E[V \mid \mathcal H_{t-1}, \text{buy at } t]$ for a buy and the bid
+$b_t = \mathbb E[V \mid \mathcal H_{t-1}, \text{sell at } t]$ for a sell.
+
+Allowing any reals $V_L$ and $V_H$, $\theta_0 \in \{0, 1\}$ and $\mu = 1$ is introduced here,
+where the posterior may divide by zero and is then $0$ by the convention $x / 0 = 0$; the page's
+$V_L < V_H$, $\theta_0 \in (0, 1)$ and $\mu \in [0, 1)$ are the intended ones.
+
+Source: as defined on the repository page `glosten-milgrom-quotes.md` in the folder
+`glosten-milgrom-model/` of `graph/roadmap/Economics/asset-pricing-and-financial-risk/part-02/`,
+which credits L. R. Glosten and P. R. Milgrom, *Bid, ask and transaction prices in a specialist
+market with heterogeneously informed traders*, *Journal of Financial Economics* 14(1):71–100, 1985
+(not read; unverified). -/
 @[expose] noncomputable def quote (p μ : I) (low high : ℝ) {n : ℕ}
     (h : Fin n → Bool) (d : Bool) : ℝ := prefixPrice p μ low high (Fin.snoc h d)
 
+/-- **Transaction prices.** For a prior $\theta_0$, an informed fraction $\mu$ and values $V_L$ and
+$V_H$, the price $V_L + (V_H - V_L)\,\mathbb P(V = V_H \mid \mathcal H_t)$ after the first $t$ trade
+directions; at time zero it is the prior mean $V_L + (V_H - V_L)\,\theta_0$.
+
+Allowing any reals $V_L$ and $V_H$, $\theta_0 \in \{0, 1\}$ and $\mu = 1$ is introduced here,
+where the posterior may divide by zero and is then $0$ by the convention $x / 0 = 0$; the page's
+$V_L < V_H$, $\theta_0 \in (0, 1)$ and $\mu \in [0, 1)$ are the intended ones.
+
+Source: as defined on the repository page `glosten-milgrom-quotes.md` in the folder
+`glosten-milgrom-model/` of `graph/roadmap/Economics/asset-pricing-and-financial-risk/part-02/`,
+which credits L. R. Glosten and P. R. Milgrom, *Bid, ask and transaction prices in a specialist
+market with heterogeneously informed traders*, *Journal of Financial Economics* 14(1):71–100, 1985
+(not read; unverified). -/
 @[expose] noncomputable def transactionPrice (p μ : I) (low high : ℝ) (n : ℕ) (ω : Sample) : ℝ :=
   prefixPrice p μ low high (history n ω)
 
