@@ -21,11 +21,14 @@ The source's claims beyond the statement above. The source states this membershi
 
 ## Proof depends on
 
-None.
+- [Accepting runs of real-time counter automata coded by functions](accepting-runs-of-counter-automata-coded-by-functions.md): with $k=4$, membership of a coded word in $L(\mathcal P_z)$ is $\exists\rho$ followed by the $\Pi^0_2$ condition $\forall n\,\mathrm{Step}\wedge\forall n\exists m\,\mathrm{Fin}$.
+- [Prenex oracle formulas](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-formula.md) and [the truth of a predicate form](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md): number and function quantifiers are bound one at a time over a matrix, the first remaining argument each time.
+- [Reduced quantifier prefix](../../../degrees-and-hierarchies/analytical-hierarchy/function-prefix.md) and [alternations of function quantifiers](../../../degrees-and-hierarchies/analytical-hierarchy/alternations.md): the prefixes $\forall\forall\exists$ and $\forall\forall\forall\forall\exists\exists$ begin with $\forall$ and have one alternation.
+- Prenex rules for quantifiers over disjoint variables: $\neg\forall x\,\varphi\leftrightarrow\exists x\,\neg\varphi$ and $\neg\exists x\,\varphi\leftrightarrow\forall x\,\neg\varphi$; $\exists x(\varphi\vee\psi)\leftrightarrow(\varphi\vee\exists x\,\psi)$ and $\forall x(\varphi\wedge\psi)\leftrightarrow(\varphi\wedge\forall x\,\psi)$ when $x$ does not occur in $\varphi$, which use that $\mathbb N$ and $\mathbb N\to\mathbb N$ are nonempty; $\forall x(\varphi\vee\psi)\leftrightarrow(\varphi\vee\forall x\,\psi)$ and $\exists x(\varphi\wedge\psi)\leftrightarrow(\varphi\wedge\exists x\,\psi)$ when $x$ does not occur in $\varphi$; and $\forall x\,\varphi\wedge\forall y\,\psi\leftrightarrow\forall x\forall y(\varphi\wedge\psi)$, $\exists x\,\varphi\vee\exists y\,\psi\leftrightarrow\exists x\exists y(\varphi\vee\psi)$ for distinct variables (plain text). A Boolean combination of the bits of finitely many oracle matrices is an oracle matrix (plain text).\n- [Definition of pairing two natural numbers](../../../../SetTheory/sets-functions-relations/pairing-two-natural-numbers/definition-of-pairing-two-natural-numbers.md) and [pairing natural numbers is primitive recursive](../../../../Logic/proof-theory/heyting-arithmetic/primitive-recursive-pairing.md): the free number $x$ is read as the pair $\langle z,z'\rangle$, and for the second inclusion in the equality as the swapped pair $\langle z',z\rangle$; the two indices are recovered before swapping them by the computable projections of the unpairing ([The first projection of the pairing function is computable](../../../degrees-and-hierarchies/arithmetical-hierarchy/computable-unpair-fst.md), [The second projection of the pairing function is computable](../../../degrees-and-hierarchies/arithmetical-hierarchy/computable-unpair-snd.md)); unpairing is primitive recursive and inverse to pairing (Mathlib, `Primrec₂.natPair`, `Primrec.unpair`, `Nat.unpair_pair`, `Nat.pair_unpair`).
 
 ## Expansion
 
-A good expansion adds a page coding the runs of these automata on infinite words as functions from $\mathbb N$ to $\mathbb N$, with being an accepting run expressed as an arithmetical property of the index, the word and the run.
+- Formalize the membership of both sets in $\Pi^1_2$.
 
 ## Sources
 
