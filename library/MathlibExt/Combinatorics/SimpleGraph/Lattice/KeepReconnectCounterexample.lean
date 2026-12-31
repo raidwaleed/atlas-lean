@@ -61,14 +61,18 @@ def jkr_lineH : SimpleGraph (Site 2) where
     jkr_lineH.Adj a b ↔ (hypercubicLattice 2).Adj a b ∧
       a 1 = 0 ∧ b 1 = 0 ∧ ¬ ({a 0, b 0} = ({0, 1} : Finset ℤ)) := Iff.rfl
 
-theorem jkr_pair_eq_iff (c d : ℤ) (hne : c ≠ d) :
+theorem jkr_pair_eq_iff (c d : ℤ) :
     ({c, d} = ({0, 1} : Finset ℤ)) ↔ ((c = 0 ∧ d = 1) ∨ (c = 1 ∧ d = 0)) := by
   constructor
   · intro h
     have hc : c ∈ ({0, 1} : Finset ℤ) := by rw [← h]; simp
     have hd : d ∈ ({0, 1} : Finset ℤ) := by rw [← h]; simp
     simp only [Finset.mem_insert, Finset.mem_singleton] at hc hd
-    rcases hc with rfl | rfl <;> rcases hd with rfl | rfl <;> simp_all
+    rcases hc with rfl | rfl <;> rcases hd with rfl | rfl
+    · exact absurd h (by decide)
+    · exact Or.inl ⟨rfl, rfl⟩
+    · exact Or.inr ⟨rfl, rfl⟩
+    · exact absurd h (by decide)
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
     · rfl
     · rw [Finset.pair_comm]
@@ -92,7 +96,7 @@ theorem jkr_line_seg_mem (a : ℤ) :
     refine ⟨?_, rfl, rfl, ?_⟩
     · rw [hypercubicLattice_adj, Fin.sum_univ_two]
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; omega
-    · rw [jkr_pair_eq_iff a (a + 1) (by omega)]
+    · rw [jkr_pair_eq_iff a (a + 1)]
       push Not; omega
 
 theorem jkr_witness_bot :
@@ -133,13 +137,13 @@ theorem jkr_witness_ring :
       {s(![(0:ℤ), 0], ![(0:ℤ), -1])}).Reachable ![(0:ℤ), 0] ![(0:ℤ), -1] :=
   jwn_witness_ring
 
-/-- For every graph `H` of `ℤ²` with finitely many edges and every lattice edge `pq` outside `H`
-with dual edge `f0g0`: if `p` and `q` are disconnected in `H`, then `f0` and `g0` are
-connected in the face-region graph of `H` with `f0g0` deleted. -/
+/-- For every graph `H` of `ℤ²` with finitely many edges and every pair of adjacent faces `f0`,
+`g0` whose shared primal edge is `pq`: if `p` and `q` are disconnected in `H`, then `f0` and `g0`
+are connected in the face-region graph of `H` with `f0g0` deleted. (`pq` is then automatically a
+lattice edge outside `H`.) -/
 def jkr_FiniteKeepReconnectResidue : Prop :=
   ∀ (H : SimpleGraph (Site 2)) (p q f0 g0 : Site 2),
     H.edgeSet.Finite →
-    (hypercubicLattice 2).Adj p q → s(p, q) ∉ H.edgeSet →
     (hypercubicLattice 2).Adj f0 g0 → sharedPrimalEdge f0 g0 = s(p, q) →
     ¬ H.Reachable p q →
     ((whb_faceRegion H).deleteEdges {s(f0, g0)}).Reachable f0 g0
