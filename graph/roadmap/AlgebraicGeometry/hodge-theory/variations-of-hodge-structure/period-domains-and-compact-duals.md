@@ -2,7 +2,7 @@
 
 A period domain $D = G_{\mathbb{R}}/V$ classifies polarized Hodge structures of weight $k$ with fixed Hodge numbers on a polarized lattice $(H_{\mathbb{Z}}, Q)$; it sits as an open $G_{\mathbb{R}}$-orbit inside the projective flag variety $\check{D} = G_{\mathbb{C}}/P$ and carries a canonical horizontal tangent subbundle $T_h D$.
 
-Fix a weight $k \in \mathbb{Z}$, a finite-rank free abelian group $H_{\mathbb{Z}}$ equipped with a nondegenerate $(-1)^k$-symmetric bilinear form $Q : H_{\mathbb{Z}} \times H_{\mathbb{Z}} \to \mathbb{Z}$, and nonnegative integers $\{h^{p,q}\}_{p+q=k}$ with $h^{p,q} = h^{q,p}$ and $\sum_{p+q=k} h^{p,q} = \operatorname{rank}(H_{\mathbb{Z}})$. Set $f^p = \sum_{r \ge p} h^{r, k-r}$ and $H_R = H_{\mathbb{Z}} \otimes_{\mathbb{Z}} R$ for $R \in \{\mathbb{Q}, \mathbb{R}, \mathbb{C}\}$.
+Fix a weight $k \in \mathbb{Z}$, a finite-rank free abelian group $H_{\mathbb{Z}}$ equipped with a nondegenerate $(-1)^k$-symmetric bilinear form $Q : H_{\mathbb{Z}} \times H_{\mathbb{Z}} \to \mathbb{Z}$, and nonnegative integers $\{h^{p,q}\}_{p+q=k}$ with $h^{p,q} = h^{q,p}$ and $\sum_{p+q=k} h^{p,q} = \operatorname{rank}(H_{\mathbb{Z}})$. Fix a reference Hodge filtration with these Hodge numbers polarized by $Q$, and take $P$ below to be its stabilizer in $G_{\mathbb{C}}$. Set $f^p = \sum_{r \ge p} h^{r, k-r}$ and $H_R = H_{\mathbb{Z}} \otimes_{\mathbb{Z}} R$ for $R \in \{\mathbb{Q}, \mathbb{R}, \mathbb{C}\}$.
 
 1. **Compact dual $\check{D}$.** The **compact dual** $\check{D}$ is the smooth complex projective subvariety of the flag variety $\mathrm{Flag}(f^\bullet, H_{\mathbb{C}})$ parameterizing decreasing filtrations $F^\bullet$ with $\dim_{\mathbb{C}} F^p = f^p$ satisfying the first Hodge–Riemann relation:
 
