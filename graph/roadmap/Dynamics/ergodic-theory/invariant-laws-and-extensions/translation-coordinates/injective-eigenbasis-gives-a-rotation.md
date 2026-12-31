@@ -11,16 +11,12 @@ The law $\nu$ need not be the Haar measure of $(\mathbb S^1)^J$. The conclusion 
 
 ## Proof depends on
 
-None.
+- [A factor map that is injective on a set of full measure is an isomorphism modulo null sets](injective-factor-maps-are-isomorphisms-modulo-null-sets.md)
+- [The joint circle law of countably many eigenfunctions](the-joint-circle-law-of-countably-many-eigenfunctions.md)
 
 ## Expansion
 
-A good expansion links:
-
-- a page for the image of a Borel set under an injective Borel map between standard Borel spaces: the image is Borel, and so is the inverse map on it;
-- a page for the two invariant Borel sets of full measure, one in $X$ and one in $(\mathbb S^1)^J$, between which $Q$ is a bijection that intertwines $T$ and $R$.
-
-It also compares the statement with the exercise cited below, whose injectivity hypothesis it keeps.
+The two invariant Borel sets of full measure, between which $Q$ is a bijection that intertwines $T$ and $R$, have the page listed first under Proof depends on, for every factor map that is injective on a set of full measure. The image of a Borel set under an injective Borel map is treated on the page that it links. It remains to compare the statement with the exercise cited below, whose injectivity hypothesis it keeps.
 
 ## Sources
 
