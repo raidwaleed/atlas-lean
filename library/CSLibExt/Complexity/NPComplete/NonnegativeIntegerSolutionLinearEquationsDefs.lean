@@ -15,9 +15,8 @@ public import CSLibExt.Complexity.NPComplete.IntegerProgrammingDefs
 /-!
 # NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQUATIONS: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.NonnegativeIntegerSolutionLinearEquationsWanted` use, moved here
-from that module so that their proofs can import them from `CSLibExt`.
+These definitions are shared by the proof that the problem is in NP and by
+`CSLibExt.Complexity.NPComplete.NonnegativeIntegerSolutionLinearEquationsHardness`.
 
 INSTANCE: a finite set `X` of pairs `(x, b)`, where `x` is an `m`-tuple of integers and `b` is an
 integer.
