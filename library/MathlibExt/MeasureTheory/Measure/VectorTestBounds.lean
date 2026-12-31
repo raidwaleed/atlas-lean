@@ -5,12 +5,33 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Topology.ContinuousMap.CompactlySupported
 public import MathlibExt.Analysis.Normed.Series.NormalConvergence
 public import MathlibExt.Analysis.SobolevMorrey
+
+/-!
+# Compact-by-compact bounds on vector tests
+
+A real linear functional `L` on the compactly supported continuous maps `ℝⁿ → ℝᵐ` is locally
+bounded when, for every compact set `K`, the values `‖L g‖ₑ` over the tests `g` supported in `K`
+with sup norm at most `1` have a finite supremum. This module defines the predicate, bundled
+with its defining property.
+
+## Main definitions
+
+* `WantedExt.MeasureTheory.VectorTestBoundsWanted.IsLocallyBoundedOnVectorTests`: the local
+  boundedness predicate on such functionals.
+
+## References
+
+* J. Kinnunen, *Real Analysis*, Aalto University, 2026, §5.2, pp. 123–124
+  (not read; unverified).
+-/
+
+@[expose] public section
 
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 open scoped CompactlySupported ENNReal
@@ -27,12 +48,20 @@ depend on $K$.
 
 Source: Juha Kinnunen, *Real Analysis*, Aalto University, 2026, §5.2, p. 123 (test space and
 closed support), p. 124, local bound and (5.7). -/
-def_wanted IsLocallyBoundedOnVectorTests (n m : ℕ) [NeZero n] [NeZero m] :
+def IsLocallyBoundedOnVectorTests (n m : ℕ) [NeZero n] [NeZero m] :
     { P : (C_c(E n, E m) →ₗ[ℝ] ℝ) → Prop // ∀ L, P L ↔
       ∀ (K : Set (E n)) (hK : CompactSpace K),
         (⨆ (g : E n → E m) (hg : Continuous g) (_ : supNormOn g Set.univ ≤ 1)
             (hs : closure (Function.support g) ⊆ K),
           ‖L ⟨⟨g, hg⟩, (isCompact_iff_compactSpace.mpr hK).of_isClosed_subset
-            isClosed_closure hs⟩‖ₑ) < ⊤ }
+            isClosed_closure hs⟩‖ₑ) < ⊤ } :=
+  ⟨fun L => ∀ (K : Set (E n)) (hK : CompactSpace K),
+      (⨆ (g : E n → E m) (hg : Continuous g) (_ : supNormOn g Set.univ ≤ 1)
+          (hs : closure (Function.support g) ⊆ K),
+        ‖L ⟨⟨g, hg⟩, (isCompact_iff_compactSpace.mpr hK).of_isClosed_subset
+          isClosed_closure hs⟩‖ₑ) < ⊤,
+    fun _ => Iff.rfl⟩
 
 end WantedExt.MeasureTheory.VectorTestBoundsWanted
+
+end
