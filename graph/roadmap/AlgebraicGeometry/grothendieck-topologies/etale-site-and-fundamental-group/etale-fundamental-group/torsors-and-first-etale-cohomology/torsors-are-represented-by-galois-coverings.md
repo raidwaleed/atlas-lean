@@ -25,7 +25,7 @@ action of $M$ on the sheaf is an action on $V$ over $X$ by Yoneda.
   for the representing scheme
 - [Morphisms of torsors and trivial torsors](../../../../../CategoryTheory/sites-and-sheaves/sheaf-cohomology-hypercovers-and-torsors/torsors-under-a-sheaf-of-modules/is-iso-and-nonempty-iso-trivial-iff.md), for the
   local triviality of a torsor
-- [The small étale site is subcanonical](small-etale-site-is-subcanonical.md), for the action on
+- [The small étale site is subcanonical](../../the-tale-topologies-are-subcanonical/small-etale-site-subcanonical.md), for the action on
   $V$ by Yoneda
 
 ## Sources

@@ -23,7 +23,6 @@ concern inverse images and change of group.
 - [Torsors and first cohomology](torsors-and-first-cohomology.md)
 - [Torsors and first cohomology: the first cohomology form](torsors-and-first-cohomology-h1.md)
 - [Torsors trivialized by a covering and Čech cohomology](torsors-trivialized-by-a-covering.md)
-- [The small étale site is subcanonical](small-etale-site-is-subcanonical.md)
 - [The constant sheaf on the small étale site](constant-sheaf-on-the-small-etale-site.md)
 - [The torsor of a Galois covering](torsor-of-a-galois-covering.md)
 - [Descent data and sheaves whose restrictions are representable](descent-data-and-sheaves-with-representable-restrictions.md)
