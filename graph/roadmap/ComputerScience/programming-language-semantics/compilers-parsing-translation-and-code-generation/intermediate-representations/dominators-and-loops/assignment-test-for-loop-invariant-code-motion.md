@@ -13,7 +13,7 @@ The expression must not be liable to raise an exception or signal another error 
 - [Elimination test for loop-invariant expressions](elimination-test-for-loop-invariant-expressions.md): the test on the right-hand side.
 - [Back edges and natural loops](back-edges-and-natural-loops.md): the loop and its header.
 - [Dominance and static single assignment form](../dominance-and-static-single-assignment-form.md): dominance of an exit, without assuming static single assignment form.
-- [Reaching definitions analysis](../../../static-analysis/classical-dataflow-analyses/reaching-definitions-analysis.md): definitions reaching a use inside the loop.
+- [Definitions reaching a point of a program](../../../static-analysis/classical-dataflow-analyses/definitions-reaching-a-point-of-a-program.md): definitions reaching a use inside the loop.
 - [Live-variables analysis](../../../static-analysis/live-variables-analysis.md): liveness at the header and exits.
 
 ## Proof depends on

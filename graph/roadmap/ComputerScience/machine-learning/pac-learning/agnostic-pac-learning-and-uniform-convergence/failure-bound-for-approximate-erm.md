@@ -27,7 +27,7 @@ infimum need not be attained.
 - [Uniform convergence property and eps-representative samples](uniform-convergence-property-and-eps-representative-samples.md)
 - [Expected risk](../../generalization-bounds-and-concentration/risk.md)
 - [Empirical risk](../../generalization-bounds-and-concentration/empirical-risk.md)
-- [Approximation-estimation (bias-complexity) decomposition](approximation-estimation-decomposition.md)
+- [Approximation error of a hypothesis class](approximation-estimation-decomposition.md)
 
 ## Proof depends on
 
