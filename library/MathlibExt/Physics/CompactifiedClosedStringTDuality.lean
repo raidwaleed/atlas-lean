@@ -113,16 +113,9 @@ private lemma oscillator_count (N : ℕ) :
     (fun l => ∏ i : Fin 24, Fintype.card (Nat.Partition (l i))))
 
 private lemma zero_family_unique (p q : Σ k : Fin 1, Nat.Partition k.val) : p = q := by
-  rcases p with ⟨k, p⟩
-  rcases q with ⟨l, q⟩
-  have hk : k = 0 := Subsingleton.elim _ _
-  have hl : l = 0 := Subsingleton.elim _ _
-  subst k
-  subst l
-  change Nat.Partition 0 at p q
-  have h : p = q := Subsingleton.elim _ _
-  cases h
-  rfl
+  have : ∀ k : Fin 1, Subsingleton (Nat.Partition k.val) :=
+    Fin.forall_fin_one.mpr (inferInstanceAs (Subsingleton (Nat.Partition 0)))
+  exact Sigma.fst_injective (Subsingleton.elim p.1 q.1)
 
 private noncomputable def zeroOscillator : closedStringOscillators 0 :=
   ⟨fun _ => ⟨0, default⟩, by simp⟩
@@ -147,12 +140,10 @@ private lemma one_parts (i j : Fin 24) :
 
 private lemma one_family_ext (p q : Σ k : Fin 2, Nat.Partition k.val)
     (h : p.1.val = q.1.val) : p = q := by
-  rcases p with ⟨⟨k, hk⟩, p⟩
-  rcases q with ⟨⟨l, hl⟩, q⟩
-  dsimp at h
-  subst l
-  have h : k = 0 ∨ k = 1 := by omega
-  rcases h with rfl | rfl <;> congr 1 <;> exact Subsingleton.elim _ _
+  have : ∀ k : Fin 2, Subsingleton (Nat.Partition k.val) :=
+    Fin.forall_fin_two.mpr ⟨inferInstanceAs (Subsingleton (Nat.Partition 0)),
+      inferInstanceAs (Subsingleton (Nat.Partition 1))⟩
+  exact Sigma.fst_injective (Fin.ext h)
 
 private lemma degeneracy_zero : closedStringOscillatorDegeneracy 0 = 1 := by
   rw [← oscillator_count, zero_count]
@@ -227,8 +218,6 @@ private lemma sharp_bound (α R x y : ℝ) (hα : 0 < α) (hR : 0 < R) :
     (2 * |x * y| / α ≤ (x / R) ^ 2 + (y * R / α) ^ 2) ∧
     ((x / R) ^ 2 + (y * R / α) ^ 2 = 2 * |x * y| / α ↔
       |x| * α = |y| * R ^ 2) := by
-  have hα0 := ne_of_gt hα
-  have hR0 := ne_of_gt hR
   have hid : (x / R) ^ 2 + (y * R / α) ^ 2 - 2 * |x * y| / α =
       (|x| / R - |y| * R / α) ^ 2 := by
     rw [abs_mul]
@@ -237,37 +226,19 @@ private lemma sharp_bound (α R x y : ℝ) (hα : 0 < α) (hR : 0 < R) :
     simp only [sq_abs]
     ring
   constructor
-  · have h := sq_nonneg (|x| / R - |y| * R / α)
-    linarith
-  · rw [← sub_eq_zero, hid, sq_eq_zero_iff, sub_eq_zero]
-    constructor <;> intro h <;> field_simp at h ⊢ <;> nlinarith only [h]
+  · rw [← sub_nonneg, hid]
+    exact sq_nonneg _
+  · rw [← sub_eq_zero, hid, sq_eq_zero_iff, sub_eq_zero, div_eq_div_iff hR.ne' hα.ne',
+      mul_assoc, sq]
 
 private lemma self_dual (α R : ℝ) (hα : 0 < α) (hR : 0 < R) :
     (α / R = R ↔ R = Real.sqrt α) ∧
     ((1 / R - R / α) ^ 2 = 0 ↔ R = Real.sqrt α) := by
-  have hα0 := ne_of_gt hα
-  have hR0 := ne_of_gt hR
-  have hs := Real.sq_sqrt hα.le
-  have hn := Real.sqrt_nonneg α
-  have hiff : R ^ 2 = α ↔ R = Real.sqrt α := by
-    constructor
-    · intro h
-      nlinarith
-    · rintro rfl
-      exact hs
+  have h : R = Real.sqrt α ↔ α = R * R :=
+    eq_comm.trans (Real.sqrt_eq_iff_mul_self_eq hα.le hR.le)
   constructor
-  · rw [div_eq_iff hR0]
-    simpa only [pow_two, eq_comm] using hiff
-  · rw [sq_eq_zero_iff, sub_eq_zero]
-    constructor
-    · intro h
-      apply hiff.mp
-      field_simp at h
-      nlinarith only [h]
-    · intro h
-      have hsq := hiff.mpr h
-      field_simp
-      nlinarith only [hsq]
+  · rw [div_eq_iff hR.ne', h]
+  · rw [sq_eq_zero_iff, sub_eq_zero, div_eq_div_iff hR.ne' hα.ne', one_mul, h]
 
 /-- In the light-cone spectrum of the closed bosonic string in 26 dimensions, compactified on
 one spatial circle of positive radius `R`, let `α' > 0` be the inverse string tension parameter.
@@ -359,37 +330,22 @@ public theorem compactifiedClosedString_tDuality
     ?_, ?_, (self_dual α' R hα' hR).1, ?_⟩
   · intro q
     exact ⟨rfl, rfl, hmatched q, rfl, hswap q⟩
-  · refine ⟨{
-      toFun := fun q => ⟨swap q.val, hdual, (hmatched q.val).mpr q.property.2⟩
-      invFun := fun q => ⟨swap q.val, hR, (hmatched q.val).mpr q.property.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }, fun _ => rfl⟩
+  · refine ⟨((Equiv.prodComm ℤ ℤ).prodCongr (Equiv.refl _)).subtypeEquiv ?_, fun _ => rfl⟩
+    exact fun q => and_congr (iff_of_true hR hdual) (hmatched q).symm
   · intro N Ñ m
-    refine ⟨{
-      toFun := fun s => ⟨((s.val.1.2, s.val.1.1), s.val.2),
-        (hmatched (s.val.1, (N, Ñ))).mpr s.property.1,
-        (hswap (s.val.1, (N, Ñ))).symm.trans s.property.2⟩
-      invFun := fun s => ⟨((s.val.1.2, s.val.1.1), s.val.2),
-        (hmatched (s.val.1, (N, Ñ))).mpr s.property.1,
-        (hswap ((s.val.1.2, s.val.1.1), (N, Ñ))).trans s.property.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }, fun _ => ⟨rfl, rfl⟩⟩
+    refine ⟨((Equiv.prodComm ℤ ℤ).prodCongr (Equiv.refl _)).subtypeEquiv ?_, fun _ => ⟨rfl, rfl⟩⟩
+    intro s
+    let q : Label := (s.1, (N, Ñ))
+    exact and_congr (hmatched q).symm (iff_of_eq (congrArg (· = m) (hswap q)))
   · intro n w
     simpa only [Int.cast_mul] using sharp_bound α' R (n : ℝ) (w : ℝ) hα' hR
   · intro q hq
-    have hm : matched q ∧ massSq R q = (1 / R - R / α') ^ 2 := by
-      rcases hq with rfl | rfl | rfl | rfl <;>
-        constructor <;> norm_num [matched, massSq] <;> field_simp <;> ring
-    refine ⟨hm.1, hm.2, ?_, ?_, ?_⟩
-    · rcases hq with rfl | rfl | rfl | rfl <;>
-        norm_num [multiplicity, d, degeneracy_zero, degeneracy_one]
-    · rcases hq with rfl | rfl | rfl | rfl
-      · simpa [vector] using vector_left_count
-      · simpa [vector] using vector_left_count
-      · simpa [vector] using vector_right_count
-      · simpa [vector] using vector_right_count
-    · rw [hm.2]
-      exact (self_dual α' R hα' hR).2
+    have hm : massSq R q = (1 / R - R / α') ^ 2 := by
+      rcases hq with rfl | rfl | rfl | rfl <;> norm_num [massSq] <;> field_simp <;> ring
+    rw [hm, (self_dual α' R hα' hR).2]
+    rcases hq with rfl | rfl | rfl | rfl <;>
+      norm_num [matched, multiplicity, d, degeneracy_zero, degeneracy_one, vector,
+        vector_left_count, vector_right_count]
   · norm_num [matched, multiplicity, d, degeneracy_zero, massSq]
     field_simp
     ring
