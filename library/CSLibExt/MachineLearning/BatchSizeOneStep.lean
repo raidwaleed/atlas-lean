@@ -81,30 +81,16 @@ private lemma change_expand (L : E → ℝ) (w₀ G : E) (H : E →L[ℝ] E)
         (-ε * (B : ℝ)⁻¹) * ∑ b, inner ℝ G (ξ b) +
         (ε ^ 2 * (B : ℝ)⁻¹) * ∑ b, inner ℝ (H G) (ξ b) +
         (ε ^ 2 / 2 * (B : ℝ)⁻¹ ^ 2) * ∑ b, ∑ c, inner ℝ (ξ b) (H (ξ c)) := by
-  set β := (B : ℝ)⁻¹
-  set S := ∑ b, ξ b
-  set u := G + β • S with hu
-  have hA : L (w₀ - ε • u) - L w₀ = -ε * inner ℝ G u + ε ^ 2 / 2 * inner ℝ u (H u) := by
-    rw [hL, show w₀ - ε • u - w₀ = -(ε • u) by abel, map_neg, map_smul, inner_neg_left,
-      inner_neg_right, inner_neg_right, real_inner_smul_left, real_inner_smul_right,
-      real_inner_smul_right]
-    ring
-  have hB : inner ℝ G u = ‖G‖ ^ 2 + β * ∑ b, inner ℝ G (ξ b) := by
-    rw [hu, inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, inner_sum]
-  have h2 : inner ℝ (H G) S = ∑ b, inner ℝ (H G) (ξ b) := inner_sum _ _ _
-  have h3 : inner ℝ S (H S) = ∑ b, ∑ c, inner ℝ (ξ b) (H (ξ c)) := by
+  have hstep : w₀ - ε • (G + (B : ℝ)⁻¹ • ∑ b, ξ b) - w₀ = -(ε • (G + (B : ℝ)⁻¹ • ∑ b, ξ b)) := by
+    abel
+  have hGG : inner ℝ G G = ‖G‖ ^ 2 := real_inner_self_eq_norm_sq G
+  have hcross : inner ℝ (∑ b, ξ b) (H G) = inner ℝ (H G) (∑ b, ξ b) := real_inner_comm _ _
+  have hsum : ∑ b, ∑ c, inner ℝ (ξ b) (H (ξ c)) = inner ℝ (∑ b, ξ b) (H (∑ b, ξ b)) := by
     rw [sum_inner]
-    refine sum_congr rfl fun b _ => ?_
-    rw [map_sum, inner_sum]
-  have h4 : inner ℝ G (H S) = inner ℝ (H G) S := (hH G S).symm
-  have h5 : inner ℝ S (H G) = inner ℝ (H G) S := real_inner_comm _ _
-  have hC : inner ℝ u (H u) =
-      inner ℝ G (H G) + 2 * β * inner ℝ (H G) S + β ^ 2 * inner ℝ S (H S) := by
-    rw [hu, map_add, map_smul, inner_add_left, inner_add_right, inner_add_right,
-      real_inner_smul_left, real_inner_smul_right, real_inner_smul_left, real_inner_smul_right,
-      h4, h5]
-    ring
-  rw [hA, hB, hC, h2, h3]
+    exact sum_congr rfl fun b _ => by rw [map_sum, inner_sum]
+  rw [hL, hstep, hsum, ← inner_sum, ← inner_sum]
+  simp only [map_neg, map_add, map_smul, inner_neg_left, inner_neg_right, inner_add_left,
+    inner_add_right, real_inner_smul_left, real_inner_smul_right, hGG, hcross, ← hH G]
   ring
 
 /-- **On a quadratic model, the mean change of the loss after one step with a batch of $B$ noisy
@@ -138,46 +124,29 @@ theorem expected_one_step_change (μ : Measure Ω) [IsProbabilityMeasure μ] (L 
       -ε * ‖G‖ ^ 2 + ε ^ 2 / 2 * (inner ℝ G (H G) + s / B) := by
   have hpt := fun ω => change_expand L w₀ G H hH hL (fun b => ξ b ω) ε
   simp only [hpt]
-  have hX : Integrable (fun ω => ∑ b, inner ℝ G (ξ b ω)) μ :=
-    integrable_finsetSum _ fun b _ => (hmean b G).1
-  have hY : Integrable (fun ω => ∑ b, inner ℝ (H G) (ξ b ω)) μ :=
-    integrable_finsetSum _ fun b _ => (hmean b (H G)).1
-  have hZ1 : ∀ b c, Integrable (fun ω => inner ℝ (ξ b ω) (H (ξ c ω))) μ := by
-    intro b c
-    by_cases hbc : b = c
-    · subst hbc
-      exact (hvar b).1
+  have hX (v : E) : Integrable (fun ω => ∑ b, inner ℝ v (ξ b ω)) μ :=
+    integrable_finsetSum _ fun b _ => (hmean b v).1
+  have iX (v : E) : ∫ ω, ∑ b, inner ℝ v (ξ b ω) ∂μ = 0 := by
+    rw [integral_finsetSum _ fun b _ => (hmean b v).1]
+    exact sum_eq_zero fun b _ => (hmean b v).2
+  have hZ1 (b c) : Integrable (fun ω => inner ℝ (ξ b ω) (H (ξ c ω))) μ := by
+    rcases eq_or_ne b c with rfl | hbc
+    · exact (hvar b).1
     · exact (hcross b c hbc).1
   have hZ : Integrable (fun ω => ∑ b, ∑ c, inner ℝ (ξ b ω) (H (ξ c ω))) μ :=
     integrable_finsetSum _ fun b _ => integrable_finsetSum _ fun c _ => hZ1 b c
-  have iX : ∫ ω, ∑ b, inner ℝ G (ξ b ω) ∂μ = 0 := by
-    rw [integral_finsetSum _ fun b _ => (hmean b G).1]
-    exact sum_eq_zero fun b _ => (hmean b G).2
-  have iY : ∫ ω, ∑ b, inner ℝ (H G) (ξ b ω) ∂μ = 0 := by
-    rw [integral_finsetSum _ fun b _ => (hmean b (H G)).1]
-    exact sum_eq_zero fun b _ => (hmean b (H G)).2
   have iZ : ∫ ω, ∑ b, ∑ c, inner ℝ (ξ b ω) (H (ξ c ω)) ∂μ = B * s := by
-    rw [integral_finsetSum _ fun b _ => integrable_finsetSum _ fun c _ => hZ1 b c]
-    have h1 : ∀ b, ∫ ω, ∑ c, inner ℝ (ξ b ω) (H (ξ c ω)) ∂μ = s := by
-      intro b
-      rw [integral_finsetSum _ fun c _ => hZ1 b c,
-        sum_eq_single_of_mem b (mem_univ b) fun c _ hcb => (hcross b c (Ne.symm hcb)).2]
-      exact (hvar b).2
-    simp only [h1, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have i1 : Integrable (fun _ : Ω => -ε * ‖G‖ ^ 2 + ε ^ 2 / 2 * inner ℝ G (H G)) μ :=
-    integrable_const _
-  have i2 : Integrable (fun ω => -ε * ‖G‖ ^ 2 + ε ^ 2 / 2 * inner ℝ G (H G) +
-      -ε * (B : ℝ)⁻¹ * ∑ b, inner ℝ G (ξ b ω)) μ := i1.add (hX.const_mul _)
-  have i3 : Integrable (fun ω => -ε * ‖G‖ ^ 2 + ε ^ 2 / 2 * inner ℝ G (H G) +
-      -ε * (B : ℝ)⁻¹ * ∑ b, inner ℝ G (ξ b ω) +
-      ε ^ 2 * (B : ℝ)⁻¹ * ∑ b, inner ℝ (H G) (ξ b ω)) μ := i2.add (hY.const_mul _)
-  have i4 : Integrable (fun ω => ε ^ 2 / 2 * (B : ℝ)⁻¹ ^ 2 *
-      ∑ b, ∑ c, inner ℝ (ξ b ω) (H (ξ c ω))) μ := hZ.const_mul _
-  have i5 : Integrable (fun ω => ε ^ 2 * (B : ℝ)⁻¹ * ∑ b, inner ℝ (H G) (ξ b ω)) μ :=
-    hY.const_mul _
-  have i6 : Integrable (fun ω => -ε * (B : ℝ)⁻¹ * ∑ b, inner ℝ G (ξ b ω)) μ := hX.const_mul _
-  rw [integral_add i3 i4, integral_add i2 i5, integral_add i1 i6, integral_const,
-    integral_const_mul, integral_const_mul, integral_const_mul, iX, iY, iZ]
+    rw [integral_finsetSum _ fun b _ => integrable_finsetSum _ fun c _ => hZ1 b c,
+      sum_congr rfl fun b _ => (integral_finsetSum _ fun c _ => hZ1 b c).trans
+        ((sum_eq_single_of_mem b (mem_univ b) fun c _ hcb => (hcross b c hcb.symm).2).trans
+          (hvar b).2)]
+    simp
+  have i1 := (integrable_const (μ := μ) (-ε * ‖G‖ ^ 2 + ε ^ 2 / 2 * inner ℝ G (H G))).fun_add
+    ((hX G).const_mul (-ε * (B : ℝ)⁻¹))
+  have i2 := (hX (H G)).const_mul (ε ^ 2 * (B : ℝ)⁻¹)
+  rw [integral_add (i1.fun_add i2) (hZ.const_mul _), integral_add i1 i2,
+    integral_add (integrable_const _) ((hX G).const_mul _), integral_const,
+    integral_const_mul, integral_const_mul, integral_const_mul, iX, iX, iZ]
   have hB' : (B : ℝ) ≠ 0 := by exact_mod_cast hB.ne'
   simp only [probReal_univ, one_smul, mul_zero, add_zero]
   field_simp
@@ -208,15 +177,13 @@ theorem best_step {g h s B : ℝ} (hB : 0 < B) (hA : 0 < h + s / B) :
         g ^ 2 / (2 * (h + s / B)) = g ^ 2 / (2 * h) / (1 + s / h / B)) ∧
       (h = 0 → g / (h + s / B) = B * g / s) := by
   refine ⟨fun ε => ?_, ?_, fun hh => ?_, fun hh => ?_⟩
-  · obtain ⟨A, hAdef⟩ : ∃ A, A = h + s / B := ⟨_, rfl⟩
-    rw [← hAdef] at hA ⊢
+  · generalize h + s / B = A at hA ⊢
     have h1 : 0 ≤ (ε * A - g) ^ 2 / (2 * A) := by positivity
     have h2 : (ε * A - g) ^ 2 / (2 * A) = -ε * g + ε ^ 2 / 2 * A + g ^ 2 / (2 * A) := by
       field_simp
       ring
     linarith
-  · obtain ⟨A, hAdef⟩ : ∃ A, A = h + s / B := ⟨_, rfl⟩
-    rw [← hAdef] at hA ⊢
+  · generalize h + s / B = A at hA ⊢
     field_simp
     ring
   · constructor <;> field_simp
