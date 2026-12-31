@@ -13,12 +13,16 @@ Consequently (Gamarnik) neither $L_-(v) \le r$ nor $L_+(v) \le r$ is decidable f
 
 ## Proof depends on
 
+- [Two-register counter programs as two-counter machines of the walk](two-register-programs-as-machines-of-the-walk.md)
 - [Constrained random walk of a two-counter machine](constrained-walk-of-a-two-counter-machine.md)
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Mapping reductions are computed by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability by multi-stack machines is closed under complement](../../../computability/decidable-and-recognizable-predicates/not.md)
 
 ## Expansion
 
-A good expansion first compares the statement with Theorem 3 of Gamarnik's paper and with its sign convention for the rates. The remaining step is the passage from the counter machines of [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md) to the machines used by the walk.
+A good expansion first compares the statement with Theorem 3 of Gamarnik's paper and with its sign convention for the rates. The passage from the counter machines of [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md) to the machines used by the walk has a page, listed under Proof depends on. It remains to settle it and the page on the walk of a two-counter machine, and one open proof input: that halting from zero registers is undecidable for the two-register programs of the passage, in their indexed-list model with fall-through to the next instruction. The page on universality names increment, decrement and the test for zero but fixes no instruction model, so it needs a computable compilation of its machines, with arbitrary control transfers and halting, into that model, or a page that states the premise in that model.
 
 ## Sources
 
