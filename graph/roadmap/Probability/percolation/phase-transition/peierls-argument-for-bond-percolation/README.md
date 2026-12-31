@@ -26,7 +26,6 @@
 - [Negative part of an integer](neg-part.md)
 - [Unit face to the left of a dart](dart-face.md)
 - [Left and right exit darts lie in the same boundary orbit](exit-darts-same-orbit.md)
-- [$p_c(\mathbb{Z}^2) < 1$ via exit dart orbits, assuming linked exits](pc-lt-one-via-dart-orbit.md)
 - [Undirected lattice edge of a dart](dart-primal-edge.md)
 - [Canonical contour of a finite origin cluster](canonical-contour.md)
 - [Darts of the canonical contour](canonical-contour-darts.md)
