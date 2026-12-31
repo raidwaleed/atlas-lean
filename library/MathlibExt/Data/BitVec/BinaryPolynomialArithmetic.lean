@@ -85,9 +85,9 @@ theorem toPolynomial_shiftLeft_add_high {s : Nat} (w : BitVec s) :
           BitVec.getMsbD_eq_getLsbD, hjs, hge]
         split <;> simp_all [Polynomial.coeff_X_pow]
 
-/-- Multiplication by `X` has its expected evaluation in every commutative ring receiving
+/-- Multiplication by `X` has its expected evaluation in every commutative semiring receiving
 `ZMod 2`. -/
-theorem eval₂_mulXMod {s : Nat} {R : Type*} [CommRing R]
+theorem eval₂_mulXMod {s : Nat} {R : Type*} [CommSemiring R]
     (φ : ZMod 2 →+* R) (r : R) (g w : BitVec s)
     (hr : r ^ s = g.toPolynomial.eval₂ φ r) :
     (g.mulXMod w).toPolynomial.eval₂ φ r =
@@ -101,11 +101,11 @@ theorem eval₂_mulXMod {s : Nat} {R : Type*} [CommRing R]
     simpa [*, mul_comm] using hshift
   · simpa [*, mul_comm] using hshift
 
-private def evalBits {R : Type*} [CommRing R] (r : R) : List Bool → R
+private def evalBits {R : Type*} [CommSemiring R] (r : R) : List Bool → R
   | [] => 0
   | b :: w => (if b then 1 else 0) + r * evalBits r w
 
-private theorem eval₂_ofBoolList {R : Type*} [CommRing R]
+private theorem eval₂_ofBoolList {R : Type*} [CommSemiring R]
     (φ : ZMod 2 →+* R) (r : R) (w : List Bool) :
     Polynomial.eval₂ φ r
         (Polynomial.ofCoeffList (w.map fun b => if b then (1 : ZMod 2) else 0)) =
@@ -117,12 +117,12 @@ private theorem eval₂_ofBoolList {R : Type*} [CommRing R]
         Polynomial.eval₂_C, Polynomial.eval₂_mul, Polynomial.eval₂_X, ih]
       cases b <;> simp [evalBits]
 
-private theorem eval₂_toPolynomial {s : Nat} {R : Type*} [CommRing R]
+private theorem eval₂_toPolynomial {s : Nat} {R : Type*} [CommSemiring R]
     (φ : ZMod 2 →+* R) (r : R) (w : BitVec s) :
     w.toPolynomial.eval₂ φ r = evalBits r w.toBoolListLE := by
   simpa [toPolynomial] using eval₂_ofBoolList φ r w.toBoolListLE
 
-private theorem eval₂_mulModAux {s : Nat} {R : Type*} [CommRing R]
+private theorem eval₂_mulModAux {s : Nat} {R : Type*} [CommSemiring R]
     (φ : ZMod 2 →+* R) (r : R) (g x : BitVec s)
     (hr : r ^ s = g.toPolynomial.eval₂ φ r) (bits : List Bool) :
     (bits.foldr (fun b c => if b then x ^^^ g.mulXMod c else g.mulXMod c)
@@ -141,9 +141,9 @@ private theorem eval₂_mulModAux {s : Nat} {R : Type*} [CommRing R]
         simp [evalBits]
         ring
 
-/-- Horner multiplication has its expected evaluation in every commutative ring receiving
+/-- Horner multiplication has its expected evaluation in every commutative semiring receiving
 `ZMod 2`; the second operand may have any width. -/
-theorem eval₂_mulMod {s t : Nat} {R : Type*} [CommRing R]
+theorem eval₂_mulMod {s t : Nat} {R : Type*} [CommSemiring R]
     (φ : ZMod 2 →+* R) (r : R) (g x : BitVec s) (y : BitVec t)
     (hr : r ^ s = g.toPolynomial.eval₂ φ r) :
     (g.mulMod x y).toPolynomial.eval₂ φ r =
