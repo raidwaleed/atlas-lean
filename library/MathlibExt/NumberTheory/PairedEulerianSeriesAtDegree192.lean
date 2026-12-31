@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.OddPartLayersOfTheProjectivePlaneMockSeries
 import all MathlibExt.NumberTheory.OddPartLayersOfTheProjectivePlaneMockSeries
+import MathlibExt.NumberTheory.MockSeriesWalk
 public import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 public import Mathlib.LinearAlgebra.Matrix.Notation
@@ -19,42 +20,8 @@ namespace MetaMathlibExt
 namespace OnoEven
 open PowerSeries
 noncomputable section
-open MetaMathlibExt.OnoPlane (S Op lin walk)
-private def shifted (f : ℕ → ℤ) (d n : ℕ) := if d≤n then f (n-d) else 0
-private def spec (q : Op) (v w : ℕ → ℤ) (n : ℕ) := if q.2.2 then
-  w n+q.2.1*shifted w q.1 n=v n else v n+q.2.1*shifted v q.1 n=w n
-private lemma coeffLin (v : S) (q : Op) (n : ℕ) : coeff n (v*lin q)=
-    coeff n v+q.2.1*shifted (fun i => coeff i v) q.1 n := by
-  rw [lin,mul_add,mul_one,map_add,←mul_assoc,coeff_mul_C,coeff_mul_X_pow']
-  exact congrArg (_+·) (mul_comm ..)
-private lemma walkEq (H K : ℕ) (ops : ℕ → Op) (t : ℕ → ℕ → ℤ)
-    (init : ∀ n ≤ H, t 0 n = if n = 0 then 1 else 0)
-    (good : ∀ k < K, 0 < (ops k).1 ∧ ∀ n ≤ H, spec (ops k) (t k) (t (k + 1)) n) :
-    ∀ k≤K,∀ n≤H,coeff n (walk ops k)=t k n := by
-  intro k; induction k with
-  | zero => intro _ n hh; rw [walk,coeff_one,init n hh]
-  | succ k ih =>
-    intro hk n hn; have old:=ih (by omega); obtain ⟨hd,law⟩:=good k (by omega)
-    cases flag:(ops k).2.2 with
-    | false =>
-      rw [walk,flag]; simp only [Bool.false_eq_true,ite_false]; rw [coeffLin]
-      have e:=law n hn; simp only [spec,flag,Bool.false_eq_true,ite_false] at e
-      rw [old _ hn]; unfold shifted at *; split <;> rename_i hv
-      · dsimp only; rw [old (n-(ops k).1) (by omega)]; simpa only [hv,ite_true] using e
-      · simpa only [hv,ite_false] using e
-    | true =>
-      have oneC : constantCoeff (lin (ops k))=1 := by
-        simp [lin,map_add,map_mul,map_pow,zero_pow (Nat.ne_of_gt hd)]
-      have back : walk ops (k+1)*lin (ops k)=walk ops k := by
-        rw [walk,flag]; simp only [ite_true]; rw [mul_assoc,invOfUnit_mul _ _ oneC,mul_one]
-      induction n using Nat.strong_induction_on with
-      | ind n inat =>
-        have z:=congrArg (coeff n) back; rw [coeffLin,old _ hn] at z
-        have e:=law n hn; simp only [spec,flag,ite_true] at e; unfold shifted at e z
-        split at z <;> rename_i hz
-        · rw [ite_eq_left hz] at e; dsimp only at z
-          rw [inat (n-(ops k).1) (by omega) (by omega)] at z; linarith
-        · rw [ite_eq_right hz] at e; linarith
+open MetaMathlibExt.OnoPlane (Op lin walk)
+open MockSeriesWalk (shifted spec walkEqOfChecks)
 private def cell (t : Array (Array ℤ)) (j n : ℕ) : ℤ := ((t[j]!).getD n 0)
 private def ix (l : List ℤ) (n : ℕ) := (l[n]?).getD 0
 private def test3 (s : ℤ) : List ℤ → List ℤ → List ℤ → Bool
@@ -95,6 +62,25 @@ private lemma scanSpec (H : ℕ) (q : Op) (a b : Array ℤ) (ok : scan H q a b =
     rw [sh _,read,read] at e; exact e
   · rw [ite_eq_right h] at ok; have e:=test3Spec _ _ _ _ ok.2 n (by simp [ok.1.2.1]; omega)
     rw [sh _,read,read] at e; exact e
+/-- Suppose row `0` of `t` is `1, 0, …, 0` through degree `H`, `2 ≤ m`, and the row scan passes
+for the steps below `12 * m + r`, given as `m` blocks of twelve and a last block of `r`. Then for
+`k ≤ 12 * m + r` and `n ≤ H` the coefficient of `walk ops k` in degree `n` is entry `n` of `t k`. -/
+private lemma walkEqOfScans (H m r : ℕ) (ops : ℕ → Op) (t : ℕ → Array ℤ) (hm : 2 ≤ m)
+    (init : ∀ n : Fin (H+1), (t 0).getD n.val 0=if n.val=0 then 1 else 0)
+    (full : ∀ c < m, ∀ a : Fin 12, let k:=12*c+a.val
+      scan H (ops k) (t k) (t (k+1))=true)
+    (last : ∀ a : Fin r, let k:=12*m+a.val
+      scan H (ops k) (t k) (t (k+1))=true) :
+    ∀ k≤12*m+r,∀ n≤H,coeff n (walk ops k)=(t k).getD n 0 := by
+  have row (k : ℕ) (hk : k < 12*m+r) (b : Fin (H+1)) : 0<(ops k).1 ∧
+      spec (ops k) (fun n => (t k).getD n 0) (fun n => (t (k+1)).getD n 0) b.val := by
+    refine scanSpec H _ _ _ ?_ b.val (by omega)
+    by_cases h : k<12*m
+    · simpa only [Nat.div_add_mod] using full (k/12) (by omega) ⟨k%12,by omega⟩
+    · simpa only [Nat.add_sub_of_le (not_lt.mp h)] using last ⟨k-12*m,by omega⟩
+  exact walkEqOfChecks lin (fun _ => rfl) walk (fun _ => rfl) (fun _ _ => rfl) H _ ops
+    (fun k n => (t k).getD n 0) init (fun a => row _ (by omega)) (fun a => row _ (by omega))
+    (fun a => row _ (by omega))
 public def negOp (j : ℕ) : Op := if j%3=2 then (2*(j/3+1),1,false) else (2*(j/3)+1,-1,true)
 private def negG0at0 : Array ℤ := #[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -1046,48 +1032,10 @@ private def negArray (k : ℕ) : Array ℤ := ((#[negG0,negG1,negG2,negG3]:Array
 private def negT (k n : ℕ) := (negArray k).getD n 0
 private lemma negInit (n : Fin 193) : negT 0 n.val=if n.val=0 then 1 else 0 :=
     (by decide +kernel : ∀ i:Fin 193, negT 0 i.val=if i.val=0 then 1 else 0) n
-private lemma negCheck0 (a : Fin 12) (b : Fin 193) : let k:=0+a.val
-    0<(negOp k).1 ∧ spec (negOp k) (negT k) (negT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=0+a.val
-    scan 192 (negOp k) (negArray k) (negArray (k+1))=true) a
-  exact scanSpec 192 _ _ _ cert b.val (by omega)
-private lemma negCheck1 (a : Fin 12) (b : Fin 193) : let k:=12+a.val
-    0<(negOp k).1 ∧ spec (negOp k) (negT k) (negT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=12+a.val
-    scan 192 (negOp k) (negArray k) (negArray (k+1))=true) a
-  exact scanSpec 192 _ _ _ cert b.val (by omega)
-private lemma negCheck2 (a : Fin 12) (b : Fin 193) : let k:=24+a.val
-    0<(negOp k).1 ∧ spec (negOp k) (negT k) (negT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=24+a.val
-    scan 192 (negOp k) (negArray k) (negArray (k+1))=true) a
-  exact scanSpec 192 _ _ _ cert b.val (by omega)
-private lemma negCheck3 (a : Fin 5) (b : Fin 193) : let k:=36+a.val
-    0<(negOp k).1 ∧ spec (negOp k) (negT k) (negT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 5,let k:=36+a.val
-    scan 192 (negOp k) (negArray k) (negArray (k+1))=true) a
-  exact scanSpec 192 _ _ _ cert b.val (by omega)
 private lemma negSound (k n : ℕ) (hk : k ≤ 41) (hn : n ≤ 192) : coeff n
     (walk negOp k) = negT k n := by
-  apply walkEq 192 41 negOp negT _ _ k hk n hn
-  · intro z hz; exact negInit ⟨z,by omega⟩
-  · intro j hj
-    have e (x : Fin 193) : 0<(negOp j).1 ∧ spec (negOp j) (negT j) (negT (j+1)) x.val := by
-      by_cases b0 : j<12
-      · have d : j=0+(j-0) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(negOp k).1 ∧ spec (negOp k) (negT k) (negT
-          (k+1)) x.val) d) (negCheck0 ⟨j-0,by omega⟩ x)
-      by_cases b12 : j<24
-      · have d : j=12+(j-12) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(negOp k).1 ∧ spec (negOp k) (negT k) (negT
-          (k+1)) x.val) d) (negCheck1 ⟨j-12,by omega⟩ x)
-      by_cases b24 : j<36
-      · have d : j=24+(j-24) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(negOp k).1 ∧ spec (negOp k) (negT k) (negT
-          (k+1)) x.val) d) (negCheck2 ⟨j-24,by omega⟩ x)
-      have d : j=36+(j-36) := by omega
-      exact Eq.mpr (congrArg (fun k => 0<(negOp k).1 ∧ spec (negOp k) (negT k) (negT
-        (k+1)) x.val) d) (negCheck3 ⟨j-36,by omega⟩ x)
-    exact ⟨(e 0).1,fun n hn => (e ⟨n,by omega⟩).2⟩
+  refine walkEqOfScans 192 3 5 negOp negArray (by omega) negInit ?_ (by decide +kernel) k hk n hn
+  intro c hc; interval_cases c <;> dsimp -zeta only [Nat.reduceMul] <;> decide +kernel
 public def posOp (j : ℕ) : Op := if j%3=2 then (2*(j/3+1),1,false) else (2*(j/3)+1,1,true)
 private def posG0at0 : Array ℤ := #[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -2090,48 +2038,10 @@ private def posArray (k : ℕ) : Array ℤ := ((#[posG0,posG1,posG2,posG3]:Array
 private def posT (k n : ℕ) := (posArray k).getD n 0
 private lemma posInit (n : Fin 193) : posT 0 n.val=if n.val=0 then 1 else 0 :=
     (by decide +kernel : ∀ i:Fin 193, posT 0 i.val=if i.val=0 then 1 else 0) n
-private lemma posCheck0 (a : Fin 12) (b : Fin 193) : let k:=0+a.val
-    0<(posOp k).1 ∧ spec (posOp k) (posT k) (posT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=0+a.val
-    scan 192 (posOp k) (posArray k) (posArray (k+1))=true) a
-  exact scanSpec 192 _ _ _ cert b.val (by omega)
-private lemma posCheck1 (a : Fin 12) (b : Fin 193) : let k:=12+a.val
-    0<(posOp k).1 ∧ spec (posOp k) (posT k) (posT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=12+a.val
-    scan 192 (posOp k) (posArray k) (posArray (k+1))=true) a
-  exact scanSpec 192 _ _ _ cert b.val (by omega)
-private lemma posCheck2 (a : Fin 12) (b : Fin 193) : let k:=24+a.val
-    0<(posOp k).1 ∧ spec (posOp k) (posT k) (posT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=24+a.val
-    scan 192 (posOp k) (posArray k) (posArray (k+1))=true) a
-  exact scanSpec 192 _ _ _ cert b.val (by omega)
-private lemma posCheck3 (a : Fin 5) (b : Fin 193) : let k:=36+a.val
-    0<(posOp k).1 ∧ spec (posOp k) (posT k) (posT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 5,let k:=36+a.val
-    scan 192 (posOp k) (posArray k) (posArray (k+1))=true) a
-  exact scanSpec 192 _ _ _ cert b.val (by omega)
 private lemma posSound (k n : ℕ) (hk : k ≤ 41) (hn : n ≤ 192) : coeff n
     (walk posOp k) = posT k n := by
-  apply walkEq 192 41 posOp posT _ _ k hk n hn
-  · intro z hz; exact posInit ⟨z,by omega⟩
-  · intro j hj
-    have e (x : Fin 193) : 0<(posOp j).1 ∧ spec (posOp j) (posT j) (posT (j+1)) x.val := by
-      by_cases b0 : j<12
-      · have d : j=0+(j-0) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(posOp k).1 ∧ spec (posOp k) (posT k) (posT
-          (k+1)) x.val) d) (posCheck0 ⟨j-0,by omega⟩ x)
-      by_cases b12 : j<24
-      · have d : j=12+(j-12) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(posOp k).1 ∧ spec (posOp k) (posT k) (posT
-          (k+1)) x.val) d) (posCheck1 ⟨j-12,by omega⟩ x)
-      by_cases b24 : j<36
-      · have d : j=24+(j-24) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(posOp k).1 ∧ spec (posOp k) (posT k) (posT
-          (k+1)) x.val) d) (posCheck2 ⟨j-24,by omega⟩ x)
-      have d : j=36+(j-36) := by omega
-      exact Eq.mpr (congrArg (fun k => 0<(posOp k).1 ∧ spec (posOp k) (posT k) (posT
-        (k+1)) x.val) d) (posCheck3 ⟨j-36,by omega⟩ x)
-    exact ⟨(e 0).1,fun n hn => (e ⟨n,by omega⟩).2⟩
+  refine walkEqOfScans 192 3 5 posOp posArray (by omega) posInit ?_ (by decide +kernel) k hk n hn
+  intro c hc; interval_cases c <;> dsimp -zeta only [Nat.reduceMul] <;> decide +kernel
 public def qOp (j : ℕ) : Op := if j%5=4 then (2*(j/5+1),-1,false) else (2*(j/5)+1,-1,true)
 private def qG0at0 : Array ℤ := #[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -5038,190 +4948,9 @@ private def qArray (k : ℕ) : Array ℤ := ((#[qG0,qG1,qG2,qG3,qG4,qG5,qG6,qG7,
 private def qT (k n : ℕ) := (qArray k).getD n 0
 private lemma qInit (n : Fin 97) : qT 0 n.val=if n.val=0 then 1 else 0 :=
     (by decide +kernel : ∀ i:Fin 97, qT 0 i.val=if i.val=0 then 1 else 0) n
-private lemma qCheck0 (a : Fin 12) (b : Fin 97) : let k:=0+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=0+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck1 (a : Fin 12) (b : Fin 97) : let k:=12+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=12+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck2 (a : Fin 12) (b : Fin 97) : let k:=24+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=24+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck3 (a : Fin 12) (b : Fin 97) : let k:=36+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=36+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck4 (a : Fin 12) (b : Fin 97) : let k:=48+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=48+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck5 (a : Fin 12) (b : Fin 97) : let k:=60+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=60+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck6 (a : Fin 12) (b : Fin 97) : let k:=72+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=72+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck7 (a : Fin 12) (b : Fin 97) : let k:=84+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=84+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck8 (a : Fin 12) (b : Fin 97) : let k:=96+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=96+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck9 (a : Fin 12) (b : Fin 97) : let k:=108+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=108+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck10 (a : Fin 12) (b : Fin 97) : let k:=120+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=120+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck11 (a : Fin 12) (b : Fin 97) : let k:=132+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=132+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck12 (a : Fin 12) (b : Fin 97) : let k:=144+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=144+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck13 (a : Fin 12) (b : Fin 97) : let k:=156+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=156+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck14 (a : Fin 12) (b : Fin 97) : let k:=168+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=168+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck15 (a : Fin 12) (b : Fin 97) : let k:=180+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=180+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck16 (a : Fin 12) (b : Fin 97) : let k:=192+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=192+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck17 (a : Fin 12) (b : Fin 97) : let k:=204+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=204+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck18 (a : Fin 12) (b : Fin 97) : let k:=216+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=216+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
-private lemma qCheck19 (a : Fin 12) (b : Fin 97) : let k:=228+a.val
-    0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) b.val := by
-  have cert := (by decide +kernel : ∀ a:Fin 12,let k:=228+a.val
-    scan 96 (qOp k) (qArray k) (qArray (k+1))=true) a
-  exact scanSpec 96 _ _ _ cert b.val (by omega)
 private lemma qSound (k n : ℕ) (hk : k ≤ 240) (hn : n ≤ 96) : coeff n (walk qOp k) = qT k n := by
-  apply walkEq 96 240 qOp qT _ _ k hk n hn
-  · intro z hz; exact qInit ⟨z,by omega⟩
-  · intro j hj; have e (x : Fin 97) : 0<(qOp j).1 ∧ spec (qOp j) (qT j) (qT (j+1)) x.val := by
-      by_cases b0 : j<12
-      · have d : j=0+(j-0) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck0 ⟨j-0,by omega⟩ x)
-      by_cases b12 : j<24
-      · have d : j=12+(j-12) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck1 ⟨j-12,by omega⟩ x)
-      by_cases b24 : j<36
-      · have d : j=24+(j-24) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck2 ⟨j-24,by omega⟩ x)
-      by_cases b36 : j<48
-      · have d : j=36+(j-36) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck3 ⟨j-36,by omega⟩ x)
-      by_cases b48 : j<60
-      · have d : j=48+(j-48) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck4 ⟨j-48,by omega⟩ x)
-      by_cases b60 : j<72
-      · have d : j=60+(j-60) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck5 ⟨j-60,by omega⟩ x)
-      by_cases b72 : j<84
-      · have d : j=72+(j-72) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck6 ⟨j-72,by omega⟩ x)
-      by_cases b84 : j<96
-      · have d : j=84+(j-84) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck7 ⟨j-84,by omega⟩ x)
-      by_cases b96 : j<108
-      · have d : j=96+(j-96) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck8 ⟨j-96,by omega⟩ x)
-      by_cases b108 : j<120
-      · have d : j=108+(j-108) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck9 ⟨j-108,by omega⟩ x)
-      by_cases b120 : j<132
-      · have d : j=120+(j-120) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck10 ⟨j-120,by omega⟩ x)
-      by_cases b132 : j<144
-      · have d : j=132+(j-132) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck11 ⟨j-132,by omega⟩ x)
-      by_cases b144 : j<156
-      · have d : j=144+(j-144) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck12 ⟨j-144,by omega⟩ x)
-      by_cases b156 : j<168
-      · have d : j=156+(j-156) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck13 ⟨j-156,by omega⟩ x)
-      by_cases b168 : j<180
-      · have d : j=168+(j-168) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck14 ⟨j-168,by omega⟩ x)
-      by_cases b180 : j<192
-      · have d : j=180+(j-180) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck15 ⟨j-180,by omega⟩ x)
-      by_cases b192 : j<204
-      · have d : j=192+(j-192) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck16 ⟨j-192,by omega⟩ x)
-      by_cases b204 : j<216
-      · have d : j=204+(j-204) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck17 ⟨j-204,by omega⟩ x)
-      by_cases b216 : j<228
-      · have d : j=216+(j-216) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT
-          (k+1)) x.val) d) (qCheck18 ⟨j-216,by omega⟩ x)
-      have d : j=228+(j-228) := by omega
-      exact Eq.mpr (congrArg (fun k => 0<(qOp k).1 ∧ spec (qOp k) (qT k) (qT (k+1)) x.val) d)
-        (qCheck19 ⟨j-228,by omega⟩ x)
-    exact ⟨(e 0).1,fun n hn => (e ⟨n,by omega⟩).2⟩
+  refine walkEqOfScans 96 20 0 qOp qArray (by omega) qInit ?_ nofun k hk n hn
+  intro c hc; interval_cases c <;> dsimp -zeta only [Nat.reduceMul] <;> decide +kernel
 public def eulerian (s : Bool) (n : ℕ) := ∑ j : Fin 14, if j.val*(j.val+1)≤n then
   coeff (n-j.val*(j.val+1)) (walk (if s then posOp else negOp) (3*j.val+2)) else 0
 public def eta := walk qOp 240
