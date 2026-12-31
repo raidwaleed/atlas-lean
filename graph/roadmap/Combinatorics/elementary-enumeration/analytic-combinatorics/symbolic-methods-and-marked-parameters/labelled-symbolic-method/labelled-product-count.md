@@ -1,19 +1,8 @@
 # Counts in a labelled product
 
-For labelled classes $X$ and $Y$, write $b_i=|X_i|$ and $c_i=|Y_i|$. Their labelled product has the following number of objects of size $n$:
+Let $X$ and $Y$ be labelled classes, given by the finite sets $X_i$ and $Y_i$ of their objects of size $i\ge0$, and write $b_i=|X_i|$ and $c_i=|Y_i|$. For every $n\ge0$, their [labelled product](labelled-product.md) has the following number of objects of size $n$:
 
 $$\sum_{i=0}^{n}\binom{n}{i} b_i c_{n-i}.$$
-
-## Depends on
-
-- [Labelled combinatorial class](labelled-class.md)
-- [Labelled product of two classes](labelled-product.md)
-- [Counting sequence of a combinatorial class](../ordinary-symbolic-method/counting-sequence.md)
-
-## Proof depends on
-
-- [Order-preserving expansion of labels](label-expansion.md)
-- [Number of fixed-cardinality subsets](../../../../../SetTheory/finite-sets/card-powerset-card.md)
 
 ## Sources
 
