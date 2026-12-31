@@ -24,7 +24,7 @@ Three canonical robotic vehicles are differentially flat on their regular operat
 
 - [Differentially flat control systems](differentially-flat-control-systems.md)
 - [The unicycle satisfies the Lie algebra rank condition and is controllable](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/the-unicycle-satisfies-the-lie-algebra-rank-condition-and-is-controllable.md)
-- [Kinematics, turning radius and controllability of a car-like robot](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/kinematics-turning-radius-and-controllability-of-a-car-like-robot.md)
+- [Kinematics of a car-like robot](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/kinematics-of-a-car-like-robot.md)
 
 ## Proof depends on
 

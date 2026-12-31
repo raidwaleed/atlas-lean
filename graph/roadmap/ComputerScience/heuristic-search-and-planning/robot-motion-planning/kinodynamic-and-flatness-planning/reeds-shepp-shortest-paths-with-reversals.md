@@ -26,11 +26,11 @@ so $|v| = 1$ with direction reversals where the full switching function $\lambda
 
 ## Depends on
 
-- [Kinematics, turning radius and controllability of a car-like robot](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/kinematics-turning-radius-and-controllability-of-a-car-like-robot.md)
+- [Curvature bound from the steering limit of a car-like robot](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/curvature-bound-from-the-steering-limit-of-a-car-like-robot.md)
 
 ## Proof depends on
 
-- [Kinematics, turning radius and controllability of a car-like robot](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/kinematics-turning-radius-and-controllability-of-a-car-like-robot.md)
+- [Circular arcs that a car-like robot can drive](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/circular-arcs-of-a-car-like-robot.md)
 
 ## Background
 

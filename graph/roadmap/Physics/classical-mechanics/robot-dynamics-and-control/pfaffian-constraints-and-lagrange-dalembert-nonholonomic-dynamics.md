@@ -37,7 +37,7 @@ Since $M^{-1} \succ 0$ and $\operatorname{rank} A = k$, $A M^{-1} A^\top \succ 0
 ## Background
 
 - [Rashevskii–Chow theorem on bracket-generating distributions](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/rashevskii-chow.md): reachability along a bracket-generating constraint distribution.
-- [Nonholonomic unicycle kinematics is globally controllable](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/the-unicycle-satisfies-the-lie-algebra-rank-condition-and-is-controllable.md) and [Car-like robot with steering is globally controllable](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/kinematics-turning-radius-and-controllability-of-a-car-like-robot.md): canonical robotic examples of nonholonomic Pfaffian constraints.
+- [Nonholonomic unicycle kinematics is globally controllable](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/the-unicycle-satisfies-the-lie-algebra-rank-condition-and-is-controllable.md) and [Kinematics of a car-like robot](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/kinematics-of-a-car-like-robot.md): canonical robotic examples of nonholonomic Pfaffian constraints.
 
 ## Sources
 

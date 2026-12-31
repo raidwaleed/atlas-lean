@@ -12,6 +12,8 @@
 - [Weighted Stieltjes inversion on half-lines and the whole line](weighted-stieltjes-inversion-on-unbounded-intervals.md)
 - [Robin and Neumann data on the upper half-plane](robin-and-neumann-data-on-the-upper-half-plane/README.md)
 - [Fourier transform of a horizontal Poisson kernel slice](fourier-transform-of-a-poisson-kernel-slice.md)
+- [Fourier transform of the Poisson kernel on the line](fourier-transform-of-the-poisson-kernel-on-the-line.md)
+- [Fourier transform of $e^{-|x|}$ on the line](fourier-transform-of-the-two-sided-exponential.md)
 - [Harmonic Poisson extension with an $L^p$ boundary trace](poisson-extension-of-integrable-power-data.md)
 - [Hadamard instability of harmonic Cauchy data](hadamard-instability-of-harmonic-cauchy-data.md)
 - [Interval mass and Hölder control from Poisson heights](interval-mass-and-holder-control-from-poisson-heights.md)

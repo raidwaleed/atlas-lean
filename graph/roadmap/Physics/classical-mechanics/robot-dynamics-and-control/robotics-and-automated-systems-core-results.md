@@ -7,7 +7,9 @@ Mathematics Subject Classification (MSC2020): 93C85.
 ## Depends on
 
 - [Dubins shortest bounded-curvature paths](../../../ComputerScience/heuristic-search-and-planning/robot-motion-planning/kinodynamic-and-flatness-planning/dubins-shortest-bounded-curvature-paths.md)
-- [Kinematics, turning radius and controllability of a car-like robot](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/kinematics-turning-radius-and-controllability-of-a-car-like-robot.md)
+- [Kinematics of a car-like robot](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/kinematics-of-a-car-like-robot.md)
+- [Curvature bound from the steering limit of a car-like robot](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/curvature-bound-from-the-steering-limit-of-a-car-like-robot.md)
+- [Controllability of a car-like robot within the steering limit](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/kinematics-turning-radius-and-controllability-of-a-car-like-robot.md)
 
 ## Proof depends on
 
