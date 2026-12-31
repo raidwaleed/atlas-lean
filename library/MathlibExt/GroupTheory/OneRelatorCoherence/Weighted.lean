@@ -85,20 +85,6 @@ theorem exists_mem_rew (h : ℤ) (L : List (X × Bool)) (x : X) (hx : x ∉ S) (
       · simp only [rew, hy, dite_true]; exact hk
       · simp only [rew, hy, dite_false]; exact List.mem_cons_of_mem _ hk
 
-private theorem mem_of_mem_rew (h : ℤ) (L : List (X × Bool)) (q) (hq : q ∈ rew S w h L) :
-    ((q.1.1 : X), q.2) ∈ L := by
-  induction L generalizing h with
-  | nil => simp [rew] at hq
-  | cons p L ih =>
-    obtain ⟨y, c⟩ := p
-    by_cases hy : y ∈ S
-    · simp only [rew, hy, dite_true] at hq
-      exact List.mem_cons_of_mem _ (ih _ hq)
-    · simp only [rew, hy, dite_false] at hq
-      rcases List.mem_cons.mp hq with rfl | hq
-      · exact List.mem_cons_self
-      · exact List.mem_cons_of_mem _ (ih _ hq)
-
 private def start (q : ({x : X // x ∉ S} × ℤ) × Bool) : ℤ := if q.2 then q.1.2 else q.1.2 + w q.1.1
 
 private theorem start_head (y : X) (hy : y ∈ S) (b : Bool) (L : List (X × Bool))

@@ -190,10 +190,6 @@ variable {n m r s d : ℕ}
 private def stack (F : Vec n → Vec n) (G : Vec m → Vec m) (p : Vec n → Vec m) (z : Vec (n + m)) :=
   Fin.append (F (front n m z)) (G (back n m z) - p (front n m z))
 
-private theorem line_append (x v : Vec (n + m)) (t : ℝ) :
-    front n m (line x v t) = line (front n m x) (front n m v) t ∧
-    back n m (line x v t) = line (back n m x) (back n m v) t := ⟨rfl, rfl⟩
-
 private theorem stack_diff {F : Vec n → Vec n} {G : Vec m → Vec m} {p : Vec n → Vec m}
     (hf : Differentiable ℝ F) (hg : Differentiable ℝ G) (hp : Differentiable ℝ p) :
     Differentiable ℝ (stack F G p) := by

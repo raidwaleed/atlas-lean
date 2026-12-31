@@ -1252,57 +1252,6 @@ private theorem matching_of_expansion [Finite V] {G : SimpleGraph V} {m : ℕ} {
     rw [mem_singleton] at hy
     exact hy ▸ h⟩
 
-omit [Fintype V] in
-/-- Proposition 3.33: after deleting at most `m` vertices, small sets expand into `W`. -/
-private theorem exists_expanding [Finite V] {G : SimpleGraph V} {m d : ℕ}
-    (hG : ∀ X Y : Finset V, m ≤ X.card → m ≤ Y.card → Disjoint X Y → ∃ x ∈ X, ∃ y ∈ Y, G.Adj x y)
-    {W : Finset V} (hW : (3 * d + 4) * m ≤ W.card) :
-    ∃ B : Finset V, B.card ≤ m ∧ ∀ U : Finset V, Disjoint U B → U.card ≤ 2 * m →
-      d * U.card ≤ (nbIn G U (W \ B)).card := by
-  classical
-  have := Fintype.ofFinite V
-  let good : Finset (Finset V) := univ.filter fun B =>
-    B.card ≤ m ∧ (nbIn G B (W \ B)).card ≤ d * B.card
-  obtain ⟨B, hB, hmax⟩ := good.exists_max_image card ⟨∅, mem_filter.2 ⟨mem_univ _, by simp, by
-    rw [card_eq_zero.2 (by ext y; simp [mem_nbIn])]
-    exact Nat.zero_le _⟩⟩
-  simp only [good, mem_filter, mem_univ, true_and] at hB hmax
-  refine ⟨B, hB.1, fun U hUB hU => ?_⟩
-  by_contra hlt
-  rw [not_le] at hlt
-  have hU0 : 0 < U.card := by
-    by_contra h0
-    simp [show U.card = 0 by omega] at hlt
-  have hc : (B ∪ U).card = B.card + U.card := card_union_of_disjoint hUB.symm
-  have hsub : nbIn G (B ∪ U) (W \ (B ∪ U)) ⊆ nbIn G B (W \ B) ∪ nbIn G U (W \ B) := by
-    intro y hy
-    obtain ⟨hyW, x, hx, hxy⟩ := mem_nbIn.1 hy
-    rw [mem_sdiff, mem_union, not_or] at hyW
-    have hyW' : y ∈ W \ B := mem_sdiff.2 ⟨hyW.1, hyW.2.1⟩
-    rcases mem_union.1 hx with hx | hx
-    · exact mem_union_left _ (mem_nbIn.2 ⟨hyW', x, hx, hxy⟩)
-    · exact mem_union_right _ (mem_nbIn.2 ⟨hyW', x, hx, hxy⟩)
-  have hN : (nbIn G (B ∪ U) (W \ (B ∪ U))).card ≤ d * (B ∪ U).card := by
-    refine (card_le_card hsub).trans ((card_union_le _ _).trans ?_)
-    rw [hc, mul_add]
-    omega
-  have hbig : m < (B ∪ U).card := by
-    by_contra hle
-    have := hmax (B ∪ U) ⟨by omega, hN⟩
-    omega
-  -- the part of `W` outside `B ∪ U` that is not hit has fewer than `m` vertices
-  have hmiss : ((W \ (B ∪ U)) \ nbIn G (B ∪ U) (W \ (B ∪ U))).card < m := by
-    by_contra hge
-    obtain ⟨x, hx, y, hy, hxy⟩ := hG (B ∪ U) _ hbig.le (not_lt.1 hge)
-      (disjoint_left.2 fun x hx hx' => (mem_sdiff.1 (mem_sdiff.1 hx').1).2 hx)
-    rw [mem_sdiff] at hy
-    exact hy.2 (mem_nbIn.2 ⟨hy.1, x, hx, hxy⟩)
-  have e1 := le_card_sdiff (nbIn G (B ∪ U) (W \ (B ∪ U))) (W \ (B ∪ U))
-  have e2 := le_card_sdiff (B ∪ U) W
-  have e3 : d * (B ∪ U).card ≤ d * (3 * m) := Nat.mul_le_mul_left d (by omega)
-  have e4 : (3 * d + 4) * m = 3 * (d * m) + 4 * m := by ring
-  have e5 : d * (3 * m) = 3 * (d * m) := by ring
-  omega
 end HallPart
 
 /-! ### Covering a set while embedding a tree -/

@@ -139,13 +139,6 @@ variable {ι : Type} [Finite ι] {p : ι → Vec (n + 2) → ℝ} {δ : ℝ}
 private def gated (F : Vec (n + 1) → Vec n) (p : ι → Vec (n + 2) → ℝ) (δ : ℝ) :=
   chartSet F ∩ {w | ∀ i, δ < p i w}
 
-private theorem gated_image (hF : ∀ j, Cost Finset.univ d (fun z => augmented F z j))
-    (hp : ∀ i, Continuous (p i)) (hx : x ∈ gated F p δ) :
-    abscissa '' connectedComponentIn (gated F p δ) x ∈ 𝓝 (abscissa x) := by
-  apply chart_image_nhds hF _ hx
-  rw [ofPred_forall]
-  exact isOpen_iInter_of_finite fun i => isOpen_lt continuous_const (hp i)
-
 private theorem gated_interior (hF : ∀ j, Cost Finset.univ d (fun z => augmented F z j))
     (hp : ∀ i, Continuous (p i)) {w : Vec (n + 2)}
     (hw : w ∈ closure (connectedComponentIn (gated F p δ) x)) (h : w ∈ gated F p δ) :
