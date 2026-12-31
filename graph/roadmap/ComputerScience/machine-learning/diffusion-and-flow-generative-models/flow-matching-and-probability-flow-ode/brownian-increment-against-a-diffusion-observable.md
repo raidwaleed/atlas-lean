@@ -29,12 +29,13 @@ The divergence is the sum of the distributional spatial derivatives $\partial_{x
 - [Itô isometry for progressive integrands](../../../../Probability/stochastic-calculus/it-integral/lintegral-ito-integral-sq-of-is-progress.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Bounded sequences in a uniformly convex Banach space have weakly convergent subsequences](../../../../Analysis/banach-spaces/geometry-of-banach-spaces/exists-subseq-tendsto-real-dual-of-norm.md)
+- [Transition expectations of a smooth diffusion solve the backward Kolmogorov equation](smooth-transition-expectation-solves-backward-kolmogorov.md), for smooth $g$ and the smooth approximating coefficients
+- [Stability of a Lipschitz diffusion under convergence of its coefficients](diffusion-stability-under-coefficient-approximation.md), for the passage to the limit in the coefficients
 
 ## Expansion
 
-1. For smooth $g$ and the smooth coefficient approximation in Lemma 4.1, establish $C^{1,2}$ regularity of the transition expectation and show that it solves the backward Kolmogorov equation with terminal value $g$.
-2. Prove weak convergence of the diffusion laws under the coefficient approximation in Lemma 4.1, both for the given initial law and for each starting pair $(u,x)$.
+Source check: compare the statement and its proof through the two pages above with Pardoux, §3, Lemma 3.2, p. 51, and §4, equation (3) and Lemma 4.1, pp. 53–54. Check in particular whether the smooth approximating coefficients of Lemma 4.1 are continuous in time, as [Transition expectations of a smooth diffusion solve the backward Kolmogorov equation](smooth-transition-expectation-solves-backward-kolmogorov.md) requires, or smooth only in $x$.
 
 ## Sources
 
-- Étienne Pardoux, [*Grossissement d’une filtration et retournement du temps d’une diffusion*](https://www.numdam.org/item/SPS_1986__20__48_0.pdf), Séminaire de Probabilités XX (1986), §3, Lemma 3.2, p. 51, and §4, equation (3) and Lemma 4.1, pp. 53–54.
+- Étienne Pardoux, [*Grossissement d’une filtration et retournement du temps d’une diffusion*](https://www.numdam.org/item/SPS_1986__20__48_0.pdf), Séminaire de Probabilités XX (1986), §3, Lemma 3.2, p. 51, and §4, equation (3) and Lemma 4.1, pp. 53–54 (not read; unverified).
