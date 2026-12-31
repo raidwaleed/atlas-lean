@@ -22,7 +22,15 @@ $$u = \frac{\epsilon_0}{2}|E|^2 + \frac{1}{2\mu_0}|B|^2, \qquad S = \frac{1}{\mu
 
     $$\langle u\rangle = \tfrac12\epsilon_0|E_0|^2, \qquad \langle S\rangle = \tfrac12 c\,\epsilon_0|E_0|^2\, s .$$
 
-    For $E_0=0$ both fields vanish. At $k=0$ the fields are constant.
+    For $E_0=0$ both fields vanish. At $k=0$ the fields are constant; there is no oscillation frequency or distinguished period, and the factor $1/2$ from averaging a varying cosine squared does not apply.
+
+## Depends on
+
+- [Maxwell's equations in a homogeneous linear medium](../../waves-and-acoustics/rectangular-waveguides/maxwell-equations-in-a-homogeneous-linear-medium.md)
+
+## Proof depends on
+
+- [Maxwell's equations in a homogeneous linear medium](../../waves-and-acoustics/rectangular-waveguides/maxwell-equations-in-a-homogeneous-linear-medium.md)
 
 ## Expansion
 
