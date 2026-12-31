@@ -230,123 +230,69 @@ private theorem agreeing_empty : agreeing (fun _ : K => (Table.empty : Table X X
 
 private theorem filter_agreeing {T : K → Table X X} {k : K} {x : X} (hx : T k x = none) (y : X) :
     {π ∈ agreeing T | π k x = y} =
-      agreeing (Function.update T k (Function.update (T k) x (some y))) := by
-  have hT : (fun p : K × X => Function.update T k (Function.update (T k) x (some y)) p.1 p.2) =
-      Function.update (fun p : K × X => T p.1 p.2) (k, x) (some y) := by
-    funext ⟨k', x'⟩
-    by_cases hk : k' = k
-    · subst hk
-      by_cases hx' : x' = x
-      · subst hx'
-        simp
-      · simp [hx']
-    · simp [hk]
-  rw [agreeing, agreeing, hT]
-  exact filter_consistentSet _ (T := fun p : K × X => T p.1 p.2) (x := (k, x)) hx y
+      agreeing (Function.update T k (Function.update (T k) x (some y))) :=
+  (filter_consistentSet _ (T := Function.uncurry T) (x := (k, x)) hx y).trans
+    (congrArg _ (Function.uncurry_update_update T k x (some y)).symm)
 
-private theorem filter_agreeing_symm {T : K → Table X X} {k : K} {x : X} (hx : T k x = none)
-    (y : X) :
-    {π ∈ agreeing T | (π k).symm y = x} =
-      agreeing (Function.update T k (Function.update (T k) x (some y))) := by
-  rw [← filter_agreeing hx y]
-  exact filter_congr fun π _ => by rw [Equiv.symm_apply_eq, eq_comm]
+-- A family of permutations that agrees with `T` sends `x` under key `k` to a block that `T k` has
+-- not used as an answer exactly when `T k` records nothing at `x`.
+private theorem apply_mem_freshSet_iff {T : K → Table X X} {π : K → Equiv.Perm X}
+    (hπ : π ∈ agreeing T) {k : K} {x : X} : π k x ∈ freshSet (T k) ↔ T k x = none := by
+  rw [mem_freshSet, Option.eq_none_iff_forall_ne_some]
+  exact ⟨fun h w hw => h x (mem_agreeing.1 hπ k x w hw ▸ hw),
+    fun h z hz => h _ ((π k).injective (mem_agreeing.1 hπ k z _ hz) ▸ hz)⟩
 
-private theorem apply_mem_freshSet {T : K → Table X X} {k : K} {x : X} (hx : T k x = none)
-    {π : K → Equiv.Perm X} (hπ : π ∈ agreeing T) : π k x ∈ freshSet (T k) := by
-  rw [mem_freshSet]
-  intro z hz
-  rw [(π k).injective (mem_agreeing.1 hπ k z _ hz), hx] at hz
-  cases hz
-
-private theorem symm_apply_mem {T : K → Table X X} {k : K} {y : X}
-    (hy : ¬ ∃ x, T k x = some y) {π : K → Equiv.Perm X} (hπ : π ∈ agreeing T) :
-    (π k).symm y ∈ ({x | T k x = none} : Finset X) := by
-  rw [mem_filter]
-  refine ⟨mem_univ _, ?_⟩
-  cases hz : T k ((π k).symm y) with
-  | none => rfl
-  | some w =>
-    have hyw := mem_agreeing.1 hπ k _ w hz
-    rw [Equiv.apply_symm_apply] at hyw
-    subst hyw
-    exact (hy ⟨_, hz⟩).elim
-
--- Swapping two unused answers `a` and `b` in the permutation of key `k` exchanges the families
--- that answer `a` at `x` with those that answer `b`.
-private theorem card_filter_apply {T : K → Table X X} {k : K} {x : X} :
-    ∀ y ∈ freshSet (T k), ∀ y' ∈ freshSet (T k),
-      #{π ∈ agreeing T | π k x = y} = #{π ∈ agreeing T | π k x = y'} := by
-  have key : ∀ {a b : X}, a ∈ freshSet (T k) → b ∈ freshSet (T k) →
-      ∀ π ∈ ({π ∈ agreeing T | π k x = a} : Finset _),
-        Function.update π k ((π k).trans (Equiv.swap a b)) ∈
-          ({π ∈ agreeing T | π k x = b} : Finset _) := by
-    intro a b ha hb π hπ
-    rw [mem_filter] at hπ ⊢
-    refine ⟨mem_agreeing.2 fun k' z w hz => ?_, by simp [hπ.2]⟩
-    have hw := mem_agreeing.1 hπ.1 k' z w hz
-    by_cases hk : k' = k
-    · subst hk
-      have hwa : w ≠ a := by rintro rfl; exact mem_freshSet.1 ha z hz
-      have hwb : w ≠ b := by rintro rfl; exact mem_freshSet.1 hb z hz
-      simp [hw, Equiv.swap_apply_of_ne_of_ne hwa hwb]
-    · simp [hk, hw]
-  intro y hy y' hy'
-  refine card_nbij' (fun π => Function.update π k ((π k).trans (Equiv.swap y y')))
-    (fun π => Function.update π k ((π k).trans (Equiv.swap y y'))) (fun π hπ => key hy hy' π hπ)
-    (fun π hπ => Equiv.swap_comm y y' ▸ key hy' hy π hπ) (fun π _ => ?_) (fun π _ => ?_) <;>
-  · funext k'
-    by_cases hk : k' = k
-    · subst hk
-      ext z
-      simp
-    · simp [hk]
-
--- Swapping two unrecorded blocks `a` and `b` before the permutation of key `k` exchanges the
--- families whose inverse sends `y` to `a` with those that send it to `b`.
-private theorem card_filter_symm_apply {T : K → Table X X} {k : K} {y : X} :
-    ∀ x ∈ ({x | T k x = none} : Finset X), ∀ x' ∈ ({x | T k x = none} : Finset X),
-      #{π ∈ agreeing T | (π k).symm y = x} = #{π ∈ agreeing T | (π k).symm y = x'} := by
-  have key : ∀ {a b : X}, T k a = none → T k b = none →
-      ∀ π ∈ ({π ∈ agreeing T | (π k).symm y = a} : Finset _),
-        Function.update π k ((Equiv.swap a b).trans (π k)) ∈
-          ({π ∈ agreeing T | (π k).symm y = b} : Finset _) := by
-    intro a b ha hb π hπ
-    rw [mem_filter] at hπ ⊢
-    refine ⟨mem_agreeing.2 fun k' z w hz => ?_, by simp [hπ.2]⟩
-    have hw := mem_agreeing.1 hπ.1 k' z w hz
-    by_cases hk : k' = k
-    · subst hk
-      have hza : z ≠ a := by rintro rfl; rw [ha] at hz; cases hz
-      have hzb : z ≠ b := by rintro rfl; rw [hb] at hz; cases hz
-      simp [hw, Equiv.swap_apply_of_ne_of_ne hza hzb]
-    · simp [hk, hw]
-  intro x hx x' hx'
-  rw [mem_filter] at hx hx'
-  refine card_nbij' (fun π => Function.update π k ((Equiv.swap x x').trans (π k)))
-    (fun π => Function.update π k ((Equiv.swap x x').trans (π k)))
-    (fun π hπ => key hx.2 hx'.2 π hπ)
-    (fun π hπ => Equiv.swap_comm x x' ▸ key hx'.2 hx.2 π hπ) (fun π _ => ?_) (fun π _ => ?_) <;>
-  · funext k'
-    by_cases hk : k' = k
-    · subst hk
-      ext z
-      simp
-    · simp [hk]
-
--- A fibre over a point of `F` is nonempty when the fibres over `F` have equal sizes and some
--- point of `F` has a nonempty fibre.
-private theorem filter_nonempty_of_card {Ω β : Type*} [DecidableEq β] {S : Finset Ω}
-    {g : Ω → β} {F : Finset β}
-    (hcard : ∀ y ∈ F, ∀ y' ∈ F, #{a ∈ S | g a = y} = #{a ∈ S | g a = y'}) {a₀ : Ω}
-    (ha₀ : a₀ ∈ S) (hg : g a₀ ∈ F) {y : β} (hy : y ∈ F) :
-    ({a ∈ S | g a = y} : Finset Ω).Nonempty := by
-  rw [← card_pos, hcard y hy (g a₀) hg, card_pos]
-  exact ⟨a₀, mem_filter.2 ⟨ha₀, rfl⟩⟩
+-- When `T k` records nothing at `x` and `x'` and has used neither `y` nor `y'` as an answer, as
+-- many families agree with `T` once `y` is recorded at `x` under key `k` as once `y'` is recorded
+-- at `x'`: swap `x` with `x'` before the permutation of key `k`, and `y` with `y'` after it.
+private theorem card_agreeing_update {T : K → Table X X} {k : K} {x x' y y' : X}
+    (hx : T k x = none) (hx' : T k x' = none) (hy : y ∈ freshSet (T k))
+    (hy' : y' ∈ freshSet (T k)) :
+    #(agreeing (Function.update T k (Function.update (T k) x (some y)))) =
+      #(agreeing (Function.update T k (Function.update (T k) x' (some y')))) := by
+  rw [← filter_agreeing hx, ← filter_agreeing hx']
+  refine card_equiv ((Equiv.mulLeft (Pi.mulSingle k (Equiv.swap y y'))).trans
+    (Equiv.mulRight (Pi.mulSingle k (Equiv.swap x x')))) fun π => ?_
+  simp only [mem_filter, mem_agreeing, Equiv.trans_apply, Equiv.coe_mulLeft, Equiv.coe_mulRight,
+    Pi.mul_apply, Equiv.Perm.mul_apply, Pi.mulSingle_eq_same, Equiv.swap_apply_right,
+    Equiv.swap_apply_eq_iff]
+  refine and_congr_left' (forall₄_congr fun k' z w hz => ?_)
+  obtain rfl | hk := eq_or_ne k' k
+  · rw [Pi.mulSingle_eq_same, Pi.mulSingle_eq_same, Equiv.swap_apply_eq_iff,
+      Equiv.swap_apply_of_ne_of_ne (a := x) (b := x') (by rintro rfl; simp [hx] at hz)
+        (by rintro rfl; simp [hx'] at hz),
+      Equiv.swap_apply_of_ne_of_ne (by rintro rfl; exact mem_freshSet.1 hy z hz)
+        (by rintro rfl; exact mem_freshSet.1 hy' z hz)]
+  · simp [hk]
 
 private theorem lazyRP_query_done [Nonempty X] (T : Table X X) (x : X) :
     lazyRP (OracleComp.query x OracleComp.done) T = rpStep T x := by
   simp only [lazyRP, runState]
   exact PMF.bind_pure _
+
+-- One step that draws `a` uniformly from `F` and passes to the tables `u a` has the properties in
+-- `lazy_step`, with `g` for the answer. Some family must agree with `T`, `g` must map every such
+-- family into `F`, and for each `a` in `F` the families that agree with `u a` must be those that
+-- agree with `T` and that `g` maps to `a`, equally many for each `a` in `F`.
+private theorem fresh_step [Nonempty X] {T : K → Table X X} (hT : (agreeing T).Nonempty)
+    {g : (K → Equiv.Perm X) → X} {F : Finset X} {u : X → K → Table X X}
+    (hg : ∀ π ∈ agreeing T, g π ∈ F) (hu : ∀ a ∈ F, {π ∈ agreeing T | g π = a} = agreeing (u a))
+    (hcard : ∀ a ∈ F, ∀ b ∈ F, #(agreeing (u a)) = #(agreeing (u b))) :
+    condUniform (agreeing T) = ((condUniform F).map fun a => (a, u a)).bind
+        (fun p => condUniform (agreeing p.2)) ∧
+      ∀ p ∈ ((condUniform F).map fun a => (a, u a)).support,
+        (agreeing p.2).Nonempty ∧ ∀ π ∈ agreeing p.2, g π = p.1 := by
+  obtain ⟨π₀, hπ₀⟩ := hT
+  have hmem {a : X} := mem_of_mem_support_condUniform (a := a) ⟨_, hg _ hπ₀⟩
+  refine ⟨?_, fun p hp => ?_⟩
+  · rw [PMF.bind_map, condUniform_split _ g F ⟨π₀, hπ₀⟩ hg fun a ha b hb => by
+      rw [hu a ha, hu b hb, hcard a ha b hb]]
+    exact bind_congr_support _ fun a ha => congrArg condUniform (hu a (hmem ha))
+  · rw [PMF.support_map] at hp
+    obtain ⟨a, ha, rfl⟩ := hp
+    refine ⟨?_, fun π hπ => (mem_filter.1 ((hu a (hmem ha)).ge hπ)).2⟩
+    rw [← card_pos, hcard a (hmem ha) _ (hg _ hπ₀), ← hu _ (hg _ hπ₀), card_pos]
+    exact ⟨π₀, mem_filter.2 ⟨hπ₀, rfl⟩⟩
 
 -- One step of the lazy sampler from tables that some family of permutations agrees with: the
 -- uniform family consistent with the tables splits along the step, every next state is again
@@ -356,64 +302,35 @@ private theorem lazy_step [Nonempty X] (T : K → Table X X) (hT : (agreeing T).
     condUniform (agreeing T) = (lazyHandler T q).bind (fun p => condUniform (agreeing p.2)) ∧
       ∀ p ∈ (lazyHandler T q).support,
         (agreeing p.2).Nonempty ∧ ∀ π ∈ agreeing p.2, replyOf π q = p.1 := by
-  obtain ⟨π₀, hπ₀⟩ := hT
   cases q with
   | forward k x =>
-    change condUniform (agreeing T) =
-        ((lazyRP (OracleComp.query x OracleComp.done) (T k)).map _).bind _ ∧
-      ∀ p ∈ ((lazyRP (OracleComp.query x OracleComp.done) (T k)).map _).support, _
-    rw [lazyRP_query_done]
+    rw [lazyHandler, lazyRP_query_done]
     cases hx : T k x with
     | some y =>
       rw [rpStep_of_some hx, PMF.pure_map, Function.update_eq_self, PMF.pure_bind]
       refine ⟨rfl, fun p hp => ?_⟩
       rw [PMF.mem_support_pure_iff] at hp
       subst hp
-      exact ⟨⟨π₀, hπ₀⟩, fun π hπ => mem_agreeing.1 hπ k x y hx⟩
+      exact ⟨hT, fun π hπ => mem_agreeing.1 hπ k x y hx⟩
     | none =>
       rw [rpStep, lazyStep_of_none _ hx, PMF.map_comp]
-      have hF : (freshSet (T k)).Nonempty := ⟨_, apply_mem_freshSet hx hπ₀⟩
-      refine ⟨?_, fun p hp => ?_⟩
-      · rw [PMF.bind_map, condUniform_split (agreeing T) (fun π => π k x) (freshSet (T k)) ⟨π₀, hπ₀⟩
-          (fun π hπ => apply_mem_freshSet hx hπ) card_filter_apply]
-        congr 1
-        funext y
-        exact congrArg condUniform (filter_agreeing hx y)
-      · rw [PMF.support_map] at hp
-        obtain ⟨y, hy, rfl⟩ := hp
-        have hyF := mem_of_mem_support_condUniform hF hy
-        simp only [Function.comp_apply]
-        rw [← filter_agreeing hx y]
-        refine ⟨filter_nonempty_of_card card_filter_apply hπ₀ (apply_mem_freshSet hx hπ₀) hyF,
-          fun π hπ => (mem_filter.1 hπ).2⟩
+      exact fresh_step hT (fun π hπ => (apply_mem_freshSet_iff hπ).2 hx)
+        (fun y _ => filter_agreeing hx y) fun y hy y' hy' => card_agreeing_update hx hx hy hy'
   | inverse k y =>
-    change condUniform (agreeing T) =
-        (if ∃ x, T k x = some y then PMF.pure (Function.invFun (T k) (some y), T) else _).bind _ ∧
-      ∀ p ∈ (if ∃ x, T k x = some y then PMF.pure (Function.invFun (T k) (some y), T)
-        else _).support, _
+    rw [lazyHandler]
     split_ifs with hy
     · rw [PMF.pure_bind]
       refine ⟨rfl, fun p hp => ?_⟩
       rw [PMF.mem_support_pure_iff] at hp
       subst hp
-      refine ⟨⟨π₀, hπ₀⟩, fun π hπ => ?_⟩
-      change (π k).symm y = Function.invFun (T k) (some y)
-      rw [Equiv.symm_apply_eq, mem_agreeing.1 hπ k _ y (Function.invFun_eq hy)]
-    · have hF : ({x | T k x = none} : Finset X).Nonempty := ⟨_, symm_apply_mem hy hπ₀⟩
-      refine ⟨?_, fun p hp => ?_⟩
-      · rw [PMF.bind_map, condUniform_split (agreeing T) (fun π => (π k).symm y)
-          ({x | T k x = none} : Finset X) ⟨π₀, hπ₀⟩ (fun π hπ => symm_apply_mem hy hπ)
-          card_filter_symm_apply]
-        refine bind_congr_support _ fun x hx => ?_
-        have hx' := (mem_filter.1 (mem_of_mem_support_condUniform hF hx)).2
-        exact congrArg condUniform (filter_agreeing_symm hx' y)
-      · rw [PMF.support_map] at hp
-        obtain ⟨x, hx, rfl⟩ := hp
-        have hxF := mem_of_mem_support_condUniform hF hx
-        simp only
-        rw [← filter_agreeing_symm (mem_filter.1 hxF).2 y]
-        refine ⟨filter_nonempty_of_card card_filter_symm_apply hπ₀ (symm_apply_mem hy hπ₀) hxF,
-          fun π hπ => (mem_filter.1 hπ).2⟩
+      refine ⟨hT, fun π hπ => ?_⟩
+      rw [replyOf, Equiv.symm_apply_eq, mem_agreeing.1 hπ k _ y (Function.invFun_eq hy)]
+    · have hyF : y ∈ freshSet (T k) := mem_freshSet.2 (not_exists.1 hy)
+      refine fresh_step hT (fun π hπ => ?_) (fun x hx => ?_) fun x hx x' hx' =>
+        card_agreeing_update (mem_filter.1 hx).2 (mem_filter.1 hx').2 hyF hyF
+      · rwa [mem_filter_univ, ← apply_mem_freshSet_iff hπ, replyOf, Equiv.apply_symm_apply]
+      · rw [← filter_agreeing (mem_filter.1 hx).2]
+        exact filter_congr fun π _ => by rw [replyOf, Equiv.symm_apply_eq, eq_comm]
 
 -- The run against the lazy sampler from tables `T` and a transcript `τ` is the run against a
 -- family drawn uniformly among those that agree with `T`, by induction on the program.
