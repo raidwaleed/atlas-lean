@@ -104,21 +104,15 @@ private theorem b5count (n : ℕ) : signedInvAvoidCount B5 n = 2 ^ n := by
     { toFun := fun e i => (e.val i).2
       invFun := fun b => ⟨fun i => (0, b i), fun _ => Nat.zero_le _, fun _ _ _ => le_rfl⟩
       left_inv := fun e => by
-        apply Subtype.ext
-        funext i
-        change (0, (e.val i).2) = e.val i
-        refine Prod.ext ?_ rfl
+        refine Subtype.ext (funext fun i => Prod.ext ?_ rfl)
         change 0 = (e.val i).1
-        by_cases hn : n = 0
-        · subst n; exact i.elim0
-        · have hz : (e.val ⟨0, Nat.pos_of_ne_zero hn⟩).1 = 0 :=
-            Nat.eq_zero_of_le_zero (e.property.1 ⟨0, Nat.pos_of_ne_zero hn⟩)
-          by_cases hi : i.val = 0
-          · have hie : i = ⟨0, Nat.pos_of_ne_zero hn⟩ := Fin.ext hi
-            simpa only [hie] using hz.symm
-          · have hp := e.property.2 ⟨0, Nat.pos_of_ne_zero hn⟩ i
-                (by change 0 < i.val; exact Nat.pos_of_ne_zero hi)
-            omega
+        cases n with
+        | zero => exact i.elim0
+        | succ n =>
+          have hz := firstZero _ _ e
+          rcases (Fin.zero_le i).eq_or_lt with rfl | hi
+          · exact hz.symm
+          · exact (Nat.eq_zero_of_le_zero ((e.property.2 0 i hi).trans hz.le)).symm
       right_inv := fun _ => rfl }
   rw [Nat.card_congr f, Nat.card_eq_fintype_card]
   simp
@@ -130,79 +124,49 @@ private instance finiteD (n : ℕ) : Finite (D n) :=
     (fun e : D n => fun i =>
       (⟨e.val i, by have := e.property.1 i; omega⟩ : Fin (i.val + 2)))
     (by intro e f h; exact Subtype.ext (funext fun i => congrArg (fun a => (a i).val) h))
-private def up (a v : ℕ) : ℕ := if a ≤ v then v + 1 else v
-private def down (a v : ℕ) : ℕ := if a < v then v - 1 else v
-private theorem down_up (a v : ℕ) : down a (up a v) = v := by
-  simp only [up, down]; split_ifs <;> omega
-private theorem up_down (a v : ℕ) (h : v ≠ a) : up a (down a v) = v := by
-  simp only [up, down]; split_ifs <;> omega
-private theorem up_ne (a v : ℕ) : up a v ≠ a := by
-  simp only [up]; split_ifs <;> omega
-private theorem up_inj (a : ℕ) : Function.Injective (up a) :=
-  Function.LeftInverse.injective (down_up a)
-private def dStep (n : ℕ) : D (n + 1) ≃ Fin 2 × D n where
-  toFun e := (⟨e.val 0, by have h := e.property.1 0; simp only [Fin.val_zero] at h; omega⟩,
-    ⟨fun i => down (e.val 0) (e.val i.succ),
-      fun i => by
-        have ha := e.property.1 0
-        simp only [Fin.val_zero] at ha
-        have hb := e.property.1 i.succ
-        simp only [down]
-        split_ifs <;> simp only [Fin.val_succ] at hb <;> omega,
-      fun i j h => by
-        have hi : e.val i.succ ≠ e.val 0 :=
-          fun he => (Fin.succ_ne_zero i) (e.property.2 he)
-        have hj : e.val j.succ ≠ e.val 0 :=
-          fun he => (Fin.succ_ne_zero j) (e.property.2 he)
-        have hv := congrArg (up (e.val 0)) h
-        rw [up_down _ _ hi, up_down _ _ hj] at hv
-        exact Fin.succ_inj.mp (e.property.2 hv)⟩)
-  invFun a := ⟨Fin.cons (α := fun _ => ℕ) a.1.val (fun i => up a.1.val (a.2.val i)),
-    (by
-      intro i
-      induction i using Fin.cases with
-      | zero => simpa using Nat.le_of_lt_succ a.1.isLt
-      | succ i =>
-        have h := a.2.property.1 i
-        simp only [Fin.cons_succ, Fin.val_succ, up]
-        split_ifs <;> omega),
-    (by
-      intro i j h
-      induction i using Fin.cases with
-      | zero =>
-        induction j using Fin.cases with
-        | zero => rfl
-        | succ j => exact (up_ne a.1.val (a.2.val j) h.symm).elim
-      | succ i =>
-        induction j using Fin.cases with
-        | zero => exact (up_ne a.1.val (a.2.val i) h).elim
-        | succ j => exact congrArg Fin.succ (a.2.property.2 (up_inj a.1.val h)))⟩
-  left_inv e := by
-    apply Subtype.ext
-    funext i
-    induction i using Fin.cases with
-    | zero => rfl
-    | succ i =>
-      exact up_down _ _ (fun h => (Fin.succ_ne_zero i) (e.property.2 h))
-  right_inv a := by
-    apply Prod.ext
-    · rfl
-    · apply Subtype.ext
-      funext i
-      exact down_up _ _
+
+/-- A word in `D (n + 1)` consists of a prefix in `D n` and an unused digit below `n + 2`. -/
+private noncomputable def dStep (n : ℕ) :
+    (Σ e : D n, ↥(Finset.range (n + 2) \ Finset.univ.image e.val)) ≃ D (n + 1) := by
+  refine Equiv.ofBijective (fun p => ⟨Fin.snoc p.1.val p.2.val, ?_, ?_⟩) ⟨?_, ?_⟩
+  · have hx := (Finset.mem_sdiff.mp p.2.property).1
+    simp only [Fin.forall_fin_succ', Fin.snoc_castSucc, Fin.val_castSucc, Fin.snoc_last,
+      Fin.val_last]
+    exact ⟨p.1.property.1, Nat.le_of_lt_succ (Finset.mem_range.mp hx)⟩
+  · exact Fin.snoc_injective_iff.mpr ⟨p.1.property.2, fun h =>
+      (Finset.mem_sdiff.mp p.2.property).2 (mem_image_univ_iff_mem_range.mpr h)⟩
+  · rintro ⟨e, x⟩ ⟨f, y⟩ h
+    obtain ⟨hef, hxy⟩ := (Fin.snoc_inj (α := fun _ : Fin (n + 1) => ℕ)).mp
+      (congrArg Subtype.val h)
+    obtain rfl : e = f := Subtype.ext hef
+    exact congrArg (Sigma.mk e) (Subtype.ext hxy)
+  · intro e
+    have hi := (Fin.snoc_injective_iff (x := Fin.init e.val) (x₀ := e.val (Fin.last n))).mp
+      (by rw [Fin.snoc_init_self]; exact e.property.2)
+    refine ⟨⟨⟨Fin.init e.val, fun i => e.property.1 i.castSucc, hi.1⟩,
+      ⟨e.val (Fin.last n), ?_⟩⟩, Subtype.ext (Fin.snoc_init_self e.val)⟩
+    exact Finset.mem_sdiff.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (e.property.1 _)),
+      fun h => hi.2 (mem_image_univ_iff_mem_range.mp h)⟩
+
 private theorem dCount (n : ℕ) : Nat.card (D n) = 2 ^ n := by
   induction n with
   | zero =>
-    have h : D 0 ≃ Unit :=
-      { toFun := fun _ => ()
-        invFun := fun _ => ⟨Fin.elim0, fun i => i.elim0, fun i => i.elim0⟩
-        left_inv := fun e => Subtype.ext (funext fun i => i.elim0)
-        right_inv := fun _ => rfl }
-    rw [Nat.card_congr h]
-    simp
+    unfold D
+    exact Nat.card_of_subsingleton ⟨Fin.elim0, fun i => i.elim0, fun i => i.elim0⟩
   | succ n ih =>
-    rw [Nat.card_congr (dStep n), Nat.card_prod, Nat.card_fin, ih, pow_succ]
-    omega
+    let := Fintype.ofFinite (D n)
+    have choices (e : D n) :
+        Nat.card ↥(Finset.range (n + 2) \ Finset.univ.image e.val) = 2 := by
+      have h : Finset.univ.image e.val ⊆ Finset.range (n + 2) := by
+        refine Finset.image_subset_iff.mpr fun i _ => Finset.mem_range.mpr ?_
+        have := e.property.1 i
+        omega
+      rw [Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_sdiff_of_subset h,
+        Finset.card_range, Finset.card_image_of_injective _ e.property.2, Finset.card_fin]
+      omega
+    rw [← Nat.card_congr (dStep n), Nat.card_sigma, pow_succ, ← ih]
+    simp_rw [choices]
+    simp [Nat.card_eq_fintype_card]
 
 private def B7 : Finset SignedPattern2 :=
   {⟨.eq, true, true⟩, ⟨.eq, true, false⟩, ⟨.eq, false, true⟩, ⟨.eq, false, false⟩}
