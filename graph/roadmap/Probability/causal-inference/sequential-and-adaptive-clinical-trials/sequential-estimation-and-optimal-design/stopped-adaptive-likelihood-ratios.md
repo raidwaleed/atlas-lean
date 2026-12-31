@@ -21,20 +21,31 @@ $$
 \mathbb E_i Z_{ij}(N)=\sum_{e\in\mathcal E}\mathbb E_i[T_e(N)]D_{ij}(e).
 $$
 
-## Expansion
-
-Separate the likelihood identity on each finite history from the integrability and summation statement for stopped increments with experiment-dependent means.
-
 ## Depends on
 
 - [Adaptive experiments and sequential tests](adaptive-experiments-and-sequential-tests.md)
 - [Conditional expectation given a σ-field](../../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Filtration of the first $n$ observations](../../../hypothesis-testing/sequential-tests-and-quickest-change-detection/observation-filtration.md)
+- [Observable stopping decisions](../../../stochastic-processes/stopping-times/observable-stopping-decisions.md)
+- [Expected value of a random variable](../../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Pull count at a stopping time](../../../../ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/best-arm-identification/stopped-pull-count.md): count the selected experiment through the last draw, indexing rounds from one here.
+- [Conditional independence given a discrete variable](../../../nonparametric-survival/potential-outcomes-and-causal-identification/cond-indep-discrete.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Indicator function of a set](../../../../Algebra/algebraic-identities/indicator-one.md)
 
 ## Proof depends on
 
-- [Integrals of the conditional expectation over conditioning events](../../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md)
-- [Integrating a countable sum of nonnegative functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/nonnegative-series.md)
-- [Tail-sum formula for a random time](../../../hypothesis-testing/sequential-tests-and-quickest-change-detection/lintegral-enat-eq-tsum.md)
+- [Likelihood of a finite adaptive history](likelihood-of-a-finite-adaptive-history.md): apply to $A_n=A\cap\{N=n\}$ for each $n\ge0$.
+- [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md): the slices are disjoint and exhaust $A$ up to a null set under $j$.
+- [Integrating a countable sum of nonnegative functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/nonnegative-series.md): under $i$ sum the nonnegative terms $\mathbf1_{A_n}e^{-Z_{ij}(n)}$.
+- [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md): the finite-time log-ratio identities hold simultaneously outside one null set.
+- [$L^q \subseteq L^p$ for a finite measure and $p \le q$](../../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/mono-exponent.md): the second-moment assumption on each $\ell_{ij}^e$ implies integrability for the probability law $P_i^e$.
+- [An observation score given the current experiment](an-observation-score-given-the-current-experiment.md): take $g_e=\ell_{ij}^e$ to obtain the conditional independence and the mean $D_{ij}(U_t)$.
+- [Summing adaptive scores through the last draw](summing-adaptive-scores-through-the-last-draw.md): use the same scores and the simultaneous log-ratio identities at $n=N$.
+
+## Expansion
+
+For the change of law, the sum on the expectation side is $\mathbf1_A e^{-Z_{ij}(N)}$ almost surely because $N$ is finite under $i$. On the probability side finiteness under $j$ rules out missing mass at infinity. This argument needs no bound on the expected duration. In contrast, the signed sum in the last assertion uses $\mathbb E_iN<\infty$ to control both parts. If $N=0$, the likelihood ratio is one and every count is zero.
 
 ## Sources
 

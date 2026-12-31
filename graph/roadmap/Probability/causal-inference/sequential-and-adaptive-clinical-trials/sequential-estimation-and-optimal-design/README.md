@@ -7,6 +7,9 @@ Stein's two-stage procedure uses the pilot variance to choose the total sample s
 
 - [Adaptive experiments and sequential tests](adaptive-experiments-and-sequential-tests.md)
 - [Max–min information and experiment selection](max-min-experiment-selection.md)
+- [Likelihood of a finite adaptive history](likelihood-of-a-finite-adaptive-history.md)
+- [An observation score given the current experiment](an-observation-score-given-the-current-experiment.md)
+- [Summing adaptive scores through the last draw](summing-adaptive-scores-through-the-last-draw.md)
 - [Stopped likelihood ratios and Wald's identity for adaptive experiments](stopped-adaptive-likelihood-ratios.md)
 - [Sample size and loss bounds for adaptive tests](adaptive-test-sample-size-lower-bound.md)
 - [Information bound for an event at the stopping time of an adaptive experiment](information-bound-for-a-decision-event-in-adaptive-experiments.md)
