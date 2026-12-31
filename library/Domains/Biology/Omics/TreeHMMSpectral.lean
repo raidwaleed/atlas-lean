@@ -113,6 +113,15 @@ def symmetrizedTriple (U : Matrix ν μ ℝ) (UH : Matrix ι κ ℝ) (S1 S3 : Ma
     (P123 : ι → ν → ι → ℝ) : μ → μ → μ → ℝ :=
   tensorApply P123 (UH * S1ᵀ) U (UH * S3ᵀ)
 
+private theorem cancel_projected_view (U : Matrix ν μ ℝ) (UH A C : Matrix ι κ ℝ)
+    (X : Matrix ν κ ℝ) (hC : IsUnit (UHᵀ * C).det) :
+    Uᵀ * (X * Cᵀ) * UH * (UHᵀ * (A * Cᵀ) * UH)⁻¹ = Uᵀ * X * (UHᵀ * A)⁻¹ := by
+  have h : IsUnit (Cᵀ * UH).det := by
+    rwa [← det_transpose, transpose_mul, transpose_transpose]
+  simp only [← Matrix.mul_assoc]
+  rw [Matrix.mul_assoc _ Cᵀ UH, Matrix.mul_assoc _ Cᵀ UH, Matrix.mul_inv_rev,
+    ← Matrix.mul_assoc, Matrix.mul_nonsing_inv_cancel_right _ _ h]
+
 /- **First symmetrization matrix of three-view moments.** For matrices `A`, `C` (rows
 indexed like `UH`), `O₂` (rows indexed like `U`) and weights `π`, put `P₂₃ = O₂ diag(π) Cᵀ` and
 `P₁₃ = A Cᵀ`. If `UHᵀ C` is invertible, the first symmetrization matrix of `P₂₃` and `P₁₃` is
@@ -124,16 +133,7 @@ Lemma 8. -/
 theorem symmetrizer1_eq (U : Matrix ν μ ℝ) (UH A C : Matrix ι κ ℝ)
     (O2 : Matrix ν κ ℝ) (π : κ → ℝ) (hC : IsUnit (UHᵀ * C).det) :
     symmetrizer1 U UH (O2 * diagonal π * Cᵀ) (A * Cᵀ) = Uᵀ * O2 * diagonal π * (UHᵀ * A)⁻¹ := by
-  have hCt : IsUnit (UHᵀ * C)ᵀ.det := by rwa [det_transpose]
-  have e1 : Uᵀ * (O2 * diagonal π * Cᵀ) * UH = Uᵀ * O2 * diagonal π * (UHᵀ * C)ᵀ := by
-    simp only [transpose_mul, transpose_transpose, Matrix.mul_assoc]
-  have e2 : UHᵀ * (A * Cᵀ) * UH = UHᵀ * A * (UHᵀ * C)ᵀ := by
-    simp only [transpose_mul, transpose_transpose, Matrix.mul_assoc]
-  rw [symmetrizer1, e1, e2, Matrix.mul_inv_rev]
-  calc Uᵀ * O2 * diagonal π * (UHᵀ * C)ᵀ * (((UHᵀ * C)ᵀ)⁻¹ * (UHᵀ * A)⁻¹)
-      = Uᵀ * O2 * diagonal π * ((UHᵀ * C)ᵀ * ((UHᵀ * C)ᵀ)⁻¹) * (UHᵀ * A)⁻¹ := by
-        simp only [Matrix.mul_assoc]
-    _ = _ := by rw [mul_nonsing_inv _ hCt, Matrix.mul_one]
+  rw [symmetrizer1, cancel_projected_view U UH A C _ hC, ← Matrix.mul_assoc]
 
 /- **Second symmetrization matrix of three-view moments.** For matrices `A`, `C` (rows
 indexed like `UH`) and `O₂` (rows indexed like `U`), put `P₂₁ = O₂ Aᵀ` and `P₃₁ = C Aᵀ`. If
@@ -146,16 +146,12 @@ Lemma 8. -/
 theorem symmetrizer3_eq (U : Matrix ν μ ℝ) (UH A C : Matrix ι κ ℝ)
     (O2 : Matrix ν κ ℝ) (hA : IsUnit (UHᵀ * A).det) :
     symmetrizer3 U UH (O2 * Aᵀ) (C * Aᵀ) = Uᵀ * O2 * (UHᵀ * C)⁻¹ := by
-  have hAt : IsUnit (UHᵀ * A)ᵀ.det := by rwa [det_transpose]
-  have e1 : Uᵀ * (O2 * Aᵀ) * UH = Uᵀ * O2 * (UHᵀ * A)ᵀ := by
-    simp only [transpose_mul, transpose_transpose, Matrix.mul_assoc]
-  have e2 : UHᵀ * (C * Aᵀ) * UH = UHᵀ * C * (UHᵀ * A)ᵀ := by
-    simp only [transpose_mul, transpose_transpose, Matrix.mul_assoc]
-  rw [symmetrizer3, e1, e2, Matrix.mul_inv_rev]
-  calc Uᵀ * O2 * (UHᵀ * A)ᵀ * (((UHᵀ * A)ᵀ)⁻¹ * (UHᵀ * C)⁻¹)
-      = Uᵀ * O2 * ((UHᵀ * A)ᵀ * ((UHᵀ * A)ᵀ)⁻¹) * (UHᵀ * C)⁻¹ := by
-        simp only [Matrix.mul_assoc]
-    _ = _ := by rw [mul_nonsing_inv _ hAt, Matrix.mul_one]
+  rw [symmetrizer3, cancel_projected_view U UH C A _ hA]
+
+private theorem apply_projected_inverse (UH A : Matrix ι κ ℝ) (X : Matrix μ κ ℝ)
+    (hA : IsUnit (UHᵀ * A).det) : (UH * (X * (UHᵀ * A)⁻¹)ᵀ)ᵀ * A = X := by
+  rw [transpose_mul, transpose_transpose, Matrix.mul_assoc,
+    Matrix.nonsing_inv_mul_cancel_right _ _ hA]
 
 /-- **Symmetrized second moment of three-view moments.** For matrices `A`, `C` (rows indexed
 like `UH`), `O₂` (rows indexed like `U`) and weights `π`, put `P₂₃ = O₂ diag(π) Cᵀ`,
@@ -173,13 +169,8 @@ theorem symmetrizedPair_eq (U : Matrix ν μ ℝ) (UH A C : Matrix ι κ ℝ)
   rw [symmetrizer1_eq U UH A C O2 π hC]
   have hX : (UH * (Uᵀ * O2 * diagonal π * (UHᵀ * A)⁻¹)ᵀ)ᵀ * (A * O2ᵀ) * U =
       Uᵀ * O2 * diagonal π * (Uᵀ * O2)ᵀ := by
-    rw [transpose_mul, transpose_transpose]
-    calc Uᵀ * O2 * diagonal π * (UHᵀ * A)⁻¹ * UHᵀ * (A * O2ᵀ) * U
-        = Uᵀ * O2 * diagonal π * ((UHᵀ * A)⁻¹ * (UHᵀ * A)) * O2ᵀ * U := by
-          simp only [Matrix.mul_assoc]
-      _ = _ := by
-          rw [nonsing_inv_mul _ hA, Matrix.mul_one, transpose_mul, transpose_transpose]
-          simp only [Matrix.mul_assoc]
+    rw [← Matrix.mul_assoc _ A, apply_projected_inverse UH A _ hA, Matrix.mul_assoc,
+      transpose_mul, transpose_transpose]
   have hs : (Uᵀ * O2 * diagonal π * (Uᵀ * O2)ᵀ)ᵀ = Uᵀ * O2 * diagonal π * (Uᵀ * O2)ᵀ := by
     simp only [transpose_mul, transpose_transpose, diagonal_transpose, Matrix.mul_assoc]
   rw [symmetrizedPair, hX, hs, ← two_smul ℝ, smul_smul]
@@ -202,15 +193,7 @@ theorem symmetrizedTriple_eq (U : Matrix ν μ ℝ) (UH A C : Matrix ι κ ℝ)
       tripleProduct (Uᵀ * O2 * diagonal π) (Uᵀ * O2) (Uᵀ * O2) := by
   rw [symmetrizer1_eq U UH A C O2 π hC, symmetrizer3_eq U UH A C O2 hA, symmetrizedTriple,
     tensorApply_tripleProduct]
-  congr 1
-  · rw [transpose_mul, transpose_transpose]
-    calc Uᵀ * O2 * diagonal π * (UHᵀ * A)⁻¹ * UHᵀ * A
-        = Uᵀ * O2 * diagonal π * ((UHᵀ * A)⁻¹ * (UHᵀ * A)) := by simp only [Matrix.mul_assoc]
-      _ = _ := by rw [nonsing_inv_mul _ hA, Matrix.mul_one]
-  · rw [transpose_mul, transpose_transpose]
-    calc Uᵀ * O2 * (UHᵀ * C)⁻¹ * UHᵀ * C
-        = Uᵀ * O2 * ((UHᵀ * C)⁻¹ * (UHᵀ * C)) := by simp only [Matrix.mul_assoc]
-      _ = _ := by rw [nonsing_inv_mul _ hC, Matrix.mul_one]
+  rw [apply_projected_inverse UH A _ hA, apply_projected_inverse UH C _ hC]
 
 end Symmetrization
 
@@ -602,37 +585,29 @@ theorem map_parent_update {v w : V} (h : M.depth v ≤ M.depth w) (y : V → Fin
       omega
     simp [Function.update_of_ne hpw]
 
-theorem sum_transWeight_fiber (u : V) (z : V → Fin m) (h' : M.path u → Fin m) :
-    ∑ z' ∈ univ.filter (fun z' => Finset.restrict (M.path u) z' = h'), M.transWeight z z' =
-      M.pathTrans (M.path u) (Finset.restrict (M.path u) z) h' := by
-  have hsplit : ∀ z', M.transWeight z z' =
-      (∏ v ∈ M.path u, M.T v (z v) ((M.parent v).map z') (z' v)) *
-        ∏ v ∈ (M.path u)ᶜ, M.T v (z v) ((M.parent v).map z') (z' v) :=
-    fun z' => (Finset.prod_mul_prod_compl _ _).symm
-  simp_rw [hsplit]
-  refine sum_restrict_fiber M.depth (fun v a y => M.T v (z v) ((M.parent v).map y) a)
-    (fun v y => M.sum_T _ _ _) _ (fun v _ w hvw a b y => by simp only [M.map_parent_update hvw])
-    (M.mem_path_self u) h' _ _ fun y hy => ?_
-  rw [pathTrans, of_apply, ← Finset.prod_coe_sort (M.path u)]
+private theorem sum_parent_kernel_fiber (u : V) (h : M.path u → Fin m)
+    (K : V → Option (Fin m) → Fin m → ℝ) (hK : ∀ v o, ∑ j, K v o j = 1) :
+    ∑ y ∈ univ.filter (fun y => Finset.restrict (M.path u) y = h),
+        ∏ v, K v ((M.parent v).map y) (y v) =
+      ∏ v : M.path u, K v (M.pathParentState (M.path u) h v) (h v) := by
+  simp_rw [← Finset.prod_mul_prod_compl (M.path u)]
+  refine sum_restrict_fiber M.depth (fun v a y => K v ((M.parent v).map y) a)
+    (fun v y => hK _ _) _ (fun v _ w hvw a b y => by simp only [M.map_parent_update hvw])
+    (M.mem_path_self u) h _ _ fun y hy => ?_
+  rw [← Finset.prod_coe_sort (M.path u)]
   refine Finset.prod_congr rfl fun v _ => ?_
   rw [M.map_parent_eq_pathParentState v.2, ← hy]
   rfl
 
+theorem sum_transWeight_fiber (u : V) (z : V → Fin m) (h' : M.path u → Fin m) :
+    ∑ z' ∈ univ.filter (fun z' => Finset.restrict (M.path u) z' = h'), M.transWeight z z' =
+      M.pathTrans (M.path u) (Finset.restrict (M.path u) z) h' := by
+  exact M.sum_parent_kernel_fiber u h' (fun v => M.T v (z v)) (fun v => M.sum_T v (z v))
+
 theorem sum_initWeight_fiber (u : V) (h : M.path u → Fin m) :
     ∑ z ∈ univ.filter (fun z => Finset.restrict (M.path u) z = h), M.initWeight z =
       M.pathInit (M.path u) h := by
-  have hsplit : ∀ z, M.initWeight z =
-      (∏ v ∈ M.path u, M.W v ((M.parent v).map z) (z v)) *
-        ∏ v ∈ (M.path u)ᶜ, M.W v ((M.parent v).map z) (z v) :=
-    fun z => (Finset.prod_mul_prod_compl _ _).symm
-  simp_rw [hsplit]
-  refine sum_restrict_fiber M.depth (fun v a y => M.W v ((M.parent v).map y) a)
-    (fun v y => M.sum_W _ _) _ (fun v _ w hvw a b y => by simp only [M.map_parent_update hvw])
-    (M.mem_path_self u) h _ _ fun y hy => ?_
-  rw [pathInit, ← Finset.prod_coe_sort (M.path u)]
-  refine Finset.prod_congr rfl fun v _ => ?_
-  rw [M.map_parent_eq_pathParentState v.2, ← hy]
-  rfl
+  exact M.sum_parent_kernel_fiber u h M.W M.sum_W
 
 theorem sum_emitWeight_fiber (u : V) (z : V → Fin m) (a : M.path u → Fin n) :
     ∑ x ∈ univ.filter (fun x => Finset.restrict (M.path u) x = a), M.emitWeight z x =
@@ -646,37 +621,29 @@ theorem sum_emitWeight_fiber (u : V) (z : V → Fin m) (a : M.path u → Fin n) 
   rw [pathEmit, finsetKron, of_apply, ← Finset.prod_coe_sort (M.path u), ← hy]
   rfl
 
+private theorem sum_weight_mul_of_fiber {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
+    (f : α → β) (w : α → ℝ) (φ : β → ℝ) {p : β → ℝ}
+    (hp : ∀ b, ∑ a ∈ univ.filter (fun a => f a = b), w a = p b) :
+    ∑ a, w a * φ (f a) = ∑ b, p b * φ b := by
+  rw [← Finset.sum_fiberwise univ f]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  rw [← hp b, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun a ha => by rw [(mem_filter.mp ha).2]
+
 theorem sum_emitWeight_mul (u : V) (z : V → Fin m) (φ : (M.path u → Fin n) → ℝ) :
     ∑ x, M.emitWeight z x * φ (Finset.restrict (M.path u) x) =
       ((M.pathEmit (M.path u))ᵀ *ᵥ φ) (Finset.restrict (M.path u) z) := by
-  rw [← Finset.sum_fiberwise univ (Finset.restrict (M.path u))]
-  simp only [mulVec, dotProduct, transpose_apply]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  have hc : ∀ x ∈ univ.filter (fun x => Finset.restrict (M.path u) x = a),
-      M.emitWeight z x * φ (Finset.restrict (M.path u) x) = M.emitWeight z x * φ a :=
-    fun x hx => by rw [(mem_filter.mp hx).2]
-  rw [Finset.sum_congr rfl hc, ← Finset.sum_mul, M.sum_emitWeight_fiber]
+  exact sum_weight_mul_of_fiber _ _ φ (M.sum_emitWeight_fiber u z)
 
 theorem sum_transWeight_mul (u : V) (z : V → Fin m) (φ : (M.path u → Fin m) → ℝ) :
     ∑ z', M.transWeight z z' * φ (Finset.restrict (M.path u) z') =
       (M.pathTrans (M.path u) *ᵥ φ) (Finset.restrict (M.path u) z) := by
-  rw [← Finset.sum_fiberwise univ (Finset.restrict (M.path u))]
-  simp only [mulVec, dotProduct]
-  refine Finset.sum_congr rfl fun h _ => ?_
-  have hc : ∀ z' ∈ univ.filter (fun z' => Finset.restrict (M.path u) z' = h),
-      M.transWeight z z' * φ (Finset.restrict (M.path u) z') = M.transWeight z z' * φ h :=
-    fun z' hz => by rw [(mem_filter.mp hz).2]
-  rw [Finset.sum_congr rfl hc, ← Finset.sum_mul, M.sum_transWeight_fiber]
+  exact sum_weight_mul_of_fiber _ _ φ (M.sum_transWeight_fiber u z)
 
 theorem sum_initWeight_mul (u : V) (φ : (M.path u → Fin m) → ℝ) :
     ∑ z, M.initWeight z * φ (Finset.restrict (M.path u) z) =
       ∑ h, M.pathInit (M.path u) h * φ h := by
-  rw [← Finset.sum_fiberwise univ (Finset.restrict (M.path u))]
-  refine Finset.sum_congr rfl fun h _ => ?_
-  have hc : ∀ z ∈ univ.filter (fun z => Finset.restrict (M.path u) z = h),
-      M.initWeight z * φ (Finset.restrict (M.path u) z) = M.initWeight z * φ h :=
-    fun z hz => by rw [(mem_filter.mp hz).2]
-  rw [Finset.sum_congr rfl hc, ← Finset.sum_mul, M.sum_initWeight_fiber]
+  exact sum_weight_mul_of_fiber _ _ φ (M.sum_initWeight_fiber u)
 
 /-- **Path marginal of the first three observations.** For test functions `α`, `β`, `γ` of
 the observations on the root-to-`u` path `H` at times `1`, `2`, `3`,
@@ -836,30 +803,25 @@ private theorem pathTrans_mulVec_one (u : V) (h : M.path u → Fin m) :
     (fun v _ w hvw a b y => by simp only [M.map_parent_update hvw]) z
   simpa [transWeight] using this
 
-private theorem forwardMatrix_apply (u : V) (a : M.path u → Fin n) (h : M.path u → Fin m) :
-    M.forwardMatrix u a h = ∑ h₁, M.pathEmit (M.path u) a h₁ *
-      (M.pathInit (M.path u) h₁ * M.pathTrans (M.path u) h₁ h) := by
-  rw [forwardMatrix, Matrix.mul_apply]
-  simp only [diagonal_mul]
-
 private theorem forward_transpose_mulVec (u : V) (α : (M.path u → Fin n) → ℝ)
     (h₂ : M.path u → Fin m) : ((M.forwardMatrix u)ᵀ *ᵥ α) h₂ =
       ∑ h₁, M.pathInit (M.path u) h₁ * ((M.pathEmit (M.path u))ᵀ *ᵥ α) h₁ *
         M.pathTrans (M.path u) h₁ h₂ := by
-  simp only [mulVec, dotProduct, transpose_apply, M.forwardMatrix_apply, Finset.sum_mul,
-    Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun h₁ _ => Finset.sum_congr rfl fun a _ => ?_
-  ring
+  rw [forwardMatrix, transpose_mul, ← mulVec_mulVec, transpose_mul, diagonal_transpose,
+    ← mulVec_mulVec]
+  refine Finset.sum_congr rfl fun h₁ _ => ?_
+  rw [mulVec_diagonal]
+  exact mul_comm _ _
 
 private theorem backward_transpose_mulVec (u : V) (γ : (M.path u → Fin n) → ℝ)
     (h₂ : M.path u → Fin m) : ((M.backwardMatrix u)ᵀ *ᵥ γ) h₂ =
       (M.pathTrans (M.path u) *ᵥ ((M.pathEmit (M.path u))ᵀ *ᵥ γ)) h₂ := by
-  simp only [backwardMatrix, mulVec, dotProduct, transpose_apply, Matrix.mul_apply,
-    Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun h₃ _ => Finset.sum_congr rfl fun c _ => ?_
-  ring
+  rw [backwardMatrix, transpose_mul, transpose_transpose, ← mulVec_mulVec]
+
+private theorem backward_transpose_mulVec_one (u : V) :
+    (M.backwardMatrix u)ᵀ *ᵥ (fun _ => 1) = fun _ => 1 := by
+  funext h₂
+  rw [M.backward_transpose_mulVec, M.pathEmit_transpose_mulVec_one, M.pathTrans_mulVec_one]
 
 /-- **Three-view form of the path moments.** For test functions `α`, `β`, `γ` of the path
 observations at times `1`, `2`, `3`,
@@ -912,10 +874,7 @@ theorem pathMoment12_obsLaw (u : V) :
   ext a a'
   have h := M.moment_obsLaw_threeView u (fun a'' => if a'' = a then 1 else 0)
     (fun a'' => if a'' = a' then 1 else 0) (fun _ => 1)
-  have h1 : (M.backwardMatrix u)ᵀ *ᵥ (fun _ => 1) = fun _ => 1 := by
-    funext h₂
-    rw [M.backward_transpose_mulVec, M.pathEmit_transpose_mulVec_one, M.pathTrans_mulVec_one]
-  simp only [mulVec_transpose_ite, h1, mul_one] at h
+  simp only [mulVec_transpose_ite, M.backward_transpose_mulVec_one, mul_one] at h
   rw [pathMoment12, of_apply, h, Matrix.mul_apply]
   simp only [transpose_apply]
 
@@ -955,10 +914,8 @@ theorem moment21_obsLaw (u : V) :
   ext b a
   have h := M.moment_obsLaw_threeView u (fun a' => if a' = a then 1 else 0)
     (fun a' => if a' ⟨u, M.mem_path_self u⟩ = b then 1 else 0) (fun _ => 1)
-  have h1 : (M.backwardMatrix u)ᵀ *ᵥ (fun _ => 1) = fun _ => 1 := by
-    funext h₂
-    rw [M.backward_transpose_mulVec, M.pathEmit_transpose_mulVec_one, M.pathTrans_mulVec_one]
-  simp only [mulVec_transpose_ite, M.pathEmit_transpose_mulVec_node, h1, mul_one] at h
+  simp only [mulVec_transpose_ite, M.pathEmit_transpose_mulVec_node,
+    M.backward_transpose_mulVec_one, mul_one] at h
   rw [moment21, of_apply]
   refine Eq.trans ?_ (h.trans ?_)
   · simp only [moment]
@@ -975,17 +932,12 @@ Structured HMMs for Comparative Epigenomics*, arXiv:1506.01744 (2015), Appendix 
 Lemma 3. -/
 theorem moment12_obsLaw (u : V) :
     moment12 M.obsLaw (M.path u) u = M.forwardMatrix u * (M.nodeEmitPath u)ᵀ := by
+  have h := congrArg Matrix.transpose (M.moment21_obsLaw u)
+  rw [transpose_mul, transpose_transpose] at h
+  refine Eq.trans ?_ h
   ext a b
-  have h := M.moment_obsLaw_threeView u (fun a' => if a' = a then 1 else 0)
-    (fun a' => if a' ⟨u, M.mem_path_self u⟩ = b then 1 else 0) (fun _ => 1)
-  have h1 : (M.backwardMatrix u)ᵀ *ᵥ (fun _ => 1) = fun _ => 1 := by
-    funext h₂
-    rw [M.backward_transpose_mulVec, M.pathEmit_transpose_mulVec_one, M.pathTrans_mulVec_one]
-  simp only [mulVec_transpose_ite, M.pathEmit_transpose_mulVec_node, h1, mul_one] at h
-  rw [moment12, of_apply]
-  refine Eq.trans ?_ (h.trans ?_)
-  · rfl
-  · simp only [Matrix.mul_apply, transpose_apply, nodeEmitPath, of_apply]
+  simp only [moment12, moment21, transpose_apply, of_apply, moment]
+  exact Finset.sum_congr rfl fun x _ => congrArg (M.obsLaw x * ·) (mul_comm _ _)
 
 /- **Path moments of the tree HMM (`P^{H,u,H}_{1,2,3}`).** On the root-to-`u` path `H`,
 `P^{H,u,H}_{1,2,3} = ∑ₕ Aₕ ⊗ (O₂ᵘ)ₕ ⊗ Cₕ` with `A = forwardMatrix u` and
@@ -1049,14 +1001,13 @@ private theorem nodeEmitPath_left (u : V) (X : Matrix (Fin m) (Fin n) ℝ) (i : 
     (X * M.nodeEmitPath u) i h = (X * M.O u) i (h ⟨u, M.mem_path_self u⟩) := by
   simp only [Matrix.mul_apply, nodeEmitPath, of_apply]
 
-private theorem sum_node_fiber (u : V) (F : Fin m → ℝ) :
-    ∑ h : M.path u → Fin m, F (h ⟨u, M.mem_path_self u⟩) * M.pathStateLaw u h =
-      ∑ s, F s * M.nodeStateLaw u s := by
-  rw [← Finset.sum_fiberwise univ (fun h : M.path u → Fin m => h ⟨u, M.mem_path_self u⟩)]
-  refine Finset.sum_congr rfl fun s _ => ?_
-  rw [nodeStateLaw, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun h hh => ?_
-  rw [(mem_filter.mp hh).2]
+private theorem sum_node_fiber (u : V) (F G : Fin m → ℝ) :
+    ∑ h : M.path u → Fin m, F (h ⟨u, M.mem_path_self u⟩) *
+        (M.pathStateLaw u h * G (h ⟨u, M.mem_path_self u⟩)) =
+      ∑ s, F s * (M.nodeStateLaw u s * G s) := by
+  simp_rw [mul_left_comm (F _) (M.pathStateLaw u _), mul_left_comm (F _) (M.nodeStateLaw u _)]
+  exact sum_weight_mul_of_fiber (fun h : M.path u → Fin m => h ⟨u, M.mem_path_self u⟩)
+    (M.pathStateLaw u) (fun s => F s * G s) (fun _ => rfl)
 
 /-- **Population symmetrized second moment (Lemma 8).** Let `u` be a node with root-to-`u`
 path `H`, let `P^{H,H}_{1,2}` have rank `m^{|H|}` (Assumption 2), and let `Uᵛ` be node
@@ -1080,18 +1031,8 @@ theorem symmetrizedPair_population (u : V) (U : V → Matrix (Fin n) (Fin m) ℝ
     symmetrizedPair_eq _ _ _ _ _ _ hA hC]
   ext i j
   rw [Matrix.mul_apply, Matrix.mul_apply]
-  simp only [mul_diagonal, transpose_apply, M.nodeEmitPath_left]
-  have e : ∀ h : M.path u → Fin m,
-      ((U u)ᵀ * M.O u) i (h ⟨u, M.mem_path_self u⟩) * M.pathStateLaw u h *
-        ((U u)ᵀ * M.O u) j (h ⟨u, M.mem_path_self u⟩) =
-      (fun s => ((U u)ᵀ * M.O u) i s * ((U u)ᵀ * M.O u) j s) (h ⟨u, M.mem_path_self u⟩) *
-        M.pathStateLaw u h := fun h => by
-    beta_reduce
-    ring
-  rw [Finset.sum_congr rfl fun h _ => e h]
-  refine (M.sum_node_fiber u fun s => ((U u)ᵀ * M.O u) i s * ((U u)ᵀ * M.O u) j s).trans ?_
-  refine Finset.sum_congr rfl fun s _ => ?_
-  ring
+  simp only [mul_diagonal, transpose_apply, M.nodeEmitPath_left, mul_assoc]
+  exact M.sum_node_fiber u (((U u)ᵀ * M.O u) i) (((U u)ᵀ * M.O u) j)
 
 /-- **Population symmetrized third moment (Lemma 8).** Let `u` be a node with root-to-`u`
 path `H`, let `P^{H,H}_{1,2}` have rank `m^{|H|}` (Assumption 2), and let `Uᵛ` be node
@@ -1118,20 +1059,9 @@ theorem symmetrizedTriple_population (u : V) (U : V → Matrix (Fin n) (Fin m) �
   rw [M.moment23_obsLaw, M.moment21_obsLaw, M.pathMoment13_obsLaw, M.moment123_obsLaw,
     transpose_mul, transpose_transpose, symmetrizedTriple_eq _ _ _ _ _ _ hA hC]
   funext a b c
-  simp only [tripleProduct, mul_diagonal, M.nodeEmitPath_left]
-  have e : ∀ h : M.path u → Fin m,
-      ((U u)ᵀ * M.O u) a (h ⟨u, M.mem_path_self u⟩) * M.pathStateLaw u h *
-        ((U u)ᵀ * M.O u) b (h ⟨u, M.mem_path_self u⟩) *
-          ((U u)ᵀ * M.O u) c (h ⟨u, M.mem_path_self u⟩) =
-      (fun s => ((U u)ᵀ * M.O u) a s * ((U u)ᵀ * M.O u) b s * ((U u)ᵀ * M.O u) c s)
-        (h ⟨u, M.mem_path_self u⟩) * M.pathStateLaw u h := fun h => by
-    beta_reduce
-    ring
-  rw [Finset.sum_congr rfl fun h _ => e h]
-  refine (M.sum_node_fiber u fun s => ((U u)ᵀ * M.O u) a s * ((U u)ᵀ * M.O u) b s *
-    ((U u)ᵀ * M.O u) c s).trans ?_
-  refine Finset.sum_congr rfl fun s _ => ?_
-  ring
+  simp only [tripleProduct, mul_diagonal, M.nodeEmitPath_left, mul_assoc]
+  exact M.sum_node_fiber u (((U u)ᵀ * M.O u) a) fun s =>
+    ((U u)ᵀ * M.O u) b s * ((U u)ᵀ * M.O u) c s
 
 /-- **First-state marginal of a node.** `∑ z, initWeight z * [z r = i]`.
 
