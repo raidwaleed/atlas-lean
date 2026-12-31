@@ -15,12 +15,6 @@ Let $k$ be a finite field and let $n\ge 2$. Let $G$ be the [subgroup](../../../.
 
 - [Double pretransitivity implies preprimitivity](../../../../GroupTheory/permutation-groups/finite-permutation-groups/wreath-products-primitive-actions/double-transitivity-implies-primitivity.md)
 
-## Expansion
-
-- Prove that $E(G)$ contains every affine bijection of $k^n$ (not covered in Maubach, 2001, proof of Lemma 2.9, p. 347).
-- Prove that the affine bijections of $k^n$ act 2-transitively on $k^n$ (not covered in Maubach, 2001, proof of Lemma 2.9, p. 347).
-- Prove that in Maubach's 3-cycle construction the commutator of the two shears fixes every point of $k^n$ outside the three points it permutes (stated without proof in Maubach, 2001, proof of Lemma 2.9, p. 347).
-
 ## Sources
 
 - Stefan Maubach, [*Polynomial Automorphisms over Finite Fields*](https://www.math.bas.bg/serdica/2001/2001-343-350.pdf), *Serdica Mathematical Journal* **27** (2001), no. 4, 343–350; Zbl 0996.14032, [EuDML 11544](https://eudml.org/doc/11544). Printed locators: Lemma 2.9, pp. 346–347.
