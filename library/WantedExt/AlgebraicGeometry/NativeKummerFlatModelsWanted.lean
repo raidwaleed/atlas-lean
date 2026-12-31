@@ -49,11 +49,4 @@ public def_wanted kummerFlatComposition (D : RegularSectionComparisons)
     (hf : KummerFlatData D f) (hg : KummerFlatData D g) :
     KummerFlatData D (N.operations.compose f g)
 
-/-- Stability uses the actual categorical fs log fibre product. -/
-public theorem_wanted kummerFlatBaseChange (D : RegularSectionComparisons)
-    [HasPullbacks FineSaturatedSchemes]
-    {X Y Z : FineSaturatedSchemes} (f : X ⟶ Z) (g : Y ⟶ Z)
-    (hf : IsKummerFlat D f.hom) :
-    IsKummerFlat D (pullback.snd f g).hom
-
 end WantedExt.AlgebraicGeometry.NativeKummerFlatModels
