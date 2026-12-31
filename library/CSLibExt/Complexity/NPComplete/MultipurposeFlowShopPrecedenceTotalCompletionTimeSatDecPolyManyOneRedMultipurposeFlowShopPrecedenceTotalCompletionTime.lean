@@ -331,9 +331,6 @@ private def endpoints {n : ℕ} (es : List (ℕ × ℕ))
 private theorem number_vertex {n e k q : ℕ} (v : Fin n) :
     (numbering n e k q (vertex v)).val = v.val := rfl
 
-private theorem number_edge {n e k q : ℕ} (i : Fin e) :
-    (numbering n e k q (edgeJob i)).val = n + i.val := rfl
-
 private theorem number_first {n e k q : ℕ} (i : Fin (early n e q)) :
     (numbering n e k q (firstJob i)).val = firstIndex n e + i.val := by
   change n + (e + i.val) = _

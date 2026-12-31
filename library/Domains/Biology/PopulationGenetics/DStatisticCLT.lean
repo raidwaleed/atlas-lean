@@ -276,15 +276,6 @@ private theorem memLpDenY {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   MemLp.of_bound (measDenY models hmeas i).aestronglyMeasurable 1
     (ae_normDenY models hfreq i)
 
-/-- The numerator is integrable. -/
-private theorem intNumX {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] (models : ℕ → DriftModel μ (Fin 6) (Fin 4))
-    (hmeas : ∀ i p, Measurable ((models i).freq p))
-    (hfreq : ∀ i p, ∀ᵐ ω ∂μ, (models i).freq p ω ∈ Set.Icc (0 : ℝ) 1) (i : ℕ) :
-    Integrable (numX models i) μ :=
-  Integrable.of_bound (measNumX models hmeas i).aestronglyMeasurable 1
-    (ae_normNumX models hfreq i)
-
 /-- The denominator is integrable. -/
 private theorem intDenY {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] (models : ℕ → DriftModel μ (Fin 6) (Fin 4))
