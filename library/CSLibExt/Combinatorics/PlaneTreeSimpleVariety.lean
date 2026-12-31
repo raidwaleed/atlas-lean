@@ -16,6 +16,7 @@ public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Data.Set.Finite.Lemmas
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Basic
+import Mathlib.Data.Set.Finite.List
 
 /-!
 # Simple varieties of plane trees
@@ -106,42 +107,6 @@ Press, 2009, §I.5.1, pp. 65–66. -/
 noncomputable def characteristicSeries (a : NodeTypeCounts) : PowerSeries ℤ :=
   PowerSeries.mk fun j => (a.count j : ℤ)
 
-private theorem length_le_sum_size {V : Type*} (cs : List (EulerTourTree.Tree V)) :
-    cs.length ≤ (cs.map EulerTourTree.Tree.size).sum := by
-  induction cs with
-  | nil => simp
-  | cons c cs ih =>
-    have := EulerTourTree.Tree.size_pos c
-    simp only [List.length_cons, List.map_cons, List.sum_cons]
-    omega
-
-private theorem size_le_sum_size {V : Type*} {cs : List (EulerTourTree.Tree V)}
-    {c : EulerTourTree.Tree V} (hc : c ∈ cs) :
-    c.size ≤ (cs.map EulerTourTree.Tree.size).sum := by
-  induction cs with
-  | nil => simp at hc
-  | cons d cs ih =>
-    simp only [List.map_cons, List.sum_cons]
-    rcases List.mem_cons.mp hc with rfl | h
-    · omega
-    · have := ih h
-      omega
-
-private theorem finite_lists {α : Type*} {F : Set α} (hF : F.Finite) (k : ℕ) :
-    {cs : List α | cs.length = k ∧ ∀ c ∈ cs, c ∈ F}.Finite := by
-  induction k with
-  | zero =>
-    apply (Set.finite_singleton ([] : List α)).subset
-    rintro (_ | ⟨c, cs⟩) ⟨hlen, -⟩
-    · exact Set.mem_singleton _
-    · simp at hlen
-  | succ k ih =>
-    apply (hF.image2 (fun c cs => c :: cs) ih).subset
-    rintro (_ | ⟨c, cs⟩) ⟨hlen, hmem⟩
-    · simp at hlen
-    · exact ⟨c, hmem c (by simp), cs,
-        ⟨by simpa using hlen, fun d hd => hmem d (List.mem_cons_of_mem c hd)⟩, rfl⟩
-
 private theorem finite_nodeType_lt (a : NodeTypeCounts) (n : ℕ) :
     {r : NodeType a | r.arity < n}.Finite := by
   have h : {p : ℕ × ℕ | p.1 < n ∧ p.2 ≤ a.count p.1}.Finite := by
@@ -159,21 +124,26 @@ private theorem finite_isTyped_size (a : NodeTypeCounts) (n : ℕ) :
     {t : EulerTourTree.Tree (NodeType a) | IsTyped a t ∧ t.size = n}.Finite := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
-    have hF : (⋃ m ∈ Set.Iio n,
-        {t : EulerTourTree.Tree (NodeType a) | IsTyped a t ∧ t.size = m}).Finite :=
-      (Set.finite_Iio n).biUnion fun m hm => ih m hm
+    let smaller := ⋃ m ∈ Set.Iio n, {t : EulerTourTree.Tree (NodeType a) | IsTyped a t ∧ t.size = m}
+    have : Finite smaller := ((Set.finite_Iio n).biUnion ih).to_subtype
     apply ((finite_nodeType_lt a n).biUnion fun r _ =>
-      (finite_lists hF r.arity).image (EulerTourTree.Tree.node r)).subset
+      (List.finite_length_eq smaller r.arity).image fun cs =>
+        EulerTourTree.Tree.node r (cs.map Subtype.val)).subset
     rintro t ⟨ht, hsize⟩
     cases ht with
     | node r cs hlen hcs =>
-      simp only [EulerTourTree.Tree.size] at hsize
-      refine Set.mem_biUnion (x := r) (show r.arity < n from ?_)
-        ⟨cs, ⟨hlen, fun c hc => ?_⟩, rfl⟩
-      · have := length_le_sum_size cs
-        omega
-      · have := size_le_sum_size hc
-        exact Set.mem_biUnion (x := c.size) (show c.size < n by omega) ⟨hcs c hc, rfl⟩
+      have hsum : (cs.map EulerTourTree.Tree.size).sum < n := by
+        rw [← hsize, EulerTourTree.Tree.size]
+        exact Nat.lt_add_of_pos_left Nat.one_pos
+      have harity := List.length_le_sum_of_one_le (cs.map EulerTourTree.Tree.size)
+        (List.forall_mem_map.2 fun c _ => c.size_pos)
+      rw [List.length_map, hlen] at harity
+      have hmem : ∀ c ∈ cs, c ∈ smaller := by
+        intro c hc
+        have hlt := lt_of_le_of_lt (List.le_sum_of_mem (List.mem_map_of_mem hc)) hsum
+        exact Set.mem_biUnion (x := c.size) hlt ⟨hcs c hc, rfl⟩
+      exact Set.mem_biUnion (x := r) (lt_of_le_of_lt harity hsum)
+        ⟨cs.attachWith _ hmem, by simpa using hlen, by simp⟩
 
 /-- **Finite size layers of typed plane trees.** For every natural number $n$, only finitely many
 $\boldsymbol a$-typed plane trees have $n$ vertices. -/
