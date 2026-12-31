@@ -29,10 +29,6 @@ In particular $I(\rho)$ is radical in characteristic zero; this does not require
 
 In diagonal coordinates the lattice inclusion has elementary divisors. Theorem 2.1(d) separates extension by roots of order prime to the characteristic from the unique extension along a $p$-power index; Corollary 2.2 identifies which extension gives the radical.
 
-## Expansion
-
-Formalize the direct-summand primeness test and the radical from the unprimed saturation in Eisenbud–Sturmfels, Theorem 2.1(c) and Corollary 2.2 (pp. 11–14).
-
 ## Related results
 
 - [Primary ideals and their specified radicals](../primary-ideal.md)

@@ -20,10 +20,6 @@ For every proper binomial ideal $I$ of $S$, there is exactly one such pair with 
 
 The proof first normalizes a nonzero binomial by a Laurent monomial unit. Properness rules out two different constants for one exponent. In the uniqueness argument, reductions preserve the exponent relation, as in equation (2.2).
 
-## Expansion
-
-Formalize the recovery of the exponent subgroup and its character in Eisenbud–Sturmfels, Theorem 2.1(a) (pp. 10–12).
-
 ## Related results
 
 - [Binomials of a toric model](../../../ideals-and-constructions/toric-ideals-and-markov-bases/binomials.md)
