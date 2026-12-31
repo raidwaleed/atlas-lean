@@ -14,13 +14,6 @@ So every field $F$ has a smallest subfield, isomorphic either to $\mathbb{Q}$ or
 Moreover, calling a field isomorphic to $\mathbb{Q}$ or to some $\mathbb{F}_p$ a prime field, $F$ contains exactly one
 subfield that is a prime field.
 
-## Depends on
-
-- [Field](../../../Algebra/rings-and-fields/field.md)
-- [Subfield](../../../Algebra/rings-and-fields/subfield.md)
-- [Ideal of a ring](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
-
 ## Sources
 
 - J. S. Milne, *Fields and Galois Theory*, course notes, version 5.10 (2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>: Chapter 1, section "The characteristic of a field", pp. 8–9 (the two cases for the kernel of $n \mapsto n \cdot 1_F$, the definition of a prime field, and the statement that every field contains exactly one prime field).
