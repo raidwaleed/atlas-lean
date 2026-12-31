@@ -14,31 +14,36 @@ import all CSLibExt.Complexity.NPComplete.MultipurposeOpenShopOutTreeLatenessMem
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultipurposeOpenShopOutTreeLateness
 
+open MultipurposeFlowShopPrecedenceMakespan (StagesWellFormed Prec)
+open MultipurposeFlowShopOutTreeLateness (WellFormed ImmediatePredecessor)
+
 private abbrev shop : Inst := (2, [[0], [1]], [(1, 1)], [], (3, 1))
 
 -- The second stage goes first; the first stage finishes exactly at the lateness bound.
-example : Check shop ([0, 1, 2], [((0, 1), (0, 1), (2, 4)), ((0, 0), (1, 0), (3, 4))]) := by
-  simp [Check, Pool, Valid, Parent, Each, Edge, Covers, Local, Compatible, List.getD]
+example : Check shop [((0, 1), (0, 1)), ((0, 0), (1, 0))] := by
+  refine ⟨⟨?_, by simp, ⟨by simp, ?_⟩, ?_⟩, ?_⟩
+  · unfold StagesWellFormed; decide
+  · exact { irrefl := by simp [shop, Prec], trans := by simp [shop, Prec] }
+  · unfold ImmediatePredecessor Prec; decide
+  · unfold Covers Local Compatible; decide
 
--- Omitting the middle index would let a verifier overlook a stage.
-example : ¬ Pool shop [0, 2] := by simp [Pool]
+-- Listing indices 0 and 2 cannot hide the missing stage 1.
+example : ¬ Covers shop ([0, 2].map fun s => ((0, s), (s, s))) := by unfold Covers; decide
 
-example : ¬ Covers shop ([0, 1, 2], [((0, 0), (1, 0), (3, 4))]) := by
-  simp [Covers, Each]
+example : ¬ Covers shop [((0, 0), (1, 0))] := by unfold Covers; decide
 
--- An operation starting at the deadline fails even if the two sums are correct.
-example : ¬ Local shop ((0, 0), (2, 0), (4, 4)) := by simp [Local, List.getD]
+-- An operation starting at the deadline fails.
+example : ¬ Local shop ((0, 0), (2, 0)) := by unfold Local; decide
 
 -- Distinct machine assignments do not permit simultaneous operations of one job.
-example : ¬ Compatible shop ((0, 0), (0, 0), (2, 4)) ((0, 1), (0, 1), (2, 4)) := by
-  simp [Compatible]
+example : ¬ Compatible shop ((0, 0), (0, 0)) ((0, 1), (0, 1)) := by unfold Compatible; decide
 
 -- Two incomparable immediate predecessors, not merely two predecessors.
-example : ¬ Valid (1, [[0]], [(1, 0), (2, 0), (3, 0)], [(0, 2), (1, 2)], (0, 0))
-    [0, 1, 2, 3] := by
+example : ¬ WellFormed (1, [[0]], [(1, 0), (2, 0), (3, 0)], [(0, 2), (1, 2)], (0, 0)) := by
   intro hv
-  have hu := hv.2.2.2.2.2.2.2
-  simp [Each, Parent, Edge] at hu
+  have hu := hv.2.2.2
+  unfold ImmediatePredecessor Prec at hu
+  exact absurd hu (by decide)
 
 example : multipurposeOpenShopOutTreeLatenessDec ∈ Cslib.Complexity.NP :=
   multipurposeOpenShopOutTreeLateness_mem_NP
