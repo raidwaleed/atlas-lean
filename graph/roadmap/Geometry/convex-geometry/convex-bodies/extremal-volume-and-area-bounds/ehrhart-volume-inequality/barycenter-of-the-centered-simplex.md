@@ -8,10 +8,12 @@ This is the statement that for every natural dimension $n$, the barycenter of $K
 
 ## Proof depends on
 
+- [Membership in the centered simplex](mem-centered-simplex-iff.md)
+- [Compactness of the centered simplex](is-compact-centered-simplex.md)
 - [Coordinate formula for the barycenter](set-average-id-apply.md)
 
 ## Sources
 
-- OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 8 (an unrefereed preprint).
-- [Claimed statement: `barycenter_centeredSimplex`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/F_EhrhartVolumeInequality.lean#L48-L49)
-- The only source given for this statement is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read; we have not checked the statement against a source.
+- For $n>0$: I. Aliev and M. Henk, [*Minkowski’s successive minima in convex and discrete geometry*](https://arxiv.org/pdf/2304.00120v3), *Communications in Mathematics* 31 (2023), no. 2, 35–59. See §1, p. 35 for Lebesgue volume, §2, p. 37 for the centroid, and §3, (7), p. 40 for the simplex $T_n$ denoted here by $K_n$. Immediately below (14) in §4, p. 43, the authors give $T_n$ as an example of a simplex with centroid zero.
+- For $n=0$: Mathlib, [`Fin.isEmpty`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/IsEmpty/Defs.lean#L42-L43) and [`IsEmpty.congr_fun`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/IsEmpty/Defs.lean#L125-L139), with the set average and the zero vector as the two functions on the empty index set.
+- OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 8 (not read; unverified) (an unrefereed preprint).
