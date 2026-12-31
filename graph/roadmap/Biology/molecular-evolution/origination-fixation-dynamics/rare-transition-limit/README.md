@@ -27,7 +27,8 @@ time cut out tends to zero in probability.
 - [First entrance into a set of a finite continuous-time chain](first-entrance.md)
 - [Schur-complement generator of an occupation-time trace](trace-generator.md)
 - [Stability of the scaled trace generator under rare exits](scaled-generator.md)
-- [Excursion counts and the error from deleting time outside a set](clock-error.md)
+- [Excursion-start and deleted-time bounds for a finite trace chain](excursion-start-and-deleted-time-bounds-for-a-finite-trace-chain.md)
+- [Last-visit and trace discrepancy at equal clock readings](last-visit-and-trace-discrepancy-at-equal-clock-readings.md)
 
 ## In Mathlib
 
