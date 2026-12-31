@@ -207,14 +207,7 @@ theorem jic_dangling_bridge (G : SimpleGraph (Site 2)) {p q : Site 2}
 theorem jic_pushGraph_sup (P : PlanarZ2Subgraph) (A B : SimpleGraph P.V) :
     jei_pushGraph P (A ⊔ B) = jei_pushGraph P A ⊔ jei_pushGraph P B := by
   ext a b
-  simp only [jei_pushGraph_adj, sup_adj]
-  constructor
-  · rintro ⟨x, y, (h | h), hx, hy⟩
-    · exact Or.inl ⟨x, y, h, hx, hy⟩
-    · exact Or.inr ⟨x, y, h, hx, hy⟩
-  · rintro (⟨x, y, h, hx, hy⟩ | ⟨x, y, h, hx, hy⟩)
-    · exact ⟨x, y, Or.inl h, hx, hy⟩
-    · exact ⟨x, y, Or.inr h, hx, hy⟩
+  simp only [jei_pushGraph_adj, sup_adj, or_and_right, exists_or]
 
 /-- The number of connected components of the face-region graph of the image of `K`. -/
 noncomputable def jic_tc (P : PlanarZ2Subgraph) (K : SimpleGraph P.V) : ℕ :=
@@ -309,41 +302,17 @@ theorem jcx_isEven_of_isCycles {V : Type*} [Finite V] {K : SimpleGraph V} (hcyc 
 theorem jcx_pushGraph_closedContour (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
     (hKle : K ≤ P.G) (hev : jcx_IsEven K) :
     jce_ClosedContour (jei_pushGraph P K).edgeSet := by
-  classical
-  have : Fintype P.V := Fintype.ofFinite _
   have hlf : SimpleGraph.LocallyFinite (jei_pushGraph P K) := jfc_pushGraph_locallyFinite P K hKle
-  have hlfK : SimpleGraph.LocallyFinite K := fun v => Fintype.ofFinite _
-  have hsub : jei_pushGraph P K ≤ hypercubicLattice 2 := jfc_pushGraph_le_lattice P K hKle
+  have hmap : jei_pushGraph P K = K.map P.emb := by
+    ext a b; rw [jei_pushGraph_adj, SimpleGraph.map_adj]
   intro s
-  rw [jeb_jce_degree_eq_degree (jei_pushGraph P K) hsub s]
-  by_cases hs : ∃ v : P.V, P.emb v = s
-  · obtain ⟨v, rfl⟩ := hs
-    have hdeg : (jei_pushGraph P K).degree (P.emb v) = K.degree v := by
-      rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree]
-      symm
-      apply Finset.card_bij (fun w _ => P.emb w)
-      · intro w hw
-        rw [SimpleGraph.mem_neighborFinset] at hw
-        rw [SimpleGraph.mem_neighborFinset, jei_pushGraph_adj]
-        exact ⟨v, w, hw, rfl, rfl⟩
-      · intro a _ b _ h; exact P.emb.injective h
-      · intro w hw
-        rw [SimpleGraph.mem_neighborFinset, jei_pushGraph_adj] at hw
-        obtain ⟨x, y, hxy, hx, hy⟩ := hw
-        have hxv : x = v := P.emb.injective hx
-        subst hxv
-        exact ⟨y, by rw [SimpleGraph.mem_neighborFinset]; exact hxy, hy⟩
-    rw [hdeg]
-    have h := hev v
-    rwa [Nat.card_eq_fintype_card, SimpleGraph.card_neighborSet_eq_degree] at h
-  · have hzero : (jei_pushGraph P K).degree s = 0 := by
-      rw [← SimpleGraph.card_neighborFinset_eq_degree, Finset.card_eq_zero,
-        Finset.eq_empty_iff_forall_notMem]
-      intro w hw
-      rw [SimpleGraph.mem_neighborFinset, jei_pushGraph_adj] at hw
-      obtain ⟨x, y, _, hx, _⟩ := hw
-      exact hs ⟨x, hx⟩
-    rw [hzero]; exact ⟨0, rfl⟩
+  rw [jeb_jce_degree_eq_degree (jei_pushGraph P K) (jfc_pushGraph_le_lattice P K hKle) s]
+  by_cases hs : s ∈ (jei_pushGraph P K).support
+  · obtain ⟨_, v, _, _, rfl, _⟩ := hs
+    rw [← SimpleGraph.ncard_neighborSet, hmap, SimpleGraph.neighborSet_map,
+      Set.ncard_image_of_injective _ P.emb.injective]
+    exact hev v
+  · rw [(SimpleGraph.degree_eq_zero_iff_notMem_support _ s).mpr hs]; exact Even.zero
 
 theorem jic_isCycles_closedContour (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
     (hKle : K ≤ P.G) (hcyc : K.IsCycles) :
@@ -575,17 +544,10 @@ theorem jic_faithfulDiscreteJordan (P : PlanarZ2Subgraph) (hcyc : P.G.IsCycles) 
   exact ⟨Finite.equivFinOfCardEq heq⟩
 
 theorem jic_cyc4_isCycles : jbc_cyc4.IsCycles := by
-  intro v _
-  rw [Set.ncard_eq_two]
-  fin_cases v
-  · exact ⟨1, 3, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jbc_cyc4Rel]⟩
-  · exact ⟨0, 2, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jbc_cyc4Rel]⟩
-  · exact ⟨1, 3, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jbc_cyc4Rel]⟩
-  · exact ⟨0, 2, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jbc_cyc4Rel]⟩
+  rintro v -
+  simp only [Set.ncard_eq_two, Set.ext_iff, mem_neighborSet, jbc_cyc4_adj, mem_insert_iff,
+    mem_singleton_iff]
+  revert v; decide
 
 /-- The corners of the unit squares at `(0, 0)` and `(10, 0)`. -/
 def jic_twoSq_emb (i : Fin 8) : Site 2 :=
@@ -628,25 +590,10 @@ noncomputable def jic_twoSq_P : PlanarZ2Subgraph where
 
 theorem jic_twoSq_isCycles : jic_twoSq_P.G.IsCycles := by
   change jic_twoSq_G.IsCycles
-  intro v _
-  rw [Set.ncard_eq_two]
-  fin_cases v
-  · exact ⟨1, 3, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jic_twoSq_rel]⟩
-  · exact ⟨0, 2, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jic_twoSq_rel]⟩
-  · exact ⟨1, 3, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jic_twoSq_rel]⟩
-  · exact ⟨0, 2, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jic_twoSq_rel]⟩
-  · exact ⟨5, 7, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jic_twoSq_rel]⟩
-  · exact ⟨4, 6, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jic_twoSq_rel]⟩
-  · exact ⟨5, 7, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jic_twoSq_rel]⟩
-  · exact ⟨4, 6, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jic_twoSq_rel]⟩
+  rintro v -
+  simp only [Set.ncard_eq_two, Set.ext_iff, mem_neighborSet, jic_twoSq_G_adj, mem_insert_iff,
+    mem_singleton_iff]
+  revert v; decide
 
 end Lattice
 
