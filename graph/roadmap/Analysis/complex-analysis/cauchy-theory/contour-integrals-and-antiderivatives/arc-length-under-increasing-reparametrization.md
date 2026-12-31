@@ -23,10 +23,8 @@ where each integral is summed over the smooth pieces.
 ## Proof depends on
 
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): applied to the real coordinate functions.
-
-## Expansion
-
-Attach the interval substitution rule used with the chain rule for the speed on each smooth piece.
+- [Interval substitution with a nonnegative derivative](interval-substitution-with-nonnegative-derivative.md): applied to the speed on each piece of a common partition.
+- [Path Length trans](../../../../ComputerScience/heuristic-search-and-planning/robot-motion-planning/robust-feasibility/path-length-trans.md): the length of a path is the sum of the lengths of its smooth pieces.
 
 ## Related topics
 
