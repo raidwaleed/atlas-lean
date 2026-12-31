@@ -6,7 +6,7 @@ In the [consecutive-seeding model](negative-binomial-clone-sizes-under-consecuti
 
 $$\Pr(Y_1, \dots, Y_N) = \frac{\prod_{i=1}^{N}\binom{Y_i + k_i - 1}{Y_i}}{\binom{Y + k - 1}{Y}},$$
 
-with generalized binomial coefficients $\binom{a+m-1}{m} = \Gamma(a+m)/(\Gamma(a)\,m!)$. It is the law of the Pólya urn with initial weights $k_i$ in which every drawn cell is returned together with a copy.
+with generalized binomial coefficients $\binom{a+m-1}{m} = \Gamma(a+m)/(\Gamma(a)\,m!)$ for $a > 0$; for $a = 0$ the coefficient is $1$ if $m = 0$ and $0$ if $m \ge 1$. It is the law of the Pólya urn with initial weights $k_i$ in which every drawn cell is returned together with a copy.
 
 **Number of clones.** The number $n$ of clones present ($Y_i > 0$) has mean
 
@@ -22,7 +22,7 @@ For $N$ clones with equal small influxes ($k \ll N$) this is approximately $1 - 
 
 $$p(\gamma_1, \dots, \gamma_N) = \Gamma(k)\prod_{i=1}^{N}\frac{\gamma_i^{k_i - 1}}{\Gamma(k_i)}$$
 
-on the simplex, with means $\bar\gamma_i = k_i/k$. A single clone has marginal law $\gamma_i \sim \mathrm{Beta}\bigl(k\bar\gamma_i, k(1-\bar\gamma_i)\bigr)$ and variance
+on the simplex, with means $\bar\gamma_i = k_i/k$. A single clone has marginal law $\gamma_i \sim \mathrm{Beta}\bigl(k\bar\gamma_i, k(1-\bar\gamma_i)\bigr)$ if $N \ge 2$, and variance
 
 $$\operatorname{Var}(\gamma_i) = \frac{\bar\gamma_i(1-\bar\gamma_i)}{1+k},$$
 
@@ -41,7 +41,7 @@ which falls as the total seeding influx $k$ grows.
 
 ## Proof sketch
 
-Independent negative binomial variables with a common success probability and shapes $k_i$, conditioned on their sum $Y$, are Dirichlet-multinomial with parameters $(k_1,\dots,k_N)$: the factors $q^{k_i}(1-q)^{Y_i}$ multiply to $q^{k}(1-q)^{Y}$, which cancels against the law of the sum, a negative binomial with shape $k$. The marginal of one coordinate is beta-binomial with parameters $(k_i, k-k_i)$; its probabilities at $0$ and at $Y$ give the formulas for $\bar n$ and $\Pr(n>1)$. As $Y \to \infty$ the Pólya urn proportions converge to a Dirichlet limit, and Dirichlet marginals are beta with the stated variance. The single-clone Beta law is the Balding–Nichols form familiar from population genetics, with $1/(1+k)$ in the role of $F_{ST}$.
+Independent negative binomial variables with a common success probability and shapes $k_i$, conditioned on their sum $Y$, are Dirichlet-multinomial with parameters $(k_1,\dots,k_N)$: the factors $q^{k_i}(1-q)^{Y_i}$ multiply to $q^{k}(1-q)^{Y}$, which cancels against the law of the sum, a negative binomial with shape $k$. For $N \ge 2$ the marginal of one coordinate is beta-binomial with parameters $(k_i, k-k_i)$; its probabilities at $0$ and at $Y$ give the formulas for $\bar n$ and $\Pr(n>1)$, which are immediate for $N = 1$. As $Y \to \infty$ the Pólya urn proportions converge to a Dirichlet limit, and for $N \ge 2$ Dirichlet marginals are beta with the stated variance. The single-clone Beta law is the Balding–Nichols form familiar from population genetics, with $1/(1+k)$ in the role of $F_{ST}$.
 
 ## Sources
 
