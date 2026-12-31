@@ -8,3 +8,4 @@ Number-on-forehead communication with three or more players: cylinder intersecti
 - [Three-party forehead protocols for the parity of majorities](forehead-majority-parity/README.md)
 - [Binomial separation of column histograms](histogram-binomial-separation.md)
 - [Triangle detection encodes three-set intersection](triangle-iff-common-label.md)
+- [Discrepancy of generalised inner product on cylinder intersections](discrepancy-of-generalised-inner-product.md)
