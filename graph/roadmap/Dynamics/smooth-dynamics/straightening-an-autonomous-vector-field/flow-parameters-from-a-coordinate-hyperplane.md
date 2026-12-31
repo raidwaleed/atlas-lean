@@ -1,20 +1,18 @@
 # Flow parameters from a coordinate hyperplane
 
-Let $M\subseteq\mathbb R^n$ be open, $n\ge1$, and let $f:M\to\mathbb R^n$ be a $C^k$ autonomous vector field with $k\ge1$. Use coordinates in which $0\in M$ and $f(0)=e_1=(1,0,\ldots,0)$. Write $\Phi(t,p)$ for the value at time $t$ of the solution of $\dot x=f(x)$ starting at $p$ at time zero. The map from flow parameters to points is
+Let $n\ge1$, let $M\subseteq\mathbb R^n$ be open, and let $f:\mathbb R^n\to\mathbb R^n$ be a map, of which only the values on $M$ matter. For $p\in M$ let $I_p$ be the set of the times $t$ for which some integral curve of $\dot x=f(x)$ in $M$, defined on an open interval that contains $0$ and $t$, starts at $p$ at time zero. For $t\in I_p$ let $\Phi(t,p)$ be the value at $t$ of one chosen curve of this kind; this is the [maximal flow](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md) of $f$ on $M$. For $z\in\mathbb R^{n-1}$ let $(0,z)\in\mathbb R^n$ be the point with first coordinate $0$ and remaining coordinates $z$. The map from flow parameters to points is
 
 $$
-\Psi(t,z)=\Phi(t,(0,z)),\qquad z\in\mathbb R^{n-1}.
+\Psi(t,z)=\begin{cases}\Phi(t,(0,z))&\text{if }(0,z)\in M\text{ and }t\in I_{(0,z)},\\(0,z)&\text{otherwise.}\end{cases}
 $$
 
-Its open parameter domain is $D=\{(t,z)\in\mathbb R\times\mathbb R^{n-1}:(0,z)\in M,\ t\in I_{(0,z)}\}$, where $I_{(0,z)}$ is the maximal time interval from $(0,z)$. It contains $(0,0)$. The first parameter is elapsed time, and the remaining parameters specify the initial point on the coordinate hyperplane.
+The first parameter is elapsed time, and the remaining parameters specify the initial point on the coordinate hyperplane. The value in the second case is a convention.
 
-## Depends on
+The pairs $(t,z)$ of the first case form the [parameter domain](parameter-domain-of-the-flow-from-a-hyperplane.md).
 
-- [The flow domain is open](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/is-open-maximal-mflow-domain.md)
-- [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
-- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Maximal MFlow](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
-- [Maximal MFlow Domain](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow-domain.md): only parameters in the actual flow domain are used.
+## Remarks
+
+If $f$ is continuously differentiable on $M$, the choice of the curve does not matter: for $t\in I_{(0,z)}$, all curves of this kind that start at $(0,z)$ have the same value at $t$. This uniqueness is not part of the definition.
 
 ## Sources
 

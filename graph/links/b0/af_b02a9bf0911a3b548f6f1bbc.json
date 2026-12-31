@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/straightening-an-autonomous-vector-field/openness-of-the-flow-parameter-domain.md"}], "id": "af_b02a9bf0911a3b548f6f1bbc", "object": [{"location": {"declaration": "MathlibExt.Dynamics.isOpen_flowParameterDomain"}}]}

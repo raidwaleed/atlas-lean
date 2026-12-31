@@ -1,14 +1,15 @@
 # Odd-square eigenvalues for mixed endpoint conditions
 
-For the equation $-y''=\lambda y$ on $[0,\pi/2]$ with $y(0)=0$ and $y'(\pi/2)=0$, the eigenvalues are exactly
+Consider the mixed value and slope eigenproblem $-y''(x)=\lambda y(x)$ for $0<x<\pi/2$, with $y(0)=0$ and $y'(\pi/2)=0$, where $y$ is twice continuously differentiable on $[0,\pi/2]$ and the derivative at $\pi/2$ is taken from the left. Its eigenvalues are exactly
 
 $$\lambda_n=(2n-1)^2,\qquad n=1,2,\ldots.$$
 
-The eigenfunctions at $\lambda_n$ are the nonzero real multiples of $x\mapsto\sin((2n-1)x)$. In particular there is no constant mode.
+On $[0,\pi/2]$ the eigenfunctions at $\lambda_n$ are exactly the nonzero real multiples of $x\mapsto\sin((2n-1)x)$. In particular there is no constant mode.
 
 ## Depends on
 
-- [Mixed value and slope eigenproblem on the half-pi interval](mixed-endpoint-eigenproblem.md)
+- [Eigenvalues of the mixed value and slope problem on the half-pi interval](mixed-endpoint-eigenvalues.md)
+- [Mixed value and slope eigenproblem on the half-pi interval](mixed-endpoint-eigenproblem.md): its eigenfunctions.
 
 ## Proof depends on
 
