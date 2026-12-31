@@ -113,6 +113,7 @@ concerns the norm of the mean parameter, not almost sure divergence.
 - [Bellman residual identity for the mean linear TD update](linear-td-mean-update-bellman-residual.md)
 - [Feature norm equivalence for linear TD](linear-td-feature-norm-equivalence.md)
 - [The mean direction of linear TD(0) is a pseudo-gradient](td-mean-direction-is-a-pseudo-gradient.md)
+- [One-step recursion for linear TD(0) with independent observations](one-step-recursion-for-linear-td-with-independent-observations.md)
 - [Finite-time bounds for linear TD(0) with independent observations](finite-time-bounds-for-linear-td-with-independent-observations.md)
 - [Bias of projected linear TD(0) along a Markov trajectory](bias-of-projected-td-along-a-markov-trajectory.md)
 - [One-step recursion for the squared distance of projected TD(0)](one-step-recursion-for-projected-td.md)
