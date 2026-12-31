@@ -19,7 +19,7 @@ Let $\Sigma$ be a finite alphabet. Consider conjunctions $\varphi$ of atoms $P(x
 - [Nonemptiness of alternating automata is PSPACE-complete](../../omega-automata-and-games/alternating-automata/nonemptiness-of-alternating-automata-is-pspace-complete.md)
 - [Acyclic transducer conjunctions as one alternating transducer](acyclic-transducer-constraints/acyclic-conjunctions-as-one-alternating-transducer.md): clause 1.
 - [Intersection nonemptiness of finite automata is PSPACE-complete](acyclic-transducer-constraints/intersection-nonemptiness-of-finite-automata-is-pspace-complete.md): clause 2, through the conjunction $P_1(x_1) \wedge \dots \wedge P_m(x_m) \wedge \bigwedge_{i < m} \mathrm{Id}(x_i, x_{i+1})$.
-- [Synchronizing the transducers of an acyclic conjunction](acyclic-transducer-constraints/synchronizing-the-transducers-of-an-acyclic-conjunction.md): clause 3, by a shortest accepted tuple along a simple accepting path.
+- [A single exponentially bounded automaton for all solutions of forest constraints](acyclic-transducer-constraints/a-single-exponentially-bounded-automaton-for-all-solutions-of-forest-constraints.md): clause 3, by a shortest accepted tuple along a simple accepting path.
 
 ## Sources
 

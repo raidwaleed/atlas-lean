@@ -11,4 +11,5 @@ Lin and Barceló state the three clauses of that theorem together for their clas
 - [Acyclic transducer conjunctions as one alternating transducer](acyclic-conjunctions-as-one-alternating-transducer.md)
 - [String constraint atoms as finite automata on interleavings](atoms-as-automata-on-interleavings.md)
 - [A common interleaving along a forest](common-interleaving-along-a-forest.md)
-- [Synchronizing the transducers of an acyclic conjunction](synchronizing-the-transducers-of-an-acyclic-conjunction.md)
+- [Amalgamating asynchronous accepting runs along a single shared tape](amalgamating-asynchronous-accepting-runs-along-a-single-shared-tape.md)
+- [A single exponentially bounded automaton for all solutions of forest constraints](a-single-exponentially-bounded-automaton-for-all-solutions-of-forest-constraints.md)
