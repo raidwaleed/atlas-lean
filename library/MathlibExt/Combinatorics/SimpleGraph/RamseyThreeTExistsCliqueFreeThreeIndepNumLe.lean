@@ -232,6 +232,21 @@ theorem Law.pr_exists_le_card {ι : Type*} (P : Law Ω) (t : Finset ι) (A : ι 
   refine (P.pr_exists_le t A).trans ?_
   simpa using sum_le_sum h
 
+/-- Union bound for an event `A` that implies one of the events `B i`, `i ∈ t`: if each of
+these has probability at most `c`, then `A` has probability at most `t.card * c`. -/
+private theorem Law.pr_le_card_mul {ι : Type*} (P : Law Ω) (t : Finset ι) {A : Ω → Prop}
+    {B : ι → Ω → Prop} {c : ℝ} (hB : ∀ i ∈ t, P.pr (B i) ≤ c)
+    (hA : ∀ x, A x → ∃ i ∈ t, B i x) : P.pr A ≤ t.card * c :=
+  (P.pr_mono hA).trans (P.pr_exists_le_card t B hB)
+
+/-- If `t ≤ f i` has probability at most `c` for each of the `m` indices `i`, then the bound
+`f i ≤ t` fails for some `i` with probability at most `m * c`. -/
+private theorem Law.pr_not_forall_le {m : ℕ} (P : Law Ω) (f : Fin m → Ω → ℝ) {t c : ℝ}
+    (h : ∀ i, P.pr (fun x => t ≤ f i x) ≤ c) : P.pr (fun x => ¬ ∀ i, f i x ≤ t) ≤ m * c := by
+  refine (P.pr_le_card_mul univ (fun i _ => h i) fun x hx => ?_).trans_eq (by simp)
+  obtain ⟨i, hi⟩ := not_forall.mp hx
+  exact ⟨i, mem_univ _, (not_le.mp hi).le⟩
+
 theorem Law.exists_not_of_pr_lt_one (P : Law Ω) {A : Ω → Prop} (h : P.pr A < 1) :
     ∃ x, ¬ A x := by
   classical
@@ -384,27 +399,32 @@ theorem mgf_le_of_bounded (P : Law Ω) {Y : Ω → ℝ} {b : ℝ} (hb : 0 < b)
     _ = 1 + c * P.ev Y := by rw [P.ev_add, P.ev_const, P.ev_const_mul]
     _ ≤ _ := by simpa [add_comm] using Real.add_one_le_exp (c * P.ev Y)
 
+/-- Chernoff step: if `0 < b`, the exponential moment of `b⁻¹ * X` is at most
+`exp ((e - 1) / b * M)`, and `M ≤ μ`, then `a ≤ X` has probability at most
+`exp (((e - 1) * μ - a) / b)`. -/
+private theorem pr_le_of_mgf_le (P : Law Ω) (X : Ω → ℝ) {b M μ : ℝ} (hb : 0 < b)
+    (hX : P.ev (fun x => Real.exp (b⁻¹ * X x)) ≤ Real.exp ((Real.exp 1 - 1) / b * M))
+    (hμ : M ≤ μ) (a : ℝ) :
+    P.pr (fun x => a ≤ X x) ≤ Real.exp (((Real.exp 1 - 1) * μ - a) / b) := by
+  have he : (0 : ℝ) ≤ Real.exp 1 - 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  refine ((le_div_iff₀ (Real.exp_pos _)).mpr
+    ((markov_exp P X (inv_nonneg.mpr hb.le) a).trans hX)).trans ?_
+  rw [← Real.exp_sub]
+  refine Real.exp_le_exp.mpr ?_
+  have h1 := mul_le_mul_of_nonneg_left hμ (div_nonneg he hb.le)
+  have h2 : ((Real.exp 1 - 1) * μ - a) / b = (Real.exp 1 - 1) / b * μ - b⁻¹ * a := by
+    field_simp
+  linarith
+
 theorem bounded_sum_tail {ι : Type*} [Fintype ι] [DecidableEq ι] {α : ι → Type*}
     [∀ i, Fintype (α i)] (P : ∀ i, Law (α i)) (X : ∀ i, α i → ℝ) {b : ℝ} (hb : 0 < b)
     (hX : ∀ i x, X i x ∈ Set.Icc 0 b) {μ : ℝ} (hμ : ∑ i, (P i).ev (X i) ≤ μ) (a : ℝ) :
     (product P).pr (fun z => a ≤ ∑ i, X i (z i)) ≤
       Real.exp (((Real.exp 1 - 1) * μ - a) / b) := by
-  have he : (0 : ℝ) ≤ Real.exp 1 - 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
-  have hh := markov_exp (product P) (fun z => ∑ i, X i (z i)) (inv_nonneg.mpr hb.le) a
-  rw [mgf_product] at hh
-  have hm := prod_le_prod₀ (s := univ)
-    (fun i _ => (P i).ev_nonneg (fun x => (Real.exp_pos (b⁻¹ * X i x)).le))
+  refine pr_le_of_mgf_le (product P) _ hb ?_ hμ a
+  rw [mgf_product, mul_sum, Real.exp_sum]
+  exact prod_le_prod₀ (fun i _ => (P i).ev_nonneg fun x => (Real.exp_pos _).le)
     (fun i _ => mgf_le_of_bounded (P i) hb (hX i))
-  rw [← Real.exp_sum, ← mul_sum] at hm
-  have := (le_div_iff₀ (Real.exp_pos _)).mpr (hh.trans hm)
-  refine this.trans ?_
-  rw [← Real.exp_sub]
-  refine Real.exp_le_exp.mpr ?_
-  have h1 : (Real.exp 1 - 1) / b * ∑ i, (P i).ev (X i) ≤ (Real.exp 1 - 1) / b * μ :=
-    mul_le_mul_of_nonneg_left hμ (div_nonneg he hb.le)
-  have h2 : ((Real.exp 1 - 1) * μ - a) / b = (Real.exp 1 - 1) / b * μ - b⁻¹ * a := by
-    field_simp
-  linarith
 
 end RamseyThreeConstruction.FiniteProbability
 
@@ -515,14 +535,7 @@ theorem block_tail (P : ∀ i, Law (α i)) {κ : Type*} (A : Finset κ)
     (hμ : ∑ k ∈ A, (product P).ev (Y k) ≤ μ) (a : ℝ) :
     (product P).pr (fun z => a ≤ ∑ k ∈ A, Y k z) ≤
       Real.exp (((Real.exp 1 - 1) * μ - a) / b) := by
-  classical
-  have he : (0 : ℝ) ≤ Real.exp 1 - 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
-  let Y' : κ → (∀ i, α i) → ℝ := fun k z => if k ∈ A then Y k z else 0
-  have hY' : ∀ k z, Y' k z ∈ Set.Icc 0 b := fun k z => by
-    by_cases hk : k ∈ A
-    · simpa [Y', hk] using hY k hk z
-    · simpa [Y', hk] using hb.le
-  have hh := markov_exp (product P) (fun z => ∑ k ∈ A, Y k z) (inv_nonneg.mpr hb.le) a
+  refine pr_le_of_mgf_le (product P) _ hb ?_ hμ a
   have hfac : (product P).ev (fun z => Real.exp (b⁻¹ * ∑ k ∈ A, Y k z)) =
       ∏ k ∈ A, (product P).ev (fun z => Real.exp (b⁻¹ * Y k z)) := by
     rw [← ev_prod_of_dependsOn P A (fun k z => Real.exp (b⁻¹ * Y k z)) S
@@ -530,23 +543,9 @@ theorem block_tail (P : ∀ i, Law (α i)) {κ : Type*} (A : Finset κ)
     congr 1
     funext z
     rw [mul_sum, Real.exp_sum]
-  rw [hfac] at hh
-  have hm : (∏ k ∈ A, (product P).ev (fun z => Real.exp (b⁻¹ * Y k z))) ≤
-      ∏ k ∈ A, Real.exp ((Real.exp 1 - 1) / b * (product P).ev (Y k)) := by
-    refine prod_le_prod₀ (fun k _ => (product P).ev_nonneg fun z => (Real.exp_pos _).le)
-      (fun k hk => ?_)
-    have := mgf_le_of_bounded (product P) hb (hY' k)
-    simpa [Y', hk] using this
-  rw [← Real.exp_sum, ← mul_sum] at hm
-  have := (le_div_iff₀ (Real.exp_pos _)).mpr (hh.trans hm)
-  refine this.trans ?_
-  rw [← Real.exp_sub]
-  refine Real.exp_le_exp.mpr ?_
-  have h1 : (Real.exp 1 - 1) / b * ∑ k ∈ A, (product P).ev (Y k) ≤ (Real.exp 1 - 1) / b * μ :=
-    mul_le_mul_of_nonneg_left hμ (div_nonneg he hb.le)
-  have h2 : ((Real.exp 1 - 1) * μ - a) / b = (Real.exp 1 - 1) / b * μ - b⁻¹ * a := by
-    field_simp
-  linarith
+  rw [hfac, mul_sum, Real.exp_sum]
+  exact prod_le_prod₀ (fun k _ => (product P).ev_nonneg fun z => (Real.exp_pos _).le)
+    (fun k hk => mgf_le_of_bounded (product P) hb (hY k hk))
 
 end Glue
 
@@ -770,6 +769,16 @@ theorem realization_free {n m : ℕ} (z : Sample n m) : (realization z).CliqueFr
 theorem realization_swap {n m : ℕ} (z : Sample n m) : realization z.swap = realization z :=
   graph_comm _ _ _ _
 
+/-- A sum over `s` of terms kept only when `p (g i)` holds, regrouped by the value of `g`. -/
+private theorem sum_ite_fiberwise {ι κ : Type*} [Fintype κ] [DecidableEq κ] (s : Finset ι)
+    (g : ι → κ) (p : κ → Prop) [DecidablePred p] (f : ι → ℝ) :
+    (∑ i ∈ s, if p (g i) then f i else 0) =
+      ∑ k, if p k then ∑ i ∈ s.filter (fun i => g i = k), f i else 0 := by
+  rw [← sum_fiberwise s g]
+  refine sum_congr rfl fun k _ => ?_
+  rw [sum_congr rfl fun i hi => by rw [(mem_filter.mp hi).2]]
+  split_ifs <;> simp
+
 open scoped Classical in
 theorem wdeg_tail {m : ℕ} {p : ℝ} (hp : p ∈ Set.Icc 0 1) (B : Finset (Fin m))
     (ω : Fin m → ℝ) (hω0 : ∀ z, 0 ≤ ω z) {c₀ : ℝ} (hc₀ : 0 < c₀) (hω : ∀ z, ω z ≤ c₀)
@@ -779,20 +788,14 @@ theorem wdeg_tail {m : ℕ} {p : ℝ} (hp : p ∈ Set.Icc 0 1) (B : Finset (Fin 
       Real.exp (((Real.exp 1 - 1) * μ - a) / (2 * c₀)) := by
   let c : Coord m → ℝ := fun q => if q.1 ∈ B ∧ q.1 ≠ q.2 then ω q.2 else 0
   let c' : Coord m → ℝ := fun e => ∑ q ∈ univ.filter (fun q : Coord m => key q.1 q.2 = e), c q
-  have hc0 : ∀ q, 0 ≤ c q := fun q => by
+  have hc : ∀ q, c q ∈ Set.Icc 0 c₀ := fun q => by
     simp only [c]
     split_ifs
-    · exact hω0 _
-    · exact le_rfl
-  have hcle : ∀ q, c q ≤ c₀ := fun q => by
-    simp only [c]
-    split_ifs
-    · exact hω _
-    · exact hc₀.le
-  have hc'0 : ∀ e, 0 ≤ c' e := fun e => sum_nonneg fun q _ => hc0 q
+    exacts [⟨hω0 _, hω _⟩, ⟨le_rfl, hc₀.le⟩]
+  have hc'0 : ∀ e, 0 ≤ c' e := fun e => sum_nonneg fun q _ => (hc q).1
   have hc'le : ∀ e, c' e ≤ 2 * c₀ := fun e => by
     calc c' e ≤ ∑ _q ∈ univ.filter (fun q : Coord m => key q.1 q.2 = e), c₀ :=
-          sum_le_sum fun q _ => hcle q
+          sum_le_sum fun q _ => (hc q).2
       _ = (univ.filter (fun q : Coord m => key q.1 q.2 = e)).card * c₀ := by simp
       _ ≤ 2 * c₀ := by
         have : ((univ.filter (fun q : Coord m => key q.1 q.2 = e)).card : ℝ) ≤ 2 := by
@@ -802,23 +805,13 @@ theorem wdeg_tail {m : ℕ} {p : ℝ} (hp : p ∈ Set.Icc 0 1) (B : Finset (Fin 
       (∑ x ∈ B, ∑ z, if (baseGraph u).Adj x z then ω z else 0) =
         ∑ e, if u e = true then c' e else 0 := by
     intro u
-    have h1 : (∑ x ∈ B, ∑ z, if (baseGraph u).Adj x z then ω z else 0) =
-        ∑ q : Coord m, if u (key q.1 q.2) = true then c q else 0 := by
-      rw [Fintype.sum_prod_type]
-      refine Eq.trans (sum_congr rfl fun x hx => sum_congr rfl fun z _ => ?_)
-        (sum_subset (subset_univ B) fun x _ hx => sum_eq_zero fun z _ => ?_)
-      · by_cases hxz : x = z <;> by_cases hu : u (key x z) = true <;>
-          simp [baseGraph, c, hx, hxz, hu]
-      · simp [c, hx]
-    rw [h1, ← sum_fiberwise univ (fun q : Coord m => key q.1 q.2)]
-    refine sum_congr rfl fun e _ => ?_
-    by_cases hu : u e = true
-    · rw [ite_eq_left hu]
-      refine sum_congr rfl fun q hq => ?_
-      rw [(mem_filter.mp hq).2, ite_eq_left hu]
-    · rw [ite_eq_right hu]
-      refine sum_eq_zero fun q hq => ?_
-      rw [(mem_filter.mp hq).2, ite_eq_right hu]
+    rw [← sum_ite_fiberwise univ (fun q : Coord m => key q.1 q.2) (fun e => u e = true) c,
+      Fintype.sum_prod_type]
+    refine Eq.trans (sum_congr rfl fun x hx => sum_congr rfl fun z _ => ?_)
+      (sum_subset (subset_univ B) fun x _ hx => sum_eq_zero fun z _ => ?_)
+    · by_cases hxz : x = z <;> by_cases hu : u (key x z) = true <;>
+        simp [baseGraph, c, hx, hxz, hu]
+    · simp [c, hx]
   have hmean : ∑ e : Coord m, (bernoulli p hp).ev (fun b => if b = true then c' e else 0) ≤ μ := by
     have h2 : ∑ e : Coord m, (bernoulli p hp).ev (fun b => if b = true then c' e else 0) =
         p * ∑ q : Coord m, c q := by
@@ -912,6 +905,18 @@ theorem fiberPairs_eq_empty {π : Fin n → Fin m} {J : Finset (Fin n)}
   obtain ⟨h1, h2, hlt⟩ := mem_pairsLt.mp he
   exact hlt.ne (hinj (mem_coe.mpr h1) (mem_coe.mpr h2) hf)
 
+/-- The sizes of the parts of `J` in the fibres of `π` add up to the size of `J`. -/
+private theorem sum_card_fiber (π : Fin n → Fin m) (J : Finset (Fin n)) :
+    (∑ a, ((J.filter (fun v => π v = a)).card : ℝ)) = J.card := by
+  exact_mod_cast (card_eq_sum_card_fiberwise (f := π) (s := J) (t := univ)
+    (fun _ _ => mem_univ _)).symm
+
+/-- If every fibre of `π` has at most `φ` elements, so does its part inside `J`. -/
+private theorem card_fiber_le {π : Fin n → Fin m} {φ : ℝ}
+    (hφ : ∀ a, ((univ.filter (fun v => π v = a)).card : ℝ) ≤ φ) (J : Finset (Fin n))
+    (a : Fin m) : ((J.filter (fun v => π v = a)).card : ℝ) ≤ φ :=
+  le_trans (by exact_mod_cast card_le_card (filter_subset_filter _ (subset_univ J))) (hφ a)
+
 theorem fiberPairs_card_le (π : Fin n → Fin m) {φ : ℝ}
     (hφ : ∀ a, ((univ.filter (fun v => π v = a)).card : ℝ) ≤ φ) (J : Finset (Fin n)) :
     ((fiberPairs π J).card : ℝ) ≤ φ * J.card / 2 := by
@@ -927,18 +932,14 @@ theorem fiberPairs_card_le (π : Fin n → Fin m) {φ : ℝ}
   have h2 : ∀ a, ((pairsLt (J.filter (fun v => π v = a))).card : ℝ) ≤
       φ / 2 * (J.filter (fun v => π v = a)).card := by
     intro a
-    have hk : ((J.filter (fun v => π v = a)).card : ℝ) ≤ φ :=
-      le_trans (by exact_mod_cast card_le_card (filter_subset_filter _ (subset_univ J))) (hφ a)
+    have hk := card_fiber_le hφ J a
     have hk0 : (0 : ℝ) ≤ (J.filter (fun v => π v = a)).card := Nat.cast_nonneg _
     rw [card_pairsLt]
     nlinarith [mul_nonneg hk0 (sub_nonneg.mpr hk)]
-  have h3 : (∑ a, ((J.filter (fun v => π v = a)).card : ℝ)) = J.card := by
-    exact_mod_cast (card_eq_sum_card_fiberwise (f := π) (s := J) (t := univ)
-      (fun _ _ => mem_univ _)).symm
   calc _ ≤ ∑ a, φ / 2 * ((J.filter (fun v => π v = a)).card : ℝ) :=
         h1.trans (sum_le_sum fun a _ => h2 a)
     _ = φ * J.card / 2 := by
-      rw [← mul_sum, h3]
+      rw [← mul_sum, sum_card_fiber]
       ring
 
 section
@@ -1035,8 +1036,7 @@ theorem inter_card_le {φ β₀ : ℝ} (hφ0 : 0 ≤ φ)
       (fun v hv => mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hv).2⟩)
   calc _ ≤ (A.card : ℝ) := by exact_mod_cast card_le_card hsub
     _ = _ := hAc
-    _ ≤ ∑ _z ∈ CN, φ := sum_le_sum fun z _ =>
-        le_trans (by exact_mod_cast card_le_card (filter_subset_filter _ (subset_univ A))) (hφ z)
+    _ ≤ ∑ _z ∈ CN, φ := sum_le_sum fun z _ => card_fiber_le hφ A z
     _ = CN.card * φ := by simp
     _ ≤ β₀ * φ := mul_le_mul_of_nonneg_right hc hφ0
 
@@ -1271,22 +1271,8 @@ theorem dcount_eq_sum (H : SimpleGraph (Fin m)) (π : Fin n → Fin m) (J : Fins
     (x : Fin m) :
     (dcount H π J x : ℝ) =
       ∑ z, if H.Adj x z then ((J.filter (fun v => π v = z)).card : ℝ) else 0 := by
-  have h1 : dcount H π J x =
-      ∑ z, ((J.filter (fun v => H.Adj x (π v))).filter (fun v => π v = z)).card :=
-    card_eq_sum_card_fiberwise (f := π) (t := univ) (fun _ _ => mem_univ _)
-  rw [h1, Nat.cast_sum]
-  refine sum_congr rfl fun z _ => ?_
-  by_cases hz : H.Adj x z
-  · rw [ite_eq_left hz, filter_filter]
-    congr 2
-    refine filter_congr fun v _ => ?_
-    constructor
-    · exact fun h => h.2
-    · exact fun h => ⟨h ▸ hz, h⟩
-  · rw [ite_eq_right hz, filter_filter]
-    have : J.filter (fun v => H.Adj x (π v) ∧ π v = z) = ∅ :=
-      filter_eq_empty_iff.mpr fun v _ h => hz (h.2 ▸ h.1)
-    simp [this]
+  rw [dcount, natCast_card_filter, sum_ite_fiberwise J π (H.Adj x)]
+  simp
 
 end
 
@@ -1321,38 +1307,22 @@ theorem exposure_bound {p : ℝ} (hp : p ∈ Set.Icc 0 1) (hp1 : p < 1) (rk : ι
       rw [hP, ev_resample _ a, ← hP, ← ih]
       congr 1
       funext u
+      have hupd : ∀ i, rk i ≤ rk a → ∀ b, (elig i (Function.update u a b) ↔ elig i u) := by
+        refine fun i hi b => hadapt i _ _ fun j hj => Function.update_of_ne ?_ _ _
+        rintro rfl
+        exact absurd hi (not_le.mpr hj)
       have hS : ∀ b, ∏ i ∈ S, g i (Function.update u a b) = ∏ i ∈ S, g i u := by
-        intro b
-        refine prod_congr rfl fun i hi => ?_
+        refine fun b => prod_congr rfl fun i hi => ?_
         have hia : i ≠ a := fun h => haS (h ▸ hi)
-        have he : elig i (Function.update u a b) ↔ elig i u := by
-          refine hadapt i _ _ fun j hj => ?_
-          have hja : j ≠ a := by
-            rintro rfl
-            exact absurd (hmax i hi) (not_le.mpr hj)
-          exact Function.update_of_ne hja _ _
-        simp only [g, he, Function.update_of_ne hia]
-      have ha : ∀ b, elig a (Function.update u a b) ↔ elig a u := by
-        intro b
-        refine hadapt a _ _ fun j hj => ?_
-        have hja : j ≠ a := by
-          rintro rfl
-          exact lt_irrefl _ hj
-        exact Function.update_of_ne hja _ _
-      have hgt : g a (Function.update u a true) = if elig a u then 0 else 1 := by
-        simp only [g, ha, Function.update_self]
-        simp
-      have hgf : g a (Function.update u a false) = if elig a u then (1 - p)⁻¹ else 1 := by
-        simp only [g, ha, Function.update_self]
-        simp
+        simp only [g, hupd i (hmax i hi), Function.update_of_ne hia]
+      have ha : ∀ b, g a (Function.update u a b) =
+          if elig a u then (if b = true then 0 else (1 - p)⁻¹) else 1 := fun b => by
+        simp only [g, hupd a le_rfl, Function.update_self]
       rw [bernoulli_ev]
-      simp only [prod_insert haS, hS]
-      rw [hgt, hgf]
-      by_cases he : elig a u
-      · simp only [he, ite_true]
-        rw [zero_mul, mul_zero, zero_add, ← mul_assoc, mul_inv_cancel₀ h1p.ne', one_mul]
-      · simp only [he, ite_false]
-        ring
+      simp only [prod_insert haS, hS, ha, ite_true, Bool.false_eq_true, ite_false]
+      split_ifs
+      · rw [zero_mul, mul_zero, zero_add, ← mul_assoc, mul_inv_cancel₀ h1p.ne', one_mul]
+      · ring
   have hM := key univ
   have hmark := P.pr_mul_le_ev (A := fun u => (∀ i, elig i u → u i = false) ∧
       q ≤ (univ.filter (fun i => elig i u)).card) (f := fun u => ∏ i, g i u)
@@ -1785,25 +1755,16 @@ variable {n m : ℕ}
 theorem pr_not_fiberOK (θ : Thr) (n m : ℕ) [NeZero m] :
     (mapLaw n m).pr (fun π => ¬ FiberOK θ π) ≤
       m * Real.exp ((Real.exp 1 - 1) * ((n : ℝ) / m) - θ.φ) := by
-  have hone : ∀ a : Fin m,
-      (mapLaw n m).pr (fun π => θ.φ ≤ ((univ.filter (fun v => π v = a)).card : ℝ)) ≤
-        Real.exp ((Real.exp 1 - 1) * ((n : ℝ) / m) - θ.φ) := by
-    intro a
-    have hmean : ∑ _v : Fin n, (uniform (Fin m)).ev (fun y => if y = a then (1 : ℝ) else 0) ≤
-        (n : ℝ) / m := by
-      simp [Law.ev, uniform, div_eq_mul_inv]
-    have := bounded_sum_tail (fun _ : Fin n => uniform (Fin m))
-      (fun _ y => if y = a then (1 : ℝ) else 0) (b := 1) one_pos
-      (fun _ y => by by_cases h : y = a <;> simp [h]) hmean θ.φ
-    simp only [div_one] at this
-    refine le_trans ((product fun _ : Fin n => uniform (Fin m)).pr_mono fun π hπ => ?_) this
-    rwa [natCast_card_filter] at hπ
-  refine le_trans ((mapLaw n m).pr_mono (B := fun π => ∃ a ∈ (univ : Finset (Fin m)),
-    θ.φ ≤ ((univ.filter (fun v => π v = a)).card : ℝ)) fun π h => ?_) ?_
-  · simp only [FiberOK, not_forall, not_le] at h
-    obtain ⟨a, ha⟩ := h
-    exact ⟨a, mem_univ _, ha.le⟩
-  · simpa using (mapLaw n m).pr_exists_le_card univ _ fun a _ => hone a
+  refine (mapLaw n m).pr_not_forall_le
+    (fun a π => ((univ.filter (fun v => π v = a)).card : ℝ)) fun a => ?_
+  have hmean : ∑ _v : Fin n, (uniform (Fin m)).ev (fun y => if y = a then (1 : ℝ) else 0) ≤
+      (n : ℝ) / m := by
+    simp [Law.ev, uniform, div_eq_mul_inv]
+  have := bounded_sum_tail (fun _ : Fin n => uniform (Fin m))
+    (fun _ y => if y = a then (1 : ℝ) else 0) (b := 1) one_pos
+    (fun _ y => by by_cases h : y = a <;> simp [h]) hmean θ.φ
+  simp only [div_one, ← natCast_card_filter] at this
+  exact this
 
 section
 
@@ -1811,49 +1772,23 @@ open scoped Classical in
 theorem pr_not_degOK (θ : Thr) {p : ℝ} (hp : p ∈ Set.Icc 0 1) :
     (edgeLaw m p hp).pr (fun u => ¬ DegOK θ (baseGraph u)) ≤
       m * Real.exp (((Real.exp 1 - 1) * (p * m) - θ.Db) / 2) := by
-  have hone : ∀ x : Fin m, (edgeLaw m p hp).pr
-      (fun u => θ.Db ≤ ((univ.filter (fun z => (baseGraph u).Adj x z)).card : ℝ)) ≤
-        Real.exp (((Real.exp 1 - 1) * (p * m) - θ.Db) / 2) := by
-    intro x
-    have := wdeg_tail hp {x} (fun _ => 1) (fun _ => zero_le_one) one_pos (fun _ => le_rfl)
-      (μ := p * m) (by simp) θ.Db
-    simp only [sum_singleton, mul_one] at this
-    refine le_trans ((edgeLaw m p hp).pr_mono fun u hu => ?_) this
-    rwa [natCast_card_filter] at hu
-  refine le_trans ((edgeLaw m p hp).pr_mono (B := fun u => ∃ x ∈ (univ : Finset (Fin m)),
-    θ.Db ≤ ((univ.filter (fun z => (baseGraph u).Adj x z)).card : ℝ)) fun u h => ?_) ?_
-  · simp only [DegOK, not_forall, not_le] at h
-    obtain ⟨x, hx⟩ := h
-    exact ⟨x, mem_univ _, hx.le⟩
-  · simpa using (edgeLaw m p hp).pr_exists_le_card univ _ fun x _ => hone x
+  refine (edgeLaw m p hp).pr_not_forall_le
+    (fun x u => ((univ.filter (fun z => (baseGraph u).Adj x z)).card : ℝ)) fun x => ?_
+  have := wdeg_tail hp {x} (fun _ => 1) (fun _ => zero_le_one) one_pos (fun _ => le_rfl)
+    (μ := p * m) (by simp) θ.Db
+  simpa only [sum_singleton, mul_one, natCast_card_filter] using this
 
 open scoped Classical in
 theorem pr_not_XOK (θ : Thr) {p : ℝ} (hp : p ∈ Set.Icc 0 1) {π : Fin n → Fin m}
     (hπ : FiberOK θ π) (hφ : 0 < θ.φ) :
     (edgeLaw m p hp).pr (fun u => ¬ XOK θ (baseGraph u) π) ≤
       m * Real.exp (((Real.exp 1 - 1) * (p * n) - θ.D) / (2 * θ.φ)) := by
-  have hsum : (∑ z : Fin m, ((univ.filter (fun v => π v = z)).card : ℝ)) = n := by
-    have := card_eq_sum_card_fiberwise (f := π) (s := (univ : Finset (Fin n))) (t := univ)
-      (fun _ _ => mem_univ _)
-    rw [card_univ, Fintype.card_fin] at this
-    exact_mod_cast this.symm
-  have hone : ∀ x : Fin m, (edgeLaw m p hp).pr
-      (fun u => θ.D ≤ ((univ.filter (fun v => (baseGraph u).Adj x (π v))).card : ℝ)) ≤
-        Real.exp (((Real.exp 1 - 1) * (p * n) - θ.D) / (2 * θ.φ)) := by
-    intro x
-    have := wdeg_tail hp {x} (fun z => ((univ.filter (fun v => π v = z)).card : ℝ))
-      (fun _ => Nat.cast_nonneg _) hφ hπ (μ := p * n) (by simp [hsum]) θ.D
-    simp only [sum_singleton] at this
-    refine le_trans ((edgeLaw m p hp).pr_mono fun u hu => ?_) this
-    have h := dcount_eq_sum (baseGraph u) π univ x
-    simp only [dcount] at h
-    rwa [h] at hu
-  refine le_trans ((edgeLaw m p hp).pr_mono (B := fun u => ∃ x ∈ (univ : Finset (Fin m)),
-    θ.D ≤ ((univ.filter (fun v => (baseGraph u).Adj x (π v))).card : ℝ)) fun u h => ?_) ?_
-  · simp only [XOK, not_forall, not_le] at h
-    obtain ⟨x, hx⟩ := h
-    exact ⟨x, mem_univ _, hx.le⟩
-  · simpa using (edgeLaw m p hp).pr_exists_le_card univ _ fun x _ => hone x
+  refine (edgeLaw m p hp).pr_not_forall_le
+    (fun x u => ((univ.filter (fun v => (baseGraph u).Adj x (π v))).card : ℝ)) fun x => ?_
+  have := wdeg_tail hp {x} (fun z => ((univ.filter (fun v => π v = z)).card : ℝ))
+    (fun _ => Nat.cast_nonneg _) hφ hπ (μ := p * n) (by simp [sum_card_fiber]) θ.D
+  simp only [sum_singleton, ← dcount_eq_sum] at this
+  exact this
 
 open scoped Classical in
 theorem pr_not_MOK (θ : Thr) {p : ℝ} (hp : p ∈ Set.Icc 0 1) {π : Fin n → Fin m}
@@ -1861,44 +1796,21 @@ theorem pr_not_MOK (θ : Thr) {p : ℝ} (hp : p ∈ Set.Icc 0 1) {π : Fin n →
     (edgeLaw m p hp).pr (fun u => ¬ MOK θ (baseGraph u) π) ≤
       (n.choose θ.s) * ((m.choose θ.b₀) *
         Real.exp (((Real.exp 1 - 1) * (p * (θ.b₀ * θ.s)) - θ.Y₀) / (2 * θ.φ))) := by
-  have hone : ∀ J ∈ (univ : Finset (Fin n)).powersetCard θ.s,
-      ∀ B ∈ (univ : Finset (Fin m)).powersetCard θ.b₀,
-      (edgeLaw m p hp).pr (fun u => θ.Y₀ ≤ ∑ x ∈ B, (dcount (baseGraph u) π J x : ℝ)) ≤
+  have hone : ∀ q ∈ (univ : Finset (Fin n)).powersetCard θ.s ×ˢ
+      (univ : Finset (Fin m)).powersetCard θ.b₀,
+      (edgeLaw m p hp).pr (fun u => θ.Y₀ ≤ ∑ x ∈ q.2, (dcount (baseGraph u) π q.1 x : ℝ)) ≤
         Real.exp (((Real.exp 1 - 1) * (p * (θ.b₀ * θ.s)) - θ.Y₀) / (2 * θ.φ)) := by
-    intro J hJ B hB
-    have hJc := (mem_powersetCard.mp hJ).2
-    have hBc := (mem_powersetCard.mp hB).2
-    have hsum : (∑ z : Fin m, ((J.filter (fun v => π v = z)).card : ℝ)) = θ.s := by
-      have := card_eq_sum_card_fiberwise (f := π) (s := J) (t := univ) (fun _ _ => mem_univ _)
-      rw [hJc] at this
-      exact_mod_cast this.symm
-    have hω : ∀ z : Fin m, ((J.filter (fun v => π v = z)).card : ℝ) ≤ θ.φ := by
-      intro z
-      have h1 : (J.filter (fun v => π v = z)).card ≤ (univ.filter (fun v => π v = z)).card :=
-        card_le_card (filter_subset_filter _ (subset_univ J))
-      exact le_trans (by exact_mod_cast h1) (hπ z)
+    rintro ⟨J, B⟩ hq
+    obtain ⟨hJ, hB⟩ := mem_product.mp hq
     have := wdeg_tail hp B (fun z => ((J.filter (fun v => π v = z)).card : ℝ))
-      (fun _ => Nat.cast_nonneg _) hφ hω
-      (μ := p * (θ.b₀ * θ.s)) (by rw [hsum, hBc]) θ.Y₀
-    refine le_trans ((edgeLaw m p hp).pr_mono fun u hu => ?_) this
-    simpa only [dcount_eq_sum] using hu
-  refine le_trans ((edgeLaw m p hp).pr_mono (B := fun u =>
-    ∃ J ∈ (univ : Finset (Fin n)).powersetCard θ.s,
-      ∃ B ∈ (univ : Finset (Fin m)).powersetCard θ.b₀,
-        θ.Y₀ ≤ ∑ x ∈ B, (dcount (baseGraph u) π J x : ℝ)) fun u h => ?_) ?_
-  · simp only [MOK, not_forall, not_lt] at h
-    obtain ⟨J, B, hJ, hB, h⟩ := h
-    exact ⟨J, mem_powersetCard.mpr ⟨subset_univ _, hJ⟩, B,
-      mem_powersetCard.mpr ⟨subset_univ _, hB⟩, h⟩
-  · have h1 := (edgeLaw m p hp).pr_exists_le_card ((univ : Finset (Fin n)).powersetCard θ.s)
-      (fun J u => ∃ B ∈ (univ : Finset (Fin m)).powersetCard θ.b₀,
-        θ.Y₀ ≤ ∑ x ∈ B, (dcount (baseGraph u) π J x : ℝ))
-      (c := (m.choose θ.b₀) *
-        Real.exp (((Real.exp 1 - 1) * (p * (θ.b₀ * θ.s)) - θ.Y₀) / (2 * θ.φ)))
-      (fun J hJ => by
-        simpa using (edgeLaw m p hp).pr_exists_le_card
-          ((univ : Finset (Fin m)).powersetCard θ.b₀) _ fun B hB => hone J hJ B hB)
-    simpa using h1
+      (fun _ => Nat.cast_nonneg _) hφ (card_fiber_le hπ J) (μ := p * (θ.b₀ * θ.s))
+      (by rw [sum_card_fiber, (mem_powersetCard.mp hJ).2, (mem_powersetCard.mp hB).2]) θ.Y₀
+    simpa only [dcount_eq_sum] using this
+  refine ((edgeLaw m p hp).pr_le_card_mul _ hone fun u h => ?_).trans_eq (by simp [mul_assoc])
+  simp only [MOK, not_forall, not_lt] at h
+  obtain ⟨J, B, hJ, hB, h⟩ := h
+  exact ⟨(J, B), mem_product.mpr ⟨mem_powersetCard.mpr ⟨subset_univ _, hJ⟩,
+    mem_powersetCard.mpr ⟨subset_univ _, hB⟩⟩, h⟩
 
 open scoped Classical in
 noncomputable def bit (b : Bool) : ℝ := if b = true then 1 else 0
@@ -1923,10 +1835,12 @@ open scoped Classical in
 theorem pr_not_codegOK (θ : Thr) {p : ℝ} (hp : p ∈ Set.Icc 0 1) :
     (edgeLaw m p hp).pr (fun u => ¬ CodegOK θ (baseGraph u)) ≤
       (m : ℝ) ^ 2 * Real.exp ((Real.exp 1 - 1) * (m * p ^ 2) - θ.β₀) := by
-  have hone : ∀ x y : Fin m, x ≠ y → (edgeLaw m p hp).pr (fun u => θ.β₀ ≤
-      ((univ.filter (fun z => (baseGraph u).Adj x z ∧ (baseGraph u).Adj y z)).card : ℝ)) ≤
+  have hone : ∀ q ∈ (univ : Finset (Fin m × Fin m)).filter (fun q => q.1 ≠ q.2),
+      (edgeLaw m p hp).pr (fun u => θ.β₀ ≤
+        ((univ.filter (fun z => (baseGraph u).Adj q.1 z ∧ (baseGraph u).Adj q.2 z)).card : ℝ)) ≤
         Real.exp ((Real.exp 1 - 1) * (m * p ^ 2) - θ.β₀) := by
-    intro x y hxy
+    rintro ⟨x, y⟩ hq
+    have hxy : x ≠ y := (mem_filter.mp hq).2
     let A : Finset (Fin m) := ({x, y} : Finset (Fin m))ᶜ
     let Y : Fin m → (Coord m → Bool) → ℝ := fun z u => bit (u (key x z)) * bit (u (key y z))
     let S : Fin m → Set (Coord m) := fun z => {key x z, key y z}
@@ -1964,16 +1878,11 @@ theorem pr_not_codegOK (θ : Thr) {p : ℝ} (hp : p ∈ Set.Icc 0 1) :
     refine hu.trans (le_of_eq (sum_congr rfl fun z _ => ?_))
     by_cases h1 : u (key x z) = true <;> by_cases h2 : u (key y z) = true <;>
       simp [Y, bit, h1, h2]
-  refine le_trans ((edgeLaw m p hp).pr_mono (B := fun u =>
-    ∃ q ∈ (univ : Finset (Fin m × Fin m)).filter (fun q => q.1 ≠ q.2), θ.β₀ ≤
-      ((univ.filter (fun z => (baseGraph u).Adj q.1 z ∧ (baseGraph u).Adj q.2 z)).card : ℝ))
-    fun u h => ?_) ?_
+  refine ((edgeLaw m p hp).pr_le_card_mul _ hone fun u h => ?_).trans ?_
   · simp only [CodegOK, not_forall, not_le] at h
     obtain ⟨x, y, hxy, h⟩ := h
     exact ⟨(x, y), mem_filter.mpr ⟨mem_univ _, hxy⟩, h.le⟩
-  · refine le_trans ((edgeLaw m p hp).pr_exists_le_card _ _
-      fun q hq => hone q.1 q.2 (mem_filter.mp hq).2) ?_
-    refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+  · refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
     have : ((univ : Finset (Fin m × Fin m)).filter (fun q => q.1 ≠ q.2)).card ≤ m ^ 2 :=
       (card_le_univ _).trans_eq (by simp [sq])
     exact_mod_cast this
@@ -2039,38 +1948,22 @@ theorem pr_not_SOK (θ : Thr) {p : ℝ} (hp : p ∈ Set.Icc 0 1) (π : Fin n →
           unfold cherry
           rw [natCast_card_filter]
           refine sum_le_sum fun e _ => ?_
-          by_cases hf : π e.1 ≠ π e.2
-          · by_cases hc : (baseGraph u).Adj x (π e.1) ∧ (baseGraph u).Adj x (π e.2)
-            · have h3 := hc.1.2
-              have h4 := hc.2.2
-              simp [hf, hc, bit, h3, h4]
-            · have : ¬ (π e.1 ≠ π e.2 ∧ (baseGraph u).Adj x (π e.1) ∧
-                  (baseGraph u).Adj x (π e.2)) := fun h => hc h.2
-              rw [ite_eq_right this, ite_eq_left hf]
-              exact mul_nonneg (bit_nonneg _) (bit_nonneg _)
-          · have : ¬ (π e.1 ≠ π e.2 ∧ (baseGraph u).Adj x (π e.1) ∧
-                (baseGraph u).Adj x (π e.2)) := fun h => hf h.1
-            rw [ite_eq_right this, ite_eq_right hf]
+          by_cases hf : π e.1 = π e.2
+          · simp [hf]
+          · rw [ite_eq_left (c := π e.1 ≠ π e.2) hf]
+            split_ifs with hc
+            · simp [bit, hc.2.1.2, hc.2.2.2]
+            · exact mul_nonneg (bit_nonneg _) (bit_nonneg _)
         refine ((edgeLaw m p hp).ev_mono hdom).trans ?_
         rw [Law.ev_sum]
         have h3 : ∀ e ∈ pairsLt J, (edgeLaw m p hp).ev (fun u =>
             if π e.1 ≠ π e.2 then bit (u (key x (π e.1))) * bit (u (key x (π e.2))) else 0) ≤
               p ^ 2 := by
           intro e _
-          by_cases hf : π e.1 ≠ π e.2
-          · have he : (fun u : Coord m → Bool => if π e.1 ≠ π e.2 then
-                bit (u (key x (π e.1))) * bit (u (key x (π e.2))) else 0) =
-                fun u => bit (u (key x (π e.1))) * bit (u (key x (π e.2))) := by
-              funext u
-              rw [ite_eq_left hf]
-            rw [he]
-            exact (ev_bit_mul hp fun h => hf (key_left_inj.mp h)).le
-          · have he : (fun u : Coord m → Bool => if π e.1 ≠ π e.2 then
-                bit (u (key x (π e.1))) * bit (u (key x (π e.2))) else 0) = fun _ => 0 := by
-              funext u
-              rw [ite_eq_right hf]
-            rw [he, Law.ev_const]
-            exact sq_nonneg p
+          by_cases hf : π e.1 = π e.2
+          · simpa [hf, Law.ev_const] using sq_nonneg p
+          · simpa only [ne_eq, hf, not_false_eq_true, ite_true] using
+              (ev_bit_mul hp fun h => hf (key_left_inj.mp h)).le
         refine (sum_le_sum h3).trans ?_
         rw [sum_const, nsmul_eq_mul]
         refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg p)
@@ -2083,13 +1976,10 @@ theorem pr_not_SOK (θ : Thr) {p : ℝ} (hp : p ∈ Set.Icc 0 1) (π : Fin n →
       exact_mod_cast this
     exact block_tail (fun _ : Coord m => bernoulli p hp) Tᶜ Y S hdep hS (by positivity) hY
       hmean θ.aS
-  refine le_trans ((edgeLaw m p hp).pr_mono (B := fun u =>
-    ∃ J ∈ (univ : Finset (Fin n)).powersetCard θ.s, θ.aS ≤
-      ∑ x ∈ (J.image π)ᶜ, smallCherries (baseGraph u) π θ.t₂ J x) fun u h => ?_) ?_
-  · simp only [SOK, not_forall, not_lt] at h
-    obtain ⟨J, hJ, h⟩ := h
-    exact ⟨J, mem_powersetCard.mpr ⟨subset_univ _, hJ⟩, h⟩
-  · simpa using (edgeLaw m p hp).pr_exists_le_card _ _ hone
+  refine ((edgeLaw m p hp).pr_le_card_mul _ hone fun u h => ?_).trans_eq (by simp)
+  simp only [SOK, not_forall, not_lt] at h
+  obtain ⟨J, hJ, h⟩ := h
+  exact ⟨J, mem_powersetCard.mpr ⟨subset_univ _, hJ⟩, h⟩
 
 end
 
@@ -2108,37 +1998,13 @@ theorem pr_not_good₁ (θ : Thr) (n m : ℕ) [NeZero m] {p : ℝ} (hp : p ∈ S
     (colorLaw n m p hp).pr (fun z => ¬ Good₁ θ (baseGraph z.1) z.2) ≤ badBound θ n m p := by
   classical
   set P := colorLaw n m p hp with hP
-  have h1 : P.pr (fun z => ¬ FiberOK θ z.2) ≤
-      m * Real.exp ((Real.exp 1 - 1) * ((n : ℝ) / m) - θ.φ) := by
-    rw [hP, colorLaw, Law.pr_independent_snd (A := fun π => ¬ FiberOK θ π)]
-    exact pr_not_fiberOK θ n m
-  have h2 : P.pr (fun z => ¬ DegOK θ (baseGraph z.1)) ≤
-      m * Real.exp (((Real.exp 1 - 1) * (p * m) - θ.Db) / 2) := by
-    rw [hP, colorLaw, Law.pr_independent_fst (A := fun u => ¬ DegOK θ (baseGraph u))]
-    exact pr_not_degOK θ hp
-  have h3 : P.pr (fun z => ¬ CodegOK θ (baseGraph z.1)) ≤
-      (m : ℝ) ^ 2 * Real.exp ((Real.exp 1 - 1) * (m * p ^ 2) - θ.β₀) := by
-    rw [hP, colorLaw, Law.pr_independent_fst (A := fun u => ¬ CodegOK θ (baseGraph u))]
-    exact pr_not_codegOK θ hp
-  have h4 : P.pr (fun z => FiberOK θ z.2 ∧ ¬ XOK θ (baseGraph z.1) z.2) ≤
-      m * Real.exp (((Real.exp 1 - 1) * (p * n) - θ.D) / (2 * θ.φ)) := by
-    refine Law.pr_independent_le_right _ _ fun π => ?_
+  have hfiber : ∀ (E : (Coord m → Bool) → (Fin n → Fin m) → Prop) {c : ℝ}, 0 ≤ c →
+      (∀ π, FiberOK θ π → (edgeLaw m p hp).pr (fun u => ¬ E u π) ≤ c) →
+      P.pr (fun z => FiberOK θ z.2 ∧ ¬ E z.1 z.2) ≤ c := by
+    refine fun E c hc h => Law.pr_independent_le_right _ _ fun π => ?_
     by_cases hπ : FiberOK θ π
-    · exact le_trans (Law.pr_mono _ fun u h => h.2) (pr_not_XOK θ hp hπ hφ)
-    · rw [Law.pr_eq_zero _ fun u h => hπ h.1]
-      positivity
-  have h5 : P.pr (fun z => FiberOK θ z.2 ∧ ¬ MOK θ (baseGraph z.1) z.2) ≤
-      (n.choose θ.s) * ((m.choose θ.b₀) *
-        Real.exp (((Real.exp 1 - 1) * (p * (θ.b₀ * θ.s)) - θ.Y₀) / (2 * θ.φ))) := by
-    refine Law.pr_independent_le_right _ _ fun π => ?_
-    by_cases hπ : FiberOK θ π
-    · exact le_trans (Law.pr_mono _ fun u h => h.2) (pr_not_MOK θ hp hπ hφ)
-    · rw [Law.pr_eq_zero _ fun u h => hπ h.1]
-      positivity
-  have h6 : P.pr (fun z => ¬ SOK θ (baseGraph z.1) z.2) ≤
-      (n.choose θ.s) * Real.exp (((Real.exp 1 - 1) * (m * ((θ.s : ℝ) ^ 2 / 2 * p ^ 2)) -
-        θ.aS) / (θ.t₂ ^ 2 / 2)) :=
-    Law.pr_independent_le_right _ _ fun π => pr_not_SOK θ hp π ht₂
+    · exact (Law.pr_mono _ fun u h => h.2).trans (h π hπ)
+    · rwa [Law.pr_eq_zero _ fun u h => hπ h.1]
   have hsplit : ∀ z : Color n m, ¬ Good₁ θ (baseGraph z.1) z.2 →
       (((((¬ FiberOK θ z.2 ∨ ¬ DegOK θ (baseGraph z.1)) ∨ ¬ CodegOK θ (baseGraph z.1)) ∨
         (FiberOK θ z.2 ∧ ¬ XOK θ (baseGraph z.1) z.2)) ∨
@@ -2148,11 +2014,18 @@ theorem pr_not_good₁ (θ : Thr) (n m : ℕ) [NeZero m] {p : ℝ} (hp : p ∈ S
     tauto
   refine (P.pr_mono hsplit).trans ?_
   unfold badBound
-  refine (P.pr_or_le _ _).trans (add_le_add ?_ h6)
-  refine (P.pr_or_le _ _).trans (add_le_add ?_ h5)
-  refine (P.pr_or_le _ _).trans (add_le_add ?_ h4)
-  refine (P.pr_or_le _ _).trans (add_le_add ?_ h3)
-  exact (P.pr_or_le _ _).trans (add_le_add h1 h2)
+  refine (P.pr_or_le _ _).trans (add_le_add ?_
+    (Law.pr_independent_le_right _ _ fun π => pr_not_SOK θ hp π ht₂))
+  refine (P.pr_or_le _ _).trans (add_le_add ?_ (hfiber (fun u π => MOK θ (baseGraph u) π)
+    (by positivity) fun π hπ => pr_not_MOK θ hp hπ hφ))
+  refine (P.pr_or_le _ _).trans (add_le_add ?_ (hfiber (fun u π => XOK θ (baseGraph u) π)
+    (by positivity) fun π hπ => pr_not_XOK θ hp hπ hφ))
+  refine (P.pr_or_le _ _).trans (add_le_add ?_ ((Law.pr_independent_fst _ _
+    (fun u => ¬ CodegOK θ (baseGraph u))).trans_le (pr_not_codegOK θ hp)))
+  exact (P.pr_or_le _ _).trans (add_le_add
+    ((Law.pr_independent_snd _ _ (fun π => ¬ FiberOK θ π)).trans_le (pr_not_fiberOK θ n m))
+    ((Law.pr_independent_fst _ _ (fun u => ¬ DegOK θ (baseGraph u))).trans_le
+      (pr_not_degOK θ hp)))
 
 end RamseyThreeConstruction.Construction
 
@@ -2214,18 +2087,19 @@ theorem sqrt_n_le_w (h : Basic n L w p m s K b₀) : Real.sqrt n ≤ w := by
   rw [h.hw2]
   nlinarith [h.n_pos, h.one_le_L]
 
+/-- Under the `Basic` estimates, `n.choose k ≤ exp (k * (1 + L / 2))` whenever `w ≤ k`. -/
+private theorem choose_le (h : Basic n L w p m s K b₀) {k : ℕ} (hk : w ≤ k) :
+    (n.choose k : ℝ) ≤ Real.exp (k * (1 + L / 2)) := by
+  have hk0 : 0 < k := by exact_mod_cast h.hw0.trans_le hk
+  simpa only [h.hlog] using choose_le_exp_half h.hn hk0 (h.sqrt_n_le_w.trans hk)
+
 theorem choose_s_le (h : Basic n L w p m s K b₀) :
-    (n.choose s : ℝ) ≤ Real.exp (s * (1 + L / 2)) := by
-  have hs : 0 < s := by exact_mod_cast h.s_pos
-  have := choose_le_exp_half h.hn hs (h.sqrt_n_le_w.trans (by linarith [h.hs1, h.hw0]))
-  rwa [h.hlog] at this
+    (n.choose s : ℝ) ≤ Real.exp (s * (1 + L / 2)) :=
+  h.choose_le (by linarith [h.hs1, h.hw0])
 
 theorem choose_K_le (h : Basic n L w p m s K b₀) :
-    (n.choose K : ℝ) ≤ Real.exp (K * (1 + L / 2)) := by
-  have hK0 : (0 : ℝ) < K := by linarith [h.hK1, h.hw0]
-  have hK : 0 < K := by exact_mod_cast hK0
-  have := choose_le_exp_half h.hn hK (h.sqrt_n_le_w.trans (by linarith [h.hK1, h.hw0]))
-  rwa [h.hlog] at this
+    (n.choose K : ℝ) ≤ Real.exp (K * (1 + L / 2)) :=
+  h.choose_le (by linarith [h.hK1, h.hw0])
 
 theorem fiber_term (h : Basic n L w p m s K b₀) :
     (m : ℝ) * Real.exp ((Real.exp 1 - 1) * ((n : ℝ) / m) - 3 * L ^ 2) ≤ Real.exp (-L) := by
@@ -2451,6 +2325,16 @@ theorem proj_term (h : Basic n L w p m s K b₀) :
         (Real.exp_add _ _).symm
     _ ≤ Real.exp (-L) := Real.exp_le_exp.mpr (by nlinarith)
 
+/-- Under the `Basic` estimates, `m` is at least `6 * w`. -/
+private theorem six_mul_w_le_m (h : Basic n L w p m s K b₀) : 6 * w ≤ m := by
+  have hL3 := pow_pos h.L_pos 3
+  refine le_trans ?_ h.hm1
+  rw [le_div_iff₀ (pow_pos h.L_pos 2)]
+  refine le_of_mul_le_mul_right ?_ h.L_pos
+  calc 6 * w * L ^ 2 * L = w * (6 * L ^ 3) := by ring
+    _ ≤ w * w := mul_le_mul_of_nonneg_left (by linarith [h.w_ge 3 (by norm_num)]) h.hw0.le
+    _ = n * L := by rw [← h.hw2, sq]
+
 theorem valid (h : Basic n L w p m s K b₀) : (mkThr L w p m s b₀).Valid m := by
   have hL0 := h.L_pos
   have hw0 := h.hw0
@@ -2486,23 +2370,12 @@ theorem valid (h : Basic n L w p m s K b₀) : (mkThr L w p m s b₀).Valid m :=
     calc L ^ 4 = Real.sqrt ((L ^ 4) ^ 2) := (Real.sqrt_sq (by positivity)).symm
       _ ≤ Real.sqrt (w * L ^ 12) := Real.sqrt_le_sqrt h1
   · change b₀ ≤ m
-    have h3 := h.w_ge 3 (by norm_num)
-    have hL2 := pow_pos hL0 2
-    have hL3 := pow_pos hL0 3
-    have h1 : (100 * (s : ℝ) + L) * L ^ 2 ≤ n * L := by
-      rw [← h.hw2]
-      have h4 : 100 * (s : ℝ) + L ≤ 501 * w := by linarith [h.s_le, h.L_le_w]
-      have h5 : 501 * L ^ 2 ≤ w := by nlinarith
-      calc (100 * (s : ℝ) + L) * L ^ 2 ≤ 501 * w * L ^ 2 :=
-            mul_le_mul_of_nonneg_right h4 hL2.le
-        _ = w * (501 * L ^ 2) := by ring
-        _ ≤ w * w := mul_le_mul_of_nonneg_left h5 hw0.le
-        _ = w ^ 2 := by ring
-    have h2 : 100 * (s : ℝ) / L + 1 ≤ n / L ^ 2 := by
-      rw [div_add_one hL0.ne', div_le_div_iff₀ hL0 hL2]
-      linarith
-    have h6 : (b₀ : ℝ) ≤ m := (h.hb2.trans h2).trans h.hm1
-    exact_mod_cast h6
+    have h1 : 100 * (s : ℝ) / L ≤ s := by
+      rw [div_le_iff₀ hL0]
+      nlinarith [h.hL, h.s_pos]
+    have h2 : (b₀ : ℝ) ≤ m := by
+      linarith [h.hb2, h.s_le, h.w_ge_one, h.six_mul_w_le_m]
+    exact_mod_cast h2
   · change 100 * (s : ℝ) * L ^ 3 ≤ b₀ * L ^ 4
     have h1 : 100 * (s : ℝ) ≤ b₀ * L := (div_le_iff₀ hL0).mp h.hb1
     calc 100 * (s : ℝ) * L ^ 3 ≤ b₀ * L * L ^ 3 :=
@@ -2511,24 +2384,11 @@ theorem valid (h : Basic n L w p m s K b₀) : (mkThr L w p m s b₀).Valid m :=
 
 theorem s_sub_one_le (h : Basic n L w p m s K b₀) : s - 1 ≤ m := by
   have hs1 : 1 ≤ s := by exact_mod_cast h.one_le_s
-  have h3 := h.w_ge 3 (by norm_num)
-  have hL0 := h.L_pos
-  have hL2 := pow_pos hL0 2
-  have hL3 := pow_pos hL0 3
-  have h1 : 4 * w ≤ (n : ℝ) / L ^ 2 := by
-    rw [le_div_iff₀ hL2]
-    have h2 : 4 * w * L ^ 2 * L ≤ n * L := by
-      rw [← h.hw2]
-      have h5 : 4 * L ^ 3 ≤ w := by nlinarith
-      calc 4 * w * L ^ 2 * L = w * (4 * L ^ 3) := by ring
-        _ ≤ w * w := mul_le_mul_of_nonneg_left h5 h.hw0.le
-        _ = w ^ 2 := by ring
-    exact le_of_mul_le_mul_right h2 hL0
-  have h6 : ((s - 1 : ℕ) : ℝ) ≤ m := by
+  have h1 : ((s - 1 : ℕ) : ℝ) ≤ m := by
     rw [Nat.cast_sub hs1]
     push_cast
-    linarith [h.hs2, h.hm1]
-  exact_mod_cast h6
+    linarith [h.hs2, h.hw0, h.six_mul_w_le_m]
+  exact_mod_cast h1
 
 /-- The good event bounds the number of pairs made ineligible for an edge. -/
 theorem closedCap_le (h : Basic n L w p m s K b₀) :
@@ -2638,22 +2498,8 @@ theorem expo_term (h : Basic n L w p m s K b₀) :
 
 theorem badBound_le (h : Basic n L w p m s K b₀) :
     badBound (mkThr L w p m s b₀) n m p ≤ 6 * Real.exp (-L) := by
-  have h1 := h.fiber_term
-  have h2 := h.deg_term
-  have h3 := h.codeg_term
-  have h4 := h.nbhd_term
-  have h5 := h.medium_term
-  have h6 := h.small_term
-  change (m : ℝ) * Real.exp ((Real.exp 1 - 1) * ((n : ℝ) / m) - 3 * L ^ 2) +
-    m * Real.exp (((Real.exp 1 - 1) * (p * m) - 2 * (p * m)) / 2) +
-    (m : ℝ) ^ 2 * Real.exp ((Real.exp 1 - 1) * (m * p ^ 2) - 4 * L) +
-    m * Real.exp (((Real.exp 1 - 1) * (p * n) - 2 * w) / (2 * (3 * L ^ 2))) +
-    (n.choose s) * ((m.choose b₀) *
-      Real.exp (((Real.exp 1 - 1) * (p * (b₀ * s)) - 100 * s * L ^ 3) / (2 * (3 * L ^ 2)))) +
-    (n.choose s) *
-      Real.exp (((Real.exp 1 - 1) * (m * ((s : ℝ) ^ 2 / 2 * p ^ 2)) - s * w / 100) /
-        ((L ^ 4) ^ 2 / 2)) ≤ 6 * Real.exp (-L)
-  linarith
+  dsimp only [badBound, mkThr]
+  linarith [h.fiber_term, h.deg_term, h.codeg_term, h.nbhd_term, h.medium_term, h.small_term]
 
 theorem exp_neg_L_lt (h : Basic n L w p m s K b₀) : 14 * Real.exp (-L) < 1 := by
   have h1 : (2001 : ℝ) ≤ Real.exp L := by linarith [Real.add_one_le_exp L, h.hL]
@@ -2696,26 +2542,20 @@ theorem exists_graph_of_bound (θ : Thr) (hv : θ.Valid m) [NeZero m] {p : ℝ}
   set P := sampleLaw n m p hp with hP
   have hgood : P.pr (fun z => ¬ Good θ K z) ≤ 2 * badBound θ n m p +
       (n.choose K : ℝ) * ((m.choose (θ.s - 1) : ℝ) * (((θ.s - 1 : ℕ) : ℝ) / m) ^ K) ^ 2 := by
-    have h1 : P.pr (fun z => ¬ Good₁ θ (baseGraph z.1.1) z.1.2) ≤ badBound θ n m p := by
-      rw [hP, sampleLaw, Law.pr_independent_fst
-        (A := fun c : Color n m => ¬ Good₁ θ (baseGraph c.1) c.2)]
-      exact pr_not_good₁ θ n m hp hφ ht₂
-    have h2 : P.pr (fun z => ¬ Good₁ θ (baseGraph z.2.1) z.2.2) ≤ badBound θ n m p := by
-      rw [hP, sampleLaw, Law.pr_independent_snd
-        (A := fun c : Color n m => ¬ Good₁ θ (baseGraph c.1) c.2)]
-      exact pr_not_good₁ θ n m hp hφ ht₂
-    have h3 := pr_not_projOK (n := n) θ K hp hs
+    set Q := colorLaw n m p hp
+    let E : Color n m → Prop := fun c => ¬ Good₁ θ (baseGraph c.1) c.2
+    have hE : Q.pr E ≤ badBound θ n m p := pr_not_good₁ θ n m hp hφ ht₂
     have hsplit : ∀ z : Sample n m, ¬ Good θ K z →
         ((¬ Good₁ θ (baseGraph z.1.1) z.1.2 ∨ ¬ Good₁ θ (baseGraph z.2.1) z.2.2) ∨
           ¬ ProjOK θ K z.1.2 z.2.2) := by
       intro z h
       unfold Good at h
       tauto
-    refine (P.pr_mono hsplit).trans ?_
-    refine (P.pr_or_le _ _).trans ?_
-    have h4 := P.pr_or_le (fun z => ¬ Good₁ θ (baseGraph z.1.1) z.1.2)
-      (fun z => ¬ Good₁ θ (baseGraph z.2.1) z.2.2)
-    linarith
+    refine (P.pr_mono hsplit).trans ((P.pr_or_le _ _).trans
+      (add_le_add ?_ (pr_not_projOK θ K hp hs)))
+    rw [two_mul]
+    exact (P.pr_or_le _ _).trans (add_le_add ((Q.pr_independent_fst Q E).trans_le hE)
+      ((Q.pr_independent_snd Q E).trans_le hE))
   have hsets : P.pr (fun z => ∃ J ∈ (univ : Finset (Fin n)).powersetCard θ.s,
       (Set.InjOn z.1.2 (J : Set (Fin n)) ∧ (realization z).IsIndepSet (J : Set (Fin n)) ∧
           Good θ K z) ∨
@@ -2728,14 +2568,8 @@ theorem exists_graph_of_bound (θ : Thr) (hv : θ.Valid m) [NeZero m] {p : ℝ}
       have h2 := pr_blue_event θ hv hp hp1 K J hJc
       linarith
     · simp
-  have hbad : P.pr (fun z => ¬ Good θ K z ∨
-      ∃ J ∈ (univ : Finset (Fin n)).powersetCard θ.s,
-        (Set.InjOn z.1.2 (J : Set (Fin n)) ∧ (realization z).IsIndepSet (J : Set (Fin n)) ∧
-            Good θ K z) ∨
-          (Set.InjOn z.2.2 (J : Set (Fin n)) ∧ (realization z).IsIndepSet (J : Set (Fin n)) ∧
-            Good θ K z)) < 1 :=
-    lt_of_le_of_lt ((P.pr_or_le _ _).trans (add_le_add hgood hsets)) hsum
-  obtain ⟨z, hz⟩ := P.exists_not_of_pr_lt_one hbad
+  obtain ⟨z, hz⟩ := P.exists_not_of_pr_lt_one
+    (((P.pr_or_le _ _).trans (add_le_add hgood hsets)).trans_lt hsum)
   have hG : Good θ K z := by
     by_contra hc
     exact hz (Or.inl hc)
