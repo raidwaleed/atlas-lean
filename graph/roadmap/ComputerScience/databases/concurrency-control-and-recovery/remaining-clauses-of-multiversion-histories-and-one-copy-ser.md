@@ -5,9 +5,13 @@ whose version it returns (or the initial version), with the following definition
 
 ## Expansion
 
-1. **Snapshot-isolation timestamps.** Specify transaction start and commit times in the snapshot-isolation model, separately from the commit and abort events of a general multiversion history.
-2. **Comparison with the monoversion image.** Distinguish one-copy serializability from view serializability of the monoversion image. Erasing version labels can change the producing write associated with a read of an older version, and view equivalence also compares final writes.
-3. **Single-version embedding.** Define the embedding that assigns each read to the latest preceding write of its item, using the initial version if there is no such write. Show that view serializability implies one-copy serializability of the embedding, but not conversely: with the initial version of $x$ understood, $r_1[x]\,w_2[x]\,w_1[x]\,c_1\,c_2$ has a one-copy serializable embedding witnessed by $T_1$ before $T_2$, but is not view serializable. Show that the two criteria coincide on embedded histories if the serial witness must also preserve the last writer of each written item.
+The three clauses of this node have pages:
+
+1. **Snapshot-isolation timestamps.** [Snapshot isolation with first-committer-wins](snapshot-isolation-model.md) specifies start and commit timestamps in the snapshot-isolation model, separately from the commit and abort events of a general multiversion history.
+2. **Comparison with the monoversion image.** [One-copy serializability and view serializability of the monoversion image are incomparable](view-and-multiversion-serializability/one-copy-serializability-and-the-monoversion-image.md), with an example in each direction.
+3. **Single-version embedding.** [Single-version embedding of a schedule](view-and-multiversion-serializability/single-version-embedding-of-a-schedule.md) defines the embedding, and [View serializability and one-copy serializability of the single-version embedding](view-and-multiversion-serializability/view-serializability-and-one-copy-serializability-of-the-embedding.md) compares the two criteria, including the example $r_1[x]\,w_2[x]\,w_1[x]$ and the agreement when the serial witness starts with the initializing transaction and preserves the last writer of each item.
+
+It remains to compare the pages of clauses 2 and 3 with Section 5.2 of the book of Bernstein, Hadzilacos and Goodman.
 
 ## Depends on
 
@@ -18,6 +22,9 @@ whose version it returns (or the initial version), with the following definition
 ## Proof depends on
 
 - [Serial single-version witnesses for one-copy serializability](one-copy-serializability-single-version.md)
+- [One-copy serializability and view serializability of the monoversion image are incomparable](view-and-multiversion-serializability/one-copy-serializability-and-the-monoversion-image.md)
+- [Single-version embedding of a schedule](view-and-multiversion-serializability/single-version-embedding-of-a-schedule.md)
+- [View serializability and one-copy serializability of the single-version embedding](view-and-multiversion-serializability/view-serializability-and-one-copy-serializability-of-the-embedding.md)
 
 ## Sources
 
