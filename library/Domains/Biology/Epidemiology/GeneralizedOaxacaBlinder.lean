@@ -80,6 +80,11 @@ variable {N k : ℕ} {y : Fin 2 → Fin N → ℝ} {x : Fin N → Fin k → ℝ}
 private lemma ate_eq (f g : Fin N → ℝ) : ate f g = popMean g - popMean f := by
   simp [ate, popMean, sum_sub_distrib, sub_div]
 
+/-- Subtracting the average treatment effect centers each arm's sample mean. -/
+private lemma diffInMeans_sub_ate (f g : Fin N → ℝ) (S : Finset (Fin N)) :
+    diffInMeans f g S - ate f g = (sampleMean g S - popMean g) - (sampleMean f Sᶜ - popMean f) := by
+  rw [diffInMeans, ate_eq, sub_sub_sub_comm]
+
 -- Calibration lets us replace the observed entries in an imputed arm total.
 private lemma standardized (hc : predictionUnbiased y x μ S) :
     generalizedOaxacaBlinder y x μ S = ate (fun i => μ 0 (x i)) (fun i => μ 1 (x i)) := by
@@ -176,6 +181,14 @@ private lemma vanishes_of_two {N m : ℕ → ℕ} {A B C : (n : ℕ) → Finset 
   have := hc n S (mem_powersetCard_univ.mp hS)
   split_ifs <;> linarith
 
+/-- The finite-population variance is nonnegative, even for an empty population. -/
+private lemma popVar_nonneg (f : Fin N → ℝ) : 0 ≤ popVar f := by
+  by_cases h : N = 0
+  · subst N; simp [popVar]
+  rw [popVar, Fintype.card_fin]
+  exact div_nonneg (sum_nonneg fun _ _ => sq_nonneg _)
+    (sub_nonneg.mpr (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr h))
+
 private lemma popVar_le_twice {N : ℕ} (hN : 2 ≤ N) (f : Fin N → ℝ) :
     popVar f ≤ 2 * popMean (fun i => (f i) ^ 2) := by
   have hNr : (2 : ℝ) ≤ N := by exact_mod_cast hN
@@ -224,10 +237,7 @@ private lemma centered_diff_vanishes {N m : ℕ → ℕ} (r : (n : ℕ) → Fin 
       apply div_le_div_of_nonneg_right _ (sq_nonneg _)
       simp only [D, randExp_sq_diffInMeans_sub_ate (r n 0) (r n 1) hm0 (by simpa using hmN),
         Fintype.card_fin]
-      have hv : 0 ≤ popVar (fun i => r n 1 i - r n 0 i) := by
-        simp only [popVar, Fintype.card_fin]
-        exact div_nonneg (sum_nonneg fun _ _ => sq_nonneg _)
-          (sub_nonneg.mpr (by exact_mod_cast (show 1 ≤ N n by omega)))
+      have hv := popVar_nonneg (fun i => r n 1 i - r n 0 i)
       have h1 := div_le_div_of_nonneg_right (popVar_le_twice hN (r n 1))
         (Nat.cast_nonneg (m n) : (0 : ℝ) ≤ m n)
       have h0 := div_le_div_of_nonneg_right (popVar_le_twice hN (r n 0)) (sub_nonneg.mpr hmR.le)
@@ -258,15 +268,11 @@ private lemma expansion_consistency (N m : ℕ → ℕ) (k : ℕ)
       ((∀ z, Tendsto (fun n => popMean (fun i => r n z i ^ 2) / N n) atTop (𝓝 0)) →
         vanishes N m e) := by
   intro r e l
-  have hl (n S) : l n S = (sampleMean (r n 1) S - popMean (r n 1)) -
-      (sampleMean (r n 0) Sᶜ - popMean (r n 0)) := by
-    dsimp only [l]
-    rw [diffInMeans, ate_eq]
-    ring
   have hexp : vanishes N m (fun n S => Real.sqrt (N n) * (e n S - l n S)) := by
     apply vanishes_of_two (he 1) (he 0)
     intro n S hS
-    rw [hl, show e n S = _ from rfl, expansion_eq hS (hm n).1 (hm n).2 (hc n S hS) (d n)]
+    dsimp only [l, e]
+    rw [diffInMeans_sub_ate, expansion_eq hS (hm n).1 (hm n).2 (hc n S hS) (d n)]
     exact abs_sub _ _
   refine ⟨hexp, fun hr => ?_⟩
   have h₀ : vanishes N m (fun n S => e n S - l n S) := by
@@ -280,21 +286,6 @@ private lemma expansion_consistency (N m : ℕ → ℕ) (k : ℕ)
   change |e n S| ≤ |e n S - l n S| + |l n S|
   simpa using abs_add_le (e n S - l n S) (l n S)
 
-private lemma map_to {N : ℕ} (A B : Finset (Fin N)) (h : A.card = B.card) :
-    ∃ e : Equiv.Perm (Fin N), A.map e.toEmbedding = B := by
-  classical
-  let u : A ≃ B := Fintype.equivOfCardEq (by simpa using h)
-  let v : ((A : Set (Fin N))ᶜ : Set (Fin N)) ≃ ((B : Set (Fin N))ᶜ : Set (Fin N)) :=
-    Fintype.equivOfCardEq (by simp [← coe_compl, h])
-  let e := (Equiv.Set.sumCompl (A : Set (Fin N))).symm.trans
-    ((u.sumCongr v).trans (Equiv.Set.sumCompl (B : Set (Fin N))))
-  refine ⟨e, eq_of_subset_of_card_le (fun b hb => ?_) (by simpa using h.ge)⟩
-  obtain ⟨a, ha, rfl⟩ := mem_map.mp hb
-  change e a ∈ B
-  dsimp only [e, Equiv.trans_apply]
-  rw [Equiv.Set.sumCompl_symm_apply_of_mem (show a ∈ (A : Set (Fin N)) from ha)]
-  exact (u ⟨a, ha⟩).property
-
 -- A uniform permutation sends a fixed subset uniformly over the subsets of the same size.
 private lemma perm_mean {N : ℕ} {K : Type*} [AddCommMonoid K] [Module ℚ≥0 K]
     (A : Finset (Fin N)) (f : Finset (Fin N) → K) :
@@ -304,7 +295,7 @@ private lemma perm_mean {N : ℕ} {K : Type*} [AddCommMonoid K] [Module ℚ≥0 
   have hu : U.Nonempty := ⟨A, mem_powersetCard_univ.mpr rfl⟩
   have h (T) (hT : T ∈ U) : (𝔼 e : Equiv.Perm (Fin N), f (A.map e.toEmbedding)) =
       𝔼 e : Equiv.Perm (Fin N), f (T.map e.toEmbedding) := by
-    obtain ⟨v, rfl⟩ := map_to T A (mem_powersetCard_univ.mp hT)
+    obtain ⟨v, rfl⟩ := Equiv.Perm.exists_map_finset_eq T A (mem_powersetCard_univ.mp hT)
     apply Fintype.expect_equiv (Equiv.mulRight v)
     intro e
     rw [Finset.map_map]
@@ -328,12 +319,7 @@ private lemma perm_sq_total {N : ℕ} (a : Fin N → ℝ) (ha : ∑ i, a i = 0) 
   have hN := A.card_le_univ
   have h := MathlibExt.Probability.Sampling.randExp_sq_sampleMean_sub_popMean a hk hN
   have hm : popMean a = 0 := by simp [popMean, ha]
-  have hv : 0 ≤ popVar a := by
-    rw [popVar, hm]
-    by_cases h : N = 0
-    · subst N; simp
-    · exact div_nonneg (sum_nonneg fun _ _ => sq_nonneg _) (sub_nonneg.mpr (by simpa using
-        (show 1 ≤ N from Nat.one_le_iff_ne_zero.mpr h)))
+  have hv := popVar_nonneg a
   let U := (univ : Finset (Fin N)).powersetCard A.card
   calc _ = 𝔼 S ∈ U, (∑ i ∈ S, a i) ^ 2 := by
           simpa only [sum_map, Function.Embedding.coeFn_mk, Equiv.coe_toEmbedding] using
@@ -360,11 +346,6 @@ private lemma wave_sub_le (a b : ℝ) : ‖wave a - wave b‖ ≤ |a - b| := by
   rw [h, ← mul_sub_one, norm_mul, show ‖wave b‖ = 1 from Complex.norm_exp_I_mul_ofReal b, one_mul]
   exact Real.norm_exp_I_mul_ofReal_sub_one_le
 
-private lemma norm_mean_le {ι : Type*} [Fintype ι] (f : ι → ℂ) :
-    ‖𝔼 i, f i‖ ≤ 𝔼 i, ‖f i‖ := by
-  simp only [Fintype.expect_eq_sum_div_card, norm_div, Complex.norm_natCast]
-  exact div_le_div_of_nonneg_right (norm_sum_le ..) (by positivity)
-
 private noncomputable def sampleCF {N : ℕ} (a : Fin N → ℝ) (k : ℕ) : ℂ :=
   𝔼 S ∈ (univ : Finset (Fin N)).powersetCard k, wave (∑ i ∈ S, a i)
 
@@ -381,7 +362,7 @@ private lemma sampleCF_nested {N : ℕ} (a : Fin N → ℝ) (ha : ∑ i, a i = 0
   let total := fun (e : Equiv.Perm (Fin N)) => ∑ i ∈ B \ A, a (e i)
   have h : ‖𝔼 e : Equiv.Perm (Fin N), (wave (∑ i ∈ B, a (e i)) - wave (∑ i ∈ A, a (e i)))‖ ≤
       𝔼 e, |total e| := by
-    apply (norm_mean_le _).trans
+    apply (RCLike.norm_expect_le (K := ℂ)).trans
     apply expect_le_expect _
     intro e _
     apply (wave_sub_le _ _).trans_eq
@@ -618,20 +599,11 @@ private lemma sampleCF_limit {N m : ℕ → ℕ} (a : (n : ℕ) → Fin (N n) �
     intro n
     apply Real.le_sqrt_of_sq_le
     rw [norm_sub_rev]
-    have hNr : (2 : ℝ) ≤ N n := by exact_mod_cast hN n
-    have hvn : popVar (a n) = (∑ i, a n i ^ 2) / ((N n : ℝ) - 1) := by
-      simp [popVar, popMean, hcenter]
-    have hv0 : 0 ≤ popVar (a n) := by
-      rw [hvn]
-      exact div_nonneg (sum_nonneg fun _ _ => sq_nonneg _) (by linarith)
-    apply (bin_mix_approximates _ (hcenter n) (hsize n) (p n) (hp n) hv0).trans
+    apply (bin_mix_approximates _ (hcenter n) (hsize n) (p n) (hp n) (popVar_nonneg _)).trans
+    apply (mul_le_mul_of_nonneg_left (popVar_le_twice (hN n) (a n)) (Real.sqrt_nonneg _)).trans_eq
     dsimp only [Function.comp_apply]
-    rw [hvn, ← mul_div_assoc, div_le_div_iff₀ (by linarith) (Real.sqrt_pos.mpr (by linarith))]
-    let A := ∑ i, a n i ^ 2
-    have hA : 0 ≤ A := sum_nonneg fun _ _ => sq_nonneg _
-    change Real.sqrt (N n) * A * Real.sqrt (N n) ≤ 2 * A * ((N n : ℝ) - 1)
-    rw [mul_right_comm, ← sq, Real.sq_sqrt (Nat.cast_nonneg _)]
-    nlinarith only [mul_nonneg (sub_nonneg.mpr hNr) hA]
+    rw [popMean, Fintype.card_fin, ← mul_div_assoc, mul_div_left_comm, Real.sqrt_div_self,
+      ← div_eq_mul_inv]
   simpa only [sub_add_cancel, sub_add_sub_cancel, zero_add] using (hd.add hb).add hz
 
 attribute [local instance] assignmentSpace
@@ -747,9 +719,8 @@ private lemma design_char_congr {N m : ℕ → ℕ} {X Y : (n : ℕ) → Finset 
   have hb : (𝔼 S ∈ U, bad S) < ε / 4 := by
     simpa [U, Finset.expect_eq_sum_div_card, randExp, bad] using hn
   simp only [dist_zero_right, design_char, ← expect_sub_distrib]
-  calc _ ≤ 𝔼 S ∈ U, ‖wave (t * X n S) - wave (t * Y n S)‖ := by
-          simp only [Finset.expect_eq_sum_div_card, norm_div, Complex.norm_natCast]
-          exact div_le_div_of_nonneg_right (norm_sum_le ..) (Nat.cast_nonneg _)
+  calc _ ≤ 𝔼 S ∈ U, ‖wave (t * X n S) - wave (t * Y n S)‖ :=
+          RCLike.norm_expect_le (K := ℂ)
        _ ≤ 𝔼 S ∈ U, (ε / 2 + 2 * bad S) := by
           apply expect_le_expect _
           intro S _
@@ -960,14 +931,11 @@ public theorem generalized_oaxaca_blinder
     residual estimationError linearTerm v
   have hN (n) : 2 ≤ N n := by have := hSize n; omega
   have hpos (n) : 0 < N n := (hSize n).1.trans (hSize n).2
-  have hl (n S) : linearTerm n S = diffInMeans (residual n 0) (residual n 1) S -
-      ate (residual n 0) (residual n 1) := by
-    dsimp only [linearTerm, diffInMeans]; rw [ate_eq]; ring
   have hE := expansion_consistency N n₁ k x y μhat μdot p hSize (fun z => (hAllocation z).1)
     hAllocationLimit hCalibration hErrorProcess
   have hR : vanishes N n₁
       (fun n S => Real.sqrt (N n) * (estimationError n S - linearTerm n S)) := by
-    simpa only [hl] using hE.1
+    simpa only [linearTerm, diffInMeans_sub_ate] using hE.1
   refine ⟨hR, hE.2, ?_⟩
   intro M cov hMeans hCovariances hFourthMoments V₀ V₁ C₀₁ sigmaSq
   have : ∀ n, IsProbabilityMeasure (assignmentLaw (N n) (n₁ n)) :=
