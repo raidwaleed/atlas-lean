@@ -12,7 +12,8 @@ Modified by Meta Platforms, Inc. and affiliates: generalized the carrier univers
 module
 
 public import Mathlib.Data.List.Basic
-import Lean.Elab.Tactic.Omega
+import Mathlib.Data.List.Pairwise
+import Mathlib.Order.Fin.Basic
 
 /-! # Positions in a list ordered by a map
 
@@ -33,19 +34,8 @@ namespace List.Pairwise
 theorem idxOf_lt_iff {α : Type*} [BEq α] [LawfulBEq α] {f : α → ℕ} {l : List α}
     (hl : l.Pairwise fun x y => f x < f y) {x y : α} (hx : x ∈ l) (hy : y ∈ l) :
     l.idxOf x < l.idxOf y ↔ f x < f y := by
-  have key : ∀ {x y : α}, x ∈ l → y ∈ l → l.idxOf x < l.idxOf y → f x < f y := by
-    intro x y hx hy h
-    have hx' := List.idxOf_lt_length_of_mem hx
-    have hy' := List.idxOf_lt_length_of_mem hy
-    have h2 := List.pairwise_iff_getElem.1 hl _ _ hx' hy' h
-    rwa [List.getElem_idxOf hx', List.getElem_idxOf hy'] at h2
-  refine ⟨key hx hy, fun h => ?_⟩
-  by_contra hn
-  rcases Nat.lt_or_eq_of_le (Nat.le_of_not_lt hn) with h' | h'
-  · have := key hy hx h'
-    omega
-  · have e : y = x := (List.idxOf_inj hy).1 h'
-    subst e
-    omega
+  have h : StrictMono (f ∘ l.get) := fun _ _ hij => hl.rel_get_of_lt hij
+  simpa only [Function.comp_apply, idxOf_get, Fin.mk_lt_mk] using
+    (h.lt_iff_lt (a := ⟨_, idxOf_lt_length_of_mem hx⟩) (b := ⟨_, idxOf_lt_length_of_mem hy⟩)).symm
 
 end List.Pairwise

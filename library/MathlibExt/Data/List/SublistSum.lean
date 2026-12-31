@@ -54,39 +54,17 @@ theorem exists_sublist_map_sum_eq_iff {ι M : Type*} [AddCommMonoid M] (L : List
     exact ⟨l'.toFinset, fun j hj => hl'.subset (mem_toFinset.1 hj), sum_toFinset f (hL.sublist hl')⟩
   · rintro ⟨S, hS, rfl⟩
     refine ⟨(L.filter (· ∈ S)).map f, filter_sublist.map f, ?_⟩
-    have hto : (L.filter (· ∈ S)).toFinset = S := by
-      ext j
-      simp only [mem_toFinset, mem_filter, decide_eq_true_eq]
-      exact ⟨fun h => h.2, fun h => ⟨hS j h, h⟩⟩
-    rw [← sum_toFinset f (hL.filter _), hto]
+    have hsub : S ⊆ L.toFinset := fun j hj => mem_toFinset.mpr (hS j hj)
+    rw [← sum_toFinset f (hL.filter _)]
+    simp only [toFinset_filter, decide_eq_true_eq, filter_mem_eq_inter, inter_eq_right.mpr hsub]
 
 /-- **The entries at the other positions.** Listing, in order, the entries of `l` at all positions
 other than `i` gives `l.eraseIdx i`. -/
 theorem map_get_filter_ne_finRange {α : Type*} (l : List α) (i : Fin l.length) :
     ((finRange l.length).filter (· ≠ i)).map l.get = l.eraseIdx i := by
-  induction l with
-  | nil => exact i.elim0
-  | cons a l ih =>
-    have hmap : ((a :: l).get ∘ Fin.succ) = l.get := by
-      funext k
-      simp
-    have hget : (finRange l.length).map l.get = l := by
-      rw [← ofFn_eq_map, ofFn_get]
-    refine Fin.cases ?_ (fun i' => ?_) i
-    · change ((finRange (l.length + 1)).filter (· ≠ 0)).map (a :: l).get = _
-      rw [finRange_succ, filter_cons_of_neg (by simp), filter_eq_self.2 (by simp), map_map, hmap,
-        hget]
-      rfl
-    · change ((finRange (l.length + 1)).filter (· ≠ i'.succ)).map (a :: l).get = _
-      rw [finRange_succ, filter_cons_of_pos (by simp [(Fin.succ_ne_zero i').symm]), filter_map,
-        map_cons, map_map]
-      have hp : ((fun j => decide (j ≠ i'.succ)) ∘ Fin.succ) = fun j => decide (j ≠ i') := by
-        funext j
-        simp
-      rw [hp, hmap]
-      have := ih i'
-      simp only [get_eq_getElem, Fin.val_zero, getElem_cons_zero, Fin.val_succ,
-        eraseIdx_cons_succ, this]
+  simp only [← bne_iff_ne, Bool.decide_coe]
+  rw [← (nodup_finRange _).erase_eq_filter, ← eraseIdx_idxOf_eq_erase, idxOf_finRange,
+    ← eraseIdx_map, map_get_finRange]
 
 /-- **Sublist sums after erasing a position.** A value `z` is the sum of a sublist of
 `l.eraseIdx i` if and only if `z = ∑ j ∈ S, l[j]` for some set `S` of positions of `l` with

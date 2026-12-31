@@ -39,16 +39,10 @@ theorem eraseIdx_ofFn {n : ℕ} (v : Fin (n + 1) → α) (i : Fin (n + 1)) :
   apply List.ext_getElem
   · rw [List.length_eraseIdx_of_lt (by simpa only [List.length_ofFn] using i.isLt)]
     simp only [List.length_ofFn, Nat.add_sub_cancel]
-  · intro j _ hj₂
-    rw [List.getElem_eraseIdx]
-    simp only [List.getElem_ofFn, Fin.removeNth_apply]
-    split_ifs with hj
-    · rw [Fin.succAbove_of_castSucc_lt i ⟨j, by simpa using hj₂⟩
-        (by change j < i.val; exact hj)]
-      rfl
-    · rw [Fin.succAbove_of_le_castSucc i ⟨j, by simpa using hj₂⟩
-        (by change i.val ≤ j; exact Nat.le_of_not_lt hj)]
-      rfl
+  · intro j _ _
+    simp only [List.getElem_eraseIdx, List.getElem_ofFn, Fin.removeNth_apply, Fin.succAbove,
+      Fin.lt_def, Fin.val_castSucc]
+    split_ifs <;> rfl
 
 /-- For `v : Fin (n + 2) → α` and `i,j : Fin (n + 1)` with `i ≤ j`, delete
 original position `j.val + 1` and then position `i.val`. The resulting list
