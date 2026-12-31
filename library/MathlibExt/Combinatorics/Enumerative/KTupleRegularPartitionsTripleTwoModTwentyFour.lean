@@ -103,63 +103,30 @@ private theorem normPairMap_norm (n : ℕ) (x y : ℤ)
     have hv2 := congrArg (fun z : ℤ => z ^ 2) hv
     nlinarith only [hu2, hv2, he]
 
+private theorem normPairMap_abs (x y u v : ℤ) (hu : |u| % 3 ≠ 0)
+    (hx : u + 8 * v = 3 * x) (hy : u - v = 3 * y) :
+    normPairMap (|u|, |v|) = (|x|, |y|) := by
+  unfold normPairMap
+  split_ifs with h <;> apply Prod.ext <;> apply abs_eq_abs.mpr <;>
+    simp only [abs_eq_max_neg] at hu h ⊢ <;> omega
+
 private theorem normPairMap_involutive (n : ℕ) (x y : ℤ) (hx : 0 < x) (hy : 0 < y)
     (he : x ^ 2 + 8 * y ^ 2 = 8 * (n : ℤ) + 1) (hn : n % 9 = 4 ∨ n % 9 = 7) :
     normPairMap (normPairMap (x,y)) = (x,y) := by
-  have hr := norm_residues n x y he hn
-  have hnew := normPairMap_norm n x y he hn
-  have hnres := norm_residues n _ _ hnew hn
-  by_cases h : (x - y) % 3 = 0
+  have hr := (norm_residues n x y he hn).2.2.1
+  have hu := (norm_residues n _ _ (normPairMap_norm n x y he hn) hn).1
+  unfold normPairMap at hu
+  conv_lhs => arg 1; unfold normPairMap
+  split_ifs at hu ⊢ with h
   · let u := (x + 8 * y) / 3
     let v := (x - y) / 3
-    have hu : 3 * u = x + 8 * y := by dsimp [u]; omega
-    have hv : 3 * v = x - y := by dsimp [v]; omega
-    have hup : 0 ≤ u := by omega
-    have huv : (u - v) % 3 = 0 := by omega
-    have hm : normPairMap (x,y) = (|u|, |v|) := by simp [normPairMap, h, u, v]
-    rw [hm, normPairMap]
-    change (if (|u| - |v|) % 3 = 0 then _ else _) = _
-    rw [abs_of_nonneg hup]
-    by_cases hvp : 0 ≤ v
-    · rw [abs_of_nonneg hvp, ite_eq_left huv]
-      have he1 : (u + 8 * v) / 3 = x := by omega
-      have he2 : (u - v) / 3 = y := by omega
-      simp [he1, he2, abs_of_pos hx, abs_of_pos hy]
-    · have huv' : (u + v) % 3 ≠ 0 := by
-        have hnres' : |u| % 3 ≠ 0 := by simpa only [hm] using hnres.1
-        rw [abs_of_nonneg hup] at hnres'
-        omega
-      rw [abs_of_neg (by omega : v < 0), sub_neg_eq_add, ite_eq_right huv']
-      have he1 : (u - 8 * -v) / 3 = x := by omega
-      have he2 : (-u - -v) / 3 = -y := by omega
-      simp only [mul_neg, sub_neg_eq_add] at he1 he2
-      simp [he1, he2, abs_of_pos hx, abs_of_pos hy]
-  · have h' : (x + y) % 3 = 0 := hr.2.2.1.resolve_left h
+    rw [normPairMap_abs x y u v hu (by omega) (by omega), abs_of_pos hx, abs_of_pos hy]
+  · have h' := hr.resolve_left h
     let u := (x - 8 * y) / 3
     let v := (-x - y) / 3
-    have hu : 3 * u = x - 8 * y := by dsimp [u]; omega
-    have hv : 3 * v = -x - y := by dsimp [v]; omega
-    have hvn : v < 0 := by omega
-    have huv : (u + v) % 3 = 0 := by omega
-    have hm : normPairMap (x,y) = (|u|, |v|) := by simp [normPairMap, h, u, v]
-    rw [hm, normPairMap]
-    change (if (|u| - |v|) % 3 = 0 then _ else _) = _
-    rw [abs_of_neg hvn, sub_neg_eq_add]
-    by_cases hup : 0 ≤ u
-    · rw [abs_of_nonneg hup, ite_eq_left huv]
-      have he1 : (u + 8 * -v) / 3 = x := by omega
-      have he2 : (u - -v) / 3 = -y := by omega
-      simp only [mul_neg, sub_neg_eq_add] at he1 he2
-      simp [he1, he2, abs_of_pos hx, abs_of_pos hy]
-    · have huv' : (-u + v) % 3 ≠ 0 := by
-        have hnres' : |u| % 3 ≠ 0 := by simpa only [hm] using hnres.1
-        rw [abs_of_neg (by omega : u < 0)] at hnres'
-        omega
-      rw [abs_of_neg (by omega : u < 0), ite_eq_right huv']
-      have he1 : (-u - 8 * -v) / 3 = -x := by omega
-      have he2 : (- -u - -v) / 3 = -y := by omega
-      simp only [mul_neg, sub_neg_eq_add, neg_neg] at he1 he2
-      simp [he1, he2, abs_of_pos hx, abs_of_pos hy]
+    -- Negating v gives the same inverse equations with -y in place of y.
+    rw [← abs_neg v, normPairMap_abs x (-y) u (-v) hu (by omega) (by omega),
+      abs_neg, abs_of_pos hx, abs_of_pos hy]
 
 private def normPairs (n : ℕ) : Finset (ℤ × ℤ) :=
   ((Finset.Icc 1 (8 * (n : ℤ) + 1)) ×ˢ (Finset.Icc 1 (8 * (n : ℤ) + 1))).filter
@@ -189,19 +156,8 @@ private theorem normPairMap_parity (n : ℕ) (x y : ℤ)
     (he : x ^ 2 + 8 * y ^ 2 = 8 * (n : ℤ) + 1) (hn : n % 9 = 4 ∨ n % 9 = 7) :
     ((normPairMap (x,y)).2 + y) % 2 = 1 := by
   obtain ⟨_, _, hr, hx2⟩ := norm_residues n x y he hn
-  unfold normPairMap
-  split_ifs with h
-  · have hv : 3 * ((x - y) / 3) = x - y := by omega
-    change (|(x - y) / 3| + y) % 2 = 1
-    by_cases hp : 0 ≤ (x - y) / 3
-    · rw [abs_of_nonneg hp]; omega
-    · rw [abs_of_neg (by omega : (x - y) / 3 < 0)]; omega
-  · have h' : (x + y) % 3 = 0 := hr.resolve_left h
-    have hv : 3 * ((-x - y) / 3) = -x - y := by omega
-    change (|(-x - y) / 3| + y) % 2 = 1
-    by_cases hp : 0 ≤ (-x - y) / 3
-    · rw [abs_of_nonneg hp]; omega
-    · rw [abs_of_neg (by omega : (-x - y) / 3 < 0)]; omega
+  simp only [normPairMap, abs_eq_max_neg]
+  split <;> dsimp <;> omega
 
 private theorem normPairs_sum (n : ℕ) (hn : n % 9 = 4 ∨ n % 9 = 7) :
     ∑ a ∈ normPairs n, (-1 : ZMod 4) ^ a.2.toNat = 0 := by
@@ -483,16 +439,7 @@ private theorem index_residue (t n N : ℕ) (hcoprime : Nat.gcd t 6 = 1)
     have hr : t % 3 = 1 ∨ t % 3 = 2 := by omega
     rw [Nat.pow_mod]
     rcases hr with h | h <;> simp [h]
-  have htSq : 1 ≤ t ^ 2 := by omega
-  rcases hN with rfl | rfl
-  · have hd : 8 ∣ 33 * t ^ 2 - 1 := by omega
-    have hq := Nat.mul_div_cancel' hd
-    left
-    omega
-  · have hd : 8 ∣ 57 * t ^ 2 - 1 := by omega
-    have hq := Nat.mul_div_cancel' hd
-    right
-    omega
+  rcases hN with rfl | rfl <;> omega
 
 /--
 **Congruences modulo 24 for triples of 2-regular partitions.** Let $T_2(n)$ be the number of
