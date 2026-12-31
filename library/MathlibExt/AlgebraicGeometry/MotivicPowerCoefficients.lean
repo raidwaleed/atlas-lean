@@ -160,11 +160,12 @@ structure CompletedBSDecomposition (X : PointedSpaces (k := k)) (p q : ℤ) wher
     HasSum (seriesTerm N B I Q F J V T₀ K₀ F₀ D S M₁ hF Eprime point t delta c X p q
       (expand u)) u
 
-variable [Fact ell.Prime]
+variable [NeZero ell]
 
-/-- The prime weight is ell-1 as an integer, without an unsigned subtraction error. -/
+/-- For nonzero ell, the prime weight is ell-1 as an integer, without an unsigned subtraction
+error. Voevodsky's prime ℓ is the special case; at ell = 0 the identity fails. -/
 theorem ell_eq_weight_add_one : (ell : ℤ) = primeWeight ell + 1 := by
-  have h := (Fact.out : ell.Prime).one_lt
+  have h := Nat.pos_of_ne_zero (NeZero.ne ell)
   dsimp [primeWeight]
   omega
 

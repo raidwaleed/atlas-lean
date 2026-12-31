@@ -88,7 +88,8 @@ def sequenceComparison (ell : ℕ) : integralSequence ell ⟶ modSequence ell wh
 attribute [local instance] HasDerivedCategory.standard
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The mod-ℓ Bockstein is the reduction of the integral Bockstein: for a prime ℓ, the given
+/-- The mod-ℓ Bockstein is the reduction of the integral Bockstein: for every natural number ℓ
+(the prime case of Voevodsky §§6, 8 is a special case), the given
 coefficient complex system `B` (over a field $k$, with Nisnevich sheafification and the
 correspondence laws and additivity), the reduced free Nisnevich system `F`, a pointed space $X$,
 integers $p, q$, and cone data `I` and `M` in weight $q$ for the sequences
@@ -108,7 +109,7 @@ theorem bockstein_eq_reduced_integral {k : Type} [Field k]
     (C := C) (A := A) (R := R)} {N : NisTensorSystem k}
   (B : CoefficientComplexSystem (D := D) (G := G) (P := P) (E := E)
     (C := C) (A := A) (R := R) (S := S) T N)
-    (ell : ℕ) [Fact ell.Prime]
+    (ell : ℕ)
     (F : ReducedFreeNisSystem k) (X : PointedSpaces (k := k)) (p q : ℤ)
     (I : CoefficientConeSource B (integralSequence ell) q)
     (M : CoefficientConeSource B (modSequence ell) q)
