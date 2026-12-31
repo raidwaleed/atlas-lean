@@ -175,11 +175,8 @@ theorem IsAgnosticPACLearnerFor.mono_ε {H Z : Type*} [MeasurableSpace Z]
   obtain ⟨A, hA⟩ := h
   refine ⟨A, fun D inst hD => ?_⟩
   obtain ⟨hintC, hnnC, hintA, hnnA, hmeas⟩ := @hA D inst hD
-  refine ⟨hintC, hnnC, hintA, hnnA, le_trans (measure_mono ?_) hmeas⟩
-  intro S hS
-  have hε' : (ε₁.val : ℝ) ≤ (ε₂.val : ℝ) := by exact_mod_cast hε
-  have hS' : approximationError L D C + (ε₂.val : ℝ) < risk L D (A S) := hS
-  exact lt_of_le_of_lt (add_le_add_right hε' _) hS'
+  exact ⟨hintC, hnnC, hintA, hnnA, (measure_mono fun S hS =>
+    (add_le_add_right (NNReal.coe_le_coe.2 hε) _).trans_lt hS).trans hmeas⟩
 
 /-- The general-loss PAC learner predicate is antitone in the distribution
 family: a learner for a larger family is also a learner for any
@@ -220,56 +217,25 @@ theorem IsPACLearnerFor.toIsAgnosticPACLearnerFor_zeroOneLoss
     IsAgnosticPACLearnerFor zeroOneLoss m ε δ C 𝒟 := by
   obtain ⟨A, hA⟩ := h
   refine ⟨A, fun D inst hD => ?_⟩
-  have hzo : ∀ h : X → Y,
-      zeroOneLoss h = {p : X × Y | h p.1 ≠ p.2}.indicator (fun _ => 1) :=
-    fun h => rfl
-  have hInt : ∀ h : X → Y, Integrable (zeroOneLoss h) D := by
-    intro h
-    rw [hzo h, integrable_indicator_iff (hmeas h)]
-    exact (integrable_const 1).integrableOn
-  have hnn : ∀ h : X → Y, ∀ᵐ z ∂D, 0 ≤ zeroOneLoss h z := by
-    intro h
-    rw [hzo h]
-    exact Filter.Eventually.of_forall fun z =>
-      Set.indicator_nonneg (fun _ _ => zero_le_one) z
-  have hrisk : ∀ h : X → Y, risk zeroOneLoss D h = (error D h).toReal :=
-    fun h => risk_zeroOneLoss_eq_toReal_error D h (hmeas h)
-  have herr1 : ∀ h : X → Y, error D h ≤ 1 := fun h => prob_le_one
-  have herrNe : ∀ h : X → Y, error D h ≠ ⊤ := fun h =>
-    ne_top_of_le_ne_top ENNReal.one_ne_top (herr1 h)
+  have hInt (h : X → Y) : Integrable (zeroOneLoss h) D :=
+    (integrable_const (1 : ℝ)).indicator (hmeas h)
+  have hnn (h : X → Y) : ∀ᵐ z ∂D, 0 ≤ zeroOneLoss h z :=
+    .of_forall fun z => Set.indicator_nonneg (fun _ _ => zero_le_one) z
+  have hrisk (h : X → Y) : risk zeroOneLoss D h = (error D h).toReal :=
+    risk_zeroOneLoss_eq_toReal_error D h (hmeas h)
+  have herr (h : X → Y) : error D h ≠ ⊤ := measure_ne_top D _
   obtain ⟨c₀, hc₀⟩ := hne
-  have hopt_le : optimalError D C ≤ error D c₀ := by
-    unfold optimalError
-    exact iInf₂_le c₀ hc₀
-  have hoptNe : optimalError D C ≠ ⊤ :=
-    ne_top_of_le_ne_top ENNReal.one_ne_top (le_trans hopt_le (herr1 c₀))
-  have himg : risk zeroOneLoss D '' C = ENNReal.toReal '' (error D '' C) := by
-    rw [Set.image_image]
-    exact Set.image_congr (fun c _ => hrisk c)
-  have hfin : ∀ r ∈ error D '' C, r ≠ ⊤ := by
-    rintro r ⟨c, _, rfl⟩
-    exact herrNe c
+  have hopt : optimalError D C ≠ ⊤ := ne_top_of_le_ne_top (herr c₀) (iInf₂_le c₀ hc₀)
   have happ : approximationError zeroOneLoss D C = (optimalError D C).toReal := by
-    simp only [approximationError, optimalError]
-    rw [himg, ← ENNReal.toReal_sInf _ hfin, sInf_image]
-  have hcoe : ((ε.val : ℝ≥0) : ℝ≥0∞).toReal = (ε.val : ℝ) :=
-    (congrArg ENNReal.toReal (ENNReal.coe_nnreal_eq _)).trans
-      (ENNReal.toReal_ofReal (NNReal.coe_nonneg _))
-  have hsum : (optimalError D C + (ε.val : ℝ≥0∞)).toReal
-      = (optimalError D C).toReal + (ε.val : ℝ) := by
-    rw [ENNReal.toReal_add hoptNe ENNReal.coe_ne_top, hcoe]
-  have hsumNe : optimalError D C + (ε.val : ℝ≥0∞) ≠ ⊤ :=
-    ENNReal.add_ne_top.mpr ⟨hoptNe, ENNReal.coe_ne_top⟩
-  have hfail : {S : Fin m → X × Y |
-        approximationError zeroOneLoss D C + (ε.val : ℝ) < risk zeroOneLoss D (A S)} =
-      {S : Fin m → X × Y |
-        optimalError D C + (ε.val : ℝ≥0∞) < error D (A S)} := by
-    ext S
-    simp only [Set.mem_ofPred_eq]
-    rw [happ, hrisk (A S), ← hsum, ENNReal.toReal_lt_toReal hsumNe (herrNe (A S))]
-  refine ⟨fun c _ => hInt c, fun c _ => hnn c, fun S => hInt (A S),
-    fun S => hnn (A S), ?_⟩
-  rw [hfail]
-  exact @hA D inst hD
+    rw [optimalError, ← sInf_image,
+      ENNReal.toReal_sInf _ (by rintro _ ⟨c, _, rfl⟩; exact herr c), Set.image_image,
+      approximationError, funext hrisk]
+  refine ⟨fun c _ => hInt c, fun c _ => hnn c, fun S => hInt (A S), fun S => hnn (A S),
+    (measure_mono ?_).trans (@hA D inst hD)⟩
+  intro S hS
+  apply (ENNReal.toReal_lt_toReal (ENNReal.add_ne_top.2 ⟨hopt, ENNReal.coe_ne_top⟩)
+    (herr (A S))).mp
+  rw [ENNReal.toReal_add hopt ENNReal.coe_ne_top, ENNReal.coe_toReal, ← happ, ← hrisk]
+  exact hS
 
 end Cslib.MachineLearning.PACLearning
