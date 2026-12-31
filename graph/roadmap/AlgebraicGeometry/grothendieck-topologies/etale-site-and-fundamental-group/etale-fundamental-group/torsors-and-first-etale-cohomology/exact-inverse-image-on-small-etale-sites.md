@@ -17,10 +17,6 @@ in left $R$-modules, respectively. This presheaf is the left Kan extension along
 The functor $g^{-1}$ is left adjoint to $g_*$. On sheaves of $R$-modules it is exact: it takes
 every short exact sequence of sheaves to a short exact sequence.
 
-## Expansion
-
-- Left exactness of sheafification of presheaves of left $R$-modules.
-
 ## Depends on
 
 - [Étale base change](../../../../derived-algebraic-geometry/moduli-of-objects/classical-stacks-of-complexes-and-comparison/classical-complexes-source-models/etale-base-change.md)
@@ -33,6 +29,7 @@ every short exact sequence of sheaves to a short exact sequence.
 - [Pointwise colimit formula for left Kan extension](../../../l-adic-cohomology/pro-etale-cohomology-functoriality/lan-evaluation.md)
 - [Sheafified left Kan extension is left adjoint to restriction](sheafified-left-kan-extension-adjunction.md)
 - [Preservation of finite limits by left Kan extension along a representably flat functor](../../../l-adic-cohomology/pro-etale-cohomology-functoriality/flat-lan-exact.md)
+- [Left exact sheafification for concrete coefficients](../../../../../CategoryTheory/sites-and-sheaves/sheafification-and-limits-of-sheaves/sheafification-and-its-left-exactness/left-exact-sheafification-for-concrete-coefficients.md), for left $R$-modules
 
 ## Sources
 

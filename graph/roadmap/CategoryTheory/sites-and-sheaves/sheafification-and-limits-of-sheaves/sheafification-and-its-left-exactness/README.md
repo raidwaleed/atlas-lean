@@ -3,6 +3,7 @@
 ## Category Theory
 
 - [Presheaf Pseudo Torsor](presheaf-pseudo-torsor.md)
+- [Left exact sheafification for concrete coefficients](left-exact-sheafification-for-concrete-coefficients.md)
 
 ## Presheaf Pseudo Torsor
 
