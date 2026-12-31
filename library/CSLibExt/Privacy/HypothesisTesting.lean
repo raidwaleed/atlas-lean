@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Privacy.ApproximateDifferentialPrivacy
+public import MathlibExt.Probability.ProbabilityMassFunction.EventProbability
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -292,14 +293,9 @@ lemma toOuterMeasure_toReal (Ω : Type*) [Fintype Ω]
   rw [toOuterMeasure_eq_sum_filter]
   exact ENNReal.toReal_sum fun w _ => pmf_ne_top Ω p w
 
-lemma toOuterMeasure_le_one (Ω : Type*) (p : PMF Ω) (s : Set Ω) :
-    p.toOuterMeasure s ≤ 1 := by
-  rw [PMF.toOuterMeasure_apply, ← p.tsum_coe]
-  exact ENNReal.tsum_le_tsum fun a => Set.indicator_le_self s p a
-
 lemma toOuterMeasure_ne_top (Ω : Type*) (p : PMF Ω) (s : Set Ω) :
     p.toOuterMeasure s ≠ ⊤ := by
-  exact ne_of_lt ((toOuterMeasure_le_one Ω p s).trans_lt ENNReal.one_lt_top)
+  exact ne_of_lt ((PMF.toOuterMeasure_le_one Ω p s).trans_lt ENNReal.one_lt_top)
 
 /-- The finite-sum predicate agrees with the event-form predicate on finite
 outputs. Both sides carry their own nonnegative-budget invariants. -/
