@@ -146,29 +146,15 @@ public theorem polyContFract_of_farey_path [Field F] (u v : ℕ → F[X]) (c : �
           algebraMap F[X] (RatFunc F) (u i) / algebraMap F[X] (RatFunc F) (v i) := by
   let sign (i : ℕ) : F := if i % 4 = 0 ∨ i % 4 = 1 then 1 else -1
   let cross (i : ℕ) : F[X] := u (i + 2) * v i - u i * v (i + 2)
-  have hquot (i : ℕ) (hi : i + 2 ≤ n) :
-      a (i + 2) = C ((-1) ^ (i + 3) * (c (i + 2))⁻¹ * c (i + 1) * (fareyProd c i) ^ 2) *
-        cross i := by
+  let t (i : ℕ) := sign i * fareyProd c i
+  let coeff (i : ℕ) := (-1 : F) ^ (i + 3) * (c (i + 2))⁻¹ * c (i + 1) * (fareyProd c i) ^ 2
+  have hquot (i : ℕ) (hi : i + 2 ≤ n) : a (i + 2) = C (coeff i) * cross i := by
     by_cases hi0 : i = 0
-    · subst hi0
-      rw [ha2 (by omega)]
-      have hpow : (-1 : F) ^ (0 + 3) = -1 := by norm_num
-      have hP : fareyProd c 0 = 1 := fareyProd_zero c
-      have harg : (-1 : F) ^ (0 + 3) * (c (0 + 2))⁻¹ * c (0 + 1) * (fareyProd c 0) ^ 2
-          = -((c 2)⁻¹ * c 1) := by
-        rw [hP, hpow]
-        ring
-      rw [harg, map_neg]
-    · have hi3 : 3 ≤ i + 2 := by omega
-      have h := ha (i + 2) hi3 hi
-      have hsub1 : i + 2 - 1 = i + 1 := by omega
-      have hsub2 : i + 2 - 2 = i := by omega
-      rw [hsub1, hsub2] at h
-      have hQ := fareyProd_sq c i
-      rw [hQ] at h
-      have hexp : i + 2 + 1 = i + 3 := by omega
-      rw [hexp] at h
-      exact h
+    · subst i
+      rw [ha2 hi]
+      norm_num [coeff, cross, fareyProd_zero]
+    · rw [ha (i + 2) (by omega) hi, Nat.add_sub_cancel i 2, fareyProd_sq]
+      rfl
   have hstep (i : ℕ) (hi : i + 2 ≤ n) :
       C (c (i + 1)) * u (i + 2) + C (c (i + 2)) * u i = cross i * u (i + 1) ∧
       C (c (i + 1)) * v (i + 2) + C (c (i + 2)) * v i = cross i * v (i + 1) := by
@@ -184,88 +170,29 @@ public theorem polyContFract_of_farey_path [Field F] (u v : ℕ → F[X]) (c : �
       sign (i + 2) = (-1) ^ (i + 3) * sign (i + 1) ∧ sign i = -sign (i + 2) := by
     simp only [sign, neg_one_pow_eq_ite, Nat.even_iff]
     constructor <;> split_ifs <;> (try simp only [one_mul, neg_one_mul, neg_neg]) <;> omega
-  have hfield1 (i : ℕ) (hi : i + 2 ≤ n) :
-      ((-1 : F) ^ (i + 3) * (c (i + 2))⁻¹ * c (i + 1) * (fareyProd c i) ^ 2) *
-        (sign (i + 1) * fareyProd c (i + 1)) * c (i + 1) =
-        sign (i + 2) * fareyProd c (i + 2) := by
-    have hc1 : c (i + 1) ≠ 0 := hc (i + 1) (by omega) (by omega)
-    have hc2 : c (i + 2) ≠ 0 := hc (i + 2) (by omega) hi
-    have hPi : fareyProd c i ≠ 0 := fareyProd_ne_zero c n hc i (by omega)
-    have hP1 := fareyProd_succ c i
-    have hP2 := fareyProd_two_step c i
-    have hs1 := (hsign i).1
-    rw [hP1, hP2, hs1]
-    field_simp
-  have hfield2 (i : ℕ) (hi : i + 2 ≤ n) :
-      ((-1 : F) ^ (i + 3) * (c (i + 2))⁻¹ * c (i + 1) * (fareyProd c i) ^ 2) *
-        (sign (i + 1) * fareyProd c (i + 1)) * c (i + 2) + sign i * fareyProd c i = 0 := by
-    have hc1 : c (i + 1) ≠ 0 := hc (i + 1) (by omega) (by omega)
-    have hc2 : c (i + 2) ≠ 0 := hc (i + 2) (by omega) hi
-    have hPi : fareyProd c i ≠ 0 := fareyProd_ne_zero c n hc i (by omega)
-    have hP1 := fareyProd_succ c i
-    have hs1 := (hsign i).1
-    have hs2 := (hsign i).2
-    rw [hP1, hs2, hs1]
-    field_simp
-    ring
+  have hne (i : ℕ) (hi : i + 2 ≤ n) : c (i + 1) ≠ 0 ∧ c (i + 2) ≠ 0 ∧ fareyProd c i ≠ 0 :=
+    ⟨hc (i + 1) (by omega) (by omega), hc (i + 2) (by omega) hi,
+      fareyProd_ne_zero c n hc i (by omega)⟩
   have hrec (i : ℕ) (hi : i + 2 ≤ n) {p q r : F[X]}
       (h : C (c (i + 1)) * r + C (c (i + 2)) * p = cross i * q) :
-      a (i + 2) * (C (sign (i + 1) * fareyProd c (i + 1)) * q) +
-        C (sign i * fareyProd c i) * p =
-        C (sign (i + 2) * fareyProd c (i + 2)) * r := by
-    have hF1 := hfield1 i hi
-    have hF2 := hfield2 i hi
-    have hC1 : C (((-1 : F) ^ (i + 3) * (c (i + 2))⁻¹ * c (i + 1) * (fareyProd c i) ^ 2) *
-        (sign (i + 1) * fareyProd c (i + 1)) * c (i + 1)) =
-        C (sign (i + 2) * fareyProd c (i + 2)) := by rw [hF1]
-    have hC2 : C (((-1 : F) ^ (i + 3) * (c (i + 2))⁻¹ * c (i + 1) * (fareyProd c i) ^ 2) *
-        (sign (i + 1) * fareyProd c (i + 1)) * c (i + 2)) + C (sign i * fareyProd c i) = 0 := by
-      have : C (((-1 : F) ^ (i + 3) * (c (i + 2))⁻¹ * c (i + 1) * (fareyProd c i) ^ 2) *
-          (sign (i + 1) * fareyProd c (i + 1)) * c (i + 2) + sign i * fareyProd c i) =
-          C (0 : F) := by rw [hF2]
-      simpa [C_add] using this
-    calc
-      a (i + 2) * (C (sign (i + 1) * fareyProd c (i + 1)) * q) +
-          C (sign i * fareyProd c i) * p
-          = C (((-1 : F) ^ (i + 3) * (c (i + 2))⁻¹ * c (i + 1) * (fareyProd c i) ^ 2) *
-            (sign (i + 1) * fareyProd c (i + 1))) * (cross i * q) +
-            C (sign i * fareyProd c i) * p := by
-            rw [hquot i hi]
-            simp [C_mul]
-            ring
-      _ = C (((-1 : F) ^ (i + 3) * (c (i + 2))⁻¹ * c (i + 1) * (fareyProd c i) ^ 2) *
-            (sign (i + 1) * fareyProd c (i + 1))) *
-            (C (c (i + 1)) * r + C (c (i + 2)) * p) +
-            C (sign i * fareyProd c i) * p := by rw [← h]
-      _ = C (((-1 : F) ^ (i + 3) * (c (i + 2))⁻¹ * c (i + 1) * (fareyProd c i) ^ 2) *
-            (sign (i + 1) * fareyProd c (i + 1)) * c (i + 1)) * r +
-            (C (((-1 : F) ^ (i + 3) * (c (i + 2))⁻¹ * c (i + 1) * (fareyProd c i) ^ 2) *
-              (sign (i + 1) * fareyProd c (i + 1)) * c (i + 2)) +
-              C (sign i * fareyProd c i)) * p := by
-            simp [C_mul]
-            ring
-      _ = C (sign (i + 2) * fareyProd c (i + 2)) * r := by
-            rw [hC1, hC2]
-            simp
-  have hsign_ne (i : ℕ) : sign i ≠ 0 := by
-    simp only [sign]
-    split_ifs
-    · exact one_ne_zero
-    · exact neg_ne_zero.mpr one_ne_zero
-  have ht_ne (i : ℕ) (hi : i ≤ n) : sign i * fareyProd c i ≠ 0 :=
-    mul_ne_zero (hsign_ne i) (fareyProd_ne_zero c n hc i hi)
-  have hconvs (i : ℕ) (t : F) (ht : t ≠ 0)
-      (hn : (polyContFract a n).nums i = algebraMap F[X] (RatFunc F) (C t * u i))
-      (hd : (polyContFract a n).dens i = algebraMap F[X] (RatFunc F) (C t * v i)) :
-      (polyContFract a n).convs i =
-        algebraMap F[X] (RatFunc F) (u i) / algebraMap F[X] (RatFunc F) (v i) := by
-    have hCt : (C t : F[X]) ≠ 0 := C_ne_zero.mpr ht
-    have hAlg : algebraMap F[X] (RatFunc F) (C t) ≠ 0 :=
-      mt (FaithfulSMul.algebraMap_eq_zero_iff _ _).mp hCt
-    have hconvs_eq : (polyContFract a n).convs i =
-        (polyContFract a n).nums i / (polyContFract a n).dens i := rfl
-    rw [hconvs_eq, hn, hd, map_mul, map_mul]
-    exact mul_div_mul_left _ _ hAlg
+      a (i + 2) * (C (t (i + 1)) * q) + C (t i) * p = C (t (i + 2)) * r := by
+    obtain ⟨hc1, hc2, hPi⟩ := hne i hi
+    -- Both coefficients come from scaling the same determinant identity.
+    have hscale : coeff i * t (i + 1) = sign (i + 2) * (c (i + 2))⁻¹ * fareyProd c i := by
+      dsimp only [coeff, t]
+      rw [fareyProd_succ, (hsign i).1]
+      field_simp
+    have hr : coeff i * t (i + 1) * c (i + 1) = t (i + 2) := by
+      rw [hscale]
+      dsimp only [t]
+      rw [fareyProd_two_step]
+      ring
+    have hp : coeff i * t (i + 1) * c (i + 2) = -t i := by
+      rw [hscale, mul_right_comm, mul_assoc (sign _), inv_mul_cancel₀ hc2, mul_one]
+      simp only [t, (hsign i).2, neg_mul, neg_neg]
+    rw [hquot i hi, mul_mul_mul_comm, ← C_mul, ← h, mul_add]
+    rw [← mul_assoc, ← C_mul, hr, ← mul_assoc, ← C_mul, hp]
+    rw [map_neg, neg_mul, add_assoc, neg_add_cancel, add_zero]
   refine ⟨?_, ?_⟩
   · intro i hi hin
     obtain _ | _ | i := i
@@ -273,15 +200,9 @@ public theorem polyContFract_of_farey_path [Field F] (u v : ℕ → F[X]) (c : �
     · have hc1 : c 1 ≠ 0 := hc 1 hi hin
       have hcinv : (c 1)⁻¹ ≠ 0 := inv_ne_zero hc1
       simpa [natDegree_pos_iff_degree_pos, hv0, ha1 hin, natDegree_C_mul hcinv] using hdeg 1 hi hin
-    · have hc1 : c (i + 1) ≠ 0 := hc (i + 1) (by omega) (by omega)
-      have hc2 : c (i + 2) ≠ 0 := hc (i + 2) (by omega) hin
-      have hPi : fareyProd c i ≠ 0 := fareyProd_ne_zero c n hc i (by omega)
-      have hs : (-1 : F) ^ (i + 3) * (c (i + 2))⁻¹ * c (i + 1) * (fareyProd c i) ^ 2 ≠ 0 := by
-        refine mul_ne_zero (mul_ne_zero (mul_ne_zero ?_ ?_) ?_) ?_
-        · exact pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero)
-        · exact inv_ne_zero hc2
-        · exact hc1
-        · exact pow_ne_zero _ hPi
+    · obtain ⟨hc1, hc2, hPi⟩ := hne i hin
+      have hs : coeff i ≠ 0 := by
+        simp [coeff, hc1, hc2, hPi]
       have hprev : (v i).degree < (v (i + 1)).degree := hdeg (i + 1) (by omega) (by omega)
       have hcurr : (v (i + 1)).degree < (v (i + 2)).degree := hdeg (i + 2) (by omega) hin
       have hdeg_lt : (C (c (i + 2)) * v i).degree < (C (c (i + 1)) * v (i + 2)).degree := by
@@ -297,72 +218,40 @@ public theorem polyContFract_of_farey_path [Field F] (u v : ℕ → F[X]) (c : �
       have hcross : 0 < (cross i).natDegree := by omega
       rw [hquot i hin, natDegree_C_mul hs]
       exact hcross
-  · intro i
+  · intro i hi
+    -- Cancel the common scalar once, leaving just the two recurrences for induction.
+    suffices h : (polyContFract a n).nums i = algebraMap F[X] (RatFunc F) (C (t i) * u i) ∧
+        (polyContFract a n).dens i = algebraMap F[X] (RatFunc F) (C (t i) * v i) by
+      refine ⟨t i, rfl, h.1, h.2, ?_⟩
+      rw [GenContFract.conv_eq_num_div_den, h.1, h.2, map_mul _ _ (u i), map_mul _ _ (v i)]
+      apply mul_div_mul_left
+      have hs : sign i ≠ 0 := by
+        unfold sign
+        split <;> simp
+      exact mt (FaithfulSMul.algebraMap_eq_zero_iff _ _).mp
+        (C_ne_zero.mpr (mul_ne_zero hs (fareyProd_ne_zero c n hc i hi)))
     induction i using Nat.twoStepInduction with
-    | zero =>
-      intro _
-      have hP0 : fareyProd c 0 = 1 := fareyProd_zero c
-      have hsign0 : sign 0 = 1 := by simp [sign]
-      refine ⟨sign 0 * fareyProd c 0, by simp [sign, fareyProd], ?_, ?_, ?_⟩
-      · simp [polyContFract_h, ha0, hsign0, hP0]
-      · simp [hv0, hsign0, hP0]
-      · apply hconvs 0 (sign 0 * fareyProd c 0) (ht_ne 0 (Nat.zero_le n))
-        · simp [polyContFract_h, ha0, hsign0, hP0]
-        · simp [hv0, hsign0, hP0]
+    | zero => simp [t, sign, fareyProd_zero, polyContFract_h, ha0, hv0]
     | one =>
-      intro hi1
-      have hc1 : c 1 ≠ 0 := hc 1 le_rfl hi1
-      have hP1 : fareyProd c 1 = (c 1)⁻¹ := by
-        have h := fareyProd_succ c 0
-        rw [fareyProd_zero] at h
-        simpa using h
-      have hsign1 : sign 1 = 1 := by simp [sign]
-      have ht1 : sign 1 * fareyProd c 1 = (c 1)⁻¹ := by rw [hsign1, hP1, one_mul]
-      have h : u 1 * v 0 - u 0 * v 1 = C (c 1) := hdet 1 le_rfl hi1
+      have hc1 := hc 1 le_rfl hi
+      have ht1 : t 1 = (c 1)⁻¹ := by simp [t, sign, fareyProd_succ c 0, fareyProd_zero]
+      have h : u 1 * v 0 - u 0 * v 1 = C (c 1) := hdet 1 le_rfl hi
       rw [hv0, mul_one] at h
-      have hu1 : u 1 = u 0 * v 1 + C (c 1) := by linear_combination h
       have hC : C ((c 1)⁻¹ : F) * C (c 1) = 1 := by rw [← C_mul, inv_mul_cancel₀ hc1, C_1]
-      have hpoly : C ((c 1)⁻¹) * v 1 * u 0 + 1 = C ((c 1)⁻¹) * u 1 := by
-        calc C ((c 1)⁻¹) * v 1 * u 0 + 1
-            = C ((c 1)⁻¹) * (u 0 * v 1 + C (c 1)) := by rw [mul_add, hC]; ring
-          _ = C ((c 1)⁻¹) * u 1 := by rw [hu1]
-      have hn0 : 0 < n := by omega
-      refine ⟨sign 1 * fareyProd c 1, by simp [sign, fareyProd], ?_, ?_, ?_⟩
-      · rw [polyContFract_nums_one a hn0, ha0, ha1 hi1, ht1, hpoly]
-      · rw [polyContFract_dens_one a hn0, ha1 hi1, ht1]
-      · apply hconvs 1 (sign 1 * fareyProd c 1) (ht_ne 1 hi1)
-        · rw [polyContFract_nums_one a hn0, ha0, ha1 hi1, ht1, hpoly]
-        · rw [polyContFract_dens_one a hn0, ha1 hi1, ht1]
+      rw [polyContFract_nums_one a hi, polyContFract_dens_one a hi, ha0, ha1 hi, ht1]
+      refine ⟨congrArg (algebraMap F[X] (RatFunc F)) ?_, rfl⟩
+      linear_combination -C (c 1)⁻¹ * h - hC
     | more k ih0 ih1 =>
-      intro hi2
-      obtain ⟨t0, ht0_eq, hu0, hv0', _⟩ := ih0 (by omega)
-      obtain ⟨t1, ht1_eq, hu1, hv1, _⟩ := ih1 (by omega)
+      obtain ⟨hu0, hv0'⟩ := ih0 (by omega)
+      obtain ⟨hu1, hv1⟩ := ih1 (by omega)
       have hs : (polyContFract a n).s.get? (k + 1) =
           some ⟨1, algebraMap F[X] (RatFunc F) (a (k + 2))⟩ := by
         simp [polyContFract_s_get?, show k + 1 < n by omega]
-      obtain ⟨hstep_u, hstep_v⟩ := hstep k hi2
-      have ht0 : t0 = sign k * fareyProd c k := by
-        rw [ht0_eq]
-        simp [sign, fareyProd]
-      have ht1 : t1 = sign (k + 1) * fareyProd c (k + 1) := by
-        rw [ht1_eq]
-        simp [sign, fareyProd]
-      rw [ht0] at hu0 hv0'
-      rw [ht1] at hu1 hv1
-      refine ⟨sign (k + 2) * fareyProd c (k + 2), by simp [sign, fareyProd], ?_, ?_, ?_⟩
-      · rw [GenContFract.nums_recurrence hs hu0 hu1]
-        simpa only [map_add, map_mul, one_mul] using
-          congrArg (algebraMap F[X] (RatFunc F)) (hrec k hi2 hstep_u)
-      · rw [GenContFract.dens_recurrence hs hv0' hv1]
-        simpa only [map_add, map_mul, one_mul] using
-          congrArg (algebraMap F[X] (RatFunc F)) (hrec k hi2 hstep_v)
-      · apply hconvs (k + 2) (sign (k + 2) * fareyProd c (k + 2)) (ht_ne (k + 2) hi2)
-        · rw [GenContFract.nums_recurrence hs hu0 hu1]
-          simpa only [map_add, map_mul, one_mul] using
-            congrArg (algebraMap F[X] (RatFunc F)) (hrec k hi2 hstep_u)
-        · rw [GenContFract.dens_recurrence hs hv0' hv1]
-          simpa only [map_add, map_mul, one_mul] using
-            congrArg (algebraMap F[X] (RatFunc F)) (hrec k hi2 hstep_v)
+      obtain ⟨hstep_u, hstep_v⟩ := hstep k hi
+      rw [GenContFract.nums_recurrence hs hu0 hu1, GenContFract.dens_recurrence hs hv0' hv1]
+      simpa only [map_add, map_mul, one_mul] using
+        And.intro (congrArg (algebraMap F[X] (RatFunc F)) (hrec k hi hstep_u))
+          (congrArg (algebraMap F[X] (RatFunc F)) (hrec k hi hstep_v))
 
 end
 
