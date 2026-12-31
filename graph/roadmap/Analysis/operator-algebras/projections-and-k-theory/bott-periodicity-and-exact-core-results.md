@@ -14,14 +14,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+This result of the subject has a page:
 
-1. Bott periodicity for C⋆-algebras
-2. Six-term exact sequence of an ideal and its index map
-3. Stability of K-theory under tensoring with compact operators
-4. Pimsner–Voiculescu exact sequence and the Connes–Thom isomorphism
-5. Brown–Douglas–Fillmore theorem on essentially normal operators
-6. Higson–Kasparov theorem on the Baum–Connes conjecture for groups with proper affine isometric actions on Hilbert space
+- [Stability of operator K-theory under tensoring with the compact operators](operator-k-theory/compact-stability-of-operator-k-theory.md), for $K_0$ and $K_1$ of an arbitrary complex C⋆-algebra
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Bott periodicity for C⋆-algebras; [Complex Bott periodicity](../../../Topology/algebraic-topology/stable-homotopy-theory/bott-periodicity.md) states an isomorphism $\widetilde K^0(X)\to\widetilde K^0(S^2\wedge X)$ of the reduced topological K-theory of a based finite CW complex $X$
+2. Six-term exact sequence of an ideal and its index map; [Cofiber exactness in reduced complex K-theory](../../../Topology/algebraic-topology/stable-homotopy-theory/hopf-and-kervaire-invariants/complex-k-cofiber-exactness.md) states an exact sequence of reduced topological K-groups for a based subcomplex of a finite CW complex
+3. Pimsner–Voiculescu exact sequence and the Connes–Thom isomorphism
+4. Brown–Douglas–Fillmore theorem on essentially normal operators
+5. Higson–Kasparov theorem on the Baum–Connes conjecture for groups with proper affine isometric actions on Hilbert space
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 

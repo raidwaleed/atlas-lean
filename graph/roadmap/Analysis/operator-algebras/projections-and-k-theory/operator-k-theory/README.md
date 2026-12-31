@@ -25,6 +25,7 @@ provide Hilbert-module constructions used in operator K-theory.
 - [Stable invertible homotopy K1](stable-invertible-homotopy-k1.md).
 - [Operator K1 from invertible matrices with scalar part one](operator-k1-from-matrices-with-scalar-part-one.md)
 - [Matrix stability of operator K1](matrix-stability-of-operator-k1.md)
+- [Stability of operator K-theory under tensoring with the compact operators](compact-stability-of-operator-k-theory.md)
 - [Functoriality and homotopy invariance of operator K1](functoriality-and-homotopy-invariance-of-operator-k1.md)
 
 ## Kasparov stabilization
