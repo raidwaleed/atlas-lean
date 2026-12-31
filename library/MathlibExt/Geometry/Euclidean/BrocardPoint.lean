@@ -33,13 +33,8 @@ namespace EuclideanGeometry
 private lemma mul_three_strict {u₁ u₂ u₃ v₁ v₂ v₃ : ℝ}
     (hp₁ : 0 < u₁) (hp₂ : 0 < u₂) (hp₃ : 0 < u₃)
     (h₁ : u₁ < v₁) (h₂ : u₂ < v₂) (h₃ : u₃ < v₃) : u₁ * u₂ * u₃ < v₁ * v₂ * v₃ := by
-  have hv₁ : 0 < v₁ := hp₁.trans h₁
-  have hv₂ : 0 < v₂ := hp₂.trans h₂
-  calc
-    u₁ * u₂ * u₃ < v₁ * u₂ * u₃ :=
-      mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_right h₁ hp₂) hp₃
-    _ < v₁ * v₂ * u₃ := mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left h₂ hv₁) hp₃
-    _ < v₁ * v₂ * v₃ := mul_lt_mul_of_pos_left h₃ (mul_pos hv₁ hv₂)
+  exact mul_lt_mul_of_pos (mul_lt_mul_of_pos h₁ h₂ hp₁ (hp₂.trans h₂)) h₃
+    (mul_pos hp₁ hp₂) (hp₃.trans h₃)
 
 private lemma common_cotangent {a b c dA dB dC M x y z : ℝ}
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hx : 0 < x) (hy : 0 < y) (hz : 0 < z)
@@ -94,10 +89,7 @@ private lemma sin_pos_and_cot_mul_area [Fact (Module.finrank ℝ V = 2)]
     (Real.cos (InnerProductGeometry.angle u v) / Real.sin (InnerProductGeometry.angle u v)) *
       |o.areaForm u v| = ⟪u, v⟫ := by
   have hn := sin_angle_times_norms o u v
-  have hp : 0 < Real.sin (InnerProductGeometry.angle u v) := by
-    by_contra! hs
-    exact (not_lt_of_ge (mul_nonpos_of_nonpos_of_nonneg hs (by positivity)))
-      (hn ▸ abs_pos.mpr h)
+  have hp := pos_of_mul_pos_left ((abs_pos.mpr h).trans_eq hn.symm) (by positivity)
   refine ⟨hp, ?_⟩
   rw [← hn, ← mul_assoc, div_mul_cancel₀ _ hp.ne',
     InnerProductGeometry.cos_angle_mul_norm_mul_norm]
@@ -158,38 +150,28 @@ private lemma nonzero_area [Fact (Module.finrank ℝ V = 2)] (o : Orientation �
   have hn : ¬ Collinear ℝ ({B, A, C} : Set P) := by
     rw [Set.insert_comm]
     exact affineIndependent_iff_not_collinear_set.mp h
-  have hne := not_or.mp (mt collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi.mpr hn)
-  have hne' := not_or.mp hne.2
-  have hs : Real.sin (∠ B A C) ≠ 0 :=
-    mt sin_eq_zero_iff_angle_eq_zero_or_angle_eq_pi.mp hne'.2
-  have hx := mul_ne_zero (norm_ne_zero_iff.mpr (vsub_ne_zero.mpr hne.1))
-    (norm_ne_zero_iff.mpr (vsub_ne_zero.mpr hne'.1))
-  exact abs_ne_zero.mp ((sin_angle_times_norms o (B -ᵥ A) (C -ᵥ A)) ▸ mul_ne_zero hs hx)
+  rw [← abs_ne_zero, ← sin_angle_times_norms, ← dist_eq_norm_vsub V, ← dist_eq_norm_vsub V]
+  exact mul_ne_zero (sin_ne_zero_of_not_collinear hn)
+    (mul_ne_zero (dist_ne_zero.mpr (ne₁₂_of_not_collinear hn))
+      (dist_ne_zero.mpr (ne₂₃_of_not_collinear hn).symm))
 
 private lemma vertex_dot (A B C : P) :
     ⟪C -ᵥ A, B -ᵥ A⟫ = (dist C A ^ 2 + dist B A ^ 2 - dist C B ^ 2) / 2 := by
-  have h := norm_sub_sq_real (C -ᵥ A) (B -ᵥ A)
-  rw [vsub_sub_vsub_cancel_right] at h
-  simp only [← dist_eq_norm_vsub V] at h
-  linarith
+  rw [real_inner_eq_norm_mul_self_add_norm_mul_self_sub_norm_sub_mul_self_div_two,
+    vsub_sub_vsub_cancel_right]
+  simp only [← dist_eq_norm_vsub V, sq]
 
 private lemma normalize_weights {a b c x y z : ℝ}
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hs : x + y + z = 1)
     (hy : c * y = a * z) (hz : a * z = b * x) :
     x = a * c / (a * c + a * b + b * c) ∧ y = a * b / (a * c + a * b + b * c) ∧
     z = b * c / (a * c + a * b + b * c) := by
-  let T := a * c + a * b + b * c
-  have hT : 0 < T := by dsimp only [T]; positivity
-  have hx : x * T = a * c := by
-    dsimp only [T]
-    linear_combination a * c * hs - a * hy - (a + c) * hz
-  have hz' : z * T = b * c := by
-    apply mul_left_cancel₀ ha.ne'
-    linear_combination T * hz + b * hx
-  have hy' : y * T = a * b := by
-    apply mul_left_cancel₀ hc.ne'
-    linear_combination T * hy + a * hz'
-  exact ⟨(eq_div_iff hT.ne').mpr hx, (eq_div_iff hT.ne').mpr hy', (eq_div_iff hT.ne').mpr hz'⟩
+  have hT : 0 < a * c + a * b + b * c := by positivity
+  simp only [eq_div_iff hT.ne']
+  refine ⟨?_, ?_, ?_⟩
+  · linear_combination a * c * hs - a * hy - (a + c) * hz
+  · linear_combination a * b * hs + (a + b) * hy + a * hz
+  · linear_combination b * c * hs - b * hy + c * hz
 
 private noncomputable def cot (θ : ℝ) : ℝ := Real.cos θ / Real.sin θ
 
@@ -246,14 +228,7 @@ private lemma ordered_brocard [Fact (Module.finrank ℝ V = 2)] (o : Orientation
     ∀ (W : P) (r s t : ℝ), 0 < r → 0 < s → 0 < t → r + s + t = 1 →
       W -ᵥ A = s • (B -ᵥ A) + t • (C -ᵥ A) →
       ∠ W A B = ∠ W B C → ∠ W B C = ∠ W C A → W = K := by
-  let a := dist C B ^ 2
-  let b := dist A C ^ 2
-  let c := dist B A ^ 2
-  let N := a * c + a * b + b * c
-  let x := a * c / N
-  let y := a * b / N
-  let z := b * c / N
-  let K : P := (y • (B -ᵥ A) + z • (C -ᵥ A)) +ᵥ A
+  intro a b c N x y z K
   have ha0 := hABC.injective.ne (show (2 : Fin 3) ≠ 1 by decide)
   have hb0 := hABC.injective.ne (show (0 : Fin 3) ≠ 2 by decide)
   have hc0 := hABC.injective.ne (show (1 : Fin 3) ≠ 0 by decide)
@@ -275,15 +250,9 @@ private lemma ordered_brocard [Fact (Module.finrank ℝ V = 2)] (o : Orientation
   change cot (∠ K A B) * D = c * (y / z) + (b + c - a) / 2 at hA
   change cot (∠ K B C) * D = a * (z / x) + (c + a - b) / 2 at hB
   change cot (∠ K C A) * D = b * (x / y) + (a + b - c) / 2 at hC
-  have rA : c * (y / z) = a := by
-    dsimp only [y, z]
-    field_simp [hb.ne', hc.ne', hN.ne']
-  have rB : a * (z / x) = b := by
-    dsimp only [z, x]
-    field_simp [ha.ne', hc.ne', hN.ne']
-  have rC : b * (x / y) = c := by
-    dsimp only [x, y]
-    field_simp [ha.ne', hb.ne', hN.ne']
+  have ⟨rA, rB, rC⟩ : c * (y / z) = a ∧ a * (z / x) = b ∧ b * (x / y) = c := by
+    dsimp only [x, y, z]
+    refine ⟨?_, ?_, ?_⟩ <;> field_simp
   have h1 : cot (∠ K A B) = cot (∠ K B C) :=
     mul_right_cancel₀ hD.ne' (by linarith only [hA, hB, rA, rB])
   have h2 : cot (∠ K B C) = cot (∠ K C A) :=
@@ -309,39 +278,30 @@ private lemma ordered_brocard [Fact (Module.finrank ℝ V = 2)] (o : Orientation
     let dA := (b + c - a) / 2
     let dB := (c + a - b) / 2
     let dC := (a + b - c) / 2
+    rw [← hWB] at wC
+    rw [← hWA] at wB wC
     change M = c * (s / t) + dA at wA
-    change cot (∠ W B C) * D = a * (t / r) + dB at wB
-    change cot (∠ W C A) * D = b * (r / s) + dC at wC
-    rw [← hWA] at wB
-    rw [← hWB, ← hWA] at wC
-    have w1 : M - dA = c * (s / t) := by linarith only [wA]
-    have w2 : M - dB = a * (t / r) := by linarith only [wB]
-    have w3 : M - dC = b * (r / s) := by linarith only [wC]
+    change M = a * (t / r) + dB at wB
+    change M = b * (r / s) + dC at wC
+    rw [← sub_eq_iff_eq_add] at wA wB wC
     have hab : dA + a = dB + b := by dsimp only [dA, dB]; ring
     have hac : dA + a = dC + c := by dsimp only [dA, dC]; ring
-    have hw := common_cotangent ha hb hc hr hs ht w1 w2 w3 hab hac
-    have hys : c * s = a * t := (div_eq_iff ht.ne').mp (by
-      rw [mul_div_assoc]
-      linarith only [w1, hw])
-    have hzt : a * t = b * r := (div_eq_iff hr.ne').mp (by
-      rw [mul_div_assoc]
-      linarith only [w2, hw, hab])
+    have hw := common_cotangent ha hb hc hr hs ht wA wB wC hab hac
+    rw [hw, add_sub_cancel_left, ← mul_div_assoc] at wA
+    rw [hw, hab, add_sub_cancel_left, ← mul_div_assoc] at wB
+    have hys := (div_eq_iff ht.ne').mp wA.symm
+    have hzt := (div_eq_iff hr.ne').mp wB.symm
     obtain ⟨_, hsx, htx⟩ := normalize_weights ha hb hc hs' hys hzt
     rw [← vsub_vadd W A, hW, hsx, htx]
 
 private lemma equilateral_angle {A B C : P} (hne : B ≠ A)
     (hca : dist C A = dist B A) (hcb : dist C B = dist B A) : ∠ C A B = Real.pi / 3 := by
-  have hp : 0 < dist B A := dist_pos.mpr hne
-  have hd := vertex_dot A B C
-  have hc := InnerProductGeometry.cos_angle_mul_norm_mul_norm (C -ᵥ A) (B -ᵥ A)
-  change Real.cos (∠ C A B) * (‖C -ᵥ A‖ * ‖B -ᵥ A‖) = _ at hc
-  simp only [← dist_eq_norm_vsub V] at hc
-  rw [hca] at hc
-  rw [hca, hcb] at hd
-  have hcos : Real.cos (∠ C A B) = 1 / 2 :=
-    mul_right_cancel₀ (mul_pos hp hp).ne' (by nlinarith only [hc, hd])
-  exact Real.strictAntiOn_cos.injOn ⟨angle_nonneg C A B, angle_le_pi C A B⟩
-    ⟨by positivity, by linarith [Real.pi_pos]⟩ (hcos.trans Real.cos_pi_div_three.symm)
+  have hp := dist_pos.mpr hne
+  rw [angle, InnerProductGeometry.angle, vertex_dot, ← dist_eq_norm_vsub V,
+    ← dist_eq_norm_vsub V, hca, hcb]
+  apply Real.arccos_eq_of_eq_cos (by positivity) (by linarith [Real.pi_pos])
+  rw [Real.cos_pi_div_three, add_sub_cancel_right]
+  field_simp
 
 private lemma equilateral_brocard_angle {A B C X : P} (hABC : AffineIndependent ℝ ![A, B, C])
     (h1 : dist C B = dist A C) (h2 : dist A C = dist B A)
