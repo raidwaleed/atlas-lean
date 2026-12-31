@@ -14,17 +14,21 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Cylindric algebras with diagonal elements, and cylindric set algebras
-2. Representation theorem for locally finite cylindric algebras of infinite dimension
-3. Neat embedding theorem of Henkin
-4. Monk's theorem that representable cylindric algebras of finite dimension above two are not finitely axiomatisable
-5. Tarski's axioms for relation algebras, and Lyndon's nonrepresentable relation algebra
-6. Representable relation algebras form a variety without finite axiomatisation (Tarski, Monk)
-7. Complete representability of a countable atomic relation algebra characterised by a winning strategy for the defender in the infinite atomic network game
-8. Halmos's representation theorem for locally finite polyadic algebras of infinite degree
-9. Monadic algebras and their functional representation
+- Cylindric algebras with diagonal elements, and cylindric set algebras: [Cylindric algebras](cylindric-algebras.md), for the axioms, and [Cylindric set algebras](cylindric-set-algebras.md), for the algebras of sets of sequences
+- Tarski's axioms for relation algebras: [Simple relation algebras](../../modal-logic/undecidable-modal-logics/products-of-modal-logics/modal-logics-between-k-k-k-and-s5-s5-s5/simple-relation-algebras.md), which first defines relation algebras in general
+- Monadic algebras and their functional representation: [Halmos's functional representation of monadic algebras](functional-representation-of-monadic-algebras.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Representation theorem for locally finite cylindric algebras of infinite dimension
+2. Neat embedding theorem of Henkin
+3. Monk's theorem that representable cylindric algebras of finite dimension above two are not finitely axiomatisable
+4. Lyndon's nonrepresentable relation algebra
+5. Representable relation algebras form a variety without finite axiomatisation (Tarski, Monk)
+6. Complete representability of a countable atomic relation algebra characterised by a winning strategy for the defender in the infinite atomic network game
+7. Halmos's representation theorem for locally finite polyadic algebras of infinite degree
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
