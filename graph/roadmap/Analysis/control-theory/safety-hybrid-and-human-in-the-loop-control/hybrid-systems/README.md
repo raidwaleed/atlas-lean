@@ -28,6 +28,8 @@
 - [Stochastic hybrid reachability](stochastic-reachability/README.md)
 - [Linear stochastic hybrid systems with exponential delays](linear-stochastic-hybrid-systems-with-exponential-delays.md)
 - [The step of a linear stochastic hybrid system is a Markov kernel](the-step-of-a-linear-stochastic-hybrid-system-is-a-markov-kernel.md)
+- [Steering a clock difference into an open interval](steering-a-clock-difference-into-an-open-interval.md)
+- [One counter instruction in five increasing variables](one-counter-instruction-in-five-increasing-variables.md)
 - [Two-counter machines are simulated almost surely by stochastic hybrid systems](counter-machines-simulated-by-stochastic-hybrid-systems.md)
 - [Almost-sure reachability with five variables and two slopes](almost-sure-reachability-with-five-variables-and-two-slopes.md)
 - [The avoid-set membership test already decides nonhalting](the-avoid-set-membership-test-already-decides-nonhalting.md)
