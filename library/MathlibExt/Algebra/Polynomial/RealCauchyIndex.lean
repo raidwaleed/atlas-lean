@@ -24,7 +24,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Basic.Sign.Basic
 public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Analysis.Polynomial.Order
+import Mathlib.FieldTheory.IsRealClosed.Real
 import Mathlib.Algebra.Polynomial.FieldDivision
 import Mathlib.Algebra.BigOperators.Ring.Nat
 import Mathlib.Tactic.Positivity
@@ -117,11 +117,8 @@ private theorem localIndex_derivative_mul {p : ℝ[X]} (hp : p ≠ 0) (q : ℝ[X
     localIndex p (p.derivative * q) a = (SignType.sign (q.eval a) : ℚ) := by
   have hm : 0 < p.rootMultiplicity a := (rootMultiplicity_pos hp).mpr ha
   have hlc : localCoeff p a ≠ 0 := localCoeff_ne_zero hp a
-  have hd : p.derivative ≠ 0 := by
-    intro hz
-    have hh := localCoeff_derivative hp ha
-    rw [hz, localCoeff_zero] at hh
-    exact mul_ne_zero (Nat.cast_ne_zero.mpr hm.ne') hlc hh.symm
+  have hd : p.derivative ≠ 0 :=
+    derivative_ne_zero.mpr (natDegree_pos_iff_degree_pos.mpr (degree_pos_of_root hp ha)).ne'
   by_cases hq : q = 0
   · simp [hq]
   have hmprod : (p.derivative * q).rootMultiplicity a =
@@ -176,52 +173,26 @@ private theorem localData_add_of_order_lt {p q : ℝ[X]} (hp : p ≠ 0) (a : ℝ
   have hm := le_antisymm hupper hlower
   exact ⟨hm, by rw [localCoeff_eq_coeff, hm, hcoeff]⟩
 
-private theorem localIndex_mul_right (p r : ℝ[X]) (a : ℝ) : localIndex p (p * r) a = 0 := by
-  by_cases hp : p = 0
-  · simp [hp]
-  by_cases hr : r = 0
-  · simp [hr]
-  have hm := rootMultiplicity_mul (mul_ne_zero hp hr) (x := a)
-  simp [localIndex, hm, show ¬ (p.rootMultiplicity a + r.rootMultiplicity a <
-    p.rootMultiplicity a) by omega]
-
 /-- Adding a polynomial to a rational function does not change its local pole contribution. -/
 private theorem localIndex_add_mul (p q r : ℝ[X]) (a : ℝ) :
     localIndex p (q + p * r) a = localIndex p q a := by
-  by_cases hp : p = 0
-  · simp [hp]
-  by_cases hr : r = 0
-  · simp [hr]
+  by_cases hpr : p * r = 0
+  · simp [hpr]
+  have hm := rootMultiplicity_le_rootMultiplicity_of_dvd hpr (dvd_mul_right p r) a
   by_cases hq : q = 0
-  · simp [hq, localIndex_mul_right]
-  have hm := rootMultiplicity_mul (mul_ne_zero hp hr) (x := a)
+  · simp [hq, localIndex, hm.not_gt]
   by_cases hlt : q.rootMultiplicity a < p.rootMultiplicity a
-  · have hlt' : q.rootMultiplicity a < (p * r).rootMultiplicity a := by
-      rw [hm]
-      omega
-    obtain ⟨ho, hc⟩ := localData_add_of_order_lt hq a hlt'
+  · obtain ⟨ho, hc⟩ := localData_add_of_order_lt hq a (hlt.trans_le hm)
     simp only [localIndex, ho, hc]
-  · have hge : p.rootMultiplicity a ≤ q.rootMultiplicity a := Nat.le_of_not_gt hlt
-    by_cases hsum : q + p * r = 0
-    · simp [hsum, localIndex, show ¬ (q.rootMultiplicity a < p.rootMultiplicity a) from hlt]
-    · have hnew : p.rootMultiplicity a ≤ (q + p * r).rootMultiplicity a := by
-        apply le_trans (le_min hge ?_) (rootMultiplicity_add a hsum)
-        rw [hm]
-        omega
-      simp [localIndex, hlt, not_lt.mpr hnew]
+  · by_cases hsum : q + p * r = 0
+    · simp [hsum, localIndex, hlt]
+    · have hnew := (le_min (le_of_not_gt hlt) hm).trans (rootMultiplicity_add a hsum)
+      simp [localIndex, hlt, hnew.not_gt]
 
 private theorem localIndex_C_mul_pos (p q : ℝ[X]) {c : ℝ} (hc : 0 < c) (a : ℝ) :
     localIndex p (C c * q) a = localIndex p q a := by
-  by_cases hq : q = 0
-  · simp [hq]
-  have hm : (C c * q).rootMultiplicity a = q.rootMultiplicity a := by
-    rw [rootMultiplicity_mul (mul_ne_zero (C_ne_zero.mpr hc.ne') hq), rootMultiplicity_C,
-      zero_add]
-  simp only [localIndex, hm]
-  split_ifs
-  · rw [localCoeff_mul, localCoeff_C,
-      mul_left_comm (localCoeff p a) c (localCoeff q a), sign_mul, sign_pos hc, one_mul]
-  · rfl
+  simp only [localIndex, rootMultiplicity_C_mul hc.ne', localCoeff_mul, localCoeff_C,
+    sign_mul, sign_pos hc, one_mul]
 
 /-- Scaling the numerator by a positive real constant preserves the Cauchy index.
 
@@ -268,32 +239,25 @@ private theorem localIndex_reciprocal (p q : ℝ[X]) (a : ℝ) :
 
 private noncomputable def polyJumpSum (p : ℝ[X]) : ℚ := ∑ a ∈ p.roots.toFinset, polyJump p a
 
+/-- For real polynomials $p$ and $q$, summing the local indices of $q/p$ over the distinct
+real roots of $pq$ gives the Cauchy index. The zero polynomial has an empty root list. -/
+private theorem cauchyIndex_eq_sum_roots_mul (p q : ℝ[X]) :
+    cauchyIndex p q = ∑ a ∈ (p * q).roots.toFinset, localIndex p q a := by
+  classical
+  by_cases hpq : p * q = 0
+  · rcases mul_eq_zero.mp hpq with h | h <;> simp [h, cauchyIndex]
+  rw [roots_mul hpq, Multiset.toFinset_add]
+  apply Finset.sum_subset Finset.subset_union_left
+  intro a _ ha
+  have hn : ¬ p.IsRoot a := fun h =>
+    ha (Multiset.mem_toFinset.mpr ((mem_roots (left_ne_zero_of_mul hpq)).mpr h))
+  simp [localIndex, rootMultiplicity_eq_zero hn]
+
 /-- Reciprocity reduces the two Cauchy indices to the total sign change of a polynomial. -/
 private theorem cauchyIndex_reciprocal (p q : ℝ[X]) :
     cauchyIndex p q + cauchyIndex q p = polyJumpSum (p * q) := by
-  classical
-  by_cases hp : p = 0
-  · simp [hp, cauchyIndex, polyJumpSum]
-  by_cases hq : q = 0
-  · simp [hq, cauchyIndex, polyJumpSum]
-  have hpq := mul_ne_zero hp hq
-  have hs₁ : p.roots.toFinset ⊆ (p * q).roots.toFinset := by
-    rw [roots_mul hpq, Multiset.toFinset_add]
-    exact Finset.subset_union_left
-  have hs₂ : q.roots.toFinset ⊆ (p * q).roots.toFinset := by
-    rw [roots_mul hpq, Multiset.toFinset_add]
-    exact Finset.subset_union_right
-  have hsum₁ : cauchyIndex p q = ∑ a ∈ (p * q).roots.toFinset, localIndex p q a := by
-    apply Finset.sum_subset hs₁
-    intro a _ ha
-    have hn : ¬ p.IsRoot a := fun h => ha (Multiset.mem_toFinset.mpr ((mem_roots hp).mpr h))
-    simp [localIndex, rootMultiplicity_eq_zero hn]
-  have hsum₂ : cauchyIndex q p = ∑ a ∈ (p * q).roots.toFinset, localIndex q p a := by
-    apply Finset.sum_subset hs₂
-    intro a _ ha
-    have hn : ¬ q.IsRoot a := fun h => ha (Multiset.mem_toFinset.mpr ((mem_roots hq).mpr h))
-    simp [localIndex, rootMultiplicity_eq_zero hn]
-  rw [hsum₁, hsum₂, ← Finset.sum_add_distrib]
+  rw [cauchyIndex_eq_sum_roots_mul p q, cauchyIndex_eq_sum_roots_mul q p, mul_comm q p,
+    ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl (fun a _ => localIndex_reciprocal p q a)
 
 private noncomputable def orderSign (a b : ℝ) : ℚ := if a < b then -1 else 1
@@ -332,10 +296,7 @@ private theorem orderSignSum_eq (s : Finset ℝ) :
 
 private theorem sign_eval_of_roots_empty {p : ℝ[X]} (hp : p ≠ 0) (hr : p.roots = 0) (x : ℝ) :
     SignType.sign (p.eval x) = SignType.sign p.leadingCoeff := by
-  have hn : ∀ y, ¬ p.IsRoot y := by
-    intro y hy
-    have hm := (mem_roots hp).mpr hy
-    simp only [hr, Multiset.notMem_zero] at hm
+  have hn := (roots_eq_zero_iff_not_isRoot hp).mp hr
   rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hp) with hneg | hpos
   · have he : p.eval x < 0 := eval_lt_zero_of_roots_lt_of_leadingCoeff_nonpos
       (fun y hy => (hn y hy).elim) hneg.le
@@ -346,29 +307,10 @@ private theorem sign_eval_of_roots_empty {p : ℝ[X]} (hp : p ≠ 0) (hr : p.roo
 
 private theorem even_natDegree_of_roots_empty {p : ℝ[X]} (hp : p ≠ 0) (hr : p.roots = 0) :
     Even p.natDegree := by
-  have hn : ∀ y, ¬ p.IsRoot y := by
-    intro y hy
-    have hm := (mem_roots hp).mpr hy
-    simp only [hr, Multiset.notMem_zero] at hm
-  by_contra he
-  have ho : Odd p.natDegree := Nat.not_even_iff_odd.mp he
-  rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hp) with hneg | hpos
-  · have h₁ : p.eval 0 < 0 := eval_lt_zero_of_roots_lt_of_leadingCoeff_nonpos
-      (fun y hy => (hn y hy).elim) hneg.le
-    have h₂ : Int.negOnePow p.natDegree * p.eval 0 < 0 :=
-      negOnePow_mul_eval_lt_zero_of_lt_roots_of_leadingCoeff_nonpos
-        (fun y hy => (hn y hy).elim) hneg.le
-    rw [Int.negOnePow_odd _ (by exact_mod_cast ho)] at h₂
-    norm_num at h₂
-    linarith
-  · have h₁ : 0 < p.eval 0 := zero_lt_eval_of_roots_lt_of_leadingCoeff_nonneg
-      (fun y hy => (hn y hy).elim) hpos.le
-    have h₂ : 0 < Int.negOnePow p.natDegree * p.eval 0 :=
-      zero_lt_negOnePow_mul_eval_of_lt_roots_of_leadingCoeff_nonneg
-        (fun y hy => (hn y hy).elim) hpos.le
-    rw [Int.negOnePow_odd _ (by exact_mod_cast ho)] at h₂
-    norm_num at h₂
-    linarith
+  apply Nat.not_odd_iff_even.mp
+  intro ho
+  obtain ⟨x, hx⟩ := IsRealClosed.exists_isRoot_of_odd_natDegree (f := p) ho
+  exact (roots_eq_zero_iff_not_isRoot hp).mp hr x hx
 
 private noncomputable def activeRoots (p : ℝ[X]) : Finset ℝ :=
   p.roots.toFinset.filter (fun a => Odd (p.rootMultiplicity a))
@@ -397,10 +339,7 @@ private theorem sign_localCoeff_roots {p : ℝ[X]} (hp : p ≠ 0) (a : ℝ) :
     have hh := congrArg leadingCoeff hfac
     simpa only [leadingCoeff_mul, (monic_multisetProd_X_sub_C p.roots).leadingCoeff, one_mul]
       using hh
-  have hran : r.eval a ≠ 0 := by
-    intro hz
-    have hm := (mem_roots hrne).mpr hz
-    simp only [hr, Multiset.notMem_zero] at hm
+  have hran : r.eval a ≠ 0 := (roots_eq_zero_iff_not_isRoot hrne).mp hr a
   have hrlocal : SignType.sign (localCoeff r a) = SignType.sign p.leadingCoeff := by
     rw [localCoeff_of_eval_ne_zero hran, sign_eval_of_roots_empty hrne hr, hrlead]
   rw [prod_multiset_root_eq_finset_root] at hfac
