@@ -21,6 +21,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.GiryMonad
 import Mathlib.MeasureTheory.Constructions.Polish.Basic
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import MathlibExt.MeasureTheory.Measure.PiWithDensity
 
 /-!
 # Inverted Dirichlet law of adaptive allele-frequency ratios
@@ -151,12 +152,6 @@ private theorem lineageCount_le {L : ℕ} (a : ℕ → Fin (L + 1)) (n : ℕ) (i
     lineageCount a n i ≤ n :=
   (Finset.card_filter_le _ _).trans (Finset.card_range n).le
 
-private theorem lineageCount_mono {L : ℕ} (a : ℕ → Fin (L + 1)) (i : Fin (L + 1)) :
-    Monotone fun n => lineageCount a n i :=
-  monotone_nat_of_le_succ fun n => by
-    rw [lineageCount_succ]
-    exact Nat.le_add_right _ _
-
 private theorem lineageCount_eq_sum {L : ℕ} (a : ℕ → Fin (L + 1)) (n : ℕ) (i : Fin (L + 1)) :
     (lineageCount a n i : ℝ) = ∑ m ∈ Finset.range n, if a m = i then (1 : ℝ) else 0 := by
   induction n with
@@ -193,22 +188,6 @@ private theorem urnProb_succ {L : ℕ} (b : Fin (L + 1) → ℝ) (n : ℕ) (a : 
 
 /-! ### Products of gamma laws -/
 
-private theorem lintegral_pi_prod : ∀ (n : ℕ) (μ : Fin n → Measure ℝ) [∀ i, SigmaFinite (μ i)]
-    (g : Fin n → ℝ → ℝ≥0∞), (∀ i, Measurable (g i)) →
-    ∫⁻ x, ∏ i, g i (x i) ∂Measure.pi μ = ∏ i, ∫⁻ t, g i t ∂μ i
-  | 0, μ, _, g, _ => by simp
-  | n + 1, μ, _, g, hg => by
-    rw [← (MeasurePreserving.symm _ (measurePreserving_piFinSuccAbove μ 0)).lintegral_comp
-      (f := fun x => ∏ i, g i (x i))
-      (Finset.measurable_prod _ fun i _ => (hg i).comp (measurable_pi_apply i))]
-    simp only [MeasurableEquiv.piFinSuccAbove_symm_apply, Fin.prod_univ_succ,
-      Fin.insertNthEquiv_zero, Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ]
-    rw [lintegral_prod_mul (f := g 0) (g := fun y : Fin n → ℝ => ∏ i : Fin n, g i.succ (y i))
-      (hg 0).aemeasurable
-      (Finset.measurable_prod _ fun i _ => (hg i.succ).comp (measurable_pi_apply i)).aemeasurable,
-      lintegral_pi_prod n _ _ fun i => hg i.succ]
-    simp only [Fin.succAbove_zero]
-
 private theorem measurable_gammaPDF (a r : ℝ) : Measurable (gammaPDF a r) :=
   (measurable_gammaPDFReal a r).ennreal_ofReal
 
@@ -236,11 +215,8 @@ private theorem measurable_gammaDens {n : ℕ} (b : Fin n → ℝ) : Measurable 
 private theorem gammaPi_eq {n : ℕ} {b : Fin n → ℝ} (hb : ∀ i, 0 < b i) :
     gammaPi b = volume.withDensity (gammaDens b) := by
   have := gamma_isProb hb
-  refine Measure.pi_eq fun s hs => ?_
-  rw [withDensity_apply _ (MeasurableSet.univ_pi hs), volume_pi, Measure.restrict_pi_pi]
-  unfold gammaDens
-  rw [lintegral_pi_prod _ _ _ fun i => measurable_gammaPDF _ _]
-  simp only [gammaMeasure, withDensity_apply _ (hs _)]
+  unfold gammaMeasure at this
+  exact Measure.pi_withDensity fun i => measurable_gammaPDF (b i) 1
 
 private theorem ae_pos_gamma (a : ℝ) : ∀ᵐ t ∂gammaMeasure a 1, 0 < t := by
   unfold gammaMeasure
@@ -390,34 +366,15 @@ private theorem lintegral_exp_Ioi {S : ℝ} (hS : 0 < S) :
 
 private theorem lintegral_rpow_Ioi {c : ℝ} (hc : 1 < c) :
     ∫⁻ l in Ioi 0, ENNReal.ofReal ((l + 1) ^ (-c)) = ENNReal.ofReal (1 / (c - 1)) := by
-  have hc1 : -c + 1 ≠ 0 := by linarith
-  have hc2 : c - 1 ≠ 0 := by linarith
-  have hd : ∀ x ∈ Ici (0 : ℝ),
-      HasDerivAt (fun t => (t + 1) ^ (-c + 1) / (-c + 1)) ((x + 1) ^ (-c)) x := by
-    intro x hx
-    have hx1 : 0 < x + 1 := by
-      have := mem_Ici.mp hx
-      linarith
-    convert (((hasDerivAt_id' x).add_const 1).rpow_const (p := -c + 1)
-      (Or.inl hx1.ne')).div_const (-c + 1) using 1
-    rw [show -c + 1 - 1 = -c by ring]
-    field_simp
-  have h2 : Tendsto (fun t : ℝ => (t + 1) ^ (-(c - 1))) atTop (𝓝 0) :=
-    (tendsto_rpow_neg_atTop (by linarith)).comp (tendsto_atTop_add_const_right _ 1 tendsto_id)
-  have h3 := h2.div_const (-c + 1)
-  rw [zero_div] at h3
-  have ht : Tendsto (fun t : ℝ => (t + 1) ^ (-c + 1) / (-c + 1)) atTop (𝓝 0) := by
-    refine h3.congr fun t => ?_
-    rw [show -(c - 1) = -c + 1 by ring]
-  have hint := integrableOn_add_rpow_Ioi_of_lt (a := -c) (c := 0) (m := 1) (by linarith)
-    (by norm_num)
-  rw [← ofReal_integral_eq_lintegral_ofReal hint, integral_Ioi_of_hasDerivAt_of_tendsto' hd hint ht]
-  · congr 1
-    rw [zero_add, Real.one_rpow]
-    field_simp
-    ring
-  · exact (ae_restrict_iff' measurableSet_Ioi).mpr (ae_of_all _ fun x (hx : 0 < x) =>
-      Real.rpow_nonneg (by linarith) _)
+  have h := (measurePreserving_add_right volume (1 : ℝ)).setLIntegral_comp_preimage_emb
+    (measurableEmbedding_addRight 1) (fun t => ENNReal.ofReal (t ^ (-c))) (Ioi 1)
+  rw [preimage_add_const_Ioi, sub_self] at h
+  rw [h, ← ofReal_integral_eq_lintegral_ofReal
+    (integrableOn_Ioi_rpow_of_lt (by linarith) one_pos)
+    ((ae_restrict_iff' measurableSet_Ioi).mpr (ae_of_all _ fun x (hx : 1 < x) =>
+      Real.rpow_nonneg (by linarith) _)),
+    integral_Ioi_rpow_of_lt (by linarith) one_pos, Real.one_rpow, neg_div, ← div_neg, neg_add,
+    neg_neg, ← sub_eq_add_neg]
 
 /-- For positive gamma shapes `b` with total `∑ b > 1`, dividing by the total multiplies the
 expectations of nonnegative scale-invariant functionals by `1 / (∑ b - 1)`. -/
@@ -495,81 +452,32 @@ private theorem moment_eq {L : ℕ} (n : ℕ) : ∀ (b : Fin (L + 1) → ℝ), (
 
 /-! ### Laws on sequences of loci -/
 
-/-- The sequences that start with `a 0, …, a (n - 1)`. -/
-private def cyl {L : ℕ} (n : ℕ) (a : ℕ → Fin (L + 1)) : Set (ℕ → Fin (L + 1)) :=
-  {x | ∀ m < n, x m = a m}
-
-private theorem cyl_eq_pi {L : ℕ} (n : ℕ) (a : ℕ → Fin (L + 1)) :
-    cyl n a = Set.pi (Finset.range n : Set ℕ) fun m => {a m} := by
-  ext x
-  simp [cyl, Set.mem_pi]
-
 private theorem measurableSet_cyl {L : ℕ} (n : ℕ) (a : ℕ → Fin (L + 1)) :
-    MeasurableSet (cyl n a) := by
-  rw [cyl_eq_pi]
-  exact MeasurableSet.pi (Finset.countable_toSet _) fun _ _ => measurableSet_singleton _
+    MeasurableSet (PiNat.cylinder a n) :=
+  (PiNat.isOpen_cylinder _ a n).measurableSet
 
 private def cylSets (L : ℕ) : Set (Set (ℕ → Fin (L + 1))) :=
-  {s | ∃ n a, s = cyl n a}
+  {s | ∃ a n, s = PiNat.cylinder a n}
 
 private theorem isPiSystem_cylSets (L : ℕ) : IsPiSystem (cylSets L) := by
-  rintro _ ⟨n, a, rfl⟩ _ ⟨n', a', rfl⟩ ⟨x, hx, hx'⟩
-  refine ⟨max n n', x, ?_⟩
-  ext y
-  simp only [Set.mem_inter_iff, cyl, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨h, h'⟩ m hm
-    rcases lt_max_iff.mp hm with hm | hm
-    · rw [h m hm, hx m hm]
-    · rw [h' m hm, hx' m hm]
-  · intro h
-    exact ⟨fun m hm => (h m (lt_max_of_lt_left hm)).trans (hx m hm),
-      fun m hm => (h m (lt_max_of_lt_right hm)).trans (hx' m hm)⟩
+  rintro _ ⟨a, n, rfl⟩ _ ⟨a', n', rfl⟩ ⟨x, hx, hx'⟩
+  rw [← PiNat.mem_cylinder_iff_eq.mp hx, ← PiNat.mem_cylinder_iff_eq.mp hx']
+  rcases le_total n n' with h | h
+  · exact ⟨x, n', inter_eq_right.mpr (PiNat.cylinder_anti x h)⟩
+  · exact ⟨x, n, inter_eq_left.mpr (PiNat.cylinder_anti x h)⟩
 
 private theorem generateFrom_cylSets (L : ℕ) :
     MeasurableSpace.generateFrom (cylSets L) =
-      (MeasurableSpace.pi : MeasurableSpace (ℕ → Fin (L + 1))) := by
-  refine le_antisymm (MeasurableSpace.generateFrom_le ?_) ?_
-  · rintro _ ⟨n, a, rfl⟩
-    exact measurableSet_cyl n a
-  refine iSup_le fun m => ?_
-  rw [MeasurableSpace.comap_le_iff_le_map]
-  intro s _
-  change MeasurableSet[MeasurableSpace.generateFrom (cylSets L)]
-    ((fun b : ℕ → Fin (L + 1) => b m) ⁻¹' s)
-  have hsing : ∀ c : Fin (L + 1), MeasurableSet[MeasurableSpace.generateFrom (cylSets L)]
-      ((fun b : ℕ → Fin (L + 1) => b m) ⁻¹' {c}) := by
-    intro c
-    have : (fun b : ℕ → Fin (L + 1) => b m) ⁻¹' {c} =
-        ⋃ (e : Fin (m + 1) → Fin (L + 1)) (_ : e (Fin.last m) = c),
-          cyl (m + 1) (fun k => if hk : k < m + 1 then e ⟨k, hk⟩ else 0) := by
-      ext x
-      simp only [mem_preimage, mem_singleton_iff, mem_iUnion]
-      constructor
-      · intro hx
-        refine ⟨fun k => x k, hx, fun k hk => ?_⟩
-        simp [hk]
-      · rintro ⟨e, he, hx⟩
-        have := hx m (Nat.lt_add_one m)
-        simp only [Nat.lt_add_one, ↓reduceDIte] at this
-        rw [this]
-        exact he
-    rw [this]
-    exact MeasurableSet.iUnion fun e => MeasurableSet.iUnion fun _ =>
-      MeasurableSpace.measurableSet_generateFrom ⟨_, _, rfl⟩
-  have : (fun b : ℕ → Fin (L + 1) => b m) ⁻¹' s =
-      ⋃ c ∈ s, (fun b : ℕ → Fin (L + 1) => b m) ⁻¹' {c} := by
-    ext x
-    simp
-  rw [this]
-  exact MeasurableSet.biUnion (Set.to_countable s) fun c _ => hsing c
+      (MeasurableSpace.pi : MeasurableSpace (ℕ → Fin (L + 1))) :=
+  (BorelSpace.measurable_eq.trans
+    (PiNat.isTopologicalBasis_cylinders _).borel_eq_generateFrom).symm
 
 private theorem seq_measure_ext {L : ℕ} {μ ν : Measure (ℕ → Fin (L + 1))}
-    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (h : ∀ n a, μ (cyl n a) = ν (cyl n a)) :
-    μ = ν :=
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (h : ∀ n a, μ (PiNat.cylinder a n) = ν (PiNat.cylinder a n)) : μ = ν :=
   ext_of_generate_finite (cylSets L) (generateFrom_cylSets L).symm (isPiSystem_cylSets L)
     (by
-      rintro _ ⟨n, a, rfl⟩
+      rintro _ ⟨a, n, rfl⟩
       exact h n a)
     (by simp)
 
@@ -631,14 +539,14 @@ private instance seqLaw_isProb {L : ℕ} (g : Fin (L + 1) → ℝ) :
   infer_instance
 
 private theorem seqLaw_cyl {L : ℕ} (g : Fin (L + 1) → ℝ) (n : ℕ) (a : ℕ → Fin (L + 1)) :
-    seqLaw g (cyl n a) = ∏ m ∈ Finset.range n, ENNReal.ofReal (wt g (a m)) := by
-  rw [cyl_eq_pi, seqLaw, Measure.infinitePi_pi _ (fun m _ => measurableSet_singleton _)]
+    seqLaw g (PiNat.cylinder a n) = ∏ m ∈ Finset.range n, ENNReal.ofReal (wt g (a m)) := by
+  rw [PiNat.cylinder_eq_pi, seqLaw, Measure.infinitePi_pi _ (fun m _ => measurableSet_singleton _)]
   exact Finset.prod_congr rfl fun m _ => catM_singleton g (a m)
 
 private theorem measurable_seqLaw {L : ℕ} : Measurable (seqLaw (L := L)) :=
   Measurable.measure_of_isPiSystem_of_isProbabilityMeasure (generateFrom_cylSets L).symm
     (isPiSystem_cylSets L) (by
-      rintro _ ⟨n, a, rfl⟩
+      rintro _ ⟨a, n, rfl⟩
       simp_rw [seqLaw_cyl]
       exact Finset.measurable_prod _ fun m _ => ENNReal.measurable_ofReal.comp (measurable_wt _))
 
@@ -654,7 +562,7 @@ private theorem gammaQ_isProb {L : ℕ} {b : Fin (L + 1) → ℝ} (hb : ∀ i, 0
   simp
 
 private theorem gammaQ_cyl {L : ℕ} {b : Fin (L + 1) → ℝ} (hb : ∀ i, 0 < b i) (n : ℕ)
-    (a : ℕ → Fin (L + 1)) : gammaQ b (cyl n a) = urnProb b n a := by
+    (a : ℕ → Fin (L + 1)) : gammaQ b (PiNat.cylinder a n) = urnProb b n a := by
   rw [gammaQ, Measure.bind_apply (measurableSet_cyl n a) measurable_seqLaw.aemeasurable,
     ← moment_eq n b hb a]
   simp_rw [seqLaw_cyl]
@@ -725,16 +633,16 @@ private noncomputable def limRatio {L : ℕ} (x : ℕ → Fin (L + 1)) : Fin L �
   fun i => liminf (fun n => lineageRatios x n i) atTop
 
 private theorem measurable_count {L : ℕ} (n : ℕ) (j : Fin (L + 1)) :
-    Measurable fun x : ℕ → Fin (L + 1) => (lineageCount x n j : ℝ) := by
-  simp_rw [lineageCount_eq_sum]
-  refine Finset.measurable_sum _ fun m _ => ?_
-  have hs : MeasurableSet ((fun x : ℕ → Fin (L + 1) => x m) ⁻¹' {j}) :=
-    measurable_pi_apply m (measurableSet_singleton j)
-  exact Measurable.ite hs measurable_const measurable_const
+    Measurable fun x : ℕ → Fin (L + 1) => lineageCount x n j := by
+  simp_rw [lineageCount, Finset.card_filter]
+  exact Finset.measurable_sum _ fun m _ => Measurable.ite
+    (measurableSet_eq_fun (measurable_pi_apply m) measurable_const) measurable_const
+    measurable_const
 
 private theorem measurable_lineageRatios {L : ℕ} (n : ℕ) :
     Measurable fun x : ℕ → Fin (L + 1) => lineageRatios x n :=
-  measurable_pi_iff.mpr fun i => (measurable_count n i.succ).div (measurable_count n 0)
+  measurable_pi_iff.mpr fun i => (measurable_from_nat.comp (measurable_count n i.succ)).div
+    (measurable_from_nat.comp (measurable_count n 0))
 
 private theorem measurable_limRatio {L : ℕ} : Measurable (limRatio (L := L)) :=
   measurable_pi_iff.mpr fun i =>
@@ -747,19 +655,11 @@ private def goodSet (L : ℕ) : Set (ℕ → Fin (L + 1)) :=
 
 private theorem measurableSet_goodSet (L : ℕ) : MeasurableSet (goodSet L) := by
   simp only [goodSet, Set.ofPred_and]
-  refine MeasurableSet.inter ?_ (MeasurableSet.inter ?_ ?_)
-  · have : {x : ℕ → Fin (L + 1) | Tendsto (fun n => lineageCount x n 0) atTop atTop} =
-        ⋂ M : ℕ, ⋃ N : ℕ, ⋂ n ∈ Ici N, {x | (M : ℝ) ≤ lineageCount x n 0} := by
-      ext x
-      simp [tendsto_atTop_atTop]
-    rw [this]
-    exact MeasurableSet.iInter fun M => MeasurableSet.iUnion fun N =>
-      MeasurableSet.biInter (Set.to_countable _) fun n _ =>
-        measurableSet_le measurable_const (measurable_count n 0)
-  · exact measurableSet_tendsto_fun measurable_lineageRatios measurable_limRatio
-  · rw [Set.ofPred_forall]
-    exact MeasurableSet.iInter fun i =>
-      measurableSet_lt measurable_const ((measurable_pi_apply i).comp measurable_limRatio)
+  refine (measurableSet_tendsto _ fun n => measurable_count n 0).inter
+    ((measurableSet_tendsto_fun measurable_lineageRatios measurable_limRatio).inter ?_)
+  rw [Set.ofPred_forall]
+  exact MeasurableSet.iInter fun i =>
+    measurableSet_lt measurable_const ((measurable_pi_apply i).comp measurable_limRatio)
 
 private theorem ae_goodSet {L : ℕ} {g : Fin (L + 1) → ℝ} (hg : ∀ k, 0 < g k) :
     ∀ᵐ x ∂seqLaw g, x ∈ goodSet L ∧ limRatio x = fun i => g i.succ / g 0 := by
@@ -844,64 +744,35 @@ private theorem tendsto_referenceHit {L : ℕ} {x : ℕ → Fin (L + 1)}
   tendsto_atTop_mono (fun m => (lineageCount_referenceHit hx m).symm.le.trans
     (lineageCount_le x _ 0)) tendsto_id
 
-private theorem measurableSet_count_ge {L : ℕ} (m k : ℕ) (j : Fin (L + 1)) :
-    MeasurableSet {x : ℕ → Fin (L + 1) | m ≤ lineageCount x k j} := by
-  have : {x : ℕ → Fin (L + 1) | m ≤ lineageCount x k j} =
-      {x | (m : ℝ) ≤ lineageCount x k j} := by
-    ext
-    simp
-  rw [this]
-  exact measurableSet_le measurable_const (measurable_count k j)
-
 private theorem measurable_referenceHit {L : ℕ} (m : ℕ) :
     Measurable fun x : ℕ → Fin (L + 1) => referenceHit x m := by
-  refine measurable_to_countable' fun k => ?_
-  have : (fun x : ℕ → Fin (L + 1) => referenceHit x m) ⁻¹' {k} =
-      ({x | m ≤ lineageCount x k 0} ∩ ⋂ j ∈ Iio k, {x | m ≤ lineageCount x j 0}ᶜ) ∪
-        ((⋂ n, {x | m ≤ lineageCount x n 0}ᶜ) ∩ {_x | k = 0}) := by
-    ext x
-    simp only [mem_preimage, mem_singleton_iff, mem_union, mem_inter_iff, mem_iInter,
-      mem_compl_iff, Set.mem_ofPred_eq, mem_Iio]
-    unfold referenceHit
-    by_cases hS : {n : ℕ | m ≤ lineageCount x n 0}.Nonempty
-    · have hmem := Nat.sInf_mem hS
-      constructor
-      · rintro rfl
-        exact Or.inl ⟨hmem, fun j hj => Nat.notMem_of_lt_sInf hj⟩
-      · rintro (⟨hk, hlt⟩ | ⟨hall, -⟩)
-        · refine le_antisymm (Nat.sInf_le hk) ?_
-          by_contra hcon
-          exact hlt _ (not_le.mp hcon) hmem
-        · obtain ⟨n, hn⟩ := hS
-          exact absurd hn (hall n)
-    · have hall : ∀ n, ¬m ≤ lineageCount x n 0 := fun n hn => hS ⟨n, hn⟩
-      rw [Set.not_nonempty_iff_eq_empty.mp hS, Nat.sInf_empty]
-      constructor
-      · rintro rfl
-        exact Or.inr ⟨hall, rfl⟩
-      · rintro (⟨hk, -⟩ | ⟨-, hk⟩)
-        · exact absurd hk (hall k)
-        · exact hk.symm
-  rw [this]
-  exact ((measurableSet_count_ge m k 0).inter (MeasurableSet.biInter (Set.to_countable _)
-    fun j _ => (measurableSet_count_ge m j 0).compl)).union
-    ((MeasurableSet.iInter fun n => (measurableSet_count_ge m n 0).compl).inter
-      (MeasurableSet.const _))
-
-private theorem measurable_lineageRatios_prod {L : ℕ} :
-    Measurable fun p : (ℕ → Fin (L + 1)) × ℕ => lineageRatios p.1 p.2 := by
-  apply measurable_from_prod_countable_left
-  intro k
-  exact measurable_lineageRatios k
-
-private theorem measurable_pair_hit {L : ℕ} (m : ℕ) :
-    Measurable fun x : ℕ → Fin (L + 1) => (x, referenceHit x m) :=
-  measurable_id.prodMk (measurable_referenceHit m)
+  classical
+  have hge : ∀ n, MeasurableSet {x : ℕ → Fin (L + 1) | m ≤ lineageCount x n 0} := fun n =>
+    measurableSet_le measurable_const (measurable_count n 0)
+  have hex : ∀ x : ℕ → Fin (L + 1),
+      ∃ n, m ≤ lineageCount x n 0 ∨ ∀ k, ¬m ≤ lineageCount x k 0 := fun x => by
+    by_cases h : ∃ n, m ≤ lineageCount x n 0
+    · exact h.imp fun _ => Or.inl
+    · exact ⟨0, Or.inr (not_exists.mp h)⟩
+  have hp : ∀ n, MeasurableSet {x : ℕ → Fin (L + 1) |
+      m ≤ lineageCount x n 0 ∨ ∀ k, ¬m ≤ lineageCount x k 0} := fun n => by
+    rw [Set.ofPred_or, Set.ofPred_forall]
+    exact (hge n).union (MeasurableSet.iInter fun k => (hge k).compl)
+  convert measurable_find hex hp with x
+  by_cases h : ∃ n, m ≤ lineageCount x n 0
+  · have hall : ¬∀ k, ¬m ≤ lineageCount x k 0 := not_forall_not.mpr h
+    simp only [referenceHit, hall, or_false]
+    exact (Nat.sInf_def (s := {n | m ≤ lineageCount x n 0}) h).trans (by congr)
+  · have h0 : {n | m ≤ lineageCount x n 0} = ∅ := by simpa [eq_empty_iff_forall_notMem] using h
+    rw [referenceHit, h0, Nat.sInf_empty]
+    exact ((Nat.find_eq_zero _).mpr (Or.inr (not_exists.mp h))).symm
 
 private theorem measurable_ratios_hit {L : ℕ} (m : ℕ) :
     Measurable fun x : ℕ → Fin (L + 1) => lineageRatios x (referenceHit x m) := by
-  have h := (measurable_lineageRatios_prod (L := L)).comp (measurable_pair_hit (L := L) m)
-  exact h
+  have h : Measurable fun p : (ℕ → Fin (L + 1)) × ℕ => lineageRatios p.1 p.2 :=
+    measurable_from_prod_countable_left measurable_lineageRatios
+  exact h.comp (f := fun x => (x, referenceHit x m))
+    (measurable_id.prodMk (measurable_referenceHit m))
 
 /-! ### The inverted Dirichlet density -/
 
