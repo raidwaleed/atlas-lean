@@ -10,9 +10,10 @@ module
 
 public import MathlibExt.ControlTheory.UnderdampedStepResponse
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.Normed.Ring.Lemmas
+import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
@@ -158,52 +159,25 @@ private theorem isMaxOn_response {ω ζ : ℝ} (hω : 0 < ω) (hζ : 0 < ζ) (h�
     have hEr0 : 0 ≤ Real.exp (-(ζ * ω) * t) / Real.sqrt (1 - ζ ^ 2) := by positivity
     nlinarith
 
--- Two solutions of the half-line problem agree on the half-line: the energy
--- `(u - v)² + ω² (y - x)²` of their difference does not increase and starts at zero.
-private theorem eqOn_of_isSolution {ω ζ : ℝ} (hω : 0 < ω) (hζ : 0 < ζ) {x v y u : ℝ → ℝ}
+-- Two solutions of the half-line problem agree on the half-line, by uniqueness for the first-order
+-- system with the Lipschitz field `(p, q) ↦ (q, ω² - 2ζω q - ω² p)`.
+private theorem eqOn_of_isSolution {ω ζ : ℝ} {x v y u : ℝ → ℝ}
     (hx : IsSolution ω ζ x v) (hy : IsSolution ω ζ y u) :
     EqOn y x (Ici 0) ∧ EqOn u v (Ici 0) := by
-  obtain ⟨hx0, hv0, hxd⟩ := hx
-  obtain ⟨hy0, hu0, hyd⟩ := hy
-  have hp : ∀ t ∈ Ici (0 : ℝ),
-      HasDerivWithinAt (fun s => y s - x s) (u t - v t) (Ici 0) t :=
-    fun t ht => (hyd t ht).1.sub (hxd t ht).1
-  have hq : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt (fun s => u s - v s)
-      (-(2 * ζ * ω) * (u t - v t) - ω ^ 2 * (y t - x t)) (Ici 0) t := by
-    intro t ht
-    convert (hyd t ht).2.sub (hxd t ht).2 using 1
-    ring
-  have hE : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt
-      (fun s => (u s - v s) ^ 2 + ω ^ 2 * (y s - x s) ^ 2)
-      (-(4 * ζ * ω) * (u t - v t) ^ 2) (Ici 0) t := by
-    intro t ht
-    convert ((hq t ht).pow 2).add (((hp t ht).pow 2).const_mul (ω ^ 2)) using 1
-    push_cast
-    ring
-  have hanti : AntitoneOn (fun s => (u s - v s) ^ 2 + ω ^ 2 * (y s - x s) ^ 2) (Ici 0) := by
-    apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
-    · exact fun t ht => (hE t ht).continuousWithinAt
-    · intro t ht
-      exact (hE t (interior_subset ht)).mono interior_subset
-    · intro t _
-      have : 0 ≤ ζ * ω := (mul_pos hζ hω).le
-      nlinarith [sq_nonneg (u t - v t)]
-  have hzero : ∀ t ∈ Ici (0 : ℝ), (u t - v t) ^ 2 + ω ^ 2 * (y t - x t) ^ 2 = 0 := by
-    intro t ht
-    have h := hanti (Set.mem_Ici.2 le_rfl) ht ht
-    simp only [hx0, hy0, hv0, hu0, sub_self] at h
-    refine le_antisymm (by simpa using h) (by positivity)
-  have hω2 : 0 < ω ^ 2 := by positivity
-  refine ⟨fun t ht => ?_, fun t ht => ?_⟩
-  · have h := hzero t ht
-    have : (y t - x t) ^ 2 = 0 := by
-      nlinarith [sq_nonneg (u t - v t), sq_nonneg (y t - x t),
-        mul_nonneg hω2.le (sq_nonneg (y t - x t))]
-    exact sub_eq_zero.1 (pow_eq_zero_iff (n := 2) (by norm_num) |>.1 this)
-  · have h := hzero t ht
-    have : (u t - v t) ^ 2 = 0 := by
-      nlinarith [sq_nonneg (u t - v t), mul_nonneg hω2.le (sq_nonneg (y t - x t))]
-    exact sub_eq_zero.1 (pow_eq_zero_iff (n := 2) (by norm_num) |>.1 this)
+  have hd {p q : ℝ → ℝ} (h : IsSolution ω ζ p q) (s : ℝ) (hs : 0 ≤ s) :=
+    (h.2.2 s hs).1.prodMk (h.2.2 s hs).2
+  have hsol (t : ℝ) := ODE_solution_unique (a := 0) (b := t)
+    (v := fun _ (z : ℝ × ℝ) => (z.2, ω ^ 2 - 2 * ζ * ω * z.2 - ω ^ 2 * z.1))
+    (fun _ => LipschitzWith.prod_snd.prodMk (((LipschitzWith.const _).sub
+      ((lipschitzWith_smul (2 * ζ * ω)).comp .prod_snd)).sub
+        ((lipschitzWith_smul (ω ^ 2)).comp .prod_fst)))
+    (fun s hs => (hd hy s hs.1).continuousWithinAt.mono Icc_subset_Ici_self)
+    (fun s hs => (hd hy s hs.1).mono (Ici_subset_Ici.2 hs.1))
+    (fun s hs => (hd hx s hs.1).continuousWithinAt.mono Icc_subset_Ici_self)
+    (fun s hs => (hd hx s hs.1).mono (Ici_subset_Ici.2 hs.1))
+    (by simp only [hx.1, hx.2.1, hy.1, hy.2.1])
+  exact ⟨fun t ht => congrArg Prod.fst (hsol t ⟨ht, le_rfl⟩),
+    fun t ht => congrArg Prod.snd (hsol t ⟨ht, le_rfl⟩)⟩
 
 /-- **Step response and overshoot of an underdamped second-order system.** At natural
 angular frequency `ω > 0` and damping ratio `0 < ζ < 1`, the unit-step equation
@@ -249,7 +223,7 @@ theorem solution_and_overshoot {ω ζ : ℝ} (hω : 0 < ω) (hζ : 0 < ζ) (hζ�
     field_simp
     rw [hr2]
     ring
-  refine ⟨hsol, fun y u hyu => eqOn_of_isSolution hω hζ hsol hyu, fun t _ => ⟨?_, ?_, ?_⟩, ?_,
+  refine ⟨hsol, fun y u hyu => eqOn_of_isSolution hsol hyu, fun t _ => ⟨?_, ?_, ?_⟩, ?_,
     isLeast_positive_velocity_zero a hb, div_nonneg Real.pi_pos.le hb.le,
     isMaxOn_response hω hζ hζ₁, ?_⟩
   · change response a b t = _
@@ -259,27 +233,13 @@ theorem solution_and_overshoot {ω ζ : ℝ} (hω : 0 < ω) (hζ : 0 < ζ) (hζ�
   · change velocity a b t = _
     unfold velocity
     rw [hcoef]
-  · have h1 : Tendsto (fun t => Real.exp (-a * t)) atTop (𝓝 0) := by
-      have := Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop ha)
-      refine this.congr fun t => ?_
-      simp [neg_mul]
-    have hbd : IsBoundedUnder (· ≤ ·) atTop
-        ((‖·‖) ∘ fun t => Real.cos (b * t) + a / b * Real.sin (b * t)) := by
-      refine isBoundedUnder_of ⟨1 + |a / b|, fun t => ?_⟩
-      simp only [Function.comp_apply, Real.norm_eq_abs]
-      calc |Real.cos (b * t) + a / b * Real.sin (b * t)|
-          ≤ |Real.cos (b * t)| + |a / b * Real.sin (b * t)| := abs_add_le _ _
-        _ ≤ 1 + |a / b| * 1 := by
-          rw [abs_mul]
-          gcongr
-          · exact Real.abs_cos_le_one _
-          · exact Real.abs_sin_le_one _
-        _ = 1 + |a / b| := by ring
-    have h3 : Tendsto (fun t => 1 - Real.exp (-a * t) *
-        (Real.cos (b * t) + a / b * Real.sin (b * t))) atTop (𝓝 (1 - 0)) :=
-      (tendsto_const_nhds (x := (1 : ℝ))).sub (h1.zero_mul_isBoundedUnder_le hbd)
-    rw [sub_zero] at h3
-    exact h3
+  · have h1 : Tendsto (fun t => Real.exp (-a * t) / r) atTop (𝓝 0) := by
+      simpa [Function.comp_def] using
+        (Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop ha)).div_const r
+    have h2 := (h1.zero_mul_isBoundedUnder_le (isBoundedUnder_of
+      ⟨1, fun t => Real.abs_sin_le_one (b * t + Real.arccos ζ)⟩)).const_sub 1
+    rw [sub_zero] at h2
+    exact h2.congr fun t => (response_eq_phase hω hζ hζ₁ t).symm
   · change response a b (Real.pi / b) - 1 = _
     rw [response_at_pi_div a hb.ne']
     have : -a * (Real.pi / b) = -(Real.pi * ζ) / r := by
