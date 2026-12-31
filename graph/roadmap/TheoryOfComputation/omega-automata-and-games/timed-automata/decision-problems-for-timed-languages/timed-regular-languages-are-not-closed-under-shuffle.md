@@ -10,6 +10,8 @@ Taking $\Sigma = \{a, b\}$, the source's witnesses are $R_1$, the timed words $t
 
 The source's claims beyond the statement above. Finkel contrasts untimed closure with timed nonclosure (§5).
 
+Finkel also reports a theorem of Dima (§5, [Dim05] in that paper): timed regular expressions that may use shuffle describe exactly the timed languages that stopwatch automata accept. Since stopwatch automata accept timed languages that no timed automaton accepts, and the other operations of timed regular expressions preserve timed regularity, it follows that the timed regular languages are not closed under shuffle. Finkel proved this nonclosure independently ([Fin06] in that paper).
+
 ## Depends on
 
 - [The shuffle of timed languages](shuffle-of-timed-languages.md)

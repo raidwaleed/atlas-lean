@@ -14,6 +14,12 @@ that is, $F(A)_j = \mu A_j + \gamma \bar A_{j+1} \bar A_{j+2} - \bigl(g_1 |A_j|^
 
 Cross and Hohenberg, Eqs. (4.30), (4.39)–(4.40), discuss a resonant triad with unit self coefficient and the opposite sign convention for $\gamma$.
 
+They superpose $n$ sets of rolls,
+
+$$U = U_0 \Bigl[ \sum_{j=1}^{n} A_j(x, y, t)\, e^{i \mathbf{q}_j \cdot \mathbf{x}} + \text{c.c.} \Bigr] + O(\varepsilon), \qquad |\mathbf{q}_j| = q_0$$
+
+(Eq. (4.30), p. 877). Three wave vectors at angles of $2\pi/3$ to each other satisfy $\mathbf{q}_1 + \mathbf{q}_2 + \mathbf{q}_3 = 0$ (Eq. (4.39), p. 878), and this brings in the quadratic term. For amplitudes that do not vary in space, their Eq. (4.40) is the system above with $\mu = \varepsilon$, $g_1 = 1$, $g_2 = \mathcal{G}(2\pi/3)$ and $-\gamma$ in place of $\gamma$; for this equation they refer to Ciliberto et al. (1990). If $\gamma \ne 0$, the branch of hexagons $A_1 = A_2 = A_3 = A_H$ with real $A_H$ crosses the zero solution transcritically at $\varepsilon = 0$ (p. 878; they refer to their Sec. III.A). Fig. 10 (p. 878) plots the amplitudes $|A_R|$ of the rolls and $|A_H|$ of the hexagons that follow from Eq. (4.40) against $\varepsilon$.
+
 ## Related topics
 
 - [Rotation](rotation.md), [Reflection](reflection.md) and [Phase action](phase-action.md): actions on amplitude triples defined in the same Lean module.
