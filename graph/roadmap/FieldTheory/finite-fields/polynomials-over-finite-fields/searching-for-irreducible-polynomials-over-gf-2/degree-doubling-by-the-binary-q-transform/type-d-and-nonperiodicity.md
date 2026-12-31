@@ -15,12 +15,11 @@ Let $f$ be a binary irreducible of type $(D,n)$ with $n>1$. Its transform factor
 - [The linear coefficient test and the reciprocal-factor alternative](irreducibility-and-reciprocal-factors.md)
 - [Coefficients next to the ends of a binary Q-transform](neighboring-coefficients.md)
 - [Pulling a root back under the reciprocal-sum map](preimages-and-roots.md)
-- [The depth bound for equal-trace components](equal-trace-component-depth.md)
 - [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
 
-## Expansion
+## Related results
 
-Use the near-end coefficients to force equal types for the two factors. A preimage and its inverse map to the same root of the input. For the nonperiodicity conclusion the proof uses the component structure summarized in §2: when the image is periodic, one of the two distinct preimages is off the cycle. This is an existence claim for the pair, not a label specifying which factor to take.
+- [The depth bound for equal-trace components](equal-trace-component-depth.md)
 
 ## Sources
 
