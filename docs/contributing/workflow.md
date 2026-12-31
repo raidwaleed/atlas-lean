@@ -76,7 +76,7 @@ names whose approval each path needs.
 
 | Area | Author | Reviewer | Maintainer |
 | --- | --- | --- | --- |
-| every area, including `docs`, `autoform`, `web` and `other` | [picks and claims](picking-work.md#picking-a-task) | reviews; [whose approval counts](../infra/merging.md#who-may-approve) | [lands approved PRs](../infra/merging.md#how-prs-merge) |
+| every area, including `docs`, `autoform` and `other` | [picks and claims](picking-work.md#picking-a-task) | reviews; [whose approval counts](../infra/merging.md#who-may-approve) | [lands approved PRs](../infra/merging.md#how-prs-merge) |
 | `lean` | [Lean PRs](working.md#lean-pull-requests-and-graph-pull-requests) | | moves the pins ([version bumps](../infra/version-bumps.md)) |
 | `graph` | [graph PRs](working.md#graph-prs) | | [graph-sync batches](../graph/maintaining.md#graph-sync-batches) |
 | `workflows`, `skills` | [Tooling changes](../../CONTRIBUTING.md#ways-to-help) | also needs [an approval from one of the path's owners](../infra/merging.md#how-prs-merge) | |

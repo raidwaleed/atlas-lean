@@ -12,7 +12,6 @@
     "skills": [".agents/", ".claude/", "AGENTS.md", "CLAUDE.md"],
     "docs": ["docs/", "README.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md"],
     "autoform": ["autoform/"],
-    "scripts": ["scripts/"],
-    "web": ["web/"]
+    "scripts": ["scripts/"]
   }
 }

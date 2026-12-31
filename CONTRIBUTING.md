@@ -58,10 +58,10 @@ quality ([what limits the pace](docs/infra/scaling.md)).
 
 ### Shape what people read
 
-ATLAS aims to make mathematics easier for people to understand. The website, the pages
-and the guides should make sense to people and suit their taste.
+ATLAS aims to make mathematics easier for people to understand. The pages and the guides
+should make sense to people and suit their taste.
 
-- **Improve the website, the pages and the guides.** Anyone may also take ownership of a
+- **Improve the pages and the guides.** Anyone may also take ownership of a
   part of them, with a code owner's formal approval.
 - **Check an area as an expert:** the definitions and results that matter are
   there, its structure and placement are sensible, and each statement says

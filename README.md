@@ -1,4 +1,4 @@
-<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="web/static/img/atlas-mark-dark.svg"><img src="web/static/img/atlas-mark.svg" alt="" height="40" align="top"></picture> ATLAS</h1>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/atlas-mark-dark.svg"><img src="docs/img/atlas-mark.svg" alt="" height="40" align="top"></picture> ATLAS</h1>
 
 <p align="center">Mapping and formalizing mathematics to accelerate scientific discovery</p>
 
@@ -10,10 +10,6 @@
 ATLAS is a map of mathematical results and a library of proofs checked by Lean, a proof
 assistant. You can [use the library](docs/using-atlas-lean.md) in your own Lean project,
 or [contribute](CONTRIBUTING.md) a statement, a proof or a review.
-
-> [!TIP]
-> Explore ATLAS on its website:
-> [facebookresearch.github.io/atlas-lean](https://facebookresearch.github.io/atlas-lean/).
 
 ## Vision
 
@@ -63,8 +59,7 @@ The repository is organized into these folders:
 | [`library/`](library/) | The Lean libraries below, with their tests in `library/tests/` |
 | [`publications/`](publications/README.md) | Papers formalized in ATLAS, one folder per paper |
 | [`verified-software/`](verified-software/README.md) | Results of software verification: proofs about specific programs |
-| [`graph/`](graph/README.md) | The dependency graph's pages, from which the website's graph is built |
-| [`web/`](web/README.md) | The website's code, a Docusaurus site |
+| [`graph/`](graph/README.md) | The dependency graph: a page for each result, with its links to Lean |
 | [`autoform/`](autoform/) | Autoform, the command-line tool to claim, hand in and review work and to check the graph |
 | [`docs/`](docs/README.md) | Guides for contributors and agents |
 | [`scripts/`](scripts/README.md) | Repository checks and tools |

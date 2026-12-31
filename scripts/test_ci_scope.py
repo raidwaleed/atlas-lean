@@ -115,7 +115,6 @@ TOOL_TESTS = [
     "scripts/graph test_control_board.py",
     "scripts/graph test_graph_sync_lag.py",
     "scripts/checks test_check_quoted_passages.py",
-    "scripts/checks test_website_workflow.py",
     "scripts/bump/test_pinned_bump.py",
     "scripts/bump/test_bump_branch.py",
 ]

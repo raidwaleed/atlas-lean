@@ -5,7 +5,7 @@ JSON row that links the page to Lean. Separate small files say which folder a Le
 pages go in and describe each work cited. Editors write all of these; the tools write what
 they derive from the Lean. This guide says [which file to edit](#the-data-files) for each
 change, [what to leave to the tools](#what-the-tools-own) and
-[how to render the graph](#rendering-the-graph) for the website.
+[how to render the graph](#rendering-the-graph) for a website.
 
 ## Source ownership
 
@@ -102,8 +102,8 @@ Merges that touch these files have checks of their own:
 
 ## Rendering the graph
 
-`autoform render` writes the data that the website shows: the map, in `dependencies/map/data/`,
-and the dependency catalog, `dependencies/index.json`
+`autoform render` writes the data that a website needs to show the graph: the map, in
+`dependencies/map/data/`, and the dependency catalog, `dependencies/index.json`
 ([what each holds](../../autoform/autoform_cli/reference/site.md#files-render-writes)). To
 make them at a commit X, use a dedicated checkout of X, because `lean-facts` rewrites pages and
 annotations ([What the tools own](#what-the-tools-own)). You need Python 3.11 to 3.14, uv and

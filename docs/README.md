@@ -61,7 +61,6 @@ Three worked examples:
 - [Version bumps](infra/version-bumps.md): moving Lean and its libraries.
 - [What limits the pace](infra/scaling.md): shared files, reviews, builds,
   GitHub limits, and working safely.
-- Website: [web/README.md](../web/README.md).
 
 ## Using the library
 

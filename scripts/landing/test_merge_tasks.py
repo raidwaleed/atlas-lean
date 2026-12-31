@@ -112,7 +112,7 @@ class Paths(unittest.TestCase):
                            ("scripts/graph/a.py", "scripts"), ("graph/a/b/c.md", "graph"),
                            (".github/merge-areas.json", "workflows"), (".github", "other"),
                            (".agents/skills/a/SKILL.md", "skills"), ("AGENTS.md", "skills"), ("docs", "other"),
-                           ("docs/infra/merging.md", "docs"), ("README.md", "docs"), ("web/a.html", "web"),
+                           ("docs/infra/merging.md", "docs"), ("README.md", "docs"),
                            ("autoform/a.py", "autoform"), ("NOTICE", "other"), ("formalization.yaml", "other")):
             with self.subTest(path=path):
                 self.assertEqual(merge_areas.area_of(path, ENTRIES), area)
