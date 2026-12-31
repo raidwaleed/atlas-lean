@@ -59,3 +59,9 @@ example (y : Y) (x : X) (t : T) (z : Z) (g : Input G (volume : Measure T)) :
 
 example (x : X) : IsModeLocation (fun _ : X => 1) x.val :=
   ⟨x, rfl, fun _ _ => le_rfl⟩
+
+-- The location label depends only on the measurement law: two models with the same location
+-- functional give the same label to almost everywhere equal measurement densities.
+example (m₁ m₂ : Model μ X T Z G M) (t u : T)
+    (h : (fun x => m₁.xGivenT.f x t) =ᵐ[volume] fun x => m₂.xGivenT.f x u) : t = u :=
+  Subtype.ext ((m₁.location t _ (Filter.EventuallyEq.refl _ _)).symm.trans (m₂.location u _ h))
