@@ -23,26 +23,26 @@ private abbrev b : Pt := ((0, 1), (2, 0))
 private abbrev d : Pt := ((0, 0), (1, 0))
 
 -- Vertical line with negative abscissa, and a singleton off that line.
-example : verify (bitEncode (([a, b, ((0, 1), (1, 0)), d], 2) : CoveringPointsByLinesInstance),
-    bitEncode ([(a, b), (d, d)] : Cert)) = true := by decide +kernel
+example : check (([a, b, ((0, 1), (1, 0)), d], 2), [(a, b), (d, d)]) = true := by decide
 
 -- A vanishing determinant for equal endpoints does not certify the whole plane.
-example : verify (bitEncode (([a, b], 1) : CoveringPointsByLinesInstance),
-    bitEncode ([(a, a)] : Cert)) = false := by decide +kernel
+example : check (([a, b], 1), [(a, a)]) = false := by decide
 
 -- Repeated points compare equal despite different signed representations.
-example : verify (bitEncode (([a, ((1, 2), (1, 1))], 1) : CoveringPointsByLinesInstance),
-    bitEncode ([(a, b)] : Cert)) = false := by decide +kernel
+example : check (([a, ((1, 2), (1, 1))], 1), [(a, b)]) = false := by decide
 
 -- A cover exceeding the budget is not a certificate.
-example : verify (bitEncode (([a, b], 1) : CoveringPointsByLinesInstance),
-    bitEncode ([(a, a), (b, b)] : Cert)) = false := by decide +kernel
+example : check (([a, b], 1), [(a, a), (b, b)]) = false := by decide
+
+-- Decode the paired words as in the shared verifier.
+private def checkEncoded (x w : List Bool) : Bool :=
+  (bitDecode (delimit x ++ w)).elim false check
 
 -- Noncanonical budget two, empty point set and empty certificate.
-example : verify (delimit [] ++ [false], []) = true := by decide
+example : checkEncoded (delimit [] ++ [false]) [] = true := by decide
 
-example : verify (delimit [], []) = false := by decide
-example : verify ([true], []) = false := by decide
-example : verify (delimit [] ++ [true], [true]) = false := by decide
+example : checkEncoded (delimit []) [] = false := by decide
+example : checkEncoded [true] [] = false := by decide
+example : checkEncoded (delimit [] ++ [true]) [true] = false := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.CoveringPointsByLines

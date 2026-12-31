@@ -11,14 +11,11 @@ module
 public import CSLibExt.Complexity.NPComplete.CoveringPointsByLinesDefs
 public import CSLibExt.Complexity.NPComplete.TwoDirRecognitionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PairProjection
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import MathlibExt.Computability.TuringMachine.Iteration
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -38,10 +35,8 @@ the values of the signed coordinates, not their possibly nonunique representatio
 namespace MetaMathlibExt.Complexity.NPComplete.CoveringPointsByLines
 
 open GeometricTravelingSalesman (point toInt)
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding Computability
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 private abbrev Pt := (ℕ × ℕ) × (ℕ × ℕ)
 private abbrev Cert := List (Pt × Pt)
@@ -157,153 +152,42 @@ private theorem short_cover {i : CoveringPointsByLinesInstance} (hk : 0 < i.2)
     obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hl
     exact hmem k (Finset.mem_toList.mp hk)
 
-/-! ### Arithmetic on signed coordinates -/
+/-! ### Checking decoded instances and covers -/
 
-private def rawPt (w : Bits) := (rawInt (firstFrame w), rawInt (afterFrame w))
+private def check (z : CoveringPointsByLinesInstance × Cert) : Bool :=
+  let i := z.1
+  let c := z.2
+  (decide (i.1.map point).Nodup && decide (0 < i.2)) &&
+    (decide (c.length ≤ i.2) && i.1.all fun q => c.any fun l =>
+      incident (point q) (point l.1) (point l.2))
 
-private theorem rawPt_decode {w : Bits} {a : Pt} (h : bitDecode w = some a) :
-    rawPt w = point a :=
-  Prod.ext (rawInt_decode (decode_pair_fields h).1) (rawInt_decode (decode_pair_fields h).2)
+private theorem check_iff {i : CoveringPointsByLinesInstance} {c : Cert} :
+    check (i, c) ↔ WellFormed i ∧ Covers i c := by
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.any_eq_true,
+    WellFormed, Covers]
 
-private theorem polyPointEq {f g : Bits → Bits} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime fun s => decide (rawPt (f s) = rawPt (g s)) := by
-  have h := combine Bool.and
-    ((PolySigned.ofRawInt (hf.comp polyFirstFrame)).eq
-      (PolySigned.ofRawInt (hg.comp polyFirstFrame)))
-    ((PolySigned.ofRawInt (hf.comp polyAfterFrame)).eq
-      (PolySigned.ofRawInt (hg.comp polyAfterFrame)))
-  convert h using 2 with s
-  simp [rawPt, Prod.ext_iff]
+attribute [local fun_prop] PolyRaw.le
 
-private def hit (q l : Bits) := incident (rawPt q) (rawPt (firstFrame l)) (rawPt (afterFrame l))
+private theorem polyCheck : PolyRaw check := by
+  -- Keep signed quantities as differences of naturals until the final comparison.
+  have eq (a b c d : ℕ) : (a : ℤ) - b = (c : ℤ) - d ↔ a + d = c + b := by omega
+  have sub (a b c d : ℕ) : ((a : ℤ) - b) - ((c : ℤ) - d) =
+      ((a + d : ℕ) : ℤ) - (b + c : ℕ) := by omega
+  have mul (a b c d : ℕ) : ((a : ℤ) - b) * ((c : ℤ) - d) =
+      ((a * c + b * d : ℕ) : ℤ) - (a * d + b * c : ℕ) := by push_cast; ring
+  unfold check
+  refine PolyRaw.and_comp (PolyRaw.and_comp ?_ (by fun_prop)) ?_
+  · refine (PolyRaw.listPairwise (h := fun z : CoveringPointsByLinesInstance × Cert => z.1.1)
+      (R := fun _ a b => !decide (point a = point b)) (by fun_prop) ?_).congr ?_
+    · simp only [point, toInt, Prod.mk.injEq, eq]
+      fun_prop
+    · intro z
+      rw [Bool.eq_iff_iff]
+      simp [List.Nodup, List.pairwise_map]
+  · simp only [incident, point, toInt, Prod.mk.injEq, sub, mul, eq]
+    fun_prop
 
-private theorem polyHit : IsPolyTime fun s => hit (firstFrame s) (afterFrame s) := by
-  have a := polyAfterFrame.comp polyFirstFrame
-  have b := polyAfterFrame.comp polyAfterFrame
-  have ax := PolySigned.ofRawInt (a.comp polyFirstFrame)
-  have ay := PolySigned.ofRawInt (a.comp polyAfterFrame)
-  have qx := PolySigned.ofRawInt (polyFirstFrame.comp polyFirstFrame)
-  have qy := PolySigned.ofRawInt (polyFirstFrame.comp polyAfterFrame)
-  have bx := PolySigned.ofRawInt (b.comp polyFirstFrame)
-  have by' := PolySigned.ofRawInt (b.comp polyAfterFrame)
-  exact combine Bool.or (polyPointEq polyFirstFrame a)
-    (combine Bool.and (polyNotB (polyPointEq a b))
-      (((qx.sub ax).mul (by'.sub ay)).eq ((qy.sub ay).mul (bx.sub ax))))
-
-/-! ### Rejecting repeated points -/
-
--- Drop the first point unless it occurs again. In the latter case the state is fixed,
--- so the loop cannot end on the empty list.
-private def dropUnique (x : Bits) : Bits :=
-  if anyF (fun a b => decide (rawPt a = rawPt b)) (firstFrame x) (afterFrame x) then x
-  else afterFrame x
-
-private def distinct (x : Bits) := (dropUnique^[(bitEncode x).length + 1] x).isEmpty
-
-private theorem polyDistinct : IsPolyTime distinct := by
-  have hs : IsPolyTime dropUnique :=
-    polyIte (polyAnyF (P := fun a b => decide (rawPt a = rawPt b))
-      (polyPointEq polyFirstFrame polyAfterFrame) polyFirstFrame polyAfterFrame)
-      (isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst) polyAfterFrame
-  exact (hs.iterate 0 fun x => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := length_afterFrame_le x
-    unfold dropUnique
-    split <;> omega).comp polyIsEmpty
-
-private theorem distinct_run (bs : List Bits) (k : ℕ) (hk : bs.length ≤ k) :
-    (dropUnique^[k] (bs.map delimit).flatten).isEmpty ↔ (bs.map rawPt).Nodup := by
-  induction bs generalizing k with
-  | nil =>
-    have he : dropUnique [] = [] := rfl
-    simp [Function.iterate_fixed he]
-  | cons b bs ih =>
-    cases k with
-    | zero => simp at hk
-    | succ k =>
-      simp only [List.map_cons, List.flatten_cons, List.nodup_cons]
-      have ht : anyF (fun a c => decide (rawPt a = rawPt c)) b (bs.map delimit).flatten ↔
-          rawPt b ∈ bs.map rawPt := by
-        simp only [anyF, undelimitBlocks_flatten_delimit, List.any_eq_true, decide_eq_true_eq,
-          List.mem_map]
-        exact exists_congr fun _ => and_congr_right fun _ => eq_comm
-      by_cases hm : rawPt b ∈ bs.map rawPt
-      · have he : dropUnique (delimit b ++ (bs.map delimit).flatten) =
-            delimit b ++ (bs.map delimit).flatten := by simp [dropUnique, ht.mpr hm]
-        rw [Function.iterate_fixed he]
-        simp [hm, List.isEmpty_iff, ← List.length_eq_zero_iff, length_delimit]
-      · have he : dropUnique (delimit b ++ (bs.map delimit).flatten) =
-            (bs.map delimit).flatten := by simp [dropUnique, ht, hm]
-        rw [Function.iterate_succ_apply, he, ih _ (by simpa using hk)]
-        simp [hm]
-
-private theorem distinct_decode {x : Bits} {ps : List Pt} (hx : bitDecode x = some ps) :
-    distinct x ↔ (ps.map point).Nodup := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some ps at hx
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hx
-  have eq : bs.map rawPt = ps.map point := by
-    have hf := List.mapM_eq_some_iff_forall₂.mp hm
-    clear hb hm hx
-    induction hf with
-    | nil => rfl
-    | cons h _ ih => simp [rawPt_decode h, ih]
-  rw [distinct, ← eq, blocks_decode_sound hb]
-  apply distinct_run
-  rw [length_bitEncode_bits]
-  have := length_le_length_flatten_delimit bs
-  omega
-
-/-! ### The verifier on raw words -/
-
-private def verify (p : Bits × Bits) : Bool :=
-  let x := p.1
-  let w := p.2
-  (bitDecode (α := CoveringPointsByLinesInstance) x).isSome &&
-    (bitDecode (α := Cert) w).isSome && distinct (firstFrame x) &&
-    !(afterFrame x).isEmpty && !frameLt (afterFrame x) w &&
-    allF (fun c q => anyF hit q c) w (firstFrame x)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hc := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hp := polyDecodable_prod hc hc
-  have hi := polyDecodable_prod (polyDecodable_list hp) polyDecodable_nat
-  have hw := polyDecodable_list (polyDecodable_prod hp hp)
-  have hu : IsPolyTime unframeBits := polyBlocks [] (fun b => [b]) (fun _ => [])
-  have hx := polyFirstFrame.comp hu
-  have hy := polyAfterFrame.comp hu
-  have hl := hx.comp polyFirstFrame
-  have hk := hx.comp polyAfterFrame
-  have hall := polyAllF (P := fun c q => anyF hit q c)
-    (polyAnyF polyHit polyAfterFrame polyFirstFrame) hy hl
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (hi _ hx) (hw _ hy)) (hl.comp polyDistinct))
-    (polyNotB (hk.comp polyIsEmpty))) (polyNotB (polyFrameLt hk hy))) hall
-  apply polyFromRaw h
-  intro p
-  rw [show bitEncode p = delimit (bitEncode p.1) ++ bitEncode p.2 from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-  rfl
-
-private theorem verify_decode {x w : Bits} {i : CoveringPointsByLinesInstance} {c : Cert}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    verify (x, w) ↔ WellFormed i ∧ Covers i c := by
-  obtain ⟨hp, hk⟩ := decode_pair_fields hx
-  change some (decodeNat (afterFrame x)) = some i.2 at hk
-  have he : allF (fun c q => anyF hit q c) w (firstFrame x) =
-      i.1.all fun q => c.any fun l => incident (point q) (point l.1) (point l.2) := by
-    refine allF_decode hp fun r q hr => anyF_decode hw fun b l hb => ?_
-    rw [hit, rawPt_decode hr, rawPt_decode (decode_pair_fields hb).1,
-      rawPt_decode (decode_pair_fields hb).2]
-  have hne : afterFrame x ≠ [] ↔ i.2 ≠ 0 := by
-    rw [← Option.some.inj hk]
-    exact not_congr (decodeNat_eq_zero_iff _).symm
-  simp only [verify, hx, hw, Option.isSome_some, Bool.and_eq_true, true_and,
-    distinct_decode hp, Bool.not_eq_true', List.isEmpty_eq_false_iff,
-    hne, frameLt_decode hw, Option.some.inj hk, decide_eq_false_iff_not,
-    not_lt, he, List.all_eq_true, List.any_eq_true, WellFormed, Covers, Nat.pos_iff_ne_zero,
-    and_assoc]
-
-/-! ### Bounding the certificate -/
+/-! ### Encoding lengths and NP membership -/
 
 -- Normalizing each of four payloads adds at most one bit before framing.
 private theorem point_length {w : Bits} {a : Pt} (h : bitDecode w = some a) :
@@ -342,47 +226,36 @@ public theorem input_point_length {x : List Bool} {i : CoveringPointsByLinesInst
   unfold f at h₁
   omega
 
-private theorem certificate_length {x : Bits} {i : CoveringPointsByLinesInstance} {c : Cert}
-    (hx : bitDecode x = some i) (hc : c.length ≤ i.1.length)
-    (hm : ∀ l ∈ c, l.1 ∈ i.1 ∧ l.2 ∈ i.1) :
-    (bitEncode c).length ≤ x.length * (6 * x.length + 57) := by
-  have hp := input_point_length hx
-  refine le_trans (b := c.length * (6 * x.length + 57)) ?_
-    (Nat.mul_le_mul_right _ (hc.trans (decoded_fst_list_length_le hx)))
-  clear hc
-  induction c with
-  | nil => rw [List.length_nil, Nat.zero_mul]; exact le_rfl
-  | cons l c ih =>
-    have h := ih fun m h => hm m (List.mem_cons_of_mem _ h)
-    obtain ⟨ha, hb⟩ := hm l List.mem_cons_self
-    have := hp _ ha
-    have := hp _ hb
-    change (delimit (delimit (bitEncode l.1) ++ bitEncode l.2) ++ bitEncode c).length ≤ _
-    rw [List.length_cons, Nat.succ_mul]
-    simp only [List.length_append, length_delimit]
-    omega
-
 /-- **COVERING POINTS BY LINES belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem coveringPointsByLines_mem_NP :
     coveringPointsByLinesDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.X * (Polynomial.C 6 * Polynomial.X + Polynomial.C 57),
-    verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := CoveringPointsByLinesInstance) x with
-  | none => simp [coveringPointsByLinesDec, hx, verify]
-  | some i =>
-    simp only [coveringPointsByLinesDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hl, hm⟩ := short_cover hw.2 hf
-      exact ⟨bitEncode c, by simpa using certificate_length hx hl hm,
-        (verify_decode hx (bitDecode_bitEncode _)).mpr ⟨hw, hc⟩⟩
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        obtain ⟨hi, hc⟩ := (verify_decode hx hw).mp hv
-        exact ⟨hi, feasible_of_covers hc⟩
+  have cn := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have dn := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  have cp := polyCanonical_prod cn cn
+  have dp := polyDecodable_prod dn dn
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ CoveringPointsByLinesFeasible i)
+    (polyCanonical_prod (polyCanonical_list cp) polyCanonical_nat)
+    (polyDecodable_prod (polyDecodable_list dp) polyDecodable_nat)
+    (polyCanonical_list (polyCanonical_prod cp cp)) (polyDecodable_list (polyDecodable_prod dp dp))
+    (fun x => ?_) polyCheck (fun i c h => ?_) (Polynomial.X * (3 * Polynomial.X)) ?_
+  · cases hx : bitDecode (α := CoveringPointsByLinesInstance) x <;>
+      simp [coveringPointsByLinesDec, hx]
+  · obtain ⟨hw, hc⟩ := check_iff.mp h
+    exact ⟨hw, feasible_of_covers hc⟩
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨c, hc, hl, hm⟩ := short_cover hw.2 hf
+    refine ⟨c, check_iff.mpr ⟨hw, hc⟩, ?_⟩
+    -- Both endpoints of each pair chosen by `short_cover` occur in the input list.
+    have hi := PolyRaw.length_encode_prod i
+    have hlen := hl.trans (PolyRaw.length_le_encode_list i.1)
+    simp only [Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_ofNat]
+    refine (PolyRaw.length_encode_list_le c (3 * (bitEncode i.1).length + 1) ?_).trans
+      (Nat.mul_le_mul (by omega) (by omega))
+    intro l h
+    rw [PolyRaw.length_encode_prod]
+    have := PolyRaw.length_encode_mem_le (hm l h).1
+    have := PolyRaw.length_encode_mem_le (hm l h).2
+    omega
 
 end MetaMathlibExt.Complexity.NPComplete.CoveringPointsByLines
