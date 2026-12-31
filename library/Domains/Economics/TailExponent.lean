@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Convex.Function
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
@@ -64,8 +65,12 @@ private theorem term_nonneg {n : ℕ} (a w : Fin n → ℝ)
     0 ≤ w i * Real.rpow (a i) s :=
   mul_nonneg (hw_nonneg i) (Real.rpow_pos_of_pos (hpos i) s).le
 
-/-- `φ(0) = 1`: every real power at `0` is `1`, so the sum is the weight sum. -/
-private theorem momentFn_zero {n : ℕ} (a w : Fin n → ℝ)
+/-- **The moment function at zero.** For weights $w$ with $\sum_i w_i = 1$, the moment function
+$\varphi(s) = \sum_i w_i a_i^s$ satisfies $\varphi(0) = 1$: every real power at $0$ is $1$, so
+the sum is the weight sum.
+
+Source: derived here. -/
+theorem momentFn_zero {n : ℕ} (a w : Fin n → ℝ)
     (hw_sum : ∑ i, w i = 1) : momentFn n a w 0 = 1 := by
   simpa only [momentFn, Real.rpow_eq_pow, Real.rpow_zero, mul_one] using hw_sum
 
@@ -95,9 +100,14 @@ private theorem strictConvexOn_mul_rpow {c b : ℝ} (hc : 0 < c) (hb : 1 < b) :
   rw [harg]
   linarith [mul_lt_mul_of_pos_left hstrict hc]
 
-/-- `φ` is strictly convex: each summand is convex, a summand with positive weight and value
-above `1` is strictly convex, and that strict summand makes the sum strict. -/
-private theorem momentFn_strictConvexOn {n : ℕ} (a w : Fin n → ℝ)
+/-- **The moment function is strictly convex.** For positive values $a_i$, nonnegative weights
+$w_i$ and some $i$ with $w_i > 0$ and $a_i > 1$, the moment function
+$\varphi(s) = \sum_i w_i a_i^s$ is strictly convex on $\mathbb{R}$: each summand is convex, a
+summand with positive weight and value above $1$ is strictly convex, and that strict summand makes
+the sum strict.
+
+Source: derived here. -/
+theorem momentFn_strictConvexOn {n : ℕ} (a w : Fin n → ℝ)
     (hpos : ∀ i, 0 < a i) (hw_nonneg : ∀ i, 0 ≤ w i)
     (hgt : ∃ i, 0 < w i ∧ 1 < a i) :
     StrictConvexOn ℝ Set.univ (momentFn n a w) := by
@@ -123,9 +133,12 @@ private theorem exists_gt_one {n : ℕ} (a w : Fin n → ℝ)
   exact ⟨M, hM1, hM.trans_le (Finset.single_le_sum
     (fun i _ => term_nonneg a w hw_nonneg hpos M i) (Finset.mem_univ i₀))⟩
 
-/-- If `φ` is strictly convex on `ℝ`, `φ(0) = 1`, `0 < b`, and `φ(b) ≤ 1`, then `φ(s) < 1`
-for `0 < s < b`. -/
-private theorem momentFn_lt_one_of_lt_of_le_one {n : ℕ} (a w : Fin n → ℝ)
+/-- **Between zero and a point where it is at most one, the moment function is below one.** If the
+moment function $\varphi$ is strictly convex on $\mathbb{R}$ with $\varphi(0) = 1$, and
+$\varphi(b) \le 1$ for some $b > 0$, then $\varphi(s) < 1$ for $0 < s < b$.
+
+Source: derived here. -/
+theorem momentFn_lt_one_of_lt_of_le_one {n : ℕ} (a w : Fin n → ℝ)
     (hφ : StrictConvexOn ℝ Set.univ (momentFn n a w))
     (h0 : momentFn n a w 0 = 1)
     {b s : ℝ} (hb0 : 0 < b) (hb : momentFn n a w b ≤ 1)
@@ -149,9 +162,12 @@ private theorem momentFn_lt_one_of_mem_Ioc {n : ℕ} (a w : Fin n → ℝ)
   · exact h1
   · exact momentFn_lt_one_of_lt_of_le_one a w hφ h0 zero_lt_one h1.le hs0 hs1'
 
-/-- If `φ(0) = 1`, then above a positive root `φ` is above `1`, by strict convexity on the
-segment from `0`. -/
-private theorem one_lt_momentFn_of_lt_of_root {n : ℕ} (a w : Fin n → ℝ)
+/-- **Above a positive root the moment function is above one.** If the moment function $\varphi$
+is strictly convex on $\mathbb{R}$ with $\varphi(0) = 1$, and $\varphi(\mu) = 1$ for some
+$\mu > 0$, then $\varphi(s) > 1$ for $s > \mu$, by strict convexity on the segment from $0$.
+
+Source: derived here. -/
+theorem one_lt_momentFn_of_lt_of_root {n : ℕ} (a w : Fin n → ℝ)
     (hφ : StrictConvexOn ℝ Set.univ (momentFn n a w))
     (h0 : momentFn n a w 0 = 1)
     {μ s : ℝ} (hμ0 : 0 < μ) (hμ : momentFn n a w μ = 1)
