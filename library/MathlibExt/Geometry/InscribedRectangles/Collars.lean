@@ -54,15 +54,9 @@ private lemma family (C : Curve) : Nonempty (Family C) := by
   · exact hc.comp_continuous (show Continuous (fun p : ℝ × Circle ↦ ((g p.1 : ℝ),p.2)) by
       unfold g; fun_prop) (fun p ↦ ⟨(g p.1).2, mem_univ _⟩)
   · intro u hu z
-    have e : (g u : ℝ) = 0 := by
-      unfold g
-      rw [Set.projIcc_of_le_left zero_le_one (by linarith)]
-    rw [e, h₀]
+    simpa only [g, projIcc_of_le_left zero_le_one (show 4*u - 5/2 ≤ 0 by linarith)] using h₀ z
   · intro u hu
-    have e : (g u : ℝ) = 1 := by
-      unfold g
-      rw [Set.projIcc_of_right_le zero_le_one (by linarith)]
-    rw [e, h₁]
+    simpa only [g, projIcc_of_right_le zero_le_one (show 1 ≤ 4*u - 5/2 by linarith)] using h₁
   · intro u z
     exact lt_of_lt_of_le ((hM (g u,z) ⟨(g u).2,mem_univ _⟩).trans_lt
       (lt_add_one M)) (le_max_right _ _)
@@ -199,12 +193,11 @@ private def track (x d : ℝ) (hd : d ∈ Icc (2 : ℝ) 4) : Track where
     by_cases h : u ≤ 1
     · have he : turn 1 = turn 0 := by simp [Real.fourierChar_apply', Circle.exp_two_pi]
       simp only [glue, ite_eq_left h, lower, dir, F.frame_same u he, center, he]
-    · rw [F.glue_high x d hd.1 (le_of_not_ge h), F.glue_high x d hd.1 (le_of_not_ge h),
-        (C.bands F.radius).seam]
+    · simp only [F.glue_high x d hd.1 (le_of_not_ge h), (C.bands F.radius).seam]
   twice u hu j := by
     rcases hu with rfl | rfl
     · simp only [F.core x d _ hd.2, turn_half, Circle.coe_neg, neg_sq]
-    · rw [F.glue_high x d hd.1 (by norm_num), F.glue_high x d hd.1 (by norm_num),
+    · simp only [F.glue_high x d hd.1 (by norm_num : (1 : ℝ) ≤ 2),
         show (2:ℝ)-1 = 1 by norm_num, (C.bands F.radius).twice]
 
 private lemma closes (x d : ℝ) (hd : d ∈ Icc (2 : ℝ) 4) :
@@ -244,12 +237,15 @@ private lemma circle_core (R d t : ℝ) :
   simp [tube, Complex.mul_re, Complex.mul_im, Complex.exp_ofReal_mul_I_re,
     Complex.exp_ofReal_mul_I_im]
 
-private lemma glue_level (x d u t : ℝ) (hu : u ≤ 1) : F.glue x d u t 3 = height d u := by
-  rw [glue, ite_eq_left hu]
-  rfl
-
-private lemma positive (x u t : ℝ) : 0 ≤ (C.bands F.radius).point x u t 3 :=
-  norm_nonneg _
+/-- For any deformation family, phase, depth and parameters, a nonpositive lower bound
+holds for the glued point's last coordinate exactly when it holds for the collar height. -/
+private lemma le_glue_iff (x d u t : ℝ) {a : ℝ} (ha : a ≤ 0) :
+    a ≤ F.glue x d u t 3 ↔ a ≤ height d u := by
+  unfold glue
+  split
+  · rfl
+  · exact iff_of_true (ha.trans (norm_nonneg _))
+      (le_max_of_le_right (le_min (by linarith) (by linarith)))
 
 private lemma reference (x d : ℝ) (hd : d ∈ Icc (2 : ℝ) 4) :
     (F.track x d hd).Reference F.radius d := by
@@ -257,23 +253,16 @@ private lemma reference (x d : ℝ) (hd : d ∈ Icc (2 : ℝ) 4) :
   · intro t
     simp only [track, F.core x d t hd.2]
     exact circle_core _ _ _
-  · intro u hu t
-    change -d ≤ F.glue x d u t 3
-    by_cases h : u ≤ 1
-    · rw [F.glue_level x d u t h]
-      exact le_max_left _ _
-    rw [F.glue_high x d hd.1 (le_of_not_ge h)]
-    exact le_trans (by linarith [hd.1]) (F.positive _ _ _)
+  · intro u _ t
+    exact (F.le_glue_iff x d u t (by linarith [hd.1] : -d ≤ 0)).mpr (le_max_left _ _)
   · intro u hu t
     change F.glue x d u t 3 = _
-    rw [F.glue_level x d u t (by linarith [hu.2]), height_low d hu.2]
+    rw [glue, ite_eq_left (by linarith [hu.2])]
+    exact height_low d hu.2
   · intro u hu t
-    change -1 ≤ F.glue x d u t 3
-    by_cases h : u ≤ 1
-    · rw [F.glue_level x d u t h, height_high hd.1 hu.1]
-      linarith [hu.1]
-    rw [F.glue_high x d hd.1 (le_of_not_ge h)]
-    exact le_trans (by norm_num) (F.positive _ _ _)
+    apply (F.le_glue_iff x d u t (by norm_num : (-1 : ℝ) ≤ 0)).mpr
+    rw [height_high hd.1 hu.1]
+    linarith [hu.1]
   · intro u hu h t
     have he : F.center u t = turn t := by
       rw [center, radial_eq (by linarith [hd.2]), one_smul, F.low u hu.2]
@@ -283,16 +272,7 @@ private lemma reference (x d : ℝ) (hd : d ∈ Icc (2 : ℝ) 4) :
 private lemma level_pair {d e u v : ℝ} (hd : 2 ≤ d) (he : 2 ≤ e)
     (eq : height d u = height e v) :
     (5 / 8 ≤ u ∧ u = v) ∨ (u ≤ 5 / 8 ∧ v ≤ 5 / 8) := by
-  by_cases hu : u ≤ 5 / 8 <;> by_cases hv : v ≤ 5 / 8
-  · exact Or.inr ⟨hu,hv⟩
-  · rw [height_low _ hu, height_high he (le_of_not_ge hv)] at eq
-    have : max (-d) (8*u-6) ≤ -1 := max_le (by linarith) (by linarith)
-    linarith
-  · rw [height_high hd (le_of_not_ge hu), height_low _ hv] at eq
-    have : max (-e) (8*v-6) ≤ -1 := max_le (by linarith) (by linarith)
-    linarith
-  · rw [height_high hd (le_of_not_ge hu), height_high he (le_of_not_ge hv)] at eq
-    exact Or.inl ⟨le_of_not_ge hu, by linarith⟩
+  grind only [height, max_def, min_def]
 
 private lemma center_norm {u : ℝ} (hu : u ≤ 5 / 8) (t : ℝ) : ‖F.center u t‖ = radial u := by
   rw [center, F.low u hu, norm_smul, Circle.norm_coe, mul_one]
@@ -308,16 +288,13 @@ private lemma lower_inj {x y d e u v t s : ℝ} (hd : d ∈ Icc (2 : ℝ) 4)
     · have ht : 1 / 4 ≤ u := by linarith
       simp only [center, radial_eq ht, one_smul] at hc
       exact ⟨ht,ht,F.frame_same u (F.inj u hc)⟩
-    · have hv₁ : 1 / 4 ≤ v := by
-        by_contra! h'
-        rw [height_low _ hu, height_low _ hv', max_eq_left (by linarith [he.2] : 8*v-6 ≤ -e)] at hh
-        linarith [le_max_left (-d) (8*u-6)]
+    · rw [height_low _ hu, height_low _ hv'] at hh
+      have hv₁ : 1 / 4 ≤ v := by grind only [mem_Icc, max_def]
       have hrad := congrArg norm hc
       rw [F.center_norm hu, F.center_norm hv', radial_eq hv₁] at hrad
       have hu₁ : 1 / 4 ≤ u := by
-        by_contra! h'
-        have lt : radial u < 1 := max_lt zero_lt_one (min_lt_of_right_lt (by linarith))
-        exact lt.ne hrad
+        have : 1 ≤ 8*u - 1 := (projIcc_eq_right zero_lt_one).mp (Subtype.ext hrad)
+        linarith
       rw [center, center, radial_eq hu₁, radial_eq hv₁, one_smul, one_smul,
         F.low u hu, F.low v hv'] at hc
       refine ⟨hu₁,hv₁,?_⟩
@@ -326,10 +303,12 @@ private lemma lower_inj {x y d e u v t s : ℝ} (hd : d ∈ Icc (2 : ℝ) 4)
   have hn : F.frame v s ≠ 0 := norm_ne_zero_iff.mp (by rw [F.frame_norm]; norm_num)
   exact Circle.ext (mul_left_cancel₀ hn hv)
 
-private lemma negative (x : ℝ) {d u : ℝ} (hd : 2 ≤ d) (hu : u < 1) (t : ℝ) :
-    F.glue x d u t 3 < 0 := by
-  rw [F.glue_level x d u t hu.le]
-  exact max_lt (by linarith) (min_lt_of_right_lt (by linarith))
+/-- For any deformation family, phase and parameters at depth at least two, the last
+coordinate of the glued point is nonnegative exactly at or above the seam $u = 1$. -/
+private lemma glue_nonneg_iff (x d u t : ℝ) (hd : 2 ≤ d) :
+    0 ≤ F.glue x d u t 3 ↔ 1 ≤ u := by
+  rw [F.le_glue_iff _ _ _ _ le_rfl, height, le_max_iff, le_min_iff]
+  grind
 
 private lemma separate {x y d e : ℝ} (hd : d ∈ Icc (2 : ℝ) 4) (he : e ∈ Icc (2 : ℝ) 4)
     (hde : d < e) (hs : (C.bands F.radius).Separate x y) :
@@ -339,21 +318,17 @@ private lemma separate {x y d e : ℝ} (hd : d ∈ Icc (2 : ℝ) 4) (he : e ∈ 
   change F.glue y e v s = F.glue x d u t at eq
   change u ∈ Icc (0:ℝ) 2 at hu
   change v ∈ Icc (0:ℝ) 2 at hv
-  rcases lt_or_ge u 1 with l | l <;> rcases lt_or_ge v 1 with r | r
-  · rw [glue, glue, ite_eq_left r.le, ite_eq_left l.le] at eq
+  have same : 1 ≤ v ↔ 1 ≤ u := by
+    rw [← F.glue_nonneg_iff y e v s he.1, ← F.glue_nonneg_iff x d u t hd.1, eq]
+  rcases lt_or_ge u 1 with l | l
+  · have r := lt_of_not_ge (mt same.mp l.not_ge)
+    rw [glue, glue, ite_eq_left r.le, ite_eq_left l.le] at eq
     have hturn := F.lower_inj hd he hde eq.symm
     have h₀ : (0:ℝ) ∈ Icc (0:ℝ) 1 := ⟨le_rfl,zero_le_one⟩
     apply hs _ h₀ _ h₀ _ h₀ _ h₀
     rw [C.band_base, C.band_base, hturn]
-  · rw [F.glue_high y e he.1 r] at eq
-    have hn := F.negative x hd.1 l t
-    rw [← eq] at hn
-    exact (F.positive _ _ _).not_gt hn
-  · rw [F.glue_high x d hd.1 l] at eq
-    have hn := F.negative y he.1 r s
-    rw [eq] at hn
-    exact (F.positive _ _ _).not_gt hn
-  · rw [F.glue_high y e he.1 r, F.glue_high x d hd.1 l] at eq
+  · have r := same.mpr l
+    rw [F.glue_high y e he.1 r, F.glue_high x d hd.1 l] at eq
     exact hs (u-1) ⟨by linarith, by linarith [hu.2]⟩ t ht
       (v-1) ⟨by linarith, by linarith [hv.2]⟩ s hs' eq.symm
 
@@ -364,22 +339,16 @@ bound, and the associated positive band family has a reference completion. -/
 public theorem exists_completion (C : Curve) :
     ∃ R, (∀ z, ‖C.point z‖ < R) ∧ Nonempty (C.bands R).Completion := by
   obtain ⟨F⟩ := family C
-  have h₂ : (2:ℝ) ∈ Icc (2:ℝ) 4 := by constructor <;> norm_num
-  let g := fun x d ↦ if hd : d ∈ Icc (2 : ℝ) 4 then F.track x d hd else F.track x 2 h₂
-  have he (x d : ℝ) (h : d ∈ Icc (2 : ℝ) 4) : g x d = F.track x d h := by
-    simp only [g, h, dite_true]
+  let g (x : ℝ) := IccExtend (by norm_num : (2 : ℝ) ≤ 4) (fun d ↦ F.track x d d.2)
   refine ⟨F.radius, ?_, ⟨⟨F.radius, F.large, C.band_periodic F.radius, g, ?_, ?_, ?_⟩⟩⟩
   · intro z
     rw [← F.high 1 (by norm_num)]
     exact F.bound _ _
   · intro x d hd
-    rw [he x d hd]
-    exact F.closes x d hd
+    simpa only [g, IccExtend_of_mem _ _ hd] using F.closes x d hd
   · intro x d hd
-    rw [he x d hd]
-    exact F.reference x d hd
-  · intro x y d e hd he' hde hs
-    rw [he x d hd, he y e he']
-    exact F.separate hd he' hde hs
+    simpa only [g, IccExtend_of_mem _ _ hd] using F.reference x d hd
+  · intro x y d e hd he hde hs
+    simpa only [g, IccExtend_of_mem _ _ hd, IccExtend_of_mem _ _ he] using F.separate hd he hde hs
 
 end MathlibExt.Geometry.InscribedRectangles.Curve
