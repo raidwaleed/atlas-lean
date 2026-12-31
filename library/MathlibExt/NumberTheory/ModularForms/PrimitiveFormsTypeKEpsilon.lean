@@ -42,7 +42,7 @@ It also proves that, for a prime `p` dividing the level `N = p M` once, a weight
 Dirichlet character `ε_M` modulo `M` with `ε_M(-1) = (-1)^k`, Li's normalization of the
 Atkin–Lehner operator at `p` squares to multiplication by `ε_M(p)` on `S_k(N, ε)`, where `ε` is the
 character modulo `N` induced from `ε_M` (`CuspForm.liAtkinLehner_sq`). The weight and parity
-premises are retained but unused by the proof.
+assumptions are not hypotheses of the theorem: the identity holds without them.
 
 ## References
 
@@ -250,51 +250,17 @@ open ModularForm Matrix
 
 variable {p M : ℕ}
 
--- The matrix `γ` with `W · W = p γ`, for an Atkin–Lehner datum `W` at `p` for the level `p M`.
-private def liGammaMat (W : AtkinLehnerDatum (p * M) p) : Matrix (Fin 2) (Fin 2) ℤ :=
-  !![(p : ℤ) * W.a ^ 2 + W.b * W.R, W.b * (W.a + 1); (p : ℤ) * W.R * (W.a + 1), W.R * W.b + p]
-
-private lemma mat_mul_mat (W : AtkinLehnerDatum (p * M) p) :
-    W.mat * W.mat = (p : ℤ) • liGammaMat W := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [AtkinLehnerDatum.mat, liGammaMat, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
-
-private lemma det_liGammaMat (W : AtkinLehnerDatum (p * M) p) : (liGammaMat W).det = 1 := by
-  rw [liGammaMat, Matrix.det_fin_two_of]
-  linear_combination ((p : ℤ) * W.a - W.R * W.b + 1) * W.bezout
-
-private def liGamma (W : AtkinLehnerDatum (p * M) p) : SL(2, ℤ) :=
-  ⟨liGammaMat W, det_liGammaMat W⟩
-
-private lemma liGamma_mem (W : AtkinLehnerDatum (p * M) p) : liGamma W ∈ Gamma0 (p * M) := by
-  rw [Gamma0_mem]
-  refine (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 ⟨W.a + 1, ?_⟩
-  change (p : ℤ) * W.R * (W.a + 1) = ((p * M : ℕ) : ℤ) * (W.a + 1)
-  rw [W.hM_int]
-
 variable [Fact p.Prime] [NeZero M]
 
-private lemma alGL_mul_alGL (W : AtkinLehnerDatum (p * M) p) :
-    W.alGL * W.alGL = GeneralLinearGroup.scalar (Fin 2)
-      (Units.mk0 (p : ℝ) (Nat.cast_ne_zero.2 (NeZero.ne p))) *
-      SpecialLinearGroup.mapGL ℝ (liGamma W) := by
-  refine Units.ext ?_
-  rw [Units.val_mul, Units.val_mul, AtkinLehnerDatum.alGL_coe, ← Matrix.map_mul, mat_mul_mat,
-    GeneralLinearGroup.coe_scalar, SpecialLinearGroup.mapGL_coe_matrix, Matrix.scalar_apply,
-    ← Matrix.smul_eq_diagonal_mul]
-  ext i j
-  change algebraMap ℤ ℝ (((p : ℤ) • liGammaMat W) i j) = (p : ℝ) * algebraMap ℤ ℝ (liGammaMat W i j)
-  rw [Matrix.smul_apply, smul_eq_mul, map_mul, map_natCast]
-
--- The lower-right entry of `γ` is a unit mod `p M`, and the induced character takes the value
--- `ε_M(p)` there.
-private lemma changeLevel_liGamma (W : AtkinLehnerDatum (p * M) p) (εM : DirichletCharacter ℂ M) :
-    εM.changeLevel (Dvd.intro_left p rfl) (((liGamma W) 1 1 : ℤ) : ZMod (p * M)) =
+-- The lower-right entry `R b + p` of the matrix `γ ∈ Γ₀(p M)` with `W · W = p γ`
+-- (`AtkinLehnerDatum.exists_alGL_mul_alGL_eq_scalar_mul`) is a unit mod `p M`, and the induced
+-- character takes the value `ε_M(p)` there.
+private lemma changeLevel_eq_of_lowerRight (W : AtkinLehnerDatum (p * M) p)
+    (εM : DirichletCharacter ℂ M) {γ : SL(2, ℤ)} (hγ : (γ 1 1 : ℤ) = (W.R : ℤ) * W.b + p) :
+    εM.changeLevel (Dvd.intro_left p rfl) ((γ 1 1 : ℤ) : ZMod (p * M)) =
       εM (p : ZMod M) := by
   have hR : W.R = M := (Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero (NeZero.ne p)) W.hM).symm
   set d : ℤ := W.R * W.b + p with hd
-  have hγ : ((liGamma W) 1 1 : ℤ) = d := rfl
   set u : ℤ := -W.a * d + W.R * W.b * (W.a + 1) + p * W.a * (W.a + 1) with hu
   have hdu : d * u = 1 + ((p * M : ℕ) : ℤ) * (W.b * (W.a + 1) ^ 2) := by
     rw [W.hM_int, hu, hd]
@@ -334,18 +300,16 @@ The character value is taken modulo $M$, not modulo $N$.
 
 Here the integers $a, b$ are those of an Atkin–Lehner datum for $N$ at $p$, whose complementary
 factor is $M$, and $V_p^N$ is $p^{1-k/2}$ times the weight-$k$ Atkin–Lehner slash by $W$, whose
-determinant factor is $p^{k-1}$. The hypotheses $p\nmid M$, $k\ge 1$ and
-$\varepsilon_M(-1)=(-1)^k$ are the page's; they are retained but unused by the proof, the integers
-$a, b$ already forcing $p\nmid M$.
+determinant factor is $p^{k-1}$. The assumptions $p\nmid M$, $k\ge 1$ and
+$\varepsilon_M(-1)=(-1)^k$ are the page's and are not hypotheses of the theorem: the identity holds
+without them, the integers $a, b$ already forcing $p\nmid M$.
 
 Source: as stated on the repository page
 `graph/roadmap/NumberTheory/algebraic-number-theory/galois-representations/`
 `deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-rankin-bound/`
-`square-of-li-s-atkin-lehner-operator.md`, which gives no full reference for it and credits
-W. Stein, *Newforms and Euler Products*, Math 252 lecture notes, 10 November 2003, §11.1, p. 94
-(slash normalization) and p. 96, paragraph after Definition 11.1.8 (operator $W_q^M$ and its
-square), with exponent $1$, lower-left entry equal to the level and character induced from the
-level divided by the prime (not read; unverified). -/
+`square-of-li-s-atkin-lehner-operator.md`, which credits W. Stein, *Newforms and Euler Products*,
+Math 252 lecture notes (10 November 2003) (§11.1, p. 94 (slash normalization) and p. 96, paragraph
+after Definition 11.1.8 (operator $W_q^M$ and its square)) (not read; unverified). -/
 theorem liAtkinLehner_sq (εM : DirichletCharacter ℂ M)
     (W : AtkinLehnerDatum (p * M) p)
     (f : CuspForm (Gamma1 (p * M)) k)
@@ -353,6 +317,7 @@ theorem liAtkinLehner_sq (εM : DirichletCharacter ℂ M)
     let V : (ℍ → ℂ) → ℍ → ℂ := fun g => (((p : ℝ) ^ (1 - (k : ℝ) / 2) : ℝ) : ℂ) • alSlash W k g
     V (V ⇑f) = εM (p : ZMod M) • ⇑f := by
   intro V
+  obtain ⟨γ, hγmem, hγ11, hsq⟩ := W.exists_alGL_mul_alGL_eq_scalar_mul
   set c : ℂ := (((p : ℝ) ^ (1 - (k : ℝ) / 2) : ℝ) : ℂ) with hc
   have hp0 : (0 : ℝ) < p := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne p))
   -- `alSlash W k` is `ℂ`-linear, the determinant `p` being positive.
@@ -362,18 +327,18 @@ theorem liAtkinLehner_sq (εM : DirichletCharacter ℂ M)
     rw [alSlash_def, alSlash_def, smul_slash]
     simp only [σ, hdet, ↓reduceIte, ContinuousAlgEquiv.refl_apply]
   -- The slash by `γ ∈ Γ₀(p M)` is multiplication by the character value.
-  have hneb : ⇑f ∣[k] SpecialLinearGroup.mapGL ℝ (liGamma W) =
-      εM.changeLevel (Dvd.intro_left p rfl) (((liGamma W) 1 1 : ℤ) : ZMod (p * M)) • ⇑f := by
+  have hneb : ⇑f ∣[k] SpecialLinearGroup.mapGL ℝ γ =
+      εM.changeLevel (Dvd.intro_left p rfl) ((γ 1 1 : ℤ) : ZMod (p * M)) • ⇑f := by
     ext τ
-    have h := (mem_typeSubmodule.1 hf) (liGamma W) (liGamma_mem W) τ
-    have hden := denom_ne_zero (SpecialLinearGroup.mapGL ℝ (liGamma W)) τ
-    have e : (⇑f ∣[k] SpecialLinearGroup.mapGL ℝ (liGamma W)) = ⇑f ∣[k] (liGamma W) :=
+    have h := (mem_typeSubmodule.1 hf) γ hγmem τ
+    have hden := denom_ne_zero (SpecialLinearGroup.mapGL ℝ γ) τ
+    have e : (⇑f ∣[k] SpecialLinearGroup.mapGL ℝ γ) = ⇑f ∣[k] γ :=
       (SL_slash _ _).symm
-    have hd : denom (SpecialLinearGroup.mapGL ℝ (liGamma W)) τ =
-        (((liGamma W) 1 0 : ℤ) : ℂ) * (τ : ℂ) + (((liGamma W) 1 1 : ℤ) : ℂ) := by
+    have hd : denom (SpecialLinearGroup.mapGL ℝ γ) τ =
+        ((γ 1 0 : ℤ) : ℂ) * (τ : ℂ) + ((γ 1 1 : ℤ) : ℂ) := by
       simp [denom, SpecialLinearGroup.mapGL_coe_matrix]
     rw [e, SL_slash_apply, h, Pi.smul_apply, smul_eq_mul]
-    change _ * (_ * _) * (denom (SpecialLinearGroup.mapGL ℝ (liGamma W)) τ) ^ (-k) = _
+    change _ * (_ * _) * (denom (SpecialLinearGroup.mapGL ℝ γ) τ) ^ (-k) = _
     rw [hd] at hden ⊢
     rw [_root_.zpow_neg]
     field_simp
@@ -390,9 +355,10 @@ theorem liAtkinLehner_sq (εM : DirichletCharacter ℂ M)
       rfl
     rw [hc, h2, ← Complex.ofReal_mul, ← Complex.ofReal_mul, h1, Complex.ofReal_one]
   simp only [V]
-  rw [hlin, smul_smul, alSlash_def, alSlash_def, ← SlashAction.slash_mul, alGL_mul_alGL,
-    SlashAction.slash_mul, slash_scalar_natCast, smul_slash, hneb, changeLevel_liGamma, ← hc]
-  have hdetγ : 0 < ((SpecialLinearGroup.mapGL ℝ (liGamma W)).det : ℝ) := by simp
+  rw [hlin, smul_smul, alSlash_def, alSlash_def, ← SlashAction.slash_mul, hsq,
+    SlashAction.slash_mul, slash_scalar_natCast, smul_slash, hneb,
+    changeLevel_eq_of_lowerRight W εM hγ11, ← hc]
+  have hdetγ : 0 < ((SpecialLinearGroup.mapGL ℝ γ).det : ℝ) := by simp
   simp only [σ, hdetγ, ↓reduceIte, ContinuousAlgEquiv.refl_apply]
   rw [smul_smul, smul_smul, hscal, one_mul]
 
