@@ -13,6 +13,7 @@ larger field and rank $n\ell$ over the smaller one.
 - [Partial L-functions of two weak lifts](partial-l-functions.md)
 - [Weak lifting and descent in prime degree](weak-lifting-and-descent.md)
 - [Automorphic induction at unramified places in prime degree](automorphic-induction-parameters.md)
+- [A multiplicity criterion for the inert induction parameter](inert-parameter-multiplicities.md)
 - [Automorphic induction for a cyclic extension of prime degree](cyclic-automorphic-induction.md)
 
 ## Local inputs
