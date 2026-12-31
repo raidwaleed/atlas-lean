@@ -28,271 +28,170 @@ namespace MathlibExt.AlgebraicGeometry.UchidaGlobalFunctionField.Internal
 
 variable {E L : Type*} [Field E] [Field L] [Algebra E L]
 
-private theorem mem_of_pow_mem (B : ValuationSubring L) {n : ℕ} (hn : n ≠ 0) {t : L}
-    (ht : t ^ n ∈ B) : t ∈ B := by
-  rcases B.mem_or_inv_mem t with h | h
-  · exact h
-  · rcases eq_or_ne t 0 with rfl | ht0
-    · exact zero_mem B
-    · obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
-      have he : t = t ^ (m + 1) * t⁻¹ ^ m := by
-        rw [inv_pow, pow_succ, mul_right_comm, mul_inv_cancel₀ (pow_ne_zero _ ht0), one_mul]
-      rw [he]
-      exact mul_mem ht (pow_mem h _)
+/-- If the valuation subring `B` of `L` restricts to the valuation subring `A` of `E`, then the
+valuation of `A` is equivalent to the restriction to `E` of the valuation of `B`. -/
+private theorem isEquiv_comap (B : ValuationSubring L) {A : ValuationSubring E}
+    (hB : B.comap (algebraMap E L) = A) :
+    A.valuation.IsEquiv (B.valuation.comap (algebraMap E L)) :=
+  Valuation.isEquiv_iff_val_le_one.mpr fun {x} => by
+    rw [A.valuation_le_one_iff, Valuation.comap_apply, B.valuation_le_one_iff, ← hB]
+    rfl
 
-private theorem mem_iff_algebraMap_mem (B : ValuationSubring L) {A : ValuationSubring E}
-    (hB : B.comap (algebraMap E L) = A) (e : E) : e ∈ A ↔ algebraMap E L e ∈ B := by
-  rw [← hB]
-  rfl
-
-private theorem valuation_ne_of_ramified {ℓ : ℕ} (hℓ : ℓ.Prime) (B : ValuationSubring L)
-    {A : ValuationSubring E} (hB : B.comap (algebraMap E L) = A) {α : L} {x : E}
-    (hx : α ^ ℓ = algebraMap E L x)
-    (hram : ∀ y : E, y ≠ 0 → ¬ (x / y ^ ℓ ∈ A ∧ y ^ ℓ / x ∈ A))
-    {a b : E} (ha : a ≠ 0) (hb : b ≠ 0) {i j : ℕ} (hij : i < j) (hjℓ : j < ℓ) :
-    B.valuation (algebraMap E L a * α ^ i) ≠ B.valuation (algebraMap E L b * α ^ j) := by
+/-- Let `ℓ` be a prime, `v` a valuation on `E`, and `x` a nonzero element of `E` whose value is not
+the `ℓ`-th power of the value of an element of `E`. For nonzero `a` and `b` in `E` and distinct
+`i, j < ℓ`, the elements `a ^ ℓ * x ^ i` and `b ^ ℓ * x ^ j` have different values. -/
+private theorem valuation_ne_of_ramified {Γ : Type*} [LinearOrderedCommGroupWithZero Γ] {ℓ : ℕ}
+    (hℓ : ℓ.Prime) (v : Valuation E Γ) {x : E} (hx0 : x ≠ 0) (hram : ∀ y : E, v x ≠ v y ^ ℓ)
+    {a b : E} (ha : a ≠ 0) (hb : b ≠ 0) {i j : ℕ} (hij : i ≠ j) (hi : i < ℓ) (hj : j < ℓ) :
+    v (a ^ ℓ * x ^ i) ≠ v (b ^ ℓ * x ^ j) := by
+  wlog hlt : i < j generalizing i j a b
+  · exact (this hb ha hij.symm hj hi (by omega)).symm
   intro heq
-  set w := B.valuation
-  have hx0 : x ≠ 0 := by
-    rintro rfl
-    exact hram 1 one_ne_zero (by simp)
-  have hα0 : α ≠ 0 := by
-    rintro rfl
-    rw [zero_pow hℓ.ne_zero, eq_comm, map_eq_zero] at hx
-    exact hx0 hx
-  have hfa : algebraMap E L a ≠ 0 := (map_ne_zero _).mpr ha
-  have hfb : algebraMap E L b ≠ 0 := (map_ne_zero _).mpr hb
-  have hfx : algebraMap E L x ≠ 0 := (map_ne_zero _).mpr hx0
-  -- `ε = (b / a) α ^ (j - i)` has valuation one
-  set k := j - i with hk
-  set ε : L := algebraMap E L (b / a) * α ^ k with hε
-  have hεw : w ε = 1 := by
-    have hαi : α ^ j = α ^ i * α ^ k := by rw [← pow_add, hk, Nat.add_sub_cancel' hij.le]
-    have h1 : algebraMap E L b * α ^ j = algebraMap E L a * α ^ i * ε := by
-      rw [hε, hαi, map_div₀]
-      field_simp
-    rw [h1, map_mul] at heq
-    have hne : w (algebraMap E L a * α ^ i) ≠ 0 :=
-      (Valuation.ne_zero_iff _).mpr (mul_ne_zero hfa (pow_ne_zero _ hα0))
-    exact (mul_eq_left₀ hne).mp heq.symm
-  -- `k` is invertible modulo `ℓ`
-  have hcop : Nat.Coprime k ℓ := by
-    rw [Nat.coprime_comm, hℓ.coprime_iff_not_dvd]
-    intro hd
-    exact absurd (Nat.le_of_dvd (by omega) hd) (by omega)
-  obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hℓ.one_lt
-  obtain ⟨n, hkm⟩ : ∃ n, k * m = ℓ * n + 1 := ⟨k * m / ℓ, by
-    have := Nat.div_add_mod (k * m) ℓ
-    rw [hm] at this
-    omega⟩
-  -- `α = ε ^ m * e₀` with `e₀ ∈ E`
-  set e₀ : E := (a / b) ^ m / x ^ n with he₀
-  have he₀0 : e₀ ≠ 0 := div_ne_zero (pow_ne_zero _ (div_ne_zero ha hb)) (pow_ne_zero _ hx0)
-  have hαe : α = ε ^ m * algebraMap E L e₀ := by
-    have hαkm : α ^ (k * m) = algebraMap E L x ^ n * α := by
-      rw [hkm, pow_succ, pow_mul, hx]
-    rw [hε, mul_pow, ← pow_mul, hαkm, he₀]
-    simp only [map_div₀, map_pow]
-    field_simp
-    rw [← mul_pow, div_mul_div_comm, mul_comm (algebraMap E L b) (algebraMap E L a),
-      div_self (mul_ne_zero hfa hfb), one_pow]
-  have hwα : w α = w (algebraMap E L e₀) := by
-    rw [hαe, map_mul, map_pow, hεw, one_pow, one_mul]
-  -- so `x / e₀ ^ ℓ` is a unit of `A`
-  have hwx : w (algebraMap E L x) = w (algebraMap E L (e₀ ^ ℓ)) := by
-    rw [← hx, map_pow, hwα, map_pow, map_pow]
-  have hfe : algebraMap E L (e₀ ^ ℓ) ≠ 0 := (map_ne_zero _).mpr (pow_ne_zero _ he₀0)
-  have hwe : w (algebraMap E L (e₀ ^ ℓ)) ≠ 0 := (Valuation.ne_zero_iff _).mpr hfe
-  apply hram e₀ he₀0
-  constructor
-  · rw [mem_iff_algebraMap_mem B hB, ← B.valuation_le_one_iff, map_div₀, map_div₀, hwx,
-      div_self hwe]
-  · rw [mem_iff_algebraMap_mem B hB, ← B.valuation_le_one_iff, map_div₀, map_div₀, hwx,
-      div_self hwe]
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hlt
+  -- `k + 1` is invertible modulo `ℓ`
+  obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime
+    (Nat.coprime_of_lt_prime (n := k + 1) (by omega) (by omega) hℓ).symm hℓ.one_lt
+  have hkm := Nat.div_add_mod ((k + 1) * m) ℓ
+  rw [hm] at hkm
+  generalize (k + 1) * m / ℓ = n at hkm
+  have hvx := v.ne_zero_iff.mpr hx0
+  have hk : v x ^ (k + 1) = (v a / v b) ^ ℓ := by
+    rw [div_pow, eq_div_iff (pow_ne_zero _ (v.ne_zero_iff.mpr hb))]
+    refine mul_right_cancel₀ (pow_ne_zero i hvx) ?_
+    simp only [map_mul, map_pow] at heq
+    rw [heq, add_assoc, add_comm i, pow_add _ (k + 1), mul_left_comm, mul_assoc]
+  apply hram ((a / b) ^ m / x ^ n)
+  rw [map_div₀, map_pow, map_div₀, map_pow, div_pow, pow_right_comm, ← hk, ← pow_mul, ← pow_mul,
+    ← hkm, eq_div_iff (pow_ne_zero _ hvx), pow_succ', mul_comm ℓ]
 
+/-- Let `ℓ` be a prime, `B` a valuation subring of `L` that restricts to the valuation subring `A`
+of `E`, and `α` an element of `L` whose `ℓ`-th power is the image of a nonzero `x` in `E`. If the
+`A`-value of `x` is not the `ℓ`-th power of the `A`-value of an element of `E`, then
+`∑ i < ℓ, a i * α ^ i` lies in `B` exactly when `a i ^ ℓ * x ^ i` lies in `A` for all `i < ℓ`. -/
 private theorem mem_iff_of_ramified {ℓ : ℕ} (hℓ : ℓ.Prime) (B : ValuationSubring L)
     {A : ValuationSubring E} (hB : B.comap (algebraMap E L) = A) {α : L} {x : E}
-    (hx : α ^ ℓ = algebraMap E L x)
-    (hram : ∀ y : E, y ≠ 0 → ¬ (x / y ^ ℓ ∈ A ∧ y ^ ℓ / x ∈ A)) (a : ℕ → E) :
+    (hx : α ^ ℓ = algebraMap E L x) (hx0 : x ≠ 0)
+    (hram : ∀ y : E, A.valuation x ≠ A.valuation y ^ ℓ) (a : ℕ → E) :
     (∑ i ∈ Finset.range ℓ, algebraMap E L (a i) * α ^ i) ∈ B ↔
       ∀ i < ℓ, a i ^ ℓ * x ^ i ∈ A := by
-  classical
+  have hAB := isEquiv_comap B hB
   set t : ℕ → L := fun i => algebraMap E L (a i) * α ^ i with ht
-  have hterm : ∀ i, t i ∈ B ↔ a i ^ ℓ * x ^ i ∈ A := fun i => by
-    have htpow : t i ^ ℓ = algebraMap E L (a i ^ ℓ * x ^ i) := by
-      rw [ht]
-      dsimp only
-      rw [mul_pow, ← pow_mul, mul_comm i ℓ, pow_mul, hx, map_mul, map_pow, map_pow]
-    rw [mem_iff_algebraMap_mem B hB, ← htpow]
-    exact ⟨fun h => pow_mem h _, mem_of_pow_mem B hℓ.ne_zero⟩
-  refine ⟨fun hz i hi => (hterm i).mp ?_, fun h =>
-    sum_mem fun i hi => (hterm i).mpr (h i (Finset.mem_range.mp hi))⟩
+  have htpow : ∀ i, B.valuation (t i) ^ ℓ =
+      B.valuation.comap (algebraMap E L) (a i ^ ℓ * x ^ i) := fun i => by
+    rw [Valuation.comap_apply, map_mul (algebraMap E L), map_pow (algebraMap E L),
+      map_pow (algebraMap E L), ← hx, pow_right_comm, ← mul_pow, map_pow]
+  have hterm : ∀ i, B.valuation (t i) ≤ 1 ↔ a i ^ ℓ * x ^ i ∈ A := fun i => by
+    rw [← A.valuation_le_one_iff, hAB.le_one_iff_le_one, ← htpow, pow_le_one_iff hℓ.ne_zero]
+  refine ⟨fun hz i hi => (hterm i).mp ?_, fun h => sum_mem fun i hi =>
+    (B.valuation_le_one_iff _).mp ((hterm i).mpr (h i (Finset.mem_range.mp hi)))⟩
   obtain ⟨j, hj, hjmax⟩ := Finset.exists_max_image (Finset.range ℓ)
     (fun i => B.valuation (t i)) ⟨0, Finset.mem_range.mpr hℓ.pos⟩
   have hij := hjmax i (Finset.mem_range.mpr hi)
-  rw [← B.valuation_le_one_iff]
   by_cases h0 : t j = 0
   · rw [h0, map_zero] at hij
     exact hij.trans zero_le
-  have haj : a j ≠ 0 := fun h => h0 (by simp [ht, h])
-  have hsum : B.valuation (∑ i ∈ Finset.range ℓ, t i) = B.valuation (t j) := by
-    refine Valuation.map_sum_eq_of_lt _ hj fun i' hi' => ?_
-    rw [Finset.mem_sdiff, Finset.mem_singleton] at hi'
-    refine lt_of_le_of_ne (hjmax i' hi'.1) ?_
-    by_cases hi0 : t i' = 0
-    · rw [hi0, map_zero]
-      exact ((Valuation.ne_zero_iff _).mpr h0).symm
-    have hai : a i' ≠ 0 := fun h => hi0 (by simp [ht, h])
-    rcases lt_or_gt_of_ne hi'.2 with hlt | hlt
-    · exact valuation_ne_of_ramified hℓ B hB hx hram hai haj hlt (Finset.mem_range.mp hj)
-    · exact (valuation_ne_of_ramified hℓ B hB hx hram haj hai hlt
-        (Finset.mem_range.mp hi'.1)).symm
-  have hz' := (B.valuation_le_one_iff _).mpr hz
-  rw [hsum] at hz'
-  exact hij.trans hz'
+  have ha : ∀ i, t i ≠ 0 → a i ≠ 0 := fun i hi h => hi (by simp [ht, h])
+  refine hij.trans ?_
+  rw [← Valuation.map_sum_eq_of_lt _ hj fun i' hi' => ?_]
+  · exact (B.valuation_le_one_iff _).mpr hz
+  rw [Finset.mem_sdiff, Finset.mem_singleton] at hi'
+  refine (hjmax i' hi'.1).lt_of_ne fun h => ?_
+  have hi0 : t i' ≠ 0 := by rwa [← B.valuation.ne_zero_iff, h, B.valuation.ne_zero_iff]
+  exact valuation_ne_of_ramified hℓ A.valuation hx0 hram (ha _ hi0) (ha _ h0) hi'.2
+    (Finset.mem_range.mp hi'.1) (Finset.mem_range.mp hj)
+    (hAB.eq_iff.mpr (by rw [← htpow, ← htpow, h]))
 
 open Polynomial in
+/-- Let `ℓ` be a prime, `B` a valuation subring of `L` that restricts to the valuation subring `A`
+of `E`, and `β` an element of `B` whose `ℓ`-th power is the image of an element `u` of `A`. Suppose
+`u - c ^ ℓ` has `A`-value less than one for no `c` in `A`. If the `c i` lie in `A` and
+`∑ i < ℓ, c i * β ^ i` has `B`-value less than one, then `c i` has `A`-value less than one for all
+`i < ℓ`. -/
 private theorem valuation_lt_one_of_residue {ℓ : ℕ} (hℓ : ℓ.Prime) (B : ValuationSubring L)
-    {A : ValuationSubring E} (hB : B.comap (algebraMap E L) = A) {β : L} {u : E}
-    (hu : β ^ ℓ = algebraMap E L u) (huA : u ∈ A)
-    (hres : ∀ c ∈ A, B.valuation (algebraMap E L (u - c ^ ℓ)) = 1)
-    (c : ℕ → E) (hc : ∀ i < ℓ, c i ∈ A)
-    (hsum : B.valuation (∑ i ∈ Finset.range ℓ, algebraMap E L (c i) * β ^ i) < 1) :
-    ∀ i < ℓ, B.valuation (algebraMap E L (c i)) < 1 := by
-  classical
-  have hmemA := mem_iff_algebraMap_mem B hB
-  have hβB : β ∈ B := mem_of_pow_mem B hℓ.ne_zero (hu ▸ (hmemA u).mp huA)
-  let ι : A →+* B := (algebraMap E L).restrict A B fun a ha => (hmemA a).mp ha
-  have hι : ∀ a : A, ((ι a : B) : L) = algebraMap E L a := fun _ => rfl
-  have hιloc : IsLocalHom ι := by
-    refine ⟨fun a ha => ?_⟩
-    have ha0 : (a : E) ≠ 0 := by
-      rintro h0
-      have : ι a = 0 := Subtype.ext (by rw [hι, h0, map_zero]; rfl)
-      rw [this] at ha
-      exact not_isUnit_zero ha
-    have hw : B.valuation (algebraMap E L a) = 1 := by
-      rw [← hι]
-      exact (B.valuation_eq_one_iff _).mp ha
-    have hinv : (a : E)⁻¹ ∈ A := by
-      rw [hmemA, ← B.valuation_le_one_iff, map_inv₀, map_inv₀, hw, inv_one]
-    exact IsUnit.of_mul_eq_one (⟨_, hinv⟩ : A) (Subtype.ext (mul_inv_cancel₀ ha0))
-  -- residues of elements of `A`
-  have hres0 : ∀ a : A, IsLocalRing.residue A a = 0 ↔
-      B.valuation (algebraMap E L a) < 1 := by
-    intro a
-    rw [IsLocalRing.residue_eq_zero_iff, ← hι, ← B.valuation_lt_one_iff,
-      IsLocalRing.mem_maximalIdeal, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
-      mem_nonunits_iff]
-    exact ⟨fun h h' => h (isUnit_of_map_unit ι a h'), fun h h' => h (h'.map ι)⟩
+    {A : ValuationSubring E} (hB : B.comap (algebraMap E L) = A) {β : B} {u : A}
+    (hu : (β : L) ^ ℓ = algebraMap E L u) (hres : ∀ c : A, ¬ A.valuation (u - c ^ ℓ : E) < 1)
+    (c : ℕ → A) (hsum : B.valuation (∑ i ∈ Finset.range ℓ, algebraMap E L (c i) * β ^ i) < 1) :
+    ∀ i < ℓ, A.valuation (c i) < 1 := by
+  have hAB := isEquiv_comap B hB
+  let ι : A →+* B := (algebraMap E L).restrict A B fun a ha => by rwa [← hB] at ha
+  have hιloc : IsLocalHom ι := ⟨fun a ha => (A.valuation_eq_one_iff a).mpr
+    (hAB.eq_one_iff_eq_one.mpr ((B.valuation_eq_one_iff _).mp ha))⟩
   let : Algebra (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField B) :=
     (IsLocalRing.ResidueField.map ι).toAlgebra
-  set β' : B := ⟨β, hβB⟩
-  set u' : A := ⟨u, huA⟩
-  set γ := IsLocalRing.residue B β'
-  set ū := IsLocalRing.residue A u'
+  set γ := IsLocalRing.residue B β
+  set ū := IsLocalRing.residue A u
   have hγ : γ ^ ℓ = algebraMap _ _ ū := by
-    change γ ^ ℓ = IsLocalRing.ResidueField.map ι ū
-    rw [IsLocalRing.ResidueField.map_residue, ← map_pow]
-    congr 1
-    exact Subtype.ext hu
+    change γ ^ ℓ = IsLocalRing.residue B (ι u)
+    rw [← map_pow]
+    exact congrArg _ (Subtype.ext hu)
   have hirr : Irreducible (X ^ ℓ - C ū) := by
     refine irreducible_X_pow_sub_C_of_prime hℓ fun b hb => ?_
     obtain ⟨c', rfl⟩ := IsLocalRing.residue_surjective b
-    have h0 : IsLocalRing.residue A (u' - c' ^ ℓ) = 0 := by
-      rw [map_sub, map_pow, hb, sub_self]
-    rw [hres0] at h0
-    have h1 := hres c' c'.2
-    change B.valuation (algebraMap E L ((u' : E) - (c' : E) ^ ℓ)) = 1 at h1
-    change B.valuation (algebraMap E L ((u' : E) - (c' : E) ^ ℓ)) < 1 at h0
-    rw [h1] at h0
-    exact lt_irrefl _ h0
+    refine hres c' ((A.valuation_lt_one_iff (u - c' ^ ℓ)).mp ?_)
+    rw [← IsLocalRing.residue_eq_zero_iff, map_sub, map_pow, hb, sub_self]
   have hmin : X ^ ℓ - C ū = minpoly (IsLocalRing.ResidueField A) γ :=
     minpoly.eq_of_irreducible_of_monic hirr (by simp [hγ]) (monic_X_pow_sub_C ū hℓ.ne_zero)
   -- the polynomial `P = ∑ c̄ i X ^ i`
-  let cA : ℕ → A := fun i => if h : i < ℓ then ⟨c i, hc i h⟩ else 0
-  have hcA : ∀ i ∈ Finset.range ℓ, ((cA i : A) : E) = c i := fun i hi => by
-    simp [cA, Finset.mem_range.mp hi]
   set P : (IsLocalRing.ResidueField A)[X] :=
-    ∑ i ∈ Finset.range ℓ, C (IsLocalRing.residue A (cA i)) * X ^ i
-  have hPcoeff : ∀ m, P.coeff m = if m ∈ Finset.range ℓ then IsLocalRing.residue A (cA m)
-      else 0 := fun m => by
-    simp only [P, finsetSum_coeff, coeff_C_mul_X_pow]
-    exact Finset.sum_ite_eq (Finset.range ℓ) m _
-  have hPdeg : P.degree < ℓ := by
-    rw [degree_lt_iff_coeff_zero]
+    ∑ i ∈ Finset.range ℓ, C (IsLocalRing.residue A (c i)) * X ^ i
+  have hPcoeff : ∀ m, P.coeff m = if m < ℓ then IsLocalRing.residue A (c m) else 0 := fun m => by
+    simp [P, coeff_X_pow]
+  have hPdeg : P.degree < (X ^ ℓ - C ū).degree := by
+    rw [degree_X_pow_sub_C hℓ.pos, degree_lt_iff_coeff_zero]
     intro m hm
-    simp [hPcoeff, Finset.mem_range, not_lt.mpr hm]
+    rw [hPcoeff, ite_eq_right (not_lt.mpr hm)]
   have hPeval : aeval γ P = 0 := by
-    have hsumB : (∑ i ∈ Finset.range ℓ, ι (cA i) * β' ^ i : B) ∈
-        IsLocalRing.maximalIdeal B := by
+    have hsumB : (∑ i ∈ Finset.range ℓ, ι (c i) * β ^ i : B) ∈ IsLocalRing.maximalIdeal B := by
       rw [B.valuation_lt_one_iff]
-      convert hsum using 2
       push_cast
-      exact Finset.sum_congr rfl fun i hi => by rw [hι, hcA i hi]
-    rw [← IsLocalRing.residue_eq_zero_iff] at hsumB
-    rw [← hsumB]
-    simp only [P, map_sum, map_mul, aeval_C, aeval_X, map_pow, RingHom.algebraMap_toAlgebra,
-      IsLocalRing.ResidueField.map_residue]
+      exact hsum
+    rw [← (IsLocalRing.residue_eq_zero_iff _).mpr hsumB]
+    simp only [P, map_sum, map_mul, aeval_C, aeval_X, map_pow]
     rfl
+  have hP0 := eq_zero_of_dvd_of_degree_lt (hmin ▸ minpoly.dvd _ γ hPeval) hPdeg
   intro i hi
-  by_contra hci
-  have hci' : IsLocalRing.residue A (cA i) ≠ 0 := by
-    rw [Ne, hres0, hcA i (Finset.mem_range.mpr hi)]
-    exact hci
-  have hP0 : P ≠ 0 := by
-    intro h0
-    have := hPcoeff i
-    simp only [h0, coeff_zero, Finset.mem_range, hi, ↓reduceIte] at this
-    exact hci' this.symm
-  have hle := minpoly.degree_le_of_ne_zero (IsLocalRing.ResidueField A) γ hP0 hPeval
-  rw [← hmin, degree_X_pow_sub_C hℓ.pos] at hle
-  exact absurd (hle.trans_lt hPdeg) (lt_irrefl _)
+  rw [← A.valuation_lt_one_iff, ← IsLocalRing.residue_eq_zero_iff]
+  simpa [hP0, hi] using (hPcoeff i).symm
 
+/-- Let `ℓ` be a prime, `B` a valuation subring of `L` that restricts to the valuation subring `A`
+of `E`, and `β` an element of `L` whose `ℓ`-th power is the image of an element `u` of `A`. Suppose
+`u - c ^ ℓ` has `A`-value less than one for no `c` in `A`. Then `∑ i < ℓ, b i * β ^ i`, with `b i`
+in `E`, lies in `B` exactly when `b i` lies in `A` for all `i < ℓ`. -/
 private theorem mem_iff_of_unramified {ℓ : ℕ} (hℓ : ℓ.Prime) (B : ValuationSubring L)
-    {A : ValuationSubring E} (hB : B.comap (algebraMap E L) = A) {β : L} {u : E}
-    (hu : β ^ ℓ = algebraMap E L u) (huA : u ∈ A)
-    (hres : ∀ c ∈ A, B.valuation (algebraMap E L (u - c ^ ℓ)) = 1) (b : ℕ → E) :
+    {A : ValuationSubring E} (hB : B.comap (algebraMap E L) = A) {β : L} {u : A}
+    (hu : β ^ ℓ = algebraMap E L u) (hres : ∀ c : A, ¬ A.valuation (u - c ^ ℓ : E) < 1)
+    (b : ℕ → E) :
     (∑ i ∈ Finset.range ℓ, algebraMap E L (b i) * β ^ i) ∈ B ↔ ∀ i < ℓ, b i ∈ A := by
-  classical
-  have hmemA := mem_iff_algebraMap_mem B hB
-  have hβB : β ∈ B := mem_of_pow_mem B hℓ.ne_zero (hu ▸ (hmemA u).mp huA)
-  refine ⟨fun hz => ?_, fun h => sum_mem fun i hi =>
-    mul_mem ((hmemA _).mp (h i (Finset.mem_range.mp hi))) (pow_mem hβB _)⟩
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨i₀, hi₀, hbi₀⟩ := hcon
-  set w := B.valuation
+  have hAB := isEquiv_comap B hB
+  have hmemA : ∀ e ∈ A, algebraMap E L e ∈ B := fun e he => by rwa [← hB] at he
+  have hβB : β ∈ B := by
+    rw [← B.valuation_le_one_iff, ← pow_le_one_iff hℓ.ne_zero, ← map_pow, hu,
+      B.valuation_le_one_iff]
+    exact hmemA u u.2
+  refine ⟨fun hz i hi => ?_, fun h => sum_mem fun i hi =>
+    mul_mem (hmemA _ (h i (Finset.mem_range.mp hi))) (pow_mem hβB _)⟩
   obtain ⟨j, hj, hjmax⟩ := Finset.exists_max_image (Finset.range ℓ)
-    (fun i => w (algebraMap E L (b i))) ⟨0, Finset.mem_range.mpr hℓ.pos⟩
-  have hj1 : 1 < w (algebraMap E L (b j)) := by
-    have h1 : 1 < w (algebraMap E L (b i₀)) := by
-      rw [← not_le, B.valuation_le_one_iff, ← hmemA]
-      exact hbi₀
-    exact h1.trans_le (hjmax i₀ (Finset.mem_range.mpr hi₀))
-  have hwj0 : w (algebraMap E L (b j)) ≠ 0 := (zero_lt_one.trans hj1).ne'
-  have hbj0 : b j ≠ 0 := by
-    rintro h
-    rw [h, map_zero, map_zero] at hwj0
-    exact hwj0 rfl
-  set c : ℕ → E := fun i => b i / b j with hcdef
-  have hc : ∀ i < ℓ, c i ∈ A := fun i hi => by
-    rw [hmemA, ← B.valuation_le_one_iff, hcdef, map_div₀, map_div₀]
-    exact div_le_one_of_le₀ (hjmax i (Finset.mem_range.mpr hi)) zero_le
-  have hsum : w (∑ i ∈ Finset.range ℓ, algebraMap E L (c i) * β ^ i) < 1 := by
-    have he : ∑ i ∈ Finset.range ℓ, algebraMap E L (c i) * β ^ i =
-        (∑ i ∈ Finset.range ℓ, algebraMap E L (b i) * β ^ i) * (algebraMap E L (b j))⁻¹ := by
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [hcdef, map_div₀]
-      ring
-    rw [he, map_mul, map_inv₀]
-    have hz1 := (B.valuation_le_one_iff _).mpr hz
-    calc w (∑ i ∈ Finset.range ℓ, algebraMap E L (b i) * β ^ i) * (w (algebraMap E L (b j)))⁻¹
-        ≤ 1 * (w (algebraMap E L (b j)))⁻¹ := by gcongr
-      _ < 1 := by rw [one_mul]; exact inv_lt_one_of_one_lt₀ hj1
-  have := valuation_lt_one_of_residue hℓ B hB hu huA hres c hc hsum j (Finset.mem_range.mp hj)
-  simp only [hcdef, div_self hbj0, map_one, lt_self_iff_false] at this
+    (fun i => A.valuation (b i)) ⟨0, Finset.mem_range.mpr hℓ.pos⟩
+  rw [← A.valuation_le_one_iff]
+  refine (hjmax i (Finset.mem_range.mpr hi)).trans (not_lt.mp fun hj1 => ?_)
+  have hbj0 : b j ≠ 0 := A.valuation.ne_zero_iff.mp (zero_lt_one.trans hj1).ne'
+  choose! c hc using fun i (hi : i ∈ Finset.range ℓ) => show ∃ c : A, (c : E) = b i / b j from
+    ⟨⟨_, (A.valuation_le_one_iff _).mp
+      ((map_div₀ _ _ _).trans_le (div_le_one_of_le₀ (hjmax i hi) zero_le))⟩, rfl⟩
+  have hsum : ∑ i ∈ Finset.range ℓ, algebraMap E L (c i) * β ^ i =
+      (∑ i ∈ Finset.range ℓ, algebraMap E L (b i) * β ^ i) * algebraMap E L (b j)⁻¹ := by
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    rw [hc i hi, div_eq_mul_inv, map_mul]
+    ring
+  have hlt := valuation_lt_one_of_residue hℓ B hB (β := ⟨β, hβB⟩) hu hres c (by
+    rw [hsum, map_mul]
+    refine (mul_le_of_le_one_left' ((B.valuation_le_one_iff _).mpr hz)).trans_lt
+      (hAB.lt_one_iff_lt_one.mp ?_)
+    rw [map_inv₀]
+    exact inv_lt_one_of_one_lt₀ hj1) j (Finset.mem_range.mp hj)
+  rw [hc j hj, div_self hbj0, map_one] at hlt
+  exact lt_irrefl _ hlt
 
 -- Let `ℓ` be a prime such that `1 + x` is an `ℓ`-th power in `E` for every nonzero `x` of the
 -- maximal ideal of `A`, and let `α ^ ℓ` be an element of `E` that is not an `ℓ`-th power in `E`.
@@ -303,63 +202,41 @@ theorem mem_iff_mem_of_kummer {ℓ : ℕ} (hℓ : ℓ.Prime) {A : ValuationSubri
     (h₁ : B₁.comap (algebraMap E L) = A) (h₂ : B₂.comap (algebraMap E L) = A) (a : ℕ → E) :
     (∑ i ∈ Finset.range ℓ, algebraMap E L (a i) * α ^ i) ∈ B₁ ↔
       (∑ i ∈ Finset.range ℓ, algebraMap E L (a i) * α ^ i) ∈ B₂ := by
-  by_cases hram : ∀ y : E, y ≠ 0 → ¬ (x / y ^ ℓ ∈ A ∧ y ^ ℓ / x ∈ A)
-  · rw [mem_iff_of_ramified hℓ B₁ h₁ hx hram, mem_iff_of_ramified hℓ B₂ h₂ hx hram]
+  have hx0 : x ≠ 0 := fun h => hxn 0 (by rw [h, zero_pow hℓ.ne_zero])
+  by_cases hram : ∀ y : E, A.valuation x ≠ A.valuation y ^ ℓ
+  · rw [mem_iff_of_ramified hℓ B₁ h₁ hx hx0 hram, mem_iff_of_ramified hℓ B₂ h₂ hx hx0 hram]
   push Not at hram
-  obtain ⟨y, hy0, hyA, hyA'⟩ := hram
-  set u := x / y ^ ℓ with hudef
-  set β := α / algebraMap E L y with hβdef
+  obtain ⟨y, hy⟩ := hram
+  have hy0 : y ≠ 0 := by
+    rintro rfl
+    rw [map_zero, zero_pow hℓ.ne_zero, map_eq_zero] at hy
+    exact hx0 hy
+  have hvu : A.valuation (x / y ^ ℓ) = 1 := by
+    rw [map_div₀, map_pow, hy, div_self (pow_ne_zero _ (A.valuation.ne_zero_iff.mpr hy0))]
+  lift x / y ^ ℓ to A using (A.valuation_le_one_iff _).mp hvu.le with u hudef
+  have hxy : x = u * y ^ ℓ := by rw [hudef, div_mul_cancel₀ _ (pow_ne_zero _ hy0)]
   have hfy : algebraMap E L y ≠ 0 := (map_ne_zero _).mpr hy0
-  have hu : β ^ ℓ = algebraMap E L u := by
-    rw [hβdef, hudef, div_pow, hx, map_div₀, map_pow]
-  have hres : ∀ B : ValuationSubring L, B.comap (algebraMap E L) = A → ∀ c ∈ A,
-      B.valuation (algebraMap E L (u - c ^ ℓ)) = 1 := by
-    intro B hB c hc
-    have hmemA := mem_iff_algebraMap_mem B hB
-    set w := B.valuation
-    have hwu : w (algebraMap E L u) = 1 := by
-      have h1 : w (algebraMap E L u) ≤ 1 := (B.valuation_le_one_iff _).mpr ((hmemA u).mp hyA)
-      have h2 : w (algebraMap E L u⁻¹) ≤ 1 := by
-        rw [B.valuation_le_one_iff, ← hmemA, hudef, inv_div]
-        exact hyA'
-      rw [map_inv₀, map_inv₀] at h2
-      have hx0 : x ≠ 0 := fun h => hxn 0 (by rw [h, zero_pow hℓ.ne_zero])
-      have hu0 : w (algebraMap E L u) ≠ 0 := (Valuation.ne_zero_iff _).mpr
-        ((map_ne_zero _).mpr (div_ne_zero hx0 (pow_ne_zero _ hy0)))
-      exact le_antisymm h1 ((inv_le_one₀ (pos_iff_ne_zero.mpr hu0)).mp h2)
-    have hle : w (algebraMap E L (u - c ^ ℓ)) ≤ 1 :=
-      (B.valuation_le_one_iff _).mpr ((hmemA _).mp (sub_mem hyA (pow_mem hc _)))
-    refine le_antisymm hle (not_lt.mp fun hlt => ?_)
-    have hxy : x = u * y ^ ℓ := by rw [hudef, div_mul_cancel₀ _ (pow_ne_zero _ hy0)]
-    by_cases hcu : u = c ^ ℓ
-    · exact hxn (c * y) (by rw [mul_pow, ← hcu, hxy])
-    have hwc : w (algebraMap E L (c ^ ℓ)) = 1 := by
-      have : c ^ ℓ = u + -(u - c ^ ℓ) := by ring
-      rw [this, map_add, Valuation.map_add_eq_of_lt_left _ (by rwa [map_neg, Valuation.map_neg,
-        hwu]), hwu]
-    have hc0 : c ^ ℓ ≠ 0 := by
-      intro h0
-      rw [h0, map_zero, map_zero] at hwc
-      exact zero_ne_one hwc
-    set m := (u - c ^ ℓ) / c ^ ℓ with hmdef
-    have hm0 : m ≠ 0 := div_ne_zero (sub_ne_zero.mpr hcu) hc0
-    have hwm : w (algebraMap E L m) < 1 := by
-      rw [hmdef, map_div₀, map_div₀, hwc, div_one]
-      exact hlt
-    have hmA : m⁻¹ ∉ A := by
-      rw [hmemA, ← B.valuation_le_one_iff, map_inv₀, map_inv₀, not_le]
-      exact one_lt_inv_iff₀.mpr ⟨(Valuation.pos_iff _).mpr ((map_ne_zero _).mpr hm0), hwm⟩
-    obtain ⟨z, hz⟩ := hA m hmA
+  have hu : (α / algebraMap E L y) ^ ℓ = algebraMap E L u := by
+    rw [hudef, div_pow, hx, map_div₀, map_pow]
+  have hres : ∀ c : A, ¬ A.valuation (u - c ^ ℓ : E) < 1 := fun c hlt => by
+    have hwc : A.valuation ((c : E) ^ ℓ) = 1 := by
+      rw [← hvu]
+      exact Valuation.map_eq_of_sub_lt _ (by rwa [Valuation.map_sub_swap, hvu])
+    have hc0 : (c : E) ^ ℓ ≠ 0 := A.valuation.ne_zero_iff.mp (hwc ▸ one_ne_zero)
+    have hcu : (u : E) - c ^ ℓ ≠ 0 := fun h =>
+      hxn (c * y) (by rw [mul_pow, ← sub_eq_zero.mp h, hxy])
+    obtain ⟨z, hz⟩ := hA ((u - c ^ ℓ) / c ^ ℓ) (by
+      rw [← A.valuation_le_one_iff, map_inv₀, map_div₀, hwc, div_one, not_le]
+      exact one_lt_inv_iff₀.mpr ⟨(Valuation.pos_iff _).mpr hcu, hlt⟩)
     apply hxn (z * c * y)
-    rw [mul_pow, mul_pow, hz, hxy, hmdef]
+    rw [mul_pow, mul_pow, hz, hxy]
     field_simp
     ring
   have hsum : ∑ i ∈ Finset.range ℓ, algebraMap E L (a i) * α ^ i =
-      ∑ i ∈ Finset.range ℓ, algebraMap E L (a i * y ^ i) * β ^ i := by
+      ∑ i ∈ Finset.range ℓ, algebraMap E L (a i * y ^ i) * (α / algebraMap E L y) ^ i := by
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hβdef, map_mul, map_pow, div_pow]
+    rw [map_mul, map_pow, div_pow]
     field_simp
-  rw [hsum, mem_iff_of_unramified hℓ B₁ h₁ hu hyA (hres B₁ h₁),
-    mem_iff_of_unramified hℓ B₂ h₂ hu hyA (hres B₂ h₂)]
+  rw [hsum, mem_iff_of_unramified hℓ B₁ h₁ hu hres, mem_iff_of_unramified hℓ B₂ h₂ hu hres]
 
 end MathlibExt.AlgebraicGeometry.UchidaGlobalFunctionField.Internal
