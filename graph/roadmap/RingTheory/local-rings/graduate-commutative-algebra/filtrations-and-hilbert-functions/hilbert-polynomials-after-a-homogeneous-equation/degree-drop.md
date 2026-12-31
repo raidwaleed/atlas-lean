@@ -26,10 +26,7 @@ Regularity is required on the ring, not on $M$. The localization hypothesis does
 - [Shift](../../../../../Algebra/graded-structures/integer-graded-modules-and-degree-zero-homogeneo/shift.md), to describe multiplication by a homogeneous power as a degree-zero map on a shifted copy of $R$.
 - [Exact pair of maps and exact sequences of groups](../../../../../Algebra/modules/exact-sequence-groups.md), for the multiplication sequence with cokernel $R/(f^a)$.
 - [Length of a module](../module-length.md), for addition of graded-piece lengths in an exact sequence and the bound from a surjection.
-
-## Expansion
-
-Use the localization criterion in (12.7) to obtain an integer $a\ge1$ with $f^aM=0$. The solution to (20.10) computes the Hilbert polynomial of $R/(f^a)$ by subtracting a translate of $h_R$, using the injectivity of multiplication by $f^a$. Supply the finite-difference degree comparison and the surjection from finitely many shifts of $R/(f^a)$ to $M$ given by homogeneous generators. For the eventual length polynomials over an Artinian $R_0$ not assumed local, use (20.7)–(20.8).
+- [Structure theorem: an Artinian ring is a finite product of Artinian local rings](../../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-product-of-local-rings.md), to get the Hilbert polynomials from the case of a local degree-zero ring.
 
 ## Sources
 
