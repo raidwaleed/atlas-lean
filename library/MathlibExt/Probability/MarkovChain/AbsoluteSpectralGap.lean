@@ -15,6 +15,7 @@ public import MathlibExt.Probability.DirichletForm.SpectralGap
 
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import MathlibExt.Probability.DirichletForm.LogSobolevGap
+import MathlibExt.Probability.MarkovChain.WeightedSquares
 
 /-!
 # Absolute spectral gap of a finite reversible chain
@@ -31,7 +32,8 @@ contraction factor both equal the largest modulus of a mean-zero eigenvalue, and
 spectral gap lies in `[0, 1]`. For such a chain, `spectralGap_eq_and_lazy` shows that the ordinary
 Dirichlet gap is one minus the signed Rayleigh supremum on nonzero mean-zero functions, and that on
 the lazy matrix `(I + P)/2` the absolute and ordinary gaps agree and equal half the original
-ordinary gap.
+ordinary gap. On the way it shows that for strictly positive weights the self-pairing of a
+nonzero function is positive (`weightedPairing_self_pos`).
 
 The Rayleigh quotients use the prescribed weighted pairing. For strictly positive stationary
 weights, the norm ratios use that pairing's norm rather than the unweighted Euclidean norm.
@@ -260,23 +262,10 @@ theorem abs_weightedPairing_mulVec_le
     (hrev : IsDetailedBalance π P)
     (f : S → ℝ) :
     |weightedPairing π f (P *ᵥ f)| ≤ weightedPairing π f f := by
-  let A := weightedPairing π f f
-  let B := weightedPairing π f (P *ᵥ f)
-  have hrow : ∀ x, ∑ y, P x y = 1 :=
-    sum_row_of_mem_rowStochastic hP
-  have hform :=
-    DirichletForm.form_sub_one_self_nonneg hπ hP.1 hrow f
-  rw [dirichletForm_eq_weightedPairing_sub hP hrev f] at hform
-  have hB : B ≤ A := by
-    dsimp [A, B]
-    linarith
-  have hN :=
-    weightedPairing_lazyTransition_mulVec_nonneg hπ hP hrev f
-  rw [weightedPairing_lazyTransition_mulVec] at hN
-  have hlower : -A ≤ B := by
-    dsimp [A, B]
-    linarith
-  exact abs_le.mpr ⟨hlower, hB⟩
+  have hstat : ∀ y, ∑ x, π x * P x y = π y := fun y ↦ by
+    simp only [hrev _ y, ← Finset.mul_sum, sum_row_of_mem_rowStochastic hP y, mul_one]
+  simpa only [weightedPairing, sq, mul_assoc] using
+    WeightedSquares.abs_sum_mul_mul_mulVec_le hP hπ hstat f
 
 /-- For nonnegative weights `π` and a stochastic matrix `P` in
 detailed balance with `π`, the absolute Rayleigh quotient of
@@ -482,8 +471,11 @@ theorem contractionFactor_spec [DecidableEq S] [Nontrivial S] (π : S → ℝ) (
 
 /-! ## The ordinary gap and the lazy chain -/
 
--- For strictly positive weights, the self-pairing of a nonzero function is positive.
-private theorem weightedPairing_self_pos {π : S → ℝ} (hπ : ∀ x, 0 < π x) {g : S → ℝ}
+/-- **For a finite set $S$, a vector $\pi$ on $S$ with positive entries and a nonzero real vector
+$g$ on $S$, $\sum_{x \in S} \pi_x g_x^2 > 0$.**
+
+Source: derived here. -/
+theorem weightedPairing_self_pos {π : S → ℝ} (hπ : ∀ x, 0 < π x) {g : S → ℝ}
     (hg : g ≠ 0) : 0 < weightedPairing π g g := by
   obtain ⟨x, hx⟩ := Function.ne_iff.mp hg
   rw [weightedPairing_eq_sum]

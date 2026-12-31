@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.MDP.BellmanResidualBound
 public import CSLibExt.MachineLearning.GeneralizationBounds.FiniteClass
+import MathlibExt.Probability.MarkovChain.WeightedSquares
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
@@ -37,7 +38,8 @@ measurable event; for an empty class the conclusion about minimisers is vacuous.
 The value bound of item 3 comes from `sum_mul_policyValue_sub_sq_le`: `V^σ - g` is `(1 - γ)⁻¹`
 times the average of the residual `T_σ g - g` under the discounted state visitation, and
 `sum_mul_sq_sum_mul_le_of_le_mul` bounds the `ν`-weighted squares of such averages by `C` times
-the `μ`-weighted squares, by the Cauchy–Schwarz inequality in each row.
+the `μ`-weighted squares, by Jensen's inequality in each row
+(`MathlibExt.Probability.WeightedSquares.sum_mul_mulVec_sq_le_of_nonneg`).
 
 ## References
 
@@ -112,25 +114,14 @@ Source: in substance, the step of the analyses of approximate dynamic programmin
 norms under a concentrability coefficient (Jensen's inequality in each row of a stochastic matrix,
 then the domination of the averaged distribution), as in R. Munos, *Performance Bounds in $L_p$-norm
 for Approximate Value Iteration*, SIAM Journal on Control and Optimization 46 (2007). Derived here:
-this form, with rectangular weights, two weightings and no sign condition on $\mu$ or $C$, with its
-proof by the Cauchy–Schwarz inequality. -/
+this form, with rectangular weights, two weightings and no sign condition on $\mu$ or $C$. -/
 theorem sum_mul_sq_sum_mul_le_of_le_mul {I X : Type*} [Fintype I] [Fintype X] {D : I → X → ℝ}
     (hD0 : ∀ s x, 0 ≤ D s x) (hD1 : ∀ s, ∑ x, D s x = 1) {ν : I → ℝ} {μ : X → ℝ} {C : ℝ}
     (hν : ∀ s, 0 ≤ ν s) (hC : ∀ x, ∑ s, ν s * D s x ≤ C * μ x) (h : X → ℝ) :
-    ∑ s, ν s * (∑ x, D s x * h x) ^ 2 ≤ C * ∑ x, μ x * h x ^ 2 := by
-  -- each row: `(∑ D h)² ≤ (∑ D) (∑ D h²) = ∑ D h²`
-  have hrow : ∀ s, (∑ x, D s x * h x) ^ 2 ≤ ∑ x, D s x * h x ^ 2 := fun s => by
-    have hcs := Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul Finset.univ (r := fun x => D s x * h x)
-      (f := D s) (g := fun x => D s x * h x ^ 2) (fun x _ => hD0 s x)
-      (fun x _ => mul_nonneg (hD0 s x) (sq_nonneg _)) (fun x _ => le_of_eq (by ring))
-    rwa [hD1 s, one_mul] at hcs
-  calc ∑ s, ν s * (∑ x, D s x * h x) ^ 2 ≤ ∑ s, ∑ x, ν s * D s x * h x ^ 2 := by
-        refine Finset.sum_le_sum fun s _ => ?_
-        simp only [mul_assoc, ← Finset.mul_sum]
-        exact mul_le_mul_of_nonneg_left (hrow s) (hν s)
-    _ = ∑ x, (∑ s, ν s * D s x) * h x ^ 2 := by
-        rw [Finset.sum_comm]
-        simp only [Finset.sum_mul]
+    ∑ s, ν s * (∑ x, D s x * h x) ^ 2 ≤ C * ∑ x, μ x * h x ^ 2 :=
+  calc ∑ s, ν s * (∑ x, D s x * h x) ^ 2 ≤ ∑ x, (∑ s, ν s * D s x) * h x ^ 2 :=
+        MathlibExt.Probability.WeightedSquares.sum_mul_mulVec_sq_le_of_nonneg (P := Matrix.of D)
+          hD0 hD1 hν h
     _ ≤ ∑ x, C * μ x * h x ^ 2 :=
         Finset.sum_le_sum fun x _ => mul_le_mul_of_nonneg_right (hC x) (sq_nonneg _)
     _ = C * ∑ x, μ x * h x ^ 2 := by

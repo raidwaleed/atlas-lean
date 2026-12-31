@@ -9,8 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.MDP.MarkovRewardProcess
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Analysis.Convex.Mul
+import MathlibExt.Probability.MarkovChain.WeightedSquares
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -34,7 +33,9 @@ reward exactly when `‖1 - Q‖ ≤ κ`.
 
 ## Implementation notes
 
-Weighted sums are turned into Euclidean inner products and norms by `x ↦ (√(d s) x s)ₛ`. The
+Weighted sums are turned into Euclidean inner products and norms by `x ↦ (√(d s) x s)ₛ`
+(`MathlibExt.Probability.WeightedSquares.weightedEmb`), and `P` does not increase the weighted
+norm by Jensen's inequality for its rows (`MathlibExt.Probability.WeightedSquares`). The
 projection `Q` is built from the isomorphism `U ≃ Dual U` given by `u ↦ ⟨L u, M ·⟩` on `U`.
 -/
 
@@ -42,40 +43,9 @@ projection `Q` is built from the isomorphism `U ≃ Dual U` given by `u ↦ ⟨L
 
 namespace Cslib.Algorithms.Lean.MarkovDecision
 
-open Matrix Finset Simplex
+open Matrix Finset Simplex MathlibExt.Probability.WeightedSquares
 
 variable {S : Type*} [Fintype S]
-
--- The map `x ↦ (√(d s) x s)ₛ`, which carries the weighted inner product to the Euclidean one.
-private noncomputable def emb (d : S → ℝ) : (S → ℝ) →ₗ[ℝ] EuclideanSpace ℝ S where
-  toFun x := WithLp.toLp 2 fun s => √(d s) * x s
-  map_add' x y := by ext s; simp [mul_add]
-  map_smul' c x := by ext s; simp; ring
-
-private theorem inner_emb {d : S → ℝ} (hd : ∀ s, 0 ≤ d s) (x y : S → ℝ) :
-    inner ℝ (emb d x) (emb d y) = ∑ s, d s * x s * y s := by
-  simp only [emb, LinearMap.coe_mk, AddHom.coe_mk, PiLp.inner_apply]
-  refine sum_congr rfl fun s _ => ?_
-  simp only [RCLike.inner_apply, conj_trivial]
-  have := Real.mul_self_sqrt (hd s)
-  linear_combination (x s * y s) * this
-
-private theorem norm_emb_sq {d : S → ℝ} (hd : ∀ s, 0 ≤ d s) (x : S → ℝ) :
-    ‖emb d x‖ ^ 2 = ∑ s, d s * x s ^ 2 := by
-  rw [← real_inner_self_eq_norm_sq, inner_emb hd]
-  simp [sq, mul_assoc]
-
--- For positive weights, `x` is determined by its image.
-private theorem eq_zero_of_norm_emb {d : S → ℝ} (hd : ∀ s, 0 < d s) {x : S → ℝ}
-    (h : ‖emb d x‖ = 0) : x = 0 := by
-  have h2 : ∑ s, d s * x s ^ 2 = 0 := by
-    rw [← norm_emb_sq (fun s => (hd s).le), h]
-    simp
-  funext s
-  have h3 := (sum_eq_zero_iff_of_nonneg fun s _ => mul_nonneg (hd s).le (sq_nonneg (x s))).1 h2 s
-    (mem_univ s)
-  have h4 := (mul_eq_zero.1 h3).resolve_left (hd s).ne'
-  simpa using h4
 
 -- The projection onto `U` along the functions `x` with `∑ₛ d s (A x) s (M v) s = 0` for all
 -- `v ∈ U`, when only `0` in `U` is such a function.
@@ -133,24 +103,6 @@ private theorem exists_proj (d : S → ℝ) (U : Submodule ℝ (S → ℝ)) (A M
 
 variable [DecidableEq S]
 
--- A weighted average of squares bounds the square of the average.
-private theorem sum_mul_mulVec_sq_le {P : Matrix S S ℝ} (hP : P ∈ rowStochastic ℝ S)
-    {d : S → ℝ} (hd : ∀ s, 0 ≤ d s) (hdP : ∀ t, ∑ s, d s * P s t ≤ d t) (x : S → ℝ) :
-    ∑ s, d s * (P *ᵥ x) s ^ 2 ≤ ∑ s, d s * x s ^ 2 := by
-  have hj : ∀ s, (P *ᵥ x) s ^ 2 ≤ ∑ t, P s t * x t ^ 2 := fun s => by
-    have := (Even.convexOn_pow (𝕜 := ℝ) even_two).map_sum_le (t := univ) (w := fun t => P s t)
-      (p := x) (fun t _ => nonneg_of_mem_rowStochastic hP) (sum_row_of_mem_rowStochastic hP s)
-      (fun t _ => Set.mem_univ _)
-    simpa [mulVec, dotProduct] using this
-  calc ∑ s, d s * (P *ᵥ x) s ^ 2 ≤ ∑ s, d s * ∑ t, P s t * x t ^ 2 :=
-        sum_le_sum fun s _ => mul_le_mul_of_nonneg_left (hj s) (hd s)
-    _ = ∑ t, (∑ s, d s * P s t) * x t ^ 2 := by
-        simp only [mul_sum, sum_mul]
-        rw [sum_comm]
-        exact sum_congr rfl fun t _ => sum_congr rfl fun s _ => by ring
-    _ ≤ ∑ t, d t * x t ^ 2 :=
-        sum_le_sum fun t _ => mul_le_mul_of_nonneg_right (hdP t) (sq_nonneg _)
-
 -- The map `x ↦ x - γ P x`.
 private noncomputable def bellmanDiff (P : Matrix S S ℝ) (γ : ℝ) : (S → ℝ) →ₗ[ℝ] S → ℝ :=
   LinearMap.id - γ • Matrix.toLin' P
@@ -190,7 +142,7 @@ private theorem eq_zero_of_bellmanDiff {x : S → ℝ} (h : bellmanDiff P γ x =
 end MRP
 
 private theorem emb_bellmanDiff {P : Matrix S S ℝ} {d : S → ℝ} {γ : ℝ} (x : S → ℝ) :
-    emb d (bellmanDiff P γ x) = emb d x - γ • emb d (P *ᵥ x) := by
+    weightedEmb d (bellmanDiff P γ x) = weightedEmb d x - γ • weightedEmb d (P *ᵥ x) := by
   rw [← map_smul, ← map_sub]
   rfl
 
@@ -200,33 +152,36 @@ variable {P : Matrix S S ℝ} (hP : P ∈ rowStochastic ℝ S) {d : S → ℝ} (
   (hdP : ∀ t, ∑ s, d s * P s t ≤ d t) {γ : ℝ}
 include hP hd hdP
 
-private theorem norm_emb_mulVec_le (x : S → ℝ) : ‖emb d (P *ᵥ x)‖ ≤ ‖emb d x‖ := by
+private theorem norm_emb_mulVec_le (x : S → ℝ) : ‖weightedEmb d (P *ᵥ x)‖ ≤ ‖weightedEmb d x‖ := by
   refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-  rw [norm_emb_sq hd, norm_emb_sq hd]
-  exact sum_mul_mulVec_sq_le hP hd hdP x
+  rw [norm_weightedEmb_sq hd, norm_weightedEmb_sq hd]
+  exact (sum_mul_mulVec_sq_le hP hd x).trans
+    (sum_le_sum fun t _ => mul_le_mul_of_nonneg_right (hdP t) (sq_nonneg _))
 
 private theorem norm_emb_bellmanDiff_le (hγ0 : 0 ≤ γ) (x : S → ℝ) :
-    ‖emb d (bellmanDiff P γ x)‖ ≤ (1 + γ) * ‖emb d x‖ := by
+    ‖weightedEmb d (bellmanDiff P γ x)‖ ≤ (1 + γ) * ‖weightedEmb d x‖ := by
   rw [emb_bellmanDiff]
-  calc ‖emb d x - γ • emb d (P *ᵥ x)‖ ≤ ‖emb d x‖ + ‖γ • emb d (P *ᵥ x)‖ := norm_sub_le _ _
-    _ ≤ ‖emb d x‖ + γ * ‖emb d x‖ := by
+  calc ‖weightedEmb d x - γ • weightedEmb d (P *ᵥ x)‖
+        ≤ ‖weightedEmb d x‖ + ‖γ • weightedEmb d (P *ᵥ x)‖ := norm_sub_le _ _
+    _ ≤ ‖weightedEmb d x‖ + γ * ‖weightedEmb d x‖ := by
         rw [norm_smul, Real.norm_of_nonneg hγ0]
         gcongr
         exact norm_emb_mulVec_le hP hd hdP x
-    _ = (1 + γ) * ‖emb d x‖ := by ring
+    _ = (1 + γ) * ‖weightedEmb d x‖ := by ring
 
 private theorem le_norm_emb_bellmanDiff (hγ0 : 0 ≤ γ) (x : S → ℝ) :
-    (1 - γ) * ‖emb d x‖ ≤ ‖emb d (bellmanDiff P γ x)‖ := by
-  have h := norm_sub_norm_le (emb d x) (γ • emb d (P *ᵥ x))
+    (1 - γ) * ‖weightedEmb d x‖ ≤ ‖weightedEmb d (bellmanDiff P γ x)‖ := by
+  have h := norm_sub_norm_le (weightedEmb d x) (γ • weightedEmb d (P *ᵥ x))
   rw [← emb_bellmanDiff, norm_smul, Real.norm_of_nonneg hγ0] at h
   nlinarith [norm_emb_mulVec_le hP hd hdP x]
 
 private theorem le_inner_emb_bellmanDiff (hγ0 : 0 ≤ γ) (u : S → ℝ) :
-    (1 - γ) * ‖emb d u‖ ^ 2 ≤ inner ℝ (emb d (bellmanDiff P γ u)) (emb d u) := by
+    (1 - γ) * ‖weightedEmb d u‖ ^ 2 ≤
+      inner ℝ (weightedEmb d (bellmanDiff P γ u)) (weightedEmb d u) := by
   rw [emb_bellmanDiff, inner_sub_left, real_inner_smul_left, real_inner_self_eq_norm_sq]
-  have h1 := real_inner_le_norm (emb d (P *ᵥ u)) (emb d u)
+  have h1 := real_inner_le_norm (weightedEmb d (P *ᵥ u)) (weightedEmb d u)
   have h2 := norm_emb_mulVec_le hP hd hdP u
-  have h3 := mul_le_mul_of_nonneg_right h2 (norm_nonneg (emb d u))
+  have h3 := mul_le_mul_of_nonneg_right h2 (norm_nonneg (weightedEmb d u))
   nlinarith [mul_le_mul_of_nonneg_left (h1.trans h3) hγ0]
 
 end Nonexpansive
@@ -307,10 +262,11 @@ theorem tdSolution_bellmanResidual_obliqueProjection {P : Matrix S S ℝ}
     (bellmanDiff_apply P γ u s).symm
   have hres := residual_eq hP hγ0 hγ1
   have hV := mrpValue_bellmanDiff hP hγ0 hγ1
-  have hsq : ∀ x, ∑ s, d s * x s ^ 2 = ‖emb d x‖ ^ 2 := fun x => (norm_emb_sq hd0 x).symm
-  have hip : ∀ x y, ∑ s, d s * x s * y s = inner ℝ (emb d x) (emb d y) := fun x y =>
-    (inner_emb hd0 x y).symm
-  have hsq' : ∀ f g : S → ℝ, ∑ s, d s * (f s - g s) ^ 2 = ‖emb d (f - g)‖ ^ 2 := fun f g =>
+  have hsq : ∀ x, ∑ s, d s * x s ^ 2 = ‖weightedEmb d x‖ ^ 2 := fun x =>
+    (norm_weightedEmb_sq hd0 x).symm
+  have hip : ∀ x y, ∑ s, d s * x s * y s = inner ℝ (weightedEmb d x) (weightedEmb d y) := fun x y =>
+    (inner_weightedEmb hd0 x y).symm
+  have hsq' : ∀ f g : S → ℝ, ∑ s, d s * (f s - g s) ^ 2 = ‖weightedEmb d (f - g)‖ ^ 2 := fun f g =>
     hsq (f - g)
   refine ⟨fun M hM => ?_, fun u hu h => ?_, fun r w hw => ?_, fun hdP => ?_⟩
   · -- item 1
@@ -332,19 +288,19 @@ theorem tdSolution_bellmanResidual_obliqueProjection {P : Matrix S S ℝ}
     simp only [hL] at h2
     rw [hip, real_inner_self_eq_norm_sq] at h2
     exact eq_zero_of_bellmanDiff hP hγ0 hγ1
-      (eq_zero_of_norm_emb hd (pow_eq_zero_iff two_ne_zero |>.1 h2))
+      (eq_zero_of_norm_weightedEmb hd (pow_eq_zero_iff two_ne_zero |>.1 h2))
   · -- item 3
     simp only [hres, hL, hsq, hip]
-    have hdiff : ∀ u, emb d (bellmanDiff P γ (mrpValue P hP hγ0 hγ1 r - u)) =
-        emb d (bellmanDiff P γ (mrpValue P hP hγ0 hγ1 r - w)) -
-          emb d (bellmanDiff P γ (u - w)) := fun u => by
+    have hdiff : ∀ u, weightedEmb d (bellmanDiff P γ (mrpValue P hP hγ0 hγ1 r - u)) =
+        weightedEmb d (bellmanDiff P γ (mrpValue P hP hγ0 hγ1 r - w)) -
+          weightedEmb d (bellmanDiff P γ (u - w)) := fun u => by
       rw [← map_sub, ← map_sub]
       congr 2
       abel
     constructor
     · intro h v hv
-      set a := emb d (bellmanDiff P γ (mrpValue P hP hγ0 hγ1 r - w))
-      set b := emb d (bellmanDiff P γ v)
+      set a := weightedEmb d (bellmanDiff P γ (mrpValue P hP hγ0 hγ1 r - w))
+      set b := weightedEmb d (bellmanDiff P γ v)
       set t := inner ℝ a b / (‖b‖ ^ 2 + 1)
       have ht : t * (‖b‖ ^ 2 + 1) = inner ℝ a b := div_mul_cancel₀ _ (by positivity)
       have key := h (w + t • v) (U.add_mem hw (U.smul_mem t hv))
@@ -360,7 +316,7 @@ theorem tdSolution_bellmanResidual_obliqueProjection {P : Matrix S S ℝ}
       rw [← ht, ht0, zero_mul]
     · intro h u hu
       rw [hdiff u, norm_sub_sq_real, h _ (U.sub_mem hu hw)]
-      nlinarith [sq_nonneg ‖emb d (bellmanDiff P γ (u - w))‖]
+      nlinarith [sq_nonneg ‖weightedEmb d (bellmanDiff P γ (u - w))‖]
   · -- item 4
     refine ⟨fun u hu h => ?_, fun r w hw h u hu => ?_, fun r w hw h u hu => ?_⟩
     · have h2 := h u hu
@@ -368,49 +324,53 @@ theorem tdSolution_bellmanResidual_obliqueProjection {P : Matrix S S ℝ}
       rw [hip] at h2
       have h3 := le_inner_emb_bellmanDiff hP hd0 hdP hγ0 u
       rw [h2] at h3
-      have h4 : ‖emb d u‖ ^ 2 ≤ 0 := by nlinarith
-      exact eq_zero_of_norm_emb hd (by nlinarith [norm_nonneg (emb d u)])
+      have h4 : ‖weightedEmb d u‖ ^ 2 ≤ 0 := by nlinarith
+      exact eq_zero_of_norm_weightedEmb hd (by nlinarith [norm_nonneg (weightedEmb d u)])
     · obtain ⟨Pr, -, -, hPr⟩ := exists_proj d U LinearMap.id LinearMap.id fun u hu h => by
         have h2 := h u hu
         simp only [LinearMap.id_apply] at h2
         rw [hip, real_inner_self_eq_norm_sq] at h2
-        exact eq_zero_of_norm_emb hd (pow_eq_zero_iff two_ne_zero |>.1 h2)
+        exact eq_zero_of_norm_weightedEmb hd (pow_eq_zero_iff two_ne_zero |>.1 h2)
       simp only [hres] at h
       rw [hsq', hsq']
       generalize mrpValue P hP hγ0 hγ1 r = V at h ⊢
       have hp := (hPr V (Pr V)).2 rfl
-      have horth : ∀ v ∈ U, inner ℝ (emb d (V - Pr V)) (emb d v) = 0 := fun v hv => by
+      have horth : ∀ v ∈ U, inner ℝ (weightedEmb d (V - Pr V)) (weightedEmb d v) = 0 :=
+          fun v hv => by
         rw [← hip]
         simpa using hp.2 v hv
-      have htd : ∀ v ∈ U, inner ℝ (emb d (bellmanDiff P γ (V - w))) (emb d v) = 0 :=
+      have htd : ∀ v ∈ U, inner ℝ (weightedEmb d (bellmanDiff P γ (V - w))) (weightedEmb d v) = 0 :=
         fun v hv => by rw [← hip]; exact h v hv
       have hz : Pr V - w ∈ U := U.sub_mem hp.1 hw
       have hez : V - w = (V - Pr V) + (Pr V - w) := by abel
-      have hpy : ‖emb d (V - w)‖ ^ 2 = ‖emb d (V - Pr V)‖ ^ 2 + ‖emb d (Pr V - w)‖ ^ 2 := by
+      have hpy : ‖weightedEmb d (V - w)‖ ^ 2 =
+          ‖weightedEmb d (V - Pr V)‖ ^ 2 + ‖weightedEmb d (Pr V - w)‖ ^ 2 := by
         rw [hez, map_add, norm_add_sq_real, horth _ hz]
         ring
-      have hz2 : ‖emb d (Pr V - w)‖ ^ 2 = inner ℝ (emb d (V - w)) (emb d (Pr V - w)) := by
+      have hz2 : ‖weightedEmb d (Pr V - w)‖ ^ 2 =
+          inner ℝ (weightedEmb d (V - w)) (weightedEmb d (Pr V - w)) := by
         rw [hez, map_add, inner_add_left, horth _ hz, zero_add, real_inner_self_eq_norm_sq]
-      have hz3 : inner ℝ (emb d (V - w)) (emb d (Pr V - w)) =
-          γ * inner ℝ (emb d (P *ᵥ (V - w))) (emb d (Pr V - w)) := by
+      have hz3 : inner ℝ (weightedEmb d (V - w)) (weightedEmb d (Pr V - w)) =
+          γ * inner ℝ (weightedEmb d (P *ᵥ (V - w))) (weightedEmb d (Pr V - w)) := by
         have := htd _ hz
         rw [emb_bellmanDiff, inner_sub_left, real_inner_smul_left] at this
         linarith
-      have hz4 : ‖emb d (Pr V - w)‖ ≤ γ * ‖emb d (V - w)‖ := by
-        have h1 := real_inner_le_norm (emb d (P *ᵥ (V - w))) (emb d (Pr V - w))
+      have hz4 : ‖weightedEmb d (Pr V - w)‖ ≤ γ * ‖weightedEmb d (V - w)‖ := by
+        have h1 := real_inner_le_norm (weightedEmb d (P *ᵥ (V - w))) (weightedEmb d (Pr V - w))
         have h2 := norm_emb_mulVec_le hP hd0 hdP (V - w)
-        rcases (norm_nonneg (emb d (Pr V - w))).eq_or_lt with h0 | h0
+        rcases (norm_nonneg (weightedEmb d (Pr V - w))).eq_or_lt with h0 | h0
         · rw [← h0]
           positivity
-        have : ‖emb d (Pr V - w)‖ ^ 2 ≤ γ * ‖emb d (V - w)‖ * ‖emb d (Pr V - w)‖ := by
+        have : ‖weightedEmb d (Pr V - w)‖ ^ 2 ≤
+            γ * ‖weightedEmb d (V - w)‖ * ‖weightedEmb d (Pr V - w)‖ := by
           rw [hz2, hz3]
           nlinarith [mul_le_mul_of_nonneg_right h2 h0.le]
         nlinarith
-      have hbest : ‖emb d (V - Pr V)‖ ^ 2 ≤ ‖emb d (V - u)‖ ^ 2 := by
+      have hbest : ‖weightedEmb d (V - Pr V)‖ ^ 2 ≤ ‖weightedEmb d (V - u)‖ ^ 2 := by
         have e : V - u = (V - Pr V) + (Pr V - u) := by abel
         rw [e, map_add, norm_add_sq_real, horth _ (U.sub_mem hp.1 hu)]
-        nlinarith [sq_nonneg ‖emb d (Pr V - u)‖]
-      have hz5 : ‖emb d (Pr V - w)‖ ^ 2 ≤ γ ^ 2 * ‖emb d (V - w)‖ ^ 2 := by
+        nlinarith [sq_nonneg ‖weightedEmb d (Pr V - u)‖]
+      have hz5 : ‖weightedEmb d (Pr V - w)‖ ^ 2 ≤ γ ^ 2 * ‖weightedEmb d (V - w)‖ ^ 2 := by
         have := pow_le_pow_left₀ (norm_nonneg _) hz4 2
         rwa [mul_pow] at this
       nlinarith

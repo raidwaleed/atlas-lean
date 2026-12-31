@@ -12,6 +12,7 @@ public import MathlibExt.Probability.MarkovMixing
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Stationary
 
+import MathlibExt.Probability.MarkovChain.WeightedSquares
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -104,18 +105,9 @@ satisfies detailed balance with respect to `π ≥ 0`, then `∑ π (K g)² ≤ 
 theorem sum_mul_sq_mulVec_le {π : S → ℝ} (hπ : ∀ x, 0 ≤ π x) {K : Matrix S S ℝ}
     (hK : K ∈ rowStochastic ℝ S) (hrev : IsDetailedBalance π K) (g : S → ℝ) :
     ∑ x, π x * (K *ᵥ g) x ^ 2 ≤ ∑ x, π x * g x ^ 2 := by
-  have hpt : ∀ x, (K *ᵥ g) x ^ 2 ≤ ∑ y, K x y * g y ^ 2 := fun x =>
-    sq_sum_mul_le (K x) g (fun _ => nonneg_of_mem_rowStochastic hK)
-      (sum_row_of_mem_rowStochastic hK x)
-  calc ∑ x, π x * (K *ᵥ g) x ^ 2 ≤ ∑ x, π x * ∑ y, K x y * g y ^ 2 :=
-        Finset.sum_le_sum fun x _ => mul_le_mul_of_nonneg_left (hpt x) (hπ x)
-    _ = ∑ y, π y * g y ^ 2 := by
-        simp only [Finset.mul_sum]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun y _ => ?_
-        have : ∑ x, π x * (K x y * g y ^ 2) = g y ^ 2 * ∑ x, π y * K y x := by
-          rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun x _ => by rw [← hrev x y]; ring
-        rw [this, ← Finset.mul_sum, sum_row_of_mem_rowStochastic hK y]; ring
+  have hstat : ∀ y, ∑ x, π x * K x y = π y := fun y ↦ by
+    simp only [hrev _ y, ← Finset.mul_sum, sum_row_of_mem_rowStochastic hK y, mul_one]
+  simpa only [hstat] using WeightedSquares.sum_mul_mulVec_sq_le hK hπ g
 
 /-- **The lazy version of a reversible stochastic matrix is reversible and stochastic.** If `K`
 is stochastic and satisfies detailed balance with respect to `π`, so does `(I + K)/2`

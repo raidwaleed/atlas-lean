@@ -24,7 +24,8 @@ proves that when $\mu$ is within $\varepsilon$ of $\pi$ in $\ell_1$ distance at 
 $\varepsilon < (1-\gamma)/(\lambda\gamma)$, the operator brings every Q-function closer to the
 action value $Q^\pi$ by the factor
 $\eta = \frac{\gamma}{1-\lambda\gamma}(1 - \lambda + \lambda\varepsilon) < 1$, so that its iterates
-converge to $Q^\pi$ at the rate $O(\eta^k)$.
+converge to $Q^\pi$ at the rate $O(\eta^k)$. On the way it proves that a stochastic matrix does
+not increase the sup norm (`norm_mulVec_le_of_mem_rowStochastic`).
 
 ## References
 
@@ -131,8 +132,12 @@ theorem offPolicyQLambda_eq_iff {M : MDP S A ℝ} (hM : M.Stochastic) {γ lam : 
     rw [offPolicyQLambda, ← h, mulVec_mulVec, nonsing_inv_mul _ hdet, one_mulVec,
       add_sub_cancel]
 
--- A row-stochastic matrix does not increase the sup norm.
-private theorem norm_mulVec_le_of_mem_rowStochastic {ι : Type*} [Fintype ι] [DecidableEq ι]
+/-- **For a finite set $\iota$, a stochastic matrix $P$ on $\iota$ (nonnegative entries, rows
+summing to $1$) and a real vector $v$ on $\iota$, the sup norm satisfies
+$\lVert P v \rVert_\infty \le \lVert v \rVert_\infty$.**
+
+Source: derived here. -/
+theorem norm_mulVec_le_of_mem_rowStochastic {ι : Type*} [Fintype ι] [DecidableEq ι]
     {P : Matrix ι ι ℝ} (hP : P ∈ rowStochastic ℝ ι) (v : ι → ℝ) : ‖P *ᵥ v‖ ≤ ‖v‖ := by
   refine (pi_norm_le_iff_of_nonneg (norm_nonneg v)).2 fun i => ?_
   rw [Real.norm_eq_abs, mulVec, dotProduct]

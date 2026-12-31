@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.MDP.MarkovRewardProcess
+import MathlibExt.Probability.MarkovChain.WeightedSquares
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -39,7 +40,9 @@ positive definite, and the expected update converges for small steps.
 
 ## Implementation notes
 
-Weighted sums are turned into Euclidean inner products and norms by `x ↦ (√(f s) x s)ₛ`. The
+Weighted sums are turned into Euclidean inner products and norms by `x ↦ (√(f s) x s)ₛ`
+(`MathlibExt.Probability.WeightedSquares.weightedEmb`), and Jensen's inequality for the rows of
+`P` is `MathlibExt.Probability.WeightedSquares.sum_mul_mulVec_sq_le`. The
 temporal-difference solution and the best approximation are built from the isomorphism between
 the span of the features and its dual given by `u ↦ ⟨L u, ·⟩_f`, and the step size of the
 expected update from the minimum of the quadratic form `θ ↦ θᵀ A θ` on the Euclidean unit sphere.
@@ -60,43 +63,11 @@ expected update from the minimum of the quadratic form `θ ↦ θᵀ A θ` on th
 
 namespace Cslib.Algorithms.Lean.MarkovDecision
 
-open Matrix Finset Filter Topology Simplex
+open Matrix Finset Filter Topology Simplex MathlibExt.Probability.WeightedSquares
 
 variable {S ι : Type*} [Fintype S] [Fintype ι]
 
 /-! ### Weighted inner products -/
-
--- The map `x ↦ (√(d s) x s)ₛ`, which carries the weighted inner product to the Euclidean one.
-private noncomputable def emb (d : S → ℝ) : (S → ℝ) →ₗ[ℝ] EuclideanSpace ℝ S where
-  toFun x := WithLp.toLp 2 fun s => √(d s) * x s
-  map_add' x y := by ext s; simp [mul_add]
-  map_smul' c x := by ext s; simp; ring
-
-private theorem inner_emb {d : S → ℝ} (hd : ∀ s, 0 ≤ d s) (x y : S → ℝ) :
-    inner ℝ (emb d x) (emb d y) = ∑ s, d s * x s * y s := by
-  simp only [emb, LinearMap.coe_mk, AddHom.coe_mk, PiLp.inner_apply]
-  refine sum_congr rfl fun s _ => ?_
-  simp only [RCLike.inner_apply, conj_trivial]
-  have := Real.mul_self_sqrt (hd s)
-  linear_combination (x s * y s) * this
-
-private theorem norm_emb_sq {d : S → ℝ} (hd : ∀ s, 0 ≤ d s) (x : S → ℝ) :
-    ‖emb d x‖ ^ 2 = ∑ s, d s * x s ^ 2 := by
-  rw [← real_inner_self_eq_norm_sq, inner_emb hd]
-  simp [sq, mul_assoc]
-
--- For positive weights, `x` is determined by its image.
-private theorem eq_zero_of_norm_emb {d : S → ℝ} (hd : ∀ s, 0 < d s) {x : S → ℝ}
-    (h : ‖emb d x‖ = 0) : x = 0 := by
-  have h2 : ∑ s, d s * x s ^ 2 = 0 := by
-    rw [← norm_emb_sq (fun s => (hd s).le), h]
-    simp
-  funext s
-  have h3 := (sum_eq_zero_iff_of_nonneg fun s _ => mul_nonneg (hd s).le (sq_nonneg (x s))).1 h2 s
-    (mem_univ s)
-  have h4 := (mul_eq_zero.1 h3).resolve_left (hd s).ne'
-  simpa using h4
-
 
 -- A solution in `U` of `⟨L u, v⟩_w = ⟨y, v⟩_w` for all `v ∈ U`, when only `0` in `U` has
 -- `⟨L u, v⟩_w = 0` for all `v ∈ U`.
@@ -134,22 +105,6 @@ private theorem exists_mem_forall_eq (w : S → ℝ) (U : Submodule ℝ (S → �
   exact he
 
 variable [DecidableEq S]
-
--- Jensen's inequality for the rows of a row-stochastic matrix, with nonnegative weights `w`.
-private theorem sum_mul_mulVec_sq_le {P : Matrix S S ℝ} (hP : P ∈ rowStochastic ℝ S)
-    {w : S → ℝ} (hw : ∀ s, 0 ≤ w s) (x : S → ℝ) :
-    ∑ s, w s * (P *ᵥ x) s ^ 2 ≤ ∑ t, (∑ s, w s * P s t) * x t ^ 2 := by
-  have hj : ∀ s, (P *ᵥ x) s ^ 2 ≤ ∑ t, P s t * x t ^ 2 := fun s => by
-    have := (Even.convexOn_pow (𝕜 := ℝ) even_two).map_sum_le (t := univ) (w := fun t => P s t)
-      (p := x) (fun t _ => nonneg_of_mem_rowStochastic hP) (sum_row_of_mem_rowStochastic hP s)
-      (fun t _ => Set.mem_univ _)
-    simpa [mulVec, dotProduct] using this
-  calc ∑ s, w s * (P *ᵥ x) s ^ 2 ≤ ∑ s, w s * ∑ t, P s t * x t ^ 2 :=
-        sum_le_sum fun s _ => mul_le_mul_of_nonneg_left (hj s) (hw s)
-    _ = ∑ t, (∑ s, w s * P s t) * x t ^ 2 := by
-        simp only [mul_sum, sum_mul]
-        rw [sum_comm]
-        exact sum_congr rfl fun t _ => sum_congr rfl fun s _ => by ring
 
 /-! ### The emphasis -/
 
@@ -216,9 +171,9 @@ private theorem mul_sq_inner_le {κ γ : ℝ} (hκ : ∀ s, κ * f s ≤ d s) (v
     exact sum_le_sum fun s _ => by
       rw [← mul_assoc]
       exact mul_le_mul_of_nonneg_right (hκ s) (sq_nonneg _)
-  have hcs := real_inner_mul_inner_self_le (emb f v) (emb f (P *ᵥ v))
-  rw [inner_emb hf0, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq, norm_emb_sq hf0,
-    norm_emb_sq hf0] at hcs
+  have hcs := real_inner_mul_inner_self_le (weightedEmb f v) (weightedEmb f (P *ᵥ v))
+  rw [inner_weightedEmb hf0, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq,
+    norm_weightedEmb_sq hf0, norm_weightedEmb_sq hf0] at hcs
   set a := ∑ s, f s * v s ^ 2
   set b := ∑ s, f s * (P *ᵥ v) s ^ 2
   set c := ∑ s, f s * v s * (P *ᵥ v) s
@@ -252,8 +207,8 @@ private theorem eq_zero_of_inner_sub (hdpos : ∀ s, 0 < d s) {κ γ : ℝ}
     have h4 : (∑ s, f s * v s ^ 2) ^ 2 ≤ 0 :=
       nonpos_of_mul_nonpos_right h2 (by linarith)
     exact pow_eq_zero_iff (n := 2) two_ne_zero |>.1 (le_antisymm h4 (sq_nonneg _))
-  apply eq_zero_of_norm_emb hf0
-  rw [← sq_eq_zero_iff, norm_emb_sq fun s => (hf0 s).le, h3]
+  apply eq_zero_of_norm_weightedEmb hf0
+  rw [← sq_eq_zero_iff, norm_weightedEmb_sq fun s => (hf0 s).le, h3]
 
 end Emphasis
 
@@ -517,24 +472,24 @@ theorem emphaticTD_contraction_error_bound {P : Matrix S S ℝ} (hP : P ∈ rowS
     set V := mrpValue P hP hγ0 hγ1 r
     set u := Φ *ᵥ w
     obtain ⟨p, hp, hp'⟩ := exists_mem_forall_eq f U LinearMap.id
-      (fun u hu h => eq_zero_of_norm_emb hfpos (by
+      (fun u hu h => eq_zero_of_norm_weightedEmb hfpos (by
         have := h u hu
         simp only [LinearMap.id_apply] at this
-        rw [← sq_eq_zero_iff, norm_emb_sq hf0]
+        rw [← sq_eq_zero_iff, norm_weightedEmb_sq hf0]
         rw [← this]
         exact sum_congr rfl fun s _ => by ring)) V
     simp only [LinearMap.id_apply] at hp'
-    set E := emb f
+    set E := weightedEmb f
     -- orthogonality of `V - p` to the span
     have horth : ∀ v ∈ U, inner ℝ (E (V - p)) (E v) = 0 := fun v hv => by
-      rw [inner_emb hf0]
+      rw [inner_weightedEmb hf0]
       have := hp' v hv
       simp only [Pi.sub_apply, sub_mul, mul_sub, sum_sub_distrib]
       linarith
     -- orthogonality of the residual of `u` to the span
     have hres : ∀ v ∈ U, inner ℝ (E (r + γ • (P *ᵥ u) - u)) (E v) = 0 := fun v hv => by
       obtain ⟨θ', rfl⟩ := hmemU v hv
-      rw [inner_emb hf0]
+      rw [inner_weightedEmb hf0]
       have := (htd w).1 hw θ'
       simpa only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul] using this
     -- `V - u = γ P (V - u) + (r + γ P u - u)`
@@ -580,10 +535,10 @@ theorem emphaticTD_contraction_error_bound {P : Matrix S S ℝ} (hP : P ∈ rowS
       rw [e, norm_add_sq_real, horth _ (U.sub_mem hp hq)]
       ring
     have hP3 := h3 (V - u)
-    rw [← norm_emb_sq hf0, ← norm_emb_sq hf0] at hP3
+    rw [← norm_weightedEmb_sq hf0, ← norm_weightedEmb_sq hf0] at hP3
     have hu := hpy u (hΦU w)
     have hθ := hpy (Φ *ᵥ θ) (hΦU θ)
-    rw [← norm_emb_sq hf0, ← norm_emb_sq hf0]
+    rw [← norm_weightedEmb_sq hf0, ← norm_weightedEmb_sq hf0]
     change (β - γ ^ 2 * (1 - κ)) * ‖E (V - u)‖ ^ 2 ≤ β * ‖E (V - Φ *ᵥ θ)‖ ^ 2
     have hβy : β * ‖E (p - u)‖ ^ 2 ≤ γ ^ 2 * (1 - κ) * ‖E (V - u)‖ ^ 2 := by
       calc β * ‖E (p - u)‖ ^ 2 ≤ β * (γ ^ 2 * ‖E (P *ᵥ (V - u))‖ ^ 2) :=
@@ -700,8 +655,8 @@ theorem emphaticTD_key_matrix_stability {P : Matrix S S ℝ} (hP : P ∈ rowStoc
       have ha : 0 < a := by
         rcases (sum_nonneg fun s _ => mul_nonneg (hf0 s) (sq_nonneg (v s)) : 0 ≤ a).eq_or_lt
           with h | h
-        · refine absurd (eq_zero_of_norm_emb hfpos ?_) hv
-          rw [← sq_eq_zero_iff, norm_emb_sq hf0]
+        · refine absurd (eq_zero_of_norm_weightedEmb hfpos ?_) hv
+          rw [← sq_eq_zero_iff, norm_weightedEmb_sq hf0]
           exact h.symm
         · exact h
       have h2 : (γ * c) ^ 2 < a ^ 2 := by
