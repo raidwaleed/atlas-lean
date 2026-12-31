@@ -112,7 +112,9 @@ theorem pos_lt {H k j x : ℕ} (hk : k < E.KK) (hj : j < H) (hx : x < E.g) :
   unfold pos width
   omega
 
-private theorem decode_lt {H p : ℕ} (hp : p < width E H) (hA : ¬ p < E.A0) :
+/-- Decomposing a cell position strictly below the row width gives a stack, depth and
+symbol code within their respective bounds. -/
+theorem decode_lt {H p : ℕ} (hp : p < width E H) (hA : ¬ p < E.A0) :
     kOf E H p < E.KK ∧ jOf E H p < H ∧ xOf E p < E.g := by
   have hg := E.g_pos
   have hH : 0 < H := Nat.pos_of_ne_zero fun h => by

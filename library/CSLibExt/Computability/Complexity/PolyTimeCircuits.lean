@@ -73,26 +73,31 @@ private theorem size_le {A0 KK g N d : ℕ} {time : Polynomial ℕ} {lx m n T W 
   simp only [sizePoly, eval_add, eval_mul, eval_C, eval_X, eval_comp, eval_one]
   gcongr
 
-open MetaMathlibExt.ComplexityTheory Cslib.Complexity.Classes Cslib.Complexity.NisanWigderson in
-/-- **Polynomial-time computable functions have polynomial-size circuits.** Let $R$ be a
-polynomial-time computable predicate on pairs of bit lists. Then there is a polynomial $q$ with
-natural-number coefficients such that for every bit list $x$ and every $m \in \mathbb{N}$ some
-well-formed, mod-free flat circuit on $m$ inputs with at most $q(|x| + m)$ gates computes the
-function $r \mapsto R(x, r)$ on $\{0, 1\}^m$: on every assignment $r$ its last gate has the value
-$R(x, (r_0, \dots, r_{m-1}))$.
+open Cslib.Complexity.Classes Cslib.Complexity.NisanWigderson
 
-Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (§6.1, Theorem 6.7
-and Remark 6.8)][arora2007complexity], for languages in P; the form with the first argument fixed
-and the size bound in $|x| + m$ is derived here. -/
-public theorem exists_circuit_of_isPolyTime {R : List Bool × List Bool → Bool}
-    (hR : IsPolyTime R) :
-    ∃ q : Polynomial ℕ, ∀ (x : List Bool) (m : ℕ), ∃ C : List (ACGate m),
-      IsCircuit C ∧ C.length ≤ q.eval (x.length + m) ∧
-      Computes C (fun r => R (x, List.ofFn r)) := by
-  obtain ⟨h⟩ := hR
+variable {R : List Bool × List Bool → Bool}
+  (h : TM2ComputableInPolyTime (BitstringEncoding.toEncoding (α := List Bool × List Bool)).encode
+    (BitstringEncoding.toEncoding (α := Bool)).encode R)
+
+/-- The tableau circuit of a given polynomial-time machine on a fixed first argument `x`
+and a variable second argument of `m` bits, reading the final true-symbol bit. -/
+@[expose] public noncomputable def machineCircuit (x : List Bool) (m : ℕ) : List (ACGate m) :=
   let M := h.tm
   let E := Enc.ofFinTM2 M
-  refine ⟨sizePoly E.A0 E.KK E.g E.N (depth M) h.time, fun x m => ?_⟩
+  let n := 6 * x.length + 1 + 3 * m
+  let T := h.time.eval n
+  let H := capH n T (depth M)
+  let P := Converter.encFst x ++ [false]
+  let out := Tableau.pos E H (E.kc M.k₁) 0 (E.enc M.k₁ (h.outputAlphabet.invFun true))
+  (Tableau.layer E H).circuit m (Tableau.initLit E H P m h.inputAlphabet.invFun) T out
+
+/-- For any polynomial-time machine computing `R`, its tableau circuit is well-formed,
+mod-free and computes `R` on the fixed first argument and all `m`-bit second arguments. -/
+public theorem machineCircuit_spec (x : List Bool) (m : ℕ) :
+    IsCircuit (machineCircuit h x m) ∧
+      Computes (machineCircuit h x m) (fun r => R (x, List.ofFn r)) := by
+  let M := h.tm
+  let E := Enc.ofFinTM2 M
   let n := 6 * x.length + 1 + 3 * m
   let T := h.time.eval n
   let H := capH n T (depth M)
@@ -107,10 +112,8 @@ public theorem exists_circuit_of_isPolyTime {R : List Bool × List Bool → Bool
     Tableau.pos_lt E (E.kc_lt _) hH0 (Tableau.enc_ofFinTM2_lt _ _)
   have hsit := Tableau.layer_sit_lt E hdH
   have hterm := Tableau.layer_term_lt E H
-  refine ⟨L.circuit m (Tableau.initLit E H P m ι) T out, Layer.isCircuit_circuit hsit hterm hout,
-    ?_, ?_⟩
-  · rw [Layer.length_circuit]
-    exact size_le (W := L.W) rfl rfl rfl
+  unfold machineCircuit
+  refine ⟨Layer.isCircuit_circuit hsit hterm hout, ?_⟩
   · intro a
     rw [Layer.computes_circuit hsit hterm hout a]
     congr 1
@@ -135,5 +138,30 @@ public theorem exists_circuit_of_isPolyTime {R : List Bool × List Bool → Bool
     rw [hrun, hfin]
     exact Tableau.rowOf_haltList hH0 ι₁ (fun b b' hb => h.outputAlphabet.symm.injective hb) _
       hgood
+
+open MetaMathlibExt.ComplexityTheory in
+/-- **Polynomial-time computable functions have polynomial-size circuits.** Let $R$ be a
+polynomial-time computable predicate on pairs of bit lists. Then there is a polynomial $q$ with
+natural-number coefficients such that for every bit list $x$ and every $m \in \mathbb{N}$ some
+well-formed, mod-free flat circuit on $m$ inputs with at most $q(|x| + m)$ gates computes the
+function $r \mapsto R(x, r)$ on $\{0, 1\}^m$: on every assignment $r$ its last gate has the value
+$R(x, (r_0, \dots, r_{m-1}))$.
+
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (§6.1, Theorem 6.7
+and Remark 6.8)][arora2007complexity], for languages in P; the form with the first argument fixed
+and the size bound in $|x| + m$ is derived here. -/
+public theorem exists_circuit_of_isPolyTime {R : List Bool × List Bool → Bool}
+    (hR : IsPolyTime R) :
+    ∃ q : Polynomial ℕ, ∀ (x : List Bool) (m : ℕ), ∃ C : List (ACGate m),
+      IsCircuit C ∧ C.length ≤ q.eval (x.length + m) ∧
+      Computes C (fun r => R (x, List.ofFn r)) := by
+  obtain ⟨h⟩ := hR
+  let E := Enc.ofFinTM2 h.tm
+  refine ⟨sizePoly E.A0 E.KK E.g E.N (depth h.tm) h.time, fun x m => ?_⟩
+  obtain ⟨hw, hc⟩ := machineCircuit_spec h x m
+  refine ⟨machineCircuit h x m, hw, ?_, hc⟩
+  unfold machineCircuit
+  rw [Layer.length_circuit]
+  exact size_le (A0 := E.A0) (KK := E.KK) (g := E.g) (d := depth h.tm) rfl rfl rfl
 
 end Cslib.Complexity.PolyTimeCircuits

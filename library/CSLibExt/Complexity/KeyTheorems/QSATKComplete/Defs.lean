@@ -16,7 +16,6 @@ Complexity: A Modern Approach, 2009, Chapter 5).
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import CSLibExt.Computability.Complexity.Defs
@@ -30,14 +29,9 @@ open Cslib.Complexity.Classes
 open MetaMathlibExt.ComplexityTheory
 
 /-!
-# QSAT_k is Sigma_k^P-complete, uniformly in k
+# Quantified Boolean formulas with circuit matrices
 
-`QSAT_k`, the set of true quantified Boolean formulas whose quantifier prefix has exactly `k`
-alternating blocks (starting with `∃`), is `Σ_k^p`-complete, uniformly in `k`: for every
-`k ≥ 1`, `QSAT_k` is in `Σ_k^p` and every `Σ_k^p` language polynomial-time many-one
-reduces to it. The case `k = 1` is SAT, the case of unbounded `k` is TQBF. (For `k = 0` the
-statement would be false: quantifier-free satisfiability is NP-complete, while `Σ_0^p = P`,
-so the uniform statement is over `k + 1`.) The matrix is an unrestricted Boolean circuit
+The matrix is an unrestricted Boolean circuit
 (AND/OR/NOT gates over the quantified variables, with sharing), not a CNF: a CNF
 matrix does not give the claimed complete problem at every depth. For example, with a CNF
 matrix, `QSAT_2` is `∃ ∀ CNF`, and after guessing the existential variables the universal
@@ -150,17 +144,5 @@ noncomputable def qsatKDec (k : ℕ) :
       blockCount i.1 = k ∧
       EvalQBFK i.1 i.2 (fun _ => false))
   | none => false
-
-/-- **$\mathrm{QSAT}_k$ is $\Sigma_k^p$-complete, uniformly in $k$.** For every natural number
-$k \ge 1$, the decision problem $\mathrm{QSAT}_k$ lies in $\Sigma_k^p$, and every decision problem
-$L$ in $\Sigma_k^p$ reduces to $\mathrm{QSAT}_k$ by a polynomial-time many-one reduction.
-
-Source: L. J. Stockmeyer, "The polynomial-time hierarchy", Theoretical Computer Science 3
-(1977), 1-22; A. R. Meyer, "A polynomial hierarchy" (see also S. Arora and B. Barak,
-Computational Complexity: A Modern Approach, 2009, Chapter 5). -/
-public theorem_wanted qsat_k_sigma_k_complete :
-    ∀ k : ℕ, qsatKDec (k + 1) ∈ SigmaK (k + 1) ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ SigmaK (k + 1) → Cslib.CookLevin.PolyManyOneRed L (qsatKDec (k + 1))
 
 end MetaMathlibExt.Complexity.KeyTheorems.QSATKComplete
