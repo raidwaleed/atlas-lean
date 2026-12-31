@@ -9,6 +9,7 @@ If too many codewords were short, strings of many codewords would eventually out
 ## Statements
 
 - [A length constraint for uniquely decodable codes](a-length-constraint-for-uniquely-decodable-codes.md) (`InformationTheory.IsUniquelyDecodable.finsetSum_one_div_card_pow_length_le_one`)
+- [Kraft's inequality for a prefix-free set of binary strings](kraft-inequality-for-a-prefix-free-set-of-strings.md): the same bound for an arbitrary prefix-free set of binary strings.
 
 ## In Mathlib
 

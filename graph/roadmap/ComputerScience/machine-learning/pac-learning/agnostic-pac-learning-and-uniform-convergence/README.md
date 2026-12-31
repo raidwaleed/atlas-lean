@@ -12,6 +12,7 @@ Learners and agnostic PAC learnability for a general loss, the uniform convergen
 - [Existence of approximate empirical risk minimizers on all samples](existence-of-approximate-erm-rules.md)
 - [Agnostic PAC learning by approximate empirical risk minimization](agnostic-pac-learning-by-approximate-erm.md)
 - [Uniform convergence property and eps-representative samples](uniform-convergence-property-and-eps-representative-samples.md)
+- [Uniform convergence for a singleton class](uniform-convergence-for-a-singleton-class.md)
 - [Mem lower Bounds risk image](mem-lower-bounds-risk-image.md)
 - [Risk approximation estimation decomposition](risk-approximation-estimation-decomposit.md)
 - [Approximation Error eq risk iff](approximation-error-eq-risk-iff.md)
