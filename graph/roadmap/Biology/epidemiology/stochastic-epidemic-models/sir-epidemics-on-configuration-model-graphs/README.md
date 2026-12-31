@@ -1,8 +1,5 @@
 # SIR epidemics on configuration-model graphs
 
-- [Half Edge](half-edge.md)
-- [Matching](matching.md)
-- [Mult](mult.md)
 - [Is Simple](is-simple.md)
 
 ## The epidemic on a fixed multigraph
