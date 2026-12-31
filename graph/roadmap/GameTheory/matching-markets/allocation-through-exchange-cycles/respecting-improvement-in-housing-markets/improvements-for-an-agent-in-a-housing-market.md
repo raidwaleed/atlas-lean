@@ -8,14 +8,6 @@ Fix a [Shapley-Scarf housing market](../../housing-markets/shapley-scarf-housing
 
 Agent $i$'s own preference is unchanged, house $i$ can only move up in the other agents' rankings past houses they find acceptable, and each other agent's ranking of the other houses is unchanged.
 
-## Depends on
-
-- [Shapley-Scarf housing markets](../../housing-markets/shapley-scarf-housing-markets.md)
-
-## Proof depends on
-
-None: a definition has no proof.
-
 ## Sources
 
 - Péter Biró, Flip Klijn, Xenia Klimentova and Ana Viana, "Shapley–Scarf housing markets: Respecting improvement, integer programming, and kidney exchange", Mathematics of Operations Research 49 (2024), 1938–1972, Section 3, the definition of an improvement, stated there for weak preferences, here in the strict case, where its indifference clause is vacuous; read in the published article. <https://doi.org/10.1287/moor.2022.0092>
