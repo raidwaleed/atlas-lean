@@ -31,6 +31,10 @@ DG coherent nerve. The all-perfect-test end is the full native DG
 functor Hom complex over the chosen genuine small perfect source.
 No tangent or RHom endpoint is an input.
 
+The zero-pointed Dold--Kan levels (`cochainZeroPoint` to `pointedShiftedFunctor`)
+need only a ring `k`; the commutative coefficient ring of the DG setting is the
+special case used by the rest of the file.
+
 Sources: HA Construction 1.3.1.13; Keller, Deriving DG categories §§1--3;
 HSS Sections 2.2/3.1; Schwede--Shipley, Equivalences of monoidal model
 categories. Native Tau/Mathlib pins and Apache notices remain in imports.
@@ -54,19 +58,23 @@ open NativeSpectrumFunctionEvaluation NativeSZeroFoldModels NativeMotivePresheaf
 open StableInfinityMappingSpaces
 open scoped Simplicial MonoidalClosed
 
-variable (k : Type) [CommRing k]
+section RingCoefficients
 
-/-- The basepoint is the original zero in the native simplicial module, not an adjoined point. -/
-def cochainZeroPoint (K : Cochains k) :
+variable (k : Type) [Ring k]
+
+/-- The basepoint is the original zero in the native simplicial module, not an adjoined point.
+The coefficients need only form a ring; commutative `k` is a special case. -/
+def cochainZeroPoint (K : CochainComplex (ModuleCat.{0} k) ℤ) :
     (Δ[0] : SSet.{0}) ⟶ simplicialModule K ⋙ forget (ModuleCat k) where
   app n := ↾fun _ => 0
   naturality n m f := by
     ext x
     exact (map_zero ((simplicialModule K).map f).hom).symm
 
-def pointedCochain (K : Cochains k) : PointedSSet.{0} := Under.mk (cochainZeroPoint k K)
+def pointedCochain (K : CochainComplex (ModuleCat.{0} k) ℤ) : PointedSSet.{0} :=
+  Under.mk (cochainZeroPoint k K)
 
-theorem cochainZeroPoint_natural {K L : Cochains k} (f : K ⟶ L) :
+theorem cochainZeroPoint_natural {K L : CochainComplex (ModuleCat.{0} k) ℤ} (f : K ⟶ L) :
     cochainZeroPoint k K ≫ Functor.whiskerRight
       (Idempotents.DoldKan.Γ.map ((ComplexShape.embeddingDownNat.truncLE'Functor (ModuleCat k)).map f))
       (forget (ModuleCat k)) = cochainZeroPoint k L := by
@@ -75,7 +83,7 @@ theorem cochainZeroPoint_natural {K L : Cochains k} (f : K ⟶ L) :
     ((ComplexShape.embeddingDownNat.truncLE'Functor (ModuleCat k)).map f)).app n).hom 0 = 0
   exact map_zero _
 
-def pointedCochainFunctor : Cochains k ⥤ PointedSSet.{0} where
+def pointedCochainFunctor : CochainComplex (ModuleCat.{0} k) ℤ ⥤ PointedSSet.{0} where
   obj K := pointedCochain k K
   map f := Under.homMk (Functor.whiskerRight
     (Idempotents.DoldKan.Γ.map ((ComplexShape.embeddingDownNat.truncLE'Functor (ModuleCat k)).map f))
@@ -97,12 +105,17 @@ def pointedCochainFunctor : Cochains k ⥤ PointedSSet.{0} where
       Idempotents.DoldKan.Γ.map_comp]
     rfl
 
+/-- ALL spectrum levels use the full shifted complex before good truncation.
+The coefficients need only form a ring; commutative `k` is a special case. -/
+def pointedShiftedFunctor (q : ℤ) : CochainComplex (ModuleCat.{0} k) ℤ ⥤ PointedSSet.{0} :=
+  shiftFunctor (CochainComplex (ModuleCat.{0} k) ℤ) q ⋙ pointedCochainFunctor k
+
+end RingCoefficients
+
+variable (k : Type) [CommRing k]
+
 def pointedCochainUnderlyingIso (K : Cochains k) : (pointedCochain k K).right ≅ (cochainToSSet k).obj K :=
   eqToIso (cochainToSSet_obj k K).symm
-
-/-- ALL spectrum levels use the full shifted complex before good truncation. -/
-def pointedShiftedFunctor (q : ℤ) : Cochains k ⥤ PointedSSet.{0} :=
-  shiftFunctor (Cochains k) q ⋙ pointedCochainFunctor k
 
 /-- The actual two native tensor-shift comparisons retain their Koszul signs. -/
 def cochainTensorShiftIso (K L : Cochains k) (p q : ℤ) :
