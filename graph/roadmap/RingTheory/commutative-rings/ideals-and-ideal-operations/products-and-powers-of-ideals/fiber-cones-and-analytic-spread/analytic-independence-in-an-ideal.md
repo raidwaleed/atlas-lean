@@ -31,7 +31,7 @@ is injective. The tuple need not generate $I$. For $s=0$ the polynomial ring on 
 
 ## Expansion
 
-The comparison of the two formulations needs the compatibility of homogeneous evaluation with reduction of coefficients modulo $\mathfrak m$ in each degree of $F(I)$.
+The comparison of the two formulations is short and needs no further pages: for a homogeneous $P$ of degree $d$ with coefficients in $R$, the evaluation map sends the reduction of $P$ modulo $\mathfrak m$ to the class of $P(a_1,\ldots,a_s)$ in $I^d/\mathfrak mI^d$, and the evaluation map is graded, so its kernel is spanned by homogeneous elements. The equivalence is derived here.
 
 ## Sources
 
