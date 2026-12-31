@@ -4,9 +4,7 @@ Let $X^1,\ldots,X^n$, with $n\ge1$, be real martingales for the same filtration 
 
 For each $i=1,\ldots,n$, set $A^i_t=\langle X^i,X^i\rangle_t$, the predictable quadratic variation. Assume $A^i_t\to\infty$ almost surely as $t\to\infty$ for every $i$. Use a separate right inverse for each clock:
 
-$$
-\tau^i_s=\inf\{t\ge0:A^i_t>s\},\qquad Q^i_s=X^i_{\tau^i_s},\qquad s\ge0.
-$$
+$$\tau^i_s=\inf\{t\ge0:A^i_t>s\},\qquad Q^i_s=X^i_{\tau^i_s},\qquad s\ge0.$$
 
 The formalization target is that $Q^1,\ldots,Q^n$ are independent compensated Poisson processes of rate one, meaning that the processes $(Q^i_s+s)_{s\ge0}$ are independent Poisson processes of rate one.
 
@@ -23,13 +21,16 @@ The formalization target is that $Q^1,\ldots,Q^n$ are independent compensated Po
 - [Optional stopping for right-continuous martingales](../../martingales/stopping-times-and-martingale-problems/optional-stopping-right-continuous.md)
 - [Stochastic integral against a semimartingale](../../stochastic-calculus/it-s-formula/semimartingales-with-jumps/stochastic-integral-against-a-semimartingale.md)
 - [Quadratic covariation of semimartingales](../../stochastic-calculus/it-s-formula/semimartingales-with-jumps/quadratic-covariation-of-semimartingales.md)
+- [Hitting times of open sets](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/open-set-hitting-times-of-right-continuous-proc.md) and [boundedness of càdlàg paths on compact intervals](../../convergence-of-measures/skorokhod-space/cadlag-compact-image-is-bounded.md), for localization at exits from $[-k,k]$.
+- [Predictable orthogonality and common jumps](../../stochastic-calculus/it-s-formula/semimartingales-with-jumps/orthogonality-and-common-jumps.md), for the absence of simultaneous jumps of distinct coordinates on the original clock.
 
 ## Expansion
 
-- Predictable covariation, orthogonality and totally inaccessible jumps.
-- Inverse levels and flat intervals of the predictable brackets.
+- The càdlàg versions and usual filtration conditions for localization.
+- The predictable bracket as the unique compensator of optional covariation, and the identity $[X^i]^c=[X^{i,c}]$ for the continuous martingale part $X^{i,c}$.
+- Continuity of the predictable clocks for totally inaccessible jumps, inverse levels and flat intervals.
 - Poisson martingale representation and time changes of stochastic integrals.
-- Simultaneous jumps of distinct martingales.
+- Joint independence after the separate time changes, beyond the exclusion of common jumps on the original clock and the marginal Poisson laws.
 
 ## Sources
 
