@@ -5,4 +5,5 @@
 - [Simply connected space](simply-connected.md)
 - [A simply connected manifold is orientable](simply-connected-manifold-orientable.md)
 - [A map of simply connected CW complexes inducing isomorphisms on integral homology is a homotopy equivalence](homology-isomorphism-of-simply-connected-cw-complexes.md)
+- [A map of simply connected spaces inducing isomorphisms on integral homology is a weak homotopy equivalence](homology-isomorphism-of-simply-connected-spaces-is-a-weak-equivalence.md)
 - [A nonempty connected CW complex $X$ with $H_1(X) = 0$ maps to a simply connected CW complex by a map inducing isomorphisms on all homology groups](plus-construction-simply-connected.md)

@@ -35,3 +35,4 @@
 - [The character of a double cover](character-of-a-double-cover.md)
 - [Connected double covers and nonzero characters](connected-double-covers-and-nonzero-characters.md)
 - [Sheets of a path-connected cover correspond to cosets of the image subgroup](number-of-sheets-equals-index-of-image-subgroup.md)
+- [Homology with coefficients in the fibres of a universal cover is the homology of the cover](local-coefficient-homology-of-a-universal-cover.md)
