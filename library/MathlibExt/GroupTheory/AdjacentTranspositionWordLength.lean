@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.PermutationInversions
 public import MathlibExt.GroupTheory.AmenableHilbertCompressionOWR3477Problem016
+import Mathlib.Data.Fin.Tuple.Sort
 
 /-!
 # Adjacent-transposition word length of a permutation
@@ -63,46 +64,27 @@ private theorem permInversionCount_mul_swap_add_one {σ : Equiv.Perm (Fin n)} {a
     (hab : b.val = a.val + 1) (hσ : σ b < σ a) :
     permInversionCount (σ * Equiv.swap a b) + 1 = permInversionCount σ := by
   have hlt : a < b := by rw [Fin.lt_def]; omega
-  have hmem : (a, b) ∈ MetaMathlibExt.permInversions σ := by
-    rw [MetaMathlibExt.permInversions, Finset.mem_filter_univ]
-    exact ⟨hlt, hσ⟩
-  have hnot : (a, b) ∉ MetaMathlibExt.permInversions (σ * Equiv.swap a b) := by
-    rw [MetaMathlibExt.permInversions, Finset.mem_filter_univ]
-    simp only [Equiv.Perm.mul_apply, Equiv.swap_apply_left, Equiv.swap_apply_right, not_and,
-      not_lt]
-    exact fun _ => hσ.le
-  unfold permInversionCount
-  rw [← Finset.card_erase_add_one hmem]
-  congr 1
-  refine Finset.card_nbij' (fun p => (Equiv.swap a b p.1, Equiv.swap a b p.2))
-    (fun p => (Equiv.swap a b p.1, Equiv.swap a b p.2)) ?_ ?_ ?_ ?_
-  · intro p hp
-    have hpne : p ≠ (a, b) := fun h => hnot (h ▸ hp)
-    rw [Finset.mem_coe, MetaMathlibExt.permInversions, Finset.mem_filter_univ] at hp
-    simp only [Equiv.Perm.mul_apply] at hp
-    rw [Finset.mem_coe, Finset.mem_erase, MetaMathlibExt.permInversions, Finset.mem_filter_univ]
-    refine ⟨?_, swap_lt_swap hab hp.1 hpne, hp.2⟩
-    intro h
-    simp only [Prod.mk.injEq] at h
-    have h1 : p.1 = b := by
-      have := congrArg (Equiv.swap a b) h.1
-      rwa [Equiv.swap_apply_self, Equiv.swap_apply_left] at this
-    have h2 : p.2 = a := by
-      have := congrArg (Equiv.swap a b) h.2
-      rwa [Equiv.swap_apply_self, Equiv.swap_apply_right] at this
-    have := hp.1
-    rw [h1, h2] at this
-    exact absurd this (not_lt.2 hlt.le)
-  · intro p hp
-    rw [Finset.mem_coe, Finset.mem_erase, MetaMathlibExt.permInversions,
-      Finset.mem_filter_univ] at hp
-    rw [Finset.mem_coe, MetaMathlibExt.permInversions, Finset.mem_filter_univ]
-    simp only [Equiv.Perm.mul_apply, Equiv.swap_apply_self]
-    exact ⟨swap_lt_swap hab hp.2.1 hp.1, hp.2.2⟩
-  · intro p _
-    simp
-  · intro p _
-    simp
+  let e := (Equiv.swap a b).prodCongr (Equiv.swap a b)
+  have he : (MetaMathlibExt.permInversions (σ * Equiv.swap a b)).map e.toEmbedding =
+      (MetaMathlibExt.permInversions σ).erase (a, b) := by
+    ext p
+    obtain ⟨p, rfl⟩ := e.surjective p
+    rw [Finset.mem_map_equiv, e.symm_apply_apply, Finset.mem_erase, MetaMathlibExt.permInversions,
+      MetaMathlibExt.permInversions, Finset.mem_filter_univ, Finset.mem_filter_univ]
+    constructor
+    · rintro ⟨h, h'⟩
+      refine ⟨fun hp => ?_, swap_lt_swap hab h ?_, h'⟩
+      · obtain rfl : p = (b, a) := e.injective (hp.trans (by simp [e]))
+        exact lt_asymm hlt h
+      · intro hp
+        obtain rfl : p = (a, b) := hp
+        exact lt_asymm hσ (by simpa using h')
+    · rintro ⟨hne, h, h'⟩
+      exact ⟨by simpa [e] using swap_lt_swap hab h hne, h'⟩
+  have hmem : (a, b) ∈ MetaMathlibExt.permInversions σ :=
+    (Finset.mem_filter_univ _).mpr ⟨hlt, hσ⟩
+  rw [permInversionCount, ← Finset.card_map e.toEmbedding, he, Finset.card_erase_add_one hmem,
+    permInversionCount]
 
 -- Multiplying on the right by an adjacent transposition changes the inversion count by at most
 -- one.
@@ -122,67 +104,35 @@ private theorem permInversionCount_mul_swap_le {σ : Equiv.Perm (Fin n)} {a b : 
 -- A permutation other than the identity has an adjacent descent.
 private theorem exists_adjacent_descent {σ : Equiv.Perm (Fin n)} (hσ : σ ≠ 1) :
     ∃ a b : Fin n, b.val = a.val + 1 ∧ σ b < σ a := by
-  by_contra hcon
-  simp only [not_exists, not_and, not_lt] at hcon
-  apply hσ
-  have hmono : Monotone σ := by
-    intro i j hij
-    have key : ∀ d (j : Fin n), j.val = i.val + d → σ i ≤ σ j := by
-      intro d
-      induction d with
-      | zero => intro j hj; rw [show j = i from Fin.ext (by omega)]
-      | succ d ih =>
-        intro j hj
-        have hk : i.val + d < n := by omega
-        exact le_trans (ih ⟨i.val + d, hk⟩ rfl) (hcon ⟨i.val + d, hk⟩ j (by simp; omega))
-    exact key (j.val - i.val) j (by rw [Fin.le_def] at hij; omega)
-  have hfun := ((hmono.strictMono_of_injective σ.injective).range_inj_of_wellFoundedLT
-    strictMono_id).1 (by rw [Equiv.range_eq_univ, Set.range_id])
-  ext i
-  simp [congrFun hfun i]
+  by_contra! hcon
+  refine hσ (σ.monotone_iff.mp ?_)
+  cases n with
+  | zero => exact fun i => i.elim0
+  | succ n => exact Fin.monotone_iff_le_succ.mpr fun i => hcon _ _ rfl
 
 -- The identity has no inversions.
-private theorem permInversionCount_one : permInversionCount (1 : Equiv.Perm (Fin n)) = 0 := by
-  unfold permInversionCount
-  rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
-  intro p hp
-  rw [MetaMathlibExt.permInversions, Finset.mem_filter_univ] at hp
-  simp only [Equiv.Perm.one_apply] at hp
-  exact lt_asymm hp.1 hp.2
+private theorem permInversionCount_one : permInversionCount (1 : Equiv.Perm (Fin n)) = 0 :=
+  Finset.card_eq_zero.mpr (Finset.filter_false_of_mem fun _ _ h => lt_asymm h.1 h.2)
 
 -- Undoing descents one at a time gives a walk from the identity of length the inversion count.
 private theorem exists_walk_length_eq (σ : Equiv.Perm (Fin n)) :
     ∃ w : (SimpleGraph.mulCayley (adjacentTranspositionSet n : Set (Equiv.Perm (Fin n)))).Walk 1 σ,
       w.length = permInversionCount σ := by
-  induction hk : permInversionCount σ generalizing σ with
-  | zero =>
-    by_cases hσ : σ = 1
-    · subst hσ
-      exact ⟨SimpleGraph.Walk.nil, rfl⟩
-    · obtain ⟨a, b, hab, hdesc⟩ := exists_adjacent_descent hσ
-      have := permInversionCount_mul_swap_add_one hab hdesc
-      omega
-  | succ k ih =>
-    have hσ : σ ≠ 1 := by
-      rintro rfl
-      rw [permInversionCount_one] at hk
-      omega
-    obtain ⟨a, b, hab, hdesc⟩ := exists_adjacent_descent hσ
-    have hτ : permInversionCount (σ * Equiv.swap a b) = k := by
-      have := permInversionCount_mul_swap_add_one hab hdesc
-      omega
-    obtain ⟨w, hw⟩ := ih (σ * Equiv.swap a b) hτ
-    have hadj : (SimpleGraph.mulCayley (adjacentTranspositionSet n : Set (Equiv.Perm (Fin n)))).Adj
-        (σ * Equiv.swap a b) σ := by
-      rw [SimpleGraph.mulCayley_adj']
-      refine ⟨?_, Equiv.swap a b, ?_, Or.inl ?_⟩
-      · intro h
-        rw [mul_eq_left, Equiv.swap_eq_one_iff, Fin.ext_iff] at h
-        omega
-      · rw [Finset.mem_coe, mem_adjacentTranspositionSet]
-        exact ⟨a, b, hab, rfl⟩
-      · rw [mul_assoc, Equiv.swap_mul_self, mul_one]
-    exact ⟨w.concat hadj, by rw [SimpleGraph.Walk.length_concat, hw]⟩
+  by_cases hσ : σ = 1
+  · subst hσ
+    exact ⟨SimpleGraph.Walk.nil, permInversionCount_one.symm⟩
+  obtain ⟨a, b, hab, hdesc⟩ := exists_adjacent_descent hσ
+  have hk := permInversionCount_mul_swap_add_one hab hdesc
+  obtain ⟨w, hw⟩ := exists_walk_length_eq (σ * Equiv.swap a b)
+  have hadj : (SimpleGraph.mulCayley (adjacentTranspositionSet n : Set (Equiv.Perm (Fin n)))).Adj
+      (σ * Equiv.swap a b) σ := by
+    rw [SimpleGraph.mulCayley_adj']
+    refine ⟨fun h => ?_, Equiv.swap a b, mem_adjacentTranspositionSet.mpr ⟨a, b, hab, rfl⟩,
+      Or.inl (by rw [mul_assoc, Equiv.swap_mul_self, mul_one])⟩
+    rw [mul_eq_left, Equiv.swap_eq_one_iff, Fin.ext_iff] at h
+    omega
+  exact ⟨w.concat hadj, by rw [SimpleGraph.Walk.length_concat, hw, hk]⟩
+termination_by permInversionCount σ
 
 -- Along a walk, each step changes the inversion count by at most one.
 private theorem permInversionCount_le_add_length {u v : Equiv.Perm (Fin n)}
@@ -192,19 +142,14 @@ private theorem permInversionCount_le_add_length {u v : Equiv.Perm (Fin n)}
   | nil => simp
   | @cons x y z hadj p ih =>
     rw [SimpleGraph.mulCayley_adj'] at hadj
-    obtain ⟨-, g, hg, h | h⟩ := hadj
-    · rw [Finset.mem_coe, mem_adjacentTranspositionSet] at hg
-      obtain ⟨a, b, hab, rfl⟩ := hg
-      have := (permInversionCount_mul_swap_le (σ := x) hab).1
-      rw [h] at this
-      rw [SimpleGraph.Walk.length_cons]
-      omega
-    · rw [Finset.mem_coe, mem_adjacentTranspositionSet] at hg
-      obtain ⟨a, b, hab, rfl⟩ := hg
-      have := (permInversionCount_mul_swap_le (σ := y) hab).2
-      rw [← h] at this
-      rw [SimpleGraph.Walk.length_cons]
-      omega
+    obtain ⟨-, g, hg, h⟩ := hadj
+    obtain ⟨a, b, hab, rfl⟩ := mem_adjacentTranspositionSet.mp hg
+    have : permInversionCount y ≤ permInversionCount x + 1 := by
+      rcases h with rfl | rfl
+      · exact (permInversionCount_mul_swap_le hab).1
+      · exact (permInversionCount_mul_swap_le hab).2
+    rw [SimpleGraph.Walk.length_cons]
+    omega
 
 /-- **Word length in adjacent transpositions equals inversion number.** For `n ≥ 2` and every
 permutation `π` of `Fin n`, the word distance from the identity in the finite generating set
