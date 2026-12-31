@@ -120,7 +120,7 @@ q_{f,d'}(y,x')X^{\mathrm{diff}}_{d',f'}(x',y'),&i<i'.
 \end{cases}
 $$
 
-For $\varphi:\mathbb{R}^2\to\mathbb{R}$ integrable with compact support and $\psi:\mathbb{R}^2\to\mathbb{R}$ bounded and measurable define the cell averages
+For locally integrable $\varphi,\psi:\mathbb{R}^2\to\mathbb{R}$ define the cell averages
 
 $$
 \varphi_\varepsilon(b):=\int_{(b-(1,1),b]}\varphi(\sqrt\varepsilon x)\,dx,
@@ -128,7 +128,9 @@ $$
 \psi_\varepsilon(c):=\int_{(c-(1,1),c]}\psi(\sqrt\varepsilon y)\,dy.
 $$
 
-For a family $\Theta=(\Theta(\vec i,\vec a))_{(\vec i,\vec a)\in\mathbb{T}_\varepsilon}$, equation (4.8) defines the coarse-grained multilinear polynomial
+Both are finite: after the substitution $u=\sqrt\varepsilon x$, each is $\varepsilon^{-1}$ times the integral of the function over a square of side $\sqrt\varepsilon$.
+
+For $\varphi$ integrable with compact support, $\psi$ bounded and measurable, and a family $\Theta=(\Theta(\vec i,\vec a))_{(\vec i,\vec a)\in\mathbb{T}_\varepsilon}$, equation (4.8) defines the coarse-grained multilinear polynomial
 
 $$
 \begin{aligned}
@@ -149,7 +151,9 @@ g_{(i_j-i'_{j-1})/2}(a_j-a'_{j-1})
 \end{aligned}
 $$
 
-For general $t$, $\mathcal{Z}^{\mathrm{cg}}_{\varepsilon,t}$ uses the same definition with $\frac12g_{t/2}(\varphi,\psi)$ replacing $\frac12g_{1/2}(\varphi,\psi)$ and $\lfloor t/\varepsilon\rfloor$ replacing $\lfloor\varepsilon^{-1}\rfloor$ in the domain of the time indices, which is then $\{1,\ldots,\lfloor t/\varepsilon\rfloor\}$, in the terminal constraints and in the terminal heat kernel. At $t=0$ the kernel $g_0$ is the identity, $g_0(\varphi,\psi)=\int\varphi\psi$, and the sum over $r$ is empty. In Theorem 4.7 take $\Theta=\Theta^{\mathrm{cg}}_{N,\varepsilon}$; for $\varphi\in L^1(\mathbb{R}^2)$ with $\|\varphi\|_{G_T}<\infty$ and unbounded support, $\mathcal{Z}^{\mathrm{cg}}_{\varepsilon,t}(\varphi,\psi\mid\Theta^{\mathrm{cg}}_{N,\varepsilon})$ is the limit in $L^2$ of the polynomials for the spatial truncations $\varphi\mathbf{1}_{\{|x|\le R\}}$ as $R\to\infty$. For an arbitrary family $\Theta$ the sum need not converge then.
+For $s>0$ and $\varphi\in L^1(\mathbb{R}^2)$ put $A_s(\varphi):=\bigl\||\varphi|\bigr\|_{G_s}$, the heat norm of the absolute value. For $\varphi\ge0$ it is $\|\varphi\|_{G_s}$.
+
+For general $t$, $\mathcal{Z}^{\mathrm{cg}}_{\varepsilon,t}$ uses the same definition with $\frac12g_{t/2}(\varphi,\psi)$ replacing $\frac12g_{1/2}(\varphi,\psi)$ and $\lfloor t/\varepsilon\rfloor$ replacing $\lfloor\varepsilon^{-1}\rfloor$ in the domain of the time indices, which is then $\{1,\ldots,\lfloor t/\varepsilon\rfloor\}$, in the terminal constraints and in the terminal heat kernel. At $t=0$ the kernel $g_0$ is the identity, $g_0(\varphi,\psi)=\int\varphi\psi$, and the sum over $r$ is empty. In Theorem 4.7 take $\Theta=\Theta^{\mathrm{cg}}_{N,\varepsilon}$; for $\varphi\in L^1(\mathbb{R}^2)$ with $A_T(\varphi)<\infty$ and unbounded support, $\mathcal{Z}^{\mathrm{cg}}_{\varepsilon,t}(\varphi,\psi\mid\Theta^{\mathrm{cg}}_{N,\varepsilon})$ is the limit in $L^2$ of the polynomials for the spatial truncations $\varphi\mathbf{1}_{\{|x|\le R\}}$ as $R\to\infty$. For an arbitrary family $\Theta$ the sum need not converge then.
 
 For every $T>0$ there is $C=C(T)<\infty$ such that, for all sufficiently small $\varepsilon$,
 
@@ -159,12 +163,12 @@ $$
 -\mathcal{Z}^{\mathrm{cg}}_{\varepsilon,t}
  (\varphi,\psi\mid\Theta^{\mathrm{cg}}_{N,\varepsilon})\right\|_{L^2}^2
 \le C\left(
-\|\varphi\|_{G_{K_\varepsilon\varepsilon}}^2
-+\frac{\|\varphi\|_{G_T}^2}{\sqrt{\log \varepsilon^{-1}}}
+A_{K_\varepsilon\varepsilon}(\varphi)^2
++\frac{A_T(\varphi)^2}{\sqrt{\log \varepsilon^{-1}}}
 \right)\|\psi\|_\infty^2,
 $$
 
-uniformly for $0\le t\le T$, $\psi\in L^\infty(\mathbb{R}^2)$, and $\varphi\in L^1(\mathbb{R}^2)$ with $\|\varphi\|_{G_T}<\infty$. In particular the right-hand side tends to zero as $\varepsilon\downarrow0$.
+uniformly for $0\le t\le T$, $\psi\in L^\infty(\mathbb{R}^2)$, and $\varphi\in L^1(\mathbb{R}^2)$ with $A_T(\varphi)<\infty$. For fixed $\varphi$ and $\psi$ the right-hand side tends to zero as $\varepsilon\downarrow0$. For functions $\varphi$ that change sign, the bound is stated only with the norms $A_s(\varphi)$.
 
 ## Depends on
 
@@ -178,7 +182,7 @@ uniformly for $0\le t\le T$, $\psi\in L^\infty(\mathbb{R}^2)$, and $\varphi\in L
 
 ## Expansion
 
-Expand the source's three-step $L^2$ proof in Section 5: Lemma 5.1 imposes the no-close-triples time constraints, Lemma 5.6 imposes the diffusive constraints and truncations, and Lemma 5.8 performs the random-walk-to-heat-kernel replacement.
+Expand the source's three-step $L^2$ proof in Section 5: Lemma 5.1 imposes the no-close-triples time constraints, Lemma 5.6 imposes the diffusive constraints and truncations, and Lemma 5.8 performs the random-walk-to-heat-kernel replacement. It is enough to prove Theorem 4.7 for $\varphi\ge0$. The case of a $\varphi$ that changes sign is derived here from it, with a constant at most four times as large: the difference between the partition function and the polynomial is linear in $\varphi$, the positive and negative parts of $\varphi$ are at most $|\varphi|$, and the heat kernel is positive.
 
 ## Sources
 
