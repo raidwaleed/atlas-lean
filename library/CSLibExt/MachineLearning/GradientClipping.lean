@@ -96,8 +96,7 @@ private lemma sum_le_card_mul [Fintype ι] (a : ι → ℝ) (ha : ∀ i, 0 ≤ a
   set m := a i₀ with hm
   have hmax : ∀ i, a i ≤ m := fun i => hi₀ i (Finset.mem_univ i)
   have hA : 0 < ∑ i, a i ^ 2 :=
-    lt_of_lt_of_le (by have := ha j₀; positivity) (Finset.single_le_sum (f := fun i => a i ^ 2)
-      (fun i _ => sq_nonneg _) (Finset.mem_univ j₀))
+    Finset.sum_pos' (fun _ _ => sq_nonneg _) ⟨j₀, Finset.mem_univ _, sq_pos_of_ne_zero hj₀⟩
   have hm0 : 0 < m := lt_of_lt_of_le (lt_of_le_of_ne (ha j₀) (Ne.symm hj₀)) (hmax j₀)
   have hd1 : (1 : ℝ) ≤ Fintype.card ι := by exact_mod_cast Fintype.card_pos
   set S := ∑ i, a i * min (a i) c with hS
@@ -105,7 +104,7 @@ private lemma sum_le_card_mul [Fintype ι] (a : ι → ℝ) (ha : ∀ i, 0 ≤ a
   set B := ∑ i, (min (a i) c) ^ 2 with hB
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ => mul_nonneg (ha i) (le_min (ha i) hc.le)
   rcases le_total m c with hmc | hmc
-  · -- every coordinate is below the clipping level
+  · -- Every coordinate is at or below the clipping level.
     have hu : ∀ i, min (a i) c = a i := fun i => min_eq_left ((hmax i).trans hmc)
     have hSA : S = A := by simp only [hS, hAdef, hu, sq]
     have hBA : B = A := by simp only [hB, hAdef, hu]
@@ -115,7 +114,7 @@ private lemma sum_le_card_mul [Fintype ι] (a : ι → ℝ) (ha : ∀ i, 0 ≤ a
     · intro hd
       have hd2 : (2 : ℝ) ≤ Fintype.card ι := by exact_mod_cast hd
       nlinarith
-  · -- the largest coordinate is clipped
+  · -- The largest coordinate is at least the clipping level.
     have h1 : c * m ≤ S := by
       have := Finset.single_le_sum (f := fun i => a i * min (a i) c)
         (fun i _ => mul_nonneg (ha i) (le_min (ha i) hc.le)) (Finset.mem_univ i₀)
@@ -130,54 +129,36 @@ private lemma sum_le_card_mul [Fintype ι] (a : ι → ℝ) (ha : ∀ i, 0 ≤ a
         nlinarith [sq_nonneg (a i)]
       · rw [min_eq_right hic, div_mul_eq_mul_div, div_le_iff₀ hm0]
         nlinarith [mul_nonneg (mul_nonneg hc.le (ha i)) (sub_nonneg.2 (hmax i))]
-    have h3 : B ≤ Fintype.card ι * c ^ 2 := by
-      have : ∀ i, (min (a i) c) ^ 2 ≤ c ^ 2 := fun i =>
-        pow_le_pow_left₀ (le_min (ha i) hc.le) (min_le_right _ _) 2
-      calc B ≤ ∑ _i : ι, c ^ 2 := Finset.sum_le_sum fun i _ => this i
-        _ = Fintype.card ι * c ^ 2 := by simp
+    have hle (i) (_ : i ∈ Finset.univ) : min (a i) c ^ 2 ≤ c ^ 2 :=
+      pow_le_pow_left₀ (le_min (ha i) hc.le) (min_le_right _ _) 2
+    have h3 : B ≤ Fintype.card ι * c ^ 2 := by simpa [B] using Finset.sum_le_sum hle
+    have hprod : (c * m) * (c / m * A) = c ^ 2 * A := by field_simp
     have hsq : c ^ 2 * A ≤ S ^ 2 := by
-      have : (c * m) * (c / m * A) ≤ S * S := mul_le_mul h1 h2 (by positivity) hS0
-      have e : (c * m) * (c / m * A) = c ^ 2 * A := by field_simp
+      rw [← hprod, sq S]
+      exact mul_le_mul h1 h2 (by positivity) hS0
+    refine ⟨by nlinarith, fun hd => ?_⟩
+    classical
+    by_cases hall : ∀ j, c ≤ a j
+    · -- Removing a maximum leaves a nonempty sum of positive terms.
+      have hu : (Finset.univ : Finset ι).Nontrivial := Finset.one_lt_card_iff_nontrivial.mp hd
+      have hlt : c * m < S := by
+        rw [hS, ← Finset.add_sum_erase _ _ (Finset.mem_univ i₀), ← hm, min_eq_right hmc, mul_comm c]
+        refine lt_add_of_pos_right _ (Finset.sum_pos ?_ hu.erase_nonempty)
+        intro i _
+        rw [min_eq_right (hall i)]
+        exact mul_pos (hc.trans_le (hall i)) hc
+      have : c ^ 2 * A < S ^ 2 := by
+        rw [← hprod, sq S]
+        exact (mul_lt_mul_of_pos_right hlt (by positivity : 0 < c / m * A)).trans_le
+          (mul_le_mul_of_nonneg_left h2 hS0)
       nlinarith
-    constructor
-    · nlinarith
-    · intro hd
-      classical
-      by_cases hall : ∀ j, c ≤ a j
-      · -- every coordinate is clipped: two of them give more than `c m`
-        obtain ⟨j, hj⟩ : ∃ j, j ≠ i₀ := by
-          obtain ⟨x, y, hxy⟩ := Fintype.exists_pair_of_one_lt_card (α := ι) (by omega)
-          by_cases hx : x = i₀
-          · exact ⟨y, fun h => hxy (hx.trans h.symm)⟩
-          · exact ⟨x, hx⟩
-        have h1' : c * m + c * c ≤ S := by
-          have hsub := Finset.sum_le_sum_of_subset_of_nonneg (f := fun i => a i * min (a i) c)
-            (Finset.subset_univ {i₀, j})
-            (fun i _ _ => mul_nonneg (ha i) (le_min (ha i) hc.le))
-          rw [Finset.sum_pair (Ne.symm hj)] at hsub
-          simp only [← hm, min_eq_right hmc, min_eq_right (hall j)] at hsub
-          nlinarith [hall j]
-        have hlt : c ^ 2 * A < S ^ 2 := by
-          have hpos : 0 < c / m * A := by positivity
-          have : (c * m) * (c / m * A) < S * S := by
-            calc (c * m) * (c / m * A) < S * (c / m * A) :=
-                  mul_lt_mul_of_pos_right (by nlinarith) hpos
-              _ ≤ S * S := mul_le_mul_of_nonneg_left h2 hS0
-          have e : (c * m) * (c / m * A) = c ^ 2 * A := by field_simp
-          nlinarith
-        nlinarith
-      · -- some coordinate is below the clipping level
-        push Not at hall
-        obtain ⟨j, hj⟩ := hall
-        have h3' : B < Fintype.card ι * c ^ 2 := by
-          have hle : ∀ i ∈ Finset.univ, (min (a i) c) ^ 2 ≤ c ^ 2 := fun i _ =>
-            pow_le_pow_left₀ (le_min (ha i) hc.le) (min_le_right _ _) 2
-          have hlt : (min (a j) c) ^ 2 < c ^ 2 := by
-            rw [min_eq_left hj.le]
-            exact pow_lt_pow_left₀ hj (ha j) (by norm_num)
-          calc B < ∑ _i : ι, c ^ 2 := Finset.sum_lt_sum hle ⟨j, Finset.mem_univ j, hlt⟩
-            _ = Fintype.card ι * c ^ 2 := by simp
-        nlinarith
+    · -- A coordinate below the threshold makes the bound on B strict.
+      push Not at hall
+      obtain ⟨j, hj⟩ := hall
+      have hlt : B < Fintype.card ι * c ^ 2 := by
+        simpa [B] using Finset.sum_lt_sum hle ⟨j, Finset.mem_univ j,
+          pow_lt_pow_left₀ ((min_le_left _ _).trans_lt hj) (le_min (ha j) hc.le) two_ne_zero⟩
+      nlinarith
 
 /-- **For $d \ge 1$, $c > 0$ and a nonzero gradient $g$, the cosine of the angle between $g$ and its
 clipping by value at $c$ is at least $1/\sqrt d$, strictly for $d \ge 2$, with equality for
@@ -211,38 +192,27 @@ theorem one_div_sqrt_le_cos_angle_clipValue [Fintype ι] {c : ℝ} (hc : 0 < c)
   set S := ∑ i, |g i| * min |g i| c
   set A := ∑ i, |g i| ^ 2
   set B := ∑ i, (min |g i| c) ^ 2
-  have hA : 0 < A := by
-    obtain ⟨j, hj⟩ := hne
-    exact lt_of_lt_of_le (by positivity) (Finset.single_le_sum (f := fun i => |g i| ^ 2)
-      (fun i _ => sq_nonneg _) (Finset.mem_univ j))
-  have hB : 0 < B := by
-    obtain ⟨j, hj⟩ := hne
-    have : 0 < min |g j| c := lt_min (lt_of_le_of_ne (abs_nonneg _) (Ne.symm hj)) hc
-    exact lt_of_lt_of_le (by positivity) (Finset.single_le_sum (f := fun i => (min |g i| c) ^ 2)
-      (fun i _ => sq_nonneg _) (Finset.mem_univ j))
-  have hd : (0 : ℝ) < Fintype.card ι := by
-    obtain ⟨j, -⟩ := hne
-    exact_mod_cast Fintype.card_pos_iff.2 ⟨j⟩
+  obtain ⟨j, hj⟩ := hne
+  have hj' : 0 < |g j| := lt_of_le_of_ne (abs_nonneg _) (Ne.symm hj)
+  have hA : 0 < A := Finset.sum_pos' (fun _ _ => sq_nonneg _)
+    ⟨j, Finset.mem_univ _, pow_pos hj' _⟩
+  have hB : 0 < B := Finset.sum_pos' (fun _ _ => sq_nonneg _)
+    ⟨j, Finset.mem_univ _, pow_pos (lt_min hj' hc) _⟩
+  have hd : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos_iff.2 ⟨j⟩
   have hS : 0 ≤ S := Finset.sum_nonneg fun i _ => mul_nonneg (abs_nonneg _)
     (le_min (abs_nonneg _) hc.le)
   rw [cos_angle, hinner, hng, hnb]
   have hden : 0 < √A * √B := by positivity
-  have key : A * B ≤ Fintype.card ι * S ^ 2 → 1 / √(Fintype.card ι) ≤ S / (√A * √B) := by
-    intro h
-    rw [div_le_div_iff₀ (by positivity) hden, one_mul, ← Real.sqrt_mul hA.le,
-      show S * √(Fintype.card ι) = √(Fintype.card ι * S ^ 2) by
-        rw [Real.sqrt_mul hd.le, Real.sqrt_sq hS, mul_comm]]
-    exact Real.sqrt_le_sqrt h
-  have hge := key hle
+  have heq : S * √(Fintype.card ι) = √(Fintype.card ι * S ^ 2) := by
+    rw [Real.sqrt_mul hd.le, Real.sqrt_sq hS, mul_comm]
+  have hge : 1 / √(Fintype.card ι) ≤ S / (√A * √B) := by
+    rw [div_le_div_iff₀ (by positivity) hden, one_mul, ← Real.sqrt_mul hA.le, heq]
+    exact Real.sqrt_le_sqrt hle
   refine ⟨hge, fun h2 => ?_, fun h1 => ?_⟩
-  · rw [div_lt_div_iff₀ (by positivity) hden, one_mul, ← Real.sqrt_mul hA.le,
-      show S * √(Fintype.card ι) = √(Fintype.card ι * S ^ 2) by
-        rw [Real.sqrt_mul hd.le, Real.sqrt_sq hS, mul_comm]]
+  · rw [div_lt_div_iff₀ (by positivity) hden, one_mul, ← Real.sqrt_mul hA.le, heq]
     exact Real.sqrt_lt_sqrt (by positivity) (hlt h2)
-  · have hcos := Real.cos_le_one (angle g (clipValue c hc.le g))
-    rw [cos_angle, hinner, hng, hnb] at hcos
-    rw [h1, Nat.cast_one, Real.sqrt_one, div_one] at hge
-    linarith
+  · rw [h1, Nat.cast_one, Real.sqrt_one, div_one] at hge
+    exact le_antisymm (by rw [← hnb, ← hng, ← hinner, ← cos_angle]; exact Real.cos_le_one _) hge
 
 /-- **For every $d \ge 1$ and $c > 0$, at $g = (M, c, \dots, c)$ the cosine of the angle between $g$
 and its clipping tends to $1/\sqrt d$ as $M \to \infty$.** For $d = n + 1$ coordinates, $c > 0$ and
@@ -263,14 +233,9 @@ theorem tendsto_cos_angle_clipValue (n : ℕ) {c : ℝ} (hc : 0 < c) :
       Real.sqrt_mul' _ (sq_nonneg c), Real.sqrt_sq hc.le]
     field_simp
   have hFc : Tendsto F (𝓝 0) (𝓝 (F 0)) := by
-    have hnum : Continuous fun t : ℝ => c + n * c ^ 2 * t := by fun_prop
-    have hden : Continuous fun t : ℝ => √(1 + n * c ^ 2 * t ^ 2) * √((n + 1) * c ^ 2) := by
-      fun_prop
-    have hden0 : √(1 + n * c ^ 2 * (0 : ℝ) ^ 2) * √((n + 1) * c ^ 2) ≠ 0 := by
-      have : 0 < (n + 1 : ℝ) * c ^ 2 := by positivity
-      simp only [zero_pow two_ne_zero, mul_zero, add_zero, Real.sqrt_one, one_mul]
-      exact (Real.sqrt_pos.2 this).ne'
-    exact (hnum.tendsto 0).div (hden.tendsto 0) hden0
+    apply ContinuousAt.tendsto
+    unfold F
+    fun_prop (disch := positivity)
   rw [← hF0]
   refine (hFc.comp tendsto_inv_atTop_zero).congr' ?_
   filter_upwards [eventually_ge_atTop c] with M hM
@@ -279,31 +244,13 @@ theorem tendsto_cos_angle_clipValue (n : ℕ) {c : ℝ} (hc : 0 < c) :
       WithLp.toLp 2 fun _ : Fin (n + 1) => c := by
     refine PiLp.ext fun i => ?_
     rw [clipValue_apply]
-    by_cases hi : i = 0
-    · simp only [hi, ↓reduceIte]
-      rw [min_eq_left hM, max_eq_right (by linarith)]
-    · simp only [hi, ↓reduceIte, min_self]
-      exact max_eq_right (by linarith)
+    by_cases hi : i = 0 <;> simp [hi, min_eq_left hM, max_eq_right (show -c ≤ c by linarith)]
   rw [Function.comp_apply, hclip, cos_angle]
-  have hinner : inner ℝ (WithLp.toLp 2 fun k : Fin (n + 1) => if k = 0 then M else c)
-      (WithLp.toLp 2 fun _ : Fin (n + 1) => c) = c * M + n * c ^ 2 := by
-    rw [PiLp.inner_apply, Fin.sum_univ_succ]
-    simp only [Real.inner_apply, ↓reduceIte,
-      Fin.succ_ne_zero, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    ring
-  have hn1 : ‖(WithLp.toLp 2 fun k : Fin (n + 1) => if k = 0 then M else c :
-      EuclideanSpace ℝ (Fin (n + 1)))‖ = √(M ^ 2 + n * c ^ 2) := by
-    rw [EuclideanSpace.norm_eq, Fin.sum_univ_succ]
-    simp only [↓reduceIte, Fin.succ_ne_zero, Real.norm_eq_abs, sq_abs,
-      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have hn2 : ‖(WithLp.toLp 2 fun _ : Fin (n + 1) => c : EuclideanSpace ℝ (Fin (n + 1)))‖ =
-      √((n + 1) * c ^ 2) := by
-    rw [EuclideanSpace.norm_eq]
-    simp only [Real.norm_eq_abs, sq_abs, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, nsmul_eq_mul]
-    push_cast
-    ring_nf
-  rw [hinner, hn1, hn2]
+  rw [PiLp.inner_apply, EuclideanSpace.norm_eq, EuclideanSpace.norm_eq,
+    Fin.sum_univ_succ, Fin.sum_univ_succ]
+  simp only [Real.inner_apply, Real.norm_eq_abs, sq_abs, ↓reduceIte, Fin.succ_ne_zero,
+    Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_add,
+    Nat.cast_one, ← sq]
   have hsq : √(M ^ 2 + n * c ^ 2) = M * √(1 + n * c ^ 2 * M⁻¹ ^ 2) := by
     rw [show M ^ 2 + n * c ^ 2 = M ^ 2 * (1 + n * c ^ 2 * M⁻¹ ^ 2) by field_simp,
       Real.sqrt_mul (sq_nonneg M), Real.sqrt_sq hM0.le]
