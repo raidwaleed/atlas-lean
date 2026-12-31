@@ -4,6 +4,7 @@ As one surface moves against another, the point touching the support changes on 
 
 - [The two contact velocities](contact-velocities.md)
 - [Rotation in the tangent and normal spaces](rotation-tests.md)
+- [Parallel fields for a moving orthogonal projection](parallel-fields-for-a-moving-orthogonal-projection.md)
 - [Tangent and normal parallel transport along a path in Euclidean space](tangent-and-normal-parallel-transport.md)
 - [Contact motion of one embedded submanifold on another](contact-motion.md)
 - [Two given tracks and an initial alignment determine a contact motion without twist or wobble](contact-motion-along-two-given-tracks.md)
