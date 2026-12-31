@@ -34,6 +34,10 @@ differentials of a curve from its fundamental group, and is then extended to cur
 - [The degree-one Hodge–Tate extension of a smooth proper curve](the-degree-one-hodgetate-extension-of-a-smooth-proper-curve.md)
 - [Unique natural splitting of the two curve weights](unique-natural-splitting-of-the-two-curve-weights.md)
 - [Differentials on a $p$-adic curve as Galois-equivariant homomorphisms to $C(1)$](differentials-as-equivariant-homomorphisms.md)
+- [Additive coordinates on a proper curve group](additive-coordinates-on-a-proper-curve-group.md)
+- [Twisted first cohomology and geometric characters](twisted-first-cohomology-and-geometric-characters.md)
+- [Differentials in the twisted Hodge–Tate decomposition](differentials-in-the-twisted-hodge-tate-decomposition.md)
+- [Open image and pullback of geometric characters](open-image-and-pullback-of-geometric-characters.md)
 - [An open homomorphism of $p$-adic curve groups is geometric at the generic point](open-homomorphisms-are-geometric-at-the-generic-point.md)
 - [Mochizuki's theorem for hyperbolic curves over a finite extension of $\mathbb{Q}_p$](mochizuki-theorem-over-p-adic-local-fields.md)
 
