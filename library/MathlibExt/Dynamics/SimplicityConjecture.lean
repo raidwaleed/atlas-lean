@@ -82,6 +82,7 @@ import Mathlib.Topology.Separation.CompletelyRegular
 The group `Homeo` of the homeomorphisms of the closed unit disc that preserve the area and are
 supported in the open disc is not simple (`theorem_1_2`).
 
+The theorem is due to D. Cristofaro-Gardiner, V. Humilière, and S. Seyfaddini.
 The proof is derived here. It shows that the commutators do not generate the group. So a simple
 group would be commutative, and an element of infinite order excludes this case.
 -/
