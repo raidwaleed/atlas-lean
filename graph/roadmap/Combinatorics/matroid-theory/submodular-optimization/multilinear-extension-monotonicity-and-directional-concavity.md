@@ -28,12 +28,13 @@ which is $\le 0$ whenever $d \ge 0$ and equals $-2 \frac{\partial^2 F}{\partial 
 
 ## Depends on
 
-- [Multilinear extension of a submodular function](multilinear-extension-of-submodular-function.md)
+- [Multilinear extension of a set function](multilinear-extension-of-submodular-function.md)
+- [Values and partial derivatives of the multilinear extension of a set function](values-and-partial-derivatives-of-the-multilinear-extension.md)
 
 ## Proof depends on
 
 - [Diminishing marginal returns characterize submodularity](../../../ComputerScience/greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/diminishing-marginal-returns.md)
-- [Multilinear extension of a submodular function](multilinear-extension-of-submodular-function.md)
+- [Multilinear extension of a set function](multilinear-extension-of-submodular-function.md)
 
 ## Sources
 

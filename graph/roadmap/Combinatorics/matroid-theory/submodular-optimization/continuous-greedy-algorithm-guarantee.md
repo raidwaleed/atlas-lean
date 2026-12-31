@@ -30,7 +30,8 @@ Integrating the differential inequality $\frac{d}{dt}(\mathrm{OPT} - F(y(t))) \l
 
 ## Depends on
 
-- [Multilinear extension of a submodular function](multilinear-extension-of-submodular-function.md)
+- [Multilinear extension of a set function](multilinear-extension-of-submodular-function.md)
+- [Values and partial derivatives of the multilinear extension of a set function](values-and-partial-derivatives-of-the-multilinear-extension.md)
 - [Matroid independence and base polytopes](../matroid-polytopes-and-polymatroids/matroid-independence-and-base-polytopes.md)
 
 ## Proof depends on

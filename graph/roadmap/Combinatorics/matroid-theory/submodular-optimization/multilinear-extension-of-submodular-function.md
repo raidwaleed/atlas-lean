@@ -1,29 +1,16 @@
-# Multilinear extension of a submodular function
+# Multilinear extension of a set function
 
-The multilinear extension lifts a submodular set function $f : 2^E \to \mathbb{R}$ to the unit cube $[0, 1]^E$ by taking the expected value of $f(R)$ when each element $e \in E$ is included independently with probability $x_e$.
+Let $E$ be a finite set and let $f$ be a real-valued function on the subsets of $E$, for example a [submodular set function](../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md). For $S \subseteq E$ let $\chi^S \in \{0, 1\}^E$ be the vector with coordinate $1$ at each element of $S$ and coordinate $0$ at each element of $E \setminus S$.
 
-Let $E$ be a finite set and let $f : 2^E \to \mathbb{R}$ be a submodular set function (Chekuri–Vondrák–Zenklusen, §I-A). Its **multilinear extension** $F : [0, 1]^E \to \mathbb{R}$ is defined by
-
-$$
-F(x) = \mathbb{E}_{R \sim x}[f(R)] = \sum_{S \subseteq E} f(S) \prod_{e \in S} x_e \prod_{e \in E \setminus S} (1 - x_e),
-$$
-
-where $R \subseteq E$ is a random subset containing each element $e \in E$ independently with probability $x_e \in [0, 1]$.
-
-For every subset $S \subseteq E$, $F(\chi^S) = f(S)$, and $F$ is the unique multilinear polynomial on $\mathbb{R}^E$ (of degree at most $1$ in each coordinate $x_e$) agreeing with $f$ on $\{0, 1\}^E$. Unlike the Lovász extension, $F$ is smooth ($C^\infty$) on $[0, 1]^E$, with first partial derivatives
+The **multilinear extension** of $f$ is the unique polynomial $F$ with real coefficients in the variables $x_e$, $e \in E$, that has degree at most $1$ in each variable and satisfies
 
 $$
-\frac{\partial F}{\partial x_i}(x) = \mathbb{E}_{R \sim x}\bigl[ f(R \cup \{i\}) - f(R \setminus \{i\}) \bigr] \qquad (i \in E).
+F(\chi^S) = f(S) \qquad (S \subseteq E).
 $$
 
-## Depends on
+See [Existence and uniqueness of the multilinear extension](../../../ComputerScience/cryptography/signatures-and-protocols/plonkish-polynomial-iops/exists-unique-degree-of-le-one-eval-eq.md) for the existence and uniqueness of this polynomial.
 
-- [Submodular set function](../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
-- [Multilinear extension](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-analysis-on-the-boolean-cube/multilinear-extension.md)
-
-## Proof depends on
-
-None.
+See [Values and partial derivatives of the multilinear extension of a set function](values-and-partial-derivatives-of-the-multilinear-extension.md).
 
 ## Sources
 

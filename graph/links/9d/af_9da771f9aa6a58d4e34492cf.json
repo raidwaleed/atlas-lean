@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/submodular-optimization/values-and-partial-derivatives-of-the-multilinear-extension.md"}], "id": "af_9da771f9aa6a58d4e34492cf", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Submodularity.multilinearExtension_of_isSubmodular"}}]}
