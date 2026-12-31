@@ -13,6 +13,7 @@ public import Mathlib.Order.Filter.Extr
 public import MathlibExt.Combinatorics.Optimization.MaxCutRelaxation
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -112,120 +113,20 @@ noncomputable def beta : ℝ := sInf (betaRatio '' betaDomain)
 
 open Real
 
-private theorem le_of_hasDerivAt_le_zero {f g f' g' : ℝ → ℝ}
-    (hf : ∀ x, HasDerivAt f (f' x) x) (hg : ∀ x, HasDerivAt g (g' x) x)
-    (h0 : f 0 ≤ g 0) (hd : ∀ x, 0 ≤ x → f' x ≤ g' x) {x : ℝ} (hx : 0 ≤ x) : f x ≤ g x := by
-  have hmono : MonotoneOn (fun t => g t - f t) (Set.Ici 0) := by
-    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0) (f' := fun t => g' t - f' t)
-    · exact (continuous_iff_continuousAt.2 fun t =>
-        ((hg t).sub (hf t)).continuousAt).continuousOn
-    · intro t _
-      exact ((hg t).sub (hf t)).hasDerivWithinAt
-    · intro t ht
-      rw [interior_Ici] at ht
-      exact sub_nonneg.2 (hd t (le_of_lt ht))
-  have := hmono (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 hx) hx
-  simp only at this
-  linarith
-
-private noncomputable def cosTaylor (n : ℕ) (x : ℝ) : ℝ :=
-  ∑ k ∈ Finset.range n, (-1 : ℝ) ^ k * x ^ (2 * k) / ((2 * k).factorial : ℝ)
-
-private noncomputable def sinTaylor (n : ℕ) (x : ℝ) : ℝ :=
-  ∑ k ∈ Finset.range n, (-1 : ℝ) ^ k * x ^ (2 * k + 1) / ((2 * k + 1).factorial : ℝ)
-
-private theorem cosTaylor_zero (n : ℕ) (hn : 1 ≤ n) : cosTaylor n 0 = 1 := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  rw [cosTaylor, Finset.sum_eq_single 0]
-  · simp
-  · intro k _ hk
-    simp [hk]
-  · intro h
-    exact absurd (Finset.mem_range.mpr (Nat.succ_pos m)) h
-
-private theorem sinTaylor_zero (n : ℕ) : sinTaylor n 0 = 0 := by
-  unfold sinTaylor
-  refine Finset.sum_eq_zero fun k _ => ?_
-  simp
-
-private theorem hasDerivAt_sinTaylor (n : ℕ) (x : ℝ) :
-    HasDerivAt (sinTaylor n) (cosTaylor n x) x := by
-  unfold sinTaylor cosTaylor
-  have h := HasDerivAt.fun_sum (u := Finset.range n) fun k _ =>
-    (((hasDerivAt_pow (2 * k + 1) x).const_mul ((-1 : ℝ) ^ k)).div_const
-      (((2 * k + 1).factorial : ℝ)))
-  convert h using 1
-  refine Finset.sum_congr rfl fun k _ => ?_
-  have hfac : (((2 * k + 1).factorial : ℝ)) = ((2 * k + 1 : ℕ) : ℝ) * ((2 * k).factorial : ℝ) := by
-    rw [Nat.factorial_succ, Nat.cast_mul]
-  have hne : ((2 * k + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-  rw [hfac]
-  simp only [Nat.add_sub_cancel]
-  field_simp [hne]
-
-private theorem hasDerivAt_cosTaylor_succ (n : ℕ) (x : ℝ) :
-    HasDerivAt (cosTaylor (n + 1)) (-sinTaylor n x) x := by
-  have hsplit : cosTaylor (n + 1) =
-      fun t => 1 + ∑ k ∈ Finset.range n,
-        (-1 : ℝ) ^ (k + 1) * t ^ (2 * (k + 1)) / ((2 * (k + 1)).factorial : ℝ) := by
-    funext t
-    rw [cosTaylor, Finset.sum_range_succ']
-    simp [add_comm]
-  rw [hsplit]
-  have hsum := HasDerivAt.fun_sum (u := Finset.range n) fun k _ =>
-    (((hasDerivAt_pow (2 * (k + 1)) x).const_mul ((-1 : ℝ) ^ (k + 1))).div_const
-      (((2 * (k + 1)).factorial : ℝ)))
-  have h := hsum.const_add (1 : ℝ)
-  convert h using 1
-  rw [sinTaylor, ← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  have hsub : 2 * (k + 1) - 1 = 2 * k + 1 := by omega
-  have hfac : (((2 * (k + 1)).factorial : ℝ)) =
-      ((2 * (k + 1) : ℕ) : ℝ) * ((2 * k + 1).factorial : ℝ) := by
-    rw [show 2 * (k + 1) = (2 * k + 1) + 1 by omega, Nat.factorial_succ, Nat.cast_mul]
-  have hne : ((2 * (k + 1) : ℕ) : ℝ) ≠ 0 := by positivity
-  rw [hsub, hfac, pow_succ]
-  field_simp [hne]
-  ring
-
-private theorem trig_taylor_bounds : ∀ k : ℕ, ∀ {x : ℝ}, 0 ≤ x →
-    cos x ≤ cosTaylor (2 * k + 1) x ∧
-    sin x ≤ sinTaylor (2 * k + 1) x ∧
-    cosTaylor (2 * k + 2) x ≤ cos x ∧
-    sinTaylor (2 * k + 2) x ≤ sin x := by
-  intro k
-  induction k with
-  | zero =>
-    intro x hx
-    have hc1 : ∀ t, 0 ≤ t → cos t ≤ cosTaylor 1 t := fun t _ => by
-      simpa [cosTaylor] using cos_le_one t
-    have hs1 : ∀ t, 0 ≤ t → sin t ≤ sinTaylor 1 t := fun t ht =>
-      le_of_hasDerivAt_le_zero hasDerivAt_sin (hasDerivAt_sinTaylor 1)
-        (by simp [sinTaylor_zero]) (fun u hu => hc1 u hu) ht
-    have hc2 : ∀ t, 0 ≤ t → cosTaylor 2 t ≤ cos t := fun t ht =>
-      le_of_hasDerivAt_le_zero (hasDerivAt_cosTaylor_succ 1) hasDerivAt_cos
-        (by simp [cosTaylor_zero 2 (by decide)]) (fun u hu => by linarith [hs1 u hu]) ht
-    have hs2 : ∀ t, 0 ≤ t → sinTaylor 2 t ≤ sin t := fun t ht =>
-      le_of_hasDerivAt_le_zero (hasDerivAt_sinTaylor 2) hasDerivAt_sin
-        (by simp [sinTaylor_zero]) (fun u hu => hc2 u hu) ht
-    exact ⟨hc1 x hx, hs1 x hx, hc2 x hx, hs2 x hx⟩
-  | succ k ih =>
-    intro x hx
-    have hc_odd : ∀ t, 0 ≤ t → cos t ≤ cosTaylor (2 * (k + 1) + 1) t := fun t ht =>
-      le_of_hasDerivAt_le_zero hasDerivAt_cos (hasDerivAt_cosTaylor_succ (2 * k + 2))
-        (by rw [cos_zero, cosTaylor_zero _ (by omega)])
-        (fun u hu => by linarith [(ih hu).2.2.2]) ht
-    have hs_odd : ∀ t, 0 ≤ t → sin t ≤ sinTaylor (2 * (k + 1) + 1) t := fun t ht =>
-      le_of_hasDerivAt_le_zero hasDerivAt_sin (hasDerivAt_sinTaylor (2 * (k + 1) + 1))
-        (by simp [sinTaylor_zero]) (fun u hu => hc_odd u hu) ht
-    have hc_even : ∀ t, 0 ≤ t → cosTaylor (2 * (k + 1) + 2) t ≤ cos t := fun t ht =>
-      le_of_hasDerivAt_le_zero (hasDerivAt_cosTaylor_succ (2 * (k + 1) + 1)) hasDerivAt_cos
-        (by simp [cosTaylor_zero (2 * (k + 1) + 2) (by omega)])
-        (fun u hu => by linarith [hs_odd u hu]) ht
-    have hs_even : ∀ t, 0 ≤ t → sinTaylor (2 * (k + 1) + 2) t ≤ sin t := fun t ht =>
-      le_of_hasDerivAt_le_zero (hasDerivAt_sinTaylor (2 * (k + 1) + 2)) hasDerivAt_sin
-        (by simp [sinTaylor_zero]) (fun u hu => hc_even u hu) ht
-    exact ⟨hc_odd x hx, hs_odd x hx, hc_even x hx, hs_even x hx⟩
+/-- For `0 ≤ x ≤ 1` and strictly increasing `e : ℕ → ℕ`, the series `∑ (-1) ^ i * x ^ e i / (e i)!`
+differs from its partial sum over `i < n` by at most `x ^ e n / (e n)!`. This is the cosine series
+for `e i = 2 * i` and the sine series for `e i = 2 * i + 1`. -/
+private theorem abs_tsum_sub_sum_le {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1) {e : ℕ → ℕ}
+    (he : StrictMono e) (n : ℕ) :
+    |∑' i : ℕ, (-1) ^ i * x ^ e i / ((e i).factorial : ℝ) -
+        ∑ i ∈ Finset.range n, (-1) ^ i * x ^ e i / ((e i).factorial : ℝ)| ≤
+      x ^ e n / ((e n).factorial : ℝ) := by
+  rw [show (fun i : ℕ => (-1) ^ i * x ^ e i / ((e i).factorial : ℝ)) =
+    fun i => (-1) ^ i * (x ^ e i / ((e i).factorial : ℝ)) from funext fun _ => mul_div_assoc _ _ _]
+  exact alternating_series_error_bound (fun i => x ^ e i / ((e i).factorial : ℝ))
+    (fun _ _ hij => div_le_div₀ (by positivity) (pow_le_pow_of_le_one h0 h1 (he.monotone hij))
+      (by positivity) (mod_cast Nat.factorial_le (he.monotone hij)))
+    ((summable_pow_div_factorial x).comp_injective he.injective) n
 
 private noncomputable def betaDerivNum (θ : ℝ) : ℝ :=
   (2 * π - 3 * θ) * sin θ - (1 + 3 * cos θ)
@@ -401,30 +302,23 @@ theorem isLeast_beta_and_lt :
   have hbeta_eq : beta = betaRatio θstar := hleast_star.csInf_eq
   refine ⟨hbeta_eq ▸ hleast_star, ?_⟩
   rw [hbeta_eq, hval]
-  -- Certify `θstar < x₀ := 1158501 / 1250000` using degree 11–13 Taylor bounds.
+  -- Certify `θstar < x₀ := 1158501 / 1250000` using degree 12–13 Taylor bounds.
   set x₀ : ℝ := 1158501 / 1250000 with hx₀_def
   have hx₀_nn : (0 : ℝ) ≤ x₀ := by norm_num [hx₀_def]
   have hπlo := pi_gt_d20
   have hπhi := pi_lt_d20
   have hx₀_lt_half : x₀ < π / 2 := by linarith [show x₀ = 1158501 / 1250000 from rfl]
-  have hslo : (0.79970325137 : ℝ) ≤ sin x₀ := by
-    have h := (trig_taylor_bounds 2 hx₀_nn).2.2.2
-    have heval : (0.79970325137 : ℝ) ≤ sinTaylor 6 x₀ := by
-      simp only [sinTaylor, Finset.sum_range_succ, Finset.sum_range_zero, hx₀_def]
-      norm_num [Nat.factorial]
-    exact heval.trans h
-  have hshi : sin x₀ ≤ (0.79970325144 : ℝ) := by
-    have h := (trig_taylor_bounds 3 hx₀_nn).2.1
-    have heval : sinTaylor 7 x₀ ≤ (0.79970325144 : ℝ) := by
-      simp only [sinTaylor, Finset.sum_range_succ, Finset.sum_range_zero, hx₀_def]
-      norm_num [Nat.factorial]
-    exact h.trans heval
+  have hx₀_le_one : x₀ ≤ 1 := by norm_num [hx₀_def]
+  obtain ⟨hslo, hshi⟩ : (0.79970325137 : ℝ) ≤ sin x₀ ∧ sin x₀ ≤ (0.79970325144 : ℝ) := by
+    have h := abs_tsum_sub_sum_le hx₀_nn hx₀_le_one (e := (2 * · + 1)) (fun _ _ _ => by grind) 7
+    rw [← sin_eq_tsum, abs_le] at h
+    norm_num [Finset.sum_range_succ, Nat.factorial, hx₀_def] at h ⊢
+    constructor <;> linarith
   have hchi : cos x₀ ≤ (0.60039546106 : ℝ) := by
-    have h := (trig_taylor_bounds 3 hx₀_nn).1
-    have heval : cosTaylor 7 x₀ ≤ (0.60039546106 : ℝ) := by
-      simp only [cosTaylor, Finset.sum_range_succ, Finset.sum_range_zero, hx₀_def]
-      norm_num [Nat.factorial]
-    exact h.trans heval
+    have h := abs_tsum_sub_sum_le hx₀_nn hx₀_le_one (e := (2 * ·)) (fun _ _ _ => by grind) 7
+    rw [← cos_eq_tsum, abs_le] at h
+    norm_num [Finset.sum_range_succ, Nat.factorial, hx₀_def] at h ⊢
+    linarith
   have hx₀_pos : 0 < betaDerivNum x₀ := by
     unfold betaDerivNum
     have h1 : (2 * 3.14159265358979 - 3 * x₀) * 0.79970325137 ≤ (2 * π - 3 * x₀) * sin x₀ := by
