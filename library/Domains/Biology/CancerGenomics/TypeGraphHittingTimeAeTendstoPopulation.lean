@@ -147,23 +147,6 @@ private theorem ae_tendsto_jumpTime {V : Type*} [Fintype V] [DecidableEq V]
     refine ⟨c * (m : ℝ), fun n hn => (hb n).trans ?_⟩
     exact mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.mpr hn.le) hc
 
-private lemma exists_holdingInterval {S : Type*} (q : S → ℝ) (a : S)
-    (ω : ℕ → (S → S) × ℝ) (hT : Tendsto (JumpHold.jumpTime q a ω) atTop atTop)
-    {t : ℝ} (ht : 0 ≤ t) :
-    ∃ k, JumpHold.jumpTime q a ω k ≤ t ∧ t < JumpHold.jumpTime q a ω (k + 1) := by
-  classical
-  let hex : ∃ k, t < JumpHold.jumpTime q a ω k := (hT.eventually_gt_atTop t).exists
-  have hs := Nat.find_spec hex
-  cases hk : Nat.find hex with
-  | zero =>
-    rw [hk] at hs
-    exact (not_lt_of_ge ht (by simpa [JumpHold.jumpTime] using hs)).elim
-  | succ k =>
-    refine ⟨k, le_of_not_gt fun h => ?_, hk ▸ hs⟩
-    have hmin := Nat.find_min' hex h
-    rw [hk] at hmin
-    omega
-
 private def rootReachable (M : Model V) (x : V) : Prop :=
   x = M.root ∨ Relation.TransGen M.graph.Adj M.root x
 
@@ -227,11 +210,6 @@ private theorem ae_tendsto_population_of_tendsto_at_jumps (M : Model V) (z : ℕ
   let scale (t : ℝ) := Real.exp (-(a * t))
   have hscale : Antitone scale := fun a b hab =>
     Real.exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_left hab ha.le))
-  have hTmono : Monotone T := monotone_nat_of_le_succ fun n => by
-    change T n ≤ ∑ k ∈ range (n + 1), JumpHold.holdingTime (clockRate M) (M.initialState z) ω k
-    rw [sum_range_succ]
-    exact le_add_of_nonneg_right (div_nonneg (he n)
-      (EventJumpHold.holdRate_pos _ M.eventRate_nonneg _).le)
   have hsmall : Tendsto (fun n => scale (T n)) atTop (𝓝 0) :=
     Real.tendsto_exp_neg_atTop_nhds_zero.comp (hT.const_mul_atTop ha)
   apply Metric.tendsto_nhds.2
@@ -241,12 +219,7 @@ private theorem ae_tendsto_population_of_tendsto_at_jumps (M : Model V) (z : ℕ
     Metric.tendsto_nhds.1 hl _ hε'
   obtain ⟨N, hN⟩ := eventually_atTop.1 (hnear.and (hsmall.eventually_lt_const hε'))
   refine eventually_atTop.2 ⟨T N, fun t ht => ?_⟩
-  have ht₀ : 0 ≤ t := (JumpHold.jumpTime_nonneg
-    (EventJumpHold.holdRate_pos _ M.eventRate_nonneg) he _ _).trans ht
-  obtain ⟨k, hk, hk'⟩ := exists_holdingInterval _ _ _ hT ht₀
-  have hkN : N ≤ k := by
-    by_contra! hNk
-    exact (not_le_of_gt hk') ((hTmono (Nat.succ_le_of_lt hNk)).trans ht)
+  obtain ⟨k, hkN, hk, hk'⟩ := hT.exists_le_lt_succ ht
   have hNk := (hN k hkN).1
   have hNk' := hN (k + 1) (hkN.trans (Nat.le_succ _))
   rw [Real.dist_eq] at hNk
@@ -357,6 +330,31 @@ private lemma integral_next_on {A : Type*} [MeasurableSpace A]
   filter_upwards with ω
   by_cases hω : ω ∈ B <;> simp [H, I, hω]
 
+-- Average the next time and state over one fresh step, keeping the past fixed.
+private lemma integral_jump_succ_on (P : S → PMF S) (q : S → ℝ) (a : S) (n : ℕ)
+    (F : ℝ → S → ℝ) (hF : Measurable fun p : ℝ × S => F p.1 p.2)
+    (hi : Integrable (fun ω => F (JumpHold.jumpTime q a ω (n + 1)) (ctmcJumpChain a ω (n + 1)))
+      (JumpHold.inputMeasure P)) {B : Set (ℕ → Step S)} (hB : MeasurableSet[jumpFiltration n] B) :
+    ∫ ω in B, F (JumpHold.jumpTime q a ω (n + 1)) (ctmcJumpChain a ω (n + 1))
+        ∂JumpHold.inputMeasure P =
+      ∫ ω in B, (∫ e, F (JumpHold.jumpTime q a ω n + e.2 / q (ctmcJumpChain a ω n))
+        (e.1 (ctmcJumpChain a ω n)) ∂JumpHold.stepMeasure P) ∂JumpHold.inputMeasure P := by
+  let X (ω : ℕ → Step S) := (JumpHold.jumpTime q a ω n, ctmcJumpChain a ω n)
+  let G (v : (ℝ × S) × Step S) := F (v.1.1 + v.2.2 / q v.1.2) (v.2.1 v.1.2)
+  have hev : Measurable (fun v : S × (S → S) => v.2 v.1) :=
+    measurable_from_prod_countable_right fun s => measurable_pi_apply s
+  have hG : Measurable G := hF.comp
+    ((measurable_fst.fst.add (measurable_snd.snd.div
+      ((measurable_of_countable q).comp measurable_fst.snd))).prodMk
+      (hev.comp (measurable_fst.snd.prodMk measurable_snd.fst)))
+  have hsucc (ω : ℕ → Step S) : G (X ω, ω n) =
+      F (JumpHold.jumpTime q a ω (n + 1)) (ctmcJumpChain a ω (n + 1)) := by
+    simp only [G, X, JumpHold.jumpTime, sum_range_succ]
+    rfl
+  simp_rw [← hsucc] at hi ⊢
+  exact integral_next_on P (X := X)
+    ((measurable_jumpTime_in_past q a n).prodMk (measurable_chain_in_past a n)) hG hi hB
+
 end JumpFiltration
 
 omit [Fintype V] [DecidableEq V] in
@@ -378,32 +376,18 @@ private lemma coordinate_generator (M : Model V) [DecidableRel M.graph.Adj] (v :
       (M.birth v : ℝ) * n v * (f (n v + 1) - f (n v)) +
       ((M.death v : ℝ) * n v * (f (n v - 1) - f (n v)) +
         influx M v (fun y => n y) * (f (n v + 1) - f (n v))) := by
-  rw [Fintype.sum_sum_type, Fintype.sum_sum_type]
-  have hb : (∑ x : V, M.eventRate (Sum.inl x) n *
-      (f (eventSucc (Sum.inl x) n v) - f (n v))) =
-      (M.birth v : ℝ) * n v * (f (n v + 1) - f (n v)) := by
-    rw [Finset.sum_eq_single v]
-    · simp [Model.eventRate, eventSucc]
-    · intro x _ hx
-      simp [eventSucc, Function.update_of_ne hx.symm]
-    · simp
-  have hd : (∑ x : V, M.eventRate (Sum.inr (Sum.inl x)) n *
-      (f (eventSucc (Sum.inr (Sum.inl x)) n v) - f (n v))) =
-      (M.death v : ℝ) * n v * (f (n v - 1) - f (n v)) := by
-    rw [Finset.sum_eq_single v]
-    · simp [Model.eventRate, eventSucc]
-    · intro x _ hx
-      simp [eventSucc, Function.update_of_ne hx.symm]
-    · simp
-  rw [hb, hd, Fintype.sum_prod_type, influx, Digraph.parentsOf, sum_filter, sum_mul]
+  have sum_update_increment (r : V → ℝ) (k : V → ℕ) :
+      (∑ x, r x * (f (Function.update n x (k x) v) - f (n v))) = r v * (f (k v) - f (n v)) := by
+    rw [Fintype.sum_eq_single v, Function.update_self]
+    intro x hx
+    simp [Function.update_of_ne hx.symm]
+  rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_prod_type,
+    influx, Digraph.parentsOf, sum_filter, sum_mul]
+  simp only [eventSucc, Model.eventRate, sum_update_increment]
   congr 1
   congr 1
   refine sum_congr rfl fun y _ => ?_
-  rw [sum_eq_single v]
-  · by_cases hy : M.graph.Adj y v <;> simp [eventSucc, Model.eventRate, hy]
-  · intro x _ hx
-    simp [eventSucc, Function.update_of_ne hx.symm]
-  · simp
+  by_cases hy : M.graph.Adj y v <;> simp [hy]
 
 private lemma root_generator_fun (M : Model V) (hM : M.graph.IsAcyclic) (n : V → ℕ)
     (hn : ∀ x, ¬ rootReachable M x → n x = 0) (f : ℕ → ℝ) :
@@ -428,8 +412,10 @@ private lemma root_generator (M : Model V) (hM : M.graph.IsAcyclic) (n : V → �
     ring
 
 private lemma jump_mean (M : Model V) (n : V → ℕ) (f : (V → ℕ) → ℝ) :
-    clockRate M n * ((∫ y, f y ∂(kernel M n).toMeasure) - f n) =
+    clockRate M n * ((∫ g, f (g n) ∂Measure.infinitePi (fun y => (kernel M y).toMeasure)) - f n) =
       ∑ e : Event V, M.eventRate e n * (f (eventSucc e n) - f n) := by
+  rw [← integral_map (measurable_pi_apply n).aemeasurable
+    (measurable_of_countable f).aestronglyMeasurable, Measure.infinitePi_map_eval]
   let q := EventJumpHold.totalRate M.eventRate n
   by_cases hq : q = 0
   · rw [show kernel M n = PMF.pure n from
@@ -470,28 +456,12 @@ private lemma jump_mean (M : Model V) (n : V → ℕ) (f : (V → ℕ) → ℝ) 
     simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, q,
       EventJumpHold.totalRate]
 
-private lemma clock_laplace {S : Type*} [MeasurableSpace S] (P : S → PMF S)
-    {a : ℝ} (ha : 0 ≤ a) :
-    ∫ e, Real.exp (-(a * e)) ∂expMeasure 1 = 1 / (1 + a) := by
-  have hprob := isProbabilityMeasure_expMeasure (r := 1) one_pos
-  have hm : Measurable (fun e : ℝ => Real.exp (-(a * e))) :=
-    Real.measurable_exp.comp ((measurable_const_mul a).neg)
-  have he : ∀ᵐ e ∂expMeasure 1, 0 ≤ e := by
-    have hclock : Measurable (fun ω : ℕ → Step S => (ω 0).2) :=
-      (measurable_pi_apply 0).snd
-    rw [← JumpHold.inputMeasure_map_clock P 0]
-    refine (ae_map_iff hclock.aemeasurable
-      (measurableSet_Ici : MeasurableSet {e : ℝ | 0 ≤ e})).2 ?_
-    filter_upwards [JumpHold.ae_clock_nonneg P] with ω hω using hω 0
-  have hi : Integrable (fun e : ℝ => Real.exp (-(a * e))) (expMeasure 1) := by
-    apply Integrable.of_bound hm.aestronglyMeasurable 1
-    filter_upwards [he] with e he
-    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-    exact Real.exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg ha he))
-  have h := JumpHold.lintegral_exp_neg_mul_expMeasure_one ha
-  rw [← ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ fun _ => Real.exp_nonneg _)] at h
-  exact (ENNReal.ofReal_eq_ofReal_iff
-    (integral_nonneg fun _ => Real.exp_nonneg _) (by positivity)).mp h
+private lemma laplace_scaled_exp {p c : ℝ} (hp : 0 < p) (hc : 0 ≤ c) :
+    (∫ x, exp (-(p * c) * x) ∂expMeasure p) = 1 / (1 + c) := by
+  have ht : -(p * c) < p := (neg_nonpos.mpr (mul_nonneg hp.le hc)).trans_lt hp
+  change mgf id (gammaMeasure 1 p) (-(p * c)) = _
+  rw [mgf_gammaMeasure_of_lt one_pos hp ht, Real.rpow_one, sub_neg_eq_add,
+    ← mul_one_add, div_mul_eq_div_div, div_self hp.ne']
 
 private lemma discounted_mean (M : Model V) {a : ℝ} (ha : 0 ≤ a) (n : V → ℕ)
     (f : (V → ℕ) → ℝ) (t : ℝ) :
@@ -511,13 +481,9 @@ private lemma discounted_mean (M : Model V) {a : ℝ} (ha : 0 ≤ a) (n : V → 
   simp only [hrewrite, integral_const_mul, JumpHold.stepMeasure]
   rw [integral_prod_mul (fun g : (V → ℕ) → V → ℕ => f (g n))
     (fun e : ℝ => Real.exp (-(a / clockRate M n * e))),
-    clock_laplace (kernel M) (div_nonneg ha hq.le)]
-  have hm : (∫ g, f (g n) ∂Measure.infinitePi (fun y => (kernel M y).toMeasure)) =
-      ∫ y, f y ∂(kernel M n).toMeasure := by
-    rw [← Measure.infinitePi_map_eval (fun y => (kernel M y).toMeasure) n,
-      integral_map (measurable_pi_apply n).aemeasurable
-        (measurable_of_countable f).aestronglyMeasurable]
-  rw [hm, ← jump_mean M n f]
+    show (∫ e, exp (-(a / clockRate M n * e)) ∂expMeasure 1) = 1 / (1 + a / clockRate M n) by
+      simpa only [one_mul, neg_mul] using laplace_scaled_exp one_pos (div_nonneg ha hq.le)]
+  rw [← jump_mean M n f]
   have hden : 0 < clockRate M n + a := add_pos_of_pos_of_nonneg hq ha
   have hd : 0 < 1 + a / clockRate M n :=
     add_pos_of_pos_of_nonneg one_pos (div_nonneg ha hq.le)
@@ -590,31 +556,15 @@ private lemma discounted_supermartingale (M : Model V) (z : ℕ) {a : ℝ}
       (JumpHold.jumpTime_nonneg hq hE s k)))
   refine supermartingale_of_setIntegral_succ_le (fun k => (hU k).stronglyMeasurable) hI ?_
   intro k A hA
-  let X (ω : ℕ → Step (V → ℕ)) := (JumpHold.jumpTime q s ω k, ctmcJumpChain s ω k)
-  let H (p : (ℝ × (V → ℕ)) × Step (V → ℕ)) :=
-    exp (-(a * (p.1.1 + p.2.2 / q p.1.2))) * f (p.2.1 p.1.2)
-  have hev : Measurable (fun p : (V → ℕ) × ((V → ℕ) → V → ℕ) => p.2 p.1) :=
-    measurable_from_prod_countable_right fun n => measurable_pi_apply n
-  have hH : Measurable H := by
-    exact (Real.measurable_exp.comp ((measurable_fst.fst.add
-      (measurable_snd.snd.div ((measurable_of_countable q).comp measurable_fst.snd))).const_mul
-        a).neg).mul ((measurable_of_countable f).comp
-          (hev.comp (measurable_fst.snd.prodMk measurable_snd.fst)))
-  have heq (ω : ℕ → Step (V → ℕ)) : H (X ω, ω k) = U (k + 1) ω := by
-    simp only [H, X, U, discountedState, JumpHold.jumpTime, sum_range_succ]
-    rfl
-  have h := integral_next_on (kernel M) (X := X)
-    ((measurable_jumpTime_in_past q s k).prodMk (measurable_chain_in_past s k)) hH
-    ((hI (k + 1)).congr (ae_of_all _ fun ω => (heq ω).symm)) hA
-  simp only [heq] at h
-  change (∫ ω in A, U (k + 1) ω ∂μ) ≤ ∫ ω in A, U k ω ∂μ
-  rw [h]
+  refine (integral_jump_succ_on (kernel M) q s k (fun t n => exp (-(a * t)) * f n)
+    ((Real.measurable_exp.comp (measurable_fst.const_mul a).neg).mul
+      ((measurable_of_countable f).comp measurable_snd)) (hI (k + 1)) hA).trans_le ?_
   refine integral_mono_of_nonneg (.of_forall fun ω => integral_nonneg fun e =>
     mul_nonneg (exp_nonneg _) (hf _)) (hI k).integrableOn ?_
   apply ae_restrict_of_ae
   filter_upwards [ae_jumpChain_unreachable M z] with ω hu
-  let n := (X ω).2
-  let t := (X ω).1
+  let n := ctmcJumpChain s ω k
+  let t := JumpHold.jumpTime q s ω k
   have hden : 0 < q n + a := add_pos_of_pos_of_nonneg (hq n) ha
   have hd := hG n (hu k)
   change (∫ e, exp (-(a * (t + e.2 / q n))) * f (e.1 n)
@@ -713,26 +663,18 @@ private lemma integrate_exponential_derivative {q t : ℝ} (hq : 0 < q)
     simp only [Function.comp_apply, D]
     field_simp
     ring
-  have hbd (e : ℝ) : ‖D e‖ ≤ exp (-e) := by
-    rw [norm_mul, Real.norm_eq_abs (exp (-e)), abs_of_pos (exp_pos _)]
-    exact mul_le_of_le_one_right (exp_nonneg _) (hb' _)
+  have discounted_bound {u : ℝ → ℝ} (hu : ∀ s, ‖u s‖ ≤ 1) (e : ℝ) :
+      ‖exp (-e) * u (t + e / q)‖ ≤ exp (-e) := by
+    rw [norm_mul, norm_of_nonneg (exp_nonneg _)]
+    exact mul_le_of_le_one_right (exp_nonneg _) (hu _)
   have hD : IntegrableOn D (Set.Ioi 0) := by
     have h : IntegrableOn (fun e : ℝ => exp (-e)) (Set.Ioi 0) := by
       simpa using integrableOn_exp_mul_Ioi (by norm_num : (-1 : ℝ) < 0) 0
-    refine h.mono' ?_ (ae_of_all _ hbd)
+    refine h.mono' ?_ (ae_of_all _ (discounted_bound hb'))
     exact (Real.measurable_exp.comp measurable_neg |>.mul
       (hg.comp ((measurable_id.div_const q).const_add t))).aestronglyMeasurable
-  have hlim : Tendsto F atTop (𝓝 0) := by
-    have h0 := Real.tendsto_exp_neg_atTop_nhds_zero
-    have hneg := by simpa only [neg_zero] using h0.neg
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le hneg h0 ?_ ?_
-    · intro e
-      have h := (abs_le.mp (by simpa only [Real.norm_eq_abs] using hb (t + e / q))).1
-      simpa only [mul_neg, mul_one] using
-        mul_le_mul_of_nonneg_left h (exp_nonneg (-e))
-    · intro e
-      exact mul_le_of_le_one_right (exp_nonneg _)
-        ((abs_le.mp (by simpa only [Real.norm_eq_abs] using hb (t + e / q))).2)
+  have hlim : Tendsto F atTop (𝓝 0) :=
+    squeeze_zero_norm (discounted_bound hb) Real.tendsto_exp_neg_atTop_nhds_zero
   have h := integral_Ioi_of_hasDerivAt_of_tendsto' (a := (0 : ℝ)) (fun e _ => hF e) hD.neg hlim
   rw [integral_expMeasure_eq_setIntegral one_pos]
   simp only [one_mul]
@@ -758,11 +700,12 @@ private noncomputable def rootTest (M : Model V) (c t : ℝ) (n : V → ℕ) : �
   rootTransform (M.rootFitness / M.birth M.root) c M.rootFitness t ^ n M.root
 
 omit [Fintype V] [DecidableEq V] in
-private lemma rootTest_bounds (M : Model V) (hM : M.Assumptions) {c : ℝ} (hc : 0 ≤ c)
-    (t : ℝ) (n : V → ℕ) : 0 ≤ rootTest M c t n ∧ rootTest M c t n ≤ 1 := by
+private lemma norm_rootTest_le_one (M : Model V) (hM : M.Assumptions) {c : ℝ} (hc : 0 ≤ c)
+    (t : ℝ) (n : V → ℕ) : ‖rootTest M c t n‖ ≤ 1 := by
   have hp := root_fraction_bounds M hM
   have h := rootTransform_bounds hp.1 hp.2 hc (a := M.rootFitness) t
-  exact ⟨pow_nonneg h.1.le _, pow_le_one₀ h.1.le h.2⟩
+  rw [rootTest, norm_of_nonneg (pow_nonneg h.1.le _)]
+  exact pow_le_one₀ h.1.le h.2
 
 private lemma measurable_rootTest {V : Type*} [Finite V] (M : Model V)
     (hM : M.Assumptions) {c : ℝ} (hc : 0 ≤ c) :
@@ -791,34 +734,20 @@ private lemma rootTest_mean (M : Model V) (hM : M.Assumptions) {c : ℝ} (hc : 0
     (measurable_rootTest M hM hc).comp (measurable_fst.prodMk
       ((measurable_pi_apply n).comp measurable_snd))
   have hg : Measurable g := hgF.stronglyMeasurable.integral_prod_right.measurable
-  have hb (s : ℝ) (m : V → ℕ) : ‖rootTest M c s m‖ ≤ 1 := by
-    have h := rootTest_bounds M hM hc s m
-    rw [Real.norm_eq_abs, abs_of_nonneg h.1]
-    exact h.2
+  have hb := norm_rootTest_le_one M hM hc
   have hb' (s : ℝ) : ‖g s‖ ≤ 1 := by
-    refine (norm_integral_le_integral_norm _).trans ?_
-    have hi : Integrable (fun ξ => rootTest M c s (ξ n)) P :=
-      Integrable.of_bound (hgF.comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable
-        1 (ae_of_all _ fun ξ => hb _ _)
-    simpa only [integral_const, probReal_univ, smul_eq_mul, one_mul] using
-      integral_mono hi.norm (integrable_const (1 : ℝ)) (fun ξ => hb s (ξ n))
+    simpa only [probReal_univ, mul_one] using norm_integral_le_of_norm_le_const
+      (μ := P) (f := fun ξ => rootTest M c s (ξ n)) (ae_of_all _ fun ξ => hb s (ξ n))
   have hd (s : ℝ) : HasDerivAt f (q * (f s - g s)) s := by
-    have hg' : g s = ∫ y, rootTest M c s y ∂(kernel M n).toMeasure := by
-      change (∫ ξ, rootTest M c s (ξ n) ∂P) = _
-      rw [← Measure.infinitePi_map_eval (fun y => (kernel M y).toMeasure) n,
-        integral_map (measurable_pi_apply n).aemeasurable
-          (measurable_of_countable _).aestronglyMeasurable]
     have h := jump_mean M n (rootTest M c s)
     simp only [rootTest] at h
     rw [root_generator_fun M hM.acyclic n hn] at h
     have hD := rootTransform_pow_derivative (d := (M.death M.root : ℝ))
       (root_birth_pos M hM) hc s (n M.root)
     refine hD.congr_deriv ?_
-    change _ = q * (rootTest M c s n - g s)
-    rw [hg']
-    simp only [rootTest, Model.rootFitness, Model.fitness] at h ⊢
-    rw [← h]
-    ring
+    simp only [Model.rootFitness, Model.fitness] at h
+    rw [← h, ← mul_neg, neg_sub]
+    rfl
   let H (p : ((V → ℕ) → V → ℕ) × ℝ) := rootTest M c (t + p.2 / q) (p.1 n)
   have hH : Measurable H := hgF.comp
     ((measurable_snd.div_const q).const_add t |>.prodMk measurable_fst)
@@ -885,10 +814,8 @@ private theorem exists_ae_tendsto_root_laplace (M : Model V) (hM : M.Assumptions
       (measurable_jumpTime_in_past q a n).prodMk (measurable_chain_in_past a n)
     have hA (n : ℕ) : Measurable (A n) :=
       (measurable_rootTest M hM hc).comp ((hX n).mono (jumpFiltration.le n) le_rfl)
-    have hb (n : ℕ) (ω : ℕ → Step (V → ℕ)) : ‖A n ω‖ ≤ 1 := by
-      have h := rootTest_bounds M hM hc (X n ω).1 (X n ω).2
-      rw [Real.norm_eq_abs, abs_of_nonneg h.1]
-      exact h.2
+    have hb (n : ℕ) (ω : ℕ → Step (V → ℕ)) : ‖A n ω‖ ≤ 1 :=
+      norm_rootTest_le_one M hM hc (X n ω).1 (X n ω).2
     have hI (n : ℕ) : Integrable (A n) μ :=
       Integrable.of_bound (hA n).aestronglyMeasurable 1 (ae_of_all _ (hb n))
     have hmean (n : ℕ) : ∫ ω, A n ω ∂μ = (1 - p * c / (1 + c)) ^ z := by
@@ -896,21 +823,10 @@ private theorem exists_ae_tendsto_root_laplace (M : Model V) (hM : M.Assumptions
       | zero => simp [A, X, rootTest, rootTransform, p, JumpHold.jumpTime, ctmcJumpChain,
           a, Model.initialState, integral_const]
       | succ n ih =>
-        let G (v : (ℝ × (V → ℕ)) × Step (V → ℕ)) :=
-          rootTest M c (v.1.1 + v.2.2 / q v.1.2) (v.2.1 v.1.2)
-        have hev : Measurable (fun v : (V → ℕ) × ((V → ℕ) → V → ℕ) => v.2 v.1) :=
-          measurable_from_prod_countable_right fun s => measurable_pi_apply s
-        have hG : Measurable G := (measurable_rootTest M hM hc).comp
-          ((measurable_fst.fst.add (measurable_snd.snd.div
-            ((measurable_of_countable q).comp measurable_fst.snd))).prodMk
-            (hev.comp (measurable_fst.snd.prodMk measurable_snd.fst)))
-        have hsucc (ω : ℕ → Step (V → ℕ)) : G (X n ω, ω n) = A (n + 1) ω := by
-          simp only [G, X, A, JumpHold.jumpTime, sum_range_succ]
-          rfl
-        have h := integral_next (kernel M) (X := X n) (hX n) hG
-          ((hI (n + 1)).congr (ae_of_all _ fun ω => (hsucc ω).symm))
-        simp only [hsucc] at h
-        rw [h, ← ih]
+        have h := integral_jump_succ_on (kernel M) q a n (rootTest M c)
+          (measurable_rootTest M hM hc) (hI (n + 1)) MeasurableSet.univ
+        rw [setIntegral_univ, setIntegral_univ] at h
+        refine h.trans (Eq.trans ?_ ih)
         apply integral_congr_ae
         filter_upwards [ae_jumpChain_unreachable M z] with ω hω
         exact rootTest_mean M hM hc _ _ (hω n)
@@ -963,18 +879,7 @@ private lemma laplace_erlang {p c : ℝ} (hp : 0 < p) (hc : 0 ≤ c) (k : ℕ) :
     rw [← exp_sum, ← mul_sum, neg_mul]
   simp only [hprod]
   rw [integral_fintype_prod_eq_prod (fun _ : Fin k => fun x : ℝ => exp (-(p * c) * x))]
-  have he : (∫ x, exp (-(p * c) * x) ∂expMeasure p) = 1 / (1 + c) := by
-    have hneg : -(p * (1 + c)) < 0 := neg_neg_of_pos (by positivity)
-    rw [integral_expMeasure_eq_setIntegral hp]
-    have heq (x : ℝ) : p * exp (-(p * x)) * exp (-(p * c) * x) =
-        p * exp (-(p * (1 + c)) * x) := by
-      rw [mul_assoc, ← exp_add]
-      congr 2
-      ring
-    simp only [heq, integral_const_mul, integral_exp_mul_Ioi hneg, mul_zero, exp_zero]
-    field_simp
-  rw [prod_congr rfl (fun _ _ => he)]
-  simp
+  simp only [laplace_scaled_exp hp hc, prod_const, card_univ, Fintype.card_fin]
 
 private lemma laplace_binomialErlang (z : ℕ) {p c : ℝ} (hp : 0 < p) (hp₁ : p ≤ 1)
     (hc : 0 ≤ c) :
