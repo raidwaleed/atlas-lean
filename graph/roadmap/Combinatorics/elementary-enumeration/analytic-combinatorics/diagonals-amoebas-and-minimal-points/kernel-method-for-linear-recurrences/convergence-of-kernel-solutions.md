@@ -11,6 +11,9 @@ If $K$ converges absolutely on some neighbourhood of the origin in $\mathbb C^d$
 ## Depends on
 
 - [Boundary-value problem for a constant-coefficient recurrence](kernel-boundary-value-problem.md)
+- [Interior series of a boundary-value problem](interior-series.md)
+- [Known series of a boundary-value problem](known-series.md)
+- [Unknown series of a boundary-value problem](unknown-series.md)
 - [Unique solvability of a recurrence with a separated shift set](kernel-recurrence-unique-solution.md)
 
 ## Proof depends on
