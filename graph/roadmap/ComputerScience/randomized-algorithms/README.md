@@ -29,3 +29,6 @@ Mathematics Subject Classification (MSC2020): 68W20.
 - [Likelihood of merges of fair queues](fair-queue-merge-likelihood/README.md)
 - [Match statistics of random permutations](permutation-agreement-load-spectrum/README.md)
 - [Probabilities of uniformly random schedules of ready jobs](uniform-ready-task-diamond-test/README.md)
+- [Randomised algorithms: core results](randomised-algorithms-core-results.md)
+- [A random walk of $4m(n-1)$ steps decides undirected connectivity with one-sided error](random-walk-decides-undirected-connectivity.md)
+- [Exhaustive enumeration of pairwise independent seeds over a finite field](derandomisation-by-pairwise-independent-seeds.md)

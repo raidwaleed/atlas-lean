@@ -14,12 +14,15 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. Karger–Klein–Tarjan expected linear-time minimum spanning tree
-2. Random walk algorithm for undirected connectivity by cover time
-3. Derandomising a polynomial-size pairwise independent sample space by exhaustive seed enumeration
-4. Equivalence of fully polynomial approximate counting and almost uniform sampling for polynomially balanced self-reducible relations
+- Karger–Klein–Tarjan expected linear-time minimum spanning tree: [Karger–Klein–Tarjan theorem: randomized linear-time minimum spanning forest](../graph-algorithms/spanning-trees-flows-matchings/minimum-weight-outgoing-edges-and-mst-uniqueness/karger-klein-tarjan-linear-mst.md)
+- Random walk algorithm for undirected connectivity by cover time: [A random walk of $4m(n-1)$ steps decides undirected connectivity with one-sided error](random-walk-decides-undirected-connectivity.md) and [The expected cover time of a connected graph with $n$ vertices and $m$ edges is at most $2m(n-1)$](../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/cover-times-of-random-walks-on-graphs/cover-time-of-a-connected-graph.md)
+- Derandomising a polynomial-size pairwise independent sample space by exhaustive seed enumeration: [Exhaustive enumeration of pairwise independent seeds over a finite field](derandomisation-by-pairwise-independent-seeds.md), for choices from a finite field and sums of functions of at most two of the choices
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least this one is still missing:
+
+- Equivalence of fully polynomial approximate counting and almost uniform sampling for polynomially balanced self-reducible relations
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
