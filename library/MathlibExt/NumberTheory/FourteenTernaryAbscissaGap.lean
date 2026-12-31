@@ -111,8 +111,6 @@ private lemma HPts (v : Vec) : pts H v=(Finset.univ.image (fun i => (HT i).val.m
     Vec) := tabulate HE _ _ (fun _ => rfl)
 private lemma HLines (l : Option F) : lines H l=(Finset.univ.image (fun i => line
     (HT i) l):Set (Option F)) := tabulate HE _ _ (fun _ => rfl)
-private lemma HSig : Set.range (fun g : H => sig g.val)=(Finset.univ.image (fun i => sig
-    (HT i)):Set (F×F×ℕ)) := tabulate HE _ _ (fun _ => rfl)
 private lemma HFreq (P : GroupAt → Prop) [DecidablePred P] : Nat.card {g : H // P
     g.val}=(Finset.univ.filter (fun i => P (HT i))).card := tally HE HT (fun _ => rfl) P
 open Polynomial WeierstrassCurve WeierstrassCurve.Affine

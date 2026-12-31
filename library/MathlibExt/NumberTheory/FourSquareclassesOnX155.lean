@@ -180,8 +180,6 @@ private lemma classify (law : Descent) (e : ℤ × ZMod 2 ≃+ E.Point) (mw : MW
 /-- The j-map on the locus x≠0. -/
 public def jmap (x : ℚ) := 256*(x^4-1)^3/x^4
 private def pt (x y : ℚ) (h : y ^ 2 = x ^ 3 - 2 * x) := Point.some x y (on _ _ h)
-private lemma sample : P+T=pt 2 (-2) (by norm_num) ∧ 2 • P=pt (9/4) (21/8) (by norm_num) ∧
-    2 • P+T=pt (-8/9) (28/27) (by norm_num) := by decide +kernel
 end FourLifts155
 open FourLifts155
 

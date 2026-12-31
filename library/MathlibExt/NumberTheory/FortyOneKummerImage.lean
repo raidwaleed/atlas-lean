@@ -147,8 +147,6 @@ private lemma nzPair (x : G) : (pair x).1≠0 ∧ (pair x).2≠0 := by
     | assumption
     | (solve | norm_num)
     | intro k; apply ‹x≠ -41›; linarith
-private lemma sameRefl (a : ℚ × ℚ) (h : a.1 ≠ 0 ∧ a.2 ≠ 0) : same a a := by
-  unfold same; simp [h.1,h.2]
 private lemma flip {a b : ℚ × ℚ} (h : same a b) : same b a := by
   exact ⟨by simpa only [inv_div] using h.1.inv,by simpa only [inv_div] using h.2.inv⟩
 private lemma join {a b c : ℚ × ℚ} (h : same a b) (k : same b c)
