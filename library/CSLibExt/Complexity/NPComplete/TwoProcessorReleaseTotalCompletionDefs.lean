@@ -34,9 +34,10 @@ Encoding. The jobs and the bound are an instance of `1|r_j|ΣC_j`
 (`TotalCompletionTimeWithReleaseTimesDefs`: one pair `(p_i, r_i)` per job, the jobs are
 `Fin n`, and the bound `K`), whose well-formedness (positive processing times, `0 < K`) is
 reused. A schedule gives each job a start time `σ(i) ≥ r_i` and a machine `μ(i) ∈ {0, 1}`; two
-different jobs on the same machine occupy disjoint intervals. This is
-`ParallelProcessorTotalFlowTimeWanted` with `m = 2` and the bound on `∑_i C_i` in place of the
-bound on `∑_i (C_i - r_i)`. With integer data, integer start times lose no generality.
+different jobs on the same machine occupy disjoint intervals. This is the problem of
+`ParallelProcessorTotalFlowTimeDefs` with `m = 2`, with release dates `0` allowed and the bound on
+`∑_i C_i` in place of the bound on `∑_i (C_i - r_i)`. With integer data, integer start times lose
+no generality.
 Membership in NP is the certificate argument: in a yes-instance every start time is below `K`,
 and the start times and machines are checked in polynomial time. Binary encoding of all numbers
 (the problem is NP-hard in the strong sense).
