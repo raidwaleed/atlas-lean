@@ -140,38 +140,25 @@ private theorem mem_diagrams {N : ℕ} {X Y : ℕ × ℕ} :
   tauto
 
 private theorem mem_canon {N : ℕ} {X Y : ℕ × ℕ} :
-    (X, Y) ∈ canon N ↔ (X, Y) ∈ diagrams N ∧ X.1 ≤ X.2 ∧ Y.1 ≤ Y.2 := by
-  unfold canon
-  simp only [Finset.mem_filter]
+    (X, Y) ∈ canon N ↔ (X, Y) ∈ diagrams N ∧ X.1 ≤ X.2 ∧ Y.1 ≤ Y.2 :=
+  Finset.mem_filter
 
 private theorem mem_Bset {N : ℕ} {X Y : ℕ × ℕ} :
-    (X, Y) ∈ Bset N ↔ (X, Y) ∈ diagrams N ∧ X.2 ≠ Y.2 := by
-  obtain ⟨r1, c1⟩ := X
-  obtain ⟨r2, c2⟩ := Y
-  unfold Bset
-  simp only [Finset.mem_filter]
+    (X, Y) ∈ Bset N ↔ (X, Y) ∈ diagrams N ∧ X.2 ≠ Y.2 :=
+  Finset.mem_filter
 
 private theorem mem_Cset {N : ℕ} {X Y : ℕ × ℕ} :
     (X, Y) ∈ Cset N ↔
-      (X, Y) ∈ diagrams N ∧ (X.1 = X.2 ∨ Y.1 = Y.2) := by
-  obtain ⟨r1, c1⟩ := X
-  obtain ⟨r2, c2⟩ := Y
-  unfold Cset
-  simp only [Finset.mem_filter]
+      (X, Y) ∈ diagrams N ∧ (X.1 = X.2 ∨ Y.1 = Y.2) :=
+  Finset.mem_filter
 
 private theorem mem_Dset {N : ℕ} {X Y : ℕ × ℕ} :
-    (X, Y) ∈ Dset N ↔ (X, Y) ∈ diagrams N ∧ X.2 = Y.2 := by
-  obtain ⟨r1, c1⟩ := X
-  obtain ⟨r2, c2⟩ := Y
-  unfold Dset
-  simp only [Finset.mem_filter]
+    (X, Y) ∈ Dset N ↔ (X, Y) ∈ diagrams N ∧ X.2 = Y.2 :=
+  Finset.mem_filter
 
 private theorem mem_Eset {N : ℕ} {X Y : ℕ × ℕ} :
-    (X, Y) ∈ Eset N ↔ (X, Y) ∈ diagrams N ∧ X = Y.swap := by
-  obtain ⟨r1, c1⟩ := X
-  obtain ⟨r2, c2⟩ := Y
-  unfold Eset
-  simp only [Finset.mem_filter]
+    (X, Y) ∈ Eset N ↔ (X, Y) ∈ diagrams N ∧ X = Y.swap :=
+  Finset.mem_filter
 
 private theorem mem_nu2Finset {N : ℕ} {P Q : ℕ × ℕ} :
     (P, Q) ∈ nu2Finset N ↔
@@ -528,38 +515,9 @@ private theorem card_ATagged_eq (N : ℕ)
     (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N) :
     (ATagged N).card =
       (Bset N).card + (Cset N).card + (Dset N).card + (Eset N).card := by
-  have hmaps : (↑(ATagged N) : Set _).MapsTo diagOf ↑(diagrams N) := by
-    intro t ht
-    rw [Finset.mem_coe] at ht ⊢
-    exact diagOf_mem ht
-  have hfib : ∀ δ ∈ diagrams N,
-      ((ATagged N).filter (fun t => diagOf t = δ)).card =
-      (if δ.1.2 ≠ δ.2.2 then 1 else 0) +
-        (if δ.1.1 = δ.1.2 ∨ δ.2.1 = δ.2.2 then 1 else 0) +
-      (if δ.1.2 = δ.2.2 then 1 else 0) + (if δ.1 = δ.2.swap then 1 else 0) := by
-    intro δ hδ
-    obtain ⟨X, Y⟩ := δ
-    exact fiber_card_eq hδ h2sq
-  have hB : (Bset N).card =
-      ∑ δ ∈ diagrams N, (if δ.1.2 ≠ δ.2.2 then 1 else 0) := by
-    unfold Bset
-    rw [Finset.card_filter]
-  have hC : (Cset N).card =
-      ∑ δ ∈ diagrams N, (if δ.1.1 = δ.1.2 ∨ δ.2.1 = δ.2.2 then 1 else 0) := by
-    unfold Cset
-    rw [Finset.card_filter]
-  have hD : (Dset N).card =
-      ∑ δ ∈ diagrams N, (if δ.1.2 = δ.2.2 then 1 else 0) := by
-    unfold Dset
-    rw [Finset.card_filter]
-  have hE : (Eset N).card =
-      ∑ δ ∈ diagrams N, (if δ.1 = δ.2.swap then 1 else 0) := by
-    unfold Eset
-    rw [Finset.card_filter]
-  rw [Finset.card_eq_sum_card_fiberwise hmaps]
-  refine Eq.trans (Finset.sum_congr rfl hfib) ?_
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib]
-  rw [← hB, ← hC, ← hD, ← hE]
+  simp only [Bset, Cset, Dset, Eset, Finset.card_filter, ← Finset.sum_add_distrib]
+  rw [Finset.card_eq_sum_card_fiberwise (f := diagOf) (t := diagrams N) (fun _ ht => diagOf_mem ht)]
+  exact Finset.sum_congr rfl fun _ hδ => fiber_card_eq hδ h2sq
 
 /-! ## Sizes of the four regions -/
 
@@ -649,20 +607,10 @@ private theorem BtoNu2_Nu2toB {N : ℕ} {P Q : ℕ × ℕ}
     rw [ite_eq_left hlt]
 
 /-- `|B| = ν₂(N)`: different-column diagrams biject with tuples. -/
-private theorem card_Bset_eq (N : ℕ) : (Bset N).card = nu2 N := by
-  unfold nu2
-  apply Finset.card_bij (fun δ _ => BtoNu2 δ)
-  · intro δ hδ
-    exact BtoNu2_mem hδ
-  · intro δ₁ h1 δ₂ h2 h
-    have h' : BtoNu2 δ₁ = BtoNu2 δ₂ := h
-    have e1 := Nu2toB_BtoNu2 h1
-    have e2 := Nu2toB_BtoNu2 h2
-    rw [h'] at e1
-    rw [e1] at e2
-    exact e2
-  · intro t ht
-    exact ⟨Nu2toB t, Nu2toB_mem ht, BtoNu2_Nu2toB ht⟩
+private theorem card_Bset_eq (N : ℕ) : (Bset N).card = nu2 N :=
+  Finset.card_bij' (fun δ _ => BtoNu2 δ) (fun t _ => Nu2toB t)
+    (fun _ h => BtoNu2_mem h) (fun _ h => Nu2toB_mem h)
+    (fun _ h => Nu2toB_BtoNu2 h) (fun _ h => BtoNu2_Nu2toB h)
 
 /-- Rows of the (first) square side. -/
 private def kOf : ((ℕ × ℕ) × (ℕ × ℕ)) → ℕ
@@ -676,249 +624,103 @@ private def otherRows : ((ℕ × ℕ) × (ℕ × ℕ)) → ℕ
 private def Cfiber (N k : ℕ) : Finset ((ℕ × ℕ) × (ℕ × ℕ)) :=
   (Cset N).filter fun δ => kOf δ = k
 
-/-- A square side's row count lies in the sifted index set. -/
-private theorem sqRow_mem_Kidx {N r c m : ℕ} (hr1 : 1 ≤ r) (hr : r = c)
-    (hm : 1 ≤ m) (hcells : r * c + m = N) : r ∈ Kidx N := by
-  have hsq : r * r < N := by
-    have h1 : r * c = r * r := by rw [hr]
-    omega
-  have hle : r ≤ Nat.sqrt N := Nat.le_sqrt'.mpr (by
-    rw [pow_two]
-    omega)
-  have hlt : r ^ 2 < N := by
-    rw [pow_two]
-    exact hsq
-  unfold Kidx
-  rw [Finset.mem_filter, Finset.mem_Icc]
-  exact ⟨⟨hr1, hle⟩, hlt⟩
+/-- A positive area `m ≤ N` and a divisor `d` of `m` give a rectangle of area `m`
+whose two dimensions lie between `1` and `N`. -/
+private theorem divisor_rectangle {N m d : ℕ} (hm : 0 < m) (hle : m ≤ N) (hd : d ∣ m) :
+    1 ≤ d ∧ 1 ≤ m / d ∧ d * (m / d) = m ∧ d < N + 1 ∧ m / d < N + 1 := by
+  have hd0 := Nat.pos_of_dvd_of_pos hd hm
+  have hdm := Nat.le_of_dvd hm hd
+  exact ⟨hd0, Nat.div_pos hdm hd0, Nat.mul_div_cancel' hd,
+    Nat.lt_succ_of_le (hdm.trans hle), Nat.lt_succ_of_le ((Nat.div_le_self m d).trans hle)⟩
+
+/-- A diagram in `C` is the sorted pair of the square selected by `kOf` and a positive
+rectangle with `otherRows` rows, with total area `N`. -/
+private theorem Cset_decomp {N : ℕ} {δ : (ℕ × ℕ) × (ℕ × ℕ)} (hδ : δ ∈ Cset N) :
+    ∃ b, 1 ≤ kOf δ ∧ 1 ≤ otherRows δ ∧ 1 ≤ b ∧ kOf δ ^ 2 + otherRows δ * b = N ∧
+      sort2 (kOf δ, kOf δ) (otherRows δ, b) = δ := by
+  obtain ⟨⟨r, c⟩, ⟨s, t⟩⟩ := δ
+  simp only [mem_Cset, mem_diagrams] at hδ
+  obtain ⟨⟨hsort, hr, hc, hs, ht, hcells, -⟩, hsq⟩ := hδ
+  by_cases h : r = c
+  · subst c
+    simp only [kOf, otherRows, ↓reduceIte, pow_two]
+    exact ⟨t, hr, hs, ht, hcells, sort2_eq_of_leProd hsort⟩
+  · obtain rfl := hsq.resolve_left h
+    simp only [kOf, otherRows, ite_eq_right h, pow_two]
+    exact ⟨c, ht, hr, hc, (add_comm _ _).trans hcells,
+      (sort2_symm _ _).trans (sort2_eq_of_leProd hsort)⟩
 
 /-- Every `C` diagram's square side is sifted. -/
-private theorem kOf_mem {N : ℕ} {X Y : ℕ × ℕ}
-    (hδ : (X, Y) ∈ Cset N) : kOf (X, Y) ∈ Kidx N := by
-  rw [mem_Cset] at hδ
-  obtain ⟨hdiag, hsq⟩ := hδ
-  rw [mem_diagrams] at hdiag
-  obtain ⟨r1, c1⟩ := X
-  obtain ⟨r2, c2⟩ := Y
-  simp only at hdiag hsq ⊢
-  obtain ⟨-, h1x, h2x, h1y, h2y, hcells, -, -, -, -⟩ := hdiag
-  simp only [kOf]
-  rcases hsq with hsqX | hsqY
-  · rw [ite_eq_left hsqX]
-    exact sqRow_mem_Kidx h1x hsqX (Nat.mul_pos h1y h2y) hcells
-  · by_cases hsqX : r1 = c1
-    · rw [ite_eq_left hsqX]
-      exact sqRow_mem_Kidx h1x hsqX (Nat.mul_pos h1y h2y) hcells
-    · rw [ite_eq_right hsqX]
-      exact sqRow_mem_Kidx h1y hsqY (Nat.mul_pos h1x h2x)
-        (by omega : r2 * c2 + r1 * c1 = N)
+private theorem kOf_mem {N : ℕ} {δ : (ℕ × ℕ) × (ℕ × ℕ)} (hδ : δ ∈ Cset N) :
+    kOf δ ∈ Kidx N := by
+  obtain ⟨b, hk, ha, hb, hcells, -⟩ := Cset_decomp hδ
+  have hlt : kOf δ ^ 2 < N := by
+    have := Nat.mul_pos ha hb
+    omega
+  exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hk, Nat.le_sqrt'.mpr hlt.le⟩, hlt⟩
 
 /-- Rebuild a diagram from its square size and other-side divisor. -/
 private def CfromDiv (N k : ℕ) : ℕ → ((ℕ × ℕ) × (ℕ × ℕ))
   | d => sort2 (k, k) (d, (N - k ^ 2) / d)
 
 /-- The other side's rows divide the cofactor. -/
-private theorem fiberToDiv_mem {N k : ℕ} (hk : k ∈ Kidx N)
-    {X Y : ℕ × ℕ} (hδ : (X, Y) ∈ Cfiber N k) :
-    otherRows (X, Y) ∈ Nat.divisors (N - k ^ 2) := by
-  have hk2 : k ^ 2 < N := by
-    unfold Kidx at hk
-    rw [Finset.mem_filter] at hk
-    exact hk.2
-  unfold Cfiber at hδ
-  rw [Finset.mem_filter] at hδ
-  obtain ⟨hC, hkOf⟩ := hδ
-  rw [mem_Cset] at hC
-  obtain ⟨hdiag, hsq⟩ := hC
-  rw [mem_diagrams] at hdiag
-  obtain ⟨r1, c1⟩ := X
-  obtain ⟨r2, c2⟩ := Y
-  simp only at hdiag hsq hkOf ⊢
-  obtain ⟨-, h1x, h2x, h1y, h2y, hcells, -, -, -, -⟩ := hdiag
-  simp only [kOf, otherRows] at hkOf ⊢
-  rw [Nat.mem_divisors]
-  refine ⟨?_, by omega⟩
-  by_cases hsqX : r1 = c1
-  · rw [ite_eq_left hsqX] at hkOf ⊢
-    have e1 : r1 = k := hkOf
-    have e2 : c1 = k := hsqX.symm.trans e1
-    rw [e1, e2] at hcells
-    exact ⟨c2, by rw [pow_two k]; omega⟩
-  · rw [ite_eq_right hsqX] at hkOf ⊢
-    have hsqY : r2 = c2 := hsq.resolve_left hsqX
-    have e1 : r2 = k := hkOf
-    have e2 : c2 = k := hsqY.symm.trans e1
-    rw [e1, e2] at hcells
-    exact ⟨c1, by rw [pow_two k]; omega⟩
+private theorem fiberToDiv_mem {N k : ℕ} {δ : (ℕ × ℕ) × (ℕ × ℕ)} (hδ : δ ∈ Cfiber N k) :
+    otherRows δ ∈ Nat.divisors (N - k ^ 2) := by
+  obtain ⟨hC, rfl⟩ := Finset.mem_filter.mp hδ
+  obtain ⟨b, -, ha, hb, hcells, -⟩ := Cset_decomp hC
+  have := Nat.mul_pos ha hb
+  exact Nat.mem_divisors.mpr ⟨⟨b, by omega⟩, by omega⟩
 
-/-- The rebuilt other side is not a square. -/
-private theorem CfromDiv_nsq {N k : ℕ} (hk : k ∈ Kidx N)
-    (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N)
-    {d : ℕ} (hd : d ∈ Nat.divisors (N - k ^ 2)) :
-    d ≠ (N - k ^ 2) / d := by
-  have hk2 : k ^ 2 < N := by
-    unfold Kidx at hk
-    rw [Finset.mem_filter] at hk
-    exact hk.2
-  rw [Nat.mem_divisors] at hd
-  obtain ⟨hdvd, -⟩ := hd
-  intro heq
-  apply h2sq
-  refine ⟨k, d, ?_⟩
-  have h1 : d * ((N - k ^ 2) / d) = N - k ^ 2 :=
-    Nat.mul_div_cancel' hdvd
-  rw [← heq] at h1
-  have hdd : d ^ 2 = d * d := pow_two d
-  omega
+/-- Round trip on fibers: rebuild after projecting. -/
+private theorem CfromDiv_otherRows {N k : ℕ} {δ : (ℕ × ℕ) × (ℕ × ℕ)} (hδ : δ ∈ Cfiber N k) :
+    CfromDiv N k (otherRows δ) = δ := by
+  obtain ⟨hC, rfl⟩ := Finset.mem_filter.mp hδ
+  obtain ⟨b, -, ha, -, hcells, hsort⟩ := Cset_decomp hC
+  have hprod : N - kOf δ ^ 2 = otherRows δ * b := by omega
+  rw [CfromDiv, hprod, Nat.mul_div_cancel_left _ ha, hsort]
 
-/-- Rebuilt diagrams land in the fiber. -/
+/-- For a sifted `k` and a divisor `d` of `N - k²`, if `N` is not a sum of two squares,
+rebuilding gives a diagram in the `k`-fiber whose other side has `d` rows. -/
 private theorem CfromDiv_mem {N k : ℕ} (hk : k ∈ Kidx N)
     (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N)
     {d : ℕ} (hd : d ∈ Nat.divisors (N - k ^ 2)) :
-    CfromDiv N k d ∈ Cfiber N k := by
-  have hkf : k ∈ Finset.Icc 1 (Nat.sqrt N) ∧ k ^ 2 < N := by
-    unfold Kidx at hk
-    rw [Finset.mem_filter] at hk
-    exact hk
-  have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hkf.1).1
-  have hk2 : k ^ 2 < N := hkf.2
-  have hkN : k < N + 1 := by
-    have hle := Nat.sqrt_le_self N
-    have hkk := (Finset.mem_Icc.mp hkf.1).2
-    omega
-  have hdvd : d ∣ N - k ^ 2 := (Nat.mem_divisors.mp hd).1
-  have hm0 : 0 < N - k ^ 2 := by omega
-  have hd0 : 0 < d := Nat.pos_of_dvd_of_pos hdvd hm0
-  have hd1 : 1 ≤ d := hd0
-  have hdm : d ≤ N - k ^ 2 := Nat.le_of_dvd hm0 hdvd
-  have hdiv1 : 1 ≤ (N - k ^ 2) / d := Nat.div_pos hdm hd0
-  have hdivle : (N - k ^ 2) / d < N + 1 := by
-    have hle := Nat.div_le_self (N - k ^ 2) d
-    omega
-  have hdN : d < N + 1 := by omega
-  have hdivmul : d * ((N - k ^ 2) / d) = N - k ^ 2 :=
-    Nat.mul_div_cancel' hdvd
-  have hkk : k ^ 2 = k * k := pow_two k
-  have hcells : k * k + d * ((N - k ^ 2) / d) = N := by omega
-  have hexcl : d ≠ (N - k ^ 2) / d := CfromDiv_nsq hk h2sq hd
-  simp only [CfromDiv]
-  unfold Cfiber
+    CfromDiv N k d ∈ Cfiber N k ∧ otherRows (CfromDiv N k d) = d := by
+  obtain ⟨hIcc, hlt⟩ := Finset.mem_filter.mp hk
+  obtain ⟨hk1, hks⟩ := Finset.mem_Icc.mp hIcc
+  have hkN := Nat.lt_succ_of_le (hks.trans (Nat.sqrt_le_self N))
+  obtain ⟨hd1, hq1, hmul, hdN, hqN⟩ := divisor_rectangle (by omega) (Nat.sub_le N _)
+    (Nat.mem_divisors.mp hd).1
+  have hcells : k * k + d * ((N - k ^ 2) / d) = N := by
+    rw [hmul, ← pow_two, Nat.add_sub_of_le hlt.le]
+  have hne : d ≠ (N - k ^ 2) / d := by
+    intro h
+    rw [← h] at hcells
+    exact h2sq ⟨k, d, by simpa only [pow_two] using hcells⟩
+  unfold CfromDiv Cfiber
   rw [Finset.mem_filter]
   by_cases hs : leProd (k, k) (d, (N - k ^ 2) / d)
-  · rw [sort2_eq_of_leProd hs]
-    rw [mem_Cset, mem_diagrams]
-    simp only
-    refine ⟨⟨⟨hs, hk1, hk1, hd1, hdiv1, hcells, hkN, hkN, hdN, hdivle⟩,
-      Or.inl trivial⟩, ?_⟩
-    simp only [kOf]
-    exact ite_eq_left trivial
-  · rw [sort2_eq_swap_of_not_leProd hs]
-    rw [mem_Cset, mem_diagrams]
-    simp only
-    have hs' : leProd (d, (N - k ^ 2) / d) (k, k) :=
-      le_of_not_ge hs
-    refine ⟨⟨⟨hs', hd1, hdiv1, hk1, hk1, by omega, hdN, hdivle, hkN, hkN⟩,
-      Or.inr trivial⟩, ?_⟩
-    simp only [kOf]
-    rw [ite_eq_right hexcl]
-
-/-- Round trip on fibers: rebuild after projecting. -/
-private theorem CfromDiv_otherRows {N k : ℕ} (hk : k ∈ Kidx N)
-    {X Y : ℕ × ℕ} (hδ : (X, Y) ∈ Cfiber N k) :
-    CfromDiv N k (otherRows (X, Y)) = (X, Y) := by
-  have hk2 : k ^ 2 < N := by
-    unfold Kidx at hk
-    rw [Finset.mem_filter] at hk
-    exact hk.2
-  have hkk : k ^ 2 = k * k := pow_two k
-  unfold Cfiber at hδ
-  rw [Finset.mem_filter] at hδ
-  obtain ⟨hC, hkOf⟩ := hδ
-  rw [mem_Cset] at hC
-  obtain ⟨hdiag, hsq⟩ := hC
-  have hsort : leProd X Y := (mem_diagrams.mp hdiag).1
-  rw [mem_diagrams] at hdiag
-  obtain ⟨r1, c1⟩ := X
-  obtain ⟨r2, c2⟩ := Y
-  simp only at hdiag hsq hkOf hsort ⊢
-  obtain ⟨-, h1x, h2x, h1y, h2y, hcells, -, -, -, -⟩ := hdiag
-  simp only [CfromDiv, kOf, otherRows] at hkOf ⊢
-  by_cases hsqX : r1 = c1
-  · rw [ite_eq_left hsqX] at hkOf ⊢
-    have e1 : r1 = k := hkOf
-    have e2 : c1 = k := hsqX.symm.trans e1
-    rw [e1, e2] at hcells
-    have hm : N - k ^ 2 = r2 * c2 := by omega
-    have hdiv : (N - k ^ 2) / r2 = c2 := by
-      rw [hm, mul_comm r2 c2]
-      exact Nat.mul_div_cancel _ h1y
-    have hX : (k, k) = (r1, c1) := by rw [e1, e2]
-    have hY : (r2, (N - k ^ 2) / r2) = (r2, c2) := by rw [hdiv]
-    rw [hX, hY]
-    exact sort2_eq_of_leProd hsort
-  · rw [ite_eq_right hsqX] at hkOf ⊢
-    have hsqY : r2 = c2 := hsq.resolve_left hsqX
-    have e1 : r2 = k := hkOf
-    have e2 : c2 = k := hsqY.symm.trans e1
-    rw [e1, e2] at hcells
-    have hm : N - k ^ 2 = r1 * c1 := by omega
-    have hdiv : (N - k ^ 2) / r1 = c1 := by
-      rw [hm, mul_comm r1 c1]
-      exact Nat.mul_div_cancel _ h1x
-    have hY : (k, k) = (r2, c2) := by rw [e1, e2]
-    have hX : (r1, (N - k ^ 2) / r1) = (r1, c1) := by rw [hdiv]
-    rw [hY, hX, sort2_symm]
-    exact sort2_eq_of_leProd hsort
-
-/-- Round trip on divisors: project after rebuilding. -/
-private theorem otherRows_CfromDiv {N k : ℕ} (hk : k ∈ Kidx N)
-    (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N)
-    {d : ℕ} (hd : d ∈ Nat.divisors (N - k ^ 2)) :
-    otherRows (CfromDiv N k d) = d := by
-  have hexcl : d ≠ (N - k ^ 2) / d := CfromDiv_nsq hk h2sq hd
-  simp only [CfromDiv]
-  by_cases hs : leProd (k, k) (d, (N - k ^ 2) / d)
-  · rw [sort2_eq_of_leProd hs]
-    simp [otherRows]
-  · rw [sort2_eq_swap_of_not_leProd hs]
-    simp only [otherRows]
-    rw [ite_eq_right hexcl]
+  · simp only [sort2_eq_of_leProd hs, mem_Cset, kOf, otherRows, ↓reduceIte, true_or, and_true]
+    exact mem_diagrams.mpr ⟨hs, hk1, hk1, hd1, hq1, hcells, hkN, hkN, hdN, hqN⟩
+  · simp only [sort2_eq_swap_of_not_leProd hs, mem_Cset, kOf, otherRows, ite_eq_right hne,
+      or_true, and_true]
+    exact mem_diagrams.mpr ⟨le_of_not_ge hs, hd1, hq1, hk1, hk1, (add_comm _ _).trans hcells,
+      hdN, hqN, hkN, hkN⟩
 
 /-- Each fiber counts divisors of the cofactor. -/
 private theorem card_Cfiber_eq {N k : ℕ} (hk : k ∈ Kidx N)
     (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N) :
     (Cfiber N k).card = ArithmeticFunction.sigma 0 (N - k ^ 2) := by
-  have hbij : (Cfiber N k).card = (Nat.divisors (N - k ^ 2)).card := by
-    apply Finset.card_bij' (fun δ _ => otherRows δ)
-      (fun d _ => CfromDiv N k d)
-    · intro δ hδ
-      exact fiberToDiv_mem hk hδ
-    · intro d hd
-      exact CfromDiv_mem hk h2sq hd
-    · intro δ hδ
-      exact CfromDiv_otherRows hk hδ
-    · intro d hd
-      exact otherRows_CfromDiv hk h2sq hd
-  rw [hbij]
-  exact (ArithmeticFunction.sigma_zero_apply _).symm
+  rw [ArithmeticFunction.sigma_zero_apply]
+  exact Finset.card_bij' (fun δ _ => otherRows δ) (fun d _ => CfromDiv N k d)
+    (fun _ h => fiberToDiv_mem h) (fun _ h => (CfromDiv_mem hk h2sq h).1)
+    (fun _ h => CfromDiv_otherRows h) (fun _ h => (CfromDiv_mem hk h2sq h).2)
 
 /-- `|C| = S(N)`: summing divisor counts over square sizes. -/
 private theorem card_Cset_eq (N : ℕ)
     (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N) :
     (Cset N).card = S N := by
-  have hmaps : (↑(Cset N) : Set _).MapsTo kOf ↑(Kidx N) := by
-    intro t ht
-    rw [Finset.mem_coe] at ht ⊢
-    exact kOf_mem ht
-  have hfib : ∀ k ∈ Kidx N,
-      ((Cset N).filter (fun t => kOf t = k)).card =
-      ArithmeticFunction.sigma 0 (N - k ^ 2) := by
-    intro k hk
-    have h := card_Cfiber_eq hk h2sq
-    exact h
-  rw [Finset.card_eq_sum_card_fiberwise hmaps]
-  refine Eq.trans (Finset.sum_congr rfl hfib) ?_
-  rfl
+  rw [Finset.card_eq_sum_card_fiberwise (f := kOf) (t := Kidx N) (fun _ h => kOf_mem h)]
+  exact Finset.sum_congr rfl fun _ hk => card_Cfiber_eq hk h2sq
 
 /-- Total rows of a same-column diagram. -/
 private def Dsum : ((ℕ × ℕ) × (ℕ × ℕ)) → ℕ
@@ -936,73 +738,47 @@ private def DfromPair (N d : ℕ) : ℕ → ((ℕ × ℕ) × (ℕ × ℕ))
 private def Dfiber (N d : ℕ) : Finset ((ℕ × ℕ) × (ℕ × ℕ)) :=
   (Dset N).filter fun δ => Dsum δ = d
 
+/-- In a diagram in `D`, the rectangles are sorted and stacking them gives a positive
+rectangle of area `N` with the same column count. -/
+private theorem Dset_decomp {N r c s t : ℕ} (hδ : ((r, c), (s, t)) ∈ Dset N) :
+    c = t ∧ leProd (r, c) (s, t) ∧ 1 ≤ r ∧ 1 ≤ c ∧ (r + s) * c = N := by
+  simp only [mem_Dset, mem_diagrams] at hδ
+  obtain ⟨⟨hsort, hr, hc, -, -, hcells, -⟩, hcol⟩ := hδ
+  refine ⟨hcol, hsort, hr, hc, ?_⟩
+  simpa only [Nat.add_mul, ← hcol] using hcells
+
 /-- Total rows divide `N`. -/
-private theorem Dsum_mem {N : ℕ} {X Y : ℕ × ℕ}
-    (hδ : (X, Y) ∈ Dset N) : Dsum (X, Y) ∈ Nat.divisors N := by
-  rw [mem_Dset] at hδ
-  obtain ⟨hdiag, hcol⟩ := hδ
-  rw [mem_diagrams] at hdiag
-  obtain ⟨r1, c1⟩ := X
-  obtain ⟨r2, c2⟩ := Y
-  simp only at hdiag hcol ⊢
-  obtain ⟨-, h1x, h2x, h1y, h2y, hcells, -, -, -, -⟩ := hdiag
-  simp only [Dsum]
-  rw [Nat.mem_divisors]
-  refine ⟨?_, ?_⟩
-  · rw [← hcol] at hcells
-    exact ⟨c1, by rw [right_distrib]; exact hcells.symm⟩
-  · have h1 : 1 ≤ r1 * c1 := Nat.mul_pos h1x h2x
-    have h2 : 1 ≤ r2 * c2 := Nat.mul_pos h1y h2y
-    omega
+private theorem Dsum_mem {N : ℕ} {δ : (ℕ × ℕ) × (ℕ × ℕ)} (hδ : δ ∈ Dset N) :
+    Dsum δ ∈ Nat.divisors N := by
+  obtain ⟨⟨r, c⟩, ⟨s, t⟩⟩ := δ
+  obtain ⟨-, -, hr, hc, hcells⟩ := Dset_decomp hδ
+  have := Nat.mul_pos (show 0 < r + s by omega) hc
+  exact Nat.mem_divisors.mpr ⟨⟨c, hcells.symm⟩, by omega⟩
 
 /-- Fewer rows lie in the counting range. -/
-private theorem Dmin_mem {N d : ℕ}
-    {X Y : ℕ × ℕ} (hδ : (X, Y) ∈ Dfiber N d) :
-    Dmin (X, Y) ∈ Finset.Icc 1 (d / 2) := by
-  unfold Dfiber at hδ
-  rw [Finset.mem_filter] at hδ
-  obtain ⟨hD, hsum⟩ := hδ
-  rw [mem_Dset] at hD
-  obtain ⟨hdiag, hcol⟩ := hD
-  rw [mem_diagrams] at hdiag
-  obtain ⟨r1, c1⟩ := X
-  obtain ⟨r2, c2⟩ := Y
-  simp only at hdiag hcol hsum ⊢
-  obtain ⟨hsort, h1x, -, -, -, -, -, -, -, -⟩ := hdiag
-  simp only [Dsum, Dmin] at hsum ⊢
-  rw [Finset.mem_Icc]
-  have hle : r1 ≤ r2 := by
-    rw [leProd, Prod.Lex.toLex_le_toLex] at hsort
-    rcases hsort with h | ⟨h, -⟩
-    · exact le_of_lt h
-    · exact le_of_eq h
-  refine ⟨h1x, by omega⟩
+private theorem Dmin_mem {N d : ℕ} {δ : (ℕ × ℕ) × (ℕ × ℕ)} (hδ : δ ∈ Dfiber N d) :
+    Dmin δ ∈ Finset.Icc 1 (d / 2) := by
+  obtain ⟨⟨r, c⟩, ⟨s, t⟩⟩ := δ
+  obtain ⟨hD, hsum⟩ := Finset.mem_filter.mp hδ
+  obtain ⟨-, hsort, hr, -⟩ := Dset_decomp hD
+  have hle : r ≤ s := Prod.Lex.monotone_fst _ _ hsort
+  change r + s = d at hsum
+  exact Finset.mem_Icc.mpr ⟨hr, show r ≤ d / 2 by omega⟩
 
 /-- Rebuilt diagrams land in the fiber. -/
 private theorem DfromPair_mem {N d : ℕ} (hd : d ∈ Nat.divisors N)
     {r : ℕ} (hr : r ∈ Finset.Icc 1 (d / 2)) :
     DfromPair N d r ∈ Dfiber N d := by
-  have hdvd : d ∣ N := (Nat.mem_divisors.mp hd).1
-  have hN0 : N ≠ 0 := (Nat.mem_divisors.mp hd).2
-  have hNpos : 0 < N := Nat.pos_of_ne_zero hN0
-  have hd0 : 0 < d := Nat.pos_of_dvd_of_pos hdvd hNpos
-  have hdm : d ≤ N := Nat.le_of_dvd hNpos hdvd
-  rw [Finset.mem_Icc] at hr
-  obtain ⟨hr1, hr2⟩ := hr
-  have hdiv1 : 1 ≤ N / d := Nat.div_pos hdm hd0
-  have hdivN : N / d < N + 1 := by
-    have hle := Nat.div_le_self N d
-    omega
+  obtain ⟨hdvd, hN⟩ := Nat.mem_divisors.mp hd
+  obtain ⟨-, hdiv1, hmul, hdN, hdivN⟩ :=
+    divisor_rectangle (Nat.pos_of_ne_zero hN) (le_refl N) hdvd
+  obtain ⟨hr1, hr2⟩ := Finset.mem_Icc.mp hr
   have hrN : r < N + 1 := by omega
   have hdmr : d - r < N + 1 := by omega
-  have hmul : d * (N / d) = N := Nat.mul_div_cancel' hdvd
   have hle : r ≤ d - r := by omega
   have hrdr : r + (d - r) = d := by omega
   have hcells : r * (N / d) + (d - r) * (N / d) = N := by
-    have hfactor : r * (N / d) + (d - r) * (N / d)
-        = (r + (d - r)) * (N / d) := by rw [right_distrib]
-    rw [hfactor, hrdr]
-    exact hmul
+    rw [← right_distrib, hrdr, hmul]
   simp only [DfromPair]
   unfold Dfiber
   rw [Finset.mem_filter]
@@ -1021,30 +797,15 @@ private theorem DfromPair_mem {N d : ℕ} (hd : d ∈ Nat.divisors N)
     exact hrdr
 
 /-- Round trip on fibers: rebuild after projecting. -/
-private theorem DfromPair_Dmin {N d : ℕ}
-    {X Y : ℕ × ℕ} (hδ : (X, Y) ∈ Dfiber N d) :
-    DfromPair N d (Dmin (X, Y)) = (X, Y) := by
-  unfold Dfiber at hδ
-  rw [Finset.mem_filter] at hδ
-  obtain ⟨hD, hsum⟩ := hδ
-  rw [mem_Dset] at hD
-  obtain ⟨hdiag, hcol⟩ := hD
-  rw [mem_diagrams] at hdiag
-  obtain ⟨r1, c1⟩ := X
-  obtain ⟨r2, c2⟩ := Y
-  simp only at hdiag hcol hsum ⊢
-  obtain ⟨-, h1x, -, -, -, hcells, -, -, -, -⟩ := hdiag
-  simp only [DfromPair, Dmin, Dsum] at hsum ⊢
-  have hd0 : 0 < d := by omega
-  have hdc : d * c1 = N := by
-    rw [← hcol] at hcells
-    rw [← hsum, right_distrib]
-    exact hcells
-  have hdiv : N / d = c1 := by
-    rw [← hdc]
-    exact Nat.mul_div_cancel_left _ hd0
-  have hdr : d - r1 = r2 := by omega
-  rw [hdiv, hdr, ← hcol]
+private theorem DfromPair_Dmin {N d : ℕ} {δ : (ℕ × ℕ) × (ℕ × ℕ)} (hδ : δ ∈ Dfiber N d) :
+    DfromPair N d (Dmin δ) = δ := by
+  obtain ⟨⟨r, c⟩, ⟨s, t⟩⟩ := δ
+  obtain ⟨hD, hsum⟩ := Finset.mem_filter.mp hδ
+  obtain ⟨hcol, -, hr, -, hcells⟩ := Dset_decomp hD
+  change r + s = d at hsum
+  rw [hsum] at hcells
+  have hdiv : N / d = c := by rw [← hcells, Nat.mul_div_cancel_left _ (by omega)]
+  rw [Dmin, DfromPair, hdiv, show d - r = s by omega, ← hcol]
 
 /-- Round trip on the range: project after rebuilding. -/
 private theorem Dmin_DfromPair {N d r : ℕ} :
@@ -1054,33 +815,18 @@ private theorem Dmin_DfromPair {N d r : ℕ} :
 /-- Each fiber counts `⌊d/2⌋`. -/
 private theorem card_Dfiber_eq {N d : ℕ} (hd : d ∈ Nat.divisors N) :
     (Dfiber N d).card = d / 2 := by
-  have hbij : (Dfiber N d).card = (Finset.Icc 1 (d / 2)).card := by
-    apply Finset.card_bij' (fun δ _ => Dmin δ) (fun r _ => DfromPair N d r)
-    · intro δ hδ
-      exact Dmin_mem hδ
-    · intro r hr
-      exact DfromPair_mem hd hr
-    · intro δ hδ
-      exact DfromPair_Dmin hδ
-    · intro r _
-      exact Dmin_DfromPair
-  rw [hbij, Nat.card_Icc]
-  omega
+  calc
+    _ = (Finset.Icc 1 (d / 2)).card :=
+      Finset.card_bij' (fun δ _ => Dmin δ) (fun r _ => DfromPair N d r)
+        (fun _ h => Dmin_mem h) (fun _ h => DfromPair_mem hd h)
+        (fun _ h => DfromPair_Dmin h) (fun _ _ => Dmin_DfromPair)
+    _ = d / 2 := by rw [Nat.card_Icc]; omega
 
 /-- `|D| = ∑_{d|N} ⌊d/2⌋`. -/
 private theorem card_Dset_eq (N : ℕ) :
     (Dset N).card = ∑ d ∈ Nat.divisors N, d / 2 := by
-  have hmaps : (↑(Dset N) : Set _).MapsTo Dsum ↑(Nat.divisors N) := by
-    intro t ht
-    rw [Finset.mem_coe] at ht ⊢
-    exact Dsum_mem ht
-  have hfib : ∀ d ∈ Nat.divisors N,
-      ((Dset N).filter (fun t => Dsum t = d)).card = d / 2 := by
-    intro d hd
-    have h := card_Dfiber_eq hd
-    exact h
-  rw [Finset.card_eq_sum_card_fiberwise hmaps]
-  exact Finset.sum_congr rfl hfib
+  rw [Finset.card_eq_sum_card_fiberwise (f := Dsum) (t := Nat.divisors N) (fun _ h => Dsum_mem h)]
+  exact Finset.sum_congr rfl fun _ hd => card_Dfiber_eq hd
 
 /-- Select a coordinate of the first side by flag. -/
 private def Esel : (((ℕ × ℕ) × (ℕ × ℕ)) × Bool) → ℕ
@@ -1092,173 +838,92 @@ private def EfromDiv (N : ℕ) : ℕ → (((ℕ × ℕ) × (ℕ × ℕ)) × Bool
   | d => (sort2 (d, N / 2 / d) (N / 2 / d, d),
       decide (leProd (d, N / 2 / d) (N / 2 / d, d)))
 
-/-- Selected coordinates divide `N/2`. -/
-private theorem Esel_mem {N : ℕ} (heven : Even N)
-    (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N)
-    {X Y : ℕ × ℕ} {b : Bool}
-    (hδ : ((X, Y), b) ∈ (Eset N) ×ˢ Finset.univ) :
-    Esel ((X, Y), b) ∈ Nat.divisors (N / 2) := by
-  have hN0 : N ≠ 0 := by
-    intro h
-    apply h2sq
-    exact ⟨0, 0, by simp [h]⟩
-  obtain ⟨r, hr⟩ := heven
-  have hm0 : 0 < N / 2 := by omega
-  rw [Finset.mem_product] at hδ
-  obtain ⟨hE, -⟩ := hδ
-  rw [mem_Eset] at hE
-  obtain ⟨hdiag, hT⟩ := hE
-  rw [mem_diagrams] at hdiag
-  obtain ⟨r1, c1⟩ := X
-  obtain ⟨r2, c2⟩ := Y
-  simp only at hdiag hT ⊢
-  obtain ⟨-, h1x, h2x, h1y, h2y, hcells, -, -, -, -⟩ := hdiag
-  have e1 : r1 = c2 := congrArg Prod.fst hT
-  have e2 : c1 = r2 := congrArg Prod.snd hT
-  have h1 : r2 * c2 = r1 * c1 := by rw [e1, e2]; exact mul_comm _ _
-  have hcsq : r1 * c1 + (r1 * c1) = N := by omega
-  have hm : N / 2 = r1 * c1 := by omega
-  have hne : N / 2 ≠ 0 := ne_of_gt hm0
-  cases b
-  · simp only [Esel]
-    rw [Nat.mem_divisors]
-    exact ⟨⟨r1, by rw [mul_comm c1 r1]; exact hm⟩, hne⟩
-  · simp only [Esel]
-    rw [Nat.mem_divisors]
-    exact ⟨⟨c1, hm⟩, hne⟩
+/-- A diagram in `E` pairs a positive rectangle of area `N / 2` with its transpose,
+in lexicographic order. -/
+private theorem Eset_decomp {N r c : ℕ} {Y : ℕ × ℕ} (hE : ((r, c), Y) ∈ Eset N) :
+    Y = (c, r) ∧ leProd (r, c) (c, r) ∧ 1 ≤ r ∧ 1 ≤ c ∧ N / 2 = r * c := by
+  obtain ⟨hdiag, hT⟩ := mem_Eset.mp hE
+  obtain rfl : Y = (c, r) := (Prod.swap_eq_iff_eq_swap.mpr hT).symm
+  obtain ⟨hsort, hr, hc, -, -, hcells, -⟩ := mem_diagrams.mp hdiag
+  change r * c + c * r = N at hcells
+  rw [Nat.mul_comm c r] at hcells
+  exact ⟨rfl, hsort, hr, hc, by omega⟩
 
-/-- Rebuilt pairs land in the product. -/
-private theorem EfromDiv_mem {N : ℕ} (heven : Even N)
-    (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N)
-    {d : ℕ} (hd : d ∈ Nat.divisors (N / 2)) :
+/-- Selected coordinates divide `N/2`. -/
+private theorem Esel_mem {N : ℕ} {e : ((ℕ × ℕ) × (ℕ × ℕ)) × Bool}
+    (he : e ∈ (Eset N) ×ˢ Finset.univ) : Esel e ∈ Nat.divisors (N / 2) := by
+  obtain ⟨⟨⟨r, c⟩, Y⟩, b⟩ := e
+  obtain ⟨-, -, hr, hc, hm⟩ := Eset_decomp (Finset.mem_product.mp he).1
+  rw [Nat.mem_divisors, hm]
+  refine ⟨?_, (Nat.mul_pos hr hc).ne'⟩
+  cases b
+  · exact ⟨r, mul_comm r c⟩
+  · exact ⟨c, rfl⟩
+
+/-- For even `N`, rebuilding from any divisor of `N / 2` yields a flagged transpose pair. -/
+private theorem EfromDiv_mem {N : ℕ} (heven : Even N) {d : ℕ} (hd : d ∈ Nat.divisors (N / 2)) :
     EfromDiv N d ∈ (Eset N) ×ˢ Finset.univ := by
-  have hN0 : N ≠ 0 := by
-    intro h
-    apply h2sq
-    exact ⟨0, 0, by simp [h]⟩
-  obtain ⟨r, hr⟩ := heven
-  have hm0 : 0 < N / 2 := by omega
-  have h2m : 2 * (N / 2) = N := by omega
-  have hdvd : d ∣ N / 2 := (Nat.mem_divisors.mp hd).1
-  have hd0 : 0 < d := Nat.pos_of_dvd_of_pos hdvd hm0
-  have hd1 : 1 ≤ d := hd0
-  have hdm : d ≤ N / 2 := Nat.le_of_dvd hm0 hdvd
-  have hdiv1 : 1 ≤ (N / 2) / d := Nat.div_pos hdm hd0
-  have hdivN : (N / 2) / d < N + 1 := by
-    have hle := Nat.div_le_self (N / 2) d
+  obtain ⟨hdvd, hm⟩ := Nat.mem_divisors.mp hd
+  obtain ⟨hd1, hq1, hmul, hdN, hqN⟩ :=
+    divisor_rectangle (Nat.pos_of_ne_zero hm) (Nat.div_le_self N 2) hdvd
+  have hcells : d * (N / 2 / d) + N / 2 / d * d = N := by
+    obtain ⟨m, hm⟩ := heven
+    rw [mul_comm (N / 2 / d) d, hmul]
     omega
-  have hdN : d < N + 1 := by omega
-  have hmul : d * ((N / 2) / d) = N / 2 := Nat.mul_div_cancel' hdvd
-  have hcells : d * ((N / 2) / d) + (N / 2) / d * d = N := by
-    have hcomm : (N / 2) / d * d = d * ((N / 2) / d) := mul_comm _ _
-    omega
+  refine Finset.mem_product.mpr ⟨?_, Finset.mem_univ _⟩
   simp only [EfromDiv]
-  rw [Finset.mem_product]
-  refine ⟨?_, Finset.mem_univ _⟩
-  by_cases hs : leProd (d, (N / 2) / d) ((N / 2) / d, d)
+  by_cases hs : leProd (d, N / 2 / d) (N / 2 / d, d)
   · rw [sort2_eq_of_leProd hs]
-    rw [mem_Eset, mem_diagrams]
-    simp only
-    refine ⟨⟨hs, hd1, hdiv1, hdiv1, hd1, hcells, hdN, hdivN, hdivN,
-      hdN⟩, ?_⟩
-    rfl
+    exact mem_Eset.mpr ⟨mem_diagrams.mpr ⟨hs, hd1, hq1, hq1, hd1, hcells,
+      hdN, hqN, hqN, hdN⟩, rfl⟩
   · rw [sort2_eq_swap_of_not_leProd hs]
-    rw [mem_Eset, mem_diagrams]
-    simp only
-    have hcomm : ((N / 2) / d) * d = d * ((N / 2) / d) := mul_comm _ _
-    exact ⟨⟨le_of_not_ge hs, hdiv1, hd1, hd1, hdiv1, by omega, hdivN, hdN, hdN, hdivN⟩, rfl⟩
+    exact mem_Eset.mpr ⟨mem_diagrams.mpr ⟨le_of_not_ge hs, hq1, hd1, hd1, hq1,
+      (add_comm _ _).trans hcells, hqN, hdN, hdN, hqN⟩, rfl⟩
 
 /-- The flag records the sort order, so rebuilding is injective. -/
 private theorem EfromDiv_injective (N : ℕ) :
     Function.Injective (EfromDiv N) := by
-  intro d₁ d₂ h
-  simp only [EfromDiv] at h
-  simp only [Prod.mk.injEq] at h
-  obtain ⟨hpair, hflag⟩ := h
-  have hiff : leProd (d₁, N / 2 / d₁) (N / 2 / d₁, d₁) ↔
-      leProd (d₂, N / 2 / d₂) (N / 2 / d₂, d₂) :=
-    decide_eq_decide.mp hflag
-  by_cases h1 : leProd (d₁, N / 2 / d₁) (N / 2 / d₁, d₁)
-  · have h2 := hiff.mp h1
-    rw [sort2_eq_of_leProd h1, sort2_eq_of_leProd h2] at hpair
-    simp only [Prod.mk.injEq] at hpair
-    exact hpair.1.1
-  · have h2 := hiff.not.mp h1
-    rw [sort2_eq_swap_of_not_leProd h1,
-      sort2_eq_swap_of_not_leProd h2] at hpair
-    simp only [Prod.mk.injEq] at hpair
-    exact hpair.1.2
+  have hsel : Function.LeftInverse Esel (EfromDiv N) := by
+    intro d
+    by_cases hs : leProd (d, N / 2 / d) (N / 2 / d, d)
+    · simp [EfromDiv, sort2_eq_of_leProd hs, hs, Esel]
+    · simp [EfromDiv, sort2_eq_swap_of_not_leProd hs, hs, Esel]
+  exact hsel.injective
 
-/-- Every transpose pair with a flag is rebuilt from its selected divisor. -/
+/-- For even `N` not a sum of two squares, the flagged transpose pairs are precisely
+those rebuilt from divisors of `N / 2`. -/
 private theorem E_image_eq {N : ℕ} (heven : Even N)
     (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N) :
     (Eset N) ×ˢ (Finset.univ : Finset Bool) =
       (Nat.divisors (N / 2)).image (EfromDiv N) := by
-  have hsq : ¬ IsSquare (N / 2) := by
-    rintro ⟨r, hr⟩
-    obtain ⟨m, hm⟩ := heven
-    have hN2 : N / 2 = m := by omega
-    rw [hN2] at hr
-    exact h2sq ⟨r, r, by rw [pow_two]; omega⟩
   ext e
+  rw [Finset.mem_image]
   constructor
   · intro he
-    rw [Finset.mem_product] at he
-    obtain ⟨⟨X, Y⟩, b⟩ := e
-    obtain ⟨hE, -⟩ := he
-    refine Finset.mem_image.mpr
-      ⟨Esel (((X, Y), b)), Esel_mem heven h2sq ?_, ?_⟩
-    · rw [Finset.mem_product]; exact ⟨hE, Finset.mem_univ _⟩
-    · rw [mem_Eset] at hE
-      obtain ⟨hdiag, hT⟩ := hE
-      rw [mem_diagrams] at hdiag
-      obtain ⟨r1, c1⟩ := X
-      obtain ⟨r2, c2⟩ := Y
-      simp only at hdiag hT ⊢
-      obtain ⟨hsort, h1x, h2x, h1y, h2y, hcells, -, -, -, -⟩ := hdiag
-      have e1 : r1 = c2 := congrArg Prod.fst hT
-      have e2 : c1 = r2 := congrArg Prod.snd hT
-      subst e1; subst e2
-      obtain ⟨r, hr⟩ := heven
-      have h1 : c1 * r1 = r1 * c1 := mul_comm _ _
-      have hcsq : r1 * c1 + (r1 * c1) = N := by omega
-      have hm : N / 2 = r1 * c1 := by omega
-      cases b
-      · -- `b = false`: select `c1`, rebuild swaps.
-        have hdiv2 : N / 2 / c1 = r1 := by
-          rw [hm]; exact Nat.mul_div_cancel _ h2x
-        have hnsort : ¬ leProd (c1, r1) (r1, c1) := by
-          intro hcon
-          have a := Prod.Lex.monotone_fst _ _ hsort
-          have c := Prod.Lex.monotone_fst _ _ hcon
-          have heq : r1 = c1 := le_antisymm a c
-          exact hsq ⟨c1, by rw [heq] at hm; exact hm⟩
-        simp only [Esel]
-        simp only [EfromDiv, hdiv2, sort2_eq_swap_of_not_leProd hnsort]
-        simp [hnsort]
-      · -- `b = true`: select `r1`, rebuild keeps order.
-        have hdiv : N / 2 / r1 = c1 := by
-          rw [hm, mul_comm r1 c1]; exact Nat.mul_div_cancel _ h1x
-        simp only [Esel]
-        simp only [EfromDiv, hdiv, sort2_eq_of_leProd hsort]
-        simp [hsort]
-  · intro ha
-    rw [Finset.mem_image] at ha
-    obtain ⟨d, hd, rfl⟩ := ha
-    exact EfromDiv_mem heven h2sq hd
+    refine ⟨Esel e, Esel_mem he, ?_⟩
+    obtain ⟨⟨⟨r, c⟩, Y⟩, b⟩ := e
+    have hE := (Finset.mem_product.mp he).1
+    obtain ⟨rfl, hs, hr, hc, hm⟩ := Eset_decomp hE
+    cases b
+    · have hn : ¬ leProd (c, r) (r, c) := by
+        intro h
+        have heq : (r, c) = (c, r) := congrArg ofLex (le_antisymm hs h)
+        exact transpose_not_square (mem_Eset.mp hE).1 h2sq ⟨rfl, Or.inl (congrArg Prod.fst heq)⟩
+      have hdiv : N / 2 / c = r := by rw [hm, Nat.mul_div_cancel _ hc]
+      simp [Esel, EfromDiv, hdiv, sort2_eq_swap_of_not_leProd hn, hn]
+    · have hdiv : N / 2 / r = c := by rw [hm, Nat.mul_div_cancel_left _ hr]
+      simp [Esel, EfromDiv, hdiv, sort2_eq_of_leProd hs, hs]
+  · rintro ⟨d, hd, rfl⟩
+    exact EfromDiv_mem heven hd
 
-/-- `2|E| = σ₀(N/2)` when `N` is not a sum of two squares. -/
+/-- For even `N` not a sum of two squares, `2|E| = σ₀(N/2)`. -/
 private theorem card_Eset_eq {N : ℕ} (heven : Even N)
     (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N) :
     2 * (Eset N).card = (Nat.divisors (N / 2)).card := by
-  have himg := E_image_eq heven h2sq
-  have hcard : ((Eset N) ×ˢ (Finset.univ : Finset Bool)).card =
-      (Nat.divisors (N / 2)).card := by
-    rw [himg]
-    exact Finset.card_image_of_injective _ (EfromDiv_injective N)
-  rw [Finset.card_product, Finset.card_univ, Fintype.card_bool] at hcard
-  rw [mul_comm] at hcard
-  exact hcard
+  calc
+    _ = ((Eset N) ×ˢ (Finset.univ : Finset Bool)).card := by
+      rw [Finset.card_product, Finset.card_univ, Fintype.card_bool, mul_comm]
+    _ = _ := by rw [E_image_eq heven h2sq, Finset.card_image_of_injective _ (EfromDiv_injective N)]
 
 /-! ## Divisor sums and the partition bridge -/
 
