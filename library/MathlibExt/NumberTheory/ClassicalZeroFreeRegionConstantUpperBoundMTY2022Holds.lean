@@ -943,10 +943,16 @@ private theorem isAdmissibleConstant_5558691 : IsAdmissibleConstant 5.558691 := 
 end MTY2022Region
 
 /--
-The statement that `classicalZeroFreeRegionConstant ≤ 5.558691` (`upperBound_MTY2022`).
+The statement that `classicalZeroFreeRegionConstant ≤ 5.558691` (`upperBound_MTY2022`). The constant
+$C_8$ on the left is the infimum of the real numbers $R > 0$ such that $\zeta(\sigma + it) \ne 0$
+whenever $|t| \ge 2$ and $\sigma > 1 - 1/(R \log |t|)$.
 
-Mossinghoff, Trudgian and Yang (2024; arXiv:2212.06867, abstract) show "that the zeta-function has
-no zeros in the region σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2".
+Record 8a of Optimization Constants in Mathematics (teorth/optimizationproblems at commit 2c1968cd,
+26 September 2026) lists the bound $C_8 \le 5.558691$, with reference [MTY2022] (arXiv:2212.06867),
+since published in *Res. Number Theory* 10 (2024), paper 11.
+
+Mossinghoff, Trudgian and Yang (2024; arXiv:2212.06867, abstract) prove that the zeta function has
+no zero $\sigma + it$ with $|t| \ge 2$ and $\sigma \ge 1 - 1/(5.558691 \log |t|)$.
 
 Source: M. J. Mossinghoff, T. S. Trudgian and A. Yang, Explicit zero-free regions for the Riemann
 zeta-function, Res. Number Theory 10 (2024), no. 1, paper no. 11,
