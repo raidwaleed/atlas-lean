@@ -71,28 +71,34 @@ private lemma smooth_chart {p : ℕ} (α : Forms n M p) (a : M) :
 private def Supported {p : ℕ} (α : Forms n M p) (K : Set M) : Prop :=
   ∀ x ∉ K, α.val ⟨x, trivial⟩ = 0
 
+/-- If `α` vanishes off `K` and `z` is not a point of the chart target at `a` lying over `K`, then
+the chart form of `α` at `a` vanishes at `z`. -/
 private lemma chart_off {p : ℕ} {α : Forms n M p} {K : Set M} (h : Supported α K)
-    (a : M) {z : E} (hz : z ∉ (χ a) '' K) : ω α.val a z = 0 := by
+    {a : M} {z : E} (hz : z ∈ (χ a).target → (χ a).symm z ∉ K) : ω α.val a z = 0 := by
   by_cases ht : z ∈ (χ a).target
-  · rw [in_chart _ ht, h _ (fun hk ↦ hz ⟨_, hk, (χ a).right_inv ht⟩)]
+  · rw [in_chart _ ht, h _ (hz ht)]
     rfl
   · exact out_chart α ht
 
+/-- If `α` is smooth and vanishes off a compact set `K` contained in the source of the chart at `a`,
+then its chart form at `a` is smooth on the whole model space and has compact support, contained in
+the chart target. -/
 private lemma chart_compact {p : ℕ} {α : Forms n M p} {K : Set M} (h : Supported α K)
-    (hc : IsCompact K) {a : M} (ha : K ⊆ (χ a).source) :
-    ContDiff ℝ ∞ (ω α.val a) ∧ HasCompactSupport (ω α.val a) := by
+    (hc : IsCompact K) {a : M} (ha : K ⊆ (χ a).source) : ContDiff ℝ ∞ (ω α.val a) ∧
+      HasCompactSupport (ω α.val a) ∧ tsupport (ω α.val a) ⊆ (χ a).target := by
   have hK := hc.image_of_continuousOn ((χ a).continuousOn.mono ha)
-  constructor
-  · rw [contDiff_iff_contDiffAt]
-    intro z
-    by_cases hz : z ∈ (χ a).target
-    · exact ((smooth_chart α a) z hz).contDiffAt ((χ a).open_target.mem_nhds hz)
-    · have hn : z ∉ (χ a) '' K := fun ⟨x, hx, he⟩ ↦ hz (he ▸ (χ a).map_source (ha hx))
-      apply (contDiffAt_const (c := 0)).congr_of_eventuallyEq
-      filter_upwards [hK.isClosed.isOpen_compl.mem_nhds hn] with y hy using chart_off h a hy
-  · apply hK.of_isClosed_subset isClosed_closure
-    apply closure_minimal _ hK.isClosed
-    exact fun z hz ↦ by_contra fun hn ↦ hz (chart_off h a hn)
+  have hs : tsupport (ω α.val a) ⊆ (χ a) '' K := closure_minimal (fun z hz ↦ by_contra fun hn ↦
+    hz (chart_off h fun ht hk ↦ hn ⟨_, hk, (χ a).right_inv ht⟩)) hK.isClosed
+  have ht := hs.trans ((image_mono ha).trans (χ a).image_source_eq_target.subset)
+  exact ⟨(contMDiff_of_tsupport fun z hz ↦ ((smooth_chart α a).contDiffAt
+    ((χ a).open_target.mem_nhds (ht hz))).contMDiffAt).contDiff,
+    hK.of_isClosed_subset isClosed_closure hs, ht⟩
+
+/-- The exterior derivative at `z` of a form `u` that vanishes on a neighbourhood of `z` is zero. -/
+private lemma extDeriv_zero {p : ℕ} {u : E → E [⋀^Fin p]→L[ℝ] ℝ} {z : E} (h : u =ᶠ[𝓝 z] 0) :
+    extDeriv u z = 0 := by
+  rw [h.extDeriv_eq]
+  simp [extDeriv, ← ContinuousAlternatingMap.alternatizeUncurryFinCLM_apply]
 
 private lemma cast_supported {p q : ℕ} (h : p = q) {α : Forms n M p} {K : Set M}
     (hk : Supported α K) : Supported (castForm n M h α) K := by subst q; exact hk
@@ -134,18 +140,14 @@ private def coeff (α : Forms n M (n * 2)) (a : M) (z : E) := ω α.val a z (sta
 private lemma coeff_integrable (C : RealCoordinateMap n) {α : Forms n M (n * 2)} {K : Set M}
     (h : Supported α K) (hc : IsCompact K) {a : M} (ha : K ⊆ (χ a).source) :
     Integrable (coeff α a) (coordMeasure C) := by
-  obtain ⟨hs, hk⟩ := chart_compact h hc ha
+  obtain ⟨hs, hk, -⟩ := chart_compact h hc ha
   let L := ContinuousAlternatingMap.apply ℝ E ℝ (standardRealFrame n)
   exact (L.continuous.comp hs.continuous).integrable_of_hasCompactSupport (hk.comp_left L.map_zero)
 
 private lemma coeff_off_overlap {α : Forms n M (n * 2)} {a b : M}
     (hb : Supported α (χ b).source) {z : E} (hz : z ∉ τ(a,b).source) : coeff α a z = 0 := by
-  unfold coeff
-  by_cases ht : z ∈ (χ a).target
-  · rw [in_chart _ ht, hb ((χ a).symm z) (fun h ↦ hz ⟨ht, h⟩)]
-    rfl
-  · rw [out_chart _ ht]
-    rfl
+  rw [coeff, chart_off hb fun ht hs ↦ hz ⟨ht, hs⟩]
+  rfl
 
 private lemma frame_change (C : RealCoordinateMap n) (t : E [⋀^Fin (n * 2)]→L[ℝ] ℝ)
     (L : E →L[ℝ] E) :
@@ -162,12 +164,8 @@ private lemma frame_change (C : RealCoordinateMap n) (t : E [⋀^Fin (n * 2)]→
 
 private lemma smooth_change (k : Type) [NontriviallyNormedField k] [NormedSpace k E]
     [IsManifold 𝓘(k, E) ∞ M] {a b : M} {z : E} (hz : z ∈ τ(a,b).source) :
-    ContDiffAt k ∞ τ(a,b) z := by
-  have ha := (contMDiffOn_chart_symm (I := 𝓘(k, E)) (n := ∞) (x := a)).contMDiffAt
-    ((χ a).open_target.mem_nhds hz.1)
-  have hb := (contMDiffOn_chart (I := 𝓘(k, E)) (n := ∞) (x := b)).contMDiffAt
-    ((χ b).open_source.mem_nhds hz.2)
-  exact (hb.comp z ha).contDiffAt
+    ContDiffAt k ∞ τ(a,b) z :=
+  (contDiffWithinAt_ext_coord_change (I := 𝓘(k, E)) b a (by simpa using hz)).contDiffAt (by simp)
 
 private lemma det_nonneg [IsManifold 𝓘(ℂ, Coordinates n) ∞ M] {a b : M} {z : E}
     (hz : z ∈ τ(a,b).source) :
@@ -178,63 +176,53 @@ private lemma det_nonneg [IsManifold 𝓘(ℂ, Coordinates n) ∞ M] {a b : M} {
   rw [LinearMap.det_restrictScalars, Algebra.norm_complex_apply]
   exact Complex.normSq_nonneg _
 
-variable [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
+/-- Multiplying a form, smooth or not, by a function `w` on the manifold multiplies its chart form
+at `a` by `w` read in that chart. -/
+private lemma chart_smul {p : ℕ} (w : M → ℝ) (α : RoughForm ℝ E M ⊤ p) (a : M) (z : E) :
+    ω (fun x ↦ w x.val • α x) a z = w ((χ a).symm z) • ω α a z := by
+  by_cases h : z ∈ chartDomain ℝ E M ⊤ a
+  · simp only [chartForm, dite_eq_left h]
+    rfl
+  · simp [chartForm, h]
 
-private lemma smooth_scalar {w : M → ℝ} (hw : ContMDiff 𝕀 𝓘(ℝ, ℝ) ∞ w) (a : M) :
-    ContDiffOn ℝ ∞ (fun z ↦ w ((χ a).symm z)) (χ a).target :=
-  (hw.comp_contMDiffOn (contMDiffOn_chart_symm (I := 𝕀))).contDiffOn
+/-- The support of each weight of the partition of unity `A` lies in the source of the chart at its
+centre. -/
+private lemma weight_support (A : IntegrationAtlas n M) (i : Fin A.count) :
+    tsupport (A.weight i) ⊆ (χ (A.centre i)).source := by
+  simpa only [tsupport, extChartAt_source] using A.support i
+
+variable [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
 
 private def cut {p : ℕ} (A : IntegrationAtlas n M) (i : Fin A.count) (α : Forms n M p) :
     Forms n M p :=
   ⟨fun x ↦ A.weight i x.val • α.val x, fun a ↦ by
     rw [domain_eq]
-    apply ((smooth_scalar (A.smooth i) a).smul (smooth_chart α a)).congr
-    intro z hz
-    have h : z ∈ chartDomain ℝ E M ⊤ a := (domain_eq (n := n) a).symm ▸ hz
-    change ω _ a z = A.weight i ((χ a).symm z) • ω α.val a z
-    ext v
-    simp only [chartForm, dite_eq_left h]
-    rfl⟩
-
-private lemma chart_cut {p : ℕ} (A : IntegrationAtlas n M) (i : Fin A.count)
-    (α : Forms n M p) (a : M) (z : E) :
-    ω (cut A i α).val a z = A.weight i ((χ a).symm z) • ω α.val a z := by
-  by_cases hz : z ∈ (χ a).target
-  · rw [in_chart _ hz, in_chart _ hz]
-    rfl
-  · rw [out_chart _ hz, out_chart _ hz, smul_zero]
+    exact (((A.smooth i).comp_contMDiffOn (contMDiffOn_chart_symm (I := 𝕀))).contDiffOn.smul
+      (smooth_chart α a)).congr fun z _ ↦ chart_smul _ _ a z⟩
 
 private lemma sum_cut {p : ℕ} (A : IntegrationAtlas n M) (α : Forms n M p) :
     ∑ i, cut A i α = α := by
-  apply Subtype.ext
+  ext1
   funext x
-  change (∑ i, cut A i α : smoothForms ℝ E M ⊤ p).val x = _
-  rw [Submodule.coe_sum, Finset.sum_apply]
-  change ∑ i, A.weight i x.val • α.val x = _
-  rw [← Finset.sum_smul, A.sum_one, one_smul]
+  simp [cut, ← Finset.sum_smul, A.sum_one]
 
 private lemma cut_supported {p : ℕ} (A : IntegrationAtlas n M) (i : Fin A.count)
-    (α : Forms n M p) : Supported (cut A i α) (tsupport (A.weight i)) := by
-  intro x hx
-  change A.weight i x • α.val _ = 0
-  rw [image_eq_zero_of_notMem_tsupport hx, zero_smul]
+    (α : Forms n M p) : Supported (cut A i α) (tsupport (A.weight i)) := fun x hx ↦ by
+  simp [cut, image_eq_zero_of_notMem_tsupport hx]
 
 private lemma cut_supported_of {p : ℕ} (A : IntegrationAtlas n M) (i : Fin A.count)
-    {α : Forms n M p} {K : Set M} (h : Supported α K) : Supported (cut A i α) K := by
-  intro x hx
-  change A.weight i x • α.val _ = 0
-  rw [h x hx, smul_zero]
+    {α : Forms n M p} {K : Set M} (h : Supported α K) : Supported (cut A i α) K := fun x hx ↦ by
+  simp [cut, h x hx]
 
 private lemma density_eq (C : RealCoordinateMap n) (A : IntegrationAtlas n M)
     (α : Forms n M (n * 2)) (i : Fin A.count) (z : RealCoordinates n) :
     chartDensity n M C A α i z = coeff (cut A i α) (A.centre i) (C.map z) := by
-  rw [coeff, chart_cut]
+  rw [coeff, cut, chart_smul]
   rfl
 
 private lemma density_integrable (C : RealCoordinateMap n) (A : IntegrationAtlas n M)
     (α : Forms n M (n * 2)) (i : Fin A.count) : Integrable (chartDensity n M C A α i) := by
-  have h := coeff_integrable C (cut_supported A i α) (A.compact i) (a := A.centre i)
-    (by simpa only [tsupport, extChartAt_source] using A.support i)
+  have h := coeff_integrable C (cut_supported A i α) (A.compact i) (weight_support A i)
   rw [funext (density_eq C A α i)]
   exact C.map.toHomeomorph.measurableEmbedding.integrable_map_iff.mp h
 
@@ -242,57 +230,39 @@ private def chartIntegralMap (C : RealCoordinateMap n) (A : IntegrationAtlas n M
     Forms n M (n * 2) →ₗ[ℝ] ℝ where
   toFun := integral n M C A
   map_add' α β := by
-    unfold CoordinateFormIntegrals.integral
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro i _
-    convert integral_add (density_integrable C A α i) (density_integrable C A β i) using 1
-    congr 1
-    funext z
+    simp only [CoordinateFormIntegrals.integral, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [← integral_add (density_integrable C A α i) (density_integrable C A β i)]
     simp [chartDensity, chartForm_add, mul_add]
   map_smul' c α := by
-    change ∑ i, _ = c * ∑ i, _
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [← integral_const_mul]
-    congr 1
-    funext z
-    simp [chartDensity, chartForm_smul, mul_left_comm]
-
-private lemma deriv_change {a b : M} {z : E} (hz : z ∈ τ(a,b).source) :
-    fderiv ℝ τ(a,b) z = mfderiv 𝕀 𝕀 (χ b) ((χ a).symm z) ∘L mfderiv 𝕀 𝕀 (χ a).symm z := by
-  have ha := (contMDiffOn_chart_symm (I := 𝕀) (n := ∞) (x := a)).contMDiffAt
-    ((χ a).open_target.mem_nhds hz.1)
-  have hb := (contMDiffOn_chart (I := 𝕀) (n := ∞) (x := b)).contMDiffAt
-    ((χ b).open_source.mem_nhds hz.2)
-  let f : E → E := (χ b) ∘ (χ a).symm
-  calc
-    _ = mfderiv 𝕀 𝕀 f z := by rw [mfderiv_eq_fderiv]; rfl
-    _ = _ := mfderiv_comp z (hb.mdifferentiableAt (by simp)) (ha.mdifferentiableAt (by simp))
-
-private lemma inverse_chart_deriv {b : M} {x : M} (hx : x ∈ (χ b).source) :
-    mfderiv 𝕀 𝕀 (χ b).symm (χ b x) ∘L mfderiv 𝕀 𝕀 (χ b) x = ContinuousLinearMap.id ℝ E := by
-  have h := mfderivWithin_extChartAt_symm_comp_mfderiv_extChartAt' (I := 𝕀) (x := b)
-    (y := x) (by simpa only [extChartAt_source] using hx)
-  rw [ModelWithCorners.range_eq_univ, mfderivWithin_univ] at h
-  exact h
+    simp [CoordinateFormIntegrals.integral, Finset.mul_sum, ← integral_const_mul, chartDensity,
+      chartForm_smul, mul_left_comm]
 
 private lemma chart_change {p : ℕ} (α : Forms n M p) {a b : M} {z : E}
     (hz : z ∈ τ(a,b).source) : ω α.val a z = (ω α.val b (τ(a,b) z)).compContinuousLinearMap
       (fderiv ℝ τ(a,b) z) := by
-  let x := (χ a).symm z
-  have ha : z ∈ (χ a).target := hz.1
-  have hb : x ∈ (χ b).source := hz.2
-  change ω α.val a z = (ω α.val b (χ b x)).compContinuousLinearMap (fderiv ℝ τ(a,b) z)
-  rw [in_chart α ha, in_chart α ((χ b).map_source hb), deriv_change hz]
+  have hb : τ(a,b) z ∈ (χ b).target := (χ b).map_source hz.2
+  have h : (χ a).symm =ᶠ[𝓝 z] (χ b).symm ∘ τ(a,b) := by
+    filter_upwards [τ(a,b).open_source.mem_nhds hz] with y hy using ((χ b).left_inv hy.2).symm
+  have hd := h.mfderiv_eq (I := 𝕀) (I' := 𝕀) |>.trans <| mfderiv_comp z
+    (mdifferentiableAt_atlas_symm (chart_mem_atlas E b) hb)
+    ((smooth_change ℝ hz).differentiableAt (by simp)).mdifferentiableAt
+  rw [mfderiv_eq_fderiv] at hd
+  rw [in_chart α hz.1, in_chart α hb, hd]
   ext v
-  simp only [ContinuousAlternatingMap.compContinuousLinearMap_apply]
-  change α.val ⟨x, trivial⟩ _ = α.val ⟨(χ b).symm (χ b x), trivial⟩ _
-  rw [(χ b).left_inv hb]
-  congr 1
-  funext j
-  exact (DFunLike.congr_fun (inverse_chart_deriv hb) (mfderiv 𝕀 𝕀 (χ a).symm z (v j))).symm
+  change α.val ⟨(χ a).symm z, trivial⟩ _ = α.val ⟨(χ b).symm (χ b ((χ a).symm z)), trivial⟩ _
+  rw [(χ b).left_inv (x := (χ a).symm z) hz.2]
+  rfl
+
+/-- On a manifold modelled on `Coordinates n` that is smooth over `ℝ`, in the chart at `x`, the
+chart form of a form `α` at the image of `x` is the value of `α` at `x`. -/
+private lemma own_chart {p : ℕ} (α : Forms n M p) (x : M) :
+    ω α.val x (χ x x) = α.val ⟨x, trivial⟩ := by
+  have hi := mfderivWithin_range_extChartAt_symm (I := 𝕀) (x := x)
+  rw [ModelWithCorners.range_eq_univ, mfderivWithin_univ] at hi
+  change mfderiv 𝕀 𝕀 (χ x).symm (χ x x) = ContinuousLinearMap.id ℝ E at hi
+  rw [in_chart _ (mem_chart_target E x), hi, (χ x).left_inv (mem_chart_source E x)]
+  rfl
 
 section
 
@@ -300,19 +270,11 @@ variable [ExteriorTheory ℝ (Coordinates n) M]
 
 private lemma deriv_in_own_chart {p : ℕ} (α : Forms n M p) (x : M) :
     ω (d ℝ E M p α).val x (χ x x) = extDeriv (ω α.val x) (χ x x) := by
-  have hx := mem_chart_source E x
-  rw [in_chart _ ((χ x).map_source hx)]
-  change ((exteriorDerivative ℝ E M α.val ⟨(χ x).symm (χ x x), trivial⟩).compContinuousLinearMap
-    (mfderiv 𝕀 𝕀 (χ x).symm (χ x x))) = _
-  rw [(χ x).left_inv hx]
-  have hi := mfderivWithin_range_extChartAt_symm (I := 𝕀) (x := x)
-  rw [ModelWithCorners.range_eq_univ, mfderivWithin_univ] at hi
-  change mfderiv 𝕀 𝕀 (χ x).symm (χ x x) = ContinuousLinearMap.id ℝ E at hi
-  rw [hi]
+  rw [own_chart]
+  change exteriorDerivative ℝ E M α.val ⟨x, trivial⟩ = _
   simp only [exteriorDerivative, mfderiv_extChartAt_self, domain_eq]
   exact congrArg ContinuousAlternatingMap.alternatizeUncurryFin
-    (fderivWithin_of_mem_nhds (𝕜 := ℝ) (f := ω α.val x)
-      ((χ x).open_target.mem_nhds ((χ x).map_source hx)))
+    (fderivWithin_of_mem_nhds (𝕜 := ℝ) (f := ω α.val x) (chart_target_mem_nhds E x))
 
 -- The transition to the chart at the point identifies the two exterior derivatives.
 private lemma chart_d {p : ℕ} (α : Forms n M p) {a : M} {z : E} (ha : z ∈ (χ a).target) :
@@ -325,32 +287,19 @@ private lemma chart_d {p : ℕ} (α : Forms n M p) {a : M} {z : E} (ha : z ∈ (
   rw [he.extDeriv_eq, extDeriv_pullback (r := ∞)]
   · exact (chart_change (d ℝ E M p α) h).trans
       (congrArg (·.compContinuousLinearMap (fderiv ℝ τ(a,x) z)) (deriv_in_own_chart α x))
-  · exact ((smooth_chart α x).contDiffAt ((χ x).open_target.mem_nhds
-      ((χ x).map_source (mem_chart_source E x)))).differentiableAt (by simp)
+  · exact ((smooth_chart α x).contDiffAt (chart_target_mem_nhds E x)).differentiableAt (by simp)
   · exact smooth_change ℝ h
   · simp
 
 private lemma d_supported {p : ℕ} {α : Forms n M p} {K : Set M} (h : Supported α K)
     (hc : IsClosed K) : Supported (d ℝ E M p α) K := by
   intro x hx
-  have hs := mem_chart_source E x
-  have ht := (χ x).map_source hs
-  have hn : (χ x).symm ⁻¹' Kᶜ ∈ 𝓝 (χ x x) :=
-    ((χ x).continuousAt_symm ht).preimage_mem_nhds (hc.isOpen_compl.mem_nhds
-      (by simpa only [(χ x).left_inv hs, mem_compl_iff] using hx))
-  have he : ω α.val x =ᶠ[𝓝 (χ x x)] 0 := by
-    filter_upwards [hn, (χ x).open_target.mem_nhds ht] with y hy hyt
-    rw [in_chart α hyt, h _ hy]
-    rfl
-  change (extDerivWithin (ω α.val x) (chartDomain ℝ E M ⊤ x) (χ x x)).compContinuousLinearMap
-    (mfderiv 𝕀 𝕀 (χ x) x) = 0
-  rw [domain_eq, extDerivWithin, fderivWithin_of_mem_nhds ((χ x).open_target.mem_nhds ht),
-    he.fderiv_eq]
-  have hu : ContinuousAlternatingMap.alternatizeUncurryFin (0 : E →L[ℝ] E [⋀^Fin p]→L[ℝ] ℝ) = 0 :=
-    (ContinuousAlternatingMap.alternatizeUncurryFinCLM ℝ E ℝ).map_zero
-  rw [fderiv_zero]
-  exact congrArg (fun t : E [⋀^Fin (p + 1)]→L[ℝ] ℝ ↦
-    t.compContinuousLinearMap (mfderiv 𝕀 𝕀 (χ x) x)) hu
+  have ht := mem_chart_target E x
+  rw [← own_chart, chart_d α ht]
+  apply extDeriv_zero
+  have hn := ((χ x).continuousAt_symm ht).preimage_mem_nhds
+    (hc.isOpen_compl.mem_nhds (by rwa [(χ x).left_inv (mem_chart_source E x)]))
+  filter_upwards [hn] with y hy using chart_off h fun _ ↦ hy
 
 end
 
@@ -388,16 +337,14 @@ private lemma integral_one_chart (C : RealCoordinateMap n) (A : IntegrationAtlas
     _ = ∑ i, ∫ z, coeff (cut A i α) a z ∂μ := by
       apply Finset.sum_congr rfl
       intro i _
-      have hi : tsupport (A.weight i) ⊆ (χ (A.centre i)).source := by
-        simpa only [tsupport, extChartAt_source] using A.support i
-      exact integral_overlap C _ (fun x hx ↦ cut_supported A i α x (mt (fun h ↦ hi h) hx))
-        (fun x hx ↦ cut_supported_of A i h x (mt (fun h ↦ ha h) hx))
+      exact integral_overlap C _ (fun x hx ↦ cut_supported A i α x (mt (weight_support A i ·) hx))
+        (fun x hx ↦ cut_supported_of A i h x (mt (ha ·) hx))
     _ = ∫ z, ∑ i, coeff (cut A i α) a z ∂μ :=
       (integral_finsetSum _ (fun i _ ↦ coeff_integrable C (cut_supported_of A i h) hc ha)).symm
     _ = _ := by
       congr 1
       funext z
-      simp only [coeff, chart_cut, ContinuousAlternatingMap.smul_apply, smul_eq_mul,
+      simp only [coeff, cut, chart_smul, ContinuousAlternatingMap.smul_apply, smul_eq_mul,
         ← Finset.sum_mul, A.sum_one, one_mul]
 
 variable [ExteriorTheory ℝ (Coordinates n) M]
@@ -407,7 +354,7 @@ private lemma compact_stokes (C : RealCoordinateMap n) (A : IntegrationAtlas n M
     (hc : IsCompact K) (hs : IsClosed K) {a : M} (ha : K ⊆ (χ a).source) :
     integral n M C A (castForm n M hp (d ℝ E M p α)) = 0 := by
   rw [integral_one_chart C A (cast_supported hp (d_supported hk hs)) hc ha]
-  obtain ⟨hu, hcu⟩ := chart_compact hk hc ha
+  obtain ⟨hu, hcu, ht⟩ := chart_compact hk hc ha
   let v := standardRealFrame n ∘ Fin.cast hp
   convert compact_extDeriv_integral (coordMeasure C) hu hcu v using 1
   congr 1
@@ -415,13 +362,7 @@ private lemma compact_stokes (C : RealCoordinateMap n) (A : IntegrationAtlas n M
   rw [coeff, chart_cast]
   by_cases hz : z ∈ (χ a).target
   · rw [chart_d _ hz]
-  · rw [out_chart _ hz]
-    have ht : z ∉ (χ a) '' K := fun ⟨x, hx, he⟩ ↦ hz (he ▸ (χ a).map_source (ha hx))
-    have hK := hc.image_of_continuousOn ((χ a).continuousOn.mono ha)
-    have he : ω α.val a =ᶠ[𝓝 z] 0 := by
-      filter_upwards [hK.isClosed.isOpen_compl.mem_nhds ht] with y hy using chart_off hk a hy
-    rw [he.extDeriv_eq]
-    simp [extDeriv, ← ContinuousAlternatingMap.alternatizeUncurryFinCLM_apply]
+  · rw [out_chart _ hz, extDeriv_zero (notMem_tsupport_iff_eventuallyEq.mp fun h ↦ hz (ht h))]
 
 private lemma stokes_partition (C : RealCoordinateMap n) (A : IntegrationAtlas n M)
     (p : ℕ) (h : p + 1 = n * 2) (α : Forms n M p) :
@@ -434,7 +375,7 @@ private lemma stokes_partition (C : RealCoordinateMap n) (A : IntegrationAtlas n
   intro i _
   rw [hL]
   exact compact_stokes C A h _ (cut_supported A i α) (A.compact i) isClosed_closure
-    (a := A.centre i) (by simpa only [tsupport, extChartAt_source] using A.support i)
+    (weight_support A i)
 
 end
 
