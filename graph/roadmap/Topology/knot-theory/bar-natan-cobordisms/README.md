@@ -3,7 +3,14 @@
 Smooth link cobordisms, Carter-Saito movie moves, Bar-Natan's dotted-cobordism category $\mathcal{C}\mathrm{ob}^3_{\bullet/l}(B)$, local neck-cutting and delooping relations, formal Khovanov brackets for tangles, functoriality up to sign, Jacobsson's sign discrepancy, and sign-corrected functoriality. Builds on [Khovanov homology](../khovanov-homology/README.md).
 
 - [Smooth link cobordisms and elementary Morse pieces](smooth-link-cobordism.md)
-- [Movie representations and the Carter-Saito movie-move theorem](movie-representation-and-carter-saito-movie-moves.md)
+- [Movies of oriented link diagrams](oriented-link-movies.md)
+- [Movie position for a smooth link cobordism](movie-position.md)
+- [A movie presenting a link cobordism](movie-presentation.md)
+- [General position for slicing a link cobordism](movie-general-position.md)
+- [Existence of movie presentations](existence-of-movie-presentations.md)
+- [Carter-Saito equivalence of oriented movies](carter-saito-movie-equivalence.md)
+- [Movie moves preserve the isotopy class of a cobordism](movie-move-soundness.md)
+- [Isotopic cobordisms have equivalent movies](movie-move-completeness.md)
 - [Bar-Natan's graded dotted-cobordism category](bar-natan-cobordism-category.md)
 - [Bar-Natan local relations: sphere, dot, neck-cutting, torus, and 4Tu](bar-natan-local-relations-and-neck-cutting.md)
 - [Bar-Natan delooping isomorphism in the dotted-cobordism category](bar-natan-delooping-isomorphism.md)

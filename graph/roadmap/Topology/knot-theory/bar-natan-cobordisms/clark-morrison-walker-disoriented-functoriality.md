@@ -10,12 +10,13 @@ Disoriented seam-decorated cobordisms (Clark-Morrison-Walker over $\mathbb{Z}[i]
 ## Depends on
 
 - [Sign discrepancy in standard untwisted Khovanov movie assignments](sign-discrepancy-in-untwisted-khovanov-functoriality.md)
-- [Movie representations and the Carter-Saito movie-move theorem](movie-representation-and-carter-saito-movie-moves.md)
+- [Carter-Saito equivalence of oriented movies](carter-saito-movie-equivalence.md)
 
 ## Proof depends on
 
 - [Functoriality of Khovanov homology up to sign (Jacobsson and Bar-Natan)](jacobsson-bar-natan-functoriality-up-to-sign.md)
-- [Movie representations and the Carter-Saito movie-move theorem](movie-representation-and-carter-saito-movie-moves.md)
+- [Existence of movie presentations](existence-of-movie-presentations.md)
+- [Isotopic cobordisms have equivalent movies](movie-move-completeness.md)
 - [Ring maps from a quadratic ring](../../../NumberTheory/algebraic-number-theory/quadratic-fields/faithfulness-of-real-evaluation-in-a-quadratic-r/ring-maps-from-a-quadratic-ring.md)
 
 ## Expansion

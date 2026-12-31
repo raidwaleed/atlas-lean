@@ -13,12 +13,13 @@ In particular, on Khovanov homology over any commutative ring $R$, every smooth 
 ## Depends on
 
 - [Movie-induced cobordism chain maps on the formal bracket and Khovanov homology](cobordism-induced-chain-maps-from-movies.md)
-- [Movie representations and the Carter-Saito movie-move theorem](movie-representation-and-carter-saito-movie-moves.md)
+- [A movie presenting a link cobordism](movie-presentation.md)
 
 ## Proof depends on
 
 - [Movie-induced cobordism chain maps on the formal bracket and Khovanov homology](cobordism-induced-chain-maps-from-movies.md)
-- [Movie representations and the Carter-Saito movie-move theorem](movie-representation-and-carter-saito-movie-moves.md)
+- [Existence of movie presentations](existence-of-movie-presentations.md)
+- [Isotopic cobordisms have equivalent movies](movie-move-completeness.md)
 - [Planar-algebra locality and Reidemeister homotopy invariance of the formal bracket](bar-natan-canopolis-and-tangle-invariance.md)
 - [Reversible Carter-Saito movie moves on the formal bracket](bar-natan-reversible-movie-moves.md)
 
