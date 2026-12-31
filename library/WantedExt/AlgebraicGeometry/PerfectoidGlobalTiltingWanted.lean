@@ -56,15 +56,6 @@ public def_wanted relativeTiltingEquivalence (p : ℕ) [Fact p.Prime]
     (K : AffineUntilting p) (_hK : IsField K.pair.ring) :
     {e : RelativeAffine p K ≌ Over K.tilt.pair // e.functor = relativeTilting p K}
 
-/-- Relative tilting is continuous for the v-topologies: let $p$ be a prime and $K$ an affine
-perfectoid untilt whose ring is a field. Then the relative tilting functor, from affine perfectoid
-untilts over $K$, with the v-topology of covers of their original spaces, to affine perfectoid pairs
-of characteristic $p$ over the tilt of $K$, with the v-topology, is continuous. -/
-public theorem_wanted relativeTiltingContinuous (p : ℕ) [Fact p.Prime]
-    (K : AffineUntilting p) (_hK : IsField K.pair.ring) :
-    (relativeTilting p K).IsContinuous (relativeVTopology p K)
-      ((topology p).over K.tilt.pair)
-
 /-- The tilting counit is an isomorphism: let $p$ be a prime and $K$ an affine perfectoid untilt
 whose ring is a field, and assume the relative tilting functor continuous for the v-topologies and
 restriction of sheaves along it (`untiltSheaves`) a right adjoint, with left adjoint `tiltSheaves`.
