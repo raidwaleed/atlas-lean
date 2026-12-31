@@ -1,6 +1,6 @@
 # Threshold dynamics of a three-stage HIV model
 
-This page asks how the long-time behaviour of a three-stage HIV transmission model depends on its basic reproduction number. In the model, infected individuals are structured by the time spent in their current stage. The question is when the infection dies out, when the endemic state is stable, and when the infection persists.
+This page asks how the long-time behaviour of a three-stage HIV transmission model depends on its basic reproduction number. In the model, infected individuals are structured by the time spent in their current stage. The question is when the infection dies out and when it persists.
 
 **Model.** Susceptibles $S(t)$ are recruited at rate $\Lambda$ and die at rate $\mu$. Infected individuals pass through three successive HIV stages, $j=1$ (primary infection), $j=2$ (asymptomatic latency) and $j=3$ (AIDS), with densities $i_j(t,a)$ structured by the time $a$ spent in the current stage:
 
@@ -19,10 +19,12 @@ Write $D_j(a)=\exp\big(-\int_0^a(\gamma_j+d_j)(s)\,ds\big)$ for $j=1,2,3$, with 
 
 $$\mathcal R_0=\Omega_1+\varepsilon\,\Omega_2\Gamma_1+\delta\,\Omega_3\Gamma_1\Gamma_2,$$
 
-$E^0$ is globally asymptotically stable if $\mathcal R_0<1$ and unstable if $\mathcal R_0>1$. If $\mathcal R_0>1$, $E^*$ is locally asymptotically stable, and solutions with $i_{10}=i_{20}=i_{30}=0$ tend to $E^0$. The semiflow is also uniformly persistent, i.e. there is $\nu>0$ with $\liminf_{t\to\infty}\int_0^\infty\beta(a)\big(i_1+\varepsilon i_2+\delta i_3\big)(t,a)\,da\ge\nu$, for every initial condition with $i_{10}+i_{20}\ne0$, and, when $\delta>0$, for every initial condition with $i_{10}+i_{20}+i_{30}\ne0$.
+$E^0$ is globally asymptotically stable if $\mathcal R_0<1$ and unstable if $\mathcal R_0>1$. If $\mathcal R_0>1$, there is a unique endemic equilibrium $E^*$ (Proposition 2.2), and solutions with $i_{10}=i_{20}=i_{30}=0$ tend to $E^0$. The semiflow is also uniformly persistent, i.e. there is $\nu>0$ with $\liminf_{t\to\infty}\int_0^\infty\beta(a)\big(i_1+\varepsilon i_2+\delta i_3\big)(t,a)\,da\ge\nu$, for every initial condition with $i_{10}+i_{20}\ne0$, and, when $\delta>0$, for every initial condition with $i_{10}+i_{20}+i_{30}\ne0$.
+
+Item 2(i) of the source's Theorem 2.3, local asymptotic stability of $E^*$ when $\mathcal R_0>1$, is not taken over here: it fails as stated.
 
 The persistence clause applies only to these initial data. Take $\delta=0$, $i_{10}=i_{20}=0$ and $i_{30}\ne0$. Then the inflows $i_1(t,0)=\frac SP\int\beta(0+0+0)\,da=0$ and $i_2(t,0)=\int\gamma_1i_1\,da=0$ vanish for all $t$, while $i_3$ decays since $d_3\ge\mu>0$. The force of infection is identically zero and nothing persists, even when $\mathcal R_0=\Omega_1+\varepsilon\Omega_2\Gamma_1>1$. When $\delta>0$, stage-3 individuals themselves transmit.
 
 ## Sources
 
-- Mboya Ba, Ramsès Djidjou-Demasse, Mountaga Lam, Jean-Jules Tewa, "Optimal intervention strategies of staged progression HIV infections through an age-structured model with probabilities of ART drop out", arXiv:1911.06703 (2019), Section 2 (model, Assumption 1.1, $\mathcal R_0$), Theorem 2.3, <https://doi.org/10.48550/arXiv.1911.06703>.
+- Mboya Ba, Ramsès Djidjou-Demasse, Mountaga Lam, Jean-Jules Tewa, "Optimal intervention strategies of staged progression HIV infections through an age-structured model with probabilities of ART drop out", arXiv:1911.06703v1 (2019), Section 2 (model, Assumption 1.1, $\mathcal R_0$), Proposition 2.2, Theorem 2.3 (items 1 and 2(ii)–(iii)), <https://doi.org/10.48550/arXiv.1911.06703>.
