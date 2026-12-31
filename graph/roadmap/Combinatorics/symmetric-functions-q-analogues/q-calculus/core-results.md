@@ -15,12 +15,16 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. The $q$-derivative, its Leibniz rule and the $q$-Taylor theorem for polynomials
-2. Gaussian binomial coefficients count subspaces of a given dimension in a finite-dimensional vector space over a finite field
-3. Cauchy's $q$-binomial theorem for infinite products
-4. The $q$-Vandermonde convolution by counting subspaces
+- Gaussian binomial coefficients count subspaces of a given dimension in a finite-dimensional vector space over a finite field: [Number of subspaces of a given dimension of a finite vector space](gaussian-binomials-count-subspaces.md)
+- The $q$-derivative and the $q$-Taylor theorem for polynomials: [$q$-Taylor formula for polynomials over a field](q-taylor-formula-for-polynomials.md), over a field, under a condition on the $[n]_q$ that the page states
+- The $q$-Vandermonde convolution by counting subspaces: [$q$-Vandermonde identity for Gaussian binomial coefficients](q-vandermonde-identity.md), with the count of subspaces in the idea of the proof
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. The Leibniz rule for the $q$-derivative of polynomials; a part, a special case or a related result is on [$q$-Taylor formula for polynomials over a field](q-taylor-formula-for-polynomials.md)
+2. Cauchy's $q$-binomial theorem for infinite products; a part, a special case or a related result is on [Finite $q$-binomial theorem](../prod-one-add-mul-pow-eq-sum-gauss-binom.md)
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

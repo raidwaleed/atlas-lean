@@ -5,3 +5,6 @@ Calculus with the $q$-derivative and $q$-integral in place of the usual ones, ba
 Mathematics Subject Classification (MSC2020): 05A30.
 
 - [The $q$-calculus and $q$-enumeration: core results](core-results.md)
+- [Number of subspaces of a given dimension of a finite vector space](gaussian-binomials-count-subspaces.md)
+- [$q$-Vandermonde identity for Gaussian binomial coefficients](q-vandermonde-identity.md)
+- [$q$-Taylor formula for polynomials over a field](q-taylor-formula-for-polynomials.md)
