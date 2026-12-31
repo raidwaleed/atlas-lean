@@ -29,14 +29,22 @@ private lemma wordMem {G : Type*} [Group G] {m : ℕ} (gs : Fin m → G) (w : Li
   induction w with
   | nil => exact (grp gs).one_mem
   | cons i w h => exact (grp gs).mul_mem (Subgroup.subset_closure ⟨i,rfl⟩) h
-private lemma stage {G D : Type*} [Group G] [Finite G] [Group D] {m n t : ℕ} [NeZero t]
-    (a : Fin m → G) (b : Fin n → G) (rep : Fin t → G) (π : G →* D)
-    (bw : Fin n → List (Fin m)) (B : ∀ i, b i = word a (bw i))
-    (tw : Fin t → List (Fin m)) (T : ∀ i, rep i = word a (tw i))
+/-- One coset-enumeration step in a finite group `G`, with `t` representatives `rep i`, `t ≠ 0`.
+Suppose every `b i` and every `rep i` is a word in the `a j` (`B`, `T`), `rep i * a j` is the
+word `carry i j` in the `b`s times `rep (next i j)` (`step`), `rep 0 = 1` (`zero`), and the
+homomorphism `π` kills every `b i` (`ki`) and is injective on the representatives (`distinct`).
+If the `b i` generate a subgroup of order `c` (`size`), then the `a j` generate one of order
+`c * t`. By default `decide +kernel` proves the six hypotheses after the data. -/
+private lemma stage {G D : Type*} [Group G] [Finite G] [Group D] {m n t c : ℕ} [NeZero t]
+    {a : Fin m → G} {b : Fin n → G} (size : Nat.card (grp b) = c) (rep : Fin t → G) (π : G →* D)
+    (bw : Fin n → List (Fin m)) (tw : Fin t → List (Fin m))
     (next : Fin t → Fin m → Fin t) (carry : Fin t → Fin m → List (Fin n))
-    (step : ∀ i j, rep i * a j = word b (carry i j) * rep (next i j))
-    (zero : rep 0 = 1) (ki : ∀ i, π (b i) = 1) (distinct : ∀ i j, π (rep i) = π (rep j) → i = j) :
-    Nat.card (grp a)=Nat.card (grp b)*t := by
+    (B : ∀ i, b i = word a (bw i) := by decide +kernel)
+    (T : ∀ i, rep i = word a (tw i) := by decide +kernel)
+    (step : ∀ i j, rep i * a j = word b (carry i j) * rep (next i j) := by decide +kernel)
+    (zero : rep 0 = 1 := by decide +kernel) (ki : ∀ i, π (b i) = 1 := by decide +kernel)
+    (distinct : ∀ i j, π (rep i) = π (rep j) → i = j := by decide +kernel) :
+    Nat.card (grp a) = c * t := by
   have sub : grp b≤grp a := by
     apply (Subgroup.closure_le (grp a)).mpr; rintro _ ⟨i,rfl⟩
     exact (B i).symm ▸ wordMem a (bw i)
@@ -63,7 +71,7 @@ private lemma stage {G D : Type*} [Group G] [Finite G] [Group D] {m n t : ℕ} [
         by
           change (k.val*rep i)*a j=(k.val*word b (carry i j))*rep (next i j)
           rw [mul_assoc,step,←mul_assoc]⟩
-  rw [←Nat.card_congr (Equiv.ofBijective f ⟨inj,sur⟩),Nat.card_prod,Nat.card_fin]
+  rw [←Nat.card_congr (Equiv.ofBijective f ⟨inj,sur⟩),Nat.card_prod,Nat.card_fin,size]
 private lemma emp {G : Type*} [Group G] (a : Fin 0 → G) : Nat.card (grp a) = 1 := by
   have e : grp a=⊥ := by simp [grp,Set.range_eq_empty]
   rw [e]; simp
@@ -156,9 +164,38 @@ private lemma bridge {n m : ℕ} (spec : List Entries) (gs : Fin m → GroupAt n
 private lemma subgroup_in {G : Type*} [Group G] {m n : ℕ} (gs : Fin m → G) (ks : Fin n → G)
     (w : Fin n → List (Fin m)) (h : ∀ i, ks i = word gs (w i)) : grp ks ≤ grp gs := by
   apply (Subgroup.closure_le _).mpr; rintro _ ⟨i,rfl⟩; exact (h i).symm ▸ wordMem gs (w i)
+/-- The lists `s` and `t` generate the same group modulo `n` if tuples `gs` and `ks` of the same
+length generate the two groups (`hs`, `ht`) and the same words `w` write `gs` in terms of `ks` (`h`)
+and `ks` in terms of `gs` (`h'`). -/
+private lemma generated_eq {n m : ℕ} {s t : List Entries} {gs ks : Fin m → GroupAt n}
+    (hs : grp gs = generated n s) (ht : grp ks = generated n t) (w : Fin m → List (Fin m))
+    (h : ∀ i, gs i = word ks (w i) := by decide +kernel)
+    (h' : ∀ i, ks i = word gs (w i) := by decide +kernel) : generated n s = generated n t := by
+  rw [←hs,←ht]; exact le_antisymm (subgroup_in ks gs w h) (subgroup_in gs ks w h')
+/-- For `n = 2 ^ k * 2` (`hn`), a subgroup of order `c` (`size`) of the matrix group modulo `n` has
+index `i` if `i * c` is the order `6 * (2 ^ k) ^ 4` of the whole group (`e`). -/
+private lemma index_of_card {n c i : ℕ} (k : ℕ) (hn : 2 ^ k * 2 = n) {H : Subgroup (GroupAt n)}
+    (size : Nat.card H = c) (e : i * c = 6 * (2 ^ k) ^ 4) : H.index = i := by
+  subst hn size
+  have h := H.index_mul_card; rw [ambient2,←e] at h
+  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h
 /-- The integral generators, reduced at the chosen level. -/
 @[expose] public def a6400 : List Entries :=
   [(10, 21, 3, 13), (15, 1, 27, 2), (7, 7, 0, 1)]
+-- The words for the coset representatives, their multiplication tables and the empty carries that
+-- several levels share. Level 32 also reuses some of the level-16 words and tables.
+private def cosetWords6 : Fin 6 → List (Fin 3) :=
+  ![[], [0], [1], [2], [0, 2], [1, 2]]
+private def cosetNext6 : Fin 6 → Fin 3 → Fin 6 :=
+  ![![1, 2, 3], ![2, 0, 4], ![0, 1, 5], ![5, 4, 0], ![3, 5, 1], ![4, 3, 2]]
+private def cosetWords8 : Fin 8 → List (Fin 3) :=
+  ![[], [0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]]
+private def cosetNext8 : Fin 8 → Fin 3 → Fin 8 :=
+  ![![1, 2, 3], ![0, 4, 5], ![4, 0, 6], ![5, 6, 0], ![2, 1, 7], ![3, 7, 1], ![7, 3, 2], ![6, 5,
+    4]]
+private def cosetCarry8 : Fin 8 → Fin 3 → List (Fin 0) :=
+  ![![[], [], []], ![[], [], []], ![[], [], []], ![[], [], []], ![[], [], []], ![[], [], []],
+    ![[], [], []], ![[], [], []]]
 private def a6400L2M0 : GroupAt 2 :=
   unit (mat 2 0 1 1 1) (mat 2 1 1 1 0) (by decide +kernel)
 private def a6400L2M1 : GroupAt 2 :=
@@ -167,8 +204,6 @@ private def a6400L2M2 : GroupAt 2 :=
   unit (mat 2 1 1 0 1) (mat 2 1 1 0 1) (by decide +kernel)
 private def a6400L2S0 : Fin 3 → GroupAt 2 :=
   ![a6400L2M0, a6400L2M1, a6400L2M2]
-private def a6400L2S1 : Fin 0 → GroupAt 2 := Fin.elim0
-private lemma a6400L2S1Size : Nat.card (grp a6400L2S1)=1 := emp _
 private def a6400L2M3 : GroupAt 2 :=
   unit (mat 2 1 0 0 1) (mat 2 1 0 0 1) (by decide +kernel)
 private def a6400L2M4 : GroupAt 2 :=
@@ -177,27 +212,16 @@ private def a6400L2M5 : GroupAt 2 :=
   unit (mat 2 1 0 1 1) (mat 2 1 0 1 1) (by decide +kernel)
 private def a6400L2S0R : Fin 6 → GroupAt 2 :=
   ![a6400L2M3, a6400L2M0, a6400L2M1, a6400L2M2, a6400L2M4, a6400L2M5]
-private def a6400L2S0B : Fin 0 → List (Fin 3) :=
-  Fin.elim0
-private def a6400L2S0T : Fin 6 → List (Fin 3) :=
-  ![[], [0], [1], [2], [0, 2], [1, 2]]
-private def a6400L2S0N : Fin 6 → Fin 3 → Fin 6 :=
-  ![![1, 2, 3], ![2, 0, 4], ![0, 1, 5], ![5, 4, 0], ![3, 5, 1], ![4, 3, 2]]
 private def a6400L2S0C : Fin 6 → Fin 3 → List (Fin 0) :=
   ![![[], [], []], ![[], [], []], ![[], [], []], ![[], [], []], ![[], [], []], ![[], [], []]]
-private lemma a6400L2S0Size : Nat.card (grp a6400L2S0)=6 := by
-  have h := stage a6400L2S0 a6400L2S1 a6400L2S0R (reduce (n:=2) (d:=2) (by decide))
-    a6400L2S0B (by decide +kernel) a6400L2S0T (by decide +kernel)
-    a6400L2S0N a6400L2S0C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [a6400L2S1Size] at h; exact h
+private lemma a6400L2S0Size : Nat.card (grp a6400L2S0)=6 :=
+  stage (emp Fin.elim0) a6400L2S0R (reduce (d:=2) (by decide))
+    Fin.elim0 cosetWords6 cosetNext6 a6400L2S0C
 private lemma a6400L2Bridge : grp a6400L2S0=generated 2 a6400 := bridge a6400 a6400L2S0
     (by decide +kernel)
 private lemma a6400L2Size : Nat.card (generated 2 a6400)=6 := a6400L2Bridge ▸ a6400L2S0Size
-private lemma a6400L2Index : (generated 2 a6400).index=1 := by
-  have h := (generated 2 a6400).index_mul_card; rw [a6400L2Size] at h
-  have a : Nat.card (GroupAt 2)=6 := ambient2 0
-  rw [a] at h; exact Nat.eq_of_mul_eq_mul_right (by decide) h
+private lemma a6400L2Index : (generated 2 a6400).index=1 :=
+  index_of_card 0 rfl a6400L2Size (by norm_num)
 private def a6400L4M0 : GroupAt 4 :=
   unit (mat 4 2 1 3 1) (mat 4 3 1 3 2) (by decide +kernel)
 private def a6400L4M1 : GroupAt 4 :=
@@ -212,28 +236,21 @@ private def a6400L4M4 : GroupAt 4 :=
   unit (mat 4 3 0 0 3) (mat 4 3 0 0 3) (by decide +kernel)
 private def a6400L4S1 : Fin 2 → GroupAt 4 :=
   ![a6400L4M3, a6400L4M4]
-private def a6400L4S2 : Fin 0 → GroupAt 4 := Fin.elim0
-private lemma a6400L4S2Size : Nat.card (grp a6400L4S2)=1 := emp _
 private def a6400L4M5 : GroupAt 4 :=
   unit (mat 4 1 0 0 1) (mat 4 1 0 0 1) (by decide +kernel)
 private def a6400L4M6 : GroupAt 4 :=
   unit (mat 4 1 2 2 3) (mat 4 1 2 2 3) (by decide +kernel)
 private def a6400L4S1R : Fin 4 → GroupAt 4 :=
   ![a6400L4M5, a6400L4M3, a6400L4M4, a6400L4M6]
-private def a6400L4S1B : Fin 0 → List (Fin 2) :=
-  Fin.elim0
 private def a6400L4S1T : Fin 4 → List (Fin 2) :=
   ![[], [0], [1], [0, 1]]
 private def a6400L4S1N : Fin 4 → Fin 2 → Fin 4 :=
   ![![1, 2], ![0, 3], ![3, 0], ![2, 1]]
 private def a6400L4S1C : Fin 4 → Fin 2 → List (Fin 0) :=
   ![![[], []], ![[], []], ![[], []], ![[], []]]
-private lemma a6400L4S1Size : Nat.card (grp a6400L4S1)=4 := by
-  have h := stage a6400L4S1 a6400L4S2 a6400L4S1R (reduce (n:=4) (d:=4) (by decide))
-    a6400L4S1B (by decide +kernel) a6400L4S1T (by decide +kernel)
-    a6400L4S1N a6400L4S1C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [a6400L4S2Size] at h; exact h
+private lemma a6400L4S1Size : Nat.card (grp a6400L4S1)=4 :=
+  stage (emp Fin.elim0) a6400L4S1R (reduce (d:=4) (by decide))
+    Fin.elim0 a6400L4S1T a6400L4S1N a6400L4S1C
 private def a6400L4M7 : GroupAt 4 :=
   unit (mat 4 2 3 1 2) (mat 4 2 1 3 2) (by decide +kernel)
 private def a6400L4M8 : GroupAt 4 :=
@@ -242,26 +259,17 @@ private def a6400L4S0R : Fin 6 → GroupAt 4 :=
   ![a6400L4M5, a6400L4M0, a6400L4M1, a6400L4M2, a6400L4M7, a6400L4M8]
 private def a6400L4S0B : Fin 2 → List (Fin 3) :=
   ![[0, 0, 0], [0, 2, 0, 2]]
-private def a6400L4S0T : Fin 6 → List (Fin 3) :=
-  ![[], [0], [1], [2], [0, 2], [1, 2]]
-private def a6400L4S0N : Fin 6 → Fin 3 → Fin 6 :=
-  ![![1, 2, 3], ![2, 0, 4], ![0, 1, 5], ![5, 4, 0], ![3, 5, 1], ![4, 3, 2]]
 private def a6400L4S0C : Fin 6 → Fin 3 → List (Fin 2) :=
   ![![[], [], []], ![[0], [], []], ![[], [0], []], ![[1], [1], []], ![[1], [0, 1], []], ![[0,
     1], [1], []]]
-private lemma a6400L4S0Size : Nat.card (grp a6400L4S0)=24 := by
-  have h := stage a6400L4S0 a6400L4S1 a6400L4S0R (reduce (n:=4) (d:=2) (by decide))
-    a6400L4S0B (by decide +kernel) a6400L4S0T (by decide +kernel)
-    a6400L4S0N a6400L4S0C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [a6400L4S1Size] at h; exact h
+private lemma a6400L4S0Size : Nat.card (grp a6400L4S0)=24 :=
+  stage a6400L4S1Size a6400L4S0R (reduce (d:=2) (by decide))
+    a6400L4S0B cosetWords6 cosetNext6 a6400L4S0C
 private lemma a6400L4Bridge : grp a6400L4S0=generated 4 a6400 := bridge a6400 a6400L4S0
     (by decide +kernel)
 private lemma a6400L4Size : Nat.card (generated 4 a6400)=24 := a6400L4Bridge ▸ a6400L4S0Size
-private lemma a6400L4Index : (generated 4 a6400).index=4 := by
-  have h := (generated 4 a6400).index_mul_card; rw [a6400L4Size] at h
-  have a : Nat.card (GroupAt 4)=96 := ambient2 1
-  rw [a] at h; exact Nat.eq_of_mul_eq_mul_right (by decide) h
+private lemma a6400L4Index : (generated 4 a6400).index=4 :=
+  index_of_card 1 rfl a6400L4Size (by norm_num)
 private def a6400L8M0 : GroupAt 8 :=
   unit (mat 8 2 5 3 5) (mat 8 7 1 7 6) (by decide +kernel)
 private def a6400L8M1 : GroupAt 8 :=
@@ -284,8 +292,6 @@ private def a6400L8M7 : GroupAt 8 :=
   unit (mat 8 5 0 0 5) (mat 8 5 0 0 5) (by decide +kernel)
 private def a6400L8S2 : Fin 3 → GroupAt 8 :=
   ![a6400L8M3, a6400L8M4, a6400L8M7]
-private def a6400L8S3 : Fin 0 → GroupAt 8 := Fin.elim0
-private lemma a6400L8S3Size : Nat.card (grp a6400L8S3)=1 := emp _
 private def a6400L8M8 : GroupAt 8 :=
   unit (mat 8 1 0 0 1) (mat 8 1 0 0 1) (by decide +kernel)
 private def a6400L8M9 : GroupAt 8 :=
@@ -298,22 +304,9 @@ private def a6400L8M12 : GroupAt 8 :=
   unit (mat 8 1 4 0 1) (mat 8 1 4 0 1) (by decide +kernel)
 private def a6400L8S2R : Fin 8 → GroupAt 8 :=
   ![a6400L8M8, a6400L8M3, a6400L8M4, a6400L8M7, a6400L8M9, a6400L8M10, a6400L8M11, a6400L8M12]
-private def a6400L8S2B : Fin 0 → List (Fin 3) :=
-  Fin.elim0
-private def a6400L8S2T : Fin 8 → List (Fin 3) :=
-  ![[], [0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]]
-private def a6400L8S2N : Fin 8 → Fin 3 → Fin 8 :=
-  ![![1, 2, 3], ![0, 4, 5], ![4, 0, 6], ![5, 6, 0], ![2, 1, 7], ![3, 7, 1], ![7, 3, 2], ![6, 5,
-    4]]
-private def a6400L8S2C : Fin 8 → Fin 3 → List (Fin 0) :=
-  ![![[], [], []], ![[], [], []], ![[], [], []], ![[], [], []], ![[], [], []], ![[], [], []],
-    ![[], [], []], ![[], [], []]]
-private lemma a6400L8S2Size : Nat.card (grp a6400L8S2)=8 := by
-  have h := stage a6400L8S2 a6400L8S3 a6400L8S2R (reduce (n:=8) (d:=8) (by decide))
-    a6400L8S2B (by decide +kernel) a6400L8S2T (by decide +kernel)
-    a6400L8S2N a6400L8S2C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [a6400L8S3Size] at h; exact h
+private lemma a6400L8S2Size : Nat.card (grp a6400L8S2)=8 :=
+  stage (emp Fin.elim0) a6400L8S2R (reduce (d:=8) (by decide))
+    Fin.elim0 cosetWords8 cosetNext8 cosetCarry8
 private def a6400L8M13 : GroupAt 8 :=
   unit (mat 8 5 2 6 3) (mat 8 1 2 6 7) (by decide +kernel)
 private def a6400L8S1R : Fin 4 → GroupAt 8 :=
@@ -326,12 +319,9 @@ private def a6400L8S1N : Fin 4 → Fin 4 → Fin 4 :=
   ![![0, 0, 1, 2], ![1, 1, 0, 3], ![2, 2, 3, 0], ![3, 3, 2, 1]]
 private def a6400L8S1C : Fin 4 → Fin 4 → List (Fin 3) :=
   ![![[0], [1], [], []], ![[0], [1], [2], []], ![[0], [1], [], []], ![[0], [1], [2], []]]
-private lemma a6400L8S1Size : Nat.card (grp a6400L8S1)=32 := by
-  have h := stage a6400L8S1 a6400L8S2 a6400L8S1R (reduce (n:=8) (d:=4) (by decide))
-    a6400L8S1B (by decide +kernel) a6400L8S1T (by decide +kernel)
-    a6400L8S1N a6400L8S1C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [a6400L8S2Size] at h; exact h
+private lemma a6400L8S1Size : Nat.card (grp a6400L8S1)=32 :=
+  stage a6400L8S2Size a6400L8S1R (reduce (d:=4) (by decide))
+    a6400L8S1B a6400L8S1T a6400L8S1N a6400L8S1C
 private def a6400L8M14 : GroupAt 8 :=
   unit (mat 8 6 3 5 2) (mat 8 2 1 7 6) (by decide +kernel)
 private def a6400L8M15 : GroupAt 8 :=
@@ -340,26 +330,17 @@ private def a6400L8S0R : Fin 6 → GroupAt 8 :=
   ![a6400L8M8, a6400L8M0, a6400L8M1, a6400L8M2, a6400L8M14, a6400L8M15]
 private def a6400L8S0B : Fin 4 → List (Fin 3) :=
   ![[0, 1], [1, 0], [0, 0, 0], [0, 2, 0, 2]]
-private def a6400L8S0T : Fin 6 → List (Fin 3) :=
-  ![[], [0], [1], [2], [0, 2], [1, 2]]
-private def a6400L8S0N : Fin 6 → Fin 3 → Fin 6 :=
-  ![![1, 2, 3], ![2, 0, 4], ![0, 1, 5], ![5, 4, 0], ![3, 5, 1], ![4, 3, 2]]
 private def a6400L8S0C : Fin 6 → Fin 3 → List (Fin 4) :=
   ![![[], [], []], ![[1, 2], [0], []], ![[1], [0, 2], []], ![[1, 3], [0, 3], []], ![[3], [0, 2,
     2, 2, 3], []], ![[1, 2, 2, 2, 3], [3], []]]
-private lemma a6400L8S0Size : Nat.card (grp a6400L8S0)=192 := by
-  have h := stage a6400L8S0 a6400L8S1 a6400L8S0R (reduce (n:=8) (d:=2) (by decide))
-    a6400L8S0B (by decide +kernel) a6400L8S0T (by decide +kernel)
-    a6400L8S0N a6400L8S0C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [a6400L8S1Size] at h; exact h
+private lemma a6400L8S0Size : Nat.card (grp a6400L8S0)=192 :=
+  stage a6400L8S1Size a6400L8S0R (reduce (d:=2) (by decide))
+    a6400L8S0B cosetWords6 cosetNext6 a6400L8S0C
 private lemma a6400L8Bridge : grp a6400L8S0=generated 8 a6400 := bridge a6400 a6400L8S0
     (by decide +kernel)
 private lemma a6400L8Size : Nat.card (generated 8 a6400)=192 := a6400L8Bridge ▸ a6400L8S0Size
-private lemma a6400L8Index : (generated 8 a6400).index=8 := by
-  have h := (generated 8 a6400).index_mul_card; rw [a6400L8Size] at h
-  have a : Nat.card (GroupAt 8)=1536 := ambient2 2
-  rw [a] at h; exact Nat.eq_of_mul_eq_mul_right (by decide) h
+private lemma a6400L8Index : (generated 8 a6400).index=8 :=
+  index_of_card 2 rfl a6400L8Size (by norm_num)
 private def a6400L16M0 : GroupAt 16 :=
   unit (mat 16 10 5 3 13) (mat 16 15 9 15 14) (by decide +kernel)
 private def a6400L16M1 : GroupAt 16 :=
@@ -390,8 +371,6 @@ private def a6400L16M10 : GroupAt 16 :=
   unit (mat 16 1 0 8 1) (mat 16 1 0 8 1) (by decide +kernel)
 private def a6400L16S3 : Fin 3 → GroupAt 16 :=
   ![a6400L16M5, a6400L16M9, a6400L16M10]
-private def a6400L16S4 : Fin 0 → GroupAt 16 := Fin.elim0
-private lemma a6400L16S4Size : Nat.card (grp a6400L16S4)=1 := emp _
 private def a6400L16M11 : GroupAt 16 :=
   unit (mat 16 1 0 0 1) (mat 16 1 0 0 1) (by decide +kernel)
 private def a6400L16M12 : GroupAt 16 :=
@@ -405,22 +384,9 @@ private def a6400L16M15 : GroupAt 16 :=
 private def a6400L16S3R : Fin 8 → GroupAt 16 :=
   ![a6400L16M11, a6400L16M5, a6400L16M9, a6400L16M10, a6400L16M12, a6400L16M13, a6400L16M14,
     a6400L16M15]
-private def a6400L16S3B : Fin 0 → List (Fin 3) :=
-  Fin.elim0
-private def a6400L16S3T : Fin 8 → List (Fin 3) :=
-  ![[], [0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]]
-private def a6400L16S3N : Fin 8 → Fin 3 → Fin 8 :=
-  ![![1, 2, 3], ![0, 4, 5], ![4, 0, 6], ![5, 6, 0], ![2, 1, 7], ![3, 7, 1], ![7, 3, 2], ![6, 5,
-    4]]
-private def a6400L16S3C : Fin 8 → Fin 3 → List (Fin 0) :=
-  ![![[], [], []], ![[], [], []], ![[], [], []], ![[], [], []], ![[], [], []], ![[], [], []],
-    ![[], [], []], ![[], [], []]]
-private lemma a6400L16S3Size : Nat.card (grp a6400L16S3)=8 := by
-  have h := stage a6400L16S3 a6400L16S4 a6400L16S3R (reduce (n:=16) (d:=16) (by decide))
-    a6400L16S3B (by decide +kernel) a6400L16S3T (by decide +kernel)
-    a6400L16S3N a6400L16S3C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [a6400L16S4Size] at h; exact h
+private lemma a6400L16S3Size : Nat.card (grp a6400L16S3)=8 :=
+  stage (emp Fin.elim0) a6400L16S3R (reduce (d:=16) (by decide))
+    Fin.elim0 cosetWords8 cosetNext8 cosetCarry8
 private def a6400L16M16 : GroupAt 16 :=
   unit (mat 16 5 12 0 13) (mat 16 13 4 0 5) (by decide +kernel)
 private def a6400L16M17 : GroupAt 16 :=
@@ -443,12 +409,9 @@ private def a6400L16S2C : Fin 8 → Fin 4 → List (Fin 3) :=
   ![![[], [], [0], []], ![[1], [], [0], []], ![[], [2], [0], []], ![[], [], [0], [0, 1, 2]],
     ![[1], [2], [0], []], ![[1], [], [0], [0, 1, 2]], ![[], [2], [0], [0, 1, 2]], ![[1], [2],
     [0], [0, 1, 2]]]
-private lemma a6400L16S2Size : Nat.card (grp a6400L16S2)=64 := by
-  have h := stage a6400L16S2 a6400L16S3 a6400L16S2R (reduce (n:=16) (d:=8) (by decide))
-    a6400L16S2B (by decide +kernel) a6400L16S2T (by decide +kernel)
-    a6400L16S2N a6400L16S2C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [a6400L16S3Size] at h; exact h
+private lemma a6400L16S2Size : Nat.card (grp a6400L16S2)=64 :=
+  stage a6400L16S3Size a6400L16S2R (reduce (d:=8) (by decide))
+    a6400L16S2B a6400L16S2T a6400L16S2N a6400L16S2C
 private def a6400L16M20 : GroupAt 16 :=
   unit (mat 16 13 10 6 11) (mat 16 9 2 14 15) (by decide +kernel)
 private def a6400L16S1R : Fin 4 → GroupAt 16 :=
@@ -462,12 +425,9 @@ private def a6400L16S1N : Fin 4 → Fin 5 → Fin 4 :=
 private def a6400L16S1C : Fin 4 → Fin 5 → List (Fin 4) :=
   ![![[0], [1], [2], [], []], ![[0, 1, 1, 2], [0, 0, 1, 2], [2], [3], []], ![[0], [1], [2], [],
     [3, 3]], ![[0, 1, 1, 2], [0, 0, 1, 2], [2], [3], [3, 3]]]
-private lemma a6400L16S1Size : Nat.card (grp a6400L16S1)=256 := by
-  have h := stage a6400L16S1 a6400L16S2 a6400L16S1R (reduce (n:=16) (d:=4) (by decide))
-    a6400L16S1B (by decide +kernel) a6400L16S1T (by decide +kernel)
-    a6400L16S1N a6400L16S1C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [a6400L16S2Size] at h; exact h
+private lemma a6400L16S1Size : Nat.card (grp a6400L16S1)=256 :=
+  stage a6400L16S2Size a6400L16S1R (reduce (d:=4) (by decide))
+    a6400L16S1B a6400L16S1T a6400L16S1N a6400L16S1C
 private def a6400L16M21 : GroupAt 16 :=
   unit (mat 16 6 11 5 2) (mat 16 10 1 15 14) (by decide +kernel)
 private def a6400L16M22 : GroupAt 16 :=
@@ -476,28 +436,17 @@ private def a6400L16S0R : Fin 6 → GroupAt 16 :=
   ![a6400L16M11, a6400L16M0, a6400L16M1, a6400L16M2, a6400L16M21, a6400L16M22]
 private def a6400L16S0B : Fin 5 → List (Fin 3) :=
   ![[0, 1], [1, 0], [2, 2], [0, 0, 0], [0, 2, 0, 2]]
-private def a6400L16S0T : Fin 6 → List (Fin 3) :=
-  ![[], [0], [1], [2], [0, 2], [1, 2]]
-private def a6400L16S0N : Fin 6 → Fin 3 → Fin 6 :=
-  ![![1, 2, 3], ![2, 0, 4], ![0, 1, 5], ![5, 4, 0], ![3, 5, 1], ![4, 3, 2]]
 private def a6400L16S0C : Fin 6 → Fin 3 → List (Fin 5) :=
   ![![[], [], []], ![[0, 1, 3, 0], [0], []], ![[1], [0, 2, 3], []], ![[1, 4], [0, 2, 4, 4, 4],
     [2]], ![[2, 4], [0, 3, 3, 3, 4], [1, 1]], ![[1, 3, 3, 3, 4], [4, 4, 4], [0, 0]]]
-private lemma a6400L16S0Size : Nat.card (grp a6400L16S0)=1536 := by
-  have h := stage a6400L16S0 a6400L16S1 a6400L16S0R (reduce (n:=16) (d:=2) (by decide))
-    a6400L16S0B (by decide +kernel) a6400L16S0T (by decide +kernel)
-    a6400L16S0N a6400L16S0C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [a6400L16S1Size] at h; exact h
+private lemma a6400L16S0Size : Nat.card (grp a6400L16S0)=1536 :=
+  stage a6400L16S1Size a6400L16S0R (reduce (d:=2) (by decide))
+    a6400L16S0B cosetWords6 cosetNext6 a6400L16S0C
 private lemma a6400L16Bridge : grp a6400L16S0=generated 16 a6400 := bridge a6400 a6400L16S0
     (by decide +kernel)
 private lemma a6400L16Size : Nat.card (generated 16 a6400)=1536 := a6400L16Bridge ▸ a6400L16S0Size
--- The concrete ambient order is normalized in the index calculation.
-set_option maxRecDepth 4096 in
-private lemma a6400L16Index : (generated 16 a6400).index=16 := by
-  have h := (generated 16 a6400).index_mul_card; rw [a6400L16Size] at h
-  have a : Nat.card (GroupAt 16)=24576 := ambient2 3
-  rw [a] at h; exact Nat.eq_of_mul_eq_mul_right (by decide) h
+private lemma a6400L16Index : (generated 16 a6400).index=16 :=
+  index_of_card 3 rfl a6400L16Size (by norm_num)
 private def a6400L32M0 : GroupAt 32 :=
   unit (mat 32 10 21 3 13) (mat 32 15 25 31 14) (by decide +kernel)
 private def a6400L32M1 : GroupAt 32 :=
@@ -536,8 +485,6 @@ private def a6400L32M13 : GroupAt 32 :=
   unit (mat 32 1 0 16 1) (mat 32 1 0 16 1) (by decide +kernel)
 private def a6400L32S4 : Fin 3 → GroupAt 32 :=
   ![a6400L32M11, a6400L32M12, a6400L32M13]
-private def a6400L32S5 : Fin 0 → GroupAt 32 := Fin.elim0
-private lemma a6400L32S5Size : Nat.card (grp a6400L32S5)=1 := emp _
 private def a6400L32M14 : GroupAt 32 :=
   unit (mat 32 1 0 0 1) (mat 32 1 0 0 1) (by decide +kernel)
 private def a6400L32M15 : GroupAt 32 :=
@@ -551,22 +498,9 @@ private def a6400L32M18 : GroupAt 32 :=
 private def a6400L32S4R : Fin 8 → GroupAt 32 :=
   ![a6400L32M14, a6400L32M11, a6400L32M12, a6400L32M13, a6400L32M15, a6400L32M16, a6400L32M17,
     a6400L32M18]
-private def a6400L32S4B : Fin 0 → List (Fin 3) :=
-  Fin.elim0
-private def a6400L32S4T : Fin 8 → List (Fin 3) :=
-  ![[], [0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]]
-private def a6400L32S4N : Fin 8 → Fin 3 → Fin 8 :=
-  ![![1, 2, 3], ![0, 4, 5], ![4, 0, 6], ![5, 6, 0], ![2, 1, 7], ![3, 7, 1], ![7, 3, 2], ![6, 5,
-    4]]
-private def a6400L32S4C : Fin 8 → Fin 3 → List (Fin 0) :=
-  ![![[], [], []], ![[], [], []], ![[], [], []], ![[], [], []], ![[], [], []], ![[], [], []],
-    ![[], [], []], ![[], [], []]]
-private lemma a6400L32S4Size : Nat.card (grp a6400L32S4)=8 := by
-  have h := stage a6400L32S4 a6400L32S5 a6400L32S4R (reduce (n:=32) (d:=32) (by decide))
-    a6400L32S4B (by decide +kernel) a6400L32S4T (by decide +kernel)
-    a6400L32S4N a6400L32S4C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [a6400L32S5Size] at h; exact h
+private lemma a6400L32S4Size : Nat.card (grp a6400L32S4)=8 :=
+  stage (emp Fin.elim0) a6400L32S4R (reduce (d:=32) (by decide))
+    Fin.elim0 cosetWords8 cosetNext8 cosetCarry8
 private def a6400L32M19 : GroupAt 32 :=
   unit (mat 32 9 0 24 25) (mat 32 25 0 8 9) (by decide +kernel)
 private def a6400L32M20 : GroupAt 32 :=
@@ -580,20 +514,12 @@ private def a6400L32S3R : Fin 8 → GroupAt 32 :=
     a6400L32M22]
 private def a6400L32S3B : Fin 3 → List (Fin 3) :=
   ![[0, 0], [1, 1], [2, 2]]
-private def a6400L32S3T : Fin 8 → List (Fin 3) :=
-  ![[], [0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]]
-private def a6400L32S3N : Fin 8 → Fin 3 → Fin 8 :=
-  ![![1, 2, 3], ![0, 4, 5], ![4, 0, 6], ![5, 6, 0], ![2, 1, 7], ![3, 7, 1], ![7, 3, 2], ![6, 5,
-    4]]
 private def a6400L32S3C : Fin 8 → Fin 3 → List (Fin 3) :=
   ![![[], [], []], ![[0], [], []], ![[], [1], []], ![[], [], [2]], ![[0], [1], []], ![[0], [],
     [2]], ![[], [1], [2]], ![[0], [1], [2]]]
-private lemma a6400L32S3Size : Nat.card (grp a6400L32S3)=64 := by
-  have h := stage a6400L32S3 a6400L32S4 a6400L32S3R (reduce (n:=32) (d:=16) (by decide))
-    a6400L32S3B (by decide +kernel) a6400L32S3T (by decide +kernel)
-    a6400L32S3N a6400L32S3C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [a6400L32S4Size] at h; exact h
+private lemma a6400L32S3Size : Nat.card (grp a6400L32S3)=64 :=
+  stage a6400L32S4Size a6400L32S3R (reduce (d:=16) (by decide))
+    a6400L32S3B cosetWords8 cosetNext8 a6400L32S3C
 private def a6400L32M23 : GroupAt 32 :=
   unit (mat 32 21 28 16 13) (mat 32 29 4 16 5) (by decide +kernel)
 private def a6400L32M24 : GroupAt 32 :=
@@ -605,75 +531,43 @@ private def a6400L32M26 : GroupAt 32 :=
 private def a6400L32S2R : Fin 8 → GroupAt 32 :=
   ![a6400L32M14, a6400L32M3, a6400L32M4, a6400L32M8, a6400L32M23, a6400L32M24, a6400L32M25,
     a6400L32M26]
-private def a6400L32S2B : Fin 3 → List (Fin 4) :=
-  ![[2], [0, 0], [1, 1]]
-private def a6400L32S2T : Fin 8 → List (Fin 4) :=
-  ![[], [0], [1], [3], [0, 1], [0, 3], [1, 3], [0, 1, 3]]
-private def a6400L32S2N : Fin 8 → Fin 4 → Fin 8 :=
-  ![![1, 2, 0, 3], ![0, 4, 1, 5], ![4, 0, 2, 6], ![5, 6, 3, 0], ![2, 1, 4, 7], ![3, 7, 5, 1],
-    ![7, 3, 6, 2], ![6, 5, 7, 4]]
 private def a6400L32S2C : Fin 8 → Fin 4 → List (Fin 3) :=
   ![![[], [], [0], []], ![[1], [], [0], []], ![[0, 0, 1, 1, 2, 2], [2], [0], []], ![[], [],
     [0], [0, 1, 1, 1, 2, 2, 2]], ![[0, 0, 1, 1, 1, 2, 2], [2], [0], []], ![[1], [], [0], [0, 1,
     1, 1, 2, 2, 2]], ![[0, 0, 1, 1, 2, 2], [2], [0], [0, 1, 1, 1, 2, 2, 2]], ![[0, 0, 1, 1, 1,
     2, 2], [2], [0], [0, 1, 1, 1, 2, 2, 2]]]
-private lemma a6400L32S2Size : Nat.card (grp a6400L32S2)=512 := by
-  have h := stage a6400L32S2 a6400L32S3 a6400L32S2R (reduce (n:=32) (d:=8) (by decide))
-    a6400L32S2B (by decide +kernel) a6400L32S2T (by decide +kernel)
-    a6400L32S2N a6400L32S2C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [a6400L32S3Size] at h; exact h
+private lemma a6400L32S2Size : Nat.card (grp a6400L32S2)=512 :=
+  stage a6400L32S3Size a6400L32S2R (reduce (d:=8) (by decide))
+    a6400L16S2B a6400L16S2T a6400L16S2N a6400L32S2C
 private def a6400L32M27 : GroupAt 32 :=
   unit (mat 32 13 10 22 27) (mat 32 9 18 14 15) (by decide +kernel)
 private def a6400L32S1R : Fin 4 → GroupAt 32 :=
   ![a6400L32M14, a6400L32M6, a6400L32M7, a6400L32M27]
-private def a6400L32S1B : Fin 4 → List (Fin 5) :=
-  ![[0], [1], [2], [3, 3]]
-private def a6400L32S1T : Fin 4 → List (Fin 5) :=
-  ![[], [3], [4], [3, 4]]
-private def a6400L32S1N : Fin 4 → Fin 5 → Fin 4 :=
-  ![![0, 0, 0, 1, 2], ![1, 1, 1, 0, 3], ![2, 2, 2, 3, 0], ![3, 3, 3, 2, 1]]
 private def a6400L32S1C : Fin 4 → Fin 5 → List (Fin 4) :=
   ![![[0], [1], [2], [], []], ![[1, 0, 1, 2, 2, 2], [0, 1, 0, 2, 2, 2], [2, 2, 2, 3, 3, 3, 3],
     [3], []], ![[0], [1], [2], [1, 1, 1, 1, 2, 2], [0, 0, 0, 0, 3, 3]], ![[1, 0, 1, 2, 2, 2],
     [0, 1, 0, 2, 2, 2], [2, 2, 2, 3, 3, 3, 3], [1, 1, 1, 1, 2, 2, 3], [0, 0, 0, 0, 3, 3]]]
-private lemma a6400L32S1Size : Nat.card (grp a6400L32S1)=2048 := by
-  have h := stage a6400L32S1 a6400L32S2 a6400L32S1R (reduce (n:=32) (d:=4) (by decide))
-    a6400L32S1B (by decide +kernel) a6400L32S1T (by decide +kernel)
-    a6400L32S1N a6400L32S1C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [a6400L32S2Size] at h; exact h
+private lemma a6400L32S1Size : Nat.card (grp a6400L32S1)=2048 :=
+  stage a6400L32S2Size a6400L32S1R (reduce (d:=4) (by decide))
+    a6400L16S1B a6400L16S1T a6400L16S1N a6400L32S1C
 private def a6400L32M28 : GroupAt 32 :=
   unit (mat 32 6 27 21 2) (mat 32 26 17 31 14) (by decide +kernel)
 private def a6400L32M29 : GroupAt 32 :=
   unit (mat 32 9 10 29 31) (mat 32 3 30 23 5) (by decide +kernel)
 private def a6400L32S0R : Fin 6 → GroupAt 32 :=
   ![a6400L32M14, a6400L32M0, a6400L32M1, a6400L32M2, a6400L32M28, a6400L32M29]
-private def a6400L32S0B : Fin 5 → List (Fin 3) :=
-  ![[0, 1], [1, 0], [2, 2], [0, 0, 0], [0, 2, 0, 2]]
-private def a6400L32S0T : Fin 6 → List (Fin 3) :=
-  ![[], [0], [1], [2], [0, 2], [1, 2]]
-private def a6400L32S0N : Fin 6 → Fin 3 → Fin 6 :=
-  ![![1, 2, 3], ![2, 0, 4], ![0, 1, 5], ![5, 4, 0], ![3, 5, 1], ![4, 3, 2]]
 private def a6400L32S0C : Fin 6 → Fin 3 → List (Fin 5) :=
   ![![[], [], []], ![[0, 1, 3, 0], [0], []], ![[1], [1, 1, 3, 0], []], ![[0, 0, 0, 0, 1, 2, 2,
     4], [0, 2, 3, 3, 3, 4, 3], [2]], ![[2, 2, 2, 4], [0, 2, 3, 2, 3, 4, 3], [1, 1, 2, 2]],
     ![[1, 3, 3, 4, 3], [0, 0, 1, 1, 2, 4], [0, 0, 2, 2]]]
-private lemma a6400L32S0Size : Nat.card (grp a6400L32S0)=12288 := by
-  have h := stage a6400L32S0 a6400L32S1 a6400L32S0R (reduce (n:=32) (d:=2) (by decide))
-    a6400L32S0B (by decide +kernel) a6400L32S0T (by decide +kernel)
-    a6400L32S0N a6400L32S0C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [a6400L32S1Size] at h; exact h
+private lemma a6400L32S0Size : Nat.card (grp a6400L32S0)=12288 :=
+  stage a6400L32S1Size a6400L32S0R (reduce (d:=2) (by decide))
+    a6400L16S0B cosetWords6 cosetNext6 a6400L32S0C
 private lemma a6400L32Bridge : grp a6400L32S0=generated 32 a6400 := bridge a6400 a6400L32S0
     (by decide +kernel)
 private lemma a6400L32Size : Nat.card (generated 32 a6400)=12288 := a6400L32Bridge ▸ a6400L32S0Size
--- The concrete ambient order is normalized in the index calculation.
-set_option maxRecDepth 4096 in
-private lemma a6400L32Index : (generated 32 a6400).index=32 := by
-  have h := (generated 32 a6400).index_mul_card; rw [a6400L32Size] at h
-  have a : Nat.card (GroupAt 32)=393216 := ambient2 4
-  rw [a] at h; exact Nat.eq_of_mul_eq_mul_right (by decide) h
+private lemma a6400L32Index : (generated 32 a6400).index=32 :=
+  index_of_card 4 rfl a6400L32Size (by norm_num)
 /-- Exact finite orders and indices for these generators. -/
 public def ImageData : Prop :=
     Nat.card (generated 2 a6400)=6 ∧ (generated 2 a6400).index=1 ∧
@@ -698,49 +592,26 @@ private lemma ImageDataProof : ImageData := by
 /-- The integral generators, reduced at the chosen level. -/
 @[expose] public def swapped : List Entries :=
   [(13, 3, 21, 10), (2, 27, 1, 15), (1, 0, 7, 7)]
-private def b6400L2M0 : GroupAt 2 :=
-  unit (mat 2 0 1 1 1) (mat 2 1 1 1 0) (by decide +kernel)
-private def b6400L2M1 : GroupAt 2 :=
-  unit (mat 2 1 1 1 0) (mat 2 0 1 1 1) (by decide +kernel)
-private def b6400L2M2 : GroupAt 2 :=
-  unit (mat 2 1 1 0 1) (mat 2 1 1 0 1) (by decide +kernel)
-private def b6400L2S0 : Fin 3 → GroupAt 2 := ![b6400L2M0, b6400L2M1, b6400L2M2]
-private lemma b6400L2Bridge : grp b6400L2S0=generated 2 b6400 := bridge b6400 b6400L2S0
+private lemma b6400L2Bridge : grp a6400L2S0=generated 2 b6400 := bridge b6400 a6400L2S0
     (by decide +kernel)
-private def b6400L4M0 : GroupAt 4 :=
-  unit (mat 4 2 1 3 1) (mat 4 3 1 3 2) (by decide +kernel)
-private def b6400L4M1 : GroupAt 4 :=
-  unit (mat 4 3 1 3 2) (mat 4 2 1 3 1) (by decide +kernel)
 private def b6400L4M2 : GroupAt 4 :=
   unit (mat 4 1 1 0 3) (mat 4 1 1 0 3) (by decide +kernel)
-private def b6400L4S0 : Fin 3 → GroupAt 4 := ![b6400L4M0, b6400L4M1, b6400L4M2]
+private def b6400L4S0 : Fin 3 → GroupAt 4 := ![a6400L4M0, a6400L4M1, b6400L4M2]
 private lemma b6400L4Bridge : grp b6400L4S0=generated 4 b6400 := bridge b6400 b6400L4S0
     (by decide +kernel)
-private def b6400L8M0 : GroupAt 8 :=
-  unit (mat 8 2 5 3 5) (mat 8 7 1 7 6) (by decide +kernel)
-private def b6400L8M1 : GroupAt 8 :=
-  unit (mat 8 7 1 3 2) (mat 8 6 5 7 5) (by decide +kernel)
 private def b6400L8M2 : GroupAt 8 :=
   unit (mat 8 1 1 0 7) (mat 8 1 1 0 7) (by decide +kernel)
-private def b6400L8S0 : Fin 3 → GroupAt 8 := ![b6400L8M0, b6400L8M1, b6400L8M2]
+private def b6400L8S0 : Fin 3 → GroupAt 8 := ![a6400L8M0, a6400L8M1, b6400L8M2]
 private lemma b6400L8Bridge : grp b6400L8S0=generated 8 b6400 := bridge b6400 b6400L8S0
     (by decide +kernel)
-private def b6400L16M0 : GroupAt 16 :=
-  unit (mat 16 10 5 3 13) (mat 16 15 9 15 14) (by decide +kernel)
-private def b6400L16M1 : GroupAt 16 :=
-  unit (mat 16 15 1 11 2) (mat 16 6 5 7 5) (by decide +kernel)
 private def b6400L16M2 : GroupAt 16 :=
   unit (mat 16 9 9 0 15) (mat 16 9 1 0 15) (by decide +kernel)
-private def b6400L16S0 : Fin 3 → GroupAt 16 := ![b6400L16M0, b6400L16M1, b6400L16M2]
+private def b6400L16S0 : Fin 3 → GroupAt 16 := ![a6400L16M0, a6400L16M1, b6400L16M2]
 private lemma b6400L16Bridge : grp b6400L16S0=generated 16 b6400 := bridge b6400 b6400L16S0
     (by decide +kernel)
-private def b6400L32M0 : GroupAt 32 :=
-  unit (mat 32 10 21 3 13) (mat 32 15 25 31 14) (by decide +kernel)
-private def b6400L32M1 : GroupAt 32 :=
-  unit (mat 32 15 1 27 2) (mat 32 22 21 23 5) (by decide +kernel)
 private def b6400L32M2 : GroupAt 32 :=
   unit (mat 32 25 25 0 31) (mat 32 9 1 0 31) (by decide +kernel)
-private def b6400L32S0 : Fin 3 → GroupAt 32 := ![b6400L32M0, b6400L32M1, b6400L32M2]
+private def b6400L32S0 : Fin 3 → GroupAt 32 := ![a6400L32M0, a6400L32M1, b6400L32M2]
 private lemma b6400L32Bridge : grp b6400L32S0=generated 32 b6400 := bridge b6400 b6400L32S0
     (by decide +kernel)
 private def swappedL32M0 : GroupAt 32 :=
@@ -752,115 +623,45 @@ private def swappedL32M2 : GroupAt 32 :=
 private def swappedL32S0 : Fin 3 → GroupAt 32 := ![swappedL32M0, swappedL32M1, swappedL32M2]
 private lemma swappedL32Bridge : grp swappedL32S0=generated 32 swapped :=
     bridge swapped swappedL32S0 (by decide +kernel)
-private lemma b6400Ina6400L2 : generated 2 b6400 ≤ generated 2 a6400 := by
-  rw [←a6400L2Bridge,←b6400L2Bridge]
-  apply subgroup_in a6400L2S0 b6400L2S0 (![[0], [1], [2]])
-  decide +kernel
-private lemma a6400Inb6400L2 : generated 2 a6400 ≤ generated 2 b6400 := by
-  rw [←b6400L2Bridge,←a6400L2Bridge]
-  apply subgroup_in b6400L2S0 a6400L2S0 (![[0], [1], [2]])
-  decide +kernel
-private lemma b6400Ina6400L4 : generated 4 b6400 ≤ generated 4 a6400 := by
-  rw [←a6400L4Bridge,←b6400L4Bridge]
-  apply subgroup_in a6400L4S0 b6400L4S0 (![[0], [1], [0, 2, 0]])
-  decide +kernel
-private lemma a6400Inb6400L4 : generated 4 a6400 ≤ generated 4 b6400 := by
-  rw [←b6400L4Bridge,←a6400L4Bridge]
-  apply subgroup_in b6400L4S0 a6400L4S0 (![[0], [1], [0, 2, 0]])
-  decide +kernel
-private lemma b6400Ina6400L8 : generated 8 b6400 ≤ generated 8 a6400 := by
-  rw [←a6400L8Bridge,←b6400L8Bridge]
-  apply subgroup_in a6400L8S0 b6400L8S0 (![[0], [1], [0, 0, 0, 0, 0, 0, 0, 2, 0]])
-  decide +kernel
-private lemma a6400Inb6400L8 : generated 8 a6400 ≤ generated 8 b6400 := by
-  rw [←b6400L8Bridge,←a6400L8Bridge]
-  apply subgroup_in b6400L8S0 a6400L8S0 (![[0], [1], [0, 0, 0, 0, 0, 0, 0, 2, 0]])
-  decide +kernel
-private lemma b6400Ina6400L16 : generated 16 b6400 ≤ generated 16 a6400 := by
-  rw [←a6400L16Bridge,←b6400L16Bridge]
-  apply subgroup_in a6400L16S0 b6400L16S0 (![[0], [1], [0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0]])
-  decide +kernel
-private lemma a6400Inb6400L16 : generated 16 a6400 ≤ generated 16 b6400 := by
-  rw [←b6400L16Bridge,←a6400L16Bridge]
-  apply subgroup_in b6400L16S0 a6400L16S0 (![[0], [1], [0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0]])
-  decide +kernel
-private lemma swappedInb6400L32 : generated 32 swapped ≤ generated 32 b6400 := by
-  rw [←b6400L32Bridge,←swappedL32Bridge]
-  apply subgroup_in b6400L32S0 swappedL32S0 (![[1, 0, 2, 1, 2, 1, 1], [0, 0, 1, 1, 2, 1, 2],
-    [1, 1, 1, 2, 0, 2, 2]])
-  decide +kernel
-private lemma b6400InswappedL32 : generated 32 b6400 ≤ generated 32 swapped := by
-  rw [←swappedL32Bridge,←b6400L32Bridge]
-  apply subgroup_in swappedL32S0 b6400L32S0 (![[1, 0, 2, 1, 2, 1, 1], [0, 0, 1, 1, 2, 1, 2],
-    [1, 1, 1, 2, 0, 2, 2]])
-  decide +kernel
+private lemma a6400EqB6400L2 : generated 2 a6400 = generated 2 b6400 :=
+  a6400L2Bridge.symm.trans b6400L2Bridge
+private lemma a6400EqB6400L4 : generated 4 a6400 = generated 4 b6400 :=
+  generated_eq a6400L4Bridge b6400L4Bridge ![[0], [1], [0, 2, 0]]
+private lemma a6400EqB6400L8 : generated 8 a6400 = generated 8 b6400 :=
+  generated_eq a6400L8Bridge b6400L8Bridge ![[0], [1], [0, 0, 0, 0, 0, 0, 0, 2, 0]]
+private lemma a6400EqB6400L16 : generated 16 a6400 = generated 16 b6400 :=
+  generated_eq a6400L16Bridge b6400L16Bridge ![[0], [1], [0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0]]
+private lemma b6400EqSwappedL32 : generated 32 b6400 = generated 32 swapped :=
+  generated_eq b6400L32Bridge swappedL32Bridge ![[1, 0, 2, 1, 2, 1, 1], [0, 0, 1, 1, 2, 1, 2],
+    [1, 1, 1, 2, 0, 2, 2]]
 /-- The integral generators, reduced at the chosen level. -/
 @[expose] public def enlarged : List Entries :=
   [(10, 21, 3, 13), (15, 1, 27, 2), (7, 7, 0, 1), (31, 0, 0, 31)]
-private def enlargedL32M0 : GroupAt 32 :=
-  unit (mat 32 10 21 3 13) (mat 32 15 25 31 14) (by decide +kernel)
-private def enlargedL32M1 : GroupAt 32 :=
-  unit (mat 32 15 1 27 2) (mat 32 22 21 23 5) (by decide +kernel)
-private def enlargedL32M2 : GroupAt 32 :=
-  unit (mat 32 7 7 0 1) (mat 32 23 31 0 1) (by decide +kernel)
+-- The other matrices at this level are those already named for `a6400`.
 private def enlargedL32M3 : GroupAt 32 :=
   unit (mat 32 31 0 0 31) (mat 32 31 0 0 31) (by decide +kernel)
 private def enlargedL32S0 : Fin 4 → GroupAt 32 :=
-  ![enlargedL32M0, enlargedL32M1, enlargedL32M2, enlargedL32M3]
-private def enlargedL32M4 : GroupAt 32 :=
-  unit (mat 32 13 20 12 29) (mat 32 21 12 20 5) (by decide +kernel)
-private def enlargedL32M5 : GroupAt 32 :=
-  unit (mat 32 25 8 20 17) (mat 32 9 24 12 17) (by decide +kernel)
-private def enlargedL32M6 : GroupAt 32 :=
-  unit (mat 32 17 24 0 1) (mat 32 17 8 0 1) (by decide +kernel)
-private def enlargedL32M7 : GroupAt 32 :=
-  unit (mat 32 7 6 10 17) (mat 32 3 14 2 5) (by decide +kernel)
-private def enlargedL32M8 : GroupAt 32 :=
-  unit (mat 32 27 24 8 27) (mat 32 19 8 24 19) (by decide +kernel)
+  ![a6400L32M0, a6400L32M1, a6400L32M2, enlargedL32M3]
 private def enlargedL32S1 : Fin 6 → GroupAt 32 :=
-  ![enlargedL32M3, enlargedL32M4, enlargedL32M5, enlargedL32M6, enlargedL32M7, enlargedL32M8]
+  ![enlargedL32M3, a6400L32M3, a6400L32M4, a6400L32M5, a6400L32M6, a6400L32M7]
 private def enlargedL32M9 : GroupAt 32 :=
   unit (mat 32 5 8 24 5) (mat 32 13 24 8 13) (by decide +kernel)
-private def enlargedL32M10 : GroupAt 32 :=
-  unit (mat 32 13 16 16 29) (mat 32 5 16 16 21) (by decide +kernel)
 private def enlargedL32S2 : Fin 5 → GroupAt 32 :=
-  ![enlargedL32M4, enlargedL32M5, enlargedL32M6, enlargedL32M9, enlargedL32M10]
-private def enlargedL32M11 : GroupAt 32 :=
-  unit (mat 32 25 8 24 25) (mat 32 9 24 8 9) (by decide +kernel)
-private def enlargedL32M12 : GroupAt 32 :=
-  unit (mat 32 17 16 8 1) (mat 32 17 16 24 1) (by decide +kernel)
+  ![a6400L32M3, a6400L32M4, a6400L32M5, enlargedL32M9, a6400L32M8]
 private def enlargedL32M13 : GroupAt 32 :=
   unit (mat 32 1 24 8 17) (mat 32 1 8 24 17) (by decide +kernel)
 private def enlargedL32S3 : Fin 4 → GroupAt 32 :=
-  ![enlargedL32M6, enlargedL32M11, enlargedL32M12, enlargedL32M13]
-private def enlargedL32M14 : GroupAt 32 :=
-  unit (mat 32 1 16 0 1) (mat 32 1 16 0 1) (by decide +kernel)
-private def enlargedL32M15 : GroupAt 32 :=
-  unit (mat 32 17 16 16 17) (mat 32 17 16 16 17) (by decide +kernel)
-private def enlargedL32M16 : GroupAt 32 :=
-  unit (mat 32 1 0 16 1) (mat 32 1 0 16 1) (by decide +kernel)
+  ![a6400L32M5, a6400L32M9, a6400L32M10, enlargedL32M13]
 private def enlargedL32M17 : GroupAt 32 :=
   unit (mat 32 1 0 16 17) (mat 32 1 0 16 17) (by decide +kernel)
 private def enlargedL32S4 : Fin 4 → GroupAt 32 :=
-  ![enlargedL32M14, enlargedL32M15, enlargedL32M16, enlargedL32M17]
-private def enlargedL32S5 : Fin 0 → GroupAt 32 := Fin.elim0
-private lemma enlargedL32S5Size : Nat.card (grp enlargedL32S5)=1 := emp _
-private def enlargedL32M18 : GroupAt 32 :=
-  unit (mat 32 1 0 0 1) (mat 32 1 0 0 1) (by decide +kernel)
-private def enlargedL32M19 : GroupAt 32 :=
-  unit (mat 32 17 0 16 17) (mat 32 17 0 16 17) (by decide +kernel)
-private def enlargedL32M20 : GroupAt 32 :=
-  unit (mat 32 1 16 16 1) (mat 32 1 16 16 1) (by decide +kernel)
+  ![a6400L32M11, a6400L32M12, a6400L32M13, enlargedL32M17]
 private def enlargedL32M21 : GroupAt 32 :=
   unit (mat 32 1 16 16 17) (mat 32 1 16 16 17) (by decide +kernel)
-private def enlargedL32M22 : GroupAt 32 :=
-  unit (mat 32 17 16 0 17) (mat 32 17 16 0 17) (by decide +kernel)
 private def enlargedL32M23 : GroupAt 32 :=
   unit (mat 32 17 16 0 1) (mat 32 17 16 0 1) (by decide +kernel)
 private def enlargedL32M24 : GroupAt 32 :=
   unit (mat 32 1 0 0 17) (mat 32 1 0 0 17) (by decide +kernel)
-private def enlargedL32M25 : GroupAt 32 :=
-  unit (mat 32 17 0 0 17) (mat 32 17 0 0 17) (by decide +kernel)
 private def enlargedL32M26 : GroupAt 32 :=
   unit (mat 32 17 0 0 1) (mat 32 17 0 0 1) (by decide +kernel)
 private def enlargedL32M27 : GroupAt 32 :=
@@ -870,12 +671,10 @@ private def enlargedL32M28 : GroupAt 32 :=
 private def enlargedL32M29 : GroupAt 32 :=
   unit (mat 32 17 0 16 1) (mat 32 17 0 16 1) (by decide +kernel)
 private def enlargedL32S4R : Fin 16 → GroupAt 32 :=
-  ![enlargedL32M18, enlargedL32M14, enlargedL32M15, enlargedL32M16, enlargedL32M17,
-    enlargedL32M19, enlargedL32M20, enlargedL32M21, enlargedL32M22, enlargedL32M23,
-    enlargedL32M24, enlargedL32M25, enlargedL32M26, enlargedL32M27, enlargedL32M28,
+  ![a6400L32M14, a6400L32M11, a6400L32M12, a6400L32M13, enlargedL32M17,
+    a6400L32M15, a6400L32M16, enlargedL32M21, a6400L32M17, enlargedL32M23,
+    enlargedL32M24, a6400L32M18, enlargedL32M26, enlargedL32M27, enlargedL32M28,
     enlargedL32M29]
-private def enlargedL32S4B : Fin 0 → List (Fin 4) :=
-  Fin.elim0
 private def enlargedL32S4T : Fin 16 → List (Fin 4) :=
   ![[], [0], [1], [2], [3], [0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3], [0, 1, 2], [0, 1,
     3], [0, 2, 3], [1, 2, 3], [0, 1, 2, 3]]
@@ -888,21 +687,14 @@ private def enlargedL32S4C : Fin 16 → Fin 4 → List (Fin 0) :=
     []], ![[], [], [], []], ![[], [], [], []], ![[], [], [], []], ![[], [], [], []], ![[], [],
     [], []], ![[], [], [], []], ![[], [], [], []], ![[], [], [], []], ![[], [], [], []], ![[],
     [], [], []], ![[], [], [], []]]
-private lemma enlargedL32S4Size : Nat.card (grp enlargedL32S4)=16 := by
-  have h := stage enlargedL32S4 enlargedL32S5 enlargedL32S4R (reduce (n:=32) (d:=32) (by decide))
-    enlargedL32S4B (by decide +kernel) enlargedL32S4T (by decide +kernel)
-    enlargedL32S4N enlargedL32S4C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [enlargedL32S5Size] at h; exact h
-private def enlargedL32M30 : GroupAt 32 :=
-  unit (mat 32 9 0 24 25) (mat 32 25 0 8 9) (by decide +kernel)
-private def enlargedL32M31 : GroupAt 32 :=
-  unit (mat 32 9 24 0 25) (mat 32 25 8 0 9) (by decide +kernel)
+private lemma enlargedL32S4Size : Nat.card (grp enlargedL32S4)=16 :=
+  stage (emp Fin.elim0) enlargedL32S4R (reduce (d:=32) (by decide))
+    Fin.elim0 enlargedL32S4T enlargedL32S4N enlargedL32S4C
 private def enlargedL32M32 : GroupAt 32 :=
   unit (mat 32 25 0 0 9) (mat 32 9 0 0 25) (by decide +kernel)
 private def enlargedL32S3R : Fin 8 → GroupAt 32 :=
-  ![enlargedL32M18, enlargedL32M6, enlargedL32M11, enlargedL32M12, enlargedL32M13,
-    enlargedL32M30, enlargedL32M31, enlargedL32M32]
+  ![a6400L32M14, a6400L32M5, a6400L32M9, a6400L32M10, enlargedL32M13,
+    a6400L32M19, a6400L32M21, enlargedL32M32]
 private def enlargedL32S3B : Fin 4 → List (Fin 4) :=
   ![[0, 0], [1, 1], [2, 2], [0, 2, 3]]
 private def enlargedL32S3T : Fin 8 → List (Fin 4) :=
@@ -914,14 +706,9 @@ private def enlargedL32S3C : Fin 8 → Fin 4 → List (Fin 4) :=
   ![![[], [], [], []], ![[0], [], [0, 2, 3], [2, 3]], ![[], [1], [], []], ![[0, 2, 3], [], [2],
     [0, 3]], ![[2, 3], [], [0, 3], [0, 2]], ![[0], [1], [0, 2, 3], [2, 3]], ![[0, 2, 3], [1],
     [2], [0, 3]], ![[2, 3], [1], [0, 3], [0, 2]]]
-private lemma enlargedL32S3Size : Nat.card (grp enlargedL32S3)=128 := by
-  have h := stage enlargedL32S3 enlargedL32S4 enlargedL32S3R (reduce (n:=32) (d:=16) (by decide))
-    enlargedL32S3B (by decide +kernel) enlargedL32S3T (by decide +kernel)
-    enlargedL32S3N enlargedL32S3C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [enlargedL32S4Size] at h; exact h
-private def enlargedL32M33 : GroupAt 32 :=
-  unit (mat 32 21 28 16 13) (mat 32 29 4 16 5) (by decide +kernel)
+private lemma enlargedL32S3Size : Nat.card (grp enlargedL32S3)=128 :=
+  stage enlargedL32S4Size enlargedL32S3R (reduce (d:=16) (by decide))
+    enlargedL32S3B enlargedL32S3T enlargedL32S3N enlargedL32S3C
 private def enlargedL32M34 : GroupAt 32 :=
   unit (mat 32 1 12 20 17) (mat 32 17 20 12 1) (by decide +kernel)
 private def enlargedL32M35 : GroupAt 32 :=
@@ -929,7 +716,7 @@ private def enlargedL32M35 : GroupAt 32 :=
 private def enlargedL32M36 : GroupAt 32 :=
   unit (mat 32 9 20 8 1) (mat 32 25 12 24 1) (by decide +kernel)
 private def enlargedL32S2R : Fin 8 → GroupAt 32 :=
-  ![enlargedL32M18, enlargedL32M4, enlargedL32M5, enlargedL32M9, enlargedL32M33,
+  ![a6400L32M14, a6400L32M3, a6400L32M4, enlargedL32M9, a6400L32M23,
     enlargedL32M34, enlargedL32M35, enlargedL32M36]
 private def enlargedL32S2B : Fin 4 → List (Fin 5) :=
   ![[2], [0, 0], [1, 1], [3, 4]]
@@ -944,16 +731,13 @@ private def enlargedL32S2C : Fin 8 → Fin 5 → List (Fin 4) :=
     2], [3]], ![[1, 1, 1, 3, 3], [2], [0], [], [0, 0, 0, 1, 1, 1, 2, 3]], ![[1], [], [0], [0,
     1, 2, 2, 2], [3]], ![[1, 1, 3, 3], [2], [0], [0, 1, 2, 2, 2], [3]], ![[1, 1, 1, 3, 3], [2],
     [0], [0, 1, 2, 2, 2], [3]]]
-private lemma enlargedL32S2Size : Nat.card (grp enlargedL32S2)=1024 := by
-  have h := stage enlargedL32S2 enlargedL32S3 enlargedL32S2R (reduce (n:=32) (d:=8) (by decide))
-    enlargedL32S2B (by decide +kernel) enlargedL32S2T (by decide +kernel)
-    enlargedL32S2N enlargedL32S2C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [enlargedL32S3Size] at h; exact h
+private lemma enlargedL32S2Size : Nat.card (grp enlargedL32S2)=1024 :=
+  stage enlargedL32S3Size enlargedL32S2R (reduce (d:=8) (by decide))
+    enlargedL32S2B enlargedL32S2T enlargedL32S2N enlargedL32S2C
 private def enlargedL32M37 : GroupAt 32 :=
   unit (mat 32 25 26 22 15) (mat 32 29 18 30 27) (by decide +kernel)
 private def enlargedL32S1R : Fin 4 → GroupAt 32 :=
-  ![enlargedL32M18, enlargedL32M3, enlargedL32M7, enlargedL32M37]
+  ![a6400L32M14, enlargedL32M3, a6400L32M6, enlargedL32M37]
 private def enlargedL32S1B : Fin 5 → List (Fin 6) :=
   ![[1], [2], [3], [0, 5], [4, 4]]
 private def enlargedL32S1T : Fin 4 → List (Fin 6) :=
@@ -964,18 +748,11 @@ private def enlargedL32S1C : Fin 4 → Fin 6 → List (Fin 5) :=
   ![![[], [0], [1], [2], [], [3]], ![[], [0], [1], [2], [], [3]], ![[], [0, 0, 0, 3, 3], [0, 1,
     0, 2, 2, 2], [2, 2, 2, 3, 3, 3, 3], [4], [3, 3, 3, 4, 4]], ![[], [0, 0, 0, 3, 3], [0, 1, 0,
     2, 2, 2], [2, 2, 2, 3, 3, 3, 3], [4], [3, 3, 3, 4, 4]]]
-private lemma enlargedL32S1Size : Nat.card (grp enlargedL32S1)=4096 := by
-  have h := stage enlargedL32S1 enlargedL32S2 enlargedL32S1R (reduce (n:=32) (d:=4) (by decide))
-    enlargedL32S1B (by decide +kernel) enlargedL32S1T (by decide +kernel)
-    enlargedL32S1N enlargedL32S1C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [enlargedL32S2Size] at h; exact h
-private def enlargedL32M38 : GroupAt 32 :=
-  unit (mat 32 6 27 21 2) (mat 32 26 17 31 14) (by decide +kernel)
-private def enlargedL32M39 : GroupAt 32 :=
-  unit (mat 32 9 10 29 31) (mat 32 3 30 23 5) (by decide +kernel)
+private lemma enlargedL32S1Size : Nat.card (grp enlargedL32S1)=4096 :=
+  stage enlargedL32S2Size enlargedL32S1R (reduce (d:=4) (by decide))
+    enlargedL32S1B enlargedL32S1T enlargedL32S1N enlargedL32S1C
 private def enlargedL32S0R : Fin 6 → GroupAt 32 :=
-  ![enlargedL32M18, enlargedL32M0, enlargedL32M1, enlargedL32M2, enlargedL32M38, enlargedL32M39]
+  ![a6400L32M14, a6400L32M0, a6400L32M1, a6400L32M2, a6400L32M28, a6400L32M29]
 private def enlargedL32S0B : Fin 6 → List (Fin 4) :=
   ![[3], [0, 1], [1, 0], [2, 2], [0, 0, 0], [0, 2, 0, 2]]
 private def enlargedL32S0T : Fin 6 → List (Fin 4) :=
@@ -986,12 +763,9 @@ private def enlargedL32S0C : Fin 6 → Fin 4 → List (Fin 6) :=
   ![![[], [], [], [0]], ![[1, 2, 4, 1], [1], [], [0]], ![[2], [2, 2, 4, 1], [], [0]], ![[1, 1,
     1, 1, 2, 3, 3, 5], [1, 3, 4, 4, 4, 5, 4], [3], [0]], ![[3, 3, 3, 5], [1, 3, 4, 3, 4, 5, 4],
     [2, 2, 3, 3], [0]], ![[2, 4, 4, 5, 4], [1, 1, 2, 2, 3, 5], [1, 1, 3, 3], [0]]]
-private lemma enlargedL32S0Size : Nat.card (grp enlargedL32S0)=24576 := by
-  have h := stage enlargedL32S0 enlargedL32S1 enlargedL32S0R (reduce (n:=32) (d:=2) (by decide))
-    enlargedL32S0B (by decide +kernel) enlargedL32S0T (by decide +kernel)
-    enlargedL32S0N enlargedL32S0C (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
-  rw [enlargedL32S1Size] at h; exact h
+private lemma enlargedL32S0Size : Nat.card (grp enlargedL32S0)=24576 :=
+  stage enlargedL32S1Size enlargedL32S0R (reduce (d:=2) (by decide))
+    enlargedL32S0B enlargedL32S0T enlargedL32S0N enlargedL32S0C
 private lemma enlargedL32Bridge : grp enlargedL32S0=generated 32 enlarged :=
     bridge enlarged enlargedL32S0 (by decide +kernel)
 private lemma a6400InenlargedL32 : generated 32 a6400 ≤ generated 32 enlarged := by
@@ -1000,11 +774,7 @@ private lemma a6400InenlargedL32 : generated 32 a6400 ≤ generated 32 enlarged 
   decide +kernel
 private lemma grpMap {G H : Type*} [Group G] [Group H] {m : ℕ} (a : Fin m → G) (b : Fin m → H)
     (φ : G →* H) (eq : ∀ i, φ (a i) = b i) : (grp a).map φ = grp b := by
-  apply le_antisymm
-  · apply Subgroup.map_le_iff_le_comap.mpr; apply (Subgroup.closure_le _).mpr
-    rintro _ ⟨i,rfl⟩; change φ (a i)∈grp b; rw [eq]; exact Subgroup.subset_closure ⟨i,rfl⟩
-  · apply (Subgroup.closure_le _).mpr; rintro _ ⟨i,rfl⟩
-    exact ⟨a i,Subgroup.subset_closure ⟨i,rfl⟩,eq i⟩
+  rw [grp,MonoidHom.map_closure,←Set.range_comp,show ⇑φ ∘ a=b from funext eq,grp]
 private def chi0 (d : (ZMod 32)ˣ) : Multiplicative (ZMod 2) := Multiplicative.ofAdd
   (if d.val.val%8=1 ∨ d.val.val%8=3 then 0 else 1)
 private def chi : (ZMod 32)ˣ →* Multiplicative (ZMod 2) where
@@ -1029,8 +799,7 @@ private lemma twistImage : (generated 32 a6400).map twisting=generated 32 b6400 
 public def swapU : GroupAt 32 := unit (mat 32 0 1 1 0) (mat 32 0 1 1 0) (by decide +kernel)
 private lemma conjugate : (generated 32 a6400).map (MulAut.conj swapU).toMonoidHom=generated
     32 b6400 := by
-  have eq := le_antisymm b6400InswappedL32 swappedInb6400L32
-  rw [eq,←a6400L32Bridge,←swappedL32Bridge]; exact grpMap _ _ _ (by decide +kernel)
+  rw [b6400EqSwappedL32,←a6400L32Bridge,←swappedL32Bridge]; exact grpMap _ _ _ (by decide +kernel)
 private lemma minus : -(1:GroupAt 32)∉generated 32 a6400 := by
   intro bad; have sub : grp enlargedL32S0≤grp a6400L32S0 := by
     apply (Subgroup.closure_le _).mpr; rintro _ ⟨i,rfl⟩
@@ -1056,6 +825,11 @@ private lemma inter : A⊓B=A⊓ch.ker := by
     · rename_i h; exact ⟨m,e ▸ h⟩
     · exact (negNot ha (e ▸ m)).elim
   · rintro ⟨h,k⟩; exact ⟨h,M,h,show (if ch M=1 then M else -M)=M from ite_eq_left k⟩
+/-- The kernel of `φ` restricted to a subgroup `H` is the set of elements of `H` that `φ` kills. -/
+private def kerRestrict {G D : Type*} [Group G] [Group D] (H : Subgroup G) (φ : G →* D) :
+    (φ.comp H.subtype).ker ≃ {x // x∈H ∧ φ x=1} where
+  toFun x := ⟨x.val.val,x.val.prop,x.prop⟩
+  invFun x := ⟨⟨x.val,x.prop.1⟩,x.prop.2⟩
 private lemma sizeInter : Nat.card (A⊓B : Subgroup (GroupAt 32))=6144 := by
   let chiA := ch.comp A.subtype
   let negElt := a6400L32S0 2
@@ -1069,11 +843,7 @@ private lemma sizeInter : Nat.card (A⊓B : Subgroup (GroupAt 32))=6144 := by
       have w := (by decide +kernel : ∀ t : Multiplicative (ZMod 2),t≠1 →
         t=Multiplicative.ofAdd (1:ZMod 2)) t z
       exact v.trans w.symm
-  let equiv : chiA.ker ≃ (A⊓ch.ker : Subgroup (GroupAt 32)) := {
-    toFun := fun x => ⟨x.val.val,x.val.prop,x.prop⟩
-    invFun := fun x => ⟨⟨x.val,x.prop.1⟩,x.prop.2⟩
-    left_inv := fun _ => rfl
-    right_inv := fun _ => rfl }
+  let equiv : chiA.ker ≃ (A⊓ch.ker : Subgroup (GroupAt 32)) := kerRestrict A ch
   have m := Subgroup.card_ker_mul_card_of_surjective sur
   have c : Nat.card (Multiplicative (ZMod 2))=2 := by
     change Nat.card (ZMod 2)=2; exact Nat.card_zmod _
@@ -1108,11 +878,7 @@ private lemma kdata : {a : GroupAt 32 | a∈A ∧ reduce (by decide : 16∣32) a
   have mc := ρ.ker.index_mul_card; rw [Subgroup.index_ker,eq,a6400L16Size] at mc
   have cardA : Nat.card A=12288 := a6400L32Size; rw [cardA] at mc
   let V := {a : GroupAt 32 | a∈A ∧ reduce (by decide : 16∣32) a=1}
-  let equiv : ρ.ker ≃ V := {
-    toFun := fun z => ⟨z.val.val,z.val.prop,z.prop⟩
-    invFun := fun z => ⟨⟨z.val,z.prop.1⟩,z.prop.2⟩
-    left_inv := fun _ => rfl
-    right_inv := fun _ => rfl }
+  let equiv : ρ.ker ≃ V := kerRestrict A _
   have sz : V.ncard=8 := by change Nat.card V=8; rw [←Nat.card_congr equiv]; omega
   have incl : Set.range shift⊆V := by
     rintro _ ⟨i,rfl⟩
@@ -1162,9 +928,8 @@ public theorem the_first_separation_of_two_conductor_6400_twist_images_at_level_
     (∀ (K : Type) [Field K] [CharZero K] (s x y : K),s^2= -2 →
       (y^2=x^3+x^2-83*x+713 ↔ (-2*s*y)^2=(-2*x-1)^3+(-2*x-1)^2-333*(-2*x-1)-6037)) ∧
     E.Δ= -200000000 ∧ E'.Δ= -12800000000 ∧ E.c₄^3/E.Δ= -320 ∧ E'.c₄^3/E'.Δ= -320 := by
-  exact ⟨ImageDataProof,le_antisymm a6400Inb6400L2 b6400Ina6400L2,
-    le_antisymm a6400Inb6400L4 b6400Ina6400L4,le_antisymm a6400Inb6400L8 b6400Ina6400L8,
-    le_antisymm a6400Inb6400L16 b6400Ina6400L16,twistImage,diff,conjugate,bSz,sizeInter,inter,kdata,
+  exact ⟨ImageDataProof,a6400EqB6400L2,a6400EqB6400L4,a6400EqB6400L8,a6400EqB6400L16,
+    twistImage,diff,conjugate,bSz,sizeInter,inter,kdata,
     fun _ _ _ _ x y h => changeVar h x y,by decide +kernel,by decide +kernel,by decide +kernel,
     by decide +kernel⟩
 end MetaMathlibExt
