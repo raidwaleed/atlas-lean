@@ -12,6 +12,7 @@ public import Mathlib.Topology.Covering.FundamentalGroupCircle
 public import Mathlib.Topology.TietzeExtension
 public import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import MathlibExt.Topology.Homotopy.CirclePhase
 
 /-!
 # Circle-valued extensions from a knot in a solid torus
@@ -24,7 +25,6 @@ Tietze extension is applied only to real-valued functions, not to circle-valued 
 public noncomputable section
 
 open Topology Set Function ContinuousMap
-open scoped unitInterval
 
 namespace SolidTorusKnot
 
@@ -33,71 +33,29 @@ private abbrev π : C(ℝ, 𝕋) := ⟨(↑), continuous_quotient_mk'⟩
 
 local notation "winding" => AddCircle.circleMapDegree
 
-private lemma compute (f : C(𝕋, 𝕋)) (k : ℤ) (u : C(𝕋, ℝ))
-    (h : ∀ x, f x = k • x + π (u x)) : winding f = k := by
-  let l : C(ℝ, ℝ) := ⟨fun t ↦ k • t + u (π t), by fun_prop⟩
-  have e := AddCircle.circleMapDegree_eq_lift f l fun t ↦ by
-    rw [h]; change (↑(k • (t : ℝ) + u (π t)) : 𝕋) = _
-    rw [AddCircle.coe_add, AddCircle.coe_zsmul]; rfl
-  have h1 : π 1 = 0 := AddCircle.coe_period 1
-  have h0 : π 0 = 0 := rfl
-  change (winding f : ℝ) = (k • (1 : ℝ) + u (π 1)) - (k • (0 : ℝ) + u (π 0)) at e
-  simpa [h1, h0] using e
+private lemma winding_eq {f g : C(𝕋, 𝕋)} (h : f.Homotopic g) : winding f = winding g :=
+  (AddCircle.homotopic_iff_circleMapDegree_eq f g).mp h
 
-private lemma decompose (f : C(𝕋, 𝕋)) :
-    ∃ u : C(𝕋, ℝ), ∀ x, f x = winding f • x + π (u x) := by
-  let F := f.comp π
-  let a := (AddCircle.equivIco 1 0 (F 0)).val
-  have ha : π a = F 0 := AddCircle.coe_equivIco ..
-  obtain ⟨L, ⟨_, hL⟩, _⟩ := (AddCircle.isCoveringMap_coe (1 : ℝ)).existsUnique_continuousMap_lifts
-    F 0 a ha
-  have lifts (r : ℝ) : π (L r) = f (π r) := congrFun hL r
-  have deg := AddCircle.circleMapDegree_eq_lift f L lifts
-  let B : C(ℝ, ℝ) := ⟨fun r ↦ L r - winding f • r, by fun_prop⟩
-  change (winding f : ℝ) = L 1 - L 0 at deg
-  have seam : B 0 = B 1 := by
-    simp [B]; linarith
-  refine ⟨⟨AddCircle.liftIco 1 0 B,
-    AddCircle.liftIco_zero_continuous seam B.continuous.continuousOn⟩,
-    fun x ↦ ?_⟩
-  let r := AddCircle.equivIco 1 0 x
-  have hr : π (r : ℝ) = x := AddCircle.coe_equivIco ..
-  rw [← hr]; change f (π (r : ℝ)) = _ + π (AddCircle.liftIco 1 0 B (π (r : ℝ)))
-  erw [AddCircle.liftIco_zero_coe_apply (f := (B : ℝ → ℝ)) (by simpa using r.property)]
-  rw [← lifts]
-  change (↑(L r) : 𝕋) = _ + ↑(L r - winding f • (r : ℝ))
-  rw [AddCircle.coe_sub, AddCircle.coe_zsmul]; change _ = (winding f • ((r : ℝ) : 𝕋)) + _; abel
+private lemma winding_comp (g f : C(𝕋, 𝕋)) : winding (g.comp f) = winding g * winding f := by
+  rw [winding_eq ((AddCircle.homotopic_degree_zsmul g).comp (AddCircle.homotopic_degree_zsmul f)),
+    ← AddCircle.circleMapDegree_zsmul (winding g * winding f)]
+  congr 1; ext x; exact smul_smul (winding g) (winding f) x
 
-@[simp] theorem winding_id : winding (ContinuousMap.id 𝕋) = 1 :=
-  compute _ 1 0 fun _ ↦ by simp [π]
+@[simp] theorem winding_id : winding (ContinuousMap.id 𝕋) = 1 := by
+  rw [← AddCircle.circleMapDegree_zsmul 1]; congr 1; ext x; exact (one_smul ℤ x).symm
 
 variable {D : Type*} [TopologicalSpace D]
 
 def core (y : D) : C(𝕋, 𝕋 × D) := (ContinuousMap.id _).prodMk (.const _ y)
 
-private lemma ambient [ContractibleSpace D] (F : C(𝕋 × D, 𝕋)) :
-    ∃ (k : ℤ) (v : C(𝕋 × D, ℝ)), ∀ z, F z = k • z.1 + π (v z) := by
-  obtain ⟨c, ⟨H⟩⟩ := id_nullhomotopic D
-  let g := F.comp (core c)
-  obtain ⟨u, hu⟩ := decompose g
-  let k := winding g
-  let M : C(I × (𝕋 × D), 𝕋) :=
-    ⟨fun q ↦ F (q.2.1, H.symm (q.1, q.2.2)) - k • q.2.1, by fun_prop⟩
-  have h₀ (z : 𝕋 × D) : M (0, z) = π ((u.comp .fst) z) := by
-    change F (_, H.symm (0, _)) - _ = _; rw [H.symm.apply_zero]
-    exact sub_eq_iff_eq_add'.mpr (hu z.1)
-  let L := (AddCircle.isCoveringMap_coe (1 : ℝ)).liftHomotopy M (u.comp .fst) h₀
-  -- Move the phase on the core across the contraction by homotopy lifting.
-  refine ⟨k, L.curry 1, fun z ↦ ?_⟩
-  have eq := congrFun ((AddCircle.isCoveringMap_coe (1 : ℝ)).liftHomotopy_lifts M _ h₀) (1, z)
-  change π (L (1, z)) = F (_, H.symm (1, _)) - k • z.1 at eq
-  rw [H.symm.apply_one] at eq; exact (eq_sub_iff_add_eq'.mp eq).symm
+private lemma core_homotopic [ContractibleSpace D] (F : C(𝕋 × D, 𝕋)) (c : D) :
+    F.Homotopic ((F.comp (core c)).comp .fst) := by
+  obtain ⟨d, h⟩ := id_nullhomotopic D
+  have hc : (ContinuousMap.id D).Homotopic (.const D c) :=
+    h.trans (h.comp (.refl (.const D c))).symm
+  exact (Homotopic.refl F).comp ((Homotopic.refl .fst).prodMk (hc.comp (.refl .snd)))
 
 variable (i : C(𝕋, 𝕋 × D)) (f : C(𝕋, 𝕋))
-
-private lemma core_winding {F : C(𝕋 × D, 𝕋)} {k : ℤ} {v : C(𝕋 × D, ℝ)}
-    (hv : ∀ z, F z = k • z.1 + π (v z)) (c : D) : winding (F.comp (core c)) = k :=
-  compute _ k (v.comp (core c)) fun x ↦ hv (x, c)
 
 /-- **A prescribed core degree multiplies the winding of a knot on restriction.**
 Let the circle be closed-embedded in a normal product of a circle with a contractible
@@ -112,23 +70,21 @@ edition, §1.1, Exercise 16(c), p. 39. The prescribed-degree extension test is d
 theorem extension_degree [ContractibleSpace D] [NormalSpace (𝕋 × D)] (hi : IsClosedEmbedding i)
     (c : D) (k : ℤ) : (∃ F : C(𝕋 × D, 𝕋), F.comp i = f ∧ winding (F.comp (core c)) = k) ↔
       winding f = k * winding (ContinuousMap.fst.comp i) := by
-  let l := ContinuousMap.fst.comp i
-  obtain ⟨u, hu⟩ := decompose l
+  let m : C(𝕋, 𝕋) := ⟨fun x ↦ k • x, by fun_prop⟩
+  have hm : winding m = k := AddCircle.circleMapDegree_zsmul k
   constructor
-  · rintro ⟨F, rfl, rfl⟩; obtain ⟨k, v, hv⟩ := ambient F
-    rw [core_winding hv]; apply compute _ _ ((k • u) + v.comp i); intro x
-    change F (i x) = _; rw [hv]; change k • l x + _ = _; rw [hu, smul_add, smul_smul]
-    change _ = _ + (↑(k • u x + v (i x)) : 𝕋); rw [AddCircle.coe_add, AddCircle.coe_zsmul]
-    exact add_assoc ..
-  · intro hk; obtain ⟨v, hv⟩ := decompose f
-    obtain ⟨V, hV⟩ := (v - k • u).exists_extension hi
-    let F : C(𝕋 × D, 𝕋) := (k • ContinuousMap.fst) + π.comp V
-    refine ⟨F, ?_, core_winding (v := V) (fun _ ↦ rfl) c⟩; ext x
-    have eq : V (i x) = v x - k • u x := DFunLike.congr_fun hV x
-    change k • l x + π (V (i x)) = f x
-    rw [hv, eq, hu, smul_add, smul_smul, hk]
-    rw [show π (v x - k • u x) = π (v x) - k • π (u x) by
-      change (↑(v x - k • u x) : 𝕋) = _; rw [AddCircle.coe_sub, AddCircle.coe_zsmul]; rfl]; abel
+  · rintro ⟨F, rfl, rfl⟩; rw [← winding_comp]
+    exact winding_eq ((core_homotopic F c).comp (.refl i))
+  · intro hk
+    obtain ⟨u, hu⟩ := (AddCircle.Phase.homotopic_iff (m.comp (ContinuousMap.fst.comp i)) f).mp <|
+      (AddCircle.homotopic_iff_circleMapDegree_eq _ _).mpr (by rw [winding_comp, hm, hk])
+    obtain ⟨V, hV⟩ := u.exists_extension hi
+    refine ⟨m.comp .fst + π.comp V, ?_, ?_⟩
+    · ext x; change m (i x).1 + (↑(V (i x)) : 𝕋) = f x
+      rw [show V (i x) = u x from DFunLike.congr_fun hV x, hu]; exact add_sub_cancel ..
+    · refine (winding_eq ?_).symm.trans hm
+      exact (AddCircle.Phase.homotopic_iff _ _).mpr
+        ⟨V.comp (core c), fun x ↦ (add_sub_cancel_left (m x) _).symm⟩
 
 /-- **A circle map on a solid-torus knot extends when its degree is divisible by the winding.**
 Suppose the embedded circle has longitudinal winding $d$. A specified map on that circle of
@@ -171,19 +127,6 @@ theorem retract_iff [ContractibleSpace D] [NormalSpace (𝕋 × D)] (hi : IsClos
   · rintro ⟨F, hF⟩; refine ⟨(e : C(_, _)).comp F, ?_⟩
     rintro ⟨_, x, rfl⟩; exact congrArg e (DFunLike.congr_fun hF x)
 
-private lemma winding_homotopic {f g : C(𝕋, 𝕋)} (H : f.Homotopy g) : winding f = winding g := by
-  obtain ⟨u, hu⟩ := decompose f
-  let M := H.toContinuousMap - f.comp .snd
-  have h₀ (x : 𝕋) : M (0, x) = π (0 : ℝ) := by
-    change H (0, x) - f x = 0; simp
-  let K := (AddCircle.isCoveringMap_coe (1 : ℝ)).liftHomotopy M (.const _ (0 : ℝ)) h₀
-  apply Eq.symm; apply compute _ _ (u + K.curry 1); intro x
-  have eq := congrFun ((AddCircle.isCoveringMap_coe (1 : ℝ)).liftHomotopy_lifts M
-    (.const _ (0 : ℝ)) h₀) (1, x)
-  change π (K (1, x)) = H (1, x) - f x at eq
-  rw [H.apply_one] at eq; rw [← sub_add_cancel (g x) (f x), ← eq, hu]
-  change _ = _ + (↑(u x + K (1, x)) : 𝕋); rw [AddCircle.coe_add]; change _ = _ + (π _ + π _); abel
-
 /-- **The core degree classifies extensions up to homotopy fixed on the knot.**
 Two circle-valued maps on a solid torus that agree on a parametrized circle are homotopic
 while fixing those values exactly when their degrees on the core circle agree. This remains
@@ -196,27 +139,19 @@ online edition, §1.1, Exercise 16(c), p. 39. The relative classification is not
 theorem relative_iff [ContractibleSpace D] (F G : C(𝕋 × D, 𝕋)) (h : F.comp i = G.comp i) (c : D) :
     F.HomotopicRel G (range i) ↔ winding (F.comp (core c)) = winding (G.comp (core c)) := by
   constructor
-  · rintro ⟨H⟩; exact winding_homotopic (H.toHomotopy.compContinuousMap (core c))
-  · obtain ⟨k, u, hu⟩ := ambient F; obtain ⟨m, v, hv⟩ := ambient G
-    rw [core_winding hu, core_winding hv]; rintro rfl
-    let w : C(𝕋 × D, ℝ) := v - u
-    have lift (z : 𝕋 × D) : π (w z) = G z - F z := by
-      rw [hu, hv]; change (↑(v z - u z) : 𝕋) = _; rw [AddCircle.coe_sub]; abel
-    have onKnot (x : 𝕋) : π (w (i x)) = 0 := by
-      rw [lift]; exact sub_eq_zero.mpr (DFunLike.congr_fun h x).symm
-    have fixed (x : 𝕋) : w (i x) = w (i 0) := (AddCircle.isCoveringMap_coe (1 : ℝ)).const_of_comp
-      (w.continuous.comp i.continuous) (fun a b ↦ (onKnot a).trans (onKnot b).symm) x 0
-    let a := w (i 0)
-    let H : C(I × (𝕋 × D), 𝕋) := F.comp .snd + π.comp
-      ⟨fun q ↦ (q.1 : ℝ) * (w q.2 - a), by fun_prop⟩
-    refine ⟨⟨⟨H, fun z ↦ ?_, fun z ↦ ?_⟩, ?_⟩⟩
-    · change F z + π (0 * _) = F z; simp [π]
-    · change F z + π (1 * (w z - a)) = G z
-      rw [one_mul]; change _ + (↑(w z - a) : 𝕋) = _
-      rw [AddCircle.coe_sub]; change _ + (π (w z) - π (w (i 0))) = _
-      rw [onKnot, sub_zero, lift]; abel
-    · rintro t _ ⟨x, rfl⟩; change F _ + π ((t : ℝ) * (w (i x) - w (i 0))) = _
-      rw [fixed]; simp [π]
+  · intro H; exact winding_eq (H.homotopic.comp (.refl (core c)))
+  · intro e
+    have H := ((AddCircle.homotopic_iff_circleMapDegree_eq _ _).mpr e).comp
+      (.refl (ContinuousMap.fst : C(𝕋 × D, 𝕋)))
+    obtain ⟨w, hw⟩ := (AddCircle.Phase.homotopic_iff F G).mp <|
+      (core_homotopic F c).trans (H.trans (core_homotopic G c).symm)
+    have onKnot (x : 𝕋) : (w (i x) : 𝕋) = 0 := by
+      rw [hw]; exact sub_eq_zero.mpr (DFunLike.congr_fun h x).symm
+    refine (AddCircle.Phase.homotopicRel_iff_phase_constant F G _ ?_ w hw).mpr ?_
+    · rintro _ ⟨x, rfl⟩; exact DFunLike.congr_fun h x
+    · rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
+      exact (AddCircle.isCoveringMap_coe (1 : ℝ)).const_of_comp (w.continuous.comp i.continuous)
+        (fun a b ↦ (onKnot a).trans (onKnot b).symm) x y
 
 local notation "𝔻" => Metric.closedBall (0 : ℂ) 1
 
@@ -256,7 +191,7 @@ theorem cable_closed (d : ℤ) : IsClosedEmbedding (cable d) := by
   exact Subtype.ext (congrArg (fun z ↦ z.2.val) h)
 
 @[simp] theorem cable_winding (d : ℤ) : winding (ContinuousMap.fst.comp (cable d)) = d :=
-  compute _ d 0 fun _ ↦ by simp [cable, π]
+  AddCircle.circleMapDegree_zsmul d
 
 theorem cable_retract (d : ℤ) : (∃ r : C(𝕋 × 𝔻, range (cable d)),
     ∀ x : range (cable d), r x.val = x) ↔ d = 1 ∨ d = -1 := by
