@@ -10,7 +10,7 @@ Let $E$ be a metric space (for example a compact one such as $[0,1]$ or a simple
 
     is an $(\mathcal F_t)$-martingale.
 
-The path class makes the time integral exist and be $\mathcal F_t$-measurable, and a solution with respect to some filtration is a solution with respect to the natural filtration of $X$; both are among the [first properties of solutions](first-properties-of-solutions-of-a-martingale-problem.md). The **graph** of $A$ is $\{(f,Af):f\in\mathcal D(A)\}$; a martingale problem may equally be posed for a set of pairs $(f,g)$, with $g$ in place of $Af$. **Uniqueness** holds for $(A,\mu)$ if any two solutions, possibly on different probability spaces, have the same finite-dimensional distributions; the martingale problem is **well posed** in the stated path class if for every initial law $\mu$ a solution exists and uniqueness holds.
+The path class makes the [time integral](time-integrals-along-adapted-right-continuous-metric-space-paths.md) exist and be $\mathcal F_t$-measurable. A solution with respect to some filtration is also a solution with respect to the [natural filtration of $X$](shrinking-a-martingale-problem-filtration-down-to-the-natural-one.md). The **graph** of $A$ is $\{(f,Af):f\in\mathcal D(A)\}$; a martingale problem may equally be posed for a set of pairs $(f,g)$, with $g$ in place of $Af$. **Uniqueness** holds for $(A,\mu)$ if any two solutions, possibly on different probability spaces, have the same finite-dimensional distributions; the martingale problem is **well posed** in the stated path class if for every initial law $\mu$ a solution exists and uniqueness holds.
 
 For $E=[0,1]$, continuous paths, test functions $C^2$ and $A=L_\sigma$ the Wright–Fisher backward generator with scaled selection coefficient $\sigma$, this is the [martingale problem for the Wright–Fisher diffusion](../../../Biology/population-genetics/diffusion-theory/fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md), where the test functions are defined on $\mathbb R$.
 
@@ -25,7 +25,10 @@ None.
 
 ## Related topics
 
-- [First properties of solutions of a martingale problem](first-properties-of-solutions-of-a-martingale-problem.md)
+- [Time integrals along adapted right-continuous metric-space paths](time-integrals-along-adapted-right-continuous-metric-space-paths.md)
+- [Shrinking a martingale-problem filtration down to the natural one](shrinking-a-martingale-problem-filtration-down-to-the-natural-one.md)
+- [Finite-dimensional tests for a bounded martingale problem](finite-dimensional-tests-for-a-bounded-martingale-problem.md)
+- [Interval and real-line tests for the Wright–Fisher generator](interval-and-real-line-tests-for-the-wrightfisher-generator.md)
 
 ## Sources
 

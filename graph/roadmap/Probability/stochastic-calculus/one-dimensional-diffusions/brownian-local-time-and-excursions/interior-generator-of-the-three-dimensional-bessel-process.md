@@ -33,7 +33,7 @@ only these test functions and their images. It prescribes no value for $b(0)$.
 - [Multidimensional Itô formula and covariation](../../it-s-formula/multidimensional-ito-formula-and-covariation.md)
 - [Itô's formula for continuous semimartingales with bounded derivatives](../../it-s-formula/ito-formula-for-continuous-semimartingales-bound.md)
 - [Martingale property for progressive integrands](../../it-integral/martingale-ito-integral-of-is-progressiv.md)
-- [First properties of solutions of a martingale problem](../../../markov-chains/martingale-problems/first-properties-of-solutions-of-a-martingale-problem.md)
+- [Shrinking a martingale-problem filtration down to the natural one](../../../markov-chains/martingale-problems/shrinking-a-martingale-problem-filtration-down-to-the-natural-one.md), for passage to the filtration of the radius
 
 ## Expansion
 
