@@ -1,15 +1,25 @@
 # No-signalling for local operations
 
-Let $\rho$ be a state on $X \otimes Y$ and let $\Psi$ be a trace-preserving channel from $Y$ to any output system $Y'$,
-for example a measurement of $Y$ whose outcome is recorded in a classical register that is part of $Y'$. Then
-$\mathrm{Tr}_{Y'}((\mathrm{id}_X \otimes \Psi)(\rho)) = \mathrm{Tr}_Y(\rho)$: the reduced state on $X$ is unchanged. The invariant is
-the unconditioned marginal; the state of $X$ conditioned on a particular outcome of a measurement on $Y$ can differ
-from $\mathrm{Tr}_Y(\rho)$.
+Let $X$, $Y$ and $Y'$ be nonempty finite index sets. Let $\rho$ be a state on $X \otimes Y$, that is, a positive
+semidefinite complex matrix of trace one whose rows and columns are indexed by $X \times Y$. Let $\Psi$ be a
+[quantum channel](../quantum-operations/quantum-channel.md) from $Y$ to $Y'$, that is, a completely positive and trace-preserving
+linear map from complex $Y \times Y$ matrices to complex $Y' \times Y'$ matrices. Then
 
-## Depends on
+$$\mathrm{Tr}_{Y'}((\mathrm{id}_X \otimes \Psi)(\rho)) = \mathrm{Tr}_Y(\rho).$$
 
-- [Partial trace over the second factor](../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-right.md)
-- [Quantum channel](../quantum-operations/quantum-channel.md)
+Here $\mathrm{Tr}_Y$ and $\mathrm{Tr}_{Y'}$ are the
+[partial traces over the second factor](../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-right.md) of
+$X \otimes Y$ and $X \otimes Y'$, so that $\mathrm{Tr}_Y(\rho)_{x x'} = \sum_{y \in Y} \rho_{(x, y), (x', y)}$, and likewise
+for $Y'$. The map $\mathrm{id}_X \otimes \Psi$ is the linear map with
+$(\mathrm{id}_X \otimes \Psi)(A \otimes B) = A \otimes \Psi(B)$ for every $X \times X$ matrix $A$ and every $Y \times Y$ matrix
+$B$. In other words, the reduced state on $X$ is unchanged.
+
+## Remarks
+
+The channel $\Psi$ can be, for example, a measurement of $Y$ whose outcome is recorded in a classical register that is part
+of $Y'$. The invariant is the unconditioned marginal; the state of $X$ conditioned on a particular outcome of a measurement on
+$Y$ can differ from $\mathrm{Tr}_Y(\rho)$. The two factors can be exchanged: a quantum channel applied to $X$ alone leaves the
+reduced state on $Y$ unchanged. None of these remarks is part of the formal statement.
 
 ## Sources
 
