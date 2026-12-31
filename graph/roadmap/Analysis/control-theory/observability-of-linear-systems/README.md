@@ -16,7 +16,8 @@
 
 - [Recovering diffusivity with a rotating circle thermometer](recovering-diffusivity-with-a-rotating-circle-thermometer.md)
 - [Observer error convergence and observer pole assignment](observer-error-convergence-and-observer-pole-assignment.md)
-- [Hamiltonian recovery from rank-one loss records](hamiltonian-recovery-from-rank-one-loss-records.md)
+- [Polarized loss jets detect vector equality on a Krylov chain](polarized-loss-jets-detect-vector-equality-on-a-krylov-chain.md)
+- [Sharp reconstruction order and componentwise scalar freedom for several losses](sharp-reconstruction-order-and-componentwise-scalar-freedom-for-several-losses.md)
 - [Which initial heat modes can one interior thermometer detect?](heat-modes-visible-to-an-interior-thermometer.md)
 - [Observer-based stabilization: the separation principle](observer-based-stabilization-separation-principle.md)
 - [Recovering initial velocity from one displacement snapshot of an interval wave](velocity-recovery-from-one-interval-wave-snapshot.md)
