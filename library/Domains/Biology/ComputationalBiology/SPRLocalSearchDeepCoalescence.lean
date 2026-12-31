@@ -46,13 +46,29 @@ section Tree
 
 variable {V : Type*} [Fintype V] (T : RootedBinTree V)
 
-private theorem ancestor_isSome_of_le_depth {v : V} {k : ℕ} (hk : k ≤ depth T v) :
-    (T.ancestor k v).isSome := by
-  by_contra hn
-  have hnone : T.ancestor k v = none := by simpa using hn
-  have h := ancestor_add T k (depth T v - k) v
-  rw [Nat.add_sub_cancel' hk, ancestor_depth, hnone, iterate_none] at h
-  cases h
+/-- The vertex `c` is a child of `u` exactly when the parent of `c` is `u`. -/
+private theorem mem_children {u c : V} : c ∈ T.children u ↔ T.parent c = some u := by
+  classical
+  simp [RootedBinTree.children]
+
+/-- The vertex `c` names an edge of the path from `v` up to `u` exactly when `c` is an
+ancestor-or-self of `v`, `u` is an ancestor-or-self of `c`, and `c ≠ u`. -/
+private theorem mem_pathEdges {u v c : V} :
+    c ∈ T.pathEdges u v ↔ T.Le v c ∧ T.Le c u ∧ c ≠ u := by
+  classical
+  simp [RootedBinTree.pathEdges]
+
+/-- Induction up the tree: if `P` holds at `v`, and passes from every ancestor-or-self `t` of `v`
+to each `u` that has `t` as a child, then `P` holds at every ancestor-or-self of `v`. -/
+private theorem le_induction {v : V} {P : V → Prop} (base : P v)
+    (step : ∀ t u, T.Le v t → t ∈ T.children u → P t → P u) {u : V} (h : T.Le v u) : P u := by
+  obtain ⟨k, hk⟩ := h
+  induction k generalizing u with
+  | zero => exact Option.some.inj hk ▸ base
+  | succ k ih =>
+    rw [ancestor_succ, Option.bind_eq_some_iff] at hk
+    obtain ⟨t, ht, hu⟩ := hk
+    exact step t u ⟨k, ht⟩ ((mem_children T).mpr hu) (ih ht)
 
 /-- The distance from `v` up to its ancestor-or-self `u` is `depth v - depth u`. -/
 theorem dist_eq_depth_sub {u v : V} (h : T.Le v u) : T.dist u v = depth T v - depth T u := by
@@ -70,37 +86,28 @@ theorem card_pathEdges {u v : V} (h : T.Le v u) :
   rw [← Nat.card_Ioc (depth T u) (depth T v)]
   refine Finset.card_bij (fun c _ => depth T c) ?_ ?_ ?_
   · intro c hc
-    simp only [RootedBinTree.pathEdges, Finset.mem_filter, Finset.mem_univ, true_and] at hc
-    obtain ⟨hvc, hcu, hne⟩ := hc
+    obtain ⟨hvc, hcu, hne⟩ := (mem_pathEdges T).mp hc
     have h1 := le_depth T hvc
     have h2 := le_depth T hcu
     have h3 : depth T u ≠ depth T c := fun he => hne (eq_of_le_depth T hcu he.symm)
     simp only [Finset.mem_Ioc]
     omega
   · intro c hc c' hc' he
-    simp only [RootedBinTree.pathEdges, Finset.mem_filter, Finset.mem_univ, true_and] at hc hc'
-    rcases ancestors_comparable T hc.1 hc'.1 with h1 | h1
+    rcases ancestors_comparable T ((mem_pathEdges T).mp hc).1 ((mem_pathEdges T).mp hc').1
+      with h1 | h1
     · exact eq_of_le_depth T h1 he
     · exact (eq_of_le_depth T h1 he.symm).symm
   · intro j hj
-    simp only [Finset.mem_Ioc] at hj
-    obtain ⟨k, hk⟩ := h
-    have hdv := depth_of_ancestor T v u k hk
-    have hle : depth T v - j ≤ depth T v := Nat.sub_le _ _
-    obtain ⟨c, hc⟩ := Option.isSome_iff_exists.mp (ancestor_isSome_of_le_depth T hle)
-    have hdc := depth_of_ancestor T v c _ hc
-    have hvc : T.Le v c := ⟨_, hc⟩
-    have hdcj : depth T c = j := by omega
-    have hcu : T.Le c u := by
-      rcases ancestors_comparable T hvc ⟨k, hk⟩ with h1 | h1
-      · exact h1
-      · have := le_depth T h1
-        omega
-    refine ⟨c, ?_, hdcj⟩
-    simp only [RootedBinTree.pathEdges, Finset.mem_filter, Finset.mem_univ, true_and]
-    refine ⟨hvc, hcu, ?_⟩
-    rintro rfl
-    omega
+    rw [Finset.mem_Ioc] at hj
+    refine le_induction T (P := fun u => depth T u < j → ∃ c, ∃ _ : c ∈ T.pathEdges u v,
+      depth T c = j) (fun _ => by omega) (fun t u hvt htu ih hu => ?_) h hj.1
+    have hd := depth_child T htu
+    by_cases hjt : j = depth T t
+    · exact ⟨t, (mem_pathEdges T).mpr ⟨hvt, child_le T htu, by rintro rfl; omega⟩, hjt.symm⟩
+    · obtain ⟨c, hc, hcj⟩ := ih (by omega)
+      obtain ⟨hvc, hct, -⟩ := (mem_pathEdges T).mp hc
+      exact ⟨c, (mem_pathEdges T).mpr
+        ⟨hvc, le_trans T hct (child_le T htu), by rintro rfl; omega⟩, hcj⟩
 
 /-- The root is an ancestor of every vertex. -/
 theorem le_root (v : V) : T.Le v T.root := ⟨depth T v, ancestor_depth T v⟩
@@ -115,27 +122,35 @@ theorem exists_leaf_le (u : V) : ∃ l, T.IsLeaf l ∧ T.Le l u := by
     obtain ⟨l, hl, hlc⟩ := ih c hc
     exact ⟨l, hl, le_trans T hlc (child_le T hc)⟩
 
-private theorem children_card_eq (u : V) :
-    (T.children u).card = 0 ∨ (T.children u).card = 2 := T.binary u
+/-- A vertex `u` that is not a leaf has exactly two children. -/
+private theorem children_card_eq_two {u : V} (hu : ¬ T.IsLeaf u) : (T.children u).card = 2 :=
+  (T.binary u).resolve_left fun h => hu (Finset.card_eq_zero.mp h)
+
+/-- The sum of `h g c` over all vertices `g` and children `c` of `g` is the sum, over the vertices
+`c` that have a parent `g`, of `h g c`. -/
+private theorem sum_children_eq {α : Type*} [AddCommMonoid α] (h : V → V → α) :
+    ∑ g, ∑ c ∈ T.children g, h g c = ∑ c, (T.parent c).elim 0 (fun g => h g c) := by
+  classical
+  simp only [RootedBinTree.children, Finset.sum_filter]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  cases T.parent c <;> simp
+
+open Classical in
+/-- The number of vertices other than the root, plus one, is the number of vertices. -/
+private theorem card_ne_root_add_one :
+    (Finset.univ.filter (· ≠ T.root)).card + 1 = Fintype.card V := by
+  rw [Finset.filter_ne', Finset.card_erase_add_one (Finset.mem_univ _), Finset.card_univ]
 
 private theorem sum_children_card_add_one : ∑ u, (T.children u).card + 1 = Fintype.card V := by
   classical
-  have h1 : ∀ u, (T.children u).card = ∑ c, if T.parent c = some u then 1 else 0 := by
-    intro u
-    exact Finset.card_filter _ _
-  have h2 : ∑ u, (T.children u).card = ∑ c, if c ≠ T.root then 1 else 0 := by
-    simp only [h1]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun c _ => ?_
-    by_cases hc : c = T.root
-    · simp [hc, T.parent_root]
-    · obtain ⟨w, hw⟩ := Option.isSome_iff_exists.mp (T.parent_isSome c hc)
-      simp [hc, hw]
-  rw [h2, ← Finset.card_filter, Finset.filter_ne' Finset.univ T.root,
-    Finset.card_erase_of_mem (Finset.mem_univ _)]
-  have : 0 < Fintype.card V := Fintype.card_pos_iff.mpr ⟨T.root⟩
-  rw [Finset.card_univ]
-  omega
+  simp only [← card_ne_root_add_one T, Finset.card_eq_sum_ones, sum_children_eq T,
+    Finset.sum_filter]
+  refine congrArg (· + 1) (Finset.sum_congr rfl fun c _ => ?_)
+  by_cases hc : c = T.root
+  · simp [hc, T.parent_root]
+  · obtain ⟨w, hw⟩ := Option.isSome_iff_exists.mp (T.parent_isSome c hc)
+    simp [hc, hw]
 
 open Classical in
 /-- A rooted binary tree has one internal vertex fewer than it has leaves. -/
@@ -145,13 +160,8 @@ theorem card_internal_add_one :
     rw [Finset.card_filter, Finset.mul_sum]
     refine Finset.sum_congr rfl fun u _ => ?_
     by_cases hu : T.IsLeaf u
-    · have : (T.children u).card = 0 := by
-        rw [RootedBinTree.IsLeaf] at hu
-        rw [hu]; rfl
-      simp [this, hu]
-    · rcases children_card_eq T u with h | h
-      · exact absurd (Finset.card_eq_zero.mp h) hu
-      · simp [hu, h]
+    · simp [hu, show T.children u = ∅ from hu]
+    · simp [hu, children_card_eq_two T hu]
   have h1 := sum_children_card_add_one T
   have h2 := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset V)) T.IsLeaf
   rw [Finset.card_univ] at h2
@@ -170,30 +180,14 @@ theorem eq_root_of_forall_leaf_le {e : V} (h : ∀ l, T.IsLeaf l → T.Le l e) :
   classical
   by_contra hne
   obtain ⟨p, hp⟩ := Option.isSome_iff_exists.mp (T.parent_isSome e hne)
-  have hep : e ∈ T.children p := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hp⟩
-  have hcard : (T.children p).card = 2 := by
-    rcases children_card_eq T p with h0 | h2
-    · exact absurd (Finset.card_eq_zero.mp h0 ▸ hep) (Finset.notMem_empty _)
-    · exact h2
+  have hep : e ∈ T.children p := (mem_children T).mpr hp
+  have hcard := children_card_eq_two T (child_internal T hep)
   obtain ⟨e', he', hne'⟩ := Finset.exists_mem_ne (by omega : 1 < (T.children p).card) e
   obtain ⟨l, hl, hle'⟩ := exists_leaf_le T e'
   have hd : depth T e' = depth T e := by rw [depth_child T hep, depth_child T he']
   rcases ancestors_comparable T hle' (h l hl) with h1 | h1
   · exact hne' (eq_of_le_depth T h1 hd)
   · exact hne' (eq_of_le_depth T h1 hd.symm).symm
-
-private theorem sum_children_eq {α : Type*} [AddCommMonoid α] (h : V → V → α) :
-    ∑ g, ∑ c ∈ T.children g, h g c = ∑ c, (T.parent c).elim 0 (fun g => h g c) := by
-  classical
-  have h1 : ∀ g, ∑ c ∈ T.children g, h g c = ∑ c, if T.parent c = some g then h g c else 0 := by
-    intro g
-    exact Finset.sum_filter _ _
-  simp only [h1]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun c _ => ?_
-  cases hc : T.parent c with
-  | none => simp
-  | some w => simp
 
 end Tree
 
@@ -225,9 +219,7 @@ theorem inducedDist_eq (TG : RootedBinTree G) (TS : RootedBinTree S) (lab : G �
     intro w
     by_cases hw : TS.IsLeaf w
     · left
-      refine ⟨hw, ?_⟩
-      obtain ⟨z, hz, hzw⟩ := hsurj w hw
-      exact ⟨z, hz, hzw⟩
+      exact ⟨hw, hsurj w hw⟩
     · right
       refine ⟨hw, fun c _ => ?_⟩
       obtain ⟨l, hl, hlc⟩ := exists_leaf_le TS c
@@ -236,8 +228,8 @@ theorem inducedDist_eq (TG : RootedBinTree G) (TS : RootedBinTree S) (lab : G �
   have hset : (Finset.univ.filter fun w => TS.Le y w ∧ TS.Le w x ∧
       IsInduced TS (labelSet TG lab) w) = insert x (TS.pathEdges x y) := by
     ext w
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-      RootedBinTree.pathEdges, hall w, and_true]
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, mem_pathEdges,
+      hall w, and_true]
     constructor
     · rintro ⟨h1, h2⟩
       by_cases hwx : w = x
@@ -246,8 +238,7 @@ theorem inducedDist_eq (TG : RootedBinTree G) (TS : RootedBinTree S) (lab : G �
     · rintro (rfl | ⟨h1, h2, _⟩)
       · exact ⟨h, le_refl TS _⟩
       · exact ⟨h1, h2⟩
-  have hnot : x ∉ TS.pathEdges x y := by
-    simp [RootedBinTree.pathEdges]
+  have hnot : x ∉ TS.pathEdges x y := fun hx => ((mem_pathEdges TS).mp hx).2.2 rfl
   unfold inducedDist
   rw [hset, Finset.card_insert_of_notMem hnot, card_pathEdges TS h, dist_eq_depth_sub TS h]
   omega
@@ -261,91 +252,38 @@ theorem nodeLoss_eq (TG : RootedBinTree G) (TS : RootedBinTree S) (lab : G → S
     (hedge : ∀ u c, c ∈ TG.children u → TS.Le (M c) (M u)) {g : G} (hg : ¬ TG.IsLeaf g) :
     (nodeLoss TG TS lab M g : ℤ) =
       (∑ c ∈ TG.children g, (TS.dist (M g) (M c) : ℤ)) - (if g ∈ dupSet TG M then 0 else 2) := by
-  have hcard : (TG.children g).card = 2 := by
-    rcases children_card_eq TG g with h0 | h2
-    · exact absurd (Finset.card_eq_zero.mp h0) hg
-    · exact h2
-  obtain ⟨c1, c2, hc12, hch⟩ := Finset.card_eq_two.mp hcard
+  obtain ⟨c1, c2, hc12, hch⟩ := Finset.card_eq_two.mp (children_card_eq_two TG hg)
   have hm1 : c1 ∈ TG.children g := by rw [hch]; simp
   have hm2 : c2 ∈ TG.children g := by rw [hch]; simp
-  have hdist : ∀ c ∈ TG.children g,
-      inducedDist TS (labelSet TG lab) (M g) (M c) = TS.dist (M g) (M c) :=
-    fun c hc => inducedDist_eq TG TS lab hsurj (hedge g c hc)
-  have hdup : g ∈ dupSet TG M ↔ M c1 = M g ∨ M c2 = M g := by
-    simp only [dupSet, Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨_, c, hc, he⟩
-      rw [hch] at hc
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hc
-      rcases hc with rfl | rfl
-      · exact Or.inl he
-      · exact Or.inr he
-    · rintro (he | he)
-      · exact ⟨hg, c1, hm1, he⟩
-      · exact ⟨hg, c2, hm2, he⟩
-  have hall : (∀ c ∈ TG.children g, M c = M g) ↔ (M c1 = M g ∧ M c2 = M g) := by
-    constructor
-    · intro h
-      exact ⟨h c1 hm1, h c2 hm2⟩
-    · rintro ⟨h1, h2⟩ c hc
-      rw [hch] at hc
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hc
-      rcases hc with rfl | rfl
-      · exact h1
-      · exact h2
-  have hsum : ∀ f : G → ℤ, ∑ c ∈ TG.children g, f c = f c1 + f c2 := by
-    intro f
-    rw [hch, Finset.sum_pair hc12]
-  have hsumN : ∀ f : G → ℕ, ∑ c ∈ TG.children g, f c = f c1 + f c2 := by
-    intro f
-    rw [hch, Finset.sum_pair hc12]
+  have hdup : g ∈ dupSet TG M ↔ M c1 = M g ∨ M c2 = M g := by simp [dupSet, hg, hch]
   unfold nodeLoss
-  rw [hsum, hsumN, hdist c1 hm1, hdist c2 hm2]
+  rw [Finset.sum_congr rfl fun c hc => by
+    rw [inducedDist_eq TG TS lab hsurj (hedge g c hc)]]
+  simp only [hdup, hch, Finset.sum_pair hc12, Finset.forall_mem_insert, Finset.mem_singleton,
+    forall_eq]
   have hk1 : ∀ d : ℕ, 1 ≤ d → Int.natAbs ((d : ℤ) - 1) = d - 1 := by
     intro d hd
     omega
   have hk0 : Int.natAbs (((0 : ℕ) : ℤ) - 1) = 1 := by decide
   by_cases e1 : M c1 = M g <;> by_cases e2 : M c2 = M g
-  · simp only [eq_true (hall.mpr ⟨e1, e2⟩), eq_true (hdup.mpr (Or.inl e1)), ↓reduceIte, e1, e2,
-      dist_self']
-    simp
+  · simp [e1, e2, dist_self']
   · have h2 := dist_pos_of_ne TS (hedge g c2 hm2) e2
-    have hn : ¬ ∀ c ∈ TG.children g, M c = M g := fun h => e2 (hall.mp h).2
-    simp only [eq_false hn, eq_true (hdup.mpr (Or.inl e1)), ↓reduceIte, e1, dist_self', hk0,
-      hk1 _ h2]
+    simp only [e1, e2, and_false, or_false, ↓reduceIte, dist_self', hk0, hk1 _ h2]
     omega
   · have h1 := dist_pos_of_ne TS (hedge g c1 hm1) e1
-    have hn : ¬ ∀ c ∈ TG.children g, M c = M g := fun h => e1 (hall.mp h).1
-    simp only [eq_false hn, eq_true (hdup.mpr (Or.inr e2)), ↓reduceIte, e2, dist_self', hk0,
-      hk1 _ h1]
+    simp only [e1, e2, false_and, false_or, ↓reduceIte, dist_self', hk0, hk1 _ h1]
     omega
   · have h1 := dist_pos_of_ne TS (hedge g c1 hm1) e1
     have h2 := dist_pos_of_ne TS (hedge g c2 hm2) e2
-    have hn : ¬ ∀ c ∈ TG.children g, M c = M g := fun h => e1 (hall.mp h).1
-    have hnd : g ∉ dupSet TG M := fun h => (not_or.mpr ⟨e1, e2⟩) (hdup.mp h)
-    simp only [eq_false hn, eq_false hnd, ↓reduceIte, hk1 _ h1, hk1 _ h2]
+    simp only [e1, e2, and_self, or_self, ↓reduceIte, hk1 _ h1, hk1 _ h2]
     omega
 
 open Classical in
 private theorem mono_anc (TG : RootedBinTree G) (TS : RootedBinTree S) (M : G → S)
     (hedge : ∀ u c, c ∈ TG.children u → TS.Le (M c) (M u)) :
-    ∀ v u, TG.Le v u → TS.Le (M v) (M u) := by
-  intro v u ⟨k, hk⟩
-  induction k generalizing u with
-  | zero =>
-    have : v = u := Option.some.inj hk
-    subst u
-    exact le_refl TS (M v)
-  | succ k ih =>
-    rw [ancestor_succ] at hk
-    cases ht : TG.ancestor k v with
-    | none =>
-      simp only [ht, Option.bind_none] at hk
-      cases hk
-    | some t =>
-      have hp : TG.parent t = some u := by simpa only [ht, Option.bind_some] using hk
-      have hc : t ∈ TG.children u := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hp⟩
-      exact le_trans TS (ih t ht) (hedge u t hc)
+    ∀ v u, TG.Le v u → TS.Le (M v) (M u) := fun v _ h =>
+  le_induction TG (P := fun u => TS.Le (M v) (M u)) (le_refl TS _)
+    (fun t u _ htu ih => le_trans TS ih (hedge u t htu)) h
 
 open Classical in
 private theorem exists_crossing (TG : RootedBinTree G) (TS : RootedBinTree S) (lab : G → S)
@@ -360,36 +298,15 @@ private theorem exists_crossing (TG : RootedBinTree G) (TS : RootedBinTree S) (l
   have hMx : M x = s := by rw [hM.1 x hx, hxs]
   by_contra hno
   push Not at hno
-  have hup : ∀ k g, TG.ancestor k x = some g → TS.Le (M g) e := by
-    intro k
-    induction k with
-    | zero =>
-      intro g hg
-      have : x = g := Option.some.inj hg
-      subst this
-      rw [hMx]
-      exact hse
-    | succ k ih =>
-      intro g hg
-      rw [ancestor_succ] at hg
-      cases hk : TG.ancestor k x with
-      | none => simp [hk] at hg
-      | some g' =>
-        have hpar : TG.parent g' = some g := by simpa [hk] using hg
-        have hc : g' ∈ TG.children g := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hpar⟩
-        have h1 := ih g' hk
-        have h2 := hedge g g' hc
-        rcases ancestors_comparable TS h1 h2 with h3 | h3
-        · have hn := hno g' g hpar
-          simp only [RootedBinTree.pathEdges, Finset.mem_filter, Finset.mem_univ, true_and,
-            not_and] at hn
-          have heq : e = M g := by
-            by_contra hne
-            exact hn h1 h3 hne
-          rw [heq]
-          exact le_refl TS _
-        · exact h3
-  have hroot := hup (depth TG x) TG.root (ancestor_depth TG x)
+  have hroot : TS.Le (M TG.root) e := by
+    refine le_induction TG (P := fun g => TS.Le (M g) e) (hMx ▸ hse) (fun t g _ htg ih => ?_)
+      (le_root TG x)
+    rcases ancestors_comparable TS ih (hedge g t htg) with h3 | h3
+    · have heq : e = M g := by
+        by_contra hne
+        exact hno t g ((mem_children TG).mp htg) ((mem_pathEdges TS).mpr ⟨ih, h3, hne⟩)
+      exact heq ▸ le_refl TS _
+    · exact h3
   apply he
   apply eq_root_of_forall_leaf_le TS
   intro l hl
@@ -411,15 +328,11 @@ private theorem sum_crossing (TG : RootedBinTree G) (TS : RootedBinTree S) (M : 
   cases hc : TG.parent c with
   | none => simp
   | some u =>
-    have hcu : c ∈ TG.children u := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hc⟩
-    have hle := hedge u c hcu
+    have hle := hedge u c ((mem_children TG).mpr hc)
     have hsub : ∀ e, e ∈ TS.pathEdges (M u) (M c) → e ≠ TS.root := by
-      intro e he hroot
-      simp only [RootedBinTree.pathEdges, Finset.mem_filter, Finset.mem_univ, true_and] at he
-      obtain ⟨_, h2, h3⟩ := he
-      subst hroot
-      have : TS.Le (M u) TS.root := le_root TS _
-      exact h3 (le_antisymm TS h2 this)
+      rintro e he rfl
+      obtain ⟨_, h2, h3⟩ := (mem_pathEdges TS).mp he
+      exact h3 (le_antisymm TS h2 (le_root TS _))
     have h1 : (∑ e ∈ Finset.univ.filter (· ≠ TS.root),
         if ∃ u', some u = some u' ∧ e ∈ TS.pathEdges (M u') (M c) then 1 else 0) =
         (TS.pathEdges (M u) (M c)).card := by
@@ -469,51 +382,24 @@ theorem dc_eq_totalLoss_sub_two_dup (TG : RootedBinTree G) (TS : RootedBinTree S
   have hVS := card_vertices_add_one TS
   have hIG := card_internal_add_one TG
   -- the number of non-root species vertices
-  have hE : (Finset.univ.filter (· ≠ TS.root)).card + 1 = Fintype.card S := by
-    rw [Finset.filter_ne' Finset.univ TS.root, Finset.card_erase_of_mem (Finset.mem_univ _)]
-    have : 0 < Fintype.card S := Fintype.card_pos_iff.mpr ⟨TS.root⟩
-    rw [Finset.card_univ]
-    omega
-  -- the deep coalescence side
-  have hN : ∀ e ∈ Finset.univ.filter (· ≠ TS.root),
-      1 ≤ (Finset.univ.filter fun c => ∃ u, TG.parent c = some u ∧
-        e ∈ TS.pathEdges (M u) (M c)).card := by
-    intro e he
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at he
-    obtain ⟨c, u, hu, hmem⟩ := exists_crossing TG TS lab M hM hsurj he
+  have hE := card_ne_root_add_one TS
+  -- the deep coalescence side: each non-root species vertex is crossed at least once
+  have hdc : dc TG TS M + (Finset.univ.filter (· ≠ TS.root)).card =
+      ∑ c, (TG.parent c).elim 0 (fun u => TS.dist (M u) (M c)) := by
+    unfold dc
+    rw [← sum_crossing TG TS M hedge, Finset.card_eq_sum_ones, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun e he => Nat.sub_add_cancel ?_
+    obtain ⟨c, u, hu, hmem⟩ := exists_crossing TG TS lab M hM hsurj (Finset.mem_filter.mp he).2
     exact Finset.card_pos.mpr ⟨c, by simpa using ⟨u, hu, hmem⟩⟩
-  have hdc : (dc TG TS M : ℤ) = ((∑ c, (TG.parent c).elim 0 (fun u => TS.dist (M u) (M c)) : ℕ) :
-      ℤ) - (Finset.univ.filter (· ≠ TS.root)).card := by
-    rw [← sum_crossing TG TS M hedge]
-    unfold dc extraLineages
-    rw [Nat.cast_sum]
-    have h1 : ∀ e ∈ Finset.univ.filter (· ≠ TS.root),
-        (((Finset.univ.filter fun c => ∃ u, TG.parent c = some u ∧
-          e ∈ TS.pathEdges (M u) (M c)).card - 1 : ℕ) : ℤ) =
-        ((Finset.univ.filter fun c => ∃ u, TG.parent c = some u ∧
-          e ∈ TS.pathEdges (M u) (M c)).card : ℤ) - 1 := fun e he => by
-      rw [Nat.cast_sub (hN e he)]
-      simp
-    rw [Finset.sum_congr rfl h1, Finset.sum_sub_distrib, Nat.cast_sum]
-    simp
   -- the loss side
-  have hsub : dupSet TG M ⊆ Finset.univ.filter fun u => ¬ TG.IsLeaf u := by
-    intro g hg
-    simp only [dupSet, Finset.mem_filter, Finset.mem_univ, true_and] at hg ⊢
-    exact hg.1
+  have hsub : dupSet TG M ⊆ Finset.univ.filter fun u => ¬ TG.IsLeaf u :=
+    Finset.monotone_filter_right _ fun _ _ hg => hg.1
   have hD : ∑ g ∈ Finset.univ.filter (fun g => ¬ TG.IsLeaf g),
       ∑ c ∈ TG.children g, (TS.dist (M g) (M c) : ℤ) =
       ((∑ c, (TG.parent c).elim 0 (fun u => TS.dist (M u) (M c)) : ℕ) : ℤ) := by
-    have hall : ∑ g ∈ Finset.univ.filter (fun g => ¬ TG.IsLeaf g),
-        ∑ c ∈ TG.children g, (TS.dist (M g) (M c) : ℤ) =
-        ∑ g, ∑ c ∈ TG.children g, (TS.dist (M g) (M c) : ℤ) := by
-      rw [Finset.sum_filter]
-      refine Finset.sum_congr rfl fun g _ => ?_
-      by_cases hg : TG.IsLeaf g
-      · rw [RootedBinTree.IsLeaf] at hg
-        simp [hg]
-      · simp [hg]
-    rw [hall, sum_children_eq TG (fun g c => (TS.dist (M g) (M c) : ℤ)), Nat.cast_sum]
+    rw [Finset.sum_filter_of_ne (p := fun g => ¬ TG.IsLeaf g) fun g _ hne hg =>
+        hne (by rw [show TG.children g = ∅ from hg, Finset.sum_empty]),
+      sum_children_eq TG (fun g c => (TS.dist (M g) (M c) : ℤ)), Nat.cast_sum]
     refine Finset.sum_congr rfl fun c _ => ?_
     cases TG.parent c <;> simp
   generalize (∑ c, (TG.parent c).elim 0 (fun u => TS.dist (M u) (M c)) : ℕ) = D at hdc hD
@@ -535,10 +421,7 @@ theorem dc_eq_totalLoss_sub_two_dup (TG : RootedBinTree G) (TS : RootedBinTree S
       (fun g hg => nodeLoss_eq TG TS lab M hsurj hedge (Finset.mem_filter.mp hg).2),
       Finset.sum_sub_distrib, hD, hite]
     ring
-  rw [hdc, hloss]
-  have : ((Finset.univ.filter (· ≠ TS.root)).card : ℤ) =
-      2 * (Finset.univ.filter fun u => ¬ TG.IsLeaf u).card := by omega
-  rw [this]
+  omega
 
 open Classical in
 /-- A tree reconciled with itself has no duplication and no loss: for the species tree `T`, the
@@ -560,10 +443,7 @@ theorem dlCost_self {V : Type*} [Fintype V] (T : RootedBinTree V) :
     have hg' : ¬ T.IsLeaf g := (Finset.mem_filter.mp hg).2
     have h := nodeLoss_eq T T id id hsurj hedge hg'
     have hnd : g ∉ dupSet T id := by rw [hdup]; exact Finset.notMem_empty g
-    have hcard : (T.children g).card = 2 := by
-      rcases children_card_eq T g with h0 | h2
-      · exact absurd (Finset.card_eq_zero.mp h0) hg'
-      · exact h2
+    have hcard := children_card_eq_two T hg'
     have hd : ∀ c ∈ T.children g, (T.dist (id g) (id c) : ℤ) = 1 := by
       intro c hc
       have := dist_eq_depth_sub T (child_le T hc)
