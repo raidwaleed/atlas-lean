@@ -15,6 +15,7 @@ Spectral equivalence and preconditioned conjugate gradient bounds, incomplete Ch
 - [Work of one V-cycle on a geometrically growing hierarchy](work-of-one-v-cycle-on-a-geometric-hierarchy.md)
 - [Stable lifts with a prescribed relative error](stable-lifts-with-relative-error.md)
 - [A lower bound on the adjoint gives a linear right inverse of controlled norm](right-inverse-from-a-lower-bound-on-the-adjoint.md)
+- [Gram factors with a common extremal direction](gram-factors-with-a-common-extremal-direction.md)
 - [Sharp bounds for local corrections with grouped interactions](grouped-interaction-bounds-for-local-corrections.md)
 - [Abstract additive Schwarz condition-number bound for domain decomposition](additive-schwarz-domain-decomposition-bound.md)
 
