@@ -13,3 +13,4 @@ Mathematics Subject Classification (MSC2020): 65F10.
 - [Optimal spectral polynomial factor for GMRES](spectral-polynomial-factor.md)
 - [Lanczos characterization of a cyclic unit starting vector](cyclic-iff-exists-lanczos-basis.md)
 - [Polynomial moment exactness of the Lanczos compression](lanczos-moment-exactness.md)
+- [Chebyshev semi-iterative method for symmetric positive definite systems](chebyshev-semi-iterative-method.md)
