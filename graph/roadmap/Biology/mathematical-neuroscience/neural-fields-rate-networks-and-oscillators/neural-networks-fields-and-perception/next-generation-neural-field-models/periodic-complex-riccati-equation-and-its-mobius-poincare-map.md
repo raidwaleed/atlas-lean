@@ -25,7 +25,7 @@ where $W(x,t) = \tfrac{\kappa}{2\omega}(K * H_n(u))$ is real and $2\pi$-periodic
 
 ## Depends on
 
-- [Theta-neuron ring network and its Ott–Antonsen neural field](theta-neuron-ring-network-and-its-ott-antonsen-neural-field.md)
+- [Ott–Antonsen neural field equation of theta neurons on a ring](theta-neuron-ring-network-and-its-ott-antonsen-neural-field.md)
 
 ## Expansion
 
