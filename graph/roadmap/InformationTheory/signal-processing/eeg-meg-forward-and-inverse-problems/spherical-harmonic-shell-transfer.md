@@ -38,13 +38,13 @@ For $M=1$ both products are empty and $f_n=1$.
 
 ## Proof depends on
 
+- [The insulating mode of a layered sphere is positive and decreasing](the-insulating-mode-of-a-layered-sphere-is-positive-and-decreasing.md): the bounds for the transmission factor.
 - [Radial and unit-sphere parts of the Euclidean Laplacian](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/euclidean-laplacian-in-curvilinear-coordinates/radial-and-unit-sphere-parts-of-the-euclidean-laplacian.md): the separated radial equation.
 - [Potential and normal current across a spherical conductivity jump](spherical-conductivity-jump.md): the source-free interface law.
 
 ## Expansion
 
-- The spherical Laplacian eigenvalue of a homogeneous harmonic polynomial restricted to the unit sphere.
-- Positivity and radial monotonicity of the normalized insulating mode in each layer.
+The positivity and radial monotonicity of the normalized insulating mode in each layer has a page, listed above. The eigenvalue of the angular Laplacian on a spherical harmonic follows in two lines from the page on the radial and unit-sphere parts of the Laplacian, applied to the harmonic polynomial $\rho^nY$, and is part of the statement of the folder on spherical harmonics. No further steps need pages.
 
 ## Sources
 

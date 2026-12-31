@@ -27,6 +27,7 @@ Quasistatic electromagnetic forward modeling and linear inverse localization for
 - [A continuous surface density on a sphere is determined by its test integrals](surface-densities-on-a-sphere-are-determined-by-test-integrals.md)
 - [Potential and normal current across a spherical conductivity jump](spherical-conductivity-jump.md)
 - [Inward transfer of a spherical harmonic across conducting shells](spherical-harmonic-shell-transfer.md)
+- [The insulating mode of a layered sphere is positive and decreasing](the-insulating-mode-of-a-layered-sphere-is-positive-and-decreasing.md)
 - [Uniform truncation error for the spherical EEG series](spherical-eeg-uniform-truncation-error.md)
 - [Multi-shell concentric-sphere Legendre expansion of the EEG forward potential](spherical-eeg-multilayer-legendre-expansion.md)
 
