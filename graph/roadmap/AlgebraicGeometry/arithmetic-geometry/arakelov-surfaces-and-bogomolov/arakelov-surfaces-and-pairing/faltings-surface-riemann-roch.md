@@ -19,6 +19,10 @@ $$
 \chi_{\mathrm{Falt}}(\overline{\mathcal O}_{\mathcal X}).
 $$
 
+**Theorem (Faltings, 1984, Theorems 1 and 3 — Arithmetic Riemann–Roch for surfaces).** Let $\pi \colon \mathcal{X} \to \operatorname{Spec}\mathcal{O}_K$ be a regular arithmetic surface of generic genus $g \ge 1$, and let $\overline{\mathcal{L}}$ be an Arakelov admissible Hermitian line bundle on $\mathcal{X}$. Endow the determinant of cohomology $\lambda(\mathcal{L}) = \det R\pi_* \mathcal{L}$ on $\operatorname{Spec}\mathcal{O}_K$ with Faltings's canonical metric (on each complex fibre $\mathcal X_\sigma$, compatibility with twists by points and residue adjunction determines the metrics up to a common factor, fixed by the $L^2$ Hodge metric under the trace identification $\lambda(\omega)_\sigma \simeq \det H^0(\mathcal X_\sigma,\Omega^1_{\mathcal X_\sigma})$), and define the Faltings arithmetic Euler characteristic $\chi_{\mathrm{Falt}}(\overline{\mathcal{L}}) := \widehat{\deg}\bigl(\lambda(\mathcal{L}),\, \|\cdot\|_{\mathrm{Falt}}\bigr) \in \mathbb{R}$. Then the identity displayed above holds.
+
+Furthermore, on semistable models $\chi_{\mathrm{Falt}}(\overline{\mathcal{O}}_{\mathcal{X}}) = \widehat{\deg}(\det \pi_* \overline{\omega}_{\mathcal{X}/\mathcal{O}_K})$ satisfies the arithmetic Noether formula (linked below).
+
 For the separate question of the Hodge degree on a semistable minimal regular model, see
 [the arithmetic Noether formula](../../../algebraic-curves/arakelov-invariants-of-curves/noether-formula-proof/arithmetic-noether-formula.md).
 The [comparison of the Faltings and Quillen metrics](faltings-quillen-comparison.md)
