@@ -23,7 +23,7 @@ This function is the *polarization* of $r$. In the expansion of $r$ at $p$ in po
 - [Weierstrass M-test](../../../../../Analysis/sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): absolute bounds for the series on smaller closed polydiscs.
 - [Analyticity of locally uniform limits of holomorphic functions](../../../../../Analysis/complex-analysis/several-complex-variables/locally-uniform-limits-of-holomorphic-functions/analytic-on-nhd-of-tendsto-locally-unifo.md): the partial sums are polynomials in the independent variables.
 - [Preconnectedness of convex sets](../../../../../Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/preconnectedness-of-convex-sets.md): for the domain $U\times U^*$ in the uniqueness assertion.
-- [Uniqueness of holomorphic functions on the conjugate diagonal](uniqueness-on-the-conjugate-diagonal.md): the prescribed values are on the diagonal in $U\times U^*$.
+- [Uniqueness on the conjugate diagonal](../segre-varieties-of-real-hypersurfaces/conjugate-diagonal-uniqueness.md): the prescribed values are on the diagonal in $U\times U^*$.
 
 ## Sources
 

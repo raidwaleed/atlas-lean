@@ -20,7 +20,7 @@ Here an analytic subvariety is locally a common zero set of holomorphic function
 
 - [Local polarization of a real-analytic defining function](polarization-of-a-real-analytic-defining-function.md): the product domain $U\times U^*$ is chosen at $p$, before the germ at $q$.
 - [Segre variety of a real-analytic hypersurface](segre-variety.md): the intersections use representatives in $U$, not just germs at the parameters.
-- [Uniqueness of holomorphic functions on the conjugate diagonal](uniqueness-on-the-conjugate-diagonal.md): for the passage from paired parameters to independent ones.
+- [Uniqueness on the conjugate diagonal](../segre-varieties-of-real-hypersurfaces/conjugate-diagonal-uniqueness.md): for the passage from paired parameters to independent ones.
 - [Identity theorem for holomorphic maps](../identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): on a regular parametrized patch the complexified defining equation vanishes for independent holomorphic and conjugate parameters. The proof then intersects the Segre sets $\{z\in U:R(z,\bar a)=0\}$, first over that patch and then over the resulting intersection; conjugate symmetry yields a variety inside $M$.
 
 ## Expansion
