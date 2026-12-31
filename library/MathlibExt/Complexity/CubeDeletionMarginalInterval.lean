@@ -16,7 +16,7 @@ namespace BooleanCube
 open Finset
 open scoped BigOperators
 
-/-- **Deleting any one cube bit leaves precisely one parity direction undetermined.**
+/-- **All coordinate-deletion marginals together leave exactly one parity direction undetermined.**
 For a positive-dimensional cube take a nonnegative mean-one density. All densities with
 its same coordinate-deletion marginals differ by a multiple of the full parity. The scalar
 ranges from minus the smallest starting density on the positive-parity class to the smallest
