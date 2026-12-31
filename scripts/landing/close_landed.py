@@ -32,7 +32,7 @@ REPO = "repos/facebookresearch/atlas-lean"
 # A note has at most 600 characters, and no mention, link or number of a pull request. After `-` there must be one.
 ROW = re.compile(r"([1-9][0-9]*)\t([0-9a-f]{40})\t([0-9a-f]{40}|-(?=\t\S))\t"
                  r"((?!.*(?:@|://|www\.|\]\(|#\d|GH-\d))[^\t]{,600})")
-MOST = 8946  # The list has this many rows. A longer one also needs a higher number here, so that its reviewer sees it.
+MOST = 8780  # The list has this many rows. A longer one also needs a higher number here, so that its reviewer sees it.
 CLOSES = 50
 FIRST = 5
 PAUSE = 60 * 60  # seconds
@@ -156,7 +156,8 @@ def look(rows: list[Row], end: float) -> list[dict]:
             ten, still_open = still_open[:10], still_open[10:]
             for place, pull in zip(ten, pulls([rows[place] for place in ten], EVENTS)):
                 events = pull["timelineItems"]["nodes"]
-                found[place]["timelineItems"]["nodes"] = [one for one in events if one["__typename"] == "ReopenedEvent"]
+                reopened = [one for one in events if one["__typename"] == "ReopenedEvent"]
+                found[place]["timelineItems"]["nodes"] = reopened or events[99:]  # 100 events could hide an earlier one
                 late = any(one["createdAt"] >= SINCE for one in events)  # it became ready, or its head came back
                 steady += due(rows[place], found[place]) and not late
             if steady >= CLOSES:

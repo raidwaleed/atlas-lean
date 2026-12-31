@@ -44,7 +44,8 @@ class GitHub:
     def __init__(self, rows: list[close_landed.Row]) -> None:
         self.rows = rows
         self.pulls = {row.pr: {"state": "OPEN", "draft": False, "head": row.head, "reopened": "", "ready": "",
-                               "comments": [], "closed": None} for row in rows}  # the dates say when, if ever
+                               "pushes": 0, "comments": [], "closed": None} for row in rows}
+        # The dates say when, if ever. After all that, its head was moved by force *pushes* times.
         self.commits = {row.commit: {"status": "behind", "base": row.commit, "parents": 1} for row in rows
                         if row.commit != "-"}
         self.start()
@@ -101,6 +102,8 @@ class GitHub:
                     (LONG_AGO, "READY_FOR_REVIEW_EVENT"), (pull["reopened"], "REOPENED_EVENT"),
                     (pull["ready"], ("READY_FOR_REVIEW_EVENT", "HEAD_REF_FORCE_PUSHED_EVENT")[int(number) % 2]),
                 ) if date and kind in kinds.split(", "))
+                if "HEAD_REF_FORCE_PUSHED_EVENT" in kinds:
+                    happened += [(happened[-1][0], "HEAD_REF_FORCE_PUSHED_EVENT")] * pull["pushes"]
                 happened = happened[:int(most)] if side == "first" else happened[-int(most):]
                 answer["timelineItems"] = {"nodes": [
                     {**({"__typename": EVENTS[kind]} if "__typename" in query else {}),
@@ -284,6 +287,22 @@ class CloseLanded(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     self.run_script(github)
                 self.assertEqual(github.writes, [])
+        for pushes in (98, 99, 100, 200):  # GitHub answers with the last 100 events at most
+            github = GitHub(listed(5 + 11))
+            for n in range(1, 6):
+                github.pulls[str(n)].update(CLOSED)
+            github.pulls["16"]["draft"] = True
+            self.run_script(github)
+            github.pulls["16"]["draft"] = False
+            for n in range(6, 16):
+                github.pulls[str(n)].update(state="OPEN", reopened=LONG_AGO, pushes=pushes)
+            with self.subTest(pushes=pushes), self.assertRaises(SystemExit):
+                self.run_script(github)
+            self.assertEqual(github.writes, [])
+        github = GitHub(listed(1))
+        for pushes, writes in ((99, []), (98, ["comment 1", "closed 1"])):  # there's one more event before them
+            github.pulls["1"]["pushes"] = pushes
+            self.assertEqual(self.run_script(github), writes)
         github = GitHub(listed(11))
         for n in range(1, 11):  # these don't have the comment
             github.pulls[str(n)]["reopened"] = LONG_AGO
