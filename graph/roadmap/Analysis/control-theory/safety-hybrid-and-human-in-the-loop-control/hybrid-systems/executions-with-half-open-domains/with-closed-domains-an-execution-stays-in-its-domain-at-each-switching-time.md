@@ -10,10 +10,6 @@ So the half-open and the closed formulations of the domain condition give the sa
 
 **Proof.** In part 1, $x_i$ is continuous and $x_i(t) \in \mathrm{Dom}(q_i)$ for $t < \tau'_i$ arbitrarily close to $\tau'_i$, so the limit $x_i(\tau'_i)$ lies in the closed set $\mathrm{Dom}(q_i)$. Part 2 is the definition with $[\tau_i, \tau_i) = \varnothing$. In part 3 the conditions of an execution hold: $x_0(t) = t < 1$ on $[0, 1)$, $x_0(1) = 1$ is in the guard, and the reset $0$ starts the next segment.
 
-## Depends on
-
-- [Executions of a hybrid automaton](executions-of-a-hybrid-automaton.md): the half-open domain condition
-
 ## Sources
 
 - J. Lygeros, *Lecture Notes on Hybrid Systems*, ENSIETA, 2004, <https://people.eecs.berkeley.edu/~sastry/ee291e/lygeros.pdf>, Definition 3.4 (the domain condition is imposed for $t \in [\tau_i, \tau'_i)$, p. 25), and the transition system of a hybrid automaton, whose continuous transitions require the domain on the closed interval $[0, T]$ (pp. 42–43). The comparison of the two conventions is derived on the page.

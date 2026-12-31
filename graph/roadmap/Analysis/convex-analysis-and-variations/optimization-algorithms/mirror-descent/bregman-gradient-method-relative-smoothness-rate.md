@@ -31,16 +31,6 @@ $$f(x_{t+1}) \le f(u) + \gamma\bigl(V_{x_t}(u) - V_{x_{t+1}}(u)\bigr) \qquad \te
 
 Taking $u = x_t$ gives part 1, because $V_{x_{t+1}}(x_t) \ge 0$ by the first-order inequality for the convex $\omega$. Taking $u = x^\star$ and summing over $t = 0, \dots, N-1$ telescopes to the sum bound, since $V_{x_N}(x^\star) \ge 0$; by part 1 the last iterate is the best, which gives the rate.
 
-## Depends on
-
-- [Bregman divergence (prox-function) of a distance-generating function](bregman.md)
-
-## Proof depends on
-
-- [Three-point identity for Bregman divergences](bregman-three-point.md)
-- [Optimality criterion for convex problems](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
-- [First-order condition for convexity](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
-
 ## Sources
 
 - B. Birnbaum, N. R. Devanur and L. Xiao, "Distributed algorithms via gradient descent for Fisher markets", in *Proceedings of the 12th ACM Conference on Electronic Commerce (EC '11)* (San Jose, June 5–9, 2011), <https://doi.org/10.1145/1993574.1993594>: Section 2.2 (problem (4), the generalized gradient method (7), the Bregman divergence and condition (8), Theorem 3, Lemmas 4 and 5) and Section 3 (Lemmas 8 and 9, Corollary 10 and the proofs).

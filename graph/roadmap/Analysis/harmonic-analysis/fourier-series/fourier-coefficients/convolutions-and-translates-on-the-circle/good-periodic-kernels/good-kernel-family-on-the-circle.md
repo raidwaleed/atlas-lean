@@ -8,11 +8,6 @@ For each $\varepsilon>0$ let $K_\varepsilon$ be a $2\pi$-periodic kernel integra
 
 Only the first integral uses the kernel itself rather than its absolute value; nonnegativity is not required.
 
-## Depends on
-
-- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../t.md)
-- [Oriented interval integral](../../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
-
 ## Sources
 
 - Juha Kinnunen, *Partial Differential Equations*, Aalto University, 2025, [§2.14, Definition 2.72, p. 61](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=64).

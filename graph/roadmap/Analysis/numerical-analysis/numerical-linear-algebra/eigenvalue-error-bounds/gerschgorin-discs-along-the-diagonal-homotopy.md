@@ -10,14 +10,6 @@ $$U=\bigcup_{i\in I}D_i,\qquad V=\bigcup_{j\notin I}D_j.$$
 
 If both groups of indices are nonempty and $U\cap V=\varnothing$, there is an $\eta>0$ such that $|u-v|\ge\eta$ for all $u\in U$ and $v\in V$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Gerschgorin's circle theorem](gerschgorin-circle-theorem.md)
-
 ## Sources
 
 - [Sources for the Gerschgorin disc count](README.md#sources-for-the-gerschgorin-disc-count)

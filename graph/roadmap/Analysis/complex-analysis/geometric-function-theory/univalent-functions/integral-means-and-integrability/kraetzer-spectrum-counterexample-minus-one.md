@@ -4,10 +4,6 @@ For an injective holomorphic map $f$ of the open unit disk $\mathbb D$ with $f(0
 
 The *Kraetzer conjecture* asserts that $B_b(t)=t^2/4$ for $-2\le t\le2$.
 
-## Depends on
-
-- [Normalized univalent functions](../hadamard-products-of-univalent-functions/class-s.md).
-
 ## Remarks
 
 **The source's formulation.** Bertilsson (Section 1.1) defines $B_b(t)$, the universal integral means spectrum of bounded conformal maps, in the same way as $B(t)$. Kraetzer's computer experiments led him to conjecture $B_b(t)=\frac{t^2}{4}$ for $-2\le t\le2$, which would imply Brennan's conjecture $B(-2)=1$, the Carleson–Jones conjecture and (1.11). Hedenmalm and Shimorin (Section 1) leave open the portion of Kraetzer's conjecture relevant to $B_{\mathcal S}$ (for the conjecture, see [10, page 309]), which asserts $B_\Sigma(t)=\frac{t^2}{4}$ for $-2\le t\le2$. Here $\Sigma$ is their class of conformal maps $\varphi$ of the exterior disk $\{1<|z|\le+\infty\}$ with $\varphi(z)=z+O(1)$ as $|z|\to+\infty$, and $B_\Sigma$ its universal integral means spectrum; they note that Makarov's comparison of spectra, stated for bounded maps, carries over to $\Sigma$ because the two classes are close enough (Section 1).

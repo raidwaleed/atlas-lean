@@ -10,15 +10,6 @@ $$
 
 No derivative is required at an endpoint. If $t_b=0$, there is no interior point at which to impose the equation.
 
-## Depends on
-
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. Noomen, [*Flight and Orbital Mechanics*, AE2-104, lecture hours 25 and 26, “Launchers”](https://ocw.tudelft.nl/wp-content/uploads/AE2104-Orbital-Mechanics-Slides_13.pdf#page=40), TU Delft, 1 October 2012, slides 39–40. Here $T$ denotes the projected force written $F\cos(\alpha+\delta)$ there.

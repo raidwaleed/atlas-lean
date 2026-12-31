@@ -8,10 +8,6 @@ $$
 
 The support condition that permits integration by parts over $\Omega$ is on $v$; the restriction of $\varphi$ to $\Omega$ need not have compact support in $\Omega$.
 
-## Depends on
-
-- [Test function on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
-
 ## Sources
 
 - Juha Kinnunen, *Sobolev Spaces*, Aalto University, 2026, [§1.9, Theorem 1.25, proof, p. 23](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=26) (the integration-by-parts identity for a compactly supported smooth approximant and a whole-space test function).

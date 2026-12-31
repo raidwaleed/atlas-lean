@@ -20,14 +20,6 @@ $$
 
 for every $t>0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J.-M. Coron and Z. Wang, "Output feedback stabilization for a scalar conservation law with a nonlocal velocity", SIAM Journal on Mathematical Analysis 45 (2013), 2646–2665, doi:10.1137/120902203, arXiv:1301.6594v1, Section 1, equations (1.1)–(1.6).

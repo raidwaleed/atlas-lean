@@ -8,15 +8,6 @@ $$
 
 Take an almost-everywhere convergent subsequence from the $L^p$ convergence. The integrands $|v_{j_k}|^p|\nabla u|^p$ then converge to zero almost everywhere and are bounded by the integrable function $|\nabla u|^p$. Dominated convergence makes their integrals, which are the $p$th powers of the displayed norms, tend to zero.
 
-## Depends on
-
-- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
-- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
-
-## Proof depends on
-
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-
 ## Sources
 
 - Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§4.5, proof of Theorem 4.34, step (3), p. 116](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=119), the subsequence and dominated-convergence estimate for $v_i\nabla u$.

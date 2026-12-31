@@ -7,12 +7,6 @@ Let $N \ge 2$ and let $\Delta_h$ be the [five-point Laplacian](five-point-laplac
 
 If $v$ attains its maximum over $\bar\Omega_h$ at an interior point, then $4 v(x_0) \le \sum_{i=1}^{4} v(x_i) \le 4 v(x_0)$ over its four neighbors, so the maximum is attained at all of them, and it spreads through the connected mesh. Part 2 follows by applying both principles to the difference of two solutions.
 
-## Depends on
-
-- [Five-point Laplacian](five-point-laplacian.md)
-
-## Proof depends on
-
 ## Related topics
 
 - [Discrete maximum principle for the θ-scheme for the heat equation](../finite-difference-and-finite-volume-schemes/stability-of-finite-difference-schemes/discrete-maximum-principle-for-the-theta-scheme.md): the corresponding principle for time stepping of the heat equation.
