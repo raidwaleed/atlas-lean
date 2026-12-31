@@ -15,6 +15,8 @@ differentials of a curve from its fundamental group, and is then extended to cur
 - [Embedding witnesses for sub-$p$-adic fields](embedding-witnesses-for-sub-p-adic-fields.md)
 - [A finite local witness for every number field](a-finite-local-witness-for-every-number-field.md)
 - [Finitely generated extensions of sub-$p$-adic fields are sub-$p$-adic](finitely-generated-extensions-of-sub-p-adic-fields.md)
+- [Maximal pro-$p$ quotient of a profinite group](maximal-pro-p-quotient.md)
+- [Quotient of a profinite extension by a characteristic subgroup of the kernel](quotient-of-a-profinite-extension.md)
 - [Geometrically pro-$p$ étale fundamental group](geometrically-pro-p-fundamental-group.md)
 - [The open outer homomorphism of a dominant morphism to a hyperbolic curve](outer-homomorphism-of-a-dominant-morphism.md)
 - [Étale fundamental group of a curve over an algebraically closed field of characteristic zero](fundamental-group-of-a-curve-in-characteristic-zero.md)
