@@ -131,161 +131,86 @@ private theorem IsGeodesicOnWithSpeed.exists_extension_step {A : Set ℝ} {b ε 
     ∃ b' > b, ∃ γ' : ℝ → X, EqOn γ' γ (A ∩ Iio b) ∧ IsGeodesicOnWithSpeed γ' (A ∩ Iio b') c := by
   have hI : Ioo (b - ε) b ⊆ A ∩ Iio b := fun t ht ↦ ⟨hA ht.1, ht.2⟩
   have hgI : IsGeodesicOnWithSpeed γ (Ioo (b - ε) b) c := h.mono hI
-  have hlip : ∀ u ∈ Ioo (b - ε) b, ∀ v ∈ Ioo (b - ε) b, dist (γ u) (γ v) ≤ c * |u - v| :=
-    fun u hu v hv ↦ hgI.dist_le ordConnected_Ioo hu hv
-  have hne : (𝓝[<] b).NeBot := inferInstance
-  -- the limit point
-  obtain ⟨z, hz⟩ : ∃ z, Tendsto γ (𝓝[<] b) (𝓝 z) := by
-    refine CompleteSpace.complete (Metric.cauchy_iff.2 ⟨hne.map γ, fun η hη ↦ ?_⟩)
-    set κ := min ε (η / (c + 1)) with hκ
-    have hκ0 : 0 < κ := lt_min hε (by positivity)
-    refine ⟨γ '' Ioo (b - κ) b, image_mem_map (Ioo_mem_nhdsLT (by linarith)), ?_⟩
-    rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
-    have hκε : κ ≤ ε := min_le_left _ _
-    have hκη : κ ≤ η / (c + 1) := min_le_right _ _
-    have h₁ := hlip u ⟨by linarith [hu.1], hu.2⟩ v ⟨by linarith [hv.1], hv.2⟩
-    have h₂ : |u - v| < κ := by rw [abs_lt]; constructor <;> linarith [hu.1, hu.2, hv.1, hv.2]
-    have h₃ : (0 : ℝ) ≤ c := c.2
-    calc dist (γ u) (γ v) ≤ c * |u - v| := h₁
-      _ ≤ (c + 1) * |u - v| := by gcongr; linarith
-      _ < (c + 1) * κ := by gcongr
-      _ ≤ (c + 1) * (η / (c + 1)) := by gcongr
-      _ = η := by field_simp
-  have hzle : ∀ u ∈ Ioo (b - ε) b, dist (γ u) z ≤ c * (b - u) := by
-    intro u hu
-    have l₁ : Tendsto (fun v ↦ dist (γ u) (γ v)) (𝓝[<] b) (𝓝 (dist (γ u) z)) :=
-      tendsto_const_nhds.dist hz
-    have l₂ : Tendsto (fun v : ℝ ↦ (c : ℝ) * |u - v|) (𝓝[<] b) (𝓝 (c * |u - b|)) :=
+  have hlip : LipschitzOnWith c γ (Ioo (b - ε) b) :=
+    LipschitzOnWith.of_dist_le_mul fun u hu v hv ↦ by
+      rw [Real.dist_eq]
+      exact hgI.dist_le ordConnected_Ioo hu hv
+  have hleft : Ioo (b - ε) b ∈ 𝓝[<] b := Ioo_mem_nhdsLT (sub_lt_self b hε)
+  obtain ⟨z, hz⟩ : ∃ z, Tendsto γ (𝓝[<] b) (𝓝 z) :=
+    CompleteSpace.complete ((cauchy_nhds.mono nhdsWithin_le_nhds).map_of_le
+      hlip.uniformContinuousOn (le_principal_iff.2 hleft))
+  -- Choose a final interval where both local hypotheses at the limit point apply.
+  obtain ⟨r₁, hr₁, G⟩ := hmin z
+  obtain ⟨r₂, hr₂, X₂⟩ := hcont z
+  obtain ⟨s₀, hs₀b, hnear⟩ := (nhdsLT_basis_Ico b).mem_iff.1
+    (inter_mem hleft (hz (ball_mem_nhds z (lt_min hr₁ hr₂))))
+  have hdist := G γ (Ico s₀ b) c ordConnected_Ico (hgI.mono fun _ ht ↦ (hnear ht).1)
+    fun _ ht ↦ (mem_ball.1 (hnear ht).2).trans_le (min_le_left _ _)
+  have hdistz (u : ℝ) (hu : u ∈ Ico s₀ b) : dist (γ u) z = c * (b - u) := by
+    have hlim : Tendsto (fun v : ℝ ↦ (c : ℝ) * (v - u)) (𝓝[<] b) (𝓝 (c * (b - u))) :=
       (Continuous.tendsto (by fun_prop) b).mono_left nhdsWithin_le_nhds
-    rw [abs_of_neg (by linarith [hu.2]), neg_sub] at l₂
-    refine le_of_tendsto_of_tendsto l₁ l₂ ?_
-    filter_upwards [Ioo_mem_nhdsLT (show b - ε < b by linarith)] with v hv
-    exact hlip u hu v hv
-  rcases eq_or_ne c 0 with hc0 | hc0
-  · -- constant case
-    subst hc0
-    refine ⟨b + 1, by linarith, fun t ↦ if t < b then γ t else z,
-      fun t ht ↦ ite_eq_left ht.2, ?_⟩
-    rw [isGeodesicOnWithSpeed_iff_dist] at h ⊢
+    refine tendsto_nhds_unique_of_eventuallyEq (tendsto_const_nhds.dist hz) hlim ?_
+    filter_upwards [Ico_mem_nhdsLT hu.2] with v hv
+    rw [hdist u hu v ⟨hu.1.trans hv.1, hv.2⟩, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 hv.1)]
+  -- Glue the original curve to a shortest path on an interval overlapping it.
+  suffices ∃ B > b, ∃ f : ℝ → X, EqOn f γ (Iio b) ∧
+      ∀ u ∈ Ico s₀ B, ∀ v ∈ Ico s₀ B, dist (f u) (f v) = c * |u - v| by
+    obtain ⟨B, hB, f, heq, hf⟩ := this
+    refine ⟨B, hB, f, fun _ ht ↦ heq ht.2, isGeodesicOnWithSpeed_iff_dist.2 ?_⟩
     intro t ht
-    by_cases htb : t < b
-    · obtain ⟨κ, hκ, H⟩ := h t ⟨ht.1, htb⟩
-      refine ⟨min κ (b - t), lt_min hκ (by linarith), fun u hu v hv hu' hv' ↦ ?_⟩
+    rcases lt_or_ge t b with htb | htb
+    · obtain ⟨κ, hκ, H⟩ := isGeodesicOnWithSpeed_iff_dist.1 h t ⟨ht.1, htb⟩
+      refine ⟨min κ (b - t), lt_min hκ (sub_pos.2 htb), fun u hu v hv hu' hv' ↦ ?_⟩
       have hub : u < b := by linarith [(abs_lt.1 (hu'.trans_le (min_le_right _ _))).2]
       have hvb : v < b := by linarith [(abs_lt.1 (hv'.trans_le (min_le_right _ _))).2]
-      simp only [ite_eq_left hub, ite_eq_left hvb]
+      rw [heq hub, heq hvb]
       exact H u ⟨hu.1, hub⟩ v ⟨hv.1, hvb⟩ (hu'.trans_le (min_le_left _ _))
         (hv'.trans_le (min_le_left _ _))
-    · have hval : ∀ u, |u - t| < ε → (if u < b then γ u else z) = z := by
-        intro u hu
-        split_ifs with hub
-        · have := hzle u ⟨by linarith [(abs_lt.1 hu).1], hub⟩
-          rw [NNReal.coe_zero, zero_mul] at this
-          exact dist_le_zero.1 this
-        · rfl
-      refine ⟨ε, hε, fun u _ v _ hu' hv' ↦ ?_⟩
-      simp only [hval u hu', hval v hv', dist_self, NNReal.coe_zero, zero_mul]
+    · refine ⟨b - s₀, sub_pos.2 hs₀b, fun u hu v hv hu' hv' ↦ ?_⟩
+      exact hf u ⟨by linarith [(abs_lt.1 hu').1], hu.2⟩ v ⟨by linarith [(abs_lt.1 hv').1], hv.2⟩
+  rcases eq_or_ne c 0 with rfl | hc0
+  · refine ⟨b + 1, lt_add_one b, fun t ↦ if t < b then γ t else z, fun _ ht ↦ ite_eq_left ht, ?_⟩
+    have hval (t : ℝ) (ht : s₀ ≤ t) : (if t < b then γ t else z) = z := by
+      split_ifs with htb
+      · simpa using hdistz t ⟨ht, htb⟩
+      · rfl
+    intro u hu v hv
+    simp [hval u hu.1, hval v hv.1]
   · have hc : (0 : ℝ) < c := lt_of_le_of_ne c.2 (by exact_mod_cast hc0.symm)
-    obtain ⟨r₁, hr₁, G⟩ := hmin z
-    obtain ⟨r₂, hr₂, X₂⟩ := hcont z
     obtain ⟨R, hR, hRc⟩ := exists_isCompact_closedBall z
-    -- a starting time close to `b`
-    set κ := min ε (min r₁ r₂ / c) with hκ
-    have hκ0 : 0 < κ := lt_min hε (div_pos (lt_min hr₁ hr₂) hc)
-    have hκε : κ ≤ ε := min_le_left _ _
-    set s₀ := b - κ / 2 with hs₀
-    have hs₀b : s₀ < b := by linarith
-    have hIco : Ico s₀ b ⊆ Ioo (b - ε) b := fun t ht ↦ ⟨by linarith [ht.1], ht.2⟩
-    have hcκ : c * κ ≤ min r₁ r₂ := by
-      calc c * κ ≤ c * (min r₁ r₂ / c) := by gcongr; exact min_le_right _ _
-        _ = min r₁ r₂ := by field_simp
-    have hnear : ∀ t ∈ Ico s₀ b, dist (γ t) z < min r₁ r₂ := by
-      intro t ht
-      refine (hzle t (hIco ht)).trans_lt (lt_of_lt_of_le ?_ hcκ)
-      have : b - t < κ := by linarith [ht.1]
-      gcongr
     have hs₀mem : s₀ ∈ Ico s₀ b := ⟨le_rfl, hs₀b⟩
-    have hdist : ∀ t ∈ Ico s₀ b, dist (γ s₀) (γ t) = c * (t - s₀) := fun t ht ↦ by
-      rw [G γ _ c ordConnected_Ico (hgI.mono hIco)
-        (fun u hu ↦ (hnear u hu).trans_le (min_le_left _ _)) s₀ hs₀mem t ht, abs_sub_comm,
-        abs_of_nonneg (by linarith [ht.1])]
-    have hdistz : dist (γ s₀) z = c * (b - s₀) := by
-      have l₁ : Tendsto (fun v ↦ dist (γ s₀) (γ v)) (𝓝[<] b) (𝓝 (dist (γ s₀) z)) :=
-        tendsto_const_nhds.dist hz
-      have l₂ : Tendsto (fun v : ℝ ↦ (c : ℝ) * (v - s₀)) (𝓝[<] b) (𝓝 (c * (b - s₀))) :=
-        (Continuous.tendsto (by fun_prop) b).mono_left nhdsWithin_le_nhds
-      refine tendsto_nhds_unique (l₁.congr' ?_) l₂
-      filter_upwards [Ioo_mem_nhdsLT hs₀b] with v hv
-      exact hdist v ⟨hv.1.le, hv.2⟩
-    have hD : 0 < dist (γ s₀) z := by rw [hdistz]; exact mul_pos hc (by linarith)
+    have hD : 0 < dist (γ s₀) z := by rw [hdistz s₀ hs₀mem]; exact mul_pos hc (sub_pos.2 hs₀b)
     obtain ⟨y, hzy, hxy⟩ := X₂ (γ s₀) (min (dist (γ s₀) z / 2) (R / 2))
       (lt_min (by positivity) (by positivity)) ((min_le_left _ _).trans_lt (by linarith))
-      ((hnear s₀ hs₀mem).trans_le (min_le_right _ _))
+      ((mem_ball.1 (hnear hs₀mem).2).trans_le (min_le_right _ _))
     have hy0 : 0 < dist z y := by rw [hzy]; exact lt_min (by positivity) (by positivity)
     obtain ⟨σ, hσ⟩ := hX.exists_isGeodesicSegment (x := z) (y := y) (R := R)
       (by rw [hzy]; exact (min_le_right _ _).trans_lt (by linarith)) hRc
     rw [← hzy] at hxy
-    set m := dist z y with hm
-    refine ⟨b + m / c, by have := div_pos hy0 hc; linarith,
-      fun t ↦ if t < b then γ t else σ (c * (t - b)), fun t ht ↦ ite_eq_left ht.2, ?_⟩
-    set γ' : ℝ → X := fun t ↦ if t < b then γ t else σ (c * (t - b)) with hγ'
-    have hmem : ∀ t, b ≤ t → t < b + m / c → c * (t - b) ∈ Icc 0 (dist z y) := by
-      intro t h₁ h₂
-      refine ⟨mul_nonneg hc.le (by linarith), ?_⟩
-      calc c * (t - b) ≤ c * (m / c) := by gcongr; linarith
-        _ = m := by field_simp
-    -- `γ'` realizes distances on `[s₀, b + m / c)`
-    have hγ'd : ∀ u ∈ Ico s₀ (b + m / c), ∀ v ∈ Ico s₀ (b + m / c), u ≤ v →
-        dist (γ' u) (γ' v) = c * (v - u) := by
-      intro u hu v hv huv
-      by_cases hvb : v < b
-      · have hub : u < b := huv.trans_lt hvb
-        simp only [hγ', ite_eq_left hub, ite_eq_left hvb]
-        have d₁ := hdist u ⟨hu.1, hub⟩
-        have d₂ := hdist v ⟨hv.1, hvb⟩
-        have le := hlip u (hIco ⟨hu.1, hub⟩) v (hIco ⟨hv.1, hvb⟩)
-        rw [abs_of_nonpos (by linarith)] at le
-        have tri := dist_triangle (γ s₀) (γ u) (γ v)
-        refine le_antisymm (by linarith) ?_
-        have : (c : ℝ) * (v - u) = c * (v - s₀) - c * (u - s₀) := by ring
-        linarith
-      · have hvb' : b ≤ v := not_lt.1 hvb
-        have hvm := hmem v hvb' hv.2
-        by_cases hub : u < b
-        · simp only [hγ', ite_eq_left hub, ite_eq_right hvb]
-          have d₁ := hdist u ⟨hu.1, hub⟩
-          have d₂ := hzle u (hIco ⟨hu.1, hub⟩)
-          have d₃ := hσ.dist_left hvm.1 hvm.2
-          have d₄ := hσ.dist_right hvm.1 hvm.2
-          have tri₁ := dist_triangle (γ u) z (σ (c * (v - b)))
-          have tri₂ := dist_triangle4 (γ s₀) (γ u) (σ (c * (v - b))) y
-          have e : (c : ℝ) * (v - u) = c * (b - u) + c * (v - b) := by ring
-          have e' : (c : ℝ) * (b - s₀) = c * (b - u) + c * (u - s₀) := by ring
-          refine le_antisymm (by linarith) (by linarith)
-        · have hub' : b ≤ u := not_lt.1 hub
-          simp only [hγ', ite_eq_right hub, ite_eq_right hvb]
-          rw [hσ.2.2 _ (hmem u hub' hu.2) _ hvm, ← mul_sub, abs_mul, abs_of_pos hc,
-            abs_of_nonpos (by linarith)]
-          ring
-    have hγ'd' : ∀ u ∈ Ico s₀ (b + m / c), ∀ v ∈ Ico s₀ (b + m / c),
-        dist (γ' u) (γ' v) = c * |u - v| := by
-      intro u hu v hv
-      rcases le_total u v with huv | huv
-      · rw [hγ'd u hu v hv huv, abs_of_nonpos (by linarith)]; ring
-      · rw [dist_comm, hγ'd v hv u hu huv, abs_of_nonneg (by linarith)]
-    rw [isGeodesicOnWithSpeed_iff_dist] at h ⊢
-    intro t ht
-    by_cases htb : t < b
-    · obtain ⟨κ', hκ', H⟩ := h t ⟨ht.1, htb⟩
-      refine ⟨min κ' (b - t), lt_min hκ' (by linarith), fun u hu v hv hu' hv' ↦ ?_⟩
-      have hub : u < b := by linarith [(abs_lt.1 (hu'.trans_le (min_le_right _ _))).2]
-      have hvb : v < b := by linarith [(abs_lt.1 (hv'.trans_le (min_le_right _ _))).2]
-      simp only [hγ', ite_eq_left hub, ite_eq_left hvb]
-      exact H u ⟨hu.1, hub⟩ v ⟨hv.1, hvb⟩ (hu'.trans_le (min_le_left _ _))
-        (hv'.trans_le (min_le_left _ _))
-    · refine ⟨b - s₀, by linarith, fun u hu v hv hu' hv' ↦ ?_⟩
-      exact hγ'd' u ⟨by linarith [(abs_lt.1 hu').1, not_lt.1 htb], hu.2⟩ v
-        ⟨by linarith [(abs_lt.1 hv').1, not_lt.1 htb], hv.2⟩
+    refine ⟨b + dist z y / c, lt_add_of_pos_right b (div_pos hy0 hc),
+      fun t ↦ if t < b then γ t else σ (c * (t - b)), fun _ ht ↦ ite_eq_left ht, ?_⟩
+    have hmem (t : ℝ) (h₁ : b ≤ t) (h₂ : t < b + dist z y / c) :
+        c * (t - b) ∈ Icc 0 (dist z y) :=
+      ⟨mul_nonneg hc.le (sub_nonneg.2 h₁), ((lt_div_iff₀' hc).1 (sub_lt_iff_lt_add'.2 h₂)).le⟩
+    intro u hu v hv
+    wlog huv : u ≤ v generalizing u v
+    · rw [dist_comm, abs_sub_comm]; exact this v hv u hu (le_of_not_ge huv)
+    by_cases hvb : v < b
+    · simp only [ite_eq_left (huv.trans_lt hvb), ite_eq_left hvb]
+      exact hdist u ⟨hu.1, huv.trans_lt hvb⟩ v ⟨hv.1, hvb⟩
+    simp only [ite_eq_right hvb]
+    have hvm := hmem v (not_lt.1 hvb) hv.2
+    by_cases hub : u < b
+    · rw [ite_eq_left hub, abs_of_nonpos (sub_nonpos.2 huv), neg_sub]
+      have d₁ := hdist s₀ hs₀mem u ⟨hu.1, hub⟩
+      rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.2 hu.1)] at d₁
+      apply le_antisymm
+      · linarith only [dist_triangle (γ u) z (σ (c * (v - b))), hdistz u ⟨hu.1, hub⟩,
+          hσ.dist_left hvm.1 hvm.2]
+      · linarith only [dist_triangle4 (γ s₀) (γ u) (σ (c * (v - b))) y, d₁, hxy,
+          hdistz s₀ hs₀mem, hσ.dist_right hvm.1 hvm.2]
+    · rw [ite_eq_right hub, hσ.2.2 _ (hmem u (not_lt.1 hub) hu.2) _ hvm, ← mul_sub,
+        sub_sub_sub_cancel_right, abs_mul, abs_of_pos hc]
 
 /-- A local geodesic defined up to the finite time `b` extends to all later times. -/
 private theorem IsGeodesicOnWithSpeed.exists_extension {A : Set ℝ} {b ε : ℝ} (hε : 0 < ε)
