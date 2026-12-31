@@ -1,7 +1,8 @@
 # Hybrid systems
 
 - [Barrier certificates for discrete-time systems](barrier-certificates-for-discrete-time-systems.md)
-- [A discrete barrier for arbitrary disturbances](discrete-barrier-for-arbitrary-disturbances.md)
+- [Disturbance words and the reflexive reachability relation](disturbance-words-and-the-reflexive-reachability-relation.md)
+- [A forward-invariant nonpositive sublevel excludes unsafe states](a-forward-invariant-nonpositive-sublevel-excludes-unsafe-states.md)
 - [Soundness of the discrete dynamic-logic fragment of dL](soundness-of-the-discrete-dynamic-logic-fragment-of-dl.md)
 - [Hybrid programs and differential dynamic logic semantics](hybrid-programs-and-differential-dynamic-logic-semantics.md)
 - [Soundness of differential dynamic logic including differential invariants](soundness-of-differential-dynamic-logic-including-differenti.md)
