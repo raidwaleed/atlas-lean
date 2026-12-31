@@ -47,34 +47,6 @@ open SimplicialDerivedModels GeneralEtaleDerivedEnhancements
 
 variable (Λ : Type) [Ring Λ]
 
-section limits
-
-private theorem hasLimitsOfShape_complex_sheaf {S : Type*} [Category* S]
-    (T : GrothendieckTopology S) {C : Type*} [Category* C] [Preadditive C] {J : Type*}
-    [Category* J] [HasLimitsOfShape J C] :
-    HasLimitsOfShape J (CochainComplex (Sheaf T C) ℤ) := inferInstance
-
-private theorem hasProducts_coefficientComplexes (Y : Scheme.{0}) :
-    HasProducts.{1} (CoefficientComplexes Λ Y) := fun J => by
-  have : HasLimitsOfShape (Discrete J) (ModuleCat.{1} Λ) :=
-    (ModuleCat.hasLimitsOfSize.{1, 1, 1, 0}).has_limits_of_shape _
-  exact hasLimitsOfShape_complex_sheaf _
-
-private theorem hasEqualizers_coefficientComplexes (Y : Scheme.{0}) :
-    HasEqualizers (CoefficientComplexes Λ Y) := by
-  have : HasLimitsOfShape WalkingParallelPair (ModuleCat.{1} Λ) :=
-    (ModuleCat.hasLimitsOfSize.{0, 0, 1, 0}).has_limits_of_shape _
-  exact hasLimitsOfShape_complex_sheaf _
-
-private theorem hasFiniteProducts_coefficientComplexes (Y : Scheme.{0}) :
-    HasFiniteProducts (CoefficientComplexes Λ Y) :=
-  ⟨fun n => by
-    have : HasLimitsOfShape (Discrete (Fin n)) (ModuleCat.{1} Λ) :=
-      (ModuleCat.hasLimitsOfSize.{0, 0, 1, 0}).has_limits_of_shape _
-    exact hasLimitsOfShape_complex_sheaf _⟩
-
-end limits
-
 section source
 
 variable (X : QcqsScheme) (N : CoefficientDGOrdinarySource Λ X.scheme)
@@ -138,9 +110,8 @@ private theorem comparison_extends
   let := N.ordinary
   intro U V p _ _ f g hfg hf
   rw [comparison_eq] at hfg ⊢
-  have := hasProducts_coefficientComplexes Λ X.scheme
-  have := hasEqualizers_coefficientComplexes Λ X.scheme
-  have := hasFiniteProducts_coefficientComplexes Λ X.scheme
+  have : HasLimits (ModuleCat.{1} Λ) := ModuleCat.hasLimitsOfSize.{1, 1, 1, 0}
+  have : HasLimits (CoefficientComplexes Λ X.scheme) := ⟨fun _ _ => inferInstance⟩
   exact exists_lift_dgNerve (isCochainEnrichment Λ X N) f g hfg fun i hi => hf _ ⟨_, _, i, hi, rfl⟩
 
 private theorem functor_obj (K : CoefficientComplexes Λ X.scheme) :
@@ -244,20 +215,8 @@ private theorem resolutionNerve_comp_inclusionNerve :
   rw [Category.assoc, h, ← Category.assoc, ← Category.assoc]
   exact congrArg (fun G => nerveMap G ≫ SimplicialNerve.fromNerve _) R.whole_normalization
 
-/- The homotopy from the identity to the replacement functor given by the augmentation, on the
-nerve of the category of coefficient complexes. -/
-private def augmentationHomotopy : nerve (CoefficientComplexes Λ X.scheme) ⊗ Δ[1] ⟶
-    nerve (CoefficientComplexes Λ X.scheme) := NatTrans.nerveHomotopyMap R.augmentation
-
-private theorem ι₀_augmentationHomotopy : SSet.ι₀ ≫ augmentationHomotopy Λ X N F R = 𝟙 _ :=
-  (NatTrans.nerveHomotopy R.augmentation).h₀.trans (nerveMap_id)
-
-private theorem ι₁_augmentationHomotopy :
-    SSet.ι₁ ≫ augmentationHomotopy Λ X N F R = nerveMap R.replacement :=
-  (NatTrans.nerveHomotopy R.augmentation).h₁
-
 private theorem augmentationHomotopy_edge (a : (nerve (CoefficientComplexes Λ X.scheme)) _⦋0⦌) :
-    (augmentationHomotopy Λ X N F R).app _ (((nerve _).σ 0 a, SSet.edgeId) :
+    (NatTrans.nerveHomotopyMap R.augmentation).app _ (((nerve _).σ 0 a, SSet.edgeId) :
       (nerve (CoefficientComplexes Λ X.scheme) ⊗ Δ[1] : SSet.{2}) _⦋1⦌) =
         ComposableArrows.mk₁ (R.augmentation.app (nerveEquiv a)) := by
   refine ComposableArrows.ext₁ rfl rfl ?_
@@ -311,17 +270,11 @@ private theorem isKInjective_of_mem_range (a : (nerve (CoefficientComplexes Λ X
   obtain ⟨y, hy⟩ := ha
   let x : kinjectiveSimplicialCategory Λ X N :=
     EnrichedFunctor.obj (C := SimplicialThickening (ULift.{1} (Fin 1))) (V := SSet.{1}) y ⟨⟨0⟩⟩
-  have h₁ : (inclusionFunctor Λ X N).obj x = F.functor.obj (nerveEquiv a) := by
-    have h := congrArg (SimplicialNerve.vertexEquiv (sourceSimplicialCategory Λ X.scheme N)) hy
-    have h₀ : (comparison Λ X N F).app (op ⦋0⦌) a =
-        (SimplicialNerve.fromNerve _).app (op ⦋0⦌) ((nerveMap F.functor).app (op ⦋0⦌) a) := rfl
-    have h₀' : (inclusionNerve Λ X N).app (op ⦋0⦌) y =
-        EnrichedFunctor.comp (C := SimplicialThickening (ULift.{1} (Fin 1))) SSet.{1} y
-          (inclusionFunctor Λ X N) :=
-      simplicialNerveMap_app (inclusionFunctor Λ X N) (op ⦋0⦌) y
-    rw [h₀', h₀, SimplicialNerve.fromNerve_app_apply,
-      SimplicialNerve.vertexEquiv_apply, SimplicialNerve.vertexEquiv_apply] at h
-    exact h
+  have h₁ : (inclusionFunctor Λ X N).obj x = F.functor.obj (nerveEquiv a) :=
+    congrArg (fun G : EnrichedFunctor SSet.{1} (SimplicialThickening (ULift.{1} (Fin 1)))
+        (sourceSimplicialCategory Λ X.scheme N) => G.obj ⟨⟨0⟩⟩)
+      ((simplicialNerveMap_app (inclusionFunctor Λ X N) (op ⦋0⦌) y).symm.trans
+        (hy.trans (SimplicialNerve.fromNerve_app_apply _ _ ((nerveMap F.functor).app _ a))))
   have h₂ : (ForgetEnrichment.to SSet.{1} x).unop.unop.obj = nerveEquiv a := by
     rw [← inclusionFunctor_obj, h₁, functor_obj]
     rfl
@@ -361,8 +314,9 @@ private theorem restriction_weak (C : SSet.{2}) [SSet.Quasicategory C] :
     (W := IsQuasiEdge Λ X) (comparison_extends Λ X N F) (comparison_surjective Λ X N F)
     (comparison_inverts Λ X N F) ?_
     (fullEnhancedSubcategory_le_range_simplicialNerveMap (inclusionFunctor Λ X N))
-    (resolutionNerve_comp_inclusionNerve Λ X N F R) ?_ (augmentationHomotopy Λ X N F R)
-    (ι₀_augmentationHomotopy Λ X N F R) (ι₁_augmentationHomotopy Λ X N F R) ?_ ?_ C _ ?_ _
+    (resolutionNerve_comp_inclusionNerve Λ X N F R) ?_ (NatTrans.nerveHomotopyMap R.augmentation)
+    ((NatTrans.nerveHomotopy R.augmentation).h₀.trans nerveMap_id)
+    (NatTrans.nerveHomotopy R.augmentation).h₁ ?_ ?_ C _ ?_ _
   · rintro _ ⟨K, L, f, hf, rfl⟩
     exact ⟨K, L, f, homotopyEquivalences_le_quasiIso _ _ _ hf, rfl⟩
   · rintro _ ⟨K, L, f, hf, rfl⟩
