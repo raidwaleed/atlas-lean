@@ -7,6 +7,7 @@ The Halpern–Shoham logic of Allen's interval relations and its Horn fragments,
 - [Satisfies At](satisfies-at-2.md)
 - [Turing machines with a left-end marker and their computation from the empty tape](turing-machines-with-a-left-end-marker.md)
 - [The triples-to-cells function of a Turing machine](triples-to-cells-function.md)
+- [The cases of the triples-to-cells function exclude each other on the triples of a computation](triples-to-cells-cases-exclude-each-other.md)
 - [The triples-to-cells function determines the computation](triples-to-cells-function-determines-the-computation.md)
 - [The up-neighbour properties determine the enumeration of the octant grid](up-neighbours-determine-the-octant-enumeration.md)
 - [When the barred interval relation is the converse of an interval relation](converses-of-the-interval-relations.md)

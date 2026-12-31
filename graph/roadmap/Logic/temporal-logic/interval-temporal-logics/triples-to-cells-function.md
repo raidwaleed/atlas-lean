@@ -16,7 +16,7 @@ be the set of possible cell contents. The *triples-to-cells function* $\tau_{\ma
 
 Read on three neighbouring cells, the cases say how the middle cell changes in one step: the head enters it from the left or from the right, writes in it, leaves it, or it stays as it is.
 
-The source defines $\tau_{\mathcal A}$ by these cases, the first two forming one case, on the triples that may appear as three consecutive cells when the configurations of the computation are listed one after another. The page adds to the first two cases the condition $y \in \Sigma \cup \{\triangleright\}$, which holds on those triples whenever one of these cases applies, and applies the cases in the order listed, which defines $\tau_{\mathcal A}$ on all triples.
+The source defines $\tau_{\mathcal A}$ by these cases, the first two forming one case, on the triples that may appear as three consecutive cells when the configurations of the computation are listed one after another. The page adds to the first two cases the condition $y \in \Sigma \cup \{\triangleright\}$, which holds on those triples whenever one of these cases applies, and applies the cases in the order listed, which defines $\tau_{\mathcal A}$ on all triples. [The cases of the triples-to-cells function exclude each other on the triples of a computation](triples-to-cells-cases-exclude-each-other.md) shows that at the triples at which the computation applies $\tau_{\mathcal A}$ neither the added condition nor the order of the cases changes its value.
 
 ## Depends on
 
@@ -28,7 +28,7 @@ None.
 
 ## Expansion
 
-A good expansion links a source that defines the next-cell function of such a machine on all triples, or adds a page showing that this extension agrees with the source's definition on the triples that occur in a computation.
+A good expansion links a source that defines the next-cell function of such a machine on all triples.
 
 ## Sources
 

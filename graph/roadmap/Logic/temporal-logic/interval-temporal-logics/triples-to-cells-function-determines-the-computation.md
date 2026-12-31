@@ -20,7 +20,7 @@ So for $0 < n < H$ the configuration $C_n$ is determined by $C_{n-1}$ through $\
 
 ## Proof depends on
 
-None.
+- [The cases of the triples-to-cells function exclude each other on the triples of a computation](triples-to-cells-cases-exclude-each-other.md)
 
 ## Expansion
 
