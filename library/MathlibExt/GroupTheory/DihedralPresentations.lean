@@ -12,7 +12,6 @@ public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 import Mathlib.Algebra.Group.TypeTags.Basic
 import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.Group
 
 /-!
 # Presentations of the dihedral group
@@ -116,53 +115,27 @@ private lemma rot_add (i j : ZMod n) : rot n (i + j) = rot n i * rot n j :=
 private lemma rot_mul_b (i : ZMod n) : rot n i * bₙ = bₙ * rot n (-i) := by
   obtain ⟨k, rfl⟩ := ZMod.intCast_surjective i
   rw [← Int.cast_neg, rot_intCast, rot_intCast]
-  let conj : Rₙ →* Rₙ :=
-    { toFun := fun z => bₙ * z * bₙ
-      map_one' := by simpa only [mul_one] using b_mul_b n
-      map_mul' x y := calc
-        bₙ * (x * y) * bₙ = bₙ * x * (bₙ * bₙ) * y * bₙ := by
-          rw [b_mul_b, mul_one, mul_assoc bₙ x y]
-        _ = (bₙ * x * bₙ) * (bₙ * y * bₙ) := by group }
-  have ha : conj aₙ = aₙ⁻¹ := calc
-    bₙ * aₙ * bₙ = (bₙ * aₙ * bₙ * aₙ) * aₙ⁻¹ := by group
-    _ = aₙ⁻¹ := by rw [baba_eq_one, one_mul]
-  have hk : bₙ * aₙ ^ k * bₙ = aₙ ^ (-k) := by
-    change conj (aₙ ^ k) = _
-    rw [map_zpow, ha, inv_zpow, zpow_neg]
-  calc
-    aₙ ^ k * bₙ = bₙ * (bₙ * aₙ ^ k * bₙ) := by
-      rw [← mul_assoc bₙ (bₙ * aₙ ^ k) bₙ, ← mul_assoc bₙ bₙ, b_mul_b, one_mul]
-    _ = bₙ * aₙ ^ (-k) := by rw [hk]
+  have ha : (MulAut.conj bₙ).symm aₙ = aₙ⁻¹ := by
+    rw [MulAut.conj_symm_apply, inv_eq_of_mul_eq_one_right (b_mul_b n)]
+    exact eq_inv_of_mul_eq_one_left (baba_eq_one n)
+  rw [← inv_mul_eq_iff_eq_mul, ← mul_assoc, ← MulAut.conj_symm_apply, map_zpow, ha,
+    inv_zpow, zpow_neg]
 
 private def dihedralToRotationReflection : DihedralGroup n →* Rₙ where
   toFun
     | r i => rot n i
     | sr i => bₙ * rot n i
-  map_one' := by
-    rw [one_def]
-    exact rot_zero n
+  map_one' := rot_zero n
   map_mul' := by
     rintro (i | i) (j | j)
-    · rw [r_mul_r]
-      exact rot_add n i j
-    · rw [r_mul_sr]
-      change bₙ * rot n (j - i) = rot n i * (bₙ * rot n j)
-      calc
-        bₙ * rot n (j - i) = bₙ * (rot n (-i) * rot n j) := by
-          rw [sub_eq_add_neg, add_comm j (-i), rot_add]
-        _ = rot n i * (bₙ * rot n j) := by
-          rw [← mul_assoc bₙ, ← rot_mul_b n i, mul_assoc]
-    · rw [sr_mul_r]
-      change bₙ * rot n (i + j) = (bₙ * rot n i) * rot n j
+    · exact rot_add n i j
+    · change bₙ * rot n (j - i) = rot n i * (bₙ * rot n j)
+      rw [sub_eq_add_neg, add_comm j, rot_add, ← mul_assoc, ← rot_mul_b, mul_assoc]
+    · change bₙ * rot n (i + j) = (bₙ * rot n i) * rot n j
       rw [rot_add, mul_assoc]
-    · rw [sr_mul_sr]
-      change rot n (j - i) = (bₙ * rot n i) * (bₙ * rot n j)
-      calc
-        rot n (j - i) = rot n (-i) * rot n j := by
-          rw [sub_eq_add_neg, add_comm j (-i), rot_add]
-        _ = (bₙ * rot n i) * (bₙ * rot n j) := by
-          rw [← mul_assoc (bₙ * rot n i), mul_assoc bₙ (rot n i) bₙ, rot_mul_b n i,
-            ← mul_assoc bₙ bₙ, b_mul_b, one_mul]
+    · change rot n (j - i) = (bₙ * rot n i) * (bₙ * rot n j)
+      rw [sub_eq_add_neg, add_comm j, rot_add, ← mul_assoc, mul_assoc bₙ (rot n i),
+        rot_mul_b, ← mul_assoc bₙ bₙ, b_mul_b, one_mul]
 
 private lemma rotationReflectionHom_rot (i : ZMod n) :
     rotationReflectionHom n (rot n i) = r i := by
@@ -216,10 +189,8 @@ private def rotationReflectionToReflection : Rₙ →* Sₙ :=
     · simpa only [map_pow, FreeGroup.lift_apply_of] using xy_pow n
     · simpa only [map_pow, FreeGroup.lift_apply_of] using x_sq n
     · simp only [map_mul, FreeGroup.lift_apply_of]
-      have hx : xₙ * xₙ = 1 := by simpa only [sq] using x_sq n
-      calc
-        xₙ * (xₙ * yₙ) * xₙ * (xₙ * yₙ) = (xₙ * xₙ) * yₙ * (xₙ * xₙ) * yₙ := by group
-        _ = 1 := by rw [hx, one_mul, mul_one, ← sq, y_sq])
+      have hx : xₙ * (xₙ * yₙ) = yₙ := by rw [← mul_assoc, ← sq, x_sq, one_mul]
+      rw [mul_assoc _ xₙ, hx, ← sq, y_sq])
 
 private def reflectionToRotationReflection : Sₙ →* Rₙ :=
   PresentedGroup.toGroup (f := fun
@@ -245,27 +216,15 @@ private lemma reflectionToRotationReflection_x : reflectionToRotationReflection 
 private lemma reflectionToRotationReflection_y : reflectionToRotationReflection n yₙ = bₙ * aₙ :=
   by simp only [reflectionToRotationReflection, PresentedGroup.toGroup.of]
 
-private def changeGenerators : Sₙ ≃* Rₙ :=
-  MonoidHom.toMulEquiv (reflectionToRotationReflection n) (rotationReflectionToReflection n)
-    (by
-      apply PresentedGroup.ext
-      intro g
-      cases g
-      · change rotationReflectionToReflection n (reflectionToRotationReflection n xₙ) = xₙ
-        rw [reflectionToRotationReflection_x, rotationReflectionToReflection_b]
-      · change rotationReflectionToReflection n (reflectionToRotationReflection n yₙ) = yₙ
-        have hx : xₙ * xₙ = 1 := by simpa only [sq] using x_sq n
-        rw [reflectionToRotationReflection_y, map_mul, rotationReflectionToReflection_b,
-          rotationReflectionToReflection_a, ← mul_assoc, hx, one_mul])
-    (by
-      apply PresentedGroup.ext
-      intro g
-      cases g
-      · change reflectionToRotationReflection n (rotationReflectionToReflection n aₙ) = aₙ
-        rw [rotationReflectionToReflection_a, map_mul, reflectionToRotationReflection_x,
-          reflectionToRotationReflection_y, ← mul_assoc, b_mul_b, one_mul]
-      · change reflectionToRotationReflection n (rotationReflectionToReflection n bₙ) = bₙ
-        rw [rotationReflectionToReflection_b, reflectionToRotationReflection_x])
+private def changeGenerators : Sₙ ≃* Rₙ := by
+  refine MonoidHom.toMulEquiv (reflectionToRotationReflection n) (rotationReflectionToReflection n)
+    ?_ ?_
+  all_goals
+    apply PresentedGroup.ext
+    rintro (_ | _) <;> simp only [MonoidHom.comp_apply, MonoidHom.id_apply,
+      reflectionToRotationReflection_x, reflectionToRotationReflection_y, map_mul,
+      rotationReflectionToReflection_a, rotationReflectionToReflection_b, ← mul_assoc,
+      ← sq, x_sq, b_sq, one_mul]
 
 /-- The isomorphism from the two-reflection presentation to `DihedralGroup n`, sending `x` to
 `sr 0` and `y` to `sr 1`. -/
@@ -288,24 +247,16 @@ private lemma normalForms_injective : Function.Injective
     apply Fin.ext
     have h := congrArg ZMod.val hij
     rwa [ZMod.val_natCast_of_lt i.isLt, ZMod.val_natCast_of_lt j.isLt] at h
-  have hrot (i : Fin n) : rotationReflectionHom n (aₙ ^ i.val) = r (i.val : ZMod n) := by
-    rw [map_pow, rotationReflectionHom_a, r_one_pow]
-  have href (i : Fin n) :
-      rotationReflectionHom n (aₙ ^ i.val * bₙ) = sr (-(i.val : ZMod n)) := by
-    rw [map_mul, hrot, rotationReflectionHom_b, r_mul_sr, zero_sub]
   intro u v huv
   have h := congrArg (rotationReflectionHom n) huv
-  rcases u with i | i <;> rcases v with j | j
-  · have he := (hrot i).symm.trans (h.trans (hrot j))
-    exact congrArg Sum.inl (cast_injective (r.inj he))
-  · have he := (hrot i).symm.trans (h.trans (href j))
-    cases he
-  · have he := (href i).symm.trans (h.trans (hrot j))
-    cases he
-  · have he := (href i).symm.trans (h.trans (href j))
-    have hn := congrArg (fun t : ZMod n => -t) (sr.inj he)
-    have hc : (i.val : ZMod n) = (j.val : ZMod n) := by simpa only [neg_neg] using hn
-    exact congrArg Sum.inr (cast_injective hc)
+  rcases u with i | i <;> rcases v with j | j <;>
+    simp only [Sum.elim_inl, Sum.elim_inr, map_mul, map_pow, rotationReflectionHom_a,
+      rotationReflectionHom_b, r_one_pow, r_mul_sr, zero_sub, r.injEq, sr.injEq,
+      neg_inj] at h
+  · exact congrArg Sum.inl (cast_injective h)
+  · cases h
+  · cases h
+  · exact congrArg Sum.inr (cast_injective h)
 
 /-- For any natural number `n`, the rotation–reflection isomorphism sends `a` to `r 1` and `b` to
 `sr 0`, and the two-reflection isomorphism sends `x` to `sr 0` and `y` to `sr 1`. The `2n`
