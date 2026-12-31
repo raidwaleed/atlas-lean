@@ -764,6 +764,65 @@ private theorem placeSection_eq (U : X.left.Opens) (s : Γ(L, U)) (v : A.places)
     placeSection U s v = localPullback (placeProjection A X v) L U s :=
   localPullbackSection_eq _ _ _ _
 
+-- The two coordinates come from frames paired to one on the original scheme. For arbitrary
+-- sections their product is determined by the two germs downstairs, before completion.
+private theorem exists_place_pairing (hL : IsLineBundle L) (D : AlgebraicDual (X := X) (L := L))
+    (v : A.places) (p : Point (A := A) (X := X) v) :
+    ∃ F : Vector (L := D.line) v p ≃ₗ[ValuedLineFibres.CompletedResidue _ _ p]
+        Module.Dual (ValuedLineFibres.CompletedResidue _ _ p) (Vector (L := L) v p),
+      ∀ (U : X.left.Opens) (s : Γ(L, U)) (t : Γ(D.line, U))
+        (hp : placeProjection A X v p.schemePoint ∈ U),
+        F (evaluateSection _ _ _ (placeSection U t v) p hp)
+          (evaluateSection _ _ _ (placeSection U s v) p hp) =
+        ValuedLineFibres.completionUnit _ _ p
+          ((placeScheme A X v).left.evaluation _ p.schemePoint hp
+            ((placeProjection A X v).app U
+              (D.evaluation.app U (tensorSectionAt L D.line U s t)))) := by
+  let f := placeProjection A X v
+  let Q := DualFrames.ofDualLine hL D
+  obtain ⟨i, hi⟩ := Q.cover (f p.schemePoint)
+  let Qv := Q.pullback f
+  obtain ⟨e, he⟩ := coord_frame p hi (Qv.s i) (Qv.hs i)
+  obtain ⟨d, hd⟩ := coord_frame p hi (Qv.t i) (Qv.ht i)
+  let R := ValuedLineFibres.CompletedResidue _ _ p
+  refine ⟨d.trans ((LinearMap.ringLmapEquivSelf R R R).symm.trans
+    (e.symm.arrowCongr (LinearEquiv.refl R R))), ?_⟩
+  intro U s t hp
+  obtain ⟨a, ha⟩ := (germ_bijective (Q.hs i) hi).2 (L.presheaf.germ U _ hp s)
+  obtain ⟨b, hb⟩ := (germ_bijective (Q.ht i) hi).2 (D.line.presheaf.germ U _ hp t)
+  have hab := DualFrames.germ_pair D.evaluation ha.symm hb.symm
+  have hpair : DualFrames.pair D.evaluation (Q.s i) (Q.t i) = 1 := i.2
+  rw [hpair, map_one, mul_one] at hab
+  rw [placeSection_eq, placeSection_eq]
+  change e (evaluateSection _ _ _ (localPullback f L U s) p hp) *
+    d (evaluateSection _ _ _ (localPullback f D.line U t) p hp) = _
+  have hs := evaluate_localPullback f (p := p) ha.symm
+  have ht := evaluate_localPullback f (p := p) hb.symm
+  rw [hs, ht, map_smul, map_smul]
+  let c := ValuedLineFibres.localScalarMap _ _ p
+  change (c (f.stalkMap _ a) • e (evaluateSection _ _ _ (Qv.s i) p hi)) *
+    (c (f.stalkMap _ b) • d (evaluateSection _ _ _ (Qv.t i) p hi)) = _
+  rw [he, hd, smul_eq_mul, smul_eq_mul, mul_one, mul_one, ← map_mul, ← map_mul, ← hab]
+  exact congrArg c (LocallyRingedSpace.stalkMap_germ_apply f.toLRSHom U p.schemePoint hp
+    (DualFrames.pair D.evaluation s t))
+
+variable (A X L) in
+/-- Completed fibres of the dual of a line bundle at all places. Let $K$ be a field with an adelic
+structure $A$ (`AdelicField`: places $v$ with complete normed completions $K_v$ and a measure
+satisfying the product formula), $X$ a $K$-scheme, $L$ a line bundle on $X$ (`hL`) and $D$ an
+algebraic dual of $L$ (`AlgebraicDual`): a line bundle $L^\vee$ with a map
+$\mathrm{ev} : L \otimes L^\vee \to \mathcal{O}_X$ such that, for every sheaf of modules $T$,
+$\phi \mapsto \mathrm{ev} \circ (1 \otimes \phi)$ is a bijection from maps $T \to L^\vee$ to maps
+$L \otimes T \to \mathcal{O}_X$. Then, for every place $v$ and every point $p$ of $X_{K_v}$ with an
+absolute value on its residue field extending that of $K_v$, there is an isomorphism, linear over
+the completed residue field $\mathcal{H}(p)$, from the completed fibre of $L^\vee$ at $p$ to the
+dual of the completed fibre of $L$ at $p$, that pairs the values at $p$ of local sections $t$ of
+$L^\vee$ and $s$ of $L$ to the value at $p$ of $\mathrm{ev}(s \otimes t)$ (`AllPlaceDual`). -/
+public def allPlaceDual (hL : IsLineBundle L) (D : AlgebraicDual (X := X) (L := L)) :
+    AllPlaceDual (A := A) D where
+  map v p := (exists_place_pairing hL D v p).choose
+  normalized U s t v p hp := (exists_place_pairing hL D v p).choose_spec U s t hp
+
 private theorem norm_dualMetric (hL : IsLineBundle L) {D : AlgebraicDual (X := X) (L := L)}
     (F : AllPlaceDual (A := A) D) (m : MetrizedLine A X L) (v : A.places)
     (p : Point (A := A) (X := X) v) (z : Vector (L := D.line) v p) (w : Vector (L := L) v p)
