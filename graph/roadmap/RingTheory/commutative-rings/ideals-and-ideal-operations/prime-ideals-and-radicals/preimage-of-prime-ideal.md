@@ -4,6 +4,7 @@ Let $\varphi \colon R \to R'$ be a homomorphism of commutative rings with identi
 
 ## Depends on
 
+- [Ring homomorphism](ring-homomorphism.md)
 - [Prime ideal of a commutative ring](prime-ideal.md)
 - [Ideal of a ring](../ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
@@ -12,16 +13,11 @@ Let $\varphi \colon R \to R'$ be a homomorphism of commutative rings with identi
 
 ## Proof depends on
 
-- [Prime ideal of a commutative ring](prime-ideal.md)
 - [The preimage of a multiplicative subset under a ring homomorphism is multiplicative](preimage-of-multiplicative-subset.md)
-
-
-## Expansion
-
-- Define a ring homomorphism $\varphi\colon R\to R'$ between commutative rings with identity as a map $\varphi$ with $\varphi(1)=1$ that is additive and multiplicative (Altman and Kleiman, 2013, (1.1), p. 1).
 
 ## Remarks
 
+- The convention for ring homomorphisms is that they preserve $1$, addition and multiplication (Altman and Kleiman, 2013, (1.1), p. 1).
 - Mathlib proves the first implication for homomorphisms of semirings: [Ideal.IsPrime.comap](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Maps.lean#L137 "Ideal.IsPrime.comap").
 
 ## Sources
