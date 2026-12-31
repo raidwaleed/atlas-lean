@@ -16,6 +16,7 @@ Mathematics Subject Classification (MSC2020): 03C35, 03C45.
 - [Order indiscernibles, Skolem hulls and Ehrenfeucht–Mostowski models](order-indiscernibles-skolem-hulls-and-ehrenfeuch/README.md)
 - [Uncountable categoricity excludes Vaughtian pairs](not-has-vaughtian-pair-of-categorical.md)
 - [A theory in a countable language with only infinite models that is categorical in an uncountable cardinal is $\omega$-stable](omega-stable-of-categorical.md)
+- [Dimension of models of uncountably categorical theories](dimension-of-models-of-uncountably-categorical-theories.md)
 - [The language of pairs of models](the-language-of-pairs-of-models/README.md)
 - [Prime and constructible models over sets](prime-and-constructible-models-over-sets/README.md)
 - [ℵ₁-saturated models](saturated-models/README.md)
