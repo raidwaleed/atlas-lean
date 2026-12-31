@@ -10,14 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.TetravexDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
@@ -32,16 +27,11 @@ The passes never iterate up to the binary side length on malformed inputs.
 
 namespace MetaMathlibExt.Complexity.NPComplete.Tetravex
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MaximumWeightConnectedSubgraph (length_encode_list_le polyNatAdd)
-open BanksWinner (nodupRaw nodupRaw_pair polyNodupRaw)
 
 private abbrev Tile := ℕ × ℕ × ℕ × ℕ
 private abbrev Point := ℕ × ℕ
-private abbrev Bits := List Bool
 
 -- Compare the two labels only for a step along the first coordinate.
 private def edge (x y x' y' a b : ℕ) : Bool :=
@@ -55,10 +45,6 @@ private def check (n : ℕ) (ts : List Tile) (ps : List Point) : Bool :=
     ps.all (fun p => decide (p.1 < n) && decide (p.2 < n)) &&
     (decide (ts.length = ps.length) && (ts.zip ps).all fun a =>
       (ts.zip ps).all fun b => agree a.1 a.2 b.1 b.2)
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := TetravexInstance) q.1).any fun i =>
-    (bitDecode (α := List Point) q.2).any (check i.1 i.2)
 
 /-! ### Inverting the placement -/
 
@@ -148,156 +134,44 @@ private theorem complete {n : ℕ} {ts : List Tile} (hw : WellFormed (n, ts))
       rw [← hy, ← hx]
       exact hv _ _ (e.symm j).1.isLt (hy.symm ▸ (e.symm k).2.isLt)
 
-/-! ### The same tests on raw frames -/
-
--- The context is a tile followed by its position. Compare it to tile `u` at position `q`.
-private def agreeRaw (c u q : Bits) : Bool :=
-  let t := firstFrame c
-  let p := afterFrame c
-  let x := decodeNat (firstFrame p)
-  let y := decodeNat (afterFrame p)
-  let x' := decodeNat (firstFrame q)
-  let y' := decodeNat (afterFrame q)
-  edge x y x' y' (decodeNat (firstFrame (afterFrame t)))
-      (decodeNat (afterFrame (afterFrame (afterFrame u)))) &&
-    edge y x y' x' (decodeNat (firstFrame (afterFrame (afterFrame t)))) (decodeNat (firstFrame u))
-
-private def againstAll (c t p : Bits) : Bool :=
-  all2 agreeRaw (delimit t ++ p) (firstFrame c) (afterFrame c)
-
-private def inside (n p : Bits) : Bool :=
-  decide (decodeNat (firstFrame p) < decodeNat n) && decide (decodeNat (afterFrame p) < decodeNat n)
-
-private def checkRaw (x w : Bits) : Bool :=
-  let n := firstFrame x
-  let ts := afterFrame x
-  frameCountEq (encodeNat (decodeNat n * decodeNat n)) ts && nodupRaw false w &&
-    allF inside n w && all2 againstAll (delimit ts ++ w) ts w
-
-private theorem agreeRaw_eq {a b c d : Bits} {t u : Tile} {p q : Point}
-    (ht : bitDecode a = some t) (hp : bitDecode b = some p)
-    (hu : bitDecode c = some u) (hq : bitDecode d = some q) :
-    agreeRaw (delimit a ++ b) c d = agree t p u q := by
-  obtain ⟨hx, hy⟩ := decode_pair_fields hp
-  obtain ⟨hx', hy'⟩ := decode_pair_fields hq
-  obtain ⟨hr, hrest⟩ := decode_pair_fields (decode_pair_fields ht).2
-  obtain ⟨hu₁, hu₂⟩ := decode_pair_fields hu
-  simp only [agreeRaw, agree, firstFrame_delimit, afterFrame_delimit, Option.some.inj hx,
-    Option.some.inj hy, Option.some.inj hx', Option.some.inj hy', Option.some.inj hr,
-    Option.some.inj (decode_pair_fields hrest).1, Option.some.inj hu₁,
-    Option.some.inj (decode_pair_fields (decode_pair_fields hu₂).2).2]
-
-private theorem checkRaw_eq {x w : Bits} {n : ℕ} {ts : List Tile} {ps : List Point}
-    (hx : bitDecode x = some (n, ts)) (hw : bitDecode w = some ps) :
-    checkRaw x w = check n ts ps := by
-  obtain ⟨hn, ht⟩ := decode_pair_fields hx
-  have hinside : allF inside (firstFrame x) w =
-      ps.all (fun p => decide (p.1 < n) && decide (p.2 < n)) := by
-    refine allF_decode hw fun b p hp => ?_
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields hp
-    rw [inside, Option.some.inj h₁, Option.some.inj h₂, Option.some.inj hn]
-  unfold checkRaw check
-  simp only [frameCountEq_decode ht, decode_encodeNat, Option.some.inj hn, nodupRaw_pair hw,
-    hinside]
-  rw [all2_decode ht hw (Q := fun t p => decide (ts.length = ps.length) &&
-    (ts.zip ps).all fun b => agree t p b.1 b.2) (by
-      intro a b t p ha hb
-      rw [againstAll, firstFrame_delimit, afterFrame_delimit]
-      exact all2_decode ht hw fun _ _ _ _ hc hd => agreeRaw_eq ha hb hc hd)]
-  by_cases hl : ts.length = ps.length <;> simp [hl]
-
-private theorem polyEdge {x y x' y' a b : Bits → Bits} (hx : IsPolyTime x) (hy : IsPolyTime y)
-    (hx' : IsPolyTime x') (hy' : IsPolyTime y') (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => edge (decodeNat (x s)) (decodeNat (y s)) (decodeNat (x' s))
-      (decodeNat (y' s)) (decodeNat (a s)) (decodeNat (b s)) :=
-  combine Bool.or (polyNotB (combine Bool.and (polyNatAdd hx (polyConst [true]) hx')
-    (polyNatEq hy hy'))) (polyNatEq ha hb)
-
-private theorem polyCheckRaw {X W : Bits → Bits} (hx : IsPolyTime X) (hw : IsPolyTime W) :
-    IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hT := hF.comp hF
-  have hP := hF.comp hA
-  have hU := hA.comp hF
-  have hQ := hA.comp hA
-  have hAgree : IsPolyTime fun s => agreeRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    combine Bool.and
-      (polyEdge (hP.comp hF) (hP.comp hA) (hQ.comp hF) (hQ.comp hA)
-        ((hT.comp hA).comp hF) (((hU.comp hA).comp hA).comp hA))
-      (polyEdge (hP.comp hA) (hP.comp hF) (hQ.comp hA) (hQ.comp hF)
-        (((hT.comp hA).comp hA).comp hF) (hU.comp hF))
-  have hAll : IsPolyTime fun s => againstAll (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) := polyAll2 hAgree (polyPack hU hQ) hT hP
-  have hIn : IsPolyTime fun s => inside (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatLt hU hF) (polyNatLt hQ hF)
-  have hn := hx.comp hF
-  have ht := hx.comp hA
-  exact combine Bool.and (combine Bool.and (combine Bool.and
-    (polyFrameCountEq (polyEncodeMul hn hn) ht) (polyNodupRaw false hw)) (polyAllF hIn hn hw))
-    (polyAll2 hAll (polyPack ht hw) ht hw)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have tile := polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat pair)
-  have inst := polyDecodable_prod polyDecodable_nat (polyDecodable_list tile)
-  have h := combine Bool.and (combine Bool.and (inst _ hx) (polyDecodable_list pair _ hw))
-    (polyCheckRaw hx hw)
-  refine polyFromRaw h fun ⟨x, w⟩ => ?_
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
-  cases hi : bitDecode (α := TetravexInstance) x with
-  | none => simp
-  | some i =>
-    obtain ⟨n, ts⟩ := i
-    cases hp : bitDecode (α := List Point) w with
-    | none => simp
-    | some ps => simp [checkRaw_eq hi hp]
-
 /-! ### Certificate length and membership -/
 
-private theorem short {x : Bits} {n : ℕ} {ts : List Tile} {ps : List Point}
-    (hx : bitDecode x = some (n, ts)) (hc : check n ts ps = true) :
-    (bitEncode ps).length ≤ x.length * (6 * x.length + 3) := by
-  have ht := decoded_snd_list_length_le hx
+private theorem short {n : ℕ} {ts : List Tile} {ps : List Point} (hc : check n ts ps = true) :
+    (bitEncode ps).length ≤ 3 * (bitEncode (n, ts)).length ^ 2 := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hc
-  obtain ⟨⟨⟨hw, -⟩, hb⟩, hl, -⟩ := hc
-  have hn : n ≤ x.length := (Nat.le_mul_self n).trans (hw ▸ ht)
-  refine (length_encode_list_le (3 * x.length + 1) ps ?_).trans
-    (Nat.mul_le_mul (by omega) (by omega))
-  intro p hp
-  obtain ⟨h₁, h₂⟩ := hb p hp
-  have hsize (k : ℕ) (hk : k < n) : k.size ≤ x.length :=
-    Nat.size_le.mpr ((hk.trans_le hn).trans Nat.lt_two_pow_self)
-  rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-  have := hsize _ h₁
-  have := hsize _ h₂
-  omega
+  obtain ⟨⟨-, hb⟩, hl, -⟩ := hc
+  have hp := Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le (l := ps) (m := 3 * n.size + 1)
+    fun p hp => by
+      have h₁ := Nat.size_le_size (hb p hp).1.le
+      have h₂ := Nat.size_le_size (hb p hp).2.le
+      rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+      omega
+  have ht := PolyRaw.length_le_encode_list ts
+  rw [PolyRaw.encode_pair, List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+  nlinarith
+
+attribute [local fun_prop] PolyRaw.zip in
+private theorem polyCheck :
+    PolyRaw fun q : TetravexInstance × List Point => check q.1.1 q.1.2 q.2 := by
+  simp only [check, agree, edge, ← List.dedup_eq_self]
+  fun_prop
 
 /-- **TETRAVEX belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
 polynomial time. -/
 public theorem tetravex_mem_NP :
     tetravexDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.X * (Polynomial.C 6 * Polynomial.X + Polynomial.C 3), verify, polyVerify,
-    fun x => ?_⟩
-  cases hx : bitDecode (α := TetravexInstance) x with
-  | none => simp [tetravexDec, verify, hx]
-  | some i =>
-    obtain ⟨n, ts⟩ := i
-    simp only [tetravexDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨ps, hc⟩ := complete hw hf
-      exact ⟨bitEncode ps, by simpa using short hx hc, by simp [verify, hx, hc]⟩
-    · rintro ⟨w, -, hv⟩
-      cases hp : bitDecode (α := List Point) w with
-      | none => simp [verify, hx, hp] at hv
-      | some ps => exact sound (ps := ps) (by simpa [verify, hx, hp] using hv)
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cp := polyCanonical_prod cn cn
+  have dp := polyDecodable_prod dn dn
+  refine mem_NP_of_polyRaw (α := TetravexInstance) (β := List Point)
+    (polyCanonical_prod cn (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cp))))
+    (polyDecodable_prod dn (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn dp))))
+    (polyCanonical_list cp) (polyDecodable_list dp)
+    (P := fun i => WellFormed i ∧ TetravexFeasible i) (fun x => ?_) polyCheck
+    (fun _ _ h => sound h) (3 * Polynomial.X ^ 2) fun i h => ?_
+  · cases h : bitDecode (α := TetravexInstance) x <;> simp [tetravexDec, h]
+  · obtain ⟨ps, hc⟩ := complete h.1 h.2
+    exact ⟨ps, hc, by simpa using short hc⟩
 
 end MetaMathlibExt.Complexity.NPComplete.Tetravex
