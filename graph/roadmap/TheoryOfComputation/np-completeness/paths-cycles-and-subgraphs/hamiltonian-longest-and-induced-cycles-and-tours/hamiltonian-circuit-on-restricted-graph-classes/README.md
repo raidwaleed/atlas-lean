@@ -94,7 +94,6 @@
 - [HAMILTONIAN CIRCUIT on circle graphs belongs to NP](circle-graph-hamiltonian-circuit-mem-np.md)
 - [SAT reduces to HAMILTONIAN CIRCUIT on circle graphs](sat-dec-poly-many-one-red-circle-graph-h.md)
 - [HAMILTONIAN CIRCUIT on circle graphs is NP-complete](circle-graph-hamiltonian-circuit-np-comp.md)
-- [Line graphs of bipartite graphs](is-bipartite-line-graph.md)
 - [Well-formed HAMILTONIAN CIRCUIT on line graphs of bipartite graphs instances](well-formed-17.md)
 - [HAMILTONIAN CIRCUIT on line graphs of bipartite graphs as a decision problem](bipartite-line-graph-hamiltonian-circuit.md)
 - [HAMILTONIAN CIRCUIT on line graphs of bipartite graphs belongs to NP](bipartite-line-graph-hamiltonian-circuit-2-2.md)
