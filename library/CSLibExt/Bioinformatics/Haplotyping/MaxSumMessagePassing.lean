@@ -364,13 +364,7 @@ private theorem chain_nonneg : D.chain.Nonneg :=
 
 private theorem viterbi_eq_zero [NeZero m] (t : ℕ) (s : Fin m × Bool × Finset (Fin n))
     (hs : ¬((s.1 : ℕ) = t ∧ s.2.2 ⊆ D.spanning s.1)) : viterbi D.chain id t s = 0 := by
-  cases t with
-  | zero =>
-      simp only [viterbi, chain, id]
-      rw [ite_eq_right hs, mul_zero]
-  | succ t =>
-      simp only [viterbi, chain, id]
-      rw [ite_eq_right hs, mul_zero]
+  cases t <;> simp only [viterbi, chain, id] <;> rw [ite_eq_right hs, mul_zero]
 
 private theorem log_sup'_viterbi_of [NeZero m] {t : ℕ} (ht : t < m)
     (IH : ∀ (b : Bool) (ρ : Finset (Fin n)), ρ ⊆ D.spanning t →
@@ -407,11 +401,8 @@ private theorem log_sup'_viterbi_of [NeZero m] {t : ℕ} (ht : t < m)
     have hsub : σ ∪ U ⊆ D.spanning t :=
       union_subset (hσ.trans inter_subset_left) (hp.trans sdiff_subset)
     have hcap : (σ ∪ U) ∩ D.spanning (t + 1) = σ := by
-      rw [union_inter_distrib_right, inter_eq_left.2 (hσ.trans inter_subset_right)]
-      have : U ∩ D.spanning (t + 1) = ∅ := by
-        rw [← disjoint_iff_inter_eq_empty]
-        exact disjoint_of_subset_left hp disjoint_sdiff_self_left
-      rw [this, union_empty]
+      rw [union_inter_distrib_right, inter_eq_left.2 (hσ.trans inter_subset_right),
+        disjoint_iff_inter_eq_empty.1 (subset_sdiff.1 hp).2, union_empty]
     refine le_trans ?_ (le_sup' _ (mem_univ (⟨t, ht⟩, b, σ ∪ U)))
     simp only [Function.comp_apply, ite_eq_left hcap, IH b (σ ∪ U) hsub, le_refl]
 
@@ -435,6 +426,18 @@ private theorem log_viterbi [NeZero m] : ∀ (t : ℕ) (ht : t < m) (b : Bool) (
           (subset_inter inter_subset_right (inter_subset_left.trans hρ))]
       simp [chain, hρ, log_siteProb, add_comm]
 
+/-- **Weight of a consistent state path.** Let `D` have `k + 1` sites, let the state of the path `z`
+at each site `t` hold `t` itself and origins of reads spanning `t` only (`hz`), and let the origins
+at consecutive sites agree on the reads spanning both (`hcons`). Then the weight of `z` in the
+chain is the product of its site weights `siteProb`. -/
+private theorem pathProb_eq_prod_siteProb {k : ℕ} (D : ReadData n (k + 1))
+    {z : Fin (k + 1) → Fin (k + 1) × Bool × Finset (Fin n)}
+    (hz : ∀ t, (z t).1 = t ∧ (z t).2.2 ⊆ D.spanning t)
+    (hcons : ∀ t : Fin k,
+      (z t.castSucc).2.2 ∩ D.spanning (t + 1) = (z t.succ).2.2 ∩ D.spanning t) :
+    pathProb D.chain id k z = ∏ t : Fin (k + 1), D.siteProb t (z t).2.2 (z t).2.1 := by
+  simp [pathProb_eq_prod, chain, hz, hcons]
+
 private theorem sup'_pathProb (k : ℕ) (D : ReadData n (k + 1)) :
     (univ : Finset (Fin (k + 1) → Fin (k + 1) × Bool × Finset (Fin n))).sup' univ_nonempty
         (pathProb D.chain id k) =
@@ -442,8 +445,7 @@ private theorem sup'_pathProb (k : ℕ) (D : ReadData n (k + 1)) :
         (fun p => ENNReal.ofReal (D.likelihood p.1 p.2)) := by
   apply le_antisymm
   · refine sup'_le _ _ fun z _ => ?_
-    rw [pathProb_eq_prod]
-    by_cases hC : ∀ t : Fin (k + 1), (z t).1 = t ∧ (z t).2.2 ⊆ D.spanning (z t).1
+    by_cases hC : ∀ t : Fin (k + 1), (z t).1 = t ∧ (z t).2.2 ⊆ D.spanning t
     · by_cases hC' : ∀ t : Fin k,
           (z t.castSucc).2.2 ∩ D.spanning (t + 1) = (z t.succ).2.2 ∩ D.spanning t
       · set ρ : ℕ → Finset (Fin n) := fun t => if ht : t < k + 1 then (z ⟨t, ht⟩).2.2 else ∅
@@ -455,23 +457,7 @@ private theorem sup'_pathProb (k : ℕ) (D : ReadData n (k + 1)) :
           simpa [Fin.castSucc, Fin.succ] using this
         let r : Fin n → Bool :=
           fun i => decide (i ∈ ρ ((D.covered i).min' (D.covered_nonempty i)).val)
-        have hinit : D.chain.init (z 0) = 1 := by
-          simp [chain, (hC 0).1]
-        have htrans : ∀ t : Fin k, D.chain.trans (z t.castSucc) (z t.succ) = 1 := by
-          intro t
-          have h1 := (hC t.castSucc).1
-          have h2 := (hC t.succ).1
-          simp only [chain, h1, h2, Fin.val_succ, Fin.val_castSucc, true_and]
-          rw [ite_eq_left (hC' t)]
-        have hemit : ∀ t : Fin (k + 1), D.chain.emit (z t) (id t) =
-            D.siteProb t (z t).2.2 (z t).2.1 := by
-          intro t
-          have h2 := (hC t).2
-          rw [(hC t).1] at h2
-          simp only [chain, (hC t).1, id, true_and]
-          exact ite_eq_left h2
-        rw [hinit, Fintype.prod_congr _ _ htrans, Fintype.prod_congr _ _ hemit, prod_const_one,
-          one_mul, one_mul]
+        rw [D.pathProb_eq_prod_siteProb hC hC']
         refine le_trans (le_of_eq ?_) (le_sup' _ (mem_univ (fun t => (z t).2.1, r)))
         refine D.prod_siteProb _ r (fun t => (z t).2.2) fun t i hi => ?_
         have := D.mem_iff_mem_min' ρ hcons hi
@@ -479,41 +465,27 @@ private theorem sup'_pathProb (k : ℕ) (D : ReadData n (k + 1)) :
         simp only [r, decide_eq_true_iff]
         exact this
       · obtain ⟨t, ht⟩ := not_forall.1 hC'
-        rw [prod_eq_zero (mem_univ t), mul_zero, zero_mul]
-        · exact zero_le
-        · simp only [chain]
-          rw [ite_eq_right]
-          rintro ⟨-, h⟩
-          rw [(hC t.castSucc).1, (hC t.succ).1] at h
-          exact ht (by simpa [Fin.castSucc, Fin.succ] using h)
+        rw [pathProb_eq_prod, prod_eq_zero (mem_univ t) (by simp [chain, hC, ht]), mul_zero,
+          zero_mul]
+        exact zero_le
     · obtain ⟨t, ht⟩ := not_forall.1 hC
-      rw [prod_eq_zero (mem_univ t), mul_zero]
+      rw [pathProb_eq_prod, prod_eq_zero (mem_univ t) ?_, mul_zero]
       · exact zero_le
       · simp only [chain, id]
         rw [ite_eq_right]
         rintro ⟨h1, h2⟩
-        exact ht ⟨Fin.ext h1, h2⟩
+        exact ht ⟨Fin.ext h1, h1 ▸ h2⟩
   · refine sup'_le _ _ fun p _ => ?_
     obtain ⟨h, r⟩ := p
     let z : Fin (k + 1) → Fin (k + 1) × Bool × Finset (Fin n) :=
       fun t => (t, h t, (D.spanning t).filter fun i => r i = true)
     refine le_trans (le_of_eq ?_) (le_sup' _ (mem_univ z))
-    rw [pathProb_eq_prod]
-    have hinit : D.chain.init (z 0) = 1 := by simp [chain, z]
-    have htrans : ∀ t : Fin k, D.chain.trans (z t.castSucc) (z t.succ) = 1 := by
-      intro t
-      simp only [chain, z, Fin.val_succ, Fin.val_castSucc, true_and]
-      rw [ite_eq_left]
-      ext i
-      simp only [mem_inter, mem_filter]
-      tauto
-    have hemit : ∀ t : Fin (k + 1), D.chain.emit (z t) (id t) =
-        D.siteProb t ((D.spanning t).filter fun i => r i = true) (h t) := by
-      intro t
-      simp [chain, z]
-    rw [hinit, Fintype.prod_congr _ _ htrans, Fintype.prod_congr _ _ hemit, prod_const_one,
-      one_mul, one_mul]
-    exact (D.prod_siteProb h r _ fun t i hi => by simp [hi]).symm
+    rw [D.pathProb_eq_prod_siteProb (fun t => ⟨rfl, filter_subset _ _⟩)
+      fun t => by
+        ext i
+        simp only [z, mem_inter, mem_filter, Fin.val_succ, Fin.val_castSucc]
+        tauto]
+    exact (D.prod_siteProb h r _ fun t i hi => by simp [z, hi]).symm
 
 theorem sup_logLikelihood_eq_message :
     (univ : Finset ((Fin m → Bool) × (Fin n → Bool))).sup
@@ -619,10 +591,9 @@ theorem origins_subset {j : ℕ} (hj : j < m) : A.origins j ⊆ D.spanning j :=
 
 theorem origins_inter {j : ℕ} (hj : j + 1 < m) :
     A.origins j ∩ D.spanning (j + 1) = A.origins (j + 1) ∩ D.spanning j := by
-  have hU : (A.pick j (A.arg (j + 1))).2 ∩ D.spanning (j + 1) = ∅ := by
-    rw [← disjoint_iff_inter_eq_empty]
-    exact disjoint_of_subset_left (A.pick_subset j (by omega) _ (A.arg_subset j))
-      disjoint_sdiff_self_left
+  have hU : (A.pick j (A.arg (j + 1))).2 ∩ D.spanning (j + 1) = ∅ :=
+    disjoint_iff_inter_eq_empty.1
+      (subset_sdiff.1 (A.pick_subset j (by omega) _ (A.arg_subset j))).2
   rw [origins, union_inter_distrib_right, hU, union_empty, A.arg_of_lt hj,
     Nat.add_sub_cancel, inter_assoc, inter_comm (D.spanning j), ← inter_assoc,
     inter_eq_left.2 (A.origins_subset hj)]
@@ -771,19 +742,32 @@ theorem messageTimed_ret_time (j : ℕ) (prev : Finset (Fin n) → EReal) (σ : 
   · rw [messageTimed, H.2]
     simp [card_product, card_powerset, mul_comm]
 
+/-- **One step of the table recursion.** For each `j`, the table of `M_{j+1}` holds, at every
+assignment `σ ⊆ R_j ∩ R_{j+1}`, the value that `messageTimed` computes from the table of `M_j`. Its
+cost is that of the table of `M_j`, one unit for the site and, for each such `σ`, the cost of
+`messageTimed` and one unit for storing the value. -/
+private theorem tableTimed_succ (j : ℕ) :
+    (∀ σ ⊆ D.spanning j ∩ D.spanning (j + 1), (D.tableTimed (j + 1)).ret σ =
+      (D.messageTimed j (D.tableTimed j).ret σ).ret) ∧
+    (D.tableTimed (j + 1)).time = (D.tableTimed j).time + (1 +
+      ∑ σ ∈ (D.spanning j ∩ D.spanning (j + 1)).powerset,
+        ((D.messageTimed j (D.tableTimed j).ret σ).time + 1)) := by
+  have H := foldlM_update (fun tbl σ => do
+      let v ← D.messageTimed j (D.tableTimed j).ret σ
+      TimeM.tick 1
+      pure (Function.update tbl σ v)) (D.messageTimed j (D.tableTimed j).ret)
+    (fun σ => (D.messageTimed j (D.tableTimed j).ret σ).time + 1) (fun _ _ => rfl)
+    (fun _ _ => by simp) (D.spanning j ∩ D.spanning (j + 1)).powerset.toList fun _ => ⊥
+  refine ⟨fun σ hσ => ?_, ?_⟩
+  · rw [tableTimed, TimeM.ret_bind, TimeM.ret_bind, H.1 σ, ite_eq_left (by simpa using hσ)]
+  · rw [tableTimed, TimeM.time_bind, TimeM.time_bind, TimeM.time_tick, H.2, sum_map_toList]
+
 theorem tableTimed_ret : ∀ (j : ℕ) (σ : Finset (Fin n)),
     (j = 0 ∨ σ ⊆ D.spanning (j - 1) ∩ D.spanning j) → (D.tableTimed j).ret σ = D.message j σ
   | 0, σ, _ => by simp [tableTimed, message]
   | j + 1, σ, hσ => by
       have hσ' : σ ⊆ D.spanning j ∩ D.spanning (j + 1) := by simpa using hσ
-      have H := foldlM_update (fun tbl σ => do
-          let v ← D.messageTimed j (D.tableTimed j).ret σ
-          TimeM.tick 1
-          pure (Function.update tbl σ v)) (D.messageTimed j (D.tableTimed j).ret)
-        (fun σ => (D.messageTimed j (D.tableTimed j).ret σ).time + 1) (fun _ _ => rfl)
-        (fun _ _ => by simp) (D.spanning j ∩ D.spanning (j + 1)).powerset.toList fun _ => ⊥
-      rw [tableTimed, TimeM.ret_bind, TimeM.ret_bind, H.1 σ, ite_eq_left (by simpa using hσ'),
-        (D.messageTimed_ret_time _ _ _).1, message]
+      rw [(D.tableTimed_succ j).1 σ hσ', (D.messageTimed_ret_time _ _ _).1, message]
       refine sup_congr rfl fun p hp => ?_
       simp only [mem_product, mem_univ, mem_powerset, true_and] at hp
       rw [tableTimed_ret j _ ?_]
@@ -797,17 +781,8 @@ theorem tableTimed_time : ∀ j : ℕ,
       2 ^ #(D.spanning t ∩ D.spanning (t + 1)) + 1)
   | 0 => by simp [tableTimed]
   | j + 1 => by
-      have H := foldlM_update (fun tbl σ => do
-          let v ← D.messageTimed j (D.tableTimed j).ret σ
-          TimeM.tick 1
-          pure (Function.update tbl σ v)) (D.messageTimed j (D.tableTimed j).ret)
-        (fun σ => (D.messageTimed j (D.tableTimed j).ret σ).time + 1) (fun _ _ => rfl)
-        (fun _ _ => by simp) (D.spanning j ∩ D.spanning (j + 1)).powerset.toList fun _ => ⊥
-      rw [tableTimed, TimeM.time_bind, TimeM.time_bind, TimeM.time_tick, H.2, tableTimed_time j,
-        sum_range_succ]
-      congr 1
-      simp only [(D.messageTimed_ret_time _ _ _).2, List.map_const', List.sum_replicate,
-        length_toList, card_powerset, smul_eq_mul]
+      rw [(D.tableTimed_succ j).2, tableTimed_time j, sum_range_succ]
+      simp only [(D.messageTimed_ret_time _ _ _).2, sum_const, card_powerset, smul_eq_mul]
       rw [← card_inter_add_card_sdiff (D.spanning j) (D.spanning (j + 1))]
       ring
 
@@ -867,22 +842,12 @@ theorem exists_scope_subset_cluster {f : Factor n m} (hf : D.IsFactor f) :
     ∃ j, f.scope ⊆ D.cluster j := by
   cases f with
   | obs i j =>
-      have hi : i ∈ D.spanning j := D.mem_spanning_of_mem_covered hf
-      refine ⟨j, fun v hv => ?_⟩
-      simp only [Factor.scope, Set.mem_insert_iff, Set.mem_singleton_iff] at hv
-      rcases hv with rfl | rfl | rfl
-      · exact Or.inr ⟨i, hi, Or.inr rfl⟩
-      · exact Or.inr ⟨i, hi, Or.inl rfl⟩
-      · exact Or.inl rfl
+      exact ⟨j, by simp [Factor.scope, cluster, Set.insert_subset_iff,
+        D.mem_spanning_of_mem_covered hf]⟩
   | originPrior i =>
-      refine ⟨(D.covered i).min' (D.covered_nonempty i), fun v hv => ?_⟩
-      simp only [Factor.scope, Set.mem_singleton_iff] at hv
-      subst hv
-      exact Or.inr ⟨i, D.mem_spanning_of_mem_covered (min'_mem _ _), Or.inl rfl⟩
-  | hapPrior j =>
-      refine ⟨j, fun v hv => ?_⟩
-      simp only [Factor.scope, Set.mem_singleton_iff] at hv
-      exact Or.inl hv
+      exact ⟨(D.covered i).min' (D.covered_nonempty i), by
+        simp [Factor.scope, cluster, D.mem_spanning_of_mem_covered (min'_mem _ _)]⟩
+  | hapPrior j => exact ⟨j, by simp [Factor.scope, cluster]⟩
 
 theorem hap_mem_cluster {j x : Fin m} : Var.hap j ∈ D.cluster x ↔ j = x := by
   simp [cluster]
@@ -897,21 +862,8 @@ theorem obs_mem_cluster {i : Fin n} {j x : Fin m} :
 
 theorem mem_cluster_of_le {v : Var n m} {x y z : Fin m} (hx : v ∈ D.cluster x)
     (hy : v ∈ D.cluster y) (hxz : x ≤ z) (hzy : z ≤ y) : v ∈ D.cluster z := by
-  cases v with
-  | hap j =>
-      rw [hap_mem_cluster] at hx hy ⊢
-      subst hx
-      subst hy
-      exact le_antisymm hxz hzy
-  | origin i =>
-      rw [origin_mem_cluster] at hx hy ⊢
-      exact D.mem_spanning_of_le hx hy hxz hzy
-  | obs i j =>
-      rw [obs_mem_cluster] at hx hy ⊢
-      obtain ⟨hi, rfl⟩ := hx
-      obtain ⟨-, rfl⟩ := hy
-      obtain rfl := le_antisymm hxz hzy
-      exact ⟨hi, rfl⟩
+  have hs i := D.mem_spanning_of_le (i := i) (x := x) (y := y) (z := z)
+  cases v <;> simp only [hap_mem_cluster, origin_mem_cluster, obs_mem_cluster] at hx hy ⊢ <;> grind
 
 /-! ### Minimum error correction -/
 
@@ -1022,19 +974,13 @@ theorem sup_log_jointProb (hm : 0 < m) :
     · simp only [hg, D.log_jointProb_of_true h0]
       exact bot_le
   · obtain ⟨p, -, hp⟩ := exists_mem_eq_sup univ univ_nonempty f
-    rw [hp]
-    cases h0 : p.1 0
-    · have hle : g p ≤ univ.sup g := le_sup (mem_univ p)
-      simp only [hg, D.log_jointProb_of_false h0] at hle
-      exact hle
-    · let p' : (Fin m → Bool) × (Fin n → Bool) := (fun j => !p.1 j, fun i => !p.2 i)
-      have hp' : f p' = f p := by
-        simp only [hf, logLikelihood, p', likelihood_not]
-      have h0' : p'.1 0 = false := by simp [p', h0]
-      have hle : g p' ≤ univ.sup g := le_sup (mem_univ p')
-      simp only [hg, D.log_jointProb_of_false h0'] at hle
-      rw [← hp']
-      exact hle
+    obtain ⟨p', h0, hp'⟩ : ∃ p', p'.1 0 = false ∧ f p' = f p := by
+      cases h0 : p.1 0
+      · exact ⟨p, h0, rfl⟩
+      · exact ⟨(fun j => !p.1 j, fun i => !p.2 i), by simp [h0],
+          by simp only [hf, logLikelihood, likelihood_not]⟩
+    rw [hp, ← hp', ← D.log_jointProb_of_false h0]
+    exact le_sup (f := g) (mem_univ p')
 
 /-! ### The main result -/
 
