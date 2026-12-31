@@ -36,8 +36,8 @@ Their proof (pp. 522–523), whose steps are the pages of
   an extension $K'$ of $K$ and a place $\lambda'$ extending $\lambda$, with $a_p \equiv a'_p$ and
   $\varepsilon(p)p^{k-1} \equiv \varepsilon'(p)p^{k'-1}$ (mod $\lambda'$) for all $p \nmid N\ell$. The second congruence
   holds when $\varepsilon = \varepsilon'$ and $k \equiv k' \pmod{\ell - 1}$, and it implies the first when
-  $f \equiv f'$ (mod $\lambda'$), as
-  [congruent forms modulo λ have the same eigenvalues](congruent-forms-modulo-lambda-have-the-same-eigenvalues.md).
+  $f \equiv f'$ (mod $\lambda'$), by the
+  [transfer of Hecke eigenvalue congruences](congruent-forms-modulo-lambda-have-the-same-eigenvalues.md).
 - (6.9) Multiplying by an [Eisenstein series congruent to 1 modulo ℓ](../eisenstein-series-congruent-to-one-modulo-l.md)
   reduces to $k \ge 2$.
 - (6.10) [Lifting the eigenvalues](lifting-common-eigenvalues-over-a-discrete-valuation-ring.md), applied to the $T_p$ on
@@ -63,8 +63,8 @@ Their proof (pp. 522–523), whose steps are the pages of
 
 ## Proof depends on
 
-- [Eigenforms modulo λ with congruent eigenvalues have the same representations modulo λ](congruent-eigenforms-modulo-lambda.md), for the reduction principle (6.8)
-- [Congruent forms modulo λ have the same eigenvalues modulo λ](congruent-forms-modulo-lambda-have-the-same-eigenvalues.md), for the congruent forms of 6.9 (6.8)
+- [Representations modulo λ attached to congruent eigenforms](congruent-eigenforms-modulo-lambda.md), for the reduction principle (6.8)
+- [Transfer of Hecke eigenvalue congruences](congruent-forms-modulo-lambda-have-the-same-eigenvalues.md), for the congruent forms of 6.9 (6.8)
 - [Eisenstein series congruent to 1 modulo ℓ](../eisenstein-series-congruent-to-one-modulo-l.md), for the reduction to weight at least $2$ (6.9)
 - [Eigenvalues modulo λ are reductions of the eigenvalues of a true eigenform](eigenvalues-modulo-lambda-lift-to-a-true-eigenform.md), for the reduction to a true eigenvector (6.10, 6.11)
 - [λ-adic representations attached to eigenforms of weight at least two](../proof-of-the-lambda-adic-representations-of-eigenforms/lambda-adic-representations-of-eigenforms-of-weight-at-least-two.md), for $\rho_\lambda$ (6.12)

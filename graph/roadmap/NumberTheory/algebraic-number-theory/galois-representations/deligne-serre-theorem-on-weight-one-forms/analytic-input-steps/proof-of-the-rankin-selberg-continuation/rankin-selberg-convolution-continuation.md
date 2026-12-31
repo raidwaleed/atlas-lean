@@ -21,18 +21,21 @@ most a simple pole at $s = 1$, where its residue is
 $$\frac{2\pi^2 (4\pi)^{k-1} \varphi(N)}{N^2\, (k-1)!}\, \langle f, g \rangle,$$
 
 with $\varphi$ Euler's function; so $L_{f,g}$ is entire exactly when $\langle f, g \rangle = 0$. More precisely, with $\mu$ the
-Möbius function and $\Lambda(w, s) = \pi^{-s} \Gamma(s) Z(w, s)$ the completed Epstein zeta function,
+[Möbius function](../../../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) and $\Lambda(w, s) = \pi^{-s} \Gamma(s) Z(w, s)$ the completed
+[Epstein zeta function](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/epstein-zeta-binary-functional-equation.md),
 
 $$\left(\frac{2\pi}{\sqrt{N}}\right)^{-2s} \Gamma(s)\, \Gamma(s + k - 1)\, L_{f,g}(s) = \frac{(4\pi)^{k-1}}{2} \sum_{d \mid N} \mu(d)\, d^{-s} \int_D f(z)\, \overline{g(z)}\, y^k\, \Lambda(Nz/d, s)\, \frac{dx\, dy}{y^2},$$
 
 where each integral is a meromorphic function of $s$ whose only possible poles are simple poles at $s = 1$ and $s = 0$,
 with residues $\langle f, g \rangle$ and $-\langle f, g \rangle$.
 
-This is Rankin's theorem as Ogg states it (Theorem 3, from his formula (4′)), for $f$ and $g$ in his space $\mathscr{S}(N)$ of
-cusp forms of even weight $k$ for $\Gamma_0(N)$ and in terms of his absolute Petersson product $(f, g)$, a positive multiple of
-$\langle f, g \rangle$ (§1, pp. 298–299), and as Li recalls it for two forms in $C_1(M, 1)$ (§4).
+The Dirichlet series and the Euler product are initially taken for $\operatorname{Re}(s) > 1$ (the Euler product at
+$2s$). The completed identity is an identity of meromorphic functions, read pointwise away from $s = 1$ and
+$s = 0, -1, -2, \dots$; at these exceptional points use meromorphic continuation, not pointwise multiplication.
 
-*Proof sketch* (the route of the proof, not part of the statement). The displayed identity comes from
+## Proof sketch
+
+The displayed identity comes from
 multiplying the [unfolding identity](rankin-unfolding-identity.md) by
 $2\pi^{-s}\Gamma(s)\zeta_N(2s)$ and substituting the expression of $\zeta_N(2s) E_N(z, s)$
 [through Epstein zeta functions](eisenstein-series-of-gamma0-via-epstein-zeta.md), with its
@@ -46,36 +49,29 @@ because $\Lambda(w, s) - \frac{1}{s - 1} + \frac{1}{s}$ is bounded by a polynomi
 $\operatorname{Im}(w) \ge \sqrt{3}/2$, uniformly for $s$ in compact subsets of $\mathbb{C}$ (from the theta integral that
 continues $\Lambda$), $\Lambda(\gamma w, s) = \Lambda(w, s)$ for $\gamma \in \mathrm{SL}_2(\mathbb{Z})$ (Ogg, p. 304), which
 together control $\Lambda(Nz/d, s)$ near each cusp of $\Gamma_0(N)$, and $f(z) \overline{g(z)} y^k$ decays exponentially at
-every cusp of $\Gamma_0(N)$. The continuation alone does not bound $L_{f,g}$ in vertical strips: that needs bounds for the
-$\Lambda(Nz/d, s)$ polynomial in $\operatorname{Im}(z)$ and in $|\operatorname{Im}(s)|$, with constants uniform over a Siegel
-domain of $\Gamma_0(N)$, for $\operatorname{Re}(s)$ in compact intervals away from $0$ and $1$, either by
-Phragmén–Lindelöf from the functional equation of $\Lambda$, or from the Fourier expansions of the Eisenstein series at the
-cusps of $\Gamma_0(N)$, whose nonconstant terms are $K$-Bessel functions.
+every cusp of $\Gamma_0(N)$.
 
-*Remark (a common character).* For cusp forms $f$ and $g$ of type $(k, \varepsilon)$ on $\Gamma_0(N)$ with one Dirichlet
+## Remarks
+
+Ogg states this theorem (Theorem 3, from his formula (4′)), and Li recalls it (§4). Ogg states it in terms of his absolute
+Petersson product, a positive multiple of $\langle f, g \rangle$.
+
+Meromorphic continuation alone gives no estimate in vertical strips. Estimates for the Epstein integrals use the height in
+the chart of each cusp, either by Phragmén–Lindelöf from the functional equation of $\Lambda$, or from the Fourier
+expansions of the Eisenstein series at the cusps of $\Gamma_0(N)$, whose nonconstant terms are $K$-Bessel functions.
+Bounds for $L_{f,g}$ obtained from the completed identity must also account for the inverse gamma factors.
+
+For cusp forms $f$ and $g$ of type $(k, \varepsilon)$ on $\Gamma_0(N)$ with one Dirichlet
 character $\varepsilon$ mod $N$, $\varepsilon(-1) = (-1)^k$, and any $k \ge 1$, the function $f(z) \overline{g(z)} y^k$ is still
-invariant under $\Gamma_0(N)$, since $|\varepsilon(d)| = 1$; the unfolding identity extends to them, as the remark on its page
-explains, and the argument above then gives the same continuation, residue and identity. Ogg and Li do not state this case. For
-$g = f$ a primitive form, Deligne and Serre quote from Rankin the continuation of $\zeta(2s - 2k + 2) \sum_n |a_n|^2 n^{-s}$, with
-$s = k$ as its only pole (Démonstration 5.2).
+invariant under $\Gamma_0(N)$, since the common character has $|\varepsilon(d)| = 1$ for the lower-right entry $d$ of
+$\gamma \in \Gamma_0(N)$; the unfolding identity extends to them, as the remark on its page
+explains, and the argument above then gives the same continuation, residue and identity. Ogg and Li do not state this case. This generalizes the even-weight trivial-character case displayed
+above. The linked theorem assumes $\Gamma_0(N)$-invariance of $f(z) \overline{g(z)} y^k$ for cusp forms on $\Gamma_1(N)$, so it
+applies here as well.
 
-## Depends on
-
-- [Modular forms of type (k, ε) on Γ₀(N)](../../modular-forms-of-type-k-epsilon.md), for cusp forms of type $(k, \varepsilon)$
-- [Cusp form](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for the cusp forms of weight $k$ on $\Gamma_1(N)$
-- [Congruence subgroup $\Gamma_0(N)$](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
-- [Congruence subgroup $\Gamma_1(N)$](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
-- [Fundamental sets for subgroups of the modular group](../../../../../modular-forms-q-series/modular-forms/cusps-fundamental-domains-and-indices/fundamental-domains-for-subgroups-of-the-modular/gamma-fundamental-set.md), for $D$
-- [Petersson pairing of cusp forms for Γ₀(N)](../../../../../modular-forms-q-series/modular-forms/petersson-inner-product-and-l-functions/petersson-inner-product/petersson.md), for $\langle f, g \rangle$, the pairing of $g$ and $f$ there
-- [Functional equation of the Epstein zeta function of a binary form](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/epstein-zeta-binary-functional-equation.md), for $Z(w, s)$ and $\Lambda(w, s)$
-- [Möbius function](../../../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md), for $\mu$ in the identity
-- [Euler's totient function](../../../../../arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md), for $\varphi(N)$ in the residue
-
-## Proof depends on
-
-- [Rankin's unfolding identity on Γ₀(N)](rankin-unfolding-identity.md), for the integral of $f \overline{g} y^k E_N(z, s)$ on $\operatorname{Re}(s) > 1$
-- [Continuation of the Eisenstein series of Γ₀(N) at the cusp ∞](continuation-of-the-eisenstein-series-of-gamma0.md), for $2\pi^{-s}\Gamma(s)\zeta_N(2s)E_N(z, s)$ in terms of the $\Lambda(Nz/d, s)$
-- [Functional equation of the Epstein zeta function of a binary form](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/epstein-zeta-binary-functional-equation.md), for the poles of $\Lambda(w, s)$ at $s = 1$ and $s = 0$, of residues $1$ and $-1$
+For $g = f$ a primitive form, Deligne and Serre quote from Rankin the continuation of
+$\zeta(2s - 2k + 2) \sum_n |a_n|^2 n^{-s}$ (Démonstration 5.2). In the half-plane $\operatorname{Re}(s) > k - 1$ it has
+$s = k$ as its only pole, and this pole is simple.
 
 ## Sources
 

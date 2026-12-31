@@ -11,14 +11,6 @@ $$
 
 where $\lfloor u\rfloor$ is the greatest integer at most $u$. The cancellation floor minimum at $x$ is $\phi(x)=\min_{0\le y<1}\phi_0(x,y)$. For fixed $x$, the expression takes only finitely many integer values on the nonempty interval $0\le y<1$, so the minimum is attained.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - W. Zudilin, "Arithmetic of linear forms involving odd zeta values", Journal de Théorie des Nombres de Bordeaux 16 (2004), 251–291, doi:10.5802/jtnb.447, arXiv:math/0206176v2, §8, definitions of the floor sum and its minimum between Lemma 20 and Proposition 5.

@@ -1,4 +1,4 @@
-# Eigenforms modulo λ with congruent eigenvalues have the same representations modulo λ
+# Representations modulo λ attached to congruent eigenforms
 
 Let $N \ge 1$. As in Théorème 6.7 of Deligne–Serre, a datum $(K, \lambda, f, k, \varepsilon, (a_p))$ consists of a number
 field $K \subset \mathbb{C}$, a finite place $\lambda$ of $K$, with valuation ring $\mathcal{O}_\lambda$, maximal ideal
@@ -30,22 +30,15 @@ $k_\lambda \subseteq k_{\lambda'}$.
     $p \nmid N\ell$ when $\varepsilon = \varepsilon'$ and $k \equiv k' \pmod{\ell - 1}$.
 3. If $\varepsilon(p)\, p^{k-1} \equiv \varepsilon'(p)\, p^{k'-1} \pmod{\lambda'}$ for every prime $p \nmid N\ell$, then
     every $\lambda'$-integral modular form $f'$ of type $(k', \varepsilon')$ on $\Gamma_0(N)$ with coefficients in $K'$
-    and $f \equiv f' \pmod{\lambda'}$ gives a datum $(K', \lambda', f', k', \varepsilon', (a_p))$, by
-    [congruent forms modulo λ have the same eigenvalues modulo λ](congruent-forms-modulo-lambda-have-the-same-eigenvalues.md).
+    and $f \equiv f' \pmod{\lambda'}$ gives a datum $(K', \lambda', f', k', \varepsilon', (a_p))$.
 
-This is §6.8 of Deligne–Serre ("le théorème pour f équivaut au théorème pour f′"). For 1, the $a_p$ coincide, and for
+## Proof sketch
+
+For 1, the $a_p$ coincide, and for
 $p \nmid N\ell$ the reduction of $\varepsilon(p)$ is that of $\varepsilon'(p)$ times the reduction of $p^{k'-k}$, an element
 of $\mathbb{F}_\ell^\times$, so the two fields coincide and the conditions on $\operatorname{Tr}(F_{\rho,p})$ and
-$\det(F_{\rho,p})$ are the same. For 2, $p^{\ell - 1} \equiv 1 \pmod{\ell}$ for $p \ne \ell$ (Fermat). For 3, see the linked page.
-
-## Depends on
-
-- [Modular forms of type (k, ε) on Γ₀(N)](../modular-forms-of-type-k-epsilon.md), for forms of type $(k, \varepsilon)$ and the operators $T_p$
-- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations and Frobenius elements
-
-## Proof depends on
-
-- [Congruent forms modulo λ have the same eigenvalues modulo λ](congruent-forms-modulo-lambda-have-the-same-eigenvalues.md), for 3
+$\det(F_{\rho,p})$ are the same. For 2, $p^{\ell - 1} \equiv 1 \pmod{\ell}$ for $p \ne \ell$ (Fermat). For 3, see
+[Transfer of Hecke eigenvalue congruences](congruent-forms-modulo-lambda-have-the-same-eigenvalues.md).
 
 ## Sources
 
