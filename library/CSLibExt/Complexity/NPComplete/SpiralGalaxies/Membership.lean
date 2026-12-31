@@ -9,11 +9,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SpiralGalaxiesDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.SpiralGalaxies.Board
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 
@@ -34,7 +34,7 @@ Source: derived here.
 namespace MetaMathlibExt.Complexity.NPComplete.SpiralGalaxies
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop Decoded
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le size_le_self)
 
 /-- An entry of a certificate: a cell, the centre of its galaxy and its level. -/
@@ -192,86 +192,16 @@ private theorem complete {i : SpiralGalaxiesInstance} (hw : WellFormed i)
 
 /-! ### The verifier -/
 
-private abbrev Input := SpiralGalaxiesInstance × List Entry
+attribute [local fun_prop] BinaryNatGcd.mod2 BinaryNatGcd.le2
 
-private theorem checkValid : Test (fun q : Input => Valid q.1 q.2) := by
-  -- Normalize just the field passed to a raw map, not the whole certificate.
-  have viaRaw {α β γ : Type} [ia : BitstringEncoding α] [ib : BitstringEncoding β]
-      [ic : BitstringEncoding γ] {f : α → β} {g : β → γ} (hf : Readable f)
-      (hc : PolyCanonical β) (hg : PolyRaw g) : Readable (fun x => g (f x)) := by
-    obtain ⟨_, hF, h⟩ := hf
-    obtain ⟨_, hC, c⟩ := hc
-    obtain ⟨_, hG, e⟩ := hg
-    exact ⟨_, (hF.comp hC).comp hG, fun s x hx => by
-      simp only [Function.comp_apply, c _ _ (h s x hx), e, bitDecode_bitEncode]⟩
-  have halfRange {α : Type} [inst : BitstringEncoding α] :
-      PolyRaw (fun l : List α => List.range (l.length / 2)) := by
-    refine PolyRaw.range (by fun_prop) Polynomial.X fun l => ?_
-    rw [Polynomial.eval_X]
-    exact (Nat.div_le_self _ _).trans (PolyRaw.length_le_encode_list l)
-  have x := Readable.input (Γ := Input)
-  have hi := x.fst
-  have hL := x.snd
-  have first := hi.get (.const 0) []
-  have rowCode := polyCanonical_list polyCanonical_bool
-  have boardCode := polyCanonical_list rowCode
-  have hR := viaRaw hi boardCode halfRange
-  have hC := viaRaw first rowCode halfRange
-  have hr := viaRaw hi boardCode (show PolyRaw rows by unfold rows; fun_prop)
-  have hc := viaRaw hi boardCode (show PolyRaw cols by unfold cols; fun_prop)
-  have hK := viaRaw hi boardCode (show PolyRaw centres by unfold centres; fun_prop)
-  unfold Valid
-  apply Test.and
-  · have odd (n : ℕ) : n % 2 = 1 ↔ n = n / 2 + n / 2 + 1 := by omega
-    simp only [WellFormed, odd]
-    apply Test.and (Test.eq hi.len ((hr.add hr).add (.const 1)))
-    apply Test.and (Test.le (.const 3) hi.len)
-    apply Test.and (Test.eq first.len ((hc.add hc).add (.const 1)))
-    apply Test.and (Test.le (.const 3) first.len)
-    exact Test.all hi (Test.eq Readable.input.snd.len first.len.lift)
-  apply Test.and
-  · apply Test.all hR
-    apply Test.all hC.lift
-    apply Test.ex hL.lift.lift
-    exact (Test.eq Readable.input.snd.fst.fst Readable.input.fst.fst.snd).and
-      (Test.eq Readable.input.snd.fst.snd Readable.input.fst.snd)
-  apply Test.all hL
-  have e := (Readable.input (Γ := Input × Entry)).snd
-  have er := e.fst.fst
-  have ec := e.fst.snd
-  have ea := e.snd.fst.fst
-  have eb := e.snd.fst.snd
-  have k := (Readable.input (Γ := (Input × Entry) × (ℕ × ℕ))).snd
-  apply Test.and ((Test.lt er hr.lift).and (Test.lt ec hc.lift))
-  apply Test.and (Test.ex hK.lift ((Test.eq ea.lift k.fst).and (Test.eq eb.lift k.snd)))
-  have f := (Readable.input (Γ := (Input × Entry) × Entry)).snd
-  have fr := f.fst.fst
-  have fc := f.fst.snd
-  have same := (Test.eq f.snd.fst.fst ea.lift).and (Test.eq f.snd.fst.snd eb.lift)
-  apply Test.and
-  · apply Test.ex hL.lift
-    exact (Test.eq ((fr.add er.lift).add (.const 1)) ea.lift).and
-      ((Test.eq ((fc.add ec.lift).add (.const 1)) eb.lift).and same)
-  apply Test.and
-  · have half : PolyRaw (fun n : ℕ => (n - 1) / 2) := by fun_prop
-    apply Test.or ((Test.eq er (viaRaw ea polyCanonical_nat half)).and
-      (Test.eq ec (viaRaw eb polyCanonical_nat half)))
-    apply Test.ex hL.lift
-    have horizontal := (Test.eq er.lift fr).and ((Test.eq (ec.lift.add (.const 1)) fc).or
-      (Test.eq (fc.add (.const 1)) ec.lift))
-    have vertical := (Test.eq ec.lift fc).and ((Test.eq (er.lift.add (.const 1)) fr).or
-      (Test.eq (fr.add (.const 1)) er.lift))
-    exact (horizontal.or vertical).and (same.and (Test.lt f.snd.snd e.snd.snd.lift))
-  apply Test.and
-  · apply Test.all hL.lift
-    exact ((Test.eq fr er.lift).and (Test.eq fc ec.lift)).not.or
-      (same.and (Test.eq f.snd.snd e.snd.snd.lift))
-  · apply Test.all hK.lift
-    simp only [two_mul]
-    have touch {a b : (Input × Entry) × (ℕ × ℕ) → ℕ} (ha : Readable a) (hb : Readable b) :=
-      (Test.lt (ha.add ha) (hb.add (.const 1))).and (Test.lt hb ((ha.add ha).add (.const 3)))
-    exact ((touch er.lift k.fst).and (touch ec.lift k.snd)).not.or
-      ((Test.eq ea.lift k.fst).and (Test.eq eb.lift k.snd))
+open Classical in
+private theorem checkValid :
+    PolyRaw (fun q : SpiralGalaxiesInstance × List Entry => decide (Valid q.1 q.2)) := by
+  have halfRange (n : ℕ) : List.range (n / 2) = (List.range n).take (n / 2) := by
+    rw [List.take_range, min_eq_left (Nat.div_le_self _ _)]
+  simp only [Valid, WellFormed, rows, cols, centres, halfRange, List.decide_forall_mem,
+    List.decide_exists_mem, Bool.decide_and, Bool.decide_or, decide_not]
+  fun_prop
 
 /-- The encoding of a certificate with one entry per cell and bounded numbers is short. -/
 private theorem length_certificate_le {x : List Bool} {i : SpiralGalaxiesInstance}
@@ -287,36 +217,37 @@ private theorem length_certificate_le {x : List Bool} {i : SpiralGalaxiesInstanc
       (fun row hrow => by rw [h₅ row hrow]; unfold cols; omega)] at h
     rw [List.map_const', List.sum_replicate, smul_eq_mul] at h
     rwa [show 2 * rows i + 1 = i.length by unfold rows; omega]
-  have hs {k : ℕ} (hk : k ≤ x.length) : (bitEncode k).length ≤ x.length := by
-    rw [BinaryNatEncoding.length_bitEncode]
-    exact (size_le_self k).trans hk
+  simp only [two_mul, add_mul, mul_add, one_mul, mul_one] at hcells
   have hentry : ∀ e ∈ L, (bitEncode e).length ≤ 13 * x.length + 6 := by
     intro e he
     obtain ⟨⟨h₁, h₂⟩, ⟨h₃, h₄⟩, h₅⟩ := hb e he
-    have e₁ := hs (k := e.1.1) (by nlinarith)
-    have e₂ := hs (k := e.1.2) (by nlinarith)
-    have e₃ := hs (k := e.2.1.1) (by nlinarith)
-    have e₄ := hs (k := e.2.1.2) (by nlinarith)
-    have e₅ := hs (k := e.2.2) (by nlinarith)
-    simp only [length_bitEncode_prod]
+    have e₁ := size_le_self e.1.1
+    have e₂ := size_le_self e.1.2
+    have e₃ := size_le_self e.2.1.1
+    have e₄ := size_le_self e.2.1.2
+    have e₅ := size_le_self e.2.2
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
     omega
-  exact (length_bitEncode_list_le hentry).trans (Nat.mul_le_mul (by nlinarith) (by omega))
+  exact (length_bitEncode_list_le hentry).trans (Nat.mul_le_mul (by omega) (by omega))
 
 /-- **SPIRAL GALAXIES belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time.
 
 Source: derived here. -/
 public theorem spiralGalaxies_mem_NP : spiralGalaxiesDec ∈ Cslib.Complexity.NP := by
-  have hi := polyDecodable_list (polyDecodable_list polyDecodable_bool)
-  have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have cert := polyDecodable_list
-    (polyDecodable_prod pair (polyDecodable_prod pair polyDecodable_nat))
-  refine DecodedInputTests.mem_NP_of_checks (check := Valid)
-    (good := fun i => WellFormed i ∧ SpiralGalaxiesFeasible i) hi cert
-    (Polynomial.X * (Polynomial.C 26 * Polynomial.X + Polynomial.C 13)) (fun x => ?_)
-    checkValid (fun _ _ => sound) (fun x i hx h => ?_)
+  classical
+  have pair := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have pair' := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ SpiralGalaxiesFeasible i)
+    (polyCanonical_list (polyCanonical_list polyCanonical_bool))
+    (polyDecodable_list (polyDecodable_list polyDecodable_bool))
+    (polyCanonical_list (polyCanonical_prod pair (polyCanonical_prod pair polyCanonical_nat)))
+    (polyDecodable_list (polyDecodable_prod pair' (polyDecodable_prod pair' polyDecodable_nat)))
+    (fun x => ?_) checkValid (fun _ _ h => sound (of_decide_eq_true h))
+    (Polynomial.X * (Polynomial.C 26 * Polynomial.X + Polynomial.C 13)) (fun i h => ?_)
   · cases hx : bitDecode (α := SpiralGalaxiesInstance) x <;> simp [spiralGalaxiesDec, hx]
   · obtain ⟨L, hv, hlen, hb⟩ := complete h.1 h.2
-    exact ⟨L, hv, by simpa using length_certificate_le hx h.1 hlen hb⟩
+    exact ⟨L, decide_eq_true hv, by
+      simpa using length_certificate_le (bitDecode_bitEncode i) h.1 hlen hb⟩
 
 end MetaMathlibExt.Complexity.NPComplete.SpiralGalaxies
