@@ -27,10 +27,11 @@ The only input is $t$, the value of the individual parameter. It occurs outside 
 - [One-step string rewriting](../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/step.md)
 - [A single-tape machine halts iff its start word rewrites to the halting word](../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/tm0-halts-on-iff-derives.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Ground rewriting that reduces exactly the move-trains to the empty train](../../../TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/bottom-up-runs-and-languages/ground-rewriting-recognizing-move-trains.md), for Lemma 12 once the encoded moves of the fixed machine form a regular language
 
 ## Expansion
 
-1. Establish Lemma 12 for the fixed deterministic machine: there is a finite ground rewrite system in which the ground terms over the move signature that reduce to the empty train are exactly the [move-trains](machine-move-train-encoding.md). This requires regularity of the padded one-step relation and the Train Lemma.
+1. Establish Lemma 12 for the fixed deterministic machine: there is a finite ground rewrite system in which the ground terms over the move signature that reduce to the empty train are exactly the [move-trains](machine-move-train-encoding.md). The linked ground-rewriting page gives such a system, with rule sides of depth at most $1$, whenever the set of encoded moves is regular. What remains is the regularity of the padded one-step relation of the fixed machine: the encoded configuration–successor strings, together with the final move, form a regular language.
 2. Establish both directions of Theorem 14 for the fixed machine, which erases its tape before accepting: it accepts an input if and only if the two equations have a common unifier when $t$ encodes the initial configuration on that input. The prerequisites include the list form of unifiers (Lemma 1), Levy and Veanes' Lemma 2 for the move equation $S_{\mathrm{mv}}(F,G)$ and the signature restriction on $F$ (Lemma 13).
 3. Establish Corollary 15 for a fixed universal machine of this kind with an undecidable acceptance language. Specify the computable map from inputs to ground terms encoding the initial configurations and verify the depth bound on the fixed argument tuples, including the rule sides from Lemma 12.
 

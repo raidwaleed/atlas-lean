@@ -7,3 +7,4 @@ A [bottom-up finite tree automaton](../bottom-up-finite-tree-automata.md) proces
 - [Language of a bottom-up finite tree automaton](language.md)
 - [Recognizable tree language](is-recognizable.md)
 - [Determinism of a bottom-up finite tree automaton](deterministic.md)
+- [Ground rewriting that reduces exactly the move-trains to the empty train](ground-rewriting-recognizing-move-trains.md)
