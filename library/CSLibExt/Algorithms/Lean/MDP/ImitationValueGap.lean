@@ -103,8 +103,15 @@ private theorem abs_sum_sub_mul_le {p q f : A → ℝ} (hpq : ∑ a, p a = ∑ a
     _ = (∑ a, |p a - q a|) / 2 * (hi - lo) := by rw [← Finset.sum_mul]; ring
 
 include hM hγ0 hγ1 in
-/-- The action values lie between the smallest and the largest reward divided by `1 - γ`. -/
-private theorem stochQValue_mem (π : StochasticPolicy S A) (s : S) (a : A) :
+/-- **For a decision process with finitely many states, with decidable equality, and finitely many
+actions, stochastic transitions, real rewards and a discount $0 \le \gamma < 1$, the action value
+$Q^\pi(s, a) = r(s, a) + \gamma \sum_{s'} P(s, a, s') V^\pi(s')$ of every stationary stochastic
+policy $\pi$ at every pair lies between the smallest and the largest reward divided by
+$1 - \gamma$.** With no state the smallest and the largest reward are the empty infimum and
+supremum $0$.
+
+Source: derived here. -/
+theorem stochQValue_mem (π : StochasticPolicy S A) (s : S) (a : A) :
     (⨅ s, ⨅ a, M.reward s a) / (1 - γ) ≤ stochQValue hM hγ0 hγ1 π s a ∧
       stochQValue hM hγ0 hγ1 π s a ≤ (⨆ s, ⨆ a, M.reward s a) / (1 - γ) := by
   set R := ⨆ s, ⨆ a, M.reward s a
