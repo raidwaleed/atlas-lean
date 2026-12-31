@@ -25,7 +25,11 @@ a quantifier-free formula. Under a valuation $v$, at a configuration $(q, x)$:
   $t \sim v(\alpha)$, a configuration at which $\psi$ holds, and $\varphi$ holds at all earlier configurations of the run;
 - $\varphi\, \mathsf{AU}_{\sim \alpha}\, \psi$ holds if every run from $(q, x)$ has this property.
 
-The connectives $\neg$ and $\vee$ and the quantifiers over parameters are read as usual. The *model checking problem* asks, given
+The connectives $\neg$ and $\vee$ and the quantifiers over parameters are read as usual. Negation and $\mathsf{AU}$ carry no condition
+that some run starts. So at a configuration $(q, x)$ with $\sigma \in \mathsf{L}(q)$ from which no run starts, $\sigma$ and even $0 = 0$ are
+false while $\neg\sigma$ is true, and every formula $\varphi\, \mathsf{AU}_{\sim \alpha}\, \psi$ holds.
+
+The *model checking problem* asks, given
 $\mathsf{A}$, a configuration $(q, x_0)$ and a PTCTL formula $f$ without free parameters, whether $f$ holds at $(q, x_0)$; the quantified
 parameters are those of $\mathsf{A}$.
 
