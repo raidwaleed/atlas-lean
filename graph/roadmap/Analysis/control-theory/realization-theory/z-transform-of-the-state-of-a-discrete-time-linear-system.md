@@ -14,10 +14,9 @@ In particular, for $x_0 = 0$, $Y(z) = \big(C(zI - A)^{-1}B + D\big)U(z)$. The fa
 
 **Proof.** Let $\rho = \max(r_A, r_u)$ and $q = \rho / |z| < 1$. Then $\sum_n \|u(n)\| |z|^{-n} \le M_u \sum_n q^n < \infty$. By induction, $x(n) = A^n x_0 + \sum_{j < n} A^{n-1-j} B u(j)$, so $\|x(n)\| \le M_A r_A^n \|x_0\| + n M_A \|B\| M_u \rho^{n-1}$ when $\rho > 0$, and $x(n) = 0$ for $n \ge 2$ when $\rho = 0$. In both cases $\sum_n \|x(n)\| |z|^{-n} < \infty$, since $\sum_n n q^n < \infty$, and $y$ inherits absolute convergence from $x$ and $u$; this is part 1. The series $S = \sum_{n \ge 0} A^n z^{-n-1}$ converges absolutely because $\|A^n z^{-n-1}\| \le M_A |z|^{-1} (r_A / |z|)^n$, and $(zI - A) S = \sum_{n \ge 0} A^n z^{-n} - \sum_{n \ge 0} A^{n+1} z^{-n-1} = I$, the partial sums telescoping to $I - A^{K+1} z^{-K-1} \to I$; likewise $S(zI - A) = I$, which is part 2. Taking the one-sided transform of $x(n+1) = A x(n) + B u(n)$ componentwise, the advance rule gives $z(X(z) - x_0) = A X(z) + B U(z)$, that is, $(zI - A) X(z) = z x_0 + B U(z)$; multiplying by $(zI - A)^{-1}$ and transforming the output equation by linearity give part 3.
 
-## Proof depends on
+## Proof sketch
 
-- [Mem one Sided Roc advance](../../harmonic-analysis/integral-transforms/bilateral-z-transform/mem-one-sided-roc-advance.md): the advanced state sequence keeps absolute convergence at $z$
-- [Z Transform One Sided advance](../../harmonic-analysis/integral-transforms/bilateral-z-transform/z-transform-one-sided-advance.md): the one-sided advance rule $X'_+(z) = z(X_+(z) - x_0)$, applied componentwise
+The [advanced state sequence keeps absolute convergence](../../harmonic-analysis/integral-transforms/bilateral-z-transform/mem-one-sided-roc-advance.md) at $z$, and the [one-sided advance rule](../../harmonic-analysis/integral-transforms/bilateral-z-transform/z-transform-one-sided-advance.md) is applied componentwise.
 
 ## Background
 

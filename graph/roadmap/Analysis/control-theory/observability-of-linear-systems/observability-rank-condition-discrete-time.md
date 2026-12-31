@@ -18,14 +18,9 @@ Write $M^*$ for the conjugate transpose (the transpose when $\mathbb{K} = \mathb
 
 Since the rank of a matrix equals that of its conjugate transpose, and also that of its transpose, the condition in part 3 is also equivalent to $\operatorname{rank} R(A^\top, C^\top) = n$, the form in which Sontag states the duality.
 
-## Depends on
+## Proof sketch
 
-- [Reachability and null-controllability of discrete-time linear systems](../controllability-of-linear-systems/kalman-rank-condition-discrete-time.md): the matrices $R_N$ and the reachability criterion used in part 2.
-
-## Proof depends on
-
-- [Reachability and null-controllability of discrete-time linear systems](../controllability-of-linear-systems/kalman-rank-condition-discrete-time.md): $N$-step reachability of the conjugate-transposed pair, for part 2.
-- [Cayley–Hamilton theorem](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md): the conditions $C A^k x = 0$ with $k \ge n$ follow from those with $k < n$ (part 3).
+For part 2, use the [$N$-step reachability](../controllability-of-linear-systems/kalman-rank-condition-discrete-time.md) of the conjugate-transposed pair. For part 3, the conditions $C A^k x = 0$ with $k \ge n$ follow from those with $k < n$ by the [Cayley–Hamilton theorem](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md).
 
 ## Sources
 

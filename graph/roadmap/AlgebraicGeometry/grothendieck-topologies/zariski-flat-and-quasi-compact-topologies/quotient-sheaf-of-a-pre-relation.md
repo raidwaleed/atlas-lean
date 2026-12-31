@@ -24,13 +24,6 @@ See also [Quotient Sheaf](../../algebraic-stacks/fppf-stacks-atlases-and-small-s
 
 See also [Quotient stack of a groupoid in algebraic spaces and its 2-coequalizer property](../../algebraic-stacks/fibered-categories-and-stacks/quotient-stack-of-a-groupoid-and-two-coequalizer.md).
 
-## Depends on
-
-- [The fppf topology on schemes](fppf-topology-on-schemes.md), for
-  the big fppf site
-- [Fppf Sheaf](../../algebraic-stacks/fppf-stacks-atlases-and-small-sites/etale-space-presentations/fppf-sheaf.md), for fppf sheaves of sets on schemes
-- [Represented](../../algebraic-stacks/fppf-stacks-atlases-and-small-sites/etale-space-presentations/represented.md), for the fppf sheaves $h_U$ and $h_R$ that $U$ and $R$ represent
-
 ## Sources
 
 - The Stacks Project, <https://stacks.math.columbia.edu/tag/02VE>, read on 13 December 2026:

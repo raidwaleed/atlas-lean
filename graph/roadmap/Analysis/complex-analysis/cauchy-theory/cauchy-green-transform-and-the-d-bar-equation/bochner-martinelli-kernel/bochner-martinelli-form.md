@@ -10,10 +10,9 @@ $$\omega(\zeta,z)=\frac{(n-1)!}{(2\pi i)^n}\sum_{k=1}^n\frac{\bar\zeta_k-\bar z_
 
 where $\|\cdot\|$ is the Euclidean norm. The real orientation is $dx_1\wedge dy_1\wedge\cdots\wedge dx_n\wedge dy_n$ for $\zeta_j=x_j+i y_j$.
 
-## Depends on
+## Remarks
 
-- [Form](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/differential-forms-up-to-a-smooth-boundary/form.md): use complex coefficients, or take real and imaginary parts of the alternating form.
-- [Coordinate Wedge](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/differential-forms-up-to-a-smooth-boundary/coordinate-wedge.md)
+Use complex coefficients for the [form](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/differential-forms-up-to-a-smooth-boundary/form.md), or take real and imaginary parts of the alternating form.
 
 ## Sources
 

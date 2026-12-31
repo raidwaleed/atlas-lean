@@ -14,10 +14,9 @@ This is the case $s = 1$ of the balance distribution of the M/M/s queue. It desc
 solution of the balance relations only; constructing the queue-length process, showing that it
 is nonexplosive and stationary under this law, and its mean queue length are separate results.
 
-## Proof depends on
+## Proof sketch
 
-- [Balance distribution of the M/M/s queue](mms-balance-distribution.md): the case $s = 1$, where
-  $1/\pi_0 = 1 + \rho/(1 - \rho) = 1/(1 - \rho)$.
+This is the case $s = 1$ of the [balance distribution of the M/M/s queue](mms-balance-distribution.md), where $1/\pi_0 = 1 + \rho/(1 - \rho) = 1/(1 - \rho)$.
 
 ## Sources
 

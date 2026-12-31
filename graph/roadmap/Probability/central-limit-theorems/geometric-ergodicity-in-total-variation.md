@@ -10,10 +10,6 @@ $$
 
 for every integer $n\ge 1$ and $\pi$-almost every $x$. The rate $\rho$ is common to all these starting states. Since the time index is countable, the bounds hold simultaneously for all $n\ge 1$ on a single set of full $\pi$-measure.
 
-## Depends on
-
-- [Total variation distance between finite measures](../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md), in the supremum-over-events convention for probability measures.
-
 ## Sources
 
 - G. O. Roberts and J. S. Rosenthal, *General state space Markov chains and MCMC algorithms*, Probability Surveys 1 (2004), 20–71, <https://arxiv.org/pdf/math/0404033v4>: §3.4, p. 37, definition of geometric ergodicity.

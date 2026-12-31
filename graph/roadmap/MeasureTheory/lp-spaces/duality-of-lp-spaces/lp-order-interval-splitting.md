@@ -6,14 +6,9 @@ $$
  g=g_1+g_2,\qquad 0\le g_1\le f,\qquad 0\le g_2\le h.
 $$
 
-## Depends on
+## Proof sketch
 
-- [The space $L^p$ of a measure](../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Regular measure](../../measures/regular-measures/radon-measures/regular.md)
-
-## Proof depends on
-
-- [Monotonicity of the integral almost everywhere](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md): domination by $f$ gives $L^p$ membership for the pointwise minimum.
+Domination by $f$ gives $L^p$ membership for the pointwise minimum, by the [monotonicity of the integral](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md).
 
 ## Sources
 

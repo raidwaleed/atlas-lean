@@ -8,13 +8,9 @@ $$
 
 where $\log$ is the natural logarithm. Then $f(x)\ge 0$ for every $x\ge 3.046$.
 
-## Depends on
+## Proof sketch
 
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md), for $\log$.
-
-## Proof depends on
-
-- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md), for bounding the exponential in the endpoint estimate.
+The endpoint estimate uses the [exponential power series](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md) to bound the exponential.
 
 ## Sources
 

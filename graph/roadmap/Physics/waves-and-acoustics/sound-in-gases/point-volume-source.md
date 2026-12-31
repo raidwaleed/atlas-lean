@@ -16,16 +16,9 @@ p_1(r,t)=\frac{\rho_0 Q'(\tau)}{4\pi r},\qquad
 u_r(r,t)=\frac{1}{4\pi}\left(\frac{Q(\tau)}{r^2}+\frac{Q'(\tau)}{cr}\right).
 $$
 
-## Depends on
+## Proof sketch
 
-- [Incoming and outgoing spherical sound waves](spherical-sound-waves.md): retain only the outward profile.
-- [Velocity potential for linear sound in three dimensions](acoustic-velocity-potential.md): the velocity and pressure conventions.
-- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-
-## Proof depends on
-
-- [Chain rule in one variable](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): differentiate the retarded profile.
-- [Product rule](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md): differentiate $r\phi$.
+Differentiate the retarded profile by the [chain rule](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md) and $r\phi$ by the [product rule](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md).
 
 ## Related topics
 

@@ -9,14 +9,13 @@ $$
 
 Here $n$ runs through the positive integers.
 
-## Depends on
+## Remarks
 
-- [Real logarithm](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): the exponent uses the real logarithm of a positive integer.
+The exponent uses the [real logarithm](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md) of a positive integer.
 
-## Proof depends on
+## Proof sketch
 
-- [Finite integral approximation to the gamma function](finite-integral-approximation-to-the-gamma-function.md): the finite integrals tend to the gamma integral.
-- [Finite product evaluation of the gamma approximants](finite-product-evaluation-of-the-gamma-approximants.md): each integral equals the stated finite product quotient.
+The [finite integrals](finite-integral-approximation-to-the-gamma-function.md) tend to the gamma integral. Each integral [equals the stated finite product quotient](finite-product-evaluation-of-the-gamma-approximants.md).
 
 ## Sources
 

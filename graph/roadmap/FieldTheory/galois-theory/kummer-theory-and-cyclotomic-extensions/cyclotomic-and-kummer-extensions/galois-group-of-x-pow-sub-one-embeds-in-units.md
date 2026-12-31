@@ -16,21 +16,9 @@ splitting field of $X^n - 1$ over $F$. Then:
    where $(\mathbb{Z}/n\mathbb{Z})^\times$ is the group of units
    of the ring $\mathbb{Z}/n\mathbb{Z}$.
 
-## Depends on
+## Proof sketch
 
-- [Characteristic of a field](../../../extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md)
-- [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Every polynomial over a field has a splitting field](../../../extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md), for the splitting field $E$
-- [Modified cyclotomic polynomial over an integral domain](cyclotomic-polynomial.md), for primitive $n$-th roots of unity
-- [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md)
-- [Four equivalent characterizations of finite Galois extensions](../../finite-galois-extensions/galois-extension-characterization.md), for Galois extensions and $\mathrm{Gal}(E/F)$
-- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md), for $(\mathbb{Z}/n\mathbb{Z})^\times$
-- [Multiplication-preserving maps and group homomorphisms](../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
-
-## Proof depends on
-
-- [A finite subgroup of the units of an integral domain is cyclic](../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md), for the group of $n$-th roots of unity in $E$
-- [Four equivalent characterizations of finite Galois extensions](../../finite-galois-extensions/galois-extension-characterization.md), as $E$ is the splitting field of the separable polynomial $X^n - 1$
+The group of $n$-th roots of unity in $E$ is [cyclic](../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md), as a finite subgroup of the units of an integral domain. $E$ is [Galois over $F$](../../finite-galois-extensions/galois-extension-characterization.md), as it is the splitting field of the separable polynomial $X^n - 1$.
 
 ## Sources
 

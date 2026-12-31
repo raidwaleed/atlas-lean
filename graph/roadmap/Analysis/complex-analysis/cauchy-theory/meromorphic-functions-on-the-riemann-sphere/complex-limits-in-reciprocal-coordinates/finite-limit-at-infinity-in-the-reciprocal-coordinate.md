@@ -10,14 +10,9 @@ $$
 
 On the left, for each $\varepsilon>0$ one requires $|f(z)-b|<\varepsilon$ for all sufficiently large $|z|$. On the right, the same tolerance must hold for $f(1/u)$ for all sufficiently small nonzero $|u|$.
 
-## Depends on
+## Proof sketch
 
-- [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md): the target neighborhoods of the finite limit and the punctured approach to zero.
-- [Chart Infty](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/chart-infty.md): on the nonzero finite plane the reciprocal coordinate is $u=1/z$.
-
-## Proof depends on
-
-- [Chart Infty symm apply](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/chart-infty-symm-apply.md): the inverse coordinate takes a nonzero $u$ to $1/u$, and zero to infinity.
+On the nonzero finite plane the [reciprocal coordinate](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/chart-infty.md) is $u=1/z$. The [inverse coordinate](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/chart-infty-symm-apply.md) takes a nonzero $u$ to $1/u$, and zero to infinity.
 
 ## Sources
 

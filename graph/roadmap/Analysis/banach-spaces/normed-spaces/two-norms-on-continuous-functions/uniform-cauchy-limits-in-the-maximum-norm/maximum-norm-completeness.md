@@ -2,23 +2,11 @@
 
 For real $a\le b$, let $I=[a,b]$ and consider $C(I)$, the complex-valued continuous functions with norm $\|f\|_\infty=\max_{x\in I}|f(x)|$. This is a Banach space: a sequence that is Cauchy in this norm converges in the same norm to a member of $C(I)$.
 
-## Depends on
+## Proof sketch
 
-- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-- [Normed vector space](../../normed-space.md)
-- [Supremum norm of a continuous map on a compact space](supremum-norm.md)
-- [Complete uniform space](../../../../../Topology/uniform-spaces/complete-space.md)
+By the [extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md), the continuous modulus attains its supremum on the nonempty compact interval.
 
-## Proof depends on
-
-- [The uniform Cauchy criterion in a pseudometric space](uniform-cauchy-criterion.md)
-- [Pointwise Cauchy values of a uniformly Cauchy family](pointwise-cauchy.md)
-- [Completeness of the complex scalars](complex-completeness.md)
-- [Uniform convergence to a pointwise limit of a uniformly Cauchy family](pointwise-to-uniform.md)
-- [Pointwise bounds for the uniform distance](pointwise-distance-bound.md)
-- [Uniform convergence on a compact domain](uniform-and-function-space-convergence.md)
-- [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md)
-- [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the continuous modulus attains its supremum on the nonempty compact interval.
+A sequence that is Cauchy in this norm is [uniformly Cauchy](uniform-cauchy-criterion.md), by the [pointwise bounds for the uniform distance](pointwise-distance-bound.md). At each point its values are [Cauchy](pointwise-cauchy.md) and converge, because [$\mathbb C$ is complete](complex-completeness.md). The [convergence to this pointwise limit is uniform](pointwise-to-uniform.md), so the limit is [continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md). On a compact interval, [uniform convergence is convergence in $C(I)$](uniform-and-function-space-convergence.md).
 
 ## Sources
 

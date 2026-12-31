@@ -8,17 +8,9 @@ $$
 
 if and only if $\gcd(n_i,n_j)=1$ whenever $i\ne j$.
 
-## Depends on
+## Proof sketch
 
-- [Cyclic group](../../../group-basics/cyclic-groups/cyclic-group.md)
-- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
-- [Direct product of two groups](../../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
-- [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
-
-## Proof depends on
-
-- [A direct product of two groups is cyclic exactly when the factors are cyclic and their orders, taken to be $0$ when infinite, are coprime](../../../group-basics/cyclic-groups/product-of-groups-is-cyclic-iff-coprime-cyclic.md)
-- [The order of a pair in a direct product](order-of-a-pair.md) — Judson uses Theorem 9.2.5 in the proof of the two-factor criterion, Theorem 9.2.9.
+Judson uses Theorem 9.2.5, on [the order of a pair in a direct product](order-of-a-pair.md), in the proof of the [two-factor criterion](../../../group-basics/cyclic-groups/product-of-groups-is-cyclic-iff-coprime-cyclic.md), Theorem 9.2.9.
 
 ## Related pages
 

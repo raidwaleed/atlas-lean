@@ -10,14 +10,9 @@ The conclusion holds for all $a, b > 0$; nothing needs to be tuned to the value 
 
 **Proof.** Part 1 is the trace–determinant criterion for $2 \times 2$ real matrices. For part 2, $\dot\eta = (-a e - b(z - r/b),\ e) = A\eta$, and a Hurwitz matrix gives a uniform exponential bound on $e^{tA}$. Part 3 reads off the two coordinates of $\eta$.
 
-## Depends on
+## Proof sketch
 
-- [The integral-feedback loop as a linear system and its equilibrium](the-integral-feedback-loop-as-a-linear-system-and-its-equilibrium.md): the matrix $A$ and the equilibrium $(0, r/b)$
-
-## Proof depends on
-
-- [Routh–Hurwitz: a real 2 × 2 matrix is Hurwitz iff tr M < 0 < det M](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-hurwitz-iff-trace-neg-and-det-pos.md): the trace–determinant test
-- [Exponential stability of linear differential equations](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md): a Hurwitz matrix gives exponential decay
+Part 1 uses the [trace–determinant test](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-hurwitz-iff-trace-neg-and-det-pos.md). For part 2, a Hurwitz matrix gives [exponential decay](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md).
 
 ## Background
 

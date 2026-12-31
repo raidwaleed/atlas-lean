@@ -6,19 +6,6 @@ $$kC_q(m,k)=\varphi(k)\sum_{\substack{d\mid m\\\gcd(d,k)=1}}\mu(d)\bigl(q^{m/d}-
 
 The sum is over positive divisors $d$ of $m$ coprime to $k$; $\varphi$ and $\mu$ are Euler's totient and the arithmetic Möbius function, respectively. The equality is in the integers.
 
-## Depends on
-
-- [The Galois field with pⁿ elements](../../../FieldTheory/finite-fields/finite-field-existence.md)
-- [Order of an element of a group](../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md)
-- [Euler's totient function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
-- [Möbius function](../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
-
-## Proof depends on
-
-- [The Galois field with pⁿ elements](../../../FieldTheory/finite-fields/finite-field-existence.md), for subfields indexed by divisors of the extension degree.
-- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for counting each fiber by a factor of a split polynomial.
-- [Möbius function](../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md), for isolating exact degree by a signed divisor sum.
-
 ## Proof
 
 For each positive divisor $d$ of $m$, set $e=m/d$ and take $E=\mathbb F_{q^e}$ as a subfield of $\mathbb F_{q^m}$. Write $h=(q^e-1)/k$, which is an integer since $k\mid q-1$. For $\alpha\in E^\times$ put $\zeta=\alpha^h$, so that $\zeta^k=1$. Then

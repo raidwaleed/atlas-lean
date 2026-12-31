@@ -22,13 +22,9 @@ applied to an individual compartment using that compartment's own ventilation, g
 Using whole-lung $R$ and arterial $P_{aCO_2}$ to represent one ideal compartment in a heterogeneous lung is a separate
 modeling step, not a consequence of these balances.
 
-## Depends on
+## Proof sketch
 
-- [Alveolar Ventilation](alveolar-ventilation.md), for $\dot V_A$
-
-## Proof depends on
-
-- [Alveolar carbon dioxide is inversely proportional to alveolar ventilation](alveolar-ventilation-equation.md), for $\dot V_{CO_2} P / \dot V_A = P_{ACO_2}$
+[Alveolar carbon dioxide is inversely proportional to alveolar ventilation](alveolar-ventilation-equation.md): $\dot V_{CO_2} P / \dot V_A = P_{ACO_2}$.
 
 ## Sources
 
