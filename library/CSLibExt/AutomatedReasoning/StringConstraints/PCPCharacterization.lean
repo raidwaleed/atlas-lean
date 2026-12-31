@@ -134,26 +134,10 @@ theorem mem_dominoRegex {P : List (Post.Domino α)} {w : List (BlockSym α)} :
       ∃ bs : List (List (BlockSym α)), w = bs.flatten ∧
         ∀ b ∈ bs, ∃ d ∈ P, b = [Sum.inl d] := by
   rw [dominoRegex, RegularExpression.matches'_star, Language.mem_kstar]
-  constructor
-  · rintro ⟨bs, rfl, hbs⟩
-    refine ⟨bs, rfl, fun b hb => ?_⟩
-    have hb' := hbs b hb
-    rw [RegularExpression.mem_sum_matches'] at hb'
-    obtain ⟨r, hr, hbr⟩ := hb'
-    rw [List.mem_map] at hr
-    obtain ⟨d, hd, hfd⟩ := hr
-    refine ⟨d, hd, ?_⟩
-    rw [← hfd, RegularExpression.matches'_char] at hbr
-    exact Set.mem_singleton_iff.mp hbr
-  · rintro ⟨bs, rfl, hbs⟩
-    refine ⟨bs, rfl, fun b hb => ?_⟩
-    obtain ⟨d, hd, rfl⟩ := hbs b hb
-    rw [RegularExpression.mem_sum_matches']
-    refine ⟨RegularExpression.char (Sum.inl d), ?_, ?_⟩
-    · rw [List.mem_map]
-      exact ⟨d, hd, rfl⟩
-    · rw [RegularExpression.matches'_char]
-      exact Set.mem_singleton_iff.mpr rfl
+  refine exists_congr fun bs => and_congr_right fun _ => forall₂_congr fun b _ => ?_
+  simp only [RegularExpression.mem_sum_matches', List.mem_map, exists_exists_and_eq_and,
+    RegularExpression.matches'_char]
+  rfl
 
 /-- The membership atom of the encoding checks index-word membership. -/
 theorem sat_mem_dominoRegex {σ : Fin 1 → List (BlockSym α)}
@@ -190,61 +174,31 @@ theorem pcp_iff_stringSat (P : List (Post.Domino α)) :
   · rintro ⟨s, hsne, hsP, hseq⟩
     refine ⟨fun _ => s.map Sum.inl, ?_⟩
     simp only [pcpConstraint, sat_and, sat_atom]
-    refine ⟨?_, ?_, ?_⟩
-    · rw [sat_mem_dominoRegex]
-      change s.map Sum.inl ∈ (dominoRegex P).matches'
-      rw [mem_dominoRegex]
-      refine ⟨s.map (fun d => [Sum.inl d]), ?_, fun b hb => ?_⟩
-      · exact map_inl_flatten s
-      · rw [List.mem_map] at hb
-        obtain ⟨d, hd, rfl⟩ := hb
-        exact ⟨d, hsP d hd, rfl⟩
-    · change eval (fun _ => s.map Sum.inl) (Term.hom topFun (Term.var 0))
-          = eval (fun _ => s.map Sum.inl) (Term.hom botFun (Term.var 0))
-      simp only [eval_hom, eval_var]
+    refine ⟨sat_mem_dominoRegex.2 (mem_dominoRegex.2 ⟨_, map_inl_flatten s, ?_⟩), ?_, ?_⟩
+    · intro b hb
+      obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hb
+      exact ⟨d, hsP d hd, rfl⟩
+    · change (s.map Sum.inl).flatMap topFun = (s.map Sum.inl).flatMap botFun
       rw [flatMap_topFun rfl, flatMap_botFun rfl, hseq]
     · change 1 ≤ (s.map Sum.inl).length
       rw [List.length_map]
-      exact Nat.one_le_iff_ne_zero.mpr (fun h => hsne (List.length_eq_zero_iff.mp h))
+      exact List.length_pos_iff.2 hsne
   · rintro ⟨σ, hSat⟩
-    simp only [pcpConstraint, sat_and, sat_atom] at hSat
-    obtain ⟨hmem, heq, hlen⟩ := hSat
-    rw [sat_mem_dominoRegex] at hmem
-    rw [mem_dominoRegex] at hmem
-    obtain ⟨bs, hw, hbs⟩ := hmem
-    have hblock : ∀ b ∈ bs, b = [Sum.inl (blockDomino b)] := by
-      intro b hb
-      obtain ⟨d, hd, rfl⟩ := hbs b hb
-      rfl
+    simp only [pcpConstraint, sat_and, sat_atom, sat_mem_dominoRegex, mem_dominoRegex] at hSat
+    obtain ⟨⟨bs, hw, hbs⟩, heq, hlen⟩ := hSat
     have hbs_eq : (bs.map blockDomino).map (fun d => [dominoLetter d]) = bs := by
-      rw [List.map_map]
-      conv_rhs => rw [← List.map_id bs]
-      exact (List.map_congr_left hblock).symm
+      rw [List.map_map, List.map_congr_left (g := id) fun b hb => ?_, List.map_id]
+      obtain ⟨d, -, rfl⟩ := hbs b hb
+      rfl
     have hw2 : σ 0 = (bs.map blockDomino).map Sum.inl := by
       rw [hw, map_inl_flatten, hbs_eq]
-    have heq' : (σ 0).flatMap topFun = (σ 0).flatMap botFun := heq
-    have htopbot : Post.top (bs.map blockDomino)
-        = Post.bottom (bs.map blockDomino) := by
-      have h1 := flatMap_topFun hw2
-      have h2 := flatMap_botFun hw2
-      rw [heq'] at h1
-      have hmap : (Post.top (bs.map blockDomino)).map Sum.inr
-          = (Post.bottom (bs.map blockDomino)).map Sum.inr := h1.symm.trans h2
-      exact (List.map_inj_right Sum.inr_injective).mp hmap
-    have hsne : bs.map blockDomino ≠ [] := by
-      intro hnil
-      have hbsnil : bs = [] := List.map_eq_nil_iff.mp hnil
-      have hlen' : 1 ≤ (σ 0).length := hlen
-      rw [hw2, List.length_map, List.length_map, hbsnil] at hlen'
-      simp at hlen'
-    have hsP : ∀ d ∈ bs.map blockDomino, d ∈ P := by
-      intro d hd
-      rw [List.mem_map] at hd
-      obtain ⟨b, hb, hbd⟩ := hd
-      obtain ⟨d', hd', hb'⟩ := hbs b hb
-      rw [hb'] at hbd
-      rw [← hbd]
-      exact hd'
-    exact ⟨bs.map blockDomino, hsne, hsP, htopbot⟩
+    refine ⟨bs.map blockDomino, fun hnil => ?_, fun d hd => ?_,
+      (List.map_inj_right Sum.inr_injective).mp
+        ((flatMap_topFun hw2).symm.trans (heq.trans (flatMap_botFun hw2)))⟩
+    · change 1 ≤ (σ 0).length at hlen
+      simp [hw2, hnil] at hlen
+    · obtain ⟨b, hb, rfl⟩ := List.mem_map.1 hd
+      obtain ⟨d', hd', rfl⟩ := hbs b hb
+      exact (hd' : d' ∈ P)
 
 end Cslib.AutomatedReasoning.StringConstraints
