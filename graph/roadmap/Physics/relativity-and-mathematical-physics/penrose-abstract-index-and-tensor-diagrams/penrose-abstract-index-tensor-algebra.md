@@ -23,14 +23,6 @@ where an unordered tensor product over a finite index set $I$ is the vector spac
 
 The **concrete realization**: an ordering $(a_1, \dots, a_p)$ of $U$ and $(b_1, \dots, b_q)$ of $D$ gives a canonical isomorphism $V^{U}{}_{D} \cong V^{\otimes p} \otimes (V^*)^{\otimes q}$, and these isomorphisms carry the four operations to the usual permutation of factors, tensor product, trace and (anti)symmetrization. A basis $(e_i)$ of $V$ with dual basis $(e^i)$ then assigns components $T^{i_1 \dots i_p}{}_{j_1 \dots j_q}$, and an abstract-index equation holds if and only if the corresponding component equations hold in one, equivalently every, basis.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 Penrose and Rindler (Chapter 2 (not read; unverified)) define the algebra more generally for a module over a commutative ring and apply the same formalism to spinors. The [graphical calculus for compact closed categories](compact-closed-graphical-tensor-calculus.md) is the diagrammatic form of the same operations, with labels replaced by wires and contraction by joining wires.

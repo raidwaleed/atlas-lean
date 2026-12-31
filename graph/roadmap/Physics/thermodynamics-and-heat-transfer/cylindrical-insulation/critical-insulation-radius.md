@@ -12,14 +12,6 @@ $$
 
 Since $Q=(T_i-T_\infty)/R$, its derivative has the opposite sign. Strict monotonicity follows on either side of $b_c$; a zero derivative at the endpoint $a=b_c$ does not introduce a second maximizer. When $a<b_c$, heat loss just beyond the peak can still exceed the bare-cylinder value. Compare $Q(b)$ with $Q(a)$ to test an actual insulation choice. The derivative test holds $h$ fixed; it does not apply unchanged to a radius-dependent convection correlation.
 
-## Depends on
-
-- [Heat rate from a cylindrical sleeve to an ambient fluid](sleeve-heat-rate.md)
-
-## Proof depends on
-
-- [Heat rate from a cylindrical sleeve to an ambient fluid](sleeve-heat-rate.md)
-
 ## Sources
 
 - J. H. Lienhard V and J. H. Lienhard IV, [*A Heat Transfer Textbook*, sixth edition, version 6.00](https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf), §2.3, Example 2.6, equation (2.27) and Figure 2.14, pp. 69–71. The feasible-radius cases follow by retaining the inner-radius bound when applying the example's derivative test.

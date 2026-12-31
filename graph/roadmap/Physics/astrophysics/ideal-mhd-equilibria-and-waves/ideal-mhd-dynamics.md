@@ -24,14 +24,6 @@ $$
 
 Here $\Phi$ is an input to the balance, with no gravitational field equation included in this definition.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - G. I. Ogilvie, [*Astrophysical fluid dynamics*](https://www.cambridge.org/core/journals/journal-of-plasma-physics/article/astrophysical-fluid-dynamics/8B7C81A038428F3A4D5B7F27177FB7C0), J. Plasma Phys. 82 (2016), 205820301, pp. 6–9, (2.2), §§2.4–2.8, (2.15), (2.21); pp. 12–15, (3.5), (3.8)–(3.9), (3.11), §3.1.4 and (3.23)–(3.27). We use gas pressure alone, absorb the molecular weight into $R$ and express entropy transport by the pressure equation (2.21).

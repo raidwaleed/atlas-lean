@@ -10,15 +10,6 @@ $$
 
 Report the rating basis and whether the numerator is net or gross. This constant-rating definition does not say which capacity series a statistical agency used, and a displayed end-of-month rating need not reproduce a separately published series. Generation alone does not measure time available to operate, nor does this ratio compare electrical output with heat supplied.
 
-## Depends on
-
-- [Gross and net electricity generation](gross-and-net-generation.md)
-- [Dimension of power in the ISQ](../../quantities-and-measurement/engineering-isq-dimensions-and-unit-conversions/power-dim.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - U.S. Energy Information Administration, [*Glossary*, “Capacity factor”](https://www.eia.gov/tools/glossary/index.php?id=C); [*Monthly Energy Review*, Table 8.1](https://www.eia.gov/totalenergy/data/monthly/pdf/sec8_3.pdf), notes b–d, and [section 8, Note 2, “Nuclear Capacity”](https://www.eia.gov/totalenergy/data/monthly/pdf/sec8_n.pdf), November 2026 edition.

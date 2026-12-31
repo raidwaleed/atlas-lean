@@ -22,18 +22,6 @@ Thus the accidental $l$-degeneracy of the Coulomb potential produces a first-ord
 
 Archetypal application of degenerate first-order perturbation theory in atomic physics, contrasting with parity-definite non-degenerate ground states where the linear Stark shift vanishes.
 
-## Depends on
-
-- [Degenerate first-order Rayleigh–Schrödinger perturbation theory](degenerate-first-order-perturbation-theory.md)
-- [Hydrogen 2s radial function](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/hydrogen-radial20.md)
-- [Hydrogen 2p radial function](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/hydrogen-radial21.md)
-
-## Proof depends on
-
-- [Degenerate first-order Rayleigh–Schrödinger perturbation theory](degenerate-first-order-perturbation-theory.md)
-- [Hydrogen 2s radial function](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/hydrogen-radial20.md)
-- [Hydrogen 2p radial function](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/hydrogen-radial21.md)
-
 ## Expansion
 
 Factor $\langle 2,0,0|r\cos\theta|2,1,0\rangle$ into its radial and angular integrals using $R_{20}(r) = (2 a_0^3)^{-1/2}(1 - r/(2a_0))e^{-r/(2a_0)}$, $R_{21}(r) = (24 a_0^3)^{-1/2}(r/a_0)e^{-r/(2a_0)}$, $Y_{00} = (4\pi)^{-1/2}$, and $Y_{10} = \sqrt{3/(4\pi)}\cos\theta$. The angular integral is $\frac{1}{\sqrt{3}}$, and substituting $u = r/a_0$ evaluates the radial integral to $(a_0/\sqrt{48})(24 - 60) = -3\sqrt{3}\,a_0$; multiplying by $1/\sqrt{3}$ yields $-3a_0$. The off-diagonal $2\times 2$ secular block with entries $-3ea_0\mathcal{E}$ has eigenvalues $\pm 3ea_0\mathcal{E}$ and eigenvectors $(1, \mp 1)^\mathsf{T}/\sqrt{2}$.
