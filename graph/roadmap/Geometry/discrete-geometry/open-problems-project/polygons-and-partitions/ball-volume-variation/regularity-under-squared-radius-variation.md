@@ -4,7 +4,8 @@ Let $m\ge 2$ and $N\ge 1$. For $0\le t\le 1$, let $c(t)$ be a smooth (infinitely
 
 ## Depends on
 
-- [Ball volumes with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md).
+- [Union volume of balls with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md).
+- [Intersection volume of balls with a common squared-radius increment](intersection-volume-of-balls-with-a-common-squared-radius-increment.md), for $I_m$.
 - [Nearest-point power cells](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md).
 - [Farthest-point power cell](farthest-point-power-cell.md).
 

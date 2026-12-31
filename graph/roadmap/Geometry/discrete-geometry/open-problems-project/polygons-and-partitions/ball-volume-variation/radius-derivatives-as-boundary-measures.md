@@ -10,7 +10,8 @@ These are the weighted $(m-1)$-dimensional surface measures of the boundary of t
 
 ## Depends on
 
-- [Ball volumes with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md), for $r_i(s)$ and the two volumes.
+- [Union volume of balls with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md), for $r_i(s)$ and the volume of the union.
+- [Intersection volume of balls with a common squared-radius increment](intersection-volume-of-balls-with-a-common-squared-radius-increment.md), for the volume of the intersection.
 - [Nearest-point power cells](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md) and [farthest-point power cell](farthest-point-power-cell.md).
 - [Euclidean volume](../../../../convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md), for the $m$-dimensional volumes.
 - [Hausdorff measure](../../../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md), for the $(m-1)$-dimensional surface measure, normalised to agree with Euclidean volume on hyperplanes, as in [Hausdorff measure and Euclidean volume](../../../../../MeasureTheory/geometric-measure-theory/euclidean-hausdorff-measure/hausdorff-measure-eq-smul-volume.md).

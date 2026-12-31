@@ -6,7 +6,8 @@ For every fixed $s>0$, both radius partial derivatives exist throughout the moti
 
 ## Depends on
 
-- [Ball volumes with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md).
+- [Union volume of balls with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md).
+- [Intersection volume of balls with a common squared-radius increment](intersection-volume-of-balls-with-a-common-squared-radius-increment.md), for $I_m$.
 
 ## Proof depends on
 

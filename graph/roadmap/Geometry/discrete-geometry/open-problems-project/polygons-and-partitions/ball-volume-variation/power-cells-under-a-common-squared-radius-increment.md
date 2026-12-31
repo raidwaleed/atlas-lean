@@ -4,7 +4,7 @@ Let $m\ge 2$, let $c_1,\ldots,c_N\in\mathbb R^m$ be pairwise distinct, and let $
 
 ## Depends on
 
-- [Ball volumes with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md), for the radii $r_i(s)$.
+- [Union volume of balls with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md), for the radii $r_i(s)$.
 - [Nearest-point power cells](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md).
 - [Farthest-point power cell](farthest-point-power-cell.md).
 
