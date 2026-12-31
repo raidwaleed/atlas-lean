@@ -24,6 +24,16 @@ the second moment to twice the first) is minimized at fixed attempt frequency ex
 intervals supported on $m,m+1$. The minimum includes a geometric retry term and the integer
 rounding term $f(1-f)/(2(m+f))$. The excess is given exactly for any interval law.
 
+Remark, not formalized here: finite support is not needed. Let $X$ be any nonnegative integer random
+variable with mean $u=m+f>0$ and finite second moment, and let the attempts succeed independently of
+each other and of the interval lengths. The gap between deliveries is then the sum of $N$
+independent copies of $X$, where $N$ is the number of attempts up to the first success. Its first
+two moments $A$ and $B$ are finite and satisfy the restart equations $A=u+(1-p)A$ and
+$B=\mathbb{E}[X^2]+(1-p)(2uA+B)$. So the mean age is $B/(2A)=\mathbb{E}[X^2]/(2u)+(1-p)u/p$. It
+exceeds the minimum $u/2+(1-p)u/p+f(1-f)/(2u)$ by exactly $\mathbb{E}[(X-m)(X-m-1)]/(2u)$. Since $X$
+is an integer, this excess is nonnegative, and it is zero exactly when $X$ takes only the values $m$
+and $m+1$, with probability one.
+
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise II.6, p. 266 (runs in independent Bernoulli trials).
 Proved here: the delivery-age decomposition and the sharp integer jitter penalty.
