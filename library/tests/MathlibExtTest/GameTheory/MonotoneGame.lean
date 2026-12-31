@@ -21,7 +21,10 @@ The bilinear zero-sum game on `[-1, 1]²`: player `0` chooses `x`, player `1` ch
 player `0` pays `x y` to player `1`. It is a continuous game, monotone by
 `isMonotone_of_zeroSum`, and `1`-smooth, its gradient operator being `(x, y) ↦ (y, -x)`; the
 origin solves the variational inequality, so it is a Nash equilibrium by
-`isNashEquilibrium_iff_solvesVariationalInequality`.
+`isNashEquilibrium_iff_solvesVariationalInequality`. The last two examples obtain from
+`IsContinuousGame.smooth_monotone_variationalInequality` that this game is monotone, and that a
+profile `z` is a Nash equilibrium exactly when both of its entries lie in `[-1, 1]` and
+`z 1 * (w 0 - z 0) - z 0 * (w 1 - z 1)` is nonnegative for all `w` with both entries in `[-1, 1]`.
 -/
 
 namespace MathlibExtTest.GameTheory.MonotoneGame
@@ -75,7 +78,7 @@ theorem gradientOperator_f (z : Fin 2 → ℝ) :
       Matrix.cons_val_one, Matrix.cons_val_fin_one]
     exact ((hasDerivAt_id (z 1)).mul_const (-z 0)).deriv.trans (one_mul _)
 
-example : IsContinuousGame (E := fun _ => ℝ) X f where
+theorem isContinuousGame_f : IsContinuousGame (E := fun _ => ℝ) X f where
   nonempty _ := nonempty_Icc.2 (by norm_num)
   isCompact _ := isCompact_Icc
   convex _ := convex_Icc _ _
@@ -117,5 +120,16 @@ example : IsNashEquilibrium (E := fun _ => ℝ) X f 0 :=
       ⟨by simpa only [f_update_zero] using differentiableAt_mul_const _ _,
        by simpa only [f_update_one] using differentiableAt_mul_const _ _⟩)).2
     solvesVariationalInequality_zero
+
+example : IsMonotone (E := fun _ => ℝ) X f :=
+  (isContinuousGame_f.smooth_monotone_variationalInequality 1).2.2.2.2 0 1 (by decide)
+    (by decide) fun z _ => by simp [f_zero, f_one]
+
+example (z : Fin 2 → ℝ) : IsNashEquilibrium (E := fun _ => ℝ) X f z ↔
+    z ∈ univ.pi X ∧ ∀ w ∈ univ.pi X, 0 ≤ z 1 * (w 0 - z 0) - z 0 * (w 1 - z 1) := by
+  rw [(isContinuousGame_f.smooth_monotone_variationalInequality 1).2.2.2.1 z]
+  refine and_congr_right fun _ => forall₂_congr fun w _ => ?_
+  rw [gradientOperator_f, Fin.sum_univ_two]
+  simp [mul_comm, sub_eq_add_neg]
 
 end MathlibExtTest.GameTheory.MonotoneGame

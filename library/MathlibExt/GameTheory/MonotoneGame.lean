@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import MathlibExt.Analysis.Convex.FirstOrderCondition
 import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.Pi
 
 /-!
 # Monotone games and their variational-inequality characterization
@@ -42,6 +43,11 @@ profiles in `Set.univ.pi X` are the joint actions `𝒵 = ∏ i, X i`.
 * `isMonotone_of_zeroSum`: a two-player zero-sum game whose payoff is convex in the first
   player's action and concave in the second's, and differentiable in each player's own action at
   every joint action, is monotone.
+* `IsContinuousGame.smooth_monotone_variationalInequality`: for a game with nonempty compact convex
+  action sets and continuously differentiable costs, each convex in the player's own action, the
+  components of the gradient operator are gradients, monotonicity, `L`-smoothness and Nash
+  equilibria are characterized by sums over the players, and the game is monotone if it has
+  exactly two players whose costs are opposite at every joint action.
 
 ## Implementation notes
 
@@ -67,14 +73,14 @@ of the costs. A cost that is continuously differentiable on an open neighbourhoo
 set `∏ X_j` agrees there with a continuously differentiable function on the whole product, by a
 smooth cutoff.
 
-Neither theorem uses compactness or nonemptiness of the action sets, which matter for the
-existence of equilibria. The characterization assumes, at the point `x`, only that each cost is
-convex in the player's own action and differentiable in it; the game need not be monotone. For
-the zero-sum game, the full version (Appendix A) states that
-`F(x, y) = (∇_x f(x, y), -∇_y f(x, y))` is monotone and Lipschitz for smooth `f` convex in `x`
-and concave in `y`, citing Facchinei and Pang (2007). Monotonicity is proved here from the
-first-order inequalities of convex and concave functions, using only differentiability of `f` in
-each player's own action at the joint actions; the Lipschitz part is not proved.
+`isNashEquilibrium_iff_solvesVariationalInequality` and `isMonotone_of_zeroSum` do not assume
+compact or nonempty action sets, which matter for the existence of equilibria. The first of them
+assumes, at the point `x`, only that each cost is convex in the player's own action and
+differentiable in it; the game need not be monotone. For the zero-sum game, the full version
+(Appendix A) considers `F(x, y) = (∇_x f(x, y), -∇_y f(x, y))` for smooth `f` convex in `x` and
+concave in `y`, citing Facchinei and Pang (2007). Monotonicity is proved here from the first-order
+inequalities of convex and concave functions, using only differentiability of `f` in each player's
+own action at the joint actions. No Lipschitz bound is proved.
 
 ## References
 
@@ -292,5 +298,96 @@ theorem isMonotone_of_zeroSum {X : ∀ i, Set (E i)} {f : Fin 2 → (∀ i, E i)
   linarith
 
 end ZeroSum
+
+section ContinuousGame
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] {E : ι → Type*}
+  [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace ℝ (E i)] [∀ i, CompleteSpace (E i)]
+
+omit [∀ i, CompleteSpace (E i)] in
+-- The cost of a player in a continuous game is differentiable in the player's own action.
+private theorem IsContinuousGame.differentiableAt {X : ∀ i, Set (E i)} {f : ι → (∀ i, E i) → ℝ}
+    (h : IsContinuousGame X f) (x : ∀ i, E i) (i : ι) (a : E i) :
+    DifferentiableAt ℝ (fun b => f i (Function.update x i b)) a :=
+  DifferentiableAt.comp a ((h.contDiff i).differentiable one_ne_zero _)
+    (hasFDerivAt_update x a).differentiableAt
+
+/-- **Smooth monotone game and monotone variational inequality.** Let finitely many players $i$
+with actions in real Hilbert spaces have nonempty compact convex action sets $X_i$ and
+continuously differentiable costs $f_i$ on the ambient product, each convex in the player's own
+action at every joint action. Let $Z = \prod_i X_i$, let $F(x) = (\nabla_{x_i} f_i(x))_i$, and let
+$L$ be a real number.
+
+* The component $F(x)_i$ is the gradient of $a \mapsto f_i(x_{-i}, a)$ at $x_i$, for every profile
+  $x$ of the ambient product and every player $i$.
+* The game is monotone (`IsMonotone`) if and only if
+  $\sum_i \langle F(x)_i - F(y)_i, x_i - y_i \rangle \ge 0$ for all $x, y \in Z$.
+* The game is $L$-smooth (`IsSmooth`) if and only if
+  $\sqrt{\sum_i \lVert F(x)_i - F(y)_i \rVert^2} \le L \sqrt{\sum_i \lVert x_i - y_i \rVert^2}$ for
+  all $x, y \in Z$.
+* A profile $x$ is a Nash equilibrium (`IsNashEquilibrium`) if and only if $x \in Z$ and
+  $\sum_i \langle F(x)_i, y_i - x_i \rangle \ge 0$ for all $y \in Z$.
+* If the game has exactly two players $i \ne j$ and $f_j = -f_i$ on $Z$, then it is monotone. For
+  such a game the assumptions say that at every joint action $f_i$ is convex on $X_i$ in the action
+  of player $i$ and concave on $X_j$ in the action of player $j$.
+
+Source: Y. Cai, A. Oikonomou and W. Zheng, NeurIPS 2022, §2, Definition 1 and Lemma 1, and full
+version arXiv:2204.09228v3, Appendix A, for closed convex action sets in Euclidean spaces. The
+version for real Hilbert action spaces is derived here. -/
+theorem IsContinuousGame.smooth_monotone_variationalInequality {X : ∀ i, Set (E i)}
+    {f : ι → (∀ i, E i) → ℝ} (h : IsContinuousGame X f) (L : ℝ) :
+    (∀ x i, HasGradientAt (fun a => f i (Function.update x i a)) (gradientOperator f x i) (x i)) ∧
+    (IsMonotone X f ↔ ∀ x ∈ univ.pi X, ∀ y ∈ univ.pi X,
+      0 ≤ ∑ i, ⟪gradientOperator f x i - gradientOperator f y i, x i - y i⟫_ℝ) ∧
+    (IsSmooth X f L ↔ ∀ x ∈ univ.pi X, ∀ y ∈ univ.pi X,
+      √(∑ i, ‖gradientOperator f x i - gradientOperator f y i‖ ^ 2) ≤
+        L * √(∑ i, ‖x i - y i‖ ^ 2)) ∧
+    (∀ x, IsNashEquilibrium X f x ↔ x ∈ univ.pi X ∧ ∀ y ∈ univ.pi X,
+      0 ≤ ∑ i, ⟪gradientOperator f x i, y i - x i⟫_ℝ) ∧
+    (∀ i j, i ≠ j → (∀ k, k = i ∨ k = j) → (∀ x ∈ univ.pi X, f j x = -f i x) →
+      IsMonotone X f) := by
+  have hd := h.differentiableAt
+  refine ⟨fun x i => (hd x i (x i)).hasGradientAt, ?_, ?_, fun x => ?_, ?_⟩
+  · simp only [IsMonotone, PiLp.inner_apply, PiLp.sub_apply]
+  · simp only [IsSmooth, PiLp.norm_eq_of_L2, PiLp.sub_apply]
+  · by_cases hx : x ∈ univ.pi X
+    · rw [isNashEquilibrium_iff_solvesVariationalInequality (fun i => h.convexOn i x hx)
+        fun i => hd x i (x i)]
+      simp only [SolvesVariationalInequality, PiLp.inner_apply, PiLp.sub_apply]
+    · exact iff_of_false (fun hn => hx hn.1) fun hv => hx hv.1
+  · intro i j hij hall hzs z hz w hw
+    -- First-order inequality for each player's cost in the player's own action.
+    have hcx (k : ι) {u v : ∀ i, E i} (hu : u ∈ univ.pi X) (hv : v ∈ univ.pi X) :
+        f k u + ⟪gradientOperator f u k, v k - u k⟫_ℝ ≤ f k (Function.update u k (v k)) := by
+      simpa only [Function.update_eq_self, gradientOperator, PiLp.toLp_apply, inner_gradient_left]
+        using add_fderiv_le_of_convexOn (h.convexOn k u hu) (hu k (mem_univ k))
+          (hv k (mem_univ k)) (hd u k (u k)).hasFDerivAt
+    -- With two players, moving one of them from `u` to `v` is moving the other from `v` to `u`.
+    have hswap (u v : ∀ i, E i) : Function.update u i (v i) = Function.update v j (u j) := by
+      funext k
+      rcases hall k with rfl | rfl
+      · simp [Function.update_of_ne hij]
+      · simp [Function.update_of_ne hij.symm]
+    have huniv : (Finset.univ : Finset ι) = {i, j} := by
+      ext k
+      simpa using hall k
+    have h₁ := hcx i hz hw
+    have h₂ := hcx i hw hz
+    have h₃ := hcx j hz hw
+    have h₄ := hcx j hw hz
+    -- The profiles with one replaced action are joint actions, where the costs are opposite.
+    have hmem {u v : ∀ i, E i} (hu : u ∈ univ.pi X) (hv : v ∈ univ.pi X) (k : ι) :
+        Function.update u k (v k) ∈ univ.pi X := by
+      intro l _
+      rcases eq_or_ne l k with rfl | hl
+      · simpa using hv l (mem_univ l)
+      · simpa [Function.update_of_ne hl] using hu l (mem_univ l)
+    rw [hzs z hz, hzs _ (hmem hz hw j), ← hswap w z] at h₃
+    rw [hzs w hw, hzs _ (hmem hw hz j), ← hswap z w] at h₄
+    rw [PiLp.inner_apply, huniv, Finset.sum_pair hij]
+    simp only [PiLp.sub_apply, inner_sub_left, inner_sub_right] at h₁ h₂ h₃ h₄ ⊢
+    linarith
+
+end ContinuousGame
 
 end MathlibExt.GameTheory.MonotoneGame
