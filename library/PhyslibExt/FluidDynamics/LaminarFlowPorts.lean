@@ -502,25 +502,33 @@ private lemma grad_gravPotential (g : ℝ) (x : Space) :
     fderiv_eval_apply, smul_eq_mul]
   fin_cases i <;> simp [basis_apply]
 
+/-- A flow with constant density `ρ` and a steady velocity `u` that is differentiable and
+divergence free satisfies the smooth continuity equation. -/
+private lemma smoothContinuityEquation_of_const {u : Space → EuclideanSpace ℝ (Fin 3)}
+    (hu : Differentiable ℝ u) (hdiv : ∀ x, Space.div u x = 0) (ρ : ℝ) :
+    FluidFlow.SmoothContinuityEquation 3 { rho := fun _ _ => ρ, velocity := fun _ => u } := by
+  refine ⟨fun x => differentiable_const ρ, fun t => hu.const_smul ρ, fun t x => ?_⟩
+  simp only [FluidFlow.continuityResidual]
+  rw [Time.deriv_const, zero_add]
+  refine (congrFun (Space.div_smul _ ρ hu) x).trans ?_
+  simp [hdiv]
+
 /-- The rotating fixture satisfies Physlib's Euler equations with the balancing pressure. -/
 lemma rotFlow_euler (ρ Ω g : ℝ) :
     Euler 3 (rotFlow ρ Ω g) (fun _ => rotPressure ρ Ω g) := by
   have hInv : CauchyFlow.IsInviscid 3 (rotFlow ρ Ω g) (fun _ => rotPressure ρ Ω g) :=
     fun _ _ => rfl
-  have hCont : FluidFlow.ClassicalContinuityEquation 3 (rotFlow ρ Ω g).toFluidFlow := by
-    intro t x _ _
-    simp only [rotFlow]
-    rw [Time.deriv_const, zero_add]
-    have hd := rotVelocity_differentiable Ω
-    refine (congrFun (Space.div_smul _ ρ hd) x).trans ?_
-    simp only [Pi.smul_apply, Space.div, deriv_euclid hd, deriv_rotVelocity, Fin.sum_univ_three]
-    simp [rotVelocity, basis_apply]
+  have hd := rotVelocity_differentiable Ω
+  have hCont : FluidFlow.ClassicalContinuityEquation 3 (rotFlow ρ Ω g).toFluidFlow :=
+    FluidFlow.classicalContinuityEquation_of_smoothContinuityEquation 3 _
+      (smoothContinuityEquation_of_const hd (fun x => by
+        simp only [Space.div, deriv_euclid hd, deriv_rotVelocity, Fin.sum_univ_three]
+        simp [rotVelocity, basis_apply]) ρ)
   -- Check the convective form, which is equivalent for these differentiable fields.
   refine (euler_iff_convectiveEuler 3 (rotFlow ρ Ω g) (fun _ => rotPressure ρ Ω g)
     (fun _ _ => differentiableAt_const ρ)
     (fun _ x => differentiableAt_const (rotVelocity Ω x))
-    (fun _ => (rotVelocity_differentiable Ω).const_smul ρ)
-    (fun _ => rotVelocity_differentiable Ω)).mpr ⟨hCont, ?_, hInv⟩
+    (fun _ => hd.const_smul ρ) (fun _ => hd)).mpr ⟨hCont, ?_, hInv⟩
   intro t x
   rw [CauchyFlow.matrixDiv_stress_eq_neg_grad_pressure_of_is_inviscid 3 _ _ hInv t]
   simp only [FluidFlow.materialAcceleration, FluidFlow.convectiveTerm, rotFlow, Time.deriv_const,
@@ -659,13 +667,9 @@ noncomputable def couetteFlow (ρ μ lam p₀ Uwall H : ℝ) : CauchyFlow 3 wher
 /-- The plane Couette velocity is differentiable. -/
 private lemma couetteVelocity_differentiable (Uwall H : ℝ) :
     Differentiable ℝ (couetteVelocity Uwall H) := by
+  have h : Differentiable ℝ fun x : Space => Uwall * x 1 / H := by fun_prop
   refine differentiable_euclidean.mpr fun i => ?_
-  unfold couetteVelocity
-  fin_cases i
-  · simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero]
-    fun_prop
-  · simp
-  · simp
+  fin_cases i <;> simp [couetteVelocity, h]
 
 /-- The plane Couette velocity is linear, so its directional derivatives are its values on the
 basis. -/
@@ -726,13 +730,9 @@ lemma couetteFlow_stress (ρ μ lam p₀ Uwall H : ℝ) (t : Time) (x : Space) :
 differentiable in time, the mass flux is differentiable in space, and the continuity residual
 vanishes. -/
 lemma couetteFlow_smoothContinuityEquation (ρ μ lam p₀ Uwall H : ℝ) :
-    FluidFlow.SmoothContinuityEquation 3 (couetteFlow ρ μ lam p₀ Uwall H).toFluidFlow := by
-  refine ⟨fun x => differentiable_const ρ,
-    fun t => (couetteVelocity_differentiable Uwall H).const_smul ρ, fun t x => ?_⟩
-  simp only [FluidFlow.continuityResidual, couetteFlow, couetteFluid]
-  rw [Time.deriv_const, zero_add]
-  refine (congrFun (Space.div_smul _ ρ (couetteVelocity_differentiable Uwall H)) x).trans ?_
-  simp [div_couetteVelocity]
+    FluidFlow.SmoothContinuityEquation 3 (couetteFlow ρ μ lam p₀ Uwall H).toFluidFlow :=
+  smoothContinuityEquation_of_const (couetteVelocity_differentiable Uwall H)
+    (div_couetteVelocity Uwall H) ρ
 
 /-- Plane Couette flow is smoothly incompressible: the velocity is differentiable and
 divergence free. -/
@@ -748,11 +748,10 @@ lemma couetteFlow_navierStokes_premises (ρ μ lam p₀ Uwall H : ℝ) :
       (∀ t x, DifferentiableAt ℝ ((couetteFlow ρ μ lam p₀ Uwall H).velocity · x) t) ∧
       (∀ t, Differentiable ℝ
         (FluidFlow.momentumDensity 3 (couetteFlow ρ μ lam p₀ Uwall H).toFluidFlow t)) ∧
-      ∀ t, Differentiable ℝ ((couetteFlow ρ μ lam p₀ Uwall H).velocity t) := by
-  refine ⟨fun t x => differentiableAt_const ρ, fun t x => differentiableAt_const _, fun t => ?_,
-    fun t => couetteVelocity_differentiable Uwall H⟩
-  unfold FluidFlow.momentumDensity
-  exact (couetteVelocity_differentiable Uwall H).const_smul ρ
+      ∀ t, Differentiable ℝ ((couetteFlow ρ μ lam p₀ Uwall H).velocity t) :=
+  ⟨fun _ _ => differentiableAt_const ρ, fun _ _ => differentiableAt_const _,
+    fun _ => (couetteVelocity_differentiable Uwall H).const_smul ρ,
+    fun _ => couetteVelocity_differentiable Uwall H⟩
 
 /-- Plane Couette flow satisfies Physlib's convective Navier-Stokes equations with constant
 pressure `p₀`, shear viscosity `μ` and second viscosity `lam`. -/
@@ -860,13 +859,9 @@ private lemma deriv_comp_coord {g : ℝ → ℝ} {g' : ℝ} (i j : Fin 3) {x : S
 
 private lemma planePoiseuilleVelocity_differentiable (G μ H : ℝ) :
     Differentiable ℝ (planePoiseuilleVelocity G μ H) := by
+  have h : Differentiable ℝ fun x : Space => G * x 1 * (H - x 1) / (2 * μ) := by fun_prop
   refine differentiable_euclidean.mpr fun i => ?_
-  unfold planePoiseuilleVelocity
-  fin_cases i
-  · simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero]
-    fun_prop
-  · simp
-  · simp
+  fin_cases i <;> simp [planePoiseuilleVelocity, h]
 
 private lemma deriv_planePoiseuilleVelocity (G μ H : ℝ) (x : Space) (i j : Fin 3) :
     ∂[j] (fun x' => planePoiseuilleVelocity G μ H x' i) x =
@@ -917,13 +912,9 @@ lemma planePoiseuilleFlow_stress {μ : ℝ} (hμ : μ ≠ 0) (ρ lam p₀ G H : 
 differentiable in time, the mass flux is differentiable in space, and the continuity residual
 vanishes. -/
 lemma planePoiseuilleFlow_smoothContinuityEquation (ρ μ lam p₀ G H : ℝ) :
-    FluidFlow.SmoothContinuityEquation 3 (planePoiseuilleFlow ρ μ lam p₀ G H).toFluidFlow := by
-  refine ⟨fun x => differentiable_const ρ,
-    fun t => (planePoiseuilleVelocity_differentiable G μ H).const_smul ρ, fun t x => ?_⟩
-  simp only [FluidFlow.continuityResidual, planePoiseuilleFlow, planePoiseuilleFluid]
-  rw [Time.deriv_const, zero_add]
-  refine (congrFun (Space.div_smul _ ρ (planePoiseuilleVelocity_differentiable G μ H)) x).trans ?_
-  simp [div_planePoiseuilleVelocity]
+    FluidFlow.SmoothContinuityEquation 3 (planePoiseuilleFlow ρ μ lam p₀ G H).toFluidFlow :=
+  smoothContinuityEquation_of_const (planePoiseuilleVelocity_differentiable G μ H)
+    (div_planePoiseuilleVelocity G μ H) ρ
 
 /-- Plane Poiseuille flow is smoothly incompressible: the velocity is differentiable and
 divergence free. -/
@@ -939,11 +930,10 @@ lemma planePoiseuilleFlow_navierStokes_premises (ρ μ lam p₀ G H : ℝ) :
       (∀ t x, DifferentiableAt ℝ ((planePoiseuilleFlow ρ μ lam p₀ G H).velocity · x) t) ∧
       (∀ t, Differentiable ℝ
         (FluidFlow.momentumDensity 3 (planePoiseuilleFlow ρ μ lam p₀ G H).toFluidFlow t)) ∧
-      ∀ t, Differentiable ℝ ((planePoiseuilleFlow ρ μ lam p₀ G H).velocity t) := by
-  refine ⟨fun t x => differentiableAt_const ρ, fun t x => differentiableAt_const _, fun t => ?_,
-    fun t => planePoiseuilleVelocity_differentiable G μ H⟩
-  unfold FluidFlow.momentumDensity
-  exact (planePoiseuilleVelocity_differentiable G μ H).const_smul ρ
+      ∀ t, Differentiable ℝ ((planePoiseuilleFlow ρ μ lam p₀ G H).velocity t) :=
+  ⟨fun _ _ => differentiableAt_const ρ, fun _ _ => differentiableAt_const _,
+    fun _ => (planePoiseuilleVelocity_differentiable G μ H).const_smul ρ,
+    fun _ => planePoiseuilleVelocity_differentiable G μ H⟩
 
 /-- For `μ ≠ 0` plane Poiseuille flow satisfies Physlib's convective Navier-Stokes equations
 with the pressure `p₀ - G x`, shear viscosity `μ` and second viscosity `lam`. -/
@@ -1108,13 +1098,10 @@ noncomputable def pipeReversedFlow (ρ μ lam p₀ G R : ℝ) : CauchyFlow 3 whe
 
 private lemma pipePoiseuilleVelocity_differentiable (G μ R : ℝ) :
     Differentiable ℝ (pipePoiseuilleVelocity G μ R) := by
-  refine differentiable_euclidean.mpr fun i => ?_
-  unfold pipePoiseuilleVelocity
-  fin_cases i
-  · simp
-  · simp
-  · simp only [Fin.reduceFinMk, Fin.isValue, Matrix.cons_val]
+  have h : Differentiable ℝ fun x : Space => G * (R ^ 2 - x 0 ^ 2 - x 1 ^ 2) / (4 * μ) := by
     fun_prop
+  refine differentiable_euclidean.mpr fun i => ?_
+  fin_cases i <;> simp [pipePoiseuilleVelocity, h]
 
 private lemma deriv_pipePoiseuilleVelocity (G μ R : ℝ) (x : Space) (i j : Fin 3) :
     ∂[j] (fun x' => pipePoiseuilleVelocity G μ R x' i) x =
@@ -1182,6 +1169,27 @@ private lemma pipe_materialAcceleration (ρ G μ R : ℝ) (t : Time) (x : Space)
     Time.deriv_const, zero_add, Fin.sum_univ_three, hD2]
   ext i
   fin_cases i <;> simp [pipePoiseuilleVelocity]
+
+/-- For `μ ≠ 0` and the pressure `p₀ - g z`, the Newtonian stress of the cylindrical Poiseuille
+velocity with parameter `G` has divergence `(0, 0, g - G)`. -/
+private lemma pipe_matrixDiv_newtonianStress {μ : ℝ} (hμ : μ ≠ 0) (ρ lam G R p₀ g : ℝ) (t : Time)
+    (x : Space) :
+    matrixDiv 3 (FluidFlow.newtonianStressTensor 3 (pipePoiseuilleFluid ρ G μ R)
+      (fun _ x => pipePoiseuillePressure p₀ g x) (fun _ _ => μ) (fun _ _ => lam) t) x =
+      WithLp.toLp 2 ![0, 0, g - G] := by
+  rw [show FluidFlow.newtonianStressTensor 3 (pipePoiseuilleFluid ρ G μ R)
+      (fun _ x => pipePoiseuillePressure p₀ g x) (fun _ _ => μ) (fun _ _ => lam) t = _ from
+      funext fun y => pipe_newtonianStress hμ ρ lam G R _ t y]
+  have dp : ∀ j, ∂[j] (fun y : Space => g * y 2 - p₀) x = if j = 2 then g else 0 := fun j =>
+    deriv_comp_coord (g := fun r => g * r - p₀) 2 j
+      ((((hasDerivAt_id (x 2)).const_mul g).sub_const p₀).congr_deriv (by simp))
+  have d (i j : Fin 3) : ∂[j] (fun y : Space => -(G * y i) / 2) x = if j = i then -G / 2 else 0 :=
+    deriv_comp_coord (g := fun r => -(G * r) / 2) i j
+      ((((hasDerivAt_id (x i)).const_mul G).neg.div_const 2).congr_deriv (by simp))
+  ext i
+  fin_cases i <;> simp [matrixDiv_apply, Fin.sum_univ_three, pipePoiseuillePressure, dp, d]
+  ring
+
 /-! ## M. Newtonian stress, continuity and Navier-Stokes for cylindrical Poiseuille flow -/
 
 /-- For `μ ≠ 0` the Newtonian stress of cylindrical Poiseuille flow has normal entries `-p` and
@@ -1198,13 +1206,9 @@ lemma pipePoiseuilleFlow_stress {μ : ℝ} (hμ : μ ≠ 0) (ρ lam p₀ G R : �
 /-- Cylindrical Poiseuille flow satisfies Physlib's smooth continuity equation on all of
 `Space`. -/
 lemma pipePoiseuilleFlow_smoothContinuityEquation (ρ μ lam p₀ G R : ℝ) :
-    FluidFlow.SmoothContinuityEquation 3 (pipePoiseuilleFlow ρ μ lam p₀ G R).toFluidFlow := by
-  refine ⟨fun x => differentiable_const ρ,
-    fun t => (pipePoiseuilleVelocity_differentiable G μ R).const_smul ρ, fun t x => ?_⟩
-  simp only [FluidFlow.continuityResidual, pipePoiseuilleFlow, pipePoiseuilleFluid]
-  rw [Time.deriv_const, zero_add]
-  refine (congrFun (Space.div_smul _ ρ (pipePoiseuilleVelocity_differentiable G μ R)) x).trans ?_
-  simp [div_pipePoiseuilleVelocity]
+    FluidFlow.SmoothContinuityEquation 3 (pipePoiseuilleFlow ρ μ lam p₀ G R).toFluidFlow :=
+  smoothContinuityEquation_of_const (pipePoiseuilleVelocity_differentiable G μ R)
+    (div_pipePoiseuilleVelocity G μ R) ρ
 
 /-- Cylindrical Poiseuille flow is smoothly incompressible: the velocity is differentiable and
 divergence free. -/
@@ -1221,11 +1225,10 @@ lemma pipePoiseuilleFlow_navierStokes_premises (ρ μ lam p₀ G R : ℝ) :
       (∀ t x, DifferentiableAt ℝ ((pipePoiseuilleFlow ρ μ lam p₀ G R).velocity · x) t) ∧
       (∀ t, Differentiable ℝ
         (FluidFlow.momentumDensity 3 (pipePoiseuilleFlow ρ μ lam p₀ G R).toFluidFlow t)) ∧
-      ∀ t, Differentiable ℝ ((pipePoiseuilleFlow ρ μ lam p₀ G R).velocity t) := by
-  refine ⟨fun t x => differentiableAt_const ρ, fun t x => differentiableAt_const _, fun t => ?_,
-    fun t => pipePoiseuilleVelocity_differentiable G μ R⟩
-  unfold FluidFlow.momentumDensity
-  exact (pipePoiseuilleVelocity_differentiable G μ R).const_smul ρ
+      ∀ t, Differentiable ℝ ((pipePoiseuilleFlow ρ μ lam p₀ G R).velocity t) :=
+  ⟨fun _ _ => differentiableAt_const ρ, fun _ _ => differentiableAt_const _,
+    fun _ => (pipePoiseuilleVelocity_differentiable G μ R).const_smul ρ,
+    fun _ => pipePoiseuilleVelocity_differentiable G μ R⟩
 
 /-- For `μ ≠ 0` cylindrical Poiseuille flow satisfies Physlib's convective Navier-Stokes
 equations with the pressure `p₀ - G z`, shear viscosity `μ`, second viscosity `lam` and no
@@ -1235,26 +1238,10 @@ lemma pipePoiseuilleFlow_convectiveNavierStokes {μ : ℝ} (hμ : μ ≠ 0) (ρ 
       (fun _ x => pipePoiseuillePressure p₀ G x) (fun _ _ => μ) (fun _ _ => lam) := by
   refine ⟨FluidFlow.classicalContinuityEquation_of_smoothContinuityEquation 3 _
     (pipePoiseuilleFlow_smoothContinuityEquation ρ μ lam p₀ G R), fun t x => ?_, fun t x => rfl⟩
-  have hσ : (pipePoiseuilleFlow ρ μ lam p₀ G R).stress t = fun y : Space =>
-      !![-(p₀ - G * y 2), 0, -(G * y 0) / 2; 0, -(p₀ - G * y 2), -(G * y 1) / 2;
-        -(G * y 0) / 2, -(G * y 1) / 2, -(p₀ - G * y 2)] := by
-    funext y
-    exact pipePoiseuilleFlow_stress hμ ρ lam p₀ G R t y
-  have dp : ∀ j, ∂[j] (fun y : Space => G * y 2 - p₀) x = if j = 2 then G else 0 := fun j =>
-    deriv_comp_coord (g := fun r => G * r - p₀) 2 j
-      ((((hasDerivAt_id (x 2)).const_mul G).sub_const p₀).congr_deriv (by simp))
-  have d0 : ∀ j, ∂[j] (fun y : Space => -(G * y 0) / 2) x = if j = 0 then -G / 2 else 0 :=
-    fun j => deriv_comp_coord (g := fun r => -(G * r) / 2) 0 j
-      ((((hasDerivAt_id (x 0)).const_mul G).neg.div_const 2).congr_deriv (by simp))
-  have d1 : ∀ j, ∂[j] (fun y : Space => -(G * y 1) / 2) x = if j = 1 then -G / 2 else 0 :=
-    fun j => deriv_comp_coord (g := fun r => -(G * r) / 2) 1 j
-      ((((hasDerivAt_id (x 1)).const_mul G).neg.div_const 2).congr_deriv (by simp))
-  have hacc := pipe_materialAcceleration ρ G μ R t x
-  rw [hσ]
   simp only [pipePoiseuilleFlow]
-  rw [hacc]
+  rw [pipe_materialAcceleration, pipe_matrixDiv_newtonianStress hμ]
   ext i
-  fin_cases i <;> simp [matrixDiv_apply, Fin.sum_univ_three, dp, d0, d1]
+  fin_cases i <;> simp
 
 /-- For `μ ≠ 0` cylindrical Poiseuille flow satisfies Physlib's conservative Navier-Stokes
 equations with the pressure `p₀ - G z`, shear viscosity `μ`, second viscosity `lam` and no
@@ -1320,31 +1307,11 @@ lemma pipeReversedFlow_not_navierStokes {μ G : ℝ} (hμ : μ ≠ 0) (hG : G �
   obtain ⟨h1, h2, h3, h4⟩ := pipePoiseuilleFlow_navierStokes_premises ρ μ lam p₀ G R
   have hmom := ((navier_stokes_iff_convective_navier_stokes 3 (pipeReversedFlow ρ μ lam p₀ G R)
     _ _ _ h1 h2 h3 h4).mp hNS).2.1 ⟨0⟩ ⟨![0, 0, 0]⟩
-  have hσ : (pipeReversedFlow ρ μ lam p₀ G R).stress ⟨0⟩ = fun y : Space =>
-      !![-(p₀ - -G * y 2), 0, -(G * y 0) / 2; 0, -(p₀ - -G * y 2), -(G * y 1) / 2;
-        -(G * y 0) / 2, -(G * y 1) / 2, -(p₀ - -G * y 2)] := by
-    funext y
-    exact pipe_newtonianStress hμ ρ lam G R (fun x => p₀ - -G * x 2) ⟨0⟩ y
-  have dp : ∀ j, ∂[j] (fun y : Space => -(G * y 2) + -p₀) (⟨![0, 0, 0]⟩ : Space) =
-      if j = 2 then -G else 0 := fun j =>
-    deriv_comp_coord (g := fun r => -(G * r) + -p₀) 2 j
-      ((((hasDerivAt_id _).const_mul G).neg.add_const (-p₀)).congr_deriv (by simp))
-  have d0 : ∀ j, ∂[j] (fun y : Space => -(G * y 0) / 2) (⟨![0, 0, 0]⟩ : Space) =
-      if j = 0 then -G / 2 else 0 := fun j =>
-    deriv_comp_coord (g := fun r => -(G * r) / 2) 0 j
-      ((((hasDerivAt_id _).const_mul G).neg.div_const 2).congr_deriv (by simp))
-  have d1 : ∀ j, ∂[j] (fun y : Space => -(G * y 1) / 2) (⟨![0, 0, 0]⟩ : Space) =
-      if j = 1 then -G / 2 else 0 := fun j =>
-    deriv_comp_coord (g := fun r => -(G * r) / 2) 1 j
-      ((((hasDerivAt_id _).const_mul G).neg.div_const 2).congr_deriv (by simp))
-  have hacc := pipe_materialAcceleration ρ G μ R ⟨0⟩ ⟨![0, 0, 0]⟩
-  rw [hσ] at hmom
   simp only [pipeReversedFlow] at hmom
-  rw [hacc] at hmom
+  rw [pipe_materialAcceleration, pipe_matrixDiv_newtonianStress hμ] at hmom
   have h2c := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v 2) hmom
-  simp [matrixDiv_apply, Fin.sum_univ_three, dp, d0, d1] at h2c
-  apply hG
-  linarith
+  simp at h2c
+  exact hG (by linarith)
 
 section PipeFlowRate
 
