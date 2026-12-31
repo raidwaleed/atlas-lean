@@ -168,40 +168,13 @@ private noncomputable def minusLambert (j : ℕ) : ℚ⟦X⟧ :=
 
 private theorem plusLambert_eq_sub {j : ℕ} (hj : j ≠ 0) :
     plusLambert j = minusLambert j - minusLambert (2 * j) := by
-  have hj' : 2 * j ≠ 0 := Nat.mul_ne_zero (by decide) hj
-  let a : ℚ⟦X⟧ := 1 - X ^ j
-  let b : ℚ⟦X⟧ := 1 + X ^ j
-  let c : ℚ⟦X⟧ := 1 - X ^ (2 * j)
-  have ha : constantCoeff a = 1 := by simp [a, hj]
-  have hb : constantCoeff b = 1 := by simp [b, hj]
-  have hc : constantCoeff c = 1 := by simp [c, hj']
-  have hab : a * b = c := by
-    dsimp [a, b, c]
-    rw [mul_comm 2 j, pow_mul]
-    ring
-  have hunit : IsUnit (a * b) :=
-    (PowerSeries.isUnit_iff_constantCoeff.mpr (ha ▸ isUnit_one)).mul
-      (PowerSeries.isUnit_iff_constantCoeff.mpr (hb ▸ isUnit_one))
-  apply hunit.mul_left_cancel
-  rw [hab]
-  have hA := PowerSeries.mul_inv_cancel a (ha ▸ one_ne_zero)
-  have hB := PowerSeries.mul_inv_cancel b (hb ▸ one_ne_zero)
-  have hC := PowerSeries.mul_inv_cancel c (hc ▸ one_ne_zero)
-  change c * ((j : ℚ⟦X⟧) * X ^ j * b⁻¹) =
-    c * ((j : ℚ⟦X⟧) * X ^ j * a⁻¹ - ((2 * j : ℕ) : ℚ⟦X⟧) * X ^ (2 * j) * c⁻¹)
-  rw [mul_sub]
-  calc
-    _ = (j : ℚ⟦X⟧) * X ^ j * a := by
-      rw [← hab]
-      linear_combination ((j : ℚ⟦X⟧) * X ^ j * a) * hB
-    _ = _ := by
-      conv_rhs =>
-        arg 1
-        rw [← hab]
-      rw [Nat.cast_mul, Nat.cast_ofNat, mul_comm 2 j, pow_mul]
-      dsimp [a, b] at hA hB ⊢
-      linear_combination (-(j : ℚ⟦X⟧) * X ^ j * (1 + X ^ j)) * hA +
-        (2 * (j : ℚ⟦X⟧) * (X ^ j) ^ 2) * hC
+  have hfactor : (1 - (X ^ j) ^ 2 : ℚ⟦X⟧) = (1 - X ^ j) * (1 + X ^ j) := by ring
+  have hminus := PowerSeries.mul_inv_cancel (1 - X ^ j : ℚ⟦X⟧) (by simp [hj])
+  have hplus := PowerSeries.mul_inv_cancel (1 + X ^ j : ℚ⟦X⟧) (by simp [hj])
+  rw [plusLambert, minusLambert, minusLambert, Nat.cast_mul, Nat.cast_ofNat,
+    mul_comm 2 j, pow_mul, hfactor, PowerSeries.mul_inv_rev]
+  linear_combination (j : ℚ⟦X⟧) * X ^ j *
+    ((1 - X ^ j)⁻¹ * hplus - (1 + X ^ j)⁻¹ * hminus)
 
 private theorem coeff_minusLambert {j : ℕ} (hj : 0 < j) (t : ℕ) :
     coeff t (minusLambert j) = if 0 < t ∧ j ∣ t then (j : ℚ) else 0 := by
@@ -210,26 +183,19 @@ private theorem coeff_minusLambert {j : ℕ} (hj : 0 < j) (t : ℕ) :
   have he : E S * (1 - X ^ j) = 1 := by
     simpa [E, S, map_mul, map_sub] using congrArg (expand j hj.ne' (R := ℚ))
       (mk_one_mul_one_sub_eq_one ℚ)
-  have hInv : (1 - X ^ j : ℚ⟦X⟧)⁻¹ = E S := by
-    have h : (1 - X ^ j : ℚ⟦X⟧) * (1 - X ^ j)⁻¹ = 1 :=
-      PowerSeries.mul_inv_cancel _ (by simp [hj.ne'])
-    calc
-      _ = (E S * (1 - X ^ j)) * (1 - X ^ j)⁻¹ := by rw [he, one_mul]
-      _ = _ := by rw [mul_assoc, h, mul_one]
+  have hInv : (1 - X ^ j : ℚ⟦X⟧)⁻¹ = E S :=
+    (PowerSeries.inv_eq_iff_mul_eq_one (by simp [hj.ne'])).mpr he
   have hSeries : X ^ j * E S = E (X * S) := by simp [E, map_mul]
   rw [minusLambert, hInv, mul_assoc, hSeries, coeff_natCast_mul]
   change (j : ℚ) * coeff t (expand j hj.ne' (X * S)) = _
   have hcoeff (n : ℕ) : coeff n (X * S) = if 0 < n then 1 else 0 := by
     cases n <;> simp [S]
-  rw [coeff_expand]
   by_cases hd : j ∣ t
-  · have h : (0 < t / j) ↔ 0 < t := by
-      obtain ⟨k, rfl⟩ := hd
-      rw [Nat.mul_div_cancel_left _ hj]
-      simp [Nat.pos_iff_ne_zero, hj.ne']
-    rw [ite_eq_left hd, hcoeff]
-    simp [hd, h]
-  · simp [hd]
+  · obtain ⟨k, rfl⟩ := hd
+    rw [coeff_expand_mul, hcoeff]
+    simp [Nat.pos_iff_ne_zero, hj.ne']
+  · rw [coeff_expand_of_not_dvd j hj.ne' _ hd]
+    simp [hd]
 
 private theorem sum_doubled {m t : ℕ} (ht : t ≤ m) :
     ∑ j ∈ Icc 1 m, coeff t (minusLambert (2 * j)) =
@@ -248,17 +214,9 @@ private theorem sum_doubled {m t : ℕ} (ht : t ≤ m) :
       · rfl
     _ = _ := by
       refine sum_nbij' (fun j => 2 * j) (fun j => j / 2) ?_ ?_ ?_ ?_ (fun _ _ => rfl)
-      · intro j hj
-        simp only [mem_filter, mem_Icc] at hj ⊢
-        exact ⟨⟨by omega, hj.2⟩, even_two_mul j⟩
-      · intro j hj
-        simp only [mem_filter, mem_Icc] at hj ⊢
-        obtain ⟨k, hk⟩ := hj.2
-        omega
-      · intro j _
-        omega
-      · intro j hj
-        obtain ⟨k, hk⟩ := (mem_filter.mp hj).2
+      all_goals
+        intro j hj
+        simp only [mem_filter, mem_Icc, Nat.even_iff] at hj ⊢
         omega
 
 private theorem coeff_sum_plusLambert (m t : ℕ) (ht : t ≤ m) :
