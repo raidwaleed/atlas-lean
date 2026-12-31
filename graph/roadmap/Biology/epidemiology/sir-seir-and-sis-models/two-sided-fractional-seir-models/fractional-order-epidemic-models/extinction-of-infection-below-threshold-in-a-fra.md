@@ -13,7 +13,7 @@ $$
 \end{aligned}
 $$
 
-with $\varpi_i=\gamma_a+\gamma_i+\delta_i$, $\varpi_p=\gamma_a+\gamma_i+\delta_p$, $\varpi_h=\gamma_r+\delta_h$, transmission rates $\beta$ (symptomatic), $l\beta$ (hospitalized) and $\beta'$ (super-spreaders), and fractions $\rho_1,\rho_2$ of exposed becoming symptomatic and super-spreaders. Here $l$ is the relative transmissibility of hospitalized patients, $\kappa$ is the rate at which exposed individuals become infectious, $\gamma_a$ is the rate at which symptomatic individuals and super-spreaders are hospitalized, $\gamma_i$ is the recovery rate without hospitalization, $\gamma_r$ is the recovery rate of hospitalized patients, and $\delta_i,\delta_p,\delta_h$ are the disease-induced death rates of symptomatic individuals, super-spreaders and hospitalized patients. Let $\Omega=\{(S,E,I,P,A,H,R,F)\in\mathbb R^8_{+}: S+\dots+F\le N\}$, where $\mathbb R^8_{+}$ is the set of vectors in $\mathbb R^8$ with nonnegative entries.
+with $\varpi_i=\gamma_a+\gamma_i+\delta_i$, $\varpi_p=\gamma_a+\gamma_i+\delta_p$, $\varpi_h=\gamma_r+\delta_h$, transmission rates $\beta$ (symptomatic), $l\beta$ (hospitalized) and $\beta'$ (super-spreaders), and fractions $\rho_1,\rho_2$ of exposed becoming symptomatic and super-spreaders. Here $l$ is the relative transmissibility of hospitalized patients, $\kappa$ is the rate at which exposed individuals become infectious, $\gamma_a$ is the rate at which symptomatic individuals and super-spreaders are hospitalized, $\gamma_i$ is the recovery rate without hospitalization, $\gamma_r$ is the recovery rate of hospitalized patients, and $\delta_i,\delta_p,\delta_h$ are the disease-induced death rates of symptomatic individuals, super-spreaders and hospitalized patients. Throughout, $N>0$, the rates $\beta,\beta',\kappa,\gamma_a,\gamma_i,\gamma_r,\delta_i,\delta_p,\delta_h$ and $l$ are nonnegative, and $\rho_1,\rho_2\ge0$ with $\rho_1+\rho_2\le1$. Let $\Omega=\{(S,E,I,P,A,H,R,F)\in\mathbb R^8_{+}: S+\dots+F\le N\}$, where $\mathbb R^8_{+}$ is the set of vectors in $\mathbb R^8$ with nonnegative entries.
 
 **Theorem (extinction of infection below threshold).** Let
 
@@ -21,7 +21,7 @@ $$
 R_0=\frac{\beta\rho_1(\gamma_al+\varpi_h)}{\varpi_i\varpi_h}+\frac{(\beta\gamma_al+\beta'\varpi_h)\rho_2}{\varpi_p\varpi_h}
 $$
 
-(the same next-generation reproduction number as for $\alpha=1$). If $R_0<1$, then for every $\alpha\in(0,1)$ and every solution in $\Omega$ the infected compartments vanish: $E(t),I(t),P(t),H(t)\to0$ as $t\to\infty$.
+(the same next-generation reproduction number as for $\alpha=1$). If the four infected classes have positive exit rates, $\kappa>0$ and $\varpi_i,\varpi_p,\varpi_h>0$, and $R_0<1$, then for every $\alpha\in(0,1)$ and every solution in $\Omega$ the infected compartments vanish: $E(t),I(t),P(t),H(t)\to0$ as $t\to\infty$.
 
 The point $(N,0,\dots,0)$ is not globally attracting: $A$, $R$ and $F$ have no outflow, so every state with $E=I=P=H=0$ is an equilibrium, the disease-free equilibria form a continuum, and a solution started with $A(0)+R(0)+F(0)>0$ cannot have $S(t)\to N$.
 
