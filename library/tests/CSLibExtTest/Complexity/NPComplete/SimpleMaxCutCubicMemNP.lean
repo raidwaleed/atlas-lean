@@ -13,8 +13,8 @@ import all CSLibExt.Complexity.NPComplete.SimpleMaxCutCubicMemNP
 /-!
 # Tests for the cubic SIMPLE MAX CUT verifier
 
-Color `K₄` by vertex number, and separate vertices `0, 1` from `2, 3`. The four crossing
-edges are deliberately supplied in reverse order.
+Separate the vertices `0, 1` of `K₄` from `2, 3`, which cuts four edges. The certificate
+deliberately lists vertex `1` twice.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.SimpleMaxCutCubicMemNP
@@ -25,23 +25,23 @@ open MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutCubic
 
 private def edges : List (ℕ × ℕ) := [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
 private def inst : MaxCutInstance := (4, edges, 4)
-private def witness : Cert :=
-  ([(1, 3), (1, 2), (0, 3), (0, 2)], edges, List.replicate 4 (0, 1),
-    [(0, 1, 2, 3), (1, 0, 2, 3), (2, 0, 1, 3), (3, 0, 1, 2)])
+private def witness : List ℕ := [1, 0, 1]
 
 private theorem accepts : check inst witness = true := by decide
 
-example : verify (bitEncode inst, bitEncode witness) = true :=
-  (verify_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)).trans accepts
+-- Three crossing edges are too few, and a certificate lists only vertices.
+example : check inst [0] = false := by decide
+example : check inst [0, 1, 4] = false := by decide
 
--- A repeated crossing edge, an isolated fifth vertex and a false neighbor each fail a check.
-example : check inst ([(1, 3), (1, 2), (0, 3), (0, 3)], witness.2) = false := by decide
+-- An isolated fifth vertex, a vertex count far beyond the number of edge ends, a vertex of degree
+-- four, a zero bound, a repeated edge and a reversed edge are rejected.
 example : check (5, edges, 4) witness = false := by decide
-example : row edges (0, 1, 2, 0) = false := by decide
-example : row ((0, 4) :: edges) (0, 1, 2, 3) = false := by decide
-example : verify (bitEncode inst, [true]) = false := by
-  have h : bitDecode (α := Cert) [true] = none := rfl
-  simp [verify, h]
+example : check (1000000000, edges, 4) witness = false := by decide
+example : neighbors ((0, 4) :: edges) 14 0 = [1, 2, 3, 4] := by decide
+example : check (5, (0, 4) :: edges, 4) witness = false := by decide
+example : check (4, edges, 0) witness = false := by decide
+example : check (4, (0, 1) :: edges, 4) witness = false := by decide
+example : check (4, (1, 0) :: edges, 4) witness = false := by decide
 
 -- The public theorem provides bounded witnesses and rejects malformed inputs.
 example : ∃ (p : Polynomial ℕ) (V : List Bool × List Bool → Bool),
