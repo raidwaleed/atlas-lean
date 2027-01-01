@@ -17,6 +17,10 @@ $$
 
 for every role $r$. Hence $(\forall r.C)^{\mathcal I}=\{d\in\Delta^{\mathcal I}\mid e\in C^{\mathcal I}\text{ for every }e\text{ with }(d,e)\in r^{\mathcal I}\}$.
 
+## Remarks
+
+An inverse is not a second, independently interpreted role name.
+
 ## Sources
 
 - P. A. Bonatti, C. Lutz and F. Wolter, [*The Complexity of Circumscription in Description Logic*](https://jair.org/index.php/jair/article/download/10620/25399), *Journal of Artificial Intelligence Research* 35 (2009), 717–773, doi:10.1613/jair.2763, §2, Figure 1 (p. 720) and the paragraph on the fragments of ALCQIO (p. 721).
