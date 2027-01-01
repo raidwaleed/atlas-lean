@@ -18,7 +18,7 @@ where the fundamental matrix and the covariance solve
 
 $$\partial_tC=J(x(t))\,C,\quad C(s,s)=I,\qquad \partial_tD=J(x(t))\,D+D\,J(x(t))^\top+E(x(t))E(x(t))^\top,\quad D(s,s)=0 .$$
 
-Thus, from a Gaussian initial fluctuation $\xi(0)$, the LNA distribution of $X(t)$ is $\mathrm{MVN}\bigl(x(t)+\Omega^{-1/2}C(0,t)\,\mathbb E\xi(0),\ \Omega^{-1}[C(0,t)\mathrm{Cov}(\xi(0))C(0,t)^\top+D(0,t)]\bigr)$, obtained by solving ordinary differential equations only. By Kurtz's theorems, $X\to x$ in probability as $\Omega\to\infty$ on compact time intervals and $\sqrt\Omega\,(X-x)$ converges to the Gaussian process $\xi$.
+Thus, from a Gaussian initial fluctuation $\xi(0)$, the LNA distribution of $X(t)$ is $\mathrm{MVN}\bigl(x(t)+\Omega^{-1/2}C(0,t)\,\mathbb E\xi(0),\ \Omega^{-1}[C(0,t)\mathrm{Cov}(\xi(0))C(0,t)^\top+D(0,t)]\bigr)$, obtained by solving ordinary differential equations only. If $X(0)\to x_0$ in probability as $\Omega\to\infty$ (assumed here; not stated in the source), then by Kurtz's theorems $X\to x$ in probability on compact time intervals; if moreover $\sqrt\Omega\,(X(0)-x_0)$ converges in distribution to $\xi(0)$ (assumed here; not stated in the source), then $\sqrt\Omega\,(X-x)$ converges to the Gaussian process $\xi$.
 
 ## Depends on
 
