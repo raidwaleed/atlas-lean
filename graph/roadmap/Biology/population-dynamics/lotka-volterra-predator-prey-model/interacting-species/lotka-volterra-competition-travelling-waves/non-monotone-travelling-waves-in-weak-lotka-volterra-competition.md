@@ -22,7 +22,7 @@ A travelling wave $(u,v)(\xi)$, $\xi=x+st$, solves $u''-su'+u(1-u-cv)=0$, $dv''-
 
 ## Expansion
 
-At $ac=1$ the coexistence state collapses to $(0,a)$, so a wave from $(0,0)$ to $(u^*,v^*)$ degenerates into a front in $v$ carrying a pulse in $u$ that rises and returns to zero. Perturbing into $c<1/a$ keeps the pulse while $u^*$ becomes small but positive, so $u$ overshoots $u^*$ and the profile cannot be monotone. Existence is by super- and sub-solutions bracketing the profile between $0$ and $(u^*,v^*)$ (Proposition 3.1) combined with this continuation argument; by Proposition 3.2 a non-monotone wave must leave the box $(0,u^*)\times(0,v^*)$, and oscillation of one component near $+\infty$ forces oscillation of the other (Proposition 3.3).
+At $ac=1$ the coexistence state collapses to $(0,a)$, so a wave from $(0,0)$ to $(u^*,v^*)$ degenerates into a front in $v$ carrying a pulse in $u$ that rises and returns to zero. Perturbing into $c<1/a$ keeps the pulse while $u^*$ becomes small but positive, so $u$ overshoots $u^*$ and the profile cannot be monotone. Existence is by super- and sub-solutions (Proposition 3.1) combined with this continuation argument; the non-monotone profiles are not confined between $0$ and $(u^*,v^*)$: by Proposition 3.2 a non-monotone wave must leave the box $(0,u^*)\times(0,v^*)$, and oscillation of one component near $+\infty$ forces oscillation of the other (Proposition 3.3).
 
 ## Sources
 
