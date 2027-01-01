@@ -39,6 +39,8 @@ Moreover, for fixed $V$ and $b$:
 
 ## Remarks
 
+A varicose mode preserves the reflection symmetry of the jet in the line $y=0$. In a sinuous mode the two edges move together. This is not part of the formal statement.
+
 The source's claims beyond the statement above. The displacement system comes from two-dimensional linear disturbances that move the interfaces at $y=b,0,-b$ while preserving each layer's constant vorticity. Their transverse velocity amplitude $v$ tends to zero at both infinities. In each open layer it is a linear combination of $e^{ky}$ and $e^{-ky}$ with complex coefficients. Across each corner $y=a$ the normal displacement and pressure are continuous: the two sides share a displacement amplitude $H_a$ and satisfy
 
 $$
