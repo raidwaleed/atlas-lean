@@ -28,6 +28,8 @@ where $\delta_z$ denotes unit mass at $z$. Thus the endpoints of a critical empt
 
 Determine the support from the vanishing moments and the open gap before recovering the individual masses. The gap does not exclude atoms at its endpoints.
 
+For the support, use a trigonometric polynomial of degree $N-1$ that vanishes at the vertices and is nonnegative outside the open gap.
+
 ## Sources
 
 The arc bound and the equality characterization are derived here.
