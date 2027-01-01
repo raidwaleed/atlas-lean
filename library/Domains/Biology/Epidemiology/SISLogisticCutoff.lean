@@ -50,6 +50,9 @@ semigroup then bounds the first two moments of `G`.
   value zero in the coordinate `G` in root mean square. Using the square-root Lyapunov
   function `√|G(X) - G(Y)|` gives an upper bound of order `r^{-1/4}` on the limiting
   upper total variation distance at `t_N + r` as `r` grows.
+  The estimate bounds the probability that the copies have not met: for each fixed `r ≥ 1` and
+  `N` large enough depending on `r`, that probability at time `t_N + r` is at most `C r^{-1/4}`,
+  for all starting states, where `C` depends only on `λ, μ, ε`.
 
 The stationary law is built explicitly from detailed balance.
 
