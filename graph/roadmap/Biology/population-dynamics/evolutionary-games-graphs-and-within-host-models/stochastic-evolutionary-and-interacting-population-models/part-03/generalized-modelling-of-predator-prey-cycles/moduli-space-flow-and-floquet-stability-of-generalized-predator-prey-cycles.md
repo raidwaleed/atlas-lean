@@ -4,7 +4,7 @@
 
 $$X' = S(X) - G(X,Y), \qquad Y' = G(X,Y) - M(Y), \qquad X, Y > 0,$$
 
-where $S$ is prey production, $G$ predation and $M$ predator mortality. Suppose it has a $T$-periodic orbit $\gamma(t) = (\gamma_1(t), \gamma_2(t))$ (a predator–prey cycle). Normalizing $x = X/\gamma_1$, $y = Y/\gamma_2$ maps the cycle to $(1,1)$, and the system becomes
+where $S$ is prey production, $G$ predation and $M$ predator mortality, and $S$, $M$ are continuously differentiable on $(0,\infty)$ and $G$ on $(0,\infty)^2$. Suppose it has a nonconstant $T$-periodic orbit $\gamma(t) = (\gamma_1(t), \gamma_2(t))$ (a predator–prey cycle) along which $S(\gamma_1)$, $G(\gamma)$ and $M(\gamma_2)$ stay positive (the regularity, the nonconstant orbit and this positivity are assumed here; not stated in the source). Normalizing $x = X/\gamma_1$, $y = Y/\gamma_2$, with $s(x) = S(\gamma_1x)/S(\gamma_1)$, $g(x,y) = G(\gamma_1x,\gamma_2y)/G(\gamma)$ and $m(y) = M(\gamma_2y)/M(\gamma_2)$, maps the cycle to $(1,1)$, and the system becomes
 
 $$x' = \beta_s[s(x) - x] - \beta_1[g(x,y) - x], \qquad y' = \beta_2[g(x,y) - y] - \beta_m[m(y) - y],$$
 
@@ -16,7 +16,7 @@ with $T$-periodic **scale functions** $\beta_s = S(\gamma_1)/\gamma_1$, $\beta_1
 
 $$\begin{aligned} \beta_s' &= \beta_s(\beta_s - \beta_1)(s_x - 1),\\ \beta_m' &= \beta_m(\beta_2 - \beta_m)(m_y - 1),\\ \beta_1' &= \beta_1\bigl((\beta_s - \beta_1)g_x - (\beta_s - \beta_1) + (\beta_2 - \beta_m)g_y\bigr),\\ \beta_2' &= \beta_2\bigl((\beta_2 - \beta_m)g_y - (\beta_2 - \beta_m) + (\beta_s - \beta_1)g_x\bigr). \end{aligned}$$
 
-2. (Obstruction.) If the elasticities are $T$-periodic with minimal period $T$ and this flow has no $T$-periodic solution, then no predator–prey model of the above form has a $T$-periodic orbit with these elasticities. In Fourier space, periodic scale functions must solve an explicit infinite system of convolution equations, for example $\frac{2\pi ik}{T}\hat\beta_s(k) = \hat\beta_s * (\hat\beta_s - \hat\beta_1) * (\hat s_x - \hat 1)$.
+2. (Obstruction.) If the elasticities are $T$-periodic with minimal period $T$ and this flow has no $T$-periodic solution, then no predator–prey model of the above form has a $T$-periodic orbit with these elasticities. In Fourier space, periodic scale functions must solve an explicit infinite system of convolution equations, for example $\frac{2\pi ik}{T}\hat\beta_s(k) = \bigl(\hat\beta_s * (\hat\beta_s - \hat\beta_1) * (\hat s_x - \hat 1)\bigr)(k)$ for every integer $k$.
 
 3. (Floquet multiplier.) For the cycle, the nontrivial Floquet multiplier is
 
@@ -24,7 +24,9 @@ $$\lambda = \exp\Bigl(\int_0^T \beta_s(s_x - 1) - \beta_1(g_x - 1) + \beta_2(g_y
 
 When predation is linear in predators and mortality is linear ($g_y = m_y = 1$), this reduces to
 
-$$\lambda = \exp\bigl(T(C_1 - C_2)\bigr), \qquad C_1 = \hat\beta_s * (\hat s_x - \hat 1), \quad C_2 = \hat\beta_1 * (\hat g_x - \hat 1).$$
+$$\lambda = \exp\bigl(T(C_1 - C_2)\bigr), \qquad C_1 = \bigl(\hat\beta_s * (\hat s_x - \hat 1)\bigr)(0), \quad C_2 = \bigl(\hat\beta_1 * (\hat g_x - \hat 1)\bigr)(0),$$
+
+the zero-frequency coefficients of the two convolutions, where $\hat f(k) = \frac1T\int_0^T f(t)e^{-2\pi ikt/T}\,dt$. They are the time averages $C_1 = \frac1T\int_0^T\beta_s(s_x - 1)\,dt$ and $C_2 = \frac1T\int_0^T\beta_1(g_x - 1)\,dt$; the other coefficients of the convolutions need not vanish and do not enter $\lambda$.
 
 So the cycle is stable ($|\lambda| < 1$) if and only if $C_2 > C_1$. Here $C_1 = \hat\beta_s(0)(\hat s_x(0) - 1) + 2\sum_{k\ge1}\bigl(\mathrm{Re}\,\hat\beta_s(k)\,\mathrm{Re}\,\hat s_x(k) + \mathrm{Im}\,\hat\beta_s(k)\,\mathrm{Im}\,\hat s_x(k)\bigr)$, and $C_2$ is analogous with $\hat\beta_1, \hat g_x$.
 
