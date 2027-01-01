@@ -63,7 +63,7 @@ simple if the only ideals `I` of `A` with `d f ∈ I` for every `f ∈ I` are th
 itself. The condition concerns all ideals, not just principal ideals.
 
 Source: [L. N. Bertoncello and D. Levcovitz, *On the isotropy group of a simple derivation*
-(definitions, pp. 1–2 of arXiv:1608.04027v1)][bertoncello2020isotropy]. -/
+(definitions, pp. 1–2 of arXiv:1608.04027v1)][bertoncello2020isotropy] (not read; unverified). -/
 def Derivation.IsSimple {R A : Type*} [CommSemiring R] [CommSemiring A] [Algebra R A]
     (d : Derivation R A A) : Prop :=
   ∀ I : Ideal A, (∀ f ∈ I, d f ∈ I) → I = ⊥ ∨ I = ⊤
@@ -81,7 +81,7 @@ pairwise distinct. In Lean, the ring is `MvPolynomial (Option σ) K`, with `X = 
 `X`.
 
 Source: [L. N. Bertoncello and D. Levcovitz, *On the isotropy group of a simple derivation*
-(definitions, pp. 1–2 of arXiv:1608.04027v1)][bertoncello2020isotropy]. -/
+(definitions, pp. 1–2 of arXiv:1608.04027v1)][bertoncello2020isotropy] (not read; unverified). -/
 noncomputable def shamsuddinDerivation [CommSemiring K] (a b : σ → K[X]) :
     Derivation K (MvPolynomial (Option σ) K) (MvPolynomial (Option σ) K) :=
   mkDerivation K fun
@@ -465,7 +465,7 @@ and at least one, be simple. Then every automorphism of the `K`-algebra of polyn
 the `Y i` that commutes with `d` is the identity.
 
 Source: [L. N. Bertoncello and D. Levcovitz, *On the isotropy group of a simple derivation*
-(Theorem 3.2, p. 4 of arXiv:1608.04027v1)][bertoncello2020isotropy]. -/
+(Theorem 3.2, p. 4 of arXiv:1608.04027v1)][bertoncello2020isotropy] (not read; unverified). -/
 theorem eq_refl_of_isSimple_shamsuddinDerivation [Finite σ] [Nonempty σ] [CharZero K]
     (hd : (shamsuddinDerivation a b).IsSimple)
     {ρ : MvPolynomial (Option σ) K ≃ₐ[K] MvPolynomial (Option σ) K}
