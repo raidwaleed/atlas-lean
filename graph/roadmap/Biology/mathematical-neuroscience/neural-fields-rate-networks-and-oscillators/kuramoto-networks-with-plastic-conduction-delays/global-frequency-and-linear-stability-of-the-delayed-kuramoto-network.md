@@ -1,26 +1,36 @@
-# Global frequency and linear stability of the delayed Kuramoto network
+# Global frequency of the delayed Kuramoto network
 
 Let $N \ge 2$ phase oscillators with common natural frequency $\omega_0 \in \mathbb{R}$, coupling gain $g > 0$, adjacency coefficients $a_{ij} \in \{0,1\}$ with no self-coupling ($a_{ii} = 0$ for every $i$) and fixed conduction delays $\tau^0_{ij} \ge 0$ evolve by
 
-$$\frac{d\theta_i}{dt}(t) = \omega_0 + \frac{g}{N}\sum_{j=1}^N a_{ij}\,\sin\bigl(\theta_j(t-\tau^0_{ij}) - \theta_i(t)\bigr), \qquad 1 \le i \le N.$$
+$$
+\frac{d\theta_i}{dt}(t) = \omega_0 + \frac{g}{N}\sum_{j=1}^N a_{ij}\,\sin\bigl(\theta_j(t-\tau^0_{ij}) - \theta_i(t)\bigr), \qquad t \ge 0, \quad 1 \le i \le N.
+$$
 
-An in-phase synchronized solution $\theta_i(t) = \Omega t$ (for every $i$) exists exactly when $\Omega$ solves the scalar fixed-point equation
+Let $\Omega, b \in \mathbb{R}$. The in-phase functions $\theta_i(t) = \Omega t + b$ (for every $i$ and every $t \in \mathbb{R}$) solve this system if and only if $\Omega$ solves the scalar fixed-point equation
 
-$$\Omega = \omega_0 + \frac{g}{N}\sum_{j=1}^N a_{ij}\sin(-\Omega\tau^0_{ij})$$
+$$
+\Omega = \omega_0 + \frac{g}{N}\sum_{j=1}^N a_{ij}\sin(-\Omega\tau^0_{ij})
+$$
 
-for every $i$ (automatic when every row of $(a_{ij})$ has the same delay profile), and then $\Omega \in [\omega_0 - g, \omega_0 + g]$. Writing $\theta_i = \Omega t + \epsilon_i$, the perturbations obey the linear delay system
+for every $i$.
 
-$$\frac{d\epsilon_i}{dt}(t) = \frac{g}{N}\sum_{j=1}^N a_{ij}\cos(\Omega\tau^0_{ij})\bigl(\epsilon_j(t-\tau^0_{ij}) - \epsilon_i(t)\bigr),$$
+The right-hand side depends on $i$ only through the delays $\tau^0_{ij}$ with $a_{ij} = 1$, counted with multiplicity. So if these are the same for every $i$, the $N$ equations are the same equation. This is not part of the formal statement.
 
-and $\lambda \in \mathbb{C}$ is a characteristic root iff $\det M_\lambda = 0$ for the $N \times N$ matrix
+## Remarks
 
-$$(M_\lambda)_{ii} = \lambda + \frac{g}{N}\sum_{j} a_{ij}\cos(\Omega\tau^0_{ij}), \qquad (M_\lambda)_{ij} = -\frac{g}{N}\,a_{ij}\cos(\Omega\tau^0_{ij})\,e^{-\lambda\tau^0_{ij}} \quad (i \ne j).$$
+See [Frequency bounds for in-phase solutions of the delayed Kuramoto network](frequency-bounds-for-in-phase-solutions-of-the-delayed-kuramoto-network.md).
 
-The synchronized state is linearly stable if every root other than the neutral root $\lambda = 0$ (common phase shift) has $\operatorname{Re}\lambda < 0$; a Lyapunov-functional sufficient condition is $\cos(\Omega\tau^0_{ij}) > 0$ for all connected pairs. The source's model, Eq. (1), sums over all $j$ and does not exclude $a_{ii} = 1$, but the diagonal of its matrix, Eq. (17), printed as $\lambda + \frac{g}{N}\sum_j a_{ij}\cos(\Omega\tau^0_{ij})$, omits the $j = i$ term $-\frac{g}{N}a_{ii}\cos(\Omega\tau^0_{ii})e^{-\lambda\tau^0_{ii}}$ of the linear delay system; the page therefore assumes no self-coupling, under which Eq. (17) holds as printed.
+See [In-phase solutions of the delayed Kuramoto network with equal delay profiles](in-phase-solutions-of-the-delayed-kuramoto-network-with-equal-delay-profiles.md).
 
-## Expansion
+See [Linearization of the delayed Kuramoto network at in-phase functions](linearization-of-the-delayed-kuramoto-network-at-in-phase-functions.md).
 
-Substituting $\theta_i = \Omega t$ into the equation gives the frequency condition. Linearizing $\sin(-\Omega\tau^0_{ij} + \epsilon_j(t-\tau^0_{ij}) - \epsilon_i(t))$ about the phase-locked solution and using the frequency condition to cancel the constant terms gives the linear delay system; the ansatz $\epsilon_i = v_i e^{\lambda t}$ turns it into $M_\lambda v = 0$. The vector $v = (1,\dots,1)$ always gives $\lambda = 0$, reflecting the rotational invariance $\theta_i \mapsto \theta_i + c$.
+See [Characteristic roots of the linearized delayed Kuramoto network](characteristic-roots-of-the-linearized-delayed-kuramoto-network.md).
+
+See [Linear stability of in-phase solutions of the delayed Kuramoto network](linear-stability-of-in-phase-solutions-of-the-delayed-kuramoto-network.md).
+
+## Proof sketch
+
+Substitute $\theta_i(t) = \Omega t + b$ into the system: the left side is $\Omega$, and $\theta_j(t-\tau^0_{ij}) - \theta_i(t) = -\Omega\tau^0_{ij}$.
 
 ## Sources
 
