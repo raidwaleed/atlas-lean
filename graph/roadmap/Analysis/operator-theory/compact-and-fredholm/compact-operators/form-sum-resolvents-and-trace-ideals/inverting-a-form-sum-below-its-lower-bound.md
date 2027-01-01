@@ -40,4 +40,4 @@ Write $u=Py$ and test with $h=Px$. The equation becomes $\langle x,(I+C)y\rangle
 
 ## Sources
 
-- Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §6.5, Theorems 6.24 and 6.25, pp. 175–176. Source check: compare the shift convention and the placement of the two inverse square roots in (6.44).
+- Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §6.5, Theorems 6.24 and 6.25, pp. 175–176 (not read; unverified). Source check: compare the shift convention and the placement of the two inverse square roots in (6.44).
