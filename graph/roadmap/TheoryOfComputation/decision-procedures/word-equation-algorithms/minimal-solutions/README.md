@@ -9,7 +9,7 @@ Length-minimal solutions of word equations, their exponent of periodicity and th
 - [Componentwise-minimal natural solution of an integer linear system](componentwise-minimal-natural-solution.md)
 - [Determinant bound for minimal natural solutions of mixed linear systems](minor-bound-for-minimal-natural-solutions.md)
 - [Exponential bound on integer matrix minors from the entry sum](exponential-bound-on-integer-matrix-minors.md)
-- [Appending identity rows preserves an absolute minor bound](minor-bound-after-appending-identity-rows.md)
+- [Absolute minor bound after appending identity rows](minor-bound-after-appending-identity-rows.md)
 - [Exponential coordinate bound for minimal positive Diophantine solutions](exponential-coordinate-bound-for-minimal-positive-solutions.md)
 - [Exponential bound on the exponent of periodicity](exponential-bound-on-exponent-of-periodicity.md)
 - [Improved block compression](improved-block-compression.md)

@@ -22,7 +22,7 @@ where $e=\exp(1)$.
 
 - [Determinant bound for minimal natural solutions of mixed linear systems](minor-bound-for-minimal-natural-solutions.md)
 - [Exponential bound on integer matrix minors from the entry sum](exponential-bound-on-integer-matrix-minors.md)
-- [Appending identity rows preserves an absolute minor bound](minor-bound-after-appending-identity-rows.md)
+- [Absolute minor bound after appending identity rows](minor-bound-after-appending-identity-rows.md)
 
 ## Sources
 
