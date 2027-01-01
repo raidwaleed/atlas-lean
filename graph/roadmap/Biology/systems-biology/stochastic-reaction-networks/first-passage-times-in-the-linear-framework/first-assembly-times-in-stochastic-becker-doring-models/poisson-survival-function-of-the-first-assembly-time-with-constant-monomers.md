@@ -20,7 +20,13 @@ $$\mathbb P\bigl(T^{N,M}>t\bigr)=\mathbb P\bigl(C_N(t)=0\bigr)=e^{-c_N(t)} .$$
 
 With $\tilde Q_m=\prod_{j=2}^m p_{j-1}/q_j$ and $D=\mathrm{diag}\bigl(\sqrt{\tilde Q_mM^m}\bigr)_{m=2}^{N-1}$, the matrix $D^{-1}\mathbf AD$ is symmetric, since $(d_{i+1}/d_i)^2=p_{i+1}M/q_{i+2}=a_{i+1,i}/a_{i,i+1}$. Hence $c_N(t)$ is explicit in terms of the real eigenvalues of a symmetric tridiagonal matrix, and the FAT moments follow by integrating $e^{-c_N(t)}$. (The printed matrix in the source repeats an index shift in the superdiagonal; the entries above follow from its flux equations.)
 
-**Size dependence.** For the full mass-conserving SBD model with large $M$, a rescaling analysis shows that the mean FAT can depend only weakly on the total number of particles $M$, while its higher moments (variance, distribution shape) change markedly with $M$.
+**Size dependence.** For the full mass-conserving SBD model with large $M$, a rescaling analysis shows that the mean FAT can depend only weakly on the total number of particles $M$. The higher statistics of the FAT carry information on the nucleus size $N$ instead: in the constant-monomer model, for small $t$, $c_N(t)\approx (M-1)M^{N-1}\prod_{k=1}^{N-1}p_k\,t^{N-1}/(N-1)!$, so for large $M$ the FAT is approximately Weibull with shape parameter $N-1$, and its coefficient of variation tends to
+
+$$
+\sqrt{2(N-1)\,\frac{\Gamma(2/(N-1))}{\Gamma(1/(N-1))^2}-1},
+$$
+
+which does not vanish as $M\to\infty$ and depends only on $N$, not on the aggregation rates.
 
 ## Expansion
 
@@ -28,4 +34,4 @@ Linear birth–death–immigration networks started empty have Poisson marginals
 
 ## Sources
 
-- Romain Yvinec, Samuel Bernard, Erwan Hingant and Laurent Pujo-Menjouet, "First passage times in homogeneous nucleation: dependence on the total number of particles", arXiv:1510.04730 (2015), section "Results and Analysis", subsection "Constant Monomer formulation" (FAT survival function) and the large-volume asymptotic subsections, <https://doi.org/10.48550/arXiv.1510.04730>.
+- Romain Yvinec, Samuel Bernard, Erwan Hingant and Laurent Pujo-Menjouet, "First passage times in homogeneous nucleation: dependence on the total number of particles", arXiv:1510.04730 (2015), section "Results and Analysis", subsection "Constant Monomer formulation" (FAT survival function (12), the linear system (13), the Weibull approximation and Eqs. (14)–(15)) and the large-volume asymptotic subsections, <https://doi.org/10.48550/arXiv.1510.04730>.
