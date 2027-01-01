@@ -15,6 +15,10 @@ Let $X$ be a topological space and $A \subseteq X$ a subspace. Then there exist 
 - [CW approximation: for every space X there are a CW complex Z and a weak homotopy equivalence Z → X](cw-approximation-theorem.md)
 - [Relative CW approximation](../mapping-cylinders/relative-cw-approximation.md)
 
+## Proof sketch
+
+By the CW approximation theorem for spaces, choose a CW complex $C$ and a weak homotopy equivalence $g\colon C \to A$. Apply relative CW approximation to the composite of $g$ with the inclusion $A \hookrightarrow X$. This gives a CW complex $Z$ containing $C$ as a subcomplex, built by attaching cells, and a weak homotopy equivalence $f\colon Z \to X$ extending that composite. Then $f(C) \subseteq A$, so $f$ is a map of pairs $(Z, C) \to (X, A)$, and its restriction to $C$, as a map to $A$, is $g$, which is a weak homotopy equivalence.
+
 ## Sources
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002.
