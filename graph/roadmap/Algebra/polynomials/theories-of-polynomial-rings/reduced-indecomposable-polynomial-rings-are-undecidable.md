@@ -30,7 +30,7 @@ For clause 1, [logical powers](logical-powers-of-the-indeterminate-over-a-reduce
 
 The full sentence translation is a separate step. Specify a definable nonempty set $V$ of regular nonunits $p$ for which the logical powers defined by $\beta(t,p)$ represent the standard natural numbers with addition and multiplication. For each sentence $\varphi$ of [arithmetic](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/undecidability-of-the-ring-of-integers/theory-of-the-natural-numbers-is-undecidable.md), use $p^k$ to represent $k$ in a formula $\varphi_\beta(p)$. Show that the translation to $\forall p\,(p\in V\to\varphi_\beta(p))$ is effective and preserves truth uniformly in $R$. The equation reduction alone does not give this for arbitrary quantifiers.
 
-For clause 2, see the [uniform formula for positive multiples and the prime subring](one-formula-for-the-positive-integer-multiples-and-prime-subring.md), including the two cases for the coefficient ring.
+For clause 2, see the [uniform formula for positive multiples and the prime subring](one-formula-for-the-positive-integer-multiples-and-prime-subring.md), including the two cases for the coefficient ring. In characteristic zero clause 2 interprets the ring $\mathbb{Z}$ with its operations inside $S$, which gives undecidability a second way.
 
 ## Sources
 
