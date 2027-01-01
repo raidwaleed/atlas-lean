@@ -11,8 +11,8 @@ public import MathlibExt.AlgebraicGeometry.ArithmeticModelCurveDegrees
 import Mathlib.Algebra.Algebra.Hom.Rat
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.RingTheory.Norm.Transitivity
-import MathlibExt.AlgebraicGeometry.LineBundlePullback
 import MathlibExt.AlgebraicGeometry.Morphisms.Finite.Basic
+import MathlibExt.AlgebraicGeometry.PointSectionCoordinates
 import MathlibExt.NumberTheory.NumberField.OrderIdeals
 
 /-!
@@ -30,79 +30,11 @@ at every complex point.
 noncomputable section
 
 open CategoryTheory Opposite AlgebraicGeometry MathlibExt.AlgebraicGeometry
-open ArithmeticModelCurveDegrees ArithmeticModelHermitianMetrics CoherentCurveLinearSeries
-open ComplexAnalytification GenericSectionMaps LineBundleTaskContracts ValuedLineFibres
-open Scheme.Modules (pullbackPushforwardAdjunction)
+open ArithmeticModelCurveDegrees ArithmeticModelHermitianMetrics
+open ComplexAnalytification GenericSectionMaps ValuedLineFibres
 open scoped nonZeroDivisors
 
 namespace WantedExt.AlgebraicGeometry.HermitianModels
-
-section Sections
-
-variable {X Y : Scheme.{0}} (f : Y ⟶ X)
-
--- The pullback of a global section is its image under the unit of the pullback adjunction.
-private theorem pullbackSection_topSectionHom {N : X.Modules} {K : Y.Modules}
-    (c : (Scheme.Modules.pullback f).obj N ⟶ K) (s : Γ(N, ⊤)) :
-    ((pullbackSection f (topSectionHom X N s) ≫ c).val.app (op ⊤)).hom (1 : Γ(Y, ⊤)) =
-      c.app ⊤ (((pullbackPushforwardAdjunction f).unit.app N).app ⊤ s) := by
-  have : (SheafOfModules.pushforward.{0} f.toRingCatSheafHom).IsRightAdjoint :=
-    inferInstanceAs (Scheme.Modules.pushforward f).IsRightAdjoint
-  let adj := pullbackPushforwardAdjunction f
-  let u := pullbackStructureModuleIso f
-  let v : structureModule X ⟶ (Scheme.Modules.pushforward f).obj (structureModule Y) :=
-    SheafOfModules.unitToPushforwardObjUnit f.toRingCatSheafHom
-  let φ := topSectionHom X N s
-  have hv : adj.homEquiv _ _ u.hom = v :=
-    SheafOfModules.pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitToUnit _
-  have h : v ≫ (Scheme.Modules.pushforward f).map (pullbackSection f φ) = φ ≫ adj.unit.app N := by
-    rw [← hv, ← adj.homEquiv_naturality_right, show u.hom ≫ pullbackSection f φ =
-      (Scheme.Modules.pullback f).map φ from u.hom_inv_id_assoc _, adj.homEquiv_unit]
-    exact (adj.unit.naturality φ).symm
-  have h₁ : (pullbackSection f φ).app ⊤ (1 : Γ(Y, ⊤)) =
-      (pullbackSection f φ).app ⊤ (f.app ⊤ (1 : Γ(X, ⊤))) :=
-    congrArg ((pullbackSection f φ).app ⊤) (map_one (f.app ⊤).hom).symm
-  have h₂ : φ.app ⊤ (1 : Γ(X, ⊤)) = s := homSection_sectionHom (Over.mk X.toSpecΓ) N s
-  exact congrArg (c.app ⊤) (h₁.trans ((congrArg (fun k ↦ k.app ⊤ (1 : Γ(X, ⊤))) h).trans
-    (congrArg ((adj.unit.app N).app ⊤) h₂)))
-
--- Sections over `U` as global sections of the pullback to `U`. The base `(Over.mk _ :)` elaborates
--- as in `localPullbackSection`, so that the two agree syntactically.
-private abbrev toOpen (M : X.Modules) (U : X.Opens) :=
-  (openSectionsIso (Over.mk X.toSpecΓ :) M U).inv
-
-private theorem toOpen_smul (M : X.Modules) (U : X.Opens) (r : Γ(X, U)) (s : Γ(M, U)) :
-    toOpen M U (r • s) = U.topIso.inv r • toOpen M U s := by
-  let e := (Scheme.Modules.restrictFunctorIsoPullback U.ι).hom.app M
-  have h (s : Γ(M, U)) : toOpen M U s =
-      e.app ⊤ ((M.restrictAppIso U.ι ⊤).inv (M.presheaf.map (homOfLE (U.ι_image_le ⊤)).op s)) := rfl
-  rw [h, h, Scheme.Modules.map_smul, Scheme.Modules.smul_restrictAppIso_inv_apply,
-    Scheme.Modules.Hom.app_smul, Scheme.Opens.ι_appIso]
-  rfl
-
-private theorem exists_toOpen_localPullbackSection (M : X.Modules) (U : X.Opens) (W : Y.Opens)
-    (h : W ≤ f ⁻¹ᵁ U) :
-    ∃ c : (Scheme.Modules.pullback (f.resLE U W h)).obj ((Scheme.Modules.pullback U.ι).obj M) ⟶
-        (Scheme.Modules.pullback W.ι).obj ((Scheme.Modules.pullback f).obj M),
-      ∀ s : Γ(M, U), toOpen _ W (localPullbackSection f M U W h s) = c.app ⊤
-        (((pullbackPushforwardAdjunction (f.resLE U W h)).unit.app _).app ⊤ (toOpen M U s)) := by
-  unfold toOpen
-  exact ⟨_, fun _ ↦ (Iso.hom_inv_id_apply _ _).trans (pullbackSection_topSectionHom _ _ _)⟩
-
--- The pullback of local sections is semilinear.
-private theorem localPullbackSection_smul (M : X.Modules) (U : X.Opens) (W : Y.Opens)
-    (h : W ≤ f ⁻¹ᵁ U) (r : Γ(X, U)) (s : Γ(M, U)) :
-    localPullbackSection f M U W h (r • s) =
-      f.appLE U W h r • localPullbackSection f M U W h s := by
-  obtain ⟨c, hc⟩ := exists_toOpen_localPullbackSection f M U W h
-  have ha : (f.resLE U W h).appTop (U.topIso.inv r) = W.topIso.inv (f.appLE U W h r) := by
-    rw [Scheme.Hom.appTop, Scheme.Hom.resLE_app_top, ConcreteCategory.comp_apply,
-      ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
-  apply (ConcreteCategory.bijective_of_isIso (toOpen _ W)).1
-  rw [hc, toOpen_smul, toOpen_smul, hc, ← ha, Scheme.Modules.Hom.app_smul]
-  exact c.app_smul ((f.resLE U W h).appTop (U.topIso.inv r)) _
-
-end Sections
 
 section Points
 
@@ -141,8 +73,13 @@ private theorem normAt_smul (H : HermitianLine M) (p : ComplexPoints (complexSch
     (p.hom.appLE_comp_appLE _ _ _ _ _ _).trans (Scheme.Hom.appLE_eq_app _)
   have hv : ComplexPoints.eval ((complexProjection X).appLE ⊤ _ le_rfl a) p p.mem_top = value p a :=
     congrArg (fun k ↦ (Scheme.ΓSpecIso (.of ℂ)).hom (k a)) hp
-  unfold normAt complexSection
-  rw [localPullbackSection_smul]
+  have hs : complexSection ⊤ (a • s) =
+      (complexProjection X).appLE ⊤ _ le_rfl a • complexSection ⊤ s := by
+    simpa only [homOfLE_refl, op_id, CategoryTheory.Functor.map_id, ConcreteCategory.id_apply]
+      using! (localPullbackSection_smul_of_restrict (complexProjection X) (M := M)
+        le_rfl le_rfl s (a • s) a (by simp) le_rfl le_rfl le_rfl le_rfl le_rfl).symm
+  unfold normAt
+  rw [hs]
   refine (congrArg (H.metric.fibreNorm (H.dictionary.point p)).norm
     (evaluateSection_smul ℂ (complexScheme X) (complexLine M) _ _ _ _)).trans ?_
   rw [FibreNorm.homogeneous]
