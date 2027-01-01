@@ -24,6 +24,8 @@ $$
 
 The source gets the two summands of $q$ separately, for nullisomy (Equation 5) and monosomy (Equation 8), and the last formula from them (Equation 11); its Figure 3B–C evaluates it for $M=23$, $k=4$ and $p=3,4$.
 
+Counted separately, the two kinds of types have binomial laws too. Write $q_0=P(X=0)$ and $q_1=P(X=1)$ for the first and the second summand of $q$. The number of types for which the fixed daughter is nullisomic is binomial with parameters $M$ and $q_0$, and the number for which it is monosomic is binomial with parameters $M$ and $q_1$ (Materials and Methods, after Equations 6 and 9).
+
 For a bipolar division ($p = 2$) each daughter receives exactly one chromatid of every pair, so nullisomy is impossible for every $k \ge 1$ and monosomy for every $k \ge 2$ (for $k = 1$ it is certain). For a tetraploid cell ($k = 4$, $M = 23$) the per-chromosome nullisomy probability is $1/81$ for $p = 3$ and $1/16$ for $p = 4$, so a given daughter of a tripolar division lacks some chromosome with probability $1 - (80/81)^{23} \approx 0.25$, and a given daughter of a tetrapolar division with probability $1 - (15/16)^{23} \approx 0.77$ (these are per daughter, not per division), which explains the rapid loss of highly aneuploid progeny of multipolar divisions.
 
 ## Proof sketch
