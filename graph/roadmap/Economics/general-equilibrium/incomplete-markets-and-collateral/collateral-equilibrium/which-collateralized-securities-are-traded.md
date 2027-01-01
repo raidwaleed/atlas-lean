@@ -10,10 +10,12 @@ Consider the two-state housing economy of [default and crashes in a housing econ
 ## Depends on
 
 - [Default and crashes in a housing economy](default-and-crashes-in-a-housing-economy.md)
-- [Fundamental, collateral and liquidity values](fundamental-collateral-and-liquidity-values.md)
+- [Liquidity value of a collateralized security](liquidity-value-of-a-collateralized-security.md)
 
 ## Proof depends on
 
+- [Financially interior plan](financially-interior-plan.md)
+- [Fundamental value of a collateralized security](fundamental-collateral-and-liquidity-values.md)
 - [Fundamental values theorem for collateral equilibrium](fundamental-values-theorem-for-collateral-equilibrium.md)
 
 ## Proof sketch

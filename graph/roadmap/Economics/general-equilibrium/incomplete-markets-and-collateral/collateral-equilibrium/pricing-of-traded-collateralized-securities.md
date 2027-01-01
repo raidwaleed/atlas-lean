@@ -1,22 +1,26 @@
 # Pricing of traded collateralized securities
 
-Consider a collateral equilibrium of an [economy with collateralized securities](economy-with-collateralized-securities.md) in which every consumer's plan is financially interior, with the [fundamental, collateral and liquidity values](fundamental-collateral-and-liquidity-values.md) defined there. Let $(A^j, c^j)$ be a security that is traded in the equilibrium.
+Consider a collateral equilibrium of an [economy with collateralized securities](economy-with-collateralized-securities.md) in which every consumer's plan is [financially interior](financially-interior-plan.md). The marginal utilities and the fundamental values are those of [securities](fundamental-collateral-and-liquidity-values.md) and of [bundles](fundamental-value-of-a-date-0-bundle.md). Let $(A^j, c^j)$ be a security that is traded in the equilibrium.
 
-**Theorem.**
+**Theorem.** In parts 1 and 2, $i$ is a consumer whose marginal utility of income $\mu^i_0$ at date $0$ is not zero.
 
 1. The price of $(A^j, c^j)$ equals its fundamental value to every consumer who buys it: $q_j = FV^i_{(A^j, c^j)}$ whenever $\varphi^i_j > 0$.
-2. For every consumer $i$ who sells it ($\psi^i_j > 0$), the down payment of the leveraged purchase of $c^j$ equals the fundamental value of its residual:
+2. For every consumer $i$ who sells it ($\psi^i_j > 0$), the [down payment](price-of-a-leveraged-purchase.md) of the [leveraged purchase](fundamental-value-of-a-leveraged-purchase.md) of $c^j$ equals the fundamental value of its residual:
 
     $$p_0 \cdot c^j - q_j = FV^i_{0c^j} - FV^i_{(A^j, c^j)}.$$
 
-3. For such a seller, with a positive down payment, the net marginal utility per dollar of down payment equals the marginal utility of income at date 0:
+3. For every seller $i$ with a positive down payment, also if $\mu^i_0 = 0$, the net marginal utility per dollar of down payment equals the marginal utility of income at date 0:
 
     $$\mu^i_0 = \frac{MU^i_{0c^j} - MU^i_{(A^j, c^j)}}{p_0 \cdot c^j - q_j}.$$
 
 ## Depends on
 
 - [Economy with collateralized securities](economy-with-collateralized-securities.md)
-- [Fundamental, collateral and liquidity values](fundamental-collateral-and-liquidity-values.md)
+- [Financially interior plan](financially-interior-plan.md)
+- [Fundamental value of a collateralized security](fundamental-collateral-and-liquidity-values.md)
+- [Fundamental value of a date-0 bundle](fundamental-value-of-a-date-0-bundle.md)
+- [Price of a leveraged purchase](price-of-a-leveraged-purchase.md)
+- [Fundamental value of a leveraged purchase](fundamental-value-of-a-leveraged-purchase.md)
 
 ## Proof depends on
 

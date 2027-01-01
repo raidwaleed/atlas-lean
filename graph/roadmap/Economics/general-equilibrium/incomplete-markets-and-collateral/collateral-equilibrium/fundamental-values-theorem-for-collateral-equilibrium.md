@@ -1,10 +1,10 @@
 # Fundamental values theorem for collateral equilibrium
 
-Consider a collateral equilibrium of an [economy with collateralized securities](economy-with-collateralized-securities.md) in which every consumer's plan is financially interior, with the [fundamental, collateral and liquidity values](fundamental-collateral-and-liquidity-values.md) defined there.
+Consider a collateral equilibrium of an [economy with collateralized securities](economy-with-collateralized-securities.md) in which every consumer's plan is [financially interior](financially-interior-plan.md). The fundamental values are those of [securities](fundamental-collateral-and-liquidity-values.md) and of [bundles](fundamental-value-of-a-date-0-bundle.md), and the [collateral values](collateral-value-of-a-date-0-bundle.md) and [liquidity values](liquidity-value-of-a-collateralized-security.md) are defined from them.
 
-**Theorem.**
+**Theorem.** In parts 1 and 2, $i$ is a consumer whose marginal utility of income $\mu^i_0$ at date $0$ is not zero. In part 3 this holds for every consumer.
 
-1. To every consumer, fundamental values never exceed prices: $FV^i_{0k} \le p_{0k}$ and $FV^i_{(A^j, c^j)} \le q_j$ for all $i$, $k$, $j$.
+1. To such a consumer, fundamental values never exceed prices: $FV^i_{0k} \le p_{0k}$ and $FV^i_{(A^j, c^j)} \le q_j$ for all $k$, $j$.
 2. If consumer $i$ sells security $j$, then the liquidity value of $j$ to $i$ is nonnegative, and equals the collateral value to $i$ of the whole collateral bundle:
 
     $$q_j - FV^i_{(A^j, c^j)} = p_0 \cdot c^j - FV^i_{0c^j} \ge 0.$$
@@ -18,7 +18,11 @@ Consider a collateral equilibrium of an [economy with collateralized securities]
 ## Depends on
 
 - [Economy with collateralized securities](economy-with-collateralized-securities.md)
-- [Fundamental, collateral and liquidity values](fundamental-collateral-and-liquidity-values.md)
+- [Financially interior plan](financially-interior-plan.md)
+- [Fundamental value of a collateralized security](fundamental-collateral-and-liquidity-values.md)
+- [Fundamental value of a date-0 bundle](fundamental-value-of-a-date-0-bundle.md)
+- [Collateral value of a date-0 bundle](collateral-value-of-a-date-0-bundle.md)
+- [Liquidity value of a collateralized security](liquidity-value-of-a-collateralized-security.md)
 - [Walrasian and GEI equilibrium with durable goods](walrasian-and-gei-equilibrium-with-durable-goods.md)
 
 ## Proof depends on
@@ -31,7 +35,7 @@ A proof must write out:
 
 - the marginal argument for part 1: consuming less of a non-collateral good and buying more of any good or security;
 - part 2, from part 2 of [pricing of traded collateralized securities](pricing-of-traded-collateralized-securities.md) and part 1;
-- for part 3, that the collateral-equilibrium conditions imply the GEI budget and market conditions, and that with quasi-concave utilities the GEI optimality conditions are equivalent to the fundamental pricing equations.;
+- for part 3, that the collateral-equilibrium conditions imply the GEI budget and market conditions, and that with quasi-concave utilities the GEI optimality conditions are equivalent to the fundamental pricing equations;
 - the case analysis showing that any failure is of type (ii), including securities that are not traded;
 - why types (i) and (ii) are mutually exclusive.
 
