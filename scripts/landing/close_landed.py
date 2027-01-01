@@ -32,7 +32,7 @@ REPO = "repos/facebookresearch/atlas-lean"
 # A note has at most 600 characters, and no mention, link or number of a pull request. After `-` there must be one.
 ROW = re.compile(r"([1-9][0-9]*)\t([0-9a-f]{40})\t([0-9a-f]{40}|-(?=\t\S))\t"
                  r"((?!.*(?:@|://|www\.|\]\(|#\d|GH-\d))[^\t]{,600})")
-MOST = 7995  # The list has this many rows. A longer one also needs a higher number here, so that its reviewer sees it.
+MOST = 10523  # The list has this many rows. A longer one also needs a higher number here, so that its reviewer sees it.
 CLOSES = 50
 FIRST = 5
 PAUSE = 60 * 60  # seconds
