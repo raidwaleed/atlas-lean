@@ -16,15 +16,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- Finite chains from an arbitrary open cover joining any two points of a connected space: [Finite chains in open covers of a connected space](finite-chains-in-open-covers.md)
+- Path-connected Hausdorff spaces are arc-connected: [Arcs in path-connected Hausdorff spaces](arcs-in-path-connected-hausdorff-spaces.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. Products of connected spaces are connected
 2. Quasi-components and their equality with components in compact Hausdorff spaces
 3. Local connectedness characterised by openness of the components of open sets
 4. Quotients of locally connected spaces are locally connected
 5. Connectedness im kleinen, and local connectedness when it holds at every point
-6. Finite chains from an arbitrary open cover joining any two points of a connected space
-7. Path-connected Hausdorff spaces are arc-connected
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
