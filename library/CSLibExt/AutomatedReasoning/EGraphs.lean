@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Finset.Empty
 public import Mathlib.ModelTheory.Syntax
 
@@ -35,10 +34,12 @@ such that `find a = find b` iff the ids are equivalent; following the source, wh
 canonicalizes ids, `find a` is moreover required to be equivalent to `a` (`find` returns a
 representative of the class of `a`). Together these give `find (find a) = find a`, so `find a`
 is canonical, and `M[find a] = M[a]`. Canonical ids and e-nodes are `EGraph.IsCanonicalId` and
-`EGraph.IsCanonicalENode`. Representation of terms is the deferred `EGraph.representation`,
-whose type `EGraph.Representation` records the three recursive clauses of Definition 2.3; for
-each term, first determine `enode` from `eclass` on strict subterms, then `eclass` from `enode`
-and `graph` from `eclass` on that same term.
+`EGraph.IsCanonicalENode`. Representation of terms is `EGraph.representation`, whose type
+`EGraph.Representation` records the three recursive clauses of Definition 2.3; for each term,
+they determine `enode` from `eclass` on strict subterms, then `eclass` from `enode` and `graph`
+from `eclass` on that same term. `EGraph.representation` defines the relations for e-classes and
+e-nodes by mutual induction, with one rule for each of their clauses. Its body is not exposed,
+since the clauses determine the relations.
 
 The ids of an e-graph are all the elements of `I`; the source's e-graphs are finite, but the
 definition does not use finiteness, which is not assumed here.
@@ -147,6 +148,22 @@ structure Representation (g : EGraph L I) where
     ∃ ts : Fin n.arity → L.Term Empty,
       t = Term.func n.symbol ts ∧ ∀ i, eclass (g.M (n.children i)) (ts i)
 
+mutual
+
+/-- In the e-graph `g`, the e-class `c` represents the term `t` if one of its e-nodes does. -/
+private inductive EClassRepresents (g : EGraph L I) : EClass L I → L.Term Empty → Prop
+  | of_mem {c : EClass L I} {n : ENode L I} {t : L.Term Empty} (hn : n ∈ c.1)
+      (h : ENodeRepresents g n t) : EClassRepresents g c t
+
+/-- In the e-graph `g` with e-class map `M`, an e-node `f(a₁, …, aₘ)` represents the term
+`f(t₁, …, tₘ)` if each e-class `M[aᵢ]` represents `tᵢ`. -/
+private inductive ENodeRepresents (g : EGraph L I) : ENode L I → L.Term Empty → Prop
+  | func (n : ENode L I) (ts : Fin n.arity → L.Term Empty)
+      (h : ∀ i, EClassRepresents g (g.M (n.children i)) (ts i)) :
+      ENodeRepresents g n (Term.func n.symbol ts)
+
+end
+
 /-- **Representation of terms in an e-graph.** Fix function symbols with arities (those of
 `L`) and opaque e-class ids in `I`. An e-node is `f` or `f(a₁, …, aₘ)` with ids as children, an
 e-class is a nonempty finite set of e-nodes, and an e-graph `(U, M, H)` consists of a
@@ -161,7 +178,13 @@ e-class `M[aᵢ]` represents `tᵢ`. This is the representation relation of Will
 Flatt, Tatlock and Panchekha, *egg: Fast and extensible equality saturation*, POPL 2021,
 Definition 2.3, for the e-graphs of their Definition 2.1 with the canonicalization of their
 Definition 2.2. -/
-def_wanted representation (g : EGraph L I) : Representation g
+@[no_expose] def representation (g : EGraph L I) : Representation g where
+  graph t := ∃ a, EClassRepresents g (g.M a) t
+  eclass := EClassRepresents g
+  enode := ENodeRepresents g
+  graph_iff _ := Iff.rfl
+  eclass_iff _ _ := ⟨fun ⟨hn, h⟩ => ⟨_, hn, h⟩, fun ⟨_, hn, h⟩ => .of_mem hn h⟩
+  enode_iff _ _ := ⟨fun ⟨_, ts, h⟩ => ⟨ts, rfl, h⟩, fun ⟨ts, ht, h⟩ => ht ▸ .func _ ts h⟩
 
 end EGraph
 
