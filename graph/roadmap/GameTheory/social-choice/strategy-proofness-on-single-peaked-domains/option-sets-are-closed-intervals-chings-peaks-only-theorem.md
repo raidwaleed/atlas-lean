@@ -12,7 +12,7 @@ Strategy-proofness means the agent gets its favourite point of its option set; s
 
 ## Proof depends on
 
-- [On single-peaked domains, strategy-proofness equates ontoness, unanimity and Pareto optimality](on-single-peaked-domains-strategy-proofness-equates-ontoness-unanimity-and-paret.md)
+- [Ontoness, unanimity and Pareto optimality on single-peaked domains](on-single-peaked-domains-strategy-proofness-equates-ontoness-unanimity-and-paret.md)
 
 ## Sources
 
