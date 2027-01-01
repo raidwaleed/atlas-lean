@@ -31,6 +31,12 @@ Agusto and ELmojtaba (§§2–3) and Din et al. (§5.1) apply local sensitivitie
 
 Agusto and ELmojtaba (Section 2) study a co-infection model of malaria and visceral leishmaniasis, their system (1), with $R_0 = \max\{R_m, R_l\}$, where $R_m$ and $R_l$ are the reproduction numbers of malaria and of leishmaniasis. By their Theorem 2.2, the system has a backward bifurcation at $R_0 = 1$ if the bifurcation quantity $a$ is positive; so, when $a > 0$, $R_0 < 1$ alone does not guarantee eradication of the diseases.
 
+The reproduction number of malaria is
+
+$$R_m = \sqrt{\frac{a_m^2\, b_m\, c_m\, m}{\mu_{v_m}(\gamma_1 + \delta_1 + \mu_h)}},$$
+
+where $m$ is the vector-to-host ratio, $\gamma_1 + \delta_1 + \mu_h$ is the host exit rate, and the other parameters are explained below (Section 2) (not read; unverified).
+
 In Section 3, following their references [13] and [14], they use the normalized forward sensitivity index, also called elasticity: nearly all other techniques of sensitivity analysis rest on it (their [15]), and it is cheap to compute (their [14]). After Table 4 they report:
 
 - The biting rates $a_m$ and $a_l$ have the highest index, $1$. To first order, a rise or fall of $k\%$ in one of them is followed by a rise or fall of $k\%$ in the reproduction number of its disease. They conclude that vector control is the most effective strategy at the disease-free equilibrium.
@@ -40,6 +46,8 @@ In Section 3, following their references [13] and [14], they use the normalized 
 These indices are local, and those of the two diseases do not hold for $R_0$ at the same time: by item 6, $R_0$ has the indices of the disease whose reproduction number is strictly larger.
 
 Din et al. (Section 5.1, Eq. (20)) use the common formula $Z_\Pi = \frac{\Pi}{R_0}\,\frac{\partial R_0}{\partial \Pi}$ for the index of a parameter $\Pi$. At the parameter values given there, they obtain $Z_\gamma = 1$ and $Z_\eta = -0.7509$.
+
+The model (1) of Din et al. and its $R_0$ stand on the page [Li–Muldowney second-compound criterion](../../sir-seir-and-sis-models/stability-methods-for-epidemic-models/geometric-approach-to-global-stability/li-muldowney-second-compound-criterion.md).
 
 ## Sources
 
