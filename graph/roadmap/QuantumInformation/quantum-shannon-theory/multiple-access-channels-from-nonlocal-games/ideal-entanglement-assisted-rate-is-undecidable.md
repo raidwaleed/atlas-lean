@@ -28,9 +28,13 @@ Every question pair is asked: Alice receives an equation $i$ and answers a full 
 
 A good expansion adds pages for two steps that the source uses in the proof of Proposition 8: that if $mn\ge2$ and $G_{\mathrm{LS}}$ has no perfect strategy of local dimension $d$, then $(\log m,\log n)$ lies outside the $d$-entanglement-assisted region $\mathcal{C}^{(1)}_{\mathrm{EA},d}(N_{G_{\mathrm{LS}}})$; and that, for systems with no equation $0=1$, this game and the Cleve–Mittal [linear constraint system game](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-nonlocal-games/linear-constraint-system-games.md) of the same system, in which Alice answers only the variables of her equation and every pair $(i,j)$ with $j\in V_i$ is asked, have perfect finite-dimensional strategies for the same systems.
 
+If a perfect finite-dimensional strategy exists, the senders draw the questions uniformly at random, answer with the perfect strategy, and always produce a winning input, so the channel reveals both questions and the pair $(\log m, \log n)$ is achieved. If none exists and $mn \ge 2$, the winning probability of every strategy of local dimension $d$ is below 1, and Proposition 3 keeps the sum rate of $\mathcal{C}^{(1)}_{\mathrm{EA},d}$ bounded away from $\log m + \log n$ for every finite $d$, so the pair lies outside the union. Hence, for $mn \ge 2$, the pair belongs to the region exactly when the game has a perfect finite-dimensional strategy. For $m = n = 1$ the channel has a single output and the pair $(0, 0)$ always lies in the region, whether or not a perfect strategy exists (the system $0 \cdot x = 1$ has none); these finitely many instances are decidable and do not affect the theorem.
+
 ## Remarks
 
 The source's claims beyond the statement above. For the particular linear system game of Slofstra and Vidick, coding strategies with maximally entangled states of growing local dimension reach rate pairs converging to $(\log m, \log n)$; the pair lies in the closure of $\mathcal{C}^{(1)}_{\mathrm{EA}}(N_{G_{\mathrm{SV}}})$ (Proposition 6 and Corollary 7).
+
+The region $\mathcal{C}^{(1)}_{\mathrm{EA}}$ is the union over all finite local dimensions $d$, not its closure. For the particular game of Slofstra and Vidick, the source shows that the $d$-assisted regions come arbitrarily close to $(\log m, \log n)$ as $d \to \infty$ but never contain it for finite $d$ (Propositions 5 and 6 and Corollary 7 of the source).
 
 ## Sources
 
