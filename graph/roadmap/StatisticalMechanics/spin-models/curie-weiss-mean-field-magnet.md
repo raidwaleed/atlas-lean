@@ -23,7 +23,7 @@ $$
 
 The source's claims beyond the statement above.
 
-**Critical temperature and lattices.** With $\beta = 1/(k_B T)$ for the temperature $T > 0$ and the Boltzmann constant $k_B$, the condition $\beta J > 1$ reads $T < T_c$ for the critical temperature $T_c = J / k_B$. For a lattice in which each site has $q$ nearest neighbours with coupling $J_1 > 0$, replacing the neighbours of a spin by their average gives the same equations with $J = q J_1$, so the mean-field approximation predicts $T_c = q J_1 / k_B$. That approximation is not exact for every lattice: in one dimension the [transfer-matrix solution](../exact-solutions/transfer-matrix-solution-of-the-ising-chain.md) has no transition at any positive temperature.
+**Critical temperature and lattices.** With $\beta = 1/(k_B T)$ for the temperature $T > 0$ and the Boltzmann constant $k_B$, the condition $\beta J > 1$ reads $T < T_c$ for the critical temperature $T_c = J / k_B$. For a lattice in which each site has $q$ nearest neighbours with coupling $J_1 > 0$, replacing the neighbours of a spin by their average gives the same equations with $J = q J_1$, so the mean-field approximation predicts $T_c = q J_1 / k_B$. That approximation is not exact for the lattice: in one dimension the [transfer-matrix solution](../exact-solutions/transfer-matrix-solution-of-the-ising-chain.md) has no transition at any positive temperature.
 
 ## Proof sketch
 
