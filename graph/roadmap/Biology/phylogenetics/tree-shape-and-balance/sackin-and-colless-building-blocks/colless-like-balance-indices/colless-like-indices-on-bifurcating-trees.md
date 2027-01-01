@@ -1,8 +1,8 @@
-# Colless-like indices on bifurcating trees reduce to the Colless index
+# Colless-like indices for MDM, sd and var on bifurcating trees
 
-Let $C_{D,f}$ be the [Colless-like balance index](colless-like-balance-index.md).
+Let $f : \mathbb N \to \mathbb R_{\ge 0}$, and let $C_{D,f}$ be the [Colless-like balance index](colless-like-balance-index.md).
 
-On bifurcating trees these indices reduce to the classical Colless index $C(T) = \sum_v |\kappa(v_1) - \kappa(v_2)|$ (with $\kappa$ the number of descendant leaves): $C_{\mathrm{MDM},f} = \frac{f(0)+f(2)}{2}\, C$, $C_{\mathrm{sd},f} = \frac{f(0)+f(2)}{\sqrt 2}\, C$ and $C_{\mathrm{var},f} = \frac{(f(0)+f(2))^2}{2}\, C^{(2)}$, where $C^{(2)}$ sums squared differences.
+On bifurcating trees, for the mean deviation from the median, the sample standard deviation and the sample variance, these indices are given by the classical Colless index $C(T) = \sum_v |\kappa(v_1) - \kappa(v_2)|$ (with $\kappa$ the number of descendant leaves) and by $C^{(2)}$, the sum of the squared differences: $C_{\mathrm{MDM},f} = \frac{f(0)+f(2)}{2}\, C$, $C_{\mathrm{sd},f} = \frac{f(0)+f(2)}{\sqrt 2}\, C$ and $C_{\mathrm{var},f} = \frac{(f(0)+f(2))^2}{2}\, C^{(2)}$.
 
 ## Depends on
 
@@ -12,7 +12,7 @@ On bifurcating trees these indices reduce to the classical Colless index $C(T) =
 ## Proof depends on
 
 - The library theorem `Domains.Biology.Phylogenetics.CollessLikeIndices.collessLike_ofPlaneTree` in `library/Domains/Biology/Phylogenetics/CollessLikeIndices.lean`, for the three formulas, with $f(0) + f(2) \ge 0$ (not a relink of this page)
-- [Dissimilarity of a finite sequence](dissimilarity-of-a-finite-sequence.md), for the formulas of MDM, sd and var with two entries
+- [Mean deviation from the median, sample variance and sample standard deviation as dissimilarities](three-dissimilarities.md), for the formulas of MDM, sd and var with two entries
 
 ## Sources
 
