@@ -322,6 +322,23 @@ Additional source notices
     the full subcategory construction in
     `library/MathlibExt/CategoryTheory/DGSource/DGFullSubcategory.lean`,
     a port of `TauCeti/CategoryTheory/DG/FullSubcategory.lean`.
+  These files adapt or follow files of it directly:
+  - `library/MathlibExt/AlgebraicGeometry/ReductiveGroupSchemeModels.lean`:
+    `TauCeti/Algebra/AlgebraicGroup/Reductive/Basic.lean` and
+    `TauCeti/AlgebraicGeometry/AffineGroupScheme/Reductive/Basic.lean`.
+  - `library/MathlibExt/AlgebraicGeometry/IntegralFarguesFontaineModels.lean`:
+    `PreAdicSpace.lean`, `IntervalChart.lean` and `Adic.lean` in
+    `TauCeti/AlgebraicGeometry/AdicSpace/FarguesFontaine/`, and
+    `TauCeti/RingTheory/Huber/LocalizationTopology/`.
+  - `library/MathlibExt/RingTheory/AdicRationalRingModels.lean`: `Basic.lean`,
+    `Adic.lean` and `Completion.lean` in
+    `TauCeti/RingTheory/Huber/LocalizationTopology/`. The first credits Chris
+    Birkbeck's AINTLIB, commit d9f2fbbb, released under Apache 2.0.
+  - `scripts/bump/pinned_bump.py`: `check-bump.sh` and the split between
+    selecting and publishing a release. The script does not record the commit.
+
+  The same notice covers whatever other modules of `library/` take from it where
+  their text names it as a source.
 - `scripts/metrics/pipeline_health.py`: adapts code of TauCetiTools
   (https://github.com/TauCetiProject/TauCetiTools, commit
   79da710195758fad12dfe815cc2c3b5a8e455b3c), copyright (c) 2026 its authors,
