@@ -11,6 +11,11 @@ and in this House-of-Cards model
 $$\mathbb E[\text{number of accessible shortest paths}\mid
             s_F\text{ is the global maximum}]=1.$$
 
+Indeed, the $L$ nonterminal fitness values along any one path have uniformly
+random relative order even under this conditioning. Each path is accessible
+with probability $1/L!$, and linearity of expectation suffices; different
+paths need not be independent.
+
 For an additive landscape $f(x)=a+\sum_i s_ix_i$ with every $s_i>0$, all
 $L!$ shortest paths from $0^L$ to $1^L$ are accessible. More generally every
 strictly increasing nearest-neighbor path on the finite cube visits no
