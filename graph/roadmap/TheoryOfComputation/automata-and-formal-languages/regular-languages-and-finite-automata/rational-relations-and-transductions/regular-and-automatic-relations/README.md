@@ -3,6 +3,7 @@
 Relations recognized by synchronous multitape automata, and undecidable questions about intersecting and separating them.
 
 - [Regular relations](regular-relations.md)
+- [Recognizable, regular and rational relations](recognizable-regular-and-rational-relations.md)
 - [Intersecting a regular relation with the suffix or subword relation is undecidable](intersecting-a-regular-relation-with-the-suffix.md)
 
 ## Reachability and coloring
