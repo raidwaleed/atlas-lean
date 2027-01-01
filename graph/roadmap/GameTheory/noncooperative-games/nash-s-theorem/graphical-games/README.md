@@ -1,6 +1,8 @@
 # Graphical Games
 
 - [Graphical game](graphical-game.md)
+- [Payoff in a graphical game](payoff-in-a-graphical-game.md)
+- [Strategic-form games as graphical games on the complete graph](strategic-form-games-as-graphical-games-on-the-complete-graph.md)
 - [Size of the graphical representation](size-of-the-graphical-representation.md)
 - [L1 perturbation of a Nash equilibrium in bounded-degree graphical games](l1-perturbation-of-a-nash-equilibrium-in-bounded-degree-graphical-games.md)
 - [Local neighbourhood equivalence of joint distributions](local-neighbourhood-equivalence-of-joint-distributions.md)
