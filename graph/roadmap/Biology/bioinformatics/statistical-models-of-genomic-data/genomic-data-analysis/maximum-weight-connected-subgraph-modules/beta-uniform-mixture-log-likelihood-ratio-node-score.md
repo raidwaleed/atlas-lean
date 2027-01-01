@@ -26,6 +26,10 @@ A subnetwork's score is the sum of its node scores.
 - As $\tau \to 0$, $S(x) \to -\infty$ for each fixed $x$; as $\tau \to 1$ the score of every fixed $x < 1$ becomes positive.
 - For uniform sampling of $r$ nodes without replacement from a fixed network, the expected total score is $r$ times the mean node score. So it decreases linearly in $r$ if the threshold makes the mean node score negative.
 
+## Remarks
+
+The source's claims beyond the statement above. The source compares the choice of a negative expected score with local sequence alignment. It argues that this choice favours small regions, instead of collecting nodes regardless of the signal (Section 3.1.2, the paragraph on the null model after Eq. (3), and the Discussion, the paragraph after the description of the additive score and the integer linear program).
+
 ## Expansion
 
 The order-statistic law follows because $X_{(i)} \le x$ iff at least $i$ of the $n$ uniform values are at most $x$. The mixture likelihood is maximized numerically (L-BFGS-B in the source, giving $\hat\lambda \approx 0.54$ and $\hat a \approx 0.28$ for the lymphoma data). The source prints neither the FDR estimate nor a closed form for $\tau(\mathrm{FDR})$; it defers both to Pounds and Morris (2003). The score is the log-likelihood ratio minus the constant $\log a + (a - 1)\log\tau$, so adjusted and unadjusted scores differ by an additive offset, and the single parameter FDR controls module size.
