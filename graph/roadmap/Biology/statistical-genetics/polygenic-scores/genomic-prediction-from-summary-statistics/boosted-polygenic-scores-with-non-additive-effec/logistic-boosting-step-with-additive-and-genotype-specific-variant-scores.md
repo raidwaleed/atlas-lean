@@ -13,7 +13,7 @@ $$c = \frac{(W_1 + 4W_2)U_0 + 2W_2U_1 - W_1U_2}{W_0W_1 + W_1W_2 + 4W_0W_2}, \qqu
 
 2. *genotype-specific (non-additive) scores* $f(x) = s_{G(x)}$ gives $s_k = U_k/W_k$ for every genotype $k$ that occurs, that is, with $W_k > 0$. A genotype that does not occur ($W_k = 0$) has no effect on the loss, and its score can be set to $0$.
 
-The boosting step selects the variant with the smallest minimized loss and updates $F_{t+1} = F_t + \gamma f_t$ with learning rate $0 < \gamma \le 1$. For the additive scores, at least two different genotypes must occur at every candidate variant.
+The boosting step selects the variant with the smallest minimized loss and updates $F_{t+1} = F_t + \gamma f_t$ with learning rate $0 < \gamma \le 1$. For the additive scores, two observed genotypes are required for the displayed unique coefficients only. If just one genotype $k$ is observed at a variant, choose $\alpha = 0$ and $c = U_k/W_k$ and compare the minimized loss as usual.
 
 ## Depends on
 
