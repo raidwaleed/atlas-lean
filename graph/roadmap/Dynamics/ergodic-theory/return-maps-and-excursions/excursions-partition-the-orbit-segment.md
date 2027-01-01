@@ -22,12 +22,9 @@ If $T$ preserves a measure $\mu$ and is conservative, the condition on $y$ holds
 ## Proof depends on
 
 - [Return times, invariant section probability and induced ergodicity](return-clock-and-section-law.md), for the recurrence of almost every point of $Y$ under a conservative map
-
-## Expansion
-
-Compare the statement with the proof of Lemma 2(i) in the lecture notes cited on the page of the occupation identity.
+- [Summing an observable over one excursion](induced-function.md), for the excursion sum $f_Y$
 
 ## Sources
 
-- R. Zweimüller, *Surrey Notes on Infinite Ergodic Theory*, lecture notes, 2009, Section 3, proof of Lemma 2(i), p. 14 (not read; unverified): background, for the decomposition of an orbit into excursions.
+- R. Zweimüller, [*Surrey Notes on Infinite Ergodic Theory*](https://mat.univie.ac.at/~zweimueller/MyPub/SurreyNotes.pdf#page=14), lecture notes, 2009, Section 3, Lemma 2(i) and its proof, pp. 14–15: the orbit decomposition into excursions and the summation identity along return times.
 - The statement and its proof are derived here.
