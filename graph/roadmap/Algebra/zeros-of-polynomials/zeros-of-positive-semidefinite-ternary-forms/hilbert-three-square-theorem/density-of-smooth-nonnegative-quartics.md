@@ -19,6 +19,8 @@ The forms $f\in C$ for which $f=0$ defines a smooth curve in $\mathbb P^2(\mathb
 
 Check the density statement against the cited paper, including the zero form and smoothness over the complex numbers.
 
+A second way to see that only finitely many members of the [quartic pencil](exceptional-parameters-in-the-fermat-quartic-pencil.md) $F_t=(1-t)f+t(x^4+y^4+z^4)$ are singular needs no count. The projection of $\mathbb P^2(\mathbb C)\times\mathbb C$ to the second factor sends every Zariski closed subset to a Zariski closed one (Milne, Theorem 7.22, p. 164).
+
 ## Sources
 
 - Victoria Powers, Bruce Reznick, Claus Scheiderer and Frank Sottile, [*A new approach to Hilbert’s theorem on ternary quartics*](https://comptes-rendus.academie-sciences.fr/mathematique/item/10.1016/j.crma.2004.09.014.pdf), *C. R. Acad. Sci. Paris, Ser. I* 339 (2004), 617–620, §1, first paragraph, p. 618, for density in the nonnegative cone.
