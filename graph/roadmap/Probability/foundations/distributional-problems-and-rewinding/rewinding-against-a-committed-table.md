@@ -13,3 +13,5 @@ Fix $s$ and choose at each position the bit that accepted runs open more often, 
 ## Sources
 
 - B. Barak and O. Goldreich, "Universal Arguments and their Applications", 17th IEEE Conference on Computational Complexity (CCC 2002), and SIAM Journal on Computing 38(5), 2008.
+
+The inequality is derived here; the source's soundness analysis argues leaf by leaf, separating leaves answered consistently from leaves answered inconsistently, rather than through this bound.
