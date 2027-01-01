@@ -5,3 +5,6 @@ Spaces in which countable intersections of open sets are open, the opposite extr
 Mathematics Subject Classification (MSC2020): 54G10.
 
 - [P-spaces: core results](core-results.md)
+- [P-spaces and von Neumann regular rings of continuous functions](p-spaces-and-von-neumann-regular-rings.md)
+- [Zero-dimensionality of regular P-spaces](zero-dimensionality-of-regular-p-spaces.md)
+- [Lindelöf subsets of Hausdorff P-spaces](lindelof-subsets-of-hausdorff-p-spaces.md)
