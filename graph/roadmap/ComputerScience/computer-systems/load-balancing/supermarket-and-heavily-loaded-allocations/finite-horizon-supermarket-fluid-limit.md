@@ -26,6 +26,18 @@ weakly to the point mass at the unique solution $q$ of the supermarket
 equations starting at $a$. The path space is $D([0,T],Y)$ with the Skorokhod
 $J_1$ topology, using the $\ell^1$ metric on $Y$.
 
+In terms of the uniform distance this says that, for every $\varepsilon>0$,
+
+$$
+\lim_{n\to\infty}\mathbb P\Bigl(\sup_{0\le t\le T}\|q^{(n)}(t)-q(t)\|_1>\varepsilon\Bigr)=0.
+$$
+
+For fixed $T$ and $\varepsilon$ this probability is even exponentially small in
+$n$: for deterministic starting configurations as above it is at most
+$Ce^{-cn}$, with constants $C,c>0$ that do not depend on $n$. Kurtz's theorem
+for density-dependent jump Markov processes gives explicit bounds of this kind
+when finitely many coordinates are followed.
+
 ## Depends on
 
 - [Supermarket queueing model SQ(d) and mean-field tail ODEs](supermarket-queueing-model-sq-d.md)
