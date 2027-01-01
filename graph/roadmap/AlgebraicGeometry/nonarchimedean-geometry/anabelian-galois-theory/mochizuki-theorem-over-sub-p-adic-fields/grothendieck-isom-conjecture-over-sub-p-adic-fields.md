@@ -18,7 +18,9 @@ bijective.
 
 ## Proof depends on
 
-- [Grothendieck's Hom-conjecture over sub-$p$-adic fields](grothendieck-hom-conjecture-over-sub-p-adic-fields.md), for the pairs $(X,Y)$, $(Y,X)$, $(X,X)$ and $(Y,Y)$
+- [Grothendieck's Hom-conjecture over sub-$p$-adic fields](grothendieck-hom-conjecture-over-sub-p-adic-fields.md), for the pairs $(X,Y)$, $(Y,X)$, $(X,X)$ and $(Y,Y)$;
+  the last two are for the fact that the morphisms given by an isomorphism and by its inverse are inverse to
+  each other
 
 ## Expansion
 
