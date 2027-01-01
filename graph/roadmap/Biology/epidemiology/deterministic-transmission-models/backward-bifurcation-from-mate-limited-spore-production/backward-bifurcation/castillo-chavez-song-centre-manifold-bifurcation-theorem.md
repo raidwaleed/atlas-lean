@@ -19,7 +19,7 @@ Let $f_k$ be the $k$-th component of $f$ and define the bifurcation coefficients
 $$a = \sum_{k,i,j=1}^{n} v_k w_i w_j \frac{\partial^2 f_k}{\partial x_i \partial x_j}(0, 0), \qquad
 b = \sum_{k,i=1}^{n} v_k w_i \frac{\partial^2 f_k}{\partial x_i \partial \phi}(0, 0).$$
 
-**Theorem.** Suppose $a \ne 0$ and $b \ne 0$. For $|\phi|$ sufficiently small, the equilibria near $x = 0$ are
+**Theorem.** Suppose $a \ne 0$ and $b \ne 0$. For $0 < |\phi|$ sufficiently small, the equilibria near $x = 0$ are
 $0$ and one further equilibrium $x^*(\phi) = c^*(\phi)\, w + o(|\phi|)$ with
 $c^*(\phi) = -2b\phi/a + o(|\phi|)$, called positive or negative according to the sign of $c^*$, and:
 
@@ -55,12 +55,13 @@ separate existence and stability argument in a specific model.
 By (A1) the flow near $(0, 0)$ reduces to a one-dimensional centre manifold tangent to $w$. Writing
 $x = c\, w + O(c^2 + |c\phi|)$ and projecting onto $v$ (using $v \cdot w = 1$) gives the normal form
 
-$$\dot c = \tfrac{1}{2} a\, c^2 + b\, \phi\, c + O\bigl(|c|^3 + \phi^2 |c| + |\phi| c^2\bigr).$$
+$$\dot c = \tfrac{1}{2} a\, c^2 + b\, \phi\, c + o\bigl(c^2 + |\phi c|\bigr) \qquad (c, \phi) \to (0, 0).$$
 
-The origin has linearization $b\phi$, and the nontrivial equilibrium $c^* \approx -2 b \phi / a$ has
-linearization $a c^* + b\phi \approx -b\phi$. So $0$ is stable exactly when $b\phi < 0$, the other branch is
-stable exactly when $b\phi > 0$, and the branch has the sign of $-b\phi/a$; these three signs give the
-four cases. For example, $x' = -x^2 - \phi x$ has $a = -2$, $b = -1$ and other equilibrium $-\phi$, which is
+The origin has linearization $b\phi + o(|\phi|)$, and the other equilibrium
+$c^* = -2 b \phi / a + o(|\phi|)$ has linearization $a c^* + b\phi + o(|\phi|) = -b\phi + o(|\phi|)$. So for
+$\phi \ne 0$ with $|\phi|$ sufficiently small the two equilibria are distinct (they coincide at $\phi = 0$),
+$0$ is stable exactly when $b\phi < 0$, the other branch is stable exactly when $b\phi > 0$, and the branch
+has the sign of $-b\phi/a$; these three signs give the four cases. For example, $x' = -x^2 - \phi x$ has $a = -2$, $b = -1$ and other equilibrium $-\phi$, which is
 negative and unstable for $\phi > 0$, as in case 2.
 
 **Discrepancy in the source.** Item ii of Theorem 4.1 as printed says that, for $a < 0$, $b < 0$ and
