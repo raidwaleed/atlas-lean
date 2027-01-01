@@ -35,7 +35,7 @@ A good expansion compares the runs of the algorithm on the processes $M_{a^\ast}
 
 The source's claims beyond the statement above.
 
-The source contrasts this lower bound with the generative-model setting, where realizability plus a gap admits polynomial sample complexity. Gap assumptions that make generative-model planning easy do not rescue online learning.
+The source contrasts this lower bound with the generative-model setting, where realizability plus a gap admits polynomial sample complexity (Abstract, p. 1; §1, p. 2, Table 1 and the paragraph below it). Gap assumptions that make generative-model planning easy do not rescue online learning.
 
 ## Sources
 
