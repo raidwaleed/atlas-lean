@@ -36,6 +36,10 @@ If $f_1 = f_2$ (neutral mutants) the second equilibrium disappears. Four crossin
 
 With $Q' = 1$ the model reduces to the two-variable quasispecies model on the invariant face $x_2 = 0$, for initial states with $x_2(0) = 0$.
 
+## Remarks
+
+The source's claims beyond the statement above. Equation (9) of arXiv:1411.6531 prints the last two eigenvalues of the second equilibrium as $\lambda_2 = \frac{f_1(f_2 - f_1Q')}{f_1 - f_2}$ and $\lambda_3 = \frac{2f_1f_2Q' - f_1^2Q' - f_2^2}{f_1 - f_2}$. The three eigenvalues in item 2 above follow from the source's Jacobian (7) at this equilibrium: for $f_2 < f_1Q' < f_1$, Lean proves that they are the roots of its characteristic polynomial, with multiplicity (`Domains.Biology.CancerGenomics.ThreeClassQuasispecies.face_charpolys`).
+
 ## Sources
 
 - Vanessa Castillo, J. Tomás Lázaro, Josep Sardanyés, "Dynamics and bifurcations in a simple quasispecies model of tumorigenesis", arXiv (2014). Section 2 (model, mean fitness), Section 3 (equilibrium points, Remark 3.1, first-integral lemma, stability analysis and bifurcations). <https://doi.org/10.48550/arXiv.1411.6531>. Published version: Computational and Applied Mathematics 36(1) (2017), 415–431, <https://doi.org/10.1007/s40314-015-0234-3>; locators above refer to the arXiv version.
