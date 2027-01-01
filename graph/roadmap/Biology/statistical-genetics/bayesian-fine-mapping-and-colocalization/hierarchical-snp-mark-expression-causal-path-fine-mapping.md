@@ -6,7 +6,7 @@ $$h_d = G\beta_g + \epsilon_g, \qquad E = H\beta_h + \epsilon_h, \qquad \epsilon
 
 where $\beta_g$ is nonzero only at $c$, $\beta_h$ only at $d$, and $\sigma_g^2, \sigma_h^2$ are the variances explained at the two levels. Let $\Sigma_g$ be the SNP correlation (LD) matrix, $\Sigma_h$ the mark correlation matrix, $C_g$ and $C_h$ the indicator vectors of the causal SNP and mark, and $N$ the sample size.
 
-**Mark-to-expression level.** The Wald statistics $Z_{h_k} = \hat\beta_{h_k}/\mathrm{SE}(\hat\beta_{h_k})$ satisfy $Z_{h_k} \sim N(\lambda_{h_k}, 1)$ with noncentrality $\lambda_{h_k} = \beta_{h_k}\sqrt{\mathrm{Var}(h_k)}\sqrt{N}/\sigma_h$, and jointly $Z_h \mid C_h \sim N(\Sigma_h\Lambda_{h,d}, \Sigma_h)$. With prior $\Lambda_{h,d} \mid C_h \sim N(0, \Sigma_{C,h})$, $\Sigma_{C,h} = \sigma_h^2\,\mathrm{Diag}(C_h) + \mathrm{Diag}(\epsilon)$, integrating out the effect gives
+**Mark-to-expression level.** The Wald statistics $Z_{h_k} = \hat\beta_{h_k}/\mathrm{SE}(\hat\beta_{h_k})$ satisfy $Z_{h_k} \sim N(\lambda_{h_k}, 1)$ with noncentrality $\lambda_{h_k} = \beta_{h_k}\sqrt{\mathrm{Var}(h_k)}\sqrt{N}/\sqrt{1 - \sigma_h^2}$, the residual standard deviation of expression being $\sqrt{1 - \sigma_h^2}$ (assumed here; source not consulted), and jointly $Z_h \mid C_h \sim N(\Sigma_h\Lambda_{h,d}, \Sigma_h)$. With prior $\Lambda_{h,d} \mid C_h \sim N(0, \Sigma_{C,h})$, $\Sigma_{C,h} = \sigma_h^2\,\mathrm{Diag}(C_h) + \mathrm{Diag}(\epsilon)$, integrating out the effect gives
 
 $$Z_h \mid C_h \sim N\big(0,\ \Sigma_h + \Sigma_h\Sigma_{C,h}\Sigma_h\big).$$
 
