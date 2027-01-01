@@ -1,6 +1,6 @@
 # Substitution rates predicted from position weight matrices
 
-Let $P_{ab}$ ($a \neq b$) be the position-independent mutation rate from nucleotide $a$ to $b$, and let $f_{ap} > 0$ be the frequency of nucleotide $a$ at position $p$ of a binding-site position weight matrix, interpreted as the stationary base distribution under the selective constraint at $p$. Under the weak-mutation (origination–fixation) model with Kimura's fixation probability, the substitution rate from $a$ to $b$ at position $p$ satisfies
+Let $P_{ab}$ ($a \neq b$) be the position-independent mutation rate from nucleotide $a$ to $b$, reversible in the sense that $\pi_a P_{ab} = \pi_b P_{ba}$ for some distribution $\pi$ with positive entries (assumed here; not stated in the source), and let $f_{ap} > 0$ be the frequency of nucleotide $a$ at position $p$ of a binding-site position weight matrix, interpreted as the stationary base distribution under the selective constraint at $p$. Under the weak-mutation (origination–fixation) model with Kimura's fixation probability, the substitution rate from $a$ to $b$ at position $p$ satisfies
 
 $$R_{abp} \propto P_{ab}\, \frac{\ln\!\Bigl(\dfrac{f_{bp} P_{ba}}{f_{ap} P_{ab}}\Bigr)}{1 - \dfrac{f_{ap} P_{ab}}{f_{bp} P_{ba}}},$$
 
