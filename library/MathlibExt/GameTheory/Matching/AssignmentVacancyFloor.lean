@@ -38,6 +38,12 @@ interval, the least expected vacancy count is $\sum_i\max(0,p_i-p_{s^{-1}i})$. O
 attains the bound in every individual room. This optimizes collisions without changing any buyer's
 marginal assignment law. The two starting perfect assignments need not maximize a welfare score.
 
+The Lean statement is for finitely many buyers. The same holds for countably many buyers and a
+permutation of them, with measurable switch events in $(0,1]$. By monotone convergence the expected
+number of vacancies is then the sum of the vacancy probabilities, which may be infinite. Room $i$ is
+empty with probability at least $\max(0,p_i-p_{s^{-1}i})$, and the events $(0,p_i]$ attain all these
+bounds at once.
+
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 17.1.1, p. 299, optimizes assignment
 weight. The common-randomness vacancy formula is proved here. -/
@@ -67,6 +73,10 @@ probabilities in $[0,1]$, the least expected vacancy count is half the sum of ab
 switch-probability changes along the permutation edges. It is zero exactly when each buyer has the
 same switch probability as its predecessor, equivalently when the marginal probabilities are
 constant around each permutation cycle. Fixed points never contribute to vacancies.
+
+This needs finitely many buyers. On the integers let $s(i)=i+1$, and let $p_i=1$ for $i<0$ and
+$p_i=0$ otherwise. Then the least expected vacancy count is zero, but the absolute changes sum to
+one.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 17.1.1, p. 299, concerns perfect
