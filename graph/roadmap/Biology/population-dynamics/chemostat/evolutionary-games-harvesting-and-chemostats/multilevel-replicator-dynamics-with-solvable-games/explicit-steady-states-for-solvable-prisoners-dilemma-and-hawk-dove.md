@@ -16,9 +16,9 @@ $$f^\theta_\infty(x)=Z^{-1}x^{\lambda(\gamma-1)-2\theta-1}(1-x)^{\theta-1}(1+x)^
 
 Moreover, for $\theta\ge1$ the modal group type of the steady state, $\hat x=\arg\sup_xf^\theta_\infty(x)$, tends, as $\lambda\to\infty$, to $\gamma-1$ when $1\le\gamma\le2$ and to $1$ when $\gamma>2$; so when the best group is mixed ($x^*=\gamma/2<1$) even arbitrarily strong group selection makes the most common group type less cooperative than the group optimum.
 
-**Theorem (Hawk–Dove family).** Take $T=R+1$, $S=P+1$, i.e. $R=\gamma+P-2$, $S=P+1$, $T=\gamma+P-1$, so the within-group drift is $x(1-x)(1-2x)$ with interior equilibrium $x=1/2$; assume $\gamma\ge1$, so that $G(1/2)-G(0)=(\gamma-1)/2\ge0$ (assumed here; source not consulted; for $\gamma<1$ group selection favours groups near $x=0$, which can then keep mass away from $x=1/2$). Let $\mu_0$ have Hölder exponents $\zeta>0$ near $0$ and $\theta>0$ near $1$ (assumed here; source not consulted; for $\theta=0$ the density below contains the factor $(1-x)^{-1}$, which is not integrable near $x=1$).
-- If $\lambda(\gamma-3)<2\theta$, then $\mu_t\rightharpoonup\delta_{1/2}$.
-- If $\lambda(\gamma-3)>2\theta$, then $\mu_t$ converges to the density supported on $[1/2,1]$
+**Theorem (Hawk–Dove family).** Take $T=R+1$, $S=P+1$, i.e. $R=\gamma+P-2$, $S=P+1$, $T=\gamma+P-1$, so the within-group drift is $x(1-x)(1-2x)$ with interior equilibrium $x=1/2$. Let $\mu_0$ have Hölder exponents $\zeta>0$ near $0$ and $\theta$ near $1$.
+- If $\lambda(\gamma-3)<2\theta$, and $\gamma\ge1$ or $\lambda(1-\gamma)\le2\zeta$ (assumed here; source not consulted; for $\gamma<1$ group selection favours groups near $x=0$, since $G(0)-G(1/2)=(1-\gamma)/2>0$, and these can keep mass away from $x=1/2$ when $\lambda(1-\gamma)>2\zeta$), then $\mu_t\rightharpoonup\delta_{1/2}$.
+- If $\lambda(\gamma-3)>2\theta$ and $\theta>0$ (assumed here; source not consulted; for $\theta=0$ the density below contains the factor $(1-x)^{-1}$, which is not integrable near $x=1$), then $\mu_t$ converges to the density supported on $[1/2,1]$
 
 $$f_\infty(x)=Z^{-1}(2x-1)^{\lambda(\gamma-3)-2\theta-1}(1-x)^{\theta-1}x^{-\lambda(\gamma-2)+\theta-1},\qquad x\ge\tfrac12 .$$
 
