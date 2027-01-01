@@ -340,6 +340,11 @@ $331$ and $37$ respectively. These statements hold after reduction at every prim
 candidate; no upper-link primality is used to check the point arithmetic. Hasse's bound then proves
 primality upwards from 37.
 
+For the three curves in this order, the Frobenius traces $t=p+1-\#E(\mathbb F_p)$ are $-1587$, $24$
+and $36$. The respective factorizations of $t^2-4p$ are $-11\cdot367^2$, $-7\cdot38^2$ and
+$-7\cdot2^2$, with fundamental discriminants $-11$, $-7$ and $-7$. The theorem states the
+identities between these numbers, not the point counts $\#E(\mathbb F_p)$ themselves.
+
 Source: posed as an exercise in Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring
 2017, Problem Set 11, Problem 3, pp. 5–6, accompanying Lecture 22, §22.4,
 <https://math.mit.edu/classes/18.783/2017/ProblemSet11.pdf#page=5>. This fixed numerical
