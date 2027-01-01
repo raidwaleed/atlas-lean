@@ -12,4 +12,5 @@
 - [Nonempty factors are the factors that are nonempty](is-nonempty-factor-iff-is-factor-and-ne.md)
 - [Factors as lists and as tuples agree](is-factor-of-fn-iff-mem-factor-set.md)
 - [Factor complexity of an infinite word](word-factor-complexity.md)
+- [The Morse–Hedlund theorem on factor complexity](morse-hedlund-theorem.md)
 - [Factor complexity at length zero](word-factor-complexity-zero.md)
