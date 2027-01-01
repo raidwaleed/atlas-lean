@@ -4,6 +4,10 @@ Let $A\subset k^n$ be a nonempty finite set of distinct $k$-rational points over
 
 No assertion is made that the corner polynomials form a reduced basis.
 
+## Proof sketch
+
+The source's construction (Lederer, §5, pp. 9–10) separates two sorts of fibers: the factor $\prod_{c\in S(\beta)}(X_1-c)$ vanishes on the first sort, and interpolation of coefficients in $X_1$ imposes vanishing on the other fibers.
+
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
