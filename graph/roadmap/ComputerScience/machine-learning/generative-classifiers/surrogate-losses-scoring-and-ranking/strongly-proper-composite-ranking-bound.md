@@ -31,6 +31,11 @@ $-\infty$ and $+\infty$. Example 3 (p. 1665) gives $\lambda=8$ for the squared
 loss $(1-yv)^2$ on $[-1,1]$ with link $q\mapsto 2q-1$. For these losses,
 vanishing excess risk gives vanishing ranking regret (§1, pp. 1654–1655, and §5.1, pp. 1663–1664).
 
+For a strictly decreasing link $\psi$ the same bound holds after ranking by $\psi^{-1}\circ f$
+instead of $f$, because the [bound for a probability estimate](plug-in-ranking-regret-bound.md)
+applies to $\psi^{-1}\circ f$ itself. A decreasing link reverses the ranking, which is why the
+statement above asks for an increasing one.
+
 ## Depends on
 
 - [Bipartite ranking regret](bipartite-ranking-regret.md)
