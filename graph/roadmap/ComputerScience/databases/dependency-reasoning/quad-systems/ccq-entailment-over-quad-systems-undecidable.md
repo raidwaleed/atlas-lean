@@ -6,6 +6,8 @@ For the Simple local semantics, the CCQ entailment problem over unrestricted qua
 
 The source's claims beyond the statement above. Theorem 1 of the source states the undecidability for whichever local semantics has been fixed among those that meet the requirements of its Section 2 (Joseph, Kuper and Serafini, arXiv:1406.0893v1, Sections 2 and 3). The proof in Appendix A does not cover every such local semantics, so this general form is not settled. For context-acyclic quad-systems, those whose context dependency graph has no cycle through a context in which some rule head has a quad pattern with an existentially quantified variable, the same paper shows that CCQ entailment has PTIME-complete data complexity and 2EXPTIME-complete combined complexity (Section 4, the definition before Example 1, and Theorem 2). That result is stated for the paper's rule syntax, in which a rule may have an empty head: its 2EXPTIME-hardness proof uses such a rule and reads it as the negation of the rule's body (Appendix B, p. 21).
 
+The same paper identifies decidable classes, such as context-acyclic quad-systems, on which the [chase](../../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md) terminates.
+
 ## Depends on
 
 - [Quad-systems and entailment of contextualized conjunctive queries](quad-systems-and-ccq-entailment.md)
