@@ -6,7 +6,7 @@ $$\hat\eta_i = \gamma_i + \epsilon_i, \qquad \gamma_i \sim \mathrm{MVN}(0, \tau_
 
 with $\Sigma = \mathrm{diag}(\mathrm{SE}[\hat\eta_i])\, C_e\, \mathrm{diag}(\mathrm{SE}[\hat\eta_i])$ and $\gamma_i, \epsilon_i$ independent, so $\hat\eta_i \sim \mathrm{MVN}(0, \tau_i^2 \Omega + \Sigma)$. The SNP is pleiotropic-causal when $\tau_i^2 > 0$; PLEIO tests $H_0 : \tau_i^2 = 0$ against $H_1 : \tau_i^2 > 0$.
 
-Taking $\tau_i^2 = 1/K$ for each of $K$ equally contributing causal SNPs and $\tau_i^2 = 0$ otherwise recovers the infinitesimal model $\eta_i \sim \mathrm{MVN}(0, \Omega/K)$.
+Taking $\tau_i^2 = 1/K$ for each of $K$ equally contributing causal SNPs and $\tau_i^2 = 0$ otherwise gives each causal SNP the genetic effect $\gamma_i \sim \mathrm{MVN}(0, \Omega/K)$, so that the genetic covariances of the $K$ causal SNPs add up to $\Omega$; when every SNP is causal, this is the infinitesimal model.
 
 ## Depends on
 
