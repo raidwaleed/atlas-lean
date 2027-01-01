@@ -17,6 +17,10 @@ There are no other rules.
 1. For all tiles $a, b \in T$ with $a_E = b_W$, the substitution $\sigma_{a,b}$ is a consistent domino substitution. Moreover, $\sigma_{a,b}$ is overlapping, that is, not non-overlapping, if and only if $T$ admits a valid tiling of a cycle $(p_1, a_1), \dots, (p_n, a_n)$ with $a_i = a$, $a_{i+1} = b$ and $p_{i+1} = p_i + (1, 0)$ for some $1 \le i \le n - 1$.
 2. $T$ admits a valid tiling of a cycle exactly when there exist tiles $a, b \in T$ with $a_E = b_W$ such that $\sigma_{a,b}$ is overlapping.
 
+## Proof sketch
+
+In the source's proof (proof of Theorem 3.3, p. 8), an overlap can only occur between the images of a cell of type $a_0$ and a cell of type $b_0$. Such an overlap occurs if and only if $T$ has a valid tiling of a cycle containing the domino formed by $a$ and $b$, because the domino of $a_0$ and $b_0$ is not itself a starting pattern of a rule and its image is computed only around such a cycle.
+
 ## Depends on
 
 - [Combinatorial substitutions, consistency and overlapping](combinatorial-substitutions-and-consistency.md)
