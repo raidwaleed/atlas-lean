@@ -30,6 +30,16 @@ $$
 \right]<\infty.
 $$
 
+In pathwise form, write $X = Z - Z^{:\!3\!:} + u$ as on the [local well-posedness](paracontrolled-local-well-posedness-of-3d-phi4.md) page. For every $t_0 > 0$ and every $T > t_0$, there exists a finite random constant $C(t_0, T, \kappa, \mathbb{Z})$ measurable with respect to the enhanced 3D noise $\mathbb{Z}$ and **independent of the initial condition $X_0$** such that
+
+$$
+\sup_{t \in [t_0, T]} \|u(t)\|_{L^2(\mathbb{T}^3)} + \sup_{t \in [t_0, T]} \|X(t)\|_{\mathcal{C}^{-1/2 - \kappa}(\mathbb{T}^3)} \le C(t_0, T, \kappa, \mathbb{Z}).
+$$
+
+In particular, away from time zero the transition semigroup on $\mathcal{C}^{-1/2 - \kappa}(\mathbb{T}^3)$ is tight uniformly in the initial condition, yielding existence of a stationary $\Phi^4_3$ measure on $\mathbb{T}^3$.
+
+Despite the two diverging mass renormalizations in 3D $\Phi^4_3$, the defocusing cubic nonlinearity controls the paracontrolled remainder globally in time and forces solutions to come down from infinity uniformly over arbitrary initial data.
+
 ## Depends on
 
 - [Paracontrolled local well-posedness of the 3D $\Phi^4_3$ equation](paracontrolled-local-well-posedness-of-3d-phi4.md)
