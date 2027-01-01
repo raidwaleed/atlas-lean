@@ -33,6 +33,8 @@ The matrices $V_{11}$, $V_{22}$ and $V_{33}$ have inverses that are entrywise no
 
 The source's statement on the global stability of the disease-free equilibrium for $R_0 < 1$, which does not hold in general, is stated there as a modification of an earlier result for reaction–diffusion epidemic models on graphs, and its proof is omitted in the source (not read; unverified).
 
+For $\beta, \xi, k \ge 0$ and $0 \le \theta, \varepsilon \le 1$, at the balanced disease-free equilibrium above, $K_{\mathrm{loc}}$ counts infections within cities and $K_{\mathrm{tr}}$ infections acquired while travelling. This is not part of the formal statement.
+
 ## Proof sketch
 
 Each $V_{ii}$ is a Z-matrix with positive column sums ($\sigma$, $\gamma_A$, $\gamma_I$, since the columns of $D_\omega - M$ sum to $0$), so it is a nonsingular M-matrix and $V_{ii}^{-1} \ge 0$ entrywise. All block rows of $FV^{-1}$ except the first are zero, so its nonzero eigenvalues are those of its first diagonal block

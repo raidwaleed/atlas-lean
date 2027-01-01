@@ -22,6 +22,10 @@ In a city with $N = 0$ the term $\beta S(I + \xi A)/N$ is read as $0$. The defin
 
 See [Next-generation reproduction number of an SEAIR model on a weighted mobility graph](next-generation-reproduction-number-of-an-seair-model-on-a-weighted-mobility-graph.md) and [Total population and disease-free equilibrium of the SEAIR mobility model](total-population-and-disease-free-equilibrium-of-the-seair-mobility-model.md).
 
+## Remarks
+
+The source's claims beyond the statement above. The in-transit transmission rate is taken to be elevated, $\beta^* > \beta$; the definition above holds for every real $k$.
+
 ## Sources
 
 - J. Ge, D. He, Z. Lin and H. Zhu, "Four-tier response system and spatial propagation of COVID-19 in China by a network model", arXiv:2008.08152 (2020), Section 2 (weighted network model and graph operators), <https://doi.org/10.48550/arXiv.2008.08152>.
