@@ -6,6 +6,10 @@ The theorem is stated in the source's model (Section 2 of the source), which res
 
 **Theorem.** The reachability and safety problems are undecidable for parametric timed automata with one integer parameter, three parametric clocks and no further nonparametric clocks, both in the continuous-time and in the discrete-time semantics (Theorem 1 of the source).
 
+## Remarks
+
+The source's claims beyond the statement above (Section 1 with Table 1, and Section 4). The theorem tightens the undecidability for three parametric clocks and six parameters of Alur, Henzinger and Vardi. By contrast, for one parametric clock with any number of integer parameters and nonparametric clocks both problems are decidable in continuous time (reachability in NEXPTIME), extending the discrete-time decidability of Alur, Henzinger and Vardi; with real-valued parameters, a single parameter already gives undecidability (Miller).
+
 ## Depends on
 
 - [Parametric timed automata](parametric-timed-automata.md)
