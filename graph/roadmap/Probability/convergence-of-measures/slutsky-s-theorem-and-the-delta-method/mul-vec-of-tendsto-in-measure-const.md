@@ -15,6 +15,12 @@ where the norm is the largest absolute entry, or zero for an empty matrix. Then 
 converges in distribution to $BZ$ as $n \to \infty$. An empty sum is zero, and for $k=0$
 the output space has just one vector.
 
+## Remarks
+
+Derived here, beyond the statement above: the constant limit is essential. If $A_n$ converges only
+in distribution to a nonconstant random matrix $A$, the product need not converge in distribution
+to $AZ$ for any coupling of $A$ and $Z$.
+
 ## Sources
 
 - A. W. van der Vaart, *Asymptotic Statistics* (1998), Chapter 2 (Slutsky's lemma) (not read; unverified).
