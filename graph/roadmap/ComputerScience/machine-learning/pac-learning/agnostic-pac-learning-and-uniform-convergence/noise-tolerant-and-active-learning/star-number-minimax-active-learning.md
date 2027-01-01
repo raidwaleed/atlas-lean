@@ -12,6 +12,14 @@ $$
 
 Consequently $\Lambda_{\mathrm{BN}(\beta)}(\varepsilon, \delta)$ is polylogarithmic in $1/\varepsilon$ if and only if $\mathfrak{s} < \infty$.
 
+**A wider range at fixed noise.** Let $C$ satisfy the usual measurability assumptions, let $1 \le d < \infty$ and fix $0 < \beta < 1/2$. There are constants $c'_\beta, C'_\beta > 0$ depending only on $\beta$ such that for all $0 < \varepsilon, \delta < 1/8$, with $m = \min\{\mathfrak{s}, 1/\varepsilon\}$,
+
+$$
+c'_\beta \Big( m + d + \log\frac{1}{\delta} \Big) \le \Lambda_{\mathrm{BN}(\beta)}(\varepsilon, \delta) \le C'_\beta\, d\, m\, \operatorname{polylog}\Big(\frac{1}{\varepsilon\delta}\Big).
+$$
+
+The upper bound is weaker than in the theorem, but it covers larger $\varepsilon$ and $\delta$, and its logarithms do not depend on $d$. This statement is derived here and not attributed to the cited paper.
+
 ## Expansion
 
 A disagreement-based algorithm whose label complexity is controlled by the distribution-free bound $\sup_P \theta_P(\varepsilon) \le \min\{\mathfrak{s}, 1/\varepsilon\}$ on the disagreement coefficient, a combinatorial lemma relating disagreement regions to stars, multiplied by the VC dimension from uniform convergence on the disagreement region, gives an upper bound of order $d\min\{\mathfrak{s}, 1/\varepsilon\}$ up to logarithms. The displayed upper bound, with $d$ inside the minimum, is sharper and is not derived here. The lower bound embeds a star of size $\min\{\mathfrak{s}, 1/\varepsilon\}$ into bounded-noise distributions in which each label informs about one leaf only, and adds the usual VC and confidence terms. The gap depends on which terms attain the minimum and on the logarithmic factors. A good expansion adds pages for the star number and the disagreement-coefficient bound.
@@ -29,3 +37,4 @@ A disagreement-based algorithm whose label complexity is controlled by the distr
 ## Sources
 
 - Steve Hanneke, Liu Yang, *Minimax analysis of active learning*, Journal of Machine Learning Research 16 (2015), Section 5, Theorem 4, p. 3498 (upper and lower bounds under bounded noise via the star number). [https://www.jmlr.org/papers/v16/hanneke15a.html](https://www.jmlr.org/papers/v16/hanneke15a.html)
+- The wider range at fixed noise is derived here.
