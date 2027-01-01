@@ -33,7 +33,7 @@ The decidability observation in footnote 1 (p. 3) uses the collapse of $\mathtt{
 
 The safety problem in §5 (p. 13) takes both the automaton and a recognizer for the danger set as input. Intersection gives the test for a common accepted graph. This does not assert undecidability for each fixed danger set; for instance, the empty danger set always gives a negative answer.
 
-With both as input, the safety problem (does the automaton accept some graph of a given recognizable class of dangerous graphs) is undecidable as well for these six classes.
+With both as input, the safety problem (does the automaton accept some graph of a given recognizable class of dangerous graphs) is undecidable as well for these six classes. The source concludes that it is undecidable, without naming the classes there (§5, p. 13, first paragraph).
 
 ## Expansion
 
