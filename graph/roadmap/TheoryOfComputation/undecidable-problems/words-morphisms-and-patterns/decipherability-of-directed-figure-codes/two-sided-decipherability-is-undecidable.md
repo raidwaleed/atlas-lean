@@ -22,6 +22,8 @@ Here a code is a finite nonempty set of nonempty directed figures, taken up to t
 
 The source's claims beyond the statement above. For one-sided codes all four kinds of decipherability are decidable, both without merging and with an associative merging function (Theorem 2, p. 7), and without merging they are decidable for two-sided codes whose translation vectors are parallel (Theorem 3, p. 11). Under an associative merging function $m$, no two-sided code is an ND $m$-code, hence none is an MSD or UD $m$-code (Theorem 1, p. 6), while the source leaves open whether being an SD $m$-code is decidable for two-sided codes (Sections 4.3 and 5, p. 27). The codes built in the proof for UD, MSD and SD have all their translation vectors in a closed half-plane bounded by a line through the origin, and the source adds that ND codes can be built within such a half-plane as well, with more complicated figures (p. 24). The undecidability of unique decipherability for two-sided codes was proved earlier by Kolarz, as the source recalls (Proposition 6, p. 17).
 
+Being two-sided is itself decidable, as it asks for a nonzero nonnegative integer solution of a homogeneous linear system.
+
 ## Sources
 
 - W. Moczurad, "Decidability of multiset, set and numerically decipherable directed figure codes", *Discrete Mathematics and Theoretical Computer Science* 19(1), paper 11, 2017, doi:10.23638/DMTCS-19-1-11; read in arXiv:1604.02167v3: Theorem 4 (Section 4.2, p. 17) with its proof (pp. 17–24), Theorems 1, 2 and 3 (pp. 6, 7 and 11), Proposition 6 (p. 17), and the summary table and final remarks (Sections 4.3 and 5, p. 27).
