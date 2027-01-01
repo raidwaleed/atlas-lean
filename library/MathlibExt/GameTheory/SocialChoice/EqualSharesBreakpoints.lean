@@ -59,6 +59,14 @@ can enumerate at most `n+1` trial breakpoints, reject invalid prices, and
 choose the smallest exact cap. No oracle for real optimization is required
 on rational input.
 
+The theorem assumes nonnegative balances, which every run has (`IsMESRun.balance_nonneg`). Derived
+here, but not part of the Lean statement: the formula also holds for arbitrary real balances of a
+fundable candidate's supporters. The capped sum is continuous in the cap, at most zero at cap zero,
+and at least one at a cap above all supporters' balances, so the least exact cap is positive. Take
+the last breakpoint strictly below it. Each supporter's balance is then at most that breakpoint or
+at least the exact cap, and at least one is of the second kind, since otherwise the breakpoint
+itself would already be an exact cap. Solving for the cap gives the same quotient.
+
 Derived here by taking the last breakpoint strictly below the least cap.
 
 Source: Peters and Skowron, <https://arxiv.org/abs/1911.11747v3>, §2.2, Eq. (1). -/
