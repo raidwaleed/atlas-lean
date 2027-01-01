@@ -1,6 +1,7 @@
 # Binary decision diagrams
 
 - [Reduced ordered binary decision diagrams: canonicity and apply](reduced-ordered-binary-decision-diagrams-canonic/README.md)
+- [Binary decision diagram representing a set](set-represented-by-a-bdd.md)
 - [Counting satisfying assignments of a BDD](counting-satisfying-assignments-of-a-bdd/README.md)
 - [Restriction, quantification, and satisfying paths for BDDs](restriction-quantification-and-satisfying-paths/README.md)
 - [Renamed assignment for two lists of variables](renamed-assignment.md)

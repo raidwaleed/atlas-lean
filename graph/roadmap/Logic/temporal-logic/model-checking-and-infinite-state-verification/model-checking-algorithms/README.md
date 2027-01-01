@@ -4,7 +4,7 @@
 - [Fair CTL model checking](fair-ctl-model-checking.md)
 - [CTL model checking in linear time](ctl-model-checking-in-linear-time.md)
 - [LTL without next is invariant under stuttering](ltl-without-next-is-invariant-under-stuttering.md)
-- [BDD encoding of a finite Kripke structure](bdd-encoding-of-a-finite-kripke-structure.md)
+- [BDD encoding of a Kripke structure](bdd-encoding-of-a-finite-kripke-structure.md)
 - [Symbolic BDD model checker for CTL](symbolic-bdd-ctl-model-checker.md)
 - [Correctness of the symbolic BDD predecessor](correctness-of-symbolic-bdd-predecessor.md)
 - [Correctness of symbolic CTL model checking with BDDs](correctness-of-symbolic-ctl-model-checking-with-bdds.md)

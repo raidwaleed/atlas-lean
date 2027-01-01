@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/set-represented-by-a-bdd.md"}], "id": "af_670d34d31781a9ba3c3031a1", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.RepresentsSet"}}]}
