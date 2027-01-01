@@ -37,6 +37,8 @@ $$
 
 Check the hypotheses and normalization in Corollary 5.7 and the occurrence alternative in Proposition 5.6. Separate the alternative from the passage to the two minima.
 
+The source gets the alternative by the doubling method (Section 5, pp. 30–33), from the structure of degenerate principal series in Proposition 5.2. It attributes that proposition to Kudla and Rallis, to Kudla and Sweet, and to Yamana (p. 30).
+
 ## Sources
 
 - B. Sun and C.-B. Zhu, *Conservation relations for local theta correspondence*, arXiv:1204.2969v3 (2014), Corollary 5.7 and Proposition 5.6, and Proposition 1.6, equation (4), for $d_{D,\epsilon}$.
