@@ -1,18 +1,13 @@
-# Optimal screening profit is continuous and robust to small type perturbations
+# Continuity of the optimal screening revenue for finitely many types
 
-In [joint screening with known marginals](joint-screening-with-known-marginals.md), call $\pi, \pi' \in \Delta(\Theta)$ *$\delta$-close* if $\Theta$ can be partitioned into disjoint measurable sets $S_1, \dots, S_r$ such that $d(\theta, \theta') < \delta$ whenever $\theta, \theta'$ lie in the same $S_k$, and $\pi(S_k) = \pi'(S_k)$ for each $k$. Then:
+Let $(\Theta, X, u)$ be a [screening environment](screening-environment.md) with a finite set $\Theta$ of types and any compact metric space $X$ of allocations. For a probability distribution $\pi$ on $\Theta$, let $R^\ast(\pi)$ be the [optimal revenue](optimal-revenue.md): the supremum, over the [mechanisms](is-mechanism.md) $(x, t)$, of the expected payment $\int t\,d\pi$, and $0$ when there is no mechanism. Then $R^\ast$ is a continuous function of $\pi$, for the topology of weak convergence of probability distributions.
 
-1. for a screening environment $(\Theta, X, u)$ with $\Theta$ and $X$ finite, the maximum expected payment is a continuous function of $\pi \in \Delta(\Theta)$;
-2. for a fixed environment $(\Theta, X, u)$ and every $\epsilon > 0$ there is $\delta > 0$ such that for every mechanism $(x, t)$ there is a mechanism $(\tilde x, \tilde t)$ with $\tilde t(\theta') > t(\theta) - \epsilon$ whenever $d(\theta, \theta') < \delta$, and $\mathbb{E}_{\pi'}[\tilde t] > \mathbb{E}_\pi[t] - \epsilon$ whenever $\pi$ and $\pi'$ are $\delta$-close.
+See also [Screening mechanisms under small perturbations of the types](screening-mechanisms-under-small-perturbations-of-the-types.md).
 
-## Depends on
+## Remarks
 
-- [Joint screening with known marginals](joint-screening-with-known-marginals.md)
-
-## Proof depends on
-
-None.
+If $X$ is not empty, then for a screening environment $(\Theta, X, u)$ with $\Theta$ and $X$ finite, the maximum expected payment is a continuous function of $\pi \in \Delta(\Theta)$. The reason is that the supremum $R^\ast(\pi)$ is then attained, also for an infinite $X$: one may raise all payments of a mechanism by the same amount until the participation constraint of some type holds with equality. The incentive constraints of this type and the participation constraints then bound all payments, and the mechanisms with these bounds form a nonempty compact set, on which the expected payment is continuous.
 
 ## Sources
 
-- G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica* 85(2) (2017), 453–488: Section 4.1, Lemma 4.2, with the proof in the Appendix, and Lemma 4.3, due to Madarász and Prat (2012).
+- G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica* 85(2) (2017), 453–488: Section 4.1, Lemma 4.2, with the proof in the Appendix.
