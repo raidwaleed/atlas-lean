@@ -23,8 +23,8 @@ The question does not assume an answer.
 ## Remarks
 
 TOPP 27 poses the question for every simply connected polyhedron whose surface is meshed by an even number of
-quadrilaterals (Statement). It reports partial results, leaving planar realization open (Status/Conjectures and Partial and
-Related Results).
+quadrilaterals (Statement). It dates the partial closure of the problem to autumn 2006 (Status/Conjectures). Its account of
+partial results still leaves planar realization open (Partial and Related Results).
 
 ## Sources
 
