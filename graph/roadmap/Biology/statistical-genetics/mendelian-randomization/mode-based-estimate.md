@@ -12,7 +12,7 @@ The **mode-based estimate** (MBE) is the maximizer $\hat\beta_M = \arg\max_x f(x
 
 $$s = 0.9\, \min\!\big(\operatorname{sd}(\hat\beta_R),\, 1.4826\, \operatorname{mad}(\hat\beta_R)\big)\, L^{-1/5},$$
 
-where $\operatorname{mad}$ is the median absolute deviation from the median. Decreasing $\phi$ trades precision for lower bias. The MBE is consistent for $\beta$ when the (weighted) zero modal pleiotropy assumption holds.
+where $\operatorname{mad}$ is the median absolute deviation from the median. Decreasing $\phi$ trades precision for lower bias. Suppose that, as the sample sizes grow, each $\hat\beta_{Rj}$ converges in probability to $\beta + b_j$, where $b_j$ is the bias of the $j$-th ratio estimand, that the weights converge, and that the (weighted) zero modal pleiotropy assumption holds for these limits, and that the limits $\beta + b_j$ have positive median absolute deviation, so that $s$ tends to a positive limit. Then the MBE converges to $\beta$ in the iterated limit in which the sample sizes grow first and then $\phi \to 0$: for every $\varepsilon > 0$ there is $\phi_0 > 0$ such that, for each fixed $\phi < \phi_0$, with probability tending to one every maximizer of $f$ lies within $\varepsilon$ of $\beta$ (assumed here; not stated in the source). For a fixed $\phi$ the MBE need not converge to $\beta$, because the bandwidth $h = \phi s$ does not in general shrink as the sample sizes grow.
 
 ## Depends on
 
@@ -21,7 +21,7 @@ where $\operatorname{mad}$ is the median absolute deviation from the median. Dec
 
 ## Expansion
 
-As the sample size grows each $\hat\beta_{Rj}$ concentrates at $\beta + b_j$, and as the bandwidth shrinks the kernel density concentrates its mass at the distinct values $\beta + b$, each with mass equal to the total weight of the variants with bias $b$. Under ZEMPA the largest mass sits at $\beta$, so the maximizer converges there. Standard errors are obtained by parametric bootstrap.
+As the sample size grows each $\hat\beta_{Rj}$ concentrates at $\beta + b_j$, and as the bandwidth shrinks, which in general needs $\phi \to 0$, the kernel density concentrates its mass at the distinct values $\beta + b$, each with mass equal to the total weight of the variants with bias $b$. Under ZEMPA the largest mass sits at $\beta$, so the maximizer converges there. Standard errors are obtained by parametric bootstrap.
 
 ## Sources
 
