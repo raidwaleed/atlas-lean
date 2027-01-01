@@ -20,6 +20,8 @@ Because $f(0) = f(1)$, here $T_n(f; 0, 1) = \frac1n \sum_{k=0}^{n-1} f(k/n)$. Th
 
 The source's claims beyond the statement above. The error is bounded by a geometrically decaying quantity of order $e^{-2\pi a n}$, whereas for a $C^2$ nonperiodic integrand on $[0,1]$ the accuracy of the composite rule is in general only $O(n^{-2})$ (Javed and Trefethen, Section 1, p. 1). Trefethen and Weideman also prove the bound by Fourier series and aliasing: the trapezoidal sum aliases the Fourier coefficients $c_k$ of $f$, so that the error is the sum of the $c_{jn}$ over $j \ne 0$, and $|c_k| \le M e^{-2\pi a |k|}$, which follows by shifting the interval of integration to $\operatorname{Im} z = \mp a'$ for $a' < a$ and letting $a' \to a$ (Section 3, (3.4)–(3.11), pp. 394–395, and (3.17)–(3.18), p. 397, stated there for period $2\pi$ and written here for period $1$).
 
+In this route the Fourier series of $f$, with coefficients $c_k = \int_0^1 f(x) e^{-2\pi i k x}\, dx$, converges absolutely and uniformly, the trapezoidal sum aliases the coefficients, $T_n(f; 0, 1) - \int_0^1 f(x)\, dx = \sum_{j \ne 0} c_{jn}$, and summing the geometric series gives the bound.
+
 ## Related topics
 
 - [Euler–Maclaurin formula](../../../asymptotic-analysis/euler-maclaurin-formula-and-bernoulli-kernels/euler-maclaurin-formula.md): the expansion of the trapezoidal error for nonperiodic integrands, whose terms vanish for periodic ones.
