@@ -35,7 +35,7 @@ $$
 
 A point $x\in\Delta$ is a fixed point of $f$ if and only if $(Ax)_i=\pi(x)$ for every $i$ with $x_i>0$.
 
-The map $f$ is a discrete replicator dynamics of the symmetric game $(A,A)$, in which both players have the payoff matrix $A$.
+The map $f$ is a discrete replicator dynamics for the symmetric coordination game $(A,A)$, in which both players have the payoff matrix $A$. At the mixed strategies $x$ and $y$ both players receive $x^{\top}Ay$. This common payoff is a potential of the game, and when both play $x$ it is the mean fitness $\pi(x)=x^{\top}Ax$.
 
 By the Losert–Akin theorem every orbit of $f$ in $\Delta$ converges to a fixed point. With the last part of the theorem, for all initial frequencies outside a set of Lebesgue measure zero the limit is a linearly stable fixed point. So genetic diversity [survives](np-hardness-of-predicting-survival-of-genetic-diversity.md) exactly when the initial frequencies whose orbits converge to a linearly stable fixed point with at least two alleles of positive frequency form a set of positive Lebesgue measure in the sense of the last part of the theorem: deleting one coordinate maps this set onto a set of positive Lebesgue measure in $\mathbb R^{n-1}$.
 
