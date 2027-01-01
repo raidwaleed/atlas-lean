@@ -15,13 +15,9 @@ $$
 where $u'$ is the formal derivative with respect to $X$. It is the vector, not the
 polynomial sum, that is required to be nonzero. Moreover, every $a_i$ is nonconstant.
 
-## Depends on
+## Informally uses
 
-- [Shamsuddin derivations and simplicity](shamsuddin-derivation.md)
 - [Coefficients of the formal derivative](../../univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/coefficients-of-the-formal-derivative/statement.md)
-
-## Proof depends on
-
 - [Principal ideals](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Units of multivariate polynomial rings over reduced rings](../../multivariate-polynomials-and-their-coefficients/units-and-nilpotents-in-multivariate-polynomials/constant-units.md)
 

@@ -23,16 +23,9 @@ $R$. Equivalently, each member fixes $X$ and every $Y_i$.
 
 The source's claims beyond the statement above. For two variables ($n=1$), the authors credit Baltazar with the result for simple Shamsuddin derivations, and Mendes and Pan with its extension to every simple derivation of $K[X,Y]$ (arXiv:1608.04027v1, abstract and pp. 1–2) (not read; unverified).
 
-## Depends on
+## Informally uses
 
-- [Shamsuddin derivations and simplicity](shamsuddin-derivation.md)
-- [The conjugation stabilizer](isotropy-equations.md)
-
-## Proof depends on
-
-- [Fixing the base variable and preserving the blocks](fixed-base-variable.md)
-- [The polynomial obstruction within a block](equal-coefficient-obstruction.md)
-- [Algebra maps are determined by the variables](../../multivariate-polynomials-and-their-coefficients/algebra-maps-determined-by-the-variables.md)
+- [Coordinate equations for the isotropy group of a Shamsuddin derivation](isotropy-equations.md), for the equivalence of the two descriptions of the isotropy group.
 
 ## Sources
 
