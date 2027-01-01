@@ -28,33 +28,47 @@ $$
 ## Depends on
 
 - [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
+- [Bounded invertibility of the shifted free Laplacian](free-laplacian-resolvent-bounded-invertibility.md): the inverse $R_0(z)$ on the slit plane.
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Asymptotics of the modified Bessel kernel](modified-bessel-k-asymptotics-and-continuation.md): the definition of $K_\nu(w)$ for $\operatorname{Re}w>0$.
+- [Complex hyperbolic cosine](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-hyperbolic-cosine.md)
+- [A single-valued power for complex arguments](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/complex-powers-on-the-principal-branch/a-single-valued-power-for-complex-arguments.md)
 - [The free resolvent as a Laplace transform](laplace-transform-formula-for-the-free-resolvent.md)
 - [Fundamental solution of the heat equation](../../../partial-differential-equations/parabolic-equations/heat-equation/heat-kernel.md)
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 
 ## Proof depends on
 
+- [Bounded invertibility of the shifted free Laplacian](free-laplacian-resolvent-bounded-invertibility.md): $R_0(z)$ has Fourier multiplier $(|\xi|^2-z)^{-1}$ (Teschl, 2014, Section 7.3, Equation (7.32) and Theorem 7.17, p. 198).
 - [The free resolvent as a Laplace transform](laplace-transform-formula-for-the-free-resolvent.md)
+- [Gaussian kernel of the free heat semigroup on $L^2$](../../../partial-differential-equations/parabolic-equations/gaussian-smoothing/gaussian-kernel-of-the-free-heat-semigroup.md)
 - [Fundamental solution of the heat equation](../../../partial-differential-equations/parabolic-equations/heat-equation/heat-kernel.md)
+- [The heat kernel has total mass one](../../../partial-differential-equations/parabolic-equations/heat-equation/integral-heat-kernel.md)
 - [Fourier transform of a Gaussian on a real inner product space](../../../harmonic-analysis/time-frequency-representations/gaussian-fourier-transform.md)
 - [Product integral as an iterated integral](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
-- [Schwartz functions and their seminorm topology](../../../distributions/tempered-distributions/definitions-and-examples/schwartz-space.md)
-- [Asymptotics of the modified Bessel kernel](modified-bessel-k-asymptotics-and-continuation.md)
+- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
+- [Exponential integral for the modified Bessel function $K_\nu$](../../../special-functions/bessel-kernel/exponential-integral-for-the-modified-bessel-function.md): the positive-argument formula at $x=r\sqrt{-z}$ for real $z<0$ (Teschl, 2014, §7.5, (7.52), p. 202).
+- [Change of variables in the Lebesgue integral on the line](../../../real-functions/integration/change-of-variables-on-an-interval.md)
+- [Asymptotics of the modified Bessel kernel](modified-bessel-k-asymptotics-and-continuation.md): the exact values at orders $-1/2$ and $1/2$ for $\operatorname{Re}w>0$, giving the kernels in dimensions one and three (stated without proof in Teschl, 2014, §7.5, (7.58) and (7.59), p. 203).
+- [Young’s convolution bound for an integrable kernel](../../../potential-theory/harmonic-extension-to-a-half-space/young-lp-l1-convolution-bound.md): $\|\,|u|*|k|\,\|_2\le\|u\|_2\|k\|_1$ for $u\in L^2(\mathbb R^n)$ and $k\in L^1(\mathbb R^n)$, so convolution by $k$ is a bounded operator on $L^2(\mathbb R^n)$ (stated without proof in Dyatlov, 2026, §12.1.4, Remark 12.11).
+- [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
+- [Almost everywhere strong measurability of a convolution](../../../../MeasureTheory/integration/convolution/aestrongly-measurable-convolution.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
+- [Schwartz functions and their seminorm topology](../../../distributions/tempered-distributions/definitions-and-examples/schwartz-space.md)
+- [Schwartz functions are dense in weighted $L^2(\mathbb R^n)$](../../../function-spaces/fourier-sobolev-spaces/schwartz-density-in-weighted-l2.md): weight exponent zero.
+- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Holomorphic function](../../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
-- [Complex hyperbolic cosine](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-hyperbolic-cosine.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [Holomorphic parameter integrals with a local integrable majorant](../../../complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/holomorphic-integrals-with-local-measure-majorants.md)
+- [Holomorphic maps of several complex variables are analytic](../../../complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-of-differentiable-on.md)
+- [Identity theorem for analytic functions](../../../complex-analysis/cauchy-theory/identity-theorem-for-analytic-functions.md)
 
 ## Expansion
 
-- Prove that for every $z \in \mathbb C \setminus [0, \infty)$, $H_0 - zI$ is boundedly invertible on $L^2(\mathbb R^n)$ with $\widehat{R_0(z)u}(\xi) = (|\xi|^2 - z)^{-1} \widehat u(\xi)$ (Teschl, 2014, Section 7.3, Equation (7.32) and Theorem 7.17, p. 198).
-- Prove that for every $t > 0$ and $u \in L^2(\mathbb R^n)$, $(e^{-tH_0}u)(x) = (4\pi t)^{-n/2} \int_{\mathbb R^n} \exp(-|x - y|^2 / (4t)) u(y)\, dy$ (stated without proof in Teschl, 2014, Section 7.5, Equation (7.49), p. 202).
-- Prove that, with the [hyperbolic cosine](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-hyperbolic-cosine.md) $\cosh$, for real $z < 0$ and $r > 0$, $\int_0^\infty (4\pi t)^{-n/2} \exp(tz - r^2 / (4t))\, dt = \frac{1}{2\pi} (\sqrt{-z} / (2\pi r))^{n/2 - 1} \int_0^\infty \cosh((n/2 - 1) s) \exp(-\sqrt{-z}\, r \cosh s)\, ds$ (Teschl, 2014, Section 7.5, Equation (7.52), p. 202).
 - Prove that for all [Schwartz functions](../../../distributions/tempered-distributions/definitions-and-examples/schwartz-space.md) $\phi, \psi \in \mathcal S(\mathbb R^n)$, the double integral $\int_{\mathbb R^n} \int_{\mathbb R^n} \phi(x) G_n(z, |x - y|) \psi(y)\, dy\, dx$ is [holomorphic](../../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md) on $\mathbb C \setminus [0, \infty)$ (stated without proof in Teschl, 2014, Section 7.5, Equation (7.57), p. 203).
 - Prove that for every $z \in \mathbb C \setminus [0, \infty)$ and $\phi, \psi \in \mathcal S(\mathbb R^n)$, $\langle \bar\phi, R_0(z)\psi \rangle = \int_{\mathbb R^n} \int_{\mathbb R^n} \phi(x) G_n(z, |x - y|) \psi(y)\, dy\, dx$ (Teschl, 2014, Section 7.5, Equation (7.57), p. 203).
-- Prove that convolution on $\mathbb R^n$ by an $L^1(\mathbb R^n)$ kernel defines a [bounded operator](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md) on $L^2(\mathbb R^n)$ (stated without proof in Dyatlov, 2026, Section 12.1.4, Remark 12.11).
-- Prove that for $n = 1$ with $a = \sqrt{-z}$ ($\operatorname{Re} a > 0$) and $r > 0$, $\frac{1}{2\pi}(a/(2\pi r))^{-1/2} K_{-1/2}(ar) = e^{-ar}/(2a)$ (stated without proof in Teschl, 2014, Section 7.5, Equation (7.58), p. 203).
-- Prove that for $n = 3$ with $a = \sqrt{-z}$ ($\operatorname{Re} a > 0$) and $r > 0$, $\frac{1}{2\pi}(a/(2\pi r))^{1/2} K_{1/2}(ar) = e^{-ar}/(4\pi r)$ (stated without proof in Teschl, 2014, Section 7.5, Equation (7.59), p. 203).
 
 ## Sources
 
