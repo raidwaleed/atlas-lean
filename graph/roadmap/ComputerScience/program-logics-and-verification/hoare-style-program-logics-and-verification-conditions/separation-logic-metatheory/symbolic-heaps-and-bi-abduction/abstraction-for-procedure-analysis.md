@@ -16,6 +16,8 @@ The notation builds on [Symbolic heaps with list segments](symbolic-heaps-with-l
 ## Depends on
 
 - [Symbolic heaps with list segments](symbolic-heaps-with-list-segments.md)
+- [Acyclic list segments of a given length](acyclic-list-segments-of-a-given-length.md)
+- [Satisfaction of symbolic heaps with list segments](satisfaction-of-symbolic-heaps-with-list-segments.md)
 
 ## Proof depends on
 

@@ -9,6 +9,7 @@ Given a frame-inference procedure with $\mathrm{Frame}(H_0, H_1) = L \ne \mathrm
 ## Depends on
 
 - [Symbolic heaps with list segments](symbolic-heaps-with-list-segments.md)
+- [Valid entailments between symbolic heaps with list segments](valid-entailments-between-symbolic-heaps-with-list-segments.md)
 
 ## Sources
 
