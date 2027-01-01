@@ -14,9 +14,32 @@ Erdős Problem 67: if `f : ℕ → {-1, +1}` then is it true that for every `C >
 -/
 
 /-
-The proof follows T. Tao, The Erdős discrepancy problem, Discrete Analysis 2016, Paper No. 1, with
-Weyl differencing in place of the Vinogradov–Korobov zero-free region in his Lemma 4.1. This
-formalisation makes no claim of independence or priority.
+First proved by T. Tao, The Erdős discrepancy problem, Discrete Analysis 2016, Paper No. 1. This
+proof is similar to his, with these changes:
+- Lemma 4.1: Tao uses the Vinogradov–Korobov zero-free region. Here, for the two twists used in the
+  proof, Weyl differencing helps show that their heights differ by less than `1`
+  (`Separation.lean`). Comparing them at `X` and `⌊X ^ (δ / 2)⌋` then bounds the height at `X`
+  (`Dichotomy.lean`).
+- Section 2: Tao passes to a limit. Here the Fourier reduction keeps, for every cutoff `N`, a finite
+  weighted family of phase functions (`FourierReduction.lean`), and the contradiction is drawn from
+  these finite families.
+- Section 3: Tao uses Theorem 1.3 of his paper The logarithmically averaged Chowla and Elliott
+  conjectures for two-point correlations (not read; unverified) (Forum Math. Pi 2016). Here that
+  input is proved in a weaker form, with `x` large depending on `ω` (`LogCorrelations.lean`),
+  which suffices for the argument. It is derived from the averaged correlations of
+  `AIMAnalyticNumberTheoryProblem41Question1.lean`, restated uniformly in the function
+  (`ShortSums.lean`, `PrimeShifts.lean`), and from that file's `fluctuation_bound`, applied to
+  blocks of one fixed length read cyclically (`EntropyDecrement.lean`).
+- Section 4, after Lemma 4.1: Tao splits off a factor close to `1` and sets some residue classes
+  aside. Here the means of `g(n) n ^ (i t)` are found in all residue classes at once, in an argument
+  by contradiction along an ultrafilter over counterexamples at scales `X → ∞`
+  (`PretentiousCase.lean`, `ResidueProfiles.lean`).
+- Section 4, the variance bound: Tao counts the scales with `q ^ i < √H`. Here the count is over the
+  `i < k` with `2 q ^ i ≤ H` (`CharacterLike.lean`).
+- The last step: Tao chooses a function by a probabilistic argument. Here the weighted means over
+  the finite family of three statistics are at most `3`, `3` and `12` times `C ^ 2 + 1`, while for
+  each function their sum is at least `20 (C ^ 2 + 1)` (`signSequenceUnboundedDiscrepancy_holds`).
+This formalisation makes no claim of independence or priority.
 
 The theorem is `signSequenceUnboundedDiscrepancy_holds`, at the end of this file; the steps are in
 the folder `SignSequenceDiscrepancyErdosProblem67`. For every cutoff `N`, `FourierReduction.lean`
