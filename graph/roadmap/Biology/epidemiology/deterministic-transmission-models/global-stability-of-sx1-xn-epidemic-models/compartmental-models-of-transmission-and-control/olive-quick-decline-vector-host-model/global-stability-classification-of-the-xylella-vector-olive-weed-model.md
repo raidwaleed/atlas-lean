@@ -6,13 +6,13 @@ $$\begin{aligned}U'&=rM(1-U)-\big[\beta(1-X)+\gamma(1-W)\big]U, & F'&=F\big[r(M-
 
 with nonnegative parameters and $q>\ell$ (so that the healthy olive biomass $C(q-\ell)$ at $E_1$ and $E_4$ is positive, as assumed in the source's (24) and Propositions 3–4); $\lambda$ and $\eta$ are the transmission rates from infected vectors to olives and to weeds, and $h_1$ is an extra weed-removal rate (weed control). Fractions stay in $(0,1)$ and totals stay bounded, so the box $\bar{\mathcal U}$ is invariant.
 
-**Equilibria.** $E_1$: disease-free, $(U,X,W)=(1,1,1)$, $M=C_2a$, $N=C(q-\ell)$, $F=\chi^{-1}(M-n/r)$. $E_2$: endemic with a nontrivial olive biomass. $E_3$: endemic with olive biomass collapsed, $N=0$. $E_4=(U,0,1,C(q-\ell),W,0)$: vectors and weeds eradicated, olives healthy.
+**Equilibria.** $E_1$: disease-free (for $h_1=0$), $(U,X,W)=(1,1,1)$, $M=C_2a$, $N=C(q-\ell)$, $F=\chi^{-1}(M-n/r)$. $E_2$: endemic with a nontrivial olive biomass. $E_3$: endemic with olive biomass collapsed, $N=0$. $E_4=\{(U,0,1,C(q-\ell),1,0):U\in[0,1]\}$: vectors and weeds eradicated, olives healthy; this is a segment of equilibria, since the vector fraction $U$ does not change once $F=M=0$, $X=W=1$.
 
 **Theorem.** Assume $a>0$.
 1. If $C_2(a-\delta)>n/r$ and $\lambda$ is small enough that the olive susceptible fraction at $E_2$ satisfies $X_2\in\big(\tfrac{\mu+\ell}{\mu+q},1\big)$, then $E_2$ is globally asymptotically stable in $\mathcal{U}$ (resistant cultivars coexist with the infection).
 2. If $h_1=0$, $C_2(a-\delta)>n/r$ and $\lambda$ is large enough that $X_2<\tfrac{\mu+\ell}{\mu+q}$, then $E_3$ is globally asymptotically stable in $\mathcal{U}\cup\{N=0\}$ (susceptible cultivars are lost).
-3. If $C_2a>n/r$ and $\lambda=\eta=0$, the disease-free $E_1$ is globally asymptotically stable.
-4. If $h_1>a$, i.e. weeds are removed faster than they regrow, then $E_4$ is globally asymptotically stable in $\bar{\mathcal U}\setminus\{N=0\}$: removing the weed reservoir eliminates the vector and saves the olive trees without removing them.
+3. If $h_1=0$ and $\alpha+q+\mu-b\ell>0$ (assumed here; source not consulted), $C_2a>n/r$ and $\lambda=\eta=0$, the disease-free $E_1$ is globally asymptotically stable.
+4. If $h_1>a$, i.e. weeds are removed faster than they regrow, and $n>0$ and $\alpha+q+\mu-b\ell>0$ (assumed here; source not consulted), then every solution in $\bar{\mathcal U}\setminus\{N=0\}$ that starts with $X>0$ (assumed here; source not consulted) converges to the segment $E_4$, that is $(F,X,N,W,M)\to(0,1,C(q-\ell),1,0)$: removing the weed reservoir eliminates the vector and saves the olive trees without removing them.
 
 ## Expansion
 
