@@ -10,10 +10,10 @@ $$\frac{\beta_{G_jY\mid S_2=1}}{\beta_{G_jX\mid S_1=1}}=\frac{\beta_{G_jY}}{\bet
 
 if, for every valid instrument $G_j$, either
 
-- (a) $S_1\perp G_j$ or $S_1\perp X\mid G_j$ in population I, and $S_2\perp G_j$ or $S_2\perp Y\mid G_j$ in population II; or
+- (a) $S_1\perp (G_j,X)$ or $S_1\perp X\mid G_j$ in population I, and $S_2\perp (G_j,Y)$ or $S_2\perp Y\mid G_j$ in population II (the joint independences are assumed here; source not consulted); or
 - (b) $G_j\perp Y\mid S_2$ and $G_j\perp Y$ in population II.
 
-**Theorem 2 (binary exposure and outcome, odds ratios).** When $X$ and $Y$ are binary and associations are log odds ratios, the same conclusion holds with the conditions $S_1\perp G_j$ and $S_2\perp G_j$ in (a) replaced by $S_1\perp G_j\mid X$ and $S_2\perp G_j\mid Y$, which non-collapsibility of the odds ratio requires; in particular selection depending only on the outcome in sample II (case-control sampling) leaves the ratio unchanged.
+**Theorem 2 (binary exposure and outcome, odds ratios).** When $X$ and $Y$ are binary and associations are log odds ratios, the same conclusion holds with the conditions $S_1\perp (G_j,X)$ and $S_2\perp (G_j,Y)$ in (a) replaced by $S_1\perp G_j\mid X$ and $S_2\perp G_j\mid Y$, which non-collapsibility of the odds ratio requires; in particular selection depending only on the outcome in sample II (case-control sampling) leaves the ratio unchanged.
 
 ## Depends on
 
@@ -21,7 +21,7 @@ if, for every valid instrument $G_j$, either
 
 ## Expansion
 
-Selection acts by conditioning on a collider or a descendant in the causal graph $G_j\to X\to Y$, $U\to X$, $U\to Y$. If selection is independent of $G_j$, the instrument's distribution in the selected sample is unchanged and its association with the downstream variable is preserved; if selection depends on the downstream variable only through $G_j$, conditioning on $S$ is conditioning on a function of $G_j$ and again leaves the slope intact. Condition (b) covers the null case: if $G_j$ is independent of $Y$ with and without selection, both numerators vanish. Selection that depends jointly on $X$ and $Y$, or on $G$ and $Y$, in sample II opens a collider path and generally biases the ratio, which matches the simulation finding that such mechanisms in the outcome sample cause the largest biases.
+Selection acts by conditioning on a collider or a descendant in the causal graph $G_j\to X\to Y$, $U\to X$, $U\to Y$. If selection is independent of $G_j$ and the downstream variable jointly, their joint distribution in the selected sample is unchanged and so is their association; if selection is independent of $G_j$, the instrument's distribution in the selected sample is unchanged, but that alone does not preserve its association with the downstream variable, since selection may then still depend on the downstream variable differently for different genotypes; if selection depends on the downstream variable only through $G_j$, conditioning on $S$ is conditioning on a function of $G_j$ and again leaves the slope intact. Condition (b) covers the null case: if $G_j$ is independent of $Y$ with and without selection, both numerators vanish. Selection that depends jointly on $X$ and $Y$, or on $G$ and $Y$, in sample II opens a collider path and generally biases the ratio, which matches the simulation finding that such mechanisms in the outcome sample cause the largest biases.
 
 ## Sources
 
