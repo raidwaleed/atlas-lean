@@ -16,9 +16,9 @@ and, when $\operatorname{tr}(K) = N$ (standardized genotypes), $\hat\sigma_g^2 =
 
 $$L_B = \frac{1}{BM^2}\sum_{b=1}^B\left\|XX^\top z_b\right\|_2^2, \qquad z_b \overset{\text{iid}}{\sim} N(0, I_N),$$
 
-and solves the same normal equations with $L_B$ in place of $\operatorname{tr}(K^2)$, for total cost $O(NMB)$. The estimate is biased, with bias vanishing as $B$ grows, and its variance is approximately
+and solves the same normal equations with $L_B$ in place of $\operatorname{tr}(K^2)$, for total cost $O(NMB)$. The estimate tends to $\hat\sigma_g^2$ in probability as $B$ grows. Its exact mean and variance need not exist, since its denominator $L_B - N$ has a positive probability density at $0$; for these Gaussian probes, the first-order (delta-method) approximation of its variance is
 
-$$\operatorname{Var}(\tilde\sigma_g^2) \approx \operatorname{Var}(\hat\sigma_g^2) + \frac{1}{B}\frac{\sigma_g^4\operatorname{tr}(K^2)}{(\operatorname{tr}(K^2) - N)^2}.$$
+$$\operatorname{Var}(\tilde\sigma_g^2) \approx \operatorname{Var}(\hat\sigma_g^2) + \frac{1}{B}\frac{2\sigma_g^4\operatorname{tr}(K^4)}{(\operatorname{tr}(K^2) - N)^2}.$$
 
 SNP heritability is reported as $\tilde\sigma_g^2/s_y^2$ with $s_y^2 = y^\top y/(N-1)$.
 
