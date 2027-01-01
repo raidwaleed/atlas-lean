@@ -1,17 +1,10 @@
 # Existence of minimal normal subgroups inside a normal subgroup
 
-Let $N$ be a nontrivial normal subgroup of a finite group $G$. Then $N$ contains a minimal normal subgroup $M$ of $G$. That is, $1 < M \le N$, $M$ is normal in $G$, and the only subgroups of $M$ normal in $G$ are the trivial subgroup and $M$ itself.
+Let $N$ be a nontrivial [normal subgroup](../../group-basics/normal-subgroup.md) of a finite group $G$. Then $N$ contains a [minimal normal subgroup](../../periodic-and-locally-finite-groups/centralizer-dimension-of-locally-finite-groups/is-minimal-normal.md) $M$ of $G$. That is, $1 < M \le N$, $M$ is normal in $G$, and the only subgroups of $M$ normal in $G$ are the trivial subgroup and $M$ itself.
 
-## Depends on
+## Proof sketch
 
-- [Finite set](../../../SetTheory/finite-sets/finite-set.md)
-- [Normal subgroup](../../group-basics/normal-subgroup.md)
-- [Minimal normal subgroups](../../periodic-and-locally-finite-groups/centralizer-dimension-of-locally-finite-groups/is-minimal-normal.md)
-
-## Proof depends on
-
-- [The powerset of a finite set is finite](../../../SetTheory/finite-sets/finiteness-of-subsets-and-ranges/the-powerset-of-a-finite-set-is-finite/the-powerset-of-a-finite-set-is-finite.md)
-- [Well-founded induction](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md)
+The set $G$ is finite, so it [has only finitely many subsets](../../../SetTheory/finite-sets/finiteness-of-subsets-and-ranges/the-powerset-of-a-finite-set-is-finite/the-powerset-of-a-finite-set-is-finite.md), and $G$ has only finitely many subgroups. The nontrivial normal subgroups of $G$ that are contained in $N$ form a finite set, and $N$ belongs to it. Let $M$ be a member that is minimal under inclusion. A nontrivial normal subgroup of $G$ contained in $M$ is a member too, so it equals $M$.
 
 ## Sources
 
