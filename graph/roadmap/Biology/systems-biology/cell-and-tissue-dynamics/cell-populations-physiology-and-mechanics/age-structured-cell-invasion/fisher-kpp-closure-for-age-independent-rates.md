@@ -10,6 +10,8 @@ with $u\to0$ as $a\to\infty$. Age-independent rates $\mu(P)$, $\beta(P)$ are con
 
 **Lemma.** If $\mu(a,P)=\mu(P)$ and $\beta(a,P)=\beta(P)$, then $P$ solves $\partial_tP=\kappa\,\partial_x^2P+[\beta(P)-\mu(P)]P$; for affine feedback $\beta=\beta_0-\beta_1P$, $\mu=\mu_0+\mu_1P$ this reads $\partial_tP=\kappa\,\partial_x^2P+\big[(\beta_0-\mu_0)-(\beta_1+\mu_1)P\big]P$, and when $\beta_0>\mu_0$ and $\beta_1+\mu_1>0$ it is the Fisher–KPP equation with $r=\beta_0-\mu_0$ and $K=(\beta_0-\mu_0)/(\beta_1+\mu_1)$.
 
+Integrating the transport equation in $a$ and using the renewal condition gives this closure: the boundary at $a=0$ contributes $2\beta(P)P$, and the loss terms contribute $-[\mu(P)+\beta(P)]P$.
+
 ## Depends on
 
 None.
