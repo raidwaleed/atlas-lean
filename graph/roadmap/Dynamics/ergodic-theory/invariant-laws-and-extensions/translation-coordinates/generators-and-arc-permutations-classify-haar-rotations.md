@@ -21,6 +21,8 @@ The remainder is in $\{0,\ldots,q-1\}$. The map permutes the half-open arcs $[j/
 
 The source's claims beyond the statement above. The rotations by $1/5$ and $2/5$ are isomorphic modulo null sets, but no homeomorphism of the circle conjugates them (Benoist and Paulin, E.2.6(1–6), p. 15 (not read; unverified)).
 
+**A direct test on the circle.** The same exercise also uses the overlap of translates, with hints on p. 17 (not read; unverified). This is a direct way to test what a measured conjugacy must preserve. For Haar probability $m$ and measurable sets $A,B$, the overlap $u(t)=m(A\cap(B+t))$ is continuous: approximate $B$ in symmetric-difference measure by a finite union of arcs. Translating that union by a small angle changes its overlap with $A$ by at most the measure swept out at its finitely many endpoints, and the approximation error is uniform in the angle. Integrating first in $t$ gives $\int u\,dm=m(A)m(B)$. For an event $A$ invariant under an irrational rotation and $B=A$, $u$ equals $m(A)$ on a dense subgroup. Its mean then forces $m(A)\in\{0,1\}$. The overlap also separates an irrational angle $a$ from $2a$: choose lags $n_i$ with $n_i a\to1/2$. A quarter-circle interval has limiting self-overlap zero at those lags, whereas for any candidate image of that interval under a conjugacy the shifts $2n_i a\to0$ give limiting overlap $1/4$. In contrast the angles $1/5$ and $2/5$ have the same period and admit a measure-preserving relabelling, but no circle homeomorphism conjugates them: a homeomorphism preserves or reverses cyclic order, and a step of two among five points is neither a step of one nor its reverse.
+
 ## Depends on
 
 - [Isomorphism modulo null sets](../../kolmogorov-sinai-entropy/is-isomorphic-mod0.md)
