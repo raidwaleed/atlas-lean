@@ -27,6 +27,10 @@ If $K$ is bounded on the whole Hilbert space, the conclusion holds for every $\p
 - [Orthogonal decomposition by spectral type](../../../spectral-theory/spectrum-of-self-adjoint-operators/orthogonal-decomposition-by-spectral-type.md): $P^{\rm ac}$ is a spectral projection of $A$ and its range reduces $A$.
 - [Weak decay of absolutely continuous spectral orbits](weak-decay-of-absolutely-continuous-spectral-orbits.md)
 
+## Remarks
+
+The source's claims beyond the statement above. The sign in the hypothesis does not matter: if $K(A+iI)^{-1}$ is compact, then so is $K(A-iI)^{-1}$ (§5.2, after (5.17), p. 152) (not read; unverified).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=164), 2nd ed., AMS Graduate Studies in Mathematics 157, §5.2, coefficient measures and time evolution on p. 151, (5.17), and the second limit of Theorem 5.7, (5.18), p. 152; Lemma 7.7, p. 191. The separability convention is fixed in §1.2, p. 48.
