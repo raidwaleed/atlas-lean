@@ -48,6 +48,8 @@ and a uniform bound on the total variation of $u_k(\cdot, t)$ for $0 \le t \le T
 assumes bounded almost everywhere convergence (Section 2.2, p. 4, Assumption 1 and Theorem 1, p. 5 of
 arXiv:2206.10943v1).
 
+No source is credited here for the form that follows.
+
 **General form.** The conclusion holds for every fixed stencil and under weaker assumptions. Let $f : \mathbb{R} \to \mathbb{R}$
 be continuous and let a scheme for $u_t + f(u)_x = 0$ be in conservation form,
 $U_j^{n+1} = U_j^n - \lambda\big(F(U_{j-p}^n, \dots, U_{j+q}^n) - F(U_{j-p-1}^n, \dots, U_{j+q-1}^n)\big)$ with fixed
