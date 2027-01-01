@@ -13,6 +13,9 @@ Mathematics Subject Classification (MSC2020): 16U20.
 ## Arithmetic and the original ring
 
 - [The numerator homomorphism into a left Ore localization](numerator-map.md)
+- [Skew polynomial rings over left Ore domains](skew-polynomial-rings-over-left-ore-domains.md)
+- [Skew polynomial rings over right Ore domains](skew-polynomial-rings-over-right-ore-domains.md)
+- [Exactness of the Ore localisation of modules](exactness-of-ore-localisation-of-modules.md)
 - [Left regular denominators make the numerator map injective](injective-numerator-map.md)
 
 ## Related results
