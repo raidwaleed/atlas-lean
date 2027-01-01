@@ -31,6 +31,12 @@ $$
 
 A good expansion compares the runs of the algorithm on the processes $M_{a^\ast}$ with its run on one process without a special action, which agree until the special action is played or an episode reaches the last stage outside of the terminal state.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+The source contrasts this lower bound with the generative-model setting, where realizability plus a gap admits polynomial sample complexity. Gap assumptions that make generative-model planning easy do not rescue online learning.
+
 ## Sources
 
 - Y. Wang, R. Wang and S. M. Kakade, "An Exponential Lower Bound for Linearly Realizable MDP with Constant Suboptimality Gap", Advances in Neural Information Processing Systems 34 (NeurIPS 2021). Numbers from arXiv:2103.12690v2: Section 3 (setting), Assumptions 1 and 2, Theorem 1 (not read; unverified). <https://arxiv.org/abs/2103.12690v2>, for the lower bound. The proof is derived here.
