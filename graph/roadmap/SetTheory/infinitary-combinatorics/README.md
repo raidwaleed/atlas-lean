@@ -18,6 +18,8 @@ Mathematics Subject Classification (MSC2020): 03E05.
 - [Pseudo-intersection and tower numbers](pseudo-intersection-and-tower-numbers/README.md)
 - [Square principle](square-principle/README.md)
 - [Ramsey ultrafilter](is-ramsey-ultrafilter.md)
+- [Independent families of subsets of an infinite cardinal](independent-families-of-subsets.md)
+- [Complete ultrafilters on a successor cardinal](complete-ultrafilters-on-a-successor-cardinal.md)
 - [Δ-system](is-delta-system.md)
 - [Monochromatic sub-boxes of ℵ₁³ colourings (Erdős Problem 1128, disproved)](erdos-problem1128/README.md)
 - [Cofinality of partial orders, scales and Shelah's pcf theory](scales-and-possible-cofinalities/README.md)
