@@ -8,8 +8,6 @@ A configuration $z$ [has angular frequency vector](has-angular-frequency.md) $\o
 
 $$\frac{1}{T}\int_0^T \operatorname{Im}F_k(\varphi_t(z))\,dt \to \omega_k \qquad (T \to \infty).$$
 
-Write $C_k(z) = z_k/|z_k|$, and let $\gamma_T$ be the curve traced by the solution $\varphi_t(z)$, $t \in [0,T]$. The change in argument of its $k$-th coordinate is $\Delta\arg C_k(\gamma_T) = \int_0^T \operatorname{Im}F_k(\varphi_t(z))\,dt$, so $\omega_k$ is the average change of that argument per unit time. For phase oscillators $\dot\theta = Y(\theta)$ on $\mathbb{T}^n$ (embedded by $z_k = e^{i\theta_k}$) this is $\omega_k = \lim_{T\to\infty}\hat\theta_k(T)/T$ for a continuous lift $\hat\theta$.
-
 Write $\Gamma_\omega = \{\gamma \in \Gamma : \gamma\omega = \omega\}$ for the isotropy subgroup.
 
 **Definition.** A set $A \subseteq \mathbb{C}_\bullet^n$ is a *weak chimera* if it is compact, connected (in particular nonempty), [chain-recurrent](is-chain-recurrent.md) and invariant under the flow, $\varphi_t(A) \subseteq A$ for every $t \in \mathbb{R}$, and
@@ -28,6 +26,8 @@ The condition constrains only the points at which the angular frequency vector e
 3. Let $z$ have angular frequency vector $\omega$, and suppose there are $j \ne \ell$ and $M, R > 0$ with $\int_0^T \operatorname{Im}F_\ell(\varphi_t(z))\,dt < M$ and $\int_0^T \operatorname{Im}F_j(\varphi_t(z))\,dt > RT$ for all $T > 0$. Then $\Gamma_\omega \ne \Gamma$.
 
 ## Remarks
+
+The source's claims beyond the statement above. Write $C_k(z) = z_k/|z_k|$, and let $\gamma_T$ be the curve traced by the solution $\varphi_t(z)$, $t \in [0,T]$. The change in argument of its $k$-th coordinate is $\Delta\arg C_k(\gamma_T) = \int_0^T \operatorname{Im}F_k(\varphi_t(z))\,dt$, so $\omega_k$ is the average change of that argument per unit time (Section 3.1, (12)–(14)). For phase oscillators $\dot\theta = Y(\theta)$ on $\mathbb{T}^n$ (embedded by $z_k = e^{i\theta_k}$) this is $\omega_k = \lim_{T\to\infty}\hat\theta_k(T)/T$ for a continuous lift $\hat\theta$ (Section 4, (18)–(19) and the limit after them).
 
 **The source's versions.** The standing assumptions on $F$: (a) (11) generates well-defined dynamics on $\mathbb{C}_\bullet^n$, (b) $\omega(z)\subset\mathbb{C}_\bullet^n$ for every $z\in\mathbb{C}_\bullet^n$, and (c) along every trajectory $z(t)$ the derivative $C_k'(z(t)):=\frac{d}{dt}C_k(z(t))$ exists (Section 3.1). Quasi-regular points: for a flow $\Phi_t:X\to X$, $t\in\mathbb{R}$, on a compact differentiable manifold $X$, Theorem 1 (Schwartzman 1957; Oxtoby 1952) says that the points that fail to be quasi-regular form a set of measure zero for every finite $\Phi_t$-invariant measure on $X$ (Section 2.1). The convention for averages: the limit exists, in particular, for every quasi-regular initial condition $x_0$, and from then on $x_0\in X$ is always taken quasi-regular whenever averages (7) are computed (Section 2.3).
 
@@ -51,4 +51,4 @@ Derived here, not stated in the source: the full-measure statement of Theorem 1 
 
 ## Sources
 
-- Bick C, "Isotropy of Angular Frequencies and Weak Chimeras with Broken Symmetry", *Journal of Nonlinear Science* 27(2) (2017), 605–626, Abstract, Sections 1, 2.1, 2.3, 3.1, 3.2 and 4, Eqs. (11)–(15), Definitions 2–3, Propositions 2–3 and Theorem 1, <https://doi.org/10.1007/s00332-016-9345-2>, PMCID PMC5367817.
+- Bick C, "Isotropy of Angular Frequencies and Weak Chimeras with Broken Symmetry", *Journal of Nonlinear Science* 27(2) (2017), 605–626, Abstract, Sections 1, 2.1, 2.3, 3.1, 3.2 and 4, Eqs. (11)–(15) and (18)–(19), Definitions 2–3, Propositions 2–3 and Theorem 1, <https://doi.org/10.1007/s00332-016-9345-2>, PMCID PMC5367817.
