@@ -21,6 +21,10 @@ $$
 - [Quantitative validity as a bound on the weakest prepotential](validity-by-weakest-prepotential.md)
 - [Derivability from the weakest prepotential](derivability-from-the-weakest-prepotential.md)
 
+## Proof sketch
+
+By [determinism](timed-execution-determinism.md), the [weakest prepotential](weakest-prepotential.md) $\mathrm{wp}(c,Q)$ is well defined. The source's [weakest-prepotential lemma](derivability-from-the-weakest-prepotential.md) derives $\vdash_2\{\mathrm{wp}(c,Q)\}\,c\,\{Q\}$. Validity [is equivalent](validity-by-weakest-prepotential.md) to $\mathrm{wp}(c,Q)\le P$ pointwise, so consequence gives the required derivation (Haslbeck and Nipkow, TACAS 2018, Section 3.2, Lemma 2 and Theorem 6) (not read; unverified).
+
 ## Sources
 
 - M. P. L. Haslbeck and T. Nipkow, "Hoare logics for time bounds: a study in meta theory", *Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2018)*, LNCS 10805, Springer, 2018, [Nipkow's copy](https://www21.in.tum.de/~nipkow/pubs/tacas18.pdf), Section 3.2, Fig. 3 on p. 8 and Theorem 6 on p. 9.
