@@ -10,6 +10,8 @@ Let $\rho(k)$ be the [Pearson correlation](pair-correlation.md) of $\delta_k$ an
 - the reconstruction error $e(k)$, the mean over the runs of their Frobenius errors, is nonnegative;
 - if some candidate rank is retained, there is a greatest retained rank.
 
+The same conclusions hold when the number of runs depends on the rank. Each candidate rank $k$ then has its own positive number $r_k$ of runs, and the consensus matrix $\bar C_k$ and the error $e(k)$ are means over these $r_k$ runs. The Lean statement linked to this page covers only the case of one common number of runs.
+
 ## Remarks
 
 Ranks are compared by $\rho(k)$ together with the average reconstruction error $\lVert A - W H\rVert_F$; a rank is retained while $\rho(k)$ stays high and the error curve still falls steeply, and the chosen $k$ is the largest such rank.
