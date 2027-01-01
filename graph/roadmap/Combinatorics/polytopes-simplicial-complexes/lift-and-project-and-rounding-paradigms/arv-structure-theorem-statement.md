@@ -16,6 +16,8 @@ Not broken down here.
 
 The source's claims beyond the statement above. By Remark 2 (p. 5:9) the value of $\Delta$ is best possible up to a constant factor. The Boolean hypercube $\{-1,1\}^d$, scaled to unit vectors, shows it: with $n = 2^d$, the isoperimetric inequality gives every two subsets of $\Omega(n)$ points a pair, one from each, at squared distance $O(1/\sqrt{\log n})$. The alternative route the source credits to Lee is described on the [set-find page](set-find-reaches-log-two-thirds-separation.md).
 
+No source is credited here for the form that follows.
+
 **Form for the unit ball.** Every well-spread $n$-point negative-type metric space embedded in the unit Euclidean ball contains two subsets of size $\Omega(n)$ whose pairwise $\ell_2^2$ distance is $\Omega(1 / \sqrt{\log n})$, achieving separation $\Omega(1 / \sqrt{\log n})$ rather than the $\Omega(1 / \log n)$ guarantee for general finite metrics.
 
 Let $n \ge 2$ and let $v_1, \dots, v_n \in \mathbb{R}^d$ define an $n$-point $\ell_2^2$ (negative-type) semimetric satisfying:
