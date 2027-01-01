@@ -8,6 +8,7 @@ Proof. Let $N(t) = \max\{k : T_k \le t\}$ and $R(t)$ the up time in $[0, t]$. By
 
 - [Availability of a two-state repairable component](availability-of-a-two-state-repairable-component.md): the limiting probability of being up.
 - [Long-run cost rate of an age-replacement policy](long-run-cost-of-age-replacement.md): renewal–reward for replacement policies.
+- [Jump-and-holding-time construction of a minimal CTMC](../../markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/jump-and-holding-time-construction-for-minimal-ctmcs.md): applied to a two-state Markov component, started up, with failure rate $\lambda \ge 0$ and repair rate $\mu \ge 0$. If $\lambda, \mu > 0$, the $U_k$ and $D_k$ are independent exponentials of rates $\lambda$ and $\mu$. If $\lambda = 0$, the component stays up; if $\mu = 0 < \lambda$, it stays down after its first failure, which comes at a finite time almost surely.
 
 ## Sources
 
