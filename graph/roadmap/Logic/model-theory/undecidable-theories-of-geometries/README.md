@@ -32,6 +32,7 @@ See also the [axioms for metric Wu planes and origami planes](../part-01/axioms-
 - [A first-order sentence for tile matching](tile-matching-first-order-sentence.md)
 - [The Cartesian incidence–orthogonality plane over a field](cartesian-incidence-orthogonality-plane.md)
 - [A definable bijection between coordinate axes](definable-coordinate-axis-bijection.md)
+- [A bijection between two axes, definable from three lines](affine-axis-projection-bijection.md)
 - [Coordinate arithmetic from a framed incidence plane](coordinate-arithmetic-from-incidence.md)
 - [Truth under the Cartesian plane sentence translation](cartesian-plane-sentence-translation.md)
 - [Axis coordinate structure of an ordered metric Wu plane](wu-axis-coordinate-structure.md)
