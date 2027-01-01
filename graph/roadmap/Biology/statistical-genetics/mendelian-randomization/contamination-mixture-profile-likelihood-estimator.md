@@ -39,7 +39,7 @@ For every $\theta$ the profile likelihood is the maximum of $L(\theta,\zeta)$ ov
 
 The authors recommend a sensitivity analysis in $\psi$, starting from $1.5$ times the standard deviation of the ratio estimates.
 
-The following is derived here from the definitions. A strong association with the risk factor does not by itself make a ratio estimate approximately normal. For given $\theta$ and $\zeta$, the product $L(\theta,\zeta)$ is the joint density of the ratio estimates, at their observed values, if they are independent with the normal laws above. The starting value $1.5$ times the standard deviation of the ratio estimates can be used only when it is defined and positive, since the method needs $\psi>0$.
+The following is derived here from the definitions. A strong association with the risk factor does not by itself make a ratio estimate approximately normal. If the estimated associations of a variant with the outcome and with the risk factor are jointly normal, or independent and each approximately normal, and the second one is strong, that is, its standard error is small compared with the absolute value of its mean, then the ratio estimate is constant or approximately normal. For given $\theta$ and $\zeta$, the product $L(\theta,\zeta)$ is the joint density of the ratio estimates, at their observed values, if they are independent with the normal laws above. The starting value $1.5$ times the standard deviation of the ratio estimates can be used only when it is defined and positive, since the method needs $\psi>0$.
 
 Variant $j$ is classed valid, $L_{V,j}(\theta)>L_{F,j}$, exactly when
 
@@ -47,7 +47,7 @@ $$
 \frac{(\theta-\hat\theta_j)^2}{\mathrm{se}(\hat\theta_j)^2}<\frac{\hat\theta_j^2}{\psi^2+\mathrm{se}(\hat\theta_j)^2}+\log\frac{\psi^2+\mathrm{se}(\hat\theta_j)^2}{\mathrm{se}(\hat\theta_j)^2}.
 $$
 
-For all other $\theta$, so for a variant whose ratio estimate is far from $\theta$ in this sense, the factor of variant $j$ in $L_p(\theta)$ is $L_{F,j}$, which does not depend on $\theta$.
+For all other $\theta$, so for a variant whose ratio estimate is far from $\theta$ in this sense, the factor of variant $j$ in $L_p(\theta)$ is $L_{F,j}$, which does not depend on $\theta$. So, however far $\theta$ is from $\hat\theta_j$, the factor of an outlying (pleiotropic) variant does not fall below $L_{F,j}$. This does not bound its influence on the estimate $\hat\theta_p$.
 
 The profile log-likelihood $\log L_p$ is a sum over the variants of the maximum of a concave quadratic in $\theta$ and a constant, hence piecewise a polynomial in $\theta$ of degree at most $2$, and it can have several local maxima.
 
