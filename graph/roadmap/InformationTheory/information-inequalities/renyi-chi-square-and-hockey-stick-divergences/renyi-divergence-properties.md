@@ -1,6 +1,6 @@
 # Nonnegativity, data processing and adaptive composition of Renyi divergence
 
-Let $\alpha > 1$ and let $p, q$ be discrete probability distributions on a countable set $X$.
+Let $\alpha > 1$ and let $p, q$ be discrete probability distributions on a countable set $X$. Write $M_\alpha(p\|q)=\sum_{x}p(x)\bigl(p(x)/q(x)\bigr)^{\alpha-1}$ for the [Rényi moment](../r-nyi-divergence/renyi-moment.md) and $D_\alpha(p\|q)=\frac{1}{\alpha-1}\log M_\alpha(p\|q)$ for the [Rényi divergence](../r-nyi-divergence/renyi-div.md), with the natural logarithm; both are $\infty$ when $p(x)>0=q(x)$ for some $x$.
 
 1. (Nonnegativity) $M_\alpha(p\|q) \ge 1$, so $D_\alpha(p\|q) \ge 0$, and $D_\alpha(p\|p) = 0$.
 2. (Data processing) For every Markov kernel $K$ from $X$ to a countable set $Y$, writing $pK(y) = \sum_x p(x) K(x)(y)$, one has $M_\alpha(pK\|qK) \le M_\alpha(p\|q)$ (this already holds for $\alpha \ge 1$), hence $D_\alpha(pK\|qK) \le D_\alpha(p\|q)$; in particular $D_\alpha(f_*p\|f_*q) \le D_\alpha(p\|q)$ for every map $f$.

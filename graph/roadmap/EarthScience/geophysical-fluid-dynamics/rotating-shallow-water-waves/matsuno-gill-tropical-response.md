@@ -1,6 +1,6 @@
 # Gill's steady tropical response to equatorially symmetric heating
 
-Gill (1980) states that in the damped steady long-wave equatorial beta-plane shallow-water model driven by equatorially symmetric localized heating that is Gaussian in latitude, nonnegative and not identically zero, the bounded response separates into an eastward-decaying Kelvin wave and a westward-decaying planetary Rossby wave with off-equatorial low-pressure gyres.
+Gill (1980) states that in the damped steady long-wave equatorial beta-plane shallow-water model driven by equatorially symmetric localized heating that is Gaussian in latitude, nonnegative and not identically zero, the bounded response separates into an eastward-decaying Kelvin wave and a westward-decaying planetary Rossby wave.
 
 Work in dimensionless equatorial beta-plane units (length scale $(c/(2\beta))^{1/2}$, velocity scale $c$) with equal Rayleigh friction and Newtonian cooling rate $\varepsilon > 0$. The steady long-wave system below for horizontal velocity $(u, v)$ and geopotential perturbation $p$ on $\mathbb{R}^2$, driven by heating $Q(x, y)$, uses the long-wave approximation of Gill (1980, Section 2, eq. (2.12), p. 450), in which $\varepsilon v$ is neglected in the meridional momentum balance so that the zonal flow is geostrophic:
 
