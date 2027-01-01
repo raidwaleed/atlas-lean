@@ -2,11 +2,13 @@
 
 Satisfiability of formulas in conjunctive normal form with three literals per clause reduces in polynomial time to synthesis for two-player Petri games, even without environment players.
 
-**Theorem.** There is a map, computable in polynomial time, that sends every propositional formula in conjunctive normal form whose clauses each consist of exactly three literals, not necessarily distinct, to a $2$-player [Petri game](petri-games-and-winning-strategies.md) without environment places, such that the Petri game has a winning strategy if and only if the formula is satisfiable.
+**Theorem.** There is a map, computable in polynomial time, that sends every propositional formula in conjunctive normal form whose clauses each consist of exactly three literals, not necessarily distinct, to a [$2$-player](k-player-petri-games.md) [Petri game](petri-games-and-winning-strategies.md) without environment places, such that the Petri game has a [winning strategy](winning-strategies-for-petri-games.md) if and only if the formula is satisfiable.
 
 ## Depends on
 
-- [Petri games and winning strategies](petri-games-and-winning-strategies.md)
+- [Petri games](petri-games-and-winning-strategies.md)
+- [Winning strategies for Petri games](winning-strategies-for-petri-games.md)
+- [K-player Petri games](k-player-petri-games.md)
 - [Polynomial-time computable functions](../../../complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
 
 ## Proof depends on

@@ -1,10 +1,12 @@
 # The ω bipartite coloring problem reduces to synthesis for six-player Petri games
 
-There is a [computable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) map that sends every input $CP$ of the [$\omega$ bipartite coloring problem](omega-bipartite-coloring-problem.md), with colors $C$ and constraint $(C_i, DP, HP, VP)$, to a $6$-player [Petri game](petri-games-and-winning-strategies.md) $G_{CP}$ whose winning condition is a global safety condition, in which every reachable marking has at most three system players, such that $G_{CP}$ has a winning strategy if and only if $CP$ has a solution.
+There is a [computable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) map that sends every input $CP$ of the [$\omega$ bipartite coloring problem](omega-bipartite-coloring-problem.md), with colors $C$ and constraint $(C_i, DP, HP, VP)$, to a [$6$-player](k-player-petri-games.md) [Petri game](petri-games-and-winning-strategies.md) $G_{CP}$ whose winning condition is a global safety condition, in which every reachable marking has at most three system players, such that $G_{CP}$ has a [winning strategy](winning-strategies-for-petri-games.md) if and only if $CP$ has a solution.
 
 ## Depends on
 
-- [Petri games and winning strategies](petri-games-and-winning-strategies.md)
+- [Petri games](petri-games-and-winning-strategies.md)
+- [Winning strategies for Petri games](winning-strategies-for-petri-games.md)
+- [K-player Petri games](k-player-petri-games.md)
 - [The ω bipartite coloring problem](omega-bipartite-coloring-problem.md)
 - [Mapping reductions are computed by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 

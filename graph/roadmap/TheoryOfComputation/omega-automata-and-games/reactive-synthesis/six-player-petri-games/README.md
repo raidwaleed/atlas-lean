@@ -2,7 +2,11 @@
 
 Petri games model distributed systems by tokens moving on a Petri net, the system players deciding from their causal histories. For games whose reachable markings have at most a fixed number of tokens, synthesis is decidable for at most four players with global safety and undecidable from six players on, already with local safety (Hannibal, Theorems 3.4 and 4.1).
 
-- [Petri games and winning strategies](petri-games-and-winning-strategies.md)
+- [Petri games](petri-games-and-winning-strategies.md)
+- [Winning strategies for Petri games](winning-strategies-for-petri-games.md)
+- [Synthesis problem for Petri games](synthesis-problem-for-petri-games.md)
+- [Single-place bad markings and winning strategies for Petri games](single-place-bad-markings-and-winning-strategies.md)
+- [K-player Petri games](k-player-petri-games.md)
 - [The ω bipartite coloring problem](omega-bipartite-coloring-problem.md)
 - [Quadrant tiling reduces to the ω bipartite coloring problem](quadrant-tiling-reduces-to-omega-bipartite-coloring.md)
 - [Undecidability of the ω bipartite coloring problem](omega-bipartite-coloring-problem-is-undecidable.md)
