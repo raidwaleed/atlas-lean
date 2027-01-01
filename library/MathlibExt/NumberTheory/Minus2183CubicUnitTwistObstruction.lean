@@ -35,8 +35,8 @@ public theorem minus_2183_cubic_unit_twist_obstruction :
     ∃ v : (AdjoinRoot f)ˣ, (v : AdjoinRoot f)=t^2-5 ∧ (↑(v⁻¹):AdjoinRoot f)=16+9*t+4*t^2 ∧
       (v : AdjoinRoot f)*(t+1)=(t-2)^2 ∧ ¬IsSquare (v:AdjoinRoot f) ∧
       ∀ n : ℤ, ¬IsSquare (t*(↑(v^n):AdjoinRoot f)) ∧ ¬IsSquare (-(t*(↑(v^n):AdjoinRoot f))) := by
-  -- Proof idea: reduce along `t ↦ 1` into `ZMod 3`, where `v ↦ 2`, and along `t ↦ 3` into
-  -- `ZMod 5`, where `v ↦ -1`; neither residue is a square there.
+  -- Proof idea: in `ZMod 3` via `t ↦ 1`, `v ↦ 2` is not a square. In `ZMod 5` via `t ↦ 3`, `v ↦ -1`
+  -- is a square, but `v ^ n ↦ ±1`, so `±t * v ^ n` maps to `3` or `-3 = 2`, which are not squares.
   have H : t^3-t-9=0 := by
     simpa only [P,map_sub,map_pow,map_ofNat,AdjoinRoot.mk_X] using (AdjoinRoot.mk_self (f:=P))
   let u := t^2-5; let w := 16+9*t+4*t^2
