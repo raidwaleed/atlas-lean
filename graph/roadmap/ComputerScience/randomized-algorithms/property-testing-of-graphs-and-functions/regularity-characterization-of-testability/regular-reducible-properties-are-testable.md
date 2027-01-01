@@ -8,6 +8,8 @@ The reduction uses the common ordinary testing bound in the Expansion below. For
 
 For each instance, independent repetitions and a majority vote reduce the error on promised inputs to at most $1/(3r)$. Accept if at least one majority reports “close”, rejecting if the family is empty. A member of $\mathcal P$ has at least one close witness, so only that vote needs to succeed. A graph $\varepsilon$-far from $\mathcal P$ is $e$-far from it and hence $3e/4$-far from every instance. In this case the union bound gives error at most $1/3$.
 
+Alon, Fischer, Newman and Shapira (§6, proof of Theorem 2, second direction) bound the query count by a function of $\varepsilon$ alone using the bounds on the size and complexity of the family of instances. They state the resulting bound without the uniformity argument.
+
 ## Expansion
 
 The remaining input is a common ordinary testing bound: for every integer $r\ge 1$ there is a function $q_r:(0,\infty)\to\mathbb N$ such that, for every $\delta>0$, every [regularity instance](regularity-instance.md) of complexity at most $r$ and every $n\ge 1$, the property of satisfying that instance on $n$ vertices has a two-sided $\delta$-tester using at most $q_r(\delta)$ queries. The bound must be independent of the densities and uniform over $1\le k\le r$ and $1/r\le\gamma\le 1$.
