@@ -66,7 +66,7 @@ Write $T_j=\mathrm{repLIS}_j$ and $\mu=1-\pi_{11}$, and let $S$ be the sum of th
 
 **Classification loss.** For $\lambda\ge0$ and the weighted loss $\frac1m\sum_j\bigl[\lambda\,\mathbf 1\{\mathcal H^{NR}_{0j}\text{ true}\}\delta_j+H_{1,j}H_{2,j}(1-\delta_j)\bigr]$ it is a Bayes rule to reject when $\lambda T_j<1-T_j$; either decision is optimal at equality. For $\lambda>0$ and $T_j<1$ this is a threshold for the odds $\Lambda_j=T_j/(1-T_j)$, which increase with $T_j$.
 
-**Neighbouring SNPs.** The Markov chain on the product state space lets a strong signal in one study and moderate evidence at neighbouring SNPs in the other combine. The procedure can thereby find replicated SNPs that a ranking by single p-values would miss.
+**Neighbouring SNPs.** The Markov chain on the product state space lets a strong signal in one study and moderate evidence at neighbouring SNPs in the other combine. The procedure can thereby find whole clusters of replicated SNPs, also SNPs in them that a ranking by single p-values would miss.
 
 ## Depends on
 
