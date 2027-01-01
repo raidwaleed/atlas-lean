@@ -9,3 +9,4 @@ Each term places one choice in each row and column. Unlike a determinant, odd pe
 ## Statements
 
 - [The unsigned permutation sum](the-unsigned-permutation-sum.md) (`Matrix.permanent`)
+- [Ryser's formula for the permanent](ryser-formula.md)
