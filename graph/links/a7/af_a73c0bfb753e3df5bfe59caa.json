@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/valid-utility-games/finite-improvement-property-of-basic-utility-games.md"}], "id": "af_a73c0bfb753e3df5bfe59caa", "object": [{"location": {"declaration": "Cslib.GameTheory.UtilityGame.IsBasic.wellFounded_improvingMove"}}]}

@@ -1,19 +1,18 @@
-# Basic utility games are exact potential games with price of stability 1
+# Social value as an exact potential of a basic utility game
 
-In a basic utility game the social value $V$ is an exact potential (for utilities, which players maximize). Hence finite basic utility games have the finite improvement property, every profile maximizing $V$ is a pure Nash equilibrium, and some pure Nash equilibrium maximizes social value.
+Let $G$ be a [basic utility game](basic-utility-games.md) with finitely many players $i \in I$, finite nonempty action sets $S_i$, payoffs $u_i$, which the players maximize, and social value $V$. For a pure profile $s$ let $X(s)$ be the set of chosen elements. Then the negative social value $s \mapsto -V(X(s))$ is an [exact potential](../../potential-games/is-exact-potential.md) for the costs $-u_i$. That is, for every profile $s$, every player $i$ and every $a \in S_i$,
+
+$$
+u_i(a, s_{-i}) - u_i(s) = V(X(a, s_{-i})) - V(X(s)),
+$$
+
+where $(a, s_{-i})$ is $s$ with the action of player $i$ replaced by $a$.
+
+See [Finite improvement property of basic utility games](finite-improvement-property-of-basic-utility-games.md), [Profiles of greatest social value in a basic utility game are pure Nash equilibria](profiles-of-greatest-social-value-in-a-basic-utility-game-are-pure-nash-equilibria.md) and [Pure Nash equilibrium of greatest social value in a basic utility game](pure-nash-equilibrium-of-greatest-social-value-in-a-basic-utility-game.md) for three consequences.
 
 ## Proof sketch
 
-For a unilateral change of $s_i$, $u_i$ changes by $V(s') - V(s' - s_i') - V(s) + V(s - s_i)$, and $s - s_i = s' - s'_i$, so this equals $V(s') - V(s)$.
-
-## Depends on
-
-- [Basic utility games](basic-utility-games.md)
-- [Exact potential](../../potential-games/is-exact-potential.md)
-
-## Proof depends on
-
-- [Generalized ordinal potentials give the finite improvement property](../../potential-games/potential-game-characterizations/generalized-ordinal-potentials-give-the-finite-improvement-property.md)
+Let $s' = (a, s_{-i})$, and let $X_{-i}$ be the set chosen by the players other than $i$. Each payoff is the marginal contribution of the player, so $u_i(s') - u_i(s) = V(X(s')) - V(X_{-i}(s')) - V(X(s)) + V(X_{-i}(s))$. The other players do not move, so $X_{-i}(s') = X_{-i}(s)$, and this equals $V(X(s')) - V(X(s))$.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/valid-utility-games/profiles-of-greatest-social-value-in-a-basic-utility-game-are-pure-nash-equilibria.md"}], "id": "af_6d7f770bef1949a987901ade", "object": [{"location": {"declaration": "Cslib.GameTheory.UtilityGame.IsBasic.isNash_of_forall_le"}}]}

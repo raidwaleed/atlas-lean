@@ -13,7 +13,7 @@ The expected one-step gain of a random best response is at least $\frac1n (V(o) 
 
 ## Proof depends on
 
-- [Basic utility games are exact potential games with price of stability 1](basic-utility-games-are-exact-potential-games-with-price-of-stability-1.md)
+- [Social value as an exact potential of a basic utility game](basic-utility-games-are-exact-potential-games-with-price-of-stability-1.md)
 - [Price of anarchy at most 2 for monotone valid utility games](price-of-anarchy-at-most-2-for-monotone-valid-utility-games.md)
 
 ## Sources

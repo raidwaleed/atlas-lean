@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/polymatrix-games/payoffs-in-a-two-player-polymatrix-game.md"}], "id": "af_330e311264d0ac2dcfff0a39", "object": [{"location": {"declaration": "MathlibExt.GameTheory.PolymatrixGame.neg_cost_fin_two"}}]}

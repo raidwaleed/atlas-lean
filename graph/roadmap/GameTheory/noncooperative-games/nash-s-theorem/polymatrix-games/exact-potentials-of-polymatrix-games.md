@@ -1,12 +1,14 @@
 # Exact potentials of polymatrix games
 
-Every symmetric polymatrix game, i.e. one with $C_{ij}(a, b) = C_{ji}(b, a)$ for all $i \ne j$, $a \in S_i$, $b \in S_j$ (on every pair the two players bear the same cost), admits the exact potential
+Every symmetric polymatrix game with finitely many players and finite strategy sets, i.e. one with $C_{ij}(a, b) = C_{ji}(b, a)$ for all $i \ne j$, $a \in S_i$, $b \in S_j$ (on every pair the two players bear the same cost), admits the exact potential
 
 $$
 \Phi(s) = \sum_{\{i, j\}} C_{ij}(s_i, s_j),
 $$
 
 which is half the sum of all players' costs. Consequently it has the finite improvement property.
+
+With infinitely many players and finite strategy sets, $\Phi$ is still an exact potential and half the sum of all players' costs, if the sum over the pairs converges absolutely at every profile.
 
 ## Proof sketch
 
@@ -15,6 +17,8 @@ When player $i$ deviates from $s_i$ to $s'_i$, only the terms $C_{ij}(s_i, s_j)$
 ## Depends on
 
 - [Polymatrix game](polymatrix-game.md)
+- [Cost of a player in a polymatrix game](cost-of-a-player-in-a-polymatrix-game.md)
+- [Symmetric polymatrix game](symmetric-polymatrix-game.md)
 - [Exact potential](../../potential-games/is-exact-potential.md)
 
 ## Proof depends on
