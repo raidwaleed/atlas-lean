@@ -1,10 +1,10 @@
-# Approximate two-player Nash equilibria require quasi-polynomial time under the exponential time hypothesis for PPAD
+# Quasi-polynomial time bounds for approximate two-player Nash equilibria
 
 For every constant $\varepsilon > 0$, an $\varepsilon$-approximate Nash equilibrium of an $n \times n$ bimatrix game with payoffs in $[0, 1]$ can be computed in time $n^{O(\log n / \varepsilon^2)}$, because some $\varepsilon$-approximate equilibrium has both strategies uniform over multisets of $O(\log n / \varepsilon^2)$ pure strategies. Conversely, there is a constant $\varepsilon_0 > 0$ such that, assuming the exponential time hypothesis for PPAD (solving End-of-Line requires time $2^{\tilde\Omega(k)}$ on instances whose circuits have description size $k$), computing an $\varepsilon_0$-approximate Nash equilibrium of a bimatrix game requires time $n^{\log^{1 - o(1)} n}$.
 
 ## Proof sketch
 
-The upper bound samples $O(\log n/\varepsilon^2)$ pure strategies from each player's equilibrium strategy; Hoeffding's inequality and a union bound over the $2n$ pure strategies show the empirical mixture is an $\varepsilon$-approximate equilibrium, and exhaustive search over such supports finds one. The lower bound reduces End-of-Line, via a constant-gap PCP-like amplification of a Brouwer function with error-correcting encodings, to $\varepsilon_0$-approximate equilibria of $N \times N$ games with $N = 2^{k^{1/2 + o(1)}}$, so that an algorithm running in time $N^{\log^{1 - \Omega(1)} N}$ would solve End-of-Line faster than the hypothesis allows.
+The upper bound samples $O(\log n/\varepsilon^2)$ pure strategies from each player's equilibrium strategy; Hoeffding's inequality and a union bound over the $2n$ pure strategies show that with positive probability the empirical mixture is an $\varepsilon$-approximate equilibrium, and exhaustive search over such supports finds one. The lower bound reduces End-of-Line, via a constant-gap PCP-like amplification of a Brouwer function with error-correcting encodings, to $\varepsilon_0$-approximate equilibria of $N \times N$ games with $N = 2^{k^{1/2 + o(1)}}$, so that an algorithm running in time $N^{\log^{1 - \Omega(1)} N}$ would solve End-of-Line faster than the hypothesis allows.
 
 ## Depends on
 
