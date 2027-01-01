@@ -8,7 +8,7 @@ Let $T_0$ be the set of $k$-mers (nodes) of a de Bruijn graph, $|T_0| = N$, and 
 
 $$r + 6 r c^r + r c^r + 6 r c^{2r} + \cdots = \frac{(1 + 6c^r)\, r}{1 - c^r},$$
 
-minimized at $r \approx 5.464$, giving about $8.45$ bits per $k$-mer, independent of $k$. With one ratio $r_1$ for the first filter and one ratio $r$ for all later filters, the number is $r_1 + r\,(6c^{r_1} + c^r)/(1 - c^r)$. If $r_1, r \ge 1/\ln 2 \approx 1.44$, so that the continuous optimal number of hash functions of each filter is at least one (assumed here; source not consulted), its minimum is about $7.93$ bits, at $r_1 \approx 4.41$ and $r = 1/\ln 2$. Over all positive $r_1$ and $r$ its infimum is $(\ln 6 + 2)/(\ln 2)^2 \approx 7.892$ bits, which is approached as $r \to 0$ with $r_1$ chosen optimally for each $r$, and not attained.
+minimized at $r \approx 5.464$, giving about $8.45$ bits per $k$-mer, independent of $k$. With one ratio $r_1$ for the first filter and one ratio $r$ for all later filters, the number is $r_1 + r\,(6c^{r_1} + c^r)/(1 - c^r)$. If $r_1, r \ge 1/\ln 2 \approx 1.44$, so that the continuous optimal number of hash functions of each filter is at least one (assumed here; source not consulted), its minimum is about $7.93$ bits, at $r_1 \approx 4.41$ and $r = 1/\ln 2$. Over all positive $r_1$ and $r$ its infimum is $(\ln 6 + 2)/(\ln 2)^2 \approx 7.892$ bits, which is approached as $r \to 0$ with $r_1$ chosen optimally for each $r$, and not attained. In the continuous model with at least one hash per filter, allowing a separate ratio at every level still gives a minimum of $(1 + \ln(24\ln 2))/(\ln 2)^2$, about $7.93$ bits per $k$-mer, attained with the first ratio $\ln(12\ln 2)/(\ln 2)^2$ and all later ratios $1/\ln 2$.
 
 ## Depends on
 
