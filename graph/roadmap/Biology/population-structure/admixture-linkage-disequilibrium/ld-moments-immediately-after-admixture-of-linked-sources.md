@@ -8,11 +8,11 @@ and therefore
 
 $$D_{\mathrm{adm}}^2 = f^2 D_1^2 + (1-f)^2 D_2^2 + 2f(1-f) D_1 D_2 + 2f^2(1-f) D_1\delta + 2f(1-f)^2 D_2\delta + f^2(1-f)^2\delta^2 .$$
 
-Taking expectations over the random source frequencies gives $\mathbb{E}[D_{\mathrm{adm}}]$ and $\mathbb{E}[D_{\mathrm{adm}}^2]$ in terms of the source moments $\mathbb{E}[D_i]$, $\mathbb{E}[D_i^2]$, $\mathbb{E}[D_1D_2]$, $\mathbb{E}[D_i\delta]$ and $\mathbb{E}[\delta^2]$. These are the initial conditions for continuing the two-locus moment recursion in the admixed population. When $D_1 = D_2 = 0$ the first identity reduces to the Chakraborty–Weiss admixture disequilibrium.
+Taking expectations over the random source frequencies gives $\mathbb{E}[D_{\mathrm{adm}}]$ and $\mathbb{E}[D_{\mathrm{adm}}^2]$ in terms of the source moments $\mathbb{E}[D_i]$, $\mathbb{E}[D_i^2]$, $\mathbb{E}[D_1D_2]$, $\mathbb{E}[D_i\delta]$, $\mathbb{E}[\delta]$ and $\mathbb{E}[\delta^2]$. These are the initial conditions for continuing the two-locus moment recursion in the admixed population. When $D_1 = D_2 = 0$ the first identity reduces to the Chakraborty–Weiss admixture disequilibrium.
 
 ## Proof sketch
 
-The admixed allele frequencies are $p = fp_1 + (1-f)p_2$ and $q = fq_1 + (1-f)q_2$, and its $AB$ frequency is $f(D_1 + p_1q_1) + (1-f)(D_2 + p_2q_2)$. Expanding $pq = f^2p_1q_1 + f(1-f)(p_1q_2 + p_2q_1) + (1-f)^2p_2q_2$ and subtracting it leaves $fD_1 + (1-f)D_2 + f(1-f)(p_1q_1 + p_2q_2 - p_1q_2 - p_2q_1)$, and the last bracket is $\delta$. The second identity is the square of the first. In expectation, the cross term $\mathbb{E}[D_1D_2]$ is the cross-population covariance that the multi-population recursion tracks from the split.
+The admixed allele frequencies are $p = fp_1 + (1-f)p_2$ and $q = fq_1 + (1-f)q_2$, and its $AB$ frequency is $f(D_1 + p_1q_1) + (1-f)(D_2 + p_2q_2)$. Expanding $pq = f^2p_1q_1 + f(1-f)(p_1q_2 + p_2q_1) + (1-f)^2p_2q_2$ and subtracting it leaves $fD_1 + (1-f)D_2 + f(1-f)(p_1q_1 + p_2q_2 - p_1q_2 - p_2q_1)$, and the last bracket is $\delta$. The second identity is the square of the first. In expectation, the cross term $\mathbb{E}[D_1D_2]$ is the cross-population mixed moment that the multi-population recursion tracks from the split; it is the covariance of $D_1$ and $D_2$ only when $\mathbb{E}[D_1]\,\mathbb{E}[D_2] = 0$.
 
 ## Depends on
 
