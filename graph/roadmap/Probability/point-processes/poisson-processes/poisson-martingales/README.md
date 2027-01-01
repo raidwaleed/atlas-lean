@@ -2,7 +2,7 @@
 
 A Poisson count is not in general a martingale. Its independent increments allow three compensations: subtract the expected count, subtract the variance from the square of the compensated count, or normalize the exponential of the count by its mean. All three use the natural filtration of the count.
 
-The statement pages treat positive rates. At rate zero the [increment law](../is-poisson-process.md) gives $N_t=0$ almost surely for each fixed $t$: the time-zero count is zero almost surely, and the [Poisson mass at zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Distributions/Poisson/Basic.lean#L49 "ProbabilityTheory.poissonMeasure_singleton") with parameter zero is one. Thus the three expressions are zero, zero and one, respectively, almost surely at each fixed time.
+The squared and the exponential martingale pages treat positive rates. At rate zero the [increment law](../is-poisson-process.md) gives $N_t=0$ almost surely for each fixed $t$: the time-zero count is zero almost surely, and the [Poisson mass at zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Distributions/Poisson/Basic.lean#L49 "ProbabilityTheory.poissonMeasure_singleton") with parameter zero is one. Thus the three expressions are zero, zero and one, respectively, almost surely at each fixed time.
 
 ## Statements
 

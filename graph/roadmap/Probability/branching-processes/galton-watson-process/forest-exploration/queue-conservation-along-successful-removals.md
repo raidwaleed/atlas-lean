@@ -14,14 +14,6 @@ $$
 
 The first equality is an equality of lists, including all repetitions. The second uses integer arithmetic. At $j=0$ the prefix is executable, $R_0$ is empty, the concatenation on the right is $Q_0$ and the sum is zero.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [A finite sum from its running totals](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/a-finite-sum-from-its-running-totals.md)
-
 ## Sources
 
 The main result is derived here. The reference is for the running-total identity only.
@@ -29,3 +21,7 @@ The main result is derived here. The reference is for the running-total identity
 - [The Mathlib Community, *Mathlib* v4.36.0, Finset.sum_range_induction, the additive form of Finset.prod_range_induction, lines 646–658][mathlib-v4-36-0].
 
 [mathlib-v4-36-0]: https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean#L646-L658
+
+## Related topics
+
+- [First empty time of a queue with finite batches](first-empty-time-of-a-queue-with-finite-batches.md)
