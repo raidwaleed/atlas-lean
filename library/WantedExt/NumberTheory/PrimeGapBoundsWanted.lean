@@ -74,9 +74,9 @@ Source: Hanxin Zhang, Zenodo 10.5281/zenodo.22135842, 28 August 2026, as quoted 
 constants/88a.md. -/
 theorem_wanted zhang2026UpperBound : primeGapLiminf ≤ (240 : WithTop ℕ)
 
-/-- **OpenAI's bound 186 on small prime gaps.** Let $p_0 < p_1 < p_2 < \cdots$ be the primes in
-increasing order. Then $\liminf_{n \to \infty} (p_{n+1} - p_n) \le 186$, where the liminf is
-taken in $\mathbb{N} \cup \{\infty\}$.
+/-- **OpenAI's claimed bound 186 on small prime gaps.** Let $p_0 < p_1 < p_2 < \cdots$ be the
+primes in increasing order. Then $\liminf_{n \to \infty} (p_{n+1} - p_n) \le 186$, where the
+liminf is taken in $\mathbb{N} \cup \{\infty\}$.
 
 Source: OpenAI, Improved short gaps between primes, 30 August 2026 (not read; unverified), quoted in
 constants/88a.md. -/
