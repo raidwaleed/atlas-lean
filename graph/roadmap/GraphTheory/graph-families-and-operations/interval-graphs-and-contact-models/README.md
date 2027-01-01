@@ -5,3 +5,6 @@ Graphs whose vertices are sets or geometric objects and whose edges record inter
 Mathematics Subject Classification (MSC2020): 05C62.
 
 - [Interval graphs, boxicity and planar contact models: core results](core-results.md)
+- [The Erdős–Goodman–Pósa bound on the intersection number](intersection-number-bound.md)
+- [Roberts's theorem on unit interval graphs](unit-interval-graphs.md)
+- [Roberts's bound on the boxicity of a finite graph](boxicity-bound.md)
