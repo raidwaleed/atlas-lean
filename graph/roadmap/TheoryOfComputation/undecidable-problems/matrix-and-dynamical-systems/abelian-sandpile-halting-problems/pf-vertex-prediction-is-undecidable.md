@@ -4,6 +4,10 @@ No algorithm decides, given a periodic configuration of chips on $\mathbb{Z}^3$ 
 
 **Theorem.** The *p+f vertex prediction problem* for [periodic-plus-finite abelian sandpiles on ℤ³](periodic-plus-finite-abelian-sandpiles-on-z3.md), which asks for a given p+f sandpile whether the origin topples at all, that is, whether $N(0) \ge 1$, is not [decidable by a multi-stack machine](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md), where a p+f sandpile is given by its finite data: its three periods, its values on the period box and its finite list of added chips.
 
+## Proof sketch
+
+The source proves Theorem 2 as follows (Sections 2, 3.2 and 4, pp. 7–11 and 15–19). Moore and Nilsson showed how to embed wires, AND gates and OR gates in sandpiles of dimension at least two, as cited in the source (not read; unverified); in dimension three, wires can also cross. Using such one-shot [fuse circuits](fuse-circuits.md), the source builds a periodic sandpile that simulates a Turing machine: one cell of the periodic pattern per tape square and time step, with the third dimension used only to let wires cross, and the finitely many added chips encoding the initial tape. Alarm wires in every cube, linked to each other and translated so that one passes through the origin, fire exactly when the machine enters a final state. Hence the origin topples if and only if the simulated machine halts, and a decision procedure for vertex prediction would decide the halting problem.
+
 ## Depends on
 
 - [Periodic-plus-finite abelian sandpiles on ℤ³](periodic-plus-finite-abelian-sandpiles-on-z3.md)
