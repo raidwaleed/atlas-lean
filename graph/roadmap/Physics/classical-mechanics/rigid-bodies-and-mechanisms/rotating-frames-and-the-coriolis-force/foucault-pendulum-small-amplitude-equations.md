@@ -43,6 +43,8 @@ The constant $C$ is the same for all $\Omega$, $m$, $\ell$, $g$, $\lambda$, $\va
 
 ## Remarks
 
+The horizontal component $\Omega\cos\lambda$ of the angular velocity enters only through the vertical Coriolis force $2m\Omega\cos\lambda\,\dot x$ and the $\dot z$ term $-2\Omega\cos\lambda\,\dot z$ of $R_x$. The vertical force is of first order in the amplitude, but its effect on the horizontal equations, through the tension, is of higher order, like that of the $\dot z$ term. This describes part 3 in words and is not part of the formal statement.
+
 The model has no air drag and no suspension effects. The amplitude-dependent precession of an elliptical spherical-pendulum orbit is not described by the first-order equations; it is contained in the remainders. This is not part of the formal statement.
 
 ## Proof sketch
