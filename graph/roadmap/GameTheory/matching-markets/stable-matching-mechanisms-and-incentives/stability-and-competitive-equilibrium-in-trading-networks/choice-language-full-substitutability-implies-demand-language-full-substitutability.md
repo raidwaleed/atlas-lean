@@ -1,14 +1,8 @@
 # Choice-language full substitutability implies demand-language full substitutability
 
-In a [trading network](trading-networks-with-transferable-utility.md), if an agent's preferences are choice-language fully substitutable, they are demand-language fully substitutable. Indicator-language full substitutability also implies demand-language full substitutability. The conditions are those of [full substitutability](full-substitutability-in-trading-networks.md).
+In a [trading network](trading-networks-with-transferable-utility.md) with a finite set of trades, if an agent's preferences are choice-language fully substitutable, they are demand-language fully substitutable. Indicator-language full substitutability also implies demand-language full substitutability. The conditions are those of [full substitutability](full-substitutability-in-trading-networks.md).
 
-## Depends on
-
-- [Full substitutability in trading networks](full-substitutability-in-trading-networks.md)
-
-## Proof depends on
-
-None beyond the statement prerequisites.
+## Proof sketch
 
 *From choices to demands.* For a price vector $p$, let $X_i(p)$ be the set of contracts available to $i$ at $p$:
 
@@ -25,7 +19,7 @@ Take the first case of DFS: $p$ and $p'$ agree on outputs, $p \ge p'$ on inputs,
 
 The second case is the same with inputs and outputs exchanged.
 
-*From indicators to demands.* In the first case of DFS, lowering the input prices from $p$ to $p'$ is the same as raising them from $p'$ to $p$. So IFS applied to $p' \le p$ gives the following for every $\omega \in \Omega_i$ with $p_\omega = p'_\omega$:
+*From indicators to demands.* In the first case of DFS, lowering the input prices from $p$ to $p'$ is the same as raising them from $p'$ to $p$. The demand of $i$ depends only on the prices of the trades in $\Omega_i$, so the prices of the other trades can be changed so that $p$ and $p'$ agree on them. So IFS applied to $p' \le p$ gives the following for every $\omega \in \Omega_i$ with $p_\omega = p'_\omega$:
 
 $$e_\omega(\Psi') \le e_\omega(\Psi).$$
 
