@@ -13,7 +13,8 @@ import MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusSingle
 # Components of the comparisons with right derived functors on single objects
 
 A file that imports `RightDerivedFunctorPlusSingle` in the ordinary way can compute the comparison
-isomorphisms on an object. Each test states one component as a composite of public maps.
+isomorphisms on an object. Each test but the last states one component as a composite of public
+maps. The last one puts a further map after the comparison in degree zero.
 -/
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor ComplexShape
@@ -76,3 +77,10 @@ example (n : ℤ) (X : C) :
   simp only [RightDerivedFunctorPlusSingle.singleUnitTargetIso, Iso.trans_hom, NatTrans.comp_app,
     Functor.isoWhiskerRight_hom, Iso.symm_hom, whiskerRight_app, Functor.associator_hom_app,
     Functor.associator_inv_app, Category.id_comp, Category.comp_id]
+
+/-- In degree zero, the unit followed by the comparison and any further map is the canonical map
+`F ⟶ R⁰F` followed by that map. The functor `F` is only assumed to be additive. -/
+example {G : C ⥤ D} (h : F.rightDerived 0 ⟶ G) :
+    F.rightDerivedFunctorPlusSingleUnit 0 ≫ (F.rightDerivedFunctorPlusSingleIso 0).hom ≫ h =
+      F.toRightDerivedZero ≫ h :=
+  F.rightDerivedFunctorPlusSingleUnit_comp_singleIso_zero_assoc h

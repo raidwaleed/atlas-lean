@@ -16,6 +16,8 @@ StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective/Ler
 commit ea58435651f8d008abd1b5ec5e534e75a56957bb.
 Licensed under the Apache License, Version 2.0.
 https://www.apache.org/licenses/LICENSE-2.0
+For DerivedIndexing/Basic.lean and RightDerivedFunctorInjective/Exactness.lean, the contributor
+of #16929 recorded that the source file carries no author or copyright line.
 -/
 module
 
@@ -34,6 +36,14 @@ Both the ordinary right-derived functor and the bounded-below derived functor
 are computed on the same actual injective resolution. Extension by zero and
 its natural homology comparison identify the two degree conventions. The
 comparison is natural in the input object.
+The cohomological comparison is also described in
+`MathlibExt/HomologicalAlgebra/RightDerivedCohomology.lean`. There, `derivedCohomologyIso`
+treats an object placed in degree zero and compares the cohomology in every degree `n : ℕ`.
+
+## References
+
+* [C. Weibel, *An Introduction to Homological Algebra* (1994), Chapter 10, "The Derived
+  Category"][weibel1994homological].
 -/
 
 @[expose] public section
@@ -289,12 +299,19 @@ def rightDerivedFunctorPlusSingleIso (n : ℕ) :
 
 namespace RightDerivedFunctorPlusSingle
 
+/-- A singleton complex in the bounded-below derived category is its image through the homotopy
+quotient. For an object of `C` placed in any degree `n`, this is an isomorphism with the same
+object placed in degree `n` in the bounded-below homotopy category and sent to the derived
+category. It is natural in the object. -/
 def singleQhIso (n : ℤ) :
     DerivedCategory.Plus.singleFunctor C n ≅
       HomotopyCategory.Plus.singleFunctor C n ⋙ DerivedCategory.Plus.Qh :=
   Functor.fullyFaithfulCancelRight DerivedCategory.Plus.ι
     (DerivedCategory.singleFunctorIsoCompQh C n)
 
+/-- An additive functor commutes with singleton complexes on homotopy categories. For every
+degree `n`, applying `F` to an object placed in degree `n` gives, naturally in the object, its
+value under `F` placed in degree `n`. -/
 def mapHomotopySingleIso (n : ℤ) :
     HomotopyCategory.singleFunctor C n ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ) ≅
       F ⋙ HomotopyCategory.singleFunctor D n :=
@@ -307,6 +324,8 @@ def mapHomotopySingleIso (n : ℤ) :
     Functor.associator _ _ _ ≪≫
     isoWhiskerLeft F (HomotopyCategory.singleFunctorPostcompQuotientIso D n).symm
 
+/-- An additive functor commutes with singleton complexes in the bounded-below homotopy
+category. The degree `n` is arbitrary, and the isomorphism is natural in the object. -/
 def mapHomotopyPlusSingleIso (n : ℤ) :
     HomotopyCategory.Plus.singleFunctor C n ⋙ F.mapHomotopyCategoryPlus ≅
       F ⋙ HomotopyCategory.Plus.singleFunctor D n :=
@@ -321,6 +340,9 @@ def mapHomotopyPlusSingleIso (n : ℤ) :
       isoWhiskerLeft F (HomotopyCategory.Plus.singleFunctorCompιIso D n).symm ≪≫
       (Functor.associator _ _ _).symm)
 
+/-- In the bounded-below derived category, the image of a singleton complex under an additive
+functor is the derived singleton of the mapped coefficient object. The degree `n` is arbitrary,
+and the isomorphism is natural in the object. -/
 def mapSingleQhIso (n : ℤ) :
     HomotopyCategory.Plus.singleFunctor C n ⋙ F.mapHomotopyCategoryPlus ⋙
         DerivedCategory.Plus.Qh ≅ F ⋙ DerivedCategory.Plus.singleFunctor D n :=
@@ -329,11 +351,15 @@ def mapSingleQhIso (n : ℤ) :
     Functor.associator _ _ _ ≪≫
     isoWhiskerLeft F (singleQhIso (C := D) n).symm
 
+/-- The cohomology of a singleton in its support degree is its coefficient object. -/
 private def singleHomologyIso (n : ℤ) :
     DerivedCategory.Plus.singleFunctor D n ⋙ DerivedCategory.Plus.homologyFunctor D n ≅
       𝟭 D :=
   DerivedCategory.Plus.singleFunctorCompHomologyFunctorIso (C := D) n
 
+/-- The source of the derived singleton unit, identified with the mapped coefficient object.
+The source is the degree-`n` cohomology of `F` applied to an object placed in degree `n`; the
+identification with the value of `F` is natural in the object. -/
 protected def singleUnitSourceIso (n : ℤ) :
     HomotopyCategory.Plus.singleFunctor C n ⋙
         (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh) ⋙
@@ -344,6 +370,10 @@ protected def singleUnitSourceIso (n : ℤ) :
     isoWhiskerLeft F (DerivedCategory.Plus.singleFunctorCompHomologyFunctorIso (C := D) n) ≪≫
       F.rightUnitor
 
+/-- The target of the derived singleton unit, identified with the cohomology of the
+right-derived functor on the derived singleton. The object is placed in degree `n` in the
+homotopy category on one side and in the derived category on the other, and the cohomology is
+taken in degree `n`. The identification is natural in the object. -/
 protected def singleUnitTargetIso (n : ℤ) :
     HomotopyCategory.Plus.singleFunctor C n ⋙
         (DerivedCategory.Plus.Qh ⋙ F.rightDerivedFunctorPlus) ⋙
@@ -1188,6 +1218,7 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
 
 /-- The bare degree-zero singleton comparison sends the actual bounded
 right-derived unit to the native ordinary right-derived augmentation map. -/
+@[reassoc]
 theorem rightDerivedFunctorPlusSingleUnit_comp_singleIso_zero :
     F.rightDerivedFunctorPlusSingleUnit 0 ≫
       (F.rightDerivedFunctorPlusSingleIso 0).hom = F.toRightDerivedZero := by
