@@ -1,6 +1,6 @@
 # What the peptide-cyclic dinucleotide nanoconjugate study reports
 
-He et al. report a carrier-free nanoconjugate of peptides and a cyclic dinucleotide, built so that one construct both kills tumor cells by immunogenic cell death and activates STING signaling in dendritic cells. Their motivation is that anti-tumor T cells are cross-primed efficiently only by dendritic cells that run antigenic, co-stimulatory and migratory programs at the same time; the authors call such cells three-signal dendritic cells. Only the abstract was read, so every statement below is at abstract scope.
+He et al. report a carrier-free nanoconjugate of peptides and a cyclic dinucleotide, built so that one construct both kills tumor cells by immunogenic cell death and activates STING signaling in dendritic cells. Their motivation is that anti-tumor T cells are cross-primed efficiently only by dendritic cells that run antigenic, co-stimulatory and migratory programs at the same time; the authors call such cells three-signal dendritic cells. This is their own terminology, not the standard numbered signals of T-cell activation. Only the abstract was read, so every statement below is at abstract scope.
 
 Reported content and its limits:
 
