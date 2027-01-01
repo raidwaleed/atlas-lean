@@ -21,6 +21,8 @@ See [Cutoff from a window around centres that tend to infinity](cutoff-from-a-wi
 
 The centres $t_n$ are not required to tend to infinity. This is not part of the definition.
 
+The window $(w_n)$ quantifies the sharpness of total-variation cutoff for finite Markov chains: for every $\varepsilon\in(0,1)$ there is $c>0$ such that, for all large $n$, the distance $d_n$ is at least $1-\varepsilon$ at the time $\lfloor t_n-cw_n\rfloor$ and at most $\varepsilon$ at the time $\lceil t_n+cw_n\rceil$, with negative values replaced by $0$. For reversible chains, the Peres product condition $t_{\mathrm{rel}}^{(n)}=o(t_{\mathrm{mix}}^{(n)})$ is a necessary condition for cutoff with centres that tend to infinity, see [Total-variation cutoff and the Peres product condition](cutoff-implies-product-condition.md). This is not part of the definition.
+
 ## Sources
 
 - D. A. Levin and Y. Peres, *Markov Chains and Mixing Times*, 2nd ed. (with contributions by E. L. Wilmer), American Mathematical Society (2017), [AMS](https://doi.org/10.1090/mbk/107), Chapter 18, Section 18.1.

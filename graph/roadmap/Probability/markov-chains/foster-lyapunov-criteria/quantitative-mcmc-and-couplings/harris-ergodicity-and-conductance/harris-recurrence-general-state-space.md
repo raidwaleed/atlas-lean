@@ -12,6 +12,8 @@ See [Harris recurrence and almost surely finite return times](harris-recurrence-
 
 The condition does not depend on the choice of $\psi$: two maximal irreducibility measures of one chain are absolutely continuous with respect to each other, so they have the same sets of positive measure. This remark is not part of the definition.
 
+The condition is asked at every starting state $x$. This rules out null sets of transient initial conditions, that is, $\psi$-null sets of states from which some $A\in\mathcal B$ with $\psi(A)>0$ is visited only finitely often with positive probability. This is not part of the definition.
+
 ## Sources
 
 - S. P. Meyn and R. L. Tweedie, *Markov Chains and Stochastic Stability*, 2nd ed., Cambridge University Press (2009), Chapter 4 (§4.2), Chapter 9 (§9.1, Theorem 9.1.4), and Chapter 10 (§10.4), [DOI:10.1017/CBO9780511626630](https://doi.org/10.1017/CBO9780511626630).
