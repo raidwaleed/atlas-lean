@@ -9,6 +9,8 @@ $$
 U_M(s, \pi, \rho, T) \le U_{M_L}(s, \pi, \rho, T) \le U_M(s, \pi, \rho, T) + R_{\max}\, q .
 $$
 
+Here $q$ is the probability of an event, so a play that meets $L$ at several steps counts only once. For $L = \varnothing$ it is $0$. If $L$ consists of all entries of $M$, it is $1$.
+
 ## Depends on
 
 - [Fixed-sum stochastic game](fixed-sum-stochastic-game.md)
