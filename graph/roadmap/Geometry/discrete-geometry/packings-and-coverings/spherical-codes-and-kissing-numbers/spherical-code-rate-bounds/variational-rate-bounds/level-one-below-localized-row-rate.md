@@ -23,7 +23,7 @@ $$S(a,b)=\frac{2(a-b)(1+a+b)}{(1+2a)\sqrt{a(1+a)}}=\frac{2(q(a)-q(b))}{(1+2a)\sq
 
 so that $L_{\rm row}(t)$ is the infimum of $h_S(a)-h_S(b)$ over $0<b<a$ with $t<S(a,b)$. This is the level-one problem with last coordinate $a_1=0$: there $2\Gamma=S(a_0,b_0)$ and $\Phi=h_S(a_0)-h_S(b_0)$.
 
-**The localized one-row rate is attained with $0<b<a$.** Take $0<b_n<a_n$ and $0\le t_n\le s$ with $t_n<S(a_n,b_n)$ and $h_S(a_n)-h_S(b_n)+g(t_n)\to L_{\rm row}^{\rm loc}(s)$. Pass to a subsequence along which $t_n\to t$, and along which $a_n$, $b_n$ and $b_n/a_n$ converge, the first two possibly to $\infty$. Recall that $L_{\rm row}^{\rm loc}(s)<L_0^{\rm loc}(s)<g(0)$.
+**The localized one-row rate is the value at a limit point with $0<b<a$ and $0<t\le S(a,b)$.** Take $0<b_n<a_n$ and $0\le t_n\le s$ with $t_n<S(a_n,b_n)$ and $h_S(a_n)-h_S(b_n)+g(t_n)\to L_{\rm row}^{\rm loc}(s)$. Pass to a subsequence along which $t_n\to t$, and along which $a_n$, $b_n$ and $b_n/a_n$ converge, the first two possibly to $\infty$. Recall that $L_{\rm row}^{\rm loc}(s)<L_0^{\rm loc}(s)<g(0)$.
 
 - If $a_n\to\infty$ and $b_n/a_n\to\rho$, then $S(a_n,b_n)\to1-\rho^2$, so $t\le1-\rho^2$. Also $h_S(u)=\log_2u+\log_2e+o(1)$ as $u\to\infty$, so $h_S(a_n)-h_S(b_n)\to\log_2(1/\rho)$, which is infinite for $\rho=0$ and always at least $\tfrac12\log_2\frac1{1-t}$. The limit would be at least $\tfrac12\log_2\frac1{1-t}+g(t)=g(0)$, which is too large.
 - If $t=0$, the limit is at least $g(0)$, because $h_S(a_n)>h_S(b_n)$. This also rules out $a_n\to0$ and $a_n-b_n\to0$, since $S(a_n,b_n)\to0$ in both cases.
