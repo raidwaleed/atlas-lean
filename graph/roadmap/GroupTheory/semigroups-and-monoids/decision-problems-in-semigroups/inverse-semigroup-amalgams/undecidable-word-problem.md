@@ -7,6 +7,8 @@ There exist finite inverse semigroup presentations of $S_1,S_2$ on disjoint alph
 
 For each $i$, an algorithm takes any nonempty signed word on $Y$ representing $u\in U$ to a nonempty signed word on $X_i$ representing $\omega_i(u)$. The amalgam is fixed. The inputs to the word problem are two nonempty signed words over $X_1\cup X_2$, each encoded by its first letter and remaining list of letters. No multi-stack Turing machine decides on all such pairs whether the words represent the same element of the product.
 
+In an inverse semigroup, let $a^{-1}$ be the unique element with $aa^{-1}a=a$ and $a^{-1}aa^{-1}=a^{-1}$. Two elements $a,b$ generate the same principal right ideal if and only if $aa^{-1}=bb^{-1}$. Each $\omega_i$ is injective and preserves products and inverses, so it preserves and reflects this equation. Finite $\mathcal R$-classes in $S_1$ therefore already give finite $\mathcal R$-classes in $U$.
+
 ## Depends on
 
 - [Amalgamated free products of presented inverse semigroups](amalgamated-free-product.md)
@@ -23,3 +25,4 @@ For each $i$, an algorithm takes any nonempty signed word on $Y$ representing $u
 ## Sources
 
 - E. Rodaro and P. V. Silva, *Amalgams of inverse semigroups and reversible two-counter machines*, Journal of Pure and Applied Algebra 217 (2013), read as [arXiv:1105.1905v1](https://arxiv.org/abs/1105.1905v1), Theorem 1, p. 2, and Theorem 4 and its proof, p. 18; §4, Definitions 6–8 and Propositions 2–3, pp. 9–15, for the presentations and embeddings.
+- The criterion for principal right ideals and the remark on $U$ are derived here.
