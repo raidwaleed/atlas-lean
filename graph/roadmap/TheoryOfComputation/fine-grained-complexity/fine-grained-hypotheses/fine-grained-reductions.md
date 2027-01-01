@@ -6,6 +6,10 @@ $$\sum_{i=1}^{q} b(n_i)^{1-\varepsilon} = O(a(n)^{1-\delta}).$$
 
 Running times are on the word-RAM with $O(\log n)$-bit words, and the bounds hold up to constant factors, as Section 2.2 states its goal: an $O(b(n)^{1-\varepsilon})$-time algorithm for $B$, composed with the reduction, gives an $O(a(n)^{1-\varepsilon_0})$-time algorithm for $A$.
 
+A stricter form of the definition asks for both bounds without a constant factor: $R$ runs in time $a(n)^{1-\delta}$, and
+
+$$\sum_{i=1}^{q} b(n_i)^{1-\varepsilon} \le a(n)^{1-\delta}.$$
+
 If $A \le_{a,b} B$ and $B \le_{b,a} A$, then $A$ and $B$ are *fine-grained equivalent*, written $A \equiv_{a,b} B$. These are Turing-style reductions: the reduction may make many adaptive oracle calls, as a single call to a decision problem does not in general solve a search problem.
 
 ## Depends on
