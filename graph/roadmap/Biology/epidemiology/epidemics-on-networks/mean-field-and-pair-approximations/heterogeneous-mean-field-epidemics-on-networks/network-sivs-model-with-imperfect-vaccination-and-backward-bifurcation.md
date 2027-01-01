@@ -34,6 +34,8 @@ $$
 
 The source's claims beyond the statement above. If $R_1(k) \le 1$ for every $k$, the bifurcation at $R_0 = 1$ is forward. Setting $\beta_S(k) = \beta k$, $\beta_V(k) = \sigma\beta k$ and $\varphi_k = \varphi$ recovers the constant-rate network vaccination model that the source generalizes.
 
+The mechanism is that vaccinated nodes become infectable at the reduced rate $\beta_V$ and, once infected, return to the fully susceptible class, which feeds the infection when prevalence is high. This is the mechanism of a backward bifurcation: in the model infected nodes return to $S_k$ and not to $V_k$, and $\beta_V(k) < \beta_S(k)$.
+
 See [Backward bifurcation in the network SIVS model with imperfect vaccination](backward-bifurcation-in-the-network-sivs-model.md).
 
 See [Threshold dynamics of the network SIVS model with imperfect vaccination](threshold-dynamics-of-the-network-sivs-model-with-imperfect-vaccination.md).
