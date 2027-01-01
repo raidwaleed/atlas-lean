@@ -31,3 +31,6 @@ Mathematics Subject Classification (MSC2020): 54E15.
 - [Uniform continuity of a function on a subset](uniform-continuity-real.md)
 - [Proximity, nearness and pairs of topologies](proximity-nearness-and-bitopologies/README.md)
 - [A subset of a uniform space is compact if and only if it is complete and totally bounded](compact-iff-complete-totally-bounded.md)
+- [Katětov's extension theorem for bounded uniformly continuous real-valued functions](katetov-extension-of-uniformly-continuous-functions.md)
+- [Samuel compactification of a uniform space](samuel-compactification.md)
+- [Pervin's quasi-uniformity of a topological space](pervin-quasi-uniformity.md)
