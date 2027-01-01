@@ -31,6 +31,14 @@ These remarks are not part of the formal statement.
 
 ## Proof sketch
 
+(outline; not compared with the source's proof)
+
+For distinct $a, b \in \mathbb{R}^n_{>0}$ with $f_\kappa(a) = f_\kappa(b)$ and $a - b = \gamma \in \Gamma$, take the logarithmic means $c_i = (a_i - b_i)/\log(a_i/b_i)$, read as $a_i$ when $a_i = b_i$; then $a^y - b^y$ has the sign of $\sum_i y_i \gamma_i / c_i$, and rescaling rate constants converts the difference into a Jacobian kernel vector, and conversely.
+
+For a closed network let $d = n - s$, and let $\omega^1, \dots, \omega^d$ be a reduced basis of the conservation laws, that is, a basis of the orthogonal complement of $\Gamma$ for which there are indices $i_1, \dots, i_d$ such that $\omega^j$ has the coordinate $1$ at $i_j$ and $0$ at the other $i_k$. Replacing, for each $j$, the row $i_j$ of the Jacobian $J_c(f_\kappa)$ by $\omega^j$ gives an *extended Jacobian*, whose determinant is the degree-$s$ part of $(-1)^d \det J_c(g_\kappa)$ as a polynomial in the $\kappa_r$. Injectivity of $\mathcal{N}^o$ forces all nonzero coefficients of that polynomial to share a sign, so the degree-$s$ part is either identically zero or never zero for positive $\kappa$ and $c$, which gives the equivalence of 1, 2 and 3.
+
+(derived here from the prerequisites)
+
 For $a, b \in \mathbb{R}^n_{>0}$ let $c_i = (a_i - b_i) / \log(a_i / b_i)$ when $a_i \ne b_i$, and $c_i = a_i$ when $a_i = b_i$. Then $\sum_i y_i (a_i - b_i) / c_i = \log(a^y / b^y)$ has the sign of $a^y - b^y$, so after a change of the positive rate constants $f_\kappa(a) - f_\kappa(b)$ is the image of $a - b$ under the Jacobian at $c$, and conversely. This gives the characterisation by the Jacobian.
 
 For the closed case let $E$ be the diagonal matrix with the entry $1$ at the indices in $O$ and $0$ elsewhere, so that $J_c(g_\kappa) = J_c(f_\kappa) - E$. If $i \notin O$, then $e_i \in \Gamma$. So $J_c(g_\kappa)$ maps $\Gamma$ to itself and acts as $-1$ on $\mathbb{R}^n / \Gamma$, and the part of degree $s$ of $\det J_c(g_\kappa)$ is $(-1)^{n-s} D$, where $D$ is the determinant of $J_c(f_\kappa)$ restricted to $\Gamma$. By injectivity of $\mathcal{N}^o$, the determinant of $J_c(f_\kappa) - tE$ restricted to $\Gamma$ is nonzero for all $t > 0$, all positive $\kappa$ and all $c \in \mathbb{R}^n_{>0}$. So it has one sign, and by letting $t \to 0$ one sees that $D$ does not take both signs. As a function of the numbers $\kappa_r c^{y_r}$ and $1 / c_i$, $D$ is affine in each variable, and such a function that takes only one sign on the positive orthant and vanishes at one of its points vanishes identically. Hence $D$ is either zero for all positive $\kappa$ and $c$ or for none, which gives the equivalence of 1, 2 and 3. Condition 4 expresses that $D$ is not identically zero, through its values when $s$ of the first variables and $s$ of the second are $1$ and the others are $0$.
