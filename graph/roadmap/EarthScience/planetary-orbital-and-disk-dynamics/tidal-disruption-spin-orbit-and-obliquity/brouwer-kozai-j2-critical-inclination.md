@@ -20,11 +20,17 @@ $$
 \dot{\mathcal{M}}=n+\frac{3}{4}nJ_2\left(\frac{R}{p}\right)^2\sqrt{1-e^2}\,(3\cos^2i-1).
 $$
 
+To the same order, $\dot{a}=\dot{e}=\dot{i}=0$. So the oblateness of a planet makes a satellite orbit's node and pericenter precess at rates fixed by the inclination, once $a$ and $e$ are given.
+
 For $J_2>0$ the node regresses for prograde orbits ($\cos i>0$) and advances for retrograde orbits ($\cos i<0$). For $J_2\ne0$ the argument of pericenter is secularly stationary if and only if $\cos^2i=1/5$, that is
 
 $$
 i=i_c=\arccos\frac{1}{\sqrt{5}}\qquad\text{or}\qquad i=\pi-i_c.
 $$
+
+In degrees, $i_c\approx63.43^\circ$ and $180^\circ-i_c\approx116.57^\circ$.
+
+At these inclinations the factor $1-5\cos^2i$ appears as a small divisor in the second-order theory, which is therefore singular there.
 
 ## Sources
 
