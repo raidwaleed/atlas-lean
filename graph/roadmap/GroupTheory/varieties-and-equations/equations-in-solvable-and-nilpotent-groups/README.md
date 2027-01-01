@@ -8,7 +8,7 @@ Solvability of equations and systems of equations with constants in metabelian, 
 - [The Diophantine problem is undecidable in iterated wreath products of free abelian groups](diophantine-problem-undecidable-in-iterated-wreath-products.md)
 - [Interpretability by equations](interpretability-by-equations.md)
 - [Interpretability by equations reduces one Diophantine problem to another](e-interpretation-reduces-the-diophantine-problem.md)
-- [In a wreath product with abelian base, a nontrivial base element has the base group as centralizer](centralizer-of-a-base-element-in-a-wreath-product.md)
+- [Centralizer of an element of the base factor in a restricted wreath product](centralizer-of-a-base-element-in-a-wreath-product.md)
 - [The Diophantine problem stays undecidable in wreath products with abelian or finite base](diophantine-problem-in-wreath-products-with-abelian-or-finite-base.md)
 - [Polynomial equations over the integers reduce to equations in free abelian wreath products](integer-polynomial-equations-reduce-to-free-abelian-wreath-products.md)
 - [The base group of a wreath product of free abelian groups is a free module over the group ring](base-group-of-a-free-abelian-wreath-product-is-a-free-module.md)

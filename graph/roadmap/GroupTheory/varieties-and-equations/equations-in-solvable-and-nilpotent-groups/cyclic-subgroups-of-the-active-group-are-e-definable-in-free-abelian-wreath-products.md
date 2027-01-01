@@ -20,7 +20,7 @@ Consequently $g \in \langle a \rangle$ exactly when the equations $[g, a] = 1$, 
 ## Proof depends on
 
 - [The base group of a wreath product of free abelian groups is a free module over the group ring](base-group-of-a-free-abelian-wreath-product-is-a-free-module.md): comparing coefficients in the basis $b_1, \ldots, b_n$.
-- [In a wreath product with abelian base, a nontrivial base element has the base group as centralizer](centralizer-of-a-base-element-in-a-wreath-product.md): $[z, b_1] = 1$ exactly when $z \in N$.
+- [Centralizer of an element of the base factor in a restricted wreath product](centralizer-of-a-base-element-in-a-wreath-product.md): $[z, b_1] = 1$ exactly when $z \in N$.
 - [Monomial order](../../../RingTheory/ideals-and-constructions/gr-bner-bases/monomial-order.md): the degree-lexicographic comparison of terms.
 
 ## Expansion

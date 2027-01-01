@@ -13,7 +13,7 @@ Suppose $N$ is a nontrivial normal subgroup of a free group $F$ on a finite basi
 ## Proof depends on
 
 - [Reduced loops for a finitely generated subgroup visit only finitely many right cosets](finite-cosets-on-reduced-loops.md)
-- [Reduced loops for a nontrivial normal subgroup visit every right coset](normal-subgroup-loops-visit-every-coset.md)
+- [Reduced loops through the right cosets of a normal subgroup of a free group](normal-subgroup-loops-visit-every-coset.md)
 
 ## Sources
 
