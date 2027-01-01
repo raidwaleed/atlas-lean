@@ -34,6 +34,14 @@ Together with the [bound for the last minimum from an abelian
 subvariety](last-minimum-from-an-abelian-subvariety.md), this bounds the last minimum of
 $\operatorname{Hom}_k(Z(A), Z(B))$.
 
+## Proof sketch
+
+If $\operatorname{Hom}_k(A, B) = \{0\}$, then $H = Z(A) \times \{0\}$ works. Otherwise $H$ is the
+smallest abelian subvariety of $Z$ whose tangent space at one embedding $\sigma_0$ contains eight
+periods built from short periods of $Z(A)_{\sigma_0}$ and $Z(B)_{\sigma_0}$, and the
+[period theorem](period-theorem-proof/period-theorem.md), kept at $\sigma_0$ only, bounds its degree (*Polarisations et
+isogénies*, pp. 2095–2097).
+
 ## Expansion
 
 Check the following points against Proposition 8.2 and its proof in the source below, and link

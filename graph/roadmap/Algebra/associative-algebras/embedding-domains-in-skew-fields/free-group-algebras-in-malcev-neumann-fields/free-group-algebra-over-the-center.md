@@ -12,6 +12,10 @@ $$
 
 In other words, there are units $u,v\in D$ such that the reduced group words in $u,v$ and their inverses, including the empty word, are linearly independent over $Z$. The units need not be elements of $G$: the asserted embedding is into the division closure, not into the original group.
 
+## Proof sketch
+
+In Sánchez's case where every convex jump is central, use the class-two quotient $A/B$ in Proposition 9 to obtain a free group algebra over the prime subfield of $K$ in $K(A)$, not in the quotient itself. Embed $K(A)$ in $D$ via the inclusion of subgroup series and apply Lemma 2 to extend the coefficient field to $Z$. When all convex subgroups are normal and a jump $(B,L)$ is noncentral, derive the nontrivial scaling action on $L/B$ in $G/B$. Choose a positive conjugating element and take a positive power to reach the scaling range of Lemma 12. Identify the semidirect product, choose the two generators positive, and lift them to $G$, where they still freely generate a monoid. In the nonnormal case the positive pair is obtained directly in $G$ from Lemma 13. In both monoid cases apply Lemma 3 to pass from the positive pair $s,t$ to the units $1+s,1+t$ in $D$. In each case the family indexed by reduced words, including the empty word, is linearly independent over $Z$ after evaluation at the resulting units. This is the injectivity condition for the induced unital $Z$-algebra map.
+
 ## Depends on
 
 - [Bi-invariant strict total orders on a group](../../../../GroupTheory/orderable-groups/isolated-orders-on-free-groups/is-bi-order.md)

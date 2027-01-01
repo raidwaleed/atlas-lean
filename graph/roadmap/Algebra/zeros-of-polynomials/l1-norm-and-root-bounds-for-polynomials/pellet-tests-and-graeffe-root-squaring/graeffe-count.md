@@ -2,6 +2,10 @@
 
 Let $F\in\mathbb C[X]$ have degree $n\ge2$ and leading coefficient $a_n$ with $1/4<|a_n|\le1$. Write $\Delta=\{z\in\mathbb C:|z-m|<r\}$, with $m\in\mathbb C$ and $r>0$. Let $0\le k\le n$ be an integer. If the Graeffe coefficient comparison $T_k^G(\Delta,K,F)$ succeeds for some real $K\ge1$, then $F$ has exactly $k$ roots in $\Delta$, counted with multiplicity. Here the comparison is made on the unit disk after applying the prescribed Graeffe iterations to $F(m+rX)$. The soundness implication is for $K\ge1$, even though Algorithm 2 lists its input parameter in $[1,3/2]$.
 
+## Proof sketch
+
+The shifted polynomial after squaring can have an unnormalized leading coefficient. Before applying the normalized criterion, multiply the iterate by a power of two that puts the absolute value of that coefficient in $(1/4,1]$. Both sides of the strict coefficient inequality acquire the same positive factor, and the roots and their multiplicities are unchanged. This uses the normalization remark after equation (1) in v4, p. 4.
+
 ## Depends on
 
 - [Pellet’s test after shifting and squaring the roots](graeffe-test.md), for the iteration count and the final coefficient comparison

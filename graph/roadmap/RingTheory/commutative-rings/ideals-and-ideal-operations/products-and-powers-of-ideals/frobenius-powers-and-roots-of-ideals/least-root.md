@@ -2,6 +2,10 @@
 
 Let $R$ be a regular $F$-finite commutative ring of prime characteristic $p$, and set $q=p^e$ for $e\geq1$. For each ideal $I$ of $R$ there is a least ideal $J$ under inclusion such that $I\subseteq J^{[q]}$. This ideal is the **Frobenius root** $I^{[1/q]}$. Thus its own $q$th Frobenius power contains $I$, and it is contained in every ideal whose $q$th Frobenius power contains $I$. At $e=0$ the convention is $I^{[1]}=I$.
 
+## Proof sketch
+
+Take the intersection of all candidate ideals and use preservation of that intersection by the Frobenius power; this establishes leastness, not just minimality.
+
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)

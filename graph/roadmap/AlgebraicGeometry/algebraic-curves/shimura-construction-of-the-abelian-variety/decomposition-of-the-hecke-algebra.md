@@ -13,6 +13,12 @@ $\mathfrak{S} = \mathfrak{K}_1 \oplus \dots \oplus \mathfrak{K}_r$, each $\mathf
 Shimura states the decomposition at the start of the proof of Theorem 1, with no further argument; the finite
 dimensionality, implicit there, comes from that of $\mathrm{End}(J) \otimes \mathbb{Q}$.
 
+## Proof sketch
+
+The commutativity of $\mathfrak{T}$, from which that of $\mathfrak{S}$ follows: the $T_n$ commute on $S_2(\Gamma)$, and
+the comparison $\mu \circ T_n = \delta\xi_n \circ \mu$ (where $\mu$ identifies cusp forms with holomorphic one-forms and $\delta$ denotes pullback) together with the injectivity of $\alpha \mapsto \delta\alpha$ on
+$\mathrm{End}(J) \otimes \mathbb{Q}$ carries this to the $\xi_n$;
+
 ## Depends on
 
 - [Hecke algebra of the Jacobian of a modular curve](hecke-algebra-of-the-modular-jacobian.md)

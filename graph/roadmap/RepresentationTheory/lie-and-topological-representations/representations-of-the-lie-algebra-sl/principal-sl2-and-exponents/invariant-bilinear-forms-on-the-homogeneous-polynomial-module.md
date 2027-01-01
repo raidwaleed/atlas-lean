@@ -11,6 +11,14 @@ $$B_n(u_i, u_j) = \begin{cases} (-1)^i \binom{n}{i}^{-1} & \text{if } i + j = n,
 The form $B_n$ is nondegenerate and satisfies $B_n(w, v) = (-1)^n B_n(v, w)$: it is symmetric when $n$ is even and alternating when $n$ is odd. So every nonzero
 invariant bilinear form on $V_n$ is nondegenerate, symmetric for even $n$ and alternating for odd $n$.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+- the actions $Hu_i=(n-2i)u_i$, $Eu_i=iu_{i-1}$ and $Fu_i=(n-i)u_{i+1}$ on the basis, with $u_{-1}=u_{n+1}=0$;
+- an invariant form pairs $u_i$ with $u_j$ to zero unless $i+j=n$, and the numbers $B(u_i,u_{n-i})$ satisfy a recursion that leaves one free constant;
+- $B_n$ solves this recursion, is nondegenerate and has the stated symmetry.
+
 ## Expansion
 
 - Formalize the statement.

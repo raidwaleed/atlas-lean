@@ -11,6 +11,10 @@ Let $R$ be a commutative ring with identity, with $0 \ne 1$. $R$ is *reduced* if
 
 Conventions: $0 \ne 1$ is needed, since for the zero ring $S$ has one element and a decidable theory, and all rings of the source are nonzero (its Section 2); no parameters from $S$ are allowed in sentences or in $\Omega$; clause 1 holds in every characteristic, as stated in the later paper cited below, while the journal article's abstract draws undecidability in characteristic zero. Clause 1 extends Raphael Robinson's undecidability of polynomial rings over integral domains.
 
+## Proof sketch
+
+For clause 1 the source extends a method of Raphael Robinson. It defines, by first-order formulas, a nonempty set $V$ of regular non-invertible elements $p$ of $S$ for which the set $\{1\} \cup \{p^k : k \ge 1\}$ of nonnegative powers is defined by a formula $\beta(t, p)$ (the *logical powers* of $p$). Each sentence $\varphi$ about the semiring $(\mathbb{N}, +, \cdot, 0, 1)$ translates, with $p^k$ standing for $k$, into a formula $\varphi_\beta(p)$, and $\varphi$ is true in $\mathbb{N}$ exactly when $\forall p\, (p \in V \to \varphi_\beta(p))$ holds in $S$; this translation is computable, so a decision procedure for $\operatorname{Th}(S)$ would decide $\operatorname{Th}(\mathbb{N}, +, \cdot, 0, 1)$, which is undecidable. For clause 2 the source gives two formulas defining $\mathbb{Z}^+_S$, one when every nonzero element of the integer image in $S$ is invertible and one when $R$ is a nonfield of characteristic zero, and a sentence $\Xi$ that selects an applicable formula, combined into $\Omega(t) = (\neg \Xi \wedge \Theta(t)) \vee (\Xi \wedge \Upsilon(t))$.
+
 ## Depends on
 
 - [Commutative ring with identity](../../rings-and-fields/commutative-ring-with-identity.md)

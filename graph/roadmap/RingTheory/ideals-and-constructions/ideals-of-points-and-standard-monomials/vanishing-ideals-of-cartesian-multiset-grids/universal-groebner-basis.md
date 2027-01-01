@@ -2,6 +2,10 @@
 
 Over a field $F$, let $S$ be a Cartesian multiset grid in $n\geq1$ variables, with finite nonempty coordinate sets and positive weights. For **every** monomial order, the polynomials $g_i=\prod_{a\in S_i}(x_i-a)^{m_i(a)}$ form a Gröbner basis of $I(S)$. In particular, for any nonzero $f\in I(S)$ its leading monomial for that order is divisible by $x_i^{d_i}$ for at least one $i$.
 
+## Proof sketch
+
+Each replacement of a pure power in a monomial produces only smaller monomials for the chosen order. A leading monomial not divisible by any of the pure leading powers would survive reduction, contradicting the zero remainder.
+
 ## Depends on
 
 - [The ideal and coordinate polynomials of a Cartesian multiset grid](multiset-grid.md)

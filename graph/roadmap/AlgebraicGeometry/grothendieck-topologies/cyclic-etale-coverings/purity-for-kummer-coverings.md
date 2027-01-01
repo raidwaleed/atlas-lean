@@ -20,6 +20,24 @@ purity theorem of Zariski and Nagata, which Milne cites from SGA 1, X 3.1, exten
 codimension one; for the "only if", an $n$-th root of $g$ in an unramified extension of
 $\mathcal{O}_{V, Z}$ has valuation $\operatorname{ord}_Z(g)/n$.
 
+## Proof sketch
+
+One argument goes as follows:
+
+- the computation at a prime divisor $Z$ with $\operatorname{ord}_Z(g) = n m$: for a uniformizer
+  $\pi$ of $\mathcal{O}_{V, Z}$, $g \pi^{-nm}$ is a unit $u$ and $T \mapsto \pi^m T$ identifies $L$ with
+  $K[T]/(T^n - u)$, whose integral model $\mathcal{O}_{V,Z}[T]/(T^n-u)$ is normal and finite étale over $\mathcal{O}_{V, Z}$ because $n$ and $u$ are units there; a
+  related result over an open set is
+  [Local universal property of a normalized Kummer cover](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/exists-unique-lift-from-normalization-ku.md):
+  on an affine open where $n$ is invertible and $g h^{-n}$ is a unit $u$, for some
+  $h \in K^\times$, a morphism into that open with an $n$-th root of $u$ lifts uniquely to the
+  normalization of $V$ in $L$, with $h^{-1} T$ pulling back to that root;
+- the purity theorem: for a quasi-finite dominant morphism $f \colon X \to Y$ of integral schemes,
+  with $X$ normal and $Y$ regular and locally noetherian, the set of points of $X$ where $f$ is not
+  étale, if it is not all of $X$, has codimension one in $X$ at each of its points (SGA 1, X,
+  Théorème 3.1, which is recalled there without proof), applied to the connected components of
+  $V'$, which are étale over $V$ at their generic points as $L$ is separable over $K$;
+
 ## Depends on
 
 - [Geometrically reduced variety over a field](../../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md),

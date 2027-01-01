@@ -11,6 +11,14 @@ ideal $\mathfrak{a}$ of $K$
 
 $$w_d\bigl(P(\mathfrak{a}, \mathcal{N})\bigr) = P\bigl(\mathfrak{a}\,\mathcal{N}_d^{-1},\ \bar{\mathcal{N}}_d\,\mathcal{N}_{N/d}\bigr).$$
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+- The subgroup of order $d$ of $\mathfrak{a}\mathcal{N}^{-1}/\mathfrak{a}$ is $\mathfrak{a}\mathcal{N}_d^{-1}/\mathfrak{a}$.
+- The points of order dividing $d$ of $\mathbb{C}/\mathfrak{a}$ are $d^{-1}\mathfrak{a}/\mathfrak{a}$, and
+  $d^{-1}\mathfrak{a} + \mathfrak{a}\mathcal{N}^{-1} = \mathfrak{a}\mathcal{N}_d^{-1}(\bar{\mathcal{N}}_d\,\mathcal{N}_{N/d})^{-1}$.
+
 ## Expansion
 
 The two facts on lattices that the formula needs, the subgroup of order $d$ of $\mathfrak{a}\mathcal{N}^{-1}/\mathfrak{a}$ and the sum $d^{-1}\mathfrak{a} + \mathfrak{a}\mathcal{N}^{-1}$, have a page, listed under Proof depends on. It remains to compare the formula with Chapter II, §1, p. 235 of the source below, and to settle the new page.

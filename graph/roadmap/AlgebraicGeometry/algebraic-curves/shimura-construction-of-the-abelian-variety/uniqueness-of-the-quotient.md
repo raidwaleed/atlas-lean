@@ -15,6 +15,13 @@ $\delta\nu(D_A) = \delta\nu'(D_{A'}) = \mu(\sum_{\sigma \in I} \mathbb{C} f_\sig
 [(1.2)](tangent-space-of-the-kernel-of-a-quotient.md) the tangent spaces at the origin of $\mathrm{Ker}(\nu)$ and
 $\mathrm{Ker}(\nu')$ are both the annihilator of $\mu(\sum_{\sigma \in I} \mathbb{C} f_\sigma)$.
 
+One argument goes as follows:
+
+- An abelian subvariety of $J$ is determined by its tangent space at the origin, as a connected complex Lie
+  subgroup of the complex torus $J(\mathbb{C})$ is determined by its Lie algebra;
+- To determine $\theta'$ from $\nu'$, note that $\nu'$ is surjective, so $\theta'(a_n)$ is determined by
+  $\nu' \circ \xi_n = \theta'(a_n) \circ \nu'$, and the $a_n$ generate $K$ as a $\mathbb{Q}$-algebra.
+
 ## Depends on
 
 - [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for $J$ over $\mathbb{Q}$

@@ -6,6 +6,10 @@ $$\kappa_R=\lambda_R=p-1.$$
 
 The numerical statement concerns the graph on **nonzero** zero divisors and the specified range $n\geq3$.
 
+## Proof sketch
+
+The maximal ideal in the residue ring is $(p)$, so its generator supplies the annihilator witness. The remaining arithmetic is the count of the nonzero multiples of $p^{n-1}$ modulo $p^n$.
+
 ## Depends on
 
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)

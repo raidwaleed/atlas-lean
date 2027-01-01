@@ -2,6 +2,10 @@
 
 On $\mathbb P^1(\mathbb F_{2^r})$ put $\vartheta(0)=\vartheta(\infty)=\infty$ and $\vartheta(z)=z+z^{-1}$ for finite nonzero $z$. If an irreducible $f\in\mathbb F_2[X]$ of degree $n$ has a root $\alpha\in\mathbb F_{2^n}$, and $\beta\in\mathbb F_{2^{2n}}^\times$ satisfies $\vartheta(\beta)=\alpha$, then $f^Q(\beta)=0$. The direction of the graph edge is from the new root $\beta$ to the old root $\alpha$.
 
+## Proof sketch
+
+Evaluate the transform at the nonzero element $\beta$. The value is $\beta^n f(\vartheta(\beta))$; it vanishes because the latter factor evaluates at the given root. The exceptional projective values do not occur here.
+
 ## Depends on
 
 - [The binary Q-transform](the-binary-transform.md)

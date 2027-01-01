@@ -6,6 +6,10 @@ $$R[1/f]\longrightarrow R_{\mathfrak p}$$
 
 is an isomorphism. The target inverts all elements outside $\mathfrak p$; the map is from the localization at the powers of the single element $f$. An abstract isomorphism of rings is not the map in this criterion.
 
+## Proof sketch
+
+The forward direction needs the unit criterion in $R[1/f]$ and the universal property of localization at $R\setminus\mathfrak p$: once the images of all those denominators are units, obtain a map $R_{\mathfrak p}\to R[1/f]$ and use uniqueness to identify it as the inverse of the canonical map. For the converse, identify the two images on prime spectra by contraction.
+
 ## Depends on
 
 - [Prime absorbance for arbitrary families](absorbing-prime-intersections.md)

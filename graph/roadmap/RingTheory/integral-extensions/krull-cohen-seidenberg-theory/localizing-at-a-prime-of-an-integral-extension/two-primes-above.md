@@ -6,6 +6,10 @@ Then $B_{\mathfrak q}$ is not integral over $A_{\mathfrak p}$. More precisely, f
 
 The localization is taken at $\mathfrak q$; the denominator is chosen in the *other* prime and outside $\mathfrak q$.
 
+## Proof sketch
+
+The reciprocal calculation is from the solution to (14.5): a monic equation for $1/y$ would put $1/y$ in $(A\setminus\mathfrak p)^{-1}B$, where the extended ideal from $\mathfrak q'$ remains proper ((11.19)(3)).
+
 ## Depends on
 
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md), for the two integral domains and their embeddings in fraction fields.

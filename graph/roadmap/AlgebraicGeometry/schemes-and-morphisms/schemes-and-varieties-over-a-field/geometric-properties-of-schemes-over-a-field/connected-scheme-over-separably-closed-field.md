@@ -4,6 +4,20 @@ Let $k$ be a separably closed field and $X$ a scheme over $k$. Then $X$ is geome
 over $k$, that is, $X \times_k \operatorname{Spec} K$ is connected for every field extension $K/k$,
 if and only if $X$ is connected.
 
+## Proof sketch
+
+One argument goes as follows:
+
+- Over a separably closed field $k$, a $k$-algebra is geometrically connected
+  exactly when its spectrum is connected (Stacks, Lemma 10.48.4, Tag 037U); so every field extension
+  $K$ of $k$ is geometrically connected over $k$;
+- For schemes $Z$ and $X$ over a field $k$ with $Z$ nonempty and geometrically connected, the projection
+  $Z \times_k X \to X$ induces a bijection between connected components (Stacks, Lemma 33.7.4,
+  Tag 0385), applied to $Z = \operatorname{Spec} K$.
+
+Together these give the bijection between the connected components of $X_K$ and of $X$ for every
+field extension $K/k$ (Stacks, Lemma 33.7.6), and the statement follows.
+
 ## Depends on
 
 - [Separably closed field](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extensions-over-separably-closed-field/root-tests-for-separably-closed-fields/splitting-separable-polynomials.md)

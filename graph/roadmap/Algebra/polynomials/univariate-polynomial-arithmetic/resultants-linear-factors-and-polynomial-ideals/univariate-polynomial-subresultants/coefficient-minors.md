@@ -8,6 +8,10 @@ $$
 
 In particular the polynomial is zero or has degree at most $d$. The coefficient at $X^d$ need not be called its leading coefficient unless it is nonzero.
 
+## Proof sketch
+
+The column argument of D’Andrea et al. in §2, p. 2, needs the rules for adding a multiple of another column without changing the determinant and for expanding linearly in the last column. These rules remove the powers above $d$ before the individual coefficients are read.
+
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../rings-and-fields/commutative-ring-with-identity.md)

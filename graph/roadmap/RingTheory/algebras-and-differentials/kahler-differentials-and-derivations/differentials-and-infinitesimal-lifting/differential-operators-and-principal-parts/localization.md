@@ -6,6 +6,10 @@ $$W^{-1}P^n_{B/A}(B)\;\simeq\;P^n_{S/A}(S)\;\simeq\;P^n_{S/A'}(S).$$
 
 The localization on the left uses multiplication by the first copy of $B$.
 
+## Proof sketch
+
+The key step is inversion in a ring modulo a nilpotent difference: inverting the first copy of a denominator suffices to invert its second copy in the truncated diagonal algebra.
+
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)

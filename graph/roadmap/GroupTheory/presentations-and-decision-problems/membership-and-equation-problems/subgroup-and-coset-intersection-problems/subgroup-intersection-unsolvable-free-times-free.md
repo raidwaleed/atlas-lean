@@ -6,6 +6,10 @@ For a finitely generated group $G$, the subgroup intersection problem $\mathrm{S
 
 By contrast, the source solves $\mathrm{SIP}$ for every right-angled Artin group of Droms type, whose defining graph contains no induced square or path on four vertices (Theorem 1.4).
 
+## Proof sketch
+
+Given $u$ and generators $v_1, \dots, v_m$, apply $\mathrm{SIP}$ to $H = \langle u \rangle$ and $K = \langle v_1, \dots, v_m \rangle$: the intersection is cyclic, hence finitely generated, and since right-angled Artin groups are torsion-free with solvable word problem, a generator $u^k$ obtained from the returned generators by taking the gcd of their exponents (for $u\ne1$) decides whether $u \in K$ (Lemma 2.1); similarly $\mathrm{CIP}$ decides whether $u \in K$, since $u \in K$ exactly when $u \cdot \{1\} \cap 1 \cdot K \ne \varnothing$ (Remark 2.2). Membership in finitely generated subgroups of $F_2 \times F_2$ is undecidable by Mihailova's construction from a finitely presented group with undecidable word problem ([Mikhailova's theorem](../subgroup-membership-problem/membership-problem-in-f2-times-f2-unsolvable.md)). Since the three problems pass to subgroups, and a right-angled Artin group whose defining graph contains an induced square contains $F_2 \times F_2$, unsolvability passes to such groups.
+
 ## Depends on
 
 - [Membership problem for a subset of a finitely generated group](../submonoid-and-rational-subset-membership/membership-problem-for-a-subset.md)

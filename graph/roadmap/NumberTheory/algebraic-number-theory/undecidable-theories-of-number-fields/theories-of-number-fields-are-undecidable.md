@@ -11,6 +11,16 @@ Let $K$ be a number field, a field extension of $\mathbb{Q}$ of finite degree, a
 
 The case $K = \mathbb{Q}$ includes the undecidability of the theory of $\mathbb{Q}$.
 
+## Proof sketch
+
+The definition of $\mathcal{O}_K$ in $K$ follows Robinson's definition of $\mathbb{Z}$ in $\mathbb{Q}$, using quadratic forms and the Hasse–Minkowski local-global principle, which holds over every number field. To define $\mathbb{N}$ in $\mathcal{O}_K$, let $l = [K : \mathbb{Q}]$ and use that for every nonzero $f \in \mathcal{O}_K$ only finitely many $a \in \mathcal{O}_K$ satisfy $a + 1 \mid f, \dots, a + l \mid f$. With
+
+$$
+\rho(a, f, g, h) :\equiv f \neq 0 \wedge (a + 1 \mid f) \wedge \dots \wedge (a + l \mid f) \wedge (1 + ag \mid h),
+$$
+
+an element $n \in \mathcal{O}_K$ is a natural number exactly when there are $f, g, h$ with $\rho(0, f, g, h)$ such that every $a$ with $\rho(a, f, g, h)$ has $\rho(a + 1, f, g, h)$ or $a = n$. For $n \in \mathbb{N}$ one takes $f = (n + l)!$, a large natural number $g$ separating the finitely many candidates, and $h = (1 + g)(1 + 2g) \cdots (1 + ng)$. Since $\mathbb{Z} = \mathbb{N} \cup (-\mathbb{N})$ is then definable, sentences about $(\mathbb{Z}, +, \cdot, 0, 1)$ translate computably into sentences about $\mathcal{O}_K$, and by composing the definitions into sentences about $K$; the theory of $\mathbb{Z}$ is undecidable, so both theories are.
+
 ## Depends on
 
 - [Complete theory of a first-order structure](../../../Logic/first-order-logic/theory-of-structure.md)

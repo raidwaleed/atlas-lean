@@ -22,6 +22,21 @@ and comparing the formula with the
 $\mathrm{art}_{H/K}(\mathfrak{b})(j(\mathfrak{a})) = j(\mathfrak{b}^{-1}\mathfrak{a})$, shows that $\Psi$
 is the inverse of the isomorphism from the class group onto $\mathrm{Gal}(H/K)$ induced by the Artin map.
 
+## Proof sketch
+
+One argument goes as follows:
+
+- For each class $\alpha \in C(\mathcal{O})$, choose a prime $\mathfrak{p}$ of $K$ such that (i)
+  $\mathfrak{p} \cap \mathcal{O}$ is a proper $\mathcal{O}$-ideal of prime norm $p$ away from the conductor in the class $\alpha$,
+  (ii) $p$ is unramified in $K$ and $\mathfrak{p}$ is unramified in $L$, (iii) each $j(\mathfrak{b})$ is the
+  $j$-invariant of a curve over $L$ with good reduction at every prime $\mathfrak{q}$ of $L$ above
+  $\mathfrak{p}$, and (iv) the distinct values $j(\mathfrak{b})$ remain distinct modulo every such $\mathfrak{q}$: every
+  class contains infinitely many ideals of prime norm (Lecture 20, Theorem 20.11), and (ii)–(iv) exclude
+  only finitely many primes (Lecture 21, proof of Theorem 21.1);
+- For such a prime, use reduction modulo a prime $\mathfrak{q}$ of $L$ above $\mathfrak{p}$, which shows
+  that for arithmetic Frobenius $\Psi(\sigma_{\mathfrak{p}}) = [\mathfrak{p} \cap \mathcal{O}] = \alpha$, so $\Psi$ is surjective
+  (Lecture 21, proof of Theorem 21.1).
+
 ## Expansion
 
 The following results remain to be stated and linked:

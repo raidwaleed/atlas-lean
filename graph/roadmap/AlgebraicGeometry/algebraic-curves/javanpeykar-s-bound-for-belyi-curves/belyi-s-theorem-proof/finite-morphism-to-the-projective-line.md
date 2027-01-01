@@ -4,6 +4,13 @@ Let $k$ be a field and $C$ a curve over $k$, that is, a $k$-scheme that is prope
 relative dimension $1$ and geometrically irreducible. Then there is a finite morphism $C \to
 \mathbb{P}^1_k$ over $k$.
 
+## Proof sketch
+
+The contravariant equivalence between finitely generated extensions of $k$ of transcendence degree $1$ and
+nonsingular projective curves with nonconstant morphisms (Stacks, Theorem 53.2.6) turns
+$k(t) \subset k(C)$ into a nonconstant morphism $C \to \mathbb{P}^1_k$, the projective line
+being the nonsingular projective curve with function field $k(t)$.
+
 ## Depends on
 
 None among the pages.

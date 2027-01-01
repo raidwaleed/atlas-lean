@@ -4,6 +4,10 @@ In a finite-dimensional simple complex Lie algebra, the number of positive roots
 
 Let $\mathfrak g$ be a finite-dimensional simple complex Lie algebra with a chosen base, and for $m \ge 1$ let $r_m = \#\{\beta \in R^+ : \operatorname{ht}(\beta) = m\}$. Then $r_{m+1} \le r_m$ for every $m \ge 1$. In particular the multiplicities $r_m - r_{m+1}$ of [the exponents](lie-exponents.md) are nonnegative, and $r_m = 0$ for all large $m$.
 
+## Proof sketch
+
+For the principal triple $(E,H,F)$, $\operatorname{ad}F$ maps the $(2m+2)$-eigenspace of $\operatorname{ad}H$ injectively into the $2m$-eigenspace, and these have the dimensions $r_{m+1}$ and $r_m$.
+
 ## Depends on
 
 - [Simple Lie algebra](../../../../Algebra/nonassociative-algebras/simple-lie-algebra.md)

@@ -7,6 +7,12 @@ nonunit of $S$ is a finite product of irreducibles of $S$.
 The subring need not contain $K$. Units and irreducibles are taken in $S$, not in the
 field $K(x)$. No uniqueness of the factorization is asserted.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Count the zeros with multiplicity at geometric points where the entire subring is free of poles,
+including infinity when applicable. Additivity of this count gives the induction
+that produces a factorization.
+
 ## Depends on
 
 - [Algebraic extension of fields](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/algebraic-extension.md)

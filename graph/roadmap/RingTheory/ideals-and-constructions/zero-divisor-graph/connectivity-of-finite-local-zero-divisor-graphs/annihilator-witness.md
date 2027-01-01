@@ -6,6 +6,10 @@ $$\operatorname{ann}(x)=\operatorname{ann}(\mathfrak m).$$
 
 Then $\alpha_R=\kappa_R=\lambda_R=\delta_R$. The witness is an element of the maximal ideal, and equality is asserted for the two annihilator ideals, not merely containment.
 
+## Proof sketch
+
+For such a witness, $x^2=0$ would put $x$ in the common annihilator and force the maximal ideal to have square zero. With $x^2$ nonzero, count its neighbors to bound the minimum degree from above by the common-annihilator count.
+
 ## Depends on
 
 - [The annihilator count for a finite local ring](nonzero-annihilator-count.md)

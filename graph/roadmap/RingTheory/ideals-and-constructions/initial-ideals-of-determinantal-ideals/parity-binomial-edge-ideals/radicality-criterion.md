@@ -15,6 +15,10 @@ $$
 
 Thus in characteristic two, radicality holds precisely when the vertices can be partitioned into two classes with every edge joining different classes. In every other characteristic no bipartiteness condition is needed. Connectedness is not required.
 
+## Proof sketch
+
+Argument given here; not taken from the source. A possible route to nonmembership of the odd-cycle witness that avoids Theorem 3.6, not taken from a source: in characteristic two, send every $x_i$ to $1+\epsilon$ and every $y_i$ to $1$ in $k[\epsilon]/(\epsilon^2)$; each generator maps to $(1+\epsilon)^2-1=0$, so an element with nonzero image is not in $I_G$.
+
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md) and [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for the coefficient field and its characteristic.

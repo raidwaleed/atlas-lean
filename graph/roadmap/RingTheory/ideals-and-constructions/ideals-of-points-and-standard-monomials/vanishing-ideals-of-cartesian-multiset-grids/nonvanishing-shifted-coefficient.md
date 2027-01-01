@@ -6,6 +6,10 @@ $$u_i<m_i(s_i)\quad\text{for every }i,\qquad f_u(s)\ne0.$$
 
 Equivalently $f\notin I(S)$. The witness may have positive order: it need not be the constant coefficient $f(s)$.
 
+## Proof sketch
+
+If $f$ were in the grid ideal its bounded remainder would vanish. In the degree-controlled combination of the coordinate polynomials $g_i$, a term at the total degree of $f$ must take the leading pure power from its coordinate generator. No such term contributes to the specified exponent vector.
+
 ## Depends on
 
 - [The ideal and coordinate polynomials of a Cartesian multiset grid](multiset-grid.md)

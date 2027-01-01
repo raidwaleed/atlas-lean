@@ -6,6 +6,10 @@ Precisely, there exist a finite set $A$ and words $u, v \in A^+$ such that the s
 
 The groups $\mathrm{Gp}\langle A \mid u = 1, v = 1 \rangle$ arising in the proof are isomorphic to one-relator groups and so have decidable word problem. Whether every positive one-relator inverse monoid $\mathrm{Inv}\langle A \mid w = 1 \rangle$ with $w \in A^+$ has decidable word problem is open.
 
+## Proof sketch
+
+The source proves a general encoding (Theorem 7.4): for a positive one-relator group $G$ satisfying its hypotheses and a finitely generated submonoid $Q$ of $G$, it builds a positive two-relator inverse monoid, $E$-unitary with maximal group image $G * \mathbb{Z}$, whose word problem decides membership in $Q$ within $G$. Applied to a group from the linked positive one-relator construction and a submonoid with undecidable membership, this gives the theorem. For positive words $u, v$ one has $\mathrm{Inv}\langle A \mid uv^{-1} = 1 \rangle \cong \mathrm{Inv}\langle A, t \mid ut = 1, vt = 1 \rangle$, and by Ivanov, Margolis and Meakin the word problem for one-relation monoids reduces to inverse monoids of this two-relator form, which motivates the positive two-relator case.
+
 ## Depends on
 
 - [Monoid Of](monoid-of.md), for inverse monoid presentations

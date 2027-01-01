@@ -6,6 +6,10 @@ $$\operatorname{IDer}_k(A;n-1)=\operatorname{IDer}_k(A;n).$$
 
 Thus a leap is possible only at a power of $p$. The theorem does not say that a leap must occur there. What can be retained at a nonpower length is the first component of an integral; extending the particular sequence that witnessed membership at length $n-1$ is a different assertion.
 
+## Proof sketch
+
+For multiples of $p$ that are not powers of $p$, use induction, with separate initial lengths in characteristic two and at odd primes. A polynomial presentation permits an unrestricted integral initially logarithmic through $n-1$. Apply the weighted correction and the extraction theorem under the induction hypothesis. After eliminating earlier error terms, invert the nonzero binomial coefficient in the prime field to cancel the unwanted top component; the first component is unchanged. This step requires the index estimates of §3.1.
+
 ## Depends on
 
 - [A leap in the modules of integrable derivations](leaps.md)

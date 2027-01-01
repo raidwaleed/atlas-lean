@@ -6,6 +6,10 @@ $$|q_k(P)|\ge b_{2n}\qquad(2\le k\le 2n),$$
 
 then all roots of $P$ are real. There is no common-sign hypothesis on the coefficients. This conclusion specifies neither the signs of the roots nor their simplicity.
 
+## Proof sketch
+
+The source weights the coefficient of degree $j$ by $\lambda^{j^2}$ for $0<\lambda<1$. This increases each absolute second quotient by a factor $\lambda^{-2}$. Conjugation pairs nonreal roots of equal modulus; Hurwitz’s theorem lets one pass real-rootedness to the limit as $\lambda$ tends to one.
+
 ## Depends on
 
 - [Real-rooted polynomials](../is-real-rooted.md)

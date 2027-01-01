@@ -10,6 +10,10 @@ Over a field of characteristic zero, no algorithm decides whether a difference p
 
 Conventions: rings of sequences, $M$-polynomials, solutions and computable subfields are as in the linked definitions; $\ell$, $n$ and the orders of the shifts are part of the input, and $g \neq 0$ in clause 2 means that $g(\mathbf{x})$ is not the zero sequence.
 
+## Proof sketch
+
+The key step is a translation between iterations of piecewise polynomial maps and the strong Nullstellensatz: for an effectively given piecewise polynomial map $\mathbf{p} \colon \mathbb{A}^n_k \to \mathbb{A}^n_k$ (a partition of affine space into finitely many locally closed pieces with a polynomial map on each) and a closed set $V$ given by equations over $k_0$, with the map also over $k_0$, one can compute difference polynomials $f_1, \dots, f_\ell, g$ such that, over every field extension $K$ of $k$, some orbit $\mathbf{x}_0 \in V$, $\mathbf{x}_{i+1} = \mathbf{p}(\mathbf{x}_i)$ avoids $x_{n,i} = 0$ for all $i \ge 1$ exactly when $f_1 = \dots = f_\ell = 0$ has a solution in $(K^M)^r$ ($r$ the number of constructed variables) on which $g$ does not vanish. Given $P \in \mathbb{Z}[t_1, \dots, t_n]$ with $P(0) \ne 0$, a piecewise polynomial map over $\mathbb{Q}$ runs $n!$ copies of an enumeration of all nondecreasing $n$-tuples of natural numbers, each conjugated by a permutation, so that together they reach all of $\mathbb{N}^n$, and at each iterate sets one more coordinate to the product of the values of $P$ at the $n!$ current tuples; this coordinate is nonzero at every iterate $i \ge 1$ exactly when $P$ has no zero in $\mathbb{N}^n$. Hilbert's tenth problem over $\mathbb{N}$ is undecidable by the Davis–Putnam–Robinson–Matiyasevich theorem, which gives clause 1, and clause 2 is its negation. For clause 3, the strong difference Nullstellensatz over an uncountable algebraically closed field $K \supseteq k$ (proved in the source for $|K| > |M|$) says that $g$ lies in the radical exactly when it vanishes on every solution in $K^M$, and the reduction is the same.
+
 ## Depends on
 
 - [Rings of sequences indexed by a monoid](right-shift-action.md)

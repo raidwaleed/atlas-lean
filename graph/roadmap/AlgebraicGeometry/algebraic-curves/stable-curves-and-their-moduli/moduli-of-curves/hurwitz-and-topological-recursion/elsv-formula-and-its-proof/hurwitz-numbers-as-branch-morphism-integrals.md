@@ -18,6 +18,10 @@ $$
 h_{g;\mu} = \int_{M^\mu} \mathrm{br}^*[p].
 $$
 
+## Proof sketch
+
+The branch morphism is a morphism (Fantechi–Pandharipande), and for $r$ general points $p_1, \dots, p_r$ of $\mathbb{P}^1$ the preimage under $\mathrm{Br}|_{M^\mu}$ of the linear space of divisors $p_1 + \dots + p_r + D$, $\deg D = k$, is a reduced zero-dimensional stack of degree $h_{g;\mu}$, counting each cover with weight $1/|\operatorname{Aut}(f)|$ (Kleiman–Bertini, as in Fantechi–Pandharipande, Proposition 2).
+
 ## Depends on
 
 - [Simple and double Hurwitz numbers](../simple-and-double-hurwitz-numbers.md)

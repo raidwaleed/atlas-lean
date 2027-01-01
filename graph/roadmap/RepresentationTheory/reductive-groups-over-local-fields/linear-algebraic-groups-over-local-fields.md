@@ -26,6 +26,10 @@ groups take as their setting.
   $\mathbf{G}(\mathbb{R})$, which can be disconnected and has a centre, is a separate step, through the finiteness of
   its components and the theorem on the maximal compact subgroups of Lie groups with finitely many components.
 
+## Proof sketch
+
+Use the local compactness of $\mathrm{M}_N(F) \cong F^{N^2}$ for a local field $F$, and the closedness of the image in the open subset $\mathrm{GL}_N(F)$, for the topology of rational points.
+
 ## Expansion
 
 

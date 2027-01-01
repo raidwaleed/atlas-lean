@@ -15,6 +15,16 @@ $$\{\xi \in \mathfrak{T}_{\mathbb{C}} \mid \mathfrak{U}\xi = 0\} = \{0\}.$$
 Taking the largest non-negative integer $q$ with $\mathfrak{K}_1 \mathfrak{R}^q \neq \{0\}$, where $\mathfrak{R}^0 = \mathfrak{T}$, the left
 side contains $\mathfrak{K}_1 \mathfrak{R}^q$, a contradiction.
 
+One argument goes as follows:
+
+- the passage from $J = C$ to the vanishing of the $1$-forms killed by every $\delta\alpha$, $\alpha \in \mathfrak{U}$: $\delta$ of the
+  surjection $J^k \to J$ for integral generators $\alpha_i$ of the ideal over $\mathbb Q$, $(x_i) \mapsto \sum_i \alpha_i(x_i)$, is injective, and every element of $\mathfrak{U}$ has a nonzero
+  integer multiple in $\mathfrak{U} \cap \mathrm{End}(J)$;
+- the existence of $q$, as $\mathfrak{R}$ is nilpotent and $\mathfrak{K}_1 \neq \{0\}$, and the vanishing of
+  $\mathfrak{U} \mathfrak{K}_1 \mathfrak{R}^q$, from $\mathfrak{K}_j \mathfrak{K}_1 = \{0\}$ for $j \ge 2$ and the maximality of $q$ in the
+  commutative algebra $\mathfrak{T}$;
+- the injectivity of $\theta$: $K$ is a field and $\theta(1) = \mathrm{id}_A \neq 0$ once $A \neq 0$.
+
 ## Depends on
 
 - [Shimura's abelian subvariety $C$ and the quotient $(A, \nu, \theta)$](abelian-subvariety-c-and-the-quotient.md)

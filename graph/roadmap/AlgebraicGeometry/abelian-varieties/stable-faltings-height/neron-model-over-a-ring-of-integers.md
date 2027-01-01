@@ -32,6 +32,18 @@ up to unique isomorphism.
    $\omega_{\mathcal{A}} \otimes_\sigma \mathbb{C}$ is the space of holomorphic $g$-forms on
    $A_\sigma(\mathbb{C})$, where $A_\sigma$ is the base change of $A$ along $\sigma$.
 
+## Proof sketch
+
+One argument goes as follows:
+
+- the gluing of the abelian scheme over $\mathcal O_L[1/f]$ with the Néron models over the local rings at the finitely many
+  maximal ideals that contain $f$, and the local criterion: a smooth separated group scheme of finite
+  type over $\mathcal{O}_L$ whose base change to every $\mathcal{O}_{L,\mathfrak{p}}$ is a Néron model
+  is a Néron model over $\mathcal{O}_L$;
+- for item 4, the identification of $\varepsilon^* \Omega^g$ of a smooth group scheme of relative
+  dimension $g$ with the top exterior power of the dual of its Lie algebra, and of the latter, over a
+  field, with the invariant $g$-forms (Deligne, §1.2).
+
 ## Depends on
 
 - [Ring of integers](../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md), for the base

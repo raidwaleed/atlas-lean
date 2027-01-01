@@ -17,6 +17,22 @@ $$H^i_{\mathrm{cont}}(X_{\mathrm{et}}, (F_n)) \cong H^i(X_{\text{proét}}, \varp
 This is Bhatt and Scholze's Proposition 5.6.2, with their Definition 5.6.1 of continuous étale
 cohomology, which they take from Jannsen.
 
+## Proof sketch
+
+One argument goes as follows:
+
+- the Grothendieck spectral sequence for the composite of $\varprojlim$ and $H^0(X_{\mathrm{et}}, -)$,
+  which identifies $H^i_{\mathrm{cont}}$ with the cohomology of
+  $R\Gamma(X_{\mathrm{et}}, R\varprojlim_n F_n)$, and the commutation of $R\Gamma$ with $R\varprojlim$
+  (the proof of Proposition 5.6.2);
+- that $R\Gamma(X_{\mathrm{et}}, K) = R\Gamma(X_{\text{proét}}, \nu^* K)$ for every bounded below
+  complex $K$ on $X_{\mathrm{et}}$, as $K \to R\nu_* \nu^* K$ is an equivalence (Corollary 5.1.6);
+- that the topos of sheaves on $X_{\text{proét}}$ is locally weakly contractible (Proposition
+  4.2.8), hence replete (Proposition 3.2.3 (1)), and that in a replete topos
+  $\varprojlim_n G_n \simeq R\varprojlim_n G_n$ for an inverse system with surjective transition
+  maps (Proposition 3.1.10), applied to $G_n = \nu^* F_n$, whose transition maps are surjective as
+  $\nu^*$ is exact.
+
 ## Depends on
 
 - [Cohomology](../l-adic-cohomology/pro-etale-cohomology-functoriality/cohomology.md), for the

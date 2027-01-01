@@ -10,6 +10,10 @@ $$
 
 If one factor is the zero isogeny, the composite is zero and the first formula holds with the convention $\deg 0=0$.
 
+## Proof sketch
+
+The composite is nonconstant because both factors are surjective on $\bar k$-points. The degree formula is the tower law for $\bar k(E_1)\supseteq\gamma^*\bar k(E_2)\supseteq\gamma^*\beta^*\bar k(E_3)$. For separable degrees, taking kernels on $\bar k$-points, $\ker\alpha=\gamma^{-1}(\ker\beta)$ is a union of $\#\ker\beta$ cosets of $\ker\gamma$, since $\gamma$ is surjective, so $\#\ker\alpha=\#\ker\beta\,\#\ker\gamma$, and kernel orders are separable degrees. The inseparable degrees then multiply because $\deg=\deg_s\deg_i$.
+
 ## Depends on
 
 - [Isogeny of elliptic curves](isogeny-of-elliptic-curves.md)

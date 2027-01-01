@@ -12,6 +12,10 @@ For $i\in\{1,2,3\}$ let $P_i=\infty$ if $(x_i,y_i)=(0,c)$, $P_i=(0,0)$ if $(x_i,
 
 When $d$ is not a square the Edwards law is complete, and the set of $k$-points of the Edwards curve with this law is a group isomorphic to $E(k)$.
 
+## Proof sketch
+
+$x_i\ne0$ implies $y_i\ne c$, so $u_i,v_i$ are defined. Bernstein and Lange verify the correspondence by case analysis on whether the inputs are $(0,\pm c)$ and by comparing with the chord-and-tangent formulas on $E$, using the closure theorem for the output. The elliptic curve $E$ is in Montgomery form; the linear substitution $(u,v)\mapsto(eu,ev)$ takes it to the Weierstrass equation $V^2=U^3+(4-2e)U^2+e^2U$ and preserves lines and the point at infinity, hence the chord-and-tangent law.
+
 ## Depends on
 
 - [Twisted Edwards curve](twisted-edwards-curve.md)

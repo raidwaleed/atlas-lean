@@ -11,6 +11,10 @@ There is a recursively enumerable category of partitions in which no algorithm d
 
 Without the requirement of recursive enumerability, undecidable membership is immediate, since there are uncountably many categories of partitions (Raum and Weber, Theorem 5.6) but only countably many Turing machines. For the familiar categories, such as all partitions, pair partitions or non-crossing partitions, both problems are easy.
 
+## Proof sketch
+
+The effective reduction of Lemma 4.8 and Theorem 4.9: substitute $x_n\mapsto a_1a_{n+1}$ in a word $w$ and apply the label-sequence encoding to obtain $p(w)$; prove that $w$ is an identity of the variety exactly when $p(w)$ belongs to the associated category; show that the category is recursively enumerable by interleaving enumerations of representatives of identity words and rotating the resulting one-row partitions; then transfer Kleiman's undecidability to partition membership.
+
 ## Depends on
 
 - [Categories of partitions](categories-of-partitions.md)

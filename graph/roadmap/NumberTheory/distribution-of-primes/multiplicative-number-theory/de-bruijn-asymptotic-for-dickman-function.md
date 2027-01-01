@@ -16,6 +16,10 @@ $$
 
 where $\gamma$ is the Euler–Mascheroni constant and $\xi'(u) = \frac{\xi}{u\xi - u + 1} > 0$.
 
+## Proof sketch
+
+One approach consists of: (1) computing the Laplace transform of $\rho(u)$ from the delay differential equation $u\rho'(u) + \rho(u - 1) = 0$ for $u>1$ as $\hat{\rho}(s) = \int_0^\infty \rho(u) e^{-su}\,du = \exp\bigl(\gamma + \int_0^s \frac{e^{-t} - 1}{t}\,dt\bigr)$ (valid as an entire function of $s \in \mathbb{C}$); (2) proving the existence, uniqueness, and asymptotic expansion $\xi(u) = \log u + \log\log u + \frac{\log\log u}{\log u} + O\bigl(\frac{(\log\log u)^2}{(\log u)^2}\bigr)$ of the positive saddle point $e^\xi - 1 = u\xi$ for $u > 1$; (3) shifting the Laplace inversion contour $\rho(u) = \frac{1}{2\pi i} \int_{c - i\infty}^{c + i\infty} \hat{\rho}(s) e^{su}\,ds$ to the vertical line $\operatorname{Re}(s) = -\xi(u)$ and evaluating the saddle-point Gaussian integral near $s = -\xi(u)$ while bounding the tail $| \operatorname{Im}(s) | \ge \delta$; and (4) substituting the asymptotic expansion of $\xi(u)$ into $\exp(-u\xi + \int_0^\xi \frac{e^t - 1}{t}\,dt)$ to obtain the explicit elementary form.
+
 ## Depends on
 
 

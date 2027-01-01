@@ -39,6 +39,10 @@ of holomorphic sections over $G/K \subseteq G^{\mathbb{C}}/K^{\mathbb{C}} P_+$.
   compact group $G = K$, such as $\mathrm{SU}(2)$, $G/K$ is a point and the finite-dimensional space of sections is closed
   in both topologies.
 
+## Proof sketch
+
+The passage from one to several variables: a locally uniform limit of holomorphic functions on an open subset of $\mathbb{C}^n$ is continuous and, by the one-variable theorem on slices, holomorphic in each variable separately; Osgood's lemma in its local form, proved by the iterated one-variable Cauchy integral over the distinguished boundary of a closed polydisc inside the open set, makes it holomorphic, for the Fréchet topology.
+
 ## Expansion
 
 The following results still need pages:

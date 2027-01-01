@@ -4,6 +4,10 @@ Let $K=\mathbb F_q\subseteq E=\mathbb F_{q^n}$, where $q$ is a prime power and $
 
 $$T^{-1}(y)=y-\frac{\gamma}{1+b}\,f(y).$$
 
+## Proof sketch
+
+The [iterate formula](iterate-formula.md) gives the displacement coefficient in every positive iterate (Kyureghyan, §2, Lemma 4, p. 6). For Theorem 4 (p. 7), use the bijectivity criterion and identify the iterate immediately before a return to the identity: the return at the characteristic of $E$ when $b=0$, or at the multiplicative order of $1+b$ in $K^\times$ when $b\ne0$.
+
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../../finite-field-existence.md)

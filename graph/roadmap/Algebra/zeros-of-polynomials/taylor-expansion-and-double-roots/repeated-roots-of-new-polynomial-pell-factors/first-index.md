@@ -4,6 +4,10 @@ Fix a nonconstant nonsquare $D\in\mathbb C[t]$ admitting a fundamental solution 
 
 This is a divisibility assertion, not an exact multiplicity formula for the root of $v$. There is no primitive cosine parameter at this index.
 
+## Proof sketch
+
+Once the first new part is identified with $v$, the two divisibility lemmas take a square factor of $v$ to a fourth-power factor of $u^2-1$ and then to a cubic factor of $uu'$. The fourth-power divisibility also gives $u(\alpha)=\pm1$, so $t-\alpha$ does not divide $u$ and the cube divides $u'$.
+
 ## Depends on
 
 - [The polynomial Pell sequence from a fundamental solution](solution-sequence.md)

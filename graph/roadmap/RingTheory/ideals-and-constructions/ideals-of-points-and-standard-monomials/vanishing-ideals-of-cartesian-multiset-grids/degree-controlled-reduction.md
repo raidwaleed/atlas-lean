@@ -6,6 +6,10 @@ $$f=r+\sum_{i=1}^n h_i g_i.$$
 
 Every monomial of $r$ has exponent less than $d_i$ in coordinate $i$, simultaneously for all $i$. Each nonzero $h_i$ satisfies $\deg(h_i)+d_i\leq\deg(f)$, where these are total degrees. For $f=0$ all terms may be zero. If $f$ and all $g_i$ have coefficients in a common subring of $F$, the reduction can be carried out with all $h_i$ and $r$ over that subring.
 
+## Proof sketch
+
+Replace a factor $x_i^{d_i}$ by $x_i^{d_i}-g_i$ and record the removed multiple. The replacement strictly lowers the degree of that factor. Track the degrees of the recorded multiples; monicity avoids division by nonunits of the coefficient subring.
+
 ## Depends on
 
 - [The ideal and coordinate polynomials of a Cartesian multiset grid](multiset-grid.md)

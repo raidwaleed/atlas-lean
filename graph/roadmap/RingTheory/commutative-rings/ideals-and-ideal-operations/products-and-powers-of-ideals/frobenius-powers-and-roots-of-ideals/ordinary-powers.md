@@ -6,6 +6,10 @@ $$ I^{[1/q]}\subseteq (I^{q'})^{[1/(qq')]}.$$
 
 The inner $I^{q'}$ on the right is an ordinary power, whereas the outer brackets denote the Frobenius root.
 
+## Proof sketch
+
+The cited proof uses the comparison between a bracket power and its root in Lemma 2.4(4), followed by the inclusion of a bracket power in the ordinary power of the same exponent.
+
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)

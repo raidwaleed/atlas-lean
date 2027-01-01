@@ -6,6 +6,10 @@ $$E_d(H)=-\sum_{s=2}^{H}\mu(s)\,\#\mathcal G_d(s,H),\qquad F_d(H)=-\sum_{s=2}^{H
 
 The sums start at $2$, not $1$. The nonzero terms use squarefree moduli: the divisibility and coprimality conditions then encode the simultaneous prime witnesses. Inclusion–exclusion counts the union of the prime conditions rather than their disjoint union.
 
+## Proof sketch
+
+The counting step needs the correspondence between a set of distinct Eisenstein primes and their squarefree product. A prime witness forces a nonzero constant coefficient, so the product of its distinct witnesses is bounded by the height.
+
 ## Depends on
 
 - [The two coefficient boxes for counting Eisenstein polynomials](coefficient-boxes.md)

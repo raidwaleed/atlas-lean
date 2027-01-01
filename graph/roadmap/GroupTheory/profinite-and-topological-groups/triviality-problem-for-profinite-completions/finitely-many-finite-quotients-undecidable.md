@@ -8,6 +8,10 @@ A finite presentation $\langle A \mid R \rangle$ consists of a finite set $A$ of
 
 Conventions: the trivial group counts as a finite quotient, so a group with no other finite quotient has only finitely many. A finitely generated group has only finitely many homomorphisms to a given finite group, so for the group of a finite presentation the condition also says that it has only finitely many normal subgroups of finite index.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Thus for a finitely presented group $G$, $G \ast G$ has only finitely many finite quotients exactly when $G$ has no proper subgroup of finite index.
+
 ## Depends on
 
 - [Group given by generators and relations](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presented-group.md)

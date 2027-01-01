@@ -2,6 +2,10 @@
 
 Let $F$ be a field, $n\geq1$, $s\in F^n$, and $w\in\mathbb Z_{>0}^n$. The classes of $\prod_i(x_i-s_i)^{u_i}$ for $0\le u_i<w_i$ in every coordinate form an $F$-basis of $F[x_1,\ldots,x_n]/I(s,w)$. In particular the dimension of this quotient is $\prod_{i=1}^n w_i$.
 
+## Proof sketch
+
+A shifted expansion gives a representative supported in the box. Its class in the quotient can vanish only when the representative is zero. Count the allowed exponent vectors to get the stated dimension.
+
 ## Depends on
 
 - [Vanishing of a box of coefficients at one point](point-box-ideal.md)

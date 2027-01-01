@@ -11,6 +11,10 @@ $$
 
 for all $g\in G$, $k\in K$ and $t\in[0,1]$.
 
+## Proof sketch
+
+For $p+q\ge3$ verify linearity, semisimplicity and finiteness of the centre, so there is no nontrivial split central factor. Contract the vector coordinate of the global Cartan product. For $p=q=1$ work separately in $\mathbb R^\times$ with its sign and logarithmic modulus coordinates.
+
 ## Depends on
 
 - [Pin, Spin and reduced Spin groups](pin-spin-and-spinc-groups-definitions.md)
