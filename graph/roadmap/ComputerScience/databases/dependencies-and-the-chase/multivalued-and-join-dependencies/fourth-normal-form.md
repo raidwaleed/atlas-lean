@@ -8,6 +8,14 @@ $(U, \Sigma)$ is in *fourth normal form* (4NF) when
 1. whenever $\Sigma \models X \to Y$ and $Y \not\subseteq X$, then $\Sigma \models X \to U$; and
 2. whenever $\Sigma \models X \twoheadrightarrow Y$, $Y \not\subseteq X$ and $X \cup Y \ne U$, then $\Sigma \models X \to U$.
 
+## Remarks
+
+The source's claims beyond the statement above. A database schema is in 4NF when each of its relation schemas is.
+
+Derived here, beyond the statement above: the condition $X \cup Y \ne U$ excludes the trivial dependencies $X \twoheadrightarrow U \setminus X$, which every relation
+satisfies; without it, every proper subset $X$ of $U$ would have to be a superkey, and, if $D$ has at least two elements, the schema over $\{A, B\}$ with the
+single dependency $A \to B$ would fail the definition through $B \twoheadrightarrow A$.
+
 ## Sources
 
 - S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995; authors' web edition <http://webdam.inria.fr/Alice/pdfs/all.pdf>, Definition 11.2.2 (p. 252); its condition (b) as printed omits $X \cup Y \ne U$, which is restored here as in Fagin's definition, consistent with the book's Definition 8.3.2 (p. 170) and Exercise 11.7.
