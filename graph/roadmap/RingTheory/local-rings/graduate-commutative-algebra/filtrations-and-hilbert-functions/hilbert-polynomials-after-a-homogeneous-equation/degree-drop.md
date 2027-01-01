@@ -28,6 +28,10 @@ Regularity is required on the ring, not on $M$. The localization hypothesis does
 - [Length of a module](../module-length.md), for addition of graded-piece lengths in an exact sequence and the bound from a surjection.
 - [Structure theorem: an Artinian ring is a finite product of Artinian local rings](../../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-product-of-local-rings.md), to get the Hilbert polynomials from the case of a local degree-zero ring.
 
+## Proof sketch
+
+From the solution of Exercise (20.10) in the source, pp. 227–228. Use the localization criterion in (12.7) to obtain an integer $a\ge1$ with $f^aM=0$. The solution computes the Hilbert polynomial of $R/(f^a)$ by subtracting a translate of $h_R$, using the injectivity of multiplication by $f^a$. Supply the finite-difference degree comparison and the surjection from finitely many shifts of $R/(f^a)$ to $M$ given by homogeneous generators. For the eventual length polynomials over an Artinian $R_0$ not assumed local, use (20.7)–(20.8).
+
 ## Sources
 
 - This degree comparison is posed as an exercise in Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013, Exercise (20.10), p. 118, under the hypotheses of (20.8); solution pp. 227–228. The hypothesis there is vanishing after localization at $f$.
