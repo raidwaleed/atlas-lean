@@ -8,10 +8,34 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.ModelTheory.Complexity
 public import Mathlib.ModelTheory.Semantics
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+
+/-!
+# εE-truth in a structure with a probability measure
+
+This file defines εE-truth of first-order formulas in a structure whose universe carries a
+probability measure: an existential quantifier keeps its usual meaning, while a universal
+quantifier asks for a measurable satisfying set of measure at least $1 - \varepsilon$.
+
+## Main definitions
+
+* `WantedExt.Logic.EpsilonETruthWanted.epsilonETruth`: the relation, together with a proof that it
+  satisfies the clauses listed in its docstring.
+
+## Implementation notes
+
+The truth of a negation is not the negation of truth: a universal formula and its negation can
+both be true. So a recursion on formulas computes two propositions together, the truth of a formula
+and the truth of its negation, and the relation is the first of them. Mathlib builds formulas from
+falsity, equalities, relation symbols, implications and universal quantifiers, and defines the
+other connectives and the existential quantifier from these. Their clauses are proved by unfolding
+those definitions.
+
+That the signature is countable and that the measure has total mass one belong to the setting; like
+the bounds on $\varepsilon$, neither the clauses nor the construction use them.
+-/
 
 @[expose] public section
 
@@ -43,7 +67,7 @@ $(\phi \to \psi) \wedge (\psi \to \phi)$.
 Source: G. Yang, *Computabilities of validity and satisfiability in probability logics
 over finite and countable models*, arXiv:1410.3059v2, Section 1.1.2, p. 5, and
 Definition 2.1.1, pp. 6–7, https://arxiv.org/abs/1410.3059v2. -/
-def_wanted epsilonETruth (L : Language.{u, v}) [Countable L.Symbols]
+def epsilonETruth (L : Language.{u, v}) [Countable L.Symbols]
     (M : Type w) [L.Structure M] [MeasurableSpace M]
     (D : Measure M) [IsProbabilityMeasure D]
     (ε : ℝ) (_hε₀ : 0 ≤ ε) (_hε₁ : ε ≤ 1) (α : Type z) :
@@ -75,6 +99,42 @@ def_wanted epsilonETruth (L : Language.{u, v}) [Countable L.Symbols]
         (∀ φ ψ : L.BoundedFormula α n,
           (truth n (φ.imp ψ) v xs ↔ truth n φ.not v xs ∨ truth n ψ v xs) ∧
           (truth n (φ.imp ψ).not v xs ↔ truth n (φ ⊓ ψ.not) v xs) ∧
-          (truth n (φ.iff ψ) v xs ↔ truth n (φ.imp ψ ⊓ ψ.imp φ) v xs)) }
+          (truth n (φ.iff ψ) v xs ↔ truth n (φ.imp ψ ⊓ ψ.imp φ) v xs)) } :=
+  ⟨fun _ φ v xs =>
+    -- The pair consists of the truth of the formula and the truth of its negation.
+    (BoundedFormula.rec
+      (motive := fun n _ => (α → M) → (Fin n → M) → Prop × Prop)
+      (falsum := fun _ _ => (False, True))
+      (equal := fun s t v xs =>
+        ((s.bdEqual t).Realize v xs, ¬ (s.bdEqual t).Realize v xs))
+      (rel := fun R ts v xs =>
+        ((R.boundedFormula ts).Realize v xs, ¬ (R.boundedFormula ts).Realize v xs))
+      (imp := fun _ _ truth₁ truth₂ v xs =>
+        ((truth₁ v xs).2 ∨ (truth₂ v xs).1, (truth₁ v xs).1 ∧ (truth₂ v xs).2))
+      (all := fun _ truth v xs =>
+        (MeasurableSet {a : M | (truth v (Fin.snoc xs a)).1} ∧
+            ENNReal.ofReal (1 - ε) ≤ D {a : M | (truth v (Fin.snoc xs a)).1},
+          ∃ a : M, (truth v (Fin.snoc xs a)).2))
+      φ v xs).1, by
+    intro n v xs
+    -- A negation is an implication to falsity, so the pair of `φ.not` is the pair of `φ` swapped,
+    -- up to `∨ False` and `∧ True`. The other connectives are built from it.
+    have or_bot (p : Prop) : p ∨ False ↔ p := iff_of_eq (or_false p)
+    have and_top (p : Prop) : p ∧ True ↔ p := iff_of_eq (and_true p)
+    have double_not (p : Prop) : (p ∨ False) ∧ True ↔ p := (and_top _).trans (or_bot p)
+    refine ⟨Iff.rfl, or_bot _, ?_, fun φ ψ => ⟨?_, ?_⟩, fun φ => ?_, fun φ => Iff.rfl, ?_,
+      fun φ ψ => ⟨?_, ?_⟩, fun φ => ?_, fun φ => ⟨?_, ?_⟩, fun φ ψ => ⟨?_, ?_, Iff.rfl⟩⟩
+    · rintro _ (_ | _) <;> exact Iff.rfl
+    · exact (or_bot _).trans (and_congr_right' (and_top _))
+    · exact or_congr_left (and_top _)
+    · exact (or_bot _).trans (exists_congr fun _ => and_top _)
+    · rintro _ (_ | _) <;> exact or_bot _
+    · exact (or_bot _).trans ((and_top _).trans (or_congr_left (double_not _).symm))
+    · exact or_congr_left (and_congr_right' (double_not _).symm)
+    · exact (or_bot _).trans (and_top _)
+    · exact (or_bot _).trans (and_top _)
+    · exact or_congr_left (exists_congr fun _ => (double_not _).symm)
+    · exact or_congr_left (or_bot _).symm
+    · exact or_congr_left (and_congr_right' (double_not _).symm)⟩
 
 end WantedExt.Logic.EpsilonETruthWanted
