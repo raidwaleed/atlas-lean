@@ -22,7 +22,7 @@ Both parts hold for every arrival rate $q_2 \ge 0$, without a condition on $\eps
 
 ## Remarks
 
-The source states part 1 for $q_1 = q_2 = 0$ and part 2 for $q_1, q_2 > 0$ under the stronger hypothesis $\max\bigl(1, \epsilon_1\xi/(1 + \alpha\xi)\bigr) < \delta_1 + q_1$, both with $\epsilon_i > \delta_i$. That both predator populations stay bounded when all four initial densities are positive has [its own page](both-predator-populations-stay-positive-and-bounded-under-drift.md).
+The source states part 1 for $q_1 = q_2 = 0$ and part 2 for $q_1, q_2 > 0$ under the stronger hypothesis $\max\bigl(1, \epsilon_1\xi/(1 + \alpha\xi)\bigr) < \delta_1 + q_1$, both with $\epsilon_i > \delta_i$. That both predator populations stay bounded when all four initial densities are positive has [its own page](both-predator-populations-stay-positive-and-bounded-under-drift.md). In the no-drift growth regime y₁ tends to infinity also when x₁ starts at zero and y₁ starts positive, since x₁ remains zero and y₁ grows exponentially.
 
 The source's claims beyond the statement above. In the crop field the pest-free state can then become globally attracting, so pest extinction is achieved without predator explosion. The source also treats symmetric dispersal between the two patches (its Theorems 4–5), with a boundedness condition of the form $\delta_1 + \delta_2 > \xi/(1 + \alpha\xi) > \delta_1$; that system is not part of this statement.
 

@@ -10,7 +10,7 @@ Then for every solution on $[0, \infty)$ with $x_1(0), y_1(0), x_2(0), y_2(0) > 
 
 ## Remarks
 
-The source states only that the predator population stays bounded, for $q_1, q_2 > 0$ and $\max\bigl(1, \epsilon_1\xi/(1 + \alpha\xi)\bigr) < \delta_1 + q_1$. The form here, with both populations and their positivity, is derived here.
+The source states only that the predator population stays bounded, for $q_1, q_2 > 0$ and $\max\bigl(1, \epsilon_1\xi/(1 + \alpha\xi)\bigr) < \delta_1 + q_1$. The form here, with both populations and their positivity, is derived here. For each fixed positive arrival rate both predator densities remain bounded under the drift inequality for all nonnegative initial densities, even when some are zero.
 
 ## Proof sketch
 
