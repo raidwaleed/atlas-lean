@@ -4,5 +4,6 @@
 - [Completely multiplicative functions preserve products](map-mul.md)
 - [Sums of a completely multiplicative function over the multiples of an integer](sums-over-the-multiples-of-an-integer.md)
 - [Normalized completely multiplicative functions are multiplicative](is-multiplicative.md)
+- [Complete multiplicativity and the Dirichlet inverse](complete-multiplicativity-and-the-dirichlet-inverse.md)
 - [Erdős discrepancy problem](erd-s-discrepancy-problem/README.md)
 - [Partial sums of totally multiplicative ±1 functions](partial-sums-of-multiplicative-1-functions/README.md)
