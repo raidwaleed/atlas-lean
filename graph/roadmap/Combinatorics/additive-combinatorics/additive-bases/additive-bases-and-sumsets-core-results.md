@@ -1,6 +1,6 @@
 # Additive bases and sumsets: core results
 
-Sets of nonnegative integers whose repeated sums cover all, or all but finitely many, nonnegative integers: bases and their orders, density of sumsets, thin and minimal bases, and essential components.
+Sets of integers whose repeated sums cover all integers or all nonnegative integers, all of them with finitely many exceptions, or almost all of them in the sense of density: bases and their orders, density of sumsets, thin and minimal bases, and essential components.
 
 Mathematics Subject Classification (MSC2020): 11B13.
 
