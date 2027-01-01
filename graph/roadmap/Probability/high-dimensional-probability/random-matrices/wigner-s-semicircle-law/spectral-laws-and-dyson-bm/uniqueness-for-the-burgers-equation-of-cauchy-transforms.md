@@ -8,6 +8,14 @@ $$
 
 Then $\mu_t=\tilde\mu_t$ for every $t\in[0,T]$.
 
+Moreover, for a single such family $(\mu_t)_{t\in[0,T]}$, every $t\in[0,T]$ and every $z$ in the upper half-plane, the point $z-tG_t(z)$ lies in the upper half-plane and
+
+$$
+G_t(z)=G_0\bigl(z-tG_t(z)\bigr).
+$$
+
+None of the measures needs a density.
+
 ## Depends on
 
 - [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md), for the Cauchy transform, which is minus the Stieltjes transform
@@ -29,7 +37,7 @@ The same holds for $\tilde G_t$. The two arguments of $G_0$ lie at height at lea
 
 ## Expansion
 
-A good expansion states on separate pages: that $(t,z)\mapsto G_t(z)$ is continuously differentiable on $[0,T]\times\mathbb C_+$ with $\partial_tG_t=-G_t\,\partial_zG_t$; the functional equation $G_t(z)=G_0(z-tG_t(z))$ of the sketch, or the forward identity $G_t(z_0+tG_0(z_0))=G_0(z_0)$ for $(\operatorname{Im}z_0)^2\ge2T$; and the conclusion that $G_0$ determines $G_t$, hence $\mu_t$.
+A good expansion states on separate pages: that $(t,z)\mapsto G_t(z)$ is continuously differentiable on $[0,T]\times\mathbb C_+$ with $\partial_tG_t=-G_t\,\partial_zG_t$; the functional equation stated above, or the forward identity $G_t(z_0+tG_0(z_0))=G_0(z_0)$ for $(\operatorname{Im}z_0)^2\ge2T$; and the conclusion that $G_0$ determines $G_t$, hence $\mu_t$.
 
 ## Sources
 
