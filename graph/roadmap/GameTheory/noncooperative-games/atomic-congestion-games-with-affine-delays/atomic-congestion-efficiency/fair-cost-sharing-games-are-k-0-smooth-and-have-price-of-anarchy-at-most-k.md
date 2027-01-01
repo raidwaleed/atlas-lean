@@ -8,6 +8,8 @@ In the *global connection game* there are $k$ players and a directed graph whose
 
 **The source's claims beyond the statement above.** Tardos and Wexler write: "Example 17.2 (see Figure 19.3(a)) shows that even on very simple networks, this game has multiple equilibria, and that these equilibria may differ dramatically in quality." (Section 19.3.1, p. 495). Roughgarden and Tardos's Example 17.2 reads: "Consider the network shown in Figure 17.2. There are $k$ players, each with the same source $s$ and destination $t$. The edge costs are $k$ and $1 + \varepsilon$, where $\varepsilon > 0$ is arbitrarily small. In the optimal outcome, all players choose the lower edge. This outcome is also a Nash equilibrium. On the other hand, suppose that all of the players choose the upper edge. Each player then incurs cost $1$, and if a player deviates to the lower edge, it pays the larger cost of $1 + \varepsilon$. This outcome is thus a second Nash equilibrium, and it has cost $k$." and "The price of anarchy of the game in Example 17.2 is roughly the number of players" (Section 17.2.2, p. 449).
 
+**Fair cost-sharing games in general.** Fair cost-sharing games are $(k, 0)$-smooth and have price of anarchy at most $k$.
+
 ## Depends on
 
 - [Fair cost-sharing game](../../potential-games/fair-cost-sharing.md)
