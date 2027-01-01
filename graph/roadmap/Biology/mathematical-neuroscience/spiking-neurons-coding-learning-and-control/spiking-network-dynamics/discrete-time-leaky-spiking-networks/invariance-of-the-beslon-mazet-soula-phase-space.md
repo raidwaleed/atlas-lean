@@ -4,6 +4,10 @@ Consider a Beslon–Mazet–Soula network with $N$ neurons, threshold $\theta\in
 
 Then $F$ maps $\mathcal M$ into itself: $F(V)\in\mathcal M$ for every $V\in\mathcal M$.
 
+## Remarks
+
+Every orbit of $F$ approaches $\mathcal M$: the distance of $F^t(V)$ to $\mathcal M$ tends to $0$ as $t\to\infty$, for every $V\in\mathbb R^N$. An orbit that starts outside $\mathcal M$ need not enter it. This is not part of the formal statement.
+
 ## Sources
 
 - B. Cessac, "A discrete time neural network model with spiking neurons", *Journal of Mathematical Biology* 56 (2007), 311–345, <https://doi.org/10.1007/s00285-007-0117-3>. Preprint version: arXiv:0706.0077 (2007), Section 2.1, <https://doi.org/10.48550/arXiv.0706.0077>.
