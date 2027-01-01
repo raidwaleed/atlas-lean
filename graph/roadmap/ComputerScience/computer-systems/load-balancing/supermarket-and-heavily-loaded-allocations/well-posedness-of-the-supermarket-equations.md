@@ -30,6 +30,8 @@ remain summable on every finite interval. The hypothesis in
 [Global existence and uniqueness for globally Lipschitz ODEs](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
 concerns a field on the entire Banach space, not just on $Y$.
 
+Prove quasimonotonicity of the supermarket drift between two ordered profiles.
+
 ## Sources
 
 - D. Rutten and D. Mukherjee, [*Load Balancing Under Strict Compatibility Constraints*](https://www.debankur-mukherjee.com/publication/rm20), *Mathematics of Operations Research*, Articles in Advance (2022), §2, pp. 5–6 (state space), §3.1, Theorem 1, (3), p. 8 (unique solution), and §4.1, Remark 9, p. 10 (Lipschitz criterion).
