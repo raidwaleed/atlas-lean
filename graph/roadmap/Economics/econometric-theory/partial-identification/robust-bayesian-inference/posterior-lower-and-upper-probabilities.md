@@ -48,7 +48,11 @@ The source proves its Theorem 1 in its Appendix A along the following route, fir
 
 ## Depends on
 
-- [Set-identified models and the multiple-prior class of a reduced-form prior](multiple-prior-class.md)
+- [Multiple-prior class of a reduced-form prior](multiple-prior-class.md)
+- [Set-identified model with a reduced-form map](set-identified-model.md)
+- [Identified sets and point identification](identified-sets-and-point-identification.md)
+- [Posterior class of the parameter of interest](posterior-class-of-the-parameter-of-interest.md)
+- [Conjugacy of posterior lower and upper probabilities](conjugacy-of-posterior-lower-and-upper-probabilities.md)
 
 ## Proof depends on
 
