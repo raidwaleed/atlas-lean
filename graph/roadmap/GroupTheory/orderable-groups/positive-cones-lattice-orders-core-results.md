@@ -14,19 +14,22 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Semigroup criterion for left-orderability and bi-orderability by positive cones
-2. Levi's theorem: an abelian group is orderable exactly when it is torsion-free
-3. Hölder's theorem that archimedean ordered groups embed in the additive group of real numbers
-4. Free groups are bi-orderable, by the Magnus expansion
-5. Burns–Hale theorem on left-orderability by local indicability
-6. Vinogradov's theorem that free products of bi-orderable groups are bi-orderable
-7. Countable left-orderable groups are the countable groups acting faithfully on the line by orientation-preserving homeomorphisms
-8. Witte Morris's theorem that left-orderable amenable groups are locally indicable
-9. Lattice-ordered groups are torsion-free with distributive lattice
-10. Holland's embedding of a lattice-ordered group in the automorphisms of a totally ordered set
-11. Normal-valued lattice-ordered groups form the largest proper variety (Holland)
+- Semigroup criterion for left-orderability and bi-orderability by positive cones: [Positive cones of left-invariant and bi-invariant linear orders on a group](positive-cones-of-invariant-linear-orders.md)
+- Levi's theorem: an abelian group is orderable exactly when it is torsion-free: [Levi's theorem on orderable abelian groups](levi-theorem-on-orderable-abelian-groups.md)
+- Lattice-ordered groups are torsion-free with distributive lattice: [Torsion and distributivity in lattice-ordered groups](torsion-and-distributivity-in-lattice-ordered-groups.md), for orders that are invariant under multiplication on both sides
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Hölder's theorem that archimedean ordered groups embed in the additive group of real numbers; a part, a special case or a related result is on [An Archimedean group embeds in the reals](../../Algebra/ordered-algebraic-structures/archimedean-and-floor/an-archimedean-group-embeds-in-the-reals/statement.md)
+2. Free groups are bi-orderable, by the Magnus expansion
+3. Burns–Hale theorem on left-orderability by local indicability; for the definition see [Locally indicable groups](../presentations-and-decision-problems/finite-generation-and-presentation/generators-relations-and-presentations-of-groups/finitely-presented-groups/one-relator-groups/is-locally-indicable.md)
+4. Vinogradov's theorem that free products of bi-orderable groups are bi-orderable; a part, a special case or a related result is on [Bludov–Glass theorem (Kourovka Problem 15.34)](orderability-of-amalgamated-free-products/amalgam-of-ordered-groups-right-orderabl-2.md)
+5. Countable left-orderable groups are the countable groups acting faithfully on the line by orientation-preserving homeomorphisms
+6. Witte Morris's theorem that left-orderable amenable groups are locally indicable
+7. Holland's embedding of a lattice-ordered group in the automorphisms of a totally ordered set
+8. Normal-valued lattice-ordered groups form the largest proper variety (Holland)
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
