@@ -13,10 +13,11 @@ The first numerator sum and the denominator run over the retained configurations
 ## Depends on
 
 - [At-least-$k$-of-$m$ replicability local fdr](at-least-k-of-m-replicability-local-fdr.md)
+- [Replicability local fdr for independent studies](replicability-local-fdr-for-independent-studies.md): the counting dynamic program.
 
 ## Expansion
 
-Split $\mathrm{fdr}_k$ into retained and excluded configurations with $|h| < k$. On excluded ones replace $\pi(h)$ by $\epsilon$, which only increases the sum, and rewrite $\sum_{h \notin \mathcal H',\, |h|<k} P(Z \mid h) = \sum_{|h|<k} P(Z \mid h) - \sum_{h \in \mathcal H',\, |h|<k} P(Z \mid h)$. This gives the numerator over $P(Z_{i,\cdot})$. The numerator is nonnegative (it equals the retained posterior mass plus $\epsilon$ times the excluded likelihoods), and $P(Z_{i,\cdot}) = \sum_h P(Z_{i,\cdot} \mid h) \pi(h) \ge \sum_{h \in \mathcal H'} P(Z_{i,\cdot} \mid h) \pi(h)$, so shrinking the denominator to the retained mass preserves the inequality. The bound is conservative: declaring genes replicated when the bound is small never understates their fdr.
+Split $\mathrm{fdr}_k$ into retained and excluded configurations with $|h| < k$. On excluded ones replace $\pi(h)$ by $\epsilon$, which only increases the sum, and rewrite $\sum_{h \notin \mathcal H',\, |h|<k} P(Z \mid h) = \sum_{|h|<k} P(Z \mid h) - \sum_{h \in \mathcal H',\, |h|<k} P(Z \mid h)$. This gives the numerator over $P(Z_{i,\cdot})$. The numerator is nonnegative (it equals the retained joint mass with $|h|<k$ plus $\epsilon$ times the excluded likelihoods), and $P(Z_{i,\cdot}) = \sum_h P(Z_{i,\cdot} \mid h) \pi(h) \ge \sum_{h \in \mathcal H'} P(Z_{i,\cdot} \mid h) \pi(h)$, so shrinking the denominator to the retained mass preserves the inequality. The bound is conservative: where $D_i>0$ it never understates the fdr of gene $i$.
 
 ## Sources
 

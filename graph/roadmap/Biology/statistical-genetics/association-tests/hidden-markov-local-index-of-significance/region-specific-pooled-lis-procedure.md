@@ -1,36 +1,16 @@
 # Region-specific pooled LIS procedure
 
-**Model.** Chromosome $c=1,\dots,C$ is split by change points $w_c$ into regions $r=1,\dots,R_c$ with $L_{cr}$ SNPs. Let $\theta^{(c)}_{rl}\in\{0,1\}$ indicate that SNP $l$ of region $r$ is disease-associated and $Z^{(c)}_{rl}$ its z-value (from a case–control $\chi^2$ p-value). Assume that, given the hidden states, the z-values are independent, with
+Let finitely many regions $r$ be given, each on a chromosome $c(r)$ and with $n_r\ge1$ SNPs. For each chromosome $c$ let $m_c$ be a number of components, and for each region $r$ let $\Psi_r$ be the parameters of a [regional two-state hidden Markov model](regional-two-state-hidden-markov-model-for-z-values.md) with $m_{c(r)}$ components. Number the $L=\sum_rn_r$ SNPs of all regions by $1,\dots,L$ in some fixed way. The data are the vectors $z_r\in\mathbb R^{n_r}$ of the z-values of the regions, and $\alpha$ is a real number, the level. The procedure (RSPLIS) is the following.
 
-$$Z^{(c)}_{rl}\mid\theta^{(c)}_{rl}\sim(1-\theta^{(c)}_{rl})\,N(0,1)+\theta^{(c)}_{rl}\sum_{i=1}^{m_c}\xi_i\,N\bigl(\mu^{(c)}_{ri},\sigma^{(c)2}_{ri}\bigr),$$
+1. For SNP $j$, which is SNP $l$ of region $r$, say, let $\mathrm{LIS}_j=\mathrm{LIS}_l(z_r)$ be its [local index of significance](local-index-of-significance-in-a-regional-hidden-markov-model.md) in the regional model with parameters $\Psi_r$.
+2. Order the $L$ values of all regions and chromosomes, $\mathrm{LIS}_{(1)}\le\dots\le\mathrm{LIS}_{(L)}$, equal values in the order of the numbers of their SNPs, and let $H_{(1)},\dots,H_{(L)}$ be the corresponding hypotheses, $H_j$ being the hypothesis that SNP $j$ is not associated.
+3. Reject $H_{(1)},\dots,H_{(k)}$, where $k$ is the largest $i\in\{1,\dots,L\}$ with $\tfrac1i\sum_{j=1}^i\mathrm{LIS}_{(j)}\le\alpha$, and reject nothing if there is no such $i$.
 
-the number of mixture components $m_c$ being common to the regions of a chromosome. Assume also that the hidden states of different regions are independent, and that within region $r$ they form a stationary two-state Markov chain with transition matrix $\Lambda_{cr}=(a^{(c)}_{rij})$ and stationary law $\pi^{(c)}_{r0}=a^{(c)}_{r10}/(a^{(c)}_{r10}+a^{(c)}_{r01})$. Write $\Psi_{cr}$ for the parameters of region $r$; in practice they are fitted by EM.
+See [False discovery rate of the region-specific pooled LIS procedure with the true parameters](fdr-control-of-the-pooled-lis-procedure-with-the-true-parameters.md) for its false discovery rate, and [Penalized criterion for change points and mixture size](penalized-criterion-for-change-points-and-mixture-size.md) and [Selection of change points and mixture size](selection-of-change-points-and-mixture-size.md) for a choice of the regions and of the numbers $m_c$ from data.
 
-**Model selection.** Change points and $m_c$ are chosen by minimizing the penalized criterion
+## Remarks
 
-$$\mathrm{crit}_{\lambda_c}(m_c,w_c)=-\ln P\bigl(Z^{(c)}\mid\hat\Psi_c,m_c,w_c\bigr)+\lambda_c\,D(m_c,w_c),\qquad D(m_c,w_c)=(|w_c|+1)D_{m_c},$$
-
-over subsets of candidate haplotype-block boundaries, by dynamic programming. The choice $\lambda_c=\tfrac12\ln L_c$ ($L_c=\sum_rL_{cr}$) is BIC for the HMM; instead $\lambda_c$ is calibrated from the data by a sliding-window dimension-jump (slope-heuristic) method.
-
-**Procedure (RSPLIS).**
-
-1. For every SNP compute the plug-in local index of significance $\mathrm{LIS}^{(c)}_{rl}=P_{\hat\Psi_{cr}}\bigl(\theta^{(c)}_{rl}=0\mid Z^{(c)}_r\bigr)$ by the forward–backward algorithm.
-2. Pool the $L=\sum_c\sum_rL_{cr}$ values across all regions and chromosomes and order them, $\mathrm{LIS}_{(1)}\le\dots\le\mathrm{LIS}_{(L)}$, with hypotheses $H_{(1)},\dots,H_{(L)}$.
-3. Reject $H_{(1)},\dots,H_{(l)}$ with $l=\max\{i:\ \tfrac1i\sum_{j=1}^i\mathrm{LIS}_{(j)}\le\alpha\}$.
-
-**Theorem.** Consider the multi-region HMM above with known change points $w_c$ and known numbers of components $m_c$, and let the procedure use the LIS values $P_{\Psi_{cr}}\bigl(\theta^{(c)}_{rl}=0\mid Z^{(c)}_r\bigr)$ computed from the model's parameters. Then RSPLIS controls the global FDR at level $\alpha$.
-
-## Depends on
-
-- [Hidden Markov model](../../../../ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/hmm.md)
-
-## Proof depends on
-
-- [Forward variables of a hidden Markov model](../../../../ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/forward.md)
-
-## Expansion
-
-The running mean $\tfrac1i\sum_{j\le i}\mathrm{LIS}_{(j)}$ estimates the false discovery proportion of the top $i$ hypotheses, because each LIS is the posterior probability that its hypothesis is null; pooling all regions before thresholding spends the error budget where signals are, instead of fixing a level per region. Allowing region-specific parameters accommodates the different LD and signal patterns along a chromosome, which a single chromosome-wide HMM averages out. The theorem does not cover the data-driven change points, the selected $m_c$ or the EM plug-in estimates that the procedure uses in practice.
+Steps 2 and 3 are the [sorted-prefix rejection rule](../../../../Probability/hypothesis-testing/multiple-testing/sorted-prefix-rejection/sorted-prefix-rejections.md) applied to the $L$ pooled values. In practice the parameters $\Psi_r$ can be estimates, for instance from the EM algorithm; the definition allows any parameters. Region-specific parameters allow different transition probabilities and different emission densities in different regions of a chromosome. This is not part of the definition.
 
 ## Sources
 

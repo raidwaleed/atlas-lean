@@ -1,38 +1,20 @@
 # Covariate-assisted local FDR for replicability
 
-**Model.** For features $i=1,\dots,m$ observe p-values $p_{1i},p_{2i}$ from two primary studies and an auxiliary covariate $x_i\in(0,1)$ (a p-value from a related study). Hidden states $\theta_{1i},\theta_{2i},\zeta_i\in\{0,1\}$ mark non-null effects, with joint state $s_i=(\theta_{1i},\theta_{2i},\zeta_i)$ and prior $P(s_i=(k,l,r))=\xi_{klr}$ on the eight states $S=\{0,1\}^3$. Given the states, the three p-values are independent with
+Let $\xi_{klr}$, for $(k,l,r)\in S=\{0,1\}^3$, be real numbers, let $f_{11},f_{21},f_{31}:\mathbb R\to\mathbb R$ be functions, and let $f_{10}=f_{20}=f_{30}=1$ be the constant function. Put $\mathcal H=S\setminus\{(1,1,0),(1,1,1)\}$. For real numbers $p_1,p_2,x$ the covariate-assisted local false discovery rate is
 
-$$p_{1i}\mid\theta_{1i}\sim(1-\theta_{1i})f_{10}+\theta_{1i}f_{11},\quad p_{2i}\mid\theta_{2i}\sim(1-\theta_{2i})f_{20}+\theta_{2i}f_{21},\quad x_i\mid\zeta_i\sim(1-\zeta_i)f_{30}+\zeta_if_{31},$$
+$$\mathrm{Lfdr}(p_1,p_2,x)=\begin{cases}\dfrac{\sum_{(k,l,r)\in\mathcal H}\xi_{klr}f_{1k}(p_1)f_{2l}(p_2)f_{3r}(x)}{\sum_{(k,l,r)\in S}\xi_{klr}f_{1k}(p_1)f_{2l}(p_2)f_{3r}(x)}&\text{if the denominator is not }0,\\[2ex]0&\text{otherwise.}\end{cases}$$
 
-where $f_{10}=f_{20}=f_{30}$ is the uniform density and the non-null densities lie in $\mathcal G=\{f:\text{non-increasing density on }(0,1)\}$. The auxiliary state may disagree with the primary states.
+See [Covariate-assisted local FDR as a posterior probability](covariate-assisted-lfdr-as-a-posterior-probability.md) for its probabilistic meaning, [Covariate-dependent weights of the four-group replicability mixture](covariate-dependent-weights-of-the-four-group-mixture.md) for a second formula, and [Step-up rule on ordered local false discovery rates](step-up-rule-on-ordered-local-false-discovery-rates.md) for a rejection rule. See [Dependence of the covariate-assisted local FDR on the first primary p-value](dependence-of-the-covariate-assisted-lfdr-on-the-first-p-value.md), [Dependence of the covariate-assisted local FDR on the second primary p-value](dependence-of-the-covariate-assisted-lfdr-on-the-second-p-value.md) and [Dependence of the covariate-assisted local FDR on the covariate](dependence-of-the-covariate-assisted-lfdr-on-the-covariate.md) for monotonicity.
 
-**Composite null.** $H_{0i}:\ s_i\in\mathcal H=S\setminus\{(1,1,0),(1,1,1)\}$, i.e. not non-null in both primary studies.
+## Remarks
 
-**Local FDR.**
+**Model.** For features $i=1,\dots,m$ one observes p-values $p_{1i},p_{2i}\in(0,1)$ from two primary studies and an auxiliary covariate $x_i\in(0,1)$, a p-value from a related study. Hidden states $\theta_{1i},\theta_{2i},\zeta_i\in\{0,1\}$ mark non-null effects, and the joint state $s_i=(\theta_{1i},\theta_{2i},\zeta_i)$ equals $(k,l,r)$ with probability $\xi_{klr}$. Given the states, the three p-values are independent with densities $f_{1k}$, $f_{2l}$ and $f_{3r}$ on $(0,1)$, the constant $1$ being the uniform density. The auxiliary state may disagree with the primary states. The local FDR of feature $i$ is $\mathrm{Lfdr}_i=\mathrm{Lfdr}(p_{1i},p_{2i},x_i)$.
 
-$$\mathrm{Lfdr}_i=1-P(\theta_{1i}=\theta_{2i}=1\mid p_{1i},p_{2i},x_i)=\frac{\sum_{(k,l,r)\in\mathcal H}\xi_{klr}f_{1k}(p_{1i})f_{2l}(p_{2i})f_{3r}(x_i)}{\sum_{(k,l,r)\in S}\xi_{klr}f_{1k}(p_{1i})f_{2l}(p_{2i})f_{3r}(x_i)},$$
+**Composite null.** The set $\mathcal H$ corresponds to the null hypothesis $H_{0i}:\ s_i\in\mathcal H$ that feature $i$ is not non-null in both primary studies.
 
-which is non-decreasing in $p_{1i}$ and in $p_{2i}$ when $f_{11},f_{21}\in\mathcal G$. It is also non-decreasing in $x_i$ when $f_{31}\in\mathcal G$ and the auxiliary signal goes with the replicable state, in the sense that $\xi_{kl1}\xi_{110}\le\xi_{kl0}\xi_{111}$ for every $(k,l)\ne(1,1)$; without this condition monotonicity in $x_i$ can fail.
+**Densities that can vanish.** The monotonicity comparisons of the three pages on dependence linked above also hold for nonnegative, non-increasing densities that can vanish, provided the mixture density, the denominator of $\mathrm{Lfdr}$, is positive at both points compared. Keep the same weight condition for the covariate: $\xi_{kl1}\,\xi_{110}\le\xi_{kl0}\,\xi_{111}$ for every $(k,l)\ne(1,1)$. Indeed, for nonnegative weights and fixed values of the other two arguments, the ratio is $(a+bt)/(a+c+(b+d)t)$, where $t$ is the varying density value and $a,b,c,d\ge0$ do not depend on it. At $0\le t'\le t$ the difference of the cross-products, $(a+bt')(a+c+(b+d)t)-(a+bt)(a+c+(b+d)t')$, is $(ad-bc)(t-t')$. For a primary p-value $c=0$; for the covariate the weight condition gives $ad\ge bc$. This includes, for example, $\xi_{000}>0$ and $f_{11}(u)=2\cdot\mathbf 1_{(0,1/2)}(u)$. No comparison with a zero denominator is asserted.
 
-*Monotonicity.* With $t=f_{31}(x_i)$, $\mathrm{Lfdr}_i/(1-\mathrm{Lfdr}_i)=\sum_{(k,l)\ne(1,1)}\frac{f_{1k}(p_{1i})f_{2l}(p_{2i})}{f_{11}(p_{1i})f_{21}(p_{2i})}\cdot\frac{\xi_{kl0}+\xi_{kl1}t}{\xi_{110}+\xi_{111}t}$. Each first factor is $1$ or a product of the non-decreasing ratios $1/f_{11}(p_{1i})$ and $1/f_{21}(p_{2i})$. The second factor is non-increasing in $t$, hence non-decreasing in $x_i$, exactly when $\xi_{kl1}\xi_{110}\le\xi_{kl0}\xi_{111}$. For instance, with $\xi_{000}=0.3$, $\xi_{001}=0.4$, $\xi_{110}=0.29$, $\xi_{111}=0.01$, the other weights $0$, $f_{11}=f_{21}=f_{31}=2(1-u)$ and $p_{1i}=p_{2i}=0.05$, $\mathrm{Lfdr}_i$ is $0.494$ at $x_i=0.01$ and $0.227$ at $x_i=0.99$. The source states monotonicity in all three arguments without this restriction.
-
-**Covariate as a feature-specific prior.** Conditionally on $x_i$,
-
-$$f(p_{1i},p_{2i}\mid x_i)=\eta_{00}f_{10}f_{20}+\eta_{01}f_{10}f_{21}+\eta_{10}f_{11}f_{20}+\eta_{11}f_{11}f_{21},\qquad \eta_{kl}=\frac{\xi_{kl0}f_{30}(x_i)+\xi_{kl1}f_{31}(x_i)}{\sum_{k',l'}\xi_{k'l'0}f_{30}(x_i)+\sum_{k',l'}\xi_{k'l'1}f_{31}(x_i)},$$
-
-so the four-group replicability mixture acquires prior weights $\eta_{kl}$ that vary with the covariate; the features are no longer exchangeable a priori.
-
-**Step-up rule.** With estimated $\widehat{\mathrm{Lfdr}}_i$ ordered as $\widehat{\mathrm{Lfdr}}_{(1)}\le\dots\le\widehat{\mathrm{Lfdr}}_{(m)}$, reject $H_{(1)},\dots,H_{(\hat k)}$ for $\hat k=\max\{i:\ \tfrac1i\sum_{j\le i}\widehat{\mathrm{Lfdr}}_{(j)}\le\alpha\}$; if $\widehat{\mathrm{Lfdr}}_{(\hat k)}<\widehat{\mathrm{Lfdr}}_{(j)}$ for all $j>\hat k$, equivalently reject the features with $\widehat{\mathrm{Lfdr}}_i\le\widehat{\mathrm{Lfdr}}_{(\hat k)}$, the largest threshold set $\{i:\widehat{\mathrm{Lfdr}}_i\le\lambda\}$ with estimated false discovery rate at most $\alpha$ (the supremum of such $\lambda$ is not attained when $\hat k<m$).
-
-**Several covariates.** Auxiliary p-values $p_{ki}$ ($k=1,\dots,n$) are merged by the Cauchy combination $T_i=\sum_kw_k\tan\{(0.5-p_{ki})\pi\}$, $w_k\ge0$, $\sum_kw_k=1$, and $x_i=0.5-\arctan(T_i)/\pi$; under the null $T_i$ is standard Cauchy for independent inputs and approximately so under dependence, so $x_i$ is again approximately uniform.
-
-## Depends on
-
-- [Local false discovery rate](../../../../Probability/hypothesis-testing/two-groups-model-and-local-false-discovery-rates/local-fdr.md)
-
-## Expansion
-
-The conditional mixture follows from Bayes' rule and conditional independence: integrating out $\zeta_i$ against $f(x_i\mid\zeta_i)$ turns the joint prior $\xi$ into covariate-dependent weights on the four primary states. A small auxiliary p-value raises the weight of states with $\zeta_i=1$ and, through correlation of the hidden states, of the replicable state $(1,1)$, lowering $\mathrm{Lfdr}_i$; an uninformative covariate leaves the weights at their marginal values. The step-up rule is the usual running-mean estimate of the false discovery proportion among the features with the smallest Lfdr.
+This is not part of the definition.
 
 ## Sources
 
