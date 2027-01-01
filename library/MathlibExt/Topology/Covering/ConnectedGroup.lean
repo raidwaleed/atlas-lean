@@ -322,6 +322,11 @@ locally path-connected topological group whose covering map to $K$ is a homomorp
 belong to its kernel. If the new identity is chosen
 to be $k$, the new product on the same total space is $(a,b)\mapsto a k^{-1} b$ and
 the new inverse of $a$ is $k a^{-1} k$. All products on the right use the original law.
+The formulas do not depend on the path assumptions, which only serve to construct the law.
+For any topological group $H$ whose covering map $P$ to $K$ is a homomorphism, transporting
+the group law along $x\mapsto k^{-1}x$ gives the product $a k^{-1} b$, the inverse
+$k a^{-1} k$ and the identity $k$. On a connected $H$ this is the only continuous group law
+with identity $k$ for which $P$ is a homomorphism. This observation is derived here as well.
 
 Source: These change-of-mark formulas are derived here from the choice of identity in
 O. Mucuk and T. Şahan, [*Coverings and crossed modules of topological groups with
