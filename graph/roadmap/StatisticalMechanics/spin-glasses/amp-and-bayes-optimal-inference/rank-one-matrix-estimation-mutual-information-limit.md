@@ -41,6 +41,10 @@ $$
 - [Replica-symmetric free-energy formula for bounded rank-one priors](bounded-prior-rank-one-free-energy-replica-formula.md): the bounded-support formula in free-energy variables
 - [Nishimori identity for Bayes-optimal planted inference](nishimori-identity-for-bayesian-inference.md): posterior identities used by the rank-one free-energy proof
 
+## Remarks
+
+For $\lambda=0$, without signal, both sides of the formula are $0$: $Y$ is then independent of $X^*$, and $i_{\mathrm{RS}}(q;0)=0$ for every $q$.
+
 ## Sources
 
 - M. Lelarge and L. Miolane, "Fundamental limits of symmetric low-rank matrix estimation", *Probability Theory and Related Fields* 173 (2019), 859–929, Theorem 1, §2.2, equations (6)–(7), the remark in §3.2, and §6.2.2; numbering and passages checked in [arXiv:1611.03888v3](https://arxiv.org/abs/1611.03888v3), [doi:10.1007/s00440-018-0845-x](https://doi.org/10.1007/s00440-018-0845-x).
