@@ -1,6 +1,6 @@
 # Monodromy theorem and monodromy weight filtration
 
-For a polarized variation of integral Hodge structure of weight $k \ge 0$ (with Hodge types in $[0, k]$) over the punctured disk $\Delta^*$, the monodromy operator $T$ is quasi-unipotent with $(T^m - I)^{k+1} = 0$ for some $m \ge 1$, and its nilpotent logarithm $N = \log(T_u)$ determines a unique monodromy weight filtration $W_\bullet(N)$ centered at $k$.
+For a polarized variation of integral Hodge structure of weight $k$ over the punctured disk $\Delta^*$, the monodromy operator $T$ is quasi-unipotent, with $(T^m - I)^{k+1} = 0$ for some $m \ge 1$ if $k \ge 0$ and the Hodge types lie in $[0, k]$, and its nilpotent logarithm $N = \log(T_u)$ determines a unique monodromy weight filtration $W_\bullet(N)$ centered at $k$.
 
 Let $(\mathbb{V}_{\mathbb{Z}}, \mathcal{F}^\bullet, Q)$ be a polarized variation of integral Hodge structure of weight $k \ge 0$ (with Hodge types in $[0, k]$) over the punctured unit disk $\Delta^* = \{q \in \mathbb{C} : 0 < |q| < 1\}$, and let $T \in G_{\mathbb{Z}} = \operatorname{Aut}(H_{\mathbb{Z}}, Q)$ be the monodromy transformation around the positively oriented generator of $\pi_1(\Delta^*)$.
 
