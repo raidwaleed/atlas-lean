@@ -6,6 +6,10 @@ For some $n$, adding the single Henkin quantifier $\mathsf{H}_n$ to first-order 
 
 The page assumes that this encoding is a coding of the sentences of $L_\emptyset(Q)$ by natural numbers computable in both directions: the code of a sentence is computable from the sentence, and from a number one can compute whether it codes a sentence and, if it does, the sentence.
 
+## Proof sketch
+
+The source's proof of Theorem 6 (Section 3, pp. 5–7) adapts Krynicki and Mostowski's reduction of the word problem for semigroups to the tautology problem. Fix one finitely presented semigroup $E$ over $\{a, b\}$ whose word problem (the set of equations $v = w$ between nonempty words that hold in every semigroup satisfying the defining relations of $E$) is undecidable; the reduction starts from this fixed word problem, not from the uniform one. A single Henkin prefix provides functions $f_a, f_b, \dots$ on the universe, and a formula under it expresses that these functions satisfy the defining relations of $E$ under composition; an instance $v = w$ then corresponds to a sentence of $L_\emptyset(Q)$ that is valid if and only if $E \models v = w$.
+
 ## Remarks
 
 The source's claims beyond the statement above. The source recalls that, for the empty vocabulary, undecidability was known only for the infinite families $\mathsf{H}_\omega = \{\mathsf{H}_n\}_{n=2,3,\ldots}$ and $\mathsf{E}_\omega$, its Theorem 5, which it credits to its references [9] and [13], and that it was open whether one Henkin quantifier $Q$ can make $L_\emptyset(Q)$ undecidable (p. 4). It notes that Krynicki and Mostowski, its reference [9], reduced the semigroup word problem to the recognition of the tautologies of $L_\emptyset(\mathsf{H}_\omega)$ (p. 5). The source fixes no coding of sentences; the page adds the coding above.
