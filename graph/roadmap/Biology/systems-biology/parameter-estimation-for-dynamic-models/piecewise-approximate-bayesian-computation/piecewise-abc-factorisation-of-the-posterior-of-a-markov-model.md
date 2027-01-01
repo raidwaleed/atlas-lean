@@ -1,30 +1,35 @@
 # Piecewise ABC factorisation of the posterior of a discretely observed Markov model
 
-**Setting.** Let $\theta \in \mathbb{R}^d$ have prior density $\pi(\theta)$ and let $x = (x_1,\dots,x_n)$, $x_i = x(t_i)$, be observations of a Markov process, so that (ignoring the contribution of $x_1$) the likelihood is
+**Setting.** Let $\Theta$ be a measurable space with a measure $d\theta$, let $\pi : \Theta \to \mathbb{R}$ be a function, let $\pi(y \mid z, \theta)$ be a real number for all states $y, z$ of a set $\mathcal X$ and all $\theta \in \Theta$, and let $x_1,\dots,x_n \in \mathcal X$ with $n \ge 1$. Put
 
-$$\pi(x \mid \theta) = \prod_{i=2}^n \pi(x_i \mid x_{i-1}, \theta).$$
+$$\pi(x \mid \theta) = \prod_{i=2}^n \pi(x_i \mid x_{i-1}, \theta), \qquad Z = \int \pi(x \mid \vartheta)\,\pi(\vartheta)\,d\vartheta, \qquad c_i = \int \pi(x_i \mid x_{i-1},\vartheta)\,\pi(\vartheta)\,d\vartheta \quad (2 \le i \le n),$$
 
-**Factorisation (Eq. 2).** With
+and suppose that the integrands are integrable and that $Z > 0$ and $c_i > 0$ for $2 \le i \le n$. The posterior and the posteriors given one transition are
 
-$$\varphi_i(\theta) = \frac{\pi(x_i \mid x_{i-1},\theta)\,\pi(\theta)}{\int \pi(x_i \mid x_{i-1},\vartheta)\,\pi(\vartheta)\,d\vartheta},$$
+$$\pi(\theta \mid x) = \frac{\pi(x \mid \theta)\,\pi(\theta)}{Z}, \qquad \varphi_i(\theta) = \frac{\pi(x_i \mid x_{i-1},\theta)\,\pi(\theta)}{c_i} \quad (2 \le i \le n).$$
 
-the posterior given one transition started at $x_{i-1}$, one has
+**Theorem (factorisation).** There is a constant $C > 0$ such that for every $\theta \in \Theta$
 
-$$\pi(\theta \mid x) \;\propto\; \pi(\theta)^{2-n}\prod_{i=2}^n \varphi_i(\theta).$$
+$$\pi(\theta \mid x) = C\, \pi(\theta)^{2-n}\prod_{i=2}^n \varphi_i(\theta),$$
 
-**Piecewise ABC (PW-ABC).** For each $i$, draw $\theta^* \sim \pi$, simulate $y_i \sim \pi(\cdot \mid x_{i-1},\theta^*)$ and accept if $\|y_i - x_i\| \le \varepsilon$; the accepted draws sample an ABC approximation $\varphi_i^{\varepsilon}$ of $\varphi_i$, with no summary statistic needed because each factor involves a single data point. Estimate each factor density, multiply, multiply by $\pi(\theta)^{2-n}$, and normalise.
+where $\pi(\theta)^{2-n}$ is an integer power, with $0^0 = 1$ and $0^k = 0$ for every integer $k \ne 0$.
 
-**Gaussian product rule.** If each factor is approximated by $\mathcal N(\hat\mu_i, Q_i)$ (sample mean and covariance of its ABC sample), the product is proportional to $\mathcal N(a, B)$ with
+See [Gaussian posterior estimate of piecewise approximate Bayesian computation](gaussian-posterior-estimate-of-piecewise-abc.md) for Gaussian estimates of the factors, [Implied likelihood of piecewise approximate Bayesian computation](implied-likelihood-of-piecewise-abc.md) for the factors that approximate Bayesian computation samples, and [Kernel density estimates of the factors in piecewise approximate Bayesian computation](kernel-density-estimates-of-the-factors-in-piecewise-abc.md) for kernel estimates of the factors.
 
-$$B^{-1} = \sum_{i=2}^n Q_i^{-1}, \qquad a = B\sum_{i=2}^n Q_i^{-1}\hat\mu_i.$$
+## Remarks
 
-With a Gaussian prior $\mathcal N(\mu_{pri}, \Sigma_{pri})$ the PW-ABC posterior is Gaussian with precision $B^{-1} - (n-2)\Sigma_{pri}^{-1}$ and mean $\big(B^{-1} - (n-2)\Sigma_{pri}^{-1}\big)^{-1}\big(B^{-1}a - (n-2)\Sigma_{pri}^{-1}\mu_{pri}\big)$, provided that precision matrix is positive definite. If instead each factor is estimated by the Gaussian kernel density estimate $\hat\varphi_i$ (source Eq. (12)) from its $m$ accepted draws, with bandwidth matrix $H_i = q\,m^{-2/(d+4)}Q_i$ ($q > 0$ fixed, $d$ the dimension of $\theta$), then, under the regularity conditions of Wand and Jones (1995) on each $\varphi_i^{\varepsilon}$, the bias, variance and mean integrated squared error of $\prod_i\hat\varphi_i$ as an estimator of $\prod_i\varphi_i^{\varepsilon}$ are $o(1)$ as $m \to \infty$ with $n$ fixed.
+The source's claims beyond the statement above.
 
-**Implied likelihood.** Standard ABC with an $L_p$ ball of radius $\varepsilon$ replaces the likelihood by its average over one ball in the joint data space, while PW-ABC replaces each transition density by its average over a ball around $x_i$; the PW-ABC likelihood is the product of these per-transition averages.
+- **Model.** The parameter $\theta \in \mathbb{R}^d$ has prior density $\pi(\theta)$, the $x_i = x(t_i)$ are observations of a Markov process, $\pi(x_i \mid x_{i-1}, \theta)$ is its transition density, and $\pi(x \mid \theta)$ is the likelihood without the contribution of $x_1$. Prior densities are taken with respect to Lebesgue measure on $\mathbb{R}^d$, and transition densities with respect to Lebesgue measure on $\mathbb{R}^k$ or, for states in $\mathbb{Z}^k$, with respect to counting measure. If the times $t_i$ are not equally spaced, or the process is not homogeneous in time, the transition density may depend on $i$; in that case the theorem applies to the states $(x_i, t_i)$ in place of $x_i$.
+- **Piecewise ABC (PW-ABC).** For each $i$, draw $\theta^* \sim \pi$, simulate $y_i \sim \pi(\cdot \mid x_{i-1},\theta^*)$ and accept if $\|y_i - x_i\| \le \varepsilon$; if the probability of acceptance is positive, the accepted draws sample an ABC approximation $\varphi_i^{\varepsilon}$ of $\varphi_i$, with no summary statistic needed because each factor involves a single data point. Estimate each factor density, multiply, multiply by $\pi(\theta)^{2-n}$, and normalise if the integral is finite and positive.
 
-## Expansion
+## Proof sketch
 
-By Bayes' theorem $\pi(x_i \mid x_{i-1},\theta) = \varphi_i(\theta)\,c_i/\pi(\theta)$ with $c_i$ free of $\theta$. Substituting into the Markov likelihood and multiplying by the prior gives $\pi(\theta)\prod_{i=2}^n \varphi_i(\theta)/\pi(\theta) = \pi(\theta)^{1-(n-1)}\prod_i \varphi_i(\theta)$, which is the stated factorisation. The Gaussian formulas follow from adding precisions and precision-weighted means of Gaussian densities; the prior appears with exponent $2-n$, hence the subtracted term. Each Gaussian factor is the Kullback–Leibler-optimal Gaussian approximation of its target, but the normalised product of these approximations need not be the best Gaussian approximation of the product, which motivates the kernel estimator.
+If $\pi(\theta) \ne 0$, then $\pi(x_i \mid x_{i-1}, \theta) = c_i\,\varphi_i(\theta)/\pi(\theta)$ for $2 \le i \le n$. Substituting this into $\pi(x \mid \theta)$ and multiplying by $\pi(\theta)/Z$ gives
+
+$$\pi(\theta \mid x) = \frac{\pi(\theta)}{Z} \prod_{i=2}^n \frac{c_i\,\varphi_i(\theta)}{\pi(\theta)} = C\,\pi(\theta)^{1-(n-1)} \prod_{i=2}^n \varphi_i(\theta), \qquad C = \frac{c_2 \cdots c_n}{Z}.$$
+
+If $\pi(\theta) = 0$, both sides of the factorisation are $0$: for $n \ge 2$ the factors $\varphi_i(\theta)$ are $0$, and for $n = 1$ the power is $\pi(\theta)^1 = 0$.
 
 ## Sources
 

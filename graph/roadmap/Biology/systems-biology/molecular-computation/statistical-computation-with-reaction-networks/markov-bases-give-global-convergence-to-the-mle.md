@@ -15,6 +15,11 @@ An arbitrary spanning set is not enough: for $A = \begin{pmatrix} 4 & 2 & 3 & 1 
 - [Maximum likelihood estimation of log-affine models by detailed-balanced reaction networks](mle-of-log-affine-models-by-detailed-balanced-reaction-networks.md)
 - [Deficiency-zero theorem, weakly reversible case](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium.md)
 
+## Proof depends on
+
+- [Birch's theorem for log-affine models](birch-s-theorem-for-log-affine-models.md), for the closure of $\mathcal{X}_{A,c}$
+- [The pseudo-Helmholtz function does not increase along solutions](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/antitone-on-pseudo-helmholtz.md), for the $\omega$-limit sets
+
 ## Expansion
 
 For detailed-balanced systems every $\omega$-limit set consists either of boundary steady states or of the unique positive steady state of the class (Siegel-MacLean), and all nonnegative steady states are detailed balanced. So the only obstruction to global convergence is a boundary point $x \ge 0$ satisfying the binomial equations $c^{\gamma^+} x^{\gamma^-} = c^{\gamma^-} x^{\gamma^+}$ for all $\gamma \in \Lambda$ inside a relevant class. When $\Lambda$ is a Markov basis these binomials cut out the closure of $\mathcal{X}_{A,c}$ in the nonnegative orthant, and Birch's theorem says this closure meets the class $(\bar u + \ker A)$ only in the positive MLE, so no relevant boundary steady state exists.

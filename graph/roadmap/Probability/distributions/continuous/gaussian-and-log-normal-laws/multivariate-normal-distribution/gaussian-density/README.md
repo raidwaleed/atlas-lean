@@ -9,6 +9,7 @@ Defining $N(\mu, S)$ as an affine image of the standard Gaussian works for every
 ## Statements
 
 - [The multivariate Gaussian density](multivariate-gaussian-eq-with-density.md)
+- [Product of multivariate Gaussian densities](product-of-multivariate-gaussian-densities.md)
 - [Multivariate Gaussian density function](multivariate-gaussian-pdfreal.md): definition used in the main statement
 - [Standard Gaussian density function](std-gaussian-pdfreal.md): definition used in the proof of the main statement
 - [Standard Gaussian measure via its density](std-gaussian-density-measure.md): definition used in the proof of the main statement
