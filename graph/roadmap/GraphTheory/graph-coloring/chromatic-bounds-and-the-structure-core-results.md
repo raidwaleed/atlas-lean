@@ -16,17 +16,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Grötzsch's theorem on three-colouring triangle-free planar graphs
-2. The Gallai–Hasse–Roy–Vitaver theorem relating the chromatic number to longest directed paths
-3. Gallai's theorem on the blocks of the low-degree subgraph of a colour-critical graph
-4. Dirac's edge bound for colour-critical graphs
-5. Hajós's construction of all graphs that are not $k$-colourable
-6. Total colouring of a simple graph and the greedy bound of twice the maximum degree plus one
-7. Reed's theorem bounding the chromatic number by the ceiling of a fixed nontrivial convex combination of clique number and maximum degree plus one
-8. Johansson's bound on the chromatic number of triangle-free graphs of given maximum degree
-9. The Nordhaus–Gaddum inequalities for a graph and its complement
+- The Gallai–Hasse–Roy–Vitaver theorem relating the chromatic number to longest directed paths: [Chromatic number as a minimum over orientations](part-02/gallai-roy-theorem-on-orientations-and-chromatic/is-least-longest-path-order-orientations.md), for finite simple graphs
+- Hajós's construction of all graphs that are not $k$-colourable: [Hajós's construction of graphs of large chromatic number](part-02/hajos-construction.md), for finite simple graphs, as the graphs that contain a graph of the construction
+- Total colouring of a simple graph and the greedy bound of twice the maximum degree plus one: [Total colourings and the greedy bound](part-02/total-colouring-greedy-bound.md), for finite graphs
+- The Nordhaus–Gaddum inequalities for a graph and its complement: [The Nordhaus–Gaddum inequalities](part-02/nordhaus-gaddum.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Grötzsch's theorem on three-colouring triangle-free planar graphs; a part, a special case or a related result is on [Planar bipartite graphs are 3-choosable](list-colorings-and-choosability/choosability/planar-bipartite-three-choosable-holds.md)
+2. Gallai's theorem on the blocks of the low-degree subgraph of a colour-critical graph
+3. Dirac's edge bound for colour-critical graphs
+4. Reed's theorem bounding the chromatic number by the ceiling of a fixed nontrivial convex combination of clique number and maximum degree plus one
+5. Johansson's bound on the chromatic number of triangle-free graphs of given maximum degree; a part, a special case or a related result is on [Chromatic number of Kim's triangle-free graphs](../graph-ramsey-theory/graph-ramsey-numbers/exists-clique-free-three-chromatic-numbe.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
