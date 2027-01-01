@@ -3,8 +3,7 @@
 The statement that for every finite group $G$ and all subgroups $A$, $B$, $C$ of $G$, each abnormal
 in $G$ and supersoluble, such that $G = AB = BC = CA$ as sets, $G$ is supersoluble.
 
-(L. S. Kazarin and V. N. Tyutyanov,
-2023).
+The Kourovka Notebook records the answer to Problem 19.100 as affirmative (L. S. Kazarin and V. N. Tyutyanov, 2023) (not read; unverified).
 
 ## Sources
 
