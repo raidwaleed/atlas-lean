@@ -25,9 +25,9 @@ with $\log$ the natural logarithm. Then $d_0(x, h_k; \ell) = d(x, h_k)$, the der
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Speidel et al. run the tree builder with the criterion of equation (1) on the matrix of derived mutations (Supplementary Note, Section 2.3, pp. 4–6). The builder merges all carriers of a SNP before it joins them with non-carriers (Proposition 2.1), and if some gene tree is consistent with the data it ends with one cluster (Proposition 2.2). So the tree it builds is consistent with the gene tree and contains every branch that carries a mutation. If each recombination rate is zero or infinite, this applies to every region without recombination on its own (p. 6).
+**The source's claims beyond the statement above.** Speidel et al. run the tree builder with the criterion of equation (1) on the matrix of derived mutations (Supplementary Note, Section 2.3, pp. 4–6). The builder merges all carriers of a SNP before it joins them with non-carriers (Proposition 2.1, p. 4), and if some gene tree is consistent with the data it ends with one cluster (Proposition 2.2, p. 5). So the tree it builds is consistent with the gene tree and contains every branch that carries a mutation. If each recombination rate is zero or infinite, this applies to every region without recombination on its own (p. 6).
 
-The transition probabilities of the copying model come from the recombination map times a constant factor (Section 3.3, p. 8).
+The transition probabilities of the copying model come from the recombination map times a constant factor, which the source calls $R$ (Section 3.3, p. 8). This $R$ is not the switch probability $\rho$ above.
 
 ## Proof sketch
 
