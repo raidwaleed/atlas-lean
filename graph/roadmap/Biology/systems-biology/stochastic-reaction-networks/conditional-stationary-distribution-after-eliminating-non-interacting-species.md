@@ -22,7 +22,9 @@ The conclusions also hold when $\mathcal N_{\mathcal U}$ has finitely many react
 
 ## Expansion
 
-Conditioning on $\rho = 0$ observes the chain only when no short-lived species is present. Between two such visits the chain makes an excursion through states carrying exactly one non-interacting molecule, and the net effect of an excursion is precisely one reaction of the reduced network; the complex balance equations of $\pi$ summed over these excursions give the stationarity equations of $\pi_0$. The order condition guarantees that from each state only finitely many excursion outcomes are reachable, so the elimination is well defined. The reduced network may be non-weakly reversible and have non-mass-action kinetics, yet the conditional law keeps the product form in the intermediate case.
+Conditioning $\pi$ on $\Gamma_0$ restricts a distribution on states. The walks used in elimination are instead walks of complexes. Non-interaction restricts $\rho(y)$ for each complex $y$, not $\rho(x)$ for each state $x$. Thus one cannot identify every excursion away from $\Gamma_0$ with a single elimination walk, or infer finiteness of the possible return states that way. To check stationarity of $\pi_0$ one still needs the path weights defining $\lambda_{\mathcal U}$, which are not specified here.
+
+The reduced network may be non-weakly reversible and have non-mass-action kinetics, yet the conditional law keeps the product form in the intermediate case.
 
 ## Sources
 
