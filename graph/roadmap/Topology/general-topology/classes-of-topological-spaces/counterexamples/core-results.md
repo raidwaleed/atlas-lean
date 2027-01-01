@@ -16,16 +16,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Sorgenfrey line and the nonnormality of its square
-2. Tychonoff plank and the nonnormal deleted Tychonoff plank
-3. Tychonoff corkscrew, regular but not completely regular
-4. Michael line and its nonnormal product with the irrationals
-5. The Mrówka–Isbell space of an infinite maximal almost disjoint family on the naturals, pseudocompact but not countably compact
-6. Bing's example G, normal but not collectionwise normal
-7. Rudin's Dowker space, normal with nonnormal product with the unit interval
-8. The first uncountable ordinal is sequentially compact but not compact, whereas the Cantor cube indexed by all subsets of the naturals is compact but not sequentially compact
+- Sorgenfrey line and the nonnormality of its square: [The Sorgenfrey line and its square](sorgenfrey-line-and-its-square.md)
+- Tychonoff plank and the nonnormal deleted Tychonoff plank: [The Tychonoff plank and the deleted Tychonoff plank](tychonoff-plank.md)
+- The Cantor cube indexed by all subsets of the naturals is compact but not sequentially compact: [Sequences in the Cantor cube indexed by the subsets of the natural numbers](sequences-in-a-large-cantor-cube.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Tychonoff corkscrew, regular but not completely regular
+2. Michael line and its nonnormal product with the irrationals
+3. The Mrówka–Isbell space of an infinite maximal almost disjoint family on the naturals, pseudocompact but not countably compact
+4. Bing's example G, normal but not collectionwise normal
+5. Rudin's Dowker space, normal with nonnormal product with the unit interval
+6. The first uncountable ordinal is sequentially compact but not compact
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
