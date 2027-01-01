@@ -28,6 +28,8 @@ draft, §7.1, probabilistic computation paths, p. 116,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The book supplies binary probabilistic
 computation paths. Only the tree type is shared; the evaluation below uses fresh tosses. -/
 abbrev Tree (I : Type*) := PathLaw.Tree I ℚ
+-- A leaf with reward `v` is written `.stop v`. A fork with tag `i`, left continuation `l` and
+-- right continuation `r` is written `.ask i l r`.
 
 /-- **A binary branch mixes its left and right continuation rewards.**
 
