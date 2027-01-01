@@ -21,6 +21,16 @@ If $X$ is a smooth surface and $C$ is a smoothly embedded circle, then $E$ has a
 - [Homeomorphisms from a compact space to a Hausdorff space](../../compactness/maps-from-compact-to-hausdorff/homeomorphism-criterion.md)
 - [First homology is the abelianized fundamental group](../../algebraic-topology/homology-cohomology/hurewicz-theorem/hurewicz-h1-abelianization.md), for the class of $\widetilde C$
 
+## Proof sketch
+
+Let $e_0$ and $e_1$ be the two points over a point $c\in C$. Follow $C$ once from $c$ and lift this loop to $E$, once from $e_0$ and once from $e_1$. Over each point of $C$ the two lifts give both points of the fibre, so together they fill $p^{-1}(C)$.
+
+If $\phi_p(C)=0$, both lifts are closed. By uniqueness of lifts they have no common point. So they are two disjoint circles, and each runs once around $C$.
+
+If $\phi_p(C)=1$, the lift from $e_0$ ends at $e_1$, and the lift from $e_1$ ends at $e_0$. It takes a second trip around $C$ to return to the start. So the two lifts together form one circle, which runs twice around $C$.
+
+In both cases $p$ maps $\widetilde C$, in the chosen orientation, to the loop $C$ run through $d$ times. Hence $p_*[\widetilde C]=d\,[C]$.
+
 ## Expansion
 
 - Source check: compare with E.88(7) and its solution in Paulin's notes.

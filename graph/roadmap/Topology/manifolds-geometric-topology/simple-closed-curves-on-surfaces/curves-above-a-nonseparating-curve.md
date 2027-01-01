@@ -19,6 +19,12 @@ If $E$ is connected and $\phi_p$ vanishes on all loops in $S\setminus C$, then t
 - [Cutting and pinching one curve](cutting-and-pinching-one-curve.md), for a tube around $C$
 - [Lifting a concatenation of paths](../../algebraic-topology/homotopy-theory/homotopy-lifting-for-covering-spaces/lifting-a-concatenation-of-paths.md)
 
+## Proof sketch
+
+*Item 1.* For suitable orientations $p_*[\widetilde C]=d\,[C]$ in $H_1(S;\mathbb Z)$ with $d\in\{1,2\}$, see [The circles above an embedded circle in a double cover](circles-above-a-circle-in-a-double-cover.md). Since $S\setminus C$ is connected, there is a circle $D$ that crosses $C$ transversally in exactly one point, see [Cutting and pinching one curve](cutting-and-pinching-one-curve.md). The intersection number of $d\,[C]$ with $D$ is $\pm d$. So $d\,[C]\ne0$, and therefore $[\widetilde C]\ne0$ in $H_1(E';\mathbb Z)$. But $E'$ is a closed connected oriented surface. A circle that separates such a surface bounds one of the two sides, so its class is zero. Hence $\widetilde C$ does not separate $E'$.
+
+*Item 2.* This is the result on [connected double covers and nonzero characters](../../algebraic-topology/covering-spaces-and-quotient-coverings/connected-double-covers-and-nonzero-characters.md), applied to the restriction of $p$ to the connected surface $S\setminus C$.
+
 ## Expansion
 
 - Source check: compare with E.88(7–8) and its solution in Paulin's notes.

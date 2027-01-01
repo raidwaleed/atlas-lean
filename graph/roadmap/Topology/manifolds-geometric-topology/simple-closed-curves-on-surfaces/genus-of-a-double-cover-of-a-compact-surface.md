@@ -22,6 +22,17 @@ In particular a connected double cover of a closed surface of genus $g$ has genu
 - [A covering space of a Hausdorff space is Hausdorff](../../algebraic-topology/covering-spaces-and-quotient-coverings/t2-space.md)
 - [One entourage subordinate to an open cover](../../uniform-spaces/the-uniform-lebesgue-number-lemma/one-entourage-subordinate-to-an-open-cover.md), the Lebesgue number lemma, for a triangulation that is fine enough
 
+## Proof sketch
+
+Triangulate $S$ so finely that $p$ is trivial over each closed triangle. Then each cell of $S$ has exactly two lifts, and the lifts triangulate $E$. So the Euler characteristic doubles: $\chi(E)=2\chi(S)$. Let $\widetilde g$ be the genus of $E$.
+
+- *No boundary.* Here $2-2\widetilde g=2(2-2g)$, so $\widetilde g=2g-1$.
+- *One boundary circle.* This circle bounds $S$, so the character is $0$ on it, and there are two boundary circles above it. Here $-2\widetilde g=2(1-2g)$, so again $\widetilde g=2g-1$.
+
+The general formula comes from the same count. Above a boundary circle of $S$ there is one circle if the character is $1$ on it, and there are two otherwise. So $E$ has $2b-r$ boundary circles.
+
+This count assumes that a connected double cover is given; it does not show that one exists. On the sphere and the disc no loop can exchange the two sheets, so they have no connected double cover.
+
 ## Expansion
 
 - Source check: compare the count of cells with E.77 of Paulin's notes.

@@ -24,6 +24,16 @@ In particular both cases occur for every such $C$: for $g=1$ there are two chara
 - [Seifert–van Kampen theorem for fundamental groupoids](../../not-yet-classified/van-kampen/seifert-van-kampen-fundamental-groupoid.md), for the uniqueness in item 3
 - [A curve above a nonseparating curve does not separate the double cover](curves-above-a-nonseparating-curve.md), item 2, for item 3
 
+## Proof sketch
+
+*Crosswise gluing (item 4).* A circle $D$ that crosses $C$ transversally in exactly one point does not separate $S$, because the rest of $C$ joins the two sides of $D$ without meeting $D$. So $K$ is connected.
+
+The gluing joins $D_-\times\{0\}$ to $D_+\times\{1\}$ and $D_-\times\{1\}$ to $D_+\times\{0\}$. Along each of these two seams it reverses the boundary orientations, as $f$ does. It fits a half-collar of $D_-$ in one copy to a half-collar of $D_+$ in the other copy. Together they form a full collar, which the projection maps homeomorphically onto a collar of $D$ in $S$. So there are two disjoint sheets above a collar of $D$. Away from $D$ the two sheets are the two copies of the interior of $K$. The projection is therefore a double cover. It is connected, because $K$ is connected and the seams join its two copies.
+
+The lift of a loop passes from one copy of $K$ to the other each time the loop crosses $D$. So the character of the loop is the number of crossings modulo two. If $D$ crosses $C$ once, cutting $C$ at this point gives one arc in $K$. The two copies of this arc join end to end and form one circle, which runs twice around $C$.
+
+For $D=C$, move $C$ a little to one side. The moved circle does not meet $D$, so the character is $0$ on $C$, and the two seams are the two circles above $C$. If both seams are removed, nothing joins the two copies of $K$ any more. If only one is removed, the other still joins them.
+
 ## Expansion
 
 - Source check: compare with the two constructions in E.88(7) of Paulin's notes, which glue two copies of a cut surface crosswise.
