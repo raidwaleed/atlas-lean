@@ -1,4 +1,4 @@
-# Fair cost-sharing games are (k, 0)-smooth and have price of anarchy at most k
+# In the global connection game every pure Nash equilibrium costs at most $k$ times the optimum
 
 In the *global connection game* there are $k$ players and a directed graph whose edges $e$ have nonnegative costs $c_e$. Player $i$ chooses a path $P_i$ from its source $s_i$ to its sink $t_i$; the cost of each edge of the constructed network $\bigcup_i P_i$ is split equally among the players whose paths contain it, and the social cost of an outcome is the cost of the constructed network. In every such game the price of anarchy is at most $k$: every pure Nash equilibrium has social cost at most $k$ times the minimum social cost.
 

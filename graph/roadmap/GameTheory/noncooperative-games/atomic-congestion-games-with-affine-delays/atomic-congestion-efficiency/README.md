@@ -3,7 +3,7 @@
 - [The 5/2 price of anarchy of affine congestion games is attained](the-5-2-price-of-anarchy-of-affine-congestion-games-is-attained.md)
 - [Pure Nash equilibria of explicit congestion games are in PLS](pure-nash-equilibria-of-explicit-congestion-games-are-in-pls.md)
 - [Fair connection game on a network](fair-connection-game-on-a-network.md)
-- [Fair cost-sharing games are (k, 0)-smooth and have price of anarchy at most k](fair-cost-sharing-games-are-k-0-smooth-and-have-price-of-anarchy-at-most-k.md)
+- [In the global connection game every pure Nash equilibrium costs at most $k$ times the optimum](fair-cost-sharing-games-are-k-0-smooth-and-have-price-of-anarchy-at-most-k.md)
 - [Smoothness of polynomial congestion games](smoothness-and-price-of-anarchy-of-polynomial-congestion-games.md)
 - [Weighted atomic congestion games with finite strategy sets](../../weighted-congestion-games/README.md)
 - [The best Nash equilibrium need not minimize the potential](the-best-nash-equilibrium-need-not-minimize-the-potential.md)
