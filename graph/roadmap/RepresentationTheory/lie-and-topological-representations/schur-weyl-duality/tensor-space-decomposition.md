@@ -1,6 +1,6 @@
 # Schur–Weyl decomposition of a tensor power
 
-Let $k$ be a field of characteristic zero and $V$ a finite-dimensional $k$-vector space. For a nonnegative integer $n$, give $V^{\otimes n}$ the commuting actions of $S_n$ by permutation of places and of $\mathrm{GL}(V)$ by applying the same automorphism in every place. For each partition $\lambda$ of $n$, let $P_\lambda$ denote its Specht module over $k$. As an $S_n\times\mathrm{GL}(V)$-representation,
+Let $k$ be a field of characteristic zero and $V$ a finite-dimensional $k$-vector space. For a nonnegative integer $n$, give $V^{\otimes n}$ the commuting actions of $S_n$ by permutation of places and of $\mathrm{GL}(V)$ by applying the same automorphism in every place. For each partition $\lambda$ of $n$, let $P_\lambda$ denote its Specht module over $k$. For $n=0$ the empty partition gives the sole simple module of $k[S_0]=k$. As an $S_n\times\mathrm{GL}(V)$-representation,
 
 $$
 V^{\otimes n}\cong\bigoplus_{\lambda\vdash n} P_\lambda\otimes_k L_\lambda(V),\qquad
