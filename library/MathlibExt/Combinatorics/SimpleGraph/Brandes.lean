@@ -347,12 +347,40 @@ public theorem seen_spec (s t : V) (n : ℕ) : t ∈ seen G s n ↔ ∃ p : G.Wa
       | nil => exact Or.inl ((ih _).mpr ⟨.nil, Nat.zero_le _⟩)
       | @cons u w z e q => exact Or.inr ⟨w, (ih w).mpr ⟨q, Nat.le_of_succ_le_succ h⟩, e⟩
 
+/-- **Finite distance label.** Find the first breadth-first ball containing the vertex;
+use zero when no ball contains it, matching Mathlib's natural-valued graph distance.
+The forward count distinguishes this fallback from the true source.
+
+Source: Brandes, [§3, pp. 5–6](https://snap.stanford.edu/class/cs224w-readings/brandes01centrality.pdf#page=6); the disconnected-case convention is Mathlib's. -/
+@[expose] public def level (s t : V) : ℕ :=
+  ((List.range (Fintype.card V)).find? fun n => decide (t ∈ seen G s n)).getD 0
+
 omit [DecidableEq V] [DecidableRel G.Adj] in
 private lemma dist_bound (s t : V) : G.dist t s < Fintype.card V := by
   by_cases r : G.Reachable t s
   · obtain ⟨p, h⟩ := r.exists_walk_length_eq_dist
     simpa [h, Nat.card_eq_fintype_card] using (p.isPath_of_length_eq_dist h).length_lt_natCard
   · rw [dist_eq_zero_of_not_reachable r]; exact Fintype.card_pos_iff.mpr ⟨s⟩
+
+/-- **Distance-label correctness.** The finite breadth-first label equals graph distance
+on all inputs, including vertices outside the source component.
+
+Source: Brandes, [§3, pp. 5–6](https://snap.stanford.edu/class/cs224w-readings/brandes01centrality.pdf#page=6), for the distance layers. -/
+public theorem level_spec (s t : V) : level G s t = G.dist t s := by
+  unfold level; by_cases r : G.Reachable t s
+  · obtain ⟨p, eq⟩ := r.exists_walk_length_eq_dist
+    have find : (List.range (Fintype.card V)).find? (fun n => decide (t ∈ seen G s n)) =
+        some (G.dist t s) := by
+      apply List.find?_range_eq_some.mpr
+      refine ⟨decide_eq_true ((seen_spec ..).mpr ⟨p, eq.le⟩),
+        List.mem_range.mpr (dist_bound G s t), ?_⟩
+      intro j lt; simp only [Bool.not_eq_true', decide_eq_false_iff_not]; intro m
+      obtain ⟨q, h⟩ := (seen_spec ..).mp m; exact lt.not_ge ((G.dist_le q).trans h)
+    rw [find]; rfl
+  · have find : (List.range (Fintype.card V)).find? (fun n => decide (t ∈ seen G s n)) = none := by
+      apply List.find?_eq_none.mpr; intro j _; simp only [decide_eq_true_eq]; intro m
+      obtain ⟨q, _⟩ := (seen_spec ..).mp m; exact r ⟨q⟩
+    rw [find, dist_eq_zero_of_not_reachable r]; rfl
 
 end Layers
 
