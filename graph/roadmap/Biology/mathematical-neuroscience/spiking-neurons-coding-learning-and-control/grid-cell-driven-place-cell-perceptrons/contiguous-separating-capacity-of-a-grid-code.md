@@ -12,6 +12,14 @@ For pairwise coprime periods, the contiguous-separating capacity is $1+\sum_m(\l
 
 The theorem in this form, with at least one module, is derived here.
 
+## Remarks
+
+Let $d\ge1$, and let positions be the points of $\mathbb Z^d$, where module $m$ has $\lambda_m^d$ cells, one for each class of positions modulo $\lambda_m$ in every coordinate, and the cell of the class of a position is active there. The activity matrix with one column for each position in $\{0,\dots,L-1\}^d$ then has the rank
+
+$$\sum_{k=1}^{M}(-1)^{k-1}\sum_{S\subset\{\lambda_1,\dots,\lambda_M\},\ |S|=k}\gcd(S)^d.$$
+
+This rank is the largest number of elements of a set of positions all of whose dichotomies are linearly separable. For $d\ge2$ a set of this many neighbouring positions need not have this property: for one module of period $2$ and $d=2$ the rank is $4$, and four consecutive positions in a row have only two distinct codes. This is derived here. It is not part of the theorem.
+
 ## Depends on
 
 - [Grid-like patterns of a modular grid code](grid-like-patterns-of-a-modular-grid-code.md)

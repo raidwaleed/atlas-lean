@@ -16,6 +16,12 @@ Moreover, $d(\Omega,\mathcal S)=0$ implies $V^{+}\ge\theta$.
 
 See [Stable periodic regime of the Beslon–Mazet–Soula network](stable-periodic-regime-of-the-beslon-mazet-soula-network.md) for the dynamics when $d(\Omega,\mathcal S)>0$, and [Neural death in the Beslon–Mazet–Soula network](neural-death-in-the-beslon-mazet-soula-network.md) for the dynamics when $V^{+}\lt\theta$. See [A one-neuron Beslon–Mazet–Soula ghost orbit that starts in the ω-limit set](ghost-orbit-in-the-omega-limit-set-of-a-one-neuron-network.md) for an example of the third case.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+In the third case the system shows a weak form of sensitivity to initial conditions. This is not part of the formal statement.
+
 ## Proof sketch
 
 Let $V^{+}\lt\theta$. Then $d(\Omega,\mathcal S)=\theta-V^{+}>0$ by [Neural death in the Beslon–Mazet–Soula network](neural-death-in-the-beslon-mazet-soula-network.md). This excludes the third case and proves the last claim.
