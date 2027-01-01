@@ -32,7 +32,9 @@ For any real exponent $n>1$ and scaled peak porosity $A>1$, the theorem has thre
 
     $$|\xi|=\sqrt{A+\tfrac{1}{2}}\left[2\sqrt{A-y}+\frac{1}{\sqrt{A-1}}\ln\frac{\sqrt{A-1}+\sqrt{A-y}}{\sqrt{A-1}-\sqrt{A-y}}\right].$$
 
-So the one-dimensional magma equation has a one-parameter family of solitary porosity waves whose speed increases with amplitude: $c$ increases with $A$. For each amplitude the traveling wave $\phi=f(z-ct)$ is unique up to translation. In item 1, $\psi$ is the real part of the first-order term of a small perturbation $\phi=1+\epsilon e^{i(\kappa z-\omega t)}$.
+## Remarks
+
+The source's claims beyond the statement above. McKenzie (1984) and Scott and Stevenson (1984) state that the one-dimensional magma equation has a one-parameter family of solitary porosity waves whose speed increases with amplitude, so $c$ increases with $A$ (not read; unverified). Scott and Stevenson (1984) and Barcilon and Richter (1986) state that for each amplitude the traveling wave $\phi=f(z-ct)$ is unique up to translation (not read; unverified). For the dispersion relation in item 1, Barcilon and Richter (1986) take small perturbations $\phi=1+\epsilon e^{i(\kappa z-\omega t)}$ to first order in $\epsilon$ (not read; unverified). The mode $\psi$ is the real part of the coefficient $e^{i(\kappa z-\omega t)}$ of $\epsilon$.
 
 ## Sources
 
