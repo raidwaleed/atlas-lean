@@ -44,9 +44,11 @@ with the same regularity of the membrane fields; it imposes neither the bulk equ
    - $U(t) = |\Omega|^{-1}\big(M_0 - \mathcal{A}(t)\big)$ for all $t \ge 0$, the [closed cytosol](closed-cytosol.md);
    - for $1 \le j \le N$, $t > 0$ and $x \in \Gamma$, $\partial_t a_j = D_j \Delta_\Gamma a_j + R_j\big(|\Omega|^{-1}(M_0 - \mathcal{A}(t)), a\big)$, a closed nonlocal reaction–diffusion system on the membrane.
 
+**Time-dependent neighborhoods.** The conclusion of item 1 still holds if, for each $t>0$, $u(t,\cdot)$ is $C^2$ only on some open set $V_t\supseteq\overline\Omega$ that may depend on $t$, with the other assumptions unchanged. At each fixed $t>0$, the divergence theorem is applied on $\Omega$ to the field $\nabla u(t,\cdot)$, which is $C^1$ on $V_t$; differentiating the integrals in time uses only the joint continuity of the time derivatives on $(0,\infty)\times\overline\Omega$ and on $(0,\infty)\times\Gamma$, and continuity at $t=0$ gives the initial value.
+
 ## Remarks
 
-Stolerman et al. take nonnegative quantities and motivate the reduced balance formally by rapid diffusion from uniform initial data (Section 2.5).
+Stolerman et al. take nonnegative parameters and variables (p. 5). For uniform initial bulk concentration they formally take infinitely fast diffusion, which makes that concentration spatially constant, and the mass balance (2.8) then gives the reduced identity (2.22) (Section 2.5, p. 8).
 
 ## Proof sketch
 
