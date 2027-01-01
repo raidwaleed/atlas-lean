@@ -22,7 +22,7 @@ $$\mathcal H = \Big\{ h_s = \begin{pmatrix} 1-s & -s \\ s & 1+s \end{pmatrix} : 
 
 where $\mathcal H$ is the kernel of $\det : \mathcal G^0 \to \mathbb R_{>0}$, so $\mathcal G^0/\mathcal H \cong \mathbb R_{>0}$.
 
-(4) Every $M \in \mathcal G^0$ factors uniquely as a binary-symmetric evolution followed by an $\mathcal H$-perturbation:
+(4) Every $M \in \mathcal G^0$ factors uniquely as an $\mathcal H$-perturbation followed by a binary-symmetric evolution:
 
 $$M = e^{Qt}h_s = \frac12\begin{pmatrix} 1+\lambda & 1-\lambda \\ 1-\lambda & 1+\lambda \end{pmatrix}\begin{pmatrix} 1-s & -s \\ s & 1+s \end{pmatrix}, \qquad \lambda = e^{-t} = \det M, \quad s = \frac{a-b}{2\det M}.$$
 

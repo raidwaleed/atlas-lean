@@ -10,7 +10,7 @@ so loss sequences in Optimistic Hedge dynamics vary like analytic functions of t
 
 ## Proof sketch
 
-Write each player's strategy as a softmax-type function of $\eta$ times sums of its past loss vectors, so that player $i$'s loss vector is a product of such functions of the other players' losses. A boundedness chain rule for finite differences, proved from the Taylor expansion of softmax-type functions (whose radius of convergence at the origin is at least $1$), bounds the order-$h$ finite differences of such a composition in terms of the lower-order finite differences of its argument. Inducting upwards on $h$, jointly over all players, gives the stated bound, with one factor $O(m \eta)$ per order.
+Write each player's strategy as a softmax-type function of $\eta$ times sums of its past loss vectors, so that each coordinate of player $i$'s loss vector is a sum over the pure action profiles of the other players, in which each term is the loss at that profile times a product of such functions of the other players' losses. A boundedness chain rule for finite differences, proved from the Taylor expansion of softmax-type functions (whose radius of convergence at the origin is at least $1$), bounds the order-$h$ finite differences of such a composition in terms of the lower-order finite differences of its argument. Inducting upwards on $h$, jointly over all players, gives the stated bound, with one factor $O(m \eta)$ per order.
 
 ## Depends on
 

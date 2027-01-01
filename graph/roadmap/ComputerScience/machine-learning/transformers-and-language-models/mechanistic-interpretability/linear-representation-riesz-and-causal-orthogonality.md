@@ -1,6 +1,6 @@
 # Riesz duality and causal orthogonality of linear concept representations
 
-Under the linear representation hypothesis with a nondegenerate causal inner product, unembedding and embedding concept directions are uniquely identified up to positive scaling via the Riesz isomorphism, and causally separable concepts are mutually orthogonal.
+Under the linear representation hypothesis with a nondegenerate causal inner product, the unembedding directions of causally separable concepts are mutually orthogonal in this inner product.
 
 Let $\mathcal{V}$ be a finite vocabulary with softmax next-token model $\Pr(Y = y \mid x) \propto \exp(\langle \lambda(x), \gamma(y) \rangle)$ in $\mathbb{R}^d$ ($d \ge 1$), and suppose $W_1, \dots, W_d$ is a maximal set of $d$ causally separable binary concepts with linearly independent unembedding representations $\bar{\gamma}_{W_1}, \dots, \bar{\gamma}_{W_d} \in \mathbb{R}^d$ and embedding representations $\bar{\lambda}_{W_1}, \dots, \bar{\lambda}_{W_d} \in \mathbb{R}^d$.
 

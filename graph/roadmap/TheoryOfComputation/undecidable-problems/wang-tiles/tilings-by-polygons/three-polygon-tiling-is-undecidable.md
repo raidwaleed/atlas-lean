@@ -13,8 +13,9 @@ computable numbers or as constant-size radical expressions, and also for three
 ## Remarks
 
 The source's claims beyond the statement above. For computable polygons a single [pentagon makes tiling co-RE-hard](one-computable-pentagon-tiling-is-co-re-hard.md)
-(Theorem 4.3). For any fixed axiom system there are three simple polygons for which neither tiling the plane nor failing to
-tile it is provable (Corollary 1.3). The previous bound was Ollinger's five polyominoes with rotations; with translations
+(Theorem 4.3). For any fixed axiom system whose axioms can be listed by an algorithm and that proves nothing
+false about such tilings, there are three simple polygons for which neither tiling the plane nor failing to tile it is
+provable (Corollary 1.3). The previous bound was Ollinger's five polyominoes with rotations; with translations
 only, the source cites [eight polyominoes](../translational-tiling-problems/tiling-the-plane-with-8-polyominoes-is.md) as the
 bound (Section 1, pp. 39:1–39:2). Two further results of the source have pages of their own:
 [tiling a given periodic region with two polygons](two-polygons-tiling-a-periodic-set.md), whose membership in co-RE the
