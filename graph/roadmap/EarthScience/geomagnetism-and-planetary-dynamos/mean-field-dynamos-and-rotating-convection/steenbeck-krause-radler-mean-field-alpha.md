@@ -1,6 +1,6 @@
 # Steenbeck–Krause–Rädler mean-field alpha-effect dynamo theorem
 
-Let $\alpha\in\mathbb{R}$ with $\alpha\ne0$ and $\eta_T>0$ be constants. The mean-field induction equation with a constant alpha-effect $\alpha$ and a constant turbulent diffusivity $\eta_T$ is, for a mean magnetic field $\overline{\mathbf{B}}:\mathbb{R}^3\times\mathbb{R}\to\mathbb{R}^3$,
+Let $\alpha\in\mathbb{R}$ and $\eta_T>0$ be constants. The mean-field induction equation with a constant alpha-effect $\alpha$ and a constant turbulent diffusivity $\eta_T$ is, for a mean magnetic field $\overline{\mathbf{B}}:\mathbb{R}^3\times\mathbb{R}\to\mathbb{R}^3$,
 
 $$
 \partial_t\overline{\mathbf{B}}=\nabla\times(\alpha\overline{\mathbf{B}})+\eta_T\nabla^2\overline{\mathbf{B}},\qquad\nabla\cdot\overline{\mathbf{B}}=0.
@@ -8,7 +8,7 @@ $$
 
 Here a solution is a field that is twice continuously differentiable in $\mathbf{x}$ at each time, is differentiable in $t$ at each point, and satisfies both equations at every $\mathbf{x}\in\mathbb{R}^3$ and $t\in\mathbb{R}$. The Laplacian acts on each component.
 
-**Theorem.** For each $\mathbf{k}\in\mathbb{R}^3\setminus\{\mathbf{0}\}$, with $k=|\mathbf{k}|$, there is a nonzero $\hat{\mathbf{B}}\in\mathbb{C}^3$ with $i\mathbf{k}\times\hat{\mathbf{B}}=\mathrm{sgn}(\alpha)\,k\hat{\mathbf{B}}$, and for every such $\hat{\mathbf{B}}$ the helical mode below is a solution of the equations above, with the growth rate $p$ below:
+**Theorem.** Suppose $\alpha\ne0$. For each $\mathbf{k}\in\mathbb{R}^3\setminus\{\mathbf{0}\}$, with $k=|\mathbf{k}|$, there is a nonzero $\hat{\mathbf{B}}\in\mathbb{C}^3$ with $i\mathbf{k}\times\hat{\mathbf{B}}=\mathrm{sgn}(\alpha)\,k\hat{\mathbf{B}}$, and for every such $\hat{\mathbf{B}}$ the helical mode below is a solution of the equations above, with the growth rate $p$ below:
 
 $$
 \overline{\mathbf{B}}(\mathbf{x},t)=\mathrm{Re}\big[\hat{\mathbf{B}}e^{i\mathbf{k}\cdot\mathbf{x}+pt}\big],\qquad{p}=|\alpha|k-\eta_Tk^2.
