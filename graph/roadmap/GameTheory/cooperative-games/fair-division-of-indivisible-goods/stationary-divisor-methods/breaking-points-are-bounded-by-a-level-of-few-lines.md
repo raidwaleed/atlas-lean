@@ -1,4 +1,4 @@
-# Breaking points are bounded by a level of at most 2n − 1 lines
+# Interior breaking points are bounded by a level of at most 2n − 1 lines for n ≥ 1 states
 
 Let $(p, H)$ be an apportionment instance with $n \ge 1$ states. At most $2n - 1$ of its seat lines meet the threshold $\lambda_H$. Let $F$ be the family of the seat lines that meet $\lambda_H$, and let $k$ be the number of seat lines that lie strictly below $\lambda_H$ on all of $[0, 1]$. Then $1 \le H - k \le |F|$ and $\lambda_H = \lambda^F_{H - k}$ on $[0, 1]$. Consequently the number of breaking points of $(p, H)$ in $(0, 1)$ is at most the number of vertices of $\lambda^F_{H - k}$ in $(0, 1)$.
 
@@ -9,6 +9,8 @@ For a family of lines in general position, the graph of $\lambda^F_h$ is the $(h
 ## Proof sketch
 
 Write $\ell_{i,t}$ for the seat lines and $\lambda = \lambda_H$. Lines are counted as indexed members $(i, t)$ of $L(p, H)$; two members with $p_i = p_j$ may coincide as functions, and a bound on indexed members bounds distinct functions too.
+
+Throughout, $\delta$, $\delta'$ and $\delta''$ lie in $[0, 1]$.
 
 1. *Basic facts.* Each $\ell_{i,t}$ is strictly increasing, with slope $1/p_i$. Within a state, $\ell_{i,t}(\delta) < \ell_{i,t+1}(\delta)$ for every $\delta$, and $\ell_{i,t}(1) = (t + 1)/p_i = \ell_{i,t+1}(0)$. As the $H$-th smallest of finitely many strictly increasing continuous functions, $\lambda$ is continuous and strictly increasing, and $\lambda(0) \ge 0$. At each $\delta$ fewer than $H$ seat values are $< \lambda(\delta)$ and at least $H$ are $\le \lambda(\delta)$. For each state $i$ the $t$ with $\ell_{i,t}(\delta) \le \lambda(\delta)$ form an initial segment $\{0, \dots, c_i(\delta) - 1\}$, so a line $\ell_{i,t}$ with $\ell_{i,t}(\delta) = \lambda(\delta)$ has $t = c_i(\delta) - 1$.
 2. *Lines below a higher line stay below.* If $\ell_{i,t}(\delta') \le \lambda(\delta')$ and $t' < t$, then $\ell_{i,t'}(\delta'') < \lambda(\delta'')$ for every $\delta'' \ge \delta'$. For $\delta'' = \delta'$ this holds because $\ell_{i,t'}(\delta') < \ell_{i,t}(\delta')$. For $\delta'' > \delta'$ it holds because $\ell_{i,t'}(\delta'') \le \ell_{i,t'}(1) \le \ell_{i,t}(0) \le \ell_{i,t}(\delta') \le \lambda(\delta') < \lambda(\delta'')$.
@@ -30,10 +32,13 @@ Write $\ell_{i,t}$ for the seat lines and $\lambda = \lambda_H$. Lines are count
 - [Apportionment instance](apportionment-instance.md)
 - [Breaking points](breaking-points.md)
 - [Seat lines and the threshold of an apportionment instance](seat-lines-and-the-threshold-of-an-apportionment-instance.md)
+- [Seat lines that meet the threshold of an apportionment instance](seat-lines-that-meet-the-threshold.md)
+- [Vertices of the h-th smallest value of finitely many affine functions](vertices-of-the-h-th-smallest-value-of-affine-functions.md)
 
 ## Proof depends on
 
-- [Breaking points are vertices of the threshold](breaking-points-are-vertices-of-the-threshold.md)
+- [Interior breaking points are vertices of the threshold](breaking-points-are-vertices-of-the-threshold.md)
+- [Vertices of the threshold of an apportionment instance](vertices-of-the-threshold.md)
 
 ## Sources
 
