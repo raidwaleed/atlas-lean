@@ -20,6 +20,14 @@ For each $i$, apply Kleene's theorem to $P_i$ and $Q_i$. From $x$, the resulting
 
 Take disjoint tagged copies of the $n$ products and add a fresh nonaccepting start vertex owned by player 0, with one edge to each product start and no other outgoing edges. After that first choice, play stays in the chosen product. The single initial move does not change an infinite Büchi outcome, so player 0 can win exactly when at least one product is winning. The tags and the component deciders give total deciders for the vertices, edges, ownership, and accepting set of the output game.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+By its hardness the winner problem lies far beyond the arithmetical hierarchy. The existence of a winning strategy is a $\Sigma^1_2$ statement and, by Borel determinacy, also a $\Pi^1_2$ statement, so the problem lies in $\Sigma^1_2 \cap \Pi^1_2$, a class without complete problems (§4).
+
+The source reduces the winner problem to multi-buffer simulation between Büchi automata over the trace alphabet $(\{a, b\}, \{c\})$ with one unbounded buffer and one buffer of capacity $0$, which is therefore $B\Sigma^1_1$-hard (Corollary 11), whereas buffered simulation with a single unbounded buffer is decidable, as the source recalls from earlier work.
+
 ## Sources
 
 - M. Hutagalung, N. Hundeshagen, D. Kuske, M. Lange and É. Lozes, [Multi-Buffer Simulations for Trace Language Inclusion](https://arxiv.org/html/1609.04098v1), GandALF 2016, *Electronic Proceedings in Theoretical Computer Science* 226, [DOI 10.4204/EPTCS.226.15](https://doi.org/10.4204/EPTCS.226.15), §4, Theorem 6 and its proof (arXiv v1 numbering).
