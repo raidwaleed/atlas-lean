@@ -1,33 +1,44 @@
-# Basic offspring number with phase-type biting dwell times
+# Stability of extinction with phase-type biting dwell times
 
-A **phase-type distribution** $\mathrm{PH}(\vec\alpha, A)$ is the absorption time of a continuous-time Markov chain with $n$ transient states, initial distribution $\vec\alpha$ over them and transient rate matrix $A$ ($a_{ij} \ge 0$ for $i \ne j$, $a_{jj} < 0$), with exit-rate vector $-A\vec 1$. Its mean is $\vec\alpha^{T}(-A)^{-1}\vec 1$, and phase-type laws are dense among distributions on $(0,\infty)$.
+Let $\vec\alpha \in \mathbb{R}^n$ be a probability vector (entries at least $0$ with the sum $1$), let $A$ be a real $n \times n$ matrix with entries $a_{ij} \ge 0$ for $i \ne j$, $a_{jj} < 0$ and row sums at most $0$, and let $\mu > 0$ and $\rho_J, \mu_J, \gamma_V, \gamma_R \ge 0$. Consider the [phase-type gonotrophic cycle model](phase-type-gonotrophic-cycle-model.md) with a recruitment $\varphi(V, J)$ that is continuously differentiable near $(0, 0)$ and has $\varphi(0, 0) = 0$. Let $\phi_V = \partial_V\varphi(0,0)$ and $\phi_J = \partial_J\varphi(0,0)$, and suppose that
 
-**Model.** Juveniles $J$, biting-stage adults $\vec B = (B_1, \dots, B_n)^T$, ovipositing adults $V$ and resting adults $R$ obey
+$$\phi_V \ge 0 \qquad\text{and}\qquad \phi_J < \rho_J + \mu_J .$$
 
-$$\begin{aligned}
-\dot J &= \varphi(V, J) - (\rho_J + \mu_J) J, &
-\dot{\vec B} &= (\rho_J J + \gamma_R R)\,\vec\alpha + A^{T}\vec B - \mu \vec B,\\
-\dot V &= -(A\vec 1)^{T}\vec B - (\gamma_V + \mu) V, &
-\dot R &= \gamma_V V - (\gamma_R + \mu) R,
-\end{aligned}$$
+The state $J = V = R = 0$, $\vec B = 0$ is the *extinction equilibrium*. Let $\mathcal N_0$ be the [basic offspring number](basic-offspring-number-of-the-gonotrophic-cycle-model.md).
 
-so the biting dwell time is $\mathrm{PH}(\vec\alpha, A)$ (linear chain trick). Here $\rho_J$ is maturation, $\mu_J, \mu$ are death rates, $\gamma_V, \gamma_R$ are the rates of leaving oviposition and rest, and the recruitment $\varphi(V,J)$ satisfies regularity assumptions with $\phi_V = \partial_V\varphi(0,0)$ and $\phi_J = \partial_J\varphi(0,0)$.
+**Theorem.**
 
-Define
+1. All eigenvalues of the Jacobian matrix at the extinction equilibrium have negative real parts if and only if $\mathcal N_0 < 1$.
+2. If $\mathcal N_0 < 1$, the extinction equilibrium is locally asymptotically stable.
+3. If $\mathcal N_0 > 1$, the extinction equilibrium is unstable.
 
-$$\tau = \vec\alpha^{T}(\mu I - A)^{-1}(-A\vec 1), \qquad n_G = \left(1 - \tau\,\frac{\gamma_V}{\mu + \gamma_V}\,\frac{\gamma_R}{\mu + \gamma_R}\right)^{-1}.$$
+See [Positive equilibrium of the phase-type gonotrophic cycle model under logistic recruitment](positive-equilibrium-under-logistic-recruitment.md) and [Positive equilibria of the phase-type gonotrophic cycle model under linear recruitment](positive-equilibria-under-linear-recruitment.md) for the other equilibria.
 
-Here $\tau$ is the probability of leaving the biting state alive, and $n_G$ is the expected number of gonotrophic cycles.
+## Remarks
 
-**Theorem.** With the **basic offspring number**
+Under the other hypotheses above, if $\phi_V < 0$ and $\mathcal N_0 > -1$, the extinction equilibrium is locally asymptotically stable.
 
-$$\mathcal N_0 = \tau \times \frac{\phi_V}{\mu + \gamma_V} \times \frac{\rho_J}{\rho_J + \mu_J - \phi_J} \times n_G,$$
+## Depends on
 
-the extinction equilibrium is locally asymptotically stable if and only if $\mathcal N_0 < 1$. For logistic recruitment $\varphi = \phi(1 - J/K_J)V$ there is a unique positive equilibrium exactly when $\mathcal N_0 > 1$. For linear recruitment $\varphi = \phi V$ a positive equilibrium exists only in the degenerate case $\mathcal N_0 = 1$.
+- [Phase-type gonotrophic cycle model](phase-type-gonotrophic-cycle-model.md)
+- [Basic offspring number of the phase-type gonotrophic cycle model](basic-offspring-number-of-the-gonotrophic-cycle-model.md)
+
+## Proof depends on
+
+- [$R_0$ as a threshold for the linearized infected subsystem](../../../../../epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md): part 1.
+- [Unstable mode of the infected subsystem exactly when $R_0 > 1$](../../../../../epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md): part 3.
+- [Lyapunov's indirect method with existence of solutions](../../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-solution-and-decay-of-cont-diff-a.md): part 2.
+- [Lyapunov's indirect method, instability](../../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md): part 3.
+
+## Proof sketch
+
+(outline; not compared with the source's proof)
+
+The threshold comes from the next-generation matrix of the linearization at the origin.
 
 ## Expansion
 
-The four factors follow one adult through a gonotrophic cycle: survive and complete blood-feeding ($\tau$, computed from the phase-type law of the minimum of the biting time and an $\mathrm{Exp}(\mu)$ death time, which is again phase-type with matrix $A - \mu I$); lay on average $\phi_V/(\mu + \gamma_V)$ eggs during oviposition; each egg survives to adulthood with probability $\rho_J/(\rho_J + \mu_J - \phi_J)$; and the cycle repeats a geometric number of times with mean $n_G$. The threshold comes from the next-generation matrix of the linearization at the origin. Choosing $(\vec\alpha, A)$ empirically from gonotrophic-cycle data, phenomenologically as an Erlang law, or mechanistically from host-seeking, probing and interruption stages changes $\tau$ and $n_G$ but not this formula. The same structure carries into the host–vector $R_0$, where multiple biting raises the contact rate but can lengthen the cycle and lower survival, so its effect on $R_0$ is not monotone.
+- The theorem is derived here; it corrects the claim that the extinction equilibrium is locally asymptotically stable if and only if $\mathcal N_0 < 1$. A good expansion compares it with Theorem 1 of the source and states it in Lean.
 
 ## Sources
 
