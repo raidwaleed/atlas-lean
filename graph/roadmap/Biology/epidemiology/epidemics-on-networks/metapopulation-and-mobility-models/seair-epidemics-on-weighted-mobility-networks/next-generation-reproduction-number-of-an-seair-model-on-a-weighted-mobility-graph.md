@@ -35,6 +35,8 @@ The source's statement on the global stability of the disease-free equilibrium f
 
 For $\beta, \xi, k \ge 0$ and $0 \le \theta, \varepsilon \le 1$, at the balanced disease-free equilibrium above, $K_{\mathrm{loc}}$ counts infections within cities and $K_{\mathrm{tr}}$ infections acquired while travelling. This is not part of the formal statement.
 
+Lowering $\varepsilon$ shrinks the travel term: for $\beta, \xi, k \ge 0$ and $0 \le \theta \le 1$ no entry of $K_{\mathrm{tr}}$ increases, and neither does $\rho(K_{\mathrm{tr}})$, since $\varepsilon V_{33}^{-1} = \big((\gamma_I/\varepsilon) I_n + D_\omega - M\big)^{-1}$ for $\varepsilon > 0$. Local measures lower $\beta$. Staged response levels make $\beta$, $\omega$ and the removal rates $\gamma_A, \gamma_I$ piecewise constant in time, giving stage-wise reproduction numbers. This is not part of the formal statement.
+
 ## Proof sketch
 
 Each $V_{ii}$ is a Z-matrix with positive column sums ($\sigma$, $\gamma_A$, $\gamma_I$, since the columns of $D_\omega - M$ sum to $0$), so it is a nonsingular M-matrix and $V_{ii}^{-1} \ge 0$ entrywise. All block rows of $FV^{-1}$ except the first are zero, so its nonzero eigenvalues are those of its first diagonal block

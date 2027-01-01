@@ -8,6 +8,10 @@ $$\lim_{t \to \infty} E(x,t) = \lim_{t \to \infty} A(x,t) = \lim_{t \to \infty} 
 
 See [Total population and disease-free equilibrium of the SEAIR mobility model](total-population-and-disease-free-equilibrium-of-the-seair-mobility-model.md) for a condition on the total population that is necessary for convergence to the state $(N^*, 0, 0, 0, 0)$.
 
+## Remarks
+
+Let $N^* \ge 0$ be a function on the cities for which travel is balanced, $\omega(y,x)N^*(x) = \omega(x,y)N^*(y)$ for all $x, y$. If $R_0 < 1$, then the disease-free equilibrium $(N^*, 0, 0, 0, 0)$ is stable for solutions with nonnegative classes: there is a constant $K$, which depends only on the weights and the parameters, such that, for every solution as above and every $t \ge 0$, the distance from this equilibrium at time $t$ is at most $K$ times the distance at time $0$. Such a solution need not converge to it. This is derived here. The source claims global asymptotic stability, which does not hold in general (not read; unverified); see [Next-generation reproduction number of an SEAIR model on a weighted mobility graph](next-generation-reproduction-number-of-an-seair-model-on-a-weighted-mobility-graph.md).
+
 ## Depends on
 
 - [SEAIR model on a weighted mobility graph](seair-model-on-a-weighted-mobility-graph.md)
