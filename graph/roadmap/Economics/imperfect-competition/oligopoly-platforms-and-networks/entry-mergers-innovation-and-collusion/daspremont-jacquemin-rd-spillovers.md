@@ -18,6 +18,8 @@ $$
 
 and $x^C>x^N$ if and only if $\beta>1/2$, with equality at $\beta=1/2$.
 
+The same levels and the same comparison hold without the upper bound $\bar x$ in the following variant: outputs are restricted to $q_i\ge0$, the price is $a-bQ$ even where this is negative, and the unit cost is $A-x_i-\beta x_j$ even where this is negative. A firm can then produce nothing in stage 2, but only after a deviation in research. The variant is not a case of the linked general game, whose prices and costs are nonnegative. A price floor at zero would not do: a firm with a negative unit cost could then make its profit arbitrarily large.
+
 ## Depends on
 
 - [Cournot game with general demand](../oligopoly-and-product-differentiation/cournot-game-general-demand.md)
@@ -28,7 +30,9 @@ None.
 
 ## Proof
 
-Stage-2 outputs are $q_i=[(a-A)+(2-\beta)x_i+(2\beta-1)x_j]/(3b)$ and profits $bq_i^2$. The independent first-order condition $\tfrac23(2-\beta)q_i=\gamma x_i$ and the joint one $\tfrac23[(2-\beta)q_i+(2\beta-1)q_j]=\gamma x_i$, at symmetric points, give the formulas; the bound on $4.5b\gamma$ makes both stage-1 problems strictly concave and both denominators positive. Cross-multiplying, $x^C-x^N$ has the sign of $4.5b\gamma(2\beta-1)$.
+Stage-2 outputs are $q_i=[(a-A)+(2-\beta)x_i+(2\beta-1)x_j]/(3b)$ and profits $bq_i^2$. The independent first-order condition $\tfrac23(2-\beta)q_i=\gamma x_i$ and the joint one $\tfrac23[(2-\beta)q_i+(2\beta-1)q_j]=\gamma x_i$, at symmetric points, give the formulas; on $[0,\bar x]$ the bound on $4.5b\gamma$ makes both stage-1 problems strictly concave, and it makes both denominators positive. Cross-multiplying, $x^C-x^N$ has the sign of $4.5b\gamma(2\beta-1)$.
+
+Without the upper bound $\bar x$ the payoffs need not be concave. But $bq_i^2$, with $q_i$ given by the interior formula, is never less than firm $i$'s stage-2 profit, and it equals this profit at symmetric research levels. So the payoffs are at most the strictly concave functions above, with equality at the symmetric levels, and the same levels are optimal.
 
 ## Sources
 
