@@ -1,6 +1,6 @@
 # Probabilistic combinatorics
 
-Probabilistic methods and random discrete structures outside random graphs: the first and second moment methods, Janson's inequalities, the Lovász local lemma, Littlewood–Offord and Tomaszewski anti-concentration for signed sums, concentration of subset sums, the isolation lemma, thresholds and expectation thresholds, random k-SAT thresholds, perfect matchings in random hypergraphs, the Chvátal–Sankoff constant for longest common subsequences, and moment-based counting bounds.
+Probabilistic and polynomial methods and random discrete structures outside random graphs: the first and second moment methods, Janson's inequalities, the Lovász local lemma, Littlewood–Offord and Tomaszewski anti-concentration for signed sums, concentration of subset sums, the isolation lemma, thresholds and expectation thresholds, random k-SAT thresholds, perfect matchings in random hypergraphs, the Chvátal–Sankoff constant for longest common subsequences, and moment-based counting bounds.
 
 Mathematics Subject Classification (MSC2020): 05D40.
 
@@ -19,6 +19,9 @@ Mathematics Subject Classification (MSC2020): 05D40.
 - [Isolation lemma](isolation-lemma.md)
 - [Symmetric Lovász Local Lemma](lovasz-local-lemma-symmetric-finite.md)
 - [Lovász local lemma, general form](lovasz-local-lemma-general-finite.md)
+- [Slice rank of a diagonal tensor over a field](slice-rank-of-diagonal-tensors.md)
+- [Croot–Lev–Pach lemma for polynomials over a finite field](croot-lev-pach-lemma.md)
+- [Ellenberg–Gijswijt bound for progression-free sets over the field of three elements](ellenberg-gijswijt-bound.md)
 - [Proper random k-SAT](random-k-sat/README.md)
 - [Combinatorial probability and random structures](random-combinatorial-structures/README.md)
 - [The Park-Pham Expectation-Threshold Theorem and Applications](expectation-threshold-theorem-and-applications/README.md)
