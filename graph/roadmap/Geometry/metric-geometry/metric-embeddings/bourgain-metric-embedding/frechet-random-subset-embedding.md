@@ -10,6 +10,10 @@ $$\Phi_{\mathcal{S}}(x) = \frac{1}{\sqrt{m}} \bigl( d(x, S_1), d(x, S_2), \dots,
 
 ## Remarks
 
+The source's claims beyond the statement above.
+
+Because $|d(x, S_j) - d(y, S_j)| \le d(x, y)$ for every $S_j \subseteq X$ (by the triangle inequality when $S_j$ is nonempty and trivially when $S_j = \emptyset$), $\Phi_{\mathcal{S}}$ is automatically $1$-Lipschitz into $\ell_2^m$: $\|\Phi_{\mathcal{S}}(x) - \Phi_{\mathcal{S}}(y)\|_2 \le d(x, y)$ for all $x, y \in X$. In Bourgain's probabilistic construction, set $L = \lfloor \log_2 n \rfloor$, pick a repetition count $R \ge 1$ (e.g., $R = \lceil C \log n \rceil$), set $m = L R$, and sample subsets $S_{k, r} \subseteq X$ ($1 \le k \le L$, $1 \le r \le R$) independently by including each $z \in X$ in $S_{k, r}$ independently with probability $2^{-k}$.
+
 For the related $L^1$ bi-Lipschitz distortion parameter of a metric space, see [L1 distortion of a metric space](../doubling-and-bi-lipschitz-embeddings/c1.md).
 
 ## Sources
