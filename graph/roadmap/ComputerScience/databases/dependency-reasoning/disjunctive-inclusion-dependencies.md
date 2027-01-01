@@ -1,23 +1,20 @@
 # Disjunctive inclusion dependencies
 
-A disjunctive inclusion dependency is a first-order constraint whose body is a single atom and whose head is a disjunction of existentially quantified atoms, none of them repeating a variable; an inclusion dependency is the case of a single head atom.
+Let $\sigma$ be a [relational schema](../dependencies-and-the-chase/relational-schema.md): a nonempty finite set of relation names, each with a finite set of attributes. An atom over $\sigma$ is a relation name with one variable at each of its attributes; constants do not occur.
 
-**Definition.** Over a relational signature $\sigma$, a *disjunctive inclusion dependency* (DID) is a sentence
+**Definition.** A *disjunctive inclusion dependency* (DID) over $\sigma$ is a sentence
 
 $$
 \forall \vec{x}\, \Bigl( A(\vec{x}) \rightarrow \bigvee_{j=1}^{m} \exists \vec{y}_j\, B_j(\vec{x}_j, \vec{y}_j) \Bigr),
 $$
 
-where $m \ge 1$, $A$ and each $B_j$ are atoms over $\sigma$, no variable occurs twice in $A$ or in any $B_j$, and the variables $\vec{x}_j$ are among $\vec{x}$. A set of facts satisfies the DID if whenever $A(\vec{a})$ holds, some disjunct $B_j$ has a matching fact. A DID with $m=1$ is an [inclusion dependency](../dependencies-and-the-chase/ind.md), written as a tuple-generating dependency with a single body atom and a single head atom.
+where $m \ge 1$ is an integer, $A$ and each $B_j$ are atoms over $\sigma$, and no variable occurs twice in $A$ or in any $B_j$. Here $\vec{x}$ are the variables of $A$, $\vec{x}_j$ are the variables of $B_j$ that occur in $A$, and $\vec{y}_j$ are the other variables of $B_j$.
 
-## Depends on
+## Remarks
 
-- [Syntax of an inclusion dependency](../dependencies-and-the-chase/ind.md)
-- [Tuple- and equality-generating dependencies and the chase](../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md)
+A disjunctive inclusion dependency is a first-order constraint whose body is a single atom and whose head is a disjunction of existentially quantified atoms, none of them repeating a variable; an inclusion dependency is the case of a single head atom.
 
-## Proof depends on
-
-None.
+A set of facts satisfies the DID if for every fact $A(\vec{a})$ in it some disjunct $B_j$ has a fact in it whose values at the variables $\vec{x}_j$ are those of $\vec{a}$. A DID with $m=1$ is an [inclusion dependency](../dependencies-and-the-chase/ind.md), written as a tuple-generating dependency with a single body atom and a single head atom: the two are satisfied by the same sets of facts. This is not part of the formal statement.
 
 ## Sources
 

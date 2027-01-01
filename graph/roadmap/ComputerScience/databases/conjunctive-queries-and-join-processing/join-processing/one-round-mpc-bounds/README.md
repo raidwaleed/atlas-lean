@@ -6,6 +6,7 @@ The one-round lower bounds for conjunctive queries on matching databases in the 
 - [Friedgut's inequality for fractional edge covers](friedgut-hypergraph-inequality.md)
 - [Answer size of a connected query on a matching database](connected-query-answer-size-matching-database.md)
 - [Expected answer count of a connected query on a random matching database](expected-answers-matching-database.md)
+- [Entropy of a uniform matching relation](entropy-of-a-uniform-matching-relation.md)
 - [Knowledge bound for one matching relation from a bounded-length message](matching-relation-knowledge-bound.md)
 - [Knowledge bound for a query on a random matching database](query-knowledge-bound-matching-database.md)
 - [Expected answer bound for deterministic one-round MPC algorithms](one-round-mpc-expected-answers-lower-bound.md)

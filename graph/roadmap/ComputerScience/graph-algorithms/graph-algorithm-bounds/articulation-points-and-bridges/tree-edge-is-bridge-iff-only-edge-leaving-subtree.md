@@ -1,8 +1,9 @@
-# A tree edge is a bridge iff it is the only edge leaving its subtree
+# Bridge criterion for edges of a rooted spanning tree
 
-Let $G$ be a connected undirected graph with a nonempty finite vertex set, whose edges join
-distinct vertices, with no two edges joining the same pair of vertices, and let $T$ be a spanning
-tree of $G$, rooted at a vertex $r$. For a vertex $v$, let $T_v$ be the subtree of $T$ rooted at
+Let $G$ be an undirected graph, finite or infinite, whose edges join
+distinct vertices, with no two edges joining the same pair of vertices, and let $T$ be a
+[spanning tree](../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
+of $G$, rooted at a vertex $r$; so $G$ is connected. For a vertex $v$, let $T_v$ be the subtree of $T$ rooted at
 $v$: $v$ and its descendants, the vertices whose path to $r$ in $T$ passes through $v$; thus
 $T_r = T$. Let $uv$ be an edge of $T$ in which $u$ is the parent of $v$. Then $uv$ is a
 [bridge](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/bridges-and-bridgeless-graphs/is-bridge-iff-not-reachable.md) of $G$, an edge whose deletion leaves a graph
@@ -12,18 +13,12 @@ $T_v$.
 If $G$ has a single vertex,
 $T$ has no edge and the statement says nothing.
 
-## Depends on
+## Proof sketch
 
-- [An edge is a cut edge iff deleting it separates its ends](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/bridges-and-bridgeless-graphs/is-bridge-iff-not-reachable.md),
-  for bridges, here those of a connected graph
-- [Spanning tree](../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md),
-  for spanning trees
-
-## Proof depends on
-
-- [Is Bridge iff exists edge Cut eq](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/bridges-and-bridgeless-graphs/is-bridge-iff-exists-edge-cut-eq.md),
-  for the converse: an edge that is the only edge between the vertex set of $T_v$ and its
-  complement is a bridge
+Suppose that another edge $xy$ of $G$ has $x$ in $T_v$ and $y$ outside $T_v$. After the deletion of $uv$, the tree $T$ still
+joins $x$ to $v$, and $y$ to $u$ through the root. With $xy$ this joins $v$ to $u$ in $G$ without $uv$, so $uv$ is not a bridge.
+Conversely, an edge that is the only edge between the vertex set of $T_v$ and its complement is a bridge, by the
+[characterization of bridges by edge cuts](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/bridges-and-bridgeless-graphs/is-bridge-iff-exists-edge-cut-eq.md).
 
 ## Sources
 
