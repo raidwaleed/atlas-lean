@@ -19,27 +19,15 @@ $$
 B_i = X_{i,n_i} + (k_d + 1) \sqrt{\frac{\log(1/\beta_{n_i})}{2 n_i}} + \frac{k'_d}{n_i}.
 $$
 
+Here $X_{i,n_i}$ is the mean of the rewards of the $n_i$ rounds whose trajectory passes through $i$, and an unvisited node
+has the bound $+\infty$. Whatever the rounds already played, the next trajectory almost surely moves at each step to a
+child of largest bound, with ties broken in any way.
+
 At a leaf, $k_D = k'_D = 0$. The bound of a node uses its own count only, not that of its parent.
-
-## Depends on
-
-- [Bandit tree search on a binary tree](bandit-tree-search.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
-
-## Proof depends on
-
-None.
 
 ## Remarks
 
-The source's claims beyond the statement above. Coquelin and Munos contrast these bounds with those of UCT, in which
-the bound of a node $i$ is $X_{i,n_i} + \sqrt{2 \log(p)/n_i}$ with $p$ the number of visits of its parent: the rewards
-seen at a node are not independent draws from one law, as the leaves reached below it change with the choices made
-there, so UCT's bounds need not exceed the values of the nodes (equation (1), p. 2, and Section 2, p. 4). The
-coefficients $k_d$ and $k'_d$ grow with the remaining depth $D - d$, which makes the bounds of modified UCT exceed the
-values of all nodes with high probability; the price is that the search does not adapt to smoothness in the tree, such
-as branches whose leaves all have the same value (Section 3, p. 5). The source states this last point without proof.
+The source's claims beyond the statement above. Coquelin and Munos contrast these bounds with those of UCT, in which the bound of a node $i$ other than the root, visited $n_i \ge 1$ times, is $X_{i,n_i} + \sqrt{2 \log(p)/n_i}$ with $p$ the number of visits of its parent: the rewards seen at a node that is not a leaf need not be independent draws from one law, as the leaves reached below it change with the choices made there, so UCT's bounds need not exceed the values of the nodes (equation (1), p. 2, and Section 2, p. 4). The coefficients $k_d$ and $k'_d$ grow with the remaining depth $D - d$, which makes the bounds of modified UCT exceed the values of all nodes with high probability (the rewards lie in $[0,1]$, as on the linked page); the price is that the search does not adapt to smoothness in the tree, such as branches whose leaves all have the same value (Section 3, p. 5). The source states this last point without proof.
 
 ## Sources
 

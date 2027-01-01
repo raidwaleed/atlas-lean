@@ -13,18 +13,10 @@ $$
 B_i = X_{i,n_i} + \sqrt{\frac{\log(1/\beta_{n_i})}{2 n_i}},
 $$
 
-and whose bound of a node $i$ that is not a leaf is the larger of the bounds of its two children. A trajectory thus
-ends at a leaf of largest bound: Flat UCB runs a UCB algorithm on the leaves.
-
-## Depends on
-
-- [Bandit tree search on a binary tree](bandit-tree-search.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
-
-## Proof depends on
-
-None.
+and whose bound of a node $i$ that is not a leaf is the larger of the bounds of its two children. Here
+$X_{i,n_i}$ is the mean of the rewards of these $n_i$ visits, and an unvisited leaf has the bound $+\infty$. Whatever the
+rounds already played, the next trajectory almost surely moves at each step to a child of largest bound, with ties
+broken in any way. Such a trajectory ends at a leaf of largest bound: Flat UCB runs a UCB algorithm on the leaves.
 
 ## Sources
 

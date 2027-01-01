@@ -1,20 +1,14 @@
 # Farber's topological complexity of a configuration space
 
-Farber's unreduced topological complexity $\mathrm{TC}(X)$ of a path-connected configuration space $X$ is the smallest number $k \ge 1$ of open sets covering $X \times X$ on each of which the endpoint fibration $\pi : PX \to X \times X$ admits a continuous motion-planning section.
+Let $X$ be a topological space and let $\pi : PX \to X \times X$, $\pi(\gamma) = (\gamma(0), \gamma(1))$, be the endpoint evaluation map on the path space $PX = C([0, 1], X)$ with the compact-open topology.
 
-Let $X$ be a path-connected topological space and let $\pi : PX \to X \times X$, $\pi(\gamma) = (\gamma(0), \gamma(1))$, be the endpoint evaluation fibration on the compact-open path space $PX = C([0, 1], X)$.
+The **topological complexity** $\mathrm{TC}(X) \in \mathbb{N}_{\ge 1} \cup \{\infty\}$ (in Farber's unreduced convention) is the minimal positive integer $k$ for which there exist an open cover $U_1, \dots, U_k$ of $X \times X$ and continuous local sections $s_i : U_i \to PX$ satisfying $\pi(s_i(a, b)) = (a, b)$ for all $(a, b) \in U_i$ and each $i = 1, \dots, k$ (with $\mathrm{TC}(X) = \infty$ if no finite such cover exists).
 
-1. **Unreduced topological complexity.** The **topological complexity** $\mathrm{TC}(X) \in \mathbb{N}_{\ge 1} \cup \{\infty\}$ (in Farber's unreduced convention) is the minimal positive integer $k$ for which there exists an open cover $U_1, \dots, U_k$ of $X \times X$ and continuous local sections $s_i : U_i \to PX$ satisfying $\pi \circ s_i = \mathrm{id}_{U_i}$ for each $i = 1, \dots, k$ (with $\mathrm{TC}(X) = \infty$ if no finite such cover exists).
+## Remarks
 
-2. **Reduced convention.** Some authors use the **reduced topological complexity** $\widetilde{\mathrm{TC}}(X) = \mathrm{TC}(X) - 1 \ge 0$; under the unreduced convention used here, a nonempty path-connected space satisfies $\mathrm{TC}(X) = 1$ precisely when it admits a single global continuous motion planner (equivalently, when $X$ is contractible).
+The map $\pi$ is a fibration, the endpoint evaluation fibration of $X$: it has the homotopy lifting property for every topological space, since the pair $\{0,1\}\subset[0,1]$ has the homotopy extension property.
 
-## Depends on
-
-- [Continuous motion planners and contractibility](continuous-motion-planners-and-contractibility.md)
-
-## Proof depends on
-
-- [Continuous motion planners and contractibility](continuous-motion-planners-and-contractibility.md)
+Some authors use the **reduced topological complexity** $\mathrm{TC}(X) - 1$. Under the unreduced convention used here, a nonempty path-connected space $X$ satisfies $\mathrm{TC}(X) = 1$ if and only if it admits a single global continuous motion planner, equivalently, if and only if $X$ is contractible. See [Continuous motion planners and contractibility](continuous-motion-planners-and-contractibility.md) for these planners. This is not part of the formal statement.
 
 ## Sources
 
