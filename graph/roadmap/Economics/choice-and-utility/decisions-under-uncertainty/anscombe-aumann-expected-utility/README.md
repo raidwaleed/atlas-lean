@@ -4,3 +4,4 @@ Acts that map states to objective lotteries, the axioms used for them throughout
 
 - [Anscombe–Aumann acts and the ambiguity model](anscombe-aumann-acts-and-ambiguity-model.md)
 - [Anscombe–Aumann subjective expected utility theorem](anscombe-aumann-subjective-expected-utility.md)
+- [Anscombe–Aumann subjective expected utility theorem with strict independence](anscombe-aumann-theorem-with-strict-independence.md)

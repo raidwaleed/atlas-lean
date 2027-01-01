@@ -1,8 +1,6 @@
 # Gilboa–Schmeidler maxmin expected utility theorem
 
-Weakening independence to mixtures with constant acts and adding uncertainty aversion yields preferences that evaluate an act by its worst expected utility over a closed convex set of priors.
-
-**Setting.** Let $S$, $\Sigma$, $X$, $\Delta(X)$, $\mathcal{F}$, $\Delta(\Sigma)$ with its weak\* topology, affine utilities $U\colon \Delta(X) \to \mathbb{R}$, and the axioms weak order, monotonicity, Archimedean continuity, nondegeneracy and uncertainty aversion be as in the Anscombe–Aumann model. A relation $\succsim$ on $\mathcal{F}$ satisfies *certainty independence* if for all $f, g \in \mathcal{F}$, every constant act $h$, and every $\alpha \in (0,1)$:
+**Setting.** Let $S$, $\Sigma$, $X$, $\Delta(X)$, $\mathcal{F}$, $\Delta(\Sigma)$ with its weak\* topology, affine utilities $U\colon \Delta(X) \to \mathbb{R}$, and the axioms weak order, monotonicity, Archimedean continuity, nondegeneracy and uncertainty aversion be as in the [Anscombe–Aumann model](../anscombe-aumann-expected-utility/anscombe-aumann-acts-and-ambiguity-model.md). A relation $\succsim$ on $\mathcal{F}$ satisfies *certainty independence* if for all $f, g \in \mathcal{F}$, every constant act $h$, and every $\alpha \in (0,1)$:
 
 $$f \succ g \iff \alpha f + (1-\alpha) h \succ \alpha g + (1-\alpha) h.$$
 
@@ -12,22 +10,18 @@ $$f \succsim g \iff \min_{P \in C} \int U \circ f\,dP \ge \min_{P \in C} \int U 
 
 In that case $C$ is unique and $U$ is unique up to a positive affine transformation. The minima exist because $C$ is weak\*-compact and $P \mapsto \int U \circ f\,dP$ is weak\*-continuous.
 
-## Depends on
+## Remarks
 
-- [Anscombe–Aumann acts and the ambiguity model](../anscombe-aumann-expected-utility/anscombe-aumann-acts-and-ambiguity-model.md)
-- [Rational preference relation](../../preference-relations-and-choice/preference.md)
+Compared with the [Anscombe–Aumann theorem](../anscombe-aumann-expected-utility/anscombe-aumann-subjective-expected-utility.md), independence is weakened to mixtures with constant acts and uncertainty aversion is added; the preferences then evaluate an act by its worst expected utility over a closed convex set of priors. This is not part of the formal statement.
 
-## Proof depends on
-
-- [Herstein–Milnor mixture-space theorem](../../von-neumann-morgenstern-expected-utility-theorem/herstein-milnor-mixture-space-theorem.md)
-- [Hahn–Banach extension of a linear functional dominated by a sublinear functional](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-real-sublinear.md)
-
-## Expansion
+## Proof sketch
 
 - Bridging to Herstein–Milnor: on any convex set where weak order, Archimedean continuity and independence hold, derive mixture continuity and preservation of indifference under $\tfrac12$-mixing before applying the mixture-space theorem.
 - Restrict $\succsim$ to constant acts and apply the mixture-space theorem to obtain $U$; normalize so that $U(\Delta(X))$ contains $[-1, 1]$.
 - Define $I(U \circ f)$ as the utility of a constant act indifferent to $f$, and show that $I$ extends to a monotone, positively homogeneous, constant-additive, superadditive functional on $B_0(\Sigma)$.
-- For each $\varphi \in B_0(\Sigma)$ separate with the Hahn–Banach theorem to get a finitely additive $P$ with $\int \varphi\,dP = I(\varphi)$ and $\int \psi\,dP \ge I(\psi)$ for all $\psi$; take $C$ to be the weak\*-closed convex set of all such $P$ and prove uniqueness by separation.
+- For each $\varphi \in B_0(\Sigma)$ separate with the Hahn–Banach theorem to get a finitely additive $P$ with $\int \varphi\,dP = I(\varphi)$ and $\int \psi\,dP \ge I(\psi)$ for all $\psi$; take $C$ to be the set of all $P \in \Delta(\Sigma)$ with $\int \psi\,dP \ge I(\psi)$ for every $\psi \in B_0(\Sigma)$, which is convex and weak\*-closed, and prove uniqueness by separation.
+
+The proof uses [Herstein–Milnor mixture-space theorem](../../von-neumann-morgenstern-expected-utility-theorem/herstein-milnor-mixture-space-theorem.md) and [Hahn–Banach extension of a linear functional dominated by a sublinear functional](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-real-sublinear.md).
 
 ## Sources
 

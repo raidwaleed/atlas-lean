@@ -1,8 +1,6 @@
 # Savage's subjective expected utility theorem
 
-Seven axioms on preferences over Savage acts are equivalent to ranking acts by expected utility with respect to a convex-ranged subjective probability, which is unique, and a bounded nonconstant utility.
-
-**Setting.** Let $S$, $X$, $\mathcal{F} = X^S$, the acts $f_A g$, the conditional relations $\succsim_A$, null events, convex-ranged finitely additive probabilities and the integral $\int \cdot\,d\mu$ be as in the Savage model. For $s \in S$ and an act $g$, $g(s)$ also denotes the constant act with value $g(s)$. The postulates on a relation $\succsim$ on $\mathcal{F}$ are:
+**Setting.** Let $S$, $X$, $\mathcal{F} = X^S$, the acts $f_A g$, the conditional relations $\succsim_A$, null events, convex-ranged finitely additive probabilities and the integral $\int \cdot\,d\mu$ be as in the [Savage model](savage-acts-and-subjective-expected-utility.md). For $s \in S$ and an act $g$, $g(s)$ also denotes the constant act with value $g(s)$. The postulates on a relation $\succsim$ on $\mathcal{F}$ are:
 
 - **P1** $\succsim$ is complete and transitive.
 - **P2** For all acts $f, g, h, h'$ and every event $A$: $f_A h \succsim g_A h \iff f_A h' \succsim g_A h'$.
@@ -18,20 +16,13 @@ $$f \succsim g \iff \int u \circ f\,d\mu \ge \int u \circ g\,d\mu \quad \text{fo
 
 In that case $\mu$ is unique, $u$ is unique up to a positive affine transformation $a u + b$ with $a > 0$, and an event $A$ is null if and only if $\mu(A) = 0$.
 
-## Depends on
-
-- [Savage acts and the subjective expected utility model](savage-acts-and-subjective-expected-utility.md)
-- [Rational preference relation](../../preference-relations-and-choice/preference.md)
-
-## Proof depends on
-
-- [Herstein–Milnor mixture-space theorem](../../von-neumann-morgenstern-expected-utility-theorem/herstein-milnor-mixture-space-theorem.md)
-
-## Expansion
+## Proof sketch
 
 - Subjective probability: P1–P5 make comparative likelihood, under which $A$ is at least as likely as $B$ when $x_A y \succsim x_B y$ for consequences $x \succ y$ (by P4 the choice of $x \succ y$ does not matter), a qualitative probability, and P6 makes it fine and tight, which yields a unique convex-ranged finitely additive $\mu$ representing it.
 - Simple acts: use $\mu$ to identify each finite-range act with a simple lottery on $X$, check that the induced order on simple lotteries satisfies the hypotheses of the mixture-space theorem, and obtain $u$.
 - All acts: use P7 to extend the representation from finite-range acts to arbitrary acts, and show that P1–P7 force $u$ to be bounded.
+
+The proof uses [Herstein–Milnor mixture-space theorem](../../von-neumann-morgenstern-expected-utility-theorem/herstein-milnor-mixture-space-theorem.md).
 
 ## Sources
 

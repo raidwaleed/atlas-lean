@@ -1,20 +1,13 @@
 # Debreu's continuous utility representation theorem
 
-A continuous complete preorder on a second-countable space, or on a connected separable space, has a continuous real-valued utility representation.
-
 **Setting.** Let $X$ be a topological space and $\succsim$ a binary relation on $X$ that is complete ($x \succsim y$ or $y \succsim x$ for all $x, y \in X$) and transitive. The relation $\succsim$ is *continuous* if for every $x \in X$ the upper contour set $\{y \in X : y \succsim x\}$ and the lower contour set $\{y \in X : x \succsim y\}$ are closed in $X$. A function $u\colon X \to \mathbb{R}$ *represents* $\succsim$ if $x \succsim y \iff u(x) \ge u(y)$ for all $x, y \in X$.
 
 **Theorem (Debreu 1954).** Let $\succsim$ be a complete, transitive, continuous relation on a topological space $X$, and suppose that $X$ is second countable, or that $X$ is connected and separable. Then there is a continuous function $u\colon X \to \mathbb{R}$ that represents $\succsim$.
 
-## Depends on
-
-- [Rational preference relation](../preference-relations-and-choice/preference.md)
-- [Utility representation of a preference](represents.md)
-
-## Expansion
+## Proof sketch
 
 - Existence of some representation: a complete, transitive relation has a representation if some countable set $Z$ is order dense, meaning that whenever $x \succ y$ and neither $x$ nor $y$ is indifferent to an element of $Z$, some $z \in Z$ has $x \succ z \succ y$ (Fishburn 1970, Definition 3.1 and Theorem 3.1, p. 27). Under continuity the sets $\{w : w \succ y\}$ and $\{w : x \succ w\}$ are open. With a countable base, let $D$ contain one point of each nonempty basic open set, and call $x \succ y$ a jump if no $w$ has $x \succ w \succ y$. For a jump, $\{w : w \succ y\} = \{w : w \succsim x\}$ is open and contains a basic open set $B_x \ni x$ with $B_x \subseteq \{w : w \succsim x\}$; upper elements $x, x'$ with $B_x = B_{x'}$ are indifferent, so up to indifference there are countably many upper elements of jumps, and adding one of each to $D$ gives an order-dense countable $Z$, because when $x \succ y$ is not a jump the nonempty open set $\{w : x \succ w \succ y\}$ meets $D$. In the connected separable case there are no jumps, since $\{w : w \succ y\} = \{w : w \succsim x\}$ would be a nonempty proper subset that is both open and closed, and a countable dense set meets every nonempty open set $\{w : x \succ w \succ y\}$.
-- Open-gap lemma (Debreu 1964, Section 1, p. 285, as stated and used in Fishburn 1970, proof of Theorem 3.5, pp. 36–37): for every $T \subseteq \mathbb{R}$ there is a strictly increasing $g\colon T \to \mathbb{R}$ such that every gap of $g(T)$, meaning every maximal nondegenerate interval of $\mathbb{R} \setminus g(T)$ with points of $g(T)$ on both sides, is an open interval; construct it by collapsing the countably many closed or half-open gaps.
+- Open-gap lemma (Debreu 1964, Section 1, p. 285, as stated and used in Fishburn 1970, proof of Theorem 3.5, pp. 36–37): for every $T \subseteq \mathbb{R}$ there is a strictly increasing $g\colon T \to \mathbb{R}$ such that every gap of $g(T)$, meaning every maximal nondegenerate interval of $\mathbb{R} \setminus g(T)$ with points of $g(T)$ on both sides, is an open interval. The closed or half-open gaps of $T$ are disjoint nondegenerate intervals, so there are countably many of them, and $g$ collapses each of them to a point: take a finite measure $\nu$ on $\mathbb{R}$ without atoms that is $0$ on each of these gaps and positive on $(x, y)$ for all $x < y$ in $T$, and put $g(t) = \nu((-\infty, t])$. Such a $\nu$ is the sum of a finite measure with positive density on the open gaps and of nonatomic measures of total mass $2^{-m}$ on the closures of the sets $T \cap (p_m, q_m)$, where $(p_m, q_m)$ runs through the intervals with rational ends for which $T \cap (p_m, q_m)$ has at least two points and a further point between any two; these closures are uncountable. Subtracting the lengths of the closed and half-open gaps is not enough: if $T$ is the Cantor set without the endpoints of the removed intervals, the result is constant on $T$.
 - Continuity: show that a representation whose image has only open gaps has open preimages of open rays, using closedness of the contour sets (Fishburn 1970, Theorem 3.5 and its proof, pp. 36–37); in the connected separable case, after opening the gaps, the image is an interval and this step is direct.
 
 ## Sources
