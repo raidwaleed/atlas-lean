@@ -14,15 +14,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Von Neumann regular rings and their characterisation by finitely generated left ideals and idempotents
-2. A ring is regular exactly when all its modules are flat
-3. Matrix rings and corners of a regular ring are regular
-4. Strongly regular rings as regular rings without nilpotent elements
-5. Unit-regular rings and cancellation of finitely generated projective modules
-6. Pseudo-rank functions on a regular ring and states of its group $K_0$
-7. Regular right self-injective rings and their decomposition into types
+- Von Neumann regular rings and their characterisation by finitely generated left ideals and idempotents: [Von Neumann regular rings and idempotent generators of one-sided ideals](idempotent-generators-of-one-sided-ideals.md), for rings with identity
+- A ring is regular exactly when all its modules are flat: [Flat modules over von Neumann regular rings](flat-modules-over-regular-rings.md), for rings with identity
+- Strongly regular rings as regular rings without nonzero nilpotent elements: [Strongly regular rings](strongly-regular-rings.md), for rings with identity
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Matrix rings and corners of a regular ring are regular
+2. Unit-regular rings and cancellation of finitely generated projective modules
+3. Pseudo-rank functions on a regular ring and states of its group $K_0$
+4. Regular right self-injective rings and their decomposition into types
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
