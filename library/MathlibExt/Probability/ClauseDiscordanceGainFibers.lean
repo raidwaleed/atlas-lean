@@ -32,6 +32,11 @@ where $u,v≥1$. The common factor cancels in the odds of exactly one clause ver
 both. Multiply these odds by a positive relative visibility $g$. An empty first
 private block gives $u=1$.
 
+For example, given that the core is satisfied, let the distinct private literals of both blocks
+hold independently, literal $i$ with probability $r_i^n$ at exposure $n$, where $0<r_i\le1$. The
+first block $A$ is then satisfied with probability $\prod_{i\in A}r_i^n=u^{-n}$, where
+$u=(\prod_{i\in A}r_i)^{-1}$. The second block gives $v$ in the same way.
+
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Computational Problem 2.33, p. 29. Vadhan discusses approximate DNF counting. The
 two-clause conditional dilution readout is defined here. -/
