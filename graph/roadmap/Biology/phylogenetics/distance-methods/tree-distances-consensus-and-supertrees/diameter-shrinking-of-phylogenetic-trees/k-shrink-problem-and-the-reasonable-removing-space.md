@@ -17,6 +17,8 @@ A removal of leaf $a$ is **reasonable** if $a \in D(t)$; an $i$-set of leaves is
 
 ## Remarks
 
+Common children with ties (not part of the formal statement). Even with tied diameter pairs, any two distinct nodes at level $i<n-1$ of the reasonable search DAG with a common parent have a common child: remove both chosen leaves from the parent. This is possible by item 1, since at least three leaves remain at the parent.
+
 The source's claims beyond the statement above. Let $t$ have no vertex of degree $2$. Mai and Mirarab (2018, Methods) give the running time $O(k^2 h + n)$ for their algorithm, where $h$ is the height of a rooted copy of $t$: after a linear-time preprocessing that stores, at every node of an arbitrarily rooted copy of $t$, the farthest descendant leaf and, where the node has at least two child branches, the best two-branch distance, it computes optimal sets $R^*_1(t),\dots,R^*_k(t)$ for $1 \le k < n$.
 
 ## Expansion
