@@ -20,6 +20,14 @@ $$
 
 Here $\dim_{\mathrm H}\varnothing=0$; the dimension statements at $a=2$ do not assert nonemptiness. For the spatial dimension statements, the unit disk and stopping circle can be replaced by the disk and circle of any fixed radius $R>0$. In the fixed-time versions of the spatial spectrum and the maximum, use $\mu_T$ for deterministic $T>0$ and keep the spatial centers in the unit disk.
 
+## Remarks
+
+**A target of this page, not a result:** the fixed-time version of the time-coordinate statement. For each fixed $T>0$ and $0<a\le2$, show that almost surely
+
+$$
+\dim_{\mathrm H}\Bigl\{t\in[0,T]:\lim_{\varepsilon\downarrow0}\frac{\mu_T(D(B_t,\varepsilon))}{\varepsilon^2(\log(1/\varepsilon))^2}=a\Bigr\}=1-\frac a2.
+$$
+
 ## Depends on
 
 - [Thick points of planar Brownian occupation time](thick-points-of-planar-brownian-motion.md).
