@@ -19,6 +19,10 @@ Fix a Noetherian local ring $(R, \mathfrak m)$ and a finitely generated $R$-modu
 - [Depth drops by one modulo a nonzerodivisor](../depth-quot-smul-top.md), applied to $x^n$.
 - [The depth of a nonzero finitely generated module over a Noetherian local ring is at most its dimension](../depth-at-most-dimension.md), with [The Krull dimension of a Noetherian local ring is at most the number of generators of its maximal ideal](../../noetherian-local-dimension-bound.md), for the finiteness of $\operatorname{depth} M$ in the induction.
 
+## Expansion
+
+A good expansion adds a page for the fact that a Noetherian local ring $A$ has Krull dimension equal to the largest of the dimensions $\dim A/\mathfrak r$ over its minimal primes $\mathfrak r$, which the Stacks Project uses with its argument omitted.
+
 ## Sources
 
 - The Stacks Project Authors, *The Stacks Project*, version 586f51c (24 December 2026, the latest commit the site listed when it was read on 29 December 2026), Section 10.72, Lemma 10.72.9 and its proof, <https://stacks.math.columbia.edu/tag/0BK4>. Its proof leaves one step to the reader.
