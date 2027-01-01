@@ -28,4 +28,4 @@ the sum running over the [symmetric group](../../../GroupTheory/automorphisms/au
 
 ## Sources
 
-- P. Etingof, *Lie groups and Lie algebras*, 2026.
+- P. Etingof, *Lie groups and Lie algebras*, 2026. The source asserts the compatibility of $\sigma$ with the adjoint actions without proof.
