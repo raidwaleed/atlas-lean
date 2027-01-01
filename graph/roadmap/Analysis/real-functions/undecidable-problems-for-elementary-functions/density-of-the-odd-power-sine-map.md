@@ -1,12 +1,12 @@
 # The odd-power sine map has dense image
 
-**Lemma (Poonen, §9.1.3, citing Denef and Lipshitz).** For each positive integer $n$, define $h_n : \mathbb R \to \mathbb R^n$ by giving its $j$th coordinate, for $1 \le j \le n$, as
+**Lemma.** For each integer $n \ge 0$, define $h_n : \mathbb R \to \mathbb R^n$ by giving its $j$th coordinate, for $1 \le j \le n$, as
 
 $$
 (h_n(x))_j=x\sin\bigl(x^{2j-1}\bigr).
 $$
 
-The image of $h_n$ meets every nonempty open subset of $\mathbb R^n$ in the Euclidean topology.
+The image of $h_n$ meets every nonempty open subset of $\mathbb R^n$ in the Euclidean topology. For $n = 0$ the space $\mathbb R^0$ is one point.
 
 ## Sources
 
