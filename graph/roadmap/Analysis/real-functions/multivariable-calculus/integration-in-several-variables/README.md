@@ -1,6 +1,6 @@
 # Integration in several variables
 
-Multiple integrals, line integrals of differential forms and integral theorems in several variables: changes of variables for an injective differentiable map and to spherical coordinates, the length of a curve as the integral of its speed, Green's theorem, the divergence theorem on a bounded domain in $\mathbb R^3$ with $C^1$ boundary, and the Poincaré lemma for closed differential forms on star-shaped open sets with its radial homotopy formula. [Conservative curve integrals](../../integration/conservative-curve-integrals/README.md) are in Riemann integration and definite integrals.
+Multiple integrals, scalar line integrals, line integrals of differential forms and integral theorems in several variables: changes of variables for an injective differentiable map and to spherical coordinates, the length of a curve as the integral of its speed, Green's theorem, the divergence theorem on a bounded domain in $\mathbb R^3$ with $C^1$ boundary, and the Poincaré lemma for closed differential forms on star-shaped open sets with its radial homotopy formula. [Conservative curve integrals](../../integration/conservative-curve-integrals/README.md) are in Riemann integration and definite integrals.
 
 Mathematics Subject Classification (MSC2020): 26B15.
 
@@ -12,6 +12,9 @@ Mathematics Subject Classification (MSC2020): 26B15.
 - [Change of variables on an injective differentiable image](change-of-variables-on-an-injective-differentiable-image.md)
 - [Change of variables to spherical coordinates](integral-comp-spherical-symm.md)
 - [Length of a curve](length-of-a-curve/README.md)
+- [Scalar line integral with respect to arc length](scalar-line-integral.md)
+- [Scalar line integral along a straight segment](scalar-line-integral-along-a-segment.md)
+- [Scalar line integrals under a change of parameter](scalar-line-integral-under-a-change-of-parameter.md)
 - [Green's theorem](greens-theorem.md)
 - [Divergence theorem on a bounded domain in ℝ³ with C¹ boundary](divergence-theorem-on-a-bounded-domain-with-c1-boundary.md)
 - [Poincaré lemma for differential forms](poincar-lemma-for-differential-forms/README.md)

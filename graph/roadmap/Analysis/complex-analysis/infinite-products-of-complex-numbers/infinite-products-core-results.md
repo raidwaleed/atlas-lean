@@ -6,7 +6,9 @@ Mathematics Subject Classification (MSC2020): 40A20.
 
 ## Depends on
 
-- [Convergence and absolute convergence of a complex product](convergence-of-complex-partial-products.md)
+- [Convergence of a complex product](convergence-of-a-complex-product.md)
+- [Absolute convergence of a complex product](absolute-convergence-of-a-complex-product.md)
+- [Absolute convergence of a complex product to a given limit](convergence-of-complex-partial-products.md)
 - [The logarithmic series of an absolutely convergent product](logarithmic-representation-in-the-right-half-plane.md)
 
 ## Proof depends on

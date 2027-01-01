@@ -4,7 +4,7 @@ Let $(a_n)_{n\ge1}$ be complex and suppose the product of $1+a_n$ converges abso
 
 ## Depends on
 
-- [Convergence and absolute convergence of a complex product](convergence-of-complex-partial-products.md): both the convergence test for positive comparison factors and the complex limit are at issue.
+- [Absolute convergence of a complex product to a given limit](convergence-of-complex-partial-products.md): both the convergence test for positive comparison factors and the complex limit are at issue.
 - [Bijective function](../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md): every original index occurs once in the new order.
 
 ## Proof depends on
