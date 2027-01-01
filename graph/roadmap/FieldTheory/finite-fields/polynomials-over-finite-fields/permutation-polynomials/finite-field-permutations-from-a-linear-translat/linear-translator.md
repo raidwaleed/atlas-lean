@@ -4,10 +4,9 @@
 
 $$f(x+u\gamma)-f(x)=ub\qquad(x\in E,\ u\in K).$$
 
-## Depends on
+The same definition is used when $K$ is any field and $E$ is any field that is an algebra over $K$; then $u\gamma$ is the product of $\gamma$ with the image of $u$ in $E$.
 
-- [The Galois field with pⁿ elements](../../../finite-field-existence.md)
-- [Subfield](../../../../../Algebra/rings-and-fields/subfield.md)
+See [The Galois field with pⁿ elements](../../../finite-field-existence.md) for the field $\mathbb F_{q^n}$, [Subfield](../../../../../Algebra/rings-and-fields/subfield.md) for subfields, and [When a linear translator gives a permutation](permutation-or-equal-fibers.md) and [Iterates of a finite-field map defined by a linear translator](iterate-formula.md) for the map $x\mapsto x+\gamma f(x)$.
 
 ## Sources
 
