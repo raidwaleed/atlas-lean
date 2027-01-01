@@ -689,8 +689,8 @@ binary strings of length $n$, and let $C$, the binary Chvátal–Sankoff constan
 inferior of $E_n / n$ as $n \to \infty$. Then $0.792665992 \le C$.
 
 Source: Heineman et al., arXiv:2407.10925v1 (2024), catalogue
-computer-assisted lower bound `0.792665992`. Known literature result;
-its proof and certificate are not supplied here. -/
+computer-assisted lower bound `0.792665992`. Known literature result,
+proved here from the certificate described in the module documentation. -/
 theorem heinemanLowerBound_wanted : heinemanLowerBound := by
   exact Band.doneBound Band.certificate
 
