@@ -11,6 +11,23 @@ scheme-theoretic kernel. The following are equivalent:
 
 Condition 4 is the definition of an isogeny used here. Milne takes condition 1 as the definition.
 
+## Proof sketch
+
+Milne's proof (version 2.00 (2008), Chapter I, Proposition 7.1, p. 32): by the
+[equidimensionality of the fibres](characterizations-of-isogenies-proof/equidimensional-fibres-of-a-homomorphism.md),
+$\dim \alpha^{-1}(b) = \dim A - \dim \alpha(A)$ for every point $b$ of $\alpha(A)$, the kernel
+included (the linked page treats closed points); as $\alpha(A)$ is a
+[closed subvariety](characterizations-of-isogenies-proof/homomorphism-is-proper-with-closed-image.md)
+of $B$, $\alpha$ is surjective exactly when $\dim \alpha(A) = \dim B$, which gives the equivalence of
+1, 2 and 3. Condition 4 implies 1. Conversely, under 1 every fibre has dimension $0$, so $\alpha$ is
+quasi-finite; it is proper, so it is finite. Then $\alpha_* \mathcal{O}_A$ is a
+[coherent](characterizations-of-isogenies-proof/direct-image-of-a-coherent-sheaf-under-a-proper-map.md)
+$\mathcal{O}_B$-module, and it is
+[locally free](characterizations-of-isogenies-proof/coherent-sheaf-with-constant-fibre-dimension-is-locally-free.md),
+so $\alpha$ is flat. The local freeness needs the fibre $(\alpha_* \mathcal{O}_A)(b)$ to have the same
+dimension at every point $b$ of $B$. Milne's proof of 2008 uses this step without a citation; it is the
+step under Expansion.
+
 ## Expansion
 
 The step still to state and link is the constancy of the fibre dimension of the direct image
