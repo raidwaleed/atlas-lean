@@ -14,7 +14,7 @@ on the region $\beta S > \mu$. Put $g = -\beta S I + \mu I = -(\beta S - \mu) I$
 
     and Casimir $H_1$. The sum $\{\cdot,\cdot\}_1 + \{\cdot,\cdot\}_2$ is again a Poisson structure.
 
-2. Consequently $C = R + \frac{\alpha}{\beta} \log(\beta S - \mu)$ is a first integral. For $S(0) = S_0$ with $\beta S_0 > \mu$, $I(0) = 1 - S_0$, $R(0) = 0$, the solution is
+2. Consequently $C = R + \frac{\alpha}{\beta} \log(\beta S - \mu)$ is a first integral. For $S(0) = S_0$ with $\beta S_0 > \mu$ and $S_0 < 1$ (assumed here; source not consulted), $I(0) = 1 - S_0$, $R(0) = 0$, the solution is
 
     $$R = \frac{\alpha}{\beta} \log \frac{\beta S_0 - \mu}{\beta S - \mu}, \qquad I = 1 - S - R,$$
 
