@@ -2,7 +2,7 @@
 
 This page concerns the node-level individual-based approximation of the quasi-stationary distribution of the Markovian SIS model on a network. It asks when this approximation is feasible, and how the expected number of infected nodes that it predicts compares with $1$ and with the network size $N$, as for the true quasi-stationary distribution.
 
-**Setting.** In the Markovian SIS model on a strongly connected network with $N$ nodes, node $j$ infects a susceptible neighbour $i$ at rate $T_{ij}$, and node $i$ recovers at rate $\gamma_i$. The network is *strongly connected* when every node can be reached from every other node along links with positive infection rate. The disease-free state is absorbing, so there is no endemic steady state. Long-lived endemic behaviour is described by the *quasi-stationary distribution* (QSD), the limiting law conditioned on non-extinction. Closing the QSD equations under the assumption that node states are independent gives the following problem. Find feasible $\langle Y\rangle^*\in[0,1]^N$, with $\langle X_i\rangle^*=1-\langle Y_i\rangle^*$, solving
+**Setting.** In the Markovian SIS model on a strongly connected network with $N$ nodes, node $j$ infects a susceptible neighbour $i$ at rate $T_{ij}$, and node $i$ recovers at rate $\gamma_i > 0$. The network is *strongly connected* when every node can be reached from every other node along links with positive infection rate. The disease-free state is absorbing, so there is no endemic steady state. Long-lived endemic behaviour is described by the *quasi-stationary distribution* (QSD), the limiting law conditioned on non-extinction. Closing the QSD equations under the assumption that node states are independent gives the following problem. Find feasible $\langle Y\rangle^*\in[0,1]^N$, with $\langle X_i\rangle^*=1-\langle Y_i\rangle^*$, solving
 
 $$0=\sum_jT_{ij}\langle X_i\rangle\langle Y_j\rangle-\gamma_i\langle Y_i\rangle+\frac{\langle Y_i\rangle\sum_j\gamma_j\langle Y_j\rangle\prod_{k\neq j}\langle X_k\rangle}{1-\prod_k\langle X_k\rangle},$$
 
@@ -17,6 +17,12 @@ The source states the first claim without $N \ge 2$. For $N = 1$ the interval $(
 ## Remarks
 
 The source's claims beyond the statement above. The individual-based closure scales computationally with the number of nodes, through $N$ coupled equations, while a pair-based closure scales with the number of pairs of nodes but should capture the correlations between neighbouring nodes (Section 4; Section 4.1). In the source's numerical comparisons the node-level pair-based model is significantly more accurate than the individual-based models on all networks, very accurate on the complete and karate-club networks but less so on the lattice; above threshold the individual-based models overestimate, and the deviation of the pair-based model is much smaller (Sections 5.1–5.2).
+
+## Proof sketch
+
+*The equation.* The source starts from the master equation and differentiates the distribution conditioned on survival. Differentiating the denominator adds the recovery flux out of the states with exactly one infected node. Summing over the states in which node $i$ is infected gives an equation for each node, and independence closes it. The added flux becomes the conditioning correction (Section 3, Eqs. (2)–(7); Section 4, Eqs. (9)–(12)).
+
+*The lower bound.* Let $S$ be a sum of independent Bernoulli variables with the probabilities $\langle Y_i\rangle^*$, not all of them zero. Its mean is at least the probability that $S>0$. So $[I]^{\mathrm{QSD}}_{\mathrm{approx}}$, which is the quotient of the two, is at least $1$ (Appendix A.3, Eqs. (A8)–(A11)). The source proves existence for regular networks with homogeneous rates. On other networks the bound assumes that there is a solution.
 
 ## Sources
 
