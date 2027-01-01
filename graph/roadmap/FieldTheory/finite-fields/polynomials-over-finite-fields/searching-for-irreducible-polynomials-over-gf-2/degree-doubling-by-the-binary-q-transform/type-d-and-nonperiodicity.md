@@ -17,6 +17,10 @@ Let $f$ be a binary irreducible of type $(D,n)$ with $n>1$. Its transform factor
 - [Pulling a root back under the reciprocal-sum map](preimages-and-roots.md)
 - [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
 
+## Proof sketch
+
+The [coefficients next to the ends](neighboring-coefficients.md) of the transform force equal types for the two factors. A [preimage and its inverse](preimages-and-roots.md) map to the same root of $f$. For the nonperiodicity the proof uses the component structure summarized in §2: when the image is periodic, one of the two distinct preimages is off the cycle. This is an existence claim for the pair, not a label specifying which factor to take (Ugolini, §3, proof of Theorem 3.8, p. 4, using §2, p. 2) (not read; unverified).
+
 ## Related results
 
 - [The depth bound for equal-trace components](equal-trace-component-depth.md)
