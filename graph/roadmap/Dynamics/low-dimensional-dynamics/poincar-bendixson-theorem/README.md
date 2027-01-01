@@ -4,6 +4,8 @@
 - [The Euclidean plane](plane.md)
 - [Poincaré–Bendixson theorem](poincare-bendixson.md)
 - [Forward attraction to a bounded heteroclinic loop](forward-attraction-to-a-bounded-heteroclinic-loop.md)
+- [The boundary of the lens is the heteroclinic loop](boundary-of-the-heteroclinic-loop-lens.md)
+- [Equilibria of the heteroclinic-loop field](equilibria-of-the-heteroclinic-loop-field.md)
 - [A forward limit set consisting of two parallel lines](a-forward-limit-set-consisting-of-two-parallel-lines.md)
 
 ## Orbits, limit sets and transversal arcs

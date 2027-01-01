@@ -52,6 +52,7 @@
 - [Transition probabilities of the constructed chain](ctmc-input-measure-real-ctmc-path-eq.md)
 - [Restart law at a fixed time](ctmc-input-measure-real-ctmc-path-add.md)
 - [Finite-dimensional distributions](ctmc-input-measure-real-ctmc-path-fdd.md)
+- [Uniqueness in law of a finite continuous-time Markov chain](uniqueness-in-law-of-a-finite-continuous-time-markov-chain.md)
 - [No jump at a fixed time in a finite continuous-time chain](no-jump-at-a-fixed-time-in-a-finite-continuous-time-chain.md)
 
 - [Compensated-generator martingale of a finite chain](compensated-generator-martingale-of-finite-ctmc.md)
