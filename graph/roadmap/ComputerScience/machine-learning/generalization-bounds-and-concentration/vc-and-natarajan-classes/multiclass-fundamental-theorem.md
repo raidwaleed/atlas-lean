@@ -17,7 +17,7 @@ uniform-convergence sample complexity.
 
 ## Expansion
 
-The definitions and the counting results have pages, listed under Depends on and Proof depends on: N-shattering and the bound on the Natarajan dimension, which give the definition of shattering and of the Natarajan dimension in Shalev-Shwartz and Ben-David (2014, §29.1, Definitions 29.1–29.2, p. 403), and Natarajan's cardinality bound $|H|\le|X|^{\operatorname{Ndim}(H)}k^{2\operatorname{Ndim}(H)}$ for a finite domain (§29.2.1, Lemma 29.4, p. 404). What remains:
+The definitions and the counting results have pages, listed under Depends on and Proof depends on: N-shattering and the bound on the Natarajan dimension, which give the definition of shattering and of the Natarajan dimension in Shalev-Shwartz and Ben-David (2014, §29.1, Definitions 29.1–29.2, p. 403), and Natarajan's cardinality bound $|H|\le|X|^{\operatorname{Ndim}(H)}k^{2\operatorname{Ndim}(H)}$ for a finite domain (stated without proof in Shalev-Shwartz and Ben-David, 2014, §29.2.1, Lemma 29.4 (Natarajan), p. 404). What remains:
 
 - for item 1, the VC dimension of the binary loss class $\{(x,y)\mapsto\mathbf 1[h(x)\ne y]:h\in H\}$ is $O(d\log k)$, from the full sum $\sum_{i\le d}\binom mi\binom k2^i$ of Natarajan's lemma; the uniform convergence of VC classes at the rate $(\text{VC dimension}+\log(2/\delta))/\varepsilon^2$ then gives the bound. The bound $m^dk^{2d}$ on the growth function together with one uniform deviation estimate is not enough, as it leaves an additional logarithmic factor;
 - the realizable rate of item 2, separately, by an argument for hypotheses that agree with the sample;
