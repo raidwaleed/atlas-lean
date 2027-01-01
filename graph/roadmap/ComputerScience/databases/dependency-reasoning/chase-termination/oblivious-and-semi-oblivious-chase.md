@@ -26,6 +26,8 @@ The source's claims beyond the statement above. For a program $\mathcal T$, the 
 
 Derived here, the reason for the claim on bounded depth: a program has finitely many Skolem function symbols, $\Sigma$ finitely many relation symbols and $D$ finitely many elements, so only finitely many atoms have terms of a given depth at most.
 
+For an infinite signature the two chases, their termination on an instance, the all-instances termination problem and wells of positivity are defined in the same way. For an instance as above, with its finitely many rows, the claim on bounded depth holds there as well, since only finitely many relation symbols occur in the instance and in the program. The claim for an infinite signature is not part of the formal statement.
+
 ## Sources
 
 - Tomasz Gogacz and Jerzy Marcinkowski, "All-Instances Termination of Chase is Undecidable", in *Automata, Languages, and Programming (ICALP 2014), Part II*, Lecture Notes in Computer Science 8573, Springer, 2014, pp. 293–304, <https://doi.org/10.1007/978-3-662-43951-7_25>; read as arXiv:1401.4840v2, <https://arxiv.org/abs/1401.4840v2>: Section 1 and Section 3.1 ("The well of positivity", with Lemma 3 on the critical instance), in the numbering of that version.
