@@ -44,12 +44,12 @@ private theorem equalizer_exists : ∃ d : D, IsIdempotentElem d ∧
   let := p.toAlgebra
   have h := hp.toAlgebra
   let := (a.comp p).toAlgebra
-  let g : S →ₐ[R] D := ⟨a, fun _ => rfl⟩
-  let g' : S →ₐ[R] D := ⟨b, fun x => congrArg (fun t => t x) e.symm⟩
+  let g : S →ₐ[R] D := { toRingHom := a, commutes' := fun _ => rfl }
+  let g' : S →ₐ[R] D := { toRingHom := b, commutes' := fun x => congrArg (fun t => t x) e.symm }
   refine ⟨equalizerIdempotent g g', isIdempotentElem_equalizerIdempotent g g', ?_⟩
   intro A _ f
   let := (f.comp (a.comp p)).toAlgebra
-  let q : D →ₐ[R] A := ⟨f, fun _ => rfl⟩
+  let q : D →ₐ[R] A := { toRingHom := f, commutes' := fun _ => rfl }
   change q (equalizerIdempotent g g') = 1 ↔ _
   rw [map_equalizerIdempotent, equalizerIdempotent_eq_one_iff]
   exact ⟨fun h => congrArg AlgHom.toRingHom h,

@@ -35,7 +35,7 @@ private def covectorWedge (E : Type) [NormedAddCommGroup E] [NormedSpace ℂ E] 
   let L := (ofSubsingletonLIE (𝕜 := ℂ) (E := E) (F := ℂ) (0 : Fin 1)).symm
   let A := alternatizeUncurryFinCLM (n := 1) ℂ E ℂ
   ContinuousLinearMap.compL ℂ _ _ _ A ∘L
-    ContinuousLinearMap.smulRightL ℂ E (E [⋀^Fin 1]→L[ℂ] ℂ) ∘L L.toContinuousLinearEquiv
+    StrongDual.smulRightL ℂ E (E [⋀^Fin 1]→L[ℂ] ℂ) ∘L L.toContinuousLinearEquiv
 
 private lemma covectorWedge_apply {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (α β : E [⋀^Fin 1]→L[ℂ] ℂ) (v : Fin 2 → E) :

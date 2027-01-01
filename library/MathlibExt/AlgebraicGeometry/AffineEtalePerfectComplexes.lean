@@ -12,6 +12,7 @@ public import MathlibExt.Algebra.Homology.DerivedCategory.BoundedComplexDevissag
 public import MathlibExt.AlgebraicGeometry.AffineEtaleModules
 public import MathlibExt.AlgebraicGeometry.DerivedOrdinaryStrictPerfect
 public import MathlibExt.AlgebraicGeometry.EtaleExtVanishing
+import Mathlib.RingTheory.Finiteness.Projective
 
 /-!
 # Perfect complexes and complexes of étale sheaves of modules

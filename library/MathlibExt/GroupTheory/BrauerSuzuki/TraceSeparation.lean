@@ -91,23 +91,23 @@ private lemma dvd_orbit_sum (p : Equiv.Perm A) (k : ℕ) (hk : 0 < k) (h : Perio
   rw [sum_partition (Equiv.Perm.SameCycle.setoid p)]
   refine dvd_sum fun q hq => ?_
   obtain ⟨x, -, rfl⟩ := mem_image.mp hq
-  have hx : x ∈ p.support := Equiv.Perm.mem_support.mpr fun he =>
+  have hx : x ∈ p.supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr fun he =>
     (Nat.one_lt_two_pow hk.ne').ne' (Nat.dvd_one.mp (h x 1 (by simpa using he)))
   have hs : ({y | (⟦y⟧ : Quotient (Equiv.Perm.SameCycle.setoid p)) = ⟦x⟧} : Finset A) =
-      (p.cycleOf x).support := by
+      (p.cycleOf x).supportFinset := by
     ext y
-    rw [mem_filter_univ, Quotient.eq, Equiv.Perm.mem_support_cycleOf_iff, and_iff_left hx]
+    rw [mem_filter_univ, Quotient.eq, Equiv.Perm.mem_supportFinset_cycleOf_iff, and_iff_left hx]
     exact Equiv.Perm.sameCycle_comm
-  have hh : ∀ y ∈ (p.cycleOf x).support, f y = f x := by
+  have hh : ∀ y ∈ (p.cycleOf x).supportFinset, f y = f x := by
     intro y hy
-    obtain ⟨n, rfl⟩ := (Equiv.Perm.mem_support_cycleOf_iff.mp hy).1.exists_nat_pow_eq
+    obtain ⟨n, rfl⟩ := (Equiv.Perm.mem_supportFinset_cycleOf_iff.mp hy).1.exists_nat_pow_eq
     clear hy
     induction n with
     | zero => rfl
     | succ n ih => rw [pow_succ', Equiv.Perm.mul_apply, hf, ih]
   rw [hs, sum_congr rfl hh, sum_const, nsmul_eq_mul]
   refine dvd_mul_of_dvd_left ?_ _
-  rw [← (p.isCycle_cycleOf (Equiv.Perm.mem_support.mp hx)).orderOf]
+  rw [← (p.isCycle_cycleOf (Equiv.Perm.mem_supportFinset_iff.mp hx)).orderOf]
   exact_mod_cast h x _ (by rw [← p.cycleOf_pow_apply_self, pow_orderOf_eq_one]; rfl)
 
 -- Each doubling improves the divisor of every period, but multiplies the twisted

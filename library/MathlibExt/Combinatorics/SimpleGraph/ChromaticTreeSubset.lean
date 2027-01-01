@@ -380,6 +380,7 @@ private lemma extract_moment {I : Type*} [Fintype I] (n k : ℕ) (a : I → ℕ)
       exact Polynomial.degree_le_natDegree.trans_lt (WithBot.coe_lt_coe.mpr (Nat.lt_succ_of_le deg))
     · intro i _; simp [P, Polynomial.eval_finsetSum]
   unfold extract; rw [← eq]; simp [P, Polynomial.coeff_monomial, Finsupp.single_apply]
+  simp [eq_comm]
 
 /-- **Finite reconstruction formula from a coefficient table.** For any table `F` (a natural
 number `F k m` for each palette size `k` and profile `m : Fin k → ℕ`), a cardinality `n`, a

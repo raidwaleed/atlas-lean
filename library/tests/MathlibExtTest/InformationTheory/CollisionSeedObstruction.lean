@@ -71,6 +71,7 @@ theorem full_source {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X] :
     have he : ((univ : Finset X) ×ˢ (univ : Finset Unit)).filter (fun z ↦ z.1 = y) = {(y,())} := by
       ext ⟨x,u⟩; simp
     simp [flatOut, he]
+    simp_all
   simp [collision, f, sq, Fintype.card_ne_zero]
 
 end CollisionSeedObstructionTest

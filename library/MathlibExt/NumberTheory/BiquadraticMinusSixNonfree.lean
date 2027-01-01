@@ -14,6 +14,7 @@ public import Mathlib.RingTheory.TensorProduct.Maps
 import Mathlib.LinearAlgebra.Dimension.Localization
 import Mathlib.Data.Rat.Lemmas
 import Mathlib.Tactic
+import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Nonfree biquadratic integers over the quadratic integers of discriminant −24

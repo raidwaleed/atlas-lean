@@ -54,7 +54,8 @@ theorem mem_opensPts {U : X.left.Opens} {p : ComplexPoints X.hom} :
 
 /- Evaluation of the functions on an open subset at one of its complex points. -/
 private def evPt {U : X.left.Opens} (p : opensPts U) : ComplexPts Γ(X.left, U) :=
-  ⟨⟨ComplexPoints.evalHom p.1 p.2, fun r ↦ ComplexPoints.eval_constHom r p.1 p.2⟩⟩
+  ⟨{ ComplexPoints.evalHom p.1 p.2 with
+    commutes' := fun r ↦ ComplexPoints.eval_constHom r p.1 p.2 }⟩
 
 /-- The chart of the space of complex points defined by an affine open. -/
 @[no_expose] def affineChart {U : X.left.Opens} (hU : IsAffineOpen U) :

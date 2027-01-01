@@ -37,8 +37,8 @@ Source: introduced here from the weak-equivalence class of a Waldhausen category
 def WeakArrowEndpoints (S : WaldhausenCategoryWithoutGluing C) (X Y : C) : Prop :=
   ∃ f : X ⟶ Y, S.weakEquivalences f
 
-private abbrev basisElement (X : C) : FreeAbelianGroup (Skeleton C) :=
-  FreeAbelianGroup.of (toSkeleton X)
+private abbrev basisElement (X : C) : FreeAddCommGroup (Skeleton C) :=
+  FreeAddCommGroup.of (toSkeleton X)
 
 private lemma weakSub_mem (S : WaldhausenCategoryWithoutGluing C)
     {X Y : C} (f : X ⟶ Y) (hf : S.weakEquivalences f) :

@@ -173,11 +173,11 @@ public theorem symmetric_kernel_bound {α : Type*} [Finite α]
   have pow := (orderOf_eq_prime_iff.mp ht).1
   have pow' : (τ ^ j) ^ r = 1 := by rw [pow_right_comm, pow, one_pow]
   have card (σ : Equiv.Perm α) (hσ : σ ^ r = 1) :
-      σ.support.card = σ.cycleType.card * r := by
+      σ.supportFinset.card = σ.cycleType.card * r := by
     rw [← σ.sum_cycleType, Equiv.Perm.cycleType_of_pow_prime_eq_one hσ]
     simp
   have he := (card (τ ^ j) pow').symm.trans
-    ((congrArg Finset.card (Equiv.Perm.support_pow_coprime hcop)).trans (card τ pow))
+    ((congrArg Finset.card (Equiv.Perm.supportFinset_pow_coprime hcop)).trans (card τ pow))
   rw [Equiv.Perm.isConj_iff_cycleType_eq, Equiv.Perm.cycleType_of_pow_prime_eq_one pow,
     Equiv.Perm.cycleType_of_pow_prime_eq_one pow', Nat.eq_of_mul_eq_mul_right hp.pos he]
 

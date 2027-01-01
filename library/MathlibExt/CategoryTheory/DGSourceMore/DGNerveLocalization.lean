@@ -312,8 +312,8 @@ theorem exists_lift_dgNerve
   have h₂ : nerveMap I ≫ nerveMap Φ = 𝟙 _ := by
     change nerveMap (I ⋙ Φ) = _
     rw [dgSimplicialToUnderlying_comp_underlyingToDGSimplicial]; rfl
-  have : HasProducts.{u} (DGSimplicial (k := k) (CochainComplex A ℤ)) := fun J =>
-    Adjunction.hasLimitsOfShape_of_equivalence Φ.inv
+  have : HasProducts.{u} (DGSimplicial (k := k) (CochainComplex A ℤ)) :=
+    ⟨fun J => Adjunction.hasLimitsOfShape_of_equivalence Φ.inv⟩
   have : HasEqualizers (DGSimplicial (k := k) (CochainComplex A ℤ)) :=
     Adjunction.hasLimitsOfShape_of_equivalence Φ.inv
   have hf' : (nerveMap I ≫ f) ≫ p = SimplicialNerve.fromNerve _ ≫ g := by

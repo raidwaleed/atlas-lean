@@ -163,13 +163,13 @@ theorem exists_eq_spanSingleton_mul_of_ne_bot [IsFractionRing O K] (hO : NumberF
       obtain ⟨α, hαa, hα0, hαT⟩ := ih fun q hq => hT q (Finset.mem_insert_of_mem hq)
       have hq₀max : q₀.IsMaximal := hT q₀ (Finset.mem_insert_self _ _)
       by_cases hα₀ : α ∈ q₀ * a
-      · obtain ⟨β, hβa, hβ⟩ := IsConcreteLE.exists_of_lt (hau q₀ hq₀max)
+      · obtain ⟨β, hβa, hβ⟩ := exists_mem_notMem_of_lt (hau q₀ hq₀max)
         have hinf : ¬ T.inf id ≤ q₀ := by
           intro h
           obtain ⟨q, hq, hle⟩ := (hq₀max.isPrime.inf_le').mp h
           have := (hT q (Finset.mem_insert_of_mem hq)).eq_of_le hq₀max.ne_top hle
           exact hq₀ (this ▸ hq)
-        obtain ⟨e, he, heq₀⟩ := IsConcreteLE.not_le_iff_exists.mp hinf
+        obtain ⟨e, he, heq₀⟩ := not_le_iff_exists_mem_notMem.mp hinf
         have hβe : β * e ∉ q₀ * a := by
           intro h
           obtain ⟨y, i, hi, hyi⟩ := hq₀max.exists_inv heq₀
@@ -327,12 +327,12 @@ theorem exists_eq_spanSingleton_mul_prod_of_finrank_eq_two [IsFractionRing O K]
       (∀ p ∈ s, p.IsPrime ∧ IsUnit (p : FractionalIdeal O⁰ K) ∧
         (Nat.card (O ⧸ p)).Prime ∧ ¬ Nat.card (O ⧸ p) ∣ M ∧
         p ⊔ ((O.comap (integralClosure ℤ K).val).conductorIdeal).comap
-          (Subalgebra.inclusion hO.le_integralClosure) = ⊤) ∧
+          (RingHomClass.toRingHom (Subalgebra.inclusion hO.le_integralClosure)) = ⊤) ∧
       (I : FractionalIdeal O⁰ K) =
         FractionalIdeal.spanSingleton O⁰ x * ((s.prod : Ideal O) : FractionalIdeal O⁰ K) := by
   classical
   set c := ((O.comap (integralClosure ℤ K).val).conductorIdeal).comap
-    (Subalgebra.inclusion hO.le_integralClosure) with hc
+    (RingHomClass.toRingHom (Subalgebra.inclusion hO.le_integralClosure)) with hc
   obtain ⟨z, hz0, hzc⟩ := exists_ne_zero_mem_conductor hO
   have hM0 : (M : O) ≠ 0 := by
     intro h

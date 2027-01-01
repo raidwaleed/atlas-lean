@@ -115,6 +115,138 @@ theorem isoExt_inv_comp_isoExt_hom {X : C} (P Q : ProjectiveResolution X)
 
 end CategoryTheory.ProjectiveResolution
 
+section ExtIso
+
+open Limits HomologicalComplex CochainComplex.HomComplex
+
+universe v
+
+variable {R : Type*} [Ring R] {C : Type*} [Category.{v} C] [Abelian C] [Linear R C]
+
+namespace ChainComplex
+
+variable (K : ChainComplex C ℕ) (Y : C) (n : ℕ)
+
+/-- The degree `n` part of `extendLinearYonedaObjIso` is `linearYonedaObjXIso`. -/
+private theorem extendXIso_inv_comp_extendLinearYonedaObjIso_hom_f :
+    ((K.linearYonedaObj R Y).extendXIso ComplexShape.embeddingUpNat rfl).inv ≫
+      (K.extendLinearYonedaObjIso R Y).hom.f n = (K.linearYonedaObjXIso R Y n n).hom := by
+  dsimp only [extendLinearYonedaObjIso, Iso.trans_hom, HomologicalComplex.comp_f, asIso_hom,
+    Functor.mapIso_hom, ComplexShape.Embedding.extendFunctor]
+  rw [HomologicalComplex.extendMap_f (K.linearYonedaObjIso R Y).hom ComplexShape.embeddingUpNat
+      (i := n) (i' := (n : ℤ)) rfl, Category.assoc, Category.assoc,
+    Iso.inv_hom_id_assoc]
+  have h := ιStupidTruncf_eq
+      (CochainComplex.linearHomComplex R (extend K ComplexShape.embeddingDownNat)
+    ((CochainComplex.singleFunctor C 0).obj Y)) ComplexShape.embeddingUpNat n
+  have h' : (ιStupidTrunc
+      (CochainComplex.linearHomComplex R (extend K ComplexShape.embeddingDownNat)
+    ((CochainComplex.singleFunctor C 0).obj Y)) ComplexShape.embeddingUpNat).f (n : ℤ) = _ := h
+  rw [h']
+  erw [Iso.inv_hom_id]
+  exact Category.comp_id _
+
+/-- A cocycle of `K.linearYonedaObj R Y` and a cocycle of the complex of morphisms which correspond
+under `linearYonedaObjXIso` have corresponding cohomology classes. -/
+private theorem linearYonedaObjHomologyIso_hom_homologyπ (z : (K.linearYonedaObj R Y).cycles n)
+    (x : Cocycle (K.extend ComplexShape.embeddingDownNat)
+      ((CochainComplex.singleFunctor C 0).obj Y) n)
+    (hx : (x : Cochain _ _ _) = (K.linearYonedaObjXIso R Y n n).hom
+      ((K.linearYonedaObj R Y).iCycles n z)) :
+    (K.linearYonedaObjHomologyIso R Y n n).hom ((K.linearYonedaObj R Y).homologyπ n z) =
+      CohomologyClass.mk x := by
+  let h := CochainComplex.HomComplex.linearLeftHomologyData' R
+    (K.extend ComplexShape.embeddingDownNat) ((CochainComplex.singleFunctor C 0).obj Y)
+    ((ComplexShape.up ℤ).prev n) n ((ComplexShape.up ℤ).next n) (by simp) (by simp)
+  have e : (K.linearYonedaObj R Y).homologyπ n ≫ (K.linearYonedaObjHomologyIso R Y n n).hom =
+      ((K.linearYonedaObj R Y).extendCyclesIso ComplexShape.embeddingUpNat rfl).inv ≫
+        cyclesMap (K.extendLinearYonedaObjIso R Y).hom n ≫ h.cyclesIso.hom ≫ h.π := by
+    simp only [linearYonedaObjHomologyIso, Iso.trans_hom, Iso.symm_hom,
+      homologyπ_extendHomologyIso_inv_assoc, homologyMapIso_hom, homologyπ_naturality_assoc]
+    congr 2
+    exact h.homologyπ_comp_homologyIso_hom
+  have e' : (K.linearYonedaObj R Y).iCycles n ≫ (K.linearYonedaObjXIso R Y n n).hom =
+      ((K.linearYonedaObj R Y).extendCyclesIso ComplexShape.embeddingUpNat rfl).inv ≫
+        cyclesMap (K.extendLinearYonedaObjIso R Y).hom n ≫ h.cyclesIso.hom ≫ h.i := by
+    have h₁ : h.cyclesIso.hom ≫ h.i = iCycles _ (n : ℤ) := h.cyclesIso_hom_comp_i
+    rw [← extendXIso_inv_comp_extendLinearYonedaObjIso_hom_f, h₁, cyclesMap_i]
+    exact ((K.linearYonedaObj R Y).extendCyclesIso_inv_iCycles_assoc
+      ComplexShape.embeddingUpNat rfl _).symm
+  have key : h.cyclesIso.hom (cyclesMap (K.extendLinearYonedaObjIso R Y).hom n
+      (((K.linearYonedaObj R Y).extendCyclesIso ComplexShape.embeddingUpNat rfl).inv z)) = x :=
+    Subtype.ext ((ConcreteCategory.congr_hom e' z).symm.trans hx.symm)
+  refine (ConcreteCategory.congr_hom e z).trans ?_
+  exact congrArg h.π key
+
+end ChainComplex
+
+namespace CategoryTheory.ProjectiveResolution
+
+variable [HasExt.{v} C] {X : C}
+
+/-- Under `extIsoHomologyLinearYonedaObj`, the class of a cocycle `f : P.complex.X n ⟶ Y` in the
+homology of `Hom(P, Y)` corresponds to `P.extMk f`, up to the sign `(-1) ^ (n * (n + 1) / 2)`. -/
+private theorem extIsoHomologyLinearYonedaObj_inv_homologyπ (P : ProjectiveResolution X) (Y : C)
+    (n m : ℕ) (hm : n + 1 = m) (z : (P.complex.linearYonedaObj R Y).cycles n)
+    (f : P.complex.X n ⟶ Y) (hz : (P.complex.linearYonedaObj R Y).iCycles n z = f)
+    (hf : P.complex.d m n ≫ f = 0) :
+    (P.extIsoHomologyLinearYonedaObj Y n).inv ((P.complex.linearYonedaObj R Y).homologyπ n z) =
+      (((n : ℤ) * (n + 1)) / 2).negOnePow • P.extMk f m hm hf := by
+  let c : Cocycle (P.complex.extend ComplexShape.embeddingDownNat)
+      ((CochainComplex.singleFunctor C 0).obj Y) n :=
+    Cocycle.toSingleMk ((P.cochainComplexXIso (-n) n rfl).hom ≫ f) (by simp) (-m)
+      (by lia) (by simpa [cochainComplex_d _ _ _ m n rfl rfl])
+  have h := P.complex.linearYonedaObjHomologyIso_hom_homologyπ Y n z
+    ((((n : ℤ) * (n + 1)) / 2).negOnePow • c) (by
+      rw [hz]
+      exact (P.complex.linearYonedaObjXIso_hom_apply R Y (-n) n n f rfl (by simp)).symm)
+  have h₁ : (P.extIsoHomologyLinearYonedaObj Y n).inv
+      ((P.complex.linearYonedaObj R Y).homologyπ n z) =
+      (P.extLinearEquivCohomologyClass (R₀ := R)).symm
+        ((P.complex.linearYonedaObjHomologyIso R Y n n).hom
+          ((P.complex.linearYonedaObj R Y).homologyπ n z)) := rfl
+  have h₂ : CohomologyClass.mk ((((n : ℤ) * (n + 1)) / 2).negOnePow • c) =
+      (((n : ℤ) * (n + 1)) / 2).negOnePow • CohomologyClass.mk c := by
+    simp only [Units.smul_def]
+    exact map_zsmul (CohomologyClass.mkAddMonoidHom _ _ _) _ _
+  rw [h₁, h, h₂]
+  simp only [Units.smul_def]
+  exact map_zsmul (P.extLinearEquivCohomologyClass (R₀ := R)).symm _ _
+
+/-- Let `C` be an `R`-linear abelian category, `P` and `Q` projective resolutions of an object `X`
+of `C`, and `φ : Q ⟶ P` a chain map lifting `𝟙 X` in degree `0`. Then for every object `Y` and
+every `n`, the composite `Hⁿ(Hom(P, Y)) ≅ Extⁿ(X, Y) ≅ Hⁿ(Hom(Q, Y))` of the isomorphisms
+`ProjectiveResolution.extIsoHomologyLinearYonedaObj` is the map induced on cohomology by
+precomposition with `φ`. -/
+@[reassoc]
+theorem extIsoHomologyLinearYonedaObj_inv_comp_hom (P Q : ProjectiveResolution X)
+    (φ : Q.complex ⟶ P.complex) (hφ : φ.f 0 ≫ P.π.f 0 = Q.π.f 0) (n : ℕ) (Y : C) :
+    (P.extIsoHomologyLinearYonedaObj (R := R) Y n).inv ≫
+        (Q.extIsoHomologyLinearYonedaObj Y n).hom =
+      HomologicalComplex.homologyMap (linearYonedaObjMap (R := R) φ Y) n := by
+  rw [← cancel_epi ((P.complex.linearYonedaObj R Y).homologyπ n),
+    ← cancel_mono (Q.extIsoHomologyLinearYonedaObj Y n).inv]
+  simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id, homologyπ_naturality_assoc]
+  ext z
+  let f : P.complex.X n ⟶ Y := (P.complex.linearYonedaObj R Y).iCycles n z
+  have hf : P.complex.d (n + 1) n ≫ f = 0 :=
+    ConcreteCategory.congr_hom ((P.complex.linearYonedaObj R Y).iCycles_d n (n + 1)) z
+  have hg : Q.complex.d (n + 1) n ≫ φ.f n ≫ f = 0 := by
+    rw [← φ.comm_assoc, hf, comp_zero]
+  have h : P.extMk f (n + 1) rfl hf = Q.extMk (φ.f n ≫ f) (n + 1) rfl hg := by
+    have e := mk₀_comp_extMk f (n + 1) rfl hf (R' := Q) (g := 𝟙 X)
+      ⟨φ, by simpa using hφ⟩
+    rwa [Abelian.Ext.mk₀_id_comp] at e
+  refine (P.extIsoHomologyLinearYonedaObj_inv_homologyπ Y n (n + 1) rfl z f rfl hf).trans ?_
+  rw [h]
+  exact (Q.extIsoHomologyLinearYonedaObj_inv_homologyπ Y n (n + 1) rfl
+    (cyclesMap (linearYonedaObjMap (R := R) φ Y) n z) (φ.f n ≫ f)
+    (ConcreteCategory.congr_hom (cyclesMap_i (linearYonedaObjMap (R := R) φ Y) n) z) hg).symm
+
+end CategoryTheory.ProjectiveResolution
+
+end ExtIso
+
 namespace Rep
 
 variable {k : Type u} [CommRing k]
@@ -314,10 +446,10 @@ theorem coindIso_hom_eq (B : Rep.{u} k H) (n : ℕ) :
     rw [← cancel_epi (isoOfQuasiIsoAt (HomotopyEquiv.ofIso (inhomogeneousCochainsIso B)).hom n).hom,
       Iso.hom_inv_id, isoOfQuasiIsoAt_hom, ← HomologicalComplex.homologyMap_comp]
     simp [HomotopyEquiv.ofIso]
-  have hL := ProjectiveResolution.isoExt_inv_comp_isoExt_hom (R := k)
+  have hL := ProjectiveResolution.extIsoHomologyLinearYonedaObj_inv_comp_hom (R := k)
     ((resFunctor H.subtype).mapProjectiveResolution (barResolution k G)) (barResolution k H)
     (subgroupComparison (k := k) H) (subgroupComparison_f_zero H) n B
-  rw [hq, barResolution.extIso]
+  rw [hq]
   erw [reassoc_of% hL]
   simp only [HomologicalComplex.homologyFunctor_map]
   have e : (inhomogeneousCochainsIso (coind H.subtype B) ≪≫

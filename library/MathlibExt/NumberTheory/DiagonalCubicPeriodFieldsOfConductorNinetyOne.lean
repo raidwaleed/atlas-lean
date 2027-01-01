@@ -19,6 +19,11 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace DiagonalNinetyOne
 open Module Polynomial NumberField IntermediateField IsCyclotomicExtension Finset
+
+-- `CyclotomicField n ℚ` has two scalar actions of `ℚ`, which agree only after unfolding.
+-- Keep the one from its algebra structure, which general statements on Galois groups use.
+attribute [-instance] CyclotomicField.instSMulOfAlgebra
+
 private abbrev L :=
   CyclotomicField 91 ℚ
 

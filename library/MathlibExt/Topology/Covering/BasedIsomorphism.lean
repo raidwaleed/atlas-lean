@@ -98,7 +98,7 @@ theorem exists_based_homeomorph_iff_range_eq [LocallyPathConnectedSpace X]
   constructor
   · rintro ⟨H, hb, hc⟩
     have hc' : p ∘ H.symm = q := by rw [← hc, comp_assoc, H.self_comp_symm, comp_id]
-    exact ⟨⟨H, hb, hc⟩, ⟨H.symm, H.symm_apply_eq.mpr hb.symm, hc'⟩⟩
+    exact ⟨⟨(Homeomorph.toContinuousMap H), hb, hc⟩, ⟨(Homeomorph.toContinuousMap H.symm), H.symm_apply_eq.mpr hb.symm, hc'⟩⟩
   · rintro ⟨⟨H, H₀, hH⟩, ⟨K, K₀, hK⟩⟩
     have hKH : K ∘ H = id := hp.eq_of_comp_eq (K.continuous.comp H.continuous) continuous_id
       (by rw [← comp_assoc, hK, hH, comp_id]) e (by simp [H₀, K₀])

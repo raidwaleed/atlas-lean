@@ -11,6 +11,7 @@ module
 public import QuantumInfo.States.Mixed.MState
 public import QuantumInfo.States.Pure.Qubit
 public import QuantumInfo.Operators.Unitary
+import Mathlib.Data.Fin.Tuple.Sort
 import MathlibExt.Analysis.InnerProductSpace.CourantFischer
 import MathlibExt.LinearAlgebra.Matrix.ComplexSVD
 import PhyslibExt.QuantumInfo.TraceNormDuality

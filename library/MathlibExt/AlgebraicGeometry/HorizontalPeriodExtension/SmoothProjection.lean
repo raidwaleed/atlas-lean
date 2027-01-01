@@ -141,7 +141,7 @@ theorem smooth_from_sections {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ
       ContDiffAt ℝ 3 (fun t => A t (s t)) z) : ContDiffAt ℝ 3 A z := by
   let b := Module.finBasis ℂ F
   choose s hs ds das using fun i => h (b i)
-  let l i := ContinuousLinearMap.smulRightL ℂ F F (b.coord i).toContinuousLinearMap
+  let l i := ContinuousLinearMap.smulRightL ℂ ℂ ℂ F F (b.coord i).toContinuousLinearMap
   let M (t : ℂ) := ∑ i, l i (s i t)
   let N (t : ℂ) := ∑ i, l i (A t (s i t))
   have dM : ContDiffAt ℝ 3 M z := ContDiffAt.sum (f := fun i t => l i (s i t))

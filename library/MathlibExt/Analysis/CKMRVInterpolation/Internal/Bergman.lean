@@ -98,7 +98,7 @@ private lemma integrable_size_sq_inv : Integrable fun z : ℍ ↦ (size z ^ 2)�
   rw [volume_def]
   have hm : Measurable fun z : ℍ ↦ (1 / NNReal.mk z.im z.im_pos.le) ^ 2 := by
     have : Measurable fun z : ℍ ↦ NNReal.mk z.im z.im_pos.le :=
-      (UpperHalfPlane.continuous_im.measurable).subtype_mk
+      (UpperHalfPlane.continuous_im.measurable).nnreal_mk
     exact (measurable_const.div this).pow_const 2
   rw [integrable_withDensity_iff_integrable_smul hm]
   have h1 : (fun z : ℍ ↦ (1 / NNReal.mk z.im z.im_pos.le) ^ 2 • (size z ^ 2)⁻¹) =

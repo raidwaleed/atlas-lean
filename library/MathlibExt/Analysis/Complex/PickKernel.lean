@@ -124,7 +124,7 @@ private lemma rank_le_constraints [Fintype s] {A : Matrix (Fin n) (Fin n) ℂ}
     have hA := A.mulVecLin.finrank_range_add_finrank_ker
     have hE := E.mulVecLin.finrank_range_add_finrank_ker
     have hdim := Submodule.finrank_mono hker
-    unfold Matrix.rank
+    rw [Matrix.finrank_range_mulVecLin] at hA hE
     omega
   simpa [k] using hle.trans E.rank_le_card_height
 

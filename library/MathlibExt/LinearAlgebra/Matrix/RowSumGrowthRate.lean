@@ -116,7 +116,7 @@ theorem tendsto_maxRowSum_pow_spectralRadius [Nonempty ι] {C : Matrix ι ι ℝ
   refine ⟨?_, fun H => ?_, rowSum_pow_mem hC⟩
   · have h := spectrum.pow_norm_pow_one_div_tendsto_nhds_spectralRadius (C.map (algebraMap ℝ ℂ))
     simpa only [norm_map_pow hC] using h
-  · rw [← norm_map_pow hC, ← coe_nnNorm, ENNReal.ofReal_coe_nnreal]
-    exact (spectrum.spectralRadius_pow_le' _ H).trans (spectralRadius_le_nnNorm _)
+  · rw [← norm_map_pow hC, ofReal_norm]
+    exact (spectrum.spectralRadius_pow_le' _ H).trans (spectralRadius_le_nnNorm _ _)
 
 end Matrix

@@ -178,7 +178,7 @@ variable {G p} (M : NegativeCyclicModel G p)
 def injection (k : ℕ) : layer G p k ⟶ complex M (k + 1) :=
   CochainComplex.ofHom (fun n => inject G p n k) (fun n => by
     simp only [FiniteColumns.complex, layer, CochainComplex.of_d]
-    exact inject_differential G p n k)
+    exact (inject_differential G p n k).symm)
 
 /-- The actual new-weight injection is killed by the original cochain bonding map. -/
 @[reassoc]

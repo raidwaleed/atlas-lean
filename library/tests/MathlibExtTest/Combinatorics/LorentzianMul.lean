@@ -29,7 +29,7 @@ private lemma linear_mem_L {n : ℕ} (c : Fin n → ℝ) (hc : ∀ i, 0 ≤ c i)
     Submodule.smul_mem _ (c i) (isHomogeneous_X ℝ i)⟩
   have hcoeff : ∀ m, 0 ≤ p.1.coeff m := by
     intro m
-    simp only [p, coeff_sum, coeff_smul, smul_eq_mul, coeff_X]
+    simp only [p, coeff_sum, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X]
     exact Finset.sum_nonneg fun i _ => mul_nonneg (hc i) (by split_ifs <;> norm_num)
   exact ⟨MathlibExt.Combinatorics.Lorentzian.isStable_of_isHomogeneous_one p.2 hcoeff, hcoeff⟩
 

@@ -492,7 +492,7 @@ theorem nativeCoaugIsComonHom (C : LiftedUnitChain R) [ComonObj C]
     Functor.obj.instComonObj (𝟙_ (LiftedUnitChain R)) toNative
   letI : ComonObj (toNative.obj C) := Functor.obj.instComonObj C toNative
   letI : IsComonHom (unitIso (R := R)).hom := unitIsoIsComonHom (R := R)
-  letI : IsComonHom (toNative.map η) := Functor.map.instIsComon_Hom toNative η
+  letI : IsComonHom (toNative.map η) := Functor.map.instIsComonHom toNative η
   unfold nativeCoaug
   infer_instance
 

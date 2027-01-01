@@ -110,7 +110,7 @@ variable [HasCokernel f] [HasCokernel (F.map f)] [HasCokernel (G.map f)]
 transformations, without cokernel preservation. -/
 @[reassoc]
 theorem cokernelComparison_naturality (α : F ⟶ G) :
-    cokernel.map (F.map f) (G.map f) (α.app X) (α.app Y) (α.naturality f) ≫
+    cokernel.map (F.map f) (G.map f) (α.app X) (α.app Y) (α.naturality f).symm ≫
         cokernelComparison f G =
       cokernelComparison f F ≫ α.app (cokernel f) := by
   apply (cancel_epi (cokernel.π (F.map f))).1
@@ -125,7 +125,7 @@ theorem PreservesCokernel.iso_naturality
     [PreservesColimit (parallelPair f 0) F] [PreservesColimit (parallelPair f 0) G]
     (α : F ⟶ G) :
     (PreservesCokernel.iso F f).hom ≫
-        cokernel.map (F.map f) (G.map f) (α.app X) (α.app Y) (α.naturality f) =
+        cokernel.map (F.map f) (G.map f) (α.app X) (α.app Y) (α.naturality f).symm =
       α.app (cokernel f) ≫ (PreservesCokernel.iso G f).hom := by
   apply (cancel_mono (PreservesCokernel.iso G f).inv).1
   simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]

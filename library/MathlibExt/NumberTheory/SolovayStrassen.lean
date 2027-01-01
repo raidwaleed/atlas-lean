@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsEulerLucasPseudoprime
 public import MathlibExt.NumberTheory.SolovayStrassenBound
 import Mathlib.Data.Nat.Totient
+import Mathlib.Data.ZMod.Units
 
 /-!
 # Euler witnesses for odd composite numbers

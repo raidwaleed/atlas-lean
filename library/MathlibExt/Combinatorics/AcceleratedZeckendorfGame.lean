@@ -277,6 +277,7 @@ public theorem zeckendorfState_four :
   rcases eq_or_ne i 1 with rfl | h1
   · simp
   simp [Ne.symm h3, Ne.symm h1]
+  grind
 
 -- The extra weight at index 2 makes even the split 2 + 2 → 1 + 3 decrease the rank.
 private def accelZeckWeight (i : ℕ) : ℕ :=

@@ -75,7 +75,8 @@ private theorem ring_bound : ∃ n : ℕ, ∀ (K : Type u) [Field K] (x : R →+
   refine ⟨n, ?_⟩
   intro K _ x m f hx hf
   let := x.toAlgebra
-  let g (i : Fin m) : S →ₐ[R] K := ⟨f i, fun r => congrArg (fun t => t r) (hx i)⟩
+  let g (i : Fin m) : S →ₐ[R] K :=
+    { toRingHom := f i, commutes' := fun r => congrArg (fun t => t r) (hx i) }
   exact rank_bound a b e g (fun i j h => hf (congrArg AlgHom.toRingHom h))
 
 end Rings

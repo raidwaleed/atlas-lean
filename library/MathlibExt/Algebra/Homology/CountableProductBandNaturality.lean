@@ -65,7 +65,7 @@ def countableProductBandIntervalMap :
   (q M N hMN).inv ≫
     cokernel.map (t M N hMN) (t M' N' hM'N') (t N' N hN'N) (t M' M hM'M)
       (countableProductTailMap_interval_square K X χ b a hrow M N hMN M' N'
-        hM'N' hM'M hN'N) ≫
+        hM'N' hM'M hN'N).symm ≫
     (q M' N' hM'N').hom
 
 /-- The original smaller-tail projection characterizes the computed interval map. -/

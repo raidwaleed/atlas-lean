@@ -127,12 +127,13 @@ theorem exists_lift (p : ℕ) [Fact p.Prime] (w : W p →+* B) (hs : w.Smooth)
   have hp : (p : A) = 0 := by
     rw [← map_natCast q, ← RingHom.mem_ker, hk]
     exact Ideal.subset_span (Set.mem_singleton _)
-  let Q : B →ₐ[W p] A := ⟨q, fun _ => rfl⟩
+  let Q : B →ₐ[W p] A := { toRingHom := q, commutes' := fun _ => rfl }
   let F : B →ₐ[W p] A :=
-    ⟨(primePowerEndomorphism A p hp).comp q, fun c => by
-      obtain ⟨n, rfl⟩ := exists_natCast p c
-      rw [map_natCast, map_natCast]
-      exact map_natCast ((primePowerEndomorphism A p hp).comp q) n⟩
+    { toRingHom := (primePowerEndomorphism A p hp).comp q
+      commutes' := fun c => by
+        obtain ⟨n, rfl⟩ := exists_natCast p c
+        rw [map_natCast, map_natCast]
+        exact map_natCast ((primePowerEndomorphism A p hp).comp q) n }
   refine ⟨w, hs, hq, hk, (Algebra.FormallySmooth.liftOfSurjective F Q hq hn).toRingHom,
     fun b => ?_⟩
   exact (Algebra.FormallySmooth.liftOfSurjective_apply F Q hq hn b).trans

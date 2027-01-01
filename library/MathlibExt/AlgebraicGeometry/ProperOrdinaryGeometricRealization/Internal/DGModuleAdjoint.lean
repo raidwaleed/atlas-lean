@@ -103,7 +103,7 @@ theorem exists_finite_sum {ι : Type w} [HasColimitsOfShape (Discrete ι) (Modul
       apply (cancel_epi (PreservesCoproduct.iso E K).inv).mp
       apply Sigma.hom_ext
       intro j
-      rw [PreservesCoproduct.inv_hom, ι_comp_sigmaComparison_assoc, comp_zero, comp_zero]
+      rw [PreservesCoproduct.iso_inv, ι_comp_sigmaComparison_assoc, comp_zero, comp_zero]
       ext w
       exact (Submodule.Quotient.mk_eq_zero P).2
         (Submodule.mem_iSup_of_mem j ⟨w, rfl⟩)

@@ -39,7 +39,7 @@ example (α : Fin 3 ≃ ZMod 3) :
     intro j hj
     by_contra h
     simp only [mem_union, mem_range, mem_singleton, not_or] at h
-    have hj₁ : 1 ≠ j := by omega
+    have hj₁ : j ≠ 1 := by omega
     have hcoeff := mem_support_iff.mp hj
     simp only [P, mem_insert, mem_singleton] at hp
     rcases hp with rfl | rfl | rfl | rfl <;>

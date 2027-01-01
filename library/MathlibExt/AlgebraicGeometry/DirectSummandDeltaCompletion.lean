@@ -202,7 +202,7 @@ private theorem exists_completion (hB : Function.Bijective (DeltaRing.frobenius 
   · obtain ⟨b, z, hz, rfl⟩ := AdicCompletion.exists_eq_algebraMap_add J hJ n y
     exact ⟨b, by rw [add_sub_cancel_left]; exact hz⟩
   · rw [← AdicCompletion.ker_evalₐ_eq_map_pow J hJ n, RingHom.mem_ker,
-      AdicCompletion.evalₐ_algebraMap, Ideal.Quotient.eq_zero_iff_mem] at hb
+      RingHom.coe_coe, AdicCompletion.evalₐ_algebraMap, Ideal.Quotient.eq_zero_iff_mem] at hb
     exact hb
 
 end Completion

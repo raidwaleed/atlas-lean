@@ -302,10 +302,10 @@ private def matrixEquiv (n r s : ℕ) :
     {A : Matrix (Fin n) (Fin n) K // A.rank = r ∧ (A ^ 2).rank = s} ≃
       {f : End K (Fin n → K) // finrank K f.range = r ∧ finrank K (f ^ 2).range = s} := by
   refine toLinAlgEquiv'.toEquiv.subtypeEquiv (fun A => ?_)
-  have h : (A ^ 2).rank = finrank K ((toLinAlgEquiv' A) ^ 2).range :=
-    congrArg (fun f : End K (Fin n → K) => finrank K f.range) (map_pow toLinAlgEquiv' A 2)
-  change A.rank = r ∧ (A ^ 2).rank = s ↔ A.rank = r ∧ finrank K ((toLinAlgEquiv' A) ^ 2).range = s
-  rw [h]
+  have h : (A ^ 2).rank = finrank K ((toLinAlgEquiv' A) ^ 2).range := by
+    rw [← map_pow]
+    exact (A ^ 2).finrank_range_mulVecLin.symm
+  exact and_congr (Eq.congr_left A.finrank_range_mulVecLin.symm) (Eq.congr_left h)
 
 private theorem feasible [FiniteDimensional K V] (f : End K V) {n r s : ℕ}
     (hn : finrank K V = n) (hr : finrank K f.range = r) (hs : finrank K (f ^ 2).range = s) :

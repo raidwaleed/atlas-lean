@@ -512,8 +512,8 @@ public theorem ringBoard_obstruction (n : ℕ) :
     Nat.card (State (ringBoard n)) = 2 ∧ switchGraph (ringBoard n) = ⊥ := by
   classical
   let r := finRotate (n + 3)
-  have moves (i : Fin (n + 3)) : r i ≠ i := Equiv.Perm.mem_support.mp (by
-    change i ∈ (finRotate (n + 3)).support; rw [support_finRotate]; apply mem_univ)
+  have moves (i : Fin (n + 3)) : r i ≠ i := Equiv.Perm.mem_supportFinset_iff.mp (by
+    change i ∈ (finRotate (n + 3)).supportFinset; rw [supportFinset_finRotate]; apply mem_univ)
   have states (p : State (ringBoard n)) : p.val = Equiv.refl _ ∨ p.val = r := by
     by_cases id : ∀ i, p.val i = i
     · exact .inl (Equiv.ext id)

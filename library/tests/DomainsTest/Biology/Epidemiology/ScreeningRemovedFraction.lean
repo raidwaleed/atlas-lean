@@ -44,7 +44,7 @@ example (h : ¬ BddBelow {t : ℤ | L < V t ∧ t ≡ (φ : ℤ) [ZMOD (D : ℤ)
       exact not_le.2 (WithTop.coe_lt_top t) (hb ⟨t, ht, rfl⟩)
     | coe b => exact h ⟨b, fun t ht ↦ WithTop.coe_le_coe.1 (hb ⟨t, ht, rfl⟩)⟩
   rw [firstPositiveTest]
-  exact ite_eq_left (Or.inr hS)
+  exact WithTop.sInf_of_not_bddBelow hS
 
 -- With no positive scheduled test and no self-isolation, the person never isolates and the
 -- removed fraction is `0`.

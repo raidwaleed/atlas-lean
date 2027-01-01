@@ -60,6 +60,7 @@ theorem threshold (d : ℕ) (S : Finset ℝ) (one : 1 ∈ S) :
     have cr (j : ℕ) : B.coeff j=if j ≤ d then |Z.coeff j|+1 else 0 := by
       dsimp only [B]; rw [finsetSum_coeff]
       simp only [coeff_monomial_apply,sum_ite_eq',mem_range,Nat.lt_succ_iff]
+      simp
     have bn : B.natDegree ≤ d := natDegree_le_iff_coeff_eq_zero.mpr
       (fun j hj ↦ by simp [cr,not_le.mpr hj])
     have mass : 0 < B.eval 1 := by

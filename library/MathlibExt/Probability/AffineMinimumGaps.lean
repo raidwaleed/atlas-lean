@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Data.Finset.Max
 import Mathlib.Tactic
+public import Mathlib.Algebra.Order.CauSeq.BigOperators
 
 /-!
 # Cyclic gaps determine minima under affine permutations

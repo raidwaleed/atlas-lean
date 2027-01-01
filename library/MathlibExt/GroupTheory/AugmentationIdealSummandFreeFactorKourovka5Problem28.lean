@@ -157,6 +157,7 @@ private lemma exists_function {H : Subgroup G} {p : G → MonoidAlgebra ℤ G}
     intro h hh x
     simp only [hpH h hh, MonoidAlgebra.one_def, MonoidAlgebra.coeff_sub, MonoidAlgebra.coeff_single,
       Finsupp.sub_apply, Finsupp.single_apply]
+    simp [eq_comm]
   -- the coefficient of `g` in `p g`
   let F : G → ℤ := fun x => (p x).coeff x
   have hF : ∀ y g, F (y * g) = F y + (p g).coeff (y * g) := by

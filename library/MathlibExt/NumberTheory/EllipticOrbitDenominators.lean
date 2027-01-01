@@ -86,10 +86,10 @@ Source: Keith Conrad, *SL₂(ℤ)*, Theorem A.4, p. 16,
 <https://kconrad.math.uconn.edu/blurbs/grouptheory/SL(2,Z).pdf>, which proves both directions.
 The proof of the converse via reduced binary quadratic forms is derived here. -/
 public theorem elliptic_orbit_denominators (z : ℍ) :
-    ((∃ g : SL(2, ℤ), z = g • I) ↔ ∃ a c : ℤ, 0<c ∧ c∣a^2+1 ∧ (z:ℂ)=(a+I)/c) ∧
+    ((∃ g : SL(2, ℤ), z = g • UpperHalfPlane.I) ↔ ∃ a c : ℤ, 0<c ∧ c∣a^2+1 ∧ (z:ℂ)=(a+UpperHalfPlane.I)/c) ∧
     ((∃ g : SL(2, ℤ), z = g • ρ) ↔ ∃ a c : ℤ, 0<c ∧ c∣a^2-a+1 ∧ (z:ℂ)=(a+ρ)/c) := by
   constructor
-  · simpa using orbitCriterion 0 (Or.inl rfl) I z (by simp [coe_I])
+  · simpa using orbitCriterion 0 (Or.inl rfl) UpperHalfPlane.I z (by simp [coe_I])
   · simpa using orbitCriterion 1 (Or.inr rfl) ρ z (by rw [ρ_sq]; push_cast; ring)
 
 end MathlibExt.NumberTheory

@@ -95,7 +95,7 @@ theorem distribution_of_approximations {P : ℕ → Measure Ω} [∀ k, IsProbab
     (tendstoInDistribution_iff_forall_integral_rclike_tendsto ℝ
       (hY n).forall_aemeasurable (hY n).aemeasurable_limit).mp (hY n)
         (BoundedContinuousFunction.ofNormedAddCommGroup g hl.continuous _ (test_bound hm (Z ω₀)))
-  simp only [ProbabilityMeasure.coe_mk, integral_map (hX _) hl.continuous.aestronglyMeasurable,
+  simp only [MeasureTheory.Measure.coe_toProbabilityMeasure, integral_map (hX _) hl.continuous.aestronglyMeasurable,
     integral_map hZ hl.continuous.aestronglyMeasurable]
   refine Metric.tendsto_nhds.mpr fun η hη => ?_
   let δ := η / 3 / ((L : ℝ) + M + 1)

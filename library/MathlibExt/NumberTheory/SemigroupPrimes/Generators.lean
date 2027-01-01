@@ -135,7 +135,7 @@ private theorem tendsto_modulus {h : ℤ} (hh : h ≠ 0) :
 
 private theorem realizes (h : ℤ) :
     ∃ χ : AddChar (ZMod (g.modulus h)) ℂ, χ.IsPrimitive ∧
-      ∀ n : ℕ, fourier h (g.position n : UnitAddCircle) = χ n := by
+      ∀ n : ℕ, AddCircle.fourier h (g.position n : UnitAddCircle) = χ n := by
   let x := g.frequency h
   let f : {f : ℤ →+ ZMod g.c // f (g.modulus h) = 0} :=
     ⟨zmultiplesHom _ x, by
@@ -159,7 +159,7 @@ private theorem realizes (h : ℤ) :
       change (n : ℤ) • x = _
       rw [natCast_zsmul, nsmul_eq_mul]
     rw [AddChar.compAddMonoidHom_apply, he, position, residue, ← ZMod.toAddCircle_apply,
-      fourier_apply, ← map_zsmul, zsmul_eq_mul]
+      AddCircle.fourier_apply, ← map_zsmul, zsmul_eq_mul]
     have hx : (h : ZMod g.c) * (g.inverse * (n : ZMod g.c)) = n * x := by
       unfold x frequency
       ring
@@ -185,7 +185,7 @@ Fourier character of frequency `h` at the normalized residues of primes up to `t
 `log p / (tcd)`. This sum tends to zero as `c` tends to infinity. -/
 theorem tendsto_frequency {h : ℤ} (hh : h ≠ 0) {t : ℝ} (ht : 0 < t) :
     Tendsto (fun g : Generators =>
-      primeSum (t * g.area) (fun n => fourier h (g.position n : UnitAddCircle)) /
+      primeSum (t * g.area) (fun n => AddCircle.fourier h (g.position n : UnitAddCircle)) /
         ↑(t * g.area)) large (𝓝 0) :=
   prime_phase (tendsto_area.const_mul_atTop ht) (tendsto_modulus hh)
     (modulus_range h ht) (Eventually.of_forall fun g => g.realizes h)

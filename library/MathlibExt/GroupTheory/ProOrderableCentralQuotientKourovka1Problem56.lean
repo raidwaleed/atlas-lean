@@ -340,6 +340,7 @@ private lemma shift_eq_one {n : ℤ} (he : τ n = 1) : n = 0 := by
   by_contra hn
   have hc := congrArg (fun p : R => p.coeff 0) he
   simp [hn] at hc
+  omega
 
 private lemma q_trivial {n : ℤ} {a : A} (he : q n a = 1) : n = 0 ∧ a = 0 := by
   have hc := Subgroup.mem_center_iff.mp ((QuotientGroup.eq_one_iff _).mp he)

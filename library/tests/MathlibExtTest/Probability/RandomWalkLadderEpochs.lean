@@ -80,6 +80,7 @@ example : coins {w | (2 : WithTop ℕ) < hittingAfter (randomWalkPartialSum step
     change (↑(1 / 2 : ℝ≥0) : ℝ≥0∞) = 1 / 2
     norm_num [ENNReal.coe_div]
   simp [hh]
+  simp_all
 
 -- Independent steps can have atoms and need not be symmetric. With random steps in {0,-1}
 -- every positive-rank ladder epoch has probability zero of being finite.

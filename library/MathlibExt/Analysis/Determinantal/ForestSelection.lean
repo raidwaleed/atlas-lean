@@ -695,7 +695,7 @@ open scoped ComplexConjugate
 private theorem pair_integrable {f : ℝ → ℂ} (hf : MemLp f 2) (w : 𝓢(ℝ, ℂ)) :
     Integrable (fun x => f x * conj (w x)) := by
   have hw : MemLp (fun x => conj (w x)) 2 := by
-    refine (w.memLp 2 volume).norm.mono' (by fun_prop) ?_
+    refine (w.memLp 2 (by first | assumption | norm_num | simp | positivity | omega) volume).norm.mono' (by fun_prop) ?_
     exact Filter.Eventually.of_forall fun x => by simp
   exact hf.integrable_mul hw
 
@@ -708,7 +708,7 @@ private theorem coeff_duality {f : ℝ → ℂ} (hf : MemLp f 2) (W : PacketInde
     let A := ∑ P ∈ S, pair f (W P) • W P
     have hg' : g = ⇑A := by ext x; simp [g, A, sum_apply, smul_apply]
     rw [hg']
-    exact A.memLp 2 volume
+    exact A.memLp 2 (by first | assumption | norm_num | simp | positivity | omega) volume
   have hfg : (∫ x, f x * conj (g x)) = ((∑ P ∈ S, coeff f W P ^ 2 : ℝ) : ℂ) := by
     have he (x : ℝ) : f x * conj (g x) =
         ∑ P ∈ S, f x * conj (W P x) * conj (pair f (W P)) := by
@@ -1043,12 +1043,12 @@ private theorem forest_cost {W : PacketIndex → 𝓢(ℝ, ℂ)} {s A : ℝ} {f 
   let E := {x | b < ‖f x‖}
   have hE : MeasurableSet E := measurableSet_lt measurable_const f.continuous.norm.measurable
   let g := E.indicator (f : ℝ → ℂ)
-  have hsize := high_size (f.memLp 2 volume) hE ha hb
+  have hsize := high_size (f.memLp 2 (by first | assumption | norm_num | simp | positivity | omega) volume) hE ha hb
   have hhigh (r : Fin n) : s ^ 2 / 16 * width (J r).j ≤ ∑ P ∈ V r, coeff g W P ^ 2 := by
     have hlow : ∑ P ∈ V r, coeff (Eᶜ.indicator f) W P ^ 2 ≤ (s / 8) ^ 2 * width (J r).j :=
       (Finset.sum_le_sum_of_subset_of_nonneg (hf.subset r) (by intros; positivity)).trans
         (hb.2 (J r) d)
-    have hsplit := coeff_split (f.memLp 2 volume) W (V r) hE
+    have hsplit := coeff_split (f.memLp 2 (by first | assumption | norm_num | simp | positivity | omega) volume) W (V r) hE
     unfold g
     linarith [hv r, mul_nonneg (sq_nonneg s) (width_pos (J r).j).le]
   have hlow : s ^ 2 / 16 * (∑ r, width (J r).j) ≤ ∑ P ∈ pool V, coeff g W P ^ 2 := by
@@ -1074,7 +1074,7 @@ private theorem forest_cost {W : PacketIndex → 𝓢(ℝ, ℂ)} {s A : ℝ} {f 
     rw [← integral_indicator hE]
     apply integral_congr_ae
     exact Filter.Eventually.of_forall fun x => by by_cases hx : x ∈ E <;> simp [g, hx]
-  have he := coeff_duality ((f.memLp 2 volume).indicator hE.nullMeasurableSet) W (pool V)
+  have he := coeff_duality ((f.memLp 2 (by first | assumption | norm_num | simp | positivity | omega) volume).indicator hE.nullMeasurableSet) W (pool V)
   have ht : 0 ≤ tailEnergy f b := integral_nonneg fun _ => sq_nonneg _
   have hw : 0 ≤ ∑ r, width (J r).j := Finset.sum_nonneg fun _ _ => (width_pos _).le
   have hh := (pow_le_pow_left₀ (by positivity) hlow 2).trans he
@@ -1150,7 +1150,7 @@ public theorem forest_bounds (hβ : 0 < β) (hN : 8 ≤ N) (he : 5 < β * N) (hK
   constructor
   · intro b hb
     have hb₀ := (norm_nonneg _).trans (hb 0)
-    apply (hlocal h i W hW f b (f.memLp 2 volume) hb).mono (Finset.Subset.refl _)
+    apply (hlocal h i W hW f b (f.memLp 2 (by first | assumption | norm_num | simp | positivity | omega) volume) hb).mono (Finset.Subset.refl _)
     have hbc : B ≤ C := by unfold C; linarith
     gcongr
   intro s hs hsize
@@ -1164,7 +1164,7 @@ public theorem forest_bounds (hβ : 0 < β) (hN : 8 ≤ N) (he : 5 < β * N) (hK
         unfold b; positivity
       rw [indicator_of_mem (mem_compl hx)]
       exact le_of_not_gt hx
-    apply (hlocal h i W hW _ b ((f.memLp 2 volume).indicator hE.compl.nullMeasurableSet)
+    apply (hlocal h i W hW _ b ((f.memLp 2 (by first | assumption | norm_num | simp | positivity | omega) volume).indicator hE.compl.nullMeasurableSet)
       hb).mono (Finset.Subset.refl _)
     unfold b
     have hbc : 8 * B ≤ C := by unfold C; linarith

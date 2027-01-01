@@ -5,15 +5,14 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-module
 
-public import MathlibExt.AlgebraicTopology.ModelCategory.ReplacementData
-public import MathlibExt.AlgebraicTopology.ModelCategory.QuillenBrown
-public import Mathlib.AlgebraicTopology.ModelCategory.DerivabilityStructureCofibrant
-public import Mathlib.AlgebraicTopology.ModelCategory.DerivabilityStructureFibrant
-public import Mathlib.CategoryTheory.Functor.Derived.Adjunction
-public import Mathlib.CategoryTheory.Localization.Construction
-public import Mathlib.CategoryTheory.Localization.DerivabilityStructure.Derives
+import MathlibExt.AlgebraicTopology.ModelCategory.ReplacementData
+import MathlibExt.AlgebraicTopology.ModelCategory.QuillenBrown
+import Mathlib.AlgebraicTopology.ModelCategory.DerivabilityStructureCofibrant
+import Mathlib.AlgebraicTopology.ModelCategory.DerivabilityStructureFibrant
+import Mathlib.CategoryTheory.Functor.Derived.Adjunction
+import Mathlib.CategoryTheory.Localization.Construction
+import Mathlib.CategoryTheory.Localization.DerivabilityStructure.Derives
 
 /-!
 # The derived adjunction of the original separate replacements
@@ -23,9 +22,14 @@ actual left and right localization functors. Quillen Brown preservation
 and the cofibrant/fibrant derivability structures prove all four universal
 properties. The resulting unit, counit, Hom functions and triangles retain
 the original adjunction and the complete Q/q and R/r comparison maps.
+
+## Implementation notes
+
+This file and the files that import it have no `module` header. Their statements compare
+arrows whose sources and targets agree by unfolding `MorphismProperty.Q` and
+`Localization.Construction.lift`, and Mathlib does not expose these definitions to modules.
 -/
 
-@[expose] public section
 set_option autoImplicit false
 noncomputable section
 

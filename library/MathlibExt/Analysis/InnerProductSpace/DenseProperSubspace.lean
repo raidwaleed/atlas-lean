@@ -55,12 +55,12 @@ private theorem finite_support_of_mem {x : lp (fun _ : ℕ ↦ 𝕜) 2} (hx : x 
     refine (hy.union hz).subset fun k hk ↦ ?_
     by_contra h
     simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_not] at h
-    exact hk (by rw [lp.coeFn_add, Pi.add_apply, h.1, h.2, add_zero])
+    exact hk (by rw [FunLike.coe_add, Pi.add_apply, h.1, h.2, add_zero])
   | smul c y _ hy =>
     refine hy.subset fun k hk ↦ ?_
     by_contra h
     simp only [Set.mem_ofPred_eq, not_not] at h
-    exact hk (by rw [lp.coeFn_smul, Pi.smul_apply, h, smul_zero])
+    exact hk (by rw [FunLike.coe_smul, Pi.smul_apply, h, smul_zero])
 
 /-- The square-summable sequence with terms $1/(k+1)$ for $k\ge0$, none of them zero. -/
 private noncomputable def harmonic : lp (fun _ : ℕ ↦ 𝕜) 2 :=
@@ -76,7 +76,7 @@ private theorem harmonic_not_mem : harmonic 𝕜 ∉ finSpan 𝕜 := by
   intro h
   refine Set.infinite_univ (α := ℕ) ((finite_support_of_mem 𝕜 h).subset fun k _ ↦ ?_)
   change harmonic 𝕜 k ≠ 0
-  simp only [harmonic, ne_eq, RCLike.ofReal_eq_zero, one_div, inv_eq_zero]
+  simp only [harmonic, lp.coe_mk, ne_eq, RCLike.ofReal_eq_zero, one_div, inv_eq_zero]
   positivity
 
 /-- **A proper subspace of $\ell^2$ with zero orthogonal complement.** Over $\mathbb R$ or

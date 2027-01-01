@@ -323,7 +323,8 @@ private theorem exists_minor_eq [Finite E]
   have h1 : Module.finrank k (LinearMap.ker A.mulVecLin) = n + 1 := by
     have h2 := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
     have h3 : Module.finrank k (LinearMap.range A.mulVecLin) = r := by
-      rw [← hr]; exact A.rank_eq_finrank_span_row
+      rw [← hr, Matrix.finrank_range_mulVecLin]
+      exact A.rank_eq_finrank_span_row
     rw [h3, Module.finrank_fin_fun] at h2
     omega
   let b := Module.finBasisOfFinrankEq k (LinearMap.ker A.mulVecLin) h1

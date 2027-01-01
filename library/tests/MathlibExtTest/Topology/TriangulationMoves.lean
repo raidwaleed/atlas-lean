@@ -25,7 +25,7 @@ example (h : IsSimplicialComplex T) : Triangulates h T := by
     simp only [realization, SimplicialComplex.space, Set.image_iUnion, LinearMap.image_convexHull]
     ext x
     simp [SimplicialComplex.onFinsupp, SimplicialComplex.ofAffineIndependent,
-      PreAbstractSimplicialComplex.map, a, Finset.nonempty_iff_ne_empty, and_comm, Set.image_image]
+      PreAbstractSimplicialComplex.map, a, Finset.ne_empty_iff_nonempty, and_comm, Set.image_image]
   exact ⟨h, Homeomorph.refl _, hi, hi⟩
 
 -- An edge contributes both its vertices and the edge itself, but not the empty face.

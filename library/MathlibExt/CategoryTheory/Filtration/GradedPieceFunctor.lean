@@ -85,7 +85,7 @@ abbrev gradedPieceMap {F G : FilteredObject C I} (f : F ⟶ G) :
 theorem gradedPieceMap_eq_cokernel_map {F G : FilteredObject C I} (f : F ⟶ G) :
     gradedPieceMap u f =
       cokernel.map (F.filtration.diagram.map u) (G.filtration.diagram.map u)
-        (f.natTrans.app i) (f.natTrans.app j) (f.natTrans.naturality u) := rfl
+        (f.natTrans.app i) (f.natTrans.app j) (f.natTrans.naturality u).symm := rfl
 
 /-- The induced grade map retains the original quotient projection. -/
 @[reassoc]

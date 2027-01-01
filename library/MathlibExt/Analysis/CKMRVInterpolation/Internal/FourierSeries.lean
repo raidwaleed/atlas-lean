@@ -160,7 +160,7 @@ private lemma perHol (hc : PolyBdd c) : PerHol (qser c) :=
 -- The Fourier coefficients of a series with polynomially bounded coefficients `cₙ` are the `cₙ`.
 lemma qc_qser (hc : PolyBdd c) (n : ℕ) : qc n (qser c) = c n := by
   have h := hc.perHol
-  exact (qExpansion_coeff_unique (⟨qser c, h.hol.continuous⟩ : C(ℍ, ℂ)) one_pos h.analyticAt
+  exact (qExpansion_coeff_unique one_pos h.analyticAt
     (fun z ↦ by simpa only [smul_eq_mul] using! hc.hasSum z) n).symm
 
 end PolyBdd

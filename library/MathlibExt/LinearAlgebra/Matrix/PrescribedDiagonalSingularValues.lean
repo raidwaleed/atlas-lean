@@ -152,6 +152,7 @@ private lemma unitary_signed {n : ℕ} (U : unitaryGroup (Fin (n + 1)) ℂ) :
   let X := ((1 : CMat (n + 1)) + Q.val).submatrix Fin.castSucc id
   obtain ⟨v, hv, ker⟩ : ∃ v ≠ 0, X *ᵥ v = 0 := by
     have rank := X.mulVecLin.finrank_range_add_finrank_ker
+    simp only [Matrix.finrank_range_mulVecLin] at rank
     change X.rank + _ = _ at rank
     have le := X.rank_le_card_height
     simp only [Module.finrank_pi, Fintype.card_fin] at rank le

@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Polynomial.Degree.Lemmas
 public import Mathlib.Analysis.Analytic.Basic
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # The polynomial in the residue at a pole

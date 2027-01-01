@@ -409,7 +409,7 @@ private theorem exists_baseChange_quotient : ∃ (T : Type) (_ : CommRing T)
     change (Ideal.Quotient.mk _ a₂ ⊗ₜ 1 : T) * (1 ⊗ₜ Ideal.Quotient.mk _ a₁ : T) = _
     rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
   have hψJ : ∀ x ∈ J, ψ₀ x = 0 := by
-    have h : J ≤ RingHom.ker ψ₀ := by
+    have h : J ≤ RingHom.ker (RingHomClass.toRingHom ψ₀) := by
       rw [Ideal.map_le_iff_le_comap]
       intro a ha
       change ψ₀ (algebraMap A _ a) = 0

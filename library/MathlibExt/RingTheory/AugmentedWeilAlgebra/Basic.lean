@@ -36,7 +36,7 @@ universe u v
 /-- An augmented Weil algebra over a field `𝕜`: a commutative `𝕜`-algebra `carrier`, with
 underlying type in `Type (max u v)`, that is finite as a `𝕜`-module, together with an
 augmentation `augmentation : carrier →ₐ[𝕜] 𝕜` and a natural number `order` such that
-`RingHom.ker augmentation ^ (order + 1) = ⊥`. The bound `order` is data and need not be the
+`RingHom.ker (RingHomClass.toRingHom augmentation) ^ (order + 1) = ⊥`. The bound `order` is data and need not be the
 least such bound. -/
 structure AugmentedWeilAlgebra (𝕜 : Type v) [Field 𝕜] where
   /-- The commutative `𝕜`-algebra, with underlying type in `Type (max u v)`. -/
@@ -47,8 +47,8 @@ structure AugmentedWeilAlgebra (𝕜 : Type v) [Field 𝕜] where
   moduleFinite : Module.Finite 𝕜 carrier
   /-- The chosen bound: the `(order + 1)`-st power of the augmentation ideal vanishes. -/
   order : ℕ
-  /-- `RingHom.ker augmentation ^ (order + 1) = ⊥`. -/
-  augmentationKernel_pow_succ : RingHom.ker augmentation ^ (order + 1) = ⊥
+  /-- `RingHom.ker (RingHomClass.toRingHom augmentation) ^ (order + 1) = ⊥`. -/
+  augmentationKernel_pow_succ : RingHom.ker (RingHomClass.toRingHom augmentation) ^ (order + 1) = ⊥
 
 namespace AugmentedWeilAlgebra
 
@@ -59,9 +59,9 @@ instance (W : AugmentedWeilAlgebra.{u} 𝕜) : Module.Finite 𝕜 W.carrier :=
   W.moduleFinite
 
 /-- Every element of the augmentation ideal of an augmented Weil algebra is nilpotent:
-`RingHom.ker W.augmentation ≤ nilradical W.carrier`. -/
+`RingHom.ker (RingHomClass.toRingHom W.augmentation) ≤ nilradical W.carrier`. -/
 theorem ker_augmentation_le_nilradical (W : AugmentedWeilAlgebra.{u} 𝕜) :
-    RingHom.ker W.augmentation ≤ nilradical W.carrier := fun x hx ↦
+    RingHom.ker (RingHomClass.toRingHom W.augmentation) ≤ nilradical W.carrier := fun x hx ↦
   mem_nilradical.mpr ⟨W.order + 1, by
     simpa [W.augmentationKernel_pow_succ] using Ideal.pow_mem_pow hx (W.order + 1)⟩
 

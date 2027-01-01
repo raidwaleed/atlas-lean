@@ -93,6 +93,7 @@ example :
   have hdet := congrArg (Int.castRingHom ℝ) h0
   rw [RingHom.map_det_submatrix, hmap] at hdet
   simp
+  simp_all
 
 /-- The weighted theorem applies to arbitrary conductances on the triangle. -/
 example (c : Sym2 (Fin 3) → ℝ) :

@@ -149,13 +149,13 @@ theorem homologyCokernelIso_naturality {K L K' L' : HomologicalComplex C c}
     F.map (cokernel.map (HomologicalComplex.homologyMap f i)
         (HomologicalComplex.homologyMap g i)
         (HomologicalComplex.homologyMap u i) (HomologicalComplex.homologyMap v i)
-        (homology_square f g u v w i)) ≫ (homologyCokernelIso F g i).hom =
+        (homology_square f g u v w i).symm) ≫ (homologyCokernelIso F g i).hom =
       (homologyCokernelIso F f i).hom ≫
         cokernel.map (HomologicalComplex.homologyMap ((F.mapHomologicalComplex c).map f) i)
           (HomologicalComplex.homologyMap ((F.mapHomologicalComplex c).map g) i)
           (HomologicalComplex.homologyMap ((F.mapHomologicalComplex c).map u) i)
           (HomologicalComplex.homologyMap ((F.mapHomologicalComplex c).map v) i)
-          (homology_square _ _ _ _ (mapped_square F f g u v w) i) := by
+          (homology_square _ _ _ _ (mapped_square F f g u v w) i).symm := by
   letI : Epi (F.map (cokernel.π (HomologicalComplex.homologyMap f i))) :=
     (epi_comp_iff_of_isIso _
       (PreservesCokernel.iso F (HomologicalComplex.homologyMap f i)).hom).1

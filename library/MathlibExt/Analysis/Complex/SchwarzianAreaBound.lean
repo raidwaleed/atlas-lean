@@ -12,6 +12,7 @@ public import MathlibExt.Analysis.Ramanujan.Chudnovsky.Schwarzian
 import Mathlib.Analysis.Complex.RemovableSingularity
 import MathlibExt.Analysis.Complex.AreaTheoremTwoCoefficients
 import MathlibExt.Analysis.Complex.InjectiveHolomorphic
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # A bound for the Schwarzian derivative of an injective function and for its derivative

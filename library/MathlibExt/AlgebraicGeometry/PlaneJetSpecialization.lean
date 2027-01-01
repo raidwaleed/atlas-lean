@@ -138,9 +138,9 @@ theorem specialize_plane_jets {e : A →+* K} (he : Function.Injective e) (φ : 
     have hn : i ≠ planeExp a b := by
       rintro rfl
       exact MvPolynomial.mem_support_iff.mp hi (hd a b hab)
-    simp [v, hn]
+    simp [v, hn.symm]
   obtain ⟨g, hg, hg', hp'⟩ := specialize_aux he φ hf hp v hs hv (by simp [v])
-    (by intro i _ j _ h; simp [v, h])
+    (by intro i _ j _ h; simp [v, h.symm])
   exact ⟨_, hg, hg'.map φ, hp'⟩
 
 end MathlibExt

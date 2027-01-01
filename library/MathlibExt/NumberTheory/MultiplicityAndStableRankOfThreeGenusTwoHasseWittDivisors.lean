@@ -489,10 +489,9 @@ private lemma irr (b : I) (a : Item) (ok : valid b a) :
           ite_eq_right (Nat.succ_ne_zero m), Nat.add_sub_cancel]
       rwa [h] at e
   have card : Nat.card (K b) = p b := by rw [Nat.card_eq_fintype_card, ZMod.card]
-  rw [Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime
-      (by omega : 0 < g.natDegree),
+  rw [Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime,
     hdg, card]
-  constructor
+  refine ⟨by omega, ?_, ?_⟩
   · apply AdjoinRoot.mk_eq_zero.mp; change f (X ^ ((p b) ^ a.deg) - X) = 0
     rw [map_sub, map_pow]; change x ^ ((p b) ^ a.deg) - x = 0
     rw [← powL a.deg le_rfl, finish, readX]; exact sub_self _
@@ -861,7 +860,7 @@ private lemma rankTwo {R : Type*} [Field R] [DecidableEq R]
       apply Matrix.mulVec_surjective_iff_rank_eq_card.mpr; exact e
     have nz : M.rank ≠ 0 := by
       intro e; apply z
-      rw [Matrix.rank_eq_finrank_span_cols, Submodule.finrank_eq_zero] at e
+      rw [← Matrix.finrank_span_range_col, Submodule.finrank_eq_zero] at e
       apply Matrix.ext; intro i j
       have c : M.col j ∈ Submodule.span R (Set.range M.col) :=
         Submodule.subset_span (Set.mem_range_self j)

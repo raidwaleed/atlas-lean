@@ -36,10 +36,9 @@ private lemma ir : Irreducible (pol ℚ) := by
     dsimp [f, pol, g, x]
     linear_combination (3 * X ^ 6 - 2 * X ^ 4 - 3 * X ^ 2) * c
   have dg : f.natDegree = 4 := by dsimp [f, pol]; compute_degree!
-  have iff :=
-    Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (f := f) (by omega)
+  have iff := Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (f := f)
   have irr : Irreducible f := by
-    rw [iff, dg, Nat.card_zmod]; constructor
+    rw [iff, dg, Nat.card_zmod, and_iff_right (by decide : 0 < 4)]; constructor
     · let y := x ^ 8
       refine
         ⟨g *

@@ -394,7 +394,8 @@ private theorem l2_duality {u : AmbientSpace → ℂ} (hu : Continuous u) {M : �
   have he : eLpNorm g 2 volume = eLpNorm (v n) 2 volume :=
     eLpNorm_congr_norm_ae hg.aestronglyMeasurable (hmeas n)
       (ae_of_all _ fun _ ↦ Complex.norm_conj _)
-  have hg₂ : MemLp g 2 volume := he.trans_lt hv.eLpNorm_lt_top
+  have hg₂ : MemLp g 2 volume :=
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).mpr (he.trans_lt hv.eLpNorm_lt_top)
   have hpair : (∫ x, u x * g x) = inner ℂ (hv.toLp _) (hv.toLp _) := by
     rw [L2.inner_def]
     apply integral_congr_ae

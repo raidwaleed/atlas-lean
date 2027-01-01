@@ -47,15 +47,15 @@ collisions. The alternate-address switch model and its exact cycle certificate a
 theorem switches (a b : I → B) (different : ∀ i, b i ≠ a i) (key : I) (menu : Finset I) (k : ℕ) :
     let target := fun (S : Finset I) i ↦ if i∈S then b i else a i
     let good := fun S ↦ ∀ v,occupancy (target S) v=occupancy a v
-    let links := fun (σ : Perm I) ↦ ∀ i ∈ σ.support,a (σ i)=b i
-    (∀ S,good S ↔ ∃ σ : Perm I,σ.support=S ∧ links σ) ∧
+    let links := fun (σ : Perm I) ↦ ∀ i ∈ σ.supportFinset,a (σ i)=b i
+    (∀ S,good S ↔ ∃ σ : Perm I,σ.supportFinset=S ∧ links σ) ∧
       ((∃ S,key∈S ∧ S⊆menu ∧ S.card≤k ∧ good S) ↔
-        ∃ σ : Perm I,σ.IsCycle ∧ key∈σ.support ∧ σ.support⊆menu ∧ σ.support.card≤k ∧ links σ) := by
+        ∃ σ : Perm I,σ.IsCycle ∧ key∈σ.supportFinset ∧ σ.supportFinset⊆menu ∧ σ.supportFinset.card≤k ∧ links σ) := by
   classical
   intro target good links
   have counted (f : I → B) v : occupancy f v=∑ i,if f i=v then 1 else 0 := by
     simp [occupancy]
-  have char S : good S ↔ ∃ σ : Perm I,σ.support=S ∧ links σ := by
+  have char S : good S ↔ ∃ σ : Perm I,σ.supportFinset=S ∧ links σ := by
     constructor
     · intro ok; let alt := fun i : S ↦ b i.val; let home := fun i : S ↦ a i.val
       have fibre v : Fintype.card {i : S // alt i=v}=Fintype.card {i : S // home i=v} := by
@@ -76,23 +76,23 @@ theorem switches (a b : I → B) (different : ∀ i, b i ≠ a i) (key : I) (men
       have edge i (hi : i∈S) : a (σ i)=b i := by
         rw [show σ i=(τ ⟨i,hi⟩).val from ofSubtype_apply_of_mem τ hi]
         exact Equiv.ofFiberEquiv_map e ⟨i,hi⟩
-      have support : σ.support=S := by
-        ext i; rw [mem_support]; constructor
+      have support : σ.supportFinset=S := by
+        ext i; rw [mem_supportFinset_iff]; constructor
         · intro ne; by_contra out; exact ne (ofSubtype_apply_of_not_mem τ out)
         · intro inside fixed; have e := edge i inside; rw [fixed] at e; exact different i e.symm
       exact ⟨σ,support,fun i h ↦ edge i (support ▸ h)⟩
-    · rintro ⟨σ,rfl,h⟩ v; have rel i : target σ.support i=a (σ i) := by
-        dsimp [target]; by_cases hi : i∈σ.support; · simp [hi,h i hi]
-        simp [hi,notMem_support.mp hi]
+    · rintro ⟨σ,rfl,h⟩ v; have rel i : target σ.supportFinset i=a (σ i) := by
+        dsimp [target]; by_cases hi : i∈σ.supportFinset; · simp [hi,h i hi]
+        simp [hi,notMem_supportFinset_iff.mp hi]
       rw [counted,counted]; simp_rw [rel]; exact Equiv.sum_comp σ (fun i ↦ if a i=v then 1 else 0)
   refine ⟨char,?_⟩; constructor
   · rintro ⟨S,atKey,allow,under,h⟩; obtain ⟨σ,sup,edge⟩ := (char S).mp h
-    have hk : key∈σ.support := sup ▸ atKey; let τ := σ.cycleOf key
-    have sub : τ.support⊆σ.support := support_cycleOf_le σ key
-    refine ⟨τ,isCycle_cycleOf σ (mem_support.mp hk),mem_support.mpr ?_,sub.trans (sup ▸ allow),
+    have hk : key∈σ.supportFinset := sup ▸ atKey; let τ := σ.cycleOf key
+    have sub : τ.supportFinset⊆σ.supportFinset := supportFinset_cycleOf_le σ key
+    refine ⟨τ,isCycle_cycleOf σ (mem_supportFinset_iff.mp hk),mem_supportFinset_iff.mpr ?_,sub.trans (sup ▸ allow),
       (card_le_card sub).trans (sup ▸ under),?_⟩
-    · rwa [cycleOf_apply_self,← mem_support]
-    · intro i hi; have sc := (mem_support_cycleOf_iff.mp hi).1
+    · rwa [cycleOf_apply_self,← mem_supportFinset_iff]
+    · intro i hi; have sc := (mem_supportFinset_cycleOf_iff.mp hi).1
       change a ((σ.cycleOf key) i)=_; rw [sc.cycleOf_apply]; exact edge i (sub hi)
   · rintro ⟨σ,_,atKey,allow,under,h⟩; exact ⟨_,atKey,allow,under,(char _).mpr ⟨σ,rfl,h⟩⟩
 

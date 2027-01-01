@@ -48,17 +48,18 @@ theorem mapArrowHom_first (i j : ℤ) (hij : i + 1 = j) :
     (homotopyCofiber.mapArrowHom f g (fun n => ⟨n - 1, by
       change n - 1 + 1 = n
       omega⟩) α).f i ≫
-        (fst g).1.v i j hij = (fst f).1.v i j hij ≫ α.left.f j := by
+        (fst g).val.v i j hij = (fst f).val.v i j hij ≫ α.left.f j := by
   let H : ∀ n : ℤ, ∃ k, (ComplexShape.up ℤ).Rel k n := fun n => ⟨n - 1, by
     change n - 1 + 1 = n
     omega⟩
   have h : homotopyCofiber.mapArrowHom f g H α =
       mappingCone.map f g α.left α.right α.w.symm :=
     homotopyCofiber.mapArrowHom_eq_mappingCone_map H α
-  have hp : (mappingCone.map f g α.left α.right α.w.symm).f i ≫ (fst g).1.v i j hij =
-      (fst f).1.v i j hij ≫ α.left.f j := by
+  have hp : (mappingCone.map f g α.left α.right α.w.symm).f i ≫ (fst g).val.v i j hij =
+      (fst f).val.v i j hij ≫ α.left.f j := by
     simp [mappingCone.map, mappingCone.desc_f _ _ _ _ i j hij, Category.assoc]
-  exact (congrArg (fun m : mappingCone f ⟶ mappingCone g => m.f i ≫ (fst g).1.v i j hij) h).trans hp
+  exact (congrArg (fun m : mappingCone f ⟶ mappingCone g =>
+    m.f i ≫ (fst g).val.v i j hij) h).trans hp
 
 /-- The actual arrow-induced cone map commutes with the second native projection. -/
 @[reassoc]
@@ -85,13 +86,13 @@ variable (Φ : C ⥤ D) [Φ.Additive]
 @[reassoc]
 theorem mapHomologicalComplexIso_first (i j : ℤ) (hij : i + 1 = j) :
     (mapHomologicalComplexIso f Φ).hom.f i ≫
-        (fst ((Φ.mapHomologicalComplex (ComplexShape.up ℤ)).map f)).1.v i j hij =
-      Φ.map ((fst f).1.v i j hij) := by
+        (fst ((Φ.mapHomologicalComplex (ComplexShape.up ℤ)).map f)).val.v i j hij =
+      Φ.map ((fst f).val.v i j hij) := by
   change (mapHomologicalComplexXIso f Φ i).hom ≫ _ = _
   rw [mapHomologicalComplexXIso_eq f Φ i j hij]
   simp only [mapHomologicalComplexXIso'_hom, Preadditive.add_comp, Category.assoc,
     inl_v_fst_v, inr_f_fst_v, comp_zero, add_zero]
-  exact Category.comp_id (Φ.map ((fst f).1.v i j hij))
+  exact Category.comp_id (Φ.map ((fst f).val.v i j hij))
 
 /-- The second projection also uses the actual native additive cone comparison. -/
 @[reassoc]
@@ -116,8 +117,8 @@ theorem sequentialHomotopyLimitConeMap_first
     {A B : ℕᵒᵖ ⥤ CochainComplex C ℤ} (α : A ⟶ B)
     (i j : ℤ) (hij : i + 1 = j) :
     (sequentialHomotopyLimitConeMap α).f i ≫
-        (mappingCone.fst (sequentialDifference B)).1.v i j hij =
-      (mappingCone.fst (sequentialDifference A)).1.v i j hij ≫ (sequentialProductMap α).f j := by
+        (mappingCone.fst (sequentialDifference B)).val.v i j hij =
+      (mappingCone.fst (sequentialDifference A)).val.v i j hij ≫ (sequentialProductMap α).f j := by
   let a : Arrow.mk (sequentialDifference A) ⟶ Arrow.mk (sequentialDifference B) :=
     sequentialDifferenceArrowMap α
   exact mappingCone.mapArrowHom_first (sequentialDifference A) (sequentialDifference B) a i j hij
@@ -140,8 +141,8 @@ theorem sequentialHomotopyLimitConeCoefficientMap_first
     (A : ℕᵒᵖ ⥤ CochainComplex C ℤ) (i j : ℤ) (hij : i + 1 = j) :
     (sequentialHomotopyLimitConeCoefficientMap Φ A).f i ≫
         (mappingCone.fst
-          (sequentialDifference (A ⋙ Φ.mapHomologicalComplex (ComplexShape.up ℤ)))).1.v i j hij =
-      Φ.map ((mappingCone.fst (sequentialDifference A)).1.v i j hij) ≫
+          (sequentialDifference (A ⋙ Φ.mapHomologicalComplex (ComplexShape.up ℤ)))).val.v i j hij =
+      Φ.map ((mappingCone.fst (sequentialDifference A)).val.v i j hij) ≫
         (piComparison (Φ.mapHomologicalComplex (ComplexShape.up ℤ))
           (fun n => A.obj (Opposite.op n))).f j := by
   let F : CochainComplex C ℤ ⥤ CochainComplex D ℤ :=
@@ -159,12 +160,12 @@ theorem sequentialHomotopyLimitConeCoefficientMap_first
   let c : F.obj (sequentialProduct A) ⟶ sequentialProduct (A ⋙ F) :=
     piComparison F (fun n : ℕ => A.obj (Opposite.op n))
   let p : (sequentialHomotopyLimitCone (A ⋙ F)).X i ⟶ (sequentialProduct (A ⋙ F)).X j :=
-    (mappingCone.fst h).1.v i j hij
+    (mappingCone.fst h).val.v i j hij
   let q : (mappingCone g).X i ⟶ (F.obj (sequentialProduct A)).X j :=
-    (mappingCone.fst g).1.v i j hij
+    (mappingCone.fst g).val.v i j hij
   have hp : k.f i ≫ p = q ≫ c.f j :=
     mappingCone.mapArrowHom_first g h a i j hij
-  have hq : e.f i ≫ q = Φ.map ((mappingCone.fst f).1.v i j hij) :=
+  have hq : e.f i ≫ q = Φ.map ((mappingCone.fst f).val.v i j hij) :=
     mappingCone.mapHomologicalComplexIso_first f Φ i j hij
   calc
     _ = (e.f i ≫ k.f i) ≫ p := congrArg (fun m => m ≫ p) (HomologicalComplex.comp_f e k i)
@@ -277,10 +278,10 @@ theorem sequentialHomotopyLimitConeCoefficientMap_naturality
   apply (mappingCone.ext_to_iff (sequentialDifference (B ⋙ F)) i (i + 1) rfl _ _).2
   constructor
   · exact project (i + 1)
-      ((mappingCone.fst (sequentialDifference A)).1.v i (i + 1) rfl)
-      ((mappingCone.fst (sequentialDifference B)).1.v i (i + 1) rfl)
-      ((mappingCone.fst (sequentialDifference (A ⋙ F))).1.v i (i + 1) rfl)
-      ((mappingCone.fst (sequentialDifference (B ⋙ F))).1.v i (i + 1) rfl)
+      ((mappingCone.fst (sequentialDifference A)).val.v i (i + 1) rfl)
+      ((mappingCone.fst (sequentialDifference B)).val.v i (i + 1) rfl)
+      ((mappingCone.fst (sequentialDifference (A ⋙ F))).val.v i (i + 1) rfl)
+      ((mappingCone.fst (sequentialDifference (B ⋙ F))).val.v i (i + 1) rfl)
       (sequentialHomotopyLimitConeMap_first α i (i + 1) rfl)
       (sequentialHomotopyLimitConeMap_first αF i (i + 1) rfl)
       (sequentialHomotopyLimitConeCoefficientMap_first Φ A i (i + 1) rfl)

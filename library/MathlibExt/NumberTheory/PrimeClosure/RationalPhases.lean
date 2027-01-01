@@ -12,6 +12,7 @@ public import MathlibExt.NumberTheory.PrimeClosure.ResidueCancellation
 public import MathlibExt.NumberTheory.PrimeClosure.PhaseDenominators
 import MathlibExt.NumberTheory.PrimeClosure.SlowDrift
 import Mathlib.Tactic
+import Mathlib.Data.ZMod.Units
 
 /-!
 # Fourier discrepancy near a rational phase

@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.ContinuousMap.Algebra
+public import Mathlib.LinearAlgebra.LinearPMap
 
 @[expose] public section
 

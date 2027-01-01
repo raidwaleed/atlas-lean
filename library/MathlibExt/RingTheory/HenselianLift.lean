@@ -44,7 +44,7 @@ variable {K R Ω : Type*} [Field K] [CommRing R] [Algebra K R] [Field Ω] [Algeb
 theorem eq_of_aeval_eq_zero_of_apply_eq [IsDomain R] (θ : R →ₐ[K] Ω) (P : K[X]) {a b : R}
     (ha : aeval a P = 0) (hb : aeval b P = 0) (hab : θ a = θ b)
     (hd : aeval (θ b) (derivative P) ≠ 0) : a = b := by
-  obtain ⟨k, hk⟩ := (P.map (algebraMap K R)).binomExpansion b (a - b)
+  obtain ⟨k, hk⟩ := (P.map (algebraMap K R)).binom_expansion b (a - b)
   rw [add_sub_cancel, eval_map_algebraMap, eval_map_algebraMap, ha, hb, derivative_map,
     eval_map_algebraMap, zero_add] at hk
   have hfac : (a - b) * (aeval b (derivative P) + k * (a - b)) = 0 := by
@@ -63,7 +63,7 @@ with `R` henselian along `ker θ` and every element outside `ker θ` a unit. The
 map `ι : L → Ω` from a finite separable extension `L` of `K` lifts to a `K`-algebra map
 `ι₀ : L → R` with `θ ∘ ι₀ = ι`. -/
 theorem exists_comp_eq_of_henselianRing (θ : R →ₐ[K] Ω) (hsurj : Function.Surjective θ)
-    [HenselianRing R (RingHom.ker θ)] (hunit : ∀ y, θ y ≠ 0 → IsUnit y) (ι : L →ₐ[K] Ω) :
+    [HenselianRing R (RingHom.ker (RingHomClass.toRingHom θ))] (hunit : ∀ y, θ y ≠ 0 → IsUnit y) (ι : L →ₐ[K] Ω) :
     ∃ ι₀ : L →ₐ[K] R, θ.comp ι₀ = ι := by
   let pb := Field.powerBasisOfFiniteOfSeparable K L
   set P := minpoly K pb.gen
@@ -71,10 +71,10 @@ theorem exists_comp_eq_of_henselianRing (θ : R →ₐ[K] Ω) (hsurj : Function.
   have hsep : P.Separable := Algebra.IsSeparable.isSeparable K pb.gen
   have hroot : aeval pb.gen P = 0 := minpoly.aeval K pb.gen
   obtain ⟨a₀, ha₀⟩ := hsurj (ι pb.gen)
-  obtain ⟨a, haroot, hamem⟩ := HenselianRing.is_henselian (I := RingHom.ker θ)
+  obtain ⟨a, haroot, hamem⟩ := HenselianRing.is_henselian (I := RingHom.ker (RingHomClass.toRingHom θ))
     (P.map (algebraMap K R)) (hP.map _) a₀
     (by
-      rw [RingHom.mem_ker, eval_map_algebraMap, ← aeval_algHom_apply, ha₀, aeval_algHom_apply,
+      rw [RingHom.mem_ker, RingHom.coe_coe, eval_map_algebraMap, ← aeval_algHom_apply, ha₀, aeval_algHom_apply,
         hroot, map_zero])
     (by
       refine IsUnit.map _ (hunit _ ?_)
@@ -84,7 +84,7 @@ theorem exists_comp_eq_of_henselianRing (θ : R →ₐ[K] Ω) (hsurj : Function.
     rw [← eval_map_algebraMap]
     exact haroot
   have hθa : θ a = ι pb.gen := by
-    rw [RingHom.mem_ker, map_sub, sub_eq_zero] at hamem
+    rw [RingHom.mem_ker, RingHom.coe_coe, map_sub, sub_eq_zero] at hamem
     rw [hamem, ha₀]
   exact ⟨pb.lift a haP, pb.algHom_ext (by rw [comp_apply, PowerBasis.lift_gen, hθa])⟩
 

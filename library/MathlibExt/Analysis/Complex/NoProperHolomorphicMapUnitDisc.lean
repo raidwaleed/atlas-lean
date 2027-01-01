@@ -40,6 +40,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Complex.AbsMax
 import Mathlib.Topology.MetricSpace.ProperSpace.Lemmas
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # No proper holomorphic map from the unit disc to the complex plane

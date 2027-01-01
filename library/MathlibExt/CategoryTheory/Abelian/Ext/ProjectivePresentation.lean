@@ -231,7 +231,7 @@ def extPresentationCokernelMap (hS : S.ShortExact) (hS' : S'.ShortExact)
       cokernel (hS'.extPresentationSequence Y').f :=
   cokernel.map _ _ (hS.extPresentationMap hS' φ b).τ₁
     (hS.extPresentationMap hS' φ b).τ₂
-    (hS.extPresentationMap hS' φ b).comm₁₂.symm
+    (hS.extPresentationMap hS' φ b).comm₁₂
 
 /-- The cokernel comparison is simultaneously natural in the presentation and target. -/
 lemma extPresentationCokernelIso_naturality (hS : S.ShortExact) (hS' : S'.ShortExact)
@@ -241,10 +241,10 @@ lemma extPresentationCokernelIso_naturality (hS : S.ShortExact) (hS' : S'.ShortE
       (hS.extPresentationCokernelIso Y).hom ≫ (hS.extPresentationMap hS' φ b).τ₃ := by
   rw [extPresentationCokernelIso_hom, extPresentationCokernelIso_hom]
   exact cokernel.map_desc _ _ _ _ _ _
-    (hS.extPresentationMap hS' φ b).τ₁ (hS.extPresentationMap hS' φ b).τ₂
-    (hS.extPresentationMap hS' φ b).τ₃
-    (hS.extPresentationMap hS' φ b).comm₁₂.symm
-    (hS.extPresentationMap hS' φ b).comm₂₃.symm
+    (hS.extPresentationMap hS' φ b).τ₃ (hS.extPresentationMap hS' φ b).τ₂
+    (hS.extPresentationMap hS' φ b).τ₁
+    (hS.extPresentationMap hS' φ b).comm₂₃
+    (hS.extPresentationMap hS' φ b).comm₁₂
 
 end NativeExt
 
@@ -268,6 +268,7 @@ def homPresentationCokernelMap (φ : S' ⟶ S) {Y Y' : C} (b : Y ⟶ Y') :
   cokernel.map _ _ (liftedHomMap φ.τ₂ b) (liftedHomMap φ.τ₁ b) (by
     apply AddCommGrpCat.ext
     intro k
+    symm
     change ULift.up ((φ.τ₁ ≫ (S.f ≫ k.down)) ≫ b) =
       ULift.up (S'.f ≫ ((φ.τ₂ ≫ k.down) ≫ b))
     apply congrArg ULift.up

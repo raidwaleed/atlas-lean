@@ -13,6 +13,7 @@ public import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.FieldTheory.Finite.Extension
 import MathlibExt.NumberTheory.HasseDavenport
 import Mathlib.Tactic
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 
 /-! # Split and inert polynomial primes for a ternary quadratic function field
 

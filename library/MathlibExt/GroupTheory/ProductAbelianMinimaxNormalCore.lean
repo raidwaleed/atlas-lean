@@ -427,7 +427,7 @@ private theorem exists_ne_zero_forall_mul_eq_zero_of_radical {R M : Type*} [NonU
     (hf : Function.Injective f) (hfm : ∀ x y, f (x + y + x * y) = f x + f y)
     (hM : Module.rank ℤ M < ℵ₀) (hp : ∀ p : ℕ, p.Prime → {m : M | p • m = 0}.Finite) :
     ∃ z : R, z ≠ 0 ∧ ∀ y, z * y = 0 := by
-  let J : Ideal (Unitization ℤ R) := RingHom.ker (Unitization.fstHom ℤ R)
+  let J : Ideal (Unitization ℤ R) := RingHom.ker (RingHomClass.toRingHom (Unitization.fstHom ℤ R))
   have hJ : ∀ x ∈ J, ∃ v : R, x = v := fun x hx =>
     ⟨x.snd, Unitization.ext (show x.fst = 0 from hx) rfl⟩
   have hinr : ∀ v : R, (v : Unitization ℤ R) ∈ J := fun v => Unitization.fst_inr ℤ v

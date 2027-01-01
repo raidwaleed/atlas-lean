@@ -55,7 +55,7 @@ def cyclesBComplex (M : MixedComplex C) : CochainComplex C ℕ :=
 /-- A mixed-complex map acts on the B complex of chain cycles. -/
 def cyclesBComplexMap {M N : MixedComplex C} (f : M ⟶ N) :
     cyclesBComplex M ⟶ cyclesBComplex N :=
-  CochainComplex.ofHom (X := cyclesBComplex M) (Y := cyclesBComplex N)
+  CochainComplex.ofHom
     (fun n => HomologicalComplex.cyclesMap f.underlying n) (by
       intro n
       have hM : (cyclesBComplex M).d n (n + 1) = M.cyclesB n :=
@@ -63,7 +63,7 @@ def cyclesBComplexMap {M N : MixedComplex C} (f : M ⟶ N) :
       have hN : (cyclesBComplex N).d n (n + 1) = N.cyclesB n :=
         CochainComplex.of_d (fun k => N.underlying.cycles k) (fun k => N.cyclesB k) n
       rw [hM, hN]
-      exact M.cyclesB_naturality n f)
+      exact (M.cyclesB_naturality n f).symm)
 
 /-- The cochain map has the map on chain cycles as its component. -/
 @[simp]

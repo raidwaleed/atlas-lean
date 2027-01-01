@@ -10,6 +10,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.CircleAverage
 public import MathlibExt.Analysis.TaylorCoeffAtZero
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Complex.MeanValue
 import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.Analysis.SpecialFunctions.PolarCoord
@@ -63,7 +64,7 @@ theorem circleAverage_pow_mul (hk : DifferentiableOn ℂ k (ball 0 1)) (hr0 : 0 
   simp [hn]
 
 private theorem fourierCoeffOn_circleMap (hr0 : 0 < r) (n : ℤ) :
-    fourierCoeffOn two_pi_pos (fun θ => k (circleMap 0 r θ)) n =
+    AddCircle.fourierCoeffOn two_pi_pos (fun θ => k (circleMap 0 r θ)) n =
       (r : ℂ) ^ n * circleAverage (fun z => z ^ (-n) * k z) 0 r := by
   rw [fourierCoeffOn_eq_integral, circleAverage_def, sub_zero, one_div, mul_smul_comm,
     ← intervalIntegral.integral_const_mul]
@@ -104,12 +105,12 @@ theorem hasSum_circleAverage_norm_sq (hk : DifferentiableOn ℂ k (ball 0 1)) (h
     exact MemLp.of_bound hcont.aestronglyMeasurable C
       ((ae_restrict_mem measurableSet_Ioc).mono fun θ hθ => hC θ (Ioc_subset_Icc_self hθ))
   have h7 : HasSum (fun i : ℤ =>
-      ‖fourierCoeffOn two_pi_pos (fun θ => k (circleMap 0 r θ)) i‖ ^ 2)
+      ‖AddCircle.fourierCoeffOn two_pi_pos (fun θ => k (circleMap 0 r θ)) i‖ ^ 2)
       (circleAverage (fun z => ‖k z‖ ^ 2) 0 r) := by
     convert hasSum_sq_fourierCoeffOn two_pi_pos hL2 using 1
     rw [circleAverage_def, sub_zero]
   have hneg : ∀ n : ℤ, n ∉ Set.range ((↑) : ℕ → ℤ) →
-      ‖fourierCoeffOn two_pi_pos (fun θ => k (circleMap 0 r θ)) n‖ ^ 2 = 0 := by
+      ‖AddCircle.fourierCoeffOn two_pi_pos (fun θ => k (circleMap 0 r θ)) n‖ ^ 2 = 0 := by
     intro n hn
     have hn' : n < 0 := by
       by_contra hcon

@@ -12,6 +12,7 @@ public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
 import Mathlib.Combinatorics.Additive.CauchyDavenport
 import Mathlib.RingTheory.ZMod.LocalRing
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Field.ZMod
 
 /-!
 # Unit-square-weighted zero sums modulo powers of five

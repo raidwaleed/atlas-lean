@@ -12,6 +12,8 @@ public import MathlibExt.Analysis.Calculus.CurveLength
 public import MathlibExt.Analysis.Complex.WindingNumber
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-! # Arc and chord detours on the unit circle -/
 

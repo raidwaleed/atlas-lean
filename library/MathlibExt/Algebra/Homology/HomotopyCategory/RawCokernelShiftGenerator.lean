@@ -95,7 +95,7 @@ noncomputable def cokernelShiftGenerator (η : U ⟶ C) (d : ℤ)
       have hτ : η.f p ≫ τ.v p q hpq = 0 := by
         have h := congr_v hpre p q hpq
         simpa only [zero_cochain_comp_v, ofHom_v, zero_v] using h
-      exact (CokernelCofork.IsColimit.desc' hS (τ.v p q hpq) hτ).1
+      exact (CokernelCofork.IsColimit.desc' hS (τ.v p q hpq) hτ).val
   exact ρ.leftShift (-d) 0 (add_neg_cancel d)
 
 /-- Let `D` be preadditive with cokernels, `η : U → C` a map of
@@ -130,8 +130,8 @@ theorem cokernelShiftGenerator_recover (η : U ⟶ C) (d : ℤ)
     simpa only [zero_cochain_comp_v, ofHom_v, zero_v] using h
   rw [zero_cochain_comp_v, ofHom_v, Cochain.mk_v]
   change (cokernel.π η).f p ≫
-    (CokernelCofork.IsColimit.desc' hS (τ.v p q hpq) hτ).1 = τ.v p q hpq
-  exact (CokernelCofork.IsColimit.desc' hS (τ.v p q hpq) hτ).2
+    (CokernelCofork.IsColimit.desc' hS (τ.v p q hpq) hτ).val = τ.v p q hpq
+  exact (CokernelCofork.IsColimit.desc' hS (τ.v p q hpq) hτ).property
 
 /-- Let `D` be preadditive with cokernels, `η : U → C` a map of
 integer cochain complexes, and `τ : C → A` a homogeneous cochain
@@ -384,12 +384,12 @@ theorem cokernelShiftGenerator_precomp
       rw [← Cochain.comp_assoc_of_first_is_zero_cochain, ← ofHom_comp, hsquare,
         ofHom_comp, Cochain.comp_assoc_of_first_is_zero_cochain, hpre, Cochain.comp_zero]
     cokernelShiftGenerator η' d ((ofHom c).comp τ (zero_add d)) hpre' =
-      (ofHom ((cokernel.map η' η a c hsquare)⟦-d⟧')).comp
+      (ofHom ((cokernel.map η' η a c hsquare.symm)⟦-d⟧')).comp
         (cokernelShiftGenerator η d τ hpre) (zero_add 0) := by
   let _ : HasCokernel η := HomologicalComplex.hasCokernel_of_hasCokernel_f η
   let _ : HasCokernel η' := HomologicalComplex.hasCokernel_of_hasCokernel_f η'
   dsimp only
-  have hq : cokernel.π η' ≫ cokernel.map η' η a c hsquare = c ≫ cokernel.π η :=
+  have hq : cokernel.π η' ≫ cokernel.map η' η a c hsquare.symm = c ≫ cokernel.π η :=
     cokernel.π_desc _ _ _
   symm
   apply cokernelShiftGenerator_unique η' d ((ofHom c).comp τ (zero_add d))

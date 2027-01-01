@@ -54,7 +54,7 @@ example : ¬ UnitsStablyMonomial Unit ℚ := by
       ext ⟨i, hi⟩ ⟨k, hk⟩
       by_contra h
       have h4 := h2 i k fun h5 ↦ h (by
-        rw [Matrix.toSquareBlock_def, Matrix.of_apply, h5]
+        rw [Matrix.toSquareBlock_def, Matrix.toBlock_apply, h5]
         simp [Matrix.one_apply])
       rw [← hk] at hi
       simp [h4.1, h4.2] at hi

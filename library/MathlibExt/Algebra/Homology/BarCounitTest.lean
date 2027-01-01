@@ -238,7 +238,7 @@ abbrev bar : CochainComplex C ℤ :=
 /-- The bar augmentation as a cochain map. -/
 def augmentation : bar X ε ⟶ X :=
   CochainComplex.ofHom (fun i => aug X ε i) (fun i => by
-    change _ = CochainComplex.of.d (fun j => G.obj (total G X j)) (barD X ε) i (i + 1) ≫ _
+    change CochainComplex.of.d (fun j => G.obj (total G X j)) (barD X ε) i (i + 1) ≫ _ = _
     rw [CochainComplex.of_d, barD_aug])
 
 section RightEnd

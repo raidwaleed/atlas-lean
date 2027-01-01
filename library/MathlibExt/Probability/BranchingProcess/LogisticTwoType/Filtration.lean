@@ -112,7 +112,7 @@ lemma martingale_of_observations (hm : ∀ t, StronglyMeasurable (W t))
       (∀ i, r i ≤ s) → Continuous G → (∫ ω, G (fun i => W (r i) ω) *
         (M t ω - M s ω) ∂P) = 0) :
     Martingale M (Filtration.natural W hm) P := by
-  refine ⟨ha, fun s t hst => EventuallyEq.symm ?_⟩
+  refine ⟨ha, fun {s t} hst => EventuallyEq.symm ?_⟩
   refine ae_eq_condExp_of_forall_setIntegral_eq ((Filtration.natural W hm).le s)
     (hi t) (fun _ _ _ => (hi s).integrableOn) ?_ (ha s).aestronglyMeasurable
   intro A hA _

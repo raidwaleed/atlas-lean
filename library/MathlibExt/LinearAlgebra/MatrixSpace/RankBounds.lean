@@ -89,6 +89,7 @@ theorem rank_add_mul_card_le_of_mem_kroneckerBlowup (B : Submodule K (Matrix i j
   have hC' : Matrix.mulVecBilin K K C ∈ H := Submodule.mem_map_of_mem hC
   have h := LinearMap.finrank_range_add_le_of_shrunkSpace
     H (C := Matrix.mulVecBilin K K C) hAmp' hC'
+  simp only [Matrix.finrank_range_mulVecLin] at h
   change C.rank + s * Fintype.card d ≤ Module.finrank K (j × d → K) at h
   simpa only [Module.finrank_fintype_fun_eq_card, Fintype.card_prod] using h
 
@@ -141,6 +142,7 @@ theorem rank_le_mul_card_of_secondWongLimit_le_range (A : Matrix n n K)
     exact hdef
   have hbound := rank_add_mul_card_le_of_mem_kroneckerBlowup B U hU hC
   have hnull := f.finrank_range_add_finrank_ker
+  rw [Matrix.finrank_range_mulVecLin] at hnull
   change A.rank + Module.finrank K f.ker = Module.finrank K (n → K) at hnull
   rw [Module.finrank_fintype_fun_eq_card] at hnull
   have hscale := congrArg (fun r : ℕ => r * Fintype.card d) hnull

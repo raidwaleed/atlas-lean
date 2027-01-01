@@ -14,6 +14,7 @@ public import MathlibExt.Probability.ProbabilityGeneratingFunction
 import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import Mathlib.RingTheory.PowerSeries.Derivative
 import Mathlib.Tactic
+import Mathlib.Probability.ProbabilityMassFunction.Basic
 
 /-!
 # Panjer recursion for a random sum of nonnegative integer jumps

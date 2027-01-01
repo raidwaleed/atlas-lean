@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicTopology.SurfacePolygon.Model
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Abel
+import Mathlib.GroupTheory.QuotientGroup.Basic
 
 /-!
 # Integral cochains of the oriented surface polygon

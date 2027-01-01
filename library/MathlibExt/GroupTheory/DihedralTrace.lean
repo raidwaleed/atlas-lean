@@ -10,6 +10,7 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.GroupTheory.Torsion
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 
 /-!
 # Traces under a dihedral action

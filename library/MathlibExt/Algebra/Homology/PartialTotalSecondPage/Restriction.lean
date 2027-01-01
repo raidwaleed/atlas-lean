@@ -385,6 +385,7 @@ private theorem partialTotalE₁Connecting_eq_horizontalRowAt
     B.partialTotalHorizontalRowHomology m q
   exact B.partialTotalE₁ConnectingDifferential_eq_horizontalRowHomology m q
 
+set_option linter.longDeclaration false in
 unseal CategoryTheory.Abelian.SpectralObject.spectralSequence in
 /-- Chosen first-page row components respect the signed horizontal differential.
 
@@ -688,25 +689,24 @@ theorem component_comm
     let dNat : D := ⟨(νPlus, νZero), rfl, rfl⟩
     let dEmbed : D :=
       ⟨(eNat.f NPlus, eNat.f NZero), rfl, rfl⟩
-    have hRel (d : D) : 1 + d.1.1 = d.1.2 := by
-      rw [← d.2.1, ← d.2.2]
+    have hRel (d : D) : 1 + d.val.1 = d.val.2 := by
+      rw [← d.property.1, ← d.property.2]
       change 1 + -((NPlus : ℕ) : ℤ) = -((NZero : ℕ) : ℤ)
       omega
     let wholeAt (d : D) :
         (B.totalRow (m + 1)).homology NPlus ⟶
           (B.totalRow m).homology NZero :=
-      ((B.totalRow (m + 1)).extendHomologyIso eNat d.2.1).inv ≫
+      ((B.totalRow (m + 1)).extendHomologyIso eNat d.property.1).inv ≫
         (HomologicalComplex.homologyFunctor C
           (ComplexShape.up ℤ) 0).shiftMap
             (B.partialTotalHorizontalRowShift m)
-              d.1.1 d.1.2 (hRel d) ≫
-        ((B.totalRow m).extendHomologyIso eNat d.2.2).hom
+              d.val.1 d.val.2 (hRel d) ≫
+        ((B.totalRow m).extendHomologyIso eNat d.property.2).hom
     have hd : dNat = dEmbed := by
       apply Subtype.ext
       apply Prod.ext <;> rfl
     have hRAtNatWhole : rAtNat = wholeAt dNat := by
       dsimp only [rAtNat, wholeAt, dNat, D]
-      rfl
     have hWholeRAt : wholeAt dEmbed = rAt := by
       dsimp only [rAt, wholeAt, dEmbed, D]
     exact hRAtNatWhole.trans

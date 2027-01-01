@@ -92,6 +92,7 @@ theorem trace_normalizedChains_eq_card_fixed (n : ℕ) [Finite (X.nonDegenerate 
     change b.repr (X.ιNormalizedChainComplex (R := R k) y.val (1 : k)) x = _
     rw [hy, Finsupp.single_apply]
     simp only [Subtype.ext_iff, y]
+    simp [eq_comm]
   · have ne : f.app _ x.val ≠ x.val := fun e => h (e.symm ▸ x.property)
     rw [X.ιNormalizedChainComplex_eq_zero _ ((X.mem_degenerate_iff_notMem_nonDegenerate _).mpr h)]
     simp [ne]

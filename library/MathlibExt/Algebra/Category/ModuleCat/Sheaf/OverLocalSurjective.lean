@@ -232,7 +232,18 @@ noncomputable abbrev overOverEquivalence {D : Type w} [Category.{v₂} D]
   _root_.SheafOfModules.pushforwardPushforwardEquivalence
     (Over.iteratedSliceEquiv Y)
     (S := (S.over X).over Y) (R := S.over Y.left)
-    (𝟙 _) (𝟙 _) (by ext : 2; exact S.1.map_id _) (by ext : 2; exact S.1.map_id _)
+    (𝟙 _) (𝟙 _)
+    (by
+      ext : 3
+      simp only [ObjectProperty.FullSubcategory.comp_hom, pushforwardIdHom_hom,
+        Functor.sheafPushforwardContinuousNatTrans_app_hom, ObjectProperty.ι_obj]
+      exact S.obj.map_id _)
+    (by
+      ext : 3
+      simp only [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.ι_obj,
+        Functor.sheafPushforwardContinuousNatTrans_app_hom, pushforwardIdHom_hom,
+        PresheafOfModules.pushforwardIdHom_app]
+      exact S.obj.map_id _)
 
 /-- Shared cokernel step for `mapCokernelPiOverIsColimit` and
 `mapCokernelPiOverMapIsColimit`: an epi- and kernel-preserving additive

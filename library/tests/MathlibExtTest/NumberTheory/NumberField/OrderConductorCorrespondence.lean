@@ -25,11 +25,11 @@ theorem conductor_integralClosure_eq_top (K : Type*) [Field K] [NumberField K] :
 -- along `𝒪_K → 𝒪_K` are mutually inverse and multiplicative.
 example (K : Type*) [Field K] [NumberField K] (a a' : Ideal (integralClosure ℤ K)) :
     let hO := NumberField.isOrder_integralClosure K
-    (a.comap (Subalgebra.inclusion hO.le_integralClosure)).map
-        (Subalgebra.inclusion hO.le_integralClosure) = a ∧
-      a.comap (Subalgebra.inclusion hO.le_integralClosure) *
-          a'.comap (Subalgebra.inclusion hO.le_integralClosure) =
-        (a * a').comap (Subalgebra.inclusion hO.le_integralClosure) := by
+    (a.comap (RingHomClass.toRingHom (Subalgebra.inclusion hO.le_integralClosure))).map
+        (RingHomClass.toRingHom (Subalgebra.inclusion hO.le_integralClosure)) = a ∧
+      a.comap (RingHomClass.toRingHom (Subalgebra.inclusion hO.le_integralClosure)) *
+          a'.comap (RingHomClass.toRingHom (Subalgebra.inclusion hO.le_integralClosure)) =
+        (a * a').comap (RingHomClass.toRingHom (Subalgebra.inclusion hO.le_integralClosure)) := by
   intro hO
   have h := hO.ideals_coprime_conductor
   have hc : ∀ x : Ideal (integralClosure ℤ K),
@@ -50,7 +50,7 @@ example (K : Type*) [Field K] [NumberField K] (β : integralClosure ℤ K) :
 example :
     let hO := NumberField.isOrder_integralClosure ℚ
     Nat.card (integralClosure ℤ ℚ ⧸ (Ideal.span {(6 : integralClosure ℤ ℚ)}).comap
-      (Subalgebra.inclusion hO.le_integralClosure)) = 6 := by
+      (RingHomClass.toRingHom (Subalgebra.inclusion hO.le_integralClosure))) = 6 := by
   intro hO
   rw [hO.natCard_quotient_comap_of_sup_eq_top (by
     rw [conductor_integralClosure_eq_top, sup_top_eq])]

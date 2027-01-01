@@ -198,7 +198,7 @@ private lemma probe_iff (K : ℕ → Prop) (n : ℕ) :
     change (if ¬K i.toNat then (T (R := ZMod 3) n).coeff i else 0) = 0
     by_cases hi : (n : ℤ) = i
     · simp [← hi, h]
-    · simp [hi]
+    · simp [hi]; omega
 
 open Primrec in
 private lemma pr_probe : Primrec probe := by

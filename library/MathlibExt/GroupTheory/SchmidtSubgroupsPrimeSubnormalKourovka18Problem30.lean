@@ -19,6 +19,7 @@ import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.GroupTheory.Sylow
 import MathlibExt.GroupTheory.BurnsidePaqb
+import Mathlib.GroupTheory.IndexNormal
 
 /-!
 # Groups whose Schmidt subgroups are ℙ-subnormal (Kourovka Notebook Problem 18.30)

@@ -313,6 +313,7 @@ lemma eq_of_alternant_eq {P : ℕ} {e e' : Fin P → ℕ} (he : StrictMono e) (h
     rw [h2, h3, MvPolynomial.coeff_C_mul, MvPolynomial.coeff_monomial]
     congr 1
     simp only [EmbeddingLike.apply_eq_iff_eq]
+    simp [eq_comm]
   have h2 : (MvPolynomial.C c * A e).coeff (Finsupp.equivFunOnFinite.symm e) =
       (MvPolynomial.C c' * A e').coeff (Finsupp.equivFunOnFinite.symm e) := by rw [h1]
   rw [MvPolynomial.coeff_C_mul, MvPolynomial.coeff_C_mul, hco, hco] at h2

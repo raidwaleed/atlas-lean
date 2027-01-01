@@ -130,7 +130,7 @@ private def signHom : S →* (L ≃ₐ[ℚ] L) where
       invFun := flip i⁻¹
       left_inv x := by change flip i⁻¹ (flip i x)=x; rw [flipComp,inv_mul_cancel,flipOne]
       right_inv x := by change flip i (flip i⁻¹ x)=x; rw [flipComp,mul_inv_cancel,flipOne]
-      commutes' q := by simp }
+      map_smul' q x := map_rat_smul (flip i) q x }
   map_one' := AlgEquiv.ext flipOne
   map_mul' i j := AlgEquiv.ext fun x => (flipComp i j x).symm
 private lemma sigOn (i : S) (k : Fin 3) : signHom i (rad k)=(eps (i k):L)*rad k :=

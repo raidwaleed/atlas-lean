@@ -20,6 +20,7 @@ public import Mathlib.CategoryTheory.HomCongr
 public import Mathlib.CategoryTheory.Presentable.Limits
 public import Mathlib.CategoryTheory.Comma.CardinalArrow
 public import Mathlib.CategoryTheory.Adjunction.Unique
+import Mathlib.CategoryTheory.Presentable.StrongGenerator
 
 /-!
 # Accessibility and common ranks of the original Hom-power functors

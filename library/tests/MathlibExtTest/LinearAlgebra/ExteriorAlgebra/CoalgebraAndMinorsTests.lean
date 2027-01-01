@@ -336,6 +336,7 @@ private lemma finiteCoordinate : finiteReader finiteWord = 1 := by
 private lemma ambientCoordinate : ambientReader ambientWord = 1 := by
   norm_num [ambientReader, ambientWord, exteriorPower.pairingDual_ιMulti_ιMulti,
     Matrix.det_fin_two]
+  simp [Finsupp.lapply, Finsupp.applyAddHom, Finsupp.single_apply]
 
 private lemma finiteExtension :
     exteriorPower.map 2 (Finsupp.finsetInclude ℤ support) finiteWord = ambientWord := by

@@ -37,6 +37,7 @@ def mixedDetector : ((⋀[A]^1 Base) ⊗[A] (⋀[A]^1 Relative)) →ₗ[A] A :=
 theorem mixedTensor_detection : mixedDetector mixedTensor = 1 := by
   simp [mixedDetector, mixedTensor, baseOneCoordinate, relativeOneCoordinate,
     baseCoordinate, relativeCoordinate, baseOne, relativeOne]
+  simp [Finsupp.lapply, Finsupp.applyAddHom, Finsupp.single_apply]
 
 theorem mixedTensor_ne_zero : mixedTensor ≠ 0 := by
   intro h

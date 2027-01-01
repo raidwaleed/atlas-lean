@@ -137,7 +137,7 @@ theorem completionWitness :
     (¬∃ x : L, ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ m ≥ N, family 0 (cut m - x) ≤ ε) ∧
     DenseRange (coordinate (family 0)) ∧ ¬Function.Surjective (coordinate (family 0)) := by
   have hker (x : L) (hx : family 0 x = 0) : x = 0 := by
-    apply Subtype.ext
+    apply lp.ext
     funext i
     exact abs_nonpos_iff.mp ((family_zero_le_iff x 0).mp hx.le i)
   exact ⟨withSeminorms_family, hker,

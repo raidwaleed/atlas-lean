@@ -118,5 +118,6 @@ example : (F (HopfAlgebra.antipode R x)).coeff
     have hi := congrArg (fun z : H => z.down.toAdd) h
     norm_num at hi
   simp only [Finsupp.single_apply, if_neg hne]
+  rfl
 
 end MathlibExtTest.HopfAlgebraHom

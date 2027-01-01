@@ -155,8 +155,7 @@ theorem trdegAt_eq_of_bijective {U W : X.left.ProEt} (g : W ⟶ U) (w : (toSchem
   let _ := (toResidue X W w).toAlgebra
   let e : ((toScheme X.left).obj U).residueField ((toScheme X.left).map g w) ≃ₐ[k]
       ((toScheme X.left).obj W).residueField w :=
-    { RingEquiv.ofBijective (((toScheme X.left).map g).residueFieldMap w).hom h with
-      commutes' := fun c ↦ RingHom.congr_fun (toResidue_map g w) c }
+    (AlgEquiv.ofRingEquiv (RingEquiv.ofBijective (((toScheme X.left).map g).residueFieldMap w).hom h) (fun c ↦ RingHom.congr_fun (toResidue_map g w) c))
   exact e.trdeg_eq.symm
 
 theorem trdegAt_restrict {W : X.left.ProEt} (W' : ((toScheme X.left).obj W).Opens)

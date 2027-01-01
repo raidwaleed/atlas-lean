@@ -95,11 +95,8 @@ private theorem valuationOfNeZeroMod_eq_one {M : Type*} [Field M] [Algebra K M] 
     rw [← map_pow, h, ← WithZero.coe_inj, HeightOneSpectrum.valuationOfNeZero_eq, h₁,
       HeightOneSpectrum.valuationOfNeZero_eq]
     rfl
-  unfold HeightOneSpectrum.valuationOfNeZeroMod
-  erw [MonoidHom.comp_apply, QuotientGroup.map_mk]
-  refine (map_eq_one_iff _ (MulEquiv.injective _)).2 ((QuotientGroup.eq_one_iff _).2 ?_)
-  rw [h₂, Multiplicative.mem_toSubgroup, Int.mem_zmultiples_iff, toAdd_pow]
-  exact ⟨_, nsmul_eq_mul _ _⟩
+  rw [HeightOneSpectrum.valuationOfNeZeroMod_mk, h₂, toAdd_pow, nsmul_eq_mul, Int.cast_mul,
+    Int.cast_natCast, ZMod.natCast_self, zero_mul, ofAdd_zero]
 
 variable {Ω : Type*} [Field Ω] [Algebra K Ω] [Algebra R Ω] [IsScalarTower R K Ω]
 

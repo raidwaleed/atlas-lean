@@ -27,6 +27,8 @@ import MathlibExt.GroupTheory.SkewLinearSolubleBoundedIndex.Internal.CrossedProd
 import MathlibExt.GroupTheory.SkewLinearSolubleBoundedIndex.Internal.IndexBound
 import MathlibExt.GroupTheory.SkewLinearSolubleBoundedIndex.Internal.LinearPGroups
 import MathlibExt.GroupTheory.SkewLinearSolubleBoundedIndex.Internal.SplitElements
+import Mathlib.RingTheory.SimpleModule.WedderburnArtin
+import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Semisimple quotients of finite matrix groups

@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import QuantumInfo.States.Mixed.TraceDistance
-import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.Data.Fin.Tuple.Sort
 import MathlibExt.Analysis.InnerProductSpace.CourantFischer
 
 /-!

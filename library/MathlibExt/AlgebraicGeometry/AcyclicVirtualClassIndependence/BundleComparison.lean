@@ -53,6 +53,7 @@ private def chartIso (e : A ≃+* MvPolynomial (Fin c) R) :
     Spec (.of (MvPolynomial (Fin c) R)) ≅ Spec (.of A) :=
   Scheme.Spec.mapIso e.toCommRingCatIso.op
 
+set_option maxHeartbeats 3200000 in
 private theorem quotient_chart (I : Ideal R) (J : Ideal A) (e : A ≃+* MvPolynomial (Fin c) R)
     (h : I.map MvPolynomial.C = J.map e.toRingHom) :
     ∃ u : (A ⧸ J) ≃+* MvPolynomial (Fin c) (R ⧸ I), ∀ x,

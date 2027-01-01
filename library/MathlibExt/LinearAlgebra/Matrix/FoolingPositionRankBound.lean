@@ -28,13 +28,13 @@ private lemma kron_transpose_rank_le {K X Y : Type*} [Field K] [Fintype X] [Fint
     (A : Matrix X Y K) : (A ⊗ₖ Aᵀ).rank ≤ A.rank ^ 2 := by
   classical
   let f := A.mulVecLin
-  let b := Module.finBasis K f.range
+  let b := Module.finBasisOfFinrankEq K f.range A.finrank_range_mulVecLin
   let B := LinearMap.toMatrix b (Pi.basisFun K X) f.range.subtype
   let C := LinearMap.toMatrix (Pi.basisFun K Y) b f.rangeRestrict
   have h : A = B * C := by
     dsimp only [B, C]
     rw [← LinearMap.toMatrix_comp]
-    exact (LinearMap.toMatrix'_toLin' A).symm
+    exact A.toMatrix'_mulVecLin.symm
   calc
     (A ⊗ₖ Aᵀ).rank = ((B * C) ⊗ₖ (B * C)ᵀ).rank :=
       congrArg (fun M : Matrix X Y K => (M ⊗ₖ Mᵀ).rank) h

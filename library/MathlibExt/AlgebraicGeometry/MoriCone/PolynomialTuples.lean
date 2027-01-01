@@ -170,7 +170,6 @@ theorem exists_polynomial_of_injective (x : α → σ → k) (a : α) (W : α �
       ext i j
       change e (f i) (b j) = _
       rw [hf, Basis.coord_apply, Basis.repr_self, Finsupp.single_apply, Matrix.one_apply]
-      simp [eq_comm]
     rw [RingHom.map_det, hA, Matrix.det_one]
     exact one_ne_zero
   · rintro c ⟨w, hw, hw'⟩

@@ -58,7 +58,7 @@ def cutSequenceMap (φ : S ⟶ T) (φ' : S' ⟶ T')
     (hu : u ≫ ζ = β.τ₁ ≫ u') : cutSequence φ u ⟶ cutSequence φ' u' :=
   ShortComplex.homMk α.τ₁ ζ
     (cokernel.map (φ.τ₁ ≫ u) (φ'.τ₁ ≫ u') α.τ₁ ζ
-      (cutComposite_square φ φ' α β h u u' ζ hu))
+      (cutComposite_square φ φ' α β h u u' ζ hu).symm)
     (cutComposite_square φ φ' α β h u u' ζ hu).symm
     (cokernel.π_desc _ _ _).symm
 

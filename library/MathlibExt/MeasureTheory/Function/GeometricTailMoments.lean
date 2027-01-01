@@ -142,7 +142,7 @@ theorem memLp_iff_dyadic_strict_tail_sum_lt_top {X E : Type*} [MeasurableSpace X
     apply hle.trans_lt
     rw [setLIntegral_const]
     exact ENNReal.mul_lt_top ENNReal.coe_lt_top (measure_lt_top _ _)
-  rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by simp [hp])
+  rw [MeasureTheory.memLp_iff_eLpNorm_of_isFiniteMeasure, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by simp [hp])
     ENNReal.ofReal_ne_top hf, ENNReal.toReal_ofReal hp.le]
   have hval (x : X) : (u x : ℝ≥0∞) = ‖f x‖ₑ ^ p := ENNReal.coe_rpow_of_nonneg _ hp.le
   simp_rw [← hval]

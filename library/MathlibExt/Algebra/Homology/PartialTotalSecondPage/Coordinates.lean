@@ -56,6 +56,7 @@ private theorem partialTotalCycleCoordinateAssoc
       ((f ≫ g) ≫ h ≫ i ≫ 𝟙 Z = u) := by
   constructor <;> simpa only [Category.assoc, Category.comp_id] using hu
 
+set_option linter.longDeclaration false in
 private theorem partialTotalHorizontalRowShift_homology_coordinate
     (p q : ℕ) :
     let ePlus : (ComplexShape.down ℕ).Embedding (ComplexShape.down ℕ) :=
@@ -241,13 +242,13 @@ private theorem partialTotalHorizontalRowShift_homology_coordinate
     let D := {n : ℕ // NZero + 1 = n}
     let dMain : D := ⟨NPlus, hN⟩
     let dRow : D := ⟨NZero + 1, rfl⟩
-    let nAt (d : D) : ℤ := eNat.f d.1
+    let nAt (d : D) : ℤ := eNat.f d.val
     have hShiftAt (d : D) : nZero = nAt d + 1 := by
-      change -((NZero : ℕ) : ℤ) = -((d.1 : ℕ) : ℤ) + 1
-      have hd := d.2
+      change -((NZero : ℕ) : ℤ) = -((d.val : ℕ) : ℤ) + 1
+      have hd := d.property
       omega
-    let xRowAt (d : D) := B.totalRowXIso (p + 1) q d.1 (by
-      have hd := d.2
+    let xRowAt (d : D) := B.totalRowXIso (p + 1) q d.val (by
+      have hd := d.property
       dsimp only [NZero] at hd
       omega)
     let lhsAt (d : D) : Kext.cycles (nAt d) ⟶ (B.X p).X q :=

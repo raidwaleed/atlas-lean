@@ -174,7 +174,7 @@ theorem measureReal_exists_sqrt_add_le_sum_le [IsProbabilityMeasure P] {Y : ℕ 
     rw [Nat.sub_add_cancel hn]
     simpa [mgf, Finset.sum_apply] using h
   let e : ℝ≥0 := ⟨exp (l * ε), (exp_pos _).le⟩
-  have he : e ≠ 0 := fun h0 ↦ (exp_pos (l * ε)).ne' (congrArg Subtype.val h0)
+  have he : e ≠ 0 := fun h0 ↦ (exp_pos (l * ε)).ne' (congrArg NNReal.toReal h0)
   have hmax := hsub.measure_le_sup'_le (fun i ω ↦ (exp_pos _).le) he (n - 1) hB
   have hsubset : {ω | ∃ k ≤ n, ε ≤ ∑ i ∈ range k, Y i ω} ⊆
       {ω | (e : ℝ) ≤ (range (n - 1 + 1)).sup' nonempty_range_add_one fun k ↦ Mt k ω} := by
@@ -304,7 +304,7 @@ theorem measureReal_exists_sum_le_sub_le_of_nonneg [IsProbabilityMeasure P] {Z :
           rw [exp_le_exp]
           nlinarith [mul_le_mul_of_nonneg_left hvar (by positivity : (0 : ℝ) ≤ l ^ 2 / 2)]
   let e : ℝ≥0 := ⟨exp (l * τ), (exp_pos _).le⟩
-  have he : e ≠ 0 := fun h0 ↦ (exp_pos (l * τ)).ne' (congrArg Subtype.val h0)
+  have he : e ≠ 0 := fun h0 ↦ (exp_pos (l * τ)).ne' (congrArg NNReal.toReal h0)
   have hmax := hsub.measure_le_sup'_le (fun i ω ↦ (exp_pos _).le) he (n - 1) hB
   have hsubset : {ω | ∃ k ≤ n, τ ≤ ∑ i ∈ range k, W i ω} ⊆
       {ω | (e : ℝ) ≤ (range (n - 1 + 1)).sup' nonempty_range_add_one fun k ↦ Mt k ω} := by

@@ -271,7 +271,7 @@ theorem countableProductTailQuotientIso_restriction :
         (countableProductTailMap K X χ b a hrow M P (le_trans hMN hNP)) t
         (countableProductTailMap K X χ b a hrow N P hNP) (𝟙 _)
         (by simpa only [Category.comp_id] using
-          (countableProductTailMap_comp K X χ b a hrow M N P hMN hNP).symm) ≫
+          (countableProductTailMap_comp K X χ b a hrow M N P hMN hNP)) ≫
       (countableProductTailQuotientIso K X χ b a hrow M N hMN).hom =
     (countableProductTailQuotientIso K X χ b a hrow M P (le_trans hMN hNP)).hom ≫
       countableProductBandRestriction K X χ b a hrow M N P hNP := by

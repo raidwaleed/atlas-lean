@@ -47,7 +47,7 @@ private lemma common (i : X ⟶ Y) [Mono i] [QuasiIso i] (f : X ⟶ Z) :
       P J ∧ Mono b ∧ QuasiIso b ∧ i ≫ a = f ≫ b := by
   let sq := IsPushout.of_hasPushout i f
   have := isIso_cokernel_map_of_isPushout sq
-  let e : cokernel i ≅ cokernel (pushout.inr i f) := asIso (cokernel.map _ _ _ _ sq.w)
+  let e : cokernel i ≅ cokernel (pushout.inr i f) := asIso (cokernel.map _ _ _ _ sq.w.symm)
   have : QuasiIso (pushout.inr i f) := by
     rw [HomologicalComplex.quasiIso_iff_acyclic_cokernel]
     exact fun n => ((HomologicalComplex.quasiIso_iff_acyclic_cokernel i).mp

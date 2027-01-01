@@ -64,7 +64,6 @@ example : timerMean μ (1 / 2) = ∞ ∧ timerMean μ 1 = ENNReal.ofReal (5 / 4)
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [timerMean, sum_rule]
     norm_num [μ, add_apply, smul_apply, Measure.dirac_apply' _ measurableSet_Iic]
-    exact ENNReal.div_zero (ENNReal.ofReal_pos.mpr (by norm_num)).ne'
   · rw [restarted (by norm_num) (by norm_num)]; norm_num
   · rw [restarted (by norm_num) (by norm_num)]; norm_num
   · rw [restarted (by norm_num) (by norm_num)]; norm_num

@@ -153,21 +153,21 @@ private theorem integrable_poly (a : ℤ → ℂ) (M : ℕ) : MemLp (polynomial 
     (((continuous_polynomial a M).norm.pow 2).intervalIntegrable _ _)
 
 private theorem coeff_int (f : ℝ → ℂ) (n : ℤ) :
-    fourierCoeffOn Real.two_pi_pos f n = (1 / T₀) •
-      ∫ x in (0 : ℝ)..T₀, (fourier (-n) (x : AddCircle T₀) : ℂ) * f x := by
-  simpa only [smul_eq_mul, fourier_coe_apply, sub_zero] using
-    fourierCoeffOn_eq_integral f n Real.two_pi_pos
+    AddCircle.fourierCoeffOn Real.two_pi_pos f n = (1 / T₀) •
+      ∫ x in (0 : ℝ)..T₀, (AddCircle.fourier (-n) (x : AddCircle T₀) : ℂ) * f x := by
+  simpa only [smul_eq_mul, AddCircle.fourier_coe_apply, sub_zero] using
+    AddCircle.fourierCoeffOn_eq_integral f n Real.two_pi_pos
 
 private theorem coeff_poly (a : ℤ → ℂ) (M : ℕ) (n : ℤ) :
-    fourierCoeffOn Real.two_pi_pos (polynomial a M) n =
+    AddCircle.fourierCoeffOn Real.two_pi_pos (polynomial a M) n =
       if n ∈ Icc (-(M : ℤ)) M then a n else 0 := by
   let : Fact (0 < T₀) := ⟨Real.two_pi_pos⟩
-  let χ := fun k : ℤ => fun x : ℝ => (fourier k (x : AddCircle T₀) : ℂ)
-  have hc (k : ℤ) : Continuous (χ k) := (fourier k).continuous.comp (AddCircle.continuous_mk' _)
+  let χ := fun k : ℤ => fun x : ℝ => (AddCircle.fourier k (x : AddCircle T₀) : ℂ)
+  have hc (k : ℤ) : Continuous (χ k) := (AddCircle.fourier k).continuous.comp (AddCircle.continuous_mk' _)
   have he (k : ℤ) : (1 / T₀) • (∫ x in (0 : ℝ)..T₀, χ (-n) x * χ k x) =
       if n = k then (1 : ℂ) else 0 := by
-    have hh := congrFun (fourierCoeff_fourier (T := T₀) k) n
-    rw [fourierCoeff_eq_intervalIntegral _ _ 0, zero_add, Pi.single_apply] at hh
+    have hh := congrFun (AddCircle.fourierCoeff_fourier (T := T₀) k) n
+    rw [AddCircle.fourierCoeff_eq_intervalIntegral _ _ 0, zero_add, Pi.single_apply] at hh
     simpa only [χ, smul_eq_mul, eq_comm] using hh
   have hf : polynomial a M = fun x => ∑ k ∈ Icc (-(M : ℤ)) M, a k * χ k x := by
     funext x; simp only [polynomial, χ, fourier_coe_two_pi]
@@ -185,23 +185,23 @@ private theorem coeff_poly (a : ℤ → ℂ) (M : ℕ) (n : ℤ) :
   simp_rw [hterm, sum_ite_eq]
 
 private theorem coeff_remainder {f : ℝ → ℂ} (hf : MemLp f 2 μ₀) (M : ℕ) (n : ℤ) :
-    fourierCoeffOn Real.two_pi_pos (f - fourierPartialSum f M) n =
-      if n ∈ Icc (-(M : ℤ)) M then 0 else fourierCoeffOn Real.two_pi_pos f n := by
+    AddCircle.fourierCoeffOn Real.two_pi_pos (f - fourierPartialSum f M) n =
+      if n ∈ Icc (-(M : ℤ)) M then 0 else AddCircle.fourierCoeffOn Real.two_pi_pos f n := by
   let : Fact (0 < T₀) := ⟨Real.two_pi_pos⟩
   have hp : MemLp (fourierPartialSum f M) 2 μ₀ := integrable_poly _ _
   have hint (g : ℝ → ℂ) (hg : MemLp g 2 μ₀) :
-      IntervalIntegrable (fun x : ℝ => (fourier (-n) (x : AddCircle T₀) : ℂ) * g x)
+      IntervalIntegrable (fun x : ℝ => (AddCircle.fourier (-n) (x : AddCircle T₀) : ℂ) * g x)
         volume 0 T₀ := by
     have hi := (intervalIntegrable_iff_integrableOn_Ioc_of_le Real.two_pi_pos.le).mpr
       (hg.integrable (by norm_num))
-    exact hi.continuousOn_mul (((fourier (-n)).continuous.comp
+    exact hi.continuousOn_mul (((AddCircle.fourier (-n)).continuous.comp
       (AddCircle.continuous_mk' _)).continuousOn)
-  have he : fourierCoeffOn Real.two_pi_pos (f - fourierPartialSum f M) n =
-      fourierCoeffOn Real.two_pi_pos f n -
-        fourierCoeffOn Real.two_pi_pos (fourierPartialSum f M) n := by
+  have he : AddCircle.fourierCoeffOn Real.two_pi_pos (f - fourierPartialSum f M) n =
+      AddCircle.fourierCoeffOn Real.two_pi_pos f n -
+        AddCircle.fourierCoeffOn Real.two_pi_pos (fourierPartialSum f M) n := by
     simp only [coeff_int, Pi.sub_apply, mul_sub]
     rw [intervalIntegral.integral_sub (hint _ hf) (hint _ hp), smul_sub]
-  rw [he, show fourierPartialSum f M = polynomial (fourierCoeffOn Real.two_pi_pos f) M from rfl,
+  rw [he, show fourierPartialSum f M = polynomial (AddCircle.fourierCoeffOn Real.two_pi_pos f) M from rfl,
     coeff_poly]
   split <;> simp
 
@@ -209,10 +209,10 @@ private theorem coeff_remainder {f : ℝ → ℂ} (hf : MemLp f 2 μ₀) (M : �
 private theorem mean_sq_tendsto {f : ℝ → ℂ} (hf : MemLp f 2 μ₀) :
     Tendsto (fun N => ∫ x in (0 : ℝ)..2 * Real.pi, ‖fourierPartialSum f N x - f x‖ ^ 2)
       atTop (𝓝 0) := by
-  let c := fourierCoeffOn Real.two_pi_pos f
+  let c := AddCircle.fourierCoeffOn Real.two_pi_pos f
   let L := T₀⁻¹ * ∫ x in (0 : ℝ)..T₀, ‖f x‖ ^ 2
   have hs : HasSum (fun n : ℤ => ‖c n‖ ^ 2) L := by
-    simpa only [sub_zero, smul_eq_mul] using hasSum_sq_fourierCoeffOn Real.two_pi_pos hf
+    simpa only [sub_zero, smul_eq_mul] using AddCircle.hasSum_sq_fourierCoeffOn Real.two_pi_pos hf
   have hconv : Tendsto (fun M : ℕ => energy M c) atTop (𝓝 L) :=
     hs.comp (Finset.tendsto_Icc_neg (R := ℤ))
   have hrem := (tendsto_const_nhds (x := L) |>.sub hconv).const_mul T₀
@@ -220,7 +220,7 @@ private theorem mean_sq_tendsto {f : ℝ → ℂ} (hf : MemLp f 2 μ₀) :
   refine hrem.congr fun M => ?_
   let g := f - fourierPartialSum f M
   have hg : MemLp g 2 μ₀ := hf.sub (integrable_poly c M)
-  let d := fourierCoeffOn Real.two_pi_pos g
+  let d := AddCircle.fourierCoeffOn Real.two_pi_pos g
   let S := Icc (-(M : ℤ)) M
   have hc : HasSum (fun n : ℤ => if n ∈ S then ‖c n‖ ^ 2 else 0) (energy M c) := by
     have h₀ : HasSum (fun n : ℤ => if n ∈ S then ‖c n‖ ^ 2 else 0)
@@ -232,18 +232,18 @@ private theorem mean_sq_tendsto {f : ℝ → ℂ} (hf : MemLp f 2 μ₀) :
     funext n
     simp only [d, g, c, coeff_remainder hf, S]
     split <;> simp
-  have he := hd.unique (hasSum_sq_fourierCoeffOn Real.two_pi_pos hg)
+  have he := hd.unique (AddCircle.hasSum_sq_fourierCoeffOn Real.two_pi_pos hg)
   change T₀ * (L - energy M c) = _
   rw [he, sub_zero, smul_eq_mul, mul_inv_cancel_left₀ Real.two_pi_pos.ne']
   exact intervalIntegral.integral_congr fun x _ =>
     congrArg (fun r : ℝ => r ^ 2) (norm_sub_rev (f x) (fourierPartialSum f M x))
 
 private theorem partial_tail {f : ℝ → ℂ} (hf : MemLp f 2 μ₀) {M N : ℕ} (h : M ≤ N) (x : ℝ) :
-    polynomial (fourierCoeffOn Real.two_pi_pos (f - fourierPartialSum f M)) N x =
+    polynomial (AddCircle.fourierCoeffOn Real.two_pi_pos (f - fourierPartialSum f M)) N x =
       fourierPartialSum f N x - fourierPartialSum f M x := by
   have hs : Icc (-(M : ℤ)) M ⊆ Icc (-(N : ℤ)) N := by
     intro n hn; rw [mem_Icc] at hn ⊢; omega
-  let F := fun n => fourierCoeffOn Real.two_pi_pos f n * Complex.exp (Complex.I * (n : ℂ) * x)
+  let F := fun n => AddCircle.fourierCoeffOn Real.two_pi_pos f n * Complex.exp (Complex.I * (n : ℂ) * x)
   have he : (∑ n ∈ Icc (-(N : ℤ)) N, if n ∈ Icc (-(M : ℤ)) M then F n else 0) =
       fourierPartialSum f M x := by
     rw [← sum_filter, filter_mem_eq_inter, inter_eq_right.mpr hs]; rfl
@@ -255,13 +255,13 @@ private theorem partial_tail {f : ℝ → ℂ} (hf : MemLp f 2 μ₀) {M N : ℕ
 private theorem max_integral_le {C : ℝ} (hC : 0 < C)
     (hb : ∀ B a, (∫ x in (0 : ℝ)..T₀, envelope a B x) ≤ C * Real.sqrt (energy B a))
     {g : ℝ → ℂ} (hg : MemLp g 2 μ₀) (K : ℕ) :
-    (∫ x, envelope (fourierCoeffOn Real.two_pi_pos g) K x ∂μ₀) ≤
+    (∫ x, envelope (AddCircle.fourierCoeffOn Real.two_pi_pos g) K x ∂μ₀) ≤
       C * Real.sqrt (T₀⁻¹ * ∫ x, ‖g x‖ ^ 2 ∂μ₀) := by
   rw [← intervalIntegral.integral_of_le Real.two_pi_pos.le]
   apply (hb _ _).trans
   apply mul_le_mul_of_nonneg_left _ hC.le
   apply Real.sqrt_le_sqrt
-  have hs := hasSum_sq_fourierCoeffOn Real.two_pi_pos hg
+  have hs := AddCircle.hasSum_sq_fourierCoeffOn Real.two_pi_pos hg
   have he := hs.summable.sum_le_tsum (Icc (-(K : ℤ)) K) (fun i _ => sq_nonneg _)
   rw [hs.tsum_eq, intervalIntegral.integral_of_le Real.two_pi_pos.le, sub_zero, smul_eq_mul] at he
   exact he
@@ -289,7 +289,7 @@ private theorem ae_tail {C : ℝ} (hC : 0 < C)
     (mul_eq_zero.mp (le_antisymm this bot_le)).resolve_right hη'
   refine ge_of_tendsto hlim (Eventually.of_forall fun M => ?_)
   have hg : MemLp (g M) 2 μ₀ := hf.sub (integrable_poly _ _)
-  let c := fourierCoeffOn Real.two_pi_pos (g M)
+  let c := AddCircle.fourierCoeffOn Real.two_pi_pos (g M)
   let F := fun K x => ‖g M x‖ ^ 2 + envelope c K x
   let A := fun K => {x | ENNReal.ofReal η ≤ ENNReal.ofReal (F K x)}
   have hmono : Monotone A := by

@@ -130,11 +130,10 @@ private theorem matrix_split (K : Type*) [Field K] {m n p : ℕ}
   · intro B
     have hB : Module.finrank K ((e B).1.prod (e B).2).range = B.rank := by
       change Module.finrank K (s.toLinearMap.comp B.mulVecLin).range = _
-      rw [LinearMap.range_comp]
+      rw [LinearMap.range_comp, ← B.finrank_range_mulVecLin]
       exact (s.submoduleMap B.mulVecLin.range).finrank_eq.symm
     have hAB : (A * B).rank = Module.finrank K (e B).2.range := by
-      change Module.finrank K (Matrix.toLin' (A * B)).range = _
-      rw [Matrix.toLin'_mul]
+      rw [← finrank_range_mulVecLin, mulVecLin_mul]
       change Module.finrank K (f.range.subtype.comp (e B).2).range = _
       rw [LinearMap.range_comp]
       exact (Submodule.equivMapOfInjective _ f.range.subtype_injective
@@ -208,12 +207,12 @@ private theorem feasible_count (K : Type*) [Field K] [Finite K] {m n p : ℕ}
   let C := A.mulVecLin.range
   let Yspace := {Y : P →ₗ[K] C // finrank K Y.range = c}
   let q := Nat.card K
+  have hC : finrank K C = A.rank := A.finrank_range_mulVecLin
   have hn : finrank K N = n - A.rank := by
     have hr := A.mulVecLin.finrank_range_add_finrank_ker
-    rw [Module.finrank_fin_fun] at hr
+    rw [A.finrank_range_mulVecLin, Module.finrank_fin_fun] at hr
     change A.rank + finrank K N = n at hr
     omega
-  have hC : finrank K C = A.rank := rfl
   have hP : finrank K P = p := Module.finrank_fin_fun K
   have hY : Nat.card Yspace = gaussBinom q A.rank c * frames q p c := by
     simpa only [hP, hC] using rank_maps K P C c (by omega)

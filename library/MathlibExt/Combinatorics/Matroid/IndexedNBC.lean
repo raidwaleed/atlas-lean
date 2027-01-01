@@ -13,6 +13,7 @@ public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Combinatorics.Matroid.Circuit
 public import Mathlib.Combinatorics.Matroid.IndepAxioms
 import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Set.Finite.Lemmas
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 
 /-!

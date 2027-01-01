@@ -22,6 +22,7 @@ import MathlibExt.AlgebraicGeometry.SchemeModulesEpi
 import MathlibExt.AlgebraicGeometry.TwoChartCech
 import MathlibExt.RingTheory.Ideal.IntegralKrullDim
 import MathlibExt.Topology.KrullDimensionOne
+public import Mathlib.AlgebraicGeometry.FunctionField
 
 /-!
 # Classification of the integral curves on an arithmetic model

@@ -289,6 +289,7 @@ theorem coeff_generatingPolynomial_ofSubsetPMF (p : PMF (Finset F)) (S : Finset 
   change (∑ T : Finset F, monomial (exponent T) ((p T).toReal : ℂ)).coeff (exponent S) = _
   simp only [coeff_sum, coeff_monomial, exponent_injective.eq_iff, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true]
+  simp
 
 /-- **Homogeneity detects support on subsets of one size.**
 For a random subset of a finite ground set, its generating polynomial is homogeneous of degree

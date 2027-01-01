@@ -26,4 +26,5 @@ example (f : AmbientSpace → ℂ) (hf : MemLp f 2 surfaceMeasure) (x : AmbientS
 example (f : AmbientSpace → ℂ) (hf : MemLp f 2 surfaceMeasure) :
     MemLp (extension f) 4 volume := by
   obtain ⟨C, hC, h⟩ := SteinTomasL2Estimate_holds
+  rw [MeasureTheory.memLp_iff_eLpNorm_of_ne_zero (by first | assumption | norm_num | simp | positivity | exact (zero_lt_one.trans_le (by assumption)).ne' | exact (zero_lt_one.trans_le Fact.out).ne' | exact (zero_lt_one.trans (by assumption)).ne')]
   exact (h f hf).2.trans_lt (ENNReal.mul_lt_top hC hf.eLpNorm_lt_top)

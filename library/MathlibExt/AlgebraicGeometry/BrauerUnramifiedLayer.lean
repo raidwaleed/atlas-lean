@@ -242,7 +242,7 @@ private theorem card_pow_sub_one_ne_zero : Nat.card k ^ n - 1 ≠ 0 :=
 private theorem natCast_card_pow_sub_one_ne_zero : ((Nat.card k ^ n - 1 : ℕ) : k) ≠ 0 := by
   have := Fintype.ofFinite k
   rw [Nat.cast_sub (Nat.one_le_pow _ _ Nat.card_pos), Nat.cast_pow, Nat.card_eq_fintype_card,
-    FiniteField.cast_card_eq_zero, zero_pow hn.ne', Nat.cast_one, zero_sub]
+    Nat.cast_card_eq_zero, zero_pow hn.ne', Nat.cast_one, zero_sub]
   exact neg_ne_zero.mpr one_ne_zero
 
 end CardPow
@@ -253,14 +253,14 @@ variable {K E : Type*} [Field K] [ValuativeRel K] [Field E] [ValuativeRel E] [Al
   [ValuativeExtension K E] (hG : ∀ (g : Gal(E/K)) (x : E), valuation E (g x) = valuation E x)
 
 -- The action of the Galois group on the valuation ring of `E`.
-private def integersAlgEquiv (g : Gal(E/K)) : 𝒪[E] ≃ₐ[𝒪[K]] 𝒪[E] where
-  toFun x := ⟨g x, show valuation E (g x) ≤ 1 from (hG g x).trans_le x.2⟩
-  invFun x := ⟨g.symm x, show valuation E (g.symm x) ≤ 1 from (hG g.symm x).trans_le x.2⟩
-  left_inv x := Subtype.ext (g.symm_apply_apply x)
-  right_inv x := Subtype.ext (g.apply_symm_apply x)
-  map_mul' _ _ := Subtype.ext (map_mul g _ _)
-  map_add' _ _ := Subtype.ext (map_add g _ _)
-  commutes' _ := Subtype.ext (g.commutes _)
+private def integersAlgEquiv (g : Gal(E/K)) : 𝒪[E] ≃ₐ[𝒪[K]] 𝒪[E] := AlgEquiv.ofRingEquiv
+  { toFun x := ⟨g x, show valuation E (g x) ≤ 1 from (hG g x).trans_le x.2⟩
+    invFun x := ⟨g.symm x, show valuation E (g.symm x) ≤ 1 from (hG g.symm x).trans_le x.2⟩
+    left_inv x := Subtype.ext (g.symm_apply_apply x)
+    right_inv x := Subtype.ext (g.apply_symm_apply x)
+    map_mul' _ _ := Subtype.ext (map_mul g _ _)
+    map_add' _ _ := Subtype.ext (map_add g _ _) }
+  (fun _ => Subtype.ext (g.commutes _))
 
 -- The action of the Galois group on the residue field of `E`.
 private def residueAction : Gal(E/K) →* Gal(𝓀[E]/𝓀[K]) :=

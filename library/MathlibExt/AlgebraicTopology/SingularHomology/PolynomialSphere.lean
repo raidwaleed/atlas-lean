@@ -16,6 +16,7 @@ import Mathlib.Analysis.Convex.Contractible
 public import Mathlib.Algebra.Polynomial.Reverse
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Topology.Compactification.OnePoint.Sphere
+import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 
 /-! # Polynomial self-maps of the compactified complex plane -/
 
@@ -184,9 +185,9 @@ public theorem local_multiplicity (P : ℂ[X]) (a w : ℂ) (ha : P.eval a = w) (
     apply sub_ne_zero.mp; change u z ≠ 0; exact (hu z) ▸ mul_ne_zero (pow_ne_zero _ hz) (hv z)
   refine ⟨hi, ?_⟩; intro F
   refine ⟨by simpa [g] using ha, ?_, ?_⟩
-  · exact disk_iso (c : C(ℂ, ℂ)) c.isOpenEmbedding w (zero_add w) hr
-  have eq := chart_degree hr w (c : C(ℂ, ℂ)) c.injective (zero_add w) m u v hv hu
-  have eg : g = (c : C(ℂ, ℂ)).comp u := by
+  · exact disk_iso c.toContinuousMap c.isOpenEmbedding w (zero_add w) hr
+  have eq := chart_degree hr w c.toContinuousMap c.injective (zero_add w) m u v hv hu
+  have eg : g = c.toContinuousMap.comp u := by
     ext1 z; exact (sub_add_cancel (P.eval (z.val + a)) w).symm
   exact (congrArg F.map (disk_congr w hr eg _ _)).trans eq
 
@@ -218,7 +219,7 @@ public theorem infinity_degree (P : ℂ[X]) (h : 0 < P.degree) :
   intro f Q M hM
   obtain ⟨r, hr, read⟩ := Metric.eventually_nhds_iff_ball.mp (reciprocal_germ P h)
   let v : C(Metric.ball (0 : ℂ) r, ℂ) := ⟨fun z ↦ (P.reverse.eval z.val)⁻¹,
-    (P.reverse.continuous.comp continuous_subtype_val).inv₀ (fun z ↦ (read _ z.2).1)⟩
+    (P.reverse.continuous.comp continuous_subtypeVal).inv₀ (fun z ↦ (read _ z.2).1)⟩
   let u : C(Metric.ball (0 : ℂ) r, ℂ) := ⟨fun z ↦ z.val ^ P.natDegree * v z, by fun_prop⟩
   let i := atInfty.comp (ContinuousMap.subtypeVal (Metric.ball (0 : ℂ) r))
   let h0 : atInfty 0 = ∞ := invCoe_zero

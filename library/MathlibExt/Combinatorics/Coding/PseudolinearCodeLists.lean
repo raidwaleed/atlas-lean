@@ -230,7 +230,7 @@ theorem bad_fraction_le_rpow [Fintype F] [DecidableEq F] [Fintype J] [Nonempty J
   have hq₀ : (0 : ℝ) < q := by exact_mod_cast Fintype.card_pos (α := F)
   have hl : 0 < log (q : ℝ) := log_pos (by exact_mod_cast hq)
   have hM : (0 : ℝ) < M := by exact_mod_cast Fintype.card_pos (α := J)
-  have hden : exp (n * log q) = (q : ℝ) ^ n := by rw [exp_nat_mul, exp_log hq₀]
+  have hden : exp (n * log q) = (q : ℝ) ^ n := by rw [exp_natCast_mul, exp_log hq₀]
   have hv : V ≤ exp (n * H) := sum_choose_mul_pow_le_exp hq hρ.1 hρ.2
     (Nat.floor_le (mul_nonneg hρ.1 (Nat.cast_nonneg _)))
   have hchoose : (M.choose L : ℝ) ≤ (M : ℝ) ^ L := by exact_mod_cast Nat.choose_le_pow M L
@@ -239,8 +239,8 @@ theorem bad_fraction_le_rpow [Fintype F] [DecidableEq F] [Fintype J] [Nonempty J
   have hV : 0 ≤ V := Nat.cast_nonneg _
   calc _ ≤ (q : ℝ) ^ n * (M : ℝ) ^ L * (exp (n * H) / (q : ℝ) ^ n) ^ L := by gcongr
        _ = exp (n * log q + L * log M + L * (n * H - n * log q)) := by
-         rw [exp_add, exp_add, exp_nat_mul (log (M : ℝ)), exp_log hM,
-           exp_nat_mul (n * H - n * log q), exp_sub, hden]
+         rw [exp_add, exp_add, exp_natCast_mul L (log (M : ℝ)), exp_log hM,
+           exp_natCast_mul L (n * H - n * log q), exp_sub, hden]
        _ ≤ _ := by
          rw [rpow_def_of_pos hq₀]
          apply exp_le_exp.mpr

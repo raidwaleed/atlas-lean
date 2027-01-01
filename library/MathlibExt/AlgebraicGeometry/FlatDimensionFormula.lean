@@ -110,6 +110,7 @@ theorem ringKrullDim_stalk_eq_add_of_flat (x : X)
     ← IsLocalRing.maximalIdeal_height_eq_ringKrullDim, h, ← hq]
   rfl
 
+set_option maxHeartbeats 800000 in
 omit [Flat f] in
 /-- For any morphism `f : X ⟶ Y` and `x : X`, the local ring `𝒪_{X,x} / m_{f x} 𝒪_{X,x}` of the
 fibre over `f x` at `x` has dimension `0` if and only if `x` is a generic point of the fibre: no
@@ -137,7 +138,7 @@ theorem ringKrullDim_stalk_quotient_eq_zero_iff (x : X) :
     · have : (Q.asIdeal).IsPrime := Q.isPrime
       have hQ : Spec.map (f.stalkMap x) Q = IsLocalRing.closedPoint _ :=
         PrimeSpectrum.ext ((maximalIdeal.isMaximal _).eq_of_le
-          (Ideal.comap_isPrime (f.stalkMap x).hom Q.asIdeal).ne_top
+          (Ideal.comap_isPrime Q.asIdeal (f.stalkMap x).hom).ne_top
           (Ideal.map_le_iff_le_comap.mp h)).symm
       rw [hQ, hcp]
   have hdim : ringKrullDim (X.presheaf.stalk x ⧸ I) = 0 ↔

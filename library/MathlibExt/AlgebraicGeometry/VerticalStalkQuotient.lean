@@ -11,6 +11,7 @@ public import MathlibExt.AlgebraicGeometry.VerticalComponentStalk
 public import Mathlib.RingTheory.Length
 
 import Mathlib.Tactic
+public import Mathlib.AlgebraicGeometry.FunctionField
 
 /-!
 # The scheme-theoretic special stalk

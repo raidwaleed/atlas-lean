@@ -13,6 +13,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import MathlibExt.Combinatorics.SimpleGraph.Lattice.CycleRank
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Real roots of the flow polynomial (Open Problem Garden 135)

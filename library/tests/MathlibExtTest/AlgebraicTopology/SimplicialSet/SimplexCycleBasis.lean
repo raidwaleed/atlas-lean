@@ -44,6 +44,7 @@ private lemma distinct (e : Face 3 2) (j : Fin 3) :
       exact Fin.succ_injective _ (DFunLike.congr_fun h i)
     · rintro rfl; rfl
   simp only [gen, Finsupp.single_apply, iff]
+  grind
 
 private lemma read_fourth : skeletonTop 3 0 fourth = boundary 3 2 (gen face) := by
   rw [skeletonTop_apply, fourth, AddEquiv.apply_symm_apply]; ext e

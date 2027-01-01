@@ -57,7 +57,7 @@ independent over `ℂ`, so any two-term relation
 `a • v_{1/2} + b • v_{1/3} = 0` forces `a = b = 0`.
 -/
 example :
-    ∃ v : ↥(Set.Ioo (0 : ℝ) 1) → ↥(lp (fun _ : ℕ => ℂ) 1),
+    ∃ v : ↥(Set.Ioo (0 : ℝ) 1) → lp (fun _ : ℕ => ℂ) 1,
       (∀ r n, v r n = ((r.val ^ n : ℝ) : ℂ)) ∧
         (∀ a b : ℂ,
           a • v ⟨1 / 2, by norm_num⟩ + b • v ⟨1 / 3, by norm_num⟩ = 0 →

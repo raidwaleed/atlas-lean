@@ -36,7 +36,7 @@ def closedRepresentativeDefectMap {M N : MixedComplex C} (f : M ⟶ N) (n : ℕ)
     closedRepresentativeDefect M n ⟶ closedRepresentativeDefect N n :=
   cokernel.map (jointToHomologyBKernel M n) (jointToHomologyBKernel N n)
     (jointCyclesMap f n) (homologyBKernelMap f n)
-    (jointToHomologyBKernel_naturality f n).symm
+    (jointToHomologyBKernel_naturality f n)
 
 /-- The obstruction map agrees with the induced map on B-closed homology. -/
 @[reassoc (attr := simp)]

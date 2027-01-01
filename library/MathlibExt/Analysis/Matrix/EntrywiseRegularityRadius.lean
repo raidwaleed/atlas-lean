@@ -151,7 +151,7 @@ theorem entrywise_regularity_radius {ι : Type*} [Fintype ι] [DecidableEq ι] [
     have hne : E ≠ 0 := by intro h; rw [h, norm_zero] at hnorm; linarith [inv_pos.mpr hg]
     have hpos : E.rank ≠ 0 := by
       intro h0
-      have hb : LinearMap.range E.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp h0
+      have hb : LinearMap.range E.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp (by simpa only [Matrix.finrank_range_mulVecLin] using h0)
       have hl := LinearMap.range_eq_bot.mp hb
       apply hne
       apply Matrix.toLin'.injective

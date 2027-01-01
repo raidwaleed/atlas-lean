@@ -534,6 +534,7 @@ variable {R S : Type} [CommRing R] [CommRing S]
 private theorem coeff_CT (a : R) (n m : ℤ) : (LaurentPolynomial.C a * T n : R[T;T⁻¹]).coeff m =
     if n = m then a else 0 := by
   rw [← LaurentPolynomial.single_eq_C_mul_T, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+  simp [eq_comm]
 
 /-- Evaluation at the coordinate acts on coefficients. -/
 private theorem coeff_eval₂_tU (f : R →+* S) (x : R[T;T⁻¹]) (m : ℤ) :

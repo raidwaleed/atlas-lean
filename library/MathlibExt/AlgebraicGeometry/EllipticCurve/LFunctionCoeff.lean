@@ -168,6 +168,7 @@ private theorem coeff_localPolynomial_eq_zero (W : WeierstrassCurve K) {n : ℕ}
   rw [localPolynomial]
   split_ifs <;> simp only [Polynomial.coeff_sub, Polynomial.coeff_add, Polynomial.coeff_one,
     Polynomial.coeff_C_mul, Polynomial.coeff_X, Polynomial.coeff_X_pow] <;> simp [h0, h1, h2]
+  all_goals omega
 
 open Classical in
 /-- The quadratic coefficient of the local polynomial is the size of the residue field if the
@@ -229,7 +230,7 @@ private theorem val_eq_one_iff_mem_range {z : K} (hz : z ≠ 0) :
       z ∈ Set.range (algebraMap R K) ∧ z⁻¹ ∈ Set.range (algebraMap R K) := by
   rw [← val_le_one_iff_mem_range, ← val_le_one_iff_mem_range, map_inv₀]
   have hpos : 0 < valuation K (IsDiscreteValuationRing.maximalIdeal R) z :=
-    zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr hz)
+    pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff _).mpr hz)
   constructor
   · intro h
     rw [h, inv_one]
@@ -280,7 +281,7 @@ private theorem isMinimal_iff_ratio (W : WeierstrassCurve K) (hΔ : W.Δ ≠ 0) 
     W.IsMinimal R ↔ W.IsIntegral R ∧ ∀ C : VariableChange K, (C • W).IsIntegral R →
       (C • W).Δ / W.Δ ∈ Set.range (algebraMap R K) := by
   have hpos : 0 < valuation K (IsDiscreteValuationRing.maximalIdeal R) W.Δ :=
-    zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr hΔ)
+    pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff _).mpr hΔ)
   constructor
   · intro hW
     refine ⟨inferInstance, fun C hC => ?_⟩
@@ -304,7 +305,7 @@ private theorem isIntegral_map_iff (φ : K ≃+* K')
     (hφ : ∀ x : K, x ∈ Set.range (algebraMap R K) ↔ φ x ∈ Set.range (algebraMap R' K'))
     (W : WeierstrassCurve K) : (W.map (φ : K →+* K')).IsIntegral R' ↔ W.IsIntegral R := by
   rw [isIntegral_iff_mem_range, isIntegral_iff_mem_range]
-  simp only [map_a₁, map_a₂, map_a₃, map_a₄, map_a₆, RingEquiv.coe_toRingHom, ← hφ]
+  simp only [map_a₁, map_a₂, map_a₃, map_a₄, map_a₆, RingHom.coe_coe, ← hφ]
 
 omit [IsDomain R] [IsDiscreteValuationRing R] [IsFractionRing R K] [IsDomain R']
   [IsDiscreteValuationRing R'] [IsFractionRing R' K'] in
@@ -327,10 +328,10 @@ private theorem isMinimal_map_iff (φ : K ≃+* K')
   refine and_congr_right fun _ => ⟨fun h C hC => ?_, fun h C' hC' => ?_⟩
   · have h' := h (C.map (φ : K →+* K'))
       (by rw [map_variableChange, isIntegral_map_iff φ hφ]; exact hC)
-    rwa [map_variableChange, map_Δ, map_Δ, ← map_div₀, RingEquiv.coe_toRingHom, ← hφ] at h'
+    rwa [map_variableChange, map_Δ, map_Δ, ← map_div₀, RingHom.coe_coe, ← hφ] at h'
   · obtain ⟨C, rfl⟩ := exists_variableChange_map φ C'
     rw [map_variableChange, isIntegral_map_iff φ hφ] at hC'
-    rw [map_variableChange, map_Δ, map_Δ, ← map_div₀, RingEquiv.coe_toRingHom, ← hφ]
+    rw [map_variableChange, map_Δ, map_Δ, ← map_div₀, RingHom.coe_coe, ← hφ]
     exact h C hC'
 
 /-- Good reduction passes along an isomorphism of fraction fields that matches the integers, for
@@ -341,7 +342,7 @@ private theorem hasGoodReduction_map_iff (φ : K ≃+* K')
     (W.map (φ : K →+* K')).HasGoodReduction R' ↔ W.HasGoodReduction R := by
   have hΔ' : φ W.Δ ≠ 0 := (map_ne_zero _).mpr hΔ
   rw [hasGoodReduction_iff, hasGoodReduction_iff, isMinimal_map_iff φ hφ W hΔ, map_Δ,
-    RingEquiv.coe_toRingHom, val_eq_one_iff_mem_range hΔ', val_eq_one_iff_mem_range hΔ,
+    RingHom.coe_coe, val_eq_one_iff_mem_range hΔ', val_eq_one_iff_mem_range hΔ,
     ← map_inv₀, ← hφ, ← hφ]
 
 /-- The chosen minimal models of `W` and of its transport along an isomorphism of fraction fields

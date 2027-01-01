@@ -38,7 +38,7 @@ private lemma stripe {X Y : Type} [Finite X] [Fintype Y] (M : Matrix X Y ℝ)
     apply span_le.mpr; rintro v ⟨j,rfl⟩; let e : E := ⟨M.col j,subset_span ⟨j,rfl⟩⟩
     refine ⟨e,?_,rfl⟩; apply LinearMap.mem_ker.mpr; funext i; exact zero i i.property j j.property
   have le := (Submodule.finrank_mono sub).trans (Submodule.finrank_map_le E.subtype _)
-  rw [rank_eq_finrank_span_cols,rank_eq_finrank_span_cols,rank_eq_finrank_span_cols, ← image]
+  rw [← finrank_span_range_col,rank_eq_finrank_span_cols,← finrank_span_range_col, ← image]
   exact (Nat.add_le_add_left le _).trans_eq proj.finrank_range_add_finrank_ker
 
 private def restrictP {X Y X' Y' : Type} (a : X' → X) (b : Y' → Y) : Protocol X Y → Protocol X' Y'
@@ -85,7 +85,7 @@ private lemma build {r e : ℕ} (words : r + 1 ≤ 2 ^ e) (d : ℕ) {X Y : Type}
   | zero =>
     let M := commMatrix ℝ (fun x y => !(f x y))
     have h0 : M.rank = 0 := by change M.rank < 1 at rank; omega
-    rw [rank_eq_finrank_span_cols] at h0
+    rw [← finrank_span_range_col] at h0
     have z : span ℝ (Set.range M.col) = ⊥ := Submodule.finrank_eq_zero.mp h0
     refine ⟨.output true,?_,by simp [depth]⟩; intro x y
     have hy : M.col y ∈ span ℝ (Set.range M.col) := subset_span ⟨y,rfl⟩
@@ -178,7 +178,7 @@ theorem one_cover_rank_protocol {r e d : ℕ} {X Y : Type} [Finite X] [Fintype Y
     rw [eq]; apply sub_mem
     · exact Submodule.mem_sup_right (subset_span (Set.mem_singleton _))
     · exact Submodule.mem_sup_left (subset_span ⟨j,rfl⟩)
-  rw [rank_eq_finrank_span_cols]; rw [rank_eq_finrank_span_cols] at h
+  rw [← finrank_span_range_col]; rw [← finrank_span_range_col] at h
   have := V.finrank_sup_add_finrank_inf_eq J
   have bound : finrank ℝ ↥(V ⊔ J) ≤ finrank ℝ V + 1 := by omega
   exact ((Submodule.finrank_mono sub).trans bound).trans_lt h

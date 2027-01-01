@@ -142,7 +142,8 @@ private lemma gap_of_tendsto_normalized {r : ℝ} (hr : 0 < r) {L : Matrix ι ι
     dsimp only [f]
     simp only [Matrix.smul_apply, smul_eq_mul, Complex.ofReal_mul, Complex.ofReal_pow,
       Complex.ofReal_inv, mul_assoc, ← Finset.mul_sum, hsum, div_pow]
-    field_simp [hi]; ring
+    rw [inv_pow, div_eq_div_iff hi (pow_ne_zero k (by exact_mod_cast hr.ne' : (r : ℂ) ≠ 0))]
+    field_simp
   have hq := norm_lt_one_of_convergent_powers (q := z / (r : ℂ))
     (fun heq ↦ hne ((div_eq_one_iff_eq (by exact_mod_cast hr.ne')).mp heq))
     (by simpa only [Function.comp_def, he] using hf.continuousAt.tendsto.comp ht)

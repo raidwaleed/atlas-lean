@@ -99,6 +99,7 @@ private lemma edge (p q : V) : p ∈ prev q ↔ p.val.Prime ∧ q.val.Prime ∧ 
     q.val < 2*p.val := by
   simp [prev]
 private def level (k : ℕ) : I := Fin.ofNat 14 k
+set_option maxRecDepth 4000 in
 private lemma upperGap (j : Fin 13) (q : V) (h : q.val.Prime) (lt : q.val < 2 * high j.castSucc) :
     q.val ≤ high j.succ := by
   by_contra! n; let z := q.val - (high j.succ+1)
@@ -107,6 +108,7 @@ private lemma upperGap (j : Fin 13) (q : V) (h : q.val.Prime) (lt : q.val < 2 * 
     (2*high j.castSucc)-(high j.succ+1))),
     ¬(high j.succ+1+z.val).Prime) j ⟨z,B⟩
   exact bad ((show high j.succ+1+z=q.val by dsimp [z]; omega).symm ▸ h)
+set_option maxRecDepth 4000 in
 private lemma lowerGap (j : Fin 13) (p : V) (h : p.val.Prime) (lt : low j.succ < 2 * p.val) :
     low j.castSucc ≤ p.val := by
   by_contra! n

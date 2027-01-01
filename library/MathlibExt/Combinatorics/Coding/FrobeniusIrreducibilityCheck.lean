@@ -54,7 +54,7 @@ when $s$ is prime; the divisibility criterion needs no monicity. -/
 theorem irreducible_iff_prime_quotient [Finite F] (f : F[X]) (hs : 1 < f.natDegree) :
     Irreducible f ↔ f ∣ X ^ (Nat.card F ^ f.natDegree) - X ∧
       ∀ p ∈ f.natDegree.primeFactors, IsCoprime f (X ^ (Nat.card F ^ (f.natDegree / p)) - X) := by
-  rw [irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by omega)]
+  rw [irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime, and_iff_right (by omega)]
   constructor
   · rintro ⟨ht, hd⟩
     refine ⟨ht, fun p hp ↦ ?_⟩

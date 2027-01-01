@@ -820,7 +820,7 @@ theorem exists_lift_mem_decompositionSubgroup (F : Type*) [Field F] [Finite F]
       rw [ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem,
         ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem]
       rfl
-    rw [mul_smul, e, hh']
+    exact (mul_smul (h'.restrictScalars K) τ₀ A).trans ((e _).trans hh')
   · change h' (τ₀ (x : K')) = σ x
     rw [hτ₀, hh'N]
 

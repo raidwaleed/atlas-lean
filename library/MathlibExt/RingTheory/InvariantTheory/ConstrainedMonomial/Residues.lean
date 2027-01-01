@@ -87,7 +87,7 @@ private lemma basis_recover [Nonempty I] (hq : 0 < q) (hk : 0 < k) (j : Fin k) (
     apply ite_eq_right; intro he; apply h; apply Fin.ext
     apply Nat.eq_of_mul_eq_mul_left hq
     exact (disjoint_residues (Nat.mul_lt_mul_of_pos_left j.isLt hq)
-      (Nat.mul_lt_mul_of_pos_left t.isLt hq) v w he).symm
+      (Nat.mul_lt_mul_of_pos_left t.isLt hq) v w he.symm).symm
   · simp
 
 private lemma recover [Nonempty I] (hq : 0 < q) (hk : 0 < k) (p : MvPolynomial I F)

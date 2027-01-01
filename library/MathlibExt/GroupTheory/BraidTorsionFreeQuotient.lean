@@ -643,6 +643,7 @@ private theorem repeatedCoeff_word {k d : ℕ} (hd : d < k) (m : ℕ) :
     simpa only [repeatedWord, FreeMonoid.ext_iff, FreeMonoid.toList_ofList] using
       (List.replicate_left_inj (a := ()) (n := m) (m := d))
   simp [Finsupp.single_apply, he]
+  grind
 
 private theorem scalar_coeff_word {ι : Type} {k d : ℕ} (hd : d < k) (w : FreeMonoid ι) :
     repeatedCoeff hd (scalar (word w : Trunc ι k)) =

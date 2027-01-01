@@ -54,7 +54,7 @@ private abbrev Observations := ℕ → Set.Icc (0 : ℝ) 1
 private def project (i : ℕ) (z : Observations) : ℝ := z i
 
 private lemma continuous_project (i : ℕ) : Continuous (project i) :=
-  continuous_subtype_val.comp (continuous_apply i)
+  continuous_subtypeVal.comp (continuous_apply i)
 
 private lemma project_limit (P : Measure Observations) [IsProbabilityMeasure P]
     {d : ℕ → ℝ≥0} (hd : DenseRange d) {C : ℝ} (hC : 0 < C)
@@ -189,8 +189,7 @@ theorem subsequence_finite {k : ℕ → ℕ} (hk : Tendsto k atTop atTop) :
   have hc : TendstoInDistribution (fun n => R.sample d (k (l n))) atTop id
       (fun n => R.inputs (k (l n))) (P : Measure Observations) := by
     refine ⟨(fun j => (R.measurable_sample d _).aemeasurable), measurable_id.aemeasurable, ?_⟩
-    have he : (⟨(P : Measure Observations).map id, inferInstance⟩ :
-        ProbabilityMeasure Observations) = P := by
+    have he : ((P : Measure Observations).map id).toProbabilityMeasure = P := by
       apply Subtype.ext
       exact Measure.map_id
     rw [he]

@@ -23,8 +23,8 @@ namespace KCBSPentagonExamples
 private def vectorState {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (x : E) :
     (E →L[ℂ] E) →ₗ[ℝ] ℝ where
   toFun T := (inner ℂ x (T x)).re
-  map_add' A B := by simp
-  map_smul' r T := by simp
+  map_add' A B := by simp [inner_add_right]
+  map_smul' r T := by simp [inner_smul_right_eq_smul]
 
 example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
     (x : E) (hx : ‖x‖ = 1) (P : Fin 5 → E →L[ℂ] E) (hp : ∀ i, IsStarProjection (P i))

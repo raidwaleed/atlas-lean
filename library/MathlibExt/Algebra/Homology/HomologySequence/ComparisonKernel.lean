@@ -137,7 +137,7 @@ def cokernelMap (φ : S ⟶ T) (i : ι) : cokernelTerm S i ⟶ cokernelTerm T i 
   cokernel.map _ _ (HomologicalComplex.homologyMap φ.τ₂ i)
     (HomologicalComplex.homologyMap φ.τ₃ i) (by
       simpa only [HomologicalComplex.homologyMap_comp] using
-        congrArg (fun f => HomologicalComplex.homologyMap f i) φ.comm₂₃.symm)
+        congrArg (fun f => HomologicalComplex.homologyMap f i) φ.comm₂₃)
 
 @[reassoc]
 theorem cokernelMap_π (φ : S ⟶ T) (i : ι) :

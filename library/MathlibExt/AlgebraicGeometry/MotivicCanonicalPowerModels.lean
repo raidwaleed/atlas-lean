@@ -116,6 +116,12 @@ def tatePowerMorphism (W : PointedSpaces (k := k)) (i n : ℕ) (R : Type 1) [Com
   haveI : IsIso ((motivicQ A).map (smashMap a (𝟙 W))) := hSmash a hV
   exact inv ((motivicQ A).map (smashMap a (𝟙 W))) ≫ f
 
+/-- On the image of an object, the localized smash product is the image of the smash product. -/
+theorem localizedSmashRight_obj (W : PointedSpaces (k := k)) (h : SmashLocalizationSource A W)
+    (X : PointedSpaces (k := k)) :
+    (localizedSmashRight A W h).obj ((motivicQ A).obj X) = (motivicQ A).obj (smash X W) :=
+  Functor.congr_obj (Localization.Construction.fac _ h) X
+
 /-- The total power on actual motivic hypercohomology is derived from this source map. -/
 def totalPower (W : PointedSpaces (k := k)) (i n : ℕ) (R : Type 1) [CommRing R]
     (_hn : 0 < n) (hSmash : SmashLocalizationSource A W)
@@ -127,8 +133,10 @@ def totalPower (W : PointedSpaces (k := k)) (i n : ℕ) (R : Type 1) [CommRing R
     ReducedCohomology B F (smash X W) (2 * ((n * i : ℕ) : ℤ)) ((n * i : ℕ) : ℤ)
       (ModuleCat.of ℤ R) :=
   Rep.map (smash X W) (2 * ((n * i : ℕ) : ℤ)) ((n * i : ℕ) : ℤ) (ModuleCat.of ℤ R)
-    ((localizedSmashRight A W hSmash).map
-      ((Equiv.ofBijective (Rep.map X (2 * (i : ℤ)) (i : ℤ) (ModuleCat.of ℤ R)) hRep).symm u) ≫
+    (eqToHom (localizedSmashRight_obj A W hSmash X).symm ≫
+      (localizedSmashRight A W hSmash).map
+        ((Equiv.ofBijective (Rep.map X (2 * (i : ℤ)) (i : ℤ) (ModuleCat.of ℤ R)) hRep).symm u) ≫
+      eqToHom (localizedSmashRight_obj A W hSmash _) ≫
         tatePowerMorphism A N B I Q V₀ W i n R hSmash hV f)
 
 variable {J₀ : TorusConcatenation A}

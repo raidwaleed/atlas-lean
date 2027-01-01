@@ -236,14 +236,14 @@ private theorem vanishingIdeal_zeroSet_le_of_isPrime_aux :
     · rw [hbot, vanishingIdeal_zeroSet_bot]
     obtain ⟨g, hg𝔭, hg0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hbot
     obtain ⟨A, k, hreg, -⟩ := exists_isRegularInZ1_comapEquiv hg0
-    have h𝔭' : (𝔭.map (comapEquiv A)).IsPrime := Ideal.map_isPrime_of_equiv _
+    have h𝔭' := Ideal.map_isPrime_of_equiv (comapEquiv A) (I := 𝔭)
     have hstep := vanishingIdeal_zeroSet_le_of_isRegularInZ1
       (vanishingIdeal_zeroSet_le_of_isPrime_aux n) h𝔭' hreg (Ideal.mem_map_of_mem _ hg𝔭)
     intro f hf
     have hf' : comapEquiv A f ∈ vanishingIdeal (zeroSet (𝔭.map (comapEquiv A))) :=
       (vanishesOn_comapEquiv_zeroSet_map_iff A 𝔭 f).2 hf
     have := hstep hf'
-    rw [← Ideal.comap_map_of_bijective (comapEquiv A) (comapEquiv A).bijective (I := 𝔭)]
+    rw [← Ideal.comap_map_of_bijective _ (comapEquiv A).bijective (I := 𝔭)]
     exact this
 
 /-- **The hard inclusion for prime ideals.** `I(Z(𝔭)) ⊆ 𝔭` for every prime `𝔭` of `𝒪ₙ`, by

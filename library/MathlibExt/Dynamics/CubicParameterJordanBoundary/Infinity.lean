@@ -16,6 +16,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Tactic
 import MathlibExt.Analysis.Complex.InjectiveHolomorphic
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Local coordinates at infinity

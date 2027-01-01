@@ -149,7 +149,7 @@ private lemma exists_polymers [Finite V] (F : Finset (Sym2 V)) (hF : ∀ e ∈ F
     rcases F.eq_empty_or_nonempty with rfl | ⟨e, he⟩
     · exact ⟨∅, by simp, by simp, by simp, by simp⟩
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       obtain ⟨S, hS, hcl⟩ := exists_grown_closed F a
       have hb : b ∈ S := hcl a hS.root_mem b he
       have hab : a ≠ b := fun h => hF _ he (by simpa using h)
@@ -700,7 +700,7 @@ private lemma sum_polymers_card_eq_two_le {E : Finset (Sym2 V)} (hE : ∀ e ∈ 
       have hin := hpoly.2.2 e he
       have hdiag := hE e (hpE he)
       induction e using Sym2.ind with
-      | h x y =>
+      | mk x y =>
         have hx := hin x (Sym2.mem_mk_left x y)
         have hy := hin y (Sym2.mem_mk_right x y)
         have hxy : x ≠ y := fun h => hdiag (by simpa using h)

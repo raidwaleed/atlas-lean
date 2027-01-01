@@ -15,6 +15,7 @@ public import Mathlib.RingTheory.Polynomial.GaussLemma
 public import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
 public import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-!
 # A missing integer criterion in a quintic radical order

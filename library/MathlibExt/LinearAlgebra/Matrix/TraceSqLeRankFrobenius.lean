@@ -112,7 +112,7 @@ theorem trace_sq_le_rank_mul {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ) :
     fun j => by
       rw [Matrix.range_mulVecLin]
       exact Submodule.subset_span ⟨j, rfl⟩
-  rw [Finset.sum_comm] at h
+  rw [Finset.sum_comm, M.finrank_range_mulVecLin] at h
   exact h
 
 end MathlibExt.LinearAlgebra.TraceSqLeRankFrobenius

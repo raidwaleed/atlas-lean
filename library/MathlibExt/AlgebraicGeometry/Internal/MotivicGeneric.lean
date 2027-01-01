@@ -32,7 +32,7 @@ theorem generic_from_lift {p q t : A} (i : A →ₐ[k] B) (hp : i p = 0) (hq : i
     [IsDomain B] (ht : i t ≠ 0)
     (hl : ∀ (R : Type) [_r : CommRing R] [_a : Algebra k R] (j : A →ₐ[k] R),
       j p = 0 → j q = 0 → IsUnit (j t) → ∃ f : B →ₐ[k] R, f.comp i = j) :
-    GenericComponent p q (RingHom.ker i) := by
+    GenericComponent p q (RingHom.ker i.toRingHom) := by
   let I := Ideal.span ({p,q} : Set A)
   let π := Ideal.Quotient.mkₐ k I
   let R := Localization.Away (π t)
@@ -59,7 +59,7 @@ theorem generic_from_lift {p q t : A} (i : A →ₐ[k] B) (hp : i p = 0) (hq : i
 theorem kernel_from_lift {p q : A} (i : A →ₐ[k] B) (hp : i p = 0) (hq : i q = 0)
     (hl : ∀ (R : Type) [_r : CommRing R] [_a : Algebra k R] (j : A →ₐ[k] R),
       j p = 0 → j q = 0 → ∃ f : B →ₐ[k] R, f.comp i = j) :
-    Ideal.span {p, q} = RingHom.ker i := by
+    Ideal.span {p, q} = RingHom.ker i.toRingHom := by
   let I := Ideal.span ({p,q} : Set A)
   let π := Ideal.Quotient.mkₐ k I
   have hp' : π p = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (by simp))

@@ -10,6 +10,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 import Mathlib.GroupTheory.Perm.Fin
+import Mathlib.GroupTheory.Perm.Closure
 
 /-!
 # Two generators for an alternating group of odd degree at least five

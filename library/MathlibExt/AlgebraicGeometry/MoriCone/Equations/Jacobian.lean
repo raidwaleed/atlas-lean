@@ -452,7 +452,8 @@ include hr in
 in the product of the ideal of the point and the ideal of relations. -/
 private theorem mem_mul_ker [Algebra.FormallySmooth k B] (𝔪 : Ideal B) {F : MvPolynomial (Fin M) k}
     (hF : aeval r F = 0) (hd : ∀ j, gradientAt r F j ∈ 𝔪) :
-    F ∈ 𝔪.comap (aeval (R := k) r) * RingHom.ker (aeval (R := k) r) := by
+    F ∈ 𝔪.comap (aeval (R := k) r) *
+      RingHom.ker (RingHomClass.toRingHom (aeval (R := k) r)) := by
   let _ : Algebra (MvPolynomial (Fin M) k) B := (aeval r).toRingHom.toAlgebra
   have : IsScalarTower k (MvPolynomial (Fin M) k) B :=
     IsScalarTower.of_algebraMap_eq fun c ↦ ((aeval r).commutes c).symm
@@ -559,15 +560,16 @@ private theorem fibre_le_span [Infinite k] [Algebra.FormallySmooth k B] :
   have hF0 : aeval r F = 0 := by
     simp only [F, map_sum, map_mul, hE _ (Subtype.property _), mul_zero, Finset.sum_const_zero]
   have hzi : z i = c := by rw [hz, hi, map_one, mul_one]
-  have hd (j : Fin M) : gradientAt r F j ∈ RingHom.ker ε := by
+  have hd (j : Fin M) : gradientAt r F j ∈ RingHom.ker ε.toRingHom := by
     have h := eval_point ε hz (pderiv j F) (hFh.pderiv (i := j))
     have h0 : eval z (pderiv j F) = 0 := by
       rw [← hcol j]
       simp only [F, map_sum, pderiv_C_mul, map_mul, eval_C]
     rw [h0] at h
     exact (mul_eq_zero.mp h.symm).resolve_left (pow_ne_zero _ hc)
-  have hmem := mem_mul_ker hr (RingHom.ker ε) hF0 hd
-  have hker' : RingHom.ker (aeval (R := k) r) ≤ Ideal.span E ⊔ Ideal.span {X i - 1} := hker
+  have hmem := mem_mul_ker hr (RingHom.ker ε.toRingHom) hF0 hd
+  have hker' : RingHom.ker (RingHomClass.toRingHom (aeval (R := k) r)) ≤
+      Ideal.span E ⊔ Ideal.span {X i - 1} := hker
   have hmem' := Ideal.mul_mono_right hker' hmem
   obtain ⟨p, b, hp, hF⟩ := exists_mul_sup hmem'
   obtain ⟨N, a', hrel, ha'⟩ := exists_homogeneous_relation (i := i) hhom hFh p b hF
@@ -612,7 +614,7 @@ private theorem finrank_fibre [Infinite k] [Algebra.FormallySmooth k B] [Algebra
   classical
   let A : Matrix E (Fin M) k := Matrix.of fun e j ↦ column E z j e
   have h1 : Module.finrank k (fibre E z) = A.rank := by
-    rw [fibre_eq_span hr hi hE hker hhom ε hc hz, A.rank_eq_finrank_span_cols]
+    rw [fibre_eq_span hr hi hE hker hhom ε hc hz, ← A.finrank_span_range_col]
     rfl
   have h2 : Submodule.span k (Set.range A.row) = rowsAt k r E := by
     have he (e : E) : A.row e = c ^ (w - 1) • fun j ↦ algebraMap B k (gradientAt r e.val j) := by
@@ -972,9 +974,10 @@ theorem realizes_of_charts [IsAlgClosed k] [IsIntegral X.left] [IsProper X.hom]
       rw [MvPolynomial.aeval_rename]
       exact hf
     have h2 := hE.ker (e.symm c) _ h1
-    have h3 := Ideal.mem_map_of_mem (MvPolynomial.rename (R := k) e) h2
-    rw [Ideal.map_sup, Ideal.map_span, Ideal.map_span, Set.image_singleton, map_sub,
-      MvPolynomial.rename_X, map_one, e.apply_symm_apply] at h3
+    have h3 := Ideal.mem_map_of_mem (MvPolynomial.rename (R := k) e).toRingHom h2
+    simp only [Ideal.map_sup, Ideal.map_span, Set.image_singleton, map_sub,
+      AlgHom.toRingHom_eq_coe, RingHom.coe_coe, MvPolynomial.rename_X, map_one,
+      e.apply_symm_apply] at h3
     convert h3 using 1
     rw [MvPolynomial.rename_rename, e.self_comp_symm, MvPolynomial.rename_id]; rfl
   have : IsClosedImmersion (ratiosMap R) :=

@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Polynomial.Taylor
 public import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic
+import Mathlib.Topology.Algebra.Polynomial
 
 @[expose] public section
 namespace MathlibExt.Probability

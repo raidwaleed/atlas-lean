@@ -112,11 +112,17 @@ def pushforwardPushforwardAdj {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G)
     (H₁ : Functor.whiskerRight (NatTrans.op adj.counit) R = ψ ≫ G.op.whiskerLeft φ)
     (H₂ : φ ≫ F.op.whiskerLeft ψ ≫ Functor.whiskerRight (NatTrans.op adj.unit) S = 𝟙 S) :
     PresheafOfModules.pushforward.{v} φ ⊣ PresheafOfModules.pushforward.{v} ψ where
-  unit := (PresheafOfModules.pushforwardId _).inv ≫ pushforwardNatTrans (𝟙 _) adj.counit ≫
-      (pushforwardCongr (by simpa using H₁)).hom ≫
+  unit := (PresheafOfModules.pushforwardId _).inv ≫
+    pushforwardNatTrans (PresheafOfModules.pushforwardIdHom _) adj.counit ≫
+      (pushforwardCongr (by
+        rw [H₁]
+        ext U : 2
+        exact Category.id_comp _)).hom ≫
         (PresheafOfModules.pushforwardComp _ _).inv
   counit := (PresheafOfModules.pushforwardComp _ _).hom ≫ pushforwardNatTrans _ adj.unit ≫
-      (pushforwardCongr (by simpa using H₂)).hom ≫ (PresheafOfModules.pushforwardId _).hom
+      (pushforwardCongr (by
+        rw [← Category.assoc] at H₂
+        exact H₂)).hom ≫ (PresheafOfModules.pushforwardId _).hom
   left_triangle_components M := by
     ext U x
     change (M.presheaf.map (adj.counit.app (F.obj U.unop)).op ≫

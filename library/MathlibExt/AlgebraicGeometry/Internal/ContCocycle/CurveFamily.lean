@@ -10,6 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.Curve.GluedChartsProper
 public import MathlibExt.AlgebraicGeometry.Internal.ContCocycle.Curve
 public import MathlibExt.AlgebraicGeometry.ProperGlobalSections
+import Mathlib.LinearAlgebra.TensorProduct.Prod
 
 /-!
 # Cocycles on constant families of curves over a local ring

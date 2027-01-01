@@ -29,7 +29,7 @@ universe u
 namespace AcyclicOpenCover
 
 abbrev Vanishes (R : AddCommGrpCat.{u}) (k : ℕ) (X : Type u) [TopologicalSpace X] : Prop :=
-  IsZero (reducedSingularHomology AddCommGrpCat R k (TopCat.of X))
+  IsZero (reducedSingularHomology  _ R k (TopCat.of X))
 
 variable {R : AddCommGrpCat.{u}}
 private abbrev E (R : AddCommGrpCat.{u}) := (singularHomologyIntTheory.{u} R).obj
@@ -38,7 +38,7 @@ private abbrev H (R : AddCommGrpCat.{u}) (k : ℕ) :=
 
 private lemma transport {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] {k : ℕ}
     (e : X ≃ₜ Y) (h : Vanishes R k Y) : Vanishes R k X :=
-  h.of_iso ((reducedSingularHomologyFunctor AddCommGrpCat R k).mapIso (TopCat.isoOfHomeo e))
+  h.of_iso ((reducedSingularHomologyFunctor AddCommGrpCat R k).mapIso (TopCat.isoOfHomeo  e))
 
 private lemma empty (X : Type u) [TopologicalSpace X] [IsEmpty X] (k : ℕ) : Vanishes R k X := by
   let Z := TopCat.of X
@@ -102,8 +102,8 @@ private lemma union_step (A B : Set X) (hA : IsOpen A) (hB : IsOpen B) (k : ℕ)
   let L := (Subtype.val : Y → X) ⁻¹' A
   let M := (Subtype.val : Y → X) ⁻¹' B
   have cover : (univ : Set Y) ⊆ interior L ∪ interior M := by
-    rw [(hA.preimage continuous_subtype_val).interior_eq,
-      (hB.preimage continuous_subtype_val).interior_eq]
+    rw [(hA.preimage continuous_subtypeVal).interior_eq,
+      (hB.preimage continuous_subtypeVal).interior_eq]
     intro y _; exact y.property
   let U : OrderedTwoSetCover := ⟨TopCat.of Y, L, M, cover⟩
   have eq (s : Set X) (hs : s ⊆ A ∪ B) : ((Subtype.val : Y → X) ⁻¹' s) ≃ₜ s :=
@@ -243,9 +243,9 @@ private lemma meet_contractible (d : ℕ) (s : Finset (Option (Fin (d + 1)))) (h
   let Y := ↥(⋂ i ∈ s, hemisphere d i)
   let v (q : I × Y) := (1 - q.1.val) • q.2.val.val + q.1.val • b.val.val
   have cv : Continuous v :=
-    ((continuous_const.sub (continuous_subtype_val.comp continuous_fst)).smul
-    (continuous_subtype_val.comp (continuous_subtype_val.comp continuous_snd))).add
-    ((continuous_subtype_val.comp continuous_fst).smul continuous_const)
+    ((continuous_const.sub (continuous_subtypeVal.comp continuous_fst)).smul
+    (continuous_subtypeVal.comp (continuous_subtypeVal.comp continuous_snd))).add
+    ((continuous_subtypeVal.comp continuous_fst).smul continuous_const)
   have pos (q : I × Y) (i) (hi : i ∈ s) : 0 < score d i (v q) := by
     have h₁ : 0 < score d i q.2.val.val := mem_iInter₂.mp q.2.property i hi
     have h₂ : 0 < score d i b.val.val := mem_iInter₂.mp b.property i hi
@@ -284,7 +284,7 @@ online edition, §2.2, Exercise 33, p. 158. -/
 theorem hemisphere_cover (d : ℕ) : (∀ i, IsOpen (hemisphere d i)) ∧ (⋃ i, hemisphere d i) = univ ∧
     ∀ s : Finset (Option (Fin (d + 1))), s.Nonempty → (⋂ i ∈ s, hemisphere d i) = ∅ ∨
       ContractibleSpace ↥(⋂ i ∈ s, hemisphere d i) := by
-  refine ⟨fun i ↦ isOpen_lt continuous_const ((score d i).continuous.comp continuous_subtype_val),
+  refine ⟨fun i ↦ isOpen_lt continuous_const ((score d i).continuous.comp continuous_subtypeVal),
     hemi_cover d, ?_⟩
   intro s ne; rcases eq_empty_or_nonempty (⋂ i ∈ s, hemisphere d i) with e | ⟨b, hb⟩
   · exact Or.inl e

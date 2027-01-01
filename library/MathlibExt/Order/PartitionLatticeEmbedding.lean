@@ -16,6 +16,7 @@ import Mathlib.Basic.Finite.Sum
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import MathlibExt.Combinatorics.Graph.ConnectivityIntersectionCover
+import Mathlib.Order.WithBot
 
 /-!
 # Every finite lattice embeds in a finite partition lattice

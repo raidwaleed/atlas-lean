@@ -47,7 +47,7 @@ private theorem dyadic_large (x : ℝ) : ∃ k : ℤ, x < (2 : ℝ) ^ k := by
 private theorem tail_anti (f : 𝓢(ℝ, ℂ)) : Antitone (tailEnergy f) := by
   intro a b hab
   have hf : Integrable (fun x => ‖f x‖ ^ 2) :=
-    MemLp.integrable_norm_pow (p := 2) (by simpa using f.memLp 2 volume) (by decide)
+    MemLp.integrable_norm_pow (p := 2) (by simpa using f.memLp 2 (by first | assumption | norm_num | simp | positivity | omega) volume) (by decide)
   exact setIntegral_mono_set hf.integrableOn (Filter.Eventually.of_forall fun _ => sq_nonneg _)
     (Filter.Eventually.of_forall fun _ hx => hab.trans_lt hx)
 
@@ -56,7 +56,7 @@ private theorem tail_positive (f : 𝓢(ℝ, ℂ)) {b : ℝ} (hb : 0 < b) (hx : 
   let U := {x | b < ‖f x‖}
   have hu : IsOpen U := isOpen_lt continuous_const f.continuous.norm
   have hi : Integrable (fun x => ‖f x‖ ^ 2) :=
-    MemLp.integrable_norm_pow (p := 2) (by simpa using f.memLp 2 volume) (by decide)
+    MemLp.integrable_norm_pow (p := 2) (by simpa using f.memLp 2 (by first | assumption | norm_num | simp | positivity | omega) volume) (by decide)
   rw [tailEnergy, integral_pos_iff_support_of_nonneg (by intro x; exact sq_nonneg _)
     hi.integrableOn]
   rw [Measure.restrict_apply (measurableSet_support (by fun_prop))]
@@ -217,7 +217,7 @@ private theorem threshold_sum {p : ℝ} (hp : 2 < p) :
   have hE (k) : MeasurableSet (E k) :=
     measurableSet_lt measurable_const f.continuous.norm.measurable
   have hi : Integrable (fun x => ‖f x‖ ^ 2) :=
-    MemLp.integrable_norm_pow (p := 2) (by simpa using f.memLp 2 volume) (by decide)
+    MemLp.integrable_norm_pow (p := 2) (by simpa using f.memLp 2 (by first | assumption | norm_num | simp | positivity | omega) volume) (by decide)
   have hej (k : ℤ) : (2 ^ k : ℝ) ^ (p - 2) = b ^ k := by
     unfold b
     rw [← Real.rpow_mul_intCast (by norm_num), mul_comm (p - 2),
@@ -243,7 +243,7 @@ private theorem threshold_sum {p : ℝ} (hp : 2 < p) :
     change 8 * (_ * (b * U ^ (p - 2) * _) * _) ≤ _
     exact le_of_eq (by linear_combination 8 * (1 - b⁻¹)⁻¹ * b * U ^ (p - 2) * ht')
   have hp₁ : ENNReal.ofReal p ≠ 0 := (ENNReal.ofReal_pos.mpr hp₀).ne'
-  have hfp := (f.memLp (ENNReal.ofReal p) volume).integrable_norm_rpow hp₁ ENNReal.ofReal_ne_top
+  have hfp := (f.memLp (ENNReal.ofReal p) (by first | assumption | norm_num | simp | positivity | omega) volume).integrable_norm_rpow hp₁ ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hp₀.le] at hfp
   have hsum : ∑ j ∈ S, 2 ^ j * s j ^ p ≤ D * U ^ (p - 2) * ∫ x, ‖f x‖ ^ p := by
     have hFi (k) : Integrable (fun x => b ^ k * F k x) := (hi.indicator (hE k)).const_mul _
@@ -265,7 +265,7 @@ private theorem threshold_sum {p : ℝ} (hp : 2 < p) :
   rw [Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow hd.le (by positivity),
     ← Real.rpow_mul (by positivity : 0 ≤ U), show (p - 2) * (1 / p) = 1 - 2 / p by field_simp]
   unfold lp
-  rw [(f.memLp _ volume).eLpNorm_eq_integral_rpow_norm hp₁ ENNReal.ofReal_ne_top,
+  rw [(f.memLp _ (by first | assumption | norm_num | simp | positivity | omega) volume).eLpNorm_eq_integral_rpow_norm hp₁ ENNReal.ofReal_ne_top,
     ENNReal.toReal_ofReal hp₀.le, ENNReal.toReal_ofReal (by positivity), one_div]
   gcongr
   exact le_max_right _ _

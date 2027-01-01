@@ -323,11 +323,10 @@ theorem exists_nisnevich_res_eq_zero [IsAlgClosed k]
       rfl
     let _ : Algebra k Ω := (toResidue X U₀ ⟨u, huV₀⟩).toAlgebra
     let eA : IsLocalRing.ResidueField (henselRing U₀ Ω) ≃ₐ[k] Ω :=
-      { RingEquiv.ofBijective L hL with
-        commutes' := fun r ↦ by
+      (AlgEquiv.ofRingEquiv (RingEquiv.ofBijective L hL) (fun r ↦ by
           change L (IsLocalRing.residue _ (algebraMap (functions U₀) _ (φ₀ r))) = _
           rw [IsLocalRing.ResidueField.lift_residue_apply, hev]
-          rfl }
+          rfl))
     rw [eA.trdeg_eq]
     change trdegAt X U₀ ⟨u, huV₀⟩ ≤ e
     rw [trdegAt_restrict V₀ ⟨u, huV₀⟩, ← he]

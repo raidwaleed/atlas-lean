@@ -74,6 +74,7 @@ theorem homotopy_hom (X Y : SimplicialObject C) (i j : ℕ) :
     (S.homotopy X Y).hom i j =
       if hij : (ComplexShape.down ℕ).Rel j i then S.operator X Y i j hij else 0 := by
   simp [homotopy, Homotopy.equivSubZero, Homotopy.nullHomotopy']
+  congr
 
 /-- A natural Shih operator supplies the natural alternating-complex
 Eilenberg--Zilber homotopy datum. -/

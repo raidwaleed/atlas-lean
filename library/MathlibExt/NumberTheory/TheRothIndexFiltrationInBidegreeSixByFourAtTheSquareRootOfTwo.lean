@@ -1406,7 +1406,7 @@ private theorem equalRank (h : ℕ) : (cut h).rank = (Dg h).rank := by
 private theorem rankKer (h : Fin 14) :
     Module.finrank ℚ (LinearMap.ker (cut h.val).mulVecLin) = dim h := by
   have add := (cut h.val).mulVecLin.finrank_range_add_finrank_ker;
-  change (cut h.val).rank + _ = Module.finrank ℚ (Fin 35 → ℚ) at add;
+  rw [Matrix.finrank_range_mulVecLin] at add;
   rw [Module.finrank_fin_fun, equalRank, Dg, Matrix.rank_diagonal,
     Fintype.card_subtype] at add
   have f :
@@ -1834,7 +1834,7 @@ private lemma coeff_sep (s : ℝ) (a b i j : ℕ) :
   rw [pow_expand, pow_expand, Finset.sum_mul_sum]
   simp only [MvPolynomial.coeff_sum, C_mul_X_pow_eq_monomial, monomial_mul_monomial,
     coeff_monomial, single_add_single_eq, ite_and, Finset.sum_ite_irrel, Finset.sum_const_zero,
-    Finset.sum_ite_eq', Finset.mem_range, Nat.lt_succ_iff]
+    Finset.sum_ite_eq', Finset.sum_ite_eq, Finset.mem_range, Nat.lt_succ_iff]
   rw [← ite_and]
   split_ifs with h
   · ac_rfl

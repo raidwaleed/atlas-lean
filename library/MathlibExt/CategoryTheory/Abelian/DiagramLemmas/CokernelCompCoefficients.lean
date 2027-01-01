@@ -62,14 +62,14 @@ variable {X' Y' : C} (f' : X' ⟶ Y')
 /-- Original cokernel squares commute with the forward native coefficient comparisons. -/
 lemma cokernelCompCoefficientIso_naturality_column (a : X ⟶ X') (b : Y ⟶ Y')
     (hf : f ≫ b = a ≫ f') :
-    F.map (cokernel.map f f' a b hf) ≫ (PreservesCokernel.iso F f').hom =
+    F.map (cokernel.map f f' a b hf.symm) ≫ (PreservesCokernel.iso F f').hom =
       (PreservesCokernel.iso F f).hom ≫
         cokernel.map (F.map f) (F.map f') (F.map a) (F.map b)
-          (by rw [← F.map_comp, hf, F.map_comp]) := by
+          (by rw [← F.map_comp, ← hf, F.map_comp]) := by
   haveI := cokernelCompCoefficientMap_π_epi F f
   apply (cancel_epi (F.map (cokernel.π f))).mp
   calc
-    _ = F.map (cokernel.π f ≫ cokernel.map f f' a b hf) ≫
+    _ = F.map (cokernel.π f ≫ cokernel.map f f' a b hf.symm) ≫
         (PreservesCokernel.iso F f').hom := by rw [F.map_comp, Category.assoc]
     _ = F.map (b ≫ cokernel.π f') ≫ (PreservesCokernel.iso F f').hom := by
       simp [cokernel.map]

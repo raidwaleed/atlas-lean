@@ -26,6 +26,10 @@ namespace MetaMathlibExt
 open IsCyclotomicExtension NumberField Ideal Polynomial
 noncomputable section
 
+-- `CyclotomicField n ℚ` has two scalar actions of `ℚ`, which agree only after unfolding.
+-- Keep the one from its algebra structure, which general statements on Galois groups use.
+attribute [-instance] CyclotomicField.instSMulOfAlgebra
+
 /-- The residue algebra of Gaussian integers modulo three, in the basis $1,i$. -/
 public abbrev GaussianThreeResidue := QuadraticAlgebra (ZMod 3) (-1) 0
 local notation "R" => GaussianThreeResidue

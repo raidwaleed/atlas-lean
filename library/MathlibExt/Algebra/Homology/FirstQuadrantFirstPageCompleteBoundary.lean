@@ -125,8 +125,8 @@ theorem horizontalCompleteSuccSection_d_eq_filtered (p q : ℕ) :
   have hExt := (horizontalFilteredTotalComplex K (p + 1)).extend_d_eq
     ComplexShape.embeddingDownNat
     (i := p + 1 + q) (j := p + q) (i' := n) (j' := j)
-    (hi := by dsimp [n]; rw [ComplexShape.embeddingDownNat_f]; push_cast; omega)
-    (hj := by dsimp [j]; rw [ComplexShape.embeddingDownNat_f]; push_cast; omega)
+    (hi := by dsimp [n]; omega)
+    (hj := by dsimp [j]; omega)
   change ((horizontalFilteredTotalComplex K (p + 1)).extend
       ComplexShape.embeddingDownNat).d n j =
     eEn.hom ≫ horizontalFilteredTotalD K (p + 1)

@@ -12,6 +12,7 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectSupport.Suppo
 public import Mathlib.Data.Finset.Max
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
+import Mathlib.Algebra.Order.Field.Basic
 
 /-!
 # Bounding abundance by a list of prime thresholds

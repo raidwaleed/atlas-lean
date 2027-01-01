@@ -213,7 +213,7 @@ private theorem domainMinimax [IsDomain R] {r : ℕ} (h : BoundedResidues R r) :
   let b := Module.finBasis ℤ S
   let j := S.val.toRingHom.toAddMonoidHom
   have hj : Function.Injective j := Subtype.val_injective
-  choose f he using fun i ↦ (Module.Baer.of_divisible ℚ).extension_property_addMonoidHom
+  choose f he using fun i ↦ (Module.Baer.of_isDivisibleBy ℚ).extension_property_addMonoidHom
     j hj ((Int.castAddHom ℚ).comp (b.coord i).toAddMonoidHom)
   have value (i) (x : S) : f i x = ((b.repr x i : ℤ) : ℚ) := DFunLike.congr_fun (he i) x
   apply separated Set.univ Set.finite_univ (fun i ↦ (f i).toMultiplicative)

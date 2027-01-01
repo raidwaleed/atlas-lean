@@ -65,6 +65,6 @@ example : ¬ disjunctionContext.CheckSatAssuming [] .unknown
     { disjunctionContext with assertions := ∅ } := by
   intro h
   have e := congrArg SMTContext.assertions ((checkSatAssuming_unknown_iff _ _ _).mp h)
-  simp [disjunctionContext] at e
+  exact (Set.singleton_nonempty _).ne_empty e.symm
 
 end MathlibExtTest.ModelTheory.SatisfiabilityUnderAssumptions

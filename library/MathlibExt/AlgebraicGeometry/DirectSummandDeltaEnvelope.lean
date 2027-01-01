@@ -275,7 +275,6 @@ private noncomputable def generic (B : Type u) [CommRing B] (i : σ) :
     WittVector p (MvPolynomial (σ × ℕ) B) :=
   WittVector.mk p fun n => X (i, n)
 
-omit hp in
 private theorem generic_coeff (i : σ) (n : ℕ) :
     (generic p σ B i).coeff n = (X (i, n) : MvPolynomial (σ × ℕ) B) := rfl
 
@@ -586,8 +585,7 @@ public theorem exists_deltaEnvelope_ring (p : ℕ) [hp : Fact p.Prime] (A B T : 
       show C (z i) - C (algebraMap A B d) * X (i, 0) - C (z i) =
         d • (-X (i, 0) : MvPolynomial (Bool × ℕ) B) by
           rw [Algebra.smul_def, IsScalarTower.algebraMap_apply A B (MvPolynomial (Bool × ℕ) B),
-            MvPolynomial.algebraMap_eq]
-          ring]
+            MvPolynomial.algebraMap_eq, mul_neg, sub_sub_cancel_left]]
     exact Submodule.smul_mem_smul hdJ Submodule.mem_top
   have hK : K = Ideal.span {(rel p Bool D Z true).coeff 0, (rel p Bool D Z false).coeff 0} ⊔
       Ideal.span (Set.range fun v : Bool × ℕ => (rel p Bool D Z v.1).coeff (v.2 + 1)) := by

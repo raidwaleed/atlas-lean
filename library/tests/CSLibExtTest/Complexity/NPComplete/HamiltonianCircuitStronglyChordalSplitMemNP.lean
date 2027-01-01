@@ -144,8 +144,7 @@ private theorem scSplit6_wellFormed : WellFormed scSplit6 := by
     have hlen6 : c.length = 6 := by omega
     have hbij : Function.Bijective (fun i : Fin 6 => c.getVert i.val) := by
       refine (Fintype.bijective_iff_injective_and_card _).mpr ⟨fun a b hab => Fin.ext ?_, by simp⟩
-      exact hc.getVert_injOn' (by simp only [Set.mem_ofPred_eq]; omega)
-        (by simp only [Set.mem_ofPred_eq]; omega) hab
+      exact hc.getVert_injOn' (Set.mem_Iio.2 (by omega)) (Set.mem_Iio.2 (by omega)) hab
     obtain ⟨p, hp⟩ := hbij.surjective (3 : Fin 6)
     dsimp only at hp
     let opp : Fin 6 := ⟨(p.val + 3) % 6, Nat.mod_lt _ (by omega)⟩

@@ -986,7 +986,7 @@ noncomputable def boundaryChain (D : GridFilling) : GridEdge →₀ ℤ :=
 private theorem sum_edge_single (s : Finset GridIndex) (edge : GridIndex → GridEdge)
     (e : GridEdge) (v : GridIndex) (h : ∀ x, edge x = e ↔ x = v) :
     ∑ x ∈ s, (Finsupp.single (edge x) (1 : ℤ)) e = if v ∈ s then 1 else 0 := by
-  simp [Finsupp.single_apply, h]
+  simp [Finsupp.single_apply, eq_comm (a := e), h]
 
 @[simp]
 private theorem sum_horizontal_single (s : Finset GridIndex) (v : GridIndex) :

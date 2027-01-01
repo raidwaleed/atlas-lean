@@ -98,8 +98,7 @@ private theorem exists_frame (W : Submodule K (Fin n → K)) (hw : Module.finran
   obtain ⟨l, hl⟩ := p.exists_leftInverse_of_injective
     (LinearMap.ker_eq_bot.mpr (Subtype.val_injective.comp e.injective))
   refine ⟨p.toMatrix', l.toMatrix', ?_, ?_⟩
-  · change LinearMap.range (Matrix.toLin' p.toMatrix') = W
-    rw [Matrix.toLin'_toMatrix']
+  · rw [LinearMap.mulVecLin_toMatrix']
     change LinearMap.range (W.subtype.comp e.toLinearMap) = W
     rw [LinearMap.range_comp_of_range_eq_top _ e.range, Submodule.range_subtype]
   · rw [← LinearMap.toMatrix'_comp, hl, LinearMap.toMatrix'_id]
@@ -416,14 +415,15 @@ private theorem split_image (K : Type*) [Field K] [Finite K] (n k : ℕ) :
   classical
   let S := {A : Matrix (Fin n) (Fin n) K // Alt A ∧ A.rank = k}
   let T := {W : Submodule K (Fin n → K) // finrank K W = k}
-  let F (A : S) : T := ⟨LinearMap.range A.val.mulVecLin, A.property.2⟩
+  let F (A : S) : T := ⟨LinearMap.range A.val.mulVecLin,
+    A.val.finrank_range_mulVecLin.trans A.property.2⟩
   let _ : Fintype T := Fintype.ofFinite T
   have hF (W : T) : Nat.card {A : S // F A = W} = Nat.card (ND (Fin k) K) := by
     rw [← image_count K n k _ W.property]
     apply Nat.card_congr
     exact {
       toFun := fun A => ⟨A.val.val, A.val.property.1, congrArg Subtype.val A.2⟩
-      invFun := fun A => ⟨⟨A.val, A.2.1, (show finrank K (LinearMap.range A.val.mulVecLin) = k by
+      invFun := fun A => ⟨⟨A.val, A.2.1, A.val.finrank_range_mulVecLin.symm.trans (by
         rw [A.2.2]; exact W.2)⟩, Subtype.ext A.2.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }

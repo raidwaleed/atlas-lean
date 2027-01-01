@@ -46,7 +46,7 @@ private lemma isUnit_of_res_ne_zero {q : Fin m → K} {x : localRingAt q} (h : r
     IsUnit x := by
   have hsurj : Function.Surjective (res q) := fun k =>
     ⟨algebraMap _ _ (C k), by rw [res_algebraMap, eval_C]⟩
-  have hker : RingHom.ker (res q) = maximalIdeal _ :=
+  have hker : RingHom.ker (RingHomClass.toRingHom (res q)) = maximalIdeal _ :=
     IsLocalRing.eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective _ hsurj)
   rw [← IsLocalRing.notMem_maximalIdeal, ← hker, RingHom.mem_ker]
   exact h
@@ -136,13 +136,13 @@ private lemma map_span_le {n : ℕ} (f : Fin n → MvPolynomial (Fin m) K) (d : 
   rw [Ideal.map_span, Ideal.span_le]
   rintro _ ⟨x, hx | hx, rfl⟩
   · obtain ⟨k, rfl⟩ := hx
-    rw [SetLike.mem_coe, rescale_algebraMap, rescale₀_of_isHomogeneous (hd k)]
+    rw [SetLike.mem_coe, RingHom.coe_coe, rescale_algebraMap, rescale₀_of_isHomogeneous (hd k)]
     exact Ideal.mul_mem_left _ _ (Ideal.subset_span (Or.inl ⟨k, rfl⟩))
   · rw [Set.mem_singleton_iff] at hx
     subst hx
     have h : rescale₀ q α β hβ (β - 1) = algebraMap _ (localRingAt q) (α - 1) := by
       rw [map_sub, map_one, rescale₀_self hβ1, map_sub, map_one]
-    rw [SetLike.mem_coe, rescale_algebraMap, h]
+    rw [SetLike.mem_coe, RingHom.coe_coe, rescale_algebraMap, h]
     exact Ideal.subset_span (Or.inr rfl)
 
 /-- The rescaling maps for `(α, β)` and `(β, α)` are mutually inverse. -/
@@ -212,7 +212,7 @@ theorem length_eq_of_smul {K : Type*} [Field K] {m n : ℕ}
   have h1 := map_span_le (hβ := hμw0) (hp := hp1) f d hd (linearForm_isHomogeneous b)
   have h2 := map_span_le (hβ := hlv0) (hp := hp2) f d hd (linearForm_isHomogeneous a)
   rw [Module.length_quotient, Module.length_quotient,
-    ← Ideal.coheight_comap_of_surjective e e.surjective]
+    ← Ideal.coheight_comap_of_surjective (RingHomClass.toRingHom e) e.surjective]
   apply congrArg Order.coheight
   refine le_antisymm ?_ (Ideal.map_le_iff_le_comap.mp h1)
   rw [← Ideal.map_symm]

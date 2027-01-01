@@ -224,7 +224,7 @@ theorem exists_etale_cover_res_eq_zero {q : ℕ} (hF : AffineInj F (q + 1))
   choose E hE using key
   have hmem : ∀ v, ∃ w, (toScheme X).map (specι U hU (E v).ring inferInstance) w = v := by
     intro v
-    refine ⟨⟨RingHom.ker (E v).point, RingHom.ker_isPrime _⟩, ?_⟩
+    refine ⟨⟨RingHom.ker (RingHomClass.toRingHom (E v).point), RingHom.ker_isPrime _⟩, ?_⟩
     refine specTo_apply_eq U hU _ _ v fun r ↦ ?_
     change (E v).point (algebraMap _ _ r) = 0 ↔ _
     rw [(E v).point.commutes]

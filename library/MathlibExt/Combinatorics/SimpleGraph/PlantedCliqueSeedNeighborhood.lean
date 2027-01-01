@@ -267,6 +267,7 @@ lemma plantedCliqueModel_seedNeighborhood_survival {S T : Finset (Fin n)} (hTS :
     have hhalf : toNNReal fair = (1 / 2 : NNReal) := by ext; norm_num [fair]
     rw [hhalf, ENNReal.coe_div (by norm_num), ENNReal.coe_one, ENNReal.coe_ofNat]
   simp [hcoin]
+  simp_all
 
 /-- In the fair planted-clique model with fixed planted set `S` and seed `T ⊆ S`,
 the real indicator that `v ∉ S` belongs to the common neighborhood of `T`

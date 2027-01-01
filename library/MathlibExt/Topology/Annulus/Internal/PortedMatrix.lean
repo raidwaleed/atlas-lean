@@ -172,8 +172,8 @@ private theorem exists_hiso_of_matrices {a b c₁ c₂ : Matrix A.ι B.ι ℤ}
       simp only [hα, hβm]
       split_ifs with h1
       · subst h1
-        exact hinv β
-      · exact hinv' β β' h1
+        exact hinv β'
+      · exact hinv' β β' (Ne.symm h1)
     exact DFunLike.congr_fun h1 x
   -- the lagrangian is isotropic
   have hΘ : ∀ β' β, A.basis.repr (pull ι (hyp B) (A.basis β)) β' = ∑ᶠ j, a β' j * b β j :=
@@ -357,12 +357,12 @@ theorem exists_completed_matrix {n : ℕ} {J K : Type} {pJ : J → Amb (2 * n)} 
     rw [show (∑ᶠ y, Mm x y * Q y z) = _ from finsum_congr fun y => by rw [hMm]]
     refine h3.symm.trans ?_
     rw [Basis.repr_self, Finsupp.single_apply]
-    exact if_congr ⟨fun h => (Sum.swap_leftInverse.injective h).symm, fun h => by rw [h]⟩ rfl rfl
+    exact if_congr ⟨fun h => Sum.swap_leftInverse.injective h, fun h => by rw [h]⟩ rfl rfl
   · have h3 := Φ.repr_apply (Mb ((D.prod B).basis y'.swap)) y.swap
     rw [hΦM, ← finsum_comp_equiv (Equiv.sumComm K D.ι)] at h3
     rw [show (∑ᶠ x, Q y x * Mm x y') = _ from finsum_congr fun x => by rw [hMm]]
     refine h3.symm.trans ?_
     rw [Basis.repr_self, Finsupp.single_apply]
-    exact if_congr ⟨fun h => (Sum.swap_leftInverse.injective h).symm, fun h => by rw [h]⟩ rfl rfl
+    exact if_congr ⟨fun h => Sum.swap_leftInverse.injective h, fun h => by rw [h]⟩ rfl rfl
 
 end MathlibExt.Topology.Annulus.Internal

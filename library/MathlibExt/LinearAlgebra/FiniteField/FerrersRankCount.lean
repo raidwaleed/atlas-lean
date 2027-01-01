@@ -75,7 +75,7 @@ private theorem rank_snocBoard (A : Board K m (fun j : Fin n ↦ b j.castSucc))
     (v : Col K m (b (Fin.last n))) :
     (snocBoard b A v).val.rank = Module.finrank K
       ↥(Submodule.span K (Set.range A.val.col) ⊔ Submodule.span K {v.val}) := by
-  rw [Matrix.rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col]
   change Module.finrank K (Submodule.span K (Set.range (Fin.snoc A.val.col v.val))) = _
   rw [Fin.range_snoc, Submodule.span_insert, sup_comm]
 
@@ -181,6 +181,7 @@ private theorem count_zero (K : Type*) [Field K] (m : ℕ) {n : ℕ} (b : Fin n 
   apply Subtype.ext
   apply Subtype.ext
   have hr := A.prop
+  simp only [← Matrix.finrank_range_mulVecLin] at hr
   change Module.finrank K A.val.val.toLin'.range = 0 at hr
   apply Matrix.toLin'.injective
   simpa only [map_zero, LinearMap.range_eq_bot] using Submodule.finrank_eq_zero.mp hr

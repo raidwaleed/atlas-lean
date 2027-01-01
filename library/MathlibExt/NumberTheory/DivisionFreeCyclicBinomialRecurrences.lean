@@ -55,6 +55,7 @@ private lemma power (hr : 0 < r) (n : ℕ) :
   rw [T, ← show (basis hr) i = (t : A R r) ^ (n % r) from basisVal ..];
   change ((basis hr).repr ((basis hr) i)) ⟨r - 1, by omega⟩ = _;
   rw [Module.Basis.repr_self, Finsupp.single_apply]; simp only [Fin.mk.injEq, i]
+  simp [eq_comm]
 
 private lemma hit (hr : 0 < r) (n i : ℕ) (I : i < r) :
     (n + i) % r = r - 1 ↔ i = r - 1 - n % r := by

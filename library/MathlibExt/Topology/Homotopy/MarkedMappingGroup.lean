@@ -34,7 +34,8 @@ namespace ContinuousMap.MarkedGroup
 
 variable {X G : Type*} [TopologicalSpace X] [TopologicalSpace G] [Group G] [IsTopologicalGroup G]
 
-abbrev evaluation (z : X) : C(X, G) →* G := (Pi.evalMonoidHom _ z).comp coeFnMonoidHom
+abbrev evaluation (z : X) : C(X, G) →* G :=
+  (Pi.evalMonoidHom _ z).comp (FunLike.coeMonoidHom C(X, G) X _)
 abbrev Based (z : X) (G : Type*) [TopologicalSpace G] [Group G] [IsTopologicalGroup G] :=
   (evaluation (G := G) z).ker
 

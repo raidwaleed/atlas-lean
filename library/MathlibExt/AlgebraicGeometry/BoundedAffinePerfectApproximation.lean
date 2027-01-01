@@ -425,6 +425,7 @@ private def augmentation : resolutionComplex S L ⟶ V.complex :=
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro p
+    symm
     change V.complex.d i (i + 1) ((L i).u ((S i).c p)) =
       (L (i + 1)).u ((S (i + 1)).c ((L i).s ((S i).c p)))
     rw [← (L i).compat, (L (i + 1)).fst])

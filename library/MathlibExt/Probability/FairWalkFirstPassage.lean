@@ -223,7 +223,7 @@ private lemma finite_odd (X : ℕ → Ω → Bool) (ω : Ω) :
   · rintro ⟨n, h⟩; rw [h]; exact WithTop.coe_lt_top _
 
 private noncomputable def discount (s : ℝ) : WithTop ℕ → ℝ :=
-  WithTop.recTopCoe (C := fun _ : WithTop ℕ ↦ ℝ) 0 (fun n ↦ s ^ n)
+  WithTop.recTopCoe (motive := fun _ : WithTop ℕ ↦ ℝ) 0 (fun n ↦ s ^ n)
 
 private lemma discount_coe (s : ℝ) (n : ℕ) : discount s (n : WithTop ℕ) = s ^ n := rfl
 

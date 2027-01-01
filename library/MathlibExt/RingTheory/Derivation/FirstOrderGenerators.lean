@@ -104,20 +104,20 @@ theorem regular_lifts {k : Type*} [Field k] [CharZero k] [Algebra k A] [Algebra 
     [Algebra k B] [IsLocalRing A] [IsNoetherianRing A] [Nontrivial B]
     [Algebra.FormallySmooth k A] [Algebra.FormallySmooth k B]
     (p : A →ₐ[k] D) (q : D →ₐ[k] B) (hp : Surjective p) (hq : Surjective q)
-    (hs : RingHom.ker p = RingHom.ker (q.comp p) ^ 2)
-    [Finite ι] (l : L →ₗ[D] RingHom.ker q) (b : Module.Basis ι D L)
-    (hl : Surjective l) (hk : LinearMap.ker l ≤ RingHom.ker q • (⊤ : Submodule D L))
+    (hs : RingHom.ker (RingHomClass.toRingHom p) = RingHom.ker (RingHomClass.toRingHom (q.comp p)) ^ 2)
+    [Finite ι] (l : L →ₗ[D] RingHom.ker (RingHomClass.toRingHom q)) (b : Module.Basis ι D L)
+    (hl : Surjective l) (hk : LinearMap.ker l ≤ RingHom.ker (RingHomClass.toRingHom q) • (⊤ : Submodule D L))
     (v : ι → A) (hv : ∀ i, p (v i) = l (b i)) :
-    Ideal.span (Set.range v) = RingHom.ker (q.comp p) ∧
+    Ideal.span (Set.range v) = RingHom.ker (RingHomClass.toRingHom (q.comp p)) ∧
     ∀ {n : ℕ} (e : Fin n → ι), Injective e →
       RingTheory.Sequence.IsWeaklyRegular A (List.ofFn fun j => v (e j)) := by
   classical
-  let I := RingHom.ker (q.comp p)
+  let I := RingHom.ker (RingHomClass.toRingHom (q.comp p))
   have hv' (i : ι) : q (p (v i)) = 0 := by
     rw [hv]
     exact (l (b i)).property
-  have hm : Ideal.map p.toRingHom I = RingHom.ker q := by
-    change Ideal.map p.toRingHom (Ideal.comap p.toRingHom (RingHom.ker q)) = _
+  have hm : Ideal.map p.toRingHom I = RingHom.ker (RingHomClass.toRingHom q) := by
+    change Ideal.map p.toRingHom (Ideal.comap p.toRingHom (RingHom.ker (RingHomClass.toRingHom q))) = _
     exact Ideal.map_comap_of_surjective p.toRingHom hp _
   constructor
   · refine span_eq_of_map_sq p.toRingHom hp I (RingHom.ker_ne_top _) hs v hv' ?_
@@ -125,7 +125,7 @@ theorem regular_lifts {k : Type*} [Field k] [CharZero k] [Algebra k A] [Algebra 
     simp_rw [hv]
     rw [hm]
     exact (span_basis_image q.toRingHom l b hl).ge
-  · have hn : IsNilpotent (RingHom.ker q) :=
+  · have hn : IsNilpotent (RingHom.ker (RingHomClass.toRingHom q)) :=
       ⟨2, RingHom.ker_sq_of_ker_eq_sq p.toRingHom q.toRingHom hp hs⟩
     obtain ⟨c, hc, hd⟩ := dual_of_basis q.toRingHom l b hl hk
     intro n e he

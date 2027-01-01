@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Security.SpeculativeNoninterference.SpeculativeSemantics
+import Mathlib.Data.Set.Finite.Basic
 
 /-! Tests for prediction, nested speculation, resolution and projection in μASM. -/
 

@@ -10,9 +10,11 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import MathlibExt.Analysis.InnerProductSpace.ToeplitzHausdorff
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Complex.AbsMax
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
 # The Crouzeix constant and the Crouzeix–Palencia bound

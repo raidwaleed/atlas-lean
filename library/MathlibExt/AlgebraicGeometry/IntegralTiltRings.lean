@@ -519,6 +519,7 @@ theorem isAdicComplete_integralRing {π : IntegralRing p P}
     (M.isPseudouniformizer_integralMap hπ)
   have h2 : Ideal.span {M.integralEquiv π} = (Ideal.span {π}).map M.integralEquiv := by
     rw [Ideal.map_span, Set.image_singleton]
+    rfl
   rw [h2] at h
   exact (IsAdicComplete.congr_ringEquiv _ _).mp h
 

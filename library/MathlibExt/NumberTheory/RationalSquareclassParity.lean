@@ -71,6 +71,7 @@ private lemma primebit (p : Nat.Primes) : (coords (pu p)).toAdd=(0,Finsupp.singl
     · have nd : ¬q.val∣p.val := fun h =>
         eq (Subtype.ext ((Nat.prime_dvd_prime_iff_eq q.prop p.prop).mp h).symm)
       simp [vp,pu,padicValRat.of_nat,multiplicity_eq_zero_of_not_dvd nd,eq]
+      grind
 
 private lemma signbit : (coords (-1)).toAdd=(1,0) := by
   apply Prod.ext

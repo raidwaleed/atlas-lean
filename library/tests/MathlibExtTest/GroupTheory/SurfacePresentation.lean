@@ -91,9 +91,9 @@ example : let f := modTwoCharacters 3 (fun i => Multiplicative.ofAdd (if i = 1 t
 -- Infinitely many generator names are allowed. For a mixed-sign relator supported only at
 -- 7 and 13, check both entries and a third, untouched entry before taking the quotient.
 example : let w := (FreeGroup.of (7 : ℕ)) ^ (-3 : ℤ) * (FreeGroup.of 13) ^ (2 : ℤ)
-    let v := PresentedGroup.wordVector (FreeAbelianGroup.equivFinsupp ℕ) w
+    let v := PresentedGroup.wordVector (FreeAddCommGroup.equivFinsupp ℕ) w
     v 7 = -3 ∧ v 13 = 2 ∧ v 1000 = 0 ∧
-      PresentedGroup.abelianizationCoordinates {w} (FreeAbelianGroup.equivFinsupp ℕ)
+      PresentedGroup.abelianizationCoordinates {w} (FreeAddCommGroup.equivFinsupp ℕ)
         (Additive.ofMul (Group.Abelianization.of (PresentedGroup.mk {w} w))) = 0 := by
   intro w v
   have h : v = (-3 : ℤ) • Finsupp.single 7 (1 : ℤ) + (2 : ℤ) • Finsupp.single 13 1 := by
@@ -107,6 +107,6 @@ example : let w := (FreeGroup.of (7 : ℕ)) ^ (-3 : ℤ) * (FreeGroup.of 13) ^ (
   · rw [h]; norm_num [Finsupp.smul_apply, Finsupp.single_apply]
   · rw [h]; norm_num [Finsupp.smul_apply, Finsupp.single_apply]
   · rw [PresentedGroup.one_of_mem (Set.mem_singleton _), map_one]
-    exact (PresentedGroup.abelianizationCoordinates {w} (FreeAbelianGroup.equivFinsupp ℕ)).map_zero
+    exact (PresentedGroup.abelianizationCoordinates {w} (FreeAddCommGroup.equivFinsupp ℕ)).map_zero
 
 end SurfacePresentationTest

@@ -45,7 +45,7 @@ variable {n : ℕ}
 private lemma directional_nn {p : MvPolynomial (Fin n) ℝ} (hp : NN p)
     {a : Fin n → ℝ} (ha : ∀ i, 0 ≤ a i) : NN (∑ i, a i • pderiv i p) := by
   intro m
-  simp only [coeff_sum, coeff_smul, smul_eq_mul]
+  simp only [coeff_sum, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
   exact Finset.sum_nonneg fun i _ => mul_nonneg (ha i) (partial_nn hp i m)
 
 private lemma directional_support {p : MvPolynomial (Fin n) ℝ} (hp : NN p)
@@ -53,8 +53,9 @@ private lemma directional_support {p : MvPolynomial (Fin n) ℝ} (hp : NN p)
     m ∈ (∑ i, a i • pderiv i p : MvPolynomial (Fin n) ℝ).support ↔
       ∃ i, a i ≠ 0 ∧ m + single i 1 ∈ p.support := by
   simp only [← partial_mem]
-  simp only [MvPolynomial.mem_support_iff, coeff_sum, coeff_smul, smul_eq_mul,
-    ne_eq, Finset.sum_eq_zero_iff_of_nonneg (fun i _ => mul_nonneg (ha i) (partial_nn hp i m)),
+  simp only [MvPolynomial.mem_support_iff, coeff_sum, AddMonoidAlgebra.coeff_smul_apply,
+    smul_eq_mul, ne_eq,
+    Finset.sum_eq_zero_iff_of_nonneg (fun i _ => mul_nonneg (ha i) (partial_nn hp i m)),
     Finset.mem_univ, forall_true_left, not_forall, mul_eq_zero, not_or]
 
 private lemma directional_mconvex {J : Set (Fin n →₀ ℕ)} (hJ : IsMConvex J) (a : Fin n → ℝ) :
@@ -312,8 +313,8 @@ theorem mem_L_directional_derivative {n d : ℕ} (a : Fin n → ℝ) (ha : ∀ i
       refine ⟨(hyp_iff_stable g hgn).mp ?_, hgn⟩
       have he : g.hessian = cubicMatrix f a := by
         ext i j
-        simp only [hessian_entry, hg, map_sum, Derivation.map_smul, coeff_sum, coeff_smul,
-          smul_eq_mul, cubicMatrix]
+        simp only [hessian_entry, hg, map_sum, Derivation.map_smul, coeff_sum,
+          AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, cubicMatrix]
         rfl
       rw [he]
       exact cubic_hyp f hf ha

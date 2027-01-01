@@ -55,14 +55,14 @@ private theorem basisVec_ne (i : Fin n) : basisVec i ≠ 0 :=
   fun h ↦ one_ne_zero (by simpa [basisVec] using congrFun h i : (1 : ℂ) = 0)
 
 private theorem rank_nonzero {A : M n} (ha : A ≠ 0) : 0 < A.rank := by
-  rw [rank_eq_finrank_span_cols, Module.finrank_pos_iff_exists_ne_zero]
+  rw [← finrank_span_range_col, Module.finrank_pos_iff_exists_ne_zero]
   by_contra! hh
   apply ha; apply Matrix.ext; intro i j
   let v : Submodule.span ℂ (Set.range A.col) := ⟨_, Submodule.subset_span ⟨j,rfl⟩⟩
   exact congrFun (congrArg Subtype.val (hh v)) i
 
 private theorem factors {A : M n} (ha : A.rank ≤ 1) : ∃ u v : V n, A = outer u v := by
-  rw [rank_eq_finrank_span_cols] at ha
+  rw [← finrank_span_range_col] at ha
   obtain ⟨u, hu⟩ := (finrank_le_one_iff (K := ℂ) (V := Submodule.span ℂ (Set.range A.col))).mp ha
   choose v hv using fun j ↦ hu ⟨A.col j, Submodule.subset_span ⟨j,rfl⟩⟩
   refine ⟨u.val, v, ?_⟩; apply Matrix.ext; intro i j

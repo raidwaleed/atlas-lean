@@ -197,9 +197,9 @@ noncomputable def compTriangleIsoTriangleMor₁ :
         simpa [mappingConeCompTriangleh] using
           mappingConeCompTriangleh_comm₁ f g) ?_
   dsimp [HomotopyCategory.isoOfHomotopyEquiv]
-  rw [← Category.assoc, ← Functor.map_comp,
-    mappingConeCompHomotopyEquiv_comm₂ f g]
-  simp [mappingConeCompTriangle, triangle]
+  rw [CategoryTheory.Functor.map_id, Category.comp_id, ← Functor.map_comp_assoc]
+  congr 2
+  exact (mappingConeCompHomotopyEquiv_comm₂ f g).symm
 
 /-- Chain-level triangle morphism induced by the two canonical
 mapping-cone-to-cokernel maps. -/

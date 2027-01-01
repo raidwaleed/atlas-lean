@@ -53,8 +53,7 @@ private lemma coord_bound (n : ℕ) (x : ℕ → I) : ‖coord x n‖ ≤ weight
   exact mul_le_of_le_one_right hn (x n).2.2
 
 private noncomputable def cubeMap (x : ℕ → I) : ℓ²(ℕ, ℝ) := ⟨coord x, by
-  apply lp.monotone (by norm_num : (1 : ENNReal) ≤ 2)
-  apply memℓp_gen
+  refine Memℓp.of_exponent_ge (memℓp_gen ?_) (by norm_num : (1 : ENNReal) ≤ 2)
   simpa using summable_geometric_two.of_nonneg_of_le (fun n ↦ norm_nonneg (coord x n))
     (fun n ↦ coord_bound n x)⟩
 

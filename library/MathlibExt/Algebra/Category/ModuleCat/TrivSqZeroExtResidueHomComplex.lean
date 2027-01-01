@@ -145,7 +145,7 @@ theorem homComplex_d (V : ModuleCat.{max u v} k) (i j : ℕ) : (homComplex k V).
     exact differential_precompose_zero k V f
   · have hs : (complex k).d j i = 0 := by
       change ChainComplex.of.d (fun _ => regular k) (fun _ => differential k) j i = 0
-      exact ChainComplex.of_d_ne _ _ h
+      exact ChainComplex.of_d_ne _ _ (Ne.symm h)
     have hz : (projectiveResolutionULift.{u, v} k).complex.d j i = 0 := by
       change (ModuleCat.uliftFunctor.{v, u} (TrivSqZeroExt k k)).map ((complex k).d j i) = 0
       rw [hs, Functor.map_zero]

@@ -30,10 +30,10 @@ variable {K : Type} [Field K] [NumberField K]
 /-- The norm of an ideal of the integers of a number field is unchanged by taking
 its inverse image under a ring automorphism of the integers. -/
 public theorem norm_comap (c : 𝓞 K ≃+* 𝓞 K) (P : Ideal (𝓞 K)) :
-    (Ideal.comap c P).absNorm = P.absNorm := by
+    (Ideal.comap (c : 𝓞 K →+* 𝓞 K) P).absNorm = P.absNorm := by
   rw [Ideal.absNorm_eq_natCard, Ideal.absNorm_eq_natCard]
   exact Nat.card_congr (Ideal.quotientEquiv _ _ c
-    (Ideal.map_comap_of_surjective c c.surjective P).symm).toEquiv
+    (Ideal.map_comap_of_surjective (c : 𝓞 K →+* 𝓞 K) c.surjective P).symm).toEquiv
 
 omit [NumberField K] in
 /-- By `Ideal.prod_eq_iInf_of_pairwise_isCoprime`, a product of distinct maximal ideals
@@ -159,12 +159,13 @@ private theorem single_pairs (c : 𝓞 K ≃+* 𝓞 K) (hc : Function.Involutive
   have hm : ∀ P ∈ T, Ideal.comap c P ∈ T := by
     intro P hP
     obtain ⟨hm, hmem⟩ := (he P).mp hP
-    exact (he _).mpr ⟨(Ideal.isMaximal_comap_iff_of_bijective c c.bijective).mpr hm,
-      by rw [Ideal.mem_comap, map_natCast]; exact hmem⟩
+    exact (he _).mpr
+      ⟨(Ideal.isMaximal_comap_iff_of_bijective (c : 𝓞 K →+* 𝓞 K) c.bijective).mpr hm, by
+        rw [Ideal.mem_comap, map_natCast]; exact hmem⟩
   have hsign (P) (hP : P ∈ T) : P ∈ S ↔ Ideal.comap c P ∉ S := by
     obtain ⟨hm', hmem⟩ := (he P).mp hP
     simp only [S, Finset.mem_filter, hP, hm P hP, true_and, Ideal.mem_comap, map_sub,
-      map_natCast, hci]
+      map_natCast, RingHom.coe_coe, hci]
     exact sign_split hp ho hr i hi P hm' hmem
   have hpart : T = S ∪ S.image (Ideal.comap c) := by
     ext P
@@ -175,7 +176,7 @@ private theorem single_pairs (c : 𝓞 K ≃+* 𝓞 K) (hc : Function.Involutive
       · exact Or.inl hs
       · refine Or.inr ⟨Ideal.comap c P, not_not.mp (mt (hsign P hP).mpr hs), ?_⟩
         ext x
-        rw [Ideal.mem_comap, Ideal.mem_comap, hc]
+        rw [Ideal.mem_comap, Ideal.mem_comap, RingHom.coe_coe, hc]
     · rintro (hP | ⟨Q, hQ, rfl⟩)
       · exact (Finset.mem_filter.mp hP).1
       · exact hm Q (Finset.mem_filter.mp hQ).1
@@ -184,7 +185,8 @@ private theorem single_pairs (c : 𝓞 K ≃+* 𝓞 K) (hc : Function.Involutive
     intro P hP hP'
     obtain ⟨Q, hQ, rfl⟩ := Finset.mem_image.mp hP'
     exact (hsign Q (Finset.mem_filter.mp hQ).1).mp hQ hP
-  have hinj := (Ideal.comap_injective_of_surjective c c.surjective).injOn (s := ↑S)
+  have hinj :=
+    (Ideal.comap_injective_of_surjective (c : 𝓞 K →+* 𝓞 K) c.surjective).injOn (s := ↑S)
   refine ⟨S, ?_, ?_, ?_⟩
   · have hN : p ^ finrank ℚ K ≤ (p ^ 4) ^ T.card := by
       rw [← RingOfIntegers.rank K, ← Ideal.absNorm_span_natCast, ← hprod, map_prod,

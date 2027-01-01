@@ -11,6 +11,7 @@ module
 import CSLibExt.Algorithms.Lean.DynamicProgramming.MinimaxSearch.Ranked
 meta import CSLibExt.Algorithms.Lean.DynamicProgramming.MinimaxSearch.Ranked
 import CSLibExt.Algorithms.Lean.DynamicProgramming.OptimalBST.Basic
+import Mathlib.Data.Nat.Cast.Order.Ring
 meta import CSLibExt.Algorithms.Lean.DynamicProgramming.OptimalBST.Basic
 
 /-! The same three numbers used as probe tolls and as query frequencies prefer different roots. -/

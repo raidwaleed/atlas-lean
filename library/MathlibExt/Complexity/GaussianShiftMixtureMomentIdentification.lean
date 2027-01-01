@@ -62,7 +62,7 @@ theorem gaussian_shift_mixture_moment_identification (a : ℝ) (v : NNReal) :
       simpa only [Even.pow_abs (by decide : Even 4)] using eq4)
     have sqb := congrArg (fun z : ℝ => z^2) eq; simp only [sq_abs] at sqb
     rw [(data b w).1] at m2; change b^2+(w:ℝ)=M a v 2 at m2; rw [(data a v).1] at m2
-    exact ⟨eq,Subtype.ext (by rw [sqb] at m2; exact add_left_cancel m2)⟩
+    exact ⟨eq,NNReal.eq (by rw [sqb] at m2; exact add_left_cancel m2)⟩
   · rintro ⟨e,rfl⟩; rcases abs_eq_abs.mp e with l|l
     · rw [l]; exact ⟨rfl,rfl⟩
     · rw [l]; simp [u,t,(data ..).1,(data ..).2]; ring

@@ -334,7 +334,7 @@ private noncomputable def poly (l : Fin 9) : ℚ[X] :=
   ∑ j : Fin 9, monomial j.val ((coeffs l j : ℤ) : ℚ)
 
 private lemma pc (l : Fin 9) (i : ℕ) : (poly l).coeff i = (c l i : ℚ) := by
-  unfold poly; rw [finsetSum_coeff]; simp only [coeff_monomial_apply]; by_cases hi : i < 9
+  unfold poly; rw [finsetSum_coeff]; simp only [coeff_monomial_apply, eq_comm (a := i)]; by_cases hi : i < 9
   · let j : Fin 9 := ⟨i, hi⟩
     have e (k : Fin 9) : k.val = i ↔ k = j :=
       ⟨fun h => Fin.ext h, fun h => congrArg Fin.val h⟩

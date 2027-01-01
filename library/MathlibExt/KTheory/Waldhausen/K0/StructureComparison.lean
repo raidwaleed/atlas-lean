@@ -96,7 +96,7 @@ lemma K0.compareStructures_ker (hCof : W.cofibrations ≤ V.cofibrations)
   rw [K0.compareStructures_eq_quotientMap]
   ext x
   obtain ⟨a, rfl⟩ := QuotientAddGroup.mk'_surjective (@K0Rel C _ _ W) x
-  have hzero (b : FreeAbelianGroup (Skeleton C)) :
+  have hzero (b : FreeAddCommGroup (Skeleton C)) :
       (QuotientAddGroup.mk b : @K0 C _ _ V) = 0 ↔ b ∈ @K0Rel C _ _ V := by
     rw [← map_zero (QuotientAddGroup.mk' (@K0Rel C _ _ V))]
     simpa only [QuotientAddGroup.mk'_apply, sub_zero] using

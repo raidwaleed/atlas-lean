@@ -52,6 +52,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import MathlibExt.Analysis.Complex.GreatPicard
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Entire solutions of the Fermat cubic

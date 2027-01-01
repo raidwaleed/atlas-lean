@@ -17,6 +17,7 @@ import Mathlib.Topology.Separation.Connected
 import MathlibExt.Analysis.Complex.Hurwitz
 import MathlibExt.Analysis.Complex.InjectiveHolomorphic
 import MathlibExt.Analysis.Complex.NormalFamilies
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Holomorphic continuation at infinity

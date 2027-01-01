@@ -10,6 +10,7 @@ module
 
 import MathlibExt.CategoryTheory.Monoidal.TracedFunctor
 import Mathlib.Algebra.Category.FGModuleCat.Basic
+import Mathlib.CategoryTheory.Monoidal.Braided.Opposite
 
 open CategoryTheory MonoidalCategory
 open scoped MonoidalCategory

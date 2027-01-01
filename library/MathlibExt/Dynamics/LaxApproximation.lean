@@ -58,7 +58,7 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 the `d`-torus (`d ≥ 1`) can be approximated arbitrarily well, in the
 `L∞`-metric `δ`, by cyclic cube exchange transformations.
 
-"Cyclic" means a single full `nᵈ`-cycle (`σ.IsCycle ∧ σ.support = univ`). The assumption
+"Cyclic" means a single full `nᵈ`-cycle (`σ.IsCycle ∧ σ.supportFinset = univ`). The assumption
 `0 < d` excludes the zero-dimensional grid, on which every permutation is the identity.
 
 ## Proof
@@ -178,7 +178,7 @@ $(T x)_i = x_i + (\sigma(k)_i - k_i)/n$ in $\mathbb{R}/\mathbb{Z}$. Thus $T$ tra
 grid cube $k$ rigidly onto the grid cube $\sigma(k)$. -/
 def IsCyclicCubeExchange {d : ℕ} (T : VolumePreservingEquiv d) (n : ℕ) : Prop :=
   0 < n ∧ ∃ σ : Equiv.Perm (Fin d → Fin n),
-    σ.IsCycle ∧ σ.support = Finset.univ ∧
+    σ.IsCycle ∧ σ.supportFinset = Finset.univ ∧
     ∀ k : Fin d → Fin n, ∀ x ∈ cube n k, ∀ i,
       T.toMeasurableEquiv x i = x i + cubeShift n σ k i
 
@@ -529,8 +529,9 @@ private theorem isCycle_of_sameCycle {α : Type*} [Fintype α] [DecidableEq α]
   have hmove : ∀ x, f x ≠ x := fun x hx =>
     hne (((h x x₀).eq_of_left hx).symm.trans ((h x x₁).eq_of_left hx))
   refine ⟨⟨x₀, hmove x₀, fun y _ => h x₀ y⟩, ?_⟩
+  change f.supportFinset = Finset.univ
   ext x
-  simp [Equiv.Perm.mem_support, hmove x]
+  simp [Equiv.Perm.mem_supportFinset_iff, hmove x]
 
 /-! ### Coarse and fine grids -/
 
@@ -634,7 +635,7 @@ theorem lax_approximation {d : ℕ} (hd : 0 < d) (T : ToralDynamicalSystem d)
   let b₀ : Fin d → Fin m := finFunctionFinEquiv.symm 0
   let Φ : Equiv.Perm (Fin d → Fin (N * m)) :=
     (splitEquiv N m d).symm.permCongr (twist σ (odometer N d) (odometer m d) b₀)
-  have hcyc : Φ.IsCycle ∧ Φ.support = Finset.univ := by
+  have hcyc : Φ.IsCycle ∧ Φ.supportFinset = Finset.univ := by
     have hNm : 1 < N * m := lt_of_lt_of_le hN2 (Nat.le_mul_of_pos_right N
       (Nat.pos_of_ne_zero hm0))
     refine isCycle_of_sameCycle Φ (fun x y => sameCycle_permCongr _ _ ?_)

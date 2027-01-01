@@ -253,6 +253,41 @@ private def actions {T : Type*} [Category* T] (H : F.obj ⟨b⟩ ⥤ T) :
 
 end Push
 
+section Descent
+
+variable {A D T : Type*} [Category* A] [Category* D] [Category* T] {L : A ⥤ D} {H : A ⥤ T}
+
+-- A functor on the localized category which restricts to `H` sends the arrows between localized
+-- objects to arrows between the values of `H`.
+private def descend {P : D ⥤ T} (e : L ⋙ P ≅ H) {a b : A} (f : L.obj a ⟶ L.obj b) :
+    H.obj a ⟶ H.obj b :=
+  e.inv.app a ≫ P.map f ≫ e.hom.app b
+
+private lemma descend_map {P : D ⥤ T} (e : L ⋙ P ≅ H) {a b : A} (f : a ⟶ b) :
+    descend e (L.map f) = H.map f := NatIso.naturality_1 e f
+
+private lemma descend_id {P : D ⥤ T} (e : L ⋙ P ≅ H) (a : A) :
+    descend e (𝟙 (L.obj a)) = 𝟙 (H.obj a) := by
+  simp [descend]
+
+private lemma descend_comp {P : D ⥤ T} (e : L ⋙ P ≅ H) {a b c : A} (f : L.obj a ⟶ L.obj b)
+    (g : L.obj b ⟶ L.obj c) : descend e (f ≫ g) = descend e f ≫ descend e g := by
+  simp [descend]
+
+-- The arrow does not depend on the functor which restricts to `H`.
+private lemma descend_unique (W : MorphismProperty A) [L.IsLocalization W] {P P' : D ⥤ T}
+    (e : L ⋙ P ≅ H) (e' : L ⋙ P' ≅ H) {a b : A} (f : L.obj a ⟶ L.obj b) :
+    descend e f = descend e' f := by
+  let : Lifting L W H P := ⟨e⟩
+  let : Lifting L W H P' := ⟨e'⟩
+  have h := (liftNatTrans L W H H P P' (𝟙 H)).naturality f
+  simp only [liftNatTrans_app, NatTrans.id_app, Category.id_comp, Category.assoc] at h
+  change P.map f ≫ e.hom.app b ≫ e'.inv.app b = e.hom.app a ≫ e'.inv.app a ≫ P'.map f at h
+  rw [← cancel_mono (e'.inv.app b), ← cancel_epi (e.hom.app a)]
+  simpa [descend] using h
+
+end Descent
+
 section Rectification
 
 variable {F} {V} {x y z : Grothendieck F} {b : B}
@@ -260,6 +295,8 @@ variable {F} {V} {x y z : Grothendieck F} {b : B}
     IsIso l → V b f → V b (l ≫ f))
   (hmap : ∀ {b c : B} (f : b ⟶ c) {x y : F.obj ⟨b⟩} (a : x ⟶ y),
     V b a → V c ((F.map f.toLoc).toFunctor.map a))
+  {D : Type*} [Category* D] {Q : Grothendieck F ⥤ D} {p : D ⥤ B}
+  (r : Q ⋙ p ≅ Pseudofunctor.Grothendieck.forget F)
 
 include hcomp hmap in
 private lemma weak_shift (a : x ⟶ y) (ha : weak F V a)
@@ -278,23 +315,6 @@ private lemma actions_invert {T : Type*} [Category* T] (H : F.obj ⟨b⟩ ⥤ T)
   apply action_iso
   exact fun g h e => hH _ (weak_shift hcomp hmap a ha g h e)
 
-private lemma base_inverts : (weak F V).IsInvertedBy (Pseudofunctor.Grothendieck.forget F) :=
-  fun _ _ _ h => h.1
-
-private abbrev proj (F : LocallyDiscrete B ⥤ᵖ Cat.{r, w})
-    (V : ∀ b : B, MorphismProperty (F.obj ⟨b⟩)) :=
-  Construction.lift (Pseudofunctor.Grothendieck.forget F) (base_inverts (V := V))
-
-private lemma lift_q {A : Type*} [Category* A] {W : MorphismProperty A}
-    {T : Type*} [Category* T] (H : A ⥤ T) (hH : W.IsInvertedBy H) {a b : A} (f : a ⟶ b) :
-    (Construction.lift H hH).map (W.Q.map f) = H.map f := by
-  simpa only [Functor.comp_map, eqToHom_refl, Category.id_comp, Category.comp_id] using
-    Functor.congr_hom (Construction.fac H hH) f
-
-private lemma proj_q (V : ∀ b : B, MorphismProperty (F.obj ⟨b⟩)) (a : x ⟶ y) :
-    (proj F V).map ((weak F V).Q.map a) = a.base :=
-  lift_q _ (base_inverts (V := V)) a
-
 include hcomp hmap in
 private lemma weak_vert_shift (a : x ⟶ y) (ha : weak F V a)
     (g : y.base ⟶ b) (h : x.base ⟶ b) (e : a.base ≫ g = h) :
@@ -302,36 +322,36 @@ private lemma weak_vert_shift (a : x ⟶ y) (ha : weak F V a)
   ⟨inferInstanceAs (IsIso (𝟙 b)),
     hcomp b _ _ (by infer_instance) (weak_shift hcomp hmap a ha g h e)⟩
 
-private def rectified (z x : Grothendieck F) (a : (weak F V).Q.obj x ⟶ (weak F V).Q.obj z) :=
-  ∃ (f : x.base ⟶ z.base) (k : (weak F V).Q.obj (push x f) ⟶ (weak F V).Q.obj z),
-    (proj F V).map k = 𝟙 z.base ∧ (weak F V).Q.map (unit x f) ≫ k = a
+-- The arrow `descend r k` of the base is the image of `k` under the projection `p`.
+private def rectified (z x : Grothendieck F) (a : Q.obj x ⟶ Q.obj z) :=
+  ∃ (f : x.base ⟶ z.base) (k : Q.obj (push x f) ⟶ Q.obj z),
+    descend r k = 𝟙 z.base ∧ Q.map (unit x f) ≫ k = a
 
 include hcomp hmap in
-private lemma rectify (a : (weak F V).Q.obj x ⟶ (weak F V).Q.obj z) :
-    rectified z x a := by
+private lemma rectify [Q.IsLocalization (weak F V)] (a : Q.obj x ⟶ Q.obj z) :
+    rectified r z x a := by
   let W := weak F V
-  let R := proj F V
   -- A zigzag ending at `z` factors through a single transport followed by a vertical map.
   -- Prepending a backwards weak arrow uses the inverse of its shifted vertical map.
-  let P (g : CostructuredArrow W.Q (W.Q.obj z)) := rectified z g.left g.hom
+  let P (g : CostructuredArrow Q (Q.obj z)) := rectified r z g.left g.hom
   change P (CostructuredArrow.mk a)
-  apply induction_costructuredArrow W.Q W P
+  apply induction_costructuredArrow Q W P
   · let k : push z (𝟙 z.base) ⟶ z := vert ((F.mapId ⟨z.base⟩).hom.toNatTrans.app z.fiber)
-    refine ⟨𝟙 z.base, W.Q.map k, proj_q V k, ?_⟩
-    change W.Q.map (unit z (𝟙 z.base)) ≫ W.Q.map k = 𝟙 _
-    rw [← W.Q.map_comp, ← W.Q.map_id z]
-    exact congrArg W.Q.map (unit_vert z (𝟙 z.base) _)
+    refine ⟨𝟙 z.base, Q.map k, descend_map r k, ?_⟩
+    change Q.map (unit z (𝟙 z.base)) ≫ Q.map k = 𝟙 _
+    rw [← Q.map_comp, ← Q.map_id z]
+    exact congrArg Q.map (unit_vert z (𝟙 z.base) _)
   · intro i j u g hg
     obtain ⟨f, k, hk, h⟩ := hg
     let v : push i (u.base ≫ f) ⟶ push j f := vert (shift u f _ rfl)
-    refine ⟨u.base ≫ f, W.Q.map v ≫ k, ?_, ?_⟩
-    · rw [Functor.map_comp, proj_q V v, hk]
+    refine ⟨u.base ≫ f, Q.map v ≫ k, ?_, ?_⟩
+    · rw [descend_comp, descend_map, hk]
       exact Category.comp_id (𝟙 z.base)
-    · change W.Q.map (unit i (u.base ≫ f)) ≫ W.Q.map v ≫ k = W.Q.map u ≫ g
-      rw [← Category.assoc, ← W.Q.map_comp]
+    · change Q.map (unit i (u.base ≫ f)) ≫ Q.map v ≫ k = Q.map u ≫ g
+      rw [← Category.assoc, ← Q.map_comp]
       unfold v
-      rw [← shift_fac, W.Q.map_comp, Category.assoc]
-      exact congrArg (W.Q.map u ≫ ·) h
+      rw [← shift_fac, Q.map_comp, Category.assoc]
+      exact congrArg (Q.map u ≫ ·) h
   · intro i j w hw g hg
     obtain ⟨f, k, hk, h⟩ := hg
     have : IsIso w.base := hw.1
@@ -339,19 +359,15 @@ private lemma rectify (a : (weak F V).Q.obj x ⟶ (weak F V).Q.obj z) :
     have hwf : w.base ≫ f' = f := IsIso.hom_inv_id_assoc _ _
     let v : push i f ⟶ push j f' := vert (shift w f' f hwf)
     have hv : W v := weak_vert_shift hcomp hmap w hw f' f hwf
-    have : IsIso (W.Q.map v) := W.Q_inverts v hv
-    refine ⟨f', inv (W.Q.map v) ≫ k, ?_, ?_⟩
-    · change R.map (inv (W.Q.map v) ≫ k) = 𝟙 z.base
-      rw [R.map_comp, R.map_inv, hk]
-      have eb : R.map (W.Q.map v) = 𝟙 z.base := proj_q V v
-      erw [Category.comp_id]
-      apply IsIso.inv_eq_of_hom_inv_id
-      erw [Category.comp_id]
-      exact eb
-    · change W.Q.map (unit j f') ≫ inv (W.Q.map v) ≫ k = (isoOfHom W.Q W w hw).inv ≫ g
-      rw [← cancel_epi (isoOfHom W.Q W w hw).hom, Iso.hom_inv_id_assoc, isoOfHom_hom,
-        ← Category.assoc, ← W.Q.map_comp, shift_fac w f' f hwf, W.Q.map_comp]
-      change (W.Q.map _ ≫ W.Q.map v) ≫ inv (W.Q.map v) ≫ k = g
+    have : IsIso (Q.map v) := inverts Q W v hv
+    refine ⟨f', inv (Q.map v) ≫ k, ?_, ?_⟩
+    · have ei := descend_comp r (Q.map v) (inv (Q.map v) ≫ k)
+      rw [IsIso.hom_inv_id_assoc, hk, descend_map] at ei
+      exact (Category.id_comp _).symm.trans ei.symm
+    · change Q.map (unit j f') ≫ inv (Q.map v) ≫ k = (isoOfHom Q W w hw).inv ≫ g
+      rw [← cancel_epi (isoOfHom Q W w hw).hom, Iso.hom_inv_id_assoc, isoOfHom_hom,
+        ← Category.assoc, ← Q.map_comp, shift_fac w f' f hwf, Q.map_comp]
+      change (Q.map _ ≫ Q.map v) ≫ inv (Q.map v) ≫ k = g
       rw [Category.assoc, IsIso.hom_inv_id_assoc]
       exact h
 
@@ -364,75 +380,68 @@ variable {F} {V} {x z : Grothendieck F}
     IsIso l → V b f → V b (l ≫ f))
   (hmap : ∀ {b c : B} (f : b ⟶ c) {x y : F.obj ⟨b⟩} (a : x ⟶ y),
     V b a → V c ((F.map f.toLoc).toFunctor.map a))
-
-private lemma mk_eq {A : Type*} [Category* A] {C : Type*} [Category* C]
-    {L R : A ⥤ C} (e : L = R) {a b : A} (f : a ⟶ b) :
-    ComposableArrows.mk₁ (L.map f) = ComposableArrows.mk₁ (R.map f) :=
-  congrArg (fun U : A ⥤ C => ComposableArrows.mk₁ (U.map f)) e
+  {D : Type*} [Category* D] {Q : Grothendieck F ⥤ D} [Q.IsLocalization (weak F V)] {p : D ⥤ B}
+  (r : Q ⋙ p ≅ Pseudofunctor.Grothendieck.forget F)
 
 private lemma mk_inj {C : Type*} [Category* C] {a b : C} {f g : a ⟶ b}
     (e : ComposableArrows.mk₁ f = ComposableArrows.mk₁ g) : f = g :=
   Arrow.mk_injective a b (congrArg ComposableArrows.arrowEquiv e)
 
 private lemma action_base {T : Type*} [Category* T] (H : F.obj ⟨z.base⟩ ⥤ T)
-    (hH : (weak F V).IsInvertedBy (actions H)) {a b : Grothendieck F}
-    (g : (weak F V).Q.obj a ⟶ (weak F V).Q.obj b) :
-    ((Construction.lift (actions H) hH).map g).base = (proj F V).map g := by
-  let K := Construction.lift (actions H) hH
-  have e : K ⋙ forgetAction _ _ (pushedTest H) = proj F V := by
-    apply Construction.uniq
-    rw [← Functor.assoc, show (weak F V).Q ⋙ K = actions H from Construction.fac _ _]
-    unfold proj
-    rw [Construction.fac]
-    rfl
-  exact mk_inj (mk_eq e g)
+    (hH : (weak F V).IsInvertedBy (actions H)) {a b : Grothendieck F} (g : Q.obj a ⟶ Q.obj b) :
+    (descend (fac (actions H) hH Q) g).base = descend r g := by
+  let U := forgetAction (fun x : Grothendieck F => x.base) z.base (pushedTest H)
+  let e : Q ⋙ lift (actions H) hH Q ⋙ U ≅ Pseudofunctor.Grothendieck.forget F :=
+    Functor.isoWhiskerRight (fac (actions H) hH Q) U
+  refine Eq.trans ?_ (descend_unique (weak F V) e r g)
+  change U.map (descend (fac (actions H) hH Q) g) = _
+  simp only [descend, Functor.map_comp]
+  rfl
 
 include hcomp hmap in
 private lemma test_retract (f : x.base ⟶ z.base)
-    (k : (weak F V).Q.obj (push x f) ⟶ (weak F V).Q.obj z)
-    (l : (weak F V).Q.obj z ⟶ (weak F V).Q.obj (push x f))
-    (hk : (proj F V).map k = 𝟙 z.base) (hl : (proj F V).map l = 𝟙 z.base)
-    (hkl : (weak F V).Q.map (unit x f) ≫ k ≫ l = (weak F V).Q.map (unit x f))
+    (k : Q.obj (push x f) ⟶ Q.obj z) (l : Q.obj z ⟶ Q.obj (push x f))
+    (hk : descend r k = 𝟙 z.base) (hl : descend r l = 𝟙 z.base)
+    (hkl : Q.map (unit x f) ≫ k ≫ l = Q.map (unit x f))
     (hlk : l ≫ k = 𝟙 _) {T : Type*} [Category* T]
     (H : F.obj ⟨z.base⟩ ⥤ T) (hH : (V z.base).IsInvertedBy H) :
     Nonempty (H.obj (push x f).fiber ≅ H.obj z.fiber) := by
-  let W := weak F V
-  let d := W.Q.map (unit x f)
+  let d := Q.map (unit x f)
   have hA := actions_invert hcomp hmap H hH
-  let K := Construction.lift (actions H) hA
+  let K := fac (actions H) hA Q
   let i := 𝟙 z.base
-  have hb : (K.map k).base ≫ i = i := by
-    rw [action_base (z := z) H hA k, hk]
+  have hb : (descend K k).base ≫ i = i := by
+    rw [action_base r H hA k, hk]
     exact Category.id_comp i
-  have hc : (K.map l).base ≫ i = i := by
-    rw [action_base (z := z) H hA l, hl]
+  have hc : (descend K l).base ≫ i = i := by
+    rw [action_base r H hA l, hl]
     exact Category.id_comp i
-  have hd : (K.map d).base ≫ i = f := by
-    rw [action_base (z := z) H hA d, proj_q V (unit x f)]
+  have hd : (descend K d).base ≫ i = f := by
+    rw [action_base r H hA d, descend_map]
     exact Category.comp_id f
   -- On the identity index the test sends `d` to an isomorphism. Cancel it in
   -- `d ≫ k ≫ l = d` to get the other inverse equation in the test category.
-  have hd' : IsIso ((K.map d).act i f hd) := by
-    have e : K.map d = (actions H).map (unit x f) := lift_q _ _ _
+  have hd' : IsIso ((descend K d).act i f hd) := by
+    have e : descend K d = (actions H).map (unit x f) := descend_map _ _
     rw [act_eq _ _ e hd (Category.comp_id f)]
     have := shift_unit x f (Category.comp_id f)
     exact H.map_isIso _
-  have il : (K.map l).act i i hc ≫ (K.map k).act i i hb = 𝟙 _ := by
-    have e : K.map l ≫ K.map k = 𝟙 _ := by rw [← K.map_comp, hlk, K.map_id]
-    have h : (K.map l ≫ K.map k).base ≫ i = i := by rw [e]; exact Category.id_comp _
+  have il : (descend K l).act i i hc ≫ (descend K k).act i i hb = 𝟙 _ := by
+    have e : descend K l ≫ descend K k = 𝟙 _ := by rw [← descend_comp, hlk, descend_id]
+    have h : (descend K l ≫ descend K k).base ≫ i = i := by rw [e]; exact Category.id_comp _
     exact (act_comp _ _ h i hc hb).symm.trans (act_eq _ _ e h (Category.id_comp i))
-  have ik : (K.map k).act i i hb ≫ (K.map l).act i i hc = 𝟙 _ := by
-    have e : K.map d ≫ K.map k ≫ K.map l = K.map d := by
-      rw [← K.map_comp, ← K.map_comp, hkl]
-    have h : (K.map d ≫ K.map k ≫ K.map l).base ≫ i = f := by rw [e]; exact hd
-    have h' : (K.map k ≫ K.map l).base ≫ i = i := by
-      change ((K.map k).base ≫ (K.map l).base) ≫ i = _
+  have ik : (descend K k).act i i hb ≫ (descend K l).act i i hc = 𝟙 _ := by
+    have e : descend K d ≫ descend K k ≫ descend K l = descend K d := by
+      rw [← descend_comp, ← descend_comp, hkl]
+    have h : (descend K d ≫ descend K k ≫ descend K l).base ≫ i = f := by rw [e]; exact hd
+    have h' : (descend K k ≫ descend K l).base ≫ i = i := by
+      change ((descend K k).base ≫ (descend K l).base) ≫ i = _
       rw [Category.assoc, hc, hb]
-    apply (cancel_epi ((K.map d).act i f hd)).mp
+    apply (cancel_epi ((descend K d).act i f hd)).mp
     rw [Category.comp_id, ← act_comp _ _ h' _ hb hc, ← act_comp _ _ h _ hd h']
     exact act_eq _ _ e h hd
   let h : H.obj (push (push x f) i).fiber ≅ H.obj (push z i).fiber :=
-    ⟨(K.map k).act i i hb, (K.map l).act i i hc, ik, il⟩
+    ⟨(descend K k).act i i hb, (descend K l).act i i hc, ik, il⟩
   let u (a : F.obj ⟨z.base⟩) := asIso ((F.mapId ⟨z.base⟩).hom.toNatTrans.app a)
   exact ⟨(H.mapIso (u _)).symm ≪≫ h ≪≫ H.mapIso (u _)⟩
 
@@ -460,51 +469,30 @@ public theorem compare {D : Type s} [Category.{t} D] (Q : Grothendieck F ⥤ D)
     ∃ f : x.base ⟶ z.base, ∀ {T : Type w} [Category.{r} T] (H : F.obj ⟨z.base⟩ ⥤ T),
       (V z.base).IsInvertedBy H →
         Nonempty (H.obj ((F.map f.toLoc).toFunctor.obj x.fiber) ≅ H.obj z.fiber) := by
-  let W := weak F V
-  let J := Construction.lift Q (inverts Q W)
-  have : J.IsEquivalence := (inferInstance : Q.IsLocalization W).isEquivalence
-  have eq : J ⋙ p = proj F V := by
-    apply Construction.uniq
-    rw [← Functor.assoc, show W.Q ⋙ J = Q from Construction.fac _ _]
-    unfold proj
-    rw [Construction.fac, hp]
-  let a : W.Q.obj x ⟶ W.Q.obj z := J.preimage e
-  have ha : J.map a = e := J.map_preimage (X := W.Q.obj x) (Y := W.Q.obj z) e
-  obtain ⟨f, k, hk, h⟩ := rectify hcomp hmap a
+  let r : Q ⋙ p ≅ Grothendieck.forget F := eqToIso hp
+  -- The arrow `descend r g` is `p.map g` up to the equalities of objects given by `hp`.
+  have hr {a b : Grothendieck F} (g : Q.obj a ⟶ Q.obj b) :
+      ComposableArrows.mk₁ (descend r g) = ComposableArrows.mk₁ (p.map g) := by
+    simp only [descend, r, eqToIso.hom, eqToIso.inv, eqToHom_app]
+    exact (ComposableArrows.mk₁_eqToHom_comp _ _).trans (ComposableArrows.mk₁_comp_eqToHom _ _)
+  obtain ⟨f, k, hk, h⟩ := rectify hcomp hmap r e
   let d := unit x f
-  have hd : J.map (W.Q.map d) = Q.map d := lift_q _ _ _
   have hf : ComposableArrows.mk₁ (p.map e) = ComposableArrows.mk₁ (p.map (Q.map d)) := by
-    rw [← ha, ← hd]
-    refine (mk_eq eq a).trans (Eq.trans ?_ (mk_eq eq (W.Q.map d)).symm)
-    apply congrArg ComposableArrows.mk₁
-    rw [← h, Functor.map_comp, hk]
-    exact Category.comp_id _
-  obtain ⟨l', hl', hlb⟩ := hfac d hf
-  let l : W.Q.obj z ⟶ W.Q.obj (push x f) := J.preimage l'
-  have hl : J.map l = l' := J.map_preimage (X := W.Q.obj z) (Y := W.Q.obj (push x f)) l'
-  have hb : (proj F V).map l = 𝟙 z.base := by
+    rw [← hr, ← hr, ← h, descend_comp, hk]
+    exact congrArg ComposableArrows.mk₁ (Category.comp_id _)
+  obtain ⟨l, hl, hlb⟩ := hfac d hf
+  have hb : descend r l = 𝟙 z.base := by
     apply mk_inj
-    refine (mk_eq eq l).symm.trans ?_
-    change ComposableArrows.mk₁ (p.map (J.map l)) = _
-    rw [hl, hlb, ← show J.map (𝟙 (W.Q.obj z)) = 𝟙 (Q.obj z) from J.map_id _]
-    exact (mk_eq eq _).trans (congrArg ComposableArrows.mk₁ ((proj F V).map_id _))
-  have al : a ≫ l = W.Q.map d := by
-    apply J.map_injective
-    rw [J.map_comp, ha, hl, hd, hl']
+    exact ((hr l).trans hlb).trans ((hr _).symm.trans (congrArg _ (descend_id r z)))
   have lk : l ≫ k = 𝟙 _ := by
-    apply J.map_injective
-    rw [J.map_id]
     apply hcancel
     · rw [← p.map_id (Q.obj z)]
       apply mk_inj
-      refine (mk_eq eq (l ≫ k)).trans (Eq.trans ?_ (mk_eq eq (𝟙 (W.Q.obj z))).symm)
-      apply congrArg ComposableArrows.mk₁
-      rw [Functor.map_comp, hb, hk, (proj F V).map_id]
-      exact Category.id_comp _
-    · rw [← ha, ← J.map_comp, ← Category.assoc, al]
-      exact congrArg J.map h
-  refine ⟨f, fun H hH => test_retract hcomp hmap f k l hk hb ?_ lk H hH⟩
+      rw [← hr, ← hr, descend_comp, hb, hk, descend_id]
+      exact congrArg ComposableArrows.mk₁ (Category.id_comp _)
+    · rw [← Category.assoc, hl, h]
+  refine ⟨f, fun H hH => test_retract hcomp hmap r f k l hk hb ?_ lk H hH⟩
   rw [← Category.assoc, h]
-  exact al
+  exact hl
 
 end MathlibExt.CategoryTheory.GrothendieckLocalizedTransport

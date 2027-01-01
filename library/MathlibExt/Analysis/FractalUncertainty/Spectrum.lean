@@ -43,9 +43,11 @@ private lemma inverse_reflect (f : L²) :
   intro u
   simp only [toLpCLM_apply, toLp_fourier_eq, toLp_fourierInv_eq]
   apply Lp.ext
-  refine ((𝓕⁻ u).coeFn_toLp 2).trans (EventuallyEq.trans ?_
-    (Lp.coeFn_compMeasurePreserving ((𝓕 u).toLp 2) P).symm)
-  refine EventuallyEq.trans ?_ (P.quasiMeasurePreserving.ae_eq_comp ((𝓕 u).coeFn_toLp 2)).symm
+  have h₁ := (𝓕⁻ u).coeFn_toLp (p := 2) two_ne_zero (volume : Measure E)
+  have h₂ := (𝓕 u).coeFn_toLp (p := 2) two_ne_zero (volume : Measure E)
+  have h₃ := Lp.coeFn_compMeasurePreserving ((𝓕 u).toLp 2) P
+  refine h₁.trans (EventuallyEq.trans ?_ h₃.symm)
+  refine EventuallyEq.trans ?_ (P.quasiMeasurePreserving.ae_eq_comp h₂).symm
   exact Eventually.of_forall fun x ↦ by
     simp only [fourierInv_coe, fourier_coe, Function.comp_apply, Real.fourierInv_eq_fourier_neg]
 

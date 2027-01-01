@@ -188,16 +188,17 @@ private theorem mvPolynomial_height_add_ringKrullDim_quotient {K : Type u} [Fiel
     exact le_antisymm h (add_nonneg h1 h0)
   | n + 1, q, _ => by
     let e := (MvPolynomial.finSuccEquiv K n).toRingEquiv
-    have hQ : (q.map e).IsPrime := Ideal.map_isPrime_of_equiv e
-    have h1 : (q.map e).height = q.height := RingEquiv.height_map e q
+    have hQ : (q.map (RingHomClass.toRingHom e)).IsPrime := Ideal.map_isPrime_of_equiv e
+    have h1 : (q.map (RingHomClass.toRingHom e)).height = q.height := RingEquiv.height_map e q
     have h2 : ringKrullDim (MvPolynomial (Fin (n + 1)) K ⧸ q) =
-        ringKrullDim ((MvPolynomial (Fin n) K)[X] ⧸ q.map e) :=
-      ringKrullDim_eq_of_ringEquiv (Ideal.quotientEquiv q (q.map e) e rfl)
+        ringKrullDim ((MvPolynomial (Fin n) K)[X] ⧸ q.map (RingHomClass.toRingHom e)) :=
+      ringKrullDim_eq_of_ringEquiv (Ideal.quotientEquiv q _ e rfl)
     have hdimn : ringKrullDim (MvPolynomial (Fin n) K) = n := by
       simp [ringKrullDim_eq_zero_of_field]
     have hstep := polynomial_height_add_ringKrullDim_quotient (K := K)
       (R := MvPolynomial (Fin n) K) (fun q' _ ↦ by
-        rw [mvPolynomial_height_add_ringKrullDim_quotient n q', hdimn]) (q.map e)
+        rw [mvPolynomial_height_add_ringKrullDim_quotient n q', hdimn])
+      (q.map (RingHomClass.toRingHom e))
     rw [h2, ← h1, hstep, hdimn]
     push_cast
     rfl

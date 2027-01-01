@@ -21,6 +21,6 @@ namespace CoverMixtureBalanceCertificateTest
 -- score constant at two, and both row sensitivities equal four.
 private def P (r i : Bool) : ℝ := if r=i then 1 else 0
 example (r : Bool) : slope P (fun _ ↦ 1/2) r=4 := by
-  cases r <;> norm_num [slope,density,
+  cases r <;> norm_num [MathlibExt.Probability.CoverMixtureBalanceCertificate.slope,density,
     MathlibExt.Probability.AlternatingPhaseStationaryLaws.send,P,Fintype.sum_bool]
 end CoverMixtureBalanceCertificateTest

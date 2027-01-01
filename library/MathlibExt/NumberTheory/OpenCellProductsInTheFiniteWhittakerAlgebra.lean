@@ -290,8 +290,8 @@ private theorem dual (ψ : AddChar F ℂ) (i j : Ix F) :
   classical
   rw [cut_expand];
   simp only [MonoidAlgebra.coeff_smul_apply, smul_eq_mul, MonoidAlgebra.coeff_sum,
-    Finset.sum_apply, Finsupp.coe_finsetSum, pt, MonoidAlgebra.coeff_single,
-    Finsupp.single_apply, shift_eq]
+    Finset.sum_apply, FunLike.coe_sum, pt, MonoidAlgebra.coeff_single,
+    Finsupp.single_apply, eq_comm (a := rep j), shift_eq]
   by_cases e : i = j
   · subst j;
     cases i with
@@ -313,7 +313,7 @@ private theorem lin (ψ : AddChar F ℂ) : LinearIndependent ℂ (fun i : Ix F �
   classical
   apply Fintype.linearIndependent_iff.mpr; intro f h j
   have v := congrArg (fun x : A F ↦ x.coeff (rep j)) h
-  simp only [MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, MonoidAlgebra.coeff_smul_apply,
+  simp only [MonoidAlgebra.coeff_sum, sum_apply, MonoidAlgebra.coeff_smul_apply,
     smul_eq_mul, dual, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at v
   cases j <;> simpa [Fintype.card_ne_zero] using v
 

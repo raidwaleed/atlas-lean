@@ -45,6 +45,7 @@ private lemma deviating_cost (σ : Unit → StdSimplex ℝ (Fin 2)) (i : Unit) (
     pureExpectedPayoff cost σ i a = if a = 0 then 1 else 0 := by
   rw [pureExpectedPayoff, expected_cost, Function.update_self]
   simp [Finsupp.single_apply]
+  simp [eq_comm]
 
 -- Action 0 costs one; deviating to action 1 saves exactly one.
 example : IsAdditiveApproxNashCost 1 cost (atAction 0) := by

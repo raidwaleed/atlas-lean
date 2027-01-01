@@ -268,7 +268,7 @@ private theorem modelOf_surjective [Finite E] (m₀ : Models K E V T) :
   have hstep (x : E) : g ((a : E) * x) = (a₀ : E) * g x := by
     rw [hg, hf, hg]
     ac_rfl
-  let σ := AlgEquiv.ofLinearEquiv g hg1 (normalized_mul a a₀ g m.property.1 hg1 hstep)
+  let σ := AlgEquiv.ofLinearEquiv  g (normalized_mul a a₀ g m.property.1 hg1 hstep)
   have hσ (x : E) : σ x = (↑c⁻¹ : E) * f x := hg x
   have ha : σ (a : E) = (a₀ : E) := by
     change g (a : E) = _

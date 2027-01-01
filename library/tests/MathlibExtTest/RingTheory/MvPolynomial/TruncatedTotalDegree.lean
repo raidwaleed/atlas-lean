@@ -43,7 +43,9 @@ example (i : σ) : (X i : TruncatedTotalDegree σ R k) ^ (k + 1) = 0 := X_pow_su
 example (p : MvPolynomial σ R) :
     augmentation (mk k p) = constantCoeff p := augmentation_mk p
 
-example : RingHom.ker (augmentation (σ := σ) (R := R) (k := k)) ^ (k + 1) = ⊥ :=
+example :
+    RingHom.ker (RingHomClass.toRingHom (augmentation (σ := σ) (R := R) (k := k))) ^ (k + 1) =
+      ⊥ :=
   ker_augmentation_pow_succ
 
 example (p : MvPolynomial σ R) : constantCoeff p = 0 ↔ p ∈ idealOfVars σ R := by
@@ -54,7 +56,9 @@ example (n : ℕ) (p : MvPolynomial σ R) :
   mem_pow_idealOfVars_iff_le_order n p
 
 example {A : Type*} [CommRing A] [Algebra R A] (a : σ → A) (n : ℕ) :
-    idealOfVars σ R ^ n ≤ RingHom.ker (aeval a) ↔ Ideal.span (Set.range a) ^ n = ⊥ :=
+    idealOfVars σ R ^ n ≤
+        RingHom.ker (RingHomClass.toRingHom (aeval a : MvPolynomial σ R →ₐ[R] A)) ↔
+      Ideal.span (Set.range a) ^ n = ⊥ :=
   pow_idealOfVars_le_ker_aeval_iff a n
 
 example (p q : MvPolynomial σ R) :
@@ -74,7 +78,8 @@ example [Finite σ] (p : MvPolynomial σ R) :
   mk_truncTotal_coe p
 
 /-- With no variables the augmentation is injective. -/
-example [IsEmpty σ] : RingHom.ker (augmentation (σ := σ) (R := R) (k := k)) = ⊥ := by
+example [IsEmpty σ] :
+    RingHom.ker (RingHomClass.toRingHom (augmentation (σ := σ) (R := R) (k := k))) = ⊥ := by
   rw [ker_augmentation, Set.range_eq_empty, Ideal.span_empty]
 
 end Generic
@@ -127,11 +132,12 @@ example : (X 0 : TruncatedTotalDegree (Fin 1) ℚ 3) ^ 3 ≠ 0 ∧
     (X 0 : TruncatedTotalDegree (Fin 1) ℚ 3) ^ 4 = 0 :=
   ⟨X_pow_ne_zero 0 le_rfl, X_pow_succ 0⟩
 
-example : RingHom.ker (augmentation (σ := Fin 1) (R := ℚ) (k := 3)) ^ 3 ≠ ⊥ :=
+example :
+    RingHom.ker (RingHomClass.toRingHom (augmentation (σ := Fin 1) (R := ℚ) (k := 3))) ^ 3 ≠ ⊥ :=
   ker_augmentation_pow_ne_bot
 
 example : (X 0 : TruncatedTotalDegree (Fin 1) ℚ 3) ^ 2 ∉
-    RingHom.ker (augmentation (σ := Fin 1) (R := ℚ) (k := 3)) ^ 3 :=
+    RingHom.ker (RingHomClass.toRingHom (augmentation (σ := Fin 1) (R := ℚ) (k := 3))) ^ 3 :=
   X_pow_notMem_ker_augmentation_pow_succ 0 (by norm_num)
 
 /-- Over `ℤ`, `1 + X 0` is a unit, but `2 + X 0` is not although its augmentation is nonzero. -/
@@ -156,7 +162,7 @@ element is a unit exactly when its augmentation is nonzero. -/
 example : IsLocalRing (TruncatedTotalDegree (Fin 2) ℚ 3) := inferInstance
 
 example : IsLocalRing.maximalIdeal (TruncatedTotalDegree (Fin 2) ℚ 3) =
-    RingHom.ker augmentation := maximalIdeal_eq_ker_augmentation
+    RingHom.ker (RingHomClass.toRingHom augmentation) := maximalIdeal_eq_ker_augmentation
 
 example (x : TruncatedTotalDegree (Fin 2) ℚ 3) : IsUnit x ↔ augmentation x ≠ 0 :=
   (isUnit_iff x).trans isUnit_iff_ne_zero
@@ -244,7 +250,7 @@ example : (basis (Fin 2) ℤ 1).repr (X 0) ⟨Finsupp.single 0 1, by simp⟩ = 1
 noncomputable abbrev gens : Fin 2 → TruncatedTotalDegree Unit ℚ 2 := ![X (), X () ^ 2]
 
 theorem span_gens : Ideal.span (Set.range gens) =
-    RingHom.ker (augmentation (σ := Unit) (R := ℚ) (k := 2)) := by
+    RingHom.ker (RingHomClass.toRingHom (augmentation (σ := Unit) (R := ℚ) (k := 2))) := by
   rw [ker_augmentation]
   refine le_antisymm (Ideal.span_le.mpr ?_) (Ideal.span_le.mpr ?_)
   · rintro _ ⟨i, rfl⟩
@@ -275,7 +281,7 @@ example (c : ℤ) :
     RingHom.id_apply, add_sub_cancel_left]
 
 example {R A σ : Type*} [CommRing R] [CommRing A] [Algebra R A] (ε : A →ₐ[R] R) {k : ℕ}
-    (hε : RingHom.ker ε ^ (k + 1) = ⊥) (w : σ → A) :
+    (hε : RingHom.ker (ε : A →+* R) ^ (k + 1) = ⊥) (w : σ → A) :
     Ideal.span (Set.range fun i ↦ w i - algebraMap R A (ε (w i))) ^ (k + 1) = ⊥ :=
   AlgHom.span_range_sub_algebraMap_pow_succ ε hε w
 
@@ -330,8 +336,9 @@ example (v w : Fin 2 → ℤ) :
 
 /-- Over `ℤ`, an element whose square vanishes to order `3` vanishes to order `2`. -/
 example (x : TruncatedTotalDegree (Fin 2) ℤ 2)
-    (hx : x * x ∈ RingHom.ker (augmentation (σ := Fin 2) (R := ℤ) (k := 2)) ^ 3) :
-    x ∈ RingHom.ker (augmentation (σ := Fin 2) (R := ℤ) (k := 2)) ^ 2 :=
+    (hx : x * x ∈
+      RingHom.ker (RingHomClass.toRingHom (augmentation (σ := Fin 2) (R := ℤ) (k := 2))) ^ 3) :
+    x ∈ RingHom.ker (RingHomClass.toRingHom (augmentation (σ := Fin 2) (R := ℤ) (k := 2))) ^ 2 :=
   (mem_ker_augmentation_pow_or_of_mul_mem (a := 1) (b := 1) (by norm_num) hx).elim id id
 
 /-- Over `ZMod 4` the hypothesis on zero divisors is needed: `(2 • X 0) ^ 2 = 0`, but
@@ -339,14 +346,15 @@ example (x : TruncatedTotalDegree (Fin 2) ℤ 2)
 example : ((2 : ZMod 4) • X 0 : TruncatedTotalDegree (Fin 1) (ZMod 4) 2) *
       ((2 : ZMod 4) • X 0 : TruncatedTotalDegree (Fin 1) (ZMod 4) 2) = 0 ∧
     ((2 : ZMod 4) • X 0 : TruncatedTotalDegree (Fin 1) (ZMod 4) 2) ∉
-      RingHom.ker (augmentation (σ := Fin 1) (R := ZMod 4) (k := 2)) ^ 2 := by
+      RingHom.ker
+        (RingHomClass.toRingHom (augmentation (σ := Fin 1) (R := ZMod 4) (k := 2))) ^ 2 := by
   refine ⟨?_, ?_⟩
   · rw [smul_mul_smul_comm, show (2 * 2 : ZMod 4) = 0 by decide, zero_smul]
   · rw [X, ← map_smul, mk_mem_ker_augmentation_pow_iff (by norm_num),
       mem_pow_idealOfVars_iff']
     intro h
     have h1 := h (Finsupp.single 0 1) (by simp)
-    simp only [coeff_smul, coeff_X, smul_eq_mul, ↓reduceIte, mul_one] at h1
+    simp only [AddMonoidAlgebra.coeff_smul_apply, coeff_X, smul_eq_mul, ↓reduceIte, mul_one] at h1
     exact absurd h1 (by decide)
 
 end MathlibExtTest.RingTheory.MvPolynomial.TruncatedTotalDegree

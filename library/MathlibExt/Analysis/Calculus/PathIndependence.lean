@@ -10,6 +10,7 @@ module
 public import MathlibExt.Analysis.Complex.WindingNumber
 import Mathlib.Analysis.Convex.PathConnected
 import Mathlib.Topology.Connected.Clopen
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Exact one-forms and path independence

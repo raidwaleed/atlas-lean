@@ -71,7 +71,7 @@ theorem IsZMatrix.isNonsingularMMatrix_iff {ι : Type*} [Fintype ι] [DecidableE
     rw [spectralRadius_eq_of_unital]
     exact le_iSup₂_of_le _ hmem le_rfl
   have hfin : spectralRadius ℂ (toComplexMatrix B) ≠ ⊤ :=
-    ((spectralRadius_le_nnNorm _).trans_lt ENNReal.coe_lt_top).ne
+    ((spectralRadius_le_eNorm ℂ _).trans_lt eNorm_lt_top).ne
   have hlt := (ENNReal.toReal_mono hfin hnorm).trans_lt hr
   rw [toReal_eNorm] at hlt
   simpa using (Complex.re_le_norm _).trans_lt hlt

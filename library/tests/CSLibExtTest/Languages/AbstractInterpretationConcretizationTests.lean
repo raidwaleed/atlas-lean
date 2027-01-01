@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Languages.AbstractInterpretationConcretization
+import Mathlib.Data.Set.Lattice.Bounded
 import Mathlib.Order.Interval.Set.Basic
 
 /-!

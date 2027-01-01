@@ -71,7 +71,7 @@ example {M : MDP S A ℝ} (hM : M.Stochastic) {γ : ℝ} (hγ0 : 0 < γ) (hγ1 :
           ring
         rw [e]
         exact MemLp.sub (hF x a) (hFπ x a)
-      rw [← ENNReal.ofReal_toReal hsub.ne]
+      rw [← ENNReal.ofReal_toReal hsub.eLpNorm_ne_top]
       exact ENNReal.ofReal_le_ofReal (Finset.single_le_sum
         (f := fun q : S × A => (eLpNorm (fun z => F q.1 q.2 z - Fπ q.1 q.2 z) p volume).toReal)
         (fun _ _ => ENNReal.toReal_nonneg) (Finset.mem_univ (x, a)))

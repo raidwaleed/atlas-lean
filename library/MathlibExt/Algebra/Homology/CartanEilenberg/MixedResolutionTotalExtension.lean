@@ -147,7 +147,7 @@ theorem extendResolutionTotalIso_hom_naturality (a : L ⟶ M) :
         (ιTotal_map (K := extendResolutionAxis L) (L := extendResolutionAxis M)
           (φ := aZ) (c₁₂ := cZ) q (p : ℤ) n h).symm
     _ = _ := Eq.trans (Category.assoc eL.inv iL t).symm
-      (ι_extendResolutionTotalIso_hom_f_assoc L q p n h t).symm
+      (by simpa using (ι_extendResolutionTotalIso_hom_f_assoc L q p n h t).symm)
 
 end Total
 end HomologicalComplex₂

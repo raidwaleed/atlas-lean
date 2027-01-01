@@ -259,7 +259,7 @@ theorem partialTotalSignedCoordinateSquare
     _ = (e₀.hom ≫ r₀) ≫ (u • g) := by
       change (u : ℤ) • ((e₀.hom ≫ r₀) ≫ g) =
         (e₀.hom ≫ r₀) ≫ ((u : ℤ) • g)
-      exact (Preadditive.comp_zsmul (f := e₀.hom ≫ r₀) (g := g) (u : ℤ)).symm
+      exact (Preadditive.comp_zsmul ..).symm
 
 /-- An isomorphism coordinate preserves the stated commuting composite. -/
 theorem partialTotalIsoCoordinateComm

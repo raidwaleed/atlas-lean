@@ -247,8 +247,8 @@ private lemma tendsto_eLpNorm_complexAvg_sub (hT : MeasurePreserving T μ μ) {e
       rw [mul_comm]
       exact (mul_le_mul_left hgg'.le _).trans hδ₂f.le
   have hsimple := tendsto_eLpNorm_complexAvg_sub_of_bounded hT hp₁ hp₂ hnc hp hp' f'.measurable
-    f'.exists_forall_norm_le ((SimpleFunc.memLp_iff_integrable hq₁0 hq₁).1 hf') g'.measurable
-    g'.exists_forall_norm_le ((SimpleFunc.memLp_iff_integrable hq₂0 hq₂).1 hg')
+    f'.exists_forall_norm_le ((SimpleFunc.memLp_iff_integrable hq₁).1 hf') g'.measurable
+    g'.exists_forall_norm_le ((SimpleFunc.memLp_iff_integrable hq₂).1 hg')
   rw [ENNReal.tendsto_nhds_zero] at hsimple
   filter_upwards [hsimple (ε / 3) (ENNReal.div_pos hε.ne' (by simp))] with k hk
   have h2 : complexAvg T p₁ p₂ f g k.1 - complexAvg T p₁ p₂ f g k.2 =
@@ -273,8 +273,10 @@ theorem exists_tendsto_eLpNorm_complexAvg_sub (hT : MeasurePreserving T μ μ) {
       Tendsto (fun K => eLpNorm (complexAvg T p₁ p₂ f g K - h) p μ) atTop (𝓝 0) := by
   have : Fact (1 ≤ p) := ⟨hp⟩
   have hmem : ∀ K, MemLp (complexAvg T p₁ p₂ f g K) p μ := fun K =>
-    memLp_iff.2 ((eLpNorm_complexAvg_le hT p₁ p₂ (q₁ := q₁) (q₂ := q₂) hp hf.aestronglyMeasurable
-      hg.aestronglyMeasurable K).trans_lt (ENNReal.mul_lt_top hf hg))
+    (memLp_iff_eLpNorm_of_ne_zero (one_pos.trans_le hp).ne').2
+      ((eLpNorm_complexAvg_le hT p₁ p₂ (q₁ := q₁) (q₂ := q₂) hp hf.aestronglyMeasurable
+        hg.aestronglyMeasurable K).trans_lt
+          (ENNReal.mul_lt_top hf.eLpNorm_lt_top hg.eLpNorm_lt_top))
   have hC : CauchySeq fun K => (hmem K).toLp (complexAvg T p₁ p₂ f g K) := by
     rw [cauchySeq_iff_tendsto_dist_atTop_0]
     have h1 := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp

@@ -83,7 +83,7 @@ info: 'Cslib.Algorithms.Lean.QTree.Boolean.fdsa_chap13_ex01' depends on axioms: 
 #print axioms Cslib.Algorithms.Lean.QTree.Boolean.fdsa_chap13_ex01
 
 /--
-info: 'Cslib.Algorithms.Lean.QTree.fdsa_chap13_ex02' depends on axioms: [propext, Quot.sound]
+info: 'Cslib.Algorithms.Lean.QTree.fdsa_chap13_ex02' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Cslib.Algorithms.Lean.QTree.fdsa_chap13_ex02

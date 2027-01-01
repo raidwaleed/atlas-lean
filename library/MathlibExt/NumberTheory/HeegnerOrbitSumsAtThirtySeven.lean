@@ -76,8 +76,8 @@ and `f` is coprime to `X^3 - X`, then `f` is irreducible. -/
 private lemma irreducible_of_root_pow_eq {p : ℕ} (hp : p.Prime) {f : (ZMod 3)[X]}
     (hd : f.natDegree = p) (hf : AdjoinRoot.root f ^ (3 ^ p) = AdjoinRoot.root f)
     (hc : IsCoprime f (X ^ 3 - X)) : Irreducible f := by
-  apply (irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (hd ▸ hp.pos)).mpr
-  rw [hd, Nat.card_zmod]; constructor
+  apply irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime.mpr
+  rw [hd, Nat.card_zmod]; refine ⟨hp.pos, ?_, ?_⟩
   · apply AdjoinRoot.mk_eq_zero.mp; rw [map_sub, map_pow, AdjoinRoot.mk_X, sub_eq_zero]; exact hf
   · intro m dm ne
     obtain rfl : m = 1 := ((Nat.dvd_prime hp).mp dm).resolve_right ne

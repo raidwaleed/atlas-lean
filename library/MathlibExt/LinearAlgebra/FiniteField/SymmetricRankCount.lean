@@ -84,7 +84,7 @@ private theorem rank_last_col_out {K m n : Type*} [Field K] [Finite m] [Fintype 
       · exact ⟨.inl j, rfl⟩
       · exact ⟨.inr (), hlast.symm⟩
   rw [range_mulVecLin] at h
-  rw [M.rank_eq_finrank_span_cols, rank_eq_finrank_span_cols, hcols, Submodule.span_union]
+  rw [← M.finrank_span_range_col, ← finrank_span_range_col, hcols, Submodule.span_union]
   exact Submodule.finrank_sup_span_singleton h
 
 private theorem rank_border_out {K : Type*} [Field K] {n : ℕ} (A : Matrix (Fin n) (Fin n) K)
@@ -156,8 +156,7 @@ private theorem border_count {K : Type*} [Field K] [Finite K] {n : ℕ}
     · by_cases ht : A.rank + 2 = t <;>
         simp [hv, rank_border_out A hA v hv, outside, q, r, ht]
   have him : Nat.card (LinearMap.range A.mulVecLin) = q ^ r := by
-    simpa only [q, r, Matrix.rank, Nat.card_eq_fintype_card (α := K)] using
-      (Module.natCard_eq_pow_finrank (K := K) (V := LinearMap.range A.mulVecLin))
+    rw [Module.natCard_eq_pow_finrank (K := K), A.finrank_range_mulVecLin, Nat.card_eq_fintype_card]
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.card_filter,
     Fintype.sum_prod_type]
   simp_rw [hfiber]

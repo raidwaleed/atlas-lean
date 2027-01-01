@@ -2970,7 +2970,7 @@ private theorem condMean_exists_trapped_le (hC : ∀ x, d.inDeg x ≤ C) (hd : �
       rw [sum_const, card_powerset, nsmul_eq_mul, mul_pow, ← pow_mul]
       push_cast; ring
     have h5 : I = univ.erase ∅ := by
-      ext B; simp [I, nonempty_iff_ne_empty]
+      ext B; simp [I, ne_empty_iff_nonempty]
     rw [h4, h5, ← h3, ← add_sum_erase _ _ (mem_univ (∅ : Finset (Fin n)))]
     simp
   rw [h2]
@@ -2982,7 +2982,7 @@ private theorem condMean_exists_trapped_le (hC : ∀ x, d.inDeg x ≤ C) (hd : �
   have h3 : (1 + x) ^ n ≤ Real.exp u := by
     calc (1 + x) ^ n ≤ Real.exp x ^ n :=
           pow_le_pow_left₀ (by positivity) (by rw [add_comm]; exact Real.add_one_le_exp x) n
-      _ = Real.exp u := by rw [← Real.exp_nat_mul]
+      _ = Real.exp u := by rw [← Real.exp_natCast_mul]
   have h4 : Real.exp u ≤ 1 + 2 * u := by
     have h5 := Real.add_one_le_exp (-u)
     rw [Real.exp_neg] at h5
@@ -4703,7 +4703,7 @@ private theorem exp_neg_le_half_pow (N : ℕ) : Real.exp (-(N : ℝ)) ≤ (1 / 2
   have h1 : Real.exp (-1) ≤ 1 / 2 := by
     rw [Real.exp_neg, ← one_div]
     exact one_div_le_one_div_of_le (by norm_num) (by linarith [Real.add_one_le_exp (1 : ℝ)])
-  calc Real.exp (-(N : ℝ)) = Real.exp (-1) ^ N := by rw [← Real.exp_nat_mul]; ring_nf
+  calc Real.exp (-(N : ℝ)) = Real.exp (-1) ^ N := by rw [← Real.exp_natCast_mul]; ring_nf
     _ ≤ _ := pow_le_pow_left₀ (Real.exp_pos _).le h1 N
 
 -- Mixing on a graph with few bad starting vertices and expansion of small sets.
@@ -4730,7 +4730,7 @@ private theorem mixing_of_good {k C E : ℕ} {d : Degrees (k + 1)} {w : d.Matchi
       ≤ Real.exp (-(1 / (D : ℝ) / 2)) ^ (6 * bits k * D) :=
         pow_le_pow_left₀ (by linarith) (by linarith [Real.add_one_le_exp (-(1 / (D : ℝ) / 2))]) _
     _ = Real.exp (-((3 * bits k : ℕ) : ℝ)) := by
-        rw [← Real.exp_nat_mul]
+        rw [← Real.exp_natCast_mul]
         congr 1; push_cast; field_simp; ring
     _ ≤ _ := exp_neg_le_half_pow _
 
@@ -4887,7 +4887,7 @@ theorem exists_isMeanField (d : (k : ℕ) → Degrees (k + 1))
         have h9 : Real.exp (2 * (4 * (S k : ℝ) + 4 * (S k : ℝ))) ≤ 2 ^ (32 * S k) := by
           have h10 : Real.exp 1 ≤ 4 := by linarith [Real.exp_one_lt_d9]
           calc _ = Real.exp 1 ^ (16 * S k) := by
-                rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
+                rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
             _ ≤ 4 ^ (16 * S k) := pow_le_pow_left₀ (Real.exp_pos _).le h10 _
             _ = _ := by
                 rw [show (4 : ℝ) = 2 ^ 2 by norm_num, ← pow_mul]; congr 1; ring

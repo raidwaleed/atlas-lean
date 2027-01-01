@@ -153,8 +153,8 @@ theorem countableProductPrefixQuotientRestriction_self (N : ℕ) :
     rw [Category.comp_id, Category.id_comp]
   simp only [countableProductPrefixQuotientRestriction, Abelian.coim_map,
     Arrow.homMk'_left, Arrow.mk_hom]
-  change cokernel.map f f (𝟙 (kernel (p N))) (𝟙 K) h = 𝟙 _
-  exact cokernel.map_id f (𝟙 (kernel (p N))) h
+  change cokernel.map f f (𝟙 (kernel (p N))) (𝟙 K) h.symm = 𝟙 _
+  exact cokernel.map_id f (𝟙 (kernel (p N))) h.symm
 
 /-- The native coimage maps compose for L ≤ M ≤ N before using any quotient chart. -/
 @[reassoc]

@@ -60,7 +60,7 @@ theorem gaussian_two_quantile_calibration (p q : ℝ) (hp : p ∈ Ioo (0 : ℝ) 
   · rw [form a v vp.ne' p hp,sv]; dsimp [a]; ring
   · rw [form a v vp.ne' q hq,sv]; dsimp [a,s]; field_simp; ring
   · rintro ⟨m,w⟩ ⟨nw,hx,hy⟩; obtain ⟨loc,scale⟩ := pars m w nw hx hy; apply Prod.ext loc
-    apply Subtype.ext; exact (sq_sqrt w.coe_nonneg).symm.trans (congrArg (fun t : ℝ => t^2) scale)
+    apply NNReal.eq; exact (sq_sqrt w.coe_nonneg).symm.trans (congrArg (fun t : ℝ => t^2) scale)
   · intro m w nw hx hy; obtain ⟨loc,scale⟩ := pars m w nw hx hy; refine ⟨loc,scale,?_⟩
     intro u hu; rw [form m w nw u hu,loc,scale]; dsimp [a,s]; ring
 

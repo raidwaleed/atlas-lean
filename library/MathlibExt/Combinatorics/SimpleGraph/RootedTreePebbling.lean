@@ -847,7 +847,7 @@ public theorem Frame.isTree [Finite V] (T : Frame V) : T.graph.IsTree := by
       rw [h.2] at xlt; rw [← h.1] at ylt; omega
   have sur : Surjective f := by
     rintro ⟨e, he⟩; induction e using Sym2.inductionOn with
-    | hf u v =>
+    | mk u v =>
       rcases he with ⟨ne, edge⟩ | ⟨ne, edge⟩
       · exact ⟨⟨u, ne⟩, Subtype.ext (Sym2.eq_iff.mpr (Or.inl ⟨rfl, edge⟩))⟩
       · exact ⟨⟨v, ne⟩, Subtype.ext (Sym2.eq_iff.mpr (Or.inr ⟨rfl, edge⟩))⟩

@@ -68,8 +68,8 @@ private theorem coeff_lift {a b e f : ℕ} (ha : a < 2) (hb : b < 2) (he : e < 2
   induction g using MvPolynomial.induction_on' with
   | monomial u x =>
     rw [lift_monomial, MvPolynomial.coeff_monomial, MvPolynomial.coeff_monomial]
-    simp only [parity_exp ha hb he hf]
-    by_cases h : u = planeExp i j <;> simp [h]
+    simp only [eq_comm (a := planeExp (2 * i + e) (2 * j + f)), parity_exp ha hb he hf]
+    by_cases h : u = planeExp i j <;> simp [h, eq_comm (b := u)]
   | add p q hp hq =>
     simp only [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hp, hq, add_pow_char]
     split <;> simp

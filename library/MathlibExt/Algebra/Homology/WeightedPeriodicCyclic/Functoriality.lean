@@ -110,6 +110,7 @@ def map (p : ℤ) : LaurentDifferential.complex M p ⟶ LaurentDifferential.comp
     have he : eH.hom (c.hom (x.val (j - 1))) = b.hom (eG.hom (x.val (j - 1))) :=
       (congrArg (fun q : factors G p n (j - 1) ⟶ factors H p (n + 1) j =>
         q.hom (x.val (j - 1))) (mixedEntry_naturality f p n j)).symm
+    symm
     change dH.hom (a.hom (x.val j)) + eH.hom (c.hom (x.val (j - 1))) =
       b.hom (dG.hom (x.val j) + eG.hom (x.val (j - 1)))
     exact (congr($hd + $he)).trans (b.hom.map_add _ _).symm)

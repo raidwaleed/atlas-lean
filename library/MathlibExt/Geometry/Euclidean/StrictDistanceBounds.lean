@@ -13,6 +13,7 @@ import Mathlib.Algebra.MvPolynomial.Monad
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.LinearAlgebra.TensorProduct.Basis
+import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
 import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
 import Mathlib.RingTheory.Etale.Field
 import Mathlib.RingTheory.Etale.Kaehler
@@ -58,7 +59,7 @@ private theorem derivation_on_independent {F : Type} [Field F] [Algebra F ℝ]
   have : Algebra.FormallyEtale P (FractionRing P) :=
     .of_isLocalization (nonZeroDivisors P)
   have : Algebra.FormallyEtale P K := Algebra.FormallyEtale.of_equiv (A := FractionRing P)
-    { e with commutes' := fun _ ↦ rfl }
+    (.ofCommutes e.toRingEquiv fun _ ↦ rfl)
   have : Algebra.IsAlgebraic K ℝ := hb.isAlgebraic_field
   have : Algebra.FormallyEtale K ℝ := .of_isSeparable K ℝ
   have : Algebra.FormallyEtale P ℝ := .comp P K ℝ

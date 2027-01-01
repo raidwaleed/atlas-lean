@@ -25,7 +25,7 @@ namespace MathlibExt.GroupTheory.MetabelianConjugacy.Internal
 
 noncomputable section
 
-open FreeAbelianGroup (of)
+open FreeAddCommGroup (of)
 
 variable {A M G I J : Type} [CommGroup A] [AddCommGroup M] [Group G]
 
@@ -715,26 +715,26 @@ namespace Cocycle
 
 
 /-- The diagonal action on the free abelian group of the quotient times the module. -/
-private def diag (C : Cocycle G A M) : Shifts A (FreeAbelianGroup A × M) where
-  t a := (FreeAbelianGroup.lift fun b => of (a * b)).prodMap (C.T.t a)
+private def diag (C : Cocycle G A M) : Shifts A (FreeAddCommGroup A × M) where
+  t a := (FreeAddCommGroup.lift fun b => of (a * b)).prodMap (C.T.t a)
   unit := by
     rintro ⟨u, v⟩
     refine Prod.ext ?_ (C.T.unit v)
-    exact FreeAbelianGroup.lift_unique (fun b : A => of (1 * b)) (AddMonoidHom.id _)
+    exact FreeAddCommGroup.lift_unique (fun b : A => of (1 * b)) (AddMonoidHom.id _)
       (by intro b; simp) |>.symm
   mul := by
     rintro a b ⟨u, v⟩
     refine Prod.ext ?_ (C.T.mul a b v)
-    exact (FreeAbelianGroup.lift_unique (fun c : A => of (a*b*c))
-      ((FreeAbelianGroup.lift fun c => of (a*c)).comp (FreeAbelianGroup.lift fun c => of (b*c)))
+    exact (FreeAddCommGroup.lift_unique (fun c : A => of (a*b*c))
+      ((FreeAddCommGroup.lift fun c => of (a*c)).comp (FreeAddCommGroup.lift fun c => of (b*c)))
       (by intro c; simp [mul_assoc]) (x := u)).symm
 
 /-- The pair `of (π g) - of 1` and `T.t (π x) (d g) - d g` associated to `x` and `g`. -/
-private def edge (C : Cocycle G A M) (x g : G) : FreeAbelianGroup A × M :=
+private def edge (C : Cocycle G A M) (x g : G) : FreeAddCommGroup A × M :=
   (of (C.π g) - of 1, C.T.t (C.π x) (C.d g) - C.d g)
 
 /-- The vector recording the cocycle value of `x`. -/
-private def point (C : Cocycle G A M) (x : G) : FreeAbelianGroup A × M := (of 1, C.d x)
+private def point (C : Cocycle G A M) (x : G) : FreeAddCommGroup A × M := (of 1, C.d x)
 
 /-- The edge vectors satisfy the cocycle rule along products. -/
 private theorem edge_mul (C : Cocycle G A M) (x g k : G) :
@@ -759,8 +759,8 @@ private theorem graph_exact (C : Cocycle G A M) (x : G) (a : A) (m : M)
     rw [inv_mul_cancel_right, map_mul, map_inv, e, mul_inv_cancel, C.T.unit] at ht
     exact (eq_sub_iff_add_eq.mpr ht.symm)
   choose s hs using C.onto
-  let L := FreeAbelianGroup.lift (r ∘ s)
-  have aux (z : FreeAbelianGroup A × M) (hz : z ∈ spanShifts C.diag (Set.range (C.edge x))) :
+  let L := FreeAddCommGroup.lift (r ∘ s)
+  have aux (z : FreeAddCommGroup A × M) (hz : z ∈ spanShifts C.diag (Set.range (C.edge x))) :
       ∃ k : G, C.π k = 1 ∧ r k = z.2 - L z.1 := by
     induction hz using AddSubgroup.closure_induction with
     | mem z hz =>
@@ -768,8 +768,8 @@ private theorem graph_exact (C : Cocycle G A M) (x : G) (a : A) (m : M)
       have e : C.π (s b * g) = C.π (s (b * C.π g)) := by rw [map_mul, hs, hs]
       refine ⟨s b * g * (s (b * C.π g))⁻¹, by rw [map_mul, map_inv, e, mul_inv_cancel], ?_⟩
       rw [sub _ _ e, mul, hs]
-      change _ = C.T.t b (r g) - L ((FreeAbelianGroup.lift fun t => of (b*t)) (of (C.π g) - of 1))
-      simp only [L, map_sub, FreeAbelianGroup.lift_apply_of, Function.comp_apply, mul_one]
+      change _ = C.T.t b (r g) - L ((FreeAddCommGroup.lift fun t => of (b*t)) (of (C.π g) - of 1))
+      simp only [L, map_sub, FreeAddCommGroup.lift_apply_of, Function.comp_apply, mul_one]
       abel
     | zero =>
       refine ⟨1, map_one _, ?_⟩
@@ -786,7 +786,7 @@ private theorem graph_exact (C : Cocycle G A M) (x : G) (a : A) (m : M)
       have h1 : r 1 = 0 := by simpa using sub 1 1 rfl
       simpa [h1, eg, sub_eq_add_neg, add_comm] using sub 1 g ((map_one _).trans hg.symm)
   obtain ⟨k, hk, ek⟩ := aux _ h
-  simp only [L, map_sub, FreeAbelianGroup.lift_apply_of, Function.comp_apply] at ek
+  simp only [L, map_sub, FreeAddCommGroup.lift_apply_of, Function.comp_apply] at ek
   refine ⟨k * (s 1)⁻¹ * s a, by simp [hk, hs], ?_⟩
   change r _ = m
   rw [mul, sub _ _ (hk.trans (hs 1).symm), map_mul, map_inv, hk, hs, inv_one, one_mul,
@@ -863,7 +863,7 @@ private theorem walk_primrec [Primcodable I] : Primrec (walk (I := I)) := by
           (fst.comp snd)).pair (snd.comp snd))))).to₂
 
 /-- The evaluation vectors for the codes of cocycle values. -/
-private def bases (C : Cocycle G A M) (s : I → G) : Option I → FreeAbelianGroup A × M
+private def bases (C : Cocycle G A M) (s : I → G) : Option I → FreeAddCommGroup A × M
   | none => (of 1, 0)
   | some i => (0, C.d (s i))
 
@@ -898,7 +898,7 @@ private theorem walk_eval (C : Cocycle G A M) (s : I → G) (w : List I) :
 there are vectors and a primitive recursive map from word pairs to queries whose orbit
 condition is that a shift of the first point minus the second lies in the shifted edge span. -/
 private theorem encode_query (C : Cocycle G A M) [Finite I] [Primcodable I] (s : I → G) :
-    ∃ (v : Option I → FreeAbelianGroup A × M) (f : List I × List I → Query I (Option I)),
+    ∃ (v : Option I → FreeAddCommGroup A × M) (f : List I × List I → Query I (Option I)),
       Primrec f ∧ ∀ w, inOrbit C.diag (C.π ∘ evalWord s) v (f w) ↔
         ∃ a : A, C.diag.t a (C.point (evalWord s w.1)) - C.point (evalWord s w.2) ∈
           spanShifts C.diag (Set.range (fun i => C.edge (evalWord s w.1) (s i))) := by

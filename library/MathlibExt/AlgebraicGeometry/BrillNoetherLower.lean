@@ -524,7 +524,7 @@ private theorem transfer (f : R →+* T) (hf : Function.Surjective f)
 variable [Algebra k R] [Algebra.FiniteType k R] [IsAlgClosed k]
 
 private theorem vanishing {ι : Type*} (g : R →+* S) (d : R) (s : ι → R)
-    (h : ∀ φ : R →ₐ[k] k, φ d ≠ 0 → (∀ i, φ (s i) = 0) → RingHom.ker g ≤ RingHom.ker φ)
+    (h : ∀ φ : R →ₐ[k] k, φ d ≠ 0 → (∀ i, φ (s i) = 0) → RingHom.ker g ≤ RingHom.ker (RingHomClass.toRingHom φ))
     (p : Ideal R) [p.IsPrime] (hd : d ∉ p) (hs : Ideal.span (Set.range s) ≤ p) :
     RingHom.ker g ≤ p := by
   have := isJacobsonRing_of_finiteType (A := k) (B := R)
@@ -536,11 +536,11 @@ private theorem vanishing {ι : Type*} (g : R →+* S) (d : R) (s : ι → R)
     by_cases hdm : d ∈ m
     · exact m.mul_mem_right a hdm
     obtain ⟨φ, heqPoint⟩ := SurfaceHilbertSchemes.exists_point_of_maximal (k := k) m
-    have hφ : RingHom.ker φ = m := heqPoint
+    have hφ : RingHom.ker (RingHomClass.toRingHom φ) = m := heqPoint
     apply m.mul_mem_left
     rw [← hφ]
-    refine h φ (fun he ↦ hdm (hφ ▸ (show d ∈ RingHom.ker φ from he))) (fun i ↦ ?_) ha
-    change s i ∈ RingHom.ker φ
+    refine h φ (fun he ↦ hdm (hφ ▸ (show d ∈ RingHom.ker (RingHomClass.toRingHom φ) from he))) (fun i ↦ ?_) ha
+    change s i ∈ RingHom.ker (RingHomClass.toRingHom φ)
     rw [hφ]; exact hsm (Ideal.subset_span (Set.mem_range_self i))
   have hh := Ideal.radical_mono hs hmem
   rw [Ideal.IsPrime.radical (inferInstance : p.IsPrime)] at hh
@@ -552,7 +552,7 @@ private theorem dimension_after_cut {ι : Type*} [Fintype ι] (g : R →+* S)
     (hg : Function.Surjective g)
     (p : Ideal R) [p.IsPrime] (e : ℕ) (he : (e : ℕ∞) ≤ p.height)
     (d : R) (hd : d ∉ p) (s : ι → R) (hs : ∀ i, s i ∈ p)
-    (h : ∀ φ : R →ₐ[k] k, φ d ≠ 0 → (∀ i, φ (s i) = 0) → RingHom.ker g ≤ RingHom.ker φ) :
+    (h : ∀ φ : R →ₐ[k] k, φ d ≠ 0 → (∀ i, φ (s i) = 0) → RingHom.ker g ≤ RingHom.ker (RingHomClass.toRingHom φ)) :
     ((e - Fintype.card ι : ℕ) : WithBot ℕ∞) ≤ ringKrullDim S := by
   have := Algebra.FiniteType.isNoetherianRing k R
   let I := Ideal.span (Set.range s)
@@ -685,7 +685,7 @@ private theorem cut_chart [IsAlgClosed k] [Module.Finite k M] [Module.Finite k B
     change d.val p * δ.val p ≠ 0
     rw [hd, hδ, one_mul]; exact one_ne_zero
   have hcut : ∀ φ : chartRing (Divisors M B e) M D →ₐ[k] k, φ (d * δ) ≠ 0 →
-      (∀ i, φ (s i) = 0) → RingHom.ker π ≤ RingHom.ker φ := by
+      (∀ i, φ (s i) = 0) → RingHom.ker π ≤ RingHom.ker (RingHomClass.toRingHom φ) := by
     intro φ hφ ht a ha'
     obtain ⟨q, hq⟩ := divisor_character M B D e hD he φ
     rw [map_mul, hq, hq] at hφ

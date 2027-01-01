@@ -67,8 +67,8 @@ theorem mem_gaussianSupremumSpace_iff (f : ℂ → ℂ) :
 
 private def weightedEmbedding : gaussianSupremumSpace α →ₗ[ℂ] lp (fun _ : ℂ => ℂ) ∞ where
   toFun f := ⟨weight α f.val, f.property.2⟩
-  map_add' f g := Subtype.ext (map_add (weight α) f.val g.val)
-  map_smul' c f := Subtype.ext (map_smul (weight α) c f.val)
+  map_add' f g := lp.ext (map_add (weight α) f.val g.val)
+  map_smul' c f := lp.ext (map_smul (weight α) c f.val)
 
 variable {α}
 

@@ -16,6 +16,7 @@ import Mathlib.Algebra.Group.Finsupp
 import Mathlib.GroupTheory.FreeGroup.Center
 import Mathlib.GroupTheory.Index
 import Mathlib.GroupTheory.SemidirectProduct
+import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -218,7 +219,7 @@ private theorem walkWeight_zero_of_mem_derived {H : Subgroup G}
 private def abelianCoords (G : Type) [Group G] [IsFreeGroup G] :
     Additive (Group.Abelianization G) ≃+ (IsFreeGroup.Generators G →₀ ℤ) :=
   (IsFreeGroup.toFreeGroup G).abelianizationCongr.toAdditive.trans
-    (FreeAbelianGroup.equivFinsupp _)
+    (FreeAddCommGroup.freeAddCommGroupEquivAdditive.symm.trans (FreeAddCommGroup.equivFinsupp _))
 
 private theorem exists_character {x : G} (hx : x ∉ _root_.commutator G) :
     ∃ f : G →* Multiplicative ℚ, (f x).toAdd ≠ 0 := by

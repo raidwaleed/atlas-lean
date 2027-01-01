@@ -13,6 +13,7 @@ import MathlibExt.NumberTheory.LogarithmicRigidity
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
 import Mathlib.Data.Nat.Factorization.Induction
+import Mathlib.Algebra.Polynomial.Expand
 
 @[expose] public section
 

@@ -156,7 +156,7 @@ private theorem mixed_payoff :
     rfl
   rw [mixedProfile, MixedNashExistence.expectedPayoff_update_eq_sum_update_single]
   simp only [mixed, StdSimplex.duple, Finsupp.add_apply, add_mul, Finset.sum_add_distrib,
-    Finsupp.single_apply, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    Finsupp.single_apply, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rw [payoff_point_deviation, payoff_point_deviation, h₀, h₁]
   norm_num
 

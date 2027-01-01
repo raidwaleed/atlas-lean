@@ -52,8 +52,8 @@ def comparisonKernelRow (φ : S ⟶ T) : ShortComplex C :=
 /-- The component cokernel row, with the maps induced by the horizontal arrows. -/
 def comparisonCokernelRow (φ : S ⟶ T) : ShortComplex C :=
   ShortComplex.mk
-    (cokernel.map φ.τ₁ φ.τ₂ S.f T.f φ.comm₁₂)
-    (cokernel.map φ.τ₂ φ.τ₃ S.g T.g φ.comm₂₃) (by
+    (cokernel.map φ.τ₁ φ.τ₂ S.f T.f φ.comm₁₂.symm)
+    (cokernel.map φ.τ₂ φ.τ₃ S.g T.g φ.comm₂₃.symm) (by
       apply (cancel_epi (cokernel.π φ.τ₁)).1
       simp only [cokernel.map, Category.assoc, cokernel.π_desc,
         cokernel.π_desc_assoc, comp_zero]

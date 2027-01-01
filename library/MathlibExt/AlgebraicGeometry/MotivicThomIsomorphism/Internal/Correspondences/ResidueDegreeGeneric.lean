@@ -47,8 +47,8 @@ private theorem isFractionRing_specEval (R : CommRingCat.{0}) [IsDomain R] (y : 
     infer_instance
   have := key y.asIdeal hy
   let e : y.asIdeal.ResidueField ≃ₐ[R] (Spec R).residueField y :=
-    { (Scheme.Spec.residueFieldIso R y).commRingCatIsoToRingEquiv.symm with
-      commutes' := fun r => rfl }
+    AlgEquiv.ofCommutes (Scheme.Spec.residueFieldIso R y).commRingCatIsoToRingEquiv.symm
+      fun r => rfl
   exact IsLocalization.isLocalization_of_algEquiv (nonZeroDivisors R) e
 
 /- **The residue degree at the generic point is the rank.** -/

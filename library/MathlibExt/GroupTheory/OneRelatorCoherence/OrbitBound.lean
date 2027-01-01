@@ -133,8 +133,8 @@ def sqPerm (e : Equiv.Perm X) : Sq X ≃ₗᵢ[ℂ] Sq X where
   toFun v := ⟨fun i => v (e i), sq_mem.mpr ((sq_hasSum v).summable.comp_injective e.injective)⟩
   invFun v := ⟨fun i => v (e.symm i), sq_mem.mpr
     ((sq_hasSum v).summable.comp_injective e.symm.injective)⟩
-  left_inv v := Subtype.ext (funext fun i => congrArg v (e.apply_symm_apply i))
-  right_inv v := Subtype.ext (funext fun i => congrArg v (e.symm_apply_apply i))
+  left_inv v := lp.ext (funext fun i => congrArg v (e.apply_symm_apply i))
+  right_inv v := lp.ext (funext fun i => congrArg v (e.symm_apply_apply i))
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   norm_map' v := by
@@ -206,7 +206,7 @@ theorem orbit_bound [Fintype I] [Fintype J]
     obtain ⟨U, hU⟩ := hinter h
     have ht : ∀ x, T (U x) = sqPerm (q h).symm (T x) := by
       intro x
-      apply Subtype.ext
+      apply lp.ext
       funext i
       obtain ⟨y, rfl⟩ := (q h).surjective i
       change T (U x) (q h y) = sqPerm (q h).symm (T x) (q h y)

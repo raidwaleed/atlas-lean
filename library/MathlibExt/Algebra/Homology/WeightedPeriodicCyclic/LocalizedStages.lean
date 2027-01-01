@@ -91,7 +91,7 @@ def stage (k : ℕ) : CochainComplex (ModuleCat.{u} R) ℤ :=
 def embedding (k : ℕ) : stage M p k ⟶ LaurentDifferential.complex M p :=
   CochainComplex.ofHom (fun n => LaurentProduct.embed (factors G p n) k) (fun n => by
     simp only [stage, LaurentDifferential.complex, CochainComplex.of_d]
-    exact (differential_embed p n k).symm)
+    exact differential_embed p n k)
 
 /-- Every localized negative-stage inclusion is degreewise monic. -/
 instance embedding_f_mono (k : ℕ) (n : ℤ) : Mono ((embedding M p k).f n) :=
@@ -100,6 +100,7 @@ instance embedding_f_mono (k : ℕ) (n : ℤ) : Mono ((embedding M p k).f n) :=
 /-- Increasing the allowed finite negative tail gives its actual cochain extension map. -/
 def extend {k l : ℕ} (h : k ≤ l) : stage M p k ⟶ stage M p l :=
   CochainComplex.ofHom (fun n => LaurentProduct.extend (factors G p n) h) (fun n => by
+    symm
     apply (cancel_mono (LaurentProduct.embed (factors G p (n + 1)) l)).1
     simp only [stage, CochainComplex.of_d]
     rw [Category.assoc, differential_embed, ← Category.assoc, LaurentProduct.extend_embed,
@@ -162,6 +163,7 @@ def desc (s : Cocone (system M p)) : LaurentDifferential.complex M p ⟶ s.pt :=
       LaurentProduct.desc (factors G p (n + 1)) (degreeCocone M p s (n + 1))
     let d := LaurentDifferential.differential G p n
     let dS := s.pt.d n (n + 1)
+    symm
     change a₀ ≫ dS = d ≫ a₁
     apply (LaurentProduct.isColimit (factors G p n)).hom_ext
     intro k

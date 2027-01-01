@@ -163,7 +163,7 @@ private lemma total_eq {l : ℕ} {f : ℕ → ℕ} {g : ℕ → ℤ} (hl : l ≤
     dsimp only
     unfold flags
     split <;> simp only [mul_one, mul_zero] <;> omega
-  rw [total, sign hb, positive_part hb]
+  rw [total]; dsimp only; rw [sign hb, positive_part hb]
   rw [Nat.mul_sub, ← Nat.add_sub_assoc (Nat.mul_le_mul_left C hs), Nat.mul_sub,
     show 2 * (C * vec l (flags f)) = 2 * C * vec l (flags f) by ring, he]
   have hval : ∀ a b c d : ℕ, a + b + c + d - d - b - c = a := by intros; omega

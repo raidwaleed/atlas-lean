@@ -99,7 +99,7 @@ private theorem tendsto_inclusive_spectral_truncations
       rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, hstrict, hincl]
     rw [heq]
     exact ((P s).le_opNorm _).trans (mul_le_of_le_one_left (norm_nonneg _)
-      (IsStarProjection.norm_le _ (P.isStarProjection s)))
+      (IsStarProjection.norm_le  (P.isStarProjection s)))
   have hdiff := (h.comp (tendsto_add_atTop_nat 1)).sub h
   rw [sub_self] at hdiff
   have hzero : Tendsto (fun n ↦ P.spectralIntegral (v n) y - P.spectralIntegral (u n) y)

@@ -43,9 +43,10 @@ private lemma trace_outer (a : Term n) : (outer a).trace = weight a := by
 private lemma trace_idem {P : Matrix n n ℂ} (h : P * P = P) :
     P.trace = (P.rank : ℂ) := by
   classical
-  have e : IsIdempotentElem P.toLin' := by
-    change P.toLin' ∘ₗ P.toLin' = P.toLin'; rw [← toLin'_mul, h]
-  rw [← P.trace_toLin'_eq]; exact ((LinearMap.isProj_range_iff_isIdempotentElem _).mpr e).trace
+  have e : IsIdempotentElem P.mulVecLin := by
+    change P.mulVecLin ∘ₗ P.mulVecLin = P.mulVecLin; rw [← mulVecLin_mul, h]
+  rw [← P.trace_mulVecLin_eq, ← P.finrank_range_mulVecLin]
+  exact ((LinearMap.isProj_range_iff_isIdempotentElem _).mpr e).trace
 
 private lemma normalized (a : Term n) (h : weight a = 1) :
     outer a * outer a = outer a ∧ (outer a).rank = 1 := by
@@ -58,7 +59,7 @@ private lemma outer_sum (A : Matrix n n ℂ) {k : ℕ} (h : A.rank ≤ k) :
     ∃ f : Fin k → Term n, ∑ i, outer (f i) = A := by
   classical
   let W := LinearMap.range A.mulVecLin
-  let b := finBasis ℂ W
+  let b := finBasisOfFinrankEq ℂ W A.finrank_range_mulVecLin
   let c (j : n) : W := ⟨A.col j, Pi.single j 1, mulVec_single_one A j⟩
   let f (i : Fin A.rank) : Term n := ⟨(b i).val, fun j ↦ b.repr (c j) i⟩
   have decomp : ∑ i, outer (f i) = A := by

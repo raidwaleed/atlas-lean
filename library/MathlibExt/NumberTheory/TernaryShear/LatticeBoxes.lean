@@ -44,7 +44,7 @@ private theorem volume_box {g : Mat} (hg : g.det ≠ 0) {w : Vec} (hw : ∀ i, 0
     volume ((g.toLin') ⁻¹' Icc (-w) w) =
       ENNReal.ofReal (8 * (∏ i, w i) / |g.det|) := by
   rw [← Measure.map_apply g.toLin'.continuous_of_finiteDimensional.measurable measurableSet_Icc,
-    Real.map_matrix_volume_pi_eq_smul_volume_pi hg, smul_apply, smul_eq_mul,
+    Matrix.toLin'_apply', Real.map_matrix_volume_pi_eq_smul_volume_pi hg, smul_apply, smul_eq_mul,
     Real.volume_Icc_pi, Fin.prod_univ_three, Fin.prod_univ_three]
   have h (i) : 0 ≤ w i - (-w) i := sub_nonneg.mpr ((neg_nonpos.mpr (hw i)).trans (hw i))
   rw [← ENNReal.ofReal_mul (h 0), ← ENNReal.ofReal_mul (mul_nonneg (h 0) (h 1)),

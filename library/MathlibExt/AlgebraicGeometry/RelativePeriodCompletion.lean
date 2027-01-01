@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.MarkedUntiltingPeriodModels
+import Mathlib.RingTheory.AdicCompletion.Functoriality
 import MathlibExt.AlgebraicGeometry.LocalFieldUniformizer
 import MathlibExt.RingTheory.AdicCompletion.Localization
 import MathlibExt.RingTheory.Perfectoid.Functoriality

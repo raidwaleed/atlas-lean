@@ -92,8 +92,7 @@ theorem rawInner_sum_self_nonneg {I : Type uI} [Fintype I]
           (AdjointableOperator.End B₂ E₂))).toNonUnitalContinuousFunctionalCalculus
   let : NonnegSpectrumClass ℝ
       (CStarMatrix I I (AdjointableOperator.End B₂ E₂)) :=
-    CStarAlgebra.instNonnegSpectrumClass'
-      (A := CStarMatrix I I (AdjointableOperator.End B₂ E₂))
+    inferInstance
   let R : CStarMatrix I I (AdjointableOperator.End B₂ E₂) := CFC.sqrt M
   have hRstar : star R = R :=
     (IsSelfAdjoint.of_nonneg (CFC.sqrt_nonneg M)).star_eq

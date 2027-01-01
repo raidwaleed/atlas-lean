@@ -55,7 +55,7 @@ noncomputable def BHom.incl (A : Geo X M) (S : Set A.ι) : BHom (A.sub S) A wher
     rw [Basis.repr_self, Finsupp.single_apply] at h1
     obtain rfl : (i : A.ι) = k := by
       by_contra h2
-      exact h1 (ite_eq_right h2)
+      exact h1 (ite_eq_right (Ne.symm h2))
     exact (dist_self _).le
   bdd_adj := by
     classical
@@ -64,7 +64,7 @@ noncomputable def BHom.incl (A : Geo X M) (S : Set A.ι) : BHom (A.sub S) A wher
     rw [Basis.repr_self, Finsupp.single_apply] at h1
     obtain rfl : i = k := by
       by_contra h2
-      exact h1 (ite_eq_right h2)
+      exact h1 (ite_eq_right (Ne.symm h2))
     exact (dist_self _).le
   adjoint x y := by
     have h : (A.dot.flip y) ∘ₗ (Finsupp.linearCombination ℤ fun i : S => A.basis i) =
@@ -112,7 +112,7 @@ theorem star_incl_of_disjoint {S T : Set A.ι} (h : Disjoint S T) (x : T →₀ 
       Finsupp.ext fun k => by
     rw [BHom.comp_apply, BHom.incl_single, BHom.star_incl_apply, Basis.repr_self,
       Finsupp.single_apply,
-      ite_eq_right fun h2 : (i : A.ι) = k => h.le_bot ⟨k.2, h2 ▸ i.2⟩]
+      ite_eq_right fun h2 : (k : A.ι) = i => h.le_bot ⟨k.2, h2.symm ▸ i.2⟩]
     rfl
   exact congrArg (fun F : BHom (A.sub T) (A.sub S) => F x) h1
 

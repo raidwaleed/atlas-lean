@@ -165,7 +165,7 @@ private theorem splits_completely_trans {k L : Type*} [Field k] [NumberField k] 
       have : (Q j l).comap (algebraMap (𝓞 k) (𝓞 L)) = ⊤ := by
         rw [eq_top_iff, ← htop]
         exact sup_le h1 h2
-      exact (Ideal.comap_isPrime (algebraMap (𝓞 k) (𝓞 L)) (Q j l) (H := hQp j l)).ne_top this
+      exact (Ideal.comap_isPrime (Q j l) (algebraMap (𝓞 k) (𝓞 L)) (H := hQp j l)).ne_top this
   have hcard : finrank ℚ k * finrank k L = finrank ℚ L := Module.finrank_mul_finrank ℚ k L
   set e : Fin (finrank ℚ L) ≃ Fin (finrank ℚ k) × Fin (finrank k L) :=
     (finCongr hcard.symm).trans finProdFinEquiv.symm with he

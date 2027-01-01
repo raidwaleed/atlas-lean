@@ -23,7 +23,7 @@ open Algebra Polynomial FractionEvaluation
 -- Evaluation at a nonintegral rational kills `2X - 1` in the adjoined subalgebra.
 example :
     let y := (1 / 2 : ℚ)
-    let J := RingHom.ker (aeval (R := ℤ) (y : ℤ[y]))
+    let J := RingHom.ker (RingHomClass.toRingHom (aeval (R := ℤ) (y : ℤ[y])))
     2 * X - 1 ∈ J ∧ J.IsPrime ∧ J.height = 1 := by
   intro y J
   refine ⟨?_, kernel_prime_height ℤ y⟩
@@ -35,5 +35,5 @@ example :
 
 -- A field is its own fraction field, and zero is allowed.
 example :
-    (RingHom.ker (aeval (R := ℚ) ((0 : ℚ) : ℚ[(0 : ℚ)]))).height = 1 :=
+    (RingHom.ker (RingHomClass.toRingHom (aeval (R := ℚ) ((0 : ℚ) : ℚ[(0 : ℚ)])))).height = 1 :=
   (kernel_prime_height ℚ (0 : ℚ)).2

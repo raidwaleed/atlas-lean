@@ -154,12 +154,12 @@ private theorem torsion_characters (G : AddCommGrpCat.{u}) (h : ∀ x : G, IsOfF
   have e : (n : ℤ) * a x = 0 := by simp only [← nsmul_eq_mul, ← map_nsmul, hx, map_zero]
   exact (mul_eq_zero.mp e).resolve_left (Int.natCast_ne_zero.mpr hn.ne')
 
-private theorem divisible_characters (G : AddCommGrpCat.{u}) [DivisibleBy G ℤ]
+private theorem divisible_characters (G : AddCommGrpCat.{u}) [IsDivisibleBy G ℤ]
     (a : G →+ ℤ) : a = 0 := by
   ext x
   let m := |a x| + 1
   have hm : 0 < m := by dsimp [m]; positivity
-  obtain ⟨y, hy⟩ := DivisibleBy.surjective_smul G ℤ hm.ne' x
+  obtain ⟨y, hy⟩ := IsDivisibleBy.surjective_smul G ℤ hm.ne' x
   apply Int.eq_zero_of_abs_lt_dvd (m := m) _ (by dsimp [m]; omega)
   refine ⟨a y, ?_⟩
   calc

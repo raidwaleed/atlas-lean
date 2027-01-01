@@ -36,16 +36,18 @@ private abbrev A := LaurentPolynomial ℚ
 private def twist (n : ℤ) : A[X] →ₐ[A] A[X] := aeval (Polynomial.C (T n) * X)
 
 private theorem twist_end (n : ℤ) :
-    Ideal.map (twist n) (Ideal.span {(X : A[X])}) = Ideal.span {X} := by
+    Ideal.map (RingHomClass.toRingHom (twist n)) (Ideal.span {(X : A[X])}) = Ideal.span {X} := by
   rw [Ideal.map_span, Set.image_singleton]
-  simp only [twist, aeval_X]
+  simp only [twist, RingHom.coe_coe, aeval_X]
   exact Ideal.span_singleton_mul_left_unit ((isUnit_T n).map Polynomial.C) X
 
 /-- The gluing preserves the zero end. -/
-example : Ideal.map (twist 1) (Ideal.span {(X : A[X])}) = Ideal.span {X} := twist_end 1
+example : Ideal.map (RingHomClass.toRingHom (twist 1)) (Ideal.span {(X : A[X])}) =
+    Ideal.span {X} := twist_end 1
 
 /-- In the coordinate at infinity it preserves the end at infinity. -/
-example : Ideal.map (twist (-1)) (Ideal.span {(X : A[X])}) = Ideal.span {X} := twist_end (-1)
+example : Ideal.map (RingHomClass.toRingHom (twist (-1))) (Ideal.span {(X : A[X])}) =
+    Ideal.span {X} := twist_end (-1)
 
 variable {k : Type} [Field k]
   (O : ProjectiveLine (Spec (.of k)) (structureModule (Spec (.of k))))

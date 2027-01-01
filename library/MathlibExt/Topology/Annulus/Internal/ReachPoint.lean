@@ -136,7 +136,7 @@ private theorem Good.extend [DecidableEq A.ι] (hε : ε * ε = 1) (h : Good W S
     · subst hkj
       rw [ite_eq_left rfl, ite_eq_right hjR, ite_eq_left rfl]
       linear_combination hs1
-    · rw [ite_eq_right hkj, ite_eq_right (Ne.symm hkj)]
+    · rw [ite_eq_right hkj, ite_eq_right hkj]
       by_cases hkR : k ∈ R
       · rw [ite_eq_left hkR]
         simp only [c]

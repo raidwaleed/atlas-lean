@@ -183,7 +183,7 @@ private lemma rank_adjMatrix_eq_deleteIncidenceSet_add_two [DecidableRel G.Adj] 
     rintro ⟨a, ha⟩
     have := (hW _ ha).2
     simp [hb, hA, Matrix.col, adjMatrix_apply, huv, he, hne.symm] at this
-  rw [Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_cols, hspan]
+  rw [← Matrix.finrank_span_range_col, ← Matrix.finrank_span_range_col, hspan]
   rw [Submodule.span_insert, ← sup_assoc, Submodule.finrank_sup_span_singleton hbW,
     Submodule.finrank_sup_span_singleton heW]
 

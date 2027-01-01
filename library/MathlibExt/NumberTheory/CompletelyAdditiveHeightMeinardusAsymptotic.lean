@@ -21,6 +21,8 @@ import MathlibExt.Analysis.SpecialFunctions.Gamma.StripUpperBound
 import MathlibExt.Analysis.SpecialFunctions.Trigonometric.ExpIMulTaylor
 import MathlibExt.NumberTheory.LSeries.OesterleFundamentalIdentity
 import MathlibExt.NumberTheory.LSeries.RiemannZetaGrowthBounds
+import Mathlib.Analysis.Analytic.Uniqueness
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
 # Meinardus' theorem

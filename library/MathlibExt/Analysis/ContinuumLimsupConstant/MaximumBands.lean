@@ -11,6 +11,8 @@ module
 public import MathlibExt.Analysis.Complex.Wiman
 public import MathlibExt.Analysis.HadamardConvexityEquality
 public import Mathlib.Analysis.Convex.Slope
+import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.Analytic.Uniqueness
 import MathlibExt.Analysis.Complex.Wiman.MaximumModulusAttained
 import MathlibExt.Analysis.Complex.Wiman.MaximumTermTendsToInfinity
 import MathlibExt.Analysis.Complex.Wiman.MaximumTermLeModulus

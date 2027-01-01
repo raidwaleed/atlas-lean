@@ -16,6 +16,7 @@ import Mathlib.GroupTheory.HNNExtension
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
 import MathlibExt.GroupTheory.BaumslagSolitarGenerators
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
 
 /-!
 # One-relator groups that are images of each other (Kourovka Notebook Problem 3.33)

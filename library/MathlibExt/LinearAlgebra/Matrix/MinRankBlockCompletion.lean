@@ -48,6 +48,7 @@ private lemma stack (A : Matrix m n K) (C : Matrix p n K) :
   rw [range_domRestrict, eq, (Submodule.comapSubtypeEquivOfLe le).finrank_eq] at d
   have dt := f.finrank_range_add_finrank_ker
   have ds := h.finrank_range_add_finrank_ker
+  simp only [← Matrix.finrank_range_mulVecLin]
   change finrank K (range h) = finrank K (range f) + finrank K ((ker f).map g); omega
 
 private abbrev extra (A : Matrix m n K) (B : Matrix m q K) (C : Matrix p n K) (X : Matrix p q K) :=
@@ -77,7 +78,7 @@ private lemma attain (A : Matrix m n K) (B : Matrix m q K) (C : Matrix p n K) :
   let L := C.mulVecLin ∘ₗ t ∘ₗ B.mulVecLin
   let X := L.toMatrix'
   have hx (w : q → K) : X *ᵥ w = C *ᵥ t (B *ᵥ w) := by
-    exact LinearMap.congr_fun (Matrix.toLin'_toMatrix' L) w
+    exact LinearMap.congr_fun (LinearMap.mulVecLin_toMatrix' L) w
   refine ⟨X, le_antisymm ?_ (mandatory A B C X)⟩
   rintro _ ⟨v, hv, rfl⟩
   let u := v ∘ Sum.inl

@@ -408,7 +408,7 @@ public theorem cokernelKernelHomComplexIso_hom_naturality
     let _ : HasKernel ε := HomologicalComplex.hasKernel_of_hasKernel_f ε
     let _ : HasKernel ε' := HomologicalComplex.hasKernel_of_hasKernel_f ε'
     CochainComplex.HomComplex.mapOfHom
-        (cokernel.map η' η a c hpre) (kernel.map ε ε' b vmap hpost) ≫
+        (cokernel.map η' η a c hpre.symm) (kernel.map ε ε' b vmap hpost) ≫
       (cokernelKernelHomComplexIso η' ε').hom =
         (cokernelKernelHomComplexIso η ε).hom ≫
           annihilatorComplexMap η ε η' ε' a c b vmap hpre hpost := by
@@ -417,7 +417,7 @@ public theorem cokernelKernelHomComplexIso_hom_naturality
   let _ : HasKernel ε := HomologicalComplex.hasKernel_of_hasKernel_f ε
   let _ : HasKernel ε' := HomologicalComplex.hasKernel_of_hasKernel_f ε'
   dsimp only
-  let q := cokernel.map η' η a c hpre
+  let q := cokernel.map η' η a c hpre.symm
   let i := kernel.map ε ε' b vmap hpost
   have hq : cokernel.π η' ≫ q = c ≫ cokernel.π η := cokernel.π_desc _ _ _
   have hi : i ≫ kernel.ι ε' = kernel.ι ε ≫ b := kernel.lift_ι _ _ _
@@ -446,7 +446,7 @@ public theorem cokernelKernelHomComplexIso_inv_naturality
     let _ : HasKernel ε' := HomologicalComplex.hasKernel_of_hasKernel_f ε'
     (cokernelKernelHomComplexIso η ε).inv ≫
         CochainComplex.HomComplex.mapOfHom
-          (cokernel.map η' η a c hpre) (kernel.map ε ε' b vmap hpost) =
+          (cokernel.map η' η a c hpre.symm) (kernel.map ε ε' b vmap hpost) =
       annihilatorComplexMap η ε η' ε' a c b vmap hpre hpost ≫
         (cokernelKernelHomComplexIso η' ε').inv := by
   let _ : HasCokernel η := HomologicalComplex.hasCokernel_of_hasCokernel_f η
@@ -457,7 +457,7 @@ public theorem cokernelKernelHomComplexIso_inv_naturality
   let e := cokernelKernelHomComplexIso η ε
   let e' := cokernelKernelHomComplexIso η' ε'
   let T := CochainComplex.HomComplex.mapOfHom
-    (cokernel.map η' η a c hpre) (kernel.map ε ε' b vmap hpost)
+    (cokernel.map η' η a c hpre.symm) (kernel.map ε ε' b vmap hpost)
   let F := annihilatorComplexMap η ε η' ε' a c b vmap hpre hpost
   have h : T ≫ e'.hom = e.hom ≫ F :=
     cokernelKernelHomComplexIso_hom_naturality η ε η' ε' a c b vmap hpre hpost
@@ -485,7 +485,7 @@ public theorem cokernelKernelCohomologyIso_hom_naturality
     let _ : HasKernel ε' := HomologicalComplex.hasKernel_of_hasKernel_f ε'
     let H := HomologicalComplex.homologyFunctor AddCommGrpCat.{v} (ComplexShape.up ℤ) n
     H.map (CochainComplex.HomComplex.mapOfHom
-        (cokernel.map η' η a c hpre) (kernel.map ε ε' b vmap hpost)) ≫
+        (cokernel.map η' η a c hpre.symm) (kernel.map ε ε' b vmap hpost)) ≫
       (cokernelKernelCohomologyIso η' ε' n).hom =
         (cokernelKernelCohomologyIso η ε n).hom ≫
           H.map (annihilatorComplexMap η ε η' ε' a c b vmap hpre hpost) := by
@@ -496,7 +496,7 @@ public theorem cokernelKernelCohomologyIso_hom_naturality
   dsimp only
   let H := HomologicalComplex.homologyFunctor AddCommGrpCat.{v} (ComplexShape.up ℤ) n
   change H.map (CochainComplex.HomComplex.mapOfHom
-      (cokernel.map η' η a c hpre) (kernel.map ε ε' b vmap hpost)) ≫
+      (cokernel.map η' η a c hpre.symm) (kernel.map ε ε' b vmap hpost)) ≫
       H.map (cokernelKernelHomComplexIso η' ε').hom =
     H.map (cokernelKernelHomComplexIso η ε).hom ≫
       H.map (annihilatorComplexMap η ε η' ε' a c b vmap hpre hpost)

@@ -36,7 +36,7 @@ variable (R : Type u) (S : Type v) (A : Type w)
 def restrictScalarsTowerIso :
     (restrictScalars.{u, v, w} (algebraMap R S)).obj (CommAlgCat.of S A) ≅ CommAlgCat.of R A := by
   let e : ((restrictScalars.{u, v, w} (algebraMap R S)).obj (CommAlgCat.of S A)) ≃ₐ[R] A :=
-    AlgEquiv.ofRingEquiv (f := RingEquiv.refl A) (by
+    AlgEquiv.ofRingEquiv (RingEquiv.refl A) (by
       intro r
       change algebraMap S A (algebraMap R S r) = algebraMap R A r
       exact (IsScalarTower.algebraMap_apply R S A r).symm)
@@ -44,10 +44,10 @@ def restrictScalarsTowerIso :
 
 /-- The canonical scalar-tower comparison retains every original algebra element. -/
 theorem restrictScalarsTowerIso_hom_apply (a : A) :
-    (restrictScalarsTowerIso R S A).hom.hom a = a := rfl
+    (restrictScalarsTowerIso R S A).hom.hom a = a := rfl.symm
 
 /-- The inverse comparison also retains the original algebra element. -/
 theorem restrictScalarsTowerIso_inv_apply (a : A) :
-    (restrictScalarsTowerIso R S A).inv.hom a = a := rfl
+    (restrictScalarsTowerIso R S A).inv.hom a = a := rfl.symm
 
 end CommAlgCat

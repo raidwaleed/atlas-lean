@@ -26,6 +26,7 @@ import Mathlib.Tactic.Ring
 import MathlibExt.Analysis.Complex.InjectiveHolomorphic
 import MathlibExt.Analysis.Complex.LogOnBall
 import MathlibExt.Analysis.Complex.UnivalentImageBoundaryDistLeOne
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Univalent self-maps of the disc and quadratic Blaschke products

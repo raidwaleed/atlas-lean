@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.AlgebraicTopology.SimplicialSet.ModelCategory.AnodyneFixedBottom
 public import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
+import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 /-!
 # Pulling back anodyne extensions of the base

@@ -61,7 +61,7 @@ private lemma rank_le_of_indep {I J : Type*} [Fintype J] {K L : Type*} [Field K]
   obtain ⟨b, hi, hb, _⟩ := basis_indices A.col
   have := Module.Finite.span_of_finite L (Set.finite_range B.col)
   have leB := Submodule.finrank_mono (Submodule.span_mono (R := L) (Set.image_subset_range B.col b))
-  rw [Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_cols, ← hb]
+  rw [← Matrix.finrank_span_range_col, ← Matrix.finrank_span_range_col, ← hb]
   rwa [Set.image_eq_range, Module.finrank_eq_nat_card_basis (Module.Basis.span (h b hi)),
     Nat.card_coe_set_eq] at leB
 

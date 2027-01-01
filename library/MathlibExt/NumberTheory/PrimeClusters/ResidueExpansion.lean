@@ -12,6 +12,7 @@ public import Mathlib.Data.Nat.Totient
 public import MathlibExt.NumberTheory.PrimeClusters.ShiftCoordinates
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # From residue counts to products of local tables

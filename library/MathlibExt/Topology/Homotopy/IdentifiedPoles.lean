@@ -216,7 +216,7 @@ private lemma onFrame (z : closedBall (0 : Fin 2 → ℝ) 1) :
   (cube_boundary z).trans Fin.exists_fin_two
 
 public def square : C(closedBall (0 : Fin 2 → ℝ) 1, Quotient poles) :=
-  cylinder.comp ((turn.prodMap (ContinuousMap.id I)).comp (box : C(_, _)))
+  cylinder.comp ((turn.prodMap (ContinuousMap.id I)).comp (Homeomorph.toContinuousMap box : C(_, _)))
 public theorem square_coordinates (s t : I) : ∃ z : closedBall (0 : Fin 2 → ℝ) 1,
     z.val = ![2 * s.val - 1, 2 * t.val - 1] ∧ square z = cylinder ((s.val : UnitAddCircle), t) := by
   refine ⟨box.symm (s,t), by ext i; fin_cases i <;> rfl, ?_⟩

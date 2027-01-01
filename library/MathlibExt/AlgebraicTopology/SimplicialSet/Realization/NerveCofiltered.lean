@@ -55,10 +55,10 @@ theorem contractibleSpace_nerve (𝓔 : Type u) [Category.{v} 𝓔] [IsCofiltere
   let O : Finset 𝓔 := t.biUnion fun s => Finset.univ.image fun i => s.2.obj i
   have hO (s) (hs : s ∈ t) (i) : s.2.obj i ∈ O :=
     Finset.mem_biUnion.mpr ⟨s, hs, Finset.mem_image_of_mem _ (Finset.mem_univ i)⟩
-  let Mor := Σ' (X Y : 𝓔) (_ : X ∈ O) (_ : Y ∈ O), X ⟶ Y
+  let Mor := Σ' (X Y : 𝓔) (_ : X ∈ O) (_ : Y ∈ O), Y ⟶ X
   let H : Finset Mor := t.attach.biUnion fun s =>
     (Finset.univ : Finset {p : Fin (s.1.1 + 1) × Fin (s.1.1 + 1) // p.1 ≤ p.2}).image fun p =>
-      ⟨_, _, hO s.1 s.2 p.1.1, hO s.1 s.2 p.1.2, s.1.2.map (homOfLE p.2)⟩
+      ⟨_, _, hO s.1 s.2 p.1.2, hO s.1 s.2 p.1.1, s.1.2.map (homOfLE p.2)⟩
   obtain ⟨S, T, hT⟩ := IsCofiltered.inf_exists O H
   let A : (nerve 𝓔).Subcomplex :=
     { obj := fun k => {x | ∃ h : ∀ i, x.obj i ∈ O, ∀ i j (hij : i ≤ j),

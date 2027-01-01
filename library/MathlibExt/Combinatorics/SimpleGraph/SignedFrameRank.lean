@@ -182,7 +182,7 @@ private lemma rank_decomp [Fintype V] [Fintype G.edgeSet] [Fintype G.ConnectedCo
       if (2 : K) = 0 ∨ good G σ c then 1 else 0) = Fintype.card V := by
   classical
   have h := (incidence G σ K).transpose.mulVecLin.finrank_range_add_finrank_ker
-  rw [← Matrix.rank, Matrix.rank_transpose, ker_eq, (decompose G σ K).finrank_eq,
+  rw [Matrix.finrank_range_mulVecLin, Matrix.rank_transpose, ker_eq, (decompose G σ K).finrank_eq,
     Module.finrank_pi_fintype,
     Module.finrank_fintype_fun_eq_card] at h
   convert h using 2
@@ -230,7 +230,7 @@ public theorem subset_rank [Finite V] {S : Set (Sym2 V)} (sub : S ⊆ G.edgeSet)
   classical
   let _ := Fintype.ofFinite V; let _ := Fintype.ofFinite (fromEdgeSet S).edgeSet
   have h := rank_add_balanced (fromEdgeSet S) σ K ch
-  rw [Matrix.rank_eq_finrank_span_cols] at h
+  rw [← Matrix.finrank_span_range_col] at h
   have eq : Set.range (incidence (fromEdgeSet S) σ K).col = column σ K '' S := by
     change Set.range (fun e : (fromEdgeSet S).edgeSet => column σ K e.val) = _
     rw [subset_edges G sub]; ext x; constructor
@@ -304,7 +304,7 @@ private lemma indep_full [Fintype G.edgeSet] : LinearIndepOn K (column σ K) G.e
     Nat.card G.edgeSet = (incidence G σ K).rank := by
   change LinearIndependent K (incidence G σ K).col ↔ _
   rw [linearIndependent_iff_card_eq_finrank_span, Nat.card_eq_fintype_card,
-    Matrix.rank_eq_finrank_span_cols]; rfl
+    ← Matrix.finrank_span_range_col]; rfl
 
 /-- **A unicyclic connected component as a spanning tree plus one edge.** Deleting a
 single edge leaves a tree on the same vertices. This definition distinguishes an extra
@@ -617,7 +617,7 @@ public theorem binary_rank [Finite V] {S : Set (Sym2 V)} (sub : S ⊆ G.edgeSet)
   have image : Set.range (incidence H σ K).col = column σ K '' S := by
     change Set.range (fun e : H.edgeSet => column σ K e.val) = _
     rw [edges]; ext x; exact ⟨fun ⟨e, eq⟩ => ⟨e.val, e.prop, eq⟩, fun ⟨e, m, eq⟩ => ⟨⟨e, m⟩, eq⟩⟩
-  rw [Matrix.rank_eq_finrank_span_cols, image] at h; rw [rank_span G σ K sub]; congr 1
+  rw [← Matrix.finrank_span_range_col, image] at h; rw [rank_span G σ K sub]; congr 1
   change _ = Nat.card V - Nat.card H.ConnectedComponent; omega
 
 /-- **Field-free canonical frame matroid.** Take rational signed incidence columns. The

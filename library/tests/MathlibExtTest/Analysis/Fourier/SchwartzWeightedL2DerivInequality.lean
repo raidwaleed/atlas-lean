@@ -46,9 +46,9 @@ example (f : 𝓢(ℝ, ℝ)) (hf : f ≠ 0) :
   obtain ⟨x₀, hx₀⟩ : ∃ x, f x ≠ 0 :=
     not_forall.1 fun h => hf (SchwartzMap.ext fun x => by simpa using h x)
   have hint : Integrable (fun x => ‖f x‖ ^ 2) :=
-    (memLp_two_iff_integrable_sq_norm f.continuous.aestronglyMeasurable).1 (f.memLp 2)
+    (memLp_two_iff_integrable_sq_norm f.continuous.aestronglyMeasurable).1 ((f.memLp 2) (by norm_num))
   have hmass : 0 < ∫ x : ℝ, ‖f x‖ ^ 2 :=
-    integral_pos_of_integrable_nonneg_nonzero (x := x₀) (by fun_prop) hint
+    integral_pos_of_integrable_nonneg_ne_zero (x := x₀) (by fun_prop) hint
       (fun x => by positivity) (by simpa using hx₀)
   have hpos := hmass.trans_le
     (integral_sq_le_two_mul_sqrt_integral_mul_sq_mul_sqrt_integral_deriv_sq f)

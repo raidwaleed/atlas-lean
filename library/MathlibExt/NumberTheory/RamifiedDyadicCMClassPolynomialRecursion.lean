@@ -264,7 +264,7 @@ private lemma analyticBound : 1728 < Real.exp (2 * Real.pi * Real.sqrt 2) := by
   have ex : (2.7 : ℝ) ^ 8 < (Real.exp 1) ^ 8 :=
     pow_lt_pow_left₀ (by linarith [Real.exp_one_gt_d9]) (by norm_num) (by decide)
   have eq : Real.exp 8 = (Real.exp 1) ^ 8 := by
-    simpa only [Nat.cast_ofNat, mul_one] using Real.exp_nat_mul 1 8
+    simpa only [Nat.cast_ofNat, mul_one] using Real.exp_nat_mul 8 1
   rw [eq]; exact lt_trans (by norm_num) ex
 
 /--

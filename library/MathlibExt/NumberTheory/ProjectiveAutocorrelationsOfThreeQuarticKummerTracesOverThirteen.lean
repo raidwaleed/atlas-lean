@@ -61,6 +61,7 @@ private def normal (w : K × K × K × K) : Prop :=
 private instance instNormalizedKummerMatrix (w : K × K × K × K) : Decidable (normal w) :=
   by unfold normal; infer_instance
 
+set_option maxRecDepth 4000 in
 private lemma reps :
     (∀ g : G, normal (mat g) ∧ back (mat g) = g) ∧
       ∀ u v x y : K, normal (u, v, x, y) → mat (back (u, v, x, y)) = (u, v, x, y) :=

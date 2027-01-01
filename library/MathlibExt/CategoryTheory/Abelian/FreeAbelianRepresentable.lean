@@ -49,7 +49,7 @@ def map {x y : C} (f : x ⟶ y) : obj y ⟶ obj x :=
 
 @[simp]
 theorem map_of {x y z : C} (f : x ⟶ y) (g : y ⟶ z) :
-    (map f).app z (FreeAbelianGroup.of g) = FreeAbelianGroup.of (f ≫ g) :=
+    (map f).app z (FreeAddCommGroup.of g) = FreeAddCommGroup.of (f ≫ g) :=
   rfl
 
 @[simp]
@@ -63,46 +63,46 @@ theorem map_comp {x y z : C} (f : x ⟶ y) (g : y ⟶ z) :
 
 /-- The map determined by the image of the identity generator. -/
 def desc (F : C ⥤ AddCommGrpCat.{v}) (x : C) (a : F.obj x) : obj x ⟶ F where
-  app y := AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun (f : x ⟶ y) => F.map f a)
+  app y := AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun (f : x ⟶ y) => F.map f a)
   naturality y z g := by
     apply AddCommGrpCat.hom_ext
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro f
-    change FreeAbelianGroup.lift _
-        (FreeAbelianGroup.map (fun (h : x ⟶ y) => h ≫ g) (FreeAbelianGroup.of f)) =
-      F.map g (FreeAbelianGroup.lift _ (FreeAbelianGroup.of f))
-    simp only [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.lift_apply_of]
+    change FreeAddCommGroup.lift (fun (h : x ⟶ z) => F.map h a)
+        (FreeAddCommGroup.map (fun (h : x ⟶ y) => h ≫ g) (FreeAddCommGroup.of f)) =
+      F.map g (FreeAddCommGroup.lift (fun (h : x ⟶ y) => F.map h a) (FreeAddCommGroup.of f))
+    simp only [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of]
     exact ConcreteCategory.congr_hom (F.map_comp f g) a
 
 @[simp]
 theorem desc_of (F : C ⥤ AddCommGrpCat.{v}) (x y : C) (a : F.obj x) (f : x ⟶ y) :
-    (desc F x a).app y (FreeAbelianGroup.of f) = F.map f a :=
-  FreeAbelianGroup.lift_apply_of _ _
+    (desc F x a).app y (FreeAddCommGroup.of f) = F.map f a :=
+  FreeAddCommGroup.lift_apply_of _ _
 
 /-- Naturality determines the value on every generator from the identity generator. -/
 theorem app_of {x : C} {F : C ⥤ AddCommGrpCat.{v}} (f : obj x ⟶ F)
     (y : C) (g : x ⟶ y) :
-    f.app y (FreeAbelianGroup.of g) = F.map g (f.app x (FreeAbelianGroup.of (𝟙 x))) := by
-  have h := ConcreteCategory.congr_hom (f.naturality g) (FreeAbelianGroup.of (𝟙 x))
+    f.app y (FreeAddCommGroup.of g) = F.map g (f.app x (FreeAddCommGroup.of (𝟙 x))) := by
+  have h := ConcreteCategory.congr_hom (f.naturality g) (FreeAddCommGroup.of (𝟙 x))
   change f.app y
-      (FreeAbelianGroup.map (fun (k : x ⟶ x) => k ≫ g) (FreeAbelianGroup.of (𝟙 x))) =
-    F.map g (f.app x (FreeAbelianGroup.of (𝟙 x))) at h
-  simpa only [FreeAbelianGroup.map_of_apply, Category.id_comp] using h
+      (FreeAddCommGroup.map (fun (k : x ⟶ x) => k ≫ g) (FreeAddCommGroup.of (𝟙 x))) =
+    F.map g (f.app x (FreeAddCommGroup.of (𝟙 x))) at h
+  simpa only [FreeAddCommGroup.map_of_apply, Category.id_comp] using h
 
 /-- Equality of the identity-generator images determines a map from a representable. -/
 theorem hom_ext {x : C} {F : C ⥤ AddCommGrpCat.{v}} {f g : obj x ⟶ F}
-    (h : f.app x (FreeAbelianGroup.of (𝟙 x)) =
-      g.app x (FreeAbelianGroup.of (𝟙 x))) : f = g := by
+    (h : f.app x (FreeAddCommGroup.of (𝟙 x)) =
+      g.app x (FreeAddCommGroup.of (𝟙 x))) : f = g := by
   apply NatTrans.ext
   funext y
   apply AddCommGrpCat.hom_ext
-  refine FreeAbelianGroup.lift_ext (f.app y).hom (g.app y).hom (fun (k : x ⟶ y) => ?_)
-  change f.app y (FreeAbelianGroup.of k) = g.app y (FreeAbelianGroup.of k)
+  refine FreeAddCommGroup.lift_ext (f.app y).hom (g.app y).hom (fun (k : x ⟶ y) => ?_)
+  change f.app y (FreeAddCommGroup.of k) = g.app y (FreeAddCommGroup.of k)
   rw [app_of f, app_of g, h]
 
 /-- Maps from a free abelian representable are elements of the represented value. -/
 def homEquiv (x : C) (F : C ⥤ AddCommGrpCat.{v}) : (obj x ⟶ F) ≃ F.obj x where
-  toFun f := f.app x (FreeAbelianGroup.of (𝟙 x))
+  toFun f := f.app x (FreeAddCommGroup.of (𝟙 x))
   invFun := desc F x
   left_inv f := by
     apply hom_ext
@@ -124,7 +124,7 @@ theorem homEquiv_comp {x : C} {F G : C ⥤ AddCommGrpCat.{v}}
 theorem homEquiv_precomp {x y : C} {F : C ⥤ AddCommGrpCat.{v}}
     (u : x ⟶ y) (f : obj x ⟶ F) :
     homEquiv y F (map u ≫ f) = F.map u (homEquiv x F f) := by
-  change f.app y ((map u).app y (FreeAbelianGroup.of (𝟙 y))) = _
+  change f.app y ((map u).app y (FreeAddCommGroup.of (𝟙 y))) = _
   rw [map_of, Category.comp_id]
   exact app_of f y u
 
@@ -137,7 +137,7 @@ instance projective (x : C) : Projective (obj x) where
     refine ⟨desc E x a, ?_⟩
     apply (homEquiv x F).injective
     rw [homEquiv_comp]
-    change e.app x ((desc E x a).app x (FreeAbelianGroup.of (𝟙 x))) = _
+    change e.app x ((desc E x a).app x (FreeAddCommGroup.of (𝟙 x))) = _
     simpa only [desc_of, E.map_id, AddCommGrpCat.id_apply] using ha
 
 end CategoryTheory.FreeAbelianRepresentable

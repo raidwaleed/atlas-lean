@@ -43,7 +43,7 @@ private lemma spectralRadius_smul_one (c : ℝ) :
       ENNReal.ofReal |c| := by
   rw [spectralRadius, quasispectrum_eq_spectrum_union_zero, Matrix.spectrum_smul_one,
     Set.union_singleton, iSup_insert, iSup_singleton]
-  simp [← ENNReal.ofReal_coe_nnreal]
+  simp [← ofReal_norm]
 
 example {p : ℝ} (hp : p ≠ 1) (φ : ℝ) :
     meanReproductiveMatrix (p • (1 : Matrix (Fin 1) (Fin 1) ℝ)) (φ • 1) =

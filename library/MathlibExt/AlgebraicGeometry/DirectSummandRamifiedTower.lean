@@ -62,7 +62,7 @@ public theorem complete_faithfullyFlat (R B : Type*) [CommRing R] [IsLocalRing R
     refine Ideal.map_le_iff_le_comap.mpr fun b hb => ?_
     apply Ideal.mem_comap.mpr
     apply Ideal.mem_comap.mpr
-    rw [e.commutes, Ideal.Quotient.algebraMap_eq]
+    rw [RingHom.coe_coe, e.commutes, Ideal.Quotient.algebraMap_eq]
     exact Ideal.mem_map_of_mem _ hb
   have h : (1 : P) ∈ M.map (algebraMap B P) := (Ideal.eq_top_iff_one _).mp htop
   have h' := Ideal.mem_comap.mp (hle h)

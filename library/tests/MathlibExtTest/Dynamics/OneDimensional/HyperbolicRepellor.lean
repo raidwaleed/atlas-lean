@@ -39,7 +39,7 @@ example : IsHyperbolicRepellor (Set.Ici 0) (fun x => 2 * |x|) 0 := by
   have heq : derivWithin (fun x : ℝ => 2 * |x|) (Set.Ici 0) 0 =
       derivWithin (fun x : ℝ => 2 * x) (Set.Ici 0) 0 :=
     derivWithin_congr (fun x hx => by simp [abs_of_nonneg (Set.mem_Ici.mp hx)]) (by simp)
-  rw [heq, ((hasDerivAt_id 0).const_mul 2).hasDerivWithinAt.derivWithin
+  rw [heq, ((hasDerivAt_id' 0).const_mul 2).hasDerivWithinAt.derivWithin
     (uniqueDiffWithinAt_Ici 0)]
   norm_num
 

@@ -12,6 +12,7 @@ import MathlibExt.Geometry.NagelPoint
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
+import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
 
 set_option autoImplicit false
 

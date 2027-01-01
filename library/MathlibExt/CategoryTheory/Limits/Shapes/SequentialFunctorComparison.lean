@@ -294,7 +294,7 @@ noncomputable def sequentialLimOneComparison
     cokernel.map (F.map (sequentialDifference A)) (sequentialDifference (A ⋙ F))
       (piComparison F (fun n : ℕ => A.obj (op n)))
       (piComparison F (fun n : ℕ => A.obj (op n)))
-      (sequentialDifference_piComparison F A)
+      (sequentialDifference_piComparison F A).symm
 
 /-- The lim-one comparison preserves the actual quotient maps. -/
 @[reassoc (attr := simp)]
@@ -308,7 +308,7 @@ theorem map_sequentialLimOneπ_comp_comparison
       cokernel.map (F.map (sequentialDifference A)) (sequentialDifference (A ⋙ F))
         (piComparison F (fun n : ℕ => A.obj (op n)))
         (piComparison F (fun n : ℕ => A.obj (op n)))
-        (sequentialDifference_piComparison F A)) =
+        (sequentialDifference_piComparison F A).symm) =
       piComparison F (fun n : ℕ => A.obj (op n)) ≫
         cokernel.π (sequentialDifference (A ⋙ F))
   simp only [PreservesCokernel.π_iso_hom_assoc, cokernel.π_desc]
@@ -326,7 +326,7 @@ noncomputable instance sequentialLimOneComparison_isIso
       (cokernel.map (F.map (sequentialDifference A)) (sequentialDifference (A ⋙ F))
         (piComparison F (fun n : ℕ => A.obj (op n)))
         (piComparison F (fun n : ℕ => A.obj (op n)))
-        (sequentialDifference_piComparison F A) :
+        (sequentialDifference_piComparison F A).symm :
           cokernel (F.map (sequentialDifference A)) ⟶
             cokernel (sequentialDifference (A ⋙ F))))
   infer_instance

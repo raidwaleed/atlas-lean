@@ -367,8 +367,10 @@ public theorem mem_closure_gsum [FiniteDimensional ℝ V] {e : V} (he : ‖e‖ 
     filter_upwards [Metric.ball_mem_nhds (0 : V) one_pos] with x hx
     rw [mem_ball_zero_iff] at hx
     exact Real.smoothTransition.one_of_one_le (by nlinarith [norm_nonneg x])
-  have hlim := (SchwartzMap.tendsto_smulLeftCLM_comp_smul hcs' hcc hc1 f).mono_left
-    (nhdsWithin_le_nhds (s := {0}ᶜ))
+  have hlim : Tendsto (fun ε : ℝ ↦ SchwartzMap.smulLeftCLM ℂ (fun x ↦ cut (ε • x)) f)
+      (𝓝[≠] 0) (𝓝 f) :=
+    (SchwartzMap.tendsto_smulLeftCLM_comp_smul f (g := hcc.toSchwartzMap hcs')
+      hc1.eq_of_nhds).mono_left nhdsWithin_le_nhds
   refine isClosed_closure.mem_of_tendsto hlim ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε
   have hcs : HasCompactSupport (fun x ↦ cut (ε • x)) := hcc.comp_smul hε

@@ -163,26 +163,26 @@ private lemma coeff_tensor {n m : ℕ} (p : MvPolynomial (Fin n) ℝ) (q : MvPol
       · rw [Finset.sum_eq_single (split₂ c)]
         · simp [map_split_eq]
         · intro b _ hb
-          simp [map_add_eq_iff, hb]
+          simp [eq_comm (a := c), map_add_eq_iff, hb]
         · intro hb
           exact absurd hqc hb
       · intro a _ ha
         refine Finset.sum_eq_zero fun b _ => ?_
-        simp [map_add_eq_iff, ha]
+        simp [eq_comm (a := c), map_add_eq_iff, ha]
       · intro ha
         exact absurd hpc ha
     · have h0 : q.coeff (split₂ c) = 0 := MvPolynomial.notMem_support_iff.mp hqc
       rw [h0, mul_zero]
       refine Finset.sum_eq_zero fun a _ => Finset.sum_eq_zero fun b hb => ?_
       split_ifs with heq
-      · rcases (map_add_eq_iff a b c).mp heq with ⟨-, rfl⟩
+      · rcases (map_add_eq_iff a b c).mp heq.symm with ⟨-, rfl⟩
         exact absurd hb hqc
       · rfl
   · have h0 : p.coeff (split₁ c) = 0 := MvPolynomial.notMem_support_iff.mp hpc
     rw [h0, zero_mul]
     refine Finset.sum_eq_zero fun a ha => Finset.sum_eq_zero fun b _ => ?_
     split_ifs with heq
-    · rcases (map_add_eq_iff a b c).mp heq with ⟨rfl, -⟩
+    · rcases (map_add_eq_iff a b c).mp heq.symm with ⟨rfl, -⟩
       exact absurd ha hpc
     · rfl
 

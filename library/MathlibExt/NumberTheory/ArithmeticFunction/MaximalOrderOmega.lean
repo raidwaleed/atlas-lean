@@ -12,6 +12,7 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Order.LiminfLimsup
 import Mathlib.NumberTheory.LSeries.WeakPNT
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
 # Maximal order of the number of distinct prime factors

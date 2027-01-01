@@ -56,6 +56,7 @@ import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Baire.CompleteMetrizable
 import Mathlib.Topology.MetricSpace.Closeds
 import Mathlib.Topology.Sets.VietorisTopology
 
@@ -832,7 +833,7 @@ private lemma value_rigid (hf : IsValuation f) (φ : E n ≃ᵃⁱ[ℝ] E n) {s 
   let D : ConvexBody (E n) := ⟨φ '' s, hs.cv.affine_image φ.toAffineEquiv.toAffineMap,
     hs.cp.image φ.continuous, hn.image _⟩
   have hD : (D : Set (E n)) = (· + φ 0) '' (B : Set (E n)) :=
-    (image_congr' (rigid_apply φ)).trans (image_image (· + φ 0) e s).symm
+    (image_congr' rfl (rigid_apply φ)).trans (image_image (· + φ 0) e s).symm
   change value f D = value f A
   rw [value_body, value_body, ← hf.2.2.2 B D _ hD, hf.2.2.1 A B e rfl]
 

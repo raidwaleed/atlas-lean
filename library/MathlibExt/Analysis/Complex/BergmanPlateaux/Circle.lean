@@ -190,7 +190,7 @@ public theorem error_bounds {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball
   have hg : DifferentiableOn ℂ g (ball 0 1) :=
     (p.differentiable.differentiableOn.mul hf).sub_const 1
   have hg' : MemLp g 2 (volume.restrict (ball 0 1)) :=
-    he.trans ENNReal.one_lt_top
+    ((MeasureTheory.memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 (he.trans ENNReal.one_lt_top))
   refine ⟨?_, fun _ hr hr' => area_bound hg hg' hr hr'⟩
   simpa only [circleAverage_zero, g, h₀, mul_one, sub_zero, div_one, error] using
     area_bound hg hg' le_rfl zero_lt_one

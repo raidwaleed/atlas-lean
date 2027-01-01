@@ -78,7 +78,7 @@ theorem comparison_coefficient_square (α : F ⟶ G) :
   · change α.app (cokernel (S.map' 0 1)) ≫ (PreservesCokernel.iso G (S.map' 0 1)).hom =
       (PreservesCokernel.iso F (S.map' 0 1)).hom ≫
         cokernel.map (F.map (S.map' 0 1)) (G.map (S.map' 0 1))
-          (α.app (S.obj' 0)) (α.app (S.obj' 1)) (α.naturality (S.map' 0 1))
+          (α.app (S.obj' 0)) (α.app (S.obj' 1)) (α.naturality (S.map' 0 1)).symm
     exact (PreservesCokernel.iso_naturality (F := F) (G := G)
       (S.map' 0 1) α).symm
   · change α.app (S.obj' 2) ≫ 𝟙 (G.obj (S.obj' 2)) =

@@ -45,9 +45,9 @@ private lemma through {P : Measure Paths} (pre : IsPreBrownianReal coordinate P)
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
   · simpa [stopped, coordinate] using pre.eval_zero_ae_eq_zero
   · intro s t h ht
-    have e : nndist (t : ℝ) (s : ℝ) = t - s := by
+    have e : nnDist (t : ℝ) (s : ℝ) = t - s := by
       apply NNReal.eq
-      rw [coe_nndist, Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr (by exact_mod_cast h)),
+      rw [coe_nnDist, Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr (by exact_mod_cast h)),
         NNReal.coe_sub h]
     rw [eq t ht, eq s (h.trans ht), ← e]
     exact pre.hasLaw_sub t s

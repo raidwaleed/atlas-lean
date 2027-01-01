@@ -38,12 +38,12 @@ namespace MathlibExt.Analysis.Fourier
 /-- **Dirichlet polynomial on the unit circle.** For `N : ℕ`, `D_N : C(UnitAddCircle, ℂ)`
 is the sum of Fourier characters with frequencies `0,…,N`. -/
 def circleDirichletPolynomial (N : ℕ) : C(UnitAddCircle, ℂ) :=
-  ∑ n ∈ Finset.range (N + 1), fourier (n : ℤ)
+  ∑ n ∈ Finset.range (N + 1), AddCircle.fourier (n : ℤ)
 
 /-- **Evaluation of the Dirichlet polynomial.** For `N : ℕ` and `x : UnitAddCircle`,
 `circleDirichletPolynomial N x = ∑ n ∈ range (N + 1), fourier (n : ℤ) x`. -/
 theorem circleDirichletPolynomial_apply (N : ℕ) (x : UnitAddCircle) :
-    circleDirichletPolynomial N x = ∑ n ∈ Finset.range (N + 1), fourier (n : ℤ) x := by
+    circleDirichletPolynomial N x = ∑ n ∈ Finset.range (N + 1), AddCircle.fourier (n : ℤ) x := by
   simp only [circleDirichletPolynomial, ContinuousMap.sum_apply]
 
 /-- **Continuous Fejér kernel on the unit circle.** For `N : ℕ`, this is the continuous
@@ -71,15 +71,16 @@ theorem circleDirichletPolynomial_inner (N : ℕ) :
       (circleDirichletPolynomial N).toLp 2 AddCircle.haarAddCircle ℂ⟫_ℂ = (N + 1 : ℂ) := by
   have hOrthonormal :
       Orthonormal ℂ (fun n : ℕ =>
-        (fourierLp (T := (1 : ℝ)) 2 (n : ℤ) :
+        (AddCircle.fourierLp (T := (1 : ℝ)) 2 (n : ℤ) :
           Lp ℂ 2 (AddCircle.haarAddCircle : Measure UnitAddCircle))) := by
     rw [orthonormal_iff_ite]
     intro i j
-    have h := (orthonormal_iff_ite.mp (orthonormal_fourier (T := (1 : ℝ)))) (i : ℤ) (j : ℤ)
+    have h := (orthonormal_iff_ite.mp (AddCircle.orthonormal_fourier (T := (1 : ℝ))))
+      (i : ℤ) (j : ℤ)
     simpa only [Int.ofNat_inj] using h
   have h := hOrthonormal.inner_sum
     (fun _ : ℕ => (1 : ℂ)) (fun _ : ℕ => (1 : ℂ)) (Finset.range (N + 1))
-  simpa only [circleDirichletPolynomial, map_sum, fourierLp, one_smul, map_one, one_mul,
+  simpa only [circleDirichletPolynomial, map_sum, AddCircle.fourierLp, one_smul, map_one, one_mul,
     Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_one, mul_one] using h
 
 

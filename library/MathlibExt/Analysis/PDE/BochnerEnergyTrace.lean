@@ -777,7 +777,7 @@ private theorem cylinderRep {w : ℝ → H U} {f : ℝ → E n → ℝ}
     obtain ⟨hlp, hd⟩ := htf.1
     rw [ht]
     exact ⟨hlp, hd⟩
-  · refine ⟨fun t _ => ⟨hLp t, (orderZero (U := U) (hLp t)).trans_lt (hLp t)⟩, ?_⟩
+  · refine ⟨fun t _ => ⟨hLp t, (orderZero (U := U) (hLp t)).trans_lt (hLp t).eLpNorm_lt_top⟩, ?_⟩
     intro t ht
     have hlim : Tendsto (fun s => ENNReal.ofReal ‖w s - w t‖) (𝓝[Icc 0 T] t) (𝓝 0) := by
       have hc : ContinuousWithinAt (fun s => w s - w t) (Icc 0 T) t :=

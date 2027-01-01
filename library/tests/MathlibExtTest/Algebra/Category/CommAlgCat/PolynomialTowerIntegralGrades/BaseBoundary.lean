@@ -40,6 +40,7 @@ def baseBoundaryDetector :
 theorem baseBoundary_detection : baseBoundaryDetector baseBoundaryTensor = 1 := by
   simp [baseBoundaryDetector, baseBoundaryTensor, relativeZeroUnit,
     baseOneCoordinate, baseCoordinate, baseOne]
+  simp [Finsupp.lapply, Finsupp.applyAddHom, Finsupp.single_apply]
 
 theorem baseBoundary_ne_zero : baseBoundaryTensor ≠ 0 := by
   intro h

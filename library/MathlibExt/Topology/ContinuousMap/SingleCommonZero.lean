@@ -35,7 +35,8 @@ Exercise 11.7.10, p. 190, poses a uniform approximation problem on a compact met
 The intersection identity is proved here without assuming compactness or separation of points. -/
 theorem adjoin_inter_ker_eval_of_common_zero (A : NonUnitalSubalgebra ℝ C(X, ℝ)) (p : X)
     (h₀ : ∀ f ∈ A, f p = 0) :
-    (Algebra.adjoin ℝ (A : Set C(X, ℝ)) : Set C(X, ℝ)) ∩ RingHom.ker (evalAlgHom ℝ ℝ p) = A := by
+    (Algebra.adjoin ℝ (A : Set C(X, ℝ)) : Set C(X, ℝ)) ∩
+      RingHom.ker (RingHomClass.toRingHom (evalAlgHom ℝ ℝ p)) = A := by
   ext f
   constructor
   · rintro ⟨hf, hfp⟩
@@ -73,10 +74,10 @@ theorem closure_eq_ker_eval_of_separates_of_common_zero [CompactSpace X]
     change (B.topologicalClosure : Set C(X, ℝ)) = univ
     rw [subalgebra_topologicalClosure_eq_top_of_separatesPoints B hsep]
     rfl
-  have hA : (B : Set C(X, ℝ)) ∩ RingHom.ker (evalAlgHom ℝ ℝ p) = A :=
+  have hA : (B : Set C(X, ℝ)) ∩ RingHom.ker (RingHomClass.toRingHom (evalAlgHom ℝ ℝ p)) = A :=
     adjoin_inter_ker_eval_of_common_zero A p h₀
-  rw [← hA, AlgHom.closure_ker_inter (evalAlgHom ℝ ℝ p) (continuous_eval_const p) B,
-    hd, univ_inter]
+  rw [← hA, ← AlgHom.toRingHom_eq_coe,
+    AlgHom.closure_ker_inter (evalAlgHom ℝ ℝ p) (continuous_eval_const p) B, hd, univ_inter]
   rfl
 
 end ContinuousMap

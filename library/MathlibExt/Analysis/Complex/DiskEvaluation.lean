@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import MathlibExt.Analysis.Complex.DiskMoments
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Logarithmic evaluation by area integration

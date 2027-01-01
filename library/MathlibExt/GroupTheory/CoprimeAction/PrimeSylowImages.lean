@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GroupTheory.CoprimeAction.SignedFixedCosets
+import Mathlib.GroupTheory.IndexNormal
 
 /-!
 # Operators inducing groups of prime order on stable Sylow subgroups

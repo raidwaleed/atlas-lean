@@ -48,7 +48,7 @@ private lemma finite_grid_moment [IsProbabilityMeasure μ] {ℱ : Filtration ℝ
   let Fs : Filtration ℕ m :=
     ⟨fun k ↦ ℱ (τ k), fun _ _ h ↦ ℱ.mono (hτ h), fun k ↦ ℱ.le (τ k)⟩
   have hdisc : Submartingale (fun k ↦ X (τ k)) Fs μ :=
-    ⟨fun k ↦ hX.stronglyMeasurable _, fun _ _ hij ↦ hX.ae_le_condExp (hτ hij),
+    ⟨fun k ↦ hX.stronglyMeasurable _, fun {_ _} hij ↦ hX.ae_le_condExp (hτ hij),
       fun k ↦ hX.integrable _⟩
   have hmax (ω : Ω) : (Finset.range (s.card + 1)).sup' Finset.nonempty_range_add_one
       (fun k ↦ X (τ k) ω) = s.sup' ⟨t, ht⟩ X ω := by
@@ -113,7 +113,7 @@ public theorem Submartingale.lintegral_iSup_rpow_le {Ω : Type*} [MeasurableSpac
   have hsup (ω : Ω) : (⨆ s : I, ENNReal.ofReal (X s ω)) ≤
       ⨆ n, ENNReal.ofReal (M n ω) := by
     refine iSup_le fun s ↦ hd.induction_on s
-      (isClosed_le (ENNReal.continuous_ofReal.comp ((hcont ω).comp continuous_subtype_val))
+      (isClosed_le (ENNReal.continuous_ofReal.comp ((hcont ω).comp continuous_subtypeVal))
         continuous_const) ?_
     intro k
     have hk : (d k : ℝ≥0) ∈ grid (k + 1) := Finset.mem_insert_of_mem

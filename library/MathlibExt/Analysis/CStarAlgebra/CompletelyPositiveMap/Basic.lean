@@ -41,6 +41,7 @@ def id (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A
     have h_eq : M.map (LinearMap.id : A →ₗ[ℂ] A) = M := by
       ext i j
       simp [map_apply]
+    change 0 ≤ M.map (LinearMap.id : A →ₗ[ℂ] A)
     rw [h_eq]
     exact hM
 
@@ -67,6 +68,7 @@ def comp (ψ : A₂ →CP A₃) (φ : A₁ →CP A₂) : A₁ →CP A₃ where
         (M.map φ.toLinearMap).map ψ.toLinearMap := by
       ext i j
       simp [map_apply]
+    change 0 ≤ M.map (ψ.toLinearMap.comp φ.toLinearMap)
     rw [h_eq]
     exact h₂
 
@@ -136,6 +138,7 @@ noncomputable def sum (φ : ι → A₁ →CP A₂) : A₁ →CP A₂ where
         _ = ∑ i, M.map (φ i) := h_map_finset_sum Finset.univ _
     have h_goal_eq : M.map (∑ i, (φ i).toLinearMap : A₁ →ₗ[ℂ] A₂) =
         M.map (⇑(∑ i, (φ i).toLinearMap) : A₁ → A₂) := rfl
+    change 0 ≤ M.map (∑ i, (φ i).toLinearMap : A₁ →ₗ[ℂ] A₂)
     rw [h_goal_eq, h_eq]
     exact Finset.sum_nonneg fun i _ => h_each i
 

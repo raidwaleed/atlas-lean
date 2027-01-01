@@ -68,7 +68,8 @@ private theorem hasDerivAt_exp_mulVec (A : Matrix (Fin n) (Fin n) ℝ) (v : Fin 
       (A *ᵥ (NormedSpace.exp (t • A) *ᵥ v)) t := by
   let L := LinearMap.toContinuousLinearMap A.toLin'
   have h := (hasDerivAt_exp_smul_const' L t).clm_apply (hasDerivAt_const t v)
-  simpa [L, Matrix.exp_to_clm, mul_apply_eq_comp, Function.comp_apply] using h
+  simp only [L, mul_apply_eq_comp, map_zero, add_zero, Matrix.exp_to_clm] at h
+  exact h
 
 private theorem isHurwitz_of_orbit_decay (A : Matrix (Fin n) (Fin n) ℝ)
     (h : ∀ v : Fin n → ℝ, Tendsto (fun t : ℝ => NormedSpace.exp (t • A) *ᵥ v) atTop (𝓝 0)) :

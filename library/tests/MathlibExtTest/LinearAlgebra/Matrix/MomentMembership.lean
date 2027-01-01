@@ -69,7 +69,6 @@ example (σ : Type*) : nonnegCoeffs σ ℤ = coeffsIn σ (AddSubmonoid.nonneg �
 example : ((X 0 - 1) ^ 2 : MvPolynomial (Fin 1) ℤ) ∉ nonnegCoeffs (Fin 1) ℤ := fun h ↦ by
   have := h (.single 0 1)
   simp [sub_sq, two_mul, coeff_X_pow, coeff_one] at this
-  split_ifs at this <;> omega
 
 -- The condition is on the moments, not on the entries: the `n`-th moment of the diagonal matrix
 -- with entries `x` and `-x` is `2 * x ^ n` for even `n` and 0 for odd `n`.

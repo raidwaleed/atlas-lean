@@ -63,7 +63,8 @@ private theorem weight_sum_one (s : Finset (ZMod p)[X])
   intro x _
   rw [weight, nextCoeff_X_sub_C]
   simp only [coeff_sub, coeff_X, coeff_C, one_ne_zero, ite_false, ite_true, sub_zero,
-    zero_sub, neg_eq_zero, x.ne_zero, one_div, inv_neg, mul_neg, neg_mul, neg_neg, sub_neg_eq_add]
+    zero_sub, neg_eq_zero, x.ne_zero, one_div, inv_neg, mul_neg, neg_mul, neg_neg, sub_neg_eq_add,
+        one_ne_zero.symm]
 
 private theorem weight_sum_two (hψ : Function.Injective ψ) (ha : a ≠ 0) (hb : b ≠ 0) :
     ∑ v : Fin 2 → ZMod p,

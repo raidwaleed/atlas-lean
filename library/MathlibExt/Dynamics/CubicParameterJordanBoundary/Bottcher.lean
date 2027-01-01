@@ -21,6 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic
 import MathlibExt.Analysis.Complex.InjectiveHolomorphic
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Local coordinates near zero

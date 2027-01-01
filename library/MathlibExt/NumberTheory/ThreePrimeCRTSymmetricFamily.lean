@@ -211,9 +211,9 @@ private lemma at_five {F : ℤ[X]} [DecidableEq (Rts F)] (hm : F.Monic) (sep : (
       have hf := hl h hmemb
       apply (root_period h hf.1 hf.2.1 hr k).mpr
       exact List.dvd_prod (List.mem_map.mpr ⟨h, hmemb, rfl⟩)
-  refine ⟨σ ^ k, Equiv.Perm.card_support_eq_two.mp ?_⟩
-  have eq : ((act F (σ ^ k)).support : Set (Rts F)) = r ⁻¹' S := by
-    ext x; exact (Equiv.Perm.mem_support).trans (moved x)
+  refine ⟨σ ^ k, Equiv.Perm.card_supportFinset_eq_two.mp ?_⟩
+  have eq : ((act F (σ ^ k)).supportFinset : Set (Rts F)) = r ⁻¹' S := by
+    ext x; exact (Equiv.Perm.mem_supportFinset_iff).trans (moved x)
   rw [← Set.ncard_coe_finset, eq, Set.ncard_preimage_of_injective_subset_range inj sub, cardS]
 
 open scoped Classical in

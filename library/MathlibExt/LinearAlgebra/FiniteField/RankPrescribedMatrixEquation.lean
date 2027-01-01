@@ -162,7 +162,7 @@ private def matrixSolEquiv {m n l : ℕ} (X : Matrix (Fin n) (Fin l) K)
   have eqn : G * X = Y ↔ G.mulVecLin.comp X.mulVecLin = Y.mulVecLin := by
     rw [← Matrix.mulVecLin_mul]
     exact (Matrix.toLin'.injective.eq_iff (a := G * X) (b := Y)).symm
-  exact eqn.and Iff.rfl
+  exact eqn.and (Eq.congr_left G.finrank_range_mulVecLin.symm)
 
 end Matrix.RankEquation
 
@@ -201,7 +201,8 @@ public theorem natCard_mul_eq_rank {K : Type*} [Field K] {m n l : ℕ}
       else 0 := by
   classical
   dsimp only
-  rw [Nat.card_congr (matrixSolEquiv X Y r)]
+  rw [Nat.card_congr (matrixSolEquiv X Y r), ← X.finrank_range_mulVecLin,
+    ← Y.finrank_range_mulVecLin]
   split_ifs with h
   · exact count_sol X.mulVecLin Y.mulVecLin h.1 m n r (finrank_fin_fun K) (finrank_fin_fun K) h.2
   · have : IsEmpty (Sol X.mulVecLin Y.mulVecLin r) :=

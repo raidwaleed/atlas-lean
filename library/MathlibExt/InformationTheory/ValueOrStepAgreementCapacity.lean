@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Algebra.Polynomial.Taylor
 public import Mathlib.Analysis.Polynomial.Basic
 import Mathlib.Tactic
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # Alternative value and forward-increment comparisons

@@ -53,6 +53,7 @@ example : IsUnimodal (1 + 2 * X + X ^ 2 : Polynomial ℤ) := by
     have h2 : n ≠ 2 := by omega
     simp only [p, coeff_add, coeff_one, coeff_X_pow, coeff_X, coeff_ofNat_mul,
       ite_eq_right h0, ite_eq_right h1, ite_eq_right h2, mul_zero, add_zero]
+    omega
   refine ⟨1, (by decide : 1 ≤ 2).trans (le_natDegree_of_ne_zero h₂), ?_, ?_⟩
   · intro i j hij hj
     interval_cases j <;> interval_cases i <;>

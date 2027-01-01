@@ -14,6 +14,7 @@ public import MathlibExt.Analysis.Complex.Wiman
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.RemovableSingularity
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 /-!
 # Research Problems in Function Theory — Problem 6.46

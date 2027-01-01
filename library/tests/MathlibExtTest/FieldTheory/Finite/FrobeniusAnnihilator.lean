@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.Ring.GeomSum
 import MathlibExt.FieldTheory.Finite.FrobeniusAnnihilator
 import Mathlib.Algebra.CharP.Two
 import Mathlib.Algebra.Field.ZMod

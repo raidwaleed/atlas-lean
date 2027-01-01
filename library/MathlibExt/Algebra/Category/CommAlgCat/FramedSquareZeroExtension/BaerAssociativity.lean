@@ -664,7 +664,8 @@ theorem FramedSquareZeroExtension.baerTripleRightMap_frame
 theorem FramedSquareZeroExtension.baerTripleLeftMap_ker
     {S : CommAlgCat.{u} k} {M : ModuleCat.{u} ↥S}
     (e₁ e₂ e₃ : FramedSquareZeroExtension S M) :
-    RingHom.ker (FramedSquareZeroExtension.baerTripleLeftMap e₁ e₂ e₃) =
+    RingHom.ker (RingHomClass.toRingHom
+        (FramedSquareZeroExtension.baerTripleLeftMap e₁ e₂ e₃)) =
       e₁.baerTripleIdeal e₂ e₃ := by
   ext t
   rw [RingHom.mem_ker]
@@ -696,7 +697,8 @@ theorem FramedSquareZeroExtension.baerTripleLeftMap_ker
 theorem FramedSquareZeroExtension.baerTripleRightMap_ker
     {S : CommAlgCat.{u} k} {M : ModuleCat.{u} ↥S}
     (e₁ e₂ e₃ : FramedSquareZeroExtension S M) :
-    RingHom.ker (FramedSquareZeroExtension.baerTripleRightMap e₁ e₂ e₃) =
+    RingHom.ker (RingHomClass.toRingHom
+        (FramedSquareZeroExtension.baerTripleRightMap e₁ e₂ e₃)) =
       e₁.baerTripleIdeal e₂ e₃ := by
   ext t
   rw [RingHom.mem_ker]
@@ -736,13 +738,15 @@ theorem FramedSquareZeroExtension.Equiv.baerSumRep_assoc
       (e₁.baerSumRep (e₂.baerSumRep e₃)) := by
   let leftFirst :
       (↥(e₁.baerTripleFiber e₂ e₃) ⧸
-          RingHom.ker (FramedSquareZeroExtension.baerTripleLeftMap e₁ e₂ e₃)) ≃ₐ[k]
+          RingHom.ker (RingHomClass.toRingHom
+            (FramedSquareZeroExtension.baerTripleLeftMap e₁ e₂ e₃))) ≃ₐ[k]
         ↥((e₁.baerSumRep e₂).baerSumRep e₃).E :=
     Ideal.quotientKerAlgEquivOfSurjective
       (FramedSquareZeroExtension.baerTripleLeftMap_surjective e₁ e₂ e₃)
   let rightFirst :
       (↥(e₁.baerTripleFiber e₂ e₃) ⧸
-          RingHom.ker (FramedSquareZeroExtension.baerTripleRightMap e₁ e₂ e₃)) ≃ₐ[k]
+          RingHom.ker (RingHomClass.toRingHom
+            (FramedSquareZeroExtension.baerTripleRightMap e₁ e₂ e₃))) ≃ₐ[k]
         ↥(e₁.baerSumRep (e₂.baerSumRep e₃)).E :=
     Ideal.quotientKerAlgEquivOfSurjective
       (FramedSquareZeroExtension.baerTripleRightMap_surjective e₁ e₂ e₃)

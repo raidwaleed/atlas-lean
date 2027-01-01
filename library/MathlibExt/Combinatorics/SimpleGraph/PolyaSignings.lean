@@ -130,12 +130,12 @@ and the new pairs $(m(c(j)),j)$, for moved columns only. Fixed columns contribut
 
 Source: Vazirani and Yannakakis, [§2, Lemmas 2.2–2.3, pp. 182–183](https://ics.uci.edu/~vazirani/VY-Pfaff.pdf#page=4), for cycle contributions to the signed expansion. -/
 @[expose] public def cycleProduct (m c : Perm I) : ℤˣ :=
-  ∏ j ∈ c.support, s (m j) j * s (m (c j)) j
+  ∏ j ∈ c.supportFinset, s (m j) j * s (m (c j)) j
 
 private lemma product_all (m c : Perm I) : cycleProduct s m c =
     ∏ j, s (m j) j * s (m (c j)) j := by
   apply prod_subset (subset_univ _); intro j _ hj
-  rw [notMem_support.mp hj, Int.units_mul_self]
+  rw [notMem_supportFinset_iff.mp hj, Int.units_mul_self]
 private lemma unit_pair (a b : ℤˣ) : a * b = 1 ↔ a = b := by
   rcases Int.units_eq_one_or a with rfl | rfl <;>
     rcases Int.units_eq_one_or b with rfl | rfl <;> decide
@@ -148,9 +148,9 @@ private lemma exchange (m c : Perm I) :
     term s (m * c) = term s m ↔ cycleProduct s m c = sign c := by
   rw [← unit_pair, term_pair, unit_pair, eq_comm]
 private lemma fact_sign {c : Perm I} (cyc : c.IsCycle) :
-    sign c = (-1 : ℤˣ) ^ (c.support.card - 1) := by
-  have n := cyc.two_le_card_support
-  rw [cyc.sign, show c.support.card = (c.support.card - 1) + 1 by omega]; simp [pow_succ]
+    sign c = (-1 : ℤˣ) ^ (c.supportFinset.card - 1) := by
+  have n := cyc.two_le_card_supportFinset
+  rw [cyc.sign, show c.supportFinset.card = (c.supportFinset.card - 1) + 1 by omega]; simp [pow_succ]
 
 omit [DecidableEq I] [Fintype I] in
 private lemma pieces {c d : Perm I} (dis : c.Disjoint d) (j : I) :
@@ -173,7 +173,7 @@ public theorem fixed_matching (m : Perm I) (hm : m ∈ matchings B) :
     (table B (fun i j => (s i j : ℤ))).det =
       (term s m : ℤ) * (table B (fun _ _ => (1 : ℤ))).permanent ↔
       ∀ c : Perm I, c.IsCycle → m * c ∈ matchings B →
-        cycleProduct s m c = (-1 : ℤˣ) ^ (c.support.card - 1) := by
+        cycleProduct s m c = (-1 : ℤˣ) ^ (c.supportFinset.card - 1) := by
   rw [det_iff]; constructor
   · intro h c cyc hc; rw [← fact_sign cyc, ← exchange]; exact h _ hc
   · intro localTest n hn
@@ -205,24 +205,24 @@ with row labels identified by $m$. No requirement is made on the entries $m(j),j
 
 Source: Vazirani and Yannakakis, [§3, pp. 183–184](https://ics.uci.edu/~vazirani/VY-Pfaff.pdf#page=5), for good cycles; Robertson, Seymour and Thomas, [§1, p. 930](https://arxiv.org/pdf/math/9911268v1#page=2), for central circuits of the bipartite support. -/
 @[expose] public def Central (m c : Perm I) : Prop := c.IsCycle ∧
-  (∀ j ∈ c.support, B (m j) j ∧ B (m (c j)) j) ∧
-  ∃ q : Perm {j // j ∉ c.support}, ∀ j, B (m (q j).val) j.val
+  (∀ j ∈ c.supportFinset, B (m j) j ∧ B (m (c j)) j) ∧
+  ∃ q : Perm {j // j ∉ c.supportFinset}, ∀ j, B (m (q j).val) j.val
 
 private lemma complete_cycle {m c : Perm I} (h : Central B m c) :
-    ∃ n ∈ matchings B, n * c ∈ matchings B ∧ ∀ j ∈ c.support, n j = m j := by
+    ∃ n ∈ matchings B, n * c ∈ matchings B ∧ ∀ j ∈ c.supportFinset, n j = m j := by
   classical
   obtain ⟨_, edge, q, hq⟩ := h
   let n := m * q.ofSubtype
-  have agree (j) (hj : j ∈ c.support) : n j = m j := by
+  have agree (j) (hj : j ∈ c.supportFinset) : n j = m j := by
     simp [n, Perm.ofSubtype_apply_of_not_mem, hj]
   have ok : n ∈ matchings B := by
-    apply (mem_match B _).mpr; intro j; by_cases hj : j ∈ c.support
+    apply (mem_match B _).mpr; intro j; by_cases hj : j ∈ c.supportFinset
     · rw [agree j hj]; exact (edge j hj).1
     · change B (m (q.ofSubtype j)) j; rw [Perm.ofSubtype_apply_of_mem]; exact hq ⟨j, hj⟩
   refine ⟨n, ok, (mem_match B _).mpr ?_, agree⟩; intro j; rw [Perm.mul_apply]
-  by_cases hj : j ∈ c.support
-  · rw [agree _ (apply_mem_support.mpr hj)]; exact (edge j hj).2
-  · rw [notMem_support.mp hj]; exact (mem_match B _).mp ok j
+  by_cases hj : j ∈ c.supportFinset
+  · rw [agree _ (apply_mem_supportFinset.mpr hj)]; exact (edge j hj).2
+  · rw [notMem_supportFinset_iff.mp hj]; exact (mem_match B _).mp ok j
 private lemma central_of_exchange {m c : Perm I} (hm : m ∈ matchings B) (cyc : c.IsCycle)
     (h : m * c ∈ matchings B) : Central B m c :=
   ⟨cyc, fun j _ => ⟨(mem_match B _).mp hm j, (mem_match B _).mp h j⟩,
@@ -237,7 +237,7 @@ Source: Vazirani and Yannakakis, [§2, Lemmas 2.2–2.3, pp. 182–183 and §3, 
 arguments. -/
 public theorem polya :
     |(table B (fun i j => (s i j : ℤ))).det| = (table B (fun _ _ => (1 : ℤ))).permanent ↔
-    ∀ m c, Central B m c → cycleProduct s m c = (-1 : ℤˣ) ^ (c.support.card - 1) := by
+    ∀ m c, Central B m c → cycleProduct s m c = (-1 : ℤˣ) ^ (c.supportFinset.card - 1) := by
   classical
   let D := (table B (fun i j => (s i j : ℤ))).det
   let P := (table B (fun _ _ => (1 : ℤ))).permanent
@@ -255,7 +255,7 @@ public theorem polya :
     have common := (det_iff B s d).mp hd
     have ex := (exchange s n c).mp ((common _ hnc).trans (common _ hn).symm)
     rw [← fact_sign hc.1, ← ex]; apply prod_congr rfl; intro j hj
-    rw [agree j hj, agree (c j) (apply_mem_support.mpr hj)]
+    rw [agree j hj, agree (c j) (apply_mem_supportFinset.mpr hj)]
   · intro all; by_cases h : (matchings B).Nonempty
     · obtain ⟨m, hm⟩ := h
       have eq := (fixed_matching B s m hm).mpr
@@ -278,14 +278,14 @@ have coefficient zero in every row when $m$ is a perfect matching.
 
 Source: Vazirani and Yannakakis, [§3, proof of Theorem 3.1, p. 184](https://ics.uci.edu/~vazirani/VY-Pfaff.pdf#page=6). -/
 @[expose] public def equations (m : Perm I) : Matrix (Exchanges B m) (I × I) (ZMod 2) :=
-  of fun c => ∑ j ∈ c.val.support, (Pi.single (m j, j) 1 + Pi.single (m (c.val j), j) 1)
+  of fun c => ∑ j ∈ c.val.supportFinset, (Pi.single (m j, j) 1 + Pi.single (m (c.val j), j) 1)
 
 /-- **Required cycle parities.** A row whose exchange moves $k$ columns requires the sum of
 its negative-edge bits to equal $k-1$ modulo two. This includes both lengths modulo four.
 
 Source: Vazirani and Yannakakis, [§2, proof of Lemma 2.3, p. 183; §3, p. 184](https://ics.uci.edu/~vazirani/VY-Pfaff.pdf#page=5). -/
 @[expose] public def parity (m : Perm I) (c : Exchanges B m) : ZMod 2 :=
-  ((c.val.support.card - 1 : ℕ) : ZMod 2)
+  ((c.val.supportFinset.card - 1 : ℕ) : ZMod 2)
 
 private def bitSign (x : ZMod 2) : ℤˣ := if x = 0 then 1 else -1
 private lemma bit_add (x y : ZMod 2) : bitSign (x + y) = bitSign x * bitSign y := by
@@ -319,7 +319,7 @@ public theorem binary_test (m : Perm I) (hm : m ∈ matchings B) (x : I × I →
   rw [fixed_matching B (signing x) m hm]
   have row (c : Exchanges B m) :
       bitSign ((equations B m *ᵥ x) c) = cycleProduct (signing x) m c.val := by
-    change bitSign ((∑ j ∈ c.val.support, (Pi.single (m j, j) 1 +
+    change bitSign ((∑ j ∈ c.val.supportFinset, (Pi.single (m j, j) 1 +
       Pi.single (m (c.val j), j) 1)) ⬝ᵥ x) = _
     simp only [sum_dotProduct, add_dotProduct, single_one_dotProduct, bit_sum, bit_add]; rfl
   constructor
@@ -373,7 +373,7 @@ public theorem obstruction (m : Perm I) (hm : m ∈ matchings B) :
     obtain ⟨p, hp, hpc, agree⟩ := complete_cycle B hc
     have val := (exchange (signing x) p c).mp ((common _ hpc).trans (common _ hp).symm)
     rw [← fact_sign hc.1, ← val]; apply prod_congr rfl; intro j hj
-    rw [agree j hj, agree (c j) (apply_mem_support.mpr hj)]
+    rw [agree j hj, agree (c j) (apply_mem_supportFinset.mpr hj)]
 
 /-- **Gauge change at row and column vertices.** Multiplying all edge signs incident to any
 row or column by its vertex sign multiplies *every* perfect-matching term by the same unit.
@@ -455,18 +455,18 @@ and the new edges row-to-column. At each moved column count a positive old edge 
 new edge. This counts forward edges without choosing a starting vertex.
 
 Source: Vazirani and Yannakakis, [§3, pp. 183–184](https://ics.uci.edu/~vazirani/VY-Pfaff.pdf#page=5), for odd orientation on good cycles. -/
-@[expose] public def forwardCount (m c : Perm I) : ℕ := ∑ j ∈ c.support,
+@[expose] public def forwardCount (m c : Perm I) : ℕ := ∑ j ∈ c.supportFinset,
   ((if s (m j) j = 1 then 1 else 0) + (if s (m (c j)) j = -1 then 1 else 0))
 
 private lemma forward_odd (m c : Perm I) (hc : c.IsCycle) : Odd (forwardCount s m c) ↔
-    cycleProduct s m c = (-1 : ℤˣ) ^ (c.support.card - 1) := by
+    cycleProduct s m c = (-1 : ℤˣ) ^ (c.supportFinset.card - 1) := by
   have each (a b : ℤˣ) :
       (-1 : ℤˣ) ^ ((if a = 1 then 1 else 0) + (if b = -1 then 1 else 0) : ℕ) = (-1) * (a * b) := by
     rcases Int.units_eq_one_or a with rfl | rfl <;>
       rcases Int.units_eq_one_or b with rfl | rfl <;> decide
-  have val : (-1 : ℤˣ) ^ (forwardCount s m c) = (-1) ^ c.support.card * cycleProduct s m c := by
+  have val : (-1 : ℤˣ) ^ (forwardCount s m c) = (-1) ^ c.supportFinset.card * cycleProduct s m c := by
     unfold forwardCount cycleProduct
-    rw [← prod_pow_eq_pow_sum c.support _ (-1 : ℤˣ)]
+    rw [← prod_pow_eq_pow_sum c.supportFinset _ (-1 : ℤˣ)]
     simp_rw [each]; rw [prod_mul_distrib, prod_const]
   have conv : Odd (forwardCount s m c) ↔ (-1 : ℤˣ) ^ (forwardCount s m c) = -1 := by
     rw [← neg_one_pow_eq_neg_one_iff_odd (R := ℤ) (by decide)]
@@ -475,7 +475,7 @@ private lemma forward_odd (m c : Perm I) (hc : c.IsCycle) : Odd (forwardCount s 
         simpa only [Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one] using
           (congrArg (fun u : ℤˣ => (u : ℤ)) h)⟩
   rw [conv, val, ← fact_sign hc, hc.sign]
-  let t := (-1 : ℤˣ) ^ c.support.card; let z := cycleProduct s m c
+  let t := (-1 : ℤˣ) ^ c.supportFinset.card; let z := cycleProduct s m c
   change t * z = -1 ↔ z = -t
   rcases Int.units_eq_one_or t with h | h <;> rw [h] <;> simp [eq_comm]
 
@@ -500,12 +500,12 @@ complement contributes one.
 Source: Robertson, Seymour and Thomas, [§1, p. 930](https://arxiv.org/pdf/math/9911268v1#page=2), for centrality by deletion. The test by the 0–1 permanent of the residual board is
 proved here. -/
 public theorem central_iff_residual (m c : Perm I) : Central B m c ↔ c.IsCycle ∧
-    (∀ j ∈ c.support, B (m j) j ∧ B (m (c j)) j) ∧
-    0 < (Matrix.of fun (i j : {x // x ∉ c.support}) =>
+    (∀ j ∈ c.supportFinset, B (m j) j ∧ B (m (c j)) j) ∧
+    0 < (Matrix.of fun (i j : {x // x ∉ c.supportFinset}) =>
       if B (m i.val) j.val then (1 : ℕ) else 0).permanent := by
   unfold Central
   rw [MathlibExt.LinearAlgebra.Matrix.PermanentCounting.permanent_boole_eq_card
-    (fun (i j : {x // x ∉ c.support}) => B (m i.val) j.val)]
+    (fun (i j : {x // x ∉ c.supportFinset}) => B (m i.val) j.val)]
   simp [Finset.card_pos, Finset.Nonempty]
 
 /-- **Existence with the positive determinant convention.** Some signing produces the

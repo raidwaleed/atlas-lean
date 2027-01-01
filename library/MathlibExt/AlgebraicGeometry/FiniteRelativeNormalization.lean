@@ -254,7 +254,7 @@ variable (A B : Type u) [CommRing A] [CommRing B] [Algebra A B] [Algebra.FiniteT
 has the same contraction to `A` as the zero ideal. -/
 private theorem exists_quasiFinite_field [IsDomain B] :
     ∃ (L : Type u) (_ : Field L) (_ : Algebra A L) (_ : Algebra.QuasiFinite A L) (f : B →ₐ[A] L),
-      (RingHom.ker f).under A = (⊥ : Ideal B).under A := by
+      (RingHom.ker (RingHomClass.toRingHom f)).under A = (⊥ : Ideal B).under A := by
   let p := (⊥ : Ideal B).under A
   have : p.IsPrime := Ideal.comap_isPrime _ _
   let K := p.ResidueField
@@ -293,10 +293,10 @@ private theorem finite_integralClosure_of_isDomain [IsDomain B] :
   have hz : f x.val = f y.val := congrArg (fun z : integralClosure A L => z.val) he
   apply Subtype.ext
   by_contra hn
-  have hd : x.val - y.val ∈ RingHom.ker f := RingHom.mem_ker.mpr (by rwa [map_sub, sub_eq_zero])
+  have hd : x.val - y.val ∈ RingHom.ker (RingHomClass.toRingHom f) := RingHom.mem_ker.mpr (by rwa [map_sub, sub_eq_zero])
   have hi : IsIntegral A (x.val - y.val) := (x - y).property
   exact (Ideal.under_lt_under_of_integral_mem_sdiff (I := (⊥ : Ideal B)) (J := RingHom.ker f)
-    bot_le ⟨hd, sub_ne_zero.mpr hn⟩ hi).ne h.symm
+    bot_le ⟨hd, sub_ne_zero.mpr hn⟩ hi).ne (by simpa using h.symm)
 
 include k in
 /-- A finitely generated algebra `A` over a perfect field has finite integral closure in every

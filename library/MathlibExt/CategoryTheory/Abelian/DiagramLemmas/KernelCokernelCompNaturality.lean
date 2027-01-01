@@ -59,7 +59,7 @@ def kernelCokernelCompSequenceMap (a : X ⟶ X') (b : Y ⟶ Y') (c : Z ⟶ Z')
         (kernelCompShortComplexMap a b c hf hg).τ₂ ≫ (kernelCompShortComplex f' g').g
       exact (kernelCompShortComplexMap a b c hf hg).comm₂₃.symm)
     (by
-      change kernelCokernelCompSequence.δ f g ≫ cokernel.map f f' a b hf =
+      change kernelCokernelCompSequence.δ f g ≫ cokernel.map f f' a b hf.symm =
         kernel.map g g' b c hg ≫ kernelCokernelCompSequence.δ f' g'
       exact (kernelCokernelCompSequence_delta_naturality f g a b c hf hg).symm)
     (by

@@ -30,6 +30,7 @@ import MathlibExt.NumberTheory.SelbergLambdaSquaredBound
 import MathlibExt.NumberTheory.PrimeNumberTheoremAP
 import MathlibExt.NumberTheory.TotientEqSigmaInfinite.PrimeModulusMean
 import MathlibExt.NumberTheory.TotientEqSigmaInfinite.SmallModuli
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Common values of the totient and divisor-sum functions (Erdős Problem 48)

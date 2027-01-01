@@ -11,6 +11,7 @@ module
 public import MathlibExt.Combinatorics.Additive.SumFreeFinset
 public import MathlibExt.Combinatorics.GreenProblem1LargeSumFree.DualFunction
 public import Mathlib.NumberTheory.PrimeCounting
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.RingTheory.RootsOfUnity.Complex
@@ -256,10 +257,10 @@ private lemma add_notMem_middleThird {x y : 𝕋} (hx : x ∈ middleThird) (hy :
 /-- The `n`-th Fourier coefficient of `middleThirdInd` is
 $\frac{1}{2\pi} \int_{2\pi/3}^{4\pi/3} e^{-iny}\,dy$. -/
 private lemma fourierCoeff_middleThirdInd (n : ℤ) :
-    fourierCoeff middleThirdInd n = (1 / period : ℝ) •
+    AddCircle.fourierCoeff middleThirdInd n = (1 / period : ℝ) •
       ∫ y : ℝ in period / 3..2 * period / 3, Complex.exp ((-(n : ℂ) * I) * y) := by
   have hp : 0 < period := by unfold period; positivity
-  rw [fourierCoeff_eq_intervalIntegral middleThirdInd n 0,
+  rw [AddCircle.fourierCoeff_eq_intervalIntegral middleThirdInd n 0,
     intervalIntegral.integral_of_le (show 0 ≤ 0 + 2 * Real.pi by positivity),
     intervalIntegral.integral_of_le (show period / 3 ≤ 2 * period / 3 by linarith)]
   let B := Set.Ioc (period / 3) (2 * period / 3)
@@ -273,10 +274,10 @@ private lemma fourierCoeff_middleThirdInd (n : ℤ) :
   intro y hy
   have he : (y : 𝕋) ∈ middleThird ↔ y ∈ B := by
     simp only [middleThird, Set.mem_preimage, angle_coe y hy, B]
-  change fourier (-n) (y : 𝕋) • middleThirdInd (y : 𝕋) = B.indicator f y
+  change AddCircle.fourier (-n) (y : 𝕋) • middleThirdInd (y : 𝕋) = B.indicator f y
   by_cases hb : y ∈ B
   · rw [middleThirdInd, Set.indicator_of_mem (he.mpr hb), Set.indicator_of_mem hb, smul_eq_mul,
-      mul_one, fourier_coe_apply]
+      mul_one, AddCircle.fourier_coe_apply]
     unfold f; congr 1; push_cast; field_simp [Real.pi_ne_zero]
   · rw [middleThirdInd, Set.indicator_of_notMem (mt he.mp hb), Set.indicator_of_notMem hb,
       smul_zero]
@@ -371,12 +372,13 @@ private lemma cubeRoot_zpow_sub (n : ℤ) :
 
 /-- The `n`-th Fourier coefficient of `discrepancy` is `amplitude * signDiv n`. -/
 private lemma fourierCoeff_discrepancy (n : ℤ) :
-    fourierCoeff discrepancy n = amplitude * signDiv n := by
-  change fourierCoeff ((fun _ : 𝕋 => (1 : ℂ)) + (-3 : ℂ) • middleThirdInd) n = _
+    AddCircle.fourierCoeff discrepancy n = amplitude * signDiv n := by
+  change AddCircle.fourierCoeff ((fun _ : 𝕋 => (1 : ℂ)) + (-3 : ℂ) • middleThirdInd) n = _
   have hi : Integrable ((-3 : ℂ) • middleThirdInd) haarAddCircle :=
     integrable_middleThirdInd.const_mul _
-  rw [fourierCoeff.add (integrable_const _) hi, Pi.add_apply, fourierCoeff_const,
-    fourierCoeff.const_smul, fourierCoeff_middleThirdInd, Pi.single_apply]
+  rw [AddCircle.fourierCoeff_add (integrable_const _) hi, Pi.add_apply,
+    AddCircle.fourierCoeff_const, AddCircle.fourierCoeff_const_smul, fourierCoeff_middleThirdInd,
+    Pi.single_apply]
   by_cases hn : n = 0
   · subst n
     simp only [signDiv, neg_zero, Int.cast_zero, zero_mul, Complex.exp_zero,
@@ -398,17 +400,18 @@ private lemma fourierCoeff_discrepancy (n : ℤ) :
 `n / p`-th coefficient of `f` if `p` divides `n`, and zero otherwise. -/
 private lemma fourierCoeff_comp_nsmul {f : 𝕋 → ℂ} (hf : Integrable f haarAddCircle) (n : ℤ)
     {p : ℕ} (hp : 0 < p) :
-    fourierCoeff (fun x : 𝕋 => f (p • x)) n =
-      if (p : ℤ) ∣ n then fourierCoeff f (n / (p : ℤ)) else 0 := by
+    AddCircle.fourierCoeff (fun x : 𝕋 => f (p • x)) n =
+      if (p : ℤ) ∣ n then AddCircle.fourierCoeff f (n / (p : ℤ)) else 0 := by
   split
   · rename_i h
     obtain ⟨k, rfl⟩ := h
     rw [Int.mul_ediv_cancel_left _ (by positivity)]
     refine Eq.trans ?_ (integral_comp_nsmul hp (hf.fourier_smul (-k)))
-    unfold fourierCoeff; congr 1; funext x
-    rw [fourier_apply, fourier_apply, ← mul_neg, mul_comm (p : ℤ) (-k), mul_smul, natCast_zsmul]
+    unfold AddCircle.fourierCoeff; congr 1; funext x
+    rw [AddCircle.fourier_apply, AddCircle.fourier_apply, ← mul_neg, mul_comm (p : ℤ) (-k),
+      mul_smul, natCast_zsmul]
   · rename_i h
-    let g (x : 𝕋) := fourier (-n) x * f (p • x)
+    let g (x : 𝕋) := AddCircle.fourier (-n) x * f (p • x)
     have hg : Integrable g haarAddCircle :=
       ((measurePreserving_nsmul hp).integrable_comp_of_integrable hf).fourier_smul (-n)
     have he (x : 𝕋) : ∑ j ∈ range p, g (x + gridPoint p j) = 0 := by
@@ -457,7 +460,7 @@ private lemma integrable_sieveSum {f : 𝕋 → ℂ} (hf : Integrable f haarAddC
 `sieveSum P sieveWeight discrepancy` is `amplitude * signDiv n` if no member of `P` divides `n`, and
 zero otherwise. -/
 private lemma fourierCoeff_sieveSum (P : Finset ℕ) (hp : ∀ p ∈ P, p.Prime) (n : ℤ) :
-    fourierCoeff (sieveSum P sieveWeight discrepancy) n =
+    AddCircle.fourierCoeff (sieveSum P sieveWeight discrepancy) n =
       if ∀ p ∈ P, ¬(p : ℤ) ∣ n then amplitude * signDiv n else 0 := by
   induction P using Finset.induction_on generalizing n with
   | empty =>
@@ -470,8 +473,8 @@ private lemma fourierCoeff_sieveSum (P : Finset ℕ) (hp : ∀ p ∈ P, p.Prime)
     have hd : Integrable
         (sieveWeight p • (fun x : 𝕋 => sieveSum P sieveWeight discrepancy (p • x))) haarAddCircle :=
       ((measurePreserving_nsmul hp'.pos).integrable_comp_of_integrable hi).const_mul _
-    rw [sieveSum_insert _ _ _ _ hn, fourierCoeff.add hi hd, Pi.add_apply,
-      fourierCoeff.const_smul, fourierCoeff_comp_nsmul hi _ hp'.pos, smul_eq_mul, ih hP]
+    rw [sieveSum_insert _ _ _ _ hn, AddCircle.fourierCoeff_add hi hd, Pi.add_apply,
+      AddCircle.fourierCoeff_const_smul, fourierCoeff_comp_nsmul hi _ hp'.pos, smul_eq_mul, ih hP]
     simp only [forall_mem_insert]
     by_cases hdiv : (p : ℤ) ∣ n
     · obtain ⟨m, rfl⟩ := hdiv
@@ -492,13 +495,14 @@ private lemma fourierCoeff_sieveSum (P : Finset ℕ) (hp : ∀ p ∈ P, p.Prime)
 
 /-- The integral of `discrepancy` is zero. -/
 private lemma integral_discrepancy : (∫ x, discrepancy x ∂haarAddCircle) = 0 := by
-  simpa [fourierCoeff, signDiv] using fourierCoeff_discrepancy 0
+  simpa [AddCircle.fourierCoeff, signDiv] using fourierCoeff_discrepancy 0
 
 /-! ### The residual function -/
 
 /-- The function `amplitude⁻¹ * sieveSum P sieveWeight discrepancy` minus $e^{ix} + e^{-ix}$. -/
 private def residual (P : Finset ℕ) : 𝕋 → ℂ := fun x =>
-  amplitude⁻¹ * sieveSum P sieveWeight discrepancy x - (fourier 1 x + fourier (-1) x)
+  amplitude⁻¹ * sieveSum P sieveWeight discrepancy x -
+    (AddCircle.fourier 1 x + AddCircle.fourier (-1) x)
 
 /-- For a finite set `P` of primes, the function `residual P` is integrable. -/
 private lemma integrable_residual (P : Finset ℕ) (hp : ∀ p ∈ P, p.Prime) :
@@ -510,23 +514,27 @@ private lemma integrable_residual (P : Finset ℕ) (hp : ∀ p ∈ P, p.Prime) :
 `a` is `signDiv n` if no member of `P` divides `n` and zero otherwise, and `b` is one if `n` is `1`
 or `-1` and zero otherwise. -/
 private lemma fourierCoeff_residual (P : Finset ℕ) (hp : ∀ p ∈ P, p.Prime) (n : ℤ) :
-    fourierCoeff (residual P) n =
+    AddCircle.fourierCoeff (residual P) n =
       (if ∀ p ∈ P, ¬ (p : ℤ) ∣ n then signDiv n else 0) -
       ((if n = 1 then 1 else 0) + (if n = -1 then 1 else 0)) := by
   let g := sieveSum P sieveWeight discrepancy
   have hg : Integrable g haarAddCircle :=
     integrable_sieveSum integrable_discrepancy P hp sieveWeight
-  have h : residual P = amplitude⁻¹ • g + (-1 : ℂ) • (⇑(fourier 1) + ⇑(fourier (-1))) := by
+  have h : residual P = amplitude⁻¹ • g +
+      (-1 : ℂ) • (⇑(AddCircle.fourier 1) + ⇑(AddCircle.fourier (-1))) := by
     funext x; simp [residual, g, sub_eq_add_neg, add_comm]
-  have h1 := integrable_of_cont (fourier 1).continuous
-  have h2 := integrable_of_cont (fourier (-1)).continuous
-  have h3 : Integrable ((-1 : ℂ) • (⇑(fourier 1) + ⇑(fourier (-1)))) haarAddCircle :=
+  have h1 := integrable_of_cont (AddCircle.fourier 1).continuous
+  have h2 := integrable_of_cont (AddCircle.fourier (-1)).continuous
+  have h3 : Integrable ((-1 : ℂ) • (⇑(AddCircle.fourier 1) + ⇑(AddCircle.fourier (-1))))
+      haarAddCircle :=
     (h1.add h2).const_mul _
   have h4 : Integrable (amplitude⁻¹ • g) haarAddCircle := hg.const_mul _
-  rw [h, fourierCoeff.add h4 h3, Pi.add_apply, fourierCoeff.const_smul, fourierCoeff.const_smul,
-    fourierCoeff.add h1 h2, Pi.add_apply, smul_eq_mul, smul_eq_mul]
-  rw [show fourierCoeff g n = _ from fourierCoeff_sieveSum P hp n, fourierCoeff_fourier,
-    fourierCoeff_fourier, Pi.single_apply, Pi.single_apply, neg_one_mul, sub_eq_add_neg]
+  rw [h, AddCircle.fourierCoeff_add h4 h3, Pi.add_apply, AddCircle.fourierCoeff_const_smul,
+    AddCircle.fourierCoeff_const_smul, AddCircle.fourierCoeff_add h1 h2, Pi.add_apply, smul_eq_mul,
+    smul_eq_mul]
+  rw [show AddCircle.fourierCoeff g n = _ from fourierCoeff_sieveSum P hp n,
+    AddCircle.fourierCoeff_fourier, AddCircle.fourierCoeff_fourier, Pi.single_apply,
+    Pi.single_apply, neg_one_mul, sub_eq_add_neg]
   split <;> simp [amplitude_ne_zero]
 
 /-- If the finite set `P` of primes contains every prime up to `L`, then the `n`-th Fourier
@@ -534,7 +542,7 @@ coefficient of `residual P` is zero for `|n| ≤ L`, and has absolute value at m
 `|n| > L`. -/
 private lemma norm_fourierCoeff_residual_le (P : Finset ℕ) (hp : ∀ p ∈ P, p.Prime) (L : ℕ)
     (hL : ∀ p ≤ L, p.Prime → p ∈ P) (n : ℤ) :
-    ‖fourierCoeff (residual P) n‖ ≤ if n.natAbs ≤ L then 0 else (n.natAbs : ℝ)⁻¹ := by
+    ‖AddCircle.fourierCoeff (residual P) n‖ ≤ if n.natAbs ≤ L then 0 else (n.natAbs : ℝ)⁻¹ := by
   rw [fourierCoeff_residual P hp]
   have hone : ∀ p ∈ P, ¬ (p : ℤ) ∣ 1 := fun p h hh =>
     (hp p h).not_dvd_one (by exact_mod_cast hh)
@@ -571,8 +579,8 @@ private lemma memLp_residual (P : Finset ℕ) (hp : ∀ p ∈ P, p.Prime) :
     unfold sieveSum
     refine (norm_sum_le _ _).trans (sum_le_sum fun S _ => ?_)
     rw [norm_mul]; exact mul_le_mul_of_nonneg_left (hw _) (norm_nonneg _)
-  have hc : MemLp (fun x => fourier 1 x + fourier (-1) x) 2 haarAddCircle :=
-    (show Continuous (fun x : 𝕋 => fourier 1 x + fourier (-1) x) by
+  have hc : MemLp (fun x => AddCircle.fourier 1 x + AddCircle.fourier (-1) x) 2 haarAddCircle :=
+    (show Continuous (fun x : 𝕋 => AddCircle.fourier 1 x + AddCircle.fourier (-1) x) by
       fun_prop).memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   exact (hs.const_mul amplitude⁻¹).sub hc
 
@@ -583,16 +591,17 @@ private lemma integral_sq_norm_residual_le (P : Finset ℕ) (hp : ∀ p ∈ P, p
     (∫ x, ‖residual P x‖ ^ 2 ∂haarAddCircle) ≤ 8 / (L : ℝ) := by
   let f := residual P
   have hmem := memLp_residual P hp
-  have hsum : HasSum (fun i : ℤ => ‖fourierCoeff f i‖ ^ 2) (∫ x, ‖f x‖ ^ 2 ∂haarAddCircle) := by
-    convert hasSum_sq_fourierCoeff (hmem.toLp f) using 1
-    · funext i; unfold fourierCoeff
+  have hsum :
+      HasSum (fun i : ℤ => ‖AddCircle.fourierCoeff f i‖ ^ 2) (∫ x, ‖f x‖ ^ 2 ∂haarAddCircle) := by
+    convert AddCircle.hasSum_sq_fourierCoeff (hmem.toLp f) using 1
+    · funext i; unfold AddCircle.fourierCoeff
       congr 2; apply integral_congr_ae
       filter_upwards [hmem.coeFn_toLp] with x hx using by rw [hx]
     · apply integral_congr_ae
       filter_upwards [hmem.coeFn_toLp] with x hx using by rw [hx]
   let w (n : ℕ) := ((L : ℝ) + n)⁻¹
   have hbound (n : ℕ) (i : ℤ) (hi : n ≤ i.natAbs) :
-      ‖fourierCoeff f i‖ ^ 2 ≤ 4 * (w n - w (n + 1)) := by
+      ‖AddCircle.fourierCoeff f i‖ ^ 2 ≤ 4 * (w n - w (n + 1)) := by
     let a : ℝ := L + (n : ℝ)
     have ha : 0 < a := by unfold a; positivity
     have he : w n - w (n + 1) = 1 / (a * (a + 1)) := by
@@ -695,14 +704,17 @@ theorem card_signedSet {a : Finset ℕ} (ha : ∀ b ∈ a, 0 < b) :
 /-- If the elements of `a` are positive, then the complex conjugate of `expSum (signedSet a) x` is
 $\sum_{b \in a} (e^{ibx} + e^{-ibx})$. -/
 private lemma conj_expSum_signedSet {a : Finset ℕ} (ha : ∀ b ∈ a, 0 < b) (x : 𝕋) :
-    conj (expSum (signedSet a) x) = ∑ b ∈ a, (fourier 1 (b • x) + fourier (-1) (b • x)) := by
+    conj (expSum (signedSet a) x) =
+      ∑ b ∈ a, (AddCircle.fourier 1 (b • x) + AddCircle.fourier (-1) (b • x)) := by
   rw [expSum, signedSet, sum_union (disjoint_image_neg ha), sum_image Nat.cast_injective.injOn,
     sum_image neg_cast_injective.injOn, ← sum_add_distrib, ContinuousMap.sum_apply, map_sum]
   apply sum_congr rfl; intro b _
-  have he : fourier (b : ℤ) x = fourier 1 (b • x) := by simp
-  have he' : fourier (-(b : ℤ)) x = conj (fourier (b : ℤ) x) := fourier_neg
-  have he'' : fourier (-1) (b • x) = conj (fourier 1 (b • x)) := fourier_neg
-  change conj (fourier (b : ℤ) x + fourier (-(b : ℤ)) x) = _
+  have he : AddCircle.fourier (b : ℤ) x = AddCircle.fourier 1 (b • x) := by simp
+  have he' : AddCircle.fourier (-(b : ℤ)) x = conj (AddCircle.fourier (b : ℤ) x) :=
+    AddCircle.fourier_neg
+  have he'' : AddCircle.fourier (-1) (b • x) = conj (AddCircle.fourier 1 (b • x)) :=
+    AddCircle.fourier_neg
+  change conj (AddCircle.fourier (b : ℤ) x + AddCircle.fourier (-(b : ℤ)) x) = _
   rw [he', he, he'', map_add, starRingEnd_self_apply, add_comm]
 
 /-- The value of `sieveSum P sieveWeight (normalizedSum a)` at `x` is $\sum_{b \in a} g(bx)$, where

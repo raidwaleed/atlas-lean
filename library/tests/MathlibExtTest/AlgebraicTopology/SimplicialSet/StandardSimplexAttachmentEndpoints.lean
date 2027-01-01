@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 /- Authors: @toskua, Codex -/
 module
 
-import MathlibExt.AlgebraicTopology.SimplicialSet.StdSimplexCompat
+import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 import MathlibExt.AlgebraicTopology.SimplicialSet.SubcomplexAttachmentCompat
 import MathlibExt.AlgebraicTopology.SimplicialSet.ModelCategory.SSetFibrationPathComposition
 import MathlibExt.AlgebraicTopology.SimplicialSet.ModelCategory.AnodyneFixedBottom

@@ -41,7 +41,7 @@ private theorem selected_eq (hs : ∀ P ∈ S, Ideal.comap c P ∉ S)
     obtain ⟨Q, hQ, rfl⟩ := mem_image.mp hp'
     exact hs Q (hy hQ) (hx hp)
   rw [selected, prod_union hdis, prod_image
-    (Ideal.comap_injective_of_surjective c c.surjective).injOn]
+    (Ideal.comap_injective_of_surjective (c : 𝓞 K →+* 𝓞 K) c.surjective).injOn]
 
 omit [NumberField K] in
 open Classical in
@@ -53,9 +53,10 @@ private theorem mem_selected (hm : ∀ P ∈ S, P.IsMaximal)
     rcases mem_union.mp hP with hP | hP
     · exact hm _ (hx hP)
     obtain ⟨Q, hQ, rfl⟩ := mem_image.mp hP
-    exact (Ideal.isMaximal_comap_iff_of_bijective c c.bijective).mpr (hm Q (hy hQ))
+    exact (Ideal.isMaximal_comap_iff_of_bijective (c : 𝓞 K →+* 𝓞 K) c.bijective).mpr
+      (hm Q (hy hQ))
   rw [selected, mem_product hmax]
-  simp only [Finset.forall_mem_union, Finset.forall_mem_image, Ideal.mem_comap]
+  simp only [Finset.forall_mem_union, Finset.forall_mem_image, Ideal.mem_comap, RingHom.coe_coe]
 
 open Classical in
 private theorem norm_selected (hs : ∀ P ∈ S, Ideal.comap c P ∉ S)

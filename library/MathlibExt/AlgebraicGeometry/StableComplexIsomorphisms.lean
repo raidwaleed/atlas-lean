@@ -136,6 +136,7 @@ private def graphMap : A.cochain ⟶ (B.prod A.terms.disk).cochain :=
   CochainComplex.ofHom (fun i => ModuleCat.ofHom ((f.f i).hom.prod
     (LinearMap.id.prod (A.cochain.d i (i + 1)).hom))) (by
       intro i
+      symm
       apply ModuleCat.hom_ext
       apply LinearMap.ext
       intro x
@@ -148,6 +149,7 @@ private def diskMap : A.terms.disk.cochain ⟶ A.cochain :=
   CochainComplex.ofHom (fun i => ModuleCat.ofHom
     ((h.hom i (i - 1) ≫ A.cochain.d (i - 1) i).hom.coprod (h.hom (i + 1) i).hom)) (by
     intro i
+    symm
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x

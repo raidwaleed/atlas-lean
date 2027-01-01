@@ -130,7 +130,7 @@ lemma isIso_cmpX [∀ (J : Type), PreservesColimitsOfShape (Discrete J) S]
     refine (ι_mapBifunctorDesc _ _ _ _).trans ?_
     exact (ι_comp_sigmaComparison S g ⟨(i₁, i₂), h⟩).symm
   have h4 : PreservesColimit (Discrete.functor g) S := inferInstance
-  rw [h3, ← PreservesCoproduct.inv_hom]
+  rw [h3, ← PreservesCoproduct.iso_inv]
   exact ⟨(PreservesCoproduct.iso S g).hom, Iso.inv_hom_id _, Iso.hom_inv_id _⟩
 
 /-- **Total complexes and functors that preserve coproducts.** Let `U`, `V` and `S` be additive

@@ -15,6 +15,7 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Diagonal
 import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
 import Mathlib.CategoryTheory.Limits.Types.Pushouts
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
+public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 
 /-!
 # Two simplices with a common boundary

@@ -62,7 +62,7 @@ private lemma germ {Y : Type*} [TopologicalSpace Y] {b : C(B, Y)} (F : Extension
 
 private lemma evalC {Y : Type*} [TopologicalSpace Y] {b : C(B, Y)} :
     Continuous fun p : Extensions b × V ↦ p.1.val p.2 :=
-  continuous_eval.comp ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd)
+  continuous_eval.comp ((continuous_subtypeVal.comp continuous_fst).prodMk continuous_snd)
 
 variable {b : C(B, T)} (G : Extensions b)
 
@@ -108,7 +108,7 @@ private def decode (l : ZeroPhase) : Extensions b := by
   change G.val (rim z) + π (l.val (rim z)) = b z; rw [l.2, germ]; exact add_zero _
 
 private lemma cdecode : Continuous (decode G) :=
-  (continuous_const.add ((continuous_postcomp π).comp continuous_subtype_val)).subtype_mk _
+  (continuous_const.add ((continuous_postcomp π).comp continuous_subtypeVal)).subtype_mk _
 
 private def encode (F : Extensions b) : ZeroPhase := ⟨(normalized G).curry F, rim_zero G F⟩
 
@@ -151,8 +151,8 @@ private lemma pin {X : Type*} [TopologicalSpace X] (x : X) (h : C(I × X, X))
 private lemma pin_homeo {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (e : X ≃ₜ Y) (h : ∀ x : X, Pins x) (y : Y) : Pins y := by
   obtain ⟨H⟩ := h (e.symm y)
-  let F : C(I × Y, Y) := (e : C(X, Y)).comp (H.toHomotopy.toContinuousMap.comp
-    ((ContinuousMap.id I).prodMap (e.symm : C(Y, X))))
+  let F : C(I × Y, Y) := (Homeomorph.toContinuousMap e : C(X, Y)).comp (H.toHomotopy.toContinuousMap.comp
+    ((ContinuousMap.id I).prodMap (Homeomorph.toContinuousMap e.symm : C(Y, X))))
   refine pin y F (fun u ↦ (congrArg e (H.apply_zero _)).trans (e.apply_symm_apply u))
     (fun _ ↦ (congrArg e (H.apply_one _)).trans (e.apply_symm_apply y)) (fun t ↦ ?_)
   exact (congrArg e (H.eq_fst t (show e.symm y ∈ ({e.symm y} : Set X) from rfl))).trans
@@ -220,11 +220,11 @@ private def productChart {Y Z : Type*} [TopologicalSpace Y] [TopologicalSpace Z]
     invFun := back
     left_inv := fun _ ↦ rfl
     right_inv := fun _ ↦ rfl
-    continuous_toFun := (((e.continuous.comp continuous_subtype_val).fst).subtype_mk _).prodMk
-      (((e.continuous.comp continuous_subtype_val).snd).subtype_mk _)
+    continuous_toFun := (((e.continuous.comp continuous_subtypeVal).fst).subtype_mk _).prodMk
+      (((e.continuous.comp continuous_subtypeVal).snd).subtype_mk _)
     continuous_invFun :=
-      (e.symm.continuous.comp ((continuous_subtype_val.comp continuous_fst).prodMk
-      (continuous_subtype_val.comp continuous_snd))).subtype_mk _}
+      (e.symm.continuous.comp ((continuous_subtypeVal.comp continuous_fst).prodMk
+      (continuous_subtypeVal.comp continuous_snd))).subtype_mk _}
 
 /-- **Torus-valued boundary extensions contract while keeping a chosen extension fixed.**
 For fixed data on the boundary and any torus-valued extension, the compact-open space

@@ -34,17 +34,17 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [Cha
 `MvPowerSeries.nilpotentEvalAlgHom (RingHom.ker ε) _ (fun i ↦ w i - algebraMap 𝕜 A (x i)) _`
 applied to `mvTaylorSeries f x`. -/
 theorem analyticTaylorEval_eq_nilpotentEvalAlgHom (ε : A →ₐ[𝕜] 𝕜) {k : ℕ}
-    (hε : RingHom.ker ε ^ (k + 1) = ⊥) (w : σ → A)
+    (hε : RingHom.ker (ε : A →+* 𝕜) ^ (k + 1) = ⊥) (w : σ → A)
     (f : analyticAtSubalgebra 𝕜 (σ → 𝕜) 𝕜 (fun i ↦ ε (w i))) :
     ε.analyticTaylorEval hε w f =
-      MvPowerSeries.nilpotentEvalAlgHom (RingHom.ker ε) ⟨k + 1, hε⟩
+      MvPowerSeries.nilpotentEvalAlgHom (RingHom.ker (ε : A →+* 𝕜)) ⟨k + 1, hε⟩
         (fun i ↦ w i - algebraMap 𝕜 A (ε (w i))) (fun i ↦ by simp)
         (mvTaylorSeries f fun i ↦ ε (w i)) := by
-  refine Eq.trans ?_ (congrFun (MvPowerSeries.coe_nilpotentEvalAlgHom (R := 𝕜) (RingHom.ker ε)
-    ⟨k + 1, hε⟩ (fun i ↦ w i - algebraMap 𝕜 A (ε (w i))) fun i ↦ by simp)
-      (mvTaylorSeries f fun i ↦ ε (w i))).symm
+  refine Eq.trans ?_ (congrFun (MvPowerSeries.coe_nilpotentEvalAlgHom (R := 𝕜)
+    (RingHom.ker (ε : A →+* 𝕜)) ⟨k + 1, hε⟩ (fun i ↦ w i - algebraMap 𝕜 A (ε (w i)))
+      fun i ↦ by simp) (mvTaylorSeries f fun i ↦ ε (w i))).symm
   refine (analyticTaylorEval_apply ε hε w f).trans
-    (MvPowerSeries.nilpotentEval_eq_aeval_of_forall_coeff (RingHom.ker ε) ⟨k + 1, hε⟩ hε
+    (MvPowerSeries.nilpotentEval_eq_aeval_of_forall_coeff (RingHom.ker (ε : A →+* 𝕜)) ⟨k + 1, hε⟩ hε
       (fun i ↦ by simp) _ _ fun d hd ↦ ?_).symm
   rw [← truncTotal_mvTaylorSeries, MvPowerSeries.coeff_truncTotal _ hd]
 

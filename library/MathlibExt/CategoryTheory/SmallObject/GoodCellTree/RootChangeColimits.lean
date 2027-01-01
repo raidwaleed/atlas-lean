@@ -162,11 +162,13 @@ theorem compositionIso_hom_right {Z : C} (σ : Y ⟶ Z) (U : Under Z) :
     ((Under.mapComp ρ σ).hom.app U).right = 𝟙 U.right := by
   simp only [Under.mapComp, eqToIso.hom, eqToHom_app,
     Under.eqToHom_right, eqToHom_refl, Under.map_obj_right]
+  simp
 
 theorem compositionIso_inv_right {Z : C} (σ : Y ⟶ Z) (U : Under Z) :
     ((Under.mapComp ρ σ).inv.app U).right = 𝟙 U.right := by
   simp only [Under.mapComp, eqToIso.inv, eqToHom_app,
     Under.eqToHom_right, eqToHom_refl, Functor.comp_obj, Under.map_obj_right]
+  simp
 
 /-- Original composite roots agree by the actual associativity equation. -/
 theorem composition_root_function {Z : C} (σ : Y ⟶ Z) :

@@ -41,7 +41,7 @@ private lemma coeff_scaled (w : ℕ → ℝ) (p : ℝ[X]) (j : ℕ) :
     (scaled w p).coeff j = w j * p.coeff j := by
   classical
   simp only [scaled, sum_def, finsetSum_coeff, coeff_monomial_apply, sum_ite_eq', mem_support_iff]
-  split_ifs with h <;> simp_all
+  simp_all
 
 private lemma degree_le_scaled (w : ℕ → ℝ) (p : ℝ[X]) : (scaled w p).natDegree ≤ p.natDegree := by
   apply natDegree_le_iff_coeff_eq_zero.mpr; intro j hj
@@ -252,6 +252,7 @@ private lemma witness {n : ℕ} (hn : 0 < n) : ∃ p : ℝ[X], p.natDegree = n �
   let U := (1 - X) * V - C (w 0); let p := invert U
   have vcoeff (i : ℕ) : V.coeff i = if i < m + 1 then w i else 0 := by
     simp only [V, finsetSum_coeff, coeff_monomial_apply, sum_ite_eq', Finset.mem_range]
+    simp
   have top : V.coeff m ≠ 0 := by
     rw [vcoeff, ite_eq_left (by omega)]; exact (mode_pos (by omega)).ne'
   have vd : V.natDegree = m := natDegree_eq_of_le_of_coeff_ne_zero

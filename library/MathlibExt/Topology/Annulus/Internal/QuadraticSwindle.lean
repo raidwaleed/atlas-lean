@@ -105,7 +105,7 @@ theorem IsBdd.mapRange {f : M →ₗ[ℤ] N} (hf : IsBdd A B f) (hP : LocallyFin
     exact (hPQ _ _ _).trans (hd i k hxy)
   · refine absurd ?_ hxy
     change B.basis.repr ((Finsupp.single n (f (A.basis i))) n') k = 0
-    rw [Finsupp.single_apply, ite_eq_right h1, _root_.map_zero, Finsupp.zero_apply]
+    rw [Finsupp.single_apply, ite_eq_right (Ne.symm h1), _root_.map_zero, Finsupp.zero_apply]
 
 -- The same map on all copies of two modules.
 @[nolint docBlame]
@@ -163,7 +163,7 @@ noncomputable def BHom.shift (h : IsPush A P d) : BHom (A.prod (A.copies P h.lf)
         rw [Basis.repr_self, Finsupp.single_apply] at hxy
         obtain rfl : i = k := by
           by_contra h2
-          exact hxy (ite_eq_right h2)
+          exact hxy (ite_eq_right (Ne.symm h2))
         exact h.start i
       · exact absurd (by simp) hxy
     · rw [Geo.prod_basis_inr, Geo.copies_basis] at hxy
@@ -175,7 +175,7 @@ noncomputable def BHom.shift (h : IsPush A P d) : BHom (A.prod (A.copies P h.lf)
         rw [Basis.repr_self, Finsupp.single_apply] at hxy
         obtain rfl : i = k := by
           by_contra h2
-          exact hxy (ite_eq_right h2)
+          exact hxy (ite_eq_right (Ne.symm h2))
         exact h.step n i
       · exact absurd (by simp) hxy
   bdd_adj := by
@@ -184,14 +184,15 @@ noncomputable def BHom.shift (h : IsPush A P d) : BHom (A.prod (A.copies P h.lf)
     obtain ⟨n, i⟩ := x
     rw [Geo.copies_basis] at hxy
     rcases y with k | ⟨n', k⟩
-    · have h1 : A.basis.repr ((Finsupp.single n (A.basis i)) 0) k ≠ 0 := by simpa using hxy
+    · have h1 : A.basis.repr ((Finsupp.single n (A.basis i)) 0) k ≠ 0 := by
+        simpa [Finsupp.lapply_apply] using hxy
       rw [Finsupp.single_apply] at h1
       split_ifs at h1 with h2
       · subst h2
         rw [Basis.repr_self, Finsupp.single_apply] at h1
         obtain rfl : i = k := by
           by_contra h2
-          exact h1 (ite_eq_right h2)
+          exact h1 (ite_eq_right (Ne.symm h2))
         rw [dist_comm]
         exact h.start i
       · exact absurd (by simp) h1
@@ -202,7 +203,7 @@ noncomputable def BHom.shift (h : IsPush A P d) : BHom (A.prod (A.copies P h.lf)
         rw [Basis.repr_self, Finsupp.single_apply] at h1
         obtain rfl : i = k := by
           by_contra h2
-          exact h1 (ite_eq_right h2)
+          exact h1 (ite_eq_right (Ne.symm h2))
         rw [dist_comm]
         exact h.step n' i
       · exact absurd (by simp) h1

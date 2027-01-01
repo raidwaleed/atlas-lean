@@ -37,6 +37,7 @@ example (K : Type*) [Field K] :
     by_cases h : Finsupp.single (0 : Fin 2) 1 = u
     · subst u
       simp [hne.symm]
+      grind
     · simp [h, Ne.symm h, eq_comm]
   refine ⟨support_nonempty.mp (by rw [hs]; simp), ?_⟩
   have hd : p.weightedTotalDegree ![2, 5] = 5 := by

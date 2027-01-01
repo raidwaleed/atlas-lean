@@ -176,7 +176,7 @@ private theorem coeff_gK (a : A → ℂ) (j : ℕ) : (gK A hA a).coeff j =
   rw [gK, coeff_map, ypoly, finsetSum_coeff, map_sum, row, Finset.sum_filter]
   refine Finset.sum_congr rfl fun u _ ↦ ?_
   rw [coeff_monomial, Finsupp.single_apply, apply_ite psi0, psi0_C_mul_T, map_zero]
-  rfl
+  exact if_congr eq_comm rfl rfl
 
 private theorem row_nonempty_hgt : (row A hA (hgt A hA)).Nonempty := by
   obtain ⟨u, hu, h⟩ := exists_mem_hi hA

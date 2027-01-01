@@ -47,7 +47,7 @@ theorem memℓp_geometric {z : ℂ} (hz : ‖z‖ < 1) :
     summable_geometric_of_lt_one (norm_nonneg z) hz
 
 /-- The geometric sequence `(z ^ n)_{n ∈ ℕ}` viewed as an element of `ℓ¹(ℕ, ℂ)`. -/
-noncomputable def geometricSeqL1 (z : ℂ) (hz : ‖z‖ < 1) : ↥(lp (fun _ : ℕ => ℂ) 1) :=
+noncomputable def geometricSeqL1 (z : ℂ) (hz : ‖z‖ < 1) : lp (fun _ : ℕ => ℂ) 1 :=
   ⟨fun n => z ^ n, memℓp_geometric hz⟩
 
 @[simp]
@@ -93,7 +93,7 @@ Studies in Mathematics 157 (2014), Problem 0.11, p. 20 (the geometric-sequence c
 the finite Vandermonde test as its hint); see (0.21), p. 14, for the complex sequence space, and
 the separability example on p. 18][teschl2014mathematical]. -/
 theorem geometric_sequences_linearIndependent :
-    ∃ v : ↥(Set.Ioo (0 : ℝ) 1) → ↥(lp (fun _ : ℕ => ℂ) 1),
+    ∃ v : ↥(Set.Ioo (0 : ℝ) 1) → lp (fun _ : ℕ => ℂ) 1,
       (∀ r n, v r n = ((r.val ^ n : ℝ) : ℂ)) ∧
         LinearIndependent ℂ v ∧ Uncountable ↥(Set.Ioo (0 : ℝ) 1) := by
   let z : ↥(Set.Ioo (0 : ℝ) 1) → ℂ := fun r => (r.val : ℂ)

@@ -10,6 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.CurvePrincipalParts.BoundaryPoleColumns
 public import MathlibExt.AlgebraicGeometry.CurvePrincipalParts.PrincipalPartCohomology
 import Mathlib.Data.Int.Interval
+import Mathlib.Data.Fintype.Order
 
 /-!
 # Finite dimensionality of principal parts modulo rational functions

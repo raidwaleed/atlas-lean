@@ -196,7 +196,7 @@ private theorem coeff_sq_mul {n : ℕ} (c : MvPolynomial ℕ (ZMod 2)) {w : MvPo
         ext i
         have h₁ : 2 * u i ≤ expo n i := h i
         have h₂ : expo n i ≤ 1 := by
-          simp only [expo, Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_ite_eq']
+          simp only [expo, Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_ite_eq]
           split_ifs <;> simp
         rw [Finsupp.zero_apply]
         lia

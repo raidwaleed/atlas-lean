@@ -56,9 +56,10 @@ theorem exists_mul_eq_of_flat_lmul' (h : (Algebra.TensorProduct.lmul' R (S := S)
   have hμ : Function.Surjective μ := fun s ↦ ⟨s ⊗ₜ 1, by
     change Algebra.TensorProduct.lmul' R (s ⊗ₜ[R] (1 : S)) = s
     simp⟩
-  have : (RingHom.ker μ).Pure :=
+  have : (RingHom.ker (RingHomClass.toRingHom μ)).Pure :=
     Module.Flat.of_linearEquiv (Ideal.quotientKerAlgEquivOfSurjective hμ).toLinearEquiv
-  obtain ⟨e, he, hxe⟩ := Ideal.exists_eq_mul_of_pure (show x ∈ RingHom.ker μ from hx)
+  obtain ⟨e, he, hxe⟩ :=
+    Ideal.exists_eq_mul_of_pure (show x ∈ RingHom.ker (RingHomClass.toRingHom μ) from hx)
   exact ⟨e, he, hxe.symm⟩
 
 -- A simultaneous version of `exists_mul_eq_of_flat_lmul'`.
@@ -145,10 +146,10 @@ theorem isEpi_of_flat_lmul' (h : (Algebra.TensorProduct.lmul' R (S := S)).Flat)
   intro s
   obtain ⟨e, he, hse⟩ := exists_mul_eq_of_flat_lmul' h (s ⊗ₜ[R] (1 : S) - 1 ⊗ₜ[R] s) (by simp)
   have hker : ∀ P : Ideal (S ⊗[R] S), P.IsPrime →
-      RingHom.ker (Algebra.TensorProduct.lmul' R (S := S)) ≤ P := by
+      RingHom.ker (RingHomClass.toRingHom (Algebra.TensorProduct.lmul' R (S := S))) ≤ P := by
     intro P hPp
     have h1 := KaehlerDifferential.span_range_eq_ideal R S
-    change RingHom.ker (Algebra.TensorProduct.lmul' R (S := S)) ≤ P
+    change RingHom.ker (RingHomClass.toRingHom (Algebra.TensorProduct.lmul' R (S := S))) ≤ P
     refine h1.symm.le.trans (Ideal.span_le.2 ?_)
     rintro _ ⟨s, rfl⟩
     have h2 := P.neg_mem (hP P hPp s)

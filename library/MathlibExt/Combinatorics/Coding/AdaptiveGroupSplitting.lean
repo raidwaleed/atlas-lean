@@ -118,6 +118,7 @@ private lemma visit_spec (s : Finset (Fin N)) (h j : ℕ) :
       have hr := (mem_filter.mp hy).2
       omega
     rw [visit]
+    dsimp only
     split_ifs with hp
     · obtain ⟨hl, cl⟩ := ih (2 * j)
       obtain ⟨hr, cr⟩ := ih (2 * j + 1)

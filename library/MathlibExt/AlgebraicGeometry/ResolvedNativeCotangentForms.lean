@@ -1707,13 +1707,13 @@ private theorem shuffle_monElt_formElt (a : Monom G p) (w : FormMon G q) :
 private theorem mem_term_left (s : Shuffle p q) (a : Monom G p) (w : FormMon G q) {y : Gen G ⦋p⦌}
     (hy : y ∈ a.support) : y.pb _ (left_surjective s) ∈ (term s a w).1.support := by
   rw [Finsupp.mem_support_iff] at hy ⊢
-  rw [term, Finsupp.add_apply, Finsupp.mapDomain_apply_of_injective (Gen.pb_injective _ _)]
+  rw [term, add_apply, Finsupp.mapDomain_apply_of_injective (Gen.pb_injective _ _)]
   omega
 
 private theorem mem_term_right (s : Shuffle p q) (a : Monom G p) (w : FormMon G q) {y : Gen G ⦋q⦌}
     (hy : y ∈ w.1.support) : y.pb _ (right_surjective s) ∈ (term s a w).1.support := by
   rw [Finsupp.mem_support_iff] at hy ⊢
-  rw [term, Finsupp.add_apply, add_comm,
+  rw [term, add_apply, add_comm,
     Finsupp.mapDomain_apply_of_injective (Gen.pb_injective _ _)]
   omega
 
@@ -2126,6 +2126,7 @@ private theorem eq_zero_of_algCoeff {n : ℤ} (r : (N.functor.obj (free k G)).X.
       rw [monCoeff_monElt]
       refine Eq.trans ?_ (MvPolynomial.coeff_monomial a b (1 : k)).symm
       simp only [Sigma.mk.injEq, heq_eq_eq, true_and]
+      simp [eq_comm]
     have := hr ⟨m, a⟩ ha
     rw [algCoeff_algCls _ ha, hc] at this
     rw [show x.coeff a = 0 from this, zero_smul]

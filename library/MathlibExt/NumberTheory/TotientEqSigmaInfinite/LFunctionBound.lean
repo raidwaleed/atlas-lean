@@ -16,6 +16,7 @@ import Mathlib.NumberTheory.DirichletCharacter.Bounds
 import Mathlib.NumberTheory.LSeries.Dirichlet
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Abel continuation and bounds for Dirichlet L-functions

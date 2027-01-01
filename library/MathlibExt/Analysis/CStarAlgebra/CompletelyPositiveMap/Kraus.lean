@@ -11,6 +11,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.LinearAlgebra.Matrix.Vec
 public import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.Basic
 public import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.Choi
 public import Mathlib.Analysis.CStarAlgebra.Matrix

@@ -115,12 +115,12 @@ variable {A : Type*} [CommRing A] [Algebra 𝕜 A]
 `analyticAtSubalgebra 𝕜 (σ → 𝕜) 𝕜 (fun i ↦ ε (w i)) →ₐ[𝕜] A` that is `TruncatedTotalDegree.lift`
 of the displacements `fun i ↦ w i - algebraMap 𝕜 A (ε (w i))` after
 `TruncatedTotalDegree.taylor (fun i ↦ ε (w i)) k`. -/
-def analyticTaylorEval (ε : A →ₐ[𝕜] 𝕜) {k : ℕ} (hε : RingHom.ker ε ^ (k + 1) = ⊥)
+def analyticTaylorEval (ε : A →ₐ[𝕜] 𝕜) {k : ℕ} (hε : RingHom.ker (ε : A →+* 𝕜) ^ (k + 1) = ⊥)
     (w : σ → A) : analyticAtSubalgebra 𝕜 (σ → 𝕜) 𝕜 (fun i ↦ ε (w i)) →ₐ[𝕜] A :=
   (lift (fun i ↦ w i - algebraMap 𝕜 A (ε (w i)))
     (span_range_sub_algebraMap_pow_succ ε hε w)).comp (taylor (fun i ↦ ε (w i)) k)
 
-variable (ε : A →ₐ[𝕜] 𝕜) {k : ℕ} (hε : RingHom.ker ε ^ (k + 1) = ⊥) (w : σ → A)
+variable (ε : A →ₐ[𝕜] 𝕜) {k : ℕ} (hε : RingHom.ker (ε : A →+* 𝕜) ^ (k + 1) = ⊥) (w : σ → A)
 
 /-- `ε.analyticTaylorEval hε w f` substitutes the displacements
 `w i - algebraMap 𝕜 A (ε (w i))` into the Taylor polynomial of order `k` of `f` at
@@ -168,7 +168,8 @@ theorem apply_analyticTaylorEval (f : analyticAtSubalgebra 𝕜 (σ → 𝕜) �
 /-- Analytic Taylor evaluation does not depend on the bound: for `k ≤ l` with
 `RingHom.ker ε ^ (k + 1) = ⊥` and `RingHom.ker ε ^ (l + 1) = ⊥`, the evaluations with bounds
 `l` and `k` agree. -/
-theorem analyticTaylorEval_eq_of_le {l : ℕ} (hkl : k ≤ l) (hl : RingHom.ker ε ^ (l + 1) = ⊥) :
+theorem analyticTaylorEval_eq_of_le {l : ℕ} (hkl : k ≤ l)
+    (hl : RingHom.ker (ε : A →+* 𝕜) ^ (l + 1) = ⊥) :
     ε.analyticTaylorEval hl w = ε.analyticTaylorEval hε w := by
   rw [analyticTaylorEval, analyticTaylorEval, ← truncate_comp_taylor hkl, ← AlgHom.comp_assoc,
     lift_comp_truncate]
@@ -184,13 +185,13 @@ theorem analyticTaylorEval_congr {f g : analyticAtSubalgebra 𝕜 (σ → 𝕜) 
 `φ : A →ₐ[𝕜] B` with `ε' (φ a) = ε a`, `φ (ε.analyticTaylorEval hε w f)` is the evaluation of `f`
 at `fun i ↦ φ (w i)` for `ε'` (with any bound `l` such that `RingHom.ker ε' ^ (l + 1) = ⊥`). -/
 theorem map_analyticTaylorEval {B : Type*} [CommRing B] [Algebra 𝕜 B] (ε' : B →ₐ[𝕜] 𝕜) {l : ℕ}
-    (hε' : RingHom.ker ε' ^ (l + 1) = ⊥) (φ : A →ₐ[𝕜] B) (hφ : ∀ a, ε' (φ a) = ε a)
+    (hε' : RingHom.ker (ε' : B →+* 𝕜) ^ (l + 1) = ⊥) (φ : A →ₐ[𝕜] B) (hφ : ∀ a, ε' (φ a) = ε a)
     (f : analyticAtSubalgebra 𝕜 (σ → 𝕜) 𝕜 (fun i ↦ ε (w i))) :
     φ (ε.analyticTaylorEval hε w f) =
       ε'.analyticTaylorEval hε' (fun i ↦ φ (w i)) ⟨f, by simpa only [hφ] using f.2⟩ := by
-  have hk : RingHom.ker ε ^ (max k l + 1) = ⊥ :=
+  have hk : RingHom.ker (ε : A →+* 𝕜) ^ (max k l + 1) = ⊥ :=
     le_bot_iff.mp (hε ▸ Ideal.pow_le_pow_right (by omega))
-  have hl : RingHom.ker ε' ^ (max k l + 1) = ⊥ :=
+  have hl : RingHom.ker (ε' : B →+* 𝕜) ^ (max k l + 1) = ⊥ :=
     le_bot_iff.mp (hε' ▸ Ideal.pow_le_pow_right (by omega))
   rw [← ε.analyticTaylorEval_eq_of_le hε w (le_max_left k l) hk,
     ← ε'.analyticTaylorEval_eq_of_le hε' _ (le_max_right k l) hl, analyticTaylorEval_apply,

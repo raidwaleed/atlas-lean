@@ -59,7 +59,7 @@ public theorem exists_state_adjoint {n m : ℕ} {T : ℝ} (hT : 0 < T) (A : Matr
   refine ⟨hy0, fun t ht ↦ ?_⟩
   have hct : clamp t = t := by simp [clamp, max_eq_left ht.1, min_eq_left ht.2]
   convert (hy t).hasDerivWithinAt (s := Icc 0 T) using 1
-  simp [N, hct, sub_eq_add_neg]
+  simp [N, hct, sub_eq_add_neg, mulVec_transpose]
 
 /-- A scalar instance of the sufficiency part, for a horizon `T > 0`: for `ẋ = u` (`A = 0`,
 `B = 1`) with the cost

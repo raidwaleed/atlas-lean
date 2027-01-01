@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Dynamics.SymbolicDynamics.MissingPatternEntropyGap
 import MathlibExt.TheoryOfComputation.FullShiftEntropy
+import Mathlib.Algebra.Group.TypeTags.Finite
 
 /-!
 # Tests for the missing-pattern entropy gap

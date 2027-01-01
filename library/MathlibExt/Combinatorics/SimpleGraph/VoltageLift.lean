@@ -363,8 +363,7 @@ private lemma half_inj (p : G.Walk r r) (hp : p.IsCycle) (s : Γ) :
   rw [show i / L * p.length + i % L = i from split_pos L i] at a
   rw [show j / L * p.length + j % L = j from split_pos L j] at b
   rw [a, b] at eq; obtain ⟨v, h⟩ := Prod.mk.inj eq
-  have off : i % L = j % L := hp.getVert_injOn'
-    (by change _ ≤ L - 1; omega) (by change _ ≤ L - 1; omega) v
+  have off : i % L = j % L := hp.getVert_injOn' (Set.mem_Iio.mpr m) (Set.mem_Iio.mpr m') v
   rw [off] at h; have pow := mul_left_cancel (mul_right_cancel h)
   have lap : i / L = j / L := by
     have e := pow_inj_mod.mp pow; simpa [Nat.mod_eq_of_lt bi, Nat.mod_eq_of_lt bj] using e
@@ -384,7 +383,7 @@ public theorem circuit_isCycle [Finite Γ] (p : G.Walk r r) (hp : p.IsCycle) (s 
     exact hp.three_le_length.trans (Nat.le_mul_of_pos_left _ (orderOf_pos _))
   apply Walk.isCycle_iff_isPath_dropLast_and_le_length.mpr; refine ⟨?_, sz⟩
   apply (Walk.IsPath.getVert_injOn_iff q.dropLast).mp; intro i hi j hj eq
-  simp only [Set.mem_ofPred_eq, Walk.length_dropLast] at hi hj
+  simp only [Set.mem_Iic, Walk.length_dropLast] at hi hj
   have a : i < q.length := by omega
   have b : j < q.length := by omega
   rw [Walk.getVert_dropLast a, Walk.getVert_dropLast b] at eq; exact half_inj A p hp s a b eq
@@ -426,7 +425,7 @@ private lemma overlap [Finite Γ] (p : G.Walk r r) (hp : p.IsCycle) {s t : Γ} {
   obtain ⟨i, hi, z, zm, eq⟩ := (normal_form A p hp s y).mp ys
   obtain ⟨j, hj, w, wm, eq'⟩ := (normal_form A p hp t y).mp yt
   obtain ⟨off, h⟩ := Prod.mk.inj (eq.trans eq'.symm)
-  have ij : i = j := hp.getVert_injOn' (by change i ≤ _; omega) (by change j ≤ _; omega) off
+  have ij : i = j := hp.getVert_injOn' (Set.mem_Iio.mpr hi) (Set.mem_Iio.mpr hj) off
   subst j; have sw := mul_right_cancel h
   have e : s⁻¹ * t = z * w⁻¹ := by
     calc s⁻¹ * t = s⁻¹ * (t * w) * w⁻¹ := by group

@@ -271,12 +271,12 @@ theorem covers_base : Covers 1 0 false base := by
     have h1 (s i : ℕ) : (layer s).read i 1 = if s = 0 then 1 else 0 := by
       change (planeShift _ (1 : Poly)).coeff (planeExp (powers s i).1 (powers s i).2) = _
       rw [map_one, MvPolynomial.coeff_one]
-      have he : 0 = planeExp (powers s i).1 (powers s i).2 ↔ s = 0 := by
+      have he : planeExp (powers s i).1 (powers s i).2 = 0 ↔ s = 0 := by
         have := powers_sum s i
         constructor
         · intro h
           have hd := planeExp_degree (powers s i).1 (powers s i).2
-          rw [← h] at hd
+          rw [h] at hd
           simp at hd
           omega
         · intro h

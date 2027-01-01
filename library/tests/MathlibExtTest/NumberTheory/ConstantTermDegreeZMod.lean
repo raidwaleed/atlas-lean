@@ -49,6 +49,7 @@ private theorem cartier_monomial_multiple :
     · rintro rfl
       rfl
   simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, hScale]
+  grind
 
 private theorem cartier_monomial_nonmultiple :
     laurentCartier 3 (monomial (-1)) = 0 := by
@@ -60,7 +61,8 @@ private theorem cartier_monomial_nonmultiple :
     change -1 = 3 * j 0 at hi
     omega
   simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, h, ite_false,
-    AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+    AddMonoidAlgebra.coeff_zero, zero_apply]
+  grind
 
 private abbrev iterate (ks : List ℕ) :=
   ks.foldl (fun R k => laurentCartier 3 (monomial (-2) ^ k * R)) (monomial (-1))

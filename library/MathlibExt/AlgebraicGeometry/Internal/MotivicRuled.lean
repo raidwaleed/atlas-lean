@@ -103,7 +103,8 @@ remaining coordinates, over every algebraically closed extension. -/
 def Test (P : Ideal (RingOf k τ)) (p : RingOf k τ) : Prop :=
   ∀ (L : Type) [_f : Field L] [_a : Algebra k L] [_c : IsAlgClosed L] (x t : L) (z : τ → L),
     Transcendental k x → Transcendental k t → ∃ j : RingOf k τ →ₐ[k] L,
-      P ≤ RingHom.ker j ∧ j p = x ∧ j (X (.inr none)) = t ∧ ∀ l, j (X (.inr (some l))) = z l
+      P ≤ RingHom.ker (RingHomClass.toRingHom j) ∧ j p = x ∧ j (X (.inr none)) = t ∧
+        ∀ l, j (X (.inr (some l))) = z l
 
 /-- Independence follows by lifting a generic tuple through the chart. -/
 theorem independent {p : RingOf k τ} (h : Test P p) :
@@ -145,7 +146,7 @@ theorem independent {p : RingOf k τ} (h : Test P p) :
   rw [← hw']
   have hf : Function.Injective f := lineMap_injective P
   refine independent_at_generic (g := H) ?_ w (by rwa [hw])
-  rw [(RingHom.injective_iff_ker_eq_bot f).mp hf]
+  rw [(RingHom.injective_iff_ker_eq_bot f.toRingHom).mp hf]
   exact bot_le
 
 end Centre

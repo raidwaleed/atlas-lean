@@ -97,7 +97,7 @@ private lemma memLp_weighted_norm {s : ℝ} (hs₀ : -(1 / 2) < s)
         push_cast
         ring
       · simp [indicator_of_notMem hx]
-    refine ((hI.const_mul C).add (g.memLp 2).norm).mono'
+    refine ((hI.const_mul C).add (g.memLp 2 two_ne_zero).norm).mono'
       (f := fun ξ ↦ ‖ξ‖ ^ s * ‖g ξ‖)
       (((by fun_prop : Measurable fun ξ : ℝ ↦ ‖ξ‖ ^ s).mul
         g.continuous.norm.measurable).aestronglyMeasurable) ?_
@@ -114,7 +114,7 @@ private lemma memLp_weighted_norm {s : ℝ} (hs₀ : -(1 / 2) < s)
       calc |ξ| ^ s * ‖g ξ‖ ≤ 1 * ‖g ξ‖ := mul_le_mul_of_nonneg_right this (norm_nonneg _)
         _ = ‖g ξ‖ := one_mul _
   · let xg := SchwartzMap.smulLeftCLM ℂ (fun ξ : ℝ ↦ ξ ^ ⌈s⌉₊) g
-    refine ((g.memLp 2).norm.add (xg.memLp 2).norm).mono'
+    refine ((g.memLp 2 two_ne_zero).norm.add (xg.memLp 2 two_ne_zero).norm).mono'
       (f := fun ξ ↦ ‖ξ‖ ^ s * ‖g ξ‖) (by fun_prop) ?_
     refine ae_of_all _ fun ξ ↦ ?_
     have h : ‖ξ‖ ^ s ≤ 1 + ‖ξ‖ ^ ⌈s⌉₊ := by

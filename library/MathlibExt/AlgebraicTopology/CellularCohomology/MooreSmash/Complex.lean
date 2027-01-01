@@ -54,8 +54,8 @@ variable {A} {B : Type} [AddCommGroup B]
 def map (f : A →+ B) : complex p n k A ⟶ complex p n k B :=
   CochainComplex.ofHom (fun _ => ModuleCat.ofHom (f.compLeft _).toIntLinearMap) fun j => by
     apply ModuleCat.hom_ext; ext x : 1
-    change (complex p n k B).d j (j + 1) (f ∘ x) = f ∘ ((complex p n k A).d j (j + 1) x)
-    rw [d_apply, d_apply, diff_natural]; exact (map_nsmul (f.compLeft _) p _).symm
+    change f ∘ ((complex p n k A).d j (j + 1) x) = (complex p n k B).d j (j + 1) (f ∘ x)
+    rw [d_apply, d_apply, diff_natural]; exact map_nsmul (f.compLeft _) p _
 
 lemma mod_d (i j : ℕ) : (complex p n k (ZMod p)).d i j = 0 := by
   by_cases e : i+1 = j

@@ -51,7 +51,7 @@ public theorem IsTwoDTree.ncard_edgeSet {G : SimpleGraph V} (h : G.IsTwoDTree) :
       · exact (lt_asymm hji hba).elim
     · rintro ⟨e, he⟩
       induction e using Sym2.ind with
-      | h x y =>
+      | mk x y =>
         obtain ⟨i, rfl⟩ := v.surjective x
         obtain ⟨j, rfl⟩ := v.surjective y
         change G.Adj (v i) (v j) at he

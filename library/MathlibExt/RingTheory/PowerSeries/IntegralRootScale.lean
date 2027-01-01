@@ -63,7 +63,7 @@ public theorem rules (n : ℕ) (hn : 2 ≤ n) :
   have hprod (p : ℕ) : (∏ q ∈ n.primeFactors, q).factorization p =
       if p ∈ n.primeFactors then 1 else 0 := by
     rw [Nat.factorization_prod_apply hq]
-    refine (Finset.sum_congr rfl ?_).trans (Finset.sum_ite_eq' n.primeFactors p (fun _ ↦ 1))
+    refine (Finset.sum_congr rfl ?_).trans (Finset.sum_ite_eq n.primeFactors p (fun _ ↦ 1))
     intro q h
     rw [(Nat.prime_of_mem_primeFactors h).factorization, Finsupp.single_apply]
   refine ⟨fun _ ↦ Nat.mem_primeFactors_of_ne_zero hn0, rfl, hprod, ?_⟩

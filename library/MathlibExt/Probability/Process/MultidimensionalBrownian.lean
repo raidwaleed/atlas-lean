@@ -114,9 +114,9 @@ private lemma standard [NeZero d] (hb : IsBrownianVector B 0 P) :
   have hg := jointGaussian hb
   have law (s t : ℝ≥0) (hst : s ≤ t) (i : Fin d) :
       HasLaw (fun ω ↦ B t ω i - B s ω i) (gaussianReal 0 (t - s)) P := by
-    have hd : nndist t.val s.val = t - s := by
+    have hd : nnDist t.val s.val = t - s := by
       apply NNReal.eq
-      rw [coe_nndist, Real.dist_eq, NNReal.coe_sub hst]
+      rw [coe_nnDist, Real.dist_eq, NNReal.coe_sub hst]
       exact abs_of_nonneg (sub_nonneg.mpr hst)
     simpa only [Pi.sub_def, hd] using (h i).hasLaw_sub t s
   have hzero : ∀ᵐ ω ∂P, B 0 ω = 0 := by

@@ -285,7 +285,7 @@ theorem fourier_randomTransposition {n : ℕ} [NeZero n] {V : Type*} [AddCommGro
   classical
   have hn : 2 ≤ n := by
     have h2 := Equiv.Perm.card_support_eq_two.mpr hτ
-    have := Finset.card_le_univ τ.support
+    have := Finset.card_le_univ τ.supportFinset
     simp only [Fintype.card_fin] at this
     omega
   rw [fourier_eq_smul_one_of_isClassFunction ρ _ (fun g h => by
@@ -487,7 +487,7 @@ theorem four_mul_tvDist_randomTransposition_sq_le {n : ℕ} [NeZero n] {ι : Typ
             ((V i).character τ / Module.finrank ℂ (V i))) ^ (2 * k)).re := by
   have hn : 1 ≤ n := by
     have h2 := Equiv.Perm.card_support_eq_two.mpr hτ
-    have := Finset.card_le_univ τ.support
+    have := Finset.card_le_univ τ.supportFinset
     simp only [Fintype.card_fin] at this
     omega
   refine (upper_bound_lemma V hinj hsurj _ (sum_randomTransposition_convPow k)).trans (le_of_eq ?_)

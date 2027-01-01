@@ -93,10 +93,11 @@ private lemma adj (a : E) (F G : P) : ip (up a F) G = ip F (L a G) := by
     | add p q hp hq => simp [map_add, hp, hq, mul_add]
     | monomial i c =>
       rw [L_mono, coeff_monomial, coeff_monomial]; by_cases le : a ≤ i
-      · simp only [tsub_eq_iff_eq_add_of_le le, add_comm b a]
+      · simp only [eq_tsub_iff_add_eq_of_le le, add_comm b a]
         split_ifs with h <;> simp [h, mul_comm]
       · have neq : i ≠ a + b := fun h ↦ le (h ▸ le_self_add)
         simp [fall_zero le, neq]
+        grind
   induction F using MvPolynomial.induction_on' with
   | add p q hp hq => simp only [up, mul_add, map_add, LinearMap.add_apply] at hp hq ⊢; rw [hp, hq]
   | monomial b c =>

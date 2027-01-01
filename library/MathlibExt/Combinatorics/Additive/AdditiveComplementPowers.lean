@@ -2635,6 +2635,7 @@ private theorem eval_auxPoly {s : ℕ} (mono : Fin s → ℕ × ℕ × ℕ) (g :
 private theorem coeff_monomial_apply {A : Type*} [Semiring A] (n j : ℕ) (r : A) :
     (Polynomial.monomial n r).coeff j = if n = j then r else 0 := by
   rw [Polynomial.coeff_monomial, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 private theorem coeff_auxPoly {s : ℕ} (mono : Fin s → ℕ × ℕ × ℕ) (g : Fin s → ℤ) (j : ℕ) :
     (auxPoly mono g).coeff j = ∑ m, if (mono m).2.1 = j then

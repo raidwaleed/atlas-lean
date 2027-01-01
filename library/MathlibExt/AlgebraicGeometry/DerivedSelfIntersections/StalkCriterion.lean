@@ -115,12 +115,12 @@ theorem eq_zero_of_stalk {M N : X.Modules} (g : M ⟶ N)
     (h : ∀ x : X, (stalk x).map g = 0) : g = 0 := by
   apply (toPresheaf X).map_injective
   ext U s
-  apply TopCat.Presheaf.section_ext (⟨_, N.isSheaf⟩ : TopCat.Sheaf Ab.{u} X) U
+  apply TopCat.Presheaf.section_ext (⟨_, N.isSheaf⟩ : TopCat.Sheaf Ab.{u} X) U.unop
   intro x hx
   have e : (stalk x).map g = (stalk x).map (0 : M ⟶ N) := by rw [h, Functor.map_zero]
   exact (SheafOfModules.moduleStalk_map_germ X.sheaf x (M := M) (N := N)
-    g U hx s).symm.trans ((ConcreteCategory.congr_hom e _).trans
-      (SheafOfModules.moduleStalk_map_germ X.sheaf x (M := M) (N := N) (0 : M ⟶ N) U hx s))
+    g U.unop hx s).symm.trans ((ConcreteCategory.congr_hom e _).trans
+      (SheafOfModules.moduleStalk_map_germ X.sheaf x (M := M) (N := N) (0 : M ⟶ N) U.unop hx s))
 
 /-- Pullback kills a morphism if extension of scalars kills its map of
 stalks at every source point. Use naturality of `pullbackStalk`. -/
@@ -153,7 +153,7 @@ theorem isFormal_of_stalkComparison [IsClosedImmersion i] [HasDerivedPullbacks.{
   let q : G.obj P ⟶ G.obj W := CochainComplex.ofHom (fun j => (pullback i).map (π j))
     (fun j => by
       rw [hd, Limits.comp_zero]
-      change _ = (pullback i).map (P.d j (j + 1)) ≫ _
+      change (pullback i).map (P.d j (j + 1)) ≫ _ = _
       rw [pullback_map_zero i _ (hP j), Limits.zero_comp])
   let r := G.map (augmentation P (G := freeLayer p) (structureAdjunction p).counit) ≫ q
   have : QuasiIso r :=

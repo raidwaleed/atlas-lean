@@ -134,7 +134,7 @@ omit [NumberField K] [NumberField M] [NumberField L] [IsGalois K L] [IsGalois M 
 theorem resAut_ker (g : Gal(L/K)) : resAut K M L g = 1 ↔ g ∈ (subAut K M L).range := by
   constructor
   · intro h
-    refine ⟨{ g.toRingEquiv with commutes' := fun x => ?_ }, ?_⟩
+    refine ⟨AlgEquiv.ofCommutes g.toRingEquiv fun x => ?_, ?_⟩
     · change g (algebraMap M L x) = _
       rw [← g.restrictNormal_commutes M x]
       change algebraMap M L ((resAut K M L g) x) = _

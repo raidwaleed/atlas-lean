@@ -219,6 +219,7 @@ private lemma coeff_form (a : Vec d n) (i : Mon d n) : (form d n a).coeff i.1 = 
   · intro j _ h
     have hj : j.1 ≠ i.1 := fun e => h (Subtype.ext e)
     simp [coeff_monomial, hj]
+    grind
   · simp
 
 /-- The form associated to an integer coefficient vector is homogeneous of degree `d`. -/
@@ -280,7 +281,7 @@ private lemma vector_spec (V : 𝕍 d n) : Primitive d n (vector d n V) ∧
   · refine ⟨(denLCM n V.rep.1 : ℚ) / content n V.rep.1,
       div_ne_zero (by exact_mod_cast denLCM_ne V.rep.1) (by exact_mod_cast hg), ?_⟩
     ext m
-    rw [coeff_smul, smul_eq_mul]
+    rw [MvPolynomial.coeff_smul, smul_eq_mul]
     by_cases hm : m.degree = d
     · let i : Mon d n := ⟨m, hm⟩
       rw [show m = i.1 from rfl, coeff_form, div_mul_eq_mul_div,
@@ -291,7 +292,7 @@ private lemma vector_spec (V : 𝕍 d n) : Primitive d n (vector d n V) ∧
 private lemma proportional_unique {a b : Vec d n} (ha : Primitive d n a) (hb : Primitive d n b)
     {q : ℚ} (he : form d n a = q • form d n b) : a = b ∨ a = -b := by
   have hs (i : Mon d n) : (a i : ℚ) = q * (b i : ℚ) := by
-    rw [← coeff_form a i, he, coeff_smul, coeff_form, smul_eq_mul]
+    rw [← coeff_form a i, he, MvPolynomial.coeff_smul, coeff_form, smul_eq_mul]
   have hu : IsUnit (q.den : ℤ) := by
     apply hb
     intro i

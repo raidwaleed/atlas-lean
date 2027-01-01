@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Algebra.Homology.SpectralSequence.NativeRestartStageComparison
 public import MathlibExt.CategoryTheory.Abelian.EpiSubobjectCorrespondence
+import Mathlib.CategoryTheory.Category.GaloisConnection
 
 /-!
 # Cycle and boundary images after a finite page restriction

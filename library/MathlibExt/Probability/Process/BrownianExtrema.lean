@@ -55,7 +55,7 @@ private lemma sample_max {f : ℝ≥0 → ℝ} (hf : Continuous f) {a b x : ℝ�
   let F (t : Icc a b) := f t
   calc
     (⨆ n : ℕ, F (d n)) = ⨆ t : range d, F t := (iSup_range' F d).symm
-    _ = ⨆ t : Icc a b, F t := hd.ciSup' (hf.comp continuous_subtype_val)
+    _ = ⨆ t : Icc a b, F t := hd.ciSup' (hf.comp continuous_subtypeVal)
     _ = f x := hm.iSup_eq hx
 
 private lemma separated (hB : IsBrownianReal B P) {a b c d : ℝ≥0} (hab : a ≤ b)
@@ -75,8 +75,8 @@ private lemma separated (hB : IsBrownianReal B P) {a b c d : ℝ≥0} (hab : a �
   have hR : AEMeasurable R P := .iSup fun i ↦ (hB.aemeasurable _).sub (hB.aemeasurable _)
   have hV := hB.hasLaw_sub c b
   have hn (u : ℝ) : P {ω | V ω = u} = 0 := by
-    have hv : nndist c.val b.val ≠ 0 :=
-      fun he ↦ (show b.val < c.val from hbc).ne' (nndist_eq_zero.mp he)
+    have hv : nnDist c.val b.val ≠ 0 :=
+      fun he ↦ (show b.val < c.val from hbc).ne' (nnDist_eq_zero.mp he)
     have := nullSingletonClass_gaussianReal (μ := 0) hv
     exact (hV.measure_eq (measurableSet_singleton u)).trans (measure_singleton _)
   have hPast (u : ℝ≥0) (hu : b ≤ u) :

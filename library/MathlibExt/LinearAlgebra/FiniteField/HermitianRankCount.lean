@@ -52,8 +52,7 @@ private theorem exists_frame (W : Submodule K (Fin n → K)) (hW : finrank K W =
   obtain ⟨l, hl⟩ := p.exists_leftInverse_of_injective
     (LinearMap.ker_eq_bot.mpr (Subtype.val_injective.comp e.injective))
   refine ⟨p.toMatrix', l.toMatrix', ?_, ?_⟩
-  · change LinearMap.range (Matrix.toLin' p.toMatrix') = W
-    rw [Matrix.toLin'_toMatrix']
+  · rw [LinearMap.mulVecLin_toMatrix']
     exact (LinearMap.range_comp_of_range_eq_top _ e.range).trans W.range_subtype
   · rw [← LinearMap.toMatrix'_comp, hl, LinearMap.toMatrix'_id]
 
@@ -126,9 +125,10 @@ private theorem split_image (K : Type*) [Field K] [StarRing K] [Finite K] (n r :
   let fiber (W : T) := {A : Matrix (Fin n) (Fin n) K //
     A.IsHermitian ∧ LinearMap.range A.mulVecLin = W.val}
   let e : (Σ W : T, fiber W) ≃ {A : Matrix (Fin n) (Fin n) K // A.IsHermitian ∧ A.rank = r} := {
-    toFun := fun ⟨W, A, hA, hr⟩ ↦ ⟨A, hA, (show finrank K (LinearMap.range A.mulVecLin) = r by
+    toFun := fun ⟨W, A, hA, hr⟩ ↦ ⟨A, hA, A.finrank_range_mulVecLin.symm.trans (by
       rw [hr]; exact W.2)⟩
-    invFun := fun ⟨A, hA, hr⟩ ↦ ⟨⟨LinearMap.range A.mulVecLin, hr⟩, A, hA, rfl⟩
+    invFun := fun ⟨A, hA, hr⟩ ↦ ⟨⟨LinearMap.range A.mulVecLin,
+      A.finrank_range_mulVecLin.trans hr⟩, A, hA, rfl⟩
     left_inv := by
       rintro ⟨⟨W, hw⟩, A, hA, hr⟩
       change LinearMap.range A.mulVecLin = W at hr

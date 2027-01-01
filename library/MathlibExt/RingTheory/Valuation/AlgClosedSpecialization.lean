@@ -10,6 +10,7 @@ module
 public import MathlibExt.RingTheory.Valuation.CompleteExtension
 import Mathlib.FieldTheory.RatFunc.AsPolynomial
 import MathlibExt.RingTheory.Valuation.CommonExtension
+import Mathlib.RingTheory.MvPolynomial.Tower
 
 /-!
 # Embeddings of valued fields in ultrapowers
@@ -85,7 +86,7 @@ private theorem exists_valuation_cut {x : C} (hx : 1 < w x) (γ : Γ) (S : Finse
   · obtain ⟨e, rfl⟩ := h
     exact ⟨e, fun _ _ ↦ ⟨.rfl, .rfl⟩⟩
   push Not at h
-  have h0 : 0 < γ := zero_lt_iff.2 (map_zero w ▸ (h 0).symm)
+  have h0 : 0 < γ := pos_iff_ne_zero.2 (map_zero w ▸ (h 0).symm)
   obtain ⟨a, ha, ha'⟩ := (insert 0 (S.filter (w · < γ))).exists_max_image w ⟨0, by simp⟩
   have haγ : w a < γ := by
     obtain rfl | ha := Finset.mem_insert.1 ha
@@ -206,8 +207,8 @@ private theorem mul_pow_le_mul_pow_iff (h : ∀ a b, w a ≤ w b ↔ w' a ≤ w'
       (w k * x ^ n ≤ w l * x ^ m ↔ w' k * x' ^ n ≤ w' l * x' ^ m) ∧
       (w l * x ^ m ≤ w k * x ^ n ↔ w' l * x' ^ m ≤ w' k * x' ^ n) := by
     obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le' hmn
-    simp only [pow_add, ← mul_assoc, mul_le_mul_iff_left₀ (pow_pos (zero_lt_iff.2 hx0) m),
-      mul_le_mul_iff_left₀ (pow_pos (zero_lt_iff.2 (h0.not.1 hx0)) m)]
+    simp only [pow_add, ← mul_assoc, mul_le_mul_iff_left₀ (pow_pos (pos_iff_ne_zero.2 hx0) m),
+      mul_le_mul_iff_left₀ (pow_pos (pos_iff_ne_zero.2 (h0.not.1 hx0)) m)]
     obtain rfl | hd := eq_or_ne d 0
     · simpa using And.intro (h k l) (h l k)
     obtain rfl | hk := eq_or_ne k 0
@@ -417,7 +418,7 @@ private theorem Specializes.of_germ {C L ι I : Type*} [Finite ι] [Field C] [Fi
     | add p q hp hq => simp only [map_add, hp, hq]; rfl
     | mul_X p i hp => simp only [map_mul, hp, MvPolynomial.aeval_X, ← hg]; rfl
   obtain ⟨s, hs⟩ := (isNoetherianRing_iff_ideal_fg _).1 inferInstance
-    (RingHom.ker (MvPolynomial.aeval a : MvPolynomial ι C →ₐ[C] L))
+    (RingHom.ker (RingHomClass.toRingHom (MvPolynomial.aeval a : MvPolynomial ι C →ₐ[C] L)))
   have h1 : ∀ᶠ ω in F, ∀ p ∈ s, p.aeval (g · ω) = 0 := by
     refine (eventually_all_finset s).2 fun p hps ↦ Germ.coe_eq.1 ((hp p).symm.trans ?_)
     rw [show p.aeval a = 0 from hs.le (Ideal.subset_span hps), map_zero]
@@ -433,7 +434,8 @@ private theorem Specializes.of_germ {C L ι I : Type*} [Finite ι] [Field C] [Fi
       exact (coe_mem_nonunits_ultrapower.1 hi).mono fun _ ↦ mem_nonunits_comap_iff.1
   obtain ⟨ω, h1, h2⟩ := (h1.and (eventually_all.2 h2)).exists
   refine ⟨(g · ω), fun p hp ↦ ?_, h2⟩
-  exact (Ideal.span_le.2 h1 : _ ≤ RingHom.ker (MvPolynomial.aeval (g · ω))) (hs.ge hp)
+  exact (Ideal.span_le.2 h1 :
+    _ ≤ RingHom.ker (RingHomClass.toRingHom (MvPolynomial.aeval (g · ω)))) (hs.ge hp)
 
 /-- Finite families of the algebraic closure of `C(x)` specialize. -/
 private theorem specializes_algebraicClosure {C : Type v} {L : Type u} {ι : Type*} [Finite ι]

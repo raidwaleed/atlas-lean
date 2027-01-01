@@ -161,7 +161,8 @@ private theorem exists_gram_mulVec_eq_synth (x : ι → Fin d → ℝ) (w : ι �
     apply Submodule.eq_of_le_of_finrank_eq
     · rintro _ ⟨y, rfl⟩
       exact ⟨X *ᵥ y, Matrix.mulVec_mulVec y Xᵀ X⟩
-    · exact X.rank_transpose_mul_self.trans X.rank_transpose.symm
+    · rw [finrank_range_mulVecLin, finrank_range_mulVecLin, rank_transpose_mul_self,
+        rank_transpose]
   change synth x (fun i => w i * a i) ∈ range (gram x w).mulVecLin
   rw [hgram, hrange]
   refine ⟨fun i => Real.sqrt (w i) * a i, ?_⟩

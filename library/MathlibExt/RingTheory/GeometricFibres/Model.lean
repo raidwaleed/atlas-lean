@@ -98,7 +98,8 @@ private theorem principal_ker_of_integral [IsIntegrallyClosed R] {ι : Type u} [
     {t : ι → F} (ht : AlgebraicIndependent R t) (z : F)
     (hz : IsIntegral (Algebra.adjoin R (Set.range t)) z) :
     ∃ P : MvPolynomial (Option ι) R, P ≠ 0 ∧
-      RingHom.ker (MvPolynomial.aeval (R := R) fun i : Option ι ↦ i.elim z t) = Ideal.span {P} := by
+      RingHom.ker (RingHomClass.toRingHom
+        (MvPolynomial.aeval (R := R) fun i : Option ι ↦ i.elim z t)) = Ideal.span {P} := by
   let T := Algebra.adjoin R (Set.range t)
   let e := ht.mvPolynomialOptionEquivPolynomialAdjoin
   let p := minpoly T z

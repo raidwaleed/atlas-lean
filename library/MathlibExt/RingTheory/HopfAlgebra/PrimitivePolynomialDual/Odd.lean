@@ -211,11 +211,6 @@ Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatch
 author's online edition, §3.C, Example 3C.11, printed p. 290. -/
 def characteristicTwo (h : (2 : R) = 0) : Model R ≃ₐ[R] finiteDual R :=
   AlgEquiv.ofLinearEquiv (collectEquiv R) (by
-    apply Subtype.ext; apply dual_ext R; intro n
-    change functional R 1 (X ^ n) = (1 : Full R) (X ^ n)
-    rw [← reader_zero, reader_power]; obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
-    · rw [functional_even]; change (1 : Full R) (X ^ k) = _; rw [← reader_zero, reader_power]; simp
-    · rw [functional_odd]; change (0 : R) = _; simp) (by
     intro a b; apply Subtype.ext; apply dual_ext R; intro n
     change functional R (a * b) (X ^ n) = ((collect R a).val * (collect R b).val) (X ^ n)
     rw [product_power, signedDiagonal, aeval_X_pow, conv_power]

@@ -58,9 +58,9 @@ theorem local_fractions [IsAlgClosed k] [Algebra.FiniteType k A] (d : A)
     apply Ideal.mem_sInf.mpr
     rintro m ⟨hle, hm⟩
     obtain ⟨φ, heqPoint⟩ := SurfaceHilbertSchemes.exists_point_of_maximal (k := k) m
-    have hφ : RingHom.ker φ = m := heqPoint
+    have hφ (x : A) : x ∈ m ↔ φ x = 0 := by rw [← heqPoint]; exact RingHom.mem_ker
     by_contra hn
-    rw [← hφ, RingHom.mem_ker] at hn
+    rw [hφ] at hn
     obtain ⟨z, hz⟩ := hpoint φ hn
     obtain ⟨b, hb, n, t, ht, he⟩ := h z (by rwa [← hz])
     have hmem : b ^ (n + 1) ∈ I := by
@@ -73,7 +73,7 @@ theorem local_fractions [IsAlgClosed k] [Algebra.FiniteType k A] (d : A)
         · rw [he y hy]
       rw [hh]; exact mul_mem b.property ht
     have hx := hle hmem
-    rw [←hφ, RingHom.mem_ker, map_pow, hz] at hx
+    rw [hφ, map_pow, hz] at hx
     exact pow_ne_zero _ hb hx
   obtain ⟨m, hm⟩ := hd
   exact ⟨m, _, hm, fun _ _ ↦ rfl⟩
@@ -608,7 +608,7 @@ private theorem transcendent {F : Type u} [Field F] [Algebra k F] (V : Submodule
   by_contra! hn
   have hle : V ≤ (Algebra.linearMap k F).range := by
     intro z hz
-    have ha : IsAlgebraic k z := not_not.mp (hn z hz)
+    have ha : IsAlgebraic k z := hn z hz
     have := Algebra.finite_adjoin_simple_of_isIntegral ha.isIntegral
     obtain ⟨c, hc⟩ := (IsAlgClosed.algebraMap_bijective_of_isIntegral
       (k := k) (K := Algebra.adjoin k ({z} : Set F))).2 ⟨z, Algebra.self_mem_adjoin_singleton k z⟩

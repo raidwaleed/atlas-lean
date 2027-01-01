@@ -186,6 +186,6 @@ theorem mapHomologicalComplexExtendIso_homology_inv
   have hInv := congrArg Iso.inv hIso
   dsimp [α, β, γ, δ, ε] at hInv
   simpa only [Category.assoc, HomologicalComplex.homologyFunctor_map,
-    HomologicalComplex.extendHomologyFunctorIso_inv_app] using hInv.symm
+    HomologicalComplex.extendHomologyFunctorIso_inv_app] using! hInv.symm
 
 end CategoryTheory.Functor

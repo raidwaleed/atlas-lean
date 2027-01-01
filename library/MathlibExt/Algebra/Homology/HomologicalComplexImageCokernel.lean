@@ -78,7 +78,7 @@ theorem imageCokernelHomologyIso_naturality {K' L' : HomologicalComplex C c}
     {g : K' ⟶ L'} (a : Arrow.mk f ⟶ Arrow.mk g) (i : ι) :
     homologyMap (Abelian.imageCokernelMap f a) i ≫ (imageCokernelHomologyIso g i).hom =
       (imageCokernelHomologyIso f i).hom ≫
-        homologyMap (cokernel.map f g a.left a.right a.w.symm) i := by
+        homologyMap (cokernel.map f g a.left a.right a.w) i := by
   rw [imageCokernelHomologyIso_hom, imageCokernelHomologyIso_hom,
     ← homologyMap_comp, ← homologyMap_comp, Abelian.imageCokernelIso_naturality]
 
@@ -112,11 +112,11 @@ theorem coimageCokernelHomologyIso_naturality {K' L' : HomologicalComplex C c}
     {g : K' ⟶ L'} (a : Arrow.mk f ⟶ Arrow.mk g) (i : ι) :
     homologyMap (Abelian.coimageCokernelMap f a) i ≫ (coimageCokernelHomologyIso g i).hom =
       (coimageCokernelHomologyIso f i).hom ≫
-        homologyMap (cokernel.map f g a.left a.right a.w.symm) i := by
+        homologyMap (cokernel.map f g a.left a.right a.w) i := by
   change homologyMap (Abelian.coimageCokernelMap f a) i ≫
       homologyMap (Abelian.coimageCokernelIso g).hom i =
     homologyMap (Abelian.coimageCokernelIso f).hom i ≫
-      homologyMap (cokernel.map f g a.left a.right a.w.symm) i
+      homologyMap (cokernel.map f g a.left a.right a.w.symm.symm) i
   rw [← homologyMap_comp, ← homologyMap_comp, Abelian.coimageCokernelIso_naturality]
 
 end HomologicalComplex

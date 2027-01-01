@@ -34,10 +34,10 @@ variable (A : Type*) [CommRing A] {K : Type*} [Field K] [Algebra A K]
 attribute [local instance] Polynomial.algebra in
 private theorem kernel_prime_height_of_isLocalization (S : Submonoid A) [IsLocalization S K]
     (y : K) :
-    (RingHom.ker (aeval (R := A) (y : A[y]))).IsPrime ∧
-    (RingHom.ker (aeval (R := A) (y : A[y]))).height = 1 := by
+    (RingHom.ker (RingHomClass.toRingHom (aeval (R := A) (y : A[y])))).IsPrime ∧
+    (RingHom.ker (RingHomClass.toRingHom (aeval (R := A) (y : A[y])))).height = 1 := by
   let J := RingHom.ker (evalRingHom y)
-  have hker : RingHom.ker (aeval (R := A) (y : A[y])) = J.under A[X] := by
+  have hker : RingHom.ker (RingHomClass.toRingHom (aeval (R := A) (y : A[y]))) = J.under A[X] := by
     ext f
     change aeval (y : A[y]) f = 0 ↔ (f.map (algebraMap A K)).eval y = 0
     rw [eval_map_algebraMap, ← Algebra.adjoin_aeval_self]
@@ -60,8 +60,8 @@ Source: derived here. For the dimension formula, see [H. Matsumura, *Commutative
 (arXiv:1501.03411v4, 2015, p. 8)][epstein2015perinormalityv4] (not read; unverified). -/
 theorem kernel_prime_height [_hD : IsDomain A] [_hN : IsNoetherianRing A]
     [IsFractionRing A K] (y : K) :
-    (RingHom.ker (aeval (R := A) (y : A[y]))).IsPrime ∧
-    (RingHom.ker (aeval (R := A) (y : A[y]))).height = 1 :=
+    (RingHom.ker (RingHomClass.toRingHom (aeval (R := A) (y : A[y])))).IsPrime ∧
+    (RingHom.ker (RingHomClass.toRingHom (aeval (R := A) (y : A[y])))).height = 1 :=
   kernel_prime_height_of_isLocalization A A⁰ y
 
 end FractionEvaluation

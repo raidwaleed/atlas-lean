@@ -146,7 +146,7 @@ private lemma recur (h : Tower N) (S : Finset F) (x : F) :
       · exact ⟨k + 1, by omega, by simp [hc, hk'.add_one]⟩
       · exact ⟨k + 1, by omega, by simp [hc, hk'.add_one]⟩
       · exact ⟨k, le_rfl, by simp [hc, hk']⟩
-    obtain ⟨w, hw, hw'⟩ := IsConcreteLE.exists_of_lt (h.lt l)
+    obtain ⟨w, hw, hw'⟩ := exists_mem_notMem_of_lt (h.lt l)
     refine ⟨p⁻¹ * w, l + 1, fun n hn q hq => ?_⟩
     have hwn : w * n ∈ N l := mul_mem hw (h.anti (by omega) hn)
     by_cases hqp : q = p
@@ -420,13 +420,13 @@ private lemma smul_mem_dom [Fintype D] (hD : 4 ≤ Nat.card D)
   suffices h : alternatingGroup D ≤ M.comap (sheets (s • U)) from h
   rw [← Perm.closure_three_cycles_eq_alternating, closure_le]
   intro π hπ
-  obtain ⟨l, hl⟩ : ∃ l, l ∉ π.support := by
+  obtain ⟨l, hl⟩ : ∃ l, l ∉ π.supportFinset := by
     by_contra! h
-    have h3 := Perm.IsThreeCycle.card_support hπ
+    have h3 := Perm.IsThreeCycle.card_supportFinset hπ
     rw [Finset.eq_univ_iff_forall.mpr h, Finset.card_univ, ← Nat.card_eq_fintype_card] at h3
     omega
   obtain ⟨σ, hσ, hG⟩ := exists_slide_mem hs l
-  rw [SetLike.mem_coe, mem_comap, ← conj_slide_sheets (Perm.notMem_support.mp hl) hσ]
+  rw [SetLike.mem_coe, mem_comap, ← conj_slide_sheets (Perm.notMem_supportFinset_iff.mp hl) hσ]
   exact conj_mem_of_le_normalizer hM hG (hU π (Perm.IsThreeCycle.mem_alternatingGroup hπ))
 
 end Slide
@@ -504,7 +504,7 @@ private lemma Tower.mem_dom {N : ℕ → Subgroup F} (h : Tower N) (hD : 5 ≤ N
       intro x hx hx'
       rw [hA', h.mem_even hx hx', Nat.even_add_one]
       exact ⟨h.anti k.le_succ hx, Iff.rfl⟩
-    obtain ⟨v, hv, hv'⟩ := IsConcreteLE.exists_of_lt (h.lt (k + 1))
+    obtain ⟨v, hv, hv'⟩ := exists_mem_notMem_of_lt (h.lt (k + 1))
     have hvA : v • A ∈ dom (grp D S (evenLayers N)) :=
       smul_mem_dom_grp (by omega) hS le_normalizer v hA
     have hN : (N (k + 1) : Set F) = A ∪ v • A := by

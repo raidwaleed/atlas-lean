@@ -51,7 +51,8 @@ instance tensorSignsUpNat : (up ℕ).TensorSigns where
   ε'_succ := by
     rintro p _ rfl
     dsimp
-    rw [pow_add, pow_one, mul_neg, mul_one]
+    erw [pow_add, pow_one, mul_neg, mul_one]
+    congr! <;> simp [eq_comm]
 
 /-- For every natural number n, the tensor sign of the nonnegative cochain shape is ε(n) = (−1)^n as
 a unit of ℤ. This is the coefficient multiplying the second-factor differential when the first

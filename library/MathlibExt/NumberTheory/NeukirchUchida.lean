@@ -120,7 +120,8 @@ private theorem exists_not_sq_mul_apply {F : Type*} [Field F] [NumberField F] (�
     rw [map_div₀]
     exact congrArg₂ (· / ·) (h p) (h q)
   -- a maximal ideal moved by `ρ`
-  obtain ⟨P, hPmax, hP⟩ : ∃ P : Ideal (𝓞 F), P.IsMaximal ∧ P.comap ρO ≠ P := by
+  obtain ⟨P, hPmax, hP⟩ : ∃ P : Ideal (𝓞 F),
+      P.IsMaximal ∧ P.comap (RingHomClass.toRingHom ρO) ≠ P := by
     by_contra! H
     have hI : ∀ I : Ideal (𝓞 F), I.map ρO.symm = I := by
       intro I
@@ -136,7 +137,7 @@ private theorem exists_not_sq_mul_apply {F : Type*} [Field F] [NumberField F] (�
     have hu : ∀ c : 𝓞 F, ∃ u : (𝓞 F)ˣ, c * u = ρO c := by
       intro c
       have h1 := hI (Ideal.span {ρO c})
-      rw [Ideal.map_span, Set.image_singleton, RingEquiv.symm_apply_apply] at h1
+      rw [Ideal.map_span, Set.image_singleton, RingHom.coe_coe, RingEquiv.symm_apply_apply] at h1
       exact Ideal.span_singleton_eq_span_singleton.mp h1
     have hne : ∀ n : ℕ, (θ : F) + n ≠ 0 := by
       intro n h
@@ -189,8 +190,9 @@ private theorem exists_not_sq_mul_apply {F : Type*} [Field F] [NumberField F] (�
       (fun a b hab => by simpa using hw_inj hab)
       (fun n => ⟨hw_int _, hbound _ (by omega)⟩) (NumberField.Embeddings.finite_of_norm_le F ℂ 2)
   -- an element `a ∈ P \ P ^ 2` with `ρ a ∉ P`
-  set Q := P.comap ρO with hQ
-  have hQmax : Q.IsMaximal := Ideal.comap_isMaximal_of_surjective ρO ρO.surjective
+  set Q := P.comap (RingHomClass.toRingHom ρO) with hQ
+  have hQmax : Q.IsMaximal := Ideal.comap_isMaximal_of_surjective
+    (RingHomClass.toRingHom ρO) ρO.surjective
   have hP0 : P ≠ ⊥ :=
     Ring.ne_bot_of_isMaximal_of_not_isField hPmax (NumberField.RingOfIntegers.not_isField F)
   obtain ⟨π, hπP, hπP2⟩ : ∃ π ∈ P, π ∉ P ^ 2 := by
@@ -198,7 +200,7 @@ private theorem exists_not_sq_mul_apply {F : Type*} [Field F] [NumberField F] (�
       refine lt_of_le_of_ne (Ideal.pow_le_self two_ne_zero) fun h => hPmax.ne_top ?_
       have h' : P * P = P * ⊤ := by rw [← sq, h, Ideal.mul_top]
       exact mul_left_cancel₀ (by simpa using hP0) h'
-    exact IsConcreteLE.exists_of_lt hlt
+    exact exists_mem_notMem_of_lt hlt
   have hcop : P ^ 2 ⊔ Q = ⊤ := by
     have h1 : Q ⊔ P = ⊤ := Ideal.IsMaximal.coprime_of_ne hQmax hPmax hP
     rw [sup_comm]
@@ -493,7 +495,7 @@ private theorem exists_pow_lt_valuation {L : Type*} [Field L] [CharZero L]
     refine ⟨a + 1, lt_of_lt_of_le ?_ (hvy ▸ hyz)⟩
     rw [pow_succ]
     calc A.valuation (q : L) ^ a * A.valuation (q : L) < A.valuation (q : L) ^ a * 1 :=
-          mul_lt_mul_of_pos_left hq1 (pow_pos (zero_lt_iff.mpr hq0) a)
+          mul_lt_mul_of_pos_left hq1 (pow_pos (pos_iff_ne_zero.mpr hq0) a)
       _ = A.valuation (q : L) ^ a := mul_one _
   obtain ⟨k, -, hk⟩ := exists_pow_le_of_lt_one hq hA ht
   refine ⟨k * N, lt_of_le_of_lt ?_ hN⟩
@@ -928,7 +930,7 @@ private theorem le_of_square_open {F : Type*} [Field F] [CharZero F] [Algebra.Is
       rw [map_mul, map_pow, map_pow]
       exact mul_le_of_le_one_right' (pow_le_one₀ zero_le ((A.valuation_le_one_iff _).mpr hx))
     have hz1 := hle.trans (pow_le_one₀ zero_le hp'.le)
-    rw [map_div₀, lt_div_iff₀ (zero_lt_iff.mpr ha')] at hm
+    rw [map_div₀, lt_div_iff₀ (pos_iff_ne_zero.mpr ha')] at hm
     rw [map_mul, map_pow, mul_comm]
     have ht : A.valuation z ^ 2 ≤ A.valuation (p : F) ^ m := by
       rw [sq]; exact (mul_le_of_le_one_right' hz1).trans hle
@@ -938,7 +940,7 @@ private theorem le_of_square_open {F : Type*} [Field F] [CharZero F] [Algebra.Is
       (inv_lt_one_of_one_lt₀ hx').le) (n := n)
     have hle' : (B.valuation x⁻¹ ^ n) ^ 2 ≤ B.valuation x⁻¹ ^ n := by
       rw [sq]; exact mul_le_of_le_one_right' hle
-    have hpos : 0 < B.valuation (a * r ^ 2) := zero_lt_iff.mpr
+    have hpos : 0 < B.valuation (a * r ^ 2) := pos_iff_ne_zero.mpr
       ((Valuation.ne_zero_iff _).mpr (mul_ne_zero ha0 (pow_ne_zero _ hr)))
     have he : (a * z ^ 2)⁻¹ = (x⁻¹ ^ n) ^ 2 / (a * r ^ 2) := by
       unfold z; rw [inv_pow, inv_pow]; field_simp
@@ -996,7 +998,7 @@ private theorem descends_root {F : Type*} [Field F] [CharZero F] [Algebra.IsAlge
   rw [map_pow] at he
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp he with he|he
   · exact he
-  have h2 : 0 < V.valuation 2 := zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr two_ne_zero)
+  have h2 : 0 < V.valuation 2 := pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff _).mpr two_ne_zero)
   have hiff : V.valuation (x - 1) < V.valuation 2 ↔ V.valuation (x + 1) < V.valuation 2 := by
     have h := valuation_invariant hV hs ha e ((x - 1)/2)
     rw [V.mem_nonunits_iff, V.mem_nonunits_iff, map_div₀, map_div₀ e, map_sub e,
@@ -1029,9 +1031,10 @@ private theorem open_of_descent {F L : Type*} [Field F] [Field L] [CharZero L] [
   refine ⟨4, hn, hu, fun x hx => ?_⟩
   have hl : V.valuation (i x) < V.valuation 4 := by
     have h := (hmem (x/4)).mp (U.mem_nonunits_iff.mpr (by
-      rw [map_div₀, div_lt_one₀ (zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr hn))]; exact hx))
+      rw [map_div₀, div_lt_one₀ (pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff _).mpr hn))]
+      exact hx))
     rwa [V.mem_nonunits_iff, map_div₀ i, map_ofNat, map_div₀,
-      div_lt_one₀ (zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr hn'))] at h
+      div_lt_one₀ (pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff _).mpr hn'))] at h
   obtain ⟨z, hz⟩ := hs _ ((hmem x).mp (U.mem_nonunits_iff.mpr (hx.trans_le hu)))
   rw [← sq] at hz
   obtain ⟨y, rfl⟩ := hd z (fun e he => descends_root hV hs ha e (by rwa [← hz, add_sub_cancel_left])
@@ -1468,7 +1471,7 @@ private theorem pullback_split_frob {K E : Type*} [Field K] [Field E] [Algebra K
     exact hn.elim (Nat.cast_ne_zero.mpr hp.ne_zero) (fun h => h (by simp))
   let r := (e.trans f.toRingEquiv).trans e.symm
   have hr (x : E) : e (r x) = f (e x) := e.apply_symm_apply _
-  let z : Gal(E/K) := AlgEquiv.ofRingEquiv (f := r) (by
+  let z : Gal(E/K) := AlgEquiv.ofCommutes r (by
     intro a
     apply e.injective
     rw [hr]
@@ -1732,7 +1735,7 @@ private theorem degree_one_of_frob {L N : Type*} [Field L] [NumberField L] [Fiel
   have hker : RingHom.ker v = P := by
     ext a
     rw [RingHom.mem_ker]
-    simp only [v, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+    simp only [v, RingHom.comp_apply, RingEquiv.coe_toRingHom,
       EmbeddingLike.map_eq_zero_iff, Subtype.ext_iff]
     change IsLocalRing.residue A (placeMap A i a) = 0 ↔ _
     rw [IsLocalRing.residue_eq_zero_iff]
@@ -1843,7 +1846,7 @@ private theorem finite_residue_restriction (p : ℕ) [Fact p.Prime] {A : Valuati
     fun _ _ => Algebra.IsIntegral.isIntegral _
   have : Finite L := Module.finite_of_finite (ZMod p)
   let r (u : A.decompositionSubgroup K) : Gal(ResidueField A/ZMod p) :=
-    AlgEquiv.ofRingEquiv (f := MulSemiringAction.toRingAut _ _ u) (by
+    AlgEquiv.ofCommutes (MulSemiringAction.toRingAut _ _ u) (by
       intro a
       rw [← ZMod.natCast_zmod_val a, map_natCast, map_natCast])
   let s (u : A.decompositionSubgroup K) := (r u).restrictNormal L
@@ -1895,7 +1898,7 @@ private theorem commutator_wild {A : ValuationSubring E} {g h : Gal(E/K)}
   have hdiff {u v : Gal(E/K)} (hu : u ∈ A.decompositionSubgroup K)
       (hv' : v ∈ A.decompositionSubgroup K) (hu' : ∀ x ∈ A, A.valuation (u x - x) < 1)
       (a : E) (ha : a ≠ 0) : A.valuation (u (v a) - u a * v a / a) < A.valuation a := by
-    have ha' : 0 < A.valuation a := zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr ha)
+    have ha' : 0 < A.valuation a := pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff _).mpr ha)
     have hm : v a / a ∈ A := by
       rw [← A.valuation_le_one_iff, map_div₀, hv v hv', div_self ha'.ne']
     have he : u (v a) - u a * v a / a = (u (v a / a) - v a / a) * u a := by
@@ -1923,7 +1926,7 @@ private theorem wild_pow_small {A : ValuationSubring E} {g : Gal(E/K)}
     (hg : ∀ x : E, x ≠ 0 → A.valuation (g x - x) < A.valuation x) (m : ℕ)
     (x : E) (hx : x ≠ 0) : A.valuation ((g ^ m) x - x) < A.valuation x := by
   induction m with
-  | zero => simpa using (zero_lt_iff.mpr ((Valuation.ne_zero_iff A.valuation).mpr hx))
+  | zero => simpa using (pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff A.valuation).mpr hx))
   | succ m ih =>
     have hv : A.valuation ((g ^ m) x) = A.valuation x := by
       have h := Valuation.map_add_eq_of_lt_right A.valuation ih
@@ -1944,7 +1947,7 @@ private theorem wild_improve {p : ℕ} {A : ValuationSubring E} (ha : A.LiesOver
   have hd : d ≠ 0 := sub_ne_zero.mpr hx
   have he (m : ℕ) : A.valuation ((g ^ m) x - x - m * d) < A.valuation d := by
     induction m with
-    | zero => simpa using (zero_lt_iff.mpr ((Valuation.ne_zero_iff A.valuation).mpr hd))
+    | zero => simpa using (pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff A.valuation).mpr hd))
     | succ m ih =>
       have ht : (g ^ (m + 1)) x - x - ↑(m + 1) * d =
           ((g ^ m) x - x - m * d) + ((g ^ m) d - d) := by
@@ -1955,7 +1958,7 @@ private theorem wild_improve {p : ℕ} {A : ValuationSubring E} (ha : A.LiesOver
   have hp : A.valuation ((p : E) * d) < A.valuation d := by
     rw [map_mul]
     simpa only [one_mul] using mul_lt_mul_of_pos_right (A.mem_nonunits_iff.mp ha)
-      (zero_lt_iff.mpr ((Valuation.ne_zero_iff A.valuation).mpr hd))
+      (pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff A.valuation).mpr hd))
   have h := (A.valuation.map_add _ _).trans_lt (max_lt (he p) hp)
   rwa [sub_add_cancel] at h
 
@@ -2087,7 +2090,7 @@ private theorem exists_subfield_uniformizer {p : ℕ} (hp : p.Prime) {A : Valuat
     have hy' : A.valuation y < 1 := he.trans_lt (pow_lt_one₀ zero_le h hn.ne')
     exact (pow_le_pow_of_le_one zero_le h.le hnN).trans (he ▸ inertia_valuation_bound hp ha hy hy')
   have hv : A.valuation (p : Qbar) < 1 := A.mem_nonunits_iff.mp ha
-  have hv0 : 0 < A.valuation (p : Qbar) := zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr
+  have hv0 : 0 < A.valuation (p : Qbar) := pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff _).mpr
     (Nat.cast_ne_zero.mpr hp.ne_zero))
   let P (m : ℕ) := ∃ x ∈ F, A.valuation x < 1 ∧ A.valuation (p : Qbar) ^ m ≤ A.valuation x ^ N
   have hex : ∃ m, P m := ⟨N, p, _root_.natCast_mem F p, hv, le_rfl⟩
@@ -2167,7 +2170,7 @@ private theorem tame_rotation {p : ℕ} (hp : p.Prime) {A : ValuationSubring Qba
     rw [← hβ, map_pow] at h
     have ht := pow_lt_one₀ zero_le hval (Nat.sub_pos_of_lt hn'.one_lt).ne'
     have hv := mul_lt_mul_of_pos_right ht
-      (zero_lt_iff.mpr ((Valuation.ne_zero_iff A.valuation).mpr hβ0))
+      (pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff A.valuation).mpr hβ0))
     rw [one_mul, ← pow_succ, Nat.sub_add_cancel hn'.pos] at hv
     exact hv.not_ge h
   have hgπ := (IntermediateField.mem_fixedField_iff _ _).mp hπ g ⟨hgI, hgM⟩
@@ -2296,7 +2299,7 @@ private theorem strict_p_power {p : ℕ} (hp : p.Prime) {A : ValuationSubring Qb
   refine ⟨ht, ?_⟩
   rw [← geom_sum_mul, map_mul]
   simpa only [one_mul] using mul_lt_mul_of_pos_right hv
-    (zero_lt_iff.mpr ((Valuation.ne_zero_iff A.valuation).mpr hd))
+    (pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff A.valuation).mpr hd))
 
 private theorem difference_valuation {p : ℕ} (hp : p.Prime) {A : ValuationSubring Qbar}
     (ha : A.LiesOverPrime p) {τ : GQ} (hτ : τ ∈ A.decompositionSubgroup ℚ)
@@ -2445,7 +2448,7 @@ private theorem exists_nontrivial_double_commutator {A : ValuationSubring E} (ha
   let D := B.decompositionSubgroup ℚ ⊓ M.fixingSubgroup
   let r (u : D) := (e.trans (u.val.toRingEquiv)).trans e.symm
   have hr (u : D) (x : E) : e (r u x) = u.val (e x) := e.apply_symm_apply _
-  let f (u : D) : Gal(E/K) := AlgEquiv.ofRingEquiv (f := r u) (by
+  let f (u : D) : Gal(E/K) := AlgEquiv.ofCommutes (r u) (by
     intro a
     apply e.injective
     rw [hr]
@@ -2722,7 +2725,7 @@ private theorem exponent_four_inertia {p : ℕ} (hp : p.Prime) (hp2 : 2 < p) {A 
     have hlt := (ValuationSubring.valuation_lt_one_iff A (c - b)).mp (Ideal.Quotient.eq.mp heq.symm)
     change A.valuation ((c : E) - (b : E)) < 1 at hlt
     rw [hc, hb, ← sub_div, map_div₀,
-      div_lt_one₀ (zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr h0))] at hlt
+      div_lt_one₀ (pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff _).mpr h0))] at hlt
     rw [← A.valuation_map_eq_of_mem_decompositionSubgroup (hD hw) ((w⁻¹ * u ^ n) x - x),
       map_sub, ← AlgEquiv.mul_apply, mul_inv_cancel_left]
     exact hlt
@@ -2904,7 +2907,7 @@ private theorem commute_radical [IsSepClosure K E] {J : Subgroup Gal(E/K)} (hJ :
     (fun _ _ => Algebra.IsIntegral.isIntegral _)
   have hmem (u : Gal(E/K)) : u ∈ M.fixingSubgroup ↔ ∀ z ∈ S, u z = z := by
     rw [IntermediateField.mem_fixingSubgroup_iff]
-    exact IntermediateField.forall_mem_adjoin_smul_eq_self_iff K u
+    exact IntermediateField.forall_mem_adjoin_smul_eq_self_iff K (S := S) u
   have hact (u : Gal(E/K)) (hu : u ∈ J) (z : E) (hz : z ∈ S) : u z ∈ S := by
     rw [hS] at hz ⊢
     simpa only [map_pow, map_sub, map_one, hx u hu] using congrArg u hz
@@ -3184,7 +3187,7 @@ private theorem many_in_subfield {p : ℕ} (hp : p.Prime) (hp2 : 2 < p)
     rw [← sq, map_pow] at hx
     have hy : A.valuation (y : Qbar) < 1 := not_le.mp fun h =>
       hπ1.not_ge (hx ▸ one_le_pow₀ h)
-    have hp0 : 0 < A.valuation π := zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr hπ0)
+    have hp0 : 0 < A.valuation π := pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff _).mpr hπ0)
     have hle' := hmax _ y.2 hy
     have hgt := mul_lt_mul_of_pos_right hy hp0
     rw [one_mul] at hgt
@@ -3224,7 +3227,7 @@ private theorem many_local {K E : Type*} [Field K] [Field E] [NumberField K]
     have hgM (y : E) (hy : y ∈ N) : g (e y) = e y :=
       (IntermediateField.mem_fixingSubgroup_iff _ _).mp hg.2 _ ⟨⟨y, hy⟩, rfl⟩
     let r := (e.toRingEquiv.trans g.toRingEquiv).trans e.symm.toRingEquiv
-    let v : Gal(E/K) := AlgEquiv.ofRingEquiv (f := r) (by
+    let v : Gal(E/K) := AlgEquiv.ofCommutes r (by
       intro a
       change e.symm (g (e _)) = _
       rw [hgM _ (N.algebraMap_mem a), AlgEquiv.symm_apply_apply])
@@ -3604,7 +3607,7 @@ private theorem exists_intertwiner_of_finite [NumberField K₁]
     {u | ∀ g : Gal(K₁'/K₁), ∀ a ∈ S, e (u (g a)) = ϕ g (e (u a))}
   have hne (S : Finset K₁') : (C S).Nonempty := by
     obtain ⟨t, ht⟩ := hf S
-    let u : Gal(K₁'/ℚ) := AlgEquiv.ofRingEquiv (f := t.trans e.symm) (by intro r; simp)
+    let u : Gal(K₁'/ℚ) := AlgEquiv.ofCommutes (t.trans e.symm) (by intro r; simp)
     have hu (x : K₁') : e (u x) = t x := e.apply_symm_apply _
     exact ⟨u, fun g a ha => by rw [hu, hu]; exact ht g a ha⟩
   have hdir : Directed (· ⊇ ·) C := by

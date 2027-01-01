@@ -35,17 +35,17 @@ noncomputable abbrev w : Fin 1 → TruncatedTotalDegree (Fin 1) 𝕜 2 :=
   fun _ ↦ algebraMap 𝕜 _ 3 + X 0
 
 example {σ A : Type*} [Fintype σ] [CommRing A] [Algebra 𝕜 A] (ε : A →ₐ[𝕜] 𝕜) {k : ℕ}
-    (hε : RingHom.ker ε ^ (k + 1) = ⊥) (v : σ → A)
+    (hε : RingHom.ker (ε : A →+* 𝕜) ^ (k + 1) = ⊥) (v : σ → A)
     (f : analyticAtSubalgebra 𝕜 (σ → 𝕜) 𝕜 (fun i ↦ ε (v i))) :
     ε.analyticTaylorEval hε v f =
-      MvPowerSeries.nilpotentEvalAlgHom (RingHom.ker ε) ⟨k + 1, hε⟩
+      MvPowerSeries.nilpotentEvalAlgHom (RingHom.ker (ε : A →+* 𝕜)) ⟨k + 1, hε⟩
         (fun i ↦ v i - algebraMap 𝕜 A (ε (v i))) (fun i ↦ by simp)
         (mvTaylorSeries f fun i ↦ ε (v i)) :=
   AlgHom.analyticTaylorEval_eq_nilpotentEvalAlgHom ε hε v f
 
 /-- The nilpotent evaluation of the Taylor series of `y ↦ y 0 * y 0` at the displacement of
 `3 + X 0` in order `2` is `9 + 6 X 0 + X 0 ^ 2`. -/
-example : MvPowerSeries.nilpotentEvalAlgHom (RingHom.ker augmentation)
+example : MvPowerSeries.nilpotentEvalAlgHom (RingHom.ker (RingHomClass.toRingHom augmentation))
     ⟨2 + 1, ker_augmentation_pow_succ⟩
     (fun i ↦ w (𝕜 := 𝕜) i - algebraMap 𝕜 _ (augmentation (w (𝕜 := 𝕜) i))) (fun i ↦ by simp)
     (mvTaylorSeries (coord (fun i ↦ augmentation (w (𝕜 := 𝕜) i)) 0 * coord _ 0 :

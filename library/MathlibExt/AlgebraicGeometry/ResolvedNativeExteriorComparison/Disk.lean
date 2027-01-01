@@ -235,6 +235,7 @@ private def graph (u : Hom (graded M) V) :
       let X := M.toEnrichedFunctor.obj (op (vertex S))
       change X.X i at x
       rw [ModuleCat.comp_apply, ModuleCat.comp_apply, disk_d]
+      symm
       change (_, (0 : V.V (i + 1 + 1))) = (_, u.f _ (X.d _ _ (X.d _ _ x)))
       rw [← ModuleCat.comp_apply, HomologicalComplex.d_comp_d]
       exact Prod.ext rfl (map_zero (u.f (i + 1 + 1))).symm)

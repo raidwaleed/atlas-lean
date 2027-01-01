@@ -177,7 +177,7 @@ private theorem eq_zero_of_lyapunov_eq_zero {L : Matrix ι ι ℝ} (hL : IsRateM
         refine (injective_iff_map_eq_zero _).2 fun y hy =>
           eq_zero_of_mulVec_eq_zero (M := (L' - (-μ) • 1)ᵀ) (by rwa [det_transpose]) ?_
         rw [← neg_eq_zero, ← hy]
-        simp [add_mulVec, smul_mulVec, sub_eq_add_neg, add_comm]
+        simp [add_mulVec, smul_mulVec, sub_eq_add_neg, add_comm, mulVec_transpose]
       rw [FunLike.coe_pow_eq_iterate] at hk
       rw [hi.iterate k (hk.trans ((Function.iterate_fixed (map_zero _) k).symm))]
       exact zero_mem _
@@ -327,7 +327,7 @@ theorem lyapunov_solution_eq_neg_integral [DecidableEq ι] {L : Matrix ι ι ℝ
       have h1 := LinearMap.finrank_range_add_finrank_ker L.mulVecLin
       have h2 := LinearMap.finrank_range_add_finrank_ker Lᵀ.mulVecLin
       have hr := Matrix.rank_transpose L
-      simp only [Matrix.rank] at hr
+      simp only [← Matrix.finrank_range_mulVecLin] at hr
       omega
     have hone : (⟨1, LinearMap.mem_ker.2 hL.mulVec_one⟩ : LinearMap.ker Lᵀ.mulVecLin) ≠ 0 := by
       intro h

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.VanDerWaerdenConjecture.Internal.Reducible
+import Mathlib.Algebra.Group.Pointwise.Set.Card
 
 /-!
 # Van der Waerden's conjecture: imprimitive Galois groups

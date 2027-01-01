@@ -143,34 +143,35 @@ circleDifferenceSum counts the pairs 0≤i,j≤N with i-j=k.
 -/
 theorem circleFejerPolynomial_fourierCoeff_sum
     (f : Lp ℂ ∞ (AddCircle.haarAddCircle : Measure UnitAddCircle)) (N : ℕ) (k : ℤ) :
-    fourierCoeff (fun x : UnitAddCircle => circleFejerPolynomial f N x) k =
-      (N + 1 : ℂ)⁻¹ * circleDifferenceSum N k (fourierCoeff (f : UnitAddCircle → ℂ) k) := by
+    AddCircle.fourierCoeff (fun x : UnitAddCircle => circleFejerPolynomial f N x) k =
+      (N + 1 : ℂ)⁻¹ *
+        circleDifferenceSum N k (AddCircle.fourierCoeff (f : UnitAddCircle → ℂ) k) := by
   have hterm : ∀ i j : ℕ,
       Integrable (fun x : UnitAddCircle =>
-        fourierCoeff (f : UnitAddCircle → ℂ) ((i : ℤ) - (j : ℤ)) *
-          fourier ((i : ℤ) - (j : ℤ)) x) AddCircle.haarAddCircle := by
+        AddCircle.fourierCoeff (f : UnitAddCircle → ℂ) ((i : ℤ) - (j : ℤ)) *
+          AddCircle.fourier ((i : ℤ) - (j : ℤ)) x) AddCircle.haarAddCircle := by
     intro i j
     have hm := ContinuousMap.memLp (p := (1 : ℝ≥0∞))
       (μ := (AddCircle.haarAddCircle : Measure UnitAddCircle)) ℂ
-      (fourier ((i : ℤ) - (j : ℤ)))
+      (AddCircle.fourier ((i : ℤ) - (j : ℤ)))
     exact (memLp_one_iff_integrable.mp hm).const_mul _
   have hfun : (fun x : UnitAddCircle => circleFejerPolynomial f N x) =
       (N + 1 : ℂ)⁻¹ •
         (∑ i ∈ Finset.range (N + 1), ∑ j ∈ Finset.range (N + 1),
           (fun x : UnitAddCircle =>
-            fourierCoeff (f : UnitAddCircle → ℂ) ((i : ℤ) - (j : ℤ)) *
-              fourier ((i : ℤ) - (j : ℤ)) x)) := by
+            AddCircle.fourierCoeff (f : UnitAddCircle → ℂ) ((i : ℤ) - (j : ℤ)) *
+              AddCircle.fourier ((i : ℤ) - (j : ℤ)) x)) := by
     funext x
     simp only [circleFejerPolynomial, ContinuousMap.smul_apply, ContinuousMap.sum_apply,
       Pi.smul_apply, Finset.sum_apply, smul_eq_mul]
-  rw [hfun, fourierCoeff.const_smul]
+  rw [hfun, AddCircle.fourierCoeff_const_smul]
   change (N + 1 : ℂ)⁻¹ * _ = _
   congr 1
-  have hout := fourierCoeff.sum (Finset.range (N + 1))
+  have hout := AddCircle.fourierCoeff_sum (Finset.range (N + 1))
     (fun (i : ℕ) => ∑ j ∈ Finset.range (N + 1),
       (fun x : UnitAddCircle =>
-        fourierCoeff (f : UnitAddCircle → ℂ) ((i : ℤ) - (j : ℤ)) *
-          fourier ((i : ℤ) - (j : ℤ)) x))
+        AddCircle.fourierCoeff (f : UnitAddCircle → ℂ) ((i : ℤ) - (j : ℤ)) *
+          AddCircle.fourier ((i : ℤ) - (j : ℤ)) x))
     (fun (i : ℕ) hi =>
       integrable_finsetSum' (Finset.range (N + 1)) (fun (j : ℕ) hj => hterm i j))
   rw [congrFun hout k]
@@ -178,21 +179,21 @@ theorem circleFejerPolynomial_fourierCoeff_sum
   unfold circleDifferenceSum
   apply Finset.sum_congr rfl
   intro i hi
-  have hin := fourierCoeff.sum (Finset.range (N + 1))
+  have hin := AddCircle.fourierCoeff_sum (Finset.range (N + 1))
     (fun (j : ℕ) => fun x : UnitAddCircle =>
-      fourierCoeff (f : UnitAddCircle → ℂ) ((i : ℤ) - (j : ℤ)) *
-        fourier ((i : ℤ) - (j : ℤ)) x)
+      AddCircle.fourierCoeff (f : UnitAddCircle → ℂ) ((i : ℤ) - (j : ℤ)) *
+        AddCircle.fourier ((i : ℤ) - (j : ℤ)) x)
     (fun (j : ℕ) hj => hterm i j)
   rw [congrFun hin k]
   simp only [Finset.sum_apply]
   apply Finset.sum_congr rfl
   intro j hj
-  rw [fourierCoeff.const_mul]
-  have he := congrFun (fourierCoeff_fourier (T := (1 : ℝ)) ((i : ℤ) - (j : ℤ))) k
+  rw [AddCircle.fourierCoeff_const_mul]
+  have he := congrFun (AddCircle.fourierCoeff_fourier (T := (1 : ℝ)) ((i : ℤ) - (j : ℤ))) k
   rw [he, Pi.single_apply]
   by_cases hk : k = (i : ℤ) - (j : ℤ)
   · simp only [ite_eq_left hk, mul_one]
-    exact congrArg (fourierCoeff (f : UnitAddCircle → ℂ)) hk.symm
+    exact congrArg (AddCircle.fourierCoeff (f : UnitAddCircle → ℂ)) hk.symm
   · simp only [ite_eq_right hk, mul_zero]
 
 /-- **Fourier coefficient of a Fejér polynomial.**
@@ -207,8 +208,8 @@ coefficient equals f̂(0), including N=0.
 -/
 theorem circleFejerPolynomial_fourierCoeff
     (f : Lp ℂ ∞ (AddCircle.haarAddCircle : Measure UnitAddCircle)) (N : ℕ) (k : ℤ) :
-    fourierCoeff (fun x : UnitAddCircle => circleFejerPolynomial f N x) k =
-      circleFejerWeight N k * fourierCoeff (f : UnitAddCircle → ℂ) k := by
+    AddCircle.fourierCoeff (fun x : UnitAddCircle => circleFejerPolynomial f N x) k =
+      circleFejerWeight N k * AddCircle.fourierCoeff (f : UnitAddCircle → ℂ) k := by
   rw [circleFejerPolynomial_fourierCoeff_sum]
   exact circleDifferenceSum_eq N k _
 
@@ -245,11 +246,15 @@ f̂(i-j)e_(i-j). For each fixed k∈ℤ, fourierCoeff(F_N(f)) k tends to fourier
 -/
 theorem circleFejerPolynomial_fourierCoeff_tendsto
     (f : Lp ℂ ∞ (AddCircle.haarAddCircle : Measure UnitAddCircle)) (k : ℤ) :
-    Tendsto (fun N : ℕ => fourierCoeff (fun x : UnitAddCircle => circleFejerPolynomial f N x) k)
-      atTop (𝓝 (fourierCoeff (f : UnitAddCircle → ℂ) k)) := by
-  have ht := (circleFejerWeight_tendsto k).mul_const (fourierCoeff (f : UnitAddCircle → ℂ) k)
-  apply (show Tendsto (fun N : ℕ => circleFejerWeight N k * fourierCoeff (f : UnitAddCircle → ℂ) k)
-    atTop (𝓝 (fourierCoeff (f : UnitAddCircle → ℂ) k)) from by simpa only [one_mul] using ht).congr'
+    Tendsto (fun N : ℕ =>
+        AddCircle.fourierCoeff (fun x : UnitAddCircle => circleFejerPolynomial f N x) k)
+      atTop (𝓝 (AddCircle.fourierCoeff (f : UnitAddCircle → ℂ) k)) := by
+  have ht := (circleFejerWeight_tendsto k).mul_const
+    (AddCircle.fourierCoeff (f : UnitAddCircle → ℂ) k)
+  apply (show Tendsto
+      (fun N : ℕ => circleFejerWeight N k * AddCircle.fourierCoeff (f : UnitAddCircle → ℂ) k)
+      atTop (𝓝 (AddCircle.fourierCoeff (f : UnitAddCircle → ℂ) k)) from by
+    simpa only [one_mul] using ht).congr'
   exact Filter.Eventually.of_forall (fun N => (circleFejerPolynomial_fourierCoeff f N k).symm)
 
 end MathlibExt.Analysis.Fourier

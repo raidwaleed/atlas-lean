@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 @[expose] public section
 namespace MathlibExt.Probability

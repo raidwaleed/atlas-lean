@@ -117,7 +117,7 @@ private lemma star_single (g : G) (r : ℚ) :
   rw [coeff_star, MonoidAlgebra.coeff_single, MonoidAlgebra.coeff_single, Finsupp.single_apply,
     Finsupp.single_apply]
   congr 1
-  rw [eq_iff_iff, eq_comm, inv_eq_iff_eq_inv, eq_comm]
+  rw [eq_iff_iff, inv_eq_iff_eq_inv]
 
 private lemma star_qsmul (c : ℚ) (x : MonoidAlgebra ℚ G) : star (c • x) = c • star x := by
   ext g; simp [coeff_star]
@@ -1347,8 +1347,9 @@ private theorem HasMJD.false_of_modular [Finite G] (hG : HasMJD G) {a b z : G} {
   have b8 := hb0 _ ((hia.mul_left hza).mul_left hai)
   rw [hexp, MonoidAlgebra.coeff_smul, Finsupp.smul_apply, smul_eq_mul] at hw
   simp only [MonoidAlgebra.coeff_add, MonoidAlgebra.coeff_sub, Finsupp.add_apply,
-    Finsupp.sub_apply, MonoidAlgebra.coeff_single, Finsupp.single_apply, c1, c2, c3, c4, c5, c6, c7,
-    b1, b2, b3, b4, b5, b6, b7, b8, ite_true, ite_false, add_zero, sub_zero, mul_one] at hw
+    Finsupp.sub_apply, MonoidAlgebra.coeff_single, Finsupp.single_apply, c1.symm, c2.symm, c3.symm,
+    c4.symm, c5.symm, c6.symm, c7.symm, b1.symm, b2.symm, b3.symm, b4.symm, b5.symm, b6.symm,
+    b7.symm, b8.symm, ite_true, ite_false, add_zero, sub_zero, mul_one] at hw
   have h9 : (2 : ℚ) * w = 1 := by rw [← hw]; norm_num
   have h10 : (2 : ℤ) * w = 1 := by exact_mod_cast h9
   omega

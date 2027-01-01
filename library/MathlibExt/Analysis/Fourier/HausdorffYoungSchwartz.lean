@@ -449,7 +449,8 @@ private lemma mul_conj_phase (c : ℂ) : c * conj (phase c) = (‖c‖ : ℂ) :=
 
 private lemma integrable_schwartz_rpow (f : SchwartzMap E ℂ) {r : ℝ} (hr : 0 < r) :
     Integrable (fun x => ‖f x‖ ^ r) volume := by
-  simpa only [ENNReal.toReal_ofReal hr.le] using (f.memLp (ENNReal.ofReal r)).integrable_norm_rpow
+  simpa only [ENNReal.toReal_ofReal hr.le] using (f.memLp (ENNReal.ofReal r)
+    (by simp [hr])).integrable_norm_rpow
     (by simp [hr]) (by simp)
 
 private theorem norm_fourier_toLp_le (f : SchwartzMap E ℂ) {p q : ℝ≥0∞}

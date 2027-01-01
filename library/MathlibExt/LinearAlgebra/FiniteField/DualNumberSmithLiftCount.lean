@@ -144,8 +144,9 @@ private theorem rel_of_coords {K i j k l : Type*} [Field K]
   apply LinearMap.ext
   intro x
   obtain ⟨x, rfl⟩ := q.surjective x
-  simpa only [Matrix.toLin'_mul_apply, coordChg, Matrix.toLin'_toMatrix',
-    LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] using h x
+  simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.comp_apply, coordChg,
+    LinearMap.mulVecLin_toMatrix', LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
+    using h x
 
 /-- Independent row and column changes put a rectangular matrix over a field into
 an identity block of size its rank, with all remaining blocks zero. -/
@@ -160,7 +161,7 @@ private theorem field_normal {K : Type*} [Field K] {m n a : ℕ} (A : Matrix (Fi
     ((LinearMap.ker f).projectionOnto U hU) f.range_rangeRestrict
     (Submodule.range_projectionOnto hU) (by simpa using hU)
   let t := (LinearMap.range f).prodEquivOfIsCompl V hV
-  have hr : Module.finrank K (LinearMap.range f) = a := ha
+  have hr : Module.finrank K (LinearMap.range f) = a := A.finrank_range_mulVecLin.trans ha
   have hn := f.finrank_range_add_finrank_ker
   have hm := Submodule.finrank_add_eq_of_isCompl hV
   rw [hr, Module.finrank_fin_fun] at hn hm
@@ -177,8 +178,8 @@ private theorem field_normal {K : Type*} [Field K] {m n a : ℕ} (A : Matrix (Fi
   intro x
   have ht : t.symm (f x) = (f.rangeRestrict x, 0) :=
     Submodule.prodEquivOfIsCompl_symm_apply_left _ V hV (f.rangeRestrict x)
-  change p (f x) = (J K a (m - a) (n - a)).toLin' (q x)
-  rw [Matrix.toLin'_apply (J K a (m - a) (n - a)), Matrix.fromBlocks_mulVec]
+  change p (f x) = J K a (m - a) (n - a) *ᵥ q x
+  rw [Matrix.fromBlocks_mulVec]
   simp only [one_mulVec, zero_mulVec, add_zero]
   funext i
   cases i <;> simp [p, q, LinearEquiv.trans_apply, ht, split, s]
@@ -451,7 +452,9 @@ private theorem lift_image_card [Finite K] {m n : ℕ} (A B : Matrix (Fin m) (Fi
     _ = Nat.card (Fin (finrank K d.range) → K) :=
       Nat.card_congr (Module.finBasis K d.range).equivFun.toEquiv
     _ = (Nat.card K) ^ finrank K d.range := by simp [Nat.card_eq_fintype_card]
-    _ = _ := congrArg ((Nat.card K) ^ ·) (finrank_range_doubledMap A.toLin' B.toLin')
+    _ = _ := by
+      rw [← A.finrank_range_mulVecLin]
+      exact congrArg ((Nat.card K) ^ ·) (finrank_range_doubledMap A.toLin' B.toLin')
 
 noncomputable section
 
@@ -492,17 +495,19 @@ private theorem count_residue_rank {K : Type*} [Field K] {m n : ℕ}
   let T := A.toLin'.range
   let L : Matrix (Fin m) (Fin n) K →ₗ[K] (S →ₗ[K] ((Fin m → K) ⧸ T)) := {
     toFun := residueMap A
-    map_add' := fun B C ↦ by ext x; simp [residueMap]
-    map_smul' := fun c B ↦ by ext x; simp [residueMap] }
+    map_add' := fun B C ↦ by
+      simp only [residueMap, map_add, LinearMap.add_comp, LinearMap.comp_add]
+    map_smul' := fun c B ↦ by
+      simp only [residueMap, map_smul, LinearMap.smul_comp, LinearMap.comp_smul, RingHom.id_apply] }
   have hL : Function.Surjective L := by
     obtain ⟨r, hr⟩ := S.subtype.exists_leftInverse_of_injective S.ker_subtype
     obtain ⟨s, hs⟩ := T.mkQ.exists_rightInverse_of_surjective T.range_mkQ
     intro g
     refine ⟨(s.comp (g.comp r)).toMatrix', ?_⟩
-    change T.mkQ.comp ((Matrix.toLin' _).comp S.subtype) = g
-    simp only [Matrix.toLin'_toMatrix', LinearMap.comp_assoc, hr, LinearMap.comp_id]
+    change T.mkQ.comp ((Matrix.mulVecLin _).comp S.subtype) = g
+    simp only [LinearMap.mulVecLin_toMatrix', LinearMap.comp_assoc, hr, LinearMap.comp_id]
     rw [← LinearMap.comp_assoc, hs, LinearMap.id_comp]
-  have hT : finrank K T = a := ha
+  have hT : finrank K T = a := A.finrank_range_mulVecLin.trans ha
   have h₁ := A.toLin'.finrank_range_add_finrank_ker
   change finrank K T + finrank K S = _ at h₁
   have h₂ := T.finrank_quotient_add_finrank

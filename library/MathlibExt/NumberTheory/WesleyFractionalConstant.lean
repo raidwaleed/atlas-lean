@@ -10,6 +10,7 @@ module
 
 public import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Algebra.Polynomial.Expand
 
 /-!
 # Fractional parts of shifted Fibonacci numbers divided by $\sqrt{5}$

@@ -211,7 +211,7 @@ theorem haarIntegratedOperator_star (f : HaarTwistedCore.Carrier μ α) :
         exact Measure.integral_isMulLeftInvariant_eq_smul_of_hasCompactSupport μ ν
           (Complex.continuous_im.comp hK) (hKc.comp_left Complex.zero_im)
     have hδ : Continuous (fun s : G => (Measure.modularCharacter s : ℝ)) :=
-      continuous_subtype_val.comp Measure.continuous_modularCharacter
+      NNReal.continuous_coe.comp Measure.continuous_modularCharacter
     have hW : Continuous (fun s : G => (Measure.modularCharacter s : ℝ) • F s⁻¹) :=
       hδ.smul (hF.comp continuous_inv)
     have hinvc : HasCompactSupport (fun s : G => F s⁻¹) :=

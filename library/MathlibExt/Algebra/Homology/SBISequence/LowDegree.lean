@@ -89,7 +89,7 @@ theorem I_one_comp_cokernelBZeroIsoHCOne_inv (D : NatSBIDiagram (A := A))
 
 /-- A map of SBI diagrams induces a map on the first connecting-map cokernels. -/
 def Hom.cokernelBZeroMap (F : D ⟶ D') : cokernel (D.B 0) ⟶ cokernel (D'.B 0) :=
-  cokernel.map (D.B 0) (D'.B 0) (F.hcMap 0) (F.hMap 1) (F.B_naturality 0)
+  cokernel.map (D.B 0) (D'.B 0) (F.hcMap 0) (F.hMap 1) (F.B_naturality 0).symm
 
 /-- The induced cokernel morphism lifts the ordinary degree-one map. -/
 @[reassoc (attr := simp)]

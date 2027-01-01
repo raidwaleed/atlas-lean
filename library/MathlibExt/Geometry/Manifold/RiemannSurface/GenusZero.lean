@@ -196,7 +196,7 @@ private theorem genus_eq_finrank_abelianization_div_two (x : X) :
   have : SecondCountableTopology X := ChartedSpace.secondCountable_of_sigmaCompact ℂ X
   obtain ⟨f, hf⟩ := TopologicalSpace.exists_isInducing_l_infty X
   have : Small.{0} X := small_of_injective hf.injective
-  rw [genus, AlgebraicTopology.finrank_singularHomology_one X x]
+  rw [genus]; dsimp only; rw [AlgebraicTopology.finrank_singularHomology_one X x]
 
 /-- A compact connected Riemann surface whose fundamental group has an abelianization of rank at
 most one is biholomorphic to the Riemann sphere. -/

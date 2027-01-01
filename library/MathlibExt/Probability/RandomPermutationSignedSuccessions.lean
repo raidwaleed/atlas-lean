@@ -24,6 +24,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.Probability.OccupancyAsymptotics
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Signed successions in a uniform permutation

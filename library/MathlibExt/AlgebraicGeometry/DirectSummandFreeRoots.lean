@@ -288,7 +288,7 @@ private theorem extend_continuous {A : Type u} [CommRing A] (J : Ideal A) (f : A
         AdicCompletion.evalₐ J n (F x) = Ideal.Quotient.mk _ (f a) := by
   have h (n : ℕ) : J ^ (d * n) ≤ (J ^ n).comap f := by
     rw [← Ideal.map_le_iff_le_comap, pow_mul, Ideal.map_pow]
-    exact pow_le_pow_left' hd n
+    exact pow_le_pow_left hd n
   let g (n : ℕ) := (Ideal.quotientMap (J ^ n) f (h n)).comp
     (AdicCompletion.evalₐ J (d * n)).toRingHom
   have hg (n : ℕ) (x : AdicCompletion J A) (a : A)
@@ -520,7 +520,7 @@ private theorem coordinate (a b : A) (ha : IsRegular a) (hb : ∀ z, a ∣ b * z
     rwa [hxy, mul_add, add_sub_cancel_right] at he
   have hx : a * x ∈ K ^ (n + 1) := by
     rw [show L = K.map j from rfl, ← Ideal.map_pow, ← AdicCompletion.ker_evalₐ_eq_map_pow K hfg,
-      RingHom.mem_ker, AdicCompletion.evalₐ_algebraMap, Ideal.Quotient.eq_zero_iff_mem] at he
+      RingHom.mem_ker, RingHom.coe_coe, AdicCompletion.evalₐ_algebraMap, Ideal.Quotient.eq_zero_iff_mem] at he
     exact he
   rw [hxy]
   apply (L ^ n).add_mem _ (Ideal.pow_le_pow_right (Nat.le_succ n) hy)
@@ -591,7 +591,7 @@ private theorem residue_coordinates (p : ℕ) (d : A) (K : Ideal A)
     (RingHom.quotientKerEquivOfSurjective hs).symm.toRingHom
   have he (a : A) : k (π a) = q (j a) := by
     rw [show k = _ from rfl, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-      RingEquiv.coe_toRingHom, RingHom.quotientKerEquivOfSurjective_symm_apply,
+      RingHom.coe_coe, RingHom.quotientKerEquivOfSurjective_symm_apply,
       Ideal.Quotient.lift_mk, RingHom.comp_apply]
   have hsurj (n : ℕ) (z : C ⧸ I) : ∃ a, (p : C ⧸ I) ^ n ∣ z - k a := by
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective z

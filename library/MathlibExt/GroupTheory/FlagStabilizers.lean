@@ -177,6 +177,7 @@ theorem adaptedBasis_unitriangular (p : ℕ) [Fact p.Prime] (W : Type*)
         · have hne : j ≠ l := fun h => (ne_of_lt hjl) (congrArg Fin.val h)
           rw [hcol l j (Fin.lt_def.mpr hjl)]
           simp [hne]
+          omega
       simpa using hle hv
 
 end WantedExt.GroupTheory.FlagStabilizersWanted

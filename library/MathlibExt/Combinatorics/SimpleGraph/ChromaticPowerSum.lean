@@ -191,6 +191,7 @@ private noncomputable abbrev profile (c : V → I) : I →₀ ℕ := ∑ v : V, 
 omit [DecidableEq V] [Fintype I] in
 private lemma at_color (c : V → I) (i : I) : profile c i = (univ.filter fun v => c v = i).card := by
   simp only [profile, Finsupp.finsetSum_apply, Finsupp.single_apply, card_filter]
+  simp [eq_comm]
 omit [DecidableEq V] [DecidableEq I] [Fintype I] in
 private lemma word (c : V → I) : (∏ v : V, (X (c v) : MvPolynomial I ℤ)) =
       monomial (profile c) 1 := by
@@ -213,7 +214,8 @@ private lemma coeff_count (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) (m 
   change (if Good G c then monomial (profile c) (1 : ℤ) else 0).coeff m =
     ((if Good G c ∧ profile c = m then 1 else 0 : ℕ) : ℤ)
   by_cases good : Good G c
-  · rw [ite_eq_left good]; simp only [MvPolynomial.coeff_monomial, and_iff_right good]
+  · rw [ite_eq_left good]
+    simp only [MvPolynomial.coeff_monomial, and_iff_right good, eq_comm (a := m)]
     split_ifs <;> rfl
   · rw [ite_eq_right good, ite_eq_right (fun h => good h.1)]; simp
 
@@ -308,7 +310,8 @@ private lemma basis_coeff (k : ℕ) (t : Multiset ℕ) (m : Fin k →₀ ℕ) :
   simp only [psum, Fintype.prod_sum, X_pow_eq_monomial, ← monomial_sum_one,
     MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial]
   rw [card_filter, Nat.cast_sum]; apply sum_congr rfl; intro f _
-  change (if weightVec t f = m then (1 : ℤ) else 0) = _; split_ifs <;> rfl
+  change (if m = weightVec t f then (1 : ℤ) else 0) = _
+  simp only [eq_comm (a := m)]; split_ifs <;> rfl
 
 private noncomputable abbrev witness (t : Multiset ℕ) := weightVec t id
 
@@ -330,7 +333,7 @@ private lemma triangle {s t : Multiset ℕ} (pos : ∀ i ∈ t, 0 < i) (le : slo
   have atI (i : Fin (slots t)) := congrArg (fun d : Fin (slots t) →₀ ℕ => d i) eq
   simp only [weightVec, Finsupp.finsetSum_apply, Finsupp.single_apply] at atI
   have sur : Surjective f := by
-    intro i; by_contra! none; have h := atI i; simp [none] at h
+    intro i; by_contra! none; have h := atI i; simp [fun a => (none a).symm] at h
     exact (Nat.ne_of_gt (pos _ (by apply Multiset.mem_toList.mp; exact List.get_mem ..))) h.symm
   have eqn : Fintype.card (Fin (slots s)) = Fintype.card (Fin (slots t)) :=
     le_antisymm (by simpa using le) (Fintype.card_le_of_surjective f sur)

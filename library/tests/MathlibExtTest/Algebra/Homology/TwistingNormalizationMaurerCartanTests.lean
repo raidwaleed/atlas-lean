@@ -90,20 +90,20 @@ private lemma grade_mul (i j : ℤ) {x y : T}
   by_cases hi : 0 ≤ i
   · by_cases hj : 0 ≤ j
     · have hij : 0 ≤ i + j := add_nonneg hi hj
-      have hx' : x ∈ degree i.toNat := by simpa only [grade, if_pos hi] using hx
-      have hy' : y ∈ degree j.toNat := by simpa only [grade, if_pos hj] using hy
+      have hx' : x ∈ degree i.toNat := by simpa only [grade, ite_eq_left hi] using hx
+      have hy' : y ∈ degree j.toNat := by simpa only [grade, ite_eq_left hj] using hy
       have hxy := SetLike.mul_mem_graded hx' hy'
       have hnat : (i + j).toNat = i.toNat + j.toNat := by omega
-      simpa only [grade, if_pos hij, hnat] using hxy
-    · have hy' : y = 0 := (Submodule.mem_bot ℚ).mp (by simpa only [grade, if_neg hj] using hy)
+      simpa only [grade, ite_eq_left hij, hnat] using hxy
+    · have hy' : y = 0 := (Submodule.mem_bot ℚ).mp (by simpa only [grade, ite_eq_right hj] using hy)
       rw [hy', mul_zero]
       exact (grade (i + j)).zero_mem
-  · have hx' : x = 0 := (Submodule.mem_bot ℚ).mp (by simpa only [grade, if_neg hi] using hx)
+  · have hx' : x = 0 := (Submodule.mem_bot ℚ).mp (by simpa only [grade, ite_eq_right hi] using hx)
     rw [hx', zero_mul]
     exact (grade (i + j)).zero_mem
 
 private lemma one_mem_grade : (1 : T) ∈ grade 0 := by
-  simpa only [grade, if_pos (le_refl (0 : ℤ)), Int.toNat_zero] using
+  simpa only [grade, ite_eq_left (le_refl (0 : ℤ)), Int.toNat_zero] using
     (SetLike.one_mem_graded degree)
 
 private lemma generator_mem_grade : generator ∈ grade 1 := by
@@ -152,11 +152,11 @@ private lemma augmentation_pow (n : ℕ) (x : T) (hx : x ∈ degree n) :
 private lemma augmentation_grade {i : ℤ} (hi : i ≠ 0) (x : grade i) :
     augmentation x = 0 := by
   by_cases hn : 0 ≤ i
-  · have hx : (x : T) ∈ degree i.toNat := by simpa only [grade, if_pos hn] using x.property
+  · have hx : (x : T) ∈ degree i.toNat := by simpa only [grade, ite_eq_left hn] using x.property
     have hpos : i.toNat ≠ 0 := by omega
     exact augmentation_pow i.toNat x hx hpos
   · have hx : (x : T) = 0 :=
-      (Submodule.mem_bot ℚ).mp (by simpa only [grade, if_neg hn] using x.property)
+      (Submodule.mem_bot ℚ).mp (by simpa only [grade, ite_eq_right hn] using x.property)
     rw [hx, map_zero]
 
 private abbrev algebraGraded : G := fun i => ModuleCat.of ℚ (grade i)
@@ -281,7 +281,7 @@ private def gradedOne : U ⟶ algebraGraded := fun i =>
 
 private lemma gradedOne_zero :
     gradedOne 0 = unitCoordinate.hom ≫ ModuleCat.ofHom oneLinear := by
-  simp only [gradedOne, dif_pos rfl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  simp only [gradedOne, dite_eq_left rfl, eqToHom_refl, Category.id_comp, Category.comp_id]
 
 private lemma one_mul_linear (i : ℤ) :
     (λ_ (algebraGraded i)).inv ≫ ModuleCat.ofHom oneLinear ▷ algebraGraded i ≫
@@ -421,7 +421,7 @@ private def gradedAugmentation : algebraGraded ⟶ U := fun i =>
 
 private lemma gradedAugmentation_zero :
     gradedAugmentation 0 = ModuleCat.ofHom augmentationLinear ≫ unitCoordinate.inv := by
-  simp only [gradedAugmentation, dif_pos rfl, eqToHom_refl,
+  simp only [gradedAugmentation, dite_eq_left rfl, eqToHom_refl,
     Category.id_comp, Category.comp_id]
 
 private lemma unit_target_unique {X : M} (i : ℤ) (hi : i ≠ 0)
@@ -539,7 +539,7 @@ private instance augIsMonHom : IsMonHom aug := by
 private lemma aug_one_component : aug.f 1 = 0 := by
   change gradedAugmentation 1 ≫ (Functor.OplaxMonoidal.η reconstruction).f 1 = 0
   have h1 : (1 : ℤ) ≠ 0 := by omega
-  simp only [gradedAugmentation, dif_neg h1]
+  simp only [gradedAugmentation, dite_eq_right h1]
   exact CategoryTheory.Limits.zero_comp
 
 private instance unitGradedComonObj : ComonObj U := ComonObj.instTensorUnit G
@@ -759,7 +759,7 @@ private instance coaugIsComonHom : IsComonHom coaug := by
   letI instActualReconstructedCoalgebra : ComonObj (reconstruction.obj coalgebraGraded) :=
     coalgebraObject.comon
   letI instReconstructedLeftInjection : IsComonHom (reconstruction.map leftInjection) :=
-    Functor.map.instIsComon_Hom reconstruction leftInjection
+    Functor.map.instIsComonHom reconstruction leftInjection
   change IsComonHom (Functor.LaxMonoidal.ε reconstruction ≫
     reconstruction.map leftInjection)
   infer_instance
@@ -975,13 +975,13 @@ private def unitGeneratorCochain : HomComplex.Cochain (reconstruction.obj U) A 1
 
 private lemma unitGeneratorCochain_zero : unitGeneratorCochain.v 0 1 rfl =
     unitCoordinate.hom ≫ ModuleCat.ofHom generatorLinear := by
-  simp only [unitGeneratorCochain, HomComplex.Cochain.mk_v, dif_pos rfl,
+  simp only [unitGeneratorCochain, HomComplex.Cochain.mk_v, dite_eq_left rfl,
     eqToHom_refl, Category.id_comp, Category.comp_id]
   rfl
 
 private lemma unitGeneratorCochain_other (p q : ℤ) (hpq : p + 1 = q) (hp : p ≠ 0) :
     unitGeneratorCochain.v p q hpq = 0 := by
-  simp only [unitGeneratorCochain, HomComplex.Cochain.mk_v, dif_neg hp]
+  simp only [unitGeneratorCochain, HomComplex.Cochain.mk_v, dite_eq_right hp]
 
 private def tau : HomComplex.Cochain C A 1 :=
   (HomComplex.Cochain.ofHom rightProjection).comp unitGeneratorCochain (zero_add 1)

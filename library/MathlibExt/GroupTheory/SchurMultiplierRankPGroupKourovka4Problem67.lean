@@ -20,6 +20,7 @@ import Mathlib.GroupTheory.Schreier
 import Mathlib.LinearAlgebra.Dimension.Free
 import Mathlib.LinearAlgebra.FreeModule.PID
 import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
+import Mathlib.GroupTheory.IndexNormal
 
 /-!
 # Rank of the Schur multiplier of a finite p-group (Kourovka Notebook Problem 4.67)

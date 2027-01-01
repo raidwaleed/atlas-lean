@@ -389,6 +389,7 @@ theorem u_zero : ∀ j < 65, sp j 14 = 0 := by decide +kernel
 theorem wt_nz : (nmask wt 19).testBit 0 = false := by decide +kernel
 
 /- No six-element subset of the final terms passes the completion check. -/
+set_option maxRecDepth 100000 in
 theorem ucheck : ∀ m < 2048, popc m = 6 → okm m = false := by decide +kernel
 
 /-! ### Digit arithmetic for the main sum -/

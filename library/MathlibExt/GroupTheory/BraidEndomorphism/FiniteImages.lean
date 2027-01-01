@@ -10,6 +10,7 @@ module
 
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.GroupTheory.Schreier
+import Mathlib.GroupTheory.IndexNormal
 
 /-!
 # Precomposition on finite 2-group images

@@ -415,6 +415,7 @@ private theorem partialTotalConePrecompHMap
 
 namespace PartialTotalSecondPageInternal
 
+set_option linter.longDeclaration false in
 /-- The first-page connecting morphism is conjugate to the successor-step cone connecting map. -/
 theorem partialTotalE₁_delta_conjugation (m q : ℕ) :
     let T := B.partialTotalStepCochainShortComplex m
@@ -863,6 +864,7 @@ theorem partialTotalE₁_delta_conjugation (m q : ℕ) :
 
 end PartialTotalSecondPageInternal
 
+set_option linter.longDeclaration false in
 private theorem partialTotalE₁_mappingConeDifferential_eq_connecting
     (m q : ℕ)
     (hnn' : (core).deg (m + 1, q) + 1 = (core).deg (m, q)) :
@@ -1057,8 +1059,8 @@ private theorem partialTotalE₁_mappingConeDifferential_eq_connecting
     let dCore : D := ⟨(n, n'), hn, hn'⟩
     let dNat : D := ⟨
       (-((m + 1 + q : ℕ) : ℤ), -((m + q : ℕ) : ℤ)), rfl, rfl⟩
-    have hRel (d : D) : d.1.1 + 1 = d.1.2 := by
-      rw [← d.2.1, ← d.2.2]
+    have hRel (d : D) : d.val.1 + 1 = d.val.2 := by
+      rw [← d.property.1, ← d.property.2]
       change -((m + 1 + q : ℕ) : ℤ) + 1 =
         -((m + q : ℕ) : ℤ)
       omega
@@ -1066,16 +1068,16 @@ private theorem partialTotalE₁_mappingConeDifferential_eq_connecting
         (B.totalRow (m + 1)).homology (m + 1 + q) ⟶
           (B.totalRow m).homology (m + q) :=
       ((B.totalRow (m + 1)).extendHomologyIso
-          ComplexShape.embeddingDownNat d.2.1).inv ≫
+          ComplexShape.embeddingDownNat d.property.1).inv ≫
         (HomologicalComplex.homologyMapIso
-          (B.partialTotalStepCochainX₃Iso (m + 1)) d.1.1).inv ≫
-        (B.partialTotalStepCochainShortExact (m + 1)).δ d.1.1 d.1.2 (hRel d) ≫
-        (HomologicalComplex.homologyMapIso eA d.1.2).hom ≫
-        HomologicalComplex.homologyMap T.g d.1.2 ≫
+          (B.partialTotalStepCochainX₃Iso (m + 1)) d.val.1).inv ≫
+        (B.partialTotalStepCochainShortExact (m + 1)).δ d.val.1 d.val.2 (hRel d) ≫
+        (HomologicalComplex.homologyMapIso eA d.val.2).hom ≫
+        HomologicalComplex.homologyMap T.g d.val.2 ≫
         (HomologicalComplex.homologyMapIso
-          (B.partialTotalStepCochainX₃Iso m) d.1.2).hom ≫
+          (B.partialTotalStepCochainX₃Iso m) d.val.2).hom ≫
         ((B.totalRow m).extendHomologyIso
-          ComplexShape.embeddingDownNat d.2.2).hom
+          ComplexShape.embeddingDownNat d.property.2).hom
     have hd : dCore = dNat := by
       apply Subtype.ext
       apply Prod.ext

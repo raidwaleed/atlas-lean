@@ -27,7 +27,7 @@ namespace MathlibExt.Analysis.CKMRVInterpolation.Internal
 @[expose] public section
 
 -- The size `2 cosh d(z, i)` of a point `z` of the upper half-plane.
-noncomputable def size (z : ℍ) : ℝ := 2 * Real.cosh (dist z I)
+noncomputable def size (z : ℍ) : ℝ := 2 * Real.cosh (dist z UpperHalfPlane.I)
 
 -- A family of functions on the upper half-plane is moderate if one constant times one power of the
 -- size bounds all of them.
@@ -48,7 +48,7 @@ lemma size_eq (z : ℍ) : size z = (1 + Complex.normSq z) / z.im := by
 
 -- The size is at least `2`.
 lemma two_le_size (z : ℍ) : 2 ≤ size z := by
-  have := Real.one_le_cosh (dist z I)
+  have := Real.one_le_cosh (dist z UpperHalfPlane.I)
   rw [size]; linarith
 
 -- The size is positive.
@@ -101,10 +101,10 @@ private lemma two_cosh_add_le (a b : ℝ) :
 
 -- The size of `z` is at most the product of `2 cosh d(z, w)` and the size of `w`.
 lemma size_le_mul_size (z w : ℍ) : size z ≤ 2 * Real.cosh (dist z w) * size w := by
-  refine le_trans ?_ (two_cosh_add_le (dist z w) (dist w I))
+  refine le_trans ?_ (two_cosh_add_le (dist z w) (dist w UpperHalfPlane.I))
   rw [size]
-  have h := dist_triangle z w I
-  have : Real.cosh (dist z I) ≤ Real.cosh (dist z w + dist w I) :=
+  have h := dist_triangle z w UpperHalfPlane.I
+  have : Real.cosh (dist z UpperHalfPlane.I) ≤ Real.cosh (dist z w + dist w UpperHalfPlane.I) :=
     Real.cosh_le_cosh.mpr (by
       rw [abs_of_nonneg dist_nonneg, abs_of_nonneg (by positivity)]
       exact h)
@@ -114,13 +114,13 @@ lemma size_le_mul_size (z w : ℍ) : size z ≤ 2 * Real.cosh (dist z w) * size 
 lemma size_S_smul (z : ℍ) : size (S • z) = size z := by
   rw [size, size]
   congr 2
-  have h : (S • I : ℍ) = I := by
+  have h : (S • UpperHalfPlane.I : ℍ) = UpperHalfPlane.I := by
     ext
     rw [modular_S_smul]
     simp [Complex.inv_I]
-  calc dist (S • z) I = dist (S • z) (S • I) := by rw [h]
-    _ = dist z I := by
-      have := dist_smul (Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ) S) z I
+  calc dist (S • z) UpperHalfPlane.I = dist (S • z) (S • UpperHalfPlane.I) := by rw [h]
+    _ = dist z UpperHalfPlane.I := by
+      have := dist_smul (Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ) S) z UpperHalfPlane.I
       exact this
 
 -- The square of `|z + n|` in terms of the real and the imaginary part.

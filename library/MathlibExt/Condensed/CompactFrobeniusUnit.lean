@@ -109,9 +109,8 @@ private lemma cone_hom_eq_zero (X Z : GeometricDerived A) (g : L.functor.obj X �
   have hh : h ≫ (L.unit.app X)⟦(1 : ℤ)⟧' = 0 := comp_distTriang_mor_zero₃₁ _ ht
   have ht' : h ≫ L.unit.app (X⟦(1 : ℤ)⟧) = 0 := by
     apply (cancel_mono ((L.functor.commShiftIso (1 : ℤ)).hom.app X)).mp
-    rw [Category.assoc, ← L.unit.shift_app_comm, zero_comp]
-    change h ≫ 𝟙 _ ≫ _ = _
-    rw [Category.id_comp, hh]
+    rw [Category.assoc, ← L.unit.shift_app_comm, zero_comp, Functor.commShiftIso_id_hom_app]
+    exact (congrArg (h ≫ ·) (Category.id_comp _)).trans hh
   change f = h ≫ b at hb
   change L.unit.app _ ≫ c = b at hc
   rw [hb, ← hc, ← Category.assoc, ht', zero_comp]

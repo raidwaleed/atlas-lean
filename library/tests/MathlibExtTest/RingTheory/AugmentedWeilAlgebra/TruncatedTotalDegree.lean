@@ -48,7 +48,9 @@ example {l : ℕ} (h : k ≤ l) :
       truncate h :=
   forgetToCommAlgCat_map_truncatedTotalDegreeTruncate h
 
-example : RingHom.ker (truncatedTotalDegree.{u} 𝕜 σ k).augmentation ^ (k + 1) = ⊥ :=
+example :
+    RingHom.ker (RingHomClass.toRingHom (truncatedTotalDegree.{u} 𝕜 σ k).augmentation) ^ (k + 1) =
+      ⊥ :=
   (truncatedTotalDegree 𝕜 σ k).augmentationKernel_pow_succ
 
 example : truncatedTotalDegreeTruncate.{u} (𝕜 := 𝕜) (σ := σ) (le_refl k) = 𝟙 _ :=

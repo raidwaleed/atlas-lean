@@ -217,7 +217,7 @@ private theorem cut_vecMul [Fintype V] [DecidableEq V] (hN : G.IsSignedIncidence
   · rw [Pi.smul_apply, Pi.single_eq_of_ne hfe, smul_zero]
     obtain ⟨f, hf⟩ := f
     induction f using Sym2.inductionOn with
-    | hf a b =>
+    | mk a b =>
       have hab : G.Adj a b := hf
       have hmem := hcut hab (fun heq ↦ hfe (Subtype.ext heq))
       rw [vecMul_column hN _ hab]
@@ -256,7 +256,7 @@ private theorem vertex_projector {V : Type*} [Fintype V] [DecidableEq V] {G : Si
   have hφ : φ ᵥ* N = 0 := by
     funext ⟨e, he⟩
     induction e using Sym2.inductionOn with
-    | hf a b => exact (edge_zero φ he).2 ((hsq a).trans (hsq b).symm)
+    | mk a b => exact (edge_zero φ he).2 ((hsq a).trans (hsq b).symm)
   let r := Classical.choice hG.nonempty
   have kernel_row (y : V → ℝ) (hy : y ᵥ* N = 0) (i : V) :
       y i = (y r * φ r) * φ i := by

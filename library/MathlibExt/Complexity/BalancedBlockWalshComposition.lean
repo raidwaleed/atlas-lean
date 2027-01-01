@@ -53,6 +53,7 @@ theorem balanced_block_walsh_composition {m n : ℕ} (f : BoolCube m → ℝ)
     · subst S; rw [←Fintype.prod_ite_mem (active T) (fun i => c i (T i))]
       apply prod_congr rfl; intro i _
       by_cases h : T i=∅ <;> simp [active,h]
+      grind
     · obtain ⟨i,mis⟩ : ∃ i,¬(i∈S ↔ i∈active T) := by by_contra! h; exact e (ext h)
       apply prod_eq_zero (mem_univ i); by_cases l : i∈S <;> by_cases r : T i=∅ <;> simp_all [active]
   have value : H T=boolFourierCoeff m f (active T)*(∏ i∈active T,c i (T i)) := by

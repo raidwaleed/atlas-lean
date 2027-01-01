@@ -195,7 +195,7 @@ theorem isNConnectedPair_preimage (hp : p.IsSerreFibration) {A : Set B} {n : ℕ
     (h : IsNConnectedPair n A) : IsNConnectedPair n (p ⁻¹' A) := by
   constructor
   · intro y; obtain ⟨a, ⟨γ⟩⟩ := h.1 (p y)
-    obtain ⟨L, h₀, hL⟩ := hp.exists_path_lift γ.symm y γ.symm.source
+    obtain ⟨L, h₀, hL⟩ := hp.exists_path_lift (⟨γ.symm, by fun_prop⟩) y γ.symm.source
     have e : p (L 1) = a.val := (hL 1).trans γ.symm.target
     exact ⟨⟨L 1, show p (L 1) ∈ A from e.symm ▸ a.2⟩, Joined.symm ⟨⟨L, h₀, rfl⟩⟩⟩
   · intro k hk s f hf

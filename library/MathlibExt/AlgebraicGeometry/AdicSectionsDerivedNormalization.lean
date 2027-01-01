@@ -16,6 +16,7 @@ import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
 import Mathlib.Algebra.Homology.ShortComplex.Pullback
 import Mathlib.CategoryTheory.Functor.Derived.RightDerivedComposition
 import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.Flat.Equalizer
 
 /-!
 # Derived global sections of a derived direct image of continuous coefficient modules

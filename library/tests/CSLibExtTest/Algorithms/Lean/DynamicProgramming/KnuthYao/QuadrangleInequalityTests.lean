@@ -15,6 +15,7 @@ public meta import CSLibExt.Algorithms.Lean.DynamicProgramming.OptimalBST.Basic
 public meta import Cslib.Algorithms.Lean.TimeM
 public import Mathlib.Algebra.Order.Field.Rat
 public meta import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.Data.Nat.Cast.Order.Ring
 
 /-!
 # Tests for the quadrangle inequality and the interval recurrence

@@ -9,6 +9,7 @@ module
 
 import MathlibExt.MeasureTheory.Measure.ResidualNullPatterns
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
+import Mathlib.Topology.Baire.CompleteMetrizable
 
 open Set MeasureTheory MeasureTheory.Measure ResidualNullPatterns
 open scoped ENNReal Topology

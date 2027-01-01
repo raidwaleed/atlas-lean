@@ -21,7 +21,7 @@ Adapted portion: the exponent-seven statement and its class-number-one proof rou
 module
 
 public import Mathlib.NumberTheory.FLT.Basic
-import MathlibExt.NumberTheory.Cyclotomic.SevenPid
+import Mathlib.NumberTheory.NumberField.Cyclotomic.PID
 import MathlibExt.NumberTheory.FLT.Regular
 
 /-!

@@ -56,6 +56,7 @@ private lemma value_zero (d : ℕ → ℤ) (x : Free) : difference d x 0 = x 0 :
   have he : (lapply 0).comp (difference d) = (lapply 0 : Free →ₗ[ℤ] ℤ) := by
     apply lhom_ext; intro n z
     simp [difference_single, single_apply]
+    simp [Finsupp.lapply, Finsupp.applyAddHom, Finsupp.single_apply]
   exact LinearMap.congr_fun he x
 
 private lemma value_succ (d : ℕ → ℤ) (x : Free) (k : ℕ) :

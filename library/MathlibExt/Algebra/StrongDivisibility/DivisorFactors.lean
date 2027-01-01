@@ -11,6 +11,8 @@ module
 public import Mathlib.Algebra.GCDMonoid.Basic
 public import Mathlib.Data.PNat.Basic
 public import Mathlib.NumberTheory.Divisors
+import Mathlib.Algebra.Order.Interval.Finset.SuccPred
+import Mathlib.Data.Nat.SuccPred
 import Mathlib.RingTheory.Coprime.Lemmas
 
 /-!

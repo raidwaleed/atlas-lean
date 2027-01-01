@@ -4772,6 +4772,7 @@ private lemma exists_mod_three (E : Finset (Sym2 V)) (W : Finset V) (h : 2 * W.c
     convert h1 using 2
     ext e
     simp [T, and_comm]
+    grind
 
 end chevalleyWarning
 

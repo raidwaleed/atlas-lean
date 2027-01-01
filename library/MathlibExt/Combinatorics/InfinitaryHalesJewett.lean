@@ -16,6 +16,7 @@ import Mathlib.Combinatorics.HalesJewett
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.Nat.Pairing
+import Batteries.Data.List.Pairwise
 
 /-!
 # Hales–Jewett configurations in large sets of words

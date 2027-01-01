@@ -10,7 +10,7 @@ module
 
 public import Mathlib.NumberTheory.FLT.Basic
 import Mathlib.NumberTheory.NumberField.ClassNumber
-import MathlibExt.NumberTheory.Cyclotomic.ElevenPid
+import Mathlib.NumberTheory.NumberField.Cyclotomic.PID
 import MathlibExt.NumberTheory.FLT.Regular
 
 /-!

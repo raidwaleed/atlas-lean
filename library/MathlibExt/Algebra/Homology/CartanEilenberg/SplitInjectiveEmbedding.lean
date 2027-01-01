@@ -194,7 +194,7 @@ private theorem component_comm (q : ℤ) :
 /-- The cochain map obtained by the two injective extensions and the boundary projection. -/
 @[no_expose]
 def embedding : K ⟶ target K :=
-  CochainComplex.ofHom (component K) (component_comm K)
+  CochainComplex.ofHom (component K) (fun q => (component_comm K q).symm)
 
 private theorem mono_component (q : ℤ) : Mono (component K q) := by
   apply Preadditive.mono_of_cancel_zero

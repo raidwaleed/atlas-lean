@@ -15,6 +15,7 @@ import Mathlib.Topology.ContinuousMap.Polynomial
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-! # Ankeny and Rivlin's growth inequality outside the unit circle -/
 

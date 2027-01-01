@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.SimplicialSet.Realization.RealizationEquiv
+import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 /-!
 # Realization fibrations

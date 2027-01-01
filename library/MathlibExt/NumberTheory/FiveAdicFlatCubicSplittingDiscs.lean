@@ -132,7 +132,7 @@ private lemma crt {R F : Type*} [CommRing R] [Field F] [Nontrivial R] {n : ℕ}
       (fun i j n => (Ideal.isCoprime_span_singleton_iff ..).mpr (c n))
   exact
     ⟨(Ideal.quotientEquivAlgOfEq R e).trans
-        (AlgEquiv.ofRingEquiv (f := E) (fun r => by ext i; rfl))⟩
+        (AlgEquiv.ofCommutes E (fun r => by ext i; rfl))⟩
 
 private lemma splitList {F : Type*} [Field F] {g : F[X]} (m : g.Monic) (s : g.Separable)
     (spl : g.Splits) :

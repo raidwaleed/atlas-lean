@@ -49,7 +49,7 @@ private theorem small_representative (C : ClassGroup (𝓞 K)) :
     exact (pow_le_pow_left₀ (by positivity) hle _).trans
       ((pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (show
         InfinitePlace.nrComplexPlaces K ≤ 1 by omega)).trans_eq (pow_one _))
-  rw [E.degree, E.disc]
+  rw [NumberField.minkowskiNormBound, E.degree, E.disc]
   push_cast
   rw [mul_neg, abs_neg, abs_of_nonneg (by positivity), Real.sqrt_mul (by norm_num)]
   rw [show √4 = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq (by norm_num)]]

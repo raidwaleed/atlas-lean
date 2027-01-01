@@ -19,6 +19,7 @@ import Mathlib.Topology.Compactness.Compact
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.Ring.Abs
 
 /-!
 # Balanced signs on an infinite family of sequences (Erdős Problem 178)

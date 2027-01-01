@@ -39,6 +39,7 @@ lemma tensor_coordinate (w : lattice r ⊗[ℤ] lattice r) (i j : ℕ) :
       (generator r k ⊗ₜ[ℤ] generator r l)).coeff i).coeff j = _
     rw [double_monomial]
     by_cases hk : k = i <;> by_cases hl : l = j <;> simp [hk, hl]
+    all_goals omega
   have eq := LinearMap.congr_fun e w
   change ((tensorComparison (lattice r) w).coeff i).coeff j = (t.repr w (i,j)) • (r i * r j) at eq
   exact eq.trans (zsmul_eq_mul ..)

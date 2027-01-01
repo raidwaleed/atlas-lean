@@ -78,10 +78,11 @@ private theorem eq_of_specialization {R K : Type u} [CommRing R] [IsDomain R]
       Algebra.TensorProduct.map π (AlgHom.id k A) y) : x = y := by
   let q := Algebra.TensorProduct.map π (AlgHom.id k A)
   have vanish (z : R ⊗[k] A) (hz : IsIdempotentElem z) (hzero : q z = 0) : z = 0 := by
-    have hmem := RingHom.mem_ker.mpr hzero
-    rw [show RingHom.ker q = _ from rTensor_ker (R := k) (C := A) π hπ] at hmem
+    have hmem : z ∈ RingHom.ker (RingHomClass.toRingHom q) := RingHom.mem_ker.mpr hzero
+    rw [show RingHom.ker (RingHomClass.toRingHom q) = _ from
+      rTensor_ker (R := k) (C := A) π hπ] at hmem
     exact idempotent_eq_zero_of_mem_map ((Module.Free.chooseBasis k A).baseChange R)
-      (RingHom.ker_ne_top π) hz hmem
+      (RingHom.ker_ne_top (RingHomClass.toRingHom π)) hz hmem
   change q x = q y at h
   have h₁ := vanish (x * (1 - y)) (hx.mul hy.one_sub) (by
     rw [map_mul, map_sub, map_one, h, mul_sub, mul_one, (hy.map q).eq, sub_self])

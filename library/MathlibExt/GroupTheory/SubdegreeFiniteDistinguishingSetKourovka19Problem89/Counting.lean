@@ -32,12 +32,12 @@ open Finset Equiv Equiv.Perm MulAction
 variable {Y : Type*} [Fintype Y] [DecidableEq Y]
 
 private theorem independent (f : Perm Y) :
-    ∃ T : Finset Y, #f.support ≤ 3 * #T ∧ ∀ x ∈ T, f x ∉ T := by
+    ∃ T : Finset Y, #f.supportFinset ≤ 3 * #T ∧ ∀ x ∈ T, f x ∉ T := by
   let L := (univ : Finset (Finset Y)).filter fun T => ∀ x ∈ T, f x ∉ T
   obtain ⟨T, ht, hmax⟩ := L.exists_max_image card ⟨∅, by simp [L]⟩
   have hf := (mem_filter.mp ht).2
   refine ⟨T, ?_, hf⟩
-  have sub : f.support ⊆ T ∪ T.image f ∪ T.image f.symm := by
+  have sub : f.supportFinset ⊆ T ∪ T.image f ∪ T.image f.symm := by
     intro x hx
     by_contra h
     simp only [mem_union, mem_image, not_or, not_exists, not_and] at h
@@ -46,7 +46,7 @@ private theorem independent (f : Perm Y) :
       intro y hy he
       rcases mem_insert.mp hy with rfl | hy'
       · rcases mem_insert.mp he with e | e
-        · exact mem_support.mp hx e
+        · exact mem_supportFinset_iff.mp hx e
         · exact h.2 _ e (f.symm_apply_apply _)
       · rcases mem_insert.mp he with e | e
         · exact h.1.2 _ hy' e
@@ -59,7 +59,7 @@ private theorem independent (f : Perm Y) :
     (Nat.add_le_add_left card_image_le _)) card_image_le)).trans_eq (by ring)
 
 private theorem fixed_count (f : Perm Y) :
-    2 ^ (#f.support / 3) * Nat.card {X : Set Y // f '' X = X} ≤ 2 ^ Fintype.card Y := by
+    2 ^ (#f.supportFinset / 3) * Nat.card {X : Set Y // f '' X = X} ≤ 2 ^ Fintype.card Y := by
   classical
   obtain ⟨T, ht, hT⟩ := independent f
   let e (X : {X : Set Y // f '' X = X}) : Set ↥(Tᶜ : Finset Y) := {x | x.val ∈ X.val}
@@ -157,15 +157,15 @@ private theorem at_least_half {G : Type*} [Fintype G] (f : G → ℕ) {n m : ℕ
 
 private theorem support_count [Fintype P] [IsPretransitive P Y] (hn : 0 < Fintype.card Y)
     {B : Finset Y} (hb : fixingSubgroup P (B : Set Y) = ⊥) (h : ℕ) :
-    #{g : P | #g.val.support = h} ≤
+    #{g : P | #g.val.supportFinset = h} ≤
       2 * (Fintype.card Y ^ 2 + 1) ^ (2 * (#B * h) / Fintype.card Y) := by
   classical
-  let S := univ.filter fun g : P => #g.val.support = h
+  let S := univ.filter fun g : P => #g.val.supportFinset = h
   let j := 2 * (#B * h) / Fintype.card Y
-  let f (g t : P) := #{x ∈ B | t • x ∈ g.val.support}
+  let f (g t : P) := #{x ∈ B | t • x ∈ g.val.supportFinset}
   let D := S.filter fun g => #{x ∈ B | g.val x ≠ x} ≤ j
   have low (g : P) (hg : g ∈ S) : Fintype.card P ≤ 2 * #{t | f g t ≤ j} := by
-    have ha := translate_sum_le P univ B g.val.support (fun a _ b _ => exists_smul_eq P a b)
+    have ha := translate_sum_le P univ B g.val.supportFinset (fun a _ b _ => exists_smul_eq P a b)
       (subset_univ _)
     rw [card_univ, (mem_filter.mp hg).2, mul_assoc] at ha
     exact at_least_half (f g) hn ha
@@ -174,12 +174,12 @@ private theorem support_count [Fintype P] [IsPretransitive P Y] (hn : 0 < Fintyp
     · intro g hg
       obtain ⟨hgs, hj⟩ := mem_filter.mp hg
       refine mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, ?_⟩, ?_⟩
-      · have hc := card_support_conj (σ := t.val⁻¹) (τ := g.val)
+      · have hc := card_supportFinset_conj (σ := t.val⁻¹) (τ := g.val)
         rw [inv_inv] at hc
         exact hc.trans (mem_filter.mp hgs).2
-      have eq : {x ∈ B | (t⁻¹ * g * t).val x ≠ x} = {x ∈ B | t • x ∈ g.val.support} := by
+      have eq : {x ∈ B | (t⁻¹ * g * t).val x ≠ x} = {x ∈ B | t • x ∈ g.val.supportFinset} := by
         ext x
-        simp only [mem_filter, mem_support, Subgroup.coe_mul, Subgroup.coe_inv, Perm.mul_apply,
+        simp only [mem_filter, mem_supportFinset_iff, Subgroup.coe_mul, Subgroup.coe_inv, Perm.mul_apply,
           Ne, Perm.inv_def, Equiv.symm_apply_eq]
         rfl
       rw [eq]
@@ -215,7 +215,7 @@ private theorem fixed_sum [IsPretransitive P Y] {l : ℕ} (hl : 0 < l)
     (hn : 0 < Fintype.card Y) (hnl : Fintype.card Y < 2 ^ l)
     {B : Finset Y} (hb : fixingSubgroup P (B : Set Y) = ⊥)
     (hsmall : 36 * l * #B ≤ Fintype.card Y) (h : ℕ) (hh : 18 * l ≤ h)
-    (S : Finset P) (hs : ∀ g ∈ S, #g.val.support = h) :
+    (S : Finset P) (hs : ∀ g ∈ S, #g.val.supportFinset = h) :
     2 ^ (2 * l) * (∑ g ∈ S, Nat.card {X : Set Y // g.val '' X = X}) ≤
       2 ^ Fintype.card Y := by
   let j := 2 * (#B * h) / Fintype.card Y
@@ -225,7 +225,7 @@ private theorem fixed_sum [IsPretransitive P Y] {l : ℕ} (hl : 0 < l)
     rw [← pow_mul] at ht
     exact ht.trans_le (Nat.pow_le_pow_right (by decide) (by omega))
   have hcard : #S ≤ 2 ^ (1 + 3 * l * j) := by
-    have sub : S ⊆ univ.filter fun g : P => #g.val.support = h :=
+    have sub : S ⊆ univ.filter fun g : P => #g.val.supportFinset = h :=
       fun g hg => mem_filter.mpr ⟨mem_univ _, hs g hg⟩
     rw [pow_add, pow_one, pow_mul _ (3 * l)]
     exact ((card_le_card sub).trans (support_count hn hb h)).trans
@@ -249,7 +249,7 @@ private theorem regular_count [IsPretransitive P Y] {l : ℕ} (hl : 0 < l)
     (hn : 0 < Fintype.card Y) (hnl : Fintype.card Y < 2 ^ l)
     {B : Finset Y} (hb : fixingSubgroup P (B : Set Y) = ⊥)
     (hsmall : 36 * l * #B ≤ Fintype.card Y)
-    (hmin : ∀ g : P, g ≠ 1 → 18 * l ≤ #g.val.support)
+    (hmin : ∀ g : P, g ≠ 1 → 18 * l ≤ #g.val.supportFinset)
     (R : Finset (Set Y)) (hr : ∀ X, X ∈ R ↔ ∀ g : P, g.val '' X = X → g = 1) :
     2 ^ Fintype.card Y ≤ 2 * #R := by
   classical
@@ -257,11 +257,11 @@ private theorem regular_count [IsPretransitive P Y] {l : ℕ} (hl : 0 < l)
   let S := univ.erase (1 : P)
   let f (g : P) := Nat.card {X : Set Y // g.val '' X = X}
   let U := Icc 1 (Fintype.card Y)
-  have hm : ∀ g ∈ S, #g.val.support ∈ U := by
+  have hm : ∀ g ∈ S, #g.val.supportFinset ∈ U := by
     intro g hg
     exact mem_Icc.mpr ⟨le_trans (by omega) (hmin g (mem_erase.mp hg).1), card_le_univ _⟩
   have hsum : 2 ^ (2 * l) * (∑ g ∈ S, f g) ≤ Fintype.card Y * 2 ^ Fintype.card Y := by
-    rw [← sum_fiberwise_of_maps_to (g := fun g : P => #g.val.support) hm, mul_sum]
+    rw [← sum_fiberwise_of_maps_to (g := fun g : P => #g.val.supportFinset) hm, mul_sum]
     have hu : #U = Fintype.card Y := by simp [U]
     conv_rhs => lhs; rw [← hu]
     conv_rhs => rw [← smul_eq_mul, ← sum_const]
@@ -269,7 +269,7 @@ private theorem regular_count [IsPretransitive P Y] {l : ℕ} (hl : 0 < l)
     intro h _
     by_cases hh : 18 * l ≤ h
     · exact fixed_sum hl hn hnl hb hsmall h hh _ fun _ hg => (mem_filter.mp hg).2
-    have he : {g ∈ S | #g.val.support = h} = ∅ := by
+    have he : {g ∈ S | #g.val.supportFinset = h} = ∅ := by
       apply eq_empty_of_forall_notMem
       intro g hg
       obtain ⟨hg', rfl⟩ := mem_filter.mp hg
@@ -353,7 +353,7 @@ public theorem many_regular [IsPretransitive P Y] {l : ℕ} (hl : 0 < l)
     (hn : 18 * l ≤ Fintype.card Y) (hnl : Fintype.card Y < 2 ^ l)
     {B : Finset Y} (hb : fixingSubgroup P (B : Set Y) = ⊥)
     (hsmall : 36 * l * #B ≤ Fintype.card Y)
-    (hmin : ∀ g : P, g ≠ 1 → 18 * l ≤ #g.val.support) :
+    (hmin : ∀ g : P, g ≠ 1 → 18 * l ≤ #g.val.supportFinset) :
     ∃ A : Fin (Fintype.card Y + 1) → Set Y,
       ∀ i j (g : P), g.val '' A i = A j → i = j ∧ g = 1 := by
   classical

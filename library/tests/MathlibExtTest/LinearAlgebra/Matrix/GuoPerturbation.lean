@@ -16,7 +16,6 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 open Matrix Polynomial
-open scoped NNReal ENNReal
 
 -- The two marked eigenvalues coincide and the input has only one eigenvector direction.
 -- No preservation of Jordan form or positive Perron eigenvector can be assumed here.
@@ -54,10 +53,10 @@ example : ∃ B : Matrix (Fin 4) (Fin 4) ℝ, (∀ i j, 0 ≤ B i j) ∧
     · apply iSup₂_le; intro z hz
       have h := (mem_spectrum_iff_isRoot_charpoly.mp hz).eq_zero
       rw [poly] at h; simp [sub_eq_zero, add_eq_zero_iff_eq_neg] at h
-      rcases h with ((h | h) | (h | h)) <;> simp [h]
+      rcases h with ((h | h) | (h | h)) <;> simp [h, eNorm_eq_nnNorm]
     · have mem : (1 : ℂ) ∈ spectrum ℂ M :=
         mem_spectrum_iff_isRoot_charpoly.mpr (by simp [poly, IsRoot])
-      simpa using le_iSup₂ (f := fun (k : ℂ) (_ : k ∈ spectrum ℂ M) ↦ (‖k‖₊ : ℝ≥0∞)) 1 mem
+      simpa using le_iSup₂ (f := fun (k : ℂ) (_ : k ∈ spectrum ℂ M) ↦ ‖k‖ₑ) 1 mem
   let L : Multiset ℂ := {Complex.I, -Complex.I}
   have nonneg (i j) : 0 ≤ A i j := by fin_cases i <;> fin_cases j <;> norm_num [A]
   obtain ⟨B, nn, ch⟩ := exists_nonnegative_guo_perturbation (n := 2) A nonneg 1 (-1) L

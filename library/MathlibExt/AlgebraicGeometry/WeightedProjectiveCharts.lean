@@ -642,7 +642,7 @@ private theorem retractOther_mem_characterSpace [IsAlgClosed k] [CharZero k] (hw
   intro s hs
   have hsb : otherExponents n i b = s := by
     by_contra hne
-    exact hs (by simp [MvPolynomial.coeff_monomial, hne])
+    exact hs (by simp [MvPolynomial.coeff_monomial, hne]; grind)
   rw [← hsb]
   have hw := weight_split n w i b
   rw [hxs b hb] at hw

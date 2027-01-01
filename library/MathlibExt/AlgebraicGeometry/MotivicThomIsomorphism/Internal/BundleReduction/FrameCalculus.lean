@@ -146,11 +146,11 @@ private theorem unit_comp (g : X ⟶ Y) :
 theorem pulled_eq (g : X ⟶ Y) (L : Y.Modules) (s : Γ((Scheme.Modules.pullback g).obj L, ⊤)) :
     pulledSection L g s (f ≫ g) f rfl = ((pullbackComp f g).hom.app L).app ⊤ (lp f _ s) := by
   let a := topSectionHom X ((Scheme.Modules.pullback g).obj L) s
-  change ((pullbackComp f g).hom.app L).app ⊤ (((Scheme.Modules.pullback f).map a).app ⊤
-    ((pullbackUnit T X f).inv.app ⊤ (1 : Γ(T, ⊤)))) = _
-  erw [lp_one, lp_map]
   have ha : a.app ⊤ (1 : Γ(X, ⊤)) = s := (valEquiv _).apply_symm_apply s
-  rw [ha]
+  have h : ((Scheme.Modules.pullback f).map a).app ⊤
+      ((pullbackUnit T X f).inv.app ⊤ (1 : Γ(T, ⊤))) = lp f _ s := by
+    rw [lp_one, lp_map, ha]
+  exact congrArg (((pullbackComp f g).hom.app L).app ⊤) h
 
 theorem evalCoord_pulled (g : X ⟶ Y) {L : Y.Modules} (p : L ⟶ O Y)
     (s : Γ((Scheme.Modules.pullback g).obj L, ⊤)) (u : T ⟶ Y) (h : f ≫ g = u) :

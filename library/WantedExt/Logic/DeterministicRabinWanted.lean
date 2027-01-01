@@ -30,7 +30,7 @@ Techniques for Probabilistic Systems* (§7.2, discussion after
 Definition 21)][forejt2011automated]. -/
 public theorem_wanted ωLanguage.IsRegular.iff_da_rabin {Symbol : Type*} [Finite Symbol]
     (L : ωLanguage Symbol) :
-    L.IsRegular ↔ ∃ (S : Type) (_ : Finite S) (a : DA.Rabin S Symbol), language a = L
+    L.IsRegular ↔ ∃ (S : Type) (_ : Finite S) (a : DA.FiniteRabin S Symbol), language a = L
 
 /-- For a finite alphabet, a valuation of atoms on its letters and an LTL formula, one
 finite-state deterministic Rabin automaton accepts exactly the infinite words satisfying
@@ -42,7 +42,7 @@ Techniques for Probabilistic Systems* (§7.2, Definitions 18–19 and discussion
 Definition 21)][forejt2011automated]. -/
 public theorem_wanted LTL.exists_da_rabin {Atom Symbol : Type*} [Finite Symbol]
     (valuation : Symbol → Atom → Prop) (φ : LTL.Formula Atom) :
-    ∃ (S : Type) (_ : Finite S) (a : DA.Rabin S Symbol),
+    ∃ (S : Type) (_ : Finite S) (a : DA.FiniteRabin S Symbol),
       ∀ w, LTL.Word.Satisfies valuation w φ ↔ w ∈ language a
 
 end Cslib

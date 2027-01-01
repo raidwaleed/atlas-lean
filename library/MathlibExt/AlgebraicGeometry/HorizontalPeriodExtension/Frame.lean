@@ -93,7 +93,7 @@ theorem moving_dual [Finite ι] [FiniteDimensional ℂ F] {z : ℂ} {s : ι → 
   let := Fintype.ofFinite ι
   obtain ⟨l, hl⟩ := exists_dual hs
   unfold IsDual at hl
-  let B i := ContinuousLinearMap.smulRightL ℂ F F (l i)
+  let B i := ContinuousLinearMap.smulRightL ℂ ℂ ℂ F F (l i)
   let M (t : ℂ) := (1 : F →L[ℂ] F) + ∑ i, B i (s i t - s i z)
   have d : DifferentiableAt ℂ M z := (differentiableAt_const _).add
     (DifferentiableAt.fun_sum (A := fun i t => B i (s i t - s i z))

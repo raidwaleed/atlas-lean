@@ -36,7 +36,7 @@ theorem hasTotal_of_hasCoproducts (K : HomologicalComplex₂ C c₁ c₂) :
   let F : Discrete J ⥤ C :=
     Discrete.functor (K.toGradedObject.mapObjFun (ComplexShape.π c₁ c₂ c₁₂) n)
   have hC : HasCoproducts.{0} C := has_smallest_coproducts_of_hasCoproducts
-  letI : HasColimitsOfShape (Discrete J) C := hC J
+  letI : HasColimitsOfShape (Discrete J) C := hC.hasColimitsOfShape_discrete J
   exact HasColimitsOfShape.has_colimit F
 
 end HomologicalComplex₂

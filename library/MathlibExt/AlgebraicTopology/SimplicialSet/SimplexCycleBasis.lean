@@ -554,6 +554,7 @@ private def aug (n : ℕ) :=
 private lemma aug_gen {n : ℕ} (f : Face (n + 1) 1) : aug n (gen f) = 1 := by
   have e : delete f 0 = emptyFace _ := RelEmbedding.ext fun i ↦ Fin.elim0 i
   simp [aug, gen, boundary, e]
+  simp [Finsupp.lapply, Finsupp.applyAddHom, Finsupp.single_apply]
 
 private lemma augmentation (n : ℕ) (x : Chains (n + 1) 1) :
     (sk n 0).homology₀ε coeff (zeroCoord n x) = aug n x := by

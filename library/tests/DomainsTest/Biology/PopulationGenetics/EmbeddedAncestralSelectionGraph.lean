@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.PopulationGenetics.EmbeddedAncestralSelectionGraph
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Tests for the embedded ancestral selection graph

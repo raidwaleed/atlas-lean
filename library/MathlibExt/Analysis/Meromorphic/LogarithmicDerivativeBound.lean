@@ -13,6 +13,7 @@ import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Meromorphy from a logarithmic derivative bound

@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.ModularForms.UniformBoundModL
 public import MathlibExt.NumberTheory.PrimeCounting.DirichletDensityArithmeticProgression
+import Mathlib.Algebra.Order.Group.Indicator
 
 /-!
 # Upper density from mean-square bounds of prime sums

@@ -55,5 +55,6 @@ example (ν E : ℝ) : (ContinuousLinearMap.id ℂ H₁).holderSourceSet ν E = 
   have hT : (ContinuousLinearMap.id ℂ H₁)† ∘L ContinuousLinearMap.id ℂ H₁ = 1 := by
     rw [adjoint_id, id_comp, one_def]
   simp [holderSourceSet, hT, CFC.one_rpow]
+  simp_all
 
 end MathlibExtTest.Analysis.InnerProductSpace.HolderSourceSet

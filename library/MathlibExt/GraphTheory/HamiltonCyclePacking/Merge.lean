@@ -31,7 +31,7 @@ open Finset
 theorem IsFullCycle.sq_ne {n : ℕ} (hn : 3 ≤ n) {τ : Equiv.Perm (Fin n)} (h : IsFullCycle τ)
     (x : Fin n) : τ (τ x) ≠ x := by
   intro h2
-  have h3 : τ.support = univ := by
+  have h3 : τ.supportFinset = univ := by
     ext y; simpa using h.2 y
   have h4 := h.1.orderOf
   rw [h3, card_univ, Fintype.card_fin] at h4

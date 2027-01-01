@@ -91,7 +91,7 @@ private lemma d_zero [TotallyDisconnectedSpace X] : (K X).d 1 0 = 0 := by
   apply (cancel_mono (e.hom.f 0)).mp
   change (K X).d 1 0 ≫ e.hom.f 0 = _
   rw [← e.hom.comm, zero_comp]
-  simp [ChainComplex.alternatingConst, HomologicalComplex.alternatingConst]; rfl
+  simp [ChainComplex.alternatingConst, HomologicalComplex.alternatingConst]
 
 variable [TotallyDisconnectedSpace X] [TotallyDisconnectedSpace Y]
 

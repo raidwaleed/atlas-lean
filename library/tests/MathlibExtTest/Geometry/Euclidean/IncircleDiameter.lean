@@ -12,6 +12,7 @@ import MathlibExt.Geometry.Euclidean.IncircleDiameter
 import MathlibExt.Geometry.Euclidean.IncircleTangentLengths
 import Mathlib.Analysis.Normed.Affine.Convex
 import Mathlib.Tactic.NormNum
+import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
 
 open EuclideanGeometry
 

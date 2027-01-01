@@ -461,6 +461,7 @@ private lemma fixedPoly_unit [IsLocalHom r] (U : PurePair r T α q) (hq : 1 < q)
     rw [← coeff_map, fixedPoly_map, coeff_sub, coeff_add, coeff_X_pow, coeff_C,
       mul_comm (X : K[X]) (C U.c), coeff_C_mul, coeff_X]
     simp [show q ≠ 0 by omega, show 1 ≠ q by omega]
+    omega
   have hh : U.fixedPoly.natDegree = q := by
     refine le_antisymm hl (le_natDegree_of_ne_zero ?_)
     intro hh

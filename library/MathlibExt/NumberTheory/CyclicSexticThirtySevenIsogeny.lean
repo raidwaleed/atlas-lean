@@ -33,9 +33,8 @@ private lemma ir2 : Irreducible (F (ZMod 2)) := by
   have two : (2:(ZMod 2)[X])=0 := by
     simpa only [map_ofNat,map_zero] using congrArg (Polynomial.C (R:=ZMod 2))
       (by decide +kernel : (2:ZMod 2)=0)
-  apply (Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime
-    (by rw [deg]; decide)).mpr
-  rw [deg,Nat.card_zmod]; constructor
+  apply Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime.mpr
+  rw [deg,Nat.card_zmod]; refine ⟨by decide, ?_, ?_⟩
   · use X + X^2 + X^4 + X^5 + X^6 + X^9 + X^10 + X^14 + X^15 + X^16 + X^18 + X^20 + X^21 + X^22
         + X^23 + X^24 + X^25 + X^27 + X^28 + X^30 + X^34 + X^39 + X^41 + X^42 + X^45 + X^47
         + X^49 + X^52 + X^55 + X^56 + X^57 + X^58

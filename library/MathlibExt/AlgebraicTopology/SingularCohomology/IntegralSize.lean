@@ -14,6 +14,7 @@ import MathlibExt.Algebra.Module.PIDProjectiveSubmodule
 import MathlibExt.Algebra.Homology.ShortComplex.CyclesImage
 import MathlibExt.CategoryTheory.Abelian.Ext.ProjectivePresentation
 import Mathlib.Algebra.Category.Grp.ZModuleEquivalence
+import Mathlib.Algebra.EuclideanDomain.Int
 
 /-!
 # Countability of adjacent cohomology groups

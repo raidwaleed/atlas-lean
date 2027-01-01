@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GroupTheory.FreeGroupEquationRankComputableKourovka6Problem25.Chunks
+import Mathlib.Data.List.Flatten
 
 /-!
 # Packing a substitution at exposed cuts

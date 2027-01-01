@@ -82,7 +82,7 @@ cannot be called weakly convergent by this predicate. -/
 theorem weakL2_rejects_nonintegrable_constant :
     ¬ WeakL2Convergence (volume : Measure ℝ) (fun _ _ ↦ 3) (fun _ ↦ 3) := by
   intro h
-  have hm := (memLp_const_iff (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by simp)).mp h.limit_mem
+  have hm := (memLp_const_iff  (by simp)).mp h.limit_mem
   simp at hm
 
 end MathlibExtTest.MeasureTheory.Function.WeakLpConvergence

@@ -150,7 +150,7 @@ private theorem hypersurface_iff [Finite ι] (L : Type u) [Field L] [Algebra R L
 theorem onOpen_of_principal [Finite ι] [CharZero R] [Algebra (FractionRing R) F]
     [IsScalarTower R (FractionRing R) F] (h : IsDomain (F ⊗[FractionRing R] F))
     (φ : MvPolynomial ι R →ₐ[R] F) (P : MvPolynomial ι R) (hp : P ≠ 0)
-    (hker : RingHom.ker φ = Ideal.span {P}) : OnOpen R φ.range := by
+    (hker : RingHom.ker (RingHomClass.toRingHom φ) = Ideal.span {P}) : OnOpen R φ.range := by
   let e : (MvPolynomial ι R ⧸ Ideal.span {P}) ≃ₐ[R] φ.range :=
     (Ideal.quotientEquivAlgOfEq R hker.symm).trans (Ideal.quotientKerEquivRange φ)
   let e' (L : Type u) [Field L] [Algebra R L] := Algebra.TensorProduct.congr

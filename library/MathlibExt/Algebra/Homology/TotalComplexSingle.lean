@@ -80,7 +80,7 @@ instance singleMapBicomplexUpNat_hasTotal (L : CochainComplex C ℕ) :
   let B := ((HomologicalComplex.single C (ComplexShape.up ℕ) 0).mapHomologicalComplex
     (ComplexShape.up ℕ)).obj L
   let ι : ∀ i : ((ComplexShape.π (ComplexShape.up ℕ) (ComplexShape.up ℕ)
-      (ComplexShape.up ℕ)) ⁻¹' {n}), (B.X i.1.1).X i.1.2 ⟶ (B.X n).X 0 :=
+      (ComplexShape.up ℕ)) ⁻¹' {n}), (B.X i.val.1).X i.val.2 ⟶ (B.X n).X 0 :=
     fun ⟨⟨p, q⟩, hpq⟩ => if hq : q = 0 then eqToHom (by
       subst hq
       have hp : p = n := hpq

@@ -67,7 +67,7 @@ def cotangentHigherExteriorIso (n : ℕ) (P : Over A) :
   | succ n =>
     letI : Algebra P.left A := cotangentAlgebra k A P
     exact (exteriorPower.baseChangeEquiv
-      P.left A (KaehlerDifferential k P.left) (n + 1)).toModuleIso
+      P.left (KaehlerDifferential k P.left) A (n + 1)).toModuleIso
 
 /-- The map on higher cotangent forms.
 

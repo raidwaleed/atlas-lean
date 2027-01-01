@@ -101,7 +101,7 @@ theorem LocalAt.residue (k : Type) [Field k] [Algebra k R] [Algebra k K] [IsScal
       have he : a = b := IsFractionRing.injective R K (congrArg Subtype.val hab)
       exact ⟨1, by rw [he]⟩
   let e := (IsLocalization.algEquiv p.primeCompl V (Localization.AtPrime p)).restrictScalars k
-  refine ⟨AlgEquiv.ofRingEquiv (f := IsLocalRing.ResidueField.mapEquiv e.toRingEquiv) fun a => ?_⟩
+  refine ⟨AlgEquiv.ofCommutes (IsLocalRing.ResidueField.mapEquiv e.toRingEquiv) fun a => ?_⟩
   rw [IsScalarTower.algebraMap_apply k V (IsLocalRing.ResidueField V),
     IsScalarTower.algebraMap_apply k (Localization.AtPrime p) p.ResidueField]
   simp [IsLocalRing.ResidueField.algebraMap_eq]

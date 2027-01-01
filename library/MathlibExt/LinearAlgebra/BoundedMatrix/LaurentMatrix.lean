@@ -143,6 +143,7 @@ private theorem periodic_one : periodic (1 : LFMatrix J R[T;T⁻¹]) = 1 := by
     · simp [hab]
     · have h1 : (0 : ℤ) ≠ a - b := fun h => hab (by omega)
       simp [hab, h1]
+      omega
   · simp [h]
 
 end Periodic
@@ -574,7 +575,7 @@ private theorem cutIdempotent_mul {J : Type} {ê : LFMatrix J R} (hê : ê * ê 
   have hL (l : J) : periodic (laurentUnit ê 1) (l, a) (k, b) = L l k := by
     change (AddMonoidAlgebra.single 1 ((1 - ê) l k) + AddMonoidAlgebra.single 0 (ê l k)
       : R[T;T⁻¹]).coeff (a - b) = _
-    rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, AddMonoidAlgebra.coeff_single,
+    rw [AddMonoidAlgebra.coeff_add, add_apply, AddMonoidAlgebra.coeff_single,
       AddMonoidAlgebra.coeff_single, Finsupp.single_apply, Finsupp.single_apply]
     by_cases h1 : a - b = 1
     · simp [L, h1]

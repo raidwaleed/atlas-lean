@@ -128,6 +128,7 @@ theorem bisimplicialAlternatingBicomplex_horizontal_d_f_eq_sum
         (B.δ i).app (Opposite.op ⦋q⦌) := by
   rw [bisimplicialAlternatingBicomplex_horizontal_d_f]
   simp [AlternatingFaceMapComplex.objD]
+  congr! <;> simp [eq_comm]
 
 /-- The horizontal chain-map differential is the alternating sum of the
 inner alternating-complex maps induced by the outer faces. -/

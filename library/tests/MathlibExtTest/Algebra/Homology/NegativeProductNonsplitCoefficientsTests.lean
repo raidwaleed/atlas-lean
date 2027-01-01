@@ -258,7 +258,7 @@ private theorem coordinateDifferential_naturality {M L : ModuleCat.{0} ℤ} (g :
 private def factorMap {M L : ModuleCat.{0} ℤ} (g : M ⟶ L) : factor M ⟶ factor L :=
   CochainComplex.ofHom (fun _ => coefficientComponent g 2) (fun _ => by
     simp only [factor, CochainComplex.of_d]
-    exact coordinateDifferential_naturality g)
+    symm; exact coordinateDifferential_naturality g)
 
 private abbrev gradedCoefficients (M : ModuleCat.{0} ℤ) : GradedMixed ℤ where
   weight _ := factor M
@@ -331,7 +331,7 @@ private def negativeMap {M L : ModuleCat.{0} ℤ} (g : M ⟶ L) :
     negativeComplex M ⟶ negativeComplex L :=
   CochainComplex.ofHom (fun _ => productCoefficientMap g) (fun _ => by
     simp only [negativeComplex, CochainComplex.of_d]
-    exact productCoefficientMap_differential g)
+    symm; exact productCoefficientMap_differential g)
 
 private abbrev negativeFunctor : ModuleCat.{0} ℤ ⥤ CochainComplex (ModuleCat.{0} ℤ) ℤ where
   obj M := negativeComplex M

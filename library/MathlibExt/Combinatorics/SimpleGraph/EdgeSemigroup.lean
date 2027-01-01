@@ -304,9 +304,9 @@ private lemma orbit_walk {I : Type*} [Fintype I] [DecidableEq I] (lab : I → V)
       p.length = (σ.toList a).toFinset.card ∧ weight p =
         ∑ i ∈ (σ.toList a).toFinset, unit (lab i) := by
   classical
-  let n := (σ.cycleOf a).support.card
+  let n := (σ.cycleOf a).supportFinset.card
   have back : (σ ^ n) a = a := by
-    simpa [n] using (σ.pow_mod_card_support_cycleOf_self_apply n a).symm
+    simpa [n] using (σ.pow_mod_card_supportFinset_cycleOf_self_apply n a).symm
   obtain ⟨p, hp⟩ := iter_walk lab σ edges n a
   let q := p.copy rfl (congrArg lab back)
   have support : q.support = (σ.toList a).map lab ++ [lab a] := by
@@ -353,7 +353,7 @@ private lemma pack_perm {I : Type*} [Finite I] (lab : I → V) (σ : Equiv.Perm 
   by_cases non : U.Nonempty
   · obtain ⟨a, ma⟩ := non
     let T := (σ.toList a).toFinset
-    have moves (i : I) : i ∈ σ.support := Equiv.Perm.mem_support.mpr (fun eq => (edges i).ne
+    have moves (i : I) : i ∈ σ.supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr (fun eq => (edges i).ne
       (congrArg lab eq.symm))
     have mem (i : I) : i ∈ T ↔ σ.SameCycle a i := by
       simp only [T, List.mem_toFinset, Equiv.Perm.mem_toList_iff, and_iff_left (moves a)]

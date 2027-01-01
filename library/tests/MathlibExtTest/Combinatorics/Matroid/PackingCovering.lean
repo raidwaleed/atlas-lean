@@ -75,6 +75,8 @@ example : (freeOn (univ : Set ℕ)).HasPackingCovering (freeOn univ) := by
 -- Equal ambient types are not enough: the actual ground sets must coincide.
 example : ¬ (emptyOn ℕ).HasPackingCovering (loopyOn {0}) := by
   intro h
-  simpa using (hasPackingCovering_iff.mp h).1
+  have hE := (hasPackingCovering_iff.mp h).1
+  rw [emptyOn_ground, loopyOn_ground] at hE
+  exact (singleton_nonempty (0 : ℕ)).ne_empty hE.symm
 
 end MatroidPackingCoveringTest

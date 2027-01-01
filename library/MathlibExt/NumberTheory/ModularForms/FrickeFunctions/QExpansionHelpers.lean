@@ -258,7 +258,7 @@ theorem qExpansion_coeff_width (f : ℍ → ℂ) {N : ℕ} (hN : N ≠ 0)
     · refine h1.congr_fun fun m ↦ ?_
       simp only [Function.comp_apply, hc, Nat.dvd_mul_right, ite_true,
         Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero hN), qParam_one_eq_pow hN, ← pow_mul]
-  exact (qExpansion_coeff_unique f' hN' hfan hf n).symm
+  exact (qExpansion_coeff_unique (f := f') hN' hfan hf n).symm
 
 open SlashInvariantFormClass in
 /- For a modular form with strict period one and `N ≠ 0`, the width-`N` coefficient at `n`

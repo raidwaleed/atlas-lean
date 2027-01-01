@@ -200,7 +200,7 @@ public theorem sums_unique {h : ℝ} (hh : 0 < h) {P Q : PowerSeries ℂ} {f : �
     change AnalyticAt ℂ (Function.Periodic.cuspFunction h (0 : ℂ → ℂ)) 0
     rw [Function.Periodic.cuspFunction_zero]
     exact analyticAt_const
-  have he := UpperHalfPlane.qExpansion_coeff_unique (0 : ModularForm (Gamma0 1) 0) hh hz hs n
+  have he := UpperHalfPlane.qExpansion_coeff_unique (f := (0 : ModularForm (Gamma0 1) 0)) hh hz hs n
   simpa only [FunLike.coe_zero, qExpansion_zero, map_zero, sub_eq_zero] using he
 
 private theorem sum_unit (z : ℍ) :

@@ -114,6 +114,7 @@ theorem classGroupResidueHom_apply (hK : 2 ≤ Module.finrank ℚ K) {n : ℕ} (
   change _ = (Ideal.quotEquivOfEq (conductorIdeal_orderOfConductor (K := K) n hK)).symm t.val
   rw [← hα, Ideal.quotEquivOfEq_symm, Ideal.quotEquivOfEq_mk]
 
+set_option maxHeartbeats 3200000 in
 /-- **The class group of the order of conductor `n`.** Let `K` be a number field with
 `[K : ℚ] ≥ 2`, `n ≥ 1`, and `O = ℤ + n𝒪_K` the order of conductor `n`. Then:
 

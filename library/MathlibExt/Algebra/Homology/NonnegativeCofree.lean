@@ -51,7 +51,7 @@ def obj (X : CochainComplex C ℕ) : CochainComplex C ℕ :=
 
 /-- A family of degreewise first coordinates defines a unique map into the cofree complex. -/
 def desc {X Y : CochainComplex C ℕ} (a : ∀ n, X.X n ⟶ Y.X n) : X ⟶ obj Y :=
-  CochainComplex.ofHom (X := X) (Y := obj Y)
+  CochainComplex.ofHom
     (fun n => biprod.lift (a n) (X.d n (n + 1) ≫ a (n + 1))) (fun n => by
       let d := X.d n (n + 1)
       let b := biprod.lift (a n) (d ≫ a (n + 1))
@@ -66,7 +66,7 @@ def desc {X Y : CochainComplex C ℕ} (a : ∀ n, X.X n ⟶ Y.X n) : X ⟶ obj Y
             biprod.lift_snd, biprod.lift_fst]
         · simp only [Category.assoc, biprod.inl_snd, comp_zero, biprod.lift_snd,
             HomologicalComplex.d_comp_d_assoc, zero_comp]
-      exact (congrArg (fun f => b ≫ f) hδ).trans h)
+      exact ((congrArg (fun f => b ≫ f) hδ).trans h).symm)
 
 @[simp] theorem desc_f {X Y : CochainComplex C ℕ} (a : ∀ n, X.X n ⟶ Y.X n) (n : ℕ) :
     (desc a).f n = biprod.lift (a n) (X.d n (n + 1) ≫ a (n + 1)) := rfl
@@ -120,7 +120,7 @@ def homEquiv (X Y : CochainComplex C ℕ) : (X ⟶ obj Y) ≃ (∀ n, X.X n ⟶ 
 
 /-- The cofree action on a cochain map is its diagonal coordinate matrix. -/
 def map {X Y : CochainComplex C ℕ} (f : X ⟶ Y) : obj X ⟶ obj Y :=
-  CochainComplex.ofHom (X := obj X) (Y := obj Y)
+  CochainComplex.ofHom
     (fun n => biprod.map (f.f n) (f.f (n + 1))) (fun n => by
       let a := biprod.map (f.f n) (f.f (n + 1))
       let b := biprod.map (f.f (n + 1)) (f.f (n + 1 + 1))
@@ -133,8 +133,8 @@ def map {X Y : CochainComplex C ℕ} (f : X ⟶ Y) : obj X ⟶ obj Y :=
       have h : a ≫ dY = dX ≫ b := by
         dsimp only [a, b, dX, dY]
         simp only [Category.assoc, biprod.map_snd_assoc, biprod.inl_map]
-      exact (congrArg (fun g => a ≫ g) hy).trans
-        (h.trans (congrArg (fun g => g ≫ b) hx).symm))
+      exact ((congrArg (fun g => a ≫ g) hy).trans
+        (h.trans (congrArg (fun g => g ≫ b) hx).symm)).symm)
 
 @[simp] theorem map_f {X Y : CochainComplex C ℕ} (f : X ⟶ Y) (n : ℕ) :
     (map f).f n = biprod.map (f.f n) (f.f (n + 1)) := rfl
@@ -224,7 +224,7 @@ def sigmaObj (X : CochainComplex C ℕ) : CochainComplex C ℕ :=
   exact CochainComplex.of_d (fun k => X.X (k + 1)) (fun k => -X.d (k + 1) (k + 2)) n
 
 def sigmaMap {X Y : CochainComplex C ℕ} (f : X ⟶ Y) : sigmaObj X ⟶ sigmaObj Y :=
-  CochainComplex.ofHom (X := sigmaObj X) (Y := sigmaObj Y) (fun n => f.f (n + 1))
+  CochainComplex.ofHom (fun n => f.f (n + 1))
     (fun n => by
       let a := f.f (n + 1)
       let b := f.f (n + 2)
@@ -235,8 +235,8 @@ def sigmaMap {X Y : CochainComplex C ℕ} (f : X ⟶ Y) : sigmaObj X ⟶ sigmaOb
       have h : a ≫ (-dY) = (-dX) ≫ b :=
         (Preadditive.comp_neg a dY).trans
           ((congrArg Neg.neg (f.comm (n + 1) (n + 2))).trans (Preadditive.neg_comp dX b).symm)
-      exact (congrArg (fun g => a ≫ g) hy).trans
-        (h.trans (congrArg (fun g => g ≫ b) hx).symm))
+      exact ((congrArg (fun g => a ≫ g) hy).trans
+        (h.trans (congrArg (fun g => g ≫ b) hx).symm)).symm)
 
 @[simp] theorem sigmaMap_f {X Y : CochainComplex C ℕ} (f : X ⟶ Y) (n : ℕ) :
     (sigmaMap f).f n = f.f (n + 1) := rfl
@@ -252,7 +252,7 @@ instance sigmaFunctor_additive : (sigmaFunctor (C := C)).Additive where
 
 /-- The quotient morphism has coordinates `(-d,id)`. -/
 def piObj (X : CochainComplex C ℕ) : obj X ⟶ sigmaObj X :=
-  CochainComplex.ofHom (X := obj X) (Y := sigmaObj X)
+  CochainComplex.ofHom
     (fun n => biprod.desc (-X.d n (n + 1)) (𝟙 (X.X (n + 1)))) (fun n => by
       let d := X.d n (n + 1)
       let d' := X.d (n + 1) (n + 2)
@@ -267,8 +267,8 @@ def piObj (X : CochainComplex C ℕ) : obj X ⟶ sigmaObj X :=
         apply biprod.hom_ext'
         · simp [Category.assoc, Preadditive.neg_comp, Preadditive.comp_neg]
         · simp [Category.assoc]
-      exact (congrArg (fun g => a ≫ g) hσ).trans
-        (h.trans (congrArg (fun g => g ≫ b) hδ).symm))
+      exact ((congrArg (fun g => a ≫ g) hσ).trans
+        (h.trans (congrArg (fun g => g ≫ b) hδ).symm)).symm)
 
 @[simp] theorem piObj_f (X : CochainComplex C ℕ) (n : ℕ) :
     (piObj X).f n = biprod.desc (-X.d n (n + 1)) (𝟙 _) := rfl

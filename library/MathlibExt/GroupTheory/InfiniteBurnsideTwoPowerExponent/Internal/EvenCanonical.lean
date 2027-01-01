@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GroupTheory.InfiniteBurnsideTwoPowerExponent.Internal.Scheme
 import Mathlib.Tactic
+import Mathlib.Algebra.Group.Graph
 
 /-!
 # Canonical subgroups from actions on the kernel

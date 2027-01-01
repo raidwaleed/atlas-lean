@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.PDE.PoissonDirichlet
+import Mathlib.Algebra.Module.LinearMap.DivisionRing
 import MathlibExt.Analysis.Distribution.TestFunctionPartitionOfUnity
 import MathlibExt.MeasureTheory.Integral.YoungConvolution
 import Mathlib.Analysis.Normed.Module.Ball.Pointwise
@@ -161,7 +162,8 @@ private theorem shifted_limit {B : ℕ → ContDiffBump (0 : E d)}
       (p := 1) (q := 2) (r := 2) le_rfl (by norm_num) (by norm_num) (by norm_num)
     norm_num only [ENNReal.ofReal_one, ENNReal.ofReal_ofNat, hK, one_mul] at hy
     exact hy
-  have hw (m) : MemLp (w m) 2 := (he m).trans_lt hv.eLpNorm_lt_top
+  have hw (m) : MemLp (w m) 2 :=
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((he m).trans_lt hv.eLpNorm_lt_top)
   have ha := ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable hr
     (.of_forall hb) (hv.locallyIntegrable (by norm_num))
   have hd : eLpNorm (v + v) 2 volume = 2 * eLpNorm v 2 volume := by

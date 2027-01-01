@@ -279,7 +279,7 @@ lemma isFund_generator (g : Generator U X) : IsFund (generatorCycle g) (carrier 
     by_cases h : g = e
     · subst h
       rw [ite_eq_left rfl, ite_eq_left hg]
-    · rw [ite_eq_right h, ite_eq_right]
+    · rw [ite_eq_right (Ne.symm h), ite_eq_right]
       intro he
       exact h (generator_ext (he.eq_of_subset hg he.1.2).symm)
   · exact (hs.eq_of_subset hg hs.1.2).symm
@@ -333,7 +333,7 @@ private lemma isFund_cycle [PerfectField k] :
       obtain ⟨c, hc, hce⟩ := (hcomp _).1 he
       rw [Finset.sum_eq_single ⟨c, hc⟩]
       · rw [generatorCycle, Finsupp.single_apply, ite_eq_left]
-        exact generator_ext ((image_support D ⟨c, hc⟩).trans hce)
+        exact generator_ext ((image_support D ⟨c, hc⟩).trans hce).symm
       · intro d _ hd
         rw [generatorCycle, Finsupp.single_apply, ite_eq_right]
         rintro rfl

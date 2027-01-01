@@ -118,7 +118,7 @@ private theorem exists_comp_eq_of_ker_eq [SMulCommClass G A B] {f₁ f₂ : B �
   let τ : (B ⧸ Q) ≃+* (B ⧸ Q) := (e₂.trans (RingEquiv.subringCongr hrange')).trans e₁.symm
   have hτ (y : B ⧸ Q) : ι₁ (τ y) = ι₂ y :=
     congr(Subtype.val $(e₁.apply_symm_apply (RingEquiv.subringCongr hrange' (e₂ y))))
-  let τ' : (B ⧸ Q) ≃ₐ[A ⧸ Q.under A] (B ⧸ Q) := AlgEquiv.ofRingEquiv (f := τ) fun a ↦ by
+  let τ' : (B ⧸ Q) ≃ₐ[A ⧸ Q.under A] (B ⧸ Q) := AlgEquiv.ofRingEquiv τ fun a ↦ by
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
     exact hι₁ ((hτ _).trans congr($h a).symm)
   -- Lift `τ` to the decomposition group of `Q`.

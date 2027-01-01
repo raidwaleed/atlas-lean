@@ -193,7 +193,7 @@ private noncomputable def rangeFrames {K : Type*} [Field K] {n m r : ℕ}
   refine restrict.trans (((toLin d b).toEquiv.subtypeEquiv (p := fun A ↦ LinearIndependent K A.row)
     (q := fun g ↦ g.range = ⊤) ?_).symm)
   intro A
-  rw [linearIndependent_iff_card_eq_finrank_span, Set.finrank, ← A.rank_eq_finrank_span_row,
+  rw [linearIndependent_iff_card_eq_finrank_span, Set.finrank, A.finrank_span_range_row,
     Fintype.card_fin, A.rank_eq_finrank_range_toLin b d, Submodule.eq_top_iff_finrank_eq, hW]
   exact eq_comm
 
@@ -205,7 +205,8 @@ private theorem rect_card (K : Type*) [Field K] [Finite K] (n m r : ℕ) :
   let _ := Fintype.ofFinite K
   by_cases hr : r ≤ m
   · let maps := (toLin' (R := K) (m := Fin n) (n := Fin m)).toEquiv.subtypeEquiv
-      (p := fun A ↦ A.rank = r) (q := fun f ↦ finrank K f.range = r) (fun _ ↦ Iff.rfl)
+      (p := fun A ↦ A.rank = r) (q := fun f ↦ finrank K f.range = r)
+      (fun A ↦ Eq.congr_left A.finrank_range_mulVecLin.symm)
     let images := Equiv.sigmaSubtypeFiberEquivSubtype
       (fun f : (Fin m → K) →ₗ[K] (Fin n → K) ↦ f.range)
       (q := fun W ↦ finrank K W = r) (p := fun f ↦ finrank K f.range = r) (fun _ ↦ Iff.rfl)
@@ -288,8 +289,8 @@ private theorem matrix_diff (K : Type*) [Field K] [Finite K] (n r : ℕ) (t : K)
         (Equiv.subtypeSubtypeEquivSubtypeInter (fun f : End K V => LinearMap.trace K V f = s)
           (fun f => finrank K f.range = r)).symm)
       intro A
-      change (A.rank = r ∧ A.trace = s) ↔ LinearMap.trace K _ A.toLin' = s ∧ A.rank = r
-      rw [Matrix.trace_toLin'_eq, and_comm]
+      rw [and_comm, ← A.trace_mulVecLin_eq, ← A.finrank_range_mulVecLin]
+      rfl
     refine (Nat.card_congr e).trans ?_
     rw [← Nat.card_congr (Equiv.sigmaSubtypeFiberEquivSubtype (image s)
       (p := fun f => finrank K (image s f) = r) (q := fun W => finrank K W = r)

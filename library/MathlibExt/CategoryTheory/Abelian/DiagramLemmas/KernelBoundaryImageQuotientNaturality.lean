@@ -60,7 +60,7 @@ def commonBoundaryMap : cokernel (x ≫ cycleProjection r δ hr) ⟶
     cokernel (x' ≫ cycleProjection r' δ' hr') :=
   cokernel.map (x ≫ cycleProjection r δ hr) (x' ≫ cycleProjection r' δ' hr')
     w (connectingKernelMap δ δ' l t hδ)
-    (by exact boundary_naturality r δ hr x r' δ' hr' x' p l t w hR hδ hX)
+    (by exact (boundary_naturality r δ hr x r' δ' hr' x' p l t w hR hδ hX).symm)
 
 @[reassoc] theorem commonBoundaryMap_π :
     cokernel.π (x ≫ cycleProjection r δ hr) ≫

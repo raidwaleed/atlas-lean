@@ -146,7 +146,7 @@ public theorem mixed_radical_trace_zero {L : Type*} [Field L] [Algebra ℚ L] [F
     constructor
     · rw [hm.leadingCoeff,Ideal.mem_span_singleton]; decide
     · intro i hi; rw [hd] at hi
-      rw [Ideal.mem_span_singleton]; dsimp [f]; rw [coeff_X_pow,coeff_C]
+      rw [Ideal.mem_span_singleton]; rw [show f.coeff i = (X^4 : ℤ[X]).coeff i - (C 18 : ℤ[X]).coeff i from coeff_sub _ _ _,coeff_X_pow,coeff_C]
       split_ifs <;> first | decide | omega
     · rw [Ideal.span_singleton_pow,Ideal.mem_span_singleton]; norm_num [f,coeff_X_pow]
   have htwo : Prime (2:ℤ) := Int.prime_two

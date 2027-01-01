@@ -20,6 +20,7 @@ public import Mathlib.RingTheory.TensorProduct.Free
 public import Mathlib.NumberTheory.Basic
 public import Mathlib.RingTheory.Adjoin.Polynomial.Basic
 public import Mathlib.Algebra.Polynomial.Div
+import Mathlib.FieldTheory.Finite.Basic
 
 /-!
 # Adjoining a rank-one `p`-th root in Witt coordinates
@@ -47,7 +48,7 @@ abbrev Poly : Type := MvPolynomial ℕ ℤ_[p]
 def frob (n : ℕ) : Poly p := map (Int.castRingHom ℤ_[p]) (WittVector.frobeniusPoly p n)
 
 /-- The Frobenius lift in Witt coordinates. -/
-def psi : Poly p →ₐ[ℤ_[p]] Poly p := bind₁ (frob p)
+def psi : Poly p →ₐ[ℤ_[p]] Poly p := aeval (frob p)
 
 /-- For prime `p`, `psi p` sends the variable of index `n` to `frob p n`. -/
 @[simp] theorem psi_X (n : ℕ) : psi p (X n) = frob p n := by simp [psi]
@@ -56,8 +57,8 @@ def psi : Poly p →ₐ[ℤ_[p]] Poly p := bind₁ (frob p)
 theorem psi_witt (n : ℕ) :
     psi p (wittPolynomial p ℤ_[p] n) = wittPolynomial p ℤ_[p] (n + 1) := by
   have h := congrArg (map (Int.castRingHom ℤ_[p]))
-    (WittVector.bind₁_frobeniusPoly_wittPolynomial p n)
-  rw [map_bind₁, map_wittPolynomial, map_wittPolynomial] at h
+    (WittVector.aeval_frobeniusPoly_wittPolynomial p n)
+  rw [map_aeval_eq_aeval_map_map, map_wittPolynomial, map_wittPolynomial] at h
   exact h
 
 /-- Reduction of the coefficients modulo `p`. -/
@@ -483,7 +484,7 @@ def phiVal : ℕ → Poly p
   | n + 1 => rename Nat.succ (frob p n)
 
 /-- The Frobenius lift for which the first variable has rank one. -/
-def phi : Poly p →ₐ[ℤ_[p]] Poly p := bind₁ (phiVal p)
+def phi : Poly p →ₐ[ℤ_[p]] Poly p := aeval (phiVal p)
 
 /-- For prime `p`, `phi p` sends the first variable to its `p`-th power. -/
 theorem phi_X_zero : phi p (X 0) = X 0 ^ p := by simp [phi, phiVal]
@@ -956,7 +957,7 @@ omit h0 in
 private theorem basis_mul_v (α : Res p) (n j : ℕ) (hα : α.1 n = 0) (hj : j < p) :
     ∃ β : Res p, β.1 = α.1 + Finsupp.single n j ∧ basis χ α * v χ n ^ j = basis χ β := by
   refine ⟨⟨α.1 + Finsupp.single n j, fun i => ?_⟩, rfl, ?_⟩
-  · rw [Finsupp.add_apply]
+  · rw [add_apply]
     by_cases h : i = n
     · subst h
       rw [hα, zero_add, Finsupp.single_eq_same]
@@ -998,7 +999,7 @@ private theorem S_le_N (n : ℕ) : Subalgebra.toSubmodule (S χ n) ≤ N χ n :=
       obtain ⟨β, hβ, h2⟩ := basis_mul_v χ α n k (hα n le_rfl) (mem_range.mp hk)
       rw [h2]
       refine Submodule.subset_span ⟨β, fun i hi => ?_, rfl⟩
-      rw [hβ, Finsupp.add_apply, hα i (by omega), Finsupp.single_eq_of_ne (by omega), add_zero]
+      rw [hβ, add_apply, hα i (by omega), Finsupp.single_eq_of_ne (by omega), add_zero]
     | zero => rw [zero_mul]; exact zero_mem _
     | add x y _ _ hx hy => rw [add_mul]; exact add_mem hx hy
     | smul b x _ hx => rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ hx
@@ -1024,7 +1025,7 @@ private theorem coeffMap_mul (n k j : ℕ) (hj : j < p) {t : Ext χ} (ht : t ∈
     obtain ⟨β, hβ, h2⟩ := basis_mul_v χ α n j (hα n le_rfl) hj
     rw [h2, coeffMap, Module.Basis.constr_basis]
     have h3 : β.1 n = j := by
-      rw [hβ, Finsupp.add_apply, hα n le_rfl, zero_add, Finsupp.single_eq_same]
+      rw [hβ, add_apply, hα n le_rfl, zero_add, Finsupp.single_eq_same]
     rw [h3]
     split_ifs
     · congr 1

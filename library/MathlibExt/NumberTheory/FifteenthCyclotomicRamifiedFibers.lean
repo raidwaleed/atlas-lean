@@ -13,6 +13,7 @@ public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Factorization
 import Mathlib.Tactic
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
 
 open Polynomial NumberField IsCyclotomicExtension Finset Module
 open scoped NumberField

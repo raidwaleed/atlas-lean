@@ -338,7 +338,7 @@ private lemma ne_int_of_mem_Ioo {m : ℤ} {s : ℝ} (hs : s ∈ Ioo (m : ℝ) (m
 at `0`, `0` at the nonzero even indices and `-i / (π n)` at the odd indices. -/
 private lemma fourierCoeff_onOff (hF : Function.Periodic F 2)
     (hon : ∀ t ∈ Ioo (0 : ℝ) 1, F t = 1) (hoff : ∀ t ∈ Ioo (-1 : ℝ) 0, F t = 0) (n : ℤ) :
-    fourierCoeffOn Real.two_pi_pos (fun θ => ((F (θ / π) : ℝ) : ℂ)) n =
+    AddCircle.fourierCoeffOn Real.two_pi_pos (fun θ => ((F (θ / π) : ℝ) : ℂ)) n =
       if n = 0 then 1 / 2 else if Even n then 0 else -Complex.I / (π * n) := by
   have hπ := Real.pi_pos
   set e : ℝ → ℂ := fun x => Complex.exp (-(n : ℂ) * Complex.I * x) with he_def
@@ -348,13 +348,13 @@ private lemma fourierCoeff_onOff (hF : Function.Periodic F 2)
   have hfin : ∀ᵐ x ∂(volume : Measure ℝ), x ∉ ({π, 2 * π} : Set ℝ) :=
     measure_eq_zero_iff_ae_notMem.1 ((Set.toFinite _).measure_zero _)
   have h1 : ∫ x in (0 : ℝ)..2 * π,
-      fourier (-n) (x : AddCircle (2 * π - 0)) • ((F (x / π) : ℝ) : ℂ) =
+      AddCircle.fourier (-n) (x : AddCircle (2 * π - 0)) • ((F (x / π) : ℝ) : ℂ) =
       ∫ x in (0 : ℝ)..2 * π, q x := by
     refine intervalIntegral.integral_congr_ae ?_
     filter_upwards [hfin] with x hx hxI
     rw [Set.uIoc_of_le (by linarith)] at hxI
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx
-    rw [fourier_coe_apply, smul_eq_mul]
+    rw [AddCircle.fourier_coe_apply, smul_eq_mul]
     rcases lt_or_gt_of_ne hx.1 with hlt | hgt
     · rw [hon (x / π) ⟨div_pos hxI.1 hπ, (div_lt_one hπ).2 hlt⟩, hq_def, he_def]
       simp only [ite_eq_left hlt.le]
@@ -399,7 +399,7 @@ private lemma fourierCoeff_onOff (hF : Function.Periodic F 2)
           (fun x hx => by simp only [hq_def, ite_eq_right (not_le.2 hx.1)])]
       simp
     rw [ha, hb, add_zero]
-  rw [fourierCoeffOn_eq_integral, h1, h2]
+  rw [AddCircle.fourierCoeffOn_eq_integral, h1, h2]
   by_cases hn : n = 0
   · subst hn
     simp only [he_def, Int.cast_zero, neg_zero, zero_mul, Complex.exp_zero,
@@ -434,9 +434,9 @@ private lemma fourierCoeff_onOff (hF : Function.Periodic F 2)
 
 private lemma partialSum_succ (f : ℝ → ℂ) (N : ℕ) (x : ℝ) :
     fourierPartialSum f (N + 1) x = fourierPartialSum f N x +
-      (fourierCoeffOn Real.two_pi_pos f ((N : ℤ) + 1) *
+      (AddCircle.fourierCoeffOn Real.two_pi_pos f ((N : ℤ) + 1) *
           Complex.exp (Complex.I * (((N : ℤ) + 1 : ℤ) : ℂ) * (x : ℂ)) +
-        fourierCoeffOn Real.two_pi_pos f (-((N : ℤ) + 1)) *
+        AddCircle.fourierCoeffOn Real.two_pi_pos f (-((N : ℤ) + 1)) *
           Complex.exp (Complex.I * ((-((N : ℤ) + 1) : ℤ) : ℂ) * (x : ℂ))) := by
   unfold fourierPartialSum
   have hset : Finset.Icc (-((N + 1 : ℕ) : ℤ)) ((N + 1 : ℕ) : ℤ) =
@@ -464,9 +464,9 @@ private lemma exp_pair (z : ℤ) (x : ℝ) :
 private lemma pair_val (hF : Function.Periodic F 2)
     (hon : ∀ t ∈ Ioo (0 : ℝ) 1, F t = 1) (hoff : ∀ t ∈ Ioo (-1 : ℝ) 0, F t = 0) (z : ℤ)
     (hz : 0 < z) (x : ℝ) :
-    fourierCoeffOn Real.two_pi_pos (fun θ => ((F (θ / π) : ℝ) : ℂ)) z *
+    AddCircle.fourierCoeffOn Real.two_pi_pos (fun θ => ((F (θ / π) : ℝ) : ℂ)) z *
           Complex.exp (Complex.I * (z : ℂ) * (x : ℂ)) +
-        fourierCoeffOn Real.two_pi_pos (fun θ => ((F (θ / π) : ℝ) : ℂ)) (-z) *
+        AddCircle.fourierCoeffOn Real.two_pi_pos (fun θ => ((F (θ / π) : ℝ) : ℂ)) (-z) *
           Complex.exp (Complex.I * ((-z : ℤ) : ℂ) * (x : ℂ)) =
       if Even z then 0 else ((2 * Real.sin (z * x) / (π * z) : ℝ) : ℂ) := by
   rw [fourierCoeff_onOff hF hon hoff, fourierCoeff_onOff hF hon hoff, ite_eq_right hz.ne',
@@ -626,7 +626,7 @@ private lemma tendsto_fourierPartialSum_onOff (hF : Function.Periodic F 2)
   rw [hp, hq, add_self_div_two] at hs
   have hfun : (fun N => fourierPartialSum (fun θ => ((F (θ / π) : ℝ) : ℂ)) N (π * t)) =
       fun N : ℕ => ∑ n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ),
-        fourierCoeffOn Real.two_pi_pos g0 n *
+        AddCircle.fourierCoeffOn Real.two_pi_pos g0 n *
           Complex.exp (Complex.I * (n : ℂ) * (((π * t : ℝ)) : ℂ)) := by
     funext N
     rw [hsame]
@@ -875,7 +875,7 @@ version 6.12, §4.5.1, Example 4.5.1, pp. 227–228)][lebl2026diffyqs612] (not r
 The justification of the termwise differentiation off the integers is derived here. -/
 lemma onOffPeriodicResponse_spec (F : ℝ → ℝ) (hF : Function.Periodic F 2)
     (hon : ∀ t ∈ Ioo (0 : ℝ) 1, F t = 1) (hoff : ∀ t ∈ Ioo (-1 : ℝ) 0, F t = 0) :
-    (∀ n : ℤ, fourierCoeffOn Real.two_pi_pos (fun θ => ((F (θ / π) : ℝ) : ℂ)) n =
+    (∀ n : ℤ, AddCircle.fourierCoeffOn Real.two_pi_pos (fun θ => ((F (θ / π) : ℝ) : ℂ)) n =
         if n = 0 then 1 / 2 else if Even n then 0 else -Complex.I / (π * n)) ∧
     (∀ t : ℝ, (∀ m : ℤ, t ≠ m) →
         Tendsto (fun N => fourierPartialSum (fun θ => ((F (θ / π) : ℝ) : ℂ)) N (π * t)) atTop

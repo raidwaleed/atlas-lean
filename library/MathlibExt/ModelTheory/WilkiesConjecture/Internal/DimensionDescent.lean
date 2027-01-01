@@ -335,7 +335,7 @@ private theorem combo_nonzero {c : Exps n d → ℤ} (hc : c ≠ 0) : ∃ z : Ve
   rw [MvPolynomial.coeff_sum, Finset.sum_eq_single_of_mem i (Finset.mem_univ _)] at h
   · simpa using h
   · intro j _ hji
-    simp [MvPolynomial.coeff_monomial, ha.ne hji]
+    simp [MvPolynomial.coeff_monomial, ha.ne hji.symm]
 
 private theorem integral_combo (c : Exps n d → ℤ) (x : Fin n → K) (a : Fin n → ℕ)
     (h : ∀ j, IsIntegral ℤ ((a j : K) * x j)) :

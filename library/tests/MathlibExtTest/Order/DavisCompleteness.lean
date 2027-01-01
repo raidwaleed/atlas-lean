@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Order.DavisCompleteness
+import Mathlib.Data.Set.Lattice.Bounded
 
 /-! # Tests for Davis's characterization of complete lattices -/
 

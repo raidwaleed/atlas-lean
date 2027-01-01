@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic
+public import Mathlib.Algebra.Order.CauSeq.BigOperators
 
 /-!
 # Sampling affine permutations rather than affine functions

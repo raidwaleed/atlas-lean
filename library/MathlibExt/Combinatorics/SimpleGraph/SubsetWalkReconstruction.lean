@@ -80,7 +80,7 @@ private lemma le_prefix_rank_of_le_succ_rank (A : Matrix (Fin n) (Fin n) K) (x :
           K ∙ v 0 ⊔ W.map A.mulVecLin) he).trans (step (m + 1)).symm
       · have hlt := finrank_lt_finrank_of_lt (lt_of_le_of_ne (incl m) he)
         exact Or.inl (Nat.succ_le_of_lt ((ih.resolve_right he).trans_lt hlt))
-  rw [rank_eq_finrank_span_cols] at h ⊢
+  rw [← finrank_span_range_col] at h ⊢
   change l ≤ Module.finrank K (V (l + 1)) at h
   change l ≤ Module.finrank K (V l)
   rcases grow l with hl | he

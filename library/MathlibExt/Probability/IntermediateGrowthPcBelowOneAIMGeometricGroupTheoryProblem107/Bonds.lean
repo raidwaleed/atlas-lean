@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Cayley
 public import MathlibExt.GroupTheory.GroupGrowthGenerators
 public import MathlibExt.Probability.ProductBondPercolation
 import Mathlib.MeasureTheory.Measure.Continuity
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Finite exit events in a Cayley graph

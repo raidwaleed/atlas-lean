@@ -27,14 +27,14 @@ lemma divisible_iff_multiples (G : Type*) [AddCommGroup G] : Nonempty (Divisible
     ∀ n : ℕ, 1 < n → Function.Surjective (fun g : G => n • g) := by
   constructor
   · rintro ⟨_⟩ n hn
-    let _ := AddGroup.divisibleByNatOfDivisibleByInt G
+    let _ := AddGroup.divisibleByNatOfDivisibleByInt (A := G)
     exact DivisibleBy.surjective_smul G ℕ (by omega)
   · intro h
     let _ := divisibleByOfSMulRightSurj G ℕ fun {n} hn => by
       by_cases e : n = 1
       · subst n; intro x; exact ⟨x, one_smul _ _⟩
       · exact h n (by omega)
-    exact ⟨AddGroup.divisibleByIntOfDivisibleByNat G⟩
+    exact ⟨AddGroup.divisibleByIntOfDivisibleByNat⟩
 
 /-- **A direct-sum presentation by rationals makes the coefficient Ext group vanish.**
 Suppose the abelian group $G$ is a quotient of a direct sum of copies of $\mathbb Q$.

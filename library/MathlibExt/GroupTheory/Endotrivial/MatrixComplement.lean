@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GroupTheory.Endotrivial.ResidualNecessity
 public import MathlibExt.GroupTheory.Endotrivial.RelativeTrace
+import Mathlib.LinearAlgebra.Matrix.Dual
 
 /-!
 # The representation cut out by the matrix

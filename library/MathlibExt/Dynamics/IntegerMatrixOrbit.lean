@@ -177,7 +177,8 @@ private theorem exists_relation [Nonempty ι] {N B : ℕ} (hN : Fintype.card ι 
       refine Submodule.span_mono ?_
       rintro _ ⟨j, rfl⟩
       exact ⟨γ j, rfl⟩
-    · exact hm.trans_le (le_rank_of_det_submatrix_ne_zero ((G.map f).submatrix id γ) ρ id hSdet)
+    · simp only [Matrix.finrank_range_mulVecLin]
+      exact hm.trans_le (le_rank_of_det_submatrix_ne_zero ((G.map f).submatrix id γ) ρ id hSdet)
   obtain ⟨e, he⟩ : f ∘ y ∈ LinearMap.range ((G.map f).submatrix id γ).mulVecLin := by
     rw [hrange]
     refine ⟨f ∘ c₀, ?_⟩

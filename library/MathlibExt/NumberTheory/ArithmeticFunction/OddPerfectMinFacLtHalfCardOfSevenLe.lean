@@ -26,6 +26,7 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectMinFac
 import MathlibExt.NumberTheory.EulerPrime
+import Mathlib.Algebra.Order.Field.Basic
 
 /-!
 # Zelinsky's bound for odd perfect numbers whose smallest prime divisor is at least seven

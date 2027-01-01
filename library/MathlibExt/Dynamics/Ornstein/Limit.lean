@@ -206,7 +206,7 @@ private lemma marginal (h : Approximates hpos Z μ) (ht : Tendsto L atTop atTop)
       ext; simp [Set.mem_pi]]
     exact isClopen_biInter_finset fun i _ => (isClopen_discrete _).preimage (continuous_apply i)
   rw [Measure.map_apply hX.measurable hcl.isOpen.measurableSet,
-    ← Measure.infinitePi_pi (fun _ : ℤ => p) (s := s) (t := V) (fun i _ => hV i)]
+    ← Measure.infinitePi_pi (fun _ : ℤ => p) (s := s) (t := V) hV]
   apply (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).mp
   refine (h _ (hcl.preimage hX) _).1 ?_
   have hs : ∀ᶠ j : ℕ in atTop, ∀ i ∈ s, i.natAbs ≤ L j :=

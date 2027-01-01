@@ -157,7 +157,7 @@ def Pairing.lift (b : Pairing R L Z) : obj R L ⟶ Z :=
     intro p q h x y
     rw [ModuleCat.comp_apply, ModuleCat.comp_apply, desc_pair, d_pair, map_add, map_zsmul_unit,
       desc_pair, desc_pair]
-    exact b.comm h x y)
+    symm; exact b.comm h x y)
 
 /-- For a balanced chain pairing and `p+q = j`, the induced cochain map in degree `j` takes
 every generator in bidegree `(p,q)` to the pairing of its inputs. -/

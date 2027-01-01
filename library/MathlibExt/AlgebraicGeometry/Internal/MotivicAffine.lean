@@ -89,9 +89,9 @@ private def residueComap (j : K ≃ₐ[k] L) (v : ValuationSubring L)
     refine ⟨fun _ _ hxy => Subtype.ext (j.injective (congrArg Subtype.val hxy)), fun y => ?_⟩
     obtain ⟨x, hx⟩ := j.surjective y.1
     exact ⟨⟨x, show j x ∈ v from hx ▸ y.2⟩, Subtype.ext hx⟩
-  let g : w ≃ₐ[k] v := AlgEquiv.ofRingEquiv (f := RingEquiv.ofBijective f hf)
+  let g : w ≃ₐ[k] v := AlgEquiv.ofCommutes (RingEquiv.ofBijective f hf)
     fun a => Subtype.ext (j.commutes a)
-  refine AlgEquiv.ofRingEquiv (f := IsLocalRing.ResidueField.mapEquiv g.toRingEquiv) fun a => ?_
+  refine AlgEquiv.ofCommutes (IsLocalRing.ResidueField.mapEquiv g.toRingEquiv) fun a => ?_
   rw [IsScalarTower.algebraMap_apply k w (IsLocalRing.ResidueField w),
     IsScalarTower.algebraMap_apply k v (IsLocalRing.ResidueField v)]
   simp [IsLocalRing.ResidueField.algebraMap_eq]

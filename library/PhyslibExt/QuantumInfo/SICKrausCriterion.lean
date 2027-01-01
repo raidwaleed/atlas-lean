@@ -88,7 +88,8 @@ private lemma project_col {d : ℕ} (K : M d) (h : K.rank = 1) :
     ∃ u : Ket (Fin d), P u * K = K := by
   classical
   let S := LinearMap.range K.mulVecLin
-  obtain ⟨v, nv, hv⟩ := (finrank_eq_one_iff' (K := ℂ) (V := S)).mp h
+  obtain ⟨v, nv, hv⟩ := (finrank_eq_one_iff' (K := ℂ) (V := S)).mp
+    ((finrank_range_mulVecLin K).trans h)
   have ne : ∃ i, v.val i ≠ 0 := by by_contra! e; exact nv (Subtype.ext (funext e))
   let u := Ket.normalize v.val ne
   let r := (Real.sqrt (∑ i, ‖v.val i‖ ^ 2) : ℂ)

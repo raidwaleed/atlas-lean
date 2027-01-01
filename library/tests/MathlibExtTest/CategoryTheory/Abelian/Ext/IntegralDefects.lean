@@ -45,7 +45,8 @@ example : ¬ Nonempty (DivisibleBy (Ext.{w} (of D) (of ℤ) 1) ℤ) := by
   exact one_ne_zero ((residueEquiv 2 (by decide)).map_eq_zero_iff.mp (Subtype.ext ht))
 example : Nonempty (DivisibleBy (Ext.{w} (of ℚ) (of ℤ) 1) ℤ) :=
   (divisible_ext_iff ℚ).mpr inferInstance
-example : IsAddTorsionFree (Ext.{w} (of ℚ) (of ℤ) 1) := torsionFree_ext ℚ ⟨inferInstance⟩
+example : IsAddTorsionFree (Ext.{w} (of ℚ) (of ℤ) 1) :=
+  torsionFree_ext ℚ ⟨divisibleByOfSMulRightSurj ℚ ℤ (IsDivisibleBy.surjective_smul ℚ ℤ)⟩
 
 -- Two different defect maps, tested on a nontrivial cyclic source.
 private def fifth : ZMod 5 →+ D :=

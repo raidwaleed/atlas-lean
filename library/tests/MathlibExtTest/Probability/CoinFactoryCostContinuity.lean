@@ -48,6 +48,7 @@ private lemma tails (p : unitInterval) (n : ℕ) :
   have e : bernoulliMeasure true false p {false} = ENNReal.ofReal (1 - (p : ℝ)) := by
     rw [← ofReal_measureReal (measure_ne_top _ _)]; simp
   simp [e]
+  grind
 
 private lemma two_cost (p : unitInterval) : cost two p = 1 + ENNReal.ofReal (1 - (p : ℝ)) := by
   rw [cost, tsum_eq_sum (s := Finset.range 2) (fun n hn ↦ ?_)]

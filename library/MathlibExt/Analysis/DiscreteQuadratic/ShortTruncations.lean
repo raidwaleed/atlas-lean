@@ -42,10 +42,10 @@ def RationalBound : Prop :=
 
 open scoped ComplexConjugate
 
-private def mode (n : ℤ) (t : ℝ) : ℂ := fourier n (t : AddCircle (1 : ℝ))
+private def mode (n : ℤ) (t : ℝ) : ℂ := AddCircle.fourier n (t : AddCircle (1 : ℝ))
 
 private lemma mode_cont (n : ℤ) : Continuous (mode n) :=
-  (fourier (T := 1) n).continuous.comp (AddCircle.continuous_mk' (1 : ℝ))
+  (AddCircle.fourier (T := 1) n).continuous.comp (AddCircle.continuous_mk' (1 : ℝ))
 
 private def poly (X : Finset ℤ) (f : ℤ → ℂ) (t : ℝ) := ∑ x ∈ X, f x * mode x t
 
@@ -67,7 +67,7 @@ private lemma integral_poly (X Y : Finset ℤ) (f g : ℤ → ℂ) (m : ℝ → 
     apply sum_congr rfl
     intro y _
     unfold F mode
-    rw [show -(x - y) = y + -x by omega, fourier_add, fourier_neg, map_mul (starRingEnd ℂ)]
+    rw [show -(x - y) = y + -x by omega, AddCircle.fourier_add, fourier_neg, map_mul (starRingEnd ℂ)]
     ring
   simp_rw [he]
   rw [intervalIntegral.integral_finsetSum (fun x _ =>
@@ -79,8 +79,8 @@ private lemma integral_poly (X Y : Finset ℤ) (f g : ℤ → ℂ) (m : ℝ → 
 
 private lemma bernoulli_mode (k : ℕ) (n : ℤ) :
     (∫ t in (0 : ℝ)..1, mode (-n) t * (bernoulliFun k t : ℂ)) = bernoulliFourierCoeff k n := by
-  rw [bernoulliFourierCoeff, fourierCoeffOn_eq_integral]
-  simp only [mode, fourier_coe_apply, sub_zero, div_one, one_smul, smul_eq_mul]
+  rw [bernoulliFourierCoeff, AddCircle.fourierCoeffOn_eq_integral]
+  simp only [mode, AddCircle.fourier_coe_apply, sub_zero, div_one, one_smul, smul_eq_mul]
 
 private lemma integral_mode {n : ℤ} (hn : n ≠ 0) :
     (∫ t in (0 : ℝ)..1, mode (-n) t * (1 : ℂ)) = 0 := by
@@ -102,7 +102,7 @@ private lemma mean_square (X : Finset ℤ) (f : ℤ → ℂ) :
     have ht := integral_mode (sub_ne_zero.mpr (Ne.symm hne))
     simp only [mul_one] at ht
     rw [ht, mul_zero])]
-  simp only [sub_self, neg_zero, mode, fourier_zero, intervalIntegral.integral_const,
+  simp only [sub_self, neg_zero, mode, AddCircle.fourier_zero, intervalIntegral.integral_const,
     sub_zero, one_smul, mul_one, Complex.mul_conj']
 
 private def saw (t : ℝ) := -(2 * (Real.pi : ℂ) * Complex.I) * (bernoulliFun 1 t : ℂ)

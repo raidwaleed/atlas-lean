@@ -18,6 +18,7 @@ import Mathlib.Analysis.Complex.Poisson
 import Mathlib.Analysis.Complex.TaylorSeries
 import MathlibExt.Analysis.Complex.EntireSublinearGrowthConstant
 import MathlibExt.Analysis.Complex.LogNormCircleAverage
+import Mathlib.LinearAlgebra.Matrix.Dual
 
 /-!
 # Borel's theorem on zero-free entire functions

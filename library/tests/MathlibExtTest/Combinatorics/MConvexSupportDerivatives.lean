@@ -49,15 +49,15 @@ example :
     rw [not_or] at h
     exact hα (by
       simp [AddMonoidAlgebra.coeff_add, coeff_C_mul, coeff_X,
-        Ne.symm h.1, Ne.symm h.2])
+        h.1, h.2])
   have h0_mem : single 0 1 ∈ (f.1.support : Set (Fin 3 →₀ ℕ)) := by
     rw [Finset.mem_coe, MvPolynomial.mem_support_iff]
     change (X 0 + C 2 * X 1 : MvPolynomial (Fin 3) ℝ).coeff (single 0 1) ≠ 0
-    simp [AddMonoidAlgebra.coeff_add, coeff_C_mul, coeff_X, h01.symm]
+    simp [AddMonoidAlgebra.coeff_add, coeff_C_mul, coeff_X, h01]
   have h1_mem : single 1 1 ∈ (f.1.support : Set (Fin 3 →₀ ℕ)) := by
     rw [Finset.mem_coe, MvPolynomial.mem_support_iff]
     change (X 0 + C 2 * X 1 : MvPolynomial (Fin 3) ℝ).coeff (single 1 1) ≠ 0
-    simp [AddMonoidAlgebra.coeff_add, coeff_C_mul, coeff_X, h01]
+    simp [AddMonoidAlgebra.coeff_add, coeff_C_mul, coeff_X, h01.symm]
   have hfM : f ∈ M 3 1 := by
     refine ⟨fun α hα β hβ i hi => ?_, fun m => ?_⟩
     · rcases hf_supp α hα with rfl | rfl <;> rcases hf_supp β hβ with rfl | rfl
@@ -93,10 +93,10 @@ example :
     · rw [Finset.mem_coe, MvPolynomial.mem_support_iff] at hα hβ
       have ha : α = single 0 1 + single 1 1 := by
         by_contra h
-        exact hα (by simp [f, X, monomial_mul_monomial, coeff_monomial, Ne.symm h])
+        exact hα (by simp [f, X, monomial_mul_monomial, coeff_monomial, h])
       have hb : β = single 0 1 + single 1 1 := by
         by_contra h
-        exact hβ (by simp [f, X, monomial_mul_monomial, coeff_monomial, Ne.symm h])
+        exact hβ (by simp [f, X, monomial_mul_monomial, coeff_monomial, h])
       subst ha hb
       simp at hi
     · show 0 ≤ f.1.coeff m
@@ -139,7 +139,7 @@ example :
     rw [hf_eq] at hα
     by_contra h
     rw [not_or] at h
-    exact hα (by simp [coeff_monomial, Ne.symm h.1, Ne.symm h.2])
+    exact hα (by simp [coeff_monomial, h.1, h.2])
   have hfM : f ∈ M 2 3 := by
     refine ⟨fun α hα β hβ i hi => ?_, fun m => ?_⟩
     · rcases hsupp α hα with rfl | rfl <;> rcases hsupp β hβ with rfl | rfl
@@ -172,6 +172,6 @@ example :
     simp [m₁] at this
   have heq2 : single (1 : Fin 2) 2 + single (0 : Fin 2) 1 = m₂ := by
     ext k; fin_cases k <;> simp [m₂]
-  simp [hne1.symm, heq2.symm]
+  simp [heq2, (heq2 ▸ hne1 : m₂ ≠ m₁)]
 
 end MathlibExtTest.Combinatorics.MConvexSupportDerivatives

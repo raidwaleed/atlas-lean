@@ -164,9 +164,9 @@ private def fixedAction (p : Perm X) : centralizer {p} →* Perm (Function.fixed
 private theorem rotates (g : C) (hg : OnCycleFactors.toPermHom p g = 1)
     (x : X) (hx : p x ≠ x) : p.SameCycle x (g.val x) := by
   have hc := (OnCycleFactors.mem_ker_toPermHom_iff p g).mp hg _
-    (cycleOf_mem_cycleFactorsFinset_iff.mpr (mem_support.mpr hx))
-  apply (mem_support_cycleOf_iff.mp ?_).1
-  rw [mem_support, ← Perm.mul_apply, hc.symm.eq, Perm.mul_apply,
+    (cycleOf_mem_cycleFactorsFinset_iff.mpr (mem_supportFinset_iff.mpr hx))
+  apply (mem_supportFinset_cycleOf_iff.mp ?_).1
+  rw [mem_supportFinset_iff, ← Perm.mul_apply, hc.symm.eq, Perm.mul_apply,
     cycleOf_apply_self, g.val.injective.ne_iff]
   exact hx
 
@@ -189,7 +189,7 @@ private theorem commute_on_cycles (g h : C) (hg : OnCycleFactors.toPermHom p g =
     ← Perm.mul_apply, ← Perm.mul_apply, ← zpow_add, ← zpow_add, add_comm]
 
 private theorem bounds (hp : p ^ 2 ≠ 1) :
-    3 ≤ p.support.card ∧ 2 * p.cycleFactorsFinset.card < p.support.card := by
+    3 ≤ p.supportFinset.card ∧ 2 * p.cycleFactorsFinset.card < p.supportFinset.card := by
   have h : ¬ ∀ k ∈ p.cycleType, k ∣ 2 := by
     rw [← Multiset.lcm_dvd, lcm_cycleType, orderOf_dvd_iff_pow_eq_one]
     exact hp
@@ -219,7 +219,7 @@ private theorem small_cycles (hp : p ^ 2 ≠ 1) (hm : Fintype.card X ≤ 6)
     (g : C) (hg : p ^ 3 = 1 → g ^ 3 = 1) : OnCycleFactors.toPermHom p g = 1 := by
   let f := OnCycleFactors.toPermHom p
   have hcard := (bounds hp).2
-  have hle := Finset.card_le_univ p.support
+  have hle := Finset.card_le_univ p.supportFinset
   apply Perm.ext
   intro x
   change f g x = x
@@ -231,12 +231,12 @@ private theorem small_cycles (hp : p ^ 2 ≠ 1) (hm : Fintype.card X ≤ 6)
     apply Finset.eq_of_subset_of_card_le
     · exact Finset.insert_subset y.property (Finset.singleton_subset_iff.mpr x.property)
     · rw [Finset.card_pair hne]; omega
-  have he : y.val.support.card = x.val.support.card :=
+  have he : y.val.supportFinset.card = x.val.supportFinset.card :=
     OnCycleFactors.mem_range_toPermHom_iff.mp ⟨g, rfl⟩ x
-  have ht : p.cycleType = {x.val.support.card, x.val.support.card} := by
+  have ht : p.cycleType = {x.val.supportFinset.card, x.val.supportFinset.card} := by
     rw [cycleType_def, congrArg Finset.val hs]
     simp [hne, he]
-  have hd : x.val.support.card = 3 := by
+  have hd : x.val.supportFinset.card = 3 := by
     rw [hs, Finset.card_pair hne] at hcard
     have ht' := sum_cycleType p
     rw [ht, Multiset.sum_pair] at ht'
@@ -275,9 +275,9 @@ private theorem small_fixed (hp : p ^ 2 ≠ 1) (hm : Fintype.card X ≤ 6)
     rw [map_mul, map_mul]
     apply small k hk
     intro h3
-    have ht : p.support.card = 3 := by unfold k Y at h3; omega
+    have ht : p.supportFinset.card = 3 := by unfold k Y at h3; omega
     have hp3 : p ^ 3 = 1 := by
-      rw [← (card_support_eq_three_iff.mp ht).orderOf, pow_orderOf_eq_one]
+      rw [← (card_supportFinset_eq_three_iff.mp ht).orderOf, pow_orderOf_eq_one]
     rw [← map_pow, ← map_pow, ← map_pow, ← map_pow, hg hp3, hh hp3]
     simp
   intro m hle
@@ -310,7 +310,7 @@ private theorem involutive {u : Fin n → Perm X} (hn : 4 ≤ n) (hm : Fintype.c
       exact adj_eq (hv.adj r s rfl) (commute_on_cycles _ _ (small_cycles hp hle _ (h3 r))
         (small_cycles hp hle _ (h3 s)) (small_fixed hp hle _ _ (h3 r) (h3 s)))
     obtain ⟨h1, h2⟩ := bounds hp
-    have h3 := Finset.card_le_univ p.support
+    have h3 := Finset.card_le_univ p.supportFinset
     have hc := ih _ (by rw [Fintype.card_coe]; omega) _
       (hv.map (OnCycleFactors.toPermHom p)) (by omega)
     have hf := ih _ (by rw [card_fixedPoints, sum_cycleType]; omega) _

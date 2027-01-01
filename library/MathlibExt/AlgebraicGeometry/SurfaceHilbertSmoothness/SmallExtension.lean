@@ -64,7 +64,7 @@ lemma SmallExtension.square (s : SmallExtension q p) : s.ε * s.ε = 0 := by
   rw [s.act, s.vanish, zero_smul]
 
 /-- The whole kernel is nilpotent, by `Ideal.mul_le` and the square-zero relation. -/
-lemma SmallExtension.nilpotent (s : SmallExtension q p) : IsNilpotent (RingHom.ker q) := by
+lemma SmallExtension.nilpotent (s : SmallExtension q p) : IsNilpotent (RingHom.ker (RingHomClass.toRingHom q)) := by
   refine ⟨2, ?_⟩
   rw [pow_two]
   apply le_bot_iff.mp
@@ -78,7 +78,7 @@ The scalar point is obtained from `IsSimpleModule.annihilator_isMaximal` and
 descends through the original quotient by `AlgHom.liftOfSurjective`. -/
 private lemma small_of_atom [IsAlgClosed k] [Module.Finite k D] (f : D →ₐ[k] B)
     (hf : Function.Surjective f) (hn : ∀ z, f z = 0 → IsNilpotent z)
-    (I : Ideal D) (hi : IsAtom I) (hle : I ≤ RingHom.ker f) :
+    (I : Ideal D) (hi : IsAtom I) (hle : I ≤ RingHom.ker (RingHomClass.toRingHom f)) :
     ∃ p : B →ₐ[k] k, Nonempty (SmallExtension (Ideal.Quotient.mkₐ k I) (p.comp f)) := by
   have : IsSimpleModule D I := isSimpleModule_iff_isAtom.mpr hi
   have : (Module.annihilator D I).IsMaximal := IsSimpleModule.annihilator_isMaximal
@@ -126,8 +126,8 @@ theorem induction_nilpotent [IsAlgClosed k] [Module.Finite k D]
   induction hrank : Module.finrank k D using Nat.strong_induction_on generalizing D with
   | ind n ih =>
     have : IsArtinianRing D := isArtinian_of_tower k inferInstance
-    rcases eq_bot_or_exists_atom_le (RingHom.ker f) with hker | ⟨I, hi, hle⟩
-    · exact iso f ⟨(RingHom.injective_iff_ker_eq_bot f).mpr hker, hf⟩
+    rcases eq_bot_or_exists_atom_le (RingHom.ker (RingHomClass.toRingHom f)) with hker | ⟨I, hi, hle⟩
+    · exact iso f ⟨(RingHom.injective_iff_ker_eq_bot (RingHomClass.toRingHom f)).mpr hker, hf⟩
     obtain ⟨e, ⟨s⟩⟩ := small_of_atom f hf hn I hi hle
     let g : (D ⧸ I) →ₐ[k] B := Ideal.Quotient.liftₐ I f hle
     have hg : Function.Surjective g := fun b ↦ by

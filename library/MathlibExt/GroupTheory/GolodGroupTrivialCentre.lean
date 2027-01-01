@@ -47,7 +47,9 @@ private abbrev V := Fin 3
 private abbrev F := FreeAlgebra K V
 private abbrev X : V → F := FreeAlgebra.ι K
 private abbrev ε : F →ₐ[K] K := FreeAlgebra.algebraMapInv
-private abbrev I : Ideal F := RingHom.ker ε
+private abbrev I : Ideal F := RingHom.ker (RingHomClass.toRingHom ε)
+
+private lemma mem_I {a : F} : a ∈ I ↔ ε a = 0 := RingHom.mem_ker
 
 private lemma eps_X (i : V) : ε (X i) = 0 := FreeAlgebra.lift_ι_apply (fun _ => 0) i
 
@@ -112,11 +114,11 @@ private lemma expand (a : F) : (∑ i, D i a * X i) + algebraMap K F (ε a) = a 
 private lemma I_eq : I = Ideal.span (Set.range X) := by
   refine le_antisymm (fun a ha => ?_) (Ideal.span_le.mpr ?_)
   · have h := expand a
-    rw [RingHom.mem_ker.mp ha, map_zero, add_zero] at h
+    rw [mem_I.mp ha, map_zero, add_zero] at h
     rw [← h]
     exact sum_mem fun i _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨i, rfl⟩)
   · rintro _ ⟨i, rfl⟩
-    exact RingHom.mem_ker.mpr (eps_X i)
+    exact mem_I.mpr (eps_X i)
 
 private lemma I_pow (n : ℕ) : I ^ n = Ideal.span (Set.range X ^ n) := by
   induction n with
@@ -197,7 +199,7 @@ private lemma split_kernel (n : ℕ) (x : F) (hx : splitLast f n x = 0) : q f (n
   rw [← he, add_mul]
   refine Submodule.add_mem_sup ((J f).mul_mem_right _ ha) ?_
   rw [Submodule.pow_succ]
-  exact Ideal.mul_mem_mul hb (RingHom.mem_ker.mpr (eps_X i))
+  exact Ideal.mul_mem_mul hb (mem_I.mpr (eps_X i))
 
 private instance instFiniteQ (n : ℕ) : Module.Finite K (Q f n) := by
   induction n with
@@ -217,7 +219,7 @@ private lemma split_pow (n : ℕ) {x : F} (hx : x ∈ I ^ (n + 1)) : splitLast f
   rw [Submodule.pow_succ] at hx
   refine Submodule.mul_induction_on hx ?_ (fun a b ha hb => by rw [map_add, ha, hb, zero_add])
   intro a ha b hb
-  have hb' : ε b = 0 := RingHom.mem_ker.mp hb
+  have hb' : ε b = 0 := mem_I.mp hb
   refine Prod.ext ?_ ?_
   · change ε (a * b) = 0
     rw [map_mul, hb', mul_zero]
@@ -242,7 +244,7 @@ private lemma split_rel_zero (n j : ℕ) (a : F) (ha : a ∈ cut f (n - 1 - j)) 
   obtain ⟨x, hx, y, hy, rfl⟩ := Submodule.mem_sup.mp ha
   rw [add_mul, map_add, split_right f n hx]
   have hr : rel f j ∈ I ^ (j + 2) := Ideal.pow_mem_pow (f j).property _
-  have he : ε (rel f j) = 0 := RingHom.mem_ker.mp (Ideal.pow_le_self (by omega) hr)
+  have he : ε (rel f j) = 0 := mem_I.mp (Ideal.pow_le_self (by omega) hr)
   rw [← map_smul, he, zero_smul, map_zero, zero_add]
   apply split_pow
   apply Ideal.pow_le_pow_right (show n + 1 ≤ n - 1 - j + (j + 2) by omega)
@@ -424,7 +426,7 @@ private lemma lift_mem {x : F ⧸ P} (hx : x ∈ N P) : ∃ a ∈ I, proj P a = 
   induction hx using NonUnitalAlgebra.adjoin_induction with
   | mem x h =>
     obtain ⟨i, rfl⟩ := h
-    exact ⟨X i, RingHom.mem_ker.mpr (eps_X i), rfl⟩
+    exact ⟨X i, mem_I.mpr (eps_X i), rfl⟩
   | zero => exact ⟨0, zero_mem _, map_zero _⟩
   | add x y _ _ hx hy =>
     obtain ⟨a, ha, rfl⟩ := hx

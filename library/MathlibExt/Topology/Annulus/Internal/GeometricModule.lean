@@ -113,7 +113,7 @@ theorem isBdd_id (A : Geo X M) : IsBdd A A LinearMap.id := ⟨0, fun i k h => by
   rw [LinearMap.id_apply, Basis.repr_self, Finsupp.single_apply] at h
   obtain rfl : i = k := by
     by_contra h1
-    exact h (ite_eq_right h1)
+    exact h (ite_eq_right (Ne.symm h1))
   exact (dist_self _).le⟩
 
 -- The zero map is bounded.
@@ -170,7 +170,7 @@ theorem isBdd_inl : IsBdd A (A.prod B) (LinearMap.inl ℤ M N) := by
   rw [LinearMap.inl_apply, ← Geo.prod_basis_inl A B, Basis.repr_self, Finsupp.single_apply] at h
   obtain rfl : Sum.inl i = k := by
     by_contra h1
-    exact h (ite_eq_right h1)
+    exact h (ite_eq_right (Ne.symm h1))
   exact (dist_self _).le
 
 -- The inclusion of the second factor is bounded.
@@ -180,7 +180,7 @@ theorem isBdd_inr : IsBdd B (A.prod B) (LinearMap.inr ℤ M N) := by
   rw [LinearMap.inr_apply, ← Geo.prod_basis_inr A B, Basis.repr_self, Finsupp.single_apply] at h
   obtain rfl : Sum.inr i = k := by
     by_contra h1
-    exact h (ite_eq_right h1)
+    exact h (ite_eq_right (Ne.symm h1))
   exact (dist_self _).le
 
 -- The projection to the first factor is bounded.
@@ -191,7 +191,7 @@ theorem isBdd_fst : IsBdd (A.prod B) A (LinearMap.fst ℤ M N) := by
   · rw [Geo.prod_basis_inl, LinearMap.fst_apply, Basis.repr_self, Finsupp.single_apply] at h
     obtain rfl : i = k := by
       by_contra h1
-      exact h (ite_eq_right h1)
+      exact h (ite_eq_right (Ne.symm h1))
     exact (dist_self _).le
   · rw [Geo.prod_basis_inr, LinearMap.fst_apply, _root_.map_zero] at h
     exact absurd rfl h
@@ -206,7 +206,7 @@ theorem isBdd_snd : IsBdd (A.prod B) B (LinearMap.snd ℤ M N) := by
   · rw [Geo.prod_basis_inr, LinearMap.snd_apply, Basis.repr_self, Finsupp.single_apply] at h
     obtain rfl : i = k := by
       by_contra h1
-      exact h (ite_eq_right h1)
+      exact h (ite_eq_right (Ne.symm h1))
     exact (dist_self _).le
 
 end Bdd

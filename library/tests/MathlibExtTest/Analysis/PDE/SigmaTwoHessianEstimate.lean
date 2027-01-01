@@ -111,13 +111,14 @@ private lemma eC1NormOn_parab_lt_top (a : ℝ) :
     filter_upwards [ae_restrict_mem isOpen_ball.measurableSet] with x hx
     exact (mem_ball_zero_iff.mp hx).le
   refine ENNReal.add_lt_top.mpr ⟨?_, ?_⟩
-  · refine memLp_top_of_bound (contDiff_parab a).continuous.aestronglyMeasurable |a / 2| ?_
+  · refine (memLp_top_of_bound (contDiff_parab a).continuous.aestronglyMeasurable
+      |a / 2| ?_).eLpNorm_lt_top
     filter_upwards [h1] with x hx
     rw [parab, norm_mul, Real.norm_eq_abs, norm_pow, norm_norm]
     exact mul_le_of_le_one_right (abs_nonneg _) (pow_le_one₀ (norm_nonneg _) hx)
   · rw [fderiv_parab]
     have hc : Continuous fun x : ℝ⁴ => a • innerSL ℝ x := by fun_prop
-    refine memLp_top_of_bound hc.aestronglyMeasurable |a| ?_
+    refine (memLp_top_of_bound hc.aestronglyMeasurable |a| ?_).eLpNorm_lt_top
     filter_upwards [h1] with x hx
     rw [norm_smul, Real.norm_eq_abs, innerSL_apply_norm]
     exact mul_le_of_le_one_right (abs_nonneg _) hx

@@ -43,8 +43,8 @@ example {s : ℕ} (P : Fin (s + 1) → Ideal A) (Q : Fin (s + 1) → Ideal B)
     (hP : Antitone P) (hP₀ : P 0 = ⊤) (hQ : Antitone Q) (hQ₀ : Q 0 = ⊤)
     {E : Set A} {F : Set B} (hE : IsAdapted (fun i => (P i).restrictScalars k) E)
     (hF : IsAdapted (fun i => (Q i).restrictScalars k) F) (x : E) (y : F) (i j : Fin (s + 1)) :
-    let L := (includeLeft : A →ₐ[k] A ⊗[k] B)
-    let R := (includeRight : B →ₐ[k] A ⊗[k] B)
+    let L := (includeLeftRingHom : A →+* A ⊗[k] B)
+    let R := (includeRightRingHom : B →+* A ⊗[k] B)
     (x : A) ⊗ₜ[k] (y : B) ∈ (P i).map L * (Q j).map R ↔ (x : A) ∈ P i ∧ (y : B) ∈ Q j := by
   intro L R
   obtain ⟨a, b, d, ha, hb, hd, h⟩ :=
@@ -55,8 +55,8 @@ example {s : ℕ} (P : Fin (s + 1) → Ideal A) (Q : Fin (s + 1) → Ideal B)
     ⟨fun hj => hQ hj (hb y).1, fun hy => (hb y).2 hy⟩
 
 -- At length zero a single product equals the empty intersection.
-example : (⊤ : Ideal A).map (includeLeft : A →ₐ[k] A ⊗[k] B) *
-    (⊤ : Ideal B).map (includeRight : B →ₐ[k] A ⊗[k] B) = ⊤ := by
+example : (⊤ : Ideal A).map (includeLeftRingHom : A →+* A ⊗[k] B) *
+    (⊤ : Ideal B).map (includeRightRingHom : B →+* A ⊗[k] B) = ⊤ := by
   simpa only [iSup_const, iInf_of_empty] using antidiagonal_eq_inter k
     (fun _ : Fin 1 => (⊤ : Ideal A)) (fun _ : Fin 1 => (⊤ : Ideal B))
     antitone_const rfl antitone_const rfl
@@ -64,8 +64,8 @@ example : (⊤ : Ideal A).map (includeLeft : A →ₐ[k] A ⊗[k] B) *
 -- At length two the sums have indices (1, 2) and (2, 1), not (1, 1) and (2, 0).
 example (P : Fin 3 → Ideal A) (Q : Fin 3 → Ideal B)
     (hP : Antitone P) (hP₀ : P 0 = ⊤) (hQ : Antitone Q) (hQ₀ : Q 0 = ⊤) (z : A ⊗[k] B) :
-    let L := (includeLeft : A →ₐ[k] A ⊗[k] B)
-    let R := (includeRight : B →ₐ[k] A ⊗[k] B)
+    let L := (includeLeftRingHom : A →+* A ⊗[k] B)
+    let R := (includeRightRingHom : B →+* A ⊗[k] B)
     z ∈ (⨆ i, (P i).map L * (Q i.rev).map R) ↔
       z ∈ (P 1).map L ⊔ (Q 2).map R ∧ z ∈ (P 2).map L ⊔ (Q 1).map R := by
   intro L R

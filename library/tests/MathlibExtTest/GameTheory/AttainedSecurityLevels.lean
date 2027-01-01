@@ -12,6 +12,7 @@ import MathlibExt.GameTheory.AttainedSecurityLevels
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Topology.UnitInterval
 import Mathlib.Tactic
+import Mathlib.Data.Fintype.Order
 
 /-! # Pure security levels with and without a saddle -/
 

@@ -32,7 +32,7 @@ private theorem reduce_products (B : BoxBasis ℚ⟮X⟯ Y d) (D : BoxBasis ℚ�
     ∃ δ : ℚ[X], δ ≠ 0 ∧ ∃ b : Fin B.size → Option σ → Fin D.size → ℚ[X],
       ∀ i s, (∑ j, D.poly j * C (b i s j : ℚ⟮X⟯)) -
         C (δ : ℚ⟮X⟯) * (s.elim 1 X * B.poly i) ∈
-          RingHom.ker (aeval Y : MvPolynomial σ ℚ⟮X⟯ →ₐ[ℚ⟮X⟯] S) := by
+          RingHom.ker (RingHomClass.toRingHom (aeval Y : MvPolynomial σ ℚ⟮X⟯ →ₐ[ℚ⟮X⟯] S)) := by
   have hr (i : Fin B.size) (s : Option σ) : ∃ c : Fin D.size → ℚ⟮X⟯,
       ∑ j, c j • aeval Y (D.poly j) = aeval Y (s.elim 1 X * B.poly i) := by
     cases s with
@@ -45,7 +45,7 @@ private theorem reduce_products (B : BoxBasis ℚ⟮X⟯ Y d) (D : BoxBasis ℚ�
     (fun x : Fin B.size × Option σ × Fin D.size => c x.1 x.2.1 x.2.2)
   refine ⟨δ, hd, fun i s j => b (i, s, j), ?_⟩
   intro i s
-  rw [RingHom.sub_mem_ker_iff, map_sum, map_mul, aeval_C, ← hc, Finset.mul_sum]
+  rw [RingHom.sub_mem_ker_iff, map_sum, map_mul, RingHom.coe_coe, aeval_C, ← hc, Finset.mul_sum]
   apply sum_congr rfl
   intro j _
   rw [map_mul, aeval_C, hb, map_mul, Algebra.smul_def]
@@ -57,7 +57,7 @@ private theorem simultaneous_matrix (B : BoxBasis ℚ⟮X⟯ Y d) (D : BoxBasis 
     ∃ (δ : ℚ[X]), δ ≠ 0 ∧ ∃ A : Matrix (Fin D.size) (Fin B.size) R,
       ∀ (W : Type) [Field W] (e : R →+* W) (φ : MvPolynomial σ ℚ⟮X⟯ →+* W),
         (∀ p : ℚ[X], φ (C (p : ℚ⟮X⟯)) = e (Z p)) →
-        (∀ f ∈ RingHom.ker (aeval Y : MvPolynomial σ ℚ⟮X⟯ →ₐ[ℚ⟮X⟯] S), φ f = 0) →
+        (∀ f ∈ RingHom.ker (RingHomClass.toRingHom (aeval Y : MvPolynomial σ ℚ⟮X⟯ →ₐ[ℚ⟮X⟯] S)), φ f = 0) →
         ∀ i, ∑ j, φ (D.poly j) * e (A j i) =
           e (Z δ) * ((∑ s, φ (X s) * e (F s)) - e a) * φ (B.poly i) := by
   obtain ⟨δ, hd, b, hb⟩ := reduce_products B D h
@@ -115,13 +115,13 @@ public theorem matrix_step (B : BoxBasis ℚ⟮X⟯ Y d) (D : BoxBasis ℚ⟮X�
   let π := (aeval Y : MvPolynomial σ ℚ⟮X⟯ →ₐ[ℚ⟮X⟯] S)
   obtain ⟨δ, hd, A, hA⟩ := simultaneous_matrix B D h Z F a
   refine ⟨A, ?_, ?_⟩
-  · have hh : (∑ i, X i * C (r i)) ∉ RingHom.ker π := by
-      simpa only [RingHom.mem_ker, π, map_sum, map_mul, aeval_X, aeval_C] using hr
+  · have hh : (∑ i, X i * C (r i)) ∉ RingHom.ker (RingHomClass.toRingHom π) := by
+      simpa only [RingHom.mem_ker, RingHom.coe_coe, π, map_sum, map_mul, aeval_X, aeval_C] using hr
     have hd' : e (P (Z δ)) ≠ 0 := by
       rw [hZ]
       exact (map_ne_zero _).mpr (RatFunc.algebraMap_ne_zero hd)
-    have : (RingHom.ker π).IsPrime := RingHom.ker_isPrime π
-    refine injective_mul_of_evaluations (RingHom.ker π) G r hh hG _ ha _ hd'
+    have : (RingHom.ker (RingHomClass.toRingHom π)).IsPrime := RingHom.ker_isPrime (RingHomClass.toRingHom π)
+    refine injective_mul_of_evaluations (RingHom.ker (RingHomClass.toRingHom π)) G r hh hG _ ha _ hd'
       B.poly B.independent_mod D.poly e (A.map P) ?_
     intro x hx i
     have H := hA Ω (e.comp P) (aeval x).toRingHom

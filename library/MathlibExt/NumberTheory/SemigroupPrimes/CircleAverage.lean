@@ -65,25 +65,25 @@ private theorem mean_continuous : Continuous (fun f : C(UnitAddCircle, ℂ) =>
     (ae_of_all _ fun x => (f - g).norm_coe_le_norm x)
 
 private theorem avg_fourier (ht : 0 < t) (h : ℤ) :
-    Tendsto (fun g => average t g (fourier h)) large
-      (𝓝 (∫ x : UnitAddCircle, fourier h x ∂haarAddCircle)) := by
+    Tendsto (fun g => average t g (AddCircle.fourier h)) large
+      (𝓝 (∫ x : UnitAddCircle, AddCircle.fourier h x ∂haarAddCircle)) := by
   by_cases hh : h = 0
   · subst h
-    have he (g : Generators) : average t g (fourier 0) = ↑(theta (t * g.area) / (t * g.area)) := by
-      simp only [average, primeSum, fourier_zero, mul_one, theta_eq_sum_primesLE,
+    have he (g : Generators) : average t g (AddCircle.fourier 0) = ↑(theta (t * g.area) / (t * g.area)) := by
+      simp only [average, primeSum, AddCircle.fourier_zero, mul_one, theta_eq_sum_primesLE,
         Complex.ofReal_div, Complex.ofReal_sum]
-    simp only [he, fourier_zero, integral_const, probReal_univ, one_smul]
+    simp only [he, AddCircle.fourier_zero, integral_const, probReal_univ, one_smul]
     simpa only [Function.comp_def, Complex.ofReal_one] using
       (Complex.continuous_ofReal.tendsto 1).comp
         (tendsto_theta_div_atTop.comp (tendsto_area.const_mul_atTop ht))
-  · have he := congrFun (fourierCoeff_const (T := (1 : ℝ)) (1 : ℂ)) (-h)
-    simp only [fourierCoeff, neg_neg, smul_eq_mul, mul_one, Pi.single_apply,
+  · have he := congrFun (AddCircle.fourierCoeff_const (T := (1 : ℝ)) (1 : ℂ)) (-h)
+    simp only [AddCircle.fourierCoeff, neg_neg, smul_eq_mul, mul_one, Pi.single_apply,
       neg_eq_zero, hh, ↓reduceIte] at he
     rw [he]
     exact tendsto_frequency hh ht
 
 private theorem avg_span (ht : 0 < t) (f : C(UnitAddCircle, ℂ))
-    (hf : f ∈ Submodule.span ℂ (Set.range (@fourier 1))) :
+    (hf : f ∈ Submodule.span ℂ (Set.range (@AddCircle.fourier 1))) :
     Tendsto (fun g => average t g f) large (𝓝 (∫ x, f x ∂haarAddCircle)) := by
   induction hf using Submodule.span_induction with
   | mem f hf =>
@@ -114,10 +114,10 @@ theorem tendsto_average (ht : 0 < t) (f : C(UnitAddCircle, ℂ)) :
     Tendsto (fun g => average t g f) large (𝓝 (∫ x, f x ∂haarAddCircle)) := by
   have he := (LipschitzWith.uniformEquicontinuous _ _ (avg_lipschitz ht)).equicontinuous
   have hc := he.isClosed_setOfPred_tendsto (l := large) mean_continuous
-  have hs := closure_minimal (s := (↑(Submodule.span ℂ (Set.range (@fourier 1))) :
+  have hs := closure_minimal (s := (↑(Submodule.span ℂ (Set.range (@AddCircle.fourier 1))) :
       Set C(UnitAddCircle, ℂ))) (fun k hk => avg_span ht k hk) hc
   apply hs
-  rw [← Submodule.topologicalClosure_coe, span_fourier_closure_eq_top]
+  rw [← Submodule.topologicalClosure_coe, AddCircle.span_fourier_closure_eq_top]
   exact Submodule.mem_top
 
 /-- Fix `t > 0` and a continuous real function on the unit circle. For coprime natural generators

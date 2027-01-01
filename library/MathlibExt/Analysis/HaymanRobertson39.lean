@@ -26,6 +26,8 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.Analysis.Complex.LogOnBall
 import MathlibExt.Analysis.Complex.MilinInequality.Bounded
+import Mathlib.Analysis.Analytic.Uniqueness
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 @[expose] public section
 

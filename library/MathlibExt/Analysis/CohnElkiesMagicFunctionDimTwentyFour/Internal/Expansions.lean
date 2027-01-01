@@ -182,7 +182,7 @@ private lemma qParam_of_two_mul {ω : ℍ} (n : ℕ) (h : (2 * ω : ℂ) = n * �
     Function.Periodic.qParam 1 ω = nome τ ^ n :=
   calc cexp (2 * π * I * ω / (1 : ℝ)) = cexp (n * (π * I * τ)) :=
         congrArg cexp (by push_cast; linear_combination (π * I : ℂ) * h)
-    _ = nome τ ^ n := Complex.exp_nat_mul _ n
+    _ = nome τ ^ n := Complex.exp_nat_mul _ _
 
 -- The number `exp(2 π i τ)` is the square of `exp(π i τ)`.
 lemma qParam_eq (τ : ℍ) : Function.Periodic.qParam 1 τ = nome τ ^ 2 :=

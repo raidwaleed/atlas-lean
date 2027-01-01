@@ -245,6 +245,7 @@ public theorem rank_count {m} (D : PartialChordDiagram (m + 1)) :
   have k := ((graph D).adjMatrix F).mulVecLin.finrank_range_add_finrank_ker
   have eq : Fintype.card (Axis D) = D.arcCount := Fintype.card_coe _
   rw [Module.finrank_pi] at k
+  simp only [Matrix.finrank_range_mulVecLin] at k
   change ((graph D).adjMatrix F).rank + finrank F ((graph D).adjMatrix F).mulVecLin.ker =
     Fintype.card (Axis D) at k
   rw [eq] at k; rw [circuit_nullity, ← k]; ac_rfl
@@ -318,7 +319,9 @@ public theorem principal {m} (D : PartialChordDiagram (m + 1)) (S : Finset (Axis
   have kb := B.mulVecLin.finrank_range_add_finrank_ker
   have kc := C.mulVecLin.finrank_range_add_finrank_ker
   rw [Module.finrank_pi] at kb kc
+  simp only [Matrix.finrank_range_mulVecLin] at kb
   change B.rank + finrank F B.mulVecLin.ker = _ at kb
+  simp only [Matrix.finrank_range_mulVecLin] at kc
   change C.rank + finrank F C.mulVecLin.ker = _ at kc
   rw [Fintype.card_congr e, rank] at kb
   rw [circuit_nullity]; change 1 + finrank F C.mulVecLin.ker = 1 + finrank F B.mulVecLin.ker; omega

@@ -70,6 +70,6 @@ theorem gaussian_score_matching_risk_gap {I : Type*} [Fintype I] [Nonempty I] (x
       (pow_ne_zero _ up.ne')))
     have inv := sub_eq_zero.mp (sq_eq_zero_iff.mp ((mul_eq_zero.mp t).resolve_left wp.ne'))
     have ve : (u:ℝ)=w := by field_simp [up.ne',wp.ne'] at inv; linarith
-    exact Prod.ext ae (Subtype.ext ve)
+    exact Prod.ext ae (NNReal.eq ve)
 
 end MathlibExt.Probability

@@ -10,6 +10,7 @@ module
 
 public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
 public import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.ShihFormula
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 
 /-!
 # Boundary expansion for the explicit Shih operator

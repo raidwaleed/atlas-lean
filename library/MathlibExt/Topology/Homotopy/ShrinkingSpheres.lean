@@ -448,7 +448,7 @@ def origin : Space := model (vertex south)
 @[simp] theorem origin_val : origin.val = 0 := decode_vertex
 
 def inclusion (n : ℕ) : C(sphere (0 : EuclideanSpace ℝ (Fin 3)) 1, Space) :=
-  (model : C(Axes south, Space)).comp (arm south n)
+  (Homeomorph.toContinuousMap model : C(Axes south, Space)).comp (arm south n)
 def project (n : ℕ) : C(Space, (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)) :=
   ⟨fun x ↦ (model.symm x).val n, (continuous_apply n).comp
     (continuous_subtype_val.comp model.symm.continuous)⟩

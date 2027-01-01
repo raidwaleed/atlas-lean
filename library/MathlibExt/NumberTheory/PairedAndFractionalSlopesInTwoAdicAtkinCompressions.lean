@@ -14,6 +14,7 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Tactic
 import MathlibExt.NumberTheory.DyadicAtkinAdvance
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-!
 # Finite Newton polygons of Atkin projections

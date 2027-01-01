@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
+import Mathlib.Algebra.Category.Grp.AB
 import Mathlib.CategoryTheory.Limits.Indization.IndObject
 import Mathlib.CategoryTheory.Limits.Types.Filtered
 import Mathlib.Topology.Sets.Compacts

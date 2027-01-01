@@ -112,7 +112,7 @@ theorem leadingCoefficient_wedge_basis {n : ℕ} (j : I) (s t : Set.powersetCard
     apply ite_eq_right
     intro he
     apply hj
-    rw [← he]
+    rw [he]
     exact Set.powersetCard.mem_range_ofFinEmbEquiv_symm_iff_mem t _ |>.mp ⟨i, rfl⟩
 
 end exteriorPower

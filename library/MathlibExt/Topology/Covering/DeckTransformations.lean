@@ -88,7 +88,7 @@ theorem monodromy_deck_smul (g : deck p) {x y : X} (γ : Path.Homotopic.Quotient
     (hp.monodromy γ ⟨g • (e : E), (deck.proj_smul g (e : E)).trans e.2⟩ : E) =
       g • (hp.monodromy γ e : E) := by
   induction γ using Path.Homotopic.Quotient.ind with | mk γ => ?_
-  set Γ := hp.liftPath γ e (γ.source.trans e.2.symm)
+  set Γ := hp.liftPath (⟨γ, by fun_prop⟩) e (γ.source.trans e.2.symm)
   have hΓ : p ∘ Γ = γ := hp.liftPath_lifts _ _ _
   let gΓ : C(I, E) := (⟨(g : E ≃ₜ E), (g : E ≃ₜ E).continuous⟩ : C(E, E)).comp Γ
   have hgΓ : p ∘ gΓ = γ := by
@@ -198,8 +198,8 @@ theorem exists_deck_smul_eq_iff [PathConnectedSpace E] [LocallyPathConnectedSpac
   · rintro ⟨g, hg⟩
     have hg' : g⁻¹ • (e₂ : E) = e₁ := inv_smul_eq_iff.2 hg.symm
     exact le_antisymm
-      ((hp.exists_lift_iff_range_le e₁.2 e₂.2).1 ⟨g.1, hg, deck.comp_eq g⟩)
-      ((hp.exists_lift_iff_range_le e₂.2 e₁.2).1 ⟨g⁻¹.1, hg', deck.comp_eq g⁻¹⟩)
+      ((hp.exists_lift_iff_range_le e₁.2 e₂.2).1 ⟨(Homeomorph.toContinuousMap g.1), hg, deck.comp_eq g⟩)
+      ((hp.exists_lift_iff_range_le e₂.2 e₁.2).1 ⟨(Homeomorph.toContinuousMap g⁻¹.1), hg', deck.comp_eq g⁻¹⟩)
   · intro h
     obtain ⟨F, hF₁, hF⟩ := (hp.exists_lift_iff_range_le e₁.2 e₂.2).2 h.le
     obtain ⟨G, hG₂, hG⟩ := (hp.exists_lift_iff_range_le e₂.2 e₁.2).2 h.ge

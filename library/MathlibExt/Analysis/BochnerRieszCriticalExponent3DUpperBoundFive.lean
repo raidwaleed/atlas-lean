@@ -330,7 +330,7 @@ private lemma specBound_of_sum {F : ℝ → ℝ≥0∞} (hF : Measurable F) {g :
       have := hF'.lt_top
       have := hg'.lt_top
       finiteness
-    change eLpNorm W 2 volume < ∞
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
     simpa using h1
   have h4 : ∫⁻ x, ‖𝓕 H x‖ₑ ^ (4 : ℝ) ≤ ENNReal.ofReal Real.pi * A ^ 2 * B ^ 2 := by
     calc ∫⁻ x, ‖𝓕 H x‖ₑ ^ (4 : ℝ) = ∫⁻ x, ‖𝓕 W x‖ₑ ^ 2 := by
@@ -448,7 +448,8 @@ private lemma eLpNorm_four_fourier_low {h H : R3 → ℂ} (hh : MemLp h 2) (hH :
     rw [← mul_pow]
     gcongr
     exact hb x
-  have hHL2 : MemLp H 2 := hH2.trans_lt (ENNReal.mul_lt_top hL.lt_top hh)
+  have hHL2 : MemLp H 2 := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    (hH2.trans_lt (ENNReal.mul_lt_top hL.lt_top hh.eLpNorm_lt_top))
   have h2 : eLpNorm (𝓕 H) 2 volume ≤ L * eLpNorm h 2 volume := by
     rwa [eLpNorm_fourier hH hHL2]
   have h1 : ∀ x, ‖𝓕 H x‖ₑ ≤ L * eLpNorm h 2 volume := by
@@ -495,7 +496,7 @@ private lemma eLpNorm_multiplier_le {F : ℝ → ℝ≥0∞} (hF : Measurable F)
     simp
   have hg' : ∫⁻ η, ‖h η‖ₑ ^ 2 ≠ ∞ := by
     rw [← sq_eLpNorm_two hhm]
-    exact ENNReal.pow_ne_top hh2.ne
+    exact ENNReal.pow_ne_top hh2.eLpNorm_ne_top
   let S : Set R3 := {η | 1 / 2 ≤ ‖η‖}
   have hS : MeasurableSet S := measurableSet_le measurable_const measurable_norm
   have h4 : eLpNorm (𝓕 H) 4 volume ≤
@@ -1095,7 +1096,7 @@ private lemma sq_eNorm_pieceSymbol (lam a b : ℝ) (ξ : R3) :
     ‖pieceSymbol lam a b ξ‖ₑ ^ 2 =
       ENNReal.ofReal (Real.exp (2 * (1 - ‖ξ‖ ^ 2))) * ‖lineSymbol lam a b (1 - ‖ξ‖ ^ 2)‖ₑ ^ 2 := by
   rw [← ofReal_norm, norm_pieceSymbol, ENNReal.ofReal_mul (Real.exp_pos _).le, mul_pow,
-    ofReal_norm, ← ENNReal.ofReal_pow (Real.exp_pos _).le, ← Real.exp_nat_mul]
+    ofReal_norm, ← ENNReal.ofReal_pow (Real.exp_pos _).le, ← Real.exp_natCast_mul]
   norm_cast
 
 private lemma IsPiece.integrable_pieceSymbol {R a b lam : ℝ} (h : IsPiece R a b)
@@ -1391,9 +1392,8 @@ private lemma IsPiece.eLpNorm_conv_pieceKernel_le {R a b lam : ℝ} (h : IsPiece
           Real.sqrt_sq (by positivity)]
   have hgc := continuous_fourier hg
   have hgF : MemLp (𝓕 g) 2 := by
-    change eLpNorm (𝓕 g) 2 volume < ∞
-    rw [eLpNorm_fourier hg hg2]
-    exact hg2
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_fourier hg hg2]
+    exact hg2.eLpNorm_lt_top
   have hmh : Integrable fun η ↦ pieceSymbol lam a b η * 𝓕 g η :=
     (h.integrable_pieceSymbol hl).mul_bdd (c := ∫ v, ‖g v‖) hgc.aestronglyMeasurable
       (Eventually.of_forall fun η ↦ Real.norm_fourier_le_integral_norm _ _)
@@ -1403,7 +1403,7 @@ private lemma IsPiece.eLpNorm_conv_pieceKernel_le {R a b lam : ℝ} (h : IsPiece
     (fun η ↦ by
       rw [sq_eNorm_pieceSymbol]
       refine mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl
-      rw [← Real.exp_nat_mul]
+      rw [← Real.exp_natCast_mul]
       refine Real.exp_le_exp.2 ?_
       push_cast
       nlinarith [sq_nonneg ‖η‖])
@@ -1495,7 +1495,8 @@ private lemma eLpNorm_two_conv_le {K : R3 → ℂ} (hK : Integrable K) (hKe : �
   have hh2 : MemLp h 2 := by
     have := eLpNorm_conv_le (p := 2) hg.1 hK.1 (by norm_num)
     simp only [ENNReal.ofReal_ofNat] at this
-    exact this.trans_lt (ENNReal.mul_lt_top hg2 hK1)
+    exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (this.trans_lt (ENNReal.mul_lt_top hg2.eLpNorm_lt_top hK1))
   have hhb : ∀ x, ‖h x‖ ≤ M * ∫ y, ‖K y‖ := by
     intro x
     rw [hh, conv_apply]
@@ -1512,7 +1513,9 @@ private lemma eLpNorm_two_conv_le {K : R3 → ℂ} (hK : Integrable K) (hKe : �
   have hφ1 : Integrable φ := hh1.norm.mono' hφm (Eventually.of_forall fun x ↦ (hφn x).le)
   have hφe : eLpNorm φ 2 volume = eLpNorm h 2 volume :=
     eLpNorm_congr_norm_ae hφm hh1.1 (Eventually.of_forall hφn)
-  have hφ2 : MemLp φ 2 := by change eLpNorm φ 2 volume < ∞; rw [hφe]; exact hh2
+  have hφ2 : MemLp φ 2 := by
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, hφe]
+    exact hh2.eLpNorm_lt_top
   have key := integral_conv_mul hg hK hKe hφm (M := M * ∫ y, ‖K y‖)
     (fun x ↦ by rw [hφn]; exact hhb x)
   have h3 : ∫⁻ x, ‖h x‖ₑ ^ 2 = ‖∫ x, h x * φ x‖ₑ := by
@@ -1548,7 +1551,7 @@ private lemma eLpNorm_two_conv_le {K : R3 → ℂ} (hK : Integrable K) (hKe : �
   by_cases h0 : eLpNorm h 2 volume = 0
   · rw [h0]; exact zero_le
   · rw [sq] at h6
-    exact (ENNReal.mul_le_mul_iff_right h0 hh2.ne).1 h6
+    exact (ENNReal.mul_le_mul_iff_right h0 hh2.eLpNorm_ne_top).1 h6
 
 private lemma exists_rpow_mul_exp_le {ε : ℝ} (hε : 0 < ε) : ∃ C : ℝ, 0 < C ∧ ∀ R : ℝ, 1 ≤ R →
     R ^ (4 : ℝ) * Real.exp (-(R ^ (1 + ε)) ^ 2 / (32 * R ^ 2)) ≤ C * R ^ (-1 : ℝ) := by
@@ -1763,7 +1766,7 @@ private lemma exists_lintegral_pieceKernel_le {lam : ℝ} (hl : 1 < lam) :
     have h1 : eLpNorm (pieceSymbol lam a b) 2 volume ^ 2 < ∞ := by
       rw [sq_eLpNorm_two hm.1]
       exact hm2.trans_lt (by finiteness)
-    change eLpNorm (pieceSymbol lam a b) 2 volume < ∞
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
     simpa using h1
   have hK2 : ∫⁻ x, ‖pieceKernel lam a b x‖ₑ ^ 2 ≤ ENNReal.ofReal (l2Bound lam R) ^ 2 := by
     rw [← sq_eLpNorm_two hK.1, pieceKernel, eLpNorm_fourierInv hm, eLpNorm_fourier hm hmL2,
@@ -2081,7 +2084,7 @@ private lemma integrable_fourierInv_brSymbol {lam : ℝ} (hl : 1 < lam) :
     rw [← fourierInv_dyadicSymbol hl0]
   have h3 := eLpNorm_le_tsum_of_hasSum (fun n ↦ (integrable_dyadicKernel hl0 n).1)
     (continuous_fourierInv (integrable_brSymbol hl0)).aestronglyMeasurable hs le_rfl
-  rw [← memLp_one_iff_integrable]
+  rw [← memLp_one_iff_integrable, memLp_iff_eLpNorm_of_ne_zero one_ne_zero]
   have h4 : ∀ n, eLpNorm (dyadicKernel lam n) 1 volume ≤
       2 * ENNReal.ofReal (C * ((2 : ℝ) ^ n) ^ (-δ)) := by
     intro n
@@ -2131,7 +2134,8 @@ private lemma hasBoundedExtension_of_le {p : ℝ≥0∞} (hp : 1 ≤ p) (hpt : p
     HasBoundedExtension p hp order := by
   have hF : Fact (1 ≤ p) := ⟨hp⟩
   have hmem : ∀ f : Schwartz3, MemLp (brOp order f) p (volume : Measure R3) := fun f ↦
-    (h f).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top (f.eLpNorm_lt_top p))
+    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2
+      ((h f).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top (f.eLpNorm_lt_top p)))
   let S : Schwartz3 →ₗ[ℂ] Lp ℂ p (volume : Measure R3) :=
     { toFun := fun f ↦ (hmem f).toLp (brOp order f)
       map_add' := fun f g ↦ by
@@ -2209,7 +2213,7 @@ private lemma hasBoundedExtension_top {order : ℝ} (ho : 1 < order) :
     ext x
     rw [conv_apply, conv_apply]
     refine integral_congr_ae ?_
-    filter_upwards [f.coeFn_toLp ∞ (volume : Measure R3)] with y hy
+    filter_upwards [f.coeFn_toLp ENNReal.top_ne_zero (volume : Measure R3)] with y hy
     rw [hy]
   refine ⟨ho0, S.mkContinuous _ hSb, fun f ↦
     ⟨integrable_brSymbol_mul ho0 f.integrable, ?_, ?_⟩⟩

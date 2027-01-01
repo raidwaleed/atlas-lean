@@ -161,7 +161,7 @@ private theorem lower_routes (lam : ℝ≥0) : Routable N lam ↔ ∃ f : Routes
       simp [load, off, capacityAt, h]
   · rintro ⟨f, nf, sends, ok⟩
     let k := fun i ↦ (lam : ℝ) * N.demand i / vol N f i
-    have req (i) := mul_nonneg lam.prop (N.demand i).prop
+    have req (i) := mul_nonneg lam.val_nonneg (N.demand i).val_nonneg
     have den (i) := (req i).trans (sends i)
     have nk (i) : 0 ≤ k i := div_nonneg (req i) (den i)
     have small (i) : k i ≤ 1 := div_le_one_of_le₀ (sends i) (den i)

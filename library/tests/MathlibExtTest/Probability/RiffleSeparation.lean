@@ -54,7 +54,7 @@ example : binaryPasses 2 bits = Equiv.swap 0 1 := by
   have pass2 : Tuple.sort (fun j ↦ bits (pass₁ j) (Fin.last 1)) = pass₂ := by
     symm; apply Tuple.eq_sort_iff.mpr
     constructor <;> first | decide +kernel | unfold IsStable; decide +kernel
-  rw [pass2]; decide +kernel
+  dsimp only; rw [pass2]; decide +kernel
 
 -- In the integer-round window n = 2^k, t = 2k+1, n² / 2^t is identically one half;
 -- hence separation tends neither to zero nor one.

@@ -53,23 +53,23 @@ theorem cokernelCompCoefficientIso_naturality (a : X ⟶ X') (b : Y ⟶ Y') (c :
   let hgF : F.map g ≫ F.map c = F.map b ≫ F.map g' := by
     rw [← F.map_comp, hg, F.map_comp]
   apply ShortComplex.Hom.ext
-  · change F.map (cokernel.map f f' a b hf) ≫ (PreservesCokernel.iso F f').hom =
+  · change F.map (cokernel.map f f' a b hf.symm) ≫ (PreservesCokernel.iso F f').hom =
       (PreservesCokernel.iso F f).hom ≫
-        cokernel.map (F.map f) (F.map f') (F.map a) (F.map b) hfF
+        cokernel.map (F.map f) (F.map f') (F.map a) (F.map b) hfF.symm
     exact cokernelCompCoefficientIso_naturality_column F f f' a b hf
   · let w : (f ≫ g) ≫ c = a ≫ (f' ≫ g') := kernelCompCompositeSquare a b c hf hg
     let wF : (F.map f ≫ F.map g) ≫ F.map c = F.map a ≫ (F.map f' ≫ F.map g') :=
       kernelCompCompositeSquare (F.map a) (F.map b) (F.map c) hfF hgF
-    change F.map (cokernel.map (f ≫ g) (f' ≫ g') a c w) ≫
+    change F.map (cokernel.map (f ≫ g) (f' ≫ g') a c w.symm) ≫
         (cokernelCompCoefficientMiddleIso F f' g').hom =
       (cokernelCompCoefficientMiddleIso F f g).hom ≫
-        cokernel.map (F.map f ≫ F.map g) (F.map f' ≫ F.map g') (F.map a) (F.map c) wF
+        cokernel.map (F.map f ≫ F.map g) (F.map f' ≫ F.map g') (F.map a) (F.map c) wF.symm
     haveI := cokernelCompCoefficientMap_π_epi F (f ≫ g)
     apply (cancel_epi (F.map (cokernel.π (f ≫ g)))).mp
     calc
-      _ = F.map (cokernel.π (f ≫ g) ≫ cokernel.map (f ≫ g) (f' ≫ g') a c w) ≫
+      _ = F.map (cokernel.π (f ≫ g) ≫ cokernel.map (f ≫ g) (f' ≫ g') a c (by exact w.symm)) ≫
           (cokernelCompCoefficientMiddleIso F f' g').hom := by
-        rw [F.map_comp, Category.assoc]
+        rw [F.map_comp, ← Category.assoc]
       _ = F.map (c ≫ cokernel.π (f' ≫ g')) ≫
           (cokernelCompCoefficientMiddleIso F f' g').hom := by simp [cokernel.map]
       _ = F.map c ≫ (F.map (cokernel.π (f' ≫ g')) ≫
@@ -80,9 +80,9 @@ theorem cokernelCompCoefficientIso_naturality (a : X ⟶ X') (b : Y ⟶ Y') (c :
       _ = _ := by
         rw [← Category.assoc, cokernelCompCoefficientMiddleIso_map_π_hom]
         simp [cokernel.map]
-  · change F.map (cokernel.map g g' b c hg) ≫ (PreservesCokernel.iso F g').hom =
+  · change F.map (cokernel.map g g' b c hg.symm) ≫ (PreservesCokernel.iso F g').hom =
       (PreservesCokernel.iso F g).hom ≫
-        cokernel.map (F.map g) (F.map g') (F.map b) (F.map c) hgF
+        cokernel.map (F.map g) (F.map g') (F.map b) (F.map c) hgF.symm
     exact cokernelCompCoefficientIso_naturality_column F g g' b c hg
 
 end CategoryTheory

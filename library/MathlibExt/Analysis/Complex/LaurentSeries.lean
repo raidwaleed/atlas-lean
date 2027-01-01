@@ -61,13 +61,13 @@ private lemma coeff_eq {f : ℂ → ℂ} {c : ℂ} {r R s t : ℝ}
       fun h ↦ hw.1.2 (ball_subset_closedBall h)⟩).symm
 
 private lemma fourier_two_pi (n : ℤ) (θ : ℝ) :
-    fourier n (θ : AddCircle (2 * π)) = exp (θ * I) ^ n := by
+    AddCircle.fourier n (θ : AddCircle (2 * π)) = exp (θ * I) ^ n := by
   rw [fourier_coe_apply, ← exp_int_mul, ofReal_mul, ofReal_ofNat]
   congr 1
   field_simp [Real.pi_ne_zero]
 
 private lemma fourierCoeff_circle (f : ℂ → ℂ) (c : ℂ) {s : ℝ} (n : ℤ) :
-    fourierCoeffOn two_pi_pos (f ∘ circleMap c s) n = (s : ℂ) ^ n * coeff f c s n := by
+    AddCircle.fourierCoeffOn two_pi_pos (f ∘ circleMap c s) n = (s : ℂ) ^ n * coeff f c s n := by
   rcases eq_or_ne s 0 with rfl | hs
   · have hconst : f ∘ circleMap c 0 = fun _ => f c := by
       funext θ; simp [circleMap_zero_radius]
@@ -77,7 +77,7 @@ private lemma fourierCoeff_circle (f : ℂ → ℂ) (c : ℂ) {s : ℝ} (n : ℤ
       rw [abs_zero, Metric.sphere_zero, Set.mem_singleton_iff] at hx
       subst hx
       simp
-    rw [hconst, hcoeff, fourierCoeffOn]
+    rw [hconst, hcoeff, AddCircle.fourierCoeffOn]
     have : Fact (0 < 2 * π - 0) := ⟨by simpa using two_pi_pos⟩
     have hl : AddCircle.liftIoc (2 * π - 0) 0 (fun _ : ℝ => f c) = fun _ => f c := by
       funext x; simp [AddCircle.liftIoc]

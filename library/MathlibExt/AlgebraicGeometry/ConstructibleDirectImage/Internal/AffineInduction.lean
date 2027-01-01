@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.ConstructibleDirectImage.Internal.AlgebraPoints
 public import MathlibExt.AlgebraicGeometry.ConstructibleDirectImage.Internal.SoftComplex
+import Mathlib.RingTheory.Localization.Integral
 import MathlibExt.AlgebraicGeometry.ConstructibleDirectImage.Internal.Projection
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
@@ -302,7 +303,7 @@ private theorem exists_generic_structure [IsNoetherianRing R] (𝔭 : Ideal R) [
       (hirr' i).coprime_iff_not_dvd.mpr fun h ↦ hG _ (h𝔮 i) ((hmem𝔮 i _).mpr h)
     filter_upwards [hT1, eventually_evalAt_ne_zero hT2] with x hx1 hx2 z hz
     refine ⟨fun H hH ↦ ?_, hx2 z hz⟩
-    have : 𝔮 i ≤ RingHom.ker (polyEquiv.symm (x, z)).ev := by
+    have : 𝔮 i ≤ RingHom.ker ((polyEquiv.symm (x, z)).ev).toRingHom := by
       rw [← hT]
       exact Ideal.span_le.mpr fun H hH ↦ hx1 H hH z hz
     exact this hH
@@ -509,8 +510,8 @@ private theorem GenConst.map_poly [IsNoetherianRing R] {Γ : SoftComplex k (Comp
     (h : GenConst Γ c) :
     GenConst (Γ.map (comap (Algebra.algHom ℂ R R[X])) (continuous_comap _)) (c + 2) where
   vanishAt x := by
-    have : (RingHom.ker x.ev).IsPrime := RingHom.ker_isPrime _
-    obtain ⟨g, hg, h⟩ := h.exists_map_poly (RingHom.ker x.ev)
+    have : (RingHom.ker x.ev.toRingHom).IsPrime := RingHom.ker_isPrime _
+    obtain ⟨g, hg, h⟩ := h.exists_map_poly (RingHom.ker x.ev.toRingHom)
     exact (h x ⟨fun f hf ↦ hf, hg⟩).2
   locConst 𝔭 h𝔭 := by
     obtain ⟨g, hg, h⟩ := h.exists_map_poly 𝔭
@@ -522,11 +523,11 @@ private theorem GenConst.map_of_surjective {φ : R →ₐ[ℂ] S} (hφ : Functio
     GenConst (Γ.map (comap φ) (continuous_comap φ)) c where
   vanishAt := Γ.vanishAt_map (isEmbedding_comap hφ) h.vanishAt
   locConst 𝔮 h𝔮 := by
-    by_cases hker : RingHom.ker φ ≤ 𝔮
-    · have h𝔮' : (𝔮.map φ).IsPrime := Ideal.map_isPrime_of_surjective hφ hker
+    by_cases hker : RingHom.ker φ.toRingHom ≤ 𝔮
+    · have h𝔮' : (𝔮.map φ.toRingHom).IsPrime := Ideal.map_isPrime_of_surjective hφ hker
       obtain ⟨G, hG, hl⟩ := h.locConst _ h𝔮'
       obtain ⟨g, rfl⟩ := hφ G
-      have hcell : cell 𝔮 g = comap φ '' cell (𝔮.map φ) (φ g) := by
+      have hcell : cell 𝔮 g = comap φ '' cell (𝔮.map φ.toRingHom) (φ g) := by
         ext x
         constructor
         · intro hx
@@ -534,7 +535,7 @@ private theorem GenConst.map_of_surjective {φ : R →ₐ[ℂ] S} (hφ : Functio
             obtain ⟨r₀, hr₀⟩ := hφ s
             refine ⟨x.ev r₀, fun r hr ↦ sub_eq_zero.mp ?_⟩
             rw [← map_sub]
-            exact hx.1 _ (hker (by rw [RingHom.mem_ker, map_sub, hr, hr₀, sub_self]))
+            exact hx.1 _ (hker (show φ (r - r₀) = 0 by rw [map_sub, hr, hr₀, sub_self]))
           choose f hf using hlift
           have hf' (r : R) : f (φ r) = x.ev r := (hf _ r rfl).symm
           let ψ : S →ₐ[ℂ] ℂ := AlgHom.ofLinearMap
@@ -557,16 +558,17 @@ private theorem GenConst.map_of_surjective {φ : R →ₐ[ℂ] S} (hφ : Functio
               rw [← map_mul, hf', hf', hf', map_mul])
           have hψ : comap φ ⟨ψ⟩ = x := ext' fun r ↦ hf' r
           refine ⟨⟨ψ⟩, ⟨fun s hs ↦ ?_, ?_⟩, hψ⟩
-          · have : 𝔮.map φ ≤ RingHom.ker ψ := Ideal.map_le_iff_le_comap.mpr fun r hr ↦ by
-              rw [Ideal.mem_comap, RingHom.mem_ker]
-              exact (hf' r).trans (hx.1 r hr)
+          · have : 𝔮.map φ.toRingHom ≤ RingHom.ker ψ.toRingHom :=
+              Ideal.map_le_iff_le_comap.mpr fun r hr ↦ by
+                rw [Ideal.mem_comap, RingHom.mem_ker]
+                exact (hf' r).trans (hx.1 r hr)
             exact this hs
           · change f (φ g) ≠ 0
             rw [hf']
             exact hx.2
         · rintro ⟨y, hy, rfl⟩
-          exact ⟨fun f hf ↦ hy.1 _ (Ideal.mem_map_of_mem φ hf), hy.2⟩
-      refine ⟨g, fun hg ↦ hG (Ideal.mem_map_of_mem φ hg), fun x hx ↦ ?_⟩
+          exact ⟨fun f hf ↦ hy.1 _ (Ideal.mem_map_of_mem φ.toRingHom hf), hy.2⟩
+      refine ⟨g, fun hg ↦ hG (Ideal.mem_map_of_mem φ.toRingHom hg), fun x hx ↦ ?_⟩
       rw [hcell] at hx ⊢
       obtain ⟨y, hy, rfl⟩ := hx
       exact (hl y hy).map (isEmbedding_comap hφ)

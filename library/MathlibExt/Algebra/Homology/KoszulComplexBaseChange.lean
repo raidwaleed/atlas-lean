@@ -124,7 +124,7 @@ theorem baseChangeTargetComplex_d_succ (x : M →ₗ[R] R) (n : ℕ) :
 def baseChangeLiftedEquiv (n : ℕ) :
     S ⊗[R] (⋀[R]^n M) ≃ₗ[S]
       ULift.{u, max v w} (⋀[S]^n (S ⊗[R] M)) :=
-  (exteriorPower.baseChangeEquiv R S M n).trans
+  (exteriorPower.baseChangeEquiv R M S n).trans
     ULift.moduleEquiv.symm
 
 @[simp]

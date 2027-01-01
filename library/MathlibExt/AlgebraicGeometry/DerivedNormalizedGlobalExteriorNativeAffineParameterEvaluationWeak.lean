@@ -1582,11 +1582,9 @@ private def Subprestack.toPrestack {E : Prestack k} (S : Subprestack E) : Presta
     exact S.map_mem f x hx)
   map_id B := by
     ext m x
-    apply Subtype.ext
     exact ConcreteCategory.congr_hom (NatTrans.congr_app (E.map_id B) m) x.1
   map_comp f g := by
     ext m x
-    apply Subtype.ext
     exact ConcreteCategory.congr_hom (NatTrans.congr_app (E.map_comp f g) m) x.1
 
 /-- The inclusion of a family of subcomplexes. -/

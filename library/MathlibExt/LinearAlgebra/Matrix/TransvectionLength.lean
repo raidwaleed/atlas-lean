@@ -7,9 +7,10 @@ Authors: Sébastien Gouëzel
 Modifications copyright (c) 2026 Meta Platforms, Inc. and affiliates.
 -/
 /-
-Adapted from `Mathlib/LinearAlgebra/Matrix/Transvection.lean` (Mathlib, at the version
-`lake-manifest.json` pins, v4.36.0, commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; public
-source: https://github.com/leanprover-community/mathlib4). The original copyright, author and
+Adapted from `Mathlib/LinearAlgebra/Matrix/Transvection.lean` (Mathlib v4.36.0, commit
+fc4f59e577feb1a4956671bc04ac18aaaf8cd842, and for `exists_isTwoBlockDiagonal_of_ne_zero_length`
+v4.37.1, commit 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf; public source:
+https://github.com/leanprover-community/mathlib4). The original copyright, author and
 Apache License 2.0 notice is retained above. Modification notice: the private lemmas below restate
 `Matrix.Pivot.exists_isTwoBlockDiagonal_of_ne_zero`,
 `Matrix.Pivot.exists_isTwoBlockDiagonal_list_transvec_mul_mul_list_transvec`,
@@ -71,18 +72,10 @@ variable {r : ℕ}
 private theorem exists_isTwoBlockDiagonal_of_ne_zero_length
     (M : Matrix (Fin r ⊕ Unit) (Fin r ⊕ Unit) 𝕜) (hM : M (inr unit) (inr unit) ≠ 0) :
     ∃ L L' : List (TransvectionStruct (Fin r ⊕ Unit) 𝕜), L.length = r ∧ L'.length = r ∧
-      IsTwoBlockDiagonal ((L.map toMatrix).prod * M * (L'.map toMatrix).prod) := by
-  let L : List (TransvectionStruct (Fin r ⊕ Unit) 𝕜) :=
-    List.ofFn fun i : Fin r =>
-      ⟨inl i, inr unit, by simp, -M (inl i) (inr unit) / M (inr unit) (inr unit)⟩
-  let L' : List (TransvectionStruct (Fin r ⊕ Unit) 𝕜) :=
-    List.ofFn fun i : Fin r =>
-      ⟨inr unit, inl i, by simp, -M (inr unit) (inl i) / M (inr unit) (inr unit)⟩
-  refine ⟨L, L', by simp [L], by simp [L'], ?_⟩
-  have A : L.map toMatrix = listTransvecCol M := by simp [L, listTransvecCol, Function.comp_def]
-  have B : L'.map toMatrix = listTransvecRow M := by simp [L', listTransvecRow, Function.comp_def]
-  rw [A, B]
-  exact isTwoBlockDiagonal_listTransvecCol_mul_mul_listTransvecRow M hM
+      IsTwoBlockDiagonal ((L.map toMatrix).prod * M * (L'.map toMatrix).prod) :=
+  ⟨listTransvecStructCol M, listTransvecStructRow M, by simp [listTransvecStructCol],
+    by simp [listTransvecStructRow],
+    isTwoBlockDiagonal_listTransvecCol_mul_mul_listTransvecRow M hM.isUnit⟩
 
 -- `Matrix.Pivot.exists_isTwoBlockDiagonal_list_transvec_mul_mul_list_transvec`, with lengths.
 private theorem exists_isTwoBlockDiagonal_list_transvec_mul_mul_list_transvec_length

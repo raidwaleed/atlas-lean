@@ -650,6 +650,7 @@ private lemma bil_single (a b : Pt) (x y : 𝕜) :
     ext ⟨c, d⟩
     rw [pr_coef, Finsupp.single_apply, Finsupp.single_apply, Finsupp.single_apply]
     by_cases h1 : a = c <;> by_cases h2 : b = d <;> simp [h1, h2]
+    grind
   rw [bil, this, total_single]
 
 private lemma bil_comm (m m' : Coef) : bil m m' = bil m' m := by

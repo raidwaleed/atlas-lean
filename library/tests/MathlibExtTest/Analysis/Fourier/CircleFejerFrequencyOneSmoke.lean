@@ -39,24 +39,24 @@ namespace CircleFejerFrequencyOneSmoke
 
 private instance : Fact (1 ≤ (∞ : ℝ≥0∞)) := ⟨le_top⟩
 
-private def character : C(UnitAddCircle, ℂ) := fourier (1 : ℤ)
+private def character : C(UnitAddCircle, ℂ) := AddCircle.fourier (1 : ℤ)
 
 private def frequencyOne : Lp ℂ ∞ (AddCircle.haarAddCircle : Measure UnitAddCircle) :=
-  fourierLp (T := (1 : ℝ)) ∞ (1 : ℤ)
+  AddCircle.fourierLp (T := (1 : ℝ)) ∞ (1 : ℤ)
 
 private theorem character_zero : character 0 = 1 :=
-  fourier_eval_zero (1 : ℤ)
+  AddCircle.fourier_eval_zero (1 : ℤ)
 
 private theorem character_half : character ((1 / 2 : ℝ) : UnitAddCircle) = -1 := by
-  have h := fourier_add_half_inv_index (T := (1 : ℝ)) (n := (1 : ℤ))
+  have h := AddCircle.fourier_add_half_inv_index (T := (1 : ℝ)) (n := (1 : ℤ))
     (by decide) zero_lt_one (0 : UnitAddCircle)
-  simpa only [character, zero_add, Int.cast_one, div_one, fourier_eval_zero] using h
+  simpa only [character, zero_add, Int.cast_one, div_one, AddCircle.fourier_eval_zero] using h
 
 private theorem frequencyOne_coefficient (k : ℤ) :
-    fourierCoeff (frequencyOne : UnitAddCircle → ℂ) k = if k = 1 then 1 else 0 := by
-  have h := fourierCoeff_congr_ae
-    (coeFn_fourierLp (T := (1 : ℝ)) ∞ (1 : ℤ))
-  rw [fourierCoeff_fourier (T := (1 : ℝ)) (1 : ℤ)] at h
+    AddCircle.fourierCoeff (frequencyOne : UnitAddCircle → ℂ) k = if k = 1 then 1 else 0 := by
+  have h := AddCircle.fourierCoeff_congr_ae
+    (AddCircle.coeFn_fourierLp (T := (1 : ℝ)) ∞ (1 : ℤ))
+  rw [AddCircle.fourierCoeff_fourier (T := (1 : ℝ)) (1 : ℤ)] at h
   simpa only [frequencyOne, Pi.single_apply] using congrFun h k
 
 example : character 0 = 1 ∧ character ((1 / 2 : ℝ) : UnitAddCircle) = -1 ∧
@@ -65,9 +65,9 @@ example : character 0 = 1 ∧ character ((1 / 2 : ℝ) : UnitAddCircle) = -1 ∧
   rw [character_zero, character_half]
   norm_num
 
-example : fourierCoeff (frequencyOne : UnitAddCircle → ℂ) 1 = 1 ∧
-    fourierCoeff (frequencyOne : UnitAddCircle → ℂ) 0 = 0 ∧
-    fourierCoeff (frequencyOne : UnitAddCircle → ℂ) (-1) = 0 := by
+example : AddCircle.fourierCoeff (frequencyOne : UnitAddCircle → ℂ) 1 = 1 ∧
+    AddCircle.fourierCoeff (frequencyOne : UnitAddCircle → ℂ) 0 = 0 ∧
+    AddCircle.fourierCoeff (frequencyOne : UnitAddCircle → ℂ) (-1) = 0 := by
   constructor
   · simpa using frequencyOne_coefficient 1
   · constructor
@@ -75,32 +75,33 @@ example : fourierCoeff (frequencyOne : UnitAddCircle → ℂ) 1 = 1 ∧
     · simpa using frequencyOne_coefficient (-1)
 
 example :
-    fourierCoeff (fun x : UnitAddCircle => circleFejerPolynomial frequencyOne 0 x) 1 = 0 := by
+    AddCircle.fourierCoeff
+      (fun x : UnitAddCircle => circleFejerPolynomial frequencyOne 0 x) 1 = 0 := by
   rw [circleFejerPolynomial_fourierCoeff, frequencyOne_coefficient]
   norm_num [circleFejerWeight]
 
 example :
-    fourierCoeff (fun x : UnitAddCircle => circleFejerPolynomial frequencyOne 1 x) 1 =
+    AddCircle.fourierCoeff (fun x : UnitAddCircle => circleFejerPolynomial frequencyOne 1 x) 1 =
       (1 / 2 : ℂ) := by
   rw [circleFejerPolynomial_fourierCoeff, frequencyOne_coefficient]
   norm_num [circleFejerWeight]
 
 example :
     ((ContinuousLinearMap.mul ℂ ℂ).lpPairing AddCircle.haarAddCircle ∞ 1)
-        (circleFejerLp frequencyOne 1) (fourierLp 1 (-1)) = (1 / 2 : ℂ) ∧
+        (circleFejerLp frequencyOne 1) (AddCircle.fourierLp 1 (-1)) = (1 / 2 : ℂ) ∧
       ((ContinuousLinearMap.mul ℂ ℂ).lpPairing AddCircle.haarAddCircle ∞ 1)
-        (circleFejerLp frequencyOne 1) (fourierLp 1 1) = 0 := by
+        (circleFejerLp frequencyOne 1) (AddCircle.fourierLp 1 1) = 0 := by
   have hcoe :
       (circleFejerLp frequencyOne 1 : UnitAddCircle → ℂ) =ᵐ[AddCircle.haarAddCircle]
         circleFejerPolynomial frequencyOne 1 :=
     ContinuousMap.coeFn_toLp AddCircle.haarAddCircle _
   constructor
   · rw [circleLpPairing_fourier]
-    rw [congrFun (fourierCoeff_congr_ae hcoe) (-(-1 : ℤ))]
+    rw [congrFun (AddCircle.fourierCoeff_congr_ae hcoe) (-(-1 : ℤ))]
     rw [circleFejerPolynomial_fourierCoeff, frequencyOne_coefficient]
     norm_num [circleFejerWeight]
   · rw [circleLpPairing_fourier]
-    rw [congrFun (fourierCoeff_congr_ae hcoe) (-1 : ℤ)]
+    rw [congrFun (AddCircle.fourierCoeff_congr_ae hcoe) (-1 : ℤ)]
     rw [circleFejerPolynomial_fourierCoeff, frequencyOne_coefficient]
     norm_num [circleFejerWeight]
 

@@ -17,6 +17,7 @@ import MathlibExt.NumberTheory.DiophantineApproximation.MatveevTwoLogsComplex.In
 import MathlibExt.NumberTheory.DiophantineApproximation.MatveevTwoLogsComplex.Internal.Newton
 import MathlibExt.NumberTheory.DiophantineApproximation.MatveevTwoLogsComplex.Internal.Taylor
 import MathlibExt.NumberTheory.DiophantineApproximation.MatveevTwoLogsComplex.Internal.ZeroEstimate
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # The interpolation determinant

@@ -118,7 +118,7 @@ private theorem lift_cycle {keep : E → Prop} {x : V} {p : (remaining H keep).W
     rw [next]; exact p.adj_getVert_succ i.isLt
   choose e ok link using fun i => (adj i).2
   have vi : Function.Injective v := fun a b eq => Fin.ext (hp.getVert_injOn'
-    (show a.val ≤ p.length - 1 by omega) (show b.val ≤ p.length - 1 by omega) eq)
+    ((by simpa using (show a.val ≤ p.length - 1 by omega))) ((by simpa using (show b.val ≤ p.length - 1 by omega))) eq)
   have ei : Function.Injective e := by
     intro i j eq
     have hj : H.IsLink (e i) (v j) (v (j+1)) := eq ▸ link j

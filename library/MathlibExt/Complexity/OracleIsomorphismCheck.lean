@@ -277,7 +277,7 @@ private theorem run_spec {n : ℕ} (P : Oracle) (a b : Adjacency n) (t : ℕ) :
   | zero => simp [runSearch, recover]
   | succ t ih =>
     obtain ⟨bound, spec⟩ := ih
-    rw [runSearch, recover, ← spec]; cases e : (runSearch P a b t).2 with
+    rw [runSearch, recover, ← spec]; dsimp only; cases e : (runSearch P a b t).2 with
     | none => simpa [Nat.succ_mul] using bound.trans (Nat.le_add_right (t * n) n)
     | some s =>
       by_cases ht : t < n

@@ -61,8 +61,8 @@ def obstructionAction (n : ℤ) : cokernel (inclusion f (g 3)) ⟶
     cokernel (inclusion f (g 3)) :=
   cokernel.map (inclusion f (g 3)) (inclusion f (g 3))
     (kernelAction n) (detectedAction n) (by
-      exact inclusion_naturality f (g 3) f (g 3)
-        (coefficientX n) (coefficientY n) (coefficientY n) (first_square n) (second_square n))
+      exact (inclusion_naturality f (g 3) f (g 3)
+        (coefficientX n) (coefficientY n) (coefficientY n) (first_square n) (second_square n)).symm)
 
 private theorem scalarBoundary_square (n : ℤ) : boundary ≫
     CategoryTheory.KernelCompositeBoundaryQuotient.firstKernelMap

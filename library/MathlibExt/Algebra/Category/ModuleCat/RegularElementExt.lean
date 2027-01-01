@@ -72,7 +72,7 @@ def coefficientRightCokernelMap (a : R) {M M' : ModuleCat.{w} Rᵐᵒᵖ} (g : M
   refine cokernel.map _ _ (G.map g) (G.map g) ?_
   apply AddCommGrpCat.ext
   intro m
-  exact g.hom.map_smul (MulOpposite.op a) m
+  symm; exact g.hom.map_smul (MulOpposite.op a) m
 
 /-- The coefficient cokernel map retains the original coefficient map
 on representatives. -/

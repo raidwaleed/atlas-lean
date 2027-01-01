@@ -75,35 +75,35 @@ group, every element moving at most three points is the identity. This combines
 `subgroup_eq_top_of_isPreprimitive_of_isSwap_mem` and
 `alternatingGroup_le_of_isPreprimitive_of_isThreeCycle_mem`. -/
 private theorem eq_one_of_small_support (hp : IsPreprimitive P Y)
-    (h : ¬alternatingGroup Y ≤ P) {f : Perm Y} (hf : f ∈ P) (hs : #f.support ≤ 3) :
+    (h : ¬alternatingGroup Y ≤ P) {f : Perm Y} (hf : f ∈ P) (hs : #f.supportFinset ≤ 3) :
     f = 1 := by
   by_contra hn
-  have hmin := two_le_card_support_of_ne_one hn
+  have hmin := two_le_card_supportFinset_of_ne_one hn
   apply h
-  rcases show #f.support = 2 ∨ #f.support = 3 by omega with h₂ | h₃
-  · rw [subgroup_eq_top_of_isPreprimitive_of_isSwap_mem hp f (card_support_eq_two.mp h₂) hf]
+  rcases show #f.supportFinset = 2 ∨ #f.supportFinset = 3 by omega with h₂ | h₃
+  · rw [subgroup_eq_top_of_isPreprimitive_of_isSwap_mem hp f (card_supportFinset_eq_two.mp h₂) hf]
     exact le_top
   · exact alternatingGroup_le_of_isPreprimitive_of_isThreeCycle_mem hp
-      (card_support_eq_three_iff.mp h₃) hf
+      (card_supportFinset_eq_three_iff.mp h₃) hf
 
 private theorem overlap (hp : IsPreprimitive P Y) (h : ¬alternatingGroup Y ≤ P)
     {f g : Perm Y} (hf : f ∈ P) (hg : g ∈ P) {x : Y}
-    (hx : x ∈ f.support) (hy : x ∈ g.support) :
-    ∃ y ∈ f.support, y ∈ g.support ∧ y ≠ x := by
+    (hx : x ∈ f.supportFinset) (hy : x ∈ g.supportFinset) :
+    ∃ y ∈ f.supportFinset, y ∈ g.supportFinset ∧ y ≠ x := by
   by_contra! hall
   have dis {a b : Perm Y}
-      (ht : ∀ y ∈ a.support, y ∈ b.support → y = x) (y : Y)
+      (ht : ∀ y ∈ a.supportFinset, y ∈ b.supportFinset → y = x) (y : Y)
       (hb : b y = y) (ha : a y ≠ x) : a (b y) = b (a y) := by
     by_cases hfix : a y = y
     · rw [hb, hfix, hb]
     rw [hb]
     exact (of_not_not fun hn => ha
-      (ht _ (apply_mem_support.mpr (mem_support.mpr hfix)) (mem_support.mpr hn))).symm
-  have hs : ((f * g) * (g * f)⁻¹).support ⊆
+      (ht _ (apply_mem_supportFinset.mpr (mem_supportFinset_iff.mpr hfix)) (mem_supportFinset_iff.mpr hn))).symm
+  have hs : ((f * g) * (g * f)⁻¹).supportFinset ⊆
       ({x, f⁻¹ x, g⁻¹ x} : Finset Y).image (g * f) := by
     intro z hz
     obtain ⟨y, rfl⟩ := (g * f).surjective z
-    rw [mem_support, Perm.mul_apply, Perm.inv_def, Equiv.symm_apply_apply,
+    rw [mem_supportFinset_iff, Perm.mul_apply, Perm.inv_def, Equiv.symm_apply_apply,
       Perm.mul_apply, Perm.mul_apply] at hz
     refine mem_image.mpr ⟨y, ?_, rfl⟩
     simp only [mem_insert, mem_singleton]
@@ -125,21 +125,21 @@ private theorem overlap (hp : IsPreprimitive P Y) (h : ¬alternatingGroup Y ≤ 
         ((card_insert_le _ _).trans (by simp)) _)))))
   have hf' : g (f x) = f x := by
     by_contra h'
-    exact mem_support.mp hx (hall _ (apply_mem_support.mpr hx) (mem_support.mpr h'))
+    exact mem_supportFinset_iff.mp hx (hall _ (apply_mem_supportFinset.mpr hx) (mem_supportFinset_iff.mpr h'))
   have eq : f (g x) = g (f x) := DFunLike.congr_fun hc x
-  exact mem_support.mp hy (f.injective (eq.trans hf'))
+  exact mem_supportFinset_iff.mp hy (f.injective (eq.trans hf'))
 
 /-- In a doubly transitive permutation group on a finite set of size `n` that does not
 contain the alternating group, every nonidentity element with support of size `h`
 satisfies `n - 1 ≤ (h - 1) ^ 2`. -/
 public theorem support_bound (h₂ : IsMultiplyPretransitive P Y 2)
     (h : ¬alternatingGroup Y ≤ P) {f : Perm Y} (hf : f ∈ P) (hne : f ≠ 1) :
-    Fintype.card Y - 1 ≤ (#f.support - 1) ^ 2 := by
+    Fintype.card Y - 1 ≤ (#f.supportFinset - 1) ^ 2 := by
   classical
-  obtain ⟨x, hx⟩ := card_pos.mp (lt_of_lt_of_le (by decide) (two_le_card_support_of_ne_one hne))
+  obtain ⟨x, hx⟩ := card_pos.mp (lt_of_lt_of_le (by decide) (two_le_card_supportFinset_of_ne_one hne))
   let H := stabilizer P x
   let U := (univ : Finset Y).erase x
-  let A := f.support.erase x
+  let A := f.supportFinset.erase x
   have ht (u) (hu : u ∈ U) (v) (hv : v ∈ U) : ∃ g : H, g • u = v := by
     obtain ⟨g, hg, he⟩ := is_two_pretransitive_iff.mp h₂ (mem_erase.mp hu).1 (mem_erase.mp hv).1
     exact ⟨⟨g, he⟩, hg⟩
@@ -147,12 +147,12 @@ public theorem support_bound (h₂ : IsMultiplyPretransitive P Y 2)
   let : Fintype H := Fintype.ofFinite _
   have low (g : H) : 1 ≤ #{z ∈ A | g • z ∈ A} := by
     have hg : g.val.val x = x := g.property
-    have hx' : x ∈ (g.val.val * f * g.val.val⁻¹).support := by
-      rw [support_conj]
+    have hx' : x ∈ (g.val.val * f * g.val.val⁻¹).supportFinset := by
+      rw [supportFinset_conj]
       exact mem_map.mpr ⟨x, hx, hg⟩
     obtain ⟨y, hy, hy', hyx⟩ := overlap (isPreprimitive_of_is_two_pretransitive h₂) h
       hf (P.mul_mem (P.mul_mem g.val.property hf) (P.inv_mem g.val.property)) hx hx'
-    rw [support_conj] at hy'
+    rw [supportFinset_conj] at hy'
     obtain ⟨z, hz, rfl⟩ := mem_map.mp hy'
     have hzx : z ≠ x := fun e => hyx (e ▸ hg)
     exact card_pos.mpr ⟨z, mem_filter.mpr ⟨mem_erase.mpr ⟨hzx, hz⟩, mem_erase.mpr ⟨hyx, hy⟩⟩⟩

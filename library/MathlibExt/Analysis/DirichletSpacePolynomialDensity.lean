@@ -21,6 +21,7 @@ import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
+import Mathlib.Analysis.Analytic.IsolatedZeros
 
 /-!
 # Polynomial density passes to dominating functions in the Dirichlet space
@@ -352,7 +353,7 @@ private lemma tendsto_lintegral_dilate {F : ℂ → ℂ}
     refine lintegral_congr fun z => ?_
     by_cases hz : z ∈ ball (0 : ℂ) 1 <;> simp [G, hz]
   have hGLp : MemLp G 2 volume := by
-    rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero
+    rw [MeasureTheory.memLp_iff_eLpNorm_of_ne_zero (by norm_num), eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero
       ENNReal.ofNat_ne_top hGm]
     simpa [hGint] using hF
   rw [ENNReal.tendsto_nhds_zero]

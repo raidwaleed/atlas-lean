@@ -245,7 +245,7 @@ private theorem coeff_coordPoly_nonneg {ρ : Type*} [Fintype ρ] (N : ReactionNe
   refine Finset.sum_nonneg fun r _ => ?_
   split_ifs with h
   · have hsrc : N.src r s = 0 := by
-      rw [← hd, ← h]
+      rw [← hd, h]
       rfl
     rw [hsrc, Nat.cast_zero, sub_zero]
     exact mul_nonneg (hk r) (Nat.cast_nonneg _)

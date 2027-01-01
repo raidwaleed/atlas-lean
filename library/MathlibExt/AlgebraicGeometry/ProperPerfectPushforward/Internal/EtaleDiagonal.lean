@@ -69,7 +69,8 @@ private theorem exists_bound_algHom : ∃ N : ℕ, ∀ (K : Type*) [Field K] [Al
   have h1 : ∀ i, ∃ a : s, IsUnit (φ i a.1) := fun i => by
     by_contra h
     push Not at h
-    have h2 : Ideal.span (s : Set C) ≤ RingHom.ker (φ i) := Ideal.span_le.mpr fun a ha => by
+    have h2 : Ideal.span (s : Set C) ≤ RingHom.ker (φ i).toRingHom :=
+        Ideal.span_le.mpr fun a ha => by
       by_contra h3
       exact h ⟨a, ha⟩ (IsUnit.mk0 _ h3)
     rw [hs] at h2

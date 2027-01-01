@@ -311,7 +311,7 @@ theorem norm_eq_sSup_nonempty [Nonempty V] (u : V →₀ ℝ) :
   exact (Real.sqrt_le_sqrt hFG).trans (le_csSup hA (hmem G hG hGn))
 
 private def eval (v : V) : SegmentVector V →ₗ[ℝ] ℝ :=
-  (Finsupp.lapply v).comp (ofFinsupp (V := V)).symm.toLinearMap
+  (FunLike.evalLinearMap ℝ (V →₀ ℝ) v).comp (ofFinsupp (V := V)).symm.toLinearMap
 
 private theorem norm_eval_le (v : V) (u : SegmentVector V) :
     ‖eval v u‖ ≤ 1 * ‖(u : Completion (SegmentVector V))‖ := by

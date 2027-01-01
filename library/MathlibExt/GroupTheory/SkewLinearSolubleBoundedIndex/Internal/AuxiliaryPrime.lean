@@ -12,6 +12,7 @@ public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Data.ZMod.Defs
 import Mathlib.NumberTheory.NumberField.Ideal.Basic
 import MathlibExt.NumberTheory.FrobeniusDensity
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-!
 # A prime modulo which a given prime is not a power

@@ -414,10 +414,10 @@ private lemma coeff_sq_add_self (t : Laur₂) (a : Lat) : (t ^ 2).coeff (a + a) 
     simp [hx, hy]
   | single b c =>
     have hc : ∀ c : ZMod 2, c * c = c := by decide
-    have hba : b + b = a + a ↔ b = a := by
+    have hab : a + a = b + b ↔ a = b := by
       rw [← two_nsmul, ← two_nsmul, nsmul_right_inj two_ne_zero]
     rw [sq, AddMonoidAlgebra.single_mul_single, hc]
-    simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, hba]
+    simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, hab]
 
 /-- A Laurent polynomial whose coefficients are invariant under doubling is constant. -/
 private lemma coeff_eq_zero_of_double (t : Laur₂) (h : ∀ a, t.coeff (a + a) = t.coeff a) {a : Lat}

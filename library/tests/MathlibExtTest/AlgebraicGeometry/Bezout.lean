@@ -80,10 +80,11 @@ private noncomputable abbrev J (k : ℕ) : Ideal (MvPolynomial (Fin 2) K) :=
 
 /-- The evaluation `X₀ ↦ X`, `X₁ ↦ 1` kills `(X₀ ^ k, X₁ - 1)`. -/
 private lemma J_le_ker (k : ℕ) :
-    J k ≤ RingHom.ker (aeval (R := K) ![AdjoinRoot.root (Polynomial.X ^ k : Polynomial K), 1]) := by
+    J k ≤ RingHom.ker (RingHomClass.toRingHom
+      (aeval (R := K) ![AdjoinRoot.root (Polynomial.X ^ k : Polynomial K), 1])) := by
   rw [Ideal.span_le, Set.union_subset_iff, Set.range_subset_iff, Set.singleton_subset_iff]
   refine ⟨fun j => ?_, ?_⟩
-  · rw [SetLike.mem_coe, RingHom.mem_ker, Fin.fin_one_eq_zero j]
+  · rw [SetLike.mem_coe, RingHom.mem_ker, RingHom.coe_coe, Fin.fin_one_eq_zero j]
     simp only [Matrix.cons_val_zero, map_pow, aeval_X]
     rw [← AdjoinRoot.mk_X, ← map_pow, AdjoinRoot.mk_self]
   · simp
@@ -134,7 +135,7 @@ private lemma X_pow_ne_zero (k : ℕ) : (Polynomial.X ^ k : Polynomial K) ≠ 0 
 private instance instFiniteDimensionalQuotJ (k : ℕ) :
     FiniteDimensional K (MvPolynomial (Fin 2) K ⧸ J k) :=
   haveI := (AdjoinRoot.powerBasis (X_pow_ne_zero (K := K) k)).finite
-  LinearEquiv.finiteDimensional (quotEquiv k).symm.toLinearEquiv
+  Module.Finite.equiv (quotEquiv k).symm.toLinearEquiv
 
 private lemma finrank_quot (k : ℕ) : Module.finrank K (MvPolynomial (Fin 2) K ⧸ J k) = k := by
   rw [(quotEquiv k).toLinearEquiv.finrank_eq, (AdjoinRoot.powerBasis (X_pow_ne_zero k)).finrank,

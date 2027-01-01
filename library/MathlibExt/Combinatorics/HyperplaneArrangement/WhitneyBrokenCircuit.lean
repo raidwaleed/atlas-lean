@@ -83,7 +83,7 @@ theorem card_solSet (A : Matrix m (Fin d) K) (b : m → K)
       have := LinearMap.finrank_range_add_finrank_ker (f := A.mulVecLin)
       simpa [Module.finrank_fintype_fun_eq_card] using this
     have hker_eq : finrank K (LinearMap.ker A.mulVecLin) = d - A.rank := by
-      have : A.rank = finrank K (LinearMap.range A.mulVecLin) := rfl
+      have : A.rank = finrank K (LinearMap.range A.mulVecLin) := (by simpa only [Matrix.finrank_range_mulVecLin] using rfl)
       omega
     rw [hcard, hker_eq]
   have e : SolSet A b ≃ LinearMap.ker A.mulVecLin :=

@@ -14,6 +14,7 @@ public import MathlibExt.Algebra.Polynomial.Wronskian
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Polynomial.Div
 import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.RingTheory.Polynomial.Pochhammer
 import MathlibExt.LinearAlgebra.Matrix.ReducedRowEchelon
 
 /-!

@@ -32,7 +32,7 @@ private lemma exists_det_submatrix_rank_ne_zero {X Y K : Type*} [Finite X] [Fint
   choose r hr using hu
   obtain rfl : (A.submatrix r id).row = u := funext hr
   have hcol := Submodule.exists_fun_fin_finrank_span_eq K (Set.range (A.submatrix r id).col)
-  rw [← rank_eq_finrank_span_cols, hli.rank_matrix, Fintype.card_fin] at hcol
+  rw [finrank_span_range_col, hli.rank_matrix, Fintype.card_fin] at hcol
   obtain ⟨v, hv, -, hlc⟩ := hcol
   choose c hc using hv
   obtain rfl : (A.submatrix r c).col = v := funext hc

@@ -40,7 +40,7 @@ variable (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] [CharP R p]
 
 -- The ideal of completion is principal, even when the full PD ideal is not finitely generated.
 private theorem completedIdeal_pow_eq_ker (k : ℕ) :
-    completedIdeal p R A ^ k = RingHom.ker (AdicCompletion.evalₐ (completionIdeal p R A) k) := by
+    completedIdeal p R A ^ k = RingHom.ker (RingHomClass.toRingHom (AdicCompletion.evalₐ (completionIdeal p R A) k)) := by
   have hfg : (completionIdeal p R A).FG := Submodule.fg_span_singleton (p : A.algebra.ring)
   have hmap : (completionIdeal p R A).map (hullToAcris p R A) = completedIdeal p R A := by
     change (Ideal.span {(p : A.algebra.ring)}).map (hullToAcris p R A) = _
@@ -56,7 +56,7 @@ public theorem finiteHullMap_surjective (n : ℕ) : Function.Surjective (finiteH
     (AdicCompletion.evalₐ (completionIdeal p R A) (n + 1) x)
   refine ⟨a, Ideal.Quotient.eq.mpr ?_⟩
   rw [completedIdeal_pow_eq_ker, RingHom.sub_mem_ker_iff, hullToAcris,
-    AdicCompletion.evalₐ_algebraMap, ha]
+    RingHom.coe_coe, AdicCompletion.evalₐ_algebraMap, ha]
 
 public theorem finiteIdeal_eq_map (n : ℕ) :
     finiteIdeal p R A E n = A.algebra.ideal.map (finiteHullMap p R A n) := by
@@ -76,7 +76,7 @@ public theorem finiteHullMap_subDPIdeal (n : ℕ) :
     ext x
     change Ideal.Quotient.mk _ (hullToAcris p R A x) = 0 ↔ _
     rw [Ideal.Quotient.eq_zero_iff_mem, completedIdeal_pow_eq_ker, RingHom.mem_ker,
-      hullToAcris, AdicCompletion.evalₐ_algebraMap, Ideal.Quotient.eq_zero_iff_mem]
+      hullToAcris, RingHom.coe_coe, AdicCompletion.evalₐ_algebraMap, Ideal.Quotient.eq_zero_iff_mem]
   -- Take the image of (p) · (p)^n in the base PD ring ℤ_p, not of a power of the hull PD ideal.
   have hpow : A.algebra.dividedPowers.IsSubDPIdeal (completionIdeal p R A ^ (n + 1)) := by
     let I := Ideal.span {(p : PadicInt p)}

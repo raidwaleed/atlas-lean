@@ -218,9 +218,11 @@ private lemma family (u v : EuclideanSpace ℂ d) (hu : inner ℂ u u = 1) (hv :
   have rr : r ^ 2 = 1 / 2 := by norm_num [r, inv_pow, Real.sq_sqrt]
   let g := (r : ℂ) • ((t : ℂ) • u + v); let h := (r : ℂ) • ((t : ℂ) • u - v)
   have plus z : inner ℂ g z = (r : ℂ) * ((t : ℂ) * inner ℂ u z + inner ℂ v z) := by
-    simp [g, mul_add]
+    rw [show g = (r : ℂ) • ((t : ℂ) • u + v) from rfl, inner_smul_left, inner_add_left,
+      inner_smul_left, Complex.conj_ofReal, Complex.conj_ofReal]
   have minus z : inner ℂ h z = (r : ℂ) * ((t : ℂ) * inner ℂ u z - inner ℂ v z) := by
-    simp [h, mul_sub]
+    rw [show h = (r : ℂ) • ((t : ℂ) • u - v) from rfl, inner_smul_left, inner_sub_left,
+      inner_smul_left, Complex.conj_ofReal, Complex.conj_ofReal]
   have vu : inner ℂ v u = 0 := by rw [← inner_conj_symm v u, huv]; simp
   have ortho : Orthonormal ℂ (![u, v] : Fin 2 → EuclideanSpace ℂ d) := by
     rw [orthonormal_iff_ite]; intro i j

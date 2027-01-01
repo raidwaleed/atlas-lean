@@ -19,6 +19,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Tactic
+import Mathlib.Topology.Algebra.Polynomial
 
 /-! # Dixon–Anderson integration with integer parameters
 
@@ -150,7 +151,7 @@ private def prim (p : ℝ[X]) : ℝ[X] := p.sum fun k c ↦ monomial (k + 1) (c 
 private lemma prim_coeff (p : ℝ[X]) (k : ℕ) : (prim p).coeff (k + 1) = p.coeff k / (k + 1: ℝ) := by
   rw [prim, Polynomial.sum_def, finsetSum_coeff]
   simp only [coeff_monomial, Finsupp.single_apply, Nat.add_right_cancel_iff]
-  rw [sum_ite_eq', ite_eq_left_iff]; intro h; simp [notMem_support_iff.mp h]
+  rw [sum_ite_eq, ite_eq_left_iff]; intro h; simp [notMem_support_iff.mp h]
 
 private lemma prim_deriv (p : ℝ[X]) : derivative (prim p) = p := by
   ext k; rw [coeff_derivative, prim_coeff]; field_simp

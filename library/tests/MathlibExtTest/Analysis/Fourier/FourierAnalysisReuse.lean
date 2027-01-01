@@ -49,20 +49,21 @@ section FourierSeries
 variable {T : ℝ} [hT : Fact (0 < T)]
 
 -- Target 3: trigonometric polynomials are dense in `C(𝕋)`.
-example : (Submodule.span ℂ (Set.range (@fourier T))).topologicalClosure = ⊤ :=
-  span_fourier_closure_eq_top
+example : (Submodule.span ℂ (Set.range (@AddCircle.fourier T))).topologicalClosure = ⊤ :=
+  AddCircle.span_fourier_closure_eq_top
 
 -- Target 4: the characters form a Hilbert basis of `L²(𝕋)`, the partial sums
 -- converge in `L²`, and Parseval's identity holds.
-example : ⇑(@fourierBasis T hT) = @fourierLp T hT 2 _ := coe_fourierBasis
+example : ⇑(@AddCircle.fourierBasis T hT) = @AddCircle.fourierLp T hT 2 _ :=
+  AddCircle.coe_fourierBasis
 
 example (f : Lp ℂ 2 (@haarAddCircle T hT)) :
-    HasSum (fun i => fourierCoeff f i • fourierLp 2 i) f :=
-  hasSum_fourier_series_L2 f
+    HasSum (fun i => AddCircle.fourierCoeff f i • AddCircle.fourierLp 2 i) f :=
+  AddCircle.hasSum_fourier_series_L2 f
 
 example (f : Lp ℂ 2 (@haarAddCircle T hT)) :
-    ∑' i : ℤ, ‖fourierCoeff f i‖ ^ 2 = ∫ t : AddCircle T, ‖f t‖ ^ 2 ∂haarAddCircle :=
-  tsum_sq_fourierCoeff f
+    ∑' i : ℤ, ‖AddCircle.fourierCoeff f i‖ ^ 2 = ∫ t : AddCircle T, ‖f t‖ ^ 2 ∂haarAddCircle :=
+  AddCircle.tsum_sq_fourierCoeff f
 
 end FourierSeries
 
@@ -119,11 +120,11 @@ example (μ : ℕ → Measure ℝ) (μ₀ : Measure ℝ) [∀ j, IsFiniteMeasure
     have key : ∀ ν : FiniteMeasure ℝ, ν ≠ 0 → ∀ t, charFun (ν.normalize : Measure ℝ) t =
         ((ν.mass : ℝ) : ℂ)⁻¹ * charFun (ν : Measure ℝ) t := by
       intro ν hν t
-      rw [ν.toMeasure_normalize_eq_of_nonzero hν, charFun_apply, charFun_apply,
+      rw [ν.toMeasure_normalize_eq_of_ne_zero hν, charFun_apply, charFun_apply,
         integral_smul_nnreal_measure]
       simp [NNReal.smul_def, Complex.real_smul]
     have hpos : (F₀.mass : ℝ) ≠ 0 := by
-      simpa using (FiniteMeasure.mass_nonzero_iff F₀).2 hF₀
+      simpa using (FiniteMeasure.mass_ne_zero_iff F₀).2 hF₀
     have hev : ∀ᶠ j in atTop, F j ≠ 0 := by
       have := (NNReal.tendsto_coe.2 hmassF).eventually_ne hpos
       filter_upwards [this] with j hj hF
@@ -225,10 +226,10 @@ example (law : ∀ t, HasLaw (B t) (gaussianReal 0 t) P) (incr : HasIndepIncreme
 
 end BrownianMotion
 
-#print axioms span_fourier_closure_eq_top
-#print axioms coe_fourierBasis
-#print axioms hasSum_fourier_series_L2
-#print axioms tsum_sq_fourierCoeff
+#print axioms AddCircle.span_fourier_closure_eq_top
+#print axioms AddCircle.coe_fourierBasis
+#print axioms AddCircle.hasSum_fourier_series_L2
+#print axioms AddCircle.tsum_sq_fourierCoeff
 #print axioms SchwartzMap.integral_norm_sq_fourier
 #print axioms Measure.ext_of_charFun
 #print axioms ProbabilityMeasure.tendsto_iff_tendsto_charFun

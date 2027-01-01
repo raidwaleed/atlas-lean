@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.PopulationStructure.HammingExchangeability.Blocks
+import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.Tactic.NormNum
 
 /-! # Finite calibration and edge-case fixtures -/

@@ -159,7 +159,7 @@ private theorem isProgressive_toProcess : IsProgressive F H.toProcess := by
   · have hc : Measurable (H.coeff i) := (H.measurable_coeff i).mono (F.mono h) le_rfl
     exact (hc.comp measurable_snd).indicator (s := (fun p : Set.Iic T × Ω ↦ (p.1 : ℝ≥0)) ⁻¹'
       Set.Ioc (H.time i.castSucc) (H.time i.succ))
-      (measurableSet_Ioc.preimage (measurable_subtype_coe.comp measurable_fst))
+      (measurableSet_Ioc.preimage (measurable_subtypeVal.comp measurable_fst))
   · have h0 (p : Set.Iic T × Ω) : (Set.Ioc (H.time i.castSucc) (H.time i.succ)).indicator
         (fun _ ↦ H.coeff i p.2) (p.1 : ℝ≥0) = 0 :=
       Set.indicator_of_notMem (fun hp ↦ (hp.1.trans_le p.1.2).not_gt h) _
@@ -330,9 +330,9 @@ section ElementaryMartingale
 private theorem hasLaw_increment (hB : IsPreBrownianReal B P) {s t : ℝ≥0} (hst : s ≤ t) :
     HasLaw (fun ω ↦ B t ω - B s ω) (gaussianReal 0 (t - s)) P := by
   have h := hB.hasLaw_sub t s
-  have hd : nndist t.1 s.1 = t - s := by
+  have hd : nnDist t.1 s.1 = t - s := by
     ext
-    rw [coe_nndist, Real.dist_eq, NNReal.coe_sub hst]
+    rw [coe_nnDist, Real.dist_eq, NNReal.coe_sub hst]
     exact abs_of_nonneg (sub_nonneg.2 hst)
   rwa [hd] at h
 
@@ -446,7 +446,7 @@ private theorem lintegral_eNorm_expProc_sq_le (H : ElementaryIntegrand F) {K : �
       ← ENNReal.ofReal_mul (Real.exp_pos _).le]
     refine ENNReal.ofReal_le_ofReal ?_
     simp only [N, norm_expProc, itoIntegral_double, hq]
-    rw [← Real.exp_nat_mul, ← Real.exp_add]
+    rw [← Real.exp_natCast_mul, ← Real.exp_add]
     refine Real.exp_le_exp.2 ?_
     push_cast
     nlinarith
@@ -571,9 +571,9 @@ private theorem integrable_and_tendsto_integral [IsProbabilityMeasure P] {f : �
       exact ⟨δ, hδ, fun n s hs ↦ by simpa only [eLpNorm_norm _ (hf n).restrict] using h n s hs⟩
     · simpa only [eLpNorm_norm _ (hf _)] using hnorm.iSup_eLpNorm_lt
   have hg := hui.memLp_of_ae_tendsto hfg
-  exact ⟨memLp_one_iff_integrable.1 hg, tendsto_integral_of_L1' g
-    (.of_forall fun n ↦ memLp_one_iff_integrable.1 (hui.memLp n))
-    (tendsto_Lp_finite_of_tendsto_ae le_rfl ENNReal.one_ne_top hf hg hui.unifIntegrable hfg)⟩
+  exact ⟨memLp_one_iff_integrable.1 (hg (by first | assumption | norm_num | simp | positivity | exact (zero_lt_one.trans_le (by assumption)).ne' | exact (zero_lt_one.trans_le Fact.out).ne' | exact (zero_lt_one.trans (by assumption)).ne')), tendsto_integral_of_L1' g
+    (.of_forall fun n ↦ memLp_one_iff_integrable.1 (hui.memLp (by first | assumption | norm_num | simp | positivity | omega) n))
+    (tendsto_Lp_finite_of_tendsto_ae le_rfl ENNReal.one_ne_top hf (hg (by first | assumption | norm_num | simp | positivity | exact (zero_lt_one.trans_le (by assumption)).ne' | exact (zero_lt_one.trans_le Fact.out).ne' | exact (zero_lt_one.trans (by assumption)).ne')) hui.unifIntegrable hfg)⟩
 
 end Approximation
 
@@ -661,7 +661,7 @@ private theorem martingale_density : Martingale (fun t ω ↦
       (∫ r in (0 : ℝ)..t, θ r.toNNReal ω ^ 2) / 2)) P := by
     have h := (integrable_density hB hBF hInd hθ hC t).1.re
     simpa only [expProc_zero, RCLike.re_eq_complex_re, Complex.ofReal_re] using h
-  refine ⟨fun t ↦ (measurable_density hB hBF hInd hθ hC t).stronglyMeasurable, fun s t hst ↦ ?_⟩
+  refine ⟨fun t ↦ (measurable_density hB hBF hInd hθ hC t).stronglyMeasurable, fun {s t} hst ↦ ?_⟩
   refine (ae_eq_condExp_of_forall_setIntegral_eq (F.le s) (hi t) (fun _ _ _ ↦ (hi s).integrableOn)
     (fun A hA _ ↦ Complex.ofReal_injective ?_)
     (measurable_density hB hBF hInd hθ hC s).stronglyMeasurable.aestronglyMeasurable).symm

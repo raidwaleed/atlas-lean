@@ -48,8 +48,8 @@ include hπ
 -- A prime ideal of `A'` over the kernel of `τ` is the kernel of a homomorphism of `k`-algebras over
 -- `τ`.
 private theorem exists_algHom_ker_eq (p : Ideal A') [p.IsPrime]
-    (hp : p.comap π.toRingHom = RingHom.ker τ) :
-    ∃ τ' : A' →ₐ[k] k, τ'.comp π = τ ∧ RingHom.ker τ' = p := by
+    (hp : p.comap π.toRingHom = RingHom.ker τ.toRingHom) :
+    ∃ τ' : A' →ₐ[k] k, τ'.comp π = τ ∧ RingHom.ker τ'.toRingHom = p := by
   let : Algebra A A' := π.toRingHom.toAlgebra
   have : Algebra.IsIntegral A A' := ⟨hπ⟩
   obtain ⟨χ, hχ, hker⟩ :=
@@ -66,9 +66,10 @@ theorem AlgHom.exists_comp_eq_of_isIntegral (hinj : Function.Injective π) :
     ∃ τ' : A' →ₐ[k] k, τ'.comp π = τ := by
   let : Algebra A A' := π.toRingHom.toAlgebra
   have : Algebra.IsIntegral A A' := ⟨hπ⟩
-  have : (RingHom.ker τ).IsMaximal := RingHom.ker_isMaximal_of_surjective τ.toRingHom
+  have : (RingHom.ker τ.toRingHom).IsMaximal := RingHom.ker_isMaximal_of_surjective τ.toRingHom
     fun x ↦ ⟨algebraMap k A x, τ.commutes x⟩
-  obtain ⟨p, hp, hpτ⟩ := Ideal.exists_ideal_over_maximal_of_isIntegral (S := A') (RingHom.ker τ)
+  obtain ⟨p, hp, hpτ⟩ := Ideal.exists_ideal_over_maximal_of_isIntegral (S := A')
+    (RingHom.ker τ.toRingHom)
     (by
       rw [(RingHom.injective_iff_ker_eq_bot (algebraMap A A')).1 hinj]
       exact bot_le)
@@ -124,9 +125,9 @@ theorem exists_isFinite_fiber_map_and_jointly_surjective :
   · -- a point of `Z'` over the point of `Z`, and the prime ideal of `A'` below it
     obtain ⟨z', hz'⟩ := ν.surjective (pullback.fst q _ x)
     have hker (B : Type u) [CommRing B] [Algebra k B] (σ : B →ₐ[k] k) (y : Spec (.of k)) :
-        (Spec.map (CommRingCat.ofHom σ.toRingHom) y).asIdeal = RingHom.ker σ :=
+        (Spec.map (CommRingCat.ofHom σ.toRingHom) y).asIdeal = RingHom.ker σ.toRingHom :=
       congrArg (Ideal.comap σ.toRingHom) (Ideal.eq_bot_of_prime (h := y.isPrime) y.asIdeal)
-    have hp : (q' z').asIdeal.comap π.toRingHom = RingHom.ker τ := by
+    have hp : (q' z').asIdeal.comap π.toRingHom = RingHom.ker τ.toRingHom := by
       have h₂ : (q' ≫ Spec.map (CommRingCat.ofHom π.toRingHom)) z' =
           Spec.map (CommRingCat.ofHom τ.toRingHom) (pullback.snd q _ x) := by
         rw [hν, Scheme.Hom.comp_apply, hz', ← Scheme.Hom.comp_apply, pullback.condition,

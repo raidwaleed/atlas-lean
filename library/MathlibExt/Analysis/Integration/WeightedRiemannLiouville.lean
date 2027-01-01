@@ -116,10 +116,10 @@ private lemma dense_of_monomials [Zero (Icc v T)] (hzero : (0 : Icc v T).val = v
     change Continuous fun p : C(Icc v T, ℝ) × Icc v T => p.1 p.2 - p.1 0
     fun_prop
   intro g
-  have hm := continuousMap_mem_polynomialFunctions_closure v T (g : C(Icc v T, ℝ))
+  have hm := continuousMap_mem_polynomialFunctions_closure v T g.toContinuousMap
   rw [← SetLike.mem_coe, Subalgebra.topologicalClosure_coe, polynomialFunctions_coe] at hm
   refine closure_mono ?_ (image_closure_subset_closure_image hP
-    ⟨(g : C(Icc v T, ℝ)), hm, ?_⟩)
+    ⟨g.toContinuousMap, hm, ?_⟩)
   · rintro _ ⟨_, ⟨p, rfl⟩, rfl⟩
     obtain ⟨f, hf⟩ := hp (Polynomial.taylor v p)
     refine ⟨f, ContinuousMapZero.ext fun t => ?_⟩

@@ -87,7 +87,7 @@ example (d : ℕ) (hE : Spatial d → ℝ) (hEc : Continuous hE) (hT : (Fin d �
   have hmem : MemLp (weightedFourier 0 0 hE (fun ξ => ‖ξ‖) (euclideanFourier d u)) 2
       ((volume : Measure ℝ).prod (volume : Measure (Spatial d))) := by
     rw [hψ]
-    exact ψ.memLp 2 _
+    exact ψ.memLp 2 two_ne_zero _
   refine ⟨hmem.toLp _, ?_, fun h => hFu ?_⟩
   · rw [(bourgainSpace d 0 0 hE hEc hT hTc).1.2.1]
     exact subset_closure (Submodule.subset_span ⟨u, hmem, rfl⟩)

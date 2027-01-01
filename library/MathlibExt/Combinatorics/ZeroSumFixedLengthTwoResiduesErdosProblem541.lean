@@ -358,6 +358,7 @@ private lemma ncard_range_le_two_of_quadratic {ι K : Type*} [Field K] (a : ι �
     have h1 : 1 ≠ n := by omega
     have h2 : n ≠ 2 := by omega
     simp [f, coeff_X, coeff_C, h0, h1, h2]
+    omega
   have hsub : Set.range a ⊆ (↑f.roots.toFinset : Set K) := by
     rintro _ ⟨i, rfl⟩
     simp only [mem_coe, Multiset.mem_toFinset, mem_roots hf, IsRoot, f, eval_add, eval_mul,

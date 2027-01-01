@@ -84,7 +84,7 @@ private theorem adv_col (A : X → X → ℝ) (i : X) (q : StdSimplex ℝ X) (e 
     rw [bilinPayoff_eq_right, bilinPayoff_eq_right, ← sum_sub_distrib]
     refine sum_congr rfl fun k _ => ?_
     simp [col, mul_sub, StdSimplex.weights_single, Finsupp.single_apply]
-  rw [advantage, mix, mix]; simp [StdSimplex.weights_single, Finsupp.single_apply]
+  rw [advantage]; dsimp only; rw [mix, mix]; simp [StdSimplex.weights_single, Finsupp.single_apply]
 
 /-- **Quantitative protection against every mixed invader.**
 In a finite symmetric game with payoffs $A$ to a player and the transposed table to its

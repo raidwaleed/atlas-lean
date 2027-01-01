@@ -15,6 +15,7 @@ public import Mathlib.LinearAlgebra.Vandermonde
 public import Mathlib.NumberTheory.FrobeniusNumber
 public import Mathlib.NumberTheory.Padics.RingHoms
 import Mathlib.Tactic
+import Mathlib.Data.Int.NatAbs
 
 /-! # The common index at a completely split ternary prime -/
 

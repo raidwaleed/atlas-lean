@@ -13,6 +13,7 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 public import MathlibExt.Analysis.Fourier.BooleanCubeInfluence
 public import MathlibExt.Analysis.Fourier.BooleanCubeSymmetrization
 import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 @[expose] public section
 

@@ -37,11 +37,15 @@ private def tangentToSlices : LieRinehartSubalgebra P Der where
 
 private abbrev inclusion := tangentToSlices.incl ℚ
 
+private lemma inclusion_apply (x : tangentToSlices) : inclusion x = (x : Der) :=
+  congrFun (tangentToSlices.coe_incl ℚ) x
+
 private def tx : tangentToSlices := ⟨dx, pderiv_X_of_ne (by decide)⟩
 private def ty : tangentToSlices := ⟨dy, pderiv_X_of_ne (by decide)⟩
 
 -- The inclusion carries the nonzero derivation ∂X but misses ∂Z.
 example : inclusion tx (X 0) = (1 : P) := by
+  rw [inclusion_apply]
   change dx (X 0) = 1
   simp [dx]
 
@@ -49,7 +53,7 @@ example : ¬ Function.Surjective inclusion := by
   intro surj
   obtain ⟨x, hx⟩ := surj dz
   have h : dz (X 2) = 0 := by
-    rw [← hx]
+    rw [← hx, inclusion_apply]
     exact x.property
   simp [dz] at h
 
@@ -73,6 +77,8 @@ example : LinearMap.lcomp P P inclusion.toLinearMap' (d₀₁ ℚ (X 2 : P)) = 0
 
 example : LinearMap.lcomp P P inclusion.toLinearMap' (d₀₁ ℚ (X 0 : P)) tx = 1 := by
   erw [LinearMap.lcomp_apply, d₀₁_apply]
+  change ⁅inclusion tx, (X 0 : P)⁆ = 1
+  rw [inclusion_apply]
   change dx (X 0) = 1
   simp [dx]
 
@@ -85,14 +91,16 @@ private lemma commute_dx_dy : ⁅dx, dy⁆ = 0 := by
   exact sub_eq_zero.mpr (pderiv_comm 0 1 f)
 
 example : d₁₂ ℚ (LinearMap.lcomp P P inclusion.toLinearMap' weightedDY) ![tx, ty] = 1 := by
-  rw [← inclusion.pullbackTwo_d₁₂, LieRinehartAlgebra.Hom.pullbackTwo_apply]
+  rw [← inclusion.pullbackTwo_d₁₂, LieRinehartAlgebra.Hom.pullbackTwo_apply,
+    inclusion_apply, inclusion_apply]
   change d₁₂ ℚ weightedDY ![dx, dy] = 1
   rw [d₁₂_apply, commute_dx_dy]
   simp [weightedDY, dx, dy]
 
 example : wedge₁₁ (LinearMap.lcomp P P inclusion.toLinearMap' (coordinateForm 0))
     (LinearMap.lcomp P P inclusion.toLinearMap' (coordinateForm 1)) ![tx, ty] = 1 := by
-  rw [← inclusion.pullbackTwo_wedge₁₁, LieRinehartAlgebra.Hom.pullbackTwo_apply]
+  rw [← inclusion.pullbackTwo_wedge₁₁, LieRinehartAlgebra.Hom.pullbackTwo_apply,
+    inclusion_apply, inclusion_apply]
   change wedge₁₁ (coordinateForm 0) (coordinateForm 1) ![dx, dy] = 1
   simp [dx, dy]
 
@@ -128,6 +136,12 @@ private abbrev fixZW : LieRinehartSubalgebra Q fixW := annihilator (X 2 : Q)
 private abbrev inclZW := fixZW.incl ℚ
 private abbrev inclW := fixW.incl ℚ
 
+private lemma inclZW_apply (u : fixZW) : inclZW u = (u : fixW) :=
+  congrFun (fixZW.coe_incl ℚ) u
+
+private lemma inclW_apply (u : fixW) : inclW u = (u : Der4) :=
+  congrFun (fixW.coe_incl ℚ) u
+
 private def inFixW (i : Fin 4) (h : 3 ≠ i) : fixW := ⟨pderiv i, pderiv_X_of_ne h⟩
 
 private def inFixZW (i : Fin 4) (hW : 3 ≠ i) (hZ : 2 ≠ i) : fixZW :=
@@ -141,7 +155,7 @@ example : ¬ Function.Surjective inclW := by
   intro surj
   obtain ⟨u, hu⟩ := surj (pderiv 3)
   have h : (pderiv (3 : Fin 4)) (X 3 : Q) = 0 := by
-    rw [← hu]
+    rw [← hu, inclW_apply]
     exact u.property
   simp at h
 
@@ -149,7 +163,7 @@ example : ¬ Function.Surjective inclZW := by
   intro surj
   obtain ⟨u, hu⟩ := surj (inFixW 2 (by decide))
   have h : ⁅inFixW 2 (by decide), (X 2 : Q)⁆ = 0 := by
-    rw [← hu]
+    rw [← hu, inclZW_apply]
     exact u.property
   change (pderiv (2 : Fin 4)) (X 2 : Q) = 0 at h
   simp at h
@@ -160,6 +174,10 @@ private abbrev area : TwoCochain Q Der4 := wedge₁₁ dX (d₀₁ ℚ (X 1 : Q)
 private def inclComposite : LieRinehartAlgebra.Hom (AlgHom.id ℚ Q) fixZW Der4 :=
   inclZW.comp inclW
 
+private lemma inclComposite_apply (u : fixZW) : inclComposite u = ((u : fixW) : Der4) := by
+  change inclW (inclZW u) = _
+  rw [inclZW_apply, inclW_apply]
+
 example : LinearMap.lcomp Q Q inclComposite.toLinearMap' dX =
       LinearMap.lcomp Q Q inclZW.toLinearMap' (LinearMap.lcomp Q Q inclW.toLinearMap' dX) ∧
     LinearMap.lcomp Q Q inclComposite.toLinearMap' dX ux = 1 ∧
@@ -167,8 +185,12 @@ example : LinearMap.lcomp Q Q inclComposite.toLinearMap' dX =
   refine ⟨?_, ?_, ?_⟩
   · erw [inclComposite, pullbackOne_comp, LinearMap.comp_apply]
   · erw [LinearMap.lcomp_apply, d₀₁_apply]
+    change ⁅inclComposite ux, (X 0 : Q)⁆ = 1
+    rw [inclComposite_apply]
     exact pderiv_X_self 0
   · erw [LinearMap.lcomp_apply, LinearMap.lcomp_apply, d₀₁_apply]
+    change ⁅inclW (inclZW ux), (X 0 : Q)⁆ = 1
+    rw [inclZW_apply, inclW_apply]
     exact pderiv_X_self 0
 
 private lemma area_on_coordinates : area ![pderiv 0, pderiv 1] = 1 := by
@@ -182,9 +204,10 @@ example : inclComposite.pullbackTwo area = inclZW.pullbackTwo (inclW.pullbackTwo
     inclZW.pullbackTwo (inclW.pullbackTwo area) ![ux, uy] = 1 := by
   refine ⟨?_, ?_, ?_⟩
   · rw [inclComposite, pullbackTwo_comp, LinearMap.comp_apply]
-  · rw [pullbackTwo_apply]
+  · rw [pullbackTwo_apply, inclComposite_apply, inclComposite_apply]
     exact area_on_coordinates
-  · rw [pullbackTwo_apply, pullbackTwo_apply]
+  · rw [pullbackTwo_apply, pullbackTwo_apply, inclZW_apply, inclZW_apply, inclW_apply,
+      inclW_apply]
     exact area_on_coordinates
 
 private abbrev idDer4 : LieRinehartAlgebra.Hom (AlgHom.id ℚ Q) Der4 Der4 :=

@@ -1123,6 +1123,10 @@ private theorem nonlocal_commuting_sqZero (X : Matrix (Fin 4) (Fin 4) ℂ) (hX :
     simp only [Matrix.mul_assoc, Matrix.nonsing_inv_mul_cancel_left _ _ hU]
     rw [← Matrix.mul_assoc D J, hDJ, Matrix.mul_assoc]
 
+private theorem finrank_range_toLin' {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
+    Module.finrank ℂ (LinearMap.range (Matrix.toLin' A)) = A.rank := by
+  rw [Matrix.toLin'_apply', Matrix.finrank_range_mulVecLin]
+
 private theorem finrank_range_eq_zero_iff {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
     Module.finrank ℂ (LinearMap.range (Matrix.toLin' A)) = 0 ↔ A = 0 := by
   rw [Submodule.finrank_eq_zero, LinearMap.range_eq_bot]
@@ -1131,6 +1135,9 @@ private theorem finrank_range_eq_zero_iff {n : ℕ} (A : Matrix (Fin n) (Fin n) 
     exact Matrix.toLin'.injective (by rw [h, map_zero])
   · rintro rfl
     exact map_zero _
+
+private theorem rank_eq_zero_iff {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) : A.rank = 0 ↔ A = 0 := by
+  rw [← finrank_range_toLin', finrank_range_eq_zero_iff]
 
 -- A nilpotent matrix of size `2 ≤ n ≤ 4` has a cyclic vector or commutes with a matrix with two
 -- distinct eigenvalues.
@@ -1166,7 +1173,7 @@ private theorem cyclic_or_nonlocal {n : ℕ} (hn2 : 2 ≤ n) (hn4 : n ≤ 4)
         (Submodule.ker_subtype _)
       convert hb using 1
       funext i
-      fin_cases i <;> simp [← hu, Matrix.toLin'_apply]
+      fin_cases i <;> exact hu _
     exact nonlocal_commuting_sqZero X hXX (u 0) (u 1) hli
 
 private theorem simulDiagN_comp_perm {n : ℕ} (σ : Equiv.Perm (Fin 3))
@@ -1694,11 +1701,14 @@ private theorem sqZero_structure {n : ℕ} (hn4 : n ≤ 4) (N : Fin 3 → Matrix
       exact W.smul_mem _ (hrangeW i y)
   suffices ∃ x : Fin 3 → ℂ, (x 0 = 1 ∨ x 1 = 1) ∧ (∑ i, x i • N i).rank = 2 by
     obtain ⟨x, hx, hr⟩ := this
+    rw [← finrank_range_toLin'] at hr
     exact ⟨x, hx, hr, hfin x hr⟩
   by_cases h0 : Module.finrank ℂ (LinearMap.range (Matrix.toLin' (N 0))) = 2
-  · exact ⟨![1, 0, 0], Or.inl rfl, by simpa [Fin.sum_univ_three] using! h0⟩
+  · exact ⟨![1, 0, 0], Or.inl rfl, by
+      simpa [Fin.sum_univ_three] using! (finrank_range_toLin' _).symm.trans h0⟩
   by_cases h1 : Module.finrank ℂ (LinearMap.range (Matrix.toLin' (N 1))) = 2
-  · exact ⟨![0, 1, 0], Or.inr rfl, by simpa [Fin.sum_univ_three] using! h1⟩
+  · exact ⟨![0, 1, 0], Or.inr rfl, by
+      simpa [Fin.sum_univ_three] using! (finrank_range_toLin' _).symm.trans h1⟩
   -- Both ranks are at most one: `N 0 + N 1` has rank two.
   have hr0 := hrW 0
   have hr1 := hrW 1
@@ -1732,7 +1742,8 @@ private theorem sqZero_structure {n : ℕ} (hn4 : n ≤ 4) (N : Fin 3 → Matrix
   rw [Module.finrank_fin_fun, hker] at hrk01
   have hX2 : Module.finrank ℂ (LinearMap.range (Matrix.toLin' (N 0 + N 1))) = 2 := by
     omega
-  exact ⟨![1, 1, 0], Or.inl rfl, by simpa [Fin.sum_univ_three] using! hX2⟩
+  exact ⟨![1, 1, 0], Or.inl rfl, by
+    simpa [Fin.sum_univ_three] using! (finrank_range_toLin' _).symm.trans hX2⟩
 
 -- The `4 × 4` matrix with upper-right block `M` and zeros elsewhere.
 private def blockM (M : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
@@ -1764,7 +1775,8 @@ private theorem sqZero_normal_form (N : Fin 3 → Matrix (Fin 4) (Fin 4) ℂ) (x
     have hli := b.linearIndependent
     have := Fintype.linearIndependent_iff.mp hli ![s, t] (by
       apply Subtype.ext
-      simpa [Fin.sum_univ_two] using hst)
+      rw [Fin.sum_univ_two]
+      exact hst)
     exact ⟨this 0, this 1⟩
   have hU : IsUnit U.det := by
     rw [← Matrix.isUnit_iff_isUnit_det, ← Matrix.linearIndependent_col_iff_isUnit]
@@ -2486,7 +2498,7 @@ private theorem crossMat_mulVec_self (z : Fin 3 → ℂ) : crossMat z *ᵥ z = 0
 
 private theorem matrix_rank_add_le {m n : Type*} [Fintype n]
     (A B : Matrix m n ℂ) : (A + B).rank ≤ A.rank + B.rank := by
-  unfold Matrix.rank
+  simp only [← Matrix.finrank_range_mulVecLin]
   refine le_trans (Submodule.finrank_mono ?_)
     (Submodule.finrank_add_le_finrank_add_finrank _ _)
   rintro _ ⟨v, rfl⟩
@@ -2506,7 +2518,7 @@ private theorem rank_crossMat_le (z : Fin 3 → ℂ) : (crossMat z).rank ≤ 2 :
     rw [Module.finrank_fin_fun] at hrk
     have hpos : 0 < Module.finrank ℂ (LinearMap.ker (crossMat z).mulVecLin) :=
       Module.finrank_pos_iff_exists_ne_zero.mpr ⟨⟨z, hker⟩, fun h => hz (congrArg Subtype.val h)⟩
-    unfold Matrix.rank
+    simp only [← Matrix.finrank_range_mulVecLin]
     omega
 
 -- The Koszul flattening of the restriction of a table along `L : ℂ⁴ → ℂ³` in the third index.
@@ -2612,14 +2624,14 @@ private theorem lineExpansion (P : Table) (f : MvPolynomial (Fin 4 × Fin 4 × F
     obtain ⟨p, hp⟩ := hf
     obtain ⟨q, hq⟩ := hg
     refine ⟨p + q, fun W t => ?_⟩
-    rw [Polynomial.eval_add, ContinuousMap.add_apply, hp, hq, map_add]
+    rw [Polynomial.eval_add, add_apply, hp, hq, map_add]
   | mul_X f i hf =>
     obtain ⟨p, hp⟩ := hf
     let v : C(Table, ℂ) := ⟨fun W => W i, continuous_apply _⟩
     refine ⟨p * (Polynomial.C (ContinuousMap.const Table (P i)) +
       Polynomial.X * Polynomial.C v), fun W t => ?_⟩
     rw [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul,
-      Polynomial.eval_X, Polynomial.eval_C, ContinuousMap.mul_apply, hp, map_mul, eval_X]
+      Polynomial.eval_X, Polynomial.eval_C, mul_apply, hp, map_mul, eval_X]
     rfl
 
 -- If curves in a set have every direction in S at a point, and their rescaled secants
@@ -2632,8 +2644,8 @@ private theorem directions_zero (S : Set Table) (p : Polynomial C(Table, ℂ))
     intro W hW
     obtain ⟨V, hv, rfl, hV⟩ := h W hW
     have hc : Continuous fun t : ℂ => p.eval (ContinuousMap.const Table t) (V t) := by
-      simp only [Polynomial.eval_eq_sum_range, ContinuousMap.sum_apply, ContinuousMap.mul_apply,
-        ContinuousMap.pow_apply, ContinuousMap.const_apply]
+      simp only [Polynomial.eval_eq_sum_range, sum_apply, mul_apply, pow_apply,
+        ContinuousMap.const_apply]
       fun_prop
     have he := Continuous.ext_on ((Set.countable_singleton (0 : ℂ)).dense_compl ℂ) hc
       (continuous_const (y := (0 : ℂ))) (fun t ht => (hV t ht).2)
@@ -2648,14 +2660,13 @@ private theorem directions_zero (S : Set Table) (p : Polynomial C(Table, ℂ))
     refine ⟨V, hv, rfl, fun s hs => ⟨(hV s hs).1, ?_⟩⟩
     have he := (hV s hs).2
     conv_lhs at he => rw [← p.divX_mul_X_add]
-    rw [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_C,
-      ContinuousMap.add_apply, ContinuousMap.mul_apply, ContinuousMap.const_apply,
-      h0 _ (hV s hs).1, add_zero] at he
+    rw [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_C, add_apply,
+      mul_apply, ContinuousMap.const_apply, h0 _ (hV s hs).1, add_zero] at he
     exact (mul_eq_zero.mp he).resolve_right hs
   have hi := directions_zero S p.divX hq W hW t
   conv_lhs => rw [← p.divX_mul_X_add]
-  rw [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, ContinuousMap.add_apply,
-    ContinuousMap.mul_apply, hi, zero_mul, h0 W hW, add_zero]
+  rw [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, add_apply, mul_apply, hi,
+    zero_mul, h0 W hW, add_zero]
 termination_by p.natDegree
 decreasing_by rw [Polynomial.natDegree_divX_eq_natDegree_tsub_one]; omega
 
@@ -2963,7 +2974,7 @@ private theorem gridGood_rankOne_or_fullBlock (Z : Grid) (U : Sq3) (hs : rightSy
       (lowerBlock (inFrame L R Z)).det ≠ 0 := by
   by_cases h : 2 ≤ U.rank
   · exact Or.inl (gridGood_of_two_le Z U hs h)
-  have h0 : U.rank ≠ 0 := fun h0 => hu ((finrank_range_eq_zero_iff U).mp h0)
+  have h0 : U.rank ≠ 0 := fun h0 => hu ((rank_eq_zero_iff U).mp h0)
   have hr : U.rank = 1 := by omega
   obtain ⟨L, R, hl, hr', he⟩ := normalFormFin U hr (m := 2) rfl (@finSumFinEquiv 1 2).symm
   have hw := inFrame_sym Z U L R hl hs
@@ -3893,7 +3904,7 @@ private theorem rankOne_rowColumn {T : Table} (hr : ∀ x, (slice3 T x).rank ≤
   · push Not at he
     refine ⟨0, 0, fun x => ⟨0, 0, ?_⟩⟩
     have hx : (slice3 T x).rank = 0 := by have := hr x; have := he x; omega
-    rw [(finrank_range_eq_zero_iff _).mp hx]
+    rw [(rank_eq_zero_iff _).mp hx]
     simp
 
 private theorem small_rank_rowColumn {T : Table} (h1 : ¬ threeTermRep (T ∘ e13))
@@ -3910,7 +3921,7 @@ private theorem ker_orthogonal (M : Sq4) (hr : M.rank ≤ 2) (b : V4) :
   have he := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
   rw [Module.finrank_fin_fun] at he
   have hK : 1 < Module.finrank ℂ K := by
-    unfold Matrix.rank at hr
+    rw [← Matrix.finrank_range_mulVecLin] at hr
     unfold K
     omega
   let f : K →ₗ[ℂ] ℂ := {

@@ -229,7 +229,7 @@ form a neighbourhood basis of zero. -/
 public theorem neighbourhoods : (@nhds P.L P.topology 0).HasBasis (fun _ : ℕ ↦ True)
     (fun n ↦ P.inc '' (RingHom.ker (AdicCompletion.evalₐ P.K n).toRingHom : Set P.B)) := by
   refine P.basis.hasBasis_nhds_zero.congr (fun _ ↦ Iff.rfl) (fun n _ ↦ ?_)
-  change _ = P.inc '' (RingHom.ker (AdicCompletion.evalₐ P.K n) : Set P.B)
+  change _ = P.inc '' (RingHom.ker (RingHomClass.toRingHom (AdicCompletion.evalₐ P.K n)) : Set P.B)
   rw [AdicCompletion.ker_evalₐ_eq_map_pow P.K P.fg_K, Ideal.map_pow]
   rfl
 

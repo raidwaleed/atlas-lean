@@ -113,8 +113,8 @@ private theorem square_stronglyChordal : IsStronglyChordal (edgeGraph 6 square) 
     have hl : c.length = 6 := le_antisymm (by simpa using hc.length_le_natCard) hl
     have adj (i : ℕ) (hi : i < 6) := c.adj_getVert_succ (i := i) (by omega)
     have ne (i : ℕ) (hi : i < 3) : c.getVert i ≠ c.getVert (i + 3) := fun he => by
-      have := hc.getVert_injOn' (by simp only [Set.mem_ofPred_eq]; omega)
-        (by simp only [Set.mem_ofPred_eq]; omega) he
+      have := hc.getVert_injOn' (by rw [Set.mem_Iio]; omega)
+        (by rw [Set.mem_Iio]; omega) he
       omega
     have last : c.getVert 6 = c.getVert 0 := by
       have h := c.getVert_length

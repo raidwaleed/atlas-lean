@@ -512,7 +512,9 @@ private lemma cut_one {α} (T : Tournament α) (i : α) :
 
 private lemma unique_src {α} (T : Tournament α) {i j : α} (a : cut T {i}) (b : cut T {j}) :
     i = j := by
-  simpa [eq_comm] using nested a b
+  rcases nested a b with h | h
+  · exact mem_singleton.mp (h (mem_singleton_self i))
+  · exact (mem_singleton.mp (h (mem_singleton_self j))).symm
 
 private lemma prob_src {α} [Fintype α] [LinearOrder α] :
     prob (src (α := α)) = weight (Fintype.card α) 1 := by

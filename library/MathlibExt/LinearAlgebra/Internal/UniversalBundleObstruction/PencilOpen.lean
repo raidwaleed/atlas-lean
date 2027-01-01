@@ -37,7 +37,7 @@ private theorem limit_or_vanish (ι : Type u) (u z : ι → k) :
     have hg₁ : g (X 1) = z := funext fun i ↦ by change aeval ![u i, z i] (X 1) = _; simp
     exact ⟨L, by simpa [hg₀, e] using hL (X 0), by simpa [hg₁, e] using hL (X 1)⟩
   · right
-    rw [RingHom.injective_iff_ker_eq_bot] at hg
+    rw [← AlgHom.coe_toRingHom, RingHom.injective_iff_ker_eq_bot] at hg
     obtain ⟨p, hp, h0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hg
     refine ⟨p, h0, fun i ↦ ?_⟩
     have he : aeval ![u i, z i] p = 0 := congrFun (show g p = 0 from hp) i

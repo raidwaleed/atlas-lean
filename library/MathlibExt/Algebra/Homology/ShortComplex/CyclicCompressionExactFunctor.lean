@@ -147,7 +147,7 @@ theorem mapFunctorIso_naturality :
   apply Hom.ext
   · simp only [ShortComplex.comp_τ₁, Functor.mapShortComplex_map_τ₁,
       mapFunctorIso_hom_τ₁]
-    exact (preserves_cokernel_iso_comp_cokernel_map (f := i) (G := F) i' α α hi).symm
+    exact (preservesCokernelIso_comp_cokernelMap (f := i') (G := F) i α α hi.symm).symm
   · simp only [ShortComplex.comp_τ₂, Functor.mapShortComplex_map_τ₂, mapFunctorIso_middle]
     change F.map β ≫ 𝟙 (F.obj Y') = 𝟙 (F.obj Y) ≫ F.map β
     exact (Category.comp_id (F.map β)).trans (Category.id_comp (F.map β)).symm

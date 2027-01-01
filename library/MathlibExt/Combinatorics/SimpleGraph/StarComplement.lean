@@ -248,7 +248,8 @@ public theorem spectralStarSet_neighborhoods (star : G.IsSpectralStarSet μ X)
   have card : Fintype.card (Outside X) = Fintype.card V - X.card := by
     simp
   have all := Fintype.card_subtype_compl (fun t : Finset (Outside X) => t = ∅)
-  simp [all, Fintype.card_finset, card] at le
+  replace le := le.trans_eq all
+  simp [Fintype.card_finset, card] at le
   have pos : 0 < 2 ^ (Fintype.card V - X.card) := pow_pos (by decide) _
   omega
 
@@ -289,6 +290,7 @@ public theorem exists_spectralStarSet : ∃ X : Finset V, G.IsSpectralStarSet μ
     rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_zero]; exact eq_comm
   have dim := M.mulVecLin.finrank_range_add_finrank_ker
   rw [ker, Module.finrank_pi] at dim
+  simp only [Matrix.finrank_range_mulVecLin] at dim
   change M.rank + finrank ℝ (E G μ) = Fintype.card V at dim
   refine ⟨sᶜ, ?_, ?_⟩
   · change finrank ℝ (E G μ) = sᶜ.card; rw [Finset.card_compl, hs]; omega

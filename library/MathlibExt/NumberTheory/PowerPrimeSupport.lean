@@ -28,6 +28,7 @@ import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 import MathlibExt.FieldTheory.Galois.KummerRootAdjoin
 import MathlibExt.NumberTheory.BangZsigmondy
 import MathlibExt.NumberTheory.FrobeniusDensity
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-!
 # Prime support of powers minus one
@@ -337,7 +338,7 @@ private theorem radical_relation {F K : Type*} [Field F] [Field K] [CharZero K]
   obtain ⟨c, hc⟩ := (IsGalois.mem_range_algebraMap_iff_fixed (F := F) (β / α ^ i)).mpr (by
     intro τ
     obtain ⟨j, rfl⟩ := hσ τ
-    exact MulAction.mem_fixedBy_zpow (g := σ) (a := β / α ^ i) hfix j)
+    exact MulAction.mem_fixedBy_zpow (g := σ) (a := β / α ^ i) (by simpa using hfix) j)
   refine ⟨i, c, (algebraMap F K).injective ?_⟩
   rw [map_mul, map_pow, hc, div_pow, hβ, pow_right_comm, hα, map_pow, map_natCast,
     map_natCast, div_mul_cancel₀ _ (pow_ne_zero _ (by exact_mod_cast hx.ne'))]

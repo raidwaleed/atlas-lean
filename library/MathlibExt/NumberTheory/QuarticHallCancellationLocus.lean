@@ -35,7 +35,7 @@ private lemma uniq (u v w : ℚ) (q : ℚ[X]) (hm : q.Monic) (hd : q.natDegree =
     rw [show (q-p)*(q+p)=(A u v w^3-p^2)-(A u v w^3-q^2) by ring]
     exact (natDegree_sub_le ..).trans (max_le e h)
   have cq := hm.coeff_natDegree; rw [hd] at cq
-  have cp : p.coeff 6=1 := by dsimp [p,B]; simp only [coeff_C_mul_X_pow,coeff_C]; norm_num
+  have cp : p.coeff 6=1 := by dsimp only [p,B]; simp only [coeff_add,coeff_sub,coeff_C_mul_X_pow,coeff_C]; norm_num
   have s : (q+p).coeff 6≠0 := by rw [coeff_add,cq,cp]; norm_num
   have six := le_natDegree_of_ne_zero s
   by_contra ne; have nz : q+p≠0 := by intro z; rw [z,coeff_zero] at s; exact s rfl

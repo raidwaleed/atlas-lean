@@ -14,6 +14,7 @@ public import MathlibExt.LinearAlgebra.Matrix.GeneralLinearGroup.StdRep
 public import Mathlib.FieldTheory.Galois.Profinite
 public import Mathlib.Analysis.PSeries
 public import Mathlib.RepresentationTheory.Semisimple
+import Mathlib.Algebra.Order.Group.Indicator
 
 /-!
 # Uniform bound on the images of the representations modulo `ℓ`

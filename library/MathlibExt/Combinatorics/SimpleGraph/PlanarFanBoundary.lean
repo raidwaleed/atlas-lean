@@ -140,7 +140,7 @@ private lemma rotate (ab bc ac u w z : Bool)
     (r : ab → bc → ac) (i : u → ab → w) (j : w → bc → z) (k : u → ac → z)
     (i' : !u → w → ab) (j' : !w → z → bc) (k' : !u → z → ac) :
     (ab ^^ (u ^^ w)) → (bc ^^ (w ^^ z)) → (ac ^^ (u ^^ z)) := by
-  decide +revert
+  cases ab <;> cases bc <;> cases ac <;> cases u <;> cases w <;> cases z <;> simp_all
 
 variable {v : V}
 

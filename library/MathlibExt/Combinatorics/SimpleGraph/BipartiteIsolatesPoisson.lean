@@ -432,7 +432,7 @@ private lemma atoms_tv {X : Type*} [Countable X] [MeasurableSpace X] [Measurable
   have conv := MeasureTheory.scheffe_lemma (μ := Measure.count)
     (f := fun i ↦ mass (P i)) (g := mass Q)
     (fun _ ↦ (measurable_of_countable _).aestronglyMeasurable)
-    (by change eLpNorm (mass Q) 1 Measure.count < ⊤; rw [norm1]; simp) (ae_of_all _ h)
+    (by rw [memLp_iff_eLpNorm_of_ne_zero one_ne_zero, norm1]; simp) (ae_of_all _ h)
     (by simp only [norm1]; exact tendsto_const_nhds)
   have norm_diff (i : ℕ) : (eLpNorm (mass (P i) - mass Q) 1 Measure.count).toReal =
       2 * totalVariationDist (P i) Q := by

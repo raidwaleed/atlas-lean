@@ -46,7 +46,7 @@ private def step (n : ℕ) : E ⊗[K] Coord K E n ≃ₐ[K] Coord K E (n + 1) :=
       right_inv := by intro f; funext t; simp
       map_mul' := by intros; rfl
       map_add' := by intros; rfl
-      commutes' := by intros; rfl }
+      map_smul' := by intros; rfl }
   exact (piRight K K E (fun _ : Fin n → Gal(E/K) => E)).trans
     ((AlgEquiv.piCongrRight fun _ => (Algebra.TensorProduct.comm K E E).trans
       ((finiteGaloisTensorProductEquiv K E).restrictScalars K)).trans e)

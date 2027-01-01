@@ -75,6 +75,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Separation.CompletelyRegular
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # The simplicity conjecture

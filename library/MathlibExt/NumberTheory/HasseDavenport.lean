@@ -16,6 +16,7 @@ import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.Algebra.Polynomial.FieldDivision
 import Mathlib.FieldTheory.Finite.Extension
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 import Mathlib.NumberTheory.Divisors
 import Mathlib.RingTheory.Polynomial.Basic
 import Mathlib.RingTheory.UniqueFactorizationDomain.Multiplicity

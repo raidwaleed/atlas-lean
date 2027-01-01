@@ -136,6 +136,7 @@ private theorem coeff_affine_one (a b e : K) :
     (C a * X 0 + C b * X 1 + C e : MvPolynomial (Fin 2) K).coeff 0 = e := by
   classical
   simp [coeff_X, coeff_C]
+  simp [eq_comm]
 
 /-- Two affine forms are equal exactly when their coefficients are. -/
 private theorem affine_eq_iff {a b e a' b' e' : K} :

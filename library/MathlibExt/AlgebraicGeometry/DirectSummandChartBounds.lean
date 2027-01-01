@@ -1166,7 +1166,7 @@ private theorem starC_regular (p N : ℕ) (a b : ℕ → A) (hp : 2 ≤ p) (ha :
     rw [h1]
     exact neg_mem (Ideal.mul_mem_left _ _ hy)
   rw [← AdicCompletion.ker_evalₐ_eq_map_pow I fg (n + 1), RingHom.mem_ker,
-    AdicCompletion.evalₐ_algebraMap, Ideal.Quotient.eq_zero_iff_mem, Ideal.span_singleton_pow,
+    RingHom.coe_coe, AdicCompletion.evalₐ_algebraMap, Ideal.Quotient.eq_zero_iff_mem, Ideal.span_singleton_pow,
     Ideal.mem_span_singleton] at h2
   obtain ⟨u, hu⟩ := h2
   have hs : s = (p : starSub p N a b hp ha) ^ n * u := hcancel _ _ (by rw [hu]; ring)
@@ -1217,7 +1217,7 @@ private theorem starMap_almost_injective (p : ℕ) (hp : p.Prime) (a b : ℕ →
     rw [hmap]
     exact hw
   rw [← AdicCompletion.ker_evalₐ_eq_map_pow I (Submodule.fg_span_singleton _) m,
-    RingHom.mem_ker, AdicCompletion.evalₐ_algebraMap, Ideal.Quotient.eq_zero_iff_mem,
+    RingHom.mem_ker, RingHom.coe_coe, AdicCompletion.evalₐ_algebraMap, Ideal.Quotient.eq_zero_iff_mem,
     Ideal.span_singleton_pow, Ideal.mem_span_singleton'] at hw'
   obtain ⟨t, ht⟩ := hw'
   obtain ⟨z, hz⟩ := (mem_starSub p N a b hp.two_le hA.roots t).mp t.2 (j + 1)

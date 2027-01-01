@@ -89,11 +89,7 @@ theorem Geo.repr_unit (B : Geo X N) [DecidableEq B.ι] (j l : B.ι) (x : N) (k :
     B.basis.repr (B.unit j l x) k = if k = l then B.basis.repr x j else 0 := by
   rw [Geo.unit_apply, map_zsmul, Basis.repr_self, Finsupp.smul_apply, Finsupp.single_apply,
     smul_eq_mul]
-  split_ifs with h1 h2 h2
-  · simp
-  · exact absurd h1.symm h2
-  · exact absurd h2.symm h1
-  · simp
+  split_ifs <;> simp
 
 -- The adjoint of a unit map.
 theorem BHom.star_ofLin_unit [Finite B.ι] (j l : B.ι) (y : N) :
@@ -105,7 +101,7 @@ theorem BHom.star_ofLin_unit [Finite B.ι] (j l : B.ι) (y : N) :
   · rw [Geo.unit_apply, Basis.repr_self, Finsupp.single_eq_same, one_smul, Geo.dot_basis_left,
       Geo.unit_apply]
   · intro i _ hi
-    rw [Geo.unit_apply, Basis.repr_self, Finsupp.single_apply, ite_eq_right hi, zero_smul,
+    rw [Geo.unit_apply, Basis.repr_self, Finsupp.single_apply, ite_eq_right (Ne.symm hi), zero_smul,
       LinearMap.map_zero, LinearMap.zero_apply, zero_smul]
   · simp
 

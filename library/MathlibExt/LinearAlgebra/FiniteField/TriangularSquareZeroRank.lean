@@ -93,8 +93,8 @@ private theorem border_rank (A : M K n) (c : V K n) : (border A c).rank =
   have hspan : Submodule.span K (Set.range (border A c).col) = D.map pad := by
     change Submodule.span K (Set.range (pad ∘ Fin.snoc (α := fun _ => V K n) A.col c)) = _
     rw [Set.range_comp, ← Submodule.map_span, Fin.range_snoc, Submodule.span_insert, sup_comm]
-  rw [rank_eq_finrank_span_cols, hspan, ← (Submodule.equivMapOfInjective pad pad_inj D).finrank_eq,
-    Matrix.range_mulVecLin, A.rank_eq_finrank_span_cols]
+  rw [← finrank_span_range_col, hspan, ← (Submodule.equivMapOfInjective pad pad_inj D).finrank_eq,
+    Matrix.range_mulVecLin, ← A.finrank_span_range_col]
   change finrank K (S ⊔ Submodule.span K {c} : Submodule K (V K n)) =
     if c ∈ S then finrank K S else finrank K S + 1
   split_ifs with hc
@@ -143,8 +143,9 @@ private theorem fiber [Finite K] (A : Good K n) (r : ℕ) :
   let P := R.submoduleOf H
   have hR : Nat.card P = Nat.card K ^ A.val.rank := by
     rw [Nat.card_congr (submoduleOfEquivOfLe hRH).toEquiv, Module.natCard_eq_pow_finrank (K := K)]
-    rfl
+    simp only [← Matrix.finrank_range_mulVecLin]; rfl
   have hd := A.val.mulVecLin.finrank_range_add_finrank_ker
+  simp only [Matrix.finrank_range_mulVecLin] at hd
   change A.val.rank + finrank K H = finrank K (Fin n → K) at hd
   rw [finrank_fin_fun] at hd
   have hH : Nat.card H = Nat.card K ^ (n - A.val.rank) := by
@@ -195,6 +196,7 @@ private theorem rank_zero (K : Type*) [Field K] (n : ℕ) : count K n 0 = 1 := b
   apply Subtype.ext
   apply Matrix.toLin'.injective
   have h := A.prop
+  simp only [← Matrix.finrank_range_mulVecLin] at h
   change finrank K A.val.val.toLin'.range = 0 at h
   simpa only [map_zero, LinearMap.range_eq_bot] using Submodule.finrank_eq_zero.mp h
 

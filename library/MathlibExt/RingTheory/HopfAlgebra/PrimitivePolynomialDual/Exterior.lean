@@ -49,6 +49,10 @@ private lemma overEven_line {S : Type*} [CommRing S] [Algebra R S] (s : S) :
   rw [CliffordAlgebra.map_apply_ι, CliffordAlgebraDualNumber.equiv_ι, ← DualNumber.inr_eq_smul_eps]
   congr 1; exact one_smul R _
 
+private lemma overEven_tmul_one {S : Type*} [CommRing S] [Algebra R S] (s : S) :
+    overEven R S (s ⊗ₜ[R] 1) = inl s :=
+  (overEven R S).commutes s
+
 /-- **The odd primitive polynomial's dual has an exterior factor.** The graded dual, in
 interleaved functional coordinates, is the tensor product of the exterior algebra on one
 odd generator and the divided power algebra on its even-degree partner. This is an actual
@@ -59,11 +63,13 @@ Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatch
 author's online edition, §3.C, Example 3C.11, printed pp. 290–291. -/
 def exteriorEquiv : ExteriorAlgebra R R ⊗[R] Gamma R ≃ₐ[R] Model R :=
   (Algebra.TensorProduct.congr (AlgEquiv.refl : E R ≃ₐ[R] E R) (evenEquiv R)).trans
-    ((Algebra.TensorProduct.comm R (E R) (A R)).trans ((overEven R (A R)).restrictScalars R))
+    ((Algebra.TensorProduct.comm R (E R) (A R)).trans
+      (AlgEquiv.restrictScalars R (S := A R) (A := A R ⊗[R] E R) (B := DualNumber (A R))
+        (overEven R (A R))))
 
 lemma exterior_even (n : ℕ) : exteriorEquiv R (1 ⊗ₜ[R] gamma R n) = inl (alpha R n) := by
   change overEven R (A R) (evenEquiv R (gamma R n) ⊗ₜ[R] 1) = _
-  rw [evenEquiv_gamma]; exact (overEven R (A R)).commutes _
+  rw [evenEquiv_gamma]; exact overEven_tmul_one R _
 
 lemma exterior_odd (n : ℕ) : exteriorEquiv R (ExteriorAlgebra.ι R (1 : R) ⊗ₜ[R] gamma R n) =
     inr (alpha R n) := by

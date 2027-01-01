@@ -54,70 +54,70 @@ def obj (n : ℕ) : PL ⥤ AddCommGrpCat :=
 
 /-- The first free representable is included by its own generators. -/
 def inl (n : ℕ) : FreeAbelianRepresentable.obj (main n) ⟶ obj n where
-  app x := AddCommGrpCat.ofHom (FreeAbelianGroup.map fun f => ⟨false, f⟩)
+  app x := AddCommGrpCat.ofHom (FreeAddCommGroup.map fun f => ⟨false, f⟩)
   naturality x y f := by
     apply AddCommGrpCat.hom_ext
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro g
     rfl
 
 /-- The second free representable is included by its own generators. -/
 def inr (n : ℕ) : FreeAbelianRepresentable.obj (other n) ⟶ obj n where
-  app x := AddCommGrpCat.ofHom (FreeAbelianGroup.map fun f => ⟨true, f⟩)
+  app x := AddCommGrpCat.ofHom (FreeAddCommGroup.map fun f => ⟨true, f⟩)
   naturality x y f := by
     apply AddCommGrpCat.hom_ext
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro g
     rfl
 
 @[simp]
 theorem inl_of (n : ℕ) (x : PL) (f : main n ⟶ x) :
-    (inl n).app x (FreeAbelianGroup.of f) = FreeAbelianGroup.of ⟨false, f⟩ :=
+    (inl n).app x (FreeAddCommGroup.of f) = FreeAddCommGroup.of ⟨false, f⟩ :=
   rfl
 
 @[simp]
 theorem inr_of (n : ℕ) (x : PL) (f : other n ⟶ x) :
-    (inr n).app x (FreeAbelianGroup.of f) = FreeAbelianGroup.of ⟨true, f⟩ :=
+    (inr n).app x (FreeAddCommGroup.of f) = FreeAddCommGroup.of ⟨true, f⟩ :=
   rfl
 
 /-- The map specified independently on the two actual representable summands. -/
 def desc {F : PL ⥤ AddCommGrpCat} (n : ℕ)
     (f : FreeAbelianRepresentable.obj (main n) ⟶ F)
     (g : FreeAbelianRepresentable.obj (other n) ⟶ F) : obj n ⟶ F where
-  app x := AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun a =>
+  app x := AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun a =>
     match a with
-    | ⟨false, h⟩ => f.app x (FreeAbelianGroup.of h)
-    | ⟨true, h⟩ => g.app x (FreeAbelianGroup.of h))
+    | ⟨false, h⟩ => f.app x (FreeAddCommGroup.of h)
+    | ⟨true, h⟩ => g.app x (FreeAddCommGroup.of h))
   naturality x y u := by
     let values (z : PL) (a : Basis n z) : F.obj z :=
       match a with
-      | ⟨false, h⟩ => f.app z (FreeAbelianGroup.of h)
-      | ⟨true, h⟩ => g.app z (FreeAbelianGroup.of h)
+      | ⟨false, h⟩ => f.app z (FreeAddCommGroup.of h)
+      | ⟨true, h⟩ => g.app z (FreeAddCommGroup.of h)
     apply AddCommGrpCat.hom_ext
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     rintro ⟨b, h⟩
-    change FreeAbelianGroup.lift (values y)
-        (FreeAbelianGroup.map (fun a : Basis n x => ⟨a.1, a.2 ≫ u⟩)
-          (FreeAbelianGroup.of ⟨b, h⟩)) =
-      F.map u (FreeAbelianGroup.lift (values x) (FreeAbelianGroup.of ⟨b, h⟩))
-    simp only [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.lift_apply_of]
+    change FreeAddCommGroup.lift (values y)
+        (FreeAddCommGroup.map (fun a : Basis n x => ⟨a.1, a.2 ≫ u⟩)
+          (FreeAddCommGroup.of ⟨b, h⟩)) =
+      F.map u (FreeAddCommGroup.lift (values x) (FreeAddCommGroup.of ⟨b, h⟩))
+    simp only [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of]
     cases b
-    · exact ConcreteCategory.congr_hom (f.naturality u) (FreeAbelianGroup.of h)
-    · exact ConcreteCategory.congr_hom (g.naturality u) (FreeAbelianGroup.of h)
+    · exact ConcreteCategory.congr_hom (f.naturality u) (FreeAddCommGroup.of h)
+    · exact ConcreteCategory.congr_hom (g.naturality u) (FreeAddCommGroup.of h)
 
 private theorem desc_apply_of {F : PL ⥤ AddCommGrpCat} (n : ℕ)
     (f : FreeAbelianRepresentable.obj (main n) ⟶ F)
     (g : FreeAbelianRepresentable.obj (other n) ⟶ F) (x : PL) (a : Basis n x) :
-    (desc n f g).app x (FreeAbelianGroup.of a) =
+    (desc n f g).app x (FreeAddCommGroup.of a) =
       (match a with
-      | ⟨false, h⟩ => f.app x (FreeAbelianGroup.of h)
-      | ⟨true, h⟩ => g.app x (FreeAbelianGroup.of h)) := by
+      | ⟨false, h⟩ => f.app x (FreeAddCommGroup.of h)
+      | ⟨true, h⟩ => g.app x (FreeAddCommGroup.of h)) := by
   let values (b : Basis n x) : F.obj x :=
     match b with
-    | ⟨false, h⟩ => f.app x (FreeAbelianGroup.of h)
-    | ⟨true, h⟩ => g.app x (FreeAbelianGroup.of h)
-  change FreeAbelianGroup.lift values (FreeAbelianGroup.of a) = values a
-  exact FreeAbelianGroup.lift_apply_of values a
+    | ⟨false, h⟩ => f.app x (FreeAddCommGroup.of h)
+    | ⟨true, h⟩ => g.app x (FreeAddCommGroup.of h)
+  change FreeAddCommGroup.lift values (FreeAddCommGroup.of a) = values a
+  exact FreeAddCommGroup.lift_apply_of values a
 
 @[reassoc (attr := simp)]
 theorem inl_desc {F : PL ⥤ AddCommGrpCat} (n : ℕ)
@@ -126,12 +126,12 @@ theorem inl_desc {F : PL ⥤ AddCommGrpCat} (n : ℕ)
   apply NatTrans.ext
   funext x
   apply AddCommGrpCat.hom_ext
-  apply FreeAbelianGroup.lift_ext
+  apply FreeAddCommGroup.lift_ext
   intro h
-  change (desc n f g).app x ((inl n).app x (FreeAbelianGroup.of h)) =
-    f.app x (FreeAbelianGroup.of h)
+  change (desc n f g).app x ((inl n).app x (FreeAddCommGroup.of h)) =
+    f.app x (FreeAddCommGroup.of h)
   exact Eq.trans
-    (congrArg (fun a : FreeAbelianGroup (Basis n x) => (desc n f g).app x a) (inl_of n x h))
+    (congrArg (fun a : FreeAddCommGroup (Basis n x) => (desc n f g).app x a) (inl_of n x h))
     (desc_apply_of n f g x ⟨false, h⟩)
 
 @[reassoc (attr := simp)]
@@ -141,12 +141,12 @@ theorem inr_desc {F : PL ⥤ AddCommGrpCat} (n : ℕ)
   apply NatTrans.ext
   funext x
   apply AddCommGrpCat.hom_ext
-  apply FreeAbelianGroup.lift_ext
+  apply FreeAddCommGroup.lift_ext
   intro h
-  change (desc n f g).app x ((inr n).app x (FreeAbelianGroup.of h)) =
-    g.app x (FreeAbelianGroup.of h)
+  change (desc n f g).app x ((inr n).app x (FreeAddCommGroup.of h)) =
+    g.app x (FreeAddCommGroup.of h)
   exact Eq.trans
-    (congrArg (fun a : FreeAbelianGroup (Basis n x) => (desc n f g).app x a) (inr_of n x h))
+    (congrArg (fun a : FreeAddCommGroup (Basis n x) => (desc n f g).app x a) (inr_of n x h))
     (desc_apply_of n f g x ⟨true, h⟩)
 
 /-- The two summand inclusions determine a map from the free diagram. -/
@@ -155,13 +155,13 @@ theorem hom_ext {n : ℕ} {F : PL ⥤ AddCommGrpCat} {f g : obj n ⟶ F}
   apply NatTrans.ext
   funext x
   apply AddCommGrpCat.hom_ext
-  refine FreeAbelianGroup.lift_ext (f.app x).hom (g.app x).hom ?_
+  refine FreeAddCommGroup.lift_ext (f.app x).hom (g.app x).hom ?_
   rintro ⟨b, h⟩
   cases b
   · have hx : (inl n).app x ≫ f.app x = (inl n).app x ≫ g.app x := NatTrans.congr_app hl x
-    exact ConcreteCategory.congr_hom hx (FreeAbelianGroup.of h)
+    exact ConcreteCategory.congr_hom hx (FreeAddCommGroup.of h)
   · have hx : (inr n).app x ≫ f.app x = (inr n).app x ≫ g.app x := NatTrans.congr_app hr x
-    exact ConcreteCategory.congr_hom hx (FreeAbelianGroup.of h)
+    exact ConcreteCategory.congr_hom hx (FreeAddCommGroup.of h)
 
 /-- The explicit free diagram is the native biproduct of its two representables. -/
 def biprodIso (n : ℕ) : obj n ≅
@@ -281,23 +281,23 @@ def complex : ChainComplex (PL ⥤ AddCommGrpCat) ℕ :=
 
 @[simp]
 theorem d_of (n : ℕ) (x : PL) (b : Bool) (f : (⟨n + 1, b⟩ : PL) ⟶ x) :
-    (d n).app x (FreeAbelianGroup.of ⟨b, f⟩) =
-      FreeAbelianGroup.of ⟨false, mainArrow n b ≫ f⟩ -
-        FreeAbelianGroup.of ⟨true, otherArrow n b ≫ f⟩ := by
+    (d n).app x (FreeAddCommGroup.of ⟨b, f⟩) =
+      FreeAddCommGroup.of ⟨false, mainArrow n b ≫ f⟩ -
+        FreeAddCommGroup.of ⟨true, otherArrow n b ≫ f⟩ := by
   have branch_of (c : Bool) (h : (⟨n + 1, c⟩ : PL) ⟶ x) :
-      (branchDifferential n c).app x (FreeAbelianGroup.of h) =
-        FreeAbelianGroup.of ⟨false, mainArrow n c ≫ h⟩ -
-          FreeAbelianGroup.of ⟨true, otherArrow n c ≫ h⟩ := by
+      (branchDifferential n c).app x (FreeAddCommGroup.of h) =
+        FreeAddCommGroup.of ⟨false, mainArrow n c ≫ h⟩ -
+          FreeAddCommGroup.of ⟨true, otherArrow n c ≫ h⟩ := by
     change (inl n).app x
-          ((FreeAbelianRepresentable.map (mainArrow n c)).app x (FreeAbelianGroup.of h)) -
+          ((FreeAbelianRepresentable.map (mainArrow n c)).app x (FreeAddCommGroup.of h)) -
         (inr n).app x
-          ((FreeAbelianRepresentable.map (otherArrow n c)).app x (FreeAbelianGroup.of h)) = _
+          ((FreeAbelianRepresentable.map (otherArrow n c)).app x (FreeAddCommGroup.of h)) = _
     simp only [FreeAbelianRepresentable.map_of]
-    have hl : (inl n).app x (FreeAbelianGroup.of (mainArrow n c ≫ h)) =
-        (FreeAbelianGroup.of ⟨false, mainArrow n c ≫ h⟩ : (obj n).obj x) :=
+    have hl : (inl n).app x (FreeAddCommGroup.of (mainArrow n c ≫ h)) =
+        (FreeAddCommGroup.of ⟨false, mainArrow n c ≫ h⟩ : (obj n).obj x) :=
       inl_of n x (mainArrow n c ≫ h)
-    have hr : (inr n).app x (FreeAbelianGroup.of (otherArrow n c ≫ h)) =
-        (FreeAbelianGroup.of ⟨true, otherArrow n c ≫ h⟩ : (obj n).obj x) :=
+    have hr : (inr n).app x (FreeAddCommGroup.of (otherArrow n c ≫ h)) =
+        (FreeAddCommGroup.of ⟨true, otherArrow n c ≫ h⟩ : (obj n).obj x) :=
       inr_of n x (otherArrow n c ≫ h)
     exact congrArg₂ (fun a b : (obj n).obj x => a - b) hl hr
   cases b
@@ -319,9 +319,9 @@ def augmentation : obj 0 ⟶ constant :=
 
 @[simp]
 theorem augmentation_of (x : PL) (b : Bool) (f : (⟨0, b⟩ : PL) ⟶ x) :
-    augmentation.app x (FreeAbelianGroup.of ⟨b, f⟩) = (1 : ℤ) := by
+    augmentation.app x (FreeAddCommGroup.of ⟨b, f⟩) = (1 : ℤ) := by
   have one_of (y : PL) (h : y ⟶ x) :
-      (FreeAbelianRepresentable.desc constant y (1 : ℤ)).app x (FreeAbelianGroup.of h) =
+      (FreeAbelianRepresentable.desc constant y (1 : ℤ)).app x (FreeAddCommGroup.of h) =
         (1 : ℤ) :=
     Eq.trans (FreeAbelianRepresentable.desc_of constant y x (1 : ℤ) h)
       (AddCommGrpCat.id_apply (AddCommGrpCat.of ℤ) (1 : ℤ))
@@ -336,11 +336,11 @@ theorem d_augmentation : d 0 ≫ augmentation = 0 := by
   apply NatTrans.ext
   funext x
   apply AddCommGrpCat.hom_ext
-  apply FreeAbelianGroup.lift_ext
+  apply FreeAddCommGroup.lift_ext
   rintro ⟨b, f⟩
-  let aug : FreeAbelianGroup (Basis 0 x) →+ ℤ := (augmentation.app x).hom
-  change aug ((d 0).app x (FreeAbelianGroup.of ⟨b, f⟩)) = (0 : ℤ)
-  refine Eq.trans (congrArg (fun a : FreeAbelianGroup (Basis 0 x) => aug a) (d_of 0 x b f)) ?_
+  let aug : FreeAddCommGroup (Basis 0 x) →+ ℤ := (augmentation.app x).hom
+  change aug ((d 0).app x (FreeAddCommGroup.of ⟨b, f⟩)) = (0 : ℤ)
+  refine Eq.trans (congrArg (fun a : FreeAddCommGroup (Basis 0 x) => aug a) (d_of 0 x b f)) ?_
   refine Eq.trans (map_sub aug _ _) ?_
   exact Eq.trans
     (congrArg₂ (fun a b : ℤ => a - b)

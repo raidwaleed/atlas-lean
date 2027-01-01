@@ -64,7 +64,7 @@ private lemma isolate {α E : Type*} [AddCommGroup E] [Module K E] [DecidableEq 
     {v : α → E} (hv : LinearIndependent K v) (j : α) :
     ∃ L : E →ₗ[K] K, ∀ k, L (v k) = if k = j then 1 else 0 := by
   let F := Finsupp.linearCombination K v
-  let L : E →ₗ[K] K := (Finsupp.lapply j).comp F.leftInverse
+  let L : E →ₗ[K] K := (FunLike.evalLinearMap K (α →₀ K) j).comp F.leftInverse
   refine ⟨L, fun k ↦ ?_⟩
   have h := F.leftInverse_apply_of_inj
     (LinearMap.ker_eq_bot.mpr hv.finsuppLinearCombination_injective) (Finsupp.single k 1)

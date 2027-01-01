@@ -82,8 +82,7 @@ The division property is derived here. -/
 lemma multiply_surjective [NeZero p] : Function.Surjective
     (nsmulAddMonoidHom (α := primaryComponent (AddCircle (1 : ℚ)) p) (p ^ r)) := by
   intro x
-  let _ := AddGroup.divisibleByNatOfDivisibleByInt (AddCircle (1 : ℚ))
-  obtain ⟨y, hy⟩ := DivisibleBy.surjective_smul (AddCircle (1 : ℚ)) ℕ
+  obtain ⟨y, hy⟩ := IsDivisibleBy.surjective_smul (AddCircle (1 : ℚ)) ℕ
     (pow_ne_zero r (NeZero.ne p)) x.val
   change p ^ r • y = x.val at hy
   obtain ⟨k, hk⟩ := x.property

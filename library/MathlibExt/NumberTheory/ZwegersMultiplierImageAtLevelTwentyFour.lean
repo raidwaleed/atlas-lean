@@ -751,6 +751,7 @@ private instance descentDec (i : I) : Decidable (descent i) := by unfold descent
 private def nextOk (i : I) :=
   ∀ b : Bool, value (index (times (gen b) (value i))) = times (gen b) (value i)
 private instance nextDec (i : I) : Decidable (nextOk i) := by unfold nextOk; infer_instance
+set_option maxRecDepth 4000 in
 private lemma idx (i : I) : index (value i) = i :=
   (by decide +kernel : ∀ i : I, index (value i) = i) i
 private lemma inj : Function.Injective value := fun i j h => (idx i).symm.trans
@@ -844,6 +845,7 @@ private lemma onto (x : M) : reachable x ↔ ∃ i : I, value i = x := by
   · rintro ⟨i,rfl⟩; exact inside i
 /-- The diagonal element with phases $a,b,c$ on the three coordinates. -/
 public def diag (a b c : R) : M := fun j => (j, (![a, b, c]:J → R) j)
+set_option maxRecDepth 4000 in
 private lemma diagonal (a b c : R) :
     reachable (diag a b c) ↔ a.val % 6 = b.val % 6 ∧ b.val % 6 = c.val % 6 := by
   rw [onto]; constructor
@@ -858,6 +860,7 @@ private lemma diagonal (a b c : R) :
 /-- The encoded matrix $x$ with the phase of column $0$ subtracted from every column, so that
 column $0$ has phase $0$. -/
 public def norm (x : M) : M := fun j => ((x j).1, (x j).2 - (x 0).2)
+set_option maxRecDepth 4000 in
 private lemma representative (i : I) : value (index (norm (value i))) = norm (value i) :=
   (by decide +kernel : ∀ i:I,value (index (norm (value i)))=norm (value i)) i
 private lemma normalizeM (z : ℂ) (hz : IsPrimitiveRoot z 24) (x : M) : z ^ (x 0).2.val • mat z
@@ -898,6 +901,7 @@ private lemma powAdd (x : M) (a b : ℕ) : powM x (a + b) = times (powM x a) (po
   | succ a ih => rw [Nat.succ_add,powM,powM,ih,mulAssoc]
 private def block (i : I) : ℕ := (![1, 2, 2, 3, 3, 2]:Fin 6 → ℕ) (Fin.ofNat 6 (i.val/384))
 private def spin (i : I) (j : J) := (powM (value i) (block i) j).2
+set_option maxRecDepth 4000 in
 private lemma spun (i : I) (n : ℕ) (j : J) :
     powM (value i) (n * block i) j = (j, (n:R) * spin i j) := by
   have b:(powM (value i) (block i) j).1=j :=

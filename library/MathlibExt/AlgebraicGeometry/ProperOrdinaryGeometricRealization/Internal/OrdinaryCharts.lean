@@ -480,12 +480,16 @@ def ringedEquiv : SheafOfModules.{u} T ≌ SheafOfModules.{u} S := by
   · have h : ψ ≫ (e.inverse.sheafPushforwardContinuous RingCat.{u} K J).map φ = H.unit.app T := by
       unfold ψ
       rw [← Adjunction.homEquiv_naturality_right, IsIso.inv_hom_id, Adjunction.homEquiv_id]
-    exact congrArg (fun t => t.hom) h.symm
+    ext1
+    refine NatTrans.ext (funext fun U => ?_)
+    exact (Category.id_comp _).trans (congrArg (fun t => t.hom.app U) h.symm)
   · have h : φ ≫ (H.homEquiv _ _).symm ψ = 𝟙 _ := by
       unfold ψ
       rw [Equiv.symm_apply_apply, IsIso.hom_inv_id]
     rw [Adjunction.homEquiv_symm_apply] at h
-    exact congrArg (fun t => t.hom) h
+    ext1
+    refine NatTrans.ext (funext fun U => ?_)
+    exact (Category.assoc _ _ _).trans (congrArg (fun t => t.hom.app U) h)
 
 end Equivalence
 
@@ -812,7 +816,8 @@ def moduleAdj : chartModuleRestriction R ⊣ fiberModules R := by
   letI := fiber_continuous R
   letI := ring_iso R
   refine SheafOfModules.pushforwardPushforwardAdj (siteAdj R) R.ringMap (fiberRing R) ?_ ?_
-  · ext V : 2
+  · ext1
+    refine NatTrans.ext (funext fun V => ?_)
     simp [fiberRing]
   · let H := (siteAdj R).sheafPushforwardContinuous (E := RingCat.{u})
       U.scheme.smallEtaleTopology (smallEtaleTopology X)
@@ -821,7 +826,9 @@ def moduleAdj : chartModuleRestriction R ⊣ fiberModules R := by
       unfold a
       rw [Equiv.symm_apply_apply, IsIso.hom_inv_id]
     rw [Adjunction.homEquiv_symm_apply] at ha
-    exact congrArg (fun g => g.hom) ha
+    ext1
+    refine NatTrans.ext (funext fun V => ?_)
+    exact (Category.assoc _ _ _).trans (congrArg (fun g => g.hom.app V) ha)
 
 end Adjoint
 

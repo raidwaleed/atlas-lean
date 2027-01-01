@@ -405,6 +405,7 @@ theorem kunnethTorResolutionHomologyIso_ι_π
       dsimp only [π]
       rw [biproduct.ι_π_self, Category.comp_id]
 
+set_option linter.longDeclaration false in
 /-- Let R be a commutative ring, K,L nonnegative chain complexes of R-modules, and P a
 Cartan–Eilenberg resolution of L. The bicomplex has resolution index a and inner tensor degree
 q. For i+j=q and outer degree zero, the selected Tor-resolution coordinate followed by

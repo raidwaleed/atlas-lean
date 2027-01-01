@@ -220,10 +220,7 @@ private def act {E : Type*} [Field E] [Algebra K E] (a : K) (σ : E ≃ₐ[K] E)
     rcases Int.units_eq_one_or s with rfl | rfl <;> apply QuadraticAlgebra.ext <;>
         simp [re_mul, im_mul, sg, σ.commutes, add_comm]
   map_add' x y := by ext <;> simp [mul_add]
-  commutes'
-    x := by
-    apply QuadraticAlgebra.ext; · exact σ.commutes x
-    change sg s * σ 0 = 0; simp
+  map_smul' x y := by ext <;> simp
 
 private def rep (s : Fin 3 → ℤˣ) :=
   act (E := E2) (eta t)
@@ -294,7 +291,7 @@ private lemma bijact : Function.Bijective actHom := by
   let fd : FiniteDimensional K E3 := FiniteDimensional.of_finrank_pos (by rw [rank8]; decide)
   classical apply (Fintype.bijective_iff_injective_and_card _).mpr;
   refine ⟨I, le_antisymm (Fintype.card_le_of_injective _ I) ?_⟩; rw [H, ← rank8];
-  exact AlgEquiv.card_le
+  convert AlgEquiv.card_le (F := K) (K := E3)
 
 open NumberField
 private instance kfd : FiniteDimensional ℚ K :=
@@ -425,6 +422,7 @@ private lemma frob (i : Fin 8) :
     have U := F (Ideal.mem_map_of_mem _ V); rw [h] at U;
     exact (Nat.cast_ne_zero.mpr (pPrime i).out.ne_zero : (p i : 𝓞 E3) ≠ 0) U
   let fT := Fintype.ofFinite T; let G := E3 ≃ₐ[K] E3;
+  have : IsGaloisGroup G K E3 := IsGaloisGroup.of_isGalois K E3
   let GG := IsGaloisGroup.of_isFractionRing G (𝓞 K) (𝓞 E3) K E3
   let τ := FiniteField.frobeniusAlgEquivOfAlgebraic B T;
   obtain ⟨a, h⟩ := Ideal.Quotient.stabilizerHom_surjective G P Q τ
@@ -440,8 +438,7 @@ private lemma frob (i : Fin 8) :
     have H : ev (Ideal.Quotient.mk P x) = v x :=
       RingHom.quotientKerEquivOfSurjective_apply_mk _ x;
     unfold inj;
-    rw [← H, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
-      ev.symm_apply_apply];
+    rw [← H, RingHom.comp_apply, RingEquiv.coe_toRingHom, ev.symm_apply_apply];
     rfl
   let u (j : Fin 3) := Ideal.Quotient.mk Q (oi j);
   have us (j : Fin 3) :

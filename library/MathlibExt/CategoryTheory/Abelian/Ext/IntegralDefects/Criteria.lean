@@ -23,10 +23,10 @@ universe w
 private lemma divisible_test (G : Type*) [AddCommGroup G] : Nonempty (DivisibleBy G ℤ) ↔
     ∀ n : ℕ, 0 < n → Function.Surjective (nsmulAddMonoidHom (α := G) n) := by
   constructor
-  · rintro ⟨_⟩ n hn; let _ := AddGroup.divisibleByNatOfDivisibleByInt G
+  · rintro ⟨_⟩ n hn; let _ := AddGroup.divisibleByNatOfDivisibleByInt (A := G)
     exact DivisibleBy.surjective_smul G ℕ hn.ne'
   · intro h; let _ := divisibleByOfSMulRightSurj G ℕ fun {n} hn => h n (Nat.pos_of_ne_zero hn)
-    exact ⟨AddGroup.divisibleByIntOfDivisibleByNat G⟩
+    exact ⟨AddGroup.divisibleByIntOfDivisibleByNat⟩
 
 private lemma torsionFree_test (G : Type*) [AddCommGroup G] : IsAddTorsionFree G ↔
     ∀ n : ℕ, 0 < n → Function.Injective (nsmulAddMonoidHom (α := G) n) := by

@@ -34,10 +34,10 @@ example (a b : ℝ) (n : ℕ) :
     g n/g 0=(exp (-a))^(n*n)*((exp (2*a*b))^n+(1/exp (2*a*b))^n)/2 := by
   intro g; let c := exp (-a*b^2)
   have zero : g 0=c+c := by simp [g,c]
-  have ratio := (exp_nat_mul (-a) (n*n)).symm
-  have hi := (exp_nat_mul (2*a*b) n).symm
+  have ratio := (exp_natCast_mul (n*n) (-a)).symm
+  have hi := (exp_natCast_mul n (2*a*b)).symm
   have lo : (1/exp (2*a*b))^n=exp ((n:ℝ)*(-(2*a*b))) := by
-    rw [one_div,←exp_neg,←exp_nat_mul]
+    rw [one_div,←exp_neg,←exp_natCast_mul]
   have f (x : ℝ) : g x=c*(exp (-a*x^2)*(exp (x*(2*a*b))+exp (x*(-(2*a*b))))) := by
     dsimp only [c,g]; rw [mul_add,mul_add,←exp_add,←exp_add,←exp_add,←exp_add]
     congr 2 <;> ring

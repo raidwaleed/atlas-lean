@@ -26,6 +26,11 @@ import Mathlib.Tactic
 open NumberField Polynomial IntermediateField Module IsCyclotomicExtension
 open scoped IntermediateField Pointwise
 namespace IsCyclotomicExtension.Rat
+
+-- `CyclotomicField n ℚ` has two scalar actions of `ℚ`, which agree only after unfolding.
+-- Keep the one from its algebra structure, which general statements on Galois groups use.
+attribute [-instance] CyclotomicField.instSMulOfAlgebra
+
 private abbrev U :=
   (ZMod 73)ˣ
 

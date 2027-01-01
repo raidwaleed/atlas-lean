@@ -122,9 +122,9 @@ theorem retract_iff [ContractibleSpace D] [NormalSpace (𝕋 × D)] (hi : IsClos
   let e := hi.isEmbedding.toHomeomorph
   rw [isUnit_iff_dvd_one, ← winding_id, ← extends_iff i _ hi]
   constructor
-  · rintro ⟨r, hr⟩; refine ⟨(e.symm : C(_, _)).comp r, ?_⟩; ext x
+  · rintro ⟨r, hr⟩; refine ⟨(Homeomorph.toContinuousMap e.symm : C(_, _)).comp r, ?_⟩; ext x
     change e.symm (r (i x)) = x; exact (congrArg e.symm (hr (e x))).trans (e.symm_apply_apply x)
-  · rintro ⟨F, hF⟩; refine ⟨(e : C(_, _)).comp F, ?_⟩
+  · rintro ⟨F, hF⟩; refine ⟨(Homeomorph.toContinuousMap e : C(_, _)).comp F, ?_⟩
     rintro ⟨_, x, rfl⟩; exact congrArg e (DFunLike.congr_fun hF x)
 
 /-- **The core degree classifies extensions up to homotopy fixed on the knot.**

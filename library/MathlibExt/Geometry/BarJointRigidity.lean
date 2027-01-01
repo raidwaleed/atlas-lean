@@ -21,6 +21,7 @@ import Mathlib.Data.Finsupp.Encodable
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.Matrix.Dual
 import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+import Mathlib.Topology.Baire.CompleteMetrizable
 import MathlibExt.Algebra.MvPolynomial.PDerivAeval
 import MathlibExt.Analysis.Normed.Module.RankLowerSemicontinuous
 import MathlibExt.Geometry.Manifold.Sard
@@ -464,7 +465,8 @@ private def nullSpace (ω : V → V → ℝ) := LinearMap.ker (stressMatrix ω).
 
 private theorem stress_nullity (ω : V → V → ℝ) :
     (stressMatrix ω).rank + finrank ℝ (nullSpace ω) = Fintype.card V := by
-  simpa [nullSpace, Matrix.rank] using! (stressMatrix ω).mulVecLin.finrank_range_add_finrank_ker
+  rw [← Matrix.finrank_range_mulVecLin]
+  exact (stressMatrix ω).mulVecLin.finrank_range_add_finrank_ker.trans (Module.finrank_pi ℝ)
 
 private theorem laplacian_apply {ω : V → V → ℝ} (hz : ∀ i, ω i i = 0)
     (v : V → ℝ) (i : V) : (stressMatrix ω *ᵥ v) i = ∑ j, ω i j * (v i - v j) := by
@@ -1161,7 +1163,7 @@ private theorem regular_slice {X Y : Type*} [NormedAddCommGroup X] [NormedSpace 
   have : CompleteSpace Z :=
     (isClosed_eq hg.continuous (continuous_const (y := g x))).completeSpace_coe
   have each (s : D) : ∀ᶠ z : Z in residual Z, z.val ∈ s.val := by
-    apply residual_of_dense_open ((hDo _ s.2).preimage continuous_subtype_val)
+    apply residual_of_dense_open ((hDo _ s.2).preimage continuous_subtypeVal)
     apply dense_iff_inter_open.mpr
     intro U hU hne
     obtain ⟨A, hA, rfl⟩ := isOpen_induced_iff.mp hU
@@ -1206,7 +1208,7 @@ private theorem slice_minimum {X Y : Type*} [NormedAddCommGroup X] [NormedSpace 
     have hh' : h z = t := congrArg Prod.snd he
     let Z := {z : X // g z = g a}
     have hZ : IsOpen {w : Z | w.val ∈ U ∧ h w.val ∈ J} :=
-      (ho.preimage continuous_subtype_val).inter (hj.preimage (hh.comp continuous_subtype_val))
+      (ho.preimage continuous_subtypeVal).inter (hj.preimage (hh.comp continuous_subtypeVal))
     obtain ⟨w, ⟨hw, hw'⟩, hmem⟩ := hS.inter_open_nonempty _ hZ
       ⟨⟨z, hg⟩, hz, hh'.symm ▸ ht⟩
     exact ⟨w, hw, w.property, hmem, hw'⟩

@@ -60,7 +60,6 @@ theorem actualSingleCounitReadout_augmentation :
       F.map (P.π.f 0) := by
   simp only [actualSingleCounitReadout, Iso.inv_hom_id_assoc,
     ProjectiveResolution.pOpcycles_comp_fromLeftDerivedZero']
-  exact Eq.refl (F.map (P.π.f (0 : ℕ)))
 
 variable [EnoughProjectives C] [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wD} D]
 

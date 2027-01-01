@@ -89,6 +89,5 @@ theorem explicitNullHomotopicMap_f_zero_eq_diagonal_sub_id
           Y.obj (Opposite.op (SimplexCategory.mk 0))) := by
   rw [explicitNullHomotopicMap_f_zero, awShuffleDiagonalComponent_zero,
     sub_self]
-  rfl
 
 end AlgebraicTopology.EilenbergZilber

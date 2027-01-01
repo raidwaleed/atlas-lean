@@ -334,7 +334,7 @@ private theorem constant_of_derivatives (k : Type u) [Field k] [CharZero k] [Alg
   rw [coeff_C]
   by_cases ha : a = 0
   · subst a; simp
-  rw [ite_eq_right (Ne.symm ha)]
+  rw [ite_eq_right ha]
   obtain ⟨i, hi⟩ : ∃ i, a i ≠ 0 := by
     by_contra! h; exact ha (Finsupp.ext h)
   have hl : single i 1 ≤ a := Finsupp.single_le_iff.mpr (Nat.one_le_iff_ne_zero.mpr hi)

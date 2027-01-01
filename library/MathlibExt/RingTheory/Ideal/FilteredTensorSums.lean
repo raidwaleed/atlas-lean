@@ -73,8 +73,8 @@ public theorem exists_adapted_set {k V : Type*} [Field k] [AddCommGroup V] [Modu
 
 private theorem product_eq_map₂ (k : Type*) [CommSemiring k] {A B : Type*}
     [CommSemiring A] [CommSemiring B] [Algebra k A] [Algebra k B] (P : Ideal A) (Q : Ideal B) :
-    (P.map (includeLeft : A →ₐ[k] A ⊗[k] B) *
-      Q.map (includeRight : B →ₐ[k] A ⊗[k] B)).restrictScalars k =
+    (P.map (includeLeftRingHom : A →+* A ⊗[k] B) *
+      Q.map (includeRightRingHom : B →+* A ⊗[k] B)).restrictScalars k =
       map₂ (TensorProduct.mk k A B) (P.restrictScalars k) (Q.restrictScalars k) := by
   simp only [Ideal.restrictScalars_mul, Ideal.map_includeLeft_eq, Ideal.map_includeRight_eq,
     LinearMap.rTensor_def, LinearMap.lTensor_def, TensorProduct.range_map, range_subtype,
@@ -98,8 +98,8 @@ its greatest index of membership in the chain. The product of the extensions of 
 `i` and `j`, respectively. -/
 public theorem extended_product_eq_span (P : Fin (s + 1) → Ideal A) (Q : Fin (s + 1) → Ideal B)
     (hP : Antitone P) (hP₀ : P 0 = ⊤) (hQ : Antitone Q) (hQ₀ : Q 0 = ⊤) :
-    let L := (includeLeft : A →ₐ[k] A ⊗[k] B)
-    let R := (includeRight : B →ₐ[k] A ⊗[k] B)
+    let L := (includeLeftRingHom : A →+* A ⊗[k] B)
+    let R := (includeRightRingHom : B →+* A ⊗[k] B)
     let good := fun (E : Set A) (F : Set B) =>
       IsAdapted (fun i => (P i).restrictScalars k) E ∧
         IsAdapted (fun i => (Q i).restrictScalars k) F
@@ -146,8 +146,8 @@ of the extended ideals at indices adding to `s` equals the intersection of their
 positive indices adding to `s + 1`. For `s = 0` both sides are the unit ideal. -/
 public theorem antidiagonal_eq_inter (P : Fin (s + 1) → Ideal A) (Q : Fin (s + 1) → Ideal B)
     (hP : Antitone P) (hP₀ : P 0 = ⊤) (hQ : Antitone Q) (hQ₀ : Q 0 = ⊤) :
-    let L := (includeLeft : A →ₐ[k] A ⊗[k] B)
-    let R := (includeRight : B →ₐ[k] A ⊗[k] B)
+    let L := (includeLeftRingHom : A →+* A ⊗[k] B)
+    let R := (includeRightRingHom : B →+* A ⊗[k] B)
     (⨆ i, (P i).map L * (Q i.rev).map R) =
       ⨅ j : Fin s, (P j.succ).map L ⊔ (Q j.rev.succ).map R := by
   intro L R

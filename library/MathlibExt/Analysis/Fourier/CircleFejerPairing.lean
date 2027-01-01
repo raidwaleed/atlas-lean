@@ -113,14 +113,15 @@ product f(x)e_n(x), without complex conjugation.
 -/
 theorem circleLpPairing_fourier
     (f : Lp ℂ ∞ (AddCircle.haarAddCircle : Measure UnitAddCircle)) (n : ℤ) :
-    ((ContinuousLinearMap.mul ℂ ℂ).lpPairing AddCircle.haarAddCircle ∞ 1) f (fourierLp 1 n) =
-      fourierCoeff (f :
+    ((ContinuousLinearMap.mul ℂ ℂ).lpPairing AddCircle.haarAddCircle ∞ 1) f
+        (AddCircle.fourierLp 1 n) =
+      AddCircle.fourierCoeff (f :
         UnitAddCircle → ℂ) (-n) := by
   rw [ContinuousLinearMap.lpPairing_eq_integral]
-  change (∫ x, f x * fourierLp 1 n x ∂AddCircle.haarAddCircle) =
-    ∫ x, fourier (-(-n)) x • f x ∂AddCircle.haarAddCircle
+  change (∫ x, f x * AddCircle.fourierLp 1 n x ∂AddCircle.haarAddCircle) =
+    ∫ x, AddCircle.fourier (-(-n)) x • f x ∂AddCircle.haarAddCircle
   apply integral_congr_ae
-  filter_upwards [coeFn_fourierLp 1 n] with x hx
+  filter_upwards [AddCircle.coeFn_fourierLp 1 n] with x hx
   rw [hx, neg_neg, smul_eq_mul, mul_comm]
 
 /-- **Fejér pairing convergence on Fourier monomials.**
@@ -135,16 +136,16 @@ theorem circleFejerLp_pairing_fourier_tendsto
     (f : Lp ℂ ∞ (AddCircle.haarAddCircle : Measure UnitAddCircle)) (n : ℤ) :
     Tendsto (fun N : ℕ => ((ContinuousLinearMap.mul ℂ ℂ).lpPairing AddCircle.haarAddCircle ∞
       1) (circleFejerLp f N)
-        (fourierLp 1 n)) atTop
-      (𝓝 (((ContinuousLinearMap.mul ℂ ℂ).lpPairing AddCircle.haarAddCircle ∞ 1) f (fourierLp
-        1 n))) := by
+        (AddCircle.fourierLp 1 n)) atTop
+      (𝓝 (((ContinuousLinearMap.mul ℂ ℂ).lpPairing AddCircle.haarAddCircle ∞ 1) f
+        (AddCircle.fourierLp 1 n))) := by
   have he : ∀ N : ℕ,
       ((ContinuousLinearMap.mul ℂ ℂ).lpPairing AddCircle.haarAddCircle ∞ 1) (circleFejerLp f
-        N) (fourierLp 1 n) =
-        fourierCoeff (fun x : UnitAddCircle => circleFejerPolynomial f N x) (-n) := by
+        N) (AddCircle.fourierLp 1 n) =
+        AddCircle.fourierCoeff (fun x : UnitAddCircle => circleFejerPolynomial f N x) (-n) := by
     intro N
     rw [circleLpPairing_fourier]
-    exact congrFun (fourierCoeff_congr_ae
+    exact congrFun (AddCircle.fourierCoeff_congr_ae
       (ContinuousMap.coeFn_toLp AddCircle.haarAddCircle (circleFejerPolynomial f N))) (-n)
   simp_rw [he, circleLpPairing_fourier]
   exact circleFejerPolynomial_fourierCoeff_tendsto f (-n)
@@ -239,18 +240,21 @@ theorem circleFejerLp_pairing_tendsto
         Lp ℂ 1 (AddCircle.haarAddCircle : Measure UnitAddCircle) → ℂ))
       (circleFejerPairing_equicontinuous f)
       (((ContinuousLinearMap.mul ℂ ℂ).lpPairing AddCircle.haarAddCircle ∞ 1) f).continuous
-  have hspan : Submodule.span ℂ (Set.range (fourierLp 1 (T := (1 : ℝ)))) ≤ M := by
+  have hspan : Submodule.span ℂ (Set.range (AddCircle.fourierLp 1 (T := (1 : ℝ)))) ≤ M := by
     apply Submodule.span_le.mpr
     rintro _ ⟨n, rfl⟩
     change Tendsto
       (fun N : ℕ => ((ContinuousLinearMap.mul ℂ ℂ).lpPairing AddCircle.haarAddCircle ∞ 1)
-        (circleFejerLp f N) (fourierLp 1 n)) atTop
-      (𝓝 (((ContinuousLinearMap.mul ℂ ℂ).lpPairing AddCircle.haarAddCircle ∞ 1) f (fourierLp 1 n)))
+        (circleFejerLp f N) (AddCircle.fourierLp 1 n)) atTop
+      (𝓝 (((ContinuousLinearMap.mul ℂ ℂ).lpPairing AddCircle.haarAddCircle ∞ 1) f
+        (AddCircle.fourierLp 1 n)))
     exact circleFejerLp_pairing_fourier_tendsto f n
   have hclosure :
-      (Submodule.span ℂ (Set.range (fourierLp 1 (T := (1 : ℝ))))).topologicalClosure ≤ M :=
+      (Submodule.span ℂ
+        (Set.range (AddCircle.fourierLp 1 (T := (1 : ℝ))))).topologicalClosure ≤ M :=
     Submodule.topologicalClosure_minimal _ hspan hclosed
-  have hdense := span_fourierLp_closure_eq_top (T := (1 : ℝ)) (p := 1) (by simp : (1 : ℝ≥0∞) ≠ ∞)
+  have hdense := AddCircle.span_fourierLp_closure_eq_top (T := (1 : ℝ)) (p := 1)
+    (by simp : (1 : ℝ≥0∞) ≠ ∞)
   rw [hdense] at hclosure
   change h ∈ M
   exact hclosure Submodule.mem_top

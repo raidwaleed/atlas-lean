@@ -54,7 +54,7 @@ private theorem test_pair (hd : d ∣ m) (ho : Odd d) (hlt : d < 2 * r) :
   | succ r ih =>
     rw [check]
     by_cases h : d < 2 * r
-    · split
+    · dsimp only; split
       · exact (ih h).trans (le_max_right _ _)
       exact ih h
     have e : d = 2 * r + 1 := by obtain ⟨i, hi⟩ := ho; omega

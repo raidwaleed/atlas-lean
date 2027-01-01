@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooks
 public import MathlibExt.Combinatorics.Enumerative.GaussianBinomialSeries
+import Mathlib.Algebra.Ring.GeomSum
 
 /-!
 # Fixed hooks in a prescribed column arising from a part of size `k`

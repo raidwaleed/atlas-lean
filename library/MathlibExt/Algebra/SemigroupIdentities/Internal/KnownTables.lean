@@ -257,6 +257,13 @@ def knownTable₄ : ℕ :=
 -- The entry `i` of the list of tables.
 private abbrev table (i : ℕ) : ℕ := knownTables.getD i 0
 
+set_option synthInstance.maxSize 512 in
+-- It is decidable whether an instance of the law `LawF` holds.
+private instance instDecidableLawF (T : ℕ) [Std.Associative (α := Elt 5 T) (· * ·)]
+    (f₁ f₂ f₃ f₄ : Bool) : Decidable (LawF (Elt 5 T) f₁ f₂ f₃ f₄) := by
+  unfold LawF
+  infer_instance
+
 private instance instAssocTable0 : Std.Associative (α := Elt 5 (table 0)) (· * ·) :=
   ⟨by decide +kernel⟩
 
@@ -264,7 +271,7 @@ private theorem tableGood0 : TableGood 5 (table 0) := tableGood_of_elt <|
   TwoLetterLaws.fewLetterBased (o := 2) ⟨by decide +kernel,
     Or.inr (by unfold DropsLast; decide +kernel), ⟨1, by decide +kernel⟩,
     swaps_of_check 2 [(true, true, false, false)]
-      (by unfold LawF; decide +kernel) (by decide +kernel)⟩
+      (by decide +kernel) (by decide +kernel)⟩
 
 private instance instAssocTable1 : Std.Associative (α := Elt 5 (table 1)) (· * ·) :=
   ⟨by decide +kernel⟩
@@ -274,7 +281,7 @@ private theorem tableGood1 : TableGood 5 (table 1) := tableGood_of_elt <|
     Or.inl (by unfold DropsMiddle; decide +kernel), ⟨1, by decide +kernel⟩,
     swaps_of_check 3
       [(false, true, true, false), (true, false, false, true), (true, true, false, false)]
-      (by unfold LawF; decide +kernel) (by decide +kernel)⟩
+      (by decide +kernel) (by decide +kernel)⟩
 
 private instance instAssocTable2 : Std.Associative (α := Elt 5 (table 2)) (· * ·) :=
   ⟨by decide +kernel⟩
@@ -284,7 +291,7 @@ private theorem tableGood2 : TableGood 5 (table 2) := tableGood_of_elt <|
     Or.inl (by unfold DropsMiddle; decide +kernel), ⟨1, by decide +kernel⟩,
     swaps_of_check 3
       [(false, true, true, false), (true, false, false, true), (true, true, false, false)]
-      (by unfold LawF; decide +kernel) (by decide +kernel)⟩
+      (by decide +kernel) (by decide +kernel)⟩
 
 private instance instAssocTable3 : Std.Associative (α := Elt 5 (table 3)) (· * ·) :=
   ⟨by decide +kernel⟩
@@ -293,7 +300,7 @@ private theorem tableGood3 : TableGood 5 (table 3) := tableGood_of_elt <|
   TwoLetterLaws.fewLetterBased (o := 4) ⟨by decide +kernel,
     Or.inl (by unfold DropsMiddle; decide +kernel), ⟨1, by decide +kernel⟩,
     swaps_of_check 4 [(false, false, true, true), (true, true, false, false)]
-      (by unfold LawF; decide +kernel) (by decide +kernel)⟩
+      (by decide +kernel) (by decide +kernel)⟩
 
 private instance instAssocTable4 : Std.Associative (α := Elt 5 (table 4)) (· * ·) :=
   ⟨by decide +kernel⟩
@@ -304,7 +311,7 @@ private theorem tableGood4 : TableGood 5 (table 4) := tableGood_of_elt <|
     swaps_of_check 4
       [(false, false, true, true), (false, true, true, false), (true, false, false, true),
         (true, true, false, false)]
-      (by unfold LawF; decide +kernel) (by decide +kernel)⟩
+      (by decide +kernel) (by decide +kernel)⟩
 
 private instance instAssocTable5 : Std.Associative (α := Elt 5 (table 5)) (· * ·) :=
   ⟨by decide +kernel⟩
@@ -314,7 +321,7 @@ private theorem tableGood5 : TableGood 5 (table 5) := tableGood_of_elt <|
     Or.inl (by unfold DropsMiddle; decide +kernel), ⟨1, by decide +kernel⟩,
     swaps_of_check 4
       [(false, true, true, false), (true, false, false, true), (true, true, false, false)]
-      (by unfold LawF; decide +kernel) (by decide +kernel)⟩
+      (by decide +kernel) (by decide +kernel)⟩
 
 private instance instAssocTable6 : Std.Associative (α := Elt 5 (table 6)) (· * ·) :=
   ⟨by decide +kernel⟩
@@ -325,7 +332,7 @@ private theorem tableGood6 : TableGood 5 (table 6) := tableGood_of_elt <|
     swaps_of_check 4
       [(false, false, true, true), (false, true, true, false), (true, false, false, true),
         (true, true, false, false)]
-      (by unfold LawF; decide +kernel) (by decide +kernel)⟩
+      (by decide +kernel) (by decide +kernel)⟩
 
 private instance instAssocTable7 : Std.Associative (α := Elt 5 (table 7)) (· * ·) :=
   ⟨by decide +kernel⟩

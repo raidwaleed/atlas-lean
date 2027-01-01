@@ -115,9 +115,10 @@ private lemma word {K : Type*} [Field K] [NumberField K] (a w : 𝓞 K) (W : w ^
     g • w=(if b then -w else w) ∧ (∀ l, g • roots4 a w l=
       roots4 a w ((rot^k.val*(if b then refl else 1)) l)) := by
   have L : w*(w*a)= -a := by linear_combination a*W
+  have N (g : K ≃ₐ[ℚ] K) (x : 𝓞 K) : g • (-x) = -(g • x) := smul_neg g x
   cases b <;> fin_cases k <;> constructor
   all_goals try (intro l; fin_cases l)
-  all_goals norm_num [rot,refl,roots4,pow_succ,mul_smul,smul_mul',R,I,S,J,L,smul_neg]
+  all_goals norm_num [rot,refl,roots4,pow_succ,mul_smul,smul_mul',R,I,S,J,L,N]
   all_goals rfl
 private lemma determine {K : Type*} [Field K] [NumberField K] (a w : 𝓞 K)
     (E : Algebra.adjoin ℚ {(a : K), (w : K)} = ⊤) {g h : K ≃ₐ[ℚ] K}

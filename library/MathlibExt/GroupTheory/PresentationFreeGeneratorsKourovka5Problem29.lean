@@ -219,7 +219,7 @@ private theorem coeff_fox_cons (φ : FreeGroup X →* H) (y x : X) (b : Bool) (L
       split_ifs <;> simp_all
     · exact (fox_of φ y x).trans (by simp)
   rw [show FreeGroup.mk ((y, b) :: L) = FreeGroup.mk [(y, b)] * FreeGroup.mk L from rfl, fox_mul,
-    hb, coeff_add, Finsupp.add_apply, coeff_single_mul_apply, one_mul]
+    hb, coeff_add, add_apply, coeff_single_mul_apply, one_mul]
 
 /-- Every element in the support of `∂L/∂x` comes from an occurrence of the letter `x` or `x⁻¹` in
 the word `L`: it is the value of the prefix before `x`, or of the prefix that ends with `x⁻¹`. -/
@@ -339,18 +339,18 @@ private theorem coeff_moment_single_mul (p : Polynomial ℚ) (e : SplitExt H V) 
   classical
   induction c using MonoidAlgebra.induction_linear with
   | zero => simp [moment_zero]
-  | add c d hc hd => simp only [mul_add, moment_add, coeff_add, Finsupp.add_apply, hc, hd]
+  | add c d hc hd => simp only [mul_add, moment_add, coeff_add, add_apply, hc, hd]
   | single f t =>
     rw [single_mul_single, moment_single, moment_single, coeff_single, coeff_single,
       Finsupp.single_apply, Finsupp.single_apply]
     have hf : (e * f).lin = e.lin * f.lin := rfl
     by_cases hh : f.lin = h
     · subst hh
-      rw [ite_eq_left hf, ite_eq_left rfl, Polynomial.taylor_eval, mul_assoc]
+      rw [ite_eq_left hf.symm, ite_eq_left rfl, Polynomial.taylor_eval, mul_assoc]
       congr 3
       rw [height, height, SplitExt.mul_vec, hf, smul_add, smul_smul, single_mul_single, map_add,
         mul_one, mul_inv_rev, inv_mul_cancel_right, add_comm]
-    · rw [ite_eq_right hh, ite_eq_right (by rw [hf]; simpa using hh), mul_zero]
+    · rw [ite_eq_right (Ne.symm hh), ite_eq_right (by rw [hf]; simpa [eq_comm] using hh), mul_zero]
 
 /-- If the moments of `c` for all polynomials of degree less than that of `p` vanish, then taking
 the moment for `p` turns left multiplication of `c` by `a` into left multiplication by the image of
@@ -396,7 +396,7 @@ private theorem eq_zero_of_moment_eq_zero [Module ℚ V] {c : ℚ[SplitExt H V]}
   let p : Polynomial ℚ := ∏ f ∈ S, (Polynomial.X - Polynomial.C (height l.toAddMonoidHom f))
   have h := congrArg (fun a : ℚ[H] => a.coeff e.lin) (hc l.toAddMonoidHom p)
   simp only [moment, coeff_finsuppSum, coeff_single, Finsupp.sum_apply, Finsupp.single_apply,
-    coeff_zero, Finsupp.zero_apply] at h
+    coeff_zero, zero_apply] at h
   rw [Finsupp.sum, Finset.sum_eq_single_of_mem e he] at h
   · rw [ite_eq_left rfl, mul_eq_zero, or_iff_right (Finsupp.mem_support_iff.1 he),
       Polynomial.eval_prod, Finset.prod_eq_zero_iff] at h
@@ -407,7 +407,7 @@ private theorem eq_zero_of_moment_eq_zero [Module ℚ V] {c : ℚ[SplitExt H V]}
     exact h
   · intro f hf hfe
     split_ifs with hfl
-    · rw [Polynomial.eval_prod, Finset.prod_eq_zero (Finset.mem_filter.2 ⟨hf, hfl, hfe⟩)
+    · rw [Polynomial.eval_prod, Finset.prod_eq_zero (Finset.mem_filter.2 ⟨hf, hfl.symm, hfe⟩)
         (by simp), mul_zero]
     · rfl
 
@@ -585,7 +585,7 @@ private theorem Indep.card_le [Fintype X] {n : ℕ} (hH : Folner H) {J : Fin n �
     ext h
     by_cases hh : h ∈ S * T
     · exact congrFun (LinearMap.mem_ker.1 hf) (j, ⟨h, hh⟩)
-    · rw [coeff_sum, Finsupp.finsetSum_apply]
+    · rw [coeff_sum, sum_apply]
       refine Finset.sum_eq_zero fun x _ => Finsupp.notMem_support_iff.1 fun hs => hh ?_
       refine Finset.mul_subset_mul (fun g hg => Finset.mem_biUnion.2 ⟨(j, x), mem_univ _, hg⟩)
         (fun g hg => ?_) (support_coeff_mul_subset _ _ hs)
@@ -593,7 +593,7 @@ private theorem Indep.card_le [Fintype X] {n : ℕ} (hH : Folner H) {J : Fin n �
       refine Finsupp.mem_support_iff.1 hg ?_
       by_cases hx : x ∈ B
       · simp only [c, LinearMap.coe_mk, AddHom.coe_mk, hx, dite_true, coeff_sum, coeff_single,
-          Finsupp.finsetSum_apply]
+          sum_apply]
         exact Finset.sum_eq_zero fun t _ => Finsupp.single_eq_of_ne fun h => hgT (h ▸ t.2)
       · simp [c, hx]
   refine hne (funext fun ⟨x, t⟩ => ?_)

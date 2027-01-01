@@ -160,16 +160,16 @@ open scoped ComplexConjugate ENNReal InnerProduct _root_.InnerProductSpace lp
 with its normalized measure. -/
 private lemma exists_hasSum_norm_sq_circle {b : ℕ → ℂ} {g : ℂ → ℂ} {r : ℝ} (hr0 : 0 < r)
     (hr1 : r < 1) (hb : ∀ z : ℂ, ‖z‖ < 1 → HasSum (fun n => b n * z ^ n) (g z)) :
-    ∃ G : C(UnitAddCircle, ℂ), (∀ t, G t = g (r * fourier 1 t)) ∧
+    ∃ G : C(UnitAddCircle, ℂ), (∀ t, G t = g (r * AddCircle.fourier 1 t)) ∧
       HasSum (fun n => ‖b n * r ^ n‖ ^ 2) (‖ContinuousMap.toLp 2 haarAddCircle ℂ G‖ ^ 2) := by
   have hr : ‖(r : ℂ)‖ < 1 := by rwa [Complex.norm_of_nonneg hr0.le]
-  have hsum : Summable fun n : ℕ => (b n * r ^ n) • (fourier (n : ℤ) : C(UnitAddCircle, ℂ)) :=
-    .of_norm (by simpa [norm_smul, fourier_norm] using (hb r hr).summable.norm)
+  have hsum : Summable fun n : ℕ => (b n * r ^ n) • (AddCircle.fourier (n : ℤ) : C(UnitAddCircle, ℂ)) :=
+    .of_norm (by simpa [norm_smul, AddCircle.fourier_norm] using (hb r hr).summable.norm)
   refine ⟨_, fun t => (hsum.hasSum.mapL (ContinuousMap.evalCLM ℂ t)).unique ?_, ?_⟩
-  · convert hb (r * fourier 1 t) (by simpa [fourier_apply] using hr) using 2 with n
-    simp [mul_pow, fourier_apply, AddCircle.toCircle_nsmul, mul_assoc]
+  · convert hb (r * AddCircle.fourier 1 t) (by simpa [AddCircle.fourier_apply] using hr) using 2 with n
+    simp [mul_pow, AddCircle.fourier_apply, AddCircle.toCircle_nsmul, mul_assoc]
   · refine ((hsum.hasSum.mapL (ContinuousMap.toLp 2 haarAddCircle ℂ)).norm.pow 2).congr fun s => ?_
-    have horth := (orthonormal_fourier (T := 1)).comp _ Nat.cast_injective
+    have horth := (AddCircle.orthonormal_fourier (T := 1)).comp _ Nat.cast_injective
     simpa using horth.orthogonalFamily.norm_sum (fun n => b n * r ^ n) s
 
 /-- If a power series is bounded in modulus on the disc by `C` times an `H²` function `a`, then the
@@ -193,7 +193,7 @@ private lemma sum_norm_sq_le {b : ℕ → ℂ} {g : ℂ → ℂ} {a : ℓ²(ℕ,
     refine Lp.norm_le_mul_norm_of_ae_le_mul ?_
     filter_upwards [ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℂ) haarAddCircle G,
       ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℂ) haarAddCircle A] with t hGt hAt
-    have ht : ‖(r : ℂ) * fourier 1 t‖ < 1 := by simpa [fourier_apply] using hr
+    have ht : ‖(r : ℂ) * AddCircle.fourier 1 t‖ < 1 := by simpa [AddCircle.fourier_apply] using hr
     rw [hGt, hAt, hG, hA, ← hardyEval_eq_tsum _ ht]
     exact hle _ ht
   have ha : HasSum (fun n => ‖a n‖ ^ 2) (‖a‖ ^ 2) := by

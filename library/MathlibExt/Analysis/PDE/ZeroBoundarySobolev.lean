@@ -138,14 +138,14 @@ private theorem weakDeriv_smul {U : Set (E n)} {m : Fin n → ℕ} {u g : E n �
   simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, integral_const_mul, hg.2.2 φ hφ]
   ring
 
-private theorem exists_weakDeriv_memLp {k : ℕ} {p : ℝ≥0∞} {U : Set (E n)}
+private theorem exists_weakDeriv_memLp {k : ℕ} {p : ℝ≥0∞} (hp : 1 ≤ p) {U : Set (E n)}
     {u : E n → ℝ} (hu : MemSobolevOn k p U u) {m : Fin n → ℕ} (hm : m ∈ multiIndices n k) :
     ∃ g, IsWeakDerivOn U m u g ∧ MemLp g p (volume.restrict (U : Set (E n))) := by
   have hlt : weakDerivNorm U p m u < ⊤ :=
     (Finset.single_le_sum (fun _ _ => zero_le) hm).trans_lt hu.2
   obtain ⟨g, hg⟩ := iInf_lt_iff.mp hlt
   obtain ⟨hcond, hfin⟩ := iInf_lt_iff.mp hg
-  exact ⟨g, hcond.2, hfin⟩
+  exact ⟨g, hcond.2, (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').mpr hfin⟩
 
 private theorem memSobolevOn_iff_of_aeEq {k : ℕ} {p : ℝ≥0∞} {U : Set (E n)} {u v : E n → ℝ}
     (h : u =ᵐ[volume.restrict U] v) : MemSobolevOn k p U u ↔ MemSobolevOn k p U v := by
@@ -159,21 +159,21 @@ private theorem sobolevNorm_add_le {k : ℕ} {p : ℝ≥0∞} {U : Set (E n)} (h
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_le_sum
   intro m hm
-  obtain ⟨g, hgu, hg⟩ := exists_weakDeriv_memLp hu hm
-  obtain ⟨h, hhv, hh⟩ := exists_weakDeriv_memLp hv hm
+  obtain ⟨g, hgu, hg⟩ := exists_weakDeriv_memLp hp hu hm
+  obtain ⟨h, hhv, hh⟩ := exists_weakDeriv_memLp hp hv hm
   rw [weakDerivNorm_eq hU hgu hg.aestronglyMeasurable,
     weakDerivNorm_eq hU hhv hh.aestronglyMeasurable,
     weakDerivNorm_eq hU (weakDeriv_add hgu hhv) (hg.add hh).aestronglyMeasurable]
   exact eLpNorm_add_le hp
 
 private theorem sobolevNorm_smul {k : ℕ} {p : ℝ≥0∞} {U : Set (E n)} (hU : IsOpen U)
-    {u : E n → ℝ} (hu : MemSobolevOn k p U u) (c : ℝ) :
+    (hp : 1 ≤ p) {u : E n → ℝ} (hu : MemSobolevOn k p U u) (c : ℝ) :
     sobolevNorm k p U (c • u) = ENNReal.ofReal ‖c‖ * sobolevNorm k p U u := by
   unfold sobolevNorm
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro m hm
-  obtain ⟨g, hgu, hg⟩ := exists_weakDeriv_memLp hu hm
+  obtain ⟨g, hgu, hg⟩ := exists_weakDeriv_memLp hp hu hm
   rw [weakDerivNorm_eq hU hgu hg.aestronglyMeasurable,
     weakDerivNorm_eq hU (weakDeriv_smul hgu c) (hg.const_smul c).aestronglyMeasurable]
   simpa only [ofReal_norm] using eLpNorm_const_smul c g p (volume.restrict U)
@@ -242,14 +242,14 @@ private theorem memZero_smul {k : ℕ} {p : ℝ≥0∞} {U : TopologicalSpace.Op
   by_cases hc : c = 0
   · simpa [hc] using memZero_zero (U := U) hk hp hfin
   refine ⟨⟨hu.1.1.const_smul c, ?_⟩, fun ε hε => ?_⟩
-  · rw [sobolevNorm_smul U.isOpen hu.1]
+  · rw [sobolevNorm_smul U.isOpen hp hu.1]
     exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top hu.1.2
   · obtain ⟨φ, hφ, hnorm⟩ := hu.2 (ε / ENNReal.ofReal ‖c‖)
       (ENNReal.div_pos hε.ne' ENNReal.ofReal_ne_top)
     have hφlp : MemLp φ p (volume.restrict (U : Set (E n))) :=
       hφ.1.continuous.memLp_of_hasCompactSupport hφ.2.1
     refine ⟨c • φ, test_smul hφ c, ?_⟩
-    rw [← smul_sub, sobolevNorm_smul U.isOpen ⟨hu.1.1.sub hφlp, hnorm.trans_le le_top⟩, mul_comm]
+    rw [← smul_sub, sobolevNorm_smul U.isOpen hp ⟨hu.1.1.sub hφlp, hnorm.trans_le le_top⟩, mul_comm]
     exact ENNReal.mul_lt_of_lt_div hnorm
 
 /-- For open `U ⊆ ℝⁿ`, `k ≥ 1` and `1 ≤ p < ∞`, `W^{k,p}_0(U)` viewed as a real linear
@@ -313,7 +313,7 @@ noncomputable instance instNormedAddCommGroup :
       neg' := fun u => by
         change (sobolevNorm k p U ⇑(-u.1)).toReal = _
         rw [sobolevNorm_congr (Lp.coeFn_neg u.1), ← neg_one_smul ℝ (⇑u.1),
-          sobolevNorm_smul U.isOpen u.2.1]
+          sobolevNorm_smul U.isOpen hp u.2.1]
         simp
       add_le' := fun u v => by
         change (sobolevNorm k p U ⇑(u.1 + v.1)).toReal ≤ _
@@ -338,7 +338,7 @@ noncomputable instance instNormedSpace : NormedSpace ℝ (SobolevZero k p U hk h
   norm_smul_le c u := by
     rw [norm_eq, norm_eq]
     change (sobolevNorm k p U ⇑(c • u.1)).toReal ≤ _
-    rw [sobolevNorm_congr (Lp.coeFn_smul c u.1), sobolevNorm_smul U.isOpen u.2.1,
+    rw [sobolevNorm_congr (Lp.coeFn_smul c u.1), sobolevNorm_smul U.isOpen hp u.2.1,
       ENNReal.toReal_mul, ENNReal.toReal_ofReal (norm_nonneg c)]
 
 /-- The continuous inclusion `W^{k,p}_0(U) → L^p(U)` for open `U ⊆ ℝⁿ`, `k ≥ 1` and

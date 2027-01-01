@@ -91,6 +91,7 @@ theorem partialTotalSpectralSequenceFirstPage_d_eq (m q : ℕ) :
     Iso.hom_inv_id_assoc, Iso.hom_inv_id, Category.comp_id]
 
 set_option backward.isDefEq.respectTransparency false in
+set_option linter.longDeclaration false in
 /-- The first-page row differential equals the successor connecting morphism
 followed by the preceding-row quotient, in signed-row homology coordinates,
 for every natural bidegree. -/

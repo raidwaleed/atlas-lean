@@ -122,7 +122,7 @@ private noncomputable abbrev σ (a : ℕ) (A : a.Coprime 24) : O →+* O :=
   RingOfIntegers.mapRingHom (τ a A).toRingHom
 
 private lemma sz (a : ℕ) (A : a.Coprime 24) (B : a < 24) : σ a A z = z ^ a := by
-  apply Subtype.ext; change τ a A η = η ^ a; rw [τ, autEquivPow_symm_apply_zeta]; congr 1;
+  apply Subtype.ext; change τ a A η = η ^ a; erw [τ, autEquivPow_symm_apply_zeta]; congr 1;
   exact (ZMod.val_natCast 24 a).trans (Nat.mod_eq_of_lt B)
 
 private lemma u5 : σ 5 (by decide) u = -u := by

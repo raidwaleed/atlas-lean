@@ -49,7 +49,7 @@ private lemma fp_eq {R : Type*} [Monoid R] (x : R) (n : ℕ) : fp x n=x^n := by
     | succ n =>
       rw [fp,ih _ (by omega)]; split <;> rename_i h
       · rw [←pow_add]; congr 1; omega
-      · rw [←pow_add,←pow_succ]; congr 1; omega
+      · dsimp only; rw [←pow_add,←pow_succ]; congr 1; omega
 private lemma ord {R : Type*} [Monoid R] {x : R} {j : ℕ} (hj : 0 < j)
     (e : fp x j = 1) (h : ∀ i : Fin j,0 < i.val → fp x i.val≠1) : orderOf x=j := by
   apply (orderOf_eq_iff hj).mpr; refine ⟨(fp_eq x j).symm.trans e,?_⟩

@@ -87,7 +87,8 @@ theorem rational_term_survives_finite_target :
     eqToIso (by
       change AddCommGrpCat.of ℚ = term (0, 0)
       simp [term])
-  letI : DivisibleBy (AddCommGrpCat.of ℚ) ℕ := AddGroup.divisibleByNatOfDivisibleByInt ℚ
+  letI : DivisibleBy (AddCommGrpCat.of ℚ) ℕ :=
+    divisibleByOfSMulRightSurj ℚ ℕ (IsDivisibleBy.surjective_smul ℚ ℕ)
   have h₃ : (2 : ℤ) ≤ 3 := by decide
   obtain ⟨⟨e₃⟩, _, _⟩ := sequence.pageX_iso_and_zero_differentials_of_finite_outgoing
     le_rfl 0 0 e₂ incoming outgoing 3 h₃ h₃
@@ -106,7 +107,8 @@ theorem rational_term_survives_finite_target :
 /-- Every rational-to-cyclic-three morphism vanishes. -/
 theorem rational_to_zmod_three_eq_zero
     (f : AddCommGrpCat.of ℚ ⟶ AddCommGrpCat.of (ZMod 3)) : f = 0 := by
-  letI : DivisibleBy (AddCommGrpCat.of ℚ) ℕ := AddGroup.divisibleByNatOfDivisibleByInt ℚ
+  letI : DivisibleBy (AddCommGrpCat.of ℚ) ℕ :=
+    divisibleByOfSMulRightSurj ℚ ℕ (IsDivisibleBy.surjective_smul ℚ ℕ)
   exact AddCommGrpCat.hom_eq_zero_of_divisibleBy_of_finite f
 
 end MathlibExtTest.SpectralSequence.FiniteOutgoing

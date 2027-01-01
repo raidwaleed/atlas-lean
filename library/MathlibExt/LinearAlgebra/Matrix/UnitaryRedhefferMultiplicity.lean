@@ -15,6 +15,7 @@ import Mathlib.Data.Nat.Factorization.Induction
 import Mathlib.LinearAlgebra.Matrix.Block
 import MathlibExt.LinearAlgebra.Matrix.DeterminantLemma
 import Mathlib.Tactic.NormNum
+import Mathlib.Algebra.Ring.GeomSum
 
 /-!
 # The multiplicity of one in the unitary-divisor Redheffer matrix

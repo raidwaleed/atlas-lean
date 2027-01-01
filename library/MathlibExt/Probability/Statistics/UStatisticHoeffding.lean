@@ -13,6 +13,7 @@ public import Mathlib.Probability.Moments.SubGaussian
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Probability.ProductMeasure
+import Mathlib.Data.Fintype.CardEmbedding
 
 /-!
 # Hoeffding's tail bound for U-statistics

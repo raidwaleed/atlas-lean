@@ -103,6 +103,7 @@ private lemma lower [Fintype V] [Nonempty V] [DecidableEq V] (v : D E → V)
   have dim := L.finrank_range_add_finrank_ker
   rw [Module.finrank_self] at ub
   rw [Module.finrank_pi] at dim
+  rw [← Matrix.finrank_range_mulVecLin]
   change Fintype.card V ≤ finrank K (LinearMap.range L) + 1
   omega
 
@@ -138,8 +139,10 @@ private lemma color (v : D E → V) (f : D E → F) (turn : Equiv.Perm (D E))
   have same : LinearMap.range L = LinearMap.ker B := by
     have dim := B.finrank_range_add_finrank_ker
     rw [Module.finrank_pi] at dim
-    have rk : finrank K (LinearMap.range B) = (incidence v).rank := Matrix.rank_transpose _
-    have l : Fintype.card F ≤ finrank K (LinearMap.range L) + 1 := lower f dc
+    have rk : finrank K (LinearMap.range B) = (incidence v).rank :=
+      (Matrix.finrank_range_mulVecLin _).trans (Matrix.rank_transpose _)
+    have l : Fintype.card F ≤ finrank K (LinearMap.range L) + 1 :=
+      (Matrix.finrank_range_mulVecLin (incidence f)).symm ▸ lower f dc
     have r := lower v pc
     exact Submodule.eq_of_le_of_finrank_le le (by omega)
   have ones : (fun _ : E => (1 : K)) ∈ LinearMap.ker B := by

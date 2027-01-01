@@ -37,7 +37,8 @@ convergence to all continuous tests. In the other direction,
 `Equicontinuous.tendsto_uniformFun_iff_pi` gives uniformity in the moving center.
 -/
 
-open Set Filter MeasureTheory AddCircle
+open Set Filter MeasureTheory
+open AddCircle (haarAddCircle integral_haarAddCircle)
 open scoped Topology Real ComplexConjugate
 
 noncomputable section
@@ -70,16 +71,16 @@ private theorem integral_norm_sq : (∫ x : Torus, ‖x‖ ^ 2 ∂haar) = π ^ 2
 
 -- Only the modulus of the endpoint phase matters. The first derivative has a jump of 4π.
 private theorem norm_quadratic_coeff {k : ℤ} (hk : k ≠ 0) :
-    ‖fourierCoeff (fun x : Torus => (↑(‖x‖ ^ 2) : ℂ)) k‖ = 2 / (k : ℝ) ^ 2 := by
+    ‖AddCircle.fourierCoeff (fun x : Torus => (↑(‖x‖ ^ 2) : ℂ)) k‖ = 2 / (k : ℝ) ^ 2 := by
   have hab : -π < π := by linarith [Real.pi_pos]
-  have he : fourierCoeff (fun x : Torus => (↑(‖x‖ ^ 2) : ℂ)) k =
-      fourierCoeffOn hab (fun x => (x : ℂ) ^ 2) k := by
+  have he : AddCircle.fourierCoeff (fun x : Torus => (↑(‖x‖ ^ 2) : ℂ)) k =
+      AddCircle.fourierCoeffOn hab (fun x => (x : ℂ) ^ 2) k := by
     rw [fourierCoeff_eq_intervalIntegral _ _ (-π), fourierCoeffOn_eq_integral,
       show -π + 2 * π = π by ring, show π - -π = 2 * π by ring]
     congr 1
     refine intervalIntegral.integral_congr fun t ht => ?_
     rw [norm_sq_rep ht, Complex.ofReal_pow]
-  have hc : fourierCoeffOn hab (fun _ => (2 : ℂ)) k = 0 := by
+  have hc : AddCircle.fourierCoeffOn hab (fun _ => (2 : ℂ)) k = 0 := by
     rw [fourierCoeffOn_of_hasDerivAt hab hk (f' := fun _ => 0)
       (fun t _ => hasDerivAt_const t (2 : ℂ)) intervalIntegrable_const]
     simp [fourierCoeffOn_eq_integral]
@@ -193,14 +194,14 @@ public theorem average_squared_distance_circle (μ : Measure Torus) [IsProbabili
     simpa only [integral_const, probReal_univ, one_smul, mean_loss] using! h
 
 private theorem loss_coeff (μ : Measure Torus) [IsProbabilityMeasure μ] (k : ℤ) :
-    fourierCoeff (fun c => (loss μ c : ℂ)) k =
-      fourierCoeff (fun c : Torus => (↑(‖c‖ ^ 2) : ℂ)) (-k) * fourierCoeffMeasure μ (-k) := by
+    AddCircle.fourierCoeff (fun c => (loss μ c : ℂ)) k =
+      AddCircle.fourierCoeff (fun c : Torus => (↑(‖c‖ ^ 2) : ℂ)) (-k) * fourierCoeffMeasure μ (-k) := by
   have hi : Integrable (Function.uncurry fun c x : Torus =>
-      fourier (-k) c * (↑(dist x c ^ 2) : ℂ)) (Measure.prod haar μ) := by
+      AddCircle.fourier (-k) c * (↑(dist x c ^ 2) : ℂ)) (Measure.prod haar μ) := by
     apply Continuous.integrable_of_hasCompactSupport _ (HasCompactSupport.of_compactSpace _)
-    exact ((fourier (-k)).continuous.comp continuous_fst).mul
+    exact ((AddCircle.fourier (-k)).continuous.comp continuous_fst).mul
       (Complex.continuous_ofReal.comp ((continuous_snd.dist continuous_fst).pow 2))
-  conv_lhs => simp only [fourierCoeff, smul_eq_mul, loss, ← integral_complex_ofReal,
+  conv_lhs => simp only [AddCircle.fourierCoeff, smul_eq_mul, loss, ← integral_complex_ofReal,
     ← integral_const_mul]
   rw [integral_integral_swap hi, fourierCoeffMeasure, ← integral_const_mul]
   refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
@@ -209,7 +210,7 @@ private theorem loss_coeff (μ : Measure Torus) [IsProbabilityMeasure μ] (k : �
 
 open Analysis.Fourier.AddCircle.RiemannLebesgue in
 private theorem coeff_excess (μ : Measure Torus) [IsProbabilityMeasure μ] {k : ℤ} (hk : k ≠ 0) :
-    ‖fourierCoeff (fun c => (loss μ c : ℂ)) k‖ ≤ π ^ 2 / 3 - leastLoss μ := by
+    ‖AddCircle.fourierCoeff (fun c => (loss μ c : ℂ)) k‖ ≤ π ^ 2 / 3 - leastLoss μ := by
   let g := fun c => (↑(loss μ c - leastLoss μ) : ℂ)
   let b := fun _ : Torus => (leastLoss μ : ℂ)
   have hg : Integrable g haar := by
@@ -220,7 +221,7 @@ private theorem coeff_excess (μ : Measure Torus) [IsProbabilityMeasure μ] {k :
     ext c
     simp [g, b]
   rw [he, fourierCoeff.add hg hb, Pi.add_apply]
-  have hz : fourierCoeff b k = 0 := by
+  have hz : AddCircle.fourierCoeff b k = 0 := by
     unfold b
     rw [fourierCoeff_const, Pi.single_eq_of_ne hk]
   rw [hz, add_zero]
@@ -283,12 +284,12 @@ variable {μ : ℕ → Measure Torus} [∀ n, IsProbabilityMeasure (μ n)]
 
 private theorem tendsto_character
     (hm : Tendsto (fun n => leastLoss (μ n)) atTop (𝓝 (π ^ 2 / 3))) (k : ℤ) :
-    Tendsto (fun n => ∫ x, fourier k x ∂μ n) atTop (𝓝 (∫ x, fourier k x ∂haar)) := by
+    Tendsto (fun n => ∫ x, AddCircle.fourier k x ∂μ n) atTop (𝓝 (∫ x, AddCircle.fourier k x ∂haar)) := by
   by_cases hk : k = 0
   · subst k
     simp
   rw [AddCircle.integral_fourier, ite_eq_right hk, tendsto_zero_iff_norm_tendsto_zero]
-  have h (n : ℕ) : ‖∫ x, fourier k x ∂μ n‖ ≤
+  have h (n : ℕ) : ‖∫ x, AddCircle.fourier k x ∂μ n‖ ≤
       (k : ℝ) ^ 2 / 2 * (π ^ 2 / 3 - leastLoss (μ n)) := by
     change ‖fourierCoeffMeasure (μ n) k‖ ≤ _
     rw [← coeff_symm (μ n) k]
@@ -305,11 +306,11 @@ private theorem tendsto_tests
   have he := (LipschitzWith.uniformEquicontinuous _ _ fun n =>
     integral_lipschitz (μ n)).equicontinuous
   have hc := he.isClosed_setOfPred_tendsto (l := atTop) (integral_lipschitz haar).continuous
-  have hs : (↑(Submodule.span ℂ (range (@fourier (2 * π)))) : Set C(Torus, ℂ)) ⊆
+  have hs : (↑(Submodule.span ℂ (range (@AddCircle.fourier (2 * π)))) : Set C(Torus, ℂ)) ⊆
       {g | Tendsto (fun n => ∫ x, g x ∂μ n) atTop (𝓝 (∫ x, g x ∂haar))} := by
     intro g hg
     change Tendsto (fun n => ∫ x, g x ∂μ n) atTop (𝓝 (∫ x, g x ∂haar))
-    change g ∈ Submodule.span ℂ (range (@fourier (2 * π))) at hg
+    change g ∈ Submodule.span ℂ (range (@AddCircle.fourier (2 * π))) at hg
     induction hg using Submodule.span_induction with
     | mem g hg =>
       obtain ⟨k, rfl⟩ := hg

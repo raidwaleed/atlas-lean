@@ -62,22 +62,6 @@ private theorem total_d_zero (i j : ℕ) : T.d i j = 0 := by
     B.ι_D₁ (ComplexShape.down ℕ) i j a b hab,
     B.ι_D₂ (ComplexShape.down ℕ) i j a b hab]
   simp [HomologicalComplex₂.d₁, HomologicalComplex₂.d₂, ChainComplex.of.d]
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro x
-  let u : N ⟶ T.X j :=
-    B.ιTotalOrZero (ComplexShape.down ℕ) ((ComplexShape.down ℕ).next a) b j
-  let v : N ⟶ T.X j :=
-    B.ιTotalOrZero (ComplexShape.down ℕ) a ((ComplexShape.down ℕ).next b) j
-  have hu : (0 : N ⟶ N) ≫ u = 0 := zero_comp
-  have hv : (ComplexShape.ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
-      (ComplexShape.down ℕ) (a, b)) • ((0 : N ⟶ N) ≫ v) = 0 := by
-    rw [zero_comp, smul_zero]
-  change ((0 : N ⟶ N) ≫ u).hom x +
-    ((ComplexShape.ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
-      (ComplexShape.down ℕ) (a, b)) • ((0 : N ⟶ N) ≫ v)).hom x = 0
-  rw [hu, hv]
-  simp only [ModuleCat.hom_zero, LinearMap.zero_apply, add_zero]
 
 private def totalDetector : T.X 0 ⟶ N :=
   B.totalDesc (c₁₂ := ComplexShape.down ℕ) (i₁₂ := 0) (fun _ _ _ => 𝟙 N)

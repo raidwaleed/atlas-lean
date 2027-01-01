@@ -39,7 +39,7 @@ private noncomputable def coords (n : ℕ) : H n ≃ₗ[ℂ] (I n → ℂ) := by
   let f : H n →ₗ[ℂ] (I n → ℂ) :=
     { toFun := fun p i ↦ p.val.coeff (expo i)
       map_add' := by intro p q; funext i; simp
-      map_smul' := by intro c p; funext i; exact coeff_smul _ _ _ }
+      map_smul' := by intro c p; funext i; exact MvPolynomial.coeff_smul _ _ _ }
   apply LinearEquiv.ofBijective f; constructor
   · intro p q e; apply Subtype.ext; apply MvPolynomial.ext; intro m
     by_cases h : m.degree=n

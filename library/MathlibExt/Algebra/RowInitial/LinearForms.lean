@@ -83,7 +83,7 @@ public lemma RowLinear.support (h : RowLinear L) {i : Fin m} {b : Fin n → K}
     {e : V →₀ ℕ} (he : e ∈ (form L i b).support) : ∃ k, e = Finsupp.single (i, k) 1 := by
   rw [mem_support_iff, form, coeff_sum] at he
   obtain ⟨j, _, hj⟩ := exists_ne_zero_of_sum_ne_zero he
-  rw [coeff_smul] at hj
+  rw [MvPolynomial.coeff_smul] at hj
   apply h i j e
   rw [mem_support_iff]
   exact fun hz => hj (by rw [hz, smul_zero])

@@ -148,8 +148,8 @@ theorem zero_square : scalarTwo ≫ 0 = 0 ≫ scalarTwo := by simp
 
 /-- The canonical generic construction supplies the homotopy on the actual cokernel maps. -/
 def descendedContraction : Homotopy
-    (cokernel.map scalarTwo scalarTwo (𝟙 K) (𝟙 K) id_square)
-    (cokernel.map scalarTwo scalarTwo 0 0 zero_square) :=
+    (cokernel.map scalarTwo scalarTwo (𝟙 K) (𝟙 K) id_square.symm)
+    (cokernel.map scalarTwo scalarTwo 0 0 zero_square.symm) :=
   Homotopy.cokernelMapHomotopyOfCompatible scalarTwo scalarTwo id_square zero_square
     contraction contraction scalarTwo_contraction_compat
 
@@ -188,23 +188,23 @@ theorem quotient_differential_unit : (Q.d 1 0).hom unitClassOne = unitClassZero 
 theorem native_homotopy_comm_unit :
     (Q.d 1 0).hom ((descendedContraction.hom 0 1).hom unitClassZero) = unitClassZero := by
   have hid :
-      (cokernel.map scalarTwo scalarTwo (𝟙 K) (𝟙 K) id_square).f 0 = 𝟙 (Q.X 0) := by
+      (cokernel.map scalarTwo scalarTwo (𝟙 K) (𝟙 K) id_square.symm).f 0 = 𝟙 (Q.X 0) := by
     rw [cokernel.map_id, HomologicalComplex.id_f]
   have hz :
-      (cokernel.map scalarTwo scalarTwo 0 0 zero_square).f 0 = 0 := by
+      (cokernel.map scalarTwo scalarTwo 0 0 zero_square.symm).f 0 = 0 := by
     rw [cokernel.map_zero, HomologicalComplex.zero_f]
   have hc :
-      (cokernel.map scalarTwo scalarTwo (𝟙 K) (𝟙 K) id_square).f 0 =
+      (cokernel.map scalarTwo scalarTwo (𝟙 K) (𝟙 K) id_square.symm).f 0 =
         descendedContraction.hom 0 1 ≫ Q.d 1 0 +
-          (cokernel.map scalarTwo scalarTwo 0 0 zero_square).f 0 := by
+          (cokernel.map scalarTwo scalarTwo 0 0 zero_square.symm).f 0 := by
     simpa only [Homotopy.dNext_zero_chainComplex, Homotopy.prevD_chainComplex,
       zero_add] using descendedContraction.comm 0
   have h : 𝟙 (Q.X 0) = descendedContraction.hom 0 1 ≫ Q.d 1 0 := by
     calc
       𝟙 (Q.X 0) =
-          (cokernel.map scalarTwo scalarTwo (𝟙 K) (𝟙 K) id_square).f 0 := hid.symm
+          (cokernel.map scalarTwo scalarTwo (𝟙 K) (𝟙 K) id_square.symm).f 0 := hid.symm
       _ = descendedContraction.hom 0 1 ≫ Q.d 1 0 +
-          (cokernel.map scalarTwo scalarTwo 0 0 zero_square).f 0 := hc
+          (cokernel.map scalarTwo scalarTwo 0 0 zero_square.symm).f 0 := hc
       _ = descendedContraction.hom 0 1 ≫ Q.d 1 0 := by rw [hz, add_zero]
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
     LinearMap.id_apply] using (ConcreteCategory.congr_hom h unitClassZero).symm

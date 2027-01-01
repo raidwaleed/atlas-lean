@@ -136,7 +136,7 @@ private lemma omegaData (rk : finrank ℚ K = 2) (t : K) (ht : t ^ 2 = -39) :
     linear_combination (b : 𝓞 K) * hw
   rw [Algebra.norm_eq_matrix_det B, Matrix.det_fin_two]
   simp only [Algebra.leftMulMatrix_eq_repr_mul, h0, h1, map_add, map_smul,
-    Finsupp.add_apply, Finsupp.smul_apply, Basis.repr_self_apply]
+    add_apply, smul_apply, Basis.repr_self_apply]
   norm_num; ring
 
 private lemma trivialPow {R : Type*} [CommRing R] [IsDedekindDomain R] (I : (Ideal R)⁰)
@@ -350,7 +350,7 @@ private lemma atTwo : Irreducible (fpol (ZMod 2)) := by
   change Irreducible (x ^ 4 + 2 * x ^ 3 + 2 * x ^ 2 + x + 1)
   rw [ch, zero_mul, zero_mul, add_zero, add_zero]; change Irreducible f
   have dg : f.natDegree = 4 := by dsimp [f, x]; compute_degree!
-  rw [Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by omega), dg,
+  rw [Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime, and_iff_right (by omega), dg,
     Nat.card_zmod]
   constructor
   · refine ⟨x ^ 12 + x ^ 9 + x ^ 8 + x ^ 6 + x ^ 4 + x ^ 3 + x ^ 2 + x, ?_⟩

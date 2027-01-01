@@ -74,9 +74,9 @@ public theorem isBrownianVector_iff [NeZero d] {B : ℝ≥0 → Ω → Euclidean
     · intro n t ht
       simpa only [sub_sub_sub_cancel_right] using (h i).hasIndepIncrements n t ht
     · intro t u _
-      have hd : nndist (t + u).val t.val = u := by
+      have hd : nnDist (t + u).val t.val = u := by
         apply NNReal.eq
-        rw [coe_nndist, Real.dist_eq]
+        rw [coe_nnDist, Real.dist_eq]
         change |(t : ℝ) + (u : ℝ) - (t : ℝ)| = (u : ℝ)
         rw [add_sub_cancel_left]
         exact abs_of_nonneg u.2

@@ -454,12 +454,12 @@ private noncomputable def lambdaInv : (a : ℕ) →
     {l : P₃.complex.X a ⟶ P₁'.complex.X (a + 1) // Inv sH sH' hu hw F G a l}
   | 0 => ⟨_, inv_zero sH sH' hu hw F G _ (exists_lambda_zero sH sH' hw F G).choose_spec⟩
   | a + 1 => ⟨_, inv_succ sH sH' hu hw F G a _ _
-      (exists_lambda_succ sH sH' hu hw F G a _ (lambdaInv a).2).choose_spec⟩
+      (exists_lambda_succ sH sH' hu hw F G a _ (lambdaInv a).property).choose_spec⟩
 
 /-- The cross components of the horseshoe homotopy chosen by `lambdaInv` for
 `F`, `G`, `hu`, `hw`, `sH` and `sH'`, without the proofs of the invariant. -/
 private noncomputable def lambda (a : ℕ) : P₃.complex.X a ⟶ P₁'.complex.X (a + 1) :=
-  (lambdaInv sH sH' hu hw F G a).1
+  (lambdaInv sH sH' hu hw F G a).val
 
 private theorem lambda_zero_comp :
     lambda sH sH' hu hw F G 0 ≫ P₁'.complex.d 1 0 = defectZero sH sH' hw F G :=
@@ -468,7 +468,7 @@ private theorem lambda_zero_comp :
 private theorem lambda_succ_comp (a : ℕ) :
     lambda sH sH' hu hw F G (a + 1) ≫ P₁'.complex.d (a + 2) (a + 1) =
       defectSucc sH sH' hu hw F G a (lambda sH sH' hu hw F G a) :=
-  (exists_lambda_succ sH sH' hu hw F G a _ (lambdaInv sH sH' hu hw F G a).2).choose_spec
+  (exists_lambda_succ sH sH' hu hw F G a _ (lambdaInv sH sH' hu hw F G a).property).choose_spec
 
 /-- The components of the endpoint-controlled homotopy, in endpoint
 coordinates the block matrix with the endpoint homotopy components on

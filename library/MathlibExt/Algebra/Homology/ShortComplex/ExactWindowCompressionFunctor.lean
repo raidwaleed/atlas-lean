@@ -133,8 +133,8 @@ theorem mapFunctorIso_naturality (φ : S ⟶ T) (hS : S.IsComplex) (hT : T.IsCom
         map ((F.mapComposableArrows 4).map φ) (mappedIsComplex F S hS) (mappedIsComplex F T hT) := by
   apply Hom.ext
   · simp only [ShortComplex.comp_τ₁, Functor.mapShortComplex_map_τ₁, mapFunctorIso_hom_τ₁]
-    exact (preserves_cokernel_iso_comp_cokernel_map (f := S.map' 0 1) (G := F)
-      (T.map' 0 1) (app' φ 0) (app' φ 1) (naturality' φ 0 1)).symm
+    exact (preservesCokernelIso_comp_cokernelMap (f := T.map' 0 1) (G := F)
+      (S.map' 0 1) (app' φ 1) (app' φ 0) (naturality' φ 0 1).symm).symm
   · simp only [ShortComplex.comp_τ₂, Functor.mapShortComplex_map_τ₂, mapFunctorIso_middle]
     change F.map (app' φ 2) ≫ 𝟙 (F.obj (T.obj' 2)) =
       𝟙 (F.obj (S.obj' 2)) ≫ F.map (app' φ 2)

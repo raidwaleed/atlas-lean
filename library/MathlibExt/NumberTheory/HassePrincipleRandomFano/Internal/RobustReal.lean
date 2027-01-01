@@ -69,7 +69,7 @@ private lemma eq_zero_of_value (a : Space d n) (h : ∀ x, value d n a x = 0) : 
   funext m
   have hc := congrArg (fun q : MvPolynomial (Fin (n + 1)) ℝ => q.coeff m.1) hp
   simp only [poly, coeff_sum, coeff_monomial] at hc
-  rw [Finset.sum_eq_single m (fun m' _ hm' => ite_eq_right (fun h => hm' (Subtype.ext h)))
+  rw [Finset.sum_eq_single m (fun m' _ hm' => ite_eq_right (fun h => hm' (Subtype.ext h.symm)))
     (by simp)] at hc
   simpa using hc
 

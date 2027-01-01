@@ -480,15 +480,15 @@ private theorem eq_of_isHomogeneous_two {N : MvPolynomial (Fin 3) ℝ} (hN : N.I
   · have hz : N.coeff m = 0 := by
       by_contra h; exact hm (hdeg m h)
     rw [hz]
-    have n1 : Finsupp.single (0 : Fin 3) 2 ≠ m := fun h => hm (by rw [← h]; simp)
-    have n2 : Finsupp.single (1 : Fin 3) 2 ≠ m := fun h => hm (by rw [← h]; simp)
-    have n3 : Finsupp.single (2 : Fin 3) 2 ≠ m := fun h => hm (by rw [← h]; simp)
-    have n4 : Finsupp.single (0 : Fin 3) 1 + Finsupp.single 1 1 ≠ m := fun h =>
-      hm (by rw [← h]; simp)
-    have n5 : Finsupp.single (0 : Fin 3) 1 + Finsupp.single 2 1 ≠ m := fun h =>
-      hm (by rw [← h]; simp)
-    have n6 : Finsupp.single (1 : Fin 3) 1 + Finsupp.single 2 1 ≠ m := fun h =>
-      hm (by rw [← h]; simp)
+    have n1 : m ≠ Finsupp.single (0 : Fin 3) 2 := fun h => hm (by rw [h]; simp)
+    have n2 : m ≠ Finsupp.single (1 : Fin 3) 2 := fun h => hm (by rw [h]; simp)
+    have n3 : m ≠ Finsupp.single (2 : Fin 3) 2 := fun h => hm (by rw [h]; simp)
+    have n4 : m ≠ Finsupp.single (0 : Fin 3) 1 + Finsupp.single 1 1 := fun h =>
+      hm (by rw [h]; simp)
+    have n5 : m ≠ Finsupp.single (0 : Fin 3) 1 + Finsupp.single 2 1 := fun h =>
+      hm (by rw [h]; simp)
+    have n6 : m ≠ Finsupp.single (1 : Fin 3) 1 + Finsupp.single 2 1 := fun h =>
+      hm (by rw [h]; simp)
     simp only [n1, n2, n3, n4, n5, n6, ite_false, mul_zero, add_zero]
 
 private theorem laplacian_evalE_X_mul_X (i j : Fin 3) (x : E3) :

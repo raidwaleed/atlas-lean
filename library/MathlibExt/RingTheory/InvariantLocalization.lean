@@ -233,6 +233,7 @@ section LocalRingHom
 
 variable [Finite G]
 
+set_option maxHeartbeats 3200000 in
 /-- **Prime avoidance for the translates of a prime.** For a finite group `G`, if an ideal `I`
 of `A` is contained in no translate `g⁻¹ • Q` of a prime `Q`, then some `u ∈ I` satisfies
 `g • u ∉ Q` for every `g`. -/
@@ -246,7 +247,7 @@ theorem _root_.Ideal.exists_mem_forall_smul_notMem (Q : Ideal A) [Q.IsPrime] {I 
     obtain ⟨g, hg⟩ := h u hu
     exact Set.mem_biUnion (Finset.mem_coe.mpr (Finset.mem_univ g)) hg
   obtain ⟨g, -, hg⟩ := (Ideal.subset_union_prime 1 1
-    (fun g _ _ _ ↦ Ideal.comap_isPrime _ Q)).mp hsub
+    (fun g _ _ _ ↦ Ideal.comap_isPrime Q _)).mp hsub
   exact hI g hg
 
 /-- **Norms of elements avoiding every translate of a prime.** For a finite group `G`, if

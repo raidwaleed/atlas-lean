@@ -99,6 +99,7 @@ private lemma excludeSmall (d b : ℕ) (cert : ∀ j : Fin (b+1), j.val≠0 →
   have V := cert j (by change y.toNat≠0; omega); dsimp only at V
   rw [S,Nat.sqrt_eq'] at V; exact V rfl
 private def U := Pell.Solution₁.mk (d:=109) 158070671986249 15140424455100 (by decide)
+set_option maxHeartbeats 800000 in
 set_option maxRecDepth 32768 in
 private lemma fund : Pell.IsFundamental U := by
   obtain ⟨f,h⟩ := Pell.IsFundamental.exists_of_not_isSquare (by decide : (0:ℤ)<109)

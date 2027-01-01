@@ -44,7 +44,7 @@ f̂(i-j)e_(i-j). This defines circleFejerPolynomial f N∈C(𝕋,ℂ) for every 
 def circleFejerPolynomial (f : Lp ℂ ∞ (AddCircle.haarAddCircle : Measure UnitAddCircle))
     (N : ℕ) : C(UnitAddCircle, ℂ) :=
   (N + 1 : ℂ)⁻¹ • ∑ i ∈ Finset.range (N + 1), ∑ j ∈ Finset.range (N + 1),
-    fourierCoeff (f : UnitAddCircle → ℂ) ((i : ℤ) - j) • fourier ((i : ℤ) - j)
+    AddCircle.fourierCoeff (f : UnitAddCircle → ℂ) ((i : ℤ) - j) • AddCircle.fourier ((i : ℤ) - j)
 
 
 /-- **Squared-modulus formula for the Fejér kernel.** For `N : ℕ` and `x : UnitAddCircle`,
@@ -57,7 +57,7 @@ private theorem circleFejerKernel_apply (N : ℕ) (x : UnitAddCircle) :
     div_eq_mul_inv] using
     congrArg (fun r : ℝ => (r : ℂ))
       (mul_comm (((N : ℝ) + 1)⁻¹)
-        (‖∑ n ∈ Finset.range (N + 1), fourier (n : ℤ) x‖ ^ 2))
+        (‖∑ n ∈ Finset.range (N + 1), AddCircle.fourier (n : ℤ) x‖ ^ 2))
 
 /-- **Norm of the Fejér kernel.** For every `N : ℕ` and `x : UnitAddCircle`,
 `‖circleFejerKernel N x‖ = (circleFejerKernel N x).re`. -/
@@ -79,7 +79,8 @@ x∈𝕋, K_N(x)=(N+1)⁻¹∑_{0≤i,j≤N} e_(i-j)(x).
 -/
 theorem circleFejerKernel_fourier (N : ℕ) (x : UnitAddCircle) :
     circleFejerKernel N x = (N + 1 : ℂ)⁻¹ *
-      ∑ i ∈ Finset.range (N + 1), ∑ j ∈ Finset.range (N + 1), fourier ((i : ℤ) - j) x := by
+      ∑ i ∈ Finset.range (N + 1), ∑ j ∈ Finset.range (N + 1),
+        AddCircle.fourier ((i : ℤ) - j) x := by
   have hstar :
       Star.star (circleDirichletPolynomial N x) * circleDirichletPolynomial N x =
         ((‖circleDirichletPolynomial N x‖ ^ 2 : ℝ) : ℂ) := by
@@ -92,10 +93,10 @@ theorem circleFejerKernel_fourier (N : ℕ) (x : UnitAddCircle) :
   change (N + 1 : ℂ)⁻¹ *
     (Star.star (circleDirichletPolynomial N x) * circleDirichletPolynomial N x) = _
   rw [circleDirichletPolynomial_apply]
-  have hs : Star.star (∑ j ∈ Finset.range (N + 1), fourier (j : ℤ) x) =
-      ∑ j ∈ Finset.range (N + 1), Star.star (fourier (j : ℤ) x) := by
+  have hs : Star.star (∑ j ∈ Finset.range (N + 1), AddCircle.fourier (j : ℤ) x) =
+      ∑ j ∈ Finset.range (N + 1), Star.star (AddCircle.fourier (j : ℤ) x) := by
     simpa only [starRingEnd_apply] using
-      map_sum (starRingEnd ℂ) (fun j : ℕ => fourier (j : ℤ) x) (Finset.range (N + 1))
+      map_sum (starRingEnd ℂ) (fun j : ℕ => AddCircle.fourier (j : ℤ) x) (Finset.range (N + 1))
   rw [hs, Finset.sum_mul]
   simp_rw [Finset.mul_sum]
   rw [Finset.sum_comm]
@@ -104,9 +105,9 @@ theorem circleFejerKernel_fourier (N : ℕ) (x : UnitAddCircle) :
   apply Finset.sum_congr rfl
   intro j hj
   apply congrArg (fun z : ℂ => (N + 1 : ℂ)⁻¹ * z)
-  have hjstar : Star.star (fourier (j : ℤ) x) = fourier (-(j : ℤ)) x := by
-    simpa only [RCLike.star_def] using (fourier_neg (n := (j : ℤ)) (x := x)).symm
-  rw [hjstar, mul_comm, ← fourier_add, sub_eq_add_neg]
+  have hjstar : Star.star (AddCircle.fourier (j : ℤ) x) = AddCircle.fourier (-(j : ℤ)) x := by
+    simpa only [RCLike.star_def] using (AddCircle.fourier_neg (n := (j : ℤ)) (x := x)).symm
+  rw [hjstar, mul_comm, ← AddCircle.fourier_add, sub_eq_add_neg]
 
 private theorem circleIntegral_mul_sub_swap (f g : UnitAddCircle → ℂ) (x : UnitAddCircle) :
     (∫ t, f t * g (x - t) ∂AddCircle.haarAddCircle) =
@@ -123,8 +124,8 @@ private theorem circleIntegral_mul_sub_swap (f g : UnitAddCircle → ℂ) (x : U
 after the Haar-preserving substitution t↦x−t. -/
 private theorem circleFourier_integral_translate
     (f : Lp ℂ ∞ (AddCircle.haarAddCircle : Measure UnitAddCircle)) (n : ℤ) (x : UnitAddCircle) :
-    (∫ t, f t * fourier n (x - t) ∂AddCircle.haarAddCircle) =
-      fourierCoeff (f : UnitAddCircle → ℂ) n * fourier n x := by
+    (∫ t, f t * AddCircle.fourier n (x - t) ∂AddCircle.haarAddCircle) =
+      AddCircle.fourierCoeff (f : UnitAddCircle → ℂ) n * AddCircle.fourier n x := by
   rw [circleIntegral_mul_sub_swap]
   simpa only [smul_eq_mul] using
     AddCircle.fourier_integral_convolution (f : UnitAddCircle → ℂ) n x
@@ -133,7 +134,7 @@ private theorem circleFourier_integral_translate
 with the Haar-preserving subtraction map. -/
 private theorem circleFourier_translate_integrable
     (f : Lp ℂ ∞ (AddCircle.haarAddCircle : Measure UnitAddCircle)) (n : ℤ) (x : UnitAddCircle) :
-    Integrable (fun t => f t * fourier n (x - t)) AddCircle.haarAddCircle := by
+    Integrable (fun t => f t * AddCircle.fourier n (x - t)) AddCircle.haarAddCircle := by
   have hf : Integrable (f : UnitAddCircle → ℂ) AddCircle.haarAddCircle :=
     memLp_one_iff_integrable.mp ((Lp.memLp f).mono_exponent (by simp : (1 : ℝ≥0∞) ≤ ∞))
   simpa only [sub_sub_cancel, smul_eq_mul, mul_comm] using
@@ -154,7 +155,7 @@ theorem circleFejerPolynomial_eq_integral
   have he : (fun t : UnitAddCircle => f t * circleFejerKernel N (x - t)) =
       (fun t : UnitAddCircle => (N + 1 : ℂ)⁻¹ •
         (∑ i ∈ Finset.range (N + 1), ∑ j ∈ Finset.range (N + 1),
-          f t * fourier ((i : ℤ) - j) (x - t))) := by
+          f t * AddCircle.fourier ((i : ℤ) - j) (x - t))) := by
     funext t
     rw [circleFejerKernel_fourier]
     simp only [smul_eq_mul, Finset.mul_sum]
@@ -169,9 +170,9 @@ theorem circleFejerPolynomial_eq_integral
       (fun (j : ℕ) hj => circleFourier_translate_integrable f ((i : ℤ) - (j : ℤ)) x))]
   have hInner (i : ℕ) :
       (∫ t : UnitAddCircle, ∑ j ∈ Finset.range (N + 1),
-        f t * fourier ((i : ℤ) - (j : ℤ)) (x - t) ∂AddCircle.haarAddCircle) =
+        f t * AddCircle.fourier ((i : ℤ) - (j : ℤ)) (x - t) ∂AddCircle.haarAddCircle) =
         ∑ j ∈ Finset.range (N + 1),
-          ∫ t : UnitAddCircle, f t * fourier ((i : ℤ) - (j : ℤ)) (x - t)
+          ∫ t : UnitAddCircle, f t * AddCircle.fourier ((i : ℤ) - (j : ℤ)) (x - t)
             ∂AddCircle.haarAddCircle := by
     exact integral_finsetSum (Finset.range (N + 1))
       (fun (j : ℕ) hj => circleFourier_translate_integrable f ((i : ℤ) - (j : ℤ)) x)

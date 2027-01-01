@@ -633,6 +633,7 @@ private lemma alg_shift (p) : ∀ m (w : Edge (N p m) → ℝ) (a : ℝ), alg p 
     rfl
   | m + 1, w, a => by
     rw [alg, alg, pick_shift]
+    dsimp only
     rw [alg_shift p m (fun i ↦ w (liftEdge (pick w) i)) a]
 
 private lemma good_alg (p) : ∀ m (z : Seq p m) (w), Good p m z w → alg p m w = z
@@ -640,6 +641,7 @@ private lemma good_alg (p) : ∀ m (z : Seq p m) (w), Good p m z w → alg p m w
     Subsingleton.elim (α := Unit) ..
   | m + 1, ⟨e, z⟩, w, h => by
     rw [alg, pick_wins h.1.1]
+    dsimp only
     congr 1
     have sub := good_alg p m z _ h.2
     change alg p m (fun i ↦ w (liftEdge e i) + (-w e)) = z at sub
@@ -904,7 +906,8 @@ private lemma moments (p m k : ℕ) (hp : p ≤ 1) :
   rw [integral_map (zm p m).aemeasurable (show Measurable (fun z : ℝ ↦
     z ^ k) by fun_prop).aestronglyMeasurable]
   unfold Z prodLT
-  simp_rw [← Real.exp_nat_mul, show ∀ (x : ℝ), (k : ℝ) * (-2 * x) = -(2 * k * x) by intro x; ring]
+  simp_rw [← Real.exp_natCast_mul,
+    show ∀ (x : ℝ), (k : ℝ) * (-2 * x) = -(2 * k * x) by intro x; ring]
   exact lap p m hp (s := 2 * k) (by positivity)
 
 private lemma prod_succ (p m k : ℕ) :
@@ -1065,7 +1068,7 @@ private lemma hlim (p : ℕ) (x : ℝ) :
   apply ((Real.continuous_exp.continuousAt.tendsto.comp lp).const_mul (x ^ (shape p - 1))).congr'
   filter_upwards [big, eventually_ge_atTop 1] with m h hm
   change _ * Real.exp (((m - 1 : ℕ) : ℝ) * Real.log _) = _
-  rw [height, ite_eq_left h, Real.exp_nat_mul,
+  rw [height, ite_eq_left h, Real.exp_natCast_mul,
     Real.exp_log (sub_pos.mpr ((div_lt_one (wpos hm)).mpr h))]
 
 private lemma envelope {p m} (hp : p ≤ 1) (hm : 3 ≤ m) {x : ℝ} (hx : 0 < x) :
@@ -1077,7 +1080,7 @@ private lemma envelope {p m} (hp : p ≤ 1) (hm : 3 ≤ m) {x : ℝ} (hx : 0 < x
     constructor
     · positivity
     · gcongr
-      rw [← Real.exp_log pp, ← Real.exp_nat_mul]
+      rw [← Real.exp_log pp, ← Real.exp_natCast_mul]
       apply Real.exp_monotone
       apply (decay (by omega) lt).2.trans
       have coef : (1 / 4 : ℝ) ≤ ((m - 1 : ℕ) : ℝ) / width p m := by

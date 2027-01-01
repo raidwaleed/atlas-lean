@@ -69,7 +69,7 @@ def derivedNC {p : ℤ} (N : NCCategoryModel R p) :
 /-- The object comparison is the actual factorization of the native NC localization lift. -/
 def derivedNCObjIso {p : ℤ} (N : NCCategoryModel R p) (E : GradedMixed R) :
     (derivedNC N).obj ((mixedQ R).obj E) ≅ DerivedCategory.Q.obj (N.diagram.complex.obj E) :=
-  Iso.refl _
+  eqToIso (Functor.congr_obj (Localization.Construction.fac _ _) E)
 
 /-- The actual derived ordinary-weight functor, lifted through the same mixed localization. -/
 def derivedWeight (R : Type u) [CommRing R] (p : ℤ) :
@@ -83,7 +83,8 @@ def derivedWeight (R : Type u) [CommRing R] (p : ℤ) :
 
 /-- Weight objects retain the actual factorization of the native localization lift. -/
 def derivedWeightObjIso (R : Type u) [CommRing R] (p : ℤ) (E : GradedMixed R) :
-    (derivedWeight R p).obj ((mixedQ R).obj E) ≅ DerivedCategory.Q.obj (E.weight p) := Iso.refl _
+    (derivedWeight R p).obj ((mixedQ R).obj E) ≅ DerivedCategory.Q.obj (E.weight p) :=
+  eqToIso (Functor.congr_obj (Localization.Construction.fac _ _) E)
 
 /-- Two actual NC models agree through their fixed complete coefficient comparisons. -/
 def ncModelIso {E : GradedMixed R} {p : ℤ}

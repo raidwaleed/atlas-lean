@@ -492,7 +492,7 @@ private def trace (K : Type) [Field K] [NumberField K] [Algebra K L] (t : 𝓞 L
 
 private theorem down (t : 𝓞 L) : ∃ r : 𝓞 K, algebraMap (𝓞 K) (𝓞 L) r = trace K t := by
   have e (g : L ≃ₐ[K] L) : g • trace K t = trace K t := by
-    rw [trace, Finset.smul_sum]
+    rw [trace, Finset.smul_sum (M := L ≃ₐ[K] L) (N := 𝓞 L)]
     exact Fintype.sum_bijective (fun h => g * h) (Group.mulLeft_bijective g) _ _
       (fun h => (mul_smul g h t).symm)
   have ef (g : L ≃ₐ[K] L) : g (trace K t : L) = (trace K t : L) :=

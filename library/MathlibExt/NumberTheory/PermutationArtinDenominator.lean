@@ -51,7 +51,7 @@ private lemma one_block {ι R : Type*} [Fintype ι] [Nonempty ι] [DecidableEq �
       intro h; apply ho; ext y; exact (tr x y).apply_eq_self_iff.mp h
     let x := Classical.arbitrary ι
     have cyc : σ.IsCycle := ⟨x,move x,fun y _ ↦ tr x y⟩
-    have su : σ.support = univ := by ext i; simp [mem_support,move]
+    have su : σ.supportFinset = univ := by ext i; simp [mem_supportFinset_iff,move]
     let v (τ : Perm ι) : R := ((sign τ : ℤ):R) * ∏ i, mat σ t (τ i) i
     have onlyTwo {τ : Perm ι} (h : ∀ i, τ i=i ∨ τ i=σ i) : τ=1 ∨ τ=σ := by
       by_cases hτ : τ=1; · exact Or.inl hτ

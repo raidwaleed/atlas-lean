@@ -467,8 +467,8 @@ theorem tendstoInDistribution_rankInverseNormal {Ω : Type*} [MeasurableSpace Ω
       (fun n => (measurable_rankInverseNormal hMeas c (n + i + 1) ⟨i, by omega⟩).aemeasurable)
       hlaw.aemeasurable hae
     refine ⟨h.forall_aemeasurable, hY.aemeasurable, ?_⟩
-    have heq : (⟨P.map fun ω => cdfQuantile (gaussianReal 0 1) (cdf (P.map (W 0)) (W i ω)),
-        inferInstance⟩ : ProbabilityMeasure ℝ) = ⟨P'.map Y, inferInstance⟩ :=
+    have heq : (P.map fun ω => cdfQuantile (gaussianReal 0 1)
+        (cdf (P.map (W 0)) (W i ω))).toProbabilityMeasure = (P'.map Y).toProbabilityMeasure :=
       Subtype.ext (hlaw.map_eq.trans hY.map_eq.symm)
     exact heq ▸ h.tendsto
 

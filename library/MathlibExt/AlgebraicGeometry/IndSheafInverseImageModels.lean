@@ -10,6 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
 public import MathlibExt.AlgebraicGeometry.IndSheafDerivedProperImageModels
 public import Mathlib.CategoryTheory.Localization.Predicate
+import Mathlib.Algebra.Category.Grp.AB
 import MathlibExt.AlgebraicGeometry.IndSheafSourceRequestsActualIndProperImageSource
 
 /-!

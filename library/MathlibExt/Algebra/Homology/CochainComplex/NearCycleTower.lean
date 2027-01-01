@@ -105,9 +105,9 @@ def quotientMap (p q : ℤ) (r s : ℕ) (hpq : p ≤ q)
     ((inclusion F p (p + (r : ℤ)) (by omega)).f n)
     ((inclusion F (p + (r : ℤ)) (q + (s : ℤ)) hcut).f n)
     ((inclusion F p q hpq).f n) (by
-      change (inclusion F q (q + (s : ℤ)) (by omega) ≫ inclusion F p q hpq).f n =
-        (inclusion F (p + (r : ℤ)) (q + (s : ℤ)) hcut ≫
-          inclusion F p (p + (r : ℤ)) (by omega)).f n
+      change (inclusion F (p + (r : ℤ)) (q + (s : ℤ)) hcut ≫
+          inclusion F p (p + (r : ℤ)) (by omega)).f n =
+        (inclusion F q (q + (s : ℤ)) (by omega) ≫ inclusion F p q hpq).f n
       rw [inclusion_comp, inclusion_comp])
 
 /-- The map of quotients commutes with the quotient projections and the inclusion of filtration

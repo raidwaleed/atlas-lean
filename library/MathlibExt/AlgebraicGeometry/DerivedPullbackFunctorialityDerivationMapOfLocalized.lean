@@ -13,6 +13,7 @@ import MathlibExt.AlgebraicGeometry.GlobalClosedPullbackLocalizedId
 import MathlibExt.AlgebraicGeometry.SimplicialWeakCobase
 import MathlibExt.Topology.Homotopy.BasepointChange
 import MathlibExt.Topology.Homotopy.FiberTransport
+import Mathlib.CategoryTheory.Limits.Types.Pushouts
 
 /-!
 # Independence of the lift for maps of global derivation spaces

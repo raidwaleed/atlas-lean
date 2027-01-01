@@ -81,7 +81,8 @@ example : Function.Bijective
   exact Prod.ext h1 h2
 
 /-- Along the unit ideal, the kernel of the second projection is `R × 0`. -/
-example : (↑) '' (RingHom.ker ((AlgHom.snd R R R).comp (amalgamatedDuplication (⊤ : Ideal R)).val) :
+example : (↑) '' (RingHom.ker (RingHomClass.toRingHom
+      ((AlgHom.snd R R R).comp (amalgamatedDuplication (⊤ : Ideal R)).val)) :
     Set (amalgamatedDuplication (⊤ : Ideal R))) = (Set.univ ×ˢ {0} : Set (R × R)) :=
   (amalgamatedDuplication_projections (⊤ : Ideal R)).2.2.2.1
 

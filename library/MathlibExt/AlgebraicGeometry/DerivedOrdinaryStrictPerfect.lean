@@ -10,6 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.DerivedOrdinaryCellModules
 public import MathlibExt.AlgebraicGeometry.DerivedOrdinaryCofibrantModules
 public import Mathlib.Algebra.Category.ModuleCat.Projective
+import Mathlib.RingTheory.Finiteness.Projective
 
 /-!
 # Strict perfect complexes and finite cell modules

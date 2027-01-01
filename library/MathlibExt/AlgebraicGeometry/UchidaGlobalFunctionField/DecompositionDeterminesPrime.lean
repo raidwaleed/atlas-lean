@@ -145,7 +145,8 @@ private theorem exists_mem_decompositionSubgroup_apply_ne
       rfl
     have hk : g₂ * h' * g₁⁻¹ ∈ A.decompositionSubgroup L := by
       rw [ValuationSubring.decompositionSubgroup, MulAction.mem_stabilizer_iff, mul_smul,
-        mul_smul, hh', smul_inv_smul]
+        mul_smul, hh']
+      exact smul_inv_smul g₂ A
     have hky := hall _ hk
     obtain ⟨i₁, hi₁⟩ := exists_castHom_of_artinSchreier p hy₀ g₁⁻¹
     have hmemE : g₁⁻¹ y₀ ∈ E := by

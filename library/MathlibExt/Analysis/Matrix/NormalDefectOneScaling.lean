@@ -80,7 +80,7 @@ private lemma unit_block (U : unitaryGroup (ι ⊕ Unit) ℂ) :
 omit [Fintype ι] [DecidableEq ι] in
 private lemma rank0 {j : Type*} [Fintype j] (A : Matrix ι j ℂ) (h : A.rank = 0) : A = 0 := by
   classical
-  have hz : A.mulVecLin.range=⊥ := Submodule.finrank_eq_zero.mp h
+  have hz : A.mulVecLin.range=⊥ := Submodule.finrank_eq_zero.mp (by simpa only [Matrix.finrank_range_mulVecLin] using h)
   apply Matrix.toLin'.injective; rw [map_zero]; exact LinearMap.range_eq_bot.mp hz
 
 private abbrev Completion (A : M ι) := ∃ B : M (ι ⊕ Unit), B.toBlocks₁₁ = A ∧ IsStarNormal B

@@ -22,6 +22,8 @@ import Mathlib.Analysis.Complex.AbelLimit
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.NumberTheory.Harmonic.Bounds
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+import Mathlib.GroupTheory.Perm.Basic
 
 /-!
 # Moments of the smallest cycle of a random permutation
@@ -137,14 +139,14 @@ private theorem cycle_count (α : Type*) [Fintype α] (hn : 0 < Fintype.card α)
         have hc : σ.IsCycle := by
           obtain ⟨x⟩ := Fintype.card_pos_iff.mp hn
           exact ⟨x, hm x, fun y _ ↦ hs.2 (Set.mem_univ x) (Set.mem_univ y)⟩
-        have hu : σ.support = univ := by ext x; simp [Perm.mem_support, hm]
+        have hu : σ.supportFinset = univ := by ext x; simp [Perm.mem_supportFinset_iff, hm]
         simp [hc.cycleType, hu]
       · intro ht
         have hc : σ.IsCycle := card_cycleType_eq_one.mp (by simp [ht])
-        have hu : σ.support = univ := eq_univ_of_card _ (by
+        have hu : σ.supportFinset = univ := eq_univ_of_card _ (by
           simpa [ht] using σ.sum_cycleType.symm)
         exact ⟨σ.bijOn fun _ ↦ Iff.rfl, fun x _ y _ ↦ hc.sameCycle
-          (Perm.mem_support.mp (hu ▸ mem_univ x)) (Perm.mem_support.mp (hu ▸ mem_univ y))⟩
+          (Perm.mem_supportFinset_iff.mp (hu ▸ mem_univ x)) (Perm.mem_supportFinset_iff.mp (hu ▸ mem_univ y))⟩
     simpa [Nat.card_eq_fintype_card, Fintype.card_subtype, hiff] using
       card_of_cycleType_singleton (α := α) h le_rfl
   · have hc : Fintype.card α = 1 := by omega
@@ -885,7 +887,7 @@ private theorem incr_exp_bound (hk : 0 < k) (h0 : p 0 = 1) (hnn : ∀ n, 0 ≤ p
           apply sum_le_sum
           intro j hj
           have hj' : j + 1 ≤ k := by simp only [mem_range] at hj; omega
-          rw [← exp_nat_mul]
+          rw [← exp_natCast_mul]
           calc exp (((j + 1 : ℕ) : ℝ) * (1 / k)) ≤ exp 1 := by
                 apply exp_le_exp.mpr
                 rw [mul_one_div, div_le_one hk']
@@ -897,7 +899,7 @@ private theorem incr_exp_bound (hk : 0 < k) (h0 : p 0 = 1) (hnn : ∀ n, 0 ≤ p
           push_cast; linarith
   have h := incr_bound hk h0 hnn hle hrec hx hN m
   have hx3 : exp (1 / k) ^ (3 * k) = exp 3 := by
-    rw [← exp_nat_mul]; congr 1; push_cast; field_simp
+    rw [← exp_natCast_mul]; congr 1; push_cast; field_simp
   have hxm : exp (1 / k) ^ m * exp (-1 / k) ^ m = 1 := by
     rw [← mul_pow, ← exp_add, neg_div, add_neg_cancel, exp_zero, one_pow]
   rw [hx3] at h
@@ -1080,7 +1082,7 @@ private theorem limit_rate (hk : 0 < k) (h0 : p 0 = 1) (hnn : ∀ n, 0 ≤ p n)
     rw [← hsplit, sub_add_cancel_left, abs_neg]
   rw [h1]
   have hrn : r ^ n = exp (-(n / k : ℝ)) := by
-    rw [hr, ← exp_nat_mul]; congr 1; ring
+    rw [hr, ← exp_natCast_mul]; congr 1; ring
   have hkey : r * (1 - r)⁻¹ ≤ k := by
     rw [← div_eq_mul_inv, div_le_iff₀ (by linarith)]
     have h2 : r * exp (1 / k) = 1 := by rw [hr, ← exp_add, neg_div, neg_add_cancel, exp_zero]

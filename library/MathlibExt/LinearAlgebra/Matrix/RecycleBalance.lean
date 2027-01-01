@@ -50,11 +50,11 @@ theorem no_nonnegative_recycle_balance_of_spectralRadius_ge_one {ι : Type*} [Fi
   have hstrict (i : ι) : (K *ᵥ x) i < x i := by
     simpa only [congrFun he i, Pi.add_apply] using lt_add_of_pos_left ((K *ᵥ x) i) (hf i)
   have hpos (i : ι) : 0 < x i := (hfeedback i).trans_lt (hstrict i)
-  obtain ⟨z, hz, hrad⟩ := spectrum.exists_nnNorm_eq_spectralRadius (K.map (algebraMap ℝ ℂ))
+  obtain ⟨z, hz, hrad⟩ := spectrum.exists_eNorm_eq_spectralRadius (K.map (algebraMap ℝ ℂ))
   have hz1 : 1 ≤ ‖z‖ := by
-    rw [← hrad] at hr
+    rw [← hrad, eNorm_eq_nnNorm] at hr
     exact_mod_cast hr
-  rw [← Matrix.spectrum_toLin', ← Module.End.hasEigenvalue_iff_mem_spectrum] at hz
+  rw [← Matrix.spectrum_mulVecLin, ← Module.End.hasEigenvalue_iff_mem_spectrum] at hz
   obtain ⟨v, hev, hv⟩ := hz.exists_hasEigenvector
   have heig : K.map (algebraMap ℝ ℂ) *ᵥ v = z • v := Module.End.mem_eigenspace_iff.mp hev
   obtain ⟨i, _, hmax⟩ := Finset.univ.exists_max_image (fun j ↦ ‖v j‖ / x j) Finset.univ_nonempty

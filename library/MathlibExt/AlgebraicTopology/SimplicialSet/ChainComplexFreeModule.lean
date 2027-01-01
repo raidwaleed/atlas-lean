@@ -164,7 +164,7 @@ section ShrinkUniverses
 
 private theorem shrinkCoproducts
     (R : Type u) [Ring R] [UnivLE.{w, u}] : HasCoproducts.{w} (ModuleCat.{u} R) := by
-  intro I
+  refine ⟨fun I => ?_⟩
   exact HasColimitsOfShape.of_small.{u, u} (ModuleCat.{u} R) (Discrete I)
 
 attribute [local instance] shrinkCoproducts

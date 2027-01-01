@@ -26,6 +26,7 @@ import Mathlib.Algebra.Module.SpanRankOperations
 import Mathlib.RingTheory.LocalRing.Length
 import Mathlib.RingTheory.Polynomial.Quotient
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.RingTheory.Flat.Localization
 
 @[expose] public section
 

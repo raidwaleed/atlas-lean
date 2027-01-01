@@ -152,7 +152,7 @@ private lemma rows {K : Type*} [Field K] [NumberField K] (θ : 𝓞 K)
     | add u v hu hv => simp only [map_add,hu,hv]
     | monomial n c => rw [← C_mul_X_pow_eq_monomial]; simp [← E,x,eq_intCast]
   have eq : span {(p:𝓞 K),aeval θ h}=J.map e := by
-    dsimp only [J]; rw [map_span,Set.image_pair,map_natCast,eval]
+    dsimp only [J]; rw [map_span,Set.image_pair,map_natCast,RingHom.coe_coe, eval]
   refine ⟨eq ▸ Ideal.map_isMaximal_of_equiv e,?_⟩
   rw [absNorm_apply,Submodule.cardQuot_apply,
     ← Nat.card_congr (Ideal.quotientEquiv _ _ e eq).toEquiv]

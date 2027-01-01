@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.AccessibleSets
 import Mathlib.Algebra.Order.Round
+import Mathlib.Algebra.Polynomial.Expand
 import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic.Linarith
 

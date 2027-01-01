@@ -25,7 +25,7 @@ private def reader (r : ℕ → ℚ) (j : ℕ) : lattice r →+ ℚ :=
   (lcoeff ℚ j).toAddMonoidHom.comp (lattice r).subtype
 
 private lemma read_gen (r : ℕ → ℚ) (i j : ℕ) : reader r j (generator r i) =
-    if i = j then r i else 0 := coeff_monomial_apply
+    if i = j then r i else 0 := (by exact coeff_monomial_apply.trans (if_congr eq_comm rfl rfl))
 
 private lemma independent (r : ℕ → ℚ) (hr : ∀ i, r i ≠ 0) : LinearIndependent ℤ (generator r) := by
   apply linearIndependent_iff'.mpr; intro T z hz j hj

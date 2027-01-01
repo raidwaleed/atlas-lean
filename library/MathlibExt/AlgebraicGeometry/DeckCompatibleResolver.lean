@@ -241,7 +241,7 @@ private theorem monoQuasiIsoPushout {U V X Y : D} {f : U ⟶ V} {g : X ⟶ Y}
   refine ⟨this, (HomologicalComplex.quasiIso_iff_acyclic_cokernel g).2 ?_⟩
   have := isIso_cokernel_map_of_isPushout sq
   have hc := (HomologicalComplex.quasiIso_iff_acyclic_cokernel f).1 hf.2
-  exact fun n ↦ (hc n).of_iso (asIso (cokernel.map _ _ _ _ sq.w))
+  exact fun n ↦ (hc n).of_iso (asIso (cokernel.map _ _ _ _ sq.w.symm))
 
 private theorem monoQuasiIsoSum {U V : ℤ → (D ⥤ D)} (f : ∀ n, U n ⟶ V n)
     (hf : ∀ n X, MonoQuasiIso ((f n).app X)) (X : D) :
@@ -422,6 +422,9 @@ public def homeomorphismResolution {V : TopCat.{0}} (d : V ≅ V) :
     Σ R : FunctorialResolution V, DeckResolutionComparison R d := by
   let F := cochainPushforward d.hom
   let E := sheafPushforwardEquivalence d
+  -- Named here, since instance search looks for an initial sheaf first and doesn't finish.
+  have : E.functor.PreservesZeroMorphisms := preservesZeroMorphisms_of_isLeftAdjoint _
+  have : E.inverse.PreservesZeroMorphisms := preservesZeroMorphisms_of_isLeftAdjoint _
   have : F.IsEquivalence := (E.mapHomologicalComplex (.up ℤ)).isEquivalence_functor
   have : E.functor.Additive := preservesFiniteColimits_le_additiveFunctor _ _ E.functor
     (by infer_instance)

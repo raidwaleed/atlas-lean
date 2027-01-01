@@ -68,7 +68,8 @@ public theorem exists_conj_action (ρ : G →* Rˣ) (ι : L →ₐ[Z] R)
       map_mul' := fun a b => hfu _ _ _ (by
         rw [map_mul, ← mul_assoc, hf, mul_assoc, hf, ← mul_assoc, ← map_mul])
       map_add' := fun a b => hfu _ _ _ (by rw [map_add, mul_add, hf, hf, ← add_mul, ← map_add])
-      commutes' := fun z => hfu _ _ _ (by rw [ι.commutes, Algebra.commutes]) }
+      map_smul' := fun c a => hfu _ _ _ (by
+        rw [map_smul, mul_smul_comm, hf, map_smul, smul_mul_assoc]) }
   exact ⟨{ toFun := σ
            map_one' := AlgEquiv.ext h1
            map_mul' := fun a b => AlgEquiv.ext (hmul a b) }, hf⟩

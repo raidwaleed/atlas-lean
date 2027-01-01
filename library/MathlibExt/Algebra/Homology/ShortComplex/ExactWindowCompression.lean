@@ -96,13 +96,13 @@ force an isomorphism on the original middle graded component. -/
 theorem isIso_middle_of_isIso_outer (φ : S ⟶ T) (hS : S.IsComplex) (hT : T.IsComplex)
     (hES : S.Exact) (hET : T.Exact)
     [IsIso (cokernel.map (S.map' 0 1) (T.map' 0 1)
-      (app' φ 0) (app' φ 1) (naturality' φ 0 1))]
+      (app' φ 0) (app' φ 1) (naturality' φ 0 1).symm)]
     [IsIso (kernel.map (S.map' 3 4) (T.map' 3 4)
       (app' φ 3) (app' φ 4) (naturality' φ 3 4))] : IsIso (app' φ 2) := by
   let m := map φ hS hT
   have : IsIso m.τ₁ := by
     change IsIso (cokernel.map (S.map' 0 1) (T.map' 0 1)
-      (app' φ 0) (app' φ 1) (naturality' φ 0 1))
+      (app' φ 0) (app' φ 1) (naturality' φ 0 1).symm)
     infer_instance
   have : IsIso m.τ₃ := by
     change IsIso (kernel.map (S.map' 3 4) (T.map' 3 4)
@@ -118,7 +118,7 @@ theorem isIso_middle_of_component_conditions (φ : S ⟶ T)
     [Epi (app' φ 0)] [IsIso (app' φ 1)] [IsIso (app' φ 3)] [Mono (app' φ 4)] :
     IsIso (app' φ 2) := by
   have : IsIso (cokernel.map (S.map' 0 1) (T.map' 0 1)
-      (app' φ 0) (app' φ 1) (naturality' φ 0 1)) := inferInstance
+      (app' φ 0) (app' φ 1) (naturality' φ 0 1).symm) := inferInstance
   have : IsIso (kernel.map (S.map' 3 4) (T.map' 3 4)
       (app' φ 3) (app' φ 4) (naturality' φ 3 4)) := inferInstance
   exact isIso_middle_of_isIso_outer φ hS hT hES hET

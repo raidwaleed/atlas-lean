@@ -13,6 +13,7 @@ import MathlibExt.Analysis.AMR22Problem2070.DegreeOne
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-! # Descent of the two exponential functions through the sewn coordinate -/
 

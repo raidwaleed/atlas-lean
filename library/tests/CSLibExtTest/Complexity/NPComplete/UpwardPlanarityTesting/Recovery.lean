@@ -29,7 +29,7 @@ example : sizeAt singleLink (3, 4, false) = 2 ∧ sizeAt singleLink (4, 3, true)
 example : (1, 5) ∈ template 2 ∧ (8, 4) ∈ template 2 ∧ (4, 8) ∉ template 2 := by decide
 
 example : ¬UpwardPlanarityTestingFeasible (emit singleLink) := by
-  have valid : Valid singleLink := by simp [singleLink, Valid]; grind
+  have valid : Valid singleLink := by simp [singleLink, Valid]
   intro draw
   obtain ⟨f, mag, supp, div⟩ := recover valid draw
   have nonzero := mag 3 3 true 2 (by simp [singleLink])

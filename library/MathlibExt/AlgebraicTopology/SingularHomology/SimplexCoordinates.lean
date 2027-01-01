@@ -160,6 +160,7 @@ lemma push_apply (f : X ⟶ Y) (c : Outside A n →₀ G) (τ : Outside B n) :
     push A G n B f c τ = ∑ σ ∈ c.support with (TopCat.toSSet.map f).app _ σ.val = τ.val, c σ := by
   change Finsupp.mapDomain _ c τ.val = _
   simp [Finsupp.mapDomain, Finsupp.sum, Finsupp.single_apply, Finset.sum_ite]
+  simp [eq_comm]
 
 private lemma restrict_single (τ : (TopCat.toSSet.obj Y) _⦋n⦌) (g : G) :
     Finsupp.subtypeDomain (fun σ => ¬ Set.range (Y.toSSetObjEquiv _ σ) ⊆ B)

@@ -88,7 +88,7 @@ theorem cokernelComparisonInverse_projection :
 
 /-- The actual native cokernel map and its constructed inverse cancel on the original quotient. -/
 theorem cokernelComparison_hom_inv :
-    cokernel.map a a' f p w ≫ cokernelComparisonInverse a a' f p w hk = 𝟙 _ := by
+    cokernel.map a a' f p w.symm ≫ cokernelComparisonInverse a a' f p w hk = 𝟙 _ := by
   apply (cancel_epi (cokernel.π a)).1
   rw [← Category.assoc]
   change (cokernel.π a ≫ cokernel.desc a (p ≫ cokernel.π a') _) ≫ _ = _
@@ -97,22 +97,23 @@ theorem cokernelComparison_hom_inv :
 
 /-- The inverse comparison returns the original target quotient projection. -/
 theorem cokernelComparisonCoverDesc_map :
-    cokernelComparisonCoverDesc a p hk ≫ cokernel.map a a' f p w = cokernel.π a' := by
+    cokernelComparisonCoverDesc a p hk ≫ cokernel.map a a' f p w.symm = cokernel.π a' := by
   apply (cancel_epi p).1
   rw [← Category.assoc, cokernelComparisonCoverDesc_projection]
   exact cokernel.π_desc _ _ _
 
 /-- The constructed inverse and actual native cokernel map cancel on the target quotient. -/
 theorem cokernelComparison_inv_hom :
-    cokernelComparisonInverse a a' f p w hk ≫ cokernel.map a a' f p w = 𝟙 _ := by
+    cokernelComparisonInverse a a' f p w hk ≫ cokernel.map a a' f p w.symm = 𝟙 _ := by
   apply (cancel_epi (cokernel.π a')).1
   rw [← Category.assoc, cokernelComparisonInverse_projection,
     cokernelComparisonCoverDesc_map, Category.comp_id]
+  omega
 
 /-- An epic cover gives an actual quotient isomorphism when both subobjects
 map epically and the cover kernel is contained in the original subobject. -/
 def cokernelComparisonIsoOfEpi : cokernel a ≅ cokernel a' where
-  hom := cokernel.map a a' f p w
+  hom := cokernel.map a a' f p w.symm
   inv := cokernelComparisonInverse a a' f p w hk
   hom_inv_id := cokernelComparison_hom_inv a a' f p w hk
   inv_hom_id := cokernelComparison_inv_hom a a' f p w hk

@@ -75,12 +75,12 @@ private instance : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
 private def e : A ≃ₜ Circle := AddCircle.homeomorphCircle one_ne_zero
 private def z (x : A) : ℂ := (e x : ℂ)
 
-private theorem z_cont : Continuous z := continuous_subtype_val.comp e.continuous
+private theorem z_cont : Continuous z := continuous_subtypeVal.comp e.continuous
 private theorem z_norm (x : A) : ‖z x‖ = 1 := Circle.norm_coe (e x)
 private theorem z_ne (x : A) : z x ≠ 0 := Circle.coe_ne_zero (e x)
 
-private theorem fourier_eq_zpow (j : ℤ) (x : A) : fourier j x = z x ^ j := by
-  rw [fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow, z, e,
+private theorem fourier_eq_zpow (j : ℤ) (x : A) : AddCircle.fourier j x = z x ^ j := by
+  rw [AddCircle.fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow, z, e,
     AddCircle.homeomorphCircle_apply]
 
 private def moment (ν : Measure A) (n : ℕ) (g : A → ℂ) : ℂ :=
@@ -113,7 +113,7 @@ private theorem continuous_integrable {ν : Measure A} [IsFiniteMeasure ν] (g :
 
 private theorem tendsto_basic {ν : Measure A}
     (h : Tendsto (fun n : ℕ => ∫ x, z x ^ n ∂ν) atTop (𝓝 0)) (j : ℤ) :
-    Tendsto (fun n : ℕ => moment ν n (fourier j)) atTop (𝓝 0) := by
+    Tendsto (fun n : ℕ => moment ν n (AddCircle.fourier j)) atTop (𝓝 0) := by
   let k (n : ℕ) := ((n : ℤ) + j).toNat
   have hk : Tendsto k atTop atTop := by
     refine tendsto_atTop.2 fun m => ?_
@@ -123,7 +123,7 @@ private theorem tendsto_basic {ν : Measure A}
   apply (h.comp hk).congr'
   filter_upwards [eventually_ge_atTop j.natAbs] with n hn
   have hj : 0 ≤ (n : ℤ) + j := by omega
-  change (∫ x, z x ^ k n ∂ν) = moment ν n (fourier j)
+  change (∫ x, z x ^ k n ∂ν) = moment ν n (AddCircle.fourier j)
   unfold moment
   congr 1
   funext x
@@ -132,7 +132,7 @@ private theorem tendsto_basic {ν : Measure A}
 
 private theorem tendsto_span {ν : Measure A} [IsFiniteMeasure ν]
     (h : Tendsto (fun n : ℕ => ∫ x, z x ^ n ∂ν) atTop (𝓝 0))
-    {g : C(A, ℂ)} (hg : g ∈ Submodule.span ℂ (range (fourier (T := 1)))) :
+    {g : C(A, ℂ)} (hg : g ∈ Submodule.span ℂ (range (AddCircle.fourier (T := 1)))) :
     Tendsto (fun n : ℕ => moment ν n g) atTop (𝓝 0) := by
   induction hg using Submodule.span_induction with
   | mem g hg =>
@@ -141,14 +141,14 @@ private theorem tendsto_span {ν : Measure A} [IsFiniteMeasure ν]
   | zero => simp [moment]
   | add g q _ _ hg hq =>
     have heq (n : ℕ) : moment ν n (g + q : C(A, ℂ)) = moment ν n g + moment ν n q := by
-      simp only [moment, ContinuousMap.add_apply, mul_add]
+      simp only [moment, add_apply, mul_add]
       exact integral_add (weighted_int n (continuous_integrable g))
         (weighted_int n (continuous_integrable q))
     simpa only [heq, add_zero] using hg.add hq
   | smul c g _ hg =>
     have heq (n : ℕ) : moment ν n (c • g : C(A, ℂ)) = c * moment ν n g := by
       unfold moment
-      simp only [ContinuousMap.smul_apply, smul_eq_mul, mul_left_comm (z _ ^ n) c]
+      simp only [smul_apply, smul_eq_mul, mul_left_comm (z _ ^ n) c]
       exact integral_const_mul _ _
     simpa only [heq, mul_zero] using tendsto_const_nhds.mul hg
 
@@ -163,8 +163,8 @@ private theorem tendsto_weighted {ν : Measure A} [IsFiniteMeasure ν]
   let δ : ℝ := (ε / 3) / (ν.real univ + 1)
   have hm : 0 ≤ ν.real univ := ENNReal.toReal_nonneg
   have hδ : 0 < δ := by dsimp [δ]; positivity
-  have hG : G ∈ closure (↑(Submodule.span ℂ (range (fourier (T := 1)))) : Set C(A, ℂ)) := by
-    rw [← Submodule.topologicalClosure_coe, span_fourier_closure_eq_top]
+  have hG : G ∈ closure (↑(Submodule.span ℂ (range (AddCircle.fourier (T := 1)))) : Set C(A, ℂ)) := by
+    rw [← Submodule.topologicalClosure_coe, AddCircle.span_fourier_closure_eq_top]
     exact Submodule.mem_top
   obtain ⟨q, hq, hGq⟩ := Metric.mem_closure_iff.mp hG δ hδ
   have hq_lim := Metric.tendsto_nhds.mp (tendsto_span h hq) (ε / 3) (by positivity)
@@ -212,7 +212,7 @@ theorem tendsto_integral_pow_mul_of_tendsto_integral_pow
     (hf : MeasureTheory.Integrable f μ) :
     Filter.Tendsto (fun n : ℕ => ∫ z, z ^ n * f z ∂μ) Filter.atTop (nhds 0) := by
   have hme : MeasurableEmbedding z :=
-    (MeasurableEmbedding.subtype_coe Metric.isClosed_sphere.measurableSet).comp
+    (MeasurableEmbedding.subtypeVal Metric.isClosed_sphere.measurableSet).comp
       e.measurableEmbedding
   have hr : range z = Metric.sphere (0 : ℂ) 1 := by
     ext y

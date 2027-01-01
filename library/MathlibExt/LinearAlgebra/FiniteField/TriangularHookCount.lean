@@ -76,8 +76,8 @@ private theorem border_rank (A : M K n) (c : V K n) : (border A c).rank =
   have hspan : Submodule.span K (Set.range (border A c).col) = D.map pad := by
     change Submodule.span K (Set.range (pad ∘ Fin.snoc (α := fun _ => V K n) A.col c)) = _
     rw [Set.range_comp, ← Submodule.map_span, Fin.range_snoc, Submodule.span_insert, sup_comm]
-  rw [rank_eq_finrank_span_cols, hspan, ← (Submodule.equivMapOfInjective pad pad_inj D).finrank_eq,
-    Matrix.range_mulVecLin, A.rank_eq_finrank_span_cols]
+  rw [← finrank_span_range_col, hspan, ← (Submodule.equivMapOfInjective pad pad_inj D).finrank_eq,
+    Matrix.range_mulVecLin, ← A.finrank_span_range_col]
   change finrank K (S ⊔ Submodule.span K {c} : Submodule K (V K n)) =
     if c ∈ S then finrank K S else finrank K S + 1
   split_ifs with hc
@@ -132,8 +132,8 @@ private theorem strict_nil {n : ℕ} (A : Good K n) : A.val ^ n = 0 := by
 private theorem rk_zero {A : M K n} : A.rank = 0 ↔ A = 0 := by
   constructor
   · intro h; apply Matrix.toLin'.injective
-    change finrank K A.toLin'.range = 0 at h
-    simpa only [map_zero, LinearMap.range_eq_bot] using Submodule.finrank_eq_zero.mp h
+    rw [← A.finrank_range_mulVecLin, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
+    exact h.trans (map_zero _).symm
   · rintro rfl; simp
 
 /-- A nonzero power of a nilpotent operator has strictly greater rank than the next power. -/
@@ -141,7 +141,8 @@ private theorem drop (A : Good K n) (j : ℕ) (hj : (A.val ^ j).rank ≠ 0) :
     (A.val ^ (j+1)).rank < (A.val ^ j).rank := by
   let F := Matrix.toLinAlgEquiv' A.val
   have rz (t : ℕ) : finrank K (F^t).range = (A.val ^ t).rank := by
-    rw [show F ^ t = Matrix.toLinAlgEquiv' (A.val ^ t) from (map_pow ..).symm]; rfl
+    rw [show F ^ t = Matrix.toLinAlgEquiv' (A.val ^ t) from (map_pow ..).symm]
+    exact finrank_range_mulVecLin _
   have hn : F^n = 0 := by rw [show F ^ n = Matrix.toLinAlgEquiv' (A.val ^ n) from (map_pow ..).symm,
     strict_nil, map_zero]
   have inc : (F ^ j).ker ≤ (F ^ (j + 1)).ker := by rw [pow_succ']; apply ker_le_ker_comp
@@ -249,7 +250,7 @@ private theorem fiber [Finite K] (A : Good K n) (r : ℕ) :
       ite_false, add_zero]
     change Nat.card A.val.mulVecLin.range = _
     rw [Module.natCard_eq_pow_finrank (K := K),
-      show finrank K A.val.mulVecLin.range = _ from hook_rank hh]
+      A.val.finrank_range_mulVecLin, hook_rank hh]
   · by_cases hp : Hook A.val r
     · simp only [eq_false hh, eq_true hp, false_and, true_and, false_or, ite_false, ite_true,
         zero_add]
@@ -258,11 +259,10 @@ private theorem fiber [Finite K] (A : Good K n) (r : ℕ) :
       rw [Set.ncard_compl _ (Set.toFinite _), Nat.card_fun, Nat.card_fin]
       congr 1
       cases r with
-      | zero => simp [F]
+      | zero => simp [F, Module.End.one_eq_id]
       | succ r =>
         have hf := F.finrank_range_add_finrank_ker
-        change (A.val ^ (r + 1)).rank + _ = _ at hf
-        rw [hp r, finrank_fin_fun] at hf
+        rw [finrank_range_mulVecLin, hp r, finrank_fin_fun] at hf
         change Nat.card F.ker = _
         rw [Module.natCard_eq_pow_finrank (K := K)]; simp [show finrank K F.ker = n - 1 by omega]
     · simp only [eq_false hh, eq_false hp, false_and, or_false, ite_false, add_zero]

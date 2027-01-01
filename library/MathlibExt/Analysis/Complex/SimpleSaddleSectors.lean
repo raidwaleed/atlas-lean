@@ -15,6 +15,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import MathlibExt.Analysis.Complex.InjectiveHolomorphic
 import MathlibExt.Analysis.Complex.LocalNormalForm
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Descending sectors at a simple saddle of a holomorphic modulus

@@ -106,7 +106,7 @@ theorem fix_support {m : ℕ} (hm : 4 ≤ m) {Ω : Type} [Finite Ω] {h : Br m �
   have hpow : ∀ g ∈ Ga m, ∀ p, z p ≠ p → ∃ i : ℤ, h g p = (z ^ i) p := by
     intro g hg p hp
     have h1 := hcyc g hg _ (Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.2
-      (Equiv.Perm.mem_support.2 hp))
+      (Equiv.Perm.mem_supportFinset_iff.2 hp))
     have h2 : z.cycleOf p (h g p) = h g (z p) := by
       have := congrArg (fun σ : Equiv.Perm Ω => σ p) h1.eq
       simp only [Equiv.Perm.mul_apply, Equiv.Perm.cycleOf_apply_self] at this
@@ -164,14 +164,14 @@ theorem sq_eq_one_aux : ∀ (m : ℕ), 4 ≤ m → ∀ (Ω : Type) [Finite Ω], 
     have hfix := hM.fix_support (by omega) (fun Ω' _ hΩ' k hk =>
       hk.trivial_of_card (by omega) (ih (m - 3) (by omega) (by omega) Ω' (by omega) k hk).1 hΩ')
       hzc (by omega)
-    have hcard : z.support.card ≤ 2 ∨ 3 ≤ z.support.card := by omega
+    have hcard : z.supportFinset.card ≤ 2 ∨ 3 ≤ z.supportFinset.card := by omega
     rcases hcard with hc | hc
     · -- the commuting permutation is trivial
       have hz1 : z = 1 := by
         have hs := hh.sign_eq_one hm gz
-        rcases Nat.lt_or_ge z.support.card 2 with h1 | h1
-        · exact Equiv.Perm.card_support_le_one.1 (by omega)
-        · have h2 := Equiv.Perm.card_support_eq_two.1 (le_antisymm hc h1)
+        rcases Nat.lt_or_ge z.supportFinset.card 2 with h1 | h1
+        · exact Equiv.Perm.card_supportFinset_le_one.1 (by omega)
+        · have h2 := Equiv.Perm.card_supportFinset_eq_two.1 (le_antisymm hc h1)
           rw [← hz, h2.sign_eq] at hs
           exact absurd hs (by decide)
       have ht := hh.trivial_of_diff hm (i := m - 2) (by omega) hz1
@@ -185,8 +185,8 @@ theorem sq_eq_one_aux : ∀ (m : ℕ), 4 ≤ m → ∀ (Ω : Type) [Finite Ω], 
       obtain ⟨k, hk, hk'⟩ := hM.restrict (fun p => z p = p) (fun g hg p => by
         rw [hzp g hg]; exact (h (inclTo hle g)).injective.eq_iff)
       have hcF : Nat.card {p // z p = p} ≤ m - 3 + 1 := by
-        have h1 : Fintype.card {p // z p = p} + z.support.card = Fintype.card Ω := by
-          rw [Fintype.card_subtype, ← Finset.card_compl_add_card z.support]
+        have h1 : Fintype.card {p // z p = p} + z.supportFinset.card = Fintype.card Ω := by
+          rw [Fintype.card_subtype, ← Finset.card_compl_add_card z.supportFinset]
           congr 2
           ext p
           simp
@@ -205,8 +205,8 @@ theorem sq_eq_one_aux : ∀ (m : ℕ), 4 ≤ m → ∀ (Ω : Type) [Finite Ω], 
         · have h3 := hfix _ ga p hp
           rw [ea] at h3
           rw [Equiv.Perm.mul_apply, h3, h3]; rfl
-      · obtain ⟨p, hp⟩ := Finset.card_pos.1 (show 0 < z.support.card by omega)
-        exact ⟨p, fun g hg => hfix g hg p (Equiv.Perm.mem_support.1 hp)⟩
+      · obtain ⟨p, hp⟩ := Finset.card_pos.1 (show 0 < z.supportFinset.card by omega)
+        exact ⟨p, fun g hg => hfix g hg p (Equiv.Perm.mem_supportFinset_iff.1 hp)⟩
 
 end GHom
 

@@ -400,35 +400,35 @@ private noncomputable def stablePageZeroComparisonData (q : ℕ) :
   have hsa : so = sa := by
     apply Subtype.ext
     exact hPacket
-  let xi₀ (x : I) : EInt := x.1.1.1
-  let xi₃ (x : I) : EInt := x.1.1.2
-  let xn₀ (x : I) : ℤ := x.1.2.1
-  let xn₁ (x : I) : ℤ := x.1.2.2.1
-  let xn₂ (x : I) : ℤ := x.1.2.2.2
+  let xi₀ (x : I) : EInt := x.val.1.1
+  let xi₃ (x : I) : EInt := x.val.1.2
+  let xn₀ (x : I) : ℤ := x.val.2.1
+  let xn₁ (x : I) : ℤ := x.val.2.2.1
+  let xn₂ (x : I) : ℤ := x.val.2.2.2
   have hn (x : I) : xn₁ x = (core).deg (0, q) := by
     dsimp only [xn₁]
-    rw [x.2]
+    rw [x.property]
     exact
       (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat_deg
         (0, q)).symm
   have hn₁ (x : I) : xn₀ x + 1 = xn₁ x := by
     dsimp only [xn₀, xn₁]
-    rw [x.2]
+    rw [x.property]
     dsimp only [alignedPacket, an₀, an₁]
     omega
   have hn₂ (x : I) : xn₁ x + 1 = xn₂ x := by
     dsimp only [xn₁, xn₂]
-    rw [x.2]
+    rw [x.property]
   have hi₀₁ (x : I) : xi₀ x ≤ i₁ := by
     dsimp only [xi₀]
-    rw [x.2]
+    rw [x.property]
     dsimp only [alignedPacket, ai₀, i₁, rD,
       partialTotalHomologyPreviousIndex]
     simp only [WithBotTop.coe_le_coe]
     omega
   have hi₂₃ (x : I) : i₂ ≤ xi₃ x := by
     dsimp only [xi₃]
-    rw [x.2]
+    rw [x.property]
     dsimp only [alignedPacket, ai₃, i₂, rD]
     simp only [WithBotTop.coe_le_coe]
     omega
@@ -447,14 +447,14 @@ private noncomputable def stablePageZeroComparisonData (q : ℕ) :
       ((Y.spectralSequence core).page rS hrS).X (0, q) ≅ X₁ x := by
     have h₀ : xi₀ x = (core).i₀ rS (0, q) hrS := by
       dsimp only [xi₀]
-      rw [x.2]
+      rw [x.property]
       rw [CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat_i₀]
       dsimp only [alignedPacket, ai₀, rD, rS]
       congr 1
       omega
     have h₃ : xi₃ x = (core).i₃ rS (0, q) hrS := by
       dsimp only [xi₃]
-      rw [x.2]
+      rw [x.property]
       rw [CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat_i₃]
       dsimp only [alignedPacket, ai₃, rD, rS]
       congr 1
@@ -468,7 +468,7 @@ private noncomputable def stablePageZeroComparisonData (q : ℕ) :
         (mk₁ (homOfLE (show (⊥ : EInt) ≤ xi₀ x by simp)))) := by
       have hneg : xi₀ x = ((-rD : ℤ) : EInt) := by
         dsimp only [xi₀]
-        rw [x.2]
+        rw [x.property]
         dsimp only [alignedPacket, ai₀]
         congr 1
         omega
@@ -972,8 +972,8 @@ private noncomputable def stablePageZeroPublicCutData (q : ℕ) :
     dsimp only [i₁, partialTotalHomologyPreviousIndex]
     rfl
   have hi₂ : i₂ = (core).i₂ (0, q) := rfl
-  have hi₃ (x : I) : x.1 = (core).i₃ rS (0, q) hrS := by
-    rw [x.2]
+  have hi₃ (x : I) : x.val = (core).i₃ rS (0, q) hrS := by
+    rw [x.property]
     rw [CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat_i₃]
     dsimp only [i3P, rS]
     congr 1
@@ -983,13 +983,13 @@ private noncomputable def stablePageZeroPublicCutData (q : ℕ) :
     simp only [WithBotTop.coe_le_coe]
     omega
   have hi₁₂ : i₁ ≤ i₂ := partialTotalHomologyPreviousIndex_le 0
-  have hi₂₃ (x : I) : i₂ ≤ x.1 := by
-    rw [x.2]
+  have hi₂₃ (x : I) : i₂ ≤ x.val := by
+    rw [x.property]
     dsimp only [i₂, i3P]
     simp only [WithBotTop.coe_le_coe]
     omega
   have hiBot₁ : (⊥ : EInt) ≤ i₁ := by simp
-  have hi₃Top (x : I) : x.1 ≤ (⊤ : EInt) := by simp
+  have hi₃Top (x : I) : x.val ≤ (⊤ : EInt) := by simp
   let X₁ (x : I) := Y.E
     (homOfLE hi₀₁) (homOfLE hi₁₂) (homOfLE (hi₂₃ x))
     n₀ n₁ n₂ hn₁ hn₂
@@ -1003,7 +1003,7 @@ private noncomputable def stablePageZeroPublicCutData (q : ℕ) :
   let pageF (x : I) :
       ((Y.spectralSequence core).page rS hrS).X (0, q) ≅ X₁ x :=
     Y.spectralSequencePageXIso core rS hrS (0, q)
-      i₀ i₁ i₂ x.1 hi₀ hi₁ hi₂ (hi₃ x)
+      i₀ i₁ i₂ x.val hi₀ hi₁ hi₂ (hi₃ x)
       n₀ n₁ n₂ hn (hn₁ := hn₁) (hn₂ := hn₂)
   let leftF (x : I) : X₂ x ≅ X₁ x := by
     have hLeft : IsZero ((Y.H n₂).obj
@@ -1011,12 +1011,12 @@ private noncomputable def stablePageZeroPublicCutData (q : ℕ) :
       exact B.isZero_partialTotalSpectralObjectHObj_bot_to_neg
         n₂ (-(q : ℤ) - 2) (by omega)
     exact Y.isoMapFourδ₁Toδ₀'
-      (⊥ : EInt) i₀ i₁ i₂ x.1 (by simp)
+      (⊥ : EInt) i₀ i₁ i₂ x.val (by simp)
       hi₀₁ hi₁₂ (hi₂₃ x) n₀ n₁ n₂ hLeft
       (hn₁ := hn₁) (hn₂ := hn₂)
   let rightF (x : I) : X₂ x ⟶ X₃ x :=
     Y.mapFourδ₄Toδ₃'
-      (⊥ : EInt) i₁ i₂ x.1 ⊤ hiBot₁ hi₁₂ (hi₂₃ x)
+      (⊥ : EInt) i₁ i₂ x.val ⊤ hiBot₁ hi₁₂ (hi₂₃ x)
       (hi₃Top x) n₀ n₁ n₂ hn₁ hn₂
   have hpTarget : X₃ sp =
       B.partialTotalStableObj (0 + q) 0 := by

@@ -446,7 +446,7 @@ private noncomputable def continuousMapInclusionCLM :
 omit [R1Space X] [T2Space X] in
 @[simp]
 private theorem continuousMapInclusionCLM_apply (f : C(X, ℂ)) :
-    continuousMapInclusionCLM f = BoundedMeasurableFunction.ofContinuousMap f := rfl
+    continuousMapInclusionCLM f = BoundedMeasurableFunction.ofContinuousMap f := rfl.symm
 
 /-- **Bounded continuous-function functional of a regular complex measure.** Let `X` be an R₁
 topological space with its Borel measurable structure. Let `μ` be a complex measure with

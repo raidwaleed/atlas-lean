@@ -218,7 +218,7 @@ theorem rectangle_winding : AddCircle.windingNumber (FundamentalGroup.fromPath
           exact (AddCircle.coe_period 1).trans (detect_bottom hab gap (along b a v)).symm
         · intro v
           exact (AddCircle.coe_period 1).trans (detect_rung hab gap a ha (along 0 1 v)).symm
-  have e := AddCircle.windingNumber_eq_div ((rectangle ha hb).map d.continuous) realTurn lifts
+  have e := AddCircle.windingNumber_eq_div ((rectangle ha hb).map d.continuous) (⟨realTurn, by fun_prop⟩) lifts
   change (_ : ℝ) = (realTurn 1 - realTurn 0) / 1 at e
   rw [realTurn.target, realTurn.source] at e
   exact_mod_cast (show (AddCircle.windingNumber _ : ℝ) = 1 by simpa using e)

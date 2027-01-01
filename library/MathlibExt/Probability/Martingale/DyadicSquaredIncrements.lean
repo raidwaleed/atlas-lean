@@ -53,7 +53,7 @@ private lemma sum_isometry {ℱ : Filtration ℝ≥0 mΩ} {M : ℝ≥0 → Ω �
   let G : Filtration ℕ mΩ :=
     ⟨fun j => ℱ (t j), fun _ _ h => ℱ.mono (ht h), fun j => ℱ.le (t j)⟩
   have sampled : Martingale (M ∘ t) G μ :=
-    ⟨fun j => hM.stronglyAdapted _, fun _ _ h => hM.condExp_ae_eq (ht h)⟩
+    ⟨fun j => hM.stronglyAdapted _, fun h => hM.condExp_ae_eq (ht h)⟩
   change (∫ w, (∑ j ∈ range l, Y j w) ^ 2 ∂μ) = ∑ j ∈ range l, ∫ w, Y j w ^ 2 ∂μ
   induction l with
   | zero => simp

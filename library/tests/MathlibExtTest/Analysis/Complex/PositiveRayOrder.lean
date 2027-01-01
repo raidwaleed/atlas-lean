@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 import MathlibExt.Analysis.Complex.PositiveRayOrder
 
 /-! # Bounds with no restrictions outside the unit disc -/

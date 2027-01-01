@@ -25,6 +25,7 @@ private theorem count_rank_zero (K : Type*) [Field K] (m n : ℕ) :
   apply Subtype.ext
   apply Matrix.toLin'.injective
   have h := D.prop
+  simp only [← Matrix.finrank_range_mulVecLin] at h
   change Module.finrank K D.val.toLin'.range = 0 at h
   simpa only [map_zero, LinearMap.range_eq_bot] using Submodule.finrank_eq_zero.mp h
 

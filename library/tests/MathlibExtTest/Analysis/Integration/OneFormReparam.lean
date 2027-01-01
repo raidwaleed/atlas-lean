@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.Integration.OneFormReparam
+import Mathlib.Analysis.SpecialFunctions.NonIntegrable
 
 open Set OneFormReparam
 

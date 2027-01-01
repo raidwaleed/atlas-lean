@@ -276,6 +276,8 @@ private theorem exists_common_of_subsingleton [Subsingleton α]
     let z (m : ℤ) : β → FreeGroup α := fun i => x i * ((x i)⁻¹ * y i) ^ m
     have hz (m : ℤ) (u : Coprod (FreeGroup α) (FreeGroup β)) :
         (evalAt (z m)) u = (evalAt x) u * (((evalAt x) u)⁻¹ * (evalAt y) u) ^ m := by
+      have : IsMulCommutative (FreeGroup α) :=
+        FreeGroup.isMulCommutative_iff_subsingleton.2 inferInstance
       let _ : CommGroup (FreeGroup α) := { mul_comm := mul_comm' }
       let f (x : β → FreeGroup α) : Coprod (FreeGroup α) (FreeGroup β) →* FreeGroup α :=
         evalAt x

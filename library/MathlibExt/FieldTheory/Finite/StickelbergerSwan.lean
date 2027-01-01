@@ -19,6 +19,7 @@ import Mathlib.FieldTheory.SplittingField.Construction
 import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.RingTheory.MvPolynomial.Symmetric.FundamentalTheorem
+import Mathlib.RingTheory.MvPolynomial.Tower
 import Mathlib.RingTheory.Polynomial.Vieta
 import MathlibExt.Combinatorics.Enumerative.TranspositionCycleCount
 import MathlibExt.LinearAlgebra.Matrix.PencilDiscriminantDegree

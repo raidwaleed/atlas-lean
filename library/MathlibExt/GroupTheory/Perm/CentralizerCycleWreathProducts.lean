@@ -31,7 +31,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {g : Perm α}
 
 /-- The cycles of a given length, with fixed points supplying the cycles of length one. -/
 private abbrev Cycles (g : Perm α) (n : ℕ) :=
-  {c : g.cycleFactorsFinset // c.val.support.card = n} ⊕ {_x : Function.fixedPoints g // 1 = n}
+  {c : g.cycleFactorsFinset // c.val.supportFinset.card = n} ⊕ {_x : Function.fixedPoints g // 1 = n}
 
 private theorem card_cycles (g : Perm α) (n : ℕ) :
     Fintype.card (Cycles g n) = g.partition.parts.count n := by
@@ -59,7 +59,7 @@ private theorem exists_origin (b : Basis g) (x : α) :
     ∃ (n : ℕ) (c : Cycles g n), g.SameCycle (origin b c) x := by
   by_cases h : g x = x
   · exact ⟨1, .inr ⟨⟨x, h⟩, rfl⟩, SameCycle.rfl⟩
-  · have hc := cycleOf_mem_cycleFactorsFinset_iff.mpr (mem_support.mpr h)
+  · have hc := cycleOf_mem_cycleFactorsFinset_iff.mpr (mem_supportFinset_iff.mpr h)
     exact ⟨_, .inl ⟨⟨g.cycleOf x, hc⟩, rfl⟩, b.sameCycle hc⟩
 
 private abbrev Space (μ : Multiset ℕ) :=

@@ -33,8 +33,6 @@ variable (R : Type u) [CommSemiring R] (S : Type v) [CommSemiring S]
 def cancelBaseChangeSemiring : T ⊗[S] (S ⊗[R] A) ≃ₐ[T] T ⊗[R] A :=
   (AlgEquiv.ofLinearEquiv
     (_root_.TensorProduct.AlgebraTensorModule.cancelBaseChange R S T T A).symm
-    (by simp only [Algebra.TensorProduct.one_def,
-      _root_.TensorProduct.AlgebraTensorModule.cancelBaseChange_symm_tmul])
     (LinearMap.map_mul_of_map_mul_tmul
       (f := (_root_.TensorProduct.AlgebraTensorModule.cancelBaseChange R S T T A).symm.toLinearMap)
       (fun t t' a a' => by

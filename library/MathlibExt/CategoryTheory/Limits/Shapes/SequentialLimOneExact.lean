@@ -786,7 +786,7 @@ private noncomputable def sequentialLimOneSnakeInputHomOfProductEpi
       f₂ := p
       f₃ := cokernel.map
         (sequentialDifferenceShortComplexHom S)
-        (sequentialDifferenceShortComplexHom T) p p w
+        (sequentialDifferenceShortComplexHom T) p p w.symm
       comm₀₁ := by
         ext <;> simp [p]
       comm₁₂ := sequentialProductShortComplexMap_difference φ

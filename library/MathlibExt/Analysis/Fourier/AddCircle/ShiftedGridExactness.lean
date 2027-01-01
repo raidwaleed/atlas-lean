@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Analysis.Fourier.AddCircle
 import MathlibExt.Analysis.Fourier.AddCircle.FourierUniqueness
+import Mathlib.MeasureTheory.Group.Integral
 
 /-! # Exact integration on translated uniform grids -/
 

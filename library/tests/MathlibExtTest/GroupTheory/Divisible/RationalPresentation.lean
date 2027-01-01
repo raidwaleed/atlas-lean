@@ -44,6 +44,7 @@ private lemma five_reduced : part (ZMod 5) = ⊥ :=
   part_eq_bot_of_killed 5 (by decide) (ZModModule.char_nsmul_eq_zero 5)
 -- In a mixed group, the finite coordinate is the obstruction to lifting an element.
 example (q : ℚ) (a : ZMod 5) : (q, a) ∈ part (ℚ × ZMod 5) ↔ a = 0 := by
+  let _ : DivisibleBy ℚ ℤ := divisibleByOfSMulRightSurj ℚ ℤ (IsDivisibleBy.surjective_smul ℚ ℤ)
   rw [prod_mem_part, five_reduced, part_eq_top]; simp
 example : ¬ Function.Surjective (evaluation (ℚ × ZMod 5)) := by
   intro h; obtain ⟨v, hv⟩ := h (0, 1)

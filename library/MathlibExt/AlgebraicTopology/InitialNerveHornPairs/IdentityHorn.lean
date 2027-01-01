@@ -189,10 +189,8 @@ private def collapseRight (n : ℕ) : (right.{u} n).toSSet ⟶ Λ[n + 2, 0] :=
 private lemma agree (n : ℕ) :
     Subcomplex.homOfLE (inf_le_left : left.{u} n ⊓ right n ≤ _) ≫ collapseLeft n =
       Subcomplex.homOfLE inf_le_right ≫ collapseRight n := by
-  ext ⟨⟨m⟩⟩ x
-  apply Subtype.ext
-  apply stdSimplex.ext
-  intro i
+  ext ⟨⟨m⟩⟩ x i
+  apply congrArg Fin.val
   have hb := (mem_omitFace 1).mp x.property.1.2 i
   have hc := (mem_omitFace c).mp x.property.2.2 i
   have hbval : (1 : Fin (n + 5)).val = 1 := by simp

@@ -424,22 +424,22 @@ public theorem largest_remaining_root (w : α → ℝ) (hw : ∀ i, 0 ≤ w i) (
       (show (1 : Equiv.Perm α) ∈ (univ : Finset _).val by simp)]
     simp only [Multiset.mem_map, ← Finset.erase_val, Finset.mem_val, Finset.mem_erase,
       mem_univ, and_true]
-  have total (σ : Equiv.Perm α) : mass w σ + ∑ i ∈ σ.support, w i = 1 := by
+  have total (σ : Equiv.Perm α) : mass w σ + ∑ i ∈ σ.supportFinset, w i = 1 := by
     rw [show mass w σ = ∑ i ∈ univ with σ i = i, w i from (sum_filter ..).symm]
-    have eq : σ.support = univ.filter fun i ↦ ¬σ i = i := by ext; simp
+    have eq : σ.supportFinset = univ.filter fun i ↦ ¬σ i = i := by ext; simp
     rw [eq, sum_filter_add_sum_filter_not, hs]
   constructor
   · apply (H _).2
     have ne : Equiv.swap a b ≠ 1 := fun e ↦ hab (by
       simpa [hab] using congrArg (fun σ : Equiv.Perm α ↦ σ b) e)
     refine ⟨Equiv.swap a b, ne, ?_⟩
-    have h := total (Equiv.swap a b); rw [Equiv.Perm.support_swap hab] at h
+    have h := total (Equiv.swap a b); rw [Equiv.Perm.supportFinset_swap hab] at h
     simp [hab] at h; linarith
   · intro x hx; obtain ⟨σ, hσ, rfl⟩ := (H x).1 hx
     obtain ⟨i, hi⟩ := DFunLike.ne_iff.1 hσ
     change σ i ≠ i at hi
-    have ij : ({i, σ i} : Finset α) ⊆ σ.support := by
-      simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, Equiv.Perm.mem_support]
+    have ij : ({i, σ i} : Finset α) ⊆ σ.supportFinset := by
+      simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, Equiv.Perm.mem_supportFinset_iff]
       exact ⟨hi, fun eq ↦ hi (σ.injective eq)⟩
     have le := sum_le_sum_of_subset_of_nonneg (f := w) ij (fun j _ _ ↦ hw j)
     simp [Ne.symm hi] at le; linarith [least i (σ i) hi.symm, total σ]

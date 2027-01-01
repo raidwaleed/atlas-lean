@@ -109,19 +109,19 @@ structure MVSquare (S : Scheme.{u}) where
       ∃ V : ((toScheme S).obj Z).Opens, z ∈ V ∧ restrictι Z V ≫ f₁ = restrictι Z V ≫ f₂
 
 theorem injective_freeAbelianGroup_map {α β : Type*} {f : α → β} (hf : Function.Injective f) :
-    Function.Injective (FreeAbelianGroup.map f) := by
+    Function.Injective (FreeAddCommGroup.map f) := by
   rcases isEmpty_or_nonempty α with hα | hα
   · intro x y _
-    have h0 : ∀ z : FreeAbelianGroup α, z = 0 := fun z ↦ by
-      induction z using FreeAbelianGroup.induction_on with
+    have h0 : ∀ z : FreeAddCommGroup α, z = 0 := fun z ↦ by
+      induction z using FreeAddCommGroup.induction_on with
       | zero => rfl
       | of a => exact hα.elim a
       | neg a ih => exact hα.elim a
       | add a b ha hb => rw [ha, hb, add_zero]
     rw [h0 x, h0 y]
   · have hg := Function.leftInverse_invFun hf
-    refine Function.LeftInverse.injective (g := FreeAbelianGroup.map (Function.invFun f)) fun x ↦ ?_
-    rw [← FreeAbelianGroup.map_comp_apply, hg.comp_eq_id, FreeAbelianGroup.map_id_apply]
+    refine Function.LeftInverse.injective (g := FreeAddCommGroup.map (Function.invFun f)) fun x ↦ ?_
+    rw [← FreeAddCommGroup.map_comp_apply, hg.comp_eq_id, FreeAbelianGroup.map_id_apply]
 
 -- The free sheaf of a monomorphism is a monomorphism.
 theorem mono_freeSheaf_map {Y Z : S.ProEt} (p : Y ⟶ Z) [Mono p] :

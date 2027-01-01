@@ -14,6 +14,7 @@ public import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # The signed-permutation average for finite free additive convolution

@@ -349,7 +349,8 @@ open scoped Classical in
 public theorem classCoeff_of {G : Type*} [Group G] (x g : G) :
     classCoeff x (MonoidAlgebra.of ℤ G g) = if IsConj g x then 1 else 0 := by
   change Finsupp.mapDomain ConjClasses.mk (Finsupp.single g (1 : ℤ)) (ConjClasses.mk x) = _
-  simp only [Finsupp.mapDomain_single, Finsupp.single_apply, ConjClasses.mk_eq_mk_iff_isConj]
+  simp only [Finsupp.mapDomain_single, Finsupp.single_apply, ConjClasses.mk_eq_mk_iff_isConj,
+    isConj_comm (g := x)]
 
 -- Interchanging the two factors of a product does not change its class coefficient.
 public theorem classCoeff_mul_comm {G : Type*} [Group G] (x : G) (a b : MonoidAlgebra ℤ G) :

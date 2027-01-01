@@ -25,6 +25,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FunProp
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Logarithmic derivatives on the boundaries of a strip containing all zeros

@@ -14,6 +14,7 @@ public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-!
 # Determinants for matrices with a rank-one commutation relation

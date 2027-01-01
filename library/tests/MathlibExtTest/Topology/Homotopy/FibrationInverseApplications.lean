@@ -109,14 +109,14 @@ example : let D := TopCat.of (ℝ × Bool)
 -- section as ordinary homotopy inverse, but no vertical homotopy can connect the
 -- negative lift of 1 to the positive lift: it would cross 0 without leaving |x|=1.
 private abbrev fold : C(ℝ, ℝ≥0) :=
-  ⟨fun x => ⟨|x|, abs_nonneg x⟩, continuous_abs.subtype_mk _⟩
-private abbrev positive : C(ℝ≥0, ℝ) := ⟨Subtype.val, continuous_subtype_val⟩
+  ⟨fun x => .mk |x| (abs_nonneg x), continuous_abs.nnRealMk _⟩
+private abbrev positive : C(ℝ≥0, ℝ) := ⟨NNReal.toReal, NNReal.continuous_coe⟩
 
 example : (fold.comp positive).Homotopic (.id ℝ≥0) ∧ (positive.comp fold).Homotopic (.id ℝ) ∧
     ¬ ∃ k : C(ℝ, ℝ≥0), (∀ x, k x = fold x) ∧
       (positive.comp k).HomotopicWith (.id ℝ) (fun a => ∀ x, fold (a x) = fold x) := by
   refine ⟨⟨(Homotopy.refl (.id ℝ≥0)).cast ?_ rfl⟩, ⟨Homotopy.affine _ _⟩, ?_⟩
-  · ext x; exact (abs_of_nonneg x.2).symm
+  · ext x; exact (abs_of_nonneg x.coe_nonneg).symm
   · rintro ⟨k, hk, ⟨H⟩⟩
     let v := (H.toHomotopy.evalAt (-1)).toContinuousMap
     have zero : v 0 = 1 := by

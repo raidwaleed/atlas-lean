@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Foundations.Semantics.LTS.UntimedBackwardSimulation
+import Mathlib.Data.List.ReduceOption
 
 /-!
 # Tests for `CSLibExt.Foundations.Semantics.LTS.UntimedBackwardSimulation`

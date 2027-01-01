@@ -247,7 +247,7 @@ theorem targetScalarMap_middle_isIso : IsIso targetScalarMap.τ₂ := by
     rw [U.map_id, Category.comp_id, Category.id_comp]
   have : IsIso (U.map (𝟙 M)) := inferInstance
   have : IsIso targetScalarMap.τ₁ := by
-    change IsIso (cokernel.map (U.map two) (U.map two) (U.map (𝟙 M)) (U.map (𝟙 M)) hcomm)
+    change IsIso (cokernel.map (U.map two) (U.map two) (U.map (𝟙 M)) (U.map (𝟙 M)) hcomm.symm)
     infer_instance
   have : IsIso targetScalarMap.τ₃ := by
     change IsIso (kernel.map (U.map two) (U.map two) (U.map (𝟙 M)) (U.map (𝟙 M)) hcomm)

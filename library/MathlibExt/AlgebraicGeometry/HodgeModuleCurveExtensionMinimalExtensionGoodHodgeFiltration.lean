@@ -15,6 +15,7 @@ import Mathlib.RingTheory.Nilpotent.Basic
 import Mathlib.RingTheory.PowerSeries.Derivative
 import Mathlib.RingTheory.PowerSeries.Ideal
 import Mathlib.Tactic.Ring
+import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Goodness of the Hodge filtration on the minimal extension

@@ -112,5 +112,6 @@ public theorem fleck_dvd_sum_choose {p : ℕ} (hp : p.Prime) {j n : ℕ}
   rw [hxk, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
   simp only [ZMod.natCast_eq_natCast_iff]
   split_ifs <;> simp
+  all_goals tauto
 
 end Nat

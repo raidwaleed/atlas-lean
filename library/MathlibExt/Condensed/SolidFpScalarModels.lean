@@ -52,6 +52,13 @@ abbrev FpFunctions := ULift.{1} C(P.pair.toHuberPair.Space, ZMod p)
 /-- The function ring carries its actual pointwise commutative-ring structure. -/
 instance fpFunctionsCommRing : CommRing (FpFunctions p P) := inferInstance
 
+/-- Sheaves of types for the v-topology have coproducts indexed by any `I : Type 1`: sheafify the
+coproduct of presheaves. -/
+instance hasColimitsOfShape_discrete_vSheaf (I : Type 1) :
+    HasColimitsOfShape (Discrete I) (VSheaf p) :=
+  ⟨fun F ↦ HasColimit.mk ⟨Sheaf.sheafifyCocone (colimit.cocone _),
+    Sheaf.isColimitSheafifyCocone _ (colimit.isColimit (F ⋙ sheafToPresheaf _ _))⟩⟩
+
 /-- Strict total disconnectedness retains actual splittings of every etale cover. -/
 def IsStrictlyTotallyDisconnected : Prop :=
   IsTotallyDisconnected p P.tilt.pair ∧

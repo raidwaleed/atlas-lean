@@ -674,8 +674,8 @@ private lemma jacobiSym_eq_neg_one_pow {N q a₀ : ℕ}
     intro _ hdiv
     rw [hval p hp (hdiv p hp dvd_rfl), hp.factorization, Finsupp.single_apply]
     by_cases hpq : p = q
-    · rw [ite_eq_left hpq, ite_eq_left hpq, pow_one]
-    · rw [ite_eq_right hpq, ite_eq_right hpq, pow_zero]
+    · rw [ite_eq_left hpq, ite_eq_left hpq.symm, pow_one]
+    · rw [ite_eq_right hpq, ite_eq_right (Ne.symm hpq), pow_zero]
   | mul a b iha ihb =>
     intro hab hdiv
     have ha : a ≠ 0 := left_ne_zero_of_mul hab

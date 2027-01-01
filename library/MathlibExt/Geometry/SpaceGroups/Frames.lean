@@ -131,6 +131,7 @@ private theorem exists_isUnitSystem {G : Subgroup (EuclideanIsom 3)}
       have : R (b i) = toVec x := by
         ext j
         rw [hR, Basis.repr_self, Finsupp.single_apply, hx]
+        simp [eq_comm]
       change ‖R.symm (toVec x)‖ = 1
       rw [← this, LinearEquiv.symm_apply_apply]
       exact (hb i).2

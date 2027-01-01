@@ -75,7 +75,7 @@ private lemma not_relation (h : RowLinear L) (hs : S = active L o M)
     have hc := o.coeff_degree_ne_zero_iff.mpr hj
     rw [hk, ← hh] at hc
     simp only [coeff_X, Finsupp.single_left_inj one_ne_zero] at hc
-    have heq : x = (j, k) := by by_contra hne; simp [hne] at hc
+    have heq : x = (j, k) := by by_contra hne; simp [Ne.symm hne] at hc
     exact ⟨congrArg Prod.fst heq, by rw [heq, hk]⟩
   have hc := he x le_rfl
   rw [coeff_X, ite_eq_left rfl] at hc
@@ -188,7 +188,7 @@ private lemma series_le (hv : ∀ t, v t ∈ (relations L o S u t).dualAnnihilat
     apply (Submodule.mem_dualAnnihilator _).mp (hv t)
     refine ⟨0, by simp, fun y hy => ?_⟩
     have hne : x ≠ y := fun he => ht (he.symm ▸ hy)
-    simp [coeff_X, Finsupp.single_left_inj one_ne_zero, hne, form]
+    simp [coeff_X, Finsupp.single_left_inj one_ne_zero, hne, form, hne.symm]
   rw [hz, map_zero, o.degree_zero, map_zero, ← o.bot_eq_zero]
   exact bot_le
 
@@ -213,7 +213,7 @@ private lemma image_bounds (hv : ∀ t, v t ∈ (relations L o S u t).dualAnnihi
     rw [sum_eq_single_of_mem _ hx]
     · simpa [coeff_monomial] using hn
     · intro t _ ht
-      simp [coeff_monomial, ht]
+      simp [coeff_monomial, ht, ht.symm]
   have nz : series o D v (X x) ≠ 0 := fun h => hc (by simp [h])
   have he := o.le_degree (mem_support_iff.mpr hc)
   rw [AddEquiv.apply_symm_apply] at he

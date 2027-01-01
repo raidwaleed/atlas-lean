@@ -151,7 +151,7 @@ public theorem oneThirdFamily_hasseCoeff_eq_sum_multinomial {p : ℕ} [Fact p.Pr
     X 1 ^ 3) ^ (p - 1)).coeff t = _
   rw [hcubic, Finset.sum_pow_eq_sum_piAntidiag, MvPolynomial.coeff_sum]
   simp only [hprod, ← MvPolynomial.C_eq_natCast, MvPolynomial.coeff_C_mul,
-    MvPolynomial.coeff_monomial, mul_ite, mul_zero, ← Finset.sum_filter]
+    MvPolynomial.coeff_monomial, eq_comm (a := t), mul_ite, mul_zero, ← Finset.sum_filter]
   change ∑ k ∈ s.filter (fun k ↦ d k = t),
     (Nat.multinomial Finset.univ k : Polynomial (ZMod p)) *
       (lam ^ (k 1 + 2 * k 2) * (-1) ^ k 3) = _

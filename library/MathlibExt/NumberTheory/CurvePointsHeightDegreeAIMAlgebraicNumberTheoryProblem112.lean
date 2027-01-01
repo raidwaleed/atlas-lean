@@ -449,7 +449,7 @@ theorem coeff_ofCoeffs {R : Type} [CommRing R] {n : ℕ} (c : Indices n → R) (
   rw [ofCoeffs, coeff_sum, Finset.sum_eq_single a]
   · simp
   · intro b _ hb
-    exact (coeff_monomial _ _ _).trans (ite_eq_right (fun h => hb (Subtype.ext h)))
+    exact (coeff_monomial _ _ _).trans (ite_eq_right (fun h => hb (Subtype.ext h.symm)))
   · simp
 
 theorem deg_map {R K : Type} [CommRing R] [CommRing K] (f : R →+* K) (F : Plane R) :
@@ -564,7 +564,7 @@ theorem pigeon_jet {d : ℕ} (hd : 3 ≤ d) (p : ℕ) [hp : Fact p.Prime] (F : P
     rw [map_sub, show translate z (boxPoly a.1) - translate z (boxPoly b.1) + F * G =
         (translate z (boxPoly a.1) + F * boxPoly a.2) -
         (translate z (boxPoly b.1) + F * boxPoly b.2) by unfold G; ring,
-      coeff_sub, Int.cast_sub]
+      AddMonoidAlgebra.coeff_sub_apply, Int.cast_sub]
     exact sub_eq_zero.mpr he'
   refine ⟨a.1, b.1, ?_, G, hv⟩
   intro he
@@ -575,7 +575,8 @@ theorem pigeon_jet {d : ℕ} (hd : 3 ≤ d) (p : ℕ) [hp : Fact p.Prime] (F : P
   apply Prod.ext he
   funext i
   apply box_inj
-  simpa only [G, boxPoly, coeff_sub, coeff_ofCoeffs, Nat.cast_pow] using hz i.val
+  simpa only [G, boxPoly, AddMonoidAlgebra.coeff_sub_apply, coeff_ofCoeffs, Nat.cast_pow] using
+    hz i.val
 
 def weight (x : Point ℚ) (n : ℕ) : ℤ := ∏ i, ((x i).den : ℤ) ^ (n + 1)
 
@@ -834,7 +835,7 @@ theorem select_rows {I J : Type} [Fintype I] [Finite J] [DecidableEq I]
   let := Fintype.ofFinite J
   have hli := Matrix.mulVec_injective_iff.mp h
   have hr := Matrix.vecMul_surjective_iff_rank_eq_card.mp hli.vecMul_surjective
-  rw [Matrix.rank_eq_finrank_span_row] at hr
+  rw [← Matrix.finrank_span_range_row] at hr
   obtain ⟨κ, a, ha, hsp, hind⟩ := exists_linearIndependent' ℚ A.row
   have := Finite.of_injective a ha
   let := Fintype.ofFinite κ
@@ -931,7 +932,7 @@ theorem auxiliary_on_fibre {d : ℕ} (hd : 3 ≤ d) (p : ℕ) [Fact p.Prime] (z 
   have hq : Q.totalDegree ≤ d - 1 :=
     (totalDegree_sub _ _).trans (max_le (degree_ofCoeffs _) (degree_ofCoeffs _))
   have hcoeff (i : Indices (d - 1)) : Q.coeff i.val = ↑(a i).val - (b i).val := by
-    simp only [Q, boxPoly, coeff_sub, coeff_ofCoeffs]
+    simp only [Q, boxPoly, AddMonoidAlgebra.coeff_sub_apply, coeff_ofCoeffs]
   refine ⟨map (Int.castRingHom ℚ) Q, ?_, lt_of_le_of_lt ((deg_map _ _).trans hq) (by omega), ?_⟩
   · intro hz
     have h0 := (map_injective (Int.castRingHom ℚ) (Int.cast_injective (α := ℚ)))

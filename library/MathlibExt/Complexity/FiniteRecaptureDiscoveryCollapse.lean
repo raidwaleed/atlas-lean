@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Analysis.Polynomial.Basic
 import Mathlib.Tactic
+import Mathlib.Topology.Algebra.Polynomial
 
 @[expose] public section
 namespace MathlibExt.Probability

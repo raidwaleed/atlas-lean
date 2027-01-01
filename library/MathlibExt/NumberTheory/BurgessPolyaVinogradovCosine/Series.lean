@@ -137,7 +137,7 @@ private theorem wave_coe (k x : ℝ) : wave k (x : AddCircle (2 * π)) = ↑|cos
 private local instance instPeriod : Fact (0 < 2 * π) := ⟨by positivity⟩
 
 private theorem character (n : ℤ) (t : ℝ) :
-    fourier n (t : AddCircle (2 * π)) =
+    AddCircle.fourier n (t : AddCircle (2 * π)) =
       (↑(cos (n * t)) : ℂ) + ↑(sin (n * t)) * Complex.I := by
   rw [MathlibExt.Analysis.FourierConvergenceWanted.Analysis.fourier_coe_two_pi,
     ← Complex.exp_ofReal_mul_I]
@@ -146,9 +146,9 @@ private theorem character (n : ℤ) (t : ℝ) :
   ring
 
 private theorem wave_coeff (k : ℝ) (n : ℤ) :
-    fourierCoeff (wave k) n =
+    AddCircle.fourierCoeff (wave k) n =
       ↑((2 / π * ∫ t in (0 : ℝ)..π, |cos t - k| * cos (n * t)) / 2) := by
-  let f (t : ℝ) := fourier (-n) (t : AddCircle (2 * π)) • wave k (t : AddCircle (2 * π))
+  let f (t : ℝ) := AddCircle.fourier (-n) (t : AddCircle (2 * π)) • wave k (t : AddCircle (2 * π))
   have hf : Continuous f := by unfold f; fun_prop
   have hr := integral_comp_neg (a := 0) (b := π) f
   rw [neg_zero] at hr
@@ -170,11 +170,11 @@ private theorem invert {k : ℝ} (h : (2 * π)⁻¹ * ∫ t in (0 : ℝ)..(2 * �
     (c : ℕ → ℝ) (hc : ∀ n, c n = 2 / π * ∫ t in (0 : ℝ)..π, |cos t - k| * cos (n * t))
     (hs : Summable (fun j : ℕ => |c (j + 1)|)) (x : ℝ) :
     HasSum (fun j : ℕ => c (j + 1) * cos (↑(j + 1) * x)) (|cos x - k| - (1 - k)) := by
-  have hp (n : ℕ) : fourierCoeff (wave k) (n : ℤ) = ↑(c n / 2) := by
+  have hp (n : ℕ) : AddCircle.fourierCoeff (wave k) (n : ℤ) = ↑(c n / 2) := by
     simp only [wave_coeff, Int.cast_natCast, hc]
-  have hn (n : ℕ) : fourierCoeff (wave k) (-(n : ℤ)) = ↑(c n / 2) := by
+  have hn (n : ℕ) : AddCircle.fourierCoeff (wave k) (-(n : ℤ)) = ↑(c n / 2) := by
     simp only [wave_coeff, Int.cast_neg, Int.cast_natCast, neg_mul, cos_neg, hc]
-  have hz : fourierCoeff (wave k) 0 = ↑(1 - k) := by
+  have hz : AddCircle.fourierCoeff (wave k) 0 = ↑(1 - k) := by
     rw [fourierCoeff_eq_intervalIntegral _ _ 0, ← h]
     simp only [neg_zero, fourier_zero, one_smul, wave_coe, zero_add, integral_ofReal,
       Complex.real_smul, one_div, Complex.ofReal_mul]
@@ -183,15 +183,15 @@ private theorem invert {k : ℝ} (h : (2 * π)⁻¹ * ∫ t in (0 : ℝ)..(2 * �
     exact Summable.of_norm_bounded hs (fun j => by
       rw [Complex.norm_real, Real.norm_eq_abs, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
       linarith [abs_nonneg (c (j + 1))])
-  have hf : Summable (fourierCoeff (wave k)) := by
+  have hf : Summable (AddCircle.fourierCoeff (wave k)) := by
     rw [summable_int_iff_summable_nat_and_neg]
     simp only [hp, hn, hm, and_self]
   have hu := (Complex.hasSum_re (has_pointwise_sum_fourier_series_of_summable hf
     (x : AddCircle (2 * π)))).nat_add_neg
   simp only [wave_coe, hz, fourier_zero, smul_eq_mul, mul_one, Complex.ofReal_re] at hu
   refine (hasSum_nat_add_iff (f := fun n : ℕ =>
-    (fourierCoeff (wave k) n * fourier n (x : AddCircle (2 * π))).re +
-    (fourierCoeff (wave k) (-↑n) * fourier (-↑n) (x : AddCircle (2 * π))).re)
+    (AddCircle.fourierCoeff (wave k) n * AddCircle.fourier n (x : AddCircle (2 * π))).re +
+    (AddCircle.fourierCoeff (wave k) (-↑n) * AddCircle.fourier (-↑n) (x : AddCircle (2 * π))).re)
       (g := |cos x - k| - (1 - k)) 1).mpr ?_ |>.congr_fun ?_
   · simpa only [sum_range_one, Nat.cast_zero, neg_zero, hz, fourier_zero, mul_one,
       Complex.ofReal_re, show |cos x - k| - (1 - k) + (1 - k + (1 - k)) =

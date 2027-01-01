@@ -14,6 +14,7 @@ public import Mathlib.RingTheory.AlgebraicIndependent.Defs
 public import Mathlib.RingTheory.EssentialFiniteness
 import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
 import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+import Mathlib.RingTheory.MvPolynomial.Tower
 
 /-!
 # Intermediate fields and the degree of the relative algebraic closure

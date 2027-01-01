@@ -231,7 +231,7 @@ def complex (p : ℤ) : CochainComplex (ModuleCat.{u} R) ℤ :=
 def projection (p : ℤ) : LaurentDifferential.complex M p ⟶ complex M p :=
   CochainComplex.ofHom (fun n => project G p n) (fun n => by
     simp only [complex, LaurentDifferential.complex, CochainComplex.of_d]
-    exact (differential_project G p n).symm)
+    exact differential_project G p n)
 
 /-- The actual Laurent-to-cyclic quotient is an epimorphism in every cochain degree. -/
 instance projection_f_epi (p n : ℤ) : Epi ((projection M p).f n) :=
@@ -257,6 +257,7 @@ def I (p : ℤ) : G.weight p ⟶ complex M p :=
     let h₀ : (G.weight p).X n = factors G p n 0 := by simp [factors]
     let h₁ : (G.weight p).X (n + 1) = factors G p (n + 1) 0 := by simp [factors]
     have hOff (t : ℤ) (ht : t ≠ 0) : y.val t = 0 := first_apply_ne G p n x t ht
+    symm
     change ((project G p (n + 1)).hom z).val.val j =
       ((first G p (n + 1)).hom dx).val.val j
     by_cases hj : j = 0

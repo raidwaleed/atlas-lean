@@ -48,7 +48,7 @@ theorem krawtchouk_hermite_limit (j : ℕ) (z : ℝ) :
   let A (j n : ℕ) := (j.factorial:ℝ) * K j n / (sqrt n)^j
   let H (j : ℕ) : ℝ := aeval z (hermite j)
   have hrec k : H (k+2) = z*H (k+1)-(k+1:ℝ)*H k := by
-    dsimp [H]; rw [hermite_succ (k+1),lowerHermite]; simp
+    simp only [H]; rw [hermite_succ (k+1),lowerHermite]; simp
   have step (k n : ℕ) (hn : 0<n) :
       A (k+2) n = z*A (k+1) n-(k+1:ℝ)*(1-k/(n:ℝ))*A k n := by
     have eq := congrArg (fun t : ℚ[X] => (aeval (x n) t : ℝ))

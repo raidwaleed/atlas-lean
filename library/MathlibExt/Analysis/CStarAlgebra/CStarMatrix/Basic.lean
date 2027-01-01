@@ -153,6 +153,7 @@ variable {A : Type uA} [NonUnitalCStarAlgebra A]
 variable [PartialOrder A] [StarOrderedRing A]
 variable {m : Type uM} {n : Type uN} [Fintype m] [Fintype n]
 
+open scoped WithCStarModule in
 /-- Let `A` be a possibly nonunital complex C*-algebra with a compatible star order, and let `m`, `n` be
 finite index types. For `M : CStarMatrix m n A`, the operator norm is bounded by the sum of the
 norms of all its entries.
@@ -160,7 +161,9 @@ norms of all its entries.
 theorem norm_le_sum_norm_entries (M : CStarMatrix m n A) :
     ‖M‖ ≤ ∑ j, ∑ i, ‖M i j‖ := by
   rw [norm_def]
-  refine (toCLM M).opNorm_le_bound (by positivity) fun v => ?_
+  apply ContinuousLinearMap.opNorm_le_bound
+  · positivity
+  intro v
   simp only [toCLM_apply_eq_sum]
   calc
     ‖(WithCStarModule.equiv _ _).symm (fun j => ∑ i, v i * M i j)‖ ≤

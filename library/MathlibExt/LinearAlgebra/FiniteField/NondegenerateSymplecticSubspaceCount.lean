@@ -15,6 +15,7 @@ import Mathlib.FieldTheory.Finiteness
 import Mathlib.GroupTheory.Coset.Basic
 import Mathlib.LinearAlgebra.BilinearForm.Properties
 import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.Algebra.Module.LinearMap.DivisionRing
 
 /-!
 # Nondegenerate subspaces of a finite symplectic space

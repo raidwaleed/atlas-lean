@@ -1031,7 +1031,7 @@ public abbrev EdgeOrder (n : ℕ) := Fin (Fintype.card (Pair n)) ≃ Pair n
 
 private lemma probability_eq {n} (P : EdgeOrder n → Prop) : probability P = orders P := by
   classical
-  rw [orders, frac_card, card_univ, probability, Nat.card_eq_fintype_card, Fintype.card_subtype]
+  rw [orders, frac_card, card_univ, probability, Nat.card_eq_fintype_card, ← Fintype.card_subtype]
   congr!
 
 /-- **The graph after $m$ edges.** Include exactly the pairs whose positions in
