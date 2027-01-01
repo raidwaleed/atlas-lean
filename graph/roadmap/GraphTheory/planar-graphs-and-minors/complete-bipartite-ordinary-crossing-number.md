@@ -14,6 +14,8 @@ $$
 
 Equality holds when $\min(m,n)\le6$ and for $K_{7,7}$, $K_{7,8}$ and $K_{7,9}$. A smallest counterexample, if one exists, has both $m$ and $n$ odd.
 
+For the precise ordinary-drawing version use injective continuous unit-interval edge paths whose interiors avoid all vertices. Require finitely many interior intersections, no triple intersections, and local charts taking the two arcs to the coordinate axes. Count distinct spatial crossing points, including repeated crossings of the same pair. Generic balanced axis placements attain $Z(m,n)$ in this model; the matching lower bound is conjectural.
+
 **Status.** Conjectured; open as of the Wikipedia articles *Turán's brick factory problem* retrieved on 5 October 2026 and *Crossing number (graph theory)* retrieved on 17 December 2026, which describe the general case as open.
 
 ## Depends on
