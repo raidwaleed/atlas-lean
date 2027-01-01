@@ -11,7 +11,8 @@ $d(s,u)=d(s,t)+d(t,u)$. A line in $T$ is a collinear subset $L$ of $T$ containin
 points and satisfying this closure condition: for every pair of distinct points $s,t$ of $L$ and
 every $u$ in $T$, if $B(s,u,t)$ or $B(s,t,u)$, then $u$ is in $L$. A linearly regular $m$-flat is a
 nonempty set $U$ whose affine span has dimension $m$, in which every line is dense in its own affine
-span and any two distinct lines with intersecting affine spans meet in $U$. A set $T$ extends
+span ($U$ is *linearly complete*) and any two distinct lines with intersecting affine spans meet in
+$U$ ($U$ is *linearly closed*). A set $T$ extends
 linearly in dimension $m$ if there are a linearly regular $m$-flat $S$, a point $x$ in both $S$ and
 $T$, and a radius $r>0$ such that every $u$ in $S$ with $d(x,u)\lt r$ belongs to $T$. A unary mark is
 any subset of $T$, including the empty subset; the unrestricted and finite expansion theories
