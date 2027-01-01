@@ -51,6 +51,8 @@ Here the transpose spells out the contraction of the real solution column with $
 
 Attach the passage from the interval projections to multiplication on the full operator domain in Theorem 10.2, including the square-integrability criterion for $\lambda F$. The scalar domain criterion appears in (9.16)–(9.17).
 
+In Teschl's book, a proof that the transform intertwines the operator with multiplication by $\lambda$ and has the inverse (9.101) is posed as an exercise in the proof of Lemma 9.28, p. 246.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=257), author's online second edition, AMS Graduate Studies in Mathematics 157 (2014), §3.1, (3.34), p. 105; §9.1, (9.1)–(9.3), pp. 217–218; §9.2, Theorem 9.6, p. 223; §9.6, statement of Lemma 9.28, (9.97)–(9.101), p. 245, for the normalization and the forward and inverse formulas.
