@@ -15,15 +15,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Selmer's formula for the number of gaps from the least elements of the semigroup in each residue class
-2. Johnson's reduction of the three-generator Frobenius problem to pairwise coprime generators
-3. Davison's lower bound for the Frobenius number of three generators
-4. Erdős–Graham upper bound for the Frobenius number of several generators
-5. Herzog's theorem on the relations between the generators of a numerical semigroup with three generators
-6. Zhai's theorem on the growth of the number of numerical semigroups of given genus
-7. Wilf’s inequality for numerical semigroups with embedding dimension at least half the multiplicity
+- Selmer's formula for the number of gaps from the least elements of the semigroup in each residue class: [Selmer's formula for the number of gaps](selmer-formula-for-the-number-of-gaps.md)
+- Johnson's reduction of the three-generator Frobenius problem to pairwise coprime generators: [Johnson's reduction for three generators](johnson-reduction-for-three-generators.md)
+- Davison's lower bound for the Frobenius number of three generators: [Davison's bound for three generators](davison-bound-for-three-generators.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Erdős–Graham upper bound for the Frobenius number of several generators; the related asymptotic for the maximum over sets of fixed size is stated on [Erdos433](erdos-problem433/erdos433.md)
+2. Herzog's theorem on the relations between the generators of a numerical semigroup with three generators; it is mentioned, without a proof, on [Cohen–Macaulay tangent cones of three-generated semigroup rings](../../Algebra/graded-structures/associated-graded-pieces-of-an-ideal/cohen-macaulay-tangent-cones-of-three-generated-semigroup-rings.md)
+3. Zhai's theorem on the growth of the number of numerical semigroups of given genus
+4. Wilf’s inequality for numerical semigroups with embedding dimension at least half the multiplicity
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
