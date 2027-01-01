@@ -4,6 +4,10 @@ Fix an effective coding of finite Büchi transducers. For a code $z$ whose trans
 
 The set of codes of functional Büchi transducers for which $C(F_z)$ is a regular ω-language (accepted by a Büchi automaton) is [$\Pi^1_1$-complete](../../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md) under total computable injective reductions. Invalid codes and nonfunctional transducer codes are outside this set. The result concerns regular ω-languages, not the separate question for context-free ω-languages.
 
+Undecidability of this problem, and of the analogous question for context-free ω-languages, was proved earlier by Carton,
+Finkel and Simonnet. For context-free ω-languages the source shows that the set is $\Pi^1_1$-hard and lies in
+$\Pi^1_2 \setminus \Sigma^1_1$, without determining its exact level.
+
 ## Depends on
 
 - [Infinitary rational relations and ω-rational functions](infinitary-rational-relations-and-omega-rational.md)
