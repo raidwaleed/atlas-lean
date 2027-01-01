@@ -33,7 +33,7 @@ The source's claims beyond the statement above.
 - The source requires a sufficiently deep network rather than specifying a depth (Xu, Hu, Leskovec and Jegelka, Theorem 3) (not read; unverified).
 - In the other direction, with no injectivity assumed, [different embeddings at depth $D$ imply that the Weisfeiler–Leman test distinguishes the graphs at round $D$](../graph-neural-network-verification/wl-distinguishes-at-of-graph-embedding-n.md) (Lemma 2).
 - For a countable set $X$ and multisets of bounded size, [some $f : X \to \mathbb R$ makes $(c, M) \mapsto (1+\varepsilon) f(c) + \sum_{x \in M} f(x)$ injective for every irrational $\varepsilon$](../graph-neural-network-verification/exists-gin-sum-universal-bounded-multise.md), and [likewise with values in $\mathbb R^n$ for $n \ge 1$](../graph-neural-network-verification/exists-gin-vec-sum-universal-bounded-mul.md) (Lemma 5 and Corollary 6).
-- Repeating each input the same positive number of times leaves the mean unchanged. Max pooling ignores multiplicities altogether (§5.2) (not read; unverified).
+- The mean and the coordinatewise maximum of finitely many feature vectors do not depend on the order of the vectors, because reordering changes neither their sum and number nor the set of values in any coordinate. So both are functions of nonempty finite multisets. Neither is injective on them: one copy and two copies of the same vector give the same result. Repeating each input the same positive number of times leaves the mean unchanged. Max pooling ignores multiplicities altogether (§5.2) (not read; unverified).
 
 ## Sources
 
