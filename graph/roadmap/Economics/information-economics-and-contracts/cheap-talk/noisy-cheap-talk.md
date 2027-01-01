@@ -6,6 +6,10 @@ In the *uniform–quadratic case*, $F$ and $G$ are uniform on $[0, 1]$, $U^S(a, 
 
 **Theorem.** In the uniform–quadratic case, if $b < 1/2$ and $b \ne 1/(2N^2)$ for every integer $N > 1$, there is $\bar\varepsilon > 0$ such that for every $\varepsilon \in (0, \bar\varepsilon)$ the noise model has an equilibrium that is Pareto superior to every equilibrium of the CS model.
 
+## Remarks
+
+In the constructed equilibrium the lowest interval of types spreads its messages uniformly over the whole message space and each higher interval sends one message of its own; after any other message, the small chance that messages are garbled pulls the receiver's action from the midpoint of the lowest interval towards the prior mean.
+
 ## Depends on
 
 None: the statement introduces every object it uses.
