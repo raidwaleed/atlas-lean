@@ -1016,7 +1016,8 @@ private theorem exists_batch {F : Type u} [Field F] [Infinite F] {q N m p t : �
     · intro r
       rw [f.injective.extend_apply]
 
--- Repeating the batch removes the factor `t`: the exponent of the number of terms tends to `2`.
+-- Repeating the batch often enough makes the factor `t` add at most `ε / 2` to the exponent of the
+-- number of terms. The factor `s` gives at most `2 + ε / 2`, so the exponent is at most `2 + ε`.
 private theorem exists_block {F : Type u} [Field F] {m p t s : ℕ} {a ε : ℝ} (hε : 0 < ε)
     (hmn : 2 ≤ m * m) (ht : 0 < t) (hp : (m : ℝ) ^ a ≤ p)
     (hs : (s : ℝ) ≤ ((m * m : ℕ) : ℝ) ^ (1 + ε / 4)) (hB : Batch F m p m t s) :
