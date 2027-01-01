@@ -12,6 +12,18 @@ that is, $F(A)_j = \mu A_j + \gamma \bar A_{j+1} \bar A_{j+2} - \bigl(g_1 |A_j|^
 
 ## Remarks
 
+The source's claims beyond the statement above. Near a two-dimensional isotropic [Turing bifurcation](../../turing-patterns-and-diffusion-driven-instability/turing-instability.md) at [critical wavenumber](../../turing-patterns-and-diffusion-driven-instability/critical-wavenumber-sq.md) $k_c > 0$, three wavevectors of length $k_c$ separated by $2\pi/3$ satisfy the quadratic resonance $\mathbf{k}_1 + \mathbf{k}_2 + \mathbf{k}_3 = \mathbf{0}$, yielding the coupled cubic Stuart–Landau amplitude equations that govern selection between stripes and hexagonal spots.
+
+The system is $D_6 \ltimes \mathbb{T}^2$-equivariant: $F$ commutes with the [rotation](rotation.md) through one sixth of a turn and the [reflection](reflection.md), which generate $D_6$, and with the [phase action](phase-action.md) of $\mathbb{T}^2$.
+
+Pure **stripes (rolls)** have one nonzero amplitude ($|A_1| > 0, A_2 = A_3 = 0$), whereas **hexagons (spots)** have equal amplitudes $|A_1| = |A_2| = |A_3| = R > 0$ and phase sum $\Phi = \arg(A_1 A_2 A_3) \in \{0, \pi\}$.
+
+**Where the amplitudes come from.** Fix critical wavenumber $k_c > 0$ and three planar wavevectors $\mathbf{k}_1, \mathbf{k}_2, \mathbf{k}_3 \in \mathbb{R}^2$ with $|\mathbf{k}_j| = k_c$ separated by angles $2\pi / 3$, so $\mathbf{k}_1 + \mathbf{k}_2 + \mathbf{k}_3 = \mathbf{0}$. Expand a weakly nonlinear pattern perturbation as
+
+$$\mathbf{w}(\mathbf{x}, t) = \mathbf{e}_c \sum_{j=1}^3 \bigl(A_j(t)\, e^{i \mathbf{k}_j \cdot \mathbf{x}} + \bar{A}_j(t)\, e^{-i \mathbf{k}_j \cdot \mathbf{x}}\bigr) + \text{higher-order terms},$$
+
+with the real critical eigenvector $\mathbf{e}_c$ and complex mode amplitudes $A_1, A_2, A_3 \in \mathbb{C}$. In this setting the cubic saturation coefficients are taken positive, $g_1 > 0$ and $g_2 > 0$.
+
 Cross and Hohenberg, Eqs. (4.30), (4.39)–(4.40), discuss a resonant triad with unit self coefficient and the opposite sign convention for $\gamma$.
 
 They superpose $n$ sets of rolls,
