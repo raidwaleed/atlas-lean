@@ -15,7 +15,7 @@ These two equations cannot identify all three of $A, C, D$. Under the ACE submod
 
 $$A = 4\,(r_{FS} - r_{HS}), \qquad C = 2\,r_{HS} - r_{FS}, \qquad E = 1 - A - C,$$
 
-and under the ADE submodel ($C = 0$), $A = 4 r_{HS}$ and $D = 4 r_{FS} - 8 r_{HS}$. Two heritability estimates $\hat h_1^2, \hat h_2^2$ from independent designs are compared with $Z = (\hat h_1^2 - \hat h_2^2)/\sqrt{\mathrm{se}_1^2 + \mathrm{se}_2^2}$ against a standard normal under the null hypothesis of equal heritabilities; this calibration needs the two independent estimates to be approximately normal about the common true value, with standard errors $\mathrm{se}_i$ and $\mathrm{se}_1^2 + \mathrm{se}_2^2 > 0$ (assumed here; source not consulted), and independence alone does not give it.
+and under the ADE submodel ($C = 0$), $A = 4 r_{HS}$ and $D = 4 r_{FS} - 8 r_{HS}$. Two heritability estimates $\hat h_1^2, \hat h_2^2$ from independent designs are compared with $Z = (\hat h_1^2 - \hat h_2^2)/\sqrt{\mathrm{se}_1^2 + \mathrm{se}_2^2}$ against a standard normal under the null hypothesis of equal heritabilities; this calibration needs, with standard errors $\mathrm{se}_i$ of the two independent estimates and $\mathrm{se}_1^2 + \mathrm{se}_2^2 > 0$, the standardized difference $Z$ to be approximately standard normal under that null, for example when each estimate is approximately normal about the common true value (assumed here; source not consulted), and independence alone does not give it.
 
 ## Depends on
 
