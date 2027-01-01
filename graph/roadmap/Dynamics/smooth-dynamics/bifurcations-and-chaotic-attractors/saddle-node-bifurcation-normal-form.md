@@ -36,6 +36,10 @@ $$
 \operatorname{sgn}\bigl(f_x(x, \varphi(x))\bigr) = \operatorname{sgn}\bigl(x\, f_{xx}(0, 0)\bigr) \qquad (0 < |x| < \delta).
 $$
 
+## Proof sketch
+
+Since $f(0, 0) = 0$ and $f_\mu(0, 0) \ne 0$, the implicit function theorem solves $f(x, \mu) = 0$ uniquely as $\mu = \varphi(x)$ on a small rectangle $(-\delta, \delta) \times (-\varepsilon, \varepsilon)$. Differentiating $f(x, \varphi(x)) = 0$ twice gives $\varphi'(0) = 0$ and $\varphi''(0) = -f_{xx}(0, 0) / f_\mu(0, 0) \ne 0$, so $\varphi$ has a strict local extremum at $x = 0$ and is strictly monotone on each side nearby. Expanding $f_x(x, \varphi(x)) = f_{xx}(0, 0) x + o(x)$ determines the sign of the linearization on each branch, and the scalar sign criteria yield stability and instability. For instability, solutions starting between the branches arbitrarily close to the repeller stay between the branches and approach the attractor. At $\mu=0$, the leading term $\tfrac12 f_{xx}(0,0)x^2$ gives the same direction of motion on both sides.
+
 ## Sources
 
 - J. Guckenheimer and P. Holmes, [*Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields*](https://doi.org/10.1007/978-1-4612-1140-2), Springer, 1983, Section 3.4, Theorem 3.4.1 (Sotomayor's saddle-node criterion, pp. 148–150).

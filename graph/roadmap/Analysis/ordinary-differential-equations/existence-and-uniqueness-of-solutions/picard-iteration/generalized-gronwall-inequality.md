@@ -14,6 +14,10 @@ $$\psi(t) \le \alpha(t) \exp\Big( \int_0^t \beta(s) \, ds \Big) \qquad \text{for
 
 No sign condition on $T$ is needed: for $T < 0$ the interval $[0, T]$ is empty and the statement is vacuous. Teschl's Lemma 2.7 below assumes $T \ge 0$ and is the special case $0 \le T$ of this statement.
 
+## Remarks
+
+[Gronwall inequality in integral form](../gronwall-inequality/gronwall-inequality-integral-form.md): the case of constant $\alpha$ and $\beta$, for integrable $\psi \ge 0$.
+
 ## Related topics
 
 - [Gronwall inequality in integral form](../gronwall-inequality/gronwall-inequality-integral-form.md)

@@ -14,6 +14,12 @@ Almost surely the path of the Poisson process is nondecreasing, the first case h
 
 When the paths of the Poisson process are right-continuous, the pair $(X_t,\sigma_t)_{t\ge0}$ is a piecewise-deterministic Markov process on $\mathbb R\times\{-1,+1\}$, whereas the position $X_t$ alone is non-Markovian. This is not part of the definition.
 
+For any initial orientation $\sigma_0 \in \{-1, +1\}$, the orientation autocorrelation is $\mathbb{E}[\sigma_s \sigma_t] = e^{-2\gamma |t - s|}$ ($s, t \ge 0$), giving mean-square displacement
+
+$$
+\mathbb{E}\bigl[(X_t - x_0)^2\bigr] = \frac{v^2}{2\gamma^2}\bigl(2\gamma t - 1 + e^{-2\gamma t}\bigr) \qquad (t \ge 0).
+$$
+
 ## Sources
 
 - S. Goldstein, *On diffusion by discontinuous movements, and on the telegraph equation*, Quart. J. Mech. Appl. Math. 4(2) (1951), 129–156, [Oxford Academic](https://doi.org/10.1093/qjmam/4.2.129).

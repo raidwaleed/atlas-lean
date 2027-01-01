@@ -78,11 +78,17 @@ At every $t^*\in\mathbb R$ and $\mathbf x^*\in\Omega^*$,
 \qquad \nabla^*\cdot\mathbf u^*=0.
 \]
 
-## Expansion
+## Proof sketch
 
-Statement prerequisites:
+Apply the chain rule $\nabla = L^{-1}\nabla^*$, $\partial_t = (U/L)\partial_{t^*}$, and $\Delta = L^{-2}\Delta^*$ to the dimensional momentum and continuity equations, dividing the momentum equation by $\rho U^2 / L$ for part 1 and by $\mu U / L^2$ for part 2.
 
-- [Number of independent dimensionless groups](../../../quantities-and-measurement/quantity-calculus-and-dimensionless-groups/finrank-ker-mul-vec-lin.md)
+## Remarks
+
+This scaling suggests why $\mathrm{Re} \gg 1$ can give thin viscous boundary layers while $\mathrm{Re} \ll 1$ formally leads to Stokes flow.
+
+The physical similarity principle (Reynolds dynamic similarity) reads this as saying that flows with the same dimensionless domain, data and Reynolds number share the same dimensionless velocity and pressure fields; that needs a class in which the problem has at most one solution after fixing a pressure gauge.
+
+See also [Number of independent dimensionless groups](../../../quantities-and-measurement/quantity-calculus-and-dimensionless-groups/finrank-ker-mul-vec-lin.md).
 
 ## Sources
 

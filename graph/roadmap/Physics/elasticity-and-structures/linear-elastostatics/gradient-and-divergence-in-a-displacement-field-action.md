@@ -12,6 +12,23 @@ where $\Delta$ acts componentwise as the divergence of the gradient. The momentu
 
 $$\pi\cdot u_t-\mathcal L=\tfrac12\rho|u_t|^2+\tfrac12 a|Du|^2+\tfrac12 b(\operatorname{div}u)^2-f\cdot u.$$
 
+## Proof sketch
+
+The proof uses:
+
+- [Strict derivative of the squared norm](../../../Analysis/hilbert-spaces/derivatives-of-the-norm/has-strict-fderiv-at-norm-sq.md): vary each of the three squares along $u+sv$. The velocity derivative is $\rho u_t$; subtracting the Lagrangian from $\rho|u_t|^2$ gives the Hamiltonian density.
+- [Integration by parts on `ℝⁿ`](../../../Probability/stochastic-calculus/fokker-planck-equation/integral-mul-pderiv-eq-neg.md): integrate by parts with a compactly supported variation. The term $-a\sum_{ij}\partial_j u_i\,\partial_j v_i$ gives the componentwise Laplacian, while $-b\operatorname{div}u\,\operatorname{div}v$ gives the gradient of the divergence. The time term gives $-\rho u_{tt}$.
+- [Extension lemma for smooth functions](../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md): test one component at a time with the square of a local cutoff: a continuous nonzero residual would have fixed strict sign on some neighborhood.
+
+## Remarks
+
+[Neumann energy balance and uniqueness for linear isotropic elastodynamics](elastodynamic-energy-balance-and-uniqueness.md): the Neumann balance uses symmetric strain and Cauchy stress, with a boundary-work term; it is not the same local gradient density.
+
+The statement uses:
+
+- [Jacobian matrix](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md): the spatial displacement gradient has entries indexed by component and coordinate direction.
+- [Divergence of a vector field](../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md): the divergence is the trace of the displacement gradient, not its matrix norm.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=331), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §10.5.2, (10.5.19)–(10.5.22), p. 320, and Example 10.5.4, (10.5.30)–(10.5.32), p. 321. The ordered sum of squared spatial derivatives in the density is specified again in §14.1.2, Example 14.1.2, (14.1.14)–(14.1.15), pp. 395–396, for the unit-density unforced equation.

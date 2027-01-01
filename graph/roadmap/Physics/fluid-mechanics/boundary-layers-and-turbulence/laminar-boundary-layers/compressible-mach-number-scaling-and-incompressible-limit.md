@@ -69,17 +69,17 @@ $$
 
 Here divergence is the trace of the spatial derivative.
 
-## Expansion
+## Proof sketch
 
-Statement prerequisites:
+Write $h(\rho) = \frac{c_0^2}{\rho_0}(\rho - \rho_0) + O((\rho - \rho_0)^2)$ using $h'(\rho_0) = P'(\rho_0)/\rho_0 = c_0^2/\rho_0 > 0$. By the inverse function theorem, $h(\rho) = -\frac{1}{2}U^2 = -\frac{1}{2}c_0^2\mathrm{Ma}^2$ inverts to $(\rho - \rho_0)/\rho_0 = -\frac{1}{2}\mathrm{Ma}^2 + O(\mathrm{Ma}^4)$. For an ideal gas $P(\rho) = p_0(\rho/\rho_0)^\gamma$, evaluating the integral in $h(\rho) = -\frac{1}{2}c_0^2\mathrm{Ma}^2$ gives $\rho/\rho_0 = (1 - \frac{\gamma-1}{2}\mathrm{Ma}^2)^{1/(\gamma-1)}$, whose binomial series gives the $(2 - \gamma)/8$ coefficient.
 
-- [Stagnation density](../../compressible-flow/perfect-gas-ports/stagnation-density-ratio.md)
-- [Speed of sound in an ideal gas](../../../waves-and-acoustics/sound-in-gases/speed-of-sound-in-an-ideal-gas.md)
+The proof uses [Stagnation density](../../compressible-flow/perfect-gas-ports/stagnation-density-ratio.md) and [Speed of sound in an ideal gas](../../../waves-and-acoustics/sound-in-gases/speed-of-sound-in-an-ideal-gas.md).
 
-Proof prerequisites:
+## Remarks
 
-- [Stagnation density](../../compressible-flow/perfect-gas-ports/stagnation-density-ratio.md)
-- [Speed of sound in an ideal gas](../../../waves-and-acoustics/sound-in-gases/speed-of-sound-in-an-ideal-gas.md)
+The leading term motivates the quantitative criterion $\mathrm{Ma}^2 \ll 1$ (conventionally $\mathrm{Ma} \lesssim 0.3$, estimating $|\rho-\rho_0|/\rho_0$ by $\mathrm{Ma}^2/2\lesssim 4.5\%$) for modeling gas flows as incompressible.
+
+The statement uses [Stagnation density](../../compressible-flow/perfect-gas-ports/stagnation-density-ratio.md) and [Speed of sound in an ideal gas](../../../waves-and-acoustics/sound-in-gases/speed-of-sound-in-an-ideal-gas.md).
 
 ## Sources
 

@@ -24,6 +24,10 @@ See [First-order expansion of the Euler invariant variance for OU](euler-ou-inva
 
 These remarks are not part of the formal statement.
 
+*Outside the stable range.* From a deterministic start, if $a\le -1$ then $a^{2k}\ge 1$ for every $k\ge 0$, which gives the lower bound $\operatorname{Var}(Y_n)=\sigma^2h\sum_{k=0}^{n-1}a^{2k}\ge n\sigma^2h$. This bound diverges because $\sigma^2h>0$.
+
+The characteristic-function argument for uniqueness also covers $a=0$, where $\theta h=1$ and $\varphi(u)=e^{-\sigma^2hu^2/2}$ follows immediately. It covers $-1<a<0$ as well.
+
 ## Proof sketch
 
 Let $\theta h<2$, so that $|a|<1$.
@@ -45,6 +49,14 @@ $$
 Since $|a|<1$, we have $a^nu\to 0$. Because $\varphi$ is continuous with $\varphi(0)=1$, letting $n\to\infty$ yields $\varphi(u)=e^{-v_hu^2/2}$. Hence $\mu=\mu_h$.
 
 *Bias.* Divide $v_h$ by $v_\infty$ to get $v_h/v_\infty=2/(2-\theta h)$. Subtracting $1$ gives $\theta h/(2-\theta h)$.
+
+*Transient moments.* With independent standard normals $\xi_j$ representing the standardized increments, unrolling the recursion from $Y_0=x_0$ gives
+
+$$
+Y_n=a^nx_0+\sigma\sqrt{h}\sum_{j=1}^{n}a^{\,n-j}\xi_j ,
+$$
+
+so $Y_n\sim\mathcal{N}\bigl(a^nx_0,\ \sigma^2h\sum_{k=0}^{n-1}a^{2k}\bigr)$. These are the finite-step mean and variance formulas.
 
 ## Sources
 

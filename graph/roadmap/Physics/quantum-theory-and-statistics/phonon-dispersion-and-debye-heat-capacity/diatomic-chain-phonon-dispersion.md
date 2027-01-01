@@ -32,16 +32,23 @@ $$
 
 If $M_1 = M_2$, this interval is empty, $\omega_-(k) = 2\sqrt{K/M_1}\,|\sin(ka/4)|$ for $k \in [-\pi/a, \pi/a]$, $\omega_+(k) = 2\sqrt{K/M_1}\,|\sin((k - 2\pi/a)a/4)|$ for $k \in [0, \pi/a]$, and $\omega_+(k) = 2\sqrt{K/M_1}\,|\sin((k + 2\pi/a)a/4)|$ for $k \in [-\pi/a, 0]$.
 
-## Expansion
+## Proof sketch
 
-Statement prerequisites:
+Substituting the Bloch ansatz yields the secular determinant $(2K - M_1\omega^2)(2K - M_2\omega^2) - K^2|1 + e^{-ika}|^2 = 0$. Using $|1 + e^{-ika}|^2 = 4 - 4\sin^2(ka/2)$ gives $M_1 M_2 \omega^4 - 2K(M_1+M_2)\omega^2 + 4K^2\sin^2(ka/2) = 0$, whose quadratic roots are $\omega_\pm^2(k)$. With $S = 1/M_1 + 1/M_2$, rationalizing
 
-- [Normal-mode frequencies of a monatomic chain](../../elasticity-and-structures/vibrations-of-a-monatomic-chain/chain-normal-mode-angular-frequency.md)
-- [First Brillouin zone](../../../Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/first-brillouin-zone.md)
+$$
+\omega_-^2(k) = \frac{4K\sin^2(ka/2)}{M_1 M_2\Big(S + \sqrt{S^2 - 4\sin^2(ka/2)/(M_1 M_2)}\Big)}
+$$
 
-Proof prerequisites:
+directly gives $\omega_-(k)/|k| \to a\sqrt{K/(2(M_1+M_2))}$, and $\sin^2(\pi/2) = 1$ gives $\omega_-(\pm\pi/a)^2 = 2K/M_1$ and $\omega_+(\pm\pi/a)^2 = 2K/M_2$.
 
-- [Normal-mode frequencies of a monatomic chain](../../elasticity-and-structures/vibrations-of-a-monatomic-chain/chain-normal-mode-angular-frequency.md)
+See also [Normal-mode frequencies of a monatomic chain](../../elasticity-and-structures/vibrations-of-a-monatomic-chain/chain-normal-mode-angular-frequency.md).
+
+## Remarks
+
+Undergraduate solid-state lattice-dynamics counterpart to electronic band splitting: introducing a two-atom basis with unequal masses splits the single monatomic vibrational branch into an acoustic branch and a gapped optical branch.
+
+The statement uses [First Brillouin zone](../../../Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/first-brillouin-zone.md).
 
 ## Sources
 

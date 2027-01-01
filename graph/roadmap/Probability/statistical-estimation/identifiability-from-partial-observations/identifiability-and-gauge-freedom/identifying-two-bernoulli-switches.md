@@ -36,6 +36,10 @@ The $A=1$ rows sum to $p$. If $p>0$, their last cell divided by that sum gives $
 
 Independence **between trials** is a separate assumption, used for the sample likelihood and not for this cell calculation.
 
+Keep $p=P(A=1)$ and $q=P(B=1)$ but no longer assume the two switches are independent. The light still identifies $s=P(A=1,B=1)$, not in general $pq$. The augmented record still identifies $p$ and $s$, and $s/p=P(B=1\mid A=1)$ when $p>0$. Reading that conditional probability as the *marginal* $q$ was the step that needed independence.
+
+To see what remains hidden, let $t=P(A=0,B=1)$. The augmented record cannot split its $(0,0)$ cell of mass $1-p$ by the value of $B$. Any $0\le t\le1-p$ gives the same $(A,Y)$ law, and $q=s+t$. Thus its possible values fill $[s,s+1-p]$. At $p=1$ the interval collapses because $Y=B$; at $p=0$ it is the full unit interval. 
+
 ## Sources
 
 - Durham University, [*Probability 1*, Chapter 3, “Conditional probability and independence”](https://maths.dur.ac.uk/users/clare.wallace/Prob1/03-conditional.html#sec-secconditional), §3.1 (definition of conditional probability for positive conditioning mass) and §3.3 (independence of events). The two record laws follow by grouping the four binary cells.

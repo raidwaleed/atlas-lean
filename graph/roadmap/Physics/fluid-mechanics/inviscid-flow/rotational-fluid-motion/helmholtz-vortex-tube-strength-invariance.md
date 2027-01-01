@@ -32,11 +32,23 @@ $\Gamma(t)=C(t)\qquad\text{for every }t\in[0,1).$
 - Vorticity is eventually uniformly bounded on the sections: there is $\delta>0$ such that $\|\boldsymbol{\omega}(F(z,t))\|\le M$ for every $1-\delta<t<1$ and every $z\in D$.
 - The cross-sectional area satisfies $\lim_{t\to1^-}A(t)=0$.
 
-## Expansion
+## Proof sketch
 
-Statement prerequisites:
+Apply the Gauss divergence theorem to $\boldsymbol{\omega}$ on the tube segment $V=F(D\times[s,t])$, $0\le s<t<1$. Here write $S_1,S_2$ for $S_s,S_t$, $S_{\mathrm{lat}}$ for the lateral wall and $\mathbf n$ for its outward unit normal. Choose the common orientation of the sections towards increasing $t$ (reversing both fluxes if necessary):
 
-- [The vorticity equation of an ideal incompressible fluid](vorticity-equation-of-an-ideal-incompressible-fluid.md)
+$$
+0 = \iiint_V (\nabla\cdot\boldsymbol{\omega})\,dV = \iint_{S_2} \boldsymbol{\omega}\cdot d\mathbf{S} - \iint_{S_1} \boldsymbol{\omega}\cdot d\mathbf{S} + \iint_{S_{\mathrm{lat}}} \boldsymbol{\omega}\cdot\mathbf{n}\,dS.
+$$
+
+Since $\boldsymbol{\omega}\cdot\mathbf{n} = 0$ on $S_{\mathrm{lat}}$, $\Gamma(S_1) = \Gamma(S_2)$. If the cross-section area $|S_2| \to 0$ inside a compact subset of $U$ where $|\boldsymbol{\omega}| \le M$, then $|\Gamma(S_1)| \le M|S_2| \to 0$, contradicting $\Gamma(S_1) \ne 0$.
+
+## Remarks
+
+These are purely kinematic laws of vorticity geometry (valid for both inviscid and viscous, compressible and incompressible smooth flows because the flux conservation argument uses lateral tangency and $\nabla\cdot(\nabla\times\mathbf{u}) = 0$).
+
+Tong (*Fluid Mechanics*, §2.2.2, p. 30) gives a tube extending to infinity and a vortex loop as examples.
+
+The statement uses [The vorticity equation of an ideal incompressible fluid](vorticity-equation-of-an-ideal-incompressible-fluid.md).
 
 ## Sources
 

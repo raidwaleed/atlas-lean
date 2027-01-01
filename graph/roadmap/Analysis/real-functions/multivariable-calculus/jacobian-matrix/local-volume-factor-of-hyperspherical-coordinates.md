@@ -17,6 +17,16 @@ $$
 
 An empty product is one.
 
+## Proof sketch
+
+The proof uses:
+
+- [Chain rule for Jacobian matrices](jacobian-matrix-comp.md): computes the derivative matrix of the coordinate composition.
+
+## Remarks
+
+[Change of variables to spherical coordinates](../integration-in-several-variables/integral-comp-spherical-symm.md): in three dimensions the local factor has one sine, belonging to the polar angle.
+
 ## Sources
 
 - Juha Kinnunen, *Partial Differential Equations*, Aalto University, 2025, [Chapter 7, items 38–39, p. 196](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=199) (absolute-Jacobian convention and coordinate map), [item 39 continued, p. 197](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=200) (last coordinate and the radial and sine factors in the integrand). Only the local factor is used here.

@@ -6,6 +6,10 @@ $$\mu = \mu_d(\varphi) = \frac{d}{d+1} \cdot \frac{\varphi}{1 + \varphi}, \qquad
 
 the [incumbent coefficient](../smooth-mu.md) and the [comparison coefficient](../smooth-lambda.md).
 
+## Proof sketch
+
+For reals $y, z \ge 0$ prove $y (z+y)^j \le \lambda_d y^{j+1} + \mu_d z^{j+1}$ for every $j \le d$ as follows. For $y>0$ set $r=z/y$. The maximum of $(1+r)^d-\mu_d r^{d+1}$ occurs at $r=\varphi$ by differentiation and equals $\lambda_d$. For $0\le j<d$ use $(1+r)^j\le (1+r^{(j+1)/(d+1)})^d$ and apply the degree-$d$ bound at $r^{(j+1)/(d+1)}$. The case $y=0$ is immediate; since $(z+1)^j \le (z+y)^j$ for natural $y \ge 1$, this gives $y (z+1)^j \le \lambda_d y^{j+1} + \mu_d z^{j+1}$ for natural $y, z$. Weight by the nonnegative coefficients and sum over degrees and resources, with $y$ the comparison load and $z$ the current load, to get smoothness.
+
 ## Remarks
 
 The source's claims beyond the statement above. For polynomial delays with nonnegative coefficients, Aland, Dumrauf, Gairing, Monien and Schoppmann use the root defined in §2 and the comparison inequality in §1, (1), to bound the price of anarchy of weighted games by $\varphi^{d+1}$ (Theorem 3). The linked theorem above establishes smoothness for unweighted games. Roughgarden explains how smoothness bounds extend to outcomes of no-regret learning (Abstract).

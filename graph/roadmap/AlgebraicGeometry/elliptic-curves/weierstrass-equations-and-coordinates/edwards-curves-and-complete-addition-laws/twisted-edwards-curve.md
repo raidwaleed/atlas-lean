@@ -14,6 +14,8 @@ The curve is given by its coefficients $a$ and $d$; its points are the pairs $(x
 
 The [twisted Edwards addition law](twisted-edwards-addition-law.md) is defined on the points of $E_{a,d}$.
 
+Non-singularity of the affine curve is Galbraith's Exercise 9.12.15. If $a=d\ne0$, the equation is $(1-y^2)(1-ax^2)=0$, a union of four lines over $k(\sqrt a)$, singular where they meet. Failure of a coefficient condition need not make the affine curve singular, however: $a=d=0$ gives the two disjoint lines $y=\pm1$, and $a\ne0$, $d=0$ give the smooth conic $ax^2+y^2=1$. Under the original coefficient hypotheses, the points at infinity of the closure in the projective plane are singular (Galbraith, Exercise 9.12.17); a smooth projective model in $\mathbb{P}^3$ has four geometric points at infinity (Galbraith, Lemma 9.12.18).
+
 ## Sources
 
 - D. J. Bernstein, P. Birkner, M. Joye, T. Lange and C. Peters, "Twisted Edwards curves", *Progress in Cryptology (AFRICACRYPT 2008)*, LNCS 5023, Springer, 2008, pp. 389–405, doi:10.1007/978-3-540-68164-9_26; numbering from the authors' version of 2008-03-13, <https://cr.yp.to/newelliptic/twisted-20080313.pdf>, Definition 2.1 (p. 3: "Fix a field $k$ with $\operatorname{char}(k)\ne2$. Fix distinct nonzero elements $a,d\in k$. The twisted Edwards curve with coefficients $a$ and $d$ is the curve $E_{E,a,d}: ax^2+y^2=1+dx^2y^2$. An Edwards curve is a twisted Edwards curve with $a=1$.") and Section 2 (twists).

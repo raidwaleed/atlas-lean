@@ -4,6 +4,10 @@ Let $\iota$ be a set of agents and $\Omega$ a set of outcomes. Each agent $i$ ha
 
 Then $M$ is [dominant-strategy incentive compatible](../revelation-principle/is-dominant-strategy-incentive-compatibl.md) if and only if it [has taxation menus](../the-taxation-principle/has-taxation-menus.md): for every agent $i$ and every profile $b_{-i}$ of the others' reports there are outcome prices $\pi : \Omega \to \mathbb{R}$ such that for all $v \in V_i$, agent $i$'s payment at $(v, b_{-i})$ equals $\pi(f(v, b_{-i}))$ and $f(v, b_{-i})$ maximizes $\mathrm{val}_i(v)(a) - \pi(a)$ over the range $\{f(v', b_{-i}) : v' \in V_i\}$. No finiteness or nonemptiness is assumed of the sets of reports or of outcomes.
 
+## Proof sketch
+
+Fix the agent and the other reports. Truthfulness forces two reports with the same outcome to pay the same, which defines $\pi$ on the range (extend it by zero elsewhere); incentive compatibility is then exactly the statement that the chosen outcome maximizes utility at these prices.
+
 ## Sources
 
 - Noam Nisan, "Introduction to Mechanism Design (for Computer Scientists)", Algorithmic Game Theory, Cambridge University Press, 2007: Definition 9.15 (p. 218) and Section 9.5.1, Proposition 9.27 (p. 226).

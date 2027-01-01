@@ -14,6 +14,10 @@ $$
 
 Related definitions: [Fluctuation](fluctuation.md), [Is Asymptotically Flocking](is-asymptotically-flocking.md), [Canonical Weight](canonical-weight.md).
 
+## Remarks
+
+Because $\psi(\|x_j-x_i\|_2)$ is symmetric in $(i, j)$, the mean velocity $\bar{v} = \frac{1}{N} \sum_{i=1}^N v_i(t)$ is conserved in time, and the center of mass moves linearly as $\bar{x}(t) = \bar{x}(0) + \bar{v} t$, where $\bar{x}(t)=N^{-1}\sum_i x_i(t)$.
+
 ## Sources
 
 - F. Cucker and S. Smale, ["Emergent behavior in flocks"](https://doi.org/10.1109/TAC.2007.895842), *IEEE Transactions on Automatic Control* 52 (2007), no. 5, 852–862, Section I–II.

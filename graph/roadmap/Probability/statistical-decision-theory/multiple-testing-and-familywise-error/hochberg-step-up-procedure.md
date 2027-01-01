@@ -16,6 +16,10 @@ $$
 
 for every configuration of true and false hypotheses. Every hypothesis rejected by Holm's step-down procedure at level $\alpha$ is rejected by Hochberg's procedure.
 
+## Proof sketch
+
+The closed testing procedure that tests every intersection hypothesis by Simes' test at level $\alpha$ controls the familywise error rate. It rejects at least the hypotheses that Hochberg's step-up rule rejects, so Hochberg's procedure controls it as well. For the comparison with Holm's procedure: Holm's stops at the first $k$ with $p_{(k)} > \alpha/(n-k+1)$, while Hochberg's takes the last $k$ that satisfies the inequality.
+
 ## Depends on
 
 - [Holm's procedure controls the FWER](../../hypothesis-testing/multiple-testing/holm-bonferroni-method/measure-holm-familywise-error-le.md)

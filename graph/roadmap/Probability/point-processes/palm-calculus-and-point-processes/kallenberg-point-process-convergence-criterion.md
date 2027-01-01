@@ -8,6 +8,10 @@ $$\lim_{n\to\infty}\Pr(N_n(U)=0)=\Pr(N(U)=0),\qquad\limsup_{n\to\infty}\mathbb E
 
 Then $N_n$ converges in distribution to $N$ in the vague topology.
 
+## Proof sketch
+
+The sequence is tight, because the mean counts are eventually bounded on relatively compact sets. The mean measure of a subsequential limit is at most that of $N$, so the limit almost surely does not charge the boundaries of the ring's sets, and it has the same void probabilities on the ring as $N$. By [Rényi's theorem](renyi-dissecting-ring.md), the limit with its multiplicities removed then has the law of $N$, and the bound on the mean counts shows that no multiplicity was removed.
+
 ## Expansion
 
 The vague topology on locally finite point measures; countable separating families and covers

@@ -7,6 +7,10 @@ The largest excess of a proper nonempty coalition attains its minimum over the e
 1. some efficient $x^*$ has $\mu_v(x^*) \le \mu_v(y)$ for every efficient $y$, so $\mu_v$ has a minimum over the efficient payoff vectors, the least-core value $\varepsilon_0(v)$;
 2. hence the [least core](least-core.md), the set of such $x^*$, is nonempty.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Choose an efficient $x^0$ (for example, divide the grand worth equally) and put $c=\mu_v(x^0)$. On the efficient sublevel set $\mu_v(x)\le c$, the singleton constraints imply $x_i\ge v(\{i\})-c$ for each $i$. Efficiency and the lower bounds for the other players then bound $x_i$ from above as well. Each singleton is proper because $|N|\ge2$. This nonempty sublevel set is closed and bounded in finite-dimensional real space, hence compact by Heine–Borel. A finite nonempty maximum of affine functions is continuous, so it attains its minimum there. Every efficient point outside that sublevel has a larger value. With one player there is no proper nonempty coalition and no such maximum.
+
 ## Sources
 
 - [Benedek, Fliege and Nguyen, *Finding and verifying the nucleolus of cooperative games*](https://doi.org/10.1007/s10107-020-01527-9), §§1 and 2.1, pp. 136, 138: efficiency, excess, the minimax value and existence.

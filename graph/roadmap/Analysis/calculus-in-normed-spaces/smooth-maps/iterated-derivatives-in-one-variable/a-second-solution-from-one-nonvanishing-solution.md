@@ -8,6 +8,17 @@ $$
 
 where both integrals are oriented Lebesgue integrals. Then $y_2\in C^2(I)$ and solves $y''+p(x)y'+q(x)y=0$ throughout $I$. The restrictions of $y_1$ and $y_2$ to $I$ are linearly independent over $\mathbb{R}$.
 
+## Proof sketch
+
+Write $y_2=y_1v$. The coefficient of $v$ vanishes because $y_1$ solves the homogeneous equation. Setting $w=v'$ leaves the first-order equation $y_1w'+(2y_1'+p y_1)w=0$.
+
+Thus $(y_1^2w)'=-p y_1^2w$. Multiplying by $\exp(\int_a^x p)$ makes the derivative of the product zero. Choose the product constant to be one and integrate $w$ to obtain the displayed formula. Since $w>0$, $v=y_2/y_1$ is not constant, so $y_2$ is not a scalar multiple of $y_1$. For the example $y_1=x$ in the remarks, with a different normalization, the reduced equation is $xw'+3w=0$. Choosing the integration constants as in the example gives $w=-2/x^3$, $v=1/x^2$, and hence $y_2=1/x$.
+
+The proof uses:
+
+- [Derivative of an interval integral at the upper endpoint](../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): the inner primitive differentiates to $p$, and the outer primitive $y_2/y_1$ has derivative $\exp(-\int_a^x p(s)\,ds)/y_1(x)^2$.
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): a zero derivative gives a constant integrating-factor product; the positive derivative of the ratio prevents proportionality.
+
 ## Remarks
 
 The source's claims beyond the statement above. In a worked example the source takes $y_1(x)=x$ as a solution of $y''+x^{-1}y'-x^{-2}y=0$, obtains the second solution $y_2=1/x$ by reduction of order, and gives the general solution $C_1x+C_2/x$ (Lebl, 2026, edition 6, version 6.12, §2.1, p. 82). It writes the companion with indefinite integrals and poses its solution property, for $y_1$ without zeros, as an exercise (Lebl, 2026, edition 6, version 6.12, Exercise 2.1.8, p. 83).

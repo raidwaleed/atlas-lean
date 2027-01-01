@@ -7,6 +7,12 @@ a point of $X$ to each virtual value vector, a tie-breaking rule that sees the b
 $\mathrm{opt}(w^b)$ maximizes the virtual surplus $\sum_j w^b_j x_j$ over $x \in X$. Then bidder $i$'s allocation $\mathrm{opt}(w^b)_i$ is nondecreasing
 in $b$.
 
+## Proof sketch
+
+For $b\le b'$, set $x=\mathrm{opt}(w^b)$ and $x'=\mathrm{opt}(w^{b'})$. Add the two optimality inequalities $\sum_j w^b_j x_j \ge \sum_j w^b_j x'_j$ and $\sum_j w^{b'}_j x'_j \ge \sum_j w^{b'}_j x_j$; the terms for
+$j \ne i$ cancel, leaving $(\phi(b') - \phi(b))(x'_i - x_i) \ge 0$. A strict increase in $\phi$ gives $x_i'\ge x_i$. If $\phi(b')=\phi(b)$, the two virtual value vectors coincide and such a tie-breaking rule
+selects the same allocation.
+
 ## Related topics
 
 - [Virtual surplus maximization is revenue optimal](optimality-of-virtual-surplus-maximization.md)
