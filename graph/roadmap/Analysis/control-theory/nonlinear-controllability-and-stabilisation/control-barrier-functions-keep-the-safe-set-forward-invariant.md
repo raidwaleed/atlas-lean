@@ -9,7 +9,7 @@ Let $D \subseteq E$ be open in a real inner product space $E$ (e.g. $\mathbb{R}^
 
     and $u^\star(x) = k_0(x)$ when $L_g h(x) = 0$ and $k_0(x)$ is admissible; when $L_g h(x) = 0$ and $k_0(x)$ is not admissible, no input is admissible at $x$.
 
-Part 1 assumes neither that $\alpha$ is Lipschitz nor that $h' \ne 0$ on the boundary of $C$. It does not claim that solutions exist or are unique, and part 2 does not claim that $u^\star$ is Lipschitz.
+Part 1 assumes neither that $\alpha$ is Lipschitz nor that $h' \ne 0$ on the boundary of $C$. It does not claim that solutions exist or are unique, and its proof does not use that $k$ is locally Lipschitz; part 2 does not claim that $u^\star$ is Lipschitz.
 
 **Proof.** For part 1, let $x$ be a solution with $h(x(0)) \ge 0$ and suppose $h(x(t_1)) < 0$ for some $t_1 > 0$. Let $t_0 = \sup\{t \le t_1 : h(x(t)) \ge 0\}$; by continuity $h(x(t_0)) = 0$ and $h(x(t)) < 0$ on $(t_0, t_1]$. The function $\eta(t) = h(x(t))$ is differentiable with $\dot\eta(t) = L_f h + L_g h\, k \ge -\alpha(\eta(t)) > 0$ on $(t_0, t_1]$, because $\alpha$ is negative on negative arguments. By the mean value theorem $\eta(t_1) - \eta(t_0) = \dot\eta(\xi)(t_1 - t_0) > 0$ for some $\xi \in (t_0, t_1)$, contradicting $\eta(t_1) < 0 = \eta(t_0)$. Part 2 is the projection of $k_0(x)$ onto a closed half-space $\{u : a^\top u \ge b\}$ with $a = L_g h(x)^\top \ne 0$: the projection is $k_0$ if $a^\top k_0 \ge b$ and $k_0 + (b - a^\top k_0) a / \|a\|^2$ otherwise.
 
