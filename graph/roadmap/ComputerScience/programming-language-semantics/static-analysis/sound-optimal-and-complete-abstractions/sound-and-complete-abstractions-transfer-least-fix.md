@@ -12,15 +12,6 @@ So an analysis whose constraint function is a sound and complete abstraction of 
 
 The first inclusion uses only soundness; the second uses completeness.
 
-## Depends on
-
-- [Sound, optimal and complete abstractions](sound-optimal-and-complete-abstractions.md)
-
-## Proof depends on
-
-- [The least fixed point is a fixed point](the-least-fixed-point-is-a-fixed-point.md)
-- [The least fixed point lies below every pre-fixed point](the-least-fixed-point-lies-below-every-pre-fixed.md)
-
 ## Sources
 
 - A. Møller and M. I. Schwartzbach, *Static Program Analysis*, lecture notes, Aarhus University, version of October 15, 2026, <https://cs.au.dk/~amoeller/spa/>: Section 12.3 (the soundness theorem, $\mathrm{lfp}(c) \sqsubseteq \gamma(\mathrm{lfp}(a))$ when $c \circ \gamma \sqsubseteq \gamma \circ a$) and Section 12.5, Exercise 12.48 (the soundness and completeness theorem: if the analysis constraint function is sound and complete with respect to the semantic constraint function, the abstraction of the semantics of the program equals the analysis result). The proof above is written out here.

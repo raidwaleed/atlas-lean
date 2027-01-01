@@ -64,14 +64,6 @@ and the bracket equals $R - n$ by the definition of $R$.
 
 This is the source's equation (45), with (49) as its form in augmented variables. The source also argues that the per-person and total formulations have the same investment prices, its (40)–(42), from the maximum principle and a check of the costate equations. Here prices are defined directly in per-person variables, so that argument is not needed for the identity. The Divisia condition (D) follows from the source's (5), $\dot P\cdot C^\ast = 0$, since $c^\ast = C^\ast e^{-nt}$.
 
-## Depends on
-
-- [One-sided unsustainability tests from net investment and green NNP](one-sided-unsustainability-tests.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. C. V. Pezzey, "One-sided sustainability tests with amenities, and changes in technology, trade and population", *Journal of Environmental Economics and Management* 48(1):613–631, 2004, <https://doi.org/10.1016/j.jeem.2003.10.002>; version of record: Section 4, assumptions (32)–(35), problems (36) and (38), prices (40)–(42), the interest rate (43), Lemma (44), the relation (45) and definitions (46)–(49), printed pp. 624–626.

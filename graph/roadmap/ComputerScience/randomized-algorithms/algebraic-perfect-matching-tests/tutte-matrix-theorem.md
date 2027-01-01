@@ -6,10 +6,6 @@ Let $G$ be a finite simple graph on $\{1, \dots, n\}$ with Tutte matrix $T_G$, a
 
 Permutations with an odd cycle cancel in pairs by reversing the cycle; the remaining permutations, all of whose cycles are even, contribute squares of matching monomials (the determinant is the square of the Pfaffian), which cannot cancel. The error bound is Schwartz-Zippel for a nonzero polynomial of degree at most $n$ over $F$. The field hypothesis is needed: over the ring $\mathbb{Z}/16\mathbb{Z}$, $G = K_2$ gives $\det T_G = x^2$, which vanishes at $4$ of the $16$ values, more than $n/|S| = 2/16$.
 
-## Depends on
-
-- [The Tutte matrix of a graph](tutte-matrix.md)
-
 ## Sources
 
 - W. T. Tutte, "The Factorization of Linear Graphs", Journal of the London Mathematical Society 22, 1947.

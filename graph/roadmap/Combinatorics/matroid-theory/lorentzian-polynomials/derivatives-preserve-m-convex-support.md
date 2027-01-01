@@ -6,11 +6,6 @@ coefficients and M-convex support, then the partial derivative $\partial_i f$ wi
 $w_i$ lies in $M^{d-1}_n$. The zero polynomial lies in every $M^e_n$, since its support is the
 empty set, which counts as M-convex.
 
-## Depends on
-
-- [Homogeneous polynomials with M-convex support](m.md)
-- [M-convex sets](is-mconvex.md)
-
 ## Sources
 
 - P. Brändén and J. Huh, *Lorentzian polynomials*, arXiv:1902.03719v8, Section 2, before

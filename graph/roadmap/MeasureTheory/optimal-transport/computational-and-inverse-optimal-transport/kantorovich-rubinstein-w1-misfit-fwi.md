@@ -19,14 +19,6 @@ $$
 
 **Proof.** $\operatorname{BL}_1^M(\Omega)$ is symmetric, convex, and compact in $C(\Omega)$ by Arzelà–Ascoli, so the linear functional $\varphi \mapsto \int \varphi (f - g)\, dx$ attains its supremum at some $\varphi^* \in \operatorname{BL}_1^M(\Omega)$, yielding a norm on $L^1(\Omega)$ (since $\operatorname{BL}_1^M(\Omega)$ spans a dense subspace of $C(\Omega)$) and the subgradient characterization $\mathcal{J}_{\mathrm{KR}, M}(f', g) - \mathcal{J}_{\mathrm{KR}, M}(f, g) \ge \int \varphi^*(f' - f)\, dx$.
 
-## Depends on
-
-- [Subdifferential of a convex function](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
-
-## Proof depends on
-
-- [Subdifferential of a convex function](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
-
 ## Sources
 
 - L. Métivier, R. Brossier, Q. Mérigot, E. Oudet, and J. Virieux, [*Measuring the misfit between seismograms using an optimal transport distance: application to full waveform inversion*](https://doi.org/10.1093/gji/ggw014), Geophys. J. Int. 205(1) (2016), 345–377: Section 2.1.

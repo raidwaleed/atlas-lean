@@ -6,10 +6,6 @@ For $\iota\le\tau$, $\mathcal{T}_\tau$ is a $2^{\tau-\iota}$-dimensional vector 
 
 Each extension step is quadratic, so the dimension doubles per level. The defining polynomial $X_\iota^{2}+X_{\iota-1}X_\iota+1$ gives $(a+bX)(c+dX)=ac+bd+(ad+bc+bdX_{\iota-1})X$ using $X^{2}=X_{\iota-1}X+1$, computable from $ac$, $bd$ and $(a+b)(c+d)$.
 
-## Depends on
-
-- [Wiedemann towers of binary fields](binary-tower.md)
-
 ## Sources
 
 - Doug Wiedemann, "An Iterated Quadratic Extension of GF(2)", Fibonacci Quarterly (1988).

@@ -14,14 +14,9 @@ The disease-free equilibrium is locally asymptotically stable if $R_0<1$ and uns
 
 For a single unstructured population (Eq. 1) the corresponding ratio is $R_0^s=\alpha\beta\Lambda/(\mu(\alpha+\mu)(\gamma+\mu+d))$.
 
-## Depends on
+## Proof sketch
 
-- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
-## Proof depends on
-
-- [$R_0$ as a threshold for the linearized infected subsystem](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
-- [Unstable mode of the infected subsystem exactly when $R_0 > 1$](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md)
+The proof uses [$R_0$ as a threshold for the linearized infected subsystem](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md) and [Unstable mode of the infected subsystem exactly when $R_0 > 1$](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md).
 
 ## Expansion
 

@@ -8,7 +8,3 @@ Here $x$ is a nonnegative integer.
 
 Source: Thao Do, *Extending Erdős–Beck's theorem to higher dimensions*, Computational Geometry 90 (2020), article 101625, doi:10.1016/j.comgeo.2020.101625; locators as in arXiv:1607.00048v4:
 [Proposition 1.8, p. 4](https://arxiv.org/pdf/1607.00048v4#page=4).
-
-## Depends on
-
-- [Hyperplanes spanned by a point set](spanned-hyperplane-set.md)

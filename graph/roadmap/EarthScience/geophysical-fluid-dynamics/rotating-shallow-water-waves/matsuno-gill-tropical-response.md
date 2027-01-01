@@ -32,19 +32,14 @@ Gill (1980, Section 2, eqs. (2.6), (2.8) and (2.11), p. 450, and Sections 3–4,
 4. for $x > L$, $q_2(x) = 0$ and $q_0(x) = q_0(L)\,e^{-\varepsilon(x - L)}$ (the Kelvin component decays eastward), and for $x < -L$, $q_0(x) = 0$ and $q_2(x) = q_2(-L)\,e^{3\varepsilon(x + L)}$ (the long-Rossby component decays westward, three times faster);
 5. if $F \ge 0$ and $F \not\equiv 0$, then $u(x, 0) < 0$ for every $x > L$ and $u(x, 0) > 0$ for every $x < -L$.
 
+## Proof sketch
+
+The proof uses [Matsuno equatorial wave spectrum and the equatorial Kelvin wave](equatorial-beta-plane-kelvin-and-matsuno-waves.md).
+
 ## Remarks
 
 - Gill (1980, Sections 3–4, pp. 451–455) states further that the vertical velocity is $w = \varepsilon p + Q$, and that when $F \ge 0$ and $F \not\equiv 0$, west of the forcing the geopotential $p(x, y) = \frac{1}{2}q_2(x)(1 + y^2)e^{-y^2/4}$ attains its off-equatorial minima at $y = \pm\sqrt{3}$ (the low-pressure gyres).
 - Matsuno (1966, Section 3), Gill (1982, Section 11.12) and Vallis (2017, Section 8.4) state that $q_0$ and $q_2$ are the amplitudes of the Kelvin mode and of the lowest symmetric long Rossby mode of the equatorial wave spectrum.
-
-## Depends on
-
-- [Rotating shallow-water equations on the f-plane and beta-plane](f-plane-and-beta-plane-shallow-water-equations.md)
-- [Matsuno equatorial wave spectrum and the equatorial Kelvin wave](equatorial-beta-plane-kelvin-and-matsuno-waves.md)
-
-## Proof depends on
-
-- [Matsuno equatorial wave spectrum and the equatorial Kelvin wave](equatorial-beta-plane-kelvin-and-matsuno-waves.md)
 
 ## Sources
 

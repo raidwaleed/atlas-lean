@@ -12,15 +12,9 @@ A *polynomial interpretation over $\mathbb N$* assigns to each $k$-ary symbol $f
 
 The refereed version proves part 3 for one-rule systems and shows by the same reduction that termination by the Knuth–Bendix order with subterm coefficients is undecidable. Undecidability of termination by polynomial interpretations over $\mathbb N$ was proved earlier by Mitterwallner and Middeldorp; general termination of finite rewrite systems is undecidable ([termination of term rewriting is undecidable](../termination-of-term-rewriting-is-undecidable.md)).
 
-## Depends on
+## Proof sketch
 
-- [Term rewriting systems](../../automated-deduction/term-rewriting-systems.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-- [Some multi-stack machine has an undecidable halting set](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
+The proof uses [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md) and [Some multi-stack machine has an undecidable halting set](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md).
 
 ## Expansion
 

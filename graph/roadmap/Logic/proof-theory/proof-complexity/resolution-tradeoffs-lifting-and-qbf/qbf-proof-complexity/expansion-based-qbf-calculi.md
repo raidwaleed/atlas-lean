@@ -22,15 +22,6 @@ For example, merging collapses $x^{0/u} \lor x^{1/u}$ into $x^{*/u}$. A pivot an
 
 These systems model expansion-based QBF solving, which expands universal quantifiers into copies of existential variables. IR-calc p-simulates both $\forall\mathsf{Exp\text{+}Res}$ and Q-resolution, and IRM-calc p-simulates IR-calc and long-distance Q-resolution. In the other direction, expansion-based and CDCL-based systems are incomparable: parity formulas are easy for $\forall\mathsf{Exp\text{+}Res}$ but hard for QU-resolution, while the formulas of Kleine Büning, Karpinski and Flögel are easy for long-distance and universal resolution but hard for IR-calc.
 
-## Depends on
-
-- [Resolution refutation](../../../../propositional-logic/resolution-size-and-width/is-resolution-refutation.md)
-- [Cook–Reckhow propositional proof systems](../../../../propositional-logic/propositional-proof-complexity/cookreckhow-propositional-proof-systems.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - O. Beyersdorff, L. Chew, M. Janota, "Proof complexity of resolution-based QBF calculi", *STACS 2015*, LIPIcs 30, 76-89, doi:10.4230/LIPIcs.STACS.2015.76 (Section 2, Figures 3, 4 and 5 with the rules of universal expansion resolution, IR-calc and IRM-calc, and the stated simulations).

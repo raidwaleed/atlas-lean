@@ -10,10 +10,6 @@ and error $\varepsilon/2$ for the second is, by the union bound, a code of block
 message sizes are the products, and the rounding of block lengths and message sizes costs rates that vanish as
 $n \to \infty$, which the closures absorb. Real $\lambda$ then follow because $\mathcal{C}$ is closed.
 
-## Depends on
-
-- [Two-user discrete memoryless multiple-access channel and its capacity region](two-user-discrete-memoryless-multiple-access-channel-and-its.md)
-
 ## Sources
 
 - Y. Polyanskiy and Y. Wu, *Lecture notes on information theory*, MIT 6.441, Spring 2016, Definition 26.1 and

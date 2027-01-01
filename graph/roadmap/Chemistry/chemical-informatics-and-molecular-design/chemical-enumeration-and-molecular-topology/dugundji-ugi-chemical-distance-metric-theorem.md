@@ -18,14 +18,6 @@ is a well-defined metric on the set $\mathcal B_N/\mathfrak S$ of ensembles up t
 
 Graduate chemical informatics. Dugundji and Ugi's algebraic model of constitutional chemistry underlies computer-assisted reaction planning: the minimum chemical distance between educt and product ensembles measures how many valence electrons must be redistributed and is used to rank reaction pathways.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Proof sketch
 
 (1) Symmetry, integrality and $\sum r_{ij}=\sigma(E)-\sigma(B)=0$ are immediate, and closure under addition and negation is clear. (2) $d$ is the $\ell^1$ norm of $E-B$ restricted to $\mathcal B_N$, so it is symmetric, satisfies the triangle inequality and vanishes only for $E=B$; since $\sum_{i,j}(e_{ij}-b_{ij})=0$, the positive and negative parts have equal sums and $d$ is twice their common value. (3) $p$ permutes entries, so $d(p\cdot B,p\cdot E)=d(B,E)$; for a finite group acting by isometries, $\min_pd(p\cdot B,E)$ depends only on the orbits, is symmetric because $d(p\cdot B,E)=d(B,p^{-1}\cdot E)$, vanishes exactly when the orbits coincide, and satisfies the triangle inequality by composing minimizing permutations.

@@ -36,14 +36,16 @@ $$
 
 Unlike fermionic modes (where exclusion bounds $n_k \in \{0, 1\}$ and allows any $\mu \in \mathbb{R}$), the condition $\mu < \min_k \varepsilon_k$ is necessary and sufficient for convergence of $\Xi$, and $\operatorname{Var}(n_k) > \langle n_k \rangle$ exhibits bosonic bunching (super-Poissonian fluctuations).
 
-## Depends on
-
-- [Partition function of a finite system](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md): grand-canonical Boltzmann weights extending the finite-state partition function
-
 ## Background
 
 - [Fermi–Dirac occupation of independent modes](../../../Physics/quantum-theory-and-statistics/fermi-statistics-and-beta-spectra/fermi-dirac-occupation-of-independent-modes.md): fermionic grand-canonical counterpart with $n_k \in \{0, 1\}$
 - [Bose enhancement for symmetrized products](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/quantum-dynamics-and-matter/identical-particles/bose-enhancement-for-symmetrized-products.md): symmetric bosonic Fock-space occupation multiplicity
+
+## Remarks
+
+The statement uses:
+
+- [Partition function of a finite system](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md): grand-canonical Boltzmann weights extending the finite-state partition function
 
 ## Sources
 

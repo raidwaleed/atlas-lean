@@ -16,14 +16,6 @@ Archimedes' principle gives an upward force $\rho g V_j$ in state $j$, and verti
 
 **Where the inference fails.** If a support carries the added weight, its upward force enters the second balance. The body can then keep the same submerged volume despite gaining mass. Nor is a mass difference divided by one density justified when the two uniform water densities differ.
 
-## Depends on
-
-- [Displaced volume as a function of draft](displacement-volume-curve.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. Ling, J. Sanny and W. Moebs, *University Physics Volume 1*, [§14.4, “Archimedes’ Principle and Buoyancy”](https://openstax.org/books/university-physics-volume-1/pages/14-4-archimedes-principle-and-buoyancy), for buoyant force equal to the displaced fluid's weight.

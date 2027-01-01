@@ -9,11 +9,7 @@ If the firm keeps a chosen applicant with a probability $r > 0$ that does not de
 
 $$u_i - u_{i-1} = e^{-\lambda}(1 - u_{i-1}).$$
 
-## Depends on
-
-- [Directed search market with several applications per worker](directed-search-market-with-several-applications-per-worker.md)
-
-## Proof depends on
+## Proof sketch
 
 The proof is a one-variable optimization; it cites no outside theorem.
 

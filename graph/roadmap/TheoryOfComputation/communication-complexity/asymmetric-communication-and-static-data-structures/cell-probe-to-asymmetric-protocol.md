@@ -6,11 +6,6 @@ If a static problem $f$ (Alice holding the query, Bob the input) has a determini
 
 Bob builds the structure for his input. Alice simulates the query algorithm: for each probe she sends the address of the cell to probe ($\lceil \log_2 S\rceil$ bits) and Bob replies with its $w$-bit content; after $t$ probes Alice knows the answer, and announces it if the output must be public.
 
-## Depends on
-
-- [Deterministic $[a, b]$-protocol](asymmetric-protocol.md)
-- [Static cell-probe structure with space $S$ and query time $t$](../../../ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/cell-sampling-and-range-counting-lower-bounds/static-cell-probe-structure.md)
-
 ## Sources
 
 - Peter Bro Miltersen, Noam Nisan, Shmuel Safra, Avi Wigderson, "On Data Structures and Asymmetric Communication Complexity", Journal of Computer and System Sciences 57(1) (1998).
