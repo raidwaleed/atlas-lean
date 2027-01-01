@@ -8,6 +8,10 @@ $$
 
 twice the [directional width](../../../../discrete-geometry/packings-and-coverings/universal-planar-covers/lebesgue-s-universal-covering-problem/width-and-minimal-covers/directional-width.md) of the trace $c([a,b])$ in direction $u$.
 
+## Expansion
+
+The continuous function $h_u$ takes its minimum at some $t_0$ and its maximum at some $t_1\ne t_0$. These two parameters divide the loop into two portions: one between them, and one that passes through the common endpoint $c(a)=c(b)$. On each portion $h_u$ goes from one extreme value to the other, so each contributes at least one width to the total variation.
+
 ## Depends on
 
 - [Directional width](../../../../discrete-geometry/packings-and-coverings/universal-planar-covers/lebesgue-s-universal-covering-problem/width-and-minimal-covers/directional-width.md)
