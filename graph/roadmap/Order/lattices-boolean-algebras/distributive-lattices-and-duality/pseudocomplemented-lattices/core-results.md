@@ -14,15 +14,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Glivenko's theorem that the regular elements form a Boolean algebra
-2. Pseudocomplemented lattices form an equational class (Ribenboim)
-3. A pseudocomplemented distributive lattice is a Stone algebra exactly when every prime ideal contains a unique minimal prime ideal (Grätzer–Schmidt)
-4. Chen–Grätzer construction of Stone algebras from triples
-5. Lakser's description of the subdirectly irreducible distributive lattices with pseudocomplementation
-6. Lee's theorem that their varieties form a chain of type $\omega+1$
-7. Prelinearity of a Heyting algebra characterised by the upper cone of each prime filter being a chain
+- Glivenko's theorem that the regular elements form a Boolean algebra: [Glivenko's theorem on the regular elements of a pseudocomplemented lattice](glivenko-theorem-on-regular-elements.md)
+- Pseudocomplemented lattices form an equational class (Ribenboim): [Identities for pseudocomplemented lattices](identities-for-pseudocomplemented-lattices.md)
+- A pseudocomplemented distributive lattice is a Stone algebra exactly when every prime ideal contains a unique minimal prime ideal (Grätzer–Schmidt): [Stone algebras and minimal prime ideals](stone-algebras-and-minimal-prime-ideals.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Chen–Grätzer construction of Stone algebras from triples
+2. Lakser's description of the subdirectly irreducible distributive lattices with pseudocomplementation
+3. Lee's theorem that their varieties form a chain of type $\omega+1$
+4. Prelinearity of a Heyting algebra characterised by the upper cone of each prime filter being a chain
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
