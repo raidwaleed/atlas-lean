@@ -54,6 +54,7 @@ $$
 ## Depends on
 
 - [Transformed Gibbs energy at specified pH and pMg](transformed-gibbs-energy-at-specified-ph-and-pmg.md)
+- [Transformed chemical potential of a species at specified pH and pMg](transformed-chemical-potential-at-specified-ph-and-pmg.md)
 
 ## Proof depends on
 
