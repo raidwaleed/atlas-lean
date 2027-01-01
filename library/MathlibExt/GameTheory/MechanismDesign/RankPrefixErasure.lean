@@ -13,7 +13,19 @@ public import Mathlib.Data.Finset.Max
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic
 
-/-! # Simultaneous worst erasures for a menu of posted prices -/
+/-! # Simultaneous worst erasures for a menu of posted prices
+
+The saddle at the end of this file is stated for finitely many bidder groups. The following
+extension is derived here and is not part of the Lean statement. Take any family of finite groups,
+each with its bids in nonincreasing order and its own cap on removals, and a finite nonempty menu of
+nonnegative prices. Suppose that at every menu price the revenues of the groups have a finite sum,
+for example because only finitely many bidders buy at each positive price. Then the same two
+inequalities hold. The prefix deletions are allowed in all groups at once, and by `least_demand`
+they leave the least demand in every group at every price. Summing the revenues over the groups, no
+other allowed deletions give less, and the finite menu has a best price after the prefix deletions.
+If the sums can be infinite, the same argument works with sums in `[0, ∞]`, where price zero gives
+revenue zero.
+-/
 
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.RankPrefixErasure
