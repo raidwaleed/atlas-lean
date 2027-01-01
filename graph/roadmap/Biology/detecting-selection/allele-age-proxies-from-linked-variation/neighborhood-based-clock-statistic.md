@@ -6,7 +6,7 @@ $$\mathrm{NC} = \log_{10}\bigl( d_{-} + d_{+} \bigr).$$
 
 Younger alleles are expected to have larger $\mathrm{NC}$, a heuristic rather than a deterministic ordering: a rarer variant lying strictly inside the carrier set likely arose by mutation after the focal variant, and a detectable recombination event on a carrier haplotype is expected to have occurred after the focal variant was introduced, so both stopping points tend to accumulate with the allele's age and with the time it has spent at appreciable frequency. The statistic is computed separately within each derived-allele-count class, so that comparisons between functional classes of variants are made at matched frequency.
 
-Applied this way, $\mathrm{NC}$ is a test for the Maruyama effect: under a constant-size diffusion model with genic selection and no dominance, the mean age and the sojourn-time density of an allele at a given frequency are symmetric in the sign of the selection coefficient, so deleterious alleles at a given frequency are on average younger than neutral alleles at that frequency, and the $\mathrm{NC}$ distributions of the two classes should differ even though their frequencies do not.
+Applied this way, $\mathrm{NC}$ is a test for the Maruyama effect: under a constant-size diffusion model with genic selection and no dominance, the mean age of an allele at a given frequency is symmetric in the sign of the selection coefficient and strictly smaller under selection of either sign than under neutrality, so deleterious alleles at a given frequency are on average younger than neutral alleles at that frequency, and the $\mathrm{NC}$ distributions of the two classes should differ even though their frequencies do not.
 
 ## Depends on
 
