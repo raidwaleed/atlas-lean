@@ -16,6 +16,10 @@ Let $p$ be an odd prime, and let $m$ and $n$ be integers with $1 \le m \le 3$ an
 - [A finite group with k subgroups of prime order p has k(p − 1) elements of order p](count-of-elements-of-prime-order.md)
 - [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md), for the divisibility arguments
 
+## Proof sketch
+
+From Milne, Example 5.18, p. 84. Let $G$ be a group of order $2^m p^n$ and $n_p$ the number of its Sylow $p$-subgroups. The Sylow theorems give $n_p \in \{1, 4, 8\}$, with $n_p = 4$ only for $p = 3$ and $n_p = 8$ only for $p = 7$. If $G$ were simple, the conjugation action on the Sylow $p$-subgroups would embed $G$ in $S_{n_p}$, so $|G|$ divides $n_p!$ and $n = 1$; for $p = 3$ the action on the three cosets of a Sylow $2$-subgroup then has a nontrivial kernel, and for $|G| = 56$ the $48$ elements of order $7$ leave room for only one Sylow $2$-subgroup.
+
 ## Sources
 
 - J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Example 5.18, p. 84.
