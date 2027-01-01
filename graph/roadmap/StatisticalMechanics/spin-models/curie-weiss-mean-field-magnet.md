@@ -2,7 +2,7 @@
 
 In the Curie–Weiss model every spin couples to every other with strength $J/N$. Its free energy per spin converges to a one-variable variational formula whose minimizers solve $m = \tanh(\beta(Jm + h))$, and at zero field it magnetizes spontaneously exactly when $\beta J > 1$.
 
-Let $J > 0$, $h \in \mathbb{R}$, $\beta > 0$ and $N \ge 1$. For $\sigma \in \{-1, 1\}^N$ let
+Let $J > 0$, $h \in \mathbb{R}$ and $\beta > 0$, and let $N \ge 1$ be an integer. For $\sigma \in \{-1, 1\}^N$ let
 
 $$
 H_N(\sigma) = -\frac{J}{2N} \Big( \sum_{i=1}^{N} \sigma_i \Big)^2 - h \sum_{i=1}^{N} \sigma_i, \qquad Z_N = \sum_{\sigma} e^{-\beta H_N(\sigma)}, \qquad f_N = -\frac{1}{\beta N} \ln Z_N .
@@ -17,21 +17,19 @@ $$
 1. $\lim_{N \to \infty} f_N = \min_{m \in [-1, 1]} \varphi_{\beta, h}(m)$.
 2. Every minimizer lies in $(-1, 1)$ and solves the mean-field equation $m = \tanh\big(\beta(J m + h)\big)$. For $h \neq 0$ the minimizer is unique and has the sign of $h$.
 3. Let $h = 0$. If $\beta J \le 1$, then $m = 0$ is the only solution of $m = \tanh(\beta J m)$ and the unique minimizer. If $\beta J > 1$, the solutions are exactly $0$ and $\pm m^*(\beta)$ for a unique $m^*(\beta) \in (0, 1)$, and the minimizers are $\pm m^*(\beta)$.
-4. The spontaneous magnetization $\lim_{h \downarrow 0} m(\beta, h)$, where $m(\beta, h)$ is the minimizer for $h > 0$, equals $m^*(\beta) > 0$ if $\beta J > 1$ and $0$ if $\beta J \le 1$. The critical temperature is $T_c = J / k_B$, and $m^*(\beta)^2 / \big(3(\beta J - 1)\big) \to 1$ as $\beta J \downarrow 1$.
+4. The spontaneous magnetization $\lim_{h \downarrow 0} m(\beta, h)$, where $m(\beta, h)$ is the minimizer for $h > 0$, equals $m^*(\beta) > 0$ if $\beta J > 1$ and $0$ if $\beta J \le 1$. Moreover $m^*(\beta)^2 / \big(3(\beta J - 1)\big) \to 1$ as $\beta J \downarrow 1$.
 
-For a lattice in which each site has $q$ nearest neighbours with coupling $J_1$, replacing the neighbours of a spin by their average gives the same equations with $J = q J_1$, so the mean-field approximation predicts $T_c = q J_1 / k_B$. That approximation is not exact for the lattice: in one dimension the [transfer-matrix solution](../exact-solutions/transfer-matrix-solution-of-the-ising-chain.md) has no transition at all.
+## Remarks
 
-## Depends on
+The source's claims beyond the statement above.
 
-- [Partition function of a finite system](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md): $Z_N$ is the partition function of the finite system with states $\{-1,1\}^N$ and energies $H_N$
+**Critical temperature and lattices.** With $\beta = 1/(k_B T)$ for the temperature $T > 0$ and the Boltzmann constant $k_B$, the condition $\beta J > 1$ reads $T < T_c$ for the critical temperature $T_c = J / k_B$. For a lattice in which each site has $q$ nearest neighbours with coupling $J_1 > 0$, replacing the neighbours of a spin by their average gives the same equations with $J = q J_1$, so the mean-field approximation predicts $T_c = q J_1 / k_B$. That approximation is not exact for every lattice: in one dimension the [transfer-matrix solution](../exact-solutions/transfer-matrix-solution-of-the-ising-chain.md) has no transition at any positive temperature.
 
-## Proof depends on
+## Proof sketch
 
-- [Partition function of a finite system](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md): the grouping of $Z_N$ by the value of the total spin
+Part 1: grouping configurations by $M = \sum_i \sigma_i$ gives $Z_N = \sum_{k=0}^{N} \binom{N}{k} \exp\big(\beta(J M^2/(2N) + h M)\big)$ with $M = 2k - N$; Stirling's bounds give $N^{-1}\ln\binom{N}{k} = -I(M/N) + O(N^{-1}\ln N)$ uniformly in $k$, and a sum of $N + 1$ terms is within a factor $N + 1$ of its largest term. Part 2: $I'(m) = \operatorname{artanh}(m)$ tends to $\pm\infty$ as $m \to \pm1$, so minimizers are interior and critical; for $h > 0$, $\varphi(|m|) < \varphi(-|m|)$ whenever $m \neq 0$, and $m = 0$ is not critical since $\tanh(\beta h) \neq 0$, so every minimizer is positive; uniqueness then follows from the concavity of $\tanh$ on $[0, \infty)$. Part 3: $g(m) = \tanh(\beta J m) - m$ is odd, $g'(0) = \beta J - 1$, and $g$ is strictly concave on $(0, \infty)$. Part 4 uses continuity of the minimizer in $h$ and the expansion $\tanh x = x - x^3/3 + O(x^5)$.
 
-## Expansion
-
-Part 1: grouping configurations by $M = \sum_i \sigma_i$ gives $Z_N = \sum_{k=0}^{N} \binom{N}{k} \exp\big(\beta(J M^2/(2N) + h M)\big)$ with $M = 2k - N$; Stirling's bounds give $N^{-1}\ln\binom{N}{k} = -I(M/N) + O(N^{-1}\ln N)$ uniformly in $k$, and a sum of $N + 1$ terms is within a factor $N + 1$ of its largest term. Part 2: $I'(m) = \operatorname{artanh}(m)$ is infinite at $\pm1$, so minimizers are interior and critical; for $h > 0$, $\varphi(|m|) < \varphi(-|m|)$ whenever $m \neq 0$, and $m = 0$ is not critical since $\tanh(\beta h) \neq 0$, so every minimizer is positive; uniqueness then follows from the concavity of $\tanh$ on $[0, \infty)$. Part 3: $g(m) = \tanh(\beta J m) - m$ is odd, $g'(0) = \beta J - 1$, and $g$ is strictly concave on $(0, \infty)$. Part 4 uses continuity of the minimizer in $h$ and the expansion $\tanh x = x - x^3/3 + O(x^5)$. Subgoals for an expansion: the binomial entropy bound, the Laplace principle for a finite sum, and the analysis of the mean-field equation.
+The proof uses [Partition function of a finite system](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md).
 
 ## Sources
 

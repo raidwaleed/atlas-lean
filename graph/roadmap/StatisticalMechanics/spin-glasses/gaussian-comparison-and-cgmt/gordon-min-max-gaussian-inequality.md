@@ -1,8 +1,8 @@
 # Gordon's min-max Gaussian comparison inequality
 
-Gordon's min-max inequality extends Slepian and Sudakov–Fernique to two-index Gaussian arrays: smaller increments within each row and larger increments across distinct rows imply $\mathbb{E}[\min_i \max_j X_{ij}] \le \mathbb{E}[\min_i \max_j Y_{ij}]$.
+Gordon's min-max inequality extends [Slepian's comparison](slepian-gaussian-comparison-lemma.md) and the [Sudakov–Fernique comparison](sudakov-fernique-comparison-inequality.md) to two-index centered Gaussian arrays: if the mean-square increments of $X$ are at most those of $Y$ within each row and at least those of $Y$ across distinct rows, then $\mathbb{E}[\min_i \max_j X_{ij}] \le \mathbb{E}[\min_i \max_j Y_{ij}]$.
 
-Let $m, n \ge 1$ be integers, and let $X = (X_{ij})_{1 \le i \le m,\, 1 \le j \le n}$ and $Y = (Y_{ij})_{1 \le i \le m,\, 1 \le j \le n}$ be two centered Gaussian random matrices in $\mathbb{R}^{m \times n}$.
+Let $m, n \ge 1$ be integers, and let $X = (X_{ij})_{1 \le i \le m,\, 1 \le j \le n}$ and $Y = (Y_{ij})_{1 \le i \le m,\, 1 \le j \le n}$ be two centered Gaussian random matrices in $\mathbb{R}^{m \times n}$, the entries of each being jointly Gaussian.
 
 **Theorem (Gordon, 1985, Theorem 1.1 and Corollary 1.2; Vershynin, Exercise 7.2.14).** Assume that
 
@@ -30,15 +30,11 @@ $$
 \mathbb{P}\Bigl(\min_{1 \le i \le m} \max_{1 \le j \le n} X_{ij} \ge t\Bigr) \le \mathbb{P}\Bigl(\min_{1 \le i \le m} \max_{1 \le j \le n} Y_{ij} \ge t\Bigr).
 $$
 
-## Depends on
+## Proof sketch
 
-- [Kahane's Gaussian interpolation inequality](kahane-gaussian-interpolation-inequality.md): Kahane's Gaussian interpolation inequality
-- [Slepian's Gaussian comparison lemma](slepian-gaussian-comparison-lemma.md): single-row ($m = 1$) tail comparison
-- [Sudakov–Fernique Gaussian comparison inequality](sudakov-fernique-comparison-inequality.md): single-row ($m = 1$) expectation comparison
+Kahane interpolation is applied to smooth min-max indicators $f(x) = \prod_i (1 - \prod_j h_{ij}(x_{ij}))$, where $h_{ij}$ is a smooth approximation of the indicator of $(-\infty, t_{ij})$, and to nested log-sum-exp approximations.
 
-## Proof depends on
-
-- [Kahane's Gaussian interpolation inequality](kahane-gaussian-interpolation-inequality.md): Kahane interpolation applied to smooth min-max indicators $f(x) = \prod_i (1 - \prod_j h_{ij}(x_{ij}))$ and nested log-sum-exp approximations
+The proof uses [Kahane's Gaussian interpolation inequality](kahane-gaussian-interpolation-inequality.md).
 
 ## Sources
 

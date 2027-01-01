@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/curie-weiss-mean-field-magnet.md"}], "id": "af_eeb871880218793e23604427", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/curie-weiss-mean-field-magnet.md"}], "id": "af_eeb871880218793e23604427", "object": [{"location": {"declaration": "WantedExt.StatisticalMechanics.CurieWeissField.curieWeiss_meanField"}}]}
