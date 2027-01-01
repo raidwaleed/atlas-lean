@@ -1,29 +1,26 @@
 # Preference probabilities in terms of the optimal policy
 
-If preferences follow the Bradley–Terry model with reward $r^*$, they can be written, for responses that the reference policy charges, using only the KL-regularized optimal policy $\pi^*$ of $r^*$ and the reference policy, because the partition function cancels.
+Let $X$ be a set of prompts, $Y$ a finite set of responses, $\pi_{\mathrm{ref}}$ a reference policy, that is, a probability distribution $\pi_{\mathrm{ref}}(\cdot \mid x)$ on $Y$ for every prompt $x$, $\beta \ne 0$ a real number, $r^* : X \times Y \to \mathbb{R}$ a reward, and
 
-Let $X$ and $Y$ be finite, $\pi_{\mathrm{ref}}$ a reference policy, $\beta > 0$, $r^*$ a reward, and $\pi^* = \pi_{r^*}$ the [optimal policy of KL-regularized reward maximization](optimal-policy-of-kl-regularized-rewards.md) for $r^*$. Suppose the preference distribution [follows the Bradley–Terry model](../follows-bradley-terry.md) with reward $r^*$, $p^*(y_1 \succ y_2 \mid x) = \sigma(r^*(x,y_1) - r^*(x,y_2))$. Then for every prompt $x$ and all responses $y_1, y_2$ with $\pi_{\mathrm{ref}}(y_1 \mid x) > 0$ and $\pi_{\mathrm{ref}}(y_2 \mid x) > 0$,
+$$\pi^*(y \mid x) = \frac{\pi_{\mathrm{ref}}(y \mid x)\, e^{r^*(x,y)/\beta}}{Z(x)}, \qquad Z(x) = \sum_{y \in Y} \pi_{\mathrm{ref}}(y \mid x)\, e^{r^*(x,y)/\beta}.$$
 
-$$p^*(y_1 \succ y_2 \mid x) = \sigma\Bigl(\beta \log \frac{\pi^*(y_1 \mid x)}{\pi_{\mathrm{ref}}(y_1 \mid x)} - \beta \log \frac{\pi^*(y_2 \mid x)}{\pi_{\mathrm{ref}}(y_2 \mid x)}\Bigr).$$
+1. Suppose the preferences $p^*$ are those of the [Bradley–Terry model](../bradley-terry.md) with reward $r^*$, $p^*(y_1 \succ y_2 \mid x) = \sigma(r^*(x,y_1) - r^*(x,y_2))$ for all $x$, $y_1$ and $y_2$, where $\sigma(t) = 1/(1 + e^{-t})$. Then for every prompt $x$ and all responses $y_1, y_2$ with $\pi_{\mathrm{ref}}(y_1 \mid x) > 0$ and $\pi_{\mathrm{ref}}(y_2 \mid x) > 0$,
 
-Likewise, if $p^*$ follows the [Plackett–Luce model](../plackett-luce.md) with reward $r^*$, then for responses $y_1, \dots, y_K$ in the support of $\pi_{\mathrm{ref}}(\cdot \mid x)$ and every ranking $\tau$, $p^*(\tau \mid y_1, \dots, y_K, x)$ is the Plackett–Luce probability computed with the rewards $\beta \log\bigl(\pi^*(y_{\tau(k)} \mid x)/\pi_{\mathrm{ref}}(y_{\tau(k)} \mid x)\bigr)$ in place of $r^*(x, y_{\tau(k)})$.
+    $$p^*(y_1 \succ y_2 \mid x) = \sigma\Bigl(\beta \log \frac{\pi^*(y_1 \mid x)}{\pi_{\mathrm{ref}}(y_1 \mid x)} - \beta \log \frac{\pi^*(y_2 \mid x)}{\pi_{\mathrm{ref}}(y_2 \mid x)}\Bigr).$$
 
-## Depends on
+2. For every prompt $x$, every $K \ge 0$, all responses $y_0, \dots, y_{K-1}$ with $\pi_{\mathrm{ref}}(y_k \mid x) > 0$ for every $k$, and every ranking $\tau$, the [Plackett–Luce](../plackett-luce.md) weight of $\tau$ with reward $r^*$ equals the one computed with $\beta \log\bigl(\pi^*(y_k \mid x)/\pi_{\mathrm{ref}}(y_k \mid x)\bigr)$ in place of $r^*(x, y_k)$ for every $k$.
 
-- [Bradley–Terry preference model](../bradley-terry.md)
-- [Preferences that follow the Bradley–Terry model](../follows-bradley-terry.md)
-- [Plackett–Luce ranking model](../plackett-luce.md)
-- [Optimal policy of KL-regularized reward maximization](optimal-policy-of-kl-regularized-rewards.md)
-- [Bradley–Terry preferences as a logistic function of the reward difference](../bradley-terry-eq-sigmoid.md)
+See [Optimal policy of KL-regularized reward maximization](optimal-policy-of-kl-regularized-rewards.md) for $\pi^*$ as a maximizer when $X$ is finite and $\beta > 0$, and [Preferences that follow the Bradley–Terry model](../follows-bradley-terry.md) for preferences with a latent reward.
 
-## Proof depends on
+## Remarks
 
-- [Bradley–Terry preferences as a logistic function of the reward difference](../bradley-terry-eq-sigmoid.md)
-- [Equivalent rewards induce the same preferences](equivalent-rewards-give-equal-preferences.md)
+With a policy $\pi$ in place of $\pi^*$, positive at the compared responses, the right-hand sides are likelihoods of observed preferences in which the unknown is a policy instead of a reward. Maximizing them is maximum likelihood for a policy. For the Bradley–Terry probabilities and $\beta > 0$ this is the step from reward modeling to the [DPO loss](direct-preference-optimization-loss.md) on comparisons; the Plackett–Luce probabilities give a likelihood of rankings. This is not part of the formal statement.
 
-## Expansion
+## Proof sketch
 
-On the support of $\pi_{\mathrm{ref}}(\cdot \mid x)$ the closed form of $\pi^*$ gives $r^*(x,y) = \beta \log(\pi^*(y \mid x)/\pi_{\mathrm{ref}}(y \mid x)) + \beta \log Z(x)$. The Bradley–Terry and Plackett–Luce probabilities depend only on reward differences between responses to the same prompt, so the term $\beta \log Z(x)$ cancels. The expressions are maximum-likelihood objectives for a policy instead of a reward, which is the step from reward modeling to the [DPO loss](direct-preference-optimization-loss.md).
+If $\pi_{\mathrm{ref}}(y \mid x) > 0$, the formula for $\pi^*$ gives $r^*(x,y) = \beta \log(\pi^*(y \mid x)/\pi_{\mathrm{ref}}(y \mid x)) + \beta \log Z(x)$. The Bradley–Terry and Plackett–Luce probabilities depend only on reward differences between responses to the same prompt, so the term $\beta \log Z(x)$ cancels.
+
+The proof uses [Bradley–Terry preferences as a logistic function of the reward difference](../bradley-terry-eq-sigmoid.md) and [Equivalent rewards induce the same Bradley–Terry and Plackett–Luce preferences](equivalent-rewards-give-equal-preferences.md).
 
 ## Sources
 

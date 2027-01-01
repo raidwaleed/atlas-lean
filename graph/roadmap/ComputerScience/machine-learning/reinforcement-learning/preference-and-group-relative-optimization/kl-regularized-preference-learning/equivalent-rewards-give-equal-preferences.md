@@ -1,26 +1,22 @@
-# Equivalent rewards induce the same preferences
+# Equivalent rewards induce the same Bradley–Terry and Plackett–Luce preferences
 
-Under the Plackett–Luce model, and in particular under the Bradley–Terry model, two equivalent rewards induce the same distribution over rankings, so preference data cannot distinguish rewards within an equivalence class.
+Let $X$ be a set of prompts, $Y$ a set of responses and $r, r' : X \times Y \to \mathbb{R}$ [equivalent rewards](equivalent-reward-functions.md), that is, $r'(x,y) = r(x,y) + f(x)$ for all $x$ and $y$ and some function $f : X \to \mathbb{R}$.
 
-Let $r, r' : X \times Y \to \mathbb{R}$ be [equivalent rewards](equivalent-reward-functions.md), $r'(x,y) = r(x,y) + f(x)$, and let $p_r$ and $p_{r'}$ be the [Plackett–Luce models](../plackett-luce.md) they define. Then for every prompt $x$, every $K \ge 2$, all responses $y_1, \dots, y_K$ and every ranking $\tau$,
+1. Let $p_r$ and $p_{r'}$ be the [Plackett–Luce models](../plackett-luce.md) with rewards $r$ and $r'$. Then for every prompt $x$, every $K \ge 0$, all responses $y_0, \dots, y_{K-1}$ and every ranking $\tau$,
 
-$$p_{r'}(\tau \mid y_1, \dots, y_K, x) = p_r(\tau \mid y_1, \dots, y_K, x).$$
+    $$p_{r'}(\tau \mid y_0, \dots, y_{K-1}, x) = p_r(\tau \mid y_0, \dots, y_{K-1}, x).$$
 
-In particular $p_{r'}(y_1 \succ y_2 \mid x) = p_r(y_1 \succ y_2 \mid x)$ for the [Bradley–Terry model](../bradley-terry.md) ($K = 2$).
+2. For the preferences of the [Bradley–Terry models](../bradley-terry.md) with rewards $r$ and $r'$, $p_{r'}(y_1 \succ y_2 \mid x) = p_r(y_1 \succ y_2 \mid x)$ for every prompt $x$ and all responses $y_1, y_2$.
 
-## Depends on
+## Remarks
 
-- [Bradley–Terry preference model](../bradley-terry.md)
-- [Plackett–Luce ranking model](../plackett-luce.md)
-- [Equivalent reward functions](equivalent-reward-functions.md)
+Rafailov and coauthors note this under-specification of the Plackett–Luce family. When $X$ and $Y$ are nonempty, $r$ and $r + 1$ are different equivalent rewards with the same probabilities, so a maximum-likelihood estimate of the reward is never unique without a further constraint.
 
-## Proof depends on
+For given prompts and responses, rankings and comparisons drawn from the Plackett–Luce and Bradley–Terry models have the same distribution for any two rewards of one equivalence class, so such preference data cannot distinguish rewards within an equivalence class. This is not part of the formal statement.
 
-- [The Plackett–Luce model for two responses is the Bradley–Terry model](../plackett-luce-two.md)
+## Proof sketch
 
-## Expansion
-
-Every exponential in the $k$-th factor of the Plackett–Luce product gains the same factor $e^{f(x)}$, which cancels between numerator and denominator; the product is unchanged. Rafailov et al. note that this is the well-known under-specification of the Plackett–Luce family: maximum-likelihood estimates of a reward need additional identifiability constraints.
+In each factor of the Plackett–Luce product, every exponential gains the same factor $e^{f(x)}$, which cancels between numerator and denominator; the product is unchanged. The Bradley–Terry preference of $y_1$ over $y_2$ is [the Plackett–Luce weight of the ranking of these two responses that puts $y_1$ first](../plackett-luce-two.md), so the second statement is a case of the first.
 
 ## Sources
 
