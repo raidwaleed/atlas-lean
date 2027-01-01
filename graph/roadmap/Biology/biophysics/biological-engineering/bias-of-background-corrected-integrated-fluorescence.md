@@ -14,7 +14,9 @@ $$
 
 ## Remarks
 
-These remarks are not part of the formal statement. Suppose the detector is linear and unsaturated, with deterministic signal $s_k\ge0$ and background $b_k$, and assume no bead light enters $B$. Then the last term vanishes, and
+These remarks are not part of the formal statement. The reason of the identity: with the pixel sets $R$ and $B$ fixed and the readings integrable, apply linearity of expectation to both finite sums and subtract the signal total $F$ on $R$.
+
+Suppose the detector is linear and unsaturated, with deterministic signal $s_k\ge0$ and background $b_k$, and assume no bead light enters $B$. Then the last term vanishes, and
 
 $$
 \mathbb E\widehat F-F=n(\bar b_R-\bar b_B).

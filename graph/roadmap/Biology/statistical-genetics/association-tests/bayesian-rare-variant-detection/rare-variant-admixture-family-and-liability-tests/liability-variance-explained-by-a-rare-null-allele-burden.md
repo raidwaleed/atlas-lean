@@ -30,6 +30,8 @@ The burden explains the fraction $V$ of the liability variance, and the share of
 
 For $\sigma^2 > 0$ and $0 < \kappa < 1$, disease occurs when $\ell$ exceeds the threshold $T$ set by the prevalence $\kappa$. The conditions on the variances, on $h^2$ and on $\kappa$ are added here.
 
+If the liability variance is normalized to $1$, so that $\sigma^2 = 1 - 2q(1 - q)\beta^2$, and if $\sigma > 0$, then $P(\text{case} \mid G = 1) = 1 - \Phi((T - \beta)/\sigma)$ and $P(\text{case} \mid G = 0) = 1 - \Phi(T/\sigma)$. As $q \to 0$ with $\beta$ and $T$ fixed, $\sigma \to 1$, so for a carrier, that is, for $G \ge 1$, $P(\text{case} \mid G \ge 1) \to 1 - \Phi(T - \beta)$, and $P(\text{case}) \to 1 - \Phi(T)$. The condition $\sigma > 0$, the exact formulas and the reading as a limit are added here.
+
 The source's claims beyond the statement above. For early-onset myocardial infarction (prevalence 3–5%), rare APOA5 alleles are estimated to explain 0.08–0.17% and rare LDLR alleles 0.13–0.32% of the liability variance. Each of these is less than 1% of the heritability whenever $h^2 > 0.32$; this condition is added here.
 
 ## Proof sketch

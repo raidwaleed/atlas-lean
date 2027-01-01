@@ -8,6 +8,8 @@ and its mean is
 
 $$\mathbb E[\mu_k \mid L, R, \mu_{-k}, X] = \frac{J_0}{J_0 + J}\, \varepsilon + \frac{J}{J_0 + J}\Big(\frac1J \sum_{j=1}^J L_{jk}\Big).$$
 
+This conditional law depends on the other variables only through $L$, so it is also the conditional law of $\mu_k$ given the loadings alone.
+
 The mean of $\mu_k$ under the prior is $\varepsilon$. So the conditional mean is a convex combination of the prior mean and the average loading of process $k$, with weight $J_0/(J_0 + J)$ on the prior mean.
 
 ## Depends on
@@ -32,7 +34,9 @@ which is the displayed formula; the prior mean is $b_0/(a_0 - 1) = \varepsilon$.
 
 ## Remarks
 
-These remarks are not part of the formal statement. The prior is meant to remove the processes that the data do not need, and to shrink active processes only mildly. A fixed $J_0$ gives a fixed-strength prior, while $J_0 = J$ makes the penalty grow with the data; this choice is meant to give sparsity also for large $J$.
+These remarks are not part of the formal statement. The prior is meant to remove the processes that the data do not need, and to shrink active processes only mildly. If the average loading of process $k$ is less than $\varepsilon$, the conditional mean of $\mu_k$ is less than $\varepsilon$ too, and it differs from $\varepsilon J_0/(J_0 + J)$ by at most the average loading; for a negligible average loading it is therefore about $\varepsilon$ when $J$ is small against $J_0$. In general the conditional mean is larger than the fraction $J/(J_0 + J)$ of the average loading, and this fraction is close to $1$ when $J$ is large against $J_0$.
+
+The source's claims beyond the statement above. A fixed $J_0$ gives a fixed-strength prior, while $J_0 = J$ makes the penalty grow with the data and yields asymptotic sparsity as $J \to \infty$; this claim is credited to the cited work and was not compared with it.
 
 ## Sources
 

@@ -21,7 +21,9 @@ The source's claims beyond the statement above. Consider a population with discr
 
 $$r < \frac{w_{\max} - w'_{\max}}{w_{\max} + w'_{\max}}$$
 
-(Crona 2018, Theorem 1). Here $w'_{\max}$ is the second-highest fitness. This needs another genotype in the population: if only $g_{\max}$ is present, its proportion stays $1$. This condition and the fixed number of individuals are added here; that the recombination does not depend on the genotype is as in the [recombination-load bound](recombination-load-bound-for-non-optimal-genotypes.md).
+(Crona 2018, Theorem 1). Here $w'_{\max}$ is the second-highest fitness. This needs another genotype in the population: if only $g_{\max}$ is present, its proportion stays $1$. This condition is added here, and so is the fixed number of individuals, which need not be the initial number, as the next paragraph says; that the recombination does not depend on the genotype is as in the [recombination-load bound](recombination-load-bound-for-non-optimal-genotypes.md).
+
+For a mixed initial population containing the peak $g_{\max}$, the expected increase also holds, under the same bound on $r$, when the next generation has any prescribed positive size, not necessarily the initial size, with fitness-proportional selection and genotype-independent recombination as above, where the recombining individuals are paired and, if their number is odd, one of them stays unchanged. This is derived here and is not part of the formal statement.
 
 ## Proof sketch
 

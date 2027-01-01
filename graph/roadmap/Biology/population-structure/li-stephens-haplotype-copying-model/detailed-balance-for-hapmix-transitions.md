@@ -6,7 +6,7 @@ $$\pi(z)\,P_r(z, z') = \pi(z')\,P_r(z', z).$$
 
 ## Remarks
 
-These remarks are not part of the formal statement. If all distances between neighbouring sites are equal, the hidden triples along the genome in the [HAPMIX model](hapmix-local-ancestry-hidden-markov-model.md) form a reversible Markov chain, since its initial law is $\pi$; the condition on the distances is added here.
+These remarks are not part of the formal statement. For any distances between neighbouring sites, the hidden triples along the genome in the [HAPMIX model](hapmix-local-ancestry-hidden-markov-model.md), read from the last site to the first, form the Markov chain with the initial law $\pi$ and the same transition probabilities over the same distances, by detailed balance over each distance; in this sense the process along the genome is reversible. If all distances between neighbouring sites are equal, these triples form a reversible Markov chain in the usual sense, since its initial law is $\pi$: read in the two directions they have the same law. The reading of the word reversible for unequal distances is added here.
 
 ## Sources
 
