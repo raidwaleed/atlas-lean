@@ -10,6 +10,10 @@ $$n_{t_1}(\pi) + n_{t_2}(\pi) = 2 \dim U + d_{D,\epsilon}.$$
 
 The source's claims beyond the statement above. The inequality $n_{t_1}(\pi) + n_{t_2}(\pi) \ge 2 \dim U + d_{D,\epsilon}$ is credited there to Rallis and to Kudla and Rallis for orthogonal–symplectic dual pairs, and to Gong and Grenié, after Harris, Kudla and Sweet, for unitary dual pairs (Remark (c) after Theorem 1.10, p. 8). The same relations, $n_{t_1}(\pi) + n_{t_2}(\pi) = 2 \dim U$, hold when $F$ is archimedean and $U$ is symmetric bilinear over $\mathbb{R}$ or $\mathbb{C}$, for $t_1 - t_2 = t^\circ_U$ (Theorem 7.1, p. 43).
 
+Over the non-archimedean field $F$, $d_{D,\epsilon}$ is the largest dimension of an anisotropic $-\epsilon$-Hermitian left $D$-vector space (Proposition 1.6, (4), p. 5).
+
+Over $\mathbb{R}$ and $\mathbb{C}$ the constant depends only on the type of the spaces, and in general it is not such a maximum (derived here). For symplectic spaces both are $0$. For symmetric bilinear spaces over $\mathbb{C}$ the maximum is $1$, because $x^2 + y^2$ has nontrivial zeros, but the constant of this type is $4$. Positive definite Hermitian spaces over $\mathbb{C}$ are anisotropic in every dimension, so there is no maximum, but the constant in the [archimedean relations](conservation-relations-archimedean.md) is $2$.
+
 ## Depends on
 
 - [Witt towers of enhanced oscillator representations form an abelian group](anisotropic-representatives-and-inverses-in-enhanced-witt-towers.md)
