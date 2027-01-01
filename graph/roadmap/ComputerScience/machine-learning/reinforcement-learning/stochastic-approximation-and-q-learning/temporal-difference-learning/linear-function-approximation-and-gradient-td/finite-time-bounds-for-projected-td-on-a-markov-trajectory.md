@@ -41,6 +41,8 @@ If $P$ is irreducible and aperiodic, the mixing times are finite and grow at mos
 
 The recursion of the mean squared distance to $\theta^*$ has a page of its own, listed first under Proof depends on; the three step sizes then need only sums of the recursion, and no further pages. It remains to compare the statement with the cited theorem, in particular its assumption on the initial state and its definition of the mixing time.
 
+An earlier account states the three bounds for the states of a single trajectory of a chain that satisfies the source's uniform geometric mixing assumption, with mixing time $\tau^{\mathrm{mix}}(\epsilon)$ and $24$ in place of $12$ in item 3. It puts no condition on the law of the initial state. Its argument: projection bounds the iterates, and a coupling argument controls the bias between the Markov sample and a stationary one at lag $\tau^{\mathrm{mix}}$. Settle whether the bounds hold for an arbitrary initial state, with $\theta_0$ in the ball of radius $R$, and with which constants. The proof here uses the stationary start only for the steps before the mixing time.
+
 ## Sources
 
 - J. Bhandari, D. Russo and R. Singal, *A finite time analysis of temporal difference learning with linear function approximation*, Operations Research 69(3), 950-973, 2021, Theorems 2 and 3, with numbering as in arXiv:1806.02450v2, <https://doi.org/10.1287/opre.2020.2024>, for the bounds on a Markov trajectory, with $24$ in place of $12$ in item 3 (not read; unverified). The proof is derived here.
