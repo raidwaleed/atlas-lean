@@ -2,6 +2,12 @@
 
 For any natural $r>0$ and $k>0$, the [van der Waerden forcing number](van-der-waerden-forcing-number.md) $W(r,k)$ is positive. At $N=W(r,k)$, every $c:\mathbb N\to[r]$ has a monochromatic $k$-term arithmetic progression with positive common difference satisfying $a+(k-1)d<N$.
 
+## Proof sketch
+
+One proof uses:
+
+- [Van der Waerden's theorem](van-der-waerden.md), shifting a coloring of $\{1,\ldots,N\}$ to the interval $[0,N)$ and taking the least positive forcing size.
+
 ## Sources
 
 - M. R. Dransfield, L. Liu, V. W. Marek and M. Truszczyński, *Satisfiability and computing van der Waerden numbers*, Electron. J. Combin. 11 (2004), #R41, [paper](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v11i1r41/pdf/), Section 2, p. 3: their Theorem 2.1 (van der Waerden's theorem) gives, for positive $k$ and $l$, a positive integer $m$ such that every partition of $\{1,\dots,m\}$ into $k$ blocks has a block containing an arithmetic progression of length at least $l$, and $W(k,l)$ is defined as the least such $m$.

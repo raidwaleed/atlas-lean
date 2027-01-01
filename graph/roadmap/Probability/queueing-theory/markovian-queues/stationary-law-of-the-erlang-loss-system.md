@@ -6,6 +6,14 @@ Let $c \ge 0$ be an integer, $\lambda \ge 0$, $\mu > 0$ and $a = \lambda/\mu$. L
 
 - [Poisson arrivals see time averages](../poisson-arrivals-see-time-averages.md): needed for the arrival-seen blocking interpretation, which is not claimed here.
 
+## Proof sketch
+
+One proof uses:
+
+- [Erlang's loss formula](erlang-loss-formula.md): uniqueness of $\pi$ among solutions of the balance relations.
+- [Detailed balance implies invariance for the transition semigroup](../../markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/vec-mul-ctmc-transition.md): detailed balance with a rate matrix gives invariance under the transition semigroup.
+- [Invariance under the semigroup](../../markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/vec-mul-eq-zero-iff-forall-vec-mul-ctmc.md): a stationary distribution satisfies $\pi Q = 0$, which for this birth–death generator reduces to the balance relations by summing the first $n$ equations, giving uniqueness.
+
 ## Sources
 
 - I. Adan and J. Resing, *Queueing Systems*, lecture notes, Eindhoven University of Technology, <https://www.win.tue.nl/~iadan/queueing.pdf>, §11.2 (Example 11.2.1, formula (11.2)) and §11.3 (recursion (11.3) with $B(0, \rho) = 1$)

@@ -8,6 +8,10 @@ $$\Pi(m,\lambda)=1-P_0(\lambda)-\lambda U(m,\lambda).$$
 
 Consequently, for any two such mechanisms $m$ and $m'$, if $U(m',\lambda)=U(m,\lambda)$ then $\Pi(m',\lambda)=\Pi(m,\lambda)$.
 
+## Proof sketch
+
+For $n\ge1$, full trade gives the seller's payoff $\pi^m_n=1-nu^m_n$, where $u^m_n$ is each buyer's payoff. Since the probabilities $P_n$ sum to one and $nP_n(\lambda)=\lambda Q_n(\lambda)$, summing over $n\ge1$ gives $\Pi(m,\lambda)=1-P_0(\lambda)-\lambda U(m,\lambda)$.
+
 ## Sources
 
 - J. Eeckhout and P. Kircher, [*Sorting versus screening: Search frictions and competing mechanisms*](https://doi.org/10.1016/j.jet.2010.01.005), Journal of Economic Theory 145(4), 1354–1385 (2010), §2.2, Proposition 1 and its proof (not read; unverified). The identity and the implication above are derived here at any positive ratio under the stated summability assumption.

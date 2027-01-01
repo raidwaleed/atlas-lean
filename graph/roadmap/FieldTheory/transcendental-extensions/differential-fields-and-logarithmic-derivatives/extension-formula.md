@@ -10,6 +10,17 @@ $$
 \widetilde D(f(\alpha))=f^D(\alpha)-f'(\alpha)\frac{m^D(\alpha)}{m'(\alpha)}\qquad (f\in K[X]).
 $$
 
+## Proof sketch
+
+One proof uses:
+
+- [The formal derivative is nonzero at a root of a separable polynomial](derivative-at-a-separable-root.md) gives the nonzero denominator at $\alpha$.
+- [Chain rule for polynomial evaluation in a differential algebra](evaluation-chain-rule.md) determines the value of any extension at $\alpha$ from $m(\alpha)=0$, and then at every $f(\alpha)$.
+- [Powers of the generator form a basis of a simple algebraic extension](../../extensions-and-closure/minimal-polynomials-and-integrality/power-basis-of-a-simple-algebraic-extension.md): evaluation $K[X]\to K(\alpha)$ is surjective. In particular, choose $v\in K[X]$ with $v(\alpha)=-m^D(\alpha)/m'(\alpha)$.
+- [A polynomial derivation with prescribed value on the indeterminate](prescribed-derivative.md) supplies $\delta_v$ with $\delta_v(X)=v$. The condition on $v$ makes $\delta_v(m)(\alpha)=m^D(\alpha)+v(\alpha)m'(\alpha)=0$.
+- [The minimal polynomial divides every polynomial vanishing at the element](../../extensions-and-closure/minimal-polynomials-and-integrality/minimal-polynomial-divides-annihilators.md): the kernel is $(m)$, so the Leibniz rule reduces its preservation to the check on $m$.
+- [Descent of a derivation through a surjective algebra map](descent-of-a-derivation.md) applies to evaluation as a $\mathbb Z$-algebra map, giving independence of the representative modulo $m$.
+
 ## Sources
 
 - Keith Conrad, [*Separability II*](https://kconrad.math.uconn.edu/blurbs/galoistheory/separable2.pdf), PDF of 21 March 2025, Appendix B, Theorem B.8 and equations (B.1)–(B.4), pp. 11–12, including the verification that the formula is well defined (not read; unverified).

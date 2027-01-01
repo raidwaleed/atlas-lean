@@ -8,6 +8,23 @@ $$
 
 where $\varphi\colon \{1, \tau\} \to \operatorname{Aut}(A_n)$ is conjugation, $\varphi(t)(\sigma) = t \sigma t^{-1}$.
 
+## Proof sketch
+
+One proof uses:
+
+- [A group with a normal subgroup and a complement is a semidirect product](a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md), for the isomorphism $(\sigma, t) \mapsto \sigma t$
+
+## Remarks
+
+The statement uses:
+
+- [Symmetric group: the group of permutations of a set](../../automorphisms/automorphism-groups/symmetric-group.md), for $S_n$
+- [Alternating group on a finite set](../../permutation-groups/symmetric-groups/alternating-group.md), for $A_n$
+- [Subgroup](../../group-basics/subgroup.md), for the subgroup $\{1, \tau\}$
+- [Normal subgroup](../../group-basics/normal-subgroup.md), for the normality of $A_n$
+- [Automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md), for the target of the restricted action on $A_n$
+- [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for the isomorphism onto $S_n$
+
 ## Sources
 
 - K. Conrad, *Semidirect products*, Theorem 4.1 and Example 4.2, p. 7; Example 11.3, p. 23.

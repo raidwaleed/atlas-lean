@@ -10,5 +10,17 @@ $$w_n = \underline w + \frac{F(n) - \pi_{n-1} - n \underline w}{1 + n}.$$
 
 So the payoff differences $\pi_n - \pi_{n-1}$ of the firm and $w_n - \underline w$ of each worker are equal, both $(F(n) - \pi_{n-1} - n \underline w)/(1 + n)$, which may be negative.
 
+## Proof sketch
+
+The proof uses the permutation formula for the Shapley value; it cites no other theorem.
+
+*The firm.* In a uniformly random order of the $n + 1$ players, the number $k$ of workers preceding the firm is uniform on $\{0, \dots, n\}$. The firm's marginal contribution is then $F(k) - k \underline w$. Hence $(n + 1)\, \pi_n = \sum_{k=0}^{n} (F(k) - k \underline w)$, and subtracting the same identity for $n - 1$ gives $(n + 1)\pi_n = n \pi_{n-1} + F(n) - n \underline w$, which is the recursion.
+
+*The workers.* Workers are symmetric, and the values sum to $F(n)$, so $w_n = (F(n) - \pi_n)/n$. By the recursion,
+
+$$F(n) - \pi_n = \frac{n}{n + 1} \bigl(F(n) - \pi_{n-1}\bigr) + \frac{n \underline w}{n + 1},$$
+
+so $w_n = (F(n) - \pi_{n-1} + \underline w)/(n + 1)$, which equals the stated formula.
+
 ## Sources
 - B. Brügemann, P. Gautier and G. Menzio, "Intra firm bargaining and Shapley values", *Review of Economic Studies* 86(2):564–592, 2019, <https://doi.org/10.1093/restud/rdy015> (version read: the published article in the VU Research Portal, <https://research.vu.nl/ws/files/104850265/Intra_Firm_Bargaining_and_Shapley_Values.pdf>): Section 2.3, equations (16) and (17) (p. 575), which the source attributes to Stole and Zwiebel (1996a, Theorem 4).

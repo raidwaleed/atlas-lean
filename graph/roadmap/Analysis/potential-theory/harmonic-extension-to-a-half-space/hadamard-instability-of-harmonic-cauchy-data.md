@@ -16,6 +16,21 @@ Thus even arbitrarily close to the boundary, uniform smallness of the two traces
 
 The same modes give a wave-equation example. In spatial dimension $n\ge2$, put $U_j(x,t)=u_j(x_1,x_2)$, independent of $t$ and of the remaining spatial coordinates. Then $\partial_t^2 U_j-\sum_{i=1}^n\partial_{x_i}^2 U_j=0$ on $\mathbb R^n\times(0,\infty)$. Its value and $x_2$ derivative on $x_2=0$ tend uniformly to zero, but the same divergence holds at each fixed $x_2=b>0$. These are data on a spatial hyperplane for all positive times, not displacement and velocity at time zero.
 
+## Proof sketch
+
+The proof uses:
+
+- [Second derivative of a Dirichlet sine eigenfunction](../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md): rescaling the independent variable by $1/\pi$ and dividing by $\sqrt{2}$ gives $(\sin(jx))^{\prime\prime}=-j^2\sin(jx)$.
+- [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): the hyperbolic factor has first derivative $j\cosh(jy)$ and second derivative $j^2\sinh(jy)$, so the spatial terms cancel; the constant time extension adds no second derivative.
+- [Explicit exponential bound on a fixed power](../../inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/pow-le-nat-ceil-mul-exp.md): with power two and rate $b/2$, $j^2\le C_b e^{jb/2}$, so the positive exponential in $\sinh(jb)=(e^{jb}-e^{-jb})/2$ dominates $j^2$. At $x=\pi/(2j)$ the sine attains one.
+
+## Remarks
+
+The statement uses:
+
+- [Laplacian](../../../Biology/pattern-formation/chemotaxis-alignment-and-wavetrains/keller-segel-critical-mass-and-blow-up/laplacian.md): harmonic means that the sum of the two pure spatial second derivatives is zero.
+- [Extended supremum norm on a set](../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): measure each trace on the whole boundary line with this norm. The value trace has norm zero and the inward derivative trace has norm $1/j$; the solution norm on the line $y=b$ is the supremum displayed above.
+
 ## Sources
 
 - Juha Kinnunen, [*Partial Differential Equations*, §4.10, Example 4.55](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=137), Department of Mathematics, Aalto University, 2025, printed p. 134 (harmonic Cauchy data); [§6.2, Example 6.10](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=176), printed pp. 173–174 (time-independent extension).

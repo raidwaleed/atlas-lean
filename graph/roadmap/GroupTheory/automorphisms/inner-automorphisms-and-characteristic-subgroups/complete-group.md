@@ -14,6 +14,11 @@ Statement prerequisites:
 
 Conjugation has kernel the center and image the inner automorphisms, so completeness amounts to a trivial center and only inner automorphisms. (Milne, *Group Theory*, version 4.01, p. 44, after Definition 3.3.)
 
+The statement uses:
+
+- [Kernel of a homomorphism from a group](../../group-basics/group-homomorphism-kernel.md), for the kernel of conjugation
+- [Center of a group](../../group-basics/group-center.md), for $Z(G)$
+
 ## Related topics
 
 - [The inner automorphism group is isomorphic to the quotient by the center](the-inner-automorphism-group-is-the-quotient-by-the-center.md)

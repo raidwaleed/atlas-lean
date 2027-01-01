@@ -14,6 +14,14 @@ The preference satisfies _dominance_ if, for lotteries $p, q \in \Delta(Z)$ and 
 
 **Lemma.** Every regret preference satisfies dominance.
 
+## Proof sketch
+
+Put $v(p)=V(\{p\})=\int_{\mathcal U}u(p)\,\mu(du)$. Then
+
+$$V(A)=\max_{p\in A}(1+K)\,v(p)-K\int_{\mathcal U}\max_{q\in A}u(q)\,\mu(du).$$
+
+If $p\in A$ and $v(p)\ge v(q)$, adding $q$ leaves the first term unchanged, and the quantity being subtracted can only grow. So $V(A\cup\{q\})\le V(A)$.
+
 ## Expansion
 
 Statement prerequisites:

@@ -2,6 +2,13 @@
 
 For Lebesgue measure on $\mathbb R^n$ with $n\ge1$, every $f\in L^\infty(\mathbb R^n)$ of compact support satisfies $\|1-f\|_{L^\infty}\ge1$, so the constant function $1$ cannot be approximated in the $L^\infty$ norm by functions of compact support. In particular, the continuous functions of compact support are not dense in $L^\infty(\mathbb R^n)$. Here compact support means that the closure of the set where the function is nonzero is compact.
 
+## Proof sketch
+
+The proof uses:
+
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): the support fits inside a finite ball. Since $n\ge1$, a translated unit ball can be chosen entirely outside it.
+- [The Euclidean unit ball has positive volume](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-unit-ellipsoid-pos.md) and [Lebesgue measure under an invertible affine map](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md): translation preserves this positive volume. On that ball the compactly supported function is zero, so its essential-supremum distance from one is at least one.
+
 ## Sources
 
 - Juha Kinnunen, *Real Analysis*, Aalto University, 2026, [§1.6, warning after Theorem 1.57, p. 27](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=30) (the constant-function obstruction); [Definition 1.54, pp. 26–27](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=29) (compact support).

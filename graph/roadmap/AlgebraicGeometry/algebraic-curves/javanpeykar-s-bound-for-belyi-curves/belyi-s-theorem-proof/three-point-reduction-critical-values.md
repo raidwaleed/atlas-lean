@@ -45,6 +45,11 @@ induction $\operatorname{Crit}(q_2) \subseteq \{0, 1, \infty\}$, and $q_2(\{0, 1
 computation $\operatorname{Crit}(q) = \operatorname{Crit}(q_2) \cup
 q_2(\operatorname{Crit}(q_1))$.
 
+The proof uses:
+
+- [Branch points of a polynomial map of the projective line](branch-points-of-a-polynomial-map.md),
+  for the branch points of each $q_1$ over $\overline{\mathbb{Q}}$
+
 ## Sources
 
 - B. Köck, *Belyi's theorem revisited*, Beitr. Algebra Geom. 45 (2004), no. 1, 253–265, <https://www.emis.de/ft/11086>, Lemma 3.6, p. 263: "Let $T$ be a finite subset

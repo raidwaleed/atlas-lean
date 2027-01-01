@@ -12,6 +12,12 @@ fails to converge: its successive partial sums have no real limit. Thus regroupi
 
 This example is a special case of what is proved here. More generally, the proof allows any real $x$, where at a pole $x=p$ the undefined term $P_p(p)$ is read as $0$. It also allows blocks to repeat and allows empty blocks, provided that every positive integer lies in exactly one of the distinct finite blocks.
 
+## Proof sketch
+
+One proof uses:
+
+- [Terms of a convergent series tend to zero](../../../sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum-tendsto-zero.md): fix any real $x$. As $p\to\infty$, $P_p(x)=p/(p-x)\to1$, so all but finitely many individual terms exceed $1/2$. Only finitely many distinct blocks contain an exceptional index. Infinitely many distinct nonempty blocks remain, each with sum greater than $1/2$, contradicting the necessary zero-term limit even when repetitions and empty blocks are allowed.
+
 ## Related topics
 
 - [Mittag-Leffler theorem for a sequence of poles with polynomial principal parts](mittag-leffler-2.md): the existence theorem allows polynomial corrections to the principal parts. The example concerns only the uncorrected block sums and does not contradict meromorphic existence.

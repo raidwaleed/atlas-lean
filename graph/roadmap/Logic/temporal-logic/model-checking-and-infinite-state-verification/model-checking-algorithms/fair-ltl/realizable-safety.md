@@ -8,6 +8,10 @@ The trace of a path $s_0s_1\dots$ is its label word $L(s_0)L(s_1)\dots\in(2^{AP}
 
 If $A$ is realizable for $T$, then the traces of all initial paths of $T$ lie in $P$ if and only if the traces of all **fair** initial paths do. Both conditions hold vacuously if $I$ is empty. The safety property need not be expressible in LTL.
 
+## Proof sketch
+
+The forward implication is immediate. For the converse, let $\pi=s_0s_1\dots$ be an initial path whose trace lies outside $P$, and let a bad prefix of that trace have $n\ge 0$ letters, $L(s_0)\dots L(s_{n-1})$. The state $s_n$ is reachable, so a fair path $\rho$ begins at $\rho_0=s_n$. Splice at index $n$: let $\pi'_i=s_i$ for $i<n$ and $\pi'_i=\rho_{i-n}$ for $i\ge n$. This is an initial path: its step from $s_{n-1}$ to $\rho_0=s_n$ is a step of $\pi$, and for $n=0$ it is $\rho$, which begins at the initial state $s_0$. The splice keeps one copy of $s_n$ at the junction, the first state of $\rho$; repeating it there would need a self-loop at $s_n$. The trace of $\pi'$ begins with the bad prefix, so it lies outside $P$. Finally $\pi'$ is fair because its suffix from index $n$ is $\rho$ and each constraint of the stated family holds on a path exactly when it holds on its suffixes: read on the run as an ω-word, $\mathbf G\mathbf F C$ says that $C$ holds at infinitely many positions and $\mathbf F\mathbf G B$ that $B$ holds at every position from some point on, and neither depends on finitely many first positions.
+
 ## Sources
 
 - C. Baier and J.-P. Katoen, *Principles of Model Checking*, MIT Press, 2008, §3.5.3, Definition 3.54 and Theorem 3.55 (not read; unverified): the action-based version and its finite-prefix proof. The result allowing unreachable terminal states is derived here.

@@ -10,6 +10,12 @@ $$\det\Lambda(x_0,\nu)\ne0,$$
 
 where $\nu\in\mathbb R^d$ is the conormal vector of the surface at $x_0$, the vector with $D\phi(x_0)v=\langle\nu,v\rangle$ for every $v\in\mathbb R^d$.
 
+## Remarks
+
+The statement uses:
+
+- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md): the nonzero determinant tests invertibility of the square symbol matrix.
+
 ## Sources
 
 - Xinwei Yu, [*The Cauchy-Kowalevski Theorem*](https://www.math.ualberta.ca/~xinweiyu/527.1.08f/lec02.pdf#page=5), University of Alberta Math 527, lecture dated 8 September 2008, §3, regular hypersurface (27)–(28), Example 6 and (31), PDF p. 4; Definition 7 and (35)–(38), PDF p. 5.

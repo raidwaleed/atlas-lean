@@ -8,6 +8,13 @@ $$
 
 The measure is Lebesgue measure and no normalizing coefficient multiplies the integral. If $f\ge0$ almost everywhere, the value is a lower Lebesgue integral in $[0,\infty]$, which is the usual integral for measurable $f$. Otherwise the value is finite, and it is $0$ by convention where the integral does not converge absolutely. The integrand is set to zero at $y=x$.
 
+## Remarks
+
+The statement uses:
+
+- [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md): the kernel uses Euclidean distance.
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): for signed data, take the usual real integral when the weighted integrand is absolutely integrable.
+
 ## Sources
 
 - Juha Kinnunen, [*Sobolev Spaces*, §5.2, “Representation formulas and Riesz potentials”](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=130), Department of Mathematics, Aalto University, 2026, Remark 5.12, printed p. 127, formula defining the Riesz potential.

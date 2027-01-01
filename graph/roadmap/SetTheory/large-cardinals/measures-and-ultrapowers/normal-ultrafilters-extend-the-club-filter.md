@@ -2,6 +2,12 @@
 
 Let $\kappa$ be a measurable cardinal, identified with its initial ordinal, and let $U$ be a normal, nonprincipal, $\kappa$-complete ultrafilter on $\kappa$. Every closed unbounded subset of $\kappa$ belongs to $U$.
 
+## Proof sketch
+
+The proof uses:
+
+- [Normal ultrafilter](normal-ultrafilter.md). Normality makes a regressive function constant on a measure-one subset. Bounded subsets of $\kappa$ are null for a nonprincipal $\kappa$-complete measure; this allows the argument to discard the initial segment below the first point of the club.
+
 ## Expansion
 
 Statement prerequisites:

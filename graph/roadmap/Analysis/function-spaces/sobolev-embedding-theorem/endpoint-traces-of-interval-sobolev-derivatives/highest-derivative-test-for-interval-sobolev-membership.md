@@ -11,6 +11,15 @@ Here $H^m(I)$ means $W^{m,2}(I)$ for the real and imaginary parts separately.
 - [The full derivative of a distribution](../../../distributions/distributional-derivatives/exists-fderiv-distribution.md)
 - [Plancherel inner-product identity on $L^2$](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md)
 
+## Proof sketch
+
+The proof uses:
+
+- [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): near a finite endpoint the highest derivative is integrable on a finite tail. Repeatedly integrating there shows each lower representative has a finite limit and is bounded on that tail.
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): integrate successively on finite tails. At an infinite end, localize using a smooth cutoff equal to one on the far tail and zero before it; extend by zero where it already vanishes. All terms involving derivatives of the cutoff are supported on a compact interior interval, where the lower representatives are bounded.
+- [The full derivative of a distribution](../../../distributions/distributional-derivatives/exists-fderiv-distribution.md): for the localized function $u$ on the line, compactly supported integration by parts identifies $D^m u$ with the $L^2$ function given by the highest derivative. The two tempered distributions agree on compactly supported smooth tests, hence on Schwartz tests by density.
+- [Plancherel inner-product identity on $L^2$](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md): with the linked $2\pi$ convention the Fourier multiplier of $D^j$ is $(2\pi i\xi)^j$. Since $u,D^m u\in L^2$, both $\widehat u$ and $(2\pi i\xi)^m\widehat u$ are in $L^2$. The inequality $t^{2j}\le1+t^{2m}$ for $t\ge0$ gives the intermediate multipliers in $L^2$ as well. Their inverse transforms and the locally absolutely continuous intermediate derivatives have the same pairings with compactly supported tests, hence agree almost everywhere. On the whole line no cutoff is needed.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=108), 2nd ed., AMS Graduate Studies in Mathematics 157, §2.7, (2.120)–(2.121), p. 95, and the stated highest-derivative characterization (2.123), p. 96. The text points to a Fourier proof for an infinite endpoint; it does not give the localization argument in detail.

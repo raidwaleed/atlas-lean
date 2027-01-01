@@ -22,6 +22,21 @@ that is, the functions $u$ twice differentiable at every $r > 0$ that satisfy th
 are precisely the linear combinations of $F_\ell(z, \cdot)$ and $G_\ell(z, \cdot)$ on $r > 0$. No
 boundary condition at infinity or square integrability is imposed.
 
+## Proof sketch
+
+One proof uses:
+
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): for $k\ne0$, inserting $u=rh(kr)$ reduces the spatial equation to the spherical Bessel equation in $w=kr$. The displayed differential formulas specify the two classical solutions used in (10.55).
+- [Termwise differentiation of locally normally convergent holomorphic series](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md): in the sine series for $\sin w/w$, applying $D_w^\ell$ kills the terms of degree below $2\ell$. In the Laurent series for $\cos w/w$ the first power is $w^{-1}$. The factors in $F_\ell,G_\ell$ cancel all remaining powers of $k$ except nonnegative even ones.
+- [Locally uniform limits of holomorphic functions are holomorphic](../../../complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md): these power series in the energy converge locally uniformly, because at each fixed derivative order only polynomial factors multiply the original factorially decaying coefficients. Thus the formulas extend holomorphically through zero.
+- [Global existence and uniqueness for homogeneous linear ODEs](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): the Wronskian stated immediately after (10.56) is one, so the two solutions match arbitrary complex value and derivative at any fixed positive radius. Uniqueness gives the asserted linear combination on $(0,\infty)$. Apply the first-order system to $(u,u')\in\mathbb C^2$ as a real Banach space on compact intervals away from zero, extending its coefficient continuously outside each such interval.
+
+## Remarks
+
+The statement uses:
+
+- [Bessel function of the first kind](../bessel-j.md): on positive arguments the first-kind factor is $j_\ell(w)=\sqrt{\pi/(2w)}\,J_{\ell+1/2}(w)$. The linked cylindrical first-kind series is not a statement about the second-kind solution or its value at zero.
+
 ## Sources
 
 - [G. Teschl, *Mathematical Methods in Quantum Mechanics* (2nd ed., AMS Graduate Studies in Mathematics 157, 2014, §10.4, (10.54)–(10.56) and the note after (10.56), p. 267) (not read; unverified)](<https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf>) gives the solution pair and its entire dependence on $z$. Both arguments of the Wronskian include the factor $r$ from (10.55). For the Wronskian convention and initial-value uniqueness see (9.5)–(9.6) and Theorem 9.1, p. 218 (not read; unverified); for the powers at zero energy see the proof of Theorem 10.9, p. 266 (not read; unverified).

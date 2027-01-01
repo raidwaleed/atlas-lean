@@ -18,6 +18,12 @@ $$
 Then $\gamma=\gamma'$, $\sigma=\sigma'$ and $\nu=\nu'$. In particular, an infinitely divisible
 probability measure on $\mathbb R$ has at most one such triple for this choice of truncation.
 
+## Proof sketch
+
+One proof uses:
+
+- [Multivariate Lévy–Khintchine representation and uniqueness of the generating triplet](levy-processes-and-functional-limits/levy-khintchine-uniqueness-and-multivariate.md): uniqueness of the generating triplet on $\mathbb R^d$.
+
 ## Sources
 
 - E. Baurdoux and A. Papantoleon, *An introduction to Lévy processes*, lecture notes, 2019, <https://actuarweb.aegean.gr/levy2019/uploads/1/1/5/5/115582233/baurdoux_papapantoleon_levyprocesses.pdf>, Section 5, representation (5.2) with $D$ the closed unit ball and Proposition 5.12 (here in dimension one, with $c = \sigma^2$).

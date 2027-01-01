@@ -4,6 +4,12 @@ Let $G$ be a finite group and $F$ a field, and let $C_1, \ldots, C_t$ be the con
 
 An element $\sum_{a \in G} m_a a$ of $F[G]$ is central exactly when the coefficient function $a \mapsto m_a$ is a class function on $G$.
 
+## Proof sketch
+
+One proof uses:
+
+- [Class functions on a group](../characters-of-finite-groups/irreducible-characters-and-class-functions/is-class-function.md), since conjugating $\sum_a m_a a$ by $g$ replaces $m_a$ by $m_{g^{-1} a g}$
+
 ## Sources
 
 - J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Proposition 7.38 and its proof, p. 114, and Remark 7.39.

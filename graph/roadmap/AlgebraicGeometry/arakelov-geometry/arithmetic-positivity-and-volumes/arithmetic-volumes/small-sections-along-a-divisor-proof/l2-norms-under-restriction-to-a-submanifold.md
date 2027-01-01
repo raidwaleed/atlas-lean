@@ -17,6 +17,13 @@ The sup norm of $s$ bounds that of its restriction $s|_V$, which bounds $\int_V 
 $\lVert s \rVert_{\sup}^2$ by a constant times $(m_1 + \dots + m_l + 1)^{2n} \int_M |s|^2 \,
 \Omega_M$.
 
+## Remarks
+
+The statement uses:
+
+- [Hermitian holomorphic line bundles in local frames](../../hermitian-lines.md), for hermitian
+  line bundles and their tensor product metrics
+
 ## Sources
 
 - A. Moriwaki, "Continuity of volumes on arithmetic varieties", J. Algebraic Geom. 18 (2009),

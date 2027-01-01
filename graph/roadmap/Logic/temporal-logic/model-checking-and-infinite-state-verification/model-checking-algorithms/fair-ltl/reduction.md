@@ -8,6 +8,10 @@ $$
 
 No realizability hypothesis is needed: if no fair initial path exists, both sides hold vacuously, as they do for the assumption $\mathbf G\mathbf F\,\mathit{false}$, under which no path is fair.
 
+## Proof sketch
+
+The initial runs that the right-hand side quantifies over are exactly the initial paths, and a formula holds on a path read as a run exactly when it holds on it read as an ω-word of states. Expand the implication on each initial path: on a path that is not fair it holds whatever $\varphi$ says, and on a fair path it holds exactly when $\varphi$ does.
+
 ## Sources
 
 - C. Baier and J.-P. Katoen, *Principles of Model Checking*, MIT Press, 2008, Remark 5.44 (reduction to ordinary LTL model checking).

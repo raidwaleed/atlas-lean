@@ -8,6 +8,12 @@ $$
 
 is a well-defined function.
 
+## Remarks
+
+The statement uses:
+
+- [Commutator, Kourovka–Hall convention](../../commutators-and-engel-conditions/basic-commutators/kcomm.md), for the commutator convention
+
 ## Sources
 
 - Manoj K. Yadav, *Central Quotient Versus Commutator Subgroup of Groups*, §3, opening paragraph, p. 4.

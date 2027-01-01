@@ -6,9 +6,19 @@ $$
 V(u)=u^{[G:P]}Q.
 $$
 
+## Proof sketch
+
+One proof uses:
+
+- [Computing transfer by coset cycles](coset-cycle-formula-for-transfer.md), to collect the conjugate powers of $u$
+
 ## Remarks
 
 The [Mathlib power formula](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Focal.lean#L159 "Subgroup.transferFocal_eq_pow") applies to any subgroup of finite index, not just to a Sylow subgroup of a finite group.
+
+The statement uses:
+
+- [Conjugation homomorphism from a group to its automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md), for conjugacy in $G$
 
 ## Sources
 

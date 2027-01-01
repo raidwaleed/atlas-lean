@@ -16,6 +16,13 @@ Let $G$ be a group and let $A^*, A, B^*, B$ be subgroups of $G$ such that $A^*$ 
 
 The source's claims beyond the statement above. Gardner, Lemma II.8.9, proof, slide 12: by Exercise I.5.13 the join $(A^* \cap B) \vee (A \cap B^*)$ is a normal subgroup of $A \cap B$, and by Theorem I.5.3(iii) it equals $(A^* \cap B)(A \cap B^*)$, so $D = (A^* \cap B)(A \cap B^*)$ is normal in $A \cap B$; Theorem I.5.3(iii) also makes $A^* \vee (A \cap B) = A^*(A \cap B)$ a subgroup of $A$, and likewise $B^*(A \cap B)$ a subgroup of $B$. Gardner, Lemma II.8.9, proof, slide 13: the proof goes on to define an epimorphism (an onto homomorphism) $f : A^*(A \cap B) \to (A \cap B)/D$ with kernel $A^*(A \cap B^*)$; kernels of homomorphisms being normal subgroups (Theorem I.5.5), $A^*(A \cap B^*)$ is then normal in $A^*(A \cap B)$, and the First Isomorphism Theorem (Corollary I.5.7) gives $A^*(A \cap B)/A^*(A \cap B^*) \cong (A \cap B)/D$. For $a \in A^*$ and $c \in (A \cap B)$ the map is $f(ac) = Dc$, which is well defined, and as $c$ runs through all of $A \cap B$, $f$ maps onto $(A \cap B)/D$. Gardner, Lemma II.8.9, proof, slide 15: the symmetric argument makes $B^*(A^* \cap B)$ normal in $B^*(A \cap B)$, which gives (ii).
 
+The statement uses:
+
+- [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for the isomorphism in part 3
+- [Normal subgroup](../../group-basics/normal-subgroup.md), for the normality hypotheses and conclusions
+- [Quotient group by a normal subgroup](../../group-basics/quotient-group.md), for the quotients in 3
+- [Subgroup](../../group-basics/subgroup.md), for the subgroups $A$, $A^*$, $B$, $B^*$
+
 ## Sources
 
 - R. Gardner, *Modern Algebra*, lecture slides for Section II.8, Normal and Subnormal Series: Proofs of Theorems (February 1, 2018), <http://faculty.etsu.edu/gardnerr/5410/Beamer-Proofs/Proofs-II-8.pdf>, numbered after Section II.8 of T. W. Hungerford, *Algebra*, Lemma II.8.9 (Zassenhaus' Lemma, the Butterfly Lemma).

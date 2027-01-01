@@ -6,6 +6,12 @@ $$\mathcal{L}x'(s) = s\, \mathcal{L}x(s) - x(0).$$
 
 The hypotheses are those of a continuously differentiable signal; a merely locally absolutely continuous $x$ with an almost-everywhere derivative needs a separate statement.
 
+## Proof sketch
+
+One proof uses:
+
+- [Convergence of the Laplace transform under an exponential bound](laplace-convergent-of-norm-le-exp.md): convergence of $\mathcal{L}x$ and $\mathcal{L}x'$ for $\operatorname{Re} s > a$
+
 ## Sources
 
 - E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd ed., Texts in Applied Mathematics 6, Springer, 1998, <http://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf>, Section 7.4 (p. 334): for a solution $\xi$ of $\dot\xi = A\xi + B\omega$ with an input of exponential growth, $\xi$ and $\dot\xi$ have exponential growth and an integration by parts shows that the transform of $\dot\xi$ is $s\hat\xi(s) - \xi(0)$. The Banach-valued statement with explicit growth hypotheses on $x$ and $x'$ is on the page.

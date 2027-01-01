@@ -10,6 +10,13 @@ $$
 
 where $N(D)$ is the set of sources with an allowed pair into $D$. If these inequalities hold and supplies and demands are integral, there is an integral shipment. Under these same conditions, for every real cost matrix $(c_{ij})$ the minimum of $\sum_{i,j} c_{ij}x_{ij}$ over feasible shipments is attained at an integral shipment.
 
+## Proof sketch
+
+One proof uses:
+
+- [Hoffman's circulation theorem](hoffman-circulation-theorem.md): feasibility: the bipartite network with supplies and demands as net flows and an arc of capacity $\sum_i a_i$ for each allowed pair.
+- [Totally unimodular systems have integral vertices](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/totally-unimodular-systems-have-integral-vertices.md): negating the destination rows gives a directed incidence matrix. Writing equalities as opposite inequalities and adjoining nonnegativity constraints preserves total unimodularity. The nonempty transportation polytope is bounded, so the cost attains its minimum at a vertex, which is integral for integral supplies and demands.
+
 ## Sources
 
 - D. Gale, *A theorem on flows in networks*, Pacific Journal of Mathematics 7 (1957), 1073–1082, §2, Feasibility Theorem and the integrality remark following its proof. The destination-set condition specializes Gale's cut condition. <https://msp.org/pjm/1957/7-2/pjm-v7-n2-p04-p.pdf>

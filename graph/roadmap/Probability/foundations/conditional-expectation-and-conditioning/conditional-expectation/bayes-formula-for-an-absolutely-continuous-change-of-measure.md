@@ -10,6 +10,18 @@ $$
 
 where the right side is evaluated with an $\mathcal{F}_t$-measurable version of $E_Q[H \mid \mathcal{Q}_t]$.
 
+## Proof sketch
+
+One proof uses:
+
+- [Tower property of conditional expectation](tower-property/tower-property.md): for $A\in\mathcal F_t$, bring $\mathbf1_A$ inside the conditional expectations and take expectations under $P$ and $Q$, respectively. Since $L_t$ is the density of $Q$ relative to $P$ on $\mathcal F_t$, both sides integrate over $A$ under $P$ to $E_Q[\mathbf1_A H]$.
+
+## Remarks
+
+The statement uses:
+
+- [Conditional expectation given a σ-field](conditional-expectation-given-a-sigma-field/conditional-expectation.md): conditional expectations under $P$ and $Q$.
+
 ## Sources
 
 - P. Collin-Dufresne, R. Goldstein and J. Hugonnier, “A general formula for valuing defaultable securities”, *Econometrica* 72(5) (2004), 1377–1407, <https://doi.org/10.1111/j.1468-0262.2004.00538.x>; published version hosted by the third author's laboratory: <https://www.epfl.ch/labs/sfi-jh/wp-content/uploads/2019/07/formula.pdf>: Appendix A, Lemma A.3, with its proof.

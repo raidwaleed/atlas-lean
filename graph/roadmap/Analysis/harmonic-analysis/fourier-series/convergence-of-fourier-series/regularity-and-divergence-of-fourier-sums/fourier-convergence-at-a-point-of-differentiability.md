@@ -9,6 +9,13 @@ $$
 
 Then $S_N f(x_0)\to f(x_0)$ as $N\to\infty$.
 
+## Proof sketch
+
+One proof uses:
+
+- [A periodic function agrees with its lift to the circle at every real point](../lift-periodic-continuous-map-coe-two-pi.md): identifies the periodic function with its lift on the circle.
+- [Symmetric partial sums of a periodic function are the partial sums of its lift](../fourier-partial-sum-eq-partial-fourier-s.md): identifies the finite sums when applying the pointwise convergence criterion on the circle. Differentiability at $x_0$ gives $\lvert f(x)-f(x_0)\rvert\le C\lvert x-x_0\rvert$ near $x_0$.
+
 ## Sources
 
 - Juha Kinnunen, *Partial Differential Equations*, Aalto University, 2025, [§2.10, Theorem 2.49 and proof, pp. 34–35](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=37).

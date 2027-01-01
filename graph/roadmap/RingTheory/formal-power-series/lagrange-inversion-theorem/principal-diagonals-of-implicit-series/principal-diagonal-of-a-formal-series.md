@@ -12,6 +12,12 @@ Brackets extract the coefficient of the indicated monomial, including the consta
 
 - [Directional diagonal of a formal power series](../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/diagonals-amoebas-and-minimal-points/formal-diagonals/directional-diagonal.md), for general directions over the complex numbers.
 
+## Remarks
+
+The statement uses:
+
+- [Admissible families of formal power series](../coefficientwise-substitution-of-power-series/admissible-families.md), for coefficients indexed by exponent vectors.
+
 ## Sources
 
 - Yining Hu, [*Implicit Function Theorem for Formal Power Series*](https://math.colgate.edu/~integers/sjs9/sjs9.pdf), *Integers* **18A** (2018), A9, Definition 2, p. 4, restricted to nonnegative exponents as in Proposition 3.

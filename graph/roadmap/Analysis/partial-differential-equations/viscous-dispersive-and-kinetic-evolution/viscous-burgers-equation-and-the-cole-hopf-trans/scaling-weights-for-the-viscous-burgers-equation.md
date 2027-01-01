@@ -2,6 +2,12 @@
 
 In the unit-viscosity Burgers equation $u_t+u u_x=u_{xx}$ on the line, let $u:\mathbb{R}^2\to\mathbb{R}$ be $C^2$ on $\mathbb{R}\times(0,\infty)$ and solve the equation there, and let $\alpha,\beta\in\mathbb{R}$. Space-time vectors use time-first coordinates $(t,x)$, while $u(x,t)$ places the spatial argument first. Consider the rescaling $u_\lambda(x,t)=\lambda^\beta u(\lambda x,\lambda^\alpha t)$ for $\lambda>0$. At every $x\in\mathbb{R}$ and $t>0$, writing $q=(\lambda x,\lambda^\alpha t)$, the three differential terms satisfy $(u_\lambda)_t(x,t)=\lambda^{(\alpha+\beta)}u_t(q)$, $u_\lambda(x,t)(u_\lambda)_x(x,t)=\lambda^{(2\beta+1)}u(q)u_x(q)$, and $(u_\lambda)_{xx}(x,t)=\lambda^{(\beta+2)}u_{xx}(q)$. Making all three differential terms scale with the same power is equivalent to $\alpha=2$ and $\beta=1$. For these exponents, a solution fixed by these dilations, meaning $u_\lambda(x,t)=u(x,t)$ for every $\lambda>0$, $x\in\mathbb{R}$ and $t>0$, has the form $u(x,t)=t^{(-1/2)}\phi(x t^{(-1/2)})$ at positive times, with $\phi(\xi)=u(\xi,1)$.
 
+## Proof sketch
+
+The proof uses:
+
+- [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): apply the chain rule to compare the time, transport and diffusion terms; the nonlinear product contributes two copies of the amplitude factor.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=127), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.B, Example 3.B.4, (3.B.7), the stated values of the two exponents and reference to the profile (3.B.3), pp. 116–117.

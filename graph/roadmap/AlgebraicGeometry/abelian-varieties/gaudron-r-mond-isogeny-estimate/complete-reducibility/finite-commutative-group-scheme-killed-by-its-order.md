@@ -8,6 +8,20 @@ Even when $G$ is nonreduced, multiplication by $n$ is the zero morphism
 $[n]_G = e \circ \pi \colon G \to G$. Equivalently, for every $k$-scheme $T$ and every
 $x \in G(T)$, one has $nx = 0$ in $G(T)$.
 
+## Proof sketch
+
+One proof uses:
+
+- [The Hopf algebra description of finite locally free commutative group schemes](../../../group-schemes/finite-locally-free/finite-locally-free-bicommutative-hopf-a.md),
+  for the finite-dimensional commutative and cocommutative Hopf algebra of functions on $G$
+
+## Remarks
+
+The statement uses:
+
+- [Finite locally free commutative affine group schemes](../../../group-schemes/finite-locally-free/finite-locally-free-comm-affine-group-sc.md)
+  over $\operatorname{Spec} k$
+
 ## Sources
 
 - J. Tate and F. Oort, [*Group schemes of prime order*](https://www.numdam.org/item/ASENS_1970_4_3_1_1_0/),

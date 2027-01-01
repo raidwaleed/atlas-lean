@@ -9,6 +9,12 @@ $$U \longmapsto \bigl(P(U) \times M'(U)\bigr) / \sim, \qquad (p \cdot m, m') \si
 with $M'$ acting by $[p, m'] \cdot n = [p, m' + n]$. It is an $M'$-torsor, and the map
 $P \to P \times^M M'$, $p \mapsto [p, 0]$, satisfies $[p \cdot m, 0] = [p, 0] \cdot f(m)$.
 
+## Remarks
+
+The statement uses:
+
+- Torsors under a sheaf of modules, for torsors
+
 ## Sources
 
 - A. Grothendieck, *Revêtements étales et groupe fondamental* (SGA 1), Lecture Notes in Mathematics

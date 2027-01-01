@@ -27,6 +27,10 @@ $$\mathrm{Power} = 1 - F\!\left(\chi^2_{1, 1 - \alpha, 0}\ \middle|\ 1,\ S_\cdot
 
 with $F(\cdot \mid d, S)$ the non-central chi-square distribution function with $d$ degrees of freedom and non-centrality $S$, and compares the three strategies at thresholds $\alpha / \binom{n_S}{2}$, $\alpha / \binom{n_L}{2}$ and $\alpha / \binom{n_G}{2}$, with $n_S$ sequence variants, $n_L \approx 10^3$ ancestry segments and $n_G$ genotyped or imputed SNPs. In this comparison it reports that the ancestry test beats the test on the true causal variants only for $\rho_{LC} > 0.7$, and beats the GWAS test even with genotyped causal variants for $\rho_{LC} > 0.8$ (Results, Fig. 2). With several causal variants per segment, it finds that the ancestry test gains power as their number grows, notably when their coded alleles act in the same direction (Results, "Multiple causal SNPs per segment", Figs. 3 and 4).
 
+The statement uses:
+
+- [Asymptotic normality of ordinary least squares](../../../../../../Probability/linear-models-multivariate/asymptotic-normality-of-ols-with-i-i-d-rows/tendsto-in-distribution-sqrt-mul-ols-seq.md): the normal limit of the least-squares estimates behind each Wald statistic
+
 ## Sources
 
 - H. Aschard, A. Gusev, R. Brown and B. Pasaniuc, "Leveraging local ancestry to detect gene-gene interactions in genome-wide data", BMC Genetics 16 (2015), 124, Methods ("Genetic model", "A single major causal SNP per segment", "Multiple causal SNPs per segment"), eqs. (1)–(8); Results, Fig. 2 and "Multiple causal SNPs per segment", Figs. 3 and 4, <https://doi.org/10.1186/s12863-015-0283-z>, PMCID PMC4619349.

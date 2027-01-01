@@ -7,6 +7,12 @@ Let $\omega_1, \omega_2, \omega_3$ be circles in the Euclidean plane with pairwi
 
 The [radical axis theorem](radical-axis-theorem.md) identifies the equal-power locus with the [radical axis](radical-axis.md) and describes its relation to a common chord.
 
+## Proof sketch
+
+The proof uses:
+
+- [Radical axis theorem](radical-axis-theorem.md): each $L_{ij}$ is a line perpendicular to $O_i O_j$.
+
 ## Sources
 
 - K. S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>, Theorem 6.2.1 and Corollary 6.2.2.

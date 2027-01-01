@@ -23,6 +23,13 @@ $s$ because $f(it)$ decays exponentially as $t \to \infty$, and which is visibly
 $s \mapsto 2 - s$. Only $f \mid_2 W_N = \varepsilon f$ is used, so the statement holds for every Fricke eigenform;
 Darmon states it for newforms.
 
+## Proof sketch
+
+One proof uses:
+
+- [The Fricke matrix normalises $\Gamma_0(N)$ and acts on weight-two cusp forms as an involution](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md), for the formula $(f \mid_2 W_N)(z) = N^{-1} z^{-2} f(-1/(Nz))$
+- [Cusp form](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for the vanishing of $f$ at the cusp $\infty$, which gives the exponential decay of $f(it)$
+
 ## Sources
 
 - H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in Mathematics 101,

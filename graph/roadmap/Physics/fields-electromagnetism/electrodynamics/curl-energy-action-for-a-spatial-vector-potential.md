@@ -10,6 +10,21 @@ $$\partial_t^2u+c^2\nabla\times(\nabla\times u)=0.$$
 
 Here the varied field has three spatial components, and the equation is asserted in the interior of the spacetime box.
 
+## Proof sketch
+
+The proof uses:
+
+- [Strict derivative of the squared norm](../../../Analysis/hilbert-spaces/derivatives-of-the-norm/has-strict-fderiv-at-norm-sq.md): along $u+sv$ the first variation is the integral of $u_t\cdot v_t-c^2(\nabla\times u)\cdot(\nabla\times v)$.
+- [Integration by parts on `ℝⁿ`](../../../Probability/stochastic-calculus/fokker-planck-equation/integral-mul-pderiv-eq-neg.md): time integration by parts gives minus the acceleration. Spatial integration by parts in each curl component changes the derivative sign, and exchanging the two alternating indices supplies a second minus sign. Thus moving the curl from the test to the field preserves the sign.
+- [Extension lemma for smooth functions](../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md): if one component of the smooth residual were nonzero, a nonnegative cutoff supported where it has strict sign, used in that component alone, would contradict stationarity.
+
+## Remarks
+
+The statement uses:
+
+- [Curl from coordinate derivatives](../electromagnetic-fields-and-waves/separable-vacuum-maxwell-fields/space-curl.md): take the spatial curl on each fixed time slice.
+- [Test function on an open set](../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): each component of a test variation is smooth with compact support inside the box.
+
 ## Related topics
 
 - [Maxwell's equations in the Lorenz gauge are wave equations for the potentials](lorenz-gauge-wave-equations.md): uses a scalar and a vector potential with a gauge condition; the curl-energy action here varies only a vector field.

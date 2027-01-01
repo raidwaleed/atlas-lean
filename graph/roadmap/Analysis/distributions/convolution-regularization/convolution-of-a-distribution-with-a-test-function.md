@@ -6,6 +6,12 @@ $$
 (T*k)(x)=\langle T,\,y\mapsto k(x-y)\rangle.
 $$
 
+## Remarks
+
+The statement uses:
+
+- [Variable-order neighbourhoods in the space of test functions](../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md): the topology on the complex-valued test functions.
+
 ## Sources
 
 - Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=67), 1 December 2026, §6.1, Definition 6.1, (6.2), p. 67 (the compactly supported kernel case); §2.1, Definition 2.1, p. 27, and (2.4), p. 28.
