@@ -30,6 +30,8 @@ import MathlibExt.Analysis.Complex.InjectiveHolomorphic
 import MathlibExt.Analysis.Complex.KoebeQuarter
 import MathlibExt.Analysis.Complex.LogOnBall
 import MathlibExt.Analysis.Complex.NormalFamilies
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Analytic.IsolatedZeros
 
 @[expose] public section
 

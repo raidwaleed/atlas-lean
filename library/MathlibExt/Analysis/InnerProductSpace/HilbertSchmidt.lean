@@ -744,7 +744,7 @@ theorem hsNormSq_hsRankOne {u v : ℓ²(ℕ, 𝕜)} :
 private theorem ofReal_norm_sq_lp_eq_tsum (f : ℓ²(ℕ, ℝ)) :
     ENNReal.ofReal (‖f‖ ^ 2) = ∑' i, ENNReal.ofReal (‖f i‖ ^ 2) := by
   rw [norm_sq_lp_eq_tsum,
-    ENNReal.ofReal_tsum_of_nonneg (fun i => sq_nonneg _) (summable_norm_sq_of_memℓp f.2)]
+    ENNReal.ofReal_tsum_of_nonneg (fun i => sq_nonneg _) (summable_norm_sq_of_memℓp f.memℓp)]
 
 /-- In the standard `ℓ²` basis, the existing extended operator squared norm
 equals the finite matrix squared norm. This bridge is specialized to real

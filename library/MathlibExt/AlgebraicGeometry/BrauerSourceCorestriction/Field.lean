@@ -43,14 +43,16 @@ def subgroupTransport : res (P.galois.symm : fixingSubgroup K L σ →* Field.ab
 
 /-- The cochain map induced by the group and coefficient isomorphisms of the field dictionary. -/
 def subgroupCochains := cochainsMap
-  (P.galois.symm : fixingSubgroup K L σ →ₜ* Field.absoluteGaloisGroup L) (subgroupTransport P)
+  (ContinuousMonoidHom.ofClass P.galois.symm :
+    fixingSubgroup K L σ →ₜ* Field.absoluteGaloisGroup L) (subgroupTransport P)
 
 private theorem subgroup_values (c : TwoCocycles L) (a b d : fixingSubgroup K L σ) :
     values (res (fixingSubgroup K L σ).subtype (unitsRep K))
       (cyclesMap (subgroupCochains P) 2 c) a b d = transportUnits K L σ P
       (values (unitsRep L) c (P.galois.symm a) (P.galois.symm b) (P.galois.symm d)) :=
   values_map (res (fixingSubgroup K L σ).subtype (unitsRep K)) (unitsRep L)
-    (P.galois.symm : fixingSubgroup K L σ →ₜ* Field.absoluteGaloisGroup L) (subgroupTransport P)
+    (ContinuousMonoidHom.ofClass P.galois.symm :
+      fixingSubgroup K L σ →ₜ* Field.absoluteGaloisGroup L) (subgroupTransport P)
     c a b d
 
 variable (t : Section (fixingSubgroup K L σ))

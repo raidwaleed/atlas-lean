@@ -296,8 +296,7 @@ private theorem tensorCoordinates {A B : CommRingCat.{0}} (f : A ⟶ B) (I : Typ
       e.hom = s := by
     rw [Iso.trans_hom, ← Category.assoc, t.inr_isoPushout_hom, Iso.symm_hom]
     exact hp.inr_isoPushout_inv
-  let a : B ⊗[A] B ≃ₐ[B] (I → B) := { e.commRingCatIsoToRingEquiv with
-    commutes' := fun b ↦ ConcreteCategory.congr_hom hl b }
+  let a : B ⊗[A] B ≃ₐ[B] (I → B) := (AlgEquiv.ofRingEquiv e.commRingCatIsoToRingEquiv (fun b ↦ ConcreteCategory.congr_hom hl b))
   refine ⟨a.toLinearEquiv, fun x y i ↦ ?_⟩
   change e.hom (x ⊗ₜ[A] y) i = _
   have eqn : x ⊗ₜ[A] y = (x ⊗ₜ[A] (1 : B)) * ((1 : B) ⊗ₜ[A] y) := by simp

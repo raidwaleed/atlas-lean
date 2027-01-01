@@ -128,7 +128,7 @@ private theorem main (A : Type*) [CommRing A] [IsArtinianRing A] (𝔫 : Ideal A
       rw [h]
       exact Ideal.mem_sup_left (Ideal.mem_span_singleton_self s)
     exact h𝔫.out.2 _ hlt
-  have hker : RingHom.ker f = 𝔫 ^ N := by
+  have hker : RingHom.ker (RingHomClass.toRingHom f) = 𝔫 ^ N := by
     ext a
     rw [RingHom.mem_ker]
     change algebraMap A (Localization.AtPrime 𝔫) a = 0 ↔ _
@@ -340,7 +340,8 @@ private lemma evalX_mapP (p : MvPolynomial (Fin m) R) :
 noncomputable def deltaInv : Q (fS f S) →ₐ[S] S ⊗[R] Q f :=
   Ideal.Quotient.liftₐ _ (evalX f S) (by
     intro p hp
-    have hle : Ideal.span (Set.range (fS f S)) ≤ RingHom.ker (evalX f S) := by
+    have hle : Ideal.span (Set.range (fS f S)) ≤
+        RingHom.ker (RingHomClass.toRingHom (evalX f S)) := by
       rw [Ideal.span_le]
       rintro _ ⟨i, rfl⟩
       have h0 : Ideal.Quotient.mk (Ideal.span (Set.range f)) (f i) = 0 :=
@@ -369,11 +370,15 @@ noncomputable def delta : S ⊗[R] Q f ≃ₐ[S] Q (fS f S) :=
   AlgEquiv.ofAlgHom (deltaFwd f S) (deltaInv f S) (deltaFwd_comp_deltaInv f S)
       (deltaInv_comp_deltaFwd f S)
 
+/-- `delta f S` as an equivalence of `S`-modules. -/
+noncomputable def deltaₗ : S ⊗[R] Q f ≃ₗ[S] Q (fS f S) :=
+  AlgEquiv.toLinearEquiv (A₁ := S ⊗[R] Q f) (A₂ := Q (fS f S)) (delta f S)
+
 lemma isBaseChange : IsBaseChange S (iota f S).toLinearMap :=
-  IsBaseChange.of_equiv (delta f S).toLinearEquiv fun x => by simp [delta]
+  IsBaseChange.of_equiv (deltaₗ f S) fun x => by simp [deltaₗ, delta]
 
 private lemma finite_baseChange [Module.Finite R (Q f)] : Module.Finite S (Q (fS f S)) :=
-  Module.Finite.equiv (delta f S).toLinearEquiv
+  Module.Finite.equiv (deltaₗ f S)
 
 private lemma key (φ : Module.Dual R (Q f)) (φ' : Module.Dual S (Q (fS f S)))
     (h : ∀ p : MvPolynomial (Fin m) R, φ' (Ideal.Quotient.mk _ (mapP S p)) =
@@ -401,7 +406,7 @@ private lemma gamma_tmul (φ : Module.Dual R (Q f)) (x : Q f) :
   simpa [gamma] using this
 
 private lemma square :
-    (delta f S).toLinearEquiv.toLinearMap ∘ₗ (theta f a).baseChange S
+    (deltaₗ f S).toLinearMap ∘ₗ (theta f a).baseChange S
       = (theta (fS f S) (aS a S)) ∘ₗ (gamma f S).toLinearMap := by
   apply TensorProduct.AlgebraTensorModule.ext
   intro s φ
@@ -410,9 +415,8 @@ private lemma square :
   have hs : s ⊗ₜ[R] φ = s • ((1 : S) ⊗ₜ[R] φ) := by simp [TensorProduct.smul_tmul']
   rw [hs, map_smul, map_smul]
   congr 1
-  simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
-      LinearMap.baseChange_tmul,
-    AlgEquiv.toLinearEquiv_apply]
+  simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
+      LinearMap.baseChange_tmul]
   change deltaFwd f S (1 ⊗ₜ theta f a φ) = _
   rw [deltaFwd_tmul, one_smul]
   change iota f S (theta f a φ) = theta (fS f S) (aS a S) (gamma f S (1 ⊗ₜ φ))
@@ -424,11 +428,11 @@ private lemma bijective_iff :
     Function.Bijective (theta (fS f S) (aS a S)) ↔ Function.Bijective ((theta f a).baseChange S) :=
         by
   have hsq := square f a S
-  have hfun : ⇑(theta (fS f S) (aS a S)) = (delta f S).toLinearEquiv ∘ (theta f a).baseChange S ∘
+  have hfun : ⇑(theta (fS f S) (aS a S)) = deltaₗ f S ∘ (theta f a).baseChange S ∘
       (gamma f S).symm := by
     funext ω
     have := congr($hsq ((gamma f S).symm ω))
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
         LinearEquiv.apply_symm_apply] at this
     simpa using this.symm
   rw [hfun, EquivLike.comp_bijective, EquivLike.bijective_comp]
@@ -945,14 +949,15 @@ private theorem exists_local_model (ξ : Fin m → K) (𝔫 : Ideal A) [𝔫.IsM
     rw [Ideal.map_bot] at hj
     rw [← hj, ← Ideal.map_pow, hN, Ideal.map_bot]
   obtain ⟨e₁⟩ := JacobianSquarePresentation.ArtinianQuotientPow.solution _ 𝔫' N hN'
-  have : Module.Finite K (Localization.AtPrime 𝔫') := Module.Finite.equiv
-      (e₁.restrictScalars K).toLinearEquiv
+  let e₁K : ((P ⧸ Ideal.span (Set.range g')) ⧸ 𝔫' ^ N) ≃ₐ[K] Localization.AtPrime 𝔫' :=
+    AlgEquiv.restrictScalars K (S := P ⧸ Ideal.span (Set.range g')) e₁
+  have : Module.Finite K (Localization.AtPrime 𝔫') := Module.Finite.equiv e₁K.toLinearEquiv
   obtain ⟨e₂, he₂⟩ :=
     MvPolynomial.exists_algEquiv_localization_atPrime_mvPowerSeries_quotient_apply_mk K g' 𝔫' h𝔫'X
   have hfin : Module.Finite K (MvPowerSeries (Fin m) K ⧸ Ideal.span (Set.range f)) :=
     Module.Finite.equiv e₂.toLinearEquiv
   let Φ : (A ⧸ 𝔫 ^ N) ≃ₐ[K] (MvPowerSeries (Fin m) K ⧸ Ideal.span (Set.range f)) :=
-    (τN.trans (e₁.restrictScalars K)).trans e₂
+    (τN.trans e₁K).trans e₂
   have hdet : ((σ (Matrix.det (Matrix.of (bAt b ξ))) : P) : MvPowerSeries (Fin m) K) =
       Matrix.det q := by
     let ρ : P →+* MvPowerSeries (Fin m) K := MvPolynomial.coeToMvPowerSeries.ringHom.comp
@@ -961,16 +966,16 @@ private theorem exists_local_model (ξ : Fin m → K) (𝔫 : Ideal A) [𝔫.IsM
     rw [hρ, RingHom.map_det]
     congr 1
   refine ⟨q, f, hf, hfin, Φ, ?_⟩
-  have he₁ : ∀ x, e₁ (Ideal.Quotient.mk (𝔫' ^ N) x) = algebraMap _ (Localization.AtPrime 𝔫') x :=
-    fun x => e₁.commutes x
+  have he₁ : ∀ x, e₁K (Ideal.Quotient.mk (𝔫' ^ N) x) = algebraMap _ (Localization.AtPrime 𝔫') x :=
+    fun x => AlgEquiv.commutes (R := P ⧸ Ideal.span (Set.range g')) e₁ x
   calc Φ (Ideal.Quotient.mk (𝔫 ^ N) (Ideal.Quotient.mk (Ideal.span (Set.range g))
-      (Matrix.det (Matrix.of (bAt b ξ))))) = e₂ (e₁.restrictScalars K (τN (Ideal.Quotient.mk (𝔫 ^ N)
+      (Matrix.det (Matrix.of (bAt b ξ))))) = e₂ (e₁K (τN (Ideal.Quotient.mk (𝔫 ^ N)
           (Ideal.Quotient.mk (Ideal.span (Set.range g)) (Matrix.det (Matrix.of (bAt b ξ))))))) :=
               rfl
     _ = e₂ (algebraMap _ (Localization.AtPrime 𝔫')
           (Ideal.Quotient.mk (Ideal.span (Set.range g'))
               (σ (Matrix.det (Matrix.of (bAt b ξ)))))) := by
-        rw [AlgEquiv.restrictScalars_apply, hτN, hτ, he₁]
+        rw [hτN, hτ, he₁]
     _ = Ideal.Quotient.mk (Ideal.span (Set.range f)) (Matrix.det q) := by
         rw [he₂, hdet]
 
@@ -993,9 +998,9 @@ private theorem exists_frobenius_form_factor (ξ : Fin m → K) (𝔫 : Ideal A)
     refine ⟨Φ.symm x, LinearMap.ext fun y => ?_⟩
     have := LinearMap.congr_fun hx (Φ y)
     simp only [LinearMap.compr₂_apply, LinearMap.mul_apply', LinearMap.comp_apply,
-        LinearEquiv.coe_coe,
+        LinearEquiv.coe_toLinearMap,
       AlgEquiv.toLinearEquiv_apply, AlgEquiv.symm_apply_apply] at this
-    simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearEquiv.coe_toLinearMap,
         AlgEquiv.toLinearEquiv_apply,
       map_mul, AlgEquiv.apply_symm_apply]
     exact this.symm
@@ -1003,7 +1008,7 @@ private theorem exists_frobenius_form_factor (ξ : Fin m → K) (𝔫 : Ideal A)
     have h0 : (LinearMap.mul K _).compr₂ l (Φ c) = (LinearMap.mul K _).compr₂ l 0 := by
       refine LinearMap.ext fun y => ?_
       have := LinearMap.congr_fun hc (Φ.symm y)
-      simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearEquiv.coe_toLinearMap,
           AlgEquiv.toLinearEquiv_apply,
         map_mul, AlgEquiv.apply_symm_apply, LinearMap.zero_apply] at this
       simpa [LinearMap.compr₂_apply, LinearMap.mul_apply'] using this

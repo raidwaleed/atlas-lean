@@ -35,6 +35,7 @@ import Mathlib.Analysis.Normed.Lp.SmoothApprox
 import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 import Mathlib.MeasureTheory.Function.UniformIntegrable
@@ -1309,12 +1310,13 @@ private theorem msc_mk_meas {α β : Type*} [MeasurableSpace α] [MeasurableSpac
         (fun t => eLpNorm (fun x => v (t, x) - w x) 2 ν) fun _ => edist 0 w := by
     funext t
     by_cases ht : eLpNorm (fun x => v (t, x)) 2 ν < ⊤
-    · have ht' : MemLp (fun x => v (t, x)) 2 ν := ht
+    · have ht' : MemLp (fun x => v (t, x)) 2 ν :=
+        (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ht
       rw [piecewise_eq_of_mem _ _ _ ht, eDist_eq_eNorm_sub, msc_mk_of ht', Lp.eNorm_def]
       refine eLpNorm_congr_ae ?_
       filter_upwards [Lp.coeFn_sub (ht'.toLp _) w, ht'.coeFn_toLp] with x h1 h2
       rw [h1, Pi.sub_apply, h2]
-    · have ht' : ¬ MemLp (fun x => v (t, x)) 2 ν := ht
+    · have ht' : ¬ MemLp (fun x => v (t, x)) 2 ν := fun h => ht h.eLpNorm_lt_top
       rw [piecewise_eq_of_notMem _ _ _ ht, msc_mk, dite_eq_right ht']
   rw [h1]
   exact Measurable.piecewise hS (msc_nm (v := fun z => v z - w z.2)
@@ -2152,7 +2154,7 @@ private lemma geo_near_i {Ω : Set (Sp dm)} (hb : Bornology.IsBounded Ω) (v : V
       (𝓛 Ω) :=
     (geo_c_cont_memLp hb (geo_c_grad hψ).1 2).sub (geo_vv_vec v).2.2
   rw [geo_dist ht]
-  refine ENNReal.toReal_mono h5.ne (eLpNorm_mono_ae
+  refine ENNReal.toReal_mono h5.eLpNorm_ne_top (eLpNorm_mono_ae
     (ht.aestronglyMeasurable.sub (Lp.memLp _).aestronglyMeasurable) (.of_forall fun x => ?_))
   have h6 := geo_a_grad ψ x (EuclideanSpace.single i 1)
   simp only [EuclideanSpace.inner_single_right, conj_trivial, one_mul] at h6
@@ -2919,7 +2921,7 @@ private lemma sob_s6 (hdm : dm = 2 ∨ dm = 3) (hd : Dm Ω) : ∃ C : ℝ≥0∞
     have hA : ∫⁻ x in Ω, ‖ζ x‖ₑ ^ 6 ≠ ⊤ := by
       have h2 := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (p := 6) (by norm_num)
         (by norm_num) ((hw.1.continuous.memLp_of_hasCompactSupport (μ := volume)
-          hw.2.1).restrict Ω)
+          hw.2.1).restrict Ω).eLpNorm_lt_top
       simpa using h2.ne
     norm_num only [Nat.reduceMul] at h1
     set A := ∫⁻ x in Ω, ‖ζ x‖ₑ ^ 6
@@ -2951,7 +2953,7 @@ private theorem sob6 {Ω : Set (Sp dm)} (hdm : dm = 2 ∨ dm = 3) (hΩ : Dm Ω) 
   suffices h1 : ∀ u : VV Ω, eLpNorm (inc Ω u) 6 (𝓛 Ω) ≤ C ^ (1 / 6 : ℝ) * ‖u‖ₑ by
     refine ⟨(C ^ (1 / 6 : ℝ)).toReal, ENNReal.toReal_nonneg, fun u => ?_⟩
     rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hC', ofReal_norm]
-    exact ⟨(h1 u).trans_lt (by finiteness), h1 u⟩
+    exact ⟨(memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 ((h1 u).trans_lt (by finiteness)), h1 u⟩
   intro u
   obtain ⟨w, hw, hwt⟩ := mem_closure_iff_seq_limit.1 (show u ∈ closure {w | ∃ ζ, IsRes Ω ζ w} from
     Metric.mem_closure_iff.2 fun ε hε => by
@@ -3975,7 +3977,8 @@ private lemma rfl_norm (hρ : ContDiff ℝ 3 ρ) (h : E2Geo ρ x0 r K R S A) {f 
       exact h.K_pos
     refine (ENNReal.rpow_le_rpow_of_exponent_le h3 (z := 1) ?_).trans (ENNReal.rpow_one _).le
     norm_num
-  exact ⟨h1.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf), h1⟩
+  exact ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    (h1.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.eLpNorm_lt_top)), h1⟩
 
 end Meas
 
@@ -4319,8 +4322,8 @@ private lemma rfl_func {μ ν : Measure (Sp dm)} {T : Sp dm → Sp dm} {K : ℝ}
   refine (rfl_cs e3.1 hb).trans ?_
   have e5 : (eLpNorm (fun x => (f - g : Lp ℝ 2 μ) (T x)) 2 ν).toReal ≤ K * ‖f - g‖ := by
     rw [Lp.norm_def]
-    have := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.memLp (f - g)).ne)
-      e3.2
+    have := ENNReal.toReal_mono
+      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.memLp (f - g)).eLpNorm_ne_top) e3.2
     rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hK] at this
   calc _ ≤ K * ‖f - g‖ * (eLpNorm b 2 ν).toReal := by gcongr
     _ = _ := by ring
@@ -4678,7 +4681,8 @@ private lemma rfl_mulbd {s : Set (Sp dm)} (hs : MeasurableSet s) {c f : Sp dm �
     rw [abs_mul]
     gcongr
     exact hb x hx
-  exact ⟨h1.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf), h1⟩
+  exact ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    (h1.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.eLpNorm_lt_top)), h1⟩
 
 private lemma rfl_det_cont (h : E2Geo ρ x0 r K R S A) :
     ContinuousOn (fun x => |(fderiv ℝ R x).det|) (ball x0 r) := fun x hx => by
@@ -4699,7 +4703,7 @@ private lemma rfl_E_int (hρ : ContDiff ℝ 3 ρ) (h : E2Geo ρ x0 r K R S A) {p
 
 private lemma rfl_lpn {Ω : Set (Sp dm)} (f : HH Ω) :
     eLpNorm f 2 (𝓛 Ω) = ofReal ‖f‖ := by
-  rw [Lp.norm_def, ENNReal.ofReal_toReal (Lp.memLp f).ne]
+  rw [Lp.norm_def, ENNReal.ofReal_toReal (Lp.memLp f).eLpNorm_ne_top]
 
 private lemma rfl_nrm {Ω : Set (Sp dm)} (j : VV Ω) : ‖inc Ω j‖ ≤ ‖j‖ ∧ ∀ l, ‖gr Ω j l‖ ≤ ‖j‖ := by
   have h := vv_nsq j
@@ -4759,7 +4763,7 @@ private lemma rfl_D_bd (hρ : ContDiff ℝ 3 ρ) (h : E2Geo ρ x0 r K R S A) (j 
       nsmul_eq_mul]
     refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (by linarith) ?_)
     exact mul_nonneg hKK (norm_nonneg j)
-  exact ⟨hle.trans_lt ENNReal.ofReal_lt_top, hle⟩
+  exact ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (hle.trans_lt ENNReal.ofReal_lt_top), hle⟩
 
 private lemma rfl_nE {p q : Sp dm → ℝ} (hρ : ContDiff ℝ 3 ρ) {s t C : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t)
     (hp : MemLp p 2 (𝓛 (rfl_Q ρ x0 r)) ∧
@@ -5128,11 +5132,13 @@ private lemma h2a_lim {b G : ℕ → Sp dm → ℝ} {f g : Sp dm → ℝ} {B l :
   refine (add_zero (l * _) ▸ h1.add (squeeze_zero_norm'
     (f := fun n => ∫ x, f x * (b n x * (G n - g) x)) ?_ h2)).congr' ?_
   · filter_upwards [hG.eventually_lt_const ENNReal.zero_lt_top] with n hn
+    replace hn := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hn
     refine (norm_integral_le_of_norm_le ((rfl_im hf.abs (MemLp.abs hn)).const_mul B)
       (.of_forall (bd n))).trans ?_
     rw [integral_const_mul]
     exact mul_le_mul_of_nonneg_left (h2a_ca hf hn) ((abs_nonneg _).trans (hB 0 0))
   · filter_upwards [hG.eventually_lt_const ENNReal.zero_lt_top] with n hn
+    replace hn := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hn
     rw [← integral_add (((rfl_im hf.abs hg.abs).const_mul B).mono' (me n hg) (.of_forall (bd n)))
       (((rfl_im hf.abs (MemLp.abs hn)).const_mul B).mono' (me n hn) (.of_forall (bd n)))]
     exact integral_congr_ae (.of_forall fun x => by simp only [Pi.sub_apply]; ring)
@@ -12779,8 +12785,10 @@ private theorem reg_z (hΩ : Dm Ω) {q : ℝ} (hq : 2 ≤ q) (hz : MemLp z 2 (tm
     exact cyl_slice hq0 h1 hC h2 (h6 (z t)).2
   refine ⟨?_, ?_⟩
   · filter_upwards [hb] with t h1
-    exact h1.trans_lt ENNReal.ofReal_lt_top
-  · have h1 := (hz.norm_rpow_div (ofReal (2 / q))).const_mul (C ^ (2 / q))
+    exact (memLp_iff_eLpNorm_of_ne_zero (ENNReal.ofReal_pos.2 (by positivity)).ne').2
+      (h1.trans_lt ENNReal.ofReal_lt_top)
+  · have h1 := (hz.norm_rpow_div (q := ofReal (2 / q)) (.inl two_ne_zero)
+      ENNReal.ofReal_ne_top).const_mul (C ^ (2 / q))
     rw [(cyl_exp hq0).1, ENNReal.toReal_ofReal (by positivity)] at h1
     refine h1.of_le ?_ ?_
     · have h2 : AEMeasurable (fun t => (∫⁻ x in Ω, ‖u t x‖ₑ ^ (3 * q)) ^ (1 / (3 * q))) (tm T) :=
@@ -12831,8 +12839,9 @@ private theorem cyl_int (hΩ : Dm Ω) {y : ℝ → HH Ω} (hy : MemLp y 2 (tm T)
       rw [← hx]
     have e2 : eLpNorm f 2 ((tm T).prod (𝓛 Ω)) ^ 2 < ⊤ := by
       rw [conv_sq hf, e]
-      exact ENNReal.pow_lt_top hy
-    exact (ENNReal.pow_lt_top_iff.1 e2).resolve_right two_ne_zero
+      exact ENNReal.pow_lt_top hy.eLpNorm_lt_top
+    exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      ((ENNReal.pow_lt_top_iff.1 e2).resolve_right two_ne_zero)
   have hi : Integrable (fun z => f z * ψ z) ((tm T).prod (𝓛 Ω)) :=
     h2.integrable_mul (cyl_ψ hΩ hψ)
   refine ⟨hi, ?_⟩

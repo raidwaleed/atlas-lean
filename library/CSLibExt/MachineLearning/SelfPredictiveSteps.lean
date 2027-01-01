@@ -216,7 +216,7 @@ theorem runs_never_collapse (d : S → ℝ) (T : Matrix S S ℝ) (Φ : ℕ → M
     have h1 := LinearMap.finrank_range_add_finrank_ker (Φ t).mulVecLin
     have h2 := LinearMap.finrank_range_add_finrank_ker (Φ 0).mulVecLin
     have h3 := Submodule.finrank_mono hle
-    simp only [rank]
+    simp only [← Matrix.finrank_range_mulVecLin]
     omega
   · rw [sum_sq_eq_trace, sum_sq_eq_trace, hgram t, trace_add, trace_sum]
     congr 1

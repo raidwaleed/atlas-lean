@@ -265,7 +265,7 @@ private theorem ncard_added (H : SimpleGraph (Fin (N + N * N))) :
     · exact (vert_ne_slot _ _ h₁).elim
   have himg : H.edgeSet \ G.edgeSet = f '' S := by
     ext e
-    induction e using Sym2.ind with | h u v => ?_
+    induction e using Sym2.ind with | mk u v => ?_
     simp only [Set.mem_image, SetLike.mem_coe, S, mem_filter, mem_univ, true_and, f]
     constructor
     · rintro ⟨h, hn⟩

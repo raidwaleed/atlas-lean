@@ -246,7 +246,7 @@ private theorem exists_rat_algEquiv_of_conjugate {x y : ℂ} (hy : IsAlgebraic �
     exact hxy
   obtain ⟨σ, hσ⟩ := minpoly.exists_algEquiv_of_root (Algebra.IsAlgebraic.isAlgebraic y') h'
   obtain ⟨τ, hτ, _⟩ := Complex.exists_ringEquiv_restrict_eq σ.toRingEquiv
-  let ρ : ℂ ≃ₐ[ℚ] ℂ := { τ with commutes' := fun q => by simp }
+  let ρ : ℂ ≃ₐ[ℚ] ℂ := AlgEquiv.ofCommutes τ fun q => by simp
   exact ⟨ρ, (hτ x').trans (congrArg Subtype.val hσ)⟩
 
 /-- Distinct positive powers of conjugates of a nontorsion element cannot coincide. -/

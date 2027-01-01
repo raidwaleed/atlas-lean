@@ -64,6 +64,7 @@ theorem coeff_coeff_diagonalLaurentSeries {R : Type*} [CommSemiring R]
   · simp only [h, ↓reduceIte]
     rw [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
     simp [hdiag]
+    grind
   · simp [h]
 
 /-- Multiplication by the difference of the two variables takes a difference of adjacent
@@ -91,7 +92,6 @@ noncomputable def variableDifferenceUnit {R : Type*} [CommRing R] :
       rw [← T_zero]
       unfold T
       rw [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-      simp [eq_comm]
     ext y x
     change (((single 0 (T 1) - single 1 1) * e).coeff y).coeff x =
       ((1 : HahnSeries ℤ (LaurentPolynomial R)).coeff y).coeff x

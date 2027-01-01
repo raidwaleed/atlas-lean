@@ -37,8 +37,6 @@ public import Mathlib.RingTheory.DedekindDomain.AdicValuation
 public import Mathlib.RingTheory.DedekindDomain.Factorization
 public import Mathlib.RingTheory.DedekindDomain.FiniteAdeleRing
 
-import Mathlib.RingTheory.DedekindDomain.SelmerGroup
-
 @[expose] public section
 
 open scoped nonZeroDivisors WithZero
@@ -250,10 +248,8 @@ fraction field `K`, for a height-one prime `v` (a nonzero prime ideal of `R`) an
 theorem count_spanSingleton_eq_neg_log_valuation (v : HeightOneSpectrum R) (u : Kˣ) :
     FractionalIdeal.count K v (FractionalIdeal.spanSingleton R⁰ (u : K)) =
       -log (v.valuation K (u : K)) := by
-  classical
-  rw [← valuationOfNeZeroToFun_eq v u]
-  set n : R := (IsLocalization.sec R⁰ (u : K)).1 with hn
-  set d : ↥R⁰ := (IsLocalization.sec R⁰ (u : K)).2 with hd
+  set n : R := (IsLocalization.sec R⁰ (u : K)).1
+  set d : ↥R⁰ := (IsLocalization.sec R⁰ (u : K)).2
   have hsec : (u : K) * algebraMap R K (d : R) = algebraMap R K n :=
     IsLocalization.sec_spec R⁰ (u : K)
   have hd0 : algebraMap R K (d : R) ≠ 0 :=
@@ -267,10 +263,9 @@ theorem count_spanSingleton_eq_neg_log_valuation (v : HeightOneSpectrum R) (u : 
     linear_combination hsec
   rw [FractionalIdeal.count_well_defined K v
     (FractionalIdeal.spanSingleton_ne_zero_iff.mpr u.ne_zero) h_aJ]
-  show _ = -log ((valuationOfNeZeroToFun v u : Multiplicative ℤ) : ℤᵐ⁰)
-  rw [valuationOfNeZeroToFun]
-  simp only [← hn, ← hd]
-  rw [show ((Multiplicative.ofAdd _ : Multiplicative ℤ) : ℤᵐ⁰) = exp _ from rfl, log_exp]
+  have hu : (u : K) = IsLocalization.mk' K n d := IsLocalization.eq_mk'_iff_mul_eq.mpr hsec
+  rw [hu, valuation_of_mk', intValuation_if_neg v (IsLocalization.sec_fst_ne_zero u.ne_zero),
+    intValuation_if_neg v (nonZeroDivisors.coe_ne_zero d), ← exp_sub, log_exp]
   ring
 
 private lemma valued_coe_eq_valuation (v : HeightOneSpectrum R) (k : K) :
@@ -282,7 +277,7 @@ private theorem expAt_principal (v : HeightOneSpectrum R) (u : Kˣ) :
     expAt R K v (Units.map (algebraMap K (FiniteAdeleRing R K) : K →* FiniteAdeleRing R K) u) =
       -log (v.valuation K (u : K)) := by
   unfold expAt
-  rw [Units.coe_map, MonoidHom.coe_coe, valued_coe_eq_valuation]
+  rw [Units.coe_map, MonoidHom.coe_ofClass, valued_coe_eq_valuation]
 
 private theorem contentHom_principal (u : Kˣ) :
     contentHom R K (Units.map (algebraMap K (FiniteAdeleRing R K) : K →* FiniteAdeleRing R K) u)
@@ -296,7 +291,7 @@ private theorem contentHom_principal (u : Kˣ) :
     intro v
     rw [count_assocIdeal, count_spanSingleton_eq_neg_log_valuation, expAt_principal]
   simp only [Units.val_mk0, key]
-  rw [FractionalIdeal.coe_spanSingleton]
+  rw [FractionalIdeal.coeToSubmodule_spanSingleton]
   exact ⟨⟨(u : K), rfl⟩⟩
 
 private lemma expAt_eq_zero_of_mem_unitIdeles {x : (FiniteAdeleRing R K)ˣ} (h : x ∈ unitIdeles R K)
@@ -333,7 +328,7 @@ public theorem ker_contentHom_eq :
     have ha' : assocIdeal R K x = FractionalIdeal.spanSingleton R⁰ a := by
       apply FractionalIdeal.coeToSubmodule_injective
       show (assocIdeal R K x : Submodule R K) = (FractionalIdeal.spanSingleton R⁰ a : Submodule R K)
-      rw [FractionalIdeal.coe_spanSingleton]
+      rw [FractionalIdeal.coeToSubmodule_spanSingleton]
       simpa using ha
     have ha0 : a ≠ 0 := by
       intro h0
@@ -380,7 +375,7 @@ public theorem contentHom_surjective : Function.Surjective (contentHom R K) := b
   set n : HeightOneSpectrum R → ℕ :=
     fun v => (FractionalIdeal.count K v (I : FractionalIdeal R⁰ K)).toNat with hn_def
   have hn : ∀ v, (n v : ℤ) = FractionalIdeal.count K v (I : FractionalIdeal R⁰ K) := fun v =>
-    Int.toNat_of_nonneg (FractionalIdeal.count_coe_nonneg K v _)
+    Int.toNat_of_nonneg (FractionalIdeal.count_coeIdeal_nonneg K v _)
   have hfin : ∀ᶠ v in Filter.cofinite, n v = 0 :=
     (FractionalIdeal.finite_factors (I : FractionalIdeal R⁰ K)).mono fun v hv => by
       simp [hn_def, hv]
@@ -403,7 +398,7 @@ public theorem contentHom_surjective : Function.Surjective (contentHom R K) := b
     ⟨fun v => a v ^ n v, Filter.Eventually.of_forall fun v =>
       (mem_adicCompletionIntegers R K v).mpr (by
         rw [map_pow]
-        exact pow_le_one₀ zero_le' (hale v))⟩
+        exact pow_le_one₀ zero_le (hale v))⟩
   let g : FiniteAdeleRing R K :=
     ⟨fun v => (a v)⁻¹ ^ n v, hfin.mono fun v hv => by
       simp only at hv ⊢

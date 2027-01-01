@@ -12,6 +12,7 @@ public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Algebra.Ring.IsFormallyReal
 import Mathlib.Analysis.SpecialFunctions.Choose
+import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.MeasureTheory.Measure.Prokhorov
 import Mathlib.Order.CompletePartialOrder
 import Mathlib.Tactic.FunProp

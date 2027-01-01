@@ -845,8 +845,9 @@ private def polyZero (l : PolyCode) : Bool := l.all fun a => intZero (coefficien
 
 private lemma coeff_monomial (a : TermCode) (i : ℤ) :
     (monomial a).coeff i = if intVal a.1 = i then intVal (signCode a.2) else 0 := by
+  classical
   rw [monomial, monomial_eq_single]
-  exact Finsupp.single_apply
+  exact Finsupp.single_apply.trans (if_congr eq_comm rfl rfl)
 
 private lemma coefficient_val (i : IntCode) (l : PolyCode) :
     intVal (coefficient i l) = (polyVal l).coeff (intVal i) := by
@@ -1294,7 +1295,7 @@ private theorem translate_coeff (t i : ℤ) (f : Laurent) :
       rw [translate, T_add]
       ring
     rw [e, monomial_eq_single, monomial_eq_single]
-    have he : t + j = i ↔ j = i - t := by omega
+    have he : i = t + j ↔ i - t = j := by omega
     change (Finsupp.single (t + j) m : ℤ →₀ ℤ) i = (Finsupp.single j m : ℤ →₀ ℤ) (i - t)
     simp only [Finsupp.single_apply, he]
 

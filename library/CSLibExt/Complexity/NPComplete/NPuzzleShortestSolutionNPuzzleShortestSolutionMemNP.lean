@@ -24,6 +24,7 @@ import Mathlib.Data.Finset.Max
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
 import Mathlib.GroupTheory.Perm.Sign
+import Mathlib.GroupTheory.Perm.Support
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
 
@@ -919,10 +920,12 @@ private def rotationBound (n : ℕ) : ℕ := 2 * n ^ 8 + (4 * n + 4)
 private theorem even_walk {n : ℕ} {r : Fin n × Fin n}
     (hfill : Filled r (Finset.univ.erase r)) (p : Equiv.Perm (Fin n × Fin n))
     (hroot : p r = r) (heven : Equiv.Perm.sign p = 1) :
-    ∃ w : (grid n).Walk r r, w.length ≤ p.support.card * rotationBound n ∧ pullback w = p := by
-  suffices h : ∀ k (p : Equiv.Perm (Fin n × Fin n)), p.support.card = k → p r = r →
+    ∃ w : (grid n).Walk r r, w.length ≤ p.supportFinset.card * rotationBound n ∧
+      pullback w = p := by
+  suffices h : ∀ k (p : Equiv.Perm (Fin n × Fin n)), p.supportFinset.card = k → p r = r →
       Equiv.Perm.sign p = 1 →
-      ∃ w : (grid n).Walk r r, w.length ≤ p.support.card * rotationBound n ∧ pullback w = p from
+      ∃ w : (grid n).Walk r r, w.length ≤ p.supportFinset.card * rotationBound n ∧
+        pullback w = p from
     h _ p rfl hroot heven
   intro k
   induction k using Nat.strong_induction_on with
@@ -931,27 +934,27 @@ private theorem even_walk {n : ℕ} {r : Fin n × Fin n}
     by_cases hp : p = 1
     · subst p
       exact ⟨.nil, by simp, rfl⟩
-    have hcard : 2 < p.support.card := by
-      have h₂ := Equiv.Perm.two_le_card_support_of_ne_one hp
+    have hcard : 2 < p.supportFinset.card := by
+      have h₂ := Equiv.Perm.two_le_card_supportFinset_of_ne_one hp
       by_contra h
-      have he : p.support.card = 2 := by omega
-      have hsign := (Equiv.Perm.card_support_eq_two.mp he).sign_eq
+      have he : p.supportFinset.card = 2 := by omega
+      have hsign := (Equiv.Perm.card_supportFinset_eq_two.mp he).sign_eq
       exact (by decide : (-1 : ℤˣ) ≠ 1) (hsign.symm.trans heven)
     obtain ⟨x, hx, _, _, _, _, _, _, _⟩ := Finset.two_lt_card.mp hcard
     let y := p x
-    have hy : y ∈ p.support := Equiv.Perm.apply_mem_support.mpr hx
-    have hxy : x ≠ y := (Equiv.Perm.mem_support.mp hx).symm
-    have hye : y ∈ p.support.erase x := Finset.mem_erase.mpr ⟨hxy.symm, hy⟩
-    have hpos : 0 < ((p.support.erase x).erase y).card := by
+    have hy : y ∈ p.supportFinset := Equiv.Perm.apply_mem_supportFinset.mpr hx
+    have hxy : x ≠ y := (Equiv.Perm.mem_supportFinset_iff.mp hx).symm
+    have hye : y ∈ p.supportFinset.erase x := Finset.mem_erase.mpr ⟨hxy.symm, hy⟩
+    have hpos : 0 < ((p.supportFinset.erase x).erase y).card := by
       rw [Finset.card_erase_of_mem hye, Finset.card_erase_of_mem hx]
       omega
     obtain ⟨z, hz⟩ := Finset.card_pos.mp hpos
     obtain ⟨hzy, hzx, hz⟩ := by
       simpa only [Finset.mem_erase, and_assoc] using hz
-    have notRoot {z} (hz : z ∈ p.support) : z ≠ r := by
+    have notRoot {z} (hz : z ∈ p.supportFinset) : z ≠ r := by
       rintro rfl
-      exact (Equiv.Perm.mem_support.mp hz) hroot
-    have mem {z} (hz : z ∈ p.support) : z ∈ Finset.univ.erase r := by
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hz) hroot
+    have mem {z} (hz : z ∈ p.supportFinset) : z ∈ Finset.univ.erase r := by
       simp [notRoot hz]
     obtain ⟨q, hq, hqperm⟩ := (hfill y (mem hy) x (mem hx) z (mem hz)
       hxy.symm hzy.symm hzx.symm).short
@@ -961,27 +964,27 @@ private theorem even_walk {n : ℕ} {r : Fin n × Fin n}
     have hfix : p' r = r := by
       simp [p', Equiv.Perm.mul_apply, hroot,
         rotation_fixed (notRoot hy).symm (notRoot hx).symm (notRoot hz).symm]
-    have hsub : p'.support ⊆ p.support := by
+    have hsub : p'.supportFinset ⊆ p.supportFinset := by
       intro u hu
       by_contra h
-      have hfixu : p u = u := by simpa [Equiv.Perm.mem_support] using h
-      have ne {v} (hv : v ∈ p.support) : u ≠ v := fun e => h (e ▸ hv)
-      exact (Equiv.Perm.mem_support.mp hu) (by
+      have hfixu : p u = u := by simpa [Equiv.Perm.mem_supportFinset_iff] using h
+      have ne {v} (hv : v ∈ p.supportFinset) : u ≠ v := fun e => h (e ▸ hv)
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hu) (by
         simp [p', Equiv.Perm.mul_apply, hfixu, rotation_fixed (ne hy) (ne hx) (ne hz)])
-    have hstrict : p'.support.card < p.support.card := by
+    have hstrict : p'.supportFinset.card < p.supportFinset.card := by
       refine Finset.card_lt_card ⟨hsub, fun h => ?_⟩
       have hxm := h hx
-      exact (Equiv.Perm.mem_support.mp hxm) (by
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hxm) (by
         change rotation y x z y = x
         exact rotation_first hxy.symm hzy.symm)
     obtain ⟨w, hw, hwperm⟩ := ih _ (hstrict.trans_eq hk) p' rfl hfix hsign
     refine ⟨q.reverse.append w, ?_, ?_⟩
     · rw [Walk.length_append, Walk.length_reverse]
       calc
-        q.length + w.length ≤ rotationBound n + p'.support.card * rotationBound n :=
+        q.length + w.length ≤ rotationBound n + p'.supportFinset.card * rotationBound n :=
           Nat.add_le_add hq hw
-        _ = (p'.support.card + 1) * rotationBound n := by simp [Nat.add_mul, Nat.add_comm]
-        _ ≤ p.support.card * rotationBound n := Nat.mul_le_mul_right _ hstrict
+        _ = (p'.supportFinset.card + 1) * rotationBound n := by simp [Nat.add_mul, Nat.add_comm]
+        _ ≤ p.supportFinset.card * rotationBound n := Nat.mul_le_mul_right _ hstrict
     · rw [pullback_append, pullback_reverse, hqperm, hwperm]
       simp [p']
 
@@ -996,8 +999,8 @@ private theorem shorten_walk {n : ℕ} (hn : 1 ≤ n) {u v : Fin n × Fin n} (p 
     let w := (a.append p).append b.reverse
     obtain ⟨w', hwlen, hw⟩ :=
       even_walk (all_rotations hn h₂) (pullback w) (pullback_hole w) (pullback_loop_even w)
-    have hs : (pullback w).support.card ≤ n * n := by
-      simpa using (Finset.card_le_univ (pullback w).support)
+    have hs : (pullback w).supportFinset.card ≤ n * n := by
+      simpa using (Finset.card_le_univ (pullback w).supportFinset)
     have hl := hwlen.trans (Nat.mul_le_mul_right (rotationBound n) hs)
     refine ⟨(a.reverse.append w').append b, ?_, ?_⟩
     · simp only [moveBound, Walk.length_append, Walk.length_reverse, ha, hb]

@@ -43,6 +43,7 @@ public import Mathlib.Topology.Defs.Induced
 public import Mathlib.RingTheory.KrullDimension.Polynomial
 public import Mathlib.RingTheory.KrullDimension.Field
 import Mathlib.RingTheory.QuasiFinite.Basic
+import Mathlib.RingTheory.Smooth.Local
 
 /-!
 # Krull dimension bounds for smooth morphisms
@@ -182,10 +183,14 @@ private theorem height_eq_of_isMaximal_mvPolynomial (L : Type u) [Field L] :
     intro 𝔭 h𝔭
     let e : MvPolynomial (Fin (n + 1)) L ≃+* Polynomial (MvPolynomial (Fin n) L) :=
       (MvPolynomial.finSuccEquiv L n).toRingEquiv
-    have : (𝔭.map e).IsMaximal := Ideal.map_isMaximal_of_equiv e
-    let p : Ideal (MvPolynomial (Fin n) L) := (𝔭.map e).under (MvPolynomial (Fin n) L)
-    have hp : p.IsMaximal := Polynomial.isMaximal_comap_C_of_isJacobsonRing (𝔭.map e)
-    rw [← RingEquiv.height_map e 𝔭, Polynomial.height_eq_height_add_one p, ih p hp]
+    let 𝔮 : Ideal (Polynomial (MvPolynomial (Fin n) L)) :=
+      𝔭.map (e : MvPolynomial (Fin (n + 1)) L →+* Polynomial (MvPolynomial (Fin n) L))
+    have : 𝔮.IsMaximal := Ideal.map_isMaximal_of_equiv e
+    let p : Ideal (MvPolynomial (Fin n) L) := 𝔮.under (MvPolynomial (Fin n) L)
+    have hp : p.IsMaximal := Polynomial.isMaximal_comap_C_of_isJacobsonRing 𝔮
+    rw [← RingEquiv.height_map e 𝔭]
+    change 𝔮.height = _
+    rw [Polynomial.height_eq_height_add_one p, ih p hp]
     norm_cast
 
 private theorem le_ringKrullDim_of_isStandardSmoothOfRelativeDimension {L R : Type u}

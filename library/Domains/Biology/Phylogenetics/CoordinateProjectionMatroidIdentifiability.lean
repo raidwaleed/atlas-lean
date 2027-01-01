@@ -101,9 +101,9 @@ public theorem identifiable_of_coordinate_independence_difference {r : ℕ}
   have h₁ : I₁ ≤ J := MvPolynomial.vanishingIdeal_anti_mono Set.inter_subset_left
   have h₂ : I₂ ≤ J := MvPolynomial.vanishingIdeal_anti_mono Set.inter_subset_right
   let f := Ideal.quotientMapₐ J (AlgHom.id ℝ (MvPolynomial (Fin (r + 1)) ℝ))
-    (show I₂ ≤ J.comap (AlgHom.id ℝ _) from h₂)
+    (show I₂ ≤ J.comap (AlgHom.id ℝ (MvPolynomial (Fin (r + 1)) ℝ)) from h₂)
   let g := Ideal.quotientMapₐ J (AlgHom.id ℝ (MvPolynomial (Fin (r + 1)) ℝ))
-    (show I₁ ≤ J.comap (AlgHom.id ℝ _) from h₁)
+    (show I₁ ≤ J.comap (AlgHom.id ℝ (MvPolynomial (Fin (r + 1)) ℝ)) from h₁)
   have hf : ¬ Function.Injective f := by
     intro hf
     apply h_dependent

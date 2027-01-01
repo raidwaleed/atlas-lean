@@ -187,7 +187,7 @@ private theorem edit_spokes {C D : Options r m w} (sub : ∀ i, D i ⊆ C i) :
       ↑(spokes fun i => C i \ D i) := by
   ext e
   induction e using Sym2.ind with
-  | h x y =>
+  | mk x y =>
     cases x <;> cases y <;>
       simp [Set.mem_symmDiff, network, mem_spokes] <;> grind
 
@@ -571,7 +571,7 @@ private theorem editable_comap {V W : Type} (G : SimpleGraph W) (e : V ≃ W) (k
   have surj : Function.Surjective (Sym2.map e) := by
     intro a
     induction a using Sym2.ind with
-    | h x y => exact ⟨s(e.symm x, e.symm y), by simp⟩
+    | mk x y => exact ⟨s(e.symm x, e.symm y), by simp⟩
   rw [edgeSet_comap, edgeSet_comap, ← Set.preimage_symmDiff,
     ← Set.ncard_image_of_injective _ (Sym2.map.injective e.injective),
     Set.image_preimage_eq _ surj]

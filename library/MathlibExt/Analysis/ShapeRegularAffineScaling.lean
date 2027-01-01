@@ -435,8 +435,9 @@ private lemma sobolev_pullback (e : E n ≃L[ℝ] E n) (b : E n) {K : Set (E n)}
     weakDerivNorm_pullback_le e b hK hp hloc α fun β hβ =>
       memSobolevOn_weakDerivNorm_lt_top hv β (hβ.trans_le hα)
   refine ⟨⟨?_, ENNReal.sum_lt_top.mpr fun α hα => ?_⟩, ?_⟩
-  · refine lt_of_eq_of_lt (eLpNorm_pullback e b K p v) ?_
-    exact ENNReal.mul_lt_top hJtop.lt_top hv.1
+  · refine (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').mpr
+      (lt_of_eq_of_lt (eLpNorm_pullback e b K p v) ?_)
+    exact ENNReal.mul_lt_top hJtop.lt_top hv.1.eLpNorm_lt_top
   · have hα' := mem_multiIndices.mp hα
     refine (hle α hα').trans_lt (ENNReal.mul_lt_top
       (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hJtop.lt_top) (ENNReal.sum_lt_top.mpr ?_))

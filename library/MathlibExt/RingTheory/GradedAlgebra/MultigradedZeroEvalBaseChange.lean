@@ -84,7 +84,7 @@ theorem MultigradedFreeModule.baseChange_mem_degreeSpan
     simp [proj, DirectSum.decomposeLinearEquiv_apply,
       DirectSum.decompose_of_mem_ne _ hz hγβ]
   let coord (aj : (Fin n →₀ ℕ) × ι) : F →ₗ[K] K :=
-    (Finsupp.lapply aj).comp bK.repr.toLinearMap
+    (FunLike.evalLinearMap K ((Fin n →₀ ℕ) × ι →₀ K) aj).comp bK.repr.toLinearMap
   have coord_proj (aj : (Fin n →₀ ℕ) × ι) :
       (coord aj).comp (proj (free.degree aj.2 + natDegreeToInt aj.1)) = coord aj := by
     apply bK.ext

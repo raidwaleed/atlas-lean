@@ -146,7 +146,8 @@ private lemma exists_potential (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 < 
     apply Submodule.eq_of_le_of_finrank_eq
     · rw [laplacian, Matrix.mul_assoc, Matrix.mulVecLin_mul]
       exact LinearMap.range_comp_le_range _ _
-    · change (laplacian l r w).rank = B.rank
+    · simp only [Matrix.finrank_range_mulVecLin]
+      change (laplacian l r w).rank = B.rank
       rw [hL, Matrix.rank_self_mul_transpose, Matrix.rank_mul_eq_left_of_isUnit_det _ _ hD]
   change Pi.single s 1 - Pi.single t 1 ∈ LinearMap.range (laplacian l r w).mulVecLin
   rw [hrange]

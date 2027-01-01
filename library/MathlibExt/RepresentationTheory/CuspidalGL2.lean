@@ -142,10 +142,10 @@ private theorem charpoly_ind_inv (g : GL2 q) :
   ext i j
   simp only [Matrix.transpose_apply, LinearMap.toMatrix_apply, b, Finsupp.coe_basisSingleOne,
     Finsupp.basisSingleOne_repr, LinearEquiv.refl_apply, ind_single, Finsupp.single_apply,
-    inv_smul_eq_iff]
+    eq_inv_smul_iff]
   by_cases hij : i = g • j
-  · rw [ite_eq_left hij, ite_eq_left hij.symm]
-  · rw [ite_eq_right hij, ite_eq_right (Ne.symm hij)]
+  · rw [ite_eq_left hij.symm, ite_eq_left hij]
+  · rw [ite_eq_right (Ne.symm hij), ite_eq_right hij]
 
 private theorem unipotent_mul (s t : ZMod q) :
     unipotent q s * unipotent q t = unipotent q (s + t) := by

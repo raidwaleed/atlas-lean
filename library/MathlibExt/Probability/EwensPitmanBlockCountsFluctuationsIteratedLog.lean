@@ -3146,7 +3146,7 @@ private lemma mN_martingale (hα₀ : 0 < α) (hα₁ : α < 1) (hθ : -α < θ)
 private lemma mN_integral (hα₀ : 0 < α) (hα₁ : α < 1) (hθ : -α < θ) {s : ℝ}
     (hs : -(1 + θ / α) < s) (n : ℕ) : ∫ x, mN α θ s n x ∂law α θ hα₀.le hα₁ hθ =
       gr s (1 + θ / α) / gr (α * s) (1 + θ) := by
-  have h := (mN_martingale hα₀ hα₁ hθ hs).2 0 n (Nat.zero_le n)
+  have h := (mN_martingale hα₀ hα₁ hθ hs).condExp_ae_eq (Nat.zero_le n)
   rw [← integral_condExp (Filtration.le Fil 0), integral_congr_ae h]
   simp [mN]
 

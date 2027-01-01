@@ -10,6 +10,7 @@ module
 
 public import Cslib.Foundations.Semantics.LTS.Basic
 public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Order.SetNotation
 import Mathlib.Data.Int.GCD
 import Mathlib.Data.Finset.Image
 

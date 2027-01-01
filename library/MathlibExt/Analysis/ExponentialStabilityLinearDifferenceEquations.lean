@@ -164,7 +164,9 @@ private theorem prescribed_bound {𝕜 : Type*} [RCLike 𝕜] {n : Type*}
         intro μ hμ
         have hμ' : Module.End.HasEigenvalue B.toLin' μ :=
           Module.End.HasEigenvalue.of_mem_spectrum (by simpa using hμ)
-        exact_mod_cast he μ hμ')
+        rw [← ofReal_norm]
+        exact ((ENNReal.ofReal_lt_ofReal_iff_of_nonneg (norm_nonneg μ)).mpr (he μ hμ')).trans_eq
+          (ENNReal.ofReal_eq_coe_nnreal hr))
       convert h using 1
       exact ENNReal.ofReal_eq_coe_nnreal hr
     obtain ⟨M, hM, hbound⟩ := geometric_bound B r hρ

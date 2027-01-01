@@ -120,7 +120,7 @@ private theorem tendsto_average {X Y : Type*} [NormedAddCommGroup X] [NormedSpac
       refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
       rw [← eLpNorm_one_eq_lintegral_eNorm hx]
       exact eLpNorm_le_eLpNorm_of_exponent_le (by norm_num)
-    · rw [not_lt_top_iff.mp (show ¬ eLpNorm (fun y => f (x - T k y) - f x) 2 (P k) < ⊤ from hG)]
+    · rw [not_lt_top_iff.mp fun h => hG ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 h)]
       simp
   exact (ENNReal.pow_right_strictMono two_ne_zero).le_iff_le.mp hsq
 
@@ -422,7 +422,7 @@ private theorem tendsto_eLpNorm_dominated {α : Type*} [MeasurableSpace α] {μ 
       gcongr
       exact eNorm_le_iff_norm_le.mpr hx
     · rw [← sq_eLpNorm hb.aestronglyMeasurable]
-      exact ENNReal.pow_ne_top hb.ne
+      exact ENNReal.pow_ne_top hb.eLpNorm_ne_top
     · filter_upwards [h0] with x hx
       have := ((ENNReal.continuous_pow 2).tendsto _).comp hx.eNorm
       simpa [comp_def] using this
@@ -1006,7 +1006,8 @@ private theorem energy_le {τ : ℝ} (h : IsSmoothBoundedDomain Ω) {a Z F : ℝ
   have hmem {f : ℝ × E n → ℝ} (hf : MemLp f 2 volume) :
       ∀ᶠ k in atTop, MemLp (avg (η k) f) 2 volume := by
     filter_upwards [(tendsto_avg hf hη hη0).eventually_lt_const ENNReal.zero_lt_top] with k hk
-    have : MemLp (fun p => avg (η k) f p - f p) 2 volume := hk
+    have : MemLp (fun p => avg (η k) f p - f p) 2 volume :=
+      (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hk
     exact (this.add hf).ae_eq (ae_of_all _ fun p => sub_add_cancel _ _)
   filter_upwards [hη0.eventually (gt_mem_nhds (sub_pos.mpr h2)), hmem hF2,
     eventually_all.mpr fun i => hmem (hA2 i)] with k hk hFk hAk
@@ -1082,8 +1083,9 @@ private theorem energy_le {τ : ℝ} (h : IsSmoothBoundedDomain Ω) {a Z F : ℝ
     rw [← integral_prod _ (hDB i)]
     refine (neg_le_abs _).trans ((abs_integral_mul_le (((hAk i).sub (hA2 i)).mono_measure hνV)
       ((hB i).mono_measure hνQ)).trans ?_)
-    exact mul_le_mul (ENNReal.toReal_mono ((hAk i).sub (hA2 i)).ne (eLpNorm_mono_measure _ hνV))
-      (ENNReal.toReal_mono (hB i).ne (eLpNorm_mono_measure _ hνQ)) ENNReal.toReal_nonneg
+    exact mul_le_mul
+      (ENNReal.toReal_mono ((hAk i).sub (hA2 i)).eLpNorm_ne_top (eLpNorm_mono_measure _ hνV))
+      (ENNReal.toReal_mono (hB i).eLpNorm_ne_top (eLpNorm_mono_measure _ hνQ)) ENNReal.toReal_nonneg
       ENNReal.toReal_nonneg
   rw [inv_mul_le_iff₀ hk0]
   exact heq
@@ -1103,7 +1105,7 @@ private theorem isContL2_affine {τ : ℝ} [IsFiniteMeasure (volume.restrict Ω)
       have h : Tendsto (fun t => ‖γ t - γ s‖ₑ) (𝓝[Icc 0 τ] s) (𝓝 0) := by
         simpa using ((hγ.sub (continuous_const (y := γ s))).tendsto s).eNorm.mono_left
           nhdsWithin_le_nhds
-      simpa using ENNReal.Tendsto.mul_const h (.inr hf.ne)
+      simpa using ENNReal.Tendsto.mul_const h (.inr hf.eLpNorm_ne_top)
     have h0 := ENNReal.Tendsto.mul ((hα.tendsto s).eNorm.mono_left nhdsWithin_le_nhds)
       (.inr ENNReal.zero_ne_top) (hu.2 s hs) (.inr eNorm_ne_top)
     simpa using h0.add ((hd hα _ (hu.1 s hs)).add (hd hβ _ (memLp_const 1)))

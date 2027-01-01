@@ -843,7 +843,7 @@ private theorem union_mem_cutTwo (hG : G.Connected) (hreg : ∀ v, G.degree v = 
     {v : V} (hv : v ∈ T) {A : Finset V} (hA : A ⊆ G.neighborFinset v) :
     T ∪ A ≠ ∅ ∧ (T ∪ A = univ ∨ cutCount G (T ∪ A) = 2) := by
   induction A using Finset.induction_on with
-  | empty => simpa using ⟨hT, hcut⟩
+  | empty => simpa using ⟨ne_empty_iff_nonempty.1 hT, hcut⟩
   | insert x A hxA ih =>
     have ih' := ih (subset_trans (subset_insert x A) hA)
     have hx : G.Adj v x := (G.mem_neighborFinset v x).mp (hA (mem_insert_self x A))

@@ -382,7 +382,7 @@ private theorem dirac_cycle_of_maxpath {V : Type*} [Fintype V]
       omega
     rw [← SimpleGraph.Walk.IsPath.getVert_injOn_iff]
     intro m1 hm1 m2 hm2 heq
-    simp only [Set.mem_ofPred_eq] at hm1 hm2
+    rw [Set.mem_Iic] at hm1 hm2
     simp only [SimpleGraph.Walk.getVert_tail] at heq
     have e := hinjC (show m1 + 1 ∈ {m | 1 ≤ m ∧ m ≤ P.length + 1} from ⟨by omega, by omega⟩)
       (show m2 + 1 ∈ {m | 1 ≤ m ∧ m ≤ P.length + 1} from ⟨by omega, by omega⟩) heq

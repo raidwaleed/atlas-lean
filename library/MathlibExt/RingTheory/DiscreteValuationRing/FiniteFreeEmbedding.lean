@@ -183,7 +183,7 @@ private theorem exists_embedding_into_dvrs :
     fun j => charZero_of_injective_algebraMap (FaithfulSMul.algebraMap_injective 𝒪 _),
     fun j => inferInstance,
     fun j => Algebra.IsIntegral.isLocalHom 𝒪 _,
-    Pi.algHom _ _ (fun j => toIntClosure (e j : Ideal T)),
+    AlgHom.pi (fun j => toIntClosure (e j : Ideal T)),
     ?_⟩
   rw [injective_iff_map_eq_zero]
   intro t ht

@@ -93,7 +93,7 @@ theorem stdSimplex_map_weights [Fintype β] [DecidableEq α] (w : StdSimplex ℝ
   rw [StdSimplex.weights_map, Finsupp.mapDomain, Finsupp.sum_apply,
     Finsupp.sum_fintype _ _ (fun _ => by simp)]
   refine sum_congr rfl fun e _ => ?_
-  rw [Finsupp.single_apply]
+  simp only [Finsupp.single_apply, eq_comm (a := a)]
   split_ifs <;> simp
 
 /-- **Markovian structural causal model** (Pearl 1995, eq. (3); Pearl, *Statistics Surveys*

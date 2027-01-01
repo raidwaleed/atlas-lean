@@ -12,6 +12,7 @@ public import CSLibExt.Logics.TreeAutomata
 import Cslib.Foundations.Data.OmegaSequence.Init
 import Mathlib.Data.List.Infix
 import Mathlib.Order.BooleanAlgebra.Set
+import Mathlib.Order.Filter.Cofinite
 
 /-!
 # Muller, Rabin and Streett tree automata recognize the same sets

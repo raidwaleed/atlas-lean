@@ -102,6 +102,7 @@ private theorem coeff_block (t j : ℕ) : (blockPolynomial t).coeff j =
     if j ∈ Icc 1 t then mass j else 0 := by
   rw [blockPolynomial, finsetSum_coeff]
   simp only [coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq']
+  simp
 
 private theorem step_mass (u : ℕ) : mass (u + 1) * step u = mass u := by
   unfold mass step

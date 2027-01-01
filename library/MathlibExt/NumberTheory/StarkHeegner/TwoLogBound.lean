@@ -40,14 +40,14 @@ private lemma unit_data :
     dsimp [v]; push_cast
     linear_combination 16 * sq_sqrt (by norm_num : (0 : ℝ) ≤ 33)
   · apply (log_le_iff_le_exp (zero_lt_one.trans_le hu)).mpr
-    have he : exp 2 = exp 1 ^ 2 := by simpa using exp_nat_mul (1 : ℝ) 2
+    have he : exp 2 = exp 1 ^ 2 := by simpa using exp_nat_mul 2 (1 : ℝ)
     rw [he]
     dsimp only [u]
     nlinarith only [pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2.7)
       (by linarith only [exp_one_gt_d9] : 2.7 ≤ exp 1) 2,
       show sqrt 21 ≤ 5 by rw [sqrt_le_iff]; norm_num]
   · apply (log_le_iff_le_exp (zero_lt_one.trans_le hv)).mpr
-    have he : exp 4 = exp 1 ^ 4 := by simpa using exp_nat_mul (1 : ℝ) 4
+    have he : exp 4 = exp 1 ^ 4 := by simpa using exp_nat_mul 4 (1 : ℝ)
     rw [he]
     dsimp only [v]
     nlinarith only [pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2.7)
@@ -65,7 +65,7 @@ private lemma log_height_window {a q : ℕ} (hq : 140000000000000 < q) :
   have hX : 0 < X := by dsimp [X]; positivity
   have h20 : 20 ≤ log X := by
     apply (le_log_iff_exp_le hX).mpr
-    rw [show exp 20 = exp 1 ^ 20 by simpa using exp_nat_mul (1 : ℝ) 20]
+    rw [show exp 20 = exp 1 ^ 20 by simpa using exp_nat_mul 20 (1 : ℝ)]
     dsimp [X]
     linarith only [pow_le_pow_left₀ (exp_pos 1).le exp_one_lt_three.le 20, hqr,
       Nat.cast_nonneg (α := ℝ) a]

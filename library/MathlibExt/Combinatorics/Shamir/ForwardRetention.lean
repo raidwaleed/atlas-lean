@@ -18,6 +18,7 @@ import Mathlib.Algebra.Order.Ring.GeomSum
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Data.Nat.Choose.Bounds
 
 /-! # Retention of matching weights under a random subsample -/
 

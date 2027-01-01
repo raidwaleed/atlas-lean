@@ -124,9 +124,9 @@ private theorem degree_eq_finrank_ratFunc {K F : Type*} [Field K] [Field F] [Alg
       exact_mod_cast w.ramificationIndex_pos (F := RatFunc K)
     rw [hD, Divisor.pullback_apply, Place.ord_restrict, Finsupp.single_apply]
     split_ifs with h
-    · rw [← h, ord_placeInfty_X, mul_neg_one, neg_neg, mul_one]
+    · rw [h, ord_placeInfty_X, mul_neg_one, neg_neg, mul_one]
       exact max_eq_right (by omega)
-    · have := ord_X_nonneg_of_ne_placeInfty (Ne.symm h)
+    · have := ord_X_nonneg_of_ne_placeInfty (Ne.symm (by simpa [eq_comm] using h))
       have : 0 ≤ (w.ramificationIndex (RatFunc K) : ℤ) * (w.restrict (RatFunc K)).ord RatFunc.X :=
         mul_nonneg (by omega) this
       rw [mul_zero]
@@ -220,7 +220,7 @@ private theorem exists_weighted_zeros {K F : Type*} [kField : Field K] [fField :
   classical
   refine ⟨∑ v ∈ S, Finsupp.single v (a * v.ord f / r), ?_, ?_⟩
   · intro v
-    simp only [Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_ite_eq', hS]
+    simp only [Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_ite_eq, hS]
   · simp only [map_sum, Divisor.degree_single, hdeg, Nat.cast_one, mul_one, Finset.mul_sum]
     refine Finset.sum_congr rfl fun v hv => ?_
     rw [hr v ((hS v).1 hv)]
@@ -256,7 +256,7 @@ theorem six_mul_degree_eq_mul_finrank_of_forall_eq_weightFloor_of_ord_eq_three_t
   let P : Divisor k F := ∑ v ∈ T, Finsupp.single v (-(v.ord y))
   have hP : ∀ v : Place k F, P v = max 0 (-v.ord y) := by
     intro v
-    simp only [P, Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_ite_eq', hT]
+    simp only [P, Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_ite_eq, hT]
     split <;> omega
   have hPdeg := Divisor.degree_eq_finrank_adjoin_of_eq_max_neg_ord_of_isSeparable hy P hP
   have hTsum : -(∑ v ∈ T, v.ord y) = P.degree := by

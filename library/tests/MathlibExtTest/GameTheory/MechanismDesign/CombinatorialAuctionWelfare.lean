@@ -24,6 +24,10 @@ private theorem pair_ne_true : ({true, false} : Finset Bool) ≠ {true} := by de
 
 private theorem pair_ne_false : ({true, false} : Finset Bool) ≠ {false} := by decide
 
+private theorem empty_ne_true : (∅ : Finset Bool) ≠ {true} := by decide
+
+private theorem empty_ne_false : (∅ : Finset Bool) ≠ {false} := by decide
+
 private theorem sum_allBoolBundles (f : Finset Bool → ℝ) :
     ∑ S, f S = f ∅ + f {true} + f {false} + f {true, false} := by
   rw [allBoolBundles, sum_insert (by decide), sum_insert (by decide), sum_insert (by decide),
@@ -84,7 +88,7 @@ example : halves ∈ (configurationLP values).primalFeasible := by
   rw [mem_primalFeasible_iff]
   refine ⟨fun i S => by unfold halves; split <;> norm_num, fun i => ?_, fun j => ?_⟩
   · rw [sum_allBoolBundles]
-    norm_num [halves, pair_ne_true, pair_ne_false]
+    norm_num [halves, pair_ne_true, pair_ne_false, empty_ne_true, empty_ne_false]
   · simp only [sum_filter, sum_allBoolBundles]
     cases j <;> norm_num [halves, pair_ne_true, pair_ne_false]
 
@@ -137,7 +141,7 @@ private theorem oneRow_feasible : oneRow ∈ (configurationLP values).primalFeas
   rw [mem_primalFeasible_iff]
   refine ⟨fun i S => by unfold oneRow; split <;> norm_num, fun i => ?_, fun j => ?_⟩
   · rw [sum_allBoolBundles]
-    cases i <;> norm_num [oneRow, pair_ne_true, pair_ne_false]
+    cases i <;> norm_num [oneRow, pair_ne_true, pair_ne_false, empty_ne_true]
   · simp only [sum_filter, sum_allBoolBundles]
     cases j <;> norm_num [oneRow, pair_ne_true, pair_ne_false]
 

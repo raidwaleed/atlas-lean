@@ -16,6 +16,7 @@ import Mathlib.Tactic.Choose
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Baire.CompleteMetrizable
 
 /-!
 # Tests for Rolewicz's theorem

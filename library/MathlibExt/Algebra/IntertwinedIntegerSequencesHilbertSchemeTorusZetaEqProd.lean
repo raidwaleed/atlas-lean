@@ -78,7 +78,7 @@ private theorem torus_contraction (K : Type*) [Field K] (I : Ideal (AddMonoidAlg
     {n : ℕ} (hn : 0 < n) (hI : Module.finrank K (AddMonoidAlgebra K (ℤ × ℤ) ⧸ I) = n)
     (v : ℤ × ℤ) :
     let x := AddMonoidAlgebra.of K (ℤ × ℤ) (Multiplicative.ofAdd v)
-    ∃ f : K[X], f.Monic ∧ f.coeff 0 ≠ 0 ∧ f.natDegree ≤ n ∧ I.comap (aeval x) = Ideal.span {f} := by
+    ∃ f : K[X], f.Monic ∧ f.coeff 0 ≠ 0 ∧ f.natDegree ≤ n ∧ I.comap (RingHomClass.toRingHom (aeval x)) = Ideal.span {f} := by
   intro x
   let q := Ideal.Quotient.mkₐ K I
   let y := q x
@@ -1617,8 +1617,8 @@ private theorem signedCoeff (p : ℕ × ℤ) (r : ℤ) :
     (((-1) ^ p.1 * (T p.2 + T (-p.2)) : LaurentPolynomial ℤ)).coeff r =
       (if p.2 = r then (-1 : ℤ) ^ p.1 else 0) + (if p.2 = -r then (-1 : ℤ) ^ p.1 else 0) := by
   rcases Nat.even_or_odd p.1 with he | ho
-  · simp [he.neg_one_pow, T_apply, neg_eq_iff_eq_neg]
-  · simp [ho.neg_one_pow, T_apply, neg_eq_iff_eq_neg, neg_ite, add_comm]
+  · simp [he.neg_one_pow, T_apply, neg_eq_iff_eq_neg]; omega
+  · simp [ho.neg_one_pow, T_apply, neg_eq_iff_eq_neg, neg_ite, add_comm]; omega
 
 private theorem row_coeff (n : ℕ) (hn : 0 < n) (r : ℤ) : (row n).coeff r = sSum n r + sSum n
     (-r) := by

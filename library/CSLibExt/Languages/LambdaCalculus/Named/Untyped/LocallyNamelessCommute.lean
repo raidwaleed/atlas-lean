@@ -105,7 +105,7 @@ theorem toLocallyNameless_subst {Var : Type u} [DecidableEq Var] [HasFresh Var]
       obtain ⟨⟨hzm, hzr⟩, hzx, -⟩ := hz
       have hfv {t : Term Var} (ht : z ∉ t.vars) : z ∉ (toLocallyNameless t).fv := by
         rw [fv_toLocallyNameless]
-        exact fun h => ht (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
+        exact fun h => ht (by rw [Term.vars_eq_fv_union_bv]; exact Finset.mem_union_left _ h)
       have hih := ih (m'.rename y z) (by
         rw [Term.rename_eq_sizeOf]; simp only [Term.abs.sizeOf_spec]; omega)
       simp only [toLocallyNameless, subst_abs]
@@ -204,7 +204,7 @@ theorem exists_namedBeta_of_toLocallyNameless_beta {Var : Type u} [DecidableEq V
       obtain ⟨⟨hzxs, hzm⟩, hzN⟩ := hz
       have hzfv : z ∉ (toLocallyNameless m₀).fv := by
         rw [fv_toLocallyNameless]
-        exact fun h => hzm (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
+        exact fun h => hzm (by rw [Term.vars_eq_fv_union_bv]; exact Finset.mem_union_left _ h)
       obtain ⟨m₁, hstep, heq⟩ := ih z hzxs (m := m₀.rename y z) (by
         rw [toLocallyNameless_rename hzm]
         exact (close_openRec_to_subst _ _ _ _ (toLocallyNameless_lc m₀) (.fvar z)).symm)

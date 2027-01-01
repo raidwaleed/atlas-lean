@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Languages.IMP.SmallStep
+public import Mathlib.Data.Set.Lattice.Bounded
 public import Mathlib.Order.FixedPoints
 
 /-!

@@ -21,6 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.NormPow
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.Normed.Lp.SmoothApprox
+import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 import Mathlib.MeasureTheory.Function.UniformIntegrable
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
@@ -4997,7 +4998,7 @@ private theorem sob_gns : ∃ C : ℝ, 0 ≤ C ∧ ∀ u : E 2 → ℝ, ContDiff
   refine pow_le_pow_left₀ ENNReal.toReal_nonneg ?_ 2
   have h3 := ENNReal.toReal_mono (by
     refine ENNReal.mul_ne_top (by simp) ?_
-    exact (memLp_one_iff_integrable.2 hd).ne) h1
+    exact (memLp_one_iff_integrable.2 hd).eLpNorm_ne_top) h1
   rw [ENNReal.toReal_mul] at h3
   refine h3.trans (le_of_eq ?_)
   rw [toReal_eLpNorm, lpNorm_one_eq_integral_norm hd.1]
@@ -9046,12 +9047,12 @@ private theorem cpt_beta (hΩ : IsBoundedC3Domain Ω) (M : Model 2) {T : ℝ}
     have := eLpNorm_nnreal_pow_eq_lintegral (μ := tm T) (p := 2)
       (f := fun t => eLpNorm (M.σInfty t) 2 (surfaceMeasure Ω)) (by norm_num)
     simp only [eNorm_eq_self, NNReal.coe_ofNat, ENNReal.coe_ofNat] at this
-    rw [← this (MemLp.aestronglyMeasurable hb)]
+    rw [← this ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hb).aestronglyMeasurable]
     exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) hb.ne
   have hms : ∀ t, AEStronglyMeasurable (M.σInfty t) (surfaceMeasure Ω) := fun t =>
     (hm.comp measurable_prodMk_left).aestronglyMeasurable
   have hp : MemLp (Function.uncurry M.σInfty) 2 ((tm T).prod (surfaceMeasure Ω)) := by
-    change eLpNorm _ _ _ < ⊤
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
     have h3 : eLpNorm (Function.uncurry M.σInfty) 2 ((tm T).prod (surfaceMeasure Ω)) ^ (2 : ℝ)
         < ⊤ := by
       rw [h2 _ _ hm.aestronglyMeasurable, lintegral_prod _ (hm.eNorm.pow_const _).aemeasurable]
@@ -10158,7 +10159,8 @@ private theorem gal_slice {S : Measure (E 2)} [IsFiniteMeasure S] {T : ℝ} {f :
     rw [hy]
     simp [mul_comm]
   suffices h1 : eLpNorm g q (tm T) ≤ eLpNorm (fun t => eLpNorm (f t) 2 S) q (tm T) from
-    ⟨g, MemLp.mono_exponent (show MemLp g q (tm T) from h1.trans_lt hb) hq, hg⟩
+    ⟨g, MemLp.mono_exponent (show MemLp g q (tm T) from
+      (memLp_iff_eLpNorm_of_ne_zero (two_pos.trans_le hq).ne').2 (h1.trans_lt hb)) hq, hg⟩
   refine eLpNorm_mono_eNorm_ae hgm ?_
   filter_upwards [hg] with t ht
   rw [Lp.eNorm_def, eLpNorm_congr_ae ht]
@@ -10168,12 +10170,12 @@ private theorem gal_memae {S : Measure (E 2)} {T : ℝ} {f : ℝ → E 2 → ℝ
     (hb : eLpNorm (fun t => eLpNorm (f t) 2 S) 2 (tm T) < ⊤) :
     ∀ᵐ t ∂(tm T), MemLp (f t) 2 S := by
   have h2 : AEStronglyMeasurable (fun t => eLpNorm (f t) 2 S) (tm T) :=
-    MemLp.aestronglyMeasurable hb
+    ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hb).aestronglyMeasurable
   have h3 := (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (p := 2) (by simp) (by simp)
     h2).1 hb
   have h4 := ae_lt_top' (h2.aemeasurable.eNorm.pow_const _) h3.ne
   filter_upwards [h4] with t ht
-  change eLpNorm (f t) 2 S < ⊤
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
   by_contra h5
   rw [not_lt, top_le_iff] at h5
   simp [h5] at ht
@@ -13434,7 +13436,8 @@ private theorem limit_exists (hΩ : IsBoundedC3Domain Ω) (h : H1 Ω V) (G : Eig
     have h4 := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (p := 2) (by simp) (by simp) hfin
     filter_upwards [ae_lt_top' (h1.pow_const 2) (by simpa using h4.ne)] with t ht
     by_contra hne
-    have h5 : eLpNorm (M.σInfty t) 2 (surfaceMeasure Ω) = ⊤ := top_le_iff.1 (not_lt.1 hne)
+    have h5 : eLpNorm (M.σInfty t) 2 (surfaceMeasure Ω) = ⊤ :=
+      top_le_iff.1 (not_lt.1 (mt (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hne))
     simp [h5] at ht
   let β' : ℝ → Lp ℝ 2 (surfaceMeasure Ω) := fun t =>
     if H : MemLp (M.σInfty t) 2 (surfaceMeasure Ω) then H.toLp _ else 0
@@ -15703,7 +15706,8 @@ private theorem pkg_hyp (hΩ : IsBoundedC3Domain Ω) (h : H1 Ω V) (G : Eig h.J)
     rw [not_lt, top_le_iff] at h8
     simp [h8] at ht
   filter_upwards [h1, hM.2.1, hS.φ_bd, hS.σ_bd, hS.eq_μ, hS.darcy] with t h1 h2 h3 h4 h5 h6
-  exact ⟨h2.1, h2.2, hP.K_inv.imp (fun H => H t) id, h1, h3, h4, h5, h6⟩
+  exact ⟨h2.1, h2.2, hP.K_inv.imp (fun H => H t) id,
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 h1, h3, h4, h5, h6⟩
 
 omit [InnerProductSpace ℝ V] in
 private theorem pkg_Y_one (M : Model 2) (K : ℝ) (μ σ : ℝ → V) (v : ℝ → Fin 2 → L2 Ω) (t : ℝ) :
@@ -15756,14 +15760,15 @@ private theorem pkg_Y_bd (hΩ : IsBoundedC3Domain Ω) (h : H1 Ω V) (G : Eig h.J
         rw [one_mul, Real.eNorm_of_nonneg (Real.sqrt_nonneg _), eNorm_eq_self]
         by_cases ht : MemLp (M.σInfty t) 2 (surfaceMeasure Ω)
         · rw [eLp_sqrt ht]
-        · rw [MemLp, not_lt, top_le_iff] at ht
+        · rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, not_lt, top_le_iff] at ht
           rw [ht]; exact le_top)
     rwa [one_mul] at this
   refine ⟨eLpNorm (fun _ : ℝ => (1 : ℝ)) 2 (tm T) + ENNReal.ofReal √C₀ + ENNReal.ofReal √C₀ +
     eLpNorm (fun t => √(∫ x in Ω, M.Γv t x ^ 2)) 2 (tm T) +
     (ENNReal.ofReal √C₀ + ENNReal.ofReal √C₀) +
     eLpNorm (fun t => √(∫ x, M.σInfty t x ^ 2 ∂(surfaceMeasure Ω))) 2 (tm T), ?_, ?_⟩
-  · have h1 : eLpNorm (fun _ : ℝ => (1 : ℝ)) 2 (tm T) ≠ ⊤ := (memLp_const (1 : ℝ)).ne
+  · have h1 : eLpNorm (fun _ : ℝ => (1 : ℝ)) 2 (tm T) ≠ ⊤ :=
+      (memLp_const (1 : ℝ)).eLpNorm_ne_top
     have h2 := ne_top_of_le_ne_top hM.2.2.2.2.1.ne hb2
     simp [h1, h2, hg4]
   · intro K χ b hK φ μ σ p v hW
@@ -16003,7 +16008,7 @@ private theorem pkg_tder [CompleteSpace V] (hΩ : IsBoundedC3Domain Ω) (h : H1 
       filter_upwards [haf] with t ht
       rw [pkg_slice ht, ofReal_norm]
     rw [eLpNorm_congr_ae h1, eLpNorm_eNorm _ ha.1]
-    exact (memLp_one_iff_integrable.2 ha)
+    exact (memLp_one_iff_integrable.2 ha).eLpNorm_lt_top
   · obtain ⟨z, z1, -, -, -⟩ := of_wit hΩ h hζ
     have h4 : ∀ (F : L2 Ω) {F' ζ : E 2 → ℝ} (z : L2 Ω), F' =ᵐ[volume.restrict Ω] F →
         z =ᵐ[volume.restrict Ω] ζ → ∫ x in Ω, F' x * ζ x = ⟪F, z⟫ := fun F F' ζ z hF hz =>
@@ -16380,7 +16385,8 @@ private theorem pkg_final [CompleteSpace V] (hΩ : IsBoundedC3Domain Ω) {h : H1
     (ENNReal.rpow_ne_top_of_nonneg (by norm_num) (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hB⟩))
   have hKX : ENNReal.ofReal √K * pkg_X Dt B ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hX
   have hN : Integrable (fun t => D * pkg_Y M K μ σ v t ^ 2) (tm T) :=
-    (show MemLp _ 2 (tm T) from H.hYB.trans_lt hB.lt_top).integrable_sq.const_mul D
+    (show MemLp _ 2 (tm T) from (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (H.hYB.trans_lt hB.lt_top)).integrable_sq.const_mul D
   have hpow : ∀ {t x e : ℝ}, x ≤ D * pkg_Y M K μ σ v t ^ e → 1 ≤ e → e * r ≤ 2 ∨ e * w ≤ 2 →
       x ≤ D * pkg_Y M K μ σ v t ^ 2 := fun {t x e} h1 h2 h3 => by
     refine h1.trans (mul_le_mul_of_nonneg_left ?_ H.hD)

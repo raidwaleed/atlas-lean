@@ -15,6 +15,7 @@ import Mathlib.Analysis.Calculus.Deriv.CompMul
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # The Schwarzian derivative of a holomorphic function

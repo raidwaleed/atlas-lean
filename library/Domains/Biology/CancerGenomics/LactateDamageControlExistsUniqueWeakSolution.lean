@@ -21,7 +21,9 @@ import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.LaxMilgram
 import Mathlib.Analysis.Normed.Lp.SmoothApprox
+import Mathlib.Analysis.Normed.Module.HahnBanach
 import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
@@ -419,7 +421,8 @@ private lemma n2_le_of_ae_tendsto {f : ℕ → α → ℝ} {g : α → ℝ} {C :
     refine hk.trans ?_
     rw [eLpNorm_eq_n2 (hf k)]
     exact ENNReal.ofReal_le_ofReal (hC k)
-  exact ⟨h.trans_lt ENNReal.ofReal_lt_top, ENNReal.toReal_le_of_le_ofReal hC0 h⟩
+  exact ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (h.trans_lt ENNReal.ofReal_lt_top),
+    ENNReal.toReal_le_of_le_ofReal hC0 h⟩
 
 /-- Riesz representation of a functional bounded in `L²` on a space of functions. -/
 private lemma riesz_of_bound {V : Type*} [AddCommGroup V] [Module ℝ V] (ι : V →ₗ[ℝ] (α → ℝ))
@@ -1828,8 +1831,9 @@ private lemma TFlow.memLp_comp (hT : TFlow D X Θ K) (h : ℝ) {f : E d → ℝ}
     MemLp (fun x => f (Θ h x)) 2 (om D) := by
   obtain ⟨C, hC⟩ := D.isBounded.isCompact_closure.exists_bound_of_continuousOn
     (hT.det_cont (-h)).continuousOn
-  refine (hT.comp_aux h (C := C.toNNReal) (fun x hx => (hC x (subset_closure hx)).trans
-    (Real.le_coe_toNNReal C)) hf).trans_lt ?_
+  refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+    (hT.comp_aux h (C := C.toNNReal) (fun x hx => (hC x (subset_closure hx)).trans
+      (Real.le_coe_toNNReal C)) hf).trans_lt ?_
   exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg (by norm_num) (by simp))
     hf.eLpNorm_lt_top
 
@@ -8494,7 +8498,8 @@ private lemma force_facts (hP : P.Hypotheses) : ∃ Bf, 0 ≤ Bf ∧
     have hfin := hP.f_bounded α
     filter_upwards [ENNReal.ae_le_essSup (μ := tm P.T)
       fun t => eLpNorm (fun x => P.f t x α) 2 (om P.dom)] with t ht
-    exact ⟨ht.trans_lt hfin, ENNReal.toReal_mono hfin.ne ht⟩
+    exact ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (ht.trans_lt hfin),
+      ENNReal.toReal_mono hfin.ne ht⟩
   refine ⟨∑ α, (P.dom.linftyL2 P.T fun t x => P.f t x α).toReal,
     Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg, fun α => ?_, ?_⟩
   · refine memLp_of_slice ?_ (key α)

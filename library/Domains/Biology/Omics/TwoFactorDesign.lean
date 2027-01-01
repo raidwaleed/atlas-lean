@@ -26,7 +26,8 @@ namespace Domains.Biology.Omics.TwoFactorDesign
 variable {n : ℕ} (X : Matrix (Fin n) (Fin 3) ℝ)
 
 private theorem rank_nullity : X.rank + Module.finrank ℝ X.mulVecLin.ker = 3 := by
-  simpa [Matrix.rank, Module.finrank_pi] using X.mulVecLin.finrank_range_add_finrank_ker
+  have h := X.mulVecLin.finrank_range_add_finrank_ker
+  rwa [Matrix.finrank_range_mulVecLin, Module.finrank_pi, Fintype.card_fin] at h
 
 private theorem intercept_eq_zero {i : Fin n} (hi : X i = ![1, 0, 0]) {v : Fin 3 → ℝ}
     (hv : X.mulVec v = 0) : v 0 = 0 := by

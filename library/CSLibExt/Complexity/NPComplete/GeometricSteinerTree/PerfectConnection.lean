@@ -129,7 +129,7 @@ private theorem two_le_edgeLength {S : Finset (ℤ × ℤ)} {T : SimpleGraph {x 
     {e : Sym2 {x // x ∈ S}} (he : e ∈ T.edgeSet) (h1 : edgeLength (e.map Subtype.val) ≠ 1) :
     2 ≤ edgeLength (e.map Subtype.val) := by
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     rw [edgeLength_mk] at h1 ⊢
     have hab : a ≠ b := T.ne_of_adj he
     exact two_le_discreteDist (fun h ↦ hab (Subtype.ext h))
@@ -173,7 +173,7 @@ private theorem card_unitEdges_inside_add_le (T : SimpleGraph {x // x ∈ P ∪ 
     simp only [Finset.coe_filter, Set.mem_ofPred_eq, SimpleGraph.mem_edgeFinset] at he
     obtain ⟨heT, h1, hP⟩ := he
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       have ha : a.1 ∈ P := hP a (Sym2.mem_mk_left a b)
       have hb : b.1 ∈ P := hP b (Sym2.mem_mk_right a b)
       rw [edgeLength_mk, discreteDist_eq_one_iff] at h1
@@ -226,7 +226,7 @@ private theorem card_unitEdges_outside_le (T : SimpleGraph {x // x ∈ P ∪ Q})
     obtain ⟨heT, h1, hP⟩ := Finset.mem_filter.1 he
     rw [SimpleGraph.mem_edgeFinset] at heT
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       rw [edgeLength_mk, discreteDist_eq_one_iff] at h1
       simp only [Sym2.mem_iff, forall_eq_or_imp, forall_eq, not_and_or] at hP
       rw [Finset.mem_biUnion]
@@ -308,7 +308,7 @@ theorem feasible_iff_exists_connect {i : GeometricSteinerTreeInstance} {m : ℕ}
       intro e he
       rw [SimpleGraph.mem_edgeFinset] at he
       induction e using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         rw [edgeLength_mk, discreteDist_eq_one_iff]
         exact hle he
     rw [Finset.sum_congr rfl hone, Finset.sum_const, smul_eq_mul, mul_one]

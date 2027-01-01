@@ -371,10 +371,11 @@ functional qualifies. -/
 private abbrev padicPlace (p : ℕ) (hp : p.Prime) : HeightOneSpectrum (𝓞 ℚ) :=
   Rat.HeightOneSpectrum.primesEquiv.symm ⟨p, hp⟩
 
+set_option maxHeartbeats 3200000 in
 private theorem natCast_mem_padicPlace (p : ℕ) (hp : p.Prime) :
     (p : 𝓞 ℚ) ∈ (padicPlace p hp).asIdeal := by
   show (p : 𝓞 ℚ) ∈ (Ideal.span {((p : ℕ) : ℤ)}).map (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm
-  have h := Ideal.mem_map_of_mem (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm
+  have h := Ideal.mem_map_of_mem (RingHomClass.toRingHom (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm)
     (Ideal.mem_span_singleton_self ((p : ℕ) : ℤ))
   rwa [map_natCast] at h
 

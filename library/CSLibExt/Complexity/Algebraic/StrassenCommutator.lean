@@ -60,7 +60,7 @@ private lemma pure_bound {n : ℕ} (t : RankOneTrilinearTerm ℂ (Fin 3) (Fin n)
   have low : D.rank ≤ 2 := by
     by_contra! big
     have full : LinearMap.range D.mulVecLin = ⊤ := Submodule.eq_top_of_finrank_eq (by
-      change D.rank = Module.finrank ℂ (Fin 3 → ℂ); simp only [Module.finrank_fin_fun]
+      rw [finrank_range_mulVecLin, Module.finrank_fin_fun]
       have := D.rank_le_width; omega)
     have unit := (isUnit_iff_isUnit_det D).mp
       (mulVec_surjective_iff_isUnit.mp (LinearMap.range_eq_top.mp full))

@@ -67,9 +67,9 @@ theorem _root_.MeasureTheory.toReal_volume_convexHull_triangle
 
 private lemma unitSquare_eq_parallelepiped :
     {x : EuclideanSpace ℝ (Fin 2) | ∀ i, 0 ≤ x.ofLp i ∧ x.ofLp i ≤ 1} =
-      parallelepiped euclideanPlaneBasis := by
-  rw [show parallelepiped euclideanPlaneBasis =
-      parallelepiped (euclideanPlaneBasis).toBasis from rfl,
+      parallelepiped ℝ euclideanPlaneBasis := by
+  rw [show parallelepiped ℝ euclideanPlaneBasis =
+      parallelepiped ℝ (euclideanPlaneBasis).toBasis from rfl,
     parallelepiped_basis_eq]
   ext x
   simp

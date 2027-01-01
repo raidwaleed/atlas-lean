@@ -12,6 +12,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 
 import Mathlib.Analysis.Complex.AbsMax
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.Calculus.DSlope
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Distance from one under complex powers

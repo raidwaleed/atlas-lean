@@ -545,7 +545,7 @@ private theorem cds_of_steiner {n k : ℕ} {es : List (ℕ × ℕ)} (hk : 1 ≤ 
       have hsub : H₀.edgeSet ⊆ ↑(((To.map fun e => (e.1, e.2.1)).map g).toFinset) := by
         intro s hs
         induction s using Sym2.ind with
-        | h a b =>
+        | mk a b =>
           rw [SimpleGraph.mem_edgeSet] at hs
           obtain ⟨-, h1 | h1⟩ := (SimpleGraph.fromRel_adj _ _ _).1 hs
           · rw [Finset.mem_coe, List.mem_toFinset]

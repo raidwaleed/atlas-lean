@@ -37,7 +37,6 @@ example : pairFraction {child 0 0, child 0 1, child 1 0}
 example : coalescenceGeneration {child 0 0, child 1 0} = ⊤ := by
   classical
   simp [coalescenceGeneration, ancestors, child]
-  grind
 
 example : oldestImmigration ∅ = ⊤ := by simp [oldestImmigration]
 

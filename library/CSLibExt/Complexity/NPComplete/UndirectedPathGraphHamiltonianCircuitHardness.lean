@@ -328,8 +328,8 @@ private theorem alternate {k m : ℕ} (hm : m = 2 * k) {G : SimpleGraph (Fin m)}
     hG _ _ (p.adj_getVert_succ (by rwa [hl, ← Finset.mem_range]))
   have hbij : Function.Bijective fun t : Fin m => p.getVert t.val := by
     refine Finite.injective_iff_bijective.mp fun x y h => Fin.ext ?_
-    exact hp.isCycle.getVert_injOn' (show x.val ≤ p.length - 1 by omega)
-      (show y.val ≤ p.length - 1 by omega) h
+    exact hp.isCycle.getVert_injOn' (show x.val < p.length by omega)
+      (show y.val < p.length by omega) h
   have hodd (k : ℕ) : ∑ x ∈ Finset.range (2 * k), x % 2 = k := by
     induction k with
     | zero => rfl
@@ -375,8 +375,8 @@ private theorem circuit_inj (hp : p.IsHamiltonianCycle) {t u : ℕ} (ht : t ≤ 
   · exact .inl (hp.isCycle.getVert_injOn (show 1 ≤ t ∧ t ≤ p.length by omega)
       (show 1 ≤ u ∧ u ≤ p.length by omega) (Fin.ext h))
   · by_cases h'' : t < size n ∧ u < size n
-    · exact .inl (hp.isCycle.getVert_injOn' (show t ≤ p.length - 1 by omega)
-        (show u ≤ p.length - 1 by omega) (Fin.ext h))
+    · exact .inl (hp.isCycle.getVert_injOn' (show t < p.length by omega)
+        (show u < p.length by omega) (Fin.ext h))
     · omega
 
 private theorem circuit_surj (hp : p.IsHamiltonianCycle) {x : ℕ} (hx : x < size n) :

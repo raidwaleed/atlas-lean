@@ -371,7 +371,7 @@ private theorem block_sum (d : ℕ) {k : ℕ} (hk : 0 < k) (hkq : k < Fintype.ca
         (Nat.pow_le_pow_right (by omega) (by simpa [s] using hj : j ≤ d)))
     · simp
   · simp only [coeff_sub, H, finsetSum_coeff, coeff_monomial_apply,
-      pow_ne_zero _ (by omega : q ≠ 0), ite_false, Finset.sum_const_zero,
+      (pow_ne_zero _ (by omega : q ≠ 0)).symm, ite_false, Finset.sum_const_zero,
       AddMonoidAlgebra.coeff_one_zero, zero_sub]
   · intro p
     rw [eval_sub, hroot, Polynomial.eval_one, sub_self]
@@ -388,7 +388,7 @@ private theorem block_sum (d : ℕ) {k : ℕ} (hk : 0 < k) (hkq : k < Fintype.ca
       cases j with
       | zero => simp; omega
       | succ j => exact (hnq.trans_le (Nat.le_self_pow (by omega) _)).ne'
-    simp only [coeff_sub, H, finsetSum_coeff, coeff_monomial_apply, hne, ite_false,
+    simp only [coeff_sub, H, finsetSum_coeff, coeff_monomial_apply, (hne _).symm, ite_false,
       Finset.sum_const_zero, coeff_one, show n ≠ 0 by omega, sub_zero]
 
 private noncomputable def trunc (n : ℕ) : List ℕ+ → RatFunc E

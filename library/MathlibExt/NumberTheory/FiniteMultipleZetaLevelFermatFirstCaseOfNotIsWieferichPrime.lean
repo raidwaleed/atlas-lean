@@ -668,6 +668,7 @@ private lemma criterion (hp2 : 2 < p)
     simp only [mem_filter, mem_Ioo, lower]
     omega
   have h' : (2 : ZMod p) * ↑((2 ^ (p - 1) - 1) / p : ℕ) = 0 := by
+    rw [show (range 1).filter (fun j => 2 * j < 1) = {0} from rfl, sum_singleton] at h
     simpa [he, hs] using h
   have hd := (ZMod.natCast_eq_zero_iff _ p).mp ((mul_eq_zero.mp h').resolve_left (two_ne hp2))
   have hdiv : p ∣ 2 ^ (p - 1) - 1 :=

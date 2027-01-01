@@ -37,19 +37,19 @@ private theorem involution_weights {m t : ℕ} (σ : Equiv.Perm (Fin m))
     (ht : σ.cycleType = Multiset.replicate t 2) :
     excedanceCount m σ = t ∧ cycleQuotientCount σ = m - t ∧ 2 * t ≤ m := by
   classical
-  have hs : σ.support.card = 2 * t := by
+  have hs : σ.supportFinset.card = 2 * t := by
     rw [← σ.sum_cycleType, ht]
     simp [Multiset.sum_replicate, Nat.mul_comm]
   have hb : 2 * t ≤ m := by
-    simpa [hs] using σ.support.card_le_univ
+    simpa [hs] using σ.supportFinset.card_le_univ
   have hlen : ∀ j ∈ σ.cycleType, j = 2 := (Multiset.eq_replicate.mp ht).2
   let : Fact (Nat.Prime 2) := ⟨by decide⟩
   have hpow : σ ^ 2 = 1 := Equiv.Perm.pow_prime_eq_one_iff.mpr hlen
   have hinv (i : Fin m) : σ (σ i) = i := by
     simpa [pow_two] using congrArg (fun τ : Equiv.Perm (Fin m) => τ i) hpow
   let f (i : Fin m) : ℕ := if i < σ i then 1 else 0
-  have hpair (i : Fin m) : f i + f (σ i) = if i ∈ σ.support then 1 else 0 := by
-    simp only [f, hinv, Equiv.Perm.mem_support]
+  have hpair (i : Fin m) : f i + f (σ i) = if i ∈ σ.supportFinset then 1 else 0 := by
+    simp only [f, hinv, Equiv.Perm.mem_supportFinset_iff]
     split_ifs <;> omega
   have hdouble : (∑ i, f i) + (∑ i, f (σ i)) = 2 * t := by
     rw [← Finset.sum_add_distrib]

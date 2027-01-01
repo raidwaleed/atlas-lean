@@ -10,6 +10,7 @@ module
 
 public import Cslib.Computability.Languages.RegularLanguage
 public import Mathlib.Data.Set.Finite.List
+import Cslib.Computability.Languages.Language
 
 /-!
 # Finite languages are regular

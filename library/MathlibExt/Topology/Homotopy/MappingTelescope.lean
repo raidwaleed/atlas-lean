@@ -280,8 +280,8 @@ private def slide (n : ℕ) :
   let a (z : I × (I × X n)) := (z.1 : ℝ) + z.2.1
   let l (z : I × (I × X n)) := strip f n (clip (a z), z.2.2)
   let r (z : I × (I × X n)) := strip f (n + 1) (clip (a z - 1), f n z.2.2)
-  have ca : Continuous a := (continuous_subtype_val.comp continuous_fst).add
-    (continuous_subtype_val.comp (continuous_fst.comp continuous_snd))
+  have ca : Continuous a := (continuous_subtypeVal.comp continuous_fst).add
+    (continuous_subtypeVal.comp (continuous_fst.comp continuous_snd))
   have cl : Continuous l := (strip f n).continuous.comp
     ((continuous_projIcc.comp ca).prodMk (continuous_snd.comp continuous_snd))
   have cr : Continuous r := (strip f (n + 1)).continuous.comp
@@ -386,7 +386,7 @@ private theorem merge_odd (n : ℕ) (t : I) (x : X (2 * n + 1)) :
 private def mergeMovie : ∀ n, C(I × (I × X n), MappingTelescope f) :=
   parity (P := fun n ↦ C(I × (I × X n), MappingTelescope f))
     (fun n ↦ (slide f (2 * n)).comp ⟨fun z ↦ (z.1 * z.2.1, z.2), by
-      exact (((continuous_subtype_val.comp continuous_fst).mul (continuous_subtype_val.comp
+      exact (((continuous_subtypeVal.comp continuous_fst).mul (continuous_subtypeVal.comp
         (continuous_fst.comp continuous_snd))).subtype_mk _).prodMk continuous_snd⟩)
     (fun n ↦ (strip f (2 * n + 1)).comp ⟨fun z ↦ (Icc.convexComb z.2.1 1 z.1, z.2.2),
       (Icc.continuous_convexComb_prod.comp ((continuous_fst.comp continuous_snd).prodMk
@@ -427,7 +427,7 @@ private theorem expand_merge : ((expand f).comp (merge f)).Homotopic (.id _) := 
     · intro n t x; simp [mergeMovie, parity_odd, merge_odd, expand_stage]; rfl
 
 private def speed : C(I, I) := ⟨fun t ↦ clip (2 * (t : ℝ)), continuous_projIcc.comp
-  (continuous_const.mul continuous_subtype_val)⟩
+  (continuous_const.mul continuous_subtypeVal)⟩
 private theorem merge_expand : ((merge f).comp (expand f)).Homotopic (.id _) := by
   let p (n : ℕ) : C(I × (I × X (2 * n)), MappingTelescope (paired f)) :=
     (strip (paired f) n).comp ⟨fun z ↦ (Icc.convexComb z.2.1 (speed z.2.1) z.1, z.2.2),
@@ -481,7 +481,7 @@ private theorem continuous_stamp (n : ℕ) : Continuous (stamp n) := by unfold s
 
 def height : C(MappingTelescope f, ℝ≥0) :=
   desc f (fun n ↦ ⟨fun z ↦ stamp n z.1, (continuous_stamp _).comp continuous_fst⟩)
-    (by intro n x; apply Subtype.ext; change (n : ℝ) + 1 = (n + 1 : ℕ)+ (0 : ℝ); push_cast; ring)
+    (by intro n x; apply NNReal.eq; change (n : ℝ) + 1 = (n + 1 : ℕ)+ (0 : ℝ); push_cast; ring)
 
 theorem height_strip (n : ℕ) (t : I) (x : X n) : (height f (strip f n (t, x)) : ℝ) = n + t := by rfl
 
@@ -507,7 +507,7 @@ private theorem onRay_stamp (n : ℕ) (t : I) (x : U) :
 
 private theorem onRay_continuous : Continuous (onRay U) := by
   let K (n : ℕ) : Set (ℝ≥0 × U) := (fun z ↦ (z.1 : ℝ)) ⁻¹' Icc (n : ℝ) (n + 1)
-  have c : Continuous (fun z : ℝ≥0 × U ↦ (z.1 : ℝ)) := continuous_subtype_val.comp continuous_fst
+  have c : Continuous (fun z : ℝ≥0 × U ↦ (z.1 : ℝ)) := NNReal.continuous_coe.comp continuous_fst
   have lf : LocallyFinite K := by
     intro z; obtain ⟨N, hN⟩ := exists_nat_gt (z.1 : ℝ)
     refine ⟨(fun z : ℝ≥0 × U ↦ (z.1 : ℝ)) ⁻¹' Iio (N : ℝ), c.continuousAt (Iio_mem_nhds hN),
@@ -515,7 +515,7 @@ private theorem onRay_continuous : Continuous (onRay U) := by
     rintro n ⟨w, hw, hu⟩; exact_mod_cast (show (n : ℝ) < N from hw.1.trans_lt hu)
   apply lf.continuous
   · apply eq_univ_of_forall; intro z
-    exact mem_iUnion.mpr ⟨⌊(z.1 : ℝ)⌋₊, Nat.floor_le z.1.2, (Nat.lt_floor_add_one _).le⟩
+    exact mem_iUnion.mpr ⟨⌊(z.1 : ℝ)⌋₊, Nat.floor_le z.1.coe_nonneg, (Nat.lt_floor_add_one _).le⟩
   · exact fun n ↦ isClosed_Icc.preimage c
   · intro n
     have hc : Continuous clip := continuous_projIcc
@@ -525,7 +525,7 @@ private theorem onRay_continuous : Continuous (onRay U) := by
     rintro ⟨v, x⟩ hv
     have hs : (v : ℝ) - n ∈ I := ⟨sub_nonneg.mpr hv.1, by linarith [hv.2]⟩
     let t : I := ⟨_, hs⟩
-    have ev : stamp n t = v := Subtype.ext (by dsimp [stamp, t]; ring)
+    have ev : stamp n t = v := NNReal.eq (by change (n : ℝ) + ((v : ℝ) - n) = v; ring)
     have h := onRay_stamp U n t x
     rw [ev] at h; change onRay U (v, x) = strip (ids U) n (clip ((v : ℝ) - n), x)
     rw [clip, projIcc_of_mem (hx := hs)]; exact h
@@ -540,7 +540,7 @@ def identityHomeomorph : Identity U ≃ₜ ℝ≥0 × U where
   invFun := onRay U
   left_inv := by rintro ⟨⟨n, t, x⟩⟩; exact onRay_stamp U n t x
   right_inv := by
-    rintro ⟨v, x⟩; refine Prod.ext ?_ rfl; apply Subtype.ext
+    rintro ⟨v, x⟩; refine Prod.ext ?_ rfl; apply NNReal.eq
     let n := ⌊(v : ℝ)⌋₊
     change (n : ℝ) + (clip ((v : ℝ) - n) : ℝ) = v
     rw [clip, projIcc_of_mem (hx := (show (v : ℝ) - n ∈ I from
@@ -559,9 +559,9 @@ private def rayEquiv : HomotopyEquiv (ℝ≥0 × U) U where
   left_inv := ⟨{ toFun z := (⟨(z.1 : ℝ) * z.2.1, mul_nonneg z.1.2.1 z.2.1.2⟩, z.2.2)
                  continuous_toFun := by fun_prop
                  map_zero_left := by
-                   intro z; refine Prod.ext ?_ rfl; apply Subtype.ext; exact zero_mul _
+                   intro z; refine Prod.ext ?_ rfl; apply NNReal.eq; exact zero_mul _
                  map_one_left := by
-                   intro z; refine Prod.ext ?_ rfl; apply Subtype.ext; exact one_mul _ }⟩
+                   intro z; refine Prod.ext ?_ rfl; apply NNReal.eq; exact one_mul _ }⟩
   right_inv := Homotopic.refl _
 
 /-- **Telescope model of a homotopy dominated space.** Suppose $i:V\to U$ and $r:U\to V$

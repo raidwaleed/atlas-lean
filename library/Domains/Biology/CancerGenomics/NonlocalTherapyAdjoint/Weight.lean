@@ -115,7 +115,8 @@ public theorem kernel_bound [IsFiniteMeasure ν] (ho : IsOpen Ω) (hb : Bornolog
       rw [eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet.nullMeasurableSet,
         eLpNorm_norm u hu.aestronglyMeasurable, eLpNorm_norm g hg.aestronglyMeasurable, mul_comm]
   have hfin := ENNReal.mul_ne_top (memLp_one_iff_integrable.mpr hg).eLpNorm_ne_top hu.eLpNorm_ne_top
-  refine ⟨hle.trans_lt (lt_top_iff_ne_top.mpr hfin), ?_⟩
+  refine ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (hle.trans_lt (lt_top_iff_ne_top.mpr hfin)),
+    ?_⟩
   simpa only [ENNReal.toReal_mul, toReal_eLpNorm] using ENNReal.toReal_mono hfin hle
 
 end Kernel

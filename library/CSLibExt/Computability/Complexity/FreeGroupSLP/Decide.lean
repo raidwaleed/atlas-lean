@@ -125,7 +125,9 @@ private theorem prefixEq_eq {G : Grammar} {H : ℕ} (hG : Shape G H) {a b : ℕ}
   obtain ⟨p₁, p₂, p₃, -, -, p₄⟩ := addCut_spec true hG ha c
   obtain ⟨-, q₂, -, -, -, q₄⟩ :=
     addCut_spec true p₁ (lt_of_lt_of_le hb p₂.isPrefix.length_le) c
-  rw [prefixEq, eval_of_isPrefix q₂.isPrefix p₃, p₄, q₄, eval_of_isPrefix p₂.isPrefix hb]
+  rw [prefixEq]
+  dsimp only
+  rw [eval_of_isPrefix q₂.isPrefix p₃, p₄, q₄, eval_of_isPrefix p₂.isPrefix hb]
   rfl
 
 private theorem searchStep_spec {G : Grammar} {H : ℕ} (hG : Shape G H) {a b : ℕ}

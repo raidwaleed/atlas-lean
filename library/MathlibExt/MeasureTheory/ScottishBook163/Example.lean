@@ -55,7 +55,7 @@ theorem exists_completed_example : ∃ (B : Type u) (_instB : CompleteBooleanAlg
   let instB : CompleteBooleanAlgebra B := eqv.completeBooleanAlgebra
   let e : B ≃o Completed := ⟨eqv, Iff.rfl⟩
   let ν := completedSubmeasure.comapIso e
-  let j : BoundedLatticeHom Event B := (e.symm : BoundedLatticeHom Completed B).comp intoCompletion
+  let j : BoundedLatticeHom Event B := e.symm.toBoundedLatticeHom.comp intoCompletion
   refine ⟨B, instB, ν, j, inferInstanceAs (Nontrivial (ULift Completed)), ?_, ?_⟩
   · intro b hb
     change 0 < ‖e b‖

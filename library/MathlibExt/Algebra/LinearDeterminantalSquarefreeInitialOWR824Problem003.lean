@@ -130,6 +130,6 @@ public theorem concaSquarefreeInitialIdeal_holds : concaSquarefreeInitialIdeal :
   obtain ⟨k, _, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero he
   refine ⟨k, ?_⟩
   by_contra h
-  simp [C_mul_X_eq_monomial, coeff_monomial, Ne.symm h] at hk
+  simp [C_mul_X_eq_monomial, coeff_monomial, h] at hk
 
 end MathlibExt.Algebra.LinearDeterminantalSquarefreeInitialOWR824Problem003Wanted

@@ -134,7 +134,7 @@ theorem dvd_of_poisson_split {n m : ℕ} {p : unitInterval} {r : ℝ≥0}
   have hmgf : mgf (fun k : ℕ => (k : ℝ)) ν t = pgf id ν (Real.exp t) := by
     unfold mgf pgf
     apply integral_congr_ae
-    exact ae_of_all _ fun k => by simpa only [id_eq, mul_comm t] using Real.exp_nat_mul t k
+    exact ae_of_all _ fun k => by simpa only [id_eq, mul_comm t] using Real.exp_natCast_mul k t
   have hi : Integrable (fun k : ℕ => Real.exp t ^ k) (poissonMeasure r) := by
     by_contra hni
     have hz : pgf id (poissonMeasure r) (Real.exp t) = 0 := integral_undef hni

@@ -93,7 +93,7 @@ private theorem gaussianReal_lt_abs_le {v : ℝ≥0} (hv : v ≠ 0) {η : ℝ} (
     have h : (gaussianReal 0 1).map (fun x ↦ √(v : ℝ) * x) = gaussianReal 0 v := by
       rw [gaussianReal_map_const_mul, mul_zero, mul_one]
       congr 1
-      exact Subtype.ext (Real.sq_sqrt v.2)
+      exact NNReal.eq (Real.sq_sqrt v.2)
     rw [← h, Measure.map_apply (measurable_const_mul _) measurableSet_Ioi]
     congr 1
     ext x

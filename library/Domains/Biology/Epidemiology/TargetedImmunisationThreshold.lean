@@ -217,8 +217,9 @@ private lemma infinitePi_option {ι κ α : Type*} [MeasurableSpace α] (E : ι 
         rw [← ho] at this
         simpa using this
   have hms : MeasurableSet (Set.pi (s : Set ι) t) := MeasurableSet.pi s.countable_toSet
-    fun i hi => ht i
-  rw [Measure.map_apply hm hms, hpre, Measure.prod_prod, Measure.infinitePi_pi _ (fun k _ => ht _)]
+    fun i hi => ht i hi
+  rw [Measure.map_apply hm hms, hpre, Measure.prod_prod, Measure.infinitePi_pi _ fun k hk =>
+    ht _ (Finset.mem_map_equiv.1 (Finset.mem_eraseNone.1 hk))]
   have h1 : ∏ i ∈ s, μ (t i) = ∏ o ∈ S, μ (t (E.symm o)) := by
     rw [hS, Finset.prod_map]; simp
   have h2 : ∏ k ∈ Finset.eraseNone S, μ (t (E.symm (some k))) =

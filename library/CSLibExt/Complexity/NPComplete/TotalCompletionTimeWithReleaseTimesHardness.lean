@@ -248,7 +248,9 @@ private theorem cost_ready (js : List Job) (t : ℕ) (h : ∀ j ∈ js, j.2 ≤ 
   | nil => simp [cost, score]
   | cons j js ih =>
     rw [forall_mem_cons] at h
-    rw [cost, max_eq_left h.1, ih _ (fun x hx => (h.2 x hx).trans (Nat.le_add_right _ _)),
+    rw [cost, max_eq_left h.1]
+    dsimp only
+    rw [ih _ (fun x hx => (h.2 x hx).trans (Nat.le_add_right _ _)),
       length_cons, map_cons, score, length_map]
     ring
 
@@ -275,7 +277,9 @@ private theorem cut {R : ℕ} (js : List Job) (h : ∀ j ∈ js, j.2 = 0 ∨ j.2
       have hr : ∀ x ∈ js, x.2 ≤ max t R + j.1 := by
         intro x hx
         rcases h.2 x hx with h | h <;> omega
-      rw [cost, hj, cost_ready js _ hr, length_cons, map_cons, score, length_map]
+      rw [cost, hj]
+      dsimp only
+      rw [cost_ready js _ hr, length_cons, map_cons, score, length_map]
       ring
 
 private theorem split_order {R : ℕ} (hR : 0 < R) {xs us : List ℕ} {js : List Job}

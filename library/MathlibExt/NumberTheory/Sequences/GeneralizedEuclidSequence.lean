@@ -32,6 +32,7 @@ import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.Nat.Factorization.Induction
 import Mathlib.Data.Nat.Factors
 import Mathlib.GroupTheory.GroupAction.Quotient
+import Mathlib.Algebra.Group.Pointwise.Set.Card
 
 /-!
 # Generalized Euclid sequences contain every prime

@@ -59,7 +59,8 @@ private theorem spatial_bound {f : ℝ → E d → ℝ} (h : D.linftyL2 T f < �
   rw [Measure.restrict_congr_set Ioo_ae_eq_Ioc] at h
   rw [Measure.restrict_congr_set Ioo_ae_eq_Ioc]
   filter_upwards [ae_le_essSup (f := fun t => eLpNorm (f t) 2 μ) («μ» := ν)] with t ht
-  have hm : MemLp (f t) 2 μ := ht.trans_lt h
+  have hm : MemLp (f t) 2 μ :=
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (ht.trans_lt h)
   refine ⟨hm, ?_⟩
   rw [mass_eq hm]
   exact pow_le_pow_left₀ ENNReal.toReal_nonneg (ENNReal.toReal_mono h.ne ht) _

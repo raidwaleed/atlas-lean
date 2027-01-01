@@ -113,6 +113,10 @@ section hs_char
 variable {R : Type u} [CommRing R] {N : Type v}
   [AddCommGroup N] [Module R[X] N] [Module R N] [IsScalarTower R R[X] N]
 
+/- For an `R[X]`-module `N`, this instance lets `R[X]` act on the coefficients of
+`PolynomialModule R N`. Here `R[X]` acts through `PolynomialModule.polynomialModule`. -/
+attribute [-instance] PolynomialModule.instSMul
+
 /-- Evaluation of coefficients: `Σ single i mᵢ ↦ Σ Xⁱ • mᵢ`. -/
 private def hs_phi : PolynomialModule R N →ₗ[R[X]] N where
   toFun q := PolynomialModule.eval (Polynomial.X : R[X]) (PolynomialModule.map R[X] .id q)

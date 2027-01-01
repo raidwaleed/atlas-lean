@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.CancerGenomics.LactateDamageControl
 public import MathlibExt.Analysis.PDE.TimePrimitive
+import Mathlib.Algebra.Module.LinearMap.DivisionRing
 import MathlibExt.Analysis.PDE.RobinTrace
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.Calculus.ContDiff.RCLike

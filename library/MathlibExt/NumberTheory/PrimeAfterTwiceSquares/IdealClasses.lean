@@ -164,7 +164,7 @@ public theorem classNumber_le_two_of_prime_shifts {K : Type*} [Field K] [NumberF
   · intro C
     obtain ⟨I, hi, hb⟩ := exists_ideal_in_class_of_norm_le C
     refine ⟨I, hi, hb.trans_eq ?_⟩
-    rw [hk, hd, hcpl]
+    rw [NumberField.minkowskiNormBound, hk, hd, hcpl]
     push_cast
     rw [abs_of_nonneg (by positivity : 0 ≤ 8 * (n : ℝ)),
       show 8 * (n : ℝ) = 4 * (2 * n) by ring, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4)]

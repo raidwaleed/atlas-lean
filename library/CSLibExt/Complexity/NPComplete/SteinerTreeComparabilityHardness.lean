@@ -16,6 +16,7 @@ import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import Mathlib.Data.List.Flatten
 
 /-!
 # SAT reduces to STEINER TREE IN GRAPHS (unit weights) on comparability graphs

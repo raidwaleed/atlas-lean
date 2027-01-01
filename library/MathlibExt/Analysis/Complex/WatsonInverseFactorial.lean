@@ -29,6 +29,7 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Complex.Arg
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Watson's inverse factorial series

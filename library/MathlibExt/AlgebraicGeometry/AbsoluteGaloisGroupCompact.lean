@@ -32,7 +32,7 @@ private theorem restriction_surjective (K P : Type) [Field K] [Field P]
   let j := IsScalarTower.toAlgHom K P (AlgebraicClosure P)
   have h : τ.toAlgHom.comp j = j := Subsingleton.elim _ _
   let υ : Field.absoluteGaloisGroup P :=
-    { τ.toRingEquiv with commutes' := fun x ↦ DFunLike.congr_fun h x }
+    AlgEquiv.ofCommutes τ.toRingEquiv fun x ↦ DFunLike.congr_fun h x
   refine ⟨υ, ?_⟩
   change τ.restrictNormal (AlgebraicClosure K) = σ
   exact AlgEquiv.restrict_liftNormal (AlgebraicClosure P) σ

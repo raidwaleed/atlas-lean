@@ -75,7 +75,7 @@ $n \in \mathbb{Z}$, is summable in $\mathbb{C}$.
 For complex families, summability is equivalent to
 $\sum_{n \in \mathbb{Z}} |\hat f(n)| < \infty$. -/
 def InWienerAlgebra (f : C(AddCircle T, ℂ)) : Prop :=
-  Summable (fourierCoeff f)
+  Summable (AddCircle.fourierCoeff f)
 
 /-- For absolutely summable families $a,b$ on $\mathbb Z$ in a complete normed ring,
 $k \mapsto a(k)b(n-k)$ is summable for every integer $n$. -/
@@ -114,9 +114,9 @@ private theorem tsum_norm_conv_le {a b : ℤ → ℂ}
 /-- The Fourier coefficients of a product are the convolution of the
 Fourier coefficients. -/
 private theorem fourierCoeff_mul {f g : C(AddCircle T, ℂ)}
-    (hf : Summable (fourierCoeff f)) (hg : Summable (fourierCoeff g)) :
-    fourierCoeff (f * g) =
-      fun n => ∑' k, fourierCoeff f k * fourierCoeff g (n - k) := by
+    (hf : Summable (AddCircle.fourierCoeff f)) (hg : Summable (AddCircle.fourierCoeff g)) :
+    AddCircle.fourierCoeff (f * g) =
+      fun n => ∑' k, AddCircle.fourierCoeff f k * AddCircle.fourierCoeff g (n - k) := by
   refine fourierCoeff_eq_of_hasSum_of_summable_norm ?_ (summable_conv hf.norm hg.norm).norm
   intro x
   have hfx := has_pointwise_sum_fourier_series_of_summable hf x
@@ -126,7 +126,7 @@ private theorem fourierCoeff_mul {f g : C(AddCircle T, ℂ)}
   refine hconv.congr_fun fun n => ?_
   simp only [smul_eq_mul, ← tsum_mul_left]
   refine tsum_congr fun k => ?_
-  rw [mul_mul_mul_comm (fourierCoeff f k), ← fourier_add, add_sub_cancel, mul_comm]
+  rw [mul_mul_mul_comm (AddCircle.fourierCoeff f k), ← fourier_add, add_sub_cancel, mul_comm]
 
 /-- A continuous function on the circle is integrable for Haar measure. -/
 private theorem continuous_integrable (f : C(AddCircle T, ℂ)) :
@@ -135,19 +135,19 @@ private theorem continuous_integrable (f : C(AddCircle T, ℂ)) :
 
 /-- Fourier coefficients are additive. -/
 private theorem fourierCoeff_add' (f g : C(AddCircle T, ℂ)) :
-    fourierCoeff (f + g) = fourierCoeff f + fourierCoeff g :=
+    AddCircle.fourierCoeff (f + g) = AddCircle.fourierCoeff f + AddCircle.fourierCoeff g :=
   fourierCoeff.add (continuous_integrable f) (continuous_integrable g)
 
 /-- Fourier coefficients are homogeneous for complex scalars. -/
 private theorem fourierCoeff_smul' (c : ℂ) (f : C(AddCircle T, ℂ)) (n : ℤ) :
-    fourierCoeff (c • f) n = c • fourierCoeff f n :=
+    AddCircle.fourierCoeff (c • f) n = c • AddCircle.fourierCoeff f n :=
   fourierCoeff.const_smul (⇑f) c n
 
 /-- Fourier coefficients change sign under negation. -/
 private theorem fourierCoeff_neg' (f : C(AddCircle T, ℂ)) (n : ℤ) :
-    fourierCoeff (-f) n = -fourierCoeff f n := by
-  have h0 : fourierCoeff (0 : C(AddCircle T, ℂ)) n = 0 := by
-    simp [fourierCoeff]
+    AddCircle.fourierCoeff (-f) n = -AddCircle.fourierCoeff f n := by
+  have h0 : AddCircle.fourierCoeff (0 : C(AddCircle T, ℂ)) n = 0 := by
+    simp [AddCircle.fourierCoeff]
   have h := congr_fun (fourierCoeff_add' f (-f)) n
   simp only [Pi.add_apply] at h
   rw [add_neg_cancel, h0] at h
@@ -155,7 +155,7 @@ private theorem fourierCoeff_neg' (f : C(AddCircle T, ℂ)) (n : ℤ) :
 
 /-- A Fourier coefficient is bounded by the sup norm. -/
 private theorem norm_fourierCoeff_le (f : C(AddCircle T, ℂ)) (n : ℤ) :
-    ‖fourierCoeff f n‖ ≤ ‖f‖ := by
+    ‖AddCircle.fourierCoeff f n‖ ≤ ‖f‖ := by
   have h1 :=
     MathlibExt.Analysis.Fourier.AddCircle.RiemannLebesgue.norm_fourierCoeff_le_integral_norm
       (f := (⇑f)) n
@@ -172,19 +172,19 @@ private theorem norm_fourierCoeff_le (f : C(AddCircle T, ℂ)) (n : ℤ) :
 
 /-- Fourier coefficients are subtractive. -/
 private theorem fourierCoeff_sub' (f g : C(AddCircle T, ℂ)) (n : ℤ) :
-    fourierCoeff (f - g) n = fourierCoeff f n - fourierCoeff g n := by
-  calc fourierCoeff (f - g) n
-      = fourierCoeff f n + fourierCoeff (-g) n := by
+    AddCircle.fourierCoeff (f - g) n = AddCircle.fourierCoeff f n - AddCircle.fourierCoeff g n := by
+  calc AddCircle.fourierCoeff (f - g) n
+      = AddCircle.fourierCoeff f n + AddCircle.fourierCoeff (-g) n := by
         rw [sub_eq_add_neg]
         exact congr_fun (fourierCoeff_add' f (-g)) n
-    _ = fourierCoeff f n - fourierCoeff g n := by
+    _ = AddCircle.fourierCoeff f n - AddCircle.fourierCoeff g n := by
         rw [fourierCoeff_neg', sub_eq_add_neg]
 
 /-- Constant functions lie in the Wiener algebra. -/
 private theorem wiener_mem_algebraMap (c : ℂ) :
     InWienerAlgebra (algebraMap ℂ C(AddCircle T, ℂ) c) := by
   have hfun : (⇑(algebraMap ℂ C(AddCircle T, ℂ) c) : AddCircle T → ℂ) = fun _ => c := rfl
-  change Summable (fourierCoeff (⇑(algebraMap ℂ C(AddCircle T, ℂ) c)))
+  change Summable (AddCircle.fourierCoeff (⇑(algebraMap ℂ C(AddCircle T, ℂ) c)))
   rw [hfun, fourierCoeff_const]
   apply summable_of_ne_finset_zero (s := {0})
   intro b hb
@@ -200,12 +200,12 @@ public def wienerSubalgebra : Subalgebra ℂ C(AddCircle T, ℂ) where
   carrier := {f | InWienerAlgebra f}
   mul_mem' := by
     intro f g hf hg
-    change Summable (fourierCoeff (f * g))
+    change Summable (AddCircle.fourierCoeff (f * g))
     rw [fourierCoeff_mul hf hg]
     exact summable_conv hf.norm hg.norm
   add_mem' := by
     intro f g hf hg
-    change Summable (fourierCoeff (f + g))
+    change Summable (AddCircle.fourierCoeff (f + g))
     rw [fourierCoeff_add']
     exact hf.add hg
   algebraMap_mem' := by
@@ -380,22 +380,22 @@ private instance wienerAlgebra : Algebra ℂ (WienerAlgebra T) where
 
 /-- The Wiener norm: the `ℓ¹` norm of the Fourier coefficients. -/
 private def wienerNorm : AddGroupNorm (WienerAlgebra T) where
-  toFun a := ∑' n, ‖fourierCoeff (a.toFun) n‖
+  toFun a := ∑' n, ‖AddCircle.fourierCoeff (a.toFun) n‖
   map_zero' := by
     rw [wiener_toFun_zero]
-    simp [fourierCoeff]
+    simp [AddCircle.fourierCoeff]
   add_le' := by
     intro a b
-    have hcoeff : fourierCoeff ((a + b).toFun)
-        = fourierCoeff a.toFun + fourierCoeff b.toFun :=
+    have hcoeff : AddCircle.fourierCoeff ((a + b).toFun)
+        = AddCircle.fourierCoeff a.toFun + AddCircle.fourierCoeff b.toFun :=
       fourierCoeff_add' _ _
-    have hsum : Summable fun n => ‖fourierCoeff a.toFun n‖ + ‖fourierCoeff b.toFun n‖ :=
+    have hsum : Summable fun n => ‖AddCircle.fourierCoeff a.toFun n‖ + ‖AddCircle.fourierCoeff b.toFun n‖ :=
       a.toSub.2.norm.add b.toSub.2.norm
-    calc ∑' n, ‖fourierCoeff ((a + b).toFun) n‖
-        = ∑' n, ‖fourierCoeff a.toFun n + fourierCoeff b.toFun n‖ := by
+    calc ∑' n, ‖AddCircle.fourierCoeff ((a + b).toFun) n‖
+        = ∑' n, ‖AddCircle.fourierCoeff a.toFun n + AddCircle.fourierCoeff b.toFun n‖ := by
           rw [hcoeff]
           rfl
-      _ ≤ ∑' n, (‖fourierCoeff a.toFun n‖ + ‖fourierCoeff b.toFun n‖) :=
+      _ ≤ ∑' n, (‖AddCircle.fourierCoeff a.toFun n‖ + ‖AddCircle.fourierCoeff b.toFun n‖) :=
           Summable.tsum_le_tsum (fun n => norm_add_le _ _)
             (Summable.of_nonneg_of_le (fun n => norm_nonneg _)
               (fun n => norm_add_le _ _) hsum) hsum
@@ -407,9 +407,9 @@ private def wienerNorm : AddGroupNorm (WienerAlgebra T) where
     rw [wiener_toFun_neg a, fourierCoeff_neg', norm_neg]
   eq_zero_of_map_eq_zero' := by
     intro a ha
-    have hcoeff : ∀ n, fourierCoeff a.toFun n = 0 := by
+    have hcoeff : ∀ n, AddCircle.fourierCoeff a.toFun n = 0 := by
       intro n
-      have hle : ‖fourierCoeff a.toFun n‖ ≤ ∑' m, ‖fourierCoeff a.toFun m‖ :=
+      have hle : ‖AddCircle.fourierCoeff a.toFun n‖ ≤ ∑' m, ‖AddCircle.fourierCoeff a.toFun m‖ :=
         a.toSub.2.norm.le_tsum n (fun _ _ => norm_nonneg _)
       rw [ha] at hle
       exact norm_eq_zero.mp (le_antisymm hle (norm_nonneg _))
@@ -424,25 +424,25 @@ private instance wienerNormedAddCommGroup :
 
 /-- The Wiener norm is the `ℓ¹` norm of the Fourier coefficients. -/
 private theorem wiener_norm_eq (a : WienerAlgebra T) :
-    ‖a‖ = ∑' n, ‖fourierCoeff a.toFun n‖ :=
+    ‖a‖ = ∑' n, ‖AddCircle.fourierCoeff a.toFun n‖ :=
   AddGroupNormClass.toNormedAddCommGroup_norm_eq wienerNorm a
 
 /-- The Wiener algebra is a normed space over `ℂ`. -/
 private instance wienerNormedSpace : NormedSpace ℂ (WienerAlgebra T) where
   norm_smul_le := by
     intro c a
-    have hcoeff : ∀ n, fourierCoeff ((c • a).toFun) n = c • fourierCoeff a.toFun n := by
+    have hcoeff : ∀ n, AddCircle.fourierCoeff ((c • a).toFun) n = c • AddCircle.fourierCoeff a.toFun n := by
       intro n
       rw [wiener_toFun_smul]
       exact fourierCoeff_smul' c _ n
     have heq : ‖c • a‖ = ‖c‖ * ‖a‖ := by
       calc ‖c • a‖
-          = ∑' n, ‖fourierCoeff ((c • a).toFun) n‖ := wiener_norm_eq _
-        _ = ∑' n, ‖c‖ * ‖fourierCoeff a.toFun n‖ := by
+          = ∑' n, ‖AddCircle.fourierCoeff ((c • a).toFun) n‖ := wiener_norm_eq _
+        _ = ∑' n, ‖c‖ * ‖AddCircle.fourierCoeff a.toFun n‖ := by
             apply tsum_congr
             intro n
             rw [hcoeff, norm_smul]
-        _ = ‖c‖ * ∑' n, ‖fourierCoeff a.toFun n‖ := tsum_mul_left
+        _ = ‖c‖ * ∑' n, ‖AddCircle.fourierCoeff a.toFun n‖ := tsum_mul_left
         _ = ‖c‖ * ‖a‖ := by rw [wiener_norm_eq]
     exact heq.le
 
@@ -452,8 +452,8 @@ private instance wienerNormedCommRing : NormedCommRing (WienerAlgebra T) where
   norm_mul_le := by
     intro a b
     simp only [wiener_norm_eq]
-    have hcoeff : fourierCoeff ((a * b).toFun)
-        = fun n => ∑' k, fourierCoeff a.toFun k * fourierCoeff b.toFun (n - k) := by
+    have hcoeff : AddCircle.fourierCoeff ((a * b).toFun)
+        = fun n => ∑' k, AddCircle.fourierCoeff a.toFun k * AddCircle.fourierCoeff b.toFun (n - k) := by
       rw [wiener_toFun_mul]
       exact fourierCoeff_mul a.toSub.2 b.toSub.2
     rw [hcoeff]
@@ -469,16 +469,16 @@ private instance wienerNormedAlgebra : NormedAlgebra ℂ (WienerAlgebra T) where
 Fourier coefficients. -/
 private theorem norm_apply_le_tsum_coeff (f : C(AddCircle T, ℂ)) (hf : InWienerAlgebra f)
     (x : AddCircle T) :
-    ‖f x‖ ≤ ∑' n, ‖fourierCoeff f n‖ := by
-  have hfn : ∀ m : ℤ, ‖fourier m x‖ = 1 := fun m => by
+    ‖f x‖ ≤ ∑' n, ‖AddCircle.fourierCoeff f n‖ := by
+  have hfn : ∀ m : ℤ, ‖AddCircle.fourier m x‖ = 1 := fun m => by
     rw [fourier_apply]
     exact Circle.norm_coe _
   have h := has_pointwise_sum_fourier_series_of_summable hf x
   rw [← h.tsum_eq]
-  calc ‖∑' n, fourierCoeff f n • fourier n x‖
-      ≤ ∑' n, ‖fourierCoeff f n • fourier n x‖ :=
+  calc ‖∑' n, AddCircle.fourierCoeff f n • AddCircle.fourier n x‖
+      ≤ ∑' n, ‖AddCircle.fourierCoeff f n • AddCircle.fourier n x‖ :=
         norm_tsum_le_tsum_norm (by simpa [norm_smul, hfn] using hf.norm)
-    _ = ∑' n, ‖fourierCoeff f n‖ := by
+    _ = ∑' n, ‖AddCircle.fourierCoeff f n‖ := by
         apply tsum_congr
         intro n
         rw [norm_smul, hfn, mul_one]
@@ -495,7 +495,7 @@ private theorem dist_coe_le (a b : WienerAlgebra T) :
 
 /-- Fourier coefficients of a difference in the Wiener algebra. -/
 private theorem fourierCoeff_sub_wiener (v w : WienerAlgebra T) (n : ℤ) :
-    fourierCoeff ((v - w).toFun) n = fourierCoeff v.toFun n - fourierCoeff w.toFun n := by
+    AddCircle.fourierCoeff ((v - w).toFun) n = AddCircle.fourierCoeff v.toFun n - AddCircle.fourierCoeff w.toFun n := by
   rw [wiener_toFun_sub]
   exact fourierCoeff_sub' _ _ n
 
@@ -569,7 +569,7 @@ private theorem exists_summable_of_cauchy {a : ℕ → ℤ → ℂ}
 
 /-- A Fourier coefficient is Lipschitz for the sup norm. -/
 private theorem dist_fourierCoeff_le (f g : C(AddCircle T, ℂ)) (n : ℤ) :
-    dist (fourierCoeff f n) (fourierCoeff g n) ≤ dist f g := by
+    dist (AddCircle.fourierCoeff f n) (AddCircle.fourierCoeff g n) ≤ dist f g := by
   rw [dist_eq_norm, dist_eq_norm, ← fourierCoeff_sub' f g n]
   exact norm_fourierCoeff_le _ _
 
@@ -578,15 +578,15 @@ private instance wienerCompleteSpace : CompleteSpace (WienerAlgebra T) := by
   apply Metric.complete_of_cauchySeq_tendsto
   intro u hu
   obtain ⟨b, hbSumm, hbPt, hblim⟩ := exists_summable_of_cauchy
-    (a := fun k n => fourierCoeff (u k).toFun n)
+    (a := fun k n => AddCircle.fourierCoeff (u k).toFun n)
     (fun k => (u k).toSub.2.norm) (by
       intro ε hε
       obtain ⟨N, hN⟩ := (Metric.cauchySeq_iff.mp hu) ε hε
       refine ⟨N, fun k hk l hl => ?_⟩
-      have hcalc : ∑' n, ‖fourierCoeff (u k).toFun n - fourierCoeff (u l).toFun n‖
+      have hcalc : ∑' n, ‖AddCircle.fourierCoeff (u k).toFun n - AddCircle.fourierCoeff (u l).toFun n‖
           = dist (u k) (u l) := by
-        calc ∑' n, ‖fourierCoeff (u k).toFun n - fourierCoeff (u l).toFun n‖
-            = ∑' n, ‖fourierCoeff ((u k - u l).toFun) n‖ := by
+        calc ∑' n, ‖AddCircle.fourierCoeff (u k).toFun n - AddCircle.fourierCoeff (u l).toFun n‖
+            = ∑' n, ‖AddCircle.fourierCoeff ((u k - u l).toFun) n‖ := by
               apply tsum_congr
               intro n
               rw [fourierCoeff_sub_wiener]
@@ -600,11 +600,11 @@ private instance wienerCompleteSpace : CompleteSpace (WienerAlgebra T) := by
     obtain ⟨N, hN⟩ := hu ε hε
     exact ⟨N, fun k hk l hl => (dist_coe_le (u k) (u l)).trans_lt (hN k hk l hl)⟩
   obtain ⟨F, hF⟩ := cauchySeq_tendsto_of_complete hCauchyC
-  have hcoeffF : ∀ n, fourierCoeff F n = b n := by
+  have hcoeffF : ∀ n, AddCircle.fourierCoeff F n = b n := by
     intro n
-    have hlim1 : Tendsto (fun k => fourierCoeff (u k).toFun n) atTop
-        (𝓝 (fourierCoeff F n)) := by
-      have hdist : Tendsto (fun k => dist (fourierCoeff (u k).toFun n) (fourierCoeff F n))
+    have hlim1 : Tendsto (fun k => AddCircle.fourierCoeff (u k).toFun n) atTop
+        (𝓝 (AddCircle.fourierCoeff F n)) := by
+      have hdist : Tendsto (fun k => dist (AddCircle.fourierCoeff (u k).toFun n) (AddCircle.fourierCoeff F n))
           atTop (𝓝 0) := by
         refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_
           (fun k => dist_nonneg) (fun k => dist_fourierCoeff_le _ _ n)
@@ -612,7 +612,7 @@ private instance wienerCompleteSpace : CompleteSpace (WienerAlgebra T) := by
       exact tendsto_iff_dist_tendsto_zero.mpr hdist
     exact tendsto_nhds_unique hlim1 (hbPt n)
   have hFmem : InWienerAlgebra F := by
-    change Summable (fourierCoeff F)
+    change Summable (AddCircle.fourierCoeff F)
     rw [funext hcoeffF]
     exact hbSumm.of_norm
   refine ⟨⟨⟨F, hFmem⟩⟩, ?_⟩
@@ -621,8 +621,8 @@ private instance wienerCompleteSpace : CompleteSpace (WienerAlgebra T) := by
   obtain ⟨N, hN⟩ := hblim ε hε
   refine ⟨N, fun k hk => ?_⟩
   rw [dist_eq_norm, wiener_norm_eq]
-  calc ∑' n, ‖fourierCoeff ((u k - ⟨⟨F, hFmem⟩⟩).toFun) n‖
-      = ∑' n, ‖fourierCoeff (u k).toFun n - b n‖ := by
+  calc ∑' n, ‖AddCircle.fourierCoeff ((u k - ⟨⟨F, hFmem⟩⟩).toFun) n‖
+      = ∑' n, ‖AddCircle.fourierCoeff (u k).toFun n - b n‖ := by
         apply tsum_congr
         intro n
         rw [fourierCoeff_sub_wiener]
@@ -632,8 +632,8 @@ private instance wienerCompleteSpace : CompleteSpace (WienerAlgebra T) := by
 
 /-- The Fourier monomial of index `n`, as an element of the Wiener algebra. -/
 private def wienerMonomial (n : ℤ) : WienerAlgebra T :=
-  ⟨⟨fourier n, by
-    change Summable (fourierCoeff (fourier n))
+  ⟨⟨AddCircle.fourier n, by
+    change Summable (AddCircle.fourierCoeff (AddCircle.fourier n))
     rw [fourierCoeff_fourier]
     apply summable_of_ne_finset_zero (s := {n})
     intro b hb
@@ -642,7 +642,7 @@ private def wienerMonomial (n : ℤ) : WienerAlgebra T :=
     · exact Pi.single_eq_of_ne (M := fun _ : ℤ => ℂ) h 1⟩⟩
 
 /-- The underlying function of a monomial is the monomial. -/
-private theorem wienerMonomial_toFun (n : ℤ) : (wienerMonomial (T := T) n).toFun = fourier n := rfl
+private theorem wienerMonomial_toFun (n : ℤ) : (wienerMonomial (T := T) n).toFun = AddCircle.fourier n := rfl
 
 /-- Monomials multiply by adding indices. -/
 private theorem wienerMonomial_add (m n : ℤ) :
@@ -783,7 +783,7 @@ private theorem character_zeta_norm (φ : WeakDual.characterSpace ℂ (WienerAlg
 
 /-- A Fourier monomial is a power of the first monomial, pointwise. -/
 private theorem fourier_zpow {S : ℝ} (n : ℤ) (x : AddCircle S) :
-    fourier n x = (fourier 1 x) ^ n := by
+    AddCircle.fourier n x = (AddCircle.fourier 1 x) ^ n := by
   simp only [fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow, zpow_one]
 
 /-- The inclusion of the Wiener algebra in the continuous functions, as a
@@ -809,29 +809,29 @@ private theorem character_apply (φ : WeakDual.characterSpace ℂ (WienerAlgebra
   have h1 : AddCircle.toCircle x = z := by
     rw [← AddCircle.homeomorphCircle_apply hT]
     exact (AddCircle.homeomorphCircle hT).apply_symm_apply z
-  have hfx : (fourier 1) x = φ (wienerMonomial 1) := by
+  have hfx : (AddCircle.fourier 1) x = φ (wienerMonomial 1) := by
     rw [fourier_one, h1]
-  have hHasSum : HasSum (fun n : ℤ => fourierCoeff a.toFun n • wienerMonomial (T := T) n) a := by
-    have hnorm : Summable fun n => ‖fourierCoeff a.toFun n • wienerMonomial (T := T) n‖ := by
-      have hfun : (fun n => ‖fourierCoeff a.toFun n • wienerMonomial (T := T) n‖)
-          = fun n => ‖fourierCoeff a.toFun n‖ := by
+  have hHasSum : HasSum (fun n : ℤ => AddCircle.fourierCoeff a.toFun n • wienerMonomial (T := T) n) a := by
+    have hnorm : Summable fun n => ‖AddCircle.fourierCoeff a.toFun n • wienerMonomial (T := T) n‖ := by
+      have hfun : (fun n => ‖AddCircle.fourierCoeff a.toFun n • wienerMonomial (T := T) n‖)
+          = fun n => ‖AddCircle.fourierCoeff a.toFun n‖ := by
         funext n
         rw [norm_smul, wienerMonomial_norm, mul_one]
       rw [hfun]
       exact a.toSub.2.norm
-    obtain ⟨L, hL⟩ : ∃ L, HasSum (fun n => fourierCoeff a.toFun n • wienerMonomial (T := T) n) L :=
-      ⟨∑' n, fourierCoeff a.toFun n • wienerMonomial (T := T) n, (hnorm.of_norm).hasSum⟩
-    have hC : HasSum (fun n => fourierCoeff a.toFun n • fourier (T := T) n) a.toFun :=
+    obtain ⟨L, hL⟩ : ∃ L, HasSum (fun n => AddCircle.fourierCoeff a.toFun n • wienerMonomial (T := T) n) L :=
+      ⟨∑' n, AddCircle.fourierCoeff a.toFun n • wienerMonomial (T := T) n, (hnorm.of_norm).hasSum⟩
+    have hC : HasSum (fun n => AddCircle.fourierCoeff a.toFun n • AddCircle.fourier (T := T) n) a.toFun :=
       hasSum_fourier_series_of_summable a.toSub.2
-    have htoFun : (fun n => (fourierCoeff a.toFun n • wienerMonomial (T := T) n).toFun)
-        = fun n => fourierCoeff a.toFun n • fourier (T := T) n := by
+    have htoFun : (fun n => (AddCircle.fourierCoeff a.toFun n • wienerMonomial (T := T) n).toFun)
+        = fun n => AddCircle.fourierCoeff a.toFun n • AddCircle.fourier (T := T) n := by
       funext n
       rw [wiener_toFun_smul, wienerMonomial_toFun]
     have hCL : HasSum
-        (fun n => (fourierCoeff a.toFun n • wienerMonomial (T := T) n).toFun) L.toFun := by
+        (fun n => (AddCircle.fourierCoeff a.toFun n • wienerMonomial (T := T) n).toFun) L.toFun := by
       have h := (wienerToFunCLM (T := T)).hasSum hL
-      have hcoe : (fun n => wienerToFunCLM (fourierCoeff a.toFun n • wienerMonomial (T := T) n))
-          = fun n => (fourierCoeff a.toFun n • wienerMonomial (T := T) n).toFun := rfl
+      have hcoe : (fun n => wienerToFunCLM (AddCircle.fourierCoeff a.toFun n • wienerMonomial (T := T) n))
+          = fun n => (AddCircle.fourierCoeff a.toFun n • wienerMonomial (T := T) n).toFun := rfl
       rw [hcoe] at h
       exact h
     rw [htoFun] at hCL
@@ -840,21 +840,21 @@ private theorem character_apply (φ : WeakDual.characterSpace ℂ (WienerAlgebra
     rw [this] at hL
     exact hL
   refine ⟨x, ?_⟩
-  have hφ : φ a = ∑' n, fourierCoeff a.toFun n * (φ (wienerMonomial 1)) ^ n := by
+  have hφ : φ a = ∑' n, AddCircle.fourierCoeff a.toFun n * (φ (wienerMonomial 1)) ^ n := by
     have h1 := (WeakDual.CharacterSpace.toCLM φ).hasSum hHasSum
     have h2 : (fun n => (WeakDual.CharacterSpace.toCLM φ)
-        (fourierCoeff a.toFun n • wienerMonomial (T := T) n))
-        = fun n => fourierCoeff a.toFun n * (φ (wienerMonomial 1)) ^ n := by
+        (AddCircle.fourierCoeff a.toFun n • wienerMonomial (T := T) n))
+        = fun n => AddCircle.fourierCoeff a.toFun n * (φ (wienerMonomial 1)) ^ n := by
       funext n
-      change φ (fourierCoeff a.toFun n • wienerMonomial (T := T) n)
-        = fourierCoeff a.toFun n * (φ (wienerMonomial 1)) ^ n
+      change φ (AddCircle.fourierCoeff a.toFun n • wienerMonomial (T := T) n)
+        = AddCircle.fourierCoeff a.toFun n * (φ (wienerMonomial 1)) ^ n
       rw [map_smul, character_monomial_zpow, smul_eq_mul]
     rw [h2] at h1
     exact h1.tsum_eq.symm
-  have hx2 : a.toFun x = ∑' n, fourierCoeff a.toFun n * (φ (wienerMonomial 1)) ^ n := by
+  have hx2 : a.toFun x = ∑' n, AddCircle.fourierCoeff a.toFun n * (φ (wienerMonomial 1)) ^ n := by
     have hpt := has_pointwise_sum_fourier_series_of_summable a.toSub.2 x
-    have h3 : (fun n => fourierCoeff (a.toSub : C(AddCircle T, ℂ)) n • fourier n x)
-        = fun n => fourierCoeff (a.toSub : C(AddCircle T, ℂ)) n * (φ (wienerMonomial 1)) ^ n := by
+    have h3 : (fun n => AddCircle.fourierCoeff (a.toSub : C(AddCircle T, ℂ)) n • AddCircle.fourier n x)
+        = fun n => AddCircle.fourierCoeff (a.toSub : C(AddCircle T, ℂ)) n * (φ (wienerMonomial 1)) ^ n := by
       funext n
       rw [smul_eq_mul, fourier_zpow, hfx]
     rw [h3] at hpt

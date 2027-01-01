@@ -309,8 +309,8 @@ private lemma mean_sub {X Y : Type} [MeasurableSpace X] [MeasurableSpace Y]
     rw [he]
     exact (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_eNorm_le_eLpNorm_one.trans
       (eLpNorm_le_eLpNorm_of_exponent_le one_le_two))
-  · exact le_of_not_gt (fun hh => hi ((show MemLp (F x) 2 ν from hh.trans_le le_top).integrable
-      one_le_two))
+  · exact le_of_not_gt (fun hh => hi
+      (((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (hh.trans_le le_top)).integrable one_le_two))
 
 private lemma shift_converges {f : E d → ℝ} (hf : MemLp f 2 volume) :
     Tendsto (fun a => eLpNorm (fun x => f (x + a) - f x) 2 volume) (𝓝 0) (𝓝 0) := by
@@ -480,7 +480,7 @@ private lemma Approaches.mul {f : ℝ → E d → ℝ} {g b : E d → ℝ} (hf :
     Approaches Ω (fun t => b * f t) (b * g) := by
   unfold Approaches at *
   have h := ENNReal.Tendsto.const_mul hf (Or.inr
-    (hb.memLp_top_of_hasCompactSupport hc (volume.restrict Ω)).ne)
+    (hb.memLp_top_of_hasCompactSupport hc (volume.restrict Ω)).eLpNorm_ne_top)
   rw [mul_zero] at h
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ => zero_le) ?_
   intro t
@@ -1216,7 +1216,8 @@ public theorem exists_fifth (hΩ : IsSmoothBoundedDomain Ω) (hd : d ≤ 3) :
     ∃ s : V Ω →L[ℝ] Lp ℝ 5 (volume.restrict Ω), ∀ w, s w =ᵐ[volume.restrict Ω] coord Ω none w := by
   obtain ⟨C, hC, h⟩ := fifth_bound hΩ hd
   let i := coord Ω none
-  have hm (w : V Ω) : MemLp (i w) 5 (volume.restrict Ω) := (h w).trans_lt ENNReal.ofReal_lt_top
+  have hm (w : V Ω) : MemLp (i w) 5 (volume.restrict Ω) :=
+    (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 ((h w).trans_lt ENNReal.ofReal_lt_top)
   let s : V Ω →ₗ[ℝ] Lp ℝ 5 (volume.restrict Ω) :=
     { toFun := fun w => (hm w).toLp (i w)
       map_add' := fun x y => by
@@ -1229,7 +1230,7 @@ public theorem exists_fifth (hΩ : IsSmoothBoundedDomain Ω) (hd : d ≤ 3) :
   have hs (w : V Ω) : ‖s w‖ ≤ C * ‖w‖ := by
     change ‖(hm w).toLp (i w)‖ ≤ _
     rw [Lp.norm_toLp]
-    exact (ENNReal.le_ofReal_iff_toReal_le (hm w).ne (by positivity)).mp (h w)
+    exact (ENNReal.le_ofReal_iff_toReal_le (hm w).eLpNorm_ne_top (by positivity)).mp (h w)
   exact ⟨s.mkContinuous C hs, fun w => (hm w).coeFn_toLp⟩
 
 /-- On a smooth bounded domain of dimension at most three, any positive multiple of the

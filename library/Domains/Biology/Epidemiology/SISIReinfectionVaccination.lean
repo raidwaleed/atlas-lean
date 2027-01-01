@@ -645,7 +645,7 @@ private theorem spectralRadius_vecMulVec (a b : Fin 2 → ℂ) :
   · refine iSup₂_le fun z hz => ?_
     by_cases h0 : z = 0
     · simp [h0]
-    · rw [(mem_spectrum_vecMulVec a b h0).1 hz]
+    · rw [(mem_spectrum_vecMulVec a b h0).1 hz, eNorm_eq_nnNorm]
   · by_cases h0 : b ⬝ᵥ a = 0
     · simp [h0]
     · exact le_iSup₂ (f := fun k (_ : k ∈ spectrum ℂ (vecMulVec a b)) => (‖k‖₊ : ℝ≥0∞))

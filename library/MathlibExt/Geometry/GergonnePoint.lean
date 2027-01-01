@@ -15,6 +15,8 @@ import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import MathlibExt.Geometry.Euclidean.IncircleTangentLengths
+public import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
+import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
 
 
 /-!

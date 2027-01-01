@@ -176,7 +176,7 @@ a tree, independently of the starting pebble piles.
 Source: the recognition check for the [weight-two pebbling problem](https://arxiv.org/pdf/2303.04590v1#page=12)
 is proved here using the connected-graph edge count characterization of a tree. -/
 theorem solve_eq_none_iff (r : Fin n) (c : Fin n → ℕ) : solve G r c = none ↔ ¬ G.IsTree := by
-  rw [solve]; split
+  rw [solve]; dsimp only; split
   next yes => simp [(covers_iff G r).mp yes]
   next no => simpa only [eq_self, true_iff] using (mt (covers_iff G r).mpr no)
 

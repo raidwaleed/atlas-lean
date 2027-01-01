@@ -341,7 +341,7 @@ private theorem pathEdge_bijective (n : ℕ) : Function.Bijective (@pathEdge n) 
       omega
   · rintro ⟨e, he⟩
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       rcases pathGraph_adj.mp ((mem_edgeSet _).mp he) with h | h
       · refine ⟨⟨a, by have := b.isLt; omega⟩, Subtype.ext ?_⟩
         exact congrArg₂ (fun x y => s(x, y)) (Fin.ext rfl) (Fin.ext h)
@@ -375,7 +375,7 @@ private theorem degree_le_two_of_lineGraph {n : ℕ} {G : _root_.SimpleGraph (Fi
   have hyz : y ≠ z := fun h => distinct hb' hc' hbc hyb (h.symm ▸ hzc)
   generalize he : (e v : Sym2 (Fin k)) = q at hx hy hz
   induction q using Sym2.ind with
-  | h i j =>
+  | mk i j =>
     simp only [Sym2.mem_iff] at hx hy hz
     grind
 

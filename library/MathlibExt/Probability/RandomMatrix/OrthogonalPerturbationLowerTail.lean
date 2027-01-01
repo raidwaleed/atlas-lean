@@ -16,6 +16,7 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Complex.Circle
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Topology.Algebra.Star.Unitary
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-!
 # Orthogonal perturbations of a complex diagonal matrix

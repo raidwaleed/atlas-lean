@@ -174,10 +174,12 @@ noncomputable def compLinMap (ψ : ℕ → ℕ) {M : ℕ} (hψ : HasBoundedFiber
     apply lp.ext
     funext i
     simp only [compFun, lp.coeFn_add, Pi.add_apply]
+    rfl
   map_smul' c x := by
     apply lp.ext
     funext i
     simp only [compFun, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+    rfl
 
 /-- Pointwise action of the composition linear map. -/
 theorem compLinMap_apply (ψ : ℕ → ℕ) {M : ℕ} (hψ : HasBoundedFibers ψ M)

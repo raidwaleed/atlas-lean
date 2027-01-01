@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.Complexity.RandomizedLogSpace
 public import CSLibExt.Complexity.KeyTheorems.FOTC.Internal.LogSpaceLib
+import Cslib.Computability.Machines.Turing.MultiTape.TapeLemmas
 import Mathlib.Tactic
 
 /-! # Fair-bit transitions for fixed-width register programs

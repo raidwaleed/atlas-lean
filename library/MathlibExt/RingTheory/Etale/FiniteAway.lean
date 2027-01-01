@@ -143,8 +143,9 @@ private theorem finite_quot_baseChange (e : T)
     (h : Module.Finite A (T ⧸ Ideal.span {idemCompl e})) :
     Module.Finite A'
       ((A' ⊗[A] T) ⧸ Ideal.span {idemCompl ((1 : A') ⊗ₜ[A] e)}) := by
-  have hmap : (Ideal.span {idemCompl e}).map (Algebra.TensorProduct.includeRight (R := A)
-      (A := A')) = Ideal.span {idemCompl ((1 : A') ⊗ₜ[A] e)} := by
+  have hmap : (Ideal.span {idemCompl e}).map (RingHomClass.toRingHom
+      (Algebra.TensorProduct.includeRight (R := A) (A := A'))) =
+        Ideal.span {idemCompl ((1 : A') ⊗ₜ[A] e)} := by
     rw [Ideal.map_span, Set.image_singleton, idemCompl_def, map_sub, map_one]
     rfl
   rw [← hmap]
@@ -173,7 +174,7 @@ private theorem liesOver_comap_ringEquiv (ε : T₁ ≃+* T₂) (hε : ∀ a : A
   algebraMap A T₂ a)
     (Q : Ideal T₂) (P : Ideal A) [Q.LiesOver P] :
     (Q.comap ε.toRingHom).LiesOver P :=
-  Ideal.comap_liesOver Q P (AlgEquiv.ofRingEquiv (f := ε) hε)
+  Ideal.comap_liesOver Q P (AlgEquiv.ofCommutes ε hε).toAlgHom
 
 end Transport
 
@@ -297,7 +298,7 @@ private theorem claim (n : ℕ) :
     have hcount₁ : {Q₁ : Ideal (R'' ⊗[R'] (R' ⊗[R] S)) | Q₁.IsPrime ∧ Q₁.LiesOver P'' ∧
         idemJoin a₁ e₁ ∈ Q₁}.ncard = n := by
       have hsub : (bad (S := S) R' P e \ {Q}).ncard = n := by
-        rw [Set.ncard_diff_singleton_of_mem (show Q ∈ bad (S := S) R' P e from ⟨hQ, hQP, heQ⟩), hn]
+        rw [Set.ncard_sdiff_singleton_of_mem (show Q ∈ bad (S := S) R' P e from ⟨hQ, hQP, heQ⟩), hn]
         rfl
       rw [← hsub]
       apply Set.ncard_congr (fun Q₁ _ => F Q₁)
@@ -347,14 +348,14 @@ private theorem claim (n : ℕ) :
       · rintro Q₂ ⟨hQ₂, hQ₂P, hgQ₂⟩
         haveI := hQ₂
         haveI := hQ₂P
-        exact ⟨Ideal.comap_isPrime _ _, Ideal.comap_liesOver Q₂ P'' ε, hgQ₂⟩
+        exact ⟨Ideal.comap_isPrime _ _, Ideal.comap_liesOver Q₂ P'' ε.toAlgHom, hgQ₂⟩
       · rintro Q₂ Q₃ - - h
         exact Ideal.comap_injective_of_surjective _ εr.surjective h
       · rintro Q₁ ⟨hQ₁, hQ₁P, hgQ₁⟩
         haveI := hQ₁
         haveI := hQ₁P
         refine ⟨Q₁.comap εr.symm.toRingHom,
-          ⟨Ideal.comap_isPrime _ _, Ideal.comap_liesOver Q₁ P'' ε.symm, ?_⟩, ?_⟩
+          ⟨Ideal.comap_isPrime _ _, Ideal.comap_liesOver Q₁ P'' ε.symm.toAlgHom, ?_⟩, ?_⟩
         · show εr.symm (εr (idemJoin a₁ e₁)) ∈ Q₁
           rw [RingEquiv.symm_apply_apply]
           exact hgQ₁

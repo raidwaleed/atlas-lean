@@ -13,6 +13,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.MatrixTree
 
 import MathlibExt.Combinatorics.EndpointMapMultigraph.WeightedDartLaplacian
 import Mathlib.LinearAlgebra.Matrix.Adjugate
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-!
 # Kirchhoff's effective resistance formula

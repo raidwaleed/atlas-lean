@@ -102,10 +102,10 @@ public theorem ascLexLT_example :
   refine ⟨3, ?_, fun j hj => ?_⟩
   · simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply]
     decide
-  · have h0 : (0 : ℕ) ≠ j := Nat.ne_of_lt (lt_trans (by decide) hj)
-    have h1 : (1 : ℕ) ≠ j := Nat.ne_of_lt (lt_trans (by decide) hj)
-    have h2 : (2 : ℕ) ≠ j := Nat.ne_of_lt (lt_trans (by decide) hj)
-    have h3 : (3 : ℕ) ≠ j := Nat.ne_of_lt hj
+  · have h0 : j ≠ 0 := Nat.ne_of_gt (lt_trans (by decide) hj)
+    have h1 : j ≠ 1 := Nat.ne_of_gt (lt_trans (by decide) hj)
+    have h2 : j ≠ 2 := Nat.ne_of_gt (lt_trans (by decide) hj)
+    have h3 : j ≠ 3 := Nat.ne_of_gt hj
     simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply, h0, h1, h2, h3, ↓reduceIte]
 
 /-- **Zeckendorf collections contain zero.** Every Zeckendorf collection $E$ of finitely supported

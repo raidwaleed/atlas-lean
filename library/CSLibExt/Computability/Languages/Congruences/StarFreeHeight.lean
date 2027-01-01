@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.Languages.Congruences.Varieties
 public import CSLibExt.Computability.Languages.GeneralizedRegularExpression
+import Cslib.Computability.Languages.Language
 import Mathlib.Data.Set.Finite.Basic
 
 /-!

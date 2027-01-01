@@ -11,11 +11,13 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Cslib.Computability.Automata.DA.ToNA
 public import Cslib.Computability.Automata.TwoWayNA.Basic
 public import Cslib.Computability.Automata.TwoWayNA.OfNA
 public import CSLibExt.Computability.Automata.DA.MathlibDFA
 public import Mathlib.Computability.DFA
 public import Mathlib.Computability.Language
+import Cslib.Computability.Languages.RegularLanguage
 
 /-!
 # Deterministic two-way automata

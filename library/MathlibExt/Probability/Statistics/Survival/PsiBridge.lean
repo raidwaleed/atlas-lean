@@ -290,6 +290,7 @@ noncomputable def productIntegralLInfty (τ : ℝ) (A : 𝔻[τ]) : 𝔻[τ] :=
 theorem productIntegralLInfty_apply {A : 𝔻[τ]} (hA : IsBV A) (t : Set.Icc (0 : ℝ) τ) :
     productIntegralLInfty τ A t = productIntegral (extendIcc A) 0 t := by
   rw [productIntegralLInfty, dite_eq_left_of_eq_true (eq_true hA)]
+  simp
 
 theorem productIntegralLInfty_apply_mk {A : 𝔻[τ]} (hA : IsBV A) {t : ℝ}
     (ht : t ∈ Set.Icc 0 τ) :
@@ -363,7 +364,7 @@ theorem norm_freeze_sub_le (A B : 𝔻[τ]) (u : Set.Icc (0 : ℝ) τ) :
   refine lp.norm_le_of_forall_le (norm_nonneg _) fun t => ?_
   have e : (freeze B u - freeze A u) t =
       (B - A) ⟨max (t : ℝ) u, le_max_of_le_left t.2.1, max_le t.2.2 u.2.2⟩ := by
-    rw [lp.coeFn_sub, lp.coeFn_sub, Pi.sub_apply, Pi.sub_apply]
+    rw [FunLike.coe_sub, FunLike.coe_sub, Pi.sub_apply, Pi.sub_apply]
     rfl
   rw [e]
   exact lp.norm_apply_le_norm ENNReal.top_ne_zero _ _
@@ -405,7 +406,7 @@ theorem duhamel (hΨ : IsPsiOperator τ Ψ D S C) (hD : ∀ A ∈ D, IsBV A) {A 
   obtain ⟨V, hV⟩ := hD A hA
   obtain ⟨W, hW⟩ := hD B hB
   refine lp.ext (funext fun t => ?_)
-  rw [lp.coeFn_sub, Pi.sub_apply, productIntegralLInfty_apply ⟨W, hW⟩,
+  rw [FunLike.coe_sub, Pi.sub_apply, productIntegralLInfty_apply ⟨W, hW⟩,
     productIntegralLInfty_apply ⟨V, hV⟩]
   refine tendsto_nhds_unique ?_ (hΨ.tendsto_duhamel A hA B hB t)
   refine (tendsto_duhamelSum t.2.1 (hV.mono le_rfl t.2.2) (hW.mono le_rfl t.2.2)).congr
@@ -426,7 +427,7 @@ theorem abs_productIntegral_sub_le (hΨ : IsPsiOperator τ Ψ D S C) (hD : ∀ A
   have key : (productIntegralLInfty τ (freeze B u) - productIntegralLInfty τ (freeze A u))
       ⟨t, htI⟩ = Ψ (freeze A u) (freeze B u) (freeze B u - freeze A u) ⟨t, htI⟩ := by
     rw [hΨ.duhamel hD hAu hBu]
-  rw [lp.coeFn_sub, Pi.sub_apply, productIntegralLInfty_apply_mk (hD _ hBu),
+  rw [FunLike.coe_sub, Pi.sub_apply, productIntegralLInfty_apply_mk (hD _ hBu),
     productIntegralLInfty_apply_mk (hD _ hAu), productIntegral_extendIcc_freeze hW u hut ht,
     productIntegral_extendIcc_freeze hV u hut ht] at key
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hΨ.norm_le _ hAu _ hBu)
@@ -452,7 +453,7 @@ theorem norm_sub_le (hΨ : IsPsiOperator τ Ψ D S C) (hτ : 0 ≤ τ) (hD : ∀
   have hM : 0 ≤ M := mul_nonneg (Real.exp_pos _).le (mul_nonneg hC0 (norm_nonneg _))
   have hK : 0 ≤ M * (U τ - U 0) := mul_nonneg hM (hU.sub_nonneg le_rfl hτ le_rfl)
   refine lp.norm_le_of_forall_le hK fun t => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs]
+  rw [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs]
   have hlim := ((hΨ.tendsto_psiSum A hA B hB h hh t).sub
     (hΨ.tendsto_psiSum A hA A hA h hh t)).abs
   refine le_of_tendsto hlim (Eventually.of_forall fun s => ?_)
@@ -535,13 +536,13 @@ theorem continuous_subset_closure_isBV :
   have hg : ∀ t : Set.Icc (0 : ℝ) τ, g t = p.eval (t : ℝ) := fun _ => rfl
   refine ⟨g, ⟨?_, ?_⟩, ?_⟩
   · simp only [hg]
-    exact p.continuous.comp continuous_subtype_val
+    exact p.continuous.comp continuous_subtypeVal
   · refine ⟨_, isControl_of_eqOn (exists_control_of_boundedVariationOn
       (boundedVariationOn_polynomial_eval p hτ)) fun x hx => ?_⟩
     rw [extendIcc_of_mem g hx, hg]
   · rw [dist_eq_norm]
     refine (lp.norm_le_of_forall_le (half_pos hε).le fun t => ?_).trans_lt (half_lt_self hε)
-    rw [lp.coeFn_sub, Pi.sub_apply, hg, Real.norm_eq_abs, abs_sub_comm]
+    rw [FunLike.coe_sub, Pi.sub_apply, hg, Real.norm_eq_abs, abs_sub_comm]
     exact (hpt t).le
 
 /-! ### The bridge -/

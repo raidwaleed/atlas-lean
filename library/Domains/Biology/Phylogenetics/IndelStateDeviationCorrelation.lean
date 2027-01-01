@@ -280,7 +280,7 @@ private lemma measurePreserving_splice (S : Set Coord) :
     · simpa only [splice_of_mem _ _ hi] using measurable_fst.eval
     · simpa only [splice_of_notMem _ _ hi] using measurable_snd.eval
   refine ⟨hm, Measure.eq_infinitePi _ fun s t ht => ?_⟩
-  rw [Measure.map_apply hm (MeasurableSet.pi s.countable_toSet fun i _ => ht i)]
+  rw [Measure.map_apply hm (MeasurableSet.pi s.countable_toSet ht)]
   have hpre : (fun p : IndelNoise × IndelNoise => splice S p.1 p.2) ⁻¹' Set.pi (s : Set Coord) t =
       Set.pi (s.filter (· ∈ S) : Set Coord) t ×ˢ Set.pi (s.filter (· ∉ S) : Set Coord) t := by
     ext p
@@ -294,8 +294,10 @@ private lemma measurePreserving_splice (S : Set Coord) :
       by_cases hS : i ∈ S
       · rw [splice_of_mem _ _ hS]; exact h₁ i hi hS
       · rw [splice_of_notMem _ _ hS]; exact h₂ i hi hS
-  rw [hpre, Measure.prod_prod, noiseLaw, Measure.infinitePi_pi _ fun i _ => ht i,
-    Measure.infinitePi_pi _ fun i _ => ht i, Finset.prod_filter_mul_prod_filter_not]
+  rw [hpre, Measure.prod_prod, noiseLaw,
+    Measure.infinitePi_pi _ fun i hi => ht i (Finset.mem_of_mem_filter i hi),
+    Measure.infinitePi_pi _ fun i hi => ht i (Finset.mem_of_mem_filter i hi),
+    Finset.prod_filter_mul_prod_filter_not]
 
 private lemma integral_prod_splice (S : Set Coord) {X : IndelNoise → ℝ}
     (hX : AEStronglyMeasurable X noiseLaw) :

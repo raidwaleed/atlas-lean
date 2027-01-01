@@ -587,6 +587,7 @@ theorem spectral_domain_action :
       refine ⟨b.repr.symm ⟨_, hm⟩, fun k ↦ ?_⟩
       change inner ℝ (b k) (b.repr.symm _) = _
       rw [← b.repr_apply_apply, b.repr.apply_symm_apply]
+      rfl
   · intro x
     have hg := (spectralOperator b r).mem_graph x
     rw [spectral_graph] at hg

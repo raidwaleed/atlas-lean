@@ -487,7 +487,8 @@ private theorem lintegral_fourier_sq (F : SchwartzMap ℂ ℂ) :
   have hsq (H : SchwartzMap ℂ ℂ) : ENNReal.ofReal (∫ ξ, ‖H ξ‖ ^ 2) =
       ∫⁻ ξ, ENNReal.ofReal (‖H ξ‖ ^ 2) :=
     ofReal_integral_eq_lintegral_ofReal
-      ((memLp_two_iff_integrable_sq_norm H.continuous.aestronglyMeasurable).mp (H.memLp 2))
+      ((memLp_two_iff_integrable_sq_norm H.continuous.aestronglyMeasurable).mp
+        (H.memLp 2 two_ne_zero))
       (Filter.Eventually.of_forall fun _ ↦ by positivity)
   rw [← hsq F, ← SchwartzMap.integral_norm_sq_fourier, hsq]
   exact lintegral_congr fun ξ ↦ (ENNReal.ofReal_pow (norm_nonneg _) 2).symm
@@ -716,12 +717,12 @@ private theorem bessel {s : ℝ} (hs : 0 < s) {f : ℝ → ℂ} (hf : Measurable
     · simp [h, Set.indicator_of_notMem hv]
   have hsum := hasSum_sq_fourierCoeffOn hT0 hh
   have hle := sum_le_hasSum F (fun i _ ↦ by positivity) hsum
-  have hcoef (m : ℤ) : fourierCoeffOn hT0 h m =
+  have hcoef (m : ℤ) : AddCircle.fourierCoeffOn hT0 h m =
       (T⁻¹ : ℂ) * ∫ v in Set.Ioc 0 s, f v * Complex.exp ((-(m * v / s) : ℝ) * Complex.I) := by
     rw [fourierCoeffOn_eq_integral, intervalIntegral.integral_of_le hT0.le, sub_zero, one_div,
       Complex.real_smul, Complex.ofReal_inv]
     congr 1
-    have e (v : ℝ) : fourier (-m) (v : AddCircle T) • h v = (Set.Ioc 0 s).indicator
+    have e (v : ℝ) : AddCircle.fourier (-m) (v : AddCircle T) • h v = (Set.Ioc 0 s).indicator
         (fun v ↦ f v * Complex.exp ((-(m * v / s) : ℝ) * Complex.I)) v := by
       by_cases hv : v ∈ Set.Ioc 0 s
       · simp only [h, Set.indicator_of_mem hv, smul_eq_mul]

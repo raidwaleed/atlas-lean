@@ -1500,7 +1500,7 @@ private lemma walx_memLp {α : Type*} [MeasurableSpace α] {μ : Measure α} {f 
     {g : α → ℝ} (hf : ∀ n, MemLp (f n) 2 μ)
     (h : Tendsto (fun n => eLpNorm (f n - g) 2 μ) atTop (𝓝 0)) : MemLp g 2 μ := by
   obtain ⟨n, hn⟩ := (h.eventually (gt_mem_nhds ENNReal.zero_lt_top)).exists
-  have h1 : MemLp (f n - g) 2 μ := hn
+  have h1 : MemLp (f n - g) 2 μ := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hn
   have h2 := (hf n).sub h1
   simpa using h2
 
@@ -10776,7 +10776,7 @@ private lemma sd_elem {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace (
     fun j => measurableSet_Ioc, fun j => measure_Ioc_lt_top,
         fun j => a (e.symm j).1.1 (e.symm j).1.2,
     fun j => ?_, fun j => ⟨A, hA _ _⟩⟩, fun q ω => ?_, fun W ω => ?_⟩
-  · exact Subtype.mk_le_mk.2 (mul_le_mul_of_nonneg_right (by linarith) hτ.le)
+  · exact Nonneg.mk_le_mk.2 (mul_le_mul_of_nonneg_right (by linarith) hτ.le)
   · exact (ham _ _ _ rfl).stronglyMeasurable
   · rw [← Finset.sum_coe_sort S]
     exact Equiv.sum_comp e.symm (fun c : S => a c.1.1 c.1.2 ω *

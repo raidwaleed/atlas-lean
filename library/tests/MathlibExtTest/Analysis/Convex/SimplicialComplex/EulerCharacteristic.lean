@@ -30,7 +30,7 @@ variable {E : Type} [AddCommGroup E] [Module ℝ E] [DecidableEq E]
 theorem toFinset_simplexComplex (S : Finset E) (hS : AffineIndependent ℝ ((↑) : S → E)) :
     (simplexComplex_faces_finite S hS).toFinset = S.powerset.erase ∅ := by
   ext t
-  simp [simplexComplex, Finset.nonempty_iff_ne_empty]
+  simp [simplexComplex]
 
 /-- The faces of the boundary of the simplex on `S` are the nonempty proper subsets of `S`. -/
 theorem toFinset_boundaryComplex (S : Finset E) (hS : AffineIndependent ℝ ((↑) : S → E)) :

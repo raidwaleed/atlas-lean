@@ -17,6 +17,7 @@ import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Complex.Schwarz
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # A complex surface exhausted by balls

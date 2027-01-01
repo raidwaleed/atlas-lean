@@ -136,6 +136,7 @@ example : (BitVec.ofNat 2 1 + BitVec.ofNat 2 1).toPolynomial = X := by
   have h1' : 1 ≠ i := Ne.symm h1
   rw [BitVec.getLsbD_of_ge _ _ hi]
   simp [h1']
+  omega
 
 example : (BitVec.ofNat 2 1 ^^^ BitVec.ofNat 2 1).toPolynomial = 0 := by
   rw [show BitVec.ofNat 2 1 ^^^ BitVec.ofNat 2 1 = BitVec.ofNat 2 0 by decide]
@@ -166,6 +167,7 @@ example : (BitVec.ofNat 3 6).toPolynomial = X + X ^ 2 := by
   have h1' : 1 ≠ i := Ne.symm h1
   rw [BitVec.getLsbD_of_ge _ _ hi]
   simp [h1', h2]
+  omega
 
 /-- Width-zero and width-one monic moduli. -/
 example : (BitVec.ofNat 0 0).monicModulus = 1 := by
@@ -195,6 +197,7 @@ example : (BitVec.ofNat 3 3).monicModulus = X ^ 3 + X + 1 := by
   have h1' : 1 ≠ i := Ne.symm h1
   rw [BitVec.getLsbD_of_ge _ _ hi]
   simp [coeff_add, Polynomial.coeff_X, Polynomial.coeff_one, h0, h1', h3]
+  omega
 
 example : (BitVec.ofNat 3 3).monicModulus.Monic :=
   BitVec.monicModulus_monic _

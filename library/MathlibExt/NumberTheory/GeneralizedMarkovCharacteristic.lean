@@ -11,6 +11,8 @@ module
 public import Mathlib.Algebra.Group.Nat.Defs
 public import Mathlib.Algebra.Order.Ring.Int
 public import Mathlib.Data.Int.Basic
+import Mathlib.Algebra.Order.Ring.Abs
+import Mathlib.Algebra.Ring.Divisibility.Basic
 import Mathlib.RingTheory.Coprime.Basic
 import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Tactic.LinearCombination

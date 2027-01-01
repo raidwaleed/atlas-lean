@@ -390,7 +390,8 @@ private lemma Separated.strong (h : Separated G) : IsStronglyChordal G := by
     have far (i j) (hij : i < j) (hj : j < p.length) (hodd : (j - i) % 2 = 1)
         (hl : 3 ≤ j - i) (hu : j - i + 3 ≤ p.length) : ¬Near G (p.getVert i) (p.getVert j) := by
       rintro (he | ha)
-      · exact hij.ne (hc.getVert_injOn' (by change i ≤ _; omega) (by change j ≤ _; omega) he)
+      · exact hij.ne (hc.getVert_injOn' (by rw [Set.mem_Iio]; omega)
+          (by rw [Set.mem_Iio]; omega) he)
       · exact hno ⟨i, j, hij, hj, Nat.odd_iff.mpr hodd, hl, hu, ha⟩
     have edge (i) (hi : i < p.length) : Near G (p.getVert i) (p.getVert (i + 1)) :=
       .inr (p.adj_getVert_succ hi)

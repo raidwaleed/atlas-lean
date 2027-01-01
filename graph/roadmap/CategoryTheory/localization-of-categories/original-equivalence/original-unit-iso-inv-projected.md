@@ -1,3 +1,4 @@
 # Original Unit Iso inv projected
 
-The full projected unit inverse is the original given inverse source component.
+The full projected unit inverse is the original given inverse source component, along the
+object equality of `originalForwardInverse_projection`.

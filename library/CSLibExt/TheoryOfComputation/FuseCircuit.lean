@@ -14,6 +14,7 @@ public import Mathlib.Order.Bounds.Defs
 public import Mathlib.Order.FixedPoints
 public import Mathlib.Order.Iterate
 public import Mathlib.Order.OmegaCompletePartialOrder
+import Mathlib.Order.BourbakiWitt
 
 /-!
 # Fuse circuits
@@ -167,7 +168,7 @@ Source: [H. Cairns, *Some Halting Problems for Abelian Sandpiles Are Undecidable
 Three*][cairns2018sandpiles] (not read; unverified); read in arXiv:1508.00161v2 (§2.1, p. 8). -/
 theorem finalState_eq_iUnion (S₀ : Set W) : C.finalState S₀ = ⋃ i, C.step^[i] S₀ := by
   let F := OmegaCompletePartialOrder.ContinuousHom.ofFun C.step C.ωScottContinuous_step
-  let c := OmegaCompletePartialOrder.fixedPoints.iterateChain F S₀ (C.subset_step S₀)
+  let c := OmegaCompletePartialOrder.fixedPoints.iterateChain F.toOrderHom S₀ (C.subset_step S₀)
   have h : IsLeast {S | S₀ ⊆ S ∧ C.step S = S} (OmegaCompletePartialOrder.ωSup c) :=
     ⟨⟨OmegaCompletePartialOrder.le_ωSup c 0,
         OmegaCompletePartialOrder.fixedPoints.ωSup_iterate_mem_fixedPoint F S₀ (C.subset_step S₀)⟩,

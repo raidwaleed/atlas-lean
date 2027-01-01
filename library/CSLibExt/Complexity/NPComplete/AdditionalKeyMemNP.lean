@@ -15,6 +15,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
 import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Databases.ClosureCertificates
+import Mathlib.Data.List.Flatten
 
 /-!
 # ADDITIONAL KEY belongs to NP

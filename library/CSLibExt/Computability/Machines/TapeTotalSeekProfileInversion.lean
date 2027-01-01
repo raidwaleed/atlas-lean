@@ -77,7 +77,7 @@ theorem recover {n : Nat} (pos : 0 < n) (F : Nat → Int) :
       · rw [ite_eq_left le,abs_of_nonneg (by omega),abs_of_nonneg (by omega)]; ring
       · rw [ite_eq_right le,abs_of_nonpos (by omega),abs_of_nonpos (by omega)]; ring
     have pre (j : Nat) (h : j ≤ n+1) : initialMass n F j=mass j := by
-      rw [initialMass,total]; split_ifs with z out
+      rw [initialMass]; dsimp only; rw [total]; split_ifs with z out
       · subst j; simp [mass]
       · congr 1; omega
       · obtain ⟨a,rfl⟩ := Nat.exists_eq_succ_of_ne_zero z; have d := slope a (by omega)

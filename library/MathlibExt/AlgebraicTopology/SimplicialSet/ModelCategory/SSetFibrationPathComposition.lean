@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 
-import MathlibExt.AlgebraicTopology.SimplicialSet.StdSimplexCompat
+import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 public import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
 
 /-!

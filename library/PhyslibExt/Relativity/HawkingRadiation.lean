@@ -405,7 +405,7 @@ public lemma bogoliubov_inVacuum_number_expectation (α β : ℂ) :
   unfold fockInner inVacuum fockKet
   rw [Finsupp.sum_single_index (by simp)]
   simp only [map_one, one_mul, Finsupp.coe_add, Finsupp.coe_smul, Pi.add_apply, Pi.smul_apply,
-    smul_eq_mul, Finsupp.single_apply, show (2 : ℕ) ≠ 0 by decide, ↓reduceIte,
+    smul_eq_mul, Finsupp.single_apply, show (0 : ℕ) ≠ 2 by decide, ↓reduceIte,
     mul_zero, zero_add, mul_one]
   rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
 

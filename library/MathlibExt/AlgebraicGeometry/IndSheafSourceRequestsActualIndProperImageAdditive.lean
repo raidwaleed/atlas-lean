@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.IndSheafPushforwardModels
 public import MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels
+import Mathlib.Algebra.Category.Grp.AB
 import Mathlib.CategoryTheory.Limits.Indization.Category
 import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor

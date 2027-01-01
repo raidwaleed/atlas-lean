@@ -55,8 +55,8 @@ private theorem gradient_zero (β : ℝ) (hβ : 0 ≤ β) (W : Weights 1 0) (t :
 private theorem free_cost_derivative (W : Weights 1 0) (t : ℝ) :
     weightDerivative (fun V => outputCost neuron t (response 0 V t)) W 0 (.inr 0) =
       W 0 (.inr 0) := by
-  have hp := (hasFDerivAt_apply (𝕜 := ℝ) (Sum.inr (0 : Fin 1)) (W 0)).comp W
-    (hasFDerivAt_apply (𝕜 := ℝ) (0 : Fin 1) W)
+  have hp := (hasFDerivAt_apply (𝕜 := ℝ) (Sum.inr (0 : Fin 1)) (W 0)).comp
+    (E := Fin 1 → Fin 0 ⊕ Fin 1 → ℝ) W (hasFDerivAt_apply (𝕜 := ℝ) (0 : Fin 1) W)
   have h := congrArg (fun L : Weights 1 0 →L[ℝ] ℝ => L (Matrix.single 0 (.inr 0) 1))
     ((hp.pow 2).mul_const (2 : ℝ)⁻¹).fderiv
   simp only [weightDerivative, outputCost, neuron, response, add_zero, inv_one, mul_one,

@@ -11,6 +11,7 @@ public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesClawFreeDefs
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
 import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import Mathlib.Data.List.Flatten
 
 /-!
 # PARTITION INTO CLIQUES on claw-free graphs belongs to NP

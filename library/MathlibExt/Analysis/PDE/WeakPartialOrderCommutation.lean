@@ -128,7 +128,7 @@ private lemma exists_weakDeriv_memLp (hu : MemSobolevOn k p Ω u) (hp : 1 ≤ p)
   have hfin := ENNReal.sum_lt_top.mp hu.2 m hmem
   simp only [weakDerivNorm, iInf_lt_iff] at hfin
   obtain ⟨g, ⟨_, hgw⟩, hg⟩ := hfin
-  exact ⟨g, hgw, hg⟩
+  exact ⟨g, hgw, (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').mpr hg⟩
 
 public section
 
@@ -167,7 +167,7 @@ theorem weak_partial_order_commute {n k : ℕ} {p : ℝ≥0∞} {Ω : Set (E n)}
   · intro β hβ
     have hb : ∑ i, β i ≤ k + 1 - ∑ i, α i := (Finset.mem_filter.mp hβ).2
     obtain ⟨w, _, hw, hwp⟩ := extend β (by omega)
-    exact (iInf₂_le w ⟨hwp.aestronglyMeasurable, hw⟩).trans_lt hwp
+    exact (iInf₂_le w ⟨hwp.aestronglyMeasurable, hw⟩).trans_lt hwp.eLpNorm_lt_top
   · intro β h
     obtain ⟨vβ, hvβ, _⟩ := exists_weakDeriv_memLp hu hp β (by omega)
     obtain ⟨w, hw, hβw, _⟩ := extend β h

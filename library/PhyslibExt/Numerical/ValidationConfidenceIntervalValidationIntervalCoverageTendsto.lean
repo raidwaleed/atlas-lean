@@ -179,7 +179,7 @@ private lemma tendsto_acceptance {A B : ℕ → Ω → ℝ} {q : ℝ}
     · exact Or.inr (by simp only [Set.mem_singleton_iff]; linarith)
   have h := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto'
     hpair.tendsto hnull
-  simp only [ProbabilityMeasure.coe_mk] at h
+  simp only [Measure.coe_toProbabilityMeasure] at h
   rw [Measure.map_apply (by fun_prop) hC] at h
   have hset : (fun x : ℝ => (x, q)) ⁻¹' C = Set.Icc (-q) q := by
     ext x

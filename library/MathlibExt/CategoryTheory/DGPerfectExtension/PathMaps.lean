@@ -73,8 +73,9 @@ def snd : pathModule M N ⟶ N :=
       intro i
       rw [path_d]
       refine ModuleCat.hom_ext (LinearMap.ext fun v => term_ext M N (l := i) rfl ?_ rfl ?_)
-      · exact map_zero ((V M x).d i (i + 1)).hom
-      · change 0 - (V M x).d (i - 1) i 0 = 0
+      · symm; exact map_zero ((V M x).d i (i + 1)).hom
+      · symm
+        change 0 - (V M x).d (i - 1) i 0 = 0
         rw [map_zero, sub_zero])
 
 /-- Add the contractible coordinate to the composite with the given module map. -/

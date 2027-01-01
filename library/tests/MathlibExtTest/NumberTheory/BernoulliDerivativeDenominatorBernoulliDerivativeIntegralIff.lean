@@ -67,6 +67,7 @@ example : polynomialDenominator (Polynomial.bernoulli 2) ≠
 private theorem denom_bernoulli_two : polynomialDenominator (Polynomial.bernoulli 2) = 6 := by
   have h₂ : _root_.bernoulli 2 = 1 / 6 := by
     rw [bernoulli_eq_bernoulli'_of_ne_one (by decide : 2 ≠ 1), bernoulli'_two]
+    simp
   apply Nat.dvd_antisymm
   · rw [polynomialDenominator_dvd_iff]
     intro i
@@ -119,7 +120,9 @@ private theorem denom_bernoulli_six :
       · simpa only [coeff_natCast_mul, coeff_bernoulli, ite_eq_left hi] using h i hi
       · simp [coeff_bernoulli, hi]
     · have hd := coeff_den_dvd_polynomialDenominator ((a : ℚ[X]) * Polynomial.bernoulli 6) 0
-      simpa [coeff_bernoulli, h0] using hd
+      have hc : ((a : ℚ[X]) * Polynomial.bernoulli 6).coeff 0 = (a : ℚ) * _root_.bernoulli 6 := by
+        simp [coeff_bernoulli]
+      rwa [hc, h0] at hd
   have h₁ := compute 1 42 (by decide +kernel) (by
     intro i hi
     interval_cases i <;> decide +kernel)

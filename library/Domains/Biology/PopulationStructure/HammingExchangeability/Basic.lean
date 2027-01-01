@@ -11,6 +11,7 @@ module
 public import Mathlib.InformationTheory.Hamming
 public import MathlibExt.Probability.Statistics.UStatistic
 public import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity

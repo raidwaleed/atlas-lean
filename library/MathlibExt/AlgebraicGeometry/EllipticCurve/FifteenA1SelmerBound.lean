@@ -37,6 +37,7 @@ public import Mathlib.Data.Rat.Defs
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Algebra.Order.Field.Basic
 
 @[expose] public section
 

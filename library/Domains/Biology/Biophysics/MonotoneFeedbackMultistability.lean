@@ -992,7 +992,7 @@ private theorem exists_radius_quadratic_nonpos {G : (Fin n → ℝ) → Fin n �
     linarith
   have hPw (w : Fin n → ℝ) : ‖P *ᵥ w‖ ≤ Kp * ‖w‖ := by
     have := (LinearMap.toContinuousLinearMap (Matrix.toLin' P)).le_opNorm w
-    simpa [Matrix.toLin'_apply] using this
+    simpa [hKp, Matrix.toLin'_apply] using this
   have hstrict := hG.contDiffAt.hasStrictFDerivAt hA one_ne_zero
   obtain ⟨r, hr, hrem⟩ := Metric.eventually_nhds_iff.1 (hstrict.isLittleO.def hκ0)
   have hrem' : ∀ a ∈ ball x₀ r, ∀ b ∈ ball x₀ r,

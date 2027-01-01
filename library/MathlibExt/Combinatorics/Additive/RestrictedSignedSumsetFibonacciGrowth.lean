@@ -97,6 +97,7 @@ private theorem signedTriple {A : Finset ℤ} {p q r : ℤ}
     signedSupport.mpr ⟨B, hBA, hB, {q, r}, by simp [insert_subset_iff, hqB, hrB], ?_⟩⟩ <;>
     simp [hsum, sum_insert, hqr] <;> ring
 
+set_option maxHeartbeats 800000 in
 private theorem fibonacciBase (a : Fin 4 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
     (hgrowth : a 1 + a 2 ≤ a 3) : 17 ≤ (restrictedSignedSumset 3 (orderedFinset a)).card := by
   let x := a 0

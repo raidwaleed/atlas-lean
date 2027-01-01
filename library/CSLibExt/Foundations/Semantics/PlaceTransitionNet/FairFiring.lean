@@ -10,6 +10,7 @@ module
 public import CSLibExt.Foundations.Semantics.LTS.Fairness
 public import CSLibExt.Foundations.Semantics.PlaceTransitionNet
 import Cslib.Foundations.Data.OmegaSequence.InfOcc
+import Mathlib.Order.Filter.Cofinite
 
 /-!
 # Fair firing sequences of Petri nets

@@ -16,10 +16,10 @@ namespace MathlibExtTest.Algebra.BirkhoffMarkovDegreeAIMComputationProblem16
 
 open MathlibExt.Algebra.BirkhoffMarkovDegreeAIMComputationProblem16Wanted
 
-example : RingHom.ker (birkhoffToricMap ℚ 4) = Ideal.span (birkhoffBinomials ℚ 4 3) :=
+example : RingHom.ker (RingHomClass.toRingHom (birkhoffToricMap ℚ 4)) = Ideal.span (birkhoffBinomials ℚ 4 3) :=
   (birkhoffMarkovDegreeThree_holds ℚ 4 (by decide)).1
 
-example : RingHom.ker (birkhoffToricMap ℚ 4) ≠ Ideal.span (birkhoffBinomials ℚ 4 2) :=
+example : RingHom.ker (RingHomClass.toRingHom (birkhoffToricMap ℚ 4)) ≠ Ideal.span (birkhoffBinomials ℚ 4 2) :=
   (birkhoffMarkovDegreeThree_holds ℚ 4 (by decide)).2
 
 end MathlibExtTest.Algebra.BirkhoffMarkovDegreeAIMComputationProblem16

@@ -232,7 +232,7 @@ The index sign is the one forced by the `+2πi` inverse convention of
 `PW.rep` and the `fourier (-n)` convention of `fourierCoeffOn`. -/
 theorem fourierCoeff_eq_sample {B T : ℝ} (hB : 0 < B) (hT : 0 < T)
     (hle : 2 * B * T ≤ 1) {g : ℝ → ℂ} (n : ℤ) :
-    fourierCoeffOn (show (-(1 / (2 * T)) : ℝ) < 1 / (2 * T) by
+    AddCircle.fourierCoeffOn (show (-(1 / (2 * T)) : ℝ) < 1 / (2 * T) by
       rw [neg_lt_self_iff]
       positivity) (bandExt B g) n
       = (T : ℂ) * rep B g (-(n : ℝ) * T) := by
@@ -251,7 +251,7 @@ theorem fourierCoeff_eq_sample {B T : ℝ} (hB : 0 < B) (hT : 0 < T)
     neg_le_self_iff.mpr (le_of_lt (by positivity : (0:ℝ) < 1 / (2 * T)))
   have hBB : -B ≤ B := neg_le_self_iff.mpr (le_of_lt hB)
   have haB : -(1 / (2 * T)) ≤ -B := neg_le_neg_iff.mpr hBle
-  rw [fourierCoeffOn_eq_integral, hba, one_div_one_div, Complex.real_smul]
+  rw [AddCircle.fourierCoeffOn_eq_integral, hba, one_div_one_div, Complex.real_smul]
   unfold rep
   congr 1
   rw [integral_window_eq_integral_band hab' hBB haB hBle]

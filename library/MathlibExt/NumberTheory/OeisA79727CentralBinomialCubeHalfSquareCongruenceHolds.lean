@@ -524,7 +524,7 @@ private theorem velu_reflect_F {p : ℕ} :
     have h2 : i ≠ 1 := by omega
     have h3 : i ≠ 2 := by omega
     have h4 : i ≠ 3 := by omega
-    simp [coeff_X, coeff_one, coeff_X_pow, coeff_C, h1, h3, h4, Ne.symm h2]
+    simp [coeff_X, coeff_one, coeff_X_pow, coeff_C, h1, h2, h3, h4]
 
 private theorem velu_F_coeff {p k : ℕ} [Fact p.Prime] (hpk : p = 2 * k + 3)
     (h7 : (-7 : ZMod p) ^ (k + 1) = -1) :

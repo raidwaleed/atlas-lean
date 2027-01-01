@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Multiset
 import Mathlib.Combinatorics.Additive.ErdosGinzburgZiv
+import Mathlib.Data.Multiset.Fintype
 
 /-!
 # Extending progressions in sums of submultisets

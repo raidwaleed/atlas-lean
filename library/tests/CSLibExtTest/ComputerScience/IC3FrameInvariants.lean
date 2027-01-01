@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.ComputerScience.IC3FrameInvariants
+import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # Tests for frame invariants of IC3

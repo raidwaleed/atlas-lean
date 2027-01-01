@@ -252,7 +252,7 @@ private theorem sound {i : ChordalEdgeDeletionInstance} {c : Witness} (h : check
         ↑(ds.map fun d => s(d.1, d.2)).toFinset := by
       rintro _ ⟨e, ⟨he, hne⟩, rfl⟩
       induction e using Sym2.ind with
-      | h u v =>
+      | mk u v =>
         rw [SimpleGraph.mem_edgeSet] at he hne
         obtain ⟨-, huv⟩ := (hG u v).1 he
         have hj : joined ds u v = true := by

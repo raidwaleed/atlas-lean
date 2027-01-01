@@ -305,7 +305,7 @@ private theorem sparse_sumAbsCoeffs_le (s : Finset ℕ) (e : ℕ → ℕ) (a : �
   have hsingle : ∀ n b, (∑ i ∈ r, ‖(monomial n b : ℂ[X]).coeff i‖) ≤ ‖b‖ := by
     intro n b
     simp only [coeff_monomial, Finsupp.single_apply, apply_ite norm, norm_zero]
-    simp only [Finset.sum_ite_eq]
+    simp only [Finset.sum_ite_eq, eq_comm]
     split_ifs <;> simp
   change (∑ i ∈ r, ‖f.coeff i‖) ≤ _
   calc

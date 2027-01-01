@@ -415,7 +415,7 @@ private theorem hamiltonian_of_order (hw : Simple n es) (h3 : 3 ≤ n) (hl : n �
         omega, List.nil_append, List.filterMap_cons_none hn₁, List.filterMap_cons_some hz₂,
       List.filterMap_cons_none hn₂, List.filterMap_nil, ← List.map_coe_finRange_eq_range,
       List.map_map, List.filterMap_map]
-    exact congrArg (· ++ [z]) ((List.filterMap_congr fun v _ =>
+    exact congrArg (· ++ [z]) ((List.filterMap_congr rfl fun v _ =>
       label_eq_some.2 ⟨rfl, Nat.le_add_right _ _⟩).trans List.filterMap_some)
   have hc₄ := (List.perm_cons z).1 (hc₃.trans List.perm_append_comm)
   refine .of_cyclic_list _ (z :: c) (by simp) ?_

@@ -11,6 +11,7 @@ public import Mathlib.RingTheory.Polynomial.Pochhammer
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Tactic
 
 /-! # Calibrated probes of nonsymmetric Boolean scores on Hamming layers -/

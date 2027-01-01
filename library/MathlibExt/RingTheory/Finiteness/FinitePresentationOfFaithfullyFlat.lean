@@ -139,18 +139,19 @@ private theorem of_surjective_of_faithfullyFlat_baseChange {A' A B' : Type*} [Co
     exact add_mem ((Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_insert y _)) :
       algebraMap A' (A' ⧸ J) y = 0) ▸ zero_mem _) (h𝔞q ha)
   -- `Q` and `J` generate the same ideal of `B'`, hence of `(A' ⧸ J) ⊗[A'] B'`.
-  have hker : Q.map (algebraMap A' B') ≤ RingHom.ker
-      (Algebra.TensorProduct.includeRight : B' →ₐ[A'] (A' ⧸ J) ⊗[A'] B') := by
+  have hker : Q.map (algebraMap A' B') ≤ RingHom.ker (RingHomClass.toRingHom
+      (Algebra.TensorProduct.includeRight : B' →ₐ[A'] (A' ⧸ J) ⊗[A'] B')) := by
     refine (hsQ.trans_le (Ideal.span_le.mpr ?_) :)
     rw [Finset.coe_image]
     rintro _ ⟨x, hx, rfl⟩
     have hxJ : algebraMap A' (A' ⧸ J) x = 0 :=
       Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_insert_of_mem y hx))
-    rw [SetLike.mem_coe, RingHom.mem_ker, AlgHom.commutes,
+    rw [SetLike.mem_coe, RingHom.mem_ker, RingHom.coe_coe, AlgHom.commutes,
       IsScalarTower.algebraMap_apply A' (A' ⧸ J), hxJ, map_zero]
   have hQJ : Q ≤ J := fun q hq ↦ by
     have hq' := hker (Ideal.mem_map_of_mem _ hq)
-    rw [RingHom.mem_ker, AlgHom.commutes, IsScalarTower.algebraMap_apply A' (A' ⧸ J)] at hq'
+    rw [RingHom.mem_ker, RingHom.coe_coe, AlgHom.commutes,
+      IsScalarTower.algebraMap_apply A' (A' ⧸ J)] at hq'
     exact Ideal.Quotient.eq_zero_iff_mem.mp
       (FaithfulSMul.algebraMap_injective (A' ⧸ J) ((A' ⧸ J) ⊗[A'] B') (hq'.trans (map_zero _).symm))
   exact .of_surjective (f := Algebra.ofId A' A) h

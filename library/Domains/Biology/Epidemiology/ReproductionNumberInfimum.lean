@@ -81,8 +81,8 @@ theorem isHurwitz_add_smul_iff {r : ℝ} (hr : 0 < r) :
   have hscale : R0 p.F (r • (-p.V)) = R0 p.F (-p.V) / r := by
     rw [R0, hinv, Matrix.mul_smul, spectralRadius_eq_of_unital,
       scaled_spectrum _ (inv_pos.mpr hr), iSup_image, R0, spectralRadius_eq_of_unital]
-    simp only [nnNorm_mul, ENNReal.coe_mul, ← ENNReal.mul_iSup, ENNReal.toReal_mul,
-      ENNReal.coe_toReal, coe_nnNorm, Complex.norm_real, Real.norm_of_nonneg (inv_pos.mpr hr).le,
+    simp only [eNorm_mul, ← ENNReal.mul_iSup, ENNReal.toReal_mul,
+      toReal_eNorm, Complex.norm_real, Real.norm_of_nonneg (inv_pos.mpr hr).le,
       inv_mul_eq_div]
   rw [show p.F + r • p.V = p.F - r • (-p.V) by rw [smul_neg, sub_neg_eq_add],
     isHurwitz_sub_iff_R0_lt_one p.infection_nonneg hM, hscale, div_lt_iff₀ hr, one_mul]

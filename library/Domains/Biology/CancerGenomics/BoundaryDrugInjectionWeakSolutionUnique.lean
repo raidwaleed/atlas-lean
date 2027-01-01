@@ -11,6 +11,7 @@ module
 public import Domains.Biology.CancerGenomics.BoundaryDrugInjection
 import all Domains.Biology.CancerGenomics.BoundaryDrugInjectionTumourDecay
 import Domains.Biology.CancerGenomics.BoundaryDrugInjectionDecay
+import Mathlib.Algebra.Module.LinearMap.DivisionRing
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -960,8 +961,9 @@ private theorem chain_strip_le {A : Set (ℝ × E n)} {f g : ℝ × E n → ℝ}
       (eLpNorm f 2 volume).toReal * (eLpNorm g 2 volume).toReal := by
   refine (abs_integral_mul_le (hf.mono_measure Measure.restrict_le_self)
     (hg.mono_measure Measure.restrict_le_self)).trans ?_
-  exact mul_le_mul (ENNReal.toReal_mono hf.ne (eLpNorm_mono_measure _ Measure.restrict_le_self))
-    (ENNReal.toReal_mono hg.ne (eLpNorm_mono_measure _ Measure.restrict_le_self))
+  exact mul_le_mul
+    (ENNReal.toReal_mono hf.eLpNorm_ne_top (eLpNorm_mono_measure _ Measure.restrict_le_self))
+    (ENNReal.toReal_mono hg.eLpNorm_ne_top (eLpNorm_mono_measure _ Measure.restrict_le_self))
     ENNReal.toReal_nonneg ENNReal.toReal_nonneg
 
 open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted (avg tendsto_avg) in
@@ -969,7 +971,8 @@ private theorem chain_avg_mem {f : ℝ × E n → ℝ} (hf : MemLp f 2 volume) {
     (hh : ∀ k, 0 < h k) (h0 : Tendsto h atTop (𝓝 0)) :
     ∀ᶠ k in atTop, MemLp (avg (h k) f) 2 volume := by
   filter_upwards [(tendsto_avg hf hh h0).eventually_lt_const ENNReal.zero_lt_top] with k hk
-  have : MemLp (fun p => avg (h k) f p - f p) 2 volume := hk
+  have : MemLp (fun p => avg (h k) f p - f p) 2 volume :=
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hk
   exact (this.add hf).ae_eq (ae_of_all _ fun p => sub_add_cancel _ _)
 
 private theorem chain_window {f : ℝ × E n → ℝ} (hΩ : MeasurableSet Ω) (hf : Integrable f volume)
@@ -1068,8 +1071,9 @@ private theorem chain_lim_shift {f g : ℝ × E n → ℝ} (hf : MemLp f 2 volum
     congr 1
     funext p
     simp
-  have e3 := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨(hk.sub hf).ne, hf.ne⟩) e2
-  rw [ENNReal.toReal_add (hk.sub hf).ne hf.ne] at e3
+  have e3 := ENNReal.toReal_mono
+    (ENNReal.add_ne_top.mpr ⟨(hk.sub hf).eLpNorm_ne_top, hf.eLpNorm_ne_top⟩) e2
+  rw [ENNReal.toReal_add (hk.sub hf).eLpNorm_ne_top hf.eLpNorm_ne_top] at e3
   have e4 : (g - fun z => g (z - (h k, 0))) = fun z => g z - g (z - (h k, 0)) := rfl
   rw [e4] at e1
   change _ * (eLpNorm (fun z => g z - g (z - (h k, 0))) 2 volume).toReal ≤ _
@@ -1138,7 +1142,7 @@ private theorem chain_memLp_of_tendsto {α : Type*} [MeasurableSpace α] {μ : M
     {g : α → ℝ} (hf : ∀ k, MemLp (f k) 2 μ)
     (h : Tendsto (fun k => eLpNorm (f k - g) 2 μ) atTop (𝓝 0)) : MemLp g 2 μ := by
   obtain ⟨k, hk⟩ := (h.eventually_lt_const ENNReal.zero_lt_top).exists
-  have h1 : MemLp (f k - g) 2 μ := hk
+  have h1 : MemLp (f k - g) 2 μ := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hk
   exact ((hf k).sub h1).ae_eq (ae_of_all _ fun x => by simp)
 
 open WantedExt.Biology.CancerGenomics.BoundaryDrugInjectionWanted (avg zeroExt
@@ -1888,7 +1892,8 @@ private theorem contr_energy {τ : ℝ} (hΩ : IsSmoothBoundedDomain Ω) {w : �
     have hmem {f : ℝ × E n → ℝ} (hf : MemLp f 2 volume) :
         ∀ᶠ k in atTop, MemLp (avg (η k) f) 2 volume := by
       filter_upwards [(tendsto_avg hf hη hη0).eventually_lt_const ENNReal.zero_lt_top] with k hk
-      have : MemLp (fun p => avg (η k) f p - f p) 2 volume := hk
+      have : MemLp (fun p => avg (η k) f p - f p) 2 volume :=
+        (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hk
       exact (this.add hf).ae_eq (ae_of_all _ fun p => sub_add_cancel _ _)
     filter_upwards [hη0.eventually (gt_mem_nhds (sub_pos.mpr h2)), hmem hG2,
       eventually_all.mpr fun i => hmem (hA2 i)] with k hk hGk hAk
@@ -1957,8 +1962,8 @@ private theorem contr_energy {τ : ℝ} (hΩ : IsSmoothBoundedDomain Ω) {w : �
         (hu : MemLp u 2 (cylMeasure τ Ω)) : |∫ p, D f k p * u p ∂ν.prod μ| ≤
         (eLpNorm (D f k) 2 volume).toReal * (eLpNorm u 2 (cylMeasure τ Ω)).toReal :=
       (abs_integral_mul_le ((hfk.sub hf).mono_measure hνV) (hu.mono_measure hνQ)).trans
-        (mul_le_mul (ENNReal.toReal_mono (hfk.sub hf).ne (eLpNorm_mono_measure _ hνV))
-          (ENNReal.toReal_mono hu.ne (eLpNorm_mono_measure _ hνQ)) ENNReal.toReal_nonneg
+        (mul_le_mul (ENNReal.toReal_mono (hfk.sub hf).eLpNorm_ne_top (eLpNorm_mono_measure _ hνV))
+          (ENNReal.toReal_mono hu.eLpNorm_ne_top (eLpNorm_mono_measure _ hνQ)) ENNReal.toReal_nonneg
           ENNReal.toReal_nonneg)
     rw [integral_sub hT1 (integrable_finsetSum _ fun i _ => hT2 i),
       integral_finsetSum _ fun i _ => hT2 i, sub_eq_add_neg, ← Finset.sum_neg_distrib]
@@ -3512,7 +3517,7 @@ private theorem trace_l1 (hΩ : IsSmoothBoundedDomain Ω) : ∃ C : ℝ, 0 ≤ C
   have hr {ν : Measure (E n)} [IsFiniteMeasure ν] {f : E n → ℝ} (hf : MemLp f 2 ν) :
       ∫ x, |f x| ∂ν = (eLpNorm f 1 ν).toReal ∧ eLpNorm f 1 ν ≠ ⊤ := by
     have h1 : MemLp f 1 ν := hf.mono_exponent (by norm_num)
-    refine ⟨?_, h1.ne⟩
+    refine ⟨?_, h1.eLpNorm_ne_top⟩
     rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
     exact integral_norm_eq_lintegral_eNorm hf.aestronglyMeasurable
   rw [(hr hγ).1, (hr hv.1).1, Finset.sum_congr rfl fun i _ => (hr (hv.2 i).1).1,
@@ -6949,7 +6954,8 @@ private theorem grad_holder {α : Type*} [MeasurableSpace α] {ν : Measure α} 
     refine ⟨by rw [lt_div_iff₀ (by linarith)]; linarith, by simp⟩
   have h1 : (1 : ℝ) - σ ≠ 0 := by linarith
   have hm : MemLp (fun x => |W x| ^ (1 - σ)) (ENNReal.ofReal (1 / (1 - σ))) ν := by
-    have h2 := (memLp_one_iff_integrable.mpr hW).norm_rpow_div (ENNReal.ofReal (1 - σ))
+    have h2 := (memLp_one_iff_integrable.mpr hW).norm_rpow_div
+      (q := ENNReal.ofReal (1 - σ)) (.inl one_ne_zero) ENNReal.ofReal_ne_top
     rw [ENNReal.toReal_ofReal (by linarith)] at h2
     rwa [ENNReal.ofReal_div_of_pos (by linarith), ENNReal.ofReal_one]
   have h := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := ν) hpq (f := fun x => |W x| ^ (1 - σ))

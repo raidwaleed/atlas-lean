@@ -141,7 +141,7 @@ private theorem qCoeff_comp_smul {d : ℕ} {F : ℍ → ℂ}
     intro τ
     have hq : Function.Periodic.qParam 1 ((ModularForm.heckeDiagMatrix d • τ : ℍ) : ℂ)
         = Function.Periodic.qParam 1 τ ^ d := by
-      simp only [Function.Periodic.qParam, ← Complex.exp_nat_mul,
+      simp only [Function.Periodic.qParam, ← Complex.exp_natCast_mul,
         ModularForm.coe_heckeDiagMatrix_smul hd]
       congr 1
       push_cast
@@ -162,8 +162,8 @@ private theorem qCoeff_comp_smul {d : ℕ} {F : ℍ → ℂ}
     convert hs using 1
     ext m
     simp [hc, Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero hd)]
-  have key := UpperHalfPlane.qExpansion_coeff_unique (show QExpFn from G)
-    one_pos han hsum n
+  have key := UpperHalfPlane.qExpansion_coeff_unique ((by simpa using (show QExpFn from G)))
+     han hsum n
   show (qExpansion 1 G).coeff n = if d ∣ n then (qExpansion 1 F).coeff (n / d) else 0
   exact key.symm
 

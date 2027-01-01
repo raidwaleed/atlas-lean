@@ -17,6 +17,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.ShortestCommonSupersequenceHardness
 import Mathlib.Data.List.Chain
+import Mathlib.Data.List.Flatten
 
 /-!
 # SAT reduces to FLOOD-IT

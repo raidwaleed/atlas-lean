@@ -768,6 +768,7 @@ private theorem sum_single_apply (v : Σ p, Act F p) (p : Player) :
     simp [Finsupp.single_apply]
   · simp only [Finsupp.single_apply, Sigma.mk.inj_iff, hp, false_and, ↓reduceIte,
       Finset.sum_const_zero]
+    simp_all [eq_comm]
 
 private theorem isBlockAffine_zero : IsBlockAffine F 0 := by
   intro m hm

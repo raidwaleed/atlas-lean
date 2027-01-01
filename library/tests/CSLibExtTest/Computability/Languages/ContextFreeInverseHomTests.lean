@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Languages.ContextFree.InverseHom
+import Cslib.Computability.Languages.Language
 
 /-!
 # Tests for closure under inverse homomorphisms

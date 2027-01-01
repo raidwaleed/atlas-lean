@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Physics.ClosedCellShearFlow
+import Mathlib.Analysis.Calculus.ContDiff.Comp
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.InnerProductSpace.TwoDim
 import Mathlib.MeasureTheory.Integral.CircleIntegral
 

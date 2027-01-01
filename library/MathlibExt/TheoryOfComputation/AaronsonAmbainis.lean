@@ -650,7 +650,7 @@ private theorem bij_exists_perm (m : Fin n →₀ ℕ) (hm : (bij_Q O A).det.coe
     apply hσ
     rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h
     · rw [h, one_smul, h0]
-    · rw [h, Units.neg_smul, one_smul, coeff_neg, h0, neg_zero]
+    · rw [h, Units.neg_smul, one_smul, AddMonoidAlgebra.coeff_neg, neg_apply, h0, neg_zero]
   have hre : ∏ i, bij_Q O A (σ i) i = ∏ x, bij_Q O A x (σ.symm x) := by
     rw [← Equiv.prod_comp σ (fun x => bij_Q O A x (σ.symm x))]
     simp
@@ -671,12 +671,12 @@ private theorem bij_exists_perm (m : Fin n →₀ ℕ) (hm : (bij_Q O A).det.coe
   rw [hmon, coeff_monomial] at hprod
   have hm' : m = ∑ x, ∑ i ∈ agreeSet x.1 (σ.symm x).1, Finsupp.single i 1 := by
     by_contra hne
-    exact hprod (ite_eq_right_iff.2 fun h => absurd h.symm hne)
+    exact hprod (ite_eq_right_iff.2 fun h => absurd h hne)
   rw [hm', Finset.sum_apply', Finset.card_filter]
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [Finset.sum_apply']
   simp only [Finsupp.single_apply]
-  rw [Finset.sum_ite_eq']
+  rw [Finset.sum_ite_eq]
   simp [agreeSet, eq_comm]
 
 /-- **The bijection theorem** (paper Theorem 3.1, without the bijectivity). -/

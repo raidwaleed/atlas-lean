@@ -2820,7 +2820,7 @@ private theorem measurePreserving_update (c : ℕ × ℕ) :
     · simp only [Function.update_of_ne hi]
       exact (measurable_pi_apply i).comp measurable_fst
   refine ⟨hm, Measure.eq_infinitePi _ fun s t ht => ?_⟩
-  rw [Measure.map_apply hm (MeasurableSet.pi s.countable_toSet fun i _ => ht i)]
+  rw [Measure.map_apply hm (MeasurableSet.pi s.countable_toSet ht)]
   by_cases hc : c ∈ s
   · have h1 : (fun p : (ℕ × ℕ → ℝ) × ℝ => Function.update p.1 c p.2) ⁻¹' (s : Set (ℕ × ℕ)).pi t =
         ((s.erase c : Finset (ℕ × ℕ)) : Set (ℕ × ℕ)).pi t ×ˢ t c := by
@@ -2837,7 +2837,8 @@ private theorem measurePreserving_update (c : ℕ × ℕ) :
         by_cases hic : i = c
         · subst hic; rwa [Function.update_self]
         · rw [Function.update_of_ne hic]; exact h1 i ⟨hic, hi⟩
-    rw [h1, Measure.prod_prod, noise, Measure.infinitePi_pi _ fun i _ => ht i, mul_comm,
+    rw [h1, Measure.prod_prod, noise,
+      Measure.infinitePi_pi _ fun i hi => ht i (Finset.mem_of_mem_erase hi), mul_comm,
       Finset.mul_prod_erase s (fun i => gaussianReal 0 1 (t i)) hc]
   · have h1 : (fun p : (ℕ × ℕ → ℝ) × ℝ => Function.update p.1 c p.2) ⁻¹' (s : Set (ℕ × ℕ)).pi t =
         (s : Set (ℕ × ℕ)).pi t ×ˢ Set.univ := by
@@ -2845,8 +2846,7 @@ private theorem measurePreserving_update (c : ℕ × ℕ) :
       simp only [Set.mem_preimage, Set.mem_pi, Set.mem_prod, Finset.mem_coe, Set.mem_univ, and_true]
       refine forall₂_congr fun i hi => ?_
       rw [Function.update_of_ne (fun h : i = c => hc (by rw [← h]; exact hi))]
-    rw [h1, Measure.prod_prod, noise, Measure.infinitePi_pi _ fun i _ => ht i, measure_univ,
-      mul_one]
+    rw [h1, Measure.prod_prod, noise, Measure.infinitePi_pi _ ht, measure_univ, mul_one]
 
 private theorem integral_noise_update (c : ℕ × ℕ) {F : (ℕ × ℕ → ℝ) → ℝ} (hF : Measurable F)
     {C : ℝ} (hC : ∀ η, |F η| ≤ C) :

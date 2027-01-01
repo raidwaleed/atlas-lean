@@ -15,6 +15,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 
 import Mathlib.Algebra.Polynomial.Smeval
 import Mathlib.Analysis.Analytic.Binomial
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.PSeries

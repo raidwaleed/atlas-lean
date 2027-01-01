@@ -315,7 +315,8 @@ private abbrev Vanish (D : Set (E 2)) (v : ℕ → E 2 → ℝ) :=
 private lemma vanish_mul {D : Set (E 2)} {v : ℕ → E 2 → ℝ} (hv : Vanish D v) {χ : E 2 → ℝ}
     (hc : Continuous χ) (hs : HasCompactSupport χ) : Vanish D (fun n => χ * v n) := by
   have hχ := hc.memLp_top_of_hasCompactSupport hs (volume.restrict D)
-  have h := ENNReal.Tendsto.const_mul hv (a := eLpNorm χ ⊤ (volume.restrict D)) (Or.inr hχ.ne)
+  have h :=
+    ENNReal.Tendsto.const_mul hv (a := eLpNorm χ ⊤ (volume.restrict D)) (Or.inr hχ.eLpNorm_ne_top)
   rw [mul_zero] at h
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
       (Eventually.of_forall fun _ => zero_le)
@@ -471,7 +472,7 @@ private lemma dominated_l2_zero {X : Type*} [MeasurableSpace X] {μ : Measure X}
     simp [hx, sq]
   simp only [he, integral_zero] at hI
   have hnorm : Tendsto (fun n => ‖(hdn n).toLp (d n)‖) atTop (𝓝 0) := by simpa using hI.sqrt
-  simpa only [Function.comp_def, Lp.norm_toLp, ENNReal.ofReal_toReal (hdn _).ne,
+  simpa only [Function.comp_def, Lp.norm_toLp, ENNReal.ofReal_toReal (hdn _).eLpNorm_ne_top,
       ENNReal.ofReal_zero] using
     ENNReal.continuous_ofReal.continuousAt.tendsto.comp hnorm
 

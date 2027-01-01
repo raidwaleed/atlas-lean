@@ -12,7 +12,9 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Physlib.QuantumMechanics.HarmonicOscillator.Eigenstates
 public import Physlib.QuantumMechanics.HarmonicOscillator.OneDimension.Completeness
+public import Physlib.QuantumMechanics.Operators.EssentiallySelfAdjoint
 public import Physlib.QuantumMechanics.Operators.Unbounded
+public import Physlib.QuantumMechanics.Operators.UnitaryConj
 
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -66,7 +68,7 @@ oscillator `HarmonicOscillator 1` on `SpaceDHilbertSpace 1` ($L^2(\mathbb{R}, \m
    Hermiticity of $Q$ and $P$, the matrix canonical commutation relation
    $[Q, P]_{m,n} = i\hbar \delta_{m,n}$, and the diagonal matrix Hamiltonian identity
    $\frac{1}{2m} P^2 + \frac{1}{2}m\omega^2 Q^2 = \mathrm{diag}(E_n)$.
-4. **Unbounded self-adjoint equivalence:** We extend Physlib's `LinearPMap.unitaryConj` to
+4. **Unbounded self-adjoint equivalence:** We extend Physlib's `LinearIsometryEquiv.unitaryConj` to
    preserve adjoints, closures, self-adjointness, and essential self-adjointness; prove that the
    unbounded diagonal matrix operator `matrixDiagonalOp E` on $\ell^2(\mathbb{N}, \mathbb{C})$ is
    self-adjoint with the finite-support span as a core; deduce that the wave harmonic oscillator
@@ -630,12 +632,12 @@ lemma unitaryConj_symm_unitaryConj {H H' : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
     (u : H ≃ₗᵢ[ℂ] H') (A : H →ₗ.[ℂ] H) :
-    LinearPMap.unitaryConj u.symm (LinearPMap.unitaryConj u A) = A := by
+    LinearIsometryEquiv.unitaryConj u.symm (LinearIsometryEquiv.unitaryConj u A) = A := by
   apply LinearPMap.ext
   · ext x
-    simp [LinearPMap.mem_unitaryConj_domain_iff]
+    simp [LinearIsometryEquiv.mem_unitaryConj_domain_iff]
   · intro x hx hg
-    simp only [LinearPMap.unitaryConj_apply, LinearIsometryEquiv.symm_symm,
+    simp only [LinearIsometryEquiv.unitaryConj_map_apply, LinearIsometryEquiv.symm_symm,
       LinearIsometryEquiv.symm_apply_apply]
 
 /-- Unitary conjugation is monotone in the extension order on partially-defined operators. -/
@@ -643,9 +645,9 @@ lemma unitaryConj_mono {H H' : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
     (u : H ≃ₗᵢ[ℂ] H') {A B : H →ₗ.[ℂ] H} (h : A ≤ B) :
-    LinearPMap.unitaryConj u A ≤ LinearPMap.unitaryConj u B := by
+    LinearIsometryEquiv.unitaryConj u A ≤ LinearIsometryEquiv.unitaryConj u B := by
   refine ⟨fun x hx => h.1 hx, fun x y hxy => ?_⟩
-  simp only [LinearPMap.unitaryConj_apply]
+  simp only [LinearIsometryEquiv.unitaryConj_map_apply]
   congr 1
   exact h.2 (congrArg u.symm hxy)
 
@@ -655,15 +657,17 @@ lemma unitaryConj_adjoint {H H' : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [CompleteSpace H']
     (u : H ≃ₗᵢ[ℂ] H') {A : H →ₗ.[ℂ] H} (hdense : A.HasDenseDomain) :
-    (LinearPMap.unitaryConj u A).adjoint = LinearPMap.unitaryConj u A.adjoint := by
-  have hdense' : (LinearPMap.unitaryConj u A).HasDenseDomain :=
-    hdense.unitaryConj_dense_domain
+    (LinearIsometryEquiv.unitaryConj u A).adjoint =
+      LinearIsometryEquiv.unitaryConj u A.adjoint := by
+  have hdense' : (LinearIsometryEquiv.unitaryConj u A).HasDenseDomain :=
+    hdense.unitaryConj u
   apply le_antisymm
   · have h1 : A.IsFormalAdjoint
-        (LinearPMap.unitaryConj u.symm (LinearPMap.unitaryConj u A).adjoint) := by
+        (LinearIsometryEquiv.unitaryConj u.symm (LinearIsometryEquiv.unitaryConj u A).adjoint) := by
       have hfa := ((LinearPMap.adjoint_isFormalAdjoint hdense').unitaryConj (u := u.symm)).symm
       rwa [unitaryConj_symm_unitaryConj] at hfa
-    have h2 : LinearPMap.unitaryConj u.symm (LinearPMap.unitaryConj u A).adjoint ≤ A.adjoint :=
+    have h2 : LinearIsometryEquiv.unitaryConj u.symm
+        (LinearIsometryEquiv.unitaryConj u A).adjoint ≤ A.adjoint :=
       h1.le_adjoint hdense
     have h3 := unitaryConj_mono u h2
     exact (unitaryConj_symm_unitaryConj u.symm _).symm.trans_le h3
@@ -675,7 +679,7 @@ lemma isSelfAdjoint_unitaryConj {H H' : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [CompleteSpace H']
     (u : H ≃ₗᵢ[ℂ] H') {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) :
-    IsSelfAdjoint (LinearPMap.unitaryConj u A) := by
+    IsSelfAdjoint (LinearIsometryEquiv.unitaryConj u A) := by
   rw [LinearPMap.isSelfAdjoint_def, unitaryConj_adjoint u hA.dense_domain,
     LinearPMap.isSelfAdjoint_def.mp hA]
 
@@ -685,12 +689,13 @@ lemma unitaryConj_closure {H H' : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [CompleteSpace H']
     (u : H ≃ₗᵢ[ℂ] H') {A : H →ₗ.[ℂ] H} (hA : A.IsUnbounded) :
-    (LinearPMap.unitaryConj u A).closure = LinearPMap.unitaryConj u A.closure := by
-  have hA' : (LinearPMap.unitaryConj u A).IsUnbounded := by
-    refine ⟨hA.1.unitaryConj_dense_domain, ?_⟩
+    (LinearIsometryEquiv.unitaryConj u A).closure =
+      LinearIsometryEquiv.unitaryConj u A.closure := by
+  have hA' : (LinearIsometryEquiv.unitaryConj u A).IsUnbounded := by
+    refine ⟨hA.1.unitaryConj u, ?_⟩
     exact LinearPMap.isClosable_of_exists_dense_formalAdjoint
-      hA.1.unitaryConj_dense_domain
-      ⟨LinearPMap.unitaryConj u A.adjoint, hA.adjoint.1.unitaryConj_dense_domain,
+      (hA.1.unitaryConj u)
+      ⟨LinearIsometryEquiv.unitaryConj u A.adjoint, hA.adjoint.1.unitaryConj u,
         (LinearPMap.adjoint_isFormalAdjoint hA.1).unitaryConj (u := u)⟩
   rw [← hA'.adjoint_adjoint_eq_closure, unitaryConj_adjoint u hA.1,
     unitaryConj_adjoint u hA.adjoint.1, hA.adjoint_adjoint_eq_closure]
@@ -701,7 +706,7 @@ lemma isEssentiallySelfAdjoint_unitaryConj {H H' : Type*}
     [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [CompleteSpace H']
     (u : H ≃ₗᵢ[ℂ] H') {A : H →ₗ.[ℂ] H}
     (hA : A.IsEssentiallySelfAdjoint) :
-    (LinearPMap.unitaryConj u A).IsEssentiallySelfAdjoint := by
+    (LinearIsometryEquiv.unitaryConj u A).IsEssentiallySelfAdjoint := by
   rw [LinearPMap.isEssentiallySelfAdjoint_def, unitaryConj_closure u hA.isUnbounded]
   exact isSelfAdjoint_unitaryConj u hA
 
@@ -742,11 +747,13 @@ def matrixDiagonalOp (E : ℕ → ℝ) : ℓ²(ℕ, ℂ) →ₗ.[ℂ] ℓ²(ℕ,
     toFun c := ⟨fun n => (E n : ℂ) * c.1 n, c.2⟩
     map_add' c d := by
       ext n
-      simp only [lp.coeFn_add, Pi.add_apply, Submodule.coe_add]
+      change (E n : ℂ) * ((c : ℓ²(ℕ, ℂ)) + (d : ℓ²(ℕ, ℂ))) n = (E n : ℂ) * c.1 n + (E n : ℂ) * d.1 n
+      rw [lp.coeFn_add, Pi.add_apply]
       ring
     map_smul' a c := by
       ext n
-      simp only [lp.coeFn_smul, Pi.smul_apply, Submodule.coe_smul, smul_eq_mul, RingHom.id_apply]
+      change (E n : ℂ) * (a • (c : ℓ²(ℕ, ℂ))) n = a * ((E n : ℂ) * c.1 n)
+      rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
       ring
   }
 
@@ -976,7 +983,7 @@ lemma hamiltonian_hasDenseDomain (Q : HarmonicOscillator 1) : Q.hamiltonian.HasD
 matrix Hamiltonian `matrixDiagonalOpFin (fun n => Q.eigenEnergy (fun _ => n))`. -/
 lemma matrixDiagonalOpFin_le_unitaryConj_hamiltonian (Q : HarmonicOscillator 1) :
     matrixDiagonalOpFin (fun n => Q.eigenEnergy (fun _ => n)) ≤
-      LinearPMap.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian := by
+      LinearIsometryEquiv.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian := by
   refine LinearPMap.le_of_eqLocus_ge ?_
   rw [matrixDiagonalOpFin_domain]
   refine Submodule.span_le.2 ?_
@@ -989,7 +996,7 @@ lemma matrixDiagonalOpFin_le_unitaryConj_hamiltonian (Q : HarmonicOscillator 1) 
     exact Q.eigenstate_mem_hamiltonian_domain (fun _ => n)
   refine ⟨h1, h2, ((matrixDiagonalOpFin_le _).2 (x := ⟨_, h1⟩)
     (y := ⟨_, single_mem_matrixDiagonalDomain _ n⟩) rfl).trans ?_⟩
-  rw [matrixDiagonalOp_single, LinearPMap.unitaryConj_apply]
+  rw [matrixDiagonalOp_single, LinearIsometryEquiv.unitaryConj_map_apply]
   simp only [waveToMatrixEquiv_symm_single, Q.hamiltonian_eigenstate, map_smul,
     waveToMatrixEquiv_eigenstate]
 
@@ -999,15 +1006,15 @@ Hamiltonian `Q.hamiltonian` on $L^2(\mathbb{R})$ by `waveToMatrixEquiv Q` yields
 self-adjoint diagonal matrix Hamiltonian `matrixDiagonalOp (fun n => Q.eigenEnergy (fun _ => n))`
 on $\ell^2(\mathbb{N}, \mathbb{C})$. -/
 theorem unitaryConj_hamiltonian_closure_eq_matrixDiagonalOp (Q : HarmonicOscillator 1) :
-    LinearPMap.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian.closure =
+    LinearIsometryEquiv.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian.closure =
       matrixDiagonalOp (fun n => Q.eigenEnergy (fun _ => n)) := by
   let E : ℕ → ℝ := fun n => Q.eigenEnergy (fun _ => n)
-  let H₀ := LinearPMap.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian
+  let H₀ := LinearIsometryEquiv.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian
   have hQ_unb : Q.hamiltonian.IsUnbounded :=
     (hamiltonian_isSymmetric Q).isUnbounded_iff_hasDenseDomain.mpr (hamiltonian_hasDenseDomain Q)
   rw [← unitaryConj_closure (waveToMatrixEquiv Q) hQ_unb]
-  have hH₀_sym : H₀.IsSymmetric := (hamiltonian_isSymmetric Q).unitaryConj
-  have hH₀_dense : H₀.HasDenseDomain := (hamiltonian_hasDenseDomain Q).unitaryConj_dense_domain
+  have hH₀_sym : H₀.IsSymmetric := (hamiltonian_isSymmetric Q).unitaryConj _
+  have hH₀_dense : H₀.HasDenseDomain := (hamiltonian_hasDenseDomain Q).unitaryConj _
   have hH₀_clos : H₀.IsClosable := hH₀_sym.isClosable hH₀_dense
   have hfin_le : matrixDiagonalOpFin E ≤ H₀ := matrixDiagonalOpFin_le_unitaryConj_hamiltonian Q
   have h1 : matrixDiagonalOp E ≤ H₀.closure := by
@@ -1036,15 +1043,15 @@ private lemma mem_hamiltonian_closure_domain_iff (Q : HarmonicOscillator 1) (φ 
     φ ∈ Q.hamiltonian.closure.domain ↔
       waveToMatrixEquiv Q φ ∈ matrixDiagonalDomain (fun n => Q.eigenEnergy (fun _ => n)) := by
   change _ ↔ _ ∈ (matrixDiagonalOp _).domain
-  rw [← unitaryConj_hamiltonian_closure_eq_matrixDiagonalOp, LinearPMap.mem_unitaryConj_domain_iff,
-    LinearIsometryEquiv.symm_apply_apply]
+  rw [← unitaryConj_hamiltonian_closure_eq_matrixDiagonalOp,
+    LinearIsometryEquiv.mem_unitaryConj_domain_iff, LinearIsometryEquiv.symm_apply_apply]
 
 private lemma waveToMatrixEquiv_hamiltonian_closure (Q : HarmonicOscillator 1)
     (φ : Q.hamiltonian.closure.domain) :
     waveToMatrixEquiv Q (Q.hamiltonian.closure φ) =
       matrixDiagonalOp (fun n => Q.eigenEnergy (fun _ => n)) ⟨waveToMatrixEquiv Q (φ : Q.HS),
         (mem_hamiltonian_closure_domain_iff Q φ).1 φ.2⟩ :=
-  (LinearPMap.unitaryConj_apply_map (waveToMatrixEquiv Q) Q.hamiltonian.closure φ).symm.trans
+  (LinearIsometryEquiv.unitaryConj_map_apply' (waveToMatrixEquiv Q) φ).symm.trans
     ((unitaryConj_hamiltonian_closure_eq_matrixDiagonalOp Q).le.2 rfl)
 
 /-- **Exact point spectrum of the self-adjoint 1D harmonic oscillator Hamiltonian:** a complex
@@ -1101,7 +1108,8 @@ def matrixTimeEvolution (Q : HarmonicOscillator 1) (t : ℝ) : ℓ²(ℕ, ℂ) �
         have h : -I * (Q.eigenEnergy (fun _ => n) : ℂ) * (t : ℂ) / (ℏ : ℂ) =
             (((-(Q.eigenEnergy (fun _ => n) * t / ℏ) : ℝ) : ℂ) * I) := by push_cast; ring
         rw [h, Complex.norm_exp_ofReal_mul_I]
-      rw [norm_mul, h1, one_mul]⟩
+      rw [norm_mul, h1, one_mul]
+      exact le_rfl⟩
   invFun c :=
     ⟨fun n =>
         Complex.exp (-I * (Q.eigenEnergy (fun _ => n) : ℂ) * ((-t : ℝ) : ℂ) / (ℏ : ℂ)) * c n, by
@@ -1111,14 +1119,15 @@ def matrixTimeEvolution (Q : HarmonicOscillator 1) (t : ℝ) : ℓ²(ℕ, ℂ) �
         have h : -I * (Q.eigenEnergy (fun _ => n) : ℂ) * ((-t : ℝ) : ℂ) / (ℏ : ℂ) =
             (((-(Q.eigenEnergy (fun _ => n) * (-t) / ℏ) : ℝ) : ℂ) * I) := by push_cast; ring
         rw [h, Complex.norm_exp_ofReal_mul_I]
-      rw [norm_mul, h1, one_mul]⟩
+      rw [norm_mul, h1, one_mul]
+      exact le_rfl⟩
   map_add' c d := by
     ext n
-    simp only [lp.coeFn_add, Pi.add_apply]
+    simp only [lp.coe_mk, lp.coeFn_add, Pi.add_apply]
     ring
   map_smul' a c := by
     ext n
-    simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+    simp only [lp.coe_mk, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
     ring
   left_inv c := by
     ext n

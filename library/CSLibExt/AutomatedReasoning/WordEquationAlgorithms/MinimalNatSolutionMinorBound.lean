@@ -237,7 +237,7 @@ private theorem exists_det_ne_zero (D : Matrix (Fin s) (Fin r) ℤ) (T : Set (Fi
   have hinj : Function.Injective E.mulVecLin :=
     (injective_iff_map_eq_zero _).2 fun y hy => hT y fun i hi => congrFun hy ⟨i, hi⟩
   obtain ⟨f, c, h⟩ := E.exists_isUnit_det_submatrix_of_rank_eq (k := r)
-    (by rw [rank, LinearMap.finrank_range_of_inj hinj, finrank_fin_fun])
+    (by rw [← Matrix.finrank_range_mulVecLin, LinearMap.finrank_range_of_inj hinj, finrank_fin_fun])
   refine ⟨fun i => f i, Subtype.val_injective.comp f.injective, fun i => (f i).2, fun h0 =>
     h.ne_zero ?_⟩
   -- The columns are all chosen, in some order `c`.

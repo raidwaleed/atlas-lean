@@ -100,14 +100,15 @@ noncomputable def hankelSliceLinMap (k : ℕ) : ℓ²(ℕ, 𝕜) →ₗ[𝕜] �
   map_add' x y := by
     apply lp.ext
     funext i
-    simp only [lp.coeFn_add, Pi.add_apply, hankelSliceFun_apply]
-    split_ifs with hi <;> simp
+    simp only [FunLike.coe_add, Pi.add_apply, hankelSliceFun_apply]
+    simp
+    grind
   map_smul' c x := by
     apply lp.ext
     funext i
-    simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, hankelSliceFun_apply,
+    simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, hankelSliceFun_apply,
       RingHom.id_apply]
-    split_ifs with hi <;> simp
+    simp
 
 /-- Pointwise action of the slice linear map. -/
 theorem hankelSliceLinMap_apply (k : ℕ) (x : ℓ²(ℕ, 𝕜)) (i : ℕ) :
@@ -266,7 +267,7 @@ theorem hankelOperator_apply {a : ℕ → 𝕜} (ha : Summable fun k => ‖a k�
     rw [h2]
     apply tsum_congr
     intro k
-    simp [hankelSlice_apply, lp.coeFn_smul]
+    simp [hankelSlice_apply, FunLike.coe_smul]
   rw [hcoord]
   -- Shift the series: terms with `k < i` vanish, and `k = i + j` gives the
   -- Hankel entry `a (i + j) * x j`.
@@ -361,7 +362,7 @@ private theorem hankelSlice_mem_span (k : ℕ) (x : ℓ²(ℕ, 𝕜)) :
     apply lp.ext
     funext j
     rw [lp.coeFn_sum]
-    simp only [lp.coeFn_smul, Pi.smul_apply, lp.single_apply, Pi.single_apply,
+    simp only [FunLike.coe_smul, Pi.smul_apply, lp.single_apply, Pi.single_apply,
       Finset.sum_apply, smul_ite, smul_zero]
     rw [Finset.sum_ite_eq]
     by_cases hj : j ∈ Finset.range (k + 1)

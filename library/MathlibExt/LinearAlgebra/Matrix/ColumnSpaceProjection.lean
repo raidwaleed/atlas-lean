@@ -229,6 +229,7 @@ private theorem range_spiked_eq [DecidableEq m] {Γ : Matrix m k ℝ} {V : Matri
     rw [Matrix.mul_assoc, Matrix.mulVecLin_mul]
     exact LinearMap.range_comp_le_range _ _
   refine Submodule.eq_of_le_of_finrank_eq hle ?_
+  simp only [Matrix.finrank_range_mulVecLin]
   change (Γ * V * Γᵀ).rank = Γ.rank
   omega
 

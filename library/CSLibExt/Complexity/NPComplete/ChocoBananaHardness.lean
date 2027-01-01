@@ -855,8 +855,18 @@ private def bad (n : ℕ) (l : CNFClause) :=
 
 private theorem valid (I : MonotoneThreeSatInstance) :
     I.2.any (bad I.1) = false ↔ MonotoneThreeSat.WellFormed I := by
-  simp only [bad, List.any_eq_false, MonotoneThreeSat.WellFormed]
-  grind [List.any_eq_true, List.any_eq_false]
+  simp only [List.any_eq_false, MonotoneThreeSat.WellFormed]
+  refine forall₂_congr fun l _ => ?_
+  simp only [bad, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
+    List.any_eq_true, not_or, not_not, not_and, not_exists]
+  rw [and_assoc]
+  refine and_congr_right fun _ => and_congr_right fun _ => ⟨fun h => ?_, ?_⟩
+  · by_cases hl : ∃ x ∈ l, x.2 = true
+    · exact .inl fun x hx => by simpa using h hl x hx
+    · exact .inr fun x hx => by simpa using fun ht => hl ⟨x, hx, ht⟩
+  · rintro (h | h) ⟨x, hx, ht⟩ y hy
+    · simp [h y hy]
+    · simp [h x hx] at ht
 
 private abbrev Data := List ℕ × CNF × CNF
 

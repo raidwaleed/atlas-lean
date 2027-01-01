@@ -131,7 +131,8 @@ private theorem lintegral_sub_condExp_sq_le {Ω : Type*} {m mΩ : MeasurableSpac
   · rw [hfin]
     exact le_top
   have hYg : MemLp (fun ω => Y ω - g ω) 2 P := by
-    rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (f := fun ω => Y ω - g ω)
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
+      eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (f := fun ω => Y ω - g ω)
       two_ne_zero ENNReal.ofNat_ne_top
       (hY.aestronglyMeasurable.sub (hg.mono hm).aestronglyMeasurable)]
     simpa using lt_top_iff_ne_top.mpr hfin

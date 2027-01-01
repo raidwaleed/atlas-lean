@@ -695,7 +695,7 @@ private theorem fits_of_yes {g : HamInst} (hw : HamiltonianPathUndirected.WellFo
   have hsub : (HamiltonianPathUndirected.Graph g).edgeSet ⊆ Set.range f := by
     intro e he
     induction e using Sym2.ind with
-    | h i j =>
+    | mk i j =>
       rw [SimpleGraph.mem_edgeSet] at he
       simp only [HamiltonianPathUndirected.Graph, Cslib.Complexity.Karp.edgeGraph,
         SimpleGraph.fromRel_adj] at he

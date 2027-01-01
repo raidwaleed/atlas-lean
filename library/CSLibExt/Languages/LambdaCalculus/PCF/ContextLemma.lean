@@ -199,7 +199,8 @@ private theorem oApprox_plug {Γ : List Ty} {A : Ty} {t u : Tm Γ A} (h : OAppro
         (.fix (subst σ (c.plug u)))
       rw [OmegaCompletePartialOrder.ContinuousHom.lfp_def]
       refine approx_ωSup B _
-        (OmegaCompletePartialOrder.fixedPoints.iterateChain (denote (c.plug t) η) ⊥ bot_le)
+        (OmegaCompletePartialOrder.fixedPoints.iterateChain
+          (denote (c.plug t) η).toOrderHom ⊥ bot_le)
         fun k => ?_
       induction k with
       | zero => exact approx_bot B _

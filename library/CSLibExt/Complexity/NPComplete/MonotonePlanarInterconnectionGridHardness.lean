@@ -19,6 +19,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Complexity.KeyTheorems.ImmermanVardi.Arith.Tuple
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import Mathlib.Data.List.Flatten
 import MathlibExt.Computability.TuringMachine.Composition
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring

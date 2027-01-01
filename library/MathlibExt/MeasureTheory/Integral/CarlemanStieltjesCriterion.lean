@@ -703,7 +703,7 @@ private lemma carleman_memLp_sqrt_map (σ : Measure ℝ) [IsProbabilityMeasure �
   by_cases hn : n = 0
   · subst n
     simpa only [Nat.cast_zero] using (memLp_zero_iff_aestronglyMeasurable.mpr
-      (by fun_prop : AEStronglyMeasurable id (σ.map Real.sqrt)))
+      (by simpa using (by fun_prop : AEStronglyMeasurable id (σ.map Real.sqrt))))
   rw [memLp_map_measure_iff (by fun_prop) Real.continuous_sqrt.measurable.aemeasurable]
   have hnpos : 0 < n := Nat.pos_of_ne_zero hn
   have hintn := hint n hnpos

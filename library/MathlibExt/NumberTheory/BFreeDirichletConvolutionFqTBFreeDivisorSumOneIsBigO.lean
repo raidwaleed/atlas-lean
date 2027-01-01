@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Polynomial.Reverse
 public import MathlibExt.NumberTheory.FunctionField.BFreeConvolution
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
+import Mathlib.Combinatorics.Enumerative.InclusionExclusion
 import MathlibExt.NumberTheory.FunctionField.MonicCount
 
 /-!

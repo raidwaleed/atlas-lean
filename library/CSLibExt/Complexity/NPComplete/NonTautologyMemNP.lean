@@ -14,6 +14,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNatPair
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
 import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import Mathlib.Data.List.Flatten
 
 /-!
 # NON-TAUTOLOGY belongs to NP

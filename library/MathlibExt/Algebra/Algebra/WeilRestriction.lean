@@ -142,7 +142,7 @@ private theorem bijective_comp_weilPoint (T : Type u) [CommRing T] [Algebra A T]
     have hg (h : H) : TensorProduct.map (AlgHom.id B B) g (weilGeneric β H h) = φ h := by
       refine (TensorProduct.equivFinsuppOfBasisLeft β).injective (Finsupp.ext fun i => ?_)
       simp [g, weilGeneric]
-    have hI : weilIdeal β H ≤ RingHom.ker g := by
+    have hI : weilIdeal β H ≤ RingHom.ker (RingHomClass.toRingHom g) := by
       refine Ideal.span_le.2 ?_
       rintro _ ⟨z, hz, i, rfl⟩
       have : TensorProduct.map (AlgHom.id B B) g z = 0 := by

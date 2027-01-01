@@ -110,22 +110,22 @@ private def ab : M →* E := lift (mulComm_derived_two E) (Multiplicative.ofAdd 
 @[simp] private lemma ab_gen (i : Fin 3) : ab (gen i) = Multiplicative.ofAdd (exp i) :=
   lift_gen _ _ i
 
-private abbrev axes : FreeAbelianGroup (Fin 3) ≃+ A :=
-  (FreeAbelianGroup.equivFinsupp (Fin 3)).trans Finsupp.addEquivFunOnFinite
+private abbrev axes : FreeAddCommGroup (Fin 3) ≃+ A :=
+  (FreeAddCommGroup.equivFinsupp (Fin 3)).trans Finsupp.addEquivFunOnFinite
 
-private lemma axes_of (i : Fin 3) : axes (FreeAbelianGroup.of i) = exp i := by
-  change (⇑(FreeAbelianGroup.toFinsupp (FreeAbelianGroup.of i)) : A) = _
-  simp [exp, Finsupp.single_eq_pi_single]
+private lemma axes_of (i : Fin 3) : axes (FreeAddCommGroup.of i) = exp i := by
+  change (⇑(FreeAddCommGroup.toFinsupp (FreeAddCommGroup.of i)) : A) = _
+  simp [exp, Finsupp.coe_single]
 
 private def extend (v : Fin 3 → A) : A →+ A :=
-  (FreeAbelianGroup.lift v).comp axes.symm.toAddMonoidHom
+  (FreeAddCommGroup.lift v).comp axes.symm.toAddMonoidHom
 
 @[simp] private lemma extend_exp (v : Fin 3 → A) (i : Fin 3) : extend v (exp i) = v i := by
   simp [extend, ← axes_of i]
 
 private lemma addHom_ext {f g : A →+ A} (h : ∀ i, f (exp i) = g (exp i)) : f = g := by
   have he : f.comp axes.toAddMonoidHom = g.comp axes.toAddMonoidHom := by
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     simpa only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom, axes_of] using h
   apply AddMonoidHom.ext
   intro x

@@ -1047,8 +1047,8 @@ theorem tendstoInDistribution_coxScore_of_hasLaw (h : IsCoxCountingProcess P F t
       atTop Z (fun _ => P) P' := by
   have h0 := tendstoInDistribution_coxScore h K hsupp hcomp
   refine ⟨h0.forall_aemeasurable, hZ.aemeasurable, ?_⟩
-  have hlaw : (⟨P'.map Z, inferInstance⟩ : ProbabilityMeasure ℝ) =
-      ⟨(gaussianReal 0 v).map id, inferInstance⟩ :=
+  have hlaw : (P'.map Z).toProbabilityMeasure =
+      ((gaussianReal 0 v).map id).toProbabilityMeasure :=
     Subtype.ext (by simp only [hZ.map_eq, Measure.map_id])
   rw [hlaw]
   exact h0.tendsto

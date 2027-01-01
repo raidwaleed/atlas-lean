@@ -777,7 +777,7 @@ private theorem strong {α : Type} (g : Input) (G : SimpleGraph α) (f : α → 
       have hne : u i ≠ u l := by
         intro eq
         have : i.val = l.val := hc.getVert_injOn'
-          (by change i.val ≤ c.length - 1; omega) (by change l.val ≤ c.length - 1; omega) eq
+          (by change i.val < c.length; omega) (by change l.val < c.length; omega) eq
         omega
       have ha' := (h _ _).mpr ⟨hne, ha⟩
       rcases hd with hd | hd

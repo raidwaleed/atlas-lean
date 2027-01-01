@@ -124,9 +124,10 @@ private theorem incidence_rank {V : Type*} [Fintype V] [DecidableEq V] (G : Simp
         by_contra hn
         exact hs (((boundaries_le_cycles _ _ b.property).1 s hn).2)
       rw [vanish c, vanish d]
+  rw [← Matrix.finrank_range_mulVecLin]
   change Module.finrank (ZMod 2) (LinearMap.range
-    (Matrix.toLin' (LinearMap.toMatrix' (R ∘ₗ boundary ∘ₗ extendEdges G)))) = _
-  rw [Matrix.toLin'_toMatrix', LinearMap.range_comp, LinearMap.range_comp, range_extendEdges]
+    (LinearMap.toMatrix' (R ∘ₗ boundary ∘ₗ extendEdges G)).mulVecLin) = _
+  rw [LinearMap.mulVecLin_toMatrix', LinearMap.range_comp, LinearMap.range_comp, range_extendEdges]
   change Module.finrank (ZMod 2) (B.map R) = _
   rw [← LinearMap.range_domRestrict, LinearMap.finrank_range_of_inj inj]
 
@@ -178,11 +179,11 @@ private theorem graph_betti {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleG
   classical
   let _ := Fintype.ofFinite G.ConnectedComponent
   have hr := LinearMap.finrank_range_add_finrank_ker (incidence G).transpose.mulVecLin
-  change (incidence G).transpose.rank + _ = _ at hr
   have hinj := LinearMap.funLeft_injective_of_surjective (ZMod 2) (ZMod 2) G.connectedComponentMk
     (fun c => c.ind fun v => ⟨v, rfl⟩)
-  rw [Matrix.rank_transpose, incidence_rank, incidence_ker, LinearMap.finrank_range_of_inj hinj,
-    Module.finrank_fintype_fun_eq_card, Module.finrank_fintype_fun_eq_card] at hr
+  rw [Matrix.finrank_range_mulVecLin, Matrix.rank_transpose, incidence_rank, incidence_ker,
+    LinearMap.finrank_range_of_inj hinj, Module.finrank_fintype_fun_eq_card,
+    Module.finrank_fintype_fun_eq_card] at hr
   obtain ⟨hz, ho, _⟩ := Domains.Biology.Neuroscience.BettiMonotonicity.graph_ranks G
   rw [Nat.card_eq_fintype_card]
   exact ⟨by omega, ho⟩

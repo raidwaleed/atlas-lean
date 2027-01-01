@@ -12,7 +12,11 @@ public import Cslib.Computability.Machines.Turing.MultiTape.ConfigBound
 public import Cslib.Foundations.Relation.RelatesInSteps
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Data.BitVec
+import Cslib.Computability.Machines.Turing.MultiTape.TapeLemmas
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Sigma
+import Mathlib.Order.Lattice.Nat
+import Mathlib.Tactic.Ring
 
 /-! # Bit descriptions of nondeterministically reachable work configurations -/
 

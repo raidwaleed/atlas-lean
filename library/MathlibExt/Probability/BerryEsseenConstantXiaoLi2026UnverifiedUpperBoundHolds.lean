@@ -3135,9 +3135,9 @@ private lemma cubicCell_sound {i C S E : ℕ} (hi : 128 ≤ i) (hT : TInv i C S 
     rw [hS3'] at g1'
     refine cubic_cert (a := a / 10 ^ 12) (c := c / 10 ^ 12) (r := r / 1000) (q := q / 10 ^ 12)
       hy0 hx (by positivity) hacast hccast ?_ ?_ ?_ (by positivity)
-    · rw [div_mul_eq_mul_div, le_div_iff₀ (by norm_num)]; nlinarith
-    · rw [div_mul_eq_mul_div, div_le_div_iff_of_pos_right (by norm_num)]; nlinarith
-    · rw [div_mul_eq_mul_div, div_le_iff₀ (by norm_num)]; nlinarith
+    · rw [div_mul_eq_mul_div, le_div_iff₀ (by norm_num)]; linarith only [g1']
+    · rw [div_mul_eq_mul_div, div_le_div_iff_of_pos_right (by norm_num)]; linarith only [g2']
+    · rw [div_mul_eq_mul_div, div_le_iff₀ (by norm_num)]; linarith only [g3']
   · have g1' : (480 : ℝ) ≤ i := by exact_mod_cast g1
     have g2' : ((39 * S0 : ℕ) : ℝ) ≤ ((100 * a : ℕ) : ℝ) := by exact_mod_cast g2
     have g3' : ((7 * S0 : ℕ) : ℝ) ≤ ((20 * c : ℕ) : ℝ) := by exact_mod_cast g3

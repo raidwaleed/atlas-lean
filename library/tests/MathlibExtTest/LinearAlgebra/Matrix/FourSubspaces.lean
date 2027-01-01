@@ -102,7 +102,7 @@ private theorem testS_range :
 
 /-- The test matrix has rank one. -/
 private theorem testS_rank : testS.rank = 1 := by
-  have hrank : testS.rank = Module.finrank ℝ (LinearMap.range testS.mulVecLin) := rfl
+  have hrank : testS.rank = Module.finrank ℝ (LinearMap.range testS.mulVecLin) := (by simpa only [Matrix.finrank_range_mulVecLin] using rfl)
   have hne : (![1, 0] : Fin 2 → ℝ) ≠ 0 := by
     intro h
     have := congrFun h 0
@@ -309,7 +309,7 @@ private theorem testS2_range :
 
 /-- The non-square test matrix has rank one. -/
 private theorem testS2_rank : testS2.rank = 1 := by
-  have hrank : testS2.rank = Module.finrank ℝ (LinearMap.range testS2.mulVecLin) := rfl
+  have hrank : testS2.rank = Module.finrank ℝ (LinearMap.range testS2.mulVecLin) := (by simpa only [Matrix.finrank_range_mulVecLin] using rfl)
   have hne : (![1, 2] : Fin 2 → ℝ) ≠ 0 := by
     intro h
     have := congrFun h 0

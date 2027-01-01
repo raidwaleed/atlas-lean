@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Cslib.Languages.LambdaCalculus.Named.Untyped.Properties
+public import Cslib.Languages.LambdaCalculus.Named.Untyped.AlphaEquiv
 public import Cslib.Languages.LambdaCalculus.LocallyNameless.Untyped.Properties
 
 /-!
@@ -94,7 +94,7 @@ theorem lcAt_succ_closeRec {Var : Type u} [DecidableEq Var] {x : Var} {k : ℕ}
 /-- A name that does not occur in `m`, free or bound, is not free in the translation of `m`. -/
 private theorem notMem_fv_toLocallyNameless {Var : Type u} [DecidableEq Var] {y : Var}
     {m : Term Var} : y ∉ m.vars → y ∉ (toLocallyNameless m).fv := by
-  rw [fv_toLocallyNameless, Term.vars_either_fv_or_bv]
+  rw [fv_toLocallyNameless, Term.vars_eq_fv_union_bv]
   exact fun hy h => hy (Finset.mem_union_left _ h)
 
 /-- **Renaming a variable.** Renaming `x` to a name `y` that does not occur in `m`, free or
@@ -130,7 +130,7 @@ theorem toLocallyNameless_lc {Var : Type u} [DecidableEq Var] (m : Term Var) :
     (toLocallyNameless m).LC := by
   have lc_of_lcAt : ∀ t : LocallyNameless.Untyped.Term Var, t.LcAt 0 → t.LC := by
     intro t
-    induction t using LocallyNameless.Untyped.Term.ind_on_depth with
+    induction t using LocallyNameless.Untyped.Term.strong_ind_on_depth with
     | bvar i => simp
     | fvar x => exact fun _ => .fvar x
     | app M N ihM ihN =>

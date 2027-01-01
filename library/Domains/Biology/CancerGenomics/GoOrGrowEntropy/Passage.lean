@@ -397,7 +397,8 @@ theorem slice_limit {u : ℕ → X × Y → ℝ} {v : X × Y → ℝ}
       (ENNReal.ofReal_toReal hx.eLpNorm_ne_top).symm.le)
   have h₂ := (norm_fatou hu hv ht h₁).trans_lt ENNReal.ofReal_lt_top
   refine ⟨?_, integrable_toReal_of_lintegral_ne_top (slice_meas hv) h₂.ne⟩
-  exact ae_lt_top' (slice_meas hv) h₂.ne
+  exact (ae_lt_top' (slice_meas hv) h₂.ne).mono fun _ h =>
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 h
 
 end Slice
 

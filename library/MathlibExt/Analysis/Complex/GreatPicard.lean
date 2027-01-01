@@ -25,6 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.Real.Pi.Bounds
 import MathlibExt.Analysis.Complex.LogOnBall
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 @[expose] public section
 

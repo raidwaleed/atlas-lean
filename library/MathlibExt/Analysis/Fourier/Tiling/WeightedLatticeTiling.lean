@@ -197,7 +197,7 @@ private lemma latticeProjection_continuous {d : ℕ} (b : Basis (Fin d) ℝ (Fin
 private instance latticeQuotientCompact {d : ℕ} (b : Basis (Fin d) ℝ (Fin d → ℝ)) :
     CompactSpace (LatticeQuotient b) := by
   rw [← isCompact_univ_iff]
-  have hi : latticeProjection b '' parallelepiped b = Set.univ := by
+  have hi : latticeProjection b '' parallelepiped ℝ b = Set.univ := by
     apply Set.eq_univ_of_forall
     intro q
     obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective q
@@ -430,7 +430,7 @@ private lemma latticeFourierAlgebra_separates {d : ℕ} (b : Basis (Fin d) ℝ (
   refine ⟨_, ⟨latticeMonomial b (Pi.single i 1), Algebra.subset_adjoin ⟨_, rfl⟩, rfl⟩, ?_⟩
   change UnitAddTorus.mFourier (Pi.single i 1) (latticeCoordinates b x) ≠
     UnitAddTorus.mFourier (Pi.single i 1) (latticeCoordinates b y)
-  rw [UnitAddTorus.mFourier_single, UnitAddTorus.mFourier_single, fourier_one, fourier_one]
+  rw [UnitAddTorus.mFourier_single, UnitAddTorus.mFourier_single, AddCircle.fourier_one, AddCircle.fourier_one]
   intro he
   exact hi (AddCircle.injective_toCircle one_ne_zero (Subtype.coe_injective he))
 
@@ -448,13 +448,13 @@ private lemma continuous_integral_pairing {X : Type*} [TopologicalSpace X] [Comp
   let T : C(X, ℂ) →ₗ[ℂ] ℂ :=
     { toFun := fun g => ∫ x, g x * F x ∂μ
       map_add' := fun g h => by
-        simp only [ContinuousMap.add_apply, add_mul]
+        simp only [add_apply, add_mul]
         exact integral_add (hF.bdd_mul g.continuous.aestronglyMeasurable
           (Filter.Eventually.of_forall g.norm_coe_le_norm))
           (hF.bdd_mul h.continuous.aestronglyMeasurable
           (Filter.Eventually.of_forall h.norm_coe_le_norm))
       map_smul' := fun c g => by
-        simp only [ContinuousMap.smul_apply, smul_eq_mul, RingHom.id_apply, mul_assoc,
+        simp only [smul_apply, smul_eq_mul, RingHom.id_apply, mul_assoc,
           integral_const_mul] }
   apply (T.mkContinuous (∫ x, ‖F x‖ ∂μ) ?_).continuous
   intro g
@@ -519,7 +519,7 @@ private lemma lattice_coefficients_unique {d : ℕ} (b : Basis (Fin d) ℝ (Fin 
       add_mem' := by
         intro g k hg hk
         change (∫ x, (g + k) x * F x ∂latticeMeasure b) = 0
-        simp only [ContinuousMap.add_apply, add_mul]
+        simp only [add_apply, add_mul]
         rw [integral_add, hg, hk, add_zero]
         · exact hF.bdd_mul g.continuous.aestronglyMeasurable
             (Filter.Eventually.of_forall g.norm_coe_le_norm)
@@ -529,7 +529,7 @@ private lemma lattice_coefficients_unique {d : ℕ} (b : Basis (Fin d) ℝ (Fin 
         intro c g hg
         change (∫ x, g x * F x ∂latticeMeasure b) = 0 at hg
         change (∫ x, (c • g) x * F x ∂latticeMeasure b) = 0
-        simp only [ContinuousMap.smul_apply, smul_eq_mul, mul_assoc, integral_const_mul, hg,
+        simp only [smul_apply, smul_eq_mul, mul_assoc, integral_const_mul, hg,
           mul_zero] }
   have ht : IsClosed (T : Set C(LatticeQuotient b, ℂ)) :=
     isClosed_eq (continuous_integral_pairing hF) continuous_const
@@ -638,7 +638,7 @@ private lemma character_periodization_integral {d : ℕ}
   exact (unfold_lattice_integral b
     (circle_character_integrable_mul hf _
       (hc.comp (latticeProjection_continuous b)).measurable.aemeasurable)
-    ((hc.comp (latticeProjection_continuous b)).measurable.subtype_coe.mul hm)).symm
+    ((hc.comp (latticeProjection_continuous b)).measurable.subtypeVal.mul hm)).symm
 
 private lemma integral_character_zero {G : Type*} [AddGroup G] [MeasurableSpace G]
     [MeasurableAdd G]
@@ -734,7 +734,7 @@ private def commonProjection {d n : ℕ} (b : Fin n → Basis (Fin d) ℝ (Fin d
 
 private lemma commonProjection_continuous {d n : ℕ}
     (b : Fin n → Basis (Fin d) ℝ (Fin d → ℝ)) (i : Fin n) :
-    Continuous (commonProjection b i) := (continuous_apply i).comp continuous_subtype_val
+    Continuous (commonProjection b i) := (continuous_apply i).comp continuous_subtypeVal
 
 private lemma commonProjection_surjective {d n : ℕ}
     (b : Fin n → Basis (Fin d) ℝ (Fin d → ℝ)) (i : Fin n) :
@@ -793,7 +793,7 @@ private lemma commonCharacter_integral_component {d n : ℕ}
   · rw [commonCharacter_factor b i j a hχ]
     have hc := descendedCharacter_continuous (b j) (liftedLatticeCharacter (b i) a)
       ((latticeCharacter_continuous (b i) a).comp (latticeProjection_continuous (b i))) hχ
-    exact commonProjection_integral b j _ (hc.subtype_val.mul F.continuous).measurable
+    exact commonProjection_integral b j _ (hc.subtypeVal.mul F.continuous).measurable
   · obtain ⟨l, hl⟩ := not_forall.mp hχ
     let q := diagonalLift b (l : Fin d → ℝ)
     have hz : commonProjection b j q = 0 := (QuotientAddGroup.eq_zero_iff _).mpr l.property
@@ -848,7 +848,7 @@ private lemma quotientSmoothing_coefficient {d : ℕ}
     have hm' : AEStronglyMeasurable (fun p : LatticeQuotient b × (Fin d → ℝ) =>
         (χ p.1 : ℂ) * (f p.2 * G (p.1 - latticeProjection b p.2)))
         ((latticeMeasure b).prod volume) :=
-      ((hc.subtype_val.comp continuous_fst).aestronglyMeasurable.mul
+      ((hc.subtypeVal.comp continuous_fst).aestronglyMeasurable.mul
         ((hf.1.comp_snd).mul
           (G.continuous.comp (continuous_fst.sub
             ((latticeProjection_continuous b).comp continuous_snd))).aestronglyMeasurable))
@@ -1008,9 +1008,9 @@ private lemma lifted_character_nontrivial {d : ℕ} (b : Basis (Fin d) ℝ (Fin 
   let r : ℝ := 1 / 2 / (a k : ℝ)
   let x := b.equivFun.symm (Pi.single k r)
   have he : latticeMonomial b a (latticeProjection b x) = -1 := by
-    change (∏ l : Fin d, fourier (a l) (coordinateProjection b x l)) = -1
+    change (∏ l : Fin d, AddCircle.fourier (a l) (coordinateProjection b x l)) = -1
     rw [Finset.prod_eq_single k]
-    · have h := fourier_add_half_inv_index hk (T := (1 : ℝ)) zero_lt_one (0 : UnitAddCircle)
+    · have h := AddCircle.fourier_add_half_inv_index hk (T := (1 : ℝ)) zero_lt_one (0 : UnitAddCircle)
       simpa [x, r, coordinateProjection] using h
     · intro l _ hl
       simp [coordinateProjection, x, hl]
@@ -1107,7 +1107,7 @@ private lemma tiling_character_equation {d n : ℕ}
     obtain ⟨q, hq⟩ := common_character_nontrivial b i ha
     rw [integral_character_zero _ _ hq, zero_mul]
   · intro j _
-    have hi := ((commonCharacter_continuous b i a).subtype_val.mul
+    have hi := ((commonCharacter_continuous b i a).subtypeVal.mul
       ((shiftedSmoothing (b j) f hf (periodizedContinuous (b j) g hg hc) (z j)).continuous.comp
         (commonProjection_continuous b j))).continuousOn.integrableOn_compact
           (μ := compactHaar (commonCompactGroup b)) isCompact_univ
@@ -1121,7 +1121,7 @@ private lemma character_test_function {d : ℕ} (χ : AddChar (Fin d → ℝ) Ci
   have hh : Continuous h := Complex.continuous_ofReal.comp p.continuous_normed
   have hh' : HasCompactSupport h := p.hasCompactSupport_normed.comp_left Complex.ofReal_zero
   let g : (Fin d → ℝ) → ℂ := fun x => (((χ x)⁻¹ : Circle) : ℂ) * h x
-  refine ⟨g, hχ.inv.subtype_val.mul hh, hh'.mul_left, ?_⟩
+  refine ⟨g, hχ.inv.subtypeVal.mul hh, hh'.mul_left, ?_⟩
   unfold characterIntegral
   have hmul : (fun x => (χ x : ℂ) * g x) = h := by
     funext x
@@ -1182,7 +1182,7 @@ private lemma refinedBasis_repr {d : ℕ} (b : Basis (Fin d) ℝ (Fin d → ℝ)
   change (b.repr ((LinearEquiv.smulOfNeZero ℝ (Fin d → ℝ) (m : ℝ)⁻¹
     (inv_ne_zero (Nat.cast_ne_zero.mpr hm.ne'))).symm x)) k = _
   change (b.repr (((m : ℝ)⁻¹)⁻¹ • x)) k = _
-  simp only [inv_inv, map_smul, Finsupp.smul_apply, smul_eq_mul, Basis.equivFun_apply]
+  simp only [inv_inv, map_smul, smul_apply, smul_eq_mul, Basis.equivFun_apply]
 
 private lemma integerLattice_le_refined {d : ℕ} (b : Basis (Fin d) ℝ (Fin d → ℝ))
     (m : ℕ) (hm : 0 < m) : integerLattice b ≤ integerLattice (refinedBasis b m hm) := by
@@ -1360,7 +1360,7 @@ private lemma fourier_vanishing_gives_tiling {d : ℕ}
     rw [integral_sub hi hj]
     by_cases ha : a = 0
     · subst a
-      simp only [latticeMonomial_zero, ContinuousMap.one_apply, one_mul, integral_const,
+      simp only [latticeMonomial_zero, one_apply, one_mul, integral_const,
         ← unfold_lattice_integral b hf hm, c, sub_eq_zero]
       change (∫ x, f x) = ((latticeMeasure b).real Set.univ : ℂ) *
         ((∫ x, f x) / ((latticeMeasure b).real Set.univ : ℂ))

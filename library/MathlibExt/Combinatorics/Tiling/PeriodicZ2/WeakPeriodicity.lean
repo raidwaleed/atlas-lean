@@ -14,6 +14,7 @@ import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 import all MathlibExt.Combinatorics.Tiling.PeriodicZ2.FiniteDifferences
 import all MathlibExt.Combinatorics.Tiling.PeriodicZ2.Lattice
+import Mathlib.GroupTheory.Complement
 
 /-!
 # Weak periodicity of translational tilings

@@ -384,7 +384,8 @@ private theorem mem_span_of_mem_T₀ {x : QC₂} (hx : x ∈ T₀) :
 private theorem e_not_mem_T₀ : e ∉ T₀ := fun h => by
   obtain ⟨a, b, hab⟩ := Submodule.mem_span_pair.mp (mem_span_of_mem_T₀ h)
   have h1 :=
-    congrArg (Finsupp.lapply (1 : C₂) ∘ₗ (MonoidAlgebra.coeffLinearEquiv ℚ).toLinearMap) hab
+    congrArg (FunLike.evalLinearMap ℚ (C₂ →₀ ℚ) 1 ∘ₗ
+      (MonoidAlgebra.coeffLinearEquiv ℚ).toLinearMap) hab
   have hσ : σ₂ ≠ 1 := by decide
   simp [e, one_def, hσ] at h1
   have h2 : (2 * a : ℚ) = -1 := by rw [h1]; norm_num

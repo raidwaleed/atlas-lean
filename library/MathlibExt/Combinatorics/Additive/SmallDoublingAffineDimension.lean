@@ -174,14 +174,14 @@ private lemma ent_map_le {α β : Type*} (p : Dist α) (f : α → β) : ent (p.
 private lemma map_congr {α β : Type*} (p : Dist α) {f g : α → β}
     (h : ∀ x, p.weights x ≠ 0 → f x = g x) : p.map f = p.map g := by
   apply StdSimplex.ext
-  exact Finsupp.mapDomain_congr (fun x hx => h x (Finsupp.mem_support_iff.mp hx))
+  exact Finsupp.mapDomain_congr rfl (fun x hx => h x (Finsupp.mem_support_iff.mp hx))
 
 private lemma ent_map_eq {α β : Type*} (p : Dist α) (f : α → β) (g : β → α)
     (h : ∀ x, p.weights x ≠ 0 → g (f x) = x) : ent (p.map f) = ent p := by
   apply le_antisymm (ent_map_le p f)
   have e : (p.map f).map g = p := by
     rw [StdSimplex.map_map]
-    exact (map_congr p h).trans (StdSimplex.map_id p)
+    exact (map_congr (by assumption)  h).trans (StdSimplex.map_id p)
   calc
     ent p = ent ((p.map f).map g) := congrArg ent e.symm
     _ ≤ ent (p.map f) := ent_map_le (p.map f) g
@@ -493,7 +493,7 @@ private lemma ent_of_factor {α β γ : Type*} (p : Dist α) (f : α → β) (g 
     ent (p.map f) ≤ ent (p.map g) := by
   have he : (p.map g).map t = p.map f := by
     rw [StdSimplex.map_map]
-    exact map_congr p h
+    exact map_congr (by assumption)  h
   rw [← he]
   exact ent_map_le _ _
 
@@ -917,6 +917,7 @@ private lemma uniform_map_weight {α β : Type*} (s : Finset α) (hs : s.Nonempt
   simp only [StdSimplex.weights_map, uniform, Finsupp.mapDomain_finsetSum,
     Finsupp.mapDomain_single, Finsupp.finsetSum_apply, Finsupp.single_apply, ← Finset.sum_filter]
   simp [div_eq_mul_inv]
+  simp [eq_comm]
 
 private lemma fibre_uniform {α β : Type*} (s : Finset α) (hs : s.Nonempty) (f : α → β) {y : β}
     (hy : ((uniform s hs).map f).weights y ≠ 0) :
@@ -1178,7 +1179,7 @@ private lemma set_diff_entropy {G : Type*} [AddCommGroup G] (p q : Dist G) (C : 
   let r := (uniform (S - S) hn).map choosePair
   have hr : r.map (fun z => z.1 - z.2) = uniform (S - S) hn := by
     rw [StdSimplex.map_map]
-    exact (map_congr _ (fun z hz => (hp z ((uniform_ne _ _ z).mp hz)).2.2)).trans
+    exact (map_congr  _ (fun z hz => (hp z ((uniform_ne _ _ z).mp hz)).2.2)).trans
       (StdSimplex.map_id _)
   have h₁ := h (r.map Prod.fst) (by
     intro x hx
@@ -1337,7 +1338,7 @@ private lemma ent_cond_constant {α β : Type*} (p : Dist α) (f : α → β) {y
     (hy : (p.map f).weights y ≠ 0) (a : α)
     (h : ∀ x, p.weights x ≠ 0 → f x = y → x = a) : ent (cond p f y) = 0 := by
   have he : (cond p f y).map (fun _ => a) = cond p f y := by
-    exact (map_congr _ (fun x hx => ((h x ((cond_ne p f hy x).mp hx).1
+    exact (map_congr  _ (fun x hx => ((h x ((cond_ne p f hy x).mp hx).1
       ((cond_ne p f hy x).mp hx).2)).symm)).trans (StdSimplex.map_id _)
   rw [StdSimplex.map_const] at he
   rw [← he, ent_single]

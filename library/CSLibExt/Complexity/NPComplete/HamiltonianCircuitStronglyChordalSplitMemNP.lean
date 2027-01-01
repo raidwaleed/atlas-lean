@@ -191,7 +191,7 @@ private theorem isStronglyChordal_of_gammaFree {n : ℕ} {G : SimpleGraph (Fin n
     intro a b hne heq
     have ha : a % ℓ ≤ ℓ - 1 := by have := Nat.mod_lt a (by omega : 0 < ℓ); omega
     have hb : b % ℓ ≤ ℓ - 1 := by have := Nat.mod_lt b (by omega : 0 < ℓ); omega
-    exact hne (hc.getVert_injOn' ha hb heq)
+    exact hne (hc.getVert_injOn' (Set.mem_Iio.2 (by omega)) (Set.mem_Iio.2 (by omega)) heq)
   have hmod_ne : ∀ a r s : ℕ, r < ℓ → s < ℓ → r ≠ s → (a + r) % ℓ ≠ (a + s) % ℓ := by
     intro a r s hr hs hrs h
     have h1 : (a + r) % ℓ = (a % ℓ + r) % ℓ := by rw [Nat.add_mod, Nat.mod_eq_of_lt hr]

@@ -2277,7 +2277,7 @@ private theorem exists_slices {F : α × β → ℝ} (hF : MemLp F 2 (μ.prod ν
     if h : MemLp (fun x => F' (t, x)) 2 ν then h.toLp _ else 0 with hs
   have hgood : ∀ t, MemLp (fun x => F' (t, x)) 2 ν ↔ ∫⁻ x, ‖F' (t, x) - 0‖ₑ ^ 2 ∂ν < ⊤ := by
     intro t
-    rw [memLp_iff, eLpNorm_two_sq (hsm t).aestronglyMeasurable,
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_two_sq (hsm t).aestronglyMeasurable,
       ENNReal.rpow_lt_top_iff_of_pos (by norm_num)]
     simp
   let instLocalAuto1 : MeasurableSpace (Lp ℝ 2 ν) := borel _
@@ -2308,7 +2308,7 @@ private theorem exists_slices {F : α × β → ℝ} (hF : MemLp F 2 (μ.prod ν
   have hfin : ∀ᵐ t ∂μ, MemLp (fun x => F' (t, x)) 2 ν := by
     have h1 : ∫⁻ p, ‖F' p‖ₑ ^ 2 ∂μ.prod ν ≠ ⊤ := by
       have := hFm
-      rw [memLp_iff, eLpNorm_two_sq hm.aestronglyMeasurable,
+      rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_two_sq hm.aestronglyMeasurable,
         ENNReal.rpow_lt_top_iff_of_pos (by norm_num)] at this
       exact this.ne
     rw [lintegral_prod _ (hm.measurable.eNorm.pow_const 2).aemeasurable] at h1
@@ -2331,8 +2331,8 @@ private theorem exists_slices {F : α × β → ℝ} (hF : MemLp F 2 (μ.prod ν
       ← ENNReal.rpow_mul]
     simp
   refine ⟨s, ?_, ?_, hnorm⟩
-  · rw [memLp_iff, hnorm]
-    exact hF
+  · rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, hnorm]
+    exact hF.eLpNorm_lt_top
   · filter_upwards [hsae, Measure.ae_ae_of_ae_prod hae] with t h1 h2
     filter_upwards [h1, h2] with x a b
     rw [a, b]
@@ -2366,9 +2366,10 @@ private theorem exists_joint {s : α → Lp ℝ 2 ν} (hs : MemLp s 2 μ) :
       have hm : AEStronglyMeasurable (fun p : α × β => A.indicator (fun _ => (1 : ℝ)) p.1 * c p.2)
           (μ.prod ν) := hm1.comp_fst.mul (Lp.aestronglyMeasurable c).comp_snd
       have hc := Lp.memLp c
-      rw [memLp_iff, eLpNorm_two_sq (Lp.aestronglyMeasurable c),
+      rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_two_sq (Lp.aestronglyMeasurable c),
         ENNReal.rpow_lt_top_iff_of_pos (by norm_num)] at hc
-      rw [memLp_iff, eLpNorm_two_sq hm, ENNReal.rpow_lt_top_iff_of_pos (by norm_num)]
+      rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_two_sq hm,
+        ENNReal.rpow_lt_top_iff_of_pos (by norm_num)]
       have e : ∀ p : α × β, ‖A.indicator (fun _ => (1 : ℝ)) p.1 * c p.2‖ₑ ^ 2 =
           A.indicator 1 p.1 * ‖c p.2‖ₑ ^ 2 := by
         intro p

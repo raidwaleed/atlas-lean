@@ -1780,6 +1780,9 @@ class Check:
             path = before[name][0]
             for row, how in now[name]:
                 page = self.head.page_of(row)
+                if how == "credit" and credit(row.data)[0] == "mathlib":
+                    # Mathlib has it now, under the same name: the row credits its successor.
+                    continue
                 if how == "credit":
                     lost, more = "removes or renames", ""
                     if name in declared:

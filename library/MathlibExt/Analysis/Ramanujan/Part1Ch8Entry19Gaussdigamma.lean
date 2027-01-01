@@ -229,7 +229,7 @@ private theorem scaledSum_eq {N x : ℕ} (hN : 0 < N) (hx : 1 < x) {s : ℂ} (hs
         chapter7FallingGammaRatio (-s) (2 * j + 1) := by
     have h := hu (-(2 * j + 1 : ℕ))
     rw [Complex.cpow_neg, Complex.cpow_natCast] at h
-    rw [chapter7Entry1Term, show -s - (2 * (j + 1) : ℕ) + 1 = -s + -(2 * j + 1 : ℕ) by
+    rw [chapter7Entry1Term]; dsimp only; rw [show -s - (2 * (j + 1) : ℕ) + 1 = -s + -(2 * j + 1 : ℕ) by
       push_cast; ring, show 2 * (j + 1) - 1 = 2 * j + 1 by omega,
       ← bernoulli_eq_bernoulli'_of_ne_one (by omega)]
     linear_combination (bernoulli (2 * j + 2) / (2 * j + 2)! *
@@ -448,7 +448,6 @@ private theorem constantApprox_tendsto (m : ℕ) :
     obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (mem_range_succ_iff.1 hk)
     rw [Nat.add_sub_cancel_left, Nat.cast_add_choose, expansion, sum_range_one]
     cases j <;> simp <;> field_simp
-    ring
   have h4 : (-1 : ℝ) ^ m * (-1) ^ m = 1 := by rw [← mul_pow]; simp
   simp only [mul_sub, sum_sub_distrib]
   rw [← psi_eq, sum_congr rfl h3, sum_add_distrib, sum_ite_eq', ite_eq_left (self_mem_range_succ m),

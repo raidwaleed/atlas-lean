@@ -12,7 +12,7 @@ public import Mathlib.Analysis.Asymptotics.Theta
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Stirling
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
-import Cslib.Computability.Automata.NA.BuchiEquiv
+import Cslib.Computability.Automata.NA.Reindex
 import Mathlib.Data.Fintype.Option
 import Mathlib.GroupTheory.Perm.Closure
 import Mathlib.GroupTheory.Perm.Fin

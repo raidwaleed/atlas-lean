@@ -52,7 +52,7 @@ public theorem square_sum {ι : Type} [Countable ι] {u : PMF ℕ} {f : ι → N
     fun _ h ↦ h.of_norm
   have ht : AEStronglyMeasurable (fun ω ↦ ∑' i, f i ω) (noiseLaw u) :=
     (Measurable.tsum hm).aestronglyMeasurable
-  refine ⟨hae, lt_of_le_of_lt ?_ hfin.lt_top⟩
+  refine ⟨hae, (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt ?_ hfin.lt_top)⟩
   apply Lp.eLpNorm_le_of_ae_tendsto (u := atTop (α := Finset ι))
     (f := fun s ↦ ∑ i ∈ s, f i) _ _ ht
   · filter_upwards [hae] with ω h

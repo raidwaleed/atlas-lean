@@ -101,9 +101,9 @@ public theorem first_endpoint_classSum :
   classical
   let push : MonoidAlgebra ℚ ExampleGroup →+ MonoidAlgebra ℚ (ConjClasses ExampleGroup) :=
     ⟨⟨mapDomain ConjClasses.mk, mapDomain_zero _⟩, mapDomain_add _⟩
-  have hc (z : ZMod 7 × ZMod 7) : ConjClasses.mk (sevenSlice z) = ConjClasses.mk diagonal ↔
+  have hc (z : ZMod 7 × ZMod 7) : ConjClasses.mk diagonal = ConjClasses.mk (sevenSlice z) ↔
       (z.1 ^ 2 + z.1 * z.2 + 3 * z.2 ^ 2) ^ 2 = 1 := by
-    rw [ConjClasses.mk_eq_mk_iff_isConj, isConj_comm, diagonal_class_sevenSlice]
+    rw [ConjClasses.mk_eq_mk_iff_isConj, diagonal_class_sevenSlice]
   have hs : 49 * (push (blockTranslation firstOffset)).coeff (ConjClasses.mk diagonal) =
       ((∑ z : ZMod 7 × ZMod 7, if (z.1 ^ 2 + z.1 * z.2 + 3 * z.2 ^ 2) ^ 2 = 1 then
         planeNumerator shiftSeven z else 0 : ℤ) : ℚ) := by
@@ -159,7 +159,7 @@ private theorem clear_sum {I G : Type*} [Fintype I] (f : I → G) (c : I → ℚ
     (z : I → ℤ) (h : ∀ i, m * c i = z i) (g : G) :
     ∃ n : ℤ, m * (∑ i, single (f i) (c i)).coeff g = n := by
   classical
-  refine ⟨∑ i, if f i = g then z i else 0, ?_⟩
+  refine ⟨∑ i, if g = f i then z i else 0, ?_⟩
   simp only [coeff_sum, Finsupp.finsetSum_apply, coeff_single, Finsupp.single_apply,
     Finset.mul_sum, Int.cast_sum]
   apply Finset.sum_congr rfl

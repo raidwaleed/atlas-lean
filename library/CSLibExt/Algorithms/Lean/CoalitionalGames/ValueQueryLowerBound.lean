@@ -203,7 +203,7 @@ theorem card_nonempty_coalitions :
   classical
   have : univ.filter (fun S : Finset Player => S.Nonempty) = univ.erase ∅ := by
     ext S
-    simp [nonempty_iff_ne_empty]
+    simp
   rw [this, card_erase_of_mem (mem_univ _), card_univ, Fintype.card_finset]
 
 /-- **Lower bound `2 ^ n - 1`.** A query tree that computes `φᵢ` exactly on every game asks for

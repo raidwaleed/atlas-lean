@@ -610,7 +610,7 @@ theorem ampleHodgeRiemann_cons_of_isColoop (N : ChowFactor α) (L : List (ChowFa
       rw [h]
     | add x y hx hy =>
       rw [map_add, show ∀ a b c : ChowRing M ⊗[ℝ] (chowList L).carrier,
-        a * (b + c) = a * b + a * c from fun a b c => Distrib.left_distrib a b c,
+        a * (b + c) = a * b + a * c from fun a b c => by ring,
         map_add, map_add, hx, hy]
   have hℓS := ellClass_tmul_add_mem_grading_one N' L c' hℓB.mem_grading_one
   have hPB := ProjectiveBundle.eventually_satisfiesHodgeRiemann hS hℓS

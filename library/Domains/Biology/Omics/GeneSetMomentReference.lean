@@ -132,7 +132,7 @@ theorem expect_quadraticStat (G : Finset ι) (w : ι → ℝ) (X : ι → Fin n 
 
 private theorem memLp_uniform (f : Equiv.Perm (Fin n) → ℝ) :
     MemLp f 2 (uniformOn (Set.univ : Set (Equiv.Perm (Fin n)))) :=
-  eLpNorm_lt_top_of_finite .of_discrete
+  (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (eLpNorm_lt_top_of_finite .of_discrete)
 
 /-- Under the uniform law on permutations, the variance of the permuted linear statistic is
 `var T̃ = ∑_{g, h ∈ G} w_g w_h cov(β̃_g, β̃_h)`. This is the variance of a weighted sum,

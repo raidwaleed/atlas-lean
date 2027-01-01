@@ -13,6 +13,7 @@ public import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import Mathlib.Data.List.Flatten
 import MathlibExt.Computability.TuringMachine.Composition
 
 /-!

@@ -484,8 +484,9 @@ private lemma real_complex_nullity {n : ℕ} (M : Mat (Fin n) ℝ) :
     finrank ℝ (ker (toLinAlgEquiv' M)) = finrank ℂ (ker (op M)) := by
   have hR := finrank_range_add_finrank_ker (toLinAlgEquiv' M)
   have hC := finrank_range_add_finrank_ker (op M)
-  change M.rank + _ = _ at hR
-  change (M.map Complex.ofRealHom).rank + _ = _ at hC
+  rw [show finrank ℝ (range (toLinAlgEquiv' M)) = M.rank from M.finrank_range_mulVecLin] at hR
+  rw [show finrank ℂ (range (op M)) = (M.map Complex.ofRealHom).rank from
+    finrank_range_mulVecLin _] at hC
   have eq : (M.map Complex.ofRealHom).rank = M.rank := by
     apply le_antisymm
     · obtain ⟨r, c, h⟩ := ((M.map Complex.ofRealHom).isGreatest_rank_minors).1
@@ -510,7 +511,7 @@ private lemma op_scalar {n : ℕ} (a : ℝ) : op (a • (1 : Mat (Fin n) ℝ)) =
       algebraMap ℂ (Mat (Fin n) ℂ) (a : ℂ) := by
     ext i j; by_cases h : i = j <;> simp [Algebra.algebraMap_eq_smul_one, h]
   change toLinAlgEquiv' _ = _
-  rw [he]; exact toLinAlgEquiv'.commutes _
+  rw [he]; exact AlgHomClass.commutes toLinAlgEquiv' _
 
 private lemma op_sub {n : ℕ} (A : Mat (Fin n) ℝ) (a : ℝ) :
     op (A - a • 1) = op A - algebraMap ℂ _ (a : ℂ) := by

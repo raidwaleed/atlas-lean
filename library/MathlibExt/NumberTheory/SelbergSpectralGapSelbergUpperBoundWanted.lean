@@ -771,7 +771,7 @@ private lemma p4_fourier_const {φ : ℝ → ℂ} {N : ℕ} (hN : 0 < N) (hc : C
   have : Fact (0 < (N : ℝ)) := ⟨by exact_mod_cast hN⟩
   let G : C(AddCircle (N : ℝ), ℂ) := ⟨hp.lift, continuous_coinduced_dom.mpr hc⟩
   have hG : ∀ x : ℝ, G x = φ x := fun x => hp.lift_coe x
-  have hcoef : ∀ n : ℤ, fourierCoeff G n =
+  have hcoef : ∀ n : ℤ, AddCircle.fourierCoeff G n =
       (1 / (N : ℂ)) * ∫ x in (0 : ℝ)..N, φ x * ee (-(n * x / N)) := by
     intro n
     rw [fourierCoeff_eq_intervalIntegral _ n 0, zero_add, Complex.real_smul]
@@ -785,11 +785,12 @@ private lemma p4_fourier_const {φ : ℝ → ℂ} {N : ℕ} (hN : 0 < N) (hc : C
     ring
   have hsum := hasSum_fourier_series_L2 (ContinuousMap.toLp (E := ℂ) 2 AddCircle.haarAddCircle ℂ G)
   simp only [fourierCoeff_toLp] at hsum
-  have hsingle : HasSum (fun i => fourierCoeff G i • fourierLp 2 i)
-      (fourierCoeff G 0 • (fourierLp 2 0 : Lp ℂ 2 (@AddCircle.haarAddCircle (N : ℝ) _))) :=
+  have hsingle : HasSum (fun i => AddCircle.fourierCoeff G i • AddCircle.fourierLp 2 i)
+      (AddCircle.fourierCoeff G 0 •
+          (AddCircle.fourierLp 2 0 : Lp ℂ 2 (@AddCircle.haarAddCircle (N : ℝ) _))) :=
     hasSum_single 0 (fun i hi => by rw [hcoef i, h0 i hi, mul_zero, zero_smul])
   have heq := hsum.unique hsingle
-  rw [fourierLp, ← map_smul] at heq
+  rw [AddCircle.fourierLp, ← map_smul] at heq
   have hG' := ContinuousMap.toLp_injective AddCircle.haarAddCircle heq
   have hx := congrArg (fun g : C(AddCircle (N : ℝ), ℂ) => g (x : AddCircle (N : ℝ))) hG'
   simp only [ContinuousMap.smul_apply, fourier_zero, smul_eq_mul, mul_one, hG] at hx

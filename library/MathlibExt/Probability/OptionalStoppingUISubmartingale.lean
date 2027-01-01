@@ -132,7 +132,7 @@ private theorem integral_le_eLpNorm_one {g : Ω → ℝ} (hg : Integrable g μ)
   calc ∫ ω, g ω ∂μ ≤ ∫ ω, ‖g ω‖ ∂μ := integral_mono_ae hg hg.norm
         (ae_of_all _ (fun _ => le_abs_self _))
     _ = (eLpNorm g 1 μ).toReal := by
-        rw [integral_norm_eq_lintegral_enorm hg.aestronglyMeasurable,
+        rw [integral_norm_eq_lintegral_eNorm hg.aestronglyMeasurable,
           eLpNorm_one_eq_lintegral_eNorm hg.aestronglyMeasurable]
     _ ≤ (C : ℝ) := ENNReal.toReal_mono (by simp) hC
 
@@ -171,7 +171,7 @@ private theorem integral_predictablePart_le (hsub : Submartingale f ℱ μ) {C :
       rw [← Real.norm_eq_abs]
       calc ‖∫ ω, f 0 ω ∂μ‖ ≤ ∫ ω, ‖f 0 ω‖ ∂μ := norm_integral_le_integral_norm _
         _ = (eLpNorm (f 0) 1 μ).toReal := by
-            rw [integral_norm_eq_lintegral_enorm (hsub.integrable 0).aestronglyMeasurable,
+            rw [integral_norm_eq_lintegral_eNorm (hsub.integrable 0).aestronglyMeasurable,
               eLpNorm_one_eq_lintegral_eNorm (hsub.integrable 0).aestronglyMeasurable]
         _ ≤ (C : ℝ) := ENNReal.toReal_mono (by simp) (hC 0)
     linarith [abs_le.mp habs]
@@ -240,7 +240,7 @@ private theorem predictablePartSup_spec (hsub : Submartingale f ℱ μ) {C : ℝ
     rw [hEq]
     exact hlin
   have hMemLp : MemLp (predictablePartSup f ℱ μ) 1 μ :=
-    lt_of_le_of_lt heLpNormLe ENNReal.ofReal_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 (lt_of_le_of_lt heLpNormLe ENNReal.ofReal_lt_top)
   exact ⟨hMemLp, hle, heLpNormLe⟩
 
 /-- The predictable part of a uniformly integrable submartingale is
@@ -414,12 +414,12 @@ theorem Submartingale.integral_stoppedValueAtTop_of_uniformIntegrable
   have hL1 : Tendsto (fun n => eLpNorm (stoppedProcess f τ n - stoppedValueAtTop f τ) 1 μ)
       atTop (𝓝 0) := by
     refine tendsto_Lp_finite_of_tendstoInMeasure le_rfl ENNReal.one_ne_top
-      hUIstop.aestronglyMeasurable (hUIstop.memLp_of_ae_tendsto hae_stop) hUIstop.1 ?_
+      hUIstop.aestronglyMeasurable (hUIstop.memLp_of_ae_tendsto hae_stop one_ne_zero) hUIstop.1 ?_
     exact tendstoInMeasure_of_tendsto_ae hUIstop.aestronglyMeasurable hae_stop
   have hIntTendsto : Tendsto (fun n => ∫ ω, stoppedProcess f τ n ω ∂μ) atTop
       (𝓝 (∫ ω, stoppedValueAtTop f τ ω ∂μ)) := by
     refine tendsto_integral_of_L1' (stoppedValueAtTop f τ)
-      (Filter.Eventually.of_forall fun n => (hUIstop.memLp n).integrable le_rfl) hL1
+      (Filter.Eventually.of_forall fun n => (hUIstop.memLp one_ne_zero n).integrable le_rfl) hL1
   have hInt_f : Tendsto (fun n => ∫ ω, f n ω ∂μ) atTop
       (𝓝 (∫ ω, ℱ.limitProcess f μ ω ∂μ)) := by
     refine tendsto_integral_of_L1' (ℱ.limitProcess f μ)

@@ -54,7 +54,7 @@ private theorem weight_species [Fintype S] [DecidableEq S] (q : ρ ⊕ S) (j : S
 private theorem weight_rate [Fintype S] [DecidableEq S] [DecidableEq ρ] (q i : ρ ⊕ S) :
     weight N q (.inr i) = if q = i then 1 else 0 := by
   classical
-  simp [weight, Finsupp.single_apply]
+  simp [weight, Finsupp.single_apply, eq_comm]
 
 private theorem reactionMonomial [Fintype S] [DecidableEq S] (q : ρ ⊕ S) (z : ℤ) :
     monomial (weight N q) z =
@@ -163,7 +163,8 @@ private theorem isolate_coeff [DecidableEq ρ] (T : Finset (ρ ⊕ S))
   by_cases hf : Function.Injective f
   · change atRates k _ = _
     rw [eval_selection, coeff_monomial]
-    simp only [k, Fintype.prod_boole, exponent_eq_iff N T hT f hf]
+    simp only [k, eq_comm (a := ∑ q ∈ T, weight N q), Fintype.prod_boole,
+      exponent_eq_iff N T hT f hf]
     split <;> simp
   · simp [minorTerm_zero N hf]
 
@@ -227,7 +228,7 @@ private theorem coeff_nonneg_of_boundary
     apply Finset.sum_eq_zero
     intro f _
     by_cases hf : Function.Injective f
-    · simp [coeff_monomial, show (∑ s, weight N (f s)) ≠ n from fun h => hn ⟨f, hf, h⟩]
+    · simp [coeff_monomial, show n ≠ (∑ s, weight N (f s)) from fun h => hn ⟨f, hf, h.symm⟩]
     · simp [minorTerm_zero N hf]
 
 end Expansion

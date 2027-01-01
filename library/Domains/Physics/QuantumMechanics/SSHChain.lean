@@ -62,7 +62,7 @@ private def inter : Equiv.Perm (ℤ × Fin 2) :=
 
 private noncomputable def permuteLinear (e : Equiv.Perm (ℤ × Fin 2)) : State →ₗ[ℂ] State where
   toFun x := ⟨fun i => x (e i), memℓp_gen ((Equiv.summable_iff e).mpr
-    (x.property.summable (by norm_num)))⟩
+    (x.memℓp.summable (by norm_num)))⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 

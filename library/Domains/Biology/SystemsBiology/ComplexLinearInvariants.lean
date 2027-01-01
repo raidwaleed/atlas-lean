@@ -76,7 +76,7 @@ theorem finrank_typeOneSpace [Fintype I] [Fintype J] (e : I ↪ C)
     Module.finrank ℝ (typeOneSpace e b) = Fintype.card I - (restrictedKernelMatrix e b).rank := by
   let B := restrictedKernelMatrix e b
   have h := B.transpose.mulVecLin.finrank_range_add_finrank_ker
-  rw [← Matrix.rank, Matrix.rank_transpose, Matrix.mulVecLin_transpose,
+  rw [Matrix.finrank_range_mulVecLin, Matrix.rank_transpose, Matrix.mulVecLin_transpose,
     Module.finrank_fintype_fun_eq_card] at h
   change Module.finrank ℝ B.vecMulLinear.ker = Fintype.card I - B.rank
   omega

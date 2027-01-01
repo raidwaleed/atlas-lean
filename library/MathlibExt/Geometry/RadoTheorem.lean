@@ -45,6 +45,7 @@ import MathlibExt.Analysis.Complex.ContinuousSubharmonic
 import MathlibExt.Analysis.Complex.NormalFamilies
 import MathlibExt.Analysis.Complex.HarmonicConjugateSimplyConnected
 import MathlibExt.Analysis.PDE.LaplaceMaximumPrinciple
+import Mathlib.Analysis.Analytic.IsolatedZeros
 
 /-!
 # Radó's theorem on Riemann surfaces

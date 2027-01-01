@@ -19,6 +19,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Pigeonhole
+import Mathlib.Data.List.Flatten
 import Mathlib.Data.List.Sort
 
 /-!

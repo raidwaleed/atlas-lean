@@ -259,10 +259,10 @@ theorem covarianceOperator_map_eq_integral_rankOne
   have hμ : MemLp id 2 (μX.map ψ₀) := memLp_id_map_of_integrable_sq_norm hψ_meas hψ_sq
   have hrank : Continuous fun s : E => InnerProductSpace.rankOne ℝ s s := by
     have e : (fun s : E => InnerProductSpace.rankOne ℝ s s) =
-        fun s => ContinuousLinearMap.smulRightL ℝ E E (innerSL ℝ s) s := by
+        fun s => StrongDual.smulRightL ℝ E E (innerSL ℝ s) s := by
       funext s; ext v; simp
     rw [e]
-    exact (ContinuousLinearMap.smulRightL ℝ E E).continuous₂.comp
+    exact (StrongDual.smulRightL ℝ E E).continuous₂.comp
       ((innerSL ℝ).continuous.prodMk continuous_id)
   have hV : Integrable (fun x => InnerProductSpace.rankOne ℝ (ψ₀ x) (ψ₀ x)) μX := by
     refine Integrable.mono' hψ_sq (hrank.comp_aestronglyMeasurable hψ_meas.aestronglyMeasurable)

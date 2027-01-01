@@ -1551,7 +1551,7 @@ private lemma ksPderiv_bind_add_C
     bind₁ (fun j ↦ X j + C (a j))
   change pderiv i (f p) = f (pderiv i p)
   induction p using MvPolynomial.induction_on with
-  | C r => simp [f]
+  | C r => simp [f, bind₁]
   | add p q hp hq =>
       calc
         pderiv i (f (p + q)) = pderiv i (f p + f q) :=
@@ -1564,8 +1564,8 @@ private lemma ksPderiv_bind_add_C
       have hXderiv : pderiv i (f (X j)) = f (pderiv i (X j)) := by
         by_cases hij : i = j
         · subst j
-          simp [f]
-        · simp [f, pderiv_X, hij]
+          simp [f, bind₁]
+        · simp [f, bind₁, pderiv_X, hij]
       calc
         pderiv i (f (p * X j)) = pderiv i (f p * f (X j)) :=
           congrArg (pderiv i) (f.map_mul p (X j))

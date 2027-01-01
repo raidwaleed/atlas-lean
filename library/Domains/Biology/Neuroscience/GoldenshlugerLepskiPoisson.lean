@@ -998,8 +998,8 @@ private lemma memLp_conv {k f : ℝ → ℝ} (hk : Integrable k) (hf : MemLp f 2
     hf.aestronglyMeasurable (p := 1) (q := 2) (r := 2) le_rfl (by norm_num) (by norm_num)
     (by norm_num)
   rw [ENNReal.ofReal_one, ENNReal.ofReal_ofNat] at h
-  exact h.trans_lt (ENNReal.mul_lt_top (memLp_one_iff_integrable.2 hk).eLpNorm_lt_top
-    hf.eLpNorm_lt_top)
+  exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| h.trans_lt <|
+    ENNReal.mul_lt_top (memLp_one_iff_integrable.2 hk).eLpNorm_lt_top hf.eLpNorm_lt_top
 
 private lemma inner_eq_integral (u v : Lp ℝ 2 (volume : Measure ℝ)) :
     inner ℝ u v = ∫ x, u x * v x := by

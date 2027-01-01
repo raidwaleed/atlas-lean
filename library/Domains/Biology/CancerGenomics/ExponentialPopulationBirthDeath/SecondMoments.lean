@@ -113,7 +113,7 @@ private lemma grid_majorant {C r h : ℝ} (hC : 0 ≤ C) (n : ℕ)
   rw [Real.sqrt_le_iff]
   refine ⟨by positivity, ?_⟩
   refine (mul_le_mul_of_nonneg_left hs (sq_nonneg _)).trans_eq ?_
-  rw [mul_pow, Real.sq_sqrt hC, ← Real.exp_nat_mul (-(r * h / 4)) n, sq (exp _), sq (exp _),
+  rw [mul_pow, Real.sq_sqrt hC, ← Real.exp_natCast_mul n (-(r * h / 4)), sq (exp _), sq (exp _),
     ← exp_add, ← exp_add, mul_left_comm, ← exp_add]
   ring_nf
 

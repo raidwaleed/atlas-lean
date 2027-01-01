@@ -16,8 +16,7 @@ open scoped TensorProduct
 
 -- Consumer with the original binders and the original inline evaluation map: the source's
 -- bijective statement follows from the injective one through `hev.1`. The source spells the
--- product map with the now-deprecated `Pi.algHom`.
-set_option linter.deprecated false in
+-- product map `AlgHom.pi` with its former name `Pi.algHom`.
 example
     (D : Subgroup (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ))
     (A : Type) [CommRing A] [HopfAlgebra ↥(IntermediateField.fixedField D) A]
@@ -28,8 +27,7 @@ example
         (Algebra.ofId (AlgebraicClosure ℚ)
           (WithConv (A →ₐ[↥(IntermediateField.fixedField D)] AlgebraicClosure ℚ) →
             AlgebraicClosure ℚ))
-        (Pi.algHom ↥(IntermediateField.fixedField D) _
-          fun ν : WithConv
+        (AlgHom.pi fun ν : WithConv
               (A →ₐ[↥(IntermediateField.fixedField D)] AlgebraicClosure ℚ) =>
             (WithConv.ofConv ν :
               A →ₐ[↥(IntermediateField.fixedField D)] AlgebraicClosure ℚ))

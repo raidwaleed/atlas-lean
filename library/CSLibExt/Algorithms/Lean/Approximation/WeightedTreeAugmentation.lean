@@ -410,7 +410,7 @@ private theorem isFeasible_iff_of_isTree (hT : G.graph.IsTree) (F : Finset G.lin
     refine ⟨fun u v ↦ ⟨G.liftWalk F (hT.connected.preconnected u v).some⟩, ?_⟩
     rintro (⟨e, he⟩ | ℓ₀) u v
     · induction e using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         have hab : G.graph.Adj a b := G.graph.mem_edgeSet.mp he
         have hdet := G.avoids_of_covered hT hab (hcov _ he)
         obtain ⟨q⟩ := hT.connected.preconnected u v
@@ -437,7 +437,7 @@ private theorem isFeasible_iff_of_isTree (hT : G.graph.IsTree) (F : Finset G.lin
       cases he
   · rintro ⟨-, h⟩ e he
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       have hab : G.graph.Adj a b := G.graph.mem_edgeSet.mp he
       obtain ⟨p, hp⟩ := h (.inl ⟨s(a, b), he⟩) a b
       exact G.covered_of_avoids hT hab p hp (Reachable.refl a)

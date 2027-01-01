@@ -13,6 +13,7 @@ public import Mathlib.GroupTheory.Complement
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic.IntervalCases
+import Mathlib.Data.Nat.Choose.Bounds
 
 /-!
 # Counting translational tiles of the integer lattice

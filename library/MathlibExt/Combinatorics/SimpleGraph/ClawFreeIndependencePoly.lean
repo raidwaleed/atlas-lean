@@ -873,7 +873,7 @@ public theorem independencePoly_top {V : Type*} [Fintype V] [DecidableEq V] :
       intro s hs
       rw [SimpleGraph.mem_indepSetFinset_iff, SimpleGraph.isNIndepSet_iff, hindep] at hs
       omega
-    simp [hempty, Polynomial.coeff_one, Polynomial.coeff_X, hk.ne, (zero_lt_one.trans hk).ne']
+    simp [hempty, Polynomial.coeff_one, Polynomial.coeff_X, hk.ne', (zero_lt_one.trans hk).ne']
 
 end
 

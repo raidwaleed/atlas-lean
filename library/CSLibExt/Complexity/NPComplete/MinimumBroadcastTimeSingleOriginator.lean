@@ -263,9 +263,9 @@ private theorem wires_nodup (seed : Fin b → Fin n) : (wires seed).Nodup := by
   · exact (List.nodup_finRange _).map fun _ _ h => Fin.succ_injective _ (path.inj (Prod.mk.inj h).2)
   · apply ((List.nodup_finRange _).product (List.nodup_finRange _)).map
     exact fun _ _ h => Prod.ext (cell.inj (Prod.mk.inj h).2).1 (cell.inj (Prod.mk.inj h).2).2
-  · simp; grind
+  · simp
   · exact (List.nodup_finRange _).map fun _ _ h => (cell.inj (Prod.mk.inj h).1).1
-  · simp; grind
+  · simp
 
 private theorem mem_wires (u v : Vertex n b) : (u, v) ∈ wires seed ↔ Wire seed u v := by
   have grid (i j : Fin b) : (i, j) ∈ (List.finRange b).product (List.finRange b) := by simp

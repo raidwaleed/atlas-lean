@@ -184,7 +184,7 @@ private theorem vertex_bound (h : (edgeGraph n E).Connected) : n ≤ E.length + 
       (E.map fun e => s(e.1, e.2)).toFinset := by
     rintro _ ⟨e, he, rfl⟩
     induction e with
-    | h u v =>
+    | mk u v =>
       obtain ⟨-, he | he⟩ := (adj_iff u v).mp he
       · simpa using ⟨_, _, he, .inl ⟨rfl, rfl⟩⟩
       · simpa using ⟨_, _, he, .inr ⟨rfl, rfl⟩⟩

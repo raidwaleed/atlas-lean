@@ -133,8 +133,8 @@ private theorem binomialStepElement_pow_coeff (α β γ p n : ℕ) :
     AddMonoidAlgebra.single_mul_single, mul_one, ← nsmul_eq_mul', map_nsmul]
   change (α * n + β).choose m • (AddMonoidAlgebra.single (-(↑(γ * n) : ZMod k) + ↑m) (1 : ℤ)).coeff
     (p : ZMod k) = _
-  simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, neg_add_eq_iff_eq_add,
-    ← Nat.cast_add, ZMod.natCast_eq_natCast_iff']
+  simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, eq_neg_add_iff_add_eq,
+    ← Nat.cast_add, ZMod.natCast_eq_natCast_iff', eq_comm (a := (γ * n + p) % k)]
   split <;> simp
 
 -- Multiplying by the initial row changes the coefficient functional on powers of the step.

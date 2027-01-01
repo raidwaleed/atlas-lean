@@ -85,9 +85,12 @@ theorem seamPushout : IsPushout (incl noBand (Set.empty_subset (oneBand false)))
 
 variable (A : Type) [AddCommGroup A]
 
-private def readSeam : entries A noBand 1 →ₗ[ℤ] A := Finsupp.lapply none
+private def readSeam : entries A noBand 1 →ₗ[ℤ] A :=
+  FunLike.evalLinearMap ℤ (entries A noBand 1) none
 private def readBand (b : Bool) : entries A (oneBand b) 1 →ₗ[ℤ] A :=
-  Finsupp.lapply (some (just b)) + Finsupp.lapply none + Finsupp.lapply none
+  FunLike.evalLinearMap ℤ (entries A (oneBand b) 1) (some (just b)) +
+    FunLike.evalLinearMap ℤ (entries A (oneBand b) 1) none +
+    FunLike.evalLinearMap ℤ (entries A (oneBand b) 1) none
 
 private lemma seam_ker (w : entries A noBand 1) : readSeam A w = 0 ↔ w ∈ (rel A noBand).range := by
   constructor

@@ -164,7 +164,7 @@ private theorem relKer_le_range_combMap_sup
       simp only [sub_smul, one_smul, smul_add]
       abel
     rw [SetLike.mem_coe, e]
-    refine add_mem (mem_sup_left ?_) (mem_sup_right ?_)
+    refine add_mem (Submodule.mem_sup_left ?_) (Submodule.mem_sup_right ?_)
     · obtain ⟨y, rfl⟩ := hu
       rw [smul_combMap]
       exact LinearMap.mem_range_self _ _

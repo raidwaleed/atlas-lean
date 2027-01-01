@@ -92,7 +92,8 @@ noncomputable def project (h : T ⊆ S) (r : BagRelation D S) : BagRelation D T 
 open Classical in
 theorem project_apply (h : T ⊆ S) (r : BagRelation D S) (t : Tuple.Over D T) :
     project h r t = ∑ u ∈ r.support with u.restrict h = t, r u := by
-  simp [project, Finsupp.mapDomain_apply, Finsupp.sum, Finsupp.single_apply, Finset.sum_ite]
+  simp [project, Finsupp.mapDomain_apply, Finsupp.sum, Finsupp.single_apply, eq_comm,
+    Finset.sum_ite]
 
 open Classical in
 theorem support_project (h : T ⊆ S) (r : BagRelation D S) :

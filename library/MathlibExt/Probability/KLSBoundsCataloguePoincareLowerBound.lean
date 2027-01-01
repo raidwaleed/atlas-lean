@@ -1440,7 +1440,7 @@ private lemma shell_hasFDerivAt {F : Type*} [NormedAddCommGroup F] [NormedSpace 
       (∫ x, exp (shellTilt c s x) • (innerSL ℝ x).smulRight (f x) ∂μ) c := by
   have hcs (c : E) := continuous_shell c s
   have hg : Continuous fun x : E => (innerSL ℝ x).smulRight (f x) :=
-    ((ContinuousLinearMap.smulRightL ℝ E F).continuous₂).comp
+    ((StrongDual.smulRightL ℝ E F).continuous₂).comp
       ((innerSL ℝ).continuous.prodMk hf)
   have hF1 (c : E) : Continuous fun x => exp (shellTilt c s x) • f x := by
     have := hcs c; fun_prop
@@ -1530,10 +1530,10 @@ private lemma mean_props {p : E → ℝ} (hp : IsLogConcaveDensity p)
   have hm : mn μ s = fun c => (wt μ s (fun _ => (1 : ℝ)) c)⁻¹ • wt μ s (fun x : E => x) c :=
     funext fun c => tilt_eq s _ c
   have g1 : Continuous fun x : E => (innerSL ℝ x).smulRight (1 : ℝ) :=
-    ((ContinuousLinearMap.smulRightL ℝ E ℝ).continuous₂).comp
+    ((StrongDual.smulRightL ℝ E ℝ).continuous₂).comp
       ((innerSL ℝ).continuous.prodMk continuous_const)
   have g2 : Continuous fun x : E => (innerSL ℝ x).smulRight x :=
-    ((ContinuousLinearMap.smulRightL ℝ E E).continuous₂).comp
+    ((StrongDual.smulRightL ℝ E E).continuous₂).comp
       ((innerSL ℝ).continuous.prodMk continuous_id)
   have b1 (x : E) : ‖(innerSL ℝ x).smulRight (1 : ℝ)‖ ≤ (1 + ‖x‖) ^ 2 := by
     rw [ContinuousLinearMap.norm_smulRight_apply, innerSL_apply_norm]

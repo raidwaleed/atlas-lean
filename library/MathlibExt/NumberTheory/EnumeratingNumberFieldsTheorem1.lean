@@ -390,7 +390,7 @@ private theorem smallRelations (x : Fin r → K)
       calc
         _ ≤ ∑ _i : Fin (2 * n), (H : ℤ) := by
           refine Finset.sum_le_sum fun i _ ↦ ?_
-          rw [coeff_smul, zsmul_eq_mul, abs_mul]
+          rw [MvPolynomial.coeff_smul, zsmul_eq_mul, abs_mul]
           exact (mul_le_mul (hH _) (hb _ _) (abs_nonneg _) (by positivity)).trans (by simp)
         _ = _ := by simp
     · simpa only [p, map_sum, map_zsmul, Prod.fst_sum, Prod.smul_fst] using hz

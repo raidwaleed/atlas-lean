@@ -80,11 +80,10 @@ theorem tendsto_measureReal_preimage_of_tendstoInDistribution
     Tendsto (fun n ↦ P.real (X n ⁻¹' B)) atTop (𝓝 (P'.real (Z ⁻¹' B))) := by
   have key := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' h.tendsto
     (E := B) (by simpa using hfr)
-  simp only [ProbabilityMeasure.coe_mk] at key
-  rw [Measure.map_apply_of_aemeasurable h.aemeasurable_limit hB] at key
+  rw [Measure.coe_toProbabilityMeasure, Measure.map_apply_of_aemeasurable h.aemeasurable_limit hB] at key
   have key' : Tendsto (fun n ↦ P (X n ⁻¹' B)) atTop (𝓝 (P' (Z ⁻¹' B))) := by
     refine key.congr fun n ↦ ?_
-    rw [Measure.map_apply_of_aemeasurable (h.forall_aemeasurable n) hB]
+    rw [Measure.coe_toProbabilityMeasure, Measure.map_apply_of_aemeasurable (h.forall_aemeasurable n) hB]
   exact (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp key'
 
 /-! ### Pointwise Wald intervals -/

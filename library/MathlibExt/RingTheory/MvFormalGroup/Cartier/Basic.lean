@@ -66,7 +66,6 @@ omit hp in
 @[simp] theorem weight_apply {idx : Type*} (c : idx → ℕ) (i : idx) (m : ℕ) :
     weight p c (i, m) = c i * p ^ m := rfl
 
-omit hp in
 theorem isWeightedHomogeneous_rename_wittPolynomial {idx : Type*} (c : idx → ℕ) (i : idx)
     (n : ℕ) :
     IsWeightedHomogeneous (weight p c) (rename (Prod.mk i) (wittPolynomial p ℤ n))
@@ -91,7 +90,7 @@ theorem isWeightedHomogeneous_wittStructureInt {idx : Type*} (c : idx → ℕ)
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     have key := wittStructureInt_prop p Φ n
-    rw [← aeval_eq_bind₁, aeval_wittPolynomial, Finset.sum_range_succ, Nat.sub_self, pow_zero,
+    rw [aeval_wittPolynomial, Finset.sum_range_succ, Nat.sub_self, pow_zero,
       pow_one] at key
     have hsum : IsWeightedHomogeneous (weight p c)
         (∑ i ∈ Finset.range n, (p : MvPolynomial (idx × ℕ) ℤ) ^ i *
@@ -109,7 +108,7 @@ theorem isWeightedHomogeneous_wittStructureInt {idx : Type*} (c : idx → ℕ)
     have hcoeff : ((p : MvPolynomial (idx × ℕ) ℤ) ^ n * wittStructureInt p Φ n).coeff d = 0 := by
       have := congrArg (fun q => q.coeff d) key
       rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply] at this
-      have hR : (bind₁ (fun i => rename (Prod.mk i) (wittPolynomial p ℤ n)) Φ).coeff d = 0 :=
+      have hR : (aeval (fun i => rename (Prod.mk i) (wittPolynomial p ℤ n)) Φ).coeff d = 0 :=
         (hΦ n).coeff_eq_zero d hne
       have hS : (∑ i ∈ Finset.range n, (p : MvPolynomial (idx × ℕ) ℤ) ^ i *
           wittStructureInt p Φ i ^ p ^ (n - i)).coeff d = 0 := hsum.coeff_eq_zero d hne
@@ -612,7 +611,7 @@ theorem isEndo_frobFam [CharP R p] : IsEndo p (frobFam p R) := by
   have hexp : MvPolynomial.aeval (fun im : Fin 2 × ℕ => (MvPolynomial.X im ^ p :
       MvPolynomial (Fin 2 × ℕ) ℤ)) (WittVector.wittAdd p n) =
       MvPolynomial.expand p (WittVector.wittAdd p n) := by
-    rw [MvPolynomial.expand, ← MvPolynomial.aeval_eq_bind₁]
+    rw [MvPolynomial.expand]
   rw [hexp, MvPolynomial.map_expand, expand_map_wittAdd, MvPolynomial.coe_pow]
   rfl
 

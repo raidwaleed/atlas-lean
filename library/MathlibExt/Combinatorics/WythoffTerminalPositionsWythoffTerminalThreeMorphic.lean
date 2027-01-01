@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.WythoffTerminalPositions
 import Mathlib.Data.Nat.Nth
+import Mathlib.Algebra.Polynomial.Expand
 
 /-!
 # Morphic coding of the level-three Wythoff mex pairs

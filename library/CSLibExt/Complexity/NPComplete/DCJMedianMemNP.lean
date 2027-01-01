@@ -170,7 +170,9 @@ private theorem listB_iff {e : Edges} :
 
 private theorem routeB_iff {e m : Edges} {p : Path} :
     routeB (List.range (2 * numGenes i)) e m p = true ↔ route i e m p := by
-  rw [routeB, route, Bool.and_eq_true, graphIs_iff fun _ _ => adj_iff, List.isChain_map,
+  rw [routeB, route, Bool.and_eq_true, graphIs_iff fun _ _ => adj_iff]
+  dsimp only
+  rw [List.isChain_map,
     isChain_iff_zip, List.getLast?_map, List.getLast?_eq_getElem?]
   simp [dcjB_iff, genome]
 

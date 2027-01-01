@@ -92,7 +92,7 @@ private theorem halving_iterates (n : ℕ) :
   | zero => norm_num
   | succ n ih =>
     rw [preconditionedLandweber_succ, ih]
-    simp [ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply]
+    simp [smul_apply, ContinuousLinearMap.id_apply]
     field_simp
     ring
 

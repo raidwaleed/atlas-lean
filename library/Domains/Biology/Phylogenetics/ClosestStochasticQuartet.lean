@@ -99,7 +99,7 @@ private def atom (a : Base) : Base → ℝ := fun b => if a = b then 1 else 0
 private lemma atom_weights (a : Base) :
     ((Convexity.StdSimplex.single a : Row).weights : Base → ℝ) = atom a := by
   funext b
-  simp [atom, Finsupp.single_apply]
+  simp [atom, Finsupp.single_apply, eq_comm]
 
 /-- With four identity pendant transitions, `interior t m` is the quartet tensor whose interior
 transition from state `i` to `j` has weight `m (j-i)`. The K81 row condition is `∑ k, m k = 1`;

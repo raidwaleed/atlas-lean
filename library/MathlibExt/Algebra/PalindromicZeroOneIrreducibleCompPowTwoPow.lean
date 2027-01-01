@@ -427,7 +427,7 @@ private theorem coeff_atomSum (l : List (ℤ × ℤ)) (hl : ∀ p ∈ l, 0 ≤ p
     by_cases he : p.1 = (n : ℤ)
     · simp [he]
     · have hn : p.1.toNat ≠ n := by omega
-      simp [he, hn]
+      simp [he, hn, hn.symm]
 
 private theorem prod_atoms (a b : List ℕ) :
     polyOf a * (polyOf b).comp (-X) = atomSum (a.flatMap fun (i : ℕ) => b.map fun (j : ℕ) =>

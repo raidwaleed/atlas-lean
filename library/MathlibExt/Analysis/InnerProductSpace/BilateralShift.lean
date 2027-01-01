@@ -76,6 +76,7 @@ theorem bilateralReindexSeq_norm (e : ℤ ≃ ℤ)
             ‖bilateralReindexSeq e x n‖ ^ (2 : ENNReal).toReal) ^
           ((1 : ℝ) / (2 : ENNReal).toReal)) := by
     rw [lp.norm_eq_tsum_rpow hp]
+    rfl
   have hnormInput :
       ‖x‖ = ((∑' n : ℤ, ‖x n‖ ^ (2 : ENNReal).toReal) ^
         ((1 : ℝ) / (2 : ENNReal).toReal)) := by
@@ -90,10 +91,12 @@ def bilateralReindexLinear (e : ℤ ≃ ℤ) :
     apply lp.ext
     funext n
     simp only [bilateralReindexSeq, lp.coeFn_add, Pi.add_apply]
+    rfl
   map_smul' c x := by
     apply lp.ext
     funext n
     simp only [bilateralReindexSeq, lp.coeFn_smul, Pi.smul_apply, RingHom.id_apply]
+    rfl
 
 omit hG in
 /-- The linear reindexing map is norm-preserving. -/

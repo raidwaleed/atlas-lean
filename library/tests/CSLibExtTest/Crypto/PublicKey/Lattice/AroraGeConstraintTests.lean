@@ -45,8 +45,9 @@ private theorem constraint_one_zero (u : Fin 1 → ZMod 5) (y : (Fin 1 →₀ �
     simp
   simp only [aroraGeCoeff, aroraGePolynomial, Finset.Icc_eq_empty_of_lt zero_lt_one,
     Finset.prod_empty, mul_one, Polynomial.aeval_X, Finset.univ_unique, Fin.default_eq_zero,
-    Finset.sum_singleton, coeff_C_mul, coeff_sub, coeff_C, coeff_X, mul_sub, mul_ite, mul_zero,
-    sub_mul, ite_mul, zero_mul, Finset.sum_sub_distrib, Finset.sum_ite_eq, h0, he, ite_true]
+    Finset.sum_singleton, coeff_C_mul, MvPolynomial.coeff_sub, coeff_C, coeff_X, mul_sub, mul_ite,
+    mul_zero, sub_mul, ite_mul, zero_mul, Finset.sum_sub_distrib, Finset.sum_ite_eq', h0, he,
+    ite_true]
   simp only [C_sub, C_mul]
   ring
 

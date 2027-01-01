@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Foundations.Data.OmegaSequence.Parity
+import Mathlib.Order.Lattice.Nat
 
 /-!
 # The min-parity condition and reversed priorities

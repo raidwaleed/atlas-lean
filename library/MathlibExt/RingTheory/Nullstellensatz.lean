@@ -86,7 +86,7 @@ $\mathbb{C}[x_1, \ldots, x_n]$ that vanish on $\{a\}$ equals the kernel of the e
 homomorphism $\mathbb{C}[x_1, \ldots, x_n] \to \mathbb{C}$, $f \mapsto f(a)$. -/
 theorem vanishingIdeal_singleton_eq_ker_aeval (n : ℕ) (a : Fin n → ℂ) :
     (vanishingIdeal ℂ {a} : Ideal (MvPolynomial (Fin n) ℂ)) =
-      RingHom.ker (aeval a : MvPolynomial (Fin n) ℂ →ₐ[ℂ] ℂ) := by
+      RingHom.ker (RingHomClass.toRingHom (aeval a : MvPolynomial (Fin n) ℂ →ₐ[ℂ] ℂ)) := by
   ext p
   simp [RingHom.mem_ker]
 
@@ -96,7 +96,8 @@ $a \in \mathbb{C}^n$ such that $I$ is the kernel of the evaluation homomorphism
 $\mathbb{C}[x_1, \ldots, x_n] \to \mathbb{C}$, $f \mapsto f(a)$. -/
 theorem isMaximal_iff_eq_ker_aeval (n : ℕ) (I : Ideal (MvPolynomial (Fin n) ℂ)) :
     I.IsMaximal ↔
-      ∃ a : Fin n → ℂ, I = RingHom.ker (aeval a : MvPolynomial (Fin n) ℂ →ₐ[ℂ] ℂ) := by
+      ∃ a : Fin n → ℂ,
+        I = RingHom.ker (RingHomClass.toRingHom (aeval a : MvPolynomial (Fin n) ℂ →ₐ[ℂ] ℂ)) := by
   rw [MvPolynomial.isMaximal_iff_eq_vanishingIdeal_singleton]
   constructor
   · rintro ⟨a, ha⟩
@@ -198,7 +199,7 @@ theorem exists_eq_span_sub_algebraMap_of_isMaximal {k R : Type*} [Field k] [IsAl
       rw [← Algebra.adjoin_range_eq_range_aeval, hx]
       trivial
     exact hr
-  have hmax : (Ideal.comap (aeval (R := k) x) m).IsMaximal :=
+  have hmax : (Ideal.comap (RingHomClass.toRingHom (aeval (R := k) x)) m).IsMaximal :=
     Ideal.comap_isMaximal_of_surjective _ hsurj
   obtain ⟨a, ha⟩ := eq_vanishingIdeal_singleton_of_isMaximal k hmax
   have himg : (aeval (R := k) x) '' (Set.range fun i => X i - C (a i)) =
@@ -210,8 +211,9 @@ theorem exists_eq_span_sub_algebraMap_of_isMaximal {k R : Type*} [Field k] [IsAl
   refine ⟨a, le_antisymm ?_ ?_⟩
   · intro r hr
     obtain ⟨p, rfl⟩ := hsurj r
-    have h1 := Ideal.mem_map_of_mem (aeval (R := k) x) (sub_C_eval_mem_span_X_sub_C a p)
-    rw [Ideal.map_span, himg] at h1
+    have h1 := Ideal.mem_map_of_mem (RingHomClass.toRingHom (aeval (R := k) x))
+      (sub_C_eval_mem_span_X_sub_C a p)
+    rw [Ideal.map_span, RingHom.coe_coe, himg] at h1
     have hp : p ∈ vanishingIdeal k {a} := by
       rw [← ha]
       exact hr
@@ -221,7 +223,7 @@ theorem exists_eq_span_sub_algebraMap_of_isMaximal {k R : Type*} [Field k] [IsAl
     simpa [hev] using h1
   · rw [Ideal.span_le]
     rintro _ ⟨i, rfl⟩
-    have hmem : X i - C (a i) ∈ Ideal.comap (aeval (R := k) x) m := by
+    have hmem : X i - C (a i) ∈ Ideal.comap (RingHomClass.toRingHom (aeval (R := k) x)) m := by
       rw [ha, mem_vanishingIdeal_singleton_iff]
       simp
     simpa using hmem

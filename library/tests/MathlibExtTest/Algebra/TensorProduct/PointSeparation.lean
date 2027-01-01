@@ -28,15 +28,14 @@ open scoped TensorProduct
 
 namespace TensorPointSeparationTest
 
--- Preserve the historical Pi.algHom spelling and redundant finiteness premise.
-set_option linter.deprecated false in
+-- Preserve the redundant finiteness premise. The source's `Pi.algHom` is now `AlgHom.pi`.
 set_option linter.unusedSectionVars false in
 theorem exactSource
     {K L : Type*} [Field K] [Field L] [Algebra K L]
     {A : Type*} [CommRing A] [Algebra K A] [Module.Finite K A]
     {P : Type*} (pt : P → (A →ₐ[K] L))
     (hinj : Function.Injective
-      (Algebra.TensorProduct.lift (Algebra.ofId L (P → L)) (Pi.algHom K _ fun p : P => pt p)
+      (Algebra.TensorProduct.lift (Algebra.ofId L (P → L)) (AlgHom.pi fun p : P => pt p)
         (fun _ _ => Commute.all _ _) : L ⊗[K] A →ₐ[L] (P → L)))
     (x : A ⊗[K] A)
     (hx : ∀ p q : P, Algebra.TensorProduct.lift (pt p) (pt q)

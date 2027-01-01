@@ -98,8 +98,8 @@ private theorem alternatingGroup_le_of_threeCycles {α : Type*} [Fintype α] [De
     have hB' : ∀ u ∈ B, c u ∉ B := fun u hu hcu => hz <| by
       rw [← hB.smul_eq_of_mem (g := (⟨c, hcH⟩ : H)) hu hcu]
       exact Set.smul_mem_smul_set hy
-    have hys : y ∈ c.support := mem_support.2 fun h => hz (h.symm ▸ hy)
-    have hys' : y' ∈ c.support := mem_support.2 fun h => hB' y' hy' (h.symm ▸ hy')
+    have hys : y ∈ c.supportFinset := mem_supportFinset_iff.2 fun h => hz (h.symm ▸ hy)
+    have hys' : y' ∈ c.supportFinset := mem_supportFinset_iff.2 fun h => hB' y' hy' (h.symm ▸ hy')
     rw [hc.support_eq_iff_mem_support.2 hys] at hys'
     simp only [Finset.mem_insert, Finset.mem_singleton] at hys'
     rcases hys' with h | h | h

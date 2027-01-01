@@ -299,7 +299,8 @@ theorem eventually_mem_zeroSet_map_iff (A : (Fin n → ℂ) ≃L[ℂ] (Fin n →
   classical
   have hspan : Ideal.span (((generators I).image (comapEquiv A) : Finset _) :
       Set (holomorphicGerms n)) = I.map (comapEquiv A) := by
-    rw [Finset.coe_image, ← Ideal.map_span, span_generators]
+    rw [Finset.coe_image]
+    exact (Ideal.map_span (RingHomClass.toRingHom (comapEquiv A)) _).symm.trans (by rw [span_generators])
   have hrep : ∀ g ∈ generators I, ∀ᶠ z in 𝓝 (0 : Fin n → ℂ),
       analyticRep (comapEquiv A g) z = analyticRep g (A z) :=
     fun g _ => analyticRep_comapEquiv_eventuallyEq A g

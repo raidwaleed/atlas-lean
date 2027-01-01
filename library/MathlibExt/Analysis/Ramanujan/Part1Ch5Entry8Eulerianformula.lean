@@ -15,6 +15,7 @@ public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.NumberTheory.Bernoulli
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 public import MathlibExt.Analysis.Ramanujan.Part1Ch5Entry4
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Complex.TaylorSeries
 
 @[expose] public section

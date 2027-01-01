@@ -57,7 +57,7 @@ private theorem compound_mul_exceeds_middle_dimension
   have h : IsEmpty (Set.powersetCard (Fin 2) 3) :=
     not_nonempty_iff.mp (by
       rw [Set.powersetCard.nonempty_iff]
-      decide)
+      norm_num)
   rw [Matrix.compound_mul, Matrix.mul_apply, Finset.univ_eq_empty_iff.mpr h, Finset.sum_empty]
 
 example (A : Matrix (Fin 3) (Fin 2) ℤ) :
@@ -83,7 +83,7 @@ example (A : Matrix (Fin 2) (Fin 1) ℤ) (B : Matrix (Fin 1) (Fin 2) ℤ) :
   have h : IsEmpty (Set.powersetCard (Fin 1) 2) :=
     not_nonempty_iff.mp (by
       rw [Set.powersetCard.nonempty_iff]
-      decide)
+      norm_num)
   rw [Matrix.det_mul_eq_sum_minors, Finset.univ_eq_empty_iff.mpr h, Finset.sum_empty]
 
 example :

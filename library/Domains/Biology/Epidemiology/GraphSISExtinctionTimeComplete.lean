@@ -537,8 +537,7 @@ theorem lintegral_extinctionTime_le (G : SimpleGraph V) (hG : G.Connected) (β :
     have heq_fn : Function.uncurry ind =
         ({q : (ℕ → (Finset V → Finset V) × ℝ) × ℝ |
           ctmcPath Q X₀ q.1 q.2.toNNReal ≠ ∅}).indicator (fun _ => (1 : ℝ≥0∞)) := by
-      funext ⟨ω, t⟩
-      by_cases h : ctmcPath Q X₀ ω t.toNNReal ≠ ∅ <;> simp [ind, h]
+      rfl
     rw [heq_fn]
     exact measurable_const.indicator hset
   have htonelli : ∫⁻ ω, ctmcHittingTime Q X₀ {∅} ω ∂μ ≤
@@ -554,8 +553,7 @@ theorem lintegral_extinctionTime_le (G : SimpleGraph V) (hG : G.Connected) (β :
             (measurableSet_eq_fun (measurable_ctmcPath X₀ t.toNNReal) measurable_const).compl
           have hind_eq : (fun ω => ind ω t) =
               ({ω | ctmcPath Q X₀ ω t.toNNReal ≠ ∅}).indicator (fun _ => (1 : ℝ≥0∞)) := by
-            funext ω
-            by_cases h : ctmcPath Q X₀ ω t.toNNReal ≠ ∅ <;> simp [ind, h]
+            rfl
           rw [hind_eq, lintegral_indicator hm, lintegral_const, one_mul,
             Measure.restrict_apply_univ]
   have htail : ∀ t ∈ Set.Ioi (0 : ℝ),

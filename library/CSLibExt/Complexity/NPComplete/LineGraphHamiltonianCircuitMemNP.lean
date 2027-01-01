@@ -107,7 +107,7 @@ private theorem isLineGraph_of_rooted {i : Inst} {L : List (ℕ × ℕ)}
   have hsurj : Function.Surjective φ := by
     rintro ⟨e, he⟩
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       rw [SimpleGraph.mem_edgeSet, SimpleGraph.fromRel_adj] at he
       obtain ⟨-, hab | hba⟩ := he
       · obtain ⟨j, hj, hjl⟩ := List.getElem_of_mem hab

@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Convex.Cone.Dual
 public import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Data.Matrix.ColumnRowPartitioned
+import Mathlib.LinearAlgebra.Matrix.Dual
 import MathlibExt.Analysis.Convex.LinearProgrammingWeakDuality
 
 /-!

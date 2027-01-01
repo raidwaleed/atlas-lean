@@ -20,6 +20,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.KdTree.Planar
 import all Cslib.Algorithms.Lean.Sort.Merge
+import Mathlib.Data.Nat.Cast.Order.Ring
 
 /-!
 # Bounds for the planar rank index

@@ -12,6 +12,7 @@ public import Mathlib.Data.Finset.Union
 public import Mathlib.Order.Minimal
 public import MathlibExt.Order.FixedPoints.Finset
 import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Order.Iterate
 
 /-!
 # RAF sets and the maxRAF algorithm

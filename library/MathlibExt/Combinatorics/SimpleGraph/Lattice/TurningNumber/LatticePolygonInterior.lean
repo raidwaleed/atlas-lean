@@ -224,7 +224,7 @@ theorem regEdge_of_mem_cellSkeleton_image (S : Finset (ℤ × ℤ))
     (he : e ∈ (imageGraph (cellSkeletonP S)).edgeSet) :
     Sym2.map cellFace.symm e ∈ StatMech.CellEulerChar.regEdges S := by
   induction e with
-  | h f g =>
+  | mk f g =>
       obtain ⟨a, b, hab, rfl, rfl⟩ := he
       exact hab
 

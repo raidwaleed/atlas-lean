@@ -43,7 +43,8 @@ private lemma permRoots_root {n : ℕ} (σ : Equiv.Perm (Fin n)) (i : Fin n) :
 
 private lemma fixes_coeffField {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     ∀ x ∈ generalBaseField n, permRoots σ x = x := by
-  apply (IntermediateField.forall_mem_adjoin_smul_eq_self_iff ℂ (permRoots σ)).mpr
+  change ∀ x ∈ generalBaseField n, permRoots σ • x = x
+  refine (IntermediateField.forall_mem_adjoin_smul_eq_self_iff ℂ (permRoots σ)).mpr ?_
   rintro _ ⟨i, rfl⟩
   change permRoots σ (coeff n i) = coeff n i
   simp [coeff, permRoots, MvPolynomial.rename_esymm]

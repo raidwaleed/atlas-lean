@@ -182,7 +182,7 @@ private def subtypeIso {α β : Type*} [LE α] [LE β] (f : α ≃o β) {p : α 
     change f a ≤ f b ↔ (a : α) ≤ b
     exact f.map_rel_iff
 
-private abbrev overringsAbove (A : ValuationSubring L) := {T : ValuationSubring L // A ≤ T}
+private abbrev overringsAbove (A : ValuationSubring L) := Set.Ici A
 
 private def sigmaPt : overringsAbove A := ⟨S, h⟩
 

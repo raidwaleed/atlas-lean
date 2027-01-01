@@ -29,6 +29,7 @@ import Mathlib.RingTheory.Algebraic.Cardinality
 import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
 import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
 import Mathlib.RingTheory.Nullstellensatz
+import Mathlib.RingTheory.TwoSidedIdeal.Kernel
 import Mathlib.Tactic.Choose
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -137,7 +138,7 @@ def segreExponent (j : Fin N → Fin 3) : Vars N →₀ ℕ :=
   classical
   simp only [segreExponent, Finsupp.finsetSum_apply]
   rw [Finset.sum_eq_single b]
-  · simp [Finsupp.single_apply, Prod.mk.injEq]
+  · simp [Finsupp.single_apply, Prod.mk.injEq, eq_comm]
   · intro a _ ha
     simp [Prod.mk.injEq, ha]
   · simp
@@ -319,7 +320,7 @@ theorem mem_span_range_coe_iff {ι : Type*} [Finite ι]
     intro i _
     exact Ideal.mul_mem_left _ _ (Ideal.mem_span_range_self (x := i))
   · intro hp
-    have h := Ideal.mem_map_of_mem (balancedAlgebra k N).val hp
+    have h := Ideal.mem_map_of_mem (RingHomClass.toRingHom (balancedAlgebra k N).val) hp
     rwa [Ideal.map_span, ← Set.range_comp] at h
 
 theorem mem_radical_span_range_coe_iff {ι : Type*} [Finite ι]
@@ -378,7 +379,7 @@ choice `j` of one variable in each block avoids `s` in every block and meets `t`
 theorem killedIdeal_lt {s t : Finset (Vars N)} (hst : s ⊆ t) (j : Fin N → Fin 3)
     (hs : ∀ b, (b, j b) ∉ s) {b : Fin N} (ht : (b, j b) ∈ t) :
     killedIdeal (k := k) s < killedIdeal t := by
-  refine IsConcreteLE.lt_iff_le_and_exists.mpr
+  refine lt_iff_le_and_exists_mem_notMem.mpr
     ⟨killedIdeal_mono hst, ⟨segreMonomial j, segreMonomial_mem j⟩, ?_, ?_⟩
   · simp only [mem_killedIdeal, segreMonomial, map_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ b) (by simp [ht])
@@ -926,7 +927,7 @@ theorem coeffHom_C {a : HoleRing k N} {e : Fin N → ℕ}
 /-- The central parameter itself has coefficients of multidegree zero. -/
 theorem coeffHom_X : (Polynomial.X : Polynomial (HoleRing k N)) ∈ coeffHom 0 := by
   intro j
-  by_cases h : 1 = j
+  by_cases h : j = 1
   · simpa [Polynomial.coeff_X, h] using MvPolynomial.isWeightedHomogeneous_one k _
   · simpa [Polynomial.coeff_X, h] using MvPolynomial.isWeightedHomogeneous_zero k _ 0
 

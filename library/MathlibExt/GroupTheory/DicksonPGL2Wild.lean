@@ -5069,6 +5069,8 @@ private lemma dicksonWild_range_le_embedded_psl_of_half
     rw [hjg]
     exact pslEmbed.range.mul_mem hzMem (pslEmbed.range.inv_mem hnMem)
 
+-- Use the scalar action of the algebra `M` over `ZMod p`, not that of the additive subgroup.
+attribute [-instance] AddSubgroupClass.instZModSMul in
 private lemma dicksonWild_psl_case_of_half_gt_three
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
     (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G)
@@ -5120,6 +5122,8 @@ private lemma dicksonWild_psl_case_of_half_gt_three
   exact ⟨eJM.trans
     (dicksonWild_projectiveSpecialLinearGroup_congr eField.toRingEquiv)⟩
 
+-- Use the scalar action of the algebra `M` over `ZMod p`, not that of the additive subgroup.
+attribute [-instance] AddSubgroupClass.instZModSMul in
 private lemma dicksonWild_pgl_case_of_full
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
     (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G)
@@ -5148,6 +5152,8 @@ private lemma dicksonWild_pgl_case_of_full
     GaloisField.algEquivGaloisField p m hMcard
   exact ⟨eJM.trans (dicksonWild_projGenLinGroup_congr eField.toRingEquiv)⟩
 
+-- Use the scalar action of the algebra `M` over `ZMod p`, not that of the additive subgroup.
+attribute [-instance] AddSubgroupClass.instZModSMul in
 private lemma dicksonWild_psl_case_of_half_eq_three
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
     (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G)

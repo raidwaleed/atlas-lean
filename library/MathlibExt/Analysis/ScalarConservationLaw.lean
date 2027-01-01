@@ -18,6 +18,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Analysis.Calculus.TangentCone.Prod
 
 
 /-!

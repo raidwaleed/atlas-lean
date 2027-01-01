@@ -246,12 +246,15 @@ private theorem inner_mulVecLin_iff : Inner A.mulVecLin G.mulVecLin ↔ A * G * 
 private theorem reflInv_mulVecLin_iff : ReflInv A.mulVecLin G.mulVecLin ↔ G * A * G = G :=
   inner_mulVecLin_iff G A
 
+/-- The rank of a matrix is the rank of its map in standard coordinates. -/
+private theorem rank_mulVecLin : Rank A.mulVecLin = A.rank := A.finrank_range_mulVecLin
+
 /-- Coordinate transport on inner inverses of the specified rank. -/
 private def innerRankMatrixEquiv (r k : ℕ) :
     {G : Matrix (Fin n) (Fin m) K // A * G * A = A ∧ G.rank = r + k} ≃
       {g : Coord K m →ₗ[K] Coord K n // Inner A.mulVecLin g ∧ Rank g = r + k} :=
   Matrix.toLin'.toEquiv.subtypeEquiv fun G =>
-    and_congr (inner_mulVecLin_iff A G).symm Iff.rfl
+    and_congr (inner_mulVecLin_iff A G).symm (Eq.congr_left (rank_mulVecLin G).symm)
 
 /-- The corresponding natural cardinalities agree. -/
 private theorem card_innerRankMatrix (r k : ℕ) :
@@ -265,7 +268,7 @@ variable (K)
 private def rankMatrixEquiv (p q k : ℕ) :
     {Z : Matrix (Fin p) (Fin q) K // Z.rank = k} ≃
       {z : Coord K q →ₗ[K] Coord K p // Rank z = k} :=
-  Matrix.toLin'.toEquiv.subtypeEquiv fun _ => Iff.rfl
+  Matrix.toLin'.toEquiv.subtypeEquiv fun Z => Eq.congr_left (rank_mulVecLin Z).symm
 
 /-- Applies to every rank and all block sizes, including empty residual blocks. -/
 private theorem card_rankMatrix (p q k : ℕ) :
@@ -342,6 +345,7 @@ private lemma matrix_rank_count (A : Matrix (Fin m) (Fin n) K) (k : ℕ) :
   let L := Coord K (n - r)
   let C := Coord K (m - r)
   have normal := exists_rectangular_normal_form A.mulVecLin
+  rw [rank_mulVecLin] at normal
   change ∃ (e : (Fin n → K) ≃ₗ[K] (R × Coord K (finrank K (Fin n → K) - r)))
     (f : (Fin m → K) ≃ₗ[K] (R × Coord K (finrank K (Fin m → K) - r))),
     ∀ v, f (A.mulVecLin v) = E K _ _ _ (e v) at normal
@@ -397,8 +401,9 @@ Pazar Ser. A 6 (2014), no. 1, 45–55, [DOI](https://doi.org/10.5937/spsunp14010
 complex block parameterization with references to Rohde and Perić, whose works were not read. -/
 public theorem reflexive_iff_rank_eq_of_innerInverse (A : Matrix (Fin m) (Fin n) K)
     (G : Matrix (Fin n) (Fin m) K) (h : A * G * A = A) : G * A * G = G ↔ G.rank = A.rank :=
-  (reflInv_mulVecLin_iff A G).symm.trans
-    (refl_iff_rank A.mulVecLin G.mulVecLin ((inner_mulVecLin_iff A G).mpr h))
+  (reflInv_mulVecLin_iff A G).symm.trans <| by
+    rw [refl_iff_rank A.mulVecLin G.mulVecLin ((inner_mulVecLin_iff A G).mpr h),
+      rank_mulVecLin, rank_mulVecLin]
 
 /-- **Counting reflexive generalized inverses over a finite field.** The number of matrices
 $G$ satisfying both $AGA=A$ and $GAG=G$ for a fixed $m$ by $n$ matrix $A$ of rank $r$ over

@@ -65,6 +65,7 @@ def lpFamily (phi : ∀ i, Canonical A (B i))
           apply CStarMatrix.ext
           intro a b
           rfl
+        change 0 ≤ CStarMatrix.lpCoordinate (M.map (lpFamilyLinearMap phi hBound)) i
         rw [hCoordinate]
         exact h }
 

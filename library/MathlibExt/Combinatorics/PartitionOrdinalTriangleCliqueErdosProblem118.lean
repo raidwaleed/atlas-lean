@@ -32,6 +32,7 @@ import Mathlib.Order.Sigma
 import Mathlib.SetTheory.Ordinal.Exponential
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.GCongr
+import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
 
 /-!
 # The ordinal refutation of Erdős Problem 118

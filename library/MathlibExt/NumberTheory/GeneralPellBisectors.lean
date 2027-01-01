@@ -19,6 +19,7 @@ import Mathlib.RingTheory.Coprime.Lemmas
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.NumberTheory.SquareModEight
+import Mathlib.Algebra.EuclideanDomain.Int
 
 /-!
 # Angle bisectors and congruence obstructions for `|x² - d y²| = z`

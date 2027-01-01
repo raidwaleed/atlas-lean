@@ -45,7 +45,7 @@ example (hpc : pc 2 < 3 / 4) (y : ℝ)
   let b : unitInterval := ⟨7 / 8, by norm_num, by norm_num⟩
   let f (t : unitInterval) : {p : ℝ≥0 // p ≤ 1} := ⟨⟨t.1, t.2.1⟩, t.2.2⟩
   have hf : Continuous f :=
-    (continuous_subtype_val.subtype_mk (fun t : unitInterval => t.2.1)).subtype_mk
+    (continuous_subtypeVal.nnRealMk (fun t : unitInterval => t.2.1)).subtype_mk
       (fun t => t.2.2)
   have hab : a ≤ b := by change (3 / 4 : ℝ) ≤ 7 / 8; norm_num
   have hc : ContinuousOn (thetaOnUnit 2 ∘ f) (Icc a b) :=

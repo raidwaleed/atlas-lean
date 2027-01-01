@@ -3267,7 +3267,7 @@ private lemma cr_letter_sum (g : MulAut (FreeGroup X)) (y : X × Bool) (e : (Fre
       rw [Finsupp.single_apply]
       by_cases h : (f ω, i) = e
       · simp [← h]
-      · rw [ite_eq_right h, abs_zero]
+      · rw [ite_eq_right (Ne.symm h), abs_zero]
         split_ifs <;> simp
     refine (Finset.sum_le_sum h1).trans ?_
     rw [Finset.sum_boole]
@@ -3632,7 +3632,7 @@ private lemma cr_le_count (g : MulAut (FreeGroup X)) (ω ν : FreeGroup X ⧸ A)
     rw [Finsupp.single_apply]
     by_cases h : e = e'
     · simp [h]
-    · rw [ite_eq_right h]
+    · rw [ite_eq_right (Ne.symm h)]
       split_ifs <;> simp
   induction L with
   | nil => simp [← FreeGroup.one_eq_mk, cr_one, vis, ens]

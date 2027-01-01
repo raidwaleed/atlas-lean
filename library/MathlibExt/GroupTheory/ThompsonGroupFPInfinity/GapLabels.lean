@@ -11,6 +11,7 @@ module
 public import MathlibExt.GroupTheory.ThompsonGroupFPInfinity.InverseFaces
 public import MathlibExt.GroupTheory.ThompsonGroupFPInfinity.MorseOrder
 public import Mathlib.Data.List.OfFn
+import Batteries.Data.List.Pairwise
 
 /-!
 # Gap coordinates for the group-ring cube labels

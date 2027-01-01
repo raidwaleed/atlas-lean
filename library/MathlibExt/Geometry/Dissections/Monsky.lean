@@ -625,7 +625,7 @@ private theorem monsky_exists_valuation_int_le_one_two_lt_one :
     dsimp only [J]
     rw [ne_eq, Ideal.span_singleton_eq_top]
     norm_num [Int.isUnit_iff]
-  have hI : I ≠ ⊤ := Ideal.comap_ne_top e.symm hJ
+  have hI : I ≠ ⊤ := Ideal.comap_ne_top (RingHomClass.toRingHom e.symm) hJ
   obtain ⟨V, hAV, hnonunits⟩ :=
     Ideal.image_subset_nonunits_valuationSubring I hI
   refine ⟨V, ?_, ?_⟩

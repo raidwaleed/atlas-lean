@@ -116,7 +116,7 @@ private theorem exists_injective_windows {a L k : ℕ} (ha : 1 ≤ a) (hk : 0 < 
   refine ⟨s, fun i j hij => Fin.ext ?_⟩
   apply (hw.2 (cyclicWindow w j k) (length_cyclicWindow (List.length_pos_iff.mp hpos) j k)).unique
     (y₁ := i.val) (y₂ := j.val) ?_ ⟨by omega, rfl⟩
-  refine ⟨by omega, List.filterMap_congr fun t ht => ?_⟩
+  refine ⟨by omega, List.filterMap_congr rfl fun t ht => ?_⟩
   rw [List.getElem?_eq_getElem (Nat.mod_lt _ hpos), List.getElem?_eq_getElem (Nat.mod_lt _ hpos)]
   exact congrArg some (e.injective (congrFun hij ⟨t, List.mem_range.mp ht⟩))
 

@@ -14,6 +14,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
+import Mathlib.Data.List.Flatten
 import Mathlib.Data.List.ProdSigma
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring

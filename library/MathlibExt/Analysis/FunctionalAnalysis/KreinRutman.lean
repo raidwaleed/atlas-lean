@@ -162,7 +162,7 @@ element over `ℝ` is finite. -/
 private theorem kr_spectralRadius_ne_top
     {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A] (a : A) :
     spectralRadius ℝ a ≠ ⊤ :=
-  (lt_of_le_of_lt (spectralRadius_le_nnNorm a) ENNReal.coe_lt_top).ne
+  (lt_of_le_of_lt (spectralRadius_le_eNorm _ a) ENNReal.coe_lt_top).ne
 
 -- N11
 private theorem kr_sq_spectralRadius_mem_spectrum_sq

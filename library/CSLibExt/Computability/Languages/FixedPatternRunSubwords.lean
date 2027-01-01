@@ -12,6 +12,7 @@ public import CSLibExt.Computability.Languages.Finite
 public import Mathlib.Data.PNat.Basic
 public import Mathlib.Data.List.Forall2
 public import Mathlib.Data.List.Destutter
+import Cslib.Computability.Languages.Language
 
 /-!
 # Scattered subwords with a fixed binary run pattern

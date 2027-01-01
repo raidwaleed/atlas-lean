@@ -149,7 +149,7 @@ private theorem Fr.exists_equiv [Finite H] [Infinite X] {S : H → Equiv.Perm X}
   have hc : Cardinal.mk X = Cardinal.mk (Quotient r) * Cardinal.mk H := by
     rw [← Cardinal.mk_congr E]
     simp
-  have hH : Cardinal.mk H < Cardinal.aleph0 := Cardinal.mk_lt_aleph0
+  have hH : Cardinal.mk H < Cardinal.aleph0 := Cardinal.mk_lt_aleph0 _
   have hH0 : Cardinal.mk H ≠ 0 := Cardinal.mk_ne_zero H
   have hX : Cardinal.aleph0 ≤ Cardinal.mk X := Cardinal.aleph0_le_mk X
   have hQ : Cardinal.aleph0 ≤ Cardinal.mk (Quotient r) := by

@@ -84,7 +84,7 @@ private lemma eLpNorm_affine {f : ℝ → ℂ} (hf : AEStronglyMeasurable f volu
 
 private lemma memLp_affine (f : L²) (j : ℤ) (b : ℝ) :
     MemLp (fun x => ((√((2 : ℝ) ^ j) : ℝ) : ℂ) * f ((2 : ℝ) ^ j * x - b)) 2 volume :=
-  (eLpNorm_affine (Lp.aestronglyMeasurable f) j b).trans_lt (Lp.eLpNorm_lt_top f)
+  ((MeasureTheory.memLp_iff_eLpNorm_of_ne_zero (by first | assumption | norm_num | simp | positivity | exact ENNReal.top_ne_zero | (exact ne_of_gt (by positivity)) | (exact (zero_lt_one.trans_le (by assumption)).ne') | (exact (zero_lt_one.trans_le Fact.out).ne'))).2 ((eLpNorm_affine (Lp.aestronglyMeasurable f) j b).trans_lt (Lp.eLpNorm_lt_top f)))
 
 /-- For `j : ℤ` and `b : ℝ`, the linear isometry `f ↦ √(2^j) f(2^j x - b)` of `L²(ℝ)`. -/
 private def dilTrans (j : ℤ) (b : ℝ) : L² →ₗᵢ[ℂ] L² where
@@ -181,12 +181,13 @@ private lemma exists_conjugate_mirror [CompleteSpace H] (β : HilbertBasis ℤ �
   have hin : ∀ x y : H, ⟪x, y⟫_ℂ = ∑' i, conj ⟪β i, x⟫_ℂ * ⟪β i, y⟫_ℂ := fun x y => by
     simp only [inner_conj_symm, β.tsum_inner_mul_inner]
   have hc : Summable fun i => ‖c i‖ ^ (2 : ℝ≥0∞).toReal := by
-    simpa only [β.repr_apply_apply] using (memℓp_gen_iff (by simp)).1 (β.repr φ).2
+    simpa only [β.repr_apply_apply] using (memℓp_gen_iff (by simp)).1 (lp.memℓp (β.repr φ))
   have hd : Memℓp (fun i => (-1 : ℂ) ^ (1 - i) * conj (c (1 - i))) 2 :=
     memℓp_gen (((Equiv.subLeft 1).summable_iff.2 hc).congr fun i => by simp [norm_zpow])
   let ψ := β.repr.symm ⟨_, hd⟩
   have hψ : ∀ i, ⟪β i, ψ⟫_ℂ = (-1 : ℂ) ^ (1 - i) * conj (c (1 - i)) := fun i => by
     rw [← β.repr_apply_apply, LinearIsometryEquiv.apply_symm_apply]
+    simp
   -- the next two computations replace the summation index `i` by `1 + 2 * k + 2 * l - i`
   have h1 : ∀ k l, ⟪T k ψ, T l ψ⟫_ℂ = ⟪T k φ, T l φ⟫_ℂ := fun k l => by
     rw [hin, hin, ← (Equiv.subLeft (1 + 2 * k + 2 * l)).tsum_eq]

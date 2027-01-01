@@ -95,7 +95,7 @@ private noncomputable def G0 (S : Type v) [CommRing S] [Algebra R S] (φ : ι �
     MvPowerSeries σ S →ₐ[S] S ⊗[R] (MvPowerSeries σ R ⧸ Ideal.span (Set.range φ)) :=
   (Ideal.Quotient.liftₐ (MvPolynomial.idealOfVars σ S ^ N) (polyLift S φ) fun a ha => by
     rw [MvPolynomial.pow_idealOfVars_eq_span] at ha
-    refine (Ideal.span_le (I := RingHom.ker (polyLift S φ))).mpr ?_ ha
+    refine (Ideal.span_le (I := RingHom.ker (RingHomClass.toRingHom (polyLift S φ)))).mpr ?_ ha
     rintro _ ⟨y, hy, rfl⟩
     have h : (MvPolynomial.monomial y (1 : R) : MvPowerSeries σ R) ∈ Ideal.span (Set.range φ) :=
       hN (mem_pow_span_X_of_coeff_eq_zero N _ fun x hx => by
@@ -184,7 +184,7 @@ public theorem exists_algEquiv_tensorProduct_quotient_span_map_of_X_pow_mem
       using this
   refine ⟨AlgEquiv.ofAlgHom (TruncBCEngine.F S φ) (Ideal.Quotient.liftₐ _
     (TruncBCEngine.G0 S φ M hM) fun a ha => ?_) ?_ ?_, TruncBCEngine.F_tmul φ⟩
-  · refine (Ideal.span_le (I := RingHom.ker (TruncBCEngine.G0 S φ M hM))).mpr ?_ ha
+  · refine (Ideal.span_le (I := RingHom.ker (RingHomClass.toRingHom (TruncBCEngine.G0 S φ M hM)))).mpr ?_ ha
     rintro _ ⟨i, rfl⟩
     exact (TruncBCEngine.G0_map φ M hM (φ i)).trans (by
       rw [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_range_self i)),

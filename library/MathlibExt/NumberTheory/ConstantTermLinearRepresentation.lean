@@ -251,6 +251,7 @@ public theorem laurentCartier_pow_mul_single_eq_sum {r p : ℕ} (hp : p.Prime)
     rw [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
     simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply,
       Finset.sum_ite_eq', Fintype.mem_piFinset]
+    simp
   rw [hsum]
   by_cases he : e ∈ Fintype.piFinset (fun _ : Fin r => Finset.Icc (-(m : ℤ)) m)
   · simp only [he, ite_true]

@@ -17,6 +17,7 @@ import Mathlib.Data.Nat.Log
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Data.Nat.Choose.Bounds
 
 /-! # Uniform control of vertex degrees and pair codegrees -/
 

@@ -425,14 +425,13 @@ theorem map1_weights (g : paXor 1 → Bool) (hg : ∀ i, g i = true) :
     ((μ 1).map (fXor 1 g)).weights false = 1 / 3 := by
   rw [StdSimplex.weights_map, Finsupp.mapDomain_fintype, Finsupp.coe_finsetSum,
     Finset.sum_apply]
-  simp only [Finsupp.single_apply]
+  simp only [Finsupp.single_apply, eq_comm (a := false)]
   have hfib : ∀ v : Bool, fXor 1 g v = xor true v := fun v => fXor_one g hg v
   simp only [hfib]
   have hcond : ∀ v : Bool, (if xor true v = false then (μ 1).weights v else (0 : ℝ))
       = (if v = true then (μ 1).weights v else 0) := by
     intro v
     cases v <;> rfl
-  simp only [hcond]
   rw [Fintype.sum_bool]
   simp [μ_one_true]
 

@@ -194,7 +194,8 @@ example {k : Type*} [CommRing k] [Nontrivial k] :
   rintro ⟨hsurj, -⟩
   obtain ⟨z, hz⟩ := hsurj (1 ⊗ₜ single gen 1)
   let ψ : k ⊗[k] MonoidAlgebra k (Multiplicative (ZMod 2)) →ₗ[k] k :=
-    Finsupp.lapply gen ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap ∘ₗ
+    FunLike.evalLinearMap k (Multiplicative (ZMod 2) →₀ k) gen ∘ₗ
+      (MonoidAlgebra.coeffLinearEquiv k).toLinearMap ∘ₗ
       (TensorProduct.lid k _).toLinearMap
   have h0 : ∀ w, ψ (canMap (Bialgebra.unitBialgHom k _) w) = 0 := by
     intro w

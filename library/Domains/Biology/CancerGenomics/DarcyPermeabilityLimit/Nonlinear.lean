@@ -70,7 +70,8 @@ public theorem FieldLimit.pair_two (h : FieldLimit μ ν w u) (hC : C ≠ ⊤)
   obtain ⟨b, hdis, hm⟩ := hψ.exists_simpleFunc_eLpNorm_sub_lt (by simp) hδ.ne'
   have htarget : C * δ + δ + D * δ < ε := hsmall (mem_Iic.mpr le_rfl)
   filter_upwards [EMetric.tendsto_nhds.mp (h.pair b (b.memLp_top Q)) δ hδ] with n hn
-  have hw : MemLp (Function.uncurry (w n)) 2 Q := (hb n).trans_lt (lt_top_iff_ne_top.mpr hC)
+  have hw : MemLp (Function.uncurry (w n)) 2 Q :=
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hb n).trans_lt (lt_top_iff_ne_top.mpr hC))
   refine (edist_triangle4 _ (∫ y, w n y.1 y.2 * b y ∂Q) (∫ y, u y.1 y.2 * b y ∂Q) _).trans_lt
     (lt_of_le_of_lt (add_le_add (add_le_add ?_ hn.le) ?_) htarget)
   · exact (integral_error hw hψ hm).trans (mul_le_mul' (hb n) hdis.le)
@@ -87,7 +88,8 @@ public theorem FieldLimit.mul_strong (h : FieldLimit μ ν w u) (hC : C ≠ ⊤)
     (hz : MemLp (Function.uncurry z) 2 Q) (hm : Measurable (Function.uncurry z))
     (ht : Tendsto (fun n => eLpNorm (Function.uncurry (v n) - Function.uncurry z) 2 Q)
       atTop (𝓝 0)) : FieldLimit μ ν (fun n => w n * v n) (u * z) := by
-  have hw (n) : MemLp (Function.uncurry (w n)) 2 Q := (hb n).trans_lt (lt_top_iff_ne_top.mpr hC)
+  have hw (n) : MemLp (Function.uncurry (w n)) 2 Q :=
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hb n).trans_lt (lt_top_iff_ne_top.mpr hC))
   refine ⟨h.measurable.mul hm, fun n => (hw n).mul (hv n), hu.mul hz, fun ψ hψ => ?_⟩
   have hvψ (n) : MemLp (Function.uncurry (v n) * ψ) 2 Q := (hv n).mul hψ
   have hzψ : MemLp (Function.uncurry z * ψ) 2 Q := hz.mul hψ
@@ -202,8 +204,8 @@ public theorem fieldLimit_of_ae (hC : C ≠ ⊤)
     FieldLimit μ ν w u := by
   obtain ⟨hui, -⟩ := extract_scalar (w := fun n => Function.uncurry (w n))
     (by norm_num : (1 : ℝ≥0∞) < 2) (by simp) hC hb
-  have hu : MemLp (Function.uncurry u) 1 Q := hui.memLp_of_ae_tendsto ht
-  exact fieldLimit_of_L1 hui.memLp hu hm (tendsto_Lp_finite_of_tendsto_ae le_rfl
+  have hu : MemLp (Function.uncurry u) 1 Q := hui.memLp_of_ae_tendsto ht one_ne_zero
+  exact fieldLimit_of_L1 (hui.memLp one_ne_zero) hu hm (tendsto_Lp_finite_of_tendsto_ae le_rfl
     (by simp) hui.aestronglyMeasurable hu hui.unifIntegrable ht)
 
 /-- On a product of finite measures, multiply a sequence converging against bounded tests
@@ -308,9 +310,10 @@ public theorem bounded_composition (hΩ : IsBoundedC3Domain Ω) {a : X → ℝ}
     {D : Idx → X → ℝ} (h : IsSobolevWitness 2 2 Ω a D) {V : ℝ → ℝ} (hV : Continuous V) :
     MemLp (fun x => V (a x)) ⊤ σ := by
   obtain ⟨C, hC, hb⟩ := h2_sup_bound hΩ
-  have ha : MemLp a ⊤ σ := (hb _ _ h).trans_lt (lt_top_iff_ne_top.mpr
+  have ha : MemLp a ⊤ σ :=
+    (memLp_iff_eLpNorm_of_ne_zero ENNReal.top_ne_zero).2 ((hb _ _ h).trans_lt (lt_top_iff_ne_top.mpr
     (ENNReal.mul_ne_top hC.ne (ENNReal.sum_ne_top.mpr fun m hm =>
-      (h.2 m (Finset.mem_filter.mp hm).2).1.eLpNorm_ne_top)))
+      (h.2 m (Finset.mem_filter.mp hm).2).1.eLpNorm_ne_top))))
   obtain ⟨M, hM⟩ := IsCompact.exists_bound_of_continuousOn
     (isCompact_closedBall (0 : ℝ) (eLpNorm a ⊤ σ).toReal) hV.continuousOn
   refine memLp_top_of_bound (hV.comp_aestronglyMeasurable ha.aestronglyMeasurable) M ?_
@@ -384,9 +387,12 @@ private theorem potential_bound {a b d : Field3} {D : Idx → Field3}
     refine ((cylinder_bound hΩ ha).2 _ ?_).trans hD
     simp [Finset.sum_add_distrib]
   have hlt := lt_top_iff_ne_top.mpr hC
-  have hbm : MemLp (Function.uncurry b) 2 ρ := hb.trans_lt hlt
-  have hdm : MemLp (Function.uncurry d) 2 ρ := hd.trans_lt hlt
-  have hpm (i) : MemLp (P i) 2 ρ := (hp i).trans_lt hlt
+  have hbm : MemLp (Function.uncurry b) 2 ρ :=
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (hb.trans_lt hlt)
+  have hdm : MemLp (Function.uncurry d) 2 ρ :=
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (hd.trans_lt hlt)
+  have hpm (i) : MemLp (P i) 2 ρ :=
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hp i).trans_lt hlt)
   have hr : MemLp R 2 ρ := (hbm.add (hdm.const_smul χ)).add
     ((memLp_finsetSum' _ fun i _ => hpm i).const_smul B)
   have hm := ha.1

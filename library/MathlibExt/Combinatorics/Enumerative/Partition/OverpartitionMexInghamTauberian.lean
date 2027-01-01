@@ -11,6 +11,7 @@ module
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionMex
 public import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionMexSum
+import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Fourier.Convolution

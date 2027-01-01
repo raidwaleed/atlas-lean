@@ -3106,8 +3106,9 @@ lemma baseSum_tripleProb_right_eq_targetProb (μ : ConfigSpace E → ℝ)
         w false b * tripleProb μ (insert e F) (Function.update base e false) left x closed +
           w true b * tripleProb μ (insert e F) (Function.update base e true) left x opened]
       · simp only [baseSum_add, baseSum_mul_left, ihc _ _ _ hchild, iho _ _ _ hchild]
-        rw [TripleOrder.leftOrder, targetProb,
-          ← tripleWeight_sum_third mode _ _ _ ha.1 ha.2 hq.1 hq.2,
+        rw [TripleOrder.leftOrder, targetProb]
+        dsimp only
+        rw [← tripleWeight_sum_third mode _ _ _ ha.1 ha.2 hq.1 hq.2,
           ← tripleWeight_sum_third mode _ _ _ ha.1 ha.2 hq.1 hq.2]
         ring
       · intro x hx
@@ -3131,8 +3132,9 @@ lemma baseSum_tripleProb_left_eq_targetProb (μ : ConfigSpace E → ℝ)
         w false b * tripleProb μ (insert e F) (Function.update base e false) x right closed +
           w true b * tripleProb μ (insert e F) (Function.update base e true) x right opened]
       · simp only [baseSum_add, baseSum_mul_left, ihc _ _ _ hchild, iho _ _ _ hchild]
-        rw [TripleOrder.rightOrder, targetProb,
-          ← tripleWeight_sum_second mode _ _ _ ha.1 ha.2 hr.1 hr.2,
+        rw [TripleOrder.rightOrder, targetProb]
+        dsimp only
+        rw [← tripleWeight_sum_second mode _ _ _ ha.1 ha.2 hr.1 hr.2,
           ← tripleWeight_sum_second mode _ _ _ ha.1 ha.2 hr.1 hr.2]
         ring
       · intro x hx
@@ -3156,8 +3158,9 @@ lemma baseSum_crossTripleProb_right_eq_targetProb (μ : ConfigSpace E → ℝ)
         w false b * crossTripleProb μ (insert e F) (Function.update base e false) left x closed +
           w true b * crossTripleProb μ (insert e F) (Function.update base e true) left x opened]
       · simp only [baseSum_add, baseSum_mul_left, ihc _ _ _ hchild, iho _ _ _ hchild]
-        rw [TripleOrder.leftOrder, targetProb,
-          ← crossTripleWeight_sum_third mode _ _ _ ha.1 ha.2 hq.1 hq.2,
+        rw [TripleOrder.leftOrder, targetProb]
+        dsimp only
+        rw [← crossTripleWeight_sum_third mode _ _ _ ha.1 ha.2 hq.1 hq.2,
           ← crossTripleWeight_sum_third mode _ _ _ ha.1 ha.2 hq.1 hq.2]
         ring
       · intro x hx
@@ -3181,8 +3184,9 @@ lemma baseSum_crossTripleProb_left_eq_targetProb (μ : ConfigSpace E → ℝ)
         w false b * crossTripleProb μ (insert e F) (Function.update base e false) x right closed +
           w true b * crossTripleProb μ (insert e F) (Function.update base e true) x right opened]
       · simp only [baseSum_add, baseSum_mul_left, ihc _ _ _ hchild, iho _ _ _ hchild]
-        rw [TripleOrder.rightOrder, targetProb,
-          ← crossTripleWeight_sum_second mode _ _ _ ha.1 ha.2 hr.1 hr.2,
+        rw [TripleOrder.rightOrder, targetProb]
+        dsimp only
+        rw [← crossTripleWeight_sum_second mode _ _ _ ha.1 ha.2 hr.1 hr.2,
           ← crossTripleWeight_sum_second mode _ _ _ ha.1 ha.2 hr.1 hr.2]
         ring
       · intro x hx

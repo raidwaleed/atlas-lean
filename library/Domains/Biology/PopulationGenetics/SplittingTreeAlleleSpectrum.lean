@@ -1408,7 +1408,7 @@ private theorem zip_split {ι α β : Type*} [Countable ι] [MeasurableSpace α]
       ((Measure.infinitePi fun _ : ι => μ).prod (Measure.infinitePi fun _ : ι => ν))
       (Measure.infinitePi fun _ : ι => μ.prod ν) := by
   refine ⟨by fun_prop, Measure.eq_infinitePi _ fun s t ht => ?_⟩
-  rw [Measure.map_apply (by fun_prop) (.pi s.countable_toSet fun _ _ => ht _)]
+  rw [Measure.map_apply (by fun_prop) (.pi s.countable_toSet ht)]
   have h1 := measurePreserving_arrowProdEquivProdArrow α β s (fun _ => μ) (fun _ => ν)
   have h2 : MeasurePreserving
       (Prod.map (s.restrict (π := fun _ => α)) (s.restrict (π := fun _ => β)))
@@ -1428,7 +1428,7 @@ private theorem zip_split {ι α β : Type*} [Countable ι] [MeasurableSpace α]
     · intro h i hi
       exact h ⟨i, hi⟩ (mem_univ _)
   rw [h4, h3.measure_preimage
-      (MeasurableSet.univ_pi (t := fun i : s => t i) fun i => ht i).nullMeasurableSet,
+      (MeasurableSet.univ_pi (t := fun i : s => t i) fun i => ht i i.property).nullMeasurableSet,
     Measure.pi_pi]
   exact Finset.prod_coe_sort s fun i => (μ.prod ν) (t i)
 

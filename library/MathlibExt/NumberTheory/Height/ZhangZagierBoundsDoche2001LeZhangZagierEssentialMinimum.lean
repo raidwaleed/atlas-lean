@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.Height.ZhangZagier
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import MathlibExt.NumberTheory.Height.ZhangZagier.Flammang
 import Mathlib.Analysis.Complex.AbsMax
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -362,6 +363,7 @@ private lemma hor_trimCoeffs (t : ℝ) (p : List ℤ) : hor t (trimCoeffs p) = h
   | nil => rfl
   | cons a p ih =>
     rw [trimCoeffs]
+    dsimp only
     split
     next h =>
       simp only [Bool.and_eq_true, beq_iff_eq, List.isEmpty_iff] at h

@@ -12,6 +12,7 @@ public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Data.Fin.VecNotation
 
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import MathlibExt.Probability.Sampling.SimpleRandomSampling
 import MathlibExt.Probability.Distributions.BinomialMoments
 import Mathlib.Algebra.Order.BigOperators.Expect

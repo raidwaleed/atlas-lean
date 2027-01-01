@@ -158,7 +158,7 @@ private theorem continuousOn_fderiv_apply_ev (hU : IsOpen U) (hf : Differentiabl
 
 omit [CompleteSpace E] in
 private theorem fderiv_eq_sum (z : Fin n → ℂ) :
-    fderiv ℂ f z = ∑ i, ContinuousLinearMap.smulRightL ℂ (Fin n → ℂ) E
+    fderiv ℂ f z = ∑ i, StrongDual.smulRightL ℂ (Fin n → ℂ) E
       (ContinuousLinearMap.proj i) (fderiv ℂ f z (ev n i)) := by
   ext v
   rw [sum_apply]
@@ -172,10 +172,10 @@ continuously differentiable there. -/
 theorem contDiffOn_one_of_differentiableOn_pi (hU : IsOpen U) (hf : DifferentiableOn ℂ f U) :
     ContDiffOn ℂ 1 f U := by
   have hcont : ContinuousOn (fderiv ℂ f) U := by
-    have h : ContinuousOn (fun z => ∑ i, ContinuousLinearMap.smulRightL ℂ (Fin n → ℂ) E
+    have h : ContinuousOn (fun z => ∑ i, StrongDual.smulRightL ℂ (Fin n → ℂ) E
         (ContinuousLinearMap.proj i) (fderiv ℂ f z (ev n i))) U :=
       continuousOn_finsetSum _ fun i _ =>
-        (ContinuousLinearMap.smulRightL ℂ (Fin n → ℂ) E
+        (StrongDual.smulRightL ℂ (Fin n → ℂ) E
           (ContinuousLinearMap.proj i)).continuous.comp_continuousOn
           (continuousOn_fderiv_apply_ev hU hf i)
     exact h.congr fun z _ => fderiv_eq_sum z

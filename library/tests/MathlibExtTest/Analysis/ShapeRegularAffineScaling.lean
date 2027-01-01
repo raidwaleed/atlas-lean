@@ -111,7 +111,7 @@ private lemma memSobolevOn_coord (S : Simplex ℝ (E d) d) (p : ℝ≥0∞) (i :
   by_cases h0 : α = 0
   · subst h0
     exact (iInf₂_le _ ⟨hc.aestronglyMeasurable,
-      isWeakDerivOn_zero_self (hc.locallyIntegrable.locallyIntegrableOn _)⟩).trans_lt hmem
+      isWeakDerivOn_zero_self (hc.locallyIntegrable.locallyIntegrableOn _)⟩).trans_lt hmem.eLpNorm_lt_top
   · obtain ⟨j, hj⟩ : ∃ j, α = Pi.single j 1 := by
       obtain ⟨j, hj⟩ := Function.ne_iff.mp h0
       have hj' : α j ≠ 0 := hj
@@ -127,7 +127,7 @@ private lemma memSobolevOn_coord (S : Simplex ℝ (E d) d) (p : ℝ≥0∞) (i :
         omega
     subst hj
     exact (iInf₂_le _ ⟨aestronglyMeasurable_const, isWeakDerivOn_coord _ i j⟩).trans_lt
-      (memLp_const _)
+      (memLp_const _).eLpNorm_lt_top
 
 -- One constant bounds the first-order seminorms of a coordinate function on all dilated and
 -- translated copies of all simplices, for every exponent `p`, with the stated factors.

@@ -12,6 +12,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ParallelProcessorTotalFlowTimeDefs
 
+import Batteries.Data.List.Pairwise
 import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
 import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds

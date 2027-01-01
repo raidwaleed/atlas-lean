@@ -47,19 +47,19 @@ abbrev P : ℝ := 2 * π
 def wave (j : Fin m) (x : ℝ) : ℂ := Complex.exp (Complex.I * (j.val + 1 : ℂ) * x)
 
 /-- The Fourier coefficient of the real wave at time $t$ and physical frequency $j+1$.
-`fourierCoeffOn` integrates against the negative harmonic and divides by $2\pi$. -/
+`AddCircle.fourierCoeffOn` integrates against the negative harmonic and divides by $2\pi$. -/
 def coeff (K : ℝ → ℝ → ℝ) (t : ℝ) (j : Fin m) : ℂ :=
-  fourierCoeffOn Real.two_pi_pos (fun x => (K t x : ℂ)) ((j.val : ℤ) + 1)
+  AddCircle.fourierCoeffOn Real.two_pi_pos (fun x => (K t x : ℂ)) ((j.val : ℤ) + 1)
 
 private lemma coeff_integral (K : ℝ → ℝ → ℝ) (t : ℝ) (j : Fin m) :
     coeff K t j = (∫ x in (0 : ℝ)..P, (K t x : ℂ) * conj (wave j x)) / (P : ℂ) := by
-  rw [coeff, fourierCoeffOn_eq_integral, sub_zero, Complex.real_smul, Complex.ofReal_div,
+  rw [coeff, AddCircle.fourierCoeffOn_eq_integral, sub_zero, Complex.real_smul, Complex.ofReal_div,
     Complex.ofReal_one, one_div, div_eq_mul_inv, mul_comm]
   congr 1
   apply intervalIntegral.integral_congr
   intro x _
   dsimp only
-  rw [fourier_neg, smul_eq_mul, mul_comm, fourier_coe_apply, wave]
+  rw [AddCircle.fourier_neg, smul_eq_mul, mul_comm, AddCircle.fourier_coe_apply, wave]
   congr 3
   push_cast
   field_simp [Real.pi_ne_zero]

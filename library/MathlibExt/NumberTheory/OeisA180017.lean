@@ -525,6 +525,7 @@ private lemma readSum_eq {b : ℕ} (hb : 1 < b) (k n : ℕ) (hn : n < blockBase 
     · simp [digitSum, Nat.digits_of_lt b n h0 hn]
   | succ k ih =>
     rw [readSum]
+    dsimp only
     split_ifs with h
     · exact ih n h
     · have hd : 0 < blockBase b k := by rw [blockBase_eq]; positivity

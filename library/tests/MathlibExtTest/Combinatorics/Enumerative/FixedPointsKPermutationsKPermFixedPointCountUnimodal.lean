@@ -44,7 +44,7 @@ private lemma count_type (n k : ℕ) (t : Multiset ℕ) (hcard : t.card = k) (hs
     apply hunique _ hk
     · have hle : σ.cycleType.sum ≤ n := by
         rw [Equiv.Perm.sum_cycleType]
-        simpa using Finset.card_le_univ σ.support
+        simpa using Finset.card_le_univ σ.supportFinset
       rw [Equiv.Perm.card_fixedPoints, Fintype.card_fin] at h0
       omega
     · exact fun a ha => Equiv.Perm.two_le_of_mem_cycleType ha
@@ -113,7 +113,7 @@ private lemma count_zero (n k j : ℕ)
   apply h σ.cycleType hk
   · have hle : σ.cycleType.sum ≤ n := by
       rw [Equiv.Perm.sum_cycleType]
-      simpa using Finset.card_le_univ σ.support
+      simpa using Finset.card_le_univ σ.supportFinset
     rw [Equiv.Perm.card_fixedPoints, Fintype.card_fin] at hj
     omega
   · exact fun a ha => Equiv.Perm.two_le_of_mem_cycleType ha

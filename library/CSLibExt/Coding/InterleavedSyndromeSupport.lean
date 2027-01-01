@@ -130,7 +130,7 @@ theorem factor (H : Matrix (Fin r) I F) (hs : FullSpark H) (C M : Matrix I J F) 
   have inc : Function.Injective A.mulVecLin := inject H hs small
   rw [eq, mulVecLin_mul, LinearMap.range_comp, ← col_range]
   refine ⟨rfl, fun _ ⟨x, _, e⟩ ↦ ⟨x, e⟩, ?_⟩
-  change finrank F (A * B).mulVecLin.range = _; rw [mulVecLin_mul, LinearMap.range_comp]
+  rw [← finrank_range_mulVecLin, mulVecLin_mul, LinearMap.range_comp, ← finrank_range_mulVecLin]
   exact (B.mulVecLin.range.equivMapOfInjective A.mulVecLin inc).finrank_eq.symm
 
 /-- **Exact error localization and its rank requirement.**
@@ -156,7 +156,7 @@ theorem localization (H : Matrix (Fin r) I F) (hs : FullSpark H) (C M : Matrix I
     simpa using LinearMap.finrank_range_of_inj
       (show Function.Injective (cols H S).mulVecLin from inject H hs small.le)
   have spanEq : Z.mulVecLin.range = U ↔ B.rank = S.card := by
-    change finrank F Z.mulVecLin.range = B.rank at rank
+    rw [← finrank_range_mulVecLin] at rank
     exact ⟨fun eq ↦ rank.symm.trans ((congrArg (fun P : Submodule F _ ↦ finrank F P) eq).trans dim),
       fun eq ↦ Submodule.eq_of_le_of_finrank_le sub (by rw [dim, rank, eq])⟩
   have outside : L ⊆ S := by
@@ -181,7 +181,7 @@ theorem row_rank (M : Matrix I J F) (S : Finset I) : let B := M.submatrix (fun i
     (B.rank = S.card ↔ LinearIndependent F (fun i : S ↦ M i.val)) ∧
     (B.rank = S.card → S.card ≤ Fintype.card J ∧ ∀ i ∈ S, M i ≠ 0) := by
   intro B; have iff : B.rank = S.card ↔ LinearIndependent F (fun i : S ↦ M i.val) := by
-    rw [← rank_transpose B, rank_eq_finrank_span_cols, linearIndependent_iff_card_eq_finrank_span,
+    rw [← rank_transpose B, ← finrank_span_range_col, linearIndependent_iff_card_eq_finrank_span,
       Fintype.card_coe]
     exact eq_comm
   refine ⟨iff, fun h ↦ ⟨h ▸ B.rank_le_card_width, ?_⟩⟩
@@ -242,7 +242,8 @@ theorem boundary (H : Matrix (Fin r) I F) (hs : FullSpark H) (C M : Matrix I J F
   classical
   have z := (factor H hs C M S size.le valid off).2.2.trans rank
   have top : (H * (C + M)).mulVecLin.range = ⊤ :=
-    Submodule.eq_top_of_finrank_eq (z.trans (finrank_fin_fun F).symm)
+    Submodule.eq_top_of_finrank_eq
+      ((finrank_range_mulVecLin _).trans (z.trans (finrank_fin_fun F).symm))
   unfold locate; rw [top]; simp
 
 /-- **Uniqueness against all explanations using no more error rows.**
@@ -286,7 +287,8 @@ theorem distance [Finite F] [DecidableEq F] {n : ℕ} (H : Matrix (Fin r) (Fin n
     (hs : FullSpark H) (hr : r < n) : (ofParityCheck H).minDist = ↑(r + 1) := by
   classical
   have rk := H.mulVecLin.finrank_range_add_finrank_ker
-  change H.rank + finrank F (ofParityCheck H) = _ at rk; rw [finrank_fin_fun] at rk
+  rw [finrank_range_mulVecLin, finrank_fin_fun] at rk
+  change H.rank + finrank F (ofParityCheck H) = _ at rk
   have le := H.rank_le_card_height; rw [Fintype.card_fin] at le
   apply le_antisymm
   · have non : ofParityCheck H ≠ ⊥ := by intro bot; rw [bot] at rk; simp at rk; omega

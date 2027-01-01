@@ -266,7 +266,7 @@ theorem exists_comap_eq_span [IsAlgClosed K] {P : Ideal W.CoordinateRing} (hP : 
     ∃ a : K, P.comap (algebraMap K[X] W.CoordinateRing) = Ideal.span {X - C a} := by
   set p := P.comap (algebraMap K[X] W.CoordinateRing) with hp
   have hp0 : p ≠ ⊥ := fun h => hP (Ideal.eq_bot_of_under_eq_bot h)
-  have : p.IsPrime := Ideal.comap_isPrime _ P
+  have : p.IsPrime := Ideal.IsPrime.comap _
   have hpmax : p.IsMaximal := IsPrime.to_maximal_ideal hp0
   set g := Submodule.IsPrincipal.generator p with hg
   have hgp : Ideal.span {g} = p := Ideal.span_singleton_generator p
@@ -543,21 +543,24 @@ theorem pointHom_injective_of_ne_baseChange [DecidableEq K] [IsAlgClosed K] [W.I
     (Q : (W⁄(W⁄K).FunctionField).Point) (hQ : Q ≠ 0)
     (hQK : ∀ P : (W⁄K).Point, Q ≠ Point.baseChange K (W⁄K).FunctionField P) :
     Function.Injective (pointHom Q hQ) := by
+  change Function.Injective (pointHom Q hQ).toRingHom
   rw [RingHom.injective_iff_ker_eq_bot]
   by_contra hker
-  have : (RingHom.ker (pointHom Q hQ)).IsPrime := RingHom.ker_isPrime _
+  have : (RingHom.ker (pointHom Q hQ).toRingHom).IsPrime := RingHom.ker_isPrime _
   obtain ⟨a, b, hab, hker'⟩ := CoordinateRing.exists_eq_XYIdeal hker
   have hns : (W⁄K).Nonsingular a b := (equation_iff_nonsingular (W := W⁄K)).mp hab
   have hx : Q.xc = algebraMap K _ a := by
-    have : CoordinateRing.XClass (W⁄K) a ∈ RingHom.ker (pointHom Q hQ) := by
+    have : CoordinateRing.XClass (W⁄K) a ∈ RingHom.ker (pointHom Q hQ).toRingHom := by
       rw [hker']; exact Ideal.subset_span (Set.mem_insert _ _)
-    rw [RingHom.mem_ker, CoordinateRing.XClass, map_sub, map_sub, map_sub, pointHom_mk_C_X,
+    change pointHom Q hQ _ = 0 at this
+    rw [CoordinateRing.XClass, map_sub, map_sub, map_sub, pointHom_mk_C_X,
       pointHom_mk_C_C, sub_eq_zero] at this
     exact this
   have hy : Q.yc = algebraMap K _ b := by
-    have : CoordinateRing.YClass (W⁄K) (C b) ∈ RingHom.ker (pointHom Q hQ) := by
+    have : CoordinateRing.YClass (W⁄K) (C b) ∈ RingHom.ker (pointHom Q hQ).toRingHom := by
       rw [hker']; exact Ideal.subset_span (Set.mem_insert_of_mem _ rfl)
-    rw [RingHom.mem_ker, CoordinateRing.YClass, map_sub, map_sub, pointHom_mk_Y, pointHom_mk_C_C,
+    change pointHom Q hQ _ = 0 at this
+    rw [CoordinateRing.YClass, map_sub, map_sub, pointHom_mk_Y, pointHom_mk_C_C,
       sub_eq_zero] at this
     exact this
   apply hQK (.some a b hns)

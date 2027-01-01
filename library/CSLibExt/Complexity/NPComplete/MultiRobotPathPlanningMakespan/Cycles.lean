@@ -96,7 +96,7 @@ private theorem line_reach (nd : L.Nodup) (hx : x ∈ L) (hy : y ∈ L) :
 omit [Fintype V] in
 private theorem away (ax : x ∉ L) (ay : y ∉ L) (f : Board V) :
     L.filterMap (shift f x y) = L.filterMap f := by
-  apply List.filterMap_congr
+  apply List.filterMap_congr rfl
   intro z hz
   rw [shift_apply, swap_apply_of_ne_of_ne (by grind) (by grind)]
 
@@ -454,7 +454,7 @@ private theorem nonspanning (hG : G.Connected) (st : Stable G S) (fork : Fork G 
   · obtain ⟨d, dl, fd⟩ := ext
     obtain ⟨w⟩ := hG d y
     obtain ⟨g, hg, p, mp, b, bn, pb, gb, same⟩ := outer_hole st hf dl fd my w
-    have vg : Varied g L := by unfold Varied; rw [List.filterMap_congr same]; exact var
+    have vg : Varied g L := by unfold Varied; rw [List.filterMap_congr rfl same]; exact var
     exact branch_vacant st fork hg cy len nd vg mp bn pb gb ⟨y, my, (same y my).trans hy⟩
   push Not at ext
   obtain ⟨w⟩ := hG y x

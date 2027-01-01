@@ -2229,7 +2229,7 @@ private theorem ncard_edgeSet_edgeGraph_le (n : ℕ) (E : List (ℕ × ℕ)) :
       ((E.map fun e => s(e.1, e.2)).toFinset : Set (Sym2 ℕ)) := by
     rintro _ ⟨e, he, rfl⟩
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       simp only [Cslib.Complexity.Karp.edgeGraph, mem_edgeSet, fromRel_adj] at he
       simp only [Sym2.map_mk, List.coe_toFinset, List.mem_map, Set.mem_ofPred_eq, Prod.exists]
       rcases he.2 with h | h
@@ -2293,7 +2293,7 @@ private theorem exists_isEdgeConnected_of_isHamiltonian {n : ℕ} {G : SimpleGra
   · have hsub : p.toSubgraph.spanningCoe.edgeSet ⊆ (p.edges.toFinset : Set (Sym2 (Fin n))) := by
       intro e he
       induction e using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         rw [mem_edgeSet, Subgraph.spanningCoe_adj, Walk.adj_toSubgraph_iff_mem_edges] at he
         simpa using he
     calc _ ≤ ((p.edges.toFinset : Set (Sym2 (Fin n)))).ncard :=
@@ -2304,7 +2304,7 @@ private theorem exists_isEdgeConnected_of_isHamiltonian {n : ℕ} {G : SimpleGra
   · have hedges : ∀ e, e ∈ p.edges → e ∈ p.toSubgraph.spanningCoe.edgeSet := by
       intro e he
       induction e using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         rw [mem_edgeSet, Subgraph.spanningCoe_adj, Walk.adj_toSubgraph_iff_mem_edges]
         exact he
     have htr := (hp.isCycle.isTrail).transfer hedges

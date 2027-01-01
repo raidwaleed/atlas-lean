@@ -17,6 +17,8 @@ public import Mathlib.Topology.Basic
 public import MathlibExt.Analysis.Complex.Wiman
 
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Equality in Hadamard convexity

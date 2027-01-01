@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Probability.Distributions.Multinomial
 public import Mathlib.Order.Partition.Finpartition
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import MathlibExt.Combinatorics.Finpartition.Card
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Probability.ProbabilityMassFunction.Integrals

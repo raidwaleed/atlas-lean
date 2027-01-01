@@ -213,9 +213,9 @@ theorem sattolo_cycleType {m : ℕ} (d : (k : Fin m) → Fin (k + 1)) :
   · obtain ⟨hcyc, hsupp⟩ := pre_cycle d m hm le_rfl
     rw [pre_m] at hcyc hsupp
     rw [hcyc.cycleType]
-    have : (sattolo d).support = Finset.univ := by
+    have : (sattolo d).supportFinset = Finset.univ := by
       ext x
-      simp only [mem_support, Finset.mem_univ, iff_true]
+      simp only [mem_supportFinset_iff, Finset.mem_univ, iff_true]
       exact (hsupp x).2 (Nat.lt_succ_iff.1 x.2)
     rw [this, Finset.card_univ, Fintype.card_fin]
 

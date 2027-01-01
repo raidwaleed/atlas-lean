@@ -192,6 +192,7 @@ private theorem block_scanned (keys : List (Letter α × ℕ)) (n : ℕ)
       have ht : t = List.replicate t.length (Sum.inl a) :=
         List.eq_replicate_iff.mpr ⟨rfl, fun b hb => beq_iff_eq.mp
           (List.all_eq_true.mp List.all_takeWhile b hb)⟩
+      dsimp only
       split
       next i hi =>
         obtain ⟨hl, hk, _⟩ := List.findIdx?_eq_some_iff_getElem.mp hi
@@ -250,6 +251,7 @@ private theorem block_stable (keys : List (Letter α × ℕ)) (n m : ℕ)
             (Nat.le_of_succ_le_succ hm))
         | inl a =>
           rw [BlockScan, BlockScan]
+          dsimp only
           congr 1
           apply ih <;> simp only [List.length_cons, List.length_drop] at * <;> omega
 
@@ -334,8 +336,9 @@ private theorem block_append (keys : List (Letter α × ℕ))
         exact congrArg (List.cons (.inr v)) (ih ht (Nat.le_of_succ_le_succ hn))
       | inl a =>
         have hl := (List.takeWhile_prefix (l := xs) (· == Sum.inl a)).length_le
-        rw [BlockScan, BlockScan.eq_4 (xs := xs), run_append a h,
-          List.drop_append_of_le_length hl, List.append_assoc]
+        rw [BlockScan, BlockScan.eq_4 (xs := xs), run_append a h]
+        dsimp only
+        rw [List.drop_append_of_le_length hl, List.append_assoc]
         exact congrArg (_ ++ ·) (ih (ht.drop _) (by rw [List.length_drop]; simp at hn; omega))
 
 end

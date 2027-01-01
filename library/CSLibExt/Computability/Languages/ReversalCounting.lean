@@ -13,6 +13,7 @@ public import Cslib.Computability.Machines.Turing.MultiTape.Nondeterministic
 public import Mathlib.Computability.DFA
 import CSLibExt.Computability.Languages.RegularHomImage
 import Cslib.Computability.Languages.RegularLanguage
+import Mathlib.Basic.Finite.Sum
 import Mathlib.Data.Fintype.Sum
 
 /-!

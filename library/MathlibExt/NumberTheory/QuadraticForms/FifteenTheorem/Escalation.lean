@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.QuadraticForms.FifteenTheorem.Escalation.L
 public import MathlibExt.NumberTheory.QuadraticForms.FifteenTheorem.Escalation.LevelThree8
 public import MathlibExt.NumberTheory.QuadraticForms.FifteenTheorem.Gram
 import Mathlib.Tactic.Positivity
+public import Mathlib.Data.Int.Interval
 
 /-!
 # The fifteen theorem: the escalation tree up to dimension four

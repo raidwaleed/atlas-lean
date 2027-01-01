@@ -14,6 +14,7 @@ public import CSLibExt.Computability.Decidability.TuringReducible
 public import MathlibExt.Computability.TuringMachine.Recursive.ToTM2
 public import Mathlib.Computability.Partrec
 public import Mathlib.Computability.RE
+import Mathlib.Algebra.Order.BigOperators.Group.List
 
 /-!
 # URM programs compute partial recursive functions

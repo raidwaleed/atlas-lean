@@ -115,7 +115,7 @@ theorem backwardCLM_geometricVec {c : 𝕜} (hc : ‖c‖ < 1) :
   apply lp.ext
   funext i
   simp only [backwardCLM_apply, backwardFun_apply, geometricVec_apply,
-    lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, pow_succ']
+    FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, pow_succ']
 
 /-- **The identity on ℓ²(ℕ) has norm at most one.** Let $\mathbb{K}$ be $\mathbb{R}$ or
 $\mathbb{C}$. The operator norm of the identity operator on $\ell^2(\mathbb{N}, \mathbb{K})$ is
@@ -197,7 +197,7 @@ private theorem spectrum_eq_closedBall_of_norm_le_one {T : ℓ²(ℕ, 𝕜) →L
     simpa only [one_mul] using
       (mul_le_mul hT (norm_one_le (𝕜 := 𝕜)) (norm_nonneg _) zero_le_one)
   · rw [← closure_ball (0 : 𝕜) (by norm_num : (1 : ℝ) ≠ 0)]
-    apply (spectrum.isClosed _).closure_subset_iff.mpr
+    apply (spectrum.isClosed 𝕜 _).closure_subset_iff.mpr
     intro μ hμ
     exact hball μ (by simpa [Metric.mem_ball, dist_eq_norm] using hμ)
 

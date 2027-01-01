@@ -253,7 +253,8 @@ private lemma in_range {D : M ι} (rank : D.rank = 2) (x y : V ι) (h : D = oute
     apply Submodule.eq_of_le_of_finrank_le
     · rintro _ ⟨w, rfl⟩; rw [mulVecLin_apply, h, sub_mulVec, outer_apply, outer_apply]
       exact S.sub_mem (S.smul_mem _ xs) (S.smul_mem _ ys)
-    · change Module.finrank ℂ S ≤ D.rank; rw [rank]
+    · simp only [Matrix.finrank_range_mulVecLin]
+      change Module.finrank ℂ S ≤ D.rank; rw [rank]
       have bound := finrank_span_le_ncard (R := ℂ) ({x, y} : Set (V ι)) (by simp)
       exact bound.trans (by simpa using Set.ncard_insert_le x ({y} : Set _))
   rw [eq]; exact ⟨xs, ys⟩
@@ -370,7 +371,8 @@ private lemma frame_of_eigen {A : M ι} {d : ℝ} {u v : V ι} (rk : (commutator
     · apply Submodule.span_le.mpr; rintro w (rfl | h)
       · exact mem _ _ dn eu
       · obtain rfl := Set.mem_singleton_iff.mp h; exact mem _ _ (neg_ne_zero.mpr dn) ev
-    · change D.rank ≤ Module.finrank ℂ S; rw [show D.rank = 2 from rk]
+    · simp only [Matrix.finrank_range_mulVecLin]
+      change D.rank ≤ Module.finrank ℂ S; rw [show D.rank = 2 from rk]
       have li : LinearIndependent ℂ ![u, v] := by
         apply linearIndependent_fin2.mpr; change v ≠ 0 ∧ ∀ a : ℂ, a • v ≠ u
         constructor

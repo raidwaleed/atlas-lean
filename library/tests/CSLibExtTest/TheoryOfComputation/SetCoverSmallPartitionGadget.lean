@@ -50,7 +50,7 @@ private theorem minimum_threshold :
     have hpos := h ∅ {b} (by simp) (by simp)
     have hneg := h {b} ∅ (by simp) (by simp)
     constructor
-    · simpa [Set.nonempty_iff_ne_empty] using hpos
+    · simpa using hpos
     · simpa [Set.nonempty_iff_ne_empty] using hneg
 
 private theorem above_label_count :

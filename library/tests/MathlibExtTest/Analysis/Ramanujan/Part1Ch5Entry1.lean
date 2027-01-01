@@ -30,6 +30,7 @@ example : chapter5Entry1MinusCoeff 0 = 1 := by
 
 example : chapter5Entry1MinusCoeff 1 = -1 / 2 := by
   simp [chapter5Entry1MinusCoeff, bernoulli_one]
+  grind
 
 example : chapter5Entry1MinusCoeff 2 = 1 / 12 := by
   rw [chapter5Entry1MinusCoeff, bernoulli_eq_bernoulli'_of_ne_one (by decide), bernoulli'_two]
@@ -55,5 +56,6 @@ example (a : ℕ → ℝ)
     a 1 = -1 / 2 := by
   rw [ramanujan_part1_ch5_entry1.2 a ha]
   simp [chapter5Entry1MinusCoeff, bernoulli_one]
+  grind
 
 end MathlibExtTest.Analysis.Ramanujan.Part1Ch5Entry1

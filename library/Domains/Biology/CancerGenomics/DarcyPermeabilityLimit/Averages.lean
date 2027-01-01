@@ -217,7 +217,7 @@ private theorem cutoff_error {b : X → ℝ} {U : Set X} (hU : MeasurableSet U)
     (h : Tendsto (fun t => eLpNorm (f t) 2 (volume.restrict (U ∩ Ω))) (𝓝[>] 0) (𝓝 0)) :
     Tendsto (fun t => eLpNorm (b * f t) 2 (volume.restrict Ω)) (𝓝[>] 0) (𝓝 0) := by
   have htop : MemLp b ⊤ (volume.restrict Ω) := hb.memLp_of_hasCompactSupport hc
-  have ht := ENNReal.Tendsto.const_mul h (.inr htop.ne)
+  have ht := ENNReal.Tendsto.const_mul h (.inr htop.eLpNorm_ne_top)
   rw [mul_zero] at ht
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ht (fun _ => zero_le) ?_
   intro t

@@ -36,7 +36,8 @@ not read; unverified)][takahashi2010frequency]. -/
 
 @[expose] public section
 
-open MeasureTheory AddCircle Submodule Filter Matrix
+open MeasureTheory Submodule Filter Matrix
+open AddCircle (haarAddCircle)
 open scoped ComplexInnerProductSpace ComplexOrder Topology
 
 namespace Domains.Biology.Neuroscience.InformationDirectedCoherence
@@ -63,12 +64,12 @@ of frequency domain connectivity measures* (§2; not read; unverified)][takahash
 noncomputable def timeShift (f : Signal E T) (m : ℤ) : Signal E T :=
   (by
     apply (Lp.memLp f).of_le
-    · exact (fourier m).continuous.aestronglyMeasurable.smul (Lp.aestronglyMeasurable f)
+    · exact (AddCircle.fourier m).continuous.aestronglyMeasurable.smul (Lp.aestronglyMeasurable f)
     · exact .of_forall fun ω => by simp [norm_smul, fourier_apply, Circle.norm_coe] :
-    MemLp (fun ω => fourier m ω • f ω) 2 haarAddCircle).toLp _
+    MemLp (fun ω => AddCircle.fourier m ω • f ω) 2 haarAddCircle).toLp _
 
 private lemma shifted_ae (v : Signal E T) (m : ℤ) :
-    ⇑(timeShift v m) =ᵐ[haarAddCircle] fun ω => fourier m ω • v ω := MemLp.coeFn_toLp _
+    ⇑(timeShift v m) =ᵐ[haarAddCircle] fun ω => AddCircle.fourier m ω • v ω := MemLp.coeFn_toLp _
 
 /-- **Two-sided linear prediction space.** For channel $j$ the conditioning space is
 $V_j=\overline{\operatorname{span}}\{U_m x_k:k\ne j,\ m\in\mathbb Z\}$.

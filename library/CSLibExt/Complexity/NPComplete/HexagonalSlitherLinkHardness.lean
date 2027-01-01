@@ -1091,6 +1091,7 @@ private theorem patches_feasible {n m : ℕ} {A : Matrix} {f : Colors}
   let r := (y-2)%12+1
   have mid : 2 ≤ x ∧ 2 ≤ y ∧ i ≤ n ∧ j < m := by
     rw [board_clue A hx hy, ink] at hk
+    dsimp only at hk
     split at hk
     · omega
     · rename_i h'

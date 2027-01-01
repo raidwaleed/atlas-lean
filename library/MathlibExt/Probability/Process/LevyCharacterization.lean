@@ -602,7 +602,7 @@ private lemma martingale_shift_cond [IsProbabilityMeasure P]
   let : IsProbabilityMeasure (ProbabilityTheory.cond P A) := cond_isProbabilityMeasure hPA
   have hint u : Integrable (M u) (ProbabilityTheory.cond P A) :=
     (hM.integrable u).restrict.smul_measure (ENNReal.inv_ne_top.mpr hPA)
-  refine ⟨fun _ ↦ hM.stronglyMeasurable _, fun u v huv ↦ ?_⟩
+  refine ⟨fun _ ↦ hM.stronglyMeasurable _, fun {u v} huv ↦ ?_⟩
   change _ =ᵐ[ProbabilityTheory.cond P A] M (s + u)
   symm
   refine ae_eq_condExp_of_forall_setIntegral_eq (F.le (s + u)) (hint (s + v))

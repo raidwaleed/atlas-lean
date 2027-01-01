@@ -158,7 +158,7 @@ private theorem affineSimplexMap_commute (a b : ℕ)
     (Convexity.StdSimplex.map g w).weights j.succ =
       (affineSimplexMap a b g t) j := by
   rw [Convexity.StdSimplex.weights_map, Finsupp.mapDomain_fintype]
-  simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply,
+  simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply, eq_comm,
     Finsupp.add_apply, Fin.sum_univ_succ, h0, htail, affineSimplexMap_apply]
 
 /-- The native simplex affine maps preserve this exact smooth extension predicate. -/

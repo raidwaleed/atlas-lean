@@ -107,6 +107,6 @@ theorem IsRationalSubset.isEDT0LSubset {M : Type} [Monoid M] {L : Set M}
       (ofList (u.map fun i => (w i).toList).flatten) = C.value u := by
     simp [RationalControl.value, ofList_flatten, map_list_prod, Function.comp_def, hw]
   rw [System.interpreted, hS]
-  exact (Set.image_image _ _ _).trans (Set.image_congr' hvalue)
+  exact (Set.image_image _ _ _).trans (Set.image_congr' rfl hvalue)
 
 end Cslib.Language.EDT0L

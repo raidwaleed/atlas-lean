@@ -157,18 +157,18 @@ theorem integral_comp_cell (h : Site d N → ℝ) :
   ring
 
 private theorem norm_mFourier_sub_one_le (k : Fin d → ℤ) (u : Torus d) :
-    ‖mFourier k u - 1‖ ≤ ∑ i, ‖fourier (k i) (u i) - 1‖ := by
-  have key : ∀ s : Finset (Fin d), ‖(∏ i ∈ s, fourier (k i) (u i)) - 1‖ ≤
-      ∑ i ∈ s, ‖fourier (k i) (u i) - 1‖ := by
+    ‖mFourier k u - 1‖ ≤ ∑ i, ‖AddCircle.fourier (k i) (u i) - 1‖ := by
+  have key : ∀ s : Finset (Fin d), ‖(∏ i ∈ s, AddCircle.fourier (k i) (u i)) - 1‖ ≤
+      ∑ i ∈ s, ‖AddCircle.fourier (k i) (u i) - 1‖ := by
     intro s
     induction s using Finset.induction_on with
     | empty => simp
     | insert i s hi ih =>
       rw [Finset.prod_insert hi, Finset.sum_insert hi]
-      have e : fourier (k i) (u i) * ∏ j ∈ s, fourier (k j) (u j) - 1 =
-          fourier (k i) (u i) * ((∏ j ∈ s, fourier (k j) (u j)) - 1) +
-            (fourier (k i) (u i) - 1) := by ring
-      rw [e, add_comm ‖fourier (k i) (u i) - 1‖]
+      have e : AddCircle.fourier (k i) (u i) * ∏ j ∈ s, AddCircle.fourier (k j) (u j) - 1 =
+          AddCircle.fourier (k i) (u i) * ((∏ j ∈ s, AddCircle.fourier (k j) (u j)) - 1) +
+            (AddCircle.fourier (k i) (u i) - 1) := by ring
+      rw [e, add_comm ‖AddCircle.fourier (k i) (u i) - 1‖]
       refine (norm_add_le _ _).trans (add_le_add_left ?_ _)
       rw [norm_mul, norm_fourier_apply, one_mul]
       exact ih

@@ -118,6 +118,7 @@ theorem anonymousReserveBenchmark_pi_eq_toReal :
   rw [show (⨆ r ∈ Ici (0 : ℝ), SingleItemPricing.anonymousReserveRevenue μ r) =
       ⨆ ρ : {ρ : ℝ // 0 ≤ ρ}, SingleItemPricing.anonymousReserveRevenue μ ρ by
     rw [iSup_subtype']; rfl]
+  haveI : Nonempty {ρ : ℝ // 0 ≤ ρ} := ⟨⟨0, le_rfl⟩⟩
   by_cases h : SingleItemPricing.anonymousReserveRevenue μ 0 = ⊤
   · have hall : ∀ ρ : {ρ : ℝ // 0 ≤ ρ}, SingleItemPricing.anonymousReserveRevenue μ ρ = ⊤ :=
       fun ρ => by

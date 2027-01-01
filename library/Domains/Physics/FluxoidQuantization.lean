@@ -13,6 +13,7 @@ public import MathlibExt.Physics.ProbabilityCurrentContinuity
 public import Mathlib.LinearAlgebra.CrossProduct
 public import Mathlib.Topology.Covering.FundamentalGroupCircle
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.Calculus.TangentCone.Prod
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts

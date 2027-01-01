@@ -115,8 +115,9 @@ private theorem Forest.attach {h : Heap α} (f : Forest h) {x y : Nat}
     by_cases eq : z = x
     · subst z
       have : y ∉ h.children x := fun hm => ey ⟨hx, hm⟩
-      simpa [Heap.attach, List.nodup_append, f.nodup x hx] using
-        fun a ha (e : a = y) => this (e ▸ ha)
+      have hc : (h.attach x y).children x = h.children x ++ [y] := by simp [Heap.attach]
+      rw [hc]
+      exact (f.nodup x hx).append (List.nodup_singleton y) (List.disjoint_singleton.2 this)
     · simpa [Heap.attach, eq] using f.nodup z hz
   · intro a b
     rw [ee, f.edge]

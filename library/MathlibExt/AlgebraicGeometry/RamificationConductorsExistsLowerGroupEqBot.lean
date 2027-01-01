@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.FiniteRamificationConductors
 import Mathlib.RingTheory.Filtration
 import Mathlib.RingTheory.Localization.FractionRing
+import Mathlib.Data.Fintype.Order
 
 @[expose] public noncomputable section
 

@@ -5841,7 +5841,8 @@ private theorem lin_op_pow {A : Matrix ι ι ℝ} {c : ℝ} (hc : 0 ≤ c)
 
 omit [DecidableEq ι] in
 private theorem lin_rank_add (A B : Matrix ι ι ℝ) : (A + B).rank ≤ A.rank + B.rank := by
-  rw [Matrix.rank, Matrix.mulVecLin_add]
+  rw [← Matrix.finrank_range_mulVecLin (A + B), ← Matrix.finrank_range_mulVecLin A,
+    ← Matrix.finrank_range_mulVecLin B, Matrix.mulVecLin_add]
   exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
     (Submodule.finrank_add_le_finrank_add_finrank _ _)
 
@@ -7101,7 +7102,7 @@ private theorem few_norm1 {X : Type*} {w : X → ℂ} {M : ℝ} (hM : ∀ x, ‖
       ∀ (b : ℂ) (s : ℝ), (∀ x, ‖b * (a * w x)‖ ≤ s) → ‖b‖ ≤ s := by
   let v : lp (fun _ : X => ℂ) ⊤ := ⟨w, memℓp_infty ⟨M, by rintro _ ⟨x, rfl⟩; exact hM x⟩⟩
   obtain ⟨x₀, hx₀⟩ := h0
-  have hv : v ≠ 0 := fun h => hx₀ (congrFun (congrArg Subtype.val h) x₀)
+  have hv : v ≠ 0 := fun h => hx₀ (congrArg (fun f : lp (fun _ : X => ℂ) ⊤ => f x₀) h)
   have hv' := norm_pos_iff.2 hv
   refine ⟨((‖v‖⁻¹ : ℝ) : ℂ), by simpa using hv, fun x => ?_, fun b s hs => ?_⟩
   · have : ‖w x‖ ≤ ‖v‖ := lp.norm_apply_le_norm ENNReal.top_ne_zero v x
@@ -7133,7 +7134,7 @@ private theorem few_norm {X : Type*} {w₁ w₂ : X → ℂ} {M : ℝ} (h₁ : �
   have hn : v₂ ∉ (F : Set V) := fun h => by
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 h
     refine one_ne_zero (hi (-c) 1 fun x => ?_).2
-    have : c * w₁ x = w₂ x := congrFun (congrArg Subtype.val hc) x
+    have : c * w₁ x = w₂ x := congrArg (fun f : lp (fun _ : X => ℂ) ⊤ => f x) hc
     linear_combination -this
   have hpos := (hF.notMem_iff_infDist_pos ⟨0, F.zero_mem⟩).1 hn
   set ρ := Metric.infDist v₂ F with hρ
@@ -9376,10 +9377,10 @@ private theorem gap_dec (hS : SG P) (hP : Perron P r φ μ) {v : S →ᵇ ℂ} (
     have h2 := (hBc.hasEigenvalue_iff_mem_spectrum hκ).1
       (Module.End.hasEigenvalue_of_hasEigenvector
         (Module.End.hasEigenvector_iff.2 ⟨Module.End.mem_eigenspace_iff.2 h1, hv⟩))
-    have h3 : (‖κ‖₊ : ℝ≥0∞) ≤ ‖z‖₊ := by
+    have h3 : ‖κ‖ₑ ≤ ‖z‖ₑ := by
       rw [hzs, spectralRadius_eq_of_unital]
-      exact le_iSup₂ (f := fun k _ => (‖k‖₊ : ℝ≥0∞)) κ h2
-    exact_mod_cast h3
+      exact le_iSup₂ (f := fun k _ => ‖k‖ₑ) κ h2
+    exact eNorm_le_iff_norm_le.1 h3
   have hz0 : z ≠ 0 := norm_pos_iff.1 ((norm_pos_iff.2 hκ).trans_le hκz)
   obtain ⟨g, hg⟩ := ((hBc.hasEigenvalue_iff_mem_spectrum hz0).2 hz).exists_hasEigenvector
   have hgB : B g = z • g := hg.apply_eq_smul
@@ -9394,7 +9395,7 @@ private theorem gap_dec (hS : SG P) (hP : Perron P r φ μ) {v : S →ᵇ ℂ} (
   refine ⟨z, g, hz0, ⟨norm_nonneg _, gap_lt hS hP hg.2 hgm hgz, fun ρ' hρ' => ?_⟩, hg.2,
     hgm, hgz⟩
   have hr : gelfandRadius B < ρ' := by
-    rw [spectrum.spectralRadius_eq_gelfandRadius, ENNReal.coe_nnreal_eq, coe_nnNorm] at hzs
+    rw [spectrum.spectralRadius_eq_gelfandRadius, ← ofReal_norm] at hzs
     rwa [← (ENNReal.ofReal_eq_ofReal_iff (norm_nonneg _) (gelfandRadius_nonneg _)).1 hzs]
   obtain ⟨C, hC, hCn⟩ := norm_pow_le_mul_pow_of_gelfandRadius_lt B hr
   have hρ : 0 < ρ' := (norm_nonneg z).trans_lt hρ'
@@ -9573,15 +9574,15 @@ private theorem gap_J_ne (hS : SG P) {g : S →ᵇ ℂ} {κ z : ℂ} (hz : Compl
   have hm : MemLp k 2 (volume.restrict (Ioc 0 1)) := by
     refine .of_bound (gap_u_int hS g z x 0 1).1.aestronglyMeasurable (Real.exp ‖z‖ * ‖g‖) ?_
     exact (ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ fun t => gap_k_bd hS g z x)
-  have h1 (n : ℤ) : fourierCoeffOn zero_lt_one k n = 0 := by
-    rw [fourierCoeffOn_eq_integral, ← H n, gap_J]
+  have h1 (n : ℤ) : AddCircle.fourierCoeffOn zero_lt_one k n = 0 := by
+    rw [AddCircle.fourierCoeffOn_eq_integral, ← H n, gap_J]
     simp only [sub_zero, div_one, one_smul]
     refine intervalIntegral.integral_congr fun t _ => ?_
     simp only [hk]
-    rw [fourier_coe_apply, smul_eq_mul, ← mul_assoc, ← Complex.exp_add]
+    rw [AddCircle.fourier_coe_apply, smul_eq_mul, ← mul_assoc, ← Complex.exp_add]
     push_cast
     ring_nf
-  have h2 := hasSum_sq_fourierCoeffOn zero_lt_one hm
+  have h2 := AddCircle.hasSum_sq_fourierCoeffOn zero_lt_one hm
   simp only [h1] at h2
   have h3 : ∫ t in (0 : ℝ)..1, ‖k t‖ ^ 2 = 0 := by simpa using! h2.unique (by simp)
   rw [intervalIntegral.integral_of_le zero_le_one,

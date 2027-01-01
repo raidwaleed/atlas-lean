@@ -46,6 +46,7 @@ theorem memLpLoc_iff_lintegral_lt_top {f : X → ε} {p : ℝ≥0∞} (hp₀ : p
     {Ω : Set X} {μ : Measure X} (hf : AEStronglyMeasurable f (μ.restrict Ω)) :
     MemLpLoc f p Ω μ ↔ ∀ K ⊆ Ω, IsCompact K → ∫⁻ x in K, ‖f x‖ₑ ^ p.toReal ∂μ < ∞ := by
   refine forall₃_congr fun K hK _ => ?_
+  rw [MeasureTheory.memLp_iff_eLpNorm_of_ne_zero (by assumption)]
   exact eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp₀ hp
     (hf.mono_measure (Measure.restrict_mono_set μ hK))
 

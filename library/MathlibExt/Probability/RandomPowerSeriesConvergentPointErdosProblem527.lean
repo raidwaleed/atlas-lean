@@ -312,14 +312,14 @@ private noncomputable abbrev haar : Measure UnitAddCircle := AddCircle.haarAddCi
 /-- Bessel's inequality for a bounded function on the circle and distinct frequencies. -/
 private lemma bessel {g : UnitAddCircle → ℂ} (hg : Measurable g) {C : ℝ} (hC : ∀ θ, ‖g θ‖ ≤ C)
     {φ : ℕ → ℤ} (hφ : Function.Injective φ) (I : Finset ℕ) :
-    ∑ n ∈ I, ‖∫ θ, fourier (φ n) θ * g θ ∂haar‖ ^ 2 ≤ ∫ θ, ‖g θ‖ ^ 2 ∂haar := by
+    ∑ n ∈ I, ‖∫ θ, AddCircle.fourier (φ n) θ * g θ ∂haar‖ ^ 2 ≤ ∫ θ, ‖g θ‖ ^ 2 ∂haar := by
   have hL : MemLp g 2 haar := MemLp.of_bound hg.aestronglyMeasurable C (.of_forall hC)
-  have h1 := hasSum_sq_fourierCoeff hL.toLp
+  have h1 := AddCircle.hasSum_sq_fourierCoeff hL.toLp
   have h2 : ∫ θ, ‖hL.toLp g θ‖ ^ 2 ∂haar = ∫ θ, ‖g θ‖ ^ 2 ∂haar := by
     refine integral_congr_ae ?_
     filter_upwards [hL.coeFn_toLp] with θ hθ
     rw [hθ]
-  have h3 : ∀ n : ℤ, fourierCoeff (hL.toLp g) n = ∫ θ, fourier (-n) θ * g θ ∂haar := by
+  have h3 : ∀ n : ℤ, AddCircle.fourierCoeff (hL.toLp g) n = ∫ θ, AddCircle.fourier (-n) θ * g θ ∂haar := by
     intro n
     refine integral_congr_ae ?_
     filter_upwards [hL.coeFn_toLp] with θ hθ
@@ -332,13 +332,13 @@ private lemma bessel {g : UnitAddCircle → ℂ} (hg : Measurable g) {C : ℝ} (
 
 /-- The partial sum `∑ eₙ aₙ zⁿ` over `n ∈ I` at the point `z` of the circle with angle `θ`. -/
 private noncomputable def blk (a e : ℕ → ℝ) (I : Finset ℕ) (θ : UnitAddCircle) : ℂ :=
-  ∑ n ∈ I, ((e n * a n : ℝ) : ℂ) * fourier (n : ℤ) θ
+  ∑ n ∈ I, ((e n * a n : ℝ) : ℂ) * AddCircle.fourier (n : ℤ) θ
 
-private lemma norm_wave (n : ℤ) (θ : UnitAddCircle) : ‖(fourier n θ : ℂ)‖ = 1 := by
-  rw [fourier_apply, Circle.norm_coe]
+private lemma norm_wave (n : ℤ) (θ : UnitAddCircle) : ‖(AddCircle.fourier n θ : ℂ)‖ = 1 := by
+  rw [AddCircle.fourier_apply, Circle.norm_coe]
 
-private lemma meas_wave (n : ℤ) : Measurable (fun θ : UnitAddCircle => (fourier n θ : ℂ)) :=
-  (fourier n).continuous.measurable
+private lemma meas_wave (n : ℤ) : Measurable (fun θ : UnitAddCircle => (AddCircle.fourier n θ : ℂ)) :=
+  (AddCircle.fourier n).continuous.measurable
 
 private lemma meas_blk (a : ℕ → ℝ) (I : Finset ℕ) :
     Measurable (fun p : (ℕ → ℝ) × UnitAddCircle => blk a p.1 I p.2) := by
@@ -348,7 +348,7 @@ private lemma meas_blk (a : ℕ → ℝ) (I : Finset ℕ) :
   exact (Complex.measurable_ofReal.comp h1).mul ((meas_wave n).comp measurable_snd)
 
 private lemma re_mul_blk (a e : ℕ → ℝ) (I : Finset ℕ) (θ : UnitAddCircle) (u : ℂ) :
-    (u * blk a e I θ).re = ∑ n ∈ I, e n * (a n * (u * fourier (n : ℤ) θ).re) := by
+    (u * blk a e I θ).re = ∑ n ∈ I, e n * (a n * (u * AddCircle.fourier (n : ℤ) θ).re) := by
   rw [blk, Finset.mul_sum, Complex.re_sum]
   refine Finset.sum_congr rfl fun n _ => ?_
   rw [mul_left_comm, Complex.re_ofReal_mul, mul_assoc]
@@ -375,7 +375,7 @@ private lemma Signs.meas_seq (h : Signs ε) : Measurable (fun ω n => ε n ω) :
 /-- Second moment of the projection of a block sum on a direction. -/
 private lemma Signs.proj_sq (h : Signs ε) (a : ℕ → ℝ) (I : Finset ℕ) (θ : UnitAddCircle)
     (u : ℂ) : ∫ ω, (u * blk a (fun n => ε n ω) I θ).re ^ 2 =
-      ∑ n ∈ I, a n ^ 2 * (u * fourier (n : ℤ) θ).re ^ 2 := by
+      ∑ n ∈ I, a n ^ 2 * (u * AddCircle.fourier (n : ℤ) θ).re ^ 2 := by
   simp_rw [re_mul_blk]
   rw [(h.moments _ I).1]
   exact Finset.sum_congr rfl fun n _ => by ring
@@ -417,10 +417,10 @@ private lemma Signs.mean_norm_four (h : Signs ε) (a : ℕ → ℝ) (I : Finset 
     simp_rw [re_mul_blk]
     refine (h.moments _ I).2.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀
       (Finset.sum_nonneg fun n _ => sq_nonneg _) (Finset.sum_le_sum fun n _ => ?_) 2) (by simp))
-    have h2 : |(u * fourier (n : ℤ) θ).re| ≤ 1 := by
+    have h2 : |(u * AddCircle.fourier (n : ℤ) θ).re| ≤ 1 := by
       refine (Complex.abs_re_le_norm _).trans ?_
       rw [norm_mul, norm_wave, hu, one_mul]
-    have h3 : (u * fourier (n : ℤ) θ).re ^ 2 ≤ 1 := by
+    have h3 : (u * AddCircle.fourier (n : ℤ) θ).re ^ 2 ≤ 1 := by
       rw [← sq_abs]
       exact pow_le_one₀ (abs_nonneg _) h2
     rw [mul_pow]
@@ -513,7 +513,7 @@ private lemma sq_avg_le {g : UnitAddCircle → ℝ} (hg : Measurable g) {C : ℝ
 /-- Bessel's inequality for the real parts of the coefficients of a function bounded by one. -/
 private lemma bessel_re {g : UnitAddCircle → ℂ} (hg : Measurable g) (h1 : ∀ θ, ‖g θ‖ ≤ 1)
     {A : Set UnitAddCircle} (hA : MeasurableSet A) {φ : ℕ → ℤ} (hφ : Function.Injective φ)
-    (I : Finset ℕ) : ∑ n ∈ I, (∫ θ in A, (g θ * fourier (φ n) θ).re ∂haar) ^ 2 ≤ 1 := by
+    (I : Finset ℕ) : ∑ n ∈ I, (∫ θ in A, (g θ * AddCircle.fourier (φ n) θ).re ∂haar) ^ 2 ≤ 1 := by
   have hb : ∀ θ, ‖A.indicator g θ‖ ≤ 1 := fun θ => (norm_indicator_le_norm_self _ _).trans (h1 θ)
   have h2 := bessel (hg.indicator hA) hb hφ I
   have h3 : ∫ θ, ‖A.indicator g θ‖ ^ 2 ∂haar ≤ 1 := by
@@ -524,10 +524,10 @@ private lemma bessel_re {g : UnitAddCircle → ℂ} (hg : Measurable g) (h1 : �
       exact pow_le_one₀ (norm_nonneg _) (hb θ)
     simpa using h4
   refine le_trans (Finset.sum_le_sum fun n _ => ?_) (h2.trans h3)
-  have h5 : ∫ θ in A, (g θ * fourier (φ n) θ).re ∂haar =
-      (∫ θ, fourier (φ n) θ * A.indicator g θ ∂haar).re := by
-    have h6 : ∀ θ, fourier (φ n) θ * A.indicator g θ =
-        A.indicator (fun θ => g θ * fourier (φ n) θ) θ := by
+  have h5 : ∫ θ in A, (g θ * AddCircle.fourier (φ n) θ).re ∂haar =
+      (∫ θ, AddCircle.fourier (φ n) θ * A.indicator g θ ∂haar).re := by
+    have h6 : ∀ θ, AddCircle.fourier (φ n) θ * A.indicator g θ =
+        A.indicator (fun θ => g θ * AddCircle.fourier (φ n) θ) θ := by
       intro θ
       by_cases hθ : θ ∈ A
       · rw [Set.indicator_of_mem hθ, Set.indicator_of_mem hθ, mul_comm]
@@ -536,7 +536,7 @@ private lemma bessel_re {g : UnitAddCircle → ℂ} (hg : Measurable g) (h1 : �
     rw [integral_indicator hA]
     refine integral_re (𝕜 := ℂ) (Integrable.of_bound
       (hg.mul (meas_wave (φ n))).aestronglyMeasurable 1 (.of_forall fun θ => ?_))
-    change ‖g θ * fourier (φ n) θ‖ ≤ 1
+    change ‖g θ * AddCircle.fourier (φ n) θ‖ ≤ 1
     rw [norm_mul, norm_wave, mul_one]
     exact h1 θ
   rw [h5, ← sq_abs]
@@ -664,7 +664,7 @@ private lemma Signs.mean_low (h : Signs ε) (θ : UnitAddCircle) {u : ℂ} (hu :
     (hR0 : 0 < R) (hle : R' ≤ R) (hdrop : R - R' ≤ ∑ n ∈ I, a n ^ 2)
     (hV : 156 * ∑ n ∈ I, a n ^ 2 ≤ R) {ρ : ℝ} (hρ : 81 * ∑ n ∈ I, a n ^ 2 ≤ 4 * ρ * R) :
     (1 - ρ) * (R - ‖u‖ ^ 2) ^ 2 + 1 / 2 * ∑ n ∈ I, a n ^ 2 *
-      (starRingEnd ℂ u ^ 2 * fourier (2 * (n : ℤ)) θ).re ≤
+      (starRingEnd ℂ u ^ 2 * AddCircle.fourier (2 * (n : ℤ)) θ).re ≤
         ∫ ω, low R R' u (blk a (fun n => ε n ω) I θ) := by
   have hV0 : 0 ≤ ∑ n ∈ I, a n ^ 2 := Finset.sum_nonneg fun n _ => sq_nonneg _
   have q0 : 0 ≤ R - ‖u‖ ^ 2 := sub_nonneg.2 hu
@@ -680,17 +680,17 @@ private lemma Signs.mean_low (h : Signs ε) (θ : UnitAddCircle) {u : ℂ} (hu :
     intro ω
     rw [low]
     ring
-  have e2 : ∑ n ∈ I, a n ^ 2 * (starRingEnd ℂ u * fourier (n : ℤ) θ).re ^ 2 =
+  have e2 : ∑ n ∈ I, a n ^ 2 * (starRingEnd ℂ u * AddCircle.fourier (n : ℤ) θ).re ^ 2 =
       1 / 2 * ((∑ n ∈ I, a n ^ 2) * ‖u‖ ^ 2) + 1 / 2 * ∑ n ∈ I, a n ^ 2 *
-        (starRingEnd ℂ u ^ 2 * fourier (2 * (n : ℤ)) θ).re := by
+        (starRingEnd ℂ u ^ 2 * AddCircle.fourier (2 * (n : ℤ)) θ).re := by
     rw [Finset.sum_mul, ← mul_add, ← Finset.sum_add_distrib, Finset.mul_sum]
     refine Finset.sum_congr rfl fun n _ => ?_
     have e3 : ∀ v : ℂ, v.re ^ 2 = 1 / 2 * (‖v‖ ^ 2 + (v ^ 2).re) := by
       intro v
       rw [Complex.sq_norm, Complex.normSq_apply, sq v, Complex.mul_re]
       ring
-    rw [e3, norm_mul, norm_wave, RCLike.norm_conj, mul_one, mul_pow, two_mul, fourier_add,
-      ← sq (fourier (n : ℤ) θ : ℂ)]
+    rw [e3, norm_mul, norm_wave, RCLike.norm_conj, mul_one, mul_pow, two_mul, AddCircle.fourier_add,
+      ← sq (AddCircle.fourier (n : ℤ) θ : ℂ)]
     ring
   simp_rw [e1]
   rw [integral_add (integrable_const _) (j2.sub' (j1.fun_add j4)),
@@ -698,7 +698,7 @@ private lemma Signs.mean_low (h : Signs ε) (θ : UnitAddCircle) {u : ℂ} (hu :
     h.proj_sq, h.mean_norm_sq, e2, integral_const, probReal_univ, one_smul]
   have h4 := h.mean_norm_four a I θ
   generalize ∑ n ∈ I, a n ^ 2 = V at *
-  generalize ∑ n ∈ I, a n ^ 2 * (starRingEnd ℂ u ^ 2 * fourier (2 * (n : ℤ)) θ).re = W
+  generalize ∑ n ∈ I, a n ^ 2 * (starRingEnd ℂ u ^ 2 * AddCircle.fourier (2 * (n : ℤ)) θ).re = W
   generalize ∫ ω, ‖blk a (fun n => ε n ω) I θ‖ ^ 4 = F at *
   obtain ⟨q, hq⟩ : ∃ q, q = R - ‖u‖ ^ 2 := ⟨_, rfl⟩
   have e4 : ‖u‖ ^ 2 = R - q := by linarith
@@ -718,11 +718,11 @@ private lemma Signs.mean_low (h : Signs ε) (θ : UnitAddCircle) {u : ℂ} (hu :
 private lemma osc_lower (hx : Measurable x) (hA : MeasurableSet A) (hx1 : ∀ θ, ‖x θ‖ ≤ 1)
     {κ : ℝ} (hκ : 0 ≤ κ) (hκ4 : ∑ n ∈ I, a n ^ 4 ≤ 4 * κ ^ 2) :
     -(2 * κ) ≤ ∑ n ∈ I, a n ^ 2 *
-      ∫ θ in A, (starRingEnd ℂ (x θ) ^ 2 * fourier (2 * (n : ℤ)) θ).re ∂haar := by
+      ∫ θ in A, (starRingEnd ℂ (x θ) ^ 2 * AddCircle.fourier (2 * (n : ℤ)) θ).re ∂haar := by
   have hcx : Measurable (fun θ => starRingEnd ℂ (x θ)) :=
     Complex.continuous_conj.measurable.comp hx
   set c : ℕ → ℝ := fun n =>
-    ∫ θ in A, (starRingEnd ℂ (x θ) ^ 2 * fourier (2 * (n : ℤ)) θ).re ∂haar with hc
+    ∫ θ in A, (starRingEnd ℂ (x θ) ^ 2 * AddCircle.fourier (2 * (n : ℤ)) θ).re ∂haar with hc
   have hc2 : ∑ n ∈ I, c n ^ 2 ≤ 1 := by
     refine bessel_re (φ := fun n => 2 * (n : ℤ)) (hcx.pow_const 2) (fun θ => ?_) hA
       (fun m n hmn => ?_) I
@@ -783,12 +783,12 @@ private lemma Signs.mean_mass_ge (h : Signs ε) (hx : Measurable x) (hA : Measur
     fun p => low_abs_le (hxR _) hR1 hle (by linarith)
       ((norm_blk_le I (fun n => h.sign_abs n _) _).trans hB)
   have iw : ∀ n : ℕ, Integrable (fun θ => a n ^ 2 *
-      (starRingEnd ℂ (x θ) ^ 2 * fourier (2 * (n : ℤ)) θ).re) (haar.restrict A) := by
+      (starRingEnd ℂ (x θ) ^ 2 * AddCircle.fourier (2 * (n : ℤ)) θ).re) (haar.restrict A) := by
     intro n
     refine Integrable.const_mul (integrable_of_bdd
       (Complex.measurable_re.comp ((hcx.pow_const 2).mul (meas_wave _)))
       (C := 1) fun θ => (Complex.abs_re_le_norm _).trans ?_) _
-    change ‖starRingEnd ℂ (x θ) ^ 2 * fourier (2 * (n : ℤ)) θ‖ ≤ 1
+    change ‖starRingEnd ℂ (x θ) ^ 2 * AddCircle.fourier (2 * (n : ℤ)) θ‖ ≤ 1
     rw [norm_mul, norm_wave, mul_one, norm_pow, RCLike.norm_conj]
     exact pow_le_one₀ (norm_nonneg _) (hx1 θ)
   have iq := (int_quad (A := A) hx hxR hR1).const_mul (1 - ρ)
@@ -868,10 +868,10 @@ private lemma norm_grad_le {u : ℂ} (hu : ‖u‖ ^ 2 ≤ R) (hR1 : R ≤ 1) :
 
 private lemma int_grad (hx : Measurable x) (hxR : ∀ θ, ‖x θ‖ ^ 2 ≤ R) (hR1 : R ≤ 1) (n : ℤ) :
     Integrable (fun θ => ((((R - ‖x θ‖ ^ 2 : ℝ) : ℂ) * starRingEnd ℂ (x θ)) *
-      fourier n θ).re) (haar.restrict A) := by
+      AddCircle.fourier n θ).re) (haar.restrict A) := by
   have h1 := Complex.measurable_re.comp ((meas_grad (R := R) hx).mul (meas_wave n))
   refine integrable_of_bdd h1 (C := 1) fun θ => (Complex.abs_re_le_norm _).trans ?_
-  change ‖(((R - ‖x θ‖ ^ 2 : ℝ) : ℂ) * starRingEnd ℂ (x θ)) * fourier n θ‖ ≤ 1
+  change ‖(((R - ‖x θ‖ ^ 2 : ℝ) : ℂ) * starRingEnd ℂ (x θ)) * AddCircle.fourier n θ‖ ≤ 1
   rw [norm_mul, norm_wave, mul_one]
   exact norm_grad_le (hxR θ) hR1
 
@@ -882,9 +882,9 @@ private lemma integral_linear (hx : Measurable x) (hxR : ∀ θ, ‖x θ‖ ^ 2 
       blk a e I θ).re) (haar.restrict A) ∧
     ∫ θ in A, ((((R - ‖x θ‖ ^ 2 : ℝ) : ℂ) * starRingEnd ℂ (x θ)) * blk a e I θ).re ∂haar =
       ∑ n ∈ I, e n * (a n * ∫ θ in A,
-        ((((R - ‖x θ‖ ^ 2 : ℝ) : ℂ) * starRingEnd ℂ (x θ)) * fourier (n : ℤ) θ).re ∂haar) := by
+        ((((R - ‖x θ‖ ^ 2 : ℝ) : ℂ) * starRingEnd ℂ (x θ)) * AddCircle.fourier (n : ℤ) θ).re ∂haar) := by
   have h1 : ∀ n ∈ I, Integrable (fun θ => e n * (a n *
-      ((((R - ‖x θ‖ ^ 2 : ℝ) : ℂ) * starRingEnd ℂ (x θ)) * fourier (n : ℤ) θ).re))
+      ((((R - ‖x θ‖ ^ 2 : ℝ) : ℂ) * starRingEnd ℂ (x θ)) * AddCircle.fourier (n : ℤ) θ).re))
       (haar.restrict A) := fun n _ => ((int_grad hx hxR hR1 n).const_mul _).const_mul _
   simp_rw [re_mul_blk]
   refine ⟨integrable_finsetSum _ h1, ?_⟩
@@ -897,7 +897,7 @@ private lemma mass_dev_le (hx : Measurable x) (hxR : ∀ θ, ‖x θ‖ ^ 2 ≤ 
     (hle : R' ≤ R) (hdrop : R - R' ≤ 1) (e : ℕ → ℝ) (he : ∀ θ, ‖blk a e I θ‖ ≤ 1) :
     (mass a I x A R' e - ∫ θ in A, (R - ‖x θ‖ ^ 2) ^ 2 ∂haar) ^ 2 ≤
       32 * (∑ n ∈ I, e n * (a n * ∫ θ in A,
-        ((((R - ‖x θ‖ ^ 2 : ℝ) : ℂ) * starRingEnd ℂ (x θ)) * fourier (n : ℤ) θ).re ∂haar)) ^ 2 +
+        ((((R - ‖x θ‖ ^ 2 : ℝ) : ℂ) * starRingEnd ℂ (x θ)) * AddCircle.fourier (n : ℤ) θ).re ∂haar)) ^ 2 +
       2 * ∫ θ, (72 * (R - R') ^ 2 + 392 * ‖blk a e I θ‖ ^ 4) ∂haar := by
   obtain ⟨l1, l2⟩ := integral_linear (A := A) (a := a) (I := I) hx hxR hR1 e
   rw [← l2]
@@ -959,7 +959,7 @@ private lemma Signs.mass_sq_dev (h : Signs ε) (hx : Measurable x) (hA : Measura
     (norm_blk_le I (fun n => h.sign_abs n ω) θ).trans hB
   have d0 : 0 ≤ R - R' := sub_nonneg.2 hle
   set c : ℕ → ℝ := fun n => ∫ θ in A,
-    ((((R - ‖x θ‖ ^ 2 : ℝ) : ℂ) * starRingEnd ℂ (x θ)) * fourier (n : ℤ) θ).re ∂haar with hc
+    ((((R - ‖x θ‖ ^ 2 : ℝ) : ℂ) * starRingEnd ℂ (x θ)) * AddCircle.fourier (n : ℤ) θ).re ∂haar with hc
   have hc2 : ∑ n ∈ I, c n ^ 2 ≤ 1 :=
     bessel_re (φ := fun n => (n : ℤ)) (meas_grad hx) (fun θ => norm_grad_le (hxR θ) hR1) hA
       Nat.cast_injective I
@@ -1106,7 +1106,7 @@ section Walk
 variable {a R : ℕ → ℝ} {s₀ s : ℕ}
 
 private lemma continuous_blk (a e : ℕ → ℝ) (I : Finset ℕ) : Continuous (blk a e I) :=
-  continuous_finsetSum _ fun n _ => continuous_const.mul (fourier (n : ℤ)).continuous
+  continuous_finsetSum _ fun n _ => continuous_const.mul (AddCircle.fourier (n : ℤ)).continuous
 
 private lemma blk_congr {e e' : ℕ → ℝ} {I : Finset ℕ} (h : ∀ n ∈ I, e n = e' n)
     (θ : UnitAddCircle) : blk a e I θ = blk a e' I θ :=
@@ -1747,16 +1747,16 @@ open Filter Topology
 variable {a R e : ℕ → ℝ} {s₀ : ℕ} {θ : UnitAddCircle}
 
 private lemma wave_pow (n : ℕ) (θ : UnitAddCircle) :
-    (fourier (n : ℤ) θ : ℂ) = (fourier 1 θ : ℂ) ^ n := by
+    (AddCircle.fourier (n : ℤ) θ : ℂ) = (AddCircle.fourier 1 θ : ℂ) ^ n := by
   induction n with
   | zero => simp
-  | succ n ih => rw [Nat.cast_succ, fourier_add, ih, pow_succ]
+  | succ n ih => rw [Nat.cast_succ, AddCircle.fourier_add, ih, pow_succ]
 
 /-- At a surviving angle the full series converges. -/
 private lemma tendsto_of_survivor (he : ∀ n, |e n| = 1) (hR : Tendsto R atTop (𝓝 0))
     (hB : ∀ s, s₀ ≤ s → ∑ n ∈ sqBlock s, |a n| ≤ √(R s))
     (hθ : ∀ i, s₀ ≤ i → ‖walk a s₀ i e θ‖ ^ 2 ≤ R i) :
-    Tendsto (fun N => ∑ n ∈ Finset.range N, ((e n * a n : ℝ) : ℂ) * (fourier 1 θ : ℂ) ^ n) atTop
+    Tendsto (fun N => ∑ n ∈ Finset.range N, ((e n * a n : ℝ) : ℂ) * (AddCircle.fourier 1 θ : ℂ) ^ n) atTop
       (𝓝 (blk a e (Finset.range (s₀ ^ 2)) θ)) := by
   have hsq : Tendsto Nat.sqrt atTop atTop :=
     tendsto_atTop.2 fun b => (eventually_ge_atTop (b ^ 2)).mono fun n hn => Nat.le_sqrt'.2 hn
@@ -1768,7 +1768,7 @@ private lemma tendsto_of_survivor (he : ∀ n, |e n| = 1) (hR : Tendsto R atTop 
   have hs₀ : s₀ ≤ s := Nat.le_sqrt'.2 hN
   have hsN : s ^ 2 ≤ N := Nat.sqrt_le' N
   have hNs : N < (s + 1) ^ 2 := Nat.lt_succ_sqrt' N
-  have h2 : ∑ n ∈ Finset.range N, ((e n * a n : ℝ) : ℂ) * (fourier 1 θ : ℂ) ^ n -
+  have h2 : ∑ n ∈ Finset.range N, ((e n * a n : ℝ) : ℂ) * (AddCircle.fourier 1 θ : ℂ) ^ n -
       blk a e (Finset.range (s₀ ^ 2)) θ = walk a s₀ s e θ + blk a e (Finset.Ico (s ^ 2) N) θ := by
     simp_rw [← wave_pow]
     rw [walk, blk, blk, blk, Finset.sum_Ico_consecutive _ (Nat.pow_le_pow_left hs₀ 2) hsN,
@@ -1814,7 +1814,7 @@ private lemma Signs.ae_exists (h : Signs ε) {a : ℕ → ℝ} (ha : ¬ Summable
     refine (measure_mono fun ω hω => ?_).trans
       (h.meas_extinct_le hb R1 (one_le_scl h2) err_nonneg summable_err)
     rintro ⟨θ, hθ⟩
-    refine hω ⟨fourier 1 θ, norm_wave 1 θ, _, tendsto_of_survivor (fun n => h.sign_abs n ω) Rt
+    refine hω ⟨AddCircle.fourier 1 θ, norm_wave 1 θ, _, tendsto_of_survivor (fun n => h.sign_abs n ω) Rt
       (fun s hs => ?_) hθ⟩
     exact (block_facts (h2.trans hs) (hM₁0 _).le (hblock s)).2.1.trans
       (Real.sqrt_le_sqrt (hR s hs).1)

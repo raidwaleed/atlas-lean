@@ -75,7 +75,7 @@ private theorem integral_norm_sq_eq_neg_two_mul {F : Type*} [NormedAddCommGroup 
     (SchwartzMap.pairing (innerSL ℝ) (SchwartzMap.derivCLM ℝ F f) g).integrable
   simp only [hg, hg', inner_add_right, real_inner_smul_right, real_inner_comm (f _),
     real_inner_self_eq_norm_sq] at h hI
-  rw [integral_add hI (f.memLp 2).norm.integrable_sq] at h
+  rw [integral_add hI (f.memLp 2 two_ne_zero).norm.integrable_sq] at h
   linarith
 
 /-- Heisenberg's inequality for a Schwartz function `f` on `ℝ` with values in a real inner product
@@ -88,7 +88,8 @@ private theorem heisenberg_uncertainty_general {F : Type*} [NormedAddCommGroup F
   have ha : (fun x : ℝ => x - a).HasTemperateGrowth := by fun_prop
   have hL (g h : 𝓢(ℝ, F)) : ⟪g.toLp 2, h.toLp 2⟫ = ∫ x, ⟪g x, h x⟫ :=
     integral_congr_ae <| by
-      filter_upwards [g.coeFn_toLp 2, h.coeFn_toLp 2] with x hg hh using by rw [hg, hh]
+      filter_upwards [g.coeFn_toLp two_ne_zero, h.coeFn_toLp two_ne_zero] with x hg hh using by
+        rw [hg, hh]
   have h := real_inner_mul_inner_self_le
     ((SchwartzMap.smulLeftCLM F (fun x => x - a) f).toLp 2) ((SchwartzMap.derivCLM ℝ F f).toLp 2)
   simp only [hL, SchwartzMap.smulLeftCLM_apply_apply ha, SchwartzMap.derivCLM_apply,

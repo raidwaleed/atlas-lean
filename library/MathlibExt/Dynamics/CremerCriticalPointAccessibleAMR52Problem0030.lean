@@ -37,6 +37,7 @@ import Mathlib.RingTheory.Polynomial.Resultant.Basic
 import Mathlib.Tactic
 import Mathlib.Topology.Homotopy.Lifting
 import Mathlib.Topology.MetricSpace.Contracting
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # The critical point of a Cremer quadratic polynomial is not accessible (Milnor, Problem 5; Kiwi)
@@ -1056,6 +1057,7 @@ private theorem W_coeff {x y b : ℂ} {q k : ℕ} (hk : 0 < k) {L B : ℝ}
   have e : ∀ j, (F x q - C (x ^ q) * X - C b * X ^ (k + 1)).coeff j =
       (F x q).coeff j - x ^ q * (if 1 = j then 1 else 0) - b * (if j = k + 1 then 1 else 0) := by
     intro j; rw [coeff_sub, coeff_sub, coeff_C_mul, coeff_C_mul, coeff_X, coeff_X_pow]
+    simp [eq_comm]
   have e0 : ∀ j < 2, (F x q - C (x ^ q) * X - C b * X ^ (k + 1)).coeff j = 0 := by
     intro j hj
     rw [e]

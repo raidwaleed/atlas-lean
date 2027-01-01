@@ -1013,8 +1013,9 @@ private theorem polyBuildGadget : IsPolyTime buildGadget := by
 
 private theorem buildGadget_encodeSS (ds : List ℕ) (b : ℕ) :
     buildGadget (Cslib.Complexity.Karp.encodeSS ds b) = bitEncode (gadget ds b) := by
-  rw [buildGadget, Cslib.Complexity.Karp.encodeSS, firstFrame_delimit, afterFrame_delimit,
-    add4Bits_encodeNat, doubleAdd4Bits_encodeNat, EmitItems.emitItems_encode]
+  rw [buildGadget, Cslib.Complexity.Karp.encodeSS, firstFrame_delimit, afterFrame_delimit]
+  dsimp only
+  rw [add4Bits_encodeNat, doubleAdd4Bits_encodeNat, EmitItems.emitItems_encode]
   change delimit (delimit ([true, true, false, false] ++ delimit (encodeNat b) ++
       encodeNat (b + 4)) ++ bitEncode (ds.map fun d => (d, 0, 0, 2 * b + 4))) ++ [false] =
     delimit (delimit (bitEncode ((1, 0, b, b + 4) : ℕ × ℕ × ℕ × ℕ)) ++
@@ -1125,6 +1126,7 @@ example :
     have hnb : ((afterFrame (Cslib.Complexity.Karp.encodeSS [] 0)).isEmpty &&
         !(firstFrame (Cslib.Complexity.Karp.encodeSS [] 0)).isEmpty) = false := by
       rw [Cslib.Complexity.Karp.encodeSS, firstFrame_delimit, afterFrame_delimit]; rfl
+    dsimp only
     rw [hnb]; exact buildGadget_encodeSS [] 0
   refine ⟨?_, hred, ?_⟩
   · change stripZerosRaw (([[], []] : List (List Bool)).map delimit).flatten = []
@@ -1168,6 +1170,7 @@ example :
     have hnb : ((afterFrame (Cslib.Complexity.Karp.encodeSS [4] 2)).isEmpty &&
         !(firstFrame (Cslib.Complexity.Karp.encodeSS [4] 2)).isEmpty) = false := by
       rw [Cslib.Complexity.Karp.encodeSS, firstFrame_delimit, afterFrame_delimit]; rfl
+    dsimp only
     rw [hnb]; exact buildGadget_encodeSS [4] 2
   refine ⟨?_, hd, hred, ?_⟩
   · simpa using stripZerosRaw_frames [[false]]
@@ -1195,6 +1198,7 @@ example :
     have hnb : ((afterFrame (Cslib.Complexity.Karp.encodeSS [4, 4] 4)).isEmpty &&
         !(firstFrame (Cslib.Complexity.Karp.encodeSS [4, 4] 4)).isEmpty) = false := by
       rw [Cslib.Complexity.Karp.encodeSS, firstFrame_delimit, afterFrame_delimit]; rfl
+    dsimp only
     rw [hnb]; exact buildGadget_encodeSS [4, 4] 4
   refine ⟨hd, hred, ?_⟩
   rw [← reduceFromPartition_correct]
@@ -1223,6 +1227,7 @@ example :
     have hnb : ((afterFrame (Cslib.Complexity.Karp.encodeSS [2, 4, 6] 6)).isEmpty &&
         !(firstFrame (Cslib.Complexity.Karp.encodeSS [2, 4, 6] 6)).isEmpty) = false := by
       rw [Cslib.Complexity.Karp.encodeSS, firstFrame_delimit, afterFrame_delimit]; rfl
+    dsimp only
     rw [hnb]; exact buildGadget_encodeSS [2, 4, 6] 6
   refine ⟨hred, ?_, ?_⟩
   · rw [hred, bitDecode_bitEncode]; rfl

@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Nat.Totient
 import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-!
 # Generalized factorials and binomial coefficients

@@ -15,6 +15,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Stable homogeneous polynomials are Lorentzian

@@ -238,7 +238,7 @@ private def coordinateMap (E : FillSystem M) (b : Bool) : resolution M ⟶ E.obj
     CochainComplex.ofHom (fun _ ↦ ModuleCat.ofHom (coord M E b)) (by
       intro i
       rw [resolution_d]
-      exact ModuleCat.hom_ext (LinearMap.ext fun v ↦ (coord_d M E b v).symm))
+      exact ModuleCat.hom_ext (LinearMap.ext fun v ↦ coord_d M E b v))
   refine DGNatTrans.ofDGApp (fun x ↦ Cochain.ofHom (component x)) ?_ ?_
   · intro x
     exact (mem_dgCycles k).mpr ((dgDifferential_linearHomComplex k 0 _).trans (δ_ofHom _))

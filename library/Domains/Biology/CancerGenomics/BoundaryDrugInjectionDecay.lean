@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.CancerGenomics.BoundaryDrugInjection
 import Domains.Biology.CancerGenomics.CahnHilliardDarcySolute
+import Mathlib.Algebra.Module.LinearMap.DivisionRing
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import Mathlib.Analysis.Calculus.ContDiff.Deriv

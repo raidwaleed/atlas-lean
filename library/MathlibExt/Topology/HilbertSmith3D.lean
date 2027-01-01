@@ -3787,7 +3787,7 @@ private theorem act_Fx {s t : Equiv.Perm E} (h : Commute t s) {x} (hx : x ∈ Fx
   exact single_mem k ((DFunLike.congr_fun h.eq e).trans (congrArg s he))
 
 private theorem act_fix {t : Equiv.Perm E} {x} (hx : x ∈ Fx k t) : act k t x = x :=
-  (Finsupp.mapDomain_congr fun _ he => hx he).trans Finsupp.mapDomain_id
+  (Finsupp.mapDomain_congr rfl fun _ he => hx he).trans Finsupp.mapDomain_id
 
 /-- The norm operator. -/
 private noncomputable def nrm (p : ℕ) (k : Type*) [CommRing k] {E : Type*} (t : Equiv.Perm E) :
@@ -6220,11 +6220,11 @@ private theorem top_cell {p : ℕ} [Fact p.Prime] (hS : S.Finite) (B : Subgroup 
     simp only [finsetSum_apply, Finsupp.smul_apply, mapDomain, Finsupp.single_apply, sum] at h3
     rw [Finset.sum_eq_single i, Finset.sum_eq_single (C.q B 3 s)] at h3
     · exact hs (by simpa using h3)
-    · exact fun u hu hne => ite_eq_right fun e => hne (h2 i u (by simpa using hu) e).2
+    · exact fun u hu hne => ite_eq_right fun e => hne (h2 i u (by simpa using hu) e.symm).2
     · simp
     · exact fun j _ hj => by
         rw [Finset.sum_eq_zero, smul_zero]
-        exact fun u hu => ite_eq_right fun e => hj (h2 j u (by simpa using hu) e).1
+        exact fun u hu => ite_eq_right fun e => hj (h2 j u (by simpa using hu) e.symm).1
     · simp
   by_contra h0
   obtain ⟨u, hu⟩ := ne_iff.1 h0
@@ -6892,13 +6892,13 @@ local notation "Sp" => supported F F
 
 open Classical in
 private theorem prev_single (m : Fin 3) (x w : C.X) (hw : C.pr w + ev m ∈ S) :
-    C.prev m (fun u => if w = u then (1 : F) else 0) x = if C.up m w = x then 1 else 0 := by
+    C.prev m (fun u => if u = w then (1 : F) else 0) x = if x = C.up m w then 1 else 0 := by
   unfold prev
   by_cases h : ∃ u, C.N m u x
   · rw [dite_eq_left h]
     refine if_congr ⟨?_, ?_⟩ rfl rfl
-    · rintro rfl; exact C.up_eq h.choose_spec
-    · rintro rfl; exact (C.dn_eq (C.N_up hw)).symm.trans (C.dn_eq h.choose_spec)
+    · rintro rfl; exact (C.up_eq h.choose_spec).symm
+    · rintro rfl; exact (C.dn_eq h.choose_spec).symm.trans (C.dn_eq (C.N_up hw))
   · rw [dite_eq_right h, ite_eq_right]
     rintro rfl; exact h ⟨w, C.N_up hw⟩
 
@@ -6914,9 +6914,10 @@ private theorem coef_e (Y : CB C.X →₀ F) (hY : Y ∈ Sp {b | C.Good b ∧ rk
     C.del F Y (.e i x) = (Y (.f (i + 2) x) - C.prev (i + 1) (fun w => Y (.f (i + 2) w)) x) -
       (Y (.f (i + 1) x) - C.prev (i + 2) (fun w => Y (.f (i + 1) w)) x) := by
   classical
-  refine ca_eq hY (lapply (.e i x) ∘ₗ C.del F)
-    ((lapply (.f (i + 2) x) - C.pvf (i + 1) (.f (i + 2)) x) -
-      (lapply (.f (i + 1) x) - C.pvf (i + 2) (.f (i + 1)) x)) ?_
+  refine ca_eq hY (FunLike.evalLinearMap F (CB C.X →₀ F) (.e i x) ∘ₗ C.del F)
+    ((FunLike.evalLinearMap F (CB C.X →₀ F) (.f (i + 2) x) - C.pvf (i + 1) (.f (i + 2)) x) -
+      (FunLike.evalLinearMap F (CB C.X →₀ F) (.f (i + 1) x) -
+        C.pvf (i + 2) (.f (i + 1)) x)) ?_
   rintro b ⟨hb, hr⟩
   have h0 (m) : C.prev m (fun _ => (0 : F)) x = 0 := by simp [prev]
   cases b with
@@ -6934,7 +6935,8 @@ private theorem coef_f (Y : CB C.X →₀ F) (hY : Y ∈ Sp {b | C.Good b ∧ rk
     (x : C.X) :
     C.del F Y (.f m x) = C.prev m (fun w => Y (.c w)) x - Y (.c x) := by
   classical
-  refine ca_eq hY (lapply (.f m x) ∘ₗ C.del F) (C.pvf m .c x - lapply (.c x)) ?_
+  refine ca_eq hY (FunLike.evalLinearMap F (CB C.X →₀ F) (.f m x) ∘ₗ C.del F)
+    (C.pvf m .c x - FunLike.evalLinearMap F (CB C.X →₀ F) (.c x)) ?_
   rintro b ⟨hb, hr⟩
   cases b with
   | c w =>
@@ -11072,7 +11074,8 @@ private theorem cycle_dual {k : Type} [Field k] {T : Set (Fin 3 × Pt)} {θ : Fi
       Finsupp.linearCombination k θ Λ ≠ 0 := by
   classical
   let D : (Fin 3 × Pt →₀ k) →ₗ[k] (Pt → k) :=
-    LinearMap.pi fun w => ∑ j, (Finsupp.lapply (j, w - ev j) - Finsupp.lapply (j, w))
+    LinearMap.pi fun w => ∑ j, (FunLike.evalLinearMap k (Fin 3 × Pt →₀ k) (j, w - ev j) -
+      FunLike.evalLinearMap k (Fin 3 × Pt →₀ k) (j, w))
   by_contra! hc
   obtain ⟨c, hc⟩ : ∃ c : Module.Dual k (Pt → k),
       (D ∘ₗ Finsupp.lmapDomain k k ((↑) : T → Fin 3 × Pt)).dualMap c =
@@ -11091,8 +11094,7 @@ private theorem cycle_dual {k : Type} [Field k] {T : Set (Fin 3 × Pt)} {θ : Fi
   have h2 : D (Finsupp.single q 1) = Pi.single (q.2 + ev q.1) 1 - Pi.single q.2 1 := by
     obtain ⟨i, v⟩ := q
     funext w
-    have (j : Fin 3) : v = w - ev j ↔ w = v + ev j := by rw [eq_sub_iff_add_eq, eq_comm]
-    simp [D, Finsupp.single_apply, Pi.single_apply, ite_and, this, eq_comm (a := v)]
+    simp [D, Finsupp.single_apply, Pi.single_apply, ite_and, sub_eq_iff_eq_add]
   rwa [h2, map_sub, Finsupp.linearCombination_single, one_smul, eq_comm] at h1
 
 private theorem not_edge {S : Set Pt} {l : Fin 3} {v : Pt} (h1 : v ∈ S) (h2 : v + ev (l + 1) ∈ S)

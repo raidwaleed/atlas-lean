@@ -373,7 +373,7 @@ noncomputable def residueFieldAlgEquivAdjoinRootOfMapEq [IsLocalRing (AdjoinRoot
     IsLocalRing.ResidueField (AdjoinRoot g) ≃ₐ[IsLocalRing.ResidueField A]
       AdjoinRoot gbar :=
   AlgEquiv.ofRingEquiv
-    (f := residueFieldEquivAdjoinRootOfMapEq (g := g) gbar hirr hmap)
+    (residueFieldEquivAdjoinRootOfMapEq (g := g) gbar hirr hmap)
     (fun x => by
       obtain ⟨a, rfl⟩ := IsLocalRing.residue_surjective x
       have hmap_res : algebraMap (IsLocalRing.ResidueField A)

@@ -163,7 +163,7 @@ theorem existsUnique_component (hQ : Q.IsFullSelfJoinFree) {a : ℕ × List Term
   by_cases hxy : x = y
   · rw [hxy]
   · exact SimpleGraph.ConnectedComponent.connectedComponentMk_eq_of_adj
-      ⟨hxy, _, he, by simpa using hx, by simpa using hv⟩
+      ⟨hxy, fun h => hxy (Subtype.ext h), _, he, by simpa using hx, by simpa using hv⟩
 
 /-- **A query has a connected component.** A full self-join-free query with at least one atom, no
 nullary atom and no constant has $c \ge 1$ connected components. -/

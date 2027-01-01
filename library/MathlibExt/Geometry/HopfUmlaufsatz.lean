@@ -55,6 +55,7 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.Topology.Homotopy.Lifting
 import MathlibExt.Geometry.RotationIndex
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
 # The Hopf Umlaufsatz (theorem of turning tangents)

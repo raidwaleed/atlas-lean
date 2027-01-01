@@ -13,6 +13,7 @@ public import CSLibExt.Logics.SumsOfSquares
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 import Mathlib.Data.Finsupp.Multiset
+import Mathlib.Geometry.Convex.Cone.Pointed
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 

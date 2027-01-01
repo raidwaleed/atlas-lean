@@ -11,6 +11,7 @@ module
 import Mathlib.Tactic.NormNum
 import Mathlib.RingTheory.Polynomial.Vieta
 public import MathlibExt.RingTheory.Polynomial.AffineProduct
+import Mathlib.Algebra.Order.Field.Basic
 
 open Polynomial
 

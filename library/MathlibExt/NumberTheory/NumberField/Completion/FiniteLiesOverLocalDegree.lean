@@ -118,7 +118,7 @@ theorem finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg :
       (w.adicCompletionIntegers L))).toAlgebra
   let e : ↥((w.adicCompletionIntegers L).valuation.integer)
       ≃ₐ[v.adicCompletionIntegers K] w.adicCompletionIntegers L :=
-    { eR with commutes' := fun r => rfl }
+    (AlgEquiv.ofRingEquiv eR (fun r => rfl))
   let _ : IsScalarTower (v.adicCompletionIntegers K)
       ↥((w.adicCompletionIntegers L).valuation.integer)
       (w.adicCompletion L) :=

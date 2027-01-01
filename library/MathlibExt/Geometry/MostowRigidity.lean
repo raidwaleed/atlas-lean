@@ -3933,7 +3933,7 @@ private theorem PD1a_main {α : Type*} [MeasurableSpace α] (m : Measure α) {E 
   have mP : ∀ y : Minkowski n, AEStronglyMeasurable (fun a => PD1Psi (y, (z a, s)) • v a) m :=
     fun y => ((PD1a_meas_Psi.comp (hmz y)).aestronglyMeasurable).smul hv.1
   have hcs : Continuous fun p : (Minkowski n →L[ℝ] ℝ) × E => p.1.smulRight p.2 :=
-    ((ContinuousLinearMap.smulRightL ℝ (Minkowski n) E).continuous₂)
+    ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (Minkowski n) E).continuous₂)
   have mA : ∀ y : Minkowski n,
       AEStronglyMeasurable (fun a => (PD1A (y, (z a, s))).smulRight (v a)) m := fun y =>
     hcs.comp_aestronglyMeasurable (((PD1a_meas_A.comp (hmz y)).aestronglyMeasurable).prodMk hv.1)

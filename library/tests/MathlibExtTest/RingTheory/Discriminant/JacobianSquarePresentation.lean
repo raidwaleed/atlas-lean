@@ -11,6 +11,7 @@ module
 public import MathlibExt.RingTheory.Discriminant.JacobianSquarePresentation
 import Mathlib.Algebra.MvPolynomial.Equiv
 import Mathlib.RingTheory.AdjoinRoot
+import Mathlib.Algebra.MvPolynomial.CommRing
 
 @[expose] public section
 

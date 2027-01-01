@@ -56,17 +56,17 @@ private abbrev Cyl := AddCircle period × Icc (0 : ℝ) 1
 private def sCoord : C(Cyl, ℂ) := ⟨fun q => ((q.2 : ℝ) : ℂ), by fun_prop⟩
 
 /-- The functions `(x, s) ↦ e^{ikx} s^j` on the cylinder, for `(k, j) ∈ ℤ × ℕ`. -/
-private def trigMono (i : ℤ × ℕ) : C(Cyl, ℂ) := (fourier i.1).comp ContinuousMap.fst * sCoord ^ i.2
+private def trigMono (i : ℤ × ℕ) : C(Cyl, ℂ) := (AddCircle.fourier i.1).comp ContinuousMap.fst * sCoord ^ i.2
 
 /-- The value of `trigMono (k, j)` at `(x, s)` is `fourier k x * s ^ j`. -/
 private theorem trigMono_apply (i : ℤ × ℕ) (q : Cyl) :
-    trigMono i q = fourier i.1 q.1 * ((q.2 : ℝ) : ℂ) ^ i.2 := by
+    trigMono i q = AddCircle.fourier i.1 q.1 * ((q.2 : ℝ) : ℂ) ^ i.2 := by
   simp [trigMono, sCoord]
 
 /-- `trigMono` turns addition of indices into multiplication of functions. -/
 private theorem trigMono_mul (i j : ℤ × ℕ) : trigMono i * trigMono j = trigMono (i + j) := by
   ext q
-  simp only [ContinuousMap.mul_apply, trigMono_apply, Prod.fst_add, Prod.snd_add, fourier_add,
+  simp only [mul_apply, trigMono_apply, Prod.fst_add, Prod.snd_add, AddCircle.fourier_add,
     pow_add]
   ring
 
@@ -118,8 +118,8 @@ private theorem trigAlg_separatesPoints : trigAlg.SeparatesPoints := by
         (1 / 2 : ℂ) • (trigMono (1, 0) + trigMono (-1, 0)) := by
       ext q
       simp only [ContinuousMap.comp_apply, reCM,
-        ofRealCM, ContinuousMap.coe_mk, ContinuousMap.smul_apply,
-        ContinuousMap.add_apply, trigMono_apply, pow_zero, mul_one, fourier_neg, smul_eq_mul]
+        ofRealCM, ContinuousMap.coe_mk, smul_apply,
+        add_apply, trigMono_apply, pow_zero, mul_one, AddCircle.fourier_neg, smul_eq_mul]
       rw [Complex.re_eq_add_conj]; ring
     change _ ∈ trigSpan
     rw [this]
@@ -130,8 +130,8 @@ private theorem trigAlg_separatesPoints : trigAlg.SeparatesPoints := by
         (1 / (2 * Complex.I)) • (trigMono (1, 0) - trigMono (-1, 0)) := by
       ext q
       simp only [ContinuousMap.comp_apply, imCM,
-        ofRealCM, ContinuousMap.coe_mk, ContinuousMap.smul_apply,
-        ContinuousMap.sub_apply, trigMono_apply, pow_zero, mul_one, fourier_neg, smul_eq_mul]
+        ofRealCM, ContinuousMap.coe_mk, smul_apply,
+        sub_apply, trigMono_apply, pow_zero, mul_one, AddCircle.fourier_neg, smul_eq_mul]
       rw [Complex.im_eq_sub_conj]; ring
     change _ ∈ trigSpan
     rw [this]
@@ -148,12 +148,12 @@ private theorem trigAlg_separatesPoints : trigAlg.SeparatesPoints := by
   · subst hx
     have hs' : (s : ℝ) ≠ s' := fun h => hne (by rw [Subtype.ext h])
     exact ⟨_, ⟨_, hs, rfl⟩, by simpa using hs'⟩
-  · have h1 : fourier 1 x ≠ fourier 1 x' := by
-      rw [fourier_one, fourier_one]
+  · have h1 : AddCircle.fourier 1 x ≠ AddCircle.fourier 1 x' := by
+      rw [AddCircle.fourier_one, fourier_one]
       intro h
       exact hx (AddCircle.injective_toCircle period_pos.ne' (Subtype.ext h))
-    by_cases hre' : (fourier 1 x).re = (fourier 1 x').re
-    · have him' : (fourier 1 x).im ≠ (fourier 1 x').im := fun h => h1 (Complex.ext hre' h)
+    by_cases hre' : (AddCircle.fourier 1 x).re = (AddCircle.fourier 1 x').re
+    · have him' : (AddCircle.fourier 1 x).im ≠ (AddCircle.fourier 1 x').im := fun h => h1 (Complex.ext hre' h)
       exact ⟨_, ⟨_, him, rfl⟩, by simpa [trigMono_apply, imCM] using him'⟩
     · exact ⟨_, ⟨_, hre, rfl⟩, by simpa [trigMono_apply, reCM] using hre'⟩
 
@@ -163,7 +163,7 @@ private def trig (i : ℤ × ℕ) (t s : ℝ) : ℂ := Complex.exp (i.1 * t * Co
 /-- On the image of `ℝ × [0, 1]`, `trigMono i` is given by `trig i`. -/
 private theorem trigMono_coe (i : ℤ × ℕ) (t : ℝ) (s : Icc (0 : ℝ) 1) :
     trigMono i ((t : AddCircle period), s) = trig i t s := by
-  rw [trigMono_apply, trig, fourier_coe_apply]
+  rw [trigMono_apply, trig, AddCircle.fourier_coe_apply]
   congr 2
   have h : ((period : ℝ) : ℂ) = 2 * Real.pi := by simp [period]
   have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
@@ -195,7 +195,7 @@ private theorem exists_trig_approx {F : ℝ → ℝ → ℝ}
   refine ⟨c.support, c, fun t s hs => ?_⟩
   have h1 := hg ((t : AddCircle period), ⟨s, hs⟩)
   have h2 := congrArg (fun f : C(Cyl, ℂ) => f ((t : AddCircle period), ⟨s, hs⟩)) hc
-  simp only [Finsupp.sum, ContinuousMap.coe_sum, Finset.sum_apply, ContinuousMap.smul_apply,
+  simp only [Finsupp.sum, FunLike.coe_sum, Finset.sum_apply, smul_apply,
     trigMono_coe, smul_eq_mul, ofRealCM, ContinuousMap.comp_apply, ContinuousMap.coe_mk] at h2
   have h3 : G ((t : AddCircle period), ⟨s, hs⟩) = F t s := (hper s hs).lift_coe t
   rw [h2, Complex.ofReal_re, ← h3, ← Real.norm_eq_abs]

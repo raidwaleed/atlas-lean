@@ -66,7 +66,7 @@ private theorem exists_ne_zero_aeval_eq_zero [Module.Flat R S]
     rw [h0, Polynomial.map_zero] at hbg
     have hb0 : algebraMap R K b ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb
     have hc := congrArg (fun p : K[X] => p.coeff g.natDegree) hbg
-    simp only [Polynomial.coeff_zero, Polynomial.coeff_smul, hgmon.coeff_natDegree] at hc
+    simp only [Polynomial.coeff_zero, AddMonoidAlgebra.coeff_smul_apply, hgmon.coeff_natDegree] at hc
     apply hb0
     rw [Algebra.algebraMap_eq_smul_one]
     exact hc.symm
@@ -78,7 +78,7 @@ private theorem exists_aeval_eq_zero_not_forall_coeff_mem [IsPrincipalIdealRing 
     [Module.Flat R S] [Module.Finite K (K ⊗[R] S)] (P : Ideal R) (hP : P ≠ ⊤) (s : S) :
     ∃ f : R[X], aeval s f = 0 ∧ ∃ i, f.coeff i ∉ P := by
   classical
-  letI : StrongNormalizationMonoid R := UniqueFactorizationMonoid.normalizationMonoid
+  letI : StrongNormalizationMonoid R := UniqueFactorizationMonoid.strongNormalizationMonoid
   letI : NormalizedGCDMonoid R := UniqueFactorizationMonoid.toNormalizedGCDMonoid R
   obtain ⟨f, hf0, hfs⟩ := exists_ne_zero_aeval_eq_zero (R := R) (K := K) s
   refine ⟨f.primPart, ?_, ?_⟩
@@ -186,6 +186,6 @@ public theorem of_flat_of_finiteType_of_moduleFinite_baseChange_fractionRing
     let e₂ : P.ResidueField ⊗[R ⧸ P] ((R ⧸ P) ⊗[R] S) ≃ₐ[P.ResidueField]
         P.ResidueField ⊗[R] S :=
       Algebra.TensorProduct.cancelBaseChange R (R ⧸ P) _ _ S
-    exact Module.Finite.of_surjective e₂.toLinearMap e₂.surjective
+    exact Module.Finite.of_surjective  _ e₂.surjective
 
 end Algebra.QuasiFinite

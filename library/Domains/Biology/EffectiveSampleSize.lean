@@ -115,14 +115,18 @@ private theorem samplingVariance_eq (hV : V.PosDef) (w : ι → ℝ) :
   · have hX : IsUnit ((genotypeDesign w)ᵀ * V⁻¹ * genotypeDesign w) := by
       rw [isUnit_iff_isUnit_det, det_fin_one, gram_apply]
       exact (inv_form_pos hV hw).ne'.isUnit
-    rw [samplingVariance, glsMatrix_mul_mul_transpose hV hX, inv_subsingleton, diagonal_apply_eq,
+    rw [samplingVariance]
+    dsimp only
+    rw [glsMatrix_mul_mul_transpose hV hX, inv_subsingleton, diagonal_apply_eq,
       gram_apply, Ring.inverse_eq_inv']
 
 /-- The sampling variance is the quadratic form of `V` at the row of the GLS matrix. -/
 private theorem samplingVariance_eq_form (V : Matrix ι ι ℝ) (w : ι → ℝ) :
     samplingVariance V w =
       glsMatrix (genotypeDesign w) V 0 ⬝ᵥ (V *ᵥ glsMatrix (genotypeDesign w) V 0) := by
-  rw [samplingVariance, Matrix.mul_assoc]
+  rw [samplingVariance]
+  dsimp only
+  rw [Matrix.mul_assoc]
   rfl
 
 private theorem samplingVariance_pos (hV : V.PosDef) {w : ι → ℝ} (hw : w ≠ 0) :

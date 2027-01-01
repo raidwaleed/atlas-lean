@@ -191,7 +191,7 @@ private theorem measurable_count :
   intro n
   apply measurableSet_setOfPred.mp
   exact measurableSet_le ((measurable_arrivalTime (n + 1)).comp measurable_snd)
-    (measurable_subtype_coe.comp measurable_fst)
+    (measurable_coe_nnreal_real.comp measurable_fst)
 
 private theorem continuous_boost {f : ℝ → ℝ} (hf : ContinuousOn f (Ioi 0)) (hb) :
     Continuous (boost f hb) :=
@@ -218,7 +218,7 @@ private theorem measurable_immunePath (π : Flow ℝ ImmuneLevel) {F : ImmuneLev
       π ((p.1.1 : ℝ) - PoissonProcess.arrivalTime (fun i (ω : ExposureNoise) => ω i) n p.2)
         (postExposure π F p.1.2 p.2 n)) :=
     π.cont'.measurable.comp
-      (((measurable_subtype_coe.comp measurable_fst.fst).sub
+      (((measurable_coe_nnreal_real.comp measurable_fst.fst).sub
         ((measurable_arrivalTime n).comp measurable_snd)).prodMk
         ((measurable_postExposure π hF n).comp (measurable_fst.snd.prodMk measurable_snd)))
   let Z (p : ((ℝ≥0 × ImmuneLevel) × ExposureNoise) × ℕ) : ImmuneLevel :=

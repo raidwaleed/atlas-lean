@@ -100,7 +100,9 @@ private theorem rank_eq_of_idem_of_trace {ι : Type*} [Fintype ι]
     {A : Matrix ι ι ℝ} (hAA : A * A = A) {n : ℕ} (htr : A.trace = n) : A.rank = n := by
   classical
   have h : IsIdempotentElem A.mulVecLin := (mulVecLin_mul A A).symm.trans (congrArg mulVecLin hAA)
-  have hr : (A.rank : ℝ) = A.trace := h.isProj_range.trace.symm.trans (trace_toLin'_eq A)
+  have hr : (A.rank : ℝ) = A.trace := by
+    rw [← Matrix.finrank_range_mulVecLin]
+    exact h.isProj_range.trace.symm.trans (trace_toLin'_eq A)
   exact Nat.cast_injective (hr.trans htr)
 
 private theorem trace_cellMat {ι G : Type*} [Fintype ι] [Fintype G] [DecidableEq G]

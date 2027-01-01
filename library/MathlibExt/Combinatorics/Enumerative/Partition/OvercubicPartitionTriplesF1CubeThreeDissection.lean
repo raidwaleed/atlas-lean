@@ -216,7 +216,7 @@ public theorem f1_cube_three_dissection :
       (analyticAt_const (𝕜 := ℂ) (v := (0 : ℂ)) (x := (0 : ℂ)))
   apply PowerSeries.ext
   intro n
-  have hz := UpperHalfPlane.qExpansion_coeff_unique (0 : C(UpperHalfPlane, ℂ)) one_pos han
+  have hz := UpperHalfPlane.qExpansion_coeff_unique (f := (0 : C(UpperHalfPlane, ℂ))) one_pos han
     (by simpa [smul_eq_mul] using hs) n
   have hz' : ((coeff n (L - R) : ℤ) : ℂ) = 0 := by
     simpa only [ContinuousMap.coe_zero, UpperHalfPlane.qExpansion_zero, map_zero,

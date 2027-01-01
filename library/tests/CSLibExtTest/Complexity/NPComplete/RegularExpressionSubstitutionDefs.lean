@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Complexity.NPComplete.RegularExpressionSubstitutionDefs
+import Cslib.Computability.Languages.Language
 
 namespace MetaMathlibExt.Complexity.NPComplete.RegularExpressionSubstitution
 

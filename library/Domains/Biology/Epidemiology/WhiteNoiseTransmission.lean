@@ -341,7 +341,7 @@ private theorem ito_cutAfter (hd : IsDriver P F B) {H : ℝ≥0 → Ω → ℝ} 
     calc ∫ ω, M s ω * M t ω ∂P = ∫ ω, (P[M s * M t | F s]) ω ∂P := (integral_condExp (F.le s)).symm
       _ = ∫ ω, M s ω ^ 2 ∂P := by
         refine integral_congr_ae ?_
-        filter_upwards [h, hM.2 s t hst] with ω a b
+        filter_upwards [h, hM.condExp_ae_eq hst] with ω a b
         rw [a, Pi.mul_apply, b, sq]
   have hzero : ∫ ω, (M t ω - M s ω) ^ 2 ∂P = 0 := by
     have e : ∀ ω, (M t ω - M s ω) ^ 2 = M t ω ^ 2 - 2 * (M s ω * M t ω) + M s ω ^ 2 :=

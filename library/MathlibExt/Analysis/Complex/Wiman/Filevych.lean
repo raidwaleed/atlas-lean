@@ -14,6 +14,7 @@ public import MathlibExt.MeasureTheory.Measure.Lebesgue.Finite
 public import MathlibExt.Analysis.Complex.Wiman.MaximumModulusLeMajorant
 public import MathlibExt.Analysis.Complex.Wiman.MaximumTermLeModulus
 public import MathlibExt.Analysis.Complex.Wiman.MaximumTermTendsToInfinity
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # An unbounded-radius Wiman corollary

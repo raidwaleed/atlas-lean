@@ -629,7 +629,7 @@ private theorem restart (D : Drawing G) (hs : S.Nonempty) :
   · intro w _
     exact ⟨fun a b ha hb => (radial_law D w).1 a b ha.2 hb.2,
       fun a b c ha hb hc => (radial_law D w).2 a b c ha.2 hb.2 hc.2⟩
-  · simp [Law]; grind
+  · simp [Law]
 
 private theorem place [Finite V] (D : Drawing G) (h : State G S F C) :
     Placed G S F C := by

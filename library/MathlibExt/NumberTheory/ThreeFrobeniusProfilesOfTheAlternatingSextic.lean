@@ -377,11 +377,11 @@ private lemma primitive {α : Type*} [Fintype α] [DecidableEq α] (G : Subgroup
     IsPreprimitive G α := by
   classical
   have cy : g.val.IsCycle := Perm.card_cycleType_eq_one.mp (by rw [c]; rfl)
-  have N : g.val.supportᶜ.card=1 := by rw [Finset.card_compl,n,← g.val.sum_cycleType,c]; decide
+  have N : g.val.supportFinsetᶜ.card=1 := by rw [Finset.card_compl,n,← g.val.sum_cycleType,c]; decide
   obtain ⟨a,A⟩ := Finset.card_eq_one.mp N
   have iff' (z : α) : g.val z=z ↔ z=a := by
-    have Q : z∈g.val.supportᶜ ↔ z=a := by rw [A]; exact Finset.mem_singleton
-    simpa only [Finset.mem_compl,Perm.mem_support,not_not] using Q
+    have Q : z∈g.val.supportFinsetᶜ ↔ z=a := by rw [A]; exact Finset.mem_singleton
+    simpa only [Finset.mem_compl,Perm.mem_supportFinset_iff,not_not] using Q
   apply IsPreprimitive.of_isTrivialBlock_base a; intro B mem h
   by_cases sub : B.Subsingleton
   · exact Or.inl sub

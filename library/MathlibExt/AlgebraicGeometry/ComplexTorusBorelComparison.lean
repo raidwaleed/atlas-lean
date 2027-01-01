@@ -14,6 +14,7 @@ import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
 import Mathlib.AlgebraicGeometry.AlgClosed.Basic
 import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
 import Mathlib.AlgebraicTopology.SingularHomology.HomotopyInvariance
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -4248,7 +4249,7 @@ private lemma exists_relative_primitive {K : SSet.{0}} (L : K.Subcomplex)
       ← toHom_cobdry, hf, toHom_zero, comp_zero]
   have hex : ((cokernel m).sc' (q + 2) (q + 1) q).Exact :=
     ((cokernel m).exactAt_iff' _ _ _ (by simp) (by simp)).mp (hac (q + 1))
-  have : CategoryTheory.Injective Rat' := AddCommGrpCat.injective_of_divisible ℚ
+  have : CategoryTheory.Injective Rat' := AddCommGrpCat.injective_of_isDivisibleBy ℚ
   let e := hex.descToInjective ψ hψd
   have he : (cokernel m).d (q + 1) q ≫ e = ψ := hex.comp_descToInjective ψ hψd
   refine ⟨ofHom' ((cokernel.π m).f q ≫ e), ?_, fun x hx ↦ ?_⟩
@@ -5002,7 +5003,7 @@ private def cochIso (K : SSet.{0}) :
     exact (toHom_cobdry f).symm.trans (congrArg toHom (cochOf_d K p f).symm))
 
 private instance homToRat_preservesHomology : homToRat.PreservesHomology := by
-  have inj : CategoryTheory.Injective Rat' := AddCommGrpCat.injective_of_divisible ℚ
+  have inj : CategoryTheory.Injective Rat' := AddCommGrpCat.injective_of_isDivisibleBy ℚ
   have : homToRat.PreservesEpimorphisms :=
     (CategoryTheory.Injective.injective_iff_preservesEpimorphisms_preadditiveYoneda_obj _).mp inj
   exact Functor.preservesHomology_of_preservesEpis_and_kernels homToRat
@@ -5483,7 +5484,7 @@ private def extendImage {S : CochainComplex 𝒜 ℕ} {I : CochainComplex ℬ �
         exact key }
     (by
       intro j hj i' hi'
-      have h : (S.extend e).d i' (e.f j) = 0 :=
+      have h : (S.extend e).d i' (j : ℤ) = 0 :=
         (S.isZero_extend_X e i' (fun i hi ↦ hj.2 i (by rw [hi]; exact hi'))).eq_of_src _ _
       simp [h])
 
@@ -5495,7 +5496,6 @@ private lemma extendImage_f {S : CochainComplex 𝒜 ℕ} {I : CochainComplex �
   refine (ComplexShape.Embedding.liftExtend_f e _ _ (i := m) rfl).trans ?_
   change 𝟙 _ ≫ (G.map (xIso S _).hom ≫ θ.f m) ≫ (xIso I _).inv = _
   rw [Category.id_comp, Category.assoc]
-  rfl
 
 variable [PreservesFiniteLimits G] [PreservesFiniteColimits G]
 

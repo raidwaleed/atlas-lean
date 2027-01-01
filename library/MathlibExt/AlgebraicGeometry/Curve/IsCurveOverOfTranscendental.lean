@@ -170,8 +170,8 @@ private theorem degree_eq_zero_of_isGalois [IsGalois F F'] [HasPrincipalDivisors
   · rw [Algebra.norm_eq_prod_automorphisms F f,
       Place.ord_finsetProd w _ _ (fun σ _ => by simpa using hf), Finset.sum_apply']
     refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [Divisor.smul_apply, hD, ← Place.ord_smul (σ.restrictScalars K), smul_inv_smul]
-    rfl
+    rw [Divisor.smul_apply, hD, ← Place.ord_smul (σ.restrictScalars K)]
+    exact congrArg (fun u : Place K F' => u.ord (σ f)) (smul_inv_smul (σ.restrictScalars K) w)
 
 end Separable
 

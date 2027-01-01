@@ -91,7 +91,7 @@ omit [IsLocalRing 𝓞] in
 @[simp]
 theorem mapRepn_apply {A B : ProartinianCat 𝓞} (f : A ⟶ B) (ρ : G →ₜ* GL n A) (g : G) :
     mapRepn n G 𝓞 f ρ g = Matrix.GeneralLinearGroup.map f.hom.toRingHom (ρ g) :=
-  rfl
+  (by simpa using rfl.symm)
 
 omit [IsLocalRing 𝓞] in
 theorem conjAct_smul_apply {R : ProartinianCat 𝓞} (γ : ConjAct (GL n R))

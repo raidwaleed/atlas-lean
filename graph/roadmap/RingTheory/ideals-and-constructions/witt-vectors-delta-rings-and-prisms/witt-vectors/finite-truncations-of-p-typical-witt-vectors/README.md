@@ -1,10 +1,10 @@
 # Finite truncations of p-typical Witt vectors
 
-Let $p$ and $n$ be nonnegative integers and let $R$ be a set. The underlying set of length-$n$ Witt vectors with parameter $p$ is the set of functions
+Let $p$ be prime, let $n$ be a nonnegative integer and let $R$ be a commutative ring with identity. The underlying set of length-$n$ $p$-typical Witt vectors over $R$ is the set of functions
 
 $$\{0,\ldots,n-1\}\longrightarrow R.$$
 
-Thus its elements are tuples of $n$ Witt coordinates. For $n=0$ there is a single empty tuple. Neither a ring structure on $R$ nor primality of $p$ is needed to define this set; $p$ is a parameter for the arithmetic, not an additional coordinate.
+Thus its elements are tuples of $n$ Witt coordinates. For $n=0$ there is a single empty tuple. The set itself depends neither on $p$ nor on the ring structure of $R$; $p$ is a parameter for the arithmetic, not an additional coordinate.
 
 ## Idea
 

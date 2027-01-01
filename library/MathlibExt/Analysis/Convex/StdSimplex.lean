@@ -178,7 +178,7 @@ theorem weights_map_apply [Fintype X] [DecidableEq Y] (q : StdSimplex R X)
       = ∑ i ∈ Finset.univ.filter (fun i => f i = j), q.weights i := by
   classical
   rw [weights_map, Finsupp.mapDomain_fintype, Finsupp.finsetSum_apply]
-  simp only [Finsupp.single_apply]
+  simp only [Finsupp.single_apply, eq_comm (a := j)]
   rw [Finset.sum_filter]
 
 /-- Injective coordinate maps give injective simplex maps. -/

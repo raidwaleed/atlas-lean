@@ -98,7 +98,8 @@ private theorem young (hΩ : IsBoundedC2Domain Ω) (hk : LocallyIntegrable k) :
     exact (eLpNorm_mono_measure u Measure.restrict_le_self).trans (by simpa only
       [ENNReal.ofReal_one, ENNReal.ofReal_ofNat] using hy)
   have hfin := ENNReal.mul_lt_top hf.eLpNorm_lt_top hi.eLpNorm_lt_top
-  have hm : MemLp (act Ω k f) 2 (volume.restrict Ω) := hle.trans_lt hfin
+  have hm : MemLp (act Ω k f) 2 (volume.restrict Ω) :=
+    (memLp_iff_eLpNorm_of_pos (by norm_num)).2 (hle.trans_lt hfin)
   refine ⟨hm, ?_⟩
   rw [Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae hm.coeFn_toLp,
     eLpNorm_congr_ae hf.coeFn_toLp, mul_comm, ← ENNReal.toReal_mul]

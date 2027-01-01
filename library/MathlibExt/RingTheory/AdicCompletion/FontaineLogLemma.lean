@@ -19,6 +19,7 @@ module
 public import MathlibExt.RingTheory.AdicCompletion.PowerSeriesEvalMap
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.RingTheory.PowerSeries.Log
+import Mathlib.Algebra.Ring.Regular
 
 /-!
 # Fontaine's lemma on `log(1 - β)`

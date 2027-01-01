@@ -446,7 +446,7 @@ private theorem dp1_isOpenMap_bool {X Y : Type} [TopologicalSpace X] [Topologica
   exact isOpen_iUnion fun b ↦ h b _ (hs.preimage (by fun_prop))
 
 private theorem continuous_ee : Continuous ee :=
-  continuous_subtype_val.comp AddCircle.continuous_toCircle
+  continuous_subtypeVal.comp AddCircle.continuous_toCircle
 private theorem norm_ee (φ : S1) : ‖ee φ‖ = 1 := Circle.norm_coe _
 private theorem ee_ne (φ : S1) : ee φ ≠ 0 := Circle.coe_ne_zero _
 private theorem ee_add (φ ψ : S1) : ee (φ + ψ) = ee φ * ee ψ := by
@@ -642,7 +642,7 @@ private def dp1rr : Rp ≃ₜ Ioo (0 : ℝ) (1 / 4) where
     linarith
 
 private theorem dp1_continuous_rr : Continuous fun X : Rp ↦ rr X :=
-  continuous_subtype_val.comp dp1rr.continuous
+  continuous_subtypeVal.comp dp1rr.continuous
 
 private theorem dp1_isOpenMap_rr : IsOpenMap fun X : Rp ↦ rr X :=
   isOpen_Ioo.isOpenEmbedding_subtypeVal.isOpenMap.comp dp1rr.isOpenMap
@@ -661,7 +661,7 @@ private theorem dp1_isOpenMap_log : IsOpenMap fun X : Rp ↦ Real.log (rr X) := 
     rw [he]
     exact Homeomorph.isOpenMap _
   have h2 : IsOpenMap fun X : Rp ↦ (⟨rr X, dp1_rr_pos X.2⟩ : Ioi (0 : ℝ)) :=
-    dp1_isOpenMap_of_comp_left Subtype.val_injective continuous_subtype_val dp1_isOpenMap_rr
+    dp1_isOpenMap_of_comp_left Subtype.val_injective continuous_subtypeVal dp1_isOpenMap_rr
   exact h.comp h2
 
 private theorem dp1_isOpenMap_polar :
@@ -694,7 +694,7 @@ private theorem isOpenEmbedding_po : IsOpenEmbedding po := by
   · refine dp1_isOpenMap_of_comp (f := Prod.map (fun t : ℝ ↦ (t : S1)) (id : Rp → Rp))
       (dp1_coe_isOpenQuotientMap.2.2.prodMap surjective_id)
       (dp1_coe_isOpenQuotientMap.2.1.prodMap continuous_id) ?_
-    refine dp1_isOpenMap_of_comp_left Subtype.val_injective continuous_subtype_val ?_
+    refine dp1_isOpenMap_of_comp_left Subtype.val_injective continuous_subtypeVal ?_
     exact isOpenMap_dsc.comp dp1_isOpenMap_polar
 
 private theorem range_po : range po = {v : F | ∃ z : ℂ, ‖z‖ < 1 / 4 ∧ dsc z = v} := by
@@ -945,7 +945,7 @@ private def dp1om : Cs ≃ₜ {z : ℂ // z ≠ 0 ∧ ‖z‖ < 1 / 4} where
     have : 4 * ‖(w : ℂ)‖ * (1 + ‖(w : ℂ)‖) ≠ 0 := by positivity
     exact_mod_cast this
   continuous_invFun := by
-    refine Continuous.subtype_mk (continuous_subtype_val.mul (Complex.continuous_ofReal.comp ?_)) _
+    refine Continuous.subtype_mk (continuous_subtypeVal.mul (Complex.continuous_ofReal.comp ?_)) _
     have h (z : {z : ℂ // z ≠ 0 ∧ ‖z‖ < 1 / 4}) : ‖(z : ℂ)‖ ≠ 0 := norm_ne_zero_iff.mpr z.2.1
     have h1 : Continuous fun z : {z : ℂ // z ≠ 0 ∧ ‖z‖ < 1 / 4} ↦ 1 / (4 * ‖(z : ℂ)‖) :=
       Continuous.div₀ (by fun_prop) (by fun_prop) fun z ↦ mul_ne_zero (by norm_num) (h z)
@@ -974,12 +974,12 @@ private theorem dp1cu_eq (t : ℝ) (w : Cs) :
 private theorem dp1cu_cont_open : Continuous dp1cu ∧ IsOpenMap dp1cu := by
   have ho : IsOpenMap fun w : Cs ↦ om w :=
     dp1_isOpen_disc.isOpenEmbedding_subtypeVal.isOpenMap.comp dp1om.isOpenMap
-  have hc : Continuous fun w : Cs ↦ om w := continuous_subtype_val.comp dp1om.continuous
+  have hc : Continuous fun w : Cs ↦ om w := continuous_subtypeVal.comp dp1om.continuous
   constructor
   · refine continuous_fst.prodMk (Continuous.subtype_mk (continuous_dsc.comp ?_) _)
     exact continuous_snd.comp (dp1rot.continuous.comp (continuous_id.prodMap hc))
   · refine dp1_isOpenMap_of_comp_left (g := Prod.map (id : ℝ → ℝ) (Subtype.val : F → T2))
-      (injective_id.prodMap Subtype.val_injective) (continuous_id.prodMap continuous_subtype_val) ?_
+      (injective_id.prodMap Subtype.val_injective) (continuous_id.prodMap continuous_subtypeVal) ?_
     exact (IsOpenMap.id.prodMap isOpenMap_dsc).comp
       (dp1rot.isOpenMap.comp (IsOpenMap.id.prodMap ho))
 
@@ -1370,7 +1370,7 @@ private def mj (w : WM) : VM := ⟨w.1, (ka (eps w.1) w.2.1, w.2.2)⟩
 /-- polar coordinates -/
 private theorem polar_emb : IsOpenEmbedding fun p : S1 × Rp ↦ (p.2 : ℂ) * ee p.1 := by
   refine .of_continuous_injective_isOpenMap ?_ ?_ ?_
-  · exact (Complex.continuous_ofReal.comp (continuous_subtype_val.comp continuous_snd)).mul
+  · exact (Complex.continuous_ofReal.comp (continuous_subtypeVal.comp continuous_snd)).mul
       (continuous_ee.comp continuous_fst)
   · rintro ⟨φ, X⟩ ⟨ψ, Y⟩ h
     have h : (X : ℂ) * ee φ = (Y : ℂ) * ee ψ := h
@@ -1409,9 +1409,9 @@ private def divh (c : Rp) : Rp ≃ₜ Rp where
   left_inv _ := Subtype.ext (div_div_cancel₀ c.2.ne')
   right_inv _ := Subtype.ext (div_div_cancel₀ c.2.ne')
   continuous_toFun := Continuous.subtype_mk
-    (continuous_const.div continuous_subtype_val fun ⟨_, h⟩ ↦ h.ne') _
+    (continuous_const.div continuous_subtypeVal fun ⟨_, h⟩ ↦ h.ne') _
   continuous_invFun := Continuous.subtype_mk
-    (continuous_const.div continuous_subtype_val fun ⟨_, h⟩ ↦ h.ne') _
+    (continuous_const.div continuous_subtypeVal fun ⟨_, h⟩ ↦ h.ne') _
 
 /-- radius of the two bounded ends -/
 private def uu (h : J0) : Rp := ⟨h / (1 + h), div_pos h.2 (add_pos one_pos h.2)⟩
@@ -1591,7 +1591,7 @@ private theorem ext_onSet {X : Type} [TopologicalSpace X] {U : Set X} (h : AEc U
     {g : K → X} (hg : ContinuousOn g L) (hU : ∀ x ∈ L, g x ∈ U) :
     ∃ G : K → X, Continuous G ∧ (∀ x, G x ∈ U) ∧ EqOn G g L := by
   obtain ⟨G, hG⟩ := h K L hL ⟨fun x ↦ ⟨g x, hU x x.2⟩, hg.domRestrict.subtype_mk _⟩
-  exact ⟨fun x ↦ G x, continuous_subtype_val.comp G.continuous, fun x ↦ (G x).2,
+  exact ⟨fun x ↦ G x, continuous_subtypeVal.comp G.continuous, fun x ↦ (G x).2,
     fun x hx ↦ congrArg Subtype.val (hG ⟨x, hx⟩)⟩
 
 /-- the extension property of the whole space written with functions -/
@@ -1612,7 +1612,7 @@ private theorem ext_ofSet {X : Type} [TopologicalSpace X] [Nonempty X] {U : Set 
   have hg' : ∀ x : L, g' x = g x := fun x ↦ by simp [g']
   have hc : ContinuousOn g' L := by
     rw [continuousOn_iff_continuous_domRestrict]
-    exact (continuous_subtype_val.comp g.continuous).congr fun x ↦ (hg' x).symm
+    exact (continuous_subtypeVal.comp g.continuous).congr fun x ↦ (hg' x).symm
   obtain ⟨G, h1, h2, h3⟩ := h K L hL g' hc fun x hx ↦ by
     rw [hg' ⟨x, hx⟩]; exact (g ⟨x, hx⟩).2
   exact ⟨⟨fun x ↦ ⟨G x, h2 x⟩, h1.subtype_mk _⟩, fun x ↦ Subtype.ext ((h3 x.2).trans (hg' x))⟩
@@ -1691,7 +1691,7 @@ private theorem AEc.of_exhaustion {X : Type} [TopologicalSpace X]
   have : CompactSpace L := isCompact_iff_compactSpace.1 hL.isCompact
   obtain ⟨S, -, hS, hA⟩ := h (range g) (isCompact_range g.continuous)
   obtain ⟨G, hG⟩ := hA K L hL ⟨fun x ↦ ⟨g x, hS ⟨x, rfl⟩⟩, g.continuous.subtype_mk _⟩
-  exact ⟨⟨fun x ↦ G x, continuous_subtype_val.comp G.continuous⟩,
+  exact ⟨⟨fun x ↦ G x, continuous_subtypeVal.comp G.continuous⟩,
     fun x ↦ congrArg Subtype.val (hG x)⟩
 
 /-- an open set into which compact sets can be pushed -/
@@ -2149,8 +2149,8 @@ private theorem LF.of_comp {P Q R : Type} [Groupoid.{0} P] [Groupoid.{0} Q] [Gro
   rw [Functor.comp_map, hk, G.map_id]; rfl)
 
 private theorem LF.homeo {A B : Type} [TopologicalSpace A] [TopologicalSpace B] (e : A ≃ₜ B) :
-    LF (FundamentalGroupoid.map (e : C(A, B))) := by
-  refine LF.of_comp (G := FundamentalGroupoid.map (e.symm : C(B, A))) ?_
+    LF (FundamentalGroupoid.map e.toContinuousMap) := by
+  refine LF.of_comp (G := FundamentalGroupoid.map e.symm.toContinuousMap) ?_
   rw [← FundamentalGroupoid.map_comp, Homeomorph.symm_comp_toContinuousMap,
     FundamentalGroupoid.map_id]
   exact fun x k hk ↦ hk
@@ -2186,19 +2186,21 @@ private theorem pi1Inj_union {X A B W : Type} [TopologicalSpace X] [TopologicalS
   have heW : ∀ w, (eW w : X) = a (i w) := fun w ↦ rfl
   have hI : LF (FundamentalGroupoid.map (inclusionInterLeft U V)) := by
     have h : inclusionInterLeft U V =
-        (eA : C(A, U)).comp ((⟨i, hi.continuous⟩ : C(W, A)).comp (eW.symm : C(↥(U ∩ V), W))) := by
+        eA.toContinuousMap.comp ((⟨i, hi.continuous⟩ : C(W, A)).comp eW.symm.toContinuousMap) := by
       ext x
       obtain ⟨w, rfl⟩ := eW.surjective x
-      simp only [ContinuousMap.comp_apply, ContinuousMap.coe_ofClass, Homeomorph.symm_apply_apply]
+      simp only [ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
+        Homeomorph.symm_apply_apply]
       rfl
     rw [h, FundamentalGroupoid.map_comp, FundamentalGroupoid.map_comp]
     exact ((LF.homeo eW.symm).comp ((LF_iff_pi1Inj _).2 pi)).comp (LF.homeo eA)
   have hJ : LF (FundamentalGroupoid.map (inclusionInterRight U V)) := by
     have h : inclusionInterRight U V =
-        (eB : C(B, V)).comp ((⟨j, hj.continuous⟩ : C(W, B)).comp (eW.symm : C(↥(U ∩ V), W))) := by
+        eB.toContinuousMap.comp ((⟨j, hj.continuous⟩ : C(W, B)).comp eW.symm.toContinuousMap) := by
       ext x
       obtain ⟨w, rfl⟩ := eW.surjective x
-      simp only [ContinuousMap.comp_apply, ContinuousMap.coe_ofClass, Homeomorph.symm_apply_apply]
+      simp only [ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
+        Homeomorph.symm_apply_apply]
       exact hij w
     rw [h, FundamentalGroupoid.map_comp, FundamentalGroupoid.map_comp]
     exact ((LF.homeo eW.symm).comp ((LF_iff_pi1Inj _).2 pj)).comp (LF.homeo eB)
@@ -2216,11 +2218,13 @@ private theorem pi1Inj_union {X A B W : Type} [TopologicalSpace X] [TopologicalS
     LF.of_comp (G := Φ) (by rw [hΦV]; exact hF')
   constructor
   · refine (LF_iff_pi1Inj ⟨a, ha.continuous⟩).1 ?_
-    have h : (⟨a, ha.continuous⟩ : C(A, X)) = (inclusionSub (X := X) U).comp (eA : C(A, U)) := rfl
+    have h : (⟨a, ha.continuous⟩ : C(A, X)) =
+        (inclusionSub (X := X) U).comp eA.toContinuousMap := rfl
     rw [h, FundamentalGroupoid.map_comp]
     exact (LF.homeo eA).comp hU
   · refine (LF_iff_pi1Inj ⟨b, hb.continuous⟩).1 ?_
-    have h : (⟨b, hb.continuous⟩ : C(B, X)) = (inclusionSub (X := X) V).comp (eB : C(B, V)) := rfl
+    have h : (⟨b, hb.continuous⟩ : C(B, X)) =
+        (inclusionSub (X := X) V).comp eB.toContinuousMap := rfl
     rw [h, FundamentalGroupoid.map_comp]
     exact (LF.homeo eB).comp hV
 
@@ -2627,7 +2631,7 @@ private theorem aspunion_piece {X E A : Type} [TopologicalSpace X] [TopologicalS
   have hK : ((↑) : Y → E) '' K = D := by
     apply subset_antisymm
     · refine (isPreconnected_connectedComponent.image _
-        continuous_subtype_val.continuousOn).subset_left_of_subset_union hDo hDc
+        continuous_subtypeVal.continuousOn).subset_left_of_subset_union hDo hDc
           disjoint_sdiff_right ?_ ⟨u, ⟨u', mem_connectedComponent, rfl⟩, hu⟩
       rintro _ ⟨z, -, rfl⟩
       by_cases hz : (z : E) ∈ D
@@ -3229,7 +3233,7 @@ private theorem mfdb_continuous_R : Continuous mfdbR := by
   have : mfdbR ∘ mfdbPr = fun p ↦ 4 * mfdbNu p.2 := by
     funext ⟨t, v⟩; exact mfdb_R_pr t v
   rw [this]
-  exact continuous_const.mul (mfdb_continuous_nu.comp (continuous_subtype_val.comp continuous_snd))
+  exact continuous_const.mul (mfdb_continuous_nu.comp (continuous_subtypeVal.comp continuous_snd))
 
 private theorem mfdb_R_pos (y : E) : 0 < mfdbR y := by
   obtain ⟨⟨t, v⟩, rfl⟩ := mfdb_pr_surjective y
@@ -3351,7 +3355,7 @@ private theorem mfdb_continuous_hE : Continuous mfdbhE := by
     refine (isOpenEmbedding_cu.continuousAt_iff (x := p)).mp ?_
     have : mfdbhE ∘ cu = fun p : S1 × Cs ↦ mfdbIm p.2 := funext mfdb_hE_cu
     rw [this]
-    exact (mfdb_continuous_Im.comp (continuous_subtype_val.comp continuous_snd)).continuousAt
+    exact (mfdb_continuous_Im.comp (continuous_subtypeVal.comp continuous_snd)).continuousAt
   · have h1 : mfdbR y = 1 := by
       refine le_antisymm (mfdb_R_le y) (not_lt.mp fun h1 ↦ h (mfdb_exists_cu h1))
     have h0 : mfdbhE y = 0 := Function.extend_apply' _ _ _ h
@@ -3379,7 +3383,7 @@ private def mfdbRF (p : F × J) : ℝ :=
   (1 - 4 * mfdbNu p.1) ^ 2 / ((1 - 4 * mfdbNu p.1) ^ 2 * (1 + p.2 ^ 2) + 16 * mfdbNu p.1 ^ 2)
 
 private theorem mfdb_continuous_nuF : Continuous fun p : F × J ↦ mfdbNu (p.1 : T2) :=
-  mfdb_continuous_nu.comp (continuous_subtype_val.comp continuous_fst)
+  mfdb_continuous_nu.comp (continuous_subtypeVal.comp continuous_fst)
 
 private theorem mfdb_continuous_RF : Continuous mfdbRF := by
   have h1 := mfdb_continuous_nuF
@@ -3414,7 +3418,7 @@ private def mfdbRK : K ε → ℝ := (kg ε).desc mfdbRF (fun p ↦ 1 / (1 + ‖
 private theorem mfdb_continuous_RK : Continuous (mfdbRK ε) := by
   refine (kg ε).continuous_desc _ _ _ mfdb_continuous_RF ?_
   refine continuous_const.div (continuous_const.add
-    (continuous_norm.comp (continuous_subtype_val.comp continuous_snd))) fun p ↦ ?_
+    (continuous_norm.comp (continuous_subtypeVal.comp continuous_snd))) fun p ↦ ?_
   exact (add_pos_of_pos_of_nonneg one_pos (norm_nonneg (p.2 : ℂ))).ne'
 
 private theorem mfdb_RK_inl {v : F} (hv : v ∉ range po) (h : J) : mfdbRK ε ((kg ε).inl (v, h)) =
@@ -3463,7 +3467,7 @@ private def mfdbhH : H ε → ℝ := (hg ε).desc (mfdbhK ε) mfdbhE fun p ↦ (
 private theorem mfdb_continuous_hH : Continuous (mfdbhH ε) := by
   refine (hg ε).continuous_desc _ _ _ ?_ mfdb_continuous_hE
   exact (kg ε).continuous_desc _ _ _ (continuous_abs.comp continuous_snd)
-    (mfdb_continuous_Im.comp (continuous_subtype_val.comp continuous_snd))
+    (mfdb_continuous_Im.comp (continuous_subtypeVal.comp continuous_snd))
 
 private theorem mfdb_hH_nonneg (y : H ε) : 0 ≤ mfdbhH ε y := by
   rcases (hg ε).cases y with ⟨a, rfl⟩ | ⟨b, rfl⟩
@@ -3769,7 +3773,7 @@ private def mfdbhM : M → ℝ := mg.desc (fun p ↦ mfdbhP0 p.2)
 
 private theorem mfdb_continuous_hM : Continuous mfdbhM := by
   refine mg.continuous_desc _ _ _
-    (mfdb_continuous_hP0.comp (continuous_subtype_val.comp continuous_snd)) ?_
+    (mfdb_continuous_hP0.comp (continuous_subtypeVal.comp continuous_snd)) ?_
   refine continuous_sigma fun j ↦ ?_
   have h : Continuous fun y : H (eps j) × S1 ↦ mfdbhH (eps j) y.1 :=
     (mfdb_continuous_hH (eps j)).comp continuous_fst
@@ -3907,7 +3911,7 @@ private def ang (z : Cs) : S1 := (AddCircle.homeomorphCircle one_ne_zero).symm
 
 private theorem continuous_ang : Continuous ang := by
   refine (Homeomorph.continuous _).comp (Continuous.subtype_mk ?_ _)
-  exact continuous_subtype_val.div (by fun_prop) fun z ↦ by simpa using z.2
+  exact continuous_subtypeVal.div (by fun_prop) fun z ↦ by simpa using z.2
 
 private theorem ee_ang (z : Cs) : ee (ang z) = (z : ℂ) / ‖(z : ℂ)‖ := by
   rw [ee, ← AddCircle.homeomorphCircle_apply one_ne_zero]
@@ -4022,7 +4026,7 @@ private theorem Cl.ne (z : Cl) : (z : ℂ) ≠ 0 := fun h ↦ z.2 (by rw [h, dsc
 
 private theorem pi_lpo : Pi1Inj lpo := by
   refine Pi1Inj.of_comp (g := fun z : Cl ↦ ang ⟨z, z.ne⟩)
-    (continuous_ang.comp (Continuous.subtype_mk continuous_subtype_val _)) continuous_lpo ?_
+    (continuous_ang.comp (Continuous.subtype_mk continuous_subtypeVal _)) continuous_lpo ?_
   convert pi_fst_aec (X := S1) aec_Rp using 1
   ext p
   have : 0 < (p.2 : ℝ) := p.2.2
@@ -4079,7 +4083,7 @@ private theorem asph_Sg : Asph Sg := by
 private abbrev Hp : Type := {w : ℂ // w ≠ 0 ∧ -3 / 2 < w.re}
 
 private theorem continuous_hang : Continuous fun w : Hp ↦ ang ⟨w, w.2.1⟩ :=
-  continuous_ang.comp (Continuous.subtype_mk continuous_subtype_val _)
+  continuous_ang.comp (Continuous.subtype_mk continuous_subtypeVal _)
 
 /-- The angle map on the punctured half-plane is injective on `π₁`. -/
 private theorem pi_hang : Pi1Inj fun w : Hp ↦ ang ⟨w, w.2.1⟩ := by
@@ -4323,7 +4327,7 @@ private theorem continuous_outer : Continuous fun q : unitInterval × (S1 × J0)
     ang ⟨_, outer_ne q.1 q.2⟩ := by
   refine continuous_ang.comp (Continuous.subtype_mk ?_ _)
   exact ((continuous_cr 2).comp continuous_snd).sub
-    (Complex.continuous_ofReal.comp (continuous_subtype_val.comp continuous_fst))
+    (Complex.continuous_ofReal.comp (continuous_subtypeVal.comp continuous_fst))
 
 private theorem pi_cc_two : Pi1Inj (cc 2) := by
   refine Pi1Inj.of_comp continuous_an1 (continuous_cc 2) ?_
@@ -4395,9 +4399,10 @@ private theorem aspgeob_cover {A' B' : Type} [TopologicalSpace A'] [TopologicalS
     (hj : ∀ x y, p x = p y → f' x = f' y → x = y) (h : Pi1Inj f') : Pi1Inj f := by
   intro hf a γ hγ
   obtain ⟨a', rfl⟩ := hs a
-  let Γ := hp.liftPath γ a' γ.source
-  have hΓ : ∀ t, p (Γ t) = γ t := fun t ↦ congrFun (hp.liftPath_lifts γ a' γ.source) t
-  have h0 : Γ 0 = a' := hp.liftPath_zero γ a' γ.source
+  let Γ := hp.liftPath γ.toContinuousMap a' γ.source
+  have hΓ : ∀ t, p (Γ t) = γ t := fun t ↦
+    congrFun (hp.liftPath_lifts γ.toContinuousMap a' γ.source) t
+  have h0 : Γ 0 = a' := hp.liftPath_zero γ.toContinuousMap a' γ.source
   have h1 : Γ 1 = a' := by
     refine hj _ _ ((hΓ 1).trans γ.target) ?_
     have e0 : (γ.map hf).toContinuousMap 0 = q (f' a') := by
@@ -4462,7 +4467,7 @@ private def aspgeobPolar : Cs ≃ₜ S1 × ℝ where
       Real.norm_of_nonneg (Real.exp_pos p.2).le, Real.log_exp]
   continuous_toFun := by
     refine continuous_ang.prodMk ?_
-    exact (continuous_subtype_val.norm).log fun w ↦ norm_ne_zero_iff.mpr w.2
+    exact (continuous_subtypeVal.norm).log fun w ↦ norm_ne_zero_iff.mpr w.2
   continuous_invFun := by
     refine Continuous.subtype_mk ?_ _
     have := continuous_ee
@@ -4513,7 +4518,7 @@ namespace MathlibExt.Topology.AsphericalHomologySphere
 
 private theorem aspgeob_continuous_om : Continuous fun w : Cs ↦ om w := by
   have hd : Continuous fun w : Cs ↦ (4 * ‖(w : ℂ)‖ * (1 + ‖(w : ℂ)‖) : ℂ) := by fun_prop
-  refine Continuous.div (f := fun w : Cs ↦ (w : ℂ)) continuous_subtype_val hd fun w ↦ ?_
+  refine Continuous.div (f := fun w : Cs ↦ (w : ℂ)) continuous_subtypeVal hd fun w ↦ ?_
   have h : 0 < ‖(w : ℂ)‖ := norm_pos_iff.mpr w.2
   have h2 : 4 * ‖(w : ℂ)‖ * (1 + ‖(w : ℂ)‖) ≠ 0 := by positivity
   exact_mod_cast h2
@@ -5152,8 +5157,9 @@ private def hW' (S : Sq X A B W) : W ≃ₜ (range S.a ∩ range S.b : Set X) :=
     exact ⟨w, Subtype.ext hw⟩
   · exact (IsInducing.subtypeVal.of_comp_iff).1 (S.ha.comp S.hi).isInducing
 
-private def eW (S : Sq X A B W) : C(W, (range S.a ∩ range S.b : Set X)) := S.hW'
-private def eWi (S : Sq X A B W) : C((range S.a ∩ range S.b : Set X), W) := S.hW'.symm
+private def eW (S : Sq X A B W) : C(W, (range S.a ∩ range S.b : Set X)) := S.hW'.toContinuousMap
+private def eWi (S : Sq X A B W) : C((range S.a ∩ range S.b : Set X), W) :=
+  S.hW'.symm.toContinuousMap
 
 private theorem eW_bij (S : Sq X A B W) (n : ℤ) : Bijective (hmap n S.eW) :=
   hmap_bijective n S.eW S.eWi (by
@@ -5164,18 +5170,18 @@ private theorem eW_bij (S : Sq X A B W) (n : ℤ) : Bijective (hmap n S.eW) :=
 
 private theorem eA_bij (S : Sq X A B W) (n : ℤ) : Bijective (hmap n S.eA) := by
   let e := S.ha.isEmbedding.toHomeomorph
-  refine hmap_bijective n S.eA (e.symm : C(range S.a, A)) ?_ ?_
-  · rw [show (e.symm : C(range S.a, A)).comp S.eA = ContinuousMap.id A from
+  refine hmap_bijective n S.eA e.symm.toContinuousMap ?_ ?_
+  · rw [show e.symm.toContinuousMap.comp S.eA = ContinuousMap.id A from
       ContinuousMap.ext fun x ↦ e.symm_apply_apply x]
-  · rw [show S.eA.comp (e.symm : C(range S.a, A)) = ContinuousMap.id _ from
+  · rw [show S.eA.comp e.symm.toContinuousMap = ContinuousMap.id _ from
       ContinuousMap.ext fun x ↦ e.apply_symm_apply x]
 
 private theorem eB_bij (S : Sq X A B W) (n : ℤ) : Bijective (hmap n S.eB) := by
   let e := S.hb.isEmbedding.toHomeomorph
-  refine hmap_bijective n S.eB (e.symm : C(range S.b, B)) ?_ ?_
-  · rw [show (e.symm : C(range S.b, B)).comp S.eB = ContinuousMap.id B from
+  refine hmap_bijective n S.eB e.symm.toContinuousMap ?_ ?_
+  · rw [show e.symm.toContinuousMap.comp S.eB = ContinuousMap.id B from
       ContinuousMap.ext fun x ↦ e.symm_apply_apply x]
-  · rw [show S.eB.comp (e.symm : C(range S.b, B)) = ContinuousMap.id _ from
+  · rw [show S.eB.comp e.symm.toContinuousMap = ContinuousMap.id _ from
       ContinuousMap.ext fun x ↦ e.apply_symm_apply x]
 
 /-- change of degree -/
@@ -5186,8 +5192,8 @@ private theorem mv_exact (S : Sq X A B W) (m : ℤ) : (Th.mayerVietorisSequence 
   TopPair.HomologyTheoryData.IsExact.exact_mayerVietorisSequence Th m S.cov
 
 /-- Continuous inclusion maps of the open cover. -/
-private def iA (S : Sq X A B W) : C(range S.a, X) := ⟨Subtype.val, continuous_subtype_val⟩
-private def iB (S : Sq X A B W) : C(range S.b, X) := ⟨Subtype.val, continuous_subtype_val⟩
+private def iA (S : Sq X A B W) : C(range S.a, X) := ⟨Subtype.val, continuous_subtypeVal⟩
+private def iB (S : Sq X A B W) : C(range S.b, X) := ⟨Subtype.val, continuous_subtypeVal⟩
 private def jA (S : Sq X A B W) : C((range S.a ∩ range S.b : Set X), range S.a) :=
   ContinuousMap.inclusion inter_subset_left
 private def jB (S : Sq X A B W) : C((range S.a ∩ range S.b : Set X), range S.b) :=
@@ -6046,7 +6052,7 @@ namespace MathlibExt.Topology.AsphericalHomologySphere
 /-- coordinate projections of the torus -/
 private def p1 : C(T2, S1) := ⟨Prod.fst, continuous_fst⟩
 private def p2 : C(T2, S1) := ⟨Prod.snd, continuous_snd⟩
-private def Fi : C(F, T2) := ⟨Subtype.val, continuous_subtype_val⟩
+private def Fi : C(F, T2) := ⟨Subtype.val, continuous_subtypeVal⟩
 private def cpin : C(Sg, T2) := ⟨pin, continuous_pin⟩
 private def cpin' : C(Sg, T2) := ⟨pin', continuous_pin'⟩
 private def cB (ε : Bool) : C(T2, T2) := ⟨Bh ε, (Bh ε).continuous⟩
@@ -6396,7 +6402,7 @@ private theorem aV_bij (n : ℤ) : Bijective (hmap n aV) := SV.bijective_a (kp_b
 /-! ### the surface -/
 
 private def aS : C(F, Sg) := ⟨fun v ↦ sg.inl (v, true), (half_open true).continuous⟩
-private def bS : C(V, Sg) := ⟨Subtype.val, continuous_subtype_val⟩
+private def bS : C(V, Sg) := ⟨Subtype.val, continuous_subtypeVal⟩
 
 private def SS : Sq Sg F V (S1 × Rp) where
   a := aS
@@ -6487,11 +6493,11 @@ private instance D_contr : ContractibleSpace D := by
     rw [← ball_zero_eq]; exact convex_ball _ _
   exact h.contractibleSpace ⟨0, by simp⟩
 
-private def dD : C(D, T2) := ⟨fun z ↦ dsc z, continuous_dsc.comp continuous_subtype_val⟩
+private def dD : C(D, T2) := ⟨fun z ↦ dsc z, continuous_dsc.comp continuous_subtypeVal⟩
 
 private theorem dD_open : IsOpenEmbedding dD := by
   refine .of_continuous_injective_isOpenMap dD.continuous (fun z w h ↦ Subtype.ext ?_)
-    (isOpenMap_dsc.comp (isOpen_lt continuous_norm continuous_const).isOpenMap_subtype_val)
+    (isOpenMap_dsc.comp (isOpen_lt continuous_norm continuous_const).isOpenMap_subtypeVal)
   exact dsc_inj (by linarith [z.2]) (by linarith [w.2]) h
 
 private def jD : C(S1 × Rp, D) :=
@@ -6537,7 +6543,7 @@ private theorem pin_V (x : V) : pin x ∈ range dD := by
 private def fV : C(V, D) :=
   ⟨fun x ↦ dD_open.isEmbedding.toHomeomorph.symm ⟨pin x, pin_V x⟩, by
     refine (Homeomorph.continuous _).comp (Continuous.subtype_mk ?_ _)
-    exact continuous_pin.comp continuous_subtype_val⟩
+    exact continuous_pin.comp continuous_subtypeVal⟩
 
 private theorem fV_spec (x : V) : pin x = dD (fV x) :=
   (congrArg Subtype.val (dD_open.isEmbedding.toHomeomorph.apply_symm_apply ⟨pin x, pin_V x⟩)).symm
@@ -6793,7 +6799,7 @@ private theorem homgeob_j_true (n : ℤ) (u : HH n (homgeob_IW × X)) :
   rw [← hmap_comp, ← hmap_comp]; rfl
 
 private theorem homgeob_j_false (n : ℤ) (u : HH n (homgeob_IW × X)) :
-    hmap n (h : C(X, X)) (hmap n (homgeob_snd _ X)
+    hmap n h.toContinuousMap (hmap n (homgeob_snd _ X)
       (hmap n (homgeob_j h) (hmap n (homgeob_σ X false) u))) = hmap n (homgeob_snd _ X) u := by
   rw [← hmap_comp, ← hmap_comp, ← hmap_comp]
   congr 2
@@ -6802,7 +6808,7 @@ private theorem homgeob_j_false (n : ℤ) (u : HH n (homgeob_IW × X)) :
 
 /-- the boundary vanishes when the monodromy has no invariants -/
 private theorem homgeob_bdy_zero (H : homgeob_MT h q) (m n : ℤ) (hmn : n + 1 = m)
-    (hh : ∀ y : HH n X, hmap n (h : C(X, X)) y = y → y = 0) (x : HH m Y) :
+    (hh : ∀ y : HH n X, hmap n h.toContinuousMap y = y → y = 0) (x : HH m Y) :
     (homgeob_S H).bdy m n hmn x = 0 := by
   have h0 := ((homgeob_S H).exact₃ m n hmn _).mpr ⟨x, rfl⟩
   obtain ⟨u, v, e⟩ := homgeob_W_split n ((homgeob_S H).bdy m n hmn x)
@@ -6811,7 +6817,7 @@ private theorem homgeob_bdy_zero (H : homgeob_MT h q) (m n : ℤ) (hmn : n + 1 =
   change hmap n (homgeob_i X) _ = 0 at h1
   change hmap n (homgeob_j h) _ = 0 at h2
   have h3 := congrArg (hmap n (homgeob_snd _ X)) h1
-  have h4 := congrArg (fun z ↦ hmap n (h : C(X, X)) (hmap n (homgeob_snd _ X) z)) h2
+  have h4 := congrArg (fun z ↦ hmap n h.toContinuousMap (hmap n (homgeob_snd _ X) z)) h2
   simp only [map_add, map_zero, homgeob_i_σ, homgeob_j_true, homgeob_j_false] at h3 h4
   have h5 : hmap n (homgeob_snd _ X) u = - hmap n (homgeob_snd _ X) v :=
     eq_neg_of_add_eq_zero_left h3
@@ -6833,9 +6839,9 @@ private theorem homgeob_ar_f0 (n : ℤ) (I : Set ℝ) (x : HH n (I × X)) :
   rw [hmap_homotopic n e]
 
 private theorem homgeob_f0_h (H : homgeob_MT h q) (n : ℤ) (x : HH n X) :
-    hmap n (homgeob_f0 q) (hmap n (h : C(X, X)) x) = hmap n (homgeob_f0 q) x := by
+    hmap n (homgeob_f0 q) (hmap n h.toContinuousMap x) = hmap n (homgeob_f0 q) x := by
   rw [← hmap_comp]
-  have e : ((homgeob_f0 q).comp (h : C(X, X))).Homotopic (homgeob_f0 q) := ⟨
+  have e : ((homgeob_f0 q).comp h.toContinuousMap).Homotopic (homgeob_f0 q) := ⟨
     { toFun := fun p ↦ q ((p.1 : ℝ), h p.2)
       continuous_toFun := by fun_prop
       map_zero_left := fun p ↦ rfl
@@ -6844,7 +6850,7 @@ private theorem homgeob_f0_h (H : homgeob_MT h q) (n : ℤ) (x : HH n X) :
 
 /-- the kernel of the boundary vanishes when the monodromy has no coinvariants -/
 private theorem homgeob_ker_bdy (H : homgeob_MT h q) (m n : ℤ) (hmn : n + 1 = m)
-    (hh : ∀ y : HH m X, ∃ z, hmap m (h : C(X, X)) z - z = y) (x : HH m Y)
+    (hh : ∀ y : HH m X, ∃ z, hmap m h.toContinuousMap z - z = y) (x : HH m Y)
     (hx : (homgeob_S H).bdy m n hmn x = 0) : x = 0 := by
   have f0 (y : HH m X) : hmap m (homgeob_f0 q) y = 0 := by
     obtain ⟨z, rfl⟩ := hh y
@@ -6855,8 +6861,8 @@ private theorem homgeob_ker_bdy (H : homgeob_MT h q) (m n : ℤ) (hmn : n + 1 = 
 
 /-- vanishing of the homology of a mapping torus -/
 private theorem homgeob_MT_vanish (H : homgeob_MT h q) (m n : ℤ) (hmn : n + 1 = m)
-    (h1 : ∀ y : HH n X, hmap n (h : C(X, X)) y = y → y = 0)
-    (h2 : ∀ y : HH m X, ∃ z, hmap m (h : C(X, X)) z - z = y) : Subsingleton (HH m Y) :=
+    (h1 : ∀ y : HH n X, hmap n h.toContinuousMap y = y → y = 0)
+    (h2 : ∀ y : HH m X, ∃ z, hmap m h.toContinuousMap z - z = y) : Subsingleton (HH m Y) :=
   subsingleton_of_forall_eq 0 fun x ↦
     homgeob_ker_bdy H m n hmn h2 x (homgeob_bdy_zero H m n hmn h1 x)
 
@@ -6912,7 +6918,7 @@ private theorem homgeob_tW_inj [PathConnectedSpace X] (w : HH 0 (homgeob_W X))
 `HH 1`. -/
 private theorem homgeob_MT_one [PathConnectedSpace X] (H : homgeob_MT h q) (π : C(Y, S1))
     (hπ : ∀ t x, π (q (t, x)) = (t : S1))
-    (hh : ∀ y : HH 1 X, ∃ z, hmap 1 (h : C(X, X)) z - z = y) : Injective (hmap 1 π) := by
+    (hh : ∀ y : HH 1 X, ∃ z, hmap 1 h.toContinuousMap z - z = y) : Injective (hmap 1 π) := by
   refine (injective_iff_map_eq_zero _).mpr fun x hx ↦ ?_
   refine homgeob_ker_bdy H 1 0 rfl hh x (homgeob_tW_inj _ ?_)
   rw [← (homgeob_S H).bdy_naturality (homgeob_S homgeob_MT_S) π (homgeob_t _ X) (homgeob_t _ X)
@@ -7162,7 +7168,7 @@ private theorem homgeob_cont_fE (ε : Bool) : Continuous (homgeob_fE ε) := by
     have hc := Topology.MappingTorus.cyclic_cover AF
     let V : Set (ℝ × F) := {p | p.2.1 ∉ homgeob_D (1 / (4 * (1 + r)))}
     have hV : IsOpen V := (homgeob_D_closed _).isOpen_compl.preimage
-      (continuous_subtype_val.comp continuous_snd)
+      (continuous_subtypeVal.comp continuous_snd)
     have hV' := hc.1.isLocalHomeomorph.isOpenMap V hV
     refine mem_map.mpr (mem_of_superset (hV'.mem_nhds ?_) ?_)
     · obtain ⟨⟨t, v⟩, rfl⟩ := E_surjective x
@@ -7185,7 +7191,7 @@ private def homgeob_fK (ε : Bool) : K ε → T2 :=
     (fun w ↦ (homgeob_fC_pos ε w.1.1 w.2 w.1.2.2 _).symm)
 
 private theorem homgeob_cont_fK (ε : Bool) : Continuous (homgeob_fK ε) :=
-  (kg ε).continuous_desc _ _ _ (continuous_subtype_val.comp continuous_fst) (homgeob_cont_fC ε)
+  (kg ε).continuous_desc _ _ _ (continuous_subtypeVal.comp continuous_fst) (homgeob_cont_fC ε)
 
 /-- the blow-down on `H` -/
 private def homgeob_fH (ε : Bool) : C(H ε, T2) :=
@@ -7239,8 +7245,8 @@ private theorem homgeob_MT_E : homgeob_MT AF (Topology.MappingTorus.projection A
 
 /-- the order six map in coordinates -/
 private theorem homgeob_AF_coord (x : HH 1 F) :
-    hmap 1 p1 (hmap 1 Fi (hmap 1 (AF : C(F, F)) x)) = - hmap 1 p2 (hmap 1 Fi x) ∧
-    hmap 1 p2 (hmap 1 Fi (hmap 1 (AF : C(F, F)) x)) =
+    hmap 1 p1 (hmap 1 Fi (hmap 1 AF.toContinuousMap x)) = - hmap 1 p2 (hmap 1 Fi x) ∧
+    hmap 1 p2 (hmap 1 Fi (hmap 1 AF.toContinuousMap x)) =
       hmap 1 p1 (hmap 1 Fi x) + hmap 1 p2 (hmap 1 Fi x) := by
   simp only [← hmap_comp]
   rw [← hmap_neg_circle, ← hmap_add_circle]
@@ -7249,14 +7255,14 @@ private theorem homgeob_AF_coord (x : HH 1 F) :
 private theorem homgeob_F_coord : Bijective fun x : HH 1 F ↦
     (hmap 1 p1 (hmap 1 Fi x), hmap 1 p2 (hmap 1 Fi x)) := HH_T2_one.comp HH_F_one
 
-private theorem homgeob_AF_inv (y : HH 1 F) (hy : hmap 1 (AF : C(F, F)) y = y) : y = 0 := by
+private theorem homgeob_AF_inv (y : HH 1 F) (hy : hmap 1 AF.toContinuousMap y = y) : y = 0 := by
   obtain ⟨h1, h2⟩ := homgeob_AF_coord y
   rw [hy] at h1 h2
   have h3 : hmap 1 p1 (hmap 1 Fi y) = 0 := by simpa using h2
   have h4 : hmap 1 p2 (hmap 1 Fi y) = 0 := by rw [h3] at h1; exact neg_eq_zero.mp h1.symm
   exact homgeob_F_coord.1 (by simp [h3, h4])
 
-private theorem homgeob_AF_coinv (y : HH 1 F) : ∃ z, hmap 1 (AF : C(F, F)) z - z = y := by
+private theorem homgeob_AF_coinv (y : HH 1 F) : ∃ z, hmap 1 AF.toContinuousMap z - z = y := by
   obtain ⟨z, hz⟩ := homgeob_F_coord.2
     (hmap 1 p2 (hmap 1 Fi y), - hmap 1 p1 (hmap 1 Fi y) - hmap 1 p2 (hmap 1 Fi y))
   obtain ⟨h1, h2⟩ := Prod.mk.inj hz
@@ -7353,7 +7359,7 @@ private theorem homgeob_j_bij (ε : Bool) (n : ℤ) : Bijective (hmap n (homgeob
       continuous_toFun := by
         have := homgeob_tw_cont ε
         exact Continuous.add (by fun_prop) ((AddCircle.continuous_mk' (1 : ℝ)).comp
-          ((continuous_subtype_val.comp continuous_fst).mul (this.comp continuous_snd)))
+          ((continuous_subtypeVal.comp continuous_fst).mul (this.comp continuous_snd)))
       map_zero_left := fun p ↦ by simp [homgeob_fst]
       map_one_left := fun p ↦ by
         rw [show (homgeob_ph.comp (homgeob_SH ε).j) p = _ from homgeob_ph_cu _ _]

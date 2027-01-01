@@ -13,6 +13,7 @@ public import Cslib.Computability.Machines.Turing.MultiTape.Space
 public import Mathlib.Basic.Finite.Prod
 public import Mathlib.Basic.Finite.Sum
 public import Mathlib.Data.Fintype.Option
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Structured stack programs and their multi-tape machines

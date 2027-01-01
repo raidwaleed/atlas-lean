@@ -2619,13 +2619,13 @@ private lemma doubleFactorial_le_card_pairing {H : Type*} [Fintype H] [Decidable
   have hinv : ∀ g : Equiv.Perm H, g.cycleType = Multiset.replicate m 2 →
       ∀ h, g h ≠ h ∧ g (g h) = h := by
     intro g hg h
-    have hs : g.support = univ := by
+    have hs : g.supportFinset = univ := by
       rw [← card_eq_iff_eq_univ, ← Equiv.Perm.sum_cycleType, hg, hc, hH]
     have h2 : g ^ 2 = 1 := by
       rw [← orderOf_dvd_iff_pow_eq_one, ← Equiv.Perm.lcm_cycleType, hg, Multiset.lcm_dvd]
       intro a ha
       rw [Multiset.eq_of_mem_replicate ha]
-    refine ⟨Equiv.Perm.mem_support.1 (hs ▸ mem_univ h), ?_⟩
+    refine ⟨Equiv.Perm.mem_supportFinset_iff.1 (hs ▸ mem_univ h), ?_⟩
     have h3 := congrArg (fun f : Equiv.Perm H => f h) h2
     simpa [pow_two] using h3
   refine Fintype.card_le_of_injective (fun g : {g // g ∈ univ.filter fun g : Equiv.Perm H =>

@@ -1313,7 +1313,7 @@ private def cmp (f : Opens X → Opens M) (hf : ∀ {U V}, U ≤ V → f U ≤ f
   map_id _P := pext fun _V _x => rfl
   map_comp _f _g := pext fun _V _x => rfl
 
-private instance (f : Opens X → Opens M) (hf : ∀ {U V}, U ≤ V → f U ≤ f V) :
+private instance cmp_additive (f : Opens X → Opens M) (hf : ∀ {U V}, U ≤ V → f U ≤ f V) :
     (cmp (k := k) f hf).Additive where
   map_add {_P _Q _f _g} := pext fun _V _x => rfl
 
@@ -3293,11 +3293,14 @@ private theorem kpre : KeepsC (cmp (k := k) (X := M) (M := Tot M) (pre M) (pre_m
 private def sig : CompactSheaf k (Tot M) ⥤ CompactSheaf k M :=
     cF (cmp (pre M) (pre_mono M)) (kpre M)
 
-private instance : (sig (k := k) M).Additive := cF_additive _ _
+private instance : (sig (k := k) M).Additive :=
+  have := cmp_additive (k := k) (X := M) (M := Tot M) (pre M) (pre_mono M)
+  cF_additive _ _
 
 private def satIso : cF (cmp (k := k) (biT M).sat (biT M).hS) (biT M).kS ≅ sig M ⋙ cF _ (kim M) :=
   have h : KeepsC (cmp (k := k) (X := M) (M := Tot M) (pre M) (pre_mono M) ⋙
       cmp (X := Tot M) (M := M) Chart.im Chart.im_mono) := (biT M).kS
+  have := cmp_additive (k := k) (X := Tot M) (M := M) Chart.im Chart.im_mono
   have := gam_isIso (kpre M) (kim M) h (im_lExact M)
   (Iso.refl _ : cF (cmp (k := k) (biT M).sat (biT M).hS) (biT M).kS ≅ cF _ h) ≪≫
     asIso (gam (kpre M) (kim M) h)
@@ -3809,7 +3812,8 @@ private theorem enhancedQuotient_isRightAdjoint : (enhancedQuotient k M P D H S 
     · dsimp
       simp only [Category.assoc, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id,
         Category.id_comp]
-      exact (Category.comp_id _).trans ((Category.comp_id _).symm.trans (Category.comp_id _))
+      exact (congrArg (d ≫ ·) (Category.id_comp (𝟙 (p'.obj⟦(1 : ℤ)⟧)))).trans
+        (Category.comp_id d)
   · intro Y h hY
     apply ObjectProperty.hom_ext
     exact hp h.hom hY

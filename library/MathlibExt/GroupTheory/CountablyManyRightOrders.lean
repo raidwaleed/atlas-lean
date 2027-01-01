@@ -877,7 +877,7 @@ private lemma unitCharacter {A : Type*} [CommGroup A] (x : A)
     { toFun := fun n => .ofMul (x ^ n)
       map_zero' := by simp
       map_add' := fun m n => by simp [zpow_add] }
-  obtain ⟨f, h⟩ := (Module.Baer.of_divisible ℚ).extension_property_addMonoidHom
+  obtain ⟨f, h⟩ := (Module.Baer.of_isDivisibleBy ℚ).extension_property_addMonoidHom
     i (fun a b e => hx (congrArg Additive.toMul e)) (Int.castAddHom ℚ)
   refine ⟨f, ?_⟩
   simpa [i] using DFunLike.congr_fun h (1 : ℤ)

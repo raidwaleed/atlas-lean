@@ -125,7 +125,7 @@ theorem isDiscreteValuationRing_localization_atPrime_of_forall_isPrincipalIdealR
     rw [hm_eq]
     calc Ideal.map ι P
         ≤ Ideal.map ι (Ideal.span {π} ⊔ P ^ 2) := Ideal.map_mono hPeq.le
-      _ = Ideal.map ι (Ideal.span {π}) ⊔ Ideal.map ι (P ^ 2) := Ideal.map_sup ι _ _
+      _ = Ideal.map ι (Ideal.span {π}) ⊔ Ideal.map ι (P ^ 2) := Ideal.map_sup _ _ ι
       _ = Ideal.span {ι π} ⊔ Ideal.map ι (P ^ 2) := by
             rw [Ideal.map_span, Set.image_singleton]
       _ = Ideal.span {ι π} ⊔ (Ideal.map ι P) ^ 2 := by rw [Ideal.map_pow]

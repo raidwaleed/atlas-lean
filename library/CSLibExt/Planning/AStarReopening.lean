@@ -642,6 +642,7 @@ private theorem enq_none {State : Type*} [DecidableEq State] (allow : Bool)
     (o : State → Option ℝ≥0) (r : State → Option (ℝ≥0 × Bool)) (j : State) (c : ℝ≥0)
     (h : r j = none) : enqO allow o r j c j = some c ∧ enqR allow r j c j = some (c, false) := by
   simp [-ENNReal.some_eq_coe, enqO, enqR, better, shut, h]
+  rfl
 
 -- An arrival strictly better than the entry of a state that is open or may be reopened.
 private theorem enq_lt_open {State : Type*} [DecidableEq State] (allow : Bool)
@@ -649,6 +650,7 @@ private theorem enq_lt_open {State : Type*} [DecidableEq State] (allow : Bool)
     (b : Bool) (h : r j = some (x, b)) (hc : c < x) (hcl : (!allow && b) = false) :
     enqO allow o r j c j = some c ∧ enqR allow r j c j = some (c, false) := by
   simp [-ENNReal.some_eq_coe, enqO, enqR, better, shut, h, hc, hcl]
+  rfl
 
 -- An arrival strictly better than the entry of a closed state that is not reopened.
 private theorem enq_lt_shut {State : Type*} [DecidableEq State] (allow : Bool)

@@ -2220,7 +2220,7 @@ private theorem integral_occupation_sq [IsProbabilityMeasure μ]
     occupation_le_time h hg (fun x hx => (hg01 x hx).2) s ω
   have hAc (ω : Ω) : Continuous (fun s => A s ω) :=
     (continuous_primitive (hg.comp ((h.2.1 ω).comp continuous_real_toNNReal))).comp
-      continuous_subtype_val
+      NNReal.continuous_coe
   have hUc (ω : Ω) : Continuous (fun s => U (X s ω)) := hU.continuous.comp (h.2.1 ω)
   have hMjoint : Measurable (Function.uncurry M) :=
     measurable_uncurry_of_continuous_of_measurable (fun ω => (hUc ω).add (hAc ω))

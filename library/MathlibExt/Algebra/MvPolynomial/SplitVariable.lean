@@ -38,7 +38,7 @@ MvPolynomial.pderiv_monomial in Mathlib/Algebra/MvPolynomial/PDeriv.lean, line 6
 for the derivative)][mathlib-v4-36-0] (not read; unverified). -/
 lemma decompose {n : ℕ} (f : MvPolynomial (Fin n) ℝ)
     (h : ∀ j, f.degreeOf j ≤ 1) (i : Fin n) :
-    let h₀ := bind₁ (fun j ↦ if j = i then 0 else X j) f
+    let h₀ := aeval (fun j ↦ if j = i then 0 else X j) f
     let g := pderiv i f
     (∃ u v : MvPolynomial {j : Fin n // j ≠ i} ℝ,
       rename Subtype.val u = h₀ ∧ rename Subtype.val v = g) ∧ f = h₀ + X i * g := by
@@ -50,7 +50,7 @@ lemma decompose {n : ℕ} (f : MvPolynomial (Fin n) ℝ)
     exact fun j hj ↦ ⟨⟨j, ne_of_mem_of_not_mem hj hp⟩, rfl⟩
   obtain ⟨u, hu⟩ := descend h₀ (by
     intro hi
-    obtain ⟨j, _, hj⟩ := mem_vars_bind₁ _ _ hi
+    obtain ⟨j, _, hj⟩ := mem_vars_aeval _ _ hi
     by_cases hji : j = i
     · simp [hji] at hj
     · simp [hji, Ne.symm hji] at hj)
@@ -63,7 +63,7 @@ lemma decompose {n : ℕ} (f : MvPolynomial (Fin n) ℝ)
       apply mem_support_iff.mp hm
       rw [show g = pderiv i f from rfl, coeff_pderiv, he, zero_mul]
     have hle := degreeOf_le_iff.mp (h i) _ hmem
-    simp only [Finsupp.add_apply, Finsupp.single_eq_same] at hle
+    simp only [add_apply, Finsupp.single_eq_same] at hle
     exact Finsupp.mem_support_iff.mp hmi (by omega))
   refine ⟨⟨u, v, hu, hv⟩, ?_⟩
   let s := {j : Fin n | j ≠ i}

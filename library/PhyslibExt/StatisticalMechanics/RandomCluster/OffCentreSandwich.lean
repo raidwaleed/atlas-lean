@@ -439,7 +439,7 @@ lemma ocs_innerEdgeLE_mem_edgeFinset (d : ℕ) {m n : ℕ} (h : m ≤ n) (eb : S
     innerEdgeLE d h eb ∈ (boxGraph d n).edgeFinset := by
   rw [SimpleGraph.mem_edgeFinset] at heb ⊢
   induction eb with
-  | h u v =>
+  | mk u v =>
     rw [SimpleGraph.mem_edgeSet, boxGraph, SimpleGraph.comap_adj] at heb
     rw [innerEdgeLE, Sym2.map_mk, SimpleGraph.mem_edgeSet, boxGraph, SimpleGraph.comap_adj]
     exact heb
@@ -506,7 +506,7 @@ lemma ocs_freeOffCentreSandwich_of_rotation (hd : 1 ≤ d) (N : ℕ)
     exact hres e' he' t (n - Nat.sqrt n) eb heb
   · refine fun n => Finset.forall_mem_image.2 fun eb heb => ?_
     induction eb with
-    | h u v =>
+    | mk u v =>
       rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at heb
       have hpos := radius_pos_of_adj heb
       exact ocs_free_bulk_lower N e' t n (by omega) u v heb
@@ -612,7 +612,7 @@ lemma ocs_wiredOffCentreSandwich_of_rotation (hd : 1 ≤ d) (N : ℕ)
     exact hres e' he' t (n - Nat.sqrt n - 1) eb heb
   · refine fun n => Finset.forall_mem_image.2 fun eb heb => ?_
     induction eb with
-    | h u v =>
+    | mk u v =>
       rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at heb
       have hpos := radius_pos_of_adj heb
       exact ocs_wired_bulk_upper N e' t n (by omega) u v heb

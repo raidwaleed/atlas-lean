@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 import all CSLibExt.Algorithms.Lean.DynamicProgramming.OptimalBST.Basic
+import Mathlib.Data.Nat.Cast.Order.Ring
 
 /-!
 # Private optimal-BST construction facts

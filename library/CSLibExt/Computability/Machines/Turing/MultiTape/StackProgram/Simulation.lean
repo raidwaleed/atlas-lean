@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.Machines.Turing.MultiTape.StackProgram.Moves
 public import Cslib.Computability.Machines.Turing.MultiTape.ConfigBound
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Running a machine inside a stack program

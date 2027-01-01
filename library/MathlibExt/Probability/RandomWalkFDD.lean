@@ -232,7 +232,7 @@ lemma tendsto_one_add_pow_of_tendsto_nat_mul {g : ℕ → ℂ} {w : ℂ} {m : �
     with n hn hgn
   have h1 : 1 + g n ≠ 0 := fun h => hgn (by linear_combination h)
   simp only [Function.comp_apply]
-  conv_rhs => rw [← exp_log h1, ← exp_nat_mul]
+  conv_rhs => rw [← exp_log h1, ← exp_natCast_mul]
   congr 1
   push_cast
   field_simp [n.cast_ne_zero.2 hn]
@@ -265,7 +265,7 @@ theorem variable_block_CLT_tendstoInDistribution
   aemeasurable_limit := hY.aemeasurable
   tendsto := by
     refine ProbabilityMeasure.tendsto_iff_tendsto_charFun.2 fun t => ?_
-    simp only [ProbabilityMeasure.coe_mk]
+    simp only [MeasureTheory.Measure.coe_toProbabilityMeasure]
     rw [hY.map_eq]
     have hblock : ∀ n : ℕ, charFun (P.map fun ω =>
         (∑ i ∈ Finset.Ico (a_block n) (a_block n + m_block n), R i ω) / Real.sqrt n) t =

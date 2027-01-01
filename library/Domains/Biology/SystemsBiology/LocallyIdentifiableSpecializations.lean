@@ -380,9 +380,9 @@ private theorem compare_input_coefficients {K E : Type*} [Field K] [Field E] [Al
     simpa using congrArg (fun q : Bool →₀ ℕ => q j) e
   simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_C_mul, coeff_C, coeff_X]
     at hm hbm
-  have hm' : m = 1 := by simpa [Ne.symm hd, hn] using hm
+  have hm' : m = 1 := by simpa [hd, Ne.symm hd, hn] using hm
   refine ⟨hm', ?_⟩
-  simpa [hd, hn, hm'] using hbm
+  simpa [hd, Ne.symm hd, hn, hm'] using hbm
 
 private theorem chain_on_etale_states {A E : Type*} [Field A] [CharZero A] [Field E] [CharZero E]
     [Algebra A E] [Algebra (MvPolynomial (Fin 4) ℚ) A] [Algebra (MvPolynomial (Fin 4) ℚ) E]

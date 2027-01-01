@@ -79,8 +79,9 @@ theorem rank_fromBlocks_zero₁₂_zero₂₁ {m n p q : Type*} [Fintype m] [Fin
     cases i with
     | inl i => simp [e₁, e₂, fromBlocks_mulVec]; rfl
     | inr i => simp [e₁, e₂, fromBlocks_mulVec]; rfl
-  rw [rank, rank, rank, hcomp, LinearMap.range_comp, LinearMap.range_comp, LinearEquiv.range,
-    Submodule.map_top, LinearMap.range_prodMap, LinearEquiv.finrank_map_eq,
+  rw [← finrank_range_mulVecLin, ← finrank_range_mulVecLin A, ← finrank_range_mulVecLin D, hcomp,
+    LinearMap.range_comp, LinearMap.range_comp, LinearEquiv.range, Submodule.map_top,
+    LinearMap.range_prodMap, LinearEquiv.finrank_map_eq,
     (Submodule.prodEquiv _ _).finrank_eq, Module.finrank_prod]
 
 /-- A matrix has rank zero iff it is zero. -/
@@ -88,7 +89,7 @@ theorem rank_eq_zero_iff {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n K
     A.rank = 0 ↔ A = 0 := by
   classical
   refine ⟨fun h => ?_, fun h => h ▸ rank_zero⟩
-  rw [rank, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
+  rw [← finrank_range_mulVecLin, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
   exact ext_of_mulVec_single fun j => by simpa using DFunLike.congr_fun h (Pi.single j 1)
 
 /-- **Schur rank additivity.** If the top-left block `A` is invertible, the rank of

@@ -41,7 +41,7 @@ Main results:
   `2 n + 1` for the ripple-carry adder (`rippleCarryAdder_depth`).
 
 Depth is computed through `Program.depths_eq_eval`: CSLib's gate depths are the evaluation of
-the program in `ℕ` under `depthInterpretation` (a gate is one deeper than its deepest argument)
+the program in `ℕ` under `unitDepthInterpretation` (a gate is one deeper than its deepest argument)
 with inputs at depth `0`, so the evaluation lemmas for appended gates serve for both values and
 depths.
 
@@ -637,14 +637,14 @@ variable {σ : Signature.{v}} {m : ℕ}
 interpretation of $\sigma$ in $\mathbb{N}$ that sends an operation symbol of arity $k$, applied to
 argument depths $d_0, \dots, d_{k-1}$, to $\max(0, d_0, \dots, d_{k-1}) + 1$: a gate is one deeper
 than its deepest argument, and a gate without arguments has depth $1$. -/
-def depthInterpretation (σ : Signature) : Interpretation σ ℕ := fun op f =>
+def unitDepthInterpretation (σ : Signature) : Interpretation σ ℕ := fun op f =>
   Nat.succ (Fin.foldl (σ.Arity op) (fun d k => max d (f k)) 0)
 
 /-- **Gate depths are evaluation in the depth interpretation.** For every program $p$ over a
 signature $\sigma$, the depth of each gate of $p$ equals the value of that gate when $p$ is
 evaluated under the depth interpretation of $\sigma$ with every input set to $0$. -/
 theorem Program.depths_eq_eval {g : ℕ} (p : Program σ m g) :
-    p.depths = p.eval (depthInterpretation σ) (fun _ => 0) := by
+    p.depths = p.eval (unitDepthInterpretation σ) (fun _ => 0) := by
   induction p with
   | empty => funext k; exact Fin.elim0 k
   | gate p line ih =>
@@ -656,13 +656,13 @@ theorem Program.depths_eq_eval {g : ℕ} (p : Program σ m g) :
 argument depths $d_0, d_1 \in \mathbb{N}$, the depth interpretation of the arithmetic signature
 assigns the gate the depth $\max(d_0, d_1) + 1$. -/
 theorem depthInterpretation_arith (op : ArithGate) (f : Fin 2 → ℕ) :
-    depthInterpretation arithSignature op f = max (f 0) (f 1) + 1 := by
-  simp only [depthInterpretation, arithSignature, Fin.foldl_succ_last, Fin.foldl_zero]
+    unitDepthInterpretation arithSignature op f = max (f 0) (f 1) + 1 := by
+  simp only [unitDepthInterpretation, arithSignature, Fin.foldl_succ_last, Fin.foldl_zero]
   simp
 
 theorem binLine_eval_depth {m g : ℕ} (op : ArithGate) (u v : Wire m g) (x : Fin m → ℕ)
     (gates : Fin g → ℕ) :
-    (binLine op u v).eval (depthInterpretation arithSignature) x gates =
+    (binLine op u v).eval (unitDepthInterpretation arithSignature) x gates =
       max (Wire.elim x gates u) (Wire.elim x gates v) + 1 := by
   simp only [Line.eval, binLine]
   exact depthInterpretation_arith op _
@@ -691,8 +691,8 @@ namespace CarryLookahead
 
 /-! ## Depth of the adder -/
 
-/-- Depth values: evaluation under `depthInterpretation` with inputs at depth `0`. -/
-local notation "dI" => depthInterpretation arithSignature
+/-- Depth values: evaluation under `unitDepthInterpretation` with inputs at depth `0`. -/
+local notation "dI" => unitDepthInterpretation arithSignature
 
 private theorem gateValue_depth (op : ArithGate) (a b : ℕ) :
     gateValue dI op a b = max a b + 1 :=
@@ -785,7 +785,7 @@ end CarryLookahead
 
 namespace RippleCarry
 
-local notation "dI" => depthInterpretation arithSignature
+local notation "dI" => unitDepthInterpretation arithSignature
 
 /-- **Carry depth in the ripple-carry adder.** For $i \in \mathbb{N}$, the carry depth of bit $i$
 is $0$ if $i = 0$ and $2i + 1$ if $i \ge 1$. It is used as the depth of the carry into bit $i$

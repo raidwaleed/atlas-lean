@@ -327,7 +327,7 @@ theorem tendstoInDistribution_pearsonResidual [DecidableEq ι] {X : ℕ → Ω �
     intro t
     rw [variance_inner_increment hY hX0 hpos t]
     exact hasLaw_inner_starProjection_orthogonal_sqrt (fun i => (hpos i).le) (sum_eq_one hY hX0) t
-  have hclt := tendstoInDistribution_inv_sqrt_smul_sum_sub
+  have hclt := tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner
     (X := fun k ω => increment p (X k ω)) (by fun_prop) hlaw (memLp_comp_of_discrete hY _)
     (hindep.comp (fun _ => increment p) fun _ => Measurable.of_discrete)
     (fun k => (hident k).comp (u := increment p) Measurable.of_discrete)

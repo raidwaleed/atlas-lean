@@ -21,6 +21,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Tauto
+import Mathlib.Data.Fintype.CardEmbedding
 
 /-!
 # Basins of absorbing labels in a uniform random mapping

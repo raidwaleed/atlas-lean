@@ -728,7 +728,9 @@ private theorem circ_literal {K : ℕ} (hK : K < 2 ^ d.c)
       (List.range (d.n + 1)).map fun b => val d x F κ t u j (d.b12 + b) := by
     apply List.ext_getElem?
     intro b
-    rw [s3CircuitOutputs, length_s3CircuitEval, length_circ, List.getElem?_drop,
+    rw [s3CircuitOutputs]
+    dsimp only
+    rw [length_s3CircuitEval, length_circ, List.getElem?_drop,
       Nat.add_sub_cancel, List.getElem?_map]
     by_cases hb : b < d.n + 1
     · have hl : d.b12 + b < (s3CircuitEval (d.circ x F) (d.inputs κ t u j) d.n).length := by

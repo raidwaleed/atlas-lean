@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Basic.Real.Basic
 public import MathlibExt.GroupTheory.GroupGrowth
+public import Mathlib.Algebra.Module.FunLike
 
 /-!
 # Lipschitz harmonic functions on a finitely generated group

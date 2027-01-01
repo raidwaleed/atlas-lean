@@ -11,6 +11,7 @@ module
 public import Mathlib.NumberTheory.PrimeCounting
 import Mathlib.Algebra.Order.Star.Basic
 import Mathlib.RingTheory.UniqueFactorizationDomain.Finsupp
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 @[expose] public section
 
@@ -64,7 +65,7 @@ private lemma tuple_bound (n : ℕ) (t : Fin n → Fin (2 * n + 1))
     (∏ j, (t j).val).factorization q ≤ n / (q - 1) := by
   have hne : ∀ j ∈ (Finset.univ : Finset (Fin n)), (t j).val ≠ 0 :=
     fun j _ => by have hj := hpos j; omega
-  rw [Nat.factorization_prod hne, Finsupp.finsetSum_apply]
+  rw [Nat.factorization_prod hne, sum_apply]
   refine le_trans (Finset.sum_le_sum (fun j _ => per_elem q _ (hpos j))) ?_
   refine le_trans (sum_div_le _ _ _) ?_
   apply Nat.div_le_div_right
@@ -91,9 +92,10 @@ private lemma lhs_fact (n q : ℕ) :
     intro p hp
     have hpp := (Nat.mem_primesBelow.mp hp).2
     rw [hpp.factorization_pow, Finsupp.single_apply]
+    simp [eq_comm]
   calc (∏ p ∈ Nat.primesBelow (n + 2), p ^ (n / (p - 1))).factorization q
       = ∑ p ∈ Nat.primesBelow (n + 2), ((p ^ (n / (p - 1))).factorization) q := by
-        rw [Nat.factorization_prod hne, Finsupp.finsetSum_apply]
+        rw [Nat.factorization_prod hne, sum_apply]
     _ = ∑ p ∈ Nat.primesBelow (n + 2), (if p = q then n / (p - 1) else 0) :=
         Finset.sum_congr rfl hterm
     _ = if q ∈ Nat.primesBelow (n + 2) then n / (q - 1) else 0 :=

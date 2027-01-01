@@ -55,7 +55,7 @@ variable {Ω P : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} {p : P → Ω
 /-- A real matrix has injective `mulVec` iff it has full column rank. -/
 private theorem injective_mulVec_iff_rank_eq_card {m n : Type*} [Fintype n]
     (A : Matrix m n ℝ) : Function.Injective A.mulVec ↔ A.rank = Fintype.card n := by
-  rw [Matrix.mulVec_injective_iff, Matrix.rank_eq_finrank_span_cols,
+  rw [Matrix.mulVec_injective_iff, ← Matrix.finrank_span_range_col,
     linearIndependent_iff_card_eq_finrank_span, Set.finrank]
   exact eq_comm
 

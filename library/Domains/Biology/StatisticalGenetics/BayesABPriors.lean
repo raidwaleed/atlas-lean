@@ -544,7 +544,7 @@ private lemma dirac_pair {A B : Type*} [MeasurableSpace A] [MeasurableSpace B]
     [MeasurableSingletonClass A] (K : Kernel A B) [IsSFiniteKernel K] (a : A) (b : B)
     (h : K a = Measure.dirac b) : Measure.dirac a ⊗ₘ K = Measure.dirac (a,b) := by
   ext s hs
-  rw [Measure.dirac_compProd_apply hs, h, Measure.dirac_apply' _ (measurable_prodMk_left hs),
+  rw [Measure.dirac_compProd_apply, h, Measure.dirac_apply' _ (measurable_prodMk_left hs),
       Measure.dirac_apply' _ hs]
   rfl
 

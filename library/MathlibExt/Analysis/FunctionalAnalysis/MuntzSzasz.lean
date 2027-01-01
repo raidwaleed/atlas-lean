@@ -35,7 +35,7 @@ open Polynomial
 private lemma exists_coeff_eq (c : ℕ → ℝ) (P : ℝ[X]) :
     ∃ R : ℝ[X], ∀ j, R.coeff j = c j * P.coeff j := by
   refine ⟨∑ j ∈ P.support, monomial j (c j * P.coeff j), fun j => ?_⟩
-  simp only [finsetSum_coeff, coeff_monomial_apply, Finset.sum_ite_eq', mem_support_iff]
+  simp only [finsetSum_coeff, coeff_monomial_apply, Finset.sum_ite_eq, mem_support_iff]
   split_ifs with h
   · rfl
   · rw [not_not.1 h, mul_zero]

@@ -994,7 +994,7 @@ private lemma coeff_symmetrizer_mul_mul (γ g : hyperoctahedral n) :
   classical
   simp only [symmetrizer, Finset.sum_mul, Finset.mul_sum, MonoidAlgebra.of_apply,
     MonoidAlgebra.single_mul_single, mul_one, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
-    MonoidAlgebra.coeff_single, Finsupp.single_apply]
+    MonoidAlgebra.coeff_single, Finsupp.single_apply, eq_comm (a := g)]
   exact Finset.sum_comm
 
 -- `z α z = z β z` exactly when `α` and `β` have the same action.

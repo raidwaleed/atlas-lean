@@ -180,8 +180,9 @@ private theorem tree_to_cover (E : Finset (Finset (Fin n)))
       refine Finset.mem_sdiff.mpr ⟨by simp [V], ?_⟩
       simp only [terminals, Finset.mem_insert, Finset.mem_image]
       rintro (heq | ⟨e, he, heq⟩)
-      · have := congrArg coordinates heq
-        simp_all
+      · have h0 := congrArg coordinates heq
+        rw [hi, coordinates_indicator] at h0
+        exact Finset.singleton_ne_empty i h0
       · have hec := hE e he
         have he' : e = {i} := by simpa [hi] using congrArg coordinates heq
         simp [he'] at hec

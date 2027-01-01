@@ -8,8 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Set.BooleanAlgebra
+public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Order.FixedPoints
+public import Mathlib.Order.OmegaCompletePartialOrder
 import Mathlib.Data.Set.Finite.Lattice
+import Mathlib.Order.FixedPoints.Kleene
 
 /-!
 # Least Herbrand model of a definite logic program

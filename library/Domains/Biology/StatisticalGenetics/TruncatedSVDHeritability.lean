@@ -11,6 +11,7 @@ public import Domains.Biology.StatisticalGenetics.LocalSNPHeritability
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Def
 public import Mathlib.Probability.Moments.Variance
+import Mathlib.LinearAlgebra.Matrix.Dual
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 import MathlibExt.Probability.BrownianQuadraticVariationMoments

@@ -40,6 +40,8 @@ import Mathlib.NumberTheory.NumberField.Ideal.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Algebra.BigOperators.Ring.Nat
+import Mathlib.GroupTheory.Complement
+import Mathlib.Data.Finsupp.Encodable
 
 /-!
 # Integrability of the Weyl intertwining integrand

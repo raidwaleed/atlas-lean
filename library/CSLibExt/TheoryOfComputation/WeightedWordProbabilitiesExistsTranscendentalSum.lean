@@ -12,6 +12,7 @@ public import CSLibExt.Probability.WordValues
 public import Mathlib.RingTheory.Algebraic.Defs
 import CSLibExt.Computability.Languages.ContextFree.NonClosure
 import CSLibExt.Computability.Languages.Finite
+import Cslib.Computability.Languages.Language
 import MathlibExt.NumberTheory.LiouvilleExponentGapSeries
 import Mathlib.RingTheory.Algebraic.Integral
 import Mathlib.RingTheory.Localization.Integral

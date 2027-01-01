@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Languages.Mech.LocalComputation
 public import Cslib.Foundations.Semantics.LTS.Basic
-public import Cslib.Languages.Mech.LocalComputation
 public import Mathlib.Data.Finset.Basic
 
 /-!

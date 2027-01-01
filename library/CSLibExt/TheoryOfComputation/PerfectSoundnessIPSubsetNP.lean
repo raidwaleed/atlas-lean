@@ -254,6 +254,7 @@ private theorem complete (P : List Bits → Bits) (n : ℕ) (t : List Bits)
       let m := msg (x, List.replicate (s.eval x.length) false, t)
       let a := P (t ++ [m])
       rw [IPGame] at h
+      dsimp only at h
       split at h
       · next hcap =>
           change m.length ≤ q.eval x.length ∧ a.length ≤ q.eval x.length at hcap

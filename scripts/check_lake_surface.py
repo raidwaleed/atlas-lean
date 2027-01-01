@@ -158,21 +158,21 @@ def check_manifest(tags: dict[str, str]) -> None:
 
     mathlib = packages[names.index("mathlib")]
     if mathlib.get("inputRev") != tags["mathlib"] or mathlib.get("rev") != (
-        "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+        "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
     ):
         fail("manifest Mathlib revision does not match lakefile.toml")
     if mathlib.get("inherited") is not False:
         fail("Mathlib must be the root package's direct dependency")
     cslib = packages[names.index("cslib")]
     if cslib.get("inputRev") != tags["cslib"] or cslib.get("rev") != (
-        "22b39634cb3dc80d829683ad1f65c5680b722309"
+        "96d264a41f1584f752bfc3f1542e13349eed8526"
     ):
         fail("manifest CSLib revision does not match lakefile.toml")
     if cslib.get("inherited") is not False:
         fail("CSLib must be a direct root dependency")
     physlib = packages[names.index("Physlib")]
     if physlib.get("inputRev") != tags["Physlib"] or physlib.get("rev") != (
-        "7d983883c51c3b2519026b9fff4a1d9d6bc44ad2"
+        "7e1f558b2813a6cc03e7026f632e9ccae0f007d3"
     ):
         fail("manifest Physlib revision does not match lakefile.toml")
     if physlib.get("inherited") is not False:
@@ -225,17 +225,17 @@ def main() -> None:
         {
             "name": "mathlib",
             "scope": "leanprover-community",
-            "rev": "v4.36.0",
+            "rev": "v4.37.1",
         },
         {
             "name": "cslib",
             "scope": "leanprover",
-            "rev": "v4.36.0",
+            "rev": "v4.37.1",
         },
         {
             "name": "Physlib",
             "git": "https://github.com/leanprover-community/physlib",
-            "rev": "v4.36.0",
+            "rev": "v4.37.1",
         },
     ]
     requirements = config.get("require")

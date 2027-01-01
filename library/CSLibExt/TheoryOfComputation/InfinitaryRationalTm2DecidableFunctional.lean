@@ -176,12 +176,13 @@ private theorem schedule_sum (a b : ℕ → ℕ) (n : ℕ) :
   | zero => rfl
   | succ n ih =>
     rw [schedule]
+    dsimp only
     split <;> omega
 
 private theorem schedule_mono (a b : ℕ → ℕ) :
     Monotone (fun n => (schedule a b n).1) ∧ Monotone (fun n => (schedule a b n).2) := by
   constructor <;> apply monotone_nat_of_le_succ <;> intro n <;>
-    rw [schedule] <;> split <;> omega
+    rw [schedule] <;> (dsimp only; split) <;> omega
 
 private theorem schedule_hits {a b : ℕ → ℕ} (ha : Monotone a) (hb : Monotone b)
     (hua : ∀ k, ∃ i, k ≤ a i) (hub : ∀ k, ∃ j, k ≤ b j) :
@@ -230,6 +231,7 @@ private theorem schedule_hits {a b : ℕ → ℕ} (ha : Monotone a) (hb : Monoto
     | succ n =>
       have hprev := Nat.find_min (hleft i) (show n < Nat.find (hleft i) by omega)
       rw [schedule]
+      dsimp only
       split <;> omega
   · intro j
     have h := Nat.find_spec (hright j)
@@ -240,6 +242,7 @@ private theorem schedule_hits {a b : ℕ → ℕ} (ha : Monotone a) (hb : Monoto
     | succ n =>
       have hprev := Nat.find_min (hright j) (show n < Nat.find (hright j) by omega)
       rw [schedule]
+      dsimp only
       split <;> omega
 
 private def pref (w : ωSequence Label) (n : ℕ) : List Label := w.take n
@@ -375,6 +378,7 @@ private theorem schedule_left_move {a b : ℕ → ℕ} (i : ℕ)
   | succ n =>
     have hp := Nat.find_min h (show n < Nat.find h by omega)
     rw [schedule] at hs
+    dsimp only at hs
     split at hs
     · rename_i hmove
       exact ⟨n, by dsimp at hs; omega, hmove⟩
@@ -395,6 +399,7 @@ private theorem schedule_right_move {a b : ℕ → ℕ} (j : ℕ)
   | succ n =>
     have hp := Nat.find_min h (show n < Nat.find h by omega)
     rw [schedule] at hs
+    dsimp only at hs
     split at hs
     · dsimp at hs
       omega

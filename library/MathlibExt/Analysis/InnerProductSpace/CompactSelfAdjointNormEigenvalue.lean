@@ -35,10 +35,10 @@ nonzero eigenvalues by decreasing modulus and shows they tend to `0`; the
 full ordered sequence is not proved here, only its first (largest) term.
 
 The proof is short: for a self-adjoint `T`, Mathlib's
-`ContinuousLinearMap.spectralRadius_eq_nnnorm` says the spectral radius
+`ContinuousLinearMap.spectralRadius_eq_eNorm` says the spectral radius
 equals `‖T‖`, so the spectrum is nonempty when `T ≠ 0`; the spectral
 radius is attained at some `μ ∈ spectrum 𝕜 T` by
-`spectrum.exists_nnnorm_eq_spectralRadius_of_nonempty`; and a nonzero
+`exists_eNorm_spectrum_eq_spectralRadius_of_nonempty`; and a nonzero
 point of the spectrum of a compact operator is an eigenvalue by the
 Fredholm alternative (`IsCompactOperator.hasEigenvalue_iff_mem_spectrum`).
 The eigenvalue is real because `T` is self-adjoint, and the eigenvector is
@@ -56,7 +56,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [Complete
 
 /-- The spectrum of a nonzero self-adjoint operator is nonempty: if it
 were empty, the spectral radius would be `0`, contradicting
-`spectralRadius_eq_nnnorm`. -/
+`spectralRadius_eq_eNorm`. -/
 private theorem spectrum_nonempty_of_ne_zero (T : H →L[𝕜] H) (hT : IsSelfAdjoint T)
     (hT0 : T ≠ 0) : (spectrum 𝕜 T).Nonempty := by
   by_contra h
@@ -64,8 +64,8 @@ private theorem spectrum_nonempty_of_ne_zero (T : H →L[𝕜] H) (hT : IsSelfAd
   have h0 : spectralRadius 𝕜 T = 0 := by
     rw [spectralRadius_eq_of_unital, h]
     simp
-  rw [T.spectralRadius_eq_nnnorm hT] at h0
-  exact hT0 (by simpa using h0)
+  rw [T.spectralRadius_eq_eNorm hT, ← ofReal_norm, ENNReal.ofReal_eq_zero, norm_le_zero_iff] at h0
+  exact hT0 h0
 
 /-- **A nonzero compact self-adjoint operator has an eigenvalue of modulus equal to its norm.**
 Let $T \neq 0$ be a compact self-adjoint operator on a Hilbert space $H$ over
@@ -75,14 +75,10 @@ theorem exists_hasEigenvalue_norm_eq (T : H →L[𝕜] H) (hT : IsSelfAdjoint T)
     (hc : IsCompactOperator (T : H → H)) (hT0 : T ≠ 0) :
     ∃ μ : 𝕜, μ ≠ 0 ∧ ‖μ‖ = ‖T‖ ∧ Module.End.HasEigenvalue (T : Module.End 𝕜 H) μ := by
   obtain ⟨μ, hμspec, hμμ⟩ :=
-    spectrum.exists_nnnorm_eq_spectralRadius_of_nonempty
+    exists_eNorm_spectrum_eq_spectralRadius_of_nonempty
       (spectrum_nonempty_of_ne_zero T hT hT0)
-  rw [T.spectralRadius_eq_nnnorm hT] at hμμ
-  have h2 : ‖μ‖₊ = ‖T‖₊ := by exact_mod_cast hμμ
-  have hnorm : ‖μ‖ = ‖T‖ := by
-    calc ‖μ‖ = (‖μ‖₊ : ℝ) := coe_nnNorm μ
-      _ = (‖T‖₊ : ℝ) := by rw [h2]
-      _ = ‖T‖ := (coe_nnNorm T).symm
+  rw [T.spectralRadius_eq_eNorm hT] at hμμ
+  have hnorm : ‖μ‖ = ‖T‖ := eNorm_eq_iff_norm_eq.mp hμμ
   have hμ0 : μ ≠ 0 := by
     intro h
     rw [h, norm_zero] at hnorm

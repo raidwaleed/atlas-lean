@@ -162,7 +162,7 @@ private lemma poly_exp_bound_aux (D : ℕ) (a : ℝ) (ha : 0 < a) :
   have hpow : (1 + r) ^ D ≤ (Real.exp r) ^ D := by
     exact pow_le_pow_left₀ (by positivity) h1r D
   have hexpD : (Real.exp r) ^ D = Real.exp ((D : ℝ) * r) := by
-    rw [← Real.exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
   have hane : a ≠ 0 := ne_of_gt ha
   have h4ane : (4 : ℝ) * a ≠ 0 := mul_ne_zero (by norm_num) hane
   have hAM : (D : ℝ) * r ≤ a * r ^ 2 + (D : ℝ) ^ 2 / (4 * a) := by
@@ -1086,7 +1086,7 @@ private lemma pow_div_le_exp (y : ℝ) (m : ℕ) (hy : 0 ≤ y) (hm : 1 ≤ m) :
     linarith
   have hmy : (m : ℝ) * (y / m) = y := by field_simp
   calc (y / m) ^ m ≤ (Real.exp (y / m)) ^ m := pow_le_pow_left₀ hz h1 m
-    _ = Real.exp y := by rw [← Real.exp_nat_mul, hmy]
+    _ = Real.exp y := by rw [← Real.exp_natCast_mul, hmy]
 
 /-- Polynomial growth is beaten by Gaussian growth. -/
 private lemma poly_le_exp_mul (D : ℕ) (t0 : ℝ) (ht0 : 0 < t0) :
@@ -1373,7 +1373,7 @@ private lemma poly_gaussian_bounded (n : ℕ) (Q : MvPolynomial (Fin n) ℝ) (a 
           calc (1 + ‖z‖) ^ D ≤ (Real.exp ‖z‖) ^ D :=
                 pow_le_pow_left₀ (by positivity) hbase D
             _ = Real.exp ((D : ℝ) * ‖z‖) := by
-                rw [Real.exp_nat_mul]
+                rw [Real.exp_natCast_mul]
         have h2 : Real.exp ((D : ℝ) * ‖z‖) * Real.exp (-a * ‖z‖ ^ 2)
             ≤ Real.exp ((D : ℝ) ^ 2 / (4 * a)) := by
           rw [← Real.exp_add]
@@ -3308,7 +3308,7 @@ private theorem pow_le_const_mul_exp (c : ℝ) (hc : 0 < c) (D : ℕ) :
     have hEm : Real.exp (c * r ^ 2) = (Real.exp (c * r ^ 2 / m)) ^ m := by
       have h1 : c * r ^ 2 = m * (c * r ^ 2 / m) := by field_simp
       conv_lhs => rw [h1]
-      rw [Real.exp_nat_mul]
+      rw [Real.exp_natCast_mul]
     rw [hEm]
     exact hbase
   have hK : (0 : ℝ) ≤ ((m : ℝ) / c) ^ m :=
@@ -12068,8 +12068,8 @@ private theorem eLpNorm_bound_heatConvolution (n : ℕ) {φ : EuclideanSpace ℝ
     (hφ : ContDiff ℝ 2 φ) (hφ_supp : HasCompactSupport φ) (t : ℝ) (ht : 0 < t) :
     ‖ContinuousLinearMap.mul ℝ ℝ‖ₑ * eLpNorm φ 1 volume
       * eLpNorm (Φ n t) ⊤ volume < ⊤ := by
-  have hφ1 : eLpNorm φ 1 volume < ⊤ := memLp_phi_of_contDiff n hφ hφ_supp (p := 1)
-  have hKt : eLpNorm (Φ n t) ⊤ volume < ⊤ := memLp_top_heatKernel n t ht
+  have hφ1 : eLpNorm φ 1 volume < ⊤ := (memLp_phi_of_contDiff n hφ hφ_supp (p := 1)).eLpNorm_lt_top
+  have hKt : eLpNorm (Φ n t) ⊤ volume < ⊤ := (memLp_top_heatKernel n t ht).eLpNorm_lt_top
   exact ENNReal.mul_lt_top (ENNReal.mul_lt_top eNorm_lt_top hφ1) hKt
 
 private theorem eLpNorm_lt_top_of_uniform_enorm_bound (n : ℕ) {p : ENNReal}
@@ -12105,6 +12105,7 @@ private theorem memLp_heatConvolution (n : ℕ) {p : ENNReal} (hp1 : 1 ≤ p) (h
     {φ : EuclideanSpace ℝ (Fin n) → ℝ} (hφ : ContDiff ℝ 2 φ)
     (hφ_supp : HasCompactSupport φ) (t : ℝ) (ht : 0 < t) :
     MemLp (heatConvolution n φ t) p volume := by
+  rw [memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp1).ne']
   apply eLpNorm_lt_top_of_uniform_enorm_bound n hp1 hp
   · exact (continuous_heatConvolution n hφ hφ_supp t).aestronglyMeasurable
   · exact integrable_heatConvolution n hφ hφ_supp t ht
@@ -12123,7 +12124,7 @@ private theorem eLpNorm_generator_eventually_ne_top (n : ℕ) {p : ENNReal} (hp1
     (memLp_laplacian_phi n hφ hφ_supp).const_mul t
   have hmem : MemLp (fun x => heatConvolution n φ t x - φ x - t * Laplacian.laplacian φ x)
       p volume := (hH.sub hP).sub hL
-  exact ne_of_lt hmem
+  exact ne_of_lt hmem.eLpNorm_lt_top
 
 private theorem heat_semigroup_generator_eq_laplacian_ennreal_of_real (n : ℕ) {p : ENNReal}
     {φ : EuclideanSpace ℝ (Fin n) → ℝ}

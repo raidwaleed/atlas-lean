@@ -415,10 +415,10 @@ def publish_private_targets(rows: dict[str, dict], manifest: set[str]) -> dict[s
     }
 
 
-# A conservative ASCII subset of Lean 4.36.0 (611c117b) `Name.toString`'s ordinary
+# A conservative ASCII subset of Lean 4.37.1 (6be762c4) `Name.toString`'s ordinary
 # identifier components. A leading letter excludes `_root_`, `_private`, `_hyg`,
 # `_inaccessible`, and other internal names. This is not a Lean Name decoder.
-_QUOTED_NAME_TOOLCHAIN = "leanprover/lean4:v4.36.0"
+_QUOTED_NAME_TOOLCHAIN = "leanprover/lean4:v4.37.1"
 _ORDINARY_COMPONENT = r"[A-Za-z][A-Za-z0-9_]*"
 _ORDINARY_AUTHORED = re.compile(
     rf"(?:{_ORDINARY_COMPONENT}|«{_ORDINARY_COMPONENT}»)(?:\.(?:{_ORDINARY_COMPONENT}|«{_ORDINARY_COMPONENT}»))*"

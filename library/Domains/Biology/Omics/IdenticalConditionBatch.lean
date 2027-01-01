@@ -98,7 +98,8 @@ public theorem rank_lt_three_and_nonidentifiable (n : ℕ)
       Submodule.one_le_finrank_iff.mpr hker
     have hnull := X.mulVecLin.finrank_range_add_finrank_ker
     rw [Module.finrank_pi, Fintype.card_fin] at hnull
-    have hrank : X.rank = Module.finrank ℝ (LinearMap.range X.mulVecLin) := rfl
+    have hrank : X.rank = Module.finrank ℝ (LinearMap.range X.mulVecLin) :=
+      X.finrank_range_mulVecLin.symm
     omega
   · intro β t ht
     refine ⟨mulVec_transfer n X hidentical β t, ?_, ?_⟩

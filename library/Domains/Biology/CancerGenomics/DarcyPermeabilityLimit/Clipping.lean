@@ -239,15 +239,15 @@ public theorem extract_scalar {α : Type} [MeasurableSpace α] {ρ : Measure α}
     [IsFiniteMeasure ρ] {w : ℕ → α → ℝ} (hq : 1 < q) (hfin : q ≠ ⊤) (hC : C ≠ ⊤)
     (hb : ∀ n, eLpNorm (w n) q ρ ≤ C) :
     ∃ (hui : UniformIntegrable w 1 ρ) (ns : ℕ → ℕ), StrictMono ns ∧ ∃ g : Lp ℝ 1 ρ,
-      Tendsto (fun j => toWeakSpace ℝ _ ((hui.memLp (ns j)).toLp (w (ns j))))
+      Tendsto (fun j => toWeakSpace ℝ _ ((hui.memLp one_ne_zero (ns j)).toLp (w (ns j))))
         atTop (𝓝 (toWeakSpace ℝ _ g)) ∧
       ∀ ψ : α → ℝ, MemLp ψ ⊤ ρ → Tendsto (fun j => ∫ z, w (ns j) z * ψ z ∂ρ)
         atTop (𝓝 (∫ z, g z * ψ z ∂ρ)) := by
   have hui := uniform_integrability hq hfin hC hb
-  let u := fun n => (hui.memLp n).toLp (w n)
+  let u := fun n => (hui.memLp one_ne_zero n).toLp (w n)
   let e := toWeakSpace ℝ (Lp ℝ 1 ρ)
   have hs : IsSeqCompact (closure (e '' range u)) :=
-    eberlein_smulian.mp ((dunford_pettis_compactness w hui.memLp).mp hui)
+    eberlein_smulian.mp ((dunford_pettis_compactness w (hui.memLp one_ne_zero)).mp hui)
   obtain ⟨y, -, ns, hns, hy⟩ := hs (x := fun n => e (u n))
     (fun n => subset_closure (mem_image_of_mem e (mem_range_self n)))
   let g := e.symm y
@@ -255,7 +255,7 @@ public theorem extract_scalar {α : Type} [MeasurableSpace α] {ρ : Measure α}
     rw [show e g = y from e.apply_symm_apply _]
     exact hy
   exact ⟨hui, ns, hns, g, h, fun _ hψ =>
-    weak_pairing (w := w ∘ ns) (fun j => hui.memLp (ns j)) h hψ⟩
+    weak_pairing (w := w ∘ ns) (fun j => hui.memLp one_ne_zero (ns j)) h hψ⟩
 
 /-- On a product of finite measures on time and three-dimensional space, a sequence of
 jointly almost everywhere strongly measurable fields bounded in `L^q(L²)` for `1 < q ≤ 2`
@@ -283,9 +283,11 @@ public theorem extract_mixed {w : ℕ → Z → ℝ} (hw : ∀ n, AEStronglyMeas
   obtain ⟨hui, ns, hns, g, h, hp⟩ := extract_scalar (w := w) hq hfin (ENNReal.mul_ne_top
     (ENNReal.rpow_ne_top_of_nonneg he (measure_ne_top ν univ)) hC)
     (fun n => (scalar_bound (hw n) hq h₂).trans (mul_le_mul_right (hb n) _))
-  refine ⟨ns, hns, g, (Lp.stronglyMeasurable g).measurable, hui.memLp, Lp.memLp g, hp, ?_⟩
+  refine ⟨ns, hns, g, (Lp.stronglyMeasurable g).measurable, hui.memLp one_ne_zero,
+    Lp.memLp g, hp, ?_⟩
   intro r A hr hA
   refine weak_slice_bound (g := g) h hr (fun j => ?_)
-  exact (eLpNorm_congr_ae (slice_norm_congr (hui.memLp (ns j)).coeFn_toLp)).le.trans (hA j)
+  exact (eLpNorm_congr_ae
+    (slice_norm_congr (hui.memLp one_ne_zero (ns j)).coeFn_toLp)).le.trans (hA j)
 
 end Domains.Biology.CancerGenomics.DarcyPermeabilityLimit

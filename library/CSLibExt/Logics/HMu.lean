@@ -11,6 +11,7 @@ module
 public import CSLibExt.Logics.KripkeStructure
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Data.Set.Lattice.Bounded
 public import Mathlib.Order.FixedPoints
 
 @[expose] public section

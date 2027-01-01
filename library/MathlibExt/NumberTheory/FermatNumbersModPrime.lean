@@ -12,6 +12,7 @@ public import Mathlib.NumberTheory.Fermat
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.RingTheory.ZMod.Torsion
 import Mathlib.Tactic.NormNum.Prime
 import MathlibExt.NumberTheory.FermatResiduePeriod

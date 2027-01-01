@@ -20,8 +20,8 @@ For Shamir sharing with threshold `t` over a field `F`, in the form
 `f(α i)` with `f(X) = z + X * q(X)` and `q` of degree less than `t` built from the
 randomness):
 
-- `share_add`, `share_smul`: shares are additive and homogeneous in the pair
-  (randomness, secret);
+- `share_smul`: shares are homogeneous in the pair (randomness, secret); that they are
+  additive is `share_add` in CSLib;
 - `reconstruct_eq_sum`: reconstruction from a coalition `S` is the linear functional
   with the Lagrange weights at zero;
 - `exists_share_eq_linear_combination`: for every coalition `L` with at least `t`
@@ -59,20 +59,6 @@ namespace Cslib.Crypto.Protocols.SecretSharing.Shamir
 open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_map_equiv)
 
 variable {F Party : Type*} [Field F] [Fintype Party]
-
-/-- Shamir shares are additive in the pair (randomness, secret): sharing `z + z'` with
-randomness `r + r'` gives each party the sum of its shares of `z` with `r` and of `z'`
-with `r'`.
-
-Source: [G. Asharov, Y. Lindell, *A Full Proof of the BGW Protocol for Perfectly Secure
-Multiparty Computation* (§4.1, addition gate, p. 72)][asharov2017fullproof], stated there
-for the sharing polynomials. -/
-theorem share_add (params : Params F Party) (r r' : Randomness params) (z z' : F)
-    (i : Party) :
-    share params (r + r') (z + z') i = share params r z i + share params r' z' i := by
-  simp only [share, Polynomial.sharingPolynomial_eval, Polynomial.tailPolynomial_add,
-    _root_.Polynomial.eval_add]
-  ring
 
 /-- Shamir shares are homogeneous in the pair (randomness, secret): sharing `c * z` with
 randomness `c • r` gives each party `c` times its share of `z` with `r`, for every `c`,

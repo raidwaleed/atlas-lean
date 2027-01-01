@@ -451,7 +451,7 @@ theorem klein_entropy_self :
     · exact (pos_Sdiag x hx).le
   apply le_antisymm
   · exact klein_entropy finrank_E2 isSymmetric_Sdiag isSymmetric_Sdiag nonneg pos_Sdiag
-  · simp
+  · simp [inner_smul_right_eq_smul]
 
 /-- The public entropy API uses the aligned eigenbasis in every finite-dimensional space. -/
 example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]

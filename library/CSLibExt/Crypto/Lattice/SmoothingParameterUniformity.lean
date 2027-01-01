@@ -328,7 +328,8 @@ private lemma abs_foldedDensity_sub_le {E : Type*} [NormedAddCommGroup E]
       poisson_gaussianFunction b hB s hs y, ← tsum_mul_left]
     refine tsum_congr fun n ↦ ?_
     have hs' : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hs.ne'
-    simp only [ha, hρ]
+    have hc' : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc.ne'
+    simp only [ha, hρ, ← hc_def]
     push_cast
     field_simp
     rfl

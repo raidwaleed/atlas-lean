@@ -113,7 +113,7 @@ private theorem edge_count (hw : WellFormed i) (nd : s.Nodup)
     apply Set.Subset.antisymm
     · rintro _ ⟨e, he, rfl⟩
       induction e using Sym2.ind with
-      | h u v =>
+      | mk u v =>
         rcases mem_arcs.mp ((ha u v).mp he) with h | h
         · exact ⟨_, List.mem_toFinset.mpr h, rfl⟩
         · exact ⟨_, List.mem_toFinset.mpr h, Sym2.eq_swap⟩

@@ -59,7 +59,9 @@ theorem shareLawEquivalent_mul_right (R : Matrix (Fin (d + 1)) (Fin (d + 1)) F) 
   obtain ⟨u, rfl⟩ := hR
   -- `u` keeps the first coordinate, and so does its inverse.
   have hrow (v : Fin (d + 1) → F) : ((u : Matrix (Fin (d + 1)) (Fin (d + 1)) F) *ᵥ v) 0 = v 0 := by
-    rw [mulVec, hR₀, single_one_dotProduct]
+    rw [mulVec]
+    dsimp only
+    rw [hR₀, single_one_dotProduct]
   have hrow' (v : Fin (d + 1) → F) :
       ((↑u⁻¹ : Matrix (Fin (d + 1)) (Fin (d + 1)) F) *ᵥ v) 0 = v 0 := by
     have h := hrow ((↑u⁻¹ : Matrix (Fin (d + 1)) (Fin (d + 1)) F) *ᵥ v)

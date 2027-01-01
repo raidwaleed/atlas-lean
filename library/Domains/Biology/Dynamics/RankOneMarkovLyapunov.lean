@@ -198,7 +198,9 @@ private lemma factor {p : ℕ} (A : Matrix (Fin p) (Fin p) ℝ) (h : A.rank = 1)
     (nn : ∀ i j, 0 ≤ A i j) : ∃ u v : Fin p → ℝ, (∀ i, 0 ≤ u i) ∧ (∀ i, 0 ≤ v i) ∧
       A = vecMulVec u v := by
   let C := Submodule.span ℝ (Set.range A.col)
-  have hc : Module.finrank ℝ C ≤ 1 := by rw [← A.rank_eq_finrank_span_cols]; exact h.le
+  have hc : Module.finrank ℝ C ≤ 1 := by
+    rw [A.finrank_span_range_col]
+    exact h.le
   obtain ⟨u, hu⟩ := finrank_le_one_iff.mp hc
   choose v hv using fun j => hu (⟨A.col j, Submodule.subset_span ⟨j, rfl⟩⟩ : C)
   refine ⟨fun i => |u.val i|, fun j => |v j|, fun _ => abs_nonneg _, fun _ => abs_nonneg _, ?_⟩

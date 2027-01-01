@@ -75,7 +75,7 @@ example : (∀ i, ∑ s, criticalLaw i s = 1) ∧ CherriesCommunicate criticalLa
     norm_num [criticalLaw, Finset.sum_add_distrib, hcard]
   · rintro ⟨i, s⟩ ⟨j, t⟩
     induction s using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       apply Relation.ReflTransGen.tail
         (Relation.ReflTransGen.single (b := (a, s(0, 1))) ⟨Sym2.mem_mk_left a b, hpos ..⟩)
       exact ⟨by fin_cases j <;> simp, hpos ..⟩

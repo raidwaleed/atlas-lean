@@ -134,12 +134,14 @@ private lemma lvTerm_apply (r s t : ℝ) (a : Fin 3 → ℕ) (c : ℂ) (x : Fin 
   rw [show (Finset.univ : Finset (Fin 3)) = {0, 1, 2} by ext q; fin_cases q <;> simp]
   simp [lvTerm, coefficient, Finsupp.single_apply]
   abel
+  simp [eq_comm]
 private lemma cofTerm_apply (α β γ : ℂ) (a : Fin 3 → ℕ) (c : ℂ) (x : Fin 3 → ℕ) :
     cofTerm α β γ a c x = ∑ q : Fin 3, if shift q a = x then cofactorCoefficient α β γ q * c else 0 := by
   classical
   rw [show (Finset.univ : Finset (Fin 3)) = {0, 1, 2} by ext q; fin_cases q <;> simp]
   simp [cofTerm, cofactorCoefficient, Finsupp.single_apply]
   abel
+  simp [eq_comm]
 
 private lemma sum_shift_unique {s : Finset (Fin 3 → ℕ)} {a : Fin 3 → ℕ} {q : Fin 3}
     (ha : a ∈ s) (hu : ∀ d ∈ s, ∀ p : Fin 3, shift p d = shift q a → d = a ∧ p = q)
@@ -586,7 +588,7 @@ private theorem toPoly3_ofPoly3 (g : Legacy.Poly3) : toPoly3 (ofPoly3 g) = g := 
   ext a
   rw [toPoly3_apply', ofPoly3, MvPolynomial.coeff_sum]
   simp only [MvPolynomial.coeff_monomial, EmbeddingLike.apply_eq_iff_eq]
-  rw [Finset.sum_ite_eq']
+  rw [Finset.sum_ite_eq]
   split_ifs with h
   · rfl
   · exact (Finsupp.notMem_support_iff.mp h).symm

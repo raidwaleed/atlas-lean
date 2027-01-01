@@ -835,7 +835,7 @@ lemma fkgq_free_box_edge_const (hd : 0 < d) (m : ℕ) (eb : Sym2 (boxVerts d m))
     freeEdgeDensity d q (edgeIncl d m eb) p
       = freeEdgeDensity d q (rot_refUnitEdge d hd) p := by
   induction eb with
-  | h u v => exact fkgq_free_edge_const hd u v (SimpleGraph.mem_edgeFinset.mp heb) hp hp1 hq
+  | mk u v => exact fkgq_free_edge_const hd u v (SimpleGraph.mem_edgeFinset.mp heb) hp hp1 hq
 
 lemma fkgq_wired_box_edge_const (hd : 0 < d) (m : ℕ) (eb : Sym2 (boxVerts d m))
     (heb : eb ∈ (boxGraph d m).edgeFinset) {p q : ℝ}
@@ -843,7 +843,7 @@ lemma fkgq_wired_box_edge_const (hd : 0 < d) (m : ℕ) (eb : Sym2 (boxVerts d m)
     wiredEdgeDensity d q (edgeIncl d m eb) p
       = wiredEdgeDensity d q (rot_refUnitEdge d hd) p := by
   induction eb with
-  | h u v => exact fkgq_wired_edge_const hd u v (SimpleGraph.mem_edgeFinset.mp heb) hp hp1 hq
+  | mk u v => exact fkgq_wired_edge_const hd u v (SimpleGraph.mem_edgeFinset.mp heb) hp hp1 hq
 
 /-! ## G. Average densities -/
 
@@ -1038,7 +1038,7 @@ private lemma fkgq_radius_pos_of_edge {m : ℕ} {eb : Sym2 (boxVerts d m)}
     (heb : eb ∈ (boxGraph d m).edgeFinset) : 0 < m := by
   by_contra! hm
   induction eb with
-  | h u v =>
+  | mk u v =>
     rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at heb
     refine heb.ne (Subtype.ext (funext fun i => ?_))
     have hu := u.2 i
@@ -1068,7 +1068,7 @@ lemma fkgq_genuineFreeCollapse (hd : 1 ≤ d) (N : ℕ)
         (ocs_innerEdgeLE_mem_edgeFinset d _ eb heb) hp hp1 hq).trans
           (fkgq_free_box_edge_const hd N e he hp hp1 hq).symm)
     induction eb with
-    | h u v =>
+    | mk u v =>
       rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at heb
       have hlower := fkgq_free_bulk_lower N e q hq t n (by omega) u v heb
       rw [abs_of_nonpos (sub_nonpos.mpr hupper), neg_sub]
@@ -1101,7 +1101,7 @@ lemma fkgq_genuineWiredCollapse (hd : 1 ≤ d) (N : ℕ)
         (ocs_innerEdgeLE_mem_edgeFinset d hmn eb heb) hp hp1 hq).symm).trans_le
           (fkgq_wired_per_edge_lower n _ hp hp1 hq)
     induction eb with
-    | h u v =>
+    | mk u v =>
       rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at heb
       have hupper := fkgq_wired_bulk_upper N e q hq t n (by omega) u v heb
       rw [abs_of_nonneg (sub_nonneg.mpr hlower)]

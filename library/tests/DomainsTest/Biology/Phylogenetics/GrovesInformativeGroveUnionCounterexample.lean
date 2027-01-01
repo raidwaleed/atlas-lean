@@ -116,7 +116,9 @@ example : MaximalGrovesPartition (fun _ : Finset (Finset ℕ) => True) ∧
     maximalGrovesDisjoint_iff.mpr fun D A B hA hB hne =>
       absurd (((hmax D A).mp hA).trans ((hmax D B).mp hB).symm) hne⟩
   rcases D.eq_empty_or_nonempty with rfl | hD
-  · exact ⟨⊥, fun S => by simp [hmax, nonempty_iff_ne_empty]⟩
+  · refine ⟨⊥, fun S => ?_⟩
+    rw [hmax]
+    exact ⟨fun h => absurd h (by simp), fun h => absurd h.2 h.1.ne_empty⟩
   · refine ⟨Finpartition.indiscrete hD.ne_empty, fun S => ?_⟩
     rw [hmax, Finpartition.indiscrete_parts, mem_singleton]
     exact ⟨fun h => ⟨h ▸ hD, h⟩, fun h => h.2⟩

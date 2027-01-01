@@ -48,7 +48,7 @@ public lemma martingale_of_increments {ι : Type*} [Preorder ι] {ℱ : Filtrati
     {M : ι → Ω → ℝ} (ha : StronglyAdapted ℱ M) (hi : ∀ t, Integrable (M t) P)
     (he : ∀ s t, s ≤ t → ∀ A, MeasurableSet[ℱ s] A → (∫ ω in A, M t ω - M s ω ∂P) = 0) :
     Martingale M ℱ P := by
-  refine ⟨ha, fun s t hst => (ae_eq_condExp_of_forall_setIntegral_eq (ℱ.le s) (hi t)
+  refine ⟨ha, fun {s t} hst => (ae_eq_condExp_of_forall_setIntegral_eq (ℱ.le s) (hi t)
     (fun _ _ _ => (hi s).integrableOn) ?_ (ha s).aestronglyMeasurable).symm⟩
   intro A hA _
   have h := he s t hst A hA

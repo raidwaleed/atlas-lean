@@ -33,7 +33,7 @@ include B in
 private lemma rep (x y : ℤ) : b.repr (elt s x y) 0 = x ∧ b.repr (elt s x y) 1 = y := by
   have E : elt s x y = x • b 0 + y • b 1 := by rw [B, B]; simp [elt, zsmul_eq_mul]
   rw [E];
-  simp only [map_add, map_smul, Module.Basis.repr_self, Finsupp.add_apply, Finsupp.smul_apply,
+  simp only [map_add, map_smul, Module.Basis.repr_self, add_apply, smul_apply,
     Finsupp.single_apply];
   simp
 
@@ -852,6 +852,7 @@ private lemma coeff (n : ℕ) (c : ClassGroup (𝓞 K)) :
   rw [← Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.card_filter];
   simp [weight, tag, MonoidAlgebra.coeff_sum, Finset.sum_apply];
   simp only [Finset.card_filter, Finsupp.single_apply]
+  simp [eq_comm]
 
 include B S in
 private lemma pairCount (n : ℕ) (N : n ≠ 0) :

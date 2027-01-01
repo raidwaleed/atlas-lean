@@ -365,7 +365,7 @@ private lemma boundedInProbability {Z : ℕ → Ω → E} {μ : Measure E}
   let B : Set E := {x | (n : ℝ) ≤ ‖x‖}
   have hB : IsClosed B := isClosed_le continuous_const continuous_norm
   have hport := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hZ.tendsto hB
-  simp only [ProbabilityMeasure.coe_mk, Measure.map_id] at hport
+  simp only [Measure.coe_toProbabilityMeasure, Measure.map_id] at hport
   have hev := eventually_lt_of_limsup_lt (hport.trans_lt hn)
   refine ⟨(n : ℝ) + 1, by positivity, hev.mono fun j hj => ?_⟩
   rw [Measure.map_apply_of_aemeasurable (hZ.forall_aemeasurable j) hB.measurableSet] at hj

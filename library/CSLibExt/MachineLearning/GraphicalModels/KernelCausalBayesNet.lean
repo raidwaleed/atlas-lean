@@ -374,7 +374,9 @@ theorem stdSimplexMeasure_single (a : α) :
       rw [Measure.dirac_apply _ _, Set.indicator_of_notMem hmem 1]
       simp [h]
   rw [stdSimplexMeasure_singleton, StdSimplex.weights_single, Finsupp.single_apply, hdirac]
-  by_cases h : a = b <;> simp [h]
+  rcases eq_or_ne a b with rfl | h
+  · simp
+  · simp [h, h.symm]
 
 /-- The embedding commutes with intervention. -/
 theorem BayesNet.toKernelCBN_intervene (b : BayesNet α n) (k : Fin n) (a : α) :

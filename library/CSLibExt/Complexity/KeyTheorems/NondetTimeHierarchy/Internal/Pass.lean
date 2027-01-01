@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.KeyTheorems.NondetTimeHierarchy.Internal.Tiles
+import Mathlib.Basic.Finite.Sum
 
 /-! # Checking the rows of a transcript -/
 

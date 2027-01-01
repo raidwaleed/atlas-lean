@@ -915,6 +915,17 @@ class Lean(Fixture):
                                                         "theorem g : 1 = 1 := rfl\n\nend MathlibExt.Foo\n"})
         self.assertFound(self.check(head), "lean", "credits MathlibExt.Foo.a, which the change removes or renames")
 
+    def test_a_removed_declaration_its_row_credits_to_mathlib_is_no_error(self) -> None:
+        # Mathlib has the result now, under the same name: the change drops the project's copy and relinks the row.
+        relinked = json.loads(row("Algebra/a.md", af(3)))
+        relinked["object"] = [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4",
+                               "location": {"declaration": "MathlibExt.Foo.a", "module": "Mathlib.Foo"}}]
+        relinked["extensions"] = {"org.autoform": {"mathlib": True}}
+        lean = {"library/MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
+                                               "theorem g : 1 = 1 := rfl\n\nend MathlibExt.Foo\n"}
+        head = self.repo.commit({**self.links(rows_with(a_md=json.dumps(relinked))), **lean})
+        self.assertEqual(self.errors(self.check(head)), [])
+
     def test_a_declaration_the_head_declares_in_another_file_is_not_removed(self) -> None:
         # The change takes `a` out of its file, but a file of the head's libraries that it leaves alone, under
         # library/, declares it too: the row's credit stands.

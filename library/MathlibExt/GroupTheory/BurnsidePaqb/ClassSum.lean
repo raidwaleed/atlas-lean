@@ -114,7 +114,7 @@ theorem coeff_classSum_mul (Ci Cj : Finset G) (u : G) :
   classical
   simp only [classSum, Finset.sum_mul_sum, ← Finset.sum_product', MonoidAlgebra.of_apply,
     MonoidAlgebra.single_mul_single, mul_one, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
-    MonoidAlgebra.coeff_single, Finsupp.single_apply, Finset.sum_boole]
+    MonoidAlgebra.coeff_single, Finsupp.single_apply, eq_comm (a := u), Finset.sum_boole]
   rfl
 
 open Classical in
@@ -135,7 +135,7 @@ theorem classSum_mul (gi gj : G) :
   rw [coeff_classSum_mul]
   simp only [MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
     MonoidAlgebra.coeff_smul_apply, classSum, MonoidAlgebra.of_apply,
-    MonoidAlgebra.coeff_single, Finsupp.single_apply, Finset.sum_ite_eq']
+    MonoidAlgebra.coeff_single, Finsupp.single_apply, Finset.sum_ite_eq]
   simp only [smul_eq_mul, mul_ite, mul_one, mul_zero, Set.mem_toFinset,
     ConjClasses.mem_carrier_iff_mk_eq]
   rw [Finset.sum_ite_eq]

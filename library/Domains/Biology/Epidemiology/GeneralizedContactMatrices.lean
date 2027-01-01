@@ -62,14 +62,14 @@ private theorem spectralRadius_smul {m : Type*} [Fintype m] (c : ℂ)
   refine le_antisymm (iSup₂_le fun k hk => ?_) (iSup₂_le fun k hk => ?_)
   · rcases hk with ⟨k', hk', rfl⟩ | hk
     · refine le_trans ?_ (le_iSup₂ (f := fun k (_ : k ∈ spectrum ℂ M ∪ {0}) =>
-        (‖c‖₊ : ENNReal) * ‖k‖₊) k' (Or.inl hk'))
-      simp
+        (‖c‖₊ : ENNReal) * ‖k‖ₑ) k' (Or.inl hk'))
+      simp [eNorm_eq_nnNorm]
     · rw [Set.mem_singleton_iff.mp hk]
       simp
   · rcases hk with hk | hk
     · refine le_trans ?_ (le_iSup₂ (f := fun k (_ : k ∈ (Units.mk0 c hc) • spectrum ℂ M ∪ {0}) =>
-        (‖k‖₊ : ENNReal)) (c * k) (Or.inl ⟨k, hk, rfl⟩))
-      simp
+        ‖k‖ₑ) (c * k) (Or.inl ⟨k, hk, rfl⟩))
+      simp [eNorm_eq_nnNorm]
     · rw [Set.mem_singleton_iff.mp hk]
       simp
 

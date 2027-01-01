@@ -166,8 +166,8 @@ private theorem conv_bound {f k : ℝ → ℂ} (hf : MemLp f 2) (hk : Integrable
 
 private theorem conv_memLp {f k : ℝ → ℂ} (hf : MemLp f 2) (hk : Integrable k) :
     MemLp (cv f k) 2 :=
-  (conv_bound hf hk).trans_lt (ENNReal.mul_lt_top hf.eLpNorm_lt_top
-    (memLp_one_iff_integrable.mpr hk).eLpNorm_lt_top)
+  ((MeasureTheory.memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 ((conv_bound hf hk).trans_lt (ENNReal.mul_lt_top hf.eLpNorm_lt_top
+    (memLp_one_iff_integrable.mpr hk).eLpNorm_lt_top)))
 
 private theorem energy_as_norm {f : ℝ → ℂ} (hf : MemLp f 2) :
     energy f = ‖hf.toLp f‖ₑ ^ 2 := by
@@ -291,7 +291,7 @@ private noncomputable def modulate (a : ℝ) (k : ℝ → ℂ) (x : ℝ) : ℂ :
 private theorem modulate_integrable {k : ℝ → ℂ} (hk : Integrable k) (a : ℝ) :
     Integrable (modulate a k) := by
   have hcont : Continuous fun x : ℝ ↦ (Real.fourierChar (a * x) : ℂ) :=
-    continuous_subtype_val.comp <| Real.continuous_fourierChar.comp
+    continuous_subtypeVal.comp <| Real.continuous_fourierChar.comp
       (continuous_const.mul continuous_id)
   apply hk.mono (hcont.aestronglyMeasurable.mul hk.aestronglyMeasurable)
   exact .of_forall fun x ↦ by simp
@@ -618,7 +618,7 @@ private noncomputable def phaseDiff (t ξ : ℝ) : ℝ≥0∞ :=
 
 private theorem phase_meas (d : ℝ) : Measurable fun z : ℝ × ℝ ↦ phaseDiff (d * z.1) z.2 := by
   have hc : Continuous (fun z : ℝ × ℝ ↦ (Real.fourierChar (d * z.1 * z.2) : ℂ)) :=
-    continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+    continuous_subtypeVal.comp (Real.continuous_fourierChar.comp
       ((continuous_const.mul continuous_fst).mul continuous_snd))
   exact (hc.sub continuous_const).measurable.eNorm.pow_const 2
 

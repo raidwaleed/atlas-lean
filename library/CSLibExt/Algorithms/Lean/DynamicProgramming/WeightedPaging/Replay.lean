@@ -70,7 +70,7 @@ theorem replay_steps (k : ℕ) {c : List α} (nd : c.Nodup) (room : c.length ≤
   induction es generalizing c hs with
   | nil => cases ok; exact ⟨rfl,.nil⟩
   | cons e es ih =>
-    rw [replay] at ok; split at ok
+    rw [replay] at ok; dsimp only at ok; split at ok
     next yes =>
       obtain ⟨tail,ret,eq⟩ := Option.map_eq_some_iff.mp ok; subst hs
       have step := (choices_sound room yes).2

@@ -11,6 +11,7 @@ module
 public import CSLibExt.Computability.Automata.Transducers.Sequential
 import CSLibExt.Computability.Languages.Finite
 import CSLibExt.Computability.Languages.RegularHomImage
+import Cslib.Computability.Languages.Language
 
 /-!
 # Images under sequential transducers

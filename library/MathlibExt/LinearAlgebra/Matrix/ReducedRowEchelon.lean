@@ -257,7 +257,7 @@ theorem exists_isReducedRowEchelon_rowEquivalent
   obtain ⟨b, hb⟩ := exists_basis_extending hrow.injective hli
   let R : Matrix m n K := fun i j ↦ b.repr (A.col j) i
   have hR (i x) : R x (e i) = if row i = x then 1 else 0 := by
-    simp only [R, ← hb i, b.repr_self, Finsupp.single_apply]
+    simp only [R, ← hb i, b.repr_self, Finsupp.single_apply, eq_comm (a := x)]
   -- A nonzero entry lies in the row of a pivot that is weakly to its left.
   have hne {x : m} {j : n} (hx : R x j ≠ 0) : ∃ i, row i = x ∧ (e i : n) ≤ j := by
     by_contra! hcon

@@ -12,6 +12,7 @@ import MathlibExt.RingTheory.Deformations.ClosedSubalgebra
 import MathlibExt.RingTheory.Deformations.ConjQuotSubfunctor
 import Mathlib.RingTheory.ZMod.LocalRing
 import Mathlib.Topology.Instances.ZMod
+import Mathlib.Algebra.Field.ZMod
 
 universe u
 
@@ -81,8 +82,10 @@ private abbrev R₄ : ProartinianCat (ZMod (2 ^ 2)) := ProartinianCat.of (ZMod (
 private abbrev K₂ : Type := (residueField (𝓞 := ZMod (2 ^ 2))).carrier
 
 private theorem reduce_two : (toResidueField R₄).hom 2 = 0 := by
-  rw [← RingHom.mem_ker, ker_toResidueField]
-  exact two_mem_maximalIdeal_zmod_four
+  have h : (2 : R₄) ∈ RingHom.ker (RingHomClass.toRingHom (toResidueField R₄).hom) := by
+    rw [ker_toResidueField]
+    exact two_mem_maximalIdeal_zmod_four
+  exact h
 
 private theorem two_eq_zero_residue : (2 : K₂) = 0 := by
   have h := reduce_two

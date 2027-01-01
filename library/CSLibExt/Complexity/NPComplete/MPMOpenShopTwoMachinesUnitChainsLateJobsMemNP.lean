@@ -50,7 +50,10 @@ private def Local (i : Shop) : Prop :=
   (∀ a ∈ i.2.2.1, a.1 < i.2.1.length ∧ a.2 < i.2.1.length) ∧
   (∀ a ∈ i.2.2.1, ∀ b ∈ i.2.2.1, a.1 = b.1 → a = b) ∧
   ∀ a ∈ i.2.2.1, ∀ b ∈ i.2.2.1, a.2 = b.2 → a = b
-deriving Decidable
+
+private instance (i : Shop) : Decidable (Local i) := by
+  unfold Local
+  infer_instance
 
 -- If the operations of job `j` at stage `s` and of job `k` at stage `t` start together and share
 -- the job or the machine, then they are the same operation.

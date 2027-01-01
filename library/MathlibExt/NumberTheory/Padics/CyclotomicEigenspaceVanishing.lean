@@ -48,6 +48,8 @@ public import Mathlib.NumberTheory.Padics.Complex
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 public import MathlibExt.NumberTheory.Padics.DecompositionSubgroup
 
+import Mathlib.RingTheory.Polynomial.Vieta
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 import MathlibExt.Algebra.BigOperators.PeriodicSum
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.ZMod.Basic
@@ -126,8 +128,9 @@ public instance mulSemiringAction : MulSemiringAction (Gal p) ℂ_[p] :=
       rw [← Completion.coe_one, smul_coe, map_one]
     smul_mul := fun σ x y => by
       refine Completion.induction_on₂ x y ?_ ?_
-      · exact isClosed_eq ((continuous_fst.mul continuous_snd).const_smul σ)
-          ((continuous_fst.const_smul σ).mul (continuous_snd.const_smul σ))
+      · exact isClosed_eq ((continuous_const_smul σ).comp (continuous_fst.mul continuous_snd))
+          (((continuous_const_smul σ).comp continuous_fst).fun_mul
+            ((continuous_const_smul σ).comp continuous_snd))
       · intro a b
         rw [← Completion.coe_mul, smul_coe, smul_coe, smul_coe, map_mul, Completion.coe_mul] }
 
@@ -2585,7 +2588,7 @@ lemma exists_pow_mem_fixingSubgroup (M : IntermediateField ℚ_[p] Ω) [FiniteDi
       rw [IntermediateField.mem_fixingSubgroup_iff]
       intro y hy
       have h1 := congrArg (fun g : M →ₐ[ℚ_[p]] Ω => g ⟨y, hy⟩) hf
-      simp only [f, AlgHom.comp_apply, IntermediateField.val_mk, AlgEquiv.coe_algHom] at h1
+      simp only [f, AlgHom.comp_apply, IntermediateField.val_mk, AlgEquiv.coe_toAlgHom] at h1
       have hj : (j : ℕ) = (i : ℕ) + ((j : ℕ) - i) := by omega
       rw [hj, pow_add, AlgEquiv.mul_apply] at h1
       exact ((σ ^ (i : ℕ)).injective h1).symm

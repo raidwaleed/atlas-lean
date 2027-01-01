@@ -247,9 +247,10 @@ public theorem dual_mem (hΩ : IsBoundedC3Domain Ω) (ha : ∀ j, MemLp (Functio
   have hm (j) (_ : j ∈ Finset.univ) : MemLp (fun t => eLpNorm (A j t) 2 σ) 2 τ := by
     have h := (ha j).eLpNorm_lt_top
     rw [cylinder_norm_eq (ha j).aestronglyMeasurable (by norm_num) (by simp)] at h
-    exact h
-  refine lt_of_le_of_lt (eLpNorm_mono_eNorm_ae (dual_measurable hΩ ha) ?_)
-    (memLp_finsetSum Finset.univ hm).eLpNorm_lt_top
+    exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 h
+  refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+    lt_of_le_of_lt (eLpNorm_mono_eNorm_ae (dual_measurable hΩ ha) ?_)
+      (memLp_finsetSum Finset.univ hm).eLpNorm_lt_top
   filter_upwards [form_slices hΩ ha] with t ht using dual_le hΩ.2.2.1 ht
 
 /-! ### Recovery of the time identities for all witnesses -/
@@ -338,7 +339,7 @@ public theorem time_derivative_of_smooth (hΩ : IsBoundedC3Domain Ω)
     IsWeakTimeDerivDual 2 2 Ω T u u₀ (dualAction Ω A) := by
   have : IsFiniteMeasure σ := ⟨by rw [Measure.restrict_apply_univ]; exact hΩ.2.1.measure_lt_top⟩
   refine ⟨h₀, ?_, ?_, ?_, fun _ _ h => (action_integrable hΩ ha h).aestronglyMeasurable,
-    dual_mem hΩ ha, ?_⟩
+    (dual_mem hΩ ha).eLpNorm_lt_top, ?_⟩
   · rw [Measure.volume_eq_prod, ← Measure.prod_restrict]
     exact hu.aestronglyMeasurable
   · filter_upwards [hu.aestronglyMeasurable.prodMk_left, hu.integrable_sq.prod_right_ae]
@@ -347,8 +348,8 @@ public theorem time_derivative_of_smooth (hΩ : IsBoundedC3Domain Ω)
   · have h : MemLp (fun t => eLpNorm (u t) 2 σ) 2 τ := by
       have h := hu.eLpNorm_lt_top
       rw [cylinder_norm_eq hu.aestronglyMeasurable (by norm_num) (by simp)] at h
-      exact h
-    exact h.mono_exponent (by norm_num)
+      exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 h
+    exact (h.mono_exponent (p := 1) (by norm_num)).eLpNorm_lt_top
   intro ζ D hζ θ hθ hc hs
   obtain ⟨S, -, hS⟩ := smooth_approximation hΩ
   obtain ⟨hm, ht, hd⟩ := hS ζ D hζ

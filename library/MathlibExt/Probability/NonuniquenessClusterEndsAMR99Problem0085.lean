@@ -1014,7 +1014,7 @@ private lemma joinCoin (q r p : unitInterval)
       Finset.prod_insert, Finset.prod_singleton, MeasurableSpace.measurableSet_top,
       mem_singleton_iff, bernoulliMeasure_apply_of_notMem_of_mem]
     rw [← ENNReal.coe_mul, ENNReal.coe_inj]
-    apply Subtype.ext
+    apply NNReal.eq
     change (1 - (r : ℝ)) * (1 - (q : ℝ)) = 1 - (p : ℝ)
     exact (mul_comm ..).trans hp
   have : IsProbabilityMeasure ((Measure.infinitePi m).map f) :=

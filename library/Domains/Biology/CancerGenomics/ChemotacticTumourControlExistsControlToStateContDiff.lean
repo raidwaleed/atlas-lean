@@ -18,6 +18,7 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.Normed.Module.HahnBanach
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.LinearAlgebra.Transvection.Basic
 import Mathlib.MeasureTheory.Function.Holder
@@ -2469,7 +2470,7 @@ private theorem local_bound {γ : E n → ℝ} {ν : E n} {C : ℝ} (hSD : SD γ
     have h1 : (fun y => v (k + k₀) y • ∇ ζ y) =ᶠ[𝓝 x] fun _ => 0 := by
       filter_upwards [(isClosed_tsupport ζ).isOpen_compl.mem_nhds this] with y hy
       rw [grad_zero_of_notMem hy, smul_zero]
-    rw [h1.fderiv_eq, fderiv_fun_const]; rfl
+    rw [h1.fderiv_eq, fderiv_fun_const]
   have goff : ∀ x ∉ B, ζ x • g x + u x • ∇ ζ x = 0 := fun x hx => by
     rw [hC.off1 x hx, hC.off2 x hx, zero_smul, smul_zero, add_zero]
   have mf2 : ∀ k, MemLp (fun y => ζ y * f y - ⟪∇ (v (k + k₀)) y, ∇ ζ y⟫) 2 (volume.restrict Ω) :=
@@ -3051,9 +3052,9 @@ private theorem embed {Ω : Set (E 3)} (hΩ : IsSmoothBoundedDomain Ω) : ∃ C 
       ((∑ i, eLpNorm (fun y => ⟪g y, bv i⟫) pe (volume.restrict Ω)) +
         ∑ i, ∑ j, eLpNorm (h i j) pe (volume.restrict Ω)) with hM
     have hMf : M < ⊤ := by
-      refine ENNReal.add_lt_top.2 ⟨hmono hu, ENNReal.add_lt_top.2 ⟨?_, ?_⟩⟩
-      · exact ENNReal.sum_lt_top.2 fun i _ => hmono (hgi i)
-      · exact ENNReal.sum_lt_top.2 fun i _ => ENNReal.sum_lt_top.2 fun j _ => hmono (hh i j)
+      refine ENNReal.add_lt_top.2 ⟨(hmono hu).eLpNorm_lt_top, ENNReal.add_lt_top.2 ⟨?_, ?_⟩⟩
+      · exact ENNReal.sum_lt_top.2 fun i _ => (hmono (hgi i)).eLpNorm_lt_top
+      · exact ENNReal.sum_lt_top.2 fun i _ => ENNReal.sum_lt_top.2 fun j _ => (hmono (hh i j)).eLpNorm_lt_top
     refine (sobolev_two (p := pe) (M := M) hu hgi hh wd wh le_self_add (fun i => ?_)
       (fun i j => ?_)).trans_lt (ENNReal.mul_lt_top (ENNReal.natCast_lt_top _) hMf)
     · exact (Finset.single_le_sum (f := fun i => eLpNorm (fun y => ⟪g y, (bv i : E 3)⟫) pe

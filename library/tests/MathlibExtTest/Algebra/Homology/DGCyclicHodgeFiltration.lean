@@ -37,7 +37,9 @@ private noncomputable abbrev coefficientImage (p r : ℤ) : Submodule k (CyclicV
 private theorem coefficientImage_eq (p r : ℤ) :
     coefficientImage C p r = hodgeSubmodule M r (-p) := by
   let H := dg_cyclic_hodge_filtration k A M C
-  rw [coefficientImage, H.inclusion_eq]
+  change LinearMap.range (((H.filtered.filtration.ι.app (op p) ≫ H.baseIso.hom).f r) ≫
+    (C.termIso r).hom).hom = _
+  rw [H.inclusion_eq]
   exact (LinearMap.range_comp_of_range_eq_top _ (H.stepIso p r).toLinearEquiv.range).trans
     (Submodule.range_subtype _)
 

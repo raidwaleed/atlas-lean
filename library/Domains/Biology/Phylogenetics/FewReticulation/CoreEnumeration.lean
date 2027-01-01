@@ -410,7 +410,6 @@ theorem tally_correct {R : Type*} [CommSemiring R] (x : R) (ban : M → M → Bo
     have dis₁ : Disjoint L U := by simp [L,U,Finset.disjoint_left,Finset.mem_image]
     have dis₂ : Disjoint (L ∪ U) F := by
       simp [L,U,F,Finset.disjoint_left,Finset.mem_image]
-      grind
     have expand_eq : enumerate (fun i j => ban i j = true) (d+1) s = (L ∪ U) ∪ F := by
       ext c; simp [enumerate,L,U,F,A,B,E]
     rw [expand_eq]

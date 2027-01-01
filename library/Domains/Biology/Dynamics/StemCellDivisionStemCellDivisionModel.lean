@@ -251,6 +251,7 @@ private lemma cutoff_stable {ω : Ω} {i : ℕ} (hpos : ∀ a, 0 < (ξ (i, a) ω
       have her := ih hr e (by omega) (sub_le_sub_right hu _)
       conv_lhs => rw [truncatedCount]
       conv_rhs => rw [truncatedCount]
+      dsimp only
       split
       · rfl
       · split <;> simp only [hel, her]

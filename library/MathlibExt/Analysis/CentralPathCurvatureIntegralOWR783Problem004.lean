@@ -300,7 +300,7 @@ private lemma exists_columnBasis {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     rw [← Set.image_eq_range]
     have hall : Submodule.span ℝ (Set.range A.col) = (⊤ : Submodule ℝ (Fin m → ℝ)) := by
       apply Submodule.eq_top_of_finrank_eq
-      rw [← rank_eq_finrank_span_cols, hr, Module.finrank_fin_fun]
+      rw [finrank_span_range_col, hr, Module.finrank_fin_fun]
     apply top_unique
     rw [← hall, Submodule.span_le, ← Set.image_univ]
     exact hS.image_subset_span_image_extend (Set.subset_univ _)

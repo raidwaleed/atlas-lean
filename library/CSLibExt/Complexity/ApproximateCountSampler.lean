@@ -166,7 +166,7 @@ private theorem branch (V H : List Bool → Bool) (E : ℕ → List Bool → ℕ
         (a * (sample V E k (p ++ [false])).prob (fun o => o.any H) +
          b * (sample V E k (p ++ [true])).prob (fun o => o.any H)) / (a + b : ℚ) else 0 := by
   dsimp only
-  rw [sample]; split <;> rename_i h
+  rw [sample]; dsimp only; split <;> rename_i h
   · change (𝔼 j, _) = _
     rw [← split_mean _ _ _ _ h]
     apply expect_congr rfl; intro j _

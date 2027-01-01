@@ -16,6 +16,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.CompactSupportIndSheaves
 public import Mathlib.CategoryTheory.ObjectProperty.EpiMono
+import Mathlib.Algebra.Category.Grp.AB
 import Mathlib.CategoryTheory.Abelian.Subcategory
 import Mathlib.CategoryTheory.Limits.FilteredColimitCommutesFiniteLimit
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.AbelianImages

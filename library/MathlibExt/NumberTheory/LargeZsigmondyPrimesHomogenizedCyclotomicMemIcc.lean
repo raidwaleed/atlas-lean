@@ -12,6 +12,7 @@ public import Mathlib.Data.Nat.Totient
 public import MathlibExt.NumberTheory.Cyclotomic.HomogenizedCyclotomic
 
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
+import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Topology.Order.DenselyOrdered
 
 /-!

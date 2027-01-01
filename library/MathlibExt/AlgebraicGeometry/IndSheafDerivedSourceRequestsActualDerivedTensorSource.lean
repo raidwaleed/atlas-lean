@@ -516,7 +516,7 @@ private def peelMap : peel K b hz ⟶ peel L b hL := by
   have w : s ≫ topIncl L b hL = topIncl K b hz ≫ f := by
     apply from_single_hom_ext
     simp [s, topIncl, single_map_f_self]
-  exact ShortComplex.homMk s f (cokernel.map _ _ s f w.symm) w (cokernel.π_desc _ _ _).symm
+  exact ShortComplex.homMk s f (cokernel.map _ _ s f w) w (cokernel.π_desc _ _ _).symm
 
 end Peel
 

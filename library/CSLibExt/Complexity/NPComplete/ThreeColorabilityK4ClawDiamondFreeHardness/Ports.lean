@@ -85,6 +85,7 @@ private theorem perms : ∀ a b c d e f : Color, Rainbow a c e → Rainbow b d f
   unfold Rainbow Permits
   decide +kernel
 
+set_option synthInstance.maxSize 1024 in
 -- In two permutations differing in two positions, the two differing pairs have
 -- the same missing color. The triangle of spare vertices rules this out.
 private theorem copier : ∀ a b c d e f : Color, Rainbow a c e → Rainbow b d f →

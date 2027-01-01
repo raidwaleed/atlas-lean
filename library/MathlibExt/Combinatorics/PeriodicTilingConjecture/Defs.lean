@@ -29,6 +29,7 @@ the main results were proved.
 module
 
 public import Mathlib.Algebra.Module.ZLattice.Basic
+public import Mathlib.GroupTheory.Complement
 
 /-!
 # Definitions for the periodic tiling conjecture

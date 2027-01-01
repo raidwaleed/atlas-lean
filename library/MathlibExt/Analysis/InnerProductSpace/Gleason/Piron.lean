@@ -624,10 +624,11 @@ theorem exists_descent_chain {p s t : EuclideanSpace ℝ (Fin 3)} (hp : ‖p‖ 
       exact hpow
     -- the spiral ends at `ρ ζ`
     have hend : z₀ * (((Real.cos (Complex.arg u / n))⁻¹ : ℝ) : ℂ) ^ n * u = (ρ : ℂ) * ζ := by
-      rw [hu, hρ]
-      field_simp
+      rw [hρ]
+      generalize (Real.cos (Complex.arg u / n))⁻¹ = a
+      rw [hu]
       push_cast
-      ring
+      field_simp
     obtain ⟨c, hc0, hcn, hcmem, hcstep⟩ := spiral_reach u hu1 n hn3
     rw [hend] at hcn
     -- the two extra steps between points of the ray of `ζ`

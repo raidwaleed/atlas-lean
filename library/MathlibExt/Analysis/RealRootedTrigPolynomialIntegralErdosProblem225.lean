@@ -10,6 +10,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Algebra.Order.ToIntervalMod
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Complex.MeanValue
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Fourier.AddCircle
@@ -339,7 +340,7 @@ private lemma integral_pow_eq_zero {w : ℂ → ℂ} (hd : DifferentiableOn ℂ 
   simpa [circleMap] using (h2.resolve_left (by positivity)).symm
 
 -- A bounded analytic function fixing `0` and unimodular on the circle preserves arc length: the two
--- sides agree on the monomials `fourier k`, whose span is dense.
+-- sides agree on the monomials `AddCircle.fourier k`, whose span is dense.
 private lemma integral_comp_inner {w : ℂ → ℂ} (hd : DifferentiableOn ℂ w (ball 0 1))
     (hb : ∀ z ∈ ball (0 : ℂ) 1, ‖w z‖ ≤ 1) (h0 : w 0 = 0) (hm : Measurable w)
     (hc : ∀ᵐ θ : ℝ, ContinuousAt w (exp (θ * I)))
@@ -366,12 +367,12 @@ private lemma integral_comp_inner {w : ℂ → ℂ} (hd : DifferentiableOn ℂ w
     (AddCircle.measurable_mk').comp (measurable_arg.comp (hm.comp (by fun_prop)))
   have hW2 : Measurable fun θ : ℝ => (θ : AddCircle (2 * π)) := AddCircle.measurable_mk'
   have hpow : ∀ k : ℕ, ∫ θ in (0 : ℝ)..(2 * π),
-      fourier k (arg (w (exp (θ * I))) : AddCircle (2 * π)) =
-      ∫ θ in (0 : ℝ)..(2 * π), fourier k (θ : AddCircle (2 * π)) := fun k => by
+      AddCircle.fourier k (arg (w (exp (θ * I))) : AddCircle (2 * π)) =
+      ∫ θ in (0 : ℝ)..(2 * π), AddCircle.fourier k (θ : AddCircle (2 * π)) := fun k => by
     rcases eq_or_ne k 0 with rfl | hk
     · simp
-    have e1 : ∀ x : ℝ, fourier k (x : AddCircle (2 * π)) = exp (x * I) ^ k := fun x => by
-      rw [fourier_coe_apply, ← Complex.exp_nat_mul]
+    have e1 : ∀ x : ℝ, AddCircle.fourier k (x : AddCircle (2 * π)) = exp (x * I) ^ k := fun x => by
+      rw [AddCircle.fourier_coe_apply, ← Complex.exp_nat_mul]
       congr 1
       have : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
       push_cast; field_simp
@@ -386,20 +387,21 @@ private lemma integral_comp_inner {w : ℂ → ℂ} (hd : DifferentiableOn ℂ w
     have := norm_mul_exp_arg_mul_I (w (exp (θ * I)))
     rw [hθ, ofReal_one, one_mul] at this
     rw [this]
-  have hz : ∀ k : ℤ, L _ hW1 (fourier k) = L _ hW2 (fourier k) := by
+  have hz : ∀ k : ℤ, L _ hW1 (AddCircle.fourier k) = L _ hW2 (AddCircle.fourier k) := by
     intro k
-    change ∫ θ in (0 : ℝ)..(2 * π), fourier k _ = ∫ θ in (0 : ℝ)..(2 * π), fourier k _
+    change ∫ θ in (0 : ℝ)..(2 * π), AddCircle.fourier k _ =
+      ∫ θ in (0 : ℝ)..(2 * π), AddCircle.fourier k _
     obtain ⟨m, rfl | rfl⟩ := k.eq_nat_or_neg
     · exact hpow m
-    · simp_rw [fourier_neg]
+    · simp_rw [AddCircle.fourier_neg]
       rw [intervalIntegral.intervalIntegral_conj, intervalIntegral.intervalIntegral_conj, hpow m]
-  have hker : (Submodule.span ℂ (range (@fourier (2 * π)))).topologicalClosure ≤
+  have hker : (Submodule.span ℂ (range (@AddCircle.fourier (2 * π)))).topologicalClosure ≤
       (L _ hW1 - L _ hW2).ker := by
     refine Submodule.topologicalClosure_minimal _ ?_ (ContinuousLinearMap.isClosed_ker _)
     rw [Submodule.span_le]
     rintro _ ⟨k, rfl⟩
     simp [hz k]
-  rw [span_fourier_closure_eq_top] at hker
+  rw [AddCircle.span_fourier_closure_eq_top] at hker
   exact sub_eq_zero.1 (hker (Submodule.mem_top (x := F)))
 
 private lemma integral_norm_one_sub_exp :
@@ -419,10 +421,10 @@ private lemma integral_norm_one_sub_inner {w : ℂ → ℂ} (hd : Differentiable
     (hc : ∀ᵐ θ : ℝ, ContinuousAt w (exp (θ * I)))
     (h1 : ∀ᵐ θ : ℝ, ‖w (exp (θ * I))‖ = 1) :
     ∫ θ in (0 : ℝ)..(2 * π), ‖1 - w (exp (θ * I))‖ = 8 := by
-  let F : C(AddCircle (2 * π), ℂ) := ⟨fun x => (‖1 - fourier 1 x‖ : ℝ), by fun_prop⟩
+  let F : C(AddCircle (2 * π), ℂ) := ⟨fun x => (‖1 - AddCircle.fourier 1 x‖ : ℝ), by fun_prop⟩
   have e1 : ∀ x : ℝ, F (x : AddCircle (2 * π)) = (‖1 - exp (x * I)‖ : ℝ) := fun x => by
-    change ((‖1 - fourier 1 (x : AddCircle (2 * π))‖ : ℝ) : ℂ) = _
-    rw [fourier_coe_apply]
+    change ((‖1 - AddCircle.fourier 1 (x : AddCircle (2 * π))‖ : ℝ) : ℂ) = _
+    rw [AddCircle.fourier_coe_apply]
     have : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
     congr 5
     push_cast; field_simp

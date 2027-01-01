@@ -33,7 +33,7 @@ private theorem cut_refines (v : Perm D) {x y : D} (h : v.SameCycle x y) :
     SameCycle.setoid (v * swap x y) ≤ SameCycle.setoid v := by
   apply sameCycle_setoid_le_iff.mpr
   intro d
-  apply SameCycle.apply_right
+  refine SameCycle.apply_right (y := swap x y d) ?_
   by_cases left : d = x
   · simpa [left] using h
   by_cases right : d = y

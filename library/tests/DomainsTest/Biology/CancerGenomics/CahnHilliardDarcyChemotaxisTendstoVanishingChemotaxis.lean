@@ -197,14 +197,15 @@ theorem isSobolevWitness_const (k : ℕ) (ℓ : ℝ≥0∞) (c t : ℝ) :
 theorem witnessSobolevNorm_const_lt_top (k : ℕ) (c t : ℝ) :
     (witnessSobolevNorm k 2 (ball (0 : E 3) 1) fun α => constWitness c α t) < ⊤ := by
   refine ENNReal.sum_lt_top.mpr fun α hα => ?_
-  exact ((isSobolevWitness_const k 2 c t).2 α (Finset.mem_filter.mp hα).2).1
+  exact ((isSobolevWitness_const k 2 c t).2 α (Finset.mem_filter.mp hα).2).1.eLpNorm_lt_top
 
 theorem bochnerSobolevNorm_const_lt_top (k : ℕ) (s : ℝ≥0∞) (c : ℝ) :
     bochnerSobolevNorm k 2 s (ball (0 : E 3) 1) 1 (constWitness c) < ⊤ := by
   have h : (fun t => witnessSobolevNorm k 2 (ball (0 : E 3) 1) fun α => constWitness c α t) =
       fun _ => witnessSobolevNorm k 2 (ball (0 : E 3) 1) fun α => constWitness c α 0 := rfl
   rw [bochnerSobolevNorm, h]
-  exact memLp_const_eNorm (by simpa using (witnessSobolevNorm_const_lt_top k c 0).ne)
+  exact (memLp_const_eNorm
+    (by simpa using (witnessSobolevNorm_const_lt_top k c 0).ne)).eLpNorm_lt_top
 
 theorem isBochnerSobolev_const (k : ℕ) (s : ℝ≥0∞) (c : ℝ) :
     IsBochnerSobolev k 2 s (ball (0 : E 3) 1) 1 (fun _ _ => c) (constWitness c) :=
@@ -290,8 +291,9 @@ theorem coefficientAssumptions_feedModel {χ : ℝ} (h0 : 0 < χ) (h1 : χ ≤ 1
 theorem dataAssumptions_feedModel : DataAssumptions feedModel (ball (0 : E 3) 1) 1 := by
   obtain ⟨h1, h2, h3, -⟩ := dataAssumptions_exampleModel (ball (0 : E 3) 1) 1
   refine ⟨h1, h2, h3, measurable_const, ?_, memLp_const 1, _, isSobolevWitness_const 1 2 1 0⟩
-  exact memLp_const_eNorm (c := eLpNorm (fun _ : E 3 => (1 : ℝ)) 2
-    (surfaceMeasure (ball (0 : E 3) 1))) (by rw [eNorm_eq_self]; exact (memLp_const 1).ne)
+  exact (memLp_const_eNorm (c := eLpNorm (fun _ : E 3 => (1 : ℝ)) 2
+    (surfaceMeasure (ball (0 : E 3) 1)))
+      (by rw [eNorm_eq_self]; exact (memLp_const 1).eLpNorm_ne_top)).eLpNorm_lt_top
 
 /-- The state `φ = 1`, `σ = 1`, `μ = 2 - χ`, `p = 0`, `v = 0` is a weak solution for every
 chemotaxis coefficient `χ` and boundary constant `b`. -/
@@ -365,7 +367,7 @@ theorem exists_normSum_feedSolution_le :
       (feedSolution χ b).normSum ≤ C := by
   have hconst : ∀ (s : ℝ≥0∞) {a : ℝ≥0∞}, a < ⊤ →
       eLpNorm (fun _ : ℝ => a) s (volume.restrict (Ioo 0 1)) < ⊤ := fun s a ha =>
-    memLp_const_eNorm (by simpa using ha.ne)
+    (memLp_const_eNorm (by simpa using ha.ne)).eLpNorm_lt_top
   set tr := eLpNorm (fun _ : ℝ => eLpNorm (fun _ : E 3 => (1 : ℝ)) 2
     (surfaceMeasure (ball (0 : E 3) 1))) 2 (volume.restrict (Ioo 0 1)) with htr
   have hB := bochnerSobolevNorm_const_lt_top
@@ -383,7 +385,7 @@ theorem exists_normSum_feedSolution_le :
       ENNReal.add_lt_top.mpr ⟨ENNReal.add_lt_top.mpr ⟨ENNReal.add_lt_top.mpr ⟨hB _ _ _, hB _ _ _⟩,
       hconst _ (dualNorm_one_lt_top (by norm_num))⟩, by simp⟩, hB _ _ _⟩,
       hconst _ (dualNorm_one_lt_top (by norm_num))⟩, by simp⟩, hB _ _ _⟩, hB _ _ _⟩,
-      hconst _ (memLp_const 1)⟩).ne
+      hconst _ (memLp_const 1).eLpNorm_lt_top⟩).ne
   · intro χ b h0 h1 _ hb
     have hμ := bochnerSobolevNorm_const_mono 1 2 (c := 2 - χ) (c' := 2)
       (by rw [abs_of_pos (by linarith), abs_two]; linarith)

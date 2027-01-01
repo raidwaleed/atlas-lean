@@ -14,6 +14,7 @@ public import Mathlib.Topology.Order.MonotoneConvergence
 import Mathlib.Basic.ENNReal.BigOperators
 import Mathlib.Order.CompletePartialOrder
 import Mathlib.Order.FixedPoints
+import Mathlib.Order.FixedPoints.Kleene
 
 /-!
 # Dynamic programming with nonnegative costs

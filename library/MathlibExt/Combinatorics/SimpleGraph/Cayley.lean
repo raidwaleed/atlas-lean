@@ -11,6 +11,7 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 public import MathlibExt.Combinatorics.SimpleGraph.MatrixTree
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.Tactic.Ring
 

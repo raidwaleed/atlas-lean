@@ -37,7 +37,6 @@ private lemma coeff_line (u : Fin 2 → ℤ) :
   simp only [line, AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_single, Finsupp.add_apply,
     Finsupp.single_apply, Finset.mem_insert, Finset.mem_singleton]
   split_ifs <;> simp_all
-  tauto
 
 private lemma line_support : line.coeff.support = {0, ex, ey} := by
   ext u

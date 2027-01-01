@@ -228,7 +228,7 @@ private theorem hasOddChord_of_isIntervalGraph {n : ℕ} {G : SimpleGraph (Fin n
     intro a b hne heq
     have ha : a % ℓ ≤ ℓ - 1 := by have := Nat.mod_lt a (by omega : 0 < ℓ); omega
     have hb : b % ℓ ≤ ℓ - 1 := by have := Nat.mod_lt b (by omega : 0 < ℓ); omega
-    exact hne (hc.getVert_injOn' ha hb heq)
+    exact hne (hc.getVert_injOn' (Set.mem_Iio.2 (by omega)) (Set.mem_Iio.2 (by omega)) heq)
   have hmod_ne : ∀ a i j : ℕ, i < ℓ → j < ℓ → i ≠ j → (a + i) % ℓ ≠ (a + j) % ℓ := by
     intro a i j hi hj hij h
     have h1 : (a + i) % ℓ = (a % ℓ + i) % ℓ := by rw [Nat.add_mod, Nat.mod_eq_of_lt hi]

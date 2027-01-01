@@ -403,9 +403,9 @@ private theorem exists_three_of_one_lt {B : G.toSimpleGraphInclusive.Subgraph}
   obtain ⟨e₁, he₁, e₂, he₂, hne⟩ :=
     (Set.one_lt_ncard (Set.finite_of_ncard_pos (by omega))).mp h
   induction e₁ with
-  | h a b =>
+  | mk a b =>
   induction e₂ with
-  | h c d =>
+  | mk c d =>
   rw [Subgraph.mem_edgeSet] at he₁ he₂
   by_cases hc : c = a ∨ c = b
   · by_cases hd : d = a ∨ d = b

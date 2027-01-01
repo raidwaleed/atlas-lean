@@ -11,6 +11,7 @@ module
 public import CSLibExt.Computability.Complexity.PSPACEL.Internal.UniversalSim.Machine
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 

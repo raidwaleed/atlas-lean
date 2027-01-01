@@ -1216,7 +1216,8 @@ theorem mem_tangent_iff {k : Type*} [Field k] {m n r : ℕ}
       simp
     have hm : r ≤ m := hA ▸ Matrix.rank_le_height A
     have hn : r ≤ n := hA ▸ Matrix.rank_le_width A
-    have hrank : Module.finrank k (LinearMap.range (Matrix.toLin' A)) = r := hA
+    have hrank : Module.finrank k (LinearMap.range (Matrix.toLin' A)) = r := by
+      rw [Matrix.toLin'_apply', Matrix.finrank_range_mulVecLin]; exact hA
     have hdim := (Matrix.toLin' A).finrank_range_add_finrank_ker
     simp only [Module.finrank_fin_fun] at hdim
     rcases Nat.lt_or_ge r m with hrm | hrm
@@ -1236,7 +1237,7 @@ theorem mem_tangent_iff {k : Type*} [Field k] {m n r : ℕ}
     · -- `r = m`: the range of `A` is everything.
       have hrm' : r = m := by omega
       have htop : LinearMap.range (Matrix.toLin' A) = ⊤ :=
-        Submodule.eq_top_of_finrank_eq (by simp [hrank, hrm'])
+        Submodule.eq_top_of_finrank_eq (by simp [hrank, hrm']; simp_all)
       have hE : IsEmpty ((Fin (r + 1) ↪ Fin m) × (Fin (r + 1) ↪ Fin n)) :=
         ⟨fun p ↦ by have := Fintype.card_le_of_embedding p.1; simp at this; omega⟩
       refine iff_of_true (hT hE) fun v _ ↦ ?_

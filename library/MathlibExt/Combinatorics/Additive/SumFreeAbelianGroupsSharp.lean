@@ -27,6 +27,7 @@ import Mathlib.Tactic.Module
 import MathlibExt.Combinatorics.Additive.LargeSumFreeSets
 import MathlibExt.Combinatorics.SimpleGraph.MaximalIndependentSets
 import MathlibExt.GroupTheory.FiniteAbelian.SubgroupCount
+import Mathlib.Data.Nat.Choose.Bounds
 
 /-!
 # Sharp upper bound on maximal distinct sum-free sets
@@ -1550,7 +1551,7 @@ private theorem exists_containers {δ η : ℝ} (hδ : 0 < δ) (hη : 0 < η) : 
     have h2k : (2 : ℝ) ^ k ≤ Real.exp (k * 1) := by
       calc (2 : ℝ) ^ k ≤ (Real.exp 1) ^ k :=
             pow_le_pow_left₀ (by norm_num) (by linarith [Real.add_one_le_exp (1 : ℝ)]) k
-        _ = Real.exp (k * 1) := (Real.exp_nat_mul 1 k).symm
+        _ = Real.exp (k * 1) := (by simpa using (Real.exp_nat_mul 1 k).symm)
     have hsqn : Real.sqrt n ≤ n * (η / (4 * d * k)) := by
       have hs : 4 * d * k / η < Real.sqrt n := by
         rw [Real.lt_sqrt (by positivity)]; exact h3

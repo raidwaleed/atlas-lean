@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.CographEdgeDeletionDefs
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import Mathlib.Data.List.Flatten
 
 /-!
 # COGRAPH EDGE DELETION belongs to NP
@@ -47,7 +48,7 @@ private theorem count_edges {n K : ℕ} {E : Edges} (hw : WellFormed (n, E, K)) 
       exact ((hw.2 e (hm he)).2.2.2 (hs.symm ▸ hm hf)).elim
   · intro z hz
     induction z using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       rw [mem_edgeSet, edgeGraph, fromRel_adj] at hz
       rcases hz.2 with h | h
       · exact ⟨(a.val, b.val), List.mem_toFinset.mpr h, rfl⟩

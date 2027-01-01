@@ -225,7 +225,7 @@ private lemma classOne : NumberField.classNumber K=1 := by
       div_le_div_of_nonneg_left (by norm_num) (by norm_num) Real.pi_gt_three.le
     calc _ ≤ (4/3:ℝ)^InfinitePlace.nrComplexPlaces K := by gcongr
          _ ≤ _ := pow_le_pow_right₀ (by norm_num) (by omega)
-  rw [rank,absDisc] at h; norm_num at h
+  rw [NumberField.minkowskiNormBound, rank,absDisc] at h; norm_num at h
   have absLt : (I.val.absNorm:ℝ)<4 := by
     calc _ ≤ _ := h
          _ ≤ (4/3:ℝ)^2*(24/256*21) := by gcongr; norm_num

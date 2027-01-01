@@ -1,11 +1,11 @@
 # Recovering a coordinate recursively from formal ghosts
 
-Let $d$ be a natural number whose image in a commutative ring $R$ with identity is a unit. Use independent variables $Y_0,Y_1,\ldots$ for the prescribed ghost coordinates. The inverse coordinate polynomials $U_n\in R[Y_0,Y_1,\ldots]$ satisfy
+Let $p$ be a prime number whose image in a commutative ring $R$ with identity is a unit. Use independent variables $Y_0,Y_1,\ldots$ for the prescribed ghost coordinates. The inverse coordinate polynomials $U_n\in R[Y_0,Y_1,\ldots]$ satisfy
 
-$$U_n=\left(Y_n-\sum_{i=0}^{n-1}d^i U_i^{\,d^{n-i}}\right)(d^{-1})^n.$$
+$$U_n=\left(Y_n-\sum_{i=0}^{n-1}p^i U_i^{\,p^{n-i}}\right)(p^{-1})^n.$$
 
-The sum runs only over earlier coordinates and is empty at $n=0$, when $U_0=Y_0$. All coefficients and the inverse of $d$ in this formula are taken in $R$. Primality of the natural parameter is not needed for this polynomial identity.
+The sum runs only over earlier coordinates and is empty at $n=0$, when $U_0=Y_0$. All coefficients and the inverse of $p$ in this formula are taken in $R$.
 
 ## Sources
 
-- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [xInTermsOfW_eq](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/WittPolynomial.lean#L195 "xInTermsOfW_eq").
+- Mathlib, revision `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`: [xInTermsOfW_eq](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RingTheory/WittVector/WittPolynomial.lean#L166 "xInTermsOfW_eq").

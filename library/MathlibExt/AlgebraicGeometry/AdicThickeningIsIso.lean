@@ -47,6 +47,7 @@ import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 import Mathlib.RingTheory.Filtration
 import Mathlib.RingTheory.Localization.Away.Basic
 import Mathlib.RingTheory.Nakayama
+import Mathlib.RingTheory.Finiteness.Nakayama
 
 /-!
 # Isomorphisms of projective schemes detected on adic thickenings

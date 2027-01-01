@@ -25,6 +25,8 @@ import Mathlib.RingTheory.DedekindDomain.Basic
 import Mathlib.RingTheory.Int.Basic
 import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.Topology.Algebra.Module.Cardinality
+import Mathlib.Analysis.Analytic.Uniqueness
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Rational values of the generalized Fibonacci zeta function

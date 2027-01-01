@@ -216,18 +216,8 @@ lemma rightDerivedSingleIsoOfResolution_naturality
       have hcomm := φ.ι_f_zero_comp_hom_f_zero
       erw [CochainComplex.single₀_map_f_zero] at hcomm
       exact hcomm) F n
-  dsimp only [rightDerivedSingleIsoOfResolution, Iso.trans_hom, Iso.symm_hom,
-    Functor.mapIso_hom, Iso.app_hom, Iso.app_inv]
-  simp only [Functor.comp_map, Category.assoc] at h₂ h₄ ⊢
-  erw [reassoc_of% h₁, reassoc_of% h₂, reassoc_of% h₃]
-  exact congrArg (fun α :
-      ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).homology n ⟶
-        (F.rightDerived n).obj Y =>
-    (DerivedCategory.homologyFunctor D (n : ℤ)).map
-        (rightDerivedSingleResolutionIso F d hF ρ ι hι RF ε I).hom ≫
-      (DerivedCategory.homologyFunctorFactors D (n : ℤ)).hom.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I.cochainComplex) ≫
-      (mappedExtendedHomologyIso F I.cocomplex n).hom ≫ α) h₄.symm
+  exact ((CommSq.mk h₁.symm).horiz_comp ((CommSq.mk h₂.symm).horiz_comp
+    ((CommSq.mk h₃.symm).horiz_comp (CommSq.mk h₄)))).w.symm
 
 private def singleCyclesHom (X : C) :
     F.obj X ⟶ ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -351,17 +341,11 @@ lemma rightDerivedSingleZeroUnit_comp_comparison {X : C} (I : InjectiveResolutio
       HomologicalComplex.homologyπ_naturality_assoc,
       HomologicalComplex.homologyπ_extendHomologyIso_hom,
       ← HomologicalComplex.cyclesMap_comp_assoc]
-  have hext : (mappedExtendedHomologyIso F I.cocomplex 0).hom =
-      homologyMap t 0 ≫
-        (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).extendHomologyIso
-          ComplexShape.embeddingUpNat (j := 0) (j' := 0) rfl).hom := rfl
   dsimp only [rightDerivedSingleZeroUnit, rightDerivedSingleIsoOfResolution,
     mappedExtendedHomologyIso, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom,
     Iso.app_hom, Iso.app_inv]
   simp only [Functor.map_comp, Category.assoc]
   erw [reassoc_of% hunit, reassoc_of% hfactor]
-  erw [hext]
-  simp only [Category.assoc]
   change singleCyclesHom F X ≫ FS.homologyπ 0 ≫ homologyMap g 0 ≫ homologyMap t 0 ≫
       (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).extendHomologyIso
         ComplexShape.embeddingUpNat (j := 0) (j' := 0) rfl).hom ≫

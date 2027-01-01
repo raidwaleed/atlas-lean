@@ -363,7 +363,9 @@ private theorem exists_coeffs (hM : M.Assumptions) (R : ℝ) :
   obtain ⟨hB, hB₁, hB₂, hB₃, hR, hK⟩ := hB
   have bound {f : Field} {r : ℝ} (hf : eLpNorm f ⊤ Q[M] ≤ ENNReal.ofReal r) :
       ∀ᵐ w ∂Q[M], |f w| ≤ |r| := by
-    refine (Maj.of_memLp (p := ⊤) (hf.trans_lt ENNReal.ofReal_lt_top) ?_).ae_le
+    refine (Maj.of_memLp (p := ⊤)
+      ((memLp_iff_eLpNorm_of_ne_zero ENNReal.top_ne_zero).2 (hf.trans_lt ENNReal.ofReal_lt_top))
+        ?_).ae_le
     refine (ENNReal.toReal_mono ENNReal.ofReal_ne_top hf).trans ?_
     rw [ENNReal.toReal_ofReal']
     exact max_le (le_abs_self r) (abs_nonneg r)

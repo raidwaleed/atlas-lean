@@ -87,7 +87,7 @@ private theorem norm_pi {R : Type*} [CommRing R] : ∀ {ι : Type*} [Fintype ι]
     simp [Algebra.norm_of_subsingleton]
   · intro α _ ih A _ _ _ _ f
     rw [← Algebra.norm_eq_of_algEquiv
-        (AlgEquiv.ofRingEquiv (f := RingEquiv.piOptionEquivProd) fun _ => rfl) f,
+        (AlgEquiv.ofCommutes RingEquiv.piOptionEquivProd fun _ => rfl) f,
       Algebra.norm_prod, Fintype.prod_option]
     exact congrArg _ (ih _)
 

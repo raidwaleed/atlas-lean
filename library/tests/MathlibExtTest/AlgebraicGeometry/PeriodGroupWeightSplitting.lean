@@ -121,6 +121,7 @@ example : result.weight 0 = 2 ∧ result.weight 1 = -1 := by
     by_contra! h
     have he := coeff m
     rcases hm with rfl | rfl <;> norm_num [weights, T_apply, h.1, h.2] at he
+    all_goals grind
   have hd := result.dominant (show (0 : Fin 2) ≤ 1 by decide)
   rcases occurs (-1) (Or.inl rfl) with h | h <;> rcases occurs 2 (Or.inr rfl) with h' | h' <;>
     omega

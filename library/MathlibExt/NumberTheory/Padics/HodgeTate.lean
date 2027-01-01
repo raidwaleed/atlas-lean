@@ -290,7 +290,7 @@ theorem eq_single_of_forall_exists_smul_eq (K : IntermediateField ℚ_[p] (Padic
   · have hq : b.coeff n / b.coeff k = 0 := by
       refine
         eq_zero_of_forall_mem_fixingSubgroup_cyclotomicScalar_zpow_smul_completionGalois_eq_self
-          p K (sub_ne_zero.2 (Ne.symm hkn)) fun σ hσ => ?_
+          p K (sub_ne_zero.2 hkn) fun σ hσ => ?_
       obtain ⟨u, hu⟩ := h σ hσ
       have hn := congrArg (fun f => f.coeff n) hu
       have hk' := congrArg (fun f => f.coeff k) hu

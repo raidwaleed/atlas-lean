@@ -112,7 +112,7 @@ private theorem feasible_of_clique {S : Finset ℕ} (hS : ∀ v ∈ S, v < n)
         (D.image fun e => s(e.1, e.2) : Finset (Sym2 ℕ)) := by
       rintro _ ⟨z, hz, rfl⟩
       induction z using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         refine Finset.mem_coe.mpr (Finset.mem_image.mpr ?_)
         rcases hz.1.2 with h | h
         · exact ⟨_, del h hz.2, rfl⟩

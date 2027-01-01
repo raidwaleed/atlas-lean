@@ -97,8 +97,8 @@ private theorem chain_radius :
   rw [quasispectrum_eq_spectrum_union_zero, chain, Matrix.spectrum_smul_one] at hz
   rcases hz with hz | hz
   · have hz' : z = (1 / 2 : ℝ) := Set.mem_singleton_iff.mp hz
-    rw [hz']
-    norm_num [← Complex.ofReal_div, Complex.nnNorm_real]
+    rw [hz', ← ofReal_norm, Complex.norm_real, ENNReal.ofReal_lt_one]
+    norm_num
   · have hz' : z = 0 := Set.mem_singleton_iff.mp hz
     simp [hz']
 

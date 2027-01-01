@@ -43,6 +43,7 @@ import MathlibExt.NumberTheory.ModularForms.OldForms
 import MathlibExt.NumberTheory.ModularForms.StrictPeriodsGamma0
 import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
 import Mathlib.NumberTheory.ModularForms.NormTrace
+import Mathlib.Analysis.Normed.Group.Tannery
 
 @[expose] public section
 

@@ -605,7 +605,7 @@ private theorem spectralRadius_vecMulVec (u v : Fin 3 → ℂ) :
     spectralRadius ℂ (vecMulVec u v) = ‖v ⬝ᵥ u‖₊ := by
   rw [spectralRadius, quasispectrum_eq_spectrum_union_zero, spectrum_vecMulVec,
     Set.union_singleton, Set.insert_eq_of_mem (Set.mem_insert _ _), iSup_insert, iSup_singleton]
-  simp
+  simp [eNorm_eq_nnNorm]
 
 /-- For $\lambda \ge 0$, $\alpha \le 1$, $\gamma_L, f \ge 0$, $r > 0$ and
 $D = \gamma_L(f + \gamma_L + r) + \alpha f(\beta(r + \gamma_L) - \gamma_L) > 0$ (so that $V$ is

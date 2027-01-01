@@ -166,6 +166,7 @@ private lemma reverse_one_sub_X_pow {K : Type*} [Field K] (r : ℕ) :
       · rw [Polynomial.revAt_eq_self_of_lt (by omega)]
         simp only [Polynomial.coeff_sub, Polynomial.coeff_one, Polynomial.coeff_X,
           ite_eq_right h0, ite_eq_right (Ne.symm h1), sub_zero]
+        grind
 
 private lemma reverse_X_sub_one_pow {K : Type*} [Field K] (r : ℕ) :
     ((X - 1 : Polynomial K) ^ r).reverse = (1 - X) ^ r := by

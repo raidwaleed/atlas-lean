@@ -15,6 +15,7 @@ public import MathlibExt.Analysis.Normed.Algebra.NonUnitalSubalgebra.Quotient
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Algebra.Star.StarAlgHom
 
+import Mathlib.Algebra.Order.Star.Unitization
 import Mathlib.Analysis.CStarAlgebra.ApproximateUnit
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Range
 import Mathlib.Analysis.CStarAlgebra.Hom
@@ -392,6 +393,7 @@ private theorem norm_compression_le (e b : B)
     _ ≤ (1 * ‖(b : B⁺¹)‖) * 1 := by gcongr
     _ = ‖b‖ := by simp [Unitization.norm_inr]
 
+open scoped ComplexOrder in
 private theorem exists_complementary_contraction_norm_sub_mul_lt
     [IsClosed (T : Set B)] (i : T) {ε : ℝ} (hε : 0 < ε) :
     ∃ e : T, star (e : B) = e ∧ ‖e‖ ≤ 1 ∧
@@ -410,9 +412,9 @@ private theorem exists_complementary_contraction_norm_sub_mul_lt
     have he0' : ((0 : T) : B) ≤ (e : B) := Subtype.coe_le_coe.mpr he0
     simpa only [NonUnitalStarSubalgebra.coe_zero T] using he0'
   have heIcc : ((e : B) : B⁺¹) ∈ Set.Icc 0 1 := by
-    refine ⟨Unitization.inr_nonneg_iff.mpr he0B, ?_⟩
+    refine ⟨(Unitization.inr_nonneg_iff ℂ).mpr he0B, ?_⟩
     rw [← CStarAlgebra.norm_le_one_iff_of_nonneg _
-        (Unitization.inr_nonneg_iff.mpr he0B),
+        ((Unitization.inr_nonneg_iff ℂ).mpr he0B),
       Unitization.norm_inr]
     exact he1
   have hOneSub : ‖1 - ((e : B) : B⁺¹)‖ ≤ 1 := by

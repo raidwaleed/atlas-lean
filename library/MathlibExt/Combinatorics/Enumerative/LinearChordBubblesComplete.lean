@@ -87,7 +87,7 @@ private theorem diagram_iff_cycleType {n : ℕ} (π : Equiv.Perm (Fin (2 * n))) 
   have hsum := π.sum_cycleType
   constructor
   · intro h
-    have hs : π.support = univ := eq_univ_of_forall fun i => Equiv.Perm.mem_support.mpr (h i).1
+    have hs : π.supportFinset = univ := eq_univ_of_forall fun i => Equiv.Perm.mem_supportFinset_iff.mpr (h i).1
     have hpow : π ^ 2 = 1 := Equiv.ext fun i => (h i).2
     have htype := Equiv.Perm.cycleType_of_pow_prime_eq_one hpow
     rw [htype, hs] at hsum
@@ -96,11 +96,11 @@ private theorem diagram_iff_cycleType {n : ℕ} (π : Equiv.Perm (Fin (2 * n))) 
   · intro h
     have hpow : π ^ 2 = 1 := Equiv.Perm.pow_prime_eq_one_iff.mpr fun c hc =>
       Multiset.eq_of_mem_replicate (h ▸ hc)
-    have hs : π.support = univ := by
+    have hs : π.supportFinset = univ := by
       apply eq_univ_of_card
       simp [← hsum, h, mul_comm]
     intro i
-    exact ⟨Equiv.Perm.mem_support.mp (hs ▸ mem_univ i), DFunLike.congr_fun hpow i⟩
+    exact ⟨Equiv.Perm.mem_supportFinset_iff.mp (hs ▸ mem_univ i), DFunLike.congr_fun hpow i⟩
 
 private theorem card_diagrams (n : ℕ) : ((diagrams n).card : ℚ) = D n := by
   classical
@@ -2090,7 +2090,7 @@ public theorem bubbleCount_formal_laplace_closed_form :
       have hmem := Finset.mem_antidiagonal.mp hx
       have hne : x.1 ≠ idx 2 0 0 := fun h1 => by
         have h0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hmem
-        simp only [Finsupp.add_apply, h1, idx_apply_zero] at h0; omega
+        simp only [add_apply, h1, idx_apply_zero] at h0; omega
       rw [MvPowerSeries.coeff_monomial, ite_eq_right hne, zero_mul]
   -- Show that for every `k : ℕ`, `(2k)! * coeff (idx (2k) p n) integrand` matches `D k * coeff G1`.
   have hterm_even : ∀ k : ℕ,

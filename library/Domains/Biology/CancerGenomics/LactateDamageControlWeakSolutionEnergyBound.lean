@@ -2067,7 +2067,8 @@ private theorem slice_nrm (D : C2Domain d) (T : ℝ) {f : ℝ → E d → ℝ}
       rw [← h2, nrm, Real.eNorm_of_nonneg ENNReal.toReal_nonneg, ENNReal.ofReal_toReal h3.ne]
     exact le_antisymm ((ENNReal.pow_le_pow_left_iff two_ne_zero).1 h2.le)
       ((ENNReal.pow_le_pow_left_iff two_ne_zero).1 h2.ge)
-  exact ⟨hlt, by rw [MemLp, heq]; exact hfin, heq⟩
+  exact ⟨hlt.mono fun _ h => (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 h,
+    by rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, heq]; exact hfin, heq⟩
 
 /-- A slice bound that is square integrable in time bounds the norm in `L²(Q)`. -/
 private theorem l2Q_le_of_slice (D : C2Domain d) (T : ℝ) {f : ℝ → E d → ℝ}
@@ -5245,7 +5246,7 @@ private theorem sobolev_L4 (D : C2Domain d) (hd : d = 2 ∨ d = 3) : ∃ C : ℝ
     rw [← h1.liminf_eq]
     exact liminf_le_liminf (Eventually.of_forall fun n => hb (ns n))
   have hfin : (C : ℝ≥0∞) * b ≠ ⊤ := ENNReal.mul_ne_top ENNReal.coe_ne_top hbfin
-  refine ⟨hle.trans_lt hfin.lt_top, ?_⟩
+  refine ⟨(memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 (hle.trans_lt hfin.lt_top), ?_⟩
   refine (ENNReal.toReal_mono hfin hle).trans (le_of_eq ?_)
   rw [ENNReal.toReal_mul, ENNReal.toReal_add hf.1.eLpNorm_ne_top
     (ENNReal.sum_ne_top.2 fun i _ => (hf.2 i).1.eLpNorm_ne_top),
@@ -10044,7 +10045,8 @@ private theorem exists_curry [SecondCountableTopology (Lp ℝ 2 ν)] {f : α × 
     have e' : N 0 t = eLpNorm (fun x => g (t, x)) 2 ν ^ 2 := by rw [e]; simp [N]
     rw [e']
     exact ⟨fun h => ENNReal.pow_lt_top h.eLpNorm_lt_top, fun h =>
-      (ENNReal.pow_lt_top_iff.1 h).resolve_right two_ne_zero⟩
+      (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+        ((ENNReal.pow_lt_top_iff.1 h).resolve_right two_ne_zero)⟩
   let F (t : α) : Lp ℝ 2 ν :=
     if h : MemLp (fun x => g (t, x)) 2 ν then h.toLp _ else 0
   have hA : MeasurableSet {t | MemLp (fun x => g (t, x)) 2 ν} := by
@@ -10108,7 +10110,8 @@ private theorem exists_curry [SecondCountableTopology (Lp ℝ 2 ν)] {f : α × 
         eLpNorm_congr_ae ht.coeFn_toLp]
     exact le_antisymm ((ENNReal.pow_le_pow_left_iff two_ne_zero).1 h2.le)
       ((ENNReal.pow_le_pow_left_iff two_ne_zero).1 h2.ge)
-  refine ⟨F, by rw [MemLp, hnorm]; exact hf.eLpNorm_lt_top, ?_, hnorm⟩
+  refine ⟨F, by rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, hnorm]; exact hf.eLpNorm_lt_top,
+    ?_, hnorm⟩
   filter_upwards [hfin, Measure.ae_ae_of_ae_prod hfg] with t ht h1
   have e2 : F t = ht.toLp _ := dite_eq_left ht
   rw [e2]
@@ -10465,7 +10468,8 @@ private theorem window {β : ℝ → ℝ} (hβ : MemLp β 2 volume) {h : ℝ} (h
         rw [lintegral_const, Measure.restrict_apply_univ, hfin]
         ring
   rw [e1]
-  exact ⟨lt_of_le_of_lt key (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hβ.eLpNorm_lt_top), key⟩
+  exact ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    (lt_of_le_of_lt key (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hβ.eLpNorm_lt_top)), key⟩
 
 private theorem lp_abs_le {D : C2Domain d} {a g c : HS D} {L : ℝ}
     (h : ∀ᵐ x ∂(volume.restrict D.carrier), |a x| ≤ g x + L * |c x|) :
@@ -12133,7 +12137,8 @@ private theorem slice_est (P : Model d) (hP : P.Hypotheses) : ∃ C₁ C₂ : �
         (P.dom.linftyL2 P.T (fun t x => P.f t x i)).toReal := ae_all_iff.2 fun i => by
     filter_upwards [ENNReal.ae_le_essSup (μ := volume.restrict (Ioo 0 P.T))
       (fun t => eLpNorm (fun x => P.f t x i) 2 (volume.restrict P.dom.carrier))] with t ht
-    exact ⟨ht.trans_lt (hP.f_bounded i), ENNReal.toReal_mono (hP.f_bounded i).ne ht⟩
+    exact ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (ht.trans_lt (hP.f_bounded i)),
+      ENNReal.toReal_mono (hP.f_bounded i).ne ht⟩
   have f2 : ∀ᵐ t ∂(volume.restrict (Ioo 0 P.T)), ∀ i j,
       MemLp (s.Du i j t) 2 (volume.restrict P.dom.carrier) ∧
       MemLp (s.Dw i j t) 2 (volume.restrict P.dom.carrier) ∧
@@ -13388,7 +13393,8 @@ private theorem memLp_of_linfty (D : C2Domain d) (T : ℝ) {f : ℝ → E d → 
     refine (lintegral_mono_ae h2).trans_lt ?_
     rw [lintegral_const]
     exact ENNReal.mul_lt_top (ENNReal.pow_lt_top h) (by simp)
-  exact (ENNReal.pow_lt_top_iff.1 h1).resolve_right two_ne_zero
+  exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    ((ENNReal.pow_lt_top_iff.1 h1).resolve_right two_ne_zero)
 
 /-- The body force as an `L²`-valued function. -/
 private theorem exists_load (P : Model d) (hP : P.Hypotheses) :

@@ -400,7 +400,8 @@ theorem hidden_spectralRadius_lt_one {H : Type*} [Fintype H] (D : Matrix H H ℂ
   have hnorm : ‖D‖₊ ≤ r := by
     rw [linfty_opNNNorm_def]
     exact Finset.sup_le fun i _ => h i
-  exact (spectralRadius_le_nnNorm (𝕜 := ℂ) (a := D)).trans_lt (by exact_mod_cast hnorm.trans_lt hr)
+  exact (spectralRadius_le_eNorm ℂ D).trans_lt
+    (by rw [eNorm_eq_nnNorm]; exact_mod_cast hnorm.trans_lt hr)
 
 /-- For integrable signed lag kernels on positive real lags, form the hidden-to-hidden block of
 signed kernel integrals and regard it as a complex matrix. If each hidden target's total absolute

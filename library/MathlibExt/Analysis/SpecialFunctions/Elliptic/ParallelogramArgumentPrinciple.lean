@@ -12,6 +12,7 @@ public import MathlibExt.Analysis.Complex.ArgumentPrincipleCurve
 public import MathlibExt.Analysis.SpecialFunctions.Elliptic.ArgumentPrincipleSteps
 import Mathlib.Analysis.Meromorphic.NormalForm
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # The argument principle for a parallelogram

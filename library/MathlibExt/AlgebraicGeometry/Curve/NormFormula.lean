@@ -343,7 +343,7 @@ private theorem ideal_eq_prod_fiberCenter {I : Ideal (integralClosureAt F' v)} (
     (Equiv.subtypeEquivRight fun _ => mem_fiberOver v).trans (fiberEquiv F' v)
   refine (Ideal.finprod_heightOneSpectrum_factorization (I := I) hI).symm.trans ?_
   rw [← finprod_comp_equiv e, finprod_eq_prod_of_fintype]
-  exact Finset.prod_congr rfl fun w _ => (e w).maxPowDividing_eq_pow_multiset_count hI
+  exact Finset.prod_congr rfl fun w _ => (e w).maxPowDividing_eq_pow_multiset_count _
 
 theorem conductorIdeal_eq_prod_fiber :
     conductorIdeal (F' := F') v = ∏ w ∈ v.fiberOver F', fiberIdeal v w := by

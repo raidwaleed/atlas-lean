@@ -78,6 +78,7 @@ private theorem block_coeff {n : ℕ} (u v : Upper n)
   · change (-1 : ℤ) ^ 0 * (Finsupp.single (pivot u) 1 (pivot v) -
       Finsupp.single (coneFace 0 false u.val) 1 (pivot v)) = _
     simp [Finsupp.single_apply, zero_ne u v 0 h, (pivot_injective n).eq_iff]
+    simp [eq_comm]
   · intro k _ hk
     simp [nonzero_one_ne u v hk, zero_ne u v k h]
   · simp

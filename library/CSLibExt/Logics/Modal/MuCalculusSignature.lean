@@ -11,6 +11,7 @@ module
 public import CSLibExt.Logics.Modal.MuCalculus
 public import Mathlib.Order.PiLex
 public import Mathlib.SetTheory.Ordinal.Basic
+import Batteries.Data.List.Pairwise
 
 /-!
 # Signatures for a formula of the modal μ-calculus

@@ -205,8 +205,8 @@ theorem pureNashEquilibria_subset_mixedNashEquilibria [DecidableEq ι] [∀ i, F
       simp
     · simp only [ht, ite_false]
       obtain ⟨j, hj⟩ := Function.ne_iff.mp ht
-      have hfactor : (fun i => if s i = t i then (1 : ℝ) else 0) j = 0 := by
-        simp [Ne.symm hj]
+      have hfactor : (fun i => if t i = s i then (1 : ℝ) else 0) j = 0 := by
+        simp [hj]
       exact (Finset.prod_eq_zero (Finset.mem_univ j) hfactor).symm
 
 /-- Mixed Nash equilibria are correlated equilibria (`NashCorrelatedBridge`). -/

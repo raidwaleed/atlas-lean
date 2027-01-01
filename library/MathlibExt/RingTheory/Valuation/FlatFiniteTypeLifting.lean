@@ -213,7 +213,7 @@ private theorem exists_lift_of_domain (R K B : Type*) [CommRing R] [IsDomain R] 
       (MvPolynomial.map_surjective _ residue_surjective))
   -- The fibre at the given parameters is a quotient of the finite special-fibre algebra.
   let Q := RingHom.ker b.toRingHom
-  have : Q.IsPrime := RingHom.ker_isPrime b
+  have : Q.IsPrime := RingHom.ker_isPrime (RingHomClass.toRingHom b)
   let H := (Q.under P).map (algebraMap P B)
   have hJH : J ≤ H := by
     apply Ideal.map_le_iff_le_comap.mpr
@@ -245,7 +245,7 @@ private theorem exists_lift_of_domain (R K B : Type*) [CommRing R] [IsDomain R] 
       rw [MvPolynomial.aeval_X, MvPolynomial.aeval_X]
       exact (hz i).symm
   obtain ⟨s, hs, hv⟩ := quasiFinite_lift R K P B a.toRingHom ha b.toRingHom hba
-  refine ⟨⟨s, fun r => ?_⟩, fun x => DFunLike.congr_fun hv x⟩
+  refine ⟨{ toRingHom := s, commutes' := fun r => ?_ }, fun x => DFunLike.congr_fun hv x⟩
   change s (algebraMap R B r) = r
   rw [IsScalarTower.algebraMap_apply R P B]
   exact (DFunLike.congr_fun hs (C r)).trans (a.commutes r)
@@ -265,7 +265,7 @@ public theorem exists_algHom_lift_residue_of_flat_of_finiteType (R K B : Type*)
     (b : B →ₐ[R] ResidueField R) : ∃ s : B →ₐ[R] R, ∀ x, residue R (s x) = b x := by
   have : IsIntegrallyClosed R := (ValuationRing.integers R K).isIntegrallyClosed
   let J := RingHom.ker b.toRingHom
-  have : J.IsPrime := RingHom.ker_isPrime b
+  have : J.IsPrime := RingHom.ker_isPrime (RingHomClass.toRingHom b)
   obtain ⟨Q, hQ, hprime, hover⟩ := J.exists_ideal_le_liesOver_of_le
     (p := (⊥ : Ideal R)) (q := J.under R) bot_le
   let b' := Ideal.Quotient.liftₐ Q b (fun _ hx => hQ hx)

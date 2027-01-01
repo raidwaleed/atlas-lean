@@ -11,6 +11,7 @@ module
 public import Cslib.Computability.Languages.RegularLanguage
 public import Mathlib.Computability.Language
 public import Mathlib.Computability.RegularExpressions
+import Cslib.Computability.Languages.Language
 
 open scoped Computability
 

@@ -801,7 +801,10 @@ private theorem count_mach {x : Me} (hx : x.ok = true) (n : ℕ) :
     · intro v _; simp only [σ₀, List.length_cons, List.length_nil]; split_ifs <;> omega
     · intro a ha
       have : a = 0 ∨ a = 1 := by simp only [σ₀, List.length_cons, List.length_nil] at ha; omega
-      rcases this with rfl | rfl <;> simp [σ₀, Sh.kd, kf, Fm.ev]
+      rcases this with rfl | rfl
+      · simp only [σ₀, Sh.kd, kf, Fm.ev]
+        rfl
+      · simp [σ₀, Sh.kd, kf, Fm.ev]
     · intro v hv
       simp [σ₀, Sh.top, Sh.kd, show v ≠ 0 by omega]
     · intro y z _ _; simp [σ₀, Sh.T]

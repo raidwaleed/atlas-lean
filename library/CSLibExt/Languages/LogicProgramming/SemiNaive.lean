@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Languages.LogicProgramming.LeastHerbrandModel
+import Mathlib.Data.Set.Lattice.Indexed
 
 /-!
 # Semi-naive evaluation of ground definite programs

@@ -196,8 +196,8 @@ private theorem loop_iff {i : SlitherLinkInstance} {D : List ℕ} {len : ℕ}
     · intro j _ hj
       refine ⟨fun k _ hk he => ?_, fun k _ hk => ?_⟩
       · rw [getD_support p hj.le, getD_support p hk.le] at he
-        exact hp.getVert_injOn' (by change j ≤ p.length - 1; omega)
-          (by change k ≤ p.length - 1; omega) (toN_injective i he)
+        exact hp.getVert_injOn' (by change j < p.length; omega)
+          (by change k < p.length; omega) (toN_injective i he)
       · subst hk
         rw [getD_support p hj.le, getD_support p hj, ← adj_iff]
         exact p.adj_getVert_succ hj

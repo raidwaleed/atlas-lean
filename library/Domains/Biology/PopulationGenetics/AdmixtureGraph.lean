@@ -270,7 +270,7 @@ private theorem prop_eq_one_of_parents_eq_singleton {X Y : V} (hX : G.parents X 
     G.prop X Y = 1 := by
   have hXr : X ≠ G.root := by
     rintro rfl
-    simp [G.parents_root] at hX
+    exact (Finset.singleton_nonempty Y).ne_empty (hX.symm.trans G.parents_root)
   simpa [hX] using G.sum_prop X hXr
 
 /-- The recursion at a tree node `X` with the single parent `Y`: `w X = w Y + 1_{(X, Y)}`. -/

@@ -238,6 +238,7 @@ private lemma monoH (x y : V) (π : J ≃ J) (h : ∀ j, x j ≤ y (π j)) :
   change max _ (max _ _) ≤ _; simp only [max_le_iff]
   exact ⟨(h 0).trans (leH y _), (h 1).trans (leH y _), (h 2).trans (leH y _)⟩
 
+set_option maxHeartbeats 800000 in
 private lemma lowCheck (i : I) (w : W) :
     mn i ≤ height (model i w) ∧ (height (model i w) = mn i ↔ w = best i) := by
   have chk (i : I) :

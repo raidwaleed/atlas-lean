@@ -71,7 +71,7 @@ private def induced (H : Finset (Finset α)) (X : Finset α) : Finset (Finset α
 
 private theorem mem_induced {H : Finset (Finset α)} {X C : Finset α} :
     C ∈ induced H X ↔ C.Nonempty ∧ ∃ D ∈ H, D ∩ X = C := by
-  simp [induced, Finset.nonempty_iff_ne_empty]
+  simp [induced]
 
 /-- The clusters induced on a one-element set by a family containing it are that set alone. -/
 private theorem induced_singleton {H : Finset (Finset α)} {a : α} (ha : {a} ∈ H) :

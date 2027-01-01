@@ -73,7 +73,7 @@ private theorem canAlgHom_antipode_comul (a' : A) :
     TensorProduct.ext' fun u v => by
       simp [Φ, coaction_apply, ← (ℛ R v).eq, TensorProduct.tmul_sum, Finset.mul_sum]
   have h' := LinearMap.congr_fun h (Coalgebra.comul a')
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, ← Coalgebra.coassoc_apply,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ← Coalgebra.coassoc_apply,
     LinearEquiv.symm_apply_apply] at h'
   refine h'.trans ?_
   rw [← LinearMap.comp_apply, LinearMap.map_comp_rTensor, LinearMap.comp_assoc,
@@ -131,8 +131,8 @@ private theorem G_coaction_mem_hopfKer (φ : Module.Dual R B)
   rw [mem_hopfKer_iff]
   set 𝓡 := ℛ R a
   let ψ : A ⊗[R] A →ₗ[R] B := (TensorProduct.rid R B).toLinearMap ∘ₗ φ.lTensor B ∘ₗ
-    TensorProduct.map (π : A →ₗc[R] B).toLinearMap (π : A →ₗc[R] B).toLinearMap
-  have hψ (y z : A) : ψ (y ⊗ₜ[R] z) = φ (π z) • π y := by simp [ψ]
+    TensorProduct.map (CoalgHomClass.toCoalgHom π : A →ₗc[R] B).toLinearMap (CoalgHomClass.toCoalgHom π : A →ₗc[R] B).toLinearMap
+  have hψ (y z : A) : ψ (y ⊗ₜ[R] z) = φ (π z) • π y := by simp [ψ]; congr! <;> simp [eq_comm]
   have hc (c : A) : ∑ i ∈ (ℛ R c).index, φ (π ((ℛ R c).right i)) • π ((ℛ R c).left i)
       = φ (π c) • 1 := by
     rw [← hφ, ← CoalgHomClass.map_comp_comul_apply, ← (ℛ R c).eq]

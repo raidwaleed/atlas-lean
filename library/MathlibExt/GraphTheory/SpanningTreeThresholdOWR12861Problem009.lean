@@ -6336,7 +6336,7 @@ private lemma rand_boost_one [Finite V] (p : I) (G₀ : SimpleGraph V) (Z : Fins
           exact h2
       _ = _ := by
           have h3 : ((p : ℝ) * N) ^ (3 * N) = Real.exp (3 * N * Real.log (p * N)) := by
-            have := Real.exp_nat_mul (Real.log ((p : ℝ) * N)) (3 * N)
+            have := Real.exp_natCast_mul (3 * N) (Real.log ((p : ℝ) * N))
             rw [Real.exp_log (by linarith)] at this
             rw [← this]
             push_cast

@@ -1122,7 +1122,7 @@ theorem rootedSupport_eq_sum_tripartitionSupport [Fintype ι] (P : Profile ι X)
   have h1 : ∀ s, tripartitionSupport P s = ∑ i, ∑ C ∈ bipartitions (P.tree i), g i C s := by
     intro s
     induction s using Sym2.ind with
-    | h A₁ A₂ =>
+    | mk A₁ A₂ =>
       simp only [tripartitionSupport, Sym2.lift_mk, hg, card_filter]
   have h2 : ∀ i, ∀ C ∈ bipartitions (P.tree i), ∑ s ∈ tripartitions H, g i C s =
       if RootedSupports Y H (P.tree i).leaves C then 1 else 0 := by

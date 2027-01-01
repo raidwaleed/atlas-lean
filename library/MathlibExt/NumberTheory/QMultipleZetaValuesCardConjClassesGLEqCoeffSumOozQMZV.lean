@@ -42,6 +42,7 @@ public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceEqSpanOozQMZV
 
 import Mathlib.Algebra.Module.PID
 import Mathlib.Algebra.Polynomial.Module.FiniteDimensional
+import Mathlib.Data.Multiset.Fintype
 import Mathlib.LinearAlgebra.Quotient.Pi
 
 /-!
@@ -299,18 +300,17 @@ private lemma coeff_polyOfCoeffs {d : ℕ} (f : Fin d → K) (n : ℕ) :
   simp only [polyOfCoeffs, Polynomial.coeff_add, Polynomial.coeff_monomial,
     Polynomial.finsetSum_coeff, Finsupp.single_apply]
   by_cases hn : n < d
-  · have hnd : d ≠ n := by omega
+  · have hnd : n ≠ d := by omega
     simp only [dite_eq_left hn, ite_eq_right hnd, zero_add]
     rw [sum_eq_single (⟨n, hn⟩ : Fin d)]
     · simp
     · intro b _ hb
-      exact ite_eq_right fun he => hb (Fin.ext he)
+      exact ite_eq_right fun he => hb (Fin.ext he.symm)
     · simp
   · simp only [dite_eq_right hn]
     rw [sum_eq_zero, add_zero]
-    · simp only [eq_comm (a := d)]
-    · intro b _
-      exact ite_eq_right fun (he : b.val = n) => hn (he ▸ b.isLt)
+    intro b _
+    exact ite_eq_right fun (he : n = b.val) => hn (he ▸ b.isLt)
 
 private lemma polyOfCoeffs_monic {d : ℕ} (f : Fin d → K) :
     (polyOfCoeffs f).Monic ∧ (polyOfCoeffs f).natDegree = d := by

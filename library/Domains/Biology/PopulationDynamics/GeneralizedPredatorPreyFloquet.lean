@@ -354,7 +354,7 @@ theorem floquet_charpoly {r : Rates} {p : ℝ → ℝ × ℝ} {T : ℝ} (hp : r.
 open PeriodicRealFourier
 
 local notation "ℱ" => fun {T : ℝ} (h : 0 < T) (f : ℝ → ℝ) ↦
-  fourierCoeffOn h (fun t ↦ (f t : ℂ))
+  AddCircle.fourierCoeffOn h (fun t ↦ (f t : ℂ))
 local infixr:72 " ⋆ " => fun (f g : ℤ → ℂ) (k : ℤ) ↦ ∑' j : ℤ, f j * g (k - j)
 
 private theorem coeff_mul {T : ℝ} (hT : 0 < T) {f g : ℝ → ℝ} (hf : Continuous f)
@@ -410,7 +410,7 @@ theorem fourier_moduli {T : ℝ} (hT : 0 < T) (b e : Fin 4 → ℝ → ℝ)
   have re (j) : R (e j) (ℱ hT (e j)) := ⟨ce j, pe j, rfl⟩
   let _ : Fact (0 < T - 0) := ⟨sub_pos.mpr hT⟩
   have one : R 1 (Pi.single 0 1) :=
-    ⟨continuous_const, fun _ ↦ rfl, fourierCoeff_const (T := T - 0) (1 : ℂ)⟩
+    ⟨continuous_const, fun _ ↦ rfl, AddCircle.fourierCoeff_const (T := T - 0) (1 : ℂ)⟩
   have ra := subR (rb 0) (rb 1)
   have rc := subR (rb 2) (rb 3)
   fin_cases i
@@ -447,7 +447,7 @@ theorem alignment_formulas {T : ℝ} (hT : 0 < T) {b e : ℝ → ℝ} (hb : Cont
   have h1 : ℱ hT (e - 1) = ℱ hT e - Pi.single 0 1 := by
     rw [coeff_sub hT he (g := 1) continuous_const]
     let _ : Fact (0 < T - 0) := ⟨sub_pos.mpr hT⟩
-    exact congrArg (fun a : ℤ → ℂ ↦ ℱ hT e - a) (fourierCoeff_const (T := T - 0) (1 : ℂ))
+    exact congrArg (fun a : ℤ → ℂ ↦ ℱ hT e - a) (AddCircle.fourierCoeff_const (T := T - 0) (1 : ℂ))
   have hav : alignment hT b e = T⁻¹ * (∫ t in 0..T, b t * (e t - 1)) := by
     unfold alignment
     rw [← h1, ← coeff_mul hT hb he' pb pe', coeff_zero, Complex.ofReal_re]

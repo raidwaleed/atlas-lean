@@ -695,7 +695,7 @@ private theorem wittTriangular_repr_self (K : Type) [Field K] {r : ℕ}
     {w : List (Fin r)} {x : FreeAlgebra K (Fin r)} (hx : WittTriangular K w x) :
     (FreeAlgebra.basisFreeMonoid K (Fin r)).repr x (FreeMonoid.ofList w) = 1 := by
   have hzero := wittWordSpanGT_repr_eq_zero K (w := w) (q := w) (lt_irrefl w) hx
-  rw [map_sub, Finsupp.sub_apply] at hzero
+  rw [map_sub, sub_apply] at hzero
   rw [wittAssocWord, Module.Basis.repr_self, Finsupp.single_eq_same] at hzero
   exact sub_eq_zero.mp hzero
 
@@ -705,7 +705,7 @@ private theorem wittTriangular_repr_eq_zero_of_lt (K : Type) [Field K] {r : ℕ}
     (FreeAlgebra.basisFreeMonoid K (Fin r)).repr x (FreeMonoid.ofList q) = 0 := by
   have hzero := wittWordSpanGT_repr_eq_zero K (w := w) (q := q)
     (not_lt_of_ge hqw.le) hx
-  rw [map_sub, Finsupp.sub_apply] at hzero
+  rw [map_sub, sub_apply] at hzero
   have hne : FreeMonoid.ofList q ≠ FreeMonoid.ofList w := by
     exact fun heq => hqw.ne (FreeMonoid.ofList.inj heq)
   rw [wittAssocWord, Module.Basis.repr_self, Finsupp.single_eq_of_ne hne, sub_zero] at hzero
@@ -738,7 +738,7 @@ private theorem wittAssocLyndonFamily_linearIndependent (K : Type) [Field K] {r 
     have hjmem : j ∈ s := by simp [s, hj]
     exact (not_le_of_gt hjm) (Finset.min'_le s j hjmem)
   let coord : FreeAlgebra K (Fin r) →ₗ[K] K :=
-    (Finsupp.lapply (R := K) (FreeMonoid.ofList m.1.1)).comp
+    (FunLike.evalLinearMap (R := K) _ (FreeMonoid.ofList m.1.1)).comp
       (FreeAlgebra.basisFreeMonoid K (Fin r)).repr.toLinearMap
   have hcoord :
       (∑ j, g j * (FreeAlgebra.basisFreeMonoid K (Fin r)).repr

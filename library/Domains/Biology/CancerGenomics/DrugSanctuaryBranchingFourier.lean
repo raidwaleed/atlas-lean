@@ -146,10 +146,10 @@ private theorem populationComplexGF_resistantInput (P : Params) (hP : P.IsValid)
   simp [resistantInput, Fintype.prod_prod_type, Fin.prod_univ_two]
 
 private theorem fourier_natCast_eq_pow (x : UnitAddCircle) (n : ℕ) :
-    fourier (n : ℤ) x = fourier 1 x ^ n := by
+    AddCircle.fourier (n : ℤ) x = AddCircle.fourier 1 x ^ n := by
   induction n with
   | zero => simp
-  | succ n ih => rw [Nat.cast_succ, fourier_add, ih, pow_succ]
+  | succ n ih => rw [Nat.cast_succ, AddCircle.fourier_add, ih, pow_succ]
 
 /-- Integer Fourier frequencies for two natural counts, in compartment order. -/
 def resistantFrequency (n : ℕ × ℕ) : Fin 2 → ℤ := ![(n.1 : ℤ), (n.2 : ℤ)]
@@ -158,7 +158,8 @@ def resistantFrequency (n : ℕ × ℕ) : Fin 2 → ℤ := ![(n.1 : ℤ), (n.2 :
 The starting cell is `(0, 1)`, sensitive in compartment `1`. -/
 noncomputable def resistantTorusGF (P : Params) (hP : P.IsValid) (t : ℝ)
     (z : UnitAddTorus (Fin 2)) : ℂ :=
-  complexGeneratingFunction P hP (resistantInput (fourier 1 (z 0)) (fourier 1 (z 1))) (0, 1) t
+  complexGeneratingFunction P hP
+    (resistantInput (AddCircle.fourier 1 (z 0)) (AddCircle.fourier 1 (z 1))) (0, 1) t
 
 private theorem resistantTorusGF_eq_integral (P : Params) (hP : P.IsValid) (t : ℝ)
     (z : UnitAddTorus (Fin 2)) :
@@ -166,7 +167,7 @@ private theorem resistantTorusGF_eq_integral (P : Params) (hP : P.IsValid) (t : 
       ∫ n, mFourier (resistantFrequency n) z ∂resistantCountLaw P hP (Pi.single (0, 1) 1) t := by
   rw [resistantTorusGF, complexGeneratingFunction, populationComplexGF_resistantInput]
   refine integral_congr_ae (ae_of_all _ fun n ↦ ?_)
-  change fourier 1 (z 0) ^ n.1 * fourier 1 (z 1) ^ n.2 = _
+  change AddCircle.fourier 1 (z 0) ^ n.1 * AddCircle.fourier 1 (z 1) ^ n.2 = _
   rw [← fourier_natCast_eq_pow, ← fourier_natCast_eq_pow]
   simp only [mFourier, ContinuousMap.coe_mk, Fin.prod_univ_two, resistantFrequency,
     Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -266,7 +267,7 @@ theorem resistantCountLaw_angularIntegral (P : Params) (hP : P.IsValid) (t : ℝ
     unfold resistantInput
     split_ifs
     · rw [norm_one]
-    all_goals rw [fourier_apply, Circle.norm_coe]
+    all_goals rw [AddCircle.fourier_apply, Circle.norm_coe]
   have hmi : Measurable f := (mFourier _).continuous.measurable.mul hg
   have hfi : Integrable (f ∘ e.symm) (ν.prod ν) := by
     have : IsProbabilityMeasure ν := inferInstanceAs (IsProbabilityMeasure AddCircle.haarAddCircle)
@@ -281,7 +282,7 @@ theorem resistantCountLaw_angularIntegral (P : Params) (hP : P.IsValid) (t : ℝ
     have he (x y : UnitAddCircle) : e.symm (x, y) = ![x, y] := rfl
     simp only [he, f, G, resistantTorusGF, mFourier, ContinuousMap.coe_mk,
       Fin.prod_univ_two, resistantFrequency, Pi.neg_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one, fourier_coe_apply, Complex.ofReal_mul, Complex.ofReal_ofNat,
+      Matrix.cons_val_one, AddCircle.fourier_coe_apply, Complex.ofReal_mul, Complex.ofReal_ofNat,
       Complex.ofReal_one, Int.cast_one, Int.cast_neg, Int.cast_natCast, div_one, c]
     congr 2 <;> ring
   have scale (g : ℝ → ℂ) : (∫ a in (0 : ℝ)..1, g (c * a)) =

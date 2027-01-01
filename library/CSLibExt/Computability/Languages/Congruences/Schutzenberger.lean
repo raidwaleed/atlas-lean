@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.Languages.Congruences.Varieties
 import CSLibExt.Computability.Languages.Congruences.Regularity
+import Cslib.Computability.Languages.Language
 import Mathlib.InformationTheory.Coding.PrefixFree
 
 /-!

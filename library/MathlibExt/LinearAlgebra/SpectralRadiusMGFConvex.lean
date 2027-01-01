@@ -199,7 +199,7 @@ private lemma spectral_holder {n : Type*} [Fintype n]
       Tendsto (fun k : ℕ => ‖f M ^ k‖ ^ (1 / k : ℝ)) atTop
         (𝓝 (spectralRadius ℂ (f M)).toReal) := by
     have hfinite : spectralRadius ℂ (f M) ≠ ⊤ :=
-      ((spectralRadius_le_nnNorm (f M)).trans_lt ENNReal.coe_lt_top).ne
+      ((spectralRadius_le_eNorm _ (f M)).trans_lt ENNReal.coe_lt_top).ne
     have ht := (ENNReal.tendsto_toReal hfinite).comp
       (spectrum.pow_norm_pow_one_div_tendsto_nhds_spectralRadius (f M))
     simpa only [Function.comp_def, ENNReal.toReal_ofReal

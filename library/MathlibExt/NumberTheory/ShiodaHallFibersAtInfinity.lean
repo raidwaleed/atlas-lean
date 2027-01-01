@@ -263,27 +263,10 @@ private lemma dSet : (dW.Δ).rootSet (AlgebraicClosure ℚ)=dd0.rootSet (Algebra
   ext x; rw [dDisc,mem_rootSet_of_ne (mul_ne_zero h n),mem_rootSet_of_ne n]; simp [map_ofNat]
 private lemma dCount : Nat.card (dW.Δ.rootSet (AlgebraicClosure ℚ))=4 := by
   rw [dSet,Nat.card_eq_fintype_card,card_rootSet_eq_natDegree ddSep (IsAlgClosed.splits _),dd0Deg]
-private def dGramDiag : Fin 18→ℚ := ![2, (3/2), (4/3), (5/4), (6/5), (7/6), (8/7), (9/8),
-    (10/9), (11/10), (12/11), (13/12), (14/13), (15/14), (16/15), (17/16), (18/17), (2/9)]
+private def dGramDiag : Fin 18→ℚ := fun i => if i.val < 2 then 2 else 1
 private def dGramLower (i j : Fin 18) : ℚ :=
-  if i=j then 1 else if i=1 ∧ j=0 then (-1/2) else
-  if i=2 ∧ j=1 then (-2/3) else
-  if i=3 ∧ j=2 then (-3/4) else
-  if i=4 ∧ j=3 then (-4/5) else
-  if i=5 ∧ j=4 then (-5/6) else
-  if i=6 ∧ j=5 then (-6/7) else
-  if i=7 ∧ j=6 then (-7/8) else
-  if i=8 ∧ j=7 then (-8/9) else
-  if i=9 ∧ j=8 then (-9/10) else
-  if i=10 ∧ j=9 then (-10/11) else
-  if i=11 ∧ j=10 then (-11/12) else
-  if i=12 ∧ j=11 then (-12/13) else
-  if i=13 ∧ j=12 then (-13/14) else
-  if i=14 ∧ j=13 then (-14/15) else
-  if i=15 ∧ j=14 then (-15/16) else
-  if i=16 ∧ j=15 then (-16/17) else
-  if i=17 ∧ j=15 then (-16/17) else
-  if i=17 ∧ j=16 then (-8/9) else 0
+  if i=j then 1 else if i=2 ∧ j.val<2 then (-1/2) else
+  if 2≤j.val ∧ i.val=j.val+1 then -1 else 0
 private lemma dGramDet : (CartanMatrix.D 18).det=(4:ℤ) := by
   let A : Matrix (Fin 18) (Fin 18) ℤ := CartanMatrix.D 18
   let L : Matrix (Fin 18) (Fin 18) ℚ := dGramLower

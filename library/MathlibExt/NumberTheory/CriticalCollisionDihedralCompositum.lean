@@ -397,7 +397,7 @@ private noncomputable def actions : G →* (L ≃ₐ[ℚ] L) where
   toFun d := { __ := auto d, invFun := auto d⁻¹,
                left_inv x := by change auto d⁻¹ (auto d x)=x; rw [←autoMul,inv_mul_cancel,autoOne]
                right_inv x := by change auto d (auto d⁻¹ x)=x; rw [←autoMul,mul_inv_cancel,autoOne]
-               commutes' r := by simp }
+               map_smul' r x := map_rat_smul (auto d) r x }
   map_one' := AlgEquiv.ext autoOne
   map_mul' a b := AlgEquiv.ext (autoMul a b)
 private lemma groupIso : Bijective actions := by

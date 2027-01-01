@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityStrongOddRank
+import Mathlib.Data.ZMod.Units
 import MathlibExt.NumberTheory.Recurrences.LucasCompanionSquare
 import MathlibExt.NumberTheory.Recurrences.LucasDoublingDivisibility
 import MathlibExt.NumberTheory.Recurrences.LucasRecurrenceShift

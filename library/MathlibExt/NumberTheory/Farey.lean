@@ -12,6 +12,7 @@ public import Mathlib.Data.Rat.Lemmas
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Algebra.Order.Ring.Unbundled.Rat
 public import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Order

@@ -374,6 +374,7 @@ private theorem scan_count_le {S : ℝ} {deep : Bool} {bounds : List (ι × ℝ)
   | [], acc => by simp [scanChildren]
   | k :: l, acc => by
       rw [List.map_cons, scanChildren, List.map_cons, List.sum_cons]
+      dsimp only
       generalize (if deep then bounds else []) ++ [(p, acc.1 p)] = B
       have hk := ih k B
       have hl := scan_count_le (bounds := bounds) (p := p) ih l

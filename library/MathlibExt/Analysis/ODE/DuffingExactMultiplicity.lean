@@ -1734,7 +1734,7 @@ private lemma spectral_power_small {A : Type*} [NormedRing A] [NormedAlgebra ℂ
     [CompleteSpace A] [Nontrivial A] (M : A)
     (hM : ∀ z ∈ spectrum ℂ M, ‖z‖ < 1) : ∃ n : ℕ, 0 < n ∧ ‖M ^ n‖ < 1 := by
   have hr : spectralRadius ℂ M < (1 : ℝ≥0∞) :=
-    spectrum.spectralRadius_lt_of_forall_lt M (r := 1) (fun z hz => hM z hz)
+    spectrum.spectralRadius_lt_of_forall_lt M (r := 1) (fun z hz => (by exact_mod_cast (hM z hz)))
   have H := (spectrum.pow_norm_pow_one_div_tendsto_nhds_spectralRadius M).eventually (gt_mem_nhds hr)
   obtain ⟨n, hn, hN⟩ := (H.and (eventually_gt_atTop (0 : ℕ))).exists
   refine ⟨n, hN, ?_⟩

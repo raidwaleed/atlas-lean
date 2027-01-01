@@ -585,9 +585,9 @@ private theorem natDegree_octic : (X ^ 8 + X ^ 4 + X ^ 3 + X + 1 : (ZMod 2)[X]).
 private theorem irreducible_of_two_pow_degree {f : (ZMod 2)[X]} {k : ℕ}
     (hd : f.natDegree = 2 ^ (k + 1)) (hdvd : f ∣ X ^ 2 ^ 2 ^ (k + 1) - X)
     (hc : IsCoprime f (X ^ 2 ^ 2 ^ k - X)) : Irreducible f := by
-  rw [irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by rw [hd]; positivity), hd,
-    Nat.card_zmod]
-  refine ⟨hdvd, fun m hm hne => hc.of_isCoprime_of_dvd_right (dvd_pow_pow_sub_self_of_dvd ?_)⟩
+  rw [irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime, hd, Nat.card_zmod]
+  refine ⟨by positivity, hdvd, fun m hm hne =>
+    hc.of_isCoprime_of_dvd_right (dvd_pow_pow_sub_self_of_dvd ?_)⟩
   obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hm
   exact pow_dvd_pow _ (Nat.le_of_lt_succ (hi.lt_of_ne (ne_of_apply_ne (2 ^ ·) hne)))
 

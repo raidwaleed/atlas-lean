@@ -117,6 +117,9 @@ section instances
 
 private instance : IsDomain ↥(TRng F t) := Subalgebra.isDomain _
 
+-- A shortcut: without it, the search goes through normed structures over `ℂ` and times out.
+private instance smulF_TRng : SMul ↥F ↥(TRng F t) := Algebra.toSMul
+
 private def TRngEquiv (ht : Transcendental ℂ t) : (↥F)[X] ≃ₐ[↥F] ↥(TRng F t) :=
   Polynomial.algEquivOfTranscendental ↥F t
     (ht.restrictScalars (FaithfulSMul.algebraMap_injective ↥F ℂ))

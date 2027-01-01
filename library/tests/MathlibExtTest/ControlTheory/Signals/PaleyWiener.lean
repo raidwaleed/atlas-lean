@@ -82,7 +82,7 @@ example :
   have hnorm : (eLpNorm ((Set.Icc (-1 : ℝ) 1).indicator (fun _ => (1 : ℂ))) 2 volume).toReal
       = Real.sqrt 2 := by
     rw [eLpNorm_indicator_const hMe (by norm_num) (by norm_num)]
-    simp only [Real.volume_Icc, enorm_one, one_mul, ← ENNReal.toReal_rpow,
+    simp only [Real.volume_Icc, eNorm_one, one_mul, ← ENNReal.toReal_rpow,
       ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 1 - -1), Real.sqrt_eq_rpow]
     norm_num
   rw [hnorm, mul_one] at hbound
@@ -104,7 +104,7 @@ example : PW.bandExt 1 (fun _ => (3 : ℂ)) 2 = 0 := by
 -- Sample-coefficient identity at the boundary `2 * B * T = 1`: the constant
 -- profile has zeroth coefficient `1`.
 example :
-    fourierCoeffOn (show (-(1 / (2 * (1 : ℝ))) : ℝ) < 1 / (2 * (1 : ℝ)) by norm_num)
+    AddCircle.fourierCoeffOn (show (-(1 / (2 * (1 : ℝ))) : ℝ) < 1 / (2 * (1 : ℝ)) by norm_num)
         (PW.bandExt (1 / 2) (fun _ => (1 : ℂ))) 0 = 1 := by
   have h := PW.fourierCoeff_eq_sample (B := 1 / 2) (T := 1) (g := fun _ => (1 : ℂ))
     (by norm_num) (by norm_num) (by norm_num) 0
@@ -114,7 +114,7 @@ example :
 -- The sign convention is the sample at `-n * T`: for the non-even profile
 -- `ν ↦ ν`, the first coefficient is the representative at `-1`, not at `1`.
 example :
-    fourierCoeffOn (show (-(1 / (2 * (1 : ℝ))) : ℝ) < 1 / (2 * (1 : ℝ)) by norm_num)
+    AddCircle.fourierCoeffOn (show (-(1 / (2 * (1 : ℝ))) : ℝ) < 1 / (2 * (1 : ℝ)) by norm_num)
         (PW.bandExt (1 / 2) (fun ν => (ν : ℂ))) 1
       = (1 : ℂ) * PW.rep (1 / 2) (fun ν => (ν : ℂ)) (-1) := by
   simpa using PW.fourierCoeff_eq_sample (B := 1 / 2) (T := 1) (g := fun ν => (ν : ℂ))

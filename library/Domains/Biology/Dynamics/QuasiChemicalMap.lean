@@ -328,7 +328,7 @@ private lemma isChemical_of_massActionField {ρ : Type*} [Fintype ρ]
   rw [coeff_C_mul, coeff_monomial]
   split_ifs with h
   · have hsrc : R.src r s = 0 := by
-      rw [← hν, ← h]
+      rw [← hν, h]
       rfl
     rw [hsrc, Nat.cast_zero, sub_zero, mul_one]
     exact mul_nonneg (hk r) (Nat.cast_nonneg _)

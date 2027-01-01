@@ -229,15 +229,16 @@ private theorem rootBits {n : ℕ} (i : Fin n) :
   have huv : u ≠ v := by
     intro h
     have hh := congrArg (fun f : Fin (n + n) →₀ ℕ ↦ f (i.castAdd n)) h
-    simp only [u, v, Finsupp.single_apply, ite_eq_right hvars, ↓reduceIte, Nat.one_ne_zero] at hh
+    simp only [u, v, Finsupp.single_apply, ite_eq_right hvars.symm, ↓reduceIte,
+      Nat.one_ne_zero] at hh
   have hcoef (d : Fin (n + n) →₀ ℕ) : (integerRoot i).coeff d =
-      (if u = d then 1 else 0) - (weight i : ℤ) * (if v = d then 1 else 0) := by
-    simp only [integerRoot, coeff_sub, coeff_C_mul, coeff_X, u, v]
+      (if d = u then 1 else 0) - (weight i : ℤ) * (if d = v then 1 else 0) := by
+    simp only [integerRoot, AddMonoidAlgebra.coeff_sub_apply, coeff_C_mul, coeff_X, u, v]
   have hw : (weight i : ℤ) ≠ 0 := by simp [weight]
   have hsupp : (integerRoot i).support = {u, v} := by
     ext d
     rw [mem_support_iff, hcoef]
-    by_cases hu : u = d <;> by_cases hv : v = d <;> simp_all [eq_comm]
+    by_cases hu : d = u <;> by_cases hv : d = v <;> simp_all
   rw [hsupp]
   simp [huv, huv.symm, hcoef, weight, Nat.size_pow]
   omega

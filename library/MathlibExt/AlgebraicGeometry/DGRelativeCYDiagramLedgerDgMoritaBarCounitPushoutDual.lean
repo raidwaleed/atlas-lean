@@ -421,7 +421,6 @@ private def extendAt (v : A.Assign M) (x : Zᵒᵖ) : A.diskComplex x ⟶ M.toEn
     rw [disk_d]
     apply ModuleCat.hom_ext; apply LinearMap.ext; intro t
     change A.Term x i at t
-    symm
     change A.extendTerm v x (i + 1) (A.derivative x i t) =
       (M.toEnrichedFunctor.obj x).d i (i + 1) (A.extendTerm v x i t)
     rw [extendTerm_eq _ _ _ (l := i) rfl, extendTerm_eq _ _ _ (l := i - 1) (by omega)]

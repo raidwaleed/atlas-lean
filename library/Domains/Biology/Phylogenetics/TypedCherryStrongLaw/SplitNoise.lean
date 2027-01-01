@@ -145,7 +145,7 @@ private lemma mean_kids_cherry {q : Propagation} (hq : ∀ i s, 0 ≤ q i s)
     have hcases : s = s(0, 0) ∨ s = s(0, 1) ∨ s = s(1, 1) := by
       clear x y z he
       induction s using Sym2.ind with
-      | h p r => fin_cases p <;> fin_cases r <;> decide
+      | mk p r => fin_cases p <;> fin_cases r <;> decide
     rcases hcases with rfl | rfl | rfl <;> simp [x, y, z]
     linarith
   · simp [cherryAt, h]

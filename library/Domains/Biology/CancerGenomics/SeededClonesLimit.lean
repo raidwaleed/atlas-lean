@@ -79,7 +79,7 @@ private lemma clone_martingale (b d : ℝ≥0) : Martingale (discountedClone b d
     have hN : Measurable[historyFiltration b d origin t] (fun w => traj b d origin w t 1) :=
       (measurable_pi_apply (1 : Fin 2)).comp hY.measurable
     exact ((measurable_from_nat (f := fun n : ℕ => (n : ℝ))).comp hN).stronglyMeasurable.const_mul _
-  refine ⟨had, fun s t hst => EventuallyEq.symm (ae_eq_condExp_of_forall_setIntegral_eq
+  refine ⟨had, fun {s t} hst => EventuallyEq.symm (ae_eq_condExp_of_forall_setIntegral_eq
     ((historyFiltration b d origin).le s) (hi t)
     (fun _ _ _ => (hi s).integrableOn) (fun A hA _ => ?_) (had s).aestronglyMeasurable)⟩
   unfold discountedClone

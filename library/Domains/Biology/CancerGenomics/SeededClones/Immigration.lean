@@ -380,7 +380,7 @@ lemma centered_martingale {f : ℝ → ℝ} (hi : LocallyIntervalIntegrable f) (
         (count_sum t.coe_nonneg (hi _ t.coe_nonneg) b d w).symm
       rw [he]; exact hS.measurable.ennreal_toReal.stronglyMeasurable
     exact (hZ.sub stronglyMeasurable_const).const_mul _
-  refine ⟨had, fun s t hst => EventuallyEq.symm (ae_eq_condExp_of_forall_setIntegral_eq
+  refine ⟨had, fun {s t} hst => EventuallyEq.symm (ae_eq_condExp_of_forall_setIntegral_eq
     ((seedFil hi b d).le s)
     (hM t) (fun _ _ _ => (hM s).integrableOn) (fun A hA _ => ?_) (had s).aestronglyMeasurable)⟩
   let c := exp (((b : ℝ) - d) * ((t : ℝ) - s))

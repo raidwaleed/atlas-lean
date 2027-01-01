@@ -746,7 +746,8 @@ private lemma incidence_measure {f : ℝ → ℝ} (hf : ContinuousOn f (Ici 0))
       self_mem_nhdsWithin (fun x hx => (neg x hx).symm)))
   have hup (x : ℝ) : P x ≤ 1 := by
     by_cases h : 0 ≤ x
-    · simpa [P, F, h] using (hb _ h).2
+    · change F x ≤ 1
+      simpa [F, h] using (hb _ h).2
     · rw [neg _ (lt_of_not_ge h)]
       exact zero_le_one
   refine ⟨P.measure, ?_, ?_, fun t ht => ?_⟩
@@ -754,7 +755,8 @@ private lemma incidence_measure {f : ℝ → ℝ} (hf : ContinuousOn f (Ici 0))
   · rw [P.measure_univ bot (tendsto_atTop_ciSup hMono ⟨1, forall_mem_range.mpr hup⟩), sub_zero]
     exact ENNReal.ofReal_le_one.mpr (ciSup_le hup)
   · rw [P.measure_Icc, hl, sub_zero]
-    simp [P, F, ht]
+    change ENNReal.ofReal (F t) = _
+    simp [F, ht]
 
 private lemma ecore_to_mpcore (hp : IsDegreeLaw p) (hz : z ∈ Icc 0 1)
     (hτ : IsWaitingDensity τ) (hq : IsWaitingDensity q) {H S I R : ℝ → ℝ} {B C : Measure ℝ}

@@ -28,10 +28,10 @@ open PowerSeries
 
 private theorem long_iff_orbits (r n : ℕ) (σ : Equiv.Perm (Fin n)) :
     IsRAssociatedCyclePerm r n σ ↔ ∀ i, r < (orbitFinset σ i).card := by
-  have moved (i : Fin n) (hi : σ i ≠ i) : orbitFinset σ i = (σ.cycleOf i).support := by
+  have moved (i : Fin n) (hi : σ i ≠ i) : orbitFinset σ i = (σ.cycleOf i).supportFinset := by
     ext j
     rw [mem_orbitFinset, Equiv.Perm.mem_support_cycleOf_iff]
-    exact ⟨fun h => ⟨h, Equiv.Perm.mem_support.mpr hi⟩, And.left⟩
+    exact ⟨fun h => ⟨h, Equiv.Perm.mem_supportFinset_iff.mpr hi⟩, And.left⟩
   have fixed (i : Fin n) (hi : σ i = i) : orbitFinset σ i = {i} := by
     ext j
     rw [mem_orbitFinset, Finset.mem_singleton]
@@ -44,7 +44,8 @@ private theorem long_iff_orbits (r n : ℕ) (σ : Equiv.Perm (Fin n)) :
       apply hc
       rw [Multiset.mem_toFinset, Equiv.Perm.cycleType_def, Multiset.mem_map]
       exact ⟨σ.cycleOf i, Finset.mem_val.mpr
-        (Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr (Equiv.Perm.mem_support.mpr hi)), rfl⟩
+        (Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr
+            (Equiv.Perm.mem_supportFinset_iff.mpr hi)), rfl⟩
   · intro h
     refine ⟨fun i hi => by simpa [fixed i hi] using h i, ?_⟩
     intro k hk
@@ -52,7 +53,8 @@ private theorem long_iff_orbits (r n : ℕ) (σ : Equiv.Perm (Fin n)) :
     obtain ⟨c, hc, rfl⟩ := hk
     have hc' := Finset.mem_val.mp hc
     obtain ⟨i, hi⟩ := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc').1.nonempty_support
-    have hm := Equiv.Perm.mem_support.mp (Equiv.Perm.mem_cycleFactorsFinset_support_le hc' hi)
+    have hm := Equiv.Perm.mem_supportFinset_iff.mp
+        (Equiv.Perm.mem_cycleFactorsFinset_support_le hc' hi)
     simpa only [Function.comp_apply, Equiv.Perm.cycle_is_cycleOf hi hc', ← moved i hm] using h i
 
 -- `joinChoice` glues the circular permutation on the marked block to the remaining permutation.

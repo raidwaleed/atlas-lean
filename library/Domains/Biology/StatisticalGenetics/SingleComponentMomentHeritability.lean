@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.StatisticalGenetics.GREMLREML
 public import Domains.Biology.StatisticalGenetics.RareVariantInference.BurdenSKAT
+public import Mathlib.Data.Fin.Tuple.Sort
 import MathlibExt.InformationTheory.LinearGaussianAllLawConverse
 
 /-!

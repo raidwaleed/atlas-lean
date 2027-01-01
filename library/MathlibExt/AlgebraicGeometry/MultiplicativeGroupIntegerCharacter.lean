@@ -93,7 +93,7 @@ private theorem laurent_unit_monomial (u : (LaurentPolynomial ℂ)ˣ) :
       exact mul_ne_zero (Finsupp.mem_support_iff.mp hs) (Finsupp.mem_support_iff.mp ht)
     rw [hpq, LaurentPolynomial.T_apply] at e
     by_contra hn
-    simp [Ne.symm hn] at e
+    simp [hn] at e
   have ha : a ∈ P := P.min'_mem hp
   have hb : b ∈ Q := Q.min'_mem hq
   have hA : A ∈ P := P.max'_mem hp
@@ -195,6 +195,6 @@ theorem gmUnit_zpow_injective :
   rw [gmUnit_power_coord, gmUnit_power_coord] at e
   have he := congrArg (fun z : LaurentPolynomial ℂ => z.coeff m) e
   by_contra hn
-  simp [LaurentPolynomial.T_apply, Ne.symm hn] at he
+  simp [LaurentPolynomial.T_apply, hn] at he
 
 end MathlibExt.AlgebraicGeometry.EquivariantCharacterSources

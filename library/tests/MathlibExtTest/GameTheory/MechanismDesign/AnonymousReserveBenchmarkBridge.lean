@@ -59,6 +59,8 @@ theorem receipt_b0_le {r : ℝ} : reserveReceipt r b0 ≤ 2 := by
   · exact max_le h (by norm_num)
   · norm_num
 
+private instance : Nonempty {ρ : ℝ // 0 ≤ ρ} := ⟨⟨0, le_rfl⟩⟩
+
 /-- #19290's benchmark at the product law is `2` (attained at reserve `2`). -/
 theorem joint_value : PersonalizedReserve.anonymousReserveBenchmark (Measure.pi μpt) = 2 := by
   unfold PersonalizedReserve.anonymousReserveBenchmark

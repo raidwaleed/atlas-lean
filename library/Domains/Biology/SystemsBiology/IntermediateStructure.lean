@@ -275,10 +275,11 @@ private theorem rank_laws [Finite V] [Fintype S] (Y : V → S → ℕ) (r : V �
       rw [hentry, h _ _ e.property, sub_self, Pi.zero_apply]
   have hrank : (displacements Y r).rank =
       Module.finrank ℝ (network Y r).stoichiometricSubspace := by
-    rw [rank_eq_finrank_span_cols]
+    rw [← finrank_span_range_col]
     rfl
   have hdim := LinearMap.finrank_range_add_finrank_ker (displacements Y r).transpose.mulVecLin
-  rwa [← Matrix.rank, rank_transpose, hrank, hker, Module.finrank_fintype_fun_eq_card] at hdim
+  rwa [finrank_range_mulVecLin, rank_transpose, hrank, hker,
+    Module.finrank_fintype_fun_eq_card] at hdim
 
 /-- **Equality of linkage counts and deficiency.** When every intermediate has both an
 input and an output path, $\ell_{\rm ext}=\ell_{\rm core}$ and $\delta_{\rm ext}=\delta_{\rm core}$:

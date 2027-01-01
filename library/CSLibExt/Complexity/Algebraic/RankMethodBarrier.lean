@@ -47,7 +47,8 @@ section RankSums
 variable [Fintype J]
 
 private theorem rank_add_le (A B : Matrix I J F) : (A + B).rank ≤ A.rank + B.rank := by
-  rw [Matrix.rank, Matrix.mulVecLin_add]
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin A,
+    ← Matrix.finrank_range_mulVecLin B, Matrix.mulVecLin_add]
   exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
     (Submodule.finrank_add_le_finrank_add_finrank _ _)
 
@@ -128,13 +129,13 @@ private theorem blockDegree_apply (s : Finset (Fin d)) (x : Assignment d n) (p :
   · rw [Finset.sum_eq_single b]
     · simp [hb, eq_comm]
     · intro c _ hcb
-      simp [hcb]
+      simp [hcb.symm]
     · exact fun h ↦ (h hb).elim
   · rw [Finset.sum_eq_zero]
     · simp [hb]
     · intro c hc
       have hcb : c ≠ b := fun h ↦ hb (h ▸ hc)
-      simp [hcb]
+      simp [hcb.symm]
 
 private theorem blockDegree_full_eq {s : Finset (Fin d)} {x y : Assignment d n} :
     blockDegree s y = blockDegree Finset.univ x ↔ s = Finset.univ ∧ y = x := by
@@ -234,7 +235,8 @@ private theorem coeff_shiftedMatrix (A : Assignment d n → Matrix I J F) (a : V
       (MvPolynomial.monomial (blockDegree s y) (1 : F) * MvPolynomial.monomial 0 _) = _
     rw [MvPolynomial.monomial_mul_monomial, MvPolynomial.monomial_mul_monomial]
     simp
-  simp [Fintype.prod_add, Finset.mul_sum, hterm, blockDegree_full_eq, ite_and]
+  simp [Fintype.prod_add, Finset.mul_sum, hterm, eq_comm (a := blockDegree Finset.univ x),
+    blockDegree_full_eq, ite_and]
 
 private noncomputable def partialDegree (s : Finset (Fin d)) (x : s → Fin n) : Variable d n →₀ ℕ :=
   ∑ b : s, Finsupp.single (b.val, x b) 1

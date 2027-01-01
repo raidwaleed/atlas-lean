@@ -153,7 +153,7 @@ private theorem fv_forget {Var : Type u} {Lab : Type v} [DecidableEq Var] (e : T
     e.forget.fv = e.fv := by
   induction e with
   | var x l => simp [forget, fv]
-  | lam x body l ih => simp [forget, fv, ih]
+  | lam x body l ih => simp [forget, fv, ih, Finset.sdiff_singleton_eq_erase]
   | app fn arg l ihf iha => simp [forget, fv, ihf, iha]
 
 /-- **Free variables of an erasure.** The erasure of a labelled term has the same free variables

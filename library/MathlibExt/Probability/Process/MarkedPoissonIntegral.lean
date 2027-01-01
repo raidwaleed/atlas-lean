@@ -386,7 +386,7 @@ private lemma completed_martingale {ℱ : Filtration ℝ≥0 mΩ} {P : Measure �
     rw [← hpA.map_eq]
     exact (integral_map hpA.measurable.aemeasurable
       (((hm i).mono (ℱ.le _) le_rfl).stronglyMeasurable.aestronglyMeasurable)).symm
-  refine ⟨fun i ↦ (ha i).stronglyMeasurable, fun i j hij ↦ ?_⟩
+  refine ⟨fun i ↦ (ha i).stronglyMeasurable, fun {i j} hij ↦ ?_⟩
   apply Filter.EventuallyEq.symm
   apply ae_eq_condExp_of_forall_setIntegral_eq ((completedFiltrationBefore ℱ P u).le i) (hip j)
   · exact fun _ _ _ ↦ (hip i).integrableOn

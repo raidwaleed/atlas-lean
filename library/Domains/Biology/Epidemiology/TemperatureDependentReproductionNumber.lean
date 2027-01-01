@@ -117,9 +117,7 @@ private theorem spectralRadius_antidiag (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y
         abs_of_nonneg (mul_nonneg hx hy)]
     have hle : ‖μ‖ ≤ Real.sqrt (x * y) :=
       (Real.le_sqrt (norm_nonneg μ) (mul_nonneg hx hy)).mpr h2.le
-    have hcoe : ((‖μ‖₊ : ℝ≥0) : ℝ≥0∞) = ENNReal.ofReal ‖μ‖ := by
-      rw [← ENNReal.ofReal_coe_nnreal, coe_nnNorm]
-    rw [hcoe]
+    rw [← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal hle
   · have hmem : ((Real.sqrt (x * y) : ℝ) : ℂ) ∈
         spectrum ℂ (!![0, (x : ℂ); (y : ℂ), 0] : Matrix (Fin 2) (Fin 2) ℂ) := by

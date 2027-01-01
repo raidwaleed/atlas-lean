@@ -472,8 +472,7 @@ private theorem strong_of_ranked (σ τ : V → ℕ) (h : ∀ p q r s, σ p ≤ 
     have hij := add_mod_cases i (show 3 < c.length by omega)
     rw [Nat.even_iff] at he
     have ha : G.Adj (x i) (x (i + 3)) := hi.resolve_left fun h => by
-      have := hc.getVert_injOn' (show i % c.length ≤ c.length - 1 by omega)
-        (show (i + 3) % c.length ≤ c.length - 1 by omega) h
+      have := hc.getVert_injOn' (Set.mem_Iio.2 hi₁) (Set.mem_Iio.2 hj₁) h
       omega
     rcases lt_or_ge (i % c.length) ((i + 3) % c.length) with hlt | hlt
     · exact ⟨_, _, hlt, hj₁, by rw [Nat.odd_iff]; omega, by omega, by omega, ha⟩

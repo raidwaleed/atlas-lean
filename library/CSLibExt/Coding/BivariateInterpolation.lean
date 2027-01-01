@@ -221,11 +221,11 @@ theorem exists_bivariate_interpolant_mvPolynomial (F : Type*) [Field F]
                   (Finsupp.single 0 i + Finsupp.single 1 j) r := by
             simp [← Polynomial.C_mul_X_pow_eq_monomial,
               MvPolynomial.X_pow_eq_monomial, MvPolynomial.C_mul_monomial]
-          have hexp : Finsupp.single 0 i + Finsupp.single 1 j = d
-              ↔ i = d 0 ∧ j = d 1 := by
+          have hexp : d = Finsupp.single 0 i + Finsupp.single 1 j
+              ↔ d 0 = i ∧ d 1 = j := by
             simp [Finsupp.ext_iff, Fin.forall_fin_two]
           simp only [hmonomial, MvPolynomial.coeff_monomial, hexp]
-          by_cases hj : j = d 1 <;> simp [hj, Finsupp.single_apply]
+          by_cases hj : d 1 = j <;> simp [hj, Finsupp.single_apply]
     exact hQdeg (d 1) (d 0)
       (hcoeff Q' ▸ MvPolynomial.mem_support_iff.mp hd)
   · intro i

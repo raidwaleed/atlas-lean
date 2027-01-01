@@ -68,7 +68,7 @@ theorem finite_rightInner (x y : FiniteStandard B ι) :
     MulOpposite.unop (∑ i, inner Bᵐᵒᵖ (x i) (y i)) =
         ∑ i, MulOpposite.unop (inner Bᵐᵒᵖ (x i) (y i)) :=
       map_sum MulOpposite.opAddEquiv.symm _ _
-    _ = ∑ i, star (x i) * y i := by rfl
+    _ = ∑ i, star (x i) * y i := Finset.sum_congr rfl fun i _ => rfl
 
 theorem finite_norm (x : FiniteStandard B ι) :
     ‖x‖ = √‖∑ i, star (x i) * x i‖ := by
@@ -366,7 +366,7 @@ noncomputable instance : CStarModule Bᵐᵒᵖ (StandardPre B ι) where
   inner_add_right := innerOp_add_right (B := B) (ι := ι) _ _ _
   inner_self_nonneg := innerOp_self_nonneg (B := B) (ι := ι) _
   inner_self := innerOp_self_eq_zero (B := B) (ι := ι) _
-  inner_op_smul_right := by
+  inner_smul_right := by
     classical
     intro a x y
     change (∑ i ∈ (toFinsupp x).support, inner Bᵐᵒᵖ (x i) (a • y i)) =
@@ -374,7 +374,7 @@ noncomputable instance : CStarModule Bᵐᵒᵖ (StandardPre B ι) where
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro i _
-    exact CStarModule.inner_op_smul_right
+    exact CStarModule.inner_smul_right
   inner_smul_right_complex := by
     classical
     intro c x y
@@ -599,14 +599,14 @@ noncomputable def truncate (s : Finset ι) :
          apply toFinsupp.injective
          ext i
          simp only [toFinsupp_add, Equiv.apply_symm_apply,
-           Finsupp.filter_apply, Finsupp.add_apply]
+           Finsupp.filter_apply, add_apply]
          split <;> simp_all
        map_smul' := by
          intro c x
          apply toFinsupp.injective
          ext i
          simp only [toFinsupp_smul, Equiv.apply_symm_apply,
-           Finsupp.filter_apply, Finsupp.smul_apply]
+           Finsupp.filter_apply, smul_apply]
          split <;> simp_all } : StandardPre B ι →ₗ[ℂ] StandardPre B ι).mkContinuous 1 fun x ↦ by
     change ‖toFinsupp.symm ((toFinsupp x).filter (· ∈ s))‖ ≤ 1 * ‖x‖
     simpa only [one_mul] using norm_filter_le s x
@@ -683,7 +683,7 @@ theorem truncate_eq_sum_single (s : Finset ι) (x : StandardPre B ι) :
     rw [single_apply, Equiv.apply_symm_apply]
   simp_rw [hsingle]
   ext j
-  rw [Finsupp.filter_apply, Finset.sum_apply']
+  rw [Finsupp.filter_apply, sum_apply]
   by_cases hj : j ∈ s
   · simp only [hj, ↓reduceIte]
     rw [Finset.sum_eq_single j]
@@ -974,7 +974,7 @@ theorem innerOp_op_smul_right (a : Bᵐᵒᵖ) (x y : Standard B ι) :
   rw [← ofPre_op_smul]
   rw [innerOp_ofPre_ofPre, innerOp_ofPre_ofPre]
   change inner Bᵐᵒᵖ x (a • y) = a * inner Bᵐᵒᵖ x y
-  exact CStarModule.inner_op_smul_right
+  exact CStarModule.inner_smul_right
 
 @[instance_reducible]
 noncomputable instance : CStarModule Bᵐᵒᵖ (Standard B ι) where
@@ -988,7 +988,7 @@ noncomputable instance : CStarModule Bᵐᵒᵖ (Standard B ι) where
   inner_self := by
     intro x
     exact innerOp_self_eq_zero x
-  inner_op_smul_right := by
+  inner_smul_right := by
     intro a x y
     exact innerOp_op_smul_right a x y
   inner_smul_right_complex := by

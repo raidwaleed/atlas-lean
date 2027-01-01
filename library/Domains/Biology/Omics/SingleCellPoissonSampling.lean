@@ -94,7 +94,7 @@ noncomputable def samplingLaw {nCells G : ℕ}
     (fun X cg => γ cg.1 * nReads * ⟨(X cg.1).1 cg.2, (X cg.1).2.1 cg.2⟩)
     (by
       refine Measurable.of_eval fun cg => (measurable_const.mul measurable_const).mul ?_
-      refine Measurable.subtype_mk ?_
+      refine Measurable.nnreal_mk ?_
       exact (measurable_pi_apply cg.2).comp
         (measurable_subtype_coe.comp (measurable_pi_apply cg.1)))
 

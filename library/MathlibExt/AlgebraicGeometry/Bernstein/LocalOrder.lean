@@ -118,6 +118,7 @@ private theorem coeff_ypoly {S : Finset (Fin 2 → ℤ)} (hS : S.Nonempty) (c : 
     simp only [h', h, ↓reduceIte]
   · have h' : ¬ ((u : Fin 2 → ℤ) 1 - lo S hS).toNat = j := h
     simp only [h', h, ↓reduceIte]
+    grind
 
 -- The polynomial in `y` specialized at `x`.
 private def gAt (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty) (c : S → ℂ) : ℂ[X] :=

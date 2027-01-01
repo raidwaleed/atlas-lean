@@ -365,7 +365,8 @@ private lemma fourth_bound (hΩ : IsSmoothBoundedDomain Ω) (hd : d ≤ 3) {ε :
   have ht := ENNReal.mul_ne_top (ENNReal.ofReal_ne_top (r := δ * ‖w‖ +
     ∑ j, |⟪coord Ω none (z j), coord Ω none w⟫|))
     (ENNReal.rpow_ne_top_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 20) hv)
-  have hm : MemLp (coord Ω none w) 4 (volume.restrict Ω) := hn.trans_lt (lt_top_iff_ne_top.mpr ht)
+  have hm : MemLp (coord Ω none w) 4 (volume.restrict Ω) :=
+    (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 (hn.trans_lt (lt_top_iff_ne_top.mpr ht))
   refine ⟨hm.toLp _, hm.coeFn_toLp, ?_⟩
   rw [Lp.norm_toLp]
   have hb := ENNReal.toReal_mono ht hn

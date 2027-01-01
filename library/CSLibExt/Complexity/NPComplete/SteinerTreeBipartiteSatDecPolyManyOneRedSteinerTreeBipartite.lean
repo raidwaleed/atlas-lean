@@ -23,6 +23,7 @@ import CSLibExt.Computability.Complexity.Karp.CardinalitySubsetSum
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FlatMapRange
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import Mathlib.Data.List.Flatten
 
 /-!
 # SAT reduces to STEINER TREE IN GRAPHS with unit weights on bipartite graphs

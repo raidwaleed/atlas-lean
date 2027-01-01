@@ -677,7 +677,9 @@ private theorem CfromDiv_otherRows {N k : ℕ} {δ : (ℕ × ℕ) × (ℕ × ℕ
   obtain ⟨hC, rfl⟩ := Finset.mem_filter.mp hδ
   obtain ⟨b, -, ha, -, hcells, hsort⟩ := Cset_decomp hC
   have hprod : N - kOf δ ^ 2 = otherRows δ * b := by omega
-  rw [CfromDiv, hprod, Nat.mul_div_cancel_left _ ha, hsort]
+  rw [CfromDiv]
+  dsimp only
+  rw [hprod, Nat.mul_div_cancel_left _ ha, hsort]
 
 /-- For a sifted `k` and a divisor `d` of `N - k²`, if `N` is not a sum of two squares,
 rebuilding gives a diagram in the `k`-fiber whose other side has `d` rows. -/
@@ -805,7 +807,9 @@ private theorem DfromPair_Dmin {N d : ℕ} {δ : (ℕ × ℕ) × (ℕ × ℕ)} (
   change r + s = d at hsum
   rw [hsum] at hcells
   have hdiv : N / d = c := by rw [← hcells, Nat.mul_div_cancel_left _ (by omega)]
-  rw [Dmin, DfromPair, hdiv, show d - r = s by omega, ← hcol]
+  rw [Dmin, DfromPair]
+  dsimp only
+  rw [hdiv, show d - r = s by omega, ← hcol]
 
 /-- Round trip on the range: project after rebuilding. -/
 private theorem Dmin_DfromPair {N d r : ℕ} :

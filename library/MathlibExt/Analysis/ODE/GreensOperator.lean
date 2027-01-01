@@ -434,7 +434,7 @@ private lemma oddExtension_integrable {f : ℝ → ℝ}
     (oddExtension_memLp (hf.mono_exponent (by norm_num : (1 : ENNReal) ≤ 2)))
 
 private lemma fourier_two (n : ℤ) (x : ℝ) :
-    @fourier (2 : ℝ) n (x : AddCircle (2 : ℝ)) =
+    @AddCircle.fourier (2 : ℝ) n (x : AddCircle (2 : ℝ)) =
       (Real.cos ((n : ℝ) * Real.pi * x) : ℂ) +
         (Real.sin ((n : ℝ) * Real.pi * x) : ℂ) * Complex.I := by
   rw [fourier_coe_apply]
@@ -448,8 +448,8 @@ private lemma fourier_two (n : ℤ) (x : ℝ) :
       rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
 
 private lemma fourier_reflect (n : ℤ) (x : ℝ) :
-    @fourier (2 : ℝ) (-n) ((-x : ℝ) : AddCircle (2 : ℝ)) =
-      @fourier (2 : ℝ) n (x : AddCircle (2 : ℝ)) := by
+    @AddCircle.fourier (2 : ℝ) (-n) ((-x : ℝ) : AddCircle (2 : ℝ)) =
+      @AddCircle.fourier (2 : ℝ) n (x : AddCircle (2 : ℝ)) := by
   rw [fourier_coe_apply, fourier_coe_apply]
   congr 1
   push_cast
@@ -457,14 +457,14 @@ private lemma fourier_reflect (n : ℤ) (x : ℝ) :
 
 private lemma oddExtension_fourierCoeff {f : ℝ → ℝ}
     (hf : MemLp f 2 (volume.restrict (Set.Icc (0 : ℝ) 1))) (n : ℤ) :
-    fourierCoeffOn (by norm_num : (-1 : ℝ) < 1) (oddExtension f) n =
+    AddCircle.fourierCoeffOn (by norm_num : (-1 : ℝ) < 1) (oddExtension f) n =
       -Complex.I *
         ((∫ x in (0 : ℝ)..1, Real.sin ((n : ℝ) * Real.pi * x) * f x : ℝ) : ℂ) := by
   let : NormedSpace ℝ ℂ := NormedSpace.complexToReal (E := ℂ)
   let F : ℤ → ℝ → ℂ := fun m x =>
-    @fourier (2 : ℝ) m (x : AddCircle (2 : ℝ)) * oddExtension f x
+    @AddCircle.fourier (2 : ℝ) m (x : AddCircle (2 : ℝ)) * oddExtension f x
   have hc (m : ℤ) : Continuous (fun x : ℝ =>
-      @fourier (2 : ℝ) m (x : AddCircle (2 : ℝ))) := by fun_prop
+      @AddCircle.fourier (2 : ℝ) m (x : AddCircle (2 : ℝ))) := by fun_prop
   have hFi (m : ℤ) (a b : ℝ) : IntervalIntegrable (F m) volume a b :=
     (oddExtension_integrable hf).intervalIntegrable.continuousOn_mul (hc m).continuousOn
   have hFm (x : ℝ) : F (-n) (-x) = -(F n x) := by
@@ -556,7 +556,7 @@ private lemma sineL2_orthogonal_eq_zero (f : L2UnitInterval)
     (hf : ∀ k : ℕ+, inner (𝕜 := ℝ) (sineL2 k) f = 0) : f = 0 := by
   have hfLp : MemLp (f : ℝ → ℝ) 2 (volume.restrict (Set.Icc (0 : ℝ) 1)) := Lp.memLp f
   have hFC (n : ℤ) :
-      fourierCoeffOn (by norm_num : (-1 : ℝ) < 1) (oddExtension (f : ℝ → ℝ)) n = 0 := by
+      AddCircle.fourierCoeffOn (by norm_num : (-1 : ℝ) < 1) (oddExtension (f : ℝ → ℝ)) n = 0 := by
     rw [oddExtension_fourierCoeff hfLp n, sineIntegral_int_eq_zero f hf n]
     simp
   have hLp : MemLp (oddExtension (f : ℝ → ℝ)) 2

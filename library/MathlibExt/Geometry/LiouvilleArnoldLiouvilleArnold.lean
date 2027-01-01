@@ -402,9 +402,9 @@ private lemma level_orbit_chart {F : Fin n → E n → ℝ} {c : Fin n → ℝ} 
       change G '' t ∈ 𝓝 (R (φ 0 : E n)) at h
       simpa only [hφ0] using h
     have hsub : (Subtype.val : levelSet F c → E n) ⁻¹' A.source ∈ 𝓝 x :=
-      continuous_subtype_val.continuousAt.preimage_mem_nhds (A.open_source.mem_nhds hxA)
+      continuous_subtypeVal.continuousAt.preimage_mem_nhds (A.open_source.mem_nhds hxA)
     refine mem_of_superset (inter_mem hsub
-      ((R.continuous.comp continuous_subtype_val).continuousAt.preimage_mem_nhds hgt)) ?_
+      ((R.continuous.comp continuous_subtypeVal).continuousAt.preimage_mem_nhds hgt)) ?_
     rintro y ⟨hy, a, ha, hay⟩
     refine ⟨a, ha.1, Subtype.ext (A.injOn ha.2 hy ?_)⟩
     change F' (φ a : E n) = F' y
@@ -473,7 +473,7 @@ private lemma torus_of_orbits {M : Type*} [TopologicalSpace M] [CompactSpace M]
     have hz0 : z = 0 := hz
     subst z
     obtain ⟨s, hs, hi⟩ := hinj x
-    refine mem_of_superset (continuous_subtype_val.continuousAt.preimage_mem_nhds hs) ?_
+    refine mem_of_superset (continuous_subtypeVal.continuousAt.preimage_mem_nhds hs) ?_
     intro a ha
     have ha0 : (a : Fin n → ℝ) = 0 := hi ha (mem_of_mem_nhds hs)
       (a.property.trans (hzero x).symm)
@@ -637,7 +637,7 @@ public theorem liouville_arnold
   have hX : ContDiff ℝ 1 X := by
     apply ContDiff.sum
     intro i _
-    exact ((ContinuousLinearMap.smulRightL ℝ (Fin n → ℝ) (E n)
+    exact ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (Fin n → ℝ) (E n)
       (ContinuousLinearMap.proj i)).contDiff.comp
         (hamiltonianMap.contDiff.comp ((hG i).fderiv_right (by simp))))
   have hXB : ∃ C, ∀ x, ‖X x‖ ≤ C := by

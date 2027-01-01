@@ -9,6 +9,7 @@ module
 
 import CSLibExt.TheoryOfComputation.TreeAutomata
 import Cslib.Foundations.Data.OmegaSequence.Init
+import Mathlib.Order.Filter.Cofinite
 import Mathlib.Tactic.FinCases
 
 /-!

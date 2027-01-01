@@ -224,7 +224,7 @@ theorem rs_reject_beyond_radius_example
         have hz : p.coeff i = 0 :=
           coeff_eq_zero_of_natDegree_lt (by omega)
         rw [hz, coeff_add, coeff_C_mul, coeff_C, coeff_X]
-        simp [hi0, hi1']
+        simp [hi0, hi1', hi1'.symm]
   rw [hform]
   exact hall _ _
 

@@ -1420,7 +1420,7 @@ private lemma hgt_poly (n : ℕ) (β : ℝ) (hβ : IsAlgebraic ℚ β)
     intro j
     rw [hQ, finsetSum_coeff]
     simp only [coeff_monomial_apply]
-    rw [Finset.sum_ite_eq']
+    rw [Finset.sum_ite_eq]
     split_ifs with hj
     · rfl
     · have : p.coeff j = 0 := by

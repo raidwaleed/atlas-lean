@@ -336,7 +336,7 @@ theorem map_weights_eq {α : Type*} {n : ℕ} {U : Fin n → Type*} [∀ k, Fint
   rw [StdSimplex.weights_map, Finsupp.mapDomain_fintype, Finsupp.coe_finsetSum,
     Finset.sum_apply]
   refine Finset.sum_congr rfl fun v _ => ?_
-  rw [Finsupp.single_apply]
+  simp only [Finsupp.single_apply, eq_comm (a := a₁)]
 
 open Classical in
 /-- The push-forward weights of a noise law under a structural function are the sums of the
@@ -350,7 +350,7 @@ private theorem map_weights_eq_sum {α : Type*} {n : ℕ} {U : Fin n → Type*}
         (if M.f k (M.paVal k x) v = x k then (μ k).weights v else 0) := by
   classical
   rw [StdSimplex.weights_map]
-  simp only [Finsupp.mapDomain_apply, Finsupp.sum, Finsupp.single_apply]
+  simp only [Finsupp.mapDomain_apply, Finsupp.sum, Finsupp.single_apply, eq_comm (a := x k)]
 
 /-- **A Markovian SCM induces its Bayesian network**: under independent noises, the law of the
 unique solution is the joint distribution of the Bayesian network whose tables are the
