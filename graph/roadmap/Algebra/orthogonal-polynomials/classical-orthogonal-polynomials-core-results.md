@@ -16,16 +16,23 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page, which gives the statement and its hypotheses; where an item follows from its page in one more step, the item says how:
 
-1. Rodrigues formulas and orthogonality of Jacobi, Laguerre and Hermite polynomials
+- Rodrigues formula of Hermite polynomials: [Every derivative of the standard Gaussian has a Hermite polynomial factor](hermite-polynomials-and-gaussian-derivatives/gaussian-derivative.md), for the probabilists' polynomials; one divides by $(-1)^n$ times the Gaussian
+- Orthogonality of Hermite polynomials: [Gaussian Hermite inner-product identity](../../ComputerScience/machine-learning/neural-networks/feature-learning-single-and-multi-index/hermite-gaussian-inner-product-identity.md), for the probabilists' polynomials, with $d = 1$ and $u = v = 1$ there
+- Rodrigues formula and orthogonality of Laguerre polynomials: [Orthogonality of the Laguerre polynomials](orthogonality-of-laguerre-polynomials.md), for a real parameter larger than $-1$; the Rodrigues formula is the definition there
+- Generating function of Laguerre polynomials: [Generating function of the Laguerre polynomials](generating-function-of-laguerre-polynomials.md)
+- Mehler's formula for Hermite polynomials: [Mehler's formula for the probabilists' Hermite polynomials](mehler-formula.md); for the physicists' Hermite polynomials put $H_n(x) = 2^{n/2} \, \mathrm{He}_n(\sqrt{2} \, x)$
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Rodrigues formula and orthogonality of Jacobi polynomials
 2. Bochner's classification of polynomial eigenfunctions of second-order differential operators
-3. Generating functions of Jacobi, Laguerre and Hermite polynomials
-4. Mehler's formula for Hermite polynomials
-5. Interlacing and electrostatic characterisation of the zeros of classical polynomials
-6. Orthogonality of the Wilson and Racah polynomials
-7. Hahn, Meixner and Krawtchouk polynomials and their limit relations
-8. Darboux's asymptotic formula for Jacobi polynomials on the interval
+3. Generating functions of Jacobi and Hermite polynomials
+4. Interlacing and electrostatic characterisation of the zeros of classical polynomials
+5. Orthogonality of the Wilson and Racah polynomials
+6. Hahn, Meixner and Krawtchouk polynomials and their limit relations; a part, a special case or a related result is on [Orthogonality of the binary Krawtchouk polynomials](../../InformationTheory/error-correcting-codes/hamming-space-bounds/delsarte-linear-programming-bounds/orthogonality-of-krawtchouk-polynomials.md)
+7. Darboux's asymptotic formula for Jacobi polynomials on the interval
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
