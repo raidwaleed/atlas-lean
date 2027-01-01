@@ -53,7 +53,6 @@ Shiryaev's formulation: a geometric prior on the change point, the false-alarm p
 ## Sequential monitoring of a defect rate
 
 - [Sequential test of a defect rate](sequential-test-of-a-defect-rate.md)
-- [Run length of a sequential alarm](run-length-of-a-sequential-alarm.md)
 
 ## Count CUSUM and EWMA statistics
 
@@ -87,3 +86,4 @@ Shiryaev's formulation: a geometric prior on the change point, the false-alarm p
 - [Wald's equations](../../martingales/wald-s-equations/README.md): Wald's identity, which gives the average sample number of the SPRT.
 - [Neyman–Pearson lemma](../neyman-pearson-dominated-two-simple.md): the fixed-sample-size counterpart of the SPRT, also based on the likelihood ratio.
 - [Score, Wald and likelihood-ratio tests](../score-wald-and-likelihood-ratio-tests/README.md): fixed-sample likelihood-ratio tests.
+- [Run length of a sequential likelihood-ratio alarm for Bernoulli defects](../alarm-run-length/README.md)

@@ -1,6 +1,6 @@
 # Mean-value recursion for closed queueing networks
 
-Consider a single-class closed network of $N\ge 1$ single-server FCFS stations with independent exponential service times of rates $\mu_i>0$, as in the [Gordon–Newell product form](stationary-product-form-for-a-closed-queueing-network.md). Fix a strictly positive solution $\lambda$ of the closed traffic equations and, at each population $K$, use the stationary product-form law with weights $\lambda_i/\mu_i$ from that same solution. The resulting ratios $\lambda_j/\lambda_i$ are visit-throughput ratios, not external arrival rates. A service completion ends one visit. A customer routed back to the same station joins the back of that queue for a new visit, which counts toward throughput even though the queue lengths do not change at that instant.
+Consider a single-class closed network of $N\ge 1$ single-server FCFS stations with independent exponential service times of rates $\mu_i>0$, as in the [Gordon–Newell product form](../closed-network-product-form/closed-network-product-form.md). Fix a strictly positive solution $\lambda$ of the closed traffic equations and, at each population $K$, use the stationary product-form law with weights $\lambda_i/\mu_i$ from that same solution. The resulting ratios $\lambda_j/\lambda_i$ are visit-throughput ratios, not external arrival rates. A service completion ends one visit. A customer routed back to the same station joins the back of that queue for a new visit, which counts toward throughput even though the queue lengths do not change at that instant.
 
 Let $L_i(K)$ be the stationary mean number of customers at station $i$, $X_i(K)$ its stationary visit throughput, and $S_i(K)$ the mean time in the station for a visit sampled at its arrival epochs, including service. Then $L_i(0)=0$, and for $K\ge 1$,
 
@@ -14,7 +14,7 @@ These relations give the exact stationary means in order of increasing populatio
 
 ## Depends on
 
-- [Stationary product form for a closed queueing network](stationary-product-form-for-a-closed-queueing-network.md): the network and the stationary law associated with the chosen traffic solution.
+- [Stationary product form for a closed queueing network](../closed-network-product-form/closed-network-product-form.md): the network and the stationary law associated with the chosen traffic solution.
 
 ## Proof depends on
 

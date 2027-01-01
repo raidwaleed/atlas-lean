@@ -19,7 +19,7 @@ Sum the detailed weight over the states with the specified counts. At FCFS, the 
 
 ## Remarks
 
-For a single class, Boxma §7.7 states without proof that replacing some exponential single servers by processor sharing or preemptive-resume LCFS with **general** service times of the same finite means leaves both the [open count law](stationary-product-form-for-an-open-jackson-network.md) and the [closed count law](stationary-product-form-for-a-closed-queueing-network.md) unchanged. Boxma also states insensitivity at infinite-server stations. These are statements about counts, not finite-phase representations of arbitrary service laws. The [symmetric-queue equilibrium law](../../../ComputerScience/computer-systems/queueing-networks/symmetric-queue-insensitive-equilibrium.md) treats general service at an isolated symmetric station.
+For a single class, Boxma §7.7 states without proof that replacing some exponential single servers by processor sharing or preemptive-resume LCFS with **general** service times of the same finite means leaves both the [open count law](stationary-product-form-for-an-open-jackson-network.md) and the [closed count law](../closed-network-product-form/closed-network-product-form.md) unchanged. Boxma also states insensitivity at infinite-server stations. These are statements about counts, not finite-phase representations of arbitrary service laws. The [symmetric-queue equilibrium law](../../../ComputerScience/computer-systems/queueing-networks/symmetric-queue-insensitive-equilibrium.md) treats general service at an isolated symmetric station.
 
 ## Depends on
 

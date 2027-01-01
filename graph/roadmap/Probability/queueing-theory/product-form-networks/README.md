@@ -13,7 +13,6 @@
 - [Incoming rates by destination with immediate feedback](incoming-rates-by-destination-with-immediate-feedback.md)
 - [Product-form stationary distribution of an open Jackson network](stationary-product-form-for-an-open-jackson-network.md)
 - [Routing balance in a closed queueing network](routing-balance-in-a-closed-queueing-network.md)
-- [Stationary product form for a closed queueing network](stationary-product-form-for-a-closed-queueing-network.md)
 - [The arrival theorem for closed product-form networks](the-arrival-theorem-for-closed-product-form-networks.md)
 - [Mean-value recursion for closed queueing networks](mean-value-recursion-for-closed-queues.md)
 

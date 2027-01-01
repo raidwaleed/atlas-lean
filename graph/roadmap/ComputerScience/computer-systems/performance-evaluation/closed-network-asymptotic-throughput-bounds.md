@@ -1,6 +1,6 @@
 # Asymptotic throughput bounds for a closed product-form network
 
-Consider a closed network of $N \ge 1$ single-server first-come, first-served stations with independent exponential service times of rates $\mu_i > 0$ and Markov routing, as on the page of the [Gordon–Newell product form](../../../Probability/queueing-theory/product-form-networks/stationary-product-form-for-a-closed-queueing-network.md). Fix a strictly positive solution $\Lambda$ of the closed traffic equations and put
+Consider a closed network of $N \ge 1$ single-server first-come, first-served stations with independent exponential service times of rates $\mu_i > 0$ and Markov routing, as on the page of the [Gordon–Newell product form](../../../Probability/queueing-theory/closed-network-product-form/closed-network-product-form.md). Fix a strictly positive solution $\Lambda$ of the closed traffic equations and put
 
 $$D_i = \frac{\Lambda_i}{\mu_i}, \qquad D = \sum_{i=1}^N D_i, \qquad D_{\max} = \max_{1 \le i \le N} D_i.$$
 
@@ -18,7 +18,8 @@ Let $L_i(K)$ be the stationary mean number of customers at station $i$, with $L_
 
 ## Depends on
 
-- [Stationary product form for a closed queueing network](../../../Probability/queueing-theory/product-form-networks/stationary-product-form-for-a-closed-queueing-network.md)
+- [Stationary product form for a closed queueing network](../../../Probability/queueing-theory/closed-network-product-form/closed-network-product-form.md)
+- [Queue-length generator of a closed single-server network](../../../Probability/queueing-theory/closed-network-product-form/closed-network-generator.md)
 - [Routing balance in a closed queueing network](../../../Probability/queueing-theory/product-form-networks/routing-balance-in-a-closed-queueing-network.md)
 
 ## Proof depends on

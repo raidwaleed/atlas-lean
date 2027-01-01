@@ -14,9 +14,16 @@ exist in $E$ simultaneously at every indicated real time. This statement concern
 
 ## Proof depends on
 
-- [Discounted resolvents of a Feller process are supermartingales](discounted-resolvent-supermartingale.md).
+- [Discounted resolvents of a compact-state Feller process are bounded supermartingales](../discounted-resolvent-supermartingale.md).
 
 ## Proof
+
+Let $(T_t)_{t\ge0}$ be the semigroup and $(\mathcal F_t)$ the natural filtration of $X$. For $f\in C(E)$ with $f\ge0$ and $\lambda>0$, put $R_\lambda f=\int_0^\infty e^{-\lambda u}T_uf\,du$. Strong continuity and $\|T_u f\|_\infty\le\|f\|_\infty$ give the norm integral and $\|R_\lambda f\|_\infty\le\|f\|_\infty/\lambda$. For $t,s\ge0$, the Markov property applied to the continuous function $R_\lambda f$ gives
+
+$$\mathbb E[e^{-\lambda(t+s)}R_\lambda f(X_{t+s})\mid\mathcal F_t]
+=e^{-\lambda t}\int_s^\infty e^{-\lambda v}T_vf(X_t)\,dv\le e^{-\lambda t}R_\lambda f(X_t).$$
+
+Here the middle term uses the semigroup law and the inequality uses $T_vf\ge0$. So $e^{-\lambda t}R_\lambda f(X_t)$ is a [bounded supermartingale](../discounted-resolvent-supermartingale.md) for $(\mathcal F_t)$.
 
 Choose a countable dense set of centers $a$ in $E$ and set $f_a(x)=d(a,x)$. The functions $f_a$ are bounded, continuous, nonnegative and separate points. The countable family $R_nf_a$, for positive integers $n$, also separates points: $nR_nf_a\to f_a$ in supremum norm, by bounding $n\int_0^\infty e^{-nu}(T_uf_a-f_a)\,du$ separately before and after a fixed small time. The resulting continuous map from $E$ into the countable product of real coordinate lines is a homeomorphism onto its compact image.
 
@@ -24,5 +31,6 @@ For each $a,n$, apply Doob's upcrossing inequality to the negative of the bounde
 
 ## Sources
 
+- S. N. Ethier and T. G. Kurtz, [*Markov Processes: Characterization and Convergence*](https://doi.org/10.1002/9780470316658), Wiley (1986), Ch. 1, Proposition 2.1, equations (2.1)–(2.2) (the norm-convergent resolvent integral and its bound).
 - Rui Dong, [*Feller Processes and Semigroups*](https://www.stat.berkeley.edu/~pitman/s205s03/lecture27.pdf), Berkeley Stat 205B, Lecture 27 (Spring 2003), Lemmas 27.9 and 27.11 and the proof of Theorem 27.8, pp. 4–6.
 - Doob's finite-grid upcrossing bound, as stated in Mathlib's [`MeasureTheory.Submartingale.mul_integral_upcrossingsBefore_le_integral_pos_part`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/Martingale/Upcrossing.html#MeasureTheory.Submartingale.mul_integral_upcrossingsBefore_le_integral_pos_part).

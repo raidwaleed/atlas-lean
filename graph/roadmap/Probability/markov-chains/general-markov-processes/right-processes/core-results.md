@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 60J40.
 
 ## Depends on
 
-- [Discounted resolvents of a Feller process are supermartingales](../../markov-processes-from-transition-semigroups/discounted-resolvent-supermartingale.md)
+- [Discounted resolvents of a compact-state Feller process are bounded supermartingales](../../discounted-resolvent-supermartingale.md)
 - [Hitting times of open sets by right-continuous adapted processes](../../finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/open-set-hitting-times-of-right-continuous-proc.md)
 
 ## Proof depends on

@@ -38,7 +38,6 @@ Mathematics Subject Classification (MSC2020): 47D07, 60J25.
 - [Dirichlet forms](../dirichlet-forms/README.md): Fukushima's and Albeverio–Ma–Röckner's constructions of Markov processes with regular paths from Dirichlet forms.
 
 - [Bounded-rate jump Markov process on a compact space by uniformization](bounded-rate-jump-markov-process-on-a-compact-sp.md)
-- [Discounted resolvents of a Feller process are supermartingales](discounted-resolvent-supermartingale.md)
 - [One-sided limits on rational times for a compact Feller process](one-sided-limits-on-rational-times-for-a-feller-process.md)
 - [Càdlàg paths from left limits along rational times](cadlag-from-left-rational-limits.md)
 - [Càdlàg path law of a compact Feller semigroup](cadlag-path-law-of-a-compact-feller-semigroup.md)
