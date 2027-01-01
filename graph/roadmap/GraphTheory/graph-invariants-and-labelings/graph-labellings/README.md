@@ -5,3 +5,6 @@ Assignments of integers to vertices or edges subject to conditions on sums or di
 Mathematics Subject Classification (MSC2020): 05C78.
 
 - [Graph labellings: core results](core-results.md)
+- [Graceful labellings and Rosa's parity condition](graceful-labellings-and-parity.md)
+- [Graceful labellings of complete graphs](graceful-complete-graphs.md)
+- [Harmonious labellings of cycles](harmonious-cycles.md)
