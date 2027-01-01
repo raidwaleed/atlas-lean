@@ -9,6 +9,12 @@ $|f(z)|\le\sup_{w\in K}|f(w)|$ for every holomorphic $f:U\to\mathbb C$.
 The test includes sets that are not closed. For the empty set the supremum of moduli
 is zero and the hull is empty.
 
+Equivalently, $U$ is holomorphically convex if and only if $\widehat K_U$ is compact for every
+nonempty compact set $K\subseteq U$. Indeed, the hull is an intersection of sets
+$\{z\in U:|f(z)|\le\sup_{w\in K}|f(w)|\}$, which are closed in $U$. So it is closed in $U$, and
+$\widehat K_U\Subset U$ holds exactly when $\widehat K_U$ is compact. A nonempty $K\Subset U$ has
+the same hull as its closure, because $|f|$ has the same supremum on both for every holomorphic $f$.
+
 ## Depends on
 
 - [Holomorphic hull relative to a domain](relative-holomorphic-hull.md)
