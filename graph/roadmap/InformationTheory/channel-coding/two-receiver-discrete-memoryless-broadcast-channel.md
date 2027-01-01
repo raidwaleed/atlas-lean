@@ -8,10 +8,6 @@ For a block length $n \ge 1$ and rates $R_1, R_2 \ge 0$, write $[1 : 2^{nR_j}]$ 
 
 The source's claims beyond the statement above. The source also lets the sender add a common message meant for both receivers, which gives rate triples $(R_0, R_1, R_2)$; the region above is its private-message case $R_0 = 0$ (El Gamal and Kim, Lecture Notes 5, pp. 5–2, 5–3 and 5–5). The capacity region depends on $p(y_1, y_2 \mid x)$ only through the two conditional marginals $p(y_1 \mid x)$ and $p(y_2 \mid x)$ (Lemma 1, p. 5–4).
 
-## Depends on
-
-None.
-
 ## Sources
 
 - Abbas El Gamal and Young-Han Kim, *Lecture Notes on Network Information Theory*, arXiv:1001.3404v4 (2010): Lecture Notes 1, p. 1–33 (the notation $[1 : 2^a]$); Lecture Notes 3, pp. 3–2 to 3–3 (memoryless use of a channel without feedback); Lecture Notes 5, pp. 5–2 to 5–3 (the broadcast channel, codes, average error probability, achievability and the capacity region), p. 5–4 (Lemma 1), p. 5–5 (the private-message case) and p. 5–23 (the product law of the outputs under a code). <https://arxiv.org/abs/1001.3404v4>
