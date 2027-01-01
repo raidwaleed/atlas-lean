@@ -5,13 +5,8 @@ deterministic automaton with $m$ states, fix any state $q$ and any input letter 
 reached from $q$ after reading $a^{m-1}$ is the same as after reading $a^{m-1+L_m}$. Here
 $a^r$ denotes $r$ copies of $a$, with $a^0$ the empty word.
 
-## Depends on
-
-- [Deterministic automata on words](../../regular-languages-and-finite-automata/dfa.md)
-
-## Proof depends on
-
-None.
+See [Deterministic automata on words](../../regular-languages-and-finite-automata/dfa.md) for such
+automata.
 
 ## Sources
 

@@ -4,15 +4,24 @@ Log-space many-one reducibility is transitive: for any decision problems $L_1, L
 log-space many-one reducible to $L_2$ and $L_2$ is log-space many-one reducible to $L_3$, then $L_1$ is
 log-space many-one reducible to $L_3$.
 
-## Depends on
+See [Decision problems](../the-classes-p-np-and-conp/decision-problem.md) and
+[Log-space many-one reductions](../time-and-space-complexity-classes/log-space-red.md) for the
+notions used.
 
-- [Decision problems](../the-classes-p-np-and-conp/decision-problem.md)
-- [Log-space many-one reductions](../time-and-space-complexity-classes/log-space-red.md)
+## Proof sketch
 
-## Proof depends on
+Let $f$ and $g$ be the two reductions, both
+[log-space computable](../time-and-space-complexity-classes/log-space-computable.md). Then
+$L_1(x)$ is true if and only if $L_3(g(f(x)))$ is true, so it remains to compute $g \circ f$ in
+logarithmic space. Run a machine for $g$, and each time it reads a symbol of $f(x)$, compute that
+symbol anew with a machine for $f$, with a counter for the position and without storing $f(x)$. By
+the [configuration-count time bound](../containments-between-time-and-space-classes/runs-in-time-core-bound.md)
+the run of the machine for $f$ on $x$, and hence the length of $f(x)$, is bounded by a polynomial in
+$|x|$. So the counters and the work tapes of both machines use $O(\log(|x| + 2))$ cells. This sketch is
+derived here.
 
-- [Log-space computable functions](../time-and-space-complexity-classes/log-space-computable.md)
-- [Halting space-bounded runs obey the configuration-count time bound](../containments-between-time-and-space-classes/runs-in-time-core-bound.md)
+The proof uses [Log-space computable functions](../time-and-space-complexity-classes/log-space-computable.md)
+and [Halting space-bounded runs obey the configuration-count time bound](../containments-between-time-and-space-classes/runs-in-time-core-bound.md).
 
 ## Sources
 

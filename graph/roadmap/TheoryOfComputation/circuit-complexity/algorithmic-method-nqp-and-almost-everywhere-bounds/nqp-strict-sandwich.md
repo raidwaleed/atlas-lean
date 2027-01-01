@@ -6,18 +6,15 @@ $$
 \mathrm{NP} \subsetneq \mathrm{NQP} \subsetneq \mathrm{NEXP}.
 $$
 
-The inclusions compare time bounds, once NP is identified with $\mathrm{NTIME}[n^{O(1)}]$: $n^{c} = 2^{c \log n}$ and $2^{C \log^{k} n} \le 2^{C n^{k}}$. The separations follow from the nondeterministic time hierarchy theorem in its general form for time-constructible bounds.
+See [Nondeterministic quasi-polynomial time](nqp-class.md), [The complexity class NP](../../complexity-classes/the-classes-p-np-and-conp/np.md) and [The complexity class NEXP](../../complexity-classes/time-and-space-complexity-classes/nexp.md) for the three classes.
 
-## Depends on
+## Proof sketch
 
-- [Nondeterministic quasi-polynomial time](nqp-class.md)
-- [The complexity class NP](../../complexity-classes/the-classes-p-np-and-conp/np.md)
-- [The complexity class NEXP](../../complexity-classes/time-and-space-complexity-classes/nexp.md)
+The inclusions compare time bounds, once NP, defined by polynomial-time verifiers, is identified with $\mathrm{NTIME}[n^{O(1)}]$; the two classes are equal, and the inclusion $\mathrm{NP} \subseteq \mathrm{NQP}$ needs that NP lies in $\mathrm{NTIME}[n^{O(1)}]$. See [Nondeterministic time classes](../../complexity-classes/time-and-space-complexity-classes/ntime.md) for the classes $\mathrm{NTIME}(t)$. For $n \ge 1$ and the binary logarithm, $n^{c} = 2^{c \log n}$ and $2^{C \log^{k} n} \le 2^{C n^{k}}$.
 
-## Proof depends on
+The separations follow from the nondeterministic time hierarchy theorem in its general form for time-constructible bounds. See [Nondeterministic time hierarchy](../../computational-complexity/hierarchy-theorems-and-barriers/nondet-time-hierarchy.md) for the case of the bounds $n$ and $n^{2}$; that case, $\mathrm{NTIME}(n^{2}) \not\subseteq \mathrm{NTIME}(n)$, by itself gives neither of the two separations.
 
-- [Nondeterministic time hierarchy](../../computational-complexity/hierarchy-theorems-and-barriers/nondet-time-hierarchy.md): only its general form for time-constructible bounds gives the two separations; the case $\mathrm{NTIME}(n^{2}) \not\subseteq \mathrm{NTIME}(n)$ gives neither.
-- [Nondeterministic time classes](../../complexity-classes/time-and-space-complexity-classes/ntime.md): $\mathrm{NP} \subseteq \mathrm{NQP}$ also needs NP, defined by polynomial-time verifiers, to lie in $\mathrm{NTIME}[n^{O(1)}]$.
+The proof uses [Nondeterministic time classes](../../complexity-classes/time-and-space-complexity-classes/ntime.md) and the general form of the theorem of which the page [Nondeterministic time hierarchy](../../computational-complexity/hierarchy-theorems-and-barriers/nondet-time-hierarchy.md) states one case.
 
 ## Sources
 
