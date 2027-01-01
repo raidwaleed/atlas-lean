@@ -20,7 +20,7 @@ for the state $(A, F_B, B, Q_H, Q_V, R_H, R_V) \in \mathbb R^7$.
 
 The equations are also defined if some of the parameters other than $L_P$ and $\mu_{M_B}$ are $0$ or $\omega=1$.
 
-The source's claims beyond the statement above. In the source $A$ stands for aquatic biomass, $F_B$ for newly emerged females, $B$ for mated females, $Q_H$ and $Q_V$ for females questing for blood on humans and on other vertebrates, and $R_H$ and $R_V$ for fed females. Formally set $\varepsilon = 0$ in the equations of the [full model](full-mating-and-blood-meal-mosquito-model.md); the resulting algebraic equation gives $M_B = \xi\gamma A/\mu_{M_B}$, and the others become this system.
+The source's claims beyond the statement above. In the source $A$ stands for aquatic biomass, $F_B$ for newly emerged females, $B$ for mated females, $Q_H$ and $Q_V$ for females questing for blood on humans and on other vertebrates, and $R_H$ and $R_V$ for fed females. Fed females return to lay eggs at the rate $a_HR_H+a_VR_V$, which stands in the equations of $A$ and $B$, and are then mated females again. Formally set $\varepsilon = 0$ in the equations of the [full model](full-mating-and-blood-meal-mosquito-model.md); the resulting algebraic equation gives $M_B = \xi\gamma A/\mu_{M_B}$, and the others become this system.
 
 ## Sources
 

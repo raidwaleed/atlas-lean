@@ -19,7 +19,7 @@ for the state $(A, M_B, F_B, B, Q_H, Q_V, R_H, R_V) \in \mathbb R^8$.
 
 The equations are also defined if some of the parameters other than $L_P$ are $0$ or $\omega=1$.
 
-The source's claims beyond the statement above. In the source $A$ stands for aquatic biomass, $M_B$ and $F_B$ for newly emerged males and females, $B$ for mated females, $Q_H$ and $Q_V$ for females questing for blood on humans and on other vertebrates, and $R_H$ and $R_V$ for fed females. The small parameter $\varepsilon$ encodes short-lived, abundantly recruited males (large male death rate and biomass-to-individual conversion, small female fraction).
+The source's claims beyond the statement above. In the source $A$ stands for aquatic biomass, $M_B$ and $F_B$ for newly emerged males and females, $B$ for mated females, $Q_H$ and $Q_V$ for females questing for blood on humans and on other vertebrates, and $R_H$ and $R_V$ for fed females. Fed females return to lay eggs at the rate $a_HR_H+a_VR_V$, which stands in the equations of $A$ and $B$, and are then mated females again. The small parameter $\varepsilon$ encodes short-lived, abundantly recruited males (large male death rate and biomass-to-individual conversion, small female fraction).
 
 ## Sources
 
