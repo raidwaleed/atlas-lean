@@ -16,7 +16,10 @@ For each of the theories $\mathrm{BS}$, $\mathrm{BS}_\infty$, $\mathrm{NS}$, $\m
 
 ## Expansion
 
-A good expansion adds a page for a Banach space of dimension $3$ in which an $\mathcal L_N$-formula picks out the natural numbers among the scalars, for the clause $\mathrm{NS}_3$.
+A good expansion adds pages for:
+
+- a Banach space of dimension $3$ in which an $\mathcal L_N$-formula picks out the natural numbers among the scalars, for the clause $\mathrm{NS}_3$;
+- for each dimension $d \ge 2$, finite or infinite, a Banach space $X_d$ of dimension $d$ in which scalar formulas, relativized to a copy of $X$, keep their meaning in $X$ (Lemma 12, pp. 38–39).
 
 ## Sources
 
