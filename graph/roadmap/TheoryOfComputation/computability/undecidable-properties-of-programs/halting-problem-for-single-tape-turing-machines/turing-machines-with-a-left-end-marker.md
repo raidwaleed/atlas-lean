@@ -1,6 +1,6 @@
 # Deterministic Turing machines with a left end marker
 
-A *deterministic Turing machine with a left end marker* is a tuple $T = (Q, q_0, q_{\mathrm{acc}}, q_{\mathrm{rej}}, \Gamma, \natural, \beta, \delta)$ consisting of a finite set $Q$ of states, an initial state $q_0 \in Q$, an accepting state $q_{\mathrm{acc}} \in Q$, a rejecting state $q_{\mathrm{rej}} \in Q$, a finite tape alphabet $\Gamma$, a left end marker $\natural \in \Gamma$, a blank symbol $\beta \in \Gamma$ and a partial function
+A *deterministic Turing machine with a left end marker* is a tuple $T = (Q, q_0, q_{\mathrm{acc}}, q_{\mathrm{rej}}, \Gamma, \natural, \beta, \delta)$ consisting of a set $Q$ of states, an initial state $q_0 \in Q$, an accepting state $q_{\mathrm{acc}} \in Q$, a rejecting state $q_{\mathrm{rej}} \in Q$, a set $\Gamma$, the tape alphabet, a left end marker $\natural \in \Gamma$, a blank symbol $\beta \in \Gamma$ and a partial function
 
 $$
 \delta : (Q \setminus F) \times \Gamma \rightharpoonup Q \times \Gamma \times \{\lhd, \rhd\},
@@ -8,15 +8,9 @@ $$
 
 the transition function, where $F = \{q_{\mathrm{acc}}, q_{\mathrm{rej}}\}$ is the set of *halting states*. If $\delta(p, a) = (q, b, d)$, the machine in state $p$ reading $a$ writes $b$, enters $q$ and moves its head one cell to the left if $d = {\lhd}$ and one cell to the right if $d = {\rhd}$. The transition function respects the marker: for every $q \in Q \setminus F$, if $\delta(q, \natural)$ is defined, then $\delta(q, \natural) = (r, \natural, \rhd)$ for some $r \in Q$.
 
-The page assumes that $\lhd$ is a move to the left and $\rhd$ a move to the right.
+## Remarks
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+In the source the sets $Q$ and $\Gamma$ are finite. Convention for the pages that use this definition: both sets are finite unless the page says otherwise. The definition itself does not need this.
 
 ## Sources
 
