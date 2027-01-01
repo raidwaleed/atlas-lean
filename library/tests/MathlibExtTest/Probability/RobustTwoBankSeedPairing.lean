@@ -17,5 +17,5 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 
 namespace RobustTwoBankSeedPairingTest
 open MathlibExt.Probability.RobustTwoBankSeedPairing
-example : (1/4 : ℝ)*(1/3)+(1-1/4)*(2/3) = 7/12 := by norm_num
+example : pooled (1/4) (1/3) (2/3) = 7/12 := by norm_num [pooled]
 end RobustTwoBankSeedPairingTest
