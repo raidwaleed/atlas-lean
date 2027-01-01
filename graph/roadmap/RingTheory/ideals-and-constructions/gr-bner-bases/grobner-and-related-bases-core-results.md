@@ -15,17 +15,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. Macaulay's theorem that standard monomials form a basis of the quotient
-2. Reduced Gröbner basis and its uniqueness
-3. Finiteness of the set of initial ideals and existence of a finite universal Gröbner basis
-4. The Gröbner fan of an ideal
-5. Generic initial ideals and their Borel-fixed property
-6. Bayer–Stillman theorem on regularity and the generic initial ideal in reverse lexicographic order
-7. Dubé's degree bound for Gröbner bases
-8. Mayr–Meyer lower bound for ideal membership
-9. Janet bases and the involutive completion criterion for polynomial ideals and submodules of free polynomial modules
+- Macaulay's theorem that standard monomials form a basis of the quotient: [Standard monomials are a basis of the quotient by an ideal](standard-monomials-are-a-basis-of-the-quotient.md), over a field
+- Reduced Gröbner basis and its uniqueness: [Reduced Gröbner basis](reduced-groebner-basis.md) and [Uniqueness of the reduced Gröbner basis](uniqueness-of-the-reduced-groebner-basis.md)
+- Finiteness of the set of initial ideals and existence of a finite universal Gröbner basis: [An ideal of a polynomial ring in finitely many variables over a field has finitely many initial ideals](finitely-many-initial-ideals.md) and [Every ideal of a polynomial ring in finitely many variables over a field has a finite universal Gröbner basis](finite-universal-groebner-basis.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. The Gröbner fan of an ideal; a part, a special case or a related result is on [Gröbner complex of a homogeneous ideal over a valued field](../../../AlgebraicGeometry/nonarchimedean-geometry/tropical-geometry/grobner-complex-over-a-valued-field.md)
+2. Generic initial ideals and their Borel-fixed property
+3. Bayer–Stillman theorem on regularity and the generic initial ideal in reverse lexicographic order
+4. Dubé's degree bound for Gröbner bases
+5. Mayr–Meyer lower bound for ideal membership
+6. Janet bases and the involutive completion criterion for polynomial ideals and submodules of free polynomial modules
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
