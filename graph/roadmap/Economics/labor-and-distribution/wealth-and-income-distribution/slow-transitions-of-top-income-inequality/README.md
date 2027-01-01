@@ -5,7 +5,7 @@ Gabaix, Lasry, Lions and Moll show that standard random-growth models of income 
 
 ## Idea
 
-Write $\mu > 0$ for the growth rate, $\delta > 0$ for the reset rate and $p_0$ for the density at date $0$. At log income $x \ge 0$ and date $t \ge 0$ the density is $e^{-\delta t} p_0(x - \mu t)$ if $x > \mu t$, and $(\delta/\mu) e^{-(\delta/\mu) x}$ if $x < \mu t$. So ahead of the line $x = \mu t$ the density is the initial one, shifted and discounted, and behind it the initial density no longer enters.
+Write $\mu > 0$ for the growth rate, $\delta > 0$ for the reset rate and $p_0$ for the density at date $0$. At log income $x \ge 0$ and date $t \ge 0$ the density is $e^{-\delta t} p_0(x - \mu t)$ if $x > \mu t$, and $(\delta/\mu) e^{-(\delta/\mu) x}$ if $x < \mu t$. Along each path of constant growth the density only decays, at the reset rate: for $x > \mu t$ it is the initial density carried along the path, discounted, and for $x < \mu t$ it is the density $\delta/\mu$ that the reset flux $\delta$ keeps up at the origin, carried along the path, discounted. So ahead of the line $x = \mu t$ the density is the initial one, shifted and discounted, and behind it the initial density no longer enters.
 
 ## Statements
 
