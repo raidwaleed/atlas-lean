@@ -17,6 +17,7 @@ import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Redu
 import CSLibExt.Computability.Complexity.Karp.CliqueComplete
 import CSLibExt.Computability.Complexity.Karp.CliqueCorrect
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.SatVerifierTM
 import Batteries.Data.List.Perm
 import Mathlib.Data.List.FinRange
@@ -1186,182 +1187,21 @@ private theorem vertexCoverToShop_correct (x : List Bool) :
       rintro ⟨hb, s, hs, -⟩
       exact h ⟨hb, by simpa [hs] using Finset.card_le_univ s⟩
 
-section Build
-
-open Cslib.Complexity.PolynomialEncoding
-
-private theorem size_add_le (a b : ℕ) : (a + b).size ≤ a.size + b.size + 1 := by
-  rw [Nat.size_le, pow_add, pow_add, pow_one]
-  have h₁ := Nat.lt_size_self a
-  have h₂ := Nat.lt_size_self b
-  have h₃ := Nat.one_le_two_pow (n := a.size)
-  have h₄ := Nat.one_le_two_pow (n := b.size)
-  nlinarith
-
-private theorem size_foldl_le (l : List ℕ) (c : ℕ) :
-    (l.foldl (· + ·) c).size ≤ c.size + (l.map fun x => x.size + 1).sum := by
-  induction l generalizing c with
-  | nil => simp
-  | cons x l ih =>
-    have := ih (c + x)
-    have := size_add_le c x
-    simp only [List.foldl_cons, List.map_cons, List.sum_cons]
-    omega
-
-private theorem sum_size_le (l : List ℕ) :
-    (l.map fun x => x.size + 1).sum ≤ (bitEncode l).length := by
-  induction l with
-  | nil => simp
-  | cons x l ih =>
-    rw [PolyRaw.encode_cons, List.length_append, length_delimit, List.map_cons, List.sum_cons,
-      PolyRaw.encode_nat, BinaryNatEncoding.length_encodeNat]
-    omega
-
-private theorem polyRaw_sum : PolyRaw (fun l : List ℕ => l.sum) := by
-  have h := PolyRaw.foldl (PolyRaw.natAdd PolyRaw.fst PolyRaw.snd) Polynomial.X fun c l => by
-    have h₁ := size_foldl_le l c
-    have h₂ := sum_size_le l
-    simp only [Polynomial.eval_X, PolyRaw.encode_nat, PolyRaw.encode_pair, List.length_append,
-      length_delimit, BinaryNatEncoding.length_encodeNat]
-    omega
-  refine ((PolyRaw.pair (PolyRaw.const 0) PolyRaw.id).comp h).congr fun l => ?_
-  simp only [List.sum_eq_foldl_nat]
-
-/-- The input of the instance builder: a bit string whose length is the number of vertices, the
-edges and the cover size. -/
-private abbrev Inp := List Bool × List (ℕ × ℕ) × ℕ
-
-/-- The instance built from an input. -/
-private def build (t : Inp) : NoWaitFlowShopSchedulingInstance := shopOf t.1.length t.2.2 t.2.1
-
-/-- The task lengths of a job. -/
-private def row (n m K : ℕ) (j : Job) : List ℕ := [ja n m K j, jb n m K j, jc m K j]
-
-section Arith
-
-variable {α : Type} [BitstringEncoding α] {m K z : α → ℕ}
-
-private theorem polyRaw_scale (hm : PolyRaw m) (hK : PolyRaw K) :
-    PolyRaw (fun a => scale (m a) (K a)) :=
-  (PolyRaw.natAdd (PolyRaw.natAdd hm hK) (PolyRaw.const 3)).congr fun _ => rfl
-
-private theorem polyRaw_entry (hm : PolyRaw m) (hK : PolyRaw K) (hz : PolyRaw z) :
-    PolyRaw (fun a => entry (m a) (K a) (z a)) :=
-  (PolyRaw.natAdd (PolyRaw.natMul (PolyRaw.natAdd (PolyRaw.natMul (PolyRaw.const 2) hz)
-    (PolyRaw.const 2)) (polyRaw_scale hm hK)) (PolyRaw.const 1)).congr fun _ => rfl
-
-private theorem polyRaw_turn (hm : PolyRaw m) (hK : PolyRaw K) (hz : PolyRaw z) :
-    PolyRaw (fun a => turn (m a) (K a) (z a)) :=
-  (PolyRaw.natMul (PolyRaw.natAdd (PolyRaw.natMul (PolyRaw.const 2) hz) (PolyRaw.const 3))
-    (polyRaw_scale hm hK)).congr fun _ => rfl
-
-private theorem polyRaw_three {f g h : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g)
-    (hh : PolyRaw h) : PolyRaw (fun a => [f a, g a, h a]) :=
-  PolyRaw.cons hf (PolyRaw.cons hg (PolyRaw.singleton hh))
-
-end Arith
-
-private theorem polyRaw_one : PolyRaw (fun t : Inp => t.1) :=
-  PolyRaw.fst (α := List Bool) (β := List (ℕ × ℕ) × ℕ)
-
-private theorem polyRaw_es : PolyRaw (fun t : Inp => t.2.1) :=
-  (PolyRaw.snd (α := List Bool) (β := List (ℕ × ℕ) × ℕ)).comp
-    (PolyRaw.fst (α := List (ℕ × ℕ)) (β := ℕ))
-
-private theorem polyRaw_N : PolyRaw (fun t : Inp => t.1.length) :=
-  polyRaw_one.comp (PolyRaw.length (α := Bool))
-
-private theorem polyRaw_m : PolyRaw (fun t : Inp => t.2.1.length) :=
-  polyRaw_es.comp (PolyRaw.length (α := ℕ × ℕ))
-
-private theorem polyRaw_K : PolyRaw (fun t : Inp => t.2.2) :=
-  (PolyRaw.snd (α := List Bool) (β := List (ℕ × ℕ) × ℕ)).comp
-    (PolyRaw.snd (α := List (ℕ × ℕ)) (β := ℕ))
-
-/-- The rows of the vertex jobs. -/
-private theorem polyRaw_rootRow :
-    PolyRaw (fun q : Inp × ℕ => row q.1.1.length q.1.2.1.length q.1.2.2 (.root q.2)) := by
-  have hm' := (PolyRaw.fst (β := ℕ)).comp polyRaw_m
-  have hK' := (PolyRaw.fst (β := ℕ)).comp polyRaw_K
-  have hv : PolyRaw (fun q : Inp × ℕ => q.2) := PolyRaw.snd
-  exact (polyRaw_three
-    (PolyRaw.natAdd (PolyRaw.natMul (PolyRaw.natMul (PolyRaw.const 2) hv)
-      (polyRaw_scale hm' hK')) (PolyRaw.const 1))
-    (PolyRaw.natAdd (polyRaw_entry hm' hK' hv) hm')
-    (PolyRaw.natAdd (polyRaw_turn hm' hK' hv) (PolyRaw.const 1))).congr fun _ => rfl
-
-/-- The row of the final job. -/
-private theorem polyRaw_stopRow :
-    PolyRaw (fun t : Inp => row t.1.length t.2.1.length t.2.2 .stop) :=
-  (polyRaw_three
-    (PolyRaw.natAdd (PolyRaw.natMul (PolyRaw.natMul (PolyRaw.const 2) polyRaw_N)
-      (polyRaw_scale polyRaw_m polyRaw_K)) (PolyRaw.const 1))
-    (PolyRaw.natMul (PolyRaw.natAdd (PolyRaw.natMul (PolyRaw.const 2) polyRaw_N)
-      (PolyRaw.const 2)) (polyRaw_scale polyRaw_m polyRaw_K))
-    (PolyRaw.const 1)).congr fun _ => rfl
-
-/-- The rows of the four jobs of an edge. -/
-private theorem polyRaw_gadgetRows : PolyRaw (fun q : Inp × ((ℕ × ℕ) × ℕ) =>
-    (gadget q.2).map (row q.1.1.length q.1.2.1.length q.1.2.2)) := by
-  have hm' := (PolyRaw.fst (β := (ℕ × ℕ) × ℕ)).comp polyRaw_m
-  have hK' := (PolyRaw.fst (β := (ℕ × ℕ) × ℕ)).comp polyRaw_K
-  have hu : PolyRaw (fun q : Inp × ((ℕ × ℕ) × ℕ) => q.2.1.1) :=
-    PolyRaw.snd.comp (PolyRaw.fst.comp PolyRaw.fst)
-  have hw : PolyRaw (fun q : Inp × ((ℕ × ℕ) × ℕ) => q.2.1.2) :=
-    PolyRaw.snd.comp (PolyRaw.fst.comp PolyRaw.snd)
-  have hi : PolyRaw (fun q : Inp × ((ℕ × ℕ) × ℕ) => q.2.2) := PolyRaw.snd.comp PolyRaw.snd
-  have hEu := PolyRaw.natAdd (PolyRaw.natAdd (polyRaw_entry hm' hK' hu) (PolyRaw.const 1)) hi
-  have hEw := PolyRaw.natAdd (PolyRaw.natAdd (polyRaw_entry hm' hK' hw) (PolyRaw.const 1)) hi
-  have hTu := polyRaw_turn hm' hK' hu
-  have hTw := polyRaw_turn hm' hK' hw
-  have hS := polyRaw_scale hm' hK'
-  exact (PolyRaw.cons (polyRaw_three hEu hTu hEw) (PolyRaw.cons (polyRaw_three hTu hEw hS)
-    (PolyRaw.cons (polyRaw_three hEw hTw hEu) (PolyRaw.singleton (polyRaw_three hTw hEu hS)))
-    )).congr fun _ => rfl
-
-private theorem polyRaw_roots : PolyRaw (fun t : Inp =>
-    (List.range t.1.length).map fun v => row t.1.length t.2.1.length t.2.2 (.root v)) :=
-  PolyRaw.listMap (h := fun t : Inp => List.range t.1.length)
-    (f := fun t v => row t.1.length t.2.1.length t.2.2 (.root v))
-    (PolyRaw.comp (g := fun l : List Bool => List.range l.length) polyRaw_one PolyRaw.rangeLength)
-    polyRaw_rootRow
-
-private theorem polyRaw_edges : PolyRaw (fun t : Inp =>
-    t.2.1.zipIdx.flatMap fun p => (gadget p).map (row t.1.length t.2.1.length t.2.2)) :=
-  PolyRaw.listFlatMap (h := fun t : Inp => t.2.1.zipIdx)
-    (f := fun t p => (gadget p).map (row t.1.length t.2.1.length t.2.2))
-    (PolyRaw.comp (g := fun l : List (ℕ × ℕ) => l.zipIdx) polyRaw_es PolyRaw.zipIdx)
-    polyRaw_gadgetRows
-
-private theorem polyRaw_rows : PolyRaw (fun t : Inp =>
-    (jobs t.1.length t.2.1).map (row t.1.length t.2.1.length t.2.2)) := by
-  refine (PolyRaw.append polyRaw_roots (PolyRaw.cons polyRaw_stopRow polyRaw_edges)).congr
-    fun t => ?_
-  simp only [jobs, List.map_append, List.map_map, List.map_cons, List.map_flatMap]
-  rfl
-
-private theorem polyRaw_deadline : PolyRaw (fun t : Inp =>
-    ((jobs t.1.length t.2.1).map (jb t.1.length t.2.1.length t.2.2)).sum + (t.2.2 + 2)) := by
-  have hget : PolyRaw (fun q : Inp × List ℕ => ((q.2.drop 1).take 1).sum) :=
-    ((PolyRaw.pair PolyRaw.snd (PolyRaw.const 1)).comp PolyRaw.dropTakeOne).comp polyRaw_sum
-  refine (PolyRaw.natAdd (PolyRaw.comp (g := fun l : List ℕ => l.sum)
-    (PolyRaw.listMap (h := fun t : Inp =>
-      (jobs t.1.length t.2.1).map (row t.1.length t.2.1.length t.2.2))
-      (f := fun _ r => ((r.drop 1).take 1).sum) polyRaw_rows hget) polyRaw_sum)
-    (PolyRaw.natAdd polyRaw_K (PolyRaw.const 2))).congr fun t => ?_
-  simp [row, List.map_map, Function.comp_def]
-
-private theorem polyRaw_build : PolyRaw build :=
-  (PolyRaw.pair (PolyRaw.const (α := Inp) 3) (PolyRaw.pair polyRaw_rows polyRaw_deadline)).congr
-    fun _ => rfl
-
-end Build
+open Cslib.Complexity.PolynomialEncoding in
+attribute [local fun_prop] PolyRaw.listSumNat in
+/-- Building the instance from a bit string whose length is the number of vertices, the edges and
+the cover size is raw polynomial-time. -/
+private theorem polyRaw_shopOf :
+    PolyRaw (fun t : List Bool × List (ℕ × ℕ) × ℕ => shopOf t.1.length t.2.2 t.2.1) := by
+  simp only [shopOf, shop, jobs, gadget, List.map_append, List.map_map, List.map_cons,
+    List.map_nil, List.map_flatMap, Function.comp_def, ja, jb, jc, entry, turn, scale]
+  fun_prop
 
 open Cslib.Complexity.PolynomialEncoding.FrameLoop Cslib.Complexity.PolynomialEncoding.StreamScan
   Computability MetaMathlibExt.Complexity.KeyTheorems.PHCollapse in
 private theorem isPolyTime_vertexCoverToShop :
     MetaMathlibExt.ComplexityTheory.IsPolyTime vertexCoverToShop := by
-  obtain ⟨G, hG, hGe⟩ := polyRaw_build
+  obtain ⟨G, hG, hGe⟩ := polyRaw_shopOf
   have hy := Cslib.Complexity.DensestKSubgraph.Internal.CliqueReduction.isPolyTime_cliqueToDensest
   have hk : MetaMathlibExt.ComplexityTheory.IsPolyTime fun x =>
       firstFrame (afterFrame (afterFrame (cliqueToDensest x))) :=
@@ -1387,7 +1227,7 @@ private theorem isPolyTime_vertexCoverToShop :
             delimit (encodeNat n) ++ (delimit (bitEncode (edgesOfBits n bits)) ++
               (delimit (encodeNat k) ++ encodeNat (k.choose 2))) := rfl
         have nonempty (u v : List Bool) : (delimit u ++ v).isEmpty = false := by cases u <;> rfl
-        have hG' := hGe ((x, edgesOfBits n bits, k) : Inp)
+        have hG' := hGe (x, edgesOfBits n bits, k)
         simp only [hb, ↓reduceIte, fields, nonempty, Bool.false_eq_true, firstFrame_delimit,
           afterFrame_delimit, decode_encodeNat, decide_eq_true_eq, true_and]
         by_cases hkn : k ≤ n
