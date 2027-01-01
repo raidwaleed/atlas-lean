@@ -14,17 +14,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Tamura–Kimura decomposition of a commutative semigroup into a semilattice of archimedean components
-2. Hewitt–Zuckerman theorem: a commutative semigroup is separative exactly when it embeds in a semilattice of groups
-3. Ascending chain condition for congruences on finitely generated commutative semigroups
-4. Gordan's lemma on finite generation of lattice points in a rational cone
-5. Structure of finite commutative semigroups as semilattices of ideal extensions of abelian groups by nilpotent semigroups
-6. A finitely generated commutative cancellative monoid embeds in a finitely generated abelian group
-7. Every finitely generated commutative semigroup is residually finite
-8. Apéry sets and Selmer’s formulas for the genus and Frobenius number of a numerical semigroup
-9. Finite generation of the normalization of an affine monoid as a module over the monoid
+- Tamura–Kimura decomposition of a commutative semigroup into a semilattice of archimedean components: [The archimedean decomposition of a commutative semigroup](archimedean-decomposition.md)
+- Ascending chain condition for congruences on finitely generated commutative semigroups: [Chains of congruences on a finitely generated commutative semigroup](chains-of-congruences.md)
+- Every finitely generated commutative semigroup is residually finite: [Residual finiteness of finitely generated commutative semigroups](residual-finiteness.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Hewitt–Zuckerman theorem: a commutative semigroup is separative exactly when it embeds in a semilattice of groups
+2. Gordan's lemma on finite generation of lattice points in a rational cone
+3. Structure of finite commutative semigroups as semilattices of ideal extensions of abelian groups by nilpotent semigroups; a part, a special case or a related result is on [The archimedean decomposition of a commutative semigroup](archimedean-decomposition.md)
+4. A finitely generated commutative cancellative monoid embeds in a finitely generated abelian group; the two ingredients are on [Embedding a cancellative monoid in its completion](../../monoid-localization-and-group-completion/the-grothendieck-group-of-a-commutative-monoid/embedding-a-cancellative-monoid-in-its-completio.md) and [Finite generators for a monoid of fractions](../../monoid-localization-and-group-completion/finite-generation-passes-to-monoid-localizations/finite-generators-for-a-monoid-of-fractions.md)
+5. Apéry sets and Selmer’s formulas for the genus and Frobenius number of a numerical semigroup; a part, a special case or a related result is on [Brauer–Shockley formula for the Frobenius number](../../../../NumberTheory/numerical-semigroups/frobenius-numbers-of-compound-sequences/frobenius-eq-max-apery-sub.md)
+6. Finite generation of the normalization of an affine monoid as a module over the monoid
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
