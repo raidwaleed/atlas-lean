@@ -11,7 +11,7 @@ The left side is the natural logarithm of the posterior odds $P(A\mid n)/P(B\mid
 
 **Derivation.** Multiply the prior odds by the ratio of the two joint count probabilities. Each factorial cancels. Under equal misclassification costs a positive score selects $A$, a negative score selects $B$, and at zero either decision minimizes posterior error.
 
-**Example.** For equal priors, one channel with means $4$ and $1$ gives a score $n\log 4-3$. Zero spikes favor $B$, as do two spikes; three spikes favor $A$. Dropping the expected-count term would erase this threshold.
+**Example.** For equal priors, one channel with means $4$ and $1$ gives a score $n\log 4-3$. Zero, one or two spikes favor $B$; three or more favor $A$. Dropping the expected-count term would erase this threshold.
 
 ## Expansion
 
