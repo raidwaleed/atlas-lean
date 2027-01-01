@@ -1,16 +1,21 @@
 # Converse-PDL satisfiability is in EXPTIME
 
-For a finite, explicitly written [converse-PDL](converse-pdl.md) formula, it is decidable in deterministic exponential time whether it is satisfiable. The bound is in the input formula size, with atom and action identifiers written explicitly. Tests, composition, choice and iteration may combine both atomic programs and their converses; there are no other frame restrictions.
+For a finite, explicitly written [converse-PDL](converse-pdl.md) formula, it is decidable in deterministic exponential time whether it is [satisfiable](converse-pdl-satisfiable.md). The bound is in the input formula size, with atom and action identifiers written explicitly. Tests, composition, choice and iteration may combine both atomic programs and their converses; there are no other frame restrictions.
 
 **Proof idea.** Goré and Widmann build an and–or tableau graph for the input in negation normal form. The expansion rules for states introduce successor obligations for literal-program diamonds; converse may require formulas to hold back at the predecessor, so state alternatives are recorded when its current label lacks the required formulas. The algorithm also tracks whether iterated diamond obligations can be realized. Global caching bounds the number of states by an exponential, and the analysis of the graph construction and status updates gives the deterministic exponential-time bound.
 
 ## Depends on
 
-- [Converse-PDL formulas, programs and satisfaction](converse-pdl.md)
+- [Converse-PDL formulas](converse-pdl.md)
+- [Converse-PDL programs](converse-pdl-program.md)
+- [Satisfiability of converse-PDL formulas](converse-pdl-satisfiable.md)
 - [The class EXP](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/exp.md)
 
 ## Proof depends on
 
+- [Relations of the literals of converse PDL](converse-pdl-literal-relations.md)
+- [Relation denoted by a converse-PDL program](converse-pdl-program-relation.md)
+- [Satisfaction of converse-PDL formulas](converse-pdl-satisfaction.md)
 - [Fischer–Ladner closure for PDL](../../propositional-dynamic-logic/fischer-ladner-closure.md)
 - [Closure rules for the Fischer–Ladner set of a PDL formula](../../propositional-dynamic-logic/fischer-ladner-closure-rules.md)
 - [Possibility in PDL](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/dia.md)

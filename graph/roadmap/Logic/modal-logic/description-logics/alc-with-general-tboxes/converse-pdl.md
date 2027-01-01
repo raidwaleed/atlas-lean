@@ -1,18 +1,8 @@
-# Converse-PDL formulas, programs and satisfaction
+# Converse-PDL formulas
 
-Converse propositional dynamic logic (CPDL) uses the [PDL formula](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/formula.md) and [program](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/program.md) grammar with two kinds of literal program: an atomic program $a$ and its converse $a^{-}$. Composition, choice, iteration and tests are built from these literals as in PDL. In a [PDL model](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/model.md) the relation for $a^{-}$ is the inverse of that for $a$: $(x,y)\in R_{a^{-}}$ exactly when $(y,x)\in R_a$. The relations of compound programs and the truth of formulas follow the PDL recursion with this additional literal case. A formula is satisfiable when it holds at some world in some such model.
+Let a set of propositional atoms and a set of atomic actions be given; both are arbitrary. The formulas of converse propositional dynamic logic (CPDL) are the [PDL formulas](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/formula.md) over the same atoms in which the atomic programs are literals: an atomic action $a$ gives the atomic program $a$ and its converse $a^{-}$. So a formula is an atom $p$, falsity $\bot$, an implication $\varphi\to\psi$ of formulas, or a box $[\alpha]\varphi$ of a [converse-PDL program](converse-pdl-program.md) $\alpha$ and a formula $\varphi$. Formulas and programs are defined by simultaneous induction.
 
-## Depends on
-
-- [PDL formulas](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/formula.md)
-- [PDL programs](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/program.md)
-- [PDL model](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/model.md)
-- [Relation denoted by a PDL program](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/prog-rel.md)
-- [Satisfaction of PDL formulas](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/sat.md)
-
-## Proof depends on
-
-None.
+See [Satisfaction of converse-PDL formulas](converse-pdl-satisfaction.md) for truth at a world, and [Possibility in PDL](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/dia.md) for the diamond $\langle\alpha\rangle\varphi$.
 
 ## Sources
 

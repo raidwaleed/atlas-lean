@@ -2,7 +2,7 @@
 
 Let $C$ be an ALC concept and $T$ a finite general ALC TBox. The translation $\tau$ sends a concept name to its propositional atom, $\bot$ to $\bot$, $\neg D$ to $\neg\tau(D)$, $D\sqcup E$ to $\tau(D)\lor\tau(E)$, and $\exists r.D$ to $\langle r\rangle\tau(D)$ for the atomic program named by $r$. It sends derived conjunction, truth and universal role restriction to their counterparts, in particular $\forall r.D$ to $[r]\tau(D)$ up to Boolean duality.
 
-Let $\widehat C_T$ be the [global concept](alc-tbox-single-global-concept.md) for $T$. Choose a finite nonempty list of role names $r_1,\ldots,r_k$ containing every role occurring in $C$ or $T$. In [converse-PDL](converse-pdl.md), let $\alpha$ be the union of the $r_i$ and their converses $r_i^{-}$. Then $C$ is satisfiable with respect to $T$ if and only if the following converse-PDL formula is satisfiable:
+Let $\widehat C_T$ be the [global concept](alc-tbox-single-global-concept.md) for $T$. Choose a finite nonempty list of role names $r_1,\ldots,r_k$ containing every role occurring in $C$ or $T$. In [converse-PDL](converse-pdl-program.md), let $\alpha$ be the union of the $r_i$ and their converses $r_i^{-}$. Then $C$ is satisfiable with respect to $T$ if and only if the following [converse-PDL formula](converse-pdl.md) is [satisfiable](converse-pdl-satisfiable.md):
 
 $$
 \tau(C)\land[\alpha^*]\tau(\widehat C_T).
@@ -16,7 +16,9 @@ Choosing just the roles used in the input, and one role name if none is used, gi
 
 - [Concept Satisfiable](../../alc-description-logic/concept-satisfiable.md)
 - [TBox](../../alc-description-logic/tbox.md)
-- [Converse-PDL formulas, programs and satisfaction](converse-pdl.md)
+- [Converse-PDL formulas](converse-pdl.md)
+- [Converse-PDL programs](converse-pdl-program.md)
+- [Satisfiability of converse-PDL formulas](converse-pdl-satisfiable.md)
 - [Possibility in PDL](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/dia.md)
 - [A single global concept for an ALC TBox](alc-tbox-single-global-concept.md)
 - [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
@@ -25,6 +27,8 @@ Choosing just the roles used in the input, and one role name if none is used, gi
 
 - [ALC interpretation](../../alc-description-logic/interpretation.md)
 - [Relation denoted by a PDL program](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/prog-rel.md)
+- [Relation denoted by a converse-PDL program](converse-pdl-program-relation.md)
+- [Satisfaction of converse-PDL formulas](converse-pdl-satisfaction.md)
 
 ## Sources
 

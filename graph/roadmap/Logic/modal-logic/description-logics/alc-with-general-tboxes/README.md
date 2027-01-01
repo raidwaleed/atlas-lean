@@ -3,7 +3,12 @@
 A finite general TBox imposes its concept inclusions at every element. The complexity argument separates the upper bound via converse propositional dynamic logic from the EXPTIME lower bound. The subset-blocking tableau is a separate decision procedure.
 
 - [A single global concept for an ALC TBox](alc-tbox-single-global-concept.md)
-- [Converse-PDL formulas, programs and satisfaction](converse-pdl.md)
+- [Converse-PDL formulas](converse-pdl.md)
+- [Converse-PDL programs](converse-pdl-program.md)
+- [Relations of the literals of converse PDL](converse-pdl-literal-relations.md)
+- [Relation denoted by a converse-PDL program](converse-pdl-program-relation.md)
+- [Satisfaction of converse-PDL formulas](converse-pdl-satisfaction.md)
+- [Satisfiability of converse-PDL formulas](converse-pdl-satisfiable.md)
 - [Reducing general-TBox ALC satisfiability to converse-PDL](alc-general-tbox-to-converse-pdl.md)
 - [Converse-PDL satisfiability is in EXPTIME](converse-pdl-satisfiability-in-exptime.md)
 - [ALC concept satisfiability with respect to general TBoxes is EXPTIME-hard](alc-general-tbox-satisfiability-exptime-hard.md)
