@@ -16,7 +16,9 @@ has a unique solution $(f_{yx^*}, f_{x \mid x^*}, f_{z \mid x^*})$ in the same s
 
 The two equations use different data. The first uses only the conditional density $f_{yx \mid z}$, which is given up to sets of probability zero for the law of $z$; two models give the same such data when their laws of $z$ have the same null sets and their densities $f_{yx \mid z}$ agree almost everywhere. The second uses the joint density $f_{yxz}$, which in addition fixes the law of $z$.
 
-The source proves this in its Appendix along the following route. The first equation follows from the definition of conditional densities and Assumption 2. Writing it for each $y$ as the operator identity $L_{y; x \mid z} = L_{x \mid x^*} \Delta_{y; x^*} L_{x^* \mid z}$ (by Fubini's theorem), integrating over $y$ gives $L_{x \mid z} = L_{x \mid x^*} L_{x^* \mid z}$, so $L_{x^* \mid z} = L_{x \mid x^*}^{-1} L_{x \mid z}$ by injectivity of $L_{x \mid x^*}$, and then
+The formal statement on this page is under review: a condition may be missing from this formalization.
+
+The first equation follows from the definition of conditional densities and Assumption 2. Writing it for each $y$ as the operator identity $L_{y; x \mid z} = L_{x \mid x^*} \Delta_{y; x^*} L_{x^* \mid z}$ (by Fubini's theorem), integrating over $y$ gives $L_{x \mid z} = L_{x \mid x^*} L_{x^* \mid z}$, so $L_{x^* \mid z} = L_{x \mid x^*}^{-1} L_{x \mid z}$ by injectivity of $L_{x \mid x^*}$, and then
 
 $$
 L_{y; x \mid z} L_{x \mid z}^{-1} = L_{x \mid x^*} \Delta_{y; x^*} L_{x \mid x^*}^{-1}

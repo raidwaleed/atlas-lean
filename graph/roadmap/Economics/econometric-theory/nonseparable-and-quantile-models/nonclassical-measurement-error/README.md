@@ -2,6 +2,8 @@
 
 When a regressor is observed with error that need not be classical, the joint, marginal and conditional densities of the outcome, the measurement, the true regressor and an instrument (or repeated measurement) are bounded, the instrument is excluded from the outcome and measurement equations, the measurement and instrument operators are injective, distinct true values give distinct outcome distributions, and a known location functional (for example the mean or a quantile) of the distribution of the measurement given the truth equals the truth, then the observed density determines the outcome and measurement densities given the true regressor, and the density of the true regressor given the instrument, uniquely up to sets of probability zero.
 
+The formal statement on this page is under review: a condition may be missing from this formalization.
+
 ## Idea
 
 The observed density factors into a product of three integral operators. Dividing out the instrument leaves an operator that is diagonal in the latent variable, with the measurement-error densities as eigenfunctions and the outcome densities as eigenvalues; the source's identification argument rests on the uniqueness of that decomposition, with the location functional fixing the labels.
