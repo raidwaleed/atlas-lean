@@ -25,6 +25,8 @@ a deterministic policy that picks a maximizing action in every state). So
 
 * `qBellman_eq_max_stochQBellman`: the comparison `T^π Q ≤ T Q`, the equality for policies
   supported on maximizing actions, and a policy attaining `T Q` at every pair.
+* `expect_eq_qMax_iff`: a policy averages `Q(x, ·)` to its maximum exactly when it gives positive
+  probability only to maximizing actions.
 
 ## References
 
@@ -62,6 +64,32 @@ private theorem expect_eq_qMax {π : StochasticPolicy S A} {Q : S × A → ℝ} 
         · rw [h, zero_mul, zero_mul]
         · rw [hπ a h]
     _ = qMax Q x := by rw [← Finset.sum_mul, π.sum_prob, one_mul]
+
+omit [Fintype S] in
+/-- **A policy averages a Q-function to its maximum exactly on maximizing actions.** Let $X$ be a
+set of states, $A$ a finite nonempty set of actions, $Q : X \times A \to \mathbb{R}$ a function and
+$\pi$ a stochastic policy. For every state $x$, the average $\sum_{a \in A} \pi(a \mid x)\, Q(x,a)$
+equals $\max_{a \in A} Q(x,a)$ if and only if $Q(x,a) = \max_{a' \in A} Q(x,a')$ for every action
+$a$ with $\pi(a \mid x) \ne 0$.
+
+In Lean, the average is `π.expect Q x` and the maximum is `qMax Q x`.
+
+Derived here. -/
+theorem expect_eq_qMax_iff (π : StochasticPolicy S A) (Q : S × A → ℝ) (x : S) :
+    π.expect Q x = qMax Q x ↔ ∀ a, π.prob x a ≠ 0 → Q (x, a) = qMax Q x := by
+  refine ⟨fun eq a ha => ?_, fun h => expect_eq_qMax h⟩
+  have gap : ∀ b ∈ Finset.univ, 0 ≤ π.prob x b * (qMax Q x - Q (x, b)) := fun b _ =>
+    mul_nonneg (π.prob_nonneg x b)
+      (sub_nonneg.2 (Finset.le_sup' (fun c => Q (x, c)) (Finset.mem_univ b)))
+  have total : ∑ b, π.prob x b * (qMax Q x - Q (x, b)) = 0 := by
+    calc ∑ b, π.prob x b * (qMax Q x - Q (x, b))
+        = (∑ b, π.prob x b) * qMax Q x - ∑ b, π.prob x b * Q (x, b) := by
+          rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
+          exact Finset.sum_congr rfl fun b _ => mul_sub _ _ _
+      _ = qMax Q x - π.expect Q x := by rw [π.sum_prob, one_mul]; rfl
+      _ = 0 := sub_eq_zero.2 eq.symm
+  have zero := (Finset.sum_eq_zero_iff_of_nonneg gap).1 total a (Finset.mem_univ a)
+  exact (sub_eq_zero.1 ((mul_eq_zero.1 zero).resolve_left ha)).symm
 
 /-- **The Bellman optimality operator dominates the Bellman operators of policies.** Let $M$ be a
 Markov decision process with a finite set of states $X$, a finite nonempty set of actions $A$, real
