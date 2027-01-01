@@ -4,6 +4,10 @@ Let $\Sigma$ be a binary alphabet. The regular intersection emptiness problem of
 
 The reduction is from the Post correspondence problem and uses only the concatenation operator of regular expressions. Remark 1 of the source leaves the unary case open.
 
+## Proof sketch
+
+From a correspondence instance $(a_i,b_i)_{i\le n}$ the source (Wolf, proof of Theorem 4) builds a regular language of shuffled pairs of regular expressions that use only concatenation: the first spells $a_{i_1}\cdots a_{i_k}$ and the second $b_{i_1}\cdots b_{i_k}$ for the same index sequence. Each domino $(a_i,b_i)$ whose two words are not both empty gives one block: the shorter word is padded with the padding symbol, and the two are interleaved letter by letter. The language is the positive closure of the blocks. Each expression denotes a single word, so a member of the language is a positive instance if and only if the index sequence is a solution.
+
 ## Depends on
 
 - [Shuffled regular-expression equivalence](shuffled-regular-expression-equivalence.md)
