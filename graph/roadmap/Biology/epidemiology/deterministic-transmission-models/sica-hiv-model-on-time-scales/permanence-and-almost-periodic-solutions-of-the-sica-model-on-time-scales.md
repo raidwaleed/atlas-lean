@@ -27,6 +27,10 @@ On $\mathbb T = \mathbb R$ this gives a globally attracting almost periodic HIV/
 
 Permanence uses a comparison lemma on time scales: an inequality $y^\Delta\ge b - ay^\sigma$ with $-a$ positively regressive implies $y(t)\ge\frac ba\big[1 + (\frac{ay(t_0)}{b} - 1)e_{\ominus a}(t,t_0)\big]$, and similarly for upper bounds, applied successively to the total population and to each compartment. For the almost periodic solution one uses the time-scale version of a Lyapunov criterion: if a function $V(t,x,z)$ comparable to $\|x - z\|$, Lipschitz in its state arguments, decays along pairs of solutions in the product system, and a bounded solution exists, then there is a unique uniformly asymptotically stable almost periodic solution. For a Lyapunov function measuring the distance between two solutions, the decay rate is at least $\Gamma_1 - \Gamma_2$, where $\Gamma_1$ collects the outflow rates and $\Gamma_2$ bounds the cross-coupling terms (including the nonlinear incidence, controlled by $M/m$), which is why $(H_2)$ is needed.
 
+As written, the statement cannot be formalised yet. With $\lambda$ given by the contact formula above, $(H_2)$ forces $\tfrac{\beta^2M}{2m} < \nu$, $\tfrac{\beta^2M}{2m}\eta_C < \nu$ and $\tfrac{\beta^2M}{2m}\eta_A < \nu + d$, and then no solution stays between positive bounds on an unbounded time scale, so part 2 is empty. The example above takes $\lambda \equiv 0.1$ as given, while the contact formula gives $\lambda = 0.11$ at its initial state.
+
+Review task: Read the source: is λ given or part of the solution, which time scales, which notion of almost periodicity?
+
 ## Sources
 
 - Zahra Belarbi, Benaoumeur Bayour, Delfim F. M. Torres, "Uniform stability of dynamic SICA HIV transmission models on time scales", arXiv (2024). Section 1 (model), Section 2 (Lemmas 2.4 and 2.8), Section 3 (hypothesis $(H_1)$, Lemmas 3.1–3.2), Section 4 (hypothesis $(H_2)$, Theorem 4.1). <https://doi.org/10.48550/arXiv.2406.18596>. Published version: Applicationes Mathematicae 51(2) (2024), 163–177, <https://doi.org/10.4064/am2521-6-2024>; locators above refer to the arXiv version.
