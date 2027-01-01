@@ -39,6 +39,10 @@ See [Independent uniform samples for point-goal RRT*](rrt-star-repaired-radius-s
 
 ## Remarks
 
+The output after $n$ iterations is the rooted tree: its root is $0$, and each other vertex $v$ has
+the parent $a_v$. At every stage of a run, $C(v)$ is the sum of edge lengths on the current tree
+path from $s$ to $v$, for each vertex $v$.
+
 At $n=0$ the output is the initial state. At $m=1$ or $\gamma=0$ the radius is zero, so the
 neighbour set is empty even at a coincident position. The update does not test for arrival at
 the target. These observations are not part of the definition.
