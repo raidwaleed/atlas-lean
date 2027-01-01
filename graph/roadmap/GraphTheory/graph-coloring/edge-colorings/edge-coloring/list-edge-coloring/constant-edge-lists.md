@@ -1,6 +1,8 @@
 # The chromatic index is a lower bound for the list chromatic index
 
-Every finite loopless multigraph $M$ satisfies
+Let $M$ be a loopless [multigraph](../../../../paths-cycles-connectivity/eulerian-circuits/edge-indexed-multigraph.md) with finitely many edges, and let $k \ge 0$ be an integer. Suppose that $M$ is $k$-list-edge-colorable: for every assignment of a finite list $S_e$ of at least $k$ colors to each edge $e$, there is a proper edge coloring $c$ with $c(e) \in S_e$ for every $e$. Then the [chromatic index](../multigraph-chromatic-index.md) of $M$ satisfies $\chi'(M) \leq k$.
+
+Equivalently, since the [list chromatic index](../exists-list-chromatic-index.md) $\chi'_\ell(M)$ is the least such $k$, every loopless multigraph $M$ with finitely many edges satisfies
 
 $$
 \chi'(M) \leq \chi'_\ell(M).
@@ -8,17 +10,7 @@ $$
 
 ## Proof sketch
 
-Put $k=\chi'_\ell(M)$ and give every edge the same list of $k$ colors. A proper coloring from these lists is an ordinary proper edge coloring with at most $k$ colors. This also covers the empty edge set: the empty coloring needs no colors.
-
-## Depends on
-
-- [Edge-indexed multigraph](../../../../paths-cycles-connectivity/eulerian-circuits/edge-indexed-multigraph.md)
-- [Chromatic index of a loopless multigraph](../multigraph-chromatic-index.md)
-- [List chromatic index of a loopless multigraph](../exists-list-chromatic-index.md)
-
-## Proof depends on
-
-- [List-colorable graphs are colorable](../../../list-colorings-and-choosability/list-coloring/colorable.md)
+Give every edge the same list of $k$ colors. A proper coloring from these lists is an ordinary proper edge coloring with at most $k$ colors; see [List-colorable graphs are colorable](../../../list-colorings-and-choosability/list-coloring/colorable.md) for the same step for simple graphs. This also covers the empty edge set: the empty coloring needs no colors.
 
 ## Sources
 
