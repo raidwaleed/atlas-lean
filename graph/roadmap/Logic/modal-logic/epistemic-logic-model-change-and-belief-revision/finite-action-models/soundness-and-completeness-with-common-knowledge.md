@@ -23,6 +23,8 @@ None.
 
 This node is still to be broken down. A good expansion states and links the soundness of the action and common-knowledge rule, and of the mix, induction and common-knowledge necessitation steps, over $\mathcal K$, and the completeness argument. The source credits both to Baltag, Moss and Solecki (1999) and to van Ditmarsch, van der Hoek and Kooi (2007), as cited in Baltag and Renne, Appendix G §3; neither is read here.
 
+The completeness argument cannot in general remove the action modalities first, as the proof [without common knowledge](soundness-and-completeness.md) does. For one agent and public announcements, which are action models with a single event, see [Public announcements add expressive power to one-agent epistemic logic with common knowledge](../epistemic-logic/public-announcement-logic/expressivity-with-common-knowledge/one-agent-announcements-add-expressive-power.md).
+
 ## Remarks
 
 The setting is restricted on purpose. For an action-friendly $L$, [soundness and completeness without common knowledge](soundness-and-completeness.md) holds for the pointed models of its model class, but a class that is complete for those formulas need not agree on $C$. With one agent, the finite trees pointed at their roots and all pointed Kripke models make the same formulas without common knowledge valid, by reduction and tree models of finite depth. Yet $\neg C\Diamond\top$ is true at the root of every finite tree and false at a single reflexive world.
