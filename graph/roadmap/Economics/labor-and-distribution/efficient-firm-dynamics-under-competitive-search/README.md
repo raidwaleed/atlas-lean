@@ -10,7 +10,7 @@ The planner's resource constraint ties every firm to the common pool of unemploy
 ## Statements
 
 - [The firm social-value equation has exactly one bounded solution](firm-social-value-equation-has-a-unique-bounded-solution.md)
-- [Planning problem with firm dynamics and search frictions](planning-problem-with-firm-dynamics-and-search-frictions.md): the environment and the sequential planning problem
+- [Planning problem for a frictional labor market with firm dynamics](planning-problem-with-firm-dynamics-and-search-frictions.md): the environment and the sequential planning problem
 - [Firm social-value equation](firm-social-value-equation.md): the firm-level Bellman operator given worker values, and the entry condition
 - [Complementary slackness verifies a planning solution](complementary-slackness-verifies-a-planning-solution.md)
 

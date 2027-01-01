@@ -4,11 +4,11 @@ The swaps index measures how far choice data are from maximizing a single strict
 
 ## Idea
 
-Each inconsistent choice is charged by how many better alternatives were passed over, so inconsistency and welfare loss are measured in the same units. When the data come from a model in which, for each pair of alternatives, the better one is chosen at least as often as the worse one across the menus containing both, and strictly more often from the pair itself when that menu is observed, the true preference is a swaps preference, and the only one when every menu is observed. The proof swaps adjacent alternatives into the true order without raising the index.
+Each inconsistent choice is charged by how many better alternatives were passed over, so inconsistency and welfare loss are measured in the same units. When the data come from a model in which, for each pair of alternatives, the better one is chosen at least as often as the worse one across the menus containing both, and strictly more often across those menus when the menu of the pair alone is observed, the true preference is a swaps preference, and the only one when every nonempty menu is observed. The proof swaps adjacent alternatives into the true order without raising the index.
 
 ## Statements
 
-- [The swaps index recovers a monotone preference](swaps-index-recovers-monotone-preference.md)
+- [Swaps preferences of monotone choice data](swaps-index-recovers-monotone-preference.md)
 - [Random utility models are weakly P-monotone and tremble models are P-monotone](stochastic-choice-models-are-p-monotone.md)
 - [Inconsistency indices and their axioms](inconsistency-indices-and-their-axioms.md)
 - [Piecewise linear indices react to the mass of an inconsistency](piecewise-linear-indices-react-to-inconsistencies.md)

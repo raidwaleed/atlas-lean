@@ -1,13 +1,13 @@
 # Almost every collection has a unique swaps preference
 
-Let $X$ be a finite set, with observations $O$, the simplex $F$ of collections of observations and the swaps preferences as on the pages [Inconsistency indices and their axioms](inconsistency-indices-and-their-axioms.md) and [The swaps index recovers a monotone preference](swaps-index-recovers-monotone-preference.md). Let $H = \{f \in \mathbb R^O : \sum_{(A, a)} f(A, a) = 1\}$, the affine hyperplane containing $F$, with its $(|O| - 1)$-dimensional Lebesgue measure.
+Let $X$ be a finite set, with observations $O$, the simplex $F$ of collections of observations and the swaps preferences as on the pages [Inconsistency indices and their axioms](inconsistency-indices-and-their-axioms.md) and [Swaps preferences of monotone choice data](swaps-index-recovers-monotone-preference.md). Let $H = \{f \in \mathbb R^O : \sum_{(A, a)} f(A, a) = 1\}$, the affine hyperplane containing $F$, with its $(|O| - 1)$-dimensional Lebesgue measure.
 
 **Proposition.** The set of collections $f \in F$ with more than one swaps preference has Lebesgue measure zero in $H$.
 
 ## Depends on
 
 - [Inconsistency indices and their axioms](inconsistency-indices-and-their-axioms.md)
-- [The swaps index recovers a monotone preference](swaps-index-recovers-monotone-preference.md)
+- [Swaps preferences of monotone choice data](swaps-index-recovers-monotone-preference.md)
 
 ## Proof depends on
 

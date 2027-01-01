@@ -27,11 +27,11 @@ The *swaps index* is
 
 $$I_S(f) = \min_{P \in \mathcal P} \sum_{(A, a) \in O} f(A, a)\, |\{x \in A : x \mathrel{P} a\}|,$$
 
-as on the page [The swaps index recovers a monotone preference](swaps-index-recovers-monotone-preference.md).
+as on the page [Swaps preferences of monotone choice data](swaps-index-recovers-monotone-preference.md).
 
 ## Depends on
 
-- [The swaps index recovers a monotone preference](swaps-index-recovers-monotone-preference.md)
+- [Swaps preferences of monotone choice data](swaps-index-recovers-monotone-preference.md)
 
 ## Sources
 

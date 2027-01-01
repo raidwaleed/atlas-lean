@@ -1,15 +1,15 @@
 
 # Slow transitions of top income inequality
 
-Gabaix, Lasry, Lions and Moll show that standard random-growth models of income generate stationary Pareto tails but transitions between them that are far too slow to explain the fast rise of top income inequality, and that the transition is slowest in the far tail. In the Steindl model, where log income grows at a constant rate and resets at a constant rate, the transition after a change in the growth rate is explicit: the old tail is carried outward unchanged behind a traveling discontinuity.
+Gabaix, Lasry, Lions and Moll show that standard random-growth models of income generate stationary Pareto tails but transitions between them that are far too slow to explain the fast rise of top income inequality, and that the transition is slowest in the far tail. In the Steindl model, log income grows at a constant rate and resets at a constant rate.
 
 ## Idea
 
-Along each path of constant growth, the density only decays at the reset rate, so the density at a point is either the initial density carried along the path, discounted, or the reset flux carried from the origin, discounted. The point where the two regimes meet moves outward at the growth rate, and beyond it the old exponential tail persists.
+Write $\mu > 0$ for the growth rate, $\delta > 0$ for the reset rate and $p_0$ for the density at date $0$. At log income $x \ge 0$ and date $t \ge 0$ the density is $e^{-\delta t} p_0(x - \mu t)$ if $x > \mu t$, and $(\delta/\mu) e^{-(\delta/\mu) x}$ if $x < \mu t$. So ahead of the line $x = \mu t$ the density is the initial one, shifted and discounted, and behind it the initial density no longer enters.
 
 ## Statements
 
-- [The Steindl transition has a traveling discontinuity](the-steindl-transition-has-a-traveling-discontinuity.md)
+- [Transition of the Steindl model from an exponential initial density](the-steindl-transition-has-a-traveling-discontinuity.md)
 - [Steindl model of random income growth](steindl-model-of-random-income-growth.md): the definitions
 
 ## Sources
