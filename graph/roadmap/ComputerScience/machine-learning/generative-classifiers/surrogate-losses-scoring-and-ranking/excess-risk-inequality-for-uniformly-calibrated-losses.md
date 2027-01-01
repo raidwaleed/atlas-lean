@@ -26,6 +26,8 @@ Let $\mu$ be a probability measure on $\mathcal X$ and $\kappa$ a Markov kernel 
 
 So for a uniformly calibrated $L$, measurable functions $f_n$ with $\mathcal R_{L,P}(f_n)\to\mathcal R^*_{L,P}$ satisfy $\mathcal R_{L_{\mathrm{tar}},P}(f_n)\to\mathcal R^*_{L_{\mathrm{tar}},P}$, at a rate that depends only on $\delta$ and $B$.
 
+The space $\mathcal Y$ need not be Polish. With the other assumptions as above, items 1 and 2 hold for every measurable space $\mathcal Y$ and every such class $\mathcal Q$ of probability measures on it, for all distributions $P=\mu\otimes\kappa$ with conditionals in the class and all measurable $f$.
+
 ## Depends on
 
 - [Inner risks, calibration functions and calibrated losses](inner-risks-and-calibration-functions.md)
