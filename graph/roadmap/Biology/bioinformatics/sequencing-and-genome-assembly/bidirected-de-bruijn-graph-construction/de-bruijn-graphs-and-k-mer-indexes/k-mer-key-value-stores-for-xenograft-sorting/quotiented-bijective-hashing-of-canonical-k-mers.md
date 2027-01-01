@@ -12,6 +12,10 @@ where $\mathrm{rot}_k$ cyclically rotates the $2k$-bit word by $k$ bits and $\op
 
 **Hamming-1 neighbours.** For $k = 2\ell + 1$, two $k$-mers at Hamming distance $1$ differ in their $\ell$-suffix, in the $\ell$-suffix of their reverse complements, or in their middle base. Hence all **weak** $k$-mers (species-exclusive $k$-mers with a Hamming-1 neighbour in the other species) are found by sorting the $k$-mer list together with reverse complements, scanning blocks of equal $(\ell+1)$-prefix, and re-sorting blocks of equal $\ell$-prefix with middle base and suffix swapped.
 
+## Remarks
+
+The maximum in the canonical code makes the highest bits uneven (low entropy); the rotation moves them into the lower half of the word, and there the multiplication can carry them into the higher bits.
+
 ## Proof depends on
 
 - [Bézout coefficients are modular inverses](../../../../../../NumberTheory/congruences/congruences-modular-arithmetic/modular-inverses-from-the-euclidean-algorithm/bezout-coeffs-are-inverses.md)

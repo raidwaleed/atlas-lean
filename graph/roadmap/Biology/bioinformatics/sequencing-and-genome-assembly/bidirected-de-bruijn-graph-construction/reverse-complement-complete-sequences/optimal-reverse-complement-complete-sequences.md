@@ -21,6 +21,10 @@ Work over the DNA alphabet $\{A,C,G,T\}$ with complement $A \leftrightarrow T$, 
 
 As $k \to \infty$, the optimal length divided by $4^k$ tends to $1/2$.
 
+## Remarks
+
+Here $4^k$ is the length of a de Bruijn sequence of order $k$, which contains every $k$-mer exactly once.
+
 ## Depends on
 
 - [De Bruijn multigraph of a string](../../de-bruijn-graph-genome-assembly/de-bruijn-edges.md)
