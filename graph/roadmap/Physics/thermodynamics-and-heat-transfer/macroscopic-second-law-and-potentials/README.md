@@ -11,6 +11,7 @@ Mathematics Subject Classification (MSC2020): 80A05.
 - [Equivalence of the Kelvin–Planck and Clausius statements of the second law](kelvin-planck-and-clausius-statements-equivalence.md)
 - [Clausius inequality for arbitrary thermodynamic cycles and existence of entropy](clausius-theorem-for-general-thermodynamic-cycles.md)
 - [Carathéodory's adiabatic inaccessibility theorem for the existence of entropy](caratheodory-adiabatic-inaccessibility-theorem.md)
+- [Adiabatic curves and level sets of a local entropy function](adiabatic-curves-and-level-sets-of-entropy.md)
 - [Lieb–Yngvason axiomatic entropy theorem](lieb-yngvason-axiomatic-entropy-theorem.md)
 - [Helmholtz Energy](helmholtz-energy.md)
 - [Enthalpy Energy](enthalpy-energy.md)
