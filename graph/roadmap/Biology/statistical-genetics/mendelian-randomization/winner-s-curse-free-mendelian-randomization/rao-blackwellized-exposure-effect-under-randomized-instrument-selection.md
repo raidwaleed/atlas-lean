@@ -20,6 +20,12 @@ has conditional expectation given selection equal to the conditional variance of
 
 ## Remarks
 
+The source's claims beyond the statement above. For independent SNPs $j=1,\dots,p$, the exposure GWAS reports $\hat\beta_{Xj}\sim N(\beta_{Xj},\sigma_{Xj}^2)$ with known $\sigma_{Xj}$. Draw independent pseudo-noise $Z_j\sim N(0,\eta^2)$, independent of the estimates, and select (Xie et al., §3.2)
+
+$$\mathcal S_\lambda=\Bigl\{j:\ \Bigl|\frac{\hat\beta_{Xj}}{\sigma_{Xj}}+Z_j\Bigr|>\lambda\Bigr\},\qquad s_\lambda=|\mathcal S_\lambda| .$$
+
+Selecting SNPs without the noise, by $|\hat\beta_{Xj}/\sigma_{Xj}|>\lambda$ with $\lambda>0$, and reusing $\hat\beta_{Xj}$ overestimates $|\beta_{Xj}|$ (winner's curse; Xie et al., §2): conditional on selection, $\hat\beta_{Xj}$ follows the Gaussian law restricted to $|x|>\lambda\sigma_{Xj}$, whose mean is not $\beta_{Xj}$ when $\beta_{Xj}\ne0$.
+
 Xie et al. discuss the selection bias in estimated exposure effects (§2) and suggest $\eta=0.5$ as a default for the randomized procedure (§3.2, citing Ma, Wang and Wu 2023).
 
 ## Proof sketch
