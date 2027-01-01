@@ -137,9 +137,12 @@ entries are [nodes still to expand](pages.md#nodes-still-to-expand): mark them
 `not_ready` and name the prerequisites a good expansion links in `## Expansion`.
 Complete them in place: when linking a prerequisite under
 `## Depends on` or `## Proof depends on`, remove its `pending` entry in the same
-change—and `## Expansion` and `not_ready` with the last one (unchecked by
-tools). Mathlib-credited pages carry no `pending`, `not_ready` or
-`## Expansion`.
+change. With the last one, remove the heading `## Expansion`, and `not_ready`
+unless another rule requires it (unchecked by tools). Keep the mathematical text
+under that heading, with its links and credits: arguments go under
+`## Proof sketch`, explanations under `## Remarks`. Only its lists of
+prerequisites and its instructions for splitting the page go. Mathlib-credited
+pages carry no `pending`, `not_ready` or `## Expansion`.
 
 ### The map
 

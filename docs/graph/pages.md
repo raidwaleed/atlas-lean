@@ -45,6 +45,15 @@ require a sweep of untouched pages on `main`. A page you add by hand also needs
   that states a claim instead of restating it. Anything else, including a derivation or
   counterexample, goes in the issue or pull-request body. Synced docstrings
   follow this rule ([Changed declarations](../contributing/working.md#changed-declarations)).
+- **Keep correct derivations and examples that a page already has.** The rule on
+  new ones is no reason to delete them, or to ask an author to; nor is linking
+  the page to its Lean. If one was lost, bring it back as it stood, after
+  comparing it with the page as it is now: what is wrong, said twice or only
+  about planning stays out. An argument goes under `## Proof sketch`. If it is
+  not the source's, it opens with "Argument given here; not taken from the
+  source."; never add a source credit that it did not have. A new
+  argument of your own still goes in the pull-request body
+  ([Own results with no Lean](../contributing/sources.md#own-results-with-no-lean)).
 - **Be unambiguous.** A planned page states its result precisely and cites the
   source it follows, against which it is reviewed. For settlement and its
   exceptions, see [What settles a claim](../contributing/sources.md#what-settles-a-claim).
