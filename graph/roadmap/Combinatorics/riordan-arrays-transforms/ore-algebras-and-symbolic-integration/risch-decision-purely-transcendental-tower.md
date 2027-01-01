@@ -13,6 +13,8 @@ $$
 f=\delta v_0+\sum_{j=1}^s c_j\frac{\delta u_j}{u_j}.
 $$
 
+**The normalization $\delta x=1$** costs no generality. The same holds if instead $\delta x=a$ for an explicitly given $a\in K(x)$: apply the procedure to $f/a$ and the derivation $a^{-1}\delta$, and multiply its output identity by $a$.
+
 ## Depends on
 
 - [Differential field and elementary differential extension](differential-field-and-elementary-extension.md)
@@ -31,6 +33,8 @@ $$
 At each level, generalized Hermite reduction leaves the normal part with a squarefree denominator. If this part is nonzero, apply the monomial Rothstein–Trager criterion: if any root of the residue resultant is not constant, reject the input. Otherwise subtract the corresponding constant multiples of logarithmic derivatives to remove the normal denominator. A logarithmic generator reduces the remaining decision to recursive integration and limited integration over $F_{i-1}$, while an exponential generator reduces it to parametric Risch differential equations and logarithmic-derivative problems over $F_{i-1}$. The structure theorems settle the dependencies among the tower generators. These problems are decided together by induction on the tower height, terminating at rational-function integration over $K(x)$.
 
 ## Sources
+
+What is said above about a general derivative of $x$ is derived here and is not attributed to the sources below.
 
 - R. H. Risch, "The problem of integration in finite terms," *Trans. Amer. Math. Soc.* 139 (1969), 167–189, <https://doi.org/10.1090/S0002-9947-1969-0237477-8>.
 - R. H. Risch, "The solution of the problem of integration in finite terms," *Bull. Amer. Math. Soc.* 76 (1970), 605–608, <https://doi.org/10.1090/S0002-9904-1970-12454-5>.
