@@ -1,6 +1,6 @@
 # Classical moral hazard and teams
 
-The foundational results on contracting with an agent whose action is hidden: Holmström's informativeness principle, which says which signals belong in an optimal contract; Holmström's impossibility of efficient budget-balanced incentives in teams; the Mirrlees–Rogerson conditions under which incentive compatibility may be replaced by the agent's first-order condition; and the Holmström–Milgrom linearity of optimal incentives under Brownian noise. Each result sits beside the model it uses.
+The foundational results on contracting with an agent whose action is hidden: Holmström's informativeness principle, which says which signals belong in an optimal contract; Holmström's impossibility of efficient budget-balanced incentives in teams of at least two agents, for differentiable output, costs and sharing rules and an efficient profile in which every effort and every marginal cost is positive; the Mirrlees–Rogerson conditions under which incentive compatibility may be replaced by the agent's first-order condition; and the Holmström–Milgrom linearity of optimal incentives under Brownian noise. Each result sits beside the model it uses.
 
 - [Principal–agent problem and the first-order approach](principal-agent-first-order-model.md)
 - [Sufficient statistics and informative signals](sufficient-statistic-and-informativeness.md)

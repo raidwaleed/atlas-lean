@@ -1,6 +1,6 @@
 # Extreme points and majorization
 
-Many design problems maximize a functional over the non-decreasing functions that are majorized by, or that majorize, a given function: distributions of posterior means in persuasion, interim allocations in auctions, and outcome functions in delegation. These sets are convex and compact, so maxima of convex functionals are attained at extreme points, and the extreme points have a simple description: outside countably many intervals they equal the given function, and inside each interval they are constant or take two values.
+Many design problems maximize a functional over the non-decreasing functions that are majorized by a given non-decreasing function, or that majorize it and take their values between its smallest and its largest value: distributions of posterior means in persuasion, interim allocations in auctions, and outcome functions in delegation. These sets are convex and compact in $L^1$, so an upper semicontinuous convex functional attains its maximum at an extreme point. The extreme points have a simple description: outside countably many intervals they equal the given function; inside each interval they are constant in the first case, and take at most three values in the second. The description in the second case also holds for the extreme points of the set of all majorizing functions, without the bounds on their values.
 
 - [Majorization of non-decreasing functions on the unit interval](majorizes.md)
 - [Weak majorization of non-decreasing functions on the unit interval](weakly-majorizes.md)
