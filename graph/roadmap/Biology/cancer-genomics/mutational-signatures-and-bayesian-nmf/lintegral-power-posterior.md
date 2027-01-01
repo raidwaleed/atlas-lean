@@ -1,4 +1,4 @@
-# The power posterior has integral one
+# The power posterior has integral one when its normalizing constant is positive and finite
 
 Let $\Theta$ be a measurable space with a measure
 $\nu$, $\pi_0 : \Theta \to [0, \infty]$ a prior density with respect to $\nu$, and let each

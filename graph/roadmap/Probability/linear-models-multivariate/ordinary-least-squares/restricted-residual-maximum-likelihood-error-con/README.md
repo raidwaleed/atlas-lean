@@ -15,4 +15,4 @@
 - [Argmax invariance](is-max-on-reml-log-lik-mul-left-iff.md)
 - [Restricted log-likelihood derivatives do not depend on the contrast basis](has-fderiv-at-reml-log-lik-mul-left-iff.md)
 - [The restricted score does not depend on the contrast basis](fderiv-reml-log-lik-mul-left.md)
-- [Error contrasts are unique up to an invertible matrix](exists-eq-mul-of-is-error-contrast.md)
+- [Error contrasts for a full-column-rank design are unique up to an invertible matrix](exists-eq-mul-of-is-error-contrast.md)

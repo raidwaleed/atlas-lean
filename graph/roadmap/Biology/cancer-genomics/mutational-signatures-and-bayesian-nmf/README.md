@@ -28,9 +28,9 @@
 
 - [The likelihood is the model's probability of the counts](model-singleton.md)
 - [The normalizing constant is at most the prior mass](norm-const-le.md)
-- [The power posterior has integral one](lintegral-power-posterior.md)
+- [The power posterior has integral one when its normalizing constant is positive and finite](lintegral-power-posterior.md)
 - [The power posterior density is measurable](measurable-power-posterior.md)
-- [At power zero the power posterior is the prior](power-posterior-zero.md)
+- [At power zero the power posterior of a prior with integral one is the prior](power-posterior-zero.md)
 - [At power one the power posterior is the standard posterior formula](power-posterior-one.md)
 - [The evidence of the Poisson NMF model](comp-apply-singleton-eq-norm-const.md)
 - [The power posterior at power one is the Bayes posterior](with-density-power-posterior-one.md)
