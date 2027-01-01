@@ -29,5 +29,8 @@ association signals.
 - [Liability threshold model with family history](liability-threshold-model-with-family-history/README.md)
 - [Conjunction test for shared genetic association](conjunction-test-for-shared-genetic-association.md)
 - [Liability variance explained by a rare null-allele burden](liability-variance-explained-by-a-rare-null-allele-burden.md)
+- [Case probability of a carrier of a rare null allele](case-probability-of-a-carrier-of-a-rare-null-allele.md)
+- [Carrier frequencies of rare alleles among cases and controls](carrier-frequencies-of-rare-alleles-among-cases-and-controls.md)
+- [T1 burden test](t1-burden-test.md)
 - [Collapsing ultra-rare variants](collapsing-ultra-rare-variants/README.md)
 - [STAAR annotation-weighted rare-variant tests](staar-annotation-weighted-rare-variant-tests/README.md)

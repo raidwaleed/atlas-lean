@@ -1,25 +1,42 @@
 # Liability variance explained by a rare null-allele burden
 
-Let a gene carry rare alleles whose total population frequency is $f$, and suppose a fraction $\alpha \in (0, 1]$ of them are **null** (function-destroying) and the rest harmless, so the summed null-allele frequency is $q = \alpha f$. Model disease by a liability threshold: liability $\ell = \beta G + \varepsilon$, where $G \in \{0, 1, 2\}$ counts null alleles (Hardy–Weinberg proportions), $\beta$ is the effect of one null allele in standard-deviation units, $\varepsilon$ is an independent normal residual, and disease occurs when $\ell$ exceeds the threshold $T$ set by the prevalence $\kappa$. Then the fraction of liability variance explained by the burden is
+Let the rare alleles of a gene have total population frequency $f \in (0, 1)$, and let a fraction $\alpha \in (0, 1]$ of them be **null** (function-destroying) and the others harmless, so that the null alleles have frequency $q = \alpha f$. Let the two alleles of an individual be independent and each be null with probability $q$ ([Hardy–Weinberg proportions](../../../../population-genetics/hardy-weinberg-law/offspring-apply.md)), and let $G \in \{0, 1, 2\}$ be the number of null alleles. Let the liability be
 
-$$V = \frac{2q(1 - q)\beta^2}{2q(1 - q)\beta^2 + \sigma_\varepsilon^2} \approx 2q(1-q)\beta^2 \quad (\text{liability variance normalized to } 1),$$
+$$\ell = \beta G + \varepsilon,$$
 
-and the share of the heritability $h^2$ it accounts for is $V / h^2$. Given $\kappa$ and $\alpha$, the parameters $q$ and $\beta$ are fitted from the carrier counts in cases and controls: for rare alleles the carrier frequency in controls estimates the population frequency, and the case carrier frequency satisfies
+where $\beta \in \mathbb{R}$ is the effect of one null allele and the residual $\varepsilon$ is normal with mean $0$ and variance $\sigma^2 \ge 0$ and independent of the genotype. Then
 
-$$P(\text{case} \mid \text{carrier}) = 1 - \Phi\bigl(T - \beta\bigr), \qquad P(\text{case}) = \kappa = 1 - \Phi(T),$$
+$$\operatorname{Var}(\beta G) = 2q(1 - q)\beta^2, \qquad \operatorname{Var}(\ell) = 2q(1 - q)\beta^2 + \sigma^2,$$
 
-to first order in $q$, with residual variance close to $1$.
+so the fraction of the liability variance that the burden explains is
 
-**T1 burden test.** Collapse, within a gene, all qualifying variants (for example nonsynonymous, deleterious-predicted or disruptive) with sample minor allele frequency below $1\%$, and compare the number of carriers in cases and controls, with significance from phenotype permutations stratified by ancestry.
+$$V = \frac{\operatorname{Var}(\beta G)}{\operatorname{Var}(\ell)} = \frac{2q(1 - q)\beta^2}{2q(1 - q)\beta^2 + \sigma^2},$$
 
-## Depends on
+where $0/0$ is read as $0$ if $\beta = 0$ and $\sigma^2 = 0$. In particular, $V = 2q(1 - q)\beta^2$ if $\operatorname{Var}(\ell) = 1$.
 
-- [Case indicator of the threshold model](../../../ld-score-regression-and-summary-statistics/liability-scale-heritability-from-ld-score-regre/case-ind.md)
-- [Hardy–Weinberg proportions](../../../../population-genetics/hardy-weinberg-law/offspring-apply.md)
+Suppose moreover that $\sigma^2 = 1$, so that $\beta$ is measured in standard deviations of the residual, let $T \in \mathbb{R}$ be a threshold, and call an individual a [case](../../../ld-score-regression-and-summary-statistics/liability-scale-heritability-from-ld-score-regre/case-ind.md) if $\ell \ge T$. With the standard normal distribution function $\Phi$,
 
-## Expansion
+$$P(\text{case} \mid G = 1) = 1 - \Phi(T - \beta), \qquad P(\text{case} \mid G = 0) = 1 - \Phi(T),$$
 
-For a biallelic locus with allele frequency $q$ and per-allele effect $\beta$, $\mathrm{Var}(\beta G) = \beta^2 \cdot 2q(1-q)$ under Hardy–Weinberg equilibrium, which gives $V$. A carrier (almost always heterozygous for rare alleles) has liability shifted by $\beta$, hence the case probability $1 - \Phi(T - \beta)$. The estimate is sensitive to $\alpha$: lumping harmless missense alleles with null ones dilutes the per-allele effect, so the same carrier enrichment implies a smaller $\beta$ on more alleles; the prevalence $\kappa$ matters less. For early-onset myocardial infarction (prevalence 3–5%), rare APOA5 alleles explained 0.08–0.17% and rare LDLR alleles 0.13–0.32% of liability variance, i.e. well under 1% of the heritability. Power calculations for the T1 test must account for the fact that oversampling cases and sampling noise push some causal alleles with population frequency below $1\%$ above the sample-frequency cutoff.
+$$\bigl|P(\text{case}) - (1 - \Phi(T))\bigr| \le 1 - (1 - q)^2, \qquad \bigl|P(\text{case}) - (1 - \Phi(T))\bigr| \le 2q.$$
+
+See [Case probability of a carrier of a rare null allele](case-probability-of-a-carrier-of-a-rare-null-allele.md) for carriers of one or two null alleles, and [Carrier frequencies of rare alleles among cases and controls](carrier-frequencies-of-rare-alleles-among-cases-and-controls.md) for the fit of $q$ and $\beta$ from carrier counts.
+
+## Remarks
+
+These remarks are not part of the formal statement. The formulas for the variances hold also for $f = 1$, when every allele of the gene is rare and $q = \alpha$, and so does the one for $V$ when $\operatorname{Var}(\ell) > 0$; the declaration has $0 < f < 1$.
+
+The burden explains the fraction $V$ of the liability variance, and the share of the heritability $h^2$ it accounts for is $V / h^2$, for every positive variance of the liability and every $h^2 > 0$.
+
+For $\sigma^2 > 0$ and $0 < \kappa < 1$, disease occurs when $\ell$ exceeds the threshold $T$ set by the prevalence $\kappa$. The conditions on the variances, on $h^2$ and on $\kappa$ are added here.
+
+The source's claims beyond the statement above. For early-onset myocardial infarction (prevalence 3–5%), rare APOA5 alleles are estimated to explain 0.08–0.17% and rare LDLR alleles 0.13–0.32% of the liability variance. Each of these is less than 1% of the heritability whenever $h^2 > 0.32$; this condition is added here.
+
+## Proof sketch
+
+(outline; not compared with the source's proof)
+
+For a biallelic locus with allele frequency $q$ and per-allele effect $\beta$, $\mathrm{Var}(\beta G) = \beta^2 \cdot 2q(1-q)$ under Hardy–Weinberg equilibrium, which gives $V$. For $\sigma^2=1$, a carrier of exactly one null allele has liability shifted by $\beta$, hence the case probability $1 - \Phi(T - \beta)$.
 
 ## Sources
 

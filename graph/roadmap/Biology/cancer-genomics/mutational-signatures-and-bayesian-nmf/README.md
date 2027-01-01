@@ -17,6 +17,7 @@
 - [A zero entry of H stays zero under the update](update-h-eq-zero.md)
 - [A zero entry of W stays zero under the update](update-w-eq-zero.md)
 - [Compressive hyperprior for signature-number selection](compressive-hyperprior-for-signature-number-selection.md)
+- [Full conditional law of a scale under the compressive hyperprior](full-conditional-of-a-scale-under-the-compressive-hyperprior.md)
 - [Power posterior for Poisson NMF](power-posterior-for-poisson-nmf.md)
 
 - [Mutational signature extraction by Frobenius-norm NMF](mutational-signature-extraction-by-frobenius-nmf/README.md)

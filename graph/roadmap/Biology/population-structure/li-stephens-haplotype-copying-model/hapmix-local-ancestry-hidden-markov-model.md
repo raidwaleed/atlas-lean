@@ -1,24 +1,23 @@
 # HAPMIX local-ancestry hidden Markov model
 
-**Setting.** Let $P_1$ and $P_2$ be phased reference haplotype panels of sizes $n_1, n_2$ from two populations, typed at biallelic sites $1,\dots,S$ with genetic distances $r_1,\dots,r_{S-1}$ (in Morgans) between adjacent sites. An offspring haplotype is sampled from a population formed by a single admixture event $T$ generations ago, with ancestry proportions $\mu_1$ and $\mu_2 = 1-\mu_1$.
+Let $P_1$ and $P_2$ be phased reference haplotype panels of sizes $n_1, n_2 \ge 1$ from two populations, typed at biallelic sites $1, \dots, S$ with $S \ge 1$, and let $r_s \ge 0$ be the genetic distance in Morgans between the sites $s$ and $s + 1$. Haplotype $k$ of panel $j$ carries the allele $t_{jk}(s) \in \{0, 1\}$ at site $s$. The model has nine parameters: $T, \rho_1, \rho_2 \ge 0$ and $\mu_1, p_1, p_2, \theta_1, \theta_2, \theta_3 \in [0, 1]$, with $\mu_2 = 1 - \mu_1$.
 
-**Generative model.**
-- *Ancestry.* Ancestry switch points form a Poisson process of rate $T$ per Morgan; each segment between switch points independently has ancestry $i \in \{1,2\}$ with probability $\mu_i$ (so not every switch point changes ancestry).
-- *Copying.* Within a segment of ancestry $i$, the offspring is a mosaic of reference haplotypes: at each copy-switch point it copies panel $j = i$ with probability $1-p_i$ and the other panel with the miscopying probability $p_i$, then a haplotype $k$ uniformly from the $n_j$ in that panel; copy-switch points form a Poisson process of rate $\rho_i$ per Morgan.
-- *Emission.* If the copied haplotype carries allele $t_{jk} \in \{0,1\}$ at a site, the offspring carries the same allele with probability $1-\theta$ and the other allele with probability $\theta$, where $\theta = \theta_i$ if $j = i$ and $\theta = \theta_3$ (shared by both ancestries) if $j \ne i$.
+The HAPMIX model of an offspring haplotype from a population formed by one admixture event of the two populations is the hidden Markov model with the following states and weights.
 
-The hidden state at site $s$ is the triple $(i,j,k)$, giving $2(n_1+n_2)$ states; the process along the genome is a reversible hidden Markov chain with $9$ parameters $T, \mu_1, p_1, p_2, \rho_1, \rho_2, \theta_1, \theta_2, \theta_3$. Posterior ancestry probabilities at each site follow from the forward–backward algorithm, and posterior state paths can be sampled jointly.
+- *States.* The hidden state at a site is a triple $(i, j, k)$ of an ancestry $i \in \{1, 2\}$, a panel $j \in \{1, 2\}$ and a haplotype $k$ of panel $j$, which is copied.
+- *Initial law.* The state at site $1$ is $(i, j, k)$ with probability $\pi(i, j, k) = \mu_i\, q_i(j) / n_j$, where $q_i(j) = 1 - p_i$ if $j = i$ and $q_i(j) = p_i$ if $j \ne i$.
+- *Transitions.* From the state $z$ at site $s < S$, the state at site $s + 1$ is $z'$ with the [HAPMIX transition probability](hapmix-transition-probability.md) $P_{r_s}(z, z')$ over the distance $r_s$.
+- *Emissions.* The observation at site $s$ consists of the alleles of all reference haplotypes and the allele of the offspring haplotype at $s$. Given the reference alleles and the state $(i, j, k)$, the offspring carries the allele $t_{jk}(s)$ with probability $1 - \theta$ and the other allele with probability $\theta$, where $\theta = \theta_i$ if $j = i$ and $\theta = \theta_3$ if $j \ne i$.
 
-**Diploid extension.** For unphased genotypes $g \in \{0,1,2\}$ the hidden state is a pair of haploid states $(i_1,j_1,k_1,i_2,j_2,k_2)$ evolving independently, with the genotype emitted as the sum of the two haploid emissions; this yields posterior probabilities of carrying $0$, $1$ or $2$ alleles of each ancestry and phases the data with respect to ancestry.
+As a [hidden Markov model](../../../ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/hmm.md) with weights that do not depend on time, its states are the pairs $(s, z)$ of a site and a triple: the initial weight of $(s, z)$ is $\pi(z)$ if $s = 1$ and $0$ otherwise, and the transition weight from $(s, z)$ to $(s', z')$ is $P_{r_s}(z, z')$ if $s' = s + 1$ and $0$ otherwise. In particular, all transition weights from the last site are $0$.
 
-## Depends on
+See [Diploid HAPMIX hidden Markov model](diploid-hapmix-hidden-markov-model.md) for unphased genotypes, [Detailed balance for the HAPMIX transitions](detailed-balance-for-hapmix-transitions.md) for detailed balance over each distance, [HAPMIX transitions within one population](hapmix-transitions-within-one-population.md) for the relation to the Li–Stephens model, and [HAPMIX transition probabilities from Poisson switch points](hapmix-transitions-from-poisson-switch-points.md) for the generative description of the transitions.
 
-- [The Li–Stephens copying model](hmm.md)
-- [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
+## Remarks
 
-## Expansion
+There are $2(n_1+n_2)$ triples $(i, j, k)$. The parameter $T$ is the number of generations since the admixture, which need not be an integer here, $\mu_i$ is the proportion of ancestry $i$, $p_i$ is the miscopying probability, that is, the probability that a draw of the copied haplotype in ancestry $i$ takes the panel of the other population, and $\rho_i$ is the rate per Morgan of the points within a segment of ancestry $i$ at which the copied haplotype is drawn anew.
 
-With $p_1 = p_2 = 0$ and a single panel the model reduces to the Li–Stephens copying model with recombination parameter $\rho_i$ and mutation parameter $\theta_i$. Many transition probabilities coincide: from any state, the probability of moving to $(l,m,n)$ depends on $(l,m)$ and on whether the haplotype is unchanged, so storing one shared sum per pair $(i,j)$ (four in total) reduces a forward–backward pass from order $4S(n_1+n_2)^2$ to order $2S(n_1+n_2)$, and the diploid pass from order $16S(n_1+n_2)^4$ to order $4S(n_1+n_2)^2$. Nonzero miscopying absorbs incomplete lineage sorting and reference-panel mismatch; without it spurious ancestry breaks appear. Comparing likelihoods across $T$ estimates the time since admixture.
+These remarks are not part of the definition. When the observations have positive likelihood, posterior ancestry probabilities at each site follow from the forward–backward algorithm, as sums of [smoothed state weights](../../../ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/smoothed.md), and posterior state paths can be sampled jointly; the condition on the likelihood is added here. Nonzero miscopying can absorb incomplete lineage sorting and reference-panel mismatch; without it spurious ancestry breaks can appear. Comparing likelihoods across $T$ can be used to estimate the time since admixture.
 
 ## Sources
 
