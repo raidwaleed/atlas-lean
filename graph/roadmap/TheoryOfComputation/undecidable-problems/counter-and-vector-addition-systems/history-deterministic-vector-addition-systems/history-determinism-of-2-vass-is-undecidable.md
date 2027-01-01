@@ -31,6 +31,10 @@ All four hold for $\varepsilon$-free systems and for systems that may have silen
 
 The source's claims beyond the statement above. In the coverability semantics dimension two is the threshold: for an $\varepsilon$-free history-deterministic $1$-VASS $\mathcal{A}$, the inclusion $L(\mathcal{B}) \subseteq L(\mathcal{A})$ is decidable for every $\varepsilon$-free VASS $\mathcal{B}$ of any dimension (Theorem 11), and whether $L(\mathcal{A})$ is regular is decidable in exponential space (Theorem 19).
 
+The source obtains both results by converting the history-deterministic $1$-VASS into equivalent deterministic one-counter automata (Theorems 11 and 19).
+
+**A target of this page, not a result:** both decidability results without the restriction to $\varepsilon$-free systems. In the coverability semantics, show that for every history-deterministic $1$-VASS $\mathcal{A}$ and every VASS $\mathcal{B}$, with or without silent transitions, the inclusion $L(\mathcal{B}) \subseteq L(\mathcal{A})$ is decidable, and that regularity of $L(\mathcal{A})$ is decidable in exponential space.
+
 ## Sources
 
 - S. Bose, D. Purser and P. Totzke, "History-deterministic vector addition systems", in *34th International Conference on Concurrency Theory (CONCUR 2023)*, LIPIcs 279, paper 18, 2023, doi:10.4230/LIPIcs.CONCUR.2023.18; read in arXiv:2305.01981v2, with the numbering and pages of that version: Section 5, p. 10 (Theorem 11, and the remark that undecidability for $\varepsilon$-free systems carries over to systems with silent transitions), Theorems 15 and 16 with the proof of Theorem 16, p. 12, Theorems 17 and 18, pp. 12–14, and Theorems 19 and 20, pp. 14–15.
