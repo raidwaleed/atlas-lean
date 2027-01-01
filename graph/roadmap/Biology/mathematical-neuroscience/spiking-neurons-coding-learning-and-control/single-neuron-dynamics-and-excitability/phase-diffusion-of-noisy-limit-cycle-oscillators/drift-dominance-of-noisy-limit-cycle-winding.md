@@ -33,6 +33,8 @@ $$\lim_{\varepsilon\to 0}\frac{\mathcal{W}_\varepsilon(t_\varepsilon) - t_\varep
 
 This page is not ready: its statement rests on G. Giacomin, C. Poquet and A. Shapira (arXiv:1512.04436), and the setting (the max-norm convention and the definitions of hyperbolic local stability, the basin, isochrons, the asymptotic phase and the continuous lift) and the theorem have not yet been compared with that work. A good expansion compares each of them with the cited version at the cited locators (Section 2 (set-up), Theorem 2.6), keeps what the source states, corrects or removes what it does not, and records the version and locators used.
 
+The winding number counts turns in physical time, so it uses the lift $\tilde\vartheta^\varepsilon$ and not $\tilde\theta^\varepsilon$. The source's definition (arXiv:1512.04436v2, p. 8, just before Theorem 2.6) has the symbol of its accelerated lift without a time argument, so it leaves this open. The centring in Eq. (2.31) and the proof in Section 3, which evaluates the lifted phase at $t_\varepsilon$, show that physical time is meant.
+
 ## Sources
 
 - Giambattista Giacomin, Christophe Poquet and Assaf Shapira, "Small noise and long time phase diffusion in stochastic limit cycle oscillators", *Journal of Differential Equations* 264 (2018), 1019–1049, <https://doi.org/10.1016/j.jde.2017.09.029>. Preprint version: arXiv:1512.04436 (2015), Section 2 (set-up), Theorem 2.6, <https://doi.org/10.48550/arXiv.1512.04436>.
