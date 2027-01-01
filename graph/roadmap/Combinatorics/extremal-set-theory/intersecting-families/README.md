@@ -24,5 +24,8 @@ Erdős–Ko–Rado and its variants, Chvátal's conjecture, forbidden and single
 - [Macaulay's theorem for monomials](macaulay-multiset-shadow-minimal.md)
 - [Macaulay's bound for monomial shadows](card-le-macaulay-pow-card-of-forall-sub.md)
 - [Regular Intersecting](card-le-sq-of-sized-of-regular.md)
+- [The Erdős–Ko–Rado bound for intersecting uniform families and its equality case](erdos-ko-rado-bound-and-equality-case.md)
+- [Families of sets of odd size with even pairwise intersections](odd-sizes-and-even-intersections.md)
+- [The Ray-Chaudhuri–Wilson bound for uniform families with few intersection sizes](ray-chaudhuri-wilson-bound.md)
 - [Largest union-free families (Erdős Problem 1023)](erdos-problem1023/README.md)
 - [Macaulay's upper function and binomial cascades](macaulay-pow/README.md)
