@@ -61,7 +61,7 @@ not consequences of the bit width.
 
 - [Strict attention mask](../transformer-recognizers/masked-hard-attention-transformers/strict-mask.md)
 - [Unmasked positions](../transformer-recognizers/masked-hard-attention-transformers/visible-2.md)
-- [Unique-hard-attention transformers lie in non-uniform $\mathsf{AC}^0$](unique-hard-attention-in-ac0.md)
+- [Encoded languages of unique-hard-attention transformers lie in non-uniform $\mathsf{AC}^0$](unique-hard-attention-in-ac0.md)
 - [Hard-attention transformers cannot compute Parity or 2-Dyck](hard-attention-cannot-compute-parity.md)
 
 ## Sources
