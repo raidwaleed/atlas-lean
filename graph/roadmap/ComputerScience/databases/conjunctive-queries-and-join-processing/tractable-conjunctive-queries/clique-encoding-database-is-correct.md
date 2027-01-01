@@ -8,6 +8,8 @@ Let $q^*$, $k \ge 2$, $K = \binom{k}{2}$, the bijection $\varphi$, the onto mino
 
 In particular, if $q^*$ is a core then $q^*(D)$ is true if and only if $G$ contains a $k$-clique.
 
+**Infinite graphs.** The same construction makes sense for an infinite simple graph $G$. Its relations can then be infinite, so $D$ is a relational structure but in general not a database. Read "$q^*(D)$ is true" as: some assignment of tuples to the variables satisfies every atom of $q^*$. With this reading the three statements and the equivalence still hold. This extension is a result of its own, derived here; it is not part of the finite result above.
+
 ## Depends on
 
 - [Database encoding k-Clique along a grid minor of a query](clique-encoding-database-along-a-grid-minor.md)
@@ -23,4 +25,4 @@ In particular, if $q^*$ is a core then $q^*(D)$ is true if and only if $G$ conta
 ## Sources
 
 - M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*, preliminary version of 19 August 2022, open access at <https://github.com/pdm-book/community>, Lemma 23.5, Lemma 23.6 with Claims 23.7–23.9, and the statement in the proof of Lemma 23.6 that $\Pi$ is a homomorphism from $D$ to $q^*$ (pp. 196–198).
-- M. Grohe, "The complexity of homomorphism and constraint satisfaction problems seen from the other side", *Journal of the ACM* 54(1), Article 1, 2007; author's copy dated 8 September 2006, archived at <https://web.archive.org/web/20070621145327/http://www2.informatik.hu-berlin.de/~grohe/pub/gro07.pdf>, Lemmas 10, 11 and 12 (numbering of the author's copy), for the structure $B(A, \mu, G)$.
+- M. Grohe, "The complexity of homomorphism and constraint satisfaction problems seen from the other side", *Journal of the ACM* 54(1), Article 1, 2007; author's copy dated 8 September 2006, archived at <https://web.archive.org/web/20070621145327/http://www2.informatik.hu-berlin.de/~grohe/pub/gro07.pdf>, Lemmas 10, 11 and 12 (numbering of the author's copy), for the structure $B(A, \mu, G)$. Both sources are cited for the finite result; the extension to infinite graphs is derived here.
