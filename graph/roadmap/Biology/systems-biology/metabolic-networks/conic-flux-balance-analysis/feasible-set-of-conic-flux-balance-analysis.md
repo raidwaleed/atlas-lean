@@ -10,9 +10,11 @@ See [Second-order cone representation of Michaelis–Menten flux bounds](second-
 
 ## Remarks
 
+The set stays convex, and its description by linear and second-order cone constraints remains, if some of the bounds $\ell_j$, $u_j$, $a_k$, $b_k$ are absent, if a substrate is given only for the reactions in $Q$, and with any finite number of further non-strict linear inequalities in $v$ and $z$. The condition $z_k \ge 0$ is kept. This is derived here and is not part of the formal statement.
+
 The source's claims beyond the statement above. **Conic flux balance analysis** (CFBA) maximizes a linear objective $c^\top v$ over this set. This is a second-order cone program.
 
-This formulation treats the steady-state fluxes and concentrations as joint variables. Taylor, Rapaport and Dochain (§§2–4) use conic duality to study how the optimal value varies with the maximal rates $V_i$ and Michaelis constants $K_i$. They also discuss dynamic flux balance and minimal cuts involving reactions and metabolites, and relate these cuts to irreducible infeasible subsystems of the conic constraints, which they study through extreme points of an alternative system. This is not part of the formal statement.
+This formulation treats the steady-state fluxes and concentrations as joint variables. Linear flux balance analysis cannot predict concentrations, since fluxes are its only variables; CFBA keeps the problem tractable while coupling fluxes to concentrations. Taylor, Rapaport and Dochain (§§2–4) use conic duality to study how the optimal value varies with the maximal rates $V_i$ and Michaelis constants $K_i$. They also discuss dynamic flux balance and minimal cuts involving reactions and metabolites, and relate these cuts to irreducible infeasible subsystems of the conic constraints, which they study through extreme points of an alternative system. This is not part of the formal statement.
 
 ## Sources
 

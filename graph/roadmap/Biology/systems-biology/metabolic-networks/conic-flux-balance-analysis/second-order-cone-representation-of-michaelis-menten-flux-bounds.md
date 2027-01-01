@@ -16,7 +16,7 @@ See [Michaelis–Menten rate law](../../enzyme-kinetics/michaelis-menten-kinetic
 
 ## Remarks
 
-The source's claims beyond the statement above. The set of pairs $(v, z)$ with $v, z \ge 0$ that satisfy the flux bound is convex.
+The source's claims beyond the statement above. The set of pairs $(v, z)$ with $v, z \ge 0$ that satisfy the flux bound is convex. This reflects that $z \mapsto Vz/(K+z)$ is concave on $z \ge 0$, so its hypograph is convex. The source writes the cone constraint in an equivalent rescaled form (Equation 4).
 
 ## Proof sketch
 

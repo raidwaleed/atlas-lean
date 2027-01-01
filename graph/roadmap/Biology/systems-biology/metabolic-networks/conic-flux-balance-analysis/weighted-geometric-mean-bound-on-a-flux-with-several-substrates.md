@@ -12,6 +12,8 @@ See [Product bound on a flux with several substrates](product-bound-on-a-flux-wi
 
 ## Remarks
 
+Suppose that each individual flux also satisfies a Michaelis–Menten bound $v_k \le V_kz_k/(K_k+z_k)$, with $V_k, K_k > 0$ and the concentration $z_k \ge 0$ of its substrate. Then, with these bounds and the concentrations as further variables, the set of the statement stays convex. This is derived here and is not part of the formal statement.
+
 The source's claims beyond the statement above. For rational weights the bound is second-order cone representable (Equation 5).
 
 ## Sources
