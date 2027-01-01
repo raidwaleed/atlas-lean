@@ -12,7 +12,7 @@ $$
 g_i(x) = \frac{s_i(x) f_i(x)}{m_i(x)},
 $$
 
-(lifetime number of surviving offspring of a non-disperser at fixed density $x$), with division by $0$ read as $0$, so that $g_i(x) = 0$ when $m_i(x) = 0$.
+(if $f_i(x), s_i(x) \ge 0$ and $m_i(x) > 0$, as under (A2) below, and $m_i(x) \le 1$ in discrete time, the lifetime number of surviving offspring of a non-disperser at fixed density $x$), with division by $0$ read as $0$, so that $g_i(x) = 0$ when $m_i(x) = 0$.
 
 **Theorem (dichotomy).**
 
