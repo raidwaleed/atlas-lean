@@ -69,6 +69,31 @@ $p+1$ hold pointers to its left and right subtrees, respectively.
 For the order of merges including those no longer in the queue, see
 [Merge weights in creation order](two-queue-huffman-merge-order.md).
 
+## Remarks
+
+Let $a_1,\ldots,a_n$ be distinct symbols in an alphabet $A$, with $n\ge 1$ and
+real weights $v_1,\ldots,v_n$.
+
+If the $n$ symbol weights are nonnegative and given in nondecreasing order, Huffman's algorithm can be run with two FIFO queues instead of a priority queue: one queue holds the unmerged leaves in order, the other the merged internal nodes in creation order, and each step removes the two lightest fronts among the queues and appends their merge to the second queue. The second queue stays sorted, because consecutive merged sums are nondecreasing for nonnegative weights, so the result is a valid Huffman tree, hence optimal.
+
+The two removals are successive: since both queues are sorted, each takes a
+lightest remaining tree. For $0\le v_1\le\cdots\le v_n$, let $T$ be the tree
+returned in case 1 under **Trees from sorted inputs**. For every binary code
+$c:A\to\{0,1\}^*$ that is prefix-free on $\{a_1,\ldots,a_n\}$,
+
+$$
+P(T) \le \sum_{i=1}^n v_i\,|c(a_i)|.
+$$
+
+In the prefix tree of just these codewords, prefix-freeness makes the $c(a_i)$
+distinct leaves. Give $c(a_i)$ weight $v_i$ and suppress every vertex with one
+child, including the root if necessary. The resulting full binary tree $U$ has
+the input multiset of leaf weights, so case 1 gives $P(T)\le P(U)$. The leaf
+for $a_i$ has depth $d_i\le |c(a_i)|$. Each fork above it counts its weight
+once, so $P(U)=\sum_{i=1}^n v_i d_i$ is at most the right-hand side by
+nonnegativity. For $n=1$ both trees are single leaves of cost zero, even when
+the sole codeword is empty.
+
 ## Sources
 
 - Queue method: J. van Leeuwen, *On the Construction of Huffman Trees*, ICALP 1976 (not read; unverified).
