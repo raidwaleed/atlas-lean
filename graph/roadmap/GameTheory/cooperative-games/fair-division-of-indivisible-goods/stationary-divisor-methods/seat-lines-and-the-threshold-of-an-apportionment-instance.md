@@ -18,6 +18,8 @@ See [Seat lines that meet the threshold of an apportionment instance](seat-lines
 
 The source's claims beyond the statement above. When the populations are pairwise distinct, the source identifies the graph of $\lambda_H$ with the $(H - 1)$-level of the arrangement of the seat lines: the closure of the edges of the arrangement that have exactly $H - 1$ lines strictly below them.
 
+Two members $(i, t)$ and $(j, t)$ of $L(p, H)$ with the same $t$ coincide as functions when $p_i = p_j$. This is not part of the formal statement.
+
 ## Sources
 
 - J. Cembrano, J. Correa, U. Schmidt-Kraepelin, A. Tsigonias-Dimitriadis and V. Verdugo, "New Combinatorial Insights for Monotone Apportionment", *Mathematics of Operations Research*, published online 14 October 2025 (Articles in Advance), <https://doi.org/10.1287/moor.2024.0817>; published version, on J. Correa's page: <http://dii.uchile.cl/~jcorrea/papers/Journals/2025CCSTV.pdf>. Section 3.2 (the family $L(p, H)$ and the threshold $\lambda_H$) and Section 3.3 (the $k$-level of a line arrangement).
