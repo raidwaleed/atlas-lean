@@ -18,13 +18,13 @@ is a martingale with
 
 $$\langle M(f)\rangle_t=\alpha\int_0^t\big\langle 2\gamma(x,\eta_s)\,r(x,\eta_s)\,f(x)^2,\ \eta_s(dx)\big\rangle\,ds.$$
 
-If $\alpha>0$ the limit is an interacting superprocess; if $\alpha=0$ it is deterministic, a weak solution of the nonlocal reaction–diffusion equation
+If $\alpha>0$ the limit is an interacting superprocess; if $\alpha=0$ it is a weak solution of the nonlocal reaction–diffusion equation
 
 $$\partial_t\varphi=r\,\mathcal{B}^*(\gamma\varphi)+\varphi F .$$
 
-When the martingale problem has a unique solution, the whole sequence converges to it.
+It is deterministic when $\eta_0$ is deterministic and this equation has a unique weak solution from $\eta_0$ (assumed here; source not consulted). If moreover $\eta^N_0$ converges in distribution to $\eta_0$ (assumed here; source not consulted) and the martingale problem with initial law that of $\eta_0$ has a unique solution, the whole sequence converges to it.
 
-A companion local limit holds: with $r\equiv\gamma\equiv1$, $\mathcal{B}=\Delta/2$, $F(x,m)=F(m)$ a polynomial bounded above on $m\ge0$, and $\rho_F$ a Gaussian of variance $\epsilon^2$, if $N,\theta\to\infty$ and $\epsilon\to0$ with $1/(\theta\epsilon^2)+\theta/(N\epsilon^d)\to0$ (and suitable moment bounds on the smoothed initial data), then $\rho_F^\epsilon*\eta^N_t(x)\,dx$ converges weakly to a measure with density solving $\partial_t\varphi=\tfrac12\Delta\varphi+\varphi F(\varphi)$, e.g. the Fisher–KPP equation when $F(m)=1-m$.
+A companion local limit holds: with $r\equiv\gamma\equiv1$, $\mathcal{B}=\Delta/2$, $F(x,m)=F(m)$ a polynomial bounded above on $m\ge0$, and $\rho_F$ a Gaussian of variance $\epsilon^2$, if $N,\theta\to\infty$ and $\epsilon\to0$ with $1/(\theta\epsilon^2)+\theta/(N\epsilon^d)\to0$ (and suitable moment bounds on the smoothed initial data, which converge to an initial density $\varphi_0$; assumed here; source not consulted), then $\rho_F^\epsilon*\eta^N_t(x)\,dx$ converges weakly to a measure with density solving $\partial_t\varphi=\tfrac12\Delta\varphi+\varphi F(\varphi)$, e.g. the Fisher–KPP equation when $F(m)=1-m$.
 
 ## Expansion
 
