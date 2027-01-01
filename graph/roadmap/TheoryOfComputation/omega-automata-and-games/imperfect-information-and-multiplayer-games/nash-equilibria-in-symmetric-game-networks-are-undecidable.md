@@ -12,6 +12,8 @@ Whether a symmetric game network, in which identical players each observe the gl
 
 The source's claims beyond the statement above. Bouyer, Markey and Vester also state that whether a symmetric Nash equilibrium exists, with or without constraints on the winners and losers, is undecidable already for two players with perfect information when objectives may be non-regular sets of plays (SR 2014, Theorem 11; journal, Theorem 26). For networks given explicitly, as in item 1, they show that deciding, for LTL objectives, whether a memoryless symmetric Nash equilibrium meeting given constraints on the winners and losers exists is PSPACE-complete (journal, Theorem 28).
 
+The proof for two players (SR 2014, Theorem 11) encodes the runs of a two-counter machine. That version does not say how non-regular objectives are given as input, so the statement for two players is not part of the theorem here.
+
 ## Expansion
 
 A good expansion links pages for the steps of the proofs that no wiki page states: (i) the undecidability of halting from the blank tape for deterministic single-tape Turing machines, from which the journal's proof of item 2 reduces (Section 5.1, p. 33); (ii) the reduction of [the page on finding a Nash equilibrium in which every player wins](positive-nash-equilibrium-existence-reduces-to-existence.md) carried over to succinct networks and the parameterized problem, which the journal only outlines (p. 36), for the first half of item 2; and (iii) the upper and lower bounds of item 3 (journal, Section 5.2, Theorem 33 and Remark 34).
