@@ -4,6 +4,10 @@ For a sample of $n \ge 2$ haploid sequences of length $L$, let $\xi_i$ count the
 
 Weight consistency asks that the weights of a [General linear neutrality test](linear-neutrality-test.md) follow the same function of the sample frequency $f=i/n$ as $n$ varies. For a fixed $\Omega$ on $(0,1)$ with $\int_0^1\Omega(f)\,df=0$, the target is $\Omega_i^{(n)}\simeq\Omega(i/n)$ up to a common positive factor (see [Rescaling the weights](linear-neutrality-test-const-mul.md)). The comparison of interest for [Tajima's D](../tajima-s-d/tajima-d.md) is between the mean number of pairwise differences and Watterson's estimator.
 
+## Remarks
+
+The source's claims beyond the statement above. Ramos-Onsins et al. give two examples of weights that are not functions of $i/n$. In the admixture example, the same excess of sites at frequencies between $0.3$ and $0.4$ can change the sign of the statistic when the sample size changes (Section 2.2.1, p. 4, with Fig. 1). In the bottleneck example, normalized weights proportional to $e^{-\alpha i}$ are replaced by normalized weights proportional to $e^{-\beta i/n}$, and these are weight-consistent (p. 6, Eqs. (14) and (15), with Eq. (10)). The source distinguishes this from statistical consistency.
+
 ## Depends on
 
 - [General linear neutrality test](linear-neutrality-test.md)
