@@ -4,7 +4,7 @@ In a one-sample Mendelian randomization study with $N$ individuals, outcome $Y$,
 
 **MR-SPLIT.** Randomly split the sample into halves $I_1, I_2$. For $k \in \{1,2\}$:
 
-1. In $I_k$, select instruments and estimate their exposure effects $\hat\alpha_{k,j}$; split the selected set into **major** instruments $S_{k,M}$ and **weak** instruments $S_{k,W}$ by a partial $F$-statistic threshold, $F = \frac{(\mathrm{RSS}_r - \mathrm{RSS}_f)/(p-k)}{\mathrm{RSS}_f/(N-p)}$, comparing models with and without each instrument.
+1. In $I_k$, select instruments and estimate their exposure effects $\hat\alpha_{k,j}$; split the selected set into **major** instruments $S_{k,M}$ and **weak** instruments $S_{k,W}$ by a partial $F$-statistic threshold: for each selected instrument, compare the exposure regression on the selected set in $I_k$, with $p$ parameters and residual sum of squares $\mathrm{RSS}_f$, with the same regression without that instrument, with $q$ parameters and residual sum of squares $\mathrm{RSS}_r$, through $F = \frac{(\mathrm{RSS}_r - \mathrm{RSS}_f)/(p-q)}{\mathrm{RSS}_f/(n_k-p)}$, where $n_k = |I_k|$; dropping one instrument gives $p - q = 1$.
 2. In the complementary half $I_{k}^c$, combine the weak instruments into one composite instrument
 
 $$\hat G_{k^c, W} = \sum_{j \in S_{k,W}} \omega_j\, G_{k^c, j}, \qquad \omega_j = \frac{\operatorname{sign}(\hat\alpha_{k,j})\,|\hat\alpha_{k,j}|}{\sum_{j' \in S_{k,W}} |\hat\alpha_{k,j'}|},$$
