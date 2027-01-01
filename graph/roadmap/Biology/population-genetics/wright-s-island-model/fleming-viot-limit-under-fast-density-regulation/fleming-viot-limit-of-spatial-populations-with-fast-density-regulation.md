@@ -9,7 +9,7 @@ Let $A(h)$ have entries $A_{ij}(h) = \beta_{ji}(h)$ for $i \neq j$ and $A_{ii}(h
 
 **Proposition (density pinning).** If $h^N(0)$ stays in a compact subset of $U_{\mathrm{eq}}$ and $t_N \to 0$ with $N t_N \to \infty$, then $\sup_{t\le T}\|h^N(t + t_N) - h_{\mathrm{eq}}\|_1 \Rightarrow 0$, and the $q$ type-components become spatially inseparable.
 
-**Theorem.** If $\mu^N(0) \Rightarrow \mu(0)$ with $H(\mu(0)) \in U_{\mathrm{eq}}$ a.s., then $\hat\mu^N(t) = \mu^N(t + t_N)$ converges in distribution to $h_{\mathrm{eq}}\,\nu$, where $\nu$ is the neutral Fleming–Viot process on $\mathcal P(E)$ with generator, for $F(\nu) = \prod_{l=1}^m \langle f_l, \nu\rangle$,
+**Theorem.** If $\mu^N(0) \Rightarrow \mu(0)$ with $H(\mu(0)) \in U_{\mathrm{eq}}$ a.s., then $\hat\mu^N(t) = \mu^N(t + t_N)$ converges in distribution to $h_{\mathrm{eq}}\,\nu$, where $\nu$ is the neutral Fleming–Viot process on $\mathcal P(E)$ started from $\nu(0) = \sum_i \Lambda_i(H(\mu(0)))\,\mu_i(0)$, with $\Lambda_i(h)$ the number for which the solution of $\dot h(t) = \theta(h(t))$, $\dot y(t) = A(h(t))\,y(t)$ with $h(0) = h$ and $y(0)$ the $i$-th unit vector satisfies $y(t) \to \Lambda_i(h)\,h_{\mathrm{eq}}$. Its generator is, for $F(\nu) = \prod_{l=1}^m \langle f_l, \nu\rangle$,
 
 $$\mathbf A_0 F(\nu) = \sum_{l=1}^m \langle B_{\mathrm{avg}} f_l, \nu\rangle \prod_{j\neq l}\langle f_j,\nu\rangle + \gamma \sum_{l \neq k}\big(\langle f_l f_k, \nu\rangle - \langle f_l,\nu\rangle\langle f_k,\nu\rangle\big)\prod_{j \neq l,k}\langle f_j,\nu\rangle,$$
 
