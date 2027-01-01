@@ -9,8 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Analysis.SpecialFunctions.Bessel
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import MathlibExt.Analysis.SpecialFunctions.RadialHankelTransform
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
@@ -33,7 +32,7 @@ open MeasureTheory Set Real
 namespace MetaMathlibExt.RadialHankel
 
 /-- **Order raising for the radial Hankel transform.** For a real order `ν`, a function
-`f : ℝ → ℂ` and `r : ℝ`, the radial Hankel transform is
+`f : ℝ → ℂ` and `r : ℝ`, the radial Hankel transform `transform ν f r` is
 $$T_\nu f(r) = (2\pi)^{-(\nu+1)} \int_0^\infty f(s)\,(s/r)^\nu J_\nu(rs)\,s\,ds,$$
 with `J_ν` the Bessel function of the first kind `MetaMathlibExt.besselJ`, the integral a Bochner
 integral over `(0, ∞)` for Lebesgue measure, and `(s/r)^ν` the real power. The transform is used
@@ -60,12 +59,10 @@ transform as $(2\pi)^{-\nu+1}$, which does not give its own order `-1/2` identit
 here is Theorem 7.22's. -/
 theorem_wanted transform_neg_half_and_order_raising {f : ℝ → ℂ} {a b : ℝ} (ha : 0 < a)
     (hf : Integrable f) (hsupp : Function.support f ⊆ Icc a b) :
-    let transform (ν r : ℝ) : ℂ := (((2 * π) ^ (-(ν + 1)) : ℝ) : ℂ) *
-      ∫ s in Ioi (0 : ℝ), f s * (((s / r) ^ ν : ℝ) : ℂ) * besselJ ν ((r * s : ℝ) : ℂ) * (s : ℂ)
     (∀ r : ℝ, 0 < r →
-      transform (-1 / 2) r =
+      transform (-1 / 2) f r =
         ((1 / π : ℝ) : ℂ) * ∫ s in Ioi (0 : ℝ), f s * (Real.cos (r * s) : ℂ)) ∧
     ∀ ν : ℝ, -1 / 2 ≤ ν → ∀ r : ℝ, 0 < r →
-      HasDerivAt (transform ν) (-((2 * π * r : ℝ) : ℂ) * transform (ν + 1) r) r
+      HasDerivAt (transform ν f) (-((2 * π * r : ℝ) : ℂ) * transform (ν + 1) f r) r
 
 end MetaMathlibExt.RadialHankel
