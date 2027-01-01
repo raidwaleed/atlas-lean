@@ -9,6 +9,10 @@ Let $E$ be a locally compact Polish space, $T>0$, and $\mathcal G$ a countable s
 
 Then every subsequential limit in law $X$ has continuous paths and solves the $(A,\mu)$ [martingale problem](martingale-problems-generic-definition.md) on $[0,T]$ for the pairs of $\mathcal G$, hence, by the countable core lemma, for the whole graph of $A$.
 
+## Remarks
+
+Derived here, beyond the statement above: the convergence in hypothesis 2 cannot be dropped. Constant processes $X^N_t=x$ with $A_N=0$ satisfy 1, 3 and 4 but, for the target $Af=\tfrac12f''$, not the convergence in 2, and the constant limit does not solve the martingale problem for $\tfrac12f''$.
+
 ## Depends on
 
 - [A countable bounded-pointwise core of the graph suffices for a martingale problem](countable-bounded-pointwise-graph-core-for-marti.md)
