@@ -8,7 +8,7 @@ Since $p(1-p) \le 1/4$, the VSTAT tolerance $\max\{1/t, \sqrt{p(1-p)/t}\}$ is at
 
 ## Depends on
 
-- [VSTAT oracle and statistical dimension with average correlation](vstat-oracle-statistical-dimension.md)
+- [VSTAT oracle](vstat-oracle.md)
 
 ## Proof depends on
 
