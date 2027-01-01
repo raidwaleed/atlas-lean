@@ -32,6 +32,11 @@ $L_j \in [0, T]$ and receives the same payoff. The two definitions agree for $J 
 labor demands $(T, T, 0, \dots, 0)$ add up to $2T$ hours, which the workers cannot supply, so no prices clear the labor market
 there, and the second definition has neither a price function nor an equilibrium.
 
+A stronger condition on the utility can be asked in both definitions: $U(C_i, L_i)$ is twice continuously differentiable with
+$U_C > 0$, $U_L < 0$, $U_{CC} < 0$, $U_{LL} < 0$ and $U_{CL} \le 0$ for all $C_i \ge 0$ and $0 \le L_i \le T$, with one-sided
+derivatives at the boundary. It implies the condition above and says more at $C_i = 0$, $L_i = 0$ and $L_i = T$. For example,
+$\sqrt{C_i} - L_i - L_i^2$ satisfies the condition above but not this one, since its derivative in $C_i$ is infinite at $C_i = 0$.
+
 ## Depends on
 
 - [Pure-strategy Nash equilibrium](../../../../GameTheory/not-yet-classified/part-02/strategic-game/is-nash.md)
