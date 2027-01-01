@@ -1,6 +1,6 @@
 # Axiom of choice and its equivalents
 
-The axiom of choice and the principles equivalent to it over Zermelo–Fraenkel set theory without choice, stated as results about derivability in ZF, with Hartogs' lemma, which ZF proves without choice.
+The axiom of choice, the principles equivalent to it over Zermelo–Fraenkel set theory without choice, results about derivability in ZF, Hartogs' lemma, which ZF proves without choice, and results on weaker principles such as countable and dependent choice.
 
 Mathematics Subject Classification (MSC2020): 03E25.
 
@@ -12,4 +12,7 @@ Mathematics Subject Classification (MSC2020): 03E25.
 - [Well-ordering principle as a sentence of set theory](well-ordering-principle.md)
 - [Cardinal comparability as a sentence of set theory](cardinal-comparability-principle.md)
 - [Zorn's lemma as a sentence of set theory](zorns-lemma-principle.md)
+- [Countably infinite subsets of infinite sets in ZF with countable choice](countable-subsets-under-countable-choice.md)
+- [Kelley's theorem on Tychonoff's theorem and the axiom of choice in ZF](tychonoff-theorem-and-choice.md)
+- [Dependent choice and the Baire category theorem for complete metric spaces in ZF](dependent-choice-and-the-baire-category-theorem.md)
 - [Choice equivalences over ZF: the steps](choice-equivalences-proof/README.md)
