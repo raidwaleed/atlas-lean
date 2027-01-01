@@ -13,7 +13,7 @@
 - [The J1 distance separates real càdlàg paths](j1-distance-separates-paths.md)
 - [Skorokhod space D[0,T] with J1 metric](skorokhod-space-d-0-t-with-j1-metric.md)
 - [The J1 distance for metric-valued paths](j1-distance-for-metric-valued-paths.md)
-- [A càdlàg path has at most countably many discontinuities](countable-discontinuities-of-cadlag-paths.md)
+- [A càdlàg path in a metric space has at most countably many discontinuities](countable-discontinuities-of-cadlag-paths.md)
 - [J1 time changes have finite cost](finite-cost-of-j1-time-changes.md)
 - [Symmetry of the J1 distance for metric-valued paths](j1-symmetry-for-metric-valued-paths.md)
 - [Triangle inequality for the J1 distance on metric-valued paths](j1-triangle-inequality-for-metric-valued-paths.md)

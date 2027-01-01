@@ -28,7 +28,7 @@ For a jump larger than $1/j$, choose a fine enough half-open dyadic cell that no
 
 ## Related results
 
-- [A càdlàg path has at most countably many discontinuities](countable-discontinuities-of-cadlag-paths.md): the compact-interval result for paths in a metric space.
+- [A càdlàg path in a metric space has at most countably many discontinuities](countable-discontinuities-of-cadlag-paths.md): the compact-interval result for paths in a metric space.
 
 ## Sources
 

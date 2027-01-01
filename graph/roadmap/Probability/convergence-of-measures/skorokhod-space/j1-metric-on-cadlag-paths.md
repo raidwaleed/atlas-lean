@@ -25,7 +25,7 @@ The comparison with equation (12.13) for real paths on $[0,1]$ remains open.
 ## Related results
 
 - [Càdlàg functions are bounded on compact sets](cadlag-compact-image-is-bounded.md) applies to each path on $[0,T]$.
-- [A càdlàg path has at most countably many discontinuities](countable-discontinuities-of-cadlag-paths.md).
+- [A càdlàg path in a metric space has at most countably many discontinuities](countable-discontinuities-of-cadlag-paths.md).
 
 ## Sources
 
