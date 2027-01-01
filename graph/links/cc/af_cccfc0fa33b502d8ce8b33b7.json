@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/asymptotically-good-quantum-ldpc-codes/two-sided-product-expansion-of-a-pair-of-codes.md"}], "id": "af_cccfc0fa33b502d8ce8b33b7", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.TwoSidedProductExpanding"}}]}

@@ -6,6 +6,8 @@
 - [Dual tensor code as an orthogonal complement](dual-tensor-code-as-an-orthogonal-complement.md)
 - [Dimension of a tensor code](dimension-of-a-tensor-code.md)
 - [Product-expansion of a pair of codes](product-expansion-of-a-pair-of-codes.md)
+- [Two-sided product-expansion of a pair of codes](two-sided-product-expansion-of-a-pair-of-codes.md)
+- [Product-expansion is agreement testability of the tensor code](product-expansion-is-agreement-testability.md)
 - [Quantum Tanner codes](quantum-tanner-codes.md)
 - [Random pairs of codes and their duals are product-expanding](random-pairs-of-codes-are-product-expanding.md)
 - [Explicit lossless vertex expanders yield linear-time decodable quantum LDPC codes](quantum-ldpc-codes-from-explicit-lossless-expanders.md)
