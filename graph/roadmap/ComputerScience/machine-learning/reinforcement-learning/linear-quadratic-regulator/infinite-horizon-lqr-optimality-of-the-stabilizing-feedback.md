@@ -24,7 +24,7 @@ $$J(x_0, u) = \sum_{k = 0}^{\infty} \big( x_k^\top Q x_k + u_k^\top R u_k \big) 
 - **Part 2.** Under $u = -Kx$ the state decays geometrically, so the cost is finite, and part 1 gives the value.
 - **Part 3.** The cost of $u = -Lx$ is the Stein series. For each $N$, $x_0^\top M_N x_0$ is the least $N$-step cost with zero terminal cost, which is at most the $N$-step cost of $u = -Lx$, which in turn is at most $x_0^\top P_L x_0$.
 
-- The Riccati recursion converges to the stabilizing solution: the stabilizing solution $P$ and the gain $K$
+- [Convergence of the Riccati recursion to the stabilizing solution](riccati-recursion-converges-to-the-stabilizing-solution.md): the stabilizing solution $P$ and the gain $K$
 - Riccati update: the Riccati update $\mathcal{R}$
 - Completion of squares in the control: the per-step completion of squares
 - The Bellman cost of the linear control: the Bellman cost at $u = -Kx$ is $x^\top \mathcal{R}(P) x = x^\top P x$
