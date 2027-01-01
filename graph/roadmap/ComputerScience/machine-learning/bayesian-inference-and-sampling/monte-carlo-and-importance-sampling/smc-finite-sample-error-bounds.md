@@ -4,13 +4,13 @@ The question is how to control the mean square error at fixed time when incremen
 
 Start $N\ge1$ independent particles from $\pi_0$ without initial resampling. Propagate them independently given their parents using $K_t$, and weight each pair by $w_t$. Before the next propagation sample parents independently with replacement in proportion to these weights, uniformly if their total is zero. For bounded measurable $f:E_T\to\mathbb R$, let $F_T^N$ be the final weighted average before resampling, set to zero for zero final total weight. At $T=0$ use the initial sample mean.
 
-The target bound to justify for each fixed integer $T\ge0$ is
+For each fixed integer $T\ge0$ there is a constant $c_T$, not depending on $N$ or $f$, such that
 
 $$
 \mathbb E[(F_T^N-\pi_T(f))^2]\le c_T\|f\|_\infty^2/N,
 $$
 
-where $\pi_T(f)=\int f\,d\pi_T$, $\|f\|_\infty=\sup_x|f(x)|$ and $c_T$ should depend only on $T$, the $C_t$ and the ratios $Z_t/Z_{t-1}$. The zero-total rule is part of the question, not a convention in the [Central limit theorem for sequential Monte Carlo particle approximations](smc-multinomial-particle-central-limit.md).
+where $\pi_T(f)=\int f\,d\pi_T$, $\|f\|_\infty=\sup_x|f(x)|$ and $c_T$ depends only on $T$, the $C_t$ and the ratios $Z_t/Z_{t-1}$. In particular $F_T^N\to\pi_T(f)$ in probability as $N\to\infty$. For $T=0$ the bound is the variance of an average of $N$ iid draws. The zero-total rule is part of the question, not a convention in the [Central limit theorem for sequential Monte Carlo particle approximations](smc-multinomial-particle-central-limit.md).
 
 ## Depends on
 
@@ -25,6 +25,8 @@ where $\pi_T(f)=\int f\,d\pi_T$, $\|f\|_\infty=\sup_x|f(x)|$ and $c_T$ should de
 - [Variance of the sample mean of i.i.d. samples](../../../../Probability/laws-of-large-numbers/variance-of-the-sample-mean/variance-sample-mean-of-iid.md)
 
 ## Expansion
+
+A proof inducts on $t$, controlling separately the error of the mutation step (conditionally independent draws given the resampled particles), of the reweighting step (a ratio of two averages whose denominator is bounded below in probability because it tends to $Z_t/Z_{t-1}>0$ and the weights are bounded), and of multinomial resampling (conditionally iid draws from the weighted empirical measure).
 
 - Control the resampling, propagation and normalization errors to obtain an explicit $c_T$ and convergence in probability for each fixed test; consistency of self-normalized importance sampling for independent samples does not give the required rate.
 - Treat $T=0$ using the variance of the initial sample mean.
