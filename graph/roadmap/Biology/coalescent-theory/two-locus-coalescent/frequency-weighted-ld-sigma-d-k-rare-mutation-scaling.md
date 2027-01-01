@@ -19,7 +19,7 @@ $$\theta=2N\mu,\quad \rho=2NRf_0,\quad \gamma_i=2Ns_if_0\ (i=A,B,\epsilon),$$
 and to leading order in $\theta$ and $f_0$:
 
 1. The weighted single-locus law is the frequency spectrum of a deleterious mutation with $\gamma^*=\gamma+1$: $p(f\mid f_0)\approx 2N\mu\, e^{-2Nsf-f/f_0}/f$, so $\langle f_Af_B\,e^{-(f_A+f_B)/f_0}\rangle\approx\theta^2f_0^2/[(1+\gamma_A)(1+\gamma_B)]$.
-2. **Scaling collapse:** $\sigma_d^k(f_0)\,f_0^{1-k}\approx\Sigma_d^k(\gamma_A,\gamma_B,\gamma_\epsilon,\rho)$, a dimensionless function independent of $\mu$, given by
+2. **Scaling collapse:** if $\gamma_A+\gamma_B+\gamma_\epsilon+\rho>0$ (assumed here; source not consulted), $\sigma_d^k(f_0)\,f_0^{1-k}\approx\Sigma_d^k(\gamma_A,\gamma_B,\gamma_\epsilon,\rho)$, a dimensionless function independent of $\mu$, given by
 
 $$\Sigma_d^k=-\delta_{k,1}+(1+\gamma_A)(1+\gamma_B)\int_0^\infty\psi_k(\tau)\big[\Phi_A(\tau)+\Phi_B(\tau)+\rho\,\Phi_A(\tau)\Phi_B(\tau)\big]\,d\tau,$$
 
@@ -27,7 +27,7 @@ where $\Phi_A(\tau)=(\gamma_A+1-e^{-\gamma_A\tau})/[\gamma_A(\gamma_A+1)]$, $\Ph
 
 $$\partial_\tau\psi=-\gamma_{AB}\psi-\psi^2+\frac{\rho\gamma_Ax\,e^{-\gamma_A\tau}}{\gamma_A+x(1-e^{-\gamma_A\tau})}+\frac{\rho\gamma_By\,e^{-\gamma_B\tau}}{\gamma_B+y(1-e^{-\gamma_B\tau})},\qquad \psi(\cdot,0)=z,$$
 
-with $\gamma_{AB}=\gamma_A+\gamma_B+\gamma_\epsilon+\rho$.
+with $\gamma_{AB}=\gamma_A+\gamma_B+\gamma_\epsilon+\rho$. For $\gamma_A=\gamma_B=\gamma_\epsilon=\rho=0$ (neutral loci without recombination) the limits $\Phi_A=\Phi_B=1+\tau$ and $\psi=z/(1+z\tau)$ give $\psi_k=k!\,\tau^{k-1}/(1+2\tau)^{k+1}$, so the integrand decays like $k!/(2^k\tau)$ and the integral diverges.
 
 Consequently parameter sets with equal $(\gamma_A,\gamma_B,\gamma_\epsilon,\rho)$ give the same $\sigma_d^k f_0^{1-k}$: for neutral loci a change of $R$ is equivalent to a change of $f_0$ with $NRf_0$ fixed. For $\rho=0$ the characteristic equation is solved by $\psi=\gamma_{AB}z\,e^{-\gamma_{AB}\tau}/[\gamma_{AB}+z(1-e^{-\gamma_{AB}\tau})]$, reducing $\Sigma_d^2$ to a one-dimensional integral.
 
