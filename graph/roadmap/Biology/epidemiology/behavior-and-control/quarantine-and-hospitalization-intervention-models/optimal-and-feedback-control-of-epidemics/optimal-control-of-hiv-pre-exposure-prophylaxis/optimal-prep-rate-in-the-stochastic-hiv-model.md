@@ -47,6 +47,12 @@ The source's claims beyond the statement above.
 - The source's Theorem 2.1 (Section 2.2) also asserts positivity of the solution; the statement above assumes existence instead.
 - The source's (4.5) prints the opposite sign for the $p_1$ term of $dp_4$, and its (4.2) omits $\theta E$ from the drift of $S$.
 
+**Total population.** Suppose $\mu > 0$ and $d \ge 0$. For a solution that stays nonnegative, the total population $N = S + I + C + A + E$ satisfies $dN = (\Lambda - \mu N - d\cdot A)\,dt$. So $\limsup_{t\to\infty} N(t) \le \Lambda/\mu$ if the solution is global, with $N(t) \le \Lambda/\mu$ for all $t$ if $N(0) \le \Lambda/\mu$; the limit need not be $\Lambda/\mu$ when $d > 0$.
+
+**Why the optimal rate has this form.** The $u$-dependent part of the Hamiltonian $\mathcal H$ is $w_2 u^2 - u\,S\,(p_1 - p_5)$, a convex parabola; minimising it over $[0,1]$ gives the clipped formula, which reads as "put more people on PrEP when the shadow value of a susceptible exceeds that of a PrEP user, scaled by the number of susceptibles".
+
+**The two slips in the source.** The source's (4.5) prints the $p_1$ term of $dp_4$ as $-\beta x_1\eta_A p_1$. Its coefficient in $\partial_A \mathcal H$ is $-\beta\eta_A S$, so the drift $-\partial_A \mathcal H$ of $dp_4$ contains $+\beta\eta_A S\,p_1$, the analogue of the $dp_3$ line. The source's matrix form (4.2) also omits $\theta E$ from the drift of $S$, which (4.5) keeps through $-\theta p_1$ in $dp_5$. Neither correction changes $\partial_u \mathcal H = 2w_2 u - S\,(p_1 - p_5)$ for given state and adjoints, so the formula for $\hat u$ keeps its form.
+
 ## Sources
 
 - Jasmina Ɖorđević, Kristina Rognlien Dahl, "Stochastic optimal control of pre-exposure prophylaxis for HIV infection for a jump model", Journal of Mathematical Biology 89 (2024), 55, <https://doi.org/10.1007/s00285-024-02151-3>. Published version of arXiv:2009.03594, cited next; locators there refer to the arXiv version.
