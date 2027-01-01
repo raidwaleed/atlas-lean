@@ -7,6 +7,6 @@
 - [Wolff's distance set theorem](wolff-s-distance-set-theorem/README.md)
 - [Guth–Iosevich–Ou–Wang distance set theorem](guth-iosevich-ou-wang-theorem/README.md)
 
-- [Falconer distance-set bound at half the ambient dimension](falconer-half-dimension-sufficiency.md)
+- [Falconer's distance set conjecture](falconer-half-dimension-sufficiency.md)
 
-- [Positive length of planar distance sets above Hausdorff dimension one](falconer-planar-positive-length.md)
+- [Falconer's distance set conjecture in the plane](falconer-planar-positive-length.md)

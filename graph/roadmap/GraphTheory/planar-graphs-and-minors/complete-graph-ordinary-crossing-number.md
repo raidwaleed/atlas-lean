@@ -16,6 +16,8 @@ The values of $Z(n)$ for $n=5,\dots,14$ are $1,3,9,18,36,60,100,150,225,315$. Eq
 
 **Ordinary-drawing formulation.** The claim for $n\ge3$ is that the infimum in $\mathbb N$ of the crossing counts of admissible drawings of $K_n$ equals $Z(n)$. Use distinct vertex points and injective continuous arcs for edges, with no vertex in an edge interior. There are finitely many interior intersections, each locally a pair of coordinate axes under a plane chart, and no three edge interiors meet. Count spatial crossing points, including different crossings of the same pair separately. A proof has been announced, as noted for the [good-drawing lower bound](hill-conjecture-for-complete-graph-crossing-numb/statement-holds.md). The formulation here also permits repeated crossings and crossings of adjacent edges; a lower bound for good drawings alone needs a reduction to cover these drawings. No verification of that reduction is claimed here.
 
+**Status.** Conjectured; a proof has been announced (not refereed); not verified here.
+
 ## Depends on
 
 - Admissible continuous drawing and finite cardinality of the set of crossings; natural infimum over possible counts.
@@ -38,4 +40,4 @@ Show nonemptiness of the count set before passing from an infimum to the least c
 - [Claimed statement: `OAI.Paper170.complete_graph_crossing_number`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CompleteCrossing.lean#L81-L84)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/165.md)
 - [Proof of the reduction and the prerequisite interfaces](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/CompleteCrossing/Main.lean)
-- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

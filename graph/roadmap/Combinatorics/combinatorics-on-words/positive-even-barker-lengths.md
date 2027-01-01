@@ -24,7 +24,7 @@ An even Barker sequence longer than $4$ would have length $4u^2$ for an odd inte
 
 *Claimed argument (from the cited openai/math material; not read; unverified).*
 
-- [Classification of real circulant Hadamard orders](../../LinearAlgebra/special-matrices/hadamard-and-complex-hadamard-matrices/hadamard-matrices/circulant-hadamard-orders.md) and the cyclic-autocorrelation reduction for even lengths above two.
+- [Ryser's conjecture on circulant Hadamard matrices](../../LinearAlgebra/special-matrices/hadamard-and-complex-hadamard-matrices/hadamard-matrices/circulant-hadamard-orders.md) and the cyclic-autocorrelation reduction for even lengths above two.
 
 ## Expansion
 
@@ -38,4 +38,4 @@ Use parity and the wraparound identity decomposing a periodic correlation into t
 - P. Borwein and M. J. Mossinghoff, *Wieferich pairs and Barker sequences, II*, LMS Journal of Computation and Mathematics 17 (2014) (not read; unverified).
 - K. H. Leung and B. Schmidt, *The anti-field-descent method*, Journal of Combinatorial Theory, Series A 139 (2016), 87–131 (not read; unverified).
 - OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EvenBarker.lean#L21-L24) and [its definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EvenBarker.lean).
-- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.
