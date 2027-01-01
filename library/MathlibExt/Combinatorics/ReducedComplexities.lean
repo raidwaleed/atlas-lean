@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.List.Iterate
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Lattice.Nat
@@ -28,7 +29,8 @@ paperfolding word follow the two recurrences `paperfoldingSeq_even` and `paperfo
   [Reduced Complexities for Sequences Over Finite Alphabets](https://math.colgate.edu/~integers/aa34/aa34.pdf),
   INTEGERS 26 (2026), Article A34, pp. 1–15, Sections 1 and 2.1 (paperfolding word and
   Toeplitz construction) and Lemma 1 (alternations in the Thue–Morse image).
-* The proof of `paperfoldingSeq_even` is moved from the private lemma of the same name in
+* The proofs of `redWord_skip_middle`, `redWord_cons_iterate`, `paperfoldingSeq_even` and
+  `paperfoldingSeq_even_add` are moved from the private lemmas of the same names in
   `MathlibExt.Combinatorics.PaperfoldingReducedComplexity`.
 -/
 
@@ -46,6 +48,23 @@ def redWord : List Bool → List Bool
   | [x] => [x]
   | x :: y :: xs =>
       if x = y then redWord (y :: xs) else x :: redWord (y :: xs)
+
+/-- **Deleting the middle one of three letters.** If $c$ is the letter opposite to $a$, then
+$\operatorname{red}(abcw)$ is $a$ followed by $\operatorname{red}(cw)$. The middle letter $b$
+matches one of its neighbours, so deleting it doesn't change the reduction. -/
+theorem redWord_skip_middle (a b c : Bool) (w : List Bool) (h : c = !a) :
+    redWord (a :: b :: c :: w) = a :: redWord (c :: w) := by
+  subst c
+  cases a <;> cases b <;> simp [redWord]
+
+/-- **Prepending a letter to an alternating reduction.** Suppose that $\operatorname{red}(bw)$
+starts with $b$, alternates and has $k$ letters. Then $\operatorname{red}(abw)$ starts with $a$ and
+alternates; it has $k$ letters if $a = b$ and $k + 1$ letters otherwise. -/
+theorem redWord_cons_iterate (a b : Bool) (w : List Bool) (k : ℕ)
+    (h : redWord (b :: w) = List.iterate Bool.not b k) :
+    redWord (a :: b :: w) =
+      List.iterate Bool.not a (k + (decide (a ≠ b)).toNat) := by
+  cases a <;> cases b <;> simp [redWord, h]
 
 /-- **Alternations of a binary word.** The number of alternations of a binary word $w$ is the
 number of occurrences of the factors $01$ and $10$ in $w$, that is, the number of positions $i$
@@ -73,6 +92,15 @@ theorem paperfoldingSeq_even (j : ℕ) :
     Nat.factorization_eq_zero_of_remainder j (by decide)
   rw [Bool.eq_iff_iff]
   simp only [paperfoldingSeq, h, pow_zero, Nat.div_one, decide_eq_true_eq]
+  omega
+
+/-- **Opposite paperfolding letters at even indices.** For odd $m$, the zero-indexed letters at
+$2(j+m)$ and at $2j$ are opposite, because $j+m$ and $j$ have different parities. The two
+positions are $2m$ apart, an even distance. -/
+theorem paperfoldingSeq_even_add (j m : ℕ) (hm : m % 2 = 1) :
+    paperfoldingSeq (2 * (j + m)) = !paperfoldingSeq (2 * j) := by
+  rw [paperfoldingSeq_even, paperfoldingSeq_even, ← decide_not, Bool.eq_iff_iff]
+  simp only [decide_eq_true_eq]
   omega
 
 /-- **Paperfolding letters at odd indices.** The zero-indexed letter at $2j+1$ equals
