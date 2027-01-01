@@ -1,22 +1,44 @@
 # Disease risk with death as a competing risk
 
-Let an individual have [posterior disease hazard](posterior-survival-and-hazard-of-a-possible-carrier.md) $\lambda_\alpha(t)$ and death hazard $\lambda_{\mathrm{death}}(t)$ for $t \ge \tau$, and let $T^*$ be the earlier of disease onset and death. Death precludes disease, so the probability of developing the disease is the cumulative incidence
+Let $\lambda_\alpha(u)$ be the disease hazard and $\lambda_{\mathrm{death}}(u)$ the death hazard of an individual at age $u \geq \tau$, both integrable on $[\tau, t]$ for every $t \geq \tau$. Put $\beta = \lambda_\alpha + \lambda_{\mathrm{death}}$ and
 
-$$P(\text{disease by } t) = \int_\tau^t \lambda_\alpha(u)\,S_\beta(u)\,du, \qquad S_\beta(u) = \exp\Bigl(-\int_\tau^u \beta(s)\,ds\Bigr), \quad \beta = \lambda_\alpha + \lambda_{\mathrm{death}},$$
+$$S_\beta(u) = \exp\Bigl(-\int_\tau^u \beta(s)\,ds\Bigr) .$$
 
-where $S_\beta$ is the probability of being alive and disease-free at age $u$. If $\lambda_\alpha$ and $\beta$ are constant, equal to $\alpha_j$ and $\beta_j > 0$, on each interval $(c_{j-1}, c_j]$ of a grid $\tau = c_0 < c_1 < \dots < c_N$, then for $t \in (c_{j-1}, c_j]$
+For ages $\tau \leq a \leq t$, the disease risk accrued from age $a$ to age $t$ is the cumulative incidence
 
-$$\int_{c_{j-1}}^t \lambda_\alpha(u)\,S_\beta(u)\,du = \frac{\alpha_j}{\beta_j}\bigl(S_\beta(c_{j-1}) - S_\beta(t)\bigr),$$
+$$\int_a^t \lambda_\alpha(u)\,S_\beta(u)\,du .$$
 
-so the risk by $c_k$ is the sum $\sum_{j \le k} (\alpha_j/\beta_j)(S_\beta(c_{j-1}) - S_\beta(c_j))$ with $S_\beta(c_j) = S_\beta(c_{j-1})e^{-\beta_j(c_j - c_{j-1})}$.
+For $a = \tau$ it is called the disease risk by age $t$.
 
-## Depends on
+Let $\tau = c_0 < c_1 < \dots < c_N$ be a grid of ages with $N \geq 0$. Suppose that, for $1 \leq j \leq N$, $\lambda_\alpha$ is constant equal to $\alpha_j$ and $\beta$ is constant equal to $\beta_j > 0$ on the interval $(c_{j-1}, c_j]$. Then:
 
-- [Posterior survival and hazard of a possible carrier](posterior-survival-and-hazard-of-a-possible-carrier.md)
+1. For $1 \leq j \leq N$ and $t \in (c_{j-1}, c_j]$,
 
-## Expansion
+    $$\int_{c_{j-1}}^t \lambda_\alpha(u)\,S_\beta(u)\,du = \frac{\alpha_j}{\beta_j}\bigl(S_\beta(c_{j-1}) - S_\beta(t)\bigr) .$$
 
-Disease occurs in $(u, u + du)$ before death iff the individual is alive and disease-free at $u$ and the disease event occurs then, which has probability $S_\beta(u)\lambda_\alpha(u)\,du$. On an interval with constant hazards $S_\beta(u) = S_\beta(c_{j-1})e^{-\beta_j(u - c_{j-1})}$, and integrating the exponential gives the closed form. Ignoring death (using $1 - S(t)$ alone) overstates lifetime risk, markedly so at older ages.
+2. For $1 \leq j \leq N$,
+
+    $$S_\beta(c_j) = S_\beta(c_{j-1})\,e^{-\beta_j (c_j - c_{j-1})} .$$
+
+3. For $0 \leq k \leq N$, the disease risk by age $c_k$ is
+
+    $$\int_\tau^{c_k} \lambda_\alpha(u)\,S_\beta(u)\,du = \sum_{j=1}^k \frac{\alpha_j}{\beta_j}\bigl(S_\beta(c_{j-1}) - S_\beta(c_j)\bigr) .$$
+
+See [Posterior survival and hazard of a possible carrier](posterior-survival-and-hazard-of-a-possible-carrier.md) for the disease-onset hazard given the family history and being disease-free at age $\tau$, and [Competing-risk absolute risk from cause-specific hazards, with baseline calibration](../../../polygenic-scores/genomic-prediction-from-summary-statistics/absolute-risk-models-with-polygenic-scores/absolute-risk-eq-integral-and-baseline-c.md) for conditions under which a cumulative incidence of this form is the probability of developing the disease.
+
+## Remarks
+
+The declaration also takes real rate functions $\lambda_\alpha$ and $\lambda_{\mathrm{death}}$ that are negative somewhere or not integrable after the age $c_N$, as long as $\lambda_\alpha = \alpha_j$ and $\lambda_\alpha + \lambda_{\mathrm{death}} = \beta_j > 0$ on the intervals of the grid.
+
+The source's claims beyond the statement above. Let the two hazards be nonnegative, and let $T^*$ be the earlier of disease onset and death. Death precludes disease, so under the conditions of the second page linked above, taken with coefficient vector $0$ and baseline hazard $\lambda_\alpha$, for an individual who is alive and disease-free at age $\tau$, the probability of developing the disease by age $t$ is the disease risk by age $t$, where $S_\beta(u)$ is the probability of being alive and disease-free at age $u$. If $\beta$ is integrable on $[\tau, u]$ for every $u < T$ and $\int_\tau^u \beta(s)\,ds \to \infty$ as $u \to T$ for a finite age $T$, the same holds with $S_\beta = 0$ from $T$ on.
+
+For nonnegative integrable hazards, ignoring death (using $1 - \exp\bigl(-\int_\tau^t \lambda_\alpha(u)\,du\bigr)$ alone) never understates the risk by age $t$, and the difference does not decrease with age.
+
+## Proof sketch
+
+(outline; not compared with the source's proof)
+
+For hazards that meet the conditions of the probability reading under Remarks, disease occurs in $(u, u + du)$ before death iff the individual is alive and disease-free at $u$ and the disease event occurs then, which has probability $S_\beta(u)\lambda_\alpha(u)\,du$. On an interval with constant hazards $S_\beta(u) = S_\beta(c_{j-1})e^{-\beta_j(u - c_{j-1})}$, and integrating the exponential gives the closed form.
 
 ## Sources
 
