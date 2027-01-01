@@ -8,6 +8,12 @@ $$
 
 where the edit distance from $R_\Gamma$ to $L(A')$ is taken over $\Sigma'$.
 
+## Remarks
+
+**The construction and why it works.** Derived here, beyond the statement above. The reduction adds index letters $1, \dots, |\delta_2|$ outside $\Gamma \cup \{\diamond\}$ and builds a deterministic pushdown automaton $A'$ that reads letters of $\Gamma \cup \{\diamond\}$ with the transitions of $\delta_1$ that are not in $\delta_2$, and reads the index letter $i$ followed by the letter of the $i$-th transition of $\delta_2$ by taking that transition. A transition in both sets is read only with its index, because a step that uses it is a $\delta_2$-step. After an index letter, $A'$ waits in a state that is not final, with its stack unchanged; every other move leads to a rejecting sink. So $L(A')$ consists of the words of $L(A)$ with the index of the $\delta_2$ transition of an accepting run inserted just before the position where the run takes it, and every word of $L(A')$ has exactly one index letter. Hence no word of $R_\Gamma$ lies in $L(A')$, and $R_\Gamma \subseteq L(A)$ gives $\mathrm{ed}(R_\Gamma, L(A')) \le 1$. Conversely, if $w \in R_\Gamma$ is at distance $1$ from some $u \in L(A')$, the edit creates the index letter of $u$. If it is an insertion, deleting the index letter from $u$ gives both $w$ and a word of $L(A)$, so $w \in L(A)$. If it is a substitution, deleting the index letter from $u$ gives a word of $L(A) \subseteq R_\Gamma$ of even length, which is impossible. So $A$ accepts all of $R_\Gamma$ iff $\mathrm{ed}(R_\Gamma, L(A')) \le 1$, and $R_\Gamma$ is recognized by a DFA.
+
+**Why the index letter is inserted.** The source substitutes the index letter for the letter it marks instead of inserting it; that loses the marked letter. Take $\Gamma = \{a, b\}$, the initial state $s$, the only final state $f$ and a stack that is never used, with $\delta_2 = \{s \xrightarrow{b} f\}$ and, in $\delta_1$, the transitions $f \xrightarrow{\diamond} g$, $g \xrightarrow{a} f$ and $g \xrightarrow{b} f$, while every other move of $\delta_1$ leads to a rejecting sink. Then $A$ rejects every word of $R_\Gamma$ that starts with $a$, yet each such word, like those that start with $b$, is one substitution away from a word of the deterministic automaton built by substitution.
+
 ## Depends on
 
 - [Edit distance from one language to another](edit-distance-between-languages.md), for deterministic pushdown automata and the edit distance between languages
