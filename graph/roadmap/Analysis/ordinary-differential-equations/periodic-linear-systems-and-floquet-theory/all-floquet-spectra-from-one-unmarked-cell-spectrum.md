@@ -18,7 +18,6 @@ First take the infinite product at each fixed sufficiently large $k$, then the d
 
 ## Depends on
 
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md): $M(z)$ is the value at $x=L$ of the principal matrix $Y(x,z)$, $Y(0,z)=I$, in the Cauchy coordinates $(u,u')$. The coefficient is bounded measurable, so solutions and the matrix identities in $x$ are understood in the absolutely continuous sense.
 - [Floquet monodromy matrix and discriminant of a one-dimensional periodic Schrödinger equation](../../../Physics/quantum-mechanics/electronic-models-in-solids/bloch-and-floquet-band-theory/periodic-schrodinger-floquet-monodromy.md): the discriminant here is the full trace in the one-dimensional Schrödinger convention. The phase $\phi$ is across the whole cell, not the wave number $\phi/L$.
 - [Sobolev space $H^1(U)$](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md): on the bounded interval, $u\in H^2$ means that both $u$ and its weak first derivative belong to $H^1$. The endpoint values in the domain are those of the absolutely continuous representatives, as in [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/weak-h10.md).
 
@@ -49,6 +48,7 @@ A good expansion links:
 
 ## Related topics
 
+- [Monodromy matrix of a periodic linear system](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md): the definition for a continuous real coefficient. Here $M(z)$ is the value at $x=L$ of the principal matrix $Y(x,z)$, $Y(0,z)=I$, in the Cauchy coordinates $(u,u')$. The coefficient is bounded and measurable, and not real when $z$ is not real; solutions and the matrix identities in $x$ are understood in the absolutely continuous sense, with the equation almost everywhere.
 - [Stability of Hill's equation from its discriminant](stability-of-hill-s-equation-from-its-discriminant.md): that stability criterion uses half the monodromy trace. The discriminant here is the full trace, and the question is its recovery from one fiber.
 
 ## Sources

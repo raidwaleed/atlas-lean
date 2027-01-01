@@ -15,7 +15,7 @@ The solution $x^0$ is *stable* if for every $t_0\in\mathbb R$ and $\varepsilon>0
 
 ## Depends on
 
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Monodromy matrix of a periodic linear system](../../../periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
 - [Classical solution of a first-order initial value problem](../../../existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/solution-of-a-first-order-initial-value-problem.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 

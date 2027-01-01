@@ -18,7 +18,8 @@ If the three functions are $T$-periodic with $T>0$, then the characteristic poly
 ## Depends on
 
 - [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md)
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Monodromy matrix of a periodic linear system](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Floquet multipliers of a periodic linear system](floquet-multipliers-of-a-periodic-linear-system.md)
 
 ## Proof depends on
 

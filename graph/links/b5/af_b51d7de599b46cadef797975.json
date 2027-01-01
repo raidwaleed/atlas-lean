@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/floquet-exponents-for-a-periodic-scaled-logarithm-of-the-monodromy-matrix.md"}], "id": "af_b51d7de599b46cadef797975", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.PeriodicLinearSystem.FloquetLogarithm.floquetExponents"}}]}

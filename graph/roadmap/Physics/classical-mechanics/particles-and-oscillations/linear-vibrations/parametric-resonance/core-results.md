@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 70J40.
 ## Depends on
 
 - [Stability of Hill's equation from its discriminant](../../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/stability-of-hill-s-equation-from-its-discriminant.md)
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Monodromy matrix of a periodic linear system](../../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
 - [Multiple scales for Mathieu’s equation](../../../../../Analysis/ordinary-differential-equations/perturbation-methods-for-oscillators/periodic-corrections-at-resonance/mathieu-modulation.md)
 
 ## Proof depends on

@@ -11,7 +11,8 @@ Here $M$ is the monodromy matrix for $\dot y=Df(\Phi(t,x_0))y$ (Teschl, Lemma 12
 
 ## Depends on
 
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Monodromy matrix of a periodic linear system](../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Floquet multipliers of a periodic linear system](../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/floquet-multipliers-of-a-periodic-linear-system.md)
 - [Return time to a transversal hypersurface](../period-functions-and-limit-cycles-of-planar-syst/melnikov-integrals-for-periodic-orbits/return-time-to-a-transversal-hypersurface.md)
 - [Maximal MFlow](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
 - [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)

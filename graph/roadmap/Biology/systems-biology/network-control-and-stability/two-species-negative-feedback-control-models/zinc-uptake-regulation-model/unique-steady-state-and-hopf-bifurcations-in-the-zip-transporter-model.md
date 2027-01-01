@@ -34,7 +34,8 @@ The Jacobian determinant at $u^*$ is strictly positive. The steady-state asserti
 - [Planar Hopf normal form and first Lyapunov coefficient](../../../../../Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/planar-hopf-normal-form-and-first-lyapunov-coefficient.md)
 - [Supercritical and subcritical planar Hopf bifurcation](../../../../../Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/supercritical-and-subcritical-hopf-bifurcation.md)
 - [First variational equation along a periodic solution](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/linearized-stability-along-periodic-orbits/first-variation-along-a-periodic-solution.md)
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Monodromy matrix of a periodic linear system](../../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Floquet multipliers of a periodic linear system](../../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/floquet-multipliers-of-a-periodic-linear-system.md)
 
 ## Expansion
 

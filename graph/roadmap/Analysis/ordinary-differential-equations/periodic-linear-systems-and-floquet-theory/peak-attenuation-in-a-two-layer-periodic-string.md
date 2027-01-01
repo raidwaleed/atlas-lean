@@ -20,7 +20,6 @@ The endpoints have zero exponential attenuation; no boundedness assertion for a 
 
 ## Depends on
 
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
 - [Spectral radius formula in a complex Banach algebra](../../operator-algebras/banach-algebras-and-functional-calculus/spectral-radius-formula.md)
 
 ## Proof depends on
@@ -36,10 +35,14 @@ A good expansion links:
 - The half-trace formula $\tfrac12\operatorname{tr}M=\cos\theta_1\cos\theta_2-h\sin\theta_1\sin\theta_2$, $h=\tfrac12(Z_1/Z_2+Z_2/Z_1)$ (no page yet).
 - The exponent of a determinant-one $2\times2$ real matrix: $\gamma=\operatorname{arcosh}\max(1,|\tfrac12\operatorname{tr}M|)$ (no page yet).
 - Kronecker's theorem that the fractional parts of $kr$ are dense in $[0,1]$ for irrational $r$ (no page yet).
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Monodromy matrix of a periodic linear system](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md): for continuous coefficients.
 - [Stability of Hill's equation from its discriminant](stability-of-hill-s-equation-from-its-discriminant.md)
 - [Normal modes of a string with fixed ends](../../../Physics/waves-and-acoustics/standing-waves-and-harmonics/normal-modes-of-a-string-with-fixed-ends.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+
+## Related topics
+
+- [Monodromy matrix of a periodic linear system](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md) and its [Floquet multipliers](floquet-multipliers-of-a-periodic-linear-system.md): the definitions for a continuous coefficient. Here the coefficient is piecewise constant, the state $(v,p_jv')$ is continuous across the joins, and the multipliers are the eigenvalues of $M(\omega)$.
 
 ## Sources
 

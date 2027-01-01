@@ -17,7 +17,8 @@ For constant $F$ and $V$, item 3 contains the [threshold for the linearized infe
 ## Depends on
 
 - [Next-generation operator and reproduction number in a periodic environment](next-generation-operator-in-a-periodic-environment.md)
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Monodromy matrix of a periodic linear system](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Floquet multipliers of a periodic linear system](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/floquet-multipliers-of-a-periodic-linear-system.md)
 
 ## Proof depends on
 

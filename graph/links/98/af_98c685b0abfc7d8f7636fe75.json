@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/floquet-multipliers-of-a-periodic-linear-system.md"}], "id": "af_98c685b0abfc7d8f7636fe75", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.PeriodicLinearSystem.floquetMultipliers"}}]}

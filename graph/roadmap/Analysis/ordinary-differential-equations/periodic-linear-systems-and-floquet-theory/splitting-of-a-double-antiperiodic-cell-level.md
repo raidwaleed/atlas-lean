@@ -16,7 +16,7 @@ In particular the spacing of these two cell levels differs from $2|\varepsilon v
 
 ## Depends on
 
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md): the antiperiodic cell conditions mean that both components of the Cauchy data acquire the Floquet multiplier $-1$ after one period.
+- [Floquet multipliers of a periodic linear system](floquet-multipliers-of-a-periodic-linear-system.md): the antiperiodic cell conditions mean that both components of the Cauchy data acquire the Floquet multiplier $-1$ after one period.
 
 ## Proof depends on
 

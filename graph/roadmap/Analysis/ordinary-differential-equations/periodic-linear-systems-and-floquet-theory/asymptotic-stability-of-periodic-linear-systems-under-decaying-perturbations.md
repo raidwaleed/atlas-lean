@@ -16,7 +16,7 @@ $$
 
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md): continuity of the two matrix functions $A$ and $B$.
 - [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): the principal matrix solution and the solutions of the perturbed system.
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Floquet exponents for a periodic scaled logarithm of the monodromy matrix](floquet-exponents-for-a-periodic-scaled-logarithm-of-the-monodromy-matrix.md)
 - [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the matrix exponential is the sum of the series with terms $X^k/k!$.
 - [The operator norm is submultiplicative](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md): the induced operator norm in the perturbation hypothesis.
 
