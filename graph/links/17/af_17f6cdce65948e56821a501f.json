@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/numerical-abstract-domains/meet-of-integer-congruences.md"}], "id": "af_17f6cdce65948e56821a501f", "object": [{"location": {"declaration": "Cslib.AbstractInterpretation.GrangerCongruence.residue_inf"}}]}

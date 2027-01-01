@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/numerical-abstract-domains/join-of-integer-congruences.md"}], "id": "af_652901d16ad5d42d92374ae8", "object": [{"location": {"declaration": "Cslib.AbstractInterpretation.GrangerCongruence.residue_sup"}}]}

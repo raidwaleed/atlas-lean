@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/safety-verification/simulation-by-existential-abstraction.md"}], "id": "af_889797dd590857e741014fda", "object": [{"location": {"declaration": "Cslib.KripkeStructure.existsAbs_simulation"}}]}

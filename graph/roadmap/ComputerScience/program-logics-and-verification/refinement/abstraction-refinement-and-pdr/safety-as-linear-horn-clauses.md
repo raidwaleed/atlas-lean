@@ -1,6 +1,6 @@
 # Transition-system safety as linear constrained Horn satisfiability
 
-Fix a first-order structure $M$ with nonempty domain $D$ and an integer $n\ge 0$. Let $\mathbf x$ and $\mathbf x'$ be disjoint tuples of $n$ distinct variables each. Let $I(\mathbf x)$, $R(\mathbf x,\mathbf x')$ and $B(\mathbf x)$ be quantifier-free formulas in the language of $M$ with no other free variables. In $M$ they specify the initial states, transitions and bad states of a system on $D^n$. The system is safe if no finite sequence of transitions from an initial state ends in a bad state, including a sequence of length zero.
+Fix a [first-order structure](../../../../Logic/model-theory/first-order-structures-and-their-theories/first-order-structures/interpreting-a-first-order-language.md) $M$ with nonempty domain $D$ and an integer $n\ge 0$. Let $\mathbf x$ and $\mathbf x'$ be disjoint tuples of $n$ distinct variables each. Let $I(\mathbf x)$, $R(\mathbf x,\mathbf x')$ and $B(\mathbf x)$ be quantifier-free formulas in the language of $M$ with no other free variables. In $M$ they specify the initial states, transitions and bad states of a system on $D^n$. The system is safe if no finite sequence of transitions from an initial state ends in a bad state, including a sequence of length zero.
 
 Introduce a fresh $n$-ary predicate $P$. Take the universal closures of the following constrained Horn clauses:
 
@@ -14,16 +14,11 @@ $$
 
 The clauses are linear: each premise contains at most one occurrence of $P$. Satisfiability over $M$ means that some expansion of $M$ interpreting $P$ by a subset of $D^n$ satisfies all three clauses. The subset need not be definable in the language of $M$.
 
-The system is safe if and only if these clauses are satisfiable over $M$. The least interpretation of $P$ under inclusion satisfying the first two clauses is the set of reachable states. For $n=0$ the state space consists of the empty tuple and $P$ is nullary.
+The system is safe if and only if these clauses are satisfiable over $M$. The least interpretation of $P$ under inclusion satisfying the first two clauses is the set of [reachable states](../../safety-verification/reachable-from.md). For $n=0$ the state space consists of the empty tuple and $P$ is nullary.
 
-## Depends on
+## Proof sketch
 
-- [Interpreting a first-order language](../../../../Logic/model-theory/first-order-structures-and-their-theories/first-order-structures/interpreting-a-first-order-language.md)
-- [Reachable From](../../safety-verification/reachable-from.md)
-
-## Proof depends on
-
-- [Safety by inductive invariants](../../safety-verification/safety-by-inductive-invariants.md)
+The proof uses [Safety by inductive invariants](../../safety-verification/safety-by-inductive-invariants.md).
 
 ## Sources
 
