@@ -31,4 +31,4 @@ polynomial to grow, and from Lemma 3.10.
 
 - L. Benigni and S. Péché, "Eigenvalue distribution of some nonlinear models of random matrices", *Electronic Journal of Probability* 26 (2021), Paper no. 150, 1–37, <https://doi.org/10.1214/21-EJP699>; read in arXiv:1904.03090v3 (13 July 2020), which arXiv links to the journal version; numbering and pages of v3: Section 4, p. 26, including (4.5), on the centred
   Taylor approximation; Theorems 2.2–2.3 (p. 5); Theorem 3.5 and the paragraph after it (p. 8), on a degree that grows with
-  the size; and Lemma 3.10 (p. 21).
+  the size, including the degree bound (3.1); and Lemma 3.10 (p. 21).
