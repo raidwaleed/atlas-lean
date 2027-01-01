@@ -34,3 +34,5 @@ state them separately:
   coefficient maps under additional module hypotheses.
 - J. S. Milne, *Class Field Theory*, version 4.03 (2020), <https://www.jmilne.org/math/CourseNotes/CFT.pdf>: Chapter II,
   Propositions 1.38–1.39, pp. 73–74, for the ordinary group laws to compare.
+- J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3:
+  Chapter II, §7, the cup product of continuous cochains, pp. 137–138.
