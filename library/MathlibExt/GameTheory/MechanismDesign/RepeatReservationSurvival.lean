@@ -18,7 +18,7 @@ import Mathlib.Tactic
 namespace MathlibExt.GameTheory.RepeatReservationSurvival
 open Finset
 
-/-- **Remaining prize advantage before an additional service attempt.** For $0<V<1$ a customer
+/-- **Remaining prize advantage before an additional service attempt.** For $0≤V≤1$ a customer
 values first service at $V$, stops on success and receives zero on exhaustion. On
 each attempt it purchases a fresh success probability $z$ at cost $z^2/2$; failure
 leaves the optimal continuation from the remaining attempts. With no attempt the
