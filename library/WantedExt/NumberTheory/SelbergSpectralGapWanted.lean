@@ -30,30 +30,15 @@ The provider proves the elementary bounds `0 ≤ C₆₁ ≤ 1/2` (the
 catalogue's trivial lower row `0`) and the equivalence of `C₆₁ = 0` with
 the absence of exceptional eigenvalues. Selberg's derived gap bound
 `selbergUpperBound_wanted` (`C₆₁ ≤ 1/4`) is proved and re-exported from
-`MathlibExt.NumberTheory.SelbergSpectralGapSelbergUpperBoundWanted`;
-the remaining requests below are Selberg's eigenvalue form
-`λ₁(Γ) ≥ 3/16` and the Kim--Sarnak bounds
+`MathlibExt.NumberTheory.SelbergSpectralGapSelbergUpperBoundWanted`,
+and Selberg's eigenvalue form `λ₁(Γ) ≥ 3/16` is proved in
+`MathlibExt.NumberTheory.SelbergSpectralGapSelbergThreeSixteenthsWanted`;
+the remaining requests below include the Kim--Sarnak bounds
 `λ₁(Γ) ≥ 975/4096 = 1/4 - (7/64)^2` and `C₆₁ ≤ 7/64`.
 The model-scope gaps recorded in the provider apply:
 no self-adjoint spectral theory, discreteness below `1/4`, or
 covering-independence of the `L²` condition is formalized.
 -/
-
-/-- **Selberg's 3/16 theorem.** Let $\Gamma$ be a congruence subgroup of
-$\mathrm{SL}(2, \mathbb{Z})$ and let $\lambda$ be a real eigenvalue of the hyperbolic Laplacian
-$\Delta$ for $\Gamma$, that is, $\Delta f = \lambda f$ for some nonzero, twice continuously
-differentiable, $\Gamma$-invariant function $f$ on the upper half plane that is square-integrable
-on $\Gamma \backslash \mathbb{H}$. Then $\lambda$ does not lie in the open interval
-$(0, 3/16)$: either $\lambda \le 0$ or $\lambda \ge 3/16$.
-
-Source: Selberg, as recorded in Luo--Rudnick--Sarnak (1995): every
-eigenvalue of a congruence subgroup in the model is either `0`-side
-excluded or at least `3/16`; stated here as the absence of eigenvalues in
-`(0, 3/16)`. -/
-theorem_wanted selberg_threeSixteenths_wanted
-    (Γ : Subgroup SL(2, ℤ)) (hΓ : IsCongruenceSubgroup Γ) (lam : ℝ)
-    (hlam : IsEigenvalue Γ lam) :
-    ¬ (0 < lam ∧ lam < 3 / 16)
 
 /-- **Kim–Sarnak eigenvalue bound.** Let $\Gamma$ be a congruence subgroup of
 $\mathrm{SL}(2, \mathbb{Z})$ and let $\lambda$ be a real eigenvalue of the hyperbolic Laplacian

@@ -36,8 +36,10 @@ constant C61a) is `C₆₁ = sup_Γ θ(Γ)` over congruence subgroups; it is `0`
 exactly when no congruence subgroup has an exceptional eigenvalue, which
 is Selberg's eigenvalue conjecture. This file proves the elementary
 framework `0 ≤ C₆₁ ≤ 1/2` and that equivalence. Selberg's bound
-`λ₁ ≥ 3/16` (`C₆₁ ≤ 1/4`) and the Kim--Sarnak bound `λ₁ ≥ 975/4096`
-(`C₆₁ ≤ 7/64`) are registered as proof requests in the wanted file.
+`λ₁ ≥ 3/16` (`C₆₁ ≤ 1/4`) is proved in
+`MathlibExt.NumberTheory.SelbergSpectralGapSelbergThreeSixteenthsWanted` and
+`MathlibExt.NumberTheory.SelbergSpectralGapSelbergUpperBoundWanted`; the Kim--Sarnak bound
+`λ₁ ≥ 975/4096` (`C₆₁ ≤ 7/64`) is registered as a proof request in the wanted file.
 
 Model scope. Eigenvalues are modelled by smooth eigenfunctions on the
 upper half plane that are `Γ`-invariant and square-integrable over a
