@@ -29,7 +29,7 @@ steps, where $0^0=1$. If some tree-child network with leaf set $X$ and reticulat
 - A reticulation with $j$ parents contributes $j-1$ to $r(N)$.
 - Cherries and reticulated cherries are called *reducible pairs*.
 - Networks need not be binary. The definitions also apply to networks whose root may have several children and whose tree nodes have two or more children. Then, in a tree-child network, the root too must have a child that is not a reticulation; the common parent of a cherry is suppressed only if it is left with one parent and one child; and in the definition of displaying, arcs that start at the root may be contracted as well. The theorem is for the networks defined at the top of this page.
-- Item 1 allows more than two parents at a reticulation, but its tree nodes have two children. The extension to tree nodes with more children is not established here. Item 2 fails in general for such tree nodes.
+- Item 1 also holds for the networks of the previous remark, whose tree nodes may have more than two children, if in the definition of displaying an arc is contracted only when this makes no two arcs parallel and no directed cycle. If arcs that become parallel are merged into one, it fails in general for them. Item 2 fails in general for such networks. Whether item 3 extends to them is not established here.
 
 These remarks are not part of the formal statement.
 
