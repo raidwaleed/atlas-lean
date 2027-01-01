@@ -14,17 +14,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Every countable linear order embeds in the rational numbers
-2. Cantor's characterisation of the order of the real line
-3. Dedekind completion of a linear order: existence and uniqueness
-4. Real embeddability of a linear order is equivalent to separability in its order topology together with at most countably many adjacent pairs
-5. Dushnik–Miller theorem that a countably infinite linear order has a nontrivial self-embedding
-6. Dushnik–Miller dense rigid subsets of the real line
-7. Hausdorff's description of the countable scattered linear orders
-8. Hausdorff's $\eta_\alpha$ orders: universality and uniqueness
-9. Laver's theorem that countable linear orders are well-quasi-ordered by embeddability
+- Cantor's characterisation of the order of the real line: [Cantor's characterisation of the order of the real line](cantor-characterisation-of-the-real-line.md)
+- Real embeddability of a linear order is equivalent to separability in its order topology together with at most countably many adjacent pairs: [Embeddability of linear orders in the real line](embeddability-in-the-real-line.md)
+- Dushnik–Miller theorem that a countably infinite linear order has a nontrivial self-embedding: [Self-embeddings of countably infinite linear orders](self-embeddings-of-countable-linear-orders.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Every countable linear order embeds in the rational numbers; a part, a special case or a related result is on [Cantor's isomorphism theorem for countable dense orders](../preorders-partial-orders-and-bounds/cantor-s-isomorphism-theorem-for-countable-dense/cantor-s-isomorphism-theorem-for-countable-dense.md)
+2. Dedekind completion of a linear order: existence and uniqueness
+3. Dushnik–Miller dense rigid subsets of the real line
+4. Hausdorff's description of the countable scattered linear orders
+5. Hausdorff's $\eta_\alpha$ orders: universality and uniqueness
+6. Laver's theorem that countable linear orders are well-quasi-ordered by embeddability
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
