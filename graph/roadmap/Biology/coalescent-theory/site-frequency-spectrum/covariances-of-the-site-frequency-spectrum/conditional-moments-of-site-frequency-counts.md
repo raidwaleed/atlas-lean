@@ -4,6 +4,10 @@ Let $G$ be the Kingman genealogy of $n$ sampled genes, with [holding times](../.
 
 As consequences, with $E[L_i] = 2/i$ and $\mathrm{Cov}(L_i, L_j) = 4\sigma_{ij}$ for [Fu's covariance matrix](../fu-s-covariances-of-the-site-frequency-spectrum/fu-sigma.md) $\sigma_{ij}$, the laws of total expectation and covariance give Fu's formulas (Birkner, Blath and Eldon 2013, Theorem S0.5, after Fu 1995): the [expected site frequency spectrum](../expected-site-frequency-spectrum/integral-sfs.md) $E[\xi_i] = \theta/i$ and [Fu's covariance of the site frequency spectrum](../fu-s-branch-length-covariances-for-every-sample/covariance-count-kingman-eq-fu-sigma.md) $\mathrm{Cov}(\xi_i, \xi_j) = \delta_{ij}\theta/i + \theta^2\sigma_{ij}$, which are stated and proved on those pages.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Given the genealogy, use the Kingman mutation kernel and the branch-count definition to write each frequency count as a sum over its class of branch segments. The Poisson-sum lemma gives the conditional marginal law for each class. Joint conditional independence of the class sums follows from disjointness of the classes and conditional independence of the branch counts.
+
 ## Depends on
 
 

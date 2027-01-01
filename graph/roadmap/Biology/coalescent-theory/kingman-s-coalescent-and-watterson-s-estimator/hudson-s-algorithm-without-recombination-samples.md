@@ -14,6 +14,10 @@ Every ranked labeled history has probability $\bigl(\prod_{k=2}^n\binom{k}{2}\bi
 
 The clock convention matters when comparing formulations: Kelleher, Etheridge and McVean give total common-ancestor rate $k(k-1)$. Without recombination, one time unit in their convention equals two in the rate-$\binom{k}{2}$ convention used here. Their deletion of completed ancestral material does not change the recorded genealogy; the retained final partition above is a terminal-state convention.
 
+## Proof sketch
+
+With the stated relabeling, the independent pair draws are precisely the coordinates of the canonical ranked-history representation, so their law is $\rho_n$. Each $T_k$ has exponential rate $\binom{k}{2}$, and the entire duration vector is independent of the history. The [holding-time and jump-chain theorem](../partition-valued-kingman-coalescent/holding-times-and-jump-chain-of-kingman-s-n-coal.md) gives the same two independent ingredients for the [path process](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md) with [Kingman's partition rate matrix](../partition-valued-kingman-coalescent/partition-rate.md). Applying the same deterministic genealogy reconstruction gives equality of output laws. Independence here refers to the indexed pair draws; the pairs of sample-subsets that they denote depend on earlier mergers.
+
 ## Depends on
 
 - [Rate matrix of Kingman's partition-valued coalescent](../partition-valued-kingman-coalescent/partition-rate.md)

@@ -16,6 +16,10 @@ $$s=\gamma_2x,\qquad a'=\gamma_1x,\qquad b'=\gamma_1^2y+\gamma_2^2z-\gamma_1\gam
 
 Both give $\Gamma(v,v)=x$, $\Gamma(v,h)=\gamma_2x$ and $\Gamma(h,h)=\gamma_1^2y+\gamma_2^2(x+z)$, so whenever $b'\ge0$ the graph with the 3-cycle and the graph with one fewer admixture node are f-equivalent. For example, $\gamma_1=\gamma_2=1/2$ and $x=y=z=1$ give the tree lengths $s=a'=1/2$ and $b'=1/4$. The pendant length $b'$ differs from Xu and Ané's average-distance adjustment $\gamma_1y+\gamma_2z$, because [f2 squares the lineage weights while the average distance does not](f2-drift-metric-versus-network-average-distance.md).
 
+## Proof sketch
+
+Argument given here; not taken from the source. A proof writes every leaf frequency as $p_X=r+\sum_{e\notin E(A)}w(X,e)\,\delta_e+\sum_{a\in\partial A}\lambda(X,a)\,(p_a-p_u)$, where $w(X,e)$ is the total proportion of root-to-$X$ paths through $e$ and $\lambda(X,a)$ is the total proportion of the paths from $a$ to $X$ whose first edge leaves $A$, also counting the empty path when $X=a$. The coefficients $w(X,e)$ for $e\notin E(A)$ and $\lambda(X,a)$ are the same in both graphs, because the total proportion of the paths from $u$ to any $a\in A$ inside $A$ is $1$ in each graph. Orthogonality of the increments inside and outside $A$ then gives $f_2(X,Y)$ as a sum of a term outside $A$ and the quadratic form of $\Gamma_A$ in $(\lambda(X,\cdot)-\lambda(Y,\cdot))$.
+
 ## Depends on
 
 - [Admixture-graph drift model](../patterson-s-f-statistics/drift-model.md)

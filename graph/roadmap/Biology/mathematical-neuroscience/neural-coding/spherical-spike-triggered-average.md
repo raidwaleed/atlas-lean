@@ -23,6 +23,10 @@ average recovers the filter up to a nonzero scalar. If $\kappa=0$, the
 average is zero and gives no direction. In particular, $\kappa=0$ whenever
 $N$ is even, meaning $N(-t)=N(t)$ for every real $t$.
 
+## Proof sketch
+
+For $s=S$, use the decomposition $s = \frac{w\cdot s}{\|w\|^2} w + s_\perp$ and the vanishing of $E[s_\perp N(w\cdot s)]$ by the reflection $s_\perp \mapsto -s_\perp$, which preserves the law and fixes $w\cdot s$.
+
 ## Depends on
 
 - [The stimulus law given a spike in a linear–nonlinear model](ln-spike-conditioned-stimulus-law.md)

@@ -18,6 +18,10 @@ $$\hat\delta_{MA} = 1 - \Big(\frac{2}{3 - (1-\delta_3)^k}\Big)^{1/k}.$$
 
 3. (Both known) If both $A$ and $B$ are references, they are the two references with smallest $\hat\delta_{MR_i}$, and both values equal the expression in part 2, which is bounded above independently of $\delta_3$ by $1 - \big(2/(3 - 4^{-k})\big)^{1/k}$ (about $0.013$ for $k = 31$).
 
+## Proof sketch
+
+The Jaccard index of the mixture is $J_{MR} = \frac{|S_A\cap S_R| + |S_B\cap S_R| - |S_A\cap S_B\cap S_R|}{3n - |S_A\cap S_R| - |S_B\cap S_R| - |S_A\cap S_B| + |S_A\cap S_B\cap S_R|}$; substituting the expected intersection sizes gives the model. Setting $d_1 = 0$ (so $\delta_2 = \delta_3$, where $\delta_i=h(d_i)$) collapses $J_{MR}$ to $1/(2 - (1-\delta_3)^k)$, giving the formula in part 2, and $\delta_3 \le 3/4$ gives the uniform bound in part 3. Part 1 follows by bounding the triple-intersection term between its extremes under the triangle inequality. A single $\hat\delta_{MR}$ cannot identify $(d_1, d_2, d_3)$, but many references on a known tree impose triangle inequalities and near-additivity; the double-placement method chooses two placement edges and pendant lengths minimizing least-squares deviation from additivity subject to the distance constraints, which places both unknown constituents of a mixture on the reference phylogeny.
+
 ## Remarks
 
 The source's claims beyond the statement above. Proposition 1 of Balaban and Mirarab (Section 2.1.2) also gives an upper bound $u$ for $\delta_{AR}$ as a solution of

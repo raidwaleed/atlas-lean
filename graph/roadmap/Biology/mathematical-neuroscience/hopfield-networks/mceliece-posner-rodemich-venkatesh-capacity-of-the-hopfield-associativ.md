@@ -7,6 +7,10 @@ Let $n \ge 2$ and $m \ge 1$, and let $x^{(1)}, \dots, x^{(m)} \in \{-1, 1\}^n$ b
 1. if $m(n) \le (1 - \varepsilon)\, n/(4 \ln n)$ for all large $n$, then the probability that all $m(n)$ patterns are stable tends to $1$;
 2. if $m(n) \le (1 - \varepsilon)\, n/(2 \ln n)$ for all large $n$, then the probability that pattern $1$ is stable tends to $1$. This probability is the same for every index $\mu \le m(n)$, so the expected fraction of stable patterns tends to $1$.
 
+## Proof sketch
+
+Stability of pattern $\mu$ at neuron $i$ is equivalent to the event that a sum of $(m-1)(n-1)$ independent $\pm 1$ variables exceeds $-(n-1)$.
+
 ## Depends on
 
 - [Binary Hopfield associative memory network and Lyapunov energy](hopfield-energy-and-capacity/binary-hopfield-network-and-energy.md)

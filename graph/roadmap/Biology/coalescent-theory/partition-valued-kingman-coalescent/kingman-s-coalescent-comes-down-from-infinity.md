@@ -8,6 +8,23 @@ from the partition of $\mathbb N$ into singletons. Then:
 2. the time until one block remains has expectation $\sum_{k \ge 2} 2/(k(k - 1)) = 2$;
 3. $t N_t \to 2$ almost surely as $t \downarrow 0$.
 
+## Proof sketch
+
+Item (1) follows from Kingman's construction of the process on $\mathbb N$. For
+(2), let $M_n$ be the time at which the restriction of the process to $\{1, \dots, n\}$ has one block.
+Under the restriction coupling $M_n$ is nondecreasing in $n$, and the time until the whole process has one
+block is $\sup_n M_n$. Each $M_n$ has the law of a sum of independent $\mathrm{Exp}\binom k2$ variables,
+$2 \le k \le n$, so $\mathbb E M_n = 2(1 - 1/n)$, and monotone convergence gives (2). Note that $M_n$ is
+not the sum of the holding times of the process on $\mathbb N$ in its states with $2, \dots, n$ blocks: for
+$n = 2$ the two sampled individuals merge at one of the jump times of the whole process, not necessarily at the end of the
+holding time in the state with two blocks. For (3), once (1) holds, the number of blocks of the process on
+$\mathbb N$ is a pure death process entering from infinity, whose holding times $T_k$ in the states with
+$k$ blocks are independent with $T_k \sim \mathrm{Exp}\binom k2$. The time $\tau_k = \sum_{j > k} T_j$ to reach
+$k$ blocks has mean $2/k$ and variance $\sum_{j > k} \binom j2^{-2} = O(k^{-3})$, so $k \tau_k \to 2$ almost
+surely (Chebyshev and Borel–Cantelli along $k = j^2$, with monotonicity in between), and inverting
+$k \mapsto \tau_k$ gives $t N_t \to 2$. The same limit is the case $\Lambda = \delta_0$ of the
+[almost sure asymptotics of the number of blocks of a Λ-coalescent](../multiple-merger-coalescents/speed-of-coming-down-from-infinity/the-number-of-blocks-of-a-coalescent-is-asymptot.md).
+
 ## Depends on
 
 - [Kingman coalescent on N as a time-indexed cadlag partition process](kingman-coalescent-on-n-as-a-time-indexed-cadlag.md)

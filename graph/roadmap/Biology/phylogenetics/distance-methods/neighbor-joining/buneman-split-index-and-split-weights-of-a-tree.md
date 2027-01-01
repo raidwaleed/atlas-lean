@@ -11,6 +11,13 @@ where $a=a'$ and $b=b'$ are allowed. Then:
 
 For example, on a star tree with three leaves $x,y,z$ and pendant lengths $w_x,w_y,w_z$, $\beta(\{x\}\mid\{y,z\})=w_x$; on the quartet tree $ab\mid cd$ with internal length $\ell>0$, the non-split $\{a,c\}\mid\{b,d\}$ has $\beta\le-\ell<0$.
 
+## Proof sketch
+
+One argument goes as follows:
+
+- For an edge split, every such joining path contains $e$, so $\beta\ge w(e)$; choosing $a,a'$ whose path passes through the $A$-side endpoint of $e$, and $b,b'$ likewise on the $B$ side (possible because unlabeled vertices have degree at least $3$), gives a summand equal to $w(e)$.
+- If $A\mid B$ is not an edge split, the subtrees spanned by $\iota(A)$ and $\iota(B)$ share a vertex, which lies on some path $a\to a'$ and some path $b\to b'$, so some summand is at most $0$.
+
 ## Depends on
 
 - [Tree metric](../../../../GraphTheory/graph-families-and-operations/tree-metrics-and-the-four-point-condition/is-tree-metric.md)

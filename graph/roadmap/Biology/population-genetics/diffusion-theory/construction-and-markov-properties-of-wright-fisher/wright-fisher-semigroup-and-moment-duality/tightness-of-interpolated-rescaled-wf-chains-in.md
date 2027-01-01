@@ -6,6 +6,10 @@ $$\mathbb{E}\bigl\lvert Y^M(t) - Y^M(s) \bigr\rvert^4 \le C\Bigl(\lvert t - s \r
 
 for grid times $s, t \in M^{-1}\mathbb{Z} \cap [0, T]$, and $\mathbb{E}\lvert Y^M(t) - Y^M(s)\rvert^4 \le C \lvert t - s \rvert^2$ for all $s, t \in [0, T]$. Hence the laws of $Y^M$ are tight in $C([0, T])$ by the Kolmogorov–Chentsov modulus criterion.
 
+## Proof sketch
+
+The diagonal fourth-power terms in the grid bound come from the fourth central moments of the binomial sampling in [one generation](wf-step.md). For one step from frequency $p$ with $k\sim\operatorname{Binomial}(M,p)$, the $|t-s|/M$ contribution comes from the fourth central binomial moment $\mathbb{E}\bigl[(k/M - p)^4\bigr] = p(1 - p)\bigl(1 + 3(M - 2)p(1 - p)\bigr)/M^3 \le C/M^2$, summed over the generations.
+
 ## Depends on
 
 - [Finite-state Markov chain with a given transition matrix](../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)

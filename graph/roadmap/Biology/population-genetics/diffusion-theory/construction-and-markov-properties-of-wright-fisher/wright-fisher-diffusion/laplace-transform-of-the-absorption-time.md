@@ -8,6 +8,13 @@ $$\frac{1}{2} x(1 - x)\, u''(x) = \lambda\, u(x) \quad (0 < x < 1), \qquad u(0) 
 
 and the family $(u_\lambda)_{\lambda > 0}$ determines the law of $\tau$ under $\mathbb{P}_x$. The law itself has the spectral representation of [the spatial and time integrals of the neutral spectral series](distribution-of-absorption-time-from-the-spectra.md).
 
+## Proof sketch
+
+One argument goes as follows:
+
+1. Identification: given a solution $u$ of the boundary-value problem, by interior localization, Itô's formula and optional stopping $e^{-\lambda (t \wedge \tau)} u(X_{t \wedge \tau})$ is a bounded martingale, so by bounded convergence $u(x) = \mathbb{E}_x[e^{-\lambda \tau}]$.
+2. Uniqueness: the difference $w$ of two solutions vanishes at $0$ and $1$ and satisfies $\frac{1}{2} x(1 - x) w'' = \lambda w$, so it has no positive interior maximum and no negative interior minimum.
+
 ## Depends on
 
 - [Martingale problem for the Wright–Fisher diffusion](../../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md)

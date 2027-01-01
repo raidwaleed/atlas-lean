@@ -17,6 +17,26 @@ partition $\pi'$, the resulting tree is uniform among recursive trees
 on $\pi'$. If $b=1$, there is no edge to choose or lift, even when
 $n>1$.
 
+## Proof sketch
+
+Fix a set $S$ of $k\ge2$ old blocks to merge, and a particular output
+tree $T'=t'$ on the coarsened partition $\pi_S$. Write $i_1<i_2<\cdots<i_k$ for
+their indices. The old parent must be $B_{i_1}$, and the deleted subtree
+must be rooted at $B_{i_2}$ and contain exactly the other $k-1$ blocks.
+There are $(k-2)!$ recursive trees on that deleted label set.
+For each, restore the merged label in $t'$ to $B_{i_1}$ and attach the
+deleted tree's root to it. These are exactly the preimages, with exactly
+one chosen edge each. Therefore
+
+$$\mathbb P(\pi'=\pi_S,\ T'=t')
+ =\frac{(k-2)!}{(b-1)!(b-1)}.$$
+
+There are $(b-k)!$ possible $t'$, so this joint probability is constant
+over them, proving conditional uniformity. It also gives
+$\mathbb P(\pi'=\pi_S)=(k-2)!(b-k)!/((b-1)!(b-1))$ for any specified
+$k$-subset of blocks. This is a statement about blocks, regardless of
+their sizes as subsets of $[n]$.
+
 ## Depends on
 
 - [Partition of a set into nonempty pairwise disjoint blocks](../../../../SetTheory/sets-functions-relations/set-partition.md)

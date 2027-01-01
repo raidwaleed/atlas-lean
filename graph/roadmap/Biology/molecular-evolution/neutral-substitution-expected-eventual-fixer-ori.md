@@ -18,6 +18,21 @@ This is an **origination** flux, not a count of substitutions completed
 in that calendar generation. Constant size recovers the canonical
 [Wright–Fisher fixation probability](../population-genetics/wright-fisher-markov-chain/measure-real-exists-eq-last.md).
 
+## Proof sketch
+
+Argument given here; not taken from the source. For a marked copy at $t$, let $X_v$ be its descendant frequency and $\mathcal F_v$ the history through $v$. Then
+$M_{v+1}X_{v+1}\mid\mathcal F_v\sim\operatorname{Binomial}(M_{v+1},X_v)$;
+hence $\mathbb E[X_{v+1}\mid\mathcal F_v]=X_v$.
+At every segregating state the event that all offspring copy a specified
+parent has probability $M_v^{-M_{v+1}}\ge\delta=\bar M^{-\bar M}$
+and causes absorption. Therefore the absorption delay $\tau$ obeys
+$\mathbb P(\tau>k)\le(1-\delta)^k$, and is finite almost surely.
+Since $\mathbb E X_{t+k}=X_t$ for every $k$, bounded convergence gives
+$\mathbb P(\text{fixation})=\mathbb E X_{t+\tau}=X_t=1/M_t$.
+Linearity over potential origins, using independence of births from copying, proves the flux, without requiring
+independence between different sites' eventual fates. The varying-size
+argument is supplied here, not inferred from the constant-size result.
+
 ## Background
 
 - [Constant-size fixation probability](../population-genetics/wright-fisher-markov-chain/measure-real-exists-eq-last.md)

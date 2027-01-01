@@ -8,6 +8,13 @@ and the finite-dimensional distributions of the chain run at time scale $1/c_N$ 
 
 The raw-moment hypothesis of Möhle and Sagitov, together with the transform from its limits to merger rates, is the hypothesis of [the classification programme](mohle-sagitov-classification-limiting-merger-rat.md).
 
+## Proof sketch
+
+One argument goes as follows:
+
+1. The matrix limit from the generator limit, by $(I + c_N A_N)^{\lfloor t/c_N \rfloor} \to e^{tA}$ when $c_N>0$, $c_N\to0$ and $A_N=(\Pi_N-I)/c_N\to A=Q_n$.
+2. The finite-dimensional distributions follow from the matrix limit for the intervening numbers of steps and the Markov property.
+
 ## Depends on
 
 - [Cannings model](../cannings-models/cannings-model.md)

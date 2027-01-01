@@ -21,6 +21,40 @@ if and only if $\alpha>1$.
 The excluded zero measure has no mergers; treating its real reciprocals
 as zero would give a false criterion.
 
+## Proof sketch
+
+The two implications follow from the sufficiency and necessity lemmas,
+and the almost-sure alternative uses the separate entrance dichotomy.
+For the analytic equivalence, write $\psi$ for the Laplace exponent. Then the drift kernel for $x>0$ is
+$[bx-1+(1-x)^b]/x^2$, while the Laplace kernel is
+$[bx-1+e^{-bx}]/x^2$. Their values at zero are $b(b-1)/2$ and $b^2/2$.
+For every integer $b\ge4$,
+
+$$\tfrac12e^{-2}\psi(b)\le\gamma_b\le\psi(b).$$
+
+For the upper bound use $(1-x)^b\le e^{-bx}$. For the lower bound,
+if $bx\ge2$, the drift numerator is at least $bx/2$, at least half
+the Laplace numerator. If $bx\le2$, the second derivative of the drift
+numerator on $[0,x]$ is at least $b(b-1)e^{-2}$, since
+$(1-2/b)^{b-2}\ge e^{-2}$; integrate twice and use the Laplace numerator
+bound $(bx)^2/2$. The limits at zero satisfy the same comparison.
+Integration proves the display. The positive function $\psi(q)$ is
+nondecreasing for $q>0$, so the integral test makes
+$\sum_b1/\psi(b)<\infty$ equivalent to integrability of $1/\psi$ on a
+positive tail. Bounded intervals away from zero cause no additional
+integrability issue. This proves the Grey equivalence without interpreting
+a divergent nonnegative integral as the real-valued tail function.
+
+For the Beta examples, the density is a positive constant times
+$x^{1-\alpha}(1-x)^{\alpha-1}$. If $0<\alpha<1$, its $x^{-1}$ integral is
+finite, and $\gamma_b\le b\int x^{-1}\Lambda(dx)$, forcing divergence.
+At $\alpha=1$ use the uniform-measure formula. If $1<\alpha<2$, integration
+over $[2/b,3/b]$ for $b\ge6$ gives $\gamma_b\ge c_\alpha b^\alpha$ for
+some $c_\alpha>0$: the drift numerator is at least one there, and the
+density has the stated power near zero. Thus the inverse-drift sum
+converges. These arguments do not require an unproved exact asymptotic
+constant for the Beta drift.
+
 ## Depends on
 
 - [Block-count drift](../block-count-drift-of-coalescents/block-drift.md)

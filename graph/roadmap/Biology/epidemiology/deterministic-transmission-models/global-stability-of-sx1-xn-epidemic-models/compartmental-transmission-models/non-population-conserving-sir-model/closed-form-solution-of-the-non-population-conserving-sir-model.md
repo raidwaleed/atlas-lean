@@ -28,6 +28,10 @@ $$S(t) = S(0)\Big(\frac{1 + C_1 e^{-k t}}{1 + C_1}\Big)^{-\frac{\lambda}{\lambda
 
 $$I(t) = I(0)\Big(\frac{1 + C_1 e^{-k t}}{1 + C_1}\Big)^{-\frac{\lambda}{\lambda - \gamma}} e^{-\gamma t} + \nu \int_0^t \Big(\frac{1 + C_1 e^{-k t}}{1 + C_1 e^{-k s}}\Big)^{-\frac{\lambda}{\lambda - \gamma}} e^{-\gamma(t - s)}\, S(s)\,ds.$$
 
+## Proof sketch
+
+For constant rates without imports, the ratio $x = S/I$ satisfies $\dot x = \dot S/I - x\,\dot I/I = -\lambda x\frac{I + S}{S + I} + \gamma x = -(\lambda - \gamma)x$, so $x(t) = C e^{-(\lambda - \gamma)t}$. Substituting $S/(S + I) = x/(1 + x)$ makes the equations for $\ln I$ and $\ln S$ explicit quadratures, and $\int_0^t \frac{\lambda C e^{-(\lambda-\gamma)s}}{1 + C e^{-(\lambda-\gamma)s}}\,ds = -\frac{\lambda}{\lambda - \gamma}\ln\frac{1 + C e^{-(\lambda - \gamma)t}}{1 + C}$. An interior peak is where $\lambda x/(1 + x) = \gamma$, i.e. $x = \gamma/(\lambda - \gamma)$; it is at $t > 0$ iff $C(\lambda - \gamma)/\gamma > 1$, which is the outbreak condition. Unlike the population-conserving SIR model, with its familiar implicit first integral, removal shrinks the denominator and keeps the per-capita incidence a function of $S/I$ alone.
+
 ## Remarks
 
 The source's claims beyond the statement above. Borkar and Manjunath (arXiv:2010.06445v2) state the time-dependent formulas, Eq. (5), for any rates $\lambda(t), \gamma(t)$, $t \ge 0$, with no condition on the rates or on what a solution is, and apply their formulas to piecewise-constant rates (§2.1, Fig. 4) (not read; unverified). Their equation for $T_{\max}$ comes from setting $\dot I = 0$, and they note that it may have several solutions and that a solution need not be a maximum (§2.1, the Remark after Theorem 1) (not read; unverified). Their Theorem 1 gives the constant-rate $T_{\max}$ of Eq. (4) for every $\lambda \ne \gamma$ (§2.1) (not read; unverified), and their Theorem 2 gives the formulas with imported infections, Eq. (10), with no condition on $\lambda$, $\gamma$ and $\nu = p_e\mu_e$ (§3.1) (not read; unverified).

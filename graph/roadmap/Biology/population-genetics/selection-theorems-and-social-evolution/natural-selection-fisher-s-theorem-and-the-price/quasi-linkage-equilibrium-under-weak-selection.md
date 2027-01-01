@@ -14,6 +14,14 @@ $$\bigl\|p_{t+1}-p_t-\varepsilon\,g(p_t)\bigr\|_2\le K\varepsilon^2 .$$
 
 The multilocus contraction of linkage disequilibrium, the multilocus quasi-linkage-equilibrium regime and Nagylaki's theorem that the change in mean fitness equals the genic variance up to $O(\varepsilon^3)$ are separate statements, not consequences of this page.
 
+## Proof sketch
+
+One argument goes as follows:
+
+- The exact allele-frequency recursion: writing $x_t$ for the gamete vector and $e=(1,-1,-1,1)$, since $e_1+e_2=e_1+e_3=0$, the recombination term cancels and $p_{A,t+1}-p_{A,t}=\varepsilon\,h_A(x_t)/(1+\varepsilon\bar a(x_t))$ with $h_A(y)=\sum_{i\in\{1,2\}}y_i(a_i(y)-\bar a(y))$, and similarly for $B$ with $\{1,3\}$.
+- With $h=(h_A,h_B)$ and $D_t$ the linkage disequilibrium, $g=h\circ\hat x$, and $h$ is Lipschitz on the simplex with a constant $L$ independent of the fitness array; since $x_t=\hat x(p_t)+D_te$, the error is at most $\varepsilon(L|D_t|\,\|e\|+C\varepsilon)$ for a uniform constant $C$ and small $\varepsilon$.
+- $|D_t|=O(\varepsilon)$ for $t\ge T(\varepsilon)$, from part (b) of the quasi-linkage-equilibrium approximation. The weaker bound $|D_t|\le(1-r_0)^t/4+6\varepsilon/r_0$ of the [uniform LD bound](two-locus-ld-contraction-under-weak-selection.md) already gives $|D_t|=O(\varepsilon/r_0)$ after $O(\log(1/\varepsilon)/r_0)$ generations, so the full tracking estimate is not needed for this step.
+
 ## Depends on
 
 - [Probability Simplex](../../../phylogenetics/inference-and-comparison/identifiability-of-phylogenetic-tree-mixtures/tree-space-consensus-and-identifiability/algebraic-matroid-certificates-of-generic-identifiability/probability-simplex.md)

@@ -22,6 +22,10 @@ $$\frac{\Pi}{RTC}=\frac{1}{M}\left(1+B_2'C+B_3'C^2+\cdots\right),$$
 
 where $B_2'$ has units of reciprocal mass concentration and $B_3'$ of its square; the coefficients are empirical properties of a given solute–solvent pair.
 
+## Proof sketch
+
+Proof route (as in the source's derivation): equilibrium of solvent across the membrane requires $\mu_A^\circ(p)=\mu_A(x_A,p+\Pi)$; with $\mu_A=\mu_A^\circ+RT\ln x_A$ and $(\partial\mu_A^\circ/\partial p)_T=\bar V_A$ constant this gives item 1. For item 2, $-\ln x_A=x_B+O(x_B^2)$ with $x_B$ the total solute mole fraction, and $x_B/\bar V_A=c\,(1+o(1))$ in the dilute limit (an $O(c)$ rate would need an additional first-order regularity hypothesis on the solvent molar volume). The number average follows because each retained particle contributes independently to $c$ at leading order. The source writes two intermediate integrals with shorthand limits ($\int_p^{\Pi}$) before giving the correct $\int_p^{p+\Pi}\bar V\,dp=\bar V\Pi$.
+
 ## Context
 
 Undergraduate physical chemistry for the life sciences. Osmometry is a classical method for macromolecular molar mass, and osmotic pressure differences drive water flux across membranes, as in the [reverse-osmosis flux law](../../../../Physics/fluid-mechanics/viscous-flow/filtration-and-sedimentation/membrane-flux-with-a-reflection-coefficient.md). Osmotic swelling of hydrogels is a related application outside this page.

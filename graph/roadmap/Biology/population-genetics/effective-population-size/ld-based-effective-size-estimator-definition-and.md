@@ -28,6 +28,10 @@ $$\hat N=\frac{1/\hat m-1}{4c}\quad(0<\hat m<1),\qquad \hat N=0\ (\hat m\ge1),\q
 
 so $\hat N\to+\infty$ as $\hat m\downarrow0$. For a heterogeneous design no such closed form need exist: with $c=(0.01,\,0.5)$ and equal weights, $m_K(N)=\tfrac12\bigl[1/(1+0.04N)+1/(1+2N)\bigr]$. The quantity $\sigma_d^2$ of the [two-locus Wright–Fisher diffusion](../../coalescent-theory/two-locus-coalescent/two-locus-generator.md) is a ratio of expectations and is not $\mathbb E[r^2]$; no relation $\mathbb E[r^2]=1/(1+4Nc)$ is asserted. The interpretation of $N_0$ as the effective size of a closed, randomly mating population of constant size follows the [effective-size definitions](effective-population-size-definitions.md); selection, structure, admixture and changing size are outside the statement. The population-level relation between linkage disequilibrium and $N$, and the finite-sample bias of $\hat r^2$, are inputs (S3), not consequences.
 
+## Proof sketch
+
+The sequence theorem: for $0<\varepsilon<N_0$ put $\delta=\min\{m_\infty(N_0-\varepsilon)-m_\infty(N_0),\,m_\infty(N_0)-m_\infty(N_0+\varepsilon)\}>0$. Eventually $\sup_{[N_0-\varepsilon,N_0+\varepsilon]}|m_K-m_\infty|<\delta/3$, and with probability tending to one $|\hat m_K-m_K(N_0)|<\delta/3$; then $m_K(N_0+\varepsilon)<\hat m_K<m_K(N_0-\varepsilon)$, so $\hat N_K\in(N_0-\varepsilon,N_0+\varepsilon)$ by continuity and strict monotonicity of $m_K$.
+
 ## Depends on
 
 - [Inbreeding, variance and eigenvalue effective population sizes](effective-population-size-definitions.md)

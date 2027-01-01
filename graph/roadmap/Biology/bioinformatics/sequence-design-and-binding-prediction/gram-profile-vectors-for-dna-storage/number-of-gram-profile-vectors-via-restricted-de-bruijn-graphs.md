@@ -29,6 +29,10 @@ and [positive](pos-solutions.md) integer solution sets.
   under this definition of $\Theta'$; see [the end-node correction](https://github.com/facebookresearch/atlas-lean/issues/18276).
 - **Unrestricted alphabet:** [growth when every $\ell$-gram is allowed](card-profiles-univ-is-theta-prime.md).
 
+## Proof sketch
+
+Argument given here; not taken from the source. The following is derived here, not stated in the source. Write $D(S)$ for the restricted graph, $V(S)$ for its vertices and $\mathcal E,\mathcal F$ for the positive and nonnegative solution sets, respectively. The source's end-node clause fails for distinct end nodes: for $S = \{01, 10\}$, with $\ell = 2$, $D(S)$ is a cycle of length $2$ and $|S| - |V(S)| = 0$, but words from $0$ to $1$ exist only when $n - \ell + 1$ is odd, so for every positive integer $\lambda$ the count vanishes at the large $n$ with $n - \ell + 1 = 2\lambda m$; the source's lower bound $|\mathcal E(n - p(z,z'); S)|$, with $p(z,z')$ the length of a shortest path from $z$ to $z'$, shifts $n$ by $p(z,z')$. For nonempty $S$ with strongly connected $D(S)$ and equal prescribed ends its argument applies with $p(z,z) = 0$, as every vector of $\mathcal E(n;S)$ is the profile of an Euler tour, which passes through every node; a prescribed first or last node lies between that case and all words. With $\lambda = 0$ the condition $\lambda \mid (n-\ell+1)$ would hold for no large $n$, so the lower bound in $\Theta'$ would be vacuous. For $S = \emptyset$, $D(S)$ is empty and vacuously strongly connected, but $|\mathcal E(n;S)| = |\mathcal F(n;S)| = 0$ for $n \ge \ell$, so the degree-$0$ claims would fail.
+
 ## Sources
 
 - Han Mao Kiah, Gregory J. Puleo and Olgica Milenkovic, "Codes for DNA Sequence Profiles", [arXiv:1502.00517v1](https://arxiv.org/abs/1502.00517v1) (2015), Lemma 3.2, Theorem 3.3, Corollary 3.4 and Section 4. Conference version: *2015 IEEE International Symposium on Information Theory*, 814–818, <https://doi.org/10.1109/isit.2015.7282568>.

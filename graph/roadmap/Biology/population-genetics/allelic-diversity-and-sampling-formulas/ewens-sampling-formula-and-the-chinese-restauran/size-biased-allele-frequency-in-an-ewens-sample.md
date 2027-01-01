@@ -14,6 +14,33 @@ $\theta(1-x)^{\theta-1}$ on $(0,1)$. The finite expectation is
 $\mathbb E[J_n/n]=(n+\theta)/(n(1+\theta))$, so its limit is
 $1/(1+\theta)$. At $n=2$, $\mathbb P(J_2=2)=1/(1+\theta)$.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+The first block gains a customer with probability $J_n/(n+\theta)$.
+Thus its Pólya urn has red weight $J_n$, black weight $n-J_n+\theta$
+and total weight $n+\theta$. The exact bounded martingale is
+$J_n/(n+\theta)$, not $J_n/n$.
+For any specified sequence of the $n-1$ membership decisions after the first customer with
+$j-1$ red and $n-j$ black outcomes, multiplying the successive urn
+probabilities gives $(j-1)!\theta^{(n-j)}/(1+\theta)^{(n-1)}$.
+Counting the possible decision strings proves the displayed law.
+
+A complete Beta-mixture argument also gives the almost-sure limit:
+draw $W$ with density $\theta(1-w)^{\theta-1}$ and, conditional on $W$,
+draw iid Bernoulli$(W)$ membership indicators $I_i$ after the first customer.
+The Beta integral of each finite membership string is exactly the same
+urn probability. Hence the two infinite membership laws agree on all
+cylinders. For these Bernoulli draws, conditional variance gives
+$\mathbb E[(m^{-1}\sum_{i=1}^m I_i-W)^2]\le1/(4m)$.
+Chebyshev at $m=k^2$, Borel–Cantelli and monotonicity of the success count
+between consecutive squares give almost-sure convergence to $W$.
+Equality of membership laws transfers this to the nested CRP.
+The same mixture gives $\mathbb E J_n=1+(n-1)/(1+\theta)$.
+Nonintegral $\theta$ is a positive urn weight, not an integer number of
+physical black balls.
+
 ## Depends on
 
 - [CRP seating law](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/crp.md)

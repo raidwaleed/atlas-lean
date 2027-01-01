@@ -32,6 +32,24 @@ $$\mathbb E X_t=
 When both mutation rates vanish, the nonempty states evolve as Kingman's
 block count. The state zero remains the separate empty-sample convention.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+For each fixed $n$, all functions and generator images used here are bounded
+on $[0,1]$. Taking expectations in the martingale property and applying
+Fubini gives the triangular integral equations for $m_k(t)=\mathbb E X_t^k$,
+$0\le k\le n$. Path continuity and dominated convergence give continuous
+moments; hence
+
+$$m'_k=a_km_{k-1}-(a_k+b_k)m_k,\quad k\ge1,\qquad
+ m_0=1,\quad m_k(0)=x^k.$$
+
+The backward equations of the finite chain give the same system for
+$\mathbb E_kh_x(N_t)$, with cemetery value zero. Uniqueness of this finite
+linear ODE proves the identity. There is no explosion issue for the finite
+chain and no required coupling or independence between $X$ and $N$.
+
 ## Depends on
 
 - [Martingale problem with selection and mutation](two-way-mutation-and-selection-wright-fisher-mar.md)

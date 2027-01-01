@@ -17,6 +17,24 @@ $2w(1-w)(p_1-p_2)(\mu_1-\mu_2)$.
 For instance $w=1/2$, $p_1=1/4$, $p_2=3/4$,
 $\mu_1=0$, $\mu_2=1$ give covariance $1/4$.
 
+## Remarks
+
+Expand $\mathbb E[GY]=\sum_{k:w_k>0}w_k\mathbb E[GY\mid K=k]
+=\sum_kw_k(2p_k)\mu_k$ and subtract the product of the two means.
+No assumption from the
+fixed-shift model is
+needed for the displayed finite conditioning calculation.
+
+For iid subjects the sample covariance converges to this covariance.
+If the population covariance is nonzero, a test rejecting when the absolute sample covariance exceeds a
+threshold tending to zero in probability rejects with probability tending
+to one. This covers a specified consistent covariance test, not every
+unspecified association procedure. With $\mathbb E Y^2<\infty$, ordinary
+positive, consistent standard-error scaling is one such construction.
+Under this alternative the test detects a real **marginal** association; interpreting it
+as a within-population or causal effect is the confounding error.
+Zero covariance alone does not assert within-population independence.
+
 ## Depends on
 
 - [Normalizing a measure on an event](../../../../Probability/foundations/conditional-expectation-and-conditioning/the-measure-conditioned-on-an-event/normalizing-a-measure-on-an-event.md)

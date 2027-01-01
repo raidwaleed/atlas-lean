@@ -4,6 +4,10 @@ On the simplex $\Delta_K = \{x \in [0, 1]^K : \sum_i x_i = 1\}$, $K \ge 2$, let 
 
 Reversibility of the diffusion started from $\pi$ is the one-locus case without selection of the reversibility proposition in [exact filtering and smoothing of coupled Wright–Fisher diffusions by duality](../construction-and-markov-properties-of-wright-fisher/transition-densities-of-wright-fisher-diffusions/filtering-fleming-viot-population-frequencies/exact-filtering-and-smoothing-of-coupled-wright-fisher-diffusions.md) and is not restated here. With each lineage mutating at rate $\theta/2$ to type $j$ with probability $\pi_j > 0$, $\theta_j = \theta\pi_j$. The Dirichlet equilibrium is Wright's (1949), and for two types the Beta law (Wright 1931). For a finite type space this diffusion is the Fleming–Viot process with parent-independent (uniform) mutation, whose stationary law Ethier and Kurtz (1993) show to be unique and reversible; Li, Shiga and Yao (1999) prove the converse, that for irreducible mutation reversibility forces the mutation to be parent-independent. Sampling from the stationary population is treated in [sampling consistency and exchangeability](sampling-consistency-and-exchangeability.md).
 
+## Proof sketch
+
+Uniqueness by moments: the [generator identity](../coupled-wright-fisher-diffusion-duality/wright-fisher-death-dual-generator.md) shows that $L$ preserves polynomials of degree at most $m$ and sends each monomial $x^n$ of positive degree $|n|$ to $-|n|(\theta+|n|-1)x^n/2$ plus terms of lower degree. Stationarity of $\mu$ implies $\int Lx^n\,d\mu=0$ for every monomial. The nonzero diagonal coefficients ensure that these equations determine all moments recursively from $\mu(\Delta_K)=1$, and polynomial moments determine Borel probability laws on the compact simplex.
+
 ## Depends on
 
 - [The Dirichlet law is stationary for parent-independent mutation](../wright-fisher-diffusion-with-selection-and-mutat/dirichlet-stationary-law-for-parent-independent.md)

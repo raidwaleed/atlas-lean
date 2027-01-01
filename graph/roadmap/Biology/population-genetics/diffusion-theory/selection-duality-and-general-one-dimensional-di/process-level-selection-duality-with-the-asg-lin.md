@@ -8,6 +8,28 @@ $$\mathbb E_\mu[(1-X_t)^n]=\mathbb E_n[(1-x)^{N_t}].$$
 
 Here $\mathbb E_n$ denotes expectation for the chain started at $n$. The two processes may live on different probability spaces. For $n=0$ both sides are one: state zero is absorbing and $0^0=1$. No Markov property or uniqueness assumption for $X$ is needed.
 
+## Proof sketch
+
+Write $A_\sigma$ for the line-count generator. Put $h_n(y)=(1-y)^n$ and $u_n(t)=\mathbb E_\mu[h_n(X_t)]$. These functions satisfy $0\le u_n(t)\le1$. The [fixed-time Dynkin formula](../fixation-and-absorption-in-the-wright-fisher-dif/integral-generator.md) and the [operator duality](generator-one-sub-pow-eq-asg-generator.md) give
+
+$$u_n(t)=(1-x)^n+\int_0^t(A_\sigma u(s))(n)\,ds.$$
+
+For each fixed $n$, all polynomial test functions and generator terms are bounded on $[0,1]$. Continuous sample paths and bounded convergence make their expectations continuous in time, justify Fubini, and show that $u_n$ is continuously differentiable with $u'_n=(A_\sigma u)(n)$. This uses the generator identity without assuming the process duality.
+
+Fix $T\ge0$, $n\ge1$ and an integer $M>n$. Let $\tau_M$ be the first time $N$ reaches $M$. On the finite stopped chain consider the time-dependent function $(s,j)\mapsto u_j(T-s)$. Before stopping, its time derivative plus its chain-generator drift is zero.
+
+$$-u'_j(T-s)+(A_\sigma u(T-s))(j)=0.$$
+
+Finite-state time-dependent Dynkin, stopped at $T\wedge\tau_M$, therefore gives
+
+$$u_n(T)=\mathbb E_n\!\left[u_{N_{T\wedge\tau_M}}(T-T\wedge\tau_M)\right].$$
+
+On $\{\tau_M>T\}$ the integrand is $u_{N_T}(0)=(1-x)^{N_T}$. On the remaining event both this integrand and $(1-x)^{N_T}$ lie in $[0,1]$. The explicit [escape estimate](realized-asg-line-counting-process-countable-ctm.md) thus gives
+
+$$\left|u_n(T)-\mathbb E_n[(1-x)^{N_T}]\right|\le\mathbb P_n(\tau_M\le T)\le\frac{n e^{\sigma T}}M\longrightarrow0.$$
+
+This proves the duality for every martingale-problem solution. It uses bounded finite-state localization rather than an unproved uniqueness assertion for an infinite ODE system or a Laplace-transform appeal. In particular, the powers of $1-X_t$ agree in expectation for all such solutions. Polynomials are dense in the continuous functions on $[0,1]$, so their one-time probability laws agree. This last observation alone is not a claim about equality of entire path laws.
+
 ## Depends on
 
 - [Martingale problem for the Wright–Fisher diffusion](../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md)

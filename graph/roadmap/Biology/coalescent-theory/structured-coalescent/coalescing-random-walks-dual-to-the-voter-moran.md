@@ -11,6 +11,13 @@ where $\tau_{xy}$ is the meeting time of the walks started at $x$ and $y$.
 
 A single vertex is trivially absorbing and is excluded.
 
+## Proof sketch
+
+One argument goes as follows:
+
+1. The graphical construction of the voter model from Poisson clocks and its time reversal, which gives the duality.
+2. The identity-in-state formula from the duality, conditioning on whether the two walks have met by time $t$.
+
 ## Depends on
 
 - [Finite simple graph](../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)

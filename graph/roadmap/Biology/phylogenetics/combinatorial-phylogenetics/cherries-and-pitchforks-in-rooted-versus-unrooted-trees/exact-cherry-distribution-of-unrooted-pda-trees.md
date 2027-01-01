@@ -32,6 +32,10 @@ consists of a cherry and a third leaf attached to the neighbouring vertex.
 For $n\ge 6$ the [pitchfork mean](../../tree-shape-and-random-phylogenies/unrooted-cherry-distribution/pitchfork-mean-eq.md)
 gives the expected number of these three-leaf subtrees under the same uniform law.
 
+## Proof sketch
+
+An unrooted tree on $n+1$ leaves arises from one on $n$ leaves by subdividing one of its $2n-3$ edges and attaching the new leaf. Attaching to a pendant edge of a cherry leaf keeps the cherry count; attaching to a pendant edge of a non-cherry leaf creates a cherry; attaching to an interior edge keeps it. Counting edges of each kind ($2k$ cherry pendant edges, $n-2k$ other pendant edges, $n-3$ interior edges) gives the PDA recursion, where all $2n-3$ edges are equally likely. The closed form solves that recursion, and log-concavity follows from it by induction; the joint recursions for $(A_n,B_n)$, where $A_n$ counts pitchforks, give the pitchfork mean.
+
 ## Sources
 
 - K. P. Choi, A. Thompson, T. Wu, "On cherry and pitchfork distributions of random rooted and unrooted phylogenetic trees", *Theoretical Population Biology* 132 (2020), pp. 1–15, <https://doi.org/10.1016/j.tpb.2020.02.001>; read in arXiv:2002.12643v1, whose numbering is used here, <https://doi.org/10.48550/arXiv.2002.12643>: Theorems 1, 3 and 7, Corollary 1 and Proposition 2.

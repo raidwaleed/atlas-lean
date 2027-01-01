@@ -16,6 +16,10 @@ $$
 
 to be solved self-consistently. With the LDA, $E_{\mathrm{xc}}[\rho]=\int e_{\mathrm{xc}}(\rho(r))\,dr$ with $e_{\mathrm{xc}}$ an energy per unit volume.
 
+## Proof sketch
+
+Vary one orbital along $\varphi_i+t\chi$ with $\chi$ orthogonal to the occupied orbitals, normalize as in the Hartree–Fock stationarity argument, and differentiate: the kinetic, external and Hartree terms give the displayed form (the factor $\frac12$ of the Hartree energy produces a single Hartree potential), and the exchange-correlation term gives $2\operatorname{Re}\int v_{\mathrm{xc}}\overline\chi\varphi_i$ by the differentiability assumption. Replacing $\chi$ by $i\chi$ and diagonalizing the Hermitian multiplier matrix by a unitary rotation, which leaves $\rho$ unchanged, gives canonical form.
+
 ## Context
 
 Graduate. Kohn–Sham density-functional theory is the workhorse of computational chemistry; the choice of $E_{\mathrm{xc}}$ is an approximation whose reliability is chemistry dependent, as the review of Cao, Aspuru-Guzik and coauthors stresses. The exact functional is defined as $E_{\mathrm{xc}}=F_{\mathrm{LL}}-T_s-J$ with $T_s[\rho]$ the infimum of the kinetic energy over single Slater determinants of density $\rho$ (pure-state determinantal constrained search) and $J$ the Hartree term; this definition asserts neither noninteracting $v$-representability nor the existence of a functional derivative for every density.

@@ -14,6 +14,13 @@ $$\mathbb E[\delta_1\delta_2]=\frac{55}{23534}\ne0,\qquad \operatorname{Cov}(\de
 
 Hence, under selection, the drift increments of distinct edges can be correlated, and for these parameters the hypothesis $\int\delta_e\delta_f\,d\mu=0$ ($e\ne f$) of the drift model fails, whereas [neutral Wright–Fisher on an admixture graph realizes the drift model](neutral-wright-fisher-on-an-admixture-graph-real.md). Quantitative bias laws for $f_3$- and $f_4$-statistics under weak or linked selection are outside this statement.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+- The conditional mean $\mathbb E[p_A\mid p_X]=\varphi_s(p_X)$ and $\varphi_s(x)-x=s\,x(1-x)/(1+sx)$give the displayed formula by conditioning on $p_X$.
+- The exact example: $\varphi_{1/10}(\frac14)=\frac{11}{41}$, so $p_X=\frac12$ with probability $2\cdot\frac{11}{41}\cdot\frac{30}{41}=\frac{660}{1681}$, while $p_X\in\{0,1\}$ contributes nothing; with $\varphi_{1/10}(\frac12)-\frac12=\frac1{42}$ this gives $\frac{660}{1681}\cdot\frac14\cdot\frac1{42}=\frac{55}{23534}$. With $\mathbb E\delta_1=\frac3{164}$ and $\mathbb E\delta_2=\frac{110}{11767}$ the covariance is $\frac{1045}{482447}$.
+
 ## Depends on
 
 - [One generation of haploid selection with relative fitnesses $1+s$ and $1$](../../../population-genetics/selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)

@@ -12,6 +12,15 @@ that is, $L_n / 2$ has the law of the maximum of $n - 1$ independent $\mathrm{Ex
 this is $L_2 \sim \mathrm{Exp}(1/2)$, and the mean is $2 \sum_{j=1}^{n-1} 1/j$, as
 [computed directly](integral-total-length.md).
 
+## Proof sketch
+
+One proof writes $L_n / 2 = \sum_{j=1}^{n-1} E_j / j$ with $E_j = j (j + 1) T_{j+1} / 2$ independent
+$\mathrm{Exp}(1)$, and uses Rényi's representation of the maximum of $n - 1$ independent $\mathrm{Exp}(1)$
+variables as such a sum of scaled spacings. Equivalently, for $u\ge0$ the Laplace transform
+$\mathbb E\, e^{-u L_n} = \prod_{k=1}^{n-1} k/(k + 2u)$ equals
+$\int_0^\infty e^{-ux}\, d\bigl(1 - e^{-x/2}\bigr)^{n-1} = (n - 1)\, B(2u + 1, n - 1)$, and Laplace transforms
+determine laws on $[0, \infty)$.
+
 ## Depends on
 
 - [Kingman holding times](kingman-times.md)

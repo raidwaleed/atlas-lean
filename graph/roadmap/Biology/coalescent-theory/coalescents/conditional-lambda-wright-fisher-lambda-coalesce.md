@@ -18,6 +18,10 @@ so all solutions have the same one-dimensional marginals.
 
 The statement assumes a solution; it does not assert that one exists. Existence is a separate construction, for example as a limit of Λ-Cannings models or from the [infinite lookdown construction](infinite-lookdown-de-finetti-limit-and-lambda-fl.md).
 
+## Proof sketch
+
+The generator identity follows by expanding $x(x + y(1 - x))^n + (1 - x)(x(1 - y))^n - x^n$ in powers of $y$ and integrating against $y^{-2} \Lambda(dy)$ on $(0,1]$, with the atom at $0$ giving the Kingman term.
+
 ## Depends on
 
 - [Martingale problems](../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)

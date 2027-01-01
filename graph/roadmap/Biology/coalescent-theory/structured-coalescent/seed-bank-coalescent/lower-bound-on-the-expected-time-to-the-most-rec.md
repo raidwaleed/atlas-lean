@@ -6,6 +6,16 @@ block-counting process, started from $n$ active and no dormant blocks, has one b
 
 $$\liminf_{n \to \infty} \frac{\mathbb E\, T_{\mathrm{MRCA}}[n]}{\log \log n} > 0 .$$
 
+## Proof sketch
+
+Following the source, couple the block counts with a process built from a
+coloured seed-bank coalescent, in which an individual is coloured when its block leaves the seed bank,
+so that the comparison process, counting blocks still containing uncoloured individuals, reaches one block no later than the seed-bank coalescent. The number
+$A_n$ of such blocks entering the seed bank from an active count of at least two in the comparison process satisfies $A_n / \log n \to 2c$ in probability. Each of them
+must leave the seed bank before the sample can have one ancestor, and they leave independently at rate
+$cK$, so $T_{\mathrm{MRCA}}[n]$ is stochastically at least the extinction time of a pure death process
+with per-individual rate $cK$ started from $A_n$, whose conditional mean is asymptotic to $\log(A_n)/(cK)$ as $A_n\to\infty$.
+
 ## Depends on
 
 - [Seed-bank coalescent: active/dormant lineages](seed-bank-coalescent-active-dormant-lineages.md)
