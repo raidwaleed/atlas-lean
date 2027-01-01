@@ -12,7 +12,7 @@ $$ \mathbf{M}[i,k] = \frac{f(i,k)}{n\, c(i,k)}. $$
 
 Its null space has dimension $n-3$, with basis $\{w_{I_k}\}_{k=1}^{n-3}$, where $(w_{I_k})_i = -\frac{f(i,I_k) - 1}{(n-2)\, c(i,I_k)}$ for $1 \le i \le n$, $(w_{I_k})_{n+k} = 1$, and all other entries are $0$. Isomorphic trees give permutation-equivalent matrices and null spaces.
 
-**Non-identifiability.** The converse fails: there are non-isomorphic trees whose Shapley transformation matrices, and whose null spaces, are permutation-equivalent. Consequently, neither the split counts nor the Shapley values of all leaves suffice to reconstruct the tree topology.
+**Non-identifiability.** The converse fails: there are non-isomorphic trees whose Shapley transformation matrices, and whose null spaces, are permutation-equivalent. An explicit family on at least $16$ leaves is obtained by joining four rooted subtrees $T_A, T_B, T_C, T_D$, with leaf sets $A, B, C, D$, where $|A| = |B| \ge 4$, $|C| = |D| \ge 4$, $T_A, T_B$ have different shapes and $T_C, T_D$ have different shapes, in two different arrangements that preserve every split count. Consequently, neither the split counts nor the Shapley values of all leaves suffice to reconstruct the tree topology.
 
 ## Expansion
 
