@@ -10,6 +10,12 @@ $$
 
 then $\mathbb E\,(m_n(X)-m(X))^2\to0$, where $m=\sum_jm_j$.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+- Fully grown trees, $t_n=a_n$: the source's Theorem 2 gives the same conclusion $\mathbb E\,(m_n(X)-m(X))^2\to0$ when $a_n\to\infty$ and $a_n\log n/n\to0$, under an additional hypothesis on the dependence of the CART partitions on the responses. That hypothesis is not spelled out here, and the two rates alone are not claimed to be enough.
+
 ## Expansion
 
 Define the CART split criterion and the theoretical (population) CART splits. Show that for additive models, cells of trees built with theoretical splits have vanishing variation of $m$ (a key lemma exploiting additivity). Prove that empirical CART splits are close to theoretical ones uniformly, by a stochastic equicontinuity argument. Combine with a variance bound depending on $t_n$, $a_n$ and the Gaussian noise, which produces the logarithmic factor. For fully grown trees ($t_n=a_n$), the source's Theorem 2 gives the same conclusion $\mathbb E\,(m_n(X)-m(X))^2\to0$ when $a_n\to\infty$ and $a_n\log n/n\to0$, under its additional hypothesis on the dependence of the CART partitions on the responses. This case is not part of the theorem above; to state it as a separate target, spell out that hypothesis first.
@@ -21,6 +27,10 @@ Define the CART split criterion and the theoretical (population) CART splits. Sh
 ## Proof depends on
 
 - [Information gain of a split](../../supervised-learning/information-gain-in-decision-trees/info-gain.md)
+
+## Related results
+
+- [Two sufficient conditions for the consistency of fully grown random forests](fully-grown-random-forests-consistency-conditions.md): derived on that page, and not claimed to be the source's hypothesis.
 
 ## Sources
 

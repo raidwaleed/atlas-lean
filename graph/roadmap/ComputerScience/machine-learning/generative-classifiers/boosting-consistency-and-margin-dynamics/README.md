@@ -5,6 +5,7 @@ Population view of AdaBoost, Bayes consistency of boosting with regularization o
 - [AdaBoost does not always maximize the margin](adaboost-does-not-always-maximize-margin.md)
 - [AdaBoost is universally consistent with early stopping](adaboost-consistency-with-early-stopping.md)
 - [AdaBoost minimizes exponential loss whose population minimizer is half the log-odds](exponential-loss-population-minimizer-half-log-odds.md)
+- [Greedy boosting converges to the infimum of the empirical loss on every fixed sample](greedy-boosting-converges-on-a-fixed-sample.md)
 - [Lugosi-Vayatis Bayes-risk consistency of regularized boosting](bayes-consistency-of-regularized-boosting.md)
 - [Random classification noise defeats all convex potential boosters](classification-noise-defeats-convex-potential-boosters.md)
 - [Rate of convergence of AdaBoost's exponential loss](rate-of-convergence-of-adaboost.md)
