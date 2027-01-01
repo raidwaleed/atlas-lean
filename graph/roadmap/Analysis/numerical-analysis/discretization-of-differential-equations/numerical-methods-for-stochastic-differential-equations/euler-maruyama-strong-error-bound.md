@@ -32,7 +32,7 @@ The source's claims beyond the statement above.
 - Larsson (§1.2, after (27)) notes that in the deterministic case $b = 0$ the same proof gives $\sup_{0 \le t \le T}|\widehat X_t - X_t| \le C h$, the classical order $1$ of [Euler's method](../euler-method/README.md). He states no condition on the initial error there; since the supremum includes $t = 0$, the bound requires $|\widehat X_0 - X_0| \le Ch$, as with exact initial values.
 - Higham (§5, (5.1)–(5.3)) states that the scheme has strong order $1/2$ under suitable conditions on the coefficients, while with no noise term and a constant initial value the deterministic order is $1$. On p. 537 he combines strong order $1/2$ with Markov's inequality: the error at a fixed grid time is at least $\Delta^{1/4}$ with probability at most a constant times $\Delta^{1/4}$.
 
-For every tolerance $\epsilon > 0$, the theorem and Markov's inequality give $\mathbb{P}(|\widehat X_T - X_T| > \epsilon) \le \sqrt{C}\,\Delta^{1/2}/\epsilon$.
+For every tolerance $\epsilon > 0$, the theorem and Markov's inequality give $\mathbb{P}(|\widehat X_T - X_T| > \epsilon) \le \sqrt{C}\,\Delta^{1/2}/\epsilon$. Higham has only the case $\epsilon = \Delta^{1/4}$ (§5, p. 537, the displays before (5.5)).
 
 ## Depends on
 
