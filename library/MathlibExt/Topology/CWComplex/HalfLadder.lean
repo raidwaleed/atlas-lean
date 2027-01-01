@@ -96,18 +96,12 @@ public theorem edge_presentation :
     apply ((finite_Iio N).prod (finite_univ : (univ : Set (Fin 3)).Finite)).subset
     rintro ⟨n, i⟩ ⟨_, ⟨t, rfl⟩, ht⟩
     exact ⟨by exact_mod_cast (frame_bounds n i t).1.trans_lt ht, trivial⟩
-  let q (z : (ℕ × Fin 3) × I) := edge z.1.1 z.1.2 z.2
-  have cont : Continuous q := continuous_prod_of_discrete_left.mpr fun a ↦ (edge a.1 a.2).continuous
-  refine ⟨lf, IsClosedMap.isQuotientMap ?_ cont (fun p ↦ ?_)⟩
-  · intro S hS
-    let cell (a : ℕ × Fin 3) := edge a.1 a.2 '' ((fun t : I ↦ (a, t)) ⁻¹' S)
-    have eq : q '' S = ⋃ a, cell a := by
-      ext p; constructor
-      · rintro ⟨⟨a, t⟩, ht, rfl⟩; exact mem_iUnion.mpr ⟨a, t, ht, rfl⟩
-      · intro hp; obtain ⟨a, t, ht, rfl⟩ := mem_iUnion.mp hp; exact ⟨(a, t), ht, rfl⟩
-    rw [eq]; apply (lf.subset (fun _ ↦ image_subset_range ..)).isClosed_iUnion
-    intro a; exact ((hS.preimage (continuous_const.prodMk continuous_id)).isCompact.image
-      (edge a.1 a.2).continuous).isClosed
+  refine ⟨lf, IsClosedMap.isQuotientMap (fun S hS ↦ ?_)
+    (continuous_prod_of_discrete_left.mpr fun a ↦ (edge a.1 a.2).continuous) fun p ↦ ?_⟩
+  · have eq : (fun z : (ℕ × Fin 3) × I ↦ edge z.1.1 z.1.2 z.2) '' S =
+        ⋃ a : ℕ × Fin 3, edge a.1 a.2 '' (Prod.mk a ⁻¹' S) := by ext p; simp
+    rw [eq]; exact (lf.subset fun _ ↦ image_subset_range ..).isClosed_iUnion fun a ↦
+      ((hS.preimage (Continuous.prodMk_right a)).isCompact.image (edge a.1 a.2).continuous).isClosed
   · obtain ⟨n, i, t, ht⟩ := onto p; exact ⟨((n, i), t), ht⟩
 
 private def axis (x : ℝ) (h : 0 ≤ x) (b : ℝ) (hb : b = 0 ∨ b = 1) : carrier :=
@@ -290,74 +284,51 @@ private lemma attach (a : ℕ × Fin 3) : ∃ S : Finset (Cells 0),
   have endpt : param u = 0 ∨ param u = 1 := by
     rcases (abs_eq zero_le_one).mp eh with h | h <;> simp [param, h]
   change ∃ v ∈ S, frame n i (param u) = vertex v
-  rcases endpt with e | e <;> rw [e] <;> fin_cases i
-  · exact ⟨(n, false), by simp [S], by simp [frame, vertex]⟩
-  · exact ⟨(n, false), by simp [S], by simp [frame, vertex]⟩
-  · exact ⟨(n, true), by simp [S], by simp [frame, vertex]⟩
-  · exact ⟨(n, true), by simp [S], by simp [frame, vertex]⟩
-  · exact ⟨(n+1, false), by simp [S], by simp [frame, vertex]⟩
-  · exact ⟨(n+1, true), by simp [S], by simp [frame, vertex]⟩
+  rcases endpt with e | e <;> rw [e] <;> fin_cases i <;> simp [S, frame, vertex]
 
 @[instance_reducible] private def structureOn : CWComplex carrier where
   cell := Cells
   map := chart
-  source_eq := by rintro (_ | _ | n) a <;> first | rfl | exact nomatch a
-  continuousOn := by
-    rintro (_ | _ | n) a
-    · exact continuousOn_const
-    · have hp : Continuous param := by unfold param; fun_prop
-      exact ((frame_cont a.1 a.2).comp hp).continuousOn
-    · exact nomatch a
-  continuousOn_symm := by
-    rintro (_ | _ | n) a
-    · exact continuousOn_const
-    · change ContinuousOn (inverse a) _
-      apply Continuous.continuousOn; unfold inverse along
-      split <;> fun_prop
-    · exact nomatch a
+  source_eq
+    | 0, _ | 1, _ => rfl
+    | _ + 2, a => nomatch a
+  continuousOn
+    | 0, _ => continuousOn_const
+    | 1, a => ((frame_cont a.1 a.2).comp (by unfold param; fun_prop)).continuousOn
+    | _ + 2, a => nomatch a
+  continuousOn_symm
+    | 0, _ => continuousOn_const
+    | 1, a => by change ContinuousOn (inverse a) _; unfold inverse along; split <;> fun_prop
+    | _ + 2, a => nomatch a
   pairwiseDisjoint' := by
     apply Set.pairwiseDisjoint_iff.mpr
     rintro ⟨d, a⟩ _ ⟨k, b⟩ _ ⟨z, ⟨u, hu, eu⟩, ⟨v, hv, ev⟩⟩
     exact (label_chart d a u hu).symm.trans ((congrArg label (eu.trans ev.symm)).trans
       (label_chart k b v hv))
-  mapsTo' := by
-    rintro (_ | _ | n) a
-    · refine ⟨fun _ ↦ ∅, fun u hu ↦ ?_⟩
-      have e : u = 0 := Subsingleton.elim ..
-      have hn := mem_sphere_zero_iff_norm.mp hu
-      rw [e, norm_zero] at hn; exact (zero_ne_one hn).elim
-    · obtain ⟨S, hS⟩ := attach a
-      let T : (m : ℕ) → Finset (Cells m) | 0 => S | _+1 => ∅
-      refine ⟨T, fun u hu ↦ ?_⟩; obtain ⟨v, hv, e⟩ := hS u hu
-      exact mem_iUnion.mpr ⟨0, mem_iUnion.mpr ⟨Nat.zero_lt_one, mem_iUnion.mpr ⟨v,
-        mem_iUnion.mpr ⟨hv, 0, mem_closedBall_self zero_le_one, e.symm⟩⟩⟩⟩
-    · exact nomatch a
+  mapsTo'
+    | 0, _ => ⟨fun _ ↦ ∅, by simp [sphere_eq_empty_of_subsingleton]⟩
+    | 1, a => by
+      obtain ⟨S, hS⟩ := attach a
+      refine ⟨fun | 0 => S | _ + 1 => ∅, fun u hu ↦ ?_⟩; obtain ⟨v, hv, e⟩ := hS u hu
+      simp only [mem_iUnion]
+      exact ⟨0, Nat.zero_lt_one, v, hv, 0, mem_closedBall_self zero_le_one, e.symm⟩
+    | _ + 2, a => nomatch a
   closed' S hS h := by
-    apply (closed.isClosedEmbedding_subtypeVal.isClosed_iff_preimage_isClosed ?_).mpr
-    · let inc := (Subtype.val : carrier → ℝ × ℝ)
-      have cover : inc ⁻¹' S = ⋃ a : ℕ × Fin 3, (inc ⁻¹' S ∩ range (edge a.1 a.2)) := by
-        ext z; constructor
-        · intro hz; obtain ⟨n, i, t, e⟩ := onto z; exact mem_iUnion.mpr ⟨(n, i), hz, t, e⟩
-        · intro hz; exact (mem_iUnion.mp hz).choose_spec.1
-      rw [cover]; apply (edge_presentation.1.subset (fun _ ↦ inter_subset_right)).isClosed_iUnion
-      intro a; have hc := h 1 a; rw [close_edge] at hc
-      have eq : inc ⁻¹' (S ∩ inc '' range (edge a.1 a.2)) = inc ⁻¹' S ∩ range (edge a.1 a.2) :=
-        (preimage_inter (f := inc)).trans (congrArg (fun T : Set carrier ↦ inc ⁻¹' S ∩ T)
-          (Set.preimage_image_eq (range (edge a.1 a.2))
-            (show Injective inc from Subtype.val_injective)))
-      exact eq ▸ hc.preimage (show Continuous inc from continuous_subtype_val)
-    · simpa using hS
+    apply (closed.isClosedEmbedding_subtypeVal.isClosed_iff_preimage_isClosed (by simpa)).mpr
+    have cover : (Subtype.val ⁻¹' S : Set carrier) =
+        ⋃ a : ℕ × Fin 3, Subtype.val ⁻¹' (S ∩ chart 1 a '' closedBall 0 1) := by
+      ext z; simpa [close_edge] using fun _ ↦ onto z
+    rw [cover]; exact (edge_presentation.1.subset fun a ↦ by
+      simp [close_edge, preimage_image_eq _ Subtype.val_injective]).isClosed_iUnion fun a ↦
+        (h 1 a).preimage continuous_subtype_val
   union' := by
     apply Subset.antisymm
-    · refine iUnion_subset fun d ↦ iUnion_subset fun a ↦ ?_
-      rcases d with _ | _ | n
-      · rintro _ ⟨u, _, rfl⟩; rcases a with ⟨n, b⟩
-        cases b <;> simp [chart, restricted, vertex, carrier]
-      · change chart 1 a '' closedBall 0 1 ⊆ carrier
-        rw [close_edge (a : ℕ × Fin 3)]; exact fun _ ⟨z, _, hz⟩ ↦ hz ▸ z.2
-      · exact nomatch a
+    · exact iUnion₂_subset fun
+        | 0, (n, b) => by cases b <;> simp [chart, restricted, vertex, carrier]
+        | 1, a => close_edge a ▸ Subtype.coe_image_subset _ _
+        | _ + 2, a => nomatch a
     · intro z hz; obtain ⟨n, i, t, e⟩ := onto ⟨z, hz⟩
-      apply mem_iUnion.mpr; refine ⟨1, mem_iUnion.mpr ⟨(n, i), ?_⟩⟩; rw [close_edge]
+      refine mem_iUnion₂.mpr ⟨1, (n, i), ?_⟩; rw [close_edge]
       exact ⟨⟨z, hz⟩, ⟨t, e⟩, rfl⟩
 
 @[instance_reducible] public def graph : CWComplex carrier := structureOn
