@@ -4,13 +4,17 @@ An *indexed counter grammar* $G = (N \cup \{S\}, T, P, S)$ consists of disjoint 
 
 - (S1) $S \to A\#$ with $A \in N$, and (S2) $S \to \varepsilon$;
 - (T1) $A g \to u_1 B_1 \beta_1 \cdots u_n B_n \beta_n u_{n+1}$ with $A \in N$ and $g$ either $\gamma$ or empty;
-- (T2) $A \# \to u_1 B_1 \beta_1 \# u_2 B_2 \beta_2 \cdots u_n B_n \beta_n u_{n+1}$ with $A \in N$ and $n \ge 1$, where $\#$ occurs once, after $\beta_1$.
+- (T2) $A \# \to u_1 B_1 \beta_1 \# u_2 B_2 \beta_2 \cdots u_n B_n \beta_n u_{n+1}$ with $A \in N$ and $n \ge 1$, where $\#$ occurs once on the right-hand side, after $\beta_1$.
 
-A sentential form is a word of terminals and of nonterminals each followed by a word over $I$. In *R-mode*, a derivation step rewrites the leftmost nonterminal, and $S$ is rewritten by (S1) or (S2). A (T1) rule $A g \to \Theta$ applies only when the counter word after $A$ is $\gamma^k\#$, with $k \ge 1$ if $g = \gamma$; if $g = \gamma$, one $\gamma$ is removed. The remaining counter word $\omega$ is appended to the counter word of the first nonterminal of the new sentential form: the first nonterminal of $\Theta$ if $\Theta$ has one, and otherwise the next nonterminal after the rewritten position. If no nonterminal is left, $\omega$ is discarded. So a single global counter is passed on rather than copied to every nonterminal. A (T2) rule $A\# \to \Theta$ applies when the counter word after $A$ is just $\#$, and replaces $A\#$ by $\Theta$. The language $L_R(G)$ is the set of terminal words derivable from $S$.
+A sentential form is either $S$ or a word of terminals and of nonterminals from $N$, each of these nonterminals followed by a word over $I$, its counter word. In *R-mode*, a derivation step rewrites the leftmost nonterminal, and $S$ is rewritten into $A\#$ by a production (S1) or into $\varepsilon$ by (S2). A (T1) rule $A g \to \Theta$ applies only when the counter word after $A$ is $\gamma^k\#$, with $k \ge 1$ if $g = \gamma$; if $g = \gamma$, one $\gamma$ is removed. The remaining counter word $\omega$ is appended to the counter word of the first nonterminal of the new sentential form: the first nonterminal of $\Theta$ if $\Theta$ has one, and otherwise the next nonterminal after the rewritten position. If no nonterminal is left, $\omega$ is discarded. A (T2) rule $A\# \to \Theta$ applies when the counter word after $A$ is just $\#$, and replaces $A\#$ by $\Theta$. The language $L_R(G)$ is the set of terminal words derivable from $S$ by finitely many such steps.
 
-## Depends on
+## Remarks
 
-None.
+The source's claims beyond the statement above.
+
+In R-mode the remaining counter word is passed on to one nonterminal, as long as one is left, rather than copied to every nonterminal.
+
+These remarks are not part of the formal statement.
 
 ## Sources
 
