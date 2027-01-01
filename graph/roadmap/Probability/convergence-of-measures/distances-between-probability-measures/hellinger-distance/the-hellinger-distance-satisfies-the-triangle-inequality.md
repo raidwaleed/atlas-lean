@@ -10,6 +10,10 @@ Moreover, if $d_{\mathrm{Hell}}(\mu_1, \mu_2) = 0$, then $\mu_1 = \mu_2$.
 
 See [The Hellinger distance is nonnegative](hellinger-dist-nonneg.md), [The Hellinger distance from a measure to itself is zero](hellinger-dist-self.md) and [The Hellinger distance is symmetric](hellinger-dist-comm.md).
 
+## Remarks
+
+The Hellinger distance is a metric on probability measures: this combines the two statements above with the facts that it is [nonnegative](hellinger-dist-nonneg.md), [zero from a measure to itself](hellinger-dist-self.md) and [symmetric](hellinger-dist-comm.md). This is not part of the formal statement.
+
 ## Sources
 
 - Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, Cambridge University Press, 2025, [doi:10.1017/9781108966351](https://doi.org/10.1017/9781108966351); read in the authors' prepublication version of August 16, 2024 (whose equation and theorem numbering matches the printed book), <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>: Section 7.1, after equation (7.5), p. 117. Use one dominating measure and the $L^2$ triangle inequality on square roots of densities. Divide the distance in (7.5) by $\sqrt2$ for the convention here.
