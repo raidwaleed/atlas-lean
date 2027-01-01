@@ -13,4 +13,5 @@ Mathematics Subject Classification (MSC2020): 11B34.
 - [Associativity of the sum convolution](sum-conv-assoc.md)
 - [Ordered representation count](ordered-representation-count.md)
 - [Positivity of the ordered representation count](ordered-representation-count-pos-iff.md)
+- [Representation counts of sets that grow faster than the square root](representation-counts-of-dense-sets.md)
 - [Ordered Representation Count coe finset](ordered-representation-count-coe-finset.md)
