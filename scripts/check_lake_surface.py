@@ -10,13 +10,37 @@ import tomllib
 from pathlib import Path
 from typing import NoReturn
 
+# The only tags of a release, besides `vX.Y.Z` itself, that a direct dependency may be pinned at: (name, repository,
+# tag). The same list as in scripts/bump/pinned_bump.py, which says how to add one; a test compares the two. Write no
+# release on its own here: a bump rewrites every "vX.Y.Z" in this file to the new release.
+ALLOWED_FIX_TAGS: tuple[tuple[str, str, str], ...] = (
+    ("Physlib", "leanprover-community/physlib", "v4.37.1-mathlib-compatible"),
+)
+# The repository of each direct dependency, as in scripts/bump/pinned_deps.json.
+REPOSITORIES = {
+    "mathlib": "leanprover-community/mathlib4",
+    "cslib": "leanprover/cslib",
+    "Physlib": "leanprover-community/physlib",
+}
+
 
 def fail(message: str) -> NoReturn:
     print(f"FAIL [build surface]: {message}", file=sys.stderr)
     raise SystemExit(1)
 
 
-def check_manifest() -> None:
+def release_of(name: str, repo: str | None, tag: object) -> object:
+    """The release that tag *tag* of dependency *name* from *repo* counts as: `vX.Y.Z` for a `vX.Y.Z-<word>` in
+    ALLOWED_FIX_TAGS, and any other value itself."""
+    if not isinstance(tag, str) or (name, repo, tag) not in ALLOWED_FIX_TAGS:
+        return tag
+    release, _, word = tag.partition("-")
+    return release if re.fullmatch(r"v\d+\.\d+\.\d+", release) and word and not word.startswith("rc") else tag
+
+
+def check_manifest(tags: dict[str, str]) -> None:
+    """Hold lake-manifest.json to the approved sources and commits, the direct dependencies to their lakefile
+    *tags* by name."""
     path = Path("lake-manifest.json")
     try:
         with path.open() as manifest_file:
@@ -133,21 +157,21 @@ def check_manifest() -> None:
             fail(f"manifest package {name} is not pinned to a commit")
 
     mathlib = packages[names.index("mathlib")]
-    if mathlib.get("inputRev") != "v4.36.0" or mathlib.get("rev") != (
+    if mathlib.get("inputRev") != tags["mathlib"] or mathlib.get("rev") != (
         "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
     ):
         fail("manifest Mathlib revision does not match lakefile.toml")
     if mathlib.get("inherited") is not False:
         fail("Mathlib must be the root package's direct dependency")
     cslib = packages[names.index("cslib")]
-    if cslib.get("inputRev") != "v4.36.0" or cslib.get("rev") != (
+    if cslib.get("inputRev") != tags["cslib"] or cslib.get("rev") != (
         "22b39634cb3dc80d829683ad1f65c5680b722309"
     ):
         fail("manifest CSLib revision does not match lakefile.toml")
     if cslib.get("inherited") is not False:
         fail("CSLib must be a direct root dependency")
     physlib = packages[names.index("Physlib")]
-    if physlib.get("inputRev") != "v4.36.0" or physlib.get("rev") != (
+    if physlib.get("inputRev") != tags["Physlib"] or physlib.get("rev") != (
         "7d983883c51c3b2519026b9fff4a1d9d6bc44ad2"
     ):
         fail("manifest Physlib revision does not match lakefile.toml")
@@ -213,8 +237,17 @@ def main() -> None:
             "rev": "v4.36.0",
         },
     ]
-    if config.get("require") != expected_requirements:
-        fail("the root package may depend only on pinned public releases")
+    requirements = config.get("require")
+    if not isinstance(requirements, list) or not all(
+        isinstance(entry, dict) and isinstance(entry.get("name"), str) for entry in requirements
+    ):
+        fail("root requirements must be declared as an array of tables with a name")
+    releases = [
+        {**entry, "rev": release_of(entry["name"], REPOSITORIES.get(entry["name"]), entry.get("rev"))}
+        for entry in requirements
+    ]
+    if releases != expected_requirements:
+        fail("the root package may depend only on pinned public releases and the tags in ALLOWED_FIX_TAGS")
 
     expected_globs = {
         "CSLibExt": ["CSLibExt.+"],
@@ -255,7 +288,7 @@ def main() -> None:
         if library.get("srcDir") != src_dir:
             fail(f"{name} must keep its sources in {src_dir}/{name} (srcDir = \"{src_dir}\")")
 
-    check_manifest()
+    check_manifest({entry["name"]: entry["rev"] for entry in requirements})
     print("ok [build surface]: the root Lake build graph is the approved one.")
 
 

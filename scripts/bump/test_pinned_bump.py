@@ -4,11 +4,15 @@ No network, no git, no Lake. Run:
 python3 scripts/bump/test_pinned_bump.py
 """
 
+import argparse
+import ast
 import contextlib
+import hashlib
 import io
 import json
 import os
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -23,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pinned_bump
 from pinned_bump import GitHub, apply_pin_edits, current_tag, load_config, select_target
 
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 CONFIG = {
     "toolchain_repo": "leanprover/lean4",
     "deps": [
@@ -48,6 +53,18 @@ SHAS = {
     ("leanprover-community/physlib", "v4.36.0"): "8" * 40,
     ("leanprover-community/repl", "v4.35.0"): "9" * 40,
     ("leanprover-community/repl", "v4.36.0"): "a" * 40,
+}
+# Physlib's tag in ALLOWED_FIX_TAGS, and tags that the list doesn't have.
+FIX_TAG = "v4.37.1-mathlib-compatible"
+UNLISTED_TAGS = (
+    "v4.37.1-beta", "v4.37.1-beta1", "v4.37.1-alpha1", "v4.37.1-pre1", "v4.37.1-dev", "v4.37.1-nightly-2026-12-30",
+    "v4.37.1-test", "v4.37.1-release-candidate", "v4.37.1-rc1", "v4.37.1-fix", "main")
+# Every repository has all of them, a fork of Physlib's included, so that nothing but the list refuses one.
+SHAS |= {
+    (slug, tag): hashlib.sha256(f"{slug} {tag}".encode()).hexdigest()[:40]
+    for slug in ("leanprover/lean4", "leanprover-community/mathlib4", "leanprover/cslib",
+                 "leanprover-community/physlib", "leanprover-community/repl", "attacker/physlib")
+    for tag in ("v4.37.1", FIX_TAG, *UNLISTED_TAGS, "v4.38.0-rc1", "v4.38.0")
 }
 
 BATTERIES = {
@@ -100,7 +117,7 @@ class FakeGitHub(GitHub):
         # the repository's tags in the real client.
         return self.__dict__.setdefault("_tag_calls", [])
 
-    def successful_master_build_run(self, slug, sha):
+    def successful_build_run(self, slug, sha):
         return self._run_id
 
     def contents(self, slug, path, ref):
@@ -163,6 +180,13 @@ def write_tree(root: Path, tag: str, *, tamper_toolchain=False, tamper_transitiv
         json.dumps({"version": "1.3.0", "packages": direct + transitive}, indent=1))
 
 
+def policy_at(tag):
+    """This checkout's pin-policy file, at release *tag*. The checkout itself can be at a release candidate (a
+    preview branch), which the rules of a bump don't match."""
+    text = (REPO_ROOT / "scripts" / "check_lake_surface.py").read_text()
+    return re.sub(r'"v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?"', f'"{tag}"', text)
+
+
 class SelectTests(unittest.TestCase):
     def test_noop_when_a_dep_has_no_new_tag(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -223,6 +247,21 @@ class SelectTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 select_target(client, root, CONFIG, manual="v4.36.0", allow_rc=True)
 
+    def test_selects_no_tag_but_a_final_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_tree(root, "v4.35.0")
+            client = FakeGitHub(tags={
+                slug: ["v4.35.0", "v4.36.0", FIX_TAG, *UNLISTED_TAGS, "v4.38.0-rc1"] for slug in [
+                    "leanprover/lean4", "leanprover-community/mathlib4", "leanprover/cslib"]})
+            self.assertEqual(select_target(client, root, CONFIG)[0], "v4.36.0")
+            # A release candidate is a target only by name and with --allow-rc; a tag that fixes a release never is.
+            self.assertEqual(
+                select_target(client, root, CONFIG, manual="v4.38.0-rc1", allow_rc=True)[0], "v4.38.0-rc1")
+            for manual in ("v4.38.0-rc1", FIX_TAG):
+                with self.subTest(manual=manual), self.assertRaisesRegex(ValueError, "is not a version tag"):
+                    select_target(client, root, CONFIG, manual=manual)
+
     def test_bump_branch_uses_target_syntax_not_allow_rc(self):
         self.assertEqual(pinned_bump.bump_branch("v4.36.0"), "bump-pinned/v4.36.0")
         self.assertEqual(pinned_bump.bump_branch("v4.36.0-rc1"),
@@ -251,9 +290,7 @@ class EditTests(unittest.TestCase):
             with open(root / "README.md", "a", encoding="utf-8") as f:
                 f.write("https://github.com/leanprover/lean4/releases/tag/v4.35.0\n")
             (root / "scripts").mkdir()
-            policy_src = repo_root / real_config["pin_policy"]["path"]
-            (root / real_config["pin_policy"]["path"]).write_text(
-                policy_src.read_text())
+            (root / real_config["pin_policy"]["path"]).write_text(policy_at("v4.35.0"))
             changed = apply_pin_edits(root, real_config, "v4.35.0", "v4.36.0", shas)
             self.assertIn("scripts/check_lake_surface.py", changed)
             readme = (root / "README.md").read_text()
@@ -568,7 +605,7 @@ class GuardTests(unittest.TestCase):
             # file at the old pins, and the PR the file with the new
             # tag/SHAs applied (or a tampered / stale variant).
             pin_policy = real_config["pin_policy"]
-            real_policy = (repo_root / pin_policy["path"]).read_text()
+            real_policy = policy_at("v4.35.0")
             (base / "scripts").mkdir(exist_ok=True)
             (base / pin_policy["path"]).write_text(real_policy)
             shas = {d["name"]: SHAS[(d["repo"], "v4.36.0")] for d in real_config["deps"]}
@@ -1691,6 +1728,430 @@ class GuardTests(unittest.TestCase):
         self.assertIn("f" * 40, out)
 
 
+class OwnTagTests(unittest.TestCase):
+    """A dependency at a tag of ALLOWED_FIX_TAGS, which fixes its release tag: Physlib's v4.37.1-mathlib-compatible."""
+
+    PHYSLIB = "leanprover-community/physlib"
+    OWN = {"Physlib": FIX_TAG}
+    ASKED = ("--dep-tag", f"Physlib={FIX_TAG}")
+    PINS = ("lean-toolchain", "lakefile.toml", "lake-manifest.json")
+
+    def setUp(self):
+        self.config = load_config(REPO_ROOT)
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.client = FakeGitHub(
+            tags={slug: [tag for (repo, tag) in SHAS if repo == slug] for (slug, _) in SHAS},
+            upstream={(slug, sha): upstream_manifest(["batteries", "Qq"]) for (slug, _), sha in SHAS.items()})
+
+    def listed(self, *entry):
+        """ALLOWED_FIX_TAGS with one more (name, repository, tag), during a `with` block."""
+        return mock.patch.object(pinned_bump, "ALLOWED_FIX_TAGS", (*pinned_bump.ALLOWED_FIX_TAGS, entry))
+
+    def lake_update(self, root):
+        """The direct manifest entries `lake update` writes for the lakefile."""
+        path = root / "lake-manifest.json"
+        manifest = json.loads(path.read_text())
+        repos = {dep["name"]: dep["repo"] for dep in self.config["deps"]}
+        for name, tag in pinned_bump.dep_tags(root, self.config).items():
+            entry = next(p for p in manifest["packages"] if p["name"] == name)
+            entry.update(rev=SHAS[(repos[name], tag)], inputRev=tag)
+        path.write_text(json.dumps(manifest, indent=1))
+
+    def tree(self, name, release, own=None):
+        """A checkout at *release*, with the dependencies' *own* tags, whether the list has them or not."""
+        root = self.folder / name
+        (root / "scripts" / "bump").mkdir(parents=True)
+        write_tree(root, "v4.35.0", config=self.config)
+        with open(root / "README.md", "a", encoding="utf-8") as f:
+            f.write("https://github.com/leanprover/lean4/releases/tag/v4.35.0\n")
+        (root / self.config["pin_policy"]["path"]).write_text(policy_at("v4.35.0"))
+        (root / pinned_bump.CONFIG_FILE).write_text(json.dumps(self.config))
+        shas = pinned_bump.resolve_shas(self.client, self.config, release, own or {})
+        apply_pin_edits(root, self.config, "v4.35.0", release, shas, own)
+        self.lake_update(root)
+        return root
+
+    def added(self, base, name, repo, tag):
+        """*base* with a new dependency *name*, from *repo* at *tag*, and its configuration."""
+        root = self.folder / f"{name}-{repo.partition('/')[0]}-{tag}"
+        shutil.copytree(base, root)
+        config = {**self.config, "deps": [*self.config["deps"], {"name": name, "repo": repo}]}
+        (root / pinned_bump.CONFIG_FILE).write_text(json.dumps(config))
+        with open(root / "lakefile.toml", "a", encoding="utf-8") as f:
+            f.write(f'\n[[require]]\nname = "{name}"\ngit = "https://github.com/{repo}"\nrev = "{tag}"\n')
+        path = root / "lake-manifest.json"
+        manifest = json.loads(path.read_text())
+        manifest["packages"].append({
+            "name": name, "type": "git", "url": f"https://github.com/{repo}", "rev": SHAS[(repo, tag)],
+            "inputRev": tag, "inherited": False, "configFile": "lakefile.toml", "manifestFile": "lake-manifest.json",
+            "scope": "", "subDir": None})
+        path.write_text(json.dumps(manifest, indent=1))
+        return root, config
+
+    def guard(self, base, pr, changed=PINS):
+        """The guard's exit status and output for *pr* on *base*."""
+        names = self.folder / "changed.txt"
+        names.write_text("".join(f"{path}\n" for path in changed))
+        with mock.patch.object(pinned_bump, "GitHub", lambda: self.client), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            status = pinned_bump.cmd_guard(argparse.Namespace(
+                base=str(base), merge_base=str(base), pr=str(pr), changed_files=str(names)))
+        return status, out.getvalue()
+
+    def prepare(self, root, *command):
+        """Exit status and output of `prepare` with *command*, with `lake update` simulated."""
+        def lake(cmd, *, cwd):
+            self.assertEqual(cmd, ["lake", "update"])
+            self.lake_update(cwd)
+
+        out = io.StringIO()
+        with mock.patch.object(pinned_bump, "GitHub", lambda: self.client), \
+                mock.patch.object(pinned_bump, "run", lake), contextlib.chdir(root), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            status = pinned_bump.main(["prepare", *command])
+        return status, out.getvalue()
+
+    def publish(self, base, root, *command):
+        """Exit status and output of a publish job's *command* on *root*, prepared from *base*."""
+        out = io.StringIO()
+        with mock.patch.object(pinned_bump, "GitHub", lambda: self.client), \
+                mock.patch.object(pinned_bump, "_git_show", lambda _, path: (base / path).read_text()), \
+                mock.patch.object(pinned_bump, "push_branch"), \
+                mock.patch.object(pinned_bump, "run", lambda cmd, **_: ""), \
+                mock.patch.dict(os.environ, {
+                    "APP_TOKEN": "none", "PREPARE_BASE_SHA": "", "RUNNER_TEMP": str(self.folder)}), \
+                contextlib.chdir(root), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            status = pinned_bump.main(list(command))
+        return status, out.getvalue()
+
+    def test_unrelated_changes_pass_while_main_is_at_such_a_tag(self):
+        main = self.tree("main", "v4.37.1", self.OWN)
+        self.assertEqual(current_tag(main, self.config), "v4.37.1")
+        self.assertEqual(self.guard(main, main, ["docs/page.md"]),
+                         (0, "guard: PASS - no pin files changed\n"))
+
+    def test_a_bump_to_such_a_tag_passes_and_names_it(self):
+        base, pr = self.tree("base", "v4.36.0"), self.tree("pr", "v4.37.1", self.OWN)
+        self.assertEqual(self.guard(base, pr), (
+            0, f"guard: PASS - pinned bump v4.36.0 -> v4.37.1 validated, Physlib at {FIX_TAG}\n"))
+
+    def test_the_next_bump_returns_to_the_release_tags(self):
+        base = self.tree("base", "v4.37.1", self.OWN)
+        self.assertEqual(self.guard(base, self.tree("pr", "v4.38.0")),
+                         (0, "guard: PASS - pinned bump v4.37.1 -> v4.38.0 validated\n"))
+        # The tag that fixes v4.37.1 is no tag of v4.38.0.
+        status, out = self.guard(base, self.tree("kept", "v4.38.0", self.OWN))
+        self.assertEqual(status, 1)
+        self.assertIn("pinned tags disagree", out)
+
+    def test_no_dependency_moves_within_a_release(self):
+        # Only the checks of a bump would notice that nobody has built Mathlib's other tag.
+        self.client.successful_build_run = lambda slug, sha: None
+        with self.listed("mathlib", "leanprover-community/mathlib4", "v4.37.1-fix"):
+            for name, before, after in (("mathlib", {}, {"mathlib": "v4.37.1-fix"}),
+                                        ("Physlib", {}, self.OWN), ("Physlib", self.OWN, {})):
+                with self.subTest(name=name, before=before):
+                    base = self.tree(f"{name}-{len(before)}-base", "v4.37.1", before)
+                    status, out = self.guard(base, self.tree(f"{name}-{len(before)}-pr", "v4.37.1", after))
+                    self.assertEqual(status, 1)
+                    self.assertIn(f"lakefile.toml require {name} changed within a release", out)
+                    self.assertIn(f"{name}: manifest entry changed within a release in ['inputRev', 'rev']", out)
+
+    def test_no_commit_moves_within_a_release(self):
+        # Mathlib's repository moved the tag itself, and the manifest follows it.
+        base, pr = self.tree("base", "v4.37.1"), self.tree("pr", "v4.37.1")
+        mathlib = "leanprover-community/mathlib4"
+        with mock.patch.dict(SHAS, {(mathlib, "v4.37.1"): SHAS[(mathlib, "v4.37.1-fix")]}):
+            self.lake_update(pr)
+            self.assertEqual(self.guard(base, pr), (
+                1, "guard: FAIL\n  - mathlib: manifest entry changed within a release in ['rev']\n"))
+
+    def test_a_moved_or_deleted_tag_stops_pin_changes_until_the_next_bump(self):
+        main, pr, bump = (self.tree("main", "v4.37.1", self.OWN), self.tree("pr", "v4.37.1", self.OWN),
+                          self.tree("bump", "v4.38.0"))
+        with open(pr / "lakefile.toml", "a", encoding="utf-8") as f:
+            f.write('\n[[lean_lib]]\nname = "NewExt"\n')
+        self.assertEqual(self.guard(main, pr)[0], 0)
+        # Once the tag is deleted, a change to a file that a bump rewrites fails too: the guard looks up its commit.
+        for commit, problem, readme in ((SHAS[(self.PHYSLIB, "v4.37.1")], "!= tag SHA", 0),
+                                        (None, f"could not resolve tag SHA for Physlib {FIX_TAG}", 1)):
+            with self.subTest(commit=commit), mock.patch.dict(SHAS, {(self.PHYSLIB, FIX_TAG): commit}):
+                status, out = self.guard(main, pr)
+                self.assertEqual(status, 1)
+                self.assertIn(problem, out)
+                self.assertEqual(self.guard(main, main, ["README.md"])[0], readme)
+                self.assertEqual(self.guard(main, main, ["docs/page.md"])[0], 0)
+                self.assertEqual(self.guard(main, bump)[0], 0)
+
+    def test_the_release_tag_itself_need_not_exist(self):
+        tag_sha = self.client.tag_sha
+        self.client.tag_sha = lambda slug, tag: (
+            None if (slug, tag) == (self.PHYSLIB, "v4.37.1") else tag_sha(slug, tag))
+        main = self.tree("main", "v4.37.1", self.OWN)
+        self.assertEqual(self.guard(self.tree("base", "v4.36.0"), main)[0], 0)
+        # Once it's on main, a pull request that edits a file the bump rewrites, then one that touches the pins.
+        pr = self.tree("pr", "v4.37.1", self.OWN)
+        policy = self.config["pin_policy"]["path"]
+        (pr / policy).write_text((pr / policy).read_text() + "\n# A note.\n")
+        self.assertEqual(self.guard(main, pr, [policy]), (0, "guard: PASS - no pin files changed\n"))
+        self.assertEqual(self.guard(main, pr, [policy, *self.PINS])[0], 0)
+
+    def test_mathlib_s_build_is_that_of_the_tag_it_is_at(self):
+        mathlib, tag = "leanprover-community/mathlib4", "v4.37.1-fix"
+        self.client.successful_build_run = lambda slug, sha: 7 if sha == SHAS[(mathlib, tag)] else None
+        with self.listed("mathlib", mathlib, tag):
+            base, pr = self.tree("base", "v4.36.0"), self.tree("pr", "v4.37.1", {"mathlib": tag})
+            self.assertEqual(self.guard(base, pr)[0], 0)
+            self.assertIn("mathlib v4.37.1 has no successful push build on master or stable",
+                          self.guard(base, self.tree("plain", "v4.37.1"))[1])
+            root = self.tree("root", "v4.36.0")
+            asked = ("v4.37.1", "--dep-tag", f"mathlib={tag}")
+            self.assertEqual(self.prepare(root, *asked)[0], 0)
+            self.assertEqual(self.publish(base, root, "validate-prepared", *asked)[0], 0)
+
+    def test_the_manifest_must_be_at_the_tag_the_lakefile_names(self):
+        base, pr = self.tree("base", "v4.36.0"), self.tree("pr", "v4.37.1", self.OWN)
+        lakefile = (pr / "lakefile.toml").read_text()
+        # The lakefile names the release tag, and the manifest the tag that fixes it.
+        (pr / "lakefile.toml").write_text(lakefile.replace(f'rev = "{FIX_TAG}"', 'rev = "v4.37.1"'))
+        status, out = self.guard(base, pr)
+        self.assertEqual(status, 1)
+        self.assertIn(f"Physlib: inputRev {FIX_TAG!r} != 'v4.37.1'", out)
+        # The other way round.
+        self.lake_update(pr)
+        (pr / "lakefile.toml").write_text(lakefile)
+        status, out = self.guard(base, pr)
+        self.assertEqual(status, 1)
+        release, fixed = (SHAS[(self.PHYSLIB, tag)] for tag in ("v4.37.1", FIX_TAG))
+        self.assertIn(f"Physlib: rev {release!r} != tag SHA {fixed}", out)
+
+    def test_no_other_tag_passes(self):
+        # Each tag exists, and the manifest has its commit: nothing but the list refuses the pull request.
+        base = self.tree("base", "v4.36.0")
+        for name, tag in (*(("Physlib", tag) for tag in UNLISTED_TAGS), ("cslib", FIX_TAG), ("mathlib", FIX_TAG)):
+            with self.subTest(name=name, tag=tag):
+                pr = self.tree(f"{name}-{tag}", "v4.37.1", {name: tag})
+                status, out = self.guard(base, pr)
+                self.assertEqual(status, 1)
+                self.assertIn("pinned tags disagree", out)
+                self.assertEqual(pinned_bump.verify_manifest(self.client, pr, self.config, "v4.37.1"), [
+                    f"{name}: lakefile.toml rev {tag!r} is neither v4.37.1 nor a tag that ALLOWED_FIX_TAGS lists "
+                    "for it"])
+        # The toolchain has no such tag: it is always the release.
+        pr = self.tree("toolchain", "v4.37.1", self.OWN)
+        (pr / "lean-toolchain").write_text(f"leanprover/lean4:{FIX_TAG}\n")
+        self.assertIn("pinned tags disagree", self.guard(base, pr)[1])
+
+    def test_a_new_dependency_is_at_the_release_or_at_a_listed_tag(self):
+        main, repo = self.tree("main", "v4.37.1", self.OWN), "leanprover-community/repl"
+        changed = (*self.PINS, pinned_bump.CONFIG_FILE)
+        for tag in ("v4.37.1", *UNLISTED_TAGS, FIX_TAG):
+            with self.subTest(tag=tag):
+                pr, config = self.added(main, "repl", repo, tag)
+                problems = [] if tag == "v4.37.1" else [
+                    f"lakefile.toml require repl is at {tag!r}; a new dependency must be at v4.37.1 or at a tag that "
+                    "ALLOWED_FIX_TAGS lists for it"]
+                self.assertEqual(
+                    pinned_bump.check_lakefile_sources(main, pr, self.config, config, "v4.37.1"), problems)
+                self.assertEqual(self.guard(main, pr, changed)[0], len(problems))
+        with self.listed("repl", repo, "v4.37.1-fix"):
+            self.assertEqual(self.guard(main, self.folder / "repl-leanprover-community-v4.37.1-fix", changed), (
+                0, f"guard: PASS - same-pin change at v4.37.1 validated, Physlib at {FIX_TAG}, repl at v4.37.1-fix\n"))
+
+    def test_a_listed_tag_counts_for_its_repository_alone(self):
+        # Main doesn't have Physlib yet. A pull request adds it, from Physlib or from a fork that has the same tag.
+        rules = self.config["pin_policy"]["replacements"]
+        self.config = {**self.config, "deps": [dep for dep in self.config["deps"] if dep["name"] != "Physlib"],
+                       "pin_policy": {**self.config["pin_policy"],
+                                      "replacements": [rule for rule in rules if "physlib" not in rule["pattern"]]}}
+        main = self.tree("main", "v4.37.1")
+        for repo, problems in ((self.PHYSLIB, 0), ("attacker/physlib", 1)):
+            with self.subTest(repo=repo), mock.patch.object(pinned_bump, "load_config", lambda root: self.config):
+                pr, config = self.added(main, "Physlib", repo, FIX_TAG)
+                self.assertEqual(self.guard(main, pr, (*self.PINS, pinned_bump.CONFIG_FILE))[0], problems)
+                self.assertEqual(
+                    len(pinned_bump.check_lakefile_sources(main, pr, self.config, config, "v4.37.1")), problems)
+                self.assertEqual(len(pinned_bump.verify_manifest(self.client, pr, config, "v4.37.1")), problems)
+
+    def test_prepare_pins_the_tag_it_is_given(self):
+        root = self.tree("root", "v4.36.0")
+        status, out = self.prepare(root, "v4.37.1", *self.ASKED)
+        self.assertEqual(status, 0, out)
+        self.assertIn(f"v4.37.1, Physlib at {FIX_TAG}", out)
+        self.assertEqual(pinned_bump.dep_tags(root, self.config),
+                         {"mathlib": "v4.37.1", "cslib": "v4.37.1", **self.OWN})
+        policy = (root / self.config["pin_policy"]["path"]).read_text()
+        self.assertEqual([policy.count(SHAS[(self.PHYSLIB, tag)]) for tag in (FIX_TAG, "v4.37.1")], [1, 0])
+        self.assertEqual(self.guard(self.tree("base", "v4.36.0"), root)[0], 0)
+
+    def test_no_other_tag_can_be_asked_for(self):
+        no_such_tag = "ALLOWED_FIX_TAGS lists no such tag of"
+        refused = [([f"Physlib={tag}"], f"{no_such_tag} Physlib for v4.37.1")
+                   for tag in (*UNLISTED_TAGS, "v4.36.0", "v4.37.1", "")] + [
+            (["Physlib"], f"{no_such_tag} Physlib for v4.37.1"),
+            ([f"cslib={FIX_TAG}"], f"{no_such_tag} cslib for v4.37.1"),
+            ([f"repl={FIX_TAG}"], "'repl' is not a pinned dependency"),
+            ([f"Physlib={FIX_TAG}"] * 2, "or given twice")]
+        base, root = self.tree("base", "v4.36.0"), self.tree("root", "v4.36.0")
+        prepared = self.tree("prepared", "v4.37.1", self.OWN)
+        before = {path: (root / path).read_text() for path in self.PINS}
+        for given, problem in refused:
+            with self.subTest(given=given):
+                asked = ("v4.37.1", *(arg for tag in given for arg in ("--dep-tag", tag)))
+                for status, out in (self.prepare(root, *asked),
+                                    self.publish(base, prepared, "validate-prepared", *asked),
+                                    self.publish(base, prepared, "finish", *asked)):
+                    self.assertNotEqual(status, 0)
+                    self.assertIn(problem, out)
+        with self.listed("Physlib", self.PHYSLIB, "v4.37.1-gone"):
+            self.assertIn(f"v4.37.1 is missing in: {self.PHYSLIB}",
+                          self.prepare(root, "v4.37.1", "--dep-tag", "Physlib=v4.37.1-gone")[1])
+        self.assertEqual({path: (root / path).read_text() for path in self.PINS}, before)
+        self.assertFalse((self.folder / "bump-pr-body.md").exists())
+
+    def test_a_release_candidate_takes_no_other_tag(self):
+        # A preview: prepare and validate-prepared take a release candidate with --allow-rc, and the guard never does.
+        base, root = self.tree("base", "v4.37.1", self.OWN), self.tree("root", "v4.37.1", self.OWN)
+        target, allowed = "v4.38.0-rc1", ("v4.38.0-rc1", "--allow-rc")
+        for tag in (FIX_TAG, f"{target}-fix", "v4.38.0"):
+            with self.subTest(tag=tag):
+                self.assertIn(f"ALLOWED_FIX_TAGS lists no such tag of Physlib for {target}",
+                              self.prepare(root, *allowed, "--dep-tag", f"Physlib={tag}")[1])
+        self.assertIn("is not a version tag", self.prepare(root, target)[1])
+        status, out = self.prepare(root, *allowed)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(set(pinned_bump.dep_tags(root, self.config).values()), {target})
+        self.assertEqual(self.publish(base, root, "validate-prepared", *allowed)[0], 0)
+        self.assertEqual(self.publish(base, root, "validate-prepared", target)[0], 1)
+        status, out = self.guard(base, root)
+        self.assertEqual(status, 1)
+        self.assertIn(f"PR tag {target!r} is not a final release tag", out)
+
+    def test_the_pull_request_names_each_dependency_s_tag(self):
+        base, root = self.tree("base", "v4.36.0"), self.tree("root", "v4.37.1", self.OWN)
+        status, out = self.publish(base, root, "finish", "v4.37.1", *self.ASKED)
+        self.assertEqual(status, 0, out)
+        body = (self.folder / "bump-pr-body.md").read_text()
+        mathlib, physlib = SHAS[("leanprover-community/mathlib4", "v4.37.1")], SHAS[(self.PHYSLIB, FIX_TAG)]
+        self.assertIn(f"| mathlib | `v4.36.0` | `v4.37.1` | {mathlib} |", body)
+        self.assertIn(f"| Physlib | `v4.36.0` | `{FIX_TAG}` | {physlib} |", body)
+
+    def test_a_prepared_tree_doesn_t_choose_its_tags(self):
+        base, plain = self.tree("base", "v4.36.0"), self.tree("plain", "v4.37.1")
+        own = self.tree("own", "v4.37.1", self.OWN)
+        # The lakefile names a tag that nobody asked for, or not the one somebody asked for.
+        for root, options, problem in (
+                (own, (), f"prepared tree has Physlib at {FIX_TAG}, not v4.37.1"),
+                (plain, self.ASKED, f"prepared tree has Physlib at v4.37.1, not {FIX_TAG}")):
+            for command in ("validate-prepared", "finish"):
+                with self.subTest(root=root.name, command=command):
+                    status, out = self.publish(base, root, command, "v4.37.1", *options)
+                    self.assertNotEqual(status, 0)
+                    self.assertIn(problem, out)
+        self.assertFalse((self.folder / "bump-pr-body.md").exists())
+        for root, options in ((own, self.ASKED), (plain, ())):
+            self.assertEqual(self.publish(base, root, "validate-prepared", "v4.37.1", *options), (
+                0, "validate-prepared: OK - prepared tree for v4.37.1 revalidated\n"))
+
+
+class FixTagListTests(unittest.TestCase):
+    """ALLOWED_FIX_TAGS, and its copy in check_lake_surface.py, which stands alone."""
+
+    def setUp(self):
+        self.config = load_config(REPO_ROOT)
+        self.policy = runpy.run_path(str(REPO_ROOT / "scripts" / "check_lake_surface.py"))
+
+    def test_both_scripts_have_the_same_list(self):
+        self.assertEqual(self.policy["ALLOWED_FIX_TAGS"], pinned_bump.ALLOWED_FIX_TAGS)
+        repos = {dep["name"]: dep["repo"] for dep in self.config["deps"]}
+        self.assertEqual(self.policy["REPOSITORIES"], repos)
+        for name, repo, tag in pinned_bump.ALLOWED_FIX_TAGS:
+            with self.subTest(tag=tag):
+                self.assertEqual(repos.get(name, repo), repo)
+                self.assertTrue(pinned_bump.is_final(pinned_bump.release_of(name, repo, tag)))
+
+    def test_only_a_listed_tag_counts_as_the_release_it_fixes(self):
+        physlib = ("Physlib", "leanprover-community/physlib")
+        others = [(*physlib, tag) for tag in (
+            *UNLISTED_TAGS, "v4.37.1", f"{FIX_TAG}2", f"{FIX_TAG}\n", FIX_TAG.upper(), "")]
+        others += [("cslib", "leanprover/cslib", FIX_TAG), ("cslib", physlib[1], FIX_TAG),
+                   ("physlib", physlib[1], FIX_TAG), ("Physlib", "attacker/physlib", FIX_TAG)]
+        # Nobody should list these. If somebody does, they count as no release.
+        malformed = [(*physlib, tag) for tag in (
+            "v4.37.1-rc1", "v4.37.1-rc1-fix", "v4.37.1-", "v4.37.1", "v4.37-fix", "main")]
+        for release_of in (pinned_bump.release_of, self.policy["release_of"]):
+            with self.subTest(file=release_of.__code__.co_filename):
+                self.assertEqual(release_of(*physlib, FIX_TAG), "v4.37.1")
+                for case in others:
+                    self.assertEqual(release_of(*case), case[2], case)
+                with mock.patch.dict(release_of.__globals__, ALLOWED_FIX_TAGS=tuple(malformed)):
+                    for case in malformed:
+                        self.assertEqual(release_of(*case), case[2], case)
+
+    def test_a_bump_leaves_the_copy_as_it_is(self):
+        def assignment(text):
+            """The list's assignment, as *text* has it."""
+            return next(ast.get_source_segment(text, node) for node in ast.parse(text).body
+                        if isinstance(node, ast.AnnAssign) and node.target.id == "ALLOWED_FIX_TAGS")
+
+        text = policy_at("v4.36.0")
+        before = assignment(text)
+        for target in ("v4.37.1", "v4.38.0"):
+            shas = {dep["name"]: SHAS[(dep["repo"], target)] for dep in self.config["deps"]}
+            text = pinned_bump.apply_replacements_to_text(
+                text, self.config["pin_policy"]["replacements"], target, shas)
+            self.assertEqual(text.count(f'"{target}"'), len(shas))
+            self.assertEqual(assignment(text), before)
+        self.assertEqual(ast.literal_eval(ast.parse(before).body[0].value), pinned_bump.ALLOWED_FIX_TAGS)
+
+
+class MathlibBuildTests(unittest.TestCase):
+    """Which of Mathlib's builds shows that a commit's oleans are published."""
+
+    REPO, SHA = "leanprover-community/mathlib4", "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
+    # GitHub's answer for Mathlib v4.37.1, without the fields that say nothing about the build.
+    RUN = {
+        "id": 50305387896, "name": "continuous integration", "path": ".github/workflows/build.yml",
+        "head_branch": "stable", "head_sha": SHA, "event": "push", "status": "completed", "conclusion": "success",
+        "repository": {"id": 365697493, "full_name": REPO, "fork": False},
+        "head_repository": {"id": 365697493, "full_name": REPO, "fork": False},
+    }
+
+    def run_id(self, *runs):
+        client = GitHub("example/repo")
+        answer = {"total_count": len(runs), "workflow_runs": list(runs)}
+        with mock.patch.object(client, "api", return_value=answer) as api:
+            found = client.successful_build_run(self.REPO, self.SHA)
+        api.assert_called_once_with(
+            f"repos/{self.REPO}/actions/workflows/build.yml/runs?head_sha={self.SHA}&event=push&per_page=20")
+        return found
+
+    def test_a_build_on_master_or_stable_counts(self):
+        # A patch release is built on `stable` alone.
+        self.assertEqual(self.run_id(self.RUN), 50305387896)
+        self.assertEqual(self.run_id({**self.RUN, "head_branch": "master"}), 50305387896)
+        self.assertEqual(self.run_id({**self.RUN, "id": 1, "head_branch": "staging"}, {**self.RUN, "id": 2}), 2)
+
+    def test_no_other_build_counts(self):
+        self.assertIsNone(self.run_id())
+        for field, values in {
+                "head_branch": ("staging", "v4.37.1", None),
+                "status": ("in_progress", "queued", None),
+                "conclusion": ("failure", "cancelled", None),
+                # The query asks for these three, but a run is never taken on the query's word.
+                "event": ("pull_request", "workflow_dispatch", None),
+                "head_sha": ("4" * 40, None),
+                "repository": ({"full_name": "attacker/mathlib4"}, {}, None)}.items():
+            for value in values:
+                with self.subTest(**{field: value}):
+                    self.assertIsNone(self.run_id({**self.RUN, field: value}))
+            with self.subTest(without=field):
+                self.assertIsNone(self.run_id({key: value for key, value in self.RUN.items() if key != field}))
+
+
 class PushTests(unittest.TestCase):
     def test_run_redacts_secrets_in_error(self):
         import subprocess
@@ -1780,8 +2241,7 @@ class ValidatePreparedTests(unittest.TestCase):
         with open(base / "README.md", "a", encoding="utf-8") as f:
             f.write("https://github.com/leanprover/lean4/releases/tag/v4.35.0\n")
         (base / "scripts").mkdir()
-        (base / real_config["pin_policy"]["path"]).write_text(
-            (repo_root / real_config["pin_policy"]["path"]).read_text())
+        (base / real_config["pin_policy"]["path"]).write_text(policy_at("v4.35.0"))
         shutil.copytree(base, prepared)
         shas = {d["name"]: SHAS[(d["repo"], "v4.36.0")]
                 for d in real_config["deps"]}
@@ -1865,7 +2325,7 @@ class ValidatePreparedTests(unittest.TestCase):
 class ValidatePreparedGitTests(unittest.TestCase):
     """cmd_validate_prepared end-to-end via git HEAD as the base tree."""
 
-    def _repo(self, tmp, *, tamper=False):
+    def _repo(self, tmp, target, *, tamper=False):
         import os
         import subprocess
         repo_root = Path(__file__).resolve().parent.parent.parent
@@ -1878,19 +2338,18 @@ class ValidatePreparedGitTests(unittest.TestCase):
         with open(root / "README.md", "a", encoding="utf-8") as f:
             f.write("https://github.com/leanprover/lean4/releases/tag/v4.35.0\n")
         (root / "scripts").mkdir()
-        (root / real_config["pin_policy"]["path"]).write_text(
-            (repo_root / real_config["pin_policy"]["path"]).read_text())
+        (root / real_config["pin_policy"]["path"]).write_text(policy_at("v4.35.0"))
         subprocess.run(["git", "add", "-A"], cwd=root, check=True)
         subprocess.run(["git", "commit", "-qm", "base"], cwd=root, check=True)
-        shas = {d["name"]: SHAS[(d["repo"], "v4.36.0")]
+        shas = {d["name"]: SHAS[(d["repo"], target)]
                 for d in real_config["deps"]}
-        pinned_bump.apply_pin_edits(root, real_config, "v4.35.0", "v4.36.0", shas)
+        pinned_bump.apply_pin_edits(root, real_config, "v4.35.0", target, shas)
         manifest_path = root / "lake-manifest.json"
         manifest = json.loads(manifest_path.read_text())
         for pkg in manifest["packages"]:
             if not pkg.get("inherited"):
                 pkg["rev"] = shas[pkg["name"]]
-                pkg["inputRev"] = "v4.36.0"
+                pkg["inputRev"] = target
         manifest_path.write_text(json.dumps(manifest, indent=1))
         if tamper:
             path = root / real_config["pin_policy"]["path"]
@@ -1898,33 +2357,25 @@ class ValidatePreparedGitTests(unittest.TestCase):
                 path.read_text().replace(shas["mathlib"], "0" * 40))
         upstream = {}
         for dep in real_config["deps"]:
-            upstream[(dep["repo"], SHAS[(dep["repo"], "v4.36.0")])] = (
+            upstream[(dep["repo"], SHAS[(dep["repo"], target)])] = (
                 upstream_manifest(["batteries", "Qq"]))
         client = FakeGitHub(
-            tags={slug: ["v4.35.0", "v4.36.0"] for slug in [
+            tags={slug: ["v4.35.0", target] for slug in [
                 real_config["toolchain_repo"],
                 *(dep["repo"] for dep in real_config["deps"])]},
             upstream=upstream)
         return root, client
 
     def test_validate_prepared_cli_passes_and_fails_tamper(self):
-        import os
-        for tamper, expected in [(False, 0), (True, 1)]:
-            with tempfile.TemporaryDirectory() as tmp:
-                root, client = self._repo(tmp, tamper=tamper)
-                import pinned_bump as module
-                real_github = module.GitHub
-                module.GitHub = lambda: client
-                old_cwd = os.getcwd()
-                os.chdir(root)
-                try:
-                    args = type("A", (), {
-                        "target": "v4.36.0", "allow_rc": False,
-                    })()
-                    self.assertEqual(module.cmd_validate_prepared(args), expected)
-                finally:
-                    os.chdir(old_cwd)
-                    module.GitHub = real_github
+        # A release candidate passes too, but only with --allow-rc.
+        for target, options, tamper, expected in [
+                ("v4.36.0", [], False, 0), ("v4.36.0", [], True, 1), ("v4.36.0", ["--allow-rc"], False, 1),
+                ("v4.38.0-rc1", ["--allow-rc"], False, 0), ("v4.38.0-rc1", ["--allow-rc"], True, 1),
+                ("v4.38.0-rc1", [], False, 1)]:
+            with self.subTest(target=target, options=options, tamper=tamper), tempfile.TemporaryDirectory() as tmp:
+                root, client = self._repo(tmp, target, tamper=tamper)
+                with mock.patch.object(pinned_bump, "GitHub", lambda: client), contextlib.chdir(root):
+                    self.assertEqual(pinned_bump.main(["validate-prepared", target, *options]), expected)
 
 
 class MergeGroupTests(unittest.TestCase):

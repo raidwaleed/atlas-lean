@@ -322,6 +322,10 @@ reset_fixture
 replace_once "$PHYSLIB_SOURCE" 'path = "v1"'
 expect_failure "redirected Physlib requirement" 'build surface'
 
+reset_fixture
+replace_once 'name = "Physlib"' 'name = ["Physlib"]'
+expect_failure "Physlib requirement whose name isn't a string" 'an array of tables with a name'
+
 for field in url scope rev subDir; do
   reset_fixture
   python3 - "$TMP_ROOT/repo/lake-manifest.json" "$field" <<'PY'
@@ -344,6 +348,57 @@ physlib[field] = value
 path.write_text(json.dumps(manifest))
 PY
   expect_failure "Physlib manifest with altered $field" 'build surface'
+done
+
+# The fixture with every pin at release $1, as a bump writes it, whatever release this checkout is at, but
+# dependency $2 at tag $3 in the lakefile and at tag $4 in the manifest.
+pin_fixture() {
+  reset_fixture
+  python3 - "$TMP_ROOT/repo" "$@" <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+root, (release, name, tag, locked) = Path(sys.argv[1]), sys.argv[2:]
+for path, pattern, pin in (
+    ("lakefile.toml", r'(?m)^(name = "(.+)"\n(?:scope|git) = ".+"\nrev = )".+"$',
+     lambda match: f'{match[1]}"{tag if match[2] == name else release}"'),
+    ("scripts/check_lake_surface.py", r'"v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?"', f'"{release}"'),
+):
+    source, count = re.subn(pattern, pin, (root / path).read_text())
+    assert count, path
+    (root / path).write_text(source)
+manifest = json.loads((root / "lake-manifest.json").read_text())
+for package in manifest["packages"]:
+    if not package["inherited"]:
+        package["inputRev"] = locked if package["name"] == name else release
+(root / "lake-manifest.json").write_text(json.dumps(manifest))
+PY
+}
+
+# ALLOWED_FIX_TAGS has one tag, Physlib's. It passes if the lakefile and the manifest both name it.
+PHYSLIB_FIX=v4.37.1-mathlib-compatible
+pin_fixture v4.37.1 Physlib "$PHYSLIB_FIX" "$PHYSLIB_FIX"
+expect_pass "Physlib at the tag that fixes its release tag"
+replace_once "$PHYSLIB_SOURCE" 'git = "https://github.com/example/physlib"'
+expect_failure "another repository at Physlib's tag" 'may depend only on pinned public releases'
+pin_fixture v4.37.1 Physlib "$PHYSLIB_FIX" v4.37.1
+expect_failure "Physlib manifest at the release tag alone" 'Physlib revision does not match lakefile.toml'
+pin_fixture v4.37.1 Physlib v4.37.1 "$PHYSLIB_FIX"
+expect_failure "Physlib lakefile at the release tag alone" 'Physlib revision does not match lakefile.toml'
+pin_fixture v4.38.0 Physlib "$PHYSLIB_FIX" "$PHYSLIB_FIX"
+expect_failure "Physlib at a tag that fixes another release" 'may depend only on pinned public releases'
+pin_fixture v4.37.1 cslib "$PHYSLIB_FIX" "$PHYSLIB_FIX"
+expect_failure "CSLib at Physlib's tag" 'may depend only on pinned public releases'
+# No other tag passes, of that release or of the one this checkout is at.
+for release in v4.37.1 "${PHYSLIB_REV%%-*}"; do
+  pin_fixture "$release" Physlib "$release" "$release"
+  expect_pass "Physlib at $release"
+  for word in fix beta1 nightly-2026-12-30 rc1; do
+    pin_fixture "$release" Physlib "$release-$word" "$release-$word"
+    expect_failure "Physlib at $release-$word" 'may depend only on pinned public releases'
+  done
 done
 
 reset_fixture
