@@ -40,7 +40,8 @@ Thus the purely periodic word obtained by repeating the same nonempty block also
 ## Expansion
 
 For a state word $\boldsymbol p$, let $\boldsymbol p\cdot u$ record the states reached after
-reading $u$, each state receiving the preceding state's output. Separate the bijection at each
+reading $u$, each state receiving the preceding state's output. In an S-automaton that is not
+complete, $\boldsymbol p\cdot u$ is undefined when the output $\boldsymbol p\circ u$ is. Separate the bijection at each
 finite length from the splitting of the output at $|u|$. Extend the length-preserving bijection
 to $Q^*\cup Q^\omega$ by considering compatible finite prefixes of state sequences.
 
