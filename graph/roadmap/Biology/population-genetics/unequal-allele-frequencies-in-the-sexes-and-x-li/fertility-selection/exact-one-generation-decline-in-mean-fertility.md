@@ -29,7 +29,7 @@ $$
 
 ## Proof depends on
 
-- [Opposite-homozygote fertility shifts the zygote law](opposite-homozygote-fertility-shifts-the-zygote-law.md) for the first mean and the three coordinates of $z$
+- [The zygote law when opposite homozygotes have their own fertility](opposite-homozygote-fertility-shifts-the-zygote-law.md) for the first mean and the three coordinates of $z$
 
 ## Sources
 
