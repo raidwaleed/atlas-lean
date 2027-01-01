@@ -1554,30 +1554,12 @@ private lemma clspan_subset_of_real {E E' : ℂ[X]} {c K : ℂ} (hc : c ≠ 0) (
     have hsq : Real.sqrt s ^ 2 = s := Real.sq_sqrt ((sq_nonneg _).trans hs0)
     have hr₁ := hroot (Real.sqrt s) (by rw [hsq, hψs]; simp)
     have hr₂ := hroot (-Real.sqrt s) (by rw [neg_sq, hsq, hψs]; simp)
-    have habs := abs_le.mp (Real.abs_le_sqrt hs0)
-    set R := Real.sqrt s
-    rcases (Real.sqrt_nonneg s).eq_or_lt with hR | hR
-    · have : z.im = 0 := by
-        change 0 = R at hR
-        linarith [habs.1, habs.2]
-      rw [hzT, this]
-      change 0 = R at hR
-      rw [← hR] at hr₁
-      exact subset_convexHull ℝ _ hr₁
-    · change 0 < R at hR
-      have hcomb := convex_convexHull ℝ {z | z ∈ E'.roots ∧ z ∈ canonicalLine}
-        (subset_convexHull ℝ _ hr₁) (subset_convexHull ℝ _ hr₂)
-        (a := (R + z.im) / (2 * R)) (b := (R - z.im) / (2 * R))
-        (div_nonneg (by linarith [habs.1]) (by linarith))
-        (div_nonneg (by linarith [habs.2]) (by linarith)) (by field_simp; ring)
-      change z ∈ convexHull ℝ {z | z ∈ E'.roots ∧ z ∈ canonicalLine}
-      convert hcomb using 1
-      conv_lhs => rw [hzT]
-      have hR' : (R : ℂ) ≠ 0 := by exact_mod_cast hR.ne'
-      simp only [Complex.real_smul]
-      push_cast
-      field_simp
-      ring
+    have hconv : Convex ℝ {t : ℝ | -(1 / 2 : ℂ) + (t : ℂ) * Complex.I ∈ clspan E'} :=
+      ((convex_convexHull ℝ {z | z ∈ E'.roots ∧ z ∈ canonicalLine}).translate_preimage_right
+        (-(1 / 2 : ℂ))).linear_preimage ((LinearMap.id : ℝ →ₗ[ℝ] ℝ).smulRight Complex.I)
+    rw [hzT]
+    exact hconv.ordConnected.out (x := -Real.sqrt s) (subset_convexHull ℝ _ hr₂)
+      (y := Real.sqrt s) (subset_convexHull ℝ _ hr₁) (abs_le.mp (Real.abs_le_sqrt hs0))
 
 private lemma eval_bBasis_natCast {d j : ℕ} (hj : j ≤ d) (t : ℕ) :
     (bBasis d j).eval (t : ℂ) = (d.factorial : ℂ) * ((t + d - j).choose d : ℕ) := by
@@ -1613,9 +1595,6 @@ private lemma Bounds.excess_nonneg {d : ℕ} {h g : ℕ → ℕ} (H : Bounds d h
   have : (1 : ℝ) ≤ h j := by exact_mod_cast (H.pos j hj).trans (H.le j)
   linarith
 
-private lemma Bounds.cast_le {d : ℕ} {h g : ℕ → ℕ} (H : Bounds d h g) (j : ℕ) :
-    (g j : ℝ) ≤ h j := by exact_mod_cast H.le j
-
 /-- To the right of `r` where `∑ q_{d,j} ≤ 0` (or `r ≤ 0`), the weighted sum of correction terms
 `∑ (h (j + 1) - 1) * qq d (j + 1) (r + u)` is nonnegative for all `u ≥ 0`. -/
 private def Correction (d : ℕ) (h : ℕ → ℕ) : Prop :=
@@ -1624,138 +1603,102 @@ private def Correction (d : ℕ) (h : ℕ → ℕ) : Prop :=
 
 private lemma Bounds.correction_low {d : ℕ} (hd : d ≤ 5) {h g : ℕ → ℕ} (H : Bounds d h g) :
     Correction d h := by
-  have hx : ∀ j, j ≤ d → (0 : ℝ) ≤ h j - 1 := fun j hj => H.excess_nonneg hj
-  interval_cases d
-  · refine ⟨0, .inl le_rfl, fun u hu => ?_⟩
-    simp
-  · refine ⟨0, .inl le_rfl, fun u hu => ?_⟩
-    simp
-  · refine ⟨13 / 32, .inr ?_, fun u hu => ?_⟩
-    · norm_num [Finset.sum_range_succ, qq]
-    have q1 : 0 ≤ qq 2 1 (13 / 32 + u) := by
-      simp only [qq]
-      positivity
-    simp only [Nat.reduceDiv, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-    exact mul_nonneg (hx 1 (by norm_num)) q1
-  · refine ⟨5 / 2, .inr ?_, fun u hu => ?_⟩
-    · norm_num [Finset.sum_range_succ, qq]
-    have q1 : 0 ≤ qq 3 1 (5 / 2 + u) := by
-      simp only [qq]
-      positivity
-    simp only [Nat.reduceDiv, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-    exact mul_nonneg (hx 1 (by norm_num)) q1
-  · refine ⟨9, .inr ?_, fun u hu => ?_⟩
-    · norm_num [Finset.sum_range_succ, qq]
-    obtain ⟨q1, q2⟩ : 0 ≤ qq 4 1 (9 + u) ∧ 0 ≤ qq 4 2 (9 + u) := by
-      refine ⟨?_, ?_⟩ <;> simp only [qq] <;> ring_nf <;> positivity
-    simp only [Nat.reduceDiv, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceAdd]
-    linarith [mul_nonneg (hx 1 (by norm_num)) q1, mul_nonneg (hx 2 (by norm_num)) q2]
-  · refine ⟨45 / 2, .inr ?_, fun u hu => ?_⟩
-    · norm_num [Finset.sum_range_succ, qq]
-    obtain ⟨q1, q2⟩ : 0 ≤ qq 5 1 (45 / 2 + u) ∧ 0 ≤ qq 5 2 (45 / 2 + u) := by
-      refine ⟨?_, ?_⟩ <;> simp only [qq] <;> ring_nf <;> positivity
-    simp only [Nat.reduceDiv, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceAdd]
-    linarith [mul_nonneg (hx 1 (by norm_num)) q1, mul_nonneg (hx 2 (by norm_num)) q2]
+  let r : ℝ := match d with
+    | 2 => 13 / 32
+    | 3 => 5 / 2
+    | 4 => 9
+    | 5 => 45 / 2
+    | _ => 0
+  refine ⟨r, ?_, fun u hu => Finset.sum_nonneg fun j hj => ?_⟩
+  · interval_cases d <;>
+      simp only [r, Nat.reduceDiv, Nat.reduceAdd, Finset.sum_range_succ, Finset.sum_range_zero,
+        qq] <;> norm_num
+  rw [Finset.mem_range] at hj
+  refine mul_nonneg (H.excess_nonneg (by omega)) ?_
+  have hj' : j ≤ 1 := by omega
+  interval_cases d <;> interval_cases j <;> first
+    | omega
+    | (simp only [r, Nat.reduceAdd, qq]
+       ring_nf
+       positivity)
+
+-- In dimensions six and seven the fourth basis term is zero, so the same
+-- four-term inequality applies throughout the range from six to nine.
+private lemma Bounds.correction_high {d : ℕ} {h g : ℕ → ℕ} (H : Bounds d h g)
+    (hd : 6 ≤ d) (hd' : d ≤ 9) (r : ℝ) (a b c e : ℕ) (ha : 0 < a)
+    (hk : a * g 1 + b + c + e ≤ b * g 2 + c * g 3 + e * g 4 + a)
+    (hr : ∑ j ∈ Finset.range (d / 2 + 1), qq d j r ≤ 0)
+    (hq : ∀ u : ℝ, 0 ≤ u → 0 ≤ qq d 2 (r + u) ∧ 0 ≤ qq d 3 (r + u) ∧ 0 ≤ qq d 4 (r + u) ∧
+      0 ≤ a * qq d 2 (r + u) + b * qq d 1 (r + u) ∧
+      0 ≤ a * qq d 3 (r + u) + c * qq d 1 (r + u) ∧
+      0 ≤ a * qq d 4 (r + u) + e * qq d 1 (r + u)) : Correction d h := by
+  refine ⟨r, .inr hr, fun u hu => ?_⟩
+  -- Transfer the inequality for the excesses over one from g to h before casting.
+  rw [H.one (by omega)] at hk
+  have hx : a * h 1 + b + c + e ≤ b * h 2 + c * h 3 + e * h 4 + a :=
+    hk.trans (by gcongr <;> apply H.le)
+  rify at hx
+  obtain ⟨q2, q3, q4, c2, c3, c4⟩ := hq u hu
+  have hsum := comb_nonneg (by exact_mod_cast ha : 0 < (a : ℝ))
+    (H.excess_nonneg (j := 1) (by omega)) (H.excess_nonneg (j := 2) (by omega))
+    (H.excess_nonneg (j := 3) (by omega)) (H.excess_nonneg (j := 4) (by omega))
+    q2 q3 q4 c2 c3 c4 (by linarith only [hx])
+  convert hsum using 1
+  have h6 : qq 6 4 (r + u) = 0 := rfl
+  have h7 : qq 7 4 (r + u) = 0 := rfl
+  interval_cases d <;>
+    simp only [Nat.reduceDiv, Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
+      Nat.reduceAdd, h6, h7, mul_zero, add_zero]
 
 private lemma Bounds.correction_six {h g : ℕ → ℕ} (H : Bounds 6 h g) : Correction 6 h := by
-  refine ⟨46, .inr ?_, fun u hu => ?_⟩
-  · norm_num [Finset.sum_range_succ, qq]
-  obtain ⟨q2, q3, c2, c3⟩ : 0 ≤ qq 6 2 (46 + u) ∧ 0 ≤ qq 6 3 (46 + u) ∧
-      0 ≤ 5 * qq 6 2 (46 + u) + 11 * qq 6 1 (46 + u) ∧
-      0 ≤ 5 * qq 6 3 (46 + u) + 9 * qq 6 1 (46 + u) := by
-    refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [qq] <;> ring_nf <;> positivity
-  have k := H.key (by norm_num)
-  have s0 : g 6 = g 0 := H.gsymm 0 (by norm_num)
-  have s1 : g 5 = g 1 := H.gsymm 1 (by norm_num)
-  have s2 : g 4 = g 2 := H.gsymm 2 (by norm_num)
-  have g0 := H.gzero
-  have g1 := H.one (by norm_num)
-  norm_num [Finset.sum_range_succ, Nat.choose] at k
-  have k' : 15 + 5 * h 1 ≤ 11 * g 2 + 9 * g 3 := by omega
-  have k'' : (15 : ℝ) + 5 * h 1 ≤ 11 * g 2 + 9 * g 3 := by exact_mod_cast k'
-  have := comb_nonneg (f₁ := 5) (f₂ := 11) (f₃ := 9) (f₄ := 0) (x₄ := 0) (q₄ := 0) (by norm_num)
-    (H.excess_nonneg (j := 1) (by norm_num)) (H.excess_nonneg (j := 2) (by norm_num))
-    (H.excess_nonneg (j := 3) (by norm_num)) le_rfl q2 q3 le_rfl c2 c3 (by norm_num)
-    (by linarith [H.cast_le 2, H.cast_le 3])
-  simp only [Nat.reduceDiv, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceAdd]
-  linarith
+  refine H.correction_high (by decide) (by decide) 46 5 11 9 0 (by decide) ?_ ?_ ?_
+  · have k := H.key (by decide)
+    have s2 : g 4 = g 2 := H.gsymm 2 (by decide)
+    norm_num [Finset.sum_range_succ, Nat.choose, H.gzero] at k
+    omega
+  · simp only [Nat.reduceDiv, Nat.reduceAdd, Finset.sum_range_succ, Finset.sum_range_zero, qq]
+    norm_num
+  intro u hu
+  refine ⟨?_, ?_, le_rfl, ?_, ?_, by norm_num [qq]⟩ <;>
+    simp only [qq, Nat.cast_ofNat] <;> ring_nf <;> positivity
 
 private lemma Bounds.correction_seven {h g : ℕ → ℕ} (H : Bounds 7 h g) : Correction 7 h := by
-  refine ⟨84, .inr ?_, fun u hu => ?_⟩
-  · norm_num [Finset.sum_range_succ, qq]
-  obtain ⟨q2, q3, c2, c3⟩ : 0 ≤ qq 7 2 (84 + u) ∧ 0 ≤ qq 7 3 (84 + u) ∧
-      0 ≤ 15 * qq 7 2 (84 + u) + 15 * qq 7 1 (84 + u) ∧
-      0 ≤ 15 * qq 7 3 (84 + u) + 35 * qq 7 1 (84 + u) := by
-    refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [qq] <;> ring_nf <;> positivity
-  have k := H.key (by norm_num)
-  have s0 : g 7 = g 0 := H.gsymm 0 (by norm_num)
-  have s1 : g 6 = g 1 := H.gsymm 1 (by norm_num)
-  have s2 : g 5 = g 2 := H.gsymm 2 (by norm_num)
-  have s3 : g 4 = g 3 := H.gsymm 3 (by norm_num)
-  have g0 := H.gzero
-  have g1 := H.one (by norm_num)
-  norm_num [Finset.sum_range_succ, Nat.choose] at k
-  have k' : 35 + 15 * h 1 ≤ 15 * g 2 + 35 * g 3 := by omega
-  have k'' : (35 : ℝ) + 15 * h 1 ≤ 15 * g 2 + 35 * g 3 := by exact_mod_cast k'
-  have := comb_nonneg (f₁ := 15) (f₂ := 15) (f₃ := 35) (f₄ := 0) (x₄ := 0) (q₄ := 0) (by norm_num)
-    (H.excess_nonneg (j := 1) (by norm_num)) (H.excess_nonneg (j := 2) (by norm_num))
-    (H.excess_nonneg (j := 3) (by norm_num)) le_rfl q2 q3 le_rfl c2 c3 (by norm_num)
-    (by linarith [H.cast_le 2, H.cast_le 3])
-  simp only [Nat.reduceDiv, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceAdd]
-  linarith
+  refine H.correction_high (by decide) (by decide) 84 15 15 35 0 (by decide) ?_ ?_ ?_
+  · have k := H.key (by decide)
+    have s2 : g 5 = g 2 := H.gsymm 2 (by decide)
+    have s3 : g 4 = g 3 := H.gsymm 3 (by decide)
+    norm_num [Finset.sum_range_succ, Nat.choose, H.gzero] at k
+    omega
+  · simp only [Nat.reduceDiv, Nat.reduceAdd, Finset.sum_range_succ, Finset.sum_range_zero, qq]
+    norm_num
+  intro u hu
+  refine ⟨?_, ?_, le_rfl, ?_, ?_, by norm_num [qq]⟩ <;>
+    simp only [qq, Nat.cast_ofNat] <;> ring_nf <;> positivity
 
 private lemma Bounds.correction_eight {h g : ℕ → ℕ} (H : Bounds 8 h g) : Correction 8 h := by
-  refine ⟨141, .inr ?_, fun u hu => ?_⟩
-  · norm_num [Finset.sum_range_succ, qq]
-  obtain ⟨q2, q3, q4, c2, c3, c4⟩ : 0 ≤ qq 8 2 (141 + u) ∧ 0 ≤ qq 8 3 (141 + u) ∧
-      0 ≤ qq 8 4 (141 + u) ∧ 0 ≤ 35 * qq 8 2 (141 + u) + 15 * qq 8 1 (141 + u) ∧
-      0 ≤ 35 * qq 8 3 (141 + u) + 55 * qq 8 1 (141 + u) ∧
-      0 ≤ 35 * qq 8 4 (141 + u) + 35 * qq 8 1 (141 + u) := by
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp only [qq] <;> ring_nf <;> positivity
-  have k := H.key (by norm_num)
-  have s0 : g 8 = g 0 := H.gsymm 0 (by norm_num)
-  have s1 : g 7 = g 1 := H.gsymm 1 (by norm_num)
-  have s2 : g 6 = g 2 := H.gsymm 2 (by norm_num)
-  have s3 : g 5 = g 3 := H.gsymm 3 (by norm_num)
-  have g0 := H.gzero
-  have g1 := H.one (by norm_num)
-  norm_num [Finset.sum_range_succ, Nat.choose] at k
-  have k' : 70 + 35 * h 1 ≤ 15 * g 2 + 55 * g 3 + 35 * g 4 := by omega
-  have k'' : (70 : ℝ) + 35 * h 1 ≤ 15 * g 2 + 55 * g 3 + 35 * g 4 := by exact_mod_cast k'
-  have := comb_nonneg (f₁ := 35) (f₂ := 15) (f₃ := 55) (f₄ := 35) (by norm_num)
-    (H.excess_nonneg (j := 1) (by norm_num)) (H.excess_nonneg (j := 2) (by norm_num))
-    (H.excess_nonneg (j := 3) (by norm_num)) (H.excess_nonneg (j := 4) (by norm_num))
-    q2 q3 q4 c2 c3 c4
-    (by linarith [H.cast_le 2, H.cast_le 3, H.cast_le 4])
-  simp only [Nat.reduceDiv, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceAdd]
-  linarith
+  refine H.correction_high (by decide) (by decide) 141 35 15 55 35 (by decide) ?_ ?_ ?_
+  · have k := H.key (by decide)
+    have s2 : g 6 = g 2 := H.gsymm 2 (by decide)
+    have s3 : g 5 = g 3 := H.gsymm 3 (by decide)
+    norm_num [Finset.sum_range_succ, Nat.choose, H.gzero] at k
+    omega
+  · simp only [Nat.reduceDiv, Nat.reduceAdd, Finset.sum_range_succ, Finset.sum_range_zero, qq]
+    norm_num
+  intro u hu
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp only [qq, Nat.cast_ofNat] <;> ring_nf <;> positivity
 
 private lemma Bounds.correction_nine {h g : ℕ → ℕ} (H : Bounds 9 h g) : Correction 9 h := by
-  refine ⟨443 / 2, .inr ?_, fun u hu => ?_⟩
-  · norm_num [Finset.sum_range_succ, qq]
-  obtain ⟨q2, q3, q4, c2, c3, c4⟩ : 0 ≤ qq 9 2 (443 / 2 + u) ∧ 0 ≤ qq 9 3 (443 / 2 + u) ∧
-      0 ≤ qq 9 4 (443 / 2 + u) ∧ 0 ≤ 70 * qq 9 2 (443 / 2 + u) + 7 * qq 9 1 (443 / 2 + u) ∧
-      0 ≤ 70 * qq 9 3 (443 / 2 + u) + 75 * qq 9 1 (443 / 2 + u) ∧
-      0 ≤ 70 * qq 9 4 (443 / 2 + u) + 114 * qq 9 1 (443 / 2 + u) := by
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp only [qq] <;> ring_nf <;> positivity
-  have k := H.key (by norm_num)
-  have s0 : g 9 = g 0 := H.gsymm 0 (by norm_num)
-  have s1 : g 8 = g 1 := H.gsymm 1 (by norm_num)
-  have s2 : g 7 = g 2 := H.gsymm 2 (by norm_num)
-  have s3 : g 6 = g 3 := H.gsymm 3 (by norm_num)
-  have s4 : g 5 = g 4 := H.gsymm 4 (by norm_num)
-  have g0 := H.gzero
-  have g1 := H.one (by norm_num)
-  norm_num [Finset.sum_range_succ, Nat.choose] at k
-  have k' : 126 + 70 * h 1 ≤ 7 * g 2 + 75 * g 3 + 114 * g 4 := by omega
-  have k'' : (126 : ℝ) + 70 * h 1 ≤ 7 * g 2 + 75 * g 3 + 114 * g 4 := by exact_mod_cast k'
-  have := comb_nonneg (f₁ := 70) (f₂ := 7) (f₃ := 75) (f₄ := 114) (by norm_num)
-    (H.excess_nonneg (j := 1) (by norm_num)) (H.excess_nonneg (j := 2) (by norm_num))
-    (H.excess_nonneg (j := 3) (by norm_num)) (H.excess_nonneg (j := 4) (by norm_num))
-    q2 q3 q4 c2 c3 c4
-    (by linarith [H.cast_le 2, H.cast_le 3, H.cast_le 4])
-  simp only [Nat.reduceDiv, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceAdd]
-  linarith
+  refine H.correction_high (by decide) (by decide) (443 / 2) 70 7 75 114 (by decide) ?_ ?_ ?_
+  · have k := H.key (by decide)
+    have s2 : g 7 = g 2 := H.gsymm 2 (by decide)
+    have s3 : g 6 = g 3 := H.gsymm 3 (by decide)
+    have s4 : g 5 = g 4 := H.gsymm 4 (by decide)
+    norm_num [Finset.sum_range_succ, Nat.choose, H.gzero] at k
+    omega
+  · simp only [Nat.reduceDiv, Nat.reduceAdd, Finset.sum_range_succ, Finset.sum_range_zero, qq]
+    norm_num
+  intro u hu
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp only [qq, Nat.cast_ofNat] <;> ring_nf <;> positivity
 
 private lemma Bounds.correction {d : ℕ} (hd : d ≤ 9) {h g : ℕ → ℕ} (H : Bounds d h g) :
     Correction d h := by
