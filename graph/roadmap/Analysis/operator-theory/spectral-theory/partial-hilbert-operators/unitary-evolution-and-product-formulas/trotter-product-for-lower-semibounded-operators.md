@@ -26,6 +26,8 @@ $$
 
 The norm bounds, the continuity and the right derivative of the exponentials have a page of their own, listed first under Proof depends on. After subtracting lower bounds from $A$ and $B$, all exponentials are contractions. The rest is one argument: the telescoping identity $X^n-Y^n=\sum_{j=0}^{n-1}X^{n-1-j}(X-Y)Y^j$ for $X=e^{-\tau A}e^{-\tau B}$ and $Y=e^{-\tau C}$ with $\tau=t/n$, uniform convergence of $(X-Y)/\tau$ to $0$ on the orbit $\{e^{-sC}x:0\le s\le t\}$, which is compact in the graph norm of $C$ for $x\in D(C)$, and the density of $D(C)$. No step of it needs a page. It remains to compare it with the source, which refers to the proof for unitary groups (Teschl, §5.3, pp. 155–156).
 
+Teschl, §5.3, proof of Theorem 5.11, p. 155, states the telescoping identity for the unitary groups without proof; the sentence before Theorem 5.12 on p. 156 refers back to that argument.
+
 ## Related topics
 
 - [Trotter product formula for unitary groups](trotter-product-for-unitary-groups.md) — the real-time unitary formula.
