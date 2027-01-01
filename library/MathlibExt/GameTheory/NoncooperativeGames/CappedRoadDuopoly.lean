@@ -28,6 +28,58 @@ authors' 13 December 2016 edition, Definition 8.1.3, p. 152, compares used
 route costs. The competing operators and common toll ceiling are defined here. -/
 def load (a b p q : ℝ) := max 0 (min (a + b) (b + q - p)) / (a + b)
 
+/-- **The load on the first of two tolled parallel routes is the only equilibrium.** One unit of
+travelers chooses between two roads. At load $x$ on the first road the delays are $ax$ and
+$b(1-x)$, and the tolls are $p$ and $q$. Only $a+b>0$ is assumed, so for nonnegative slopes one of
+them may be zero, and either road may be the slower one. A load $x∈[0,1]$ is an equilibrium if no
+used road costs more than the other in delay plus toll: $ax+p≤b(1-x)+q$ when $x>0$, and
+$b(1-x)+q≤ax+p$ when $x<1$. The only equilibrium is `load a b p q`.
+
+Derived here. -/
+theorem eq_load_iff (a b p q x : ℝ) (sum : 0 < a + b) :
+    x = load a b p q ↔ x ∈ Set.Icc (0 : ℝ) 1 ∧
+      (0 < x → a * x + p ≤ b * (1 - x) + q) ∧ (x < 1 → b * (1 - x) + q ≤ a * x + p) := by
+  rcases le_total (b + q - p) 0 with low | pos
+  · have value : load a b p q = 0 := by
+      rw [load, max_eq_left ((min_le_right (a + b) (b + q - p)).trans low), zero_div]
+    rw [value]
+    constructor
+    · rintro rfl
+      exact ⟨⟨le_rfl, zero_le_one⟩, fun h => absurd h (lt_irrefl 0), fun _ => by linarith⟩
+    · rintro ⟨hx, first, -⟩
+      by_contra ne
+      have up : 0 < x := lt_of_le_of_ne hx.1 (Ne.symm ne)
+      linarith [first up, mul_pos sum up]
+  rcases le_total (a + b) (b + q - p) with high | mid
+  · have value : load a b p q = 1 := by
+      rw [load, min_eq_left high, max_eq_right sum.le, div_self sum.ne']
+    rw [value]
+    constructor
+    · rintro rfl
+      exact ⟨⟨zero_le_one, le_rfl⟩, fun _ => by linarith, fun h => absurd h (lt_irrefl 1)⟩
+    · rintro ⟨hx, -, second⟩
+      by_contra ne
+      have down : x < 1 := lt_of_le_of_ne hx.2 ne
+      linarith [second down, mul_pos sum (sub_pos.mpr down)]
+  · have value : load a b p q = (b + q - p) / (a + b) := by
+      rw [load, min_eq_right mid, max_eq_right pos]
+    rw [value, eq_div_iff sum.ne']
+    constructor
+    · intro h
+      refine ⟨⟨?_, ?_⟩, fun _ => by linarith, fun _ => by linarith⟩
+      · by_contra neg
+        linarith [mul_neg_of_neg_of_pos (not_le.mp neg) sum]
+      · by_contra big
+        linarith [mul_pos (sub_pos.mpr (not_le.mp big)) sum]
+    · rintro ⟨hx, first, second⟩
+      rcases hx.1.eq_or_lt with zero | up
+      · subst zero
+        linarith [second zero_lt_one]
+      · rcases hx.2.eq_or_lt with one | down
+        · subst one
+          linarith [first up]
+        · linarith [first up, second down]
+
 /-- **A looser common price cap can transfer traffic to the slower road.** Suppose
 $0<b<a$ and $b<K<(2a+b)/3$. At the unique pure equilibrium the operator of the lower
 slope road charges the full ceiling $K$; the higher slope road charges $(b+K)/2$.
