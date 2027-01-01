@@ -6,6 +6,8 @@ Two description logic knowledge bases are query inseparable for a signature when
 - [ALC concept equivalences](alc-concept-equivalences.md)
 - [EL TBoxes](el-tboxes.md)
 - [Knowledge bases and their models](knowledge-bases-and-their-models.md)
+- [EL knowledge bases](el-knowledge-bases.md)
+- [Consistent knowledge bases](consistent-knowledge-bases.md)
 - [Conjunctive queries and certain answers over knowledge bases](conjunctive-queries-and-certain-answers.md)
 - [CQ and rCQ entailment and inseparability between knowledge bases](query-entailment-between-knowledge-bases.md)
 - [CQ and rCQ entailment and inseparability between TBoxes](query-entailment-between-tboxes.md)

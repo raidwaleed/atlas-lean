@@ -3,6 +3,9 @@
 The temporal description logic TEL◯ combines the lightweight description logic EL with the LTL next and previous operators over the integers, with rigid and local roles. Answering atomic queries over its temporal knowledge bases is undecidable; for its future fragment, with time offsets and timestamps written in unary, it is in polynomial time.
 
 - [TBoxes of the temporal description logic TEL◯](tel-next-tbox.md)
+- [Concept names occurring in a TEL◯-TBox](tel-next-tbox-concept-names.md)
+- [Role names occurring in a TEL◯-TBox](tel-next-tbox-role-names.md)
+- [Size of a TEL◯-TBox](tel-next-tbox-size.md)
 - [The future fragment of TEL◯](future-fragment.md)
 - [Temporal ABoxes](temporal-abox.md)
 - [Interpretations of TEL◯](tel-next-interpretation.md)

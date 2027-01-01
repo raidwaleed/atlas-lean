@@ -13,6 +13,7 @@ The source's claims beyond the statement above. Remark 29 (p. 7) explains that n
 ## Depends on
 
 - [TBoxes of the temporal description logic TEL◯](tel-next-tbox.md)
+- [Size of a TEL◯-TBox](tel-next-tbox-size.md)
 - [Temporal ABoxes](temporal-abox.md)
 - [Models and entailment in TEL◯](tel-next-entailment.md)
 - [The future fragment of TEL◯](future-fragment.md)

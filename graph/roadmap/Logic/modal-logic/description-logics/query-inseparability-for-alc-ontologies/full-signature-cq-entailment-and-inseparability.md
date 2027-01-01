@@ -2,7 +2,7 @@
 
 Let $\mathcal{Q}$ be one of CQ and rCQ.
 
-1. There is no algorithm that [decides](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), given a consistent [$\mathcal{EL}$ KB](knowledge-bases-and-their-models.md) $\mathcal{K}_1$ and a consistent $\mathcal{ALC}$ KB $\mathcal{K}_2$, whether $\mathcal{K}_1$ [full signature $\mathcal{Q}$ entails](query-entailment-between-knowledge-bases.md) $\mathcal{K}_2$.
+1. There is no algorithm that [decides](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), given a consistent [$\mathcal{EL}$ KB](el-knowledge-bases.md) $\mathcal{K}_1$ and a consistent $\mathcal{ALC}$ KB $\mathcal{K}_2$, whether $\mathcal{K}_1$ [full signature $\mathcal{Q}$ entails](query-entailment-between-knowledge-bases.md) $\mathcal{K}_2$.
 2. There is no algorithm that decides, given a consistent $\mathcal{EL}$ KB $\mathcal{K}_1$ and a consistent $\mathcal{ALC}$ KB $\mathcal{K}_2$, whether $\mathcal{K}_1$ and $\mathcal{K}_2$ are [full signature $\mathcal{Q}$ inseparable](query-entailment-between-knowledge-bases.md).
 
 ## Remarks
@@ -13,6 +13,8 @@ Theorem 24 of the source (p. 18): (i) one cannot decide whether an $\mathcal{EL}
 
 - [EL TBoxes](el-tboxes.md)
 - [Knowledge bases and their models](knowledge-bases-and-their-models.md)
+- [EL knowledge bases](el-knowledge-bases.md)
+- [Consistent knowledge bases](consistent-knowledge-bases.md)
 - [Conjunctive queries and certain answers over knowledge bases](conjunctive-queries-and-certain-answers.md)
 - [CQ and rCQ entailment and inseparability between knowledge bases](query-entailment-between-knowledge-bases.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)

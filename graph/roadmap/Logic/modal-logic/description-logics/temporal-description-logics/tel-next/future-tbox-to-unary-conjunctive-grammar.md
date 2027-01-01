@@ -14,6 +14,8 @@ The source's claims beyond the statement above. The source writes a grammar as $
 
 ## Depends on
 
+- [Concept names occurring in a TEL◯-TBox](tel-next-tbox-concept-names.md)
+- [Size of a TEL◯-TBox](tel-next-tbox-size.md)
 - [The future fragment of TEL◯](future-fragment.md)
 - [Models and entailment in TEL◯](tel-next-entailment.md)
 - [Conjunctive grammars](../../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/conjunctive-grammars-over-a-unary-alphabet/conjunctive-grammars.md)

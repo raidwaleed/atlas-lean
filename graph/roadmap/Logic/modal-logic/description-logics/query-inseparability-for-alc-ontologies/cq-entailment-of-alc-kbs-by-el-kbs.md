@@ -1,6 +1,6 @@
 # Σ-CQ entailment of an ALC KB by an EL KB is undecidable
 
-There is no algorithm that [decides](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), given a [signature](conjunctive-queries-and-certain-answers.md) $\Sigma$, a consistent [$\mathcal{EL}$ KB](knowledge-bases-and-their-models.md) $\mathcal{K}_1$ and a consistent $\mathcal{ALC}$ KB $\mathcal{K}_2$, whether $\mathcal{K}_1$ [$\Sigma$-CQ entails](query-entailment-between-knowledge-bases.md) $\mathcal{K}_2$.
+There is no algorithm that [decides](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), given a [signature](conjunctive-queries-and-certain-answers.md) $\Sigma$, a consistent [$\mathcal{EL}$ KB](el-knowledge-bases.md) $\mathcal{K}_1$ and a consistent $\mathcal{ALC}$ KB $\mathcal{K}_2$, whether $\mathcal{K}_1$ [$\Sigma$-CQ entails](query-entailment-between-knowledge-bases.md) $\mathcal{K}_2$.
 
 ## Remarks
 
@@ -10,6 +10,8 @@ Theorem 20 of the source (p. 14): whether an $\mathcal{EL}$ KB $\Sigma$-CQ entai
 
 - [EL TBoxes](el-tboxes.md)
 - [Knowledge bases and their models](knowledge-bases-and-their-models.md)
+- [EL knowledge bases](el-knowledge-bases.md)
+- [Consistent knowledge bases](consistent-knowledge-bases.md)
 - [Conjunctive queries and certain answers over knowledge bases](conjunctive-queries-and-certain-answers.md)
 - [CQ and rCQ entailment and inseparability between knowledge bases](query-entailment-between-knowledge-bases.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)

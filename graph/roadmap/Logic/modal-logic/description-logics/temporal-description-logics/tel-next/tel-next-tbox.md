@@ -1,22 +1,18 @@
 # TBoxes of the temporal description logic TEL◯
 
-Fix three pairwise disjoint sets, each countably infinite: the *individual names* $\mathsf{N_I}$, the *concept names* $\mathsf{N_C}$ and the *role names* $\mathsf{N_R}$. The role names split into two disjoint sets with union $\mathsf{N_R}$, the *rigid role names* $\mathsf{N_R^{rig}}$ and the *local role names* $\mathsf{N_R^{loc}}$. A $\mathcal{TEL}^{\bigcirc}$-*TBox* is a finite set $\mathcal T$ whose elements, its *concept inclusions*, each have one of the forms
+Fix three pairwise disjoint sets, each countably infinite: the *individual names* $\mathsf{N_I}$, the *concept names* $\mathsf{N_C}$ and the *role names* $\mathsf{N_R}$. The role names split into two disjoint sets with union $\mathsf{N_R}$, the *rigid role names* $\mathsf{N_R^{rig}}$ and the *local role names* $\mathsf{N_R^{loc}}$, both infinite. A $\mathcal{TEL}^{\bigcirc}$-*TBox* is a finite set $\mathcal T$ whose elements, its *concept inclusions*, each have one of the forms
 
 $$
 A \sqsubseteq \bigcirc^n B, \qquad A \sqcap A' \sqsubseteq B, \qquad \exists r.A \sqsubseteq B, \qquad A \sqsubseteq \exists r.B,
 $$
 
-where $A, A', B \in \mathsf{N_C}$, $r \in \mathsf{N_R}$ and $n \in \mathbb Z$. For $n = 0$, $n = 1$ and $n = -1$ the first form is also written $A \sqsubseteq B$, $A \sqsubseteq \bigcirc B$ and $A \sqsubseteq \bigcirc^- B$. The last three forms are concept inclusions between [$\mathcal{EL}$ concepts](../../query-inseparability-for-alc-ontologies/el-concepts.md); the first adds the temporal operator $\bigcirc^n$. For a TBox $\mathcal T$, the sets $\mathsf{N_C}(\mathcal T)$, $\mathsf{N_R}(\mathcal T)$, $\mathsf{N_R^{rig}}(\mathcal T)$ and $\mathsf{N_R^{loc}}(\mathcal T)$ consist of the concept names, the role names, the rigid role names and the local role names occurring in $\mathcal T$. The *size* $|\mathcal T|$ of $\mathcal T$ is the length, in symbols, of $\mathcal T$ written out with every integer in unary.
+where $A, A', B \in \mathsf{N_C}$, $r \in \mathsf{N_R}$ and $n \in \mathbb Z$. For $n = 0$, $n = 1$ and $n = -1$ the first form is also written $A \sqsubseteq B$, $A \sqsubseteq \bigcirc B$ and $A \sqsubseteq \bigcirc^- B$. The last three forms are concept inclusions between [$\mathcal{EL}$ concepts](../../query-inseparability-for-alc-ontologies/el-concepts.md); the first adds the temporal operator $\bigcirc^n$ when $n \ne 0$.
 
-The page assumes that $\mathsf{N_R^{rig}}$ and $\mathsf{N_R^{loc}}$ are both infinite.
+See [Size of a TEL◯-TBox](tel-next-tbox-size.md), [Concept names occurring in a TEL◯-TBox](tel-next-tbox-concept-names.md) and [Role names occurring in a TEL◯-TBox](tel-next-tbox-role-names.md).
 
 ## Remarks
 
 The source's claims beyond the statement above. The source takes TEL◯-TBoxes to be in the normal form of its reference [27] (Section 2.1, p. 2), and its introduction presents TEL as a temporal extension of $\mathcal{EL}$ due to Gutiérrez-Basulto et al., its reference [27] (Section 1, p. 1). The source does not say whether $\mathsf{N_R^{rig}}$ and $\mathsf{N_R^{loc}}$ are infinite; the page adds that they are.
-
-## Depends on
-
-- [EL concepts](../../query-inseparability-for-alc-ontologies/el-concepts.md)
 
 ## Sources
 

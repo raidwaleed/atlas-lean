@@ -16,6 +16,7 @@ The source's claims beyond the statement above. The source does not say how the 
 
 ## Depends on
 
+- [Concept names occurring in a TEL◯-TBox](tel-next-tbox-concept-names.md)
 - [The future fragment of TEL◯](future-fragment.md)
 - [Models and entailment in TEL◯](tel-next-entailment.md)
 - [Linear and semilinear sets of integer vectors](semilinear-sets-of-integer-vectors.md)
