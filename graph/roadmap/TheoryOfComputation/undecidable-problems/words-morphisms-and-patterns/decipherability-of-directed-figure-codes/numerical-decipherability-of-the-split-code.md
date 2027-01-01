@@ -24,6 +24,10 @@ For any codings of these lists and of codes by natural numbers computable in bot
 - [Two distinct factorizations in the split code give a solution](split-code-factorizations-give-a-solution.md)
 - [Recursive functions are Turing-computable](../../../equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/tm2-computable-of-computable.md)
 
+## Remarks
+
+The source's claims beyond the statement above. In its first code, which settles unique, multiset and set decipherability, the two factorizations have the same number of figures. So that code does not settle numerical decipherability, and the source replaces each square by 25 squares, which form one figure on one side and stay separate on the other (Theorem 4, Section 4.2, p. 24) (not read; unverified).
+
 ## Sources
 
 - W. Moczurad, "Decidability of multiset, set and numerically decipherable directed figure codes", *Discrete Mathematics and Theoretical Computer Science* 19(1), paper 11, 2017, doi:10.23638/DMTCS-19-1-11, arXiv:1604.02167v3, Theorem 4, Section 4.2, pp. 17 and 24 (not read; unverified), for the reduction framework.
