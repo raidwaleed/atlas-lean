@@ -40,7 +40,7 @@ At a given value of $\lambda_x$, the factor $x(1-x)$ in the stationarity conditi
 
 Without effort, $x$ decreases whenever $r_i m I < r_v$, since $f(0)=0$ and $0 < x < 1$. So vaccine uptake responds to prevalence with feedback, and there is free riding when prevalence is low.
 
-The source's claim beyond the statement above (not read; unverified): the source argues for existence from convexity of the integrand in $u$. That argument does not cover $f(u)=\xi u^2$ with linear cost, by the chattering above.
+The source's claim beyond the statement above (not read; unverified): the source argues for existence from convexity of the integrand in $u$. That argument does not cover $f(u)=\xi u^2$ with linear cost, by the chattering above. For linear $f$ the control enters the dynamics affinely, and there the argument is enough.
 
 The existence statement and the maximum condition also hold for $\eta\ge0$, $\beta,\gamma,k,r_v,r_i,m\ge0$ and $x(0)\in[0,1]$, with the same proof. Under these relaxed assumptions on the rates and the initial state, the bang–bang statement for linear $f(u)=\xi u$, $\xi>0$, still holds when $\eta>0$. For $x(0)\in\{0,1\}$ the function $x$ is constant, and for $\eta>0$ the control $0$ is the only optimal one up to null sets.
 
