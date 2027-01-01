@@ -31,8 +31,10 @@ $\mathrm{output}(\mathit{state})$. Then:
 
 ## Remarks
 
-For a fixed alphabet, a completed transition table takes linear construction time and makes one move per input letter
-(Aho and Corasick, Sec. 6, p. 338).
+Aho and Corasick give no argument for the running-time bound of Algorithm 2 beyond calling it immediate (Theorem 3, Sec. 5,
+p. 338). Their Algorithm 4 combines the goto and failure functions into the transition function $\delta$ of a deterministic
+finite automaton (Sec. 6, p. 338). For a fixed alphabet, this completed transition table takes linear construction time, and
+with it Algorithm 1 makes exactly one move per input letter (Sec. 6, p. 338).
 
 ## Sources
 
