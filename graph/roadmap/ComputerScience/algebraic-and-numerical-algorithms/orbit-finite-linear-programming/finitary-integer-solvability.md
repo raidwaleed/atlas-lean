@@ -40,5 +40,5 @@ In particular, the run-to-solution direction needs justification for non-edges i
 
 ## Sources
 
-- A. Ghosh, P. Hofman and S. Lasota, [*Orbit-finite linear programming*](https://arxiv.org/abs/2302.00802v4), §2, pp. 6–7, Lemmas 9 and 10 (support, orbit representation and equality patterns for pairs of tuples before quotienting); §3, Definition 11 and pp. 8–9 (vectors and systems); §4, Theorem 19 and p. 12, input items (1)–(3) (statement and data); §9, pp. 28–31, (41)–(49) and Lemma 68 (intended reduction).
+- A. Ghosh, P. Hofman and S. Lasota, [*Orbit-finite linear programming*](https://arxiv.org/abs/2302.00802v4), §2, pp. 6–7, Lemmas 9 and 10 (support, orbit representation and equality patterns for pairs of tuples before quotienting); §3, Definition 11 and pp. 8–9 (vectors and systems); §4, Theorem 19 and p. 12, input items (1)–(3) (statement and data); §9, pp. 28–31, (41)–(49) and Lemma 68 (intended reduction). The system must enforce nonnegativity by inequalities, assign one instruction to each internal path vertex and encode each counter on an edge by a sum of indicators indexed by a third distinct atom.
 - A. Ghosh, P. Hofman and S. Lasota, [*Orbit-finite Linear Programming*](https://doi.org/10.1145/3703909), *Journal of the ACM* 72(1), 2025, 39 pages (not read; unverified).
