@@ -136,12 +136,7 @@ With the supremum over all heights whose first arcs are strictly concave, the th
 at every level. The tangency would then be a statement about no arc at all, the threshold wouldn't
 decrease, and no periodic orbit would cross the positive `v`-axis there. -/
 
-/-- The supremum over all heights whose first arcs are strictly concave. -/
-private noncomputable def supAllHeights (δ α F₁₃ F₁₁₁ lam : ℝ) : ℝ :=
-  sSup {v : ℝ | 0 < v ∧ ∀ (U : ℝ) (q : ℝ → ℝ),
-    IsFirstArc (frozenDrift δ α F₁₃ F₁₁₁ lam) q U → q 0 = v →
-      ∀ u ∈ Ioo 0 U, deriv (deriv q) u < 0}
-
+-- `supAllHeights` is the supremum over all heights whose first arcs are strictly concave.
 private theorem supAllHeights_eq_zero {δ F₁₁₁ : ℝ} (hδ : 0 < δ) (hF : F₁₁₁ < 0) (α F₁₃ lam : ℝ) :
     supAllHeights δ α F₁₃ F₁₁₁ lam = 0 := by
   refine Real.sSup_of_not_bddAbove fun hb => (sSup_all_concaveHeights hδ hF α F₁₃ lam).1 ?_

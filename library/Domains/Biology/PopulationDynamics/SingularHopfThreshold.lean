@@ -307,6 +307,19 @@ theorem sSup_all_concaveHeights {δ F₁₁₁ : ℝ} (hδ : 0 < δ) (hF : F₁�
     fun v hv => exists_frozenFirstArc hδ hF α F₁₃ lam hv
   exact ⟨h, Real.sSup_of_not_bddAbove h⟩
 
+/-- The supremum over **all** positive heights `v` such that every first arc starting at `v` has
+`q'' < 0` throughout its interior, for arbitrary real parameters. It tests `v` alone: it does not
+ask that a first arc start at `v`, and it does not test the smaller heights. It is not the
+separatrix height `vStar`. Since first arcs from one height coincide, for `δ > 0` and `F₁₁₁ < 0`
+the set contains the unbounded set of `sSup_all_concaveHeights`, and Lean's real `sSup` of it is
+`0`.
+
+Source: derived here, as a comparison for `vStar`. -/
+def supAllHeights (δ α F₁₃ F₁₁₁ lam : ℝ) : ℝ :=
+  sSup {v : ℝ | 0 < v ∧ ∀ (U : ℝ) (q : ℝ → ℝ),
+    IsFirstArc (frozenDrift δ α F₁₃ F₁₁₁ lam) q U → q 0 = v →
+      ∀ u ∈ Ioo 0 U, deriv (deriv q) u < 0}
+
 /-- The first arc with speed `t u*` at `u* = -1/(δF₁₁₁)`. -/
 private lemma exists_arc_ratio {δ F₁₁₁ : ℝ} (hδ : 0 < δ) (hF : F₁₁₁ < 0) {α F₁₃ lam : ℝ}
     (h₀ : δ * (α + F₁₃ * lam) < 2) {t : ℝ} (ht : 0 < t) : ∃ (q : ℝ → ℝ) (U : ℝ),
@@ -1036,6 +1049,18 @@ theorem disjoint_inflectionSurface_Omega {α F₁₃ F₁₁₁ : ℝ} (hF₁₃
     mul_le_mul_of_nonneg_left h8 (by positivity)
   linarith
 
+/-- A trajectory **leaves `Ω(α)` and crosses the inflection surface outwards**, with no link
+between the two events: at some time `t > 0` it is outside `Ω(α)`, and at some time `t > 0`,
+possibly another one, it is on the surface while the signed distance `v - v_-^w(u)` increases.
+This is the weaker two-time form of `IsTypeIIOscillation` for arbitrary curves: it asks for no
+start in `Ω(α)`, no single excursion and no continuity. `IsTypeIIOscillation` implies it, and
+`isTypeIIOscillation_iff_of_mem_Omega` gives the converse for a continuous trajectory that starts
+in `Ω(α)` when the surface lies outside `Ω(α)`; without these hypotheses the converse can fail,
+even for smooth curves. -/
+def HasExitAndOutwardCrossing (δ α F₁₃ F₁₁₁ : ℝ) (γ : ℝ → ℝ × ℝ × ℝ) : Prop :=
+  (∃ t > 0, γ t ∉ Omega α F₁₃) ∧ ∃ t > 0, γ t ∈ inflectionSurface δ α F₁₃ F₁₁₁ ∧
+    0 < deriv (fun r => (γ r).2.1 - vMinus δ α F₁₃ F₁₁₁ (γ r).2.2 (γ r).1) t
+
 /-- For a trajectory that starts in `Ω(α)`, when the inflection surface lies outside `Ω(α)`
 (`disjoint_inflectionSurface_Omega`), it makes no difference whether leaving `Ω(α)` and crossing
 the surface outwards are asked for in the same excursion or at unrelated times: a crossing alone
@@ -1043,9 +1068,7 @@ already gives the whole excursion. -/
 theorem isTypeIIOscillation_iff_of_mem_Omega {δ α F₁₃ F₁₁₁ : ℝ} {γ : ℝ → ℝ × ℝ × ℝ}
     (hγ : ContinuousOn γ (Ici 0)) (h0 : γ 0 ∈ Omega α F₁₃)
     (hd : Disjoint (inflectionSurface δ α F₁₃ F₁₁₁) (Omega α F₁₃)) :
-    IsTypeIIOscillation δ α F₁₃ F₁₁₁ γ ↔
-      (∃ t > 0, γ t ∉ Omega α F₁₃) ∧ ∃ t > 0, γ t ∈ inflectionSurface δ α F₁₃ F₁₁₁ ∧
-        0 < deriv (fun r => (γ r).2.1 - vMinus δ α F₁₃ F₁₁₁ (γ r).2.2 (γ r).1) t := by
+    IsTypeIIOscillation δ α F₁₃ F₁₁₁ γ ↔ HasExitAndOutwardCrossing δ α F₁₃ F₁₁₁ γ := by
   constructor
   · rintro ⟨t₀, t₁, h₀, h₁, -, hout, hG, hder⟩
     exact ⟨⟨t₁, h₀.trans_lt h₁, hout t₁ ⟨h₁, le_rfl⟩⟩, t₁, h₀.trans_lt h₁, hG, hder⟩
