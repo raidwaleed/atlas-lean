@@ -15,16 +15,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- The star-comb lemma: [The star-comb lemma](star-comb-lemma.md)
+- The Rado graph and its homogeneity: [Homogeneity of the Rado graph](rado-graph-homogeneity.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. The de Bruijn–Erdős compactness theorem for colourings with a fixed finite number of colours
-2. The star-comb lemma
-3. Halin's theorem on graphs with infinitely many disjoint rays and the ubiquity of rays
-4. Halin's grid theorem for thick ends
-5. Normal spanning trees and Jung's characterisation of graphs that have one
-6. The Rado graph and its homogeneity
-7. Freudenthal compactification of a locally finite graph and its topological cycle space
-8. The Erdős–Grünwald–Vázsonyi conditions for Eulerian trails in infinite graphs
+2. Halin's theorem on graphs with infinitely many disjoint rays and the ubiquity of rays
+3. Halin's grid theorem for thick ends
+4. Normal spanning trees and Jung's characterisation of graphs that have one; a part, a special case or a related result is on [Normal spanning trees of countable connected graphs](countable-normal-spanning-trees.md)
+5. Freudenthal compactification of a locally finite graph and its topological cycle space
+6. The Erdős–Grünwald–Vázsonyi conditions for Eulerian trails in infinite graphs
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
