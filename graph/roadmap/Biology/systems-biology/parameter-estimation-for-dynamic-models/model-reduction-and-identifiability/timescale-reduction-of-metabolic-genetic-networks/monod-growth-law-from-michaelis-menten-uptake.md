@@ -10,7 +10,7 @@ $$\dot Y = -\frac{1}{\varrho}\mu(y)P, \qquad \dot P = \mu(y)P, \qquad \mu(y) = \
 
 with substrate $Y$, biomass $P$, yield coefficient $\varrho = 1/\alpha > 0$, half-saturation $K_y = K_m$ and $\mu_{\max}$ proportional to $k_{\mathrm{cat}}/\alpha$.
 
-Remark on the yield. The yield $\varrho = 1/\alpha$ is positive because $\alpha > 0$. The weaker bound $\varrho \ge 0$ is printed in the cited proposition, but $\varrho = 0$ would leave the substrate equation undefined.
+Remark on the yield. The yield $\varrho = 1/\alpha$ is positive because $\alpha > 0$. The weaker bound $\varrho \ge 0$ is printed in the cited proposition, but its proof identifies $\varrho = 1/\alpha$, and $\varrho = 0$ would leave the substrate equation undefined.
 
 The empirical Monod law thus follows from Michaelis–Menten uptake plus timescale separation and growth optimality.
 
