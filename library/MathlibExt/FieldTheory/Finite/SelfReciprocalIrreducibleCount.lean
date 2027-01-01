@@ -166,6 +166,11 @@ private theorem torus_count (L : Type*) [Field L] [Finite L] (Q : ℕ)
   change (s.filter fun x => ¬ x ^ 2 = 1).card = _
   by_cases hQ : Odd Q <;> simp [hQ, eq_comm (a := (1 : L)), hneg] at hsplit ⊢ <;> omega
 
+-- For `f : ℕ → ℤ` let `P f` agree with `f` at odd arguments and be zero at even ones. Then
+-- `P (f * g) = P f * P g` for Dirichlet convolution, because a product is odd exactly when both
+-- factors are, and `P` keeps the unit, because `1` is odd. At `n`, `P f * g` is the sum of
+-- `f d * g (n / d)` over the odd divisors `d` of `n`. This is another way to see the theorem
+-- below: it is Möbius inversion with `P μ` and `P 1` in place of `μ` and `1`.
 private theorem odd_invert (F G : ℕ → ℤ)
     (h : ∀ n : ℕ, 0 < n → F n = ∑ d ∈ n.divisors with Odd d, G (n / d))
     (n : ℕ) (hn : 0 < n) :
