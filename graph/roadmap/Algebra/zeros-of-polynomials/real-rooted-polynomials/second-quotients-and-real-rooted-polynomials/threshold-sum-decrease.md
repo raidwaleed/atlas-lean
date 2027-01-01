@@ -6,18 +6,15 @@ $$
 S_r(x)=\sum_{j=1}^{r}x^{-j^2/2}.
 $$
 
+The summands are [real powers](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md) of $x$.
+
 The function $S_r$ is continuous on $(0,\infty)$ and strictly decreasing there: for all $0<x<y$ one has $S_r(y)<S_r(x)$.
 
-## Depends on
+## Proof sketch
 
-- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
-- [Sum over a finite set](../../../big-operators/sums-and-products-over-finite-sets/sum.md)
+For $x>0$ each summand is $x^{-j^2/2}=(1/\sqrt x)^{j^2}$, by the rules for a [negated exponent](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-neg.md), a [product exponent](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-mul.md) and a [natural exponent](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-nat-cast.md). So it is continuous on $(0,\infty)$, and so is the finite sum $S_r$.
 
-## Proof depends on
-
-- [Real powers with a nonpositive exponent reverse the order](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-le-rpow-of-nonpos.md), for comparing the summands.
-- [Natural power of a real root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-inv-nat-cast-pow.md) and [real power with a negated exponent](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-neg.md), for the strictly decreasing first term $1/\sqrt{x}$.
-- [Real power with a product exponent](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-mul.md) and [real power with a natural exponent](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-nat-cast.md), for the continuous summands $(1/\sqrt{x})^{j^2}$ on $x>0$.
+Let $0<x<y$. Since [real powers with a nonpositive exponent reverse the order](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-le-rpow-of-nonpos.md), $y^{-j^2/2}\le x^{-j^2/2}$ for every $j$. The first summand, which is $1/\sqrt x$ by the identity above and is present since $r\ge1$, decreases strictly: $(\sqrt x)^2=x<y=(\sqrt y)^2$ by the rule for the [natural power of a real root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-inv-nat-cast-pow.md), so $\sqrt x<\sqrt y$ and $1/\sqrt y<1/\sqrt x$. Adding the summands gives $S_r(y)<S_r(x)$.
 
 ## Sources
 
