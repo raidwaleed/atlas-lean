@@ -12,7 +12,7 @@ A single point $c$ is shattered, by $h_{c+1}$ and $h_{c-1}$. Two points $c_1 \le
 
 ## Depends on
 
-- [Littlestone's theorem for arbitrary label sets: optimal mistake bound equals the multiclass Littlestone dimension](multiclass-littlestone-theorem.md)
+- [Multiclass Littlestone dimension](multiclass-littlestone-dimension.md)
 
 ## Sources
 

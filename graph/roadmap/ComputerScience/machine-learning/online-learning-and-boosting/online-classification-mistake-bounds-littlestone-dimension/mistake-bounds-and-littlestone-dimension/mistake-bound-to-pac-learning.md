@@ -16,10 +16,11 @@ Because $h_t$ depends only on the first $t$ examples, its error equals the proba
 
 - [The fundamental theorem of PAC learning](../../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/is-paclearnable-realizable-family-iff-ha.md)
 - [Online classification protocol, mistakes and regret](../../online-classification-protocol-mistakes-and-regret.md)
+- [Multiclass Littlestone dimension](multiclass-littlestone-dimension.md)
 
 ## Proof depends on
 
-- [Littlestone's theorem for arbitrary label sets: optimal mistake bound equals the multiclass Littlestone dimension](multiclass-littlestone-theorem.md)
+- [Littlestone's theorem for multiclass online learning](multiclass-littlestone-theorem.md)
 
 ## Sources
 

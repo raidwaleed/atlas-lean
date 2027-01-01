@@ -41,6 +41,7 @@ $$
 
 ## Background
 
+- [First response in Bayesian knowledge tracing](knowledge-tracing-first-response.md): the case $j=1$.
 - [One step of the tabulated forward algorithm](forward-step.md)
 - [Bayesian filtering equations](../../../../Probability/bayesian-statistics/bayesian-filtering-equations.md): the general filtering result.
 

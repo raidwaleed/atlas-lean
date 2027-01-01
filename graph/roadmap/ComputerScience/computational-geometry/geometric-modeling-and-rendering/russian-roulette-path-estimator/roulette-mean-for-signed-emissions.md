@@ -29,12 +29,14 @@ $$
 ## Depends on
 
 - [Termination of finite-state roulette](finite-state-roulette-termination.md)
+- [Accumulated score of a path](accumulated-score-of-a-path.md)
 - [Law of completed paths from a start state](../../../../Probability/laws-of-large-numbers/roulette-path-law/path-pmf.md)
 - [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 - [Unbiased estimator](../../../../Probability/statistical-estimation/bias-and-mean-squared-error-of-estimators/is-unbiased.md)
 
 ## Proof depends on
 
+- [Weighted emissions summed over paths of fixed length](weighted-emissions-over-paths-of-fixed-length.md)
 - [Unbiasedness of the visit-sum estimator of inverse matrix entries](visit-sum-estimator-of-inverse-matrix-entries.md)
 - [A Russian-roulette step preserves the mean](roulette-step-preserves-mean.md)
 - [Law of total expectation for a finite partition](../../../../Probability/moments/law-of-total-expectation-for-a-finite-partition/integral-eq-sum-measure-real-mul-integra.md)

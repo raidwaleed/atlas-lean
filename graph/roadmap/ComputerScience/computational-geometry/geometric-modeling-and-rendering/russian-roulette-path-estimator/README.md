@@ -8,6 +8,8 @@ use the spectral radii of the transport matrix and a matrix of second moments.
 - [Unbiasedness of the stop-state random-walk estimator of the entries of $(I - A)^{-1}$, for nonnegative $A$](stop-state-estimator-of-inverse-matrix-entries.md)
 - [Unbiasedness of the visit-sum random-walk estimator of the entries of $(I - A)^{-1}$, for nonnegative $A$](visit-sum-estimator-of-inverse-matrix-entries.md)
 - [Termination of finite-state roulette](finite-state-roulette-termination.md)
+- [Accumulated score of a path](accumulated-score-of-a-path.md)
+- [Weighted emissions summed over paths of fixed length](weighted-emissions-over-paths-of-fixed-length.md)
 - [Mean of the roulette visit sum for signed emissions](roulette-mean-for-signed-emissions.md)
 - [Finite variance of the roulette visit sum](finite-variance-of-the-roulette-visit-sum.md)
 - [Moment thresholds for one-state roulette](one-state-roulette-moment-thresholds.md)
