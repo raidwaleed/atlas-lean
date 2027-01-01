@@ -16,6 +16,14 @@ v_{\ast} = \frac{C}{T_{\ast}^n}.$$
 Both are positive. At speed $v_{\ast}$ the tool life is $T(v_{\ast})=T_{\ast}$ and the cost
 per part is minimal: $c(v_{\ast})\le c(v)$ for every $v>0$.
 
+## Remarks
+
+Beyond the statement above, $v_{\ast}$ is the only minimizer of $c$ on $v>0$: the derivative is
+
+$$c'(v)=\lambda v^{-2}\left(-c_0+(c_0t_c+c_t)\left(\frac1n-1\right)\frac{1}{T(v)}\right),$$
+
+whose bracket increases in $v$ and vanishes only at $v_{\ast}$.
+
 ## Sources
 
 - Y. Koren, [*The Optimal Locus Approach With Machining Applications*](https://ykoren.engin.umich.edu/wp-content/uploads/sites/122/2014/05/74.-The-Optimal-Locus-Approach-with-Machining-Applications.pdf),
