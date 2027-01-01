@@ -19,7 +19,7 @@ In particular, if $q^*$ is a core then $q^*(D)$ is true if and only if $G$ conta
 
 ## Proof depends on
 
-- [Every conjunctive query has a core, and every core is a minimization](../conjunctive-queries/cores-and-minimization/every-conjunctive-query-has-a-core-and-cores-are-minimizations.md)
+- [Every core of an admissible conjunctive query is a minimization](../conjunctive-queries/cores-and-minimization/cores-of-a-conjunctive-query-are-minimizations.md)
 - [Minimizations of a conjunctive query are isomorphic](../conjunctive-queries/cores-and-minimization/minimizations-of-a-conjunctive-query-are-isomorphic.md)
 
 ## Sources

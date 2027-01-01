@@ -16,7 +16,7 @@
 - [Bounded arity makes treewidth and generalized hypertreewidth equivalent for Boolean queries](bounded-arity-treewidth-and-generalized-hypertreewidth.md)
 - [Database encoding k-Clique along a grid minor of a query](clique-encoding-database-along-a-grid-minor.md)
 - [A core holds in the clique-encoding database exactly when the graph has a k-clique](clique-encoding-database-is-correct.md)
-- [Evaluation is $\mathrm{W}\lbrack 1\rbrack$-hard for classes of conjunctive queries whose cores have unbounded treewidth](cq-classes-whose-cores-have-unbounded-treewidth-are-w1-hard.md)
+- [Evaluation complexity for classes of conjunctive queries whose cores have unbounded treewidth](cq-classes-whose-cores-have-unbounded-treewidth-are-w1-hard.md)
 - [Grohe's characterization of tractable classes of conjunctive queries](grohe-characterization-of-tractable-cq-classes.md)
 - [Constraint satisfaction instances and their hypergraphs](constraint-satisfaction-instances-and-their-hypergraphs.md)
 - [Fractional hypertree decompositions and width](fractional-hypertree-decompositions-and-width.md)

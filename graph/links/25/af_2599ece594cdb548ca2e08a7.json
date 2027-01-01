@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/conjunctive-queries/cores-and-minimization/cores-of-a-conjunctive-query-are-minimizations.md"}], "id": "af_2599ece594cdb548ca2e08a7", "object": [{"location": {"declaration": "Cslib.Databases.ConjunctiveQueries.WithConstants.IsCore.isMinimization"}}]}

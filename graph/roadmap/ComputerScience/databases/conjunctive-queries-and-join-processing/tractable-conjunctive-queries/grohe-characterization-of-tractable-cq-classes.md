@@ -36,7 +36,7 @@ queries in $\mathcal C$. The following are equivalent:
 
 ## Related results
 
-- [Evaluation is $\mathrm{W}\lbrack 1\rbrack$-hard for classes of conjunctive queries whose cores have unbounded treewidth](cq-classes-whose-cores-have-unbounded-treewidth-are-w1-hard.md), the step from item 2 to item 3 as a theorem of its own, with the [clique-encoding database](clique-encoding-database-along-a-grid-minor.md) that it uses
+- [Evaluation complexity for classes of conjunctive queries whose cores have unbounded treewidth](cq-classes-whose-cores-have-unbounded-treewidth-are-w1-hard.md), the step from item 2 to item 3 as a theorem of its own, with the [clique-encoding database](clique-encoding-database-along-a-grid-minor.md) that it uses
 - [FPT is closed under FPT-reductions](../../../../TheoryOfComputation/complexity-classes/parameterized-complexity/fpt-is-closed-under-fpt-reductions.md)
 
 ## Sources

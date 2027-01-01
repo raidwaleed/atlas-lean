@@ -1,4 +1,4 @@
-# Evaluation is $\mathrm{W}[1]$-hard for classes of conjunctive queries whose cores have unbounded treewidth
+# Evaluation complexity for classes of conjunctive queries whose cores have unbounded treewidth
 
 Let $\mathcal C$ be a recursively enumerable class of Boolean conjunctive queries such that the arities of the relation names mentioned by the queries in $\mathcal C$ are bounded, and let $\mathcal C_{\mathrm{core}}$ be the class of the cores of the queries in $\mathcal C$. Suppose that $\mathcal C_{\mathrm{core}}$ does not have bounded treewidth: for every $w \in \mathbb N$ some query in $\mathcal C_{\mathrm{core}}$ has treewidth greater than $w$.
 
@@ -18,8 +18,10 @@ Let p-$\mathcal C$-Evaluation be the parameterized problem whose input is a quer
 
 - [A core holds in the clique-encoding database exactly when the graph has a k-clique](clique-encoding-database-is-correct.md)
 - [Database encoding k-Clique along a grid minor of a query](clique-encoding-database-along-a-grid-minor.md)
-- [Every conjunctive query has a core, and every core is a minimization](../conjunctive-queries/cores-and-minimization/every-conjunctive-query-has-a-core-and-cores-are-minimizations.md)
+- [Every admissible conjunctive query has a core](../conjunctive-queries/cores-and-minimization/every-conjunctive-query-has-a-core-and-cores-are-minimizations.md)
+- [Every core of an admissible conjunctive query is a minimization](../conjunctive-queries/cores-and-minimization/cores-of-a-conjunctive-query-are-minimizations.md)
 - [Minimizations of a conjunctive query are isomorphic](../conjunctive-queries/cores-and-minimization/minimizations-of-a-conjunctive-query-are-isomorphic.md)
+- [Cores of an admissible conjunctive query are isomorphic](../conjunctive-queries/cores-and-minimization/cores-of-a-conjunctive-query-are-isomorphic.md)
 - [Nonempty minors of connected graphs have onto minor maps](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/connected-minors-have-onto-minor-maps.md)
 - [Grid theorem (Robertson–Seymour)](../../../../GraphTheory/planar-graphs-and-minors/tree-width/exists-grid-minor-of-not-has-treewidth-a.md)
 - [Transitivity of the graph minor relation](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/trans.md)

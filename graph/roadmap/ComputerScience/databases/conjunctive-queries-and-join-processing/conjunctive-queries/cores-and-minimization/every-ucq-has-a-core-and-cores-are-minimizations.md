@@ -10,7 +10,8 @@ removing, while possible, a disjunct contained in another remaining disjunct; wh
 
 ## Proof depends on
 
-- [Every conjunctive query has a core, and every core is a minimization](every-conjunctive-query-has-a-core-and-cores-are-minimizations.md)
+- [Every admissible conjunctive query has a core](every-conjunctive-query-has-a-core-and-cores-are-minimizations.md)
+- [Every core of an admissible conjunctive query is a minimization](cores-of-a-conjunctive-query-are-minimizations.md)
 - [Removing redundant atoms computes a core](removing-redundant-atoms-computes-a-core.md)
 - [Containment of unions of conjunctive queries](containment-of-unions-of-conjunctive-queries.md)
 

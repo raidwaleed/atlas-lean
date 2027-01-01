@@ -1,18 +1,26 @@
 # Minimizations of a conjunctive query are isomorphic
 
-Any two minimizations of a conjunctive query $q$ are isomorphic. Consequently any two
-[cores](minimizations-and-cores-of-conjunctive-queries.md) of $q$ are isomorphic, so the core of $q$ is unique up to
-renaming of variables. In the proof, homomorphisms in both directions between two minimizations are bijections on
-variables, since a non-surjective or non-injective one would yield an equivalent query with fewer atoms.
+Let $\mathbf S$ be a [relational schema](../schema.md) and let $q$ be a [conjunctive query with constants](../query.md).
+Any two [minimizations](../is-minimization.md) of $q$ over $\mathbf S$ are [isomorphic](../iso.md).
 
-## Depends on
+See [Cores of an admissible conjunctive query are isomorphic](cores-of-a-conjunctive-query-are-isomorphic.md) for cores.
 
-- [Minimizations and cores of conjunctive queries](minimizations-and-cores-of-conjunctive-queries.md)
+## Remarks
 
-## Proof depends on
+The same holds for every [conjunctive query with constants](../query.md) $q$, admissible or not: any two queries that are equivalent to $q$ and have the fewest distinct atoms among all queries equivalent to $q$ are isomorphic (derived here). This is not part of the formal statement.
 
-- [Homomorphism theorem for conjunctive queries with constants](homomorphism-theorem-for-conjunctive-queries-with-constants.md)
-- [Every conjunctive query has a core, and every core is a minimization](every-conjunctive-query-has-a-core-and-cores-are-minimizations.md)
+## Proof sketch
+
+Let $q_1$ and $q_2$ be minimizations of $q$ over $\mathbf S$. They are equivalent, so by the
+[homomorphism theorem](../contained-iff-hom-2.md) there are a homomorphism $h$ from $q_1$ to $q_2$ and a homomorphism $g$
+from $q_2$ to $q_1$. The image of the body of $q_1$ under $h$, with the head of $q_2$, is an admissible query equivalent to
+$q_2$, and its atoms are atoms of $q_2$. Since $q_2$ is a minimization, they are all the atoms of $q_2$. Every variable of
+$q_2$ occurs in a body atom, and $h$ fixes constants, so every variable of $q_2$ is $h(v)$ for some variable $v$ of $q_1$.
+In the same way every variable of $q_1$ is $g(w)$ for some variable $w$ of $q_2$. So the two queries have the same finite
+number of variables, and $h$ restricts to a bijection from the variables of $q_1$ to those of $q_2$, and
+$g$ restricts to a bijection in the other direction. The inverse of the first bijection
+sends the head of $q_2$ to the head of $q_1$, and it sends each atom of $q_2$, which is the image under $h$ of an atom of
+$q_1$, back to that atom. Hence $q_1$ and $q_2$ are isomorphic.
 
 ## Sources
 
