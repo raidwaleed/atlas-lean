@@ -37,13 +37,13 @@ A point $x\in\Delta$ is a fixed point of $f$ if and only if $(Ax)_i=\pi(x)$ for 
 
 The map $f$ is a discrete replicator dynamics of the symmetric game $(A,A)$, in which both players have the payoff matrix $A$.
 
-By the Losert–Akin theorem every orbit of $f$ in $\Delta$ converges to a fixed point. With the last part of the theorem, for all initial frequencies outside a set of Lebesgue measure zero the limit is a linearly stable fixed point.
+By the Losert–Akin theorem every orbit of $f$ in $\Delta$ converges to a fixed point. With the last part of the theorem, for all initial frequencies outside a set of Lebesgue measure zero the limit is a linearly stable fixed point. So genetic diversity [survives](np-hardness-of-predicting-survival-of-genetic-diversity.md) exactly when the initial frequencies whose orbits converge to a linearly stable fixed point with at least two alleles of positive frequency form a set of positive Lebesgue measure in the sense of the last part of the theorem: deleting one coordinate maps this set onto a set of positive Lebesgue measure in $\mathbb R^{n-1}$.
 
 These remarks are not part of the formal statement.
 
 ## Proof sketch
 
-The mean fitness $\pi$ strictly increases at every step that changes the allele frequencies, which leads to the description of the stable fixed points as local maxima of $\pi$. Nash stability joins the first-order condition for a local maximum of $\pi$ on the simplex with negative semidefiniteness of $A$ on the tangent space of the face spanned by the support; for positive $A$ it coincides with linear stability. The statement on Lebesgue measure uses the center-stable manifold theorem: near a linearly unstable fixed point the points that never leave a neighbourhood lie on a lower-dimensional manifold, and since $f$, as a map of the simplex to itself, is a local diffeomorphism on the interior, countably many preimages of null sets remain null.
+The mean fitness $\pi$ strictly increases at every step that changes the allele frequencies. This is the Baum–Eagon / Lyubich fundamental theorem for this dynamics, see [Diploid selection strictly increases mean fitness off equilibria](../diploid-mean-fitness-lt-diploid-mean-fit.md), and it leads to the description of the stable fixed points as local maxima of $\pi$. Nash stability joins the first-order condition for a local maximum of $\pi$ on the simplex with negative semidefiniteness of $A$ on the tangent space of the face spanned by the support; for positive $A$ it coincides with linear stability. The statement on Lebesgue measure uses the center-stable manifold theorem: near a linearly unstable fixed point the points that never leave a neighbourhood lie on a lower-dimensional manifold, and since $f$, as a map of the simplex to itself, is a local diffeomorphism on the interior, countably many preimages of null sets remain null.
 
 ## Sources
 

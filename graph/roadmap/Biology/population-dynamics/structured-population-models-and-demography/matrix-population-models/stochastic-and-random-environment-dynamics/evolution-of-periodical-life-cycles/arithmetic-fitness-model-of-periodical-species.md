@@ -24,6 +24,8 @@ For $c_1,c_2\ge1$, species $\mathcal C_1$ emerges $c_2$ times and species $\math
 
 In the model of periodical life cycles the periods are at least $2$ and the payoffs are $-1$ (bad), $0$ (neutral) or $1$ (good).
 
+Arithmetically, the four principles ([coprime periods](coprime-periods-under-mutual-avoidance.md), a prime period under [competition](prime-periods-under-competition.md) or [predation](prime-periods-under-predation.md), and [equal periods and one period a multiple of the other](multiple-or-equal-periods-under-dependence.md)) reproduce prime life cycles such as the 13- and 17-year cicadas and the large composite cycles of bamboos, such as multiples of small primes up to 120 years. Prime periods arise because a prime $c$ shares no factor greater than $1$ with any smaller period $d\ge1$, so a predator or competitor with a shorter cycle coincides with it only once in the years $1,\dots,c_1c_2$, the minimum possible for periods of at least $1$.
+
 These remarks are not part of the definition.
 
 ## Sources

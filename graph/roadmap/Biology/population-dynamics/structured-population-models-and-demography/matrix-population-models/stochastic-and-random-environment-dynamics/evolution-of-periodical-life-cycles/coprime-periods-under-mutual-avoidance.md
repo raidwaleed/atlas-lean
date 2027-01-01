@@ -13,9 +13,11 @@ For the second part, take $c_1=30$ and $c_2=3596+26970\,n$ with integers $n\ge0$
 
 ## Remarks
 
+The tuple $(1,1,-1,-1)$ describes two species that do well alone and badly when they emerge together, as with shared predators or competition.
+
 For the tuple $(1,1,-1,-1)$ a pair of periods $c_1,c_2\ge2$ is a global fixed point if and only if $\gcd(c_1,c_2)=1$: if $g=\gcd(c_1,c_2)>1$, the first species raises $F_1=1-2g/c_2$ by changing its period to $c_2+1$.
 
-This is not part of the formal statement.
+These remarks are not part of the formal statement.
 
 ## Sources
 

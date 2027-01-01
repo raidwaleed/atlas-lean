@@ -7,7 +7,7 @@ Consider the [global fitness](arithmetic-fitness-model-of-periodical-species.md)
 
 ## Remarks
 
-In the second part it is not enough to require that the prime $c_2$ differs from $c_1-1$ and $c_1+1$. For $(c_1,c_2)=(5,3)$ the period $c_1+1=6$ is a multiple of $3$, and the change from $5$ to $6$ raises $F_1$ from $-1/3$ to $1$.
+The source's Proposition 4 prints for the second part the condition that $c_2$ is prime and $c_2\notin\{c_1-1,c_1+1\}$. In the second part it is not enough to require that the prime $c_2$ differs from $c_1-1$ and $c_1+1$. For $(c_1,c_2)=(5,3)$ the period $c_1+1=6$ is a multiple of $3$, and the change from $5$ to $6$ raises $F_1$ from $-1/3$ to $1$.
 
 This is not part of the formal statement.
 
