@@ -36,7 +36,7 @@ The representatives need not already lie in $[0,2^\ell)$: every displayed bit an
 
 The source's claims beyond the statement above.
 
-For the separate protocol, see Rathee et al., Section 3.2, Algorithm 2.
+For the separate protocol, see Rathee et al., Section 3.2, Algorithm 2, steps 2–3 and the accompanying correctness discussion.
 
 ## Sources
 
