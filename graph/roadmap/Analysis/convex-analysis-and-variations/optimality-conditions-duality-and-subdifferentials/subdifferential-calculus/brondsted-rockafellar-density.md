@@ -8,6 +8,10 @@ where the lower limit allows $x = y$: it is $\sup_{\delta > 0} \inf_{\|x - y\| <
 
 In particular $\operatorname{dom} \partial f$ is dense in $\operatorname{dom} f$: every point of the domain is a limit of points where $f$ has a subgradient, along which the values of $f$ converge.
 
+## Remarks
+
+If $\operatorname{dom} f$ has more than one point, the formula also holds with the lower limit over $x \ne y$; if it has just one point $p$, the formula with this lower limit holds exactly for $y \ne p$. This is not part of the formal statement.
+
 ## Depends on
 
 - [Subdifferential of a convex function](convex-subdifferential.md)
