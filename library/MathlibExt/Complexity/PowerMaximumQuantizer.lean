@@ -25,6 +25,13 @@ The between-bin variance $V$ has a unique maximum on $(0,1)$ at the cut whose fi
 positive powers sum to $N/2$. Adding another draw moves the cut strictly to the right.
 Neither bin is empty.
 
+For a fixed cut, the two reconstruction values above are the best ones, although the theorem takes
+them as given: they are the conditional means of the maximum $X$ in the two bins. For either bin
+$B$ with mean $m_B$ and every real $r$,
+$\mathbb E[(X-r)^2\mid B]=\operatorname{Var}(X\mid B)+(r-m_B)^2$. So each mean is the only
+minimizer of its bin's squared loss, and the resulting total mean squared error is
+$\operatorname{Var}(X)-V$.
+
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 2.7, p. 45, groups bits into conjunctions. Thresholding a
 sample maximum gives such a conjunction. The least-squares cut for two-level reconstruction of a
