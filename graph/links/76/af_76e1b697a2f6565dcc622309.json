@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/berlekamp-algebra-and-factorization/odd-characteristic-half-power-zero-count.md"}], "id": "af_76e1b697a2f6565dcc622309", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/berlekamp-algebra-and-factorization/odd-characteristic-half-power-zero-count.md"}], "id": "af_76e1b697a2f6565dcc622309", "object": [{"location": {"declaration": "FiniteField.halfPowerPolynomial_root_distribution"}}]}
