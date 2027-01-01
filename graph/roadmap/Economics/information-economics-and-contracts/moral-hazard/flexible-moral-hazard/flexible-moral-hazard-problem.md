@@ -19,6 +19,12 @@ $$
 
 for every $\mu' \in \mathcal{M}$.
 
+## Remarks
+
+Derived here. The derivative $c_\mu$ is determined up to an additive constant: if $c$ and $c'$ both qualify, then $\int_X (c - c')\, d(\mu' - \mu) = 0$ for all $\mu'$, and taking $\mu' = \delta_x$ shows that $c - c'$ is constant.
+
+Unlike the classical model, where effort moves output within a fixed parametric family, here the agent chooses the whole distribution, and the cost function encodes how hard each distribution is to produce.
+
 ## Expansion
 
 Statement prerequisites:
