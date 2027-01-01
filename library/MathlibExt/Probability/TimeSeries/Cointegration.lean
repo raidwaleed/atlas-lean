@@ -159,8 +159,10 @@ def cointegratingVectors {Ω : Type*} [MeasurableSpace Ω] {p : ℕ} (X : ℤ �
 /-- The **cointegrating rank** of `X`: the dimension of the linear subspace spanned by its
 cointegrating vectors.
 
-Source: Robert F. Engle and C. W. J. Granger, Econometrica 55(2):251-276, 1987, p. 254
-(rank of independent cointegrating relations). -/
+Source: Robert F. Engle and C. W. J. Granger, Econometrica 55(2):251-276, 1987, p. 254. They
+assume that the number `r` of independent cointegrating relations among `N` variables satisfies
+`r ≤ N - 1`. A basis of them forms the columns of an `N × r` matrix `α`, which has rank `r`.
+The definition here takes the dimension of the span and does not impose that bound. -/
 noncomputable def cointegratingRank {Ω : Type*} [MeasurableSpace Ω] {p : ℕ}
     (X : ℤ → Ω → (Fin p → ℝ)) (μ : Measure Ω) : ℕ :=
   Module.finrank ℝ (Submodule.span ℝ (cointegratingVectors X μ))
