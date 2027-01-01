@@ -6,7 +6,7 @@ $$
 E \cong \bigoplus_{i=1}^m S_i \otimes_k T_i
 $$
 
-as modules over $A \otimes_k B$, every nonzero $T_i$ is a simple $B$-module, and $T_i \not\cong T_j$ for $i \ne j$ when both are nonzero.
+as modules over $A \otimes_k B$, every $T_i$ is a nonzero simple $B$-module, and $T_i \not\cong T_j$ for $i \ne j$.
 
 Over an algebraically closed field the condition on $A$ always holds, and the [pairing of simple modules by a semisimple algebra and its commutant](../../../Algebra/modules/finite-dimensional-algebra-modules/semisimple-modules-and-centralizers/double-centralizer-and-simple-types.md) gives these conclusions; it also states that the $T_i$ represent every simple $B$-module exactly once.
 
