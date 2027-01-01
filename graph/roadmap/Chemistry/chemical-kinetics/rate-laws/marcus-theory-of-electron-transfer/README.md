@@ -19,6 +19,7 @@ at electrodes and in electronically conducting molecular solids and frameworks.
 - [Reorganization energy on the acceptor surface](acceptor-energy-difference-at-centres.md)
 - [Reorganization energy on the donor surface](donor-energy-difference-at-centres.md)
 - [Positivity of the Marcus reorganization energy](marcus-reorganization-energy-positive.md)
+- [Crossing point of the Marcus free-energy curves](marcus-free-energy-crossing.md)
 - [Marcus activation free energy](marcus-activation-free-energy.md)
 - [Marcus rate and the inverted region](marcus-inverted-region.md)
 - [Nonadiabatic Marcus electron-transfer rate](nonadiabatic-marcus-rate.md)
