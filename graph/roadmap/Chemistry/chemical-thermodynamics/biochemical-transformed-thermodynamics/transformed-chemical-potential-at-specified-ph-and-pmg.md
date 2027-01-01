@@ -6,11 +6,7 @@ $$
 \mu_j'=\mu_j-N_{\mathrm H}(j)\,\mu(\mathrm{H^+})-N_{\mathrm{Mg}}(j)\,\mu(\mathrm{Mg^{2+}})\qquad(j\in J).
 $$
 
-See [Transformed chemical potentials of the free hydrogen and magnesium ions](transformed-potentials-of-the-free-hydrogen-and-magnesium-ions.md) for its values at the two free ions, and [Transformed Gibbs energy as a sum over species](transformed-gibbs-energy-as-a-sum-over-species.md) for its use in $G'$.
-
-## Remarks
-
-The source's claims beyond the statement above. At specified pH only, omit the magnesium term: $\mu_j'=\mu_j-N_{\mathrm H}(j)\,\mu(\mathrm{H^+})$. This variant needs no magnesium species in $J$.
+See [Transformed chemical potentials of the free hydrogen and magnesium ions](transformed-potentials-of-the-free-hydrogen-and-magnesium-ions.md) for its values at the two free ions, and [Transformed Gibbs energy as a sum over species](transformed-gibbs-energy-as-a-sum-over-species.md) for its use in $G'$. The pH-only variant, without the magnesium term, is [Transformed chemical potential of a species at specified pH](transformed-chemical-potential-at-specified-ph.md).
 
 ## Sources
 

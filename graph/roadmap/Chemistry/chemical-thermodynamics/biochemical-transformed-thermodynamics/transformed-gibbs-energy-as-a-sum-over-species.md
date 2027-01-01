@@ -6,23 +6,13 @@ $$
 G'=\sum_{j\in J}\mu_j'\,n_j .
 $$
 
-The chemical potentials of the free ions in the state need not equal the potentials that the medium fixes.
+The chemical potentials of the free ions in the state need not equal the potentials that the medium fixes. See [Transformed Gibbs energy at specified pH as a sum over species](transformed-gibbs-energy-at-specified-ph-as-a-sum-over-species.md) for the same identity without the magnesium terms.
 
 ## Proof sketch
 
 (outline; not compared with the source's proof)
 
 The Euler relation $U=TS-PV+\sum_j\mu_jn_j$ gives $G=\sum_j\mu_jn_j$; substituting the definitions of $n_c(\mathrm H)$ and $n_c(\mathrm{Mg})$ and collecting the coefficient of each $n_j$ gives $\sum_j\mu_j'n_j$. The [Euler relation](../fundamental-relation-of-thermodynamics/euler-relation.md) is written with particle numbers and potentials per particle; with amounts in moles and molar potentials it is the same identity after rescaling both by the Avogadro constant.
-
-## Remarks
-
-The source's claims beyond the statement above. At specified pH only the same computation without the magnesium terms gives
-
-$$
-G-n_c(\mathrm H)\,\mu(\mathrm{H^+})=\sum_{j\in J}\bigl(\mu_j-N_{\mathrm H}(j)\,\mu(\mathrm{H^+})\bigr)\,n_j ,
-$$
-
-also for a solution without magnesium species.
 
 ## Sources
 

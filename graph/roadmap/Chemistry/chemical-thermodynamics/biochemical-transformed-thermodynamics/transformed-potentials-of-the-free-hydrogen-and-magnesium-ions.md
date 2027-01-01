@@ -12,6 +12,8 @@ $$
 \mu'_{\mathrm{H^+}}=0,\qquad \mu'_{\mathrm{Mg^{2+}}}=0 .
 $$
 
+See [Transformed chemical potential of the free hydrogen ion at specified pH](transformed-potential-of-the-free-hydrogen-ion-at-specified-ph.md) for the pH-only variant, where the condition on $\mathrm{H^+}$ alone is enough.
+
 ## Proof sketch
 
 (outline; not compared with the source's proof)
@@ -21,8 +23,6 @@ $\mu(\mathrm{H^+})-1\cdot\mu(\mathrm{H^+})-0=0$ and the same for $\mathrm{Mg^{2+
 ## Remarks
 
 The source's claims beyond the statement above. The two conditions express that the free ions have the potentials that belong to the specified pH and pMg: since $-RT\ln(10)\,\mathrm{pH}=RT\ln[\mathrm{H^+}]$, and likewise for $\mathrm{pMg}$, they read $\mu_{\mathrm{H^+}}=\Delta_fG^\circ(\mathrm{H^+})+RT\ln[\mathrm{H^+}]$ and $\mu_{\mathrm{Mg^{2+}}}=\Delta_fG^\circ(\mathrm{Mg^{2+}})+RT\ln[\mathrm{Mg^{2+}}]$.
-
-At specified pH only, with $\mu_j'=\mu_j-N_{\mathrm H}(j)\,\mu(\mathrm{H^+})$, the condition on $\mathrm{H^+}$ alone gives $\mu'_{\mathrm{H^+}}=0$.
 
 ## Sources
 

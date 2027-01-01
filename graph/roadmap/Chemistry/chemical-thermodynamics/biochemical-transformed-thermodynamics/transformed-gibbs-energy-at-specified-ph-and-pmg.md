@@ -26,7 +26,7 @@ $$
 G'=G-n_c(\mathrm H)\,\mu(\mathrm{H^+})-n_c(\mathrm{Mg})\,\mu(\mathrm{Mg^{2+}}).
 $$
 
-See [Transformed chemical potential of a species at specified pH and pMg](transformed-chemical-potential-at-specified-ph-and-pmg.md) for the potentials $\mu_j'$ of the species, [Transformed chemical potentials of the free hydrogen and magnesium ions](transformed-potentials-of-the-free-hydrogen-and-magnesium-ions.md) for their values at the two free ions, and [Transformed Gibbs energy as a sum over species](transformed-gibbs-energy-as-a-sum-over-species.md) for $G'$ in terms of the $\mu_j'$.
+See [Transformed chemical potential of a species at specified pH and pMg](transformed-chemical-potential-at-specified-ph-and-pmg.md) for the potentials $\mu_j'$ of the species, [Transformed chemical potentials of the free hydrogen and magnesium ions](transformed-potentials-of-the-free-hydrogen-and-magnesium-ions.md) for their values at the two free ions, and [Transformed Gibbs energy as a sum over species](transformed-gibbs-energy-as-a-sum-over-species.md) for $G'$ in terms of the $\mu_j'$. The pH-only variant, at specified pH with pMg not specified, omits the magnesium reservoir terms; see [Transformed Gibbs energy at specified pH](transformed-gibbs-energy-at-specified-ph.md).
 
 ## Remarks
 
@@ -35,8 +35,6 @@ The condition $U>0$ is part of the domain on which the equilibrium postulates ar
 The source's claims beyond the statement above.
 
 The transformed Gibbs energy is the partial Legendre transform of the Gibbs energy that subtracts, for hydrogen and for magnesium, the total amount of the element times the chemical potential of its free ion, which the medium keeps fixed. It makes pH and pMg independent variables of biochemical thermodynamics.
-
-**pH-only variant.** At specified pH only, omit the magnesium term: $G'=G-n_c(\mathrm H)\,\mu(\mathrm{H^+})$. If no magnesium species is present, omit $\mathrm{Mg^{2+}}$ from $J$ rather than retaining it with zero amount.
 
 **Sign convention.** Both exchanged terms are subtracted. The 2011 manuscript prints its magnesium transform with $+\,n_c(\mathrm{Mg})\mu(\mathrm{Mg^{2+}})$. With that sign the transformed potential of a free magnesium ion whose chemical potential is $\mu(\mathrm{Mg^{2+}})$ would be $2\mu(\mathrm{Mg^{2+}})$, which is zero only if $\mu(\mathrm{Mg^{2+}})=0$, and the reciprocal relation printed in the same section would change sign. The minus sign is the one consistent with that manuscript's pH transform and with that relation, and the 1994 recommendations print the two-reservoir transform and the transformed species potentials with both terms subtracted.
 
