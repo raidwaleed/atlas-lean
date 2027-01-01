@@ -10,7 +10,7 @@ $$\dot A = \frac{\beta_{AC}AC - \beta_{RA}AR}{N} - (\mu + \delta)A, \qquad \dot 
 
 Solutions stay non-negative with $\dot N = -(1-\phi)\delta A \le 0$. In scaled fractions $(x,y,z,w) = (S,C,A,R)/N$:
 
-**Theorem (substance-free state).** The substance-free subsystem has the unique, globally asymptotically stable resistant fraction
+**Theorem (substance-free state).** The substance-free subsystem has the equilibrium resistant fraction $w_f$ below, unique and globally asymptotically stable if $\rho\mu > 0$ or $\beta_{RS} \le \mu$:
 
 $$w_f = \frac{(\beta_{RS} - \mu) + \sqrt{(\beta_{RS}-\mu)^2 + 4\rho\mu\beta_{RS}}}{2\beta_{RS}} .$$
 
@@ -18,7 +18,7 @@ $$w_f = \frac{(\beta_{RS} - \mu) + \sqrt{(\beta_{RS}-\mu)^2 + 4\rho\mu\beta_{RS}
 
 $$w_c^\pm = \frac{\mu(\beta_{CS}-\beta_{RS}) \pm \sqrt{\Delta}}{2\beta_{RS}\beta_{RC}}, \qquad y_c^\pm = \frac{\beta_{CS}-\mu-(\beta_{CS}+\beta_{RC})w_c^\pm}{\beta_{CS}},$$
 
-the roots of $\beta_{RS}\beta_{RC}w^2 - \mu(\beta_{CS}-\beta_{RS})w + \mu\rho\beta_{CS} = 0$ and the matching casual-use fractions, and $E_c^\pm = (y_c^\pm, w_c^\pm)$. The boundary equilibrium $E_f = (0,w_f)$ is locally asymptotically stable iff $w_f > w_{\mathrm{thr}}$; $E_c^-$ exists and is locally asymptotically stable when $\Delta > 0$ and $0 < w_c^- < w_{\mathrm{thr}}$, and $E_c^+$ exists and is a saddle when $\Delta > 0$ and $0 < w_c^+ < w_{\mathrm{thr}}$ ($\Delta > 0$ assumed here; not stated in the source). There are no periodic orbits in the interior $\Omega^\circ$, and:
+the roots of $\beta_{RS}\beta_{RC}w^2 - \mu(\beta_{CS}-\beta_{RS})w + \mu\rho\beta_{CS} = 0$ and the matching casual-use fractions, and $E_c^\pm = (y_c^\pm, w_c^\pm)$. The boundary equilibrium $E_f = (0,w_f)$ is locally asymptotically stable if $w_f > w_{\mathrm{thr}}$ and only if $w_f \ge w_{\mathrm{thr}}$; $E_c^-$ exists and is locally asymptotically stable when $\Delta > 0$ and $0 < w_c^- < w_{\mathrm{thr}}$, and $E_c^+$ exists and is a saddle when $\Delta > 0$ and $0 < w_c^+ < w_{\mathrm{thr}}$ ($\Delta > 0$ assumed here; not stated in the source). There are no periodic orbits in the interior $\Omega^\circ$, and:
 
 1. if $0 < w_c^- < w_c^+ < w_{\mathrm{thr}}$ (strict $w_c^- < w_c^+$ assumed here; not stated in the source), both $E_c^\pm$ exist and the subsystem is bistable between $E_c^-$ and $E_f$;
 2. if $0 < w_c^- < w_{\mathrm{thr}} < w_c^+$, $E_c^-$ is globally asymptotically stable in $\Omega^\circ$;
