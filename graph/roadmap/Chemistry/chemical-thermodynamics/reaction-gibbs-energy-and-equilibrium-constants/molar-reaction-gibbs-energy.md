@@ -39,7 +39,7 @@ None.
 
 ## Expansion
 
-A definition. Interpretation (not part of the definition): for a closed system whose amounts change only through this reaction, $n_i=n_i^{(0)}+\nu_i\xi$ ([amounts after advancing by an extent](../../amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/amount-after-extents.md)), and if $G(T,p,n)$ is differentiable with $\partial G/\partial T=-S$, $\partial G/\partial p=V$ and $\mu_i=\partial G/\partial n_i$, each at fixed other variables, the chain rule gives $\Delta_rG=(\partial G/\partial\xi)_{T,p}$ and $dG=-S\,dT+V\,dp+\Delta_rG\,d\xi$ (DeVoe Eqs. 11.7.1–11.7.3).
+A definition. Interpretation (not part of the definition): for a closed system whose amounts change only through this reaction, $n_i=n_i^{(0)}+\nu_i\xi$ ([amounts after advancing by an extent](../../amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/amount-after-extents.md)), and if $G(T,p,n)$ is differentiable with $\mu_i=\partial G/\partial n_i$ at fixed $T,p$ and other amounts, the chain rule gives $\Delta_rG=(\partial G/\partial\xi)_{T,p}$ and, if also $\partial G/\partial T=-S$ and $\partial G/\partial p=V$, each at fixed other variables, $dG=-S\,dT+V\,dp+\Delta_rG\,d\xi$ (DeVoe Eqs. 11.7.1–11.7.3).
 
 ## Sources
 
