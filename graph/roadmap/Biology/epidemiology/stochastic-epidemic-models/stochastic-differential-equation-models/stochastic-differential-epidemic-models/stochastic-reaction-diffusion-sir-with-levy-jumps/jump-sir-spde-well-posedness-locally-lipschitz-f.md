@@ -23,13 +23,13 @@ The symbols in this system are as follows.
 - Assumed here, since the source's (1.10) does not state them: $\mathcal{C}_i(z, x) > -1$ for all $i$, $z$ and $x$, and the initial data $u_0 = (S_0, I_0, R_0)$ are nonnegative.
 
 The incidence $F : [0,\infty)^2 \to [0,\infty)$ satisfies
-- **(P2)** $F$ is locally Lipschitz, and $F(s, i) \le C_F s$ for a constant $C_F > 0$. An example is Crowley–Martin incidence $\beta(x)\,si/(1 + ai + bsi)$. Here $\beta$ is a positive essentially bounded transmission rate, and $a, b \ge 0$ are constants with $a + b \ne 0$.
+- **(P2)** $F$ is locally Lipschitz, and $F(s, i) \le C_F s$ for a constant $C_F > 0$. An example is Crowley–Martin incidence $\beta\,si/(1 + ai + bsi)$ with constants $\beta > 0$, $a > 0$ and $b \ge 0$; then $F(s, i) \le (\beta/a)\,s$.
 
 **Abstract form.** Write $u = (S, I, R)$. Let $\mathcal{A} = \mathrm{diag}(d_1\Delta, d_2\Delta, d_3\Delta)$, with the Neumann conditions, be the diffusion operator. Let $\mathcal{S}(t)$ be the semigroup that $\mathcal{A}$ generates, which is the Neumann heat semigroup. Set $\mathcal{F}(u) = \bigl(\Lambda - \mu S - F(S, I),\; F(S, I) - (\mu + \gamma) I,\; \gamma I - \mu R\bigr)$ and $\mathcal{G}(z, u) = \bigl(\mathcal{C}_1(z, \cdot) S,\; \mathcal{C}_2(z, \cdot) I,\; \mathcal{C}_3(z, \cdot) R\bigr)$. Then the system reads $du = (\mathcal{A}u + \mathcal{F}(u))\,dt + \int_{\mathbb{Z}} \mathcal{G}(z, u(t-))\,\tilde N(dt, dz)$, with $u(0) = u_0 = (S_0, I_0, R_0)$.
 
-A global mild solution is an $(\mathcal{F}_t)$-adapted càdlàg process $u$, that is, a process that is right-continuous with left limits. It must satisfy the formula in the theorem almost surely for all $t \in [0, T]$, for every $T > 0$. The solution is pathwise unique if every other mild solution $v$ satisfies $\mathbb{P}(u(t) = v(t) \text{ for all } t \in [0, T]) = 1$.
+A global mild solution is an $(\mathcal{F}_t)$-adapted càdlàg process $u$, that is, a process that is right-continuous with left limits; the paths are taken in $L^2(\mathcal{U})^3$, not in $L^\infty(\mathcal{U})^3$. It must satisfy the formula in the theorem almost surely for all $t \in [0, T]$, for every $T > 0$. The solution is pathwise unique if every other mild solution $v$ satisfies $\mathbb{P}(u(t) = v(t) \text{ for all } t \in [0, T]) = 1$.
 
-Let $\hat u$ be the mild solution with initial datum $\hat u_0$. Continuous dependence on $u_0$ means that $\sup_{0 \le t \le T} \mathbb{E}\|u(t) - \hat u(t)\|_{L^\infty(\mathcal{U})^3}^2 \to 0$ for every $T > 0$, when $\|u_0 - \hat u_0\|_{L^\infty(\mathcal{U})^3} \to 0$.
+Let $\hat u$ be the mild solution with initial datum $\hat u_0$. Continuous dependence on $u_0$ means that $\sup_{0 \le t \le T} \mathbb{E}\|u(t) - \hat u(t)\|_{L^\infty(\mathcal{U})^3}^2 \to 0$ for every $T > 0$, when $\|u_0 - \hat u_0\|_{L^\infty(\mathcal{U})^3} \to 0$. This $L^\infty$ estimate concerns the dependence on the initial data, not the path space.
 
 **Theorem.** Assume (P2). Then for every nonnegative $u_0 \in L^\infty(\mathcal{U})^3$, the system has a pathwise unique global càdlàg mild solution $u(t) = \mathcal{S}(t)u_0 + \int_0^t \mathcal{S}(t-s)\mathcal{F}(u(s))\,ds + \int_0^t\!\int_{\mathbb{Z}} \mathcal{S}(t-s)\mathcal{G}(z, u(s-))\,\tilde N(ds, dz)$, depending continuously on $u_0$; here $\mathcal{S}$ is the Neumann heat semigroup.
 

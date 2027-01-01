@@ -10,7 +10,7 @@ and $\partial R/\partial\alpha_j < 0$, $\partial R/\partial \beta_j > 0$ for eve
 
 ## Expansion
 
-Contraction with a uniform rate holds for the time-varying system under the uniform bounds, and a contractive $T$-periodic system maps the cube into itself by the period map, which is a contraction with a unique fixed point; its trajectory is the periodic attractor. Cooperativity follows from the nonnegative off-diagonal Jacobian entries on the cube. Increasing a detachment rate decreases the vector field componentwise, so by the comparison principle the trajectory, and hence its limit $e$, decreases; irreducibility makes the decrease strict in every component, and the sign of the change in $R$ follows from its expression in $x_n$ together with the steady-state flux balance.
+Uniform exponential contraction from time zero need not hold under the uniform bounds, so the period map, which maps the cube into itself, needs a separate estimate. Once it is a contraction, it has a unique fixed point, whose trajectory is the periodic attractor. Cooperativity follows from the nonnegative off-diagonal Jacobian entries on the cube. Increasing a detachment rate decreases the vector field componentwise, so by the comparison principle the trajectory, and hence its limit $e$, decreases; irreducibility makes the decrease strict in every component, and the sign of the change in $R$ follows from its expression in $x_n$ together with the steady-state flux balance.
 
 ## Depends on
 

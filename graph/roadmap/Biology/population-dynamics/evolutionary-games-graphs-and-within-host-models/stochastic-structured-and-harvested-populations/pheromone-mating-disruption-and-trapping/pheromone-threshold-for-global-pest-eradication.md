@@ -17,7 +17,7 @@ The parameters are:
 
 The trivial equilibrium is $TE=(0,0,0,0)$, and order on $\mathbb R^4_+$ is componentwise. Assume, as for the uncontrolled model ($Y_P=0$, $\alpha=0$), that $\mathcal N_0 = \frac{b r\nu_I\nu_Y}{(\mu_I+\nu_I)((\nu_Y+\mu_Y)(\delta+\mu_F)-\delta\nu_Y)} > 1$ and $Y^* < \gamma M^*$, where $(I^*,Y^*,F^*,M^*)$ is its positive equilibrium.
 
-**Comparison system.** This system is cooperative and bounds the model above:
+**Comparison system.** This system bounds the model above and is cooperative on $0 \le I \le K$:
 
 $$ \dot I = b\Big(1-\frac IK\Big)F - (\nu_I+\mu_I)I, \quad \dot Y = r\nu_I I - \mu_Y Y + \delta F, \quad \dot F = \nu_Y\frac{\gamma M}{Y+Y_P}Y - (\delta+\mu_F)F, \quad \dot M = (1-r)\nu_I I - \Big(\mu_M + \alpha\frac{Y_P}{Y+Y_P}\Big)M. $$
 
@@ -37,7 +37,7 @@ $\tilde Y_P^{**}$ is the value of $Y_P$ at which this line is tangent to the gra
 
 ## Expansion
 
-The full system is not monotone, because of the term $-\nu_Y\gamma M Y/(Y+Y_P)$ in $\dot Y$. The proof bounds it above by the cooperative comparison system: drop that term from $\dot Y$, and use $\gamma M/(Y+Y_P)$ in place of the minimum in $\dot F$. That system's positive equilibria are the intersections of the line $\eta(Y_P,\cdot)$ with the cubic $\tilde\psi(I)$ on $[0,I_1]$, and these disappear once $Y_P > \tilde Y_P^{**}$. Comparison and monotone convergence then force every solution of the original model to $0$.
+The full system is not monotone, because of the term $-\nu_Y\gamma M Y/(Y+Y_P)$ in $\dot Y$. The proof bounds it above by the comparison system, using cooperative comparison on $0 \le I \le K$ (above $K$, $\dot I \le -(\nu_I+\mu_I)I$ until $I$ enters that range): drop that term from $\dot Y$, and use $\gamma M/(Y+Y_P)$ in place of the minimum in $\dot F$. That system's positive equilibria are the intersections of the line $\eta(Y_P,\cdot)$ with the cubic $\tilde\psi(I)$ on $[0,I_1]$, and these disappear once $Y_P > \tilde Y_P^{**}$. Comparison and monotone convergence then force every solution of the original model to $0$.
 
 ## Depends on
 

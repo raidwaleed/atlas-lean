@@ -4,7 +4,7 @@ Let $H$ be a partial concept class on a finite domain $X$ with at least $2$ poin
 
 ## Proof sketch
 
-Consider the online game on $X = [n]$ in which the learner predicts the labels of $1, \dots, n$ in order and is corrected only at points of the target's support where it errs. A deterministic learner that makes at most $k$ mistakes against every $h \in H$ defines a disambiguation of size at most $\binom{n}{\le k}$: each total concept is the learner's prediction sequence for one set of mistake positions. A majority vote over the family of sets shattered by the current version space (which the Sauer–Shelah–Pajor bound keeps small) makes at most $O(d \log n)$ mistakes, which gives the bound $|X|^{O(d \log |X|)}$. For $\mathbb{N}$ the same learner run along $1, 2, 3, \dots$ gives one strong disambiguation whose projections to the initial segments $[m]$ obey the stated bound.
+Consider the online game on $X = [n]$ in which the learner predicts the labels of $1, \dots, n$ in order and is corrected only at points of the target's support where it errs. A deterministic learner that makes at most $k$ mistakes against every $h \in H$ defines a disambiguation of size at most $\binom{n}{\le k}$: for each set of at most $k$ mistake positions, simulate the learner and flip its predictions at precisely those positions, which gives one total concept. A majority vote over the family of sets shattered by the current version space (which the Sauer–Shelah–Pajor bound keeps small) makes at most $O(d \log n)$ mistakes, which gives the bound $|X|^{O(d \log |X|)}$. For $\mathbb{N}$ the same learner run along $1, 2, 3, \dots$ gives one strong disambiguation whose projections to the initial segments $[m]$ obey the stated bound.
 
 ## Depends on
 

@@ -14,7 +14,7 @@ None.
 
 ## Expansion
 
-For temporal networks the proof inducts on vertices: children of the root are tree vertices, the earliest layer is contracted into the root, and Hall's theorem applied to omnians in that layer extends a support tree of the contracted network. Nonbinary temporal networks need not have temporal binary refinements, so the binary result cannot be invoked directly.
+For temporal networks the proof inducts on vertices: children of the root are tree vertices or leaves, the earliest layer is contracted into the root, and Hall's theorem applied to omnians in that layer extends a support tree of the contracted network. Nonbinary temporal networks need not have temporal binary refinements, so the binary result cannot be invoked directly.
 
 ## Sources
 

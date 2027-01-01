@@ -1,10 +1,10 @@
 # Invariant compact set and attractor of the Yoccoz–Birkeland integral equation
 
-**Setting.** The **Yoccoz–Birkeland model** describes the number $N(t)$ of sexually mature females (time in years) of a species with maturation age $A_0$, maximal age $A_1$, density-dependent fertility $m(N)$ (female offspring per female per year in good conditions), seasonal reproduction fraction $\rho(t) \in [0,1]$ (typically 1-periodic) and the linear survival function $\varsigma(a) = 1 - a/A_1$ on $[0,A_1]$ (the source's choice (2.2), on which $N_{max}$ and $L$ below depend):
+**Setting.** The **Yoccoz–Birkeland model** describes the number $N(t)$ of sexually mature females (time in years) of a species with maturation age $A_0 > 0$, maximal age $A_1 > A_0$, density-dependent fertility $m(N)$ (female offspring per female per year in good conditions), seasonal reproduction fraction $\rho(t) \in [0,1]$ (measurable and 1-periodic) and the linear survival function $\varsigma(a) = 1 - a/A_1$ on $[0,A_1]$ (the source's choice (2.2), on which $N_{max}$ and $L$ below depend):
 
 $$N(t) = \int_{A_0}^{A_1} N(t-a)\,m\big(N(t-a)\big)\,\rho(t-a)\,\varsigma(a)\,da.$$
 
-Taking the season phase $t_0 \pmod 1$ together with a history $N$ on $[-A_1, 0]$ satisfying the endpoint compatibility condition $N(0) = \int_{A_0}^{A_1} N(-a)\,m(N(-a))\,\rho(t_0 - a)\,\varsigma(a)\,da$ (the phase-labelled history space $Y^\sharp$ of Section 2), this determines $N$ for all later times and defines a semiflow $T^s$ on $Y^\sharp$.
+Taking the season phase $t_0 \pmod 1$ together with a continuous nonnegative history $N$ on $[-A_1, 0]$ satisfying the endpoint compatibility condition $N(0) = \int_{A_0}^{A_1} N(-a)\,m(N(-a))\,\rho(t_0 - a)\,\varsigma(a)\,da$ (the phase-labelled history space $Y^\sharp$ of Section 2), this determines $N$ for all later times and defines a semiflow $T^s$ on $Y^\sharp$.
 
 **Theorem (Theorem 2.1, from Arlot).** Assume $N \mapsto Nm(N)$ is uniformly continuous on $[0,\infty)$ and
 1. $m_0/2 \le m(N) \le m_0$ for $N \le 1$ and $\min\{1/2, N^{-\gamma}\}m_0 \le m(N) \le m_0N^{-\gamma}$ for $N \ge 1$, with $\gamma \ge 1$;

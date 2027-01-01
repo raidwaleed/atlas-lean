@@ -21,7 +21,7 @@ Alternative infectiousness functions, proportional to $V(t) \cdot 10^{-6}$ above
 
 ## Remarks
 
-On the rising segment $v(t) = 3 + (v_p - 3)(t - t_0)/(t_p - t_0)$ and on the falling segment $v(t) = v_p - (v_p - 6)(t - t_p)/(t_f - t_p)$; solving $v = \ell$ on each gives $a_\ell$ and $b_\ell$, and $b_\ell \ge t_f = b_6$ exactly when $\ell \le 6$. The function $(v - 6)_+$ is a tent of height $v_p - 6$ over the infectious window, whose length is $(t_p - a_6) + (t_f - t_p)$. With limits of detection $10^3$ (PCR) and $10^5$ (rapid antigen tests), both sit below the culture threshold $10^6$, so a test that is taken during the infectious window detects the infection; the gap between the two classes of test is only the short pre-infectious lead $(\ell - 3)(t_p - t_0)/(v_p - 3)$, between about 0.1 and 1.5 days for the sampled control points.
+On the rising segment $v(t) = 3 + (v_p - 3)(t - t_0)/(t_p - t_0)$ and on the falling segment $v(t) = v_p - (v_p - 6)(t - t_p)/(t_f - t_p)$; solving $v = \ell$ on each gives $a_\ell$ and $b_\ell$, and $b_\ell \ge t_f = b_6$ exactly when $\ell \le 6$. The function $(v - 6)_+$ is a tent of height $v_p - 6$ over the infectious window, whose length is $(t_p - a_6) + (t_f - t_p)$. With limits of detection $10^3$ (PCR) and $10^5$ (rapid antigen tests), both sit below the culture threshold $10^6$, so a test that is taken during the infectious window detects the infection; the difference in the start times of the two detectable windows is $2(t_p - t_0)/(v_p - 3)$, between about 0.1 and 1.5 days for the sampled control points; the end times differ too.
 
 ## Sources
 

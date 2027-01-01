@@ -21,7 +21,7 @@ where a cherry-picking sequence is *minimal* for $N$ if it reduces $N$ and each 
 
 ## Expansion
 
-The direction from reduction to containment holds for all cherry-picking networks in a reconstructible class. The converse fails for general cherry-picking networks: the paper exhibits a network containing a tree that no minimal sequence of the network reduces. This is where the tree-child property enters. A TCS never reuses a leaf that has already been picked as a first coordinate, so reducing a tree-child network and any tree-child subnetwork by the same TCS keeps the subnetwork relation at every step.
+The direction from reduction to containment holds for all cherry-picking networks in a reconstructible class. The converse fails for general cherry-picking networks: the paper exhibits a network containing a tree that no minimal sequence of the network reduces. This is where the tree-child property enters. In a TCS a leaf used as a first coordinate cannot occur later as a second coordinate, so reducing a tree-child network and any tree-child subnetwork by the same TCS keeps the subnetwork relation at every step.
 
 ## Sources
 

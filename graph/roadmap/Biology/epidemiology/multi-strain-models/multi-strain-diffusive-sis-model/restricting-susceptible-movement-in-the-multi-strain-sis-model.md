@@ -4,7 +4,7 @@ Let $\Omega \subset \mathbb R^n$ be a bounded domain with smooth boundary and ou
 
 $$\begin{aligned} \partial_t S &= d_S \Delta S + \sum_{i=1}^k \gamma_i I_i - \frac{S \sum_{i=1}^k \beta_i I_i}{S + \sum_{j=1}^k I_j}, \\ \partial_t I_i &= d_i \Delta I_i - \gamma_i I_i + \frac{\beta_i S I_i}{S + \sum_{j=1}^k I_j}, \qquad i = 1, \dots, k, \end{aligned}$$
 
-in $\Omega \times (0, \infty)$, with $\partial_{\vec n} S = \partial_{\vec n} I_i = 0$ on $\partial\Omega$, positive Hölder continuous transmission and recovery rates $\beta_i, \gamma_i$ on $\overline\Omega$, diffusion rates $d_S \ge 0$, $d_i > 0$, and nonnegative initial data of total mass $N = \int_\Omega (S + \sum_i I_i)\,dx > 0$, which is conserved.
+in $\Omega \times (0, \infty)$, with $\partial_{\vec n} I_i = 0$ on $\partial\Omega$ for all $i$ and, only when $d_S > 0$, also $\partial_{\vec n} S = 0$ there, positive Hölder continuous transmission and recovery rates $\beta_i, \gamma_i$ on $\overline\Omega$, diffusion rates $d_S \ge 0$, $d_i > 0$, and nonnegative initial data of total mass $N = \int_\Omega (S + \sum_i I_i)\,dx > 0$, which is conserved.
 
 Let $R(x) = \max_i \beta_i(x)/\gamma_i(x)$ be the local reproduction function of the disease and $H^- = \{x \in \overline\Omega : R(x) < 1\} = \bigcap_i \{R_i < 1\}$ the common low-risk (safety) region of all strains; $H^- \neq \emptyset$ if and only if $\min_{\overline\Omega} R < 1$.
 
