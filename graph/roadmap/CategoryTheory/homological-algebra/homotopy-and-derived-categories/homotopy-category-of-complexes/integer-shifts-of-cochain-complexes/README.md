@@ -12,4 +12,4 @@ Shifting by one negates the differential. Shifting by one again cancels that sig
 
 ## In Mathlib
 
-- [Quasi-isomorphisms in a shifted degree (`CochainComplex.quasiIsoAt_shift_iff`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/HomotopyCategory/ShiftSequence.lean#L122 "CochainComplex.quasiIsoAt_shift_iff")
+- [Quasi-isomorphisms in a shifted degree (`CochainComplex.quasiIsoAt_shift_iff`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/HomotopyCategory/ShiftSequence.lean#L123 "CochainComplex.quasiIsoAt_shift_iff")

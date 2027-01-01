@@ -18,4 +18,4 @@ Source: Mathlib, [the three-side criterion](https://github.com/leanprover-commun
 
 ## In Mathlib
 
-- [Characterisation of congruence by distances between indexed vertices of two triples](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Congruence.lean#L45 "EuclideanGeometry.triangle_congruent_iff_dist_eq")
+- [Characterisation of congruence by distances between indexed vertices of two triples](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Congruence.lean#L48 "EuclideanGeometry.triangle_congruent_iff_dist_eq")

@@ -12,6 +12,6 @@ The metric makes norm zero detect equality; the product estimate ensures that mu
 
 ## In Mathlib
 
-- [The norm of a finite-order element under multiplicative norm hypotheses](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Ring/Finite.lean#L29 "IsOfFinOrder.norm_eq_one") (`Analysis/Normed/Ring/Finite`)
-- [Products of a term tending to zero and a bounded term](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Ring/Lemmas.lean#L35 "Filter.Tendsto.zero_mul_isBoundedUnder_le") (`Analysis/Normed/Ring/Lemmas`)
-- [Transporting the normed ring structure along an equivalence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Ring/TransferInstance.lean#L36 "Equiv.normedRing") (`Analysis/Normed/Ring/TransferInstance`)
+- [The norm of a finite-order element under multiplicative norm hypotheses](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Ring/Finite.lean#L32 "IsOfFinOrder.norm_eq_one") (`Analysis/Normed/Ring/Finite`)
+- [Products of a term tending to zero and a bounded term](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Ring/Lemmas.lean#L35 "Filter.Tendsto.zero_mul_isBoundedUnder_le") (`Analysis/Normed/Ring/Lemmas`)
+- [Transporting the normed ring structure along an equivalence](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Ring/TransferInstance.lean#L36 "Equiv.normedRing") (`Analysis/Normed/Ring/TransferInstance`)

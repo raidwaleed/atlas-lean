@@ -12,5 +12,5 @@ The two endpoints are forced by order: extending the graph while keeping a bijec
 
 ## In Mathlib
 
-- [Extending the logarithm from finite positive values to both endpoints](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Log/ENNRealLog.lean#L45 "ENNReal.log") (`Mathlib/Analysis/SpecialFunctions/Log/ENNRealLog`, `ENNReal.log`)
-- [Extending the inverse exponential to both infinite arguments](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Log/ERealExp.lean#L39 "EReal.exp") (`Mathlib/Analysis/SpecialFunctions/Log/ERealExp`, `EReal.exp`)
+- [Extending the logarithm from finite positive values to both endpoints](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/SpecialFunctions/Log/ENNRealLog.lean#L51 "ENNReal.log") (`Mathlib/Analysis/SpecialFunctions/Log/ENNRealLog`, `ENNReal.log`)
+- [Extending the inverse exponential to both infinite arguments](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/SpecialFunctions/Log/ERealExp.lean#L45 "EReal.exp") (`Mathlib/Analysis/SpecialFunctions/Log/ERealExp`, `EReal.exp`)

@@ -13,6 +13,6 @@ Choose the left factor from the first set and the right factor from the second. 
 
 ## In Mathlib
 
-- [Membership in a power of a set in a commutative monoid](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Pointwise/Set/BigOperators.lean#L84 "Set.mem_pow_iff_prod")
-- [Multiplication over a union of left factors](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Pointwise/Set/Lattice.lean#L72 "Set.iUnion_mul")
-- [Multiplying a nonempty set by the singleton zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Pointwise/Set/Basic.lean#L43 "Set.Nonempty.mul_zero")
+- [Membership in a power of a set in a commutative monoid](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Pointwise/Set/BigOperators.lean#L84 "Set.mem_pow_iff_prod")
+- [Multiplication over a union of left factors](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Pointwise/Set/Lattice.lean#L75 "Set.iUnion_mul")
+- [Multiplying a nonempty set by the singleton zero](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Pointwise/Set/Basic.lean#L43 "Set.Nonempty.mul_zero")

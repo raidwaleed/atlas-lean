@@ -12,4 +12,4 @@ The cone measures the failure of a morphism to be invertible. When the map is an
 
 ## In Mathlib
 
-- [The homological functor in a single degree](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/HomotopyCategory/HomologicalFunctor.lean#L34 "HomotopyCategory.instIsHomologicalIntUpHomologyFunctor")
+- [The homological functor in a single degree](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/HomotopyCategory/HomologicalFunctor.lean#L37 "HomotopyCategory.instIsHomologicalIntUpHomologyFunctor")

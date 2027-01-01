@@ -12,4 +12,4 @@ The pairing turns the frequency parameter $w$ into a scalar for each input point
 
 ## In Mathlib
 
-- [`FourierTransform`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/Notation.lean#L34 "FourierTransform") — the type-dependent operation underlying Fourier transform notation (`Mathlib/Analysis/Fourier/Notation`).
+- [`FourierTransform`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Fourier/Notation.lean#L37 "FourierTransform") — the type-dependent operation underlying Fourier transform notation (`Mathlib/Analysis/Fourier/Notation`).

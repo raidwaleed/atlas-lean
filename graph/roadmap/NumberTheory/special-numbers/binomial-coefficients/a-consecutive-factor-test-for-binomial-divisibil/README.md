@@ -12,4 +12,4 @@ The factorial $n!$ in the denominator contains no multiple of $p$. This leaves a
 
 ## In Mathlib
 
-- [`Nat.Prime.dvd_choose_self`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Choose/Dvd.lean#L38 "Nat.Prime.dvd_choose_self") — the special case in row p, away from its ends.
+- [`Nat.Prime.dvd_choose_self`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Choose/Dvd.lean#L37 "Nat.Prime.dvd_choose_self") — the special case in row p, away from its ends.

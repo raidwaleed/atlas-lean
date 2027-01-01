@@ -13,5 +13,5 @@ A connected set cannot be split into two disjoint nonempty relatively open piece
 
 ## In Mathlib
 
-- [A preconnected set meeting a clopen set lies inside it](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Connected/Clopen.lean#L38 "IsPreconnected.subset_isClopen")
-- [A continuous map that is open and closed, with finite fibres, into a space with finitely many connected components has a source with finitely many connected components](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Connected/CardComponents.lean#L80 "IsOpenMap.finite_connectedComponents_of_finite_preimage_singleton")
+- [A preconnected set meeting a clopen set lies inside it](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Connected/Clopen.lean#L41 "IsPreconnected.subset_isClopen")
+- [A continuous map that is open and closed, with finite fibres, into a space with finitely many connected components has a source with finitely many connected components](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Connected/CardComponents.lean#L83 "IsOpenMap.finite_connectedComponents_of_finite_preimage_singleton")

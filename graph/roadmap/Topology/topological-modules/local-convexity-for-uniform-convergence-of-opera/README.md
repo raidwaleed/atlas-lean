@@ -12,4 +12,4 @@ A condition requiring the values on a chosen test set to lie in a convex neighbo
 
 ## In Mathlib
 
-- [The evaluation-seminorm description of pointwise convergence for normed targets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/LocallyConvex/PointwiseConvergence.lean#L65 "PointwiseConvergenceCLM.withSeminorms")
+- [The evaluation-seminorm description of pointwise convergence for normed targets](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/LocallyConvex/PointwiseConvergence.lean#L70 "PointwiseConvergenceCLM.withSeminorms")

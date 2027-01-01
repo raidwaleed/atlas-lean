@@ -12,4 +12,4 @@ The empty language contains no words. It differs from the language containing ju
 
 ## In Mathlib
 
-- [`Language.mul_def`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/Language.lean#L111 "Language.mul_def") — Multiplication concatenates words from the two languages (`Mathlib/Computability/Language`).
+- [`Language.mul_def`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Computability/Language.lean#L113 "Language.mul_def") — Multiplication concatenates words from the two languages (`Mathlib/Computability/Language`).

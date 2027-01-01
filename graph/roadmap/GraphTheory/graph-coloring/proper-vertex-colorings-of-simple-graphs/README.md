@@ -12,5 +12,5 @@ Each nonempty color class is an independent set. Conversely, a partition into in
 
 ## In Mathlib
 
-- [`SimpleGraph.pathGraph.bicoloring`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/SimpleGraph/Coloring/Constructions.lean#L30 "SimpleGraph.pathGraph.bicoloring") constructs a two-coloring of the path on $n$ vertices by parity, including the empty path.
-- [`SimpleGraph.Partition.toColoring`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/SimpleGraph/Partition.lean#L106 "SimpleGraph.Partition.toColoring") colors each vertex by its unique part in a partition into independent sets.
+- [`SimpleGraph.pathGraph.bicoloring`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Combinatorics/SimpleGraph/Coloring/Constructions.lean#L34 "SimpleGraph.pathGraph.bicoloring") constructs a two-coloring of the path on $n$ vertices by parity, including the empty path.
+- [`SimpleGraph.Partition.toColoring`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Combinatorics/SimpleGraph/Partition.lean#L104 "SimpleGraph.Partition.toColoring") colors each vertex by its unique part in a partition into independent sets.

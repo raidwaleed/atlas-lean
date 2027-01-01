@@ -12,4 +12,4 @@ Each prime divisor must go to exactly one position. For $n=30$ and $d=2$ there a
 
 ## In Mathlib
 
-- [`Nat.finMulAntidiag`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Antidiag/Nat.lean#L58 "Nat.finMulAntidiag") — defines the finite set of ordered tuples with positive product $n$ and takes the set to be empty at $n=0$.
+- [`Nat.finMulAntidiag`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/Antidiag/Nat.lean#L62 "Nat.finMulAntidiag") — defines the finite set of ordered tuples with positive product $n$ and takes the set to be empty at $n=0$.

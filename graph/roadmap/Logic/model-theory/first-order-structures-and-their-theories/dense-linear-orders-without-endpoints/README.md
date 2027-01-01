@@ -12,5 +12,5 @@ Density controls what happens between comparable elements; it does not rule out 
 
 ## In Mathlib
 
-- [Any two countably infinite models in the pure order language are isomorphic](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/Order.lean#L540 "FirstOrder.Language.aleph0_categorical_dlo").
-- [The theory in the pure order language is complete](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/Order.lean#L548 "FirstOrder.Language.dlo_isComplete").
+- [Any two countably infinite models in the pure order language are isomorphic](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/ModelTheory/Order.lean#L542 "FirstOrder.Language.aleph0_categorical_dlo").
+- [The theory in the pure order language is complete](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/ModelTheory/Order.lean#L550 "FirstOrder.Language.dlo_isComplete").

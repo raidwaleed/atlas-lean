@@ -12,5 +12,5 @@ Horizontal translation can change the real coordinate arbitrarily without changi
 
 ## In Mathlib
 
-- [Smoothness of the inclusion into the complex plane](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/UpperHalfPlane/Manifold.lean#L45 "UpperHalfPlane.contMDiff_coe") (`Mathlib/Analysis/Complex/UpperHalfPlane/Manifold`, `UpperHalfPlane.contMDiff_coe`)
-- [The inclusion identifies the half-plane with an open subspace](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/UpperHalfPlane/Topology.lean#L43 "UpperHalfPlane.isOpenEmbedding_coe") (`Mathlib/Analysis/Complex/UpperHalfPlane/Topology`, `UpperHalfPlane.isOpenEmbedding_coe`)
+- [Smoothness of the inclusion into the complex plane](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Complex/UpperHalfPlane/Manifold.lean#L45 "UpperHalfPlane.contMDiff_coe") (`Mathlib/Analysis/Complex/UpperHalfPlane/Manifold`, `UpperHalfPlane.contMDiff_coe`)
+- [The inclusion identifies the half-plane with an open subspace](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Complex/UpperHalfPlane/Topology.lean#L43 "UpperHalfPlane.isOpenEmbedding_coe") (`Mathlib/Analysis/Complex/UpperHalfPlane/Topology`, `UpperHalfPlane.isOpenEmbedding_coe`)

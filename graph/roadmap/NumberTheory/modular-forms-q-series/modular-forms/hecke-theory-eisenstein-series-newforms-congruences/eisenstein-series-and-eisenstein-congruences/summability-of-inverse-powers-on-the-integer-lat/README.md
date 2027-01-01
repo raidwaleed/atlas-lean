@@ -12,4 +12,4 @@ The lattice points of maximum norm $m\geq1$ lie on the boundary of a square. The
 
 ## In Mathlib
 
-- [`EisensteinSeries.norm_eq_max_natAbs`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ModularForms/EisensteinSeries/Summable.lean#L31 "EisensteinSeries.norm_eq_max_natAbs") — the norm on an integer pair is the maximum of the two absolute values.
+- [`EisensteinSeries.norm_eq_max_natAbs`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/ModularForms/EisensteinSeries/Summable.lean#L34 "EisensteinSeries.norm_eq_max_natAbs") — the norm on an integer pair is the maximum of the two absolute values.

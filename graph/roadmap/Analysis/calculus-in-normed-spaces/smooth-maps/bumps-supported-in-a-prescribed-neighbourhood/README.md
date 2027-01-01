@@ -12,6 +12,6 @@ The neighbourhood need not have a special shape. A bump supported in a small bal
 
 ## In Mathlib
 
-- [The centre and radii determining a bump](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/BumpFunction/Basic.lean#L70 "ContDiffBump") (`BumpFunction/Basic`)
-- [A radial construction in a real inner product space](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/BumpFunction/InnerProduct.lean#L35 "ContDiffBumpBase.ofInnerProductSpace") (`BumpFunction/InnerProduct`)
-- [Normalising a bump by its integral](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/BumpFunction/Normed.lean#L35 "ContDiffBump.normed") (`BumpFunction/Normed`)
+- [The centre and radii determining a bump](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/BumpFunction/Basic.lean#L73 "ContDiffBump") (`BumpFunction/Basic`)
+- [A radial construction in a real inner product space](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/BumpFunction/InnerProduct.lean#L35 "ContDiffBumpBase.ofInnerProductSpace") (`BumpFunction/InnerProduct`)
+- [Normalising a bump by its integral](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/BumpFunction/Normed.lean#L35 "ContDiffBump.normed") (`BumpFunction/Normed`)

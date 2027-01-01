@@ -12,5 +12,5 @@ Closure of this subtype under a particular operation is an additional fact about
 
 ## In Mathlib
 
-- [The nonnegative elements of a division semiring with a linear, strictly compatible order inherit a division-semiring structure — `Nonneg.divisionSemiring`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Nonneg/Field.lean#L111 "Nonneg.divisionSemiring")
-- [The ordered semiring carried by the nonnegative subtype — `Nonneg.isOrderedRing`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Nonneg/Ring.lean#L51 "Nonneg.isOrderedRing")
+- [The nonnegative elements of a division semiring with a linear, strictly compatible order inherit a division-semiring structure — `Nonneg.divisionSemiring`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/Nonneg/Field.lean#L117 "Nonneg.divisionSemiring")
+- [The ordered semiring carried by the nonnegative subtype — `Nonneg.isOrderedRing`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/Nonneg/Ring.lean#L40 "Nonneg.isOrderedRing")

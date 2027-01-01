@@ -12,4 +12,4 @@ Unlike a product, an object selects just one summand rather than selecting an ob
 
 ## In Mathlib
 
-- [Disjoint unions of categories (`sum`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sums/Basic.lean#L54 "CategoryTheory.sum")
+- [Disjoint unions of categories (`sum`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sums/Basic.lean#L57 "CategoryTheory.sum")

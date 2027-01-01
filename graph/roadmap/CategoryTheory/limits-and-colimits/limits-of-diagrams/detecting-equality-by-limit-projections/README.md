@@ -12,4 +12,4 @@ When the forgetful functor preserves the limit, the underlying cone is limiting 
 
 ## In Mathlib
 
-- [The underlying type of a product — `CategoryTheory.Limits.Concrete.productEquiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/ConcreteCategory.lean#L56 "CategoryTheory.Limits.Concrete.productEquiv")
+- [The underlying type of a product — `CategoryTheory.Limits.Concrete.productEquiv`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Shapes/ConcreteCategory.lean#L59 "CategoryTheory.Limits.Concrete.productEquiv")

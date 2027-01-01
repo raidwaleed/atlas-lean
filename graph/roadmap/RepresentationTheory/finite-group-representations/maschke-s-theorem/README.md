@@ -13,5 +13,5 @@ Given a subrepresentation, take any linear projection onto it and average it ove
 
 ## In Mathlib
 
-- [Over an algebraically closed field in which the group order is nonzero, simple representations are those with one-dimensional endomorphism space](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/FinGroupCharZero.lean#L90 "FDRep.simple_iff_end_is_rank_one")
-- [Over an algebraically closed field of characteristic zero, simple representations are those whose character has norm one](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/FinGroupCharZero.lean#L121 "FDRep.simple_iff_char_is_norm_one")
+- [Over an algebraically closed field in which the group order is nonzero, simple representations are those with one-dimensional endomorphism space](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RepresentationTheory/FinGroupCharZero.lean#L94 "FDRep.simple_iff_end_is_rank_one")
+- [Over an algebraically closed field of characteristic zero, simple representations are those whose character has norm one](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RepresentationTheory/FinGroupCharZero.lean#L125 "FDRep.simple_iff_char_is_norm_one")

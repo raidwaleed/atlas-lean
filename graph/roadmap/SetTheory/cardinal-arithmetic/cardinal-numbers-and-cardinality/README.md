@@ -12,4 +12,4 @@ Passing to the quotient retains size and forgets the names of the elements.
 
 ## In Mathlib
 
-- [A type has cardinal at most one exactly when all its elements are equal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Basic.lean#L95 "Cardinal.le_one_iff_subsingleton").
+- [A type has cardinal at most one exactly when all its elements are equal](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/SetTheory/Cardinal/Basic.lean#L98 "Cardinal.le_one_iff_subsingleton").

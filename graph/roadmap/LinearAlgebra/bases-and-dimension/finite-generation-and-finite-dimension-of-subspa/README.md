@@ -12,5 +12,5 @@ Three vectors may span a plane even when one is a sum of the other two. Discardi
 
 ## In Mathlib
 
-- [`LinearIndependent.cardinalMk_le_finrank`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Dimension/Finite.lean#L157 "LinearIndependent.cardinalMk_le_finrank"): bounding the size of an independent family by finite rank.
-- [`Module.finrank`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Dimension/Finrank.lean#L61 "Module.finrank"): the natural-number rank obtained from cardinal rank.
+- [`LinearIndependent.cardinalMk_le_finrank`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Dimension/Finite.lean#L168 "LinearIndependent.cardinalMk_le_finrank"): bounding the size of an independent family by finite rank.
+- [`Module.finrank`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Dimension/Finrank.lean#L65 "Module.finrank"): the natural-number rank obtained from cardinal rank.

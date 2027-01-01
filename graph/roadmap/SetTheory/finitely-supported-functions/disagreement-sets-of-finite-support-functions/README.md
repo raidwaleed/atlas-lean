@@ -12,4 +12,4 @@ Only a finite set of coordinates needs testing: elsewhere both values are zero.
 
 ## In Mathlib
 
-- [The disagreement set for a constant fibre](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finsupp/NeLocus.lean#L39 "Finsupp.neLocus").
+- [The disagreement set for a constant fibre](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Finsupp/NeLocus.lean#L41 "Finsupp.neLocus").

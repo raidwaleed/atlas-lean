@@ -13,4 +13,4 @@ For a discrete pair of objects, a cone is a pair of maps out of one object. The 
 
 ## In Mathlib
 
-- [A limiting cone is terminal among cones — `CategoryTheory.Limits.Cone.isLimitEquivIsTerminal`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/ConeCategory.lean#L158 "CategoryTheory.Limits.Cone.isLimitEquivIsTerminal")
+- [A limiting cone is terminal among cones — `CategoryTheory.Limits.Cone.isLimitEquivIsTerminal`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/ConeCategory.lean#L156 "CategoryTheory.Limits.Cone.isLimitEquivIsTerminal")

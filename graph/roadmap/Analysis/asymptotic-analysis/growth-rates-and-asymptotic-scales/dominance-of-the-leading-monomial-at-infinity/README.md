@@ -12,4 +12,4 @@ Lower powers are negligible compared with the leading power. For the zero polyno
 
 ## In Mathlib
 
-- [`Polynomial.zero_le_eval_of_roots_le_of_leadingCoeff_nonneg`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Polynomial/Order.lean#L64 "Polynomial.zero_le_eval_of_roots_le_of_leadingCoeff_nonneg") — controlling the sign of an evaluation beyond the roots (`Analysis/Polynomial/Order`).
+- [`Polynomial.zero_le_eval_of_roots_le_of_leadingCoeff_nonneg`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Polynomial/Order.lean#L70 "Polynomial.zero_le_eval_of_roots_le_of_leadingCoeff_nonneg") — controlling the sign of an evaluation beyond the roots (`Analysis/Polynomial/Order`).

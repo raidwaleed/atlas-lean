@@ -12,4 +12,4 @@ The extra norm condition couples an algebraic operation to the metric. In partic
 
 ## In Mathlib
 
-- [The norm axiom for a possibly nonunital normed star ring](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/CStarAlgebra/Basic.lean#L109 "CStarRing") (`Analysis/CStarAlgebra/Basic`)
+- [The norm axiom for a possibly nonunital normed star ring](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/CStarAlgebra/Basic.lean#L117 "CStarRing") (`Analysis/CStarAlgebra/Basic`)

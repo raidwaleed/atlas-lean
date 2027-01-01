@@ -12,4 +12,4 @@ On the natural numbers the character law forces $\kappa(n)=(1+r)^n$. Since the n
 
 ## In Mathlib
 
-- [`PadicInt.coe_addChar_of_value_at_one`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Padics/AddChar.lean#L86 "PadicInt.coe_addChar_of_value_at_one") — the inverse map is the Mahler series with coefficients $r^j$.
+- [`PadicInt.coe_addChar_of_value_at_one`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Padics/AddChar.lean#L89 "PadicInt.coe_addChar_of_value_at_one") — the inverse map is the Mahler series with coefficients $r^j$.

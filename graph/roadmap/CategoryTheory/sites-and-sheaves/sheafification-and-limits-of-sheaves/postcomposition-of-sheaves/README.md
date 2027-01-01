@@ -12,4 +12,4 @@ The sections acquire new coefficients, while the base category and its covering 
 
 ## In Mathlib
 
-- [An adjunction between functors changing sheaf coefficients — `CategoryTheory.Sheaf.adjunction`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Adjunction.lean#L47 "CategoryTheory.Sheaf.adjunction")
+- [An adjunction between functors changing sheaf coefficients — `CategoryTheory.Sheaf.adjunction`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sites/Adjunction.lean#L49 "CategoryTheory.Sheaf.adjunction")

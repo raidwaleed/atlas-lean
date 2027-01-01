@@ -12,4 +12,4 @@ A search can run forever even though each individual trial is an effective compu
 
 ## In Mathlib
 
-- [`Nat.Partrec'.part_iff₁`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/PartrecBasis.lean#L151 "Nat.Partrec'.part_iff₁") — The alternative finite-arity basis gives the same unary partial recursive functions (`Mathlib/Computability/PartrecBasis`).
+- [`Nat.Partrec'.part_iff₁`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Computability/PartrecBasis.lean#L154 "Nat.Partrec'.part_iff₁") — The alternative finite-arity basis gives the same unary partial recursive functions (`Mathlib/Computability/PartrecBasis`).

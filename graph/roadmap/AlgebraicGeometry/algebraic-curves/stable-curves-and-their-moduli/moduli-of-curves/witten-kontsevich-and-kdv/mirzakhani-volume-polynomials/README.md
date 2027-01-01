@@ -22,11 +22,11 @@ volume.
 
 ## In Mathlib
 
-- [MvPolynomial.eval_monomial](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/MvPolynomial/Eval.lean#L266 "MvPolynomial.eval_monomial")
-- [MvPolynomial.eval_sum](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/MvPolynomial/Eval.lean#L294 "MvPolynomial.eval_sum")
-- [MvPolynomial.totalDegree_monomial_le](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/MvPolynomial/Degrees.lean#L521 "MvPolynomial.totalDegree_monomial_le")
-- [MvPolynomial.totalDegree_finsetSum](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/MvPolynomial/Degrees.lean#L544 "MvPolynomial.totalDegree_finsetSum")
-- [Finset.sum_pow_eq_sum_piAntidiag](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Choose/Multinomial.lean#L350 "Finset.sum_pow_eq_sum_piAntidiag")
+- [MvPolynomial.eval_monomial](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/MvPolynomial/Eval.lean#L269 "MvPolynomial.eval_monomial")
+- [MvPolynomial.eval_sum](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/MvPolynomial/Eval.lean#L297 "MvPolynomial.eval_sum")
+- [MvPolynomial.totalDegree_monomial_le](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/MvPolynomial/Degrees.lean#L518 "MvPolynomial.totalDegree_monomial_le")
+- [MvPolynomial.totalDegree_finsetSum](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/MvPolynomial/Degrees.lean#L541 "MvPolynomial.totalDegree_finsetSum")
+- [Finset.sum_pow_eq_sum_piAntidiag](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Choose/Multinomial.lean#L353 "Finset.sum_pow_eq_sum_piAntidiag")
 
 ## Sources
 

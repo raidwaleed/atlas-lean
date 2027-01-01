@@ -12,4 +12,4 @@ In the product category inversion can be performed coordinate by coordinate; the
 
 ## In Mathlib
 
-- [Binary products of localization functors (`prod`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Localization/Prod.lean#L137 "CategoryTheory.Functor.IsLocalization.prod")
+- [Binary products of localization functors (`prod`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Localization/Prod.lean#L141 "CategoryTheory.Functor.IsLocalization.prod")

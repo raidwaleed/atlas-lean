@@ -12,4 +12,4 @@ An ordinary line segment has empty interior in the plane. Measuring interior alo
 
 ## In Mathlib
 
-- [`intrinsicFrontier`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/Intrinsic.lean#L65 "intrinsicFrontier") — The boundary in the affine span (`Mathlib/Analysis/Convex/Intrinsic`).
+- [`intrinsicFrontier`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Convex/Intrinsic.lean#L69 "intrinsicFrontier") — The boundary in the affine span (`Mathlib/Analysis/Convex/Intrinsic`).

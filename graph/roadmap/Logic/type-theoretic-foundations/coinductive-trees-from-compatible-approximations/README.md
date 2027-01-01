@@ -12,6 +12,6 @@ A tree can therefore have an infinite branch: every finite observation ends at i
 
 ## In Mathlib
 
-- [The record of observations and their consistency condition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/PFunctor/Univariate/M.lean#L144 "PFunctor.MIntl").
-- [The parameterised M-type of a multivariate polynomial](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/PFunctor/Multivariate/M.lean#L99 "MvPFunctor.M").
-- [Quotienting the polynomial M-type to obtain the coinductive fixed point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/QPF/Multivariate/Constructions/Cofix.lean#L85 "MvQPF.Cofix").
+- [The record of observations and their consistency condition](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/PFunctor/Univariate/M.lean#L143 "PFunctor.MIntl").
+- [The parameterised M-type of a multivariate polynomial](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/PFunctor/Multivariate/M.lean#L100 "MvPFunctor.M").
+- [Quotienting the polynomial M-type to obtain the coinductive fixed point](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/QPF/Multivariate/Constructions/Cofix.lean#L84 "MvQPF.Cofix").

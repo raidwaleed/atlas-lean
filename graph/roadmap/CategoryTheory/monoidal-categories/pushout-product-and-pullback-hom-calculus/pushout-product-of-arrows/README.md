@@ -12,5 +12,5 @@ The tensor square has four corners. The pushout first combines the two adjacent 
 
 ## In Mathlib
 
-- Exchange of the two pushout inputs using the tensor braiding: [`CategoryTheory.Functor.PushoutObjObj.flipTensor`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Braided/PushoutObjObj.lean#L35 "CategoryTheory.Functor.PushoutObjObj.flipTensor").
-- [The arrow category carries the pushout-product tensor for a braided cartesian closed category with pushouts and an initial object](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Arrow.lean#L118 "CategoryTheory.MonoidalCategory.Arrow.PushoutProduct.instArrow").
+- Exchange of the two pushout inputs using the tensor braiding: [`CategoryTheory.Functor.PushoutObjObj.flipTensor`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Monoidal/Braided/PushoutObjObj.lean#L38 "CategoryTheory.Functor.PushoutObjObj.flipTensor").
+- [The arrow category carries the pushout-product tensor for a braided cartesian closed category with pushouts and an initial object](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Monoidal/Arrow.lean#L121 "CategoryTheory.MonoidalCategory.Arrow.PushoutProduct.instArrow").

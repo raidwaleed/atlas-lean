@@ -18,6 +18,6 @@ Sources:
 
 ## In Mathlib
 
-- [Multiplication evaluated in one coordinate](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Notation/Pi/Defs.lean#L63 "Pi.mul_apply")
-- [Multiplying finite tuples after inserting a coordinate](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Fin/Tuple.lean#L30 "Fin.insertNth_mul")
-- [The product of monoids with absorbing zeros](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Pi.lean#L68 "Pi.monoidWithZero")
+- [Multiplication evaluated in one coordinate](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Notation/Pi/Defs.lean#L64 "Pi.mul_apply")
+- [Multiplying finite tuples after inserting a coordinate](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Fin/Tuple.lean#L30 "Fin.insertNth_mul")
+- [The product of monoids with absorbing zeros](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Pi.lean#L68 "Pi.monoidWithZero")

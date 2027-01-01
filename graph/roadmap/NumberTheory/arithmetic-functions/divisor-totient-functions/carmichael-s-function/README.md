@@ -12,4 +12,4 @@ Modulo eight the units are $1,3,5,7$. Every one of them squares to $1$, but not 
 
 ## In Mathlib
 
-- [`ArithmeticFunction.carmichael_dvd_totient`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ArithmeticFunction/Carmichael.lean#L77 "ArithmeticFunction.carmichael_dvd_totient") — the universal exponent divides Euler’s totient.
+- [`ArithmeticFunction.carmichael_dvd_totient`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/ArithmeticFunction/Carmichael.lean#L78 "ArithmeticFunction.carmichael_dvd_totient") — the universal exponent divides Euler’s totient.

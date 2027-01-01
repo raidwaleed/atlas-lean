@@ -14,5 +14,5 @@ For $i<j<m$, a prime dividing both $q_i$ and $q_j$ would divide their difference
 
 ## In Mathlib
 
-- [The decoder takes a remainder using the two components of a paired natural number](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Logic/Godel/GodelBetaFunction.lean#L91 "Nat.beta").
-- [The encoder solves simultaneous congruences and pairs the solution with the modulus parameter](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Logic/Godel/GodelBetaFunction.lean#L95 "Nat.unbeta").
+- [The decoder takes a remainder using the two components of a paired natural number](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Logic/Godel/GodelBetaFunction.lean#L91 "Nat.beta").
+- [The encoder solves simultaneous congruences and pairs the solution with the modulus parameter](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Logic/Godel/GodelBetaFunction.lean#L95 "Nat.unbeta").

@@ -12,4 +12,4 @@ Choosing a point turns a map out of the object into an element of its target fib
 
 ## In Mathlib
 
-- For a fiber functor, the evaluation cocone of the pointed Galois objects is a colimit: [`CategoryTheory.PreGaloisCategory.PointedGaloisObject.isColimit`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Galois/Prorepresentability.lean#L180 "CategoryTheory.PreGaloisCategory.PointedGaloisObject.isColimit").
+- For a fiber functor, the evaluation cocone of the pointed Galois objects is a colimit: [`CategoryTheory.PreGaloisCategory.PointedGaloisObject.isColimit`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Galois/Prorepresentability.lean#L180 "CategoryTheory.PreGaloisCategory.PointedGaloisObject.isColimit").

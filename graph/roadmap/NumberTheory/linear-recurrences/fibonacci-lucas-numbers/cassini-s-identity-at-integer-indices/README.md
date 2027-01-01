@@ -14,4 +14,4 @@ Write the three neighbouring terms in a two-by-two matrix with $F_n$ on its othe
 
 ## In Mathlib
 
-- [`Int.fib_neg_natCast`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Int/Fib/Basic.lean#L49 "Int.fib_neg_natCast") — the signs of negative-index Fibonacci terms.
+- [`Int.fib_neg_natCast`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Int/Fib/Basic.lean#L54 "Int.fib_neg_natCast") — the signs of negative-index Fibonacci terms.

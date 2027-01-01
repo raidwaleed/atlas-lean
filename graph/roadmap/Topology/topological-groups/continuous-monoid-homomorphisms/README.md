@@ -12,4 +12,4 @@ One can study these maps as a subspace of the space of all continuous functions:
 
 ## In Mathlib
 
-- [Forgetting the homomorphism laws is a topological embedding into the compact-open function space](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Group/CompactOpen.lean#L41 "ContinuousMonoidHom.isEmbedding_toContinuousMap")
+- [Forgetting the homomorphism laws is a topological embedding into the compact-open function space](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Group/CompactOpen.lean#L41 "ContinuousMonoidHom.isEmbedding_toContinuousMap")

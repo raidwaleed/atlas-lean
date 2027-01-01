@@ -12,4 +12,4 @@ Choose one point as an anchor. Sliding every other point towards it along the st
 
 ## In Mathlib
 
-- [`Convex.isPathConnected`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/PathConnected.lean#L87 "Convex.isPathConnected") — Joining two points of a nonempty convex set by a path (`Mathlib/Analysis/Convex/PathConnected`).
+- [`Convex.isPathConnected`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Convex/PathConnected.lean#L87 "Convex.isPathConnected") — Joining two points of a nonempty convex set by a path (`Mathlib/Analysis/Convex/PathConnected`).

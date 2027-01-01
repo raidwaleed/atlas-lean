@@ -14,6 +14,6 @@ Each rank reuses the preceding rank as one step of an iteration. With the specif
 
 ## In Mathlib
 
-- [`hyperoperation_one`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Hyperoperation.lean#L61 "hyperoperation_one") — rank one gives addition.
-- [`hyperoperation_two`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Hyperoperation.lean#L65 "hyperoperation_two") — rank two gives multiplication.
-- [`hyperoperation_three`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Hyperoperation.lean#L69 "hyperoperation_three") — rank three gives exponentiation.
+- [`hyperoperation_one`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Hyperoperation.lean#L63 "hyperoperation_one") — rank one gives addition.
+- [`hyperoperation_two`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Hyperoperation.lean#L67 "hyperoperation_two") — rank two gives multiplication.
+- [`hyperoperation_three`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Hyperoperation.lean#L71 "hyperoperation_three") — rank three gives exponentiation.

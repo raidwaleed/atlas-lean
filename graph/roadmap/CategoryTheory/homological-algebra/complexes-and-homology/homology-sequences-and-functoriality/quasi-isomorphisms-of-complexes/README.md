@@ -12,5 +12,5 @@ The chain map itself need not be invertible. For example, adding an acyclic dire
 
 ## In Mathlib
 
-- [Use the induced map on a single short complex to test quasi-isomorphism (`CategoryTheory.ShortComplex.QuasiIso`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/ShortComplex/QuasiIso.lean#L32 "CategoryTheory.ShortComplex.QuasiIso")
-- [Take retracts of quasi-isomorphisms between short complexes (`CategoryTheory.ShortComplex.quasiIso_of_retract`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/ShortComplex/Retract.lean#L28 "CategoryTheory.ShortComplex.quasiIso_of_retract")
+- [Use the induced map on a single short complex to test quasi-isomorphism (`CategoryTheory.ShortComplex.QuasiIso`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/ShortComplex/QuasiIso.lean#L35 "CategoryTheory.ShortComplex.QuasiIso")
+- [Take retracts of quasi-isomorphisms between short complexes (`CategoryTheory.ShortComplex.quasiIso_of_retract`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/ShortComplex/Retract.lean#L31 "CategoryTheory.ShortComplex.quasiIso_of_retract")

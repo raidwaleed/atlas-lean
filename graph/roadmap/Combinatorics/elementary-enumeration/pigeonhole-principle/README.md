@@ -12,5 +12,5 @@ If every fibre had at most one element, counting the nonempty fibres would give 
 
 ## In Mathlib
 
-- [`Fintype.exists_card_fiber_le_of_card_le_nsmul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/Pigeonhole.lean#L437 "Fintype.exists_card_fiber_le_of_card_le_nsmul") — Bounding the size of a small fibre by averaging.
-- [`Fin.le_of_injective`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Fin/Pigeonhole.lean#L30 "Fin.le_of_injective") — Comparing the lengths of finite ordinals by an injective map.
+- [`Fintype.exists_card_fiber_le_of_card_le_nsmul`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Combinatorics/Pigeonhole.lean#L444 "Fintype.exists_card_fiber_le_of_card_le_nsmul") — Bounding the size of a small fibre by averaging.
+- [`Fin.le_of_injective`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Fin/Pigeonhole.lean#L30 "Fin.le_of_injective") — Comparing the lengths of finite ordinals by an injective map.

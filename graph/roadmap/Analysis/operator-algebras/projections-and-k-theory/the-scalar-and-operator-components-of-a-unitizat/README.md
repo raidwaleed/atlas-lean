@@ -12,5 +12,5 @@ The scalar component is retained separately. The operator component records how 
 
 ## In Mathlib
 
-- [The additive product description for the ℓ¹ norm convention](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Algebra/UnitizationL1.lean#L39 "WithLp.unitization_addEquiv_prod") (`Analysis/Normed/Algebra/UnitizationL1`)
-- [Computing the operator norm of right multiplication in a regular normed algebra](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/CStarAlgebra/Unitization.lean#L35 "ContinuousLinearMap.opNorm_mul_flip_apply") (`Analysis/CStarAlgebra/Unitization`)
+- [The additive product description for the ℓ¹ norm convention](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Algebra/UnitizationL1.lean#L42 "WithLp.unitization_addEquiv_prod") (`Analysis/Normed/Algebra/UnitizationL1`)
+- [Computing the operator norm of right multiplication in a regular normed algebra](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/CStarAlgebra/Unitization.lean#L42 "ContinuousLinearMap.opNorm_mul_flip_apply") (`Analysis/CStarAlgebra/Unitization`)

@@ -12,4 +12,4 @@ The initial term cannot affect convergence. The decisive comparison is between t
 
 ## In Mathlib
 
-- [The complex-exponent summability criterion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/PSeriesComplex.lean#L26 "Complex.summable_one_div_nat_cpow") (`Analysis/PSeriesComplex`)
+- [The complex-exponent summability criterion](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/PSeriesComplex.lean#L29 "Complex.summable_one_div_nat_cpow") (`Analysis/PSeriesComplex`)

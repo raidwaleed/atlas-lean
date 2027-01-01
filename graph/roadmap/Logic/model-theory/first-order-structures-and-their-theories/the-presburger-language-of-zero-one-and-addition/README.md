@@ -12,4 +12,4 @@ On the natural numbers, multiplication by a fixed numeral is definable by repeat
 
 ## In Mathlib
 
-- [Multiplication of two variable natural numbers has no definable graph over any parameter set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/Arithmetic/Presburger/Definability.lean#L161 "FirstOrder.Language.presburger.mul_not_definable").
+- [Multiplication of two variable natural numbers has no definable graph over any parameter set](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/ModelTheory/Arithmetic/Presburger/Definability.lean#L161 "FirstOrder.Language.presburger.mul_not_definable").

@@ -12,4 +12,4 @@ On the real line the two operations are minimum and maximum. Joint continuity me
 
 ## In Mathlib
 
-- [Taking successive finite joins of continuous functions gives continuous partial suprema](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Order/PartialSups.lean#L74 "Continuous.partialSups")
+- [Taking successive finite joins of continuous functions gives continuous partial suprema](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Order/PartialSups.lean#L74 "Continuous.partialSups")

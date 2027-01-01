@@ -8,9 +8,9 @@ An absolutely continuous function is differentiable almost everywhere with an in
 
 ## In Mathlib
 
-- [AbsolutelyContinuousOnInterval.intervalIntegrable_deriv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/DerivIntegrable.lean#L165 "AbsolutelyContinuousOnInterval.intervalIntegrable_deriv"): the derivative of a function absolutely continuous on the interval is interval integrable.
-- [AbsolutelyContinuousOnInterval.ae_differentiableAt](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/AbsolutelyContinuous.lean#L444 "AbsolutelyContinuousOnInterval.ae_differentiableAt"): such a function is differentiable almost everywhere on the interval.
-- [IntervalIntegrable.absolutelyContinuousOnInterval_intervalIntegral](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/AbsolutelyContinuous.lean#L451 "IntervalIntegrable.absolutelyContinuousOnInterval_intervalIntegral"): conversely, for an interval-integrable function, the indefinite integral with base point $c$ in the interval is absolutely continuous.
+- [AbsolutelyContinuousOnInterval.intervalIntegrable_deriv](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Integral/IntervalIntegral/DerivIntegrable.lean#L170 "AbsolutelyContinuousOnInterval.intervalIntegrable_deriv"): the derivative of a function absolutely continuous on the interval is interval integrable.
+- [AbsolutelyContinuousOnInterval.ae_differentiableAt](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Function/AbsolutelyContinuous.lean#L451 "AbsolutelyContinuousOnInterval.ae_differentiableAt"): such a function is differentiable almost everywhere on the interval.
+- [IntervalIntegrable.absolutelyContinuousOnInterval_intervalIntegral](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Function/AbsolutelyContinuous.lean#L458 "IntervalIntegrable.absolutelyContinuousOnInterval_intervalIntegral"): conversely, for an interval-integrable function, the indefinite integral with base point $c$ in the interval is absolutely continuous.
 
 ## Statements
 

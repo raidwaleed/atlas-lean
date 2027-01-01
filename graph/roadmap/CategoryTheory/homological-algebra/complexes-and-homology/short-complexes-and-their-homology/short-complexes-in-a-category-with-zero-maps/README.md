@@ -12,5 +12,5 @@ No kernel or cokernel is needed to form the diagram. Homology and exactness are 
 
 ## In Mathlib
 
-- [Exchange short complexes of functors with functors taking values in short complexes (`CategoryTheory.ShortComplex.functorEquivalence`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/ShortComplex/FunctorEquivalence.lean#L73 "CategoryTheory.ShortComplex.functorEquivalence")
-- [Test a limiting cone at each of the three positions (`CategoryTheory.ShortComplex.isLimitOfIsLimitπ`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/ShortComplex/Limits.lean#L33 "CategoryTheory.ShortComplex.isLimitOfIsLimitπ")
+- [Exchange short complexes of functors with functors taking values in short complexes (`CategoryTheory.ShortComplex.functorEquivalence`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/ShortComplex/FunctorEquivalence.lean#L76 "CategoryTheory.ShortComplex.functorEquivalence")
+- [Test a limiting cone at each of the three positions (`CategoryTheory.ShortComplex.isLimitOfIsLimitπ`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/ShortComplex/Limits.lean#L36 "CategoryTheory.ShortComplex.isLimitOfIsLimitπ")

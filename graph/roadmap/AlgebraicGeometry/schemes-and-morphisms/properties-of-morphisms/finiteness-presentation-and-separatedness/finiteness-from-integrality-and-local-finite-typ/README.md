@@ -12,6 +12,6 @@ Over an affine base, integrality puts monic equations on the algebra generators.
 
 ## In Mathlib
 
-- [Integrality on rings of sections over affine opens, with affine inverse images](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Morphisms/Integral.lean#L33 "AlgebraicGeometry.IsIntegralHom")
-- [When the inverse image of every affine open is affine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Morphisms/Affine.lean#L46 "AlgebraicGeometry.IsAffineHom")
-- [Combining an affine source with a condition on the ring map of global sections over an affine target](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Morphisms/AffineAnd.lean#L40 "AlgebraicGeometry.affineAnd")
+- [Integrality on rings of sections over affine opens, with affine inverse images](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Morphisms/Integral.lean#L36 "AlgebraicGeometry.IsIntegralHom")
+- [When the inverse image of every affine open is affine](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Morphisms/Affine.lean#L49 "AlgebraicGeometry.IsAffineHom")
+- [Combining an affine source with a condition on the ring map of global sections over an affine target](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Morphisms/AffineAnd.lean#L43 "AlgebraicGeometry.affineAnd")

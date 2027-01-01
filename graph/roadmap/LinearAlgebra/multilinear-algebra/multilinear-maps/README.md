@@ -12,5 +12,5 @@ For a bilinear example, changing one input at a time gives linear increments. Ch
 
 ## In Mathlib
 
-- [`Module.Basis.ext_multilinear`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Multilinear/Basis.lean#L29 "Module.Basis.ext_multilinear"): testing equality of multilinear maps on tuples of basis vectors.
-- [`Module.Finite.multilinearMap`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Multilinear/FiniteDimensional.lean#L66 "Module.Finite.multilinearMap"): finite generation of the module of multilinear maps.
+- [`Module.Basis.ext_multilinear`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Multilinear/Basis.lean#L31 "Module.Basis.ext_multilinear"): testing equality of multilinear maps on tuples of basis vectors.
+- [`Module.Finite.multilinearMap`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Multilinear/FiniteDimensional.lean#L68 "Module.Finite.multilinearMap"): finite generation of the module of multilinear maps.

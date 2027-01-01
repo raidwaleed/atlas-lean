@@ -12,5 +12,5 @@ The triangle inequality estimates the sum and homogeneity removes the two scalar
 
 ## In Mathlib
 
-- [Controlling diameter under scalar rescaling](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Module/Ball/Pointwise.lean#L34 "ediam_smul_le") (`Analysis/Normed/Module/Ball/Pointwise`)
-- [Interaction of a norm maximum with translation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Module/Extr.lean#L46 "IsMaxFilter.norm_add_self") (`Analysis/Normed/Module/Extr`)
+- [Controlling diameter under scalar rescaling](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Module/Ball/Pointwise.lean#L34 "ediam_smul_le") (`Analysis/Normed/Module/Ball/Pointwise`)
+- [Interaction of a norm maximum with translation](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Module/Extr.lean#L45 "IsMaxFilter.norm_add_self") (`Analysis/Normed/Module/Extr`)

@@ -12,4 +12,4 @@ The least upper bound need not itself be a member. Nevertheless no neighbourhood
 
 ## In Mathlib
 
-- [A greatest lower bound of a nonempty subset lies in its closure](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Order/IsLUB.lean#L56 "IsGLB.mem_closure")
+- [A greatest lower bound of a nonempty subset lies in its closure](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Order/IsLUB.lean#L50 "IsGLB.mem_closure")

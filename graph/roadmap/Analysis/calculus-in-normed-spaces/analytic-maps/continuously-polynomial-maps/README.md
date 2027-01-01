@@ -12,5 +12,5 @@ The cutoff applies to the multilinear coefficients themselves. On that ball one 
 
 ## In Mathlib
 
-- [Adding finite expansions uses the larger of their two degree cutoffs](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Analytic/CPolynomial.lean#L52 "HasFiniteFPowerSeriesOnBall.add") (`Analytic/CPolynomial`)
-- [Polynomial evaluation preserves analyticity at a point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Analytic/Polynomial.lean#L36 "AnalyticAt.aeval_polynomial") (`Analytic/Polynomial`)
+- [Adding finite expansions uses the larger of their two degree cutoffs](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Analytic/CPolynomial.lean#L59 "HasFiniteFPowerSeriesOnBall.add") (`Analytic/CPolynomial`)
+- [Polynomial evaluation preserves analyticity at a point](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Analytic/Polynomial.lean#L39 "AnalyticAt.aeval_polynomial") (`Analytic/Polynomial`)

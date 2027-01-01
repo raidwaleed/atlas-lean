@@ -12,5 +12,5 @@ A list containing two copies of an atom represents the same set as a list contai
 
 ## In Mathlib
 
-- [The nested-list representations before taking the quotient](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Lists.lean#L69 "Lists").
-- [The recursive equivalence that forgets order and repetitions in a list](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Lists.lean#L122 "Lists.Equiv").
+- [The nested-list representations before taking the quotient](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/SetTheory/Lists.lean#L74 "Lists").
+- [The recursive equivalence that forgets order and repetitions in a list](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/SetTheory/Lists.lean#L127 "Lists.Equiv").

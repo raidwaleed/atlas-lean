@@ -12,4 +12,4 @@ A language specifies which symbols may occur, not what they mean. Interpreting a
 
 ## In Mathlib
 
-- [Bundling a nonempty carrier, its interpretation and satisfaction of a theory](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/Bundled.lean#L73 "FirstOrder.Language.Theory.ModelType").
+- [Bundling a nonempty carrier, its interpretation and satisfaction of a theory](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/ModelTheory/Bundled.lean#L75 "FirstOrder.Language.Theory.ModelType").

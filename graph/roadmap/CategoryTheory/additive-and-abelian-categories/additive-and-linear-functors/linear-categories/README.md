@@ -12,4 +12,4 @@ Taking one arrow to be an identity shows how a scalar can act on an arrow from e
 
 ## In Mathlib
 
-- [The pointwise linear structure on a functor category (`functorCategoryLinear`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Linear/FunctorCategory.lean#L27 "CategoryTheory.functorCategoryLinear")
+- [The pointwise linear structure on a functor category (`functorCategoryLinear`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Linear/FunctorCategory.lean#L31 "CategoryTheory.functorCategoryLinear")

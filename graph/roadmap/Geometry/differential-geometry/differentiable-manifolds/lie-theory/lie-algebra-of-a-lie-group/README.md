@@ -16,7 +16,7 @@ For $G=GL_n(\mathbb{R})$, the tangent space at the identity is the space $M_n(\m
 
 ## In Mathlib
 
-- [Each $X_v$ is invariant under left translations](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/GroupLieAlgebra.lean#L122 "mpullback_mulInvariantVectorField"): pulling $X_v$ back along any left translation gives $X_v$, for a Lie group of class $C^3$ over $\mathbb{R}$ or $\mathbb{C}$ and analytic otherwise.
+- [Each $X_v$ is invariant under left translations](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Manifold/GroupLieAlgebra.lean#L125 "mpullback_mulInvariantVectorField"): pulling $X_v$ back along any left translation gives $X_v$, for a Lie group of class $C^3$ over $\mathbb{R}$ or $\mathbb{C}$ and analytic otherwise.
 
 ## Sources
 

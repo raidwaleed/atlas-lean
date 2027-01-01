@@ -12,5 +12,5 @@ A constant map and a linear map occupy opposite ends of the decomposition. The m
 
 ## In Mathlib
 
-- [Distances under affine rescaling about a centre](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Affine/AddTorsor.lean#L42 "dist_homothety") (`Analysis/Normed/Affine/AddTorsor`)
-- [Continuity of a barycentric affine coordinate](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Affine/AddTorsorBases.lean#L45 "continuous_barycentric_coord") (`Analysis/Normed/Affine/AddTorsorBases`)
+- [Distances under affine rescaling about a centre](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Affine/AddTorsor.lean#L41 "dist_homothety") (`Analysis/Normed/Affine/AddTorsor`)
+- [Continuity of a barycentric affine coordinate](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Affine/AddTorsorBases.lean#L48 "continuous_barycentric_coord") (`Analysis/Normed/Affine/AddTorsorBases`)

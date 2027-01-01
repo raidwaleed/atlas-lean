@@ -12,5 +12,5 @@ Multiplying words of even length gives another even word. Replacing two equal ve
 
 ## In Mathlib
 
-- [`CliffordAlgebra.evenEquivEvenNeg`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/CliffordAlgebra/EvenEquiv.lean#L246 "CliffordAlgebra.evenEquivEvenNeg"): equivalence between the even subalgebras for a form and its negative.
-- [`CliffordAlgebra.evenOdd`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/CliffordAlgebra/Grading.lean#L35 "CliffordAlgebra.evenOdd"): the two parity components of the Clifford algebra.
+- [`CliffordAlgebra.evenEquivEvenNeg`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/CliffordAlgebra/EvenEquiv.lean#L249 "CliffordAlgebra.evenEquivEvenNeg"): equivalence between the even subalgebras for a form and its negative.
+- [`CliffordAlgebra.evenOdd`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/CliffordAlgebra/Grading.lean#L34 "CliffordAlgebra.evenOdd"): the two parity components of the Clifford algebra.

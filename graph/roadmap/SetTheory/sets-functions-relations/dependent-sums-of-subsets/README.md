@@ -12,4 +12,4 @@ Unlike a Cartesian product, the type in which the second entry lives depends on 
 
 ## In Mathlib
 
-- [Equivalence with the dependent pairs of elements of the component subsets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Logic/Equiv/Sigma.lean#L24 "Equiv.Set.sigma").
+- [Equivalence with the dependent pairs of elements of the component subsets](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Logic/Equiv/Sigma.lean#L24 "Equiv.Set.sigma").

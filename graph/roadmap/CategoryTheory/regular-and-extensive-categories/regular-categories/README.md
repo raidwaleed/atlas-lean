@@ -12,4 +12,4 @@ The kernel pair records the identifications made by a map. The coequalizer and p
 
 ## In Mathlib
 
-- [Every epimorphism in a functor category is regular if every epimorphism in the target is regular and the target has pushouts and kernel pairs of epimorphisms](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/RegularEpi.lean#L31 "CategoryTheory.Functor.instIsRegularEpiCategoryOfForallEpiHasPullbackOfHasPushouts")
+- [Every epimorphism in a functor category is regular if every epimorphism in the target is regular and the target has pushouts and kernel pairs of epimorphisms](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Functor/RegularEpi.lean#L34 "CategoryTheory.Functor.instIsRegularEpiCategoryOfForallEpiHasPullbackOfHasPushouts")

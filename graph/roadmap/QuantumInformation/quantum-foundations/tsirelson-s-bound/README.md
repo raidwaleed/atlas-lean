@@ -13,5 +13,5 @@ The four elements model two pairs of $\pm1$-valued observables held by two separ
 
 ## In Mathlib
 
-- [CHSH tuples](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Star/CHSH.lean#L88 "IsCHSHTuple")
-- [The identity behind the commutative bound](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Star/CHSH.lean#L104 "CHSH_id")
+- [CHSH tuples](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Star/CHSH.lean#L89 "IsCHSHTuple")
+- [The identity behind the commutative bound](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Star/CHSH.lean#L105 "CHSH_id")

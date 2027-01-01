@@ -12,4 +12,4 @@ Degree is encoded in the target rather than in a new kind of arrow. A degree-zer
 
 ## In Mathlib
 
-- [Shifted morphisms and opposite categories](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Shift/ShiftedHomOpposite.lean#L35 "CategoryTheory.ShiftedHom.opEquiv")
+- [Shifted morphisms and opposite categories](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Shift/ShiftedHomOpposite.lean#L38 "CategoryTheory.ShiftedHom.opEquiv")

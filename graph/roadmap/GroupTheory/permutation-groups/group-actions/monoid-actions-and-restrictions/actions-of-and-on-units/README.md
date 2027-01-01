@@ -14,5 +14,5 @@ Source: Mathlib, [`Units.mulDistribMulActionRight`](https://github.com/leanprove
 
 ## In Mathlib
 
-- [A unit acts through its underlying scalar](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Action/Units.lean#L35 "Units.smul_def")
-- [The unit attached to a nonzero scalar acts by that scalar](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Action/Units.lean#L52 "Units.smul_mk0")
+- [A unit acts through its underlying scalar](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Action/Units.lean#L38 "Units.smul_def")
+- [The unit attached to a nonzero scalar acts by that scalar](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Action/Units.lean#L57 "Units.smul_mk0")

@@ -12,4 +12,4 @@ The objects themselves are counted, rather than their isomorphism classes.
 
 ## In Mathlib
 
-- [A strict cardinal bound on the objects](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/ObjectProperty/HasCardinalLT.lean#L30 "CategoryTheory.ObjectProperty.HasCardinalLT")
+- [A strict cardinal bound on the objects](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/ObjectProperty/HasCardinalLT.lean#L33 "CategoryTheory.ObjectProperty.HasCardinalLT")

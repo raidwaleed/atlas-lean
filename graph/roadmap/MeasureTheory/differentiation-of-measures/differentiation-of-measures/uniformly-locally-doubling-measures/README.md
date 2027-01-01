@@ -12,4 +12,4 @@ The same radius threshold and bound work at every centre. Lebesgue measure on th
 
 ## In Mathlib
 
-- [`IsUnifLocDoublingMeasure.ae_tendsto_measure_inter_div`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Covering/DensityTheorem.lean#L140 "IsUnifLocDoublingMeasure.ae_tendsto_measure_inter_div"): density points for locally finite uniformly locally doubling measures on second-countable Borel pseudometric spaces.
+- [`IsUnifLocDoublingMeasure.ae_tendsto_measure_inter_div`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Covering/DensityTheorem.lean#L143 "IsUnifLocDoublingMeasure.ae_tendsto_measure_inter_div"): density points for locally finite uniformly locally doubling measures on second-countable Borel pseudometric spaces.

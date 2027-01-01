@@ -12,4 +12,4 @@ A table of nonzero coefficients needs no row for a missing index: reading that i
 
 ## In Mathlib
 
-- [The finite graph records each support index together with its value](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finsupp/Basic.lean#L56 "Finsupp.graph").
+- [The finite graph records each support index together with its value](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Finsupp/Basic.lean#L57 "Finsupp.graph").

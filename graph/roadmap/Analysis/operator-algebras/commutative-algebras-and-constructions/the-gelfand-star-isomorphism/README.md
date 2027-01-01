@@ -12,5 +12,5 @@ Characters turn multiplication into ordinary scalar multiplication. Surjectivity
 
 ## In Mathlib
 
-- [The commutative C⋆-algebra of continuous functions on a compact space with values in a commutative C⋆-algebra](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/CStarAlgebra/ContinuousMap.lean#L47 "ContinuousMap.instCommCStarAlgebra") (`Mathlib/Analysis/CStarAlgebra/ContinuousMap`)
-- [The commutative C⋆-algebra of bounded families of elements in nontrivial commutative C⋆-algebras](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/CStarAlgebra/lpSpace.lean#L35 "instCommCStarAlgebraSubtypePreLpMemAddSubgroupLpTopENNRealOfNontrivial") (`Mathlib/Analysis/CStarAlgebra/lpSpace`)
+- [The commutative C⋆-algebra of continuous functions on a compact space with values in a commutative C⋆-algebra](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/CStarAlgebra/ContinuousMap.lean#L50 "ContinuousMap.instCommCStarAlgebra") (`Mathlib/Analysis/CStarAlgebra/ContinuousMap`)
+- [The commutative C⋆-algebra of bounded families of elements in nontrivial commutative C⋆-algebras](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/CStarAlgebra/lpSpace.lean#L38 "instCommCStarAlgebraSubtypePreLpMemAddSubgroupLpTopENNRealOfNontrivial") (`Mathlib/Analysis/CStarAlgebra/lpSpace`)

@@ -16,9 +16,9 @@ Picture a hand traveling around the circle with angular speed $2\mu(x)$ at the p
 
 ## In Mathlib
 
-- [The two-by-two determinant formula](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean#L834 "Matrix.det_fin_two")
-- [Every point of the unit circle has an angular parameter](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Complex/Circle.lean#L169 "Circle.exp_surjective")
-- [A homeomorphism from time modulo a nonzero period to the unit circle](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Complex/Circle.lean#L435 "AddCircle.homeomorphCircle")
+- [The two-by-two determinant formula](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean#L837 "Matrix.det_fin_two")
+- [Every point of the unit circle has an angular parameter](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/SpecialFunctions/Complex/Circle.lean#L171 "Circle.exp_surjective")
+- [A homeomorphism from time modulo a nonzero period to the unit circle](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/SpecialFunctions/Complex/Circle.lean#L437 "AddCircle.homeomorphCircle")
 
 ## Sources
 

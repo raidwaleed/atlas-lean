@@ -12,4 +12,4 @@ Using the quasispectrum allows the definition to cover a ring without a unit. Ta
 
 ## In Mathlib
 
-- [The spectral radius from norms of powers in a complex Banach algebra](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Algebra/GelfandFormula.lean#L149 "spectrum.spectralRadius_eq_gelfandRadius") (`Analysis/Normed/Algebra/GelfandFormula`)
+- [The spectral radius from norms of powers in a complex Banach algebra](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Algebra/GelfandFormula.lean#L153 "spectrum.spectralRadius_eq_gelfandRadius") (`Analysis/Normed/Algebra/GelfandFormula`)

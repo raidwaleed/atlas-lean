@@ -12,5 +12,5 @@ A cocone does more than bound the objects of a diagram: its legs must agree on e
 
 ## In Mathlib
 
-- [The category of κ-directed posets with order embeddings](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Presentable/CardinalDirectedPoset.lean#L103 "CategoryTheory.CardinalDirectedPoset")
-- [Replacing a filtered index category by a directed order (`exists_cardinal_directed`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Presentable/Directed.lean#L525 "CategoryTheory.IsCardinalFiltered.exists_cardinal_directed")
+- [The category of κ-directed posets with order embeddings](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Presentable/CardinalDirectedPoset.lean#L104 "CategoryTheory.CardinalDirectedPoset")
+- [Replacing a filtered index category by a directed order (`exists_cardinal_directed`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Presentable/Directed.lean#L526 "CategoryTheory.IsCardinalFiltered.exists_cardinal_directed")

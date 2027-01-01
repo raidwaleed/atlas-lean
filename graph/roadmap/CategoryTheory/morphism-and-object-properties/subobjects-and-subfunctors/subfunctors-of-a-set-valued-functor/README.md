@@ -12,6 +12,6 @@ Once the subsets are chosen, the action on arrows is forced: restrict the maps a
 
 ## In Mathlib
 
-- [Take the equalizer of two natural transformations by selecting elements where their components agree](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Subfunctor/Equalizer.lean#L33 "CategoryTheory.Subfunctor.equalizer")
-- [Form a subfunctor from the componentwise ranges of a natural transformation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Subfunctor/Image.lean#L34 "CategoryTheory.Subfunctor.range")
-- [Identify subfunctors, ordered by inclusion, with categorical subobjects of a set-valued functor](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Subfunctor/Subobject.lean#L60 "CategoryTheory.Subfunctor.orderIsoSubobject")
+- [Take the equalizer of two natural transformations by selecting elements where their components agree](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Subfunctor/Equalizer.lean#L36 "CategoryTheory.Subfunctor.equalizer")
+- [Form a subfunctor from the componentwise ranges of a natural transformation](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Subfunctor/Image.lean#L37 "CategoryTheory.Subfunctor.range")
+- [Identify subfunctors, ordered by inclusion, with categorical subobjects of a set-valued functor](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Subfunctor/Subobject.lean#L63 "CategoryTheory.Subfunctor.orderIsoSubobject")

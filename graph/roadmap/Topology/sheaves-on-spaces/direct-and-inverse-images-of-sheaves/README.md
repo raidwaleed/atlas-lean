@@ -18,9 +18,9 @@ For a sheaf of sets $G$ on $Y$ the inverse image is built in two steps. The inve
 
 ## In Mathlib
 
-- [The inverse image of a presheaf, as a left Kan extension along the preimage functor on open sets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Sheaves/Presheaf.lean#L282 "TopCat.Presheaf.pullback")
-- [The inverse image of a sheaf is the sheafification of its inverse image as a presheaf](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Sheaves/Functors.lean#L95 "TopCat.Sheaf.pullbackIso")
-- [The stalk of the inverse image of a presheaf at $x$ is the stalk of the presheaf at $f(x)$](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Sheaves/Stalks.lean#L323 "TopCat.Presheaf.stalkPullbackIso")
+- [The inverse image of a presheaf, as a left Kan extension along the preimage functor on open sets](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Sheaves/Presheaf.lean#L274 "TopCat.Presheaf.pullback")
+- [The inverse image of a sheaf is the sheafification of its inverse image as a presheaf](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Sheaves/Functors.lean#L98 "TopCat.Sheaf.pullbackIso")
+- [The stalk of the inverse image of a presheaf at $x$ is the stalk of the presheaf at $f(x)$](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Sheaves/Stalks.lean#L325 "TopCat.Presheaf.stalkPullbackIso")
 
 ## Sources
 

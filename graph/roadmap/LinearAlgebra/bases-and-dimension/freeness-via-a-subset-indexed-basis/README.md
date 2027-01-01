@@ -12,5 +12,5 @@ The index labels need not come from a separate type. Starting with any basis, on
 
 ## In Mathlib
 
-- [`Module.Finite.of_basis`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/FreeModule/Finite/Basic.lean#L38 "Module.Finite.of_basis"): finite generation from a basis with finitely many indices.
-- [`Module.Free.linearMap`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/FreeModule/Finite/Matrix.lean#L45 "Module.Free.linearMap"): freeness of the module of linear maps from a finite free module into a free module.
+- [`Module.Finite.of_basis`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/FreeModule/Finite/Basic.lean#L41 "Module.Finite.of_basis"): finite generation from a basis with finitely many indices.
+- [`Module.Free.linearMap`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/FreeModule/Finite/Matrix.lean#L47 "Module.Free.linearMap"): freeness of the module of linear maps from a finite free module into a free module.

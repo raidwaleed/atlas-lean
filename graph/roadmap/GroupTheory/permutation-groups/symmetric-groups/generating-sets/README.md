@@ -17,4 +17,4 @@ Source: Mathlib, [`Equiv.Perm.closure_three_cycles_eq_alternating`](https://gith
 
 ## In Mathlib
 
-- [When a transitive collection of swaps generates all permutations](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Perm/ClosureSwap.lean#L136 "Equiv.Perm.closure_of_isSwap_of_isPretransitive")
+- [When a transitive collection of swaps generates all permutations](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/Perm/ClosureSwap.lean#L138 "Equiv.Perm.closure_of_isSwap_of_isPretransitive")

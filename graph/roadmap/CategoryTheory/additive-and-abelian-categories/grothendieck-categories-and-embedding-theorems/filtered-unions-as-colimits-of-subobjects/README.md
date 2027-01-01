@@ -12,5 +12,5 @@ A subobject is an upper bound if every stage factors into it over $X$. The colim
 
 ## In Mathlib
 
-- [Mapping into colimits of monomorphisms over a sufficiently filtered index category (`preservesColimit_coyoneda_obj_of_mono`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Abelian/GrothendieckCategory/ColimCoyoneda.lean#L225 "CategoryTheory.IsGrothendieckAbelian.preservesColimit_coyoneda_obj_of_mono")
-- [Monomorphisms are closed under transfinite composition in a Grothendieck abelian category](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Abelian/GrothendieckCategory/Monomorphisms.lean#L30 "CategoryTheory.IsGrothendieckAbelian.instIsStableUnderTransfiniteCompositionMonomorphisms")
+- [Mapping into colimits of monomorphisms over a sufficiently filtered index category (`preservesColimit_coyoneda_obj_of_mono`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Abelian/GrothendieckCategory/ColimCoyoneda.lean#L228 "CategoryTheory.IsGrothendieckAbelian.preservesColimit_coyoneda_obj_of_mono")
+- [Monomorphisms are closed under transfinite composition in a Grothendieck abelian category](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Abelian/GrothendieckCategory/Monomorphisms.lean#L33 "CategoryTheory.IsGrothendieckAbelian.instIsStableUnderTransfiniteCompositionMonomorphisms")

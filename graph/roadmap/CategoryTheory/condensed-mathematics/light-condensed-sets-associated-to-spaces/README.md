@@ -12,5 +12,5 @@ A two-point discrete test space detects pairs of points of X. An infinite light 
 
 ## In Mathlib
 
-- [From a light profinite space to its light condensed set (`lightProfiniteToLightCondSet`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Light/Functors.lean#L32 "lightProfiniteToLightCondSet")
-- [The adjunction between spaces and light condensed sets (`topCatAdjunction`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Light/TopCatAdjunction.lean#L126 "LightCondSet.topCatAdjunction")
+- [From a light profinite space to its light condensed set (`lightProfiniteToLightCondSet`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Light/Functors.lean#L35 "lightProfiniteToLightCondSet")
+- [The adjunction between spaces and light condensed sets (`topCatAdjunction`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Light/TopCatAdjunction.lean#L129 "LightCondSet.topCatAdjunction")

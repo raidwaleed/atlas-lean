@@ -12,4 +12,4 @@ This is the sheaf condition for a cover by two open sets, written inside the cat
 
 ## In Mathlib
 
-- [The presheaf of total quotient rings, obtained by inverting the sections that are non-zero-divisors at every stalk](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Sheaves/CommRingCat.lean#L132 "TopCat.Presheaf.totalQuotientPresheaf")
+- [The presheaf of total quotient rings, obtained by inverting the sections that are non-zero-divisors at every stalk](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Sheaves/CommRingCat.lean#L138 "TopCat.Presheaf.totalQuotientPresheaf")

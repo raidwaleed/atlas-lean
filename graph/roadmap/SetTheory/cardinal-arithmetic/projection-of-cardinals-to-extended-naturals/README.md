@@ -12,5 +12,5 @@ The projection cannot tell a countably infinite set from the real line. It can s
 
 ## In Mathlib
 
-- [The natural-number projection sends infinite cardinalities to zero instead](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/ToNat.lean#L31 "Cardinal.toNat").
-- [Converting the extended-natural size of a type through extended nonnegative reals to a real agrees with its natural-number size](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/ENNReal.lean#L19 "ENNReal.toReal_enatCard").
+- [The natural-number projection sends infinite cardinalities to zero instead](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/SetTheory/Cardinal/ToNat.lean#L34 "Cardinal.toNat").
+- [Converting the extended-natural size of a type through extended nonnegative reals to a real agrees with its natural-number size](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/SetTheory/Cardinal/ENNReal.lean#L22 "ENNReal.toReal_enatCard").

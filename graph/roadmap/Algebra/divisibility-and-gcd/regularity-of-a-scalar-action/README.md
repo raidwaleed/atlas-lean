@@ -12,4 +12,4 @@ The property belongs to the scalar acting on this particular type, not merely to
 
 ## In Mathlib
 
-- [For a monoid-with-zero action in which zero sends every element to zero, the zero scalar is regular exactly when the target has at most one element — `IsSMulRegular.zero_iff_subsingleton`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Action/Regular.lean#L32 "IsSMulRegular.zero_iff_subsingleton")
+- [For a monoid-with-zero action in which zero sends every element to zero, the zero scalar is regular exactly when the target has at most one element — `IsSMulRegular.zero_iff_subsingleton`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Action/Regular.lean#L32 "IsSMulRegular.zero_iff_subsingleton")

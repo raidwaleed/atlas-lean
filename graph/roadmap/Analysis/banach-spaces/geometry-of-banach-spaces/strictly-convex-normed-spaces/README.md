@@ -12,5 +12,5 @@ In the real plane with the maximum norm the unit ball has flat sides. Two differ
 
 ## In Mathlib
 
-- [`LinearIsometryEquiv.strictConvex_image`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/LinearIsometry.lean#L37 "LinearIsometryEquiv.strictConvex_image") — strict convexity is unchanged by a linear isometric equivalence (`Mathlib/Analysis/Convex/LinearIsometry`).
-- [`Sbtw.dist_lt_max_dist`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/StrictConvexBetween.lean#L30 "Sbtw.dist_lt_max_dist") — strict distance bounds between points of a real affine segment (`Mathlib/Analysis/Convex/StrictConvexBetween`).
+- [`LinearIsometryEquiv.strictConvex_image`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Convex/LinearIsometry.lean#L40 "LinearIsometryEquiv.strictConvex_image") — strict convexity is unchanged by a linear isometric equivalence (`Mathlib/Analysis/Convex/LinearIsometry`).
+- [`Sbtw.dist_lt_max_dist`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Convex/StrictConvexBetween.lean#L33 "Sbtw.dist_lt_max_dist") — strict distance bounds between points of a real affine segment (`Mathlib/Analysis/Convex/StrictConvexBetween`).

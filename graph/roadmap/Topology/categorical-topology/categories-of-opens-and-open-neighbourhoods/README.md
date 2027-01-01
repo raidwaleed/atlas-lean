@@ -12,5 +12,5 @@ Stalks are colimits over open neighbourhoods, and a continuous map pulls open se
 
 ## In Mathlib
 
-- [Taking preimages along a continuous map is a functor between categories of open sets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Category/TopCat/Opens.lean#L164 "TopologicalSpace.Opens.map")
-- [An open neighbourhood of a compact set is also one of every smaller compact set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Sets/BaseChangeNhds.lean#L56 "TopologicalSpace.Compacts.baseChangeOpenNhds")
+- [Taking preimages along a continuous map is a functor between categories of open sets](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Category/TopCat/Opens.lean#L164 "TopologicalSpace.Opens.map")
+- [An open neighbourhood of a compact set is also one of every smaller compact set](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Sets/BaseChangeNhds.lean#L66 "TopologicalSpace.Compacts.baseChangeOpenNhds")

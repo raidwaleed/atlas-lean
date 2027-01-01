@@ -15,6 +15,6 @@ The extra bottom value puts zero below every nonzero constant without treating i
 
 ## In Mathlib
 
-- [A polynomial with at most one supported exponent equals its leading monomial — `Polynomial.monomial_natDegree_leadingCoeff_eq_self`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Degree/Monomial.lean#L40 "Polynomial.monomial_natDegree_leadingCoeff_eq_self")
-- [The two-coefficient expansion of any polynomial of degree at most one — `Polynomial.eq_X_add_C_of_degree_le_one`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Degree/SmallDegree.lean#L29 "Polynomial.eq_X_add_C_of_degree_le_one")
-- [For a nonzero polynomial, the natural degree is itself a supported exponent.](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Degree/Support.lean#L120 "Polynomial.natDegree_mem_support_of_ne_zero")
+- [A polynomial with at most one supported exponent equals its leading monomial — `Polynomial.monomial_natDegree_leadingCoeff_eq_self`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Polynomial/Degree/Monomial.lean#L40 "Polynomial.monomial_natDegree_leadingCoeff_eq_self")
+- [The two-coefficient expansion of any polynomial of degree at most one — `Polynomial.eq_X_add_C_of_degree_le_one`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Polynomial/Degree/SmallDegree.lean#L32 "Polynomial.eq_X_add_C_of_degree_le_one")
+- [For a nonzero polynomial, the natural degree is itself a supported exponent.](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Polynomial/Degree/Support.lean#L124 "Polynomial.natDegree_mem_support_of_ne_zero")

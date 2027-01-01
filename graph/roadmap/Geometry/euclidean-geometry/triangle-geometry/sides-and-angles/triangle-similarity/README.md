@@ -16,4 +16,4 @@ Source: Mathlib, [the angle–angle criterion](https://github.com/leanprover-com
 
 ## In Mathlib
 
-- [Similarity of indexed point families in pseudometric spaces in terms of a common positive distance scale](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Similarity.lean#L242 "similar_iff_exists_pos_dist_eq")
+- [Similarity of indexed point families in pseudometric spaces in terms of a common positive distance scale](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/MetricSpace/Similarity.lean#L253 "similar_iff_exists_pos_dist_eq")

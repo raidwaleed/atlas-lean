@@ -12,4 +12,4 @@ A degree drop by one divides the absolute value of a nonzero polynomial by $q$. 
 
 ## In Mathlib
 
-- [`Polynomial.cardPowDegree`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Degree/CardPowDegree.lean#L42 "Polynomial.cardPowDegree") — definition of the integer-valued polynomial absolute value.
+- [`Polynomial.cardPowDegree`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Polynomial/Degree/CardPowDegree.lean#L47 "Polynomial.cardPowDegree") — definition of the integer-valued polynomial absolute value.

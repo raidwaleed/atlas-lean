@@ -33,9 +33,9 @@ time cut out tends to zero in probability.
 
 ## In Mathlib
 
-- [Injectivity and invertibility of a square matrix](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean#L358 "Matrix.mulVec_injective_iff_isUnit")
-- [Continuity of the determinant](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Instances/Matrix.lean#L213 "Continuous.matrix_det")
-- [Continuity of the exponential in a complete normed algebra](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Algebra/Exponential.lean#L507 "NormedSpace.exp_continuous")
+- [Injectivity and invertibility of a square matrix](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean#L357 "Matrix.mulVec_injective_iff_isUnit")
+- [Continuity of the determinant](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Instances/Matrix.lean#L262 "Continuous.matrix_det")
+- [Continuity of the exponential in a complete normed algebra](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Algebra/Exponential.lean#L511 "NormedSpace.exp_continuous")
 
 ## Sources
 

@@ -12,4 +12,4 @@ The indices do not interact. A graded object is the special case where the categ
 
 ## In Mathlib
 
-- [The binary product category uses pairs of arrows and componentwise composition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Products/Basic.lean#L109 "CategoryTheory.prod'")
+- [The binary product category uses pairs of arrows and componentwise composition](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Products/Basic.lean#L124 "CategoryTheory.prod'")

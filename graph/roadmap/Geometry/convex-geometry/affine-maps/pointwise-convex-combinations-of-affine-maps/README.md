@@ -20,6 +20,6 @@ When the values lie in a module on which the two kinds of scalars commute, and t
 
 ## In Mathlib
 
-- [An affine map preserves an indexed convex combination](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/ConvexSpace/Defs.lean#L639 "Convexity.IsAffineMap.map_iConvexComb")
-- [The image of a convex set under an affine map is convex](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/Set.lean#L111 "Convexity.IsConvexSet.image")
-- [The inverse image of a convex set under an affine map is convex](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/Set.lean#L105 "Convexity.IsConvexSet.preimage")
+- [An affine map preserves an indexed convex combination](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Convex/ConvexSpace/Defs.lean#L642 "Convexity.IsAffineMap.map_iConvexComb")
+- [The image of a convex set under an affine map is convex](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Convex/Set.lean#L111 "Convexity.IsConvexSet.image")
+- [The inverse image of a convex set under an affine map is convex](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Convex/Set.lean#L105 "Convexity.IsConvexSet.preimage")

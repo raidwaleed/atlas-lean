@@ -12,4 +12,4 @@ Idempotence alone need not give an orthogonal projection. When the involution is
 
 ## In Mathlib
 
-- [Recognising idempotents through their quasispectrum](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Projection.lean#L23 "isIdempotentElem_iff_quasispectrum_subset") (`Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Projection`)
+- [Recognising idempotents through their quasispectrum](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Projection.lean#L26 "isIdempotentElem_iff_quasispectrum_subset") (`Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Projection`)

@@ -19,5 +19,5 @@ In an affine space over a ring $R$, each vertex and its successor determine an a
 
 ## In Mathlib
 
-- [The edge segment is the image of the unit interval under the edge parametrisation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Polygon/Basic.lean#L66 "Polygon.edgeSet_eq_image_edgePath").
-- [Over a nontrivial ring, a nonempty polygon with nondegenerate vertices has at least three vertices](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Polygon/Basic.lean#L88 "Polygon.HasNondegenerateVertices.three_le").
+- [The edge segment is the image of the unit interval under the edge parametrisation](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Polygon/Basic.lean#L69 "Polygon.edgeSet_eq_image_edgePath").
+- [Over a nontrivial ring, a nonempty polygon with nondegenerate vertices has at least three vertices](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Polygon/Basic.lean#L91 "Polygon.HasNondegenerateVertices.three_le").

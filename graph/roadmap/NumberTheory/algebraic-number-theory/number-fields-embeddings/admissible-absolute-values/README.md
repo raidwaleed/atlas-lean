@@ -12,6 +12,6 @@ This is a pigeonhole principle for division. Once the family has more members th
 
 ## In Mathlib
 
-- [Admissibility of the ordinary absolute value on the integers](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ClassNumber/AdmissibleAbs.lean#L62 "AbsoluteValue.absIsAdmissible")
-- [Admissibility of the degree absolute value on polynomials over a finite field](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ClassNumber/AdmissibleCardPowDegree.lean#L250 "Polynomial.cardPowDegreeIsAdmissible")
-- [Application to finite ideal class groups of integral closures in finite separable extensions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ClassNumber/Finite.lean#L353 "ClassGroup.fintypeOfAdmissibleOfFinite")
+- [Admissibility of the ordinary absolute value on the integers](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/ClassNumber/AdmissibleAbs.lean#L61 "AbsoluteValue.absIsAdmissible")
+- [Admissibility of the degree absolute value on polynomials over a finite field](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/ClassNumber/AdmissibleCardPowDegree.lean#L249 "Polynomial.cardPowDegreeIsAdmissible")
+- [Application to finite ideal class groups of integral closures in finite separable extensions](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/ClassNumber/Finite.lean#L358 "ClassGroup.fintypeOfAdmissibleOfFinite")

@@ -12,4 +12,4 @@ Scaling values cannot create a nonzero entry at a previously zero coordinate.
 
 ## In Mathlib
 
-- [The corresponding pointwise action with a single value type](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finsupp/SMulWithZero.lean#L59 "Finsupp.smul_apply").
+- [The corresponding pointwise action with a single value type](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Finsupp/SMulWithZero.lean#L66 "Finsupp.smul_apply").

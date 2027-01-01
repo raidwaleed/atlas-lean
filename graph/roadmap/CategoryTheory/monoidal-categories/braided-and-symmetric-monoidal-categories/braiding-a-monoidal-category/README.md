@@ -12,6 +12,6 @@ A crossing can be undone using its inverse. Nothing in these laws requires cross
 
 ## In Mathlib
 
-- Constructing a braiding from a natural isomorphism of bifunctors and its hexagons: [`CategoryTheory.BraidedCategory.ofBifunctor`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Braided/Multifunctor.lean#L239 "CategoryTheory.BraidedCategory.ofBifunctor").
-- [The induced braiding on the opposite category reverses the inputs to the original crossing](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Braided/Opposite.lean#L25 "instBraidedCategoryOpposite").
-- [Transporting the braiding along a category equivalence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Braided/Transport.lean#L29 "CategoryTheory.Monoidal.Transported.instBraidedCategory").
+- Constructing a braiding from a natural isomorphism of bifunctors and its hexagons: [`CategoryTheory.BraidedCategory.ofBifunctor`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Monoidal/Braided/Multifunctor.lean#L242 "CategoryTheory.BraidedCategory.ofBifunctor").
+- [The induced braiding on the opposite category reverses the inputs to the original crossing](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Monoidal/Braided/Opposite.lean#L28 "instBraidedCategoryOpposite").
+- [Transporting the braiding along a category equivalence](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Monoidal/Braided/Transport.lean#L32 "CategoryTheory.Monoidal.Transported.instBraidedCategory").

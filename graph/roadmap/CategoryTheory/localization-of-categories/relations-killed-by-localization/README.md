@@ -12,4 +12,4 @@ Suppose two arrows become equal after postcomposition with the same chosen denom
 
 ## In Mathlib
 
-- [When the quotient functor is a localization (`isLocalization_functor`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Localization/OfQuotient.lean#L66 "CategoryTheory.Quotient.isLocalization_functor")
+- [When the quotient functor is a localization (`isLocalization_functor`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Localization/OfQuotient.lean#L69 "CategoryTheory.Quotient.isLocalization_functor")

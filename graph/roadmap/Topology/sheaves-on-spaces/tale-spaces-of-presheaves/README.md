@@ -13,4 +13,4 @@ Sections of $F$ become continuous sections of the projection $(x,g)\mapsto x$: a
 
 ## In Mathlib
 
-- [Over an open set where germ maps are bijective, the part of the étale space above it is homeomorphic to the open set times a discrete stalk](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Sheaves/EtaleSpace.lean#L104 "TopCat.Presheaf.EtaleSpace.homeomorph")
+- [Over an open set where germ maps are bijective, the part of the étale space above it is homeomorphic to the open set times a discrete stalk](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Sheaves/EtaleSpace.lean#L108 "TopCat.Presheaf.EtaleSpace.homeomorph")

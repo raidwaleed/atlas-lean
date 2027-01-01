@@ -12,5 +12,5 @@ An empty index type represents the empty set. Giving two indices the same empty 
 
 ## In Mathlib
 
-- [The indexing type and family of children of a pre-set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/ZFC/PSet.lean#L42 "PSet").
-- [The two child-matching conditions for extensional equivalence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/ZFC/PSet.lean#L63 "PSet.Equiv").
+- [The indexing type and family of children of a pre-set](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/SetTheory/ZFC/PSet.lean#L44 "PSet").
+- [The two child-matching conditions for extensional equivalence](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/SetTheory/ZFC/PSet.lean#L65 "PSet.Equiv").

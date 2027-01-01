@@ -12,4 +12,4 @@ Remembering the base point distinguishes equal-looking elements coming from diff
 
 ## In Mathlib
 
-- [Recovering a total-space element from its base point and fibre value](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Bundle.lean#L86 "Bundle.TotalSpace.eta").
+- [Recovering a total-space element from its base point and fibre value](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Bundle.lean#L90 "Bundle.TotalSpace.eta").

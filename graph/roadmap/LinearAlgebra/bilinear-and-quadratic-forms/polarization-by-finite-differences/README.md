@@ -12,4 +12,4 @@ For the square function in a commutative ring this difference is $2xy$. Thus pol
 
 ## In Mathlib
 
-- [`QuadraticMap.toBilin`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/QuadraticForm/Basis.lean#L88 "QuadraticMap.toBilin"): a basis with a linearly ordered index set gives a triangular bilinear map whose diagonal recovers the original quadratic map.
+- [`QuadraticMap.toBilin`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/QuadraticForm/Basis.lean#L88 "QuadraticMap.toBilin"): a basis with a linearly ordered index set gives a triangular bilinear map whose diagonal recovers the original quadratic map.

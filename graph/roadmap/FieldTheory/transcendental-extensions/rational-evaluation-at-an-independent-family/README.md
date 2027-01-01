@@ -12,4 +12,4 @@ A nonzero polynomial denominator remains nonzero when evaluated at the family. T
 
 ## In Mathlib
 
-- [Evaluation on an embedded polynomial](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AlgebraicIndependent/Adjoin.lean#L55 "AlgebraicIndependent.aevalEquivField_algebraMap_apply_coe")
+- [Evaluation on an embedded polynomial](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RingTheory/AlgebraicIndependent/Adjoin.lean#L57 "AlgebraicIndependent.aevalEquivField_algebraMap_apply_coe")

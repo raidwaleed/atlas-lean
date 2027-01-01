@@ -12,5 +12,5 @@ In a star-ordered ring, $f\le g$ means that $g-f$ is a sum of elements $s^{\ast}
 
 ## In Mathlib
 
-- [The real and complex numbers have a continuous square root](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/ContinuousMap/ContinuousSqrt.lean#L25 "instContinuousSqrtRCLike")
-- [Continuous functions vanishing at zero inherit the star order](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/ContinuousMap/StarOrdered.lean#L78 "ContinuousMapZero.instStarOrderedRing")
+- [The real and complex numbers have a continuous square root](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/ContinuousMap/ContinuousSqrt.lean#L28 "instContinuousSqrtRCLike")
+- [Continuous functions vanishing at zero inherit the star order](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/ContinuousMap/StarOrdered.lean#L81 "ContinuousMapZero.instStarOrderedRing")

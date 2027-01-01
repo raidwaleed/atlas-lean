@@ -12,4 +12,4 @@ This tests quantified formulas as well as atomic ones. Applied to the inclusion 
 
 ## In Mathlib
 
-- [A substructure whose inclusion preserves and reflects truth of all formulas](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/ElementarySubstructures.lean#L48 "FirstOrder.Language.ElementarySubstructure").
+- [A substructure whose inclusion preserves and reflects truth of all formulas](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/ModelTheory/ElementarySubstructures.lean#L50 "FirstOrder.Language.ElementarySubstructure").

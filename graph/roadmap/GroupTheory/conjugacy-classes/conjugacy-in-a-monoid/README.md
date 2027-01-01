@@ -18,4 +18,4 @@ Sources:
 
 ## In Mathlib
 
-- [Enumerating the conjugates of a given element in a finite monoid with decidable conjugacy](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/ConjFinite.lean#L35 "conjugatesOf.fintype")
+- [Enumerating the conjugates of a given element in a finite monoid with decidable conjugacy](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/ConjFinite.lean#L38 "conjugatesOf.fintype")

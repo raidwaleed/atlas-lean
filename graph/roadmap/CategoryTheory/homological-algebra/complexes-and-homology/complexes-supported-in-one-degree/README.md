@@ -12,4 +12,4 @@ With no nonzero incoming or outgoing differential, every element of a module in 
 
 ## In Mathlib
 
-- Homology in the chosen degree is canonically the original object: [`HomologicalComplex.singleObjHomologySelfIso`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/SingleHomology.lean#L63 "HomologicalComplex.singleObjHomologySelfIso").
+- Homology in the chosen degree is canonically the original object: [`HomologicalComplex.singleObjHomologySelfIso`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/SingleHomology.lean#L66 "HomologicalComplex.singleObjHomologySelfIso").

@@ -18,4 +18,4 @@ The recursion starts from the vertices. Measure sees the filled-in simplex, boun
 
 ## In Mathlib
 
-- [Base–height formula for the measure of the convex hull](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Volume/MeasureSimplex.lean#L65 "Affine.Simplex.euclideanHausdorffMeasure_closedInterior")
+- [Base–height formula for the measure of the convex hull](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Volume/MeasureSimplex.lean#L67 "Affine.Simplex.euclideanHausdorffMeasure_closedInterior")

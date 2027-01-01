@@ -18,5 +18,5 @@ Sources:
 
 ## In Mathlib
 
-- [The submonoid of pairs from two submonoids](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Submonoid/Operations.lean#L467 "Submonoid.prod")
-- [Testing containment of a finite product by the images of its coordinate inclusions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Submonoid/Finite.lean#L64 "Submonoid.pi_le_iff")
+- [The submonoid of pairs from two submonoids](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Submonoid/Operations.lean#L466 "Submonoid.prod")
+- [Testing containment of a finite product by the images of its coordinate inclusions](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Submonoid/Finite.lean#L64 "Submonoid.pi_le_iff")

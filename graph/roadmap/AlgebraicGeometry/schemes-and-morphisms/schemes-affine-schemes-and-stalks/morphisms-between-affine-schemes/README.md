@@ -13,5 +13,5 @@ Pulling back a function reverses the direction of the arrow. On affine schemes t
 
 ## In Mathlib
 
-- [Identifying an affine scheme with the spectrum of its global functions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/AffineScheme.lean#L65 "AlgebraicGeometry.Scheme.isoSpec")
-- [The spectrum functor equips the prime spectrum with its locally ringed space structure](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Spec.lean#L264 "AlgebraicGeometry.Spec.toLocallyRingedSpace")
+- [Identifying an affine scheme with the spectrum of its global functions](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/AffineScheme.lean#L68 "AlgebraicGeometry.Scheme.isoSpec")
+- [The spectrum functor equips the prime spectrum with its locally ringed space structure](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Spec.lean#L266 "AlgebraicGeometry.Spec.toLocallyRingedSpace")

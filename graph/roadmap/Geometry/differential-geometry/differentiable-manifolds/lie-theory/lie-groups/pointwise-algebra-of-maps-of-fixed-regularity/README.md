@@ -20,4 +20,4 @@ Source: Mathlib, [`ContMDiffMap.algebra`](https://github.com/leanprover-communit
 
 ## In Mathlib
 
-- [`ContMDiffMap.coeFnAlgHom`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Algebra/SmoothFunctions.lean#L293 "ContMDiffMap.coeFnAlgHom") — Forgetting the regularity witness gives an algebra homomorphism into the algebra of all functions.
+- [`ContMDiffMap.coeFnAlgHom`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Manifold/Algebra/SmoothFunctions.lean#L292 "ContMDiffMap.coeFnAlgHom") — Forgetting the regularity witness gives an algebra homomorphism into the algebra of all functions.

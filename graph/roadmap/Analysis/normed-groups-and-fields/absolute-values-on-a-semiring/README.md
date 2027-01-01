@@ -12,4 +12,4 @@ Multiplicativity controls products exactly, whereas addition only gives an upper
 
 ## In Mathlib
 
-- [The absolute value of an integer unit](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/AbsoluteValue/Int.lean#L29 "AbsoluteValue.map_units_int") (`Algebra/Order/AbsoluteValue/Int`)
+- [The absolute value of an integer unit](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/AbsoluteValue/Int.lean#L29 "AbsoluteValue.map_units_int") (`Algebra/Order/AbsoluteValue/Int`)

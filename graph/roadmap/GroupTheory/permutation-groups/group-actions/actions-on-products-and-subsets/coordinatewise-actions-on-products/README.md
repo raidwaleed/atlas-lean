@@ -15,5 +15,5 @@ Source: Mathlib, [`Pi.mulAction`](https://github.com/leanprover-community/mathli
 
 ## In Mathlib
 
-- [Actions with zero on a product of pointed sets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Action/Pi.lean#L78 "Pi.mulActionWithZero")
-- [Actions with zero on a pair of pointed sets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Action/Prod.lean#L63 "Prod.mulActionWithZero")
+- [Actions with zero on a product of pointed sets](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Action/Pi.lean#L80 "Pi.mulActionWithZero")
+- [Actions with zero on a pair of pointed sets](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Action/Prod.lean#L66 "Prod.mulActionWithZero")

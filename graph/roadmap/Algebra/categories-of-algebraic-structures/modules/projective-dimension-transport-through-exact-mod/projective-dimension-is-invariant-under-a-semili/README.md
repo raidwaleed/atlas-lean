@@ -14,4 +14,4 @@ Source: Mathlib, [`ModuleCat.projectiveDimension_eq_of_semiLinearEquiv`](https:/
 
 ## In Mathlib
 
-- [`ModuleCat.hasProjectiveDimensionLE_of_semiLinearEquiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Category/ModuleCat/ProjectiveDimension.lean#L56 "ModuleCat.hasProjectiveDimensionLE_of_semiLinearEquiv") — transport of a finite bound.
+- [`ModuleCat.hasProjectiveDimensionLE_of_semiLinearEquiv`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Category/ModuleCat/ProjectiveDimension.lean#L56 "ModuleCat.hasProjectiveDimensionLE_of_semiLinearEquiv") — transport of a finite bound.

@@ -12,6 +12,6 @@ Strict inequality excludes the point whose left limit is being computed. For ins
 
 ## In Mathlib
 
-- [A criterion for left neighbourhoods pulled back to a subset to be its filter of upper tails](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Order/AtTopBotIxx.lean#L37 "comap_coe_nhdsLT_eq_atTop_iff")
-- [Every strict left neighbourhood filter refines the punctured neighbourhood filter](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Order/LeftRight.lean#L57 "nhdsLT_le_nhdsNE")
-- [If some point lies strictly above $a$, the intervals $(a,b)$ with $a<b$ form a basis for the strict right neighbourhoods of $a$ in the order topology, the mirror image of the left-hand case](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Order/LeftRightNhds.lean#L90 "nhdsGT_basis_of_exists_gt")
+- [A criterion for left neighbourhoods pulled back to a subset to be its filter of upper tails](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Order/AtTopBotIxx.lean#L41 "comap_coe_nhdsLT_eq_atTop_iff")
+- [Every strict left neighbourhood filter refines the punctured neighbourhood filter](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Order/LeftRight.lean#L59 "nhdsLT_le_nhdsNE")
+- [If some point lies strictly above $a$, the intervals $(a,b)$ with $a<b$ form a basis for the strict right neighbourhoods of $a$ in the order topology, the mirror image of the left-hand case](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Order/LeftRightNhds.lean#L91 "nhdsGT_basis_of_exists_gt")

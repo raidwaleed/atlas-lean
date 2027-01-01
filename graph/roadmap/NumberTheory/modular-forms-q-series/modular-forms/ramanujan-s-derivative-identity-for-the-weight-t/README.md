@@ -14,4 +14,4 @@ In the nome $q=e^{2\pi i z}$, the operator becomes $q\,d/dq$. It kills constants
 
 ## In Mathlib
 
-- [`EisensteinSeries.E2`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ModularForms/EisensteinSeries/E2/Defs.lean#L60 "EisensteinSeries.E2") — normalisation of the weight-two series.
+- [`EisensteinSeries.E2`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/ModularForms/EisensteinSeries/E2/Defs.lean#L61 "EisensteinSeries.E2") — normalisation of the weight-two series.

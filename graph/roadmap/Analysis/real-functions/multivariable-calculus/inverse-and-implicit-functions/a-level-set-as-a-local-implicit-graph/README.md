@@ -12,4 +12,4 @@ For $f(x,y)=y^2-x$ near $(1,1)$ the appropriate graph is the positive square roo
 
 ## In Mathlib
 
-- [`HasStrictFDerivAt.eventually_apply_eq_iff_implicitFunctionOfProdDomain`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/ImplicitFunction/ProdDomain.lean#L103 "HasStrictFDerivAt.eventually_apply_eq_iff_implicitFunctionOfProdDomain") — The strict-differentiability variant on a product domain also requires an invertible derivative in the second variable.
+- [`HasStrictFDerivAt.eventually_apply_eq_iff_implicitFunctionOfProdDomain`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/ImplicitFunction/ProdDomain.lean#L103 "HasStrictFDerivAt.eventually_apply_eq_iff_implicitFunctionOfProdDomain") — The strict-differentiability variant on a product domain also requires an invertible derivative in the second variable.

@@ -12,10 +12,10 @@ An example is the integer shift of a cochain complex: shifting by one twice and 
 
 ## In Mathlib
 
-- [Inducing a shift](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Shift/Induced.lean#L96 "CategoryTheory.HasShift.induced")
-- [Opposite shifts](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Shift/Opposite.lean#L81 "CategoryTheory.OppositeShift")
-- [Pulling back the indexing monoid](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Shift/Pullback.lean#L46 "CategoryTheory.PullbackShift")
-- [Twisting shift coherence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Shift/Twist.lean#L31 "CategoryTheory.TwistShiftData")
-- [Linearity of shifts after localization](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Shift/Linear.lean#L32 "CategoryTheory.Shift.linear_of_localization")
-- [Compatibility of localization with shifts](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Shift/Localization.lean#L39 "CategoryTheory.MorphismProperty.IsCompatibleWithShift")
-- [Compatibility of quotient relations with shifts](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Shift/Quotient.lean#L37 "HomRel.IsCompatibleWithShift")
+- [Inducing a shift](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Shift/Induced.lean#L99 "CategoryTheory.HasShift.induced")
+- [Opposite shifts](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Shift/Opposite.lean#L85 "CategoryTheory.OppositeShift")
+- [Pulling back the indexing monoid](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Shift/Pullback.lean#L49 "CategoryTheory.PullbackShift")
+- [Twisting shift coherence](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Shift/Twist.lean#L34 "CategoryTheory.TwistShiftData")
+- [Linearity of shifts after localization](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Shift/Linear.lean#L35 "CategoryTheory.Shift.linear_of_localization")
+- [Compatibility of localization with shifts](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Shift/Localization.lean#L41 "CategoryTheory.MorphismProperty.IsCompatibleWithShift")
+- [Compatibility of quotient relations with shifts](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Shift/Quotient.lean#L40 "HomRel.IsCompatibleWithShift")

@@ -12,4 +12,4 @@ Two sets are close when each lies near the other. On the nonempty compact subset
 
 ## In Mathlib
 
-- [The Vietoris topology on the compact subsets of a space](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Sets/VietorisTopology.lean#L409 "TopologicalSpace.Compacts.topology")
+- [The Vietoris topology on the compact subsets of a space](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Sets/VietorisTopology.lean#L409 "TopologicalSpace.Compacts.topology")

@@ -12,5 +12,5 @@ For finite sets, a disjoint partition gives such a family. A test for covering n
 
 ## In Mathlib
 
-- [The finite-product test for a type-valued sheaf on a finitary extensive category — `CategoryTheory.Presieve.isSheaf_iff_preservesFiniteProducts`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Coherent/ExtensiveSheaves.lean#L85 "CategoryTheory.Presieve.isSheaf_iff_preservesFiniteProducts")
-- [Conditions for computing colimits of extensive sheaves pointwise — `CategoryTheory.isSheaf_pointwiseColimit`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Coherent/ExtensiveColimits.lean#L37 "CategoryTheory.isSheaf_pointwiseColimit")
+- [The finite-product test for a type-valued sheaf on a finitary extensive category — `CategoryTheory.Presieve.isSheaf_iff_preservesFiniteProducts`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sites/Coherent/ExtensiveSheaves.lean#L88 "CategoryTheory.Presieve.isSheaf_iff_preservesFiniteProducts")
+- [Conditions for computing colimits of extensive sheaves pointwise — `CategoryTheory.isSheaf_pointwiseColimit`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sites/Coherent/ExtensiveColimits.lean#L40 "CategoryTheory.isSheaf_pointwiseColimit")

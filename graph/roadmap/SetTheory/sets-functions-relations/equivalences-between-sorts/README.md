@@ -12,5 +12,5 @@ With a forward map and inverse at hand, an element can be transported in either 
 
 ## In Mathlib
 
-- [Combining equivalences on complementary predicate pieces](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Logic/Equiv/Basic.lean#L57 "Equiv.subtypeCongr").
-- [Boolean negation as a self-equivalence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Logic/Equiv/Bool.lean#L23 "Equiv.boolNot").
+- [Combining equivalences on complementary predicate pieces](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Logic/Equiv/Basic.lean#L57 "Equiv.subtypeCongr").
+- [Boolean negation as a self-equivalence](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Logic/Equiv/Bool.lean#L23 "Equiv.boolNot").

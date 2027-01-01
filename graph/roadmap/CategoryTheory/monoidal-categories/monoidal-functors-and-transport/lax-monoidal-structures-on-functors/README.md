@@ -13,4 +13,4 @@ The comparisons combine two images into the image of one tensor. This direction 
 
 ## In Mathlib
 
-- [Maps from the tensor unit form a lax monoidal functor to types](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Types/Coyoneda.lean#L27 "CategoryTheory.instLaxMonoidalObjOppositeFunctorTypeCoyonedaOpTensorUnit").
+- [Maps from the tensor unit form a lax monoidal functor to types](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Monoidal/Types/Coyoneda.lean#L27 "CategoryTheory.instLaxMonoidalObjOppositeFunctorTypeCoyonedaOpTensorUnit").

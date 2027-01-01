@@ -12,4 +12,4 @@ The inverse is used at the source and the forward map at the target. When source
 
 ## In Mathlib
 
-- [Conjugate an endomorphism using an isomorphism of its underlying objects](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Conj.lean#L39 "CategoryTheory.Iso.conj")
+- [Conjugate an endomorphism using an isomorphism of its underlying objects](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Conj.lean#L43 "CategoryTheory.Iso.conj")

@@ -35,8 +35,8 @@ with $T$ transfers the endpoint bounds.
 
 ## In Mathlib
 
-- [The product norm for exponent one](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Lp/ProdLp.lean#L792 "WithLp.prod_norm_eq_of_L1")
-- [Completeness of the product of two complete spaces](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Lp/ProdLp.lean#L541 "WithLp.instProdCompleteSpace")
-- [Closed kernel of a continuous linear map into a Hausdorff space](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/ContinuousLinearMap/Basic.lean#L669 "ContinuousLinearMap.isClosed_ker")
-- [The norm on a quotient by a closed submodule](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Quotient.lean#L432 "Submodule.Quotient.normedAddCommGroup")
-- [Scalar multiplication on a seminormed quotient](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Quotient.lean#L465 "Submodule.Quotient.normedSpace")
+- [The product norm for exponent one](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Lp/ProdLp.lean#L803 "WithLp.prod_norm_eq_of_L1")
+- [Completeness of the product of two complete spaces](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Lp/ProdLp.lean#L544 "WithLp.instProdCompleteSpace")
+- [Closed kernel of a continuous linear map into a Hausdorff space](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Module/ContinuousLinearMap/Basic.lean#L656 "ContinuousLinearMap.isClosed_ker")
+- [The norm on a quotient by a closed submodule](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Group/Quotient.lean#L430 "Submodule.Quotient.normedAddCommGroup")
+- [Scalar multiplication on a seminormed quotient](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Group/Quotient.lean#L463 "Submodule.Quotient.normedSpace")

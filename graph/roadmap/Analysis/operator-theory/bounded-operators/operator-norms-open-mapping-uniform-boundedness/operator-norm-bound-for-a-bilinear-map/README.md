@@ -12,4 +12,4 @@ First bound the evaluation at $x$ as an operator on $F$. Evaluating that operato
 
 ## In Mathlib
 
-- [`ContinuousLinearMap.opNorm_mul_le`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Operator/Mul.lean#L50 "ContinuousLinearMap.opNorm_mul_le") — A norm bound for multiplication as a bilinear operator.
+- [`ContinuousLinearMap.opNorm_mul_le`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Operator/Mul.lean#L50 "ContinuousLinearMap.opNorm_mul_le") — A norm bound for multiplication as a bilinear operator.

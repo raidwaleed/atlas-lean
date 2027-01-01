@@ -12,4 +12,4 @@ An acyclic K-projective complex is contractible: its identity is one of the maps
 
 ## In Mathlib
 
-- [Maps out of a K-projective source after localization (`CochainComplex.IsKProjective.Qh_map_bijective`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/DerivedCategory/KProjective.lean#L43 "CochainComplex.IsKProjective.Qh_map_bijective")
+- [Maps out of a K-projective source after localization (`CochainComplex.IsKProjective.Qh_map_bijective`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/DerivedCategory/KProjective.lean#L46 "CochainComplex.IsKProjective.Qh_map_bijective")

@@ -13,4 +13,4 @@ One may average in stages without changing the final point. For instance, averag
 
 ## In Mathlib
 
-- [The first coordinate of a convex combination in a product is the combination of the first coordinates](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/ConvexSpace/Prod.lean#L32 "Prod.fst_sConvexComb")
+- [The first coordinate of a convex combination in a product is the combination of the first coordinates](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Convex/ConvexSpace/Prod.lean#L35 "Prod.fst_sConvexComb")

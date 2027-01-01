@@ -13,6 +13,6 @@ The entries of the column need not multiply one another. Each row only asks for 
 
 ## In Mathlib
 
-- [`dotProduct`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Matrix/Mul.lean#L76 "dotProduct"): summing the products along a matched pair of coordinates.
-- [`Matrix.smul_eq_mulVec`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Action.lean#L38 "Matrix.smul_eq_mulVec"): the matrix action expressed as multiplication of a scalar-valued column.
-- [`mulLeftLinearMap`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Bilinear.lean#L36 "mulLeftLinearMap"): bundling multiplication by a fixed matrix as a linear map.
+- [`dotProduct`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Matrix/Mul.lean#L81 "dotProduct"): summing the products along a matched pair of coordinates.
+- [`Matrix.smul_eq_mulVec`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Matrix/Action.lean#L41 "Matrix.smul_eq_mulVec"): the matrix action expressed as multiplication of a scalar-valued column.
+- [`mulLeftLinearMap`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Matrix/Bilinear.lean#L36 "mulLeftLinearMap"): bundling multiplication by a fixed matrix as a linear map.

@@ -16,4 +16,4 @@ For $n\ge512$, multiplying the proposed upper bound by $n$ gives $n\binom{2n}{n}
 
 ## In Mathlib
 
-- [`Nat.exists_prime_lt_and_le_two_mul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Bertrand.lean#L225 "Nat.exists_prime_lt_and_le_two_mul") — Bertrand's postulate, with the upper endpoint included.
+- [`Nat.exists_prime_lt_and_le_two_mul`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Bertrand.lean#L224 "Nat.exists_prime_lt_and_le_two_mul") — Bertrand's postulate, with the upper endpoint included.

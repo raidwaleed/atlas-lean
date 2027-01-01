@@ -13,4 +13,4 @@ This tests entire principal ideals rather than testing just one value at $a$: an
 
 ## In Mathlib
 
-- [`AddChar.FiniteField.primitiveChar_to_Complex_isPrimitive`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LegendreSymbol/Complex.lean#L38 "AddChar.FiniteField.primitiveChar_to_Complex_isPrimitive") — primitivity of the chosen complex character of a finite field.
+- [`AddChar.FiniteField.primitiveChar_to_Complex_isPrimitive`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/LegendreSymbol/Complex.lean#L38 "AddChar.FiniteField.primitiveChar_to_Complex_isPrimitive") — primitivity of the chosen complex character of a finite field.

@@ -13,4 +13,4 @@ $G_\delta$ sets are the first step beyond open sets in the Borel hierarchy. Dens
 
 ## In Mathlib
 
-- [The points where a map into a pseudometrizable space is continuous form a Gδ set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/GDelta/MetrizableSpace.lean#L50 "IsGδ.setOfPred_continuousAt")
+- [The points where a map into a pseudometrizable space is continuous form a Gδ set](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/GDelta/MetrizableSpace.lean#L54 "IsGδ.setOfPred_continuousAt")

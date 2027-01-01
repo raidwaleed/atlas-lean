@@ -14,6 +14,6 @@ Source: Mathlib, [the determinant-one subgroup is the determinant kernel](https:
 
 ## In Mathlib
 
-- [Multiplication of determinant-one matrices](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/SpecialLinearGroup.lean#L120 "Matrix.SpecialLinearGroup.hasMul")
-- [The identity matrix](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/SpecialLinearGroup.lean#L123 "Matrix.SpecialLinearGroup.hasOne")
-- [Inversion by the adjugate](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/SpecialLinearGroup.lean#L117 "Matrix.SpecialLinearGroup.hasInv")
+- [Multiplication of determinant-one matrices](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Matrix/SpecialLinearGroup.lean#L120 "Matrix.SpecialLinearGroup.hasMul")
+- [The identity matrix](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Matrix/SpecialLinearGroup.lean#L123 "Matrix.SpecialLinearGroup.hasOne")
+- [Inversion by the adjugate](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Matrix/SpecialLinearGroup.lean#L117 "Matrix.SpecialLinearGroup.hasInv")

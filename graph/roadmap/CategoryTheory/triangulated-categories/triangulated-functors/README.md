@@ -12,4 +12,4 @@ The last arrow of an image triangle initially ends at the image of a shift. The 
 
 ## In Mathlib
 
-- [Triangulatedness for a right adjoint](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Triangulated/Adjunction.lean#L55 "CategoryTheory.Adjunction.isTriangulated_rightAdjoint")
+- [Triangulatedness for a right adjoint](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Triangulated/Adjunction.lean#L58 "CategoryTheory.Adjunction.isTriangulated_rightAdjoint")

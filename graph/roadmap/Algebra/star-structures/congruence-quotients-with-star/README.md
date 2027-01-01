@@ -12,4 +12,4 @@ Stability of the relation removes dependence on the representative.
 
 ## In Mathlib
 
-- [A star-stable relation generates a star-stable multiplicative congruence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Congruence/Star.lean#L35 "conGen_star")
+- [A star-stable relation generates a star-stable multiplicative congruence](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/Congruence/Star.lean#L35 "conGen_star")

@@ -15,4 +15,4 @@ The source is the field itself, so a linear approximation is determined by where
 
 ## In Mathlib
 
-- [The derivative vanishes off the topological support](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Support.lean#L42 "HasDerivAt.of_notMem_tsupport") (`Deriv/Support`)
+- [The derivative vanishes off the topological support](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/Deriv/Support.lean#L43 "HasDerivAt.of_notMem_tsupport") (`Deriv/Support`)

@@ -21,8 +21,8 @@ These are properties of a point of the charted space, not of an embedding of $M$
 
 ## In Mathlib
 
-- [Interior point in the chosen chart](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/IsManifold/InteriorBoundary.lean#L93 "ModelWithCorners.IsInteriorPoint")
-- [Boundary point in the chosen chart](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/IsManifold/InteriorBoundary.lean#L98 "ModelWithCorners.IsBoundaryPoint")
+- [Interior point in the chosen chart](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Manifold/IsManifold/InteriorBoundary.lean#L100 "ModelWithCorners.IsInteriorPoint")
+- [Boundary point in the chosen chart](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Manifold/IsManifold/InteriorBoundary.lean#L105 "ModelWithCorners.IsBoundaryPoint")
 
 ## Sources
 

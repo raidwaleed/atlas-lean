@@ -12,5 +12,5 @@ On a right triangle the slope can grow without bound, while its inclination appr
 
 ## In Mathlib
 
-- [The complex arctangent agrees with the real branch on the real axis](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Complex/Arctan.lean#L86 "Complex.ofReal_arctan") (`Mathlib/Analysis/SpecialFunctions/Complex/Arctan`, `Complex.ofReal_arctan`)
-- [The derivative of the real branch at every real input](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/ArctanDeriv.lean#L82 "Real.hasDerivAt_arctan") (`Mathlib/Analysis/SpecialFunctions/Trigonometric/ArctanDeriv`, `Real.hasDerivAt_arctan`)
+- [The complex arctangent agrees with the real branch on the real axis](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/SpecialFunctions/Complex/Arctan.lean#L88 "Complex.ofReal_arctan") (`Mathlib/Analysis/SpecialFunctions/Complex/Arctan`, `Complex.ofReal_arctan`)
+- [The derivative of the real branch at every real input](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/SpecialFunctions/Trigonometric/ArctanDeriv.lean#L84 "Real.hasDerivAt_arctan") (`Mathlib/Analysis/SpecialFunctions/Trigonometric/ArctanDeriv`, `Real.hasDerivAt_arctan`)

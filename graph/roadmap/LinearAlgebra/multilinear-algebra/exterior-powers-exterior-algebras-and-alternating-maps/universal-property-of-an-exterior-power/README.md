@@ -12,5 +12,5 @@ The exterior power stores the alternating and multilinear relations once. A line
 
 ## In Mathlib
 
-- [`Module.Basis.exteriorPower`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/ExteriorPower/Basis.lean#L95 "Module.Basis.exteriorPower"): a basis of the exterior power formed from ordered wedges of basis elements.
-- [`exteriorPower.alternatingMapLinearEquiv_apply_ιMulti`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/ExteriorPower/Basic.lean#L227 "exteriorPower.alternatingMapLinearEquiv_apply_ιMulti"): evaluating the induced linear map on a simple wedge applies the alternating map to its factors.
+- [`Module.Basis.exteriorPower`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/ExteriorPower/Basis.lean#L98 "Module.Basis.exteriorPower"): a basis of the exterior power formed from ordered wedges of basis elements.
+- [`exteriorPower.alternatingMapLinearEquiv_apply_ιMulti`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/ExteriorPower/Basic.lean#L228 "exteriorPower.alternatingMapLinearEquiv_apply_ιMulti"): evaluating the induced linear map on a simple wedge applies the alternating map to its factors.

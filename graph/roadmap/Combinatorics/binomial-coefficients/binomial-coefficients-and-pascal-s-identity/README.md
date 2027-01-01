@@ -12,4 +12,4 @@ Distinguish one element of an $(n+1)$-element set. A choice of $k+1$ elements ei
 
 ## In Mathlib
 
-- [`Nat.cast_choose`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Choose/Cast.lean#L35 "Nat.cast_choose") — For $k\le n$, the image of $\binom nk$ in a characteristic-zero division semiring equals $n!/(k!\,(n-k)!)$, with the factorials cast into that semiring.
+- [`Nat.cast_choose`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Choose/Cast.lean#L34 "Nat.cast_choose") — For $k\le n$, the image of $\binom nk$ in a characteristic-zero division semiring equals $n!/(k!\,(n-k)!)$, with the factorials cast into that semiring.

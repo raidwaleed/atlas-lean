@@ -12,6 +12,6 @@ Strict derivatives approximate differences between two nearby inputs. The first 
 
 ## In Mathlib
 
-- [The one-variable chain rule along a filter](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Comp.lean#L74 "HasDerivAtFilter.scomp") (`Deriv/Comp`)
-- [Precomposing with scalar multiplication](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/CompMul.lean#L45 "deriv_comp_mul_left") (`Deriv/CompMul`)
-- [Translating the input before differentiating](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Shift.lean#L31 "HasDerivAt.comp_const_add") (`Deriv/Shift`)
+- [The one-variable chain rule along a filter](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/Deriv/Comp.lean#L75 "HasDerivAtFilter.scomp") (`Deriv/Comp`)
+- [Precomposing with scalar multiplication](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/Deriv/CompMul.lean#L45 "deriv_comp_mul_left") (`Deriv/CompMul`)
+- [Translating the input before differentiating](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/Deriv/Shift.lean#L31 "HasDerivAt.comp_const_add") (`Deriv/Shift`)

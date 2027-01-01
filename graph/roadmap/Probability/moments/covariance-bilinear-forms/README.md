@@ -12,4 +12,4 @@ Choosing coordinate directions retrieves the entries of the covariance matrix. V
 
 ## In Mathlib
 
-- [`ProbabilityTheory.covarianceBilinDual_eq_covariance`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Moments/CovarianceBilinDual.lean#L350 "ProbabilityTheory.covarianceBilinDual_eq_covariance"): The covariance expressed using two continuous linear functionals.
+- [`ProbabilityTheory.covarianceBilinDual_eq_covariance`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/Moments/CovarianceBilinDual.lean#L365 "ProbabilityTheory.covarianceBilinDual_eq_covariance"): The covariance expressed using two continuous linear functionals.

@@ -19,5 +19,5 @@ On a normed space the ordinary derivative gives a way to choose plots. The compa
 
 ## In Mathlib
 
-- [Compatibility with ordinary smoothness](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Diffeology/Basic.lean#L372 "Diffeology.IsContDiffCompatible")
-- [A compatible finite-dimensional diffeology equals the normed-space diffeology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Diffeology/Basic.lean#L404 "NormedSpace.isContDiffCompatible_iff_eq_toDiffeology")
+- [Compatibility with ordinary smoothness](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Diffeology/Basic.lean#L380 "Diffeology.IsContDiffCompatible")
+- [A compatible finite-dimensional diffeology equals the normed-space diffeology](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Diffeology/Basic.lean#L412 "NormedSpace.isContDiffCompatible_iff_eq_toDiffeology")

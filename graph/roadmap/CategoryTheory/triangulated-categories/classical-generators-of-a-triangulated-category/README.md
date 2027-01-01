@@ -12,4 +12,4 @@ There need not be a uniform bound on how many extensions it takes to reach an ob
 
 ## In Mathlib
 
-- [Orthogonality and maps inverted by a triangulated quotient](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Triangulated/Orthogonal.lean#L73 "CategoryTheory.ObjectProperty.isLocal_trW")
+- [Orthogonality and maps inverted by a triangulated quotient](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Triangulated/Orthogonal.lean#L74 "CategoryTheory.ObjectProperty.isLocal_trW")

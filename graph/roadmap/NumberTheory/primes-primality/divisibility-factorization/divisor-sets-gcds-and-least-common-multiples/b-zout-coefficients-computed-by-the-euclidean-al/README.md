@@ -12,6 +12,6 @@ Each remainder can be tracked as a combination of the two starting integers. Rec
 
 ## In Mathlib
 
-- [`Nat.gcd_greatest`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/GCD/Basic.lean#L35 "Nat.gcd_greatest") — the divisibility characterisation of the natural-number gcd.
-- [`Int.coe_gcd`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GCDMonoid/Nat.lean#L127 "Int.coe_gcd") — compatibility with the normalised gcd in the integer ring.
-- [`PNat.gcd_eq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/PNat/Xgcd.lean#L445 "PNat.gcd_eq") — correctness of the positive-natural extended-gcd output.
+- [`Nat.gcd_greatest`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/GCD/Basic.lean#L38 "Nat.gcd_greatest") — the divisibility characterisation of the natural-number gcd.
+- [`Int.coe_gcd`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GCDMonoid/Nat.lean#L131 "Int.coe_gcd") — compatibility with the normalised gcd in the integer ring.
+- [`PNat.gcd_eq`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/PNat/Xgcd.lean#L448 "PNat.gcd_eq") — correctness of the positive-natural extended-gcd output.

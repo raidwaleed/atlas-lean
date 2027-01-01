@@ -18,8 +18,8 @@ Taking $S=M$ and $T=N$ gives the global composition rule: the composite of two $
 
 ## In Mathlib
 
-- [Constant maps](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/ContMDiff/Basic.lean#L188 "contMDiff_const") — composing a $C^n$ map $g$ with the constant map $x\mapsto c$ gives the $C^n$ constant map $x\mapsto g(c)$.
-- [Inclusion between open subsets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/ContMDiff/Basic.lean#L382 "contMDiff_inclusion") — restricting a $C^n$ map on $V$ to an open subset $U\subseteq V$ is composition with this inclusion.
+- [Constant maps](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Manifold/ContMDiff/Basic.lean#L193 "contMDiff_const") — composing a $C^n$ map $g$ with the constant map $x\mapsto c$ gives the $C^n$ constant map $x\mapsto g(c)$.
+- [Inclusion between open subsets](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Manifold/ContMDiff/Basic.lean#L388 "contMDiff_inclusion") — restricting a $C^n$ map on $V$ to an open subset $U\subseteq V$ is composition with this inclusion.
 
 ## Sources
 

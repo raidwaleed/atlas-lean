@@ -12,4 +12,4 @@ Limits of presheaves are computed open set by open set, and limits commute with 
 
 ## In Mathlib
 
-- [The chosen limit of a diagram of sheaves, taken among presheaves, is a sheaf](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Sheaves/Limits.lean#L64 "TopCat.limit_isSheaf")
+- [The chosen limit of a diagram of sheaves, taken among presheaves, is a sheaf](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Sheaves/Limits.lean#L63 "TopCat.limit_isSheaf")

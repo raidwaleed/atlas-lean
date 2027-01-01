@@ -12,4 +12,4 @@ Precomposing a map with all the colimit injections gives a compatible family of 
 
 ## In Mathlib
 
-- [Representing a map of direct limits after reindexing — `CategoryTheory.Limits.exists_eq_isColimitMap_of_preservesColimit_coyoneda`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/ConstructLimitMap.lean#L105 "CategoryTheory.Limits.exists_eq_isColimitMap_of_preservesColimit_coyoneda")
+- [Representing a map of direct limits after reindexing — `CategoryTheory.Limits.exists_eq_isColimitMap_of_preservesColimit_coyoneda`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/ConstructLimitMap.lean#L103 "CategoryTheory.Limits.exists_eq_isColimitMap_of_preservesColimit_coyoneda")

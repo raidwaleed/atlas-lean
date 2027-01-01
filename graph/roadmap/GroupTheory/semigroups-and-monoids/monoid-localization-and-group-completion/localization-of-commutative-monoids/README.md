@@ -21,6 +21,6 @@ Sources:
 
 ## In Mathlib
 
-- [Equality of fractions via the congruence on representatives](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Basic.lean#L224 "Localization.mk_eq_mk_iff")
-- [The common-multiplier description of that congruence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Basic.lean#L191 "Localization.r_iff_exists")
-- [One common denominator for a finite family](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Lemmas.lean#L26 "Submonoid.IsLocalizationMap.surj_pi_of_finite")
+- [Equality of fractions via the congruence on representatives](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/MonoidLocalization/Basic.lean#L230 "Localization.mk_eq_mk_iff")
+- [The common-multiplier description of that congruence](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/MonoidLocalization/Basic.lean#L196 "Localization.r_iff_exists")
+- [One common denominator for a finite family](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/MonoidLocalization/Lemmas.lean#L29 "Submonoid.IsLocalizationMap.surj_pi_of_finite")

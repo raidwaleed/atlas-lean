@@ -12,5 +12,5 @@ A degree-zero cocycle has no independent group arguments: evaluation identifies 
 
 ## In Mathlib
 
-- [`TopRep.homogeneousCochains`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/Homological/ContCohomology/Basic.lean#L112 "TopRep.homogeneousCochains") — the homogeneous cochain complex defining the cohomology.
-- [`ContinuousCohomology.map`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/Homological/ContCohomology/Functoriality.lean#L148 "ContinuousCohomology.map") — the induced maps for change of group and coefficients.
+- [`TopRep.homogeneousCochains`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RepresentationTheory/Homological/ContCohomology/Basic.lean#L117 "TopRep.homogeneousCochains") — the homogeneous cochain complex defining the cohomology.
+- [`ContinuousCohomology.map`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RepresentationTheory/Homological/ContCohomology/Functoriality.lean#L151 "ContinuousCohomology.map") — the induced maps for change of group and coefficients.

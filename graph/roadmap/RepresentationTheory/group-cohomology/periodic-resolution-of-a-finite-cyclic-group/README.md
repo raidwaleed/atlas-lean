@@ -12,5 +12,5 @@ The norm is unchanged by shifting its summands through the generator. Thus apply
 
 ## In Mathlib
 
-- [`Rep.FiniteCyclicGroup.groupCohomologyIsoOdd`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/Homological/GroupCohomology/FiniteCyclic.lean#L111 "Rep.FiniteCyclicGroup.groupCohomologyIsoOdd") — computing odd cohomology from the periodic resolution.
-- [`Rep.FiniteCyclicGroup.groupHomologyIsoOdd`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/Homological/GroupHomology/FiniteCyclic.lean#L118 "Rep.FiniteCyclicGroup.groupHomologyIsoOdd") — computing odd homology from the periodic resolution.
+- [`Rep.FiniteCyclicGroup.groupCohomologyIsoOdd`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RepresentationTheory/Homological/GroupCohomology/FiniteCyclic.lean#L114 "Rep.FiniteCyclicGroup.groupCohomologyIsoOdd") — computing odd cohomology from the periodic resolution.
+- [`Rep.FiniteCyclicGroup.groupHomologyIsoOdd`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RepresentationTheory/Homological/GroupHomology/FiniteCyclic.lean#L121 "Rep.FiniteCyclicGroup.groupHomologyIsoOdd") — computing odd homology from the periodic resolution.

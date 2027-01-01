@@ -12,4 +12,4 @@ To test a neighbourhood of the proposed unconditional product, first choose a fi
 
 ## In Mathlib
 
-- [With continuous multiplication, multiplying two convergent families termwise multiplies their limits along the same filter](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/InfiniteSum/Basic.lean#L314 "HasProd.mul")
+- [With continuous multiplication, multiplying two convergent families termwise multiplies their limits along the same filter](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/InfiniteSum/Basic.lean#L317 "HasProd.mul")

@@ -12,4 +12,4 @@ Near a zero or pole of finite order, the singular part of the logarithm is a mul
 
 ## In Mathlib
 
-- [Integrating the positive part of the logarithm of the norm under the same hypotheses](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Integrability/PosLog.lean#L62 "MeromorphicOn.circleIntegrable_posLog_norm") (`Mathlib/Analysis/SpecialFunctions/Integrability/PosLog`, `MeromorphicOn.circleIntegrable_posLog_norm`)
+- [Integrating the positive part of the logarithm of the norm under the same hypotheses](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/SpecialFunctions/Integrability/PosLog.lean#L65 "MeromorphicOn.circleIntegrable_posLog_norm") (`Mathlib/Analysis/SpecialFunctions/Integrability/PosLog`, `MeromorphicOn.circleIntegrable_posLog_norm`)

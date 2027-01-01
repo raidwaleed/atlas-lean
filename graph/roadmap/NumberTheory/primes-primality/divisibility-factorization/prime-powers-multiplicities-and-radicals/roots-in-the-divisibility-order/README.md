@@ -13,5 +13,5 @@ For $72=2^3\cdot3^2$, the flooring square root is $2\cdot3=6$ and the ceiling sq
 
 ## In Mathlib
 
-- [`Nat.pow_dvd_iff_dvd_floorRoot`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Factorization/Root.lean#L87 "Nat.pow_dvd_iff_dvd_floorRoot") — $x^n$ divides $a$ exactly when $x$ divides the flooring root, including the zero conventions.
-- [`Nat.dvd_pow_iff_ceilRoot_dvd`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Factorization/Root.lean#L153 "Nat.dvd_pow_iff_ceilRoot_dvd") — for $n>0$, $a$ divides $x^n$ exactly when the ceiling root divides $x$.
+- [`Nat.pow_dvd_iff_dvd_floorRoot`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Factorization/Root.lean#L92 "Nat.pow_dvd_iff_dvd_floorRoot") — $x^n$ divides $a$ exactly when $x$ divides the flooring root, including the zero conventions.
+- [`Nat.dvd_pow_iff_ceilRoot_dvd`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Factorization/Root.lean#L162 "Nat.dvd_pow_iff_ceilRoot_dvd") — for $n>0$, $a$ divides $x^n$ exactly when the ceiling root divides $x$.

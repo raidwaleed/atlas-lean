@@ -12,4 +12,4 @@ The construction treats the special invariants separately so that the model stil
 
 ## In Mathlib
 
-- [Over a separably closed field, elliptic Weierstrass models with equal j-invariant differ by a change of variables](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/EllipticCurve/IsomOfJ.lean#L329 "WeierstrassCurve.exists_variableChange_of_j_eq")
+- [Over a separably closed field, elliptic Weierstrass models with equal j-invariant differ by a change of variables](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/EllipticCurve/IsomOfJ.lean#L332 "WeierstrassCurve.exists_variableChange_of_j_eq")

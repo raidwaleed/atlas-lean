@@ -12,4 +12,4 @@ At one stage take a two-element set and at the next take a singleton. The two el
 
 ## In Mathlib
 
-- [Vanishing of a representative in a module colimit — `CategoryTheory.Limits.Concrete.colimit_rep_eq_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/ConcreteCategory/WithAlgebraicStructures.lean#L47 "CategoryTheory.Limits.Concrete.colimit_rep_eq_zero")
+- [Vanishing of a representative in a module colimit — `CategoryTheory.Limits.Concrete.colimit_rep_eq_zero`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/ConcreteCategory/WithAlgebraicStructures.lean#L52 "CategoryTheory.Limits.Concrete.colimit_rep_eq_zero")

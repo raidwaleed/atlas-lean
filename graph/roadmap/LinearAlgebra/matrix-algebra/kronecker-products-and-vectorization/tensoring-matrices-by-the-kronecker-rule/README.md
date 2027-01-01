@@ -12,4 +12,4 @@ Pairing the two row labels and two column labels keeps track of all four origina
 
 ## In Mathlib
 
-- [`kroneckerTMulLinearEquiv_tmul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/MatrixAlgebra.lean#L56 "kroneckerTMulLinearEquiv_tmul"): on a pure tensor of matrices, each output entry is the tensor of the two corresponding entries.
+- [`kroneckerTMulLinearEquiv_tmul`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RingTheory/MatrixAlgebra.lean#L59 "kroneckerTMulLinearEquiv_tmul"): on a pure tensor of matrices, each output entry is the tensor of the two corresponding entries.

@@ -12,4 +12,4 @@ The house uses the largest coordinate rather than multiplying the coordinates. I
 
 ## In Mathlib
 
-- [`NumberField.house_eq_sup'`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/House.lean#L41 "NumberField.house_eq_sup'") — maximum formula over complex embeddings.
+- [`NumberField.house_eq_sup'`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/NumberField/House.lean#L46 "NumberField.house_eq_sup'") — maximum formula over complex embeddings.

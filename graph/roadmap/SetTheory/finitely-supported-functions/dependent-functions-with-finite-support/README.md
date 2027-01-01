@@ -12,4 +12,4 @@ Here the value type can change with the coordinate. The witness bounds the suppo
 
 ## In Mathlib
 
-- [Converting an ordinary finitely supported function to the constant-family case](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finsupp/ToDFinsupp.lean#L73 "Finsupp.toDFinsupp").
+- [Converting an ordinary finitely supported function to the constant-family case](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Finsupp/ToDFinsupp.lean#L74 "Finsupp.toDFinsupp").

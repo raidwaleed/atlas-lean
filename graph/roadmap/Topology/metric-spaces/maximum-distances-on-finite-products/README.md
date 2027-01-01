@@ -12,4 +12,4 @@ A bound for the product distance tests all coordinates at once. Replacing a sum 
 
 ## In Mathlib
 
-- [The real-valued finite-product distance is the same maximum of nonnegative coordinate distances](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Pi.lean#L53 "dist_pi_def")
+- [The real-valued finite-product distance is the same maximum of nonnegative coordinate distances](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/MetricSpace/Pseudo/Pi.lean#L55 "dist_pi_def")

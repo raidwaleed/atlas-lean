@@ -13,4 +13,4 @@ The action of each monoid element extends by linearity to finite formal sums. Co
 
 ## In Mathlib
 
-- [Extending the action to an algebra homomorphism into linear endomorphisms (`Representation.asAlgebraHom`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/Basic.lean#L119 "Representation.asAlgebraHom").
+- [Extending the action to an algebra homomorphism into linear endomorphisms (`Representation.asAlgebraHom`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RepresentationTheory/Basic.lean#L119 "Representation.asAlgebraHom").

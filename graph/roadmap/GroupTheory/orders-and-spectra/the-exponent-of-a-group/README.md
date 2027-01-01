@@ -12,5 +12,5 @@ The order of one element asks when its own powers return to the identity; the ex
 
 ## In Mathlib
 
-- [`Monoid.exponent_dvd_iff_forall_pow_eq_one`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Exponent.lean#L205 "Monoid.exponent_dvd_iff_forall_pow_eq_one") — a natural number kills every element by powering precisely when it is a multiple of the exponent.
-- [`Monoid.lcm_orderOf_eq_exponent`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Exponent.lean#L351 "Monoid.lcm_orderOf_eq_exponent") — in particular for a finite group the exponent is the least common multiple of the orders of its elements.
+- [`Monoid.exponent_dvd_iff_forall_pow_eq_one`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/Exponent.lean#L208 "Monoid.exponent_dvd_iff_forall_pow_eq_one") — a natural number kills every element by powering precisely when it is a multiple of the exponent.
+- [`Monoid.lcm_orderOf_eq_exponent`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/Exponent.lean#L354 "Monoid.lcm_orderOf_eq_exponent") — in particular for a finite group the exponent is the least common multiple of the orders of its elements.

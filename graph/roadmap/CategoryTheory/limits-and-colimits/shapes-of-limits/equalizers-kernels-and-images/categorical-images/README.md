@@ -12,5 +12,5 @@ The image is compared with other monomorphisms through which the arrow factors. 
 
 ## In Mathlib
 
-- [The comparison for preservation of an image](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Preserves/Shapes/Images.lean#L44 "CategoryTheory.PreservesImage.iso")
-- [For type-valued functors, the image of a natural transformation is its pointwise range](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/FunctorCategory/Shapes/Images.lean#L35 "CategoryTheory.FunctorToTypes.monoFactorisationIsImage")
+- [The comparison for preservation of an image](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Preserves/Shapes/Images.lean#L43 "CategoryTheory.PreservesImage.iso")
+- [For type-valued functors, the image of a natural transformation is its pointwise range](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/FunctorCategory/Shapes/Images.lean#L38 "CategoryTheory.FunctorToTypes.monoFactorisationIsImage")

@@ -12,5 +12,5 @@ Division measures the discrepancy between two group elements. In a uniform group
 
 ## In Mathlib
 
-- [A proper filter is Cauchy exactly when pairwise quotients tend to the identity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/IsUniformGroup/Basic.lean#L60 "IsUniformGroup.cauchy_iff_tendsto")
-- [Pulling back a uniform group structure along a homomorphism gives a uniform group](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/IsUniformGroup/Constructions.lean#L58 "IsUniformGroup.comap")
+- [A proper filter is Cauchy exactly when pairwise quotients tend to the identity](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/IsUniformGroup/Basic.lean#L59 "IsUniformGroup.cauchy_iff_tendsto")
+- [Pulling back a uniform group structure along a homomorphism gives a uniform group](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/IsUniformGroup/Constructions.lean#L58 "IsUniformGroup.comap")

@@ -18,4 +18,4 @@ Sources:
 
 ## In Mathlib
 
-- [Finite generation in a well-quasi-ordered canonically ordered multiplicative commutative monoid](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Group/Ideal.lean#L34 "SemigroupIdeal.fg_of_wellQuasiOrderedLE")
+- [Finite generation in a well-quasi-ordered canonically ordered multiplicative commutative monoid](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/Group/Ideal.lean#L34 "SemigroupIdeal.fg_of_wellQuasiOrderedLE")

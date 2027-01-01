@@ -12,5 +12,5 @@ For a cochain map, the familiar model is its mapping-cone triangle. Distinguishe
 
 ## In Mathlib
 
-- [Distinguished triangles in the opposite category](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Triangulated/Opposite/Pretriangulated.lean#L57 "CategoryTheory.Pretriangulated.Opposite.distinguishedTriangles")
-- [The weak kernel associated to a distinguished triangle](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Triangulated/WeakKernels.lean#L38 "CategoryTheory.Pretriangulated.isWeakLimitKernelForkOfDistTriangle")
+- [Distinguished triangles in the opposite category](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Triangulated/Opposite/Pretriangulated.lean#L61 "CategoryTheory.Pretriangulated.Opposite.distinguishedTriangles")
+- [The weak kernel associated to a distinguished triangle](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Triangulated/WeakKernels.lean#L41 "CategoryTheory.Pretriangulated.isWeakLimitKernelForkOfDistTriangle")

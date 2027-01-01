@@ -12,4 +12,4 @@ Negation fixes the x-coordinate. The linear correction to the y-coordinate matte
 
 ## In Mathlib
 
-- [The polynomial expression for the new y-coordinate](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/EllipticCurve/Affine/Formula.lean#L120 "WeierstrassCurve.Affine.negY")
+- [The polynomial expression for the new y-coordinate](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/EllipticCurve/Affine/Formula.lean#L123 "WeierstrassCurve.Affine.negY")

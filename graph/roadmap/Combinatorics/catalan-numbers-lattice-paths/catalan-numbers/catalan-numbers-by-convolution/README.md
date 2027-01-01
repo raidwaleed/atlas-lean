@@ -12,4 +12,4 @@ Split an ordered binary tree at its root. If its left subtree uses $i$ nodes, th
 
 ## In Mathlib
 
-- [`BinaryTree.treesOfNumNodesEq_card_eq_catalan`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/Enumerative/Catalan/Tree.lean#L73 "BinaryTree.treesOfNumNodesEq_card_eq_catalan") — Counting binary trees with a prescribed number of nodes.
+- [`BinaryTree.treesOfNumNodesEq_card_eq_catalan`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Combinatorics/Enumerative/Catalan/Tree.lean#L78 "BinaryTree.treesOfNumNodesEq_card_eq_catalan") — Counting binary trees with a prescribed number of nodes.

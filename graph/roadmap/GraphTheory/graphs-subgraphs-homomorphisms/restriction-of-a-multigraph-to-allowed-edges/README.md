@@ -12,4 +12,4 @@ A vertex that loses every incident edge still belongs to the restricted graph. T
 
 ## In Mathlib
 
-- [Removing a specified set of unordered edges from a simple graph (`SimpleGraph.deleteEdges`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/SimpleGraph/DeleteEdges.lean#L43 "SimpleGraph.deleteEdges").
+- [Removing a specified set of unordered edges from a simple graph (`SimpleGraph.deleteEdges`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Combinatorics/SimpleGraph/DeleteEdges.lean#L46 "SimpleGraph.deleteEdges").

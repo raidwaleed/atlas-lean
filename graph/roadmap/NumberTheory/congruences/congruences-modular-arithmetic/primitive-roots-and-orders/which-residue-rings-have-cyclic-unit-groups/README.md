@@ -12,6 +12,6 @@ An element of maximal possible order must generate all the units at once. Separa
 
 ## In Mathlib
 
-- [`Nat.pow_totient_mod_eq_one`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/PowModTotient.lean#L33 "Nat.pow_totient_mod_eq_one") — the totient exponent bound for a unit modulo n.
-- [`ZMod.unitOfIsCoprime`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/ZMod/Units.lean#L152 "ZMod.unitOfIsCoprime") — turning a coprime integer representative into a unit.
-- [`ZMod.eq_zero_iff_gcd_ne_one`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/ZMod/Coprime.lean#L29 "ZMod.eq_zero_iff_gcd_ne_one") — the prime-modulus test for a vanishing residue.
+- [`Nat.pow_totient_mod_eq_one`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/PowModTotient.lean#L36 "Nat.pow_totient_mod_eq_one") — the totient exponent bound for a unit modulo n.
+- [`ZMod.unitOfIsCoprime`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/ZMod/Units.lean#L152 "ZMod.unitOfIsCoprime") — turning a coprime integer representative into a unit.
+- [`ZMod.eq_zero_iff_gcd_ne_one`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/ZMod/Coprime.lean#L32 "ZMod.eq_zero_iff_gcd_ne_one") — the prime-modulus test for a vanishing residue.

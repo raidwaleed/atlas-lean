@@ -12,5 +12,5 @@ Translation invariance does not determine the unit of volume. Assigning the basi
 
 ## In Mathlib
 
-- [`Orientation.measure_orthonormalBasis`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Haar/InnerProductSpace.lean#L57 "Orientation.measure_orthonormalBasis"): unit mass for an orthonormal parallelepiped.
-- [`MeasureTheory.addHaarMeasure_eq_volume_pi`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Lebesgue/EqHaar.lean#L117 "MeasureTheory.addHaarMeasure_eq_volume_pi"): normalization by the standard cube gives Lebesgue measure.
+- [`Orientation.measure_orthonormalBasis`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Measure/Haar/InnerProductSpace.lean#L60 "Orientation.measure_orthonormalBasis"): unit mass for an orthonormal parallelepiped.
+- [`MeasureTheory.addHaarMeasure_eq_volume_pi`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Measure/Lebesgue/EqHaar.lean#L121 "MeasureTheory.addHaarMeasure_eq_volume_pi"): normalization by the standard cube gives Lebesgue measure.

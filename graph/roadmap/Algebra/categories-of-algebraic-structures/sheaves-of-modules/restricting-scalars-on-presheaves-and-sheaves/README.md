@@ -12,4 +12,4 @@ Because neither the sections nor their restrictions change, a compatible family 
 
 ## In Mathlib
 
-- [Change sheaf coefficients without changing the underlying sheaf of groups](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Category/ModuleCat/Sheaf/ChangeOfRings.lean#L34 "SheafOfModules.restrictScalars")
+- [Change sheaf coefficients without changing the underlying sheaf of groups](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Category/ModuleCat/Sheaf/ChangeOfRings.lean#L37 "SheafOfModules.restrictScalars")

@@ -12,4 +12,4 @@ Suppose $R$ is reflexive and symmetric. Take an inclusion-maximal subset of $S$ 
 
 ## In Mathlib
 
-- [For a reflexive symmetric relation, a maximal separated subset covers](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Rel/Cover.lean#L74 "SetRel.IsCover.of_maximal_isSeparated").
+- [For a reflexive symmetric relation, a maximal separated subset covers](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Basic/Rel/Cover.lean#L78 "SetRel.IsCover.of_maximal_isSeparated").

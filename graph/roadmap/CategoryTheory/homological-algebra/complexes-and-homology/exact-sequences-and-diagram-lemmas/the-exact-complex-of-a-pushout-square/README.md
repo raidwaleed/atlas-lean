@@ -12,5 +12,5 @@ The minus sign turns commutativity of the square into a zero composite. Passing 
 
 ## In Mathlib
 
-- [Construct the two arrows from an unbundled commutative square (`CategoryTheory.CommSq.shortComplex`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/CommSq.lean#L52 "CategoryTheory.CommSq.shortComplex")
-- [Characterize the pushout by its cokernel cofork (`CategoryTheory.Square.isPushoutEquivIsColimitCokernelCofork`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/Square.lean#L36 "CategoryTheory.Square.isPushoutEquivIsColimitCokernelCofork")
+- [Construct the two arrows from an unbundled commutative square (`CategoryTheory.CommSq.shortComplex`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/CommSq.lean#L55 "CategoryTheory.CommSq.shortComplex")
+- [Characterize the pushout by its cokernel cofork (`CategoryTheory.Square.isPushoutEquivIsColimitCokernelCofork`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/Square.lean#L39 "CategoryTheory.Square.isPushoutEquivIsColimitCokernelCofork")

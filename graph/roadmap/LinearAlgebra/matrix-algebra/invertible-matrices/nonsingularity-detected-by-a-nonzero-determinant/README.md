@@ -12,4 +12,4 @@ Over an integral domain a nonzero determinant need not be a unit. The test is fo
 
 ## In Mathlib
 
-- [`Matrix.detp`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/SemiringInverse.lean#L34 "Matrix.detp"): Separating the two permutation signs in a determinant over a semiring.
+- [`Matrix.detp`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Matrix/SemiringInverse.lean#L38 "Matrix.detp"): Separating the two permutation signs in a determinant over a semiring.

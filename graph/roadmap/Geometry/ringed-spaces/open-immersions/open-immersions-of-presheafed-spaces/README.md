@@ -19,6 +19,6 @@ The underlying map places one space inside another. Comparing sections on each o
 
 ## In Mathlib
 
-Source: Mathlib, [`AlgebraicGeometry.SheafedSpace.IsOpenImmersion`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/RingedSpace/OpenImmersion.lean#L80 "AlgebraicGeometry.SheafedSpace.IsOpenImmersion") (the sheafed-space predicate).
+Source: Mathlib, [`AlgebraicGeometry.SheafedSpace.IsOpenImmersion`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/RingedSpace/OpenImmersion.lean#L82 "AlgebraicGeometry.SheafedSpace.IsOpenImmersion") (the sheafed-space predicate).
 
-Source: Mathlib, [`AlgebraicGeometry.LocallyRingedSpace.IsOpenImmersion`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/RingedSpace/OpenImmersion.lean#L89 "AlgebraicGeometry.LocallyRingedSpace.IsOpenImmersion") (the locally ringed-space predicate).
+Source: Mathlib, [`AlgebraicGeometry.LocallyRingedSpace.IsOpenImmersion`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/RingedSpace/OpenImmersion.lean#L91 "AlgebraicGeometry.LocallyRingedSpace.IsOpenImmersion") (the locally ringed-space predicate).

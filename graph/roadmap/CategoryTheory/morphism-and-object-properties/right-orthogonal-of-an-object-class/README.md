@@ -12,4 +12,4 @@ The direction matters: vanishing of maps into the test objects instead defines t
 
 ## In Mathlib
 
-- [The right orthogonal remains closed under limits of every shape](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/ObjectProperty/OrthogonalLimits.lean#L69 "CategoryTheory.ObjectProperty.instIsClosedUnderLimitsOfShapeRightOrthogonal")
+- [The right orthogonal remains closed under limits of every shape](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/ObjectProperty/OrthogonalLimits.lean#L70 "CategoryTheory.ObjectProperty.instIsClosedUnderLimitsOfShapeRightOrthogonal")

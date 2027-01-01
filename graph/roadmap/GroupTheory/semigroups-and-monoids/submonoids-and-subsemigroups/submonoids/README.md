@@ -19,5 +19,5 @@ Sources:
 
 ## In Mathlib
 
-- [Closure under ordered finite products](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Submonoid/BigOperators.lean#L107 "Submonoid.list_prod_mem")
-- [Membership using finitely supported exponents for a family in a commutative monoid](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Submonoid/Finsupp.lean#L43 "Submonoid.mem_closure_range_iff")
+- [Closure under ordered finite products](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Submonoid/BigOperators.lean#L111 "Submonoid.list_prod_mem")
+- [Membership using finitely supported exponents for a family in a commutative monoid](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Submonoid/Finsupp.lean#L46 "Submonoid.mem_closure_range_iff")

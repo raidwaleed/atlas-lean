@@ -12,5 +12,5 @@ On compact sets this topology controls where maps go; for a metric target it is 
 
 ## In Mathlib
 
-- [For a locally compact second countable source and a second countable target, the compact-open topology is second countable](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/ContinuousMap/SecondCountableSpace.lean#L86 "ContinuousMap.instSecondCountableTopology")
-- [Continuous maps from a connected space into a disjoint union are, up to homeomorphism, the disjoint union of the spaces of maps into each piece](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/ContinuousMap/Sigma.lean#L86 "ContinuousMap.sigmaCodHomeomorph")
+- [For a locally compact second countable source and a second countable target, the compact-open topology is second countable](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/ContinuousMap/SecondCountableSpace.lean#L89 "ContinuousMap.instSecondCountableTopology")
+- [Continuous maps from a connected space into a disjoint union are, up to homeomorphism, the disjoint union of the spaces of maps into each piece](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/ContinuousMap/Sigma.lean#L86 "ContinuousMap.sigmaCodHomeomorph")

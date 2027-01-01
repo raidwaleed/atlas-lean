@@ -12,7 +12,7 @@ The square makes the two routes from $A$ to $Y$ agree. A lift fills in the missi
 
 ## In Mathlib
 
-- [Transfer a lifting problem across an adjunction](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/LiftingProperties/Adjunction.lean#L93 "CategoryTheory.Adjunction.hasLiftingProperty_iff")
-- [Pushout of the left arrow preserves its lifting property](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/LiftingProperties/Limits.lean#L29 "CategoryTheory.IsPushout.hasLiftingProperty")
-- [Pass a lifting property to arrows in a slice category](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/LiftingProperties/Over.lean#L48 "CategoryTheory.HasLiftingProperty.over")
-- [Collect the arrows lifting on the left against every arrow in a chosen class](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/MorphismProperty/LiftingProperty.lean#L34 "CategoryTheory.MorphismProperty.llp")
+- [Transfer a lifting problem across an adjunction](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/LiftingProperties/Adjunction.lean#L95 "CategoryTheory.Adjunction.hasLiftingProperty_iff")
+- [Pushout of the left arrow preserves its lifting property](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/LiftingProperties/Limits.lean#L32 "CategoryTheory.IsPushout.hasLiftingProperty")
+- [Pass a lifting property to arrows in a slice category](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/LiftingProperties/Over.lean#L63 "CategoryTheory.HasLiftingProperty.over")
+- [Collect the arrows lifting on the left against every arrow in a chosen class](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/MorphismProperty/LiftingProperty.lean#L37 "CategoryTheory.MorphismProperty.llp")

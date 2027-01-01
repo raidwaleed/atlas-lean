@@ -12,6 +12,6 @@ An empty position type makes a leaf. A position type need not be finite: it is t
 
 ## In Mathlib
 
-- [Natural numbers as trees with a nullary zero and a unary successor](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/W/Constructions.lean#L78 "WType.equivNat").
-- [The W-construction for a polynomial with additional type parameters](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/PFunctor/Multivariate/W.lean#L115 "MvPFunctor.W").
-- [Taking a quotient of well-founded polynomial trees for the fixed point of a quotient-polynomial functor](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/QPF/Multivariate/Constructions/Fix.lean#L169 "MvQPF.Fix").
+- [Natural numbers as trees with a nullary zero and a unary successor](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/W/Constructions.lean#L81 "WType.equivNat").
+- [The W-construction for a polynomial with additional type parameters](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/PFunctor/Multivariate/W.lean#L117 "MvPFunctor.W").
+- [Taking a quotient of well-founded polynomial trees for the fixed point of a quotient-polynomial functor](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/QPF/Multivariate/Constructions/Fix.lean#L167 "MvQPF.Fix").

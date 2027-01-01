@@ -12,4 +12,4 @@ A family of diagonal components gives a map to the end only if it respects how t
 
 ## In Mathlib
 
-- [Choices of ends of a fixed shape](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Chosen/End.lean#L105 "CategoryTheory.Limits.ChosenEndsOfShape")
+- [Choices of ends of a fixed shape](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Chosen/End.lean#L105 "CategoryTheory.Limits.ChosenEndsOfShape")

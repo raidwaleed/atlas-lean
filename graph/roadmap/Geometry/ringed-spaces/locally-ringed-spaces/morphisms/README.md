@@ -19,5 +19,5 @@ Points travel from $X$ to $Y$, but a section near the image point pulls back to 
 
 ## In Mathlib
 
-- [The induced map on stalks](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/RingedSpace/LocallyRingedSpace.lean#L105 "AlgebraicGeometry.LocallyRingedSpace.Hom.stalkMap")
-- [Lifting an isomorphism of the underlying ringed spaces](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/RingedSpace/LocallyRingedSpace.lean#L224 "AlgebraicGeometry.LocallyRingedSpace.isoOfSheafedSpaceIso")
+- [The induced map on stalks](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/RingedSpace/LocallyRingedSpace.lean#L105 "AlgebraicGeometry.LocallyRingedSpace.Hom.stalkMap")
+- [Lifting an isomorphism of the underlying ringed spaces](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/RingedSpace/LocallyRingedSpace.lean#L224 "AlgebraicGeometry.LocallyRingedSpace.isoOfSheafedSpaceIso")

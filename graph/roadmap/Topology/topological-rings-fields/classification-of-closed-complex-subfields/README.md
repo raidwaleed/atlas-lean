@@ -12,4 +12,4 @@ A closed subfield contains the limits of convergent sequences of rationals, henc
 
 ## In Mathlib
 
-- [A uniformly continuous ring map from a complex subfield to the complex numbers is inclusion or conjugate inclusion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Instances/Complex.lean#L56 "Complex.uniformContinuous_ringHom_eq_id_or_conj")
+- [A uniformly continuous ring map from a complex subfield to the complex numbers is inclusion or conjugate inclusion](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Instances/Complex.lean#L55 "Complex.uniformContinuous_ringHom_eq_id_or_conj")

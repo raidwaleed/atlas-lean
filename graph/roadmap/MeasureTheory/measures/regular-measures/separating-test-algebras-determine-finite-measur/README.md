@@ -14,5 +14,5 @@ In general, choose a compact set outside which both measures have arbitrarily sm
 
 ## In Mathlib
 
-- [`Mathlib/MeasureTheory/Measure/HasOuterApproxClosed`: determination by bounded nonnegative continuous tests](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/HasOuterApproxClosed.lean#L256 "MeasureTheory.ext_of_forall_lintegral_eq_of_IsFiniteMeasure")
-- [`Mathlib/MeasureTheory/Measure/HasOuterApproxClosedProd`: product tests on finite products of spaces](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/HasOuterApproxClosedProd.lean#L78 "Measure.ext_of_lintegral_prod_mul_prod_boundedContinuousFunction")
+- [`Mathlib/MeasureTheory/Measure/HasOuterApproxClosed`: determination by bounded nonnegative continuous tests](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Measure/HasOuterApproxClosed.lean#L262 "MeasureTheory.ext_of_forall_lintegral_eq_of_IsFiniteMeasure")
+- [`Mathlib/MeasureTheory/Measure/HasOuterApproxClosedProd`: product tests on finite products of spaces](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Measure/HasOuterApproxClosedProd.lean#L81 "Measure.ext_of_lintegral_prod_mul_prod_boundedContinuousFunction")

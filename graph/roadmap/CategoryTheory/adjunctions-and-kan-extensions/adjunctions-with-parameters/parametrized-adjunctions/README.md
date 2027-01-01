@@ -12,4 +12,4 @@ Varying the parameter changes the left adjoint covariantly and the right adjoint
 
 ## In Mathlib
 
-- [If each left functor with its second argument fixed preserves the colimit of P.leftOp, the contravariant parameter functor at each fixed target preserves the limit of P — `CategoryTheory.ParametrizedAdjunction.preservesLimit_flip_obj`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Adjunction/ParametrizedLimits.lean#L34 "CategoryTheory.ParametrizedAdjunction.preservesLimit_flip_obj")
+- [If each left functor with its second argument fixed preserves the colimit of P.leftOp, the contravariant parameter functor at each fixed target preserves the limit of P — `CategoryTheory.ParametrizedAdjunction.preservesLimit_flip_obj`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Adjunction/ParametrizedLimits.lean#L37 "CategoryTheory.ParametrizedAdjunction.preservesLimit_flip_obj")

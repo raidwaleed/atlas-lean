@@ -12,5 +12,5 @@ The principal upper set of a point is its smallest open neighbourhood. Reversing
 
 ## In Mathlib
 
-- [Downward-closed subsets are the opens for the dual construction](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Order/UpperLowerSetTopology.lean#L74 "Topology.lowerSet")
-- [The upper-set topology of a linear order is completely normal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Separation/LinearUpperLowerSetTopology.lean#L22 "instCompletelyNormalSpaceOfIsUpperSet")
+- [Downward-closed subsets are the opens for the dual construction](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Order/UpperLowerSetTopology.lean#L82 "Topology.lowerSet")
+- [The upper-set topology of a linear order is completely normal](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Separation/LinearUpperLowerSetTopology.lean#L22 "instCompletelyNormalSpaceOfIsUpperSet")

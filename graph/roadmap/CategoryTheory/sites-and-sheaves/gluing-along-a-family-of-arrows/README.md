@@ -12,5 +12,5 @@ Using two maps from a common domain avoids choosing pullbacks: their composites 
 
 ## In Mathlib
 
-- [Comparing the family condition with the one for a coproduct map — `CategoryTheory.Presieve.isSheafFor_sigmaDesc_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/CoproductSheafCondition.lean#L83 "CategoryTheory.Presieve.isSheafFor_sigmaDesc_iff")
-- [The equalizer test for a sieve of arrows — `CategoryTheory.Equalizer.Sieve.equalizer_sheaf_condition`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/EqualizerSheafCondition.lean#L153 "CategoryTheory.Equalizer.Sieve.equalizer_sheaf_condition")
+- [Comparing the family condition with the one for a coproduct map — `CategoryTheory.Presieve.isSheafFor_sigmaDesc_iff`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sites/CoproductSheafCondition.lean#L83 "CategoryTheory.Presieve.isSheafFor_sigmaDesc_iff")
+- [The equalizer test for a sieve of arrows — `CategoryTheory.Equalizer.Sieve.equalizer_sheaf_condition`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sites/EqualizerSheafCondition.lean#L151 "CategoryTheory.Equalizer.Sieve.equalizer_sheaf_condition")

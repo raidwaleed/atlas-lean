@@ -12,4 +12,4 @@ For a filter consisting of all supersets of a fixed subset $A$, only the trace o
 
 ## In Mathlib
 
-- [`Mathlib/MeasureTheory/MeasurableSpace/MeasurablyGenerated`: filters whose members contain measurable filter members](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/MeasurableSpace/MeasurablyGenerated.lean#L87 "Filter.IsMeasurablyGenerated")
+- [`Mathlib/MeasureTheory/MeasurableSpace/MeasurablyGenerated`: filters whose members contain measurable filter members](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/MeasurableSpace/MeasurablyGenerated.lean#L90 "Filter.IsMeasurablyGenerated")

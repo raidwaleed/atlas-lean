@@ -12,5 +12,5 @@ Grade the polynomial algebra $R[X]$ over a nonzero commutative ring $R$ by degre
 
 ## In Mathlib
 
-- [Express preservation of homogeneous components for a function-like type](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GradedFunLike.lean#L28 "GradedFunLike")
-- [The underlying graded ring homomorphism preserves the degree of each homogeneous element](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/GradedAlgebra/RingHom.lean#L46 "GradedRingHom")
+- [Express preservation of homogeneous components for a function-like type](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GradedFunLike.lean#L31 "GradedFunLike")
+- [The underlying graded ring homomorphism preserves the degree of each homogeneous element](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RingTheory/GradedAlgebra/RingHom.lean#L49 "GradedRingHom")

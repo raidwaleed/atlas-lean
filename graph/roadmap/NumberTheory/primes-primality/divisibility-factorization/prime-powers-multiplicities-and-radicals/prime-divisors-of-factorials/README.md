@@ -12,4 +12,4 @@ If the prime divides the product, it divides one of the factors, and that factor
 
 ## In Mathlib
 
-- [`Nat.Prime.coprime_factorial_of_lt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Prime/Factorial.lean#L40 "Nat.Prime.coprime_factorial_of_lt") — a prime above $n$ is coprime to $n!$.
+- [`Nat.Prime.coprime_factorial_of_lt`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Prime/Factorial.lean#L43 "Nat.Prime.coprime_factorial_of_lt") — a prime above $n$ is coprime to $n!$.

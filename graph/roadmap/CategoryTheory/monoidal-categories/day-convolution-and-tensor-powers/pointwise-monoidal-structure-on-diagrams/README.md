@@ -12,5 +12,5 @@ Equality between natural transformations can be checked component by component. 
 
 ## In Mathlib
 
-- The coordinatewise structure for a family of possibly different monoidal categories: [`CategoryTheory.Pi.monoidalCategory`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Pi/Monoidal.lean#L80 "CategoryTheory.Pi.monoidalCategory").
-- [For diagrams of fixed small shape with limits, the limit functor is lax monoidal for the pointwise tensor](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Limits/Basic.lean#L41 "CategoryTheory.Limits.instLaxMonoidalFunctorLim").
+- The coordinatewise structure for a family of possibly different monoidal categories: [`CategoryTheory.Pi.monoidalCategory`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Pi/Monoidal.lean#L83 "CategoryTheory.Pi.monoidalCategory").
+- [For diagrams of fixed small shape with limits, the limit functor is lax monoidal for the pointwise tensor](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Monoidal/Limits/Basic.lean#L45 "CategoryTheory.Limits.instLaxMonoidalFunctorLim").

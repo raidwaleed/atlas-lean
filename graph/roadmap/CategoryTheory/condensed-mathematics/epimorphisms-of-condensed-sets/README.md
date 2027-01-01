@@ -12,4 +12,4 @@ For a cover by two pieces one may get a lift on each piece but no agreement on t
 
 ## In Mathlib
 
-- [The functor from compact Hausdorff spaces to condensed sets preserves epimorphisms](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/EffectiveEpi.lean#L24 "instPreservesEpimorphismsCompHausCondensedSetCompHausToCondensed")
+- [The functor from compact Hausdorff spaces to condensed sets preserves epimorphisms](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/EffectiveEpi.lean#L27 "instPreservesEpimorphismsCompHausCondensedSetCompHausToCondensed")

@@ -12,5 +12,5 @@ Balance controls changes of scale of a single point; convexity lets two points b
 
 ## In Mathlib
 
-- [The hull obtained by imposing balance and convexity together](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/LocallyConvex/AbsConvex.lean#L80 "absConvexHull")
-- [Bundled absolutely convex open sets containing zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/LocallyConvex/AbsConvexOpen.lean#L48 "AbsConvexOpenSets")
+- [The hull obtained by imposing balance and convexity together](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/LocallyConvex/AbsConvex.lean#L83 "absConvexHull")
+- [Bundled absolutely convex open sets containing zero](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/LocallyConvex/AbsConvexOpen.lean#L51 "AbsConvexOpenSets")

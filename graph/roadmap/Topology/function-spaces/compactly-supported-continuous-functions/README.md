@@ -12,4 +12,4 @@ These are the test functions of measure theory: integrating against them determi
 
 ## In Mathlib
 
-- [The compactly supported bounded continuous functions into a normed ring form a two-sided ideal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/ContinuousMap/BoundedCompactlySupported.lean#L27 "compactlySupported")
+- [The compactly supported bounded continuous functions into a normed ring form a two-sided ideal](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/ContinuousMap/BoundedCompactlySupported.lean#L27 "compactlySupported")

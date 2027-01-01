@@ -12,7 +12,7 @@ A neighbourhood tests the error of an operator on a specified part of its domain
 
 ## In Mathlib
 
-- [The compact-convergence choice of test family](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/Spaces/CompactConvergenceCLM.lean#L54 "CompactConvergenceCLM")
-- [Testing operators on von Neumann bounded sets in the strong topology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/Spaces/ContinuousLinearMap.lean#L108 "ContinuousLinearMap.hasBasis_nhds_zero")
-- [Pointwise convergence detected by evaluation at each vector](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/Spaces/PointwiseConvergenceCLM.lean#L102 "PointwiseConvergenceCLM.tendsto_iff_forall_tendsto")
-- [Bounded images on the test sets as a criterion for continuous scalar multiplication on a submodule of functions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/UniformConvergence.lean#L117 "UniformOnFun.continuousSMul_submodule_of_image_bounded")
+- [The compact-convergence choice of test family](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Module/Spaces/CompactConvergenceCLM.lean#L58 "CompactConvergenceCLM")
+- [Testing operators on von Neumann bounded sets in the strong topology](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Module/Spaces/ContinuousLinearMap.lean#L112 "ContinuousLinearMap.hasBasis_nhds_zero")
+- [Pointwise convergence detected by evaluation at each vector](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Module/Spaces/PointwiseConvergenceCLM.lean#L105 "PointwiseConvergenceCLM.tendsto_iff_forall_tendsto")
+- [Bounded images on the test sets as a criterion for continuous scalar multiplication on a submodule of functions](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Module/UniformConvergence.lean#L126 "UniformOnFun.continuousSMul_submodule_of_image_bounded")

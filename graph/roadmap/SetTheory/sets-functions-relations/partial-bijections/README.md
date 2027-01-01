@@ -12,4 +12,4 @@ Only the restrictions must be inverse: values of the total functions outside the
 
 ## In Mathlib
 
-- [An alternative representation by optional maps, with matching pairs in the two directions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/PEquiv.lean#L52 "PEquiv").
+- [An alternative representation by optional maps, with matching pairs in the two directions](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Basic/PEquiv.lean#L55 "PEquiv").

@@ -12,4 +12,4 @@ In the category of rings, the coproduct of $\mathbb Z[x]$ and $\mathbb Z[y]$ is 
 
 ## In Mathlib
 
-- [Small colimits in the category of commutative rings, universal among cocones with commutative target — `CommRingCat.Colimits.hasColimits_commRingCat`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Category/Ring/Colimits.lean#L584 "CommRingCat.Colimits.hasColimits_commRingCat")
+- [Small colimits in the category of commutative rings, universal among cocones with commutative target — `CommRingCat.Colimits.hasColimits_commRingCat`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Category/Ring/Colimits.lean#L583 "CommRingCat.Colimits.hasColimits_commRingCat")

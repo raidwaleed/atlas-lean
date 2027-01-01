@@ -13,5 +13,5 @@ If too many codewords were short, strings of many codewords would eventually out
 
 ## In Mathlib
 
-- [The corresponding bound for a prefix-free code (`InformationTheory.IsPrefixFree.finsetSum_one_div_card_pow_length_le_one`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/InformationTheory/Coding/Kraft.lean#L43 "InformationTheory.IsPrefixFree.finsetSum_one_div_card_pow_length_le_one").
-- [The injectivity of concatenation required in the length bound (`InformationTheory.IsUniquelyDecodable`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/InformationTheory/Coding/UniquelyDecodable.lean#L39 "InformationTheory.IsUniquelyDecodable").
+- [The corresponding bound for a prefix-free code (`InformationTheory.IsPrefixFree.finsetSum_one_div_card_pow_length_le_one`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/InformationTheory/Coding/Kraft.lean#L46 "InformationTheory.IsPrefixFree.finsetSum_one_div_card_pow_length_le_one").
+- [The injectivity of concatenation required in the length bound (`InformationTheory.IsUniquelyDecodable`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/InformationTheory/Coding/UniquelyDecodable.lean#L42 "InformationTheory.IsUniquelyDecodable").

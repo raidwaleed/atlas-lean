@@ -12,6 +12,6 @@ This changes the frequency representation before returning to the original coord
 
 ## In Mathlib
 
-- [`TemperedDistribution.smulLeftCLM_apply_apply`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Distribution/TemperedDistribution.lean#L252 "TemperedDistribution.smulLeftCLM_apply_apply") — how the product is evaluated on a Schwartz test.
-- [`SchwartzMap.smulLeftCLM_apply_apply`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Distribution/SchwartzSpace/Basic.lean#L744 "SchwartzMap.smulLeftCLM_apply_apply") — pointwise multiplication for a symbol of temperate growth.
-- [`SchwartzMap.smulLeftCLM`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Distribution/SchwartzSpace/Basic.lean#L734 "SchwartzMap.smulLeftCLM") — the zero convention when the symbol lacks temperate growth.
+- [`TemperedDistribution.smulLeftCLM_apply_apply`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Distribution/TemperedDistribution.lean#L257 "TemperedDistribution.smulLeftCLM_apply_apply") — how the product is evaluated on a Schwartz test.
+- [`SchwartzMap.smulLeftCLM_apply_apply`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Distribution/SchwartzSpace/Basic.lean#L755 "SchwartzMap.smulLeftCLM_apply_apply") — pointwise multiplication for a symbol of temperate growth.
+- [`SchwartzMap.smulLeftCLM`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Distribution/SchwartzSpace/Basic.lean#L745 "SchwartzMap.smulLeftCLM") — the zero convention when the symbol lacks temperate growth.

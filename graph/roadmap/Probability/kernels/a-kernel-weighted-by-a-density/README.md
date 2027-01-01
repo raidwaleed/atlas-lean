@@ -12,4 +12,4 @@ A weight need not integrate to one. Doubling it everywhere doubles the output me
 
 ## In Mathlib
 
-- [`MeasureTheory.Measure.compProd_withDensity`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Kernel/Composition/WithDensity.lean#L46 "MeasureTheory.Measure.compProd_withDensity"): moving the conditional weight onto the joint measure.
+- [`MeasureTheory.Measure.compProd_withDensity`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/Kernel/Composition/WithDensity.lean#L49 "MeasureTheory.Measure.compProd_withDensity"): moving the conditional weight onto the joint measure.

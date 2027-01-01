@@ -12,4 +12,4 @@ A decision procedure for the target predicate could be reused without interpreti
 
 ## In Mathlib
 
-- [`OneOneReducible`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/Reduce.lean#L72 "OneOneReducible") — The one-one variant also requires distinct inputs to have distinct images (`Mathlib/Computability/Reduce`).
+- [`OneOneReducible`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Computability/Reduce.lean#L74 "OneOneReducible") — The one-one variant also requires distinct inputs to have distinct images (`Mathlib/Computability/Reduce`).

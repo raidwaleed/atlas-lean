@@ -13,7 +13,7 @@ Limits, continuity and closure are all expressed through this filter: a function
 
 ## In Mathlib
 
-- [The open sets containing a point form a basis of its neighbourhood filter](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Neighborhoods.lean#L36 "nhds_basis_opens")
-- [A set is a neighbourhood of a set exactly when it is a neighbourhood of each of its points](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/NhdsSet.lean#L45 "mem_nhdsSet_iff_forall")
-- [A chosen limit of an ultrafilter, when one exists](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Defs/Ultrafilter.lean#L29 "Ultrafilter.lim")
-- [A set is open exactly when it belongs to every ultrafilter converging to one of its points](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Ultrafilter.lean#L36 "isOpen_iff_ultrafilter")
+- [The open sets containing a point form a basis of its neighbourhood filter](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Neighborhoods.lean#L39 "nhds_basis_opens")
+- [A set is a neighbourhood of a set exactly when it is a neighbourhood of each of its points](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/NhdsSet.lean#L50 "mem_nhdsSet_iff_forall")
+- [A chosen limit of an ultrafilter, when one exists](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Defs/Ultrafilter.lean#L32 "Ultrafilter.lim")
+- [A set is open exactly when it belongs to every ultrafilter converging to one of its points](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Ultrafilter.lean#L39 "isOpen_iff_ultrafilter")

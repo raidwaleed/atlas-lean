@@ -18,4 +18,4 @@ An overlap has two descriptions, one in each neighbouring piece. The transition 
 
 ## In Mathlib
 
-- [Recovering an overlap as the pullback of its two pieces](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/RingedSpace/PresheafedSpace/Gluing.lean#L502 "AlgebraicGeometry.PresheafedSpace.GlueData.vPullbackConeIsLimit").
+- [Recovering an overlap as the pullback of its two pieces](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/RingedSpace/PresheafedSpace/Gluing.lean#L500 "AlgebraicGeometry.PresheafedSpace.GlueData.vPullbackConeIsLimit").

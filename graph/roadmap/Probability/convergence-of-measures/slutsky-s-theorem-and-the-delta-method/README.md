@@ -22,9 +22,9 @@ is [scalar multiplication](../../statistical-estimation/likelihood-fisher-inform
 
 ## In Mathlib
 
-- [Coordinate projections preserve the factor measures](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/ProductMeasure.lean#L466 "measurePreserving_eval_infinitePi")
-- [Continuity of matrix-vector multiplication](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Instances/Matrix.lean#L177 "Continuous.matrix_mulVec")
-- [Continuous mapping theorem for convergence in distribution](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/ConvergenceInDistribution.lean#L135 "MeasureTheory.TendstoInDistribution.continuous_comp")
+- [Coordinate projections preserve the factor measures](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/ProductMeasure.lean#L534 "measurePreserving_eval_infinitePi")
+- [Continuity of matrix-vector multiplication](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Instances/Matrix.lean#L228 "Continuous.matrix_mulVec")
+- [Continuous mapping theorem for convergence in distribution](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Function/ConvergenceInDistribution.lean#L141 "MeasureTheory.TendstoInDistribution.continuous_comp")
 
 ## Sources
 

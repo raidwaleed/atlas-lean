@@ -15,8 +15,8 @@ For a presheaf of sets, two sections over neighbourhoods of $x$ have the same ge
 
 ## In Mathlib
 
-- [The germ map from sections over an open neighbourhood to the stalk](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Sheaves/Stalks.lean#L91 "TopCat.Presheaf.germ")
-- [A morphism of sheaves is an isomorphism exactly when all its stalk maps are, for values in a concrete category with limits and colimits whose forgetful functor reflects isomorphisms and preserves limits and filtered colimits](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Sheaves/Stalks.lean#L671 "TopCat.Presheaf.isIso_iff_stalkFunctor_map_iso")
+- [The germ map from sections over an open neighbourhood to the stalk](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Sheaves/Stalks.lean#L96 "TopCat.Presheaf.germ")
+- [A morphism of sheaves is an isomorphism exactly when all its stalk maps are, for values in a concrete category with limits and colimits whose forgetful functor reflects isomorphisms and preserves limits and filtered colimits](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Sheaves/Stalks.lean#L674 "TopCat.Presheaf.isIso_iff_stalkFunctor_map_iso")
 
 ## Sources
 

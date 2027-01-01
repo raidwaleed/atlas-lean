@@ -13,4 +13,4 @@ This turns all spaces at once into one site: a space is covered by open pieces o
 
 ## In Mathlib
 
-- [Every representable presheaf on the category of spaces is a sheaf for this topology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Category/TopCat/GrothendieckTopology.lean#L87 "TopCat.subcanonical_grothendieckTopology")
+- [Every representable presheaf on the category of spaces is a sheaf for this topology](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Category/TopCat/GrothendieckTopology.lean#L90 "TopCat.subcanonical_grothendieckTopology")

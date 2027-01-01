@@ -12,4 +12,4 @@ Finite support ensures there are only finitely many distinct entries to repeat.
 
 ## In Mathlib
 
-- [Encoding multiplicities of a multiset as a dependent finite-support function when equality is decidable](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/DFinsupp/Multiset.lean#L51 "Multiset.toDFinsupp").
+- [Encoding multiplicities of a multiset as a dependent finite-support function when equality is decidable](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/DFinsupp/Multiset.lean#L51 "Multiset.toDFinsupp").

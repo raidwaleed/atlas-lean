@@ -12,4 +12,4 @@ The connecting map supplies the third side of the triangle. Unlike a degreewise 
 
 ## In Mathlib
 
-- [The triangle obtained from a short exact sequence in a single degree (`CategoryTheory.ShortComplex.ShortExact.singleTriangle_distinguished`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/DerivedCategory/SingleTriangle.lean#L77 "CategoryTheory.ShortComplex.ShortExact.singleTriangle_distinguished")
+- [The triangle obtained from a short exact sequence in a single degree (`CategoryTheory.ShortComplex.ShortExact.singleTriangle_distinguished`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/DerivedCategory/SingleTriangle.lean#L80 "CategoryTheory.ShortComplex.ShortExact.singleTriangle_distinguished")

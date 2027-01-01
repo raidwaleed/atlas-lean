@@ -12,5 +12,5 @@ Every prime at most $n$ divides the factorial $n!$, so none of them divides $n!+
 
 ## In Mathlib
 
-- [`Nat.not_bddAbove_setOfPred_prime`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Prime/Infinite.lean#L47 "Nat.not_bddAbove_setOfPred_prime") — the set of primes has no upper bound.
-- [`Nat.infinite_setOfPred_prime`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/PrimeFin.lean#L27 "Nat.infinite_setOfPred_prime") — the same conclusion expressed as infinitude of the set of primes.
+- [`Nat.not_bddAbove_setOfPred_prime`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Prime/Infinite.lean#L50 "Nat.not_bddAbove_setOfPred_prime") — the set of primes has no upper bound.
+- [`Nat.infinite_setOfPred_prime`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/PrimeFin.lean#L30 "Nat.infinite_setOfPred_prime") — the same conclusion expressed as infinitude of the set of primes.

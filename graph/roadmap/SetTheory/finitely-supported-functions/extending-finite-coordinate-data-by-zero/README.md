@@ -12,4 +12,4 @@ For example, prescribing values three and zero at two indices produces a functio
 
 ## In Mathlib
 
-- [Concentrating a given value at just one coordinate](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finsupp/Single.lean#L47 "Finsupp.single").
+- [Concentrating a given value at just one coordinate](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Finsupp/Single.lean#L50 "Finsupp.single").

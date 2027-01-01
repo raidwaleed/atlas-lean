@@ -12,4 +12,4 @@ For a subgroup inclusion, the quotient map has exactly that subgroup as kernel. 
 
 ## In Mathlib
 
-- [Pointwise addition of homomorphisms supplies the preadditive structure](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Category/Grp/Preadditive.lean#L63 "AddCommGrpCat.instPreadditive")
+- [Pointwise addition of homomorphisms supplies the preadditive structure](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Category/Grp/Preadditive.lean#L66 "AddCommGrpCat.instPreadditive")

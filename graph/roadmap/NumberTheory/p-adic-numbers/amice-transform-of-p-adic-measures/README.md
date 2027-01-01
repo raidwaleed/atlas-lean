@@ -12,5 +12,5 @@ The transform records the values of the measure on the binomial polynomials rath
 
 ## In Mathlib
 
-- [`AbstractMeasure.coeff_amiceTransform`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Padics/Measure/AmiceTransform.lean#L82 "AbstractMeasure.coeff_amiceTransform") — each coefficient is the value on the corresponding binomial polynomial.
-- [`AbstractMeasure.injective_amiceTransform`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Padics/Measure/AmiceTransform.lean#L93 "AbstractMeasure.injective_amiceTransform") — for a complete ultrametric normed commutative coefficient ring with bounded scalar multiplication the coefficients determine the measure.
+- [`AbstractMeasure.coeff_amiceTransform`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Padics/Measure/AmiceTransform.lean#L85 "AbstractMeasure.coeff_amiceTransform") — each coefficient is the value on the corresponding binomial polynomial.
+- [`AbstractMeasure.injective_amiceTransform`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Padics/Measure/AmiceTransform.lean#L96 "AbstractMeasure.injective_amiceTransform") — for a complete ultrametric normed commutative coefficient ring with bounded scalar multiplication the coefficients determine the measure.

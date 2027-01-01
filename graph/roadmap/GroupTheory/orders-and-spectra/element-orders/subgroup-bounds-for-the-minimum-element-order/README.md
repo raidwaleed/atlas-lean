@@ -12,4 +12,4 @@ A nonidentity element of finite order supplies a cyclic subgroup with exactly th
 
 ## In Mathlib
 
-- [`Monoid.minOrder`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Order/Min.lean#L38 "Monoid.minOrder") defines the minimum using the orders of nonidentity elements of finite order.
+- [`Monoid.minOrder`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/Order/Min.lean#L41 "Monoid.minOrder") defines the minimum using the orders of nonidentity elements of finite order.

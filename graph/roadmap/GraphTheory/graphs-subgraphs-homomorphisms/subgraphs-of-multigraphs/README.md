@@ -12,4 +12,4 @@ Checking edges alone could miss an isolated vertex. The incidence condition and 
 
 ## In Mathlib
 
-- [Incidences shared by two graphs in their meet (`Graph.inf_isLink`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/Graph/Lattice.lean#L69 "Graph.inf_isLink").
+- [Incidences shared by two graphs in their meet (`Graph.inf_isLink`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Combinatorics/Graph/Lattice.lean#L72 "Graph.inf_isLink").

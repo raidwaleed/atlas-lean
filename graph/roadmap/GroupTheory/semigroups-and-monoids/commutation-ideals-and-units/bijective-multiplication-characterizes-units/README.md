@@ -15,4 +15,4 @@ Source: [Mathlib, `IsUnit.isUnit_iff_mulLeft_bijective`](https://github.com/lean
 
 ## In Mathlib
 
-- [The two inverse equations for an element to be a unit](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Units/Defs.lean#L370 "isUnit_iff_exists")
+- [The two inverse equations for an element to be a unit](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Units/Defs.lean#L376 "isUnit_iff_exists")

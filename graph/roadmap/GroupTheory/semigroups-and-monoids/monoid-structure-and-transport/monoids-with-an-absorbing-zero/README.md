@@ -18,5 +18,5 @@ Sources:
 
 ## In Mathlib
 
-- [Nonvanishing of one when the carrier is nontrivial](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/NeZero.lean#L30 "NeZero.one")
-- [Inheriting cancellation of a nonzero left factor on a multiplication-closed subset containing zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Submonoid/CancelMulZero.lean#L26 "MulZeroMemClass.isLeftCancelMulZero")
+- [Nonvanishing of one when the carrier is nontrivial](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/NeZero.lean#L30 "NeZero.one")
+- [Inheriting cancellation of a nonzero left factor on a multiplication-closed subset containing zero](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Submonoid/CancelMulZero.lean#L26 "MulZeroMemClass.isLeftCancelMulZero")

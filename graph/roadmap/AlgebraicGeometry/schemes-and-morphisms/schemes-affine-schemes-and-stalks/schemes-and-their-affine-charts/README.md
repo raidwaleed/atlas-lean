@@ -12,5 +12,5 @@ An affine chart records functions as elements of a ring. The structure sheaf and
 
 ## In Mathlib
 
-- [A scheme over a base comes with its structure map to that base](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Over.lean#L35 "AlgebraicGeometry.Scheme.Over")
-- [An open subset inherits a scheme structure by restricting the structure sheaf](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Restrict.lean#L45 "AlgebraicGeometry.Scheme.Opens.toScheme")
+- [A scheme over a base comes with its structure map to that base](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Over.lean#L39 "AlgebraicGeometry.Scheme.Over")
+- [An open subset inherits a scheme structure by restricting the structure sheaf](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Restrict.lean#L48 "AlgebraicGeometry.Scheme.Opens.toScheme")

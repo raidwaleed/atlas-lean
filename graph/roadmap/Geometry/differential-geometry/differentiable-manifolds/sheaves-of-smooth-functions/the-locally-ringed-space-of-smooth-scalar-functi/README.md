@@ -19,4 +19,4 @@ Source: Mathlib, [`ChartedSpace.locallyRingedSpace`](https://github.com/leanprov
 
 ## In Mathlib
 
-- [`smoothSheafCommRing.instLocalRing_stalk`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Sheaf/LocallyRingedSpace.lean#L121 "smoothSheafCommRing.instLocalRing_stalk") — The local-ring instance supplies the stalk condition in this construction.
+- [`smoothSheafCommRing.instLocalRing_stalk`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Manifold/Sheaf/LocallyRingedSpace.lean#L125 "smoothSheafCommRing.instLocalRing_stalk") — The local-ring instance supplies the stalk condition in this construction.

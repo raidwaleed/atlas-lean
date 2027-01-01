@@ -12,4 +12,4 @@ The tangent cone records directions approached by rescaled displacements from th
 
 ## In Mathlib
 
-- [Passing the tangent criterion from real scalars to real- or complex-like scalars](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/RCLike/TangentCone.lean#L29 "UniqueDiffWithinAt.of_real") (`Mathlib/Analysis/RCLike/TangentCone`)
+- [Passing the tangent criterion from real scalars to real- or complex-like scalars](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/RCLike/TangentCone.lean#L32 "UniqueDiffWithinAt.of_real") (`Mathlib/Analysis/RCLike/TangentCone`)

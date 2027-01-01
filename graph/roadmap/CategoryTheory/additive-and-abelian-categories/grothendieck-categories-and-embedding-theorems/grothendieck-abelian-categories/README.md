@@ -12,4 +12,4 @@ The four requirements do different jobs. A separator lets one test equality of i
 
 ## In Mathlib
 
-- [Existence of a coseparator in a Grothendieck abelian category](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Abelian/GrothendieckCategory/Coseparator.lean#L23 "CategoryTheory.IsGrothendieckAbelian.instHasCoseparator")
+- [Existence of a coseparator in a Grothendieck abelian category](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Abelian/GrothendieckCategory/Coseparator.lean#L26 "CategoryTheory.IsGrothendieckAbelian.instHasCoseparator")

@@ -12,5 +12,5 @@ If $n=ab$ with $1<a\leq b$, then $a^2\leq n$. Thus an odd composite number has a
 
 ## In Mathlib
 
-- [`Num.minFac_to_nat`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Num/Prime.lean#L117 "Num.minFac_to_nat") — interpreting the returned binary numeral as a natural number gives the ordinary least-factor function.
-- [`PosNum.minFac`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Num/Prime.lean#L61 "PosNum.minFac") — the positive-input procedure handles the parity split.
+- [`Num.minFac_to_nat`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Num/Prime.lean#L116 "Num.minFac_to_nat") — interpreting the returned binary numeral as a natural number gives the ordinary least-factor function.
+- [`PosNum.minFac`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Num/Prime.lean#L60 "PosNum.minFac") — the positive-input procedure handles the parity split.

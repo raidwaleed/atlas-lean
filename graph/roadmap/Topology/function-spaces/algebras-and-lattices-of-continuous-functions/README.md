@@ -12,7 +12,7 @@ Sums, products and scalar multiples of continuous functions are continuous, and 
 
 ## In Mathlib
 
-- [The absolute value of a continuous function into a lattice-ordered group is taken pointwise](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/ContinuousMap/Lattice.lean#L46 "ContinuousMap.mabs_apply")
-- [Continuous maps into a locally convex space form a locally convex space](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/ContinuousMap/LocallyConvex.lean#L22 "ContinuousMap.instLocallyConvexSpace")
-- [Continuous maps into a partial order are ordered pointwise](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/ContinuousMap/Ordered.lean#L30 "ContinuousMap.le_def")
-- [The star of a continuous map into a star-structured space is taken pointwise](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/ContinuousMap/Star.lean#L49 "ContinuousMap.star_apply")
+- [The absolute value of a continuous function into a lattice-ordered group is taken pointwise](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/ContinuousMap/Lattice.lean#L45 "ContinuousMap.mabs_apply")
+- [Continuous maps into a locally convex space form a locally convex space](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/ContinuousMap/LocallyConvex.lean#L25 "ContinuousMap.instLocallyConvexSpace")
+- [Continuous maps into a partial order are ordered pointwise](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/ContinuousMap/Ordered.lean#L32 "ContinuousMap.le_def")
+- [The star of a continuous map into a star-structured space is taken pointwise](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/ContinuousMap/Star.lean#L51 "ContinuousMap.star_apply")

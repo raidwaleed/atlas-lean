@@ -12,4 +12,4 @@ The input functions decompose into contributions from individual coordinates. Co
 
 ## In Mathlib
 
-- [Testing homomorphisms in the dependent case when equality of indices is decidable](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/DFinsupp/Ext.lean#L48 "DFinsupp.addHom_ext").
+- [Testing homomorphisms in the dependent case when equality of indices is decidable](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/DFinsupp/Ext.lean#L50 "DFinsupp.addHom_ext").

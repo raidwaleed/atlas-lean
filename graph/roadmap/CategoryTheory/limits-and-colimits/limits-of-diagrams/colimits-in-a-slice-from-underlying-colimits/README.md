@@ -12,5 +12,5 @@ Maps from a diagram over X to X form a cocone. The universal property therefore 
 
 ## In Mathlib
 
-- [Cofiltered limits and the forgetful functor out of a slice](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Preserves/Over.lean#L25 "CategoryTheory.Limits.instPreservesCofilteredLimitsOfSizeOverForget")
-- [Preservation under postcomposition in slice categories — `CategoryTheory.Limits.PreservesLimitsOfShape.overPost`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Preserves/Shapes/Over.lean#L42 "CategoryTheory.Limits.PreservesLimitsOfShape.overPost")
+- [Cofiltered limits and the forgetful functor out of a slice](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Preserves/Over.lean#L28 "CategoryTheory.Limits.instPreservesCofilteredLimitsOfSizeOverForget")
+- [Preservation under postcomposition in slice categories — `CategoryTheory.Limits.PreservesLimitsOfShape.overPost`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Preserves/Shapes/Over.lean#L45 "CategoryTheory.Limits.PreservesLimitsOfShape.overPost")

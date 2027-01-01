@@ -14,5 +14,5 @@ Expand the first argument and then the second in the basis. Bilinearity expresse
 
 ## In Mathlib
 
-- [`LinearMap.BilinForm.restrict`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/BilinearForm/Basic.lean#L151 "LinearMap.BilinForm.restrict"): restricting a bilinear form to a submodule.
-- [`LinearMap.BilinForm.IsRefl`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/BilinearForm/Properties.lean#L59 "LinearMap.BilinForm.IsRefl"): reflexivity of the zero-pairing relation for a bilinear form.
+- [`LinearMap.BilinForm.restrict`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/BilinearForm/Basic.lean#L151 "LinearMap.BilinForm.restrict"): restricting a bilinear form to a submodule.
+- [`LinearMap.BilinForm.IsRefl`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/BilinearForm/Properties.lean#L61 "LinearMap.BilinForm.IsRefl"): reflexivity of the zero-pairing relation for a bilinear form.

@@ -12,5 +12,5 @@ Think of counting in pairs. Adding or removing a pair changes the quotient by on
 
 ## In Mathlib
 
-- [Evenness of a natural number by its remainder modulo two](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Nat/Even.lean#L27 "Nat.even_iff")
-- [Odd integers give the other remainder, one](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Int/Parity.lean#L28 "Int.odd_iff")
+- [Evenness of a natural number by its remainder modulo two](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Nat/Even.lean#L30 "Nat.even_iff")
+- [Odd integers give the other remainder, one](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Ring/Int/Parity.lean#L31 "Int.odd_iff")

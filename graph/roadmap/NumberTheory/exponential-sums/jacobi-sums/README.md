@@ -14,4 +14,4 @@ The input and its complement always add to one. Interchanging the two amounts to
 
 ## In Mathlib
 
-- [`jacobiSum_comm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/JacobiSum/Basic.lean#L51 "jacobiSum_comm") — symmetry in the two characters.
+- [`jacobiSum_comm`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/JacobiSum/Basic.lean#L55 "jacobiSum_comm") — symmetry in the two characters.

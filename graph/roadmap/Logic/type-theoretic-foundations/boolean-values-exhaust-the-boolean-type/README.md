@@ -12,5 +12,5 @@ For a function on Booleans there are only two inputs to inspect. For example, it
 
 ## In Mathlib
 
-- [The image of a function with Boolean domain](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Bool/Set.lean#L30 "Bool.range_eq").
-- [True and false are distinct](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Bool/Basic.lean#L32 "Bool.true_eq_false_eq_False").
+- [The image of a function with Boolean domain](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Bool/Set.lean#L29 "Bool.range_eq").
+- [True and false are distinct](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Bool/Basic.lean#L36 "Bool.true_eq_false_eq_False").

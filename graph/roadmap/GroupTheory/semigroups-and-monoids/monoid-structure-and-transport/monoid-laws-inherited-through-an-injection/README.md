@@ -18,6 +18,6 @@ Sources:
 
 ## In Mathlib
 
-- [Monoid laws for function-like types with pointwise operations](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/FunLike.lean#L161 "FunLike.monoid")
-- [The injection construction when the maps preserve zero as well](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/InjSurj.lean#L122 "Function.Injective.monoidWithZero")
-- [Monoid-with-zero laws for function-like types with pointwise operations](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/FunLike.lean#L83 "FunLike.monoidWithZero")
+- [Monoid laws for function-like types with pointwise operations](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/FunLike.lean#L201 "FunLike.monoid")
+- [The injection construction when the maps preserve zero as well](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/InjSurj.lean#L125 "Function.Injective.monoidWithZero")
+- [Monoid-with-zero laws for function-like types with pointwise operations](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/FunLike.lean#L93 "FunLike.monoidWithZero")

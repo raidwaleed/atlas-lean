@@ -12,4 +12,4 @@ The integer square root rounds down at the enlarged scale. Dividing by the preci
 
 ## In Mathlib
 
-- [The rational approximation computed using the integer square root](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Rat/NatSqrt/Defs.lean#L26 "Nat.ratSqrt") (`Data/Rat/NatSqrt/Defs`)
+- [The rational approximation computed using the integer square root](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Rat/NatSqrt/Defs.lean#L29 "Nat.ratSqrt") (`Data/Rat/NatSqrt/Defs`)

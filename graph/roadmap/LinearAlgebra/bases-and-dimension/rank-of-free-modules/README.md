@@ -12,6 +12,6 @@ A basis is linearly independent, so its size is a lower bound for rank. It also 
 
 ## In Mathlib
 
-- [`rank_eq_one_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Dimension/FreeAndStrongRankCondition.lean#L101 "rank_eq_one_iff"): characterizing a free module of rank one by a single nonzero generator.
-- [`rank_eq_card_basis`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Dimension/StrongRankCondition.lean#L334 "rank_eq_card_basis"): the rank equals the size of a finite basis.
-- [`Module.Free.rank_eq_card_chooseBasisIndex`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Dimension/Free.lean#L156 "Module.Free.rank_eq_card_chooseBasisIndex"): applying the basis formula to the chosen basis of a free module.
+- [`rank_eq_one_iff`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Dimension/FreeAndStrongRankCondition.lean#L105 "rank_eq_one_iff"): characterizing a free module of rank one by a single nonzero generator.
+- [`rank_eq_card_basis`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Dimension/StrongRankCondition.lean#L337 "rank_eq_card_basis"): the rank equals the size of a finite basis.
+- [`Module.Free.rank_eq_card_chooseBasisIndex`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Dimension/Free.lean#L161 "Module.Free.rank_eq_card_chooseBasisIndex"): applying the basis formula to the chosen basis of a free module.

@@ -18,5 +18,5 @@ Source: [Mathlib, `InnerProductGeometry.angle`](https://github.com/leanprover-co
 
 ## In Mathlib
 
-- [Lower bound for the vector angle](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Angle/Unoriented/Basic.lean#L82 "InnerProductGeometry.angle_nonneg")
-- [Upper bound for the vector angle](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Angle/Unoriented/Basic.lean#L86 "InnerProductGeometry.angle_le_pi")
+- [Lower bound for the vector angle](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Angle/Unoriented/Basic.lean#L84 "InnerProductGeometry.angle_nonneg")
+- [Upper bound for the vector angle](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Angle/Unoriented/Basic.lean#L88 "InnerProductGeometry.angle_le_pi")

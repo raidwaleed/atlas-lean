@@ -12,5 +12,5 @@ For two sections of a condensed module, restricting their sum to a smaller test 
 
 ## In Mathlib
 
-- [Exact colimits of a given shape pass to condensed objects under the stated sheafification and limit hypotheses](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/AB.lean#L38 "Condensed.hasExactColimitsOfShape")
-- [Condensed modules admit small limits](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Limits.lean#L31 "instHasLimitsCondensedMod")
+- [Exact colimits of a given shape pass to condensed objects under the stated sheafification and limit hypotheses](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/AB.lean#L41 "Condensed.hasExactColimitsOfShape")
+- [Condensed modules admit small limits](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Limits.lean#L34 "instHasLimitsCondensedMod")

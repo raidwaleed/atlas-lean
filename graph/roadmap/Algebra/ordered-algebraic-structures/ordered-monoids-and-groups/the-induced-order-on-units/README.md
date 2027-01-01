@@ -12,4 +12,4 @@ There is no need to compare the inverse components: the order is pulled back alo
 
 ## In Mathlib
 
-- [In a commutative monoid whose multiplication preserves the preorder, multiplication of units inherits that compatibility](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Group/Units.lean#L27 "Units.isOrderedMonoid")
+- [In a commutative monoid whose multiplication preserves the preorder, multiplication of units inherits that compatibility](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/Group/Units.lean#L26 "Units.isOrderedMonoid")

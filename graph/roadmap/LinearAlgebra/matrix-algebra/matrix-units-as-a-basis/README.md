@@ -12,5 +12,5 @@ Each entry can be recovered without inspecting the others: it is the coefficient
 
 ## In Mathlib
 
-- [`Matrix.single`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Matrix/Basis.lean#L34 "Matrix.single"): a matrix with a single specified entry.
-- [`Matrix.finiteDimensional`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/FiniteDimensional.lean#L40 "Matrix.finiteDimensional"): finite dimensionality of matrices over a field on finite indices.
+- [`Matrix.single`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Matrix/Basis.lean#L37 "Matrix.single"): a matrix with a single specified entry.
+- [`Matrix.finiteDimensional`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Matrix/FiniteDimensional.lean#L42 "Matrix.finiteDimensional"): finite dimensionality of matrices over a field on finite indices.

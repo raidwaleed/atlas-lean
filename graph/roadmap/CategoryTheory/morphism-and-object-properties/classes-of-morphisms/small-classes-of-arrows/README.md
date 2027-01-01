@@ -12,4 +12,4 @@ Each member includes its source and target. Bounding each individual hom-set wou
 
 ## In Mathlib
 
-- [Bounding the cardinality of the class](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/MorphismProperty/HasCardinalLT.lean#L30 "CategoryTheory.MorphismProperty.HasCardinalLT")
+- [Bounding the cardinality of the class](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/MorphismProperty/HasCardinalLT.lean#L33 "CategoryTheory.MorphismProperty.HasCardinalLT")

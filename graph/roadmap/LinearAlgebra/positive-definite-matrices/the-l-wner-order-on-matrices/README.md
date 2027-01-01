@@ -12,4 +12,4 @@ This is not a comparison of individual entries. In finite dimensions it asks whe
 
 ## In Mathlib
 
-- [`Matrix.IsHermitian.posSemidef_iff_eigenvalues_nonneg`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Matrix/PosDef.lean#L33 "Matrix.IsHermitian.posSemidef_iff_eigenvalues_nonneg"): testing a Hermitian matrix for positive semidefiniteness by its eigenvalues.
+- [`Matrix.IsHermitian.posSemidef_iff_eigenvalues_nonneg`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Matrix/PosDef.lean#L36 "Matrix.IsHermitian.posSemidef_iff_eigenvalues_nonneg"): testing a Hermitian matrix for positive semidefiniteness by its eigenvalues.

@@ -12,5 +12,5 @@ Compact target sets have bounded norm. Once the source point goes far enough, it
 
 ## In Mathlib
 
-- [Vanishing at infinity from a small-norm estimate outside a ball](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/ZeroAtInfty.lean#L46 "zero_at_infty_of_norm_le") (`Analysis/Normed/Group/ZeroAtInfty`)
-- [Describing the cobounded filter by large norm](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Bounded.lean#L34 "comap_norm_atTop'") (`Analysis/Normed/Group/Bounded`)
+- [Vanishing at infinity from a small-norm estimate outside a ball](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Group/ZeroAtInfty.lean#L46 "zero_at_infty_of_norm_le") (`Analysis/Normed/Group/ZeroAtInfty`)
+- [Describing the cobounded filter by large norm](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Group/Bounded.lean#L34 "comap_norm_atTop'") (`Analysis/Normed/Group/Bounded`)

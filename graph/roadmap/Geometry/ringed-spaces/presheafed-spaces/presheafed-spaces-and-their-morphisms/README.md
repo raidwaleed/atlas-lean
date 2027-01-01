@@ -14,5 +14,5 @@ A morphism has two directions to keep track of. Its continuous map sends points 
 
 ## In Mathlib
 
-- [Restriction along an open embedding](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/RingedSpace/PresheafedSpace.lean#L263 "AlgebraicGeometry.PresheafedSpace.restrict").
-- [Global sections as a contravariant functor](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/RingedSpace/PresheafedSpace.lean#L366 "AlgebraicGeometry.PresheafedSpace.Γ").
+- [Restriction along an open embedding](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/RingedSpace/PresheafedSpace.lean#L264 "AlgebraicGeometry.PresheafedSpace.restrict").
+- [Global sections as a contravariant functor](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/RingedSpace/PresheafedSpace.lean#L364 "AlgebraicGeometry.PresheafedSpace.Γ").

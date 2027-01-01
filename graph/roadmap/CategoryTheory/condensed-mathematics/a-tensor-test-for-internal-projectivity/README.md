@@ -12,4 +12,4 @@ Taking the tensor with a free module makes the test depend on a space of paramet
 
 ## In Mathlib
 
-- [Internal projectivity of the free module on $\mathbb N\cup\{\infty\}$](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Light/Sequence.lean#L302 "LightCondensed.internallyProjective_free_natUnionInfty")
+- [Internal projectivity of the free module on $\mathbb N\cup\{\infty\}$](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Light/Sequence.lean#L305 "LightCondensed.internallyProjective_free_natUnionInfty")

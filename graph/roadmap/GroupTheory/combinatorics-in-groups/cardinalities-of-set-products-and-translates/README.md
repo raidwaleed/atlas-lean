@@ -14,4 +14,4 @@ Compare the values of the multiplication map with the pairs of inputs. For a tra
 
 ## In Mathlib
 
-- [Cardinality under a nonzero scalar in an action with zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Pointwise/Set/Card.lean#L30 "Cardinal.mk_smul_set₀")
+- [Cardinality under a nonzero scalar in an action with zero](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Pointwise/Set/Card.lean#L30 "Cardinal.mk_smul_set₀")

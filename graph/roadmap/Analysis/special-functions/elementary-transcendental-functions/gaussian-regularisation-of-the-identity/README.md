@@ -12,4 +12,4 @@ With positive parameter the Gaussian damps the tails while scarcely changing inp
 
 ## In Mathlib
 
-- [Convergence of the regularised integrals for bounded continuous functions under a finite measure](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/MulExpNegMulSqIntegral.lean#L63 "tendsto_integral_mulExpNegMulSq_comp") (`Mathlib/Analysis/SpecialFunctions/MulExpNegMulSqIntegral`, `tendsto_integral_mulExpNegMulSq_comp`)
+- [Convergence of the regularised integrals for bounded continuous functions under a finite measure](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/SpecialFunctions/MulExpNegMulSqIntegral.lean#L66 "tendsto_integral_mulExpNegMulSq_comp") (`Mathlib/Analysis/SpecialFunctions/MulExpNegMulSqIntegral`, `tendsto_integral_mulExpNegMulSq_comp`)

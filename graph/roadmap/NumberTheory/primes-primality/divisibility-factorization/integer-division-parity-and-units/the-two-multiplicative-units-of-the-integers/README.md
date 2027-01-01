@@ -12,6 +12,6 @@ Look at absolute values in the equation $uv=1$: two nonnegative integers must mu
 
 ## In Mathlib
 
-- [Among natural numbers only one is a unit](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Nat/Units.lean#L38 "Nat.isUnit_iff")
-- [The two possibilities in the group of integer units](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Int/Units.lean#L32 "Int.units_eq_one_or")
-- [The absolute-value test for an integer to be a unit](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Int/Order/Units.lean#L22 "Int.isUnit_iff_abs_eq")
+- [Among natural numbers only one is a unit](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Nat/Units.lean#L41 "Nat.isUnit_iff")
+- [The two possibilities in the group of integer units](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Ring/Int/Units.lean#L35 "Int.units_eq_one_or")
+- [The absolute-value test for an integer to be a unit](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Int/Order/Units.lean#L21 "Int.isUnit_iff_abs_eq")

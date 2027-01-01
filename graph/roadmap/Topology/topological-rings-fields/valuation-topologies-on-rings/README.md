@@ -12,7 +12,7 @@ The value scale need not be the real line. Comparisons with the invertible radii
 
 ## In Mathlib
 
-- [A valuation bundled with an additive uniformity whose zero neighbourhoods are determined by valuation balls](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Valued/ValuationTopology.lean#L123 "Valued")
-- [Agreement of the induced bundled valuation with the canonical valuation of a valuative relation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Valued/ValuativeRel.lean#L65 "IsValuativeTopology.v_eq_valuation")
-- [The copy of a ring associated to a chosen valuation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Valued/WithVal.lean#L43 "WithVal")
-- [Powers of elements of value less than one tend to zero for a multiplicatively Archimedean value group](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Valued/WithZeroMulInt.lean#L30 "Valued.tendsto_zero_pow_of_v_lt_one")
+- [A valuation bundled with an additive uniformity whose zero neighbourhoods are determined by valuation balls](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Valued/ValuationTopology.lean#L126 "Valued")
+- [Agreement of the induced bundled valuation with the canonical valuation of a valuative relation](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Valued/ValuativeRel.lean#L68 "IsValuativeTopology.v_eq_valuation")
+- [The copy of a ring associated to a chosen valuation](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Valued/WithVal.lean#L48 "WithVal")
+- [Powers of elements of value less than one tend to zero for a multiplicatively Archimedean value group](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Valued/WithZeroMulInt.lean#L33 "Valued.tendsto_zero_pow_of_v_lt_one")

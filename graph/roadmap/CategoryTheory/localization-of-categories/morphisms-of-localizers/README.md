@@ -12,5 +12,5 @@ For complexes, an exact functor that preserves quasi-isomorphisms can be applied
 
 ## In Mathlib
 
-- [The induced map between localized hom sets (`homMap`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Localization/HomEquiv.lean#L48 "CategoryTheory.LocalizerMorphism.homMap")
-- [Right resolutions of target objects (`RightResolution`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Localization/Resolution.lean#L56 "CategoryTheory.LocalizerMorphism.RightResolution")
+- [The induced map between localized hom sets (`homMap`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Localization/HomEquiv.lean#L51 "CategoryTheory.LocalizerMorphism.homMap")
+- [Right resolutions of target objects (`RightResolution`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Localization/Resolution.lean#L60 "CategoryTheory.LocalizerMorphism.RightResolution")

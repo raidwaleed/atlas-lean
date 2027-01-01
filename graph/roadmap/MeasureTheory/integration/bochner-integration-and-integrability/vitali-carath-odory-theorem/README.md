@@ -12,4 +12,4 @@ A strict upper bound is required even on the exceptional points of the original 
 
 ## In Mathlib
 
-- [`MeasureTheory.exists_upperSemicontinuous_lt_integral_gt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Bochner/VitaliCaratheodory.lean#L499 "MeasureTheory.exists_upperSemicontinuous_lt_integral_gt") — the upper semicontinuous minorant gives the strict approximation from below.
+- [`MeasureTheory.exists_upperSemicontinuous_lt_integral_gt`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Integral/Bochner/VitaliCaratheodory.lean#L498 "MeasureTheory.exists_upperSemicontinuous_lt_integral_gt") — the upper semicontinuous minorant gives the strict approximation from below.

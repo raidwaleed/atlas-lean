@@ -12,4 +12,4 @@ The common part of two terms can be read from their indices. For example, $2$ di
 
 ## In Mathlib
 
-- [`Nat.IsStrongDvdSequence.isDvdSequence`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/DvdSequence.lean#L86 "Nat.IsStrongDvdSequence.isDvdSequence") — in a strong divisibility sequence, $u_a$ divides $u_b$ whenever $a$ divides $b$.
+- [`Nat.IsStrongDvdSequence.isDvdSequence`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/DvdSequence.lean#L89 "Nat.IsStrongDvdSequence.isDvdSequence") — in a strong divisibility sequence, $u_a$ divides $u_b$ whenever $a$ divides $b$.

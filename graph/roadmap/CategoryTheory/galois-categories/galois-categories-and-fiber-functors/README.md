@@ -12,6 +12,6 @@ For example, forgetting the action takes a finite group-set to its underlying fi
 
 ## In Mathlib
 
-- The conditions on the category alone: [`CategoryTheory.PreGaloisCategory`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Galois/Basic.lean#L66 "CategoryTheory.PreGaloisCategory").
-- The conditions on the functor: [`CategoryTheory.PreGaloisCategory.FiberFunctor`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Galois/Basic.lean#L83 "CategoryTheory.PreGaloisCategory.FiberFunctor").
-- In a nonempty finite group-set, connectedness means transitivity: [`CategoryTheory.FintypeCat.Action.isConnected_iff_transitive`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Galois/Examples.lean#L153 "CategoryTheory.FintypeCat.Action.isConnected_iff_transitive").
+- The conditions on the category alone: [`CategoryTheory.PreGaloisCategory`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Galois/Basic.lean#L66 "CategoryTheory.PreGaloisCategory").
+- The conditions on the functor: [`CategoryTheory.PreGaloisCategory.FiberFunctor`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Galois/Basic.lean#L83 "CategoryTheory.PreGaloisCategory.FiberFunctor").
+- In a nonempty finite group-set, connectedness means transitivity: [`CategoryTheory.FintypeCat.Action.isConnected_iff_transitive`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Galois/Examples.lean#L156 "CategoryTheory.FintypeCat.Action.isConnected_iff_transitive").

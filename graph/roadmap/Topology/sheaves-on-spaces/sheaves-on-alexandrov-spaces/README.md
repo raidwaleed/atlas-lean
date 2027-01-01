@@ -12,4 +12,4 @@ In an Alexandrov space every point has a smallest open neighbourhood, so a sheaf
 
 ## In Mathlib
 
-- [The principal open set of a point, made of all points above it](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Sheaves/Alexandrov.lean#L41 "Alexandrov.principalOpen")
+- [The principal open set of a point, made of all points above it](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Sheaves/Alexandrov.lean#L44 "Alexandrov.principalOpen")

@@ -12,6 +12,6 @@ A set of fewer than κ generators gives a useful picture. To compare presentatio
 
 ## In Mathlib
 
-- [Sharply smaller cardinals and accessibility ranks (`SharplyLT`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Presentable/SharplyLT/Basic.lean#L52 "Cardinal.SharplyLT")
-- [Presentable objects and their preservation (`PreservesCardinalPresentable`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Presentable/PreservesCardinalPresentable.lean#L25 "CategoryTheory.Functor.PreservesCardinalPresentable")
-- [Accessible functors and the solution set condition (`of_isCardinalAccessible`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Presentable/SolutionSetCondition.lean#L32 "CategoryTheory.SolutionSetCondition.of_isCardinalAccessible")
+- [Sharply smaller cardinals and accessibility ranks (`SharplyLT`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Presentable/SharplyLT/Basic.lean#L53 "Cardinal.SharplyLT")
+- [Presentable objects and their preservation (`PreservesCardinalPresentable`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Presentable/PreservesCardinalPresentable.lean#L28 "CategoryTheory.Functor.PreservesCardinalPresentable")
+- [Accessible functors and the solution set condition (`of_isCardinalAccessible`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Presentable/SolutionSetCondition.lean#L33 "CategoryTheory.SolutionSetCondition.of_isCardinalAccessible")

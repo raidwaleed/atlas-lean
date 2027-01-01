@@ -12,4 +12,4 @@ For a rational prime viewed in the rational field, its archimedean size and its 
 
 ## In Mathlib
 
-- [For a nonzero field element, only finitely many finite places give an absolute value different from one](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Completion/FinitePlace.lean#L361 "NumberField.FinitePlace.hasFiniteMulSupport").
+- [For a nonzero field element, only finitely many finite places give an absolute value different from one](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/NumberField/Completion/FinitePlace.lean#L367 "NumberField.FinitePlace.hasFiniteMulSupport").

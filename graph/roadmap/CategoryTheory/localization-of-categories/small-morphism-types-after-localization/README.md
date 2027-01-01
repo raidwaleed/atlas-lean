@@ -12,5 +12,5 @@ Formal zigzags can use intermediate objects in a large universe. A small set of 
 
 ## In Mathlib
 
-- [Shrinking the hom types of a locally small localization (`hasLocalizationOfLocallySmall`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Localization/LocallySmall.lean#L36 "CategoryTheory.MorphismProperty.hasLocalizationOfLocallySmall")
-- [Small hom types between shifted objects (`HasSmallLocalizedShiftedHom`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Localization/SmallShiftedHom.lean#L47 "CategoryTheory.Localization.HasSmallLocalizedShiftedHom")
+- [Shrinking the hom types of a locally small localization (`hasLocalizationOfLocallySmall`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Localization/LocallySmall.lean#L39 "CategoryTheory.MorphismProperty.hasLocalizationOfLocallySmall")
+- [Small hom types between shifted objects (`HasSmallLocalizedShiftedHom`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Localization/SmallShiftedHom.lean#L50 "CategoryTheory.Localization.HasSmallLocalizedShiftedHom")

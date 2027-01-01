@@ -18,5 +18,5 @@ Sources:
 
 ## In Mathlib
 
-- [Cartesian product of two subsemigroups](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subsemigroup/Operations.lean#L457 "Subsemigroup.prod")
-- [Image and inverse image as an adjoint pair for inclusion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subsemigroup/Operations.lean#L228 "Subsemigroup.map_le_iff_le_comap")
+- [Cartesian product of two subsemigroups](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Subsemigroup/Operations.lean#L455 "Subsemigroup.prod")
+- [Image and inverse image as an adjoint pair for inclusion](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Subsemigroup/Operations.lean#L226 "Subsemigroup.map_le_iff_le_comap")

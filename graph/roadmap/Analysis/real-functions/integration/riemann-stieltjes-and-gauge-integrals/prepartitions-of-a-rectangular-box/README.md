@@ -12,7 +12,7 @@ Leaving gaps distinguishes a prepartition from a partition. Tags, when needed fo
 
 ## In Mathlib
 
-- [The lower and upper coordinate bounds defining a box](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/BoxIntegral/Box/Basic.lean#L77 "BoxIntegral.Box") (`Analysis/BoxIntegral/Box/Basic`)
-- [The lower part of a box cut by a coordinate hyperplane](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/BoxIntegral/Partition/Split.lean#L59 "BoxIntegral.Box.splitLower") (`Analysis/BoxIntegral/Partition/Split`)
-- [The prepartition obtained by splitting at the centre](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/BoxIntegral/Partition/SubboxInduction.lean#L47 "BoxIntegral.Prepartition.splitCenter") (`Analysis/BoxIntegral/Partition/SubboxInduction`)
-- [A prepartition equipped with tags](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/BoxIntegral/Partition/Tagged.lean#L41 "BoxIntegral.TaggedPrepartition") (`Analysis/BoxIntegral/Partition/Tagged`)
+- [The lower and upper coordinate bounds defining a box](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/BoxIntegral/Box/Basic.lean#L79 "BoxIntegral.Box") (`Analysis/BoxIntegral/Box/Basic`)
+- [The lower part of a box cut by a coordinate hyperplane](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/BoxIntegral/Partition/Split.lean#L62 "BoxIntegral.Box.splitLower") (`Analysis/BoxIntegral/Partition/Split`)
+- [The prepartition obtained by splitting at the centre](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/BoxIntegral/Partition/SubboxInduction.lean#L49 "BoxIntegral.Prepartition.splitCenter") (`Analysis/BoxIntegral/Partition/SubboxInduction`)
+- [A prepartition equipped with tags](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/BoxIntegral/Partition/Tagged.lean#L43 "BoxIntegral.TaggedPrepartition") (`Analysis/BoxIntegral/Partition/Tagged`)

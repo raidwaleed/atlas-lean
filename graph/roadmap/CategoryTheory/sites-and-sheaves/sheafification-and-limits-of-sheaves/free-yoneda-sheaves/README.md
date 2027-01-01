@@ -12,4 +12,4 @@ The copy of M indexed by the identity of X acts as a generator. Its images along
 
 ## In Mathlib
 
-- [The free Yoneda presheaf before sheafification — `CategoryTheory.Presheaf.freeYoneda`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Generator/Presheaf.lean#L34 "CategoryTheory.Presheaf.freeYoneda")
+- [The free Yoneda presheaf before sheafification — `CategoryTheory.Presheaf.freeYoneda`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Generator/Presheaf.lean#L37 "CategoryTheory.Presheaf.freeYoneda")

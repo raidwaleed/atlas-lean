@@ -13,8 +13,8 @@ Constant marginal cost of information means two independent samples cost twice o
 
 ## In Mathlib
 
-- [Kullback–Leibler divergence between two measures](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/InformationTheory/KullbackLeibler/Basic.lean#L55 "InformationTheory.klDiv"); for probability measures with $\mu \ll \nu$ and integrable log-likelihood ratio it is the divergence $D_{\mathrm{KL}}(\mu \,\|\, \nu)$ used here, and $\infty$ otherwise.
-- [Data processing inequality for a Markov kernel](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/InformationTheory/KullbackLeibler/DataProcessing.lean#L184 "InformationTheory.klDiv_comp_right_le"): pushing both measures through the same Markov kernel does not increase the divergence.
+- [Kullback–Leibler divergence between two measures](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/InformationTheory/KullbackLeibler/Basic.lean#L58 "InformationTheory.klDiv"); for probability measures with $\mu \ll \nu$ and integrable log-likelihood ratio it is the divergence $D_{\mathrm{KL}}(\mu \,\|\, \nu)$ used here, and $\infty$ otherwise.
+- [Data processing inequality for a Markov kernel](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/InformationTheory/KullbackLeibler/DataProcessing.lean#L187 "InformationTheory.klDiv_comp_right_le"): pushing both measures through the same Markov kernel does not increase the divergence.
 
 ## Sources
 

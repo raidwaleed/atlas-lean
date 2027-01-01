@@ -12,4 +12,4 @@ Unlike a measure on a σ-algebra, an outer measure can be evaluated on every sub
 
 ## In Mathlib
 
-- [`Mathlib/MeasureTheory/OuterMeasure/Operations`: suprema of outer measures evaluated on a set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/OuterMeasure/Operations.lean#L167 "MeasureTheory.OuterMeasure.sSup_apply")
+- [`Mathlib/MeasureTheory/OuterMeasure/Operations`: suprema of outer measures evaluated on a set](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/OuterMeasure/Operations.lean#L170 "MeasureTheory.OuterMeasure.sSup_apply")

@@ -12,4 +12,4 @@ This permits both finite types and countably infinite types. Counting a subset m
 
 ## In Mathlib
 
-- [Countability applied to the type of members of a set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Countable.lean#L47 "Set.Countable").
+- [Countability applied to the type of members of a set](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Set/Countable.lean#L51 "Set.Countable").

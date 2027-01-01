@@ -13,5 +13,5 @@ Left exactness tests finite systems of compatibility conditions. Right exactness
 
 ## In Mathlib
 
-- [Preservation for all finite indexing categories — `CategoryTheory.Limits.PreservesFiniteLimits`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Preserves/Finite.lean#L43 "CategoryTheory.Limits.PreservesFiniteLimits")
-- [Preservation of the terminal object — `CategoryTheory.Limits.IsTerminal.isTerminalObj`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Preserves/Shapes/Terminal.lean#L47 "CategoryTheory.Limits.IsTerminal.isTerminalObj")
+- [Preservation for all finite indexing categories — `CategoryTheory.Limits.PreservesFiniteLimits`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Preserves/Finite.lean#L46 "CategoryTheory.Limits.PreservesFiniteLimits")
+- [Preservation of the terminal object — `CategoryTheory.Limits.IsTerminal.isTerminalObj`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Preserves/Shapes/Terminal.lean#L48 "CategoryTheory.Limits.IsTerminal.isTerminalObj")

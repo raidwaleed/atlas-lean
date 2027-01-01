@@ -12,4 +12,4 @@ Polynomial approximation transfers information from coefficients in the dense su
 
 ## In Mathlib
 
-- [Approximation of roots from nearby polynomial coefficients](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Field/Approximation.lean#L52 "Polynomial.exists_roots_norm_sub_lt_of_norm_coeff_sub_lt") (`Analysis/Normed/Field/Approximation`)
+- [Approximation of roots from nearby polynomial coefficients](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Field/Approximation.lean#L58 "Polynomial.exists_roots_norm_sub_lt_of_norm_coeff_sub_lt") (`Analysis/Normed/Field/Approximation`)

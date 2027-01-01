@@ -18,4 +18,4 @@ Sources:
 
 ## In Mathlib
 
-- [The inverse-scalar membership test for a nonzero scalar in a group with zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Submonoid/Pointwise.lean#L36 "Submonoid.mem_pointwise_smul_iff_inv_smul_mem₀")
+- [The inverse-scalar membership test for a nonzero scalar in a group with zero](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Submonoid/Pointwise.lean#L36 "Submonoid.mem_pointwise_smul_iff_inv_smul_mem₀")

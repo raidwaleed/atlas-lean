@@ -25,4 +25,4 @@ Sources:
 
 ## In Mathlib
 
-- [The cross-product formula for coordinate triples with the Euclidean norm](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Angle/Unoriented/CrossProduct.lean#L41 "InnerProductGeometry.norm_toLp_symm_crossProduct")
+- [The cross-product formula for coordinate triples with the Euclidean norm](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Angle/Unoriented/CrossProduct.lean#L44 "InnerProductGeometry.norm_toLp_symm_crossProduct")

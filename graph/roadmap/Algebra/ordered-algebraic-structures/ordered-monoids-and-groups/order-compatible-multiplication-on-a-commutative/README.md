@@ -12,5 +12,5 @@ For natural numbers under multiplication, zero collapses all inputs to the same 
 
 ## In Mathlib
 
-- [Inheritance of ordered multiplication by subgroups](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subgroup/Order.lean#L84 "Subgroup.toIsOrderedMonoid")
-- [Pointwise ordered multiplication in families](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Pi.lean#L35 "Pi.isOrderedMonoid")
+- [Inheritance of ordered multiplication by subgroups](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Subgroup/Order.lean#L87 "Subgroup.toIsOrderedMonoid")
+- [Pointwise ordered multiplication in families](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/Pi.lean#L35 "Pi.isOrderedMonoid")

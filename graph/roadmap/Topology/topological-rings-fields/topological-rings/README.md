@@ -12,5 +12,5 @@ Continuity here is joint: controlling a product while both factors vary is a str
 
 ## In Mathlib
 
-- [Joint continuity of addition and multiplication for a possibly nonunital, nonassociative semiring](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Ring/Basic.lean#L51 "IsTopologicalSemiring")
-- [Residue rings with the discrete topology, including the modulus-zero convention](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Instances/ZMod.lean#L26 "ZMod.instDiscreteTopology")
+- [Joint continuity of addition and multiplication for a possibly nonunital, nonassociative semiring](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Ring/Basic.lean#L54 "IsTopologicalSemiring")
+- [Residue rings with the discrete topology, including the modulus-zero convention](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Instances/ZMod.lean#L29 "ZMod.instDiscreteTopology")

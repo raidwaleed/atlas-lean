@@ -12,8 +12,8 @@ In the first-order increment one factor varies while the other is fixed. The ord
 
 ## In Mathlib
 
-- [Differentiating the reciprocal away from zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Inv.lean#L56 "hasDerivAt_inv") (`Deriv/Inv`)
-- [The natural-power rule without commuting factors](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Pow.lean#L42 "HasStrictDerivAt.pow'") (`Deriv/Pow`)
-- [The derivative of an integer power](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/ZPow.lean#L62 "hasDerivAt_zpow") (`Deriv/ZPow`)
-- [The product rule for operator-valued derivatives into a normed algebra](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/FDeriv/Mul.lean#L171 "HasStrictFDerivAt.mul'") (`FDeriv/Mul`)
-- [The Fréchet derivative of an algebra-valued power](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/FDeriv/Pow.lean#L51 "HasStrictFDerivAt.pow'") (`FDeriv/Pow`)
+- [Differentiating the reciprocal away from zero](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/Deriv/Inv.lean#L58 "hasDerivAt_inv") (`Deriv/Inv`)
+- [The natural-power rule without commuting factors](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/Deriv/Pow.lean#L42 "HasStrictDerivAt.pow'") (`Deriv/Pow`)
+- [The derivative of an integer power](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/Deriv/ZPow.lean#L65 "hasDerivAt_zpow") (`Deriv/ZPow`)
+- [The product rule for operator-valued derivatives into a normed algebra](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/FDeriv/Mul.lean#L164 "HasStrictFDerivAt.mul'") (`FDeriv/Mul`)
+- [The Fréchet derivative of an algebra-valued power](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/FDeriv/Pow.lean#L51 "HasStrictFDerivAt.pow'") (`FDeriv/Pow`)

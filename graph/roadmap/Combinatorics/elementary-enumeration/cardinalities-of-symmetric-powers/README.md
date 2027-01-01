@@ -12,5 +12,5 @@ An unordered tuple records how often each kind occurs. This makes choosing a tup
 
 ## In Mathlib
 
-- [`Sym.natCard_sym_eq_multichoose`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Sym/NatCard.lean#L31 "Sym.natCard_sym_eq_multichoose") — Natural cardinality of a symmetric power.
-- [`Sym2.ncard_mk_fiber`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Sym/Sym2/Card.lean#L53 "Sym2.ncard_mk_fiber") — Counting the ordered representatives of an unordered pair.
+- [`Sym.natCard_sym_eq_multichoose`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Sym/NatCard.lean#L34 "Sym.natCard_sym_eq_multichoose") — Natural cardinality of a symmetric power.
+- [`Sym2.ncard_mk_fiber`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Sym/Sym2/Card.lean#L66 "Sym2.ncard_mk_fiber") — Counting the ordered representatives of an unordered pair.

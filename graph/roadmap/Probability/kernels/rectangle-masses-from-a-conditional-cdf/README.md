@@ -12,5 +12,5 @@ Thresholds reduce the second coordinate to yes-or-no events. Varying the input s
 
 ## In Mathlib
 
-- [`ProbabilityTheory.IsCondKernelCDF.toKernel`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Kernel/Disintegration/CDFToKernel.lean#L452 "ProbabilityTheory.IsCondKernelCDF.toKernel"): converting conditional Stieltjes functions into a kernel on the real line.
-- [`StieltjesFunction.measurable_measure`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Kernel/Disintegration/MeasurableStieltjes.lean#L54 "StieltjesFunction.measurable_measure"): measurable dependence of Stieltjes measures on their parameter.
+- [`ProbabilityTheory.IsCondKernelCDF.toKernel`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/Kernel/Disintegration/CDFToKernel.lean#L454 "ProbabilityTheory.IsCondKernelCDF.toKernel"): converting conditional Stieltjes functions into a kernel on the real line.
+- [`StieltjesFunction.measurable_measure`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/Kernel/Disintegration/MeasurableStieltjes.lean#L57 "StieltjesFunction.measurable_measure"): measurable dependence of Stieltjes measures on their parameter.

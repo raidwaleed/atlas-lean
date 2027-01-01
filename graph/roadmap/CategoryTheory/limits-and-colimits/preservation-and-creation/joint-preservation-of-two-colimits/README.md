@@ -12,4 +12,4 @@ Take two diagrams of sets and use cartesian product as the bifunctor. A pair of 
 
 ## In Mathlib
 
-- [The colimiting cofork from a bifunctor — `CategoryTheory.Limits.CokernelCofork.isColimitMapBifunctor`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Preserves/BifunctorCokernel.lean#L92 "CategoryTheory.Limits.CokernelCofork.isColimitMapBifunctor")
+- [The colimiting cofork from a bifunctor — `CategoryTheory.Limits.CokernelCofork.isColimitMapBifunctor`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Preserves/BifunctorCokernel.lean#L95 "CategoryTheory.Limits.CokernelCofork.isColimitMapBifunctor")

@@ -18,5 +18,5 @@ Sources:
 
 ## In Mathlib
 
-- [How the opposite tag acts on a product](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Opposites.lean#L221 "MulOpposite.op_mul")
-- [The opposite construction with an absorbing zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Opposite.lean#L38 "MulOpposite.instMonoidWithZero")
+- [How the opposite tag acts on a product](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Opposites.lean#L225 "MulOpposite.op_mul")
+- [The opposite construction with an absorbing zero](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Opposite.lean#L38 "MulOpposite.instMonoidWithZero")

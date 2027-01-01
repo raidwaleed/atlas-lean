@@ -12,4 +12,4 @@ The bound is excluded. Increasing it by one makes only the old bound eligible as
 
 ## In Mathlib
 
-- [A count up to a finite bound is at most the cardinality of the whole predicate](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/NatCount.lean#L28 "Nat.count_le_cardinal").
+- [A count up to a finite bound is at most the cardinality of the whole predicate](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/SetTheory/Cardinal/NatCount.lean#L27 "Nat.count_le_cardinal").

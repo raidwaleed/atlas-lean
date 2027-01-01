@@ -12,4 +12,4 @@ Fixing the scalars makes the involution linear. Applying it to the increment the
 
 ## In Mathlib
 
-- [Postcomposing a strict Fréchet derivative with the involution](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/FDeriv/Star.lean#L45 "HasStrictFDerivAt.star") (`FDeriv/Star`)
+- [Postcomposing a strict Fréchet derivative with the involution](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/FDeriv/Star.lean#L47 "HasStrictFDerivAt.star") (`FDeriv/Star`)

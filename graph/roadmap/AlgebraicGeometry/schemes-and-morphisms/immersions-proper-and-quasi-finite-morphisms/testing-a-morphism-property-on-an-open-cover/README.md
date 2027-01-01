@@ -12,7 +12,7 @@ For a property local on the target, one may check each restricted morphism inste
 
 ## In Mathlib
 
-- [Diagonals and open covers](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Morphisms/Constructors.lean#L67 "AlgebraicGeometry.HasAffineProperty.diagonal_of_openCover")
-- [Recognizing isomorphisms by a homeomorphism of spaces and a bijection on every stalk](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Morphisms/IsIso.lean#L32 "AlgebraicGeometry.isomorphisms_eq_stalkwise")
-- [Source-local closure for a chosen class of covering maps, with Zariski open covers as a special case](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Morphisms/LocalClosure.lean#L29 "AlgebraicGeometry.sourceLocalClosure")
-- [Building a scheme property from affine-coordinate tests](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Morphisms/RingHomProperties.lean#L105 "AlgebraicGeometry.affineLocally")
+- [Diagonals and open covers](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Morphisms/Constructors.lean#L70 "AlgebraicGeometry.HasAffineProperty.diagonal_of_openCover")
+- [Recognizing isomorphisms by a homeomorphism of spaces and a bijection on every stalk](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Morphisms/IsIso.lean#L35 "AlgebraicGeometry.isomorphisms_eq_stalkwise")
+- [Source-local closure for a chosen class of covering maps, with Zariski open covers as a special case](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Morphisms/LocalClosure.lean#L32 "AlgebraicGeometry.sourceLocalClosure")
+- [Building a scheme property from affine-coordinate tests](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Morphisms/RingHomProperties.lean#L110 "AlgebraicGeometry.affineLocally")

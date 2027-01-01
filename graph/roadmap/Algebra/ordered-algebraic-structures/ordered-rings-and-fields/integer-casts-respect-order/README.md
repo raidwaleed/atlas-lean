@@ -12,5 +12,5 @@ Adding one repeatedly cannot decrease a value. No strict positivity of one is as
 
 ## In Mathlib
 
-- [Lower bounds for natural numerals — `one_le_two`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Monoid/NatCast.lean#L44 "one_le_two")
-- [Integer bounds derived from membership in a scaled open interval — `IsStrictOrderedRing.int_mem_Icc_of_mul_mem_Ioo`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Ring/Interval.lean#L27 "IsStrictOrderedRing.int_mem_Icc_of_mul_mem_Ioo")
+- [Lower bounds for natural numerals — `one_le_two`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/Monoid/NatCast.lean#L47 "one_le_two")
+- [Integer bounds derived from membership in a scaled open interval — `IsStrictOrderedRing.int_mem_Icc_of_mul_mem_Ioo`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/Ring/Interval.lean#L30 "IsStrictOrderedRing.int_mem_Icc_of_mul_mem_Ioo")

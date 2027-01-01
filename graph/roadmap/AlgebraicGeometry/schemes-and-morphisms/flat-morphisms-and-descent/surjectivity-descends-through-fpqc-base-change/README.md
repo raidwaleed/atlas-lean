@@ -12,6 +12,6 @@ Changing the base along a surjective morphism cannot hide a point missed by the 
 
 ## In Mathlib
 
-- [A descent criterion from affine tests](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Morphisms/Descent.lean#L61 "AlgebraicGeometry.IsZariskiLocalAtTarget.descendsAlong")
-- [Descent of smoothness along the same base changes](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Morphisms/LocalFlatDescent.lean#L40 "AlgebraicGeometry.instDescendsAlongSchemeSmoothMinMorphismPropertySurjectiveFlatQuasiCompact")
-- [Surjectivity of a morphism on points](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Morphisms/UnderlyingMap.lean#L57 "AlgebraicGeometry.Surjective")
+- [A descent criterion from affine tests](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Morphisms/Descent.lean#L64 "AlgebraicGeometry.IsZariskiLocalAtTarget.descendsAlong")
+- [Descent of smoothness along the same base changes](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Morphisms/LocalFlatDescent.lean#L43 "AlgebraicGeometry.instDescendsAlongSchemeSmoothMinMorphismPropertySurjectiveFlatQuasiCompact")
+- [Surjectivity of a morphism on points](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Morphisms/UnderlyingMap.lean#L60 "AlgebraicGeometry.Surjective")

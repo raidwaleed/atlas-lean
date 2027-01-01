@@ -12,4 +12,4 @@ A coordinate outside both supports contributes zero; a coordinate inside their u
 
 ## In Mathlib
 
-- [The support of a finite sum is contained in the union of the summand supports](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finsupp/BigOperators.lean#L55 "Finset.support_sum_subset").
+- [The support of a finite sum is contained in the union of the summand supports](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Finsupp/BigOperators.lean#L60 "Finset.support_sum_subset").

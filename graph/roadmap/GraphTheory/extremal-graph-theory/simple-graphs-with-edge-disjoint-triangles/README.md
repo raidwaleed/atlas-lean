@@ -12,4 +12,4 @@ Triangles may meet at a vertex without violating the condition. Requiring every 
 
 ## In Mathlib
 
-- [`SimpleGraph.TripartiteFromTriangles.locallyLinear`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/SimpleGraph/Triangle/Tripartite.lean#L246 "SimpleGraph.TripartiteFromTriangles.locallyLinear") shows that the tripartite graph built from a finite family of triples is locally linear, hence has edge-disjoint triangles, if its explicit triangles are edge-disjoint and there are no accidental triangles.
+- [`SimpleGraph.TripartiteFromTriangles.locallyLinear`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Combinatorics/SimpleGraph/Triangle/Tripartite.lean#L256 "SimpleGraph.TripartiteFromTriangles.locallyLinear") shows that the tripartite graph built from a finite family of triples is locally linear, hence has edge-disjoint triangles, if its explicit triangles are edge-disjoint and there are no accidental triangles.

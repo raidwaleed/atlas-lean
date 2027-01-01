@@ -15,4 +15,4 @@ For $R\ne 0$, look along a ray from $c$. A point at distance $t>0$ moves along t
 
 ## In Mathlib
 
-- [Ptolemy’s inequality for four points](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Inversion/Basic.lean#L179 "EuclideanGeometry.mul_dist_le_mul_dist_add_mul_dist")
+- [Ptolemy’s inequality for four points](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Inversion/Basic.lean#L182 "EuclideanGeometry.mul_dist_le_mul_dist_add_mul_dist")

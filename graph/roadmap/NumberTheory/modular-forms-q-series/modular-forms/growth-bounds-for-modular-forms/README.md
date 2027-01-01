@@ -14,4 +14,4 @@ The maximum separates two regions. Above height one, the estimate is uniform in 
 
 ## In Mathlib
 
-- [`CuspFormClass.exists_bound`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ModularForms/Bounds.lean#L219 "CuspFormClass.exists_bound") — for a cusp form, which vanishes at the cusps, a constant times $y^{-k/2}$ bounds its norm at height $y$.
+- [`CuspFormClass.exists_bound`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/ModularForms/Bounds.lean#L222 "CuspFormClass.exists_bound") — for a cusp form, which vanishes at the cusps, a constant times $y^{-k/2}$ bounds its norm at height $y$.

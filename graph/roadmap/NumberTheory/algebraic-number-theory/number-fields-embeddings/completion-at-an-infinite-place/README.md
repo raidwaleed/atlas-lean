@@ -12,5 +12,5 @@ A real place gives a completion isomorphic as a ring to $\mathbb R$, whereas a c
 
 ## In Mathlib
 
-- [The ring isomorphism with the reals at a real place](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Completion/InfinitePlace.lean#L332 "NumberField.InfinitePlace.Completion.ringEquivRealOfIsReal").
-- [The ring isomorphism with the complex numbers at a complex place](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Completion/InfinitePlace.lean#L307 "NumberField.InfinitePlace.Completion.ringEquivComplexOfIsComplex").
+- [The ring isomorphism with the reals at a real place](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/NumberField/Completion/InfinitePlace.lean#L338 "NumberField.InfinitePlace.Completion.ringEquivRealOfIsReal").
+- [The ring isomorphism with the complex numbers at a complex place](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/NumberField/Completion/InfinitePlace.lean#L313 "NumberField.InfinitePlace.Completion.ringEquivComplexOfIsComplex").

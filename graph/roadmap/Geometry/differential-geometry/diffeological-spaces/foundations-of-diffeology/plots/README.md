@@ -19,5 +19,5 @@ A plot describes a family of points of $X$ using Euclidean parameters. The axiom
 
 ## In Mathlib
 
-- [Plot data on open subsets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Diffeology/Basic.lean#L286 "DiffeologicalSpace.CorePlotsOn")
-- [Constructing a diffeology from such data](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Diffeology/Basic.lean#L321 "DiffeologicalSpace.ofCorePlotsOn")
+- [Plot data on open subsets](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Diffeology/Basic.lean#L294 "DiffeologicalSpace.CorePlotsOn")
+- [Constructing a diffeology from such data](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Diffeology/Basic.lean#L329 "DiffeologicalSpace.ofCorePlotsOn")

@@ -12,4 +12,4 @@ The two inputs may vary separately. Taking them to be the same input recovers th
 
 ## In Mathlib
 
-- [`ProbabilityTheory.Kernel.prod`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Kernel/Composition/Prod.lean#L49 "ProbabilityTheory.Kernel.prod"): product of two transitions starting at the same input.
+- [`ProbabilityTheory.Kernel.prod`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/Kernel/Composition/Prod.lean#L51 "ProbabilityTheory.Kernel.prod"): product of two transitions starting at the same input.

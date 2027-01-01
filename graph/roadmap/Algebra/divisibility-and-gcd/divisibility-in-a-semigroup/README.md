@@ -12,5 +12,5 @@ The order of the two factors matters when multiplication is not commutative.
 
 ## In Mathlib
 
-- [In a semigroup with zero, zero divides exactly zero — `zero_dvd_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Divisibility.lean#L36 "zero_dvd_iff")
-- [Left distributivity makes a common divisor divide the sum — `dvd_add`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Divisibility/Basic.lean#L60 "dvd_add")
+- [In a semigroup with zero, zero divides exactly zero — `zero_dvd_iff`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Divisibility.lean#L39 "zero_dvd_iff")
+- [Left distributivity makes a common divisor divide the sum — `dvd_add`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Ring/Divisibility/Basic.lean#L63 "dvd_add")

@@ -12,7 +12,7 @@ A property can test the endpoints, the arrow itself, or both. Closure under comp
 
 ## In Mathlib
 
-- [Closure under composition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/MorphismProperty/Composition.lean#L115 "CategoryTheory.MorphismProperty.IsStableUnderComposition")
-- [Testing injectivity of the underlying function](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/MorphismProperty/Concrete.lean#L39 "CategoryTheory.MorphismProperty.injective")
-- [Test a morphism by prescribed properties of its source and target](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/MorphismProperty/OfObjectProperty.lean#L29 "CategoryTheory.MorphismProperty.ofObjectProperty")
-- [Isomorphisms in a functor category are detected componentwise](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/MorphismProperty/FunctorCategory.lean#L84 "CategoryTheory.MorphismProperty.functorCategory_isomorphisms")
+- [Closure under composition](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/MorphismProperty/Composition.lean#L117 "CategoryTheory.MorphismProperty.IsStableUnderComposition")
+- [Testing injectivity of the underlying function](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/MorphismProperty/Concrete.lean#L42 "CategoryTheory.MorphismProperty.injective")
+- [Test a morphism by prescribed properties of its source and target](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/MorphismProperty/OfObjectProperty.lean#L31 "CategoryTheory.MorphismProperty.ofObjectProperty")
+- [Isomorphisms in a functor category are detected componentwise](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/MorphismProperty/FunctorCategory.lean#L87 "CategoryTheory.MorphismProperty.functorCategory_isomorphisms")

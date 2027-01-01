@@ -12,6 +12,6 @@ The product of two sets has an element for each ordered pair. The projections re
 
 ## In Mathlib
 
-- [Cones on the binary product diagram](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/BinaryProducts/BinaryFan.lean#L35 "CategoryTheory.Limits.BinaryFan")
-- [The binary product comparison map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/BinaryProducts/ProdComparison.lean#L46 "CategoryTheory.Limits.prodComparison")
-- [The two indices of a binary diagram](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/BinaryProducts/WalkingPair.lean#L32 "CategoryTheory.Limits.WalkingPair")
+- [Cones on the binary product diagram](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Shapes/BinaryProducts/BinaryFan.lean#L39 "CategoryTheory.Limits.BinaryFan")
+- [The binary product comparison map](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Shapes/BinaryProducts/ProdComparison.lean#L50 "CategoryTheory.Limits.prodComparison")
+- [The two indices of a binary diagram](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Shapes/BinaryProducts/WalkingPair.lean#L36 "CategoryTheory.Limits.WalkingPair")

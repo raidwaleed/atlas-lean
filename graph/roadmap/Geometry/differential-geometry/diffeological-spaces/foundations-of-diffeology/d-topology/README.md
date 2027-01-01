@@ -19,4 +19,4 @@ The space may have no coordinates of its own. A plot lets us test a proposed ope
 
 ## In Mathlib
 
-- [Compatibility of a given topology with the D-topology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Diffeology/Basic.lean#L355 "Diffeology.IsDTopologyCompatible")
+- [Compatibility of a given topology with the D-topology](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Diffeology/Basic.lean#L363 "Diffeology.IsDTopologyCompatible")
