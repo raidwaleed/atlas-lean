@@ -10,9 +10,9 @@ with the boundary condition $f(m,\mathbf{x},\mathbf{v})=\int f\,dQ(m,\mathbf{x},
 
 **Hypotheses on $Q$.** (i) Skew-detailed balance: $\tilde\pi(m,\mathbf{x},\mathbf{v})\,Q(m,\mathbf{x},\mathbf{v};j,d\mathbf{y},\mathbf{w})\,d\mathbf{x}=\tilde\pi(j,\mathbf{y},-\mathbf{w})\,Q(j,\mathbf{y},-\mathbf{w};m,d\mathbf{x},-\mathbf{v})\,d\mathbf{y}$. (ii) Flux preservation: $\int\sum_{\mathbf{w}}(\mathbf{w}\cdot n(j,\mathbf{y}))\,Q(m,\mathbf{x},\mathbf{v};j,d\mathbf{y},\mathbf{w})=-\mathbf{v}\cdot n(m,\mathbf{x})$, with $n$ the outward unit normal. (iii) Jumps a.s. never land on paths that run into corners.
 
-**Statement.** Suppose $\mathcal{F}$ is finite, $\tilde\pi(m,\cdot,\mathbf{v})\in C^1(\Omega_m^o)$ and $\tilde\pi>0$, each $Q(m,\mathbf{x},\mathbf{v};\cdot)$ has compact support, the expected number of flips and boundary jumps on $[0,t]$ is finite for all $t$ and all starting points, and the initial law of $(m,\mathbf{x})$ has a density. If (i)–(iii) hold, the zig-zag process has stationary distribution $\tilde\pi$.
+**Statement.** Suppose $\mathcal{F}$ is finite, $\tilde\pi(m,\cdot,\mathbf{v})\in C^1(\Omega_m^o)$ and $\tilde\pi>0$, $\tilde\pi(m,\cdot,\mathbf{v})$ extends continuously to the non-corner points of $\partial\Omega_m$ and (i) is read with these boundary values (assumed here; source not consulted), each $Q(m,\mathbf{x},\mathbf{v};\cdot)$ has compact support, the expected number of flips and boundary jumps on $[0,t]$ is finite for all $t$ and all starting points, and the initial law of $(m,\mathbf{x})$ has a density. If (i)–(iii) hold, the zig-zag process has stationary distribution $\tilde\pi$.
 
-Ergodicity follows if the restricted single-domain zig-zag processes are ergodic and $Q$ moves mass between domains along a cycle of ordered pairs spanning the support of $\tilde\pi$.
+Ergodicity follows if the restricted single-domain zig-zag processes are ergodic and $Q$ moves mass between domains along a cycle of ordered pairs spanning the support of $\tilde\pi$, each step of the cycle being taken with positive probability from a set of exit states of positive boundary flux (assumed here; source not consulted).
 
 ## Expansion
 
