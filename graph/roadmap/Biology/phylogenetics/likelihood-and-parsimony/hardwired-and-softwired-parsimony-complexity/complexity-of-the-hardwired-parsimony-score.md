@@ -22,7 +22,7 @@ None.
 - Check in the source, at Corollaries 3.2, 3.3 and 3.4, the statement of each of the three items and its conditions: the class of networks, which of the number $p$ of states and the character are fixed and which are part of the input, and the meaning of APX-hardness and of the approximation ratios.
 - Divide the page into one page for each result.
 
-Hardness for $p \ge 3$ is the reverse reduction, from multiterminal cut with three terminals, in which leaves of one state take the place of a terminal; the score does not depend on edge orientation. The approximation ratios and the fixed-parameter algorithm are inherited from multiterminal cut and from multicut parameterized by cut size.
+Hardness for every fixed $p \ge 3$ is the reverse reduction: from a multiterminal cut instance with $p$ terminals, replace each terminal by leaves of one state attached to its neighbours and suppress degree-2 nodes; the score does not depend on edge orientation. This is an outline: an edge between two terminals is cut in every solution and is counted apart, and it remains to show how to keep the result a network, connected and without parallel edges, and how to root it. The approximation ratios and the fixed-parameter algorithm are inherited from multiterminal cut and from multicut parameterized by cut size.
 
 ## Sources
 

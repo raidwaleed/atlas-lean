@@ -21,13 +21,15 @@ The zero row sum matrices $Q$ with $D(\pi)Q=Q^TD(\pi)$ form a Jordan algebra $\m
 
 ## Remarks
 
+For $n\ge3$ the ordinary product of two matrices of $\mathrm{GTR}_\pi$ need not lie in $\mathrm{GTR}_\pi$, and $\mathrm{GTR}_\pi^+$ is not a Lie–Markov model, that is, $\mathrm{GTR}_\pi$ is not closed under the commutator $AB-BA$: such a commutator $C$ satisfies $D(\pi)C=-C^TD(\pi)$, so it lies in $\mathrm{GTR}_\pi$ only if it is $0$. This is not part of the formal statement.
+
 The source's claims beyond the statement above.
 
 For $n=2$ every rate matrix with $q_{12}>0$ and $q_{21}>0$ is time-reversible, with $\pi$ proportional to $(q_{21},q_{12})$.
 
 The symmetry is imposed on the exchangeabilities, not on the stationary distribution. With $S$ chosen to have zero diagonal, $Q(S,\pi)$ the zero-row-sum matrix with off-diagonal entries $s_{ij}\pi_j$, and $e_iK_\sigma=e_{\sigma(i)}$, the condition is $K_\sigma^{-1}Q(S,\pi)K_\sigma=Q(S,\pi K_\sigma)$ for every $\sigma\in G$. Indeed the off-diagonal entries give exactly the invariance of $S$ since each $\pi_j$ is positive. The action preserves the union over $\pi$, not necessarily an individual slice. This is the distinction from the equivariant models of Draisma and Kuttler noted in Section 3.1 of the source.
 
-For the group $G=D_4$ of the permutations of $A,C,G,T$ that preserve the partition $\{\{A,G\},\{C,T\}\}$, the model $\mathrm{TR}_G^+$ is the HKY model, which is not uniformization stable.
+For the group $G=D_4$ of the permutations of $A,C,G,T$ that preserve the partition $\{\{A,G\},\{C,T\}\}$, the model $\mathrm{TR}_G^+$ is the HKY model, which is not uniformization stable, since the span of the model $\mathrm{HKY}_\pi=\mathrm{TR}^+_{(\pi,G)}$ is not a Jordan algebra when $\pi_A+\pi_G\ne\pi_C+\pi_T$.
 
 ## Sources
 
