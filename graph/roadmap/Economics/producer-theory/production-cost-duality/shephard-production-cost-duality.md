@@ -1,6 +1,6 @@
 # Shephard's production–cost duality theorem
 
-Let $L$ be a regular input requirement correspondence on $Y$ with cost function $C$ and cost correspondence $X^{\circ}$, as in [Regular input requirement sets and the cost correspondence](input-requirement-and-cost-correspondence.md).
+Let $Y \subseteq \mathbb{R}^m$ be any set of output vectors, and let $L$ be a regular input requirement correspondence on $Y$ with $n$ inputs, with cost function $C$ and cost correspondence $X^{\circ}$. The terms are those of [Regular input requirement sets and the cost correspondence](input-requirement-and-cost-correspondence.md), here without the condition that $Y$ lies in $\mathbb{R}^m_{+}$.
 
 1. (Properties.) For each $y \in Y$, the function $C(y, \cdot)$ on $\mathbb{R}^n_{++}$ is nonnegative, nondecreasing and continuous; for each $w \in \mathbb{R}^n_{++}$, the function $C(\cdot, w)$ is nondecreasing on $Y$.
 2. (Recovery.) For each $y \in Y$,
@@ -13,33 +13,28 @@ Let $L$ be a regular input requirement correspondence on $Y$ with cost function 
 
     defines a regular input requirement correspondence on $Y$ whose cost function is $c$, and $L^{c}$ is the only regular input requirement correspondence with cost function $c$.
 
-4. (Shephard's lemma.) For $y \in Y$ and $w \in \mathbb{R}^n_{++}$, the set $X^{\circ}(y, w)$ is the superdifferential of $C(y, \cdot)$ at $w$; in particular, if $C(y, \cdot)$ is differentiable at $w$, then $X^{\circ}(y, w) = \lbrace \nabla_w C(y, w) \rbrace$.
+4. (Shephard's lemma.) For $y \in Y$ and $w \in \mathbb{R}^n_{++}$,
+
+    $$X^{\circ}(y, w) = \lbrace x \in \mathbb{R}^n : C(y, w') \le C(y, w) + x \cdot (w' - w) \text{ for all } w' \in \mathbb{R}^n_{++} \rbrace,$$
+
+    the superdifferential of $C(y, \cdot)$ at $w$. If $C(y, \cdot)$ is differentiable at $w$, then $X^{\circ}(y, w) = \lbrace \nabla_w C(y, w) \rbrace$.
 
 ## Remarks
 
-The technology and its cost function carry the same information: the technology can be recovered from its cost function, and the cost functions of regular technologies are exactly the functions that are nonnegative and nondecreasing in output as well as nondecreasing, homogeneous of degree one and concave in input prices. For fixed $y$, the function $C(y, \cdot)$ is the cost function $w \mapsto \inf \lbrace w \cdot x : x \in V \rbrace$ of the nonempty set $V = L(y) \subseteq \mathbb{R}^n_{+}$, so its concavity and degree-one homogeneity are [The cost function is concave on nonnegative prices](../cost-function/concave-on-cost-fn-nonneg.md) and [The cost function is homogeneous of degree one](../cost-function/cost-fn-smul.md); part 1 records the remaining properties.
+The technology and its cost function carry the same information: the technology can be recovered from its cost function, and the cost functions of regular technologies are exactly the functions that are nonnegative and nondecreasing in output as well as nondecreasing, homogeneous of degree one and concave in input prices. For fixed $y$, the function $C(y, \cdot)$ is the cost function $w \mapsto \inf \lbrace w \cdot x : x \in V \rbrace$ of the nonempty set $V = L(y) \subseteq \mathbb{R}^n_{+}$, so its concavity and degree-one homogeneity are [The cost function is concave on nonnegative prices](../cost-function/concave-on-cost-fn-nonneg.md) and [The cost function is homogeneous of degree one](../cost-function/cost-fn-smul.md); part 1 records the remaining properties. Part 2 is the recovery, and part 3 gives the converse in the word "exactly". This is not part of the formal statement.
 
-## Depends on
+## Proof sketch
 
-- [Regular input requirement sets and the cost correspondence](input-requirement-and-cost-correspondence.md)
-- [Cost function](../cost-function/cost-fn.md)
+(outline; not compared with the source's proof)
 
-## Proof depends on
-
-- [The cost function is concave on nonnegative prices](../cost-function/concave-on-cost-fn-nonneg.md)
-- [The cost function is homogeneous of degree one](../cost-function/cost-fn-smul.md)
-- [Strict separation of a point from a closed convex set](../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md)
-- [Hahn–Banach separation of an open convex set from a disjoint convex set](../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md)
-- [Shephard's lemma in infimum form](../../consumer-theory/shephard-s-lemma/has-fderiv-at-expenditure-eq-hicksian-de.md)
-
-## Expansion
-
-A good expansion replaces this page by four planned pages: properties (part 1), recovery (part 2), characterization of cost functions (part 3) and Shephard's lemma for the cost correspondence (part 4). A proof must establish the following steps.
+A proof can go through the following steps.
 
 1. (Properties.) $C(y, \cdot)$ is a pointwise minimum of the linear functions $w \mapsto w \cdot x$ over $x \in L(y) \subseteq \mathbb{R}^n_{+}$, which gives nonnegativity and monotonicity in $w$; nestedness of $L$ gives monotonicity in $y$. [The cost function is concave on nonnegative prices](../cost-function/concave-on-cost-fn-nonneg.md) makes $C(y, \cdot)$ continuous on the open set $\mathbb{R}^n_{++}$.
 2. (Recovery.) The inclusion of $L(y)$ in the right-hand side is immediate. Conversely, a point $x \in \mathbb{R}^n_{+}$ outside the closed convex set $L(y)$ is strictly separated from it by some $w$; free disposal forces $w \ge 0$, and replacing $w$ by $w + \varepsilon (1, \dots, 1)$ for small $\varepsilon > 0$ keeps the separation strict and gives $w \cdot x < C(y, w)$ for some $w \in \mathbb{R}^n_{++}$.
 3. (Converse.) A finite concave function on the open set $\mathbb{R}^n_{++}$ has a nonempty superdifferential at every point: its hypograph is convex with nonempty interior, the Hahn–Banach theorem gives a supporting hyperplane at $(w, c(y, w))$, and this hyperplane is not vertical because $w$ is an interior point of the domain. For a supergradient $x$ of $c(y, \cdot)$ at $w$, monotonicity gives $x \ge 0$ and homogeneity gives $w \cdot x = c(y, w)$ and $w' \cdot x \ge c(y, w')$ for all $w'$; hence $x \in L^{c}(y)$ attains the value $c(y, w)$. Closedness, convexity and free disposal of $L^{c}(y)$ are immediate, nestedness follows from monotonicity of $c$ in $y$, and uniqueness follows from the recovery formula of part 2.
-4. (Shephard's lemma.) By homogeneity of degree one, the superdifferential at $w$ of the support function $C(y, \cdot)$ of the closed convex set $L(y)$ is the set of points of $L(y)$ at which $w \cdot x$ attains its minimum; when $C(y, \cdot)$ is differentiable at $w$, [Shephard's lemma in infimum form](../../consumer-theory/shephard-s-lemma/has-fderiv-at-expenditure-eq-hicksian-de.md) (with constraint set $X = L(y)$) gives $X^{\circ}(y, w) = \lbrace \nabla_w C(y, w) \rbrace$.
+4. (Shephard's lemma; derived here from the prerequisites; not the source's proof.) A cost minimizer satisfies the supergradient inequality by comparison at every positive price. Conversely, a supergradient $x$ is nonnegative by monotonicity, and testing at $tw$ with $0<t<1$ and $t>1$ gives $w\cdot x=C(y,w)$. The supergradient inequality and recovery then give $x\in L(y)$. For the differentiable case, apply [Shephard's lemma in infimum form](../../consumer-theory/shephard-s-lemma/has-fderiv-at-expenditure-eq-hicksian-de.md) with $X=L(y)$, constant utility zero, and target zero, so each minimizer equals the gradient.
+
+The proof uses [The cost function is concave on nonnegative prices](../cost-function/concave-on-cost-fn-nonneg.md), [The cost function is homogeneous of degree one](../cost-function/cost-fn-smul.md), [Strict separation of a point from a closed convex set](../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md), [Hahn–Banach separation of an open convex set from a disjoint convex set](../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md) and [Shephard's lemma in infimum form](../../consumer-theory/shephard-s-lemma/has-fderiv-at-expenditure-eq-hicksian-de.md).
 
 ## Sources
 

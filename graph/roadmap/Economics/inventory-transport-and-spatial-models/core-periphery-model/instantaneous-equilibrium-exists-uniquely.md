@@ -12,16 +12,9 @@ In [Krugman's core–periphery model](krugman-core-periphery-model.md), write $\
 
     where $R(Y, \Delta) = (Y + \phi\Delta)/(\phi Y + \Delta)$, $Y(u) = (u + x)/(1 + xu)$ and $\Delta(z) = (z + \phi)/(\phi z + 1)$.
 
+## Proof sketch
 
-## Depends on
-
-- [Krugman's core–periphery model](krugman-core-periphery-model.md)
-
-## Proof depends on
-
-- [Constant mobile expenditure in the core–periphery model](constant-mobile-expenditure.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
-- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+The proof uses [Constant mobile expenditure in the core–periphery model](constant-mobile-expenditure.md), [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md) and [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md).
 
 ## Sources
 

@@ -8,13 +8,15 @@ In [persuasion of a privately informed receiver](persuasion-mechanisms-for-a-pri
 
 ## Proof sketch
 
+(outline; not compared with the source's proof)
+
 *Necessity.* Truth telling by types $r < \hat r$ gives
 
 $$
 -q_\pi(r)(\hat r - r) \le U_\pi(\hat r) - U_\pi(r) \le -q_\pi(\hat r)(\hat r - r),
 $$
 
-so $q_\pi$ is nonincreasing and $U_\pi$ has derivative $-q_\pi$ almost everywhere; integrating from $r$ to $1$ gives $U_\pi(1) - U_\pi(r) = -\int_r^1 q_\pi$. Type $1$ can secure his largest attainable utility $0$ by never acting, and type $0$ can secure his largest attainable utility $\mathbb{E}[\omega]$ by always acting, so $U_\pi(1) = 0$ and $U_\pi(0) = \mathbb{E}[\omega]$.
+so $q_\pi$ is nonincreasing and $U_\pi$ is Lipschitz with derivative $-q_\pi$ almost everywhere; integrating from $r$ to $1$ gives $U_\pi(1) - U_\pi(r) = -\int_r^1 q_\pi$. Type $1$ can secure his largest attainable utility $0$ by never acting, and type $0$ can secure his largest attainable utility $\mathbb{E}[\omega]$ by always acting, so $U_\pi(1) = 0$ and $U_\pi(0) = \mathbb{E}[\omega]$.
 
 *Sufficiency.* By 1 and 2, $U_\pi(r, \hat r, 0, 1) = U_\pi(\hat r) + q_\pi(\hat r)(\hat r - r)$ is single-peaked in $\hat r$ with peak at $\hat r = r$, which gives the truthful and obedient comparisons. Reporting $1$ and $0$ gives
 
@@ -39,14 +41,6 @@ and single-peakedness bounds it by
 $$
 \mathbb{E}[\omega] - r - \min\{U_\pi(r, 0, 0, 1), U_\pi(r, 1, 0, 1)\} \le \max\{0, \mathbb{E}[\omega] - r\} \le U_\pi(r).
 $$
-
-## Depends on
-
-- [Persuasion mechanisms for a privately informed receiver](persuasion-mechanisms-for-a-privately-informed-receiver.md)
-
-## Proof depends on
-
-None: the proof uses only the definitions.
 
 ## Sources
 

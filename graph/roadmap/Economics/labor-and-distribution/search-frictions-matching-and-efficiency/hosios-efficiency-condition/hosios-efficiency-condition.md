@@ -1,28 +1,47 @@
 # Hosios efficiency condition for search and matching markets
 
-Search equilibrium satisfies the planner's steady-state optimality condition exactly when the worker's bargaining share equals the matching elasticity with respect to unemployment. Precisely, in the [random search and matching model](random-search-matching-model.md), let $\theta^*\gt 0$ be an equilibrium tightness. Then $\theta^*$ satisfies the planner's steady-state optimality condition, that is, it is a planner steady-state tightness, if and only if
+In the [random search and matching model](random-search-matching-model.md), let $\beta$ be the worker's bargaining share, $y$ the output of a filled job, $z$ the flow value of unemployment, $c$ the flow cost of a vacancy, $r$ the discount rate and $\delta$ the separation rate, with $0\lt\beta\lt 1$, $z\lt y$ and $c,r,\delta\gt 0$.
 
-$$\beta=\eta(\theta^*).$$
+A *matching function* is a map $M:\mathbb R^2\to\mathbb R$ that on $(0,\infty)^2$ is continuously differentiable, concave, homogeneous of degree one and strictly increasing in each argument, with $M_u,M_v\gt 0$ there. For $\theta\gt 0$ put
 
-This is the continuous-time version with a positive discount rate $r$. Hosios (1990) derives the sharing rule in a discrete-time model with a zero discount rate, by comparing steady states; Acemoglu's lecture notes and the survey of Rogerson, Shimer and Wright give the condition with discounting.
+$$q(\theta)=M(1/\theta,1),\qquad \eta(\theta)=-\frac{\theta q'(\theta)}{q(\theta)}.$$
 
-In particular, for a Cobb–Douglas matching function $M(u,v)=Au^{\eta}v^{1-\eta}$ with $A\gt 0$ and $0\lt \eta\lt 1$, the elasticity $\eta(\theta)=\eta$ is constant, so an equilibrium tightness $\theta^*\gt 0$ is a planner steady-state tightness if and only if $\beta=\eta$.
+An *equilibrium tightness* of $M$ is a $\theta\gt 0$ satisfying the job-creation condition
 
-## Depends on
+$$(1-\beta)(y-z)=\frac{c}{q(\theta)}\big(r+\delta+\beta\theta q(\theta)\big),$$
 
-- [Random search and matching model](random-search-matching-model.md)
+and a *planner steady-state tightness* of $M$ is a $\theta\gt 0$ satisfying the planner's steady-state optimality condition
 
-## Proof
+$$(1-\eta(\theta))(y-z)=\frac{c}{q(\theta)}\big(r+\delta+\eta(\theta)\theta q(\theta)\big).$$
 
-*Planner condition.* With current-value Hamiltonian $H=y(1-u)+zu-c\theta u+\mu\big(\delta(1-u)-\theta q(\theta)u\big)$ and $\frac{d}{d\theta}\theta q(\theta)=(1-\eta(\theta))q(\theta)$, the condition $\partial H/\partial\theta=0$ gives $\mu=-c/\big((1-\eta)q\big)$, and the steady-state costate equation $r\mu=\partial H/\partial u$ gives $\mu(r+\delta+\theta q)=-(y-z)-c\theta$. Eliminating $\mu$ yields the planner's steady-state optimality condition that defines a planner steady-state tightness on the model page.
+**Theorem.**
 
-*Equivalence.* Suppose $\theta^*$ satisfies the job-creation condition. Subtracting it from the planner condition at $\theta^*$ shows that $\theta^*$ satisfies the planner condition if and only if
+1. Let $M$ be a matching function and $\theta^*$ an equilibrium tightness of $M$. Then $\theta^*$ is a planner steady-state tightness of $M$ if and only if $\beta=\eta(\theta^*)$.
+2. Let $M(u,v)=Au^{\eta}v^{1-\eta}$ with $A\gt 0$ and $0\lt\eta\lt 1$ (Cobb–Douglas). Then $M$ has exactly one equilibrium tightness $\theta_1$ and exactly one planner steady-state tightness $\theta_2$, and $\theta_1=\theta_2$ if and only if $\beta=\eta$.
+
+## Remarks
+
+Search equilibrium satisfies the planner's steady-state optimality condition exactly when the worker's bargaining share equals the matching elasticity with respect to unemployment. This is part 1 in words.
+
+This is the continuous-time version with a positive discount rate $r$. Hosios (1990) derives the sharing rule in a discrete-time model with a zero discount rate, by comparing steady states; Acemoglu's lecture notes and the survey of Rogerson, Shimer and Wright give the condition with discounting. The entries under "Sources" name the places. This is not part of the formal statement.
+
+## Proof sketch
+
+(derived here from the prerequisites; not the source's proof)
+
+The planner’s current-value Hamiltonian is $H=y(1-u)+zu-c\theta u+\mu[\delta(1-u)-\theta q(\theta)u]$. Since $(\theta q(\theta))^{\prime}=(1-\eta(\theta))q(\theta)$ and steady-state unemployment is positive, $H_\theta=0$ gives $\mu=-c/[(1-\eta(\theta))q(\theta)]$. The stationary costate equation $r\mu=H_u$ gives $\mu(r+\delta+\theta q(\theta))=-(y-z)-c\theta$. Substitution yields the planner condition above.
+
+*Part 1.* Suppose $\theta^*$ satisfies the job-creation condition. Subtracting it from the planner condition at $\theta^*$ shows that $\theta^*$ satisfies the planner condition if and only if
 
 $$\big(\beta-\eta(\theta^*)\big)(y-z)=\big(\eta(\theta^*)-\beta\big)c\theta^*,\quad\text{that is}\quad\big(\beta-\eta(\theta^*)\big)(y-z+c\theta^*)=0.$$
 
 Since $y-z+c\theta^*\gt 0$, this holds exactly when $\beta=\eta(\theta^*)$.
 
-*Cobb–Douglas case.* Here $M(1/\theta,1)=A\theta^{-\eta}$, so $q(\theta)=A\theta^{-\eta}$, $\theta q'(\theta)/q(\theta)=-\eta$, and $\eta(\theta)=\eta$ for every $\theta$; $M$ is continuously differentiable, concave, homogeneous of degree one, and strictly increasing in both arguments, so it satisfies the model's assumptions. The equivalence above at $\theta^*$ then reads $\beta=\eta$. $\blacksquare$
+*Part 2.* Here $q(\theta)=A\theta^{-\eta}$ and $\eta(\theta)=\eta$ for every $\theta\gt 0$, and $M$ is a matching function. With $b=\beta$ for the job-creation condition and $b=\eta$ for the planner condition, each condition reads
+
+$$(1-b)(y-z)=\frac{c(r+\delta)}{A}\theta^{\eta}+bc\theta.$$
+
+The left side is positive, and the right side is continuous and strictly increasing in $\theta$, from $0$ to $\infty$ on $(0,\infty)$, so there is exactly one solution. If $\beta=\eta$, the two conditions are the same, so $\theta_1=\theta_2$. If $\theta_1=\theta_2$, part 1 gives $\beta=\eta$.
 
 ## Sources
 
