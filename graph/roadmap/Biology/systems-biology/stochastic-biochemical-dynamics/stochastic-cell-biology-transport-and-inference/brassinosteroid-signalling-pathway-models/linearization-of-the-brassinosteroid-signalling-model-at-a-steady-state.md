@@ -23,7 +23,7 @@ See [Steady states of the brassinosteroid signalling model](steady-states-of-the
 
 The source's claims beyond the statement above. The source reports a numerical computation, without a proof: for one parameter set (its Table 1 with $\theta_z=41.2$), when the BZR phosphorylation parameters $\delta_z$ and $\rho_z$ vary, $a_2a_1-a_0$ changes sign, with a Hopf bifurcation to oscillations for relatively large $\delta_z$ and $\rho_z$ (fast cycling of BZR phosphorylation). For the fitted wild-type parameters the source finds a stable steady state, consistent with BR homeostasis.
 
-This paragraph is not part of the formal statement. In the case of item 3 no eigenvalue of $J$ has positive real part, and the linearization alone does not decide whether $x^*$ is stable. By item 2 the three conditions are sufficient for local asymptotic stability; item 1 is about linear stability and does not say that they are necessary for local asymptotic stability.
+This paragraph is not part of the formal statement. At a steady state in $M$ the numbers $a_2$ and $a_0$ are always positive, since both are sums of nonnegative terms and a positive one; so on $a_2a_1=a_0$ the linearization always has the purely imaginary pair of item 3. In the case of item 3 no eigenvalue of $J$ has positive real part, and the linearization alone does not decide whether $x^*$ is stable. By item 2 the three conditions are sufficient for local asymptotic stability; item 1 is about linear stability and does not say that they are necessary for local asymptotic stability.
 
 ## Proof sketch
 
