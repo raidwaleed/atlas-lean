@@ -4,17 +4,19 @@ For the odd degree $n$ and integer lift $F$ with the allowed exponents, let $F'$
 
 $$n^n\operatorname{disc}(F)=(-1)^{n(n-1)/2}R(F,G).$$
 
-## Depends on
+The same identity holds for $F=X^n+\sum_{i\in S}X^i+1$ with any $n\ge1$ and any finite set $S$ of integers strictly between $0$ and $n$; this extension is derived here.
 
-- [The allowed exponents and the zero–one lift](allowed-exponents.md)
-- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Coefficients of the formal derivative](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/coefficients-of-the-formal-derivative/statement.md), for $F'$.
+## Proof sketch
+
+The statement and its proof use:
+
 - [Resultant as a Sylvester determinant](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md), for $R(F,G)$.
 - [The discriminant of a polynomial with any nonzero leading coefficient](../../../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/critical-values-of-iterated-polynomial-fibers/discriminant.md), for $\operatorname{disc}(F)$.
 
-## Proof depends on
+## Informally uses
 
 - [The allowed exponents and the zero–one lift](allowed-exponents.md)
+- [Coefficients of the formal derivative](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/coefficients-of-the-formal-derivative/statement.md), for $F'$.
 - [The resultant as a product of evaluations](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-product-of-evaluations.md), for the values of a polynomial at the complex roots of $F$.
 
 ## Sources

@@ -6,13 +6,7 @@ $$\det(D)=\prod_i D_{ii}.$$
 
 No restriction on the individual diagonal entries is required.
 
-## Depends on
-
-- [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
-
-## Proof depends on
-
-- [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
+The same holds over every commutative ring in which $8=0$, where an entry is even if it is twice an element of the ring; this extension is derived here.
 
 ## Sources
 

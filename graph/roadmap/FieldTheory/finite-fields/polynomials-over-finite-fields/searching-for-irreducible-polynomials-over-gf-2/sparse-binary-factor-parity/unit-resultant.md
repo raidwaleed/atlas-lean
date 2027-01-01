@@ -6,15 +6,14 @@ $$R(F,G)\equiv1\pmod8.$$
 
 This congruence uses the particular support of $F$ and the particular choice of $G$; it is not a congruence for every pair of monic polynomials.
 
-## Depends on
+## Proof sketch
 
-- [The allowed exponents and the zero–one lift](allowed-exponents.md)
-- [The coefficients that survive modulo eight](auxiliary-coefficients.md)
+The statement and its proof use:
+
 - [Resultant as a Sylvester determinant](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md), for $R(F,G)$.
 
-## Proof depends on
+## Informally uses
 
-- [The coefficients that survive modulo eight](auxiliary-coefficients.md)
 - [The resultant as a product of evaluations](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-product-of-evaluations.md), for the values of a polynomial at the complex roots of $F$.
 - [Coefficient maps preserve the resultant](../../../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/critical-values-of-iterated-polynomial-fibers/resultant-specialization.md), for the reduction modulo $8$.
 - [Newton's recurrence for the power sums of a polynomial](../../../../../Algebra/polynomials/deep-power-sum-congruences/poly-power-sum-succ.md), for the power sums of the roots that vanish.

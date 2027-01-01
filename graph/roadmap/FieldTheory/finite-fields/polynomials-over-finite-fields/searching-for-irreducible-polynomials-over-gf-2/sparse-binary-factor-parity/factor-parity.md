@@ -7,16 +7,10 @@ Let $n$ be positive and odd, and let $f=X^n+\sum_{i\in S}X^i+1$ over $\mathbb F_
 
 The even case rules out irreducibility. The odd case specifies parity, not that the number of factors is one.
 
-## Depends on
+## Informally uses
 
-- [The allowed exponents and the zero–one lift](allowed-exponents.md)
 - [Double root criterion](../../../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md), for repeated roots over a splitting field.
-- [Polynomial rings over unique factorization domains](../../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/polynomial-ring-over-a-ufd-is-a-ufd.md) and [polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for factorization and polynomials over a field. See also §§6–7 of *Undergraduate ring theory: a reading guide*.
-
-## Proof depends on
-
-- [The discriminant residues of the zero–one lift](lift-discriminant.md)
-- [Factor parity from the discriminant of a monic lift](stickelberger-swan.md)
+- [Polynomial rings over unique factorization domains](../../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/polynomial-ring-over-a-ufd-is-a-ufd.md), for factorization and polynomials over a field. See also §§6–7 of *Undergraduate ring theory: a reading guide*.
 
 ## Expansion
 

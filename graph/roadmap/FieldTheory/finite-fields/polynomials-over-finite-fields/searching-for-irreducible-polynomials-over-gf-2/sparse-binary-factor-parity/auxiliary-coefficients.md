@@ -1,20 +1,14 @@
 # The coefficients that survive modulo eight
 
-For the zero–one lift $F$ of degree $n$ with exponent set $S$, let $G=n(nF-XF')$. Define integer polynomials
+Let $n$ be a positive odd integer, let $S$ be an allowed set of exponents, and let $F=X^n+\sum_{i\in S}X^i+1\in\mathbb Z[X]$ be its zero–one lift. Let $G=n(nF-XF')$. Define integer polynomials
 
 $$G_2=\sum_{\substack{i\in S\\n-i\equiv2\ (\mathrm{mod}\ 4)}}\frac{n(n-i)}{2}X^i,\qquad G_4=\sum_{\substack{i\in S\\n-i\equiv4\ (\mathrm{mod}\ 8)}}\frac{n(n-i)}{4}X^i.$$
 
 Then $G\equiv 1+2G_2+4G_4\pmod8$, coefficientwise. Every exponent occurring in $G_2$ is strictly below $n/3$, and every exponent in $G_4$ is strictly below $n$. These support bounds also allow either sum to be empty.
 
-## Depends on
+## Informally uses
 
-- [The allowed exponents and the zero–one lift](allowed-exponents.md)
-- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Coefficients of the formal derivative](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/coefficients-of-the-formal-derivative/statement.md), for $F'$.
-
-## Proof depends on
-
-- [The allowed exponents and the zero–one lift](allowed-exponents.md)
 
 ## Sources
 
