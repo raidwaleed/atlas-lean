@@ -8,6 +8,8 @@ $$P_n^{(\alpha,\beta)}(x) = \sum_{i=0}^n \binom{n+\alpha}{n-i}^{1/2}\binom{n+\be
 
 with $\xi_0,\dots,\xi_n$ i.i.d. standard normal. Let $N_n^{(\alpha,\beta)}$ be the number of real roots of $P_n^{(\alpha,\beta)}$ and $\mathbb E N_n^{(\alpha,\beta)}$ its expectation. The game polynomial is $\alpha = \beta = 0$.
 
+For $n = 1$, $P_1^{(\alpha,\beta)}$ is almost surely a nonconstant linear polynomial, so $\mathbb E N_1^{(\alpha,\beta)} = 1$.
+
 **Theorem.** For every $\alpha,\beta > -1$, as $n \to \infty$,
 
 $$\mathbb E N_n^{(\alpha,\beta)} \sim \sqrt{2n}.$$
