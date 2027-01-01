@@ -13,7 +13,7 @@ See [Posterior null probabilities from one region and from all regions](posterio
 
 ## Remarks
 
-The left side is the expected [false discovery proportion](../../../../Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/false-discovery-proportion.md), the global false discovery rate of the procedure. The theorem does not cover change points or numbers $m_c$ that are selected from the data, or estimates in place of the true parameters. This is not part of the formal statement.
+The left side is the expected [false discovery proportion](../../../../Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/false-discovery-proportion.md), the global false discovery rate of the procedure. The theorem does not cover change points or numbers $m_c$ that are selected from the data, or estimates in place of the true parameters. Pooling all regions before the thresholding spends one error budget on the smallest LIS values of all regions, instead of fixing a level for each region. Region-specific parameters can accommodate different patterns of linkage disequilibrium and signal along a chromosome, which a single hidden Markov model for the whole chromosome can average out. This is not part of the formal statement.
 
 ## Proof sketch
 
