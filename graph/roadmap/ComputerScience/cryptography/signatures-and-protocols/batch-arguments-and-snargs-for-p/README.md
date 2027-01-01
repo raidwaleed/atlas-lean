@@ -4,6 +4,7 @@
 - [Correlation-intractable hash families](correlation-intractability.md)
 - [No black-box reduction proves adaptive SNARGs for NP sound from falsifiable assumptions](gentry-wichs-barrier.md)
 - [Somewhere extractable (somewhere statistically binding) hash functions](somewhere-extractable-hash.md)
+- [Somewhere extractable hash functions with negligible failure probability](somewhere-extractable-hash-with-negligible-failure.md)
 - [Somewhere statistical soundness of arguments](somewhere-statistical-soundness.md)
 - [Correlation intractability and NIZK for NP from LWE](ci-from-lwe.md)
 - [Delegation for deterministic computation from BARGs and somewhere extractable commitments](snarg-from-barg-and-hash.md)

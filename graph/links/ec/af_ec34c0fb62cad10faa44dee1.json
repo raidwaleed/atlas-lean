@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/batch-arguments-and-snargs-for-p/somewhere-extractable-hash-with-negligible-failure.md"}], "id": "af_ec34c0fb62cad10faa44dee1", "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.Commitment.SomewhereExtractableHash.IsSomewhereExtractableHash"}}]}

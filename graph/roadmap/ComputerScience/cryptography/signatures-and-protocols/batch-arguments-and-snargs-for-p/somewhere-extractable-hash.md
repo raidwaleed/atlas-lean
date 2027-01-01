@@ -2,6 +2,8 @@
 
 A *somewhere statistically binding (SSB) hash* is a keyed hash with local openings, $H_{hk}:\Sigma^{N}\to\{0,1\}^{\mathrm{poly}(\lambda,\log N)}$, whose key generation takes a hidden index $i\in[N]$: keys for different indices are computationally indistinguishable (index hiding), and for a key generated at index $i$, no digest has two valid local openings at position $i$ to different values, even for an unbounded adversary. A *somewhere extractable* hash or commitment additionally outputs, with the key, a trapdoor from which an extraction algorithm recovers from any digest the unique value that can be opened at the bound position; the extraction-correctness requirement implies statistical binding there. Variants bind a hidden set of positions at once, with a trapdoor per position. SSB hashes exist under LWE (and more generally from leveled homomorphic encryption), with digest, opening and verification sizes $\mathrm{poly}(\lambda,\log N)$, and the construction is somewhere extractable.
 
+For the form in which binding and extraction may fail with negligible probability, see [Somewhere extractable hash functions with negligible failure probability](somewhere-extractable-hash-with-negligible-failure.md).
+
 ## Depends on
 
 - [Merkle root](../../hash-functions/merkle-trees/root.md)
