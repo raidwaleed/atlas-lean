@@ -25,7 +25,7 @@ A good expansion replaces this node by pages that each state one result and cite
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Irreducibility of nonzero rational vanishing cohomology under monodromy for a general Lefschetz pencil of hyperplane sections (14D05)
-- Lefschetz pencils and the Euler characteristic of the total space (14D05)
+- Lefschetz pencil on a smooth projective variety and the topology of its total space, including its Euler characteristic (14D05)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

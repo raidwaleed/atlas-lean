@@ -26,7 +26,7 @@ It also uses these results, which belong to other subjects (codes in brackets). 
 - Rockafellar's convergence theorem for the proximal point algorithm of a maximal monotone operator (47N10)
 - Finite termination of nondegenerate primal active-set iterations for strictly convex quadratic programs (90C20)
 - Iteration bound of order $\sqrt{n}L$ for short-step primal–dual path following (90C51)
-- Karmarkar's projective method and the decrease of its potential function (90C51)
+- Karmarkar's projective method, the decrease of its potential function and the question of its complexity (90C51)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

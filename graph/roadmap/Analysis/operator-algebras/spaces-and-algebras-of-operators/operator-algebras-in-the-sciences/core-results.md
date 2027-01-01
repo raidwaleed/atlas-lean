@@ -27,7 +27,7 @@ A good expansion replaces this node by pages that each state one result and cite
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Uniqueness and simplicity of the C*-algebra of canonical anticommutation relations (81R15)
-- The Weyl algebra of the canonical commutation relations and Slawny's uniqueness theorem (46L60)
+- The Weyl algebra of the canonical commutation relations and Slawny's uniqueness theorem, with the symplectic spaces for which it is stated (46L60)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
