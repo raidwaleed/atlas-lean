@@ -27,6 +27,8 @@ is over the [action law](../../multi-armed-bandits/oblivious-adversarial-bandit-
 parameter $\gamma$ on this table. Here $e=\exp(1)$, $\ln$ is the natural logarithm and the square roots are
 nonnegative. Taking $g=T$ gives the rate $O(\sqrt{TK\ln N})$. The parameter is still required to be positive
 when $N=1$ or $g=0$, for which the bound is zero. At $T=0$ both reward sums are empty.
+For $N=1$ or $g=0$ one can take $\gamma=1$, so that Exp4 plays uniformly: if $N=1$, the only expert is the
+uniform one, and if $g=0$, the uniform expert's total reward is $0$, so all rewards are $0$.
 
 ## Depends on
 
@@ -51,3 +53,7 @@ when $N=1$ or $g=0$, for which the bound is zero. At $T=0$ both reward sums are 
   The reference there for the fixed-parameter bound is P. Auer, N. Cesa-Bianchi, Y. Freund and R. E. Schapire,
   [*The Nonstochastic Multiarmed Bandit Problem*](https://cseweb.ucsd.edu/~yfreund/papers/bandits.pdf),
   SIAM Journal on Computing 32(1) (2002), 48–77, Section 7, Theorem 7.1, authors' copy (not read; unverified).
+- Two versions of that paper have to be kept apart. In the published one, the convention of advice fixed in
+  advance, Theorem 7.1 and Figure 5 are in §7, pp. 65–66; the theorem takes the mixing parameter as given. The
+  explicit tuning in §3, Corollary 3.2, pp. 53–54, is for Exp3, not for Exp4. In the authors' manuscript dated
+  18 November 2001, the discussion in §7, Theorem 7.1 and Figure 5 are on pp. 20–21.
