@@ -79,8 +79,8 @@ states and a countable set of actions, both with σ-algebras in which singletons
 finite Markov decision process $M$ with reward distributions, sets $L_i$ of pairs of a history up to
 time $i$ and an action, a real function $f$ of a reward and a next state, a time $n$ and a run
 $\omega = (s_0, a_0, r_0, s_1, \dots)$ with histories $h_i$ up to time $i$,
-$$D_n(\omega) = \sum_{\substack{i < n \\ (h_i, a_i) \in L_i}}
-\bigl(f(r_i, s_{i+1}) - \bar f(s_i, a_i)\bigr),$$
+$D_n(\omega) = \sum_{\substack{i < n \\ (h_i, a_i) \in L_i}}
+\bigl(f(r_i, s_{i+1}) - \bar f(s_i, a_i)\bigr)$,
 where $\bar f(s, a)$ is the integral of $f$ under the joint law of the reward and the next state
 after the action $a$ in the state $s$, read as $0$ when $f$ is not integrable there.**
 
@@ -228,7 +228,7 @@ action in every state. Let $D_n$ be the sum, over the times $i < n$ with $(h_i, 
 $f(r_i, s_{i+1}) - \bar f(s_i, a_i)$, where $\bar f(s, a)$ is the mean of $f$ under that law, and
 $C_n$ the number of these times. Then for every real $\lambda$ and every $n$, under the law of the
 run of the algorithm in $M$ from $s_0$,
-$$\mathbb E\bigl[e^{\lambda D_n - \lambda^2 C_n / 8}\bigr] \le 1.$$**
+$\mathbb E\bigl[e^{\lambda D_n - \lambda^2 C_n / 8}\bigr] \le 1$.**
 
 Source: in substance, Hoeffding's lemma (W. Hoeffding, *Probability inequalities for sums of
 bounded random variables*, Journal of the American Statistical Association 58 (1963), 13–30)

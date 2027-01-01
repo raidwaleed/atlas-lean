@@ -389,8 +389,7 @@ length, $W_t$ measurable sets of trajectories that depend only on the coordinate
 $t + H$, and $p$ a real number with probability at least $p$ of $W_t$ under the continuation after
 every history in $C_t$. Then for every $\lambda \ge 0$ and every time $T$, with $N_T$ the number of
 trial starts before $T$ and $S_T$ the number of those $t$ with the trajectory in $W_t$,
-$$\mathbb E_P\bigl[e^{-\lambda S_T + (1 - e^{-\lambda}) p N_T}\bigr] \le 1.$$
-**
+$\mathbb E_P\bigl[e^{-\lambda S_T + (1 - e^{-\lambda}) p N_T}\bigr] \le 1$.**
 
 Source: in substance, the exponential moment behind the multiplicative Chernoff bound (H.
 Chernoff, *A measure of asymptotic efficiency for tests of a hypothesis based on the sum of

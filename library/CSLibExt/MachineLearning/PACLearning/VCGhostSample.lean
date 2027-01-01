@@ -237,10 +237,8 @@ private theorem sum_ghostDeviation_signSwap_le {X : Type*} {H : ConceptClass X B
 measurable space $X$ with measurable misclassification sets and pointwise separable 0-1 losses,
 let $D$ be a probability law on $X \times \{0, 1\}$ and $m \ge 1$, and assume that $X$ has at
 least $2m$ points. Then for two independent samples $S, S'$ of $m$ draws from $D$,
-$$
-\mathbb{E}_{S, S'} \sup_{h \in \mathcal H} |L_S(h) - L_{S'}(h)| \le
-\sqrt{2 \log(2\tau_{\mathcal H}(2m))/m},
-$$
+$\mathbb{E}_{S, S'} \sup_{h \in \mathcal H} |L_S(h) - L_{S'}(h)| \le
+\sqrt{2 \log(2\tau_{\mathcal H}(2m))/m}$,
 where $\tau_{\mathcal H}$ is the growth function.** The
 bound printed with $(4 + \sqrt{\log \tau_{\mathcal H}(2m)})/\sqrt{2m}$ is false for large $m$
 (see the module documentation); this repaired form gives
@@ -313,10 +311,8 @@ theorem integral_ghostDeviation_zeroOneLoss_le {X : Type*} [MeasurableSpace X]
 classifiers on a measurable space $X$ with measurable misclassification sets and pointwise separable
 0-1 losses, let $D$ be a probability law on $X \times \{0, 1\}$ and $m \ge 1$, and assume that $X$
 has at least $2m$ points. Then over a sample $S$ of $m$ independent draws from $D$,
-$$
-\mathbb{E}_S \sup_{h \in \mathcal H} |L_S(h) - L_D(h)| \le
-(4 + 2\sqrt{\log \tau_{\mathcal H}(2m)})/\sqrt{2m},
-$$
+$\mathbb{E}_S \sup_{h \in \mathcal H} |L_S(h) - L_D(h)| \le
+(4 + 2\sqrt{\log \tau_{\mathcal H}(2m)})/\sqrt{2m}$,
 where $\tau_{\mathcal H}$ is the growth function.** The factor $2$ in front of the root replaces the
 printed factor $1$, which is false (see the module documentation).
 
