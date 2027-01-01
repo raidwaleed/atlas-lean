@@ -28,11 +28,11 @@ The source's claims beyond the statement above.
 
 Conditional on $\Lambda$, $S$ is Gaussian with mean $\Sigma\Lambda$ (each marginal statistic sums the causal effects through LD) and covariance $\Sigma$; a Gaussian prior on $\Lambda$ makes the marginal law Gaussian with covariance $\Sigma + \Sigma\Sigma_C\Sigma$. The posterior on $N_c$ is Bayes' rule summed over configurations of each size; in practice the sum is restricted to configurations with at most a few causal variants. Writing $\Sigma + \Sigma\Sigma_C\Sigma = \Sigma(I_m + \Sigma_C\Sigma)$ gives both the quadratic-form identity and the determinant factorization. Applied to GWAS summary statistics, the method was assessed in simulations and found that many genome-wide significant loci for complex traits are likely to carry two or more causal variants.
 
-Derived here: given $\Lambda$, the mean of $S_c$ is $\lambda_c$, for example, with a single causal variant $c$, or when no other causal variant is correlated with $c$. In contrast, two causal variants with $\lambda_1 = \lambda_2 = 1$ and LD $\Sigma_{12} = \tfrac12$, and no others, give $\mathbb{E}[S_1 \mid \Lambda] = 1.5$.
+Given $\Lambda$, the mean of $S_c$ is $\lambda_c$ with a single causal variant $c$ (Equation 2). Derived here: the same holds, for example, when no other causal variant is correlated with $c$. In contrast, two causal variants with $\lambda_1 = \lambda_2 = 1$ and LD $\Sigma_{12} = \tfrac12$, and no others, give $\mathbb{E}[S_1 \mid \Lambda] = 1.5$.
 
 Derived here: positive definiteness of $\Sigma$ matters. A singular $\Sigma$ (for example two perfectly correlated markers) makes $P(S \mid C)$ undefined as a density on $\mathbb{R}^m$ even for the empty configuration. Merging or pruning such markers first is one remedy.
 
-Derived here: evaluating $P(S \mid C)$ directly costs $O(m^3)$. In the low-rank form $\Sigma^{-1}S$ and $\det\Sigma$ do not depend on $C$, so once they are known each configuration with $k \ge 1$ causal variants costs $O(m^2 k)$ rather than $O(m^3)$.
+Evaluating $P(S \mid C)$ directly costs $O(m^3)$. In the low-rank form $\Sigma^{-1}S$ and $\det\Sigma$ do not depend on $C$, so once they are known each configuration with $k \ge 1$ causal variants costs $O(m^2 k)$ rather than $O(m^3)$ (Subjects and Methods, "Reducing the Computational Complexity for Computing the Likelihood of a Causal Status", p. 791).
 
 ## Sources
 
