@@ -24,7 +24,7 @@ By contrast, length and letter-count constraints keep [straight-line transducer 
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-- [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-n-with-nine-unknowns.md)
+- [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-n-with-nine-unknowns.md)
 - [Polynomial equations over the natural numbers reduce to replaceAll with one length, character or indexOf test](natural-polynomial-equations-reduce-to-replaceall-with-one-length-test.md)
 - [Mapping reductions are computed by multi-stack machines](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)

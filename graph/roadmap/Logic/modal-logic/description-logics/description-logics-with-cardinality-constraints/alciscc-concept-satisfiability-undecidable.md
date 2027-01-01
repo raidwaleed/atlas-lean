@@ -21,7 +21,7 @@ in the paper's syntax.
 ## Proof depends on
 
 - [Integer solvability of polynomial equations reduces to ALCISCC++ concept satisfiability](integer-solvability-to-alciscc-satisfiability.md)
-- [Hilbert's tenth problem over the integers is undecidable even with at most eleven unknowns and bounded degree](../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-z-with-eleven-unknowns.md)
+- [Hilbert's tenth problem over the integers is undecidable even with at most eleven unknowns and bounded degree](../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-z-with-eleven-unknowns.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Related topics

@@ -27,7 +27,7 @@ The source's claims beyond the statement above.
 
 ## Proof depends on
 
-- [Hilbert's tenth problem over the integers is undecidable](../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-z.md)
+- [Hilbert's tenth problem over the integers is undecidable](../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-z.md)
 - [Multiplication in the existential–universal fragment of Presburger arithmetic with divisibility](multiplication-in-the-existential-universal-fragment.md): for writing each polynomial equation as a sentence of that form.
 - [Decidability by multi-stack machines is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md): for passing to the negations of those sentences.
 - [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md): for the two computable translations.

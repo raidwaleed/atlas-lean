@@ -18,7 +18,7 @@ The ring $R$ is arbitrary and fixed; only the finite system of equations, or the
 
 ## Proof depends on
 
-- [Hilbert's tenth problem over the integers is undecidable](../../diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-z.md)
+- [Hilbert's tenth problem over the integers is undecidable](../../diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-z.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
 - [The halting set of a multi-stack machine is recursively enumerable](../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/re-pred-tm2-halts-on.md)

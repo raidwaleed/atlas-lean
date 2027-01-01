@@ -34,7 +34,7 @@ The source's claims beyond the statement above.
 
 ## Expansion
 
-The fixed bound calls for [Jones's nine-unknown theorem](../../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-n-with-nine-unknowns.md) in the arithmetic prerequisites. The [variant with a variable number of unknowns](distinct-positive-integer-zeros-undecidable.md) is a separate result.
+The fixed bound calls for [Jones's nine-unknown theorem](../../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-n-with-nine-unknowns.md) in the arithmetic prerequisites. The [variant with a variable number of unknowns](distinct-positive-integer-zeros-undecidable.md) is a separate result.
 
 For $k$ unknowns, the [algebraic-source case](multiple-reachability-in-dimension-19.md) and this case share the recurrence and matrix prerequisites and the step from positive hitting times to orbits that start at time zero. This case also needs a page on effective projection to a semialgebraic source in dimension $k+1$, with rational coefficients: effective real quantifier elimination removes the last $k$ coordinates $y_1,\ldots,y_k$ of the algebraic source, and the companion matrix acts on the remaining $k+1$ samples. Its specification must include computability on finite descriptions, a proof that the projection preserves the number of target points on each orbit, and the equivalence between a zero in $k$ distinct positive integers and $k$ distinct target points on one orbit. For $k=9$ the two dimensions are $2k+1=19$ and $k+1=10$.
 

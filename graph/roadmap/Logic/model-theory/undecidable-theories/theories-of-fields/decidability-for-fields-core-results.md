@@ -30,7 +30,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 - [Undecidable theories of geometries and fields](../../undecidable-theories-of-geometries/README.md)
 - [Defining the integers in the rationals](../../defining-the-integers-in-the-rationals/README.md)
 - [Quantifier elimination for real closed fields](../../quantifier-elimination-for-real-closed-fields/README.md)
-- [Undecidable Diophantine problems over the integers](../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/README.md)
+- [Undecidable Diophantine problems over the integers](../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/README.md)
 
 ## Sources
 

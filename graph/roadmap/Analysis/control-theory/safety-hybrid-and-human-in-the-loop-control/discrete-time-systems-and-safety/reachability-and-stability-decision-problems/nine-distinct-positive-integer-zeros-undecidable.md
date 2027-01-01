@@ -7,7 +7,7 @@ $$
 P(n_1,\ldots,n_9)=0 \quad\text{and}\quad n_i \ne n_j \text{ for all } 1\le i<j\le 9 .
 $$
 
-The degree is unrestricted. Unlike the [variable-arity problem](distinct-positive-integer-zeros-undecidable.md), the input specifies only the polynomial. Unlike [Jones's nine-unknown problem](../../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-n-with-nine-unknowns.md), the coordinates must be nonzero and pairwise distinct.
+The degree is unrestricted. Unlike the [variable-arity problem](distinct-positive-integer-zeros-undecidable.md), the input specifies only the polynomial. Unlike [Jones's nine-unknown problem](../../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-n-with-nine-unknowns.md), the coordinates must be nonzero and pairwise distinct.
 
 ## Depends on
 
@@ -16,7 +16,7 @@ The degree is unrestricted. Unlike the [variable-arity problem](distinct-positiv
 
 ## Proof depends on
 
-- [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](../../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-n-with-nine-unknowns.md)
+- [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](../../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-n-with-nine-unknowns.md)
 - [Positive integer zeros and partitions of the variables](positive-zeros-and-variable-partitions.md)
 
 ## Expansion

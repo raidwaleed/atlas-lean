@@ -2,7 +2,7 @@
 
 Termination on every integer input of a loop with a rational linear update and polynomial guards, for strict and for non-strict guards. The initial state must be integral, but the update need not preserve integrality.
 
-Prerequisite: [Hilbert's tenth problem over the integers is undecidable](../../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-z.md).
+Prerequisite: [Hilbert's tenth problem over the integers is undecidable](../../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-z.md).
 
 - [Termination on integer inputs for a linear loop with polynomial guards](termination-on-integer-inputs.md)
 - [The halving loop of a polynomial terminates on integer inputs exactly when the polynomial has no integer root](halving-reduction.md)

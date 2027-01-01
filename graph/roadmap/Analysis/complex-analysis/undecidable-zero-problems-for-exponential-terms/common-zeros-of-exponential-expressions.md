@@ -17,7 +17,7 @@ $f_1(z) = \cdots = f_k(z) = 0$.
 ## Proof depends on
 
 - [Diophantine equations reduce to common zeros of exponential expressions](diophantine-equations-reduce-to-common-zeros-of-exponential-expressions.md): the reduction.
-- [Hilbert's tenth problem over the integers is undecidable](../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-z.md)
+- [Hilbert's tenth problem over the integers is undecidable](../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-z.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Remarks

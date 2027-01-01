@@ -16,7 +16,7 @@ The positive integers $N,m$ vary with the loop, and there is no bound on the deg
 
 ## Proof depends on
 
-- [Hilbert's tenth problem over the integers is undecidable](../../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-z.md)
+- [Hilbert's tenth problem over the integers is undecidable](../../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-z.md)
 - [The halving loop of a polynomial terminates on integer inputs exactly when the polynomial has no integer root](halving-reduction.md)
 - [The halving loop is computed from the code of a polynomial](halving-loop-from-a-polynomial-code.md), for the total computable map on codes
 - [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
