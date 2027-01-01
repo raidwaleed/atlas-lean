@@ -28,8 +28,9 @@ not necessarily of full rank) and `s > 0`, this file studies the Gaussian mass
 * `latticeMass_le_mul_quotLattice`: for a primitive sublattice `L'` of `L`,
   `ρ_s(L) ≤ ρ_s(L') ρ_s(L / L')`.
 * `latticeMass_orthogonal_sup`: the mass of an orthogonal sum is the product of the masses.
-* `latticeMass_map_smul`, `latticeMass_le_map_smul`: scaling a lattice by `c` is the same as
-  dividing the parameter by `c`; scaling by `0 < c ≤ 1` increases the mass.
+* `latticeMass_map_smul`, `latticeMass_le_map_smul`: for `c ≠ 0`, scaling a lattice by `c` is the
+  same as dividing the parameter by `c`; for `0 < c ≤ 1` and `s > 0` the scaling does not decrease
+  the mass.
 * `latticeMass_map_linearIsometryEquiv`, `latticeMass_comap_subtype`: the mass is invariant under
   linear isometry equivalences and under moving a lattice into a subspace containing it.
 * `latticeMass_eq_tsum`: `latticeMass` unfolds to the sum `∑' y : L, exp (-π ‖y‖² / s²)`;

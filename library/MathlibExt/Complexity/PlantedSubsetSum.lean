@@ -103,7 +103,8 @@ private theorem pair_count {n Q : ℕ} (S T : Finset (Fin n)) (hne : S ≠ T) :
   simpa only [Fintype.card_fun, Fintype.card_fin, Fintype.card_subtype_compl,
     Fintype.card_subtype_eq] using hc
 
-/-- **A second mask matching the planted integer sum is rare.**
+/-- **A bound on the number of arrays for which another mask has the same sum as the fixed
+mask.**
 Fix any subset $S$ of the $n$ positions. Among the $Q^n$ arrays of weights from $1$ through
 $Q$, at most $(2^n-1)Q^{n-1}$ admit a subset $T\ne S$ with the same planted output (the same
 array and the same sum). Here $n-1$ is truncated subtraction, so the bound is $0$ when $n=0$.

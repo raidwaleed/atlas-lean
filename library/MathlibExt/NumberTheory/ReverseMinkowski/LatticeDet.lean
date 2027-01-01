@@ -31,8 +31,8 @@ basic invariance properties of the determinant.
   `latticeDet_comap_subtype`: invariance under linear isometries and under moving a lattice into
   a subspace containing it;
 * `latticeDet_map_smul`: scaling by `c ≠ 0` multiplies the determinant by `|c| ^ rank`;
-* `latticeDet_map_linearMap`, `latticeDet_eq_covolume`: for a full-rank lattice,
-  `det (A L) = |det A| det L`, and `latticeDet L` is the covolume of `L`.
+* `latticeDet_map_linearMap`, `latticeDet_eq_covolume`: for a full-rank lattice `L`, its
+  determinant is its covolume, and for a nonsingular `A`, `det (A L) = |det A| det L`.
 
 Along the way we record the Gram-matrix identities that the later files use: the change of
 basis formula `gram_eq_transpose_mul_mul` and the block formula `det_gram_sum_elim`, which
