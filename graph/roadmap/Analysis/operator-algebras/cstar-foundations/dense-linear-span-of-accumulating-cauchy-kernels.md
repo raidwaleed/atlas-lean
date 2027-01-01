@@ -1,17 +1,20 @@
-# Uniform density of the linear span of Cauchy kernels with accumulating poles
+# A sufficient condition for the span of Cauchy kernels to be dense in $C_0(\mathbb R)$
 
-Let $U\subset\mathbb C\setminus\mathbb R$ be invariant under conjugation. Suppose distinct points of $U$ converge to a point $a\in\mathbb C\setminus\mathbb R$; the limit need not belong to $U$. For $z\in U$ set $k_z(t)=(t-z)^{-1}$ on $\mathbb R$. Every continuous complex function on $\mathbb R$ tending to zero at both ends is a uniform limit of finite complex linear combinations of the $k_z$. No products or repeated poles are required in the approximants.
+Let $U\subset\mathbb C\setminus\mathbb R$ be invariant under complex conjugation, and let $a\in\mathbb C\setminus\mathbb R$; the point $a$ need not belong to $U$. Suppose that a sequence of points of $U$ converges to $a$ and that infinitely many of its terms differ from $a$. Equivalently, $a$ is an accumulation point of $U$.
 
-## Depends on
+For $z\in U$ set $k_z(t)=(t-z)^{-1}$ for real $t$. Then the complex linear span of the functions $k_z$, $z\in U$, is dense for the supremum norm in the space $C_0(\mathbb R)$ of continuous functions $\mathbb R\to\mathbb C$ that tend to zero at both ends of the line. In other words, every such function is a uniform limit of finite complex linear combinations of the $k_z$. No products of kernels and no higher powers of a kernel are needed.
 
-- [C*-algebra, not necessarily with an identity element](cstar-algebra.md): $C_0(\mathbb R)$ is taken with the supremum norm and pointwise conjugation. It is the target space; the proposed dense subspace is only a linear span.
-- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md): continuity on the real line is in its usual topology.
+## Remarks
 
-## Proof depends on
+The source's claims beyond the statement above. With the supremum norm and pointwise conjugation, $C_0(\mathbb R)$ is a [C-star algebra](cstar-algebra.md). The dense subspace is only a linear span; it is not claimed to be an algebra. The condition on the sequence holds when its terms are distinct points of $U$, since then at most one of them equals $a$.
 
-- [Partial fraction decomposition over $\mathbb{C}$](../../../Algebra/polynomials/partial-fraction-decomposition/rat-func-partial-fractions-complex.md): for distinct poles $z_1,\ldots,z_d$ the product of the $k_{z_j}$ is a linear combination of these same kernels: the coefficient of $k_{z_j}$ is $1/\prod_{i\ne j}(z_j-z_i)$. After clearing denominators the two sides are polynomials of degree at most $d-1$ agreeing at all $d$ distinct poles. Write $V$ for the uniform closure of the proposed span. For $m+n>0$ choose at each stage $m$ distinct poles tending to $a$ and $n$ distinct poles tending to $\bar a$ from the conjugate sequence; the two clusters are disjoint eventually. Since $\|k_z-k_a\|_\infty\le |z-a|/(|\operatorname{Im}z|\,|\operatorname{Im}a|)$, products of these distinct-pole kernels converge uniformly to $k_a^m k_{\bar a}^n$. Thus every such monomial belongs to $V$. This does not assume that $V$ is already an algebra.
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md): compactify $\mathbb R$ by adding one point whose basic neighborhoods contain both tails outside $[-R,R]$. The resulting space is compact since a closed interval is compact. Extend $k_a$ and each target by zero at that point.
-- [Stone–Weierstrass theorem for star subalgebras](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md): $k_a$ separates the finite points by injectivity, and never takes its value at infinity at a finite point. Also $\bar k_a=k_{\bar a}$. Thus unital polynomials in these two coordinates uniformly approximate the extended target. From each approximant subtract its value at infinity: this at most doubles the error and removes precisely the constant term. The resulting positive-degree terms belong to $V$, so the target does as well.
+## Proof sketch
+
+Let $V$ be the uniform closure of the span. For $d\ge1$ and distinct poles $z_1,\ldots,z_d$ in $U$, the product of the $k_{z_j}$ is a linear combination of these same kernels, by [partial fractions](../../../Algebra/polynomials/partial-fraction-decomposition/rat-func-partial-fractions-complex.md): the coefficient of $k_{z_j}$ is $1/\prod_{i\ne j}(z_j-z_i)$. After clearing denominators, the two sides are polynomials of degree at most $d-1$ that agree at the $d$ poles. So such products lie in the span.
+
+The points of $U$ accumulate at $a$ and, by conjugation, at $\bar a\ne a$. For $m+n\ge1$ choose $m$ distinct poles near $a$ and $n$ distinct poles near $\bar a$, all different. Since $\|k_z-k_a\|_\infty\le |z-a|/(|\operatorname{Im}z|\,|\operatorname{Im}a|)$, and likewise at $\bar a$, the products of their kernels converge uniformly to $k_a^m k_{\bar a}^n$ as the poles approach $a$ and $\bar a$. Hence every such monomial belongs to $V$. This does not assume that $V$ is an algebra.
+
+Compactify $\mathbb R$ by one point at infinity, whose basic neighborhoods contain both tails outside an interval $[-R,R]$; the resulting space is compact because [closed bounded intervals are](../../../Topology/metric-spaces/heine-borel.md). Extend $k_a$, $k_{\bar a}=\overline{k_a}$ and a given target function by zero there. The function $k_a$ separates the points of the compactification: it is injective on $\mathbb R$ and is not zero there. By the [Stone–Weierstrass theorem for star subalgebras](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md), polynomials in $k_a$ and $k_{\bar a}$, constants included, approximate the target uniformly. Subtracting from an approximant its value at infinity removes the constant term and at most doubles the error. What remains belongs to $V$, so the target does as well.
 
 ## Sources
 

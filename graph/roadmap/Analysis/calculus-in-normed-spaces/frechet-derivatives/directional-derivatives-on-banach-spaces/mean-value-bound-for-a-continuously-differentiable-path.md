@@ -1,22 +1,20 @@
 # Mean-value bound for a continuously differentiable Banach-valued path
 
-Let $[a,b]$ be a bounded closed interval in $\mathbb R$ with $a\le b$. Let $g$ be a continuously differentiable path on an open interval containing $[a,b]$, with values in a Banach space $Y$. Then
+Let $a\le b$ be real numbers, let $Y$ be a real normed space, and let $g\colon\mathbb R\to Y$ be continuously differentiable on the closed interval $[a,b]$, with one-sided derivatives at the endpoints; for $a=b$ this is no condition. Then
 
 $$\|g(b)-g(a)\|\le (b-a)\sup_{a\le t\le b}\|g'(t)\|.$$
 
-## Depends on
+In the supremum, $g'(t)$ is the ordinary two-sided derivative of $g$ at $t$; at an endpoint where it does not exist, it is taken to be $0$. The space $Y$ need not be complete.
 
-- [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
-- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
-- [Continuous differentiability on a set](../../smooth-maps/continuous-differentiability-on-a-set.md)
-- [Least upper bound of a subset](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
+## Remarks
 
-## Proof depends on
+The source's claims beyond the statement above. The source takes a Banach space $Y$ and a path $g$ that is continuously differentiable on an open interval containing $[a,b]$. This is a case of the statement: give $g$ the value $0$ outside that interval. In this case $g'(t)$ exists for every $t\in[a,b]$, and the convention at the endpoints is not used.
 
-- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): the endpoint difference is the integral of the continuous derivative.
-- [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the continuous function $t\mapsto\|g'(t)\|$ has a finite maximum $M$ on the nonempty compact interval.
-- [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): the norm of the integral of $g'$ is at most the integral of $\|g'\|$.
-- [Monotonicity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md) and [Integral of a constant](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md): on the interval with restricted Lebesgue measure compare $\|g'\|$ with $M$ and integrate the constant to get $(b-a)M$.
+## Proof sketch
+
+For $a=b$ both sides are zero. Let $a<b$, and let $M$ be the supremum. It is finite: on the open interval $g'$ agrees with the derivative within $[a,b]$, which is continuous on a compact interval, and the endpoints add at most two values. The derivative within $[a,b]$ has norm at most $M$ on the open interval, hence by continuity also at the endpoints. The mean value inequality now bounds $\|g(b)-g(a)\|$ by $M(b-a)$.
+
+In the case of the remark there is another argument, which uses that $Y$ is complete. By the [integral of a derivative](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md), $g(b)-g(a)=\int_a^b g'(t)\,dt$. The continuous function $t\mapsto\|g'(t)\|$ has a finite maximum $M$ on $[a,b]$ by the [extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md). The [norm of the integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md) is at most $\int_a^b\|g'(t)\|\,dt\le(b-a)M$.
 
 ## Sources
 

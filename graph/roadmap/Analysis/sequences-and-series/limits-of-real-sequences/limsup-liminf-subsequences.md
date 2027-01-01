@@ -1,28 +1,20 @@
 # Subsequences attaining the limit superior and limit inferior
 
-Every [bounded](bounded.md) [real sequence](real-sequence.md) $(x_n)_{n\ge1}$ admits two (not necessarily equal) [subsequences](subsequence.md) $(x_{n_k})_{k\ge1}$ and $(x_{m_k})_{k\ge1}$ that [converge](limit.md) respectively to its [limit superior and limit inferior](limsup-liminf.md):
+Let $(x_n)_{n\ge0}$ be a real sequence whose set of values is bounded below and above. There are strictly increasing sequences $(i_k)_{k\ge0}$ and $(j_k)_{k\ge0}$ of natural numbers, not necessarily equal, such that
 
 $$
-\lim_{k\to\infty} x_{n_k} = \limsup_{n\to\infty} x_n, \qquad \lim_{k\to\infty} x_{m_k} = \liminf_{n\to\infty} x_n.
+\lim_{k\to\infty} x_{i_k} = \liminf_{n\to\infty} x_n, \qquad \lim_{k\to\infty} x_{j_k} = \limsup_{n\to\infty} x_n.
 $$
 
-## Depends on
+Here $\liminf_{n\to\infty} x_n$ is the supremum of the real numbers $c$ with $c\le x_n$ for all sufficiently large $n$, and $\limsup_{n\to\infty} x_n$ is the infimum of the real numbers $c$ with $x_n\le c$ for all sufficiently large $n$.
 
-- [Real sequences](real-sequence.md)
-- [Bounded real sequences](bounded.md)
-- [Subsequences of a real sequence](subsequence.md)
-- [Convergence to a real limit](limit.md)
-- [Limit superior and limit inferior of a bounded real sequence](limsup-liminf.md)
+## Remarks
 
-## Proof depends on
+The source's claims beyond the statement above. For a bounded sequence these two numbers are the limits of the tail infima and tail suprema, as on the page [Limit superior and limit inferior of a bounded real sequence](limsup-liminf.md). For a [bounded](bounded.md) [real sequence](real-sequence.md) $(x_n)_{n\ge1}$ indexed from $1$, apply the statement to $y_n=x_{n+1}$, $n\ge0$: the indices $i_k+1$ and $j_k+1$ give [subsequences](subsequence.md) of $(x_n)_{n\ge1}$ with these limits.
 
-- [Boundedness in a seminormed additive group](uniform-norm-bound.md)
-- [Convergence along tails in a pseudometric space](pseudometric-limit.md)
-- [Existence of the limit superior and limit inferior](limsup-liminf-existence.md)
-- [Existence of suprema in the real line](../../../SetTheory/number-systems/order-completeness-of-the-real-line/real-supremum-existence.md)
-- [Limits along subsequences](subsequence-convergence.md)
-- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
-- [Approximation to a real supremum](../../../SetTheory/number-systems/order-completeness-of-the-real-line/approximation-to-supremum.md), for the choice of the indices $n_k$.
+## Proof sketch
+
+Let $a_n=\sup\{x_j:j\ge n\}$ be the [supremum](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md) of the tail starting at $n$; the sequence $(a_n)$ is nonincreasing with limit $\limsup_{n\to\infty}x_n$. Put $j_0=0$. For $k\ge1$ choose $j_k\ge j_{k-1}+1$ with $a_{j_{k-1}+1}-x_{j_k}<1/k$; this is possible by [Approximation to a real supremum](../../../SetTheory/number-systems/order-completeness-of-the-real-line/approximation-to-supremum.md), applied to the tail starting at $j_{k-1}+1$. Since $x_{j_k}\le a_{j_k}\le a_{j_{k-1}+1}$, it follows that $0\le a_{j_k}-x_{j_k}<1/k$, so $x_{j_k}$ and $a_{j_k}$ have the same limit. The statement for the limit inferior follows by applying this to $(-x_n)_{n\ge0}$.
 
 ## Sources
 

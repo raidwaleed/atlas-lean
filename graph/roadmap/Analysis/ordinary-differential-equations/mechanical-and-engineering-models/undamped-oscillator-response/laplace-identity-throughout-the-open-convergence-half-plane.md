@@ -1,12 +1,12 @@
-# Laplace identity throughout the open convergence half plane
+# Laplace identity for a driven oscillator on a right half-plane
 
-Let $\omega>0$ and $M,a\ge 0$ be real. Suppose that $f\colon[0,\infty)\to\mathbb C$ is continuous and $|f(t)|\le M e^{at}$ for every $t\ge 0$. Let $x$ be the unique twice continuously differentiable solution on $[0,\infty)$ of
+Let $\omega>0$ and $M,a\ge 0$ be real. Suppose that $f\colon[0,\infty)\to\mathbb C$ is continuous and $|f(t)|\le M e^{at}$ for every $t\ge 0$. Let $x\colon[0,\infty)\to\mathbb C$ be a twice continuously differentiable solution of
 
 $$
-x''(t)+\omega^2 x(t)=f(t),\qquad x(0)=x'(0)=0,
+x''(t)+\omega^2 x(t)=f(t)\quad(t\ge 0),\qquad x(0)=x'(0)=0,
 $$
 
-with derivatives at zero taken from the right. Write $X$ and $F$ for the one-sided Laplace transforms of $x$ and $f$, respectively.
+with derivatives at zero taken from the right. Write $X$ and $F$ for the [one-sided Laplace transforms](../../../harmonic-analysis/integral-transforms/laplace-transform/laplace.md) of $x$ and $f$, respectively.
 
 For every complex $s$ with $\operatorname{Re}s>a$, both transforms converge absolutely and
 
@@ -14,21 +14,15 @@ $$
 (s^2+\omega^2)X(s)=F(s),\qquad s^2+\omega^2\ne 0.
 $$
 
-Thus $X(s)=F(s)/(s^2+\omega^2)$ throughout this half-plane. The two roots $\pm i\omega$ lie on the imaginary axis, outside it. No growth assumption on the solution is needed.
+Thus $X(s)=F(s)/(s^2+\omega^2)$ throughout this half-plane. The roots of $s^2+\omega^2$ are exactly $\pm i\omega$; they lie on the imaginary axis, outside the half-plane. No growth bound on the solution is assumed.
 
-## Depends on
+## Remarks
 
-- [A derivative vector within a set](../../../calculus-in-normed-spaces/frechet-derivatives/derivatives-of-functions-of-one-variable/derivative-vector-within-a-set.md)
-- [The one-sided Laplace transform](../../../harmonic-analysis/integral-transforms/laplace-transform/laplace.md)
-- [Convergence of the Laplace transform](../../../harmonic-analysis/integral-transforms/laplace-transform/laplace-convergent.md)
+The source's claims beyond the statement above. The solution $x$ exists and is unique: see [Sine response and exponential bound for a driven oscillator](sine-response-and-exponential-bound-for-a-driven-oscillator.md).
 
-## Proof depends on
+## Proof sketch
 
-- [Sine response and exponential bound for a driven oscillator](sine-response-and-exponential-bound-for-a-driven-oscillator.md): existence, uniqueness and growth through the second derivative.
-- [Convergence of the Laplace transform under an exponential bound](../../../harmonic-analysis/integral-transforms/laplace-transform/laplace-convergent-of-norm-le-exp.md)
-- [Laplace transform of a derivative](../../../harmonic-analysis/integral-transforms/laplace-transform/laplace-transform-of-a-derivative.md): applied to $x$ and $x'$.
-- [Additivity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
-- [Homogeneity of the integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md)
+Choose $b$ with $a<b<\operatorname{Re}s$. By the page on the sine response, $x$, $x'$ and $x''$ are bounded by $Ce^{bt}$ for one constant $C$. Also $|f(t)|\le Me^{at}$, and $\operatorname{Re}s$ is larger than $a$ and $b$, so the transforms of $f$, $x$, $x'$ and $x''$ [converge absolutely](../../../harmonic-analysis/integral-transforms/laplace-transform/laplace-convergent-of-norm-le-exp.md) at $s$. The rule for the [Laplace transform of a derivative](../../../harmonic-analysis/integral-transforms/laplace-transform/laplace-transform-of-a-derivative.md) therefore applies to $x$ and to $x'$, and with the zero initial values the transform of $x''$ at $s$ is $s^2X(s)$. Transforming the equation gives the identity, since the integral is linear. The two roots have real part $0\le a$.
 
 ## Related topics
 
