@@ -941,6 +941,12 @@ Changes with two authors:
   library/MathlibExt/Combinatorics/Enumerative/Partition/PartitionsEvenPartsDistinctPartitionsEvenPartsDistinctMod24Progressions.lean
 - Commit 332972eba41f: by Anuj-meta and BenjaminisCoding; the commit names only the first.
   graph/roadmap/Biology/coalescent-theory/two-locus-coalescent/continuum-arg-homogeneous-rho-dx-finite-locus-ma.md
+- Commit 76352dd1dd3b: by akiezun and VivienCabannes; the commit names only the first.
+  library/MathlibExt/Probability/KLSBoundsJambulapatiLeeVempala2022Bound.lean
+- Commit fa0ea66bfe1b: by akiezun and VivienCabannes; the commit names only the first.
+  library/MathlibExt/Probability/ThinShellBoundsThinShellVarianceConstantLtTop.lean
+- Commit 152a2ec1137d: by akiezun and VivienCabannes; the commit names only the first.
+  library/MathlibExt/Analysis/BrennanIntegrabilityBertilssonHistoricalRangeHolds.lean
 
 Changes that follow an earlier version:
 
