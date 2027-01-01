@@ -42,6 +42,8 @@ The statement with its constants and its proof are derived here; no further step
 
 The source states the bound as the asymptotic rate $O\big(\sqrt{(n/m)\log(m/n)}\big)$ and the sample size as $m=\Omega(n)$, read as a sufficient choice, for a fixed $\epsilon_0>0$. It writes $\epsilon(h_{\mathrm{Dis},\infty})$ for the infimum. The worst-case linear lower bound that it cites after Proposition 2 is a separate claim and not part of this page.
 
+Of Proposition 2 (PDF p. 3), Lemma 3 (PDF p. 4), Theorem 4 (PDF pp. 4 and 5) and Corollary 6 (PDF p. 5 and the first line of PDF p. 7), only Lemma 3 specifies a confidence level in the source. The rate above is an asymptotic one and not an inequality for all $m$ and $n$: $\log(m/n)$ is nonpositive for $m\le n$.
+
 ## Sources
 
 - A. Y. Ng and M. I. Jordan, [*On Discriminative vs. Generative classifiers: A comparison of logistic regression and naive Bayes*](https://proceedings.neurips.cc/paper_files/paper/2001/file/7b7a53e239400a13bd6be6c91c4f6c4e-Paper.pdf), Advances in Neural Information Processing Systems 14 (2001), §3, PDF p. 3, Proposition 2 and the discussion after it. The explicit constants and the proof are derived here.
