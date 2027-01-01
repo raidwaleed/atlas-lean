@@ -28,6 +28,7 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Characterisation of $H^1(\mathbb{R}^n)$ by Riesz transforms
 4. Dual of real $H^p$ for $0<p<1$ as a homogeneous Lipschitz–Zygmund space modulo polynomials
 5. Coifman–Lions–Meyer–Semmes theorem that Jacobians and div-curl products lie in $H^1$
+6. The duality of $H^1(\mathbb{R}^n)$ and $\mathrm{BMO}(\mathbb{R}^n)$ for complex-valued functions (Coifman and Weiss); the first page above has it for real-valued ones
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
@@ -40,3 +41,4 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Sources
 
 - Associate Editors of Mathematical Reviews and zbMATH, [*MSC2020-Mathematics Subject Classification System*](https://msc2020.org/MSC_2020.pdf), 2020, code 42B30, for the scope of the subject.
+- R. R. Coifman and G. Weiss, "Extensions of Hardy spaces and their use in analysis", Bull. Amer. Math. Soc. 83 (1977), 569–645: §1, after (1.27), the paragraph that follows the definition of $(p,2)$-atoms on the real line, for complex-valued atoms; p. 586 and §2, Theorem B, p. 593, for the duality.
