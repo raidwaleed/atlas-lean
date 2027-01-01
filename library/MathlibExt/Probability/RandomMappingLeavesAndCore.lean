@@ -164,69 +164,46 @@ public theorem FirstHit.map {V W} {R : Finset V} {S : Finset W} {f g} (e : V →
 meets $R$ at $z$, then $f^{k}(x) \in R$ for some natural number $k$. -/
 public theorem FirstHit.exists_iterate_mem {V R f} {x z : V} (p : FirstHit R f x z) :
     ∃ k : ℕ, f^[k] x ∈ R := by
-  induction p with
-  | stop h =>
-    exact ⟨0, h⟩
-  | step _ _ ih =>
-    obtain ⟨k, hk⟩ := ih
-    exact ⟨k + 1, by simpa only [iterate_succ_apply] using hk⟩
+  exact (terminates R f x).mpr ⟨z, p⟩
 
 private lemma change_targets {V} [DecidableEq V] (R : Finset V) (a : V) (fresh : a ∉ R) (f : V →
     V) : All R f ↔ All (insert a R) f ∧ ¬ FirstHit (insert a R) f (f a) a := by
   classical
   let S := insert a R
-  have trunc {x z} (p : FirstHit R f x z) : ∃ w, FirstHit S f x w := by
-    induction p with
-    | stop h =>
-      exact ⟨_, .stop (mem_insert_of_mem h)⟩
-    | @step v z hn _ ih =>
-      by_cases e : v = a
-      · subst v
-        exact ⟨_, .stop (mem_insert_self ..)⟩
-      · obtain ⟨w, hw⟩ := ih
-        exact ⟨w, .step (by simp [S, e, hn]) hw⟩
   constructor
   · intro all
-    refine ⟨fun x ↦ (all x).elim (fun _ p ↦ trunc p), ?_⟩
-    intro loop
-    have hits (y : V) : ∃ k : ℕ, f^[k] y ∈ R := FirstHit.exists_iterate_mem (all y).choose_spec
-    let D (y : V) := Nat.find (hits y)
-    have drop (y) (hy : y ∉ R) : D (f y) < D y := by
-      have spec : f^[D y] y ∈ R := Nat.find_spec (hits y)
-      cases e : D y with
-      | zero =>
-        rw [e] at spec
-        exact (hy spec).elim
-      | succ t =>
-        rw [e, iterate_succ_apply] at spec
-        exact Nat.lt_succ_of_le (Nat.find_min' _ spec)
-    have decrease {v t} (w : FirstHit S f v t) : D t ≤ D v := by
-      induction w with
-      | stop =>
-        rfl
-      | step h _ ih =>
-        exact ih.trans (drop _ (fun hy ↦ h (mem_insert_of_mem hy))).le
-    exact (not_le_of_gt (drop a fresh)) (decrease loop)
+    constructor
+    · intro x
+      obtain ⟨k, hk⟩ := (terminates R f x).mpr (all x)
+      exact (terminates S f x).mp ⟨k, mem_insert_of_mem hk⟩
+    · intro loop
+      -- A path to R cannot meet a first: the loop would bring it back to a.
+      have noReturn {x z} (p : FirstHit R f x z) : ¬ FirstHit S f x a := by
+        induction p with
+        | stop h =>
+          intro q
+          cases q with
+          | stop => exact fresh h
+          | step hn => exact hn (mem_insert_of_mem h)
+        | step _ _ ih =>
+          intro q
+          cases q with
+          | stop => exact ih loop
+          | step _ q => exact ih q
+      exact noReturn (all (f a)).choose_spec loop
   · rintro ⟨all, good⟩
-    obtain ⟨t, pt⟩ := all (f a)
-    have lift {x y} (p : FirstHit S f x y) (endOK : y ≠ a) : FirstHit R f x y := by
+    have extend {x y z} (p : FirstHit S f x y) (q : FirstHit R f y z) : FirstHit R f x z := by
       induction p with
-      | stop h =>
-        exact .stop ((mem_insert.mp h).resolve_left endOK)
-      | step h _ ih =>
-        exact .step (fun hy ↦ h (mem_insert_of_mem hy)) (ih endOK)
-    have fromA := FirstHit.step fresh (lift pt (fun eq ↦ good (eq ▸ pt)))
-    have extend {x y} (q : FirstHit S f x y) : ∃ z, FirstHit R f x z := by
-      induction q with
-      | @stop y h =>
-        rcases mem_insert.mp h with e | e
-        · subst y
-          exact ⟨t, fromA⟩
-        · exact ⟨y, .stop e⟩
-      | step h _ ih =>
-        obtain ⟨z, hz⟩ := ih
-        exact ⟨z, .step (fun hy ↦ h (mem_insert_of_mem hy)) hz⟩
-    exact fun v ↦ extend (all v).choose_spec
+      | stop => exact q
+      | step h _ ih => exact .step (fun hy ↦ h (mem_insert_of_mem hy)) (ih q)
+    obtain ⟨t, pt⟩ := all (f a)
+    have ht : t ∈ R := (mem_insert.mp (terminal pt)).resolve_left (fun e ↦ good (e ▸ pt))
+    intro x
+    obtain ⟨y, p⟩ := all x
+    rcases mem_insert.mp (terminal p) with e | hy
+    · subst y
+      exact ⟨t, extend p (.step fresh (extend pt (.stop ht)))⟩
+    · exact ⟨y, extend p (.stop hy)⟩
 
 open scoped Classical in
 private def counts {V} [Fintype V] [DecidableEq V] (R : Finset V) :=
@@ -639,7 +616,7 @@ private lemma inclusion {n} (C U : Finset (V n)) (pos : 0 < C.card) (small : C.c
     rw [← mul_assoc] at z d
     have ze := mul_right_cancel₀ (sub_ne_zero.mpr up.ne') z
     have de := mul_right_cancel₀ np.ne' d
-    rw [ze, de, show (1 : ℝ) - U.card / n = (n - U.card) / n by field_simp, div_pow]
+    rw [ze, de, one_sub_div np.ne', div_pow]
     field_simp
   · rw [ite_eq_right fit, given, card_cnt, filter_false_of_mem]
     · simp
@@ -652,15 +629,13 @@ private lemma balls {n m : ℕ} (C U : Finset (V n)) (np : 0 < n) :
     P (fun g : Fin m → V n ↦ U ⊆ missing C g) = if C ⊆ Uᶜ then (1 - (U.card : ℝ) /
     n) ^ m else 0 := by
   classical
-  have compat : C ⊆ Uᶜ ↔ U ⊆ Cᶜ := by
-    constructor <;> intro sub x hx <;> exact mem_compl.mpr (fun h ↦ mem_compl.mp (sub h) hx)
   by_cases fit : C ⊆ Uᶜ
   · rw [ite_eq_left fit]
     let A := {g : Fin m → V n // U ⊆ missing C g}
     let e : A ≃ (Fin m → ↥(Uᶜ)) := {
       toFun g i := ⟨g.val i, mem_compl.mpr (fun h ↦
         (mem_sdiff.mp (g.2 h)).2 (mem_image.mpr ⟨i, mem_univ _, rfl⟩))⟩
-      invFun z := ⟨fun i ↦ (z i).val, fun x hx ↦ mem_sdiff.mpr ⟨compat.mp fit hx, by
+      invFun z := ⟨fun i ↦ (z i).val, fun x hx ↦ mem_sdiff.mpr ⟨subset_compl_comm.mp fit hx, by
         intro h
         obtain ⟨i, _, e⟩ := mem_image.mp h
         exact mem_compl.mp (z i).2 (e.symm ▸ hx)⟩⟩
@@ -678,7 +653,7 @@ private lemma balls {n m : ℕ} (C U : Finset (V n)) (np : 0 < n) :
   · rw [ite_eq_right fit, P_eq, card_cnt, filter_false_of_mem]
     · simp
     · intro g _ h
-      exact fit (compat.mpr (h.trans sdiff_subset))
+      exact fit (subset_compl_comm.mpr (h.trans sdiff_subset))
 
 private lemma splitProb {X Y : Type*} [Finite X] [Fintype Y] (F : X → Y) (Q : Y →
     Prop) [DecidablePred Q] : P (fun x ↦ Q (F x)) = ∑ y ∈ univ.filter Q, P (fun x ↦ F x = y) := by
@@ -771,7 +746,7 @@ private lemma choose_moment {n} {C : Finset (V n)} (pos : 0 < C.card) (lt : C.ca
       (1 - (j : ℝ) / n) ^ (n - C.card - 1) := by
     obtain ⟨sub, sz⟩ := mem_powersetCard.mp h
     rw [indicator, ← given_eq C (fun f ↦ U ⊆ leaves f), inclusion C U pos lt,
-      ite_eq_left (show C ⊆ Uᶜ from fun x hx ↦ mem_compl.mpr (fun u ↦ mem_compl.mp (sub u) hx)), sz]
+      ite_eq_left (subset_compl_comm.mpr sub), sz]
   rw [sum_congr rfl col, sum_const, nsmul_eq_mul, card_powersetCard, card_compl, Fintype.card_fin]
 
 private def q (n : ℕ) := 1 - 1 / (n : ℝ)
@@ -823,9 +798,6 @@ private lemma varC {n} (C : Finset (V n)) (pos : 0 < C.card) (lt : C.card < n) :
   ring
 
 private def D (n k : ℕ) : ℝ := (n.descFactorial k : ℝ) / (n : ℝ) ^ k
-
-private lemma D0 (n) : D n 0 = 1 := by
-  simp [D]
 
 private lemma Dpos (n k) : 0 ≤ D n k := by
   unfold D
@@ -984,79 +956,32 @@ private lemma EK_eq {n} (hn : 0 < n) : EK n = U n := by
   simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_left, one_mul] at z
   exact z
 
-private lemma moment_K {n} (hn : 0 < n) (g : ℕ → ℝ) :
-    avg (fun f : V n → V n ↦ kcore f * g (core f).card) = (∑ i ∈ range n, ((i + 1 : ℝ) ^ 2 * g (i +
-    1)) * D n (i + 1)) / (n : ℝ) := by
-  unfold kcore
-  rw [avg_core hn (fun k ↦ (k : ℝ) * g k), sum_range_succ', sum_div]
-  simp only [Nat.cast_zero, zero_mul, add_zero, Nat.cast_add, Nat.cast_one]
-  apply sum_congr rfl
-  intro i _
-  ring
-
-private lemma telescope {n} (hn : 0 < n) (g : ℕ → ℝ) (z : g 0 = 0) :
-    (∑ i ∈ range n, g (i + 1) * (i + 1 : ℝ) * D n (i + 1)) = (n : ℝ) * ∑ i ∈ range n, (g (i +
-    1) - g i) * D n (i + 1) := by
-  have e := tail_avg hn g z
-  rw [avg_core hn, sum_range_succ'] at e
-  simp only [z, zero_mul, add_zero, Nat.cast_add, Nat.cast_one] at e
-  rw [← e, mul_sum]
+private lemma weighted_core_sum {n} (hn : 0 < n) (g : ℕ → ℝ) :
+    (∑ i ∈ range n, g (i + 1) * (i + 1 : ℝ) * D n (i + 1)) =
+      (n : ℝ) * avg (fun f : V n → V n ↦ g (core f).card) := by
+  rw [avg_core hn, sum_range_succ']
+  simp only [Nat.cast_zero, zero_div, zero_mul, mul_zero, add_zero, Nat.cast_add, Nat.cast_one]
+  rw [mul_sum]
   apply sum_congr rfl
   intro i _
   have nz : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
   field_simp
 
 private lemma firstK {n} (hn : 0 < n) : (∑ i ∈ range n, (i + 1 : ℝ) * D n (i + 1)) = n := by
-  have all (f : V n → V n) : (core f).card ≠ 0 := by
-    obtain ⟨i, h⟩ := into_core f ⟨0, hn⟩
-    exact (card_pos.mpr ⟨_, h⟩).ne'
-  have total : avg (fun f : V n → V n ↦ if (core f).card = 0 then (0 : ℝ) else 1) = 1 := by
-    simp only [all, ite_false]
-    apply avg_const
-    have : Nonempty (V n → V n) := ⟨id⟩
-    exact Nat.card_pos
-  rw [avg_core hn (fun j ↦ if j = 0 then 0 else 1), sum_range_succ'] at total
-  simp only [Nat.add_one_ne_zero, ite_false, ite_true, Nat.cast_zero, zero_mul, one_mul, add_zero,
-    Nat.cast_add, Nat.cast_one] at total
-  calc
-    _ = (n : ℝ) * ∑ x ∈ range n, (x + 1 : ℝ) / n * D n (x + 1) := by
-      rw [mul_sum]
-      apply sum_congr rfl
-      intro i _
-      have nz : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
-      field_simp
-    _ = _ := by
-      rw [total, mul_one]
+  have : Nonempty (V n → V n) := ⟨id⟩
+  have h := weighted_core_sum hn (fun _ ↦ 1)
+  rw [avg_const Nat.card_pos, mul_one] at h
+  simpa only [one_mul] using h
 
 private lemma secondK {n} (hn : 0 < n) :
     (∑ i ∈ range n, (i + 1 : ℝ) ^ 2 * D n (i + 1)) = n * U n := by
-  have h := telescope hn (fun j ↦ (j : ℝ)) (by simp)
-  simpa [U, pow_two] using h
-
-private lemma thirdK {n} (hn : 0 < n) :
-    (∑ i ∈ range n, (i + 1 : ℝ) ^ 3 * D n (i + 1)) = n * (2 * n - U n) := by
-  have h := telescope hn (fun j ↦ (j : ℝ) ^ 2) (by norm_num)
-  push_cast at h
-  have d (i : ℕ) : ((i : ℝ) + 1) ^ 2 - i ^ 2 = 2 * (i + 1) - 1 := by
-    ring
-  simp_rw [d, sub_mul, one_mul, mul_assoc] at h
-  rw [sum_sub_distrib, ← mul_sum, firstK hn] at h
-  simpa [pow_succ, U, mul_assoc] using h
+  have h := weighted_core_sum hn (fun j ↦ (j : ℝ))
+  change _ = (n : ℝ) * EK n at h
+  rw [EK_eq hn] at h
+  simpa only [Nat.cast_add, Nat.cast_one, pow_two] using h
 
 private lemma Dprod (n k : ℕ) : D n k = ∏ i ∈ range k, ((n - i : ℕ) : ℝ) / n := by
-  by_cases np : 0 < n
-  · induction k with
-    | zero =>
-      simp [D0]
-    | succ k ih =>
-      rw [Dsucc n, ih, prod_range_succ, mul_div_assoc]
-  · obtain rfl : n = 0 := by
-      omega
-    cases k with
-    | zero =>
-      simp [D0]
-    | succ k =>
-      simp [D]
+  rw [D, Nat.descFactorial_eq_prod_range, Nat.cast_prod, prod_div_distrib, prod_const, card_range]
 
 private lemma tri (k : ℕ) : (∑ i ∈ range k, (i : ℝ)) = k * (k - 1) / 2 := by
   induction k with
@@ -1169,7 +1094,7 @@ private lemma Dlim {k : ℕ → ℕ} {x : ℝ} (h : Tendsto (fun n ↦ (k n : �
     · apply le_trans _ (logD l).1
       apply le_of_eq
       change (-(_ / (n : ℝ)) / 2) / (1 - (k n : ℝ) / n) = _
-      rw [show (1 : ℝ) - (k n : ℝ) / n = (n - k n) / n by field_simp]
+      rw [one_sub_div np.ne']
       field_simp
     · apply (logD l).2.trans
       apply le_of_eq
@@ -1305,30 +1230,22 @@ private def E0 (n : ℕ) : ℝ := q n ^ n
 
 private lemma qpos {n : ℕ} (hn : 2 ≤ n) : 0 < q n := by
   unfold q
-  have np : (1 : ℝ) < n := by
-    exact_mod_cast (show 1 < n by omega)
+  have np : (1 : ℝ) < n := Nat.one_lt_cast.mpr hn
   exact sub_pos.mpr ((div_lt_one (by positivity)).mpr np)
 
+private lemma denom_pos {n : ℕ} (hn : 2 ≤ n) : 0 < (n : ℝ) - 1 :=
+  sub_pos.mpr (Nat.one_lt_cast.mpr hn)
+
 private lemma qb {n : ℕ} (hn : 2 ≤ n) : q n * b n = 1 := by
-  unfold q b
-  have np : (1 : ℝ) < n := by
-    exact_mod_cast (show 1 < n by omega)
-  have ne : (n : ℝ) - 1 ≠ 0 := by
-    linarith
-  field_simp
+  have nz : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  rw [q, b, one_sub_div nz, div_mul_div_cancel₀ nz, div_self (denom_pos hn).ne']
 
 private lemma b1 {n : ℕ} (hn : 2 ≤ n) : b n = 1 + 1 / ((n : ℝ) - 1) := by
-  unfold b
-  have np : (1 : ℝ) < n := by
-    exact_mod_cast (show 1 < n by omega)
-  field_simp [show (n : ℝ) - 1 ≠ 0 by linarith]
-  ring
+  rw [b, one_add_div (denom_pos hn).ne', sub_add_cancel]
 
 private lemma bge {n : ℕ} (hn : 2 ≤ n) : 1 ≤ b n := by
   rw [b1 hn]
-  have np : (1 : ℝ) < n := by
-    exact_mod_cast (show 1 < n by omega)
-  linarith [show (0 : ℝ) < 1 / ((n : ℝ) - 1) by positivity]
+  exact le_add_of_nonneg_right (div_nonneg zero_le_one (denom_pos hn).le)
 
 private def W (n k : ℕ) := ∑ i ∈ range k, (i : ℝ) * b n ^ i
 
@@ -1339,10 +1256,7 @@ private lemma subtract {n k : ℕ} (hn : 2 ≤ n) (le : k ≤ n) :
     simp [W]
   | succ k ih =>
     have e := ih (by omega)
-    have np : (1 : ℝ) < n := by
-      exact_mod_cast (show 1 < n by omega)
-    have d : (n : ℝ) - 1 ≠ 0 := by
-      linarith
+    have d := (denom_pos hn).ne'
     rw [W, sum_range_succ, pow_succ]
     push_cast
     rw [show ((n : ℝ) - ((k : ℝ) + 1)) * (b n ^ k * b n) = ((n : ℝ) - k) * b n ^ k - k * b n ^ k /
@@ -1352,10 +1266,6 @@ private lemma subtract {n k : ℕ} (hn : 2 ≤ n) (le : k ≤ n) :
 
 private lemma finite_shift {n k : ℕ} (hn : 2 ≤ n) (le : k ≤ n) :
     mu n k - (n : ℝ) * E0 n = E0 n * (b n - b n * (W n k / (n - 1))) := by
-  have np : (1 : ℝ) < n := by
-    exact_mod_cast (show 1 < n by omega)
-  have nz : (n : ℝ) - 1 ≠ 0 := by
-    linarith
   have h : mu n k = E0 n * b n * ((n : ℝ) - k) * b n ^ k := by
     by_cases eq : k = n
     · subst k
@@ -1372,10 +1282,7 @@ private lemma finite_shift {n k : ℕ} (hn : 2 ≤ n) (le : k ≤ n) :
       ring
   rw [h, show E0 n * b n * ((n : ℝ) - k) * b n ^ k = E0 n * b n * (((n : ℝ) - k) * b n ^ k) by ring,
     subtract hn le]
-  have e : b n * n - n = b n := by
-    unfold b
-    field_simp
-    ring
+  have e : b n * ((n : ℝ) - 1) = n := div_mul_cancel₀ _ (denom_pos hn).ne'
   linear_combination E0 n * e
 
 private lemma bpow_max {n i : ℕ} (hn : 2 ≤ n) (le : i ≤ n) : b n ^ i ≤ Real.exp 2 := by
@@ -1431,39 +1338,19 @@ private lemma W_error {n k : ℕ} (hn : 2 ≤ n) (le : k ≤ n) :
 
 private lemma blim : Tendsto b atTop (𝓝 1) := by
   have z := (tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ))
-  have h := (tendsto_const_nhds (x := (1 : ℝ))).div z (by norm_num)
-  norm_num only [sub_zero, div_one] at h
+  rw [sub_zero] at z
+  have h := z.inv₀ one_ne_zero
+  rw [inv_one] at h
   apply h.congr'
   filter_upwards [eventually_ge_atTop 2] with n hn
-  have np : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
-  change 1 / (1 - 1 / (n : ℝ)) = _
-  unfold b
-  field_simp
+  exact inv_eq_of_mul_eq_one_right (qb hn)
 
 private lemma logq : Tendsto (fun n : ℕ ↦ (n : ℝ) * Real.log (q n)) atTop (𝓝 (-1)) := by
-  have l := blim.neg
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' l tendsto_const_nhds _ _ <;>
-      filter_upwards [eventually_ge_atTop 2] with n hn <;> have np : (1 : ℝ) < n := by
-    exact_mod_cast (show 1 < n by omega)
-  · have z := mul_le_mul_of_nonneg_left (Real.one_sub_inv_le_log_of_pos (qpos hn))
-        (by positivity : 0 ≤ (n : ℝ))
-    have e : (q n)⁻¹ = b n := by
-      apply (mul_left_cancel₀ (qpos hn).ne')
-      rw [mul_inv_cancel₀ (qpos hn).ne', qb hn]
-    rw [e] at z
-    change - b n ≤ _
-    apply le_trans _ z
-    apply le_of_eq
-    unfold b
-    field_simp [show (n : ℝ) - 1 ≠ 0 by linarith]
-    ring
-  · have z := mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (qpos hn)) (by positivity : 0 ≤
-        (n : ℝ))
-    apply z.trans
-    apply le_of_eq
-    unfold q
-    field_simp
-    ring
+  have h : Tendsto (fun n : ℕ ↦ (-(n : ℝ))⁻¹) atTop (𝓝[<] 0) :=
+    tendsto_inv_atBot_nhdsLT_zero.comp (tendsto_neg_atTop_atBot.comp tendsto_natCast_atTop_atTop)
+  simpa only [q, comp_def, smul_eq_mul, inv_one, Real.log_one, sub_zero, inv_inv, inv_neg, neg_mul,
+    neg_neg, one_div, ← sub_eq_add_neg] using
+    ((Real.hasDerivAt_log one_ne_zero).tendsto_slope_zero_left.comp h).neg
 
 private lemma eLim : Tendsto E0 atTop (𝓝 (Real.exp (-1))) := by
   apply (Real.continuous_exp.continuousAt.tendsto.comp logq).congr'
@@ -1514,33 +1401,10 @@ private lemma shiftLim {k : ℕ → ℕ} {x : ℝ} (h : Tendsto (fun n ↦ (k n 
 private def eps (n : ℕ) : ℝ := (n - 1 : ℝ)⁻¹ ^ 2
 
 private lemma bernoulli_aux {e : ℝ} (e1 : e ≤ 1) (i : ℕ) : 1 - (i : ℝ) * e ≤ (1 - e) ^ i := by
-  induction i with
-  | zero =>
-    simp
-  | succ i ih =>
-    rw [pow_succ]
-    push_cast
-    have v := mul_le_mul_of_nonneg_right ih (sub_nonneg.mpr e1)
-    nlinarith only [v, mul_nonneg (Nat.cast_nonneg (α := ℝ) i) (sq_nonneg e)]
+  simpa only [sub_eq_add_neg, mul_neg] using one_add_mul_le_pow (by linarith : -2 ≤ -e) i
 
 private lemma defect {m : ℕ → ℕ} (ratio : Tendsto (fun n : ℕ ↦ (m n : ℝ) / n) atTop (𝓝 1)) :
     Tendsto (fun n : ℕ ↦ n * ((1 - eps n) ^ (m n) - 1)) atTop (𝓝 (-1 : ℝ)) := by
-  have eps0 : Tendsto (fun n : ℕ ↦ n * eps n) atTop (𝓝 (0 : ℝ)) := by
-    have z := (blim.pow 2).mul (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ))
-    rw [mul_zero] at z
-    apply z.congr'
-    filter_upwards [eventually_ge_atTop 2] with n hn
-    change b n ^ 2 * (1 / n) = _
-    unfold b eps
-    have np : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
-    field_simp
-  have z := ratio.mul eps0
-  rw [mul_zero] at z
-  have h0 : Tendsto (fun n : ℕ ↦ (m n : ℝ) * eps n) atTop (𝓝 0) := by
-    apply z.congr'
-    filter_upwards [eventually_ge_atTop 2] with n hn
-    have np : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    field_simp
   have q := ratio.mul (blim.pow 2)
   rw [one_pow, mul_one] at q
   have h1 : Tendsto (fun n : ℕ ↦ (n : ℝ) * (m n : ℝ) * eps n) atTop (𝓝 1) := by
@@ -1549,6 +1413,10 @@ private lemma defect {m : ℕ → ℕ} (ratio : Tendsto (fun n : ℕ ↦ (m n : 
     unfold b eps
     have np : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
     field_simp
+  have h0 : Tendsto (fun n : ℕ ↦ (m n : ℝ) * eps n) atTop (𝓝 0) := by
+    apply (h1.div_atTop tendsto_natCast_atTop_atTop).congr'
+    filter_upwards [eventually_ne_atTop 0] with n hn
+    rw [mul_assoc, mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr hn)]
   have low := h1.neg
   have high := (h1.mul ((tendsto_const_nhds (x := (1 : ℝ))).sub h0)).neg
   rw [sub_zero, mul_one] at high
@@ -1616,10 +1484,8 @@ private lemma varLim {k : ℕ → ℕ} {x : ℝ} (h : Tendsto (fun n ↦ (k n : 
     Real.exp (-1) - Real.exp (-1) ^ 2 * 2 by ring] at w
   apply w.congr'
   filter_upwards [large, eventually_ge_atTop 2] with n l hn
-  have np : (2 : ℝ) ≤ n := by
-    exact_mod_cast hn
-  have nz : (n : ℝ) - 1 ≠ 0 := by
-    linarith
+  have np : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have nz := (denom_pos hn).ne'
   have e : 1 - 2 / (n : ℝ) = q n ^ 2 * (1 - eps n) := by
     unfold q eps
     field_simp
@@ -1646,6 +1512,13 @@ private lemma raw2 {n} (hn : 0 < n) : raw n 2 = 2 * (n : ℝ) - U n := by
   simp_rw [e, sub_mul, one_mul, mul_assoc]
   rw [sum_sub_distrib, ← mul_sum, firstK hn]
   rfl
+
+private lemma thirdK {n} (hn : 0 < n) :
+    (∑ i ∈ range n, (i + 1 : ℝ) ^ 3 * D n (i + 1)) = n * (2 * n - U n) := by
+  have h := weighted_core_sum hn (fun j ↦ (j : ℝ) ^ 2)
+  change _ = (n : ℝ) * raw n 2 at h
+  rw [raw2 hn] at h
+  simpa only [Nat.cast_add, Nat.cast_one, pow_succ] using h
 
 private lemma raw3 {n} (hn : 0 < n) : raw n 3 = 3 * (n : ℝ) * U n - 3 * n + U n := by
   unfold raw kcore
@@ -1788,15 +1661,13 @@ private lemma cov_lim : Tendsto (fun n ↦ cov n / scale n) atTop (𝓝 (-Real.s
   apply z.congr'
   filter_upwards [eventually_ge_atTop 2] with n hn
   have h := cov_error hn
-  have np : (2 : ℝ) ≤ n := by
-    exact_mod_cast hn
-  have nz : (n : ℝ) - 1 ≠ 0 := by
-    linarith
+  have np : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have nz := (denom_pos hn).ne'
   have sp : 0 < scale n := Real.sqrt_pos.mpr (Nat.cast_pos.mpr (by omega))
   change (E0 n * b n) * (U n / scale n - (3 * (U n / scale n) - 5 * (scale n)⁻¹ + 2 * ((U n /
       scale n) * (1 / n))) / (2 * (1 - 1 / n))) - (center n - cov n) / scale n = _
   unfold center
-  rw [raw3 (by omega), raw2 (by omega), show (1 : ℝ) - 1 / (n : ℝ) = (n - 1) / n by field_simp]
+  rw [raw3 (by omega), raw2 (by omega), one_sub_div np]
   field_simp
   ring
 
