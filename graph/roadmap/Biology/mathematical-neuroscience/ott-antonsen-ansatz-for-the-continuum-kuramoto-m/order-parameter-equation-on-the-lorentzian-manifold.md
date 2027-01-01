@@ -20,6 +20,10 @@ $$
 
 and the phase $\eta/|\eta|$ has derivative $0$.
 
+## Remarks
+
+The source's claims beyond the statement above. In the model without a drive the source starts from the density $\Delta/(\pi(\Delta^2+(\omega-\omega_0)^2))$ with any half-width $\Delta>0$. It then shifts the phase and rescales the frequency, so that the centre is $0$ and the half-width is $1$ without loss of generality (Section III, just before Eq. (10)).
+
 ## Depends on
 
 - [Driven continuum Kuramoto flow](driven-continuum-kuramoto-flow.md)
