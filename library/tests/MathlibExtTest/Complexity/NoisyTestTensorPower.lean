@@ -20,6 +20,11 @@ example (f : (Fin 3 → Bool) → ℝ) :
       bnt_qnorm 4 (bnt_noiseOp (1/2) f) ^ 2 :=
   (noisy_test_tensor_power f ⟨2, by norm_num⟩ ⟨4, by norm_num⟩).1 2 (1/2)
 
+/-- Outside `[-1, 1]` the noise kernel can be negative: for `ρ = 2` and a single position, a
+flipped bit has the factor `(1 - 2)/2 = -1/2`. -/
+example : bnt_noiseKernel 2 (fun _ : Fin 1 => true) (fun _ => false) = -1 / 2 := by
+  norm_num [bnt_noiseKernel]
+
 /-- Prefactor removal with an explicit target: the zero score with prefactor `2`, where the
 empty tensor power `d = 0` is the constant `1`. -/
 example (r : ℝ) :
