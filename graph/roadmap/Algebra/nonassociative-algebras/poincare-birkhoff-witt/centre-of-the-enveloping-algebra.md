@@ -30,4 +30,4 @@ When $\mathfrak g = \mathrm{Lie}(G)$ for a connected Lie group $G$, this identif
 
 ## Sources
 
-- P. Etingof, *Lie groups and Lie algebras*, 2026.
+- P. Etingof, *Lie groups and Lie algebras*, 2026. The source states the corollary without proof.
