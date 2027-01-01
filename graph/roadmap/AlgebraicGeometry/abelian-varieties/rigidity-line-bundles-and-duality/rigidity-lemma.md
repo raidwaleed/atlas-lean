@@ -21,6 +21,18 @@ inseparable extension $L$, the identity has a one-point image but does not facto
 has no morphism to $V'$. The lemma shows that
 [morphisms of abelian schemes preserving the zero section are homomorphisms](../homomorphisms-of-abelian-schemes.md).
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+- Cohomological flatness of $\pi$ in dimension zero: under the hypothesis on the fibres, the
+  natural map $\mathcal{O}_{S'} \to (\pi_{S'})_* \mathcal{O}_{V \times_S S'}$ is an isomorphism
+  for the base change $\pi_{S'} \colon V \times_S S' \to S'$ of $\pi$ along every $S' \to S$
+  (Robert, Lemma A.2.1).
+- The relative affine correspondence: when $\pi' \colon V' \to S$ is affine, $S$-morphisms
+  $V \to V'$ correspond to homomorphisms of unital quasi-coherent $\mathcal{O}_S$-algebras
+  $\pi'_* \mathcal{O}_{V'} \to \pi_* \mathcal{O}_V$ (Robert, Remark 2.3.9).
+
 ## Sources
 
 - D. Robert, *Theory of abelian varieties and their moduli spaces*, draft book (version of 7 March
