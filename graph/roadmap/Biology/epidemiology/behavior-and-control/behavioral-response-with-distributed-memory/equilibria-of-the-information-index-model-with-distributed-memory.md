@@ -6,7 +6,7 @@ $$I'(t) = \beta(t)I(t) - \gamma I(t), \qquad \beta(t) = f\Bigl(\int_0^\infty g\b
 
 where $g$ (message function) is increasing with $g(0) = 0$ and converts new cases $\beta I$ into information; the memory kernel $K \ge 0$ with $\int_0^\infty K = 1$ weights past information, for example the delay from infection to diagnosis; $f$ is decreasing, giving the transmission rate as a function of perceived risk, with $\beta_0 = f(0)$; and $\gamma > 0$ is the recovery rate. Set $R_0 = \beta_0/\gamma$.
 
-**Equilibria.** Besides the disease-free equilibrium $E_0 = (0, \beta_0)$, there is the endemic equilibrium
+**Equilibria.** Let $f$ and $g$ be continuous and strictly monotone, and let $f(g(u)) < \gamma$ for large $u$: a large enough incidence reduces transmission below recovery (assumed here; source not consulted). Besides the disease-free equilibrium $E_0 = (0, \beta_0)$, there is the endemic equilibrium
 
 $$E_+ = \Bigl(\frac{g^{-1}\bigl(f^{-1}(\gamma)\bigr)}{\gamma},\ \gamma\Bigr),$$
 
@@ -22,7 +22,7 @@ The kernel matters for $E_+$: the source finds, analytically for selected kernel
 
 ## Expansion
 
-At equilibrium the information index equals $g(\beta^* I^*)$ and must make $f$ return exactly $\gamma$, so $\beta^* = \gamma$ and $I^* = g^{-1}(f^{-1}(\gamma))/\gamma$; this requires $\gamma$ to be in the range of $f$ below $\beta_0$, i.e. $R_0 > 1$. Near $E_0$, information vanishes to first order because $g(0) = 0$, so the linearization is just $I' = (\beta_0 - \gamma)I$, independent of $K$. At $E_+$ the feedback loop "cases, delayed information, reduced contacts, fewer cases" is a delayed negative feedback, and delayed negative feedback oscillates once the delay is long or concentrated enough.
+At equilibrium the information index equals $g(\beta^* I^*)$ and must make $f$ return exactly $\gamma$, so $\beta^* = \gamma$ and $I^* = g^{-1}(f^{-1}(\gamma))/\gamma$; this requires $\gamma < \beta_0$, i.e. $R_0 > 1$, and that $f \circ g$ takes the value $\gamma$, which the assumption on large $u$ ensures. Near $E_0$ the prevalence is small, so the change of $\beta$ enters the equation for $I$ only through a product of two small terms, and the linearization is just $I' = (\beta_0 - \gamma)I$, independent of $K$. At $E_+$ the feedback loop "cases, delayed information, reduced contacts, fewer cases" is a delayed negative feedback, which can oscillate for some choices of the kernel and the parameters.
 
 ## Sources
 
