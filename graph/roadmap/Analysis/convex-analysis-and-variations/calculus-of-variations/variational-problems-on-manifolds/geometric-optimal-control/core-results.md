@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 58E25.
 
 ## Depends on
 
-- [The endpoint map of a control system is differentiable, with the linearization as derivative](../../../../control-theory/nonlinear-controllability-and-stabilisation/the-endpoint-map-of-a-control-system-is-differentiable-with-the-linearization-as-derivative.md)
+- [Differentiability and linearization of the endpoint map on the admissible $L^\infty$ domain of a $C^1$ control system](../../../../control-theory/nonlinear-controllability-and-stabilisation/the-endpoint-map-of-a-control-system-is-differentiable-with-the-linearization-as-derivative.md)
 - [Lagrangian Grassmannian and the Maslov index](../../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/symplectic-and-contact-topology/linear-and-local-symplectic-geometry/lagrangian-grassmannian-and-maslov-index.md)
 
 ## Proof depends on

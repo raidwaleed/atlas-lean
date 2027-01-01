@@ -10,7 +10,7 @@ Then:
 
 2. **Zero intervention on safe actions.** $\pi_{\mathrm{safe}}(x) = \pi_\theta(x)$ if and only if $\pi_\theta(x) \in K_{\mathrm{cbf}}(x)$.
 
-3. **Policy-agnostic safety guarantee.** In discrete time, every trajectory from $x_0 \in \mathcal{C}$ under $\pi_{\mathrm{safe}}$ remains in $\mathcal{C}$ for all $k \in \mathbb{N}$ regardless of $\pi_\theta$. The continuous-time counterpart is part 1 of [Control barrier functions keep the safe set forward invariant](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md).
+3. **Policy-agnostic safety guarantee.** In discrete time, every trajectory from $x_0 \in \mathcal{C}$ under $\pi_{\mathrm{safe}}$ remains in $\mathcal{C}$ for all $k \in \mathbb{N}$ regardless of $\pi_\theta$. The continuous-time counterpart is part 1 of [Forward invariance of the safe set under the control-barrier inequality](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md).
 
 ## Depends on
 
@@ -21,7 +21,7 @@ Then:
 
 - [Minimum-intervention CBF safety filter for learned policies](cbf-safety-filter-for-learned-policies.md)
 - [Forward invariance under discrete-time control barrier functions](discrete-time-cbf-forward-invariance.md)
-- [Control barrier functions keep the safe set forward invariant](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
+- [Forward invariance of the safe set under the control-barrier inequality](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 
 ## Sources
 

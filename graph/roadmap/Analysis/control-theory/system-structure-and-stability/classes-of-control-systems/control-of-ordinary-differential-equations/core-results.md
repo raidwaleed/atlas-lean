@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 93C15.
 
 ## Depends on
 
-- [The endpoint map of a control system is differentiable, with the linearization as derivative](../../../nonlinear-controllability-and-stabilisation/the-endpoint-map-of-a-control-system-is-differentiable-with-the-linearization-as-derivative.md)
+- [Differentiability and linearization of the endpoint map on the admissible $L^\infty$ domain of a $C^1$ control system](../../../nonlinear-controllability-and-stabilisation/the-endpoint-map-of-a-control-system-is-differentiable-with-the-linearization-as-derivative.md)
 - [Carathéodory solution of a control-affine system](../../../../ordinary-differential-equations/dependence-on-initial-data/is-solution.md)
 
 ## Proof depends on

@@ -1,4 +1,4 @@
-# Minimal realizations are unique up to a unique similarity
+# Minimal realizations of the same Markov sequence are unique up to a unique similarity
 
 Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$, and let $(A_1, B_1, C_1)$ and $(A_2, B_2, C_2)$ be **minimal** realizations of the same Markov sequence $\mathcal{A}$ in $\mathbb{K}^{p \times m}$, in the sense of [minimal realizations](minimal-realizations-are-canonical.md). Then both have the same dimension $n$, and there is a **unique** invertible $T \in \mathbb{K}^{n \times n}$ with
 

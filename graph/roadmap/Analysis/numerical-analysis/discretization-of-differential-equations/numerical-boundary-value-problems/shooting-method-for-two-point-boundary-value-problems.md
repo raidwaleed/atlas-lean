@@ -20,7 +20,7 @@ So any root-finding method applies to $\varphi$: bisection once $\varphi(s_1) < 
 
 ## Proof depends on
 
-- [The endpoint map of a control system is differentiable, with the linearization as derivative](../../../control-theory/nonlinear-controllability-and-stabilisation/the-endpoint-map-of-a-control-system-is-differentiable-with-the-linearization-as-derivative.md): applied without control to the first-order system for $(x, u, u')$, it gives part 2.
+- [Differentiability and linearization of the endpoint map on the admissible $L^\infty$ domain of a $C^1$ control system](../../../control-theory/nonlinear-controllability-and-stabilisation/the-endpoint-map-of-a-control-system-is-differentiable-with-the-linearization-as-derivative.md): applied without control to the first-order system for $(x, u, u')$, it gives part 2.
 
 ## Related topics
 

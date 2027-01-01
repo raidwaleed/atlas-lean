@@ -17,7 +17,7 @@ and $H$ is a first integral of $\dot{x} = f(x)$ on $U$ if and only if $DH(x)\, f
 ## Depends on
 
 - [Picard iterates converge](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-iterates-converge.md)
-- [Control barrier functions keep the safe set forward invariant](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
+- [Forward invariance of the safe set under the control-barrier inequality](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 
 ## Proof depends on
 

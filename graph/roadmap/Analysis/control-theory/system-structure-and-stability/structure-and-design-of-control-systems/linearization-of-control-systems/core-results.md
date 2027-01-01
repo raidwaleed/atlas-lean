@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 93B18.
 ## Depends on
 
 - [Feedback linearization of single-input systems](../../../nonlinear-controllability-and-stabilisation/feedback-linearization-of-single-input-systems.md)
-- [The endpoint map of a control system is differentiable, with the linearization as derivative](../../../nonlinear-controllability-and-stabilisation/the-endpoint-map-of-a-control-system-is-differentiable-with-the-linearization-as-derivative.md)
+- [Differentiability and linearization of the endpoint map on the admissible $L^\infty$ domain of a $C^1$ control system](../../../nonlinear-controllability-and-stabilisation/the-endpoint-map-of-a-control-system-is-differentiable-with-the-linearization-as-derivative.md)
 
 ## Proof depends on
 

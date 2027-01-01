@@ -19,7 +19,7 @@ $$G(s) = C (sI - A)^{-1} B + D \in \mathbb{K}^{p \times m}.$$
 
 ## Background
 
-- [Minimal realizations are unique up to a unique similarity](minimal-realizations-are-similar.md): similar triples realize the same Markov sequence, and minimal realizations of one sequence are similar
+- [Minimal realizations of the same Markov sequence are unique up to a unique similarity](minimal-realizations-are-similar.md): similar triples realize the same Markov sequence, and minimal realizations of one sequence are similar
 - [Laplace transform of the matrix exponential and of the state of a linear system](laplace-transform-of-the-state-of-a-linear-system.md): the transfer matrix as the Laplace transform of the impulse response over $\mathbb{R}$ and $\mathbb{C}$
 
 ## Sources

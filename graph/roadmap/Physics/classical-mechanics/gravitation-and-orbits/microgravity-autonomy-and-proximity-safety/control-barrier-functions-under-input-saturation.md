@@ -20,12 +20,12 @@ where $L_f h(x) = \nabla h(x)^\top f(x)$ and $L_g h(x) = \nabla h(x)^\top g(x) \
 
 ## Depends on
 
-- [Control barrier functions keep the safe set forward invariant](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
+- [Forward invariance of the safe set under the control-barrier inequality](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 - [Zeroing CBF robustness and input-to-state safety](../../robot-dynamics-and-control/zeroing-cbf-robustness-and-input-to-state-safety.md)
 
 ## Proof depends on
 
-- [Control barrier functions keep the safe set forward invariant](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
+- [Forward invariance of the safe set under the control-barrier inequality](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 
 ## Sources
 

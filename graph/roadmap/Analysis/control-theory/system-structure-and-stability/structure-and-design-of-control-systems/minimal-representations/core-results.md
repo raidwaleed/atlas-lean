@@ -8,7 +8,7 @@ Mathematics Subject Classification (MSC2020): 93B20.
 
 - [Minimal realizations are exactly the canonical ones](../../../realization-theory/minimal-realizations-are-canonical.md)
 - [Reachable and unobservable subspaces and the reduced systems](../../../realization-theory/reachable-and-unobservable-reductions.md)
-- [Minimal realizations are unique up to a unique similarity](../../../realization-theory/minimal-realizations-are-similar.md)
+- [Minimal realizations of the same Markov sequence are unique up to a unique similarity](../../../realization-theory/minimal-realizations-are-similar.md)
 
 ## Proof depends on
 
