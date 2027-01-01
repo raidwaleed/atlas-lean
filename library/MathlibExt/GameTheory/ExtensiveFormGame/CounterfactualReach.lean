@@ -511,11 +511,8 @@ theorem counterfactualUtility_eq_sum_cellPosterior [∀ i h, Nonempty (A i h)]
     (σ : ∀ i, BehaviorStrategy A i) {h : I i} (hown : t.infoSetOwnReach i σ h ≠ 0) :
     t.counterfactualUtility i σ h = ∑ o ∈ t.cellOccurrences ⟨i, h⟩,
       t.cellPosterior σ ⟨i, h⟩ o * ∑ l, (t.pathReach σ o l).toReal * t.leafPayoff l i := by
-  have hle : ∀ T : List (OwnMove A i), ownReach (σ i) T ≤ 1 := fun T => by
-    induction T with
-    | nil => simp
-    | cons x T ih => rw [ownReach_cons]; exact mul_le_one' (PMF.coe_le_one _ _) ih
-  have hown' : t.infoSetOwnReach i σ h ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top (hle _)
+  have hown' : t.infoSetOwnReach i σ h ≠ ⊤ :=
+    ne_top_of_le_ne_top ENNReal.one_ne_top (ownReach_le_one (σ i) _)
   have hpos : (t.infoSetOwnReach i σ h).toReal ≠ 0 := ENNReal.toReal_ne_zero.2 ⟨hown, hown'⟩
   have hreal : ∀ o ∈ t.cellOccurrences ⟨i, h⟩, t.occurrenceReachReal σ o =
       (t.infoSetOwnReach i σ h).toReal * (t.occurrenceOtherReach i σ o).toReal := fun o ho => by
