@@ -16,8 +16,8 @@ $$\delta_c'(0) = -\frac{\operatorname{co}(P_0)\cdot A + u_S^{*\prime}(0)\cdot\na
 
 evaluated at $(\xi_c(0), \delta_c(0))$. To first order the shift does not depend on the bulk parameters except through the equilibrium drift $u_S^{*\prime}(0)$.
 2. **Equilibrium drift.** If $J_S$ and $J_B$ are invertible, the equilibrium curve exists for small $\eta$ with $u_S^{*\prime}(0) = J_S^{-1}A\bigl(u_S^*(0) - \tilde u_B^*(0)\bigr)$. It vanishes when the two uncoupled layers share the same equilibrium, which is always the case for a surface over a 2D bulk.
-3. **Shared equilibria.** If $u_S^*(0) = \tilde u_B^*(0)$ and $A = I$ (all surface species exchange equally), then $\delta_c'(0)$ and $\partial_\delta|P_0|$ have opposite signs: coupling always makes patterning harder. For pure reaction–diffusion surfaces ($D_S$ constant diagonal) some diagonal $A$ makes them have the same sign, so selective exchange can promote patterning.
-4. **Activator–inhibitor case.** For two surface species with activator diffusion $1$, inhibitor diffusion $\delta = d_v$ satisfying the classical Turing conditions ($f_u > 0$, $g_v < 0$), shared equilibria and $A = \operatorname{diag}(\alpha, \beta)$,
+3. **Shared equilibria.** Suppose that, at the critical point, $0$ is a simple eigenvalue of $P_0$ and the other eigenvalues have positive real part (assumed here; source not consulted). If $u_S^*(0) = \tilde u_B^*(0)$ and $A = I$ (all surface species exchange equally), then $\delta_c'(0)$ and $\partial_\delta|P_0|$ have opposite signs: coupling always makes patterning harder. For pure reaction–diffusion surfaces ($D_S$ constant diagonal) some diagonal $A$ makes them have the same sign, so selective exchange can promote patterning.
+4. **Activator–inhibitor case.** For two surface species with activator diffusion $1$, inhibitor diffusion $\delta = d_v$ satisfying the classical Turing conditions ($f_u > 0$, $g_v < 0$), shared equilibria and $A = \operatorname{diag}(\alpha, \beta)$ with $\alpha > 0$ (assumed here; source not consulted),
 
 $$\partial_\delta|P_0| < 0, \qquad \delta_c'(0) = \alpha\,\frac{\delta_c(0)}{\xi_c(0)}\Bigl(1 - \frac{\beta/\alpha}{\delta_c(0)}\Bigr),$$
 
