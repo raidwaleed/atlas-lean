@@ -1,4 +1,15 @@
 # Growth-factor feedback in hematopoiesis
 
 - [Delay-induced Hopf bifurcation in the growth-factor hematopoiesis model](delay-induced-hopf-bifurcation-in-the-growth-factor-hematopoiesis-model.md)
+- [Solutions of the stem cell–growth factor delay model of hematopoiesis](solutions-of-the-stem-cell-growth-factor-delay-model.md)
+- [Admissible parameters of the stem cell–growth factor delay model](admissible-parameters-of-the-stem-cell-growth-factor-delay-model.md)
 - [Equilibria of the stem cell–growth factor delay model of hematopoiesis](equilibria-of-the-stem-cell-growth-factor-delay-model.md)
+- [Parameters with only the trivial steady state in the stem cell–growth factor delay model](parameters-with-only-the-trivial-steady-state-in-the-stem-cell-growth-factor-delay-model.md)
+- [Criterion for a positive steady state in the stem cell–growth factor delay model](criterion-for-a-positive-steady-state-in-the-stem-cell-growth-factor-delay-model.md)
+- [Maximal cell-cycle duration in the stem cell–growth factor delay model](maximal-cell-cycle-duration-in-the-stem-cell-growth-factor-delay-model.md)
+- [Cell-cycle duration and positive steady states of the stem cell–growth factor delay model with apoptosis](cell-cycle-duration-and-positive-steady-states-with-apoptosis.md)
+- [Cell-cycle duration and positive steady states of the stem cell–growth factor delay model without apoptosis](cell-cycle-duration-and-positive-steady-states-without-apoptosis.md)
+- [Dependence of the positive steady state of the stem cell–growth factor delay model on the cell-cycle duration](dependence-of-the-positive-steady-state-on-the-cell-cycle-duration.md)
+- [Inequalities for the differentiation flux in the stem cell–growth factor delay model](inequalities-for-the-differentiation-flux-in-the-stem-cell-growth-factor-delay-model.md)
+- [Conditions for bounded solutions of the stem cell–growth factor delay model](conditions-for-bounded-solutions-of-the-stem-cell-growth-factor-delay-model.md)
+- [Stability of the trivial steady state of the stem cell–growth factor delay model](stability-of-the-trivial-steady-state-of-the-stem-cell-growth-factor-delay-model.md)
