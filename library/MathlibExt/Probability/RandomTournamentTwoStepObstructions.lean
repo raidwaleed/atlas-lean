@@ -60,7 +60,7 @@ on every pair of distinct labels.
 
 Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*, Cambridge University Press,
 2015, DOI 10.1017/CBO9781316339831, Exercise 11.3.4 (not read; unverified). -/
-public structure Tournament (V : Type*) where
+@[ext] public structure Tournament (V : Type*) where
   /-- The directed comparison bit. -/
   edge : V → V → Bool
   /-- No loops. -/
@@ -68,12 +68,8 @@ public structure Tournament (V : Type*) where
   /-- Distinct labels have complementary comparison bits. -/
   flip : ∀ i j, i ≠ j → edge i j = !(edge j i)
 
-private lemma extT {V} {a b : Tournament V} (eq : ∀ i j, a.edge i j = b.edge i j) : a = b := by
-  cases a
-  cases b
-  congr
-  funext i j
-  exact eq i j
+private lemma extT {V} {a b : Tournament V} (eq : ∀ i j, a.edge i j = b.edge i j) : a = b :=
+  Tournament.ext (funext fun i ↦ funext (eq i))
 
 private abbrev Bits (n : ℕ) := ((j : Fin n) × Fin j.val) → Bool
 

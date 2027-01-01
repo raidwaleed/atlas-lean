@@ -53,14 +53,12 @@ open MathlibExt.Probability.RandomTournamentTwoStepObstructions
   (Tournament ofBits probability probability_bits)
 namespace MathlibExt.Combinatorics.RandomTournamentStrongConnectivity
 
-@[local ext]
-private lemma tournament_ext {α : Type*} {S T : Tournament α}
-    (h : ∀ i j, S.edge i j = T.edge i j) : S = T := by
-  cases S
-  cases T
-  congr
-  funext i j
-  exact h i j
+-- Keep the names `Tournament` and `probability` in this namespace for its users.
+public section
+
+export MathlibExt.Probability.RandomTournamentTwoStepObstructions (Tournament probability)
+
+end
 
 private def pull {α β} (T : Tournament β) (f : α → β) (inj : Injective f) : Tournament α :=
   ⟨fun i j ↦ T.edge (f i) (f j), fun i ↦ T.loop (f i), fun i j ne ↦ T.flip (f i) (f j) (inj.ne ne)⟩
