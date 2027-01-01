@@ -241,30 +241,12 @@ theorem coefficientColimitIso_reindex [HasColimit (coefficientDiagram H E Z rho)
     (t : E → E) (ht : ∀ (a : H) (e : E), t (a • e) = a • t e) :
     coefficientColimitReindex H E Z rho t ht ≫ (coefficientColimitIso H E Z rho).hom =
       (coefficientColimitIso H E Z rho).hom ≫ coefficientCoequalizerReindex H E Z rho t ht := by
-  apply colimit.hom_ext
-  intro e
-  obtain ⟨x, hx⟩ := (ActionCategory.objEquiv H E).surjective e
-  rw [← hx]
-  let L := colimit (coefficientDiagram H E Z rho)
-  let Q := coequalizer (coefficientSource H E Z) (coefficientTarget H E Z rho)
-  let lx : Z ⟶ L := colimit.ι (coefficientDiagram H E Z rho) (x : ActionCategory H E)
-  let ltx : Z ⟶ L := colimit.ι (coefficientDiagram H E Z rho) (t x : ActionCategory H E)
-  let cmp : L ⟶ Q := (coefficientColimitIso H E Z rho).hom
-  let lc : L ⟶ L := coefficientColimitReindex H E Z rho t ht
-  let lq : Q ⟶ Q := coefficientCoequalizerReindex H E Z rho t ht
-  let qx : Z ⟶ Q := coefficientGenerator H E Z rho x
-  let qtx : Z ⟶ Q := coefficientGenerator H E Z rho (t x)
-  have hReindex : lx ≫ lc = ltx := coefficientColimitReindex_generator H E Z rho t ht x
-  have hCompare : ltx ≫ cmp = qtx := coefficientColimitIso_generator H E Z rho (t x)
-  have hSource : lx ≫ cmp = qx := coefficientColimitIso_generator H E Z rho x
-  have hTarget : qx ≫ lq = qtx := coefficientCoequalizerReindex_generator H E Z rho t ht x
-  have hLeft : (lx ≫ lc) ≫ cmp = qtx :=
-    (congrArg (fun f : Z ⟶ L => f ≫ cmp) hReindex).trans hCompare
-  have hRight : (lx ≫ cmp) ≫ lq = qtx :=
-    (congrArg (fun f : Z ⟶ Q => f ≫ lq) hSource).trans hTarget
-  change lx ≫ (lc ≫ cmp) = lx ≫ (cmp ≫ lq)
-  exact (Category.assoc _ _ _).symm.trans
-    (hLeft.trans (hRight.symm.trans (Category.assoc _ _ _)))
+  refine colimit.hom_ext fun e => ?_
+  obtain ⟨x, rfl⟩ := (ActionCategory.objEquiv H E).surjective e
+  exact ((reassoc_of% coefficientColimitReindex_generator H E Z rho t ht x) _).trans <|
+    (coefficientColimitIso_generator H E Z rho (t x)).trans <|
+    (coefficientCoequalizerReindex_generator H E Z rho t ht x).symm.trans
+      ((reassoc_of% coefficientColimitIso_generator H E Z rho x) _).symm
 
 end Coproducts
 
@@ -301,15 +283,6 @@ def inverseRightCoefficientDiagram :
   letI := inverseRightMulAction H G iota
   exact coefficientDiagram H G Z rho
 
-/-- The chosen action diagram retains the supplied colimit dictionary. -/
-private theorem inverseRightHasColimit
-    [HasColimit (inverseRightCoefficientDiagram H G Z rho iota)] :
-    letI := inverseRightMulAction H G iota
-    HasColimit (coefficientDiagram H G Z rho) := by
-  let _ := inverseRightMulAction H G iota
-  change HasColimit (inverseRightCoefficientDiagram H G Z rho iota)
-  infer_instance
-
 /-- The usual balanced source labels identify with inverse-right action labels. -/
 def inverseRightIndexEquiv : G × H ≃ H × G where
   toFun ga := (ga.2, ga.1 * iota ga.2)
@@ -328,14 +301,6 @@ def inverseRightCoefficientTarget :
 
 variable [HasCoequalizer (coefficientSource H G Z)
   (inverseRightCoefficientTarget H G Z rho iota)]
-
-/-- The provided pair uses the literal chosen inverse-right coefficient target. -/
-private theorem inverseRightHasCoequalizer :
-    letI := inverseRightMulAction H G iota
-    HasCoequalizer (coefficientSource H G Z) (coefficientTarget H G Z rho) := by
-  let _ := inverseRightMulAction H G iota
-  change HasCoequalizer (coefficientSource H G Z) (inverseRightCoefficientTarget H G Z rho iota)
-  infer_instance
 
 /-- The actual coproduct coequalizer of the two coefficient-action arrows. -/
 abbrev inverseRightCoinvariants : C :=
@@ -503,36 +468,12 @@ theorem coefficientColimitIso_naturality
     colimMap (coefficientNatTrans H E Z Z' rho rho' f hf) ≫
         (coefficientColimitIso H E Z' rho').hom =
       (coefficientColimitIso H E Z rho).hom ≫ coefficientCoequalizerMap H E Z Z' rho rho' f hf := by
-  apply colimit.hom_ext
-  intro e
-  obtain ⟨x, hx⟩ := (ActionCategory.objEquiv H E).surjective e
-  rw [← hx]
-  let L := colimit (coefficientDiagram H E Z rho)
-  let L' := colimit (coefficientDiagram H E Z' rho')
-  let Q := coequalizer (coefficientSource H E Z) (coefficientTarget H E Z rho)
-  let Q' := coequalizer (coefficientSource H E Z') (coefficientTarget H E Z' rho')
-  let lx : Z ⟶ L := colimit.ι (coefficientDiagram H E Z rho) (x : ActionCategory H E)
-  let lx' : Z' ⟶ L' := colimit.ι (coefficientDiagram H E Z' rho') (x : ActionCategory H E)
-  let cmp : L ⟶ Q := (coefficientColimitIso H E Z rho).hom
-  let cmp' : L' ⟶ Q' := (coefficientColimitIso H E Z' rho').hom
-  let lm : L ⟶ L' := colimMap (coefficientNatTrans H E Z Z' rho rho' f hf)
-  let qm : Q ⟶ Q' := coefficientCoequalizerMap H E Z Z' rho rho' f hf
-  let qx : Z ⟶ Q := coefficientGenerator H E Z rho x
-  let qx' : Z' ⟶ Q' := coefficientGenerator H E Z' rho' x
-  have hMap : lx ≫ lm = f ≫ lx' :=
-    ι_colimMap (coefficientNatTrans H E Z Z' rho rho' f hf) (x : ActionCategory H E)
-  have hCompare' : lx' ≫ cmp' = qx' := coefficientColimitIso_generator H E Z' rho' x
-  have hCompare : lx ≫ cmp = qx := coefficientColimitIso_generator H E Z rho x
-  have hGenerator : qx ≫ qm = f ≫ qx' :=
-    coefficientCoequalizerMap_generator H E Z Z' rho rho' f hf x
-  have hLeft : (lx ≫ lm) ≫ cmp' = f ≫ qx' :=
-    (congrArg (fun k : Z ⟶ L' => k ≫ cmp') hMap).trans
-      ((Category.assoc _ _ _).trans (congrArg (fun k : Z' ⟶ Q' => f ≫ k) hCompare'))
-  have hRight : (lx ≫ cmp) ≫ qm = f ≫ qx' :=
-    (congrArg (fun k : Z ⟶ Q => k ≫ qm) hCompare).trans hGenerator
-  change lx ≫ (lm ≫ cmp') = lx ≫ (cmp ≫ qm)
-  exact (Category.assoc _ _ _).symm.trans
-    (hLeft.trans (hRight.symm.trans (Category.assoc _ _ _)))
+  refine colimit.hom_ext fun e => ?_
+  obtain ⟨x, rfl⟩ := (ActionCategory.objEquiv H E).surjective e
+  exact (ι_colimMap_assoc (coefficientNatTrans H E Z Z' rho rho' f hf) _ _).trans <|
+    (congrArg (f ≫ ·) (coefficientColimitIso_generator H E Z' rho' x)).trans <|
+    (coefficientCoequalizerMap_generator H E Z Z' rho rho' f hf x).symm.trans
+      ((reassoc_of% coefficientColimitIso_generator H E Z rho x) _).symm
 
 end CategoryTheory.ActionCategory
 
