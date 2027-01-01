@@ -16,6 +16,12 @@ Let $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$ be the open unit disc. A map $
 - [Schwarz lemma: a holomorphic map f of the unit disc into itself with f(0) = 0 satisfies |f(z)| ≤ |z| for every z in the disc](schwarz-pick-lemma/schwarz-lemma.md)
 - [Values, derivatives and inverse of the disc map sending a point to zero](schwarz-pick-lemma/values-derivatives-and-inverse-of-the-disc-map-sending-a-to-zero.md): $(\alpha - z)/(1 - \bar\alpha z) = -\phi_\alpha(z)$, and $\phi_\alpha$ is an automorphism of $\mathbb D$ with inverse $\phi_{-\alpha}$.
 
+## Proof sketch
+
+For $|\alpha| < 1$ put $\psi_\alpha(z) = (\alpha - z)/(1 - \bar\alpha z)$. It is holomorphic on $\mathbb{D}$, as a quotient with nonvanishing denominator. The identity $|1 - \bar\alpha z|^2 - |\alpha - z|^2 = (1 - |\alpha|^2)(1 - |z|^2)$ shows that it maps $\mathbb{D}$ into $\mathbb{D}$, and $\psi_\alpha \circ \psi_\alpha$ is the identity. So $\psi_\alpha$ and its rotations are automorphisms.
+
+Conversely, let $f$ be an automorphism. Set $\alpha = f^{-1}(0)$ and $g = f \circ \psi_\alpha$. Then $g$ is a holomorphic bijection of $\mathbb{D}$ with $g(0) = f(\alpha) = 0$. Its inverse is holomorphic too, because the inverse of a bijective holomorphic map is holomorphic. The Schwarz lemma applied to $g$ and to $g^{-1}$ gives $|g(z)| \le |z|$ and $|z| \le |g(z)|$, so $|g(z)| = |z|$. By Riemann's removable singularity theorem, $g(z)/z$ extends to a holomorphic function on $\mathbb{D}$. It has modulus $1$ away from $0$, and at $0$ by continuity, so by the maximum modulus principle it is a constant $e^{i\theta}$. Hence $f = g \circ \psi_\alpha = e^{i\theta}\psi_\alpha$.
+
 ## Sources
 
 - Lars V. Ahlfors, Complex Analysis, 3rd ed., McGraw-Hill, 1979, Chapter 4, Section 3.4 (Theorem 13, Schwarz's lemma, and Exercise 5).
