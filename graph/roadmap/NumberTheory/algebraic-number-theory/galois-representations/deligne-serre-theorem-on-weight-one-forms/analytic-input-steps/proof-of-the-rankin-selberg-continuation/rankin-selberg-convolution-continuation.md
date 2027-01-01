@@ -56,9 +56,8 @@ every cusp of $\Gamma_0(N)$.
 Ogg states this theorem (Theorem 3, from his formula (4′)), and Li recalls it (§4). Ogg states it in terms of his absolute
 Petersson product, a positive multiple of $\langle f, g \rangle$.
 
-Meromorphic continuation alone gives no estimate in vertical strips. Estimates for the Epstein integrals use the height in
-the chart of each cusp, either by Phragmén–Lindelöf from the functional equation of $\Lambda$, or from the Fourier
-expansions of the Eisenstein series at the cusps of $\Gamma_0(N)$, whose nonconstant terms are $K$-Bessel functions.
+Meromorphic continuation alone gives no estimate in vertical strips.
+For $\operatorname{Re}(s)$ in a compact interval that contains neither $0$ nor $1$, the integrals of the completed identity are bounded by a polynomial in $|\operatorname{Im}(s)|$ once each $\Lambda(Nz/d, s)$ has a bound, with constants uniform over $D$, that is polynomial in $|\operatorname{Im}(s)|$ and in the height of $z$ in the chart of each cusp, that is in $\operatorname{Im}(qz)$ for $z \in q^{-1}\mathcal{D}$. Such bounds come either by Phragmén–Lindelöf from the functional equation of $\Lambda$, or from the Fourier expansions of the Eisenstein series at the cusps of $\Gamma_0(N)$, whose nonconstant terms are $K$-Bessel functions.
 Bounds for $L_{f,g}$ obtained from the completed identity must also account for the inverse gamma factors.
 
 For cusp forms $f$ and $g$ of type $(k, \varepsilon)$ on $\Gamma_0(N)$ with one Dirichlet
