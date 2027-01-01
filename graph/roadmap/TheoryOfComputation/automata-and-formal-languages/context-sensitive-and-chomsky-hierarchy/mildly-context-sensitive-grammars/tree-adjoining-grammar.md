@@ -21,11 +21,13 @@ The trees of $I \cup A$ are the *elementary trees*. A derivation step performs, 
 
 A tree is *completed* when it has no frontier node marked for substitution, no foot, and no node carrying an obligatory-adjunction constraint. The *tree set* $T(G)$ consists of the completed trees derived by zero or more steps from an initial tree whose root is labelled $S$, and the *string language* $L(G)$ is the set of their yields, the terminals read from left to right, with $\varepsilon$-leaves contributing nothing.
 
-Without substitution and without constraints one recovers the original tree-adjoining grammars. Adding substitution does not change the class of string languages.
+## Remarks
 
-**Example.** Let $\alpha$ be the initial tree $S(e)$, whose root is unrestricted. Let $\beta$ be the auxiliary tree whose root $S_{NA}$ has children $a$, $S$ and $d$, where the middle $S$ is unrestricted and has children $b$, $S^{*}_{NA}$ and $c$, and $S^{*}_{NA}$ is the foot. The tree $\alpha$ is itself completed and yields $e$. Adjoining $\beta$ at the root of $\alpha$ gives $abecd$, and adjoining again at the unrestricted inner $S$ gives $aabbeccdd$. The derived trees obtained by $k \ge 0$ adjunctions yield exactly the strings $a^k b^k e c^k d^k$, so $L(G) = \{a^n b^n e c^n d^n : n \ge 0\}$, a language that is not context-free.
+The source's claims beyond the statement above. Without substitution and without constraints one recovers the original tree-adjoining grammars. Adding substitution does not change the class of string languages (Joshi and Schabes 1997, Section 2).
 
-**Established properties.** The class of tree-adjoining languages (TALs) strictly contains the context-free languages and is strictly contained in the indexed languages. TALs are semilinear and form a full abstract family of languages. They satisfy a pumping lemma, are recognized exactly by embedded pushdown automata, and, for each fixed grammar, can be recognized in $O(n^6)$ time. The language $\{a^n b^n c^n d^n e^n : n \ge 1\}$ is not a TAL. The path set of $T(G)$ is a context-free language.
+**Example** (Joshi and Schabes 1997, Example 2.2, Section 10.3 and Figure 10.9). Let $\alpha$ be the initial tree $S(e)$, whose root is unrestricted. Let $\beta$ be the auxiliary tree whose root $S_{NA}$ has children $a$, $S$ and $d$, where the middle $S$ is unrestricted and has children $b$, $S^{*}_{NA}$ and $c$, and $S^{*}_{NA}$ is the foot. The tree $\alpha$ is itself completed and yields $e$. Adjoining $\beta$ at the root of $\alpha$ gives $abecd$, and adjoining again at the unrestricted inner $S$ gives $aabbeccdd$. The derived trees obtained by $k \ge 0$ adjunctions yield exactly the strings $a^k b^k e c^k d^k$, so $L(G) = \{a^n b^n e c^n d^n : n \ge 0\}$, a language that is not context-free.
+
+**Established properties** (Joshi and Schabes 1997, Section 2.3 and the remark after Example 2.2). The class of tree-adjoining languages (TALs) strictly contains the context-free languages and is strictly contained in the indexed languages. TALs are semilinear and form a full abstract family of languages. They satisfy a pumping lemma, are recognized exactly by embedded pushdown automata, and, for each fixed grammar, can be recognized in $O(n^6)$ time. The language $\{a^n b^n c^n d^n e^n : n \ge 1\}$ is not a TAL. The path set of $T(G)$ is a context-free language.
 
 ## Depends on
 
