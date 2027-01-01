@@ -8,7 +8,7 @@ $$\dot x=h_s(r)-\epsilon d,\qquad \dot d=f_b(x)-\beta d,\qquad \dot r=\gamma d-\
 
 with $\beta,\gamma,\delta,\epsilon>0$, where $\mathbf 1\{r<1\}$ is $1$ if $r<1$ and $0$ otherwise. Its threshold surfaces $r=1$, $x=0$ and $d=d^*=\delta/\gamma$ cut the state space into regions labeled R/r ($r>1$ or $r<1$), X/x ($x>0$ or $x<0$) and D/d ($d>d^*$ or $d<d^*$), and each region carries a linear time-invariant subsystem.
 
-**Region RXD.** In region RXD, $\dot x=-\epsilon d$ and $\dot d=x-\beta d$. Let $H=1-\epsilon d^*$, let $\underline x=H\sqrt{d^*}$ be the lower bound for $x$ at the transition rXd$\to$rXD, and let $F=\beta\underline x/(\epsilon-\beta^2)$. The bounding Jordan curve is the curve traced from $(\underline x,d^*)$ by the comparison system $\dot x=-\epsilon x/\beta$, $\dot d=x-\beta d$ until it meets the line $x=\beta d$ at time $t_1$, and then by the system $\dot x=-\epsilon d^*$, $\dot d=x-\beta d$ until it reaches $x=0$. Let
+**Region RXD.** In region RXD, $\dot x=-\epsilon d$ and $\dot d=x-\beta d$. Suppose that $\gamma>\epsilon\delta$ and $\epsilon\ne\beta^2$. Let $H=1-\epsilon d^*$ and $\underline x=H\sqrt{d^*}$, and suppose that $\underline x>\beta d^*$. The number $\underline x$ depends on the parameters only; it is not a lower bound for $x$ at the transition rXd$\to$rXD for every trajectory. Let $F=\beta\underline x/(\epsilon-\beta^2)$. The comparison curve is the curve traced from $(\underline x,d^*)$ by the comparison system $\dot x=-\epsilon x/\beta$, $\dot d=x-\beta d$ until it meets the line $x=\beta d$ at time $t_1$, and then by the system $\dot x=-\epsilon d^*$, $\dot d=x-\beta d$ until it reaches $x=0$. Let
 
 $$x_m(t_1)=\underline x\exp\!\Big(-\frac{\epsilon}{\beta^2-\epsilon}\ln\Big(\beta\,\frac{d^*+F}{\underline x+\beta F}\Big)\Big),$$
 
@@ -18,8 +18,9 @@ the value of $x$ at which the trajectory of the comparison system $\dot x=-\epsi
 
 $$x_m(t_1)\Big(\frac1\beta-\frac{x_m(t_1)}{2\epsilon d^*}\Big)>d^*,$$
 
-then the bounding Jordan curve used to track trajectories from RXD ends on $\{x=0,\ d>d^*\}$, so $d$ cannot fall below $d^*$ in RXD and the only possible exit is RXD$\to$RxD.
+then the comparison curve ends on $\{x=0,\ d>d^*\}$. For a trajectory that enters RXD with $x\ge\underline x$, $d$ then cannot fall below $d^*$ in RXD, and the only possible exit is RXD$\to$RxD; a trajectory that enters with a smaller $x$ can leave to RXd.
 
 ## Sources
 
 - B. Böbel, M. Chaves, J.-L. Gouzé, "Circadian Clock Model with Sequestration Repression Motif: Existence of Periodic Orbits and Entrainment Properties", *Interface Focus* 15(3) (2025), 20250008, Section 2, Assumption 3.1, Section 3.2, Theorem 3.7, <https://doi.org/10.1098/rsfs.2025.0008> (preprint arXiv:2506.03649).
+- The source supplies the model, the curve and the inequality (not read; unverified). The theorem in this form, with the condition $x\ge\underline x$ at the entry into RXD, is derived here.

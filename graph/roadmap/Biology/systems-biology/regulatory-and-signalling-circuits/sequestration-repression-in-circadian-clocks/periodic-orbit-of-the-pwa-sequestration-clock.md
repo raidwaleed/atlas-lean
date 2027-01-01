@@ -8,9 +8,9 @@ $$\dot x=h_s(r)-\epsilon d,\qquad \dot d=f_b(x)-\beta d,\qquad \dot r=\gamma d-\
 
 with $\beta,\gamma,\delta,\epsilon>0$, where $\mathbf 1\{r<1\}$ is $1$ if $r<1$ and $0$ otherwise. Its threshold surfaces $r=1$, $x=0$ and $d=d^*=\delta/\gamma$ cut the state space into regions labeled R/r ($r>1$ or $r<1$), X/x ($x>0$ or $x<0$) and D/d ($d>d^*$ or $d<d^*$), and each region carries a linear time-invariant subsystem.
 
-**Assumption 3.1.** $\gamma>\epsilon\delta$, equivalently $\epsilon d^*<1$; then $d<d^*$ implies $\dot x>0$. Under this assumption the transitions RxD$\to$Rxd$\to$rxd$\to$rXd$\to$rXD are forced.
+**Assumption 3.1.** $\gamma>\epsilon\delta$, equivalently $\epsilon d^*<1$; then $r<1$ and $d<d^*$ imply $\dot x>0$. Under this assumption, and for $d,r\ge0$, the transitions RxD$\to$Rxd$\to$rxd$\to$rXd$\to$rXD are forced.
 
-**Conditions.** Let $H=1-\epsilon d^*$, let $\underline x=H\sqrt{d^*}$ and $\overline x=\big(\sqrt{\beta^2d^{*2}+2Hd^*}-\beta d^*\big)/H$ be the lower and upper bounds for $x$ at the transition rXd$\to$rXD, and let $G=\overline x-\beta d^*$ and $F=\beta\underline x/(\epsilon-\beta^2)$. Let
+**Conditions.** Let $H=1-\epsilon d^*$, $\underline x=H\sqrt{d^*}$, $\overline x=\big(\sqrt{\beta^2d^{*2}+2Hd^*}-\beta d^*\big)/H$ and $G=\overline x-\beta d^*$. These numbers depend on the parameters only. Suppose that $\underline x>\beta/\epsilon$; then also $\underline x>\beta d^*$ and $\beta^2<\epsilon$. Let $F=\beta\underline x/(\epsilon-\beta^2)$ and
 
 $$x_m(t_1)=\underline x\exp\!\Big(-\frac{\epsilon}{\beta^2-\epsilon}\ln\Big(\beta\,\frac{d^*+F}{\underline x+\beta F}\Big)\Big),$$
 
@@ -20,7 +20,9 @@ $$\sqrt{\frac{2}{\gamma(\underline x-\beta/\epsilon)}}<\frac{\sqrt{G^2+2H^2/\eps
 
 The return map is the first-return map of the flow to a section of the surface $x=0$ where trajectories pass from RXD to RxD.
 
-**Theorem.** Under Assumption 3.1 and the hypotheses of Theorems 3.5 and 3.7, the only possible itinerary is the cycle RxD$\to$Rxd$\to$rxd$\to$rXd$\to$rXD$\to$RXD$\to$RxD; if all solutions stay bounded, the return map on a section of the transition RXD$\to$RxD has a fixed point and the PWA system has a periodic orbit.
+On the part of the RXD to RxD section at $x=0$ where a next crossing exists, map a point to that first return. A fixed point gives a periodic trajectory.
+
+**Theorem.** Under Assumption 3.1 and the hypotheses of Theorems 3.5 and 3.7, a trajectory with $d,r\ge0$ that starts in RxD passes through the stages RxD$\to$Rxd$\to$rxd$\to$rXd$\to$rXD$\to$RXD. If it enters RXD with $x\ge\underline x$, the next stage is RxD again; so a trajectory that has $x\ge\underline x$ at each of its entries into RXD repeats these six stages. If all solutions stay bounded, the PWA system has a periodic orbit.
 
 ## Remarks
 
@@ -29,3 +31,4 @@ The source's claims beyond the statement above. Section 2, after Eq. (1): the eq
 ## Sources
 
 - B. Böbel, M. Chaves, J.-L. Gouzé, "Circadian Clock Model with Sequestration Repression Motif: Existence of Periodic Orbits and Entrainment Properties", *Interface Focus* 15(3) (2025), 20250008, Section 2 (including the comparison with a Goodwin oscillator after Eq. (1)), Assumption 3.1, Theorems 3.5 and 3.7, Section 3.2, Corollary 3.8, <https://doi.org/10.1098/rsfs.2025.0008> (preprint arXiv:2506.03649).
+- The source supplies the model, Assumption 3.1 and the two inequalities (not read; unverified). The theorem in this form is derived here.
