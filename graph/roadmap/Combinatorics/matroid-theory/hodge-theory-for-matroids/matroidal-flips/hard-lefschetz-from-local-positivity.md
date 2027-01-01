@@ -2,7 +2,7 @@
 
 Let $\Sigma$ be a rational simplicial fan in a real vector space with a fixed lattice, with real Chow ring $R$ satisfying Poincaré duality of dimension $r\ge 0$. Fix a degree isomorphism $\deg:R^r\to\mathbb R$ and write $K_\Sigma$ for the ample cone.
 
-Assume the local Hodge–Riemann relations: for every $\ell\in K_\Sigma$ and every ray with primitive generator $e$, the class induced by $\ell$ on the quotient by the annihilator of the ray variable $x_e$ satisfies the HR test on that Poincaré duality quotient of dimension $r-1$ with degree induced by $x_e$. Then for every $\ell\in K_\Sigma$ and every integer $0\le 2q\le r$, multiplication by $\ell^{r-2q}$ is an isomorphism $R^q\to R^{r-q}$.
+Assume the local Hodge–Riemann relations: for every $\ell\in K_\Sigma$ and every ray with primitive generator $e$, the class induced by $\ell$ on the quotient by the annihilator of the ray variable $x_e$ satisfies the HR test on that Poincaré duality quotient of dimension $r-1$ with degree induced by $x_e$. For $r=0$ the local relations are no condition, as on the page on [Lefschetz and Hodge–Riemann conditions on a fan](lefschetz-and-positivity-tests-for-fans.md), and the only map below is multiplication by $\ell^0=1$. Then for every $\ell\in K_\Sigma$ and every integer $0\le 2q\le r$, multiplication by $\ell^{r-2q}$ is an isomorphism $R^q\to R^{r-q}$.
 
 ## Expansion
 

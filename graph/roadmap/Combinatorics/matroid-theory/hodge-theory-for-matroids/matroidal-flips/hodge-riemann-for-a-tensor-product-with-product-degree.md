@@ -8,6 +8,8 @@ Record the complementary bidegree pairings. Reduce the Hodge–Riemann test to o
 
 ## Depends on
 
+- [Poincaré duality algebra](poincare-duality-algebra.md)
+- [Hodge–Riemann relations for an element of a real algebra](hodge-riemann-relations.md)
 - [Lefschetz and Hodge–Riemann conditions on a fan](lefschetz-and-positivity-tests-for-fans.md)
 
 ## Proof depends on
