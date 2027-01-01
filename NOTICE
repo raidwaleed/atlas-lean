@@ -66,6 +66,16 @@ Additional source notices
   `Objects/listsort.txt`). Each `Code/<path>.lean` there is `<path>.lean` here,
   except `Assembly/PowerSortCostRegression.lean`, whose theorem is now in
   `library/tests/CSLibExtTest/Algorithms/Lean/Sort/CPythonListsort/KernelRegressionsTests.lean`.
+- `library/CSLibExt/Languages/Mech/LocalComputation.lean`: ported from CSLib's
+  `Cslib/Languages/Mech/LocalComputation.lean` at v4.36.0 (leanprover/cslib,
+  commit 22b39634cb3dc80d829683ad1f65c5680b722309), copyright (c) 2026 Fabrizio
+  Montesi, released under Apache 2.0. Author: Fabrizio Montesi. Changed: the
+  implicit variables are written out.
+- `library/CSLibExt/Logics/BoolExpr.lean`: ported from `BoolExpr` in Lean 4's
+  `Std/Tactic/BVDecide/Bitblast/BoolExpr/Basic.lean` at v4.36.0
+  (leanprover/lean4), copyright (c) 2024 Lean FRO, LLC, released under
+  Apache 2.0. Author: Kim Morrison. Changed: the implicit variables are written
+  out.
 - Nathaniel Itty, Christopher D. Rosin, Chase Carstensen and Daniel Reichman,
   *Improved lower bounds for the Shannon capacity of odd cycles*, arXiv:2607.21517v1,
   Appendix C.1, Table 3 (https://arxiv.org/abs/2607.21517v1), supplies the
