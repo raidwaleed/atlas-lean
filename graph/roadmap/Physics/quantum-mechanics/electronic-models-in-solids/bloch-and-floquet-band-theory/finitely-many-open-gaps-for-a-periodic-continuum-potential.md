@@ -1,4 +1,4 @@
-# Finitely many open gaps for a periodic continuum potential
+# Finitely many open gaps for a smooth periodic potential in dimension at least two
 
 Let $d\ge2$, and let $V:\mathbb R^d\to\mathbb R$ be smooth and periodic under a full-rank lattice: $V(x+a)=V(x)$ for every lattice vector $a$. Consider the continuum Schrödinger operator $L=-\tfrac12\Delta+V$ on $L^2(\mathbb R^d)$ with domain $H^2(\mathbb R^d)$.
 

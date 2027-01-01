@@ -1,4 +1,4 @@
-# Volume conservation of replicator dynamics characterizes zero-sum games
+# Volume conservation of replicator dynamics in cumulative-payoff space and zero-sum games
 
 **Setting.** A graphical polymatrix game has players $i \in V$, each with actions $\{1, \dots, n_i\}$ and mixed strategies $x_i$ in the simplex $\Delta^{n_i - 1}$, and a bimatrix game $(A^{i,j}, A^{j,i})$ on every edge of a directed graph that may contain self-loops; the payoff of action $\alpha$ is $u_{i,\alpha}(x) = \sum_j (A^{i,j} x_j)_\alpha$ and $u_i(x) = x_i \cdot \sum_j A^{i,j} x_j$. A one-population evolutionary game with payoff matrix $A$ is the case of a single player with a self-loop. The game is zero-sum when the block matrix $A$ is antisymmetric; the self-loop ("diagonal") game of player $i$ is zero-sum when $A^{i,i}$ is antisymmetric. The replicator dynamics are
 

@@ -1,6 +1,6 @@
 # Trial-space estimates for self-adjoint operators
 
-The pages here define the spectrum and eigenvalues of a closed operator and the spectral form domain, link the result that the spectral measure vanishes off the spectrum, describe the spectral data of a shifted square, and give trial-space bounds for spectral projections of half-lines and intervals and Temple’s inequality for an isolated eigenvalue.
+The pages here define the resolvent set, the spectrum and the eigenvalues of an operator with a domain, and the spectral form domain of a self-adjoint operator, link the result that the spectral measure vanishes off the spectrum, describe the spectral data of a shifted square, and give trial-space bounds for spectral projections of half-lines and intervals and Temple’s inequality for an isolated eigenvalue.
 
 - [Resolvent set of an operator with a domain](resolvent-set-of-an-operator-with-a-domain.md)
 - [Spectrum of an operator with a domain](spectrum-and-eigenvalues-of-a-closed-operator.md)

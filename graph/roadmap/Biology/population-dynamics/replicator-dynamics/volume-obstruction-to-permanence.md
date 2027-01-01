@@ -23,7 +23,7 @@ In particular, if all $a_{jj}$ are $0$, then a permanent replicator equation has
 
 ## Related results
 
-- [Volume conservation of replicator dynamics characterizes zero-sum games](evolutionary-game-and-replicator-dynamics/volume-conservation-and-recurrence-of-replicator-dynamics/volume-conservation-of-replicator-dynamics-characterizes-zero-sum-games.md), which uses the same coordinates and the volume itself
+- [Volume conservation of replicator dynamics in cumulative-payoff space and zero-sum games](evolutionary-game-and-replicator-dynamics/volume-conservation-and-recurrence-of-replicator-dynamics/volume-conservation-of-replicator-dynamics-characterizes-zero-sum-games.md), which uses the same coordinates and the volume itself
 
 ## Expansion
 

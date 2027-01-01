@@ -1,4 +1,4 @@
-# Post embedding with deterministic context-free or Presburger codirectness constraints is Σ⁰₁-complete
+# Regular Post embedding with deterministic context-free or Presburger codirectness constraints is Σ⁰₁-complete
 
 Allowing a deterministic context-free or a Presburger-definable language as the codirectness constraint makes the regular
 Post embedding problem $\Sigma^0_1$-complete.

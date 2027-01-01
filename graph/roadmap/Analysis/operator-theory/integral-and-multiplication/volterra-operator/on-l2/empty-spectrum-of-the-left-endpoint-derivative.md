@@ -1,4 +1,4 @@
-# The derivative with one endpoint fixed has empty spectrum
+# The derivative on a bounded interval with one endpoint fixed has empty spectrum
 
 On $H=L^2((0,1);\mathbb C)$ let $H^1(0,1)$ be the space of $u\in H$ that have an absolutely continuous representative whose derivative $u'$ lies in $H$. Set $Au=u'$ with domain $D(A)=\{u\in H^1(0,1):u(0)=0\}$, where the trace uses the absolutely continuous representative. For every complex $z$, $A-zI:D(A)\to H$ is bijective and its inverse is bounded on $H$. Thus this densely defined, closed, unbounded operator has $\sigma(A)=\varnothing$. There is no boundary condition at $x=1$.
 

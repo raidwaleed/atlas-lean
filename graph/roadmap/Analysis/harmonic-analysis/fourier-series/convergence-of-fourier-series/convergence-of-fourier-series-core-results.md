@@ -19,7 +19,7 @@ These results of the subject have a page:
 
 - [Dini's test for convergence of a Fourier series at a point](dini-test-for-convergence-at-a-point.md)
 - [Logarithmic growth of the $L^1$ norm of the Dirichlet kernel](logarithmic-growth-of-the-dirichlet-kernel-norm.md)
-- [Bernstein's theorem: a periodic Hölder function of order above one half has an absolutely convergent Fourier series](../absolutely-convergent-fourier-series/bernstein-absolute-convergence-for-holder-functions.md)
+- [Bernstein's theorem on absolutely convergent Fourier series](../absolutely-convergent-fourier-series/bernstein-absolute-convergence-for-holder-functions.md)
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 

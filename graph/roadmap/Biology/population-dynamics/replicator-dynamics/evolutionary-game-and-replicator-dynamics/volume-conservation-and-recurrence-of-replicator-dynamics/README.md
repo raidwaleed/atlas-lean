@@ -12,5 +12,5 @@ Replicator dynamics of zero-sum evolutionary games, the prototype being Rock-Pap
 - [Volume Conservative At](volume-conservative-at.md)
 - [Is Volume Conservative](is-volume-conservative.md)
 - [Equivalent To Zero Sum](equivalent-to-zero-sum.md)
-- [Volume conservation of replicator dynamics characterizes zero-sum games](volume-conservation-of-replicator-dynamics-characterizes-zero-sum-games.md)
+- [Volume conservation of replicator dynamics in cumulative-payoff space and zero-sum games](volume-conservation-of-replicator-dynamics-characterizes-zero-sum-games.md)
 - [Poincaré recurrence versus boundary collapse in zero-sum replicator dynamics](poincare-recurrence-versus-boundary-collapse-in-zero-sum-replicator-dynamics.md)

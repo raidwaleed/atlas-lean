@@ -1,4 +1,4 @@
-# A diverging potential-to-weight ratio excludes essential Sturm–Liouville spectrum
+# Sturm–Liouville operators with a diverging potential-to-weight ratio
 
 On an open interval $I=(a,b)$ consider the scalar differential expression
 

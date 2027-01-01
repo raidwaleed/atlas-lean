@@ -1,4 +1,4 @@
-# Bernstein's theorem: a periodic Hölder function of order above one half has an absolutely convergent Fourier series
+# Bernstein's theorem on absolutely convergent Fourier series
 
 Let $\frac12 < \alpha \le 1$ and $M \ge 0$, and let $f : \mathbb{R} \to \mathbb{C}$ be a $2\pi$-periodic function with
 
