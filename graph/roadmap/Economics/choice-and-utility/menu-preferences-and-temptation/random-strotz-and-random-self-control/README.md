@@ -12,7 +12,7 @@ For a single self-control pair $(u, v)$, let the future self maximize $v + Au$ w
 - [Random self-control preferences have continuous-intensity random Strotz representations](random-gp-iff-continuous-intensity-random-strotz.md)
 - [Random Strotz representations are unique up to ordinal equivalence](random-strotz-representation-is-unique.md)
 - [More temptation averse if and only if the intensity of temptation is conditionally dominated](more-temptation-averse-iff-conditional-dominance.md)
-- [Matching choices from menus make the random self-control preference more temptation averse](matching-choices-make-random-self-control-more-temptation-averse.md)
+- [Comparison of random Strotz and random self-control preferences with matching choices from menus](matching-choices-make-random-self-control-more-temptation-averse.md)
 
 ## Sources
 

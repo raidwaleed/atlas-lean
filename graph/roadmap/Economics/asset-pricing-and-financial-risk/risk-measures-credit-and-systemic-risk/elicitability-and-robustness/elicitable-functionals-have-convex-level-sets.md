@@ -1,18 +1,16 @@
-# Elicitable functionals have convex level sets
+# Convex level sets of elicitable functionals
 
-Let $\mathcal{P}$ be a convex set of probability measures on a measurable space $(\mathcal{Y}, \mathcal{A})$ and let $T : \mathcal{P} \to \mathbb{R}$ be an [elicitable functional](elicitable-functionals.md).
+Let $\mathcal{P}$ be a set of measures on a measurable space $(\mathcal{Y}, \mathcal{A})$ that is closed under mixtures: $\alpha P + (1 - \alpha) Q \in \mathcal{P}$ for all $P, Q \in \mathcal{P}$ and $\alpha \in [0, 1]$. A convex set of probability measures is an example. Let $T : \mathcal{P} \to \mathbb{R}$ be an [elicitable functional](elicitable-functionals.md) with a set $A \subseteq \mathbb{R}$ of allowed predictions.
 
 **Theorem.** For every real $t$, the level set $\{ P \in \mathcal{P} : T(P) = t \}$ is convex: $T(P) = T(Q)$ implies $T(\alpha P + (1 - \alpha) Q) = T(P)$ for all $P, Q \in \mathcal{P}$ and $\alpha \in [0, 1]$.
 
-Indeed, if $S$ is a strictly consistent scoring function and $t^* = T(P) = T(Q)$, then $t^*$ minimizes the expected score under $P$ and under $Q$, hence under the mixture, whose expected score is the corresponding convex combination; strict consistency makes $t^*$ the mixture's value. So a functional whose level sets are not convex cannot be elicited.
+## Remarks
 
-## Depends on
+The source's claims beyond the statement above. A functional on $\mathcal{P}$ whose level sets are not convex cannot be elicited.
 
-- [Elicitable functionals](elicitable-functionals.md): elicitable functionals.
+## Proof sketch
 
-## Proof depends on
-
-- The proof uses only the definitions on this page. The argument is on this page and is the source's proof (Theorem 13 in Appendix B).
+If $S$ is a strictly consistent scoring function and $t^* = T(P) = T(Q)$, then $t^*$ minimizes the expected score over $A$ under $P$ and under $Q$, hence under the mixture, whose expected score is the corresponding convex combination; strict consistency makes $t^*$ the mixture's value.
 
 ## Sources
 

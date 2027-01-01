@@ -1,27 +1,23 @@
 # Deductibles, limits and annual loss allocation
 
-One quote subtracts the deductible from each occurrence; another subtracts it once from the year's eligible losses. The same annual total can give different payments. Keep the occurrence amounts until the policy's unit of application is known.
-
-**Definition.** The allocation of a year's gross loss is the ordered pair $(R,I)$ of retained loss and insurer payment, obtained as follows. Let one year have $n\geq 0$ distinct occurrences with eligible losses $x_1,\ldots,x_n\geq 0$. Let $u\geq 0$ be any additional, ineligible loss, counted nowhere in the list. The gross loss is $G=u+\sum_i x_i$. Assume full payment within the insured layer, no coinsurance and no other coverage. For an ordinary deductible $d\geq 0$ and payment limit $L>0$, write the payment on an input $x$ as
+**Definition.** The allocation of a year's gross loss is the ordered pair $(R,I)$ of retained loss and insurer payment, obtained as follows for one of two units of application, per occurrence or annual aggregate. Let one year have $n\geq 0$ distinct occurrences with eligible losses $x_1,\ldots,x_n\geq 0$. Let $u\geq 0$ be any additional, ineligible loss, counted nowhere in the list. The gross loss is $G=u+\sum_i x_i$. Assume full payment within the insured layer, no coinsurance and no other coverage. For an ordinary deductible $d\geq 0$ and payment limit $L>0$, write the payment on an input $x$ as
 
 $$
 h(x)=\min\{\max(x-d,0),L\}.
 $$
 
-Here $L$ is the **width** of the layer, not the ground-up loss where payment stops increasing: that loss is $d+L$. At or below $d$ the insurer pays nothing. Above $d+L$, the next dollar of loss is again the policyholder's. For an uncapped quote, omit the outer minimum.
+Here $L$ is the **width** of the layer, not the ground-up loss where payment stops increasing: that loss is $d+L$. At or below $d$ the insurer pays nothing. Above $d+L$, the next dollar of loss is again the policyholder's. For an uncapped quote, omit the outer minimum. With the limit $L$, $h(x)$ is the [ceded loss](../../actuarial-mathematics/capped-loss-layers/ceded-loss.md) of the layer at share one and $x-h(x)$ is the [retained loss](../../actuarial-mathematics/capped-loss-layers/retained-loss.md).
 
 - **Per occurrence:** reset both deductible and payment limit for each occurrence. With no annual cap, the year's insurer payment is $I_{\rm occ}=\sum_i h(x_i)$.
 - **Annual aggregate:** apply both terms once per year, with no per-occurrence deductible or limit. The year's insurer payment is $I_{\rm agg}=h(\sum_i x_i)$.
 
-In either case, retained loss is $R=G-I$: ineligible loss, deductibles, and eligible loss above the payment limits all stay with the policyholder. Since $0\leq h(x)\leq x$ for $x\geq 0$, both accounts have $R\geq u$ and $R+I=G$. If the list is empty, $I=0$ and $R=u$. The annual premium is paid for coverage; it does not belong in this loss identity. These are two specified contracts, not a rule for reading all policies.
+In either case, retained loss is $R=G-I$: ineligible loss, deductibles, and eligible loss above the payment limits all stay with the policyholder.
 
-## Depends on
+## Remarks
 
-- [Ceded loss](../../actuarial-mathematics/capped-loss-layers/ceded-loss.md) and [retained loss](../../actuarial-mathematics/capped-loss-layers/retained-loss.md): the insured layer and its complement.
+Since $0\leq h(x)\leq x$ for $x\geq 0$ (with a limit this is the [capped-layer bound](../../actuarial-mathematics/deductible-limit-and-coinsurance-layer.md) at share one), both accounts have $R\geq u$ and $R+I=G$. If the list is empty, $I=0$ and $R=u$. This is not part of the formal statement.
 
-## Proof depends on
-
-This is a definition. The reconciliation follows by subtraction; the payment bound is the [capped-layer bound](../../actuarial-mathematics/deductible-limit-and-coinsurance-layer.md) at share one.
+One quote subtracts the deductible from each occurrence; another subtracts it once from the year's eligible losses. The same annual total can give different payments. Keep the occurrence amounts until the policy's unit of application is known. The annual premium is paid for coverage; it does not belong in the identity $R+I=G$. These are two specified contracts, not a rule for reading all policies. This is not part of the formal statement.
 
 ## Sources
 
