@@ -22,5 +22,5 @@ For a multisite post-translational modification system of the class considered b
 
 ## Sources
 
-- M. Thomson and J. Gunawardena, The rational parameterisation theorem for multisite post-translational modification systems, J. Theor. Biol. 261 (2009), 626–636, Theorem 4. <https://doi.org/10.1016/j.jtbi.2009.09.003>
+- M. Thomson and J. Gunawardena, The rational parameterisation theorem for multisite post-translational modification systems, J. Theor. Biol. 261 (2009), 626–636, Theorem 4. <https://doi.org/10.1016/j.jtbi.2009.09.003> For the separate question of stability, §4 of this paper points to the work on multistability listed next, its reference [41].
 - M. Thomson and J. Gunawardena, "Unlimited multistability in multisite phosphorylation systems", Nature 460 (2009), 274–277, <https://doi.org/10.1038/nature08102>: the steady states constructed from the zeros of a polynomial, and the alternation of stable and unstable states; read in the [author manuscript](https://pmc.ncbi.nlm.nih.gov/articles/PMC2859978/), without the supplement.
