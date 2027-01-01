@@ -14,7 +14,13 @@ See [Feasible allocation of a CES economy in standard form](feasible-allocation-
 
 ## Remarks
 
-The source's claims beyond the statement above. For positive inputs $x_{ij}$ and positive constants $\bar x_{ij}$, the Cobb–Douglas case is the limit of the formula as $\theta_i \to 1$. This is not part of the definition.
+The source's claims beyond the statement above.
+
+- The Cobb–Douglas case, $y_i = \bar y_i A_i \prod_{j=1}^{N+F} (x_{ij}/\bar x_{ij})^{\omega_{ij}}$ with $0^0 = 1$, is the limit of the formula as $\theta_i \to 1$, if the constants $\bar x_{ij}$ are positive, the inputs are nonnegative and every input with $\omega_{ij} > 0$ is positive.
+- If the constants $\bar x_{ij}$ are positive, the inputs are nonnegative and some input with $\omega_{ij} > 0$ is $0$, the Cobb–Douglas value is $0$, and the formula tends to it as $\theta_i \downarrow 1$ (derived here), since the sum tends to a number less than $1$ and the outer exponent to $+\infty$.
+- Let $\theta_i < 1$, let the constants $\bar x_{ij}$ be positive and the inputs nonnegative, and let some input with $\omega_{ij} > 0$ be $0$. The value of the formula there is only a convention of this page: the output tends to $0$ when the zero inputs with $\omega_{ij} > 0$ are approached from positive values, with the other inputs fixed. With this limit $0$ in the place of the conventional value, the Cobb–Douglas case is the limit also as $\theta_i \uparrow 1$. If some other input with $\omega_{ij} > 0$ is positive and $A_i \ne 0$, the formula gives a value other than $0$, so an equilibrium analysis that takes the limit $0$ as the output then uses another production rule.
+
+This is not part of the definition.
 
 ## Sources
 
