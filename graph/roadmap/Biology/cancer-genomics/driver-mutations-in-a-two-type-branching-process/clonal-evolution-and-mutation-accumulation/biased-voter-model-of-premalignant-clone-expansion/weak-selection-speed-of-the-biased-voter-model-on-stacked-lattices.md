@@ -17,6 +17,7 @@ The source's claims beyond the statement above. Other pages state them as follow
 - Starting from a single mutant at the origin, the mutant clone survives with probability $\beta/(1+\beta)$, and an asymptotic shape exists whose projection on the first horizontal axis is a closed interval $[-c, c]$ ([survival probability and shape theorem](../../survival-and-shape.md)).
 
 The paper applies this speed to a two-step model of cancer initiation (abstract).
+In this model it computes the distributions of the time to cancer and of the size of the premalignant clone that gives rise to cancer, and it studies how the thickness of the tissue matters (abstract, last two sentences).
 
 ## Sources
 
