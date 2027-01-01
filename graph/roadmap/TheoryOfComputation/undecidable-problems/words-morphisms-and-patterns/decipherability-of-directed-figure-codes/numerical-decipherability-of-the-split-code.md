@@ -26,7 +26,7 @@ For any codings of these lists and of codes by natural numbers computable in bot
 
 ## Remarks
 
-The source's claims beyond the statement above. In its first code, which settles unique, multiset and set decipherability, the two factorizations have the same number of figures. So that code does not settle numerical decipherability, and the source replaces each square by 25 squares, which form one figure on one side and stay separate on the other (Theorem 4, Section 4.2, p. 24) (not read; unverified).
+The source's claims beyond the statement above. In its first code, which settles unique, multiset and set decipherability, the two factorizations that come from a solution have the same number of figures. So they do not show that numerical decipherability fails, and the source replaces each square by 25 squares: on one side each figure stays whole, on the other every small square is a figure of its own (Theorem 4, Section 4.2, p. 24) (not read; unverified).
 
 ## Sources
 
