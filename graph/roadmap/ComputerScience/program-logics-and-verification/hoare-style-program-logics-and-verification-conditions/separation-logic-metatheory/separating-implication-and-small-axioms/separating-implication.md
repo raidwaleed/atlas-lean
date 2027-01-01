@@ -8,7 +8,7 @@ For a points-to antecedent, see [Separating implication after erasing a cell](se
 
 ## Notation of the heap model
 
-The following notation is not part of the formal statement above; related pages use it. An assertion is *valid* if it holds in every state. At $(s,h)$:
+The following notation is not part of the formal statement above; related pages use it. An ordinary predicate-calculus formula evaluated in the store $s$ gives an assertion on $(s,h)$ that ignores the heap $h$. An assertion is *valid* if it holds in every state. At $(s,h)$:
 
 - $\mathrm{emp}$ holds exactly when $h$ is empty.
 - For expressions $e$ and $v$ mapping stores to addresses and values respectively, $e \mapsto v$ holds exactly when $h$ consists of a single cell at $e(s)$ with value $v(s)$.
