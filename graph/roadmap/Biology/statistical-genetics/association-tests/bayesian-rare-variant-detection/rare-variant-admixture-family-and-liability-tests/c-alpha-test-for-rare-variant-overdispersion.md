@@ -12,9 +12,11 @@ $$T = \sum_{i=1}^{m}\Bigl[(y_i - n_i p_0)^2 - n_i p_0(1-p_0)\Bigr],$$
 
 $$c = \sum_{n} m(n) \sum_{u=0}^{n}\Bigl[(u - n p_0)^2 - n p_0(1-p_0)\Bigr]^2 f(u \mid n, p_0),$$
 
-$$Z = T/\sqrt c .$$
+$$Z = T/\sqrt c ,$$
 
-Under $H_0$, $\mathbb E[T] = 0$ and $\operatorname{Var}(T) = c$ exactly, and $Z$ is referred to a one-sided standard normal (or to its permutation distribution): $H_0$ is rejected for large $Z$.
+defined when $c > 0$. The case $c = 0$ occurs in two ways: for $m = 0$ (no variant in the region), where $c = T = 0$ for every $p_0$; and, for $m > 0$, exactly when every variant is a singleton and $p_0 = 1/2$, where every summand of $T$ vanishes for all data. In both cases $T = 0$ and the test does not reject (assumed here; source not consulted).
+
+Under $H_0$, $\mathbb E[T] = 0$ and $\operatorname{Var}(T) = c$ exactly, and, when $c > 0$, $Z$ is referred to a one-sided standard normal (or to its permutation distribution): $H_0$ is rejected for large $Z$.
 
 **Score-test property.** Let $p_i = p_0 + \varepsilon_i$ with independent mean-zero random effects of variance $\tau$. The derivative at $\tau = 0$ of the marginal log-likelihood is proportional to
 
