@@ -1,7 +1,7 @@
 # Error probability of UCB-E
 
 Let $K \ge 2$ and $n > K$, and consider $K$ arms with rewards in $[0, 1]$, i.i.d. for each arm and independent across
-arms, as for [UCB-E](ucb-e.md). Let $\mu_1, \dots, \mu_K$ be the means of the arms, and assume that they have a unique
+arms. Let $\mu_1, \dots, \mu_K$ be the means of the arms, and assume that they have a unique
 largest one, attained by the arm $i^*$. Let $H_1 = \sum_{i=1}^K \Delta_i^{-2}$ be the
 [inverse-squared-gap complexity](inverse-squared-gap-complexity.md), with $\Delta_i = \mu_{i^*} - \mu_i$ for $i \ne i^*$
 and $\Delta_{i^*} = \min_{i \ne i^*} \Delta_i$. If
@@ -10,12 +10,15 @@ $$
 0 < a \le \frac{25}{36} \cdot \frac{n - K}{H_1},
 $$
 
-then UCB-E run for $n$ rounds with exploration parameter $a$, whatever rule it uses among tied arms, recommends an arm
+then [UCB-E](ucb-e.md) run for $n$ rounds with exploration parameter $a$ and a recommendation rule that is a
+measurable function of the history, whatever rule it uses among tied arms, recommends an arm
 $J_n$ with
 
 $$
 \mathbb{P}(J_n \ne i^*) \le 2 n K \exp\Big(-\frac{2a}{25}\Big).
 $$
+
+The final choice may also be randomized among empirical maximizers, by a distribution on them that depends measurably on the history. The same error bound holds (derived here): sampling it with an independent uniform seed gives a measurable selection for each fixed seed; apply the bound to it, then average over the seed.
 
 In particular, with $a = \frac{25}{36} \cdot \frac{n - K}{H_1}$,
 
@@ -38,4 +41,4 @@ $$
 
 ## Sources
 
-- J.-Y. Audibert, S. Bubeck and R. Munos, "Best arm identification in multi-armed bandits", in *COLT 2010, the 23rd Conference on Learning Theory*, Haifa, 2010; the version read is the authors' copy, whose pages are used here, <http://sbubeck.com/COLT10_ABM.pdf>: Section 2, the rewards in $[0, 1]$, the unique optimal arm, the gaps and the probability of error $e_n = \mathbb{P}(J_n \ne i^*)$ (p. 2), and Section 3, Theorem 1 (p. 4), with its proof in Section 6.2 (pp. 10–11). Figure 2 of the source fixes no rule among tied arms (p. 4); the page states Theorem 1 for every such rule, and takes $n > K$.
+- J.-Y. Audibert, S. Bubeck and R. Munos, "Best arm identification in multi-armed bandits", in *COLT 2010, the 23rd Conference on Learning Theory*, Haifa, 2010; the version read is the authors' copy, whose pages are used here, <http://sbubeck.com/COLT10_ABM.pdf>: Section 2, the rewards in $[0, 1]$, the unique optimal arm, the gaps and the probability of error $e_n = \mathbb{P}(J_n \ne i^*)$ (p. 2), and Section 3, Theorem 1 (p. 4), with its proof in Section 6.2 (pp. 10–11). Figure 2 of the source fixes no rule among tied arms (p. 4); the page states Theorem 1 for every such rule with a measurable recommendation, and takes $n > K$.
