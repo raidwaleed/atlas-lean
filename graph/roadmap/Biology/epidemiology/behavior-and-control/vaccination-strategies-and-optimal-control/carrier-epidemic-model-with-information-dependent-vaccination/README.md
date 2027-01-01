@@ -2,7 +2,6 @@
 
 Compartmental models with asymptomatic carriers (e.g. meningococcal meningitis) in which the vaccination rate responds to an information index built from past prevalence.
 
-- [Reproduction number of the carrier model with information-dependent vaccination](reproduction-number-of-the-carrier-model-with-information-dependent-vaccination.md)
 - [Threshold dynamics and forward bifurcation of the carrier model with information-dependent vaccination](threshold-dynamics-and-forward-bifurcation-of-the-carrier-model-with-information-dependent-vaccination.md)
 - [Parameters of the carrier model with information-dependent vaccination](parameters.md)
 - [Standing hypotheses of the carrier model](is-admissible.md)
