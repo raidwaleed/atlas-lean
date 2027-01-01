@@ -1,6 +1,6 @@
 # The quadratic fitness landscape of the nutrient model
 
-Let $\gamma > 0$ be a maximal proliferation rate. For a real nutrient level $S$ let $\varphi(S) = \frac{1}{1+S}$ and $g(S) = \frac{S}{1+S} + \frac{1}{(1+S)^2}$, with the convention $a/0 = 0$, so that $\varphi(-1) = g(-1) = 0$, and, for a phenotype $x \in \mathbb{R}$, let $p(x, S) = \gamma\big(g(S) - (x - \varphi(S))^2\big)$, the net proliferation rate.
+Let $\gamma > 0$ be the maximal proliferation rate in both extreme environments, at the nutrient level $S = 0$ and as $S \to \infty$. For a real nutrient level $S$ let $\varphi(S) = \frac{1}{1+S}$ and $g(S) = \frac{S}{1+S} + \frac{1}{(1+S)^2}$, with the convention $a/0 = 0$, so that $\varphi(-1) = g(-1) = 0$, and, for a phenotype $x \in \mathbb{R}$, let $p(x, S) = \gamma\big(g(S) - (x - \varphi(S))^2\big)$, the net proliferation rate.
 
 1. For every $S \ge 0$, $0 < \varphi(S) \le 1$; moreover $\varphi(0) = 1$, and $\varphi$ is strictly decreasing on $[0, \infty)$.
 2. For every real $S$ and every real $x$, $p(x, S) \le \gamma g(S)$, with equality exactly when $x = \varphi(S)$.
