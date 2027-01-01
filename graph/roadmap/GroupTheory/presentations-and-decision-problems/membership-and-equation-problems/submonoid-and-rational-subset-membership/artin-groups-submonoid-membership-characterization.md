@@ -31,7 +31,7 @@ The source also gives the condition in terms of induced subgraphs of $\Gamma$, e
 
 ## Expansion
 
-The implication from item 2 to item 1, the fixed Mihailova subgroup of $A(C_4)$, the fixed submonoid of $A(P_4)$ and the passage to finitely generated subgroups have pages, listed above; together they give the implication from item 1 to item 4. It remains to:
+The implication from item 2 to item 1, the fixed Mihailova subgroup of $A(C_4)$ (used without proof in Foniqi, Theorem 2.2, citing Mihailova), the fixed submonoid of $A(P_4)$ (used without proof in Foniqi, Theorem 2.3, citing Lohrey and Steinberg) and the passage to finitely generated subgroups have pages, listed above; together they give the implication from item 1 to item 4. It remains to:
 
 - Prove that the class of groups with decidable rational subset membership contains the trivial group and is closed under direct products with $\mathbb Z$, finitely generated subgroups, finite extensions and fundamental groups of graphs of groups with finite edge groups (used without proof in Foniqi, Theorem 1.3, citing Lohrey and Steinberg).
 - Prove that an Artin group is subgroup separable if and only if its graph contains none of the induced subgraphs $P_4$, $C_4$, the chordal Artin squares $S_p$ and $S_{p,q}$ with $p, q > 2$, the paths $P3_{m,n}$ with $m + n > 4$ and the triangles $\Delta_{l,m,n}$ with at most one label $2$ (used without proof in Foniqi, Theorem 3.2, citing Almeida and Lima).
