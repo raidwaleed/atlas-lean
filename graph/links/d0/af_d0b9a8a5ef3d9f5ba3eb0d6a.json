@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/last-iterate-convergence-in-monotone-games/tangent-residual-of-an-operator.md"}], "id": "af_d0b9a8a5ef3d9f5ba3eb0d6a", "object": [{"location": {"declaration": "MathlibExt.GameTheory.MonotoneGame.tangentResidual"}}]}

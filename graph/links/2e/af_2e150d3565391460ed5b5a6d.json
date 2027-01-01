@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/last-iterate-convergence-in-monotone-games/optimistic-gradient-descent-ascent.md"}], "id": "af_2e150d3565391460ed5b5a6d", "object": [{"location": {"declaration": "MathlibExt.GameTheory.MonotoneGame.optimisticStep"}}]}

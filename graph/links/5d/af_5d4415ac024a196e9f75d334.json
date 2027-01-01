@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/last-iterate-convergence-in-monotone-games/bound-of-the-gap-function-by-the-tangent-residual.md"}], "id": "af_5d4415ac024a196e9f75d334", "object": [{"location": {"declaration": "MathlibExt.GameTheory.MonotoneGame.gap_le_diam_mul_tangentResidual"}}]}

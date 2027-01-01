@@ -8,9 +8,10 @@ Some iterate among the first $T$ already has $\lVert F(z_t) \rVert = O(1/\sqrt T
 
 ## Depends on
 
-- [Extragradient and optimistic gradient descent-ascent](extragradient-and-optimistic-gradient.md)
+- [Optimistic gradient descent-ascent](optimistic-gradient-descent-ascent.md)
 - [Smooth monotone game and monotone variational inequality](smooth-monotone-game-variational-inequality.md)
-- [Gap function and tangent residual for monotone variational inequalities](gap-function-and-tangent-residual.md)
+- [Gap function of a variational inequality](gap-function-and-tangent-residual.md)
+- [Unilateral improvements and the gap function](unilateral-improvements-and-the-gap-function.md)
 
 ## Proof depends on
 

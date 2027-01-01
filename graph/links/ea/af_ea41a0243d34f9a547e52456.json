@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/last-iterate-convergence-in-monotone-games/sign-and-zeros-of-the-gap-function.md"}], "id": "af_ea41a0243d34f9a547e52456", "object": [{"location": {"declaration": "MathlibExt.GameTheory.MonotoneGame.gap_nonneg_and_gap_eq_zero_iff"}}]}
