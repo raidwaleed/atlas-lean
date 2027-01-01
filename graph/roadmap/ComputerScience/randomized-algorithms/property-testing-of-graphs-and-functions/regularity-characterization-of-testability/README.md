@@ -3,7 +3,8 @@
 Alon, Fischer, Newman and Shapira characterized the graph properties that are testable in the dense graph model with a number of queries depending only on the proximity parameter: they are exactly the regular-reducible properties, those for which closeness to the property is decided, up to a small error, by closeness to one of boundedly many regularity instances. The pages below state the definitions, the lemmas of the proof and the two directions.
 
 - [Testable dense graph properties are the regular-reducible ones](testable-iff-regular-reducible.md)
-- [Regular pairs and regular equipartitions](regular-pairs-and-regular-equipartitions.md)
+- [Regular pair of vertex sets](regular-pair-of-vertex-sets.md)
+- [Regular equipartitions of a graph](regular-pairs-and-regular-equipartitions.md)
 - [Testable graph properties (two-sided error)](testable-graph-property.md)
 - [Regularity instances](regularity-instance.md)
 - [Regular-reducible graph properties](regular-reducible-graph-property.md)

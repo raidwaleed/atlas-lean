@@ -16,7 +16,7 @@ The source first counts, for each fixed bijection $\sigma$, the $k$-tuples $(v_1
 
 ## Depends on
 
-- [Regular pairs and regular equipartitions](regular-pairs-and-regular-equipartitions.md): $\gamma$-regular pairs and densities.
+- [Regular pair of vertex sets](regular-pair-of-vertex-sets.md): $\gamma$-regular pairs and densities.
 
 ## Proof depends on
 
