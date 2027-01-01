@@ -30,6 +30,10 @@ First check against Proposition 3.1 of the source and its proof that the constru
 - the two directions: a halting run gives a snapshot, a view, a valuation and a sensor function that satisfy $\varphi_M$, and every model of $\varphi_M$ contains the configurations of a halting run from zero counters;
 - the computability of $\varphi_M$ from $M$.
 
+## Remarks
+
+The source's claims beyond the statement above. Its proof lays out each configuration horizontally in four consecutive parts of length $k$: the control state, the first counter, a delimiter and the second counter. The logic has only predicates for reserved and for claimed space, so states, counter units and delimiters are encoded by patterns of reserved, claimed and free space. The conditions on traffic snapshots rule out that several reservations of a single car stand for the units of a counter, so the encoding is spread over many cars (Section 3, proof of Proposition 3.1, pp. 13–15) (not read; unverified).
+
 ## Sources
 
 - S. Linker and M. Hilscher, "Proof Theory of a Multi-Lane Spatial Logic", *Logical Methods in Computer Science* 11(3), 2015, paper 4, <https://doi.org/10.2168/LMCS-11(3:4)2015>; numbers from arXiv:1504.06986v2, <https://arxiv.org/abs/1504.06986v2>: Proposition 3.1 and its proof, Section 3, pp. 10–15 (not read; unverified), for a reduction of this kind.
