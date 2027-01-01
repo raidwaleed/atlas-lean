@@ -9,6 +9,7 @@ decidable in nondeterministic logarithmic space, while universality, and hence e
 - [Rewriting one letter power into another is undecidable](rewrite-power.md)
 - [A regular language encoding derivations by a shift](rewrite-power-shift-language.md)
 - [Binary recoding of a shift marker](binary-recoding-of-a-shift-marker.md)
+- [Letter blocks in the binary recoding of a shift marker](letter-blocks-in-the-binary-recoding-of-a-shift-marker.md)
 - [Whether a k-automatic set of rationals contains a power of k is undecidable](whether-a-k-automatic-set-of-rationals-contains.md)
 - [Acceptance of a shift by a padding letter is undecidable](accepts-shift.md)
 - [Filtering conjugate pairs by a padding letter](filtering-padded-conjugates.md)

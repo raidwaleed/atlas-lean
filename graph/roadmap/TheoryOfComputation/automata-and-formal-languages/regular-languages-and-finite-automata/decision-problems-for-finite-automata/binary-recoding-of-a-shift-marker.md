@@ -8,17 +8,11 @@ $$
 \varphi(c) = 0^{m+1}, \qquad \varphi(a_i) = 1^i 0^{m-i} 1 \quad (1 \le i \le m).
 $$
 
-Each block for a letter of $A$ starts and ends with $1$. For a nonempty word $x$ over $A$
+For a nonempty word $x$ over $A$
 and an integer $n \ge 0$, the longest all-zero suffix of $\varphi(xc^n)$ and the longest
 all-zero prefix of $\varphi(c^n x)$ are both $0^{(m+1)n}$, the empty word when $n=0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+See [Letter blocks in the binary recoding of a shift marker](letter-blocks-in-the-binary-recoding-of-a-shift-marker.md) for the first and the last digit of $\varphi(a_i)$.
 
 ## Sources
 

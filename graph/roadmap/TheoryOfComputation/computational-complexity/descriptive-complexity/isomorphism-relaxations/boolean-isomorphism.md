@@ -1,7 +1,8 @@
 # Boolean isomorphism and the system B-ISO
 
-Let $G,H$ be finite simple undirected graphs with positive orders $m,n$ and adjacency
-matrices $A,B$. Let $A^c,B^c$ be the adjacency matrices of the complements: switch zeros
+Let $G,H$ be [finite simple undirected graphs](../../../complexity-classes/weisfeiler-leman-complexity/graph.md)
+with orders $m,n\ge0$ and [adjacency matrices](../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-matrix/adjacency-matrix.md)
+$A,B$. Let $A^c,B^c$ be the adjacency matrices of the complements: switch zeros
 and ones off the diagonal and keep the diagonal zero.
 
 The graphs are **Boolean isomorphic** if there is an $m\times n$ matrix $X$ of zeros and ones
@@ -14,14 +15,9 @@ $$
 This is $\mathrm{B\text{-}ISO}$. Use disjunction for addition and conjunction for multiplication.
 The orders $m,n$ need not coincide.
 
-## Depends on
-
-- [Finite simple graphs](../../../complexity-classes/weisfeiler-leman-complexity/graph.md)
-- [Adjacency matrices](../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-matrix/adjacency-matrix.md)
-
-## Proof depends on
-
-None.
+Order $0$ is allowed: if $m=n=0$, the empty matrix satisfies all the conditions, so the graphs are
+Boolean isomorphic. If exactly one of $m,n$ is $0$, they are not: $X$ then has a row or a column
+without entries, which contains no $1$.
 
 ## Sources
 
