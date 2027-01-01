@@ -25,6 +25,14 @@ Related pages: [Compatible clusters are nested or disjoint](../../../phylogeneti
 
 The theorem takes the presence probabilities $p_{\mu,s}$ as inputs. For the probability model and the vertex-cover formulation, see Reiter et al., Methods (not read; unverified).
 
+## Remarks
+
+The source's claims beyond the statement above. They concern the model and the selection problem of Reiter et al., not all inputs or all optimal families that the theorem allows.
+
+- *Inputs.* The source obtains the posterior probabilities of presence and absence from a binomial model of $K$ variant reads among $N$ with sequencing error, a prior with an atom at zero variant frequency, and a sample-specific absence threshold depending on the sample's neoplastic cell content (Reiter et al., Methods, Bayesian inference model) (not read; unverified).
+- *Assignment.* After selecting a nonempty compatible family, the source assigns each variant to a most likely pattern in that family and describes how to build an evolutionary tree (Reiter et al., Methods, Inferring evolutionary trees) (not read; unverified).
+- *Hardness.* The source reports that its selection problem is NP-hard and has no polynomial-time approximation with ratio better than $1.3606$ unless $\mathrm{P} = \mathrm{NP}$ (Reiter et al., Methods, Identifying evolutionarily compatible mutation patterns; Supplementary Methods, Theorem 1) (not read; unverified). This is not a bound for approximating the greatest total weight in the theorem.
+
 ## Sources
 
 - J. G. Reiter, A. P. Makohon-Moore, J. M. Gerold, I. Bozic, K. Chatterjee, C. A. Iacobuzio-Donahue, B. Vogelstein, M. A. Nowak, *Reconstructing metastatic seeding patterns of human cancers*, Nature Communications 8 (2017), 14114, <https://doi.org/10.1038/ncomms14114>, PMCID PMC5290319. Methods, "Bayesian inference model" (posterior presence and absence probabilities, pattern likelihood, reliability score), "Identifying evolutionarily compatible mutation patterns" (conflict graph, integer program, equivalence with minimum vertex cover; inapproximability stated there and proved in Supplementary Methods, Theorem 1), and "Inferring evolutionary trees". (not read; unverified)
