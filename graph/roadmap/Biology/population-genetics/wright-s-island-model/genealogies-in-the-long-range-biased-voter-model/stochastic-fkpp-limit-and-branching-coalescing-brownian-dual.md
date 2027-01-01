@@ -12,7 +12,7 @@ $$\partial_tu=\alpha\,\Delta u+2\theta\beta\,u(1-u)+\sqrt{4\gamma\,u(1-u)}\;\dot
 
 with $\dot W$ space-time white noise.
 
-**Theorem (dual and genealogies).** Under the same scaling, the dual branching–coalescing random walk of the biased voter model converges to a system of particles performing independent Brownian motions with variance $2\alpha t$, branching at rate $\theta\beta$, in which each pair coalesces when the local time at $0$ of the difference of their positions exceeds $\alpha\tau/\gamma$, $\tau$ an independent mean-one exponential (no coalescence if $\gamma=0$). In particular (neutral stepping-stone case), for two lineages sampled from colonies at distance $L$ with colony size $M$ and migration rate $\nu$, if $L\to\infty$ and $M\nu/L\to\alpha$, then the coalescence time $t_0$ satisfies
+**Theorem (dual and genealogies).** Under the same scaling, the dual branching–coalescing random walk of the biased voter model converges to a system of particles performing independent Brownian motions with variance $2\alpha t$, branching at rate $2\theta\beta$ (derived here from the page's own drift), in which each pair coalesces when the local time at $0$ of the difference of their positions exceeds $\alpha\tau/\gamma$, $\tau$ an independent mean-one exponential (no coalescence if $\gamma=0$). In particular (neutral stepping-stone case), for two lineages sampled from colonies at distance $L$ with colony size $M$ and migration rate $\nu$, if $L\to\infty$ and $M\nu/L\to\alpha$, then the coalescence time $t_0$ satisfies
 
 $$\frac{2t_0}{L^2/\nu}\ \Rightarrow\ \ell_0^{-1}(\alpha\tau),$$
 
