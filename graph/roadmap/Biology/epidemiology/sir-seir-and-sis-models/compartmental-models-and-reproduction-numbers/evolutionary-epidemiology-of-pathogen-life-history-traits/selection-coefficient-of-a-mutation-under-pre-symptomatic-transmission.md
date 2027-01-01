@@ -19,6 +19,12 @@ Then $\sigma(\varepsilon)=\varepsilon s-\varepsilon^2S\Delta f\Delta\beta_P$, $\
 
 Moreover $0<q_P<1$, the genetic variation $q_P(1-q_P)$ is positive, and $s\,q_P(1-q_P)>0$ if and only if $s>0$. If $\Delta\beta_P\ge0$ then $S(1-f)\Delta\beta_P\ge0$; if $\Delta f\le0$ then $-S\beta_P\Delta f\ge0$; if $\Delta\kappa_P\le0$ then $-\Delta\kappa_P\ge0$. Finally $1/\kappa_P<1/(\kappa_P+\Delta\kappa_P)$ exactly when $\Delta\kappa_P<0$.
 
+The reduced balances idealize an epidemic model with susceptible fraction $S$, exposed class $E$, asymptomatic class $A$, pre-symptomatic class $P$, symptomatic class $I$ and recovered class $R$. Class $X \in \{A, P, I\}$ transmits at rate $\beta_X$, and symptomatic individuals die at rate $\alpha$ (virulence). Suppose symptomatic individuals are isolated at once and asymptomatic transmission is negligible ($\beta_I, \beta_A \approx 0$), and that the exposed stage is very short. Under these assumptions the pre-symptomatic class of each type grows at per-capita rate $S(1 - f)\beta_P - \kappa_P$, with that type's own trait values (new pre-symptomatic infections minus progression to isolated symptomatic infection).
+
+If $S>0$, $f<1$ and $\beta_P>0$, each of the following changes alone makes $s>0$: the mutant transmits more while pre-symptomatic, produces fewer asymptomatic infections, or stays pre-symptomatic (infectious) longer. Because $s$ is proportional to $S$ in its transmission terms, selection on transmission weakens as susceptibles are depleted or contacts are reduced, while selection on $\kappa_P$ does not.
+
+These equations describe a mutant that is already established. A new mutant can still be lost by chance before it becomes established, even when $s$ is positive. In a branching process with a mean of 2.5 new infections per case, the escape probability falls from 89% to 31% as the variance of new infections grows from 1 to 10 times the mean. The first value is for Poisson offspring, the limiting case, and the second for [negative-binomial offspring](../../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/is-least-extinction-prob-nb-offspring.md).
+
 ## Sources
 
 - T. Day, S. Gandon, S. Lion, S. P. Otto, "On the evolutionary epidemiology of SARS-CoV-2", Current Biology (2020), model of Figure 2, section "Modeling evolution", Eqs. (1a) and (1b), <https://doi.org/10.1016/j.cub.2020.06.031> (PMC7287426).
