@@ -31,6 +31,16 @@ has [tight laws on the real line](../../../../convergence-of-measures/tightness-
 
 For the original prediction, see the [Fyodorov–Hiary–Keating maximum conjecture](fyodorov-hiary-keating-maximum-conjecture.md). For the later distributional limit, see [Paquette–Zeitouni convergence in law of the CUE and CbetaE maximum](cbe-characteristic-polynomial-maximum-limit-law.md).
 
+At $\beta=2$, the limit law conjectured on the [Fyodorov–Hiary–Keating page](fyodorov-hiary-keating-maximum-conjecture.md) has distribution function $2e^{-y}K_1(2e^{-y})$, whose upper tail is asymptotic to $2y\,e^{-2y}$ as $y\to+\infty$. The entries under Sources prove the order and the tightness of the maximum; they are not cited for a bound of the form $C y e^{-2y}$ uniform in $N$.
+
+Such a bound is a target of this page, not a result: at $\beta=2$, find a constant $C$ such that for all $N\ge 3$ and $y\ge 1$
+
+$$
+\mathbb{P}\Bigl(\max_{\theta\in[0,2\pi]}\log|\det(I-e^{-i\theta}U_N)| \ge \log N - \frac{3}{4}\log\log N + y\Bigr) \le C y e^{-2y}.
+$$
+
+A possible route is a barrier upper bound. In the notation of the [Prüfer-phase page](circular-beta-ensemble-and-prufer-phases.md), split $\log \Phi_N^*(e^{i\theta}) = \sum_{k=0}^{N-1} \log(1 - \alpha_k e^{i\Psi_k(\theta)})$ into dyadic blocks $k \in [2^j, 2^{j+1})$, couple the block increments with Gaussian random walks via Skorokhod / KMT or martingale exponential tilting, and apply the ballot-barrier first-moment bound.
+
 Related pages are the [Fisher–Hartwig asymptotics for CUE moments](fisher-hartwig-toeplitz-asymptotics-for-cue-moments.md) and the [Bramson–Aïdékon branching-random-walk maximum](bramson-aidekon-maximum-of-branching-random-walk.md).
 
 ## Sources
