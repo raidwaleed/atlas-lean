@@ -18,6 +18,8 @@ See also [Coexistence equilibrium in a predator–prey model with inducible defe
 
 ## Remarks
 
+For $\omega = 0$ and $\xi > \delta$ the trace of the Jacobian matrix at the coexistence equilibrium vanishes at exactly one $m$, $m_H = (\xi - \delta)/(\xi + \delta)$, its derivative in $m$ there is not $0$, and the Hopf bifurcation occurs (derived here).
+
 The source's claims beyond the statement above. When $E^*$ is feasible, there is an $m=m_H$ with $0<m_H<m_{tc}=\xi/\delta-1$ where the trace of the Jacobian at $E^*$ vanishes.
 
 The following are numerical observations of the source. Stronger defence ($\omega$ larger) stabilizes coexistence. In the reaction–diffusion version it shrinks the Turing region. Nonlocal intraspecific prey competition enlarges the Turing domain compared with the local model, and a larger nonlocal range $\sigma$ lowers the Turing curve; more defence still shrinks the Turing domain, since for larger $\sigma$ a spatial-Hopf curve rises with the level of defence and cuts into it (Sections 5 and 6 of the source).
