@@ -10,11 +10,11 @@ $$\Delta_3 = \Omega - I_{13} - I_{23}, \qquad \Delta_2 = \Omega - I_{12} - I_{23
 
 and $\Omega \ge I_{ij}$ for every pair (Galas et al. 2021, Proposition 1). The symmetric delta $\bar\Delta = \Delta_1\Delta_2\Delta_3$ measures fully collective dependence.
 
-If the loci segregate independently ($I_{12} = 0$), the total genotype–phenotype dependence splits as $\Omega = (I_{13} + I_{23}) + \Delta_3$, and the fractions
+If the loci segregate independently ($I_{12} = 0$), the total genotype–phenotype dependence splits as $\Omega = (I_{13} + I_{23}) + \Delta_3$, and, when $\Omega > 0$, the fractions
 
 $$F_p = \frac{I_{13} + I_{23}}{\Omega}, \qquad F_e = \frac{\Delta_3}{\Omega} = 1 - F_p$$
 
-quantify the pairwise (additive) and the three-way (epistatic) parts of the dependence. XOR-type genotype–phenotype maps have $I_{13} = I_{23} = 0$ and hence $F_e = 1$: they are invisible to every pairwise test.
+quantify the pairwise (additive) and the three-way (epistatic) parts of the dependence. If $X_1, X_2$ are independent, each uniform on $\{0, 1\}$, and $X_3 = X_1 \oplus X_2$ (an XOR genotype–phenotype map) (uniformity assumed here; not stated in the source), then $I_{13} = I_{23} = 0$ and $\Omega = 1$ bit, hence $F_e = 1$: this dependence is invisible to every pairwise test. The uniformity matters: with $P(X_1 = 1) = P(X_2 = 1) = 1/4$ the same map has $I_{13} = I_{23} > 0$.
 
 ## Depends on
 
@@ -27,7 +27,7 @@ quantify the pairwise (additive) and the three-way (epistatic) parts of the depe
 
 ## Expansion
 
-Expanding in entropies, $\Omega - I_{13} - I_{23} = H_{13} + H_{23} - H_3 - H_{123}$, which is the definition of $I(X_1; X_2 \mid X_3)$; the other two identities follow by permuting indices. Since conditional mutual information is nonnegative, $\Delta_k \ge 0$, so $\Omega \ge I_{ij} + I_{ik} \ge I_{ij}$. Under $I_{12}=0$ every term in the decomposition is nonnegative, so $F_p, F_e \in [0,1]$.
+Expanding in entropies, $\Omega - I_{13} - I_{23} = H_{13} + H_{23} - H_3 - H_{123}$, which is the definition of $I(X_1; X_2 \mid X_3)$; the other two identities follow by permuting indices. Since conditional mutual information is nonnegative, $\Delta_k \ge 0$, so $\Omega \ge I_{ij} + I_{ik} \ge I_{ij}$. Under $I_{12}=0$ every term in the decomposition is nonnegative, so $F_p, F_e \in [0,1]$ when $\Omega > 0$. For the uniform XOR map, $X_3$ is uniform and independent of $X_1$ (and of $X_2$), while $H_{123} = H_{12} = 2$ bits, so $\Omega = 1 + 1 + 1 - 2 = 1$.
 
 ## Sources
 
