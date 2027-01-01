@@ -8,7 +8,7 @@ The page assumes that $S$ is finite.
 
 The source's claims beyond the statement above. Holliday and Litak state the unimodal form for an arbitrary set $\Sigma$ of axioms: a formula $\varphi$ follows from $\Sigma$ over general frames, written $\Sigma \vDash_G \varphi$, exactly when $\varphi$ belongs to the least normal modal logic that contains $\Sigma$ (p. 9).
 
-The page adds the assumption that $S$ is finite, as the signatures of the linked syntax are.
+The page adds the assumption that $S$ is finite.
 
 ## Depends on
 

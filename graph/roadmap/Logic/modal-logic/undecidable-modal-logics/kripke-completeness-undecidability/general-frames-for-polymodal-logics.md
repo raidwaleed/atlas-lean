@@ -1,9 +1,15 @@
 # General frames for normal polymodal logics
 
-Let $S$ be a finite set of positive integers and $\mathcal L_S$ the set of formulas of [normal polymodal logic](../completeness-undecidability/normal-polymodal-logic.md) in the signature $S$. A *general frame* $(\mathbf W, P)$ for $\mathbf K_S$ is a [Kripke frame](kripke-frames-for-polymodal-logics.md) $\mathbf W = (W, (\prec_i)_{i \in S})$ for $\mathbf K_S$ together with a nonempty family $P$ of subsets of $W$ such that, for all $X, Y \in P$ and $i \in S$,
+Let $S$ be a finite set of positive integers and $\mathcal L_S$ the set of formulas of [normal polymodal logic](../completeness-undecidability/normal-polymodal-logic.md) in the signature $S$. A *general frame* $(\mathbf W, P)$ for $\mathbf K_S$ is a [Kripke frame](kripke-frames-for-polymodal-logics.md) $\mathbf W = (W, (\prec_i)_{i \in S})$ for $\mathbf K_S$ together with a nonempty family $P$ of subsets of $W$ such that, for all $X, Y \in P$,
 
 $$
-W \setminus X \in P, \qquad X \cup Y \in P, \qquad \{w \in W : v \in X \text{ for every } v \in W \text{ with } w \prec_i v\} \in P.
+W \setminus X \in P, \qquad X \cup Y \in P,
+$$
+
+and, for every $i \in S$ and $X \in P$,
+
+$$
+\{w \in W : v \in X \text{ for every } v \in W \text{ with } w \prec_i v\} \in P.
 $$
 
 A *valuation for* $(\mathbf W, P)$ means a valuation $\theta$ for $\mathbf W$, as on [Kripke frames for normal polymodal logics](kripke-frames-for-polymodal-logics.md), with $\theta(\alpha) \in P$ for every $\alpha \in \mathcal L_S$. A formula $\beta \in \mathcal L_S$ is *valid* on $(\mathbf W, P)$, written $(\mathbf W, P) \models \beta$, if $\theta(\beta) = W$ for every valuation $\theta$ for $(\mathbf W, P)$.
@@ -12,7 +18,7 @@ The page assumes that $S$ is finite.
 
 ## Remarks
 
-The page adds the assumption that $S$ is finite, as the signatures of the linked syntax are.
+The page adds the assumption that $S$ is finite.
 
 ## Depends on
 
