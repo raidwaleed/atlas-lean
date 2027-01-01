@@ -32,7 +32,7 @@ For one spring of stiffness $\alpha$ at $c\in(0,1)$ ($m=1$, $x_1=c$, $w_1=1$), t
 - [Derivative of a P1 function inside an element](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/has-deriv-at-p1.md): inside each cell $h_j$ is differentiable with constant derivative, the element slope.
 - [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 - [Stiffness matrix is the Gram matrix of the hat functions](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/energy-hat-hat.md): $\int_0^1h_i'h_j'=K_{ij}$.
-- [Continuous functions equal almost everywhere agree everywhere](../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md)
+- [Continuous functions equal almost everywhere for a measure of full support](../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Poincaré inequality on W^{1,p}_0(U)](../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/poincare-inequality-for-w1p0.md): $\|u\|_2\le C\|u'\|_2$ on $H^1_0(0,1)$.
 - [Rank–nullity theorem](../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)

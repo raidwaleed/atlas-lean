@@ -28,7 +28,7 @@ For $n=1$, $g$ is a nonzero complex constant. For $n>1$, $g$ need not be Gaussia
 ## Proof depends on
 
 - [A centered coordinate uncertainty defect for Schwartz functions](a-centered-coordinate-uncertainty-defect-for-schwartz-functions.md): for nonzero $f$, equality requires $\partial_s f=(ib-c(s-a))f$ with one coefficient computed on the full space.
-- [Continuous functions equal almost everywhere agree everywhere](../../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md): the differential equation holds on every slice.
+- [Continuous functions equal almost everywhere for a measure of full support](../../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md): the differential equation holds on every slice.
 - [Zero derivative on an interval gives a constant](../../../real-functions/differential-calculus/smooth-functions-and-higher-derivatives/functions-with-zero-fourth-derivative-on-an-inte/eq-of-deriv-eq-zero-on-ioo.md): apply this to the real and imaginary parts of $e^{-ibs+c(s-a)^2/2}f(s,y)$ on translated intervals.
 - [The Gaussian is a Schwartz function](../../../distributions/schwartz-space/gaussian-mem-schwartz.md): the one-variable Gaussian remains rapidly decreasing with all derivatives after translation, rescaling, and modulation.
 

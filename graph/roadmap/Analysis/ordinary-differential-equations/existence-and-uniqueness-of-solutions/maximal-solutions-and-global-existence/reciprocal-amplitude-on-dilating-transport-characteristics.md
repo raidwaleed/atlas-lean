@@ -14,7 +14,7 @@ with an integration constant for each characteristic segment. Equivalently the l
 
 - [The exponential path solves the linear growth equation](exponential-growth-path/exp-growth-path-has-deriv-at.md): with growth rate one the spatial curve has velocity $x$ and initial label $s=xe^{-t}$.
 - [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): put $w(t)=u(se^t,t)$. The chain rule gives $w'=u_t+se^t u_x=-w^2$ on the characteristic. Where $w\ne0$, reciprocal differentiation gives $(1/w)'=-w'/w^2=1$.
-- [Zero derivative within a closed interval gives a constant function](../../linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): $1/w-t$ is constant on each connected nonzero characteristic segment. Locally, choose a common time slice $t=\tau$; then $F(s)=1/u(se^\tau,\tau)-\tau$ is $C^1$ in $s$. For initial data $u(x,0)=-1$, taking $\tau=0$ gives $F(s)=-1$ for every label.
+- [A function with zero derivative within a closed interval is constant on that interval](../../linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): $1/w-t$ is constant on each connected nonzero characteristic segment. Locally, choose a common time slice $t=\tau$; then $F(s)=1/u(se^\tau,\tau)-\tau$ is $C^1$ in $s$. For initial data $u(x,0)=-1$, taking $\tau=0$ gives $F(s)=-1$ for every label.
 
 ## Sources
 

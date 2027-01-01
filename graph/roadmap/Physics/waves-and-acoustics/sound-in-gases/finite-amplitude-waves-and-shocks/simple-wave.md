@@ -30,7 +30,7 @@ Thus the propagation speed $u+c$ is fixed along each ray but may vary between ra
 - [Riemann invariants for isentropic gas flow](riemann-invariants.md)
 
 - [Derivative of an interval integral at the upper endpoint](../../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
-- [Zero derivative within a closed interval gives a constant function](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
+- [A function with zero derivative within a closed interval is constant on that interval](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
 
 ## Sources
 

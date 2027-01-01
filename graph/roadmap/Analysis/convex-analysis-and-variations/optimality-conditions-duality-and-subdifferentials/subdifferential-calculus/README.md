@@ -13,6 +13,6 @@
 - [Explicit slices of a subgradient of the time-directional sparsity functional](ae-eq-div-slice-norm.md)
 - [Directional sparsity in time for a box-constrained variational inequality](ae-slice-norm-eq-zero-iff.md)
 - [ε-subdifferential of a convex function](epsilon-subdifferential.md)
-- [ε-subgradients of a lower semicontinuous convex function exist](epsilon-subdifferential-is-nonempty.md)
+- [ε-subgradients exist at finite points of a proper lower semicontinuous convex function for ε > 0](epsilon-subdifferential-is-nonempty.md)
 - [Brøndsted–Rockafellar approximation of ε-subgradients](brondsted-rockafellar-approximation.md)
-- [Brøndsted–Rockafellar theorem: subdifferentiability on a dense set](brondsted-rockafellar-density.md)
+- [Brøndsted–Rockafellar theorem: subdifferentiability on a dense subset of the effective domain](brondsted-rockafellar-density.md)

@@ -28,8 +28,8 @@ It is the only real function on $[0,\infty)\times[0,\infty)$ with continuous par
 - [Shrinking-interval energy of a half-line wave with zero endpoint slope](../wave-uniqueness-on-spacetime-domains/shrinking-interval-energy-with-zero-endpoint-slope.md): applied to the difference of two solutions, which has zero data and zero endpoint slope.
 - [A nonnegative function with integral zero vanishes almost everywhere](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md): zero energy on a nondegenerate slice $[0,X-ct]$ with $X>x+ct$ forces the density to vanish almost everywhere there.
 - [Integral of a nonnegative integrable function](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/of-real-integral-eq-lintegral-of-real.md): the energy of the continuous nonnegative density is its extended nonnegative integral.
-- [Continuous functions equal almost everywhere agree everywhere](../../../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md): the continuous density, equal to $0$ almost everywhere on that slice, vanishes everywhere on it.
-- [Zero derivative within a closed interval gives a constant function](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): a difference with $u_t=0$ and zero initial displacement vanishes.
+- [Continuous functions equal almost everywhere for a measure of full support](../../../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md): the continuous density, equal to $0$ almost everywhere on that slice, vanishes everywhere on it.
+- [A function with zero derivative within a closed interval is constant on that interval](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): a difference with $u_t=0$ and zero initial displacement vanishes.
 
 ## Expansion
 

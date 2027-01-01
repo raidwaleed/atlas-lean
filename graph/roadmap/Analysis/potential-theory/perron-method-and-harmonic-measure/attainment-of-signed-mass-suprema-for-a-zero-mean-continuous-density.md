@@ -17,7 +17,7 @@ If $f=0$, both sides of each statement are $0$.
 
 - [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md), for $\int_Ef\le\int f^+$ and $-\int_Ef\le\int f^-$, and for $\pm\int gf\le\int|f|$.
 - [Integral of a nonnegative integrable function](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/of-real-integral-eq-lintegral-of-real.md) and [A nonnegative function with integral zero vanishes almost everywhere](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md), for almost-everywhere vanishing of a nonnegative function with zero integral.
-- [Continuous functions equal almost everywhere agree everywhere](../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md), for continuous equality from almost-everywhere equality.
+- [Continuous functions equal almost everywhere for a measure of full support](../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md), for continuous equality from almost-everywhere equality.
 - Every nonempty open arc has positive $m$-measure, and the circle is connected (plain text).
 
 ## Expansion

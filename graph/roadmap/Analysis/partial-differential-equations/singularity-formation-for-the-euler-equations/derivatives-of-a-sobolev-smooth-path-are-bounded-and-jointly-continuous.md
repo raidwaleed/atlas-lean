@@ -22,7 +22,7 @@ As in the definition, $D_x^mv(x,t)$ is an $m$-linear map and $|\cdot|$ is its op
 - [Fourier differentiation identity for $L^2$ weak derivatives](../../operator-theory/integral-and-multiplication/free-laplacian/fourier-differentiation-for-weak-derivatives.md), for derivatives through order two
 - [Plancherel inner-product identity on $L^2$](../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md)
 - [Moving a line derivative across a bilinear pairing](../../calculus-in-normed-spaces/integration-by-parts-for-directional-derivatives/moving-a-line-derivative-across-a-bilinear-pairi.md), for classical derivatives as weak derivatives
-- [Continuous functions equal almost everywhere agree everywhere](../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md)
+- [Continuous functions equal almost everywhere for a measure of full support](../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md)
 
 ## Expansion
 

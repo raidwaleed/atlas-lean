@@ -16,7 +16,7 @@ The M-SEIRS4 refinement splits susceptibles by the number of past infections ($S
 
 ## Proof depends on
 
-- [Zero derivative within a closed interval gives a constant function](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
+- [A function with zero derivative within a closed interval is constant on that interval](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
 
 ## Expansion
 

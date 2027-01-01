@@ -1,4 +1,4 @@
-# Continuous functions equal almost everywhere agree everywhere
+# Continuous functions equal almost everywhere for a measure of full support
 
 Let $X$ have both a topology and a measurable structure, and let $\mu$ be a measure on $X$ for which every nonempty open set has positive measure. No compatibility between the two structures is assumed. Let $Y$ be a Hausdorff topological space.
 

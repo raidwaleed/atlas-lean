@@ -36,7 +36,7 @@ $\nu_s=0$.
 
 ## Proof depends on
 
-- [Continuous functions equal almost everywhere agree everywhere](../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md), using the full support of $m$ on $I$.
+- [Continuous functions equal almost everywhere for a measure of full support](../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md), using the full support of $m$ on $I$.
 - [Smooth compactly supported functions are dense in $L^p$](../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md), for the sum measure extended by zero to the real line.
 - [Completeness of $L^p$](../../../MeasureTheory/lp-spaces/completeness-of-lp-spaces/inst-complete-space.md)
 - [Isometric extension along maps with dense range](../../../Probability/markov-chains/autoregressive-processes/spectral-analysis-of-stationary-series/isometric-extension-along-maps-with-dense-range.md)

@@ -28,7 +28,7 @@ if and only if $h$ is odd about the plane $y=0$, that is, $h(x',-y)=-h(x',y)$ fo
 - [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): continuity in the partial frequency of the integrated transform.
 - [Integrable functions with vanishing Fourier transform vanish almost everywhere](../../../../../MeasureTheory/measures/signed-measure-fourier-uniqueness/integrable-functions-with-vanishing-fourier-transform.md): in dimensions two and one.
 - [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): the substitution $s=\sqrt{a^2+\eta^2}$ in a signed integral.
-- [Continuous functions equal almost everywhere agree everywhere](../../../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md): continuous functions vanishing almost everywhere vanish.
+- [Continuous functions equal almost everywhere for a measure of full support](../../../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md): continuous functions vanishing almost everywhere vanish.
 
 ## Expansion
 

@@ -1,4 +1,4 @@
-# Zero derivative within a closed interval gives a constant function
+# A function with zero derivative within a closed interval is constant on that interval
 
 Let $a$ and $b$ be real numbers and $f:\mathbb R\to\mathbb R$ a function that has derivative $0$
 within $[a,b]$ at every point of $[a,b]$ (one-sided at the ends). Then $f(x)=f(a)$ for every

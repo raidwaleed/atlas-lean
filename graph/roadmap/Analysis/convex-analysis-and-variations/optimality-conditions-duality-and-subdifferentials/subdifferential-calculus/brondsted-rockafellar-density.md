@@ -1,8 +1,10 @@
-# Brøndsted–Rockafellar theorem: subdifferentiability on a dense set
+# Brøndsted–Rockafellar theorem: subdifferentiability on a dense subset of the effective domain
 
-Let $X$ be a real Banach space and let $f : X \to (-\infty, \infty]$ be convex, lower semicontinuous and proper (not identically $+\infty$). Write $\operatorname{dom} f = \{x : f(x) < \infty\}$ and $\operatorname{dom} \partial f = \{x : \partial f(x) \ne \varnothing\}$, and let $\tilde f = f$ on $\operatorname{dom} \partial f$ and $\tilde f = +\infty$ elsewhere. Then
+Let $X$ be a real Banach space and let $f : X \to (-\infty, \infty]$ be convex, lower semicontinuous and proper (not identically $+\infty$). Write $\operatorname{dom} f = \{x : f(x) < \infty\}$ for the effective domain and $\operatorname{dom} \partial f = \{x : \partial f(x) \ne \varnothing\}$, and let $\tilde f = f$ on $\operatorname{dom} \partial f$ and $\tilde f = +\infty$ elsewhere. Then
 
-$$f(y) = \liminf_{x \to y} \tilde f(x) \quad \text{for every } y \in X.$$
+$$f(y) = \liminf_{x \to y} \tilde f(x) \quad \text{for every } y \in X,$$
+
+where the lower limit allows $x = y$: it is $\sup_{\delta > 0} \inf_{\|x - y\| < \delta} \tilde f(x)$.
 
 In particular $\operatorname{dom} \partial f$ is dense in $\operatorname{dom} f$: every point of the domain is a limit of points where $f$ has a subgradient, along which the values of $f$ converge.
 
@@ -13,7 +15,7 @@ In particular $\operatorname{dom} \partial f$ is dense in $\operatorname{dom} f$
 ## Proof depends on
 
 - [Brøndsted–Rockafellar approximation of ε-subgradients](brondsted-rockafellar-approximation.md)
-- [ε-subgradients of a lower semicontinuous convex function exist](epsilon-subdifferential-is-nonempty.md)
+- [ε-subgradients exist at finite points of a proper lower semicontinuous convex function for ε > 0](epsilon-subdifferential-is-nonempty.md)
 
 ## Sources
 

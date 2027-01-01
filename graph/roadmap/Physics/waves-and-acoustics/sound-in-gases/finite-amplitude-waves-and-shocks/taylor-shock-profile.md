@@ -34,7 +34,7 @@ $$
 - [The hyperbolic tangent at half the argument](../../../../Analysis/special-functions/elementary-transcendental-functions/inverse-hyperbolic-functions/tanh-half-eq.md)
 - [The hyperbolic tangent is smooth](../../../../Analysis/special-functions/elementary-transcendental-functions/inverse-hyperbolic-functions/cont-diff-tanh.md)
 - [Derivative of the hyperbolic tangent](../../../../Analysis/special-functions/elementary-transcendental-functions/inverse-hyperbolic-functions/has-deriv-at-tanh.md)
-- [Zero derivative within a closed interval gives a constant function](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
+- [A function with zero derivative within a closed interval is constant on that interval](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
 - [Chain rule for Jacobian matrices](../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 
 ## Remarks

@@ -15,7 +15,7 @@ In particular, every eigenspace listed here is one-dimensional; there is no nega
 
 - [For μ ≥ 0, the modal response solves q″ + μ q = 0 with its data](../../../../Physics/classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-coordinate-solves.md) and [For μ > 0, the modal response is an oscillation at √μ](../../../../Physics/classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-coordinate-of-pos.md): the two initial values determine the cosine and sine coefficients. The left zero slope removes the sine term.
 - [Variation of constants on a compact interval](../../../ordinary-differential-equations/variation-of-constants-on-a-compact-interval.md): interval uniqueness applied to $(y,y')$ justifies using the solution with those initial values on the whole interval.
-- [Zero derivative within a closed interval gives a constant function](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): at $\lambda=0$ the slope is constant and its endpoint value is zero.
+- [A function with zero derivative within a closed interval is constant on that interval](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): at $\lambda=0$ the slope is constant and its endpoint value is zero.
 - [For L ≠ 0, every sealed-end mode has zero slope at x = L](../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/deriv-cos-mode-length.md): the cosine modes satisfy the right endpoint condition.
 
 ## Expansion
