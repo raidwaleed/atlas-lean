@@ -12,7 +12,7 @@ the population obtained when every individual is cut at $\alpha$ and leading and
 
 $$p_t = \Phi(p_{t-1}), \qquad \Phi(p) = \Big(1 - \sum_{\alpha\in L}\varrho_\alpha\Big)\, p + \sum_{\alpha\in L} \varrho_\alpha\, R_\alpha(p).$$
 
-The solution has the form $p_t = \sum_{G\subseteq L} a_G(t)\, R_G(p_0)$ with $a_G(0) = \delta_{G,\varnothing}$, non-negative coefficients summing to $1$.
+The solution has the form $p_t = \sum_{G\subseteq L} a_G(t)\, R_G(p_0)$ with $a_G(0) = \delta_{G,\varnothing}$, non-negative coefficients summing to $1$ that do not depend on $p_0$. Every $X_i$ is assumed to have at least two letters, so that these coefficients are unique: the $R_G(p_0)$ are affinely independent for generic $p_0$ (see the Expansion), whereas for a product measure $p_0$ all $R_G(p_0)$ coincide and any coefficients summing to $1$ would do; the theorem below refers to these unique coefficients (assumed here; not stated in the source).
 
 **Segmentation process.** For $G \subseteq L$ let $\mathcal L_G$ be the ordered partition of $L\setminus G$ into its maximal runs of consecutive links (the segments left after cutting at every link of $G$). The segmentation process is the Markov chain $(F_\tau)_{\tau\ge0}$ on subsets of $L$ with $F_0 = \varnothing$: given $F_\tau = G$, independently in every segment $I \in \mathcal L_G$ either no link is chosen (probability $1 - \sum_{\alpha\in I}\varrho_\alpha$) or exactly one link $\alpha \in I$ is chosen (probability $\varrho_\alpha$), and $F_{\tau+1}$ is $G$ together with the chosen links.
 
