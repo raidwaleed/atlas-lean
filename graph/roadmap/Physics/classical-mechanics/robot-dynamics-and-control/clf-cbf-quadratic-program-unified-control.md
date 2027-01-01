@@ -30,6 +30,8 @@ See [Forward invariance of the safe set under admissible locally Lipschitz feedb
 
 The solution set consists of exactly one point: $K$ is closed and nonempty, and $J$ is continuous, strictly convex and tends to $+\infty$ at infinity. By property 3, the slack variable $\delta$ relaxes the Lyapunov inequality only: when stabilization conflicts with safety, every feasible control still satisfies the barrier inequality. This is not part of the formal statement.
 
+With the other data as above, the program is defined in the same way for any open $D \subseteq \mathbb{R}^n$ and any locally Lipschitz $f : D \to \mathbb{R}^n$ and $g : D \to \mathbb{R}^{n \times m}$. Properties 1 to 3 still hold: they use neither the smoothness of $f$ and $g$ nor $0 \in D$ and $f(0) = 0$. This generality is not part of the formal statement either.
+
 ## Sources
 
 - A. D. Ames, X. Xu, J. W. Grizzle, and P. Tabuada, *Control Barrier Function Based Quadratic Programs for Safety Critical Systems*, IEEE Transactions on Automatic Control 62(8) (2017), 3861–3876, [doi:10.1109/TAC.2016.2638961](https://doi.org/10.1109/TAC.2016.2638961), CLF–CBF quadratic program formulation.
