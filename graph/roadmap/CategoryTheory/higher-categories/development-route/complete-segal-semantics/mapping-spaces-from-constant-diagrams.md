@@ -30,6 +30,8 @@ The statement is about mapping spaces: it does not say that a functor object fro
 
 A good expansion fixes the replacement functors that define the derived mapping spaces and checks that the comparison for replaced objects agrees with the strict isomorphism.
 
+A target of this page, not a result: show that for each $n\ge1$ there exists a Kan complex $K$ for which $c_nK$ is not Reedy fibrant.
+
 ## Sources
 
 - Theo Johnson-Freyd and Claudia Scheimbauer, [*(Op)lax natural transformations, twisted quantum field theories, and “even higher” Morita categories*](https://doi.org/10.1016/j.aim.2016.11.014), Advances in Mathematics 307 (2017), 147–223, Definition A.1 and Lemma A.6 (not read; unverified), for derived mapping spaces in a localization only. The comparison is derived here.
