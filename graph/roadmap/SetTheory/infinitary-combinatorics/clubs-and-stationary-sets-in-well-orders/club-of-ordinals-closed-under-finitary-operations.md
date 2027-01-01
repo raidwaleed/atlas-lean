@@ -4,6 +4,12 @@ Let $\kappa$ be an uncountable regular cardinal. A finitary partial operation on
 
 Either or both of $X$ and $\mathcal{F}$ may be empty. The arity may vary from one operation to the next.
 
+## Proof sketch
+
+One proof uses:
+
+- [Small subsets of a well-order have least upper bounds](../../cardinal-arithmetic/exists-is-lub-of-mk-lt-cof.md), for the bounds below $\kappa$, through Mathlib's closure of clubs under intersections
+
 ## Sources
 
 - Derived here from Mathlib's `IsClub.diag`, `IsClub.iInter` and `isClub_Ioi`.

@@ -18,6 +18,12 @@ Here $\Omega_q$ is the laboratory-frame transport velocity, obtained by differen
 
 [Extending smooth germs](../../../Analysis/calculus-in-normed-spaces/exists-cont-diff-eventually-eq.md) gives a global $C^2$ representative that agrees locally with $\theta$. The time and position derivatives of that representative commute by the [symmetry of mixed partial derivatives](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md).
 
+## Remarks
+
+The statement uses:
+
+- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md) at order two for $\theta$ and order one for $\Omega$.
+
 ## Related topics
 
 - [Group velocity of a narrow-band wave packet](group-velocity-of-a-wave-packet.md)

@@ -26,6 +26,12 @@ modeling step, not a consequence of these balances.
 
 [Alveolar carbon dioxide is inversely proportional to alveolar ventilation](alveolar-ventilation-equation.md): $\dot V_{CO_2} P / \dot V_A = P_{ACO_2}$.
 
+## Remarks
+
+The statement uses:
+
+- [Alveolar Ventilation](alveolar-ventilation.md), for $\dot V_A$
+
 ## Sources
 
 - P. J. Peyton, "A modal definition of ideal alveolar oxygen", *Physiological Reports* 11(16) (2023), e15787, <https://doi.org/10.14814/phy2.15787>; open-access text read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC10447219/>, Equation 1 and Appendices 1A–1B (derivation of the alveolar gas equation from oxygen, carbon dioxide and inspired-volume balances; the term omitted in the simplified form; the corresponding compartment-specific equation and the use of arterial pressures and whole-lung exchange ratio for an ideal compartment).

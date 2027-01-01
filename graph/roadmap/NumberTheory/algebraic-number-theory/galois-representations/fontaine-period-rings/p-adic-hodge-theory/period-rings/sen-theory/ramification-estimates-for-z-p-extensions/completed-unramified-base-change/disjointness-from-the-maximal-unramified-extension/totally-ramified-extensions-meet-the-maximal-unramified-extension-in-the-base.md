@@ -8,6 +8,12 @@ An element $x$ of $L \cap K^{\mathrm{ur}}$ lies in the compositum of finitely ma
 
 Here a finite compositum $E_1 \cdots E_n$ of finite unramified extensions is finite unramified ([Composita of finite unramified extensions](../../../../../../../../discriminants-ramification/maximal-unramified-subextension/sup.md)), and $L \cap E_1 \cdots E_n = K$ because [a totally ramified and an unramified extension meet in the base](../../../../../../../../discriminants-ramification/maximal-unramified-subextension/inf-eq-bot-of-ramification-idx-eq-finran.md).
 
+## Remarks
+
+The statement uses:
+
+- [Maximal unramified subextension](../../../../../../../../discriminants-ramification/maximal-unramified-subextension/maximal-unramified-subextension.md), for $K^{\mathrm{ur}}$
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),

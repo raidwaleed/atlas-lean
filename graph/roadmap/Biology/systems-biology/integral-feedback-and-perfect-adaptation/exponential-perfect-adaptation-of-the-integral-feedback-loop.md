@@ -18,6 +18,12 @@ Part 1 uses the [trace–determinant test](../../../Analysis/ordinary-differenti
 
 - [Integral feedback gives robust perfect adaptation](output-eq-zero-of-integral-feedback.md): the general robustness statement
 
+## Remarks
+
+The statement uses:
+
+- [The integral-feedback loop as a linear system and its equilibrium](the-integral-feedback-loop-as-a-linear-system-and-its-equilibrium.md): the matrix $A$ and the equilibrium $(0, r/b)$
+
 ## Sources
 
 - K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and Engineers*, 2nd ed., Princeton University Press, 2021, <https://fbswiki.org/>, Section 7.4, integral action (7.26)–(7.27): when the closed loop with integral feedback is stable, the output settles to its reference independently of the plant parameters (pp. 7-25–7-26). The explicit stability and convergence argument for this loop is given on the page.

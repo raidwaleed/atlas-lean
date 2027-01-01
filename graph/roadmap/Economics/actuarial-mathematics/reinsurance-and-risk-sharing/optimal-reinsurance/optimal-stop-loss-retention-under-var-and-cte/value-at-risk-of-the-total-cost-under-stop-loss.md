@@ -12,6 +12,13 @@ In particular, for fixed $d$ the value at risk is the same for all $\alpha \in (
 
 The value at risk of the retained loss $X \wedge d$ is computed from its survival function (2.1) through the characterization $Q(u) \le x$ iff $u \le F(x)$ of [the quantile function $Q$ as a generalized inverse of the cdf $F$](../../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile-le-iff.md).
 
+## Remarks
+
+The statement uses:
+
+- [Stop Loss Transform](../../../capped-loss-layers/stop-loss-transform.md): stop-loss premium.
+- [Quantile function of a real measure](../../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md): quantile of X.
+
 ## Sources
 
 - J. Cai and K. S. Tan, "Optimal retention for a stop-loss reinsurance under the VaR and CTE risk measures", *ASTIN Bulletin* 37(1):93–112, 2007, <https://doi.org/10.2143/AST.37.1.2020800>, equations (2.1)–(2.3) and Proposition 2.1, formula (2.4).

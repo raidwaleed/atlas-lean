@@ -10,6 +10,10 @@ Its **domain of convergence** is the interior of $W$ in $\mathbb C^n$, not neces
 
 At the polyradius $r_j=|z_j|$, the [real monomial weight](../../rings-of-convergent-power-series/polyradius-weight.md) is $|z^\alpha|$. Absolute convergence at $z$ is [summability at the polyradius](../../rings-of-convergent-power-series/has-l1-bound.md) of its coordinate moduli, not a comparison with a totalized sum at a divergence point.
 
+The statement uses:
+
+- [Interior of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md): take the interior in the ambient complex space.
+
 ## Sources
 
 - Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), version 4.5 (December 9, 2026), §1.2, pp. 18–19 (multi-indices, monomials and absolute convergence) and p. 23 (definition following Proposition 1.2.3).

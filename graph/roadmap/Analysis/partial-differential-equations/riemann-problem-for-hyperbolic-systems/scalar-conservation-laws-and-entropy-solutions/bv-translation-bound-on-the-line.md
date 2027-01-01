@@ -23,6 +23,13 @@ $$
 
 The proof uses the [Lebesgue differentiation theorem](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md), the [translation invariance of Lebesgue measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md) and [Tonelli's theorem](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md) with counting measure on the integer translates.
 
+## Remarks
+
+The statement uses:
+
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): $p=1$.
+- [Function of bounded variation on a set](../../../../MeasureTheory/real-functions/bounded-variation-and-total-variation/bounded-variation-on.md): the set of allowed partition points is $A$.
+
 ## Sources
 
 - H. Hanche-Olsen and H. Holden, [*The Kolmogorov–Riesz compactness theorem*](https://arxiv.org/pdf/0906.4883v2#page=8), *Expositiones Mathematicae* 28 (2010), 385–394. Version read: arXiv:0906.4883v2, §6, definition of variation preceding Lemma 11, p. 8, and Lemma 11 and proof, pp. 8–9.

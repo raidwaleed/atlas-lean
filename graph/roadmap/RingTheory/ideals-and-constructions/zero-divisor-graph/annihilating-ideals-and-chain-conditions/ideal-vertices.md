@@ -9,6 +9,10 @@ The *annihilating-ideal graph* $\mathbb{AG}(R)$ is the simple undirected graph w
 - The zero ideal is excluded by definition, and $R$ itself is not a vertex because an element that kills $1$ is zero. A nonzero ideal with $I^2=(0)$ is a vertex, with $I$ as its own annihilating witness, but it has no loop.
 - The citation is to the arXiv preprint version.
 
+The statement uses:
+
+- [A principal witness for an annihilating ideal](principal-annihilating-witness.md) — identifies the two descriptions of the vertex set.
+
 ## Sources
 
 - M. Behboodi and Z. Rakeei, [*The Annihilating-Ideal Graph of Commutative Rings I*](https://arxiv.org/html/0808.3187v2), arXiv:0808.3187v2 (2011), §0, ring convention and definitions of $\mathbb{A}(R)$ and $\mathbb{AG}(R)$; §1, opening paragraph, definition of the annihilator.

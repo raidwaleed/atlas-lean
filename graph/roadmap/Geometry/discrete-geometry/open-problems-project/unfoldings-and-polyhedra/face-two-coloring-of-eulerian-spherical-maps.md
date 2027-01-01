@@ -10,6 +10,10 @@ An embedded simple cycle of the dual, including a loop or a cycle of length two,
 
 The proof uses the Jordan curve theorem on the sphere, and degree-sum parity: edges with exactly one endpoint in a vertex subset are even in number when all degrees are even. It also uses the bipartiteness criterion by absence of odd cycles, counting a loop as a cycle of length one.
 
+## Remarks
+
+The page on [embeddings in the sphere](../../../../GraphTheory/planar-graphs-and-minors/planar-graphs-of-positive-combinatorial-curvatur/is-spherical.md) treats simple graphs; loops and multiple edges are allowed here.
+
 ## Sources
 
 - Bojan Mohar, [Bar-Magnet Polyhedra and NS-Orientations of Maps](https://doi.org/10.1007/s00454-005-1223-x), *Discrete & Computational Geometry* 35 (2006), §2, dual map and Eulerian map definitions (p. 483); face two-colorability of Eulerian maps on simply connected surfaces, invoked in the proof of Corollary 2.3 (p. 484).

@@ -9,6 +9,12 @@ $\rho$ is a *Luce rule* when there is a function $v : S \to (0, \infty)$, extend
 
 **Theorem.** A random choice rule that satisfies richness satisfies independence if and only if it is a Luce rule. Two values $v, \hat v$ represent the same Luce rule if and only if $\hat v = \alpha v$ for some $\alpha > 0$.
 
+## Proof sketch
+
+One proof uses:
+
+- [Rational density in an Archimedean ordered field](../../../../SetTheory/number-systems/archimedean-property-of-the-real-line/rational-density.md) (for the field $\mathbb R$)
+
 ## Sources
 
 - F. Gul, P. Natenzon and W. Pesendorfer, "Random choice as behavioral optimization", *Econometrica* 82(5) (2014), 1873–1912, <https://doi.org/10.3982/ECTA10621>, Section 2: proper collections, with the collection of all finite subsets of $S$ given as an example; random choice rules (rcr); independence; Luce values and Luce rules (ℓ); richness; Theorem 1; and the remark after it on when two Luce values represent the same rule. The source states Theorem 1 for any proper collection; this page states it for the finite subsets of $S$.

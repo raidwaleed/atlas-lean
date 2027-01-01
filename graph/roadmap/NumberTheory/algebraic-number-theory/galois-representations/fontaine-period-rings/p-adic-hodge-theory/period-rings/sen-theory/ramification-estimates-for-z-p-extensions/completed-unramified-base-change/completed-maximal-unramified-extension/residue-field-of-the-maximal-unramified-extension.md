@@ -8,6 +8,12 @@ The residue field of $K^{\mathrm{ur}}$ is the union of the residue fields of the
 
 The proof uses [Finite unramified intermediate fields](../../../../../../../../discriminants-ramification/maximal-unramified-subextension/is-finite-unramified.md), for the separable residue field extension of a finite unramified extension.
 
+## Remarks
+
+The statement uses:
+
+- [Maximal unramified subextension](../../../../../../../../discriminants-ramification/maximal-unramified-subextension/maximal-unramified-subextension.md), for $K^{\mathrm{ur}}$
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),

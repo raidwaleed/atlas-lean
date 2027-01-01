@@ -18,6 +18,12 @@ Use [dominated convergence](../../../../../MeasureTheory/integration/convergence
 
 [Integrate the derivative](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md) of $e^{-ikx}r(x)$ on each finite tail interval. The boundary term at infinity vanishes, and $\frac{dr}{dx}=O(|x|^{-2})$ is absolutely integrable on either tail. Thus each improper half-line integral exists separately.
 
+## Remarks
+
+The statement uses:
+
+- [Residue of a function at a point](residue.md): each term is the residue of the exponential times the rational function at a zero of $Q$.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=203), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix 5.2.B, “Using complex variables,” Example 5.2.B.1 and the paragraph immediately following, pp. 193–194. The example gives the normalization and the choice of half-plane; the following paragraph explicitly extends the argument to proper rational functions without real poles. The two sums spell out that extension rather than the numerical evaluation of the preceding special case.

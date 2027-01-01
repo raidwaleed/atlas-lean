@@ -13,6 +13,10 @@ Here $\operatorname{supp}\varphi$ is the closure of its nonzero set. A point lie
 
 The topology on the test functions is that of [variable-order neighbourhoods](../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md).
 
+The statement uses:
+
+- [The closed set outside which tests vanish](../support-of-a-distribution/the-closed-set-outside-which-tests-vanish.md): distributional support.
+
 ## Sources
 
 - Semyon Dyatlov, *Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*, 1 December 2026, §4.1, Definition 4.1 and Proposition 4.2, pp. 45–46 (not read; unverified).

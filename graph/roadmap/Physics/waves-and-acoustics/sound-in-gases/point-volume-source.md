@@ -20,6 +20,13 @@ $$
 
 Differentiate the retarded profile by the [chain rule](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md) and $r\phi$ by the [product rule](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md).
 
+## Remarks
+
+The statement uses:
+
+- [Incoming and outgoing spherical sound waves](spherical-sound-waves.md): retain only the outward profile.
+- [Velocity potential for linear sound in three dimensions](acoustic-velocity-potential.md): the velocity and pressure conventions.
+
 ## Related topics
 
 - [Acoustic monopole and dipole radiation power](../acoustic-helmholtz-and-radiation/acoustic-monopole-and-dipole-radiation-power.md): see the monopole pressure amplitude for harmonic volume flow with time factor $e^{-i\omega t}$, where $\omega>0$ is angular frequency and $i^2=-1$.

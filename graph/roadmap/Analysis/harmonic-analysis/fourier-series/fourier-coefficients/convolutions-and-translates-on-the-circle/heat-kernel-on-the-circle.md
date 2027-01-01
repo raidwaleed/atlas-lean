@@ -8,6 +8,12 @@ $$
 
 The series is $2\pi$-periodic in $\theta$.
 
+## Remarks
+
+The statement uses:
+
+- [Partial Fourier sums](../../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/partial-fourier-sum.md): the Fourier characters in the series.
+
 ## Sources
 
 - Juha Kinnunen, [*Partial Differential Equations*](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=54), Aalto University, 2025, §2.12: the unit ring and diffusivity in (2.63), printed pp. 47–48; the Gaussian series bound and the definition of the kernel with normalized convolution, pp. 50–51, Step 4 immediately before Theorem 2.64.

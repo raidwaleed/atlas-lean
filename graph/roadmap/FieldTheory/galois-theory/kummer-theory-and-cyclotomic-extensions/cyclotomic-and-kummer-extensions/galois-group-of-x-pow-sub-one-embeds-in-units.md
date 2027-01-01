@@ -20,6 +20,13 @@ splitting field of $X^n - 1$ over $F$. Then:
 
 The group of $n$-th roots of unity in $E$ is [cyclic](../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md), as a finite subgroup of the units of an integral domain. $E$ is [Galois over $F$](../../finite-galois-extensions/galois-extension-characterization.md), as it is the splitting field of the separable polynomial $X^n - 1$.
 
+## Remarks
+
+The statement uses:
+
+- [Every polynomial over a field has a splitting field](../../../extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md), for the splitting field $E$
+- [Four equivalent characterizations of finite Galois extensions](../../finite-galois-extensions/galois-extension-characterization.md), for Galois extensions and $\mathrm{Gal}(E/F)$
+
 ## Sources
 
 - J. S. Milne, *Fields and Galois Theory*, version 5.10 (2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>,

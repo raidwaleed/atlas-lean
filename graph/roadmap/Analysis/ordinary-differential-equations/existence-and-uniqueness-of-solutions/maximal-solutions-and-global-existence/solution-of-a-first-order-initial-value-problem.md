@@ -6,6 +6,12 @@ $$
 (t,u(t))\in U \qquad\text{and}\qquad u'(t)=f(t,u(t)).
 $$
 
+## Remarks
+
+The statement uses:
+
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md): open sets.
+
 ## Sources
 
 - Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), Graduate Studies in Mathematics 140, AMS, 2012. In the author's preliminary version: §1.2, (1.14) and (1.16), pp. 6–7 (classical solutions and systems); §2.2, (2.10), p. 36 (first-order initial data and domain); §2.6, pp. 50–51 (solutions on open intervals).

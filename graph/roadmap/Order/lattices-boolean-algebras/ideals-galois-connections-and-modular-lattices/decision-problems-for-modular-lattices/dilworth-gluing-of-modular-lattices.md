@@ -12,6 +12,12 @@ By [order duality](../../../ordered-sets/order-constructions-on-types/order-dual
 
 The proof uses `Order.PFilter.inf_mem` and `Order.Ideal.sup_mem` for the operations on the common part, and `sup_inf_assoc_of_le` for the modular identity in each piece.
 
+## Remarks
+
+The statement uses:
+
+- `Order.PFilter`, `Order.Ideal`, `OrderIso` and `Relation.TransGen` for the filter, ideal, identification and chain relation.
+
 ## Sources
 
 - Alan Day and Ralph Freese, *The Role of Gluing Constructions in Modular Lattice Theory*, in *The Dilworth Theorems*, Birkhäuser Boston (1990), 251–260, [p. 252, first two paragraphs](https://math.hawaii.edu/~ralph/Preprints/DayFreese-Gluing.pdf#page=2).

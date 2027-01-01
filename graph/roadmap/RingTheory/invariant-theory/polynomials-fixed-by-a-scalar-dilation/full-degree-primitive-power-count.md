@@ -18,6 +18,12 @@ For $\gcd(d,k)=1$, the possible values of $\zeta$ of order $k$ are the $\varphi(
 
 Weight the passing-element count for $\mathbb F_{q^{m/d}}$ by $\mu(d)$ and sum over positive $d\mid m$. An element of degree $r=[\mathbb F_q(\alpha):\mathbb F_q]$ lies in that subfield exactly when $r\mid m/d$, so a passing element has total weight $\sum_{d\mid m/r}\mu(d)$. This is $1$ for $r=m$ and $0$ otherwise: expanding the product of $(1-1)$ over the distinct primes dividing $m/r$ gives the divisor sum. Substitution of the subfield counts and multiplication by $k$ prove the equality.
 
+One proof uses:
+
+- [The Galois field with pⁿ elements](../../../FieldTheory/finite-fields/finite-field-existence.md), whose subfields correspond to the divisors of the extension degree.
+- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for counting each fiber by a factor of a split polynomial.
+- [Möbius function](../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md), for isolating exact degree by a signed divisor sum.
+
 ## Sources
 
 - Lucas Reis, [*The action of GL₂(𝔽q) on irreducible polynomials over 𝔽q, revisited*](https://doi.org/10.1016/j.jpaa.2017.06.008) (2018), read as [arXiv:1608.03915v2](https://arxiv.org/pdf/1608.03915v2) (2016), §3.1, p. 6, Theorem 4 and the preceding paragraph. Those passages give the composition-count setting and the resulting divisor sum; the element count is derived above.

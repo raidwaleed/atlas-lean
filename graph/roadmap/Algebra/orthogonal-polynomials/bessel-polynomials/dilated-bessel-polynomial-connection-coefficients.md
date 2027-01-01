@@ -21,6 +21,12 @@ $$
 
 The formula gives nonnegative coefficients, and setting $u=0$ in the expansion gives their sum as $1$, since $q_s(0)=1$ for every $s$.
 
+## Remarks
+
+The statement uses:
+
+- [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here over the real numbers, for the dilation and expansion.
+
 ## Sources
 
 - Christian Berg and Christophe Vignat, [*Linearization coefficients of Bessel polynomials and properties of Student $t$-distributions*](https://doi.org/10.1007/s00365-006-0643-6), *Constructive Approximation* **27** (2008), no. 1, 15–32. Locators in [arXiv:math/0506458v1](https://arxiv.org/pdf/math/0506458v1): (1)–(2), p. 1, for the normalization; (7) and the remarks after (9), p. 2, for the expansion and unit sum; Theorem 2.1, pp. 3–4, for the coefficient formula.

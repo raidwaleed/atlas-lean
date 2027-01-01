@@ -8,6 +8,12 @@ $$
 
 The line labelled by $a$ in time-space coordinates is $t\mapsto (t,\Psi_t(a))$.
 
+## Remarks
+
+The statement uses:
+
+- [Burgers flux](../../../../Physics/fluid-mechanics/compressible-flow/scalar-shocks-jump-relations-for-one-dimensional/burgers-flux.md): the flux of the classical equation.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=41), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.1.6, Example 2.1.7, p. 31, the straight characteristic through the initial point immediately before (2.1.8).

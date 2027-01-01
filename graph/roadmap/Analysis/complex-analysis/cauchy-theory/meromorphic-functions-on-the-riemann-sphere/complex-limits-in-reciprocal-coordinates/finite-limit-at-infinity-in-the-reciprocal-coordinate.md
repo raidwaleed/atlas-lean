@@ -14,6 +14,12 @@ On the left, for each $\varepsilon>0$ one requires $|f(z)-b|<\varepsilon$ for al
 
 On the nonzero finite plane the [reciprocal coordinate](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/chart-infty.md) is $u=1/z$. The [inverse coordinate](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/chart-infty-symm-apply.md) takes a nonzero $u$ to $1/u$, and zero to infinity.
 
+## Remarks
+
+The statement uses:
+
+- [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md): the target neighborhoods of the finite limit and the punctured approach to zero.
+
 ## Sources
 
 - Juan Carlos Ponce Campuzano, [*Complex Analysis: A Visual and Interactive Introduction*](https://complex-analysis.com/), English web edition, site version released in 2024, read 11 December 2026 (ISBN 978-0-6485736-0-9), chapter 2, [“Riemann Sphere,” subsection “Infinite Limits”](https://complex-analysis.com/content/riemann_sphere.html#section2), second equivalence of the theorem following Examples 1–3.

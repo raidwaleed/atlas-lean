@@ -6,6 +6,12 @@ In [joint screening with known marginals](joint-screening-with-known-marginals.m
 
 The set $\Pi$ consists of the [joint distributions with given marginals](marginal-set.md). The revenues $R^{\ast g}$ are the [optimal revenues](optimal-revenue.md) of the screening problems, with $R^\ast = \sum_g R^{\ast g}$.
 
+The statement uses:
+
+- [Screening environment](screening-environment.md): the environments $(\Theta^g, X^g, u^g)$ of the monopoly application
+- [Mechanism of the joint environment](is-joint-mechanism.md): the mechanisms whose revenue is bounded
+- [Virtual valuation](../../../../GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/virtual-value.md): the virtual values $\theta^g - (1 - F^g(\theta^g))/f^g(\theta^g)$ whose sign the hypothesis fixes
+
 ## Informally uses
 
 - [Joint screening with known marginals](joint-screening-with-known-marginals.md): the source's proof ends by comparing its bound with the revenue of selling the goods separately

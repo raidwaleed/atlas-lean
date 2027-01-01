@@ -14,6 +14,13 @@ Both approaches omit $a$. The left side means that, given $M>0$, some $\delta>0$
 
 [Sphere inversion is continuous](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/cont-mdiff-inv.md) at both ends of the exchange between zero and infinity. [Tending to complex infinity](../../../geometric-function-theory/loewner-equation/properties-of-half-plane-capacity/tendsto-cocompact-iff-norm.md) means escape beyond every norm bound.
 
+## Remarks
+
+The statement uses:
+
+- [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md): the punctured source disc and the target discs about zero.
+- [Inv](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/inv.md): the reciprocal of a zero value is the point at infinity.
+
 ## Sources
 
 - Juan Carlos Ponce Campuzano, [*Complex Analysis: A Visual and Interactive Introduction*](https://complex-analysis.com/), English web edition, site version released in 2024, read 11 December 2026 (ISBN 978-0-6485736-0-9), chapter 2, [“Riemann Sphere,” subsection “Infinite Limits”](https://complex-analysis.com/content/riemann_sphere.html#section2), first equivalence of the theorem following Examples 1–3.

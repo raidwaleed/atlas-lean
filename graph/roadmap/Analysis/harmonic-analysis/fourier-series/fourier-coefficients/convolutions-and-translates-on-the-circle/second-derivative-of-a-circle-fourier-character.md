@@ -12,6 +12,12 @@ $$
 
 Put $b=2\pi i n/P$. Along the real axis the two derivatives of $e^{bx}$ are $be^{bx}$ and $b^2e^{bx}$, as [the complex exponential is equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md). Since $e^{bP}=1$, the value and first derivative agree at the endpoints, also for $n=0$.
 
+## Remarks
+
+The statement uses:
+
+- [Partial Fourier sums](../../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/partial-fourier-sum.md): the characters of period $P$.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=143), APM346, PDF snapshot of June 7, 2021, §4.2.1, Example 4.2.4, printed p. 133: (4.2.13)–(4.2.14) give the differential equation and both endpoint conditions; (4.2.19)–(4.2.20) give the integer-indexed complex eigenfunctions and eigenvalues. The calculation continues on p. 134.
