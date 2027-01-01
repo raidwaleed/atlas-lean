@@ -22,7 +22,8 @@ variables, and a term in context $\vec x$ is a term whose free variables are amo
 ## Proof sketch
 
 The open extension of $\lesssim_v$ is reflexive and transitive. It follows that $(\lesssim_v)^H$ is reflexive, contains the open extension of $\lesssim_v$ and is
-closed under composition with it on the right. It is preserved when the context is extended. By induction on the Howe closure, $(\lesssim_v)^H$ is also substitutive for values: if
+closed under composition with it on the right. Since the
+open extension is reflexive, $(\lesssim_v)^H$ is also compatible: it relates each variable of the context to itself and is preserved by abstraction and application. It is preserved when the context is extended. By induction on the Howe closure, $(\lesssim_v)^H$ is also substitutive for values: if
 $\vec x, x \vdash t \mathrel{(\lesssim_v)^H} t'$ and $\emptyset \vdash v \mathrel{(\lesssim_v)^H} v'$ for closed values $v$ and $v'$, then
 $\vec x \vdash t[v/x] \mathrel{(\lesssim_v)^H} t'[v'/x]$.
 
