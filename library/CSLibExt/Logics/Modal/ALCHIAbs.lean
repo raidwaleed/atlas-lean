@@ -8,12 +8,29 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.Modal.ALCI
 public import Mathlib.Basic.Countable.Basic
 public import Mathlib.Basic.ExistsUnique
 public import Mathlib.Data.Nat.Notation
 public import Mathlib.Logic.Relation
+
+/-!
+# Description logics with abstraction and refinement
+
+`ALCHI^abs` ontologies describe a domain at several levels of abstraction: besides labeled concept
+and role inclusions, their statements relate objects of a coarser level to ensembles of objects of a
+finer level. This file defines the syntax and its fragments, the interpretations over a set of
+levels, and auxiliary conditions for three variations. `alchiAbs` gives the satisfaction of a
+statement in such an interpretation and the satisfiability of a concept at a level with respect to
+an ontology.
+
+## Implementation notes
+
+Satisfaction is defined by cases on the six forms of statements. A concept is satisfiable at a level
+with respect to an ontology when some interpretation with tree-shaped levels satisfies every
+statement of the ontology and has an instance of the concept at that level, which must be present.
+Each clause in the type of `alchiAbs` then holds by definition.
+-/
 
 @[expose] public section
 
@@ -477,7 +494,8 @@ Source: C. Lutz and L. Schulze, "Description logics with abstraction and refinem
 Proceedings of the 20th International Conference on Principles of Knowledge Representation
 and Reasoning (KR 2023), 2023, pp. 492–501, https://doi.org/10.24963/kr.2023/48, Section 3,
 and arXiv:2306.03717v3, https://arxiv.org/abs/2306.03717v3, Sections 2 and 6.2–6.4. -/
-public def_wanted alchiAbs (ConceptName : Type u) (RoleName : Type v) (Individual : Type w)
+@[nolint unusedArguments] -- Satisfaction does not use `[Countable Level]`.
+def alchiAbs (ConceptName : Type u) (RoleName : Type v) (Individual : Type w)
     (Level : Type l) [Countable Level] :
     { s : ALCHIAbsSemantics.{u, v, w, d, l} ConceptName RoleName Individual Level //
       (∀ (A : AInterpretation.{u, v, w, d, l} ConceptName RoleName Individual Level)
@@ -527,6 +545,40 @@ public def_wanted alchiAbs (ConceptName : Type u) (RoleName : Type v) (Individua
         s.satisfiable O C L ↔
           ∃ A : AInterpretation.{u, v, w, d, l} ConceptName RoleName Individual Level,
             IsModel s A O ∧ IsTreeShape A ∧ L ∈ A.levels ∧
-              ∃ x : (A.interp L).Domain, x ∈ conceptExtension (A.interp L) C) }
+              ∃ x : (A.interp L).Domain, x ∈ conceptExtension (A.interp L) C) } :=
+  let models (A : AInterpretation.{u, v, w, d, l} ConceptName RoleName Individual Level) :
+      Statement ConceptName RoleName Level → Prop
+    | .labeledCI C D L =>
+        L ∈ A.levels ∧ conceptExtension (A.interp L) C ⊆ conceptExtension (A.interp L) D
+    | .labeledRI R S L =>
+        L ∈ A.levels ∧ roleExtension (A.interp L) R ⊆ roleExtension (A.interp L) S
+    | .conceptRefinement L q L' C =>
+        A.prec L L' ∧
+          ∀ d ∈ conceptExtension (A.interp L') C,
+            ∃ e ∈ queryAnswers (A.interp L) q, A.rho L' d L = some e
+    | .conceptAbstraction L' C L q =>
+        A.prec L L' ∧
+          ∀ e ∈ queryAnswers (A.interp L) q,
+            ∃ d ∈ conceptExtension (A.interp L') C, A.rho L' d L = some e
+    | .roleRefinement L q nx L' qR =>
+        A.prec L L' ∧
+          ∀ d₁ d₂ : (A.interp L').Domain, [d₁, d₂] ∈ queryAnswers (A.interp L') qR →
+            ∃ e₁ e₂ : List (A.interp L).Domain, e₁.length = nx ∧
+              e₁ ++ e₂ ∈ queryAnswers (A.interp L) q ∧
+              A.rho L' d₁ L = some e₁ ∧ A.rho L' d₂ L = some e₂
+    | .roleAbstraction L' R L q nx =>
+        A.prec L L' ∧
+          ∀ e₁ e₂ : List (A.interp L).Domain, e₁.length = nx →
+            e₁ ++ e₂ ∈ queryAnswers (A.interp L) q →
+            ∃ d₁ d₂ : (A.interp L').Domain,
+              (d₁, d₂) ∈ roleExtension (A.interp L') R ∧
+              A.rho L' d₁ L = some e₁ ∧ A.rho L' d₂ L = some e₂
+  ⟨{ models
+     satisfiable O C L :=
+      ∃ A : AInterpretation.{u, v, w, d, l} ConceptName RoleName Individual Level,
+        (∀ st ∈ O.statements, models A st) ∧ IsTreeShape A ∧ L ∈ A.levels ∧
+          ∃ x : (A.interp L).Domain, x ∈ conceptExtension (A.interp L) C },
+    fun _ _ _ _ => .rfl, fun _ _ _ _ => .rfl, fun _ _ _ _ _ => .rfl, fun _ _ _ _ _ => .rfl,
+    fun _ _ _ _ _ _ => .rfl, fun _ _ _ _ _ _ => .rfl, fun _ _ _ => .rfl⟩
 
 end WantedExt.Logic.ALCHIAbsWanted
