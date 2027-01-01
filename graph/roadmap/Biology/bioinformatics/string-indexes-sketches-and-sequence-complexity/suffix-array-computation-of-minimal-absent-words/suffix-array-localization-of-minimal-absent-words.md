@@ -1,6 +1,6 @@
 # Suffix-array localization of minimal absent words
 
-**Definitions.** Let $y = y[0]\dots y[n-1]$ be a word of length $n \ge 1$ over an ordered alphabet $\Sigma$ of constant size $\sigma$. A word $x$ of length $m \ge 2$ is a *minimal absent word* of $y$ if $x$ does not occur in $y$ but every proper factor of $x$ does. For a factor $x_1$ of $y$ define the left-context sets
+**Definitions.** Let $y = y[0]\dots y[n-1]$ be a word of length $n \ge 0$ over an ordered alphabet $\Sigma$ of constant size $\sigma$. A word $x$ of length $m \ge 2$ is a *minimal absent word* of $y$ if $x$ does not occur in $y$ but every proper factor of $x$ does. For a factor $x_1$ of $y$ define the left-context sets
 
 $$B_1(x_1) = \{\, y[j-1] : x_1 \text{ occurs at position } j \,\}, \qquad B_2(x_1) = \{\, y[j-1] : x_1[0..|x_1|-2] \text{ occurs at position } j \,\}.$$
 
