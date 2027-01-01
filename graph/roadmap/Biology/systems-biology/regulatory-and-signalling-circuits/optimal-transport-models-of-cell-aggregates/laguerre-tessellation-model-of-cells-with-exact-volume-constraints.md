@@ -14,7 +14,7 @@ whose dual variables are the $w_i$. With quadratic cost and $w_i=0$ one recovers
 
 $$\dot x_i=-\tau_i\nabla_{x_i}\mathcal T_c=-\tau_i\int_{\mathscr L_i}\nabla_{x_i}c(x,x_i)\,dx,$$
 
-an **incompressibility force**. For the quadratic cost it points toward the barycenter of the Laguerre cell (a Lloyd-type relaxation) and acts as a repulsion that accounts for the actual shapes and contacts of all cells. For costs depending only on $x_i-x$, Stokes' theorem rewrites it as an internal pressure force $-\int_{\partial\mathscr L_i}c(x,x_i)\,\vec n\,d\sigma$, with pressure on each boundary element proportional to the cost, so large deformations are penalized by increasing costs. With $\tau_i\equiv1$ and no active forces or boundaries, the total momentum $\sum_i\dot x_i$ is conserved.
+an **incompressibility force**. For the quadratic cost it points toward the barycenter of the Laguerre cell (a Lloyd-type relaxation) and acts as a repulsion that accounts for the actual shapes and contacts of all cells. For costs depending only on $x_i-x$, Stokes' theorem rewrites it as an internal pressure force $\int_{\partial\mathscr L_i}c(x,x_i)\,\vec n\,d\sigma$ (times $\tau_i$), with $\vec n$ the outward unit normal (sign and convention derived here from $\nabla_{x_i}c(x,x_i)=-\nabla_xc(x,x_i)$), with pressure on each boundary element proportional to the cost, so large deformations are penalized by increasing costs. For such costs (assumed here; not stated in the source), with $\tau_i\equiv1$ and no active forces or boundaries (a periodic domain), the total momentum $\sum_i\dot x_i$ is conserved.
 
 ## Expansion
 
