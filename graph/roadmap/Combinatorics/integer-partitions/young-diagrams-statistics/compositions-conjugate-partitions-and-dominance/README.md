@@ -4,6 +4,7 @@
 - [Ordered set partition](set-composition.md)
 - [Conjugate partition](partition-conjugate.md)
 - [Self-conjugate partition](is-self-conjugate.md)
+- [Self-conjugate partitions and partitions into distinct odd parts](self-conjugate-and-distinct-odd-parts.md)
 - [Number of partitions in a box](partitions-in-box.md)
 
 ## V-partitions
