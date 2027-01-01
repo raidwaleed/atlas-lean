@@ -13,7 +13,8 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for the Bose–Einstein occupation of independent modes
 
-Two modes, a one-mode limit of the convergence criterion, and the Physlib bridge.
+Two modes, a one-mode limit of the convergence criterion, the Physlib bridge, and the moments of
+the geometric law of one mode.
 
 ## i. Overview
 
@@ -27,13 +28,14 @@ vacuous. All test lemmas are private.
 
 The tests check `Ξ = (1 - e⁻¹)⁻¹ (1 - e⁻²)⁻¹`, `⟨n₀⟩ = 1 / (e - 1)`, the variance
 `n_B (1 + n_B)` of `n₀`, divergence at `μ = 1` and convergence at `μ = 1 / 2`, and the bridge
-for an explicit ensemble.
+for an explicit ensemble. They use the public facts on the geometric law at `q = 0` and `q = 1 / 2`.
 
 ## iii. Table of contents
 
 - A. Two modes
 - B. The convergence criterion
 - C. The Physlib bridge
+- D. The geometric law of one mode
 
 ## iv. References
 
@@ -117,5 +119,22 @@ private lemma bridge (kB : BoltzmannConstant) :
       ensemble₂.mathematicalPartitionFunction kB (Temperature.ofβ kB (1 : ℝ).toNNReal) :=
   tsum_weight_eq_mathematicalPartitionFunction ε₂ one_pos
     (fun k => by fin_cases k <;> simp [ε₂]) kB ensemble₂ rfl rfl
+
+/-! ## D. The geometric law of one mode -/
+
+-- The masses for the ratio `1 / 2` add up to one.
+private lemma mass_half : HasSum (fun m : ℕ => (1 - 1 / 2 : ℝ) * (1 / 2) ^ m) 1 :=
+  hasSum_geometric_law (by norm_num) (by norm_num)
+
+-- For the ratio `0` all the mass is at `0`, so the mean is `0`.
+private lemma mean_zero : HasSum (fun m : ℕ => (1 - 0 : ℝ) * 0 ^ m * m) 0 := by
+  have h := hasSum_geometric_law_mul_coe (q := 0) le_rfl one_pos
+  rwa [zero_div] at h
+
+-- For the ratio `1 / 2` the second moment is `3`.
+private lemma second_moment_half :
+    HasSum (fun m : ℕ => (1 - 1 / 2 : ℝ) * (1 / 2) ^ m * (m : ℝ) ^ 2) 3 := by
+  convert hasSum_geometric_law_mul_sq (q := 1 / 2) (by norm_num) (by norm_num) using 1
+  norm_num
 
 end BoseEinsteinOccupationTest
