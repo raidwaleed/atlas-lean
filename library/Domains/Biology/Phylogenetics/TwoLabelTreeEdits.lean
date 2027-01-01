@@ -13,8 +13,9 @@ public import Domains.Biology.Phylogenetics.MixedTreeContraction
 # **Two-label trees with arbitrary label names.**
 
 A bijection of label sets transports each edit, with its inverse transporting the edit back.
-Consequently the greedy star cost, the choice of either final label at odd diameter, and the
-factor-two bound apply to any alphabet of cardinality two.
+Consequently, over any alphabet of cardinality two, the greedy star cost holds for mixed trees;
+for a mixed tree of odd diameter with at least two non-reference leaves, either final label can
+be attained optimally; and the factor-two bound holds for every pair of trees on the same leaves.
 
 Source: [S. Briand et al., *A generalized Robinson–Foulds distance for labeled trees*
 (Definition 1, Lemmas 4, 6–7 and Theorems 1–2) (not read; unverified)][briand2020labeledRF].
@@ -159,9 +160,9 @@ private theorem rename_mixed_bad (e : Λ ≃ Γ) {T U : Tree L Λ} (m : BadMixed
 private noncomputable def toBool [Fintype Λ] (two : Fintype.card Λ = 2) : Λ ≃ Bool :=
   Fintype.equivOfCardEq (by simpa using two)
 
-/-- **Optimal contraction over a two-element alphabet.** For any two label names the minimum
-flip count is $\lceil\operatorname{diam}(T)/2\rceil-1$. A greedy trace realizes it with exactly
-one contraction for each initial internal edge.
+/-- **Optimal contraction over a two-element alphabet.** For any two label names and a mixed
+tree, the minimum flip count is $\lceil\operatorname{diam}(T)/2\rceil-1$. A greedy trace
+realizes it with exactly one contraction for each initial internal edge.
 
 Source: [S. Briand et al., *A generalized Robinson–Foulds distance for labeled trees*
 (Lemmas 6–7 and Theorem 1) (not read; unverified)][briand2020labeledRF]. -/
@@ -179,9 +180,10 @@ theorem optimal_contraction_two_labels [Fintype Λ] (two : Fintype.card Λ = 2)
   rintro f ⟨U, c, path, ready⟩
   exact diameter_flip_lower_bound mix path ready
 
-/-- **Odd-diameter label choice over any two-element alphabet.** With odd diameter and at least
-two non-reference leaves, there are exactly two differently labeled centers, and either label
-can be realized by an optimal greedy trace of $\lceil\operatorname{diam}(T)/2\rceil-1$ flips.
+/-- **Odd-diameter label choice over any two-element alphabet.** For a mixed tree with odd
+diameter and at least two non-reference leaves, there are exactly two differently labeled
+centers, and either label can be realized by an optimal greedy trace of
+$\lceil\operatorname{diam}(T)/2\rceil-1$ flips.
 
 Source: [S. Briand et al., *A generalized Robinson–Foulds distance for labeled trees*
 (Lemmas 6–7 and Theorem 1) (not read; unverified)][briand2020labeledRF]. -/

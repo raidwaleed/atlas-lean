@@ -15,13 +15,15 @@ public import Domains.Biology.Phylogenetics.LabeledTreeModel
 For a mixed two-label tree, the minimum number of flips on the way to a star is
 $\lceil\operatorname{diam}(T)/2\rceil-1$. Counting label changes between two fixed leaves yields
 the lower bound. Flipping a center and merging its neighbors strictly decreases its maximum
-internal distance to a leaf. For odd diameter, starting from either center gives either label.
+internal distance to a leaf. For odd diameter and at least two non-reference leaves there are
+exactly two centers, with different labels, and starting from the suitable one gives either label
+at the star with that number of flips.
 
-Contracting a monochromatic bad edge decreases $\delta$ by exactly one. Cutting at shared
-splits gives paired maximal bad subtrees. Gluing their greedy reductions and label matches
-produces an edit walk of length $d\le2\delta(T,U)$ on arbitrary inputs. The lower bound
-counts distinct cluster discrepancies; it does not presume that an optimal walk preserves
-shared splits.
+For two labels, contracting a monochromatic bad edge decreases $\delta$ by exactly one.
+Cutting at shared splits gives paired maximal bad subtrees. Gluing their greedy reductions
+and label matches produces an edit walk of length $d\le2\delta(T,U)$ on arbitrary inputs.
+The lower bound counts distinct cluster discrepancies; it does not presume that an optimal
+walk preserves shared splits.
 
 Source: [S. Briand et al., *A generalized Robinson–Foulds distance for labeled trees*
 (Lemmas 4, 6–7 and Theorems 1–2) (not read; unverified)][briand2020labeledRF].
