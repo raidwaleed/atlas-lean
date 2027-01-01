@@ -4,7 +4,7 @@
 - [Hirahara–Ilango–Williams: every compression problem has circuits of size 2^{4ℓ/5}·poly(t), beating brute force for MCSP and K^t](hiw-beating-brute-force-for-compression.md)
 - [Sandwich bounds: K(x) − O(log t) ≤ pK^t(x) ≤ rK^t(x), K^t(x) up to constants and time overhead](pkt-sandwich-between-kolmogorov-and-time-bounded.md)
 - [Polynomial-time symmetry of information hypothesis for K^t and pK^t](polynomial-time-symmetry-of-information-hypothesis.md)
-- [The universal time-bounded sampler hits every x with probability about 2^{−pK^t(x|y)}](universal-time-bounded-sampler-and-pkt.md)
+- [Probability bounds for the universal time-bounded sampler and pK^t](universal-time-bounded-sampler-and-pkt.md)
 - [Hirahara: errorless average-case easiness of MINKT yields worst-case additive Õ(√k) approximation of K^t](hirahara-non-black-box-worst-to-average-minkt.md)
 - [Average-case symmetry of information, conditional coding and language compression over samplable pairs](average-case-kolmogorov-principles-over-samplable-pairs.md)
 - [Liu–Pass: conditional K^t (McK^tP) is NP-complete and its mild average-case hardness is equivalent to one-way functions](liu-pass-mcktp-np-complete-and-owf.md)

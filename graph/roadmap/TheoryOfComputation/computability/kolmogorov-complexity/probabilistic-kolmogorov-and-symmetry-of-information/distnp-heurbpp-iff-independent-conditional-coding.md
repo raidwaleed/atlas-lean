@@ -22,7 +22,7 @@ From average-case easiness of NP one obtains conditional extrapolation: given $y
 
 - [Inverting one-way functions yields average-case conditional coding for pK](inverting-owf-gives-average-case-conditional-coding.md)
 - [Average-case language compression inverts every polynomial-time function via the universal sampler](language-compression-inverts-functions.md)
-- [The universal time-bounded sampler hits every x with probability about 2^{−pK^t(x|y)}](universal-time-bounded-sampler-and-pkt.md)
+- [Probability bounds for the universal time-bounded sampler and pK^t](universal-time-bounded-sampler-and-pkt.md)
 
 ## Sources
 
