@@ -8,7 +8,7 @@ A *modular strategy* of player 1 consists of local strategies $\tau_i$, one for 
 
 ## Remarks
 
-The source's claims beyond the statement above. The global game graph is isomorphic to a pushdown game graph computable in polynomial time.
+The source's claims beyond the statement above. The global game graph is isomorphic to a pushdown game graph computable in polynomial time (Section 4, p. 20, the last sentence of the paragraph on the global game graph).
 
 ## Depends on
 
