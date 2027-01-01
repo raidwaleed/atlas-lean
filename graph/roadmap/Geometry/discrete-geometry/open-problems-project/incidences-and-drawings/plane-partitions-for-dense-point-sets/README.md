@@ -5,7 +5,7 @@ Spacing, rather than edge density, is the hypothesis here. Dumitrescu and Pach (
 - [Dense point sets admit a fixed-proportion saving in plane partitions](dense-plane-partition-theorem.md)
 - [Density of a finite planar point set](density-of-a-planar-point-set.md)
 - [Occupancy bound for a cell in the density grid](occupancy-bound-for-a-density-cell.md)
-- [Many cells in the density grid are rich](many-rich-density-cells.md)
+- [Rich cells in the density grid](many-rich-density-cells.md)
 - [Few vertices on the convex hull of an integer-grid set](lattice-hull-vertex-bound.md)
 - [A strip between two grid cells meets few cell interiors](two-cell-strip-grid-bound.md)
 - [Four rich cells with one point inside every transversal triangle](four-rich-cells-with-nested-transversals.md)

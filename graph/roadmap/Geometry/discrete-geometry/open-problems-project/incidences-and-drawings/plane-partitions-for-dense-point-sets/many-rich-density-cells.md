@@ -1,10 +1,11 @@
-# Many cells in the density grid are rich
+# Rich cells in the density grid
 
-In the $k$ by $k$ grid from the density-cell occupancy bound, call a cell **rich** if it contains at least $n/(3k^2)$ of the $n$ sites. Under the hypotheses of that bound, at least $k^2/(3\alpha^2)$ cells are rich. A rich cell therefore contains at least $\lceil n/(3k^2)\rceil$ sites.
+In the $k$ by $k$ grid from the density-cell occupancy bound, call a cell **rich** if it contains at least $n/(3k^2)$ of the $n$ sites. Under the hypotheses of that bound for an $\alpha$-dense set, with the set enclosed in the square and no site on a cell boundary, at least $k^2/(3\alpha^2)$ cells are rich. A rich cell therefore contains at least $\lceil n/(3k^2)\rceil$ sites.
 
 ## Depends on
 
-- [Occupancy bound for a cell in the density grid](occupancy-bound-for-a-density-cell.md), for the grid and the parameters $n,k,\alpha$.
+- [Occupancy bound for a cell in the density grid](occupancy-bound-for-a-density-cell.md), for the grid, the parameters $n,k,\alpha$ and the hypotheses.
+- [Density of a finite planar point set](density-of-a-planar-point-set.md), for $\alpha$-dense sets.
 
 ## Proof depends on
 
