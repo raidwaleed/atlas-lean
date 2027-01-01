@@ -16,6 +16,10 @@ viewed in the extended real line, with the value of $G_{i,k}$ at $L_{i,k} = 0$ d
 
 Trade shares and profits outside the positive-wage, nonnegative-labor domain, and industry-equilibrium sets at nonpositive wage vectors, are unspecified.
 
+## Remarks
+
+The source's claims beyond the statement above. This one system covers the multi-industry Armington model with external economies of scale ($\varepsilon_k = \sigma_k - 1$, $\psi_k = \phi_k$), the multi-industry Krugman model ($\alpha_k = 1$), the Melitz model with Pareto productivity ($\alpha_k = 1$) and their generalizations with different within- and across-country elasticities of substitution (Section II, Table 1).
+
 ## Expansion
 
 Statement prerequisites:
