@@ -6,6 +6,12 @@ $$\underline D\mu(x)\ \le\ \liminf_{y\downarrow0}\frac{\operatorname{Im}F(x+iy)}
 
 Thus wherever the symmetric density exists, the vertical boundary value of the imaginary part divided by $\pi$ equals that density. Only the weighted mass of $\mu$ is assumed finite, not its total mass.
 
+The same inequalities hold at every $x\in\mathbb R$ if $\mu$ is any finite nonnegative Borel measure on $\mathbb R$, including the zero measure, and $F$ is its Borel transform
+
+$$F(z)=\int_{\mathbb R}\frac{1}{t-z}\,d\mu(t),\qquad \operatorname{Im}z>0.$$
+
+Here $\underline D\mu(x)$ and $\overline D\mu(x)$ are again the lower and upper limits of $\mu((x-r,x+r))/(2r)$ as $r\downarrow0$. For $\mu=0$ the transform is identically zero, and all four terms are $0$.
+
 ## Depends on
 
 - [Symmetric interval densities for a Herglotz measure](symmetric-interval-densities-for-a-herglotz-measure.md)
@@ -17,4 +23,4 @@ Thus wherever the symmetric density exists, the vertical boundary value of the i
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed., §3.4](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=137), Theorem 3.20, (3.94)–(3.96), p. 121; Theorems 3.26–3.27, (3.109)–(3.111), pp. 125–126. The local arctangent estimates are printed on p. 126. For measures of infinite total mass the weighted tail estimate above supplies the step not justified by the total-mass bound on p. 125.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed., §3.4](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=137), Theorem 3.20, (3.94)–(3.96), p. 121; Theorems 3.26–3.27, (3.109)–(3.111), pp. 125–126. The local arctangent estimates are printed on p. 126. For measures of infinite total mass the weighted tail estimate above supplies the step not justified by the total-mass bound on p. 125. For the Borel transform of a finite measure: §3.2, (3.62), p. 112.
