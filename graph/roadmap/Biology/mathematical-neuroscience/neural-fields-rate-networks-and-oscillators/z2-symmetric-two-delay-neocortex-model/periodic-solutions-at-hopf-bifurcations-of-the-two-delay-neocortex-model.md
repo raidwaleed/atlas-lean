@@ -17,6 +17,8 @@ The values of $(k_1, k_2)$ at which $\Delta_\pm$ has a root $i\omega$ with $\ome
 
 The nonresonance condition matters: for $S(x) = x$ and simple roots of $\Delta_+$ at $i\omega$ and $2i\omega$, the function with $x_1(t) = \varepsilon(\cos\omega t + \cos 2\omega t)$, $\varepsilon \ne 0$, and $x_2 = -x_1$ is a periodic solution with least positive period $T = 2\pi/|\omega|$ for which $x_1(t) = x_2(t + T/2)$ fails.
 
+For in-phase solutions less is enough. On the functions with $x_1 = x_2$ the system is one equation, and its linearization at the equilibrium has the characteristic function $\Delta_-$. So if $\Delta_-$ has simple roots $\pm i\omega_0$, $\omega_0 > 0$, that cross the imaginary axis with nonzero speed, and no other root at an integer multiple of $i\omega_0$, then the Hopf theorem for this equation gives in-phase periodic solutions, whatever roots $\Delta_+$ has.
+
 ## Proof
 
 The swap commutes with the equation, so it maps the orbits of the branch to orbits of the branch. It preserves the magnitude of the critical Fourier coefficient. By uniqueness up to time translation it is therefore a time shift on each orbit. Its square is the identity, so the shift is zero or half the least period. The critical eigenvector $p$ satisfies $\xi p = p$ for $\Delta_-$ and $\xi p = -p$ for $\Delta_+$, so its action on the nonzero critical first harmonic distinguishes the two cases: no shift for $\Delta_-$, half a period for $\Delta_+$.
