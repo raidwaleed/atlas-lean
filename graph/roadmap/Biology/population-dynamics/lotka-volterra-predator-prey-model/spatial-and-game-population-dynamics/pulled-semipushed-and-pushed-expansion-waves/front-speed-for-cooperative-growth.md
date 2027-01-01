@@ -12,6 +12,8 @@ $$
 
 So expansions with cooperative growth are pulled for $B\le2$ and pushed with $v>v_F$ for $B>2$, in the [classification of expansion waves](classification-of-expansion-waves.md).
 
+The same pulled-speed conclusion holds for $-1\le B<0$: there too the least speed is $v=2\sqrt{Dr_0}$.
+
 ## Depends on
 
 - [Invasion fronts are at least as fast as the Fisher velocity](invasion-fronts-are-at-least-as-fast-as-the-fisher-velocity.md)
