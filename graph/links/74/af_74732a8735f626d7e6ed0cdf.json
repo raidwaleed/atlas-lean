@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-stacks/fibered-categories-and-stacks/stack-condition-under-an-equivalence-of-categories-fibered-in-groupoids.md"}], "id": "af_74732a8735f626d7e6ed0cdf", "object": [{"location": {"declaration": "CategoryTheory.BasedFunctor.IsEquivalenceOver.isStackInGroupoids_iff"}}]}

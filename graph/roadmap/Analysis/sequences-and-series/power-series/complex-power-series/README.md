@@ -10,12 +10,13 @@ Power series $\sum_{k \ge 0} c_k (z - z_0)^k$ in one complex variable: the radiu
 - [The sum of a power series is continuous on its disc of convergence](continuity-of-the-sum-of-a-power-series.md)
 - [Termwise integration of a power series along a path](termwise-integration-of-a-power-series-along-a-path.md)
 - [Holomorphy of the sum of a power series](holomorphy-of-the-sum-of-a-power-series.md)
-- [Termwise differentiation of a complex power series](termwise-differentiation-of-a-power-series.md)
+- [Radius of convergence of a formally differentiated power series](radius-of-a-formally-differentiated-power-series.md)
 - [The coefficients of a power series are its Taylor coefficients](taylor-coefficients-of-a-power-series.md)
 - [Uniqueness of the coefficients of a power series](uniqueness-of-power-series-coefficients.md)
 
 ## Related topics
 
+- [Termwise differentiation of a complex power series on a disc](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/termwise-differentiation-on-a-disc.md)
 - [Root test](../../convergence/convergence-tests/root-test/README.md)
 - [Normal convergence of series of functions](../../convergence/uniform-convergence/normal-convergence-of-series-of-functions/README.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md): the opposite direction, from holomorphy to a particular convergent expansion.

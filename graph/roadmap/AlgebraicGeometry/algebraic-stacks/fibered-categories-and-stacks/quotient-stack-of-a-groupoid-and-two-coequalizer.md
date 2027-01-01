@@ -21,7 +21,8 @@ there exists a $1$-morphism $\bar{f} \colon [U/R] \to \mathcal{X}$ making the di
 
 - [Stackification of categories fibered in groupoids](stackification-of-categories-fibered-in-groupoids.md)
 - [The 2-Yoneda lemma for fibered categories](two-yoneda-lemma-for-fibered-categories.md)
-- [Equivalence criteria for categories fibered in groupoids and stacks](equivalence-criteria-for-stacks-in-groupoids.md)
+- [Fiberwise criterion for equivalences of categories fibered in groupoids](equivalence-criteria-for-stacks-in-groupoids.md)
+- [Stack condition under an equivalence of categories fibered in groupoids](stack-condition-under-an-equivalence-of-categories-fibered-in-groupoids.md)
 
 ## Sources
 

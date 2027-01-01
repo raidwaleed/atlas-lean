@@ -15,13 +15,15 @@ The construction proceeds in two steps: first replacing morphism presheaves by t
 ## Depends on
 
 - [Descent of objects and morphisms in stacks in groupoids](descent-of-objects-and-morphisms-in-stacks-in-groupoids.md)
-- [Equivalence criteria for categories fibered in groupoids and stacks](equivalence-criteria-for-stacks-in-groupoids.md)
+- [Fiberwise criterion for equivalences of categories fibered in groupoids](equivalence-criteria-for-stacks-in-groupoids.md)
+- [Stack condition under an equivalence of categories fibered in groupoids](stack-condition-under-an-equivalence-of-categories-fibered-in-groupoids.md)
 - [Grothendieck topologies](../../../CategoryTheory/sites-and-sheaves/grothendieck-topologies-and-coverages/grothendieck-topology.md)
 
 ## Proof depends on
 
 - [Descent of objects and morphisms in stacks in groupoids](descent-of-objects-and-morphisms-in-stacks-in-groupoids.md)
-- [Equivalence criteria for categories fibered in groupoids and stacks](equivalence-criteria-for-stacks-in-groupoids.md)
+- [Fiberwise criterion for equivalences of categories fibered in groupoids](equivalence-criteria-for-stacks-in-groupoids.md)
+- [Stack condition under an equivalence of categories fibered in groupoids](stack-condition-under-an-equivalence-of-categories-fibered-in-groupoids.md)
 - [The sheaf of morphisms between two sheaves](../../../CategoryTheory/sites-and-sheaves/sheaf-of-morphisms-of-sheaves.md)
 
 ## Sources

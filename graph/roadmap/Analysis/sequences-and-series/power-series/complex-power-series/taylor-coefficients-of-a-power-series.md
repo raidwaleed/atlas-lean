@@ -17,7 +17,7 @@ where $f^{(0)} = f$.
 
 ## Proof depends on
 
-- [Termwise differentiation of a complex power series](termwise-differentiation-of-a-power-series.md)
+- [Termwise differentiation of a complex power series on a disc](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/termwise-differentiation-on-a-disc.md)
 
 ## Sources
 

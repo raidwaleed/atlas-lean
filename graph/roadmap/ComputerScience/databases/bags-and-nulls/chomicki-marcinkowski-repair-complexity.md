@@ -21,7 +21,8 @@ Key unstated prerequisites needed before this node is ready for formalization:
 
 ## Depends on
 
-- [Blocks and repairs under primary keys](consistent-query-answering-under-primary-keys/blocks-and-repairs-under-primary-keys.md)
+- [Databases with primary keys](consistent-query-answering-under-primary-keys/databases-with-primary-keys.md)
+- [Repairs under primary keys](consistent-query-answering-under-primary-keys/blocks-and-repairs-under-primary-keys.md)
 - [Certainty of a Boolean query under primary keys](consistent-query-answering-under-primary-keys/certainty-of-a-boolean-query-under-primary-keys.md)
 - [The complexity class P](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
 - [The class coNP](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/co-np.md)
@@ -29,7 +30,8 @@ Key unstated prerequisites needed before this node is ready for formalization:
 
 ## Proof depends on
 
-- [Blocks and repairs under primary keys](consistent-query-answering-under-primary-keys/blocks-and-repairs-under-primary-keys.md)
+- [Blocks under primary keys](consistent-query-answering-under-primary-keys/blocks-under-primary-keys.md)
+- [Repairs under primary keys](consistent-query-answering-under-primary-keys/blocks-and-repairs-under-primary-keys.md)
 - [Certainty of a Boolean query under primary keys](consistent-query-answering-under-primary-keys/certainty-of-a-boolean-query-under-primary-keys.md)
 - [Arenas-Bertossi-Chomicki: consistent query answers via residue rewriting](arenas-bertossi-chomicki-consistent-answers.md)
 - [The complexity class P](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)

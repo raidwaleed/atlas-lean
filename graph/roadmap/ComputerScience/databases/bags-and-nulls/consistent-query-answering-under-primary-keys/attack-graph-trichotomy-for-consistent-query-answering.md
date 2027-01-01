@@ -1,7 +1,7 @@
 # Attack-graph trichotomy for consistent query answering
 
 Fix the infinite totally ordered set $\mathbf{dom}$ of constants of
-[Blocks and repairs under primary keys](blocks-and-repairs-under-primary-keys.md). Let $q$ be a self-join-free Boolean
+[Databases with primary keys](databases-with-primary-keys.md). Let $q$ be a self-join-free Boolean
 conjunctive query over a database schema with one primary key per relation name, where every relation may violate its
 primary key, and consider the decision problem $\mathrm{CERTAINTY}(q)$: given a
 database $db$, does every repair of $db$ satisfy $q$? Exactly one of the following three cases applies, according to

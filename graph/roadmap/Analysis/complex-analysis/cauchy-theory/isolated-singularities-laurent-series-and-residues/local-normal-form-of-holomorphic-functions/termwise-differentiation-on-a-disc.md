@@ -28,7 +28,28 @@ Both sums are limits of partial sums in increasing order of $n$.
 - [Continuous evaluation of a polynomial](../../../../../Topology/topological-rings-fields/continuity-of-polynomial-evaluation/continuous-evaluation-of-a-polynomial.md)
 - [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md)
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+The formula for $f'$ also follows from Cauchy's integral formula for the first derivative, applied to the sum and to the monomials. Let $|z-p|<r<R$. The sum $f$ is holomorphic on $D$, and with the circle $|w-p|=r$ run once counterclockwise
+
+$$
+f'(z)=\frac1{2\pi i}\int_{|w-p|=r}\frac{f(w)}{(w-z)^2}\,dw
+=\sum_{n=0}^{\infty}c_n\,\frac1{2\pi i}\int_{|w-p|=r}\frac{(w-p)^n}{(w-z)^2}\,dw
+=\sum_{n=1}^{\infty}n c_n(z-p)^{n-1}.
+$$
+
+Sum and integral may be interchanged, since the series converges uniformly on the circle and the factor $(w-z)^{-2}$ is bounded there. See [Holomorphy of the sum of a power series](../../../../sequences-and-series/power-series/complex-power-series/holomorphy-of-the-sum-of-a-power-series.md) for the holomorphy of $f$, and [Termwise integration of a power series along a path](../../../../sequences-and-series/power-series/complex-power-series/termwise-integration-of-a-power-series-along-a-path.md) for the interchange without this factor.
+
 ## Sources
 
 - Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), v1.10 (5 November 2026), §2.3.2, pp. 41–42 (power series and the infinite radius convention), and §2.4.2, Proposition 2.4.2 and proof, pp. 46–47.
 - Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §7.4, Theorem 7.4.3 and Definition 7.4.4, pp. 111–112, and §8.1, Theorems 8.1.1–8.1.2, pp. 120–121 (differentiation on the full disc of convergence) (not read; unverified).
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Theorem 3.3.4 (pp. 74–75) for the Cauchy formula of the termwise derivative.
+- George Cain, *Complex Analysis* (1999), §§8.4–8.5 (pp. 8.8–8.10) for termwise integration against the first-derivative Cauchy kernel on an interior circle.
+- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Theorem 5.1.1 (§5.1, p. 81) (not read; unverified).
+
+## Related topics
+
+- [Radius of convergence of a formally differentiated power series](../../../../sequences-and-series/power-series/complex-power-series/radius-of-a-formally-differentiated-power-series.md)
