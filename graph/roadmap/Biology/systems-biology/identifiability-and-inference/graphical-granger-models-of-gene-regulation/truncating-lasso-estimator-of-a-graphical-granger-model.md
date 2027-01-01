@@ -77,6 +77,22 @@ that a sufficiently strong penalty suppresses later lags once the network
 becomes sparse (Shojaie and Michailidis, §2.3, Eqs. (7)–(8) (not read; unverified)).
 This is not a zero-coefficient guarantee for arbitrary data and $M>1$.
 
+The multipliers $\Psi^t$ depend on the estimate itself. If they are recomputed from
+the same coefficients over which one minimises, that is, if one minimises
+$\sum_i Q_i(B,B_i)$ over all feasible networks $B$, the problem can couple the $p$
+genes, need not be convex, and a global minimizer need not exist. Without
+truncation ($\Psi^t=1$ for every $t$) it splits: the network is a directed acyclic
+graph on $T\times p$ nodes ordered by time, and the coefficients can be estimated
+by $p$ separate penalized regressions.
+
+The plain lasso on all $p(T-1)$ lagged covariates both ignores the unknown order
+and tends to select the same regulator at several lags, which is hard to
+interpret. Grouping one regulator across lags, as the group lasso does, selects
+the group as a unit; selection alone does not identify an individual lag or sign.
+The truncation encodes the assumption that the
+number of true edges decreases with the lag: when a lag looks nearly empty, the
+longer lags are meant to be switched off.
+
 ## Sources
 
 - A. Shojaie and G. Michailidis, *Discovering graphical Granger causality using
