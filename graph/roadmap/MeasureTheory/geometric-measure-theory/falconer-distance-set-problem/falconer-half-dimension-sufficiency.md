@@ -6,7 +6,7 @@ $$
 \dim_{\mathrm H}E>\frac d2\implies\mathcal L^1(\Delta(E))>0\qquad\text{for every integer } d\geq2 \text{ and every compact } E\subseteq\mathbb R^d .
 $$
 
-The dimension comparison is strict, with no claim at equality. By 2018 the threshold $(d+1)/2$ had been lowered to $4/3$ (Wolff) and then $5/4$ (Guth, Iosevich, Ou and Wang) in the plane, to $9/5$ in dimension three, and to $d/2+1/4+o(1)$ for large $d$.
+The dimension comparison is strict, with no claim at equality. By 2018 the threshold $(d+1)/2$ had been lowered to $4/3$ (Wolff) and then $5/4$ (Guth, Iosevich, Ou and Wang) in the plane, to $9/5$ in dimension three (Du, Guth, Ou, Wang, Wilson and Zhang), and to $d/2+1/4+o(1)$ for large $d$ (Du and Zhang).
 
 W. Burstein, A. Iosevich and A. Yavicoli, *Falconer's conjecture through descent and chaining*, arXiv:2611.14867 (2026), claim a proof of this statement (not read; unverified).
 
@@ -21,7 +21,7 @@ W. Burstein, A. Iosevich and A. Yavicoli, *Falconer's conjecture through descent
 
 *Claimed argument (from the cited openai/math material; not read; unverified).*
 
-The all-dimensional proof uses a quantitative planar Furstenberg incidence estimate, distance-coordinate reductions, and summable multiscale error bounds. The earlier sufficient threshold $(d+1)/2$ does not give this bound.
+The claimed all-dimensional proof uses a quantitative planar Furstenberg incidence estimate, distance-coordinate reductions, and summable multiscale error bounds. The earlier sufficient threshold $(d+1)/2$ does not give this bound.
 
 ## Expansion
 

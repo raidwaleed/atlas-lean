@@ -25,7 +25,7 @@ This is the positive-length assertion, not a separate assertion that the infimum
 
 *Claimed argument (from the cited openai/math material; not read; unverified).*
 
-Use the proved all-dimensional bound or separately prove the planar incidence-to-distance estimate. In the specialization identify the Euclidean model, normalize $2/2=1$ in the extended-real dimension convention, and keep compactness and the strict inequality.
+Use the claimed all-dimensional bound or separately prove the planar incidence-to-distance estimate. In the specialization identify the Euclidean model, normalize $2/2=1$ in the extended-real dimension convention, and keep compactness and the strict inequality.
 
 ## Consequences
 If the conjecture holds, it is admissibility of the real threshold $1$, so the [least-threshold bound](planar-falconer-threshold/planar-distance-threshold-le-of-property.md) gives the upper bound $1$. Combined with [Falconer’s lower bound](falconer-s-measure-zero-distance-sets/lower-bound-falconer1985-holds.md), the planar distance threshold would then be exactly $1$.
