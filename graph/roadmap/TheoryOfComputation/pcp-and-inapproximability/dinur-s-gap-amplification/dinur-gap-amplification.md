@@ -15,8 +15,20 @@ $J$ value $1$; and for every rational $\delta$ with $0 < \delta \le 1$, if every
 $I$ value at most $1 - \delta$, then every assignment gives $J$ value at most
 $1 - \min(\alpha', c' \min(\alpha, c\delta))$.
 
+The proved theorem requires amplification only for alphabet sizes up to $S_0$ and allows up to
+$V(m + n + 1)$ output variables for $m$ constraints and $n$ input variables; Dinur's paper does
+not state the stronger requirement of exactly $n$ output variables for every alphabet size.
+
 The constants $c$ and $c'$ are not tied together: the statement does not assert $c' c > 1$, so
 the composed map $R \circ A$ need not enlarge the gap.
+
+## Open question
+
+As of 1 January 2027, the stronger form remains open. We know of no proof that keeps exactly
+$n$ variables for every alphabet size. Dinur's preprocessing uses $2m$ vertices, which can
+exceed $n$ (ECCC TR05-046, 16 April 2005, §3.1, Lemma 3.2). A refutation would imply
+$\mathrm{P} \ne \mathrm{NP}$: if $\mathrm{P} = \mathrm{NP}$, a trivial map based on a
+polynomial-time satisfiability test would suffice (argued on paper, not formalised).
 
 ## Sources
 

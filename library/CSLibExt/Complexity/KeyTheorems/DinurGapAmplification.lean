@@ -68,6 +68,11 @@ $J$ value $1$; and for every rational $\delta$ with $0 < \delta \le 1$, if every
 $I$ value at most $1 - \delta$, then every assignment gives $J$ value at most
 $1 - \min(\alpha', c' \min(\alpha, c\delta))$.
 
+The proved theorem requires amplification only for alphabet sizes up to $S_0$ and allows up to
+$V(m + n + 1)$ output variables for $m$ constraints and $n$ input variables; Dinur's paper does
+not state the stronger requirement of exactly $n$ output variables for every alphabet size.
+The stronger form is open and is requested in `DinurGapAmplificationWanted.lean`.
+
 The constants $c$ and $c'$ are not tied together: the statement does not assert $c' c > 1$, so
 the composed map $R \circ A$ need not enlarge the gap.
 
