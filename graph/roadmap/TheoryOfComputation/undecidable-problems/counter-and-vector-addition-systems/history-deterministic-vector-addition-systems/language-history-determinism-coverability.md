@@ -18,6 +18,10 @@ In the coverability semantics no algorithm decides whether the language of a vec
 - [Decidability by multi-stack machines is closed under complement](../../../computability/decidable-and-recognizable-predicates/not.md)
 - [Dickson's lemma for finite products of well-quasi-orders](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/dickson-s-lemma.md)
 
+## Expansion
+
+A good expansion adds a page, from a source whose refereed text proves it, for the closure of the languages of $\varepsilon$-free history-deterministic VASS under finite unions in the coverability semantics. The target is this: for finitely many $\varepsilon$-free history-deterministic VASS $\mathcal{A}_1, \dots, \mathcal{A}_k$ there is an $\varepsilon$-free history-deterministic VASS whose language in the coverability semantics is the union of the languages of $\mathcal{A}_1, \dots, \mathcal{A}_k$.
+
 ## Sources
 
 - S. Bose, D. Purser and P. Totzke, "History-deterministic vector addition systems", in *34th International Conference on Concurrency Theory (CONCUR 2023)*, LIPIcs 279, paper 18, 2023, doi:10.4230/LIPIcs.CONCUR.2023.18; read in arXiv:2305.01981v2, with the numbering and pages of that version: Section 2, p. 4 (the class of languages of $\varepsilon$-free history-deterministic VASS in the coverability semantics), and Section 5.2, pp. 12–13 (Theorem 17 and its proof).
