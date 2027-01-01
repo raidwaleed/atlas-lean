@@ -13,6 +13,13 @@ each atom differs from the one before it is added by the formalization; the sour
 **Lemma.** For the result $\mathrm{Chase}(S_\sigma, \Sigma)$ of every finite and of every infinite chase sequence of $S_\sigma$
 under $\Sigma$, $\mathrm{Chase}(S_\sigma, \Sigma) \models \sigma$ if and only if there is a witness of $\sigma$ relative to $\Sigma$.
 
+## Remarks
+
+The source's claims beyond the statement above. A
+witness uses at most $\mathrm{ar}(R) + 1$ variables, so its existence can be searched for nondeterministically in polynomial
+space, which gives the upper bound of
+[the PSPACE-completeness of implication](../implication-of-inclusion-dependencies-is-pspace-complete.md) (Algorithm 2, pp. 83–84, of the source below). The conversion from nondeterministic to deterministic polynomial space (p. 85) is [Savitch's theorem](../../../../TheoryOfComputation/complexity-classes/savitch.md).
+
 ## Sources
 
 - M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*, preliminary version of 19 August 2022, open access at <https://github.com/pdm-book/community/blob/fa6210bfde63ec9408aebd2dd95c2e35af4edb40/pdm-public.pdf>, definitions of $\mathrm{new}_\star$ and of witnesses (p. 83) and Lemma 11.13 (p. 84).
