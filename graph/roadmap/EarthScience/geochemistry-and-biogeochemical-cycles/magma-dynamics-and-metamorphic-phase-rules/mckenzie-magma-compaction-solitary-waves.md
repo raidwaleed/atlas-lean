@@ -32,6 +32,8 @@ For any real exponent $n>1$ and scaled peak porosity $A>1$, the theorem has thre
 
     $$|\xi|=\sqrt{A+\tfrac{1}{2}}\left[2\sqrt{A-y}+\frac{1}{\sqrt{A-1}}\ln\frac{\sqrt{A-1}+\sqrt{A-y}}{\sqrt{A-1}-\sqrt{A-y}}\right].$$
 
+So the one-dimensional magma equation has a one-parameter family of solitary porosity waves whose speed increases with amplitude: $c$ increases with $A$. For each amplitude the traveling wave $\phi=f(z-ct)$ is unique up to translation. In item 1, $\psi$ is the real part of the first-order term of a small perturbation $\phi=1+\epsilon e^{i(\kappa z-\omega t)}$.
+
 ## Sources
 
 - D. McKenzie, The generation and compaction of partially molten rock, *Journal of Petrology* 25 (1984), no. 3, pp. 713-765, [DOI:10.1093/petrology/25.3.713](https://doi.org/10.1093/petrology/25.3.713), at the sections that derive the equations of melt percolation through a compacting matrix and define the compaction length, for the compaction length and the percolation speed in the preamble (not read; unverified).
