@@ -16,14 +16,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. The Galois group of the general polynomial of degree $n$ is the symmetric group
-2. Resolvent polynomials and the test for a Galois group to lie in a given subgroup
-3. Every finite group is the Galois group of some extension of fields
-4. Every profinite group is the Galois group of some extension of fields
-5. Artin–Schreier–Witt classification of cyclic extensions of degree $p^n$ in characteristic $p$
-6. Greither–Pareigis theorem on Hopf–Galois structures of a separable extension
+- The Galois group of the general polynomial of degree $n$ is the symmetric group: [The Galois group of the general polynomial](galois-group-of-the-general-polynomial.md)
+- Resolvent polynomials and the test for a Galois group to lie in a given subgroup: [Resolvent polynomials and subgroups that contain the Galois group](resolvent-polynomials.md)
+- Every finite group is the Galois group of some extension of fields: [Profinite groups as Galois groups](profinite-groups-as-galois-groups.md), in the case of a finite group
+- Every profinite group is the Galois group of some extension of fields: [Profinite groups as Galois groups](profinite-groups-as-galois-groups.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Artin–Schreier–Witt classification of cyclic extensions of degree $p^n$ in characteristic $p$; a part, a special case or a related result is on [A translation generator for a cyclic extension of degree $p$](hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/generator-for-a-cyclic-extension-of-degree-p.md)
+2. Greither–Pareigis theorem on Hopf–Galois structures of a separable extension
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
