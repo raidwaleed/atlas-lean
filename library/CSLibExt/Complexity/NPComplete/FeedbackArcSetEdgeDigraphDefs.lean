@@ -16,9 +16,34 @@ public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetEdgeDigraphDefs
 /-!
 # FEEDBACK ARC SET on edge digraphs: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.FeedbackArcSetEdgeDigraphWanted` use, moved here unchanged so that
-their proofs can import them.
+This module defines the well-formed instances of FEEDBACK ARC SET on edge digraphs and the decision
+problem.
+
+INSTANCE: a directed graph `G = (V, A)` that is an edge digraph, and a positive integer `K ≤ |A|`.
+QUESTION: is there a subset `A' ⊆ A` with `|A'| ≤ K` such that `A'` contains at least one arc from
+every directed cycle in `G`?
+Here `G` has the vertex set `Fin n` and is given by a list of distinct arcs without loops, and, as
+in the source, `0 < K ≤ |A|`; the arc list has no duplicates, so its length is `|A|`.
+
+The definition of the question in `CSLibExt.Complexity.NPComplete.FeedbackArcSetDefs` asks for an
+ordering of the vertices with at most `K` backward arcs. For a finite directed graph without loops
+this is the same: the backward arcs of an ordering meet every directed cycle. Conversely, if `A'`
+meets every directed cycle, then the digraph without the arcs of `A'` has no directed cycle, so it
+has a topological ordering, and the backward arcs of this ordering all lie in `A'`.
+
+An edge digraph is the line digraph `L(D)` of a directed graph `D` without multiple arcs (Harary and
+Norman 1960). It has one vertex for each arc of `D`, and an arc from the vertex of `(u, v)` to the
+vertex of `(w, x)` exactly when `v = w`.
+
+Garey and Johnson record the result for edge digraphs, attributed to Gavril (1977); that paper was
+not available. Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.FeedbackArcSetEdgeDigraphMemNP`. The certificate records ranks and
+arc endpoints for the non-isolated vertices, together with the backward arcs. The verifier runs in
+polynomial time in the encoded input and certificate lengths.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
