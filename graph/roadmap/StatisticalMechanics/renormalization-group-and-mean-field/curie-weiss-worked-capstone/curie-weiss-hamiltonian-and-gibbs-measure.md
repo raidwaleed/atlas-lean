@@ -38,5 +38,5 @@ where, for every $f:\Omega_N\to\mathbb R$, the expectation is $\mathbb E_{\beta,
 
 ## Sources
 
-- S. Friedli and Y. Velenik, *Statistical Mechanics of Lattice Systems*, Cambridge University Press, 2017, Chapter 2, Definition 2.1, [doi:10.1017/9781316882603](https://doi.org/10.1017/9781316882603).
+- S. Friedli and Y. Velenik, *Statistical Mechanics of Lattice Systems*, Cambridge University Press, 2017, Chapter 2, Definition 2.1, [doi:10.1017/9781316882603](https://doi.org/10.1017/9781316882603). That definition puts the inverse temperature, a factor $d$ and the field inside the Hamiltonian, $H^{\mathrm{CW}}_{N;\beta,h}(\omega)=-\frac{d\beta}{N}\sum_{i,j=1}^{N}\omega_i\omega_j-h\sum_{i=1}^{N}\omega_i$, with Gibbs weight $e^{-H^{\mathrm{CW}}_{N;\beta,h}}$; at $h=0$ its Gibbs measure at inverse temperature $\beta$ is $\mu_{2d\beta,N}$ above.
 - R. S. Ellis, *Entropy, Large Deviations, and Statistical Mechanics*, Springer, 1985, Chapter IV, §IV.4, [doi:10.1007/978-1-4613-8533-2](https://doi.org/10.1007/978-1-4613-8533-2).
