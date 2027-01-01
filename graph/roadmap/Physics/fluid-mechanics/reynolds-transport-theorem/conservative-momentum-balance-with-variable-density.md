@@ -29,6 +29,7 @@ Here $\delta_{ij}$ is $1$ for $i=j$ and $0$ otherwise. Row $i$ of $\Pi$ is the c
 - [Material derivative](../../thermodynamics-and-heat-transfer/linear-irreversible-transport-and-onsager/entropy-material-deriv.md), applied componentwise
 - [Cauchy traction](../../elasticity-and-structures/linear-elastostatics/cauchy-stress-small-strain-and-mohr-s-circle/traction.md)
 - [Row-wise stress divergence](../../elasticity-and-structures/elasticity-boundary-value-problems/the-weak-bar-problem-and-virtual-work-on-a-box/stress-divergence.md)
+- [Momentum flux in a continuum](momentum-flux-in-a-continuum.md), for the rows of $\Pi$ at a fixed time
 
 ## Proof depends on
 
@@ -39,7 +40,7 @@ Here $\delta_{ij}$ is $1$ for $i=j$ and $0$ otherwise. Row $i$ of $\Pi$ is the c
 
 The two physical prerequisites have pages of their own, derived from mass conservation and Newton's law on material volumes with the [volume transport formula](reynolds-transport-theorem-volume-form.md) and the [divergence theorem](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/divergence-theorem-on-a-bounded-domain-with-c1-boundary.md) for the traction: the [local mass balance](local-mass-balance-from-material-volumes.md), classical mass continuity (Lamb, Art. 7 (5), p. 6), and the [local momentum balance](local-momentum-balance-from-material-volumes.md), whose item 2 is the material Cauchy momentum balance (Arts. 5 (1) and 6, p. 3; Art. 323, p. 572; Art. 325 (4), p. 573; Art. 328 (1), p. 576). The [flow Jacobian identity](euler-s-identity-for-the-flow-jacobian.md) underlies the transport formula.
 
-At a fixed time, row $i$ of $\Pi$ is `ControlVolumes.momentumFlux` for component $i$ in three dimensions, applied to $\rho(\cdot,t)$, $u(\cdot,t)$ and $\sigma(\cdot,t)$, whose entry in row $i$ and column $j$ is the $i$-th component of the traction on a face with unit normal $e_j$, as in that definition. No further steps need pages.
+At a fixed time $t$ and on $U$, row $i$ of $\Pi$ is the [momentum flux](momentum-flux-in-a-continuum.md) of component $i$ in three dimensions, for functions on $\mathbb R^3$ that agree on $U$ with $\rho(\cdot,t)$, $u(\cdot,t)$ and $\sigma(\cdot,t)$; the entry of $\sigma(\cdot,t)$ in row $i$ and column $j$ is the $i$-th component of the traction on a face with unit normal $e_j$, as in that definition. No further steps need pages.
 
 ## Sources
 
