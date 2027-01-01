@@ -48,5 +48,6 @@
 - [Predominance of the standard QSSA and the Van Slyke-Cullen constant](predominance-of-the-standard-qssa-and-the-van-slyke-cullen-constant.md)
 - [Enzyme inhibition mechanisms](enzyme-inhibition-mechanisms/README.md)
 - [Open Michaelis–Menten mechanism with substrate inflow](open-michaelis-menten-mechanism-with-substrate-inflow.md)
+- [Open Michaelis–Menten mechanism](open-michaelis-menten-mechanism/README.md)
 - [Eigenvalue-ratio criterion against quasi-steady-state reduction](eigenvalue-ratio-criterion-against-quasi-steady-state-reduction.md)
 - [Matching timescale for the onset of quasi-steady state](matching-timescale-for-the-onset-of-quasi-steady-state.md)

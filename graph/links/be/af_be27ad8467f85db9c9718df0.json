@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/open-michaelis-menten-mechanism/periodic-solutions.md"}], "id": "af_be27ad8467f85db9c9718df0", "object": [{"location": {"declaration": "Domains.Biology.Dynamics.OpenMichaelisMenten.IsSolution.eq_of_periodic"}}]}
