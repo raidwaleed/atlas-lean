@@ -16,6 +16,12 @@ A verification theorem would give $\delta$ and an optimal strategy from a soluti
 
 **Boundedness.** Any strictly increasing solution as above is bounded. Put $k = \mu^2/(2\sigma^2)$. Finiteness of the supremum gives $f'' \le 0$, hence $f' > 0$ by strict increase and concavity, and then $f'' < 0$ for $u > 0$. Maximising the quadratic in $A$ and choosing $b = 1$ gives $k(f')^2/(-f'') \le \lambda(f(u) - E[f(u - Y_1)])$. If $E[Y_1] < \infty$, integrating to $T$ bounds the integral of the right side by $\lambda E[Y_1] f(T)$, by translation and the zero extension. Cauchy–Schwarz therefore gives $k(f(T) - f(0))^2 \le f'(0) \lambda E[Y_1] f(T)$, which bounds $f(T)$ uniformly. If $E[Y_1] = \infty$, then $c(0) < \infty$; choosing $b = 0$ instead gives $k f' \le (c(0) - c)(-f'')$, and integration again gives a uniform bound. This argument does not identify the survival probability or establish uniqueness.
 
+**The equation at zero surplus.** Every strictly increasing solution as above also satisfies the displayed equation at $u = 0$, with right derivatives. So the equation at $u = 0$ is no further condition: the solution is bounded, and $\delta(u) = f(u)/f(\infty)$ and uniqueness when $f(0) = 1$ can fail, with it as without it (derived here).
+
+**An upper bound.** Of the formula $\delta(u) = f(u)/f(\infty)$, the inequality $\delta(u) \le f(u)/f(\infty)$ holds for every strictly increasing solution as above and every $u \ge 0$.
+
+**Maximizers.** For a strictly increasing solution as above and every $x \ge 0$, the supremum in the equation at $u = x$ is attained, at $A^*(x) = -\mu f'(x)/(\sigma^2 f''(x))$ and at some $b^*(x)$ with $c(b^*(x)) < \infty$ (derived here). The strategy $(A^*(X_{t-}), b^*(X_{t-}))$ need not be optimal.
+
 ## Remarks
 
 Without a further condition the equation can have several increasing solutions with $f(0) = 1$, so no verification theorem is stated here.
