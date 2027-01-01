@@ -27,7 +27,7 @@ Normalized susceptible and infectious densities `s, i` evolve under a contact-re
   `s' = -(β - u) s i`,   `i' = (β - u) s i - γ i`,
 
 with `β, γ > 0`, on the triangle `𝕋 = {(s, i) ∈ (0, 1]² : s + i ≤ 1}`. An ICU capacity
-`i_M ∈ (0, 1)` imposes `i(t) ≤ i_M` for all `t ≥ 0`. Controls are Lebesgue measurable
+`i_M ∈ (0, 1)` imposes `i(t) ≤ i_M` for all `t ≥ 0`. Controls are Borel measurable
 (`IsAdmissible`), so trajectories are Carathéodory solutions (`IsSolution`): continuous functions
 satisfying the integrated equations.
 
@@ -74,13 +74,13 @@ open scoped Topology
 
 namespace Domains.Biology.Epidemiology.ICUConstrainedSIR
 
-/-- **Admissible control.** A control with bound `uMax` is a Lebesgue-measurable function
+/-- **Admissible control.** A control with bound `uMax` is a Borel-measurable function
 `u : ℝ → ℝ` with `0 ≤ u(t) ≤ uMax` at every time `t`: a representative, with values in
 `[0, uMax]` everywhere, of an element of `L^∞(0, ∞; [0, uMax])`. Only its values on `[0, ∞)`
 enter the dynamics, where it lowers the transmission rate from `β` to `β - u(t)`.
 Source: Freddi and Goreac, arXiv:2306.10513, Section 1 (the control set `U`). -/
 structure IsAdmissible (uMax : ℝ) (u : ℝ → ℝ) : Prop where
-  /-- The control is Lebesgue measurable. -/
+  /-- The control is Borel measurable. -/
   measurable : Measurable u
   /-- The control is nonnegative. -/
   nonneg : ∀ t, 0 ≤ u t
