@@ -11,8 +11,11 @@ module
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import MathlibExt.GroupTheory.MinimalNontrivialRepresentationDegree
+public import MathlibExt.RepresentationTheory.FourierTransformFiniteGroup
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -23,6 +26,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.RepresentationTheory.Basic
+import Mathlib.RepresentationTheory.Invariants
 import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.SLTwoZModSurjective
 
@@ -82,6 +86,32 @@ Clause list (every hypothesis, side condition, and quantifier domain):
   `|A|² |B|² ≤ |A · B| (|G| |A| |B| / m + |A|² |B|² / |G|)`.
 * With `|G| = p (p² - 1)` and `m = (p - 1) / 2`, this gives `|A · A| ≥ p³ / (2 + 6 C²)` when
   `|A| ≥ p^{5/2} / C`, which exceeds `p^{11/4}` as soon as `p > (2 + 6 C²)⁴`.
+
+## Frobenius's bound and the trace criterion
+
+`frobeniusDegreeBound_and_traceCriterion` states Frobenius's bound for an odd prime `p`: every
+nontrivial finite-dimensional complex representation `V` of `SL₂(𝔽ₚ)` has dimension at least
+`(p - 1) / 2`. An infinite-dimensional representation satisfies the bound too. The kernel of the
+group-averaging projection of `V` onto its fixed vectors is an invariant subspace without nonzero
+fixed vectors, and it is not zero, so the bound above applies to it. For a symmetric probability
+measure `μ` on `G = SL₂(𝔽ₚ)` and `k ≥ 1`, the trace of the `2k`-th power of convolution by `μ` is
+`|G|` times the sum of the squares of the `k`-th convolution power `μₖ`, since convolution by `b`
+has all diagonal entries equal to `b 1` in the point-mass basis. If convolution by `μ` has the
+eigenvalue `λ` on a nonzero real function `f` of mean zero, then convolution by `μₖ - 1 / |G|` has
+the eigenvalue `λ ^ k` on `f`, and the mixing bound above gives
+`(p - 1) / 2 * λ ^ (2k) ≤ |G| ∑ x, μₖ x ^ 2 - 1`.
+
+The factor `(p - 1) / 2` is a lower bound on multiplicity. For each eigenvalue `λ` of convolution by
+`μ` on the functions of mean zero, the eigenspace there is invariant under right translations, since
+these commute with left convolution. Only constant functions are fixed by every right translation,
+so the complexification of this nonzero eigenspace is a nontrivial representation of the same
+dimension. Thus `λ` occurs at least `(p - 1) / 2` times. For symmetric `μ` the even powers of all
+eigenvalues are nonnegative, and the constant functions already contribute `1` to the trace. The
+displayed bound gives a spectral gap when its right side is strictly less than `(p - 1) / 2`.
+
+The proof works also for `k = 0`, with convolution power zero equal to the point mass at the
+identity. It uses inversion symmetry for the trace identity and total mass one for the eigenvalue
+bound, not nonnegativity of the weights.
 -/
 
 @[expose] public section
@@ -870,3 +900,247 @@ theorem conjecture_holds : conjecture := by
   exact hgoal
 
 end MathlibExt.Combinatorics.SL2TwoStepProductGrowthWanted
+
+namespace WantedExt.GraphTheory.FrobeniusQuasirandomnessSL2
+
+open scoped MatrixGroups InnerProductSpace
+open MathlibExt.RepresentationTheory.FourierTransformFiniteGroup
+open MathlibExt.GroupTheory.MinimalNontrivialRepresentationDegreeWanted
+open MathlibExt.Combinatorics.SL2TwoStepProductGrowthWanted
+
+variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
+
+/-- **A symmetric probability measure on a finite group.** Nonnegative, summing to one, and
+unchanged by inversion.
+
+Source: J. Bourgain and A. Gamburd, *Uniform expansion bounds for Cayley graphs of SL₂(𝔽_p)*,
+Ann. of Math. 167(2):625–642, 2008, Section 3, Proposition 2 and the display (16), p. 630,
+where the measures are the symmetric probability measures on the group,
+https://doi.org/10.4007/annals.2008.167.625. -/
+def IsSymmetricProbability (μ : G → ℝ) : Prop :=
+  (∀ g, 0 ≤ μ g) ∧ ∑ g, μ g = 1 ∧ ∀ g, μ g⁻¹ = μ g
+
+/-- **The convolution operator of a measure.** The linear map sending `f` to `μ * f`, the
+repository's `conv μ f`.
+
+Source: J. Bourgain and A. Gamburd, *Uniform expansion bounds for Cayley graphs of SL₂(𝔽_p)*,
+Ann. of Math. 167(2):625–642, 2008, Section 2, pp. 628–629, where the spectrum of the
+adjacency operator of the Cayley graph of a symmetric generating set `S`, which has the same
+eigenvalues as `|S|` times this operator for the uniform measure on `S`, carries the argument,
+https://doi.org/10.4007/annals.2008.167.625. -/
+def convolutionOperator (μ : G → ℝ) : (G → ℝ) →ₗ[ℝ] (G → ℝ) where
+  toFun := conv μ
+  map_add' f g := by
+    funext x; simp only [conv, Pi.add_apply, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun y _ => by ring
+  map_smul' c f := by
+    funext x
+    simp only [conv, Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun y _ => by ring
+
+omit [DecidableEq G] in
+private lemma conv_conv (P Q f : G → ℝ) : conv P (conv Q f) = conv (conv P Q) f := by
+  funext s
+  simp only [conv, Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun t _ => ?_
+  rw [← Equiv.sum_comp (Equiv.mulRight t)]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  simp [mul_assoc]
+
+private lemma convolutionOperator_pow (μ : G → ℝ) (k : ℕ) (f : G → ℝ) :
+    (convolutionOperator μ ^ k) f = conv (convPow μ k) f := by
+  induction k with
+  | zero =>
+    funext s
+    simp [convPow, conv, mul_inv_eq_one]
+  | succ k ih =>
+    rw [pow_succ', mul_apply_eq_comp, ih]
+    exact conv_conv _ _ _
+
+private lemma convPow_add (μ : G → ℝ) (j k : ℕ) :
+    convPow μ (j + k) = conv (convPow μ j) (convPow μ k) := by
+  induction j with
+  | zero =>
+    funext s
+    simp [convPow, conv, mul_inv_eq_one]
+  | succ j ih => rw [Nat.succ_add, convPow, ih, conv_conv, convPow]
+
+private lemma convPow_inv {μ : G → ℝ} (hμ : ∀ g, μ g⁻¹ = μ g) (k : ℕ) (x : G) :
+    convPow μ k x⁻¹ = convPow μ k x := by
+  induction k generalizing x with
+  | zero => simp [convPow]
+  | succ k ih =>
+    have h₁ := congrFun (conv_comp_inv μ (convPow μ k)) x
+    have h₂ : conv (fun s => convPow μ k s⁻¹) (fun s => μ s⁻¹) = conv μ (convPow μ k) := by
+      have h₃ := convPow_add μ k 1
+      have h₄ : convPow μ 1 = μ := by
+        funext s
+        simp [convPow, conv]
+      rw [h₄] at h₃
+      rw [show (fun s => convPow μ k s⁻¹) = convPow μ k from funext ih,
+        show (fun s => μ s⁻¹) = μ from funext hμ, ← h₃]
+      rfl
+    exact h₁.trans (congrFun h₂ x)
+
+private lemma sum_convPow {μ : G → ℝ} (hμ : ∑ g, μ g = 1) (k : ℕ) : ∑ x, convPow μ k x = 1 := by
+  induction k with
+  | zero => simp [convPow]
+  | succ k ih => rw [convPow, sum_conv, hμ, ih, one_mul]
+
+private lemma trace_convolutionOperator_pow {μ : G → ℝ} (hμ : ∀ g, μ g⁻¹ = μ g) (k : ℕ) :
+    LinearMap.trace ℝ (G → ℝ) (convolutionOperator μ ^ (2 * k)) =
+      (Fintype.card G : ℝ) * ∑ x, convPow μ k x ^ 2 := by
+  rw [LinearMap.trace_eq_matrix_trace ℝ (Pi.basisFun ℝ G), Matrix.trace]
+  have h (x : G) : (LinearMap.toMatrix (Pi.basisFun ℝ G) (Pi.basisFun ℝ G)
+      (convolutionOperator μ ^ (2 * k))).diag x = ∑ y, convPow μ k y ^ 2 := by
+    rw [Matrix.diag_apply, LinearMap.toMatrix_apply, Pi.basisFun_repr, Pi.basisFun_apply,
+      convolutionOperator_pow, two_mul, convPow_add]
+    have h₁ : conv (conv (convPow μ k) (convPow μ k)) (Pi.single x 1) x =
+        conv (convPow μ k) (convPow μ k) 1 := by
+      conv_lhs => rw [conv]
+      simp [Pi.single_apply]
+    rw [h₁, conv]
+    refine Finset.sum_congr rfl fun y _ => ?_
+    rw [one_mul, convPow_inv hμ, sq]
+  rw [Finset.sum_congr rfl fun x _ => h x, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+
+/-- Let `G` be a finite group and `μ : G → ℝ` have sum one. Suppose every nonzero complex subspace
+of mean-zero functions on `G` invariant under right translations has dimension at least `m > 0`. If
+convolution by `μ` has real eigenvalue `lam` on a nonzero real function of sum zero, then for every
+natural `k`, `m * lam ^ (2 * k) ≤ |G| * ∑ x, (μ^{*k} x) ^ 2 - 1`. -/
+private lemma eigenvalue_bound (m : ℕ) (hm0 : 0 < m)
+    (hm : ∀ W : Submodule ℂ (EuclideanSpace ℂ G), (∀ g, ∀ f ∈ W, rtr g f ∈ W) →
+      (∀ f ∈ W, ∑ x, f x = 0) → W ≠ ⊥ → m ≤ Module.finrank ℂ W)
+    {μ : G → ℝ} (hμ : ∑ g, μ g = 1) (k : ℕ) {lam : ℝ} {f : G → ℝ} (hf : f ≠ 0)
+    (hf₀ : ∑ x, f x = 0) (hlam : convolutionOperator μ f = lam • f) :
+    m * lam ^ (2 * k) ≤ (Fintype.card G : ℝ) * ∑ x, convPow μ k x ^ 2 - 1 := by
+  set n : ℝ := (Fintype.card G : ℝ) with hn
+  have hn₀ : 0 < n := Nat.cast_pos.2 Fintype.card_pos
+  let c : G → ℝ := fun x => convPow μ k x - n⁻¹
+  let F : EuclideanSpace ℂ G := WithLp.toLp 2 fun x => (f x : ℂ)
+  have hpow : conv (convPow μ k) f = lam ^ k • f := by
+    rw [← convolutionOperator_pow]
+    induction k with
+    | zero => simp
+    | succ k ih => rw [pow_succ, mul_apply_eq_comp, hlam, map_smul, ih, smul_smul, pow_succ']
+  have hc₀ : ∑ x, c x = 0 := by
+    rw [Finset.sum_sub_distrib, sum_convPow hμ, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+      mul_inv_cancel₀ hn₀.ne', sub_self]
+  have hc₂ : n * ∑ x, c x ^ 2 = n * ∑ x, convPow μ k x ^ 2 - 1 := by
+    have h : ∑ x, c x ^ 2 = ∑ x, convPow μ k x ^ 2 - n⁻¹ := by
+      simp only [c, sub_sq, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul,
+        ← Finset.mul_sum, sum_convPow hμ, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      rw [← hn]
+      field_simp
+      ring
+    rw [h, mul_sub, mul_inv_cancel₀ hn₀.ne']
+  have hL : lconv (fun x => (c x : ℂ)) F = ((lam ^ k : ℝ) : ℂ) • F := by
+    ext x
+    have h₁ : ∑ y, c y * f (y⁻¹ * x) = lam ^ k * f x := by
+      have h₂ : ∑ y, convPow μ k y * f (y⁻¹ * x) = conv (convPow μ k) f x := by
+        rw [conv, ← Equiv.sum_comp ((Equiv.inv G).trans (Equiv.mulLeft x))]
+        exact Finset.sum_congr rfl fun y _ => by simp
+      have h₃ : ∑ y, f (y⁻¹ * x) = 0 := by
+        rw [← hf₀]
+        exact Equiv.sum_comp ((Equiv.inv G).trans (Equiv.mulRight x)) f
+      simp only [c, sub_mul, Finset.sum_sub_distrib]
+      rw [h₂, hpow, ← Finset.mul_sum, h₃, mul_zero, sub_zero]
+      rfl
+    rw [lconv_apply]
+    change ∑ y, (c y : ℂ) * (f (y⁻¹ * x) : ℂ) = ((lam ^ k : ℝ) : ℂ) * (f x : ℂ)
+    exact_mod_cast h₁
+  have h := norm_lconv_sq_le m hm0 hm (fun x => (c x : ℂ)) (by exact_mod_cast hc₀) F
+  have hF : 0 < ‖F‖ ^ 2 := by
+    refine pow_pos (norm_pos_iff.2 fun h₀ => hf (funext fun x => ?_)) 2
+    have h₁ := congrArg (fun v : EuclideanSpace ℂ G => v x) h₀
+    exact Complex.ofReal_eq_zero.1 h₁
+  have hnorm : ∑ x, ‖(c x : ℂ)‖ ^ 2 = ∑ x, c x ^ 2 := by
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [Complex.norm_real, Real.norm_eq_abs, sq_abs]
+  rw [hL, norm_smul, mul_pow, hnorm, ← hn, hc₂, Complex.norm_real, Real.norm_eq_abs, sq_abs,
+    ← pow_mul, mul_comm k 2] at h
+  have h' := le_of_mul_le_mul_right h hF
+  rwa [le_div_iff₀ (Nat.cast_pos.2 hm0), mul_comm] at h'
+
+/-- `SL(2, ZMod p)` is `(p - 1) / 2`-quasirandom, with the integer quotient. -/
+private lemma quasirandom_SL2 (p : ℕ) [Fact p.Prime]
+    (V : FDRep ℂ SL(2, ZMod p)) (hV : ¬ Representation.IsTrivial V.ρ) :
+    (p - 1) / 2 ≤ Module.finrank ℂ V := by
+  have : Invertible (Fintype.card SL(2, ZMod p) : ℂ) :=
+    invertibleOfNonzero (Nat.cast_ne_zero.2 Fintype.card_ne_zero)
+  let A := Representation.averageMap V.ρ
+  have hA (v : V) : A v ∈ Representation.invariants V.ρ := Representation.averageMap_invariant _ v
+  have hA' (v : V) (hv : v ∈ Representation.invariants V.ρ) : A v = v :=
+    Representation.averageMap_id _ v hv
+  have hAg (g : SL(2, ZMod p)) (v : V) : A (V.ρ g v) = A v := by
+    change Representation.averageMap V.ρ (V.ρ g v) = Representation.averageMap V.ρ v
+    rw [Representation.averageMap, ← Representation.asAlgebraHom_single_one V.ρ g,
+      ← mul_apply_eq_comp, ← map_mul, GroupAlgebra.mul_average_right]
+  refine (half_pred_le_finrank V.ρ (LinearMap.ker A) (fun g v hv => ?_) (fun v hv h => ?_)
+    fun h => ?_).trans (Submodule.finrank_le _)
+  · rw [LinearMap.mem_ker, hAg, LinearMap.mem_ker.1 hv]
+  · rw [← hA' v h, LinearMap.mem_ker.1 hv]
+  · refine hV ⟨fun g => LinearMap.ext fun v => ?_⟩
+    have h₁ : v - A v ∈ LinearMap.ker A := by
+      rw [LinearMap.mem_ker, map_sub, hA' _ (hA v), sub_self]
+    rw [h, Submodule.mem_bot, sub_eq_zero] at h₁
+    rw [h₁]
+    exact hA v g
+
+/-- **Frobenius degree bound and the quasirandomness trace criterion for `SL₂(𝔽_p)`.**
+
+Let `p` be an odd prime and `G = SL₂(𝔽_p)`.
+
+* `G` has `p (p² - 1)` elements.
+* `G` is `(p - 1)/2`-quasirandom: every nontrivial finite-dimensional complex representation
+  of it has dimension at least `(p - 1)/2`.
+* For a symmetric probability measure `μ` on `G` and every `k ≥ 1`, the trace of the `2k`-th
+  power of the convolution operator is `|G|` times the squared `ℓ²` norm of the `k`-th
+  convolution power, and every eigenvalue of the convolution operator on a function summing
+  to zero satisfies `((p - 1)/2) λ^{2k} ≤ |G| ‖μ^{*k}‖₂² - 1`.
+
+The eigenvalue clause is the page's `λ₁(μ)`, written as a bound on each eigenvalue of the
+operator on the functions orthogonal to the constants rather than on the operator norm there;
+for a symmetric measure the operator is self-adjoint, so the two agree.
+
+Source: J. Bourgain and A. Gamburd, *Uniform expansion bounds for Cayley graphs of SL₂(𝔽_p)*,
+Ann. of Math. 167(2):625–642, 2008, Section 2: the order of the group is on p. 630, and the degree
+bound is their (6) on p. 628, for irreducible representations and attributed to Frobenius. Their
+(7) on p. 629 is a trace formula for the adjacency matrix of a Cayley graph; with their (9) and the
+display at the top of p. 630 it gives the trace identity for the uniform measure on a symmetric
+generating set. Their (12)–(13) on p. 630 combine this with the degree bound for the largest
+nontrivial eigenvalue of that matrix, https://doi.org/10.4007/annals.2008.167.625. Extending the
+trace identity to every symmetric probability measure and the degree bound to all nontrivial
+representations, and stating the combination for every eigenvalue on a mean-zero function with
+`|G| ‖μ^{*k}‖₂² - 1` on the right, is proposed here. W. T. Gowers,
+*Quasirandom groups*, Combin. Probab. Comput. 17(3):363–387, 2008, states the degree bound as
+Theorem 3.1 for `PSL₂(q)` and draws the quasirandomness consequences in Section 4,
+https://doi.org/10.1017/S0963548307008826. -/
+theorem frobeniusDegreeBound_and_traceCriterion
+    (p : ℕ) [Fact p.Prime] (hodd : Odd p) :
+    Fintype.card SL(2, ZMod p) = p * (p ^ 2 - 1) ∧
+    IsQuasirandom SL(2, ZMod p) (((p : ℝ) - 1) / 2) ∧
+    (∀ μ : SL(2, ZMod p) → ℝ, IsSymmetricProbability μ → ∀ k : ℕ, 1 ≤ k →
+      LinearMap.trace ℝ (SL(2, ZMod p) → ℝ) (convolutionOperator μ ^ (2 * k)) =
+          (Fintype.card SL(2, ZMod p) : ℝ) * ∑ x, convPow μ k x ^ 2 ∧
+        ∀ (lam : ℝ) (f : SL(2, ZMod p) → ℝ), f ≠ 0 → ∑ x, f x = 0 →
+          convolutionOperator μ f = lam • f →
+            ((p : ℝ) - 1) / 2 * lam ^ (2 * k) ≤
+              (Fintype.card SL(2, ZMod p) : ℝ) * ∑ x, convPow μ k x ^ 2 - 1) := by
+  have hp : 2 < p := lt_of_le_of_ne (Fact.out : p.Prime).two_le fun h => by
+    rw [← h] at hodd
+    exact absurd hodd (by decide)
+  have hm : (((p - 1) / 2 : ℕ) : ℝ) = ((p : ℝ) - 1) / 2 := by
+    obtain ⟨m, rfl⟩ := hodd
+    rw [Nat.add_sub_cancel, Nat.mul_div_cancel_left m two_pos]
+    push_cast
+    ring
+  refine ⟨card_SL2, fun V hV => ?_, fun μ hμ k _ => ⟨trace_convolutionOperator_pow hμ.2.2 k,
+    fun lam f hf hf₀ hlam => ?_⟩⟩
+  · rw [← hm]
+    exact_mod_cast quasirandom_SL2 p V hV
+  · rw [← hm]
+    exact eigenvalue_bound _ (by omega) half_pred_le_finrank_of_mean_zero hμ.2.1 k hf hf₀ hlam
+
+end WantedExt.GraphTheory.FrobeniusQuasirandomnessSL2
