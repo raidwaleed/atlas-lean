@@ -30,7 +30,7 @@ Regularity is required on the ring, not on $M$. The localization hypothesis does
 
 ## Proof sketch
 
-From the solution of Exercise (20.10) in the source, pp. 227–228. Use the localization criterion in (12.7) to obtain an integer $a\ge1$ with $f^aM=0$. The solution computes the Hilbert polynomial of $R/(f^a)$ by subtracting a translate of $h_R$, using the injectivity of multiplication by $f^a$. Supply the finite-difference degree comparison and the surjection from finitely many shifts of $R/(f^a)$ to $M$ given by homogeneous generators. For the eventual length polynomials over an Artinian $R_0$ not assumed local, use (20.7)–(20.8).
+From the solution of Exercise (20.10) in the source, pp. 227–228. Use the localization criterion in (12.7) to obtain an integer $a\ge1$ with $f^aM=0$. The solution computes the Hilbert polynomial of $R/(f^a)$ by subtracting a translate of $h_R$, using the injectivity of multiplication by $f^a$. It compares the leading terms: $h_R(T)-h_R(T-a\deg f)$ has lower degree than $h_R$. Supply the surjection from finitely many shifts of $R/(f^a)$ to $M$ given by homogeneous generators. For the eventual length polynomials over an Artinian $R_0$ not assumed local, use (20.7)–(20.8).
 
 ## Sources
 
