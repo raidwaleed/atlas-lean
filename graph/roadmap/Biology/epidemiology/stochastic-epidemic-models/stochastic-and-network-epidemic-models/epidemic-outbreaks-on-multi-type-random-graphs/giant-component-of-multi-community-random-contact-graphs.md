@@ -4,7 +4,7 @@
 
 $$p_{ij}=\frac{\lambda_{ij}}{\sqrt{n_in_j}},\qquad \lambda_{ij}=\lambda_{ji}\ge0,$$
 
-an edge meaning that infection would pass between the two individuals; the final outbreak started from $v$ is the connected component of $v$. Let $M_{ij}=p_{ij}n_j=\lambda_{ij}\sqrt{n_j/n_i}$, the mean number of type-$j$ individuals infected by one type-$i$ individual, and let $\rho(M)$ be its spectral radius (Perron–Frobenius eigenvalue), the basic reproduction number.
+an edge meaning that infection would pass between the two individuals; the final outbreak started from $v$ is the connected component of $v$. Let $M_{ij}=p_{ij}n_j=\lambda_{ij}\sqrt{n_j/n_i}$, the mean number of type-$j$ children of one type-$i$ individual in the comparison branching process below, and let $\rho(M)$ be its spectral radius (Perron–Frobenius eigenvalue), the basic reproduction number. In the graph itself a type-$i$ individual has $n_jp_{ij}$ expected type-$j$ neighbours for $j\ne i$ but only $(n_i-1)p_{ii}$ for $j=i$, since there are $n_i-1$ other people of its own type; the two counts differ by $p_{ii}\le1/(\varepsilon n_i)$.
 
 **Theorem.** Fix $r$, $A$ and $\varepsilon>0$. Suppose $n$ is large, $n_i\le An_j$ for all $i,j$, the interaction pattern $\Lambda=(\lambda_{ij})$ is connected, and each $\lambda_{ij}$ is either $0$ or in $[\varepsilon,1/\varepsilon]$. Then, with probability $1-o(1)$:
 1. if $\rho(M)\le1-\varepsilon$, every connected component has size $o(n)$ (no large outbreak);
@@ -14,7 +14,7 @@ Here $\alpha_i$ is the survival probability of the multi-type Galton–Watson pr
 
 ## Expansion
 
-Exploring the component of a vertex is, up to $o(n)$ explored vertices, a multi-type branching process with mean matrix $M$; it survives with positive probability exactly when $\rho(M)>1$. In the supercritical case, vertices whose local exploration survives join a single giant component (sprinkling arguments connect them), so the fraction of community $i$ ultimately infected is $\alpha_i$. Early in the epidemic, the type composition of new infections aligns with the Perron–Frobenius eigenvector of $M$. The model contains Erdős–Rényi ($r=1$) and bipartite random graphs as special cases.
+While $o(n)$ vertices have been explored, exploring the component of a vertex is approximated by (coupled with) a multi-type branching process with mean matrix $M$: the finite graph offers each explored vertex slightly fewer unexplored neighbours, fewer by the diagonal correction above and by the vertices already used, and these differences vanish relative to $M$ as $n\to\infty$. The branching process survives with positive probability exactly when $\rho(M)>1$. In the supercritical case, vertices whose local exploration survives join a single giant component (sprinkling arguments connect them), so the fraction of community $i$ ultimately infected is $\alpha_i$. Early in the epidemic, the type composition of new infections aligns with the Perron–Frobenius eigenvector of $M$. The model contains Erdős–Rényi ($r=1$) and bipartite random graphs as special cases.
 
 ## Sources
 
