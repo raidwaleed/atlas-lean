@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 53A15.
 
 ## Depends on
 
-- [Affine arc length of a parabolic arc and its maximality](../../../../Biology/mathematical-neuroscience/part-02/neural-dynamics-connectivity-inference-and-network-statistics/equi-affine-geometry-of-hand-trajectories/affine-arc-length-of-a-parabolic-arc-and-its-maximality.md)
+- [Affine arc length of a parabolic arc](../../../../Biology/mathematical-neuroscience/part-02/neural-dynamics-connectivity-inference-and-network-statistics/equi-affine-geometry-of-hand-trajectories/affine-arc-length-of-a-parabolic-arc-and-its-maximality.md)
 - [Second fundamental form, shape operator, and curvatures of a surface](../../curves-and-surfaces/surfaces-and-hypersurfaces/smooth-embedded-surface-patches/fundamental-forms-and-gauss-bonnet/second-fundamental-form-and-gauss-map.md)
 
 ## Proof depends on

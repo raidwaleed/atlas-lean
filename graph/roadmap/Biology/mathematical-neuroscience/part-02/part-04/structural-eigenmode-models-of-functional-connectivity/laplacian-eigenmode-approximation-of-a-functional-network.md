@@ -1,30 +1,20 @@
 # Laplacian eigenmode approximation of a functional network
 
-**Structural eigenmodes.** Let $A \in \mathbb{R}^{N \times N}$ be a symmetric non-negative structural connectivity matrix with node strengths $d_i = \sum_j a_{ij} > 0$ and $K_A = \mathrm{diag}(d_1, \dots, d_N)$. The Laplacian is $Q_A = K_A - A$ and its symmetric normalisation
+Let $W$ and $Z$ be real matrices whose rows and columns are indexed by a finite set of nodes, and let $z_i$ be the columns of $Z$. Let $s_v = \sum_u W_{vu}$ be the row sums of $W$, let $K = \mathrm{diag}(s_v)$, and put
 
-$$Q_{As} = K_A^{-1/2} Q_A K_A^{-1/2} = Z\, \mathrm{diag}(\mu_1, \dots, \mu_N)\, Z^\top,$$
+$$Q_W = K^{-1/2}\,(K - W)\,K^{-1/2}, \qquad p_i = z_i^\top Q_W z_i.$$
 
-with $Z$ orthogonal (columns $z_i$ are the structural eigenmodes) and eigenvalues $\mu_i \in [0, 2]$. Since $Q_A \mathbf{1} = 0$, the eigenvalue $0$ has eigenvector
+The **eigenmode approximation** of $W$ in the modes $z_i$ is the matrix
 
-$$z_0 = \frac{K_A^{1/2} \mathbf{1}}{\|K_A^{1/2} \mathbf{1}\|} = \frac{1}{\sqrt{\sum_i d_i}} \bigl(\sqrt{d_1}, \dots, \sqrt{d_N}\bigr)^\top,$$
+$$W_{\mathrm{apx}} = K - K^{1/2}\, Z\, \mathrm{diag}(p_i)\, Z^\top K^{1/2}.$$
 
-and eigenmodes with larger $\mu_i$ oscillate more strongly across the end nodes of edges (higher spatial frequency).
+Here $K^{1/2}$ and $K^{-1/2}$ are the diagonal matrices with the entries $\sqrt{s_v}$ and $1/\sqrt{s_v}$, where the square root of a negative number and the quotient $1/0$ are taken to be $0$.
 
-**Functional network.** For a symmetric non-negative functional connectivity matrix $W(t)$ at time $t$ (for example instantaneous amplitude correlation or a phase-locking measure) with strength matrix $K_W(t)$, whose node strengths are all positive (so that $K_W^{-1/2}(t)$ exists), define $Q_{Ws}(t) = K_W^{-1/2}(t)\,\bigl(K_W(t) - W(t)\bigr)\, K_W^{-1/2}(t)$.
+See [Normalized](../../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/normalized.md) for the matrix $Q_W$, [Zero mode and energies of structural eigenmodes](zero-mode-and-energies-of-structural-eigenmodes.md) for the modes of a structural network, and [Least-squares weights and exactness of the eigenmode approximation](least-squares-weights-and-exactness-of-the-eigenmode-approximation.md) for the weights $p_i$ when $W$ is symmetric with non-negative entries and positive row sums and the columns of $Z$ are orthonormal eigenvectors of the normalised Laplacian of a structural network.
 
-**Eigenmode approximation.** Assume $Q_{Ws}(t) \approx Z P(t) Z^\top$ with $P(t)$ diagonal, i.e. the functional Laplacian shares the structural eigenbasis. Then
+## Remarks
 
-$$W_{\mathrm{apx}}(t) = K_W(t) - K_W^{1/2}(t)\, Z P(t) Z^\top K_W^{1/2}(t),$$
-
-and the least-squares weights
-
-$$P(t) = \arg\min_{P \text{ diagonal}} \bigl\| Q_{Ws}(t) - Z P Z^\top \bigr\|_F$$
-
-are the Rayleigh quotients $P(t) = \mathrm{diag}\bigl(z_1^\top Q_{Ws}(t) z_1, \dots, z_N^\top Q_{Ws}(t) z_N\bigr)$.
-
-## Expansion
-
-$Q_{As} K_A^{1/2} \mathbf{1} = K_A^{-1/2} Q_A \mathbf{1} = 0$ gives the zero mode. For the weights, orthogonal invariance of the Frobenius norm gives $\|Q_{Ws} - Z P Z^\top\|_F = \|Z^\top Q_{Ws} Z - P\|_F$, and among diagonal matrices the closest one to $Z^\top Q_{Ws} Z$ is its diagonal, whose entries are $z_i^\top Q_{Ws} z_i$. The approximation is exact precisely when $Z$ diagonalises $Q_{Ws}(t)$ (equivalently, when the structural eigenvalues are distinct, when $Q_{Ws}(t)$ commutes with $Q_{As}$), so the residual measures how far the functional network departs from a function of the structural Laplacian. Restricting $P(t)$ to a subset of eigenmodes identifies which structural spatial frequencies carry the time-varying functional interactions; in resting-state MEG, amplitude connectivity is captured by structural eigenmodes better than phase connectivity, and both far better than by direct structural links.
+The source's claims beyond the statement above. In the source, $W = W(t)$ is a symmetric non-negative functional connectivity matrix at time $t$ with positive row sums, for example a matrix of instantaneous amplitude correlations that are all non-negative, or of phase-locking values. The matrix $Z$ is orthogonal, and its columns are eigenvectors of the symmetrically normalised Laplacian of a structural connectivity matrix. The approximation rests on the assumption $Q_W(t) \approx Z P(t) Z^\top$ with $P(t)$ diagonal, i.e. that the functional Laplacian nearly shares the structural eigenbasis. For any diagonal matrix $P(t)$ of weights the source takes the network $K - K^{1/2}\, Z P(t) Z^\top K^{1/2}$; the definition above has the least-squares weights $P(t) = \mathrm{diag}(p_i)$.
 
 ## Sources
 

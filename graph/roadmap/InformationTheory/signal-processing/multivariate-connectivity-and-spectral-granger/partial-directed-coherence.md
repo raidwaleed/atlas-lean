@@ -24,6 +24,7 @@ $$
 
 ## Related topics
 
+- [Information partial directed coherence](../../../Biology/mathematical-neuroscience/part-01/learning-connectivity-and-behaviour/frequency-domain-connectivity-measures/information-partial-directed-coherence.md)
 - [Information partial directed coherence and mutual information rate](../../../Biology/mathematical-neuroscience/part-01/learning-connectivity-and-behaviour/frequency-domain-connectivity-measures/information-partial-directed-coherence-and-mutual-information-rate.md)
 
 ## Sources
