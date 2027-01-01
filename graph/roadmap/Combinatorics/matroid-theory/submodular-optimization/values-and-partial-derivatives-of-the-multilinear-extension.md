@@ -18,6 +18,10 @@ Let $E$ be a finite set, let $f$ be a real-valued function on the subsets of $E$
 
 See [Monotonicity and directional concavity of the multilinear extension](multilinear-extension-monotonicity-and-directional-concavity.md) for monotone submodular functions, under the hypotheses stated there.
 
+## Remarks
+
+Unlike the [Lovász extension](lovasz-extension-of-set-function.md) in general, $F$ is smooth ($C^\infty$) on $[0, 1]^E$. The comparison with the Lovász extension is not part of the formal statement.
+
 ## Sources
 
 - G. Calinescu, C. Chekuri, M. Pál, and J. Vondrák, "Maximizing a monotone submodular function subject to a matroid constraint", *SIAM Journal on Computing* 40(6) (2011), 1740–1766, §3.1, <https://doi.org/10.1137/080733991>
