@@ -25,7 +25,8 @@ literature settles for tractable upper bounds such as the layerwise spectral-nor
 LipSDP.
 
 The source's own problem, LIP-CST, asks whether the constant is at most the bound. It is defined
-here as `lipCstDec`, beside the strict question `lipCstExceedsDec` that the target is about.
+here as `lipCstDec`, beside the strict question `lipCstExceedsDec` that this target is about.
+NP-hardness of `lipCstDec` itself is stated as a second, open target, `lipCst_npHard`.
 
 Encoding: an instance is a triple of dimensions, the two weight matrices as lists of rows of
 rationals, and the rational bound, decoded from a bitstring with the repository's canonical
@@ -124,7 +125,7 @@ here.
 **The original question.** Does many-one NP-hardness also hold for the at-most language
 `lipCstDec`, which asks whether
 $$\mathrm{Lip}_2(f) = \sup_{x \ne y} \frac{\|f(x) - f(y)\|_2}{\|x - y\|_2} \le \ell$$
-holds? The statement below does not assert it. The two languages have opposite answers on
+holds? The strict-exceedance target does not settle it. The two languages have opposite answers on
 well-formed instances, and a many-one reduction has to keep the answers, so the hardness of one does
 not follow by reversing the answers of the other. It does not follow either from the fact that an
 exact computation of $\mathrm{Lip}_2(f)$ answers both questions.
@@ -138,5 +139,19 @@ Source: A. Virmaux and K. Scaman, *Lipschitz regularity of deep neural networks:
 efficient estimation*, Advances in Neural Information Processing Systems 31 (NeurIPS 2018),
 3839–3848, Problem 1 (LIP-CST) and Theorem 2. -/
 public theorem_wanted lipCstExceeds_npHard : Cslib.Complexity.NPHard lipCstExceedsDec
+
+/-- **Open target: many-one NP-hardness of LIP-CST.** The target says that every decision problem
+in NP has a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `lipCstDec`.
+That problem accepts a bitstring exactly when it decodes to a well-formed instance, with rational
+matrices $W_1 \in \mathbb Q^{d_1 \times d_0}$ and $W_2 \in \mathbb Q^{d_2 \times d_1}$ and a
+rational bound $\ell \ge 0$, whose network $f(x) = W_2\,\mathrm{ReLU}(W_1 x)$ has Euclidean
+Lipschitz constant
+$$\mathrm{Lip}_2(f) = \sup_{x \ne y} \frac{\|f(x) - f(y)\|_2}{\|x - y\|_2} \le \ell.$$
+
+The target is open here: this file neither proves nor refutes it and makes no claim about whether
+it is settled elsewhere. The target for strict exceedance, `lipCstExceeds_npHard`, does not settle
+it: the two problems have opposite answers on well-formed instances, and a many-one reduction has to
+keep the answers. -/
+public theorem_wanted lipCst_npHard : Cslib.Complexity.NPHard lipCstDec
 
 end WantedExt.ComputerScience.MachineLearning.LipschitzNPHardWanted
