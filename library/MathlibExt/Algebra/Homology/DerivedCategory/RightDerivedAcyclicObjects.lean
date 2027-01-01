@@ -22,6 +22,7 @@ import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 
 For an additive left exact functor with enough injectives in its source,
 objects with vanishing positive right derived functors form an adapted class.
+For the total derived functor the source is a Grothendieck abelian category.
 A bounded-below cochain complex with acyclic terms computes its image in the
 unbounded derived category by applying the ordinary functor termwise.
 The comparison is the canonical cochain unit, so its cohomology retains the

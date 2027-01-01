@@ -17,9 +17,9 @@ import Mathlib.AlgebraicGeometry.Restrict
 /-!
 # Acyclic terms in small étale cohomology of an open restriction
 
-On an open subscheme, the ordinary sections of the actual inverse-image
-complex compute degree-one total cohomology when the inverse-image terms
-have vanishing positive right derived sections.
+On an open subscheme, the ordinary sections of the actual inverse-image complex of a
+bounded-below complex compute degree-one total cohomology when the inverse-image
+terms have vanishing positive right derived sections.
 -/
 
 noncomputable section
