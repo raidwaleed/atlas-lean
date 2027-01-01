@@ -15,7 +15,7 @@ Fix a reference type $x$ and, for $A \subseteq S$, let $[A]_t$ be the number of 
 $$ \frac{d}{dt}\mathbb E\big[[S]_t\big] = \sum_{G \subseteq S} \frac{\varrho_G}{2N}\Big(\mathbb E\big[[G]_t\,[\bar G]_t\big] - N\, \mathbb E\big[[S]_t\big]\Big). $$
 
    Hence the expectations of all partition products form a closed hierarchy, described exhaustively by a finite system of linear ODEs: the moment approach closes.
-2. *(Recombination and mutation.)* If at each site the rate of mutation to an allele is the same from every other allele (assumed here; not stated in the source), adding mutation adds only terms linear in partition products (single-site changes replace $[A_\ell]_t$ by $[A_\ell \setminus \{j\}]_t$ or by itself), so the moment system still closes.
+2. *(Recombination and mutation.)* If at each site the rate of mutation to an allele is the same from every other allele (assumed here; not stated in the source), adding mutation adds only terms linear in partition products (single-site changes replace $[A_\ell]_t$ by $[A_\ell \setminus \{j\}]_t$ or by itself).
 3. *(Recombination and resampling, two sites, $\mu = 0$, $b > 0$, $S = \{1,2\}$.)* Resampling makes the one-site marginals random, yet the two moments $\mathbb E\big[[1,2]_t\big]$ and $\mathbb E\big[[1]_t[2]_t\big]$ still form a finite closed linear system:
 
 $$\frac{d}{dt}\mathbb E\big[[1,2]_t\big] = \frac{\varrho_{\{1\}}}{N}\,\mathbb E\big[[1]_t[2]_t - N[1,2]_t\big], \qquad \frac{d}{dt}\mathbb E\big[[1]_t[2]_t\big] = \frac{b}{N}\,\mathbb E\big[N[1,2]_t - [1]_t[2]_t\big],$$
