@@ -25,6 +25,23 @@ with one number per job, which bounds the completion time of that job and whose 
 bound `K`, and a table of start times and machines, one row per job and one entry per stage. The
 certificate built from a feasible schedule lists the completion times themselves. Its start times
 are below `K` because the total completion time is at most `K`.
+
+## Bounds from an earlier proof
+
+An earlier proof in this file, at commit `10735b42e767408ec9523d2e249e9376727843c5`, also gave two
+bounds that the proof below does not need and does not repeat. Let `n` be the number of jobs and
+`r` the number of stages.
+
+* Replace every start time of a schedule by the number of distinct start times below it. This keeps
+  their order, so with the same machines the result is again a schedule. Its start times are below
+  `n * r`, and each of its completion times is at most the old one and at most `n * r`
+  (lines 580–592 there).
+* That proof used a longer certificate: indices with unary counts, the machines and new start
+  times, and all pairs `(j, t)` with `t` below the new completion time of job `j`. If the old total
+  completion time is at most `K`, its encoding has length at most `100 * (L + 1) ^ 5`, where `L` is
+  the length of any bit string that decodes to the instance (lines 710–714 and 852 there). This is
+  not the bound `12 * (L + 1) ^ 3` below, which is for the two-part certificate above and takes `L`
+  to be the length of the instance's own encoding.
 -/
 
 @[expose] public section
