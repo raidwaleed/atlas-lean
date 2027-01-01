@@ -36,7 +36,9 @@ Functions*, Journal of Integer Sequences 27 (2024), Article 24.6.2 (arXiv `2311.
 * `gibonacci_seed_lucas_like_identity` (Proposition 29): seed form of a Lucas-type product
   identity for two integer-indexed gibonacci sequences.
 * `generalizedFibonacci_function_deriv_re` (Theorem 15): real part of the derivative of the
-  generalized Fibonacci function at every integer `j`.
+  generalized Fibonacci function at every integer `j`. The contributor notes that the Binet
+  constants and the Fibonacci function in the section “Justification of the method” are read
+  from the journal’s TeX source.
 -/
 
 set_option autoImplicit false
