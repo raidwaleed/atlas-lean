@@ -15,16 +15,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- Divisible abelian groups have no maximal subgroups: [Maximal subgroups and divisible abelian groups](maximal-subgroups-and-divisible-abelian-groups.md)
+- Margulis–Soifer theorem: finitely generated linear groups that are not virtually soluble have maximal subgroups of infinite index: [SL_n(Z) has maximal subgroups of infinite index](../../linear-groups/subgroups-of-linear-groups/maximal-subgroups-of-linear-groups/special-linear-integers-has-infinite-ind-2.md), in its second sentence
+- Baer's theorem on the three types of finite primitive quotients: [Baer's theorem on finite primitive quotients](baer-theorem-on-finite-primitive-quotients.md)
+- Schmidt's theorem on groups all of whose maximal subgroups are nilpotent, that such a finite group is soluble: [Solubility of finite groups whose maximal subgroups are all nilpotent](schmidt-theorem-on-nilpotent-maximal-subgroups.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. Every finitely generated group has maximal subgroups containing any given proper subgroup
-2. Divisible abelian groups have no maximal subgroups
-3. Margulis–Soifer theorem: finitely generated linear groups that are not virtually soluble have maximal subgroups of infinite index
-4. Aschbacher's theorem on maximal subgroups of finite classical groups
-5. Wall's bound for the number of maximal subgroups of a soluble finite group, and the general bound of Liebeck, Pyber and Shalev
-6. Baer's theorem on the three types of finite primitive quotients
-7. Theorem that a finite group with a nilpotent maximal subgroup of odd order is soluble, after Thompson
-8. Schmidt's theorem on groups all of whose maximal subgroups are nilpotent
+2. Aschbacher's theorem on maximal subgroups of finite classical groups
+3. Wall's bound for the number of maximal subgroups of a soluble finite group, and the general bound of Liebeck, Pyber and Shalev; a part, a special case or a related result is on [Counterexamples to Wall's conjecture](../../subgroup-embedding/number-of-maximal-subgroups/maximal-subgroup-count-lt-order-refuted.md)
+4. Theorem that a finite group with a nilpotent maximal subgroup of odd order is soluble, after Thompson; a part, a special case or a related result is on [Baumann's theorem on simple groups with a nilpotent maximal subgroup](../../finite-simple-groups/simple-groups-with-a-nilpotent-maximal-subgroup/simple-with-nilpotent-maximal-is-psl2-ho.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
