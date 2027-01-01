@@ -15,6 +15,10 @@ No algorithm decides whether a history-deterministic vector addition system with
 - [A choice function resolves a VASS exactly when its choices are language-maximal](resolvers-make-language-maximal-choices.md)
 - [Boundedness of deterministic two-counter machines is Σ⁰₁-complete](../../../equivalence-of-models/counter-machines/boundedness-of-deterministic-two-counter-machines.md): item 2, undecidability of boundedness from two zero counters.
 
+## Proof sketch
+
+From a deterministic two-counter machine $M$ the source constructs a history-deterministic $2$-VASS, which simulates $M$ only weakly because it cannot test for zero. Its language is regular exactly when the run of $M$ visits only finitely many configurations, and whether this happens is [undecidable](../../../equivalence-of-models/counter-machines/boundedness-of-deterministic-two-counter-machines.md) (Section 5.3, proof of Theorem 20, pp. 14–15) (not read; unverified).
+
 ## Sources
 
 - S. Bose, D. Purser and P. Totzke, "History-deterministic vector addition systems", in *34th International Conference on Concurrency Theory (CONCUR 2023)*, LIPIcs 279, paper 18, 2023, doi:10.4230/LIPIcs.CONCUR.2023.18; read in arXiv:2305.01981v2, with the numbering and pages of that version: Section 5.3, pp. 14–15 (Theorem 20 and its proof, in both semantics).
