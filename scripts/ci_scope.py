@@ -44,17 +44,19 @@ GRAPH_FILES = frozenset({
 })
 
 
-# autoform, which ATLAS keeps in its own tree: its tests read only this folder, and the Lean build never reads it.
+# autoform, which ATLAS keeps in its own tree, which the Lean build never reads.
 ENGINE = "autoform"
-# What autoform's tests read or run them: its tree, the workflow that runs them (`repository integrity`), and the docs
-# pages its contributor commands' --help names, whose existence they check.
+# Its guide, whose commands, examples, schemas and links its tests check against the code.
+ENGINE_DOCS = "docs/autoform/"
+# What else autoform's tests read or run them: the workflow that runs them (`repository integrity`), and the docs pages
+# its commands' --help names, whose existence they check.
 ENGINE_TEST_INPUTS = (
     ".github/workflows/ci.yml",
     "docs/contributing/picking-work.md",
     "docs/contributing/reviewing.md",
     "docs/contributing/workflow.md",
     "docs/contributing/working.md",
-    "docs/graph/data.md",  # autoform/autoform_cli/README.md links its rendering-the-graph section, which a test checks
+    "docs/graph/data.md",
     "docs/infra/merging.md",
     "docs/infra/work-in-progress.md",
 )
@@ -127,7 +129,8 @@ def needs_site_tests(paths: list[str]) -> bool:
 
 
 def needs_autoform_tests(paths: list[str]) -> bool:
-    return not paths or any(engine(path) or path in ENGINE_TEST_INPUTS for path in paths)
+    return not paths or any(engine(path) or path.startswith(ENGINE_DOCS) or path in ENGINE_TEST_INPUTS
+                            for path in paths)
 
 
 def main(argv: list[str]) -> int:

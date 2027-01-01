@@ -10,7 +10,7 @@ written in the ordinary way, and deliberately reports nothing it cannot see
 rather than guessing.
 
 Indexing reads the whole Lean root or nothing (the user-facing rules are in
-``autoform_cli/reference/validation-and-audit.md``). Besides ``.lean`` files,
+``docs/autoform/validation-and-audit.md``). Besides ``.lean`` files,
 the walk reads only ``manifest.json``, to recognize the packet and passage
 folders the former skeleton and review commands wrote, and ``publication.json``,
 to recognize the folders ``render`` writes; every command skips the same

@@ -37,7 +37,7 @@ inequality. ATLAS waits longer before offering the task of stating it in Lean:
 the [job list](../contributing/picking-work.md#the-job-list) offers a statement
 task only once everything the statement needs is stated and everything the
 proof needs is proved
-([how readiness is derived](../../autoform/autoform_cli/reference/blueprint-format.md#assertions-and-derived-status)).
+([how readiness is derived](../autoform/blueprint-format.md#facts-and-status)).
 So the task appears only after the triangle inequality is proved, and whoever
 takes it can go straight on from the statement to the proof. A result already
 stated needs only the proof. Planned prerequisites count as missing, which is

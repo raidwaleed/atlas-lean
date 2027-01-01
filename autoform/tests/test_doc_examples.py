@@ -24,8 +24,8 @@ _EXAMPLE = Path("tests/fixtures/cabannes-thesis-project")
 
 
 def _cli_reference(repo_root: Path) -> list[Path]:
-    """The CLI reference: autoform_cli/README.md and its contract pages in autoform_cli/reference/."""
-    return [repo_root / "autoform_cli/README.md", *sorted((repo_root / "autoform_cli/reference").glob("*.md"))]
+    """The CLI reference: autoform_cli/README.md and the contract pages in docs/autoform/."""
+    return [repo_root / "autoform_cli/README.md", *sorted((repo_root / "../docs/autoform").glob("*.md"))]
 
 
 def test_the_example_is_the_partial_thesis_slice_its_readme_describes(repo_root: Path) -> None:
@@ -79,7 +79,9 @@ def test_the_example_renders_whole(repo_root: Path, tmp_path: Path) -> None:
 
 
 def _tracked_markdown(repo_root: Path) -> list[Path]:
-    listed = subprocess.run(["git", "ls-files", "*.md"], cwd=repo_root, capture_output=True, text=True, check=True)
+    """autoform's Markdown, and the pages in docs/autoform/ about it."""
+    listed = subprocess.run(["git", "ls-files", "*.md", ":(top)docs/autoform/*.md"], cwd=repo_root,
+                            capture_output=True, text=True, check=True)
     return [repo_root / name for name in listed.stdout.splitlines()]
 
 

@@ -185,7 +185,7 @@ class NeedsBuildTests(unittest.TestCase):
 
     def test_autoform_tests_run_on_its_tree_and_workflow_only(self):
         self.assertTrue(ci_scope.needs_autoform_tests([]))
-        for path in ENGINE + list(ci_scope.ENGINE_TEST_INPUTS):
+        for path in ENGINE + ["docs/autoform/outputs.md"] + list(ci_scope.ENGINE_TEST_INPUTS):
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_autoform_tests([path]))
                 self.assertTrue(ci_scope.needs_autoform_tests(SKIPPED + BUILT + [path]))

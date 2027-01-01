@@ -21,7 +21,7 @@ change, [what to leave to the tools](#what-the-tools-own) and
   which dependencies:
   [Statement and proof prerequisites](pages.md#statement-and-proof-prerequisites)).
 - `autoform/`: autoform's
-  [blueprint format](../../autoform/autoform_cli/reference/blueprint-format.md),
+  [blueprint format](../autoform/blueprint-format.md),
   which these guides extend only where ATLAS needs it; add missing format
   features in `autoform/`.
 
@@ -108,7 +108,7 @@ Merges that touch these files have checks of their own:
 
 `autoform render` writes the data that a website needs to show the graph: the map, in
 `dependencies/map/data/`, and the dependency catalog, `dependencies/index.json`
-([what each holds](../../autoform/autoform_cli/reference/site.md#files-render-writes)). To
+([what each holds](../autoform/outputs.md#render)). To
 make them at a commit X, use a dedicated checkout of X, because `lean-facts` rewrites pages and
 annotations ([What the tools own](#what-the-tools-own)). You need Python 3.11 to 3.14, uv and
 the toolchain in `lean-toolchain`. In Bash:

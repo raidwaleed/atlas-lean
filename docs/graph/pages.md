@@ -101,7 +101,7 @@ require a sweep of untouched pages on `main`. A page you add by hand also needs
   on unpaired delimiters or `$` attached to TeX-shaped text. Put an inline
   formula wider than its paragraph in a scrolling display, and use
   only supported commands
-  ([MathJax](../../autoform/autoform_cli/reference/site.md#mathjax)).
+  ([MathJax](../autoform/validation-and-audit.md#validation)).
 - **Prose is timeless.** Don't describe library state ("not formalized yet");
   dated status lines are fine.
 - **`## Informally uses`** lists existing pages (never itself) used by the
@@ -113,7 +113,7 @@ require a sweep of untouched pages on `main`. A page you add by hand also needs
 Run `autoform search graph '<words>'` with distinctive statement words, and
 again by Lean name if known. Matching is literal AND across title, Lean name,
 path, statement and ancestor titles, with no synonyms or prefixes
-([search contract](../../autoform/autoform_cli/reference/search.md#search-contract)).
+([search contract](../autoform/outputs.md#search)).
 Each search reads the whole graph and takes minutes. To try other words,
 `git grep -l -i -F --all-match -e '<word>' -e '<word>' -- graph/roadmap` lists
 in seconds, unranked, the pages whose Markdown holds every word as typed.
@@ -126,7 +126,7 @@ Treat a result as new only if retries with fewer words and the usual alternate
 names of its objects find no page stating it. Bound output with `--limit` (never `head`) and narrow truncated queries.
 `autoform ranked-search graph --draft PAGE --lean-root . --exclude library/tests`
 also ranks possible prerequisites without needing every word. Add `--duplicates`
-to put close matches first ([ranked search](../../autoform/autoform_cli/reference/search.md#ranked-search)).
+to put close matches first ([ranked search](../autoform/outputs.md#ranked-search)).
 Don't substitute a more general, special-case or similar page; link it where
 used.
 

@@ -317,10 +317,12 @@ _CONTRIBUTOR_COMMANDS = [
 
 
 @pytest.mark.parametrize(
-    "command", [(group,) for group in ("task", "submission", "review", "board", "merge")] + _CONTRIBUTOR_COMMANDS
+    "command",
+    [(command,) for command in ("task", "submission", "review", "board", "merge",
+                                "check", "audit", "search", "ranked-search", "move", "render")] + _CONTRIBUTOR_COMMANDS,
 )
-def test_each_contributor_command_names_its_docs_pages(command: tuple[str, ...], repo_root: Path, capsys) -> None:
-    """`--help` ends each contributor command's description with one `Docs:` line, whose pages exist."""
+def test_each_command_names_its_docs_pages(command: tuple[str, ...], repo_root: Path, capsys) -> None:
+    """`--help` ends each command's description with one `Docs:` line, whose pages exist."""
     with pytest.raises(SystemExit) as done:
         main([*command, "--help"])
     assert done.value.code == 0

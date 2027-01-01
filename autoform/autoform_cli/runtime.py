@@ -2,7 +2,7 @@
 
 This module copies the validated canonical graph into a stable in-memory
 contract for read-only consumers. The user-facing rules are the runtime
-contract in ``autoform_cli/reference/runtime-and-publication.md``.
+contract in ``docs/autoform/outputs.md``.
 
 The schema ``autoform-runtime/v6`` is deeply immutable, and its declared
 authority is ``markdown-articles``: the adapter copies hierarchy, typed

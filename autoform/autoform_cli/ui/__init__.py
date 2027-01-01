@@ -8,6 +8,5 @@ but not each other in a cycle.
 check prints render's publication_issues, so a change here to what render
 captures, which pages it checks, or its formula warnings changes check's
 documented output: update "Validation" in
-autoform_cli/reference/validation-and-audit.md and the graph's data page,
-autoform_cli/reference/site.md, with it. The tests are in tests/ui/.
+docs/autoform/validation-and-audit.md with it. The tests are in tests/ui/.
 """

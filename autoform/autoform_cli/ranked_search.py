@@ -1,7 +1,8 @@
 """Ranked search for articles and Lean declarations a statement, concept or draft may restate or use.
 
 ``autoform search`` requires a match for each search term. ``ranked-search`` also finds partial matches and uses
-links and names in proofs to suggest prerequisites. See ``reference/search.md`` for the command and its limits.
+links and names in proofs to suggest prerequisites. See ``docs/autoform/outputs.md`` for the command and its
+limits.
 
 Articles are the Markdown pages the graph reader finds below ``roadmap/`` except READMEs, whose titles supply
 folder names. Declarations are those :func:`autoform_cli.lean.index_project` finds below ``--lean-root``, structure

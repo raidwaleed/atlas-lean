@@ -13,7 +13,7 @@ reads as it is:
 The book of MkDocs pages render once wrote is gone. Each article keeps the address the book gave it, its route,
 which the catalog, the map and the move ledger name, and the book's reading order still orders the catalog and the
 map's search (:mod:`~autoform_cli.ui.vault_pages`, :mod:`~autoform_cli.ui.book_order`). The user-facing rules are in
-``autoform_cli/reference/runtime-and-publication.md``.
+``docs/autoform/outputs.md``.
 """
 
 from __future__ import annotations

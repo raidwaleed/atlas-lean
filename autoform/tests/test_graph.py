@@ -2158,7 +2158,7 @@ def test_check_warns_about_a_declaration_command_with_no_caption(
 
 def test_the_validation_reference_lists_every_command_render_captions(repo_root: Path) -> None:
     """New PR Reviewer on #526: a label added later would leave the reference's list stale."""
-    reference = (repo_root / "autoform_cli/reference/validation-and-audit.md").read_text(encoding="utf-8")
+    reference = (repo_root / "../docs/autoform/validation-and-audit.md").read_text(encoding="utf-8")
     listed = re.search(r"is\s+none of (.*?): render captions", reference, re.S)
     assert listed is not None
     assert set(re.findall(r"`(\w+)`", listed.group(1))) == set(DECLARATION_LABELS)
