@@ -10,7 +10,7 @@ The cited proof is conditional on three unproved analytic inputs: the normalized
 
 ## Proof depends on
 
-- [Two primes in infinitely many translates of an admissible 40-tuple](openai2026-dhl.md)
+- [Two primes in infinitely many translates of an admissible 40-tuple (claimed; open)](openai2026-dhl.md)
 - [The explicit 40-tuple is admissible](tuple186-admissible.md)
 - [The explicit 40-tuple has distinct entries](tuple186-injective.md)
 - [The entries of the explicit 40-tuple lie between 0 and 186](tuple186-bounds.md)
