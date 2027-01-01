@@ -4,7 +4,7 @@ For a class $R$ of relative pairs (full siblings, half-siblings, parent–offspr
 
 $$\hat h^2_R = \frac{\rho_R}{a_R}.$$
 
-Assume random mating, loci that are unlinked and in linkage equilibrium (assumed here; source not consulted; with linked loci the additive-by-additive coefficient need not be $a_R^2$), and a phenotype with standardized variance components $h^2$ (additive), $d^2$ (dominance), $\varepsilon^2$ (additive-by-additive epistasis) and a class-specific shared-environment correlation $c_R$. Then
+Assume random mating, loci in linkage equilibrium and, for the $a_R\,\varepsilon^2$ term, unlinked loci (assumed here; source not consulted; with linked loci the additive-by-additive coefficient need not be $a_R^2$, as for full siblings, while for parent–offspring pairs it is $a_R^2$ with linked loci too), and a phenotype with standardized variance components $h^2$ (additive), $d^2$ (dominance), $\varepsilon^2$ (additive-by-additive epistasis) and a class-specific shared-environment correlation $c_R$. Then
 
 $$\mathbb E\,\hat h^2_R \approx h^2 + \frac{u_R}{a_R}\,d^2 + a_R\,\varepsilon^2 + \frac{c_R}{a_R},$$
 
