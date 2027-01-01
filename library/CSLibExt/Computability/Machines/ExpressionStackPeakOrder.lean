@@ -49,6 +49,21 @@ def code {A : Type*} : Expr A → List (A ⊕ Bool)
   | .lit a => [.inl a]
   | .bin b l r => (if b then code r++code l else code l++code r)++[.inr b]
 
+/-- **Postfix code starts with a push.** For every expression tree `t`, the first instruction of
+`code t` pushes a literal.
+
+Derived here. -/
+theorem code_eq_push_cons {A : Type*} (t : Expr A) :
+    ∃ (a : A) (w : List (A ⊕ Bool)), code t = .inl a :: w := by
+  induction t with
+  | lit a => exact ⟨a, [], rfl⟩
+  | bin b l r il ir =>
+    obtain ⟨a, u, hl⟩ := il
+    obtain ⟨c, v, hr⟩ := ir
+    cases b
+    · exact ⟨a, u ++ code r ++ [.inr false], by simp [code, hl]⟩
+    · exact ⟨c, v ++ code l ++ [.inr true], by simp [code, hr]⟩
+
 /-- **Execute postfix instructions, recording the stack height after each push.**
 A push puts the literal on top of the stack and replaces the recorded value by its maximum
 with the new height; a combine pops two entries, pushes their combination and leaves the
