@@ -1,19 +1,14 @@
-# Weak and almost-everywhere convergence imply strong convergence at lower exponents
+# Strong convergence at lower exponents from weak and almost-everywhere convergence
 
-Let $A\subseteq\mathbb R^n$ be Lebesgue measurable with $|A|<\infty$, and let $1<p<\infty$. Suppose that $f_j$ and $f$ belong to real $L^p(A)$, that $f_j\rightharpoonup f$ in $L^p(A)$, and that $f_j(x)\to f(x)$ for almost every $x\in A$. Then for each $1<q<p$,
+Let $A\subseteq\mathbb R^n$ be Lebesgue measurable with finite [volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md), $|A|<\infty$, and let $1<p<\infty$. Suppose that $f_j$ and $f$ belong to real [$L^p(A)$](../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md), that $f_j\rightharpoonup f$ in $L^p(A)$, that is, against every element of the [dual space](../../../Topology/topological-modules/dual-space.md), and that $f_j(x)\to f(x)$ for [almost every](../../measures/measures-and-countable-additivity/measures/ae.md) $x\in A$. Then for each $1<q<p$,
 
 $$
  \lim_{j\to\infty}\|f_j-f\|_{L^q(A)}=0.
 $$
 
-## Depends on
+## Proof sketch
 
-- [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
-- [The space $L^p$ of a measure](../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)
-- [Almost everywhere](../../measures/measures-and-countable-additivity/measures/ae.md)
-
-## Proof depends on
+(outline; not compared with the source's proof)
 
 - [Triangle inequality for the $L^p$ seminorm](../triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md)
 - [Weakly convergent sequences are norm-bounded](../../../Analysis/banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/bdd-above-norm-range-of-forall-tendsto.md): the input norms have a common bound $M$.
@@ -24,7 +19,7 @@ $$
 
 ## Sources
 
-- Juha Kinnunen, *Real Analysis*, Aalto University, 2026, [§5.4, Theorem 5.29, pp. 142–143](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=145), including the [distribution bound and truncated dominated-convergence step, p. 143](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=146); [§2.2, Lemma 2.20, p. 44](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=47) (Cavalieri’s principle for powers).
+- Juha Kinnunen, *Real Analysis*, Aalto University, 2026, [§5.4, Theorem 5.29, pp. 142–143](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=145), including the [distribution bound and truncated dominated-convergence step, p. 143](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=146); [§2.2, Lemma 2.20, p. 44](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=47) (Cavalieri’s principle for powers) (not read; unverified).
 
 ## Related topics
 
