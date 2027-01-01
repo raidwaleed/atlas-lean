@@ -14,7 +14,7 @@ This does not require $f$ to be nonnegative and does not assert that $\psi$ exte
 
 ## Proof depends on
 
-- [Harmonic functions on simply connected domains are real parts](../../exists-differentiable-on-re-eq-of-harmon.md)
+- [Real harmonic functions on simply connected plane domains are real parts of holomorphic functions](../../exists-differentiable-on-re-eq-of-harmon.md)
 - [A holomorphic primitive for the nonresidue Laurent terms](primitive-of-nonresidue-laurent-terms.md)
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 

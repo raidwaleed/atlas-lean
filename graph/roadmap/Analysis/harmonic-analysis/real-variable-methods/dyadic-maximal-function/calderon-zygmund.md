@@ -1,10 +1,14 @@
 # Calderón–Zygmund decomposition, dyadic form
 
-Let $f \colon \mathbb{R} \to E$ with $\|f\|$ a.e. measurable and $\int \|f\| < \infty$, let $c \ne 0$, and let $\Omega = \{M_d f > c\}$. Then:
+Let $f \colon \mathbb{R} \to E$ with $\|f\|$ a.e. measurable and $\int \|f\| < \infty$, let $0 < c \le \infty$, and let $\Omega = \{M_d f > c\}$ (for $c = \infty$ this set is empty, and $\infty \cdot 0 = 0$). Then:
 
 1. $c\,|\Omega| \le \int \|f\|$;
 2. $\|f(x)\| \le c$ for almost every $x \notin \Omega$;
 3. every $x \in \Omega$ has a [stopping level](is-stopping-level.md) $k$, and the level-$k$ dyadic interval $Q \ni x$ satisfies $c < \frac{1}{|Q|} \int_Q \|f\| \le 2c$, lies in $\Omega$, and is the stopping interval of each of its points.
+
+## Remarks
+
+The source's claims beyond the statement above.
 
 By item 3, and since two stopping intervals are equal or disjoint, the stopping intervals form a partition $\Omega = \bigsqcup_j Q_j$ into maximal dyadic intervals, with $\sum_j |Q_j| = |\Omega| \le \|f\|_1 / c$. This is the construction in the proof of T. Hytönen, *Dyadic analysis and weights*, lecture notes, University of Helsinki, version of 2 May 2014, Proposition 7.11, in dimension $d = 1$, where $2^d \lambda = 2\lambda$.
 

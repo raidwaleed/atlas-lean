@@ -1,4 +1,4 @@
-# Harmonic functions on simply connected domains are real parts
+# Real harmonic functions on simply connected plane domains are real parts of holomorphic functions
 
 Let
 $\Omega \subseteq \mathbb{C}$ be a simply connected open set and let $u : \mathbb{C} \to \mathbb{R}$
