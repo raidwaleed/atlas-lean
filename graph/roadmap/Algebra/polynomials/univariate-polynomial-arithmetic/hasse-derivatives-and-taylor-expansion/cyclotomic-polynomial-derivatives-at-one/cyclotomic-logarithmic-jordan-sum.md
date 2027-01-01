@@ -8,22 +8,21 @@ $$
 L_k(\Phi_n)(1)=\sum_{j=1}^k \frac{B_j^+\,s(k,j)}{j}J_j(n).
 $$
 
-## Depends on
+The same holds over every field of characteristic zero, with the $n$th cyclotomic polynomial over it; this extension is derived here.
 
-- [Cyclotomic polynomial via the primitive complex roots](../../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial.md)
-- [Higher logarithmic derivatives of a nonzero rational function](higher-logarithmic-derivative.md)
-- [Bernoulli numbers and polynomials](../../../../../NumberTheory/special-numbers/bernoulli-numbers/README.md), with the value at one (`Polynomial.bernoulli_eval_one` and `bernoulli'_one` in Mathlib)
-- [Signed Stirling numbers of the first kind](../../../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-numbers-of-the-first-kind/signed-stirling-first.md)
-- [Falling factorial in terms of signed Stirling numbers](../../../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-numbers-of-the-first-kind/desc-pochhammer-eq-sum-signed-stirling-f.md)
-- [Jordan's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/jordan-s-totient-function/jordan-totient.md)
+## Proof sketch
 
-## Proof depends on
+The proof uses:
 
 - [Möbius reduction of cyclotomic logarithmic derivatives to geometric sums](cyclotomic-geometric-reduction.md), with $P_d(X)=\sum_{a=0}^{d-1}X^a$. The divisor $d=1$ has $P_1=1$, $L_k(P_1)(1)=0$ for every $k\ge 1$ and $1^j-1=0$ for every $1\le j\le k$.
+
+## Informally uses
+
+- [Cyclotomic polynomial via the primitive complex roots](../../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial.md)
+- [Bernoulli numbers and polynomials](../../../../../NumberTheory/special-numbers/bernoulli-numbers/README.md), with the value at one (`Polynomial.bernoulli_eval_one` and `bernoulli'_one` in Mathlib)
+- [Falling factorial in terms of signed Stirling numbers](../../../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-numbers-of-the-first-kind/desc-pochhammer-eq-sum-signed-stirling-f.md)
 - [Logarithmic derivatives of a geometric sum in terms of its roots](geometric-root-sum.md) for $d\ge 2$.
 - [Lehmer's evaluation of the sum over nontrivial roots of unity](lehmer-geometric-evaluation.md) for $d\ge 2$.
-- [Möbius inversion for divisor sums](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
-- [Möbius sum for Jordan's totient](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/jordan-s-totient-function/jordan-totient-eq-sum-moebius.md)
 
 ## Sources
 

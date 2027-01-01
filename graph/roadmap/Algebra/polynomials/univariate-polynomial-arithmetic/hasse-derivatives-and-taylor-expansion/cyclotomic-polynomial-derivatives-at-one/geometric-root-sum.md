@@ -12,14 +12,12 @@ $$
 L_k(P_d)(1)=-(k-1)!\,\sigma_k(d).
 $$
 
-## Depends on
+The same holds for $d=1$, where both sides are $0$, and for a primitive $d$th root of unity in any field; this extension is derived here.
+
+## Informally uses
 
 - [Polynomials in one variable](../../polynomial-ring.md)
-- [Higher logarithmic derivatives of a nonzero rational function](higher-logarithmic-derivative.md)
 - [Cyclotomic polynomial via the primitive complex roots](../../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial.md)
-
-## Proof depends on
-
 - [Logarithmic derivative of a product](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/logarithmic-derivative-of-a-product.md)
 
 ## Sources
