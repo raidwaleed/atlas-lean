@@ -5,3 +5,6 @@ Partially ordered sets in which any two elements have a meet, seen also as commu
 Mathematics Subject Classification (MSC2020): 06A12.
 
 - [Semilattices: core results](core-results.md)
+- [The free semilattice on a set](free-semilattice.md)
+- [Subdirectly irreducible semilattices](subdirectly-irreducible-semilattices.md)
+- [Algebraic lattices and ideals of join semilattices](algebraic-lattices-as-ideal-lattices.md)
