@@ -12,7 +12,7 @@ $(Pf)(x) = \sum_{y \in X} P(x, y) f(y)$, and let $D = \operatorname{diag}(\pi)$.
 2. There are real numbers $\lambda_1, \ldots, \lambda_{|X|}$ and functions
    $f_1, \ldots, f_{|X|} : X \to \mathbb{R}$, orthonormal for $\langle \cdot, \cdot \rangle_\pi$
    (so they form a basis of $\mathbb{R}^X$), with $P f_j = \lambda_j f_j$ for every $j$.
-3. These functions satisfy, for every integer $t \ge 0$ and all $x, y \in X$,
+3. All numbers and functions as in item 2 satisfy, for every integer $t \ge 0$ and all $x, y \in X$,
 
     $$\frac{P^t(x, y)}{\pi(y)} = \sum_{j=1}^{|X|} f_j(x) f_j(y) \lambda_j^t ,$$
 
@@ -21,17 +21,13 @@ $(Pf)(x) = \sum_{y \in X} P(x, y) f(y)$, and let $D = \operatorname{diag}(\pi)$.
 4. The family can be chosen with $f_1 = \mathbf{1}$, the constant function $1$, and
    $\lambda_1 = 1$.
 
-When $|X| = 1$, $P = (1)$, $\pi = (1)$, and the families in item 2 are $f_1 = \mathbf{1}$ and
-$f_1 = -\mathbf{1}$, both with $\lambda_1 = 1$.
+In particular, when $|X| = 1$, $P = (1)$, $\pi = (1)$, and the families in item 2 are $f_1 = \mathbf{1}$ and
+$f_1 = -\mathbf{1}$, both with $\lambda_1 = 1$: item 2 asks for
+$f_1^2 = 1$ and $f_1 = \lambda_1 f_1$.
 
-## Depends on
+## Proof sketch
 
-- [Stochastic matrix](../../../stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
-- [Detailed balance](../../../finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/is-detailed-balance.md)
-
-## Proof depends on
-
-- [Spectral theorem for Hermitian matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-hermitian-matrices.md)
+The proof uses [Spectral theorem for Hermitian matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-hermitian-matrices.md).
 
 ## Sources
 
