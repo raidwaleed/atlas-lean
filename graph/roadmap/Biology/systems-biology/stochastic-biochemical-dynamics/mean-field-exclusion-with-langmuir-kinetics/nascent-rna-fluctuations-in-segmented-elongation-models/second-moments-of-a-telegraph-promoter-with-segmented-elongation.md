@@ -10,6 +10,8 @@ $$\mathrm{Var}(n_0) = \langle n_0 \rangle^2 \beta, \qquad \mathrm{Cov}(n_0, n_i)
 
 and every variance has the form "Poisson term plus promoter term", e.g. $\mathrm{Var}(n) = \langle n \rangle + \langle n \rangle^2 \alpha \beta f_{MM}$ with an explicit function $f_{MM}$ of $\alpha, \theta$, $\tau_p/\tau_m$ and $L$.
 
+Only the parameter $\beta$ needs $s_u > 0$. For $s_u = 0 < s_b$ the off state with no transcripts is absorbing, and $C = 0$.
+
 ## Depends on
 
 - [The telegraph model with segmented elongation](telegraph-model-of-segmented-elongation.md)
