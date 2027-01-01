@@ -1,6 +1,6 @@
 # The modular curve $X(2)$ and its cusp discs
 
-Let $\mathbb H$ be the complex upper half-plane, with $\mathrm{SL}_2(\mathbb Z)$ acting by Möbius transformations, and let
+Let $\mathbb H$ be the complex upper half-plane, with $\mathrm{SL}_2(\mathbb R)$, and so its subgroup $\mathrm{SL}_2(\mathbb Z)$, acting by Möbius transformations, and let
 
 $$
 \Gamma(2)=\left\{\begin{pmatrix}a&b\\c&d\end{pmatrix}\in\mathrm{SL}_2(\mathbb Z):a\equiv d\equiv1,\ b\equiv c\equiv0\bmod2\right\}.
