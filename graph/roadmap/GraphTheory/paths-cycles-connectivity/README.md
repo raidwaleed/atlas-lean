@@ -16,6 +16,8 @@ Mathematics Subject Classification (MSC2020): 05C38.
 - [Incident minima of spanning trees](incident-minima-of-spanning-trees/README.md)
 - [Square of a graph](square-of-a-graph/README.md)
 - [Fleischner's theorem](fleischner-s-theorem/README.md)
+- [Dirac's theorem on long cycles in finite 2-connected graphs](dirac-long-cycles.md)
+- [Two longest paths in a finite connected graph](two-longest-paths.md)
 - [Trees](trees/README.md)
 - [Bondy–Chvátal degree-sum closure](bondy-chvatal/README.md)
 - [Path decompositions of hypercube edges](hypercube-path-decomposition/README.md)
