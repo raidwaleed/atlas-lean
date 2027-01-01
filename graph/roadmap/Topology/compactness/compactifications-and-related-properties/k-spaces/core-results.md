@@ -14,15 +14,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- Hausdorff k-spaces as Hausdorff quotients of topological sums of compact Hausdorff spaces: [Hausdorff k-spaces and quotients of sums of compact Hausdorff spaces](hausdorff-k-spaces-and-quotients-of-sums.md)
+- $k_\omega$-spaces and their finite products: [Finite products of $k_\omega$-spaces](finite-products-of-k-omega-spaces.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. First-countable spaces and locally compact spaces are k-spaces
-2. Hausdorff k-spaces as Hausdorff quotients of topological sums of compact Hausdorff spaces
-3. k-ification of a Hausdorff space as a coreflection onto the k-spaces
-4. Michael's characterisation of local compactness by k-space products
-5. Equivalence of the compact-domain equalizer test for weak Hausdorffness with closedness of the diagonal in the k-product
-6. Cartesian closedness of the category of compactly generated spaces
-7. $k_\omega$-spaces and their finite products
+2. k-ification of a Hausdorff space as a coreflection onto the k-spaces; a part, a special case or a related result is on [Adj](../../../not-yet-classified/generated-by/adj.md)
+3. Michael's characterisation of local compactness by k-space products
+4. Equivalence of the compact-domain equalizer test for weak Hausdorffness with closedness of the diagonal in the k-product; a part, a special case or a related result is on [U Weak Hausdorff Space iff is Closed equalizer](../../../not-yet-classified/weak-hausdorff-space/u-weak-hausdorff-space-iff-is-closed-equ.md)
+5. Cartesian closedness of the category of compactly generated spaces
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
