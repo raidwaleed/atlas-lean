@@ -26,7 +26,7 @@ For example, with $E$ binary and $\varphi = E(x, y) \vee \exists z\,(E(x, z) \we
 
 ## Remarks
 
-Libkin forms $[\mathrm{lfp}_{R, \bar x}\, \varphi](\bar t)$ for formulas $\varphi$ whose free first-order variables are among $x_1, \dots, x_k$, and allows terms for $\bar t$; here further free variables are allowed. The remark on p. 184 of the book allows them as well, with the same meaning.
+Libkin forms $[\mathrm{lfp}_{R, \bar x}\, \varphi](\bar t)$ for formulas $\varphi$ whose free first-order variables are among $x_1, \dots, x_k$, and allows terms for $\bar t$; here further free variables are allowed. The remark on p. 184 of the book allows them as well, with the same meaning. Libkin states monotonicity as Lemma 10.7, with the induction on the formula left to the reader, and proves the iteration description as Theorem 10.2.
 
 ## Related topics
 
