@@ -14,6 +14,8 @@ $$
 \sum_{t \lt T}\ell_t(x_{t+1}) \le \sum_{t \lt T}\ell_t(u) + \psi(u) - \psi(x_0).
 $$
 
+In words: the hypothetical sequence $x_1, x_2, \ldots$, which plays the leader including the current loss, has total loss at most that of $u$ plus $\psi(u) - \psi(x_0)$.
+
 For $T = 0$ this holds since $x_0$ minimizes $\psi$ over $K$. For the step from $T$ to $T+1$, apply the bound for $T$ to the point $x_{T+1}$ and add $\ell_T(x_{T+1})$ to both sides. The right side is then the value of $\psi + \sum_{s \le T}\ell_s$ at $x_{T+1}$, minus $\psi(x_0)$. Since $x_{T+1}$ minimizes this function over $K$, its value there is at most its value at $u$. The stated inequality follows by adding $\sum_{t \lt T}\big(\ell_t(x_t) - \ell_t(x_{t+1})\big)$ to both sides.
 
 ## Sources
