@@ -48,6 +48,16 @@ and a uniform bound on the total variation of $u_k(\cdot, t)$ for $0 \le t \le T
 assumes bounded almost everywhere convergence (Section 2.2, p. 4, Assumption 1 and Theorem 1, p. 5 of
 arXiv:2206.10943v1).
 
+**General form.** The conclusion holds for every fixed stencil and under weaker assumptions. Let $f : \mathbb{R} \to \mathbb{R}$
+be continuous and let a scheme for $u_t + f(u)_x = 0$ be in conservation form,
+$U_j^{n+1} = U_j^n - \lambda\big(F(U_{j-p}^n, \dots, U_{j+q}^n) - F(U_{j-p-1}^n, \dots, U_{j+q-1}^n)\big)$ with fixed
+$\lambda = \Delta t/\Delta x$, whose numerical flux $F$ is Lipschitz and consistent, $F(u, \dots, u) = f(u)$. Suppose that along a
+sequence $\Delta x \to 0$ the piecewise-constant approximations are uniformly bounded and converge in
+$L^1_{\mathrm{loc}}(\mathbb{R} \times [0, \infty))$ to a function $u$, with initial data converging in
+$L^1_{\mathrm{loc}}(\mathbb{R})$ to $u_0$. Then $u$ is a weak solution of the conservation law with initial data $u_0$, in the
+integral sense above. The proof multiplies the scheme by a test function, sums by parts using the conservation form, and passes
+to the limit using consistency and the Lipschitz bound.
+
 Other pages state these related results: the
 [Crandall–Majda convergence of monotone schemes](crandall-majda-convergence-of-monotone-schemes.md) to the entropy
 solution, the [discrete entropy inequalities of E-schemes](osher-e-schemes-and-discrete-entropy-inequality.md), and
