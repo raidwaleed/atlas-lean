@@ -9,10 +9,12 @@ By the rate-of-polarization theorem at least $RN$ indices satisfy $Z(W_N^{(i)}) 
 ## Depends on
 
 - [Polar codes and successive cancellation decoding](polar-codes-and-successive-cancellation-decoding.md)
-- [Binary memoryless symmetric channels, symmetric capacity and the Bhattacharyya parameter](bhattacharyya-parameter-and-symmetric-capacity.md)
+- [Binary-input memoryless symmetric channels](bhattacharyya-parameter-and-symmetric-capacity.md)
+- [Symmetric capacity of a binary-input channel](symmetric-capacity-of-a-binary-input-channel.md)
 
 ## Proof depends on
 
+- [Bhattacharyya parameter of a binary-input channel](bhattacharyya-parameter.md)
 - [Arikan-Telatar: rate of polarization](rate-of-channel-polarization.md)
 - [Shannon's channel coding theorem, achievability](../shannon-s-channel-coding-theorem/channel-coding-achievability.md)
 

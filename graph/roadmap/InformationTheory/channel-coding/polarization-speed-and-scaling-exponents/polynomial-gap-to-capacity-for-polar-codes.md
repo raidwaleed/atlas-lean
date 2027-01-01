@@ -9,11 +9,13 @@ Quantify the martingale convergence: for the potential $T_j = \sqrt{Z_j(1 - Z_j)
 ## Depends on
 
 - [Scaling exponent of polar codes](scaling-exponent-of-a-code-family.md)
-- [Binary memoryless symmetric channels, symmetric capacity and the Bhattacharyya parameter](bhattacharyya-parameter-and-symmetric-capacity.md)
+- [Binary-input memoryless symmetric channels](bhattacharyya-parameter-and-symmetric-capacity.md)
+- [Symmetric capacity of a binary-input channel](symmetric-capacity-of-a-binary-input-channel.md)
 - [Polar codes and successive cancellation decoding](polar-codes-and-successive-cancellation-decoding.md)
 
 ## Proof depends on
 
+- [Bhattacharyya parameter of a binary-input channel](bhattacharyya-parameter.md)
 - [Polar codes achieve the capacity of BMS channels](polar-codes-achieve-symmetric-capacity.md)
 
 ## Sources

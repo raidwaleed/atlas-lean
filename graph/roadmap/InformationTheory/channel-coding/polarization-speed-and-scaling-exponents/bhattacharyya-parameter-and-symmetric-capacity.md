@@ -1,16 +1,16 @@
-# Binary memoryless symmetric channels, symmetric capacity and the Bhattacharyya parameter
+# Binary-input memoryless symmetric channels
 
-A *binary-input memoryless symmetric (BMS) channel* $W : \{0,1\} \to \mathcal{Y}$ is a transition kernel $W(y \mid x)$ with finite (or countable) output alphabet admitting an involution $\pi$ of $\mathcal{Y}$ with $W(y \mid 1) = W(\pi(y) \mid 0)$. Its *symmetric capacity* is
+Let $\mathcal{Y}$ be any set. A *binary-input channel* $W : \{0,1\} \to \mathcal{Y}$ with output alphabet $\mathcal{Y}$ consists of two probability mass functions $W(\cdot \mid 0)$ and $W(\cdot \mid 1)$ on $\mathcal{Y}$: for each input $x \in \{0,1\}$ the masses satisfy $W(y \mid x) \ge 0$ and $\sum_{y \in \mathcal{Y}} W(y \mid x) = 1$. It is *symmetric*, and is then called a *binary-input memoryless symmetric (BMS) channel*, when there is an involution $\pi$ of $\mathcal{Y}$, that is, a map $\pi : \mathcal{Y} \to \mathcal{Y}$ with $\pi(\pi(y)) = y$ for every $y$, such that
 
 $$
-I(W) = \sum_{y}\sum_{x \in \{0,1\}} \tfrac12 W(y \mid x) \log_2 \frac{W(y \mid x)}{\tfrac12 W(y \mid 0) + \tfrac12 W(y \mid 1)},
+W(y \mid 1) = W(\pi(y) \mid 0) \qquad \text{for every } y \in \mathcal{Y}.
 $$
 
-which equals its Shannon capacity, and its *Bhattacharyya parameter* is $Z(W) = \sum_y \sqrt{W(y \mid 0)\, W(y \mid 1)} \in [0,1]$, an upper bound on the error probability of maximum-likelihood decoding of one uniformly random bit.
+See [Symmetric capacity of a binary-input channel](symmetric-capacity-of-a-binary-input-channel.md) and [Bhattacharyya parameter of a binary-input channel](bhattacharyya-parameter.md) for two numbers attached to such a channel, and [Synthesized polar subchannels](synthesized-polar-subchannels.md) for the product law of several uses of it.
 
-## Depends on
+## Remarks
 
-- [Maximum mutual information of weakly symmetric channels](../capacity-of-bsc-bec-and-symmetric-channels.md)
+The identity is an involution, so a channel with $W(y \mid 0) = W(y \mid 1)$ for every $y$ is symmetric. These remarks are not part of the formal statement.
 
 ## Sources
 

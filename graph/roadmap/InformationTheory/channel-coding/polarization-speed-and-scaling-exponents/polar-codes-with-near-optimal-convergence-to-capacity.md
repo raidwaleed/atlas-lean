@@ -8,7 +8,8 @@ Use a polar-like recursive construction with multiple carefully chosen large loc
 
 ## Depends on
 
-- [Binary memoryless symmetric channels, symmetric capacity and the Bhattacharyya parameter](bhattacharyya-parameter-and-symmetric-capacity.md)
+- [Binary-input memoryless symmetric channels](bhattacharyya-parameter-and-symmetric-capacity.md)
+- [Symmetric capacity of a binary-input channel](symmetric-capacity-of-a-binary-input-channel.md)
 
 ## Proof depends on
 

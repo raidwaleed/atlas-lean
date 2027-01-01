@@ -12,7 +12,9 @@ Track the number of subchannels whose Bhattacharyya parameter (or entropy) lies 
 ## Depends on
 
 - [Scaling exponent of polar codes](scaling-exponent-of-a-code-family.md)
-- [Binary memoryless symmetric channels, symmetric capacity and the Bhattacharyya parameter](bhattacharyya-parameter-and-symmetric-capacity.md)
+- [Binary-input memoryless symmetric channels](bhattacharyya-parameter-and-symmetric-capacity.md)
+- [Symmetric capacity of a binary-input channel](symmetric-capacity-of-a-binary-input-channel.md)
+- [Bhattacharyya parameter of a binary-input channel](bhattacharyya-parameter.md)
 - [Polar codes and successive cancellation decoding](polar-codes-and-successive-cancellation-decoding.md)
 
 ## Proof depends on

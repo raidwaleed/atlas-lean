@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/polarization-speed-and-scaling-exponents/maximum-mutual-information-of-symmetric-binary-input-channels.md"}], "id": "af_01bed25d4d987fbe38c87a32", "object": [{"location": {"declaration": "InformationTheory.PolarTransform.IsSymmetricChannel.isGreatest_mutualInfoNats"}}]}

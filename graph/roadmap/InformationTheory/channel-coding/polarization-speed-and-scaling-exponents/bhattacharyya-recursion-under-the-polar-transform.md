@@ -15,7 +15,9 @@ $W^{+}$ observes two independent copies of $W$ applied to $u_2$ (after removing 
 ## Depends on
 
 - [Synthesized polar subchannels](synthesized-polar-subchannels.md)
-- [Binary memoryless symmetric channels, symmetric capacity and the Bhattacharyya parameter](bhattacharyya-parameter-and-symmetric-capacity.md)
+- [Binary-input memoryless symmetric channels](bhattacharyya-parameter-and-symmetric-capacity.md)
+- [Symmetric capacity of a binary-input channel](symmetric-capacity-of-a-binary-input-channel.md)
+- [Bhattacharyya parameter of a binary-input channel](bhattacharyya-parameter.md)
 
 ## Proof depends on
 

@@ -1,6 +1,11 @@
 # Polar Codes: Polarization Speed and Scaling Exponents
 
-- [Binary memoryless symmetric channels, symmetric capacity and the Bhattacharyya parameter](bhattacharyya-parameter-and-symmetric-capacity.md)
+- [Binary-input memoryless symmetric channels](bhattacharyya-parameter-and-symmetric-capacity.md)
+- [Symmetric capacity of a binary-input channel](symmetric-capacity-of-a-binary-input-channel.md)
+- [Maximum mutual information of symmetric binary-input channels](maximum-mutual-information-of-symmetric-binary-input-channels.md)
+- [Bhattacharyya parameter of a binary-input channel](bhattacharyya-parameter.md)
+- [Bounds on the Bhattacharyya parameter](bounds-on-the-bhattacharyya-parameter.md)
+- [Maximum-likelihood error and the Bhattacharyya parameter](maximum-likelihood-error-and-the-bhattacharyya-parameter.md)
 - [Synthesized polar subchannels](synthesized-polar-subchannels.md)
 - [Bhattacharyya parameter versus symmetric capacity](bhattacharyya-parameter-versus-capacity.md)
 - [Polar codes and successive cancellation decoding](polar-codes-and-successive-cancellation-decoding.md)

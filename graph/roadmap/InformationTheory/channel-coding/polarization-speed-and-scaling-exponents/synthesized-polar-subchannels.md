@@ -10,7 +10,7 @@ in which bit $u_i$ is transmitted while earlier bits are known to the receiver a
 
 ## Depends on
 
-- [Binary memoryless symmetric channels, symmetric capacity and the Bhattacharyya parameter](bhattacharyya-parameter-and-symmetric-capacity.md)
+- [Binary-input memoryless symmetric channels](bhattacharyya-parameter-and-symmetric-capacity.md)
 - [Polar transform: channel combining/splitting conservation](../polar-transform-channel-combining-splitting-conservation.md)
 
 ## Sources
