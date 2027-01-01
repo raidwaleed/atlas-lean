@@ -10,17 +10,11 @@ $$
 
 For $m=0$ the sum is empty and the identity is trivial. The point $z$ may coincide with nodes; then the remainder term vanishes to the order of that node in $z$.
 
-## Depends on
+## Proof sketch
 
-- Only the arithmetic of the complex numbers is used.
+(outline; not compared with the source's proof)
 
-## Proof depends on
-
-- Induction on $m$ with the identity $\dfrac1{t-z}-\dfrac1{t-z_{m+1}}=\dfrac{z-z_{m+1}}{(t-z)(t-z_{m+1})}$; no further result is used.
-
-## Expansion
-
-- Formalize the identity.
+For the identity: induction on $m$ with the identity $\dfrac1{t-z}-\dfrac1{t-z_{m+1}}=\dfrac{z-z_{m+1}}{(t-z)(t-z_{m+1})}$; no further result is used.
 
 ## Sources
 
