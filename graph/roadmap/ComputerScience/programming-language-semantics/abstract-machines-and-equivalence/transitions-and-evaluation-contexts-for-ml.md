@@ -1,10 +1,10 @@
 # Transitions and evaluation contexts for ML
 
-For [the ML fragment](an-ml-fragment-with-integer-references.md), let the transition relation $(s, e) \to (s', e')$, between closed expressions with $\mathrm{loc}(e) \subseteq \mathrm{dom}(s)$ and $\mathrm{loc}(e') \subseteq \mathrm{dom}(s')$, be inductively defined by basic reductions, such as
+For [the ML fragment](an-ml-fragment-with-integer-references.md), let the transition relation $(s, e) \to (s', e')$, between closed expressions with $\mathrm{loc}(e) \subseteq \mathrm{dom}(s)$ and $\mathrm{loc}(e') \subseteq \mathrm{dom}(s')$, where $\mathrm{loc}(e)$ is the set of locations occurring in $e$, be inductively defined by basic reductions, such as
 $(s, \mathrm{let}\ x = v\ \mathrm{in}\ e) \to (s, e[v/x])$, $(s, \mathrm{fst}\, (v_1, v_2)) \to (s, v_1)$ and $(s, \mathrm{snd}\, (v_1, v_2)) \to (s, v_2)$ for canonical $v, v_1, v_2$, and by simplification rules that reduce inside the first subexpression still to be evaluated, such as $(s, op''\, e) \to (s', op''\, e')$ if $(s, e) \to (s', e')$, for
-$op'' \in \{!, \mathrm{ref}, \mathrm{fst}, \mathrm{snd}\}$: the operand that steps in the premise is the operand of the conclusion. Then:
+$op'' \in \{!, \mathrm{ref}, \mathrm{fst}, \mathrm{snd}\}$: the operand that steps in the premise is the operand of the conclusion. Then, for every closed expression $e$ and every state $s$ with $\mathrm{loc}(e) \subseteq \mathrm{dom}(s)$:
 
-1. $s, e \Rightarrow v, s'$ if and only if $(s, e) \to^* (s', v)$;
+1. for every closed canonical form $v$ and every state $s'$, $s, e \Rightarrow v, s'$ if and only if $(s, e) \to^* (s', v)$;
 2. $(s, e) \to (s', e')$ if and only if $e = E[r]$ and $e' = E[r']$ for an evaluation context $E$ and a basic reduction $(s, r) \to (s', r')$, where evaluation contexts are
    $E ::= [-] \mid \mathrm{if}\ E\ \mathrm{then}\ e\ \mathrm{else}\ e \mid E\ op\ e \mid v\ op'\ E \mid op''\ E \mid E\ e \mid v\ E \mid \mathrm{let}\ x = E\ \mathrm{in}\ e$, with $v$ canonical,
    $op \in \{=, +, -, :=, ==, ;, (\,,\,)\}$, $op' \in \{=, +, -, :=, ==, (\,,\,)\}$ (sequencing has no right-hand position, since $v ; e$ reduces at once to $e$) and $op'' \in \{!, \mathrm{ref}, \mathrm{fst}, \mathrm{snd}\}$.
@@ -20,6 +20,8 @@ canonical, but no basic reduction applies to it.
 ## Depends on
 
 - [An ML fragment with integer references](an-ml-fragment-with-integer-references.md)
+- [Closed canonical forms of the ML fragment with integer references](closed-canonical-forms-of-the-ml-fragment-with-integer-references.md)
+- [Evaluation in the ML fragment with integer references](evaluation-in-the-ml-fragment-with-integer-references.md)
 
 ## Sources
 

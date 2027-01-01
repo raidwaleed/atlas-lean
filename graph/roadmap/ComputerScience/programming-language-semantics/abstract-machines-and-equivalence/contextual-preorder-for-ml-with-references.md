@@ -1,6 +1,6 @@
 # Contextual preorder for ML with references
 
-For programs $e_1, e_2 \in \mathrm{Prog}_{ty}$ of [the ML fragment](an-ml-fragment-with-integer-references.md), write $s, e \Downarrow$ if $s, e \Rightarrow v, s'$ for some $v$ and $s'$ (so that $\mathrm{loc}(e) \subseteq \mathrm{dom}(s)$), and define
+For programs $e_1, e_2 \in \mathrm{Prog}_{ty}$ of [the ML fragment](an-ml-fragment-with-integer-references.md) over an infinite set of value identifiers, write $\mathrm{loc}(e)$ for the set of locations occurring in $e$ and $\mathrm{dom}(s)$ for the domain of the state $s$, write $s, e \Downarrow$ if $\mathrm{loc}(e) \subseteq \mathrm{dom}(s)$ and $s, e \Rightarrow v, s'$ for some $v$ and $s'$, and define
 
 $$e_1 \le_{ctx} e_2 : ty \iff \forall x, e, ty', s.\ (x : ty \vdash e : ty') \wedge \mathrm{loc}(e[e_1/x]) \cup \mathrm{loc}(e[e_2/x]) \subseteq \mathrm{dom}(s) \wedge (s, e[e_1/x] \Downarrow) \Rightarrow (s, e[e_2/x] \Downarrow),$$
 
@@ -13,6 +13,9 @@ exposing only its increment-and-read function with the sign adjusted, are contex
 ## Depends on
 
 - [An ML fragment with integer references](an-ml-fragment-with-integer-references.md)
+- [Evaluation in the ML fragment with integer references](evaluation-in-the-ml-fragment-with-integer-references.md)
+- [Type assignment in the ML fragment with integer references](type-assignment-in-the-ml-fragment-with-integer-references.md)
+- [Programs of a type in the ML fragment with integer references](programs-of-a-type-in-the-ml-fragment-with-integer-references.md)
 
 ## Sources
 
