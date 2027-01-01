@@ -10,7 +10,7 @@ Choose distinct $x,z\in V$ such that $z$ is not free in $P$ and does not occur
 in $e$. Bound occurrences of $z$ in $P$ are allowed.
 
 Write $e(s)$ for the value of $e$ in $s$. Here `x := e` denotes the relation
-pairing each store $s$ with $s[x\mapsto e(s)]$, not an IMP command. Its
+pairing each store $s$ with $s[x\mapsto e(s)]$. This is assignment in regular programs over first-order terms, not an IMP command, whose arithmetic expressions form a separate syntax. Its
 [strongest postcondition](final-image.md) $\mathrm{SP}_{x:=e}(P)$ is the image
 of the stores satisfying $P$ under this relation. For every store $t$,
 
@@ -28,7 +28,9 @@ equality denotes the final value $t(x)$. The equivalence concerns satisfaction
 at each store, not an identity of formulas. If $D$ is empty, there is no such
 store since $x\in V$.
 
-Over the integers, starting at $x=4$, the assignments `x := 3` and `x := x + 1` give $x=3$ and $x=5$ respectively; incrementing from $0\le x\le3$ gives $1\le x\le4$. The condition on free variables matters. With $P$ given by $z=0$ and $x\ne z$ as variable names, `x := 1` leaves $z=0$, but $\exists z.\,(z=0\land x=1)$ also accepts a final store with $x=z=1$. Nor can the old-value quantifier always be eliminated: in the language of addition, equality and integer constants, `x := x + x` from the true precondition gives exactly the even integers. Each equality of linear terms in $x$ holds everywhere or at most at one integer, so every quantifier-free combination defines a finite or cofinite set.
+## Remarks
+
+This is not part of the formal statement. Over the integers, from $x=4$ the assignment `x := 3` gives $\exists z.\ z=4\land x=3$, true exactly when $x=3$, and `x := x + 1` gives $\exists z.\ z=4\land x=z+1$, true exactly when $x=5$; from $0\le x\le 3$, `x := x + 1` gives $1\le x\le 4$. Substituting $x+1$ for $x$ in $x=4$ would give $x=3$ instead, and keeping $x=4$ while adding $x=3$ would give no store at all. The condition on free variables matters. With $P$ given by $z=0$ and $x\ne z$ as variable names, `x := 1` leaves $z=0$, but $\exists z.\,(z=0\land x=1)$ also accepts a final store with $x=z=1$. Nor can the old-value quantifier always be eliminated: in the language of addition, equality and integer constants, `x := x + x` from the true precondition gives exactly the even integers. Fixing the other variables, each equality of linear terms in $x$ holds everywhere or at most at one integer, so every quantifier-free combination defines a finite or cofinite set of values of $x$. The even integers are neither.
 
 ## Proof sketch
 
