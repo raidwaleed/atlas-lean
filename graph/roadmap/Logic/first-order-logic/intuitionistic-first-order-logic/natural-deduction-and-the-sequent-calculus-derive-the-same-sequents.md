@@ -20,3 +20,8 @@ For every finite set $\Gamma$ of formulas and every formula $\varphi$, possibly 
 ## Expansion
 
 The proof follows the printed proof of the propositional equivalence with (Cut) in the notes (Proposition 7.2.2, pp. 110–112): (Cut) with the left rules simulates the elimination rules, and weakening of natural deduction gives the left rules. Both steps are stated as pages. The cut-elimination step rests on a cited statement that awaits a source check or a proof, so the page stays not ready until that step is settled.
+
+These are the two proof prerequisites, neither of which the notes prove for first-order logic:
+
+- the notes state and prove weakening for propositional natural deduction only (Lemma 2.2.7, p. 28);
+- cut elimination: every sequent with a proof has a cut-free proof (Theorem 9.3.1, p. 147, stated without proof; the notes prove the propositional case in Section 7.6).
