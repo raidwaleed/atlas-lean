@@ -112,12 +112,16 @@ private theorem entry_mul (p q : PowerSeries ℝ) {N i : ℕ} (hi : i < N) (j : 
     rw [Finset.mem_range] at hk
     rw [entry, ite_eq_right (by omega : ¬ k ≤ i), zero_mul]
 
+private theorem lt_sup_add_one {k : ℕ} (r : Fin k → ℕ) (a : Fin k) :
+    r a < Finset.univ.sup r + 1 :=
+  Nat.lt_succ_of_le (Finset.le_sup (Finset.mem_univ a))
+
 /-- Cauchy–Binet for Toeplitz minors. -/
 private theorem minor_mul_nonneg {p q : PowerSeries ℝ} {k : ℕ} (r c : Fin k → ℕ)
     (hp : ∀ s : Fin k → ℕ, StrictMono s → 0 ≤ minor p r s)
     (hq : ∀ s : Fin k → ℕ, StrictMono s → 0 ≤ minor q s c) : 0 ≤ minor (p * q) r c := by
   set N := Finset.univ.sup r + 1 with hN
-  have hr : ∀ a, r a < N := fun a => Nat.lt_succ_of_le (Finset.le_sup (Finset.mem_univ a))
+  have hr : ∀ a, r a < N := lt_sup_add_one r
   have hM : (Matrix.of fun a b => entry (p * q) (r a) (c b)) =
       (Matrix.of fun (a : Fin k) (x : Fin N) => entry p (r a) x) *
         (Matrix.of fun (x : Fin N) (b : Fin k) => entry q x (c b)) := by
@@ -137,12 +141,25 @@ private theorem TP.mul {p q : PowerSeries ℝ} (hp : TP p) (hq : TP q) : TP (p *
 private theorem entry_one (i j : ℕ) : entry 1 i j = if i = j then 1 else 0 := by
   rw [entry_eq, mul_one, PowerSeries.coeff_X_pow]
 
+/-- A Toeplitz minor with equal strictly increasing rows and columns is `1` if `p 0 = 1`. -/
+private theorem minor_self {p : PowerSeries ℝ} (h0 : PowerSeries.coeff 0 p = 1) {k : ℕ}
+    {r : Fin k → ℕ} (hr : StrictMono r) : minor p r r = 1 := by
+  rw [minor, Matrix.det_of_isLowerTriangular]
+  · exact Finset.prod_eq_one fun a _ => by simp [entry, h0]
+  · intro a b hab
+    have hab' : r a < r b := hr hab
+    rw [Matrix.of_apply, entry, ite_eq_right (by omega)]
+
+private theorem tendsto_det {k : ℕ} {M : ℕ → Matrix (Fin k) (Fin k) ℝ}
+    {L : Matrix (Fin k) (Fin k) ℝ} (h : ∀ a b, Tendsto (fun n => M n a b) atTop (𝓝 (L a b))) :
+    Tendsto (fun n => (M n).det) atTop (𝓝 L.det) :=
+  (continuous_id.matrix_det.tendsto L).comp
+    (tendsto_pi_nhds.2 fun a => tendsto_pi_nhds.2 fun b => h a b)
+
 private theorem tendsto_minor {q : ℕ → PowerSeries ℝ} {p : PowerSeries ℝ}
     (h : ∀ n, Tendsto (fun k => PowerSeries.coeff n (q k)) atTop (𝓝 (PowerSeries.coeff n p)))
     {k : ℕ} (r c : Fin k → ℕ) : Tendsto (fun n => minor (q n) r c) atTop (𝓝 (minor p r c)) := by
-  have hc : Continuous fun M : Matrix (Fin k) (Fin k) ℝ => M.det := continuous_id.matrix_det
-  refine (hc.tendsto _).comp ?_
-  refine tendsto_pi_nhds.2 fun a => tendsto_pi_nhds.2 fun b => ?_
+  refine tendsto_det fun a b => ?_
   simp only [Matrix.of_apply, entry]
   split_ifs
   · exact h _
@@ -335,12 +352,8 @@ private theorem CP.tp {p : PowerSeries ℝ} (hp : CP p) (h0 : PowerSeries.coeff 
     TP p := by
   intro k r c hr hc
   set N := (Finset.univ.sup r + 1) + (Finset.univ.sup c + 1) with hN
-  have hrN : ∀ a, r a < N := fun a => by
-    have := Finset.le_sup (f := r) (Finset.mem_univ a)
-    omega
-  have hcN : ∀ a, c a < N := fun a => by
-    have := Finset.le_sup (f := c) (Finset.mem_univ a)
-    omega
+  have hrN : ∀ a, r a < N := fun a => (lt_sup_add_one r a).trans_le (Nat.le_add_right _ _)
+  have hcN : ∀ a, c a < N := fun a => (lt_sup_add_one c a).trans_le (Nat.le_add_left _ _)
   set A : Matrix (Fin N) (Fin N) ℝ := Matrix.of fun i j => entry p i j with hA
   have hpos : ∀ n : ℕ, Matrix.HasPositiveMinors
       ((Matrix.of fun i j : Fin N => kern ((n : ℝ) + 2) i j) * A) := by
@@ -351,7 +364,7 @@ private theorem CP.tp {p : PowerSeries ℝ} (hp : CP p) (h0 : PowerSeries.coeff 
     rw [hasPositiveMinors_iff_initial_minors_pos]
     intro m i₀ j₀ hi hj _
     set I : Fin m → Fin N := fun r => ⟨i₀ + r, by omega⟩ with hI
-    set J : Fin m → Fin N := fun r => ⟨j₀ + r, by omega⟩ with hJ
+    set J : Fin m → Fin N := fun r => ⟨j₀ + r, by omega⟩
     have hImono : StrictMono I := fun a b hab => Fin.mk_lt_mk.2 (Nat.add_lt_add_left hab i₀)
     have hJmono : StrictMono J := fun a b hab => Fin.mk_lt_mk.2 (Nat.add_lt_add_left hab j₀)
     change 0 < (((Matrix.of fun i j : Fin N => kern ((n : ℝ) + 2) i j) * A).submatrix I J).det
@@ -371,31 +384,16 @@ private theorem CP.tp {p : PowerSeries ℝ} (hp : CP p) (h0 : PowerSeries.coeff 
         rfl
       rw [hSJ]
       refine mul_pos (hG m I J hImono hJmono) ?_
-      have hdet : ((A.submatrix id J).submatrix J id).det = 1 := by
-        rw [Matrix.det_of_isLowerTriangular]
-        · refine Finset.prod_eq_one fun a _ => ?_
-          simp [hA, entry, h0]
-        · intro a b hab
-          have hab' : (a : ℕ) < b := hab
-          simp only [Matrix.submatrix_apply, id, hA, Matrix.of_apply, hJ, entry]
-          rw [ite_eq_right (by omega)]
+      have hdet : ((A.submatrix id J).submatrix J id).det = 1 := minor_self h0 hJmono
       rw [hdet]
       exact zero_lt_one
   have hlim : Tendsto (fun n : ℕ => (((Matrix.of fun i j : Fin N => kern ((n : ℝ) + 2) i j) *
       A).submatrix (fun a => (⟨r a, hrN a⟩ : Fin N)) (fun a => (⟨c a, hcN a⟩ : Fin N))).det)
       atTop (𝓝 (minor p r c)) := by
-    have hc' : Continuous fun M : Matrix (Fin k) (Fin k) ℝ => M.det := continuous_id.matrix_det
-    refine (hc'.tendsto _).comp ?_
-    refine tendsto_pi_nhds.2 fun a => tendsto_pi_nhds.2 fun b => ?_
+    refine tendsto_det fun a b => ?_
     simp only [Matrix.submatrix_apply, Matrix.mul_apply, Matrix.of_apply, hA]
-    have e : entry p (r a) (c b) =
-        ∑ x : Fin N, (if r a = (x : ℕ) then (1 : ℝ) else 0) * entry p x (c b) := by
-      rw [Finset.sum_eq_single (⟨r a, hrN a⟩ : Fin N)]
-      · simp
-      · intro x _ hx
-        have : r a ≠ (x : ℕ) := fun h => hx (Fin.ext h.symm)
-        simp [this]
-      · simp
+    have e := entry_mul 1 p (hrN a) (c b)
+    simp only [one_mul, entry_one] at e
     rw [e]
     exact tendsto_finsetSum _ fun x _ => (tendsto_kern (r a) x).mul_const _
   exact ge_of_tendsto' hlim fun n => ((hpos n) k _ _ (fun a b hab => hr hab)
@@ -461,31 +459,54 @@ private theorem ev_zero (p : PowerSeries ℝ) : ev p 0 = ((PowerSeries.coeff 0 p
   · intro n hn
     simp [hn]
 
-private theorem ev_one (z : ℂ) : ev 1 z = 1 := by
-  rw [ev, tsum_eq_single 0]
-  · simp
-  · intro n hn
-    simp [PowerSeries.coeff_one, hn]
+/-- A series whose coefficients vanish from index `N` on converges everywhere to a finite sum. -/
+private theorem ev_of_coeff_eq_zero {p : PowerSeries ℝ} {N : ℕ}
+    (h : ∀ n, N ≤ n → PowerSeries.coeff n p = 0) (z : ℂ) :
+    Sm p z ∧ ev p z = ∑ n ∈ Finset.range N, ((PowerSeries.coeff n p : ℝ) : ℂ) * z ^ n := by
+  refine ⟨(summable_nat_add_iff N).1 (summable_zero.congr fun n => ?_),
+    tsum_eq_sum fun n hn => ?_⟩
+  · simp [h]
+  · simp [h n (by simpa using hn)]
+
+private theorem ev_C (c : ℝ) (z : ℂ) :
+    Sm (PowerSeries.C c) z ∧ ev (PowerSeries.C c) z = c := by
+  have h := ev_of_coeff_eq_zero (p := PowerSeries.C c) (N := 1)
+    (fun n hn => by rw [PowerSeries.coeff_C, ite_eq_right (by omega)]) z
+  simpa using h
+
+private theorem ev_one (z : ℂ) : Sm 1 z ∧ ev 1 z = 1 := by
+  simpa using ev_C 1 z
+
+private theorem ev_sub {p q : PowerSeries ℝ} {z : ℂ} (hp : Sm p z) (hq : Sm q z) :
+    Sm (p - q) z ∧ ev (p - q) z = ev p z - ev q z := by
+  have e : ∀ n, ((PowerSeries.coeff n (p - q) : ℝ) : ℂ) * z ^ n =
+      ((PowerSeries.coeff n p : ℝ) : ℂ) * z ^ n -
+        ((PowerSeries.coeff n q : ℝ) : ℂ) * z ^ n := fun n => by
+    rw [map_sub, Complex.ofReal_sub, sub_mul]
+  constructor
+  · refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => ?_) (hp.add hq)
+    rw [e]
+    exact norm_sub_le _ _
+  · rw [ev, tsum_congr e]
+    exact (hp.hasSum.sub hq.hasSum).tsum_eq
+
+private theorem ev_ofReal (p : PowerSeries ℝ) (x : ℝ) :
+    ev p x = ((∑' n, PowerSeries.coeff n p * x ^ n : ℝ) : ℂ) := by
+  rw [ev, Complex.ofReal_tsum]
+  exact tsum_congr fun n => by push_cast; rfl
 
 private theorem norm_ev_le {p : PowerSeries ℝ} (h0 : ∀ n, 0 ≤ PowerSeries.coeff n p)
     {z : ℂ} (hp : Sm p z) : ‖ev p z‖ ≤ ‖ev p (‖z‖ : ℂ)‖ := by
-  have h1 : ev p (‖z‖ : ℂ) = ((∑' n, PowerSeries.coeff n p * ‖z‖ ^ n : ℝ) : ℂ) := by
-    rw [ev, Complex.ofReal_tsum]
-    exact tsum_congr fun n => by push_cast; rfl
   have h2 : ∀ n, ‖((PowerSeries.coeff n p : ℝ) : ℂ) * z ^ n‖ = PowerSeries.coeff n p * ‖z‖ ^ n :=
     fun n => by rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (h0 n)]
   calc ‖ev p z‖ ≤ ∑' n, ‖((PowerSeries.coeff n p : ℝ) : ℂ) * z ^ n‖ := norm_tsum_le_tsum_norm hp
     _ = ∑' n, PowerSeries.coeff n p * ‖z‖ ^ n := tsum_congr h2
     _ ≤ ‖ev p (‖z‖ : ℂ)‖ := by
-        rw [h1, Complex.norm_real]
+        rw [ev_ofReal, Complex.norm_real]
         exact le_abs_self _
 
-/-- The formal derivative of `p`. -/
-private noncomputable def dS (p : PowerSeries ℝ) : PowerSeries ℝ :=
-  PowerSeries.mk fun n => PowerSeries.coeff (n + 1) p * (n + 1)
-
 private theorem deriv_ev {p : PowerSeries ℝ} (hp : ∀ z, Sm p z) (z : ℂ) :
-    Sm (dS p) z ∧ HasDerivAt (ev p) (ev (dS p) z) z := by
+    Sm p.derivative z ∧ HasDerivAt (ev p) (ev p.derivative z) z := by
   set R : ℝ := ‖z‖ + 1 with hR
   have hR1 : 1 ≤ R := by linarith [norm_nonneg z]
   set u : ℕ → ℝ := fun n => ‖((PowerSeries.coeff n p : ℝ) : ℂ) * ((2 * R : ℝ) : ℂ) ^ n‖ with hu
@@ -513,13 +534,13 @@ private theorem deriv_ev {p : PowerSeries ℝ} (hp : ∀ z, Sm p z) (z : ℂ) :
     (hp z).of_norm hz
   have hFn : Summable fun n => ‖F n z‖ :=
     Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => hbound n z hz) hsu
-  have hshift : ∀ n, F (n + 1) z = ((PowerSeries.coeff n (dS p) : ℝ) : ℂ) * z ^ n := by
+  have hshift : ∀ n, F (n + 1) z = ((PowerSeries.coeff n p.derivative : ℝ) : ℂ) * z ^ n := by
     intro n
-    simp only [hF, dS, PowerSeries.coeff_mk, Nat.add_sub_cancel]
+    simp only [hF, PowerSeries.coeff_derivative, Nat.add_sub_cancel]
     push_cast
     ring
   refine ⟨((summable_nat_add_iff 1).2 hFn).congr fun n => by rw [hshift], ?_⟩
-  have e : ∑' n, F n z = ev (dS p) z := by
+  have e : ∑' n, F n z = ev p.derivative z := by
     rw [hFn.of_norm.tsum_eq_zero_add, ev]
     simp only [hshift]
     simp [hF]
@@ -655,6 +676,21 @@ private theorem eq_zero_of_growth {a C : ℝ} {n : ℕ} (hn : 2 ≤ n)
     field_simp
   nlinarith [mul_le_mul_of_nonneg_left h2 ha'.le]
 
+/-- If a continuous `g` dominates `|Re p (r exp (i θ)) cos (n θ)|` and has integral `π B` over
+`[0, 2 π]`, then `|p n| r ^ n ≤ B`, for an everywhere convergent `p`, `1 ≤ n` and `0 < r`. -/
+private theorem abs_coeff_mul_pow_le {p : PowerSeries ℝ} (hp : ∀ z, Sm p z) {n : ℕ} (hn : 1 ≤ n)
+    {r B : ℝ} (hr : 0 < r) {g : ℝ → ℝ} (hg : Continuous g)
+    (hB : ∫ θ in (0 : ℝ)..(2 * Real.pi), g θ = Real.pi * B)
+    (h : ∀ θ : ℝ,
+      |(ev p ((r : ℂ) * Complex.exp (θ * Complex.I))).re * Real.cos (n * θ)| ≤ g θ) :
+    |PowerSeries.coeff n p| * r ^ n ≤ B := by
+  have h1 := intervalIntegral.norm_integral_le_of_norm_le (μ := MeasureTheory.volume)
+    Real.two_pi_pos.le (Eventually.of_forall fun θ _ => (Real.norm_eq_abs _).trans_le (h θ))
+    (hg.intervalIntegrable _ _)
+  rw [fourier hp hn, hB, Real.norm_eq_abs, abs_mul, abs_of_pos Real.pi_pos, abs_mul,
+    abs_of_pos (pow_pos hr n)] at h1
+  exact le_of_mul_le_mul_left h1 Real.pi_pos
+
 /-! ### Entire zero-free series are exponentials -/
 
 private theorem exp_odd_pi (n : ℤ) :
@@ -681,66 +717,37 @@ private theorem re_nonneg_of_key {D : ℂ → ℂ} (hD : Differentiable ℂ D) (
   obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 hU z₀ ⟨hz₀, hneg⟩
   set ψ : ℂ → ℝ := fun z => (D z).im - (D z).re / z.re * z.im with hψ
   have hψc : ContinuousOn ψ (Metric.ball z₀ δ) := by
-    refine ContinuousOn.sub (Complex.continuous_im.comp hcont).continuousOn
-      (ContinuousOn.mul (ContinuousOn.div (Complex.continuous_re.comp hcont).continuousOn
-        Complex.continuous_re.continuousOn fun z hz => ?_) Complex.continuous_im.continuousOn)
-    exact (hball hz).1.ne'
+    have h0 : ∀ z ∈ Metric.ball z₀ δ, z.re ≠ 0 := fun z hz => (hball hz).1.ne'
+    fun_prop (disch := assumption)
   have h1 : ∀ z ∈ Metric.ball z₀ δ, ∀ (m : ℕ) (n : ℤ), (m : ℝ) * ψ z ≠ (2 * n + 1) * Real.pi := by
     intro z hz m n he
     obtain ⟨hzre, hDre⟩ := hball hz
     have hzre' : 0 < z.re := hzre
     have hDre' : (D z).re < 0 := hDre
     set c : ℝ := -(m * (D z).re / (2 * z.re)) with hcd
-    have hc2 : 2 * c * z.re = -(m * (D z).re) := by
+    have hc : 0 ≤ c := neg_nonneg.2 (div_nonpos_of_nonpos_of_nonneg
+      (mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg m) hDre'.le) (by positivity))
+    have hc2 : m * (D z).re + 2 * c * z.re = 0 := by
       rw [hcd]
       field_simp
-    have hc3 : 2 * c * z.im = -(m * ((D z).re / z.re * z.im)) := by
-      rw [hcd]
+      ring
+    have hc3 : m * (D z).im + 2 * c * z.im = (2 * n + 1) * Real.pi := by
+      rw [← he, hψ, hcd]
       field_simp
-    have hc : 0 ≤ c := by
-      have : m * (D z).re / (2 * z.re) ≤ 0 :=
-        div_nonpos_of_nonpos_of_nonneg
-          (mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg m) hDre'.le) (by positivity)
-      linarith
-    refine hzre'.ne' (key m c z n hc (Complex.ext ?_ ?_))
-    · simp only [Complex.add_re, Complex.mul_re, Complex.mul_im, Complex.natCast_re,
-        Complex.natCast_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-        Complex.re_ofNat, Complex.im_ofNat]
-      linear_combination hc2
-    · rw [← he]
-      simp only [Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.natCast_re,
-        Complex.natCast_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-        Complex.re_ofNat, Complex.im_ofNat, hψ]
-      linear_combination hc3
+      ring
+    exact hzre'.ne' (key m c z n hc (Complex.ext (by simpa using hc2) (by simpa using hc3)))
   have h2 : ∀ z₁ ∈ Metric.ball z₀ δ, ∀ z₂ ∈ Metric.ball z₀ δ, ¬ ψ z₁ < ψ z₂ := by
     intro z₁ hz₁ z₂ hz₂ hlt
     have hd : 0 < ψ z₂ - ψ z₁ := sub_pos.2 hlt
-    have hpi := Real.pi_pos
-    set m : ℕ := ⌈2 * Real.pi / (ψ z₂ - ψ z₁)⌉₊ with hm
-    have hm1 : 2 * Real.pi / (ψ z₂ - ψ z₁) ≤ m := Nat.le_ceil _
-    have hm2 : 2 * Real.pi ≤ m * (ψ z₂ - ψ z₁) := (div_le_iff₀ hd).1 hm1
-    have hm0 : (0 : ℝ) < m := lt_of_lt_of_le (by positivity) hm1
-    set n : ℤ := ⌈(m * ψ z₁ / Real.pi - 1) / 2⌉ with hn
-    have hn1 : (m * ψ z₁ / Real.pi - 1) / 2 ≤ n := Int.le_ceil _
-    have hn2 : (n : ℝ) < (m * ψ z₁ / Real.pi - 1) / 2 + 1 := Int.ceil_lt_add_one _
-    have hx : m * ψ z₁ / Real.pi * Real.pi = m * ψ z₁ := div_mul_cancel₀ _ hpi.ne'
-    have hn3 : m * ψ z₁ ≤ (2 * n + 1) * Real.pi := by
-      rw [← hx]
-      exact mul_le_mul_of_nonneg_right (by linarith) hpi.le
-    have hn4 : (2 * n + 1) * Real.pi ≤ m * ψ z₂ := by
-      have : (2 * (n : ℝ) + 1) * Real.pi ≤ (m * ψ z₁ / Real.pi + 2) * Real.pi :=
-        mul_le_mul_of_nonneg_right (by linarith) hpi.le
-      have hx' : (m * ψ z₁ / Real.pi + 2) * Real.pi = m * ψ z₁ + 2 * Real.pi := by
-        rw [add_mul, hx]
-      rw [hx'] at this
-      linarith
-    have hmem : (2 * n + 1) * Real.pi / m ∈ Set.Icc (ψ z₁) (ψ z₂) :=
-      ⟨(le_div_iff₀ hm0).2 (by linarith), (div_le_iff₀ hm0).2 (by linarith)⟩
-    obtain ⟨z, hz, hzeq⟩ :=
-      (convex_ball z₀ δ).isPreconnected.intermediate_value hz₁ hz₂ hψc hmem
-    refine h1 z hz m n ?_
-    rw [hzeq]
-    field_simp
+    obtain ⟨m, hm⟩ := exists_nat_gt (2 * Real.pi / (ψ z₂ - ψ z₁))
+    rw [div_lt_iff₀ hd] at hm
+    obtain ⟨n, ⟨hn1, hn2⟩, -⟩ :=
+      existsUnique_add_zsmul_mem_Ico Real.two_pi_pos Real.pi (m * ψ z₁)
+    rw [zsmul_eq_mul] at hn1 hn2
+    obtain ⟨z, hz, hzeq⟩ := (convex_ball z₀ δ).isPreconnected.intermediate_value hz₁ hz₂
+      (f := fun z => m * ψ z) (continuousOn_const.mul hψc) ⟨hn1, by linarith⟩
+    refine h1 z hz m n (hzeq.trans ?_)
+    ring
   have hz₀m : z₀ ∈ Metric.ball z₀ δ := Metric.mem_ball_self hδ
   have h3 : ∀ z ∈ Metric.ball z₀ δ, ψ z = ψ z₀ := fun z hz =>
     le_antisymm (not_lt.1 (h2 z₀ hz₀m z hz)) (not_lt.1 (h2 z hz z₀ hz₀m))
@@ -756,17 +763,13 @@ private theorem re_nonneg_of_key {D : ℂ → ℂ} (hD : Differentiable ℂ D) (
   have him : ∀ z ∈ Metric.ball z₀ δ, ((D z - C * Complex.I) / z).im = 0 := by
     intro z hz
     have hzre : 0 < z.re := (hball hz).1
-    have h4 := h3 z hz
-    simp only [hψ] at h4
-    have h5 : (D z).im - C = (D z).re / z.re * z.im := by linarith
-    have h6 : ((D z).im - C) * z.re = (D z).re * z.im := by
-      rw [h5]
-      field_simp
-    rw [Complex.div_im]
-    simp only [Complex.sub_im, Complex.sub_re, Complex.mul_im, Complex.mul_re, Complex.ofReal_re,
-      Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_one, mul_zero, sub_zero,
-      add_zero]
-    rw [h6, sub_self]
+    have h4 : (D z).im - (D z).re / z.re * z.im = C := h3 z hz
+    have h5 : D z - C * Complex.I = (((D z).re / z.re : ℝ) : ℂ) * z := by
+      refine Complex.ext ?_ ?_
+      · simp [hzre.ne']
+      · rw [← h4]
+        simp
+    rw [h5, mul_div_cancel_right₀ _ (hne z hz), Complex.ofReal_im]
   obtain ⟨l, hl⟩ := hF.eq_const_of_im_eq_const him Metric.isOpen_ball
     ⟨⟨z₀, hz₀m⟩, (convex_ball z₀ δ).isPreconnected⟩
   have hl0 : l.im = 0 := by rw [← hl z₀ hz₀m]; exact him z₀ hz₀m
@@ -781,18 +784,9 @@ private theorem re_nonneg_of_key {D : ℂ → ℂ} (hD : Differentiable ℂ D) (
       (fun z _ => hD.analyticAt z)
       (fun z _ => (by fun_prop : Differentiable ℂ fun z => l * z + C * Complex.I).analyticAt z)
       hloc
-  have hC0 : (C : ℂ) * Complex.I = 0 := by
-    have := congrFun hglob 0
-    rw [hD0, mul_zero, zero_add] at this
-    exact this.symm
-  have hlre : 0 ≤ l.re := by
-    have := congrFun hglob 1
-    simp only [hC0, mul_one, add_zero] at this
-    rwa [this] at hD1
-  have hfin : (D z₀).re = l.re * z₀.re := by
-    have := congrFun hglob z₀
-    simp only [hC0, add_zero] at this
-    rw [this, Complex.mul_re, hl0, zero_mul, sub_zero]
+  have hC0 : (C : ℂ) * Complex.I = 0 := by simpa [hD0] using (congrFun hglob 0).symm
+  have hlre : 0 ≤ l.re := by simpa [congrFun hglob 1, hC0] using hD1
+  have hfin : (D z₀).re = l.re * z₀.re := by simp [congrFun hglob z₀, hC0, hl0]
   rw [hfin] at hneg
   exact absurd (mul_nonneg hlre hz₀.le) (not_le.2 hneg)
 
@@ -801,17 +795,17 @@ private theorem exp_of_zero_free {h k : PowerSeries ℝ} (hh : ∀ z, Sm h z) (h
     (hone : PowerSeries.coeff 0 h = 1) (hinv : h * PowerSeries.rescale (-1) k = 1)
     (key : ∀ (m : ℕ) (c : ℝ) (z : ℂ), 0 ≤ c → ev h z ^ m * Complex.exp (c * z) =
       -(ev h (-z) ^ m * Complex.exp (-(c * z))) → z.re = 0) :
-    ∃ γ : ℝ, 0 ≤ γ ∧ ∀ n, PowerSeries.coeff n h = γ ^ n / n.factorial := by
-  set l : PowerSeries ℝ := dS h * PowerSeries.rescale (-1) k with hl
+    ∃ γ : ℝ, ∀ z, ev h z = Complex.exp (γ * z) := by
+  set l : PowerSeries ℝ := h.derivative * PowerSeries.rescale (-1) k with hl
   set W : PowerSeries ℝ := PowerSeries.mk fun n =>
     Nat.casesOn n 0 fun j => PowerSeries.coeff j l / (j + 1) with hW
   have hW0 : PowerSeries.coeff 0 W = 0 := by simp [hW]
   have hWs : ∀ n, PowerSeries.coeff (n + 1) W = PowerSeries.coeff n l / (n + 1) := fun n => by
     simp [hW]
-  have hdW : dS W = l := by
+  have hdW : W.derivative = l := by
     ext n
     have : (n : ℝ) + 1 ≠ 0 := by positivity
-    rw [dS, PowerSeries.coeff_mk, hWs]
+    rw [PowerSeries.coeff_derivative, hWs]
     field_simp
   have hlS : ∀ z, Sm l z := fun z => (deriv_ev hh z).1.mul (hk z).rescale
   have hWS : ∀ z, Sm W z := by
@@ -827,27 +821,25 @@ private theorem exp_of_zero_free {h k : PowerSeries ℝ} (hh : ∀ z, Sm h z) (h
     linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
   have hHK : ∀ z, ev h z * ev k (-z) = 1 := by
     intro z
-    rw [← ev_rescale, ← ev_mul (hh z) (hk z).rescale, hinv, ev_one]
+    rw [← ev_rescale, ← ev_mul (hh z) (hk z).rescale, hinv, (ev_one z).2]
   have hWd : ∀ z, HasDerivAt (ev W) (ev l z) z := fun z => by
     have := (deriv_ev hWS z).2
     rwa [hdW] at this
   have hE : ∀ z, HasDerivAt (fun z => ev h z * Complex.exp (-ev W z)) 0 z := by
     intro z
     have h1 := (deriv_ev hh z).2.mul (hWd z).neg.cexp
-    have h2 : ev l z = ev (dS h) z * ev k (-z) := by
+    have h2 : ev l z = ev h.derivative z * ev k (-z) := by
       rw [hl, ev_mul (deriv_ev hh z).1 (hk z).rescale, ev_rescale]
     convert h1 using 1
     rw [h2]
-    linear_combination (ev (dS h) z * Complex.exp (-ev W z)) * hHK z
+    linear_combination (ev h.derivative z * Complex.exp (-ev W z)) * hHK z
   have hHW : ∀ z, ev h z = Complex.exp (ev W z) := by
     intro z
     have h1 := is_const_of_deriv_eq_zero (fun z => (hE z).differentiableAt)
       (fun z => (hE z).deriv) z 0
     simp only [ev_zero, hone, hW0, Complex.ofReal_zero, Complex.ofReal_one, neg_zero,
       Complex.exp_zero, mul_one] at h1
-    rw [Complex.exp_neg] at h1
-    field_simp at h1
-    exact h1
+    rwa [Complex.exp_neg, mul_inv_eq_one₀ (Complex.exp_ne_zero _)] at h1
   have hKW : ∀ z, ev k (-z) = Complex.exp (-ev W z) := by
     intro z
     have h1 := hHK z
@@ -868,29 +860,10 @@ private theorem exp_of_zero_free {h k : PowerSeries ℝ} (hh : ∀ z, Sm h z) (h
     have h3 := Real.exp_le_exp.1 h1
     simp only [Complex.neg_re] at h3
     linarith
-  have hWdiff : Differentiable ℂ (ev W) := fun z => (hWd z).differentiableAt
   set V : PowerSeries ℝ := W - PowerSeries.rescale (-1) W with hV
-  have hVc : ∀ n, PowerSeries.coeff n V = (1 - (-1) ^ n) * PowerSeries.coeff n W := fun n => by
-    rw [hV, map_sub, PowerSeries.coeff_rescale]
-    ring
-  have hVsum : ∀ z, Sm V z ∧ ev V z = ev W z - ev W (-z) := by
-    intro z
-    have e : ∀ n, ((PowerSeries.coeff n V : ℝ) : ℂ) * z ^ n =
-        ((PowerSeries.coeff n W : ℝ) : ℂ) * z ^ n -
-          ((PowerSeries.coeff n (PowerSeries.rescale (-1) W) : ℝ) : ℂ) * z ^ n := fun n => by
-      rw [hV, map_sub]
-      push_cast
-      ring
-    constructor
-    · refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => ?_)
-        ((hWS z).add (hWS z).rescale)
-      rw [e]
-      exact norm_sub_le _ _
-    · rw [← ev_rescale]
-      have h1 := (hWS z).hasSum.sub (hWS z).rescale.hasSum
-      rw [ev]
-      simp only [e]
-      exact h1.tsum_eq
+  have hVsum : ∀ z, Sm V z ∧ ev V z = ev W z - ev W (-z) := fun z => by
+    rw [← ev_rescale]
+    exact ev_sub (hWS z) (hWS z).rescale
   have hVdiff : Differentiable ℂ (ev V) := fun z =>
     (deriv_ev (fun z => (hVsum z).1) z).2.differentiableAt
   have hpos : ∀ z : ℂ, 0 < z.re → 0 ≤ (ev V z).re := by
@@ -911,153 +884,70 @@ private theorem exp_of_zero_free {h k : PowerSeries ℝ} (hh : ∀ z, Sm h z) (h
         ring
       rw [this, Complex.exp_add, exp_odd_pi]
       ring
-  have hneg : ∀ z : ℂ, z.re < 0 → (ev V z).re ≤ 0 := by
-    intro z hz
-    have h1 := hpos (-z) (by simpa using hz)
-    rw [(hVsum _).2, neg_neg, Complex.sub_re] at h1
-    rw [(hVsum _).2, Complex.sub_re]
-    linarith
+  have hsign : ∀ z : ℂ, 0 ≤ (ev V z).re * z.re := by
+    intro z
+    rcases lt_trichotomy z.re 0 with hz | hz | hz
+    · have h1 := hpos (-z) (by simpa using hz)
+      rw [(hVsum _).2, neg_neg, Complex.sub_re] at h1
+      rw [(hVsum _).2, Complex.sub_re]
+      exact mul_nonneg_of_nonpos_of_nonpos (by linarith) hz.le
+    · rw [hz, mul_zero]
+    · exact mul_nonneg (hpos z hz) hz.le
   have hVcont : ∀ r : ℝ, Continuous fun θ : ℝ =>
       (ev V ((r : ℂ) * Complex.exp (θ * Complex.I))).re := fun r =>
     Complex.continuous_re.comp (hVdiff.continuous.comp (by fun_prop))
-  have hWcont : ∀ r : ℝ, Continuous fun θ : ℝ =>
-      (ev W ((r : ℂ) * Complex.exp (θ * Complex.I))).re := fun r =>
-    Complex.continuous_re.comp (hWdiff.continuous.comp (by fun_prop))
   have hodd : ∀ j : ℕ, PowerSeries.coeff (2 * (j + 1) + 1) V = 0 := by
     intro j
     set n := 2 * (j + 1) + 1 with hn
     refine eq_zero_of_growth (C := n * PowerSeries.coeff 1 V) (by omega : 2 ≤ n) fun r hr => ?_
-    have h1 := fourier (fun z => (hVsum z).1) (by omega : 1 ≤ n) r
-    have h2 := fourier (fun z => (hVsum z).1) le_rfl r
-    have hpt : ∀ θ : ℝ, |(ev V ((r : ℂ) * Complex.exp (θ * Complex.I))).re * Real.cos (n * θ)| ≤
-        n * ((ev V ((r : ℂ) * Complex.exp (θ * Complex.I))).re * Real.cos ((1 : ℕ) * θ)) := by
-      intro θ
-      have hre : ((r : ℂ) * Complex.exp (θ * Complex.I)).re = r * Real.cos θ := by
-        rw [Complex.re_ofReal_mul, Complex.exp_ofReal_mul_I_re]
-      have hsign : (ev V ((r : ℂ) * Complex.exp (θ * Complex.I))).re * Real.cos θ =
-          |(ev V ((r : ℂ) * Complex.exp (θ * Complex.I))).re| * |Real.cos θ| := by
-        rcases lt_trichotomy (Real.cos θ) 0 with hc | hc | hc
-        · rw [abs_of_neg hc,
-            abs_of_nonpos (hneg _ (by rw [hre]; exact mul_neg_of_pos_of_neg hr hc))]
-          ring
-        · rw [hc, abs_zero, mul_zero, mul_zero]
-        · rw [abs_of_pos hc, abs_of_nonneg (hpos _ (by rw [hre]; exact mul_pos hr hc))]
-      rw [Nat.cast_one, one_mul, hsign, abs_mul]
-      calc _ ≤ |(ev V ((r : ℂ) * Complex.exp (θ * Complex.I))).re| * (n * |Real.cos θ|) :=
-            mul_le_mul_of_nonneg_left (abs_cos_odd_le (j + 1) θ) (abs_nonneg _)
-        _ = _ := by ring
-    have h3 := intervalIntegral.abs_integral_le_integral_abs (μ := MeasureTheory.volume)
-      (f := fun θ : ℝ => (ev V ((r : ℂ) * Complex.exp (θ * Complex.I))).re * Real.cos (n * θ))
-      Real.two_pi_pos.le
-    have h4 := intervalIntegral.integral_mono_on (μ := MeasureTheory.volume)
-      (f := fun θ : ℝ =>
-        |(ev V ((r : ℂ) * Complex.exp (θ * Complex.I))).re * Real.cos (n * θ)|)
+    refine abs_coeff_mul_pow_le (fun z => (hVsum z).1) (by omega) hr
       (g := fun θ : ℝ =>
         n * ((ev V ((r : ℂ) * Complex.exp (θ * Complex.I))).re * Real.cos ((1 : ℕ) * θ)))
-      Real.two_pi_pos.le
-      (Continuous.intervalIntegrable (((hVcont r).mul (by fun_prop :
-        Continuous fun θ : ℝ => Real.cos (n * θ))).abs) _ _)
-      (Continuous.intervalIntegrable (continuous_const.mul ((hVcont r).mul (by fun_prop :
-        Continuous fun θ : ℝ => Real.cos ((1 : ℕ) * θ)))) _ _)
-      (fun θ _ => hpt θ)
-    rw [intervalIntegral.integral_const_mul, h2] at h4
-    rw [h1] at h3
-    have h5 := h3.trans h4
-    rw [abs_mul, abs_of_pos Real.pi_pos, abs_mul, abs_of_pos (pow_pos hr n)] at h5
-    have h6 : Real.pi * (|PowerSeries.coeff n V| * r ^ n) ≤
-        Real.pi * (n * PowerSeries.coeff 1 V * r) := by
-      refine h5.trans (le_of_eq ?_)
+      (continuous_const.mul ((hVcont r).mul (by fun_prop))) ?_ fun θ => ?_
+    · rw [intervalIntegral.integral_const_mul, fourier (fun z => (hVsum z).1) le_rfl]
       ring
-    exact le_of_mul_le_mul_left h6 Real.pi_pos
+    · have h1 := hsign ((r : ℂ) * Complex.exp (θ * Complex.I))
+      rw [Complex.re_ofReal_mul, Complex.exp_ofReal_mul_I_re, mul_left_comm] at h1
+      rw [Nat.cast_one, one_mul, ← abs_of_nonneg (nonneg_of_mul_nonneg_right h1 hr), abs_mul,
+        abs_mul, mul_left_comm]
+      exact mul_le_mul_of_nonneg_left (abs_cos_odd_le (j + 1) θ) (abs_nonneg _)
   have hVlin : ∀ z, ev V z = PowerSeries.coeff 1 V * z := by
     intro z
     rw [ev, tsum_eq_single 1, pow_one]
     intro n hn
     rcases Nat.even_or_odd' n with ⟨j, rfl | rfl⟩
-    · rw [hVc, pow_mul]
-      simp
+    · simp [hV, PowerSeries.coeff_rescale]
     · obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
       rw [hodd, Complex.ofReal_zero, zero_mul]
   have hWn : ∀ n, 2 ≤ n → PowerSeries.coeff n W = 0 := by
     intro n hn
     refine eq_zero_of_growth (C := 2 * PowerSeries.coeff 1 V) hn fun r hr => ?_
-    have h1 := fourier hWS (by omega : 1 ≤ n) r
-    have h0 : ∫ θ in (0 : ℝ)..(2 * Real.pi), Real.cos (n * θ) = 0 := by
-      have := integral_cos_int n
-      rw [ite_eq_right (by omega)] at this
-      exact_mod_cast this
-    have h2 : ∫ θ in (0 : ℝ)..(2 * Real.pi),
-        ((ev W ((r : ℂ) * Complex.exp (θ * Complex.I))).re - (ev W (-(r : ℂ))).re) *
-          Real.cos (n * θ) = Real.pi * (PowerSeries.coeff n W * r ^ n) := by
-      simp only [sub_mul]
-      have hi1 : IntervalIntegrable (fun θ : ℝ =>
-          (ev W ((r : ℂ) * Complex.exp (θ * Complex.I))).re * Real.cos (n * θ))
-          MeasureTheory.volume 0 (2 * Real.pi) :=
-        Continuous.intervalIntegrable ((hWcont r).mul (by fun_prop :
-          Continuous fun θ : ℝ => Real.cos (n * θ))) _ _
-      have hi2 : IntervalIntegrable (fun θ : ℝ => (ev W (-(r : ℂ))).re * Real.cos (n * θ))
-          MeasureTheory.volume 0 (2 * Real.pi) :=
-        Continuous.intervalIntegrable (by fun_prop) _ _
-      rw [intervalIntegral.integral_sub hi1 hi2, h1,
-        intervalIntegral.integral_const_mul, h0, mul_zero, sub_zero]
-    have h3 : ∀ θ : ℝ, ‖((ev W ((r : ℂ) * Complex.exp (θ * Complex.I))).re -
-        (ev W (-(r : ℂ))).re) * Real.cos (n * θ)‖ ≤ PowerSeries.coeff 1 V * r := by
-      intro θ
-      have hnorm : ‖(r : ℂ) * Complex.exp (θ * Complex.I)‖ = r := by
+    set c : ℝ := (ev W (-(r : ℂ))).re with hc
+    have hU : ∀ z, Sm (W - PowerSeries.C c) z ∧ ev (W - PowerSeries.C c) z = ev W z - c :=
+      fun z => by simpa only [(ev_C c z).2] using ev_sub (hWS z) (ev_C c z).1
+    have h1 : PowerSeries.coeff n (W - PowerSeries.C c) = PowerSeries.coeff n W := by
+      rw [map_sub, PowerSeries.coeff_C, ite_eq_right (by omega), sub_zero]
+    rw [← h1]
+    refine abs_coeff_mul_pow_le (fun z => (hU z).1) (by omega) hr
+      (g := fun _ => PowerSeries.coeff 1 V * r) continuous_const ?_ fun θ => ?_
+    · rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+      ring
+    · have hnorm : ‖(r : ℂ) * Complex.exp (θ * Complex.I)‖ = r := by
         rw [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
           Real.norm_of_nonneg hr.le]
       have a1 := hup ((r : ℂ) * Complex.exp (θ * Complex.I))
       have a2 := hlow ((r : ℂ) * Complex.exp (θ * Complex.I))
       rw [hnorm] at a1 a2
-      have a3 : (ev W (r : ℂ)).re - (ev W (-(r : ℂ))).re = PowerSeries.coeff 1 V * r := by
-        rw [← Complex.sub_re, ← (hVsum _).2, hVlin, ← Complex.ofReal_mul, Complex.ofReal_re]
-      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (by linarith)]
-      calc _ ≤ ((ev W ((r : ℂ) * Complex.exp (θ * Complex.I))).re - (ev W (-(r : ℂ))).re) * 1 :=
-            mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) (by linarith)
-        _ ≤ _ := by linarith
-    have h4 := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := 2 * Real.pi)
-      (fun θ _ => h3 θ)
-    rw [h2, sub_zero, Real.norm_eq_abs, abs_mul, abs_of_pos Real.pi_pos, abs_mul,
-      abs_of_pos (pow_pos hr n), abs_of_pos Real.two_pi_pos] at h4
-    have h6 : Real.pi * (|PowerSeries.coeff n W| * r ^ n) ≤
-        Real.pi * (2 * PowerSeries.coeff 1 V * r) := by
-      refine h4.trans (le_of_eq ?_)
-      ring
-    exact le_of_mul_le_mul_left h6 Real.pi_pos
-  have hode : dS h = h * l := by
-    rw [hl, mul_left_comm, hinv, mul_one]
-  have hlC : l = PowerSeries.C (PowerSeries.coeff 1 W) := by
-    ext n
-    rw [← hdW, dS, PowerSeries.coeff_mk, PowerSeries.coeff_C]
-    split_ifs with hn
-    · subst hn
-      simp
-    · rw [hWn _ (by omega), zero_mul]
-  have hstep : ∀ n, PowerSeries.coeff (n + 1) h * (n + 1) =
-      PowerSeries.coeff n h * PowerSeries.coeff 1 W := by
-    intro n
-    have := congrArg (PowerSeries.coeff n) hode
-    rwa [hlC, PowerSeries.coeff_mul_C, dS, PowerSeries.coeff_mk] at this
-  refine ⟨PowerSeries.coeff 1 W, ?_, ?_⟩
-  · have := hstep 0
-    rw [hone] at this
-    have h1 := hh0 1
-    norm_num at this
-    rw [← this]
-    exact h1
-  · intro n
-    induction n with
-    | zero => simp [hone]
-    | succ n ih =>
-      have h1 := hstep n
-      rw [ih] at h1
-      have h2 : (n : ℝ) + 1 ≠ 0 := by positivity
-      have h3 : (n.factorial : ℝ) ≠ 0 := by positivity
-      rw [Nat.factorial_succ]
-      push_cast
-      field_simp
-      field_simp at h1
-      linear_combination h1
+      have a3 : (ev W (r : ℂ)).re - c = PowerSeries.coeff 1 V * r := by
+        rw [hc, ← Complex.sub_re, ← (hVsum _).2, hVlin, ← Complex.ofReal_mul, Complex.ofReal_re]
+      rw [(hU _).2, Complex.sub_re, Complex.ofReal_re, abs_mul, abs_of_nonneg (by linarith)]
+      exact (mul_le_of_le_one_right (by linarith) (Real.abs_cos_le_one _)).trans (by linarith)
+  refine ⟨PowerSeries.coeff 1 W, fun z => ?_⟩
+  rw [hHW, ev, tsum_eq_single 1, pow_one]
+  intro n hn
+  rcases Nat.eq_zero_or_pos n with rfl | h0
+  · simp [hW0]
+  · rw [hWn n (by omega), Complex.ofReal_zero, zero_mul]
 
 /-! ### Removing the dominant pole -/
 
@@ -1082,27 +972,10 @@ private theorem CP.coeff_nonneg {p : PowerSeries ℝ} (hp : CP p) (n : ℕ) :
 private theorem CP.two_minor {p : PowerSeries ℝ} (hp : CP p) (i s : ℕ) :
     PowerSeries.coeff i p * PowerSeries.coeff (i + s + 2) p ≤
       PowerSeries.coeff (i + 1) p * PowerSeries.coeff (i + s + 1) p := by
-  have hmono : StrictMono (![i + 1, i + s + 2] : Fin 2 → ℕ) := by
-    intro a b hab
-    fin_cases a <;> fin_cases b
-    · exact absurd hab (lt_irrefl _)
-    · change i + 1 < i + s + 2
-      omega
-    · exact absurd hab (by decide)
-    · exact absurd hab (lt_irrefl _)
+  have hmono : StrictMono (![i + 1, i + s + 2] : Fin 2 → ℕ) := by simp
   have h := hp 2 _ hmono
   rw [minor, Matrix.det_fin_two] at h
-  have e1 : entry p (i + 1) 0 = PowerSeries.coeff (i + 1) p := entry_zero_col _ _
-  have e2 : entry p (i + s + 2) 0 = PowerSeries.coeff (i + s + 2) p := entry_zero_col _ _
-  have e3 : entry p (i + 1) 1 = PowerSeries.coeff i p := by
-    rw [entry, ite_eq_left (by omega), Nat.add_sub_cancel]
-  have e4 : entry p (i + s + 2) 1 = PowerSeries.coeff (i + s + 1) p := by
-    rw [entry, ite_eq_left (by omega)]
-    rfl
-  have h' : 0 ≤ entry p (i + 1) 0 * entry p (i + s + 2) 1 -
-      entry p (i + 1) 1 * entry p (i + s + 2) 0 := h
-  rw [e1, e2, e3, e4] at h'
-  linarith
+  simpa [entry, mul_comm] using h
 
 private theorem entry_sub (p : PowerSeries ℝ) (β : ℝ) (i b : ℕ) :
     entry ((1 - PowerSeries.C β * PowerSeries.X) * p) i b =
@@ -1148,10 +1021,7 @@ private theorem CP.remove_pole {p : PowerSeries ℝ} (hp : CP p) {β : ℝ}
       (Matrix.of fun a (b : Fin (k + 1)) =>
         entry p ((Fin.snoc (α := fun _ => ℕ) r (n + k) : Fin (k + 1) → ℕ) a) b) i j with hMN
     have hlim : Tendsto (fun n => (MN n).det) atTop (𝓝 M.det) := by
-      have hc : Continuous fun M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ => M.det :=
-        continuous_id.matrix_det
-      refine (hc.tendsto _).comp ?_
-      refine tendsto_pi_nhds.2 fun a => tendsto_pi_nhds.2 fun b => ?_
+      refine tendsto_det fun a b => ?_
       induction a using Fin.lastCases with
       | last =>
         rw [hMl]
@@ -1169,18 +1039,13 @@ private theorem CP.remove_pole {p : PowerSeries ℝ} (hp : CP p) {β : ℝ}
       intro a b hab
       induction b using Fin.lastCases with
       | last =>
-        induction a using Fin.lastCases with
-        | last => exact absurd hab (lt_irrefl _)
-        | cast a =>
-          rw [Fin.snoc_last, Fin.snoc_castSucc]
-          have := Finset.le_sup (f := r) (Finset.mem_univ a)
-          omega
+        obtain ⟨a, rfl⟩ := Fin.exists_castSucc_eq.2 hab.ne
+        rw [Fin.snoc_last, Fin.snoc_castSucc]
+        exact (lt_sup_add_one r a).trans_le (by omega)
       | cast b =>
-        induction a using Fin.lastCases with
-        | last => exact absurd hab (not_lt.2 (Fin.le_last _))
-        | cast a =>
-          rw [Fin.snoc_castSucc, Fin.snoc_castSucc]
-          exact hr (Fin.castSucc_lt_castSucc_iff.1 hab)
+        obtain ⟨a, rfl⟩ := Fin.exists_castSucc_eq.2 (hab.trans_le (Fin.le_last _)).ne
+        rw [Fin.snoc_castSucc, Fin.snoc_castSucc]
+        exact hr (Fin.castSucc_lt_castSucc_iff.1 hab)
     simp only [hMN]
     rw [Matrix.det_mul_column]
     refine mul_nonneg (Finset.prod_nonneg fun a _ => ?_) (hp (k + 1) _ hmono)
@@ -1191,56 +1056,33 @@ private theorem CP.remove_pole {p : PowerSeries ℝ} (hp : CP p) {β : ℝ}
     | cast a =>
       rw [Fin.snoc_castSucc]
       exact zero_le_one
-  set U : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ := Matrix.of fun x j =>
-    (if x = j then 1 else 0) - (if (x : ℕ) = j + 1 then β else 0) with hU
-  have hUdet : U.det = 1 := by
-    rw [Matrix.det_of_isLowerTriangular]
-    · refine Finset.prod_eq_one fun a _ => ?_
-      simp [hU]
-    · intro a b hab
-      have hab' : (a : ℕ) < b := hab
-      have h1 : a ≠ b := fun h => by
-        rw [h] at hab'
-        exact lt_irrefl _ hab'
-      have h2 : (a : ℕ) ≠ b + 1 := by omega
-      simp [hU, h1, h2]
-  have hMU : ∀ i (j : Fin k), (M * U) i j.castSucc = M i j.castSucc - M i j.succ * β := by
-    intro i j
-    rw [Matrix.mul_apply]
-    simp only [hU, Matrix.of_apply, mul_sub, Finset.sum_sub_distrib]
-    congr 1
-    · simp
-    · rw [Finset.sum_eq_single j.succ]
-      · simp
-      · intro x _ hx
-        have : (x : ℕ) ≠ (j.castSucc : Fin (k + 1)) + 1 := fun h => hx (Fin.ext (by simpa using h))
-        rw [ite_eq_right this, mul_zero]
-      · simp
-  have hMUl : (M * U) (Fin.last k) (Fin.last k) = 1 := by
-    rw [Matrix.mul_apply, Finset.sum_eq_single (Fin.last k)]
-    · simp [hU, hMl]
-    · intro x _ hx
-      have h2 : (x : ℕ) ≠ (Fin.last k : Fin (k + 1)) + 1 := by
-        have := x.2
-        simp only [Fin.val_last]
-        omega
-      simp only [hU, Matrix.of_apply]
-      rw [ite_eq_right hx, ite_eq_right h2, sub_zero, mul_zero]
-    · simp
+  set B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ := Matrix.of fun i =>
+    Fin.snoc (α := fun _ => ℝ) (fun j : Fin k => M i j.castSucc - M i j.succ * β)
+      (M i (Fin.last k)) with hB
+  have hMB : M.det = B.det := by
+    have h := Matrix.det_eq_of_forall_col_eq_smul_add_pred (A := M.submatrix id Fin.revPerm)
+      (B := B.submatrix id Fin.revPerm) (fun _ => β) (fun i => by simp [hB]) fun i j => by
+        simp only [Matrix.submatrix_apply, id, Fin.revPerm_apply, Fin.rev_succ, Fin.rev_castSucc,
+          hB, Matrix.of_apply, Fin.snoc_castSucc]
+        ring
+    rw [Matrix.det_permute', Matrix.det_permute'] at h
+    exact mul_left_cancel₀ (Int.cast_ne_zero.2 (Units.ne_zero _)) h
   have hfinal : M.det = minor ((1 - PowerSeries.C β * PowerSeries.X) * p) r
       (fun b => (b : ℕ)) := by
-    rw [← mul_one M.det, ← hUdet, ← Matrix.det_mul, Matrix.det_succ_row _ (Fin.last k),
-      Fin.sum_univ_castSucc, Finset.sum_eq_zero, zero_add, hMUl]
-    · have hsign : (-1 : ℝ) ^ (((Fin.last k : Fin (k + 1)) : ℕ) + ((Fin.last k : Fin (k + 1)) : ℕ))
-          = 1 := Even.neg_one_pow ⟨_, rfl⟩
-      rw [hsign, one_mul, one_mul, minor]
+    rw [hMB, Matrix.det_succ_row _ (Fin.last k), Fin.sum_univ_castSucc, Finset.sum_eq_zero,
+      zero_add]
+    · rw [Even.neg_one_pow ⟨_, rfl⟩, one_mul, minor]
+      simp only [hB, Matrix.of_apply, Fin.snoc_last, hMl, Fin.val_last, Nat.sub_self, pow_zero,
+        one_mul]
       congr 1
       ext a b
-      rw [Matrix.submatrix_apply, Fin.succAbove_last, hMU, hMc, hMc, Matrix.of_apply, entry_sub]
+      rw [Matrix.submatrix_apply, Fin.succAbove_last, Matrix.of_apply, Fin.snoc_castSucc, hMc, hMc,
+        Matrix.of_apply, entry_sub]
       simp
     · intro j _
       have hj : k - (j : ℕ) = (k - (j + 1)) + 1 := by omega
-      rw [hMU, hMl, hMl, Fin.val_castSucc, Fin.val_succ, hj, pow_succ, sub_self, mul_zero, zero_mul]
+      simp only [hB, Matrix.of_apply, Fin.snoc_castSucc]
+      rw [hMl, hMl, Fin.val_castSucc, Fin.val_succ, hj, pow_succ, sub_self, mul_zero, zero_mul]
   rw [← hfinal]
   exact hMnn
 
@@ -1268,10 +1110,7 @@ private theorem CP.exists_ratio {p : PowerSeries ℝ} (hp : CP p)
         have h1 := hp.two_minor K s
         rw [show K + 1 = N from hK.symm, hNz, zero_mul] at h1
         rw [show s + 1 + N = K + s + 2 by omega]
-        have h2 := hn (K + s + 2)
-        by_contra hne
-        have h3 : 0 < PowerSeries.coeff (K + s + 2) p := lt_of_le_of_ne h2 (Ne.symm hne)
-        exact absurd h1 (not_le.2 (mul_pos hKpos h3))
+        exact le_antisymm (nonpos_of_mul_nonpos_right h1 hKpos) (hn _)
     refine ⟨0, le_rfl, hn 1, ?_, fun z _ => ?_⟩
     · rwa [map_zero, zero_mul, sub_zero, one_mul]
     · refine (summable_nat_add_iff N).1 (summable_zero.congr fun n => ?_)
@@ -1371,14 +1210,7 @@ private theorem jacobi {k m : ℕ} (I : Fin k → ℕ) (hI : StrictMono I) (hIN 
       simp only [hA, hB, Matrix.of_apply]
       rw [← entry_mul p _ i.2, hpq, entry_one, Matrix.one_apply]
       simp only [Fin.ext_iff]
-    have hAdet : A.det = 1 := by
-      rw [Matrix.det_of_isLowerTriangular]
-      · refine Finset.prod_eq_one fun a _ => ?_
-        simp [hA, entry, hp0]
-      · intro a b hab
-        have hab' : (a : ℕ) < b := hab
-        simp only [hA, Matrix.of_apply, entry]
-        exact ite_eq_right (by omega)
+    have hAdet : A.det = 1 := minor_self hp0 fun _ _ hab => hab
     have h1 := jacobi_blocks (A.submatrix finSumFinEquiv eI) (B.submatrix eI finSumFinEquiv) (by
       rw [Matrix.submatrix_mul_equiv, hAB, Matrix.submatrix_one_equiv])
     have hdet : (A.submatrix finSumFinEquiv eI).det = ((Equiv.Perm.sign σ : ℤ) : ℝ) := by
@@ -1442,9 +1274,8 @@ private theorem expS_minor_pos {k : ℕ} (I : Fin k → ℕ) (hI : StrictMono I)
 private theorem TP.dual {p q : PowerSeries ℝ} (hp : TP p) (h0 : PowerSeries.coeff 0 p = 1)
     (hpq : p * PowerSeries.rescale (-1) q = 1) : CP q := by
   intro k r hr
-  obtain ⟨s, r', c', hs, hr', hc', H⟩ := jacobi (m := Finset.univ.sup r + 1) r hr (fun a => by
-    have := Finset.le_sup (f := r) (Finset.mem_univ a)
-    omega)
+  obtain ⟨s, r', c', hs, hr', hc', H⟩ := jacobi (m := Finset.univ.sup r + 1) r hr fun a =>
+    (lt_sup_add_one r a).trans_le (Nat.le_add_left _ _)
   have h1 := H (expS 1) (expS 1) (by simp [expS]) expS_dual
   have h2 := tp_expS zero_le_one _ r' c' hr' hc'
   rw [← h1] at h2
@@ -1516,62 +1347,37 @@ private theorem coeff_succ_PP (α : ℕ → ℝ) (k n : ℕ) :
       PP α k + PowerSeries.C (α k) * (PowerSeries.X * PP α k) by ring,
     map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul]
 
-private theorem coeff_PP_le {α : ℕ → ℝ} (hα : ∀ i, 0 ≤ α i) {R : ℝ} (hR : 0 ≤ R) (k n : ℕ) :
-    PowerSeries.coeff n (PP α k) * R ^ n ≤ Real.exp (R * ∑ i ∈ Finset.range k, α i) := by
-  induction k generalizing n with
-  | zero =>
-    rw [PP, Finset.prod_range_zero, PowerSeries.coeff_one, Finset.sum_range_zero, mul_zero,
-      Real.exp_zero]
-    split_ifs with h
-    · simp [h]
-    · simp
-  | succ k ih =>
-    rw [Finset.sum_range_succ, mul_add, Real.exp_add]
-    have hE := Real.exp_pos (R * ∑ i ∈ Finset.range k, α i)
-    have h1 : 0 ≤ R * α k := mul_nonneg hR (hα k)
-    have h2 : R * α k + 1 ≤ Real.exp (R * α k) := Real.add_one_le_exp _
-    cases n with
-    | zero =>
-      have h3 := ih 0
-      rw [coeff_zero_PP] at h3 ⊢
-      nlinarith
-    | succ n =>
-      rw [coeff_succ_PP]
-      have h3 := ih (n + 1)
-      have h4 := mul_le_mul_of_nonneg_left (ih n) h1
-      calc _ = PowerSeries.coeff (n + 1) (PP α k) * R ^ (n + 1) +
-            R * α k * (PowerSeries.coeff n (PP α k) * R ^ n) := by ring
-        _ ≤ Real.exp (R * ∑ i ∈ Finset.range k, α i) +
-            R * α k * Real.exp (R * ∑ i ∈ Finset.range k, α i) := add_le_add h3 h4
-        _ = Real.exp (R * ∑ i ∈ Finset.range k, α i) * (R * α k + 1) := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left h2 hE.le
-
 private theorem ev_linear (a : ℝ) (z : ℂ) :
     Sm (1 + PowerSeries.C a * PowerSeries.X) z ∧
       ev (1 + PowerSeries.C a * PowerSeries.X) z = 1 + a * z := by
-  constructor
-  · refine (summable_nat_add_iff 2).1 (summable_zero.congr fun n => ?_)
-    rw [coeff_linear]
-    simp
-  · rw [ev, tsum_eq_sum (s := Finset.range 2)]
-    · simp [Finset.sum_range_succ, coeff_linear]
-    · intro n hn
-      rw [Finset.mem_range] at hn
-      rw [coeff_linear, ite_eq_right (by omega), ite_eq_right (by omega)]
-      simp
+  have h := ev_of_coeff_eq_zero (p := 1 + PowerSeries.C a * PowerSeries.X) (N := 2) (fun n hn => by
+    rw [coeff_linear, ite_eq_right (by omega), ite_eq_right (by omega)]) z
+  simpa [Finset.sum_range_succ, coeff_linear] using h
 
 private theorem ev_PP (α : ℕ → ℝ) (k : ℕ) (z : ℂ) :
     Sm (PP α k) z ∧ ev (PP α k) z = ∏ i ∈ Finset.range k, (1 + (α i : ℂ) * z) := by
   induction k with
   | zero =>
-    have h := ev_linear 0 z
-    rw [map_zero, zero_mul, add_zero, Complex.ofReal_zero, zero_mul, add_zero] at h
     rw [PP, Finset.prod_range_zero, Finset.prod_range_zero]
-    exact h
+    exact ev_one z
   | succ k ih =>
     have h := ev_linear (α k) z
     rw [PP, Finset.prod_range_succ, ← PP, Finset.prod_range_succ, ← ih.2, ← h.2]
     exact ⟨ih.1.mul h.1, ev_mul ih.1 h.1⟩
+
+private theorem coeff_PP_le {α : ℕ → ℝ} (hα : ∀ i, 0 ≤ α i) {R : ℝ} (hR : 0 ≤ R) (k n : ℕ) :
+    PowerSeries.coeff n (PP α k) * R ^ n ≤ Real.exp (R * ∑ i ∈ Finset.range k, α i) := by
+  have hnn := (tp_prod hα k).cp.coeff_nonneg
+  obtain ⟨hS, he⟩ := ev_PP α k R
+  have hs : Summable fun m => PowerSeries.coeff m (PP α k) * R ^ m :=
+    Complex.summable_ofReal.1 (hS.of_norm.congr fun m => by push_cast; rfl)
+  rw [ev_ofReal] at he
+  calc _ ≤ ∑' m, PowerSeries.coeff m (PP α k) * R ^ m :=
+        hs.le_tsum n fun m _ => mul_nonneg (hnn m) (pow_nonneg hR m)
+    _ = ∏ i ∈ Finset.range k, (1 + α i * R) := by exact_mod_cast he
+    _ ≤ _ := by
+        rw [mul_comm R, Finset.sum_mul]
+        exact Real.prod_one_add_le_exp_sum _ fun i => mul_nonneg (hα i) hR
 
 private theorem term_le {c R B : ℝ} (hc : 0 ≤ c) (hR : 0 < R) {n : ℕ} (h : c * R ^ n ≤ B)
     (z : ℂ) : ‖(c : ℂ) * z ^ n‖ ≤ B * (‖z‖ / R) ^ n := by
@@ -1659,10 +1465,15 @@ private theorem rescale_linear (a : ℝ) :
   · simp [h2]
   · simp
 
-/-- All poles can be removed at once. -/
+/-- All poles can be removed at once: if `p 0 = 1` and the minors of `p` with initial columns are
+nonnegative, there are nonnegative summable `β i` with entire product `Q = ∏ i, (1 + β i X)` such
+that `p (X) Q (-X)` is entire and has the same two properties. -/
 private theorem CP.poles {p : PowerSeries ℝ} (hp : CP p) (h0 : PowerSeries.coeff 0 p = 1) :
-    ∃ β : ℕ → ℝ, (∀ i, 0 ≤ β i) ∧ Summable β ∧ ∀ Q, IsProd β Q →
-      CP (p * PowerSeries.rescale (-1) Q) ∧ ∀ z, Sm (p * PowerSeries.rescale (-1) Q) z := by
+    ∃ (β : ℕ → ℝ) (Q : PowerSeries ℝ), (∀ i, 0 ≤ β i) ∧ Summable β ∧ IsProd β Q ∧
+      (∀ z : ℂ, Sm Q z ∧ ev Q z = ∏' i, (1 + (β i : ℂ) * z)) ∧
+      CP (p * PowerSeries.rescale (-1) Q) ∧
+      PowerSeries.coeff 0 (p * PowerSeries.rescale (-1) Q) = 1 ∧
+      ∀ z, Sm (p * PowerSeries.rescale (-1) Q) z := by
   have step : ∀ x : {p : PowerSeries ℝ // CP p ∧ PowerSeries.coeff 0 p = 1}, ∃ β : ℝ, 0 ≤ β ∧
       β ≤ PowerSeries.coeff 1 x.1 ∧ CP ((1 - PowerSeries.C β * PowerSeries.X) * x.1) ∧
         ∀ z : ℂ, β * ‖z‖ < 1 → Sm x.1 z := fun x => x.2.1.exists_ratio x.2.2
@@ -1713,10 +1524,12 @@ private theorem CP.poles {p : PowerSeries ℝ} (hp : CP p) (h0 : PowerSeries.coe
   have hβs : Summable β := summable_of_sum_range_le hβ0 (c := PowerSeries.coeff 1 p) fun k => by
     rw [hsum]
     linarith [(s k).2.1.coeff_nonneg 1]
-  refine ⟨β, hβ0, hβs, fun Q hQ => ⟨?_, fun z => ?_⟩⟩
+  obtain ⟨Q, hQ, hQe⟩ := exists_isProd hβ0 hβs
+  refine ⟨β, Q, hβ0, hβs, hQ, hQe, ?_, ?_, fun z => ?_⟩
   · refine CP.limit (q := fun k => (s k).1) (fun n => ?_) fun k => (s k).2.1
     simp only [hs]
     exact tendsto_coeff_mul (tendsto_coeff_rescale hQ) p n
+  · rw [coeff_zero_mul', coeff_zero_rescale, h0, hQ.coeff_zero, one_mul]
   · have h1 : Tendsto (fun k => β k * ‖z‖) atTop (𝓝 0) := by
       simpa only [zero_mul] using hβs.tendsto_atTop_zero.mul_const ‖z‖
     obtain ⟨k, hk⟩ := (h1.eventually (gt_mem_nhds zero_lt_one)).exists
@@ -1738,9 +1551,7 @@ private theorem CP.poles {p : PowerSeries ℝ} (hp : CP p) (h0 : PowerSeries.coe
 private theorem TP.zeros {F : PowerSeries ℝ} (hF : TP F) (h0 : PowerSeries.coeff 0 F = 1)
     (hS : ∀ z, Sm F z) {z : ℂ} (hz : ev F z = 0) : z.im = 0 ∧ z.re < 0 := by
   obtain ⟨G, hG, hG0, hFG, -⟩ := hF.exists_dual h0
-  obtain ⟨α, hα, hαs, H⟩ := hG.cp.poles hG0
-  obtain ⟨Q, hQ, hQe⟩ := exists_isProd hα hαs
-  obtain ⟨-, hK⟩ := H Q hQ
+  obtain ⟨α, Q, hα, hαs, -, hQe, -, -, hK⟩ := hG.cp.poles hG0
   have e : F * PowerSeries.rescale (-1) (G * PowerSeries.rescale (-1) Q) = Q := by
     rw [map_mul, rescale_twice, ← mul_assoc, hFG, one_mul]
   have h1 : ∏' i, (1 + (α i : ℂ) * z) = 0 := by
@@ -1751,19 +1562,14 @@ private theorem TP.zeros {F : PowerSeries ℝ} (hF : TP F) (h0 : PowerSeries.coe
     exact tprod_one_add_ne_zero_of_summable hne
       (((Complex.summable_ofReal.2 hαs).mul_right z).norm) h1
   obtain ⟨i, hi⟩ := h2
-  have hre := congrArg Complex.re hi
-  have him := congrArg Complex.im hi
-  simp only [Complex.add_re, Complex.one_re, Complex.re_ofReal_mul, Complex.zero_re] at hre
-  simp only [Complex.add_im, Complex.one_im, Complex.im_ofReal_mul, Complex.zero_im,
-    zero_add] at him
-  have hαi : α i ≠ 0 := fun h => by
-    rw [h, zero_mul, add_zero] at hre
-    exact one_ne_zero hre
-  have hαp : 0 < α i := lt_of_le_of_ne (hα i) hαi.symm
-  refine ⟨(mul_eq_zero.1 him).resolve_left hαi, ?_⟩
-  by_contra hge
-  push Not at hge
-  linarith [mul_nonneg hαp.le hge]
+  have hαi : α i ≠ 0 := fun h => by simp [h] at hi
+  have hzi : z = ((-(α i)⁻¹ : ℝ) : ℂ) := by
+    have hαc : (α i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hαi
+    push_cast
+    field_simp
+    linear_combination hi
+  rw [hzi]
+  exact ⟨Complex.ofReal_im _, neg_lt_zero.2 (inv_pos.2 (lt_of_le_of_ne (hα i) hαi.symm))⟩
 
 private theorem ev_expS (c : ℝ) (z : ℂ) :
     Sm (expS c) z ∧ ev (expS c) z = Complex.exp (c * z) := by
@@ -1839,128 +1645,6 @@ private theorem IsProd.coeff_nonneg {α : ℕ → ℝ} (hα : ∀ i, 0 ≤ α i)
     (h : IsProd α Q) (n : ℕ) : 0 ≤ PowerSeries.coeff n Q :=
   (h.tp hα).cp.coeff_nonneg n
 
-/-- The factorization of a normalized Pólya frequency series. -/
-private theorem TP.factor {p : PowerSeries ℝ} (hp : TP p) (h0 : PowerSeries.coeff 0 p = 1) :
-    ∃ (γ : ℝ) (α β : ℕ → ℝ) (Qα Qβ : PowerSeries ℝ), 0 ≤ γ ∧ (∀ i, 0 ≤ α i) ∧ (∀ i, 0 ≤ β i) ∧
-      Summable α ∧ Summable β ∧
-      (∀ z : ℂ, Sm Qα z ∧ ev Qα z = ∏' i, (1 + (α i : ℂ) * z)) ∧
-      (∀ z : ℂ, Sm Qβ z ∧ ev Qβ z = ∏' i, (1 + (β i : ℂ) * z)) ∧
-      p * PowerSeries.rescale (-1) Qβ = expS γ * Qα := by
-  obtain ⟨β, hβ, hβs, Hβ⟩ := hp.cp.poles h0
-  obtain ⟨Qβ, hQβ, hQβe⟩ := exists_isProd hβ hβs
-  obtain ⟨hgC, hgS⟩ := Hβ Qβ hQβ
-  set g := p * PowerSeries.rescale (-1) Qβ with hg
-  have hg0 : PowerSeries.coeff 0 g = 1 := by
-    rw [hg, coeff_zero_mul', coeff_zero_rescale, h0, hQβ.coeff_zero, one_mul]
-  obtain ⟨d, hd, hd0, hgd, -⟩ := (hgC.tp hg0).exists_dual hg0
-  obtain ⟨α, hα, hαs, Hα⟩ := hd.cp.poles hd0
-  obtain ⟨Qα, hQα, hQαe⟩ := exists_isProd hα hαs
-  obtain ⟨hkC, hkS⟩ := Hα Qα hQα
-  set k := d * PowerSeries.rescale (-1) Qα with hk
-  have hk0 : PowerSeries.coeff 0 k = 1 := by
-    rw [hk, coeff_zero_mul', coeff_zero_rescale, hd0, hQα.coeff_zero, one_mul]
-  obtain ⟨h, hh, hh0, -, hhk⟩ := (hkC.tp hk0).exists_dual hk0
-  have hgh : g = h * Qα := by
-    have h1 : h * (PowerSeries.rescale (-1) d * Qα) = 1 := by
-      rw [← hhk, hk, map_mul, rescale_twice]
-    linear_combination (-g) * h1 + h * Qα * hgd
-  have hhS : ∀ z, Sm h z := by
-    intro z
-    refine (hgS z).of_le le_rfl fun n => ?_
-    have h1 := hh.cp.coeff_nonneg
-    have h2 := hQα.coeff_nonneg hα
-    rw [abs_of_nonneg (h1 n), hgh, PowerSeries.coeff_mul]
-    have h3 := Finset.single_le_sum (f := fun x : ℕ × ℕ =>
-      PowerSeries.coeff x.1 h * PowerSeries.coeff x.2 Qα)
-      (fun x _ => mul_nonneg (h1 x.1) (h2 x.2))
-      (Finset.mem_antidiagonal.2 (add_zero n) : ((n, 0) : ℕ × ℕ) ∈ Finset.antidiagonal n)
-    simp only [hQα.coeff_zero, mul_one] at h3
-    exact h3.trans (le_abs_self _)
-  obtain ⟨γ, hγ, hγh⟩ := exp_of_zero_free hhS hkS hh.cp.coeff_nonneg hkC.coeff_nonneg hh0 hhk (by
-    intro m c z hc he
-    set R := h ^ m * expS c with hR
-    have hRT : TP R := (hh.pow m).mul (tp_expS hc)
-    have hpow : ∀ (m : ℕ) w, Sm (h ^ m) w ∧ ev (h ^ m) w = ev h w ^ m := by
-      intro m w
-      induction m with
-      | zero =>
-        have h1 := (ev_PP (fun _ => 0) 0 w).1
-        rw [PP, Finset.prod_range_zero] at h1
-        rw [pow_zero, pow_zero]
-        exact ⟨h1, ev_one w⟩
-      | succ m ih =>
-        rw [pow_succ, pow_succ, ← ih.2]
-        exact ⟨ih.1.mul (hhS w), ev_mul ih.1 (hhS w)⟩
-    have hRe : ∀ w, Sm R w ∧ ev R w = ev h w ^ m * Complex.exp (c * w) := fun w => by
-      rw [hR, ← (hpow m w).2, ← (ev_expS c w).2]
-      exact ⟨(hpow m w).1.mul (ev_expS c w).1, ev_mul (hpow m w).1 (ev_expS c w).1⟩
-    have hR0 : PowerSeries.coeff 0 (evenS R) = 1 := by
-      have h1 : ∀ m : ℕ, PowerSeries.coeff 0 (h ^ m) = 1 := by
-        intro m
-        induction m with
-        | zero => simp
-        | succ m ih => rw [pow_succ, coeff_zero_mul', ih, hh0, one_mul]
-      rw [evenS, PowerSeries.coeff_mk, mul_zero, hR, coeff_zero_mul', h1, one_mul]
-      simp [expS]
-    have hSq : ∀ w, Sm (evenS R) w := by
-      intro w
-      obtain ⟨v, hv⟩ := IsSquare.exists_sq w (IsAlgClosed.isSquare w)
-      rw [hv]
-      exact (ev_even (hRe v).1).1
-    have hzero : ev (evenS R) (z ^ 2) = 0 := by
-      have h1 := (ev_even (hRe z).1).2
-      rw [(hRe z).2, (hRe (-z)).2, he, mul_neg, neg_add_cancel] at h1
-      exact (mul_eq_zero.1 h1).resolve_left two_ne_zero
-    obtain ⟨hi, hr⟩ := hRT.even.zeros hR0 hSq hzero
-    rw [pow_two, Complex.mul_im] at hi
-    rw [pow_two, Complex.mul_re] at hr
-    have h1 : z.re * z.im = 0 := by linarith
-    rcases mul_eq_zero.1 h1 with h2 | h2
-    · exact h2
-    · rw [h2] at hr
-      nlinarith [mul_self_nonneg z.re])
-  refine ⟨γ, α, β, Qα, Qβ, hγ, hα, hβ, hαs, hβs, hQαe, hQβe, ?_⟩
-  have : h = expS γ := by
-    ext n
-    rw [hγh, expS, PowerSeries.coeff_mk]
-  rw [← this, ← hgh]
-
-/-! ### Assembly -/
-
-private theorem TP.smul {p : PowerSeries ℝ} (hp : TP p) {c : ℝ} (hc : 0 ≤ c) :
-    TP (PowerSeries.C c * p) := by
-  intro k r s hr hs
-  have e : (Matrix.of fun a b => entry (PowerSeries.C c * p) (r a) (s b)) =
-      Matrix.of fun a b => (fun _ : Fin k => c) a *
-        (Matrix.of fun a b => entry p (r a) (s b)) a b := by
-    ext a b
-    simp only [Matrix.of_apply, entry, PowerSeries.coeff_C_mul, mul_ite, mul_zero]
-  rw [minor, e, Matrix.det_mul_column]
-  exact mul_nonneg (Finset.prod_nonneg fun _ _ => hc) (hp k r s hr hs)
-
-private theorem cast_tprod {α : ℕ → ℝ} (hs : Summable α) (x : ℝ) :
-    ((∏' i, (1 + α i * x) : ℝ) : ℂ) = ∏' i, (1 + (α i : ℂ) * (x : ℂ)) := by
-  have h := (Real.multipliable_one_add_of_summable (hs.mul_right x)).hasProd.map
-    Complex.ofRealHom Complex.continuous_ofReal
-  rw [← Complex.ofRealHom_eq_coe, ← h.tprod_eq]
-  refine tprod_congr fun i => ?_
-  simp
-
-private theorem tprod_one_sub_ne_zero {β : ℕ → ℝ} (hβ : ∀ i, 0 ≤ β i) (hs : Summable β) {x : ℝ}
-    (hx : |x| < 1 / (∑' i, β i + 1)) : ∏' i, (1 - β i * x) ≠ 0 := by
-  have hS : 0 ≤ ∑' i, β i := tsum_nonneg hβ
-  have e : ∏' i, (1 - β i * x) = ∏' i, (1 + -(β i * x)) := tprod_congr fun i => by ring
-  rw [e]
-  refine tprod_one_add_ne_zero_of_summable (fun i => ?_) (hs.mul_right x).neg.norm
-  have h1 : β i ≤ ∑' i, β i := hs.le_tsum i fun j _ => hβ j
-  rw [lt_div_iff₀ (by linarith)] at hx
-  have h2 : β i * x ≤ (∑' i, β i) * |x| :=
-    (mul_le_mul_of_nonneg_left (le_abs_self x) (hβ i)).trans
-      (mul_le_mul_of_nonneg_right h1 (abs_nonneg x))
-  have h3 := abs_nonneg x
-  have : 0 < 1 + -(β i * x) := by nlinarith
-  exact this.ne'
-
 private theorem ps_ext {F G : PowerSeries ℝ} {δ : ℝ} (hδ : 0 < δ)
     (hF : ∀ x : ℝ, |x| < δ → Sm F x) (hG : ∀ x : ℝ, |x| < δ → Sm G x)
     (h : ∀ x : ℝ, |x| < δ → ev F x = ev G x) : F = G := by
@@ -1984,6 +1668,114 @@ private theorem ps_ext {F G : PowerSeries ℝ} {δ : ℝ} (hδ : 0 < δ)
   ext n
   have hn := congrArg (fun p => p.coeff n) h1
   simpa only [FormalMultilinearSeries.coeff_ofScalars] using hn
+
+/-- The factorization of a normalized Pólya frequency series. -/
+private theorem TP.factor {p : PowerSeries ℝ} (hp : TP p) (h0 : PowerSeries.coeff 0 p = 1) :
+    ∃ (γ : ℝ) (α β : ℕ → ℝ) (Qα Qβ : PowerSeries ℝ), 0 ≤ γ ∧ (∀ i, 0 ≤ α i) ∧ (∀ i, 0 ≤ β i) ∧
+      Summable α ∧ Summable β ∧
+      (∀ z : ℂ, Sm Qα z ∧ ev Qα z = ∏' i, (1 + (α i : ℂ) * z)) ∧
+      (∀ z : ℂ, Sm Qβ z ∧ ev Qβ z = ∏' i, (1 + (β i : ℂ) * z)) ∧
+      p * PowerSeries.rescale (-1) Qβ = expS γ * Qα := by
+  obtain ⟨β, Qβ, hβ, hβs, -, hQβe, hgC, hg0, hgS⟩ := hp.cp.poles h0
+  set g := p * PowerSeries.rescale (-1) Qβ
+  obtain ⟨d, hd, hd0, hgd, -⟩ := (hgC.tp hg0).exists_dual hg0
+  obtain ⟨α, Qα, hα, hαs, hQα, hQαe, hkC, hk0, hkS⟩ := hd.cp.poles hd0
+  set k := d * PowerSeries.rescale (-1) Qα with hk
+  obtain ⟨h, hh, hh0, -, hhk⟩ := (hkC.tp hk0).exists_dual hk0
+  have hgh : g = h * Qα := by
+    have h1 : h * (PowerSeries.rescale (-1) d * Qα) = 1 := by
+      rw [← hhk, hk, map_mul, rescale_twice]
+    linear_combination (-g) * h1 + h * Qα * hgd
+  have hhS : ∀ z, Sm h z := by
+    intro z
+    refine (hgS z).of_le le_rfl fun n => ?_
+    have h1 := hh.cp.coeff_nonneg
+    have h2 := hQα.coeff_nonneg hα
+    rw [abs_of_nonneg (h1 n), hgh, PowerSeries.coeff_mul]
+    have h3 := Finset.single_le_sum (f := fun x : ℕ × ℕ =>
+      PowerSeries.coeff x.1 h * PowerSeries.coeff x.2 Qα)
+      (fun x _ => mul_nonneg (h1 x.1) (h2 x.2))
+      (Finset.mem_antidiagonal.2 (add_zero n) : ((n, 0) : ℕ × ℕ) ∈ Finset.antidiagonal n)
+    simp only [hQα.coeff_zero, mul_one] at h3
+    exact h3.trans (le_abs_self _)
+  obtain ⟨γ, hγh⟩ := exp_of_zero_free hhS hkS hh.cp.coeff_nonneg hkC.coeff_nonneg hh0 hhk (by
+    intro m c z hc he
+    set R := h ^ m * expS c with hR
+    have hRT : TP R := (hh.pow m).mul (tp_expS hc)
+    have hpow : ∀ (m : ℕ) w, Sm (h ^ m) w ∧ ev (h ^ m) w = ev h w ^ m := by
+      intro m w
+      induction m with
+      | zero =>
+        rw [pow_zero, pow_zero]
+        exact ev_one w
+      | succ m ih =>
+        rw [pow_succ, pow_succ, ← ih.2]
+        exact ⟨ih.1.mul (hhS w), ev_mul ih.1 (hhS w)⟩
+    have hRe : ∀ w, Sm R w ∧ ev R w = ev h w ^ m * Complex.exp (c * w) := fun w => by
+      rw [hR, ← (hpow m w).2, ← (ev_expS c w).2]
+      exact ⟨(hpow m w).1.mul (ev_expS c w).1, ev_mul (hpow m w).1 (ev_expS c w).1⟩
+    have hR0 : PowerSeries.coeff 0 (evenS R) = 1 := by
+      rw [evenS, PowerSeries.coeff_mk, mul_zero, hR, coeff_zero_mul',
+        PowerSeries.coeff_zero_eq_constantCoeff_apply, map_pow,
+        ← PowerSeries.coeff_zero_eq_constantCoeff_apply, hh0, one_pow, one_mul]
+      simp [expS]
+    have hSq : ∀ w, Sm (evenS R) w := by
+      intro w
+      obtain ⟨v, hv⟩ := IsSquare.exists_sq w (IsAlgClosed.isSquare w)
+      rw [hv]
+      exact (ev_even (hRe v).1).1
+    have hzero : ev (evenS R) (z ^ 2) = 0 := by
+      have h1 := (ev_even (hRe z).1).2
+      rw [(hRe z).2, (hRe (-z)).2, he, mul_neg, neg_add_cancel] at h1
+      exact (mul_eq_zero.1 h1).resolve_left two_ne_zero
+    obtain ⟨hi, hr⟩ := hRT.even.zeros hR0 hSq hzero
+    rw [pow_two, Complex.mul_im] at hi
+    rw [pow_two, Complex.mul_re] at hr
+    have h1 : z.re * z.im = 0 := by linarith
+    rcases mul_eq_zero.1 h1 with h2 | h2
+    · exact h2
+    · rw [h2] at hr
+      nlinarith [mul_self_nonneg z.re])
+  have hhe : h = expS γ := ps_ext one_pos (fun x _ => hhS x) (fun x _ => (ev_expS γ x).1)
+    fun x _ => by rw [hγh, (ev_expS γ x).2]
+  have hγ : 0 ≤ γ := by simpa [hhe, expS] using hh.cp.coeff_nonneg 1
+  refine ⟨γ, α, β, Qα, Qβ, hγ, hα, hβ, hαs, hβs, hQαe, hQβe, ?_⟩
+  rw [← hhe, ← hgh]
+
+/-! ### Assembly -/
+
+private theorem TP.smul {p : PowerSeries ℝ} (hp : TP p) {c : ℝ} (hc : 0 ≤ c) :
+    TP (PowerSeries.C c * p) := by
+  intro k r s hr hs
+  have e : (Matrix.of fun a b => entry (PowerSeries.C c * p) (r a) (s b)) =
+      c • Matrix.of fun a b => entry p (r a) (s b) := by
+    ext a b
+    simp [entry, PowerSeries.coeff_C_mul]
+  rw [minor, e, Matrix.det_smul]
+  exact mul_nonneg (pow_nonneg hc _) (hp k r s hr hs)
+
+private theorem cast_tprod {α : ℕ → ℝ} (hs : Summable α) (x : ℝ) :
+    ((∏' i, (1 + α i * x) : ℝ) : ℂ) = ∏' i, (1 + (α i : ℂ) * (x : ℂ)) := by
+  have h := (Real.multipliable_one_add_of_summable (hs.mul_right x)).hasProd.map
+    Complex.ofRealHom Complex.continuous_ofReal
+  rw [← Complex.ofRealHom_eq_coe, ← h.tprod_eq]
+  refine tprod_congr fun i => ?_
+  simp
+
+private theorem tprod_one_sub_ne_zero {β : ℕ → ℝ} (hβ : ∀ i, 0 ≤ β i) (hs : Summable β) {x : ℝ}
+    (hx : |x| < 1 / (∑' i, β i + 1)) : ∏' i, (1 - β i * x) ≠ 0 := by
+  have hS : 0 ≤ ∑' i, β i := tsum_nonneg hβ
+  have e : ∏' i, (1 - β i * x) = ∏' i, (1 + -(β i * x)) := tprod_congr fun i => by ring
+  rw [e]
+  refine tprod_one_add_ne_zero_of_summable (fun i => ?_) (hs.mul_right x).neg.norm
+  have h1 : β i ≤ ∑' i, β i := hs.le_tsum i fun j _ => hβ j
+  rw [lt_div_iff₀ (by linarith)] at hx
+  have h2 : β i * x ≤ (∑' i, β i) * |x| :=
+    (mul_le_mul_of_nonneg_left (le_abs_self x) (hβ i)).trans
+      (mul_le_mul_of_nonneg_right h1 (abs_nonneg x))
+  have h3 := abs_nonneg x
+  have : 0 < 1 + -(β i * x) := by nlinarith
+  exact this.ne'
 
 private theorem tp_iff (a : ℕ → ℝ) :
     Matrix.HasNonnegativeMinors (Matrix.of fun n k : ℕ => if k ≤ n then a (n - k) else 0) ↔
@@ -2095,24 +1887,10 @@ public theorem polyaFrequency_iff_hasSum_edrei_product (a : ℕ → ℝ) (ha : �
       exact (hx.trans_le (min_le_left _ _)).le
     have hid : PowerSeries.mk a * PowerSeries.rescale (-1) Qβ =
         PowerSeries.C (a 0) * (EdreiProduct.expS γ * Qα) := by
-      have hCe : ∀ (c : ℝ) (P : PowerSeries ℝ) (z : ℂ), EdreiProduct.Sm P z →
-          EdreiProduct.Sm (PowerSeries.C c * P) z ∧
-            EdreiProduct.ev (PowerSeries.C c * P) z = c * EdreiProduct.ev P z := by
-        intro c P z hP
-        have e : ∀ n, ((PowerSeries.coeff n (PowerSeries.C c * P) : ℝ) : ℂ) * z ^ n =
-            (c : ℂ) * (((PowerSeries.coeff n P : ℝ) : ℂ) * z ^ n) := fun n => by
-          rw [PowerSeries.coeff_C_mul, Complex.ofReal_mul, mul_assoc]
-        have h1 := hP.hasSum.mul_left (c : ℂ)
-        constructor
-        · refine (hP.mul_left ‖(c : ℂ)‖).congr fun n => ?_
-          rw [e, norm_mul (c : ℂ)]
-        · rw [EdreiProduct.ev]
-          simp only [e]
-          exact h1.tsum_eq
       have hR : ∀ z : ℂ, EdreiProduct.Sm (EdreiProduct.expS γ * Qα) z := fun z =>
         (EdreiProduct.ev_expS γ z).1.mul (hQαe z).1
       refine EdreiProduct.ps_ext hδ0 (fun x hx => (hSmA x hx).mul (hQβe _).1.rescale)
-        (fun x _ => (hCe _ _ _ (hR x)).1) fun x hx => ?_
+        (fun x _ => (EdreiProduct.ev_C _ _).1.mul (hR x)) fun x hx => ?_
       have hx1 : |x| < ε := by
         have := hx.trans_le (min_le_left _ _)
         linarith
@@ -2127,7 +1905,8 @@ public theorem polyaFrequency_iff_hasSum_edrei_product (a : ℕ → ℝ) (ha : �
           ((∏' i, (1 - β i * x) : ℝ) : ℂ) := by
         rw [EdreiProduct.ev_rescale, (hQβe _).2, hneg, EdreiProduct.cast_tprod hβs,
           Complex.ofReal_neg]
-      rw [EdreiProduct.ev_mul (hSmA x hx) (hQβe _).1.rescale, h1, h3, (hCe _ _ _ (hR x)).2,
+      rw [EdreiProduct.ev_mul (hSmA x hx) (hQβe _).1.rescale, h1, h3,
+        EdreiProduct.ev_mul (EdreiProduct.ev_C _ _).1 (hR x), (EdreiProduct.ev_C _ _).2,
         EdreiProduct.ev_mul (EdreiProduct.ev_expS γ x).1 (hQαe x).1, (EdreiProduct.ev_expS γ x).2,
         (hQαe x).2, ← EdreiProduct.cast_tprod hαs, ← Complex.ofReal_mul, div_mul_cancel₀ _ hne]
       push_cast
