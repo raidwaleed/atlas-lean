@@ -1,32 +1,34 @@
 # Second moment of an Exp4 arm estimate
 
-Fix positive integers $K$, $N$ and $T$. In an
-[oblivious bandit](../../multi-armed-bandits/oblivious-adversarial-bandits.md), fix rewards $x_{t,j}\in[0,1]$ for
-rounds $1\le t\le T$ and arms $1\le j\le K$. Fix also the advice of $N$ experts before play, one probability vector
-on the arms per expert per round. Run [Exp4](../../multi-armed-bandits/oblivious-adversarial-bandit-model/exp4.md)
-with $0<\gamma\le 1$.
+Let $K \ge 1$ be a number of arms, $N \ge 1$ a number of experts and $0 < \gamma \le 1$. Fix the advice of the experts
+before play, one probability vector on the arms per expert per round, and run
+[Exp4](../../multi-armed-bandits/oblivious-adversarial-bandit-model/exp4.md) with the parameter $\gamma$.
 
-In round $t$, fix the [history](../../multi-armed-bandits/oblivious-adversarial-bandit-model/history.md) of earlier
-arms and observed rewards, empty for $t=1$. Let $p_a$ be the probability that Exp4 plays arm $a$ at this history;
-$p_a\ge\gamma/K>0$. For each arm $j$, write $\hat x_j(a)$ for its
+Consider a round $t \ge 1$ and a [history](../../multi-armed-bandits/oblivious-adversarial-bandit-model/history.md) of
+the earlier rounds, that is, an arm and a real reward for each of the rounds $1, \dots, t - 1$, empty for $t = 1$. For
+each arm $a$ let $p_a$ be the probability that Exp4 plays $a$ in round $t$ at this history. Let
+$x_1, \dots, x_K \in [0, 1]$ be the rewards of the arms in round $t$. For each arm $j$, write $\hat x_j(a)$ for its
 [importance-weighted reward estimate](../../../../online-learning-and-boosting/prediction-with-expert-advice/regret-in-the-experts-setting/importance-estimate.md)
-when arm $a$ is drawn: $x_{t,j}/p_j$ if $a=j$, and $0$ otherwise. Its second moment over this draw alone satisfies
+when arm $a$ is drawn: $x_j/p_j$ if $a=j$, and $0$ otherwise. Its second moment over this draw alone satisfies
 
 $$
-\sum_{a=1}^K p_a\,\hat x_j(a)^2 \le \frac{x_{t,j}}{p_j}.
+\sum_{a=1}^K p_a\,\hat x_j(a)^2 \le \frac{x_j}{p_j}.
 $$
 
-## Depends on
+## Proof sketch
 
-- [Oblivious adversarial bandits](../../multi-armed-bandits/oblivious-adversarial-bandits.md)
-- [The Exp4 algorithm](../../multi-armed-bandits/oblivious-adversarial-bandit-model/exp4.md)
-- [History of play on a reward table](../../multi-armed-bandits/oblivious-adversarial-bandit-model/history.md)
-- [Importance-weighted reward estimate](../../../../online-learning-and-boosting/prediction-with-expert-advice/regret-in-the-experts-setting/importance-estimate.md)
+Only the term with $a = j$ can be nonzero, so the left side is $p_j (x_j/p_j)^2 = x_j^2/p_j$, and
+$x_j^2 \le x_j$ because $0 \le x_j \le 1$. Equally, $p_a\,\hat x_j(a)^2$ is $p_a$ times the estimate of arm $j$ for
+the rewards $x_a^2/p_a$, and [importance weighting is unbiased](../../../../online-learning-and-boosting/prediction-with-expert-advice/regret-in-the-experts-setting/sum-mul-importance-estimate.md).
 
-## Proof depends on
+## Remarks
 
-- [The Exp4 algorithm](../../multi-armed-bandits/oblivious-adversarial-bandit-model/exp4.md)
-- [Importance weighting is unbiased](../../../../online-learning-and-boosting/prediction-with-expert-advice/regret-in-the-experts-setting/sum-mul-importance-estimate.md)
+The source's claims beyond the statement above. By the definition of Exp4, $p_a \ge \gamma/K > 0$ for every arm $a$.
+
+In an
+[oblivious bandit](../../multi-armed-bandits/oblivious-adversarial-bandits.md) with rewards $x_{t,j} \in [0, 1]$, the
+numbers $x_j$ are the rewards $x_{t,j}$ of round $t$, and the history holds the arms played and the rewards observed
+before round $t$.
 
 ## Sources
 

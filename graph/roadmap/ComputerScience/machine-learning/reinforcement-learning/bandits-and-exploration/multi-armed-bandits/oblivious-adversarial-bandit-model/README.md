@@ -16,11 +16,12 @@ with the best of them.
 
 ## Exp3 with time-varying learning rates
 
-With non-increasing learning rates, Exp3 needs no knowledge of the horizon and keeps a regret bound of order
-$\sqrt{n k \ln k}$ at every horizon $n$.
+For $k \ge 2$ arms and rewards in $[0, 1]$, Exp3 with the learning rate $\sqrt{\ln k/(tk)}$ in round $t$ needs no knowledge
+of the horizon and has regret at most $2\sqrt{n k \ln k}$ at every horizon $n$.
 
 - [Exp3 with time-varying learning rates](exp3-with-time-varying-learning-rates.md)
 - [Regret of Exp3 with non-increasing learning rates](regret-of-exp3-with-non-increasing-learning-rates.md)
+- [Regret of Exp3 with the learning rates $\sqrt{\ln k/(tk)}$](regret-of-exp3-with-horizon-free-learning-rates.md)
 
 ## Bandit convex optimization with two-point feedback
 
