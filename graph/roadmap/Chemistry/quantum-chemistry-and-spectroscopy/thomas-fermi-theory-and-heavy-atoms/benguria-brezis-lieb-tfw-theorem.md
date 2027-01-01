@@ -2,7 +2,7 @@
 
 Adding the von Weizsäcker gradient term to Thomas–Fermi theory gives a strictly convex density functional with a unique minimizer for every electron number up to a critical value $\lambda_c$, which exceeds the total nuclear charge, so some excess negative charge can be bound, though not necessarily a whole electron; no minimizer exists above $\lambda_c$.
 
-Units and functional. Use Hartree atomic units $\hbar=m_e=e=1$, $q\ge1$ spin states, the Thomas–Fermi constant $\gamma_q$ of the linked Thomas–Fermi functional page, and a von Weizsäcker constant $A > 0$ (for one real nonnegative orbital, or one with constant phase and fixed spin, the exact kinetic energy with $-\frac12\Delta$ is the gradient term with $A=\frac12$). For charges $Z_k > 0$ at distinct $R_k$, $Z=\sum_kZ_k$, and with $V$, $D$, $U$ as on the Thomas–Fermi functional page, define for $\rho\ge0$ with $\sqrt\rho\in H^1(\mathbb R^3)$
+Units and functional. Use Hartree atomic units $\hbar=m_e=e=1$, $q\ge1$ spin states, the [Thomas–Fermi constant](thomas-fermi-constant.md) $\gamma_q$, and a von Weizsäcker constant $A > 0$ (for one real nonnegative orbital, or one with constant phase and fixed spin, the exact kinetic energy with $-\frac12\Delta$ is the gradient term with $A=\frac12$). For $K\ge1$ nuclei of charges $Z_k > 0$ at distinct $R_k$, $Z=\sum_kZ_k$, and with $V$, $D$, $U$ as in [Thomas–Fermi functional in Hartree atomic units](thomas-fermi-functional-in-atomic-units.md), define for $\rho\ge0$ with $\sqrt\rho\in H^1(\mathbb R^3)$
 
 $$\mathcal E^{\mathrm{TFW}}(\rho)=A\int|\nabla\sqrt\rho|^2+\gamma_q\int\rho^{5/3}-\int V\rho+D(\rho,\rho)+U,$$
 
@@ -20,7 +20,8 @@ Graduate/research. The gradient correction repairs the unphysical features of Th
 
 ## Depends on
 
-- [Thomas–Fermi functional and energy](thomas-fermi-functional-and-energy.md)
+- [Thomas–Fermi constant in Hartree atomic units](thomas-fermi-constant.md)
+- [Thomas–Fermi functional in Hartree atomic units](thomas-fermi-functional-in-atomic-units.md)
 
 ## Proof depends on
 
