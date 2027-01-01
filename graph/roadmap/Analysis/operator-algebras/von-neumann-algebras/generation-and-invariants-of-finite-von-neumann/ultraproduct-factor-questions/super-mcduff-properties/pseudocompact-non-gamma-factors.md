@@ -1,6 +1,6 @@
 # Pseudocompact non-Gamma factors
 
-A [non-Gamma factor](../property-gamma.md) $N$ is **pseudocompact** if, for some ultrafilter $\mathcal U$, $N$ and the matrix ultraproduct $\mathbb M^{\mathcal U}$ are elementarily equivalent, with matrix ultraproducts and elementary equivalence as in the [conventions for tracial ultraproduct questions](../tracial-ultraproduct-conventions.md). The word follows the survey's usage.
+A [non-Gamma factor](../property-gamma.md) $N$ is **pseudocompact** if, for some ultrafilter $\mathcal U$, $N$ and the matrix ultraproduct $\mathbb M^{\mathcal U}$ are elementarily equivalent, with matrix ultraproducts and elementary equivalence as in the [conventions for tracial ultraproduct questions](../tracial-ultraproduct-conventions.md). The word follows the survey's usage. This is the survey's convention, not topological compactness or an identification with other uses of pseudofiniteness.
 
 ## Depends on
 
