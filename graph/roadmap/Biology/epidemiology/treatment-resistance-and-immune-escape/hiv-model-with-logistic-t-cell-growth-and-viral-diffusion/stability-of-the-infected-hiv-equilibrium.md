@@ -16,6 +16,8 @@ and let $\mathcal{I} = \{(N,r) : R_0 > 1\}$. The infected steady state $\mathbf{
 
 $$T_i = \frac{\mu_V}{\gamma N}, \qquad V_i = \frac{\alpha N}{\mu_V} - \frac{\mu_T}{\gamma} + \frac{r}{\gamma}\Big(1 - \frac{\mu_V}{\gamma N T_{\max}}\Big), \qquad I_i = \frac{\mu_V}{N\mu_I}V_i.$$
 
+At $r = 0$ the formula for $T_0$ is understood by continuity, $T_0(0) = \alpha/\mu_T$.
+
 **Zero-mode Hurwitz determinant.** For $(N,r) \in \mathcal{I}$, linearize the model at $\mathbf{X}_i$ and restrict to spatially homogeneous perturbations (the zero Fourier mode). The characteristic polynomial is
 
 $$p_0(\lambda) = \lambda^3 + d_{1,0}\lambda^2 + d_{2,0}\lambda + d_{3,0}, \qquad d_{1,0} = a + \mu_I + \mu_V, \quad d_{2,0} = a(\mu_I + \mu_V), \quad d_{3,0} = \gamma\mu_I\mu_V V_i,$$
@@ -32,6 +34,10 @@ where $a = \frac{\mu_V r}{\gamma N T_{\max}} + \frac{\alpha\gamma N}{\mu_V}$. It
 
 - [Routh–Hurwitz criterion for cubic polynomials](../../../../Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
 
+## Proof sketch
+
+The linearization at the infected state generates an analytic semigroup on $(L^2)^3$ and also on $(H^2_{\mathrm{per}})^3$, where the nonlinear reaction terms are smooth and the linearized stability principle applies. The Fourier modes of the periodic Laplacian have the eigenvalues $-\lambda_k$, with $\lambda_k = 4\pi^2(k_1^2 + k_2^2)/\ell^2$. In the closed right half-plane the spectrum is given by the roots of a family of cubic polynomials, one per mode, in which the viral clearance entry gains $d_V\lambda_k$; the only possible finite limits of these roots as $\lambda_k \to \infty$ are $-a$ and $-\mu_I$. In $\mathcal{I}$ the quadratic coefficient and the constant term of each monic cubic are positive, so by the Routh–Hurwitz criterion it remains to check the second Hurwitz determinant. The sets $\mathcal{P}_k$ where it is non-positive shrink as $\lambda_k$ increases, starting at $\mathcal{P}_0 = \mathcal{P}$, and are empty for sufficiently large $\lambda_k$. So the zero mode is the first to destabilize.
+
 ## Remarks
 
 The source's claims beyond the statement above. So the stability of the infected state is decided by the zero Fourier mode, exactly as in the model without diffusion: viral diffusion does not enlarge the stability region (Brauner, Fan and Lorenzi 2012, Section 1).
@@ -39,3 +45,4 @@ The source's claims beyond the statement above. So the stability of the infected
 ## Sources
 
 - C.-M. Brauner, X. Fan and L. Lorenzi, "Two-dimensional stability analysis in a HIV model with quadratic logistic growth term", arXiv:1211.0136 (2012): model and Introduction in Section 1; Theorem 3.2 (Section 3), with the set $\mathcal{P} = \mathcal{P}_0$ of Proposition 3.7. <https://doi.org/10.48550/arXiv.1211.0136>. Published version: Communications on Pure and Applied Analysis 12(5) (2013), 1813–1844, <https://doi.org/10.3934/cpaa.2013.12.1813>; the locators above refer to the arXiv version.
+- For the mode analysis: the same paper, Section 3, Propositions 3.3, 3.5 and 3.7, in the numbering of the arXiv version.

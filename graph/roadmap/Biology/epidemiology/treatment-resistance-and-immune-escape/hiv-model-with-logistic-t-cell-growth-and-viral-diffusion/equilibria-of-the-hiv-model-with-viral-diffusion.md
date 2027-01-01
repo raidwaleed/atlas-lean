@@ -12,11 +12,14 @@ Only the virus diffuses. Here $\alpha$ is the production rate of uninfected T ce
 
 $$T_0(r) = \frac{r - \mu_T + \sqrt{(r - \mu_T)^2 + 4\alpha r/T_{\max}}}{2r}\, T_{\max}, \qquad R_0(N, r) = \frac{\gamma N T_0(r)}{\mu_V}.$$
 
+At $r = 0$ the formula for $T_0$ is understood by continuity, $T_0(0) = \alpha/\mu_T$.
+
 The uninfected steady state is $\mathbf{X}_u = (T_u, 0, 0)$ with $T_u = T_0(r)$. The infected steady state $\mathbf{X}_i = (T_i, I_i, V_i)$ is spatially constant, with
 
 $$T_i = \frac{\mu_V}{\gamma N}, \qquad V_i = \frac{\alpha N}{\mu_V} - \frac{\mu_T}{\gamma} + \frac{r}{\gamma}\Big(1 - \frac{\mu_V}{\gamma N T_{\max}}\Big), \qquad I_i = \frac{\mu_V}{N\mu_I}V_i.$$
 
 Let $\mathcal{U} = \{(N,r) : R_0 < 1\}$ and $\mathcal{I} = \{(N,r) : R_0 > 1\}$.
+Their interface is the decreasing curve $N = N_{\mathrm{crit}}(r) = \mu_V/(\gamma T_0(r))$.
 
 **Theorem.** In $\mathcal{U}$ the uninfected state $\mathbf{X}_u$ is the only non-negative equilibrium; in $\mathcal{I}$ there are exactly two, $\mathbf{X}_u$ and $\mathbf{X}_i$. Moreover $0 < T_u < T_{\max}$, and $0 < T_i < T_{\max}$ in $\mathcal{I}$.
 
