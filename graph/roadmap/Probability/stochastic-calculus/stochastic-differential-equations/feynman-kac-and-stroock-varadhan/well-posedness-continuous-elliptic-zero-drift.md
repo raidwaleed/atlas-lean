@@ -35,6 +35,12 @@ for bounded continuous coefficients and the uniqueness theorem near
 a constant matrix. Use the resulting centered continuation kernels to
 identify the original law up to one local exit.
 
+**Localization.** If two coefficient pairs agree on an open set $U$ of
+space-time, and the martingale problem for one of them has exactly one
+solution from every starting point, then any two solutions of the other
+started at the same point of $U$ agree on $\mathcal B_\tau$, where $\tau$
+is the exit time from $U$ (uniqueness is determined locally).
+
 Restart the original problem at successive exits, without assuming a
 Markov property for it. Compare stopped histories up to time $T$ or
 exit from the ball of radius $R$, then let $R$ increase at fixed $T$.
