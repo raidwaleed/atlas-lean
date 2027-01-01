@@ -32,6 +32,7 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Hedenmalm's contractive zero divisors
 3. Aleman–Richter–Sundberg theorem on wandering subspaces of the Bergman shift
 4. Seip's density theorems for sampling and interpolation in Bergman spaces
+5. Boundedness of the weighted Bergman projection on $L^p$ of the disc for the measure $(1-|z|^2)^\alpha\,dA$, where $\alpha>-1$, $\alpha\ne0$ and $1<p<\infty$; [The Bergman projection of the unit disc is bounded on $L^p$ for $1 < p < \infty$](bergman-projection-bounded-on-lp.md) is about the unweighted measure
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
