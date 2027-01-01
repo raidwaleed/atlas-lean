@@ -8,16 +8,43 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Lerner's symmetry theorem
 
-This module fixes the two-good trade model of a small economy with border taxes, and states
-Lerner's symmetry theorem: an import tariff and an export tax at the same rate give the same
-equilibria.
+A small economy with an exportable and an importable good, fixed world prices, lump-sum revenue and
+trade that is balanced at world prices. An import tariff and an export tax at the same rate `t > 0`
+have the same equilibria.
+
+## Main definitions
+
+* `IsBorderTaxEquilibrium`: equilibrium at given world prices, domestic prices and revenue.
+* `IsTariffEquilibrium`, `IsExportTaxEquilibrium`: the cases of an import tariff and of an export
+  tax.
+
+## Main result
+
+* `lerner_symmetry`: equivalence of the two kinds of equilibrium at the same rate.
+
+## Proof
+
+By balanced trade the domestic prices and the revenue under the export tax are those under the
+tariff, divided by `1 + t`. All conditions of an equilibrium other than balanced trade are
+unchanged when domestic prices and revenue are multiplied by a positive number (`scale`).
+
+## References
+
+* A. P. Lerner, *The symmetry between import and export taxes*, Economica 3 (1936), 306–313 (not
+  read; unverified).
+* A. Costinot and I. Werning, *The Lerner symmetry theorem: generalizations and qualifications*,
+  NBER Working Paper 23427 (2017), Section 2.2 (not read; unverified).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,7 +53,7 @@ namespace WantedExt.Economics.LernerSymmetryWanted
 -- Competitive equilibrium at world prices (px, pm), domestic prices (qx, qm) and lump-sum
 -- revenue T: profit-maximizing production in Y, utility-maximizing consumption on the budget
 -- set, and balanced trade at world prices.
-private def IsBorderTaxEquilibrium (Y : Set (ℝ × ℝ)) (U : ℝ × ℝ → ℝ) (px pm qx qm T : ℝ)
+def IsBorderTaxEquilibrium (Y : Set (ℝ × ℝ)) (U : ℝ × ℝ → ℝ) (px pm qx qm T : ℝ)
     (y c : ℝ × ℝ) : Prop :=
   y ∈ Y ∧ (∀ y' ∈ Y, qx * y'.1 + qm * y'.2 ≤ qx * y.1 + qm * y.2) ∧
     0 ≤ c.1 ∧ 0 ≤ c.2 ∧ qx * c.1 + qm * c.2 ≤ qx * y.1 + qm * y.2 + T ∧
@@ -35,14 +62,28 @@ private def IsBorderTaxEquilibrium (Y : Set (ℝ × ℝ)) (U : ℝ × ℝ → �
     px * (y.1 - c.1) = pm * (c.2 - y.2)
 
 -- Equilibrium under an ad valorem import tariff at rate t.
-private def IsTariffEquilibrium (Y : Set (ℝ × ℝ)) (U : ℝ × ℝ → ℝ) (px pm t : ℝ)
+def IsTariffEquilibrium (Y : Set (ℝ × ℝ)) (U : ℝ × ℝ → ℝ) (px pm t : ℝ)
     (y c : ℝ × ℝ) : Prop :=
   IsBorderTaxEquilibrium Y U px pm px ((1 + t) * pm) (t * pm * (c.2 - y.2)) y c
 
 -- Equilibrium under an ad valorem export tax at rate t.
-private def IsExportTaxEquilibrium (Y : Set (ℝ × ℝ)) (U : ℝ × ℝ → ℝ) (px pm t : ℝ)
+def IsExportTaxEquilibrium (Y : Set (ℝ × ℝ)) (U : ℝ × ℝ → ℝ) (px pm t : ℝ)
     (y c : ℝ × ℝ) : Prop :=
   IsBorderTaxEquilibrium Y U px pm (px / (1 + t)) pm (t / (1 + t) * px * (y.1 - c.1)) y c
+
+/-- Equilibria after the multiplication of domestic prices and revenue by a positive number. -/
+private theorem scale {Y : Set (ℝ × ℝ)} {U : ℝ × ℝ → ℝ} {px pm qx qm T k : ℝ} (hk : 0 < k)
+    {y c : ℝ × ℝ} (h : IsBorderTaxEquilibrium Y U px pm qx qm T y c) :
+    IsBorderTaxEquilibrium Y U px pm (k * qx) (k * qm) (k * T) y c := by
+  have e : ∀ z : ℝ × ℝ, k * qx * z.1 + k * qm * z.2 = k * (qx * z.1 + qm * z.2) := fun z => by ring
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
+  refine ⟨h1, fun y' hy' => ?_, h3, h4, ?_, fun c' hc1 hc2 hc => h6 c' hc1 hc2 ?_, h7⟩
+  · rw [e, e]
+    exact mul_le_mul_of_nonneg_left (h2 y' hy') hk.le
+  · rw [e, e, ← mul_add]
+    exact mul_le_mul_of_nonneg_left h5 hk.le
+  · rw [e, e, ← mul_add] at hc
+    exact le_of_mul_le_mul_left hc hk
 
 /-- **Lerner's symmetry theorem.**
 
@@ -75,8 +116,29 @@ Qualifications*, NBER Working Paper 23427, 2017, https://www.nber.org/papers/w23
 General Lerner Symmetry Theorem) (not read; unverified), crediting A. P. Lerner, *The Symmetry
 between Import and Export Taxes*, Economica 3(11), 1936, https://doi.org/10.2307/2549223 (not read;
 unverified). -/
-public theorem_wanted lerner_symmetry (Y : Set (ℝ × ℝ)) (U : ℝ × ℝ → ℝ)
+theorem lerner_symmetry (Y : Set (ℝ × ℝ)) (U : ℝ × ℝ → ℝ)
     (px pm t : ℝ) (ht : 0 < t) (y c : ℝ × ℝ) :
-    IsTariffEquilibrium Y U px pm t y c ↔ IsExportTaxEquilibrium Y U px pm t y c
+    IsTariffEquilibrium Y U px pm t y c ↔ IsExportTaxEquilibrium Y U px pm t y c := by
+  have h1 : 0 < 1 + t := by positivity
+  have h2 : px / (1 + t) = (1 + t)⁻¹ * px := by rw [div_eq_inv_mul]
+  have h3 : pm = (1 + t)⁻¹ * ((1 + t) * pm) := by rw [inv_mul_cancel_left₀ h1.ne']
+  constructor
+  · intro h
+    have h4 : px * (y.1 - c.1) = pm * (c.2 - y.2) := h.2.2.2.2.2.2
+    have h5 : t / (1 + t) * px * (y.1 - c.1) = (1 + t)⁻¹ * (t * pm * (c.2 - y.2)) := by
+      rw [mul_assoc, h4]
+      ring
+    unfold IsExportTaxEquilibrium
+    rw [h5, h2]
+    have h6 := scale (inv_pos.2 h1) h
+    rwa [← h3] at h6
+  · intro h
+    have h4 : px * (y.1 - c.1) = pm * (c.2 - y.2) := h.2.2.2.2.2.2
+    have h5 : t * pm * (c.2 - y.2) = (1 + t) * (t / (1 + t) * px * (y.1 - c.1)) := by
+      rw [mul_assoc t pm, ← h4]
+      field_simp
+    have h6 := scale h1 h
+    rw [mul_div_cancel₀ _ h1.ne', ← h5] at h6
+    exact h6
 
 end WantedExt.Economics.LernerSymmetryWanted
