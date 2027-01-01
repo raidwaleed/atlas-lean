@@ -18,6 +18,10 @@ $$
 
 with $W$ the Lambert $W$ function; equivalently $(1-p)^{N_{\mathrm{opt}}} \approx 0.20$, so about 80% of pools test positive at the optimum (unlike Dorfman's design for case identification).
 
+## Proof sketch
+
+Minimizing $\frac{1-p}{N}\sqrt{(1-p)^{-N} - 1}$ over $N$ with $x = -N\log(1-p)$ reduces to minimizing $x^{-2}(e^{x} - 1)$, whose stationarity condition $(x - 2)e^x + 2 = 0$ has root $x = 2 + W(-2e^{-2})$.
+
 ## Remarks
 
 The source's claims beyond the statement above. For a prevalence of $3\%$, the pool size minimizing the number of tests for perfect tests is $50$, which divides the number of tests needed by $20$ but more than doubles the number of individuals sampled for the same precision (Section I). With false negatives under the source's viral-load model, the optimal pool size stays close to this value (Section IV).

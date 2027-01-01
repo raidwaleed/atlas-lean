@@ -22,6 +22,10 @@ $$
 \frac{2q_\alpha}{\sqrt n}\,\frac{1-p}{N}\sqrt{\frac{1 - (1-p)^N}{(1-p)^N}} .
 $$
 
+## Proof sketch
+
+$\bar X_n^{(N)}$ is the empirical mean of a Bernoulli sample with mean $f(p) = 1 - (1-p)^N$, so it is strongly consistent for $f(p)$; since $f^{-1}(x) = 1 - (1-x)^{1/N}$ is $C^1$ on $[0,1)$, the delta method gives $\hat p = f^{-1}(\bar X_n^{(N)})$ the asymptotic standard deviation $(f^{-1})'(f(p))\sqrt{f(p)(1-f(p))/n}$, which gives the interval and its width.
+
 ## Sources
 
 - Vincent Brault, Bastien Mallein and Jean-François Rupprecht, "Group testing as a strategy for COVID-19 epidemiological monitoring and community surveillance", *PLOS Computational Biology* 17 (2021), e1008726, <https://doi.org/10.1371/journal.pcbi.1008726>. Preprint version: arXiv:2005.06776 (2020), Section I, Remark 1, <https://doi.org/10.48550/arXiv.2005.06776>.

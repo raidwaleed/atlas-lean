@@ -10,6 +10,10 @@ $$
 \mathrm{CI}_{1-\alpha}(p) = \left[\hat p \pm \frac{q_\alpha (1 - \bar X_n^{(N)})^{1/N - 1}\sqrt{\bar X_n^{(N)}(1 - \bar X_n^{(N)})}}{\sqrt n\, N}\right].
 $$
 
+## Proof sketch
+
+$\bar X_n^{(N)}$ is the empirical mean of a Bernoulli sample with mean $f(p) = 1 - (1-p)^N$, so it is strongly consistent and asymptotically normal for $f(p)$; since $f^{-1}(x) = 1 - (1-x)^{1/N}$ is $C^1$ on $[0,1)$, the delta method and Slutsky's lemma transfer these properties to $\hat p = f^{-1}(\bar X_n^{(N)})$ with asymptotic standard deviation $(f^{-1})'(f(p))\sqrt{f(p)(1-f(p))/n}$, which gives the interval.
+
 ## Sources
 
 - Vincent Brault, Bastien Mallein and Jean-François Rupprecht, "Group testing as a strategy for COVID-19 epidemiological monitoring and community surveillance", *PLOS Computational Biology* 17 (2021), e1008726, <https://doi.org/10.1371/journal.pcbi.1008726>. Preprint version: arXiv:2005.06776 (2020), Section I, Lemma 1, <https://doi.org/10.48550/arXiv.2005.06776>.
