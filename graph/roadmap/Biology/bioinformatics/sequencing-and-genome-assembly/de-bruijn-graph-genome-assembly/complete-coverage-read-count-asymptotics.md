@@ -21,6 +21,7 @@ None.
 ## Expansion
 
 - Prove that in the circular shotgun sampling model, $N_{\mathrm{cov}}(\varepsilon,G,L)/(G/\bar L)\to 1$ as $G\to\infty$ with positive integers $L$ and $L/\log G\to\bar L>0$, for every $\varepsilon\in(0,1)$ (stated without proof in Motahari, Bresler and Tse 2013, arXiv:1203.6233, Section 2.3, Lemma 3, citing Lander and Waterman 1988, *Genomics* 2, 231–239).
+- Get these coverage asymptotics by a coupon-collector argument: the sites are the coupons, and each read collects $L$ consecutive ones at once.
 
 ## Sources
 
