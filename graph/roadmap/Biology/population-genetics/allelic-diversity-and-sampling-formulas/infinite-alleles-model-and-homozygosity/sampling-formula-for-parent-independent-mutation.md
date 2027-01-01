@@ -16,6 +16,22 @@ The source's claims beyond the statement above. For an ergodic transition matrix
 
 Durrett names the case in which the mutation rate $\mu_{ij}=\mu_j$ from $i$ to $j$ is the same for every parent allele $i$ parent independent mutation, and notes why it simplifies the genealogy of a sample: traced back in time, $k$ ancestral lineages merge at rate $k(k-1)/2$ and are killed at total rate $k\sum_j\mu_j$, since once a lineage meets a mutation, the allele of that gene, and of every sampled gene descending from it, is known (Section 8.1.2, pp. 318–319).
 
+**Consequences of the formula.** Two sampled genes are identical in state with probability
+
+$$\mathbb P(\text{same type})=\sum_{i=1}^K\pi_i^2+\frac{1-\sum_{i=1}^K\pi_i^2}{1+\theta}.$$
+
+For the uniform law $\pi_i=1/K$, the identity probability is $\frac1K+\bigl(1-\frac1K\bigr)\frac1{1+\theta}$. As $\theta\downarrow0$ the identity probability tends to $1$; the case $\theta=0$ is excluded from the statement and enters only as this limit. Letting $\max_i\pi_i\to0$ gives identity probability $1/(1+\theta)$, the value of the [Kimura–Crow limit](tendsto-eq-homozygosity.md). Types with $\pi_i=0$ never occur and are removed before the statement is applied; the parameters $\theta\pi_i$ must all be positive.
+
+**A direct argument for two genes.** Trace the two lineages back. The first event is a coalescence with probability $1/(1+\theta)$, since the coalescence rate is $1$ and the total mutation rate is $2\cdot\theta/2$; then the genes are identical by descent. Otherwise the first event is a mutation, after which that gene's type is a fresh draw from $\pi$ independent of the other gene's type, which is itself $\pi$-distributed because the root type is $\pi$-distributed and parent-independent mutation preserves $\pi$. This gives $\frac1{1+\theta}+\frac\theta{1+\theta}\sum_i\pi_i^2$, which is the displayed formula.
+
+**The sample law by the coalescent with killing.** Trace lineages back, a lineage being killed at its first mutation and assigned an independent $\pi$-type, merging lineages at coalescences, and assigning the root type from $\pi$. The resulting Pólya-urn (Hoppe-type) construction gives the exchangeable sequence law and hence the Dirichlet–multinomial counts. Equivalently, the counts are the multinomial mixture over the Dirichlet stationary law of parent-independent mutation; identifying the coalescent sample law with that mixture is a separate duality step and is not assumed here.
+
+**The role of the stationary root.** If instead the root type is a fixed type $a$, the identity probability for a sample of $n=2$ genes changes in general. Conditioning on the coalescence time $T\sim\mathrm{Exp}(1)$ and writing $S=\sum_i\pi_i^2$, a direct computation gives
+
+$$S+\frac{1-S}{1+\theta}+\frac{2\theta\,(\pi_a-S)}{(1+\theta)(2+\theta)},$$
+
+which differs from the value above whenever $\pi_a\ne S$; for the uniform law $\pi_a=S$ and the two agree. This is a local derivation, not a claim of the cited sources.
+
 See also [The Dirichlet law is stationary for parent-independent mutation](../../diffusion-theory/wright-fisher-diffusion-with-selection-and-mutat/dirichlet-stationary-law-for-parent-independent.md) and [The Dirichlet–multinomial law is a Dirichlet mixture of multinomial laws](../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/lintegral-multinomial-real-dirichlet-mea.md).
 
 ## Depends on
