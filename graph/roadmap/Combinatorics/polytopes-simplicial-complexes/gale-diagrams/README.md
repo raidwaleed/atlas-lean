@@ -13,6 +13,8 @@ Mathematics Subject Classification (MSC2020): 52B35.
 - [Dimension of the space of affine dependences](finrank-affine-dependences.md)
 - [Gale transform](gale-transform.md)
 - [The vectors of a Gale transform sum to zero](sum-gale-transform.md)
+- [Vector configurations that are Gale transforms of polytopes](gale-transforms-of-polytopes.md)
+- [Gale transforms of Lawrence polytopes](lawrence-polytopes.md)
 
 ## Related topics
 

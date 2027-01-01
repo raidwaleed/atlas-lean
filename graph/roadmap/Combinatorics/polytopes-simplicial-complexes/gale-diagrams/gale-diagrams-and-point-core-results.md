@@ -15,16 +15,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Faces of a polytope read from the positions of the complementary points in its Gale diagram
-2. Conditions for a vector configuration to be the Gale diagram of a polytope
-3. Classification of simplicial $d$-polytopes with $d+3$ vertices by planar Gale diagrams up to combinatorial equivalence
-4. Perles's non-rational polytope constructed from a Gale diagram
-5. Lawrence polytopes and their Gale transforms
-6. Regular subdivisions of a point set and chambers of its Gale dual
-7. Every triangulation of an affinely spanning configuration of at most $d+3$ points in dimension $d$ is regular
-8. The Barnette sphere, a triangulated three-sphere with eight vertices that bounds no polytope
+- Faces of a polytope read from the positions of the complementary points in its Gale diagram: [Gale transform](gale-transform.md), in its last sentence, for the vectors of a Gale transform and for proper subsets of the vertex indices; the condition there does not change when the vectors are multiplied by positive numbers; the full index set gives the whole polytope, a face by [Faces of a convex polytope](../faces-of-convex-polytopes/faces.md)
+- Conditions for a vector configuration to be the Gale diagram of a polytope: [Vector configurations that are Gale transforms of polytopes](gale-transforms-of-polytopes.md), for the vectors of a Gale transform, without a change of their lengths
+- Lawrence polytopes and their Gale transforms: [Gale transforms of Lawrence polytopes](lawrence-polytopes.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Classification of simplicial $d$-polytopes with $d+3$ vertices by planar Gale diagrams up to combinatorial equivalence
+2. Perles's non-rational polytope constructed from a Gale diagram
+3. Regular subdivisions of a point set and the cones of the chamber complex of its Gale dual, where the maximal chambers correspond to the regular triangulations
+4. Every triangulation of an affinely spanning configuration of at most $d+3$ points in dimension $d$ is regular
+5. The Barnette sphere, a triangulated three-sphere with eight vertices that bounds no polytope
+6. Conditions for a vector configuration to be the Gale diagram of a polytope, where each vector may be replaced by a positive multiple of it; for the vectors of a Gale transform see [Vector configurations that are Gale transforms of polytopes](gale-transforms-of-polytopes.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
