@@ -25,6 +25,14 @@ Then MV-ERM on $\mathcal G^{k(n)}$ with $\phi_{k(n)}$ and $\delta_n$ is strongly
 - [Mass and volume bounds for MV-ERM](minimum-volume-erm-bound.md)
 - [First Borel–Cantelli lemma for outer measures](../../../../Probability/foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 
+## Proof sketch
+
+By the [bounds for MV-ERM](minimum-volume-erm-bound.md), for all large $n$ and with probability at least $1-\delta_n$, the estimate $\widehat G_n$ has mass at least $\alpha-2\phi_{k(n)}(\widehat G_n,S_n,\delta_n)$, and its volume is at most the infimum of $\mu(G)$ over the $G\in\mathcal G^{k(n)}$ with $P(G)\ge\alpha$, up to the tolerance. Then use the approximation property and Borel–Cantelli for the almost sure lower mass guarantee and volume convergence.
+
+## Remarks
+
+Under the conditions above, for a $\sigma$-finite $\mu$, almost surely $\liminf_nP(\widehat G_n)\ge\alpha$ and $\mu(\widehat G_n)\to\mu^*_\alpha=\inf\{\mu(G):P(G)\ge\alpha\}$. Exact convergence $P(\widehat G_n)\to\alpha$ is not claimed and can fail (for a point mass, attainable masses are only $0$ and $1$).
+
 ## Sources
 
 - C. D. Scott and R. D. Nowak, [*Learning Minimum Volume Sets*](https://jmlr.org/papers/volume7/scott06a/scott06a.pdf), Journal of Machine Learning Research 7 (2006), §2.5, p. 673, §3, (10)-(12) and Theorem 9, p. 674, and Appendix B, pp. 696-697.
