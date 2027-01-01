@@ -15,15 +15,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page, which gives the statement and its hypotheses; where an item follows from its page in one more step, the item says how:
 
-1. Menger's Euclidean embedding criterion by testing all subsets of at most $n+3$ points for embedding in dimension $n$
-2. Schoenberg's theorem on metrics of negative type and embedding of their square roots in Hilbert space
-3. The sign conditions on Cayley–Menger determinants for realisable distances
-4. The rank of a matrix of squared Euclidean distances is at most the dimension plus two
-5. Embedding criteria for spherical and hyperbolic space by Gram matrices
-6. Menger's theorem that complete metrically convex spaces have geodesics
-7. Schoenberg's theorem on positive definite functions on spheres
+- Menger's Euclidean embedding criterion by testing all subsets of at most $n+3$ points for embedding in dimension $n$: [Menger's criterion for embeddings in Euclidean space](menger-embedding-criterion.md)
+- Schoenberg's theorem on metrics of negative type and embedding of their square roots in Hilbert space: [Schoenberg's theorem on conditionally negative definite kernels](../../../ComputerScience/machine-learning/pac-learning/learnability-of-convex-problems/kernel-methods-and-rkhs/schoenberg-negative-definite-kernels.md), by the equivalence of its statements 1 and 3 for the kernel $\psi = d$ of a metric $d$: statement 3 then says that $\sqrt{d(x, y)} = \|\Phi(x) - \Phi(y)\|$ for all $x, y$
+- The sign conditions on Cayley–Menger determinants for realisable distances: [Signs of Cayley–Menger determinants](signs-of-cayley-menger-determinants.md)
+- Menger's theorem that complete metrically convex spaces have geodesics: [Geodesics in complete metrically convex spaces](geodesics-in-metrically-convex-spaces.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. The rank of a matrix of squared Euclidean distances is at most the dimension plus two; a part, a special case or a related result is on [Squared distances separate two matrix ranks](../../../TheoryOfComputation/communication-complexity/rectangles-rank-and-deterministic-protocols/squared-distance-rank-gap.md)
+2. Embedding criteria for spherical and hyperbolic space by Gram matrices
+3. Schoenberg's theorem on positive definite functions on spheres
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
