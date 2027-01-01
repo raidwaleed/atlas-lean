@@ -15,6 +15,10 @@ Then $\mathcal R'$ is complete, and $\mathcal R'$ has a synchronizing data word 
 - [Register automata with total register valuations](register-automata-with-total-valuations.md)
 - [Universality of register automata with two registers is undecidable](universality-of-two-register-automata-is-undecidable.md), for the notion of valuation independence
 
+## Proof sketch
+
+If a data word $w$ over $\Sigma$ is not accepted by $\mathcal R$, then $(\star,d)\,w\,(\#,d)$ synchronizes $\mathcal R'$ in the location $s$, for every $d\in D$; this is the argument for the cited lemma (Lemma 8) (not read; unverified).
+
 ## Expansion
 
 Compare the automaton with the one in the cited lemma. The proof follows the runs from the definitions.
