@@ -12,6 +12,8 @@ the expected covariance matrix of allele dosages among full-sib progeny, where $
 
 $$\hat\sigma^2_{BV} = \alpha^\top D\alpha, \qquad \hat\sigma^2_{DD} = d^\top(D\odot D)\,d, \qquad \hat\sigma^2_{TGV} = \hat\sigma^2_{BV} + \hat\sigma^2_{DD}.$$
 
+The sum $\hat\sigma^2_{TGV}$ leaves out the within-family covariance term $2\operatorname{Cov}(\alpha^\top x, d^\top h)$, where $x$ and $h$ are the progeny's dosage and heterozygosity codings; centring the codings by constants does not remove it, and it vanishes when every locus that segregates in the family is heterozygous in both parents.
+
 The predicted family mean breeding value is $\mu_{BV} = (\mathrm{GEBV}_{P_1} + \mathrm{GEBV}_{P_2})/2$.
 
 **Usefulness criterion.** For within-family truncation selection with standardized selection intensity $i$, the expected mean of the selected progeny is
@@ -26,7 +28,7 @@ for parent selection $UC_{\mathrm{parent}} = \mu_{BV} + i_{RS}\,\sigma_{BV}$, an
 
 ## Expansion
 
-A gamete of parent $P$ carries at locus $k$ the allele of one of $P$'s two haplotypes chosen at random; for loci $k, l$ the gametic covariance equals the haplotypic covariance $D^{\mathrm{haplos}}_{P,kl}$ times the probability $1-2c_{kl}$ that phase is preserved minus that it is broken, i.e. $(1 - c_{kl}) - c_{kl}$. The two parental gametes are independent, so the progeny dosage covariance is the sum. The variance of the linear predictor $\alpha^\top x$ is $\alpha^\top D\alpha$; the dominance term uses $D\odot D$ following the formula for dominance variance under linkage disequilibrium among full-sibs. For a normally distributed family, the mean above the truncation point is $\mu + i\sigma$.
+A gamete of parent $P$ carries at locus $k$ the allele of one of $P$'s two haplotypes chosen at random; for loci $k, l$ the gametic covariance equals the haplotypic covariance $D^{\mathrm{haplos}}_{P,kl}$ times the probability $1-2c_{kl}$ that phase is preserved minus that it is broken, i.e. $(1 - c_{kl}) - c_{kl}$. The two parental gametes are independent, so the progeny dosage covariance is the sum. The variance of the linear predictor $\alpha^\top x$ is $\alpha^\top D\alpha$; the dominance term uses $D\odot D$ following the formula for dominance variance under linkage disequilibrium among full-sibs. This formula gives the family's dominance variance for every $d$ only when both parents are heterozygous at every locus that segregates in the family and have equal gametic covariance matrices, $D_{P_1}^{\mathrm{gametes}} = D_{P_2}^{\mathrm{gametes}}$ (for example, the same phase): at loci $k, l$ heterozygous in both parents, writing $u, v$ for the centred alleles of the two parental gametes, $h - 1/2 = -2uv$, so $\operatorname{Cov}(h_k, h_l) = 4\,D^{\mathrm{gametes}}_{P_1,kl}\,D^{\mathrm{gametes}}_{P_2,kl}$, whereas $(D\odot D)_{kl} = (D^{\mathrm{gametes}}_{P_1,kl} + D^{\mathrm{gametes}}_{P_2,kl})^2$. For a normally distributed family, the mean above the truncation point is $\mu + i\sigma$.
 
 ## Sources
 
