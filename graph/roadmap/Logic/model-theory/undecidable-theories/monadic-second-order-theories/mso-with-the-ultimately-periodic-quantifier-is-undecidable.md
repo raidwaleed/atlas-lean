@@ -4,6 +4,8 @@ Satisfiability over $\omega$-words of monadic second-order logic extended by a q
 
 **Theorem (Bojańczyk, Daviaud, Guillon, Penelle and Sreejith).** No algorithm decides, given a finite alphabet $\Sigma$ and an [MSO+P](mso-with-the-ultimately-periodic-quantifier.md) sentence over $\Sigma$, whether some $\omega$-word over $\Sigma$ satisfies it (Theorem 1.4 of the source).
 
+Since the letter predicates of an $\omega$-word can be quantified existentially as sets, the MSO+P theory of $(\mathbb{N}, <)$ is undecidable as well, in contrast with plain MSO, which is decidable by Büchi's theorem.
+
 ## Depends on
 
 - [Monadic second-order logic with the ultimately periodic quantifier](mso-with-the-ultimately-periodic-quantifier.md)
