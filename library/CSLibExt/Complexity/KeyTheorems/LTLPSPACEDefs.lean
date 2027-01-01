@@ -8,17 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Logics.LTL.Encoding
 public import CSLibExt.Logics.LTL.Satisfiability
 public import CSLibExt.Logics.LTL.ModelChecking
 
 /-!
-# Satisfiability, validity and model checking of LTL are PSPACE-complete
+# Satisfiability, validity and model checking of LTL: decision problems
 
 The three problems take an LTL formula over atoms in `ℕ`, given by its linear-size token
 encoding (`Cslib.LTL.Formula.tokens`, one token per occurrence), and, for model checking, a
@@ -35,11 +32,8 @@ finite Kripke structure:
   atoms belongs to world `w`: a world without a row (the list is shorter than `n`) has no true
   atom, and rows beyond the last world are ignored.
 
-Each is a decision problem over bitstrings, in the format of
-`WantedExt.Complexity.KeyTheorems.LinearMuCalculusPSPACECompleteWanted`, and the statement is
-membership in `PSPACE` plus hardness under polynomial many-one reductions. For model checking
-this is the combined complexity (program and formula both part of the input); it follows from
-the specification-complexity hardness and the space bound of Vardi's Theorem 25.
+Each is a decision problem over bitstrings. Their complexity is the subject of
+`CSLibExt.Complexity.KeyTheorems.LTLPSPACEComplete`.
 
 ## References
 
@@ -54,7 +48,6 @@ the specification-complexity hardness and the space bound of Vardi's Theorem 25.
 
 namespace MetaMathlibExt.Complexity.KeyTheorems.LTLPSPACEComplete
 
-open Cslib.Complexity.Classes
 open MetaMathlibExt.ComplexityTheory
 
 /-- **Kripke structure as a transition system.** The labelled transition system on worlds
@@ -107,18 +100,5 @@ noncomputable def ltlModelCheckDec : DecisionProblem := fun x =>
       then true else false
     | none => false
   | none => false
-
-/-- **Satisfiability, validity and model checking of LTL are PSPACE-complete.** Each of the
-three problems, with the formula given by its linear-size token encoding, is in `PSPACE` and
-every `PSPACE` problem reduces to it in polynomial time (Sistla and Clarke, J. ACM 1985; Vardi,
-"An automata-theoretic approach to linear temporal logic", LNCS 1043, 1996, Theorem 24 for
-satisfiability and validity, Theorem 25 for model checking). -/
-public theorem_wanted ltl_pspace_complete :
-    (ltlSatDec ∈ PSPACE ∧ ∀ L : DecisionProblem,
-      L ∈ PSPACE → Cslib.CookLevin.PolyManyOneRed L ltlSatDec) ∧
-    (ltlValidDec ∈ PSPACE ∧ ∀ L : DecisionProblem,
-      L ∈ PSPACE → Cslib.CookLevin.PolyManyOneRed L ltlValidDec) ∧
-    (ltlModelCheckDec ∈ PSPACE ∧ ∀ L : DecisionProblem,
-      L ∈ PSPACE → Cslib.CookLevin.PolyManyOneRed L ltlModelCheckDec)
 
 end MetaMathlibExt.Complexity.KeyTheorems.LTLPSPACEComplete
