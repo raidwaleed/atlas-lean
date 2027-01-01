@@ -18,11 +18,12 @@ namespace MathlibExt.GameTheory.UndirectedHoldingsTarget
 
 /-- **Total industry output for the stipulated linear system in net demand units.**
 Two identical quantity producers face unit inverse-demand slope. Each puts its own profit
-plus a specified fraction of the other firm's profit into its objective. Write $0<s<1$
-for the sum of the directed fractions and $0≤a≤s$ for the first; the second is $s-a$.
+plus a specified fraction of the other firm's profit into its objective. Write $s$ for
+the sum of the directed fractions and $a$ for the first; the second is $s-a$. Both lie
+between zero and one, and they are not both one.
 At net intercept $x≥0$, take the two linear quantity response equations as the operating
-model. The solution is interior only for $x>0$. Aggregate output depends on the ownership
-split through the product of the two weights.
+model. The solution is interior exactly when $x>0$ and both fractions are below one.
+Aggregate output depends on the ownership split through the product of the two weights.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares unilateral
