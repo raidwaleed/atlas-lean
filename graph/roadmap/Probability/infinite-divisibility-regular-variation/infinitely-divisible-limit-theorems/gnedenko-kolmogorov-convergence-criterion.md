@@ -1,6 +1,6 @@
 # Gnedenko-Kolmogorov convergence criterion for infinitesimal arrays
 
-Row sums of a negligible triangular array with independent entries in each row converge, after suitable deterministic centering, to the infinitely divisible law with triplet (b, sigma^2, nu) exactly when the positive and negative tail sums converge to the tails of nu and the truncated variances converge to sigma^2.
+Row sums of a negligible triangular array with independent entries in each row converge, after suitable deterministic centering, to the infinitely divisible law with triplet (b, sigma^2, nu) exactly when the positive and negative tail sums converge to the tails of nu at every x > 0 for which x and -x are not atoms of nu, and the sums of the truncated variances converge to sigma^2 in the iterated limit stated below.
 
 **Theorem (Gnedenko and Kolmogorov).** For each $n$ let $X_{n,1},\dots,X_{n,k_n}$ be independent (row-wise independent) real random variables forming a uniformly asymptotically negligible array, and let $\mu$ be the infinitely divisible law with Lévy-Khintchine triplet $(b,\sigma^2,\nu)$ with respect to the truncation level $1$, where $\nu(\{-1,1\})=0$. Then there are constants $a_n$ with $\sum_kX_{n,k}-a_n$ converging in distribution to $\mu$ if and only if
 
@@ -17,6 +17,10 @@ $$
 $$
 
 In that case one may take $a_n=\sum_kE\big[X_{n,k}\mathbf 1\{|X_{n,k}|\le1\}\big]-b$.
+
+## Remarks
+
+The equivalence also holds when $\nu(\{-1,1\})>0$, for instance for the Poisson law. Take $\tau>0$ with $\nu(\{-\tau,\tau\})=0$; such a $\tau$ exists, since $\nu$ has at most countably many atoms. Apply the theorem to the array $X_{n,k}/\tau$ and the image of $\mu$ under $x\mapsto x/\tau$: for them conditions 1 and 2 are equivalent to conditions 1 and 2 for the array $X_{n,k}$ and $\mu$. One may then take $a_n=\sum_kE\big[X_{n,k}\mathbf 1\{|X_{n,k}|\le\tau\}\big]-b_\tau$, where $b_\tau$ is the drift of $\mu$ in the triplet with respect to the truncation level $\tau$. This is derived here and is not part of the formal statement.
 
 ## Expansion
 
