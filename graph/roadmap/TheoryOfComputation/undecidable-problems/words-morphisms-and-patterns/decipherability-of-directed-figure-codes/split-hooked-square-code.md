@@ -17,6 +17,10 @@ Keep the old numbering and append the new symbols in order: first the x-part, th
 
 **Code.** The *split hooked-square code* $X'(P)=X'_x(P)\cup X'_y(P)$ consists of [directed figures](directed-figures-and-decipherable-directed-figur.md) over $\{a\}$, taken up to translation. In $X'_x(P)$ take the [catenation without merging](catenation-of-directed-hooked-squares.md) of the entire path of each old x-figure as one figure. In $X'_y(P)$ take every individual square on the paths of the old y-figures as a separate figure. For $k=0$ the two horizontal annex figures of each part still enter this prescription.
 
+## Remarks
+
+The source's claims beyond the statement above. Moczurad draws the blocks only for squares going from west to east and from north to east, says that the other kinds of squares are handled in a similar way, and writes $p, p_1, \dots, p_{24}$ for the inner hooks $q, q_1, \dots, q_{24}$ (Section 4.2, p. 24; west to east: Fig. 12, p. 25; north to east: Fig. 13, p. 26) (not read; unverified).
+
 ## Depends on
 
 - [The hooked-square code of a list of dominoes](hooked-square-code-of-a-domino-list.md)
