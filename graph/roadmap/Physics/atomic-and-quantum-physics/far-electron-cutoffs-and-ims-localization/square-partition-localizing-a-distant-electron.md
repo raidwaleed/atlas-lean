@@ -6,6 +6,8 @@ $$\operatorname{supp}\phi_j\cap\{|x|\ge1\}\subseteq\{x:|x_j|\ge C|x|\}\qquad(1\l
 
 Here support is the closure of the set on which the function is nonzero. The cutoffs can be chosen constant along each outward ray beyond the unit sphere: $\phi_j(\lambda x)=\phi_j(x)$ for $|x|\ge1$ and $\lambda\ge1$. No coordinate restriction is imposed near $x=0$.
 
+The gradients of cutoffs chosen in this way decay: for each $j$, the gradient of $\phi_j$ in all $3N$ coordinates satisfies $|\nabla\phi_j(x)|\to0$ as $|x|\to\infty$, uniformly in the direction $x/|x|$. So one and the same partition has the support property, the constancy along rays and the decay.
+
 ## Depends on
 
 - [Real cutoffs with sum of squares one](real-cutoffs-with-sum-of-squares-one.md)
@@ -17,6 +19,7 @@ Here support is the closure of the set on which the function is nonzero. The cut
 - [Directions with a distant electron](directions-with-a-distant-electron.md)
 - [Existence of smooth partitions of unity](../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md), on the unit sphere for the cover by the directions with a distant electron
 - [A square partition of space from a partition of unity on the sphere](square-partition-from-a-partition-on-the-sphere.md)
+- [Decay of the far-electron cutoff gradients](decay-of-the-far-electron-cutoff-gradients.md), for the limit of the gradients of cutoffs that are constant along outward rays
 
 ## Sources
 
