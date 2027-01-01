@@ -16,5 +16,5 @@ This is the statement that, for positive integer $d$ and $A_d=\inf_f Q(f)^{1/d}$
 
 - OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 1, "Exponential Growth Rate of the Cohn–Elkies Sphere Packing Linear Program" (version of 6 August 2026; a preprint): §3, (31) in the proof of Theorem 3.8, p. 10; §4, p. 10, and Theorem 4.1, p. 11 (not read; unverified).
 - A. Lewis, [*Soft-edge extremal theory for Fourier sign uncertainty and the Cohn–Elkies bound*](https://hexagonmath.org/2612.00838), preprint (2026): §1, the paragraph on the leading radius, and §5, Corollary 5.9.
-- OpenAI, formal development accompanying *Ten Advances in Mathematics and Theoretical Computer Science*: claimed statement of the form above (not read; unverified).
+- OpenAI, formal development accompanying *Ten Advances in Mathematics and Theoretical Computer Science*: claimed statement of the form above, as the fields `root_before_infimum` and `root_before_infimum_vanishing_error` of `PackingBounds.SharpFullCohnElkiesManuscriptConclusions` in `ComparatorChallenges/A_SpherePacking.lean`, lines 82–95 (not read; unverified).
 - One of the sources given here is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read, so we have not checked the statement against it.
