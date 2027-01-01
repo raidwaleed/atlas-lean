@@ -22,7 +22,7 @@ $$
 \mathcal{H}(t)=H(x^*(t),v^*(t),p(t),\lambda_0,t)=\lambda_0\rho\int_t^\infty e^{-\rho s}F(x^*(s),v^*(s))\,ds.
 $$
 
-To see the first claim, approach $t$ from the right by dates at which $v^*$ maximizes; the state, the costate and $H$ are continuous, so the inequality against every fixed $v\in V$ passes to the limit. A piecewise continuous control whose limits from the right lie in $V$ can be changed at its jumps to have this property. Other changes on a null set can destroy it.
+To see the first claim, approach $t$ from the right by dates at which $v^*$ maximizes; the state, the costate and $H$ are continuous, so the inequality against every fixed $v\in V$ passes to the limit. A piecewise continuous control whose limits from the right lie in $V$ can be set at every discontinuity, including removable ones, to its right limit, and then has this property. Other changes on a null set can destroy it.
 
 ## Depends on
 

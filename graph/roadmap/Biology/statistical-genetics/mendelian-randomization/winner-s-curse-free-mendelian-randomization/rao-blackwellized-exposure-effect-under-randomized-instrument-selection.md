@@ -12,7 +12,7 @@ the estimator
 
 $$\hat\beta_{X,RB}=\hat\beta_X-\frac{\sigma_X}{\eta}\cdot\frac{\phi(A_{+})-\phi(A_{-})}{1-\Phi(A_{+})+\Phi(A_{-})}$$
 
-is unbiased for $\beta_X$ conditional on selection. Its denominator $1-\Phi(A_{+})+\Phi(A_{-})$ equals, for every real $x$, the $N(0,\eta^2)$ probability of $\{z:|x/\sigma_X+z|>\lambda\}$. The variance estimate
+is unbiased for $\beta_X$ conditional on selection. Evaluated at $\hat\beta_X=x$, its denominator $1-\Phi(A_{+})+\Phi(A_{-})$ equals, for every real $x$, the selection probability at $x$, that is the $N(0,\eta^2)$ probability of $\{z:|x/\sigma_X+z|>\lambda\}$. The variance estimate
 
 $$\hat\sigma^2_{X,RB}=\sigma_X^2\left[1-\frac{1}{\eta^2}\cdot\frac{A_{+}\phi(A_{+})-A_{-}\phi(A_{-})}{1-\Phi(A_{+})+\Phi(A_{-})}+\frac{1}{\eta^2}\left(\frac{\phi(A_{+})-\phi(A_{-})}{1-\Phi(A_{+})+\Phi(A_{-})}\right)^2\right]$$
 

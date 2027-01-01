@@ -49,7 +49,7 @@ So for every $m$ the map $\delta:HC_m(C)\to HH_{m+1}(C)$ is $\partial:HC_m(C)\to
 
 ## Expansion
 
-The proof checks the exactness in each degree and computes the connecting maps with the lift $u^{-1}y$ of a cycle $y$. A source check compares the indexing and the signs with the cited chapters.
+The proof checks the exactness in each degree and computes the connecting maps with a lift of a cycle $y$: use $u^{-1}y$ for the first sequence, the constant series for the second and the nonpositive-power representative for the third. A source check compares the indexing and the signs with the cited chapters.
 
 ## Sources
 

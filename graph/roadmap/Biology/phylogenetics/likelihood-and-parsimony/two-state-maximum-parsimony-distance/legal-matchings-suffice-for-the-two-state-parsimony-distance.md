@@ -6,7 +6,7 @@ $$d^2_{MP}(T, T') = \max_{f \text{ two-state}} |l_f(T) - l_f(T')|.$$
 
 A character is *convex* on $T$ if the minimal subtrees spanning its states are vertex-disjoint; it is *covering* if these subtrees together cover all vertices of $T$. The *core tree* $T_c$ is $T$ with all leaves removed; a matching $M$ in $T_c$ is *legal* if $T_c - M$ has no component consisting of a single edge joined to two edges of $M$. For a covering convex character $f$ of $T$ in which each state contains at least two taxa, $M(f)$ is the set of edges of $T$ whose two ends lie in the subtrees spanning different states of $f$; these cut edges form a matching of $T_c$ that determines $f$, as in the [bijection between covering convex characters with at least two taxa per state and the matchings of $T_c$](covering-convex-characters-and-core-tree-matchings.md).
 
-**Theorem.** There is a covering convex character $f_c$ on one of the two trees, say $T$, such that each state of $f_c$ contains at least two taxa, its matching $M(f_c)$ is legal, and its states can be recolored red and blue to give a two-state character $f_2$ with
+**Theorem.** Assume $n\ge4$, and let a two-state character have exactly two nonempty states. There is a covering convex character $f_c$ on one of the two trees, say $T$, such that each state of $f_c$ contains at least two taxa, its matching $M(f_c)$ is legal, and its states can be recolored red and blue to give a two-state character $f_2$ with
 
 $$d^2_{MP}(T, T') = |l_{f_2}(T) - l_{f_2}(T')| = l_{f_2}(T') - l_{f_2}(T).$$
 

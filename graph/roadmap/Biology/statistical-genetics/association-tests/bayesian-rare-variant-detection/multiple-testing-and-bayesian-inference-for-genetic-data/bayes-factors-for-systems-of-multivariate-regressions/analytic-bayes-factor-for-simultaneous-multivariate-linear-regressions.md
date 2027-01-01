@@ -18,7 +18,7 @@ where $\hat\Sigma_i$, $\tilde\Sigma_i$ are the residual MLEs under the alternati
 
 $$\mathrm{BF}(W_g) = \mathrm{ABF}(W_g, \alpha) \prod_{i=1}^s \big(1 + O(n_i^{-1})\big).$$
 
-Assumed here; not stated in the source: the error bound is read as $n_i \to \infty$ with $\nu_i$ and $H_i$ fixed and $\beta_g = O(n_i^{-1/2})$ (local alternatives), so that the Wald-type statistic $\hat\beta_g' V_g^{-1} \hat\beta_g$ stays bounded.
+Assumed here; not stated in the source: the error bound is read as $n_i \to \infty$ with $\nu_i$ and $H_i$ fixed and $\beta_g = O(n_i^{-1/2})$ (local alternatives). Separately assume that the Wald-type statistic $\hat\beta_g' V_g^{-1} \hat\beta_g$ is bounded in probability; local alternatives alone do not imply it.
 
 ## Expansion
 
