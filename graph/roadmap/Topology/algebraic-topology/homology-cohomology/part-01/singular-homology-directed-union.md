@@ -18,6 +18,10 @@ This includes $X = \varnothing$ (all groups zero), a singleton $I = \{\alpha\}$ 
 - [Singular chain complex functor](../singular-chain-complex-functor.md)
 - [The image of a compact subset under a map continuous on it](../../../compactness/compact-subsets/image-of-compact-subset.md), for the compact image of each singular simplex.
 
+## Proof sketch
+
+A singular chain uses only finitely many simplices. Their images are compact, so their union is compact and lies in a single $X_\alpha$. Apply this to a cycle, for surjectivity, and to a chain that bounds a cycle, for injectivity (Hatcher, Section 3.3, proof of Proposition 3.33, p. 244) (not read; unverified).
+
 ## Sources
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002, Section 3.3, Proposition 3.33, p. 244.
