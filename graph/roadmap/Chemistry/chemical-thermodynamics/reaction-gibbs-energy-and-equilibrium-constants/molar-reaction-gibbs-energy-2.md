@@ -21,6 +21,9 @@ For $T>0$ these quantities satisfy:
 2. For all $a_i>0$ and every real $c$, replacing every $\nu_i$ by $c\nu_i$ multiplies $\Delta_rG$ and
    $\Delta_rG^\circ$ by $c$.
 
+For all real $T$ and activities under the stated logarithm convention, scaling all stoichiometric numbers by
+any real $c$ scales both energies by $c$, by linearity of the finite sums.
+
 See [Chemical potential in terms of relative activity](chemical-potential-in-terms-of-relative-activity.md) for
 the activity at any inner potential, and [Molar reaction Gibbs energy](molar-reaction-gibbs-energy.md) for the
 sum $\sum_i\nu_i\mu_i$ over species at their own inner potentials.
