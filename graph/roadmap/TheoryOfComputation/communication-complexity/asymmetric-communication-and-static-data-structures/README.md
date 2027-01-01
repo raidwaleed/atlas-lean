@@ -2,6 +2,8 @@
 
 - [Deterministic $\[a, b\]$-protocol](asymmetric-protocol.md)
 - [Lopsided set disjointness](lopsided-set-disjointness.md)
+- [Blocked lopsided set disjointness](blocked-lopsided-set-disjointness.md)
+- [Reduction of lopsided set disjointness to blocked instances](reduction-of-lopsided-set-disjointness-to-blocked-instances.md)
 - [Richness lemma](richness-lemma.md)
 - [Static cell-probe structures yield asymmetric protocols](cell-probe-to-asymmetric-protocol.md)
 - [Communication lower bound for lopsided set disjointness](lsd-tradeoff.md)
