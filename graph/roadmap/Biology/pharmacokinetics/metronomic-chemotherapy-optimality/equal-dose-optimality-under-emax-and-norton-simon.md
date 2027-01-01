@@ -50,6 +50,10 @@ If $0<\tilde T_R\le\log(1+d_{\min}/\tilde k_2)$, then $N_{\max}=1$ and the uniqu
 
 For $\tilde k_2=1$, $d_{\min}=1$, $d_{\max}=1.1$, $\tilde T_R=1$ one has $N_{\min}=N_{\max}=2$ and $d^*=e-1>d_{\max}$ despite $(N_{\max}-1)d^*<N_{\max}d_{\min}=2$. Two doses of $1$ are feasible and optimal: $(1+1)^2\ge e$ and every feasible vector has total dose at least $2$.
 
+## Proof sketch
+
+In the fast-clearance approximation each bolus contributes $\frac{k_1}{\lambda}\log(1+d_i/\tilde k_2)$, a strictly concave function of the dose (the Emax saturation), so for a fixed feasible count and budget the sum is maximized by equal doses (Jensen or AM–GM on the product), and more, smaller doses are better as long as each stays at or above $d_{\min}$. The palliative problem is the dual: at a fixed count the cheapest way to reach a feasible product $\prod(1+d_i/\tilde k_2)$ is again equal factors, and for $N_{\max}\ge2$ it suffices to compare $N_{\max}$ with $N_{\max}-1$ when the latter is feasible: the equal-dose total decreases up to that latter count, while $N d_{\min}$ increases thereafter.
+
 ## Remarks
 
 The source's claims beyond the statement above.

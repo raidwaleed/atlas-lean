@@ -10,6 +10,10 @@ Let $R$ be a reference sequence, a word over an alphabet. An [indel call](../../
 4. if $y$ and $z$ are equivalent to $x$, at positions $i \le j$, and $S = R[i+1..j]$ is the stretch of $R$ between them, then $y.d\,S = S\,z.d$, and there are words $u$, $v$ and $k \ge 0$ with $y.d = uv$, $z.d = vu$ and $S = (uv)^k u$; in particular this holds for the calls at the two ends $a$ and $b$ of the region;
 5. a call $y$ valid on $R$ is equivalent to $x$ if and only if $y$ and $x$ have the same UPS coordinate: the same type, the same interval and the same indel string when placed at the left end of the interval.
 
+## Proof sketch
+
+If $d_1$ and $d_2$ are inserted at the two ends of a stretch $S$ of the reference and give the same result, then $d_1 S = S d_2$. By the Lyndon–Schützenberger theorem on the equation $xz = zy$ in a free monoid, $d_1 = uv$, $d_2 = vu$ and $S = (uv)^j u$ for some $j \ge 0$; so $S$ is a prefix of repetitions of $d_1$ and sliding the insertion one position at a time through $S$ rotates the inserted string by one character. Deletions are handled the same way, with the deleted string read from the reference. This is why calls made by different pipelines on repeats can be compared by moving them to a common end of the region of equivalence.
+
 ## Sources
 
 - M. S. Hasan, X. Wu, L. T. Watson and L. Zhang, "UPS-indel: a Universal Positioning System for Indels", Scientific Reports 7 (2017), Theorem 1 and the UPS-indel algorithm, <https://doi.org/10.1038/s41598-017-14400-1>, PMCID: PMC5658412.

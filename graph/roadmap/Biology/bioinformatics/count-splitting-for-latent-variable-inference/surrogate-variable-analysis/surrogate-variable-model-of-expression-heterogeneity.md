@@ -24,6 +24,16 @@ heterogeneity matrix $\Gamma G$, where $\Gamma_{i\ell}=\gamma_{\ell i}$ and $G_{
 This [reparametrization](../exists-expression-eq.md) leaves the expression matrix unchanged
 with the same noise.
 
+## Proof sketch
+
+The matrix $\Gamma G$ with $\Gamma = (\gamma_{\ell i})^\top \in \mathbb{R}^{m \times L}$ and $G = (g_{\ell j}) \in \mathbb{R}^{L \times n}$ has rank
+$K \le L$. Its rank-$K$ singular value decomposition $\Gamma G = U D V^\top$ gives $\Gamma G = (U D) V^\top$ with $V \in \mathbb{R}^{n \times K}$
+orthonormal; take $h_k$ the $k$-th column of $V$ and $\lambda_{ki} = (UD)_{ik}$. Writing $x_{ij} = \mu_i + f_i(y_j) + \sum_k \lambda_{ki} h_{kj}+e^*_{ij}$
+with these **true** $h_k$ (or any vectors whose span contains the row span of $\Gamma G$) therefore separates the contribution of
+the unmodeled factors from the error term exactly, without requiring independent noise. Surrogate variables estimated from data need not span this row space: a factor missed by the
+estimate remains in the residual, so adjustment by estimated surrogate variables removes factor-induced dependence only to the extent that their span
+captures the row span of $\Gamma G$. (Leek and Storey 2007, Materials and Methods, model and surrogate-variable reparametrization.)
+
 ## Remarks
 
 The source's claims beyond the statement above. In the expression study $n < m$ and the

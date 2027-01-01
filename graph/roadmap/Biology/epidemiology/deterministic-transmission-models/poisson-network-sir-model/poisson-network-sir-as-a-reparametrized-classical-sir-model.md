@@ -14,6 +14,10 @@ $$\dot S = -b\,S\big(1 + d - S + \mathcal{R}_0^{-1}\log S\big), \qquad \dot I = 
 
 $$\dot I = -\dot S - c\Big(1 - \frac{\mathcal R_0}{\mu}\Big)I.$$
 
+## Proof sketch
+
+In the classical model $\dot I = -\dot S - cI$ and $\dot S = -bSI$; integrating $\dot S/S = -b I$ and eliminating $I$ with the conservation law yields the closed $S$ equation with the $\log S$ term. For the Poisson network the exact pairwise closure leads to the same closed form with $(\tilde\beta, \tilde\gamma, \rho)$, where the effective "recovery" $\tilde\gamma = \beta + \gamma$ in the $S$ equation includes edges lost when a partner transmits. Under the matched parameters the infected compartment still recovers at rate $\gamma = \tilde\gamma - \tilde\beta/\mu = c(1 - \mathcal R_0/\mu)$, which gives the corrected infection curve. Matching coefficients of the two closed $S$ equations proves the "iff".
+
 ## Remarks
 
 For $d > 0$ the $S$-curves themselves coincide only under the conditions of the Proposition. Indeed, the classical $S$ then decreases strictly from $1$ and takes every value in some interval $(a, 1]$ with $a < 1$. If the two curves coincide, the two right-hand sides agree on this interval, so $S$, $S^2$ and $S \log S$ have the same coefficients in both. For $d = \rho = 0$ both curves are constantly $1$, whatever the rates.

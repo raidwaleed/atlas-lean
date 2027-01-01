@@ -14,6 +14,10 @@ In this folder $f$ is read off a candidate crosswalk, a [relation](../../../../.
 
 In an invented old release with atoms $p,q,s$ let $M=\{(p,u),(q,v),(s,u)\}$. The new histogram is $(n_p+n_s,n_q)$ in the order $u,v$. Suppose old concept $B$ contains precisely atoms $q$ and $s$. Its old subtotal is $n_q+n_s$, whereas the new $v$ reports $n_q$ alone.
 
+## Remarks
+
+Freeze both releases, the eligible atoms and both endpoints of every mapping pair. Reject out-of-scope endpoints. Count distinct targets per source, not rows in a mapping file. Flag zero as unmapped and more than one as ambiguous. Several sources may have the same target; a target with no sources gets a zero count. Passing these structural tests does not establish semantic equivalence or authorize a clinical coding decision.
+
 ## Sources
 
 - Lehman, Leighton and Meyer, [*Mathematics for Computer Science*, Fall 2010, §7.2.1](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/93cad640cf3ed0b23ef70688f452d4d5_MIT6_042JF10_notes.pdf): functions and total relations, in the bipartite graph of a relation.

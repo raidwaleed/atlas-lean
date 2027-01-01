@@ -24,6 +24,10 @@ $$l_{i\sigma_i(1)} = (r_i - 1)(r_{i\sigma_i(1)} - 1), \qquad l_{i\sigma_i(j)} = 
 
 - [Chi-square distribution](../../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 
+## Remarks
+
+The first term is twice the gain in maximized conditional log-likelihood over no parents: maximizing $\sum_i 2N_e\, I_s(X_i, Pa_i)$ thus weakly prefers the complete network because mutual information never decreases when a parent is added. The penalty uses Kullback's result that, for large independent samples with positive cell probabilities and positive degrees of freedom, if $X_i$ and a lagged candidate $X_j$ are conditionally independent given $Pa_i$, then $2N_e\, I_s(X_i, X_j \mid Pa_i)$ is approximately $\chi^2$ with $(r_i - 1)(r_j - 1) q_i$ degrees of freedom, $q_i$ being the number of joint states of $Pa_i$; adding parents one at a time telescopes these tests. In the prescribed order, appending a parent with positive degrees of freedom raises the score exactly when this scaled statistic exceeds the $\alpha$-quantile. Because the score decomposes over nodes and inter-slice edges cannot create cycles, each node's parent set can be optimized separately, which is exploited by exact parent-set search.
+
 ## Sources
 
 - N. X. Vinh, M. Chetty, R. Coppel and P. P. Wangikar, *Gene regulatory network modeling via global optimization of high-order dynamic Bayesian network*, BMC Bioinformatics 13 (2012), 131. DOI: <https://doi.org/10.1186/1471-2105-13-131>. PMCID: PMC3433362.

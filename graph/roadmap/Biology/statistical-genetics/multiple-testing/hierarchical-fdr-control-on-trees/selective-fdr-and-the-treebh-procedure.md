@@ -17,6 +17,8 @@ The source's claims beyond the statement above. For the error criterion and opti
 - The [one-generation error](../../../../Probability/not-yet-classified/part-17/tree-bh/selective-error-one.md) gives the [level-one FDR identity when the root is rejected almost surely](../../../../Probability/not-yet-classified/part-17/tree-bh/selective-fdr-one.md). The [weighted sum identity](../../../../Probability/not-yet-classified/part-17/tree-bh/selective-error-eq-sum.md) uses [family weights](../../../../Probability/not-yet-classified/part-17/tree-bh/family-weight.md), not the working levels.
 - [Simes' rule](../../../../Probability/not-yet-classified/part-17/tree-bh/simes-pvalue.md) is one way to choose parent $p$-values, not a requirement of TreeBH.
 
+The weight of a family's false discovery proportion is small when many rejections were made along the branch that selected it, and large when the branch was selected narrowly; the working levels of TreeBH instead multiply the target by selected fractions, not reciprocal rejection counts, extending the Benjamini–Bogomolov adjustment for two levels to arbitrarily many. Unlike a pooled rate, the selective rate does not give a family more weight just because it contains more discoveries.
+
 ## Sources
 
 - M. Bogomolov, C. B. Peterson, Y. Benjamini and C. Sabatti, "Hypotheses on a tree: new error rates and testing strategies", Biometrika 108 (2021), 575–590, <https://doi.org/10.1093/biomet/asaa086> (PMC9945647), sections 2–4.1, Equations (1)–(2) (not read; unverified).

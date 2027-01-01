@@ -8,6 +8,10 @@
 2. In any unique walk cover, (number of walks starting at $v$) $+$ (number of walks ending at $v$) $\ge |\mathrm{imbalance}(v)|$, a walk that starts and ends at $v$ counting twice.
 3. Every unique walk cover of $G$ has at least $\mathrm{imbalance}(G)/2$ walks.
 
+## Proof sketch
+
+Adding or removing an arc flips the parity of the absolute imbalance at both incident nodes when distinct, and leaves it unchanged for a loop, so parity is preserved from the empty graph. A walk passing through $v$ uses one end of each sign at a normal node or two incidences at a self-complemental node, so surplus arc ends at an unbalanced node must be absorbed by walk endpoints; each walk has two endpoints, giving the bound. This is the bidirected analogue of the classical fact that a weakly connected directed graph with at least one arc decomposes into $\max(1, \sum_v |\delta^+(v) - \delta^-(v)|/2)$ trails.
+
 ## Remarks
 
 A connected bigraph can be made Eulerian (all imbalances zero) by inserting arcs between unbalanced nodes in $O(|V| + |E|)$ time, choosing the arcs by $c$: a node with $c(v) = 1$ and odd degree receives one inserted arc end $v^{\odot}$, and a node with $c(v) = 0$ and imbalance $i \ne 0$ receives $|i|$ inserted arc ends of the sign that cancels it; and a Eulerian cycle of a connected Eulerian bigraph can be found in $O(|V| + |E|)$ time. Breaking the cycle at the inserted arcs gives a walk cover with $\max\bigl(1, \mathrm{imbalance}(G)/2\bigr)$ walks, which is minimum.

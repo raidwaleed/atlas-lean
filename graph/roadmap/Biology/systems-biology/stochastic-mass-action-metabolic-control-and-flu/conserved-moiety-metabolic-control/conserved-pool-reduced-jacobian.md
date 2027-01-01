@@ -16,6 +16,16 @@ The following hold.
 2. **Equivalent regularity conditions.** The following are equivalent: (a) $J_{\mathrm{red}}(e,s)$ is invertible; (b) the restriction of $N\varepsilon'(e,s)$ to $\operatorname{im}N$ is a bijection $\operatorname{im}N\to\operatorname{im}N$; (c) the stacked matrix with blocks $N\varepsilon'(e,s)$ above $L$, of size $(|M|+p)\times|M|$, has rank $|M|$.
 3. **A necessary rank condition.** If $J_{\mathrm{red}}(e,s)$ is invertible then $\operatorname{rank}(N\varepsilon'(e,s))=\operatorname{rank}N$. The converse fails: for $M=\{1,2\}$, one reaction with $N=(1,-1)^{\mathsf T}$ and $\varepsilon'=(1\ \ 1)$, both ranks are $1$ but $J_{\mathrm{red}}=0$ for $B=N$.
 
+## Proof sketch
+
+Item 1 is the computation $P^{-1}N_R\varepsilon'BP$. For item 2 write $A=N\varepsilon'=BN_R\varepsilon'$, so $A$ maps $\mathbb{R}^M$ into $\operatorname{im}B$, and $A(Bw)=B\,J_{\mathrm{red}}w$; since $B$ is an isomorphism $\mathbb{R}^q\to\operatorname{im}N$, the restriction in (b) is conjugate to $J_{\mathrm{red}}$, giving (a)$\Leftrightarrow$(b). The kernel of the stacked matrix is $\{\delta:A\delta=0,\ L\delta=0\}$; as $\ker L=\operatorname{im}B$, it equals $B\ker J_{\mathrm{red}}$, giving (a)$\Leftrightarrow$(c). For item 3, invertibility makes $A$ surjective onto $\operatorname{im}N$, so its rank is $q$; the counterexample has $A=\begin{pmatrix}1&1\\-1&-1\end{pmatrix}$, whose kernel is exactly $\operatorname{im}N$.
+
+## Remarks
+
+Smallbone et al. observe that formulas built on the stoichiometric link matrix require $\operatorname{rank}(N\varepsilon')=\operatorname{rank}N$; item 3 shows that their rank condition is necessary for invertibility of the reduced Jacobian but not sufficient, so the invertibility of $J_{\mathrm{red}}$ is assumed separately wherever it is used.
+
+The [reduced homeostasis matrix criterion](../../regulatory-and-signalling-circuits/infinitesimal-homeostasis-in-mass-action-systems/reduced-homeostasis-matrix-criterion.md) uses the name reduced Jacobian for a different, full-size matrix combining conservation rows and independent dynamical rows. Its nonsingularity is related to the stacked full-column-rank condition in item 2(c), not to equality of the two matrices.
+
 ## Sources
 
 - K. Smallbone, E. Simeonidis, N. Swainston and P. Mendes, Towards a genome-scale kinetic model of cellular metabolism, *BMC Systems Biology* 4 (2010), article 6, [doi:10.1186/1752-0509-4-6](https://doi.org/10.1186/1752-0509-4-6): Methods, “Control analysis”, Equations (6) and (7) (unscaled elasticity matrix and the reduced matrix $N_r\varepsilon'L$), and the Results subsection “Control analysis” on the rank condition for Reder's formula.

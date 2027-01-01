@@ -14,6 +14,10 @@ $$(SV(g))(x)=\frac1{|X|!}\sum_{M\ni x}(|M|-1)!\,(|X|-|M|)!\,\big(g(M)-g(M\setmin
 
 $$FP(\omega)=SV\Big(\sum_{C\in\mathcal C}\omega(C)\,g_C\Big)=SV(PD_\omega).$$
 
+## Proof sketch
+
+For $C=\emptyset$ the contribution is zero. For nonempty $C$, $g_C$ is a coverage game in which a coalition gains $1$ as soon as it touches $C$. Only the first member of $C$ in a random order is pivotal. By symmetry every member of $C$ is pivotal with the same probability and non-members are null players, so $SV(g_C)(x)=\mathbf 1[x\in C]/|C|$. Linearity of the Shapley value in $g$ and the decomposition $PD_\omega=\sum_C\omega(C)g_C$ then give $SV(PD_\omega)=FP(\omega)$. This extends the classical rooted-tree identity (fair proportion equals the Shapley value of the phylogenetic diversity game) to arbitrary, non-hierarchical cluster systems. The cited uniqueness statement concerns the space $\mathbb{PD}(\mathcal C)$ of diversity games, generally a proper subspace of all games. For a split $A\mid B$ of $X$, $\tau_1$ shares each split weight equally between its two sides, which produces the factor $1/(2|A|)$ and completeness; $\tau_2$ gives side $A$ the share $|B|/|X|$, and by linearity it suffices to check one split of weight $1$, where the transported index and the Shapley value (the probability of being first in $A$ but not first overall) both equal $|B|/(|X||A|)$ for $x\in A$.
+
 ## Remarks
 
 The source's claims beyond the statement above.

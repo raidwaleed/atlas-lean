@@ -19,6 +19,10 @@ For a constant penalty $P_{ij}=\rho$, the penalty term is
 $\rho\sum_{i,j\in I}|A_{ij}|$. An unpenalized diagonal corresponds to
 $P_{ii}=0$ for all $i\in I$.
 
+## Remarks
+
+For entrywise nonnegative $P$, $\log\det$ is strictly concave on positive definite matrices, the trace is linear and the penalty convex, so the objective is strictly concave. For constant $P_{ij}=\rho>0$ and $S \succeq 0$ the objective is at most $\log\det\Theta - \rho\lVert\Theta\rVert_1$, which tends to $-\infty$ as $\Theta$ leaves every compact subset of the positive definite cone, so a maximizer exists. Using $\nabla_\Theta\log\det\Theta=\Theta^{-1}$ gives $\Theta^{-1}-S=\rho\Gamma$, where $\Gamma_{ij}$ is a subgradient of absolute value at $\Theta_{ij}$; the diagonal entries of a positive definite matrix are positive, so $\Gamma_{ii} = 1$.
+
 ## Related results
 
 - [Gaussian log-likelihood of a precision matrix](../../../../Probability/linear-models-multivariate/gaussian-graphical-models/gauss-log-lik.md)

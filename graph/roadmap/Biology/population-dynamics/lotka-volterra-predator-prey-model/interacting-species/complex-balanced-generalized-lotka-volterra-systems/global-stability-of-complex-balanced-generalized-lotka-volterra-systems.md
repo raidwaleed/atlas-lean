@@ -17,6 +17,10 @@ Let $S$ be the span of the edge vectors $y_j - y_i$, $(i,j) \in E$. Write $\log 
 3. For every positive $x_0$, the *compatibility manifold* of $x_0$, the set of positive $x$ with $\log x - \log x_0 \in S$, contains exactly one positive steady state $z$; there is a positive solution on $[0, \infty)$ from $x_0$, and every positive solution on $[0, \infty)$ from $x_0$ tends to $z$.
 4. For every positive vector $d$, the scaled system has the same positive steady states, and each of them is stable for it, as in item 2. For every positive $x_0$, the set of positive $x$ with $\log x - \log x_0 \in DS$ contains exactly one positive steady state $z$; there is a positive solution of the scaled system on $[0, \infty)$ from $x_0$, and every positive solution on $[0, \infty)$ from $x_0$ stays in that set and tends to $z$.
 
+## Proof sketch
+
+Pass to the logarithmic variable, identify the invariant affine sets and the steady state in each, and build a Lyapunov function from complex balancing (as the source does: the change of variables $\xi=\log x$ in Section 2, Lemma 3.3, Lemma 3.7 and Theorem 3.8).
+
 ## Sources
 
 - D. Rojas La Luz, P. Y. Yu and G. Craciun, "Generalized Lotka–Volterra systems and complex balanced polyexponential systems", *SIAM Journal on Applied Mathematics* 86(1) (2026), 371–388, <https://doi.org/10.1137/24m1719888> (preprint arXiv:2412.13367): Theorem 4.6 for items 1 to 3 and Theorem 4.9 for item 4 (numbering of the arXiv version).

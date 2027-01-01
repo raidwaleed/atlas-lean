@@ -18,6 +18,10 @@ $P_N$ is the characteristic polynomial $\det(xI - J)$, and $\alpha$ is its large
 
 Moreover $v_1 > v_2 > \dots > v_N$, so the limiting distribution has mode $1$. For $N = 8$, $P_8(x) = x^8 + 36x^7 + 504x^6 + 3528x^5 + 13230x^4 + 26460x^3 + 26460x^2 + 11340x + \tfrac{2835}{2}$.
 
+## Proof sketch
+
+The chain is irreducible and aperiodic on the viable states ($1 - ip > 0$), with one absorbing state, so by the Perron–Frobenius theory of absorbing chains its quasi-stationary distribution is the unique positive left eigenvector of $M$ for its largest eigenvalue, normalized to sum to one. Left eigenvectors of $M = I + pJ$ and $J$ coincide (eigenvalue $\lambda$ of $J$ becomes $1 + p\lambda$), which removes $p$. For a tridiagonal matrix with nonzero subdiagonal, expanding $\det(xI - J)$ along the last row gives the three-term recurrence, and solving $vJ = \lambda v$ column by column gives $v_i \propto P_{i-1}(\lambda) / \prod_{j=2}^{i} J_{j, j-1}$, with $\prod_{j=2}^{i} (j/2) = i!/2^{i-1}$. The source prints the recurrence with $+\frac{n(n-1)}{4}$; the sign must be negative because $J_{n,n-1} J_{n-1,n} > 0$, and the negative sign reproduces the source's printed $P_8$. In the extended model with chromosome scores the matrix becomes $DM$ with $D$ diagonal survival factors, and $p$-independence can be lost.
+
 ## Remarks
 
 The source's claims beyond the statement above. For $N = 8$ the limiting distribution has mean close to $3$ (Results, "Limiting distributions in the basic model", Table 1). The mixing time does depend on $p$: convergence is slower when $p$ is small (Results).

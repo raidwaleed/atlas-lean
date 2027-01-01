@@ -14,6 +14,10 @@ In the benchmark, the $s_i$ are the scores, each in $[0,1]$, of a generator's hu
 
 Undergraduate to graduate; a benchmark aggregation rule from Brown, Fiscato, Segler and Vaucher, reported by the goal-directed generators and genetic algorithms of this chapter.
 
+## Remarks
+
+For the nonincreasing benchmark scores, $0\le S\le1$ follows from the monotonicity of prefix means of a decreasing sequence, which also gives $S \le s_1$ with equality exactly when all hundred scores coincide. A variant with a general cutoff $K$ in place of $100$ is the same statement with positive prefix lengths at most $K$, one of them equal to $K$.
+
 ## Sources
 
 - Nathan Brown, Marco Fiscato, Marwin H. S. Segler and Alain C. Vaucher, *GuacaMol: Benchmarking Models for de Novo Molecular Design*, Journal of Chemical Information and Modeling 59 (2019) 1096–1108, Appendix 8.3.1, eq. (4), the top-1, top-10 and top-100 aggregation (arXiv v2 numbering). DOI [10.1021/acs.jcim.8b00839](https://doi.org/10.1021/acs.jcim.8b00839), arXiv:[1811.09621v2](https://arxiv.org/abs/1811.09621v2).

@@ -20,6 +20,10 @@ In the Galton–Watson approximation with Poisson offspring of mean $R$, a singl
 
 A common kernel is $h(r) = h_0 / (1 + (r/r_0)^{\alpha})$, with $h_0 \ge 0$ the hazard at zero distance, $r_0 > 0$ the distance at which it halves and $\alpha > 2$ ensuring $\int_0^\infty h(r)\, r\, dr < \infty$.
 
+## Proof sketch
+
+Each susceptible unit $j$ escapes infection from $i$ with probability $e^{-h(r_{ij})T_i}$ given $T_i$, so the expected number of units infected by $i$ is the sum of the infection probabilities, averaged over $T_i$. For gamma $T$, $\mathbb{E}[e^{-sT}] = (1 + s\bar T/c)^{-c}$, which gives item 2; the limits follow from $(1 + x/c)^{-c} \to e^{-x}$ and direct substitution of $c = 1$. Item 3 replaces the sum by an integral against the intensity $\rho$ in polar coordinates, $\sum_j p(r_{ij}) \approx \int_0^\infty p(r)\, \rho\, 2\pi r\, dr$; solving $R = 1$ gives $\rho_c$. For a fixed infectious period, independent thinning of a homogeneous Poisson process of susceptible locations with retention probability $p(r)$ gives a Poisson offspring count of mean $R$. Applied to the 2003 H7N7 highly pathogenic avian influenza epidemic among Dutch poultry farms, with $\bar T = 7.47$ days and $c = 11.1$, mapping $R_i > 1$ farm by farm identified high-risk areas that contained most of the farms actually infected.
+
 ## Sources
 
 - G. J. Boender, T. J. Hagenaars, A. Bouma, G. Nodelijk, A. R. W. Elbers, M. C. M. de Jong, M. van Boven, "Risk maps for the spread of highly pathogenic avian influenza in poultry", *PLoS Computational Biology* 3(4) (2007) e71, Methods, "Modelling Approach and Reproduction Numbers" (Equations 1–5) and "Parameter Estimation" (Equation 6), <https://doi.org/10.1371/journal.pcbi.0030071> (PMC1853123).

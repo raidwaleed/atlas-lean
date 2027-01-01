@@ -10,6 +10,15 @@ $$
 n(x) = \frac{n_m\,C\,x}{(1-x)\,(1-x+Cx)} .
 $$
 
+## Proof sketch
+
+For $0 < x < 1$, multiplying the rational form by $(1-x)/x$ gives $n(1-x)/x = n_mC/(1 - x + Cx)$, which is positive
+because $n_mC > 0$ and $1 - x + Cx > 0$; taking reciprocals gives $x/(n(1-x)) = (1 - x + Cx)/(n_mC)$, the linear form,
+and the steps reverse. From a fitted line with slope $s$ and intercept $i$ one recovers $n_m = 1/(s + i)$ and
+$C = 1 + s/i$ when $s + i > 0$ and $i > 0$. Writing $g(x) = (1-x)(1-x+Cx) = 1 + (C-2)x - (C-1)x^2$, the derivative of
+$x/g(x)$ is $(1 + (C-1)x^2)/g(x)^2$, and $1 + (C-1)x^2 = (1 - x^2) + Cx^2 > 0$ for $C > 0$ and $0 \le x < 1$, while $g(x) > 0$ there; so $n$ is strictly
+increasing there, $n(0) = 0$, and as $x \to 1^-$ the denominator tends to $0^+$ while $n_mCx \to n_mC > 0$.
+
 ## Remarks
 
 On $0 < x < 1$ this is equivalent to the linear BET form

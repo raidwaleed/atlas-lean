@@ -10,6 +10,10 @@ $$T \overset{d}{=} \sum_{i=1}^n \lambda_i\, \chi^2_{1,i},$$
 
 where $\lambda_1 \ge \dots \ge \lambda_n \ge 0$ are the eigenvalues of $R$ and the $\chi^2_{1,i}$ are independent chi-square variables with one degree of freedom. $T$ is the same quadratic form as the variance-component score statistic of SKAT, with variant weights given by the construction of $R$.
 
+## Proof sketch
+
+For any symmetric $A$, $\mathbb E[y^\top A y] = \operatorname{tr}(A\,\operatorname{Cov}(y))$. With $A = R - I$ and $\operatorname{tr} R = n$, $\operatorname{tr}((R - I)R) = \operatorname{tr}(R^2) - n$ and $\operatorname{tr}(R - I) = 0$, so $\mathbb E[y^\top(R - I)y] = \sigma_g^2(\operatorname{tr}(R^2) - n)$. Since the eigenvalues of $R$ have mean $1$, $\operatorname{tr}(R^2) - n = \sum_i (\lambda_i - 1)^2 \ge 0$ with equality only for $R = I$. For the null law, rotate $y$ by the orthogonal eigenvector matrix of $R$; the standard Gaussian is rotation invariant. Its rotated coordinates are therefore independent standard normals.
+
 ## Remarks
 
 The source's claims beyond the statement above.

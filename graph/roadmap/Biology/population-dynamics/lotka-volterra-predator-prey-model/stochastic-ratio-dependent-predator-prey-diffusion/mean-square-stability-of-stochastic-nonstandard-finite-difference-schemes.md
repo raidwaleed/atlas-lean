@@ -25,6 +25,10 @@ for every $D_1>0$ and $\Delta\tau\le\Delta\tau_0$, with $K$ depending on $a$, $\
 
 **Explicit stability.** The explicit scheme requires the deterministic part $|1+a\Delta\tau-4D_1\sin^2(\theta/2)|\le 1+O(\Delta\tau)$ for all $\theta$ and the parabolic restriction $D_1\le 1/2+O(\Delta\tau)$ at the mode $\theta=\pi$ of the source's Eq. (18). The predator equation gives the same explicit condition with $a$ replaced by $-d$ and $D_1$ by $D_2$. In the nonstandard predator scheme the loss $d\Delta\tau$ enters the denominator instead.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Linearizing the prey-only update at zero and inserting a single Fourier mode gives the factors above; centering of $\Delta B_1^k$ and its independence from the current state remove the cross term, so the noise contributes the additive $\eta_1^2\Delta\tau$ (divided by $(1+2D_1)^2$ in the implicit-denominator scheme). In the nonstandard scheme $|1+2D_1\cos\theta|\le1+2D_1$, so the deterministic factor has modulus at most $1+|a|\Delta\tau/(1+2D_1)\le1+|a|\Delta\tau$ whatever $D_1$ is; squaring and adding the noise term gives $\mathbb E|g|^2\le1+(2|a|+a^2\Delta\tau+\eta_1^2)\Delta\tau$, so the mean-square growth condition $\mathbb E|g|^2\le1+K\Delta\tau$ holds for $\Delta\tau\le\Delta\tau_0$ with no condition on $h$. In the explicit scheme the mode $\theta=\pi$ gives $1-4D_1+a\Delta\tau$, whose modulus tends to $4D_1-1>1$ for fixed $D_1>1/2$ as $\Delta\tau\to0$. The nonstandard denominators are positive for positive data, which is the design reason (after Mickens) for preferring it for population densities; the source's simulations show the explicit scheme losing positivity and convergence at step sizes where the nonstandard one stays positive in those simulations; a positive denominator alone does not guarantee positivity under Gaussian noise.
+
 ## Remarks
 
 The source's claims beyond the statement above.

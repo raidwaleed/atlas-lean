@@ -24,6 +24,8 @@ The network reproduction number is the [basic reproduction number of the next-ge
 
 $$M_{ij} = \begin{cases} d (K_i/\mu_i), & j = i, \\ d (K_i/\mu_i)\kappa_{ji}\alpha_{j\to i}, & j \ne i. \end{cases}$$
 
+The delayed term appears only in the $x$-equations, and since $y = 0$ at $E_0$ the perturbations of $x$ drop out of the linearized $y$-equations, so the linearized $y$-subsystem is an ODE $\dot y = (M - V)y$ with new-infection matrix $M_{ij} = d (K_i/\mu_i)$ for $j = i$ and $d (K_i/\mu_i)\kappa_{ji}\alpha_{j\to i}$ for $j \ne i$, and removal matrix $V = \mathrm{diag}(\alpha_i)$. The next-generation matrix $M V^{-1}$ has the same spectrum as $V^{-1}M = F$ up to similarity by $V$, which gives $\mathcal{R}_0 = \rho(F)$. Coupling can make the network supercritical even when every $R_{0i} < 1$, since the off-diagonal entries can raise the Perron root.
+
 ## Sources
 
 - Mostafa Adimy, Abdennasser Chekroun, Laurent Pujo-Menjouet and Mattia Sensi, "A multigroup approach to delayed prion production", *Discrete and Continuous Dynamical Systems - B* 29 (2024), 2972–2998, <https://doi.org/10.3934/dcdsb.2023209>. Preprint version: arXiv:2307.05524 (2023), Section 2 (two-neuron eigenvalue formula), Section 3 (system and Propositions 1 and 2), <https://doi.org/10.48550/arXiv.2307.05524>.

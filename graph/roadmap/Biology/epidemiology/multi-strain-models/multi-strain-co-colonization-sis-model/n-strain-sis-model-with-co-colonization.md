@@ -10,6 +10,10 @@ Let $D_i = \frac12\sum_j (I_{ij} + I_{ji})$ (the strain-$i$ share of co-coloniza
 
 The model's aggregate dynamics and neutral case are stated on their own pages: the [aggregate equations](has-deriv-at-aggregate.md), the [endemic state](endemic-equilibrium.md) and its [uniqueness](endemic-equilibrium-iff.md), the [co-colonization at equilibrium](double-eq-of-stationary.md), the [relaxation of the total singles](neutral-single-total.md), the [conserved and decaying modes](neutral-modes.md) and the [limiting strain frequencies](neutral-tendsto-frequencies.md).
 
+## Remarks
+
+Summing the $I_i$ and $I_{ij}$ equations and using $\sum_i F_i = \beta T$ gives the $(S, T)$ block, a standard SIS system. With $K_{ij} \equiv k$ and endemic total $T=T^*=1-m/\beta>0$ with $S=m/\beta$, the $I$ equation is linear with rate $m + \beta k T^*$. If also $I=I^*=mT^*/(m+\beta kT^*)$, then from $\dot I_i = m(J_i - I_i) - \beta k T^* I_i$ and $\dot J_i = \frac{\beta k}{2}(I^* J_i - T^* I_i)$, the $(I_i, J_i)$ system has matrix $\begin{pmatrix} -(m + \beta k T^*) & m \\ -\beta k T^*/2 & \beta k I^*/2 \end{pmatrix}$, whose determinant vanishes because $(m + \beta k T^*) I^* = m T^*$; in an eigenbasis the kernel coordinate is constant and the other decays since the trace is negative.
+
 ## Sources
 
 - S. Madec and E. Gjini, *Predicting N-strain coexistence from co-colonization interactions: epidemiology meets ecology and the replicator equation*, Bull. Math. Biol. (2020), <https://doi.org/10.1007/s11538-020-00816-w>, PMCID PMC7595998 (Section 2, model (1); Section 3.1, equations (2)–(9)).

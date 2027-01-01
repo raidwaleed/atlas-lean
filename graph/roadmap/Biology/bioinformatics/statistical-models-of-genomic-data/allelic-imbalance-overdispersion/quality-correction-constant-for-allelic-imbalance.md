@@ -43,6 +43,10 @@ law rather than simulated quantiles, and rounds the geometric mean of the
 rounded bin boundaries up to a whole read count. The implementation instead
 rounds up the geometric mean of the unrounded boundaries.
 
+## Remarks
+
+Within either mixture component, for $n=c_i$ trials and beta parameters locally denoted by $a,b$, the count variance is given by $\operatorname{Var} = n\mu(1-\mu)\frac{a + b + n}{a + b + 1}$ with $a = b = \alpha$ and $\mu = 1/2$, and for $n>1$ clearing denominators makes the equation for $\alpha$ linear. Because the standard deviation of a binomial proportion scales as $C^{-1/2}$, in a normal approximation, widening the replicate-difference distribution by a factor $\mathrm{QCC}>0$ corresponds to reducing coverage by $\mathrm{QCC}^2$, which is why the correction is applied as an effective-coverage deflation (implemented with Wilson-score proportion intervals, since the effective coverage $C/\mathrm{QCC}^2$ need not be an integer). A value $\mathrm{QCC} = 1$ indicates agreement on the defined average scale, not equality of the laws. When $\mathrm{QCC} > 1$, a binomial analysis of a single library can underestimate uncertainty in allelic imbalance (AI) and inflate calls of differential imbalance. The correction depends only on comparing replicates, not on knowing the true AI of any gene.
+
 ## Sources
 
 - A. Mendelevich, S. Vinogradova, S. Gupta, A. A. Mironov, S. R. Sunyaev and A. A. Gimelbrant, "Replicate sequencing libraries are important for quantification of allelic imbalance", *Nature Communications* (2021), Methods, Eqs. (3)–(10) and "Quantile analysis and QCC value", <https://doi.org/10.1038/s41467-021-23544-8> (PMC8184992).

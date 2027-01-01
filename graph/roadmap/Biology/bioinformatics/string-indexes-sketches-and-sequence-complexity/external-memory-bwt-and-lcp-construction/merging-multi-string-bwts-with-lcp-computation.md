@@ -10,6 +10,10 @@ Distribute the words in any way over sub-collections $1,\dots,k$ and let $\mathr
 
 **Theorem.** Let $h=0$ if $n\le1$, and $h=1+\max_{2\le i\le n}\mathrm{lcp}[i]$ otherwise. The merge stops after exactly $h$ iterations. Reading $Z^{(h)}$ from left to right and taking for each $j$ the next unread symbol of $\mathrm{bwt}_j$ gives the multi-string BWT of the whole collection, and the counter of every position $i$ with $2\le i\le n$ is $\mathrm{lcp}[i]$.
 
+## Proof sketch
+
+Sorting by length-$h$ contexts is obtained from sorting by length-$(h-1)$ contexts the way radix sort extends a sorted prefix: for an ordinary letter $c$ preceding a context, the preceding position has context $c$ followed by that context; an end-marker has its own singleton bucket, so scanning in the current order and appending the sub-collection number for each preceding position to bucket $c$ orders entries by $c$ followed by the previous order. A block boundary that first appears at iteration $h$ separates two contexts agreeing on exactly $h-1$ symbols, which is why the iteration index gives the LCP value without any extra string comparisons.
+
 ## Related results
 
 - [Order of the entries after $h$ iterations of the BWT merge](order-of-entries-after-h-iterations-of-the-bwt-merge.md)

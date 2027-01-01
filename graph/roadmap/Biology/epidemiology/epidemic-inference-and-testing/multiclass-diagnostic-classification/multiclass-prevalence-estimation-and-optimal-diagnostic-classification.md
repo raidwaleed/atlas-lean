@@ -16,6 +16,10 @@ Call $(D_j)$ *admissible* if each $D_j$ is measurable and, for each class $l$, a
 3. for every admissible $(D_j)$, the cells $\{c = j\}$ have loss at most $\mathscr L(D_1, \dots, D_N)$, and so do the cells $\{a = j\}$ of every measurable $a : X \to \{1, \dots, N\}$ with $q_{a(\mathbf r)} P_{a(\mathbf r)}(\mathbf r) = \max_j q_j P_j(\mathbf r)$ for all $\mathbf r$;
 4. if, for each class $l$, almost every measurement with respect to $P_l\,\mu$ has a unique maximizer of $q_j P_j$, the strict-winner cells $D_j^\star = \{\mathbf r : q_k P_k(\mathbf r) < q_j P_j(\mathbf r) \text{ for all } k \ne j\}$ have the same loss as the cells $\{c = j\}$.
 
+## Proof sketch
+
+$\mathscr L=1-\sum_jq_j\int_{D_j}P_j\,d\mu$, so minimizing it means maximizing $\int\sum_j\mathbf 1_{D_j}(\mathbf r)\,q_jP_j(\mathbf r)\,d\mu(\mathbf r)$, which is achieved pointwise, up to sets null under every class law, by assigning each $\mathbf r$ to a class with maximal $q_jP_j(\mathbf r)$; this is the Bayes classifier with prior $q$, and it shows that the same measurement can be classified differently as prevalence changes. Prevalence estimation inverts the linear map from class proportions to bin probabilities; any partition with $\det\mathbf A\ne0$ works, but the size of $\mathbf A^{-1}$ (how well the bins separate the classes) controls the variance, so a natural choice is a preliminary classification partition. For $N=2$ the formula reduces to the classical Rogan-Gladen correction of an apparent prevalence by sensitivity and specificity.
+
 ## Sources
 
 - R. A. Luke, A. J. Kearsley, P. N. Patrone, "Optimal classification and generalized prevalence estimates for diagnostic settings with more than two classes", *Mathematical Biosciences* 358 (2023), 108982, Section 3 (Eqs. for prevalence estimation and optimal domains) and the Lemma of Appendix A, <https://doi.org/10.1016/j.mbs.2023.108982> (preprint arXiv:2210.02366).

@@ -41,6 +41,14 @@ A steady state is a real vector $y$ with $Fy+s=0$. The complementary graph adds 
 
 - [Non-positive inverse of a non-singular perturbed Laplacian](non-positive-inverse-of-a-perturbed-laplacian.md)
 
+## Proof sketch
+
+Existence and uniqueness of trajectories is immediate because the vector field is affine. When the complementary graph $G^\star$ is strongly connected, each strongly connected component of the original graph has an exit or degradation, so its diagonal block in $F$ is a non-singular perturbed Laplacian; applying Gershgorin's theorem to the columns of $F$ puts the spectrum in the open left half-plane together with $0$, and non-singularity removes $0$, so the shifted variable $x-p$ decays to zero. The graph formula follows because $(\mathbf x,1)$ is a steady state of the Laplacian dynamics on $G^\star$ exactly when $\mathbf x$ is an SD steady state, and the kernel of a strongly connected Laplacian is spanned by $(\rho_k)_k$; normalizing the $\star$ entry to $1$ fixes the scale. In the general case the same block argument gives invertibility of $N$, and Gaussian elimination reduces existence to solvability of $F_{CC}y_C=-s_C+F_{CU}N^{-1}s_U$ on each component $C$ in $T$; summing with $\mathbb 1^T$ gives $\mathbb 1^Ts_C=\mathbb 1^TF_{CU}N^{-1}s_U$, and since $s_C,F_{CU}\ge0$ while $N^{-1}\le0$ entrywise, both sides vanish, forcing the two conditions. Convergence uses the Gershgorin bound again and the fact that $e^{tF}$ is column-substochastic for $t\ge0$, making the zero eigenvalue semisimple when present, together with a representation of the limit through left and right null vectors of $F$.
+
+## Remarks
+
+According to the earlier account, the corresponding results are Proposition 3.1 and Theorems 3.2–3.4 of the source; the sign fact $N^{-1}\le0$ is proved in its section on the inverse of non-singular perturbed matrices. The framework is applied there to a model of insulin secretion in pancreatic $\beta$-cells.
+
 ## Sources
 
 - ATLAS roadmap at `915ba62653`, this page, Setting, Theorem (1)–(4) and Expansion, first paragraph. The explicit block form in (4) specifies the limit here; it is not transcribed from the paper.

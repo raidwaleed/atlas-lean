@@ -23,6 +23,8 @@ Fraïsse and Sachdeva (equations (3a)–(4) and following discussion) (not read;
 
 For large $L$, Fraïsse and Sachdeva (equation (2)) (not read; unverified) give approximations for the [mean deleterious-allele frequency](../../introgression-block/mean-frequency.md) at equilibrium. With $S=sL$, these are $(m/S)L^{1-2\theta}$ for $\theta\ll 1$ and $(m/S)(1+1/\theta)$ for $\theta\gg 1$.
 
+For $s>0$ and $c\ge0$, the equilibrium is obtained by setting the displayed derivative to zero, starting from $y = L$, where only loss and influx act, and solving downward. The X-linked weights are motivated by the fact that, under rare introgression and ignoring crossovers, a female carrier passes the block to half her offspring of each sex, while a male carrier passes it only to daughters; the leading-order model assumes $P_F=2P_M$ and weights female and male contributions by $2/3$ and $1/3$, respectively.
+
 ## Sources
 
 - C. Fraïsse and H. Sachdeva, *The rates of introgression and barriers to genetic exchange between hybridizing species: sex chromosomes vs autosomes*, Genetics 217 (2021), iyaa025, [PMC8045713](https://pmc.ncbi.nlm.nih.gov/articles/PMC8045713/) (Model and methods, equations (1)–(4), Table 2) (not read; unverified).

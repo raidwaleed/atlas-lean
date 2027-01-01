@@ -11,6 +11,10 @@ For each $x\in\mathcal{S}$ choose a convex compact $K_x\subseteq[x]$ such that $
 
 Under (1), for every $\epsilon>0$ there is a cover $K'=\bigcup_x K'_x$ chosen as above with Lebesgue measure $\mu([0,1]^N\setminus K')\le\epsilon$ for which the conclusions above hold (the one-to-one correspondence when (2) also holds) and, for all $\delta>0$ and $n$ large enough, every steady state in $[0,1]^N$ not in $K'$ is within $\delta$ of the threshold hyperplanes.
 
+## Proof sketch
+
+Veliz-Cuba et al. combine Lemmas 3.1–3.3: Brouwer's fixed point theorem gives a steady state in any nonempty convex compact $K$ with $\bar f(K)\subseteq K$; a contraction bound $\|\bar f'\|\le\epsilon<1$ on convex $K$ gives at most one; and $\|\bar f'\|<\min_i D_{ii}/(\sqrt N\|D\|)$ forces all Jacobian eigenvalues of $D(\bar f'-I)$ into the open left half-plane (Gershgorin). Uniform convergence gives $\bar f^n(K_x)\subseteq K_{f(x)}$ for large $n$; when $f(x)=x$ the set $K_x$ is mapped into itself by $\bar f^n$ and contains a steady state, unique under (2) by the contraction bound, and when $f(x)\ne x$ the image lies in a disjoint region so no fixed point can sit in $K_x$. The practical message is that steady states away from the threshold hyperplanes in these sufficiently sigmoidal models are dictated by the regulatory logic, not by precise kinetic parameters; in examples the correspondence already holds for Hill exponent $2$.
+
 ## Sources
 
 - Alan Veliz-Cuba, Joseph Arthur, Laura Hochstetler, Victoria Klomps and Erikka Korpi, "On the Relationship of Steady States of Continuous and Discrete Models Arising from Biology", *Bulletin of Mathematical Biology* 74 (2012), 2779–2792, <https://doi.org/10.1007/s11538-012-9778-1>. Preprint version: arXiv:1109.5197 (2011), <https://doi.org/10.48550/arXiv.1109.5197>.

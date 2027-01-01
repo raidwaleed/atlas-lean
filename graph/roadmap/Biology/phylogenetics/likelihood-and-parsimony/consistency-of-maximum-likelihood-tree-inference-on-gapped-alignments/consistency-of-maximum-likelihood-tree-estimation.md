@@ -16,6 +16,14 @@ $$\Pr\Big[\sup_{T : D(T, T^*) > \epsilon} L(A_m \mid T) \ge L(A_m \mid T^*)\Big]
 
 The uniformity over the whole region $D(T, T^*) > \epsilon$ is the point: the classical arguments showing $L(A_m \mid T) < L(A_m \mid T^*)$ eventually, for each fixed $T \ne T^*$, do not by themselves exclude a sequence of maximizers that fails to converge to $T^*$.
 
+## Proof sketch
+
+By the strong law, $f_c \to f^*_c$ almost surely and $L(A_m \mid T^*) \to \sum_c f^*_c \log f^*_c$. Fix distinct leaves $a,b$ and put $p_c=\Pr[c\mid T]$ and $A=A_m$. Writing $L(A \mid T) = \sum_c f_c \log p_c$, splitting each pattern into the letters at $a, b$ and the rest, and maximizing the conditional part by Gibbs' inequality gives, for any tree with $d_T(a,b) = \delta$, $L(A \mid T) \le \sum_c f_c \log f_c - D_{\mathrm{KL}}(\{f^{ab}_{xy}\} \,\|\, \{p^{\delta}_{xy}\})$. The pairwise log-likelihood $\delta \mapsto \sum_{xy} f^{ab}_{xy}\log p^{\delta}_{xy}$ is almost surely eventually strictly unimodal, strictly increasing below its maximizer and strictly decreasing above it, with maximizer $-\frac34 \log(1 - \frac43 f_{x \ne y})$, where $f_{x \ne y}=\sum_{x\ne y} f^{ab}_{xy}$ is eventually in $(0,3/4)$. This maximizer tends to $d = d_{T^*}(a,b)$, so its supremum over $\delta \ge d + \epsilon$ (or $0<\delta \le d - \epsilon$ when $d>\epsilon$) is eventually attained at $d \pm \epsilon$. Any $T$ with $D(T, T^*) > \epsilon$ has a pair with $|d_T(a,b) - d_{T^*}(a,b)| > \epsilon$, hence
+
+$$\limsup_{m\to\infty} \sup_{T : D(T,T^*) > \epsilon} L(A_m \mid T) \le \sum_c f^*_c \log f^*_c - \min_{\substack{a\ne b,\ s=\pm\epsilon\\d_{T^*}(a,b)+s>0}} D_{\mathrm{KL}}\big(\{p^{d_{T^*}(a,b)}_{xy}\} \,\big\|\, \{p^{d_{T^*}(a,b)+s}_{xy}\}\big)$$
+
+almost surely. The pairwise Jukes–Cantor law determines the distance, so each divergence is strictly positive, which proves the lemma. If the maximizer lay at distance more than $\epsilon$ from $T^*$, its likelihood would be at least that of $T^*$; the strict almost-sure limsup gap rules this out eventually, simultaneously for all positive rational $\epsilon$, proving almost-sure convergence whenever maximizers exist eventually.
+
 ## Remarks
 
 Let $f^*_c$ be the probability of site pattern $c \in \Sigma^n$ under $T^*$ and $f_c = m_c/m$ its empirical frequency. For a pair $a, b$ write $f^{ab}_{xy}$ for the empirical frequency of columns with $x$ at $a$ and $y$ at $b$, and $p^{\delta}_{xy}$ for the Jukes–Cantor probability of observing $(x, y)$ at two leaves at distance $\delta$.

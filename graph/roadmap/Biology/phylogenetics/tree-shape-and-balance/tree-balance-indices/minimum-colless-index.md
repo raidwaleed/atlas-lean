@@ -20,6 +20,20 @@ where $\mathcal T(x) = \sum_{i \ge 0} 2^{-i} s(2^i x)$ on $[0,1]$ is the Takagi 
 
 **Properties.** For every $m \ge 0$, $c_{2^m + 1} = m$; for every $n \ge 1$, $c_n < 2^{\lceil \log_2 n \rceil}/3$ and $c_n < n/2$; and for $m \ge 1$ and $1 \le p \le 2^m - 1$, $c_{2^m + p} = c_{2^{m+1} - p}$. Moreover $c_n = n - 1 - \log_2 A(T^{\mathrm{mb}}_n)$, where $A(T)$ is the number of automorphisms of the tree shape $T$, counted as the permutations of its leaves that map $T$ to itself up to exchanging children.
 
+## Proof sketch
+
+By the root decomposition, a minimal tree has minimal pending subtrees, which gives the first recurrence. Minimality of the even split $(\lceil n/2 \rceil, \lfloor n/2 \rfloor)$ is proved by induction, and $C(T) \ge C(T^{\mathrm{mb}}_n)$ for every $T$ then follows. The closed forms are verified against the recurrence by induction on $n$, separating even and odd $n$; the Takagi form explains the fractal, self-similar shape of the sequence and, with the known maximum $2/3$ of $\mathcal T$ and the fact that the integer $c_n$ cannot equal $2^{k_n}/3$, yields the bound $c_n < 2^{k_n}/3$. In the maximally balanced tree every balance value is $0$ or $1$, and a node has balance $0$ exactly when its two pending subtrees are isomorphic, so each such node contributes a factor of two to the automorphism count, giving the automorphism formula.
+
+One proof uses:
+
+- [Root decomposition with the larger subtree first](colless-index-join-of-le.md), for the recurrence obtained by minimizing over the two pending subtrees.
+
+## Remarks
+
+The statement uses:
+
+- [Relabeling preserves the Colless index](colless-index-relabel-2.md), so the minimum depends on tree shapes rather than a particular choice of taxon names.
+
 ## Sources
 
 - T. M. Coronado, M. Fischer, L. Herbst, F. Rosselló and K. Wicke, "On the minimum value of the Colless index and the bifurcating trees that achieve it", *Journal of Mathematical Biology* (2020), <https://doi.org/10.1007/s00285-020-01488-9> (Lemma 2, Theorem 1, Corollaries 2–5, Theorems 2 and 3; numbering as in the arXiv version 1907.05064v2).

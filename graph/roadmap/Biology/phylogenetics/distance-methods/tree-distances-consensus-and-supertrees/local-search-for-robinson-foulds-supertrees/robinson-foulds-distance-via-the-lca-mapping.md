@@ -7,6 +7,10 @@ Let $S$ be a rooted phylogenetic tree with leaf set $L$ and no unary node and $T
 1. (Lemma 1.) $\mathrm{RF}(H_S, H_T) = |I(T)| - |I(S)| + 2\,|\mathcal F_T|$, an identity of integers;
 2. (Lemma 2.) for every $C \in I(S)$, $C \in I(T)$ if and only if $|C| = |\mathrm{lca}_{H_T}(C)|$.
 
+## Proof sketch
+
+Lemma 1 is counting: shared clusters number $|I(S)| - |\mathcal F_T|$, and the symmetric difference is $|I(T)| + |I(S)| - 2(|I(S)| - |\mathcal F_T|)$. For Lemma 2, $C\subseteq\mathrm{lca}_{H_T}(C)$, the smallest cluster of $T$ containing $C$. Finiteness makes equality of sizes equivalent to equality of these sets, hence to $C\in I(T)$. After linear preprocessing of $T$ for constant-time LCA queries, a bottom-up pass gives the LCA mapping and the leaf counts in linear time.
+
 ## Remarks
 
 The source's claims beyond the statement above. Bansal et al. state Lemmas 1 and 2 for an input tree $S$ and a fully binary supertree $T$ on the same leaves, where a tree is any rooted tree, so unary nodes in $S$ are not explicitly ruled out (preliminaries section; Definition 6 and Lemmas 1 and 2). For a profile $\mathcal P=(T_1,\dots,T_k)$ with leaf sets $L_i$, the source takes a supertree $T^*$ to be fully binary on $\bigcup_i L_i$. It adds the distances from each $T_i$ to the subtree of $T^*$ induced by $L_i$, and seeks a supertree with the smallest sum (Definition 1 and Problem 1). The paragraph and remark after Lemma 2 describe an $O(n)$ distance calculation using the LCA mapping for a common leaf set labelled $1,\dots,n$.

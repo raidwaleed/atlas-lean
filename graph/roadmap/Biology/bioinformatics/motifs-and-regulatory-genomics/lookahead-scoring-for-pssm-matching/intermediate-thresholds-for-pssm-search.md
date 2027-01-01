@@ -14,6 +14,10 @@ Let $\mathcal A$ be a finite nonempty alphabet, $m \ge 1$, $M : [0, m-1] \times 
 
 The cost in item 2 counts evaluated matrix positions, one unit per position, which covers its matrix lookup, addition and comparison; it is an exact count for every input, not a bound on expected work. The statement gives no running time for ESAsearch or for the threshold computation.
 
+## Proof sketch
+
+For the full-score-to-prefix direction of item 1, the suffix after column $d$ contributes at most $\sigma_d$, so a full score of at least $th$ forces each prefix to be at least $th - \sigma_d$; for the converse, take $d = m-1$, where $\sigma_{m-1} = 0$. The filter in item 6 works because taking the maximum over each character class can only raise every column score.
+
 ## Remarks
 
 The source's claims beyond the statement above, for a text of length $n$.

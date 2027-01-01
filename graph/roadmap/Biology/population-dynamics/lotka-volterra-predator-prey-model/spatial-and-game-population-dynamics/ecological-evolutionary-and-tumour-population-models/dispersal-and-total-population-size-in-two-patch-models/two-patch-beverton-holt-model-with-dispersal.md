@@ -10,6 +10,10 @@ $$N_{A,t+1}=(1-\delta)f_A(N_{A,t})+\delta f_B(N_{B,t}),\qquad N_{B,t+1}=(1-\delt
 
 In the population model the populations are nonnegative and $\delta\in[0,1]$. Growth precedes dispersal: a fraction $\delta$ of each grown population moves to the other patch. Thus $\delta=0$ means isolated patches, $\delta=1/2$ equalizes the two patches after one step (perfect mixing), and $\delta=1$ exchanges the two grown populations. Each $f_i$ has $K_i$ as its unique positive fixed point.
 
+## Proof sketch
+
+For the convergence and neutrality claims, take $\delta\in[0,1]$. On the open positive quadrant the map $(N_A,N_B)\mapsto((1-\delta)f_A(N_A)+\delta f_B(N_B),\,(1-\delta)f_B(N_B)+\delta f_A(N_A))$ is monotone (cooperative) and strictly subhomogeneous because each $f_i$ is bounded, increasing and strictly concave with $f_i(0)=0$, $f_i'(0)=r_i>1$. Sufficiently small and sufficiently large positive constant vectors iterate monotonically upwards and downwards respectively to positive fixed points. Strict subhomogeneity makes the positive fixed point unique by comparison with scalar multiples. For $0<\delta<1$ the map sends every nonzero point of $[0,\infty)^2$ into the open quadrant after one step, so the fixed point attracts every nonzero orbit. At $\delta=0$ the coordinate axes are invariant, and at $\delta=1$ the map exchanges them, so attraction holds only for orbits starting with both patches positive; at $\delta=1$ it follows by applying the one-patch Beverton–Holt convergence to the two-step map $N_A\mapsto f_B(f_A(N_A))$. When $K_A=K_B=K$, the point $(K,K)$ is fixed for every $\delta$ because $f_A(K)=f_B(K)=K$, so uniqueness forces $N_A(\delta)+N_B(\delta)=2K$.
+
 ## Remarks
 
 The source's claims beyond the statement above.

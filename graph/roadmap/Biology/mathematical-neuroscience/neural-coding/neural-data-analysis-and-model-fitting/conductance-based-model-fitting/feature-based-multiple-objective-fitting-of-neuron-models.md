@@ -12,6 +12,10 @@ $$f_j(x_1) \le f_j(x_2)\ \text{for all } j = 1, \dots, M \qquad \text{(Eq. 1)}, 
 
 Dominance is a strict partial order; two solutions are non-dominated when each is better in some objective. The formal statement is the order-theoretic fact for arbitrary real-valued objectives $f_1,\dots,f_M$ on a set of parameter sets, of which the feature errors are an instance.
 
+## Proof sketch
+
+Comparing whole voltage traces point by point can penalize small spike-time shifts as heavily as qualitative failures and ignore trial-to-trial variability. For positive standard deviations, measuring each feature against its experimental distribution makes the errors dimensionless and comparable, and keeping them as separate objectives avoids choosing arbitrary weights for a single summed cost. Pareto dominance is irreflexive and transitive: if $x_1$ dominates $x_2$ and $x_2$ dominates $x_3$, the non-strict inequalities chain and the strict one is preserved. Irreflexivity follows because no objective can be strictly smaller than itself.
+
 ## Remarks
 
 The source's claims beyond the statement above. The goal is the Pareto front, the set of non-dominated solutions, which displays the optimal trade-offs between features.

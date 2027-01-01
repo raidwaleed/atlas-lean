@@ -12,6 +12,10 @@ so the game payoff $K_i$ acts as a frequency-dependent carrying capacity, while 
 2. The monomorphic equilibrium $E_i = a_{ii} e_i$ ($e_i$ the $i$-th unit vector) is asymptotically stable if $a_{ii} > a_{ji}$ for every $j \ne i$; this condition does not involve the growth rates.
 3. The origin is an equilibrium that is always unstable.
 
+## Proof sketch
+
+Rewrite the dynamics as $\dot x_i = (r_i / K_i)\, x_i (K_i - x_T)$. Since $r_i / K_i > 0$, a strategy with $x_i > 0$ is at rest iff $K_i = x_T$; all present strategies therefore earn the common payoff $x_T$, which equals the mean payoff, the defining condition of a replicator rest point. Conversely, a replicator rest point gives the unique equilibrium $x_j=\bar f y_j$. At $E_i$ the Jacobian is triangular after putting coordinate $i$ first, with diagonal entries $-r_i$ (stability of the single-phenotype logistic equilibrium) and, for $j \ne i$, $-r_j (a_{ii}/a_{ji} - 1)$. All eigenvalues are negative exactly when $a_{ii} > a_{ji}$ for all $j \ne i$, i.e. when every rare alternative has strictly negative per capita growth; the positive factor $r_j$ cannot change a sign. This is the same invasion condition as for the replicator equation, and it implies that a strict Nash equilibrium (in particular an ESS with strict inequalities) of $A$ is a stable monomorphic state of the density game. Extend the vector field by zero at the origin. For $0<x_T<\tfrac12\min_{i,j}a_{ij}$ every present phenotype grows at per capita rate at least $r_i/2$, proving instability of the origin.
+
 ## Sources
 
 - S. Novak, K. Chatterjee and M. A. Nowak, "Density games", *Journal of Theoretical Biology* (2013), Section 2, Eqs. (2)–(4) and Theorem 1, <https://doi.org/10.1016/j.jtbi.2013.05.029> (PMC3753514).

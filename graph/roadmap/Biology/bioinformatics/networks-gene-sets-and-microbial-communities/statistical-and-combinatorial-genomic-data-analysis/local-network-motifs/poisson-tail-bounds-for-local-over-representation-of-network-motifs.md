@@ -16,6 +16,10 @@ $$\mathbb P\Big(\max_U g(\lambda_U, \Delta_U) \ge t\Big) \le \mathbb E[N(m')]\,e
 
 Thus $\max_U g(\lambda_U,\Delta_U)$ is a single test statistic for a **local motif** (a theme of surprisingly large order somewhere in the network) whose $p$-value is bounded without simulation; matching lower bounds show the tail estimate is sharp under sparsity conditions on the edge probabilities.
 
+## Proof sketch
+
+Conditionally on $G[U]\cong m'$ and writing $\lambda=\lambda_U$, $N_U$ is a sum of independent Bernoulli variables, so a one-sided Poisson tail comparison followed by Stirling's bound controls its upper tail for large deviations, and a Bennett/McDiarmid-type concentration inequality gives the bound $e^{-\lambda((1+t)\ln(1+t) - t)}$ for moderate deviations; $h$ selects the sharper of the two. Transforming by $g$ makes every position's tail at most $e^{-t}$ times the probability that $U$ hosts the subpattern, so a union bound over positions costs exactly the expected number of subpattern occurrences, solving the multiple-testing problem. In regulatory networks this detects, e.g., transcription factor pairs that jointly regulate unusually many targets.
+
 ## Sources
 
 - Etienne Birmelé, "Detecting local network motifs", *Electronic Journal of Statistics* 6 (2012), 908–933, <https://doi.org/10.1214/12-ejs698>. Preprint version: arXiv:1007.1410 (2010), Section 2 (themes, deletion classes, Theorems 2.1–2.2) and Section 3 (Propositions 3.1–3.2), <https://doi.org/10.48550/arXiv.1007.1410>.

@@ -20,6 +20,12 @@ and
 
 $$\mathrm{COOP}_{PQ} = \frac{\sqrt{3}}{2} > \frac{\min(\mathrm{OOP}_P,\mathrm{OOP}_Q)}{\max(\mathrm{OOP}_P,\mathrm{OOP}_Q)} = \frac{1}{\sqrt{3}}.$$
 
+## Proof sketch
+
+*Uncorrelated.* With $\varphi^P_i, \varphi^Q_i$ the fiber angles, $2(\vec p_i \cdot \vec q_i)^2 - 1 = \cos 2(\varphi^P_i - \varphi^Q_i) = \cos 2\varphi^P_i \cos 2\varphi^Q_i + \sin 2\varphi^P_i \sin 2\varphi^Q_i$. Under independence the expectation factors, the sine terms vanish because both directors lie along $(1,0)$, and what remains is $\mathrm{OOP}_P\, \mathrm{OOP}_Q$. The same factorization kills the off-diagonal entry $\langle \sin 2\theta_i\rangle$ of the relative order tensor $\mathbb T_{PQ}$, where $\theta_i=\varphi^Q_i-\varphi^P_i$, so this diagonal entry is its largest eigenvalue.
+
+*Noisy-correlated.* Rotate each family separately to align its director with $(1,0)$; this preserves independence and the three order parameters. Now write $\varphi^Q_i = \varphi^P_i - \theta_i$ with the opposite sign convention for $\theta_i$. Factoring $\langle\sin 2\varphi^Q_i\rangle=0$ and using $\mathrm{OOP}_P>0$ gives $\langle \sin 2\theta_i\rangle = 0$, $\mathrm{COOP} = \langle\cos 2\theta_i\rangle$, $\mathrm{OOP}_P = \langle \cos 2\varphi^P_i\rangle$. Then $\langle \cos 2(\varphi^P_i - \theta_i)\rangle = \langle\cos 2\varphi^P_i\rangle\langle \cos 2\theta_i\rangle + \langle \sin 2\varphi^P_i\rangle \langle \sin 2\theta_i \rangle$, so $\mathrm{OOP}_Q = \mathrm{OOP}_P \cdot \mathrm{COOP}_c$; since $\mathrm{COOP}_c\le1$, this implies $\mathrm{OOP}_Q \le \mathrm{OOP}_P$, and solving gives the ratio.
+
 ## Remarks
 
 The source's claims beyond the statement above.

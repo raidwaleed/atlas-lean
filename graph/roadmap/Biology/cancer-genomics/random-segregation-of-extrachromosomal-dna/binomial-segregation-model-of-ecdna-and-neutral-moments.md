@@ -22,6 +22,8 @@ Its consequences have pages of their own: [the population grows exponentially](t
 
 Summing the equation over $k$ gives $dN/dt = N$, and for $N(0) > 0$ differentiating $N_k/N$ gives the density equation (use zero densities for the zero solution). With finite initial second moment the variance grows linearly in time, and random segregation is the source of this growth; an equal split would keep every cell at its starting copy number.
 
+For $N(0)>0$ and finite second moments, put $\rho_i=N_i/N$ and $M_j=\sum_i i^j\rho_i$. In the density equation $\rho'_k=-2\rho_k+2\sum_i\rho_i p_{i,k}$, a $\mathrm{Bin}(2i, 1/2)$ variable has mean $i$ and second moment $i^2 + i/2$. Hence $\sum_k k\,(d\rho_k/dt) = -2M_1 + 2M_1 = 0$, and $\sum_k k^2 (d\rho_k/dt) = -2M_2 + 2(M_2 + M_1/2) = M_1$. Termwise differentiation on $[0,T]$ is justified by $N_i(t)\le e^T N_i(T)$ and the finite second moment at $T$. Thus the variance $M_2-M_1^2$ grows with slope $M_1$. The paper checks these predictions against stochastic Gillespie simulations, live-cell imaging of segregation and single-cell copy-number distributions.
+
 ## Remarks
 
 The source's claims beyond the statement above. With the moments $M^{(l)}(t) = \sum_i i^l \rho_i(t)$ of the copy-number densities $\rho_i = N_i/N$, Lange et al. report order $t^{l-1}$ for positive-order moments in the one-copy example (Methods, "Moment dynamics for neutral ecDNA copies"). Their separate two-population approximation, in which cells either carry ecDNA or do not, gives $f_+(t) = 2/(2+t)$ for the fraction of cells carrying it, hence inverse-time decay (Methods, "Deterministic two-population model without selection"). The source states both claims without proof.

@@ -40,6 +40,8 @@ The distances are the $L_1$ and $L_2$ distances between vectors of lower-triangu
 
 The source's claims beyond the statement above. Kim, Rosenberg and Palacios assert that both weighted distances are metrics on ranked genealogies with the same numbers of leaves and sampling events (Proposition 2; SI Appendix, Section 2, p. 3). The appendix tries to prove separation by recovering the change-point times from the first column of the weighted matrix. This can fail when neither child of the root persists to the most recent interval, even for isochronous genealogies. The appendix does not settle separation for heterochronous genealogies.
 
+Because the encoding ignores labels and records the order and types of events rather than their times, it is suited to comparing genealogies of exchangeable samples, for instance posterior samples of coalescent genealogies or trees from different demographic models, and the weighted version adds sensitivity to coalescence times.
+
 ## Sources
 
 - J. Kim, N. A. Rosenberg, J. A. Palacios, "Distance metrics for ranked evolutionary trees", Proceedings of the National Academy of Sciences USA 117(46):28876–28886 (2020), Theorem 1, Eqs 1–5, Proposition 2 and SI Appendix, Section 2, <https://doi.org/10.1073/pnas.1922851117>, PMCID PMC7682335.

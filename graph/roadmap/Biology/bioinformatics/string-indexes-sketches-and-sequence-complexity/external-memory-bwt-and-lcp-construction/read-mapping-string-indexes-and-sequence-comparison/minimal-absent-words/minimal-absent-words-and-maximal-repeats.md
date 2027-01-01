@@ -33,6 +33,10 @@ character is `S[p + |α|]`, or a virtual end character `†` when `p + |α| = |S
 9. the minimal absent words of `S` are exactly the words `lαr` with `α` a nonempty maximal repeat,
    letters `l ∈ L_α` and `r ∈ R_α`, and `(l, r)` not in `E_α`.
 
+## Proof sketch
+
+For nonempty $\alpha$, if $l \alpha r$ is absent while $l \alpha$ and $\alpha r$ occur, at positions $p_1$ and $p_2$ say, the character after the occurrence of $l \alpha$ cannot be $r$ and the character before the occurrence of $\alpha r$ cannot be $l$; hence the two occurrences of $\alpha$ differ on both sides, a maximal repeated pair. Theorem 2 restates minimal absence locally: $l \alpha$ and $\alpha r$ occur exactly when $l \in L_\alpha$ and $r \in R_\alpha$, and $l \alpha r$ occurs exactly when $(l, r)$ encloses some occurrence of $\alpha$. The source's suffix-array algorithm (lcp-intervals from the LCP array, left diversity from the BWT array) is reported to run in roughly linear time in practice; this is an empirical observation from its benchmarks, not a proved bound. For a fixed alphabet, minimal absent words form a set of at most linear size, which makes them a compact signature for comparing genomes.
+
 ## Sources
 
 - A. J. Pinho, P. J. S. G. Ferreira, S. P. Garcia and J. M. O. S. Rodrigues, *On finding minimal absent words*, BMC Bioinformatics 10 (2009), 137, Definitions 1–6, Theorems 1–2 and the subsections "Suffix trees" and "Suffix arrays", <https://doi.org/10.1186/1471-2105-10-137>.

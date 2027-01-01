@@ -37,9 +37,19 @@ Thus, on this nondegenerate positively dependent domain, the direction with the 
 
 For equal events with $0<x<1$ each raises the probability of the other, but the denominators of both ratios above vanish, so the comparison of ratios is not available there.
 
+## Proof sketch
+
+Write $i=A$, $j=B$, $(p_i,p_j,p_{ij})=(x,y,t)$ and use bars for complements. Then $P(j\mid i) = p_{ij}/p_i$ and $P(j\mid \bar i) = (p_j - p_{ij})/(1-p_i)$. The inequality $p_{ij}(1-p_i) > p_i(p_j - p_{ij})$ simplifies to $p_{ij} > p_i p_j$. Mutual probability raising follows because this condition is symmetric in $i$ and $j$.
+
+For the frequency comparison, write $r_{i\to j} = P(j\mid i)/P(j\mid\bar i) = \frac{p_{ij}(1-p_i)}{p_i(p_j - p_{ij})}$ and symmetrically $r_{j\to i} = \frac{p_{ij}(1-p_j)}{p_j(p_i-p_{ij})}$. Clearing the positive denominators, $r_{i\to j} > r_{j\to i}$ is equivalent to $(1-p_i)p_j(p_i - p_{ij}) > (1-p_j)p_i(p_j - p_{ij})$, and expanding both sides the difference equals $(p_i-p_j)(p_{ij}-p_ip_j)$.
+
+Under positive dependence the second factor is positive, so the sign is that of $p_i - p_j$.
+
 ## Remarks
 
 The source's claims beyond the statements above. Olde Loohuis et al. state dependence, reciprocity and the comparison of the two ratios as Propositions 1, 2 and 3. They then read frequency as a stand-in for time, so that the more frequent of two positively dependent events counts as the earlier one, as in a progression tree; this reading is an interpretation and not part of the theorem. On it they base a definition (Definition 3): an event that raises the probability of another and is the more frequent of the two is a prima facie cause of it. Such a cause need not be a genuine one: it can also be spurious (discussion after Definition 2).
+
+The paper uses these facts to justify orienting each candidate edge from the more frequent to the less frequent event; spurious associations (for example, from a common ancestor of both events) are not excluded by probability raising alone, which is why a further filter is needed in tree reconstruction.
 
 ## Sources
 

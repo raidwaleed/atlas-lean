@@ -14,6 +14,10 @@ $$u = -(B^\top B + \gamma I_m)^{-1} B^\top (A - T)\, \mathbb{E}[X],$$
 
 where $I_m$ is the $m \times m$ identity matrix. The minimizer exists, is unique, and depends on the law of $X$ only through its mean $\mathbb{E}[X]$.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Setting $\nabla J(u) = 2(B^\top B + \gamma I_m)u + 2B^\top(A - T)\mathbb E[X] = 0$ gives the linear controller; the covariance enters only through a $u$-independent trace term. Since $\gamma>0$, the Hessian is positive definite, so this stationary point is the unique minimizer.
+
 ## Sources
 
 - D. Hocker and I. M. Park, *Myopic control of neural dynamics*, PLoS Computational Biology 15(3) (2019), e1006854, Theorem 1 and Eqs. (5)–(9); the minimizing coefficient is derived here from Eq. (5). <https://doi.org/10.1371/journal.pcbi.1006854> (PMCID: PMC6428347)

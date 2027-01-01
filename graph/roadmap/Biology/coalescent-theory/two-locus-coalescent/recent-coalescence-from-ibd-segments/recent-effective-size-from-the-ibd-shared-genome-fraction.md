@@ -20,6 +20,10 @@ $$\hat N_e = \frac{T}{\bar f_T}.$$
 
 The unbiasedness follows by linearity of expectation over sites. Inverting $P(t \le T) \approx T/N_e$ with the empirical fraction gives $\hat N_e$, a single size averaged over the last $T$ generations rather than a fitted size history.
 
+## Remarks
+
+The length law reflects the $2g$ meioses separating the two haplotypes through the common ancestor, each independently placing crossovers as a Poisson process of rate one per Morgan; coalescent-HMM decoding of the segment (averaging posterior TMRCA estimates along it) gives an alternative age estimate.
+
 ## Sources
 
 - J. Nait Saada, G. Kalantzis, D. Shyr, F. Cooper, M. Robinson, A. Gusev, P. F. Palamara, "Identity-by-descent detection across 487,409 British samples reveals fine scale population structure and ultra-rare variant associations", Nature Communications (2020), Methods ("Estimating the age of an IBD segment" and "Effective population size estimate"), <https://doi.org/10.1038/s41467-020-19588-x>.

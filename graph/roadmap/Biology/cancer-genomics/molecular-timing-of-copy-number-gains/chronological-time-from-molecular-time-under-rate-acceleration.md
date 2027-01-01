@@ -21,6 +21,10 @@ Then:
 
     $$\hat a = \frac{n_R}{n_D} \cdot \frac{t_D}{t_R}.$$
 
+## Proof sketch
+
+Argument given here; not taken from the source. The formula for $t(T)$ inverts the piecewise-linear, strictly increasing $M$ after scaling by $M(t_D) = r_0(t_a + a(t_D - t_a))$. Since the mutation rate is nondecreasing, $M$ is convex with $M(0) = 0$, so for $0\le t\le t_D$ we have $M(t) \le (t/t_D) M(t_D)$, i.e. $T \le t/t_D$: under acceleration the constant-rate conversion $T\, t_D$ can place events too early relative to diagnosis, overstating how long before diagnosis they occurred. Gerstung et al. count CpG>TpG mutations, a clock-like signature, and take typical accelerations of $5\times$ ($2.5\times$ for brain cancers, $7.5\times$ for ovarian cancer); because the onset $t_a$ is unknown, they average over onsets spanning the 15 years before diagnosis by Monte Carlo simulation, treating subclonal mutations as acquired at full acceleration.
+
 ## Sources
 
 - M. Gerstung, C. Jolly, I. Leshchiner et al., "The evolutionary history of 2,658 cancers", Nature 578 (2020), 122-128, <https://doi.org/10.1038/s41586-019-1907-7> (PMC7054212): Supplementary Information, §6.8 (not read; unverified), for the piecewise rate of the two-rate clock; main text, section on reconstructing the life history of tumours, and Supplementary Information, §6.1 (not read; unverified), for molecular time; Methods, section on real-time estimation of WGD and MRCA, for the paired-sample estimate of clause 5. The closed forms of $M$ and of $t(T)$, the inverse identities (clause 1), the interval correspondence (clause 2), the bound with its equality case (clause 3) and the composition with the timing closed form (clause 4) are derived here.

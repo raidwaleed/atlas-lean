@@ -23,6 +23,8 @@ The derivative at zero is the right derivative. Neither function is constrained 
 
 For a reader at any of the last $\ell$ sites, the coverage tested by the hopping flux is beyond the chain, so $f_i(x)=\lambda_i x_i$ there. At site $n$ the output counts both the exit flux $\lambda_n x_n$ and the drop-off flux $\alpha_n x_n$.
 
+The last $\ell - 1$ equations are linear because both fluxes in each of them test coverage beyond the chain. With uniform rates $\lambda_i=\lambda$ and $\alpha_i=\alpha$, at a steady state $e$ we have $\lambda e_{i-1} = (\lambda + \alpha) e_i$ there, which gives the geometric profile. With $\ell = 1$, $\alpha_i = 0$ and $q = r = 1$ the model reduces to the classical ribosome flow model.
+
 ## Sources
 
 - A. Jain and A. K. Gupta, *Modeling transport of extended interacting objects with drop-off phenomenon*, PLOS ONE 17(5) (2022), e0267858, §§2–3, Eqs. (1)–(11), and §§4–4.1, Eqs. (21)–(24). <https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0267858>
