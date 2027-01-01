@@ -11,7 +11,7 @@ $$
 \theta = \frac{bP}{1+bP}, \qquad b = \frac{k_a}{k_d}.
 $$
 
-Equivalently $P(1-\theta)/\theta = 1/b$ for $P > 0$. At $P = 0$ the only balanced coverage is $\theta = 0$.
+For $P > 0$, balance is equivalent to $\theta > 0$ and $P(1-\theta)/\theta = 1/b$. The endpoint $\theta = 0$ is not a solution even with Lean's convention that division by zero gives zero, since $1/b > 0$. At $P = 0$ the only balanced coverage is $\theta = 0$.
 
 ## Context
 

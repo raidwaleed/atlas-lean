@@ -114,8 +114,8 @@ private theorem letters_five {t x s : G} (ht : t ^ 2 = 1) : ∀ l < 8,
   intro l hl
   interval_cases l <;> simp [letter, ht']
 
--- An involution and an element of order 3 with product of order 7 generate `L₂(7)`: the
--- commutator has order 4, since orders 3 and 7 force `t = 1`.
+-- Under `SmallOrders G`, the first three relations of `Pair t x` imply the fourth:
+-- `(t * x * t * x⁻¹) ^ 4 = 1`.
 private theorem pair_of_small (hG : SmallOrders G) {t x : G} (ht : t ^ 2 = 1) (hx : x ^ 3 = 1)
     (h : (t * x) ^ 7 = 1) : Pair t x := by
   suffices h1 : (t * x * t * x⁻¹) ^ 4 = 1 from ⟨ht, hx, h, h1⟩

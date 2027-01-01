@@ -4,7 +4,7 @@ For every fixed natural number $d \ge 4$, the decision problem d-COLLAPSIBILITY 
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [d-COLLAPSIBILITY belongs to NP for every fixed `d ≥ 4`](d-collapsibility-mem-np.md), and [SAT reduces to d-COLLAPSIBILITY for every fixed `d ≥ 4`](sat-dec-poly-many-one-red-d-collapsibili.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [d-COLLAPSIBILITY belongs to NP for every fixed `d : ℕ`](d-collapsibility-mem-np.md), and [SAT reduces to d-COLLAPSIBILITY for every fixed `d ≥ 4`](sat-dec-poly-many-one-red-d-collapsibili.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Sources
 
