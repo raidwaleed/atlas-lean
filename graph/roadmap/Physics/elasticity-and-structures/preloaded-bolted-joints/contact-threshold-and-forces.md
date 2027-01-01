@@ -22,6 +22,10 @@ $$
 
 So at $P=P_0$ the clamping force is zero and $F_b=P_0$, and for $P>P_0$ the joint is open, $F_m=0$ and $F_b=P$.
 
+## Remarks
+
+The sign test applies to $Q$, not to $F_m$, which is also zero throughout the open range.
+
 ## Sources
 
 The positive threshold, the two-way contact test and the force formulas in all cases, including equality, are derived here from the model and the stated convention at zero trial compression.

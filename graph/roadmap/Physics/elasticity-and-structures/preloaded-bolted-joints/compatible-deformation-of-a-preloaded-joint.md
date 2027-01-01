@@ -19,6 +19,10 @@ $$
 
 The trial is called admissible when $Q\ge 0$, and the joint is called open when $Q<0$. The case $Q=0$ is called the onset of separation. The definition gives no bolt extension for an open joint.
 
+## Remarks
+
+The trial displacement is not a prescription for the bolt extension after separation.
+
 ## Sources
 
 Writing the remaining compression as a signed trial quantity $Q$ for any load is a modelling convention here. The case $Q=0$ denotes the limiting closed state. Negative $Q$ is not a physical force.
