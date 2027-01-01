@@ -22,19 +22,19 @@ $$
 
 Since $w^{T}Qw = \sum_{(k,l)\in\mathcal{L}}(w_k - w_l)^2$ counts the links joining an infected node to a non-infected node, and $w_I^{T}Aw_R$ counts the infected–recovered links, the prevalence is driven only by infected–susceptible links. At the maximum of $y_I$ (or in the SIS metastable state) the derivative vanishes, so the maximal prevalence is $y_{I\max} = \frac{\tau}{N}\,\mathbb{E}[w_I^{T}Qw_I - w_I^{T}Aw_R]$, i.e. $\frac{\tau}{N}$ times the expected number of links joining an infected node to a susceptible one (for SIS, to a non-infected one). For a $d$-regular graph this reduces to an explicit expression in the spectral radius.
 
-**Theorem 2 (upper bound on the SIS threshold).** Let
+**Theorem 2 (upper bound on the SIS threshold).** Assume that $G$ has at least one link and minimum degree $d_{\min} > 0$ (assumed here; not stated in the source). Let
 
 $$
 \varepsilon_G = \lim_{\tilde y_I\downarrow0}\max_{(k,l)\in\mathcal{L}}\Pr[X_k = I \mid X_l = I]
 $$
 
-be the largest conditional infection probability across a link at the onset of infection. Here, as in the source (proof of Theorem 2, Eq. (15)), $\tau_c$ is the value of $\tau$ at which the metastable prevalence $\tilde y_I$ tends to $0$, with $\tau_c^{-1} = \lim_{\tilde y_I \to 0} \mathbb{E}[\tilde w_I^{T}Q\tilde w_I]/(N\tilde y_I)$; $\varepsilon_G$ is taken along the same states. Then the SIS epidemic threshold satisfies
+be the largest conditional infection probability across a link at the onset of infection. Here, as in the source (proof of Theorem 2, Eq. (15)), $\tau_c$ is the value of $\tau$ at which the metastable prevalence $\tilde y_I$ tends to $0$, with $\tau_c^{-1} = \lim_{\tilde y_I \to 0} \mathbb{E}[\tilde w_I^{T}Q\tilde w_I]/(N\tilde y_I)$; $\varepsilon_G$ is taken along the same states. These limits are taken along metastable states with $\tilde y_I > 0$ and $\Pr[X_l = I] > 0$ for every node $l$, so that the conditional probabilities and the quotient are defined, and both limits exist with $\varepsilon_G < 1$ (assumed here; not stated in the source). Thus $\tau_c$ is a metastable threshold, not a stationary one: on a finite graph the exact SIS process is absorbed in the state with no infected node, so its stationary prevalence is $0$ for every $\tau$. Then the SIS epidemic threshold satisfies
 
 $$
 \tau_c \le \frac{1}{d_{\min}(1 - \varepsilon_G)}.
 $$
 
-Together with the general lower bound $\tau_c \ge 1/\lambda_1$, where $\lambda_1$ is the spectral radius of $A$ and $1/\lambda_1$ is the first-order mean-field threshold, this brackets the exact threshold: $1/\lambda_1 \le \tau_c \le 1/(d_{\min}(1 - \varepsilon_G))$.
+Under the same assumptions, together with the general lower bound $\tau_c \ge 1/\lambda_1$, where $\lambda_1$ is the spectral radius of $A$ and $1/\lambda_1$ is the first-order mean-field threshold, this brackets the exact threshold: $1/\lambda_1 \le \tau_c \le 1/(d_{\min}(1 - \varepsilon_G))$.
 
 ## Depends on
 
