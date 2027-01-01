@@ -21,6 +21,8 @@ No algorithm decides, given a periodic configuration of chips on $\mathbb{Z}^3$ 
 
 The source's claims beyond the statement above. The source also observes that p+f vertex prediction reduces to the halting problem (the open problem after Theorem 4, p. 27). The construction can be arranged so that a single chip is added to a periodic configuration, the fewest possible; and if the simulated machine is universal, the periodic part can be fixed once and for all and the problem stays undecidable when only the finite list of added chips is the input (Section 3.2.5, p. 18).
 
+The problem is recursively enumerable, since a machine can simulate the sandpile and stop when the origin topples (the open-problem paragraph after Theorem 4 of the source; by Lemma 2 of the source, the origin topples in some legal toppling sequence if and only if $N(0) \ge 1$).
+
 ## Sources
 
 - H. Cairns, "Some Halting Problems for Abelian Sandpiles Are Undecidable in Dimension Three", *SIAM Journal on Discrete Mathematics* 32(4):2636–2666, 2018, doi:[10.1137/16M1091964](https://doi.org/10.1137/16M1091964); read in arXiv:1508.00161v2: Theorem 2 (Section 4, pp. 18–19) with its proof; Section 2, pp. 7–11; Section 3.1, p. 14; Section 3.2, pp. 15–18.
