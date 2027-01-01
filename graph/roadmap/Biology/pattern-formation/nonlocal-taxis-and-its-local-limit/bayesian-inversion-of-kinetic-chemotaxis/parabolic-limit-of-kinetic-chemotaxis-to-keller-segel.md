@@ -19,7 +19,7 @@ $$\partial_t \rho - \nabla \cdot (D \nabla \rho) + \nabla \cdot (\rho\, \Gamma) 
 
 with
 
-$$D = \int_V v \otimes \kappa(x,t,v)\, dv, \qquad \Gamma = -\int_V v\, \theta(x,t,v)\, dv,$$
+$$D = -\int_V v \otimes \kappa(x,t,v)\, dv, \qquad \Gamma = -\int_V v\, \theta(x,t,v)\, dv,$$
 
 and $\kappa, \theta$ solve the cell problems $\mathcal K_0(\kappa) = vF$, $\mathcal K_0(\theta) = \mathcal K_1(F)$, where $\mathcal K_i(g) = \int_V (K_i\, g' - K_i'\, g)\, dv'$;
 3. the bounds and the convergence are uniform over $\mathcal A$.
