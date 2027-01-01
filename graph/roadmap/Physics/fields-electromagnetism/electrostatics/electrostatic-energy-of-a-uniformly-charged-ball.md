@@ -1,26 +1,30 @@
 # Electrostatic energy of a uniformly charged ball
 
-The energy needed to assemble charge $Q$ uniformly in a ball of radius $R$ is $\tfrac35 Q^2/(4\pi\epsilon_0 R)$, whether computed as $\tfrac12\int\rho\phi$ or as the field energy $\tfrac{\epsilon_0}{2}\int |E|^2$.
+Let $\epsilon_0 > 0$, $R > 0$ and $Q \in \mathbb R$. Let the charge density $\rho$ on $\mathbb R^3$ be the constant $\rho_0 = 3Q/(4\pi R^3)$ on $\overline B(0, R)$ and $0$ outside, with Coulomb potential
 
-Let $R > 0$, $Q \in \mathbb R$, $\rho = 3Q/(4\pi R^3)$ on $\overline B(0, R) \subset \mathbb R^3$ and $0$ outside, with Coulomb potential $\phi$ and field $E = -\nabla\phi$. Then
+$$\phi(x) = \frac{1}{4\pi\epsilon_0} \int_{\mathbb R^3} \frac{\rho(y)}{|x - y|}\, dy$$
+
+and field $E = -\nabla\phi$. Then
 
 $$U = \frac12 \int_{\mathbb R^3} \rho\, \phi \, dV = \frac{\epsilon_0}{2} \int_{\mathbb R^3} |E|^2\, dV = \frac35\, \frac{Q^2}{4\pi\epsilon_0 R} .$$
 
-Of the field energy, $Q^2/(40\pi\epsilon_0 R)$ lies inside the ball and $Q^2/(8\pi\epsilon_0 R)$ outside. Equivalently, bringing up successive shells from infinity, the shell of charge $dQ$ at radius $r$ costs $Q_r\, dQ/(4\pi\epsilon_0 r)$ with $Q_r = Q r^3/R^3$, and these sum to $U = 4\pi\rho^2 R^5/(15\epsilon_0)$, the same number.
+Of the field energy, $Q^2/(40\pi\epsilon_0 R)$ lies in the open ball $|x| < R$ and $Q^2/(8\pi\epsilon_0 R)$ in the region $|x| > R$.
 
-As $R \to 0$ with $Q \ne 0$ fixed, $U \to \infty$: a point charge has infinite electrostatic self-energy.
+The same energy is the sum of the costs of bringing up successive shells from infinity. Put $Q_r = Q r^3/R^3$, so that $dQ_r/dr = 4\pi\rho_0 r^2$. For $0 < r \le R$ the energy of the ball of radius $r$ with charge $Q_r$ has derivative $\frac{Q_r}{4\pi\epsilon_0 r}\,\frac{dQ_r}{dr}$ in $r$, and
 
-## Depends on
+$$\int_0^R \frac{Q_r}{4\pi\epsilon_0 r}\,\frac{dQ_r}{dr}\, dr = U = \frac{4\pi\rho_0^2 R^5}{15\epsilon_0} .$$
 
-None.
+As $R \downarrow 0$ with $Q \ne 0$ fixed, $U \to \infty$.
 
-## Proof depends on
+## Remarks
 
-- [Electric field of a uniformly charged ball](field-of-a-uniformly-charged-ball.md)
+The source's claims beyond the statement above. In this sense a point charge has infinite electrostatic self-energy. This is not part of the formal statement.
 
-## Expansion
+## Proof sketch
 
-Insert the interior potential $\phi = Q(3 - r^2/R^2)/(8\pi\epsilon_0 R)$ and integrate in spherical shells: $\int_0^R (3 - r^2/R^2)\, 4\pi r^2\, dr = 16\pi R^3/5$. For the field form, integrate $|E|^2$ over $r < R$ and $r > R$ separately. The shell-by-shell form integrates $4\pi\rho^2 r^4/(3\epsilon_0)$ from $0$ to $R$.
+Insert the interior potential $\phi = Q(3 - r^2/R^2)/(8\pi\epsilon_0 R)$ and integrate in spherical shells: $\int_0^R (3 - r^2/R^2)\, 4\pi r^2\, dr = 16\pi R^3/5$. For the field form, integrate $|E|^2$ over $r < R$ and $r > R$ separately. The shell-by-shell form integrates $4\pi\rho_0^2 r^4/(3\epsilon_0)$ from $0$ to $R$.
+
+The proof uses [Electric field of a uniformly charged ball](field-of-a-uniformly-charged-ball.md).
 
 ## Sources
 

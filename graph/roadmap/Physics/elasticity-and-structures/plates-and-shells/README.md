@@ -13,6 +13,7 @@ Layered linear-elastic systems as models of pavements remain an open direction. 
 - [A point load on an infinite plate with local elastic support](infinite-plate-under-a-point-load.md)
 - [Recovering the subgrade modulus from interior deflection](recovering-the-subgrade-modulus-from-interior-deflection.md)
 - [Two curvature terms in the action of a vibrating plate](two-curvature-terms-in-the-action-of-a-vibrating-plate.md)
+- [Plate equation for a stationary action with an integrable integrand](plate-equation-for-a-stationary-integrable-action.md)
 - [Variational modes of a free Chladni plate](free-plate-modes-from-the-hessian-energy.md)
 - [Energy-dual lamina rotation and finite laminate stiffness](energy-dual-lamina-rotation-and-finite-laminate/README.md)
 - [Elastic membranes](elastic-membranes/README.md)
