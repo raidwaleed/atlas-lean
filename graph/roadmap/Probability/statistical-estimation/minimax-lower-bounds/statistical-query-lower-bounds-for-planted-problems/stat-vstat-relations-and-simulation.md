@@ -4,7 +4,7 @@ Let STAT$(\tau)$ answer a query $h : \mathcal{X} \to [0,1]$ with any $v$ satisfy
 
 ## Proof sketch
 
-Since $p(1-p) \le 1/4$, the VSTAT tolerance $\max\{1/t, \sqrt{p(1-p)/t}\}$ is at most $\max\{1/t, 1/(2\sqrt t)\} \le 1/\sqrt{t}$ when $t \ge 1$, and it is at least $1/t$ for every $t > 0$. The restriction $t \ge 1$ is needed: at $t = 1/4$ and $p = 0$ the answer $3$ is within VSTAT's tolerance $4$ but not within STAT's tolerance $2$. For the simulation, a query $h : \mathcal{X} \to [0,1]$ with $p = \mathbb{E}_D[h]$ is turned into Boolean queries $h_\theta(x) = \mathbf{1}[\theta \le h(x)]$ with a fresh uniform $\theta \in [0,1]$ each time, so that each 1-STAT answer is a Bernoulli variable with bias $p$. The mean $v$ of $m$ such answers satisfies $\Pr[|v - p| \ge \sqrt{p(1-p)/t}] \le 2e^{-6m/t}$ by the multiplicative Chernoff bound (for $p \le 1/2$, and symmetrically otherwise), so $m = 6t\ln(2q/\delta)$ answers per query make each answer valid except with probability $\delta/q$, and a union bound over the $q$ queries finishes the proof.
+Since $p(1-p) \le 1/4$, the VSTAT tolerance $\max\{1/t, \sqrt{p(1-p)/t}\}$ is at most $\max\{1/t, 1/(2\sqrt t)\} \le 1/\sqrt{t}$ when $t \ge 1$, and it is at least $1/t$ for every $t > 0$. The restriction $t \ge 1$ is needed: at $t = 1/4$ and $p = 0$ the answer $3$ is within VSTAT's tolerance $4$ but not within STAT's tolerance $2$. For the simulation, a query $h : \mathcal{X} \to [0,1]$ with $p = \mathbb{E}_D[h]$ is turned into Boolean queries $h_\theta(x) = \mathbf{1}[\theta \le h(x)]$ with a fresh uniform $\theta \in [0,1]$ each time, so that each 1-STAT answer is a Bernoulli variable with bias $p$. The deviation of the mean $v$ of $m$ such answers from $p$ is controlled by the [multiplicative Chernoff bound](../../../concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md) (for $p \le 1/2$, and symmetrically otherwise); for any positive integer $m \ge 6t\ln(2q/\delta)$, $m$ answers per query make each answer valid except with probability $\delta/q$. A union bound over the $q$ queries then makes all answers valid with probability at least $1-\delta$, and for $q/\delta \ge 2$ the least such $m$ has the stated order $O(t\log(q/\delta))$.
 
 ## Depends on
 
@@ -12,7 +12,7 @@ Since $p(1-p) \le 1/4$, the VSTAT tolerance $\max\{1/t, \sqrt{p(1-p)/t}\}$ is at
 
 ## Proof depends on
 
-- [Hoeffding's inequality for averages of bounded variables](../../../concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
+- [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
 
 ## Sources
 
