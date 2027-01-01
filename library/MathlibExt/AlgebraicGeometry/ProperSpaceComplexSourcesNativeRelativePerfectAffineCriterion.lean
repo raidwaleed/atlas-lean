@@ -26,6 +26,14 @@ the coefficient ring.
 Conversely, a bounded flat pseudo-coherent presentation receives a bounded-above finite free
 resolution, built degree by degree from generators of finitely generated cycle modules; it is
 lifted along the derived comparison, and its tensor tests are bounded by the presentation.
+
+The truncation could also be made at the lower Tor bound `ℓ` itself; the proof below does not use
+this. Let `A` be the coefficient ring, `P` the resolution over `B`, and `C` the cokernel of
+`P^(ℓ-1) → P^ℓ`. The tensor tests are exact below `ℓ`. For `M = A` this says that the part of `P`
+up to degree `ℓ` resolves `C` by `A`-flat modules, and for every `A`-module `M` it then gives
+`Tor₁ᴬ(C, M) = H^(ℓ-1)(P ⊗ᴬ M) = 0`. So `C` is flat over `A`. It is also finitely presented over
+`B`, as the cokernel of a map between finite projective modules. No exactness in degree `ℓ` is
+needed.
 -/
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
