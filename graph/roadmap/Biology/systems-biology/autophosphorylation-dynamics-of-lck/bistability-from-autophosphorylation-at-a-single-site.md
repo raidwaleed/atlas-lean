@@ -15,7 +15,9 @@ Let $A = k_1 = k_4 = 1$, $k_8 = 13$, $B = 5$ and $K_{M1} = 1/6$. Then $\alpha = 
 
 See also [Bistability of the reduced equation for autophosphorylation at a single site](autophosphorylation-at-a-single-site/bistability-of-the-reduced-equation.md), [Cusp bifurcations in autophosphorylation at a single site](autophosphorylation-at-a-single-site/cusp-bifurcations.md), [Bistability of the mass-action system for autophosphorylation at a single site](autophosphorylation-at-a-single-site/bistability-of-the-mass-action-system.md) and [Steady states of autophosphorylation at a single site with an external kinase](autophosphorylation-at-a-single-site/steady-states-with-an-external-kinase.md).
 
-For Michaelis–Menten terms for a kinase and a phosphatase in place of the two autophosphorylation terms see [Steady state of the modification cycle](../enzyme-kinetics/goldbeter-koshland-ultrasensitivity/steady-state-iff.md) and [Uniqueness of the steady state](../enzyme-kinetics/goldbeter-koshland-ultrasensitivity/eq-goldbeter-koshland.md) in the model of Goldbeter and Koshland, for all positive parameters.
+## Remarks
+
+So the reactions $2X \to X + Y$ and $X + Y \to 2Y$, with no external kinase, are enough to make the scalar equation for a single phosphorylation site bistable, which is impossible for the same site under ordinary Michaelis–Menten kinase and phosphatase action: for positive parameters every steady state in $[0, A]$ has $0 < y < A$, and there is at most one, by [Steady state of the modification cycle](../enzyme-kinetics/goldbeter-koshland-ultrasensitivity/steady-state-iff.md) and [Uniqueness of the steady state](../enzyme-kinetics/goldbeter-koshland-ultrasensitivity/eq-goldbeter-koshland.md).
 
 ## Sources
 
