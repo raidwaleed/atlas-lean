@@ -37,7 +37,7 @@ The equality allows infinite integrals. For $h=1$ it gives $\int_{(0,1)}w_n(s)\,
 
 ## Expansion
 
-State the analogous mixture for any integrable radial profile with closed balls as its positive superlevel sets.
+State the analogous mixture for any nonnegative integrable radial profile with closed balls as its positive superlevel sets.
 
 ## Sources
 
