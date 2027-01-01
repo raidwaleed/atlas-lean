@@ -15,10 +15,29 @@ public import Mathlib.Data.Finset.Card
 /-!
 # OPTIMUM INDEX SELECTION: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.OptimumIndexSelectionWanted`
-use, moved here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.OptimumIndexSelectionWanted` states the problem and the encoding
-conventions that these definitions follow.
+The definitions shared by `CSLibExt.Complexity.NPComplete.OptimumIndexSelectionMemNP` (membership
+in NP) and `CSLibExt.Complexity.NPComplete.OptimumIndexSelectionHardness` (the reduction from 3SAT).
+
+INSTANCE: a file `F` with `n` records and `k` attributes, and a nonnegative integer `p`. QUESTION:
+does there exist an indexing set for `F` with size no more than `p`?
+
+Comer (Section 2) defines a file as a set of `n` records `r = (v₁, …, v_k)`, `vᵢ` a value of
+the `i`-th attribute (a single relation in the relational model). Attribute `i` distinguishes
+two records iff they differ in the `i`-th component, and `I ⊆ {1, …, k}` is an indexing set iff
+any pair of records in `F` is distinguished by some attribute in `I`; its size is `|I|`. Here
+records are lists of `k` natural numbers (attribute values from finite sets, numbered), the file
+is a duplicate-free list of records (a set, as a relation is), the attributes are `Fin k`, and
+an indexing set is a `Finset (Fin k)`.
+
+Comer proves OISP NP-complete (Theorem 1) by a reduction from 3-SAT whose files take only the
+values `0` and `1`, so the problem is NP-complete for such files already; the files here are
+unrestricted. For binary files the problem is MINIMUM TEST SET (`MinimumTestSetDefs`) with the
+records as the elements and the attributes as the tests; with more than two values an attribute is
+one test that separates every pair of records with different values.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. Comer, "The difficulty of optimum index selection", ACM Transactions on Database Systems 3
