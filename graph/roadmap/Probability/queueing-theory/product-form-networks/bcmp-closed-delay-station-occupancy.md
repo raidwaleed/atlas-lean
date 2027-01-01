@@ -31,6 +31,12 @@ The factorial belongs to the delay station. The two counts have the fixed sum $K
 - [Class-count stationary distribution in a BCMP network](bcmp-class-count-product-form.md)
 - [Insensitivity of the Erlang loss formula](../infinite-server-and-loss-systems/insensitivity-of-the-erlang-loss-formula.md)
 
+## Proof sketch
+
+The closed traffic equations for alternation give the two stations equal visit weights, and both may be chosen equal to $\mu_2$. For Coxian delay times the BCMP class-count law then gives station 1 the weight $(\mu_2/\mu_1)^k/k!=a^k/k!$ and station 2 the weight $1$. Normalising over $k=0,\ldots,K$ gives the formula. In Boxma's notes this is the step from (7.13) to (7.14), and the insensitivity for general delay times used in (7.13) is stated without proof.
+
+For general delay times use the stationary law under single-class count balance. While $k<K$ customers are at station 1, station 2 is busy, so by memorylessness customers arrive at station 1 at rate $\mu_2$. When $k=K$, station 2 is empty and the rate is zero. Measure each delay in units of its mean $1/\mu_1$, so that the work has mean $1$. Station 1 then works at total speed $k\mu_1$, shared equally among its $k$ customers. The balance equations are $\pi(k+1)(k+1)\mu_1=\pi(k)\mu_2$ for $0\le k<K$, with $\pi(k)=0$ for $k>K$. Their solution is proportional to $a^k/k!$, which gives the same formula.
+
 ## Sources
 
 - O. J. Boxma, [*Stochastic Performance Modelling*](https://www.win.tue.nl/~iadan/2WB60/lecturenotes.pdf), Eindhoven University of Technology, January 5, 2017, §7.2, p. 52 (fixed population and independent services), and §7.7, item 2 and Remark 7.13, Eqs. (7.13)–(7.14), pp. 60–61 (the stated two-station law and the comparison with the loss system).

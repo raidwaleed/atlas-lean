@@ -38,6 +38,14 @@ $$
 - [Shift regularity of the circular beta-ensemble decoration kernel](cbe-decoration-kernel/cbe-decoration-kernel-shift-regularity.md)
 - [Poisson point process with finite intensity](../../../../point-processes/poisson-point-processes/poisson-point-process.md)
 
+## Proof outline
+
+Represent the characteristic polynomial of size $n+1$ by orthogonal polynomials on the unit circle (OPUC) of degree $n$. This changes the centering only by a multiple of $m_{n+1}-m_n$, which tends to zero. The phase reconstruction of the maximum writes the centered maximum as the largest phase-corrected height over short arcs, and bounds each such height by the size of the local profile. Together with tightness, this lets the clipped maxima be compared on compact height windows.
+
+On these windows the marked local maxima are compared with a process that is Poisson conditional on the derivative measure $\mathcal D_\infty$. Conditional on that measure, the probability that no Poisson point exceeds a phase-corrected threshold is the exponential of minus its exceedance intensity. Comparing the wider and narrower deficit windows gives the factor $e^{-\sqrt{2\beta}x}$ at threshold $x$. The proof uses tightness to obtain a deterministic intensity factor $A_\beta\in(0,\infty)$. Averaging over $\mathcal D_\infty$ gives the distribution function $\mathbb E[\exp(-A_\beta\mathcal B_\infty(\beta)e^{-\sqrt{2\beta}x})]$, so $C_\beta=\log A_\beta/\sqrt{2\beta}$.
+
+Positivity of the mass $\mathcal B_\infty(\beta)$ uses the extremal estimates and tightness, not dyadic convergence alone.
+
 ## Expansion
 
 State and link the almost-sure positivity of the real-part derivative mass, recorded in Remark 1.7, p. 5. The cited positivity argument uses the tightness and distributional limit of the centered reversed-OPUC maximum (Theorems 1.3 and 1.4, p. 4) and the dyadic derivative-measure limit (Theorem 1.6, p. 5). The auxiliary OPUC limit in that argument is distinct from the characteristic-polynomial limit stated here.
