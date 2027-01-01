@@ -1,6 +1,6 @@
 # Bekenstein–Hawking entropy and the first law of black-hole mechanics
 
-With the horizon area $A = 16\pi M^2$ and the temperature $T_H = 1/(8\pi M)$ of the Schwarzschild horizon, the entropy $S = A/4$ is the unique function of $M$ vanishing at $M = 0$ that satisfies the first law $dM = T_H\,dS$. The heat capacity $-8\pi M^2$ is negative.
+With the horizon area $A = 16\pi M^2$ and the temperature $T_H = 1/(8\pi M)$ of the Schwarzschild horizon, the entropy $S = A/4$ is the unique $C^1$ function of $M > 0$ that satisfies the first law $dM = T_H\,dS$ and tends to $0$ as $M \to 0$. The heat capacity $-8\pi M^2$ is negative.
 
 Work in units $G = c = \hbar = k_B = 1$. For a Schwarzschild black hole of mass $M > 0$ let $A(M) = 16\pi M^2$ be its [horizon area](schwarzschild-metric.md), $T_H(M) = 1/(8\pi M)$ its Hawking temperature, the inverse of the [regular Euclidean period](euclidean-schwarzschild-periodicity.md) $8\pi M = 2\pi/\kappa$, where $\kappa = 1/(4M)$ is the surface gravity of the [near-horizon limit](rindler-limit-near-the-schwarzschild-horizon.md), and
 

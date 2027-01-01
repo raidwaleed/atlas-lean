@@ -1,14 +1,18 @@
 # Linear multistep method
 
-Consider the initial value problem $y' = f(x, y)$, $y(x_0) = y_0$, for a real-valued function $y$ on $[x_0, X_M]$, and the equally spaced mesh points $x_n = x_0 + nh$ with step $h > 0$. Let $k \ge 1$. A *linear $k$-step method* is given by real coefficients $\alpha_0, \dots, \alpha_k$ and $\beta_0, \dots, \beta_k$ with $\alpha_k \ne 0$ and $\alpha_0, \beta_0$ not both zero. From starting values $y_0, \dots, y_{k-1}$ it determines approximations $y_n \approx y(x_n)$ by
+Consider the initial value problem $y' = f(x, y)$, $y(x_0) = y_0$, for a real-valued function $y$ on $[x_0, X_M]$, and the equally spaced mesh points $x_n = x_0 + nh$ with step $h > 0$. Let $k \ge 1$. A *linear $k$-step method* is given by real coefficients $\alpha_0, \dots, \alpha_k$ and $\beta_0, \dots, \beta_k$ with $\alpha_k \ne 0$ and $\alpha_0, \beta_0$ not both zero. From starting values $y_0, \dots, y_{k-1}$ one seeks approximations $y_n \approx y(x_n)$ with
 
-$$\sum_{j=0}^{k} \alpha_j y_{n+j} = h \sum_{j=0}^{k} \beta_j f(x_{n+j}, y_{n+j}), \qquad n = 0, 1, 2, \dots$$
+$$\sum_{j=0}^{k} \alpha_j y_{n+j} = h \sum_{j=0}^{k} \beta_j f(x_{n+j}, y_{n+j}), \qquad n = 0, 1, 2, \dots \text{ with } x_{n+k} \le X_M.$$
 
 The method is *explicit* if $\beta_k = 0$, so that $y_{n+k}$ is given by earlier values, and *implicit* if $\beta_k \ne 0$. Its *first* and *second characteristic polynomials* are
 
 $$\rho(z) = \sum_{j=0}^{k} \alpha_j z^j, \qquad \sigma(z) = \sum_{j=0}^{k} \beta_j z^j.$$
 
 Euler's explicit method $y_{n+1} - y_n = h f(x_n, y_n)$, the implicit Euler method $y_{n+1} - y_n = h f(x_{n+1}, y_{n+1})$ and the trapezium rule $y_{n+1} - y_n = \tfrac{h}{2}\bigl(f(x_{n+1}, y_{n+1}) + f(x_n, y_n)\bigr)$ are linear one-step methods.
+
+## Remarks
+
+For an implicit method the equation for $y_{n+k}$ need not have exactly one solution: for $y' = y$ and $h = 1$ the implicit Euler method reads $y_{n+1} - y_n = y_{n+1}$, which has no solution $y_{n+1}$ if $y_n \ne 0$, and every real number as a solution if $y_n = 0$. This is derived here.
 
 ## Sources
 
