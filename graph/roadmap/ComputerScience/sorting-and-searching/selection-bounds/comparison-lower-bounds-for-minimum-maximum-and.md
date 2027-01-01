@@ -6,6 +6,8 @@ In the comparison model, for $n \ge 2$ distinct keys $x_1, \dots, x_n$:
 - every algorithm that finds both the minimum and the maximum makes at least $\lceil 3n/2 \rceil - 2$ comparisons in the worst case, and this is attained by comparing the $\lfloor n/2 \rfloor$ consecutive pairs $x_{2i-1}, x_{2i}$, putting the smaller key of each pair into a set $S$ and the larger into a set $L$ (and $x_n$ into both when $n$ is odd), and then finding the minimum of $S$ and the maximum of $L$;
 - finding the second largest key requires exactly $n + \lceil \log_2 n \rceil - 2$ comparisons in the worst case.
 
+Every algorithm that finds the minimum makes at least $n - 1$ comparisons in the worst case as well. All three bounds are attained, by a linear scan, by pairing the keys and comparing winners and losers separately, and by a knockout tournament in $\lceil \log_2 n \rceil$ rounds followed by a tournament among the keys beaten by the winner.
+
 ## Depends on
 
 - [Comparison trees](../algorithm-analysis-models/comparison-trees.md)
@@ -14,3 +16,4 @@ In the comparison model, for $n \ge 2$ distinct keys $x_1, \dots, x_n$:
 
 - J. Erickson, *Algorithms*, lecture notes, "Lecture 12: Lower Bounds" [Fa'13] (revision © 2018), §12.6 (the maximum: the linear scan and the adversary argument), <https://jeffe.cs.illinois.edu/teaching/algorithms/notes/12-lowerbounds.pdf>, archived at <https://web.archive.org/web/20261023130424/https://jeffe.cs.illinois.edu/teaching/algorithms/notes/12-lowerbounds.pdf>
 - J. Erickson, *Algorithms*, lecture notes, "Lecture 13: Adversary Arguments" [Fa'13] (revision © 2018), §13.7 (the minimum and the maximum: the pairing algorithm and the adversary argument for $\lceil 3n/2 \rceil - 2$) and Exercise 5 (the second largest key), <https://jeffe.cs.illinois.edu/teaching/algorithms/notes/13-adversary.pdf>, archived at <https://web.archive.org/web/20261120045041/https://jeffe.cs.illinois.edu/teaching/algorithms/notes/13-adversary.pdf>
+- D. E. Knuth, *The Art of Computer Programming*, vol. 3: Sorting and Searching, 2nd ed., Addison-Wesley, 1998 (not read; unverified)
