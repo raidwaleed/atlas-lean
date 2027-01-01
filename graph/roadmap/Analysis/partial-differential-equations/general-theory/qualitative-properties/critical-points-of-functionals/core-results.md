@@ -24,6 +24,7 @@ A good expansion replaces this node by pages that each state one result and cite
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Brezis–Lieb lemma on the defect in Fatou's lemma (28A25)
+- Rabinowitz's saddle point and linking theorems (47J30)
 - Nehari manifold and existence of least energy critical points (47J30)
 - Linking theorem and the Benci–Rabinowitz theorem for indefinite functionals (58E05)
 

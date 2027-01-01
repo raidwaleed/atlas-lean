@@ -26,6 +26,7 @@ It also uses these results, which belong to other subjects (codes in brackets). 
 
 - Voskresenskii's exact sequence for weak approximation on tori (14G12)
 - Châtelet's theorem that a Severi–Brauer variety with a rational point is projective space (14G27)
+- Unirationality of smooth cubic surfaces with a rational point (Segre, Manin, Kollár) (14J20)
 - Weak approximation on smooth positive-dimensional quadrics and on open subsets of projective space (14G12)
 - Unirationality of smooth cubic hypersurfaces of dimension at least two with a rational point (14M20)
 

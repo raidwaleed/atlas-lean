@@ -27,7 +27,7 @@ A good expansion replaces this node by pages that each state one result and cite
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
-- Hartshorne–Serre correspondence between rank two bundles and codimension two subschemes (14J60)
+- Hartshorne–Serre construction for smooth subcanonical codimension-two subvarieties of projective space with the requisite determinant and vanishing hypotheses, using rank-two bundles with regular sections (14J60)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

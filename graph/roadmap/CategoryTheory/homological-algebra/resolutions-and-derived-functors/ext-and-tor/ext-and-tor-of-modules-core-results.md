@@ -21,7 +21,8 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Bieri–Eckmann finiteness criterion for type $FP_{n+1}$ by preservation of filtered colimits by $\operatorname{Ext}^i$ for $0\le i\le n$
 3. Auslander–Bridger transpose and the exact sequence from a module to its bidual
 4. Shapiro-type isomorphism for Ext along a ring extension that is projective on one side
-5. Ext algebra of a module and its product by splicing
+5. Baer sum of $n$-fold extensions and the comparison with derived functor Ext
+6. Ext algebra of a module and its product by splicing
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 

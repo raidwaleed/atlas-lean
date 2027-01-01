@@ -24,6 +24,7 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Primitive normal basis theorem; a part, a special case or a related result is on [A squarefree-divisor bound for primitive $k$-normal elements](structure-of-finite-fields/primitive-images-of-normal-elements/squarefree-divisor-bound.md)
 2. Existence of primitive elements with prescribed nonzero trace in finite field extensions of degree at least two; a part, a special case or a related result is on [Prescribing the two traces in degree at least five](polynomials-over-finite-fields/primitive-polynomials-over-finite-fields/prescribed-traces-for-primitive-reciprocal-sums/existence-and-exception.md)
+3. Wan's prescribed-coefficient theorem for monic irreducibles over finite fields of sufficiently large degree
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 

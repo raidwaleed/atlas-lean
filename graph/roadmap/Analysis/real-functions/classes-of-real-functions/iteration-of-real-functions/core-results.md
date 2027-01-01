@@ -26,7 +26,7 @@ It also uses these results, which belong to other subjects (codes in brackets). 
 
 - Continuous iterative roots of an increasing bijection of an interval (39B12)
 - Singer's theorem on attracting cycles of maps with negative Schwarzian derivative (37E05)
-- Scrambled sets, and an uncountable one for every interval map with a point of period three (Li–Yorke) (39A33)
+- Scrambled sets, and an uncountable one for every continuous self-map of an interval with a point of least period three (Li–Yorke) (39A33)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

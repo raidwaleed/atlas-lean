@@ -17,14 +17,15 @@ None.
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
-1. Weber's problem of the electrified disc as a pair of dual integral equations
-2. Titchmarsh's solution of dual integral equations with Bessel kernels
-3. Erdélyi–Kober fractional integrals, their inverses and their action on Hankel transforms
-4. Reduction of dual equations with a weight function to a Fredholm equation of the second kind
-5. Reduction of dual cosine series with reciprocal frequency weights to a pair of Abel integral equations
-6. Dual series equations in Legendre polynomials and the spherical cap (Collins)
-7. Triple integral equations for an annulus as a Fredholm equation
-8. Opening displacement of a penny-shaped crack under uniform pressure from dual Hankel integral equations
+1. Weber–Schafheitlin and Sonine discontinuous integrals of Bessel functions
+2. Weber's problem of the electrified disc as a pair of dual integral equations
+3. Titchmarsh's solution of dual integral equations with Bessel kernels
+4. Erdélyi–Kober fractional integrals, their inverses and their action on Hankel transforms
+5. Reduction of dual equations with a weight function to a Fredholm equation of the second kind
+6. Reduction of dual cosine series with reciprocal frequency weights to a pair of Abel integral equations
+7. Dual series equations in Legendre polynomials and the spherical cap (Collins)
+8. Triple integral equations for an annulus as a Fredholm equation
+9. Opening displacement of a penny-shaped crack under uniform pressure from dual Hankel integral equations
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 

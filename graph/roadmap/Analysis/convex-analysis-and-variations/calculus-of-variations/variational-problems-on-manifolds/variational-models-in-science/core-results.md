@@ -19,8 +19,9 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Rabinowitz's theorem on periodic solutions of Hamiltonian systems on star-shaped energy surfaces
 2. Concentration of planar Ginzburg–Landau minimisers into unit vortices and selection of their locations by the renormalised energy
 3. Partial regularity of minimising Oseen–Frank directors in three dimensions
-4. Existence of ground states of nonlinear Schrödinger equations by concentration compactness
-5. Euler's elastica as critical curves of bending energy with fixed length
+4. Capillary surfaces and Young's contact angle condition
+5. Existence of ground states of nonlinear Schrödinger equations by concentration compactness
+6. Euler's elastica as critical curves of bending energy with fixed length
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
