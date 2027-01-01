@@ -27,7 +27,7 @@ junction with $E_j=\phi^\beta-\phi^\alpha$, and the electrode reactions balance 
 $\sum_{i\in\mathrm L}\nu_iz_i=z$ and $\sum_{j\in\mathrm R}\nu_jz_j=-z$, then $\Delta_rG_{\mathrm{cell}}=\Delta_rG-zFE_j$ and
 $E_{\mathrm{cell,eq}}=-\Delta_rG/(zF)+E_j$.
 
-When no current flows and the cell potential has its zero-current value $E_{\mathrm{cell,eq}}$, a cell without liquid junction is taken to be in thermal, mechanical and transfer equilibrium. In a cell with a liquid junction, ions can still diffuse through the junction, so transfer equilibrium need not hold there. The direct reaction is at equilibrium only if $\Delta_rG=0$. By the two relations above, this requires $E_{\mathrm{cell,eq}}=0$ for a cell without liquid junction and $E_{\mathrm{cell,eq}}=E_j$ for a cell with one. A cell without liquid junction whose reaction is at equilibrium is exhausted: it can do no more electrical work.
+When no current flows and the cell potential has its zero-current value $E_{\mathrm{cell,eq}}$, the cell is taken to be in thermal and mechanical equilibrium, and a cell without liquid junction in transfer equilibrium as well. In a cell with a liquid junction, ions can still diffuse through the junction, so transfer equilibrium need not hold there. The direct reaction is at equilibrium only if $\Delta_rG=0$. By the two relations above, this requires $E_{\mathrm{cell,eq}}=0$ for a cell without liquid junction and $E_{\mathrm{cell,eq}}=E_j$ for a cell with one. A cell without liquid junction whose reaction is at equilibrium is exhausted: it can do no more electrical work.
 
 ## Context
 
