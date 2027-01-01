@@ -14,6 +14,8 @@ Then there is exactly one meromorphic quadratic differential $q$ on $C$ with the
 
 It is called the **Strebel differential** (or Jenkins–Strebel differential) of $(C; p_1, \dots, p_n; L_1, \dots, L_n)$.
 
+Equivalently, as derived here from the preceding characterization, $q$ is the only meromorphic quadratic differential on $C$ whose poles are exactly $p_1, \dots, p_n$, all of order $2$, with the following two properties. The horizontal trajectories that are not closed form, together with the zeros of $q$ at which they end, a compact set of area zero. Every closed horizontal trajectory bounds a disc that contains exactly one of the marked points, and its length is $L_i$ if this point is $p_i$. Compare Theorem 4.2 of Mulase and Penkava (not read; unverified).
+
 ## Depends on
 
 - [Genus of a compact Riemann surface](../../../jacobians-and-compactified-jacobians/jacobians-of-compact-riemann-surfaces/genus.md)
