@@ -26,6 +26,8 @@ For a nonempty $R$, fix one $y\in R$. If $T\cdot R$ were Büchi-recognizable, it
 
 For totality on all codes, use an empty-domain transducer if $e$ is not a valid instance code, which is decidable. In both cases add enough unreachable states that the exponent of $2$ in the number of states is exactly $e+1$. The output code then determines $e$, and the padding leaves the accepted relation unchanged.
 
+The source adapts this reduction from a construction of Carton, Finkel and Simonnet, whose theorem it quotes as Theorem 4.8.
+
 ## Sources
 
 - O. Finkel, “Three applications to rational relations of the high undecidability of the infinite Post correspondence problem in a regular ω-language”, *International Journal of Foundations of Computer Science* 23(7):1481–1497 (2012), [DOI](https://doi.org/10.1142/S0129054112400606). Locators in [arXiv:1107.5886v1](https://arxiv.org/abs/1107.5886v1): proofs of Theorems 4.6 and 4.9, especially the finite prefix construction and its injective coding.
