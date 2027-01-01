@@ -24,6 +24,8 @@ For the signature $\{<\}$ alone the problem is decidable (Proposition 4.1).
 
 The two steps have pages, linked under Proof depends on: undecidability of satisfiability over the finite orderings $[0,q)$ with addition and multiplication, and the definition of addition and multiplication from $<$ and equicardinality in every finite ordering. Both are derived here, with source-check items on their pages. The remaining step combines them with the quasi-equicardinality formula: relativize to an initial segment $[0,p)$ on which that formula agrees with equicardinality for all subsets of $[0,p)$, and compare with Bès, Propositions 4.4 and 4.6.
 
+Bès states the first two of these steps without proof: the undecidability as Proposition 4.2, citing Trakhtenbrot, and, in the proof of Proposition 4.4, that the formulas of Proposition 3.1 for addition and multiplication remain correct in every finite ordering.
+
 ## Sources
 
 - Alexis Bès, "Expansions of MSO by cardinality relations", *Logical Methods in Computer Science* 9(4):18, 2013, doi:10.2168/LMCS-9(4:18)2013; read as arXiv:1310.8182v2, <https://arxiv.org/abs/1310.8182v2>: Theorem 4.7, Propositions 4.1, 4.2, 4.4 and 4.6 of arXiv:1310.8182v2.
