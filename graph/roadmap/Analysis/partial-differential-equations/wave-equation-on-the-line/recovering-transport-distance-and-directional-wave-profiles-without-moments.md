@@ -89,6 +89,11 @@ $$
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md), for integration by parts along characteristics and the displacement constant.
 - [Almost-everywhere differentiation of an indefinite integral](../../../MeasureTheory/differentiation-of-measures/real-line-differentiation/ae-has-deriv-at-integral-iic.md), applied after truncating the amplitudes to bounded intervals.
 
+## Expansion
+
+- Transport of a continuous $L^2$-valued distributional solution of $w_t+\kappa w_x=0$ by translation: $w(t)=\tau_{\kappa t}w(0)$.
+- Distributional derivatives of $h(x+\kappa t)$ for a locally integrable or locally absolutely continuous $h$.
+
 ## Related topics
 
 - [D'Alembert's formula for the wave equation on the line](d-alembert-s-formula.md) gives the classical unit-speed formula for smooth initial data.
