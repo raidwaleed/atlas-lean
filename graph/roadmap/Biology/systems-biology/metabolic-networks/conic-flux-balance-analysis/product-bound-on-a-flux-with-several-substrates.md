@@ -10,6 +10,10 @@ is not convex.
 
 See [Weighted geometric-mean bound on a flux with several substrates](weighted-geometric-mean-bound-on-a-flux-with-several-substrates.md).
 
+## Remarks
+
+The source's claims beyond the statement above. In the source each individual flux is bounded by Michaelis–Menten kinetics in its substrate: $v_k \le V_k z_{\sigma_k} / (K_k + z_{\sigma_k})$, with a maximal rate $V_k > 0$, a Michaelis constant $K_k > 0$ and the concentration $z_{\sigma_k} \ge 0$ of substrate $k$. With these bounds added and the concentrations as further variables, the set of the statement is still not convex.
+
 ## Proof sketch
 
 The points $(0, 0, \dots, 0)$ and $(2^p, 2, \dots, 2)$ lie in the set. Their midpoint $(2^{p-1}, 1, \dots, 1)$ does not, since $2^{p-1} > 1$.
