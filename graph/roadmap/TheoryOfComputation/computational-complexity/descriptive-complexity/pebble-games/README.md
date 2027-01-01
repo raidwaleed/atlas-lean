@@ -22,7 +22,8 @@ player II must first commit to a bijection. Both games use the same local-isomor
 
 ## Comparisons and strictness
 
-- [Where weak bijective equivalence lies](counting-interleaving.md)
+- [The ordinary and weak bijection games sandwich each other at adjacent widths](the-ordinary-and-weak-bijection-games-sandwich-each-other-at-adjacent-widths.md)
+- [At two pebbles the enlarged-position test recovers full counting equivalence](at-two-pebbles-the-enlarged-position-test-recovers-full-counting-equivalence.md)
 - [The two parity companions of a multigraph](cfi-companions.md)
 - [The threshold gadget for a companion edge](threshold-gadget.md)
 - [Both gaps around weak bijective equivalence](counting-separations/README.md)

@@ -20,7 +20,7 @@ is marked for removal before choosing the bijection.
 ## Proof depends on
 
 - [A marked-coordinate bijection preserving the pre-removal graph test](a-marked-coordinate-bijection-preserving-the-pre-removal-graph-test.md), for winning from a positive tuple position when $k\ge3$.
-- [Where weak bijective equivalence lies](../pebble-games/counting-interleaving.md)
+- [At two pebbles the enlarged-position test recovers full counting equivalence](../pebble-games/at-two-pebbles-the-enlarged-position-test-recovers-full-counting-equivalence.md)
 - [Fractional isomorphism and two-variable counting logic](fractional-counting.md)
 - [Extension counts in the weak bijective game](../pebble-games/extension-counts-in-the-weak-bijective-game.md), for the passage to smaller positions
 - [A real solution of level $k-1$ from weak bijective play](../pebble-games/real-solution-from-weak-bijective-play.md), for the reverse implication
