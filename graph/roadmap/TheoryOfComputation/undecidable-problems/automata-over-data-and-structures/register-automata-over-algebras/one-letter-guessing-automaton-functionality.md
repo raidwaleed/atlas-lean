@@ -7,6 +7,7 @@ Relabelling every transition symbol of the register automaton of a two-counter m
 ## Depends on
 
 - [The register automaton of a two-counter machine](register-automaton-of-a-two-counter-machine.md)
+- [Reachability of the last state of a two-counter machine](reachability-of-the-last-state-of-a-two-counter-machine.md)
 - [Composition algebra](composition-algebra.md)
 - [Bottom-up register automaton](bottom-up-register-automaton.md)
 - [Functionality](functional.md)

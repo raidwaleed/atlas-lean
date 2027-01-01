@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/automata-over-data-and-structures/register-automata-over-algebras/two-counter-machine-with-a-total-transition-function.md"}], "id": "af_9a89f5db00ddd8e85796c5a8", "object": [{"location": {"declaration": "Cslib.BottomUpRegisterAutomataWanted.TwoCounterMachine"}}]}

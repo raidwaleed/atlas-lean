@@ -20,6 +20,8 @@ Boiret, Piórkowski and Schmude use registers over strings with concatenation to
 - [Composition Algebra](composition-algebra.md)
 - [Bottom up register automata deterministic functional](bottom-up-register-automata-deterministi.md)
 - [Equivalence of register automata over polynomials with composition is undecidable](undecidable-equivalence-over-composition.md)
+- [Two-counter machines with a total transition function](two-counter-machine-with-a-total-transition-function.md)
+- [Reachability of the last state of a two-counter machine](reachability-of-the-last-state-of-a-two-counter-machine.md)
 - [The register automaton of a two-counter machine](register-automaton-of-a-two-counter-machine.md)
 - [The register automaton of a two-counter machine detects computations reaching the last state](two-counter-runs-and-nonzero-outputs.md)
 - [The one-letter guessing automaton is functional exactly when the last state is unreachable](one-letter-guessing-automaton-functionality.md)

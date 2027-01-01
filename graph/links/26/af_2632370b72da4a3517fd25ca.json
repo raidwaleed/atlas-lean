@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/automata-over-data-and-structures/register-automata-over-algebras/reachability-of-the-last-state-of-a-two-counter-machine.md"}], "id": "af_2632370b72da4a3517fd25ca", "object": [{"location": {"declaration": "Cslib.BottomUpRegisterAutomataWanted.TwoCounterMachine.LastReachable"}}]}

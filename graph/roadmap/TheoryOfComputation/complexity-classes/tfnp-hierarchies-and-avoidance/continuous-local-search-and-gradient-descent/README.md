@@ -1,7 +1,7 @@
 # Continuous Local Search and Gradient Descent
 
 - [ITER and the EITHER-SOLUTION combinator for building PPAD ∩ PLS-complete problems](iter-and-either-solution.md)
-- [Approximate local min-max equilibria of constrained smooth objectives and the trivial, local and global regimes](approximate-local-min-max-equilibrium.md)
+- [Approximate local min-max equilibria over a polytope](approximate-local-min-max-equilibrium.md)
 - [Bit Length](bit-length.md)
 - [Gate](gate.md)
 - [Circuit](circuit.md)
