@@ -11,6 +11,10 @@ The source's claims beyond the statement above.
 - *Length alone.* The fragment that uses the length term $\ell$ but not the width term $\omega$ is already undecidable (remark after Theorem 3.2, p. 15).
 - *EMLSL.* For the full logic EMLSL, which adds modalities for snapshot transitions, the source gives a labelled natural deduction system and proves it sound (Section 4, p. 15, and Theorem 4.5, p. 21).
 
+How many lanes a model needs depends on how the control states are encoded. The source's reduction encodes them by numbers of lanes, so the lane set $\{0, \ldots, N\}$ has to grow with the machine. It is enough to take $N$ at least the number of control states. In the remark after Theorem 3.2 the source describes another encoding, which uses markers on a single lane and so does not need the width term $\omega$. This concerns only the encoding, not the lane sets that the theorem allows.
+
+Satisfiability for EMLSL is undecidable as well. The formulas of spatial MLSL are the EMLSL formulas without transition modalities, so an algorithm for EMLSL would also decide the spatial fragment.
+
 ## Expansion
 
 The reduction from halting of two-counter machines started with both counters at $0$ has a page, listed under Proof depends on, and the step from it to the statement is short. That page states the reduction and names the steps of its proof, which are still to expand; the source's Proposition 3.1 and its proof (Section 3, pp. 10–15) are the place to start.
