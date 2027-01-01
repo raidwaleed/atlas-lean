@@ -16,7 +16,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import MathlibExt.Computability.TuringMachine.Composition
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
-import CSLibExt.Computability.Complexity.Karp.PartitionComplete
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fintype.Prod
@@ -1946,27 +1946,9 @@ section Poly
 
 open PolyRaw
 
+attribute [local fun_prop] PolyRaw.listSumNat
+
 variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-
-private theorem pfst {γ : Type} [BitstringEncoding γ] {f : α → γ} (hf : PolyRaw f) :
-    PolyRaw fun z : α × β => f z.1 := PolyRaw.comp (g := f) fst hf
-
-private theorem pSum : PolyRaw (fun l : List ℕ => l.sum) := by
-  refine ⟨fun x => firstFrame (Partition.reduceToSubsetSum x),
-    (Partition.MembershipMachine.isPolyTime_reduceToSubsetSum).comp
-      polyFirstFrame, fun xs => ?_⟩
-  simp only [Partition.reduceToSubsetSum, bitDecode_bitEncode,
-    Cslib.Complexity.Karp.encodeSS, firstFrame_delimit]
-  rfl
-
-private theorem pFilter {l : α → List β} {f : α → β → Bool} (hl : PolyRaw l)
-    (hf : PolyRaw fun z : α × β => f z.1 z.2) :
-    PolyRaw (fun z => (l z).filter (f z)) := by
-  refine (listFlatMap (f := fun x y => if f x y then [y] else []) hl
-    (PolyRaw.ite hf (PolyRaw.singleton snd) nil)).congr fun z => ?_
-  induction l z with
-  | nil => rfl
-  | cons v vs ih => cases h : f z v <;> simp [h, ih]
 
 -- The number of jobs is polynomial because we can compute the time horizon in unary.
 private def Small (f : α → ℕ) : Prop := PolyRaw fun x => List.range (f x)
@@ -1975,7 +1957,7 @@ private theorem Small.raw {f : α → ℕ} (h : Small f) : PolyRaw f :=
   (PolyRaw.comp h PolyRaw.length).congr fun _ => List.length_range
 
 private theorem Small.ofList {l : α → List β} (hl : PolyRaw l) :
-    Small fun x => (l x).length := PolyRaw.comp (f := l) hl rangeLength
+    Small fun x => (l x).length := range_length_comp hl
 
 private theorem Small.c (k : ℕ) : Small (fun _ : α => k) := PolyRaw.const _
 
@@ -1991,105 +1973,27 @@ private theorem Small.times {f g : α → ℕ} (h : Small f) (h' : Small g) :
 
 private theorem Small.mono {f g : α → ℕ} (h : Small g) (hf : PolyRaw f)
     (hle : ∀ z, f z ≤ g z) : Small f := by
-  have ht : PolyRaw (fun z : α × ℕ => decide (z.2 < f z.1)) :=
-    PolyRaw.comp (PolyRaw.pair snd (pfst hf)) natLt
-  refine (pFilter (f := fun z k => decide (k < f z)) h ht).congr fun z => ?_
-  have e (n m : ℕ) : ((List.range n).filter fun k => decide (k < m)) = List.range (min m n) := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [List.range_succ, List.filter_append, ih]
-      by_cases hn : n < m
-      · simp [hn, min_eq_right hn.le, List.range_succ]
-      · simp [hn, min_eq_left (show m ≤ n by omega), min_eq_left (show m ≤ n + 1 by omega)]
-  exact (e _ _).trans (by rw [min_eq_left (hle z)])
+  refine (take_comp h hf).congr fun z => ?_
+  simp [List.take_range, hle z]
 
-private theorem pMin {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => min (f x) (g x)) :=
-  (natSub hf (natSub hf hg)).congr fun x => by omega
+private theorem smallSum {f : α → List ℕ} {g : α → ℕ} (hf : PolyRaw f) (hg : Small g)
+    (h : ∀ x, ∀ v ∈ f x, v ≤ g x) : Small fun x => (f x).sum := by
+  apply ((Small.ofList hf).times hg).mono (hf.comp listSumNat)
+  intro x
+  simpa only [smul_eq_mul] using List.sum_le_length_nsmul (f x) (g x) (h x)
 
-private theorem pLink {u v : α → Cell} (hu : PolyRaw u) (hv : PolyRaw v) :
-    PolyRaw (fun z => decide (link (u z) (v z))) := by
-  have eq {f g : α → ℕ} (h : PolyRaw f) (h' : PolyRaw g) :=
-    PolyRaw.comp (PolyRaw.pair h h') natEq
-  have ur := PolyRaw.comp hu fst
-  have vr := PolyRaw.comp hv fst
-  have uc := PolyRaw.comp (PolyRaw.comp ur snd) fst
-  have vc := PolyRaw.comp (PolyRaw.comp vr snd) fst
-  have ui := PolyRaw.comp (PolyRaw.comp hu snd) PolyRaw.succ
-  have vi := PolyRaw.comp hv snd
-  have ul := PolyRaw.comp (PolyRaw.comp (PolyRaw.comp ur snd) snd) fst
-  refine (boolOp (· && ·) (eq (PolyRaw.comp ur fst) (PolyRaw.comp vr fst))
-    (boolOp (· || ·) (boolOp (· && ·) (eq uc vc) (eq ui vi))
-      (boolOp (· && ·) (eq (PolyRaw.comp uc PolyRaw.succ) vc)
-        (boolOp (· && ·) (eq ui ul) (eq vi (PolyRaw.const 0)))))).congr fun z => ?_
-  simp [link]
-
+@[local fun_prop]
 private theorem pArcs : PolyRaw chainArcs := by
-  have ht : PolyRaw fun z : ((List Cell × Cell × ℕ) × Cell × ℕ) =>
-      if link z.1.2.1 z.2.1 then [(z.1.2.2, z.2.2)] else [] := by
-    refine (PolyRaw.ite (pLink (PolyRaw.comp (pfst snd) fst) (PolyRaw.comp snd fst))
-      (PolyRaw.singleton (PolyRaw.pair (PolyRaw.comp (pfst snd) snd)
-        (PolyRaw.comp snd snd))) PolyRaw.nil).congr fun z => ?_
-    simp
-  exact listFlatMap zipIdx (listFlatMap (pfst zipIdx) ht)
+  unfold chainArcs link
+  simp only [ite_and, ite_or]
+  fun_prop
 
 private theorem pShop {T K : α → ℕ} {bs : α → List Block}
     (hT : Small T) (hK : PolyRaw K) (hb : PolyRaw bs) :
     PolyRaw fun z => shop (T z) (K z) (bs z) := by
-  have hp : PolyRaw (fun z : (α × Block) × ℕ => decide (z.2 < z.1.2.2.2.1)) :=
-    PolyRaw.comp (PolyRaw.pair snd (PolyRaw.comp (PolyRaw.comp (PolyRaw.comp
-      (pfst snd) snd) snd) fst)) natLt
-  have hu : PolyRaw (fun z => (bs z).flatMap fun b =>
-      ((List.range (T z)).filter (· < b.2.2.1)).map (b, ·)) :=
-    listFlatMap hb (listMap (pFilter (PolyRaw.comp (g := fun x => List.range (T x)) fst hT) hp)
-      (PolyRaw.pair (pfst snd) snd))
-  have hw : PolyRaw (fun u : Cell => if u.2 + 1 = u.1.2.2.1 then u.1.2.2.2 else 0) := by
-    have h : PolyRaw (fun u : Cell => u.1.2.2) := PolyRaw.comp (pfst snd) snd
-    refine (PolyRaw.ite (PolyRaw.comp (PolyRaw.pair (PolyRaw.comp snd PolyRaw.succ)
-      (PolyRaw.comp h fst)) natEq) (PolyRaw.comp h snd) (PolyRaw.const 0)).congr fun u => ?_
-    simp
-  exact PolyRaw.pair (PolyRaw.const 2) (PolyRaw.pair (PolyRaw.const [[0], [1]])
-    (PolyRaw.pair (listMap hu (PolyRaw.pair (PolyRaw.const [1, 1]) (PolyRaw.comp snd hw)))
-      (PolyRaw.pair (PolyRaw.comp hu pArcs) hK)))
-
-private theorem smallSum {f : α → List ℕ} {g : α → ℕ} (hf : PolyRaw f) (hg : Small g)
-    (h : ∀ x, ∀ v ∈ f x, v ≤ g x) : Small fun x => (f x).sum := by
-  apply ((Small.ofList hf).times hg).mono (PolyRaw.comp (f := f) hf pSum)
-  intro x
-  suffices ∀ l : List ℕ, (∀ v ∈ l, v ≤ g x) → l.sum ≤ l.length * g x from this _ (h x)
-  intro l
-  induction l with
-  | nil => simp
-  | cons v l ih =>
-    intro hv
-    rw [List.sum_cons, List.length_cons, add_mul, one_mul, add_comm _ (g x)]
-    exact Nat.add_le_add (hv _ (by simp)) (ih fun w hw => hv _ (by simp [hw]))
-
-private theorem pOffset {f : α → ℕ} (hf : PolyRaw f) : PolyRaw fun z => Data.offset (f z) :=
-  natMul hf (natSub (natMul (PolyRaw.const 2) hf) (PolyRaw.const 1))
-
-private theorem pRow {p : α → Data} {v i : α → ℕ} (hv : PolyRaw v) (hi : PolyRaw i)
-    (hq : PolyRaw fun x => (p x).q) (hr : Small fun x => (p x).r)
-    (hb : PolyRaw fun x => (p x).b) (hg : PolyRaw fun x => (p x).gap)
-    (hh : PolyRaw fun x => (p x).heavy) (hp : PolyRaw fun x => (p x).pin) :
-    PolyRaw fun x => (p x).row (i x) (v x) := by
-  have hN {l : α → ℕ} (hl : PolyRaw l) : PolyRaw fun x => (p x).normal (l x) :=
-    natMul (natAdd (natAdd hh hp) (natMul (PolyRaw.const 2) hg)) (natMul (PolyRaw.const 2) hl)
-  have hi' := natAdd hi (PolyRaw.const 2)
-  have hl := natMul (natSub hq (PolyRaw.const 1)) hv
-  have ha := natMul (natMul (PolyRaw.const 2) hg) hv
-  have h₁ := PolyRaw.pair hi' (PolyRaw.pair (PolyRaw.const (0 : ℕ))
-    (PolyRaw.pair hv (natSub (hN hv) ha)))
-  have h₂ := PolyRaw.pair hi' (PolyRaw.pair (natAdd hr.raw (PolyRaw.const 1))
-    (PolyRaw.pair hl (natAdd (hN hl) ha)))
-  have hm := natMul hq hv
-  have hy : PolyRaw fun z : α × ℕ => (p z.1).y z.2 :=
-    natMul (natSub (pfst hr.raw) snd) (pfst hb)
-  exact PolyRaw.append (PolyRaw.cons h₁ (PolyRaw.singleton h₂))
-    (listMap hr (PolyRaw.pair (pfst hi') (PolyRaw.pair (PolyRaw.comp snd PolyRaw.succ)
-      (PolyRaw.pair (pfst hm) (natAdd (pfst (hN hm))
-        (natMul (pfst (natMul (natMul (PolyRaw.const 4) hq) hv)) hy))))))
+  have hr := PolyRaw.comp (g := fun z => List.range (T z)) (fst (β := Block)) hT
+  unfold shop
+  fun_prop
 
 private theorem pScales {p : α → Data} (hx : PolyRaw fun z => (p z).x)
     (hb : Small fun z => (p z).b) (ha : Small fun z => (p z).total) :
@@ -2100,15 +2004,18 @@ private theorem pScales {p : α → Data} (hx : PolyRaw fun z => (p z).x)
   have q : Small fun z => (p z).q := n.plus (Small.c 2)
   have r : Small fun z => (p z).r := n.mono
     (natSub (natDiv n.raw (PolyRaw.const 3)) (PolyRaw.const 1)) (fun _ => by unfold Data.r; omega)
-  have hy : PolyRaw fun z => (p z).ys := listMap r
-    (natMul (natSub (pfst r.raw) snd) (pfst hb.raw))
+  have hy : PolyRaw fun z => (p z).ys := by
+    have hr := PolyRaw.comp (fst (β := ℕ)) r.raw
+    have hb' := PolyRaw.comp (fst (β := ℕ)) hb.raw
+    unfold Data.ys Data.y
+    exact listMap r (by fun_prop)
   have hys : Small fun z => (p z).ys.sum := by
     apply smallSum hy (r.times hb)
     intro z v hv
     obtain ⟨k, _, rfl⟩ := List.mem_map.mp hv
     exact Nat.mul_le_mul_right _ (Nat.sub_le _ _)
   have hcs : Small fun z => ((p z).ys.map ((p z).total - ·)).sum := by
-    apply smallSum (listMap hy (natSub (pfst ha.raw) snd)) ha
+    apply smallSum (listMap hy (natSub (PolyRaw.comp fst ha.raw) snd)) ha
     intro z v hv
     obtain ⟨k, _, rfl⟩ := List.mem_map.mp hv
     exact Nat.sub_le _ _
@@ -2123,95 +2030,65 @@ private theorem pData {p : α → Data} (hx : PolyRaw fun z => (p z).x)
     (hb : Small fun z => (p z).b) (ha : Small fun z => (p z).total) :
     PolyRaw fun z => (p z).instanceOf := by
   obtain ⟨q, r, hy, e, l, err⟩ := pScales (p := p) hx hb ha
-  have qe := q.mono (natSub q.raw (PolyRaw.const 1)) (fun _ => Nat.sub_le _ _)
-  have g : Small fun z => (p z).gap := by unfold Data.gap; exact err.plus (Small.c 1)
-  have t : Small fun z => (p z).T := by
-    unfold Data.T
-    exact (Small.c 2).times ((e.plus g).plus l)
-  have la : PolyRaw fun z => (p z).lenA := by unfold Data.lenA; exact natAdd e.raw g.raw
-  have lb : PolyRaw fun z => (p z).lenB := by unfold Data.lenB; exact natAdd g.raw l.raw
-  have sq : PolyRaw fun z => (p z).sq := PolyRaw.comp
-    (f := fun z => (p z).x.map fun v => v * v) (listMap hx (natMul snd snd)) pSum
+  have g : Small fun z => (p z).gap := err.plus (Small.c 1)
+  have t : Small fun z => (p z).T := (Small.c 2).times ((e.plus g).plus l)
+  -- Inside each map, read the computed quantities through the projection to its context.
+  have ctx {δ : Type} [BitstringEncoding δ] {f : α → δ} (hf : PolyRaw f)
+      ⦃γ : Type⦄ [BitstringEncoding γ] ⦃u : γ → α⦄ (hu : PolyRaw u) :
+      PolyRaw (fun z => f (u z)) := hu.comp hf
+  have hq := ctx q.raw
+  have hr := ctx r.raw
+  have hgap := ctx g.raw
+  have hT := t.raw
+  have htotal := ctx ha.raw
+  have herror := err.raw
+  have hA : PolyRaw fun z => (p z).lenA := natAdd e.raw g.raw
+  have hB : PolyRaw fun z => (p z).lenB := natAdd g.raw l.raw
   have base : PolyRaw fun z => (p z).base := by
-    unfold Data.base
-    have h : PolyRaw fun z => (p z).x.map fun v => Data.offset v +
-        Data.offset (((p z).q - 1) * v) + (p z).r * Data.offset ((p z).q * v) :=
-      listMap hx (natAdd (natAdd (pOffset snd) (pOffset (natMul (pfst qe.raw) snd)))
-        (natMul (pfst r.raw) (pOffset (natMul (pfst q.raw) snd))))
-    exact natAdd (natMul t.raw (natAdd t.raw (PolyRaw.const 1)))
-      (natAdd (natAdd (pOffset la) (pOffset lb)) (PolyRaw.comp h pSum))
-  have dg := natMul (PolyRaw.const 2) g.raw
-  have fixed : PolyRaw fun z => (p z).fixedCost := by
-    unfold Data.fixedCost
-    exact natAdd (natAdd (natMul dg ha.raw) (natMul q.raw (natMul ha.raw ha.raw)))
-      (natMul (natSub (natMul q.raw (natAdd r.raw (PolyRaw.const 1))) (PolyRaw.const 2)) sq)
-  have level : PolyRaw fun z => (p z).ys.map fun y => Data.levelCost (p z).total y y := by
-    unfold Data.levelCost
-    have hc : PolyRaw fun u : α × ℕ => (p u.1).total - u.2 := natSub (pfst ha.raw) snd
-    exact listMap hy (natAdd (natAdd (natMul snd snd) (natMul hc hc))
-      (natMul (natMul (PolyRaw.const 4) snd) hc))
-  have goal : PolyRaw fun z => (p z).goalCost := by
-    unfold Data.goalCost
-    exact natAdd fixed (natMul q.raw (PolyRaw.comp level pSum))
+    unfold Data.base Data.offset
+    fun_prop
   have bonus : PolyRaw fun z => (p z).bonus := by
-    unfold Data.bonus Data.budget
-    exact natAdd (natMul dg base) (natAdd (natMul dg goal) err.raw)
-  have pin : PolyRaw fun z => (p z).pin := by
-    unfold Data.pin
-    exact natAdd bonus (PolyRaw.const 1)
+    unfold Data.bonus Data.budget Data.goalCost Data.fixedCost Data.sq Data.levelCost
+    fun_prop
+  have pin : PolyRaw fun z => (p z).pin := natAdd bonus (PolyRaw.const 1)
   have rest : PolyRaw fun z => (p z).rest := by
     unfold Data.rest
-    exact natAdd (natMul pin (natSub (natAdd base (natMul (PolyRaw.const 2) la))
-      (natMul (natMul (PolyRaw.const 2) lb) t.raw))) bonus
-  have heavy : PolyRaw fun z => (p z).heavy := by
-    unfold Data.heavy
-    exact natAdd rest (PolyRaw.const 1)
-  have K : PolyRaw fun z => (p z).K := by
-    unfold Data.K
-    exact natAdd (natMul heavy base) rest
-  have rows : PolyRaw fun z => (p z).x.zipIdx.flatMap fun w => (p z).row w.2 w.1 :=
-    listFlatMap (PolyRaw.comp hx zipIdx) (pRow (α := α × ℕ × ℕ) (p := fun z => p z.1)
-      (i := fun z => z.2.2) (v := fun z => z.2.1)
-      (PolyRaw.comp snd fst) (PolyRaw.comp snd snd) (pfst q.raw)
-      (PolyRaw.comp (g := fun z => List.range (p z).r) fst r) (pfst hb.raw)
-      (pfst g.raw) (pfst heavy) (pfst pin))
-  have wa := natAdd (natMul (natAdd (natAdd heavy pin) dg) (natMul (PolyRaw.const 2) la)) pin
-  have wb := natMul (natAdd heavy dg) (natMul (PolyRaw.const 2) lb)
-  have blocks : PolyRaw fun z => (p z).blocks := by
-    unfold Data.blocks Data.normal
-    exact PolyRaw.append (PolyRaw.cons (PolyRaw.pair (PolyRaw.const 0)
-      (PolyRaw.pair (PolyRaw.const 0) (PolyRaw.pair la wa))) (PolyRaw.singleton
-        (PolyRaw.pair (PolyRaw.const 1) (PolyRaw.pair (PolyRaw.const 0)
-          (PolyRaw.pair lb wb))))) rows
+    fun_prop
+  have heavy : PolyRaw fun z => (p z).heavy := natAdd rest (PolyRaw.const 1)
   unfold Data.instanceOf
-  exact pShop (T := fun z => (p z).T) (K := fun z => (p z).K)
-    (bs := fun z => (p z).blocks) t K blocks
+  refine pShop t (natAdd (natMul heavy base) rest) ?_
+  have hpin := ctx pin
+  have hheavy := ctx heavy
+  have hb' := ctx hb.raw
+  have hrange := ctx (f := fun z => List.range (p z).r) r
+  unfold Data.blocks Data.row Data.normal Data.y
+  fun_prop
+
+@[local fun_prop]
+private theorem pMin {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
+    PolyRaw (fun x => min (f x) (g x)) :=
+  (natSub hf (natSub hf hg)).congr fun x => by omega
 
 private theorem poly_gadget : PolyRaw (fun z : List Bool × ThreePartitionInstance =>
     gadget z.1.length z.2) := by
-  let Z := List Bool × ThreePartitionInstance
-  let p (z : Z) := padded z.1.length z.2
-  have m : Small fun z : Z => z.1.length := Small.ofList fst
-  have l : PolyRaw fun z : Z => z.2.1 := PolyRaw.comp snd fst
-  have b : PolyRaw fun z : Z => z.2.2 := PolyRaw.comp snd snd
-  have n := Small.ofList l
+  let p (z : List Bool × ThreePartitionInstance) := padded z.1.length z.2
+  have m : Small fun z : List Bool × ThreePartitionInstance => z.1.length := Small.ofList fst
+  have n : Small fun z : List Bool × ThreePartitionInstance => z.2.1.length := Small.ofList snd_fst
   have q := n.plus (Small.c 2)
-  have b' := m.mono (pMin b m.raw) fun x => min_le_right _ _
+  have b' := m.mono (pMin snd_snd m.raw) fun x => min_le_right _ _
   have hb : Small fun z => (p z).b := (q.times b').plus (Small.c 3)
-  have hx : PolyRaw fun z => (p z).x := listMap l (natAdd (natMul (pfst q.raw)
-    (pMin snd (pfst m.raw))) (PolyRaw.const 1))
+  have hx : PolyRaw fun z => (p z).x := by
+    simp only [p, padded]
+    fun_prop
   have ha : Small fun z => (p z).total := by
     apply smallSum hx ((q.times m).plus (Small.c 1))
     intro z v hv
     obtain ⟨w, _, rfl⟩ := List.mem_map.mp hv
     exact Nat.add_le_add_right (Nat.mul_le_mul_left _ (min_le_right _ _)) _
-  have hp := pData (p := p) hx hb ha
-  have hd := natDiv n.raw (PolyRaw.const 3)
-  have hm := natSub n.raw (natMul (PolyRaw.const 3) hd)
-  have test := boolOp (· && ·) (PolyRaw.comp (PolyRaw.pair hm (PolyRaw.const 0)) natEq)
-    (PolyRaw.comp (PolyRaw.pair (PolyRaw.comp l pSum) (natMul hd b)) natEq)
-  refine (PolyRaw.ite test hp (PolyRaw.const badInst)).congr fun z => ?_
-  simp only [Bool.and_eq_true, decide_eq_true_eq, gadget, Nat.mod_eq_sub_mul_div, p]
+  unfold gadget
+  refine ite_comp ?_ (pData (p := p) hx hb ha) (PolyRaw.const badInst)
+  simp only [Nat.mod_eq_sub_mul_div]
+  fun_prop
 
 end Poly
 
