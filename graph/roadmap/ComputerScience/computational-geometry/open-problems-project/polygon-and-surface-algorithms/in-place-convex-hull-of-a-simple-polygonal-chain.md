@@ -10,6 +10,9 @@ outputs a number $h$ such that $A[1], \dots, A[h]$ are the vertices of the
 boundary, in either direction. Its *extra space* is the number of memory words it uses beyond the array $A$, where a word holds
 one point or an index into $A$; the array itself is not charged.
 
+For an open chain with two vertices, or more generally with all vertices collinear, extend the same output convention to a
+segment: the two extreme points must occupy $A[1]$ and $A[2]$ in either order, and the output is $h=2$.
+
 ## Depends on
 
 - [Convex hull of a finite planar point set](../../convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md)
