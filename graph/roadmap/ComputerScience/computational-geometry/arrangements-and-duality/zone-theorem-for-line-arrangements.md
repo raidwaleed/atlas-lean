@@ -1,10 +1,6 @@
 # Zone theorem for line arrangements
 
-Let $L$ be a set of $n$ lines in the plane, no two parallel and no three through a common point, and let $\ell \notin L$ be a line parallel to no line of $L$ and passing through no vertex of $\mathcal{A}(L)$. The *zone* of $\ell$ is the set of faces of $\mathcal{A}(L)$ that $\ell$ intersects. The sum, over the faces of the zone, of the number of edges on the boundary of each face is at most $6n$.
-
-## Depends on
-
-- [Arrangement of lines](arrangement-of-lines.md)
+Let $L$ be a finite set of $n \ge 0$ lines in the plane, no two parallel and no three through a common point, and let $\ell \notin L$ be a line parallel to no line of $L$ and passing through no vertex of the [arrangement](arrangement-of-lines.md) $\mathcal{A}(L)$. The *zone* of $\ell$ is the set of faces of $\mathcal{A}(L)$ that $\ell$ intersects. The sum, over the faces of the zone, of the number of edges of $\mathcal{A}(L)$ contained in the boundary of each face is at most $6n$. An edge contained in the boundary of two faces of the zone is counted twice.
 
 ## Sources
 

@@ -1,6 +1,7 @@
 # Semidefinite Rounding for MAX-2SAT and MAX-DICUT
 
 - [The method of conditional expectations on finite product spaces](method-of-conditional-expectations.md)
+- [Method of conditional expectations in polynomial time](method-of-conditional-expectations-in-polynomial-time.md)
 - [The objective of the MAX-DICUT semidefinite relaxation](max-dicut-semidefinite-relaxation.md)
 - [A deterministic 1/2-approximation for weighted MAX-CUT](derandomized-max-cut-half.md)
 - [Goemans-Williamson rounding for MAX-2SAT](goemans-williamson-max-two-sat.md)
