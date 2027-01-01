@@ -20,6 +20,13 @@ The tower of binary fields, its generators and its multilinear basis over `ZMod 
 `MathlibExt.ComputerScience.WiedemannTowerPackingDefs`. Recorded here is
 `WiedemannTower.towerPacking`: `2^k` elements of level `i` are the coordinates of one element of
 level `i + k`.
+
+The last identity of that statement multiplies once by the preceding generator. In the dense basis
+of monomials, this takes time linear in the number of binary coordinates. That is derived here and
+is not part of the Lean statement. The generator `X` of a level satisfies `X ^ 2 = 1 + p * X`, where
+`p` is the generator before it. So `X * (u + v * X) = v + (u + p * v) * X`: one multiplication of
+the same kind on half the coordinates, and a linear number of copies and additions. At the bottom of
+the tower the multiplier is `1`.
 -/
 
 @[expose] public section
