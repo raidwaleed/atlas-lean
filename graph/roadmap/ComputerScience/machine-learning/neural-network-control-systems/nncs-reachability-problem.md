@@ -32,6 +32,8 @@ See [NNCS reachability with a projection plant](projection-plant-reachability.md
 
 ## Remarks
 
+The source's problem allows any plant. As an input to an algorithm, which reads a finite string, the plant must be given finitely. The network is given by its layers, with the rational weights, the rational bias and the activation of each neuron, and each polyhedron by finitely many rational constraints.
+
 The source's claims beyond the statement above. The undecidability results of the source use the plant $f(x, u) = u$, with $d_L = d_0$.
 
 ## Sources
