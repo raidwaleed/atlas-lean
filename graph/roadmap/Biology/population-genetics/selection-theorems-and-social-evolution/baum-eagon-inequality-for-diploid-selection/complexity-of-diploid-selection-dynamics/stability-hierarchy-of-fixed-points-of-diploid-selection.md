@@ -1,30 +1,49 @@
 # Stability hierarchy for fixed points of diploid selection
 
-Consider one locus with $n$ alleles in a randomly mating diploid population. Let $A \in \mathbb{R}^{n\times n}$ be a symmetric fitness matrix with positive entries, $A_{ij}$ the fitness of genotype $ij$, and let $\mathbf{x} \in \Delta_n$ be the vector of allele frequencies. Selection acts by the map $f : \Delta_n \to \Delta_n$,
+**Selection map.** Consider one locus with a finite set of $n$ alleles in a randomly mating diploid population. Let $A\in\mathbb R^{n\times n}$ be a symmetric fitness matrix with positive entries, $A_{ij}$ the fitness of the genotype $ij$, and let $\Delta=\{x\in\mathbb R^n:x_i\ge0,\ \sum_ix_i=1\}$ be the simplex of the allele frequencies. The [mean fitness](../../natural-selection-fisher-s-theorem-and-the-price/diploid-mean-fitness.md) is $\pi(x)=x^{\top}Ax$, and [diploid selection](../../natural-selection-fisher-s-theorem-and-the-price/diploid-select.md) acts by the map
 
 $$
-x_i' = f_i(\mathbf{x}) = x_i\,\frac{(A\mathbf{x})_i}{\mathbf{x}^{\top}A\mathbf{x}}, \qquad i = 1,\dots,n,
+f_i(x)=x_i\,\frac{(Ax)_i}{\pi(x)},\qquad i=1,\dots,n.
 $$
 
-a discrete replicator dynamics for the symmetric coordination game $(A,A)$, whose potential is the mean fitness $\pi(\mathbf{x}) = \mathbf{x}^{\top}A\mathbf{x}$.
+A fixed point is a point $x\in\Delta$ with $f(x)=x$. Distances are taken in the maximum norm.
 
-- $\mathbf{x}$ is a fixed point of $f$ iff $(A\mathbf{x})_i = \mathbf{x}^{\top}A\mathbf{x}$ for every $i$ with $x_i > 0$.
-- A fixed point is **linearly stable** if every eigenvalue of the Jacobian of $f$ at it has modulus at most $1$.
-- A strategy $\mathbf{x}$ is **(strict) Nash stable** if it is a (strict) symmetric Nash equilibrium of $(A,A)$ and the matrix $T(A,\mathbf{x})$ obtained by restricting $A$ to the support of $\mathbf{x}$ and projecting onto the tangent space of the face is negative (definite) semidefinite.
+**Kinds of stability.** Let $x\in\Delta$, and let $T_x$ be the space of the vectors $y\in\mathbb R^n$ with $\sum_iy_i=0$ and $y_i=0$ whenever $x_i=0$.
 
-**Theorem.** For every symmetric $A$,
+- $x$ is Nash stable when it is a symmetric Nash equilibrium of the matrix game $A$, that is, $z^{\top}Ax\le x^{\top}Ax$ for all $z\in\Delta$, and $y^{\top}Ay\le0$ for all $y\in T_x$.
+- $x$ is strict Nash stable when it is a symmetric Nash equilibrium of $A$, $(Ax)_i<x^{\top}Ax$ for every $i$ with $x_i=0$, and $y^{\top}Ay<0$ for all nonzero $y\in T_x$.
+- A fixed point $x$ is stable when for every $\varepsilon>0$ there is a $\delta>0$ such that $\|f^m(z)-x\|<\varepsilon$ for all $m\ge0$ and all $z\in\Delta$ with $\|z-x\|<\delta$.
+- A fixed point $x$ is asymptotically stable when it is stable and there is a $\delta>0$ such that $f^m(z)\to x$ as $m\to\infty$ for all $z\in\Delta$ with $\|z-x\|<\delta$.
+- A fixed point $x$ is linearly stable when every complex eigenvalue of the matrix of the partial derivatives $\partial f_i/\partial x_j$ at $x$, taken for the formula above on $\mathbb R^n$, has modulus at most $1$. Otherwise it is linearly unstable.
+
+**Theorem.** Under these assumptions on $A$:
+
+1. every strict Nash stable point is an asymptotically stable fixed point, every stable fixed point is Nash stable, and a point is Nash stable if and only if it is a linearly stable fixed point;
+2. a fixed point is stable if and only if it is a local maximum of $\pi$ on $\Delta$;
+3. a fixed point is asymptotically stable if and only if it is a strict local maximum of $\pi$ on $\Delta$;
+4. the set of the $z\in\Delta$ for which $f^m(z)$ converges to a linearly unstable fixed point has Lebesgue measure zero: for every $i_0$, deleting the coordinate $i_0$ maps this set onto a Lebesgue null set in $\mathbb R^{n-1}$.
+
+See [Losert–Akin convergence theorem for diploid selection](losert-akin-convergence-for-diploid-selection.md).
+
+## Remarks
+
+Asymptotically stable points are stable by definition, so the first part gives, for sets of points,
 
 $$
-\text{strict Nash stable} \subseteq \text{asymptotically stable} \subseteq \text{stable} \subseteq \text{Nash stable} = \text{linearly stable},
+\text{strict Nash stable}\subseteq\text{asymptotically stable}\subseteq\text{stable}\subseteq\text{Nash stable}=\text{linearly stable}.
 $$
 
-where a fixed point is stable iff it is a local maximum of $\pi$ on $\Delta_n$ and asymptotically stable iff it is a strict local maximum. Moreover, the set of initial frequencies in $\Delta_n$ from which $f$ converges to a linearly unstable fixed point has Lebesgue measure zero.
+A point $x\in\Delta$ is a fixed point of $f$ if and only if $(Ax)_i=\pi(x)$ for every $i$ with $x_i>0$.
 
-So, for almost every starting population, the long-run allele frequencies are a linearly stable (equivalently Nash stable) fixed point, and genetic diversity survives exactly when such a fixed point has support of size at least two and attracts a positive-measure set.
+The map $f$ is a discrete replicator dynamics of the symmetric game $(A,A)$, in which both players have the payoff matrix $A$.
 
-## Expansion
+By the Losert–Akin theorem every orbit of $f$ in $\Delta$ converges to a fixed point. With the last part of the theorem, for all initial frequencies outside a set of Lebesgue measure zero the limit is a linearly stable fixed point.
 
-The characterization of stable fixed points as local maxima of mean fitness is the Baum–Eagon / Lyubich fundamental theorem for this dynamics: $\pi$ strictly increases along non-fixed orbits. Nash stability is the first- and second-order optimality condition for $\pi$ on the simplex, so it coincides with linear stability. The measure-zero statement uses the center-stable manifold theorem: near a linearly unstable fixed point the points that never leave a neighbourhood lie on a lower-dimensional manifold, and since $f$ is a local diffeomorphism on the interior, countably many preimages of null sets remain null.
+These remarks are not part of the formal statement.
+
+## Proof sketch
+
+The mean fitness $\pi$ strictly increases at every step that changes the allele frequencies, which leads to the description of the stable fixed points as local maxima of $\pi$. Nash stability joins the first-order condition for a local maximum of $\pi$ on the simplex with negative semidefiniteness of $A$ on the tangent space of the face spanned by the support; for positive $A$ it coincides with linear stability. The statement on Lebesgue measure uses the center-stable manifold theorem: near a linearly unstable fixed point the points that never leave a neighbourhood lie on a lower-dimensional manifold, and since $f$, as a map of the simplex to itself, is a local diffeomorphism on the interior, countably many preimages of null sets remain null.
 
 ## Sources
 
