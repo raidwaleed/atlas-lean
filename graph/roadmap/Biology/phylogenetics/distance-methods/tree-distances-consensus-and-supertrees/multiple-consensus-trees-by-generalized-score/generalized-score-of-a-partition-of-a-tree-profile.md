@@ -8,9 +8,9 @@ $$W_\pi(C) = \sum_{P_i \in C} m_i.$$
 
 $$W^k(\mathcal P_\pi) = \sum_{i=1}^k p_i\,W_{\pi_i}(C_i).$$
 
-The single-class value $W^1 = m\,W_\pi(C)$ is the reference; the atomic partition into singletons gives $W^m = \sum_{i=1}^m n_i$, where $n_i$ is the number of internal edges of tree $i$, and $W^m \le m(n-3)$ when $n \ge 3$. A score-maximizing partition may have one class, several nonsingleton or mixed classes, or only singleton classes; maximizers need not be unique.
+The single-class value $W^1 = m\,W_\pi(C)$ is the reference; the atomic partition into singletons gives $W^m = \sum_{i=1}^m n_i$, where $n_i$ is the number of internal edges of tree $i$, and $W^m \le m(n-3)$ when $n \ge 3$. The profile admits a single, multiple or atomic consensus according to which partition maximizes $W$: a **single consensus** if every maximizing partition has one class, an **atomic consensus** if every one consists of singletons, and a **multiple consensus** if every one has at least two classes, not all of them singletons. Maximizing partitions need not be unique, and with ties none of the three need hold; for $m = 1$ the single class is also the atomic partition.
 
-**Proposition.** Two trees with $n_1$ and $n_2$ internal edges sharing $k$ of them satisfy $W^1 = 4k$ and $W^2 = n_1 + n_2$, so the single-class score is strictly higher than the atomic score iff $k > (n_1+n_2)/4$; for two fully resolved trees on $n \ge 3$ taxa ($n_1 = n_2 = n-3$) this means sharing more than half of their internal edges.
+**Proposition.** Two trees with $n_1$ and $n_2$ internal edges sharing $k$ of them satisfy $W^1 = 4k$ and $W^2 = n_1 + n_2$, so they admit a single consensus iff $k > (n_1+n_2)/4$, that is, iff the single-class score is strictly higher than the atomic score; for two fully resolved trees on $n \ge 3$ taxa ($n_1 = n_2 = n-3$) this means sharing more than half of their internal edges.
 
 ## Depends on
 
