@@ -1,23 +1,14 @@
 # Recognizing an irreducible character among virtual characters
 
-Let $\theta$ be a virtual complex character of a finite group $G$. If $\theta(1)>0$ and
+Let $G$ be a finite group and let $\theta$ be a [virtual complex character](virtual-characters.md) of $G$, that is, $\theta = \sum_U a_U \chi_U$ with integers $a_U$, where $U$ runs over the isomorphism classes of irreducible complex representations of $G$ and $\chi_U$ is the [character of $U$](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-fun.md). Its value $\theta(1) = \sum_U a_U \dim U$ at the identity is an integer.
+
+**Theorem.** If $\theta(1)>0$ and
 
 $$
 \frac{1}{|G|}\sum_{g\in G}|\theta(g)|^2=1,
 $$
 
 then $\theta$ is the character of an irreducible complex representation of $G$.
-
-## Depends on
-
-- [Virtual representations and their characters](virtual-characters.md)
-- [Character of an isomorphism class](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-fun.md)
-
-## Proof depends on
-
-- [Orthogonality of irreducible characters](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-inner-orth.md)
-- [Character value at the identity](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-fun-one.md)
-- [Character values at inverses are complex conjugates](../../characters-of-representations/char-inv-eq-conj.md)
 
 ## Sources
 
