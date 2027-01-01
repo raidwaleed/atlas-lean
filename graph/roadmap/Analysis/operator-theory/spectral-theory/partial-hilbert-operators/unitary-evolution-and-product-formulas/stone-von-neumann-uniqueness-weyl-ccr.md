@@ -59,6 +59,10 @@ In particular, every irreducible representation of the Weyl relations on a nonze
 - [Isometric extension along maps with dense range](../../../../../Probability/markov-chains/autoregressive-processes/spectral-analysis-of-stationary-series/isometric-extension-along-maps-with-dense-range.md)
 - [A complete subspace has an orthogonal projection](../../../../hilbert-spaces/of-complete-space.md)
 
+## Proof sketch
+
+Von Neumann's proof (1931, as credited by Prasad, §4.3) uses the [Gaussian projection](representations-of-the-weyl-relations/gaussian-projection-of-a-representation.md) $P$ of the representation, a nonzero orthogonal projection in every nonzero representation with $P\,W(a,b)\,P$ a scalar multiple of $P$ for the [Weyl operators](representations-of-the-weyl-relations/weyl-operators-and-their-product-law.md) $W(a,b)$; each unit vector in its range generates a copy of the Schrödinger representation.
+
 ## Sources
 
 - Amritanshu Prasad, "An easy proof of the Stone–von Neumann–Mackey theorem", *Expositiones Mathematicae* 29 (2011), 110–118 ([arXiv:0912.0574v1](https://arxiv.org/abs/0912.0574v1)), §4.1, Theorem (Stone–von Neumann–Mackey) (taken for $L=\mathbb{R}^n$; uses the $2\pi$-scaled commutation relation $[T_x,M_\chi]=e^{-2\pi i\chi(x)}$, equivalent to the Weyl relation above under $b\mapsto b/(2\pi)$).
