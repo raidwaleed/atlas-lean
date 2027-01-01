@@ -1,7 +1,5 @@
 # Consistency of the generalized method of moments estimator
 
-Under compact parameter space, unique population moment zero, positive-definite limit weighting matrix, and uniform convergence of sample moments, the GMM estimator converges in probability to the true parameter $\theta_0$.
-
 Consider a [GMM moment model](gmm-moment-model-and-estimator.md) with true parameter $\theta_0 \in \Theta \subseteq \mathbb{R}^k$ and sample objective $\hat{Q}_n(\theta)$. Assume:
 
 1. $\Theta$ is compact, $g_0(\theta) = \mathbb{E}[g(W, \theta)]$ is continuous on $\Theta$, and $g_0(\theta) = 0 \iff \theta = \theta_0$;

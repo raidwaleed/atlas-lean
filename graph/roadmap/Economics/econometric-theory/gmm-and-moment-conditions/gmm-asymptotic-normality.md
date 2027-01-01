@@ -1,8 +1,6 @@
 # Asymptotic normality of the generalized method of moments estimator
 
-Under interior consistency, continuous moment differentiability with full-column-rank Jacobian $G$, and a central limit theorem for the sample moments, the GMM estimator is $\sqrt{n}$-asymptotically normal with a sandwich covariance matrix.
-
-Let $\hat{\theta}_n$ be a consistent [GMM estimator](gmm-consistency.md) for $\theta_0 \in \operatorname{int}(\Theta) \subseteq \mathbb{R}^k$ with $\hat{W}_n \xrightarrow{p} W \succ 0$. Assume:
+Let $\hat{\theta}_n$ be a [GMM estimator](gmm-moment-model-and-estimator.md) that is [consistent](gmm-consistency.md) for $\theta_0 \in \operatorname{int}(\Theta) \subseteq \mathbb{R}^k$ with $\hat{W}_n \xrightarrow{p} W \succ 0$. Assume:
 
 1. $g(W_i, \theta)$ is continuously differentiable in $\theta$ on an open neighborhood $\mathcal{N}$ of $\theta_0$, with $\hat{G}_n(\theta) = \nabla_\theta \bar{g}_n(\theta)$ converging uniformly in probability on $\mathcal{N}$ to $G(\theta) = \mathbb{E}[\nabla_\theta g(W, \theta)]$, where $G = G(\theta_0) \in \mathbb{R}^{m \times k}$ has full column rank $k$ (so $G^\top W G$ is invertible);
 2. the scaled sample moments $\sqrt{n}\,\bar{g}_n(\theta_0)$ converge in distribution to $\mathcal{N}(0, \Omega)$ with symmetric positive-definite long-run covariance $\Omega \in \mathbb{R}^{m \times m}$.
@@ -19,7 +17,7 @@ $$
 V(W) = \bigl(G^\top W G\bigr)^{-1} G^\top W \Omega W G \bigl(G^\top W G\bigr)^{-1}.
 $$
 
-**Proof sketch.** With probability tending to $1$, $\hat{\theta}_n \in \mathcal{N}$ satisfies the first-order condition $\hat{G}_n^\top \hat{W}_n \bar{g}_n(\hat{\theta}_n) = 0$. Expanding $\bar{g}_n(\hat{\theta}_n)$ around $\theta_0$ by the mean value theorem and inverting the converging Hessian factor gives
+**Proof sketch.** With probability tending to $1$, $\hat{\theta}_n$ lies in a ball around $\theta_0$ contained in $\mathcal{N}$ and satisfies the first-order condition $\hat{G}_n(\hat{\theta}_n)^\top \hat{W}_n \bar{g}_n(\hat{\theta}_n) = 0$. The mean value theorem, applied to each coordinate of $\bar{g}_n$ on the segment from $\theta_0$ to $\hat{\theta}_n$, gives $\bar{g}_n(\hat{\theta}_n) = \bar{g}_n(\theta_0) + A_n(\hat{\theta}_n - \theta_0)$, where each row of $A_n$ is a row of $\hat{G}_n$ at a point of this segment. Since $\hat{G}_n(\hat{\theta}_n)$ and $A_n$ converge in probability to $G$,
 
 $$
 \sqrt{n}\bigl(\hat{\theta}_n - \theta_0\bigr) = -\bigl(G^\top W G\bigr)^{-1} G^\top W \sqrt{n}\,\bar{g}_n(\theta_0) + o_p(1),
