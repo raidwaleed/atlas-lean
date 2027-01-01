@@ -16,7 +16,7 @@ None.
 
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
 - [Uniform convergence property and eps-representative samples](../agnostic-pac-learning-and-uniform-convergence/uniform-convergence-property-and-eps-representative-samples.md)
-- [Kraft's inequality for a prefix-free set of binary strings](../../../../InformationTheory/source-coding/kraft-mcmillan-inequality/kraft-inequality-for-a-prefix-free-set-of-strings.md)
+- [Kraft's inequality for a prefix-free set of words](../../../../InformationTheory/source-coding/kraft-mcmillan-inequality/kraft-inequality-for-a-prefix-free-set-of-strings.md)
 - [Nonuniform learnability and structural risk minimization](nonuniform-learnability-and-structural-risk-minimization.md)
 - [Uniform convergence for a singleton class](../agnostic-pac-learning-and-uniform-convergence/uniform-convergence-for-a-singleton-class.md)
 - [Uniform deviation for a finite class](../../generalization-bounds-and-concentration/finite-class-uniform-deviation.md)
