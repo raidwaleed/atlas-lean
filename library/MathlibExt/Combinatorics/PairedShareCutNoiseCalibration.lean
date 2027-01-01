@@ -36,6 +36,12 @@ Sharing a vertex error changes its incident squared coefficients from $z$ to $z(
 The common edge receives both factors, hence the last term in the contrast relative to two fresh
 error patterns. Overall fixed cut units are absorbed in the coefficients.
 
+This reading of the formula does not need positive means: it holds as soon as $0<|r_i|\le1$ for
+every site. On matching edges, an error sign at a site contributes the factor $r_i^2$ when the
+errors are fresh and $1$ when they are shared, and neither depends on the sign of $r_i$. The
+inverse result `identify` does need positive fidelities, because a change of signs in them could
+be hidden in the weights.
+
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37, p. 31. Vadhan counts edges crossing a vertex cut. The two-shared-error
 second-moment contrast for noisy cut interactions is defined here. -/
