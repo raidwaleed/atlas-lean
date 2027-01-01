@@ -12,6 +12,8 @@ Occurrences are counted with multiplicity. No finiteness assumption is made on t
 
 The source's claims beyond the statement above. A probability measure on finite subsets is relatively $\kappa$-spread when every upper event $\{T:S\subseteq T\}$ has probability at most $\kappa^{-|S|}$. For a nonempty multiset, uniform sampling from its occurrences turns the counting condition into exactly this measure condition; see [the equivalence with the uniform occurrence measure](is-rel-spread-iff-uniform-occurrence-mea.md).
 
+A family is *$\ell$-bounded* if all members have size at most $\ell$. The counting condition is vacuous for the empty family, which is relatively $\kappa$-spread for every $\kappa$, and the family $\{\emptyset\}$ is relatively $\kappa$-spread as well; results that produce members of a spread family therefore assume $\mathcal F$ nonempty, and results that produce disjoint members assume in addition that its members are nonempty.
+
 ## Sources
 
 - K. Frankston, J. Kahn, B. Narayanan and J. Park, "Thresholds versus fractional expectation-thresholds", *Annals of Mathematics* 194(2) (2021), arXiv:1910.13433v2, p. 3, display (4) and the following paragraph.
