@@ -16,6 +16,12 @@ See [Exponential rate of the infectious hosts in the vector-borne SEIRS model](e
 
 The source's claims beyond the statement above. The number $P$ lies in $(0,1]$; see [Range of the expected survival probability in the vector-borne SEIRS model](range-of-the-expected-survival-probability-in-the-vector-borne-seirs-model.md). It is the expected value of $e^{-(\mu_v T_1 + \mu T_2)}$ if $T_1$ and $T_2$ are independent, and is called the expected survival probability rate (ESPR) of the parasite over its life cycle (not read; unverified). A large basic reproduction number does not by itself sustain transmission: if $P < 1/R_0^*$, the infection still dies out.
 
+## Proof sketch
+
+(outline; not compared with the source's proof)
+
+Since $P \le 1$, both conditions make $\beta P - (\mu + d + \alpha)$ negative. Then the number $\lambda^*$ of the page [Exponential rate of the infectious hosts in the vector-borne SEIRS model](exponential-rate-of-the-infectious-hosts-in-the-vector-borne-seirs-model.md) is negative, and it is an upper bound for $\limsup_{t\to\infty}\frac1t\log I(t)$.
+
 ## Sources
 
 - Divine Wanduku, "Some asymptotic properties of SEIRS models with nonlinear incidence and random delays", arXiv:1809.08951 (2018), Section 2 (model and Assumption 2.1, Definition 2.1), Theorems 3.1–3.3, Lemma 4.1 and Theorem 4.1 (extinction), Theorems 5.1–5.2, Lemma 6.1 and Theorem 6.1 (permanence), <https://doi.org/10.48550/arXiv.1809.08951>. Published version: Divine Wanduku, B. O. Oluyede, Nonlinear Analysis: Modelling and Control 25(3) (2020), 461–481, <https://doi.org/10.15388/namc.2020.25.16660>; locators above refer to the arXiv version.

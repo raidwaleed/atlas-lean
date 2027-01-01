@@ -12,6 +12,14 @@ $$\limsup_{t\to\infty}\frac{1}{t}\log I(t) \le \lambda^*.$$
 
 See [Extinction in a vector-borne SEIRS model with random delays](extinction-and-permanence-in-a-vector-borne-seirs-model-with-random-delays.md) for conditions under which $I(t) \to 0$.
 
+## Remarks
+
+Let $P$ be the double integral above at $\lambda = 0$, and let $R_0^* = \beta/(\mu + d + \alpha)$. If $R_0^* P \ge 1$, then every positive solution also satisfies
+
+$$\limsup_{t\to\infty}\frac{1}{t}\log I(t) \le \beta\,\frac{B}{\mu}\,P - (\mu + d + \alpha) = (\mu + d + \alpha)(R_0^* P - 1),$$
+
+since then $\lambda^* \ge 0$, so the double integral at $\lambda = \lambda^*$ is at most $P$. For $R_0^* P < 1$ this bound can fail. This is not part of the formal statement.
+
 ## Sources
 
 - Divine Wanduku, "Some asymptotic properties of SEIRS models with nonlinear incidence and random delays", arXiv:1809.08951 (2018), Section 2 (model and Assumption 2.1, Definition 2.1), Lemma 4.1 and Theorem 4.1 (extinction) (not read; unverified), <https://doi.org/10.48550/arXiv.1809.08951>. Published version: Divine Wanduku, B. O. Oluyede, Nonlinear Analysis: Modelling and Control 25(3) (2020), 461–481, <https://doi.org/10.15388/namc.2020.25.16660>; locators above refer to the arXiv version. The bound by $\lambda^*$ is derived here; it takes the place of another bound that was credited to the source.
