@@ -14,23 +14,17 @@ $$\lvert G\backslash S_n/S_\lambda\rvert=\frac1{\lvert G\rvert}\sum_{g\in G}\lve
 
 where $Z(G)=\frac1{\lvert G\rvert}\sum_{g\in G}\prod_k s_k^{c_k(g)}$ and $c_k(g)$ is the number of $k$-cycles of $g$.
 
-For example, for the tetrahedral skeleton with $G$ the rotation group $A_4$ and $\lambda=(1,1,1,1)$ there are $\lvert A_4\backslash S_4\rvert=2$ isomers, the two enantiomers of a stereocentre $\mathrm{Cabcd}$.
+For example, for the tetrahedral skeleton with $G$ the rotation group $A_4$ and $\lambda=(1,1,1,1)$ there are $\lvert A_4\backslash S_4\rvert=2$ isomers.
 
-## Context
+## Remarks
 
-Graduate mathematical chemistry. Ruch, Hässelbarth and Richter proposed double cosets as the class concept and nomenclature principle for isomers, unifying constitutional and stereochemical isomerism; the counting formula recovers Pólya's enumeration for a fixed content of ligands.
-
-## Depends on
-
-- [Ligand assignments for a molecular skeleton](ligand-assignments-for-molecular-skeleton.md)
-
-## Proof depends on
-
-- [Burnside's lemma: counting orbits by fixed points](../../../GroupTheory/permutation-groups/finite-permutation-groups/burnside-s-lemma/burnside-lemma.md)
+The source's claims beyond the statement above. With four distinct achiral ligands, the two isomers of the example are the two enantiomers of a stereocentre $\mathrm{Cabcd}$. Ruch, Hässelbarth and Richter proposed double cosets as the class concept and nomenclature principle for isomers, unifying constitutional and stereochemical isomerism; the counting formula recovers Pólya's enumeration for a fixed content of ligands.
 
 ## Proof sketch
 
 $S_n$ acts transitively on $\Omega_\lambda$ by $\pi\cdot f=f\circ\pi^{-1}$ with stabilizer $S_\lambda$ at $f_0$, giving the equivariant bijection; restricting the left action to $G$, orbits on $S_n/S_\lambda$ are double cosets. The stabilizer of $\pi S_\lambda$ in $G$ is $G\cap\pi S_\lambda\pi^{-1}$, and the double coset $G\pi S_\lambda$ is the union of the $G$-orbit of $\pi S_\lambda$, of size $[G:G\cap\pi S_\lambda\pi^{-1}]$, each coset having $\lvert S_\lambda\rvert$ elements. Burnside's lemma gives the average number of fixed points, and a map is fixed by $g$ iff it is constant on the cycles of $g$, whose generating function by content is $\prod_k(x_1^k+\dots+x_m^k)^{c_k(g)}$.
+
+The proof uses [Burnside's lemma: counting orbits by fixed points](../../../GroupTheory/permutation-groups/finite-permutation-groups/burnside-s-lemma/burnside-lemma.md).
 
 ## Sources
 
