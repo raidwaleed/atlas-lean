@@ -9,9 +9,21 @@ $$
             \mid \Diamond\varphi \mid \mathsf r\varphi.
 $$
 
-The other Boolean connectives and $\Box$ are abbreviations. A model is a single-relation
-Kripke model $(W,R,V)$ together with a memory $S\subseteq W$. The clauses for letters,
-negation, conjunction and $\Diamond$ are the ordinary modal ones with the memory unchanged.
+The other Boolean connectives and $\Box$ are abbreviations; they are not part of the formal
+statement. A model is a single-relation [Kripke model](../../kripke-semantics/kripke-model.md)
+$(W,R,V)$ together with a memory $S\subseteq W$. The clauses for letters,
+negation, conjunction and $\Diamond$ are the ordinary modal ones with the memory unchanged
+(see [Satisfaction in a Kripke model](../../kripke-semantics/satisfies.md)): with $M=(W,R,V,S)$ and $w\in W$,
+
+$$
+\begin{aligned}
+M,w\models p &\quad\Longleftrightarrow\quad w\in V(p),\\
+M,w\models\neg\varphi &\quad\Longleftrightarrow\quad M,w\not\models\varphi,\\
+M,w\models\varphi\wedge\psi &\quad\Longleftrightarrow\quad M,w\models\varphi\ \text{ and }\ M,w\models\psi,\\
+M,w\models\Diamond\varphi &\quad\Longleftrightarrow\quad M,v\models\varphi\ \text{ for some } v\in W \text{ with } w\mathrel{R}v.
+\end{aligned}
+$$
+
 The new clauses at $w\in W$ are
 
 $$
@@ -24,15 +36,6 @@ $$
 
 A formula is satisfiable if it holds at some world of some such model **with initially empty
 memory**. Remembering a world does not move the evaluation to another world.
-
-## Depends on
-
-- [Kripke model](../../kripke-semantics/kripke-model.md)
-- [Satisfaction in a Kripke model](../../kripke-semantics/satisfies.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
