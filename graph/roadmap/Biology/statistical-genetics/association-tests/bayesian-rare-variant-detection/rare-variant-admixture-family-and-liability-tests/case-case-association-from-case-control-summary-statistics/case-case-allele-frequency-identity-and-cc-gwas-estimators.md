@@ -14,13 +14,13 @@ whose weights depend only on the prevalences. Its expectation is zero at any SNP
 
 $$\hat\beta^{\mathrm{OLS}}_{A1B1} = \omega_{A1A0}\,\hat\beta_{A1A0} + \omega_{B1B0}\,\hat\beta_{B1B0}$$
 
-are the coefficients of the population regression of the true $\beta_{A1B1}$ on the two estimates, minimizing $\mathbb E[(\hat\beta_{A1B1} - \beta_{A1B1})^2]$; they satisfy $\omega_{A1A0} > 0 > \omega_{B1B0}$ and tend to the exact weights as the sample sizes grow.
+are the coefficients of the population regression of the true $\beta_{A1B1}$ on the two estimates, minimizing $\mathbb E[(\hat\beta_{A1B1} - \beta_{A1B1})^2]$; they tend to the exact weights as the sample sizes grow, so that $\omega_{A1A0} > 0 > \omega_{B1B0}$ for large samples, but not for every choice of heritabilities, genetic correlation and sampling errors.
 
 **Decision rule.** A SNP is called when it reaches $P < 5\times10^{-8}$ with the OLS weights and $P < 10^{-4}$ with the exact weights; the method is intended for $r_g < 0.8$.
 
 ## Expansion
 
-The identity is the law of total probability for the allele frequency split by disease status. The OLS weights shrink noisy case–control estimates toward the prior covariance of true effects and maximize power, but at a stress-test SNP finite-sample weights need not cancel the two disorder effects, which the exact component guards against. Because $\omega_{B1B0} < 0$, shared controls induce a positive error covariance that cancels in the difference and lowers the standard error, so control overlap increases power.
+The identity is the law of total probability for the allele frequency split by disease status. The OLS weights shrink noisy case–control estimates toward the prior covariance of true effects and maximize power, but at a stress-test SNP finite-sample weights need not cancel the two disorder effects, which the exact component guards against. When $\omega_{A1A0} > 0 > \omega_{B1B0}$, as for large samples, shared controls induce a positive error covariance that cancels in the difference and lowers the standard error, so control overlap increases power.
 
 ## Sources
 
