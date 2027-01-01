@@ -1,6 +1,6 @@
 # Likelihood-ratio Chernoff bound in Bhattacharyya and Hellinger form
 
-Let $p, q$ be probability distributions on a countable set $X$, with Bhattacharyya coefficient $\mathrm{BC}(p,q) = \sum_x \sqrt{p(x)q(x)}$, and let $h(p,q)$ be their [Hellinger distance](../../../convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist.md). Then $h^2(p,q) = 1 - \mathrm{BC}(p,q)$. If $n \ge 0$ is an integer and $x_1, \dots, x_n$ are i.i.d. from $p$, then
+Let $p, q$ be probability distributions on a countable set $X$, with Bhattacharyya coefficient $\mathrm{BC}(p,q) = \sum_x \sqrt{p(x)q(x)}$, and let $h(p,q)$ be their [Hellinger distance](../../../convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist.md). Then $h^2(p,q) = 1 - \mathrm{BC}(p,q)$ (so $0 \le h \le 1$). If $n \ge 0$ is an integer and $x_1, \dots, x_n$ are i.i.d. from $p$, then
 
 $$
 \Pr\Bigl[\prod_{i=1}^n p(x_i) \le \prod_{i=1}^n q(x_i)\Bigr] \le \mathrm{BC}(p,q)^n \le \exp\bigl(-n\,h^2(p,q)\bigr).

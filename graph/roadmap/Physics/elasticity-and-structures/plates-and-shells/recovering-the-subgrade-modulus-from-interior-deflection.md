@@ -15,13 +15,19 @@ $$
 k=\frac{12(1-\nu^2)}{Eh^3}\left(\frac{P}{8z_i}\right)^2.
 $$
 
+The input is the model value for zero contact radius, not an arbitrary measured deflection.
+
 ## Proof sketch
 
 Put $D=Eh^3/(12(1-\nu^2))$, which is positive. Then $\ell$ is the positive fourth root of $D/k$, and [Inverting the scalar point-load law](invert-the-point-load-law.md) for the rigidity $D$ gives both assertions.
 
 ## Related results
 
-- [A point load on an infinite plate with local elastic support](infinite-plate-under-a-point-load.md)
+- [A point load on an infinite plate with local elastic support](infinite-plate-under-a-point-load.md): for rigidity $D=Eh^3/(12(1-\nu^2))$, this addresses the centre value under an explicit equation on the plane. The scalar inversion above takes that value as an input.
+
+## Remarks
+
+The infinite-plane equation alone gives no finite-slab error bound.
 
 ## Sources
 

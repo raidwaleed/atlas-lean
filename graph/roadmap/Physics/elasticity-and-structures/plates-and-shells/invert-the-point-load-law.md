@@ -12,6 +12,8 @@ $$
 z\longmapsto \frac{1}{D}\left(\frac{P}{8z}\right)^2.
 $$
 
+This is an algebraic assertion about the specified law.
+
 ## Proof sketch
 
 For $k>0$ one has $k\ell^2=k\sqrt{D/k}=\sqrt{Dk}$, so the map is $k\mapsto P/(8\sqrt{Dk})$ and has positive values. For $k,z>0$ the equation $z=P/(8\sqrt{Dk})$ is equivalent to $\sqrt{Dk}=P/(8z)$ and, as both sides are positive, to $Dk=(P/(8z))^2$.
