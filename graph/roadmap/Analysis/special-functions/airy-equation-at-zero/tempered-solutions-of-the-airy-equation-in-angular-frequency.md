@@ -39,6 +39,8 @@ The equality on the right is in $\mathcal S'(\mathbb R)$: the bounded function a
 
 - Multiplication by either cubic phase $\exp(\pm i\xi^3/3)$ on Schwartz tests and its product rule on the dual.
 - Constancy of a tempered distribution with zero derivative on the line, using Schwartz primitives of tests with integral zero.
+- Derivative rules for the transform above on $\mathcal S'(\mathbb R)$: $\widehat{y'}=i\xi\,\widehat y$ and $\widehat{xy}=i\,(\widehat y)'$.
+- Multiplication by any smooth function whose derivatives all grow at most polynomially is continuous on $\mathcal S(\mathbb R)$, hence acts on $\mathcal S'(\mathbb R)$, with the product rule for derivatives. The cubic phases are a special case.
 
 ## Sources
 
