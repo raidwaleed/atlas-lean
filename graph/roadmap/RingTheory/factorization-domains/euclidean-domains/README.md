@@ -15,6 +15,8 @@ Mathematics Subject Classification (MSC2020): 13F07.
 - [A natural-number Euclidean function on an integral domain](euclidean-division.md)
 - [Minimal Euclidean norms and their order types](minimal-euclidean-norms-and-their-order-types/README.md)
 - [The Euclidean algorithm for a pair of elements](euclidean-algorithm.md)
+- [Euclidean functions on finite products of rings](euclidean-functions-on-finite-products.md)
+- [Euclidean functions on localizations](euclidean-functions-on-localizations.md)
 - [Obstruction to multiplicative Euclidean norms](obstruction-to-multiplicative-euclidean-norms/README.md)
 - [Euclidean division in the Gaussian integers](gaussian-euclidean.md)
 - [Minimal Euclidean function of the Gaussian integers](minimal-euclidean-function-of-gaussian-integers/README.md)
