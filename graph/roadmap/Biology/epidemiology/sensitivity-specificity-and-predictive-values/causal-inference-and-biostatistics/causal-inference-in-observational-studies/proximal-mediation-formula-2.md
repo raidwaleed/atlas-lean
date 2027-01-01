@@ -21,7 +21,13 @@ variables, and integrability of the target means make explicit the function clas
 expectations used in the conditional-expectation argument. No uniqueness of either bridge is
 assumed.
 
-**Proof idea.** For the discrete case, apply the proxy independences and iterated expectation in each relevant stratum: the discrepancy between the latent conditional means is a function of $U$ whose conditional expectation given $Z$ vanishes. Stratum-wise completeness makes this discrepancy zero for each bridge equation. Conditional on $(U,X)$, average the arm-1 outcome regression over the arm-0 mediator law; the two latent bridge equations and the proxy independences identify this average with $E[h_0(W,X)\mid U,X]$. Averaging gives the claimed cross-world mean.
+## Proof sketch
+
+Completeness lets one pass from the observable equations conditional on $Z$ to the latent equations conditional on $U$: their
+difference is a function of $U$ whose conditional mean given $Z$ vanishes. Conditional on $(U, X)$ the classical assumptions of
+Pearl's mediation formula hold, and $h_1$ plays the role of $E(Y\mid U, A=1, M, X)$ integrated against the mediator law under
+$A = 0$, which the nested bridge $h_0$ encodes; averaging $h_0(W,X)$ over $(W, X)$ then averages over $U$. (Dukes, Shpitser and Tchetgen
+Tchetgen 2023, published edition: Assumptions 1–6, Theorem 1 and Equations 2–6 (not read; unverified).)
 
 ## Remarks
 
