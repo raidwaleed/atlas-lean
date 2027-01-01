@@ -35,9 +35,11 @@ def fires (A B S : Finset I) := (∃ i∈S,i∈A) ∧ ∃ j∈S,j∈B
 /-- **Single and paired marks classify all two-slot observations.** For finite
 neighborhoods, singleton queries determine their intersection. Outside it, a pair succeeds
 exactly when its members lie on opposite exclusive sides. If neither neighborhood contains
-the other, these tests recover both neighborhoods up to exchange. With nested neighborhoods
-only the intersection is determined, and any finite superset of it can be the other
-neighborhood. This characterizes equality of readouts for arbitrary mark sets, even if empty.
+the other, these tests recover both neighborhoods up to exchange. When the neighborhoods are
+nested, the query fires exactly when the marked set meets the smaller one, which is their
+intersection. Any finite superset of that intersection can serve as the other neighborhood without
+changing the readout. This characterizes equality of readouts for arbitrary mark sets, even if
+empty.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, dictionary addressing and collisions, pp. 66–67. Vadhan studies dictionary lookup and
