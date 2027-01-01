@@ -13,6 +13,10 @@ $$
 
 proved by placing probability mass $1 - 16\varepsilon$ on a fixed anchor point $x_0 \notin A$ and distributing the remaining $16\varepsilon$ mass uniformly over $A^c \setminus \{x_0\}$ (so a proper learner observing only $*$ labels must still guess a half-sized set $A$).
 
+## Remarks
+
+The source's claims beyond the statement above. There exists an improperly PAC-learnable class with no proper PAC learner (Daniely–Shalev-Shwartz, Theorem 1, last item).
+
 ## Depends on
 
 - [Proper and improper PAC learners and sample complexity](proper-and-improper-pac-sample-complexity.md)
