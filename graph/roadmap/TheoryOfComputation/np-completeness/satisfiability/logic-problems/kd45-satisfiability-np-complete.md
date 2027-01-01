@@ -1,22 +1,16 @@
 # KD45 SATISFIABILITY is NP-complete
 
-The decision problem KD45 SATISFIABILITY belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
+The decision problem [KD45 SATISFIABILITY](kd45-satisfiability-dec.md) belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
+
+Instance: a number $n$ and a formula $\varphi$ of propositional modal logic with one box operator, built from the atoms $u_0, \dots, u_{n-1}$ by conjunction, negation and box (given in postfix notation). Question: is $\varphi$ true at some world of some Kripke model whose accessibility relation is serial (every world has a successor), transitive and Euclidean (if $w R v$ and $w R v'$ then $v R v'$)?
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
+## Proof sketch
+
+(derived here from the prerequisites; not the source's proof)
+
 The proof has two independent parts: [KD45 SATISFIABILITY (single-agent belief) belongs to NP](kd45-satisfiability-mem-np.md), and [SAT reduces to KD45 SATISFIABILITY (single-agent belief)](sat-dec-poly-many-one-red-kd45-satisfiab.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
-
-## Depends on
-
-- [Kd45 Satisfiability Dec](kd45-satisfiability-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
-
-## Proof depends on
-
-- [KD45 SATISFIABILITY (single-agent belief) belongs to NP](kd45-satisfiability-mem-np.md)
-- [SAT reduces to KD45 SATISFIABILITY (single-agent belief)](sat-dec-poly-many-one-red-kd45-satisfiab.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
