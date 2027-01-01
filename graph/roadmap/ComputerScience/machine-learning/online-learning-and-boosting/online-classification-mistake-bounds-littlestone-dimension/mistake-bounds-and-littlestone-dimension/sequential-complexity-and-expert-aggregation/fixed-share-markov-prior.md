@@ -1,14 +1,12 @@
 # The Fixed-Share Markov prior on expert sequences
 
-Let $N,T \ge 1$ be integers and $0 \le \alpha \le 1$. The Fixed-Share prior on sequences of $T$ experts from $E = \{1,\ldots,N\}$ starts with a uniform draw. At each subsequent round, keep the previous expert with probability $1-\alpha$ and otherwise draw uniformly from all of $E$, including the previous expert.
-
-With rows indexed by the previous expert $i$ and columns by the next expert $j$, the transition matrix is
+Let $N,T \ge 1$ be integers and $\alpha$ a real number, the share rate. Let $E=\{1,\ldots,N\}$ be the set of experts, and let
 
 $$
-P_\alpha(i,j) = (1-\alpha)\mathbf{1}_{\{i=j\}} + \frac{\alpha}{N}.
+P_\alpha(i,j) = (1-\alpha)\mathbf{1}_{\{i=j\}} + \frac{\alpha}{N}
 $$
 
-The prior mass of $a=(a_1,\ldots,a_T)\in E^T$ is
+be the [Fixed-Share transition weights](fixed-share-transition-weights.md). The *Fixed-Share prior* gives the sequence $a=(a_1,\ldots,a_T)\in E^T$ the mass
 
 $$
 \pi_\alpha(a) = \frac{1}{N}\prod_{t=2}^T P_\alpha(a_{t-1},a_t),
@@ -16,13 +14,11 @@ $$
 
 where the product is $1$ when $T=1$.
 
-## Depends on
+See [Prior mass of an expert sequence under Fixed-Share](fixed-share-sequence-probability.md) for this mass in terms of the number of changes of expert.
 
-- [Stochastic matrix](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
+## Remarks
 
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. For $0\le\alpha\le1$, $\pi_\alpha(a)$ is the probability of the sequence $a$ when the first expert is drawn uniformly from $E$ and, at each subsequent round, the previous expert is kept with probability $1-\alpha$ and otherwise an expert is drawn uniformly from all of $E$, including the previous one.
 
 ## Sources
 

@@ -1,27 +1,23 @@
 # Tuning the Fixed-Share penalty to the number of switches
 
-Let $N\ge 1$ and $T\ge 2$ be integers, let $k$ be an integer with $0<k<T-1$, and let $\eta>0$. For $N$ experts, $T$ rounds and $k$ switches, consider the penalty
+Let $T$ and $k$ be integers with $0<k<T-1$, let $N\ge0$ be an integer and let $\eta>0$. For $N$ experts, $T$ rounds and $k$ switches, consider the [Fixed-Share penalty](fixed-share-penalty.md)
 
 $$
 C(\alpha)=\frac{1}{\eta}\left((k+1)\ln N+k\ln\frac{1}{\alpha}
-  +(T-1-k)\ln\frac{1}{1-\alpha}\right),\qquad 0<\alpha<1.
+  +(T-1-k)\ln\frac{1}{1-\alpha}\right),\qquad 0<\alpha<1,
 $$
 
-It is minimized at $p=k/(T-1)$. With $H(p)=-p\ln p-(1-p)\ln(1-p)$ the binary entropy in nats, the minimum satisfies
+where $\ln0=0$ if $N=0$. It is minimized at $p=k/(T-1)$, which lies in $(0,1)$: for every $0<\alpha<1$,
 
 $$
-C(p)=\frac{(k+1)\ln N+(T-1)H(p)}{\eta}
-\le \frac{(k+1)\ln N+k\ln((T-1)/k)+k}{\eta}.
+C(p)\le C(\alpha).
 $$
 
-## Depends on
+See [Value of the Fixed-Share penalty at the tuned share rate](fixed-share-penalty-at-the-tuned-rate.md) for $C(p)$ in terms of the binary entropy, and [Upper bound for the Fixed-Share penalty at the tuned share rate](fixed-share-penalty-upper-bound.md) for a bound without the entropy.
 
-- [Entropy of two complementary probabilities](../../../../../../InformationTheory/entropy-and-mutual-information/binary-entropy/entropy-of-two-complementary-probabilities.md)
-- [Real logarithm](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+## Proof sketch
 
-## Proof depends on
-
-- [Gibbs' inequality](../../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy-le-cross-entropy.md)
+Let $H(p)=-p\ln p-(1-p)\ln(1-p)$. [Gibbs' inequality](../../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy-le-cross-entropy.md) for the laws $(p,1-p)$ and $(\alpha,1-\alpha)$ gives, in nats, $H(p)\le p\ln(1/\alpha)+(1-p)\ln(1/(1-\alpha))$, with equality for $\alpha=p$. Multiply by $T-1$, add $(k+1)\ln N$ and divide by $\eta$.
 
 ## Sources
 

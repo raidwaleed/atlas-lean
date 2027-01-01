@@ -30,7 +30,8 @@ For $T \ge 2$ and $0 < k < T - 1$, the choice $\alpha = k/(T - 1) \in (0, 1)$ gi
 - [The Fixed-Share Markov prior on expert sequences](fixed-share-markov-prior.md)
 - [Fixed-Share weights are marginals of exponential weights on sequences](fixed-share-sequence-weights.md)
 - [Prior mass of an expert sequence under Fixed-Share](fixed-share-sequence-probability.md)
-- [Tuning the Fixed-Share penalty to the number of switches](fixed-share-rate-tuning.md)
+- [Lower bound for the prior mass of an expert sequence under Fixed-Share](fixed-share-sequence-probability-lower-bound.md)
+- [Upper bound for the Fixed-Share penalty at the tuned share rate](fixed-share-penalty-upper-bound.md)
 - [Vovk's aggregating algorithm achieves ln N regret for mixable losses](aggregating-algorithm-for-mixable-losses.md)
 
 ## Sources
