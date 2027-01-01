@@ -12,7 +12,7 @@ where
 - $u$ is the random polygenic background effect, $Z$ its incidence matrix, with $\operatorname{Var}(u) = 2K\,V_g$, where $K$ is the matrix of relative kinship coefficients and $V_g$ the genetic variance;
 - $e$ is the residual, $\operatorname{Var}(e) = R\,V_R$ (with $R = I$ in the original analyses), independent of $u$.
 
-Thus $\operatorname{Var}(y) = V = 2ZKZ^\top V_g + R V_R$. For known variance components, the fixed effects $(\beta, \alpha, v)$ are estimated by generalized least squares with weight $V^{-1}$, equivalently from Henderson's mixed-model equations, and the marker is tested through $H_0: \alpha = 0$. Dropping $Qv$ gives the K model, dropping $Zu$ gives the Q model (ordinary least squares), and dropping both gives the naive single-marker test.
+Thus $\operatorname{Var}(y) = V = 2ZKZ^\top V_g + R V_R$. For known variance components, and with the fixed-effect design $W = [X\ S\ Q]$ of full column rank (the membership proportions in each row of $Q$ sum to one, so when $X$ contains an intercept one column of $Q$ is dropped), the fixed effects $(\beta, \alpha, v)$ are estimated by generalized least squares with weight $V^{-1}$, equivalently from Henderson's mixed-model equations, and the marker is tested through $H_0: \alpha = 0$. Dropping $Qv$ gives the K model, dropping $Zu$ gives the Q model (ordinary least squares when $R = I$), and dropping both gives the naive single-marker test.
 
 ## Depends on
 
