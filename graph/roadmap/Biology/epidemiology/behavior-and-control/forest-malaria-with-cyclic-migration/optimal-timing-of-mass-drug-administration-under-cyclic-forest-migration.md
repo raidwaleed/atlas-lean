@@ -22,19 +22,19 @@ $$I_M(t) = M - \frac{M}{1+\epsilon}\exp\left(\int_0^t\big[A_1(\tau)\lambda_1(\ta
 
 $$AP(s) = \int_0^{2\pi/\omega}\tilde I_M(s+k, s)\,dk$$
 
-be the aggregate prevalence over the first cycle after treatment, for $s \in [T, T + 2\pi/\omega]$ with $T \gg 1$ the start of a movement period. Write $S = Mu\,(w^{(1)}_{-1} + w^{(1)}_1) + (N + Mu)(w^{(2)}_{-1} + w^{(2)}_1)$ and $D = Mu\,(w^{(1)}_1 - w^{(1)}_{-1}) + (N + Mu)(w^{(2)}_1 - w^{(2)}_{-1})$. For $\omega$ large and $p_{\mathrm{blood}}, p_{\mathrm{rad}}$ close to $1$, the time $s$ minimizing $AP(s)$ is the unique $s$ with $s - T \in [0, 2\pi/\omega)$ such that
+be the aggregate prevalence over the first cycle after treatment, for $s \in [T, T + 2\pi/\omega]$ with $T \gg 1$ the start of a movement period. Write $S = Mu\,(w^{(1)}_{-1} + w^{(1)}_1) + (N + Mu)(w^{(2)}_{-1} + w^{(2)}_1)$ and $D = Mu\,(w^{(1)}_1 - w^{(1)}_{-1}) + (N + Mu)(w^{(2)}_1 - w^{(2)}_{-1})$. For $\omega$ large, $|v|$ small and $p_{\mathrm{blood}}, p_{\mathrm{rad}}$ close to $1$, replace $AP(s)$ by its leading-order approximation, a constant plus a sinusoid in $\omega(s-T)$; at finite parameters the exact minimizer of $AP(s)$ can differ from that of the sinusoid. The time $s$ minimizing the sinusoid is the unique $s$ with $s - T \in [0, 2\pi/\omega)$ such that
 
-$$\tan\big(\omega(s - T)\big) = -\frac{S}{\mathrm{i}D}$$
+$$S\cos\big(\omega(s-T)\big) + \mathrm{i}D\sin\big(\omega(s-T)\big) = 0$$
 
-and the constraint (29) of the source holds,
+(that is, $\tan(\omega(s-T)) = -S/(\mathrm{i}D)$ when $D \ne 0$) and
 
-$$-S\sin\big(\omega(s-T)\big) + \mathrm{i}\big[Mu\,(w^{(1)}_1 - w^{(1)}_{-1}) - (N + Mu)(w^{(2)}_1 - w^{(2)}_{-1})\big]\cos\big(\omega(s-T)\big) < 0 .$$
+$$-S\sin\big(\omega(s-T)\big) + \mathrm{i}D\cos\big(\omega(s-T)\big) < 0 ,$$
 
-Without the constraint the tangent equation has two solutions per period, one for the maximum and one for the minimum. (The source prints a minus sign before the second term in the bracket of (29), where $D$ has a plus sign.) The optimum therefore depends on demography ($M$, $N$, $u$) and on the phase of seasonal mosquito infectivity. In the source's numerical study, with parameters fitted to Vietnamese surveillance data (2011–2015), it moves toward the onset of forest travel as the moving fraction grows and falls about two days before the average departure to the forest; these are numerical observations, not part of the theorem.
+provided that $S$ and $D$ are not both $0$ (assumed here; source not consulted). Without the constraint this equation has two solutions per period, one for the maximum and one for the minimum. (The source's constraint (29) has, in place of $D$, the expression for $D$ with a minus sign before its second term; with that sign the constraint can select the maximum.) The optimum therefore depends on demography ($M$, $N$, $u$) and on the phase of seasonal mosquito infectivity. In the source's numerical study, with parameters fitted to Vietnamese surveillance data (2011–2015), it moves toward the onset of forest travel as the moving fraction grows and falls about two days before the average departure to the forest; these are numerical observations, not part of the theorem.
 
 ## Expansion
 
-When infection pressure is small, the probability that a moving individual remains uninfected is an exponential of the accumulated, hypnozoite-weighted force of infection along their trajectory between patches, which gives the formula for $I_M$. Treating at time $s$ removes infections in proportion to the instantaneous human reservoir; with first-order Fourier approximations, the averaged post-treatment infectivity is a sinusoid in $\omega(s - T)$ whose stationary points solve the stated tangent equation, and the sign constraint selects the minimum. The weights $Mu$ and $N + Mu$ come from how the stationary and moving populations sample the two mosquito populations.
+When infection pressure is small, the probability that a moving individual remains uninfected is an exponential of the accumulated, hypnozoite-weighted force of infection along their trajectory between patches, which gives the formula for $I_M$. Treating at time $s$ removes infections in proportion to the instantaneous human reservoir; with first-order Fourier approximations, the averaged post-treatment infectivity is a sinusoid in $\omega(s - T)$ whose stationary points solve the stated stationarity equation, and the sign constraint selects the minimum. The weights $Mu$ and $N + Mu$ come from how the stationary and moving populations sample the two mosquito populations.
 
 ## Sources
 
