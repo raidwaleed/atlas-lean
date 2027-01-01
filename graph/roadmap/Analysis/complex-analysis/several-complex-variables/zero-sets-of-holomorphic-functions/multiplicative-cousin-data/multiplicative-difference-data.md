@@ -21,4 +21,4 @@ For multiplicative Cousin data, $U$ is open, as a union of open sets. Each $h_{i
 
 ## Related topics
 
-- [Hermitian holomorphic line bundles in local frames](../../../../../AlgebraicGeometry/arakelov-geometry/arithmetic-positivity-and-volumes/hermitian-lines.md): its nonzero changes of frame satisfy a multiplicative cocycle identity, but its metric compatibility is not an assumption on Cousin data.
+- [Hermitian holomorphic line bundles in local frames](../../../../../AlgebraicGeometry/arakelov-geometry/arithmetic-positivity-and-volumes/hermitian-lines.md): its nonzero changes of frame satisfy a multiplicative cocycle identity, but its metric compatibility is not an assumption on Cousin data, and it does not assert that all such data split.
