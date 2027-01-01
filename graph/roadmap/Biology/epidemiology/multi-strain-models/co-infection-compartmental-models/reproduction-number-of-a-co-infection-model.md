@@ -15,7 +15,7 @@ in the ordering $(Z_1, Z_2, Z_{12})$, hence the basic (or control) reproduction 
 
 $$\mathcal{R}_0 = \max\{\mathcal{R}_1, \mathcal{R}_2\},$$
 
-and by the van den Driessche–Watmough theorem, whose hypotheses include the stability of the disease-free dynamics above, the disease-free equilibrium is locally asymptotically stable if $\mathcal{R}_0 < 1$ and unstable if $\mathcal{R}_0 > 1$. The value of $\mathcal{R}_0$ does not use that hypothesis.
+and by the van den Driessche–Watmough theorem, whose hypotheses include the stability of the disease-free dynamics above, the disease-free equilibrium is locally asymptotically stable if $\mathcal{R}_0 < 1$ and unstable if $\mathcal{R}_0 > 1$. The value of $\mathcal{R}_0$ does not use that hypothesis, and neither does the instability if $\mathcal{R}_0 > 1$: the infected rows of the Jacobian at $x^0$ vanish in the uninfected directions, so $F - V$ is a diagonal block of it, and $\mathcal{R}_0 > 1$ gives $F - V$ an [eigenvalue with positive real part](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md) (derived here, not stated in the source).
 
 **Examples.**
 
