@@ -21,7 +21,7 @@ $$m_{\mathrm{tree}}(N_1, N_2) = \frac{\sum_{e \in C} w(e)}{|C|}$$
 
 does not depend on the choice of $C$. This tie rule is a convention of this page; the source's definition does not resolve ties.
 
-All three measures vanish when $N_1 = N_2$ and are symmetric, but the tree- and cluster-based measures are not metrics on the class of all rooted networks: two non-isomorphic networks can display the same trees and clusters, and so be at tree- and cluster-distance $0$.
+All three measures vanish when $N_1 = N_2$ and are symmetric, but none is a metric on the class of all rooted networks: two non-isomorphic networks can display the same trees and clusters, and so be at tree- and cluster-distance $0$.
 
 ## Depends on
 
