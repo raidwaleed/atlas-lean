@@ -86,4 +86,32 @@ public theorem triple_overlap_reflection_audit (d : ℝ) (di : d ∈ Set.Ioo (0 
       · change f (p 2)=0; linarith only [a,b,c]
     · intro h; have z i : f (p i)=0 := sub_eq_zero.mpr (h i); simp only [z,add_zero,and_self]
 
+/-- **Two triple-overlap audits never suffice, full contamination included.**
+A common contamination reports every bit positive with probability $0<d≤1$. Otherwise the bits
+are independent, with odds depending on one of three types. An audit reports the probability of
+three positives conditional on at least one positive. A vector $p$ of positive odds passes an
+audit if the reflected vector $d/p$ gives the same report. Audit one of each type and then one
+further triple of types. Whatever that triple is, some $p≠d/p$ passes both audits. For $d=1$
+every report is $1$, so then no set of audits separates $p$ from $d/p$.
+
+Derived here. For $d<1$, `triple_overlap_reflection_audit` gives three audits that suffice. -/
+public theorem triple_overlap_reflection_audit_ambiguity (d : ℝ) (di : d ∈ Set.Ioc (0 : ℝ) 1) :
+    let J := fun x y z : ℝ => let a := x + y + z; let b := x * y + y * z + z * x
+      1 - (1 - d) * ((a + b) / (d + a + b + x * y * z))
+    let B := fun (p : Fin 3 → ℝ) (i j k : Fin 3) => J (p i) (p j) (p k) =
+      J (d / p i) (d / p j) (d / p k)
+    (∀ i j k, ∃ p : Fin 3 → ℝ, (∀ l, 0 < p l) ∧ (∃ l, p l ≠ d / p l) ∧ B p 0 1 2 ∧ B p i j k) ∧
+      (d = 1 → ∀ x y z, J x y z = 1) := by
+  intro J B
+  have full (one : d = 1) x y z : J x y z = 1 := by simp [J, one]
+  refine ⟨?_, full⟩
+  rcases lt_or_eq_of_le di.2 with less | one
+  · exact (triple_overlap_reflection_audit d ⟨di.1, less⟩).1
+  · intro i j k
+    have pass (p : Fin 3 → ℝ) (i j k : Fin 3) : B p i j k :=
+      (full one (p i) (p j) (p k)).trans (full one (d / p i) (d / p j) (d / p k)).symm
+    refine ⟨fun _ => 2, fun _ => two_pos, ⟨0, ?_⟩, pass (fun _ => 2) 0 1 2,
+      pass (fun _ => 2) i j k⟩
+    norm_num [one]
+
 end InformationTheory
