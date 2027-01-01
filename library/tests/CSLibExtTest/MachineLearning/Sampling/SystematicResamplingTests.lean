@@ -14,14 +14,14 @@ import Mathlib.Tactic
 /-!
 # Tests for systematic resampling
 
-* Weights $1/4, 3/4$ and $n = 2$ points: the counts add up to $2$, and the second particle gets one
-  or two copies.
+* Weights $1/4, 3/4$ and $n = 2$ points, for every offset in $(0, 1]$: the counts add up to $2$, and
+  the second particle gets one or two copies.
 * Weights $1/4, 3/4$, values $0, 1$ and $n = 2$: the estimate has mean $3/4$.
 * Four particles of weight $1/4$ with values $0, 1, 0, 1$ and $n = 2$: the mean squared error of
   systematic resampling is $1/4$, twice the variance $1/8$ of the mean of two independent draws.
 
-The last example assumes measurable, mutually independent draws with the uniform law on the four
-particles; every other hypothesis is proved.
+The first example assumes an offset in $(0, 1]$, and the last one measurable, mutually independent
+draws with the uniform law on the four particles; every other hypothesis is proved.
 -/
 
 open MeasureTheory ProbabilityTheory Cslib.MachineLearning.Sampling

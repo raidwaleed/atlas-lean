@@ -32,7 +32,8 @@ import Mathlib.Tactic
 * At $\eta = 1/2$ the factor of the bound lies between $4$ and $8$.
 
 The examples on incentives assume $\eta > 0$ and probability vectors as belief and report, and the
-example on mistakes assumes reports in $[0, 1]$; every other hypothesis is proved.
+examples on the absolute error and on mistakes assume reports in $[0, 1]$; every other hypothesis is
+proved.
 -/
 
 open Finset

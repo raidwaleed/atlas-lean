@@ -19,8 +19,9 @@ The examples show that the profit of the linear Cournot duopoly is the profit of
 linear demand and a constant unit cost, work out three firms with the demand `10 - Q` and the
 unit cost `1`, compare the Cournot and the Walrasian outputs of two such firms, relate the linear
 Walrasian output to the competitive quantity of the linear monopoly model, and show that at least
-two firms and a strictly decreasing demand are needed. The example on the competitive quantity
-takes `N > 0` as hypothesis; every other hypothesis is proved. -/
+two firms and a strictly decreasing demand are needed. The example on one round of
+imitation assumes such a round, and the example on the competitive quantity assumes $N > 0$; every
+other hypothesis is proved. -/
 
 open Domains.Economics.IndustrialOrganization.ImitationOfTheMostProfitable
 

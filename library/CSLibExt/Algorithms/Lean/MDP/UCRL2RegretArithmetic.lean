@@ -29,7 +29,7 @@ $D\ge1$, $0<\delta<1$ and a natural number $T$ of steps.
   below $34 DS\sqrt{AT\log(T/\delta)}$.
 * `sum_le_regretBound`: for $S \ge 2$, $T \ge 2$ and $SA \le T$, the deviation levels
   $\sqrt{2T\log(4T^2/\delta)}$ and $D\sqrt{2T\log(4T^2/\delta)}$, the episode term
-  $DSA\log_2(8T/(SA))$ and the bound of `UCRL2WidthSum` on the confidence widths sum to at most
+  $DSA\log_2(8T/(SA))$ and the bound on the sum of the confidence widths add up to at most
   $34 DS\sqrt{AT\log(T/\delta)}$.
 * `div_le_of_le_regretBound`: a sequence $\Delta$ with $\Delta_T \le T$ for every $T$ and below
   the regret bound for every $T > 1$ has $\Delta_T/T \le \varepsilon$ for every $\varepsilon > 0$

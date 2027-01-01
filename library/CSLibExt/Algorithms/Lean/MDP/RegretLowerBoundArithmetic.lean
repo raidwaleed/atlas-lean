@@ -13,10 +13,11 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Arithmetic of the regret lower bound with a given diameter
 
-The regret lower bound for processes with diameter at most $D$ uses the two families of
-`DiameterNeedleMDPs`: the reward needle when $D \le 49$ and the transition needle when $D \ge 50$.
-`RewardNeedleRegret` and `TransitionNeedleRegret` bound their regret by explicit expressions in the
-parameters. This module chooses the parameters and shows that the expressions are at least
+The regret lower bound for processes with diameter at most $D$ can be proved with two families of
+processes. For $D \le 49$ one state-action pair has a larger mean reward than the others (the reward
+needle); for $D \ge 50$ one pair leads with a larger probability to a state of reward $1$ (the
+transition needle). For each family an explicit expression in the parameters bounds the regret from
+below. This module chooses the parameters and shows that the two expressions are at least
 $0.015\sqrt{DSAT}$.
 
 * `exists_shiftCount` and `le_pow_of_pow_twenty_le`: $B$ shift actions with $5B \le A$ and
@@ -45,7 +46,7 @@ $D'/2 \le \sqrt{DSAT}/400$.
 ## References
 
 * T. Jaksch, R. Ortner and P. Auer, *Near-optimal regret bounds for reinforcement learning*, Journal
-  of Machine Learning Research 11 (2010), 1563–1600, Section 6, with other constants.
+  of Machine Learning Research 11 (2010), 1563–1600, Section 6.
 -/
 
 @[expose] public section

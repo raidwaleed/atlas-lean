@@ -24,7 +24,7 @@ import Mathlib.Tactic.NormNum
   value is $(3/2, 1/2)$ and its robust value is $(1, 0)$, the optimal value minus $1/2$.
 * In the process of the gamble the condition fails: a transition probability is $0 < 1/5$.
 
-Every hypothesis is proved.
+The example at distance $0$ assumes a probability vector; every other hypothesis is proved.
 -/
 
 namespace CSLibExtTest.Algorithms.Lean.MDP.RobustL1Ball

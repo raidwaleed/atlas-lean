@@ -21,8 +21,8 @@ import Mathlib.Tactic
 * For every $c < 3/4$ some chain value is larger than $c$.
 * Two models with independent measurable scores: one of the two win rates is at most $3/4$.
 
-The last example assumes measurable independent scores on a probability space; every other
-hypothesis is proved.
+The example on larger chain values assumes $c < 3/4$, and the last example measurable independent
+scores on a probability space; every other hypothesis is proved.
 -/
 
 open MeasureTheory ProbabilityTheory ProbabilityTheory.ManyModelCycles Real Filter Topology

@@ -261,9 +261,10 @@ section Shift
 /-- **Shift moves: for natural numbers $B$ and $m \ge 1$, the action $b \in \{0, \dots, B - 1\}$
 moves the state $i \in \{0, \dots, m - 1\}$ to $(B i + b) \bmod m$.**
 
-Source: introduced here, for the joining structure of T. Jaksch, R. Ortner and P. Auer,
-*Near-optimal regret bounds for reinforcement learning*, Journal of Machine Learning Research 11
-(2010), 1563–1600, Section 6, where an $A'$-ary tree joins the copies of a two-state process. -/
+Source: introduced here. In the lower bound of T. Jaksch, R. Ortner and P. Auer, *Near-optimal
+regret bounds for reinforcement learning*, Journal of Machine Learning Research 11 (2010),
+1563–1600, Section 6, a tree of actions joins copies of a two-state process; these moves can take
+its place. -/
 def shiftMove (B : ℕ) {m : ℕ} [NeZero m] (i : Fin m) (b : Fin B) : Fin m :=
   ⟨(B * i + b) % m, Nat.mod_lt _ (NeZero.pos m)⟩
 
