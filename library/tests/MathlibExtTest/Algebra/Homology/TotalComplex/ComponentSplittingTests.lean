@@ -53,9 +53,9 @@ private def componentSplit (K L : HomologicalComplex₂ C c₁ c₂) (p : I₁) 
 variable [HasCoproducts.{0} C]
 variable {I₁₂ : Type} (c₁₂ : ComplexShape I₁₂) [TotalComplexShape c₁ c₂ c₁₂]
 
-local instance (K : HomologicalComplex₂ C c₁ c₂) : K.HasTotal c₁₂ := by
-  classical
-  exact hasTotal_of_hasCoproducts c₁₂ K
+-- No decidable equality on `I₁₂` is in scope here, and none is needed.
+local instance (K : HomologicalComplex₂ C c₁ c₂) : K.HasTotal c₁₂ :=
+  hasTotal_of_hasCoproducts c₁₂ K
 
 variable [DecidableEq I₁₂]
 

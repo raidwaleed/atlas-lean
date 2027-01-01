@@ -50,7 +50,13 @@ noncomputable def componentwiseTotalShortComplex :
   ShortComplex.mk (total.map φ c₁₂) (total.map ψ c₁₂)
     (total_comp_eq_zero_of_components c₁₂ φ ψ w)
 
-/-- Every term of the total sequence splits by the given component splittings. -/
+/-- Every term of the total sequence splits by the given component splittings.
+
+In degree `n` the retraction `r` and the section `s` are the maps that are given on each summand
+`(p, q)` by the component maps. If `hpq` says that `(p, q)` has total degree `n`, then
+`K₁.ιTotal c₁₂ p q n hpq ≫ r = (σ p q).r ≫ K₀.ιTotal c₁₂ p q n hpq` and
+`K₂.ιTotal c₁₂ p q n hpq ≫ s = (σ p q).s ≫ K₁.ιTotal c₁₂ p q n hpq`.
+The splittings are given degree by degree; they need not commute with the differentials. -/
 noncomputable def componentwiseTotalDegreeSplitting
     (σ : ∀ p q, (ShortComplex.mk ((φ.f p).f q) ((ψ.f p).f q) (w p q)).Splitting)
     (n : I₁₂) :
