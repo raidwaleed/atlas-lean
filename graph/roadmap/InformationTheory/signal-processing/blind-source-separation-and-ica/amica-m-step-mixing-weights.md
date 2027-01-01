@@ -30,6 +30,8 @@ So $\gamma^+$ and $\alpha^+$ maximize the EM objective $Q(\cdot \mid \Theta)$ ov
 
 The source's claims beyond the statement above. Palmer, Makeig, Kreutz-Delgado and Rao state that optimizing the mixing coefficients in their EM algorithm gives $\gamma_h^{l+1} = \frac{1}{N} \sum_t \hat v_{ht}$ and $\alpha_{hij}^{l+1} = \frac{1}{N \gamma_h^{l+1}} \sum_t \hat r_{hijt}$ (Section 4, Equation (18)); since $N \gamma^{l+1}_h = V_h$ and $\hat r_{hijt} = u_{thij}$, these are $\gamma^+_h$ and $\alpha^+_{hij}$. The source gives no proof that these weights maximize; the inequality is derived here.
 
+The maximizers are unique: equality in the inequality of the lemma holds only for $\gamma' = \gamma^+$ and $\alpha' = \alpha^+$.
+
 ## Sources
 
 - J. A. Palmer, S. Makeig, K. Kreutz-Delgado and B. D. Rao, "Newton method for the ICA mixture model", *Proceedings of the IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)*, 2008, 1805–1808, Section 4, Equation (18), [doi:10.1109/ICASSP.2008.4517982](https://doi.org/10.1109/ICASSP.2008.4517982); authors' copy: <https://sccn.ucsd.edu/~jason/icassp08.pdf>.
