@@ -4,9 +4,9 @@ Consider $p$ SNPs and GWAS of one trait in two populations $j=1,2$ with sample s
 
 Let $c_j=(c_{1j},\ldots,c_{pj})^\top$, let $V_j$ be the $p\times p$ LD (correlation) matrix of population $j$, $h_{gj}^2$ the SNP-heritability and $|c_j|$ the number of causal SNPs in population $j$, and put
 
-$$\sigma_j^2=\frac{n_jh_{gj}^2}{|c_j|}.$$
+$$\sigma_j^2=\frac{n_jh_{gj}^2}{|c_j|}$$
 
-Assuming the z-score vectors $Z_1,Z_2\in\mathbb R^p$ are conditionally independent given $(c_1,c_2)$,
+(the term $\sigma_j^2V_j\operatorname{diag}(c_j)V_j$ is $0$ when $c_j = 0$, since $\sigma_j^2$ is undefined there). Assuming the z-score vectors $Z_1,Z_2\in\mathbb R^p$ are conditionally independent given $(c_1,c_2)$,
 
 $$Z_j\mid c_j\sim\mathrm{MVN}\bigl(0,\ V_j+\sigma_j^2V_j\operatorname{diag}(c_j)V_j\bigr),$$
 
