@@ -4,13 +4,13 @@
 
 $$Y=GY+\Gamma Z+\epsilon,$$
 
-where $G\in\mathbb R^{T\times T}$ is the direct-effect network (zero diagonal: no self-loops; cycles allowed), $\Gamma\in\mathbb R^{T\times S}$ holds direct SNP effects, $\epsilon$ is an error vector (possibly correlated, representing confounding), and $I-G$ is invertible. Then
+where $G\in\mathbb R^{T\times T}$ is the direct-effect network (zero diagonal: no self-loops; cycles allowed), $\Gamma\in\mathbb R^{T\times S}$ holds direct SNP effects, $\epsilon$ is an error vector (possibly correlated, representing confounding), and $I-G$ is invertible. Assume also that every diagonal entry $w_{jj}$ of $W=(I-G)^{-1}$ is nonzero (assumed here; not stated in the source). Then
 
 $$Y=W\Gamma Z+\xi,\qquad \mathbf B=W\Gamma,\quad W=(I-G)^{-1},\quad \xi=W\epsilon,$$
 
 so the marginal (GWAS) effect of $Z_k$ on $Y_i$ is $\beta_{ik}=\sum_j w_{ij}\gamma_{jk}$.
 
-**Theorem (MR effect).** If $Z_k$ is a valid instrument for $Y_j$ to $Y_i$ (for instance $\gamma_{jk}\ne0$ and $\gamma_{lk}=0$ for all $l\ne j$), then
+**Theorem (MR effect).** If $Z_k$ is a valid instrument for $Y_j$ to $Y_i$ (for instance $\gamma_{jk}\ne0$ and $\gamma_{lk}=0$ for all $l\ne j$), so that $\beta_{jk}=w_{jj}\gamma_{jk}\ne0$, then
 
 $$\frac{\beta_{ik}}{\beta_{jk}}=\frac{w_{ij}}{w_{jj}}=:\theta_{ij},$$
 
