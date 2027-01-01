@@ -50,8 +50,9 @@ For a fixed set of variants and fixed numbers $\hat\pi_j\ge0$ and $w_j$, suppose
 hypothesis the vector of the scores $S_j$ of $n$ subjects, divided by $\sqrt n$, converges in distribution as
 $n\to\infty$ to a normal vector with mean $0$ and covariance matrix $V$. Then $Q_{\mathrm{SKAT}}/n$ converges
 in distribution to $\sum_i\lambda_iX_i$ with independent $\chi^2_1$ variables $X_i$ and the eigenvalues
-$\lambda_i$ of $D^{1/2}VD^{1/2}$, where $D=\operatorname{diag}(\hat\pi_jw_j^2)$. This is not part of the
-formal statement.
+$\lambda_i$ of $D^{1/2}VD^{1/2}$, where $D=\operatorname{diag}(\hat\pi_jw_j^2)$. Through the matrix
+$V$ this limit accounts for linkage disequilibrium among the variants. This is not part of the formal
+statement.
 
 ## Sources
 
