@@ -25,6 +25,11 @@ arbitrary floor, it can match the first three levels exactly if and only if
 $(1-q)s<2q-\sqrt{2q}$. Equality at the boundary is not enough. Even below the boundary,
 no such rival matches all four.
 
+Dropping the offset and the scale of the first readout loses nothing. Subtracting its offset only
+shifts the rival's additive constant, which may be any real number. Dividing by its positive scale
+then rescales that constant and the rival's gain, and changes neither the sign of the gain nor the
+pole.
+
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise I.17, p. 178, asks for a sufficient statistic of Poisson counts.
 Proved here: the three-versus-four discrimination boundary for the two counter curves.
