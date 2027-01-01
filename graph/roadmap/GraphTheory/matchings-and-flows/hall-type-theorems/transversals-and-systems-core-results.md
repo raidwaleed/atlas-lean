@@ -15,16 +15,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Ore's defect version of Hall's theorem
-2. Marshall Hall's theorem for infinite families of finite sets
-3. The Ford–Fulkerson criterion for a common transversal of two families
-4. Marshall Hall's lower bound on the number of systems of distinct representatives
-5. The Edmonds–Fulkerson theorem that partial transversals of a family form a matroid
-6. The Aharoni–Haxell condition for systems of disjoint representatives in hypergraphs
-7. Aharoni's theorem on covers of tripartite three-uniform hypergraphs
-8. Drisko's theorem on rainbow matchings in bipartite graphs
+- Ore's defect version of Hall's theorem: [Ore's defect version of Hall's theorem for finite families](ore-defect-version.md)
+- Marshall Hall's theorem for infinite families of finite sets: [Distinct representatives of a family of finite sets](../hall-s-marriage-theorem/distinct-representatives-of-a-family-of-finite-s.md), where the index set may be infinite
+- The Ford–Fulkerson criterion for a common transversal of two families: [Common transversals of two finite families of finite sets](common-transversals-of-two-families.md)
+- Marshall Hall's lower bound on the number of systems of distinct representatives: [Lower bound for the number of systems of distinct representatives](number-of-systems-of-distinct-representatives.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. The Edmonds–Fulkerson theorem that partial transversals of a family form a matroid
+2. The Aharoni–Haxell condition for systems of disjoint representatives in hypergraphs
+3. Aharoni's theorem on covers of tripartite three-uniform hypergraphs
+4. Drisko's theorem on rainbow matchings in bipartite graphs
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
