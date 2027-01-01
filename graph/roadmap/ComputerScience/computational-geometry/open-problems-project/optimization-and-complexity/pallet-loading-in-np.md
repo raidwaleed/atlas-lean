@@ -15,7 +15,7 @@ The question does not assume an answer.
 
 ## Remarks
 
-TOPP 55 reports no established NP membership and disputes earlier membership and hardness arguments (Statement and Appearances, which refer to Nelißen's report for the difficulty).
+TOPP 55 reports no established NP membership and disputes earlier membership and hardness arguments (Statement and Appearances, which refer to Nelißen's report for the difficulty). Besides the short binary input, it names a second difficulty: a feasible packing can be arranged in a complicated way, so it is not clear how to describe one succinctly. This does not prove that there are no short certificates.
 
 ## Sources
 
