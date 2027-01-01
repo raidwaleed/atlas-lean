@@ -198,6 +198,7 @@ theorem_wanted value_binaryExperiment (u₁ u₂ : ℝ) (hu₁ : 0 < u₁) (hu�
 
 /-- **Concentrated experiments and their value.** Let $u_1, u_2 > 0$ and let $F$ be a type
 distribution. In the binary environment of selling information:
+
 * a concentrated binary experiment, given by $\pi_1, \pi_2 \in [0, 1]$ with $\pi_1 = 1$ or
   $\pi_2 = 1$, has $q = \pi_1 u_1 - \pi_2 u_2 \in [-u_2, u_1]$ and is the concentrated
   experiment $E(q)$;

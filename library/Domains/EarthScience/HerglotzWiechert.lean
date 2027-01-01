@@ -654,8 +654,9 @@ epicentral distance (in radians) is
 $\Delta(p) = 2 \int_{r_p}^{R} \frac{p}{r \sqrt{\eta(r)^2 - p^2}} \, dr$, and the travel time is
 $T(p) = 2 \int_{r_p}^{R} \frac{\eta(r)^2}{r \sqrt{\eta(r)^2 - p^2}} \, dr$; the same definitions,
 with $r/w(r)$ in place of $\eta$, apply to another speed profile $w$. For every ray parameter
-$p \in (\eta(r_0), \eta(R))$:
-0. the turning radius $r_p \in (r_0, R)$ satisfies $\eta(r_p) = p$;
+$p \in (\eta(r_0), \eta(R))$ the turning radius $r_p \in (r_0, R)$ satisfies $\eta(r_p) = p$, and
+moreover:
+
 1. (Benndorf) $\tau(p) = T(p) - p \Delta(p)$ has derivative $-\Delta(p)$, hence
    $dT/dp = p \, d\Delta/dp$ wherever $\Delta$ is differentiable;
 2. $\ln(R/r_{p_1}) = \frac{1}{\pi} \int_{p_1}^{\eta(R)} \frac{\Delta(p)}{\sqrt{p^2 - p_1^2}} \, dp$

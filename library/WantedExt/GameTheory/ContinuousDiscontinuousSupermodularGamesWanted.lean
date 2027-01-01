@@ -302,6 +302,8 @@ $u = (u_i)_{i \in N}$.
   secure $u_i(s) - \varepsilon$ at $s$; and reciprocally upper semicontinuous if every
   $(s, v) \in \overline{\Gamma}$ with $u_i(s) \le v_i$ for every $i$ has $u(s) = v$.
 
+Then the following hold.
+
 1. (Pure strategies.) If every $K_i$ is nonempty, compact and convex, every $u_i$ is bounded on
    $K$ and quasiconcave in the own strategy (for every $s \in K$ and $\alpha \in \mathbb{R}$ the
    set $\lbrace x \in K_i : u_i(x, s_{-i}) \ge \alpha \rbrace$ is convex), and the game is

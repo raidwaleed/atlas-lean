@@ -340,6 +340,7 @@ a root of $\Delta_\tau$ is a complex $z$ with $\Delta_\tau(z) = 0$. Then:
    $\tau_c = \arccos(-\gamma / B) / \omega_0$, with $\arccos$ taking values in $[0, \pi]$, and
    $$\kappa = -\frac{i \omega_0 (i \omega_0 + \gamma)}{1 + \tau_c (i \omega_0 + \gamma)}.$$
    Then the following hold.
+
    - $\tau_c > 0$, and for every $\tau$ with $0 \le \tau < \tau_c$ every root of $\Delta_\tau$
      has negative real part.
    - Every root of $\Delta_{\tau_c}$ has nonpositive real part, every root of $\Delta_{\tau_c}$
