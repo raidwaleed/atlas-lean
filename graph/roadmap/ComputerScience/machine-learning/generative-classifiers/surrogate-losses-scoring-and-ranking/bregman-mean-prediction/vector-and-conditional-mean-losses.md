@@ -4,12 +4,25 @@ Which smooth losses make the mean the unique best prediction for every admissibl
 
 The domain of interest is a convex set $S\subseteq\mathbb R^d$ with nonempty interior $V$. Observations lie in $S$ and predictions in $V$. Consider continuous losses $F:S\times V\to[0,\infty)$ that vanish on the diagonal in $V$ and have continuous second partial derivatives in the prediction. The unconditional comparison concerns integrable $X$ with $\mathbb E X\in V$ and $\mathbb E F(X,y)<\infty$ for each $y\in V$.
 
+Among smooth losses vanishing on the diagonal, exactly the Bregman divergences make the mean the unique minimizer of expected loss for every distribution.
+
+**Theorem (Banerjee–Guo–Wang).** For a loss $F$ of this kind the following are equivalent:
+
+1. for every random variable $X$ with values in $S$ and $\mathbb E X\in V$ (and $\mathbb E\,F(X,y)<\infty$ for all $y\in V$), the expectation $\mathbb E X$ is the unique minimizer of $y\mapsto\mathbb E\,F(X,y)$;
+2. there is a continuous $\phi:S\to\mathbb R$, strictly convex and differentiable on $V$, such that $F(x,y)=D_\phi(x,y)=\phi(x)-\phi(y)-\langle\nabla\phi(y),x-y\rangle$.
+
+Consequently the conditional expectation is the optimal predictor exactly for the Bregman divergences: condition 2 holds if and only if for every such $X$ and every sub-σ-field $\mathcal G$ with $m=\mathbb E[X\mid\mathcal G]\in V$ almost surely, $m$ uniquely minimises the expected loss, up to almost sure equality, among the $\mathcal G$-measurable predictors with values in $V$. This page asks for strict convexity and differentiability of $\phi$ only on $V$, and it also assumes that $\mathbb E[X\mid\mathcal G]$ lies in $V$ almost surely, because $F$ takes predictions only in $V$.
+
 ## Expansion
 
 - Extend the finite-law risk identity and uniqueness result to general laws, specifying the integrability assumptions on the strictly convex generator.
 - Determine the hypotheses under which universal mean optimality forces a Bregman representation in several variables, including the treatment of observations on the boundary of $S$.
 - For a sub-σ-field $\mathcal G$, specify when the coordinatewise conditional mean $\mathbb E[X\mid\mathcal G]$ lies in $V$ almost surely and uniquely minimises expected loss up to almost sure equality among $\mathcal G$-measurable predictions in $V$.
 - State the converse with explicit quantification over laws and sub-σ-fields.
+
+## Remarks
+
+For $2\Rightarrow1$, expand $\mathbb E D_\phi(X,y)-\mathbb E D_\phi(X,\mathbb EX)=D_\phi(\mathbb EX,y)\ge0$ with equality iff $y=\mathbb EX$ by strict convexity. For $1\Rightarrow2$, apply the optimality to two-point distributions and differentiate in the mixing weight, obtaining a PDE that forces $\partial_y F(x,y)$ to be linear in $x$ with a Hessian kernel, then integrate to get the Bregman form. The conditional statement follows by applying the result to regular conditional distributions.
 
 ## Depends on
 
