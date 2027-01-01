@@ -73,7 +73,8 @@ theorem comparison_biprod {A B Y : CochainComplex (NisModules (k := k)) ℤ}
   comparison_isIso F₀ D (good_biprod N.functor (F₀.augmentation.app Y)
     (good_of_comparison F₀ D hA) (good_of_comparison F₀ D hB))
 
-/- The first inclusion of a tensor product of a map of biproducts. -/
+/- The map of tensor complexes induced by a map `a` in the first variable and by the identity
+of `Y`. -/
 abbrev tm {X X' : CochainComplex (NisModules (k := k)) ℤ} (a : X ⟶ X')
     (Y : CochainComplex (NisModules (k := k)) ℤ) : cochainTensor N X Y ⟶ cochainTensor N X' Y :=
   mapBifunctorMap a (𝟙 Y) N.functor (ComplexShape.up ℤ)
