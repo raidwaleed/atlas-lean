@@ -21,11 +21,12 @@ Research-level mathematical chemistry. Sachs gave a simple algorithm deciding wh
 
 ## Proof depends on
 
-- [John–Sachs determinant theorem for Kekulé counts of benzenoids](john-sachs-determinant-theorem-for-benzenoids.md)
+- [Kekulé structures and disjoint monotone path families of a benzenoid system](kekule-structures-and-disjoint-monotone-path-families.md)
+- [A benzenoid system with unequal numbers of peaks and valleys has no Kekulé structure](benzenoids-with-unequal-numbers-of-peaks-and-valleys.md)
 
 ## Proof sketch
 
-(1) is the bijection between Kekulé structures and disjoint peak-to-valley monotone path families in the John–Sachs theorem, together with $n_{\mathrm b}-n_{\mathrm w}=p-v$ for $p$ peaks and $v$ valleys, once the colours are chosen so that peaks are black (with the other choice the sign reverses). (2) A perfect matching of a bipartite graph needs $n_{\mathrm b}=n_{\mathrm w}$. In a perfect matching every white vertex of $B_S$ is matched inside $B_S$, because an edge of $S$ has its white end outside $B_S$, and every edge leaving $B_S$ lies in $S$; so the black vertices of $B_S$ matched outside $B_S$ are matched along edges of $S$, and $n_{\mathrm b}(B_S)-n_{\mathrm w}(B_S)$ is the number of matched edges of $S$, which lies between $0$ and $\lvert S\rvert$.
+(1) is the bijection in [Kekulé structures and disjoint monotone path families of a benzenoid system](kekule-structures-and-disjoint-monotone-path-families.md), together with $n_{\mathrm b}-n_{\mathrm w}=p-v$ for $p$ peaks and $v$ valleys, once the colours are chosen so that peaks are black (with the other choice the sign reverses). (2) A perfect matching of a bipartite graph needs $n_{\mathrm b}=n_{\mathrm w}$. In a perfect matching every white vertex of $B_S$ is matched inside $B_S$, because an edge of $S$ has its white end outside $B_S$, and every edge leaving $B_S$ lies in $S$; so the black vertices of $B_S$ matched outside $B_S$ are matched along edges of $S$, and $n_{\mathrm b}(B_S)-n_{\mathrm w}(B_S)$ is the number of matched edges of $S$, which lies between $0$ and $\lvert S\rvert$.
 
 ## Sources
 

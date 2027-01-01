@@ -1,32 +1,24 @@
 # John–Sachs determinant theorem for Kekulé counts of benzenoids
 
-The number of Kekulé structures of a benzenoid system drawn with vertical edges is the absolute value of the determinant of the matrix that counts monotone downward paths from its peaks to its valleys; it is zero when peaks and valleys are unequal in number.
+The number of Kekulé structures of a benzenoid system drawn with vertical edges, with as many peaks as valleys, is the absolute value of the determinant of the matrix that counts monotone downward paths from its peaks to its valleys.
 
-Use benzenoid systems $B$ drawn in the hexagonal lattice with vertical edges, their Kekulé structures, $K(B)$, peaks, valleys and monotone paths as in [Benzenoid system and Kekulé structures](benzenoid-system-and-kekule-structures.md). Let $P_1,\dots,P_p$ be the peaks and $V_1,\dots,V_v$ the valleys of $B$, each listed in an arbitrary order.
+Use benzenoid systems $B$ drawn in the hexagonal lattice with vertical edges, their Kekulé structures, $K(B)$, peaks, valleys and monotone paths as in [Benzenoid system and Kekulé structures](benzenoid-system-and-kekule-structures.md). Let $B$ have as many peaks as valleys, let $k$ be their common number, and let $P_1,\dots,P_k$ be the peaks and $V_1,\dots,V_k$ the valleys, each listed in an arbitrary order. Let $W$ be the $k\times k$ matrix whose entry $W_{ij}$ is the number of monotone paths in $B$ from $P_i$ to $V_j$.
 
-**Theorem.** If $p\ne v$ then $K(B)=0$. If $p=v=k$, let $W$ be the $k\times k$ matrix whose entry $W_{ij}$ is the number of monotone paths in $B$ from $P_i$ to $V_j$. Then
+**Theorem.**
 
 $$K(B)=\lvert\det W\rvert.$$
 
-Reordering the peaks or valleys permutes the rows or columns of $W$, changing at most the sign of its determinant.
+See [A benzenoid system with unequal numbers of peaks and valleys has no Kekulé structure](benzenoids-with-unequal-numbers-of-peaks-and-valleys.md) for the other case, [Kekulé structures and disjoint monotone path families of a benzenoid system](kekule-structures-and-disjoint-monotone-path-families.md) for the bijection behind the formula, [Every benzenoid system has a peak and a valley](benzenoid-systems-have-a-peak-and-a-valley.md) for $k\ge1$, and [Peaks, valleys and Kekulé structures of benzene](peaks-valleys-and-kekule-structures-of-benzene.md) for the smallest example.
 
-Moreover the Kekulé structures of $B$ are in bijection with the families of $k$ pairwise vertex-disjoint monotone paths joining the $k$ peaks to the $k$ valleys. For benzene ($k=1$, two monotone paths) the formula gives $K=2$.
+## Remarks
 
-## Context
-
-Research-level mathematical chemistry, standard in the Kekulé-structure literature since the work of John and Sachs. The determinant has size equal to the number of peaks, typically far smaller than the number of vertices, which makes it the method of choice for hand and machine counts of Kekulé structures of large benzenoid hydrocarbons. Every benzenoid system has at least one peak (a highest vertex) and at least one valley.
-
-## Depends on
-
-- [Benzenoid system and Kekulé structures](benzenoid-system-and-kekule-structures.md)
-
-## Proof depends on
-
-- [Lindström–Gessel–Viennot lemma](../../../Combinatorics/catalan-numbers-lattice-paths/dyck-paths-lattice-walks/lindstrom-gessel-viennot.md)
+The source's claims beyond the statement above. Reordering the peaks or valleys permutes the rows or columns of $W$, changing at most the sign of its determinant. The theorem is standard in the Kekulé-structure literature since the work of John and Sachs. The determinant has size equal to the number of peaks, typically far smaller than the number of vertices, which makes it the method of choice for hand and machine counts of Kekulé structures of large benzenoid hydrocarbons.
 
 ## Proof sketch
 
-Colour the lattice properly black and white so that peaks are black (a peak has its two neighbours below it, so all peaks lie in one colour class) and valleys are white. Counting vertical edges row by row gives $n_{\mathrm b}-n_{\mathrm w}=p-v$, and a perfect matching of a bipartite graph needs $n_{\mathrm b}=n_{\mathrm w}$, which proves the case $p\ne v$. For a perfect matching $M$, start at each peak and walk downward along the unique matched slanted edge, then the unmatched vertical edge below, and so on; the walk alternates matched slanted edges and unmatched vertical edges and stops at a valley. These $k$ walks are vertex-disjoint monotone paths, and conversely the matching is recovered by taking every slanted edge on the paths and every vertical edge off them, giving the bijection. The Lindström–Gessel–Viennot lemma, applied to the acyclic network of downward edges with the $y$-coordinate as rank, expresses the signed count of vertex-disjoint path families as $\det W$. In the planar boundary order the contributing families have a common sign. With arbitrary row and column orders the number of families is therefore $\lvert\det W\rvert$.
+By [Kekulé structures and disjoint monotone path families of a benzenoid system](kekule-structures-and-disjoint-monotone-path-families.md), $K(B)$ is the number of families of $k$ pairwise vertex-disjoint monotone paths joining the $k$ peaks to the $k$ valleys. The Lindström–Gessel–Viennot argument, applied to the acyclic network of downward edges with the $y$-coordinate as rank, expresses the signed count of these families as $\det W$: a family in which the path from $P_i$ ends at $V_{\sigma(i)}$ counts with the sign of the permutation $\sigma$, and the families with two paths that meet cancel in pairs when the two paths exchange their parts after a common vertex. When the peaks and the valleys are listed in the planar boundary order, the vertex-disjoint families have a common sign, and another order multiplies all signs by the same factor. So with arbitrary row and column orders the number of families is $\lvert\det W\rvert$.
+
+This is the argument of the [Lindström–Gessel–Viennot lemma](../../../Combinatorics/catalan-numbers-lattice-paths/dyck-paths-lattice-walks/lindstrom-gessel-viennot.md). That page states the case in which two paths that join the listed vertices in crossing order always meet; the signed form used here does not need this condition.
 
 ## Sources
 
