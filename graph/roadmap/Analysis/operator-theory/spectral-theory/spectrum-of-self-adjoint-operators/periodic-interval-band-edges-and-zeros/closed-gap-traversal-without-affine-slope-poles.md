@@ -31,7 +31,7 @@ The range statements do not assign a unique angle to an energy in an open gap.
 ## Proof depends on
 
 - [The one-period spectra are discrete and selected by the two half-trace levels](periodic-and-antiperiodic-spectra-by-the-half-trace.md), for the full set of energies at either level and the multiplicity test
-- [Eigenspace of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md), for real invariant lines of the period matrix
+- [Eigenspace of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md), for real invariant lines of the period matrix; in a gap the two multiplier lines describe the slopes of the common boundary lines, including the vertical slope in projective coordinates
 - [Liouville's formula for the principal matrix solution](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/fundamental-matrix-liouville-det.md)
 - [Characteristic roots of a real two-by-two matrix](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/mem-spectrum-iff-is-char-root.md)
 - [Generalized tube lemma](../../../../../Topology/compactness/generalized-tube-lemma.md), for local constancy of the index over a compact period of angles
