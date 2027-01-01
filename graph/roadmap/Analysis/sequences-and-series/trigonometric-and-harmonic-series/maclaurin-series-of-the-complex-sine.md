@@ -11,3 +11,7 @@ converges to $\sin z$ (as a sum over the nonnegative integers, with convergence 
 ## Sources
 
 Source: Mathlib, [`Complex.hasSum_sin`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Series.lean#L77 "Complex.hasSum_sin").
+
+## Related topics
+
+- [Absolute convergence of the complex sine and cosine series](maclaurin-series-for-trigonometric-functions/absolute-convergence-of-complex-sine-and-cosine-series.md)

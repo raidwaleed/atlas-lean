@@ -10,6 +10,7 @@ Grouping even and odd powers in the exponential series gives the two parities. S
 
 - [Maclaurin series for complex hyperbolic sine](maclaurin-series-for-complex-hyperbolic-sine.md): odd powers, all signs positive.
 - [Maclaurin series for complex hyperbolic cosine](maclaurin-series-for-complex-hyperbolic-cosine.md): even powers, all signs positive.
+- [Absolute convergence of the complex sine and cosine series](absolute-convergence-of-complex-sine-and-cosine-series.md): odd and even powers, alternating signs.
 
 ## Related results
 
