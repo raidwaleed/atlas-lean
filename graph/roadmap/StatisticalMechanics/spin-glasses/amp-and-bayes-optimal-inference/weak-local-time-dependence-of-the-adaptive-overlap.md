@@ -18,6 +18,16 @@ $$
 
 The bound is uniform in $\varepsilon$ and in trial parameters satisfying the fixed bound $B$. It remains valid for sequences $K=K_n$ and bounded $m_k=m_k^{(n)}(\varepsilon)$.
 
+**A finite sixth moment is enough.** The bound holds with the same uniformity for every prior with $\mathbb E[S_1^6]<\infty$. Explicitly, for all $k$ and all $t\in[0,1]$,
+
+$$
+\bigl|\mathbb E\langle Q_n\rangle_{k,t;\varepsilon}
+ -\mathbb E\langle Q_n\rangle_{k,0;\varepsilon}\bigr|
+ \le\frac1{K\Delta}\Bigl(\frac{n+1}2\,\mathbb E[S_1^6]+Bn\,\mathbb E[S_1^4]\Bigr).
+$$
+
+A finite fourth moment is not enough for every sequence $K_n$.
+
 ## Depends on
 
 - [Discrete adaptive interpolation for rank-one matrix estimation](discrete-adaptive-interpolation-for-rank-one-matrix-estimation.md): the $(k,t)$ Gibbs measures and overlap
@@ -29,5 +39,7 @@ The bound is uniform in $\varepsilon$ and in trial parameters satisfying the fix
 - [Nishimori identity for Bayes-optimal planted inference](nishimori-identity-for-bayesian-inference.md): replaces planted-signal factors by replica factors
 
 ## Sources
+
+The statements for a finite sixth moment and for a finite fourth moment are derived here and are not attributed to the source. The lemma cited below is for bounded support.
 
 - J. Barbier and N. Macris, "The adaptive interpolation method: a simple scheme to prove replica formulas in Bayesian inference", *Probability Theory and Related Fields* 174 (2019), 1133–1185, Lemma 3, equation (42), and Appendix B; numbering and passages checked in [arXiv:1705.02780v6](https://arxiv.org/abs/1705.02780v6), [doi:10.1007/s00440-018-0879-0](https://doi.org/10.1007/s00440-018-0879-0).
