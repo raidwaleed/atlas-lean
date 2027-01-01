@@ -1,10 +1,6 @@
 # Cycle construction for unlabelled classes
 
-Let $(X,w)$ be a class whose objects have positive size. Its cycle construction starts with nonempty lists over $X$ and identifies lists of equal length that differ by a cyclic rotation. The size is the sum of the sizes of the entries of any representative. The equivalence is by rotations, not by reflections.
-
-## Depends on
-
-- [Combinatorial class](combinatorial-class.md)
+Let $(X,w)$ be a [combinatorial class](combinatorial-class.md) whose objects have positive size. Its cycle construction starts with nonempty lists over $X$ and identifies lists of equal length that differ by a cyclic rotation. The size is the sum of the sizes of the entries of any representative. The equivalence is by rotations, not by reflections.
 
 ## Sources
 

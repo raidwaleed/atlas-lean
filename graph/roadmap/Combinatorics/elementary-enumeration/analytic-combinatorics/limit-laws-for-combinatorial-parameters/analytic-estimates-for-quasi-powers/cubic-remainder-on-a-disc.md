@@ -11,23 +11,12 @@ $$
 
 This includes $w=0$ and $M=0$. There is no assumption on the boundary of the disc.
 
-## Depends on
+See [Holomorphic function](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md) and [Complex derivative at a point](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-riemann-equations/complex-derivative.md) for the notions used.
 
-- [Holomorphic function](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
-- [Complex derivative at a point](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-riemann-equations/complex-derivative.md)
+## Proof sketch
 
-## Proof depends on
-
-- [Holomorphic functions are infinitely differentiable](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/holomorphic-is-infinitely-differentiable.md)
-- [Chain rule for derivatives of functions of one variable over normed fields](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md), with a real parameter and complex values.
-- [Taylor's theorem with the Lagrange remainder](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md), for a real-valued function on $[0,1]$.
-
-## Expansion
-
-Separate the derivatives along a complex segment from the choice of a real projection
-that preserves the magnitude of the remainder.
+[Holomorphy on the open disc gives complex derivatives of all orders](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/holomorphic-is-infinitely-differentiable.md) along the segment, including its end points. Separate the derivatives along the complex segment from $c$ to $c+w$ from the choice of a real projection that preserves the magnitude of the remainder. The chain rule with a real parameter gives the derivatives along the segment; Taylor's theorem with the Lagrange remainder is applied to the real-valued projection on $[0,1]$.
 
 ## Sources
 
-The bound is derived here. The holomorphy and derivative conventions are those of the
-definitions above.
+The bound is derived here.

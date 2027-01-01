@@ -1,15 +1,14 @@
 # Robust sunflowers
 
-Let $0 < \alpha, \beta < 1$. A family $\mathcal{F}$ of subsets of $X$ with kernel $K = \bigcap_{F \in \mathcal{F}} F$ is an *$(\alpha, \beta)$-robust sunflower* (Rossman's *quasi-sunflower*) if $K \notin \mathcal{F}$ and, for $W \subseteq X$ obtained by including each element independently with probability $\alpha$,
+Let $X$ be a finite set and $0 < \alpha, \beta < 1$. A family $\mathcal{F}$ of subsets of $X$ with kernel $K = \bigcap_{F \in \mathcal{F}} F$, where $K = X$ when $\mathcal{F}$ is empty, is an *$(\alpha, \beta)$-robust sunflower* (Rossman's *quasi-sunflower*) if $K \notin \mathcal{F}$ and, for $W \subseteq X$ obtained by including each element independently with probability $\alpha$,
 
 $$
 \Pr_W\big[\exists F \in \mathcal{F} : F \setminus K \subseteq W\big] > 1 - \beta .
 $$
 
-## Depends on
+## Remarks
 
-- [Sunflower](../intersecting-families/sunflower-lemma/is-sunflower.md)
-- [Spread families and spread measures](kappa-spread-families-and-measures.md)
+The same definition applies on an infinite ground set whenever the petal event is measurable for the Bernoulli product measure. This is not part of the formal statement.
 
 ## Sources
 
