@@ -22,6 +22,12 @@ Deligne and Serre state that in characteristic zero, equality of the traces at e
 element suffices (proof of Lemme 3.2, p. 513). Equal traces are not enough in positive
 characteristic: in characteristic $p$, the direct sum of $p$ copies of a representation has trace $0$.
 
+Wiese proves the version for an algebra $A$ over $k$ and two $A$-modules of finite dimension over $k$:
+if every $a \in A$ has the same characteristic polynomial on both, they have the same composition
+factors (*Galois Representations*, Theorem 2.4.6, p. 36) (not read; unverified). By Remark 2.4.7 (iii)
+there, p. 37 (not read; unverified), it is enough that the characteristic polynomials agree on a
+spanning set of $A$, such as the elements of $\Phi$, which span $k[\Phi]$.
+
 In the proof of
 [realizability over a subfield](realizability-of-a-semisimple-representation-over-a-finite-subfield.md)
 (Lemme 6.13, p. 523), Deligne and Serre apply the polynomial criterion to a semisimple
