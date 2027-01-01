@@ -8,6 +8,10 @@ $$
 
 where $L(\Sigma)$ is the [lower bound](one-step-lower-bound.md) and $\mathcal A(\Sigma)$ the [cluster algebra](cluster-algebra-from-lower-bounds.md).
 
+## Proof sketch
+
+The proof evaluates Laurent polynomials at the points $x_i=\tau^{\alpha_i}$ with suitable positive integers $\alpha_i$ and lets $\tau>0$ tend to $0$: the elements of the lower bound stay bounded, and $y$ does not.
+
 ## Depends on
 
 - [The lower bound from one-step exchange variables](one-step-lower-bound.md)
