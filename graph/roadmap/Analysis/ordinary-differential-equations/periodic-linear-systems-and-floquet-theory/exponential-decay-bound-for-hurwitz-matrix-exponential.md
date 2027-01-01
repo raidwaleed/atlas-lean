@@ -4,6 +4,12 @@ Let $A \in \mathbb C^{n \times n}$ ($n \ge 1$) have [eigenvalues](../../../Linea
 
 $$\|\exp(t A)\| \le C e^{-\alpha t} \qquad \text{for every } t \ge 0.$$
 
+## Proof sketch
+
+- For an invertible matrix $U$ putting $A = U J U^{-1}$ in [Jordan canonical form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md), $\|\exp(t A)\| \le \|U\|\, \|\exp(t J)\|\, \|U^{-1}\|$ for every $t \ge 0$ (Teschl, 2012, Section 3.2, proof of Corollary 3.6, p. 71).
+- For every $\alpha \in \mathbb R$ and $t \ge 0$, $\|\exp(t A)\| = e^{-\alpha t} \|\exp(t(A + \alpha I))\|$ (Teschl, 2012, Section 3.2, proof of Corollary 3.6, p. 71).
+- When $\operatorname{Re}(\alpha_j + \alpha) < 0$ for every eigenvalue $\alpha_j$ of $A$, every entry of $\exp(t(J + \alpha I))$ is bounded on $[0, \infty)$ (stated without proof in Teschl, 2012, Section 3.2, proof of Corollary 3.6, Equation (3.44), p. 71).
+
 ## Depends on
 
 - [Exponential of a complex square matrix](../../complex-analysis/differential-equations-in-the-complex-domain/matrix-exponential.md)
