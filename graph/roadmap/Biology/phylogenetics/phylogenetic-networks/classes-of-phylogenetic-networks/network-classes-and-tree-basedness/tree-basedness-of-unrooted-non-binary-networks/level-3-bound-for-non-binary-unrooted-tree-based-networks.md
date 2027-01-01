@@ -4,6 +4,16 @@
 
 Tree-basedness is defined for connected multigraphs in the same way, with leaf set the vertices of degree at most one (so a single vertex without edges counts as a leaf there). For a blob $B$, the simple network $B_N$ is $B$ together with the cut edges of $N$ incident with $B$.
 
+**Theorem 1.** Every proper unrooted non-binary phylogenetic network of level at most $3$ is tree-based. Unrooted non-binary networks of level greater than $3$ need not be tree-based: there is a proper level-$4$ network on two leaves with $8$ vertices that is not tree-based.
+
+By contrast, every proper unrooted *binary* network of level at most $4$ is tree-based, so allowing higher vertex degrees lowers the guaranteed level by one.
+
+Outside this setting, if $X=\varnothing$ is allowed, the one-vertex graph has no leaves, because leaves have degree one. It is proper, has level $0$ and is its own support tree.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
 **Basic results (binary or not).** The numbers here and in Lemma 5 are those of Fischer et al.
 
 - Every unrooted tree-based network is proper (Lemma 2); this generalizes the binary statement that every cut edge of a tree-based network induces a split of $X$.
@@ -12,12 +22,6 @@ Tree-basedness is defined for connected multigraphs in the same way, with leaf s
 - If $N$ is level-$k$ with $k\ge2$ and $B$ is a non-trivial blob incident with at most two cut edges, then $3<|V(B)|\le2k$ (Lemma 4).
 
 **Lemma 5.** Every minimal (in the number of vertices) proper unrooted non-binary network that is not tree-based has $6$ interior vertices and $2$ leaves, so $8$ vertices in total.
-
-**Theorem 1.** Every proper unrooted non-binary phylogenetic network of level at most $3$ is tree-based. Unrooted non-binary networks of level greater than $3$ need not be tree-based: there is a proper level-$4$ network on two leaves with $8$ vertices that is not tree-based.
-
-By contrast, every proper unrooted *binary* network of level at most $4$ is tree-based, so allowing higher vertex degrees lowers the guaranteed level by one.
-
-Outside this setting, if $X=\varnothing$ is allowed, the one-vertex graph has no leaves, because leaves have degree one. It is proper, has level $0$ and is its own support tree.
 
 ## Expansion
 
