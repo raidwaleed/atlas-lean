@@ -6,9 +6,15 @@ $$\beta_Y \mid \beta_X, \theta, \tau \sim \mathcal{N}\!\left(\beta_X\theta, \tfr
 
 whose coefficients $\theta_j$ are the direct causal effects of the risk factors. A model $M_\gamma$, $\gamma \in \{0,1\}^d$, includes the risk factors with $\gamma_j = 1$, with conjugate priors $\theta_\gamma \sim \mathcal{N}(0, \nu_\gamma/\tau)$ ($\nu_\gamma$ diagonal) and $\tau \sim \Gamma(\kappa/2, \lambda/2)$.
 
-**Bayes factor and posterior.** With $\Omega = (\nu_\gamma^{-1} + \beta_{X_\gamma}^\top\beta_{X_\gamma})^{-1}$ and $\Theta = \Omega\beta_{X_\gamma}^\top\beta_Y$,
+**Bayes factor and posterior.** With $\Omega = (\nu_\gamma^{-1} + \beta_{X_\gamma}^\top\beta_{X_\gamma})^{-1}$ and $\Theta = \Omega\beta_{X_\gamma}^\top\beta_Y$, the Bayes factor of $M_\gamma$ against the model with no risk factor is
 
-$$\mathrm{BF}(M_\gamma) = \frac{|\Omega|^{1/2}}{|\nu_\gamma|^{1/2}}\left(\frac{\beta_Y^\top\beta_Y - \Theta^\top\Omega^{-1}\Theta}{\beta_Y^\top\beta_Y}\right)^{-n/2}.$$
+$$\mathrm{BF}(M_\gamma) = \frac{|\Omega|^{1/2}}{|\nu_\gamma|^{1/2}}\left(\frac{\lambda + \beta_Y^\top\beta_Y - \Theta^\top\Omega^{-1}\Theta}{\lambda + \beta_Y^\top\beta_Y}\right)^{-(n+\kappa)/2},$$
+
+which in the limit $\kappa, \lambda \to 0$ of the prior on $\tau$ becomes
+
+$$\mathrm{BF}(M_\gamma) = \frac{|\Omega|^{1/2}}{|\nu_\gamma|^{1/2}}\left(\frac{\beta_Y^\top\beta_Y - \Theta^\top\Omega^{-1}\Theta}{\beta_Y^\top\beta_Y}\right)^{-n/2}$$
+
+(the first formula is derived here; source not consulted).
 
 With independent inclusion probability $p$, $p(M_\gamma) = p^{k}(1-p)^{d-k}$ for $k = |\gamma|$, and
 
