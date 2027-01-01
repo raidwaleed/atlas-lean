@@ -29,6 +29,7 @@ The universal σ-algebra of a Polish space is the intersection of the completion
 - [Projection and measurable selection for Suslin sets over the universal σ-algebra](projection-and-selection-for-suslin-sets-over-the-universal-sigma-algebra.md)
 
 - [Suslin schemes and their nuclei](suslin-scheme-and-nucleus.md)
+- [The Suslin operation](suslin-operation.md)
 - [Analytic sets as nuclei of Suslin schemes of closed sets](analytic-sets-as-nuclei-of-suslin-schemes.md)
 - [Outer measure continuity and completion for a Borel probability measure](outer-measure-continuity-and-completion.md)
 - [Lusin's theorem for Suslin schemes of universally measurable sets](lusin-theorem-suslin-nucleus-universally-measurable.md)

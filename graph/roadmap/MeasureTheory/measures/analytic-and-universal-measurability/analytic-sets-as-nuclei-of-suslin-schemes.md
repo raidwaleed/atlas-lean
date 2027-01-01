@@ -7,6 +7,7 @@ Let $X$ be a Polish space with its collection $\mathcal F_X$ of [closed sets](..
 - [Polish spaces](../../../Topology/descriptive-set-theory/polish-spaces/polish-spaces.md)
 - [Analytic sets](analytic-set.md)
 - [Suslin schemes and their nuclei](suslin-scheme-and-nucleus.md)
+- [The Suslin operation](suslin-operation.md)
 - [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
 - [Borel σ-algebra](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
