@@ -11,6 +11,8 @@ variables are allowed.
 Equality of types is decidable. To compare the finite syntax trees, compare their
 constructors, natural-number indices and corresponding subtrees recursively.
 
+For $\mu.\,a$ written in named notation as $\mu X.\,a$, see [unfolding of a recursive type](unfold.md).
+
 ## Sources
 
 - B. C. Pierce, *Types and Programming Languages*, MIT Press, 2002, Chapter 20 (iso-recursive types). In that presentation $\mathrm{fold}$ and $\mathrm{unfold}$ carry the recursive type as an annotation; here they are unannotated.

@@ -25,6 +25,8 @@ Read $u$ in the resulting context. The recursion is as follows:
 Substitution for term variable zero is the special case $t[0 := u]$, for any terms $t,u$.
 The replacement $u$ need not be a value.
 
+For the step from $(\lambda.\,t)\,u$ to $t[0 := u]$ when $u$ is a value, see [call-by-value reduction](step.md).
+
 ## Sources
 
 - B. C. Pierce, *Types and Programming Languages*, MIT Press, 2002, Chapter 20 (iso-recursive types). In that presentation $\mathrm{fold}$ and $\mathrm{unfold}$ carry the recursive type as an annotation; here they are unannotated.
