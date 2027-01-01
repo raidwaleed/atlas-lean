@@ -57,4 +57,4 @@ None.
 
 ## Sources
 
-- B. Poole, S. Ozair, A. van den Oord, A. A. Alemi and G. Tucker, [*On Variational Bounds of Mutual Information*](https://proceedings.mlr.press/v97/poole19a/poole19a.pdf), ICML 2019, PMLR 97, §2.3, p. 5174, equation (10), for the objective and its conventions only. The critic discussed just below (10) includes an additive term $c(y)$, and §2.5, p. 5175, equation (12), holds $y$ fixed rather than $x$. These passages provide context, not a proof of the four statements above, which are derived here.
+- B. Poole, S. Ozair, A. van den Oord, A. A. Alemi and G. Tucker, [*On Variational Bounds of Mutual Information*](https://proceedings.mlr.press/v97/poole19a/poole19a.pdf), ICML 2019, PMLR 97, §2.3, p. 5174, equation (10), for the objective and its conventions only. The critic discussed just below (10) includes an additive term $c(y)$, and §2.5, p. 5175, equation (12), holds $y$ fixed rather than $x$. These passages provide context, not a proof of the four statements above.
