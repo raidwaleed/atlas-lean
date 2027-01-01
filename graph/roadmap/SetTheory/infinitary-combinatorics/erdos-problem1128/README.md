@@ -7,4 +7,4 @@
 - [Prikry Mills Abstract](prikry-mills-abstract.md)
 - [Prikry Mills Explicit](prikry-mills-explicit.md)
 - [Two Dimensional Negation](two-dimensional-negation.md)
-- [Monochromatic Box Claim refuted](monochromatic-box-claim-refuted.md)
+- [Negation of the monochromatic box claim](monochromatic-box-claim-refuted.md)
