@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import clean_git_environment  # noqa: E402,F401
 import ci_scope  # noqa: E402
 
 SKIPPED = [
@@ -104,6 +105,7 @@ LEAN = [
 ]
 # The suites of scripts/test_scripts.sh that ATLAS_TOOL_TESTS=skip leaves out, and those that always run.
 TOOL_TESTS = [
+    "scripts test_clean_git_environment.py",
     "scripts/checks test_audit_parallel.py",
     "scripts/checks test_public_references.py",
     "scripts/checks test_public_reference_workflow.py",

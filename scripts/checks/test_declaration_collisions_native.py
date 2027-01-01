@@ -4,10 +4,13 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
-import audit_compiled_modules as audit
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import clean_git_environment  # noqa: E402,F401
+import audit_compiled_modules as audit  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = {

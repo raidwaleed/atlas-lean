@@ -23,7 +23,9 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import clean_git_environment  # noqa: F401
 import pinned_bump
 from pinned_bump import GitHub, apply_pin_edits, current_tag, load_config, select_target
 

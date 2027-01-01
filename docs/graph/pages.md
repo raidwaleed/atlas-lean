@@ -39,8 +39,10 @@ require a sweep of untouched pages on `main`. A page you add by hand also needs
   it. Put extra source claims under `## Remarks`, opening with "The source's
   claims beyond the statement above.": credited paraphrases with locators, plus
   a note (e.g. "The source is an unrefereed preprint.") when unsettled
-  ([Sources](../contributing/sources.md)). Link an existing page that states
-  a claim instead of restating it. Anything else, including a derivation or
+  ([Sources](../contributing/sources.md)). If a planned page claims more than the
+  statement still to prove that you link it to, move the source's extra claim
+  unchanged under `## Remarks`; the page keeps its `id`. Link an existing page
+  that states a claim instead of restating it. Anything else, including a derivation or
   counterexample, goes in the issue or pull-request body. Synced docstrings
   follow this rule ([Changed declarations](../contributing/working.md#changed-declarations)).
 - **Be unambiguous.** A planned page states its result precisely and cites the
@@ -51,10 +53,25 @@ require a sweep of untouched pages on `main`. A page you add by hand also needs
   when the declaration states the result and records its prerequisites
   ([Expanding a node](#expanding-a-node)). A definition or a proved result
   records all it uses; a statement still to prove can't record what its proof
-  will need. Keep both sections to links, each with a few words on its use. A
-  proof that the source gives goes, paraphrased and credited, under
-  `## Proof sketch`; one you work out yourself goes in the pull-request body
-  ([Own results with no Lean](../contributing/sources.md#own-results-with-no-lean)).
+  will need. A page linked to one is the exception: it keeps its
+  `## Proof depends on` whole, at the end of the section on its proof, after the
+  line `The proof uses:`. Once the proof has landed, a list there that only links
+  pages may go. Keep a planned page's two sections to links, each with a few
+  words on its use. A proof that the source gives goes, paraphrased and credited,
+  under `## Proof sketch`; one you work out yourself goes in the pull-request
+  body ([Own results with no Lean](../contributing/sources.md#own-results-with-no-lean)).
+- **Lose no text when you link a page.** Drop one of its two dependency sections
+  only when it is empty, says just that it lists nothing, or only links pages.
+  Move any other whole, word for word: `## Depends on` to the end of
+  `## Remarks`, after the line `The statement uses:`, and `## Proof depends on` to
+  the end of the section on the proof, after `One proof uses:`. That section is
+  the page's `## Proof sketch`, `## Proof`, `## Proof outline`, `## Proof idea`,
+  `## Proof route` or `## Proof strategy`, or else a new `## Proof sketch`. The
+  graph-sync batch follows this rule and leaves `## Expansion` as it is. When you
+  link a page by hand, move the mathematics in its `## Expansion` too: an argument
+  to the section on the proof, an explanation to `## Remarks`. The rest of
+  `## Expansion`, such as lists of prerequisites and instructions for splitting
+  the page, goes. Everything else on the page stays.
 - **Count what is not yet in Lean.** A planned page stating a result sets in its row
   `"extensions": {"org.atlas-wiki": {"kind": "theorem"}}` (or `lemma`, `def`,
   `abbrev`, `instance`, `structure`, `class`, `inductive`, `opaque`;
@@ -70,7 +87,13 @@ require a sweep of untouched pages on `main`. A page you add by hand also needs
 - **One page per result.** Search the [wiki](#searching-the-wiki) and pinned
   Mathlib first; link existing pages instead of restating. Let
   `sync_wiki.py declarations` create pages for documented declarations; record
-  repeated declarations in [`duplicates`](maintaining.md#duplicates).
+  repeated declarations in [`duplicates`](maintaining.md#duplicates). A
+  declaration in a namespace `Internal`, as `Foo.Internal.bar`, gets no page of
+  its own; pages that such declarations have already stay. Nor does an
+  intermediate step of a proof ([Steps](maintaining.md#steps)): the pull request
+  that adds it says `No page: <full Lean name> (intermediate step of af_…)`.
+  Leave that line out only when you say why others can use the step and the
+  reviewer agrees.
 - **Write maths the website renders.** Put display `$$…$$` in its own block
   with blank lines around it (indented four spaces in a list item), or it
   renders inline. Where a literal dollar needs escaping, use `&#36;` or

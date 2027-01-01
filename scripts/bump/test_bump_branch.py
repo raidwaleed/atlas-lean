@@ -17,6 +17,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
+import clean_git_environment  # noqa: E402,F401
 import bump_branch as bb  # noqa: E402
 
 TOOL = HERE / "bump_branch.py"

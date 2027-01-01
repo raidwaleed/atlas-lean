@@ -14,6 +14,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import clean_git_environment  # noqa: E402,F401
+
 SCRIPT = Path(__file__).resolve().with_name("check_quoted_passages.py")
 PAGE = "graph/roadmap/Algebra/groups/a-page.md"
 LEAN = "library/MathlibExt/Algebra/Example.lean"

@@ -72,6 +72,10 @@ file in that form. `fragments.py export --out DIR` writes the combined files,
 one per subject, the taxonomy and the bibliography, for readers that want
 them.
 
+A placement's `to` is a field or subfield of `graph/taxonomy.json`, or a
+subject's `not-yet-classified`: `check_pages.py` refuses any other, as the sync
+would stop at the module's pages or leave them out.
+
 A placement's file names its module in a `module` member, which is mandatory
 and must be the module its path names. Without it, two modules placed in one
 spot would have identical files, and git's rename detection, which pairs a

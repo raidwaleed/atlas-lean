@@ -25,6 +25,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from unittest.mock import patch
 
+from scripts import clean_git_environment  # noqa: F401
 from scripts.graph import card_moves, cards, fragments, graph_folder
 from scripts.graph import generate_wiki as wiki
 

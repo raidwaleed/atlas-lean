@@ -23,6 +23,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import clean_git_environment  # noqa: E402,F401
 import ci_scope  # noqa: E402
 import merge_areas  # noqa: E402
 

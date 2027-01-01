@@ -5,13 +5,14 @@ status: in-progress
 
 # ATLAS coverage
 
-Each documented public declaration of the ATLAS v2 libraries, instances aside, gets one
-roadmap article, which `scripts/sync_wiki.py declarations` writes from its docstring; a
-declaration the Lean index does not select waits for an editor. The counts below are of
-documented non-instance declarations, so they include any whose article that sync has
-yet to write. The standalone `Atlas/` developments are not decomposed yet,
-and the archived v1 release is not part of the wiki. Progress percentages and target
-counts cover only the decomposed rows below; they are not repository-wide coverage.
+Each documented public declaration of the ATLAS v2 libraries, except instances, deprecated
+ones and those in a namespace `Internal`, gets one roadmap article, which
+`scripts/graph/sync_wiki.py declarations` writes from its docstring; a declaration the Lean
+index does not select waits for an editor. The counts below are of documented non-instance
+declarations, whether or not they have an article. The standalone `Atlas/` developments are
+not decomposed yet, and the archived v1 release is not part of the wiki. Progress
+percentages and target counts cover only the decomposed rows below; they are not
+repository-wide coverage.
 
 | Area | Coverage | Evidence |
 | --- | --- | --- |

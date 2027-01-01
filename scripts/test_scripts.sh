@@ -11,6 +11,11 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# The tests run Git in folders of their own. The variables that Git sets for a hook (GIT_DIR, GIT_INDEX_FILE
+# and the like) would send it to the hook's repository (scripts/clean_git_environment.py). They are listed first:
+# a failure inside `unset $(...)` would not stop the script.
+git_variables="$(git rev-parse --local-env-vars | grep -v '^GIT_CONFIG_')"
+unset $git_variables
 # ATLAS_TOOL_TESTS=skip leaves out the tool tests at the end, which read only scripts, workflows and
 # the pins. CI sets it on a pull request that changes none of those (scripts/ci_scope.py).
 tool_tests="${ATLAS_TOOL_TESTS-run}"
@@ -1336,6 +1341,7 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_docs.py -v
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
 if [[ "$tool_tests" == run ]]; then
+  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_clean_git_environment.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_audit_parallel.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_references.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_reference_workflow.py -v

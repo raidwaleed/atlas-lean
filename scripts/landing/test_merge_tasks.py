@@ -22,7 +22,9 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "graph"))
+sys.path.insert(0, str(HERE.parent))
 
+import clean_git_environment  # noqa: E402,F401
 import merge_areas  # noqa: E402
 import preflight  # noqa: E402
 import test_preflight as tp  # noqa: E402
