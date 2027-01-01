@@ -17,6 +17,10 @@ The doubly-connected edge list is *valid*, that is, it represents the subdivisio
 
 The graph need not be connected, a bridge is stored as two distinct half-edges even when both have the same face on their left, and a boundary walk need not be a simple polygon. Validity prescribes no numbering of the faces, and it does not assert that every planar straight-line graph has a valid doubly-connected edge list.
 
+## Remarks
+
+The boundary of a face consists of an outer boundary cycle (none for the unbounded face) and zero or more inner boundary cycles, one for each hole. Following $\mathrm{next}$ pointers from the representatives of a face enumerates its boundary in time proportional to its number of edges.
+
 ## Sources
 
 - D. M. Mount, *CMSC 754: Computational Geometry*, lecture notes, University of Maryland, Spring 2020, <https://www.cs.umd.edu/class/spring2020/cmsc754/Lects/cmsc754-spring2020-lects.pdf>: Lecture 10, "Doubly-connected Edge List": vertex, half-edge and face records, under the assumption that faces have no holes
