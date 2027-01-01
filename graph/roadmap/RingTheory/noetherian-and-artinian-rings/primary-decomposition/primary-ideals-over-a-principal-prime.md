@@ -28,6 +28,10 @@ No Noetherian hypothesis is needed for the first assertion. The regularity assum
 - [The zero divisors on a module over a Noetherian ring are the elements of its associated primes](../associated-primes-of-modules/zero-divisors-associated-primes.md), for the converse of the last equivalence in part 2.
 - [Minimal primes over the annihilator of a finitely generated module over a Noetherian ring are associated primes](../associated-primes-of-modules/minimal-primes-associated.md), for the radical in the same converse.
 
+## Expansion
+
+Supply the identification $R/P\simeq P^j/P^{j+1}$ induced by multiplication by $p^j$, the associated-prime inclusions for actual annihilators in (17.4)–(17.5), and the least-exponent argument using (18.5) in the converse.
+
 ## Related results
 
 - [When an ordinary prime power equals its symbolic power](../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/symbolic-powers-of-prime-ideals/ordinary-equality.md), which tests an ordinary power against its symbolic power rather than classifying all primary ideals with a fixed radical.
