@@ -45,4 +45,4 @@ Then $E(G)=E(T(k,n))$ as [permutations](../../../../GroupTheory/automorphisms/au
 
 ## Sources
 
-- Stefan Maubach, [*Polynomial Automorphisms over Finite Fields*](https://www.math.bas.bg/serdica/2001/2001-343-350.pdf), *Serdica Mathematical Journal* **27** (2001), no. 4, 343–350; Zbl 0996.14032, [EuDML 11544](https://eudml.org/doc/11544). Printed locators: Definitions 2.6–2.7 and Lemma 2.8, pp. 345–346.
+- Stefan Maubach, [*Polynomial Automorphisms over Finite Fields*](https://www.math.bas.bg/serdica/2001/2001-343-350.pdf), *Serdica Mathematical Journal* **27** (2001), no. 4, 343–350; Zbl 0996.14032, [EuDML 11544](https://eudml.org/doc/11544). Printed locators: Definitions 2.6–2.7 and Lemma 2.8, pp. 345–346. Maubach, proof of Lemma 2.8, p. 346, states without proof that diagonal scalings, the interchanges $\sigma_i$ and the maps $(X_1+\sum_{j\ge 2}\gamma_jX_j,X_2,\ldots,X_n)$ generate the invertible linear changes of variables.
