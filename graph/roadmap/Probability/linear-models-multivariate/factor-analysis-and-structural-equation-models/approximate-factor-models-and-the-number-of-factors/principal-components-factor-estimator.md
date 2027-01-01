@@ -8,6 +8,23 @@ $$
 
 with the positive semidefinite square root. When eigenvalues are tied, $\hat F^k$ depends on the choice of eigenvectors; the definitions here apply to any such choice.
 
+With $X_{it}$ the entry of $X$ in row $t$ and column $i$, as in the [approximate factor model](approximate-factor-model.md), and $\hat F_t^k$ the $t$-th row of $\hat F^k$ written as a column, the average squared residual with $k$ estimated factors is
+
+$$
+V(k, \hat F^k) = \min_{\Lambda} \frac{1}{NT} \sum_{i=1}^{N} \sum_{t=1}^{T} \bigl(X_{it} - \lambda_i^{k\prime} \hat F_t^k\bigr)^2,
+$$
+
+the minimum over $N \times k$ loading matrices $\Lambda = (\lambda_1^k, \dots, \lambda_N^k)'$.
+
+## Depends on
+
+- [Approximate factor model](approximate-factor-model.md)
+- [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
+
+## Proof depends on
+
+None: this page defines objects and states no result that needs a proof.
+
 ## Sources
 
 - J. Bai and S. Ng, "Determining the number of factors in approximate factor models", *Econometrica* 70(1):191–221, 2002, <https://doi.org/10.1111/1468-0262.00273>: Section 3 (the estimators $\bar F^k$ and $\hat F^k$) and equation (7) in Section 4.
