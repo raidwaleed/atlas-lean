@@ -20,6 +20,12 @@ $$
 
 Then the entropies of nonempty decidable $f$-irreducible $d$-dimensional subshifts are exactly the nonnegative $\Pi_1$-computable reals, and no algorithm computes the entropy of these subshifts (Main Theorem, item 2, of the source, which summarizes its Section 3). Every such entropy is $\Pi_1$-computable (Proposition 3); conversely, every $\Pi_1$-computable real $\alpha > 0$ is the entropy of a decidable $f$-irreducible one-dimensional subshift (Theorem 3.7), and of a $d$-dimensional one (Section 3.3.11), while $0$ is the entropy of a one-point subshift. Since some $\Pi_1$-computable reals are not computable, no algorithm computes the entropy of these subshifts.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+The threshold is sharp. If $\sum_n f(n)/n^2$ converges at a computable rate, an algorithm computes the entropy of nonempty decidable $f$-irreducible subshifts (Theorems 3.5 and 3.6).
+
 ## Depends on
 
 - [Subshifts of finite type on a finitely generated group](subshifts-of-finite-type-on-groups.md)
