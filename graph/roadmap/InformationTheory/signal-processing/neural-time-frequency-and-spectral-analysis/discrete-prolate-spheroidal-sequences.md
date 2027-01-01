@@ -1,28 +1,29 @@
 # Slepian discrete prolate spheroidal sequences (DPSS)
 
-Slepian's discrete prolate spheroidal sequences (DPSS) are the orthonormal eigenvectors of the finite Toeplitz sinc spectral-concentration matrix, forming a family of mutually orthogonal data tapers for multitaper analysis.
+Slepian's discrete prolate spheroidal sequences are orthonormal eigenvectors of a Toeplitz matrix with sinc entries, with a convention for their signs.
 
-**Definition.** Fix a sample length $N \ge 1$ and a half-bandwidth parameter $W \in (0, 1/2)$. Define the real symmetric $N \times N$ Toeplitz **spectral-concentration matrix** $T(N, W)$ by
+**Definition.** Let $N \ge 0$ be an integer, the sample length, and let $W$ be a real number, the half-bandwidth. The intended range is $N \ge 1$ and $0 < W < 1/2$, but the definition does not need it. The **spectral-concentration matrix** $T(N, W)$ is the real $N \times N$ Toeplitz matrix with the entries
 
 $$
 T(N, W)_{m,n} = \begin{cases} 2 W, & m = n, \\[4pt] \dfrac{\sin\bigl(2\pi W (m - n)\bigr)}{\pi (m - n)}, & m \ne n, \end{cases} \qquad m, n \in \{0, \dots, N - 1\}.
 $$
 
-Because $T(N, W)$ is real symmetric, it admits an orthonormal eigenbasis $\{v^{(k)}(N, W)\}_{k=0}^{N-1} \subset \mathbb{R}^N$ with real eigenvalues ordered non-increasingly:
+Vectors $v^{(0)}, \dots, v^{(N-1)} \in \mathbb{R}^N$, with entries $v^{(k)}_n$ for $n \in \{0, \dots, N - 1\}$, are **discrete prolate spheroidal sequences (DPSS)** or **Slepian tapers** with the eigenvalues $\lambda_0, \dots, \lambda_{N-1} \in \mathbb{R}$ if
 
-$$
-T(N, W)\,v^{(k)}(N, W) = \lambda_k(N, W)\,v^{(k)}(N, W), \qquad \lambda_0(N, W) \ge \lambda_1(N, W) \ge \dots \ge \lambda_{N-1}(N, W).
-$$
+1. they are orthonormal;
+2. $T(N, W)\,v^{(k)} = \lambda_k\,v^{(k)}$ for every $k$;
+3. $\lambda_0 \ge \lambda_1 \ge \dots \ge \lambda_{N-1}$;
+4. $\sum_{n=0}^{N-1} v^{(k)}_n > 0$ for every even $k$, and $\sum_{n=0}^{N-1} (N - 1 - 2n)\,v^{(k)}_n > 0$ for every odd $k$.
 
-The **discrete prolate spheroidal sequences (DPSS)** or **Slepian tapers** are these unit-norm orthonormal eigenvectors, fixed uniquely in sign (once simplicity of the eigenvalues is established) by Slepian's convention $\sum_{n=0}^{N-1} v_n^{(k)}(N, W) > 0$ for even $k$ and $\sum_{n=0}^{N-1} (N - 1 - 2n)\,v_n^{(k)}(N, W) > 0$ for odd $k$ (Slepian 1978, Equation (17)). Their centered phase-normalized Fourier transforms $U_k(f) = \epsilon_k \sum_{n=0}^{N-1} v_n^{(k)}(N, W)\,e^{-2\pi i f (n - (N - 1)/2)}$ (with $\epsilon_k = 1$ for even $k$ and $\epsilon_k = i$ for odd $k$; Slepian 1978, Equation (11)) are the **discrete prolate spheroidal wave functions (DPSWF)**, whose squared modulus $|U_k(f)|^2$ equals that of the plain discrete-time Fourier transform.
+## Remarks
 
-## Depends on
+The source's claims beyond the statement above. The matrix $T(N, W)$ is symmetric, so $\mathbb{R}^N$ has an orthonormal basis of eigenvectors of $T(N, W)$, and its eigenvalues are real. Listed with multiplicity in non-increasing order they are written $\lambda_0(N, W) \ge \dots \ge \lambda_{N-1}(N, W)$.
 
-None.
+Derived here: if the eigenvalues of $T(N, W)$ are pairwise distinct, items 1 to 3 determine each $v^{(k)}$ up to its sign, and item 4 allows at most one of the two signs.
 
-## Proof depends on
+For $N \ge 1$ and $0 < W < 1/2$ the eigenvalues [are pairwise distinct](slepian-spectral-concentration-optimality.md), and item 4, Slepian's convention, fixes the signs (Slepian 1978, Equation (17)). The sequences are then written $v^{(k)}(N, W)$.
 
-None.
+They are mutually orthogonal data tapers for multitaper analysis, as in [Thomson's estimator](thomson-multitaper-spectral-estimator.md). Their centered Fourier transforms with a phase factor are the [discrete prolate spheroidal wave functions](discrete-prolate-spheroidal-wave-functions.md) (DPSWF).
 
 ## Sources
 

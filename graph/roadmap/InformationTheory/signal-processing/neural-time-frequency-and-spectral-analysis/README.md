@@ -9,6 +9,7 @@ Time-frequency representation and spectral estimation for non-stationary neural 
 - [Calderón–Grossmann–Morlet CWT isometry and inversion formula](calderon-cwt-inversion-and-isometry.md)
 - [Complex Morlet wavelet admissibility and Heisenberg time-frequency scaling](complex-morlet-wavelet-admissibility-and-heisenberg-box.md)
 - [Slepian discrete prolate spheroidal sequences (DPSS)](discrete-prolate-spheroidal-sequences.md)
+- [Discrete prolate spheroidal wave functions](discrete-prolate-spheroidal-wave-functions.md)
 - [Variational spectral-concentration optimality and tridiagonal commutation of DPSS](slepian-spectral-concentration-optimality.md)
 - [Slepian $2NW$ Shannon-number eigenvalue phase transition](slepian-shannon-number-eigenvalue-transition.md)
 - [Thomson's multitaper spectral estimator](thomson-multitaper-spectral-estimator.md)
