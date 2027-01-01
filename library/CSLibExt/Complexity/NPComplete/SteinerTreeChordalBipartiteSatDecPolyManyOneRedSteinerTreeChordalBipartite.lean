@@ -21,7 +21,6 @@ public import Mathlib.Combinatorics.SimpleGraph.Walk.Chord
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.Karp.MonotoneThreeSat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.List.Enum
 import Mathlib.Tactic.IntervalCases
@@ -932,132 +931,45 @@ private theorem feasible_iff_sat (φ : CNF) :
 
 section PolynomialTime
 
-open PolyRaw (fst snd const pair comp all_comp)
 open FrameLoop
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyEncode)
 
-variable {α β γ δ : Type} [BitstringEncoding α] [BitstringEncoding β]
-  [BitstringEncoding γ] [BitstringEncoding δ]
+variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
 
-private theorem rawAdd {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => f x + g x) :=
-  (hf.pair hg).comp BinaryNatArith.natAdd_raw
-
-private theorem rawMul {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => f x * g x) :=
-  (hf.pair hg).comp BinaryNatArith.natMul_raw
-
-private theorem rawSub {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => f x - g x) :=
-  (hf.pair hg).comp BinaryNatArith.natSub_raw
-
-private theorem rawLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => decide (f x < g x)) :=
-  (hf.pair hg).comp PolyRaw.natLt
-
-private theorem rawEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => decide (f x = g x)) :=
-  (hf.pair hg).comp PolyRaw.natEq
-
-private theorem rawNot {f : α → Bool} (hf : PolyRaw f) : PolyRaw (fun x => !(f x)) :=
-  PolyRaw.boolOp (fun a _ => !a) hf (const false)
-
+@[local fun_prop]
 private theorem rawProduct {f : α → List β} {g : α → List γ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw (fun x => (f x).product (g x)) := by
-  exact PolyRaw.listFlatMap (f := fun x b => (g x).map (fun c => (b,c))) hf
-    (PolyRaw.listMap (fst.comp hg) (pair (fst.comp snd) snd))
+  unfold List.product
+  fun_prop
 
+@[local fun_prop]
 private theorem rawOccurrences : PolyRaw occurrences := by
   unfold occurrences
-  exact PolyRaw.listFlatMapIdx PolyRaw.id (PolyRaw.listMap (snd.comp fst)
-    (pair (fst.comp (snd.comp snd)) snd))
-
-private theorem rawClauseChoices :
-    PolyRaw (fun p : List Occurrence × ℕ × Bool => clauseChoices p.1 p.2.1 p.2.2) := by
-  unfold clauseChoices
-  let α := List Occurrence × ℕ × Bool
-  let β := Occurrence × ℕ
-  have oc : PolyRaw (fun p : α × β => p.2.1) := snd.comp fst
-  have ctx : PolyRaw (fun p : α × β => p.1.2) := fst.comp snd
-  have hi : PolyRaw (fun p : α × β => p.2.2+1) := (snd.comp snd).comp PolyRaw.succ
-  have test := PolyRaw.boolOp (· && ·) (rawEq (oc.comp fst) (ctx.comp fst))
-    (PolyRaw.boolOp (· == ·) (oc.comp (snd.comp snd)) (ctx.comp snd))
-  exact PolyRaw.listFlatMap (fst.comp PolyRaw.zipIdx)
-    ((PolyRaw.ite test (PolyRaw.singleton hi) PolyRaw.nil).congr fun p => by
-      rcases p with ⟨ctx, o, i⟩
-      simp [Bool.and_eq_true, beq_iff_eq])
+  fun_prop
 
 private theorem rawConditions : PolyRaw conditions := by
-  unfold conditions
-  have os := rawOccurrences
-  have tags := os.comp PolyRaw.zipIdx
-  have clauses : PolyRaw (fun φ : CNF => (List.range φ.length).map
-      (fun j => (clauseChoices (occurrences φ) j true, clauseChoices (occurrences φ) j false))) :=
-    PolyRaw.listMap PolyRaw.rangeLength
-      (pair ((pair (fst.comp os) (pair snd (const true))).comp rawClauseChoices)
-        ((pair (fst.comp os) (pair snd (const false))).comp rawClauseChoices))
-  have agree : PolyRaw agreement := by
-    unfold agreement
-    have h₁ : PolyRaw (fun p : (Occurrence × ℕ) × (Occurrence × ℕ) => p.1.1.2.1) :=
-      fst.comp (fst.comp (snd.comp fst))
-    have h₂ : PolyRaw (fun p : (Occurrence × ℕ) × (Occurrence × ℕ) => p.2.1.2.1) :=
-      snd.comp (fst.comp (snd.comp fst))
-    exact (PolyRaw.ite (rawEq h₁ h₂)
-      (pair (PolyRaw.singleton ((fst.comp snd).comp PolyRaw.succ))
-        (PolyRaw.singleton ((snd.comp snd).comp PolyRaw.succ)))
-      (const ([0], []))).congr fun p => by simp
-  exact PolyRaw.append clauses (PolyRaw.listMap (rawProduct tags tags) (snd.comp agree))
+  unfold conditions clauseChoices agreement
+  fun_prop
 
 private abbrev GraphInput := List Occurrence × List Condition
 
 private theorem rawBuild : PolyRaw (fun p : GraphInput => build (p.1.length+1) p.2) := by
-  let n (p : GraphInput) := p.1.length+1
-  let t (p : GraphInput) := p.2.length
-  have nP : PolyRaw n := (fst.comp PolyRaw.length).comp PolyRaw.succ
-  have tP : PolyRaw t := snd.comp PolyRaw.length
-  have bP := rawAdd nP tP
-  have dim := rawMul (const 2) bP
-  have inputLength (p : GraphInput) : n p + t p ≤ (bitEncode p).length := by
+  have inputLength (p : GraphInput) : p.1.length + 1 + p.2.length ≤ (bitEncode p).length := by
     have h₁ := PolyRaw.length_le_encode_list p.1
     have h₂ := PolyRaw.length_le_encode_list p.2
     rw [PolyRaw.encode_prod, List.length_append, length_delimit]
-    dsimp [n, t]
     omega
-  have rng : PolyRaw (fun p : GraphInput => List.range (n p + t p)) :=
-    PolyRaw.range bP Polynomial.X (fun p => by simpa using inputLength p)
-  have idx : PolyRaw (fun p : GraphInput => List.range (2 * t p)) :=
-    PolyRaw.range (rawMul (const 2) tP) (2 * Polynomial.X) (fun p => by
+  have rng : PolyRaw (fun p : GraphInput => List.range (p.1.length + 1 + p.2.length)) :=
+    PolyRaw.range (by fun_prop) Polynomial.X (fun p => by simpa using inputLength p)
+  have idx : PolyRaw (fun p : GraphInput => List.range (2 * p.2.length)) :=
+    PolyRaw.range (by fun_prop) (2 * Polynomial.X) (fun p => by
       have := inputLength p
       simp
       omega)
-  have terms : PolyRaw (fun p : GraphInput => terminals (n p) p.2) := by
-    unfold terminals
-    exact PolyRaw.cons (const 0) (PolyRaw.cons (const 1)
-      (PolyRaw.listMap idx (rawAdd (rawMul (const 2) (fst.comp nP)) snd)))
-  let Row := GraphInput × (ℕ × ℕ)
-  have N : PolyRaw (fun p : Row => n p.1) := fst.comp nP
-  have X : PolyRaw (fun p : Row => p.2.1) := snd.comp fst
-  have Y : PolyRaw (fun p : Row => p.2.2) := snd.comp snd
-  have C : PolyRaw (fun p : Row => p.1.2) := fst.comp snd
-  have fromRule {i : Row → ℕ} (hi : PolyRaw i) :
-      PolyRaw (fun p : Row => p.1.2[(i p)-n p.1]?.getD ([], [])) :=
-    PolyRaw.getD_comp C (rawSub hi N) ([], [])
-  have test : PolyRaw (fun p : Row => linked (n p.1) p.1.2 p.2.1 p.2.2) := by
-    unfold linked
-    have Xcore := rawLt X N
-    have Ycore := rawLt Y N
-    have left := PolyRaw.decide_mem X ((fromRule Y).comp fst)
-    have right := PolyRaw.decide_mem Y ((fromRule X).comp snd)
-    exact (PolyRaw.ite Xcore (PolyRaw.ite Ycore (const true) left)
-      (PolyRaw.ite Ycore right (rawEq X Y))).congr fun p => by
-        by_cases hx : p.2.1 < n p.1 <;> by_cases hy : p.2.2 < n p.1 <;>
-          simp [hx, hy, choices, Bool.beq_eq_decide_eq]
-  have rawEdge : PolyRaw edge :=
-    pair (rawMul (const 2) fst)
-      (pair ((rawMul (const 2) snd).comp PolyRaw.succ) (const 1))
-  have es : PolyRaw (fun p : GraphInput => edges (n p) p.2) :=
-    PolyRaw.listMap (PolyRaw.filter_comp (rawProduct rng rng) test) (snd.comp rawEdge)
-  exact pair dim (pair es (pair terms (rawAdd (nP.comp PolyRaw.succ) (rawMul (const 2) tP))))
+  unfold build edges terminals edge
+  simp only [linked, choices, one_ne_zero, ↓reduceIte, List.contains_eq_mem, beq_eq_decide,
+    ← List.getD_eq_getElem?_getD]
+  fun_prop
 
 private abbrev MonoInstance := MonotoneThreeSat.MonotoneThreeSatInstance
 
@@ -1070,26 +982,15 @@ private theorem valid_iff {p : MonoInstance} :
     valid p = true ↔ MonotoneThreeSat.WellFormed p := by
   simp [valid, MonotoneThreeSat.WellFormed, List.all_eq_true, and_assoc]
 
-private theorem rawValid : PolyRaw valid := by
-  unfold valid
-  let Row := MonoInstance × CNFClause
-  have sz : PolyRaw (fun p : Row => decide (p.2.length = 3)) :=
-    rawEq (snd.comp PolyRaw.length) (const 3)
-  have bd : PolyRaw (fun p : Row => p.2.all fun l => decide (l.1 < p.1.1)) :=
-    all_comp snd (rawLt (snd.comp fst) (fst.comp (fst.comp fst)))
-  have pos : PolyRaw (fun p : Row => p.2.all Prod.snd) := all_comp snd (snd.comp snd)
-  have neg : PolyRaw (fun p : Row => p.2.all (fun l => !l.2)) :=
-    all_comp snd (rawNot (snd.comp snd))
-  exact all_comp snd (PolyRaw.boolOp (· && ·) (PolyRaw.boolOp (· && ·) sz bd)
-    (PolyRaw.boolOp (· || ·) pos neg))
-
 private def rejected : SteinerTreeInstance := (0, [], [], 0)
 
 private def target (p : MonoInstance) : SteinerTreeInstance :=
   if valid p then instanceOf p.2 else rejected
 
-private theorem rawTarget : PolyRaw target :=
-  PolyRaw.ite rawValid (snd.comp ((pair rawOccurrences rawConditions).comp rawBuild)) (const _)
+private theorem rawTarget : PolyRaw target := by
+  have hi : PolyRaw instanceOf := (rawOccurrences.pair rawConditions).comp rawBuild
+  unfold target valid
+  fun_prop
 
 private def translate (x : List Bool) : List Bool :=
   bitEncode ((bitDecode (α := MonoInstance) x).elim rejected target)
