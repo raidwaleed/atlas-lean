@@ -4,7 +4,13 @@ One uniform exploration round per epoch suffices to learn a policy from bandit f
 
 **Theorem (finite-class Epoch-Greedy).** Let $K$ be a positive integer, let $\mathcal X$ be a nonempty measurable context space, and let the round outcomes $(X_t,\mathbf r_t)$, $t=1,2,\ldots$, be i.i.d. in $\mathcal X\times[0,1]^K$. Let $\mathcal H$ be a class of $m\ge2$ distinct measurable policies from $\mathcal X$ to the discrete arm set $\{1,\ldots,K\}$. Write $R(h)=\mathbb E[r_{t,h(X_t)}]$, and put $R_\star=\max_{h\in\mathcal H}R(h)$. Run Epoch-Greedy: in epoch $\ell$, collect one new uniformly randomized exploration observation, choose an empirical reward maximizer $\widehat h_\ell$ from all $\ell$ exploration observations, breaking ties by any measurable rule of the ordered exploration sample, for example by a fixed order, and follow it for $s_\ell$ rounds. Exploitation observations are not used to fit subsequent policies.
 
-There are universal constants $c,c'>0$ such that the deterministic choice
+There are universal constants $c,c'>0$ with the following properties, whichever such rule breaks the ties. For every $\ell\ge1$, the expected loss of one exploitation round against the best policy satisfies
+
+$$
+\mathbb E[R_\star-R(\widehat h_\ell)]\le\frac1c\sqrt{\frac{K\ln m}{\ell}}.
+$$
+
+In the notation of [the exploitation cost of an epoch](epoch-greedy-exploitation-cost.md), the left side is $\mu_\ell(\mathcal H,1)$. The deterministic choice
 
 $$
 s_\ell=\left\lfloor c\sqrt{\frac{\ell}{K\ln m}}\right\rfloor
