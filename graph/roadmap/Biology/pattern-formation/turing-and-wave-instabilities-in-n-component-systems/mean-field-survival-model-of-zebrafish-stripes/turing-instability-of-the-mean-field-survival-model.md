@@ -20,7 +20,7 @@ $$\mathcal{P} = \{(b,d) : 0 < b < d\}.$$
 
 $$\Big\lceil \frac{N}{4h} \Big\rceil \le k \le \Big\lceil \frac{N}{2h} \Big\rceil,$$
 
-so the pattern wavelength $N/k$ is at most $4h$ sites and, up to the rounding in the upper bound on $k$, at least $2h$ sites.
+in fact $k < N/(2h)$ once $N$ is large enough, so the pattern wavelength $N/k$ lies between $2h$ and $4h$ sites.
 2. If $(b,d) \notin \mathcal{P}$, the coexistence equilibrium is linearly stable.
 3. For $h = 1, 2$ the equilibrium is linearly stable for all admissible $(b,d)$; for every $h \ge 3$ and $N$ large enough, some nonzero mode is unstable for some $(b,d)$, and the instability region of mode $k$ is contained in $\mathcal{P}$.
 4. The trivial equilibrium $(1,0)$ is unstable exactly in the modes $k$ with $x_k > 1/(b+1)$; at $x_k = 1/(b+1)$ the mode matrix has eigenvalues $0$ and $-(b+3)$ and the mode is neutral.
