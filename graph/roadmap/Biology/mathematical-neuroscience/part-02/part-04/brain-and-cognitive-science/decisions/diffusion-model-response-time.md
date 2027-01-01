@@ -1,7 +1,8 @@
 # Response time and nondecision time in the diffusion model
 
-**Definition.** Let $(C, T)$ be the two-boundary Wiener diffusion decision
-process with parameters $(v, a, z, s)$, driven by the Brownian motion $W$. Let
+**Definition.** Let $(C, T)$ be the [two-boundary Wiener diffusion decision
+process](wiener-diffusion-decision-process.md)
+with parameters $(v, a, z, s)$, driven by the Brownian motion $W$. Let
 $U$ be a random variable with $U \ge 0$ almost surely and $U$ independent of
 $W$; $U$ is the *nondecision time*. The *response time* is
 
@@ -9,11 +10,15 @@ $$
 \mathrm{RT} = T + U,
 $$
 
-and the *observation* of one trial of the diffusion model is the pair
-$(C, \mathrm{RT})$.
+with values in $[0, \infty]$: $T = \infty$ when the evidence never leaves $(0, a)$. On the event
+$U < 0$, which has probability $0$, $U$ is replaced by $0$.
 
 The time $T$ models the decision stage. The time $U$ collects all stages outside
 it, such as stimulus encoding and response execution, and is added to $T$.
+
+## Remarks
+
+The source's claims beyond the statement above. The pair $(C, \mathrm{RT})$ is the [observation](diffusion-model-observation.md) of one trial of the diffusion model.
 
 **Special cases.**
 
@@ -25,11 +30,11 @@ it, such as stimulus encoding and response execution, and is added to $T$.
 
 **Edge cases.**
 
-- The choice $C$ is a function of the path of $X$ alone; $U$ changes the timing
+- The choice $C$ is a function of the path of the evidence process $X$ alone; $U$ changes the timing
   of a response but never which response is made.
-- If $z \in \{0, a\}$ then $T = 0$ and $\mathrm{RT} = U$.
+- If $z \in \{0, a\}$ then $T = 0$ and $\mathrm{RT} = U$ almost surely.
 - With constant $U \equiv T_{er}$, every response time satisfies
-  $\mathrm{RT} \ge T_{er}$, so the lower endpoint of the response-time support is $T_{er}$; for an interior start the decision time is positive almost surely.
+  $\mathrm{RT} \ge T_{er}$, and the lower endpoint of the response-time support is $T_{er}$; for an interior start the decision time is positive almost surely.
 
 ## Worked example
 
@@ -50,14 +55,6 @@ $$
 
 So the spread of $\mathrm{RT}$ is almost entirely the spread of $T$. Means also
 add: $\mathbb{E}\,\mathrm{RT} = \mathbb{E}\,T + T_{er}$.
-
-## Depends on
-
-- [Two-boundary Wiener diffusion](wiener-diffusion-decision-process.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

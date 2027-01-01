@@ -46,11 +46,13 @@ $(a/2v)\tanh(1.2) \approx 0.250$ s; here $a/(2v) = 0.3$ s in both conventions.
 ## Depends on
 
 - [Response and nondecision time](diffusion-model-response-time.md)
+- [Observation of one trial of the diffusion model](diffusion-model-observation.md)
 
 ## Proof depends on
 
 - [Two-boundary Wiener diffusion](wiener-diffusion-decision-process.md)
 - [Response and nondecision time](diffusion-model-response-time.md)
+- [Observation of one trial of the diffusion model](diffusion-model-observation.md)
 
 ## Sources
 
