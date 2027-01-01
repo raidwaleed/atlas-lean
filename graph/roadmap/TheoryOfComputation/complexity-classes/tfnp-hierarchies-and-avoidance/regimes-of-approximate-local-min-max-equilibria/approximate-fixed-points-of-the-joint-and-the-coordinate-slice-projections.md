@@ -24,7 +24,8 @@ None.
 ## Expansion
 
 - Compare with the source (Definition 3.8 and the proof of Theorem 5.2): the two residuals, the model in which $f$ is given, the bounds on the parameters, and how each reduction changes the tolerance. That $K$ is nonempty and the encoding of the instances are added here.
-- For the reduction of the first problem to the second, find sources for two known results: approximate fixed points of polynomial-time computable Lipschitz maps can be found in $\mathsf{PPAD}$, and approximate equilibria of polymatrix games with two actions for each player are $\mathsf{PPAD}$-hard to find at inverse-polynomial precision.
+- For the reduction of the first problem to the second, find sources for three known results: approximate fixed points of polynomial-time computable maps from a nonempty rational polytope to itself that have a Lipschitz bound given in unary can be found in $\mathsf{PPAD}$ at inverse-polynomial tolerance (the joint map $F$ has the bound $1+L$); approximate equilibria of polymatrix games with two actions for each player and payoffs in $[0, 1]$ for each pair of players are $\mathsf{PPAD}$-hard to find at inverse-polynomial precision; and the Euclidean projection of a rational point onto a rational polytope can be computed in polynomial time.
+- Write out how such a polymatrix game gives an instance of the second problem.
 
 ## Sources
 
