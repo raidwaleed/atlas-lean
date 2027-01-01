@@ -7,5 +7,6 @@
 - [Supermodular worths are covered by every marginal vector](worth-le-sum-marginal-vector.md)
 - [Marginal vectors of supermodular games are in the core](is-core-allocation-marginal-vector-of-is.md)
 - [Marginal vectors of convex games are in the core](is-core-allocation-marginal-vector.md)
+- [The core of a convex game as its stable set](core-as-stable-set.md)
 - [The Shapley value of a supermodular game is in the core](is-core-allocation-shapley-formula-of-is.md)
 - [The Shapley value of a convex game is in the core](is-core-allocation-shapley-formula.md)

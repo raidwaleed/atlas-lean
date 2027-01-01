@@ -12,6 +12,8 @@ Mathematics Subject Classification (MSC2020): 91A12.
 - [Envy-freeness as a comparison of sums](is-ef-iff-sum-ite-le.md)
 - [Bondareva–Shapley theorem](bondareva-shapley-theorem/README.md)
 - [Solution concepts of graph games (Deng-Papadimitriou)](solution-concepts-of-graph-games.md)
+- [The kernel and the bargaining set of a cooperative game](kernel-and-bargaining-set.md)
+- [The Myerson value of a game with a communication graph](myerson-value.md)
 - [Fair division of indivisible goods](fair-division-of-indivisible-goods/README.md)
 - [Nash bargaining solution](nash-bargaining-solution/README.md)
 - [Cores and Approximate Cores](approximate-cores/README.md)
