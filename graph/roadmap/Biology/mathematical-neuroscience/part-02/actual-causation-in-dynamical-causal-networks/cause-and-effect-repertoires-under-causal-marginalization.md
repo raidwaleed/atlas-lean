@@ -31,9 +31,9 @@ These quantities are real numbers, with $u/0 = 0$ and $\log 0 = 0$.
 
 With conditional independence under the uniform complement law, the product agrees with the conditional joint law (Section 2.3). Positive information alone does not establish actual causation (Section 2.4). For an OR gate and an AND gate both reading $(\mathrm{OR}, \mathrm{AND})_{t-1}$, the occurrences $\{\mathrm{OR}_{t-1} = 1\}$ and $\{\mathrm{OR}_t = 1\}$ have $\rho_e = \rho_c = \log_2(4/3) \approx 0.415$ bits (Section 2.4).
 
-Variables outside the occurrence are replaced by a uniform average over their states (*causal marginalization*). This makes the repertoire a property of the mechanism rather than of the observed distribution of other variables: every counterfactual state of the background inputs is tested with equal weight. For several future nodes, the product discards correlations among them induced by common inputs in $W$. The cause repertoire of a single node follows by Bayes' rule with a uniform prior.
+Variables outside the occurrence are replaced by a uniform average over their states (*causal marginalization*). This makes the repertoire a property of the mechanism rather than of the observed distribution of other variables: every counterfactual state of the variables outside the occurrence is tested with equal weight. For several future nodes, the product discards correlations among them induced by common inputs in $W$. The cause repertoire of a single node follows by Bayes' rule with a uniform prior (Section 2.3).
 
-Effect and cause information are pointwise-mutual-information-like quantities but need not be equal, because the repertoires are product distributions. Positive information is necessary (not sufficient) for an actual effect or cause. In the example above, the occurrence $\{\mathrm{OR}_{t-1} = 1\}$ raises the probability of $\{\mathrm{OR}_t = 1\}$ from $3/4$ to $1$.
+Effect and cause information are pointwise-mutual-information-like quantities but need not be equal, because the repertoires are product distributions. Positive information is necessary (not sufficient) for an actual effect or cause (Section 2.4). In the example above, the occurrence $\{\mathrm{OR}_{t-1} = 1\}$ raises the probability of $\{\mathrm{OR}_t = 1\}$ from $3/4$ to $1$.
 
 ## Sources
 
