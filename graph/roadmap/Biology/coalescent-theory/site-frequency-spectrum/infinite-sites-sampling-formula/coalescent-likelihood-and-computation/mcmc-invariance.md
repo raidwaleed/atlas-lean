@@ -27,6 +27,16 @@ A step selects a node at random and uses the [local rearrangement and acceptance
 3. Give the normalization and conditions for interpreting the reweighting statistic as an estimate of a relative likelihood.
 4. Treat a state that includes mutation parameters as well as topology and coalescence times separately: specify its reference measure, posterior, [peeling likelihood](../../../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood-eq-sum-prune.md) and proposal for those parameters.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+**The general scheme, with mutation parameters in the state.** Markov chain Monte Carlo methods for coalescent inference sample a genealogy $G = (\Lambda, T, M)$, a topology $\Lambda$, coalescence times $T$ and mutation parameters $M$, from its posterior $\pi(G) = f(G \mid D)$ given sequence data $D$, with the likelihood $P(D \mid G)$ computed by peeling. In the Metropolis–Hastings scheme presented by Tavaré (2004, Section 9.5, Algorithm 9.1), a new state $G'$ is proposed from a kernel $Q(G \to G')$ and accepted with probability
+
+$$h = \min\Bigl(1, \frac{\pi(G')\,Q(G' \to G)}{\pi(G)\,Q(G \to G')}\Bigr)$$
+
+(equation (9.5.2)). Here $\pi$ and $Q$ stand for densities with respect to a common reference measure on the states, and $h = 1$ where the denominator vanishes. Invariance of $\pi$ under such a chain is a property of each move; convergence and mixing need separate arguments.
+
 ## Background
 
 - [Detailed balance for Metropolis–Hastings](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/mh-detailed-balance.md) for probability mass functions.
