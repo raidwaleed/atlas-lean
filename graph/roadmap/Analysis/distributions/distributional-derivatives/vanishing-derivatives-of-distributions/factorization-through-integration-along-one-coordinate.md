@@ -9,6 +9,10 @@ Fix an integer $n\ge1$. Let $T\in\mathcal D'(\mathbb R^n)$ be a distribution: a 
     T(\varphi)=S(A_\varphi),\qquad A_\varphi(y)=\int_{\mathbb R}\varphi(y,z)\,dz.
     $$
 
+## Proof sketch
+
+The coordinate integral is smooth and compactly supported as a test function (Kunzinger, Corollary 3.6.6(i), p. 51).
+
 ## Depends on
 
 - [Distribution Derivative](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/subanalytic-sheaves-and-tempered-distributions/tempered-distribution-section-models/distribution-derivative.md)
