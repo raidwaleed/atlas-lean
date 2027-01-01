@@ -14,13 +14,16 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Kummer's theorem that the exponent of a prime in a binomial coefficient counts the carries in an addition
-2. Davis–Webb extension of Lucas's theorem to prime powers
-3. Fine’s digit-product formula for the number of entries in a row of Pascal’s triangle not divisible by a given prime
-4. Singmaster's theorem that almost every binomial coefficient is divisible by any fixed positive integer
-5. Landau's criterion for a quotient of products of factorials to be integral
+- Kummer's theorem that the exponent of a prime in a binomial coefficient counts the carries in an addition: [Kummer's theorem for multinomial coefficients](../../../Algebra/polynomials/deep-power-sum-congruences/padic-val-nat-multinomial-eq-sum-carries.md), where the case of two summands is that of a binomial coefficient
+- Fine’s digit-product formula for the number of entries in a row of Pascal’s triangle not divisible by a given prime: [Fine's count of the entries in a row of Pascal's triangle that are prime to a given prime](fine-digit-product-formula.md)
+- Singmaster's theorem that almost every binomial coefficient is divisible by any fixed positive integer: [Singmaster's theorem on the divisibility of almost all binomial coefficients](singmaster-theorem.md), where the proportion is taken among the entries of the first rows of Pascal's triangle
+- Landau's criterion for a quotient of products of factorials to be integral: [Landau's criterion for quotients of products of factorials of linear forms](integral-factorial-ratios/landau-criterion.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least this one is still missing:
+
+- Davis–Webb extension of Lucas's theorem to prime powers
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
