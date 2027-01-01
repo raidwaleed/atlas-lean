@@ -26,6 +26,8 @@ $$
 
 In particular, $\mathrm{TE}_{Y \to X}^{(k, \ell)} = 0$ if and only if $\mathcal{F}_{Y \to X}^{(k, \ell)} = 0$. If moreover $k, \ell \ge 1$ and the joint covariance matrix of $(X_t, X_{t-1}^{(k)}, Y_{t-1}^{(\ell)})$ is positive definite, then this holds exactly when the coefficients of $Y_{t-1}^{(\ell)}$ in the linear regression of $X_t$ on $(X_{t-1}^{(k)}, Y_{t-1}^{(\ell)})$ all vanish. The criterion on the coefficients needs this stronger assumption: when predictors are repeated or linearly dependent, the regression coefficients are not unique.
 
+If the joint covariance matrix of $(X_t, X_{t-1}^{(k)}, Y_{t-1}^{(\ell)})$ is positive definite, both entropy formulas above are cases of a general one: for jointly Gaussian vectors $U$ and $V$ with a positive definite joint covariance matrix, $h(U \mid V) = \frac{1}{2} \ln\bigl((2\pi e)^{\dim U} \det S\bigr)$, where $S = \Sigma_{UU} - \Sigma_{UV} \Sigma_{VV}^{-1} \Sigma_{VU}$ is the covariance matrix of $U$ given $V$, which does not depend on the value of $V$ (Barnett, Barrett and Seth, Equation (11) and footnote 6 in the numbering of arXiv:0910.4514).
+
 Compare the discrete finite-alphabet counterpart [lagged transfer entropy and entropy upper bounds](lagged-transfer-entropy-and-entropy-bounds.md).
 
 ## Sources
