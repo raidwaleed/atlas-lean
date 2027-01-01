@@ -12,7 +12,7 @@ If the disease model is logistic, $\operatorname{logit} p(Z) = \theta_0 + \theta
 
 $$\log \frac{P(D^* = 1 \mid Z, S = 1)}{c(Z) - P(D^* = 1 \mid Z, S = 1)} = \theta_0 + \theta_Z Z + \log r(Z).$$
 
-This is a generalized linear model with a non-logistic link and an offset $\log r(Z)$. Fitting an ordinary logistic regression of $D^*$ on $Z$ in the sample is therefore biased for $\theta_Z$ unless $c \equiv 1$ and $r$ is constant in $Z$. Given $c(Z)$ and $r(Z)$, $\theta$ is estimated by fitting this model. If $c(Z) \equiv \tilde c$ is constant and selection is ignorable, $\tilde c = P(D^* = 1)/P(D = 1)$, and the uncorrected log-odds ratio $\theta_Z^{uc}$ is approximately rescaled as
+This is a generalized linear model with a non-logistic link and an offset $\log r(Z)$. Fitting an ordinary logistic regression of $D^*$ on $Z$ in the sample is therefore in general biased for $\theta_Z$; it is not when $c \equiv 1$ and $r$ is constant in $Z$, since the model is then logistic with intercept $\theta_0 + \log r$. Given $c(Z)$ and $r(Z)$, $\theta$ is estimated by fitting this model. If $c(Z) \equiv \tilde c$ is constant and selection is ignorable, $\tilde c = P(D^* = 1)/P(D = 1)$, and the uncorrected log-odds ratio $\theta_Z^{uc}$ is approximately rescaled as
 
 $$\theta_Z \approx \theta_Z^{uc}\, \frac{\tilde c\,(1 - P(D^* = 1))}{\tilde c - P(D^* = 1)} .$$
 
