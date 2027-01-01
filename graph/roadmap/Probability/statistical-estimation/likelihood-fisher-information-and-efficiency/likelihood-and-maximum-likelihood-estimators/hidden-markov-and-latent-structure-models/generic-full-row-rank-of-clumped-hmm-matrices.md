@@ -1,4 +1,4 @@
-# Generic full row rank of the clumped hidden Markov matrices
+# Generic full row rank of the clumped hidden Markov matrices under a size condition
 
 In the setting of [a stationary hidden Markov model as a three-variable latent class model](hmm-as-three-variable-latent-class-model.md), with $r$ hidden states, $\kappa$ observable states and $k \ge 1$, suppose
 
