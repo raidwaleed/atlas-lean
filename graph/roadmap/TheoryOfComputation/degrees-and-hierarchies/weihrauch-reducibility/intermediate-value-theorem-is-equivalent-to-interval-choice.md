@@ -42,11 +42,10 @@ with $\operatorname{dom}(\mathrm{IVT}) = \{ f \in \mathcal C[0,1] : f(0) \cdot f
 - [Closed choice and interval choice](closed-choice-and-interval-choice.md)
 - [Weihrauch reducibility](weihrauch-reducibility-of-problems.md)
 - [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
-
-## Expansion
-
-- Proof prerequisite not yet a page: the boundedness principles B_I and B_I′ on left and right names and their equivalence with interval choice, B_I′ ≡_sW B_I ≡_sW C_I (source Definition 3.2, p. 12; Lemma 3.5, p. 14; Proposition 3.6, pp. 14–15).
-- Prerequisites of the consequences paragraph, not yet pages: discontinuity of C_I; C_I is Weihrauch reducible to weak Kőnig's lemma (source Proposition 4.6 together with the compact-choice results of Section 2); and every single-valued weakly computable problem into a computable metric space is computable (source Corollary 2.11, p. 11).
+- [Interval boundedness is strongly Weihrauch equivalent to interval choice](interval-boundedness-and-interval-choice.md)
+- [Interval choice is discontinuous](interval-choice-is-discontinuous.md)
+- [Interval choice reduces to weak König’s lemma](interval-choice-reduces-to-weak-konigs-lemma.md)
+- [Single-valued weakly computable maps into computable metric spaces are computable](single-valued-weakly-computable-maps.md)
 
 ## Sources
 
