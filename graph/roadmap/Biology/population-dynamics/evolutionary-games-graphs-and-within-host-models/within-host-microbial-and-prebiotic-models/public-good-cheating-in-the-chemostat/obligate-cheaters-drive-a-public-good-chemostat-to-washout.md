@@ -3,7 +3,7 @@
 **Model.** In a chemostat with dilution rate $D(t)$ and inflow concentration $S_0(t)$ of an unprocessed
 nutrient $S$, an extracellular enzyme $E$ converts $S$ into a processed nutrient $P$ at rate $G(E, S)$. A
 cooperator $X_1$ and an obligate cheater $X_2$ consume $P$ at the same per capita rate
-$\frac{1}{\gamma} F(P)$ with the same yield $\gamma$; the cooperator puts a fraction $q \in (0, 1)$ of its
+$\frac{1}{\gamma} F(P)$ with the same yield $\gamma > 0$; the cooperator puts a fraction $q \in (0, 1)$ of its
 uptake into growth and $1 - q$ into enzyme, the cheater makes no enzyme:
 
 $$\begin{aligned}
@@ -15,9 +15,10 @@ $$\begin{aligned}
 
 **Hypotheses.** (H1) $G$ and $F$ are $C^1$ and nonnegative with $G(0, S) = G(E, 0) = 0$ and $F(0) = 0$.
 (H2) $D$ and $S_0$ are continuous, with $0 < \underline{D} \le D(t) \le \overline{D}$ and
-$0 < \underline{S}_0 \le S_0(t) \le \overline{S}_0$ for all $t \ge 0$.
+$0 < \underline{S}_0 \le S_0(t) \le \overline{S}_0$ for all $t \ge 0$. (H3) The yield is strictly
+positive, $\gamma > 0$.
 
-**Theorem (tragedy of the commons).** Under (H1) and (H2), for every solution on $[0,\infty)$ with a nonnegative
+**Theorem (tragedy of the commons).** Under (H1), (H2) and (H3), for every solution on $[0,\infty)$ with a nonnegative
 initial state and $X_2(0) > 0$,
 
 $$\bigl(P(t), E(t), X_1(t), X_2(t)\bigr) \to (0, 0, 0, 0) \quad (t \to \infty).$$
