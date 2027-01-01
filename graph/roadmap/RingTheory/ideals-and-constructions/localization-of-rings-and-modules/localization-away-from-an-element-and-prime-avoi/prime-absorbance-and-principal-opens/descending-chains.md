@@ -21,6 +21,10 @@ A descending chain $I_1\supseteq I_2\supseteq\cdots$ of ideals stabilizes if the
 
 - [Noetherianity of the inverse topology detects prime absorbance](noetherianity-of-the-inverse-topology-detects-prime-absorbance.md), for a proof by chains of open and closed sets in the flat topology.
 
+## Proof sketch
+
+The source's proof (§4, Corollary 4.3, p. 7) uses the flat topology. Write $V(I)$ for the set of the primes that contain $I$ and $\Lambda(\mathfrak p)$ for the set of the primes contained in $\mathfrak p$. A descending chain of primes gives a descending chain of flat-closed sets $\Lambda(\mathfrak p)$. In the second case the sets $V(I)$ form an ascending chain of flat opens by finite generation. Recover equality of the ideals from equality of the sets using radicality. Identify $\Lambda(\mathfrak p)$ with the closure of $\{\mathfrak p\}$ in the flat topology.
+
 ## Sources
 
 - A. Tarizadeh and J. Chen, [*Avoidance and absorbance*](https://arxiv.org/pdf/2006.12332v1), arXiv:2006.12332v1 (22 June 2020), §4, Corollary 4.3 and both parts of its proof, p. 7. Published in *Journal of Algebra* 582 (2021), 88–99.
