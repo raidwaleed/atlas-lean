@@ -19,7 +19,7 @@ This series defines a meromorphic function on the plane with simple poles precis
 ## Proof depends on
 
 - [A Herglotz series with positive masses, locally finite real poles and summable $m_s/(1+s^2)$ converges locally normally off its poles and is differentiated termwise](termwise-derivative-of-a-locally-finite-herglotz-series.md), for convergence, holomorphy off $S$ and the formula for $F'$.
-- [Imaginary part of a Herglotz series with positive masses, locally finite real poles and summable $m_s/(1+s^2)$](imaginary-part-of-a-locally-finite-herglotz-series.md), for the reality of $F$ on the real axis and the absence of nonreal zeros.
+- [Imaginary part of a Herglotz series with positive masses, locally finite real poles and summable $m_s/(1+s^2)$](imaginary-part-of-a-locally-finite-herglotz-series.md), for the reality of $F$ on $\mathbb R\setminus S$ and, if $F \not\equiv 0$, the absence of nonreal zeros.
 - [A Herglotz series with positive masses, locally finite real poles and summable $m_s/(1+s^2)$ tends to $+\infty$ left of each pole and to $-\infty$ right of it](one-sided-limits-of-a-locally-finite-herglotz-series-at-a-pole.md), for the sign change across each pole and the limit $(z-s)F(z)\to-m_s\neq0$.
 - [Residue at a simple pole as a limit](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/residues/residue-at-a-simple-pole.md): $(z-s)F(z)$ extends holomorphically across $s$ with value $-m_s\neq0$, so $F$ has a simple pole at $s$ with residue $-m_s$.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md), with $\mathbb R$ and $\mathbb C$ as the two fields, for the real derivative $F'(x)$ of the restriction of $F$ to the intervals of $\mathbb R\setminus S$.
@@ -30,7 +30,7 @@ This series defines a meromorphic function on the plane with simple poles precis
 
 ## Expansion
 
-- Settle the four new lemma pages, which are own results whose derivations are given with the change that adds them: the three linked under `## Proof depends on`, and [Tail bound for the Herglotz kernel $1/(s-z)-s/(1+s^2)$ when $|z|\le R$ and $|s|\ge2R+1$](herglotz-kernel-tail-bound.md), which the convergence lemma uses.
+- Settle four lemma pages on Herglotz series, each an own result with the source entry "Derived here.": the first three linked under `## Proof depends on`, and [Tail bound for the Herglotz kernel $1/(s-z)-s/(1+s^2)$ when $|z|\le R$ and $|s|\ge2R+1$](herglotz-kernel-tail-bound.md), which the convergence lemma uses.
 
 ## Sources
 
