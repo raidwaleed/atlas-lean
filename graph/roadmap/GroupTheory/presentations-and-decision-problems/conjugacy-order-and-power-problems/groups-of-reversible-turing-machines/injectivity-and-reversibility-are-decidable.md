@@ -7,6 +7,10 @@ One can decide from $f$ whether $T_f$ is injective, and whether it is reversible
 1. the [codes](number-codes-for-local-rules.md) of the local rules $f$ for which $T_f$ is injective on configurations;
 2. the codes of the local rules $f$ for which $T_f$ is reversible.
 
+## Proof sketch
+
+In the proof of Lemma 4.1 (third and fourth items, pp. 29–30), the source enumerates the local rules $g$ and tests whether $T_f\circ T_g=\mathrm{id}$, and shows that a finite check for collisions within a radius bound decides injectivity. A successful composition test gives surjectivity, which for moving-head machines is equivalent to injectivity and hence to reversibility (Theorem 2.19 and Remark 2.21, p. 14; Corollary 2.5, p. 9).
+
 ## Depends on
 
 - [Reversible Machines](reversible-turing-machine-group.md)
