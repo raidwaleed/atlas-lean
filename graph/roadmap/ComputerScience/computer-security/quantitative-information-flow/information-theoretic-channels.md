@@ -8,7 +8,7 @@ $|\mathcal X| \times |\mathcal Y|$ matrix with entries in $[0, 1]$ whose rows ea
 The source's claims beyond the statement above. A channel $C$ is *deterministic* if every entry is $0$ or $1$, so that each input $x$ produces a unique output $C(x)$ (Section II).
 
 A *prior* is a probability distribution $\pi$ on $\mathcal X$; the *uniform prior* is $\pi_u[x] = 1/|\mathcal X|$. Together, $\pi$ and $C$ give the joint distribution $p(x, y) = \pi[x]\, C[x, y]$ on $\mathcal X \times \mathcal Y$,
-the unique one with marginal $p(x) = \pi[x]$ and conditional $p(y \mid x) = C[x, y]$ when $\pi[x] > 0$ (Section II). The *cascade* of channels $C_1$ from $\mathcal X$ to $\mathcal Y$ and
+the unique one with marginal $p(x) = \pi[x]$ and conditional $p(y \mid x) = C[x, y]$ when $\pi[x] > 0$ (Section II, which cites its reference [19] for the uniqueness). The *cascade* of channels $C_1$ from $\mathcal X$ to $\mathcal Y$ and
 $C_2$ from $\mathcal Y$ to $\mathcal Z$ is the channel $C_1 C_2$ from $\mathcal X$ to $\mathcal Z$ given by the matrix product (Section VI, after Theorem 6.1).
 
 ## Sources
