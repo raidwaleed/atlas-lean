@@ -6,6 +6,10 @@ $$h_B(T)=dT+\frac{d(3-d)}{2}.$$
 
 The variable $T$ records the degree of a graded piece. The coefficients in this formula lie in $\mathbb Q$, regardless of the characteristic of $k$.
 
+## Proof sketch
+
+By Example (20.4) of the source (Altman and Kleiman, p. 117), $\dim_k P_n=\binom{n+2}{2}$ for $n\ge0$. Multiplication by the nonzero form gives the injective first map in the sequence $0\to P(-d)\to P\to B\to0$. The source's solution to Exercise (20.9), p. 227, subtracts the dimension in degree $n-d$ from that in degree $n$ for large $n$.
+
 ## Depends on
 
 - [Field](../../../../../Algebra/rings-and-fields/field.md)
