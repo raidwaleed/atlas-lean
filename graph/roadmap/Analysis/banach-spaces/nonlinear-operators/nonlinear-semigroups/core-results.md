@@ -24,9 +24,10 @@ A good expansion replaces this node by pages that each state one result and cite
 5. Brezis–Pazy convergence theorem and nonlinear Chernoff formula
 6. Generation of contraction semigroups on the domain closure by proper lower semicontinuous convex energies on complete CAT(0) spaces
 7. Porous medium equation as a contraction semigroup on $L^1$
-8. Bounded absorbing sets of dissipative semigroups
-9. Asymptotic compactness of a semigroup and its criterion by the Kuratowski measure
-10. Uniform Grönwall lemma and absorbing sets in a stronger norm
+8. Fractional power spaces as phase spaces for semilinear parabolic equations
+9. Bounded absorbing sets of dissipative semigroups
+10. Asymptotic compactness of a semigroup and its criterion by the Kuratowski measure
+11. Uniform Grönwall lemma and absorbing sets in a stronger norm
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 

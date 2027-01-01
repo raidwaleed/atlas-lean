@@ -24,6 +24,7 @@ A good expansion replaces this node by pages that each state one result and cite
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
+- The Green function of a clamped plate on a disc: its formula and its sign (74K20)
 - Almansi's decomposition of a polyharmonic function on a star-shaped domain (31B30)
 - Boggio's positivity of the clamped plate Green function in a ball (35J30)
 
