@@ -41,6 +41,9 @@ theorem graph_agreement_reliability {V : Type*} [Finite V] (o : V) (E : V → V 
   classical
   let := Fintype.ofFinite V
   intro color fit adjust
+  -- Some `c` satisfies `color c` exactly when the graph of `E`, with edge directions ignored, has
+  -- no odd cycle; a loop counts as a cycle of length one. For the two colors alternate along every
+  -- walk, and if there is no odd cycle, the parity of a walk from `o` to a vertex gives its color.
   have flip {q} (h : fit q) {i j} (edge : E i j) : (q i/r i)*(q j/r j)=1 := by
     rw [div_mul_div_comm,h.2 _ _ edge,div_self (mul_pos (hr _).1 (hr _).1).ne']
   have positive {q} (h : fit q) i := div_pos (h.1 i).1 (hr i).1
