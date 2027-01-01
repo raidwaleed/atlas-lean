@@ -1,28 +1,30 @@
 # Infection-induced hydra effect in a Ricker SI model
 
-**Model.** Hosts reproduce with Ricker growth $g(x) = r x e^{-bx}$ ($r > 0$ maximal per-capita growth, $b > 0$ density dependence), survive each generation with probability $1 - d$, and susceptibles escape infection with probability $e^{-\beta I}$. Infected hosts have relative fecundity $w \in [0,1]$ (fecundity reduction $\tilde w = 1 - w$) and extra mortality probability $\mu \in [0,1]$. The disease-free and with-disease systems are
+Consider the Ricker SI model with maximal per-capita growth $r > 0$, density dependence $b > 0$, natural death probability $0 < d < 1$ and transmission coefficient $\beta > 0$, in which infected hosts have relative fecundity $w$ and extra mortality $\mu$ (a probability when $0 \le \mu \le 1$). See [Endemic fixed point of the Ricker SI model](endemic-fixed-point-of-the-ricker-si-model.md) for its equations and for the definition of an endemic fixed point.
 
-$$\bar S_{t+1} = r\bar S_t e^{-b\bar S_t} + (1 - d)\bar S_t,$$
+Put $\bar S^* = \frac1b \ln\frac rd$; see [Disease-free fixed point of the Ricker SI model](disease-free-fixed-point-of-the-ricker-si-model.md) for the role of this number.
 
-$$S_{t+1} = r(S_t + wI_t)e^{-b(S_t + wI_t)} + (1 - d)S_t e^{-\beta I_t}, \qquad I_{t+1} = (1 - d)S_t\bigl(1 - e^{-\beta I_t}\bigr) + (1 - d)(1 - \mu)I_t,$$
+An *infection-induced* hydra effect means that the model has an endemic fixed point with $S^* + I^* > \bar S^*$.
 
-with total population $T = S + I$. The disease-free fixed point is $\bar S^* = \frac1b \ln\frac rd$ (for $r > d$).
-
-**Hydra effects.** At a fixed point $(S^*, I^*)$, a *classical* hydra effect with respect to a fitness-reducing parameter $\alpha \in \{\tilde w, \mu\}$ means $\partial T^*/\partial\alpha > 0$; at a $k$-cycle, the cycle average of $\partial T_i^*/\partial\alpha$ is positive. An *infection-induced* hydra effect means the with-disease system has a fixed point with $S^* + I^* > \bar S^*$.
-
-1. **Endemic equilibrium.** Let $\nu = (1 - d)(1 - \mu)$ and $C = b(1 - \nu)/(\beta(1 - d))$. If $\tilde w = 0$, an endemic fixed point ($I^* > 0$) exists if and only if $d/r < e^{-C}$, and it is then unique; if $\tilde w > 0$ the same holds when $C \ge 3$ (the convexity condition used in the source's proof of Lemma 4, App. B.5). An endemic fixed point satisfies $S^* + wI^* \le \bar S^*$, with strict inequality unless $\tilde w = \mu = 0$: the *effective reproducing* population never exceeds the disease-free level. (The source's Lemma 2 prints the strict inequality without this exception; at a fixed point the strict inequality is equivalent to $d\tilde w + \mu(1-d) > 0$, so infection without any fitness cost gives equality.)
-2. **Mortality hydra implies fecundity hydra.** If $\ln\frac rd < \dfrac{wbd}{\beta(1 - d)}$ and there is a classical hydra effect in $\mu$ at the fixed point ($\partial T^*/\partial\mu > 0$), then there is also one in the fecundity reduction ($\partial T^*/\partial\tilde w > 0$).
-3. **Sufficient condition for an infection-induced hydra effect.** If the endemic fixed point exists (item 1) and
+Let $w \ge 0$ and $\mu \ge 0$. If
 
 $$w < 1 - \frac{\beta}{b} \qquad\text{and}\qquad d \ge \frac12,$$
 
-then the endemic fixed point has $S^* + I^* > \bar S^*$, regardless of the disease-induced mortality $\mu$.
+then every endemic fixed point $(S^*, I^*)$ satisfies $S^* + I^* > \bar S^*$. So, if the model has an endemic fixed point under these hypotheses, it has an infection-induced hydra effect.
 
-Numerically, hydra effects are most widespread when the disease-free population cycles: infection can enlarge the time-averaged population across period-doubling and chaotic regimes even where no fixed-point hydra effect exists.
+See [Existence of an endemic fixed point in the Ricker SI model](existence-of-an-endemic-fixed-point-in-the-ricker-si-model.md) for the existence of an endemic fixed point, under the hypotheses stated there, and [Effective reproducing population at an endemic fixed point of the Ricker SI model](effective-population-at-an-endemic-fixed-point-of-the-ricker-si-model.md) for a bound on $S^* + wI^*$, under the hypotheses stated there.
 
-## Expansion
+## Remarks
 
-Item 1 reduces the fixed-point equations to a single equation $\ln(1 - Cz) = g(z)$ in $z = \beta I^*/(bS^*)$; the left side is strictly concave on $(0, 1/C)$ and, when $g$ is strictly convex, the graphs meet at a positive $z$ at most once, and exactly once iff $d/r < e^{-C}$. The inequality $S^* + wI^* < \bar S^*$ reflects that Ricker reproduction depends only on the effective density $S + wI$, while the extra loss of infected hosts must be compensated by more reproduction, which for overcompensatory growth occurs at lower effective density. The total $S^* + I^*$ exceeds $\bar S^*$ when the infected class is large but contributes little to density dependence: low $w$ (infected hosts barely reproduce, so they do not depress others' fecundity) and high natural turnover $d$ (so the growth term dominates) give item 3. Item 2 follows by comparing the implicit derivatives of $T^*$ with respect to $\mu$ and $\tilde w$ through the Jacobian of the fixed-point map, using item 1 and the stated bound to fix signs.
+The source's claims beyond the statement above. Numerically, hydra effects are most widespread when the disease-free population cycles: infection can enlarge the time-averaged population across period-doubling and chaotic regimes even where no fixed-point hydra effect exists.
+
+See [Mortality and fecundity hydra effects at a fixed point of the Ricker SI model](mortality-and-fecundity-hydra-effects-in-the-ricker-si-model.md) for hydra effects with respect to a parameter.
+
+## Proof sketch
+
+(outline; not compared with the source's proof)
+
+The total $S^* + I^*$ can exceed $\bar S^*$ when the infected class is large but contributes little to density dependence. The theorem asks for two things: low $w$, which at a given number of infected hosts reduces their contribution $wI^*$ to the effective density, and high natural turnover $d$ (so the growth term dominates).
 
 ## Sources
 
