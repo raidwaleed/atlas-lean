@@ -48,4 +48,4 @@ The densities are for $s<t$ only: at $s=t$ the mean measure is carried by the di
 
 ## Sources
 
-- F. Caravenna, R. Sun, and N. Zygouras, *The critical 2d Stochastic Heat Flow*, *Inventiones Mathematicae* 233 (2023), 325–460, Theorem 1.2, equations (1.12)–(1.13), Theorem 6.1, and Section 9.2. Read in the authors' submitted-final manuscript dated 2023-01-31, whose numbering these locators follow; the published *Inventiones Mathematicae* numbering and text were not checked.
+- F. Caravenna, R. Sun, and N. Zygouras, *The critical 2d Stochastic Heat Flow*, *Inventiones Mathematicae* 233 (2023), 325–460, Theorem 1.2, equations (1.12)–(1.13), Theorem 6.1, and Section 9.2. Read in the authors' submitted-final manuscript dated 2023-01-31, whose numbering these locators follow; the published *Inventiones Mathematicae* numbering and text were not checked. Published article: doi:10.1007/s00222-023-01184-7. For the invariances, the mean and the covariance kernel, the page that this one replaced pointed to Section 2. That number is kept as that page gave it and should not be read as the manuscript numbering that this page follows.

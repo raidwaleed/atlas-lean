@@ -39,6 +39,10 @@ The law of $\mathscr{Z}^{\vartheta}$ is universal: it depends on the independent
 
 Expand Theorem 9.1's joint finite-dimensional-distribution proof from Remark 9.5: approximate every component by Theorem 4.7 using the same coarse-grained disorder family, apply Remark A.5's vector Lindeberg principle, and supply the fourth-moment derivative bounds from Lemma 7.2 and Theorem 8.1.
 
+The page that this one replaced gave a reading plan with section numbers. For sharp second- and third-moment asymptotics and uniform integrability in the critical window, it pointed to Section 2 of a 2019 paper by the same authors, whose title it did not give, and to Section 3 of the 2023 article. For coarse graining and the Lindeberg replacement it pointed to Sections 4–6 of that article, and for the agreement in law of any two subsequential limits to Sections 7–8. These numbers are kept as that plan gave them and should not be read as the manuscript numbering that the rest of this page follows.
+
+That older page also regarded this flow as the standard candidate for the continuum limit of the critical two-dimensional stochastic heat equation. This is recorded as the older page's view, not as a theorem or a claim credited to the paper. For comparison, see [the page on the mollified equation and its critical coupling](mollified-2d-stochastic-heat-equation-and-critical-coupling.md) and [the page on the subcritical regime and its Gaussian fluctuations](subcritical-2d-she-edwards-wilkinson-limit.md).
+
 ## Sources
 
-- F. Caravenna, R. Sun, and N. Zygouras, *The critical 2d Stochastic Heat Flow*, *Inventiones Mathematicae* 233 (2023), 325–460, Theorem 1.1, Theorem 9.1, and Remark 9.5. Read in the authors' submitted-final manuscript dated 2023-01-31, whose numbering these locators follow; the published *Inventiones Mathematicae* numbering and text were not checked.
+- F. Caravenna, R. Sun, and N. Zygouras, *The critical 2d Stochastic Heat Flow*, *Inventiones Mathematicae* 233 (2023), 325–460, Theorem 1.1, Theorem 9.1, and Remark 9.5. Read in the authors' submitted-final manuscript dated 2023-01-31, whose numbering these locators follow; the published *Inventiones Mathematicae* numbering and text were not checked. Published article: doi:10.1007/s00222-023-01184-7.
