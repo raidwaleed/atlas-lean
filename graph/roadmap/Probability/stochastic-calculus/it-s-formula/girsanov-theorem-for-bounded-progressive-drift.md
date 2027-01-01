@@ -10,7 +10,7 @@ $$\mathbb E_{\mathbb Q}\bigl[e^{iu(W_t-W_s)}\bigm|\mathcal F_s\bigr]=e^{-u^2(t-s
 
 For constant $\theta\equiv\mu$ this is [Girsanov's theorem for a constant drift](../has-law-sub-drift-with-density.md).
 
-Application to Wright–Fisher diffusions. For genic selection without mutation, the drift $b(x)=\alpha x(1-x)$ and diffusion coefficient $\sigma(x)=\sqrt{x(1-x)}$ give $b/\sigma=\alpha\sqrt{x(1-x)}$, extended by $0$ at $x\in\{0,1\}$, which is bounded by $|\alpha|/2$; so $\theta_s=(b/\sigma)(X_s)$ satisfies the hypothesis along any $[0,1]$-valued path. With two-way mutation, the drift $\frac12\bigl(\vartheta_1(1-x)-\vartheta_2x\bigr)$ divided by $\sqrt{x(1-x)}$ is unbounded near $0$ when $\vartheta_1>0$ and near $1$ when $\vartheta_2>0$; there the bounded-drift hypothesis fails and a localization argument is required.
+Application to Wright–Fisher diffusions. For genic selection without mutation, the drift $b(x)=\alpha x(1-x)$ and diffusion coefficient $\sigma(x)=\sqrt{x(1-x)}$ give $b/\sigma=\alpha\sqrt{x(1-x)}$, extended by $0$ at $x\in\{0,1\}$, which is bounded by $|\alpha|/2$; so $\theta_s=(b/\sigma)(X_s)$ satisfies the hypothesis for every progressively measurable process $X$ with values in $[0,1]$. With two-way mutation, the drift $\frac12\bigl(\vartheta_1(1-x)-\vartheta_2x\bigr)$ divided by $\sqrt{x(1-x)}$ is unbounded near $0$ when $\vartheta_1>0$ and near $1$ when $\vartheta_2>0$; so the process $\theta$ formed with this quotient need not satisfy the bound that the theorem requires.
 
 ## Sources
 
