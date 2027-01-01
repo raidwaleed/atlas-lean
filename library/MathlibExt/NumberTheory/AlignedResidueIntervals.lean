@@ -126,14 +126,17 @@ private theorem prime_cluster (k T : ℕ) (hk : k ≤ T) (hT : 100 ≤ T) :
 
 /--
 Resolved false: erdosproblems.com/1202 accepts the construction of Price (with GPT-5.4 Pro): for
-every `c > 0` and `m > (n log n)^{1/2}` there are `k ≫_c m²/(n log n)` primes in `(m, 2m]`, with the
-`Aᵢ` intervals of residues, leaving at least `(1/2 - c) n` integers of `[1, n]`. With `2m < n^{1-ε}`
-and `ε < 1/2` this exceeds any fixed `k` for large `n` (keeping only `k` of the primes leaves more
+every `c > 0` and all sufficiently large `n`, if `(n log n)^{1/2} < m ≤ n`,
+there are `k ≫_c m²/(n log n)` primes in `(m, 2m]`, with the
+`Aᵢ` intervals of residues, leaving at least `(1/2 - c) n` integers of `[1, n]`. Taking
+`m = ⌊n^{1-ε}/3⌋` with `0 < ε < 1/2`, so that `2m < n^{1-ε}`, this exceeds any fixed `k`
+for large `n` (keeping only `k` of the primes leaves more
 survivors), while the survivors exceed `ε n` when `ε < 1/2 - c`. Source: T. F. Bloom, Erdős
 Problems, Problem #1202, https://www.erdosproblems.com/1202 (status SOLVED); resolution: L. Price
 (with GPT-5.4 Pro), construction posted on Overleaf and recorded on erdosproblems.com/1202; the
-problem is Problem 44 of B. Green, 100 open problems, erdosproblems.com/1202: for every c > 0 and m
-> (n log n)^{1/2} there are k ≫_c m²/(n log n) primes m < p₁ < ⋯ < p_k ≤ 2m with intervals Aᵢ of (pᵢ
+problem is Problem 44 of B. Green, 100 open problems, erdosproblems.com/1202: for every c > 0 and
+all sufficiently large n, if (n log n)^{1/2} < m ≤ n,
+there are k ≫_c m²/(n log n) primes m < p₁ < ⋯ < p_k ≤ 2m with intervals Aᵢ of (pᵢ
 - 1)/2 residues leaving at least (1/2 - c) n survivors in [1, n],
 https://www.overleaf.com/read/qyhdmrchqnvb.
 -/
