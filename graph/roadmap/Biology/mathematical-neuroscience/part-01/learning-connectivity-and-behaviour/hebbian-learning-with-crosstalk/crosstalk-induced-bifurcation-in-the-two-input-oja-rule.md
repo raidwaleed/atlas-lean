@@ -29,6 +29,10 @@ See [Eigenvalues and eigenlines of the two-input Oja rule with crosstalk](eigenv
 
 The source's claims beyond the statement above. The source calls the attracting equilibria on the line $w_2 = -w_1$ segregated and those on the line $w_2 = w_1$ unsegregated.
 
+So with unbiased, negatively correlated inputs, crosstalk above the critical level $1 - q^*$ abolishes ocular-dominance-like segregation through an exchange of stability between the two eigendirections: the attracting equilibria are segregated for $1 - q < 1 - q^*$ and unsegregated for $1 - q > 1 - q^*$.
+
+For an input bias $\delta \ne 0$, as on the page on the [equilibria](equilibria-of-the-two-input-oja-rule-with-crosstalk.md), the eigenvalues never cross and no bifurcation occurs as $q$ varies: for every $q \in (1/2, 1]$ there are five equilibria, an unstable node at the origin, two stable nodes and two saddles. The last two paragraphs are not part of the formal statement.
+
 ## Proof sketch
 
 On the line $w_2 = -w_1$, $\mathbf w^{T}\mathbf C\,\mathbf w = (v - c)|\mathbf w|^2$ with the Euclidean norm, and the eigenvalue is $(2q-1)(v-c)$, so the nonzero equilibria have $|\mathbf w|^2 = 2q - 1$. On $w_2 = w_1$, $\mathbf w^{T}\mathbf C\,\mathbf w = (v + c)|\mathbf w|^2$ and the eigenvalue is $v + c$, so $|\mathbf w| = 1$. Where $w_1 \ne 0$, the slope $z = w_2/w_1$ obeys $\dot z = -\beta(z^2 - 1)$ with $\beta = qc + (1-q)v$, and $\beta$ is positive for $q < q^*$, zero for $q = q^*$ and negative for $q > q^*$. So $z = 1$ attracts and $z = -1$ repels for $q < q^*$, the reverse holds for $q > q^*$, and $\dot z = 0$ for $q = q^*$.
