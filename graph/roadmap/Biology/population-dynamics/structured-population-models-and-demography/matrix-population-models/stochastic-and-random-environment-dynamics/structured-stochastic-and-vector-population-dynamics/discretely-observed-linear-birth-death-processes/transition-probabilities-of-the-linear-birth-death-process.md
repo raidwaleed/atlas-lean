@@ -10,7 +10,7 @@ $$ P_{nm}(t) = \sum_{j=0}^{\min(m,n)} \binom{n}{j} \binom{n+m-j-1}{n-1} A(t)^{n-
 
 equivalently $P_{nm}(t) = \sum_{j=1}^{\min(n,m)} \binom{m-1}{j-1} \binom{n}{j} A(t)^{n-j} B(t)^{m-j} \bigl[1 - A(t)\bigr]^j \bigl[1 - B(t)\bigr]^j$, and $P_{n0}(t) = A(t)^n$.
 
-**Galton-Watson estimator.** If the process is observed at equidistant times $0, \tau, 2\tau, \dots, k\tau$, with $k \ge 1$ and $X(0) \ge 1$, the skeleton $X(j\tau)$ is a linear-fractional Galton-Watson process. If the likelihood of the observations, as a function of $(\lambda, \mu)$ with $\lambda, \mu > 0$ and $\lambda \ne \mu$, has a maximum point, then at every maximum point $\lambda - \mu$ equals
+**Galton-Watson estimator.** If the process is observed at equidistant times $0, \tau, 2\tau, \dots, k\tau$ with $\tau > 0$, the skeleton $X(j\tau)$ is a linear-fractional Galton-Watson process, even for $X(0) = 0$, in which case every generation is empty. Now let $k \ge 1$ and $X(0) \ge 1$. If the likelihood of the observations, as a function of $(\lambda, \mu)$ with $\lambda, \mu > 0$ and $\lambda \ne \mu$, has a maximum point, then at every maximum point $\lambda - \mu$ equals
 
 $$ \widehat\alpha = \frac{1}{\tau} \log \frac{X(\tau) + X(2\tau) + \dots + X(k\tau)}{X(0) + X(\tau) + \dots + X((k-1)\tau)}. $$
 
