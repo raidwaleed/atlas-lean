@@ -101,7 +101,8 @@ noncomputable def diploidHMM (G : ClusterGraph M A V) (H : Multiset ((i : Fin M)
 given the state `s'` at marker index `m + 1`, the weight for state `s` at marker `m` is
 `α_m(s) P(s' | s) / ∑ᵤ α_m(u) P(s' | u)`, where `α_m` are the forward variables and the sum
 runs over all states `u`. In a valid model this gives sampling probabilities when the denominator
-is nonzero. A zero denominator gives zero weights by convention.
+is nonzero. If it is zero, then so is every numerator, because each is a nonnegative summand of
+the denominator. The weights are then zero by the convention `0 / 0 = 0`.
 
 Source: S. R. Browning and B. L. Browning, "Rapid and Accurate Haplotype Phasing and Missing-Data
 Inference for Whole-Genome Association Studies By Use of Localized Haplotype Clustering",
