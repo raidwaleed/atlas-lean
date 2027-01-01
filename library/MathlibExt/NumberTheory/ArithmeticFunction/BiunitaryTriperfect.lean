@@ -847,9 +847,9 @@ private theorem sigmaBiunitary_prod_dvd (s : Finset ℕ) (N : ℕ) (hN : N ≠ 0
     exact Nat.mul_dvd_mul dvd_rfl
       (ih (ordCompl[p] N) hM (fun q hq => hs q (mem_insert_of_mem hq)))
 
-/-- **Divisors of the prime power factors divide $\sigma^{**}(N)$.** Let $N \ne 0$. For a list of
-distinct primes $p$, each paired with a divisor of $\sigma^{**}(p^{e_p})$ where $e_p$ is the exponent
-of $p$ in $N$, the product of those divisors divides $\sigma^{**}(N)$. -/
+/-- **Divisors of the prime power factors divide $\sigma^{\ast\ast}(N)$.** Let $N \ne 0$. For a list
+of distinct primes $p$, each paired with a divisor of $\sigma^{\ast\ast}(p^{e_p})$ where $e_p$ is
+the exponent of $p$ in $N$, the product of those divisors divides $\sigma^{\ast\ast}(N)$. -/
 public theorem sigmaBiunitary_divisibility_list (N : ℕ) (hN : N ≠ 0)
     (l : List (ℕ × ℕ)) (hl : (l.map Prod.fst).Nodup) (hp : ∀ x ∈ l, x.1.Prime)
     (hd : ∀ x ∈ l, x.2 ∣ sigmaBiunitary (x.1 ^ N.factorization x.1)) :
