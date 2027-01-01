@@ -3,6 +3,9 @@ version = "0.1.0"
 keywords = ["math", "formalization"]
 defaultTargets = ["MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt"]
 testDriver = "MathlibExtTest"
+# Some files have no `module` header, which Mathlib asks of its importers (`requiresModuleSystem`). Without this,
+# Lake 4.37 repeats its warning along every import path, so the log grows exponentially.
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true

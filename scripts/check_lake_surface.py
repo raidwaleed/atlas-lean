@@ -201,6 +201,7 @@ def main() -> None:
         "keywords",
         "defaultTargets",
         "testDriver",
+        "allowNonModules",
         "leanOptions",
         "require",
         "lean_lib",
