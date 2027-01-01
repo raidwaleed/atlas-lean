@@ -4,7 +4,7 @@ Let $M$ be a matroid of rank $r \ge 1$ on a finite ground set and let $X_M$ be i
 
 ## Proof sketch
 
-Links of an independence complex are independence complexes of contractions, with the induced weights. The edge weights of the link of a face $\tau$ of dimension at most $r-3$ are proportional to the numbers of bases that contain $\tau$ and the edge. These numbers are the off-diagonal entries of the Hessian at $(1,\dots,1)$ of the bases generating polynomial of the contraction by $\tau$, whose diagonal is $0$. Matroid bases generating polynomials are completely log-concave, so this Hessian has at most one positive eigenvalue, and normalizing it to the walk keeps this number. The spectral gap then follows from the Alev–Lau product, and approximate counting follows from rapid mixing by the standard self-reducibility argument.
+Links of an independence complex are independence complexes of contractions, with the induced weights. The edge weights of the link of a face $\tau$ of dimension at most $r-3$ are proportional to the numbers of bases that contain $\tau$ and the edge. These numbers are the off-diagonal entries of the Hessian at $(1,\dots,1)$ of the bases generating polynomial of the contraction by $\tau$, whose diagonal is $0$. Matroid bases generating polynomials are completely log-concave, so this Hessian has at most one positive eigenvalue, and normalizing it to the walk keeps this number. For $r = 1$ the spectral gap is $1$. For $r \ge 2$ it then follows directly from the Alev–Lau product, or from that product after the [trickling-down argument](oppenheim-trickle-down.md) with $\lambda = 0$, which for $r \ge 3$ carries the bound $0$ from the links of the $(r-3)$-dimensional faces to the links of all faces of smaller dimension, and approximate counting follows from rapid mixing by the standard self-reducibility argument.
 
 ## Depends on
 
@@ -15,6 +15,7 @@ Links of an independence complex are independence complexes of contractions, wit
 ## Proof depends on
 
 - [Alev–Lau local-to-global bound for the down-up walk](alev-lau-local-to-global.md)
+- [Oppenheim's trickling-down theorem for spectral gaps](oppenheim-trickle-down.md), for the second way to the spectral gap
 
 ## Sources
 

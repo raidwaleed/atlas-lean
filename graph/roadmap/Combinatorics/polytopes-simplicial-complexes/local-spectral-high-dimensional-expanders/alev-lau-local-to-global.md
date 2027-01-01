@@ -18,7 +18,7 @@ If $X$ has a single $k$-face, $\lambda_2(N_k^{\vee})$ is read as $0$.
 
 ## Remarks
 
-For fixed $k$ the bound $(1-\gamma)^{k}/(k+1)$ tends to $1/(k+1)$ as $\gamma \to 0$.
+For fixed $k$ the bound $(1-\gamma)^{k}/(k+1)$ tends to $1/(k+1)$ as $\gamma \to 0$. So for small $\gamma$ the spectral gap of the walk is at least almost as large as on the complete complex on the same vertices, when their number is large compared with $k$, since the gap there is then close to $1/(k+1)$.
 
 ## Proof sketch
 
