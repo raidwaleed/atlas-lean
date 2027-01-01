@@ -9,3 +9,4 @@ The comparison map is canonical: in each summand it applies a coproduct inclusio
 ## Statements
 
 - [Cartesian distributive categories: definition](statement.md) (`CategoryTheory.IsCartesianDistributive`)
+- [Coproduct injections and the initial object in a distributive category](coproduct-injections-and-the-initial-object.md)

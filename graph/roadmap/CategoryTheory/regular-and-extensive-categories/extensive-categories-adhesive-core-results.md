@@ -17,15 +17,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. An extensive category with finite products is distributive
-2. In a distributive category coproduct injections are monic and the initial object is strict
-3. Free extensive completion of a category as its finite coproduct completion
-4. Every elementary topos is adhesive
-5. Adhesive categories have effective unions of subobjects, and pushouts along monomorphisms are pullbacks
-6. Embedding theorem for small adhesive categories into a topos preserving pullbacks and pushouts along monomorphisms
-7. Concurrency theorem for double-pushout rewriting in adhesive categories
+- An extensive category with finite products is distributive: [Products in a finitary extensive category](finitary-extensive-categories/products-in-a-finitary-extensive-category.md)
+- In a distributive category coproduct injections are monic and the initial object is strict: [Coproduct injections and the initial object in a distributive category](cartesian-distributive-categories/coproduct-injections-and-the-initial-object.md), for a category with finite products and finite coproducts
+- Adhesive categories have effective unions of subobjects: [Unions of two subobjects in an adhesive category](adhesive-categories/unions-of-two-subobjects.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Free extensive completion of a category as its finite coproduct completion; for the category of formal coproducts, here restricted to finite indexing sets, see [The category of formal coproducts: definition](../constructions-of-categories/the-category-of-formal-coproducts/statement.md)
+2. Every elementary topos is adhesive; it is posed as exercise 5 in [Regular, extensive and adhesive categories: a curriculum guide](curriculum/README.md)
+3. In adhesive categories pushouts along monomorphisms are pullbacks; it has no page of its own yet, and it is stated in section 7 of [Regular, extensive and adhesive categories: a curriculum guide](curriculum/README.md), with a link to the Mathlib theorem
+4. Embedding theorem for small adhesive categories into a topos preserving pullbacks and pushouts along monomorphisms
+5. Concurrency theorem for double-pushout rewriting in adhesive categories
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

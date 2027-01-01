@@ -9,3 +9,4 @@ Mapping to a sum determines two pieces by pullback; extensivity says that the pi
 ## Statements
 
 - [Finitary extensive categories: definition](statement.md) (`CategoryTheory.FinitaryExtensive`)
+- [Products in a finitary extensive category](products-in-a-finitary-extensive-category.md)
