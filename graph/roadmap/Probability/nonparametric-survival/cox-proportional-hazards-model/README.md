@@ -31,3 +31,5 @@
 - [Weighted variance along a direction over a risk set](risk-var-along.md)
 - [Hessian quadratic form of the Cox log partial likelihood](has-deriv-at-cox-gradient-dot-product.md)
 - [Directional variance with one covariate](risk-var-along-one.md)
+- [Shared gamma frailty model and its marginal hazard](shared-gamma-frailty-model-and-its-marginal-hazard.md)
+- [Elbers–Ridder theorem on identifiability of the proportional hazards model with frailty](elbers-ridder-theorem.md)
