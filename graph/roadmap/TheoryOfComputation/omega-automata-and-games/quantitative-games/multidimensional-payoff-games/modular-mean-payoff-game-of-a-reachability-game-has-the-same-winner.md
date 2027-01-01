@@ -1,6 +1,10 @@
 # The modular mean-payoff game of a reachability game has the same winner
 
-Let $G$ be a [reachability game over $\mathbb Z^k$](reachability-games-over-integer-vectors.md) with initial vertex $v_0$. Player 1 has a winning modular strategy, for the lim-inf mean payoff $\ge 0$ in every dimension, in the [modular mean-payoff game](modular-mean-payoff-game-of-a-reachability-game.md) of $G$ exactly when player 1 wins $G$ from $v_0$ (Lemmas 17 and 18).
+Let $G$ be a [reachability game over $\mathbb Z^k$](reachability-games-over-integer-vectors.md) with initial vertex $v_0$ in which no two edges have the same start and the same end. Player 1 has a winning modular strategy, for the lim-inf mean payoff $\ge 0$ in every dimension, in the [modular mean-payoff game](modular-mean-payoff-game-of-a-reachability-game.md) of $G$ exactly when player 1 wins $G$ from $v_0$ (Lemmas 17 and 18).
+
+## Proof sketch
+
+In the source's proof (Chatterjee and Velner, Lemmas 17 and 18, pp. 22–23), player 1 must exit $A_1$ and must reach $v^*$ on every play, or some dimension has mean payoff $-1$; the first $2k$ dimensions force the accumulated vector to be exactly $\vec0$ when $v^*$ is entered, and because a modular strategy cannot depend on earlier invocations, a modular winning strategy exists if and only if player 1 wins the reachability game.
 
 ## Depends on
 
