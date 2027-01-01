@@ -29,6 +29,10 @@ With $U(s, a) = V_{\max} = 1/(1-\gamma)$ the counted set has at most $SA$ pairs 
 - [R-max for discounted MDPs](discounted-r-max/r-max-for-discounted-mdps.md)
 - [Known state-action MDP](discounted-r-max/known-state-action-mdp.md)
 - [Sample complexity of exploration](sample-complexity-of-exploration.md)
+- [Markov decision process with reward distributions](markov-decision-process-with-reward-distributions.md)
+- [Learning algorithm as a non-stationary policy](learning-algorithm-as-a-non-stationary-policy.md)
+- [Law of the run of a learning algorithm](law-of-the-run-of-a-learning-algorithm.md)
+- [Value of continuing a learning algorithm after a history](value-of-continuing-a-learning-algorithm-after-a-history.md)
 
 ## Proof depends on
 

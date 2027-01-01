@@ -21,6 +21,11 @@ The source concludes "when run on any MDP $M$"; since the hypotheses refer to th
 ## Depends on
 
 - [Sample complexity of exploration](sample-complexity-of-exploration.md)
+- [PAC-MDP learning algorithm](pac-mdp-learning-algorithm.md)
+- [Markov decision process with reward distributions](markov-decision-process-with-reward-distributions.md)
+- [Learning algorithm as a non-stationary policy](learning-algorithm-as-a-non-stationary-policy.md)
+- [Law of the run of a learning algorithm](law-of-the-run-of-a-learning-algorithm.md)
+- [Value of continuing a learning algorithm after a history](value-of-continuing-a-learning-algorithm-after-a-history.md)
 - [Known state-action MDP](discounted-r-max/known-state-action-mdp.md)
 - [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
 - [Stochastic Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)

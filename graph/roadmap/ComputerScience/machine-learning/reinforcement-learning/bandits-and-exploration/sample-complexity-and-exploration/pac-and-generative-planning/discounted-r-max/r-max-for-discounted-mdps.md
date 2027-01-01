@@ -25,7 +25,8 @@ Here $b$ denotes the input written $\varepsilon_1$ in line 18 of Algorithm 1.
 
 ## Depends on
 
-- [Sample complexity of exploration](../sample-complexity-of-exploration.md)
+- [Markov decision process with reward distributions](../markov-decision-process-with-reward-distributions.md)
+- [Law of the run of a learning algorithm](../law-of-the-run-of-a-learning-algorithm.md)
 - [Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
 - [Stochastic Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
 - [Optimal value of a discounted Markov decision process](../../../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)

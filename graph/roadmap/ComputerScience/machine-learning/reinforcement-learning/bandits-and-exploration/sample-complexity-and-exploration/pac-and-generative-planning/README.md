@@ -22,7 +22,15 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 
 ## PAC-MDP analysis
 
+- [Markov decision process with reward distributions](markov-decision-process-with-reward-distributions.md)
+- [Learning algorithm as a non-stationary policy](learning-algorithm-as-a-non-stationary-policy.md)
+- [Law of the run of a learning algorithm](law-of-the-run-of-a-learning-algorithm.md)
+- [Value of continuing a learning algorithm after a history](value-of-continuing-a-learning-algorithm-after-a-history.md)
 - [Sample complexity of exploration](sample-complexity-of-exploration.md)
+- [A learning algorithm with infinite sample complexity of exploration](learning-algorithm-with-infinite-sample-complexity-of-exploration.md)
+- [High-probability bound for an almost surely finite sample complexity of exploration](high-probability-bound-for-finite-sample-complexity-of-exploration.md)
+- [PAC-MDP learning algorithm](pac-mdp-learning-algorithm.md)
+- [Efficient PAC-MDP learning algorithm](efficient-pac-mdp-learning-algorithm.md)
 - [PAC-MDP theorem for optimistic greedy algorithms](pac-mdp-theorem-for-optimistic-algorithms.md)
 - [Error of in-place value iteration and of its greedy policy](in-place-value-iteration-and-its-greedy-policy.md)
 - [Known state-action MDPs are optimistic](known-state-action-mdps-are-optimistic.md)

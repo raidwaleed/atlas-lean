@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/sample-complexity-and-exploration/pac-and-generative-planning/pac-mdp-learning-algorithm.md"}], "id": "af_45042bb7b20cae75b3ea3fba", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.IsPACMDP"}}]}
