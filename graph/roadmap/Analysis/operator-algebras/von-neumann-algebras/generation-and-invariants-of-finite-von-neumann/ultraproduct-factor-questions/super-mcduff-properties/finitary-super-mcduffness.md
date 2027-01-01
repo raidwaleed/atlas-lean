@@ -8,7 +8,7 @@ $$
 \lVert [x, u] \rVert_2 < \varepsilon \text{ for every } x \in F.
 $$
 
-This is the extension of super McDuffness to arbitrary II$_1$ factors in Remark 3.2 of Goldbring, Jekel, Kunnawalkam Elayavalli and Pi, which combines the criterion of their Proposition 3.1 with the finite-set McDuff condition.
+This is the extension of super McDuffness to arbitrary II$_1$ factors in Remark 3.2 of Goldbring, Jekel, Kunnawalkam Elayavalli and Pi, which combines the criterion of their Proposition 3.1 with the finite-set McDuff condition. Their Definition 3.3 gives uniform super McDuffness in that setting (arXiv:2303.02809v1).
 
 ## Depends on
 
