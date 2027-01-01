@@ -19,10 +19,11 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Existence of stationary probabilities for Feller evolutions from a uniform time-averaged moment bound in a compactly embedded stronger Sobolev space
 2. Equality of mean kinetic energy input and mean viscous dissipation for invariant probabilities of the deterministic two-dimensional Navier–Stokes flow on a periodic domain
-3. Invariant probabilities from Banach limits of time averages of continuous observables on a compact invariant set
-4. Flandoli–Maslowski theorem on ergodicity of the stochastic two-dimensional Navier–Stokes equations
-5. Foias–Prodi estimate: high modes are determined by low modes
-6. Coupling proof of exponential mixing for randomly kicked dissipative equations
+3. Statistical solutions of the Navier–Stokes equations and the Foias–Prodi equation
+4. Invariant probabilities from Banach limits of time averages of continuous observables on a compact invariant set
+5. Flandoli–Maslowski theorem on ergodicity of the stochastic two-dimensional Navier–Stokes equations
+6. Foias–Prodi estimate: high modes are determined by low modes
+7. Coupling proof of exponential mixing for randomly kicked dissipative equations
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 

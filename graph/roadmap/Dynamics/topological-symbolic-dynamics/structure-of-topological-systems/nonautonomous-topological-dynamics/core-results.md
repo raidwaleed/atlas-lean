@@ -20,8 +20,9 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Hull of a time-dependent vector field and its skew-product semiflow
 3. Pullback attractors: existence from a compact pullback absorbing family
 4. Fibres of the compact global attractor of a continuous skew-product flow over a compact base as pullback attractors for bounded sets
-5. Internal chain transitivity for the limiting semiflow of the omega-limit set of a precompact asymptotically autonomous trajectory
-6. Kolyada–Snoha topological entropy of a sequence of continuous maps
+5. Markus's theorem on limit sets of asymptotically autonomous planar equations
+6. Internal chain transitivity for the limiting semiflow of the omega-limit set of a precompact asymptotically autonomous trajectory
+7. Kolyada–Snoha topological entropy of a sequence of continuous maps
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 

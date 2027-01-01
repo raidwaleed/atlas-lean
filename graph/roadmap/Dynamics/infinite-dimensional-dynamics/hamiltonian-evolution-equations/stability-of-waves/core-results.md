@@ -24,6 +24,7 @@ A good expansion replaces this node by pages that each state one result and cite
 6. Pego–Weinstein asymptotic stability in exponentially weighted spaces
 7. Martel–Merle asymptotic stability of subcritical generalised Korteweg–de Vries solitons in a moving right half-line
 8. Hamiltonian–Krein index theorem counting unstable eigenvalues and imaginary eigenvalues of negative Krein signature
+9. Evans function of a travelling wave and its zeros
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
