@@ -21,7 +21,7 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Pareto criticality as absence of a common strict descent direction and the convex hull criterion for the gradients
 4. Characterisation of interior efficient allocations in a smooth concave exchange economy by common supporting prices and positive welfare weights under strict monotonicity
 5. Vector-valued form of Ekeland's principle
-6. Existence of efficient points in compact and cone-compact sets
+6. Existence of efficient points in nonempty compact or cone-compact sets for an order induced by a closed convex pointed cone
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
