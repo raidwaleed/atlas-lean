@@ -18,6 +18,7 @@ With existing tenants, newcomers and vacant houses, the you-request-my-house-I-g
 ## Depends on
 
 - [House allocation and trading-cycles mechanisms](../trading-cycles/house-allocation-and-trading-cycles-mechanisms.md)
+- [Pareto-efficient house allocation mechanism](../trading-cycles/pareto-efficient-house-allocation-mechanism.md)
 
 ## Proof depends on
 

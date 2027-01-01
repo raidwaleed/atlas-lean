@@ -3,6 +3,8 @@
 House allocation without money, where each agent receives one house and mechanisms are judged by Pareto efficiency and group strategy-proofness. Trading-cycles mechanisms run exchange cycles round by round, with control of each unmatched house given either to an owner, who trades it, or to a broker, who may trade it away but not take it; consistency requirements tie the control rights of successive rounds together.
 
 - [House allocation and trading-cycles mechanisms](house-allocation-and-trading-cycles-mechanisms.md)
+- [Pareto-efficient house allocation mechanism](pareto-efficient-house-allocation-mechanism.md)
+- [Group strategy-proof house allocation mechanism](group-strategy-proof-house-allocation-mechanism.md)
 
 ## Related topics
 

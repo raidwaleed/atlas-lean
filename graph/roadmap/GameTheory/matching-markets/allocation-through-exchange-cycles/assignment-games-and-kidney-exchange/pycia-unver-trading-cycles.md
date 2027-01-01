@@ -2,7 +2,7 @@
 
 With more objects than agents, a mechanism for allocating indivisible objects without money is group strategy-proof and Pareto efficient exactly when it is a trading-cycles mechanism with brokers and owners; with equal numbers the same holds for a slightly wider class.
 
-**Setting.** Finite sets of agents and objects, with at least as many objects as agents; each agent finds every object acceptable, has a strict preference over objects and gets exactly one object. In a trading-cycles mechanism with brokers and owners, at each round every remaining object is controlled by a remaining agent, either as an owner or as a broker, subject to the source's consistency conditions; objects point to their controllers; any broker points to her favorite remaining owned object, while other agents point to their favorite remaining object; the resulting directed cycles are executed, and control is reassigned by a fixed control-rights structure.
+**Setting.** Finite nonempty sets of agents and objects, with at least as many objects as agents; each agent finds every object acceptable, has a strict preference over objects and gets exactly one object. In a trading-cycles mechanism with brokers and owners, at each round every remaining object is controlled by a remaining agent, either as an owner or as a broker, subject to the source's consistency conditions; objects point to their controllers; any broker points to her favorite remaining owned object, while other agents point to their favorite remaining object; the resulting directed cycles are executed, and control is reassigned by a fixed control-rights structure.
 
 **Theorem (Pycia and Unver 2017).** Let there be more objects than agents. A mechanism is group strategy-proof and Pareto efficient if and only if it is a trading-cycles mechanism with brokers and owners, as above and on the linked page, where at most one object is brokered at a time. Mechanisms with owners only are exactly the hierarchical exchange rules.
 
@@ -20,6 +20,8 @@ With more objects than agents, a mechanism for allocating indivisible objects wi
 ## Depends on
 
 - [House allocation and trading-cycles mechanisms](../trading-cycles/house-allocation-and-trading-cycles-mechanisms.md)
+- [Pareto-efficient house allocation mechanism](../trading-cycles/pareto-efficient-house-allocation-mechanism.md)
+- [Group strategy-proof house allocation mechanism](../trading-cycles/group-strategy-proof-house-allocation-mechanism.md)
 
 ## Proof depends on
 
