@@ -8,9 +8,9 @@
 
 **Lemma 2.3.** If $A$ is D-Hopf, there is a positive diagonal $D$ such that $AD$ has purely imaginary eigenvalues.
 
-**Theorem 2.4.** For a nondegenerate network, if for some parameter choice the Jacobian $G(\bar{\mathbf x})=\mathbb S R(\bar{\mathbf x})$ at a positive steady state is D-Hopf, then the system admits nonstationary periodic orbits.
+**Theorem 2.4.** For a nondegenerate network, suppose that for some parameter choice the Jacobian $G(\bar{\mathbf x})=\mathbb S R(\bar{\mathbf x})$ at a positive steady state is D-Hopf. Suppose also that there is a path of parameter choices and positive steady states, analytic in $\mu$, with reactivity matrices $R(\bar{\mathbf x})D(\mu)$ for positive diagonal $D(\mu)$, along which the Jacobian restricted to the stoichiometric class stays invertible, and at whose two endpoints this restricted Jacobian is hyperbolic (no eigenvalue on the imaginary axis) with different numbers of eigenvalues in the open right half-plane (assumed here; source not consulted). Then the system admits nonstationary periodic orbits. The path is required because a D-Hopf matrix at one fixed parameter choice does not by itself give a change of stability that the kinetics can realize.
 
-**Corollary 2.8.** For a network with parameter-rich kinetics, if some CS-matrix $\mathbb S[\boldsymbol\kappa]$ is D-Hopf, the system admits periodic solutions.
+**Corollary 2.8.** For a nondegenerate network with parameter-rich kinetics that has a positive steady state for some parameter choice, if some CS-matrix $\mathbb S[\boldsymbol\kappa]$ is D-Hopf and there is a path as in Theorem 2.4, with the same conditions on invertibility and endpoints (assumed here; source not consulted), the system admits periodic solutions. The positive steady state is required because otherwise a concentration can be monotone along every solution.
 
 ## Expansion
 
