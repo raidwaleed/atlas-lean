@@ -32,6 +32,8 @@ Sapir (§1, p. 2) distinguishes this problem from the decidable word problem of 
 
 For the [paired-clock presentation](finite-divisors-of-accepting-input-words.md), separate the effective encoding of the implication $L_M\Rightarrow W_m=z$ as a function of $m$ from its validity in finite semigroups. A separate reduction from universal sentences to quasi-identities should cover clauses with no positive equation.
 
+The theorem also follows from a stronger result on quasi-identities in two variables: [those valid in all semigroups and those refuted in some finite semigroup are recursively inseparable](../../../Logic/temporal-logic/strategy-logic/atlsc-satisfiability-under-partial-observation/recursively-inseparable-semigroup-quasi-identities.md).
+
 ## Sources
 
 - Mark Sapir, *Minsky Machines and Algorithmic Problems*, LNCS 9300, Springer, 2015, pp. 273–292, read as [arXiv:1504.07736v1](https://arxiv.org/abs/1504.07736v1), §1, p. 2 and §5, p. 7 for the formulation and attribution, and §5, pp. 8–9 for the input-word and quasi-identity conventions. The reduction using the paired clocks and the equivalence with the universal formulation are derived here.
