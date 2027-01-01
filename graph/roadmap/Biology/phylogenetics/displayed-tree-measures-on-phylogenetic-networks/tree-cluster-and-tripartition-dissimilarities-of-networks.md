@@ -15,13 +15,13 @@ $$m_{\mathrm{tripartition}}(N_1, N_2) = \frac{1}{2}\left(\frac{|\theta_1 \setmin
 
 The empty cases (for example a network whose displayed trees are all stars, which has no internal arcs) are excluded: the measures are not defined there.
 
-**Tree-based measure.** Let $d$ be a symmetric function on pairs of trees with $d(T, T) = 0$, such as the Robinson–Foulds distance. Form the complete bipartite graph with parts $\mathcal{T}(N_1)$ and $\mathcal{T}(N_2)$ and edge weights $w(T, T') = d(T, T')$. Minimum-weight edge covers (sets of edges touching every vertex, of least total weight) need not be unique, and different ones can have different sizes, so the average weight is fixed by a convention: let $C$ be a minimum-weight edge cover of least cardinality among the minimum-weight edge covers. Since both the total weight and $|C|$ are then determined,
+**Tree-based measure.** Let $d$ be a nonnegative symmetric function on pairs of trees with $d(T, T) = 0$, such as the Robinson–Foulds distance. Form the complete bipartite graph with parts $\mathcal{T}(N_1)$ and $\mathcal{T}(N_2)$ and edge weights $w(T, T') = d(T, T')$. Minimum-weight edge covers (sets of edges touching every vertex, of least total weight) need not be unique, and different ones can have different sizes, so the average weight is fixed by a convention: let $C$ be a minimum-weight edge cover of least cardinality among the minimum-weight edge covers. Since both the total weight and $|C|$ are then determined,
 
 $$m_{\mathrm{tree}}(N_1, N_2) = \frac{\sum_{e \in C} w(e)}{|C|}$$
 
 does not depend on the choice of $C$. This tie rule is a convention of this page; the source's definition does not resolve ties.
 
-All three measures vanish when $N_1 = N_2$ and are symmetric, but none is a metric on the class of all rooted networks: two non-isomorphic networks can display the same trees and clusters, and so be at tree- and cluster-distance $0$.
+All three measures vanish when $N_1 = N_2$ and are symmetric, but the tree- and cluster-based measures are not metrics on the class of all rooted networks: two non-isomorphic networks can display the same trees and clusters, and so be at tree- and cluster-distance $0$.
 
 ## Depends on
 
