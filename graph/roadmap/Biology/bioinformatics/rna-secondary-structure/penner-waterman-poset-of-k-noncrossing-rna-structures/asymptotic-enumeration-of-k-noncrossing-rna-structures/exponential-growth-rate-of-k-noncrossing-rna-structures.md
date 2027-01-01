@@ -2,7 +2,7 @@
 
 **Definitions.** Fix an integer $k\ge2$. A diagram on $\{1,\dots,n\}$ is a set of arcs $(i,j)$, $i<j$, with every vertex of degree at most $1$. It is **$k$-noncrossing** if it contains no $k$ mutually crossing arcs $(i_1,j_1),\dots,(i_k,j_k)$ with $i_1<\dots<i_k<j_1<\dots<j_k$. A **$k$-noncrossing RNA structure** is a $k$-noncrossing diagram with no $1$-arcs $(i,i+1)$; $k=2$ gives RNA secondary structures and $k\ge 3$ allows pseudoknots. Let ${\sf S}_k(n)$ be the number of such structures on $n$ vertices and $f_k(2n,0)$ the number of $k$-noncrossing perfect matchings on $2n$ points.
 
-**Functional equation.** As formal power series in $z$, and as convergent series for all sufficiently small $|z|$,
+**Functional equation.** As formal power series in $z$, and as convergent series for all sufficiently small $|z|$, for all real $z$ with $|z|<\rho_k$ and, if $k\ge3$, for all complex $z$ with $|z|<\rho_k$ (with $\rho_k$ as in the theorem below),
 
 $$\sum_{n\ge 0}{\sf S}_k(n)\,z^{n+1} = \sum_{n\ge 0} f_k(2n,0)\left(\frac{z}{z^2-z+1}\right)^{2n+1}.$$
 
@@ -20,5 +20,5 @@ The functional equation comes from inclusion–exclusion over $1$-arcs, ${\sf S}
 
 ## Sources
 
-- E. Y. Jin and C. M. Reidys, "Asymptotic Enumeration of RNA Structures with Pseudoknots", arXiv:0706.3137 (2007), Definition 1, Theorem 1, Lemma 1 and Theorem 2, <https://doi.org/10.48550/arXiv.0706.3137>.
+- E. Y. Jin and C. M. Reidys, "Asymptotic Enumeration of RNA Structures with Pseudoknots", arXiv:0706.3137 (2007), Definition 1, Theorem 1, Lemma 1, Lemma 2 (p. 13, (4.1), for the range of $z$) and Theorem 2, <https://doi.org/10.48550/arXiv.0706.3137>.
 - Published version: E. Y. Jin and C. M. Reidys, "Asymptotic Enumeration of RNA Structures with Pseudoknots", Bulletin of Mathematical Biology 70 (2008), 951–970, <https://doi.org/10.1007/s11538-007-9265-2>.
