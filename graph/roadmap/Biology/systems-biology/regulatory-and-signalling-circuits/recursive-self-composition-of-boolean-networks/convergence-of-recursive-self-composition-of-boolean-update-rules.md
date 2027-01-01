@@ -3,7 +3,7 @@
 **Setting.** A synchronous Boolean network on $n$ nodes is $\mathbf x(t+1) = \mathbf f(\mathbf x(t))$ with $\mathbf f : \{0,1\}^n \to \{0,1\}^n$. Its *recursive self-composites* are the logic functions $\mathbf f^p = \mathbf f \circ \dots \circ \mathbf f$ ($p$ times), regarded as elements of the finite set of maps $\{0,1\}^n \to \{0,1\}^n$. The *kernel states* are the states on attractors (fixed points and cycles) of the network.
 
 **Theorem.**
-1. *(Convergence.)* There are integers $0 \le p^* \le 2^n$ and $\ell^* \ge 1$ such that $\mathbf f^{p^* + r} = \mathbf f^{p^* + r + \ell^*}$ for all $r \ge 0$: the sequence of composites eventually enters a cycle of logics (a steady-state logic if $\ell^* = 1$, a cyclic logic otherwise), where $p^*$ is the first recursion at which the logic repeats.
+1. *(Convergence.)* There are integers $0 \le p^* \le 2^n$ and $\ell^* \ge 1$ such that $\mathbf f^{p^* + r} = \mathbf f^{p^* + r + \ell^*}$ for all $r \ge 0$: the sequence of composites eventually enters a cycle of logics (a steady-state logic if $\ell^* = 1$, a cyclic logic otherwise). Here $\ell^*$ is the least period of this cycle and $p^*$ is the least $p \ge 0$ with $\mathbf f^{p} = \mathbf f^{p + \ell^*}$, the recursion at which the cycle is entered; the first logic that repeats an earlier one is $\mathbf f^{p^* + \ell^*}$, not $\mathbf f^{p^*}$.
 2. *(Longest cycle.)* No attractor cycle of the network is longer than $\ell^*$.
 3. *(Kernel states.)* For every fixed $r \ge 0$, the one-step image $\mathbf f^{p^* + r}(\mathbf x(0))$ ranges exactly over the kernel-state set of the original network.
 
