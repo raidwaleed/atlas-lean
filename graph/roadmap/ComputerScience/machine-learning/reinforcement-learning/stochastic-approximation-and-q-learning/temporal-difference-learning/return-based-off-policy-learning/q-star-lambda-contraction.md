@@ -26,12 +26,15 @@ and if $\gamma > 0$ and $\lambda < \frac{1-\gamma}{2\gamma}$, then for every Q-f
 
 - [Q(λ) operator with off-policy corrections](off-policy-q-lambda-operator.md)
 - [Q-function Bellman optimality operator](q-function-bellman-optimality-operator.md)
-- [The optimal action value is the unique fixed point of the Q-function optimality operator](optimal-action-value-fixed-point.md)
+- [Optimal action value of a discounted Markov decision process](optimal-action-value-fixed-point.md)
+- [Bellman optimality equation for the optimal action value](bellman-equation-of-the-optimal-action-value.md)
+- [Uniqueness of the optimal action value of a discounted Markov decision process as a fixed point](uniqueness-of-the-optimality-fixed-point.md)
 - [Stochastic policy](../../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 
 ## Proof depends on
 
-- [The optimal action value is the unique fixed point of the Q-function optimality operator](optimal-action-value-fixed-point.md)
+- [Optimal action value of a discounted Markov decision process](optimal-action-value-fixed-point.md)
+- [Bellman optimality equation for the optimal action value](bellman-equation-of-the-optimal-action-value.md)
 - [Action values are $\gamma$-Lipschitz in the value estimate](../../../../../heuristic-search-and-planning/value-iteration/abs-q-value-sub-le.md)
 - [Two forms of the state–action transition operator of a stochastic policy](../state-action-kernel-mul-vec-apply.md)
 - [Neumann series for the Leontief inverse when row sums are below one](../../../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)

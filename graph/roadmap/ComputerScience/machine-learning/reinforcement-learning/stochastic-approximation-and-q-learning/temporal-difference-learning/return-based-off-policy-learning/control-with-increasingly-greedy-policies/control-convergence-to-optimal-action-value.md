@@ -11,7 +11,7 @@ The behaviour policies need not become greedy, so no greedy-in-the-limit explora
 ## Depends on
 
 - [One-step error bound for return-based control with increasingly greedy targets](control-error-recursion.md)
-- [The optimal action value is the unique fixed point of the Q-function optimality operator](../optimal-action-value-fixed-point.md)
+- [Optimal action value of a discounted Markov decision process](../optimal-action-value-fixed-point.md)
 - [Return-based off-policy operator](../return-based-off-policy-operator.md)
 - [Causal trace](../causal-trace.md)
 - [Operator form of the return-based operator for Markovian traces](../operator-form-for-markovian-traces.md)
@@ -22,7 +22,7 @@ The behaviour policies need not become greedy, so no greedy-in-the-limit explora
 ## Proof depends on
 
 - [One-step error bound for return-based control with increasingly greedy targets](control-error-recursion.md)
-- [The optimal action value is the unique fixed point of the Q-function optimality operator](../optimal-action-value-fixed-point.md)
+- [Optimal action value of a discounted Markov decision process](../optimal-action-value-fixed-point.md)
 - [Q-function Bellman operator of a stochastic policy](../q-function-bellman-operator.md)
 
 ## Expansion

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/module-checking/padding-last-entries-and-avoidance-of-a-triangular-table.md"}], "id": "af_8b0b93b3b27399879edcd6fb", "object": [{"location": {"declaration": "Cslib.Automata.TriangularRule.last_cell_and_avoidance"}}]}

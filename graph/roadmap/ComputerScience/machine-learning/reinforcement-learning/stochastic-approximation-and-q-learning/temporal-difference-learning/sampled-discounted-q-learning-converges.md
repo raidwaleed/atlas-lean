@@ -13,7 +13,7 @@ so a pair with $\alpha_i(t) = 0$ keeps its value. Suppose that almost surely $\s
 - [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
 - [Stochastic Markov decision process](../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
 - [Reward–transition kernel](../../distributional-reinforcement-learning/return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
-- [The optimal action value is the unique fixed point of the Q-function optimality operator](return-based-off-policy-learning/optimal-action-value-fixed-point.md)
+- [Optimal action value of a discounted Markov decision process](return-based-off-policy-learning/optimal-action-value-fixed-point.md)
 - [Independence of σ-fields, random variables and events](../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 - [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
@@ -24,7 +24,7 @@ so a pair with $\alpha_i(t) = 0$ keeps its value. Suppose that almost surely $\s
 - [Q-learning converges](../stochastic-approximation-and-temporal-difference/ae-tendsto-optimal-q.md)
 - [The noise of sampled Q-learning is centred, with a quadratic second-moment bound](sampled-q-learning-noise.md)
 - [Q-function Bellman optimality operator](return-based-off-policy-learning/q-function-bellman-optimality-operator.md)
-- [The optimal action value is the unique fixed point of the Q-function optimality operator](return-based-off-policy-learning/optimal-action-value-fixed-point.md)
+- [Optimal action value of a discounted Markov decision process](return-based-off-policy-learning/optimal-action-value-fixed-point.md)
 
 ## Sources
 
