@@ -24,7 +24,7 @@ with drift $a(x) = (1-x)\theta\nu_0 - x\theta\nu_1 + \sigma x(1-x)$. Its solutio
 
 $$\psi(x) = \sigma\,x^{-\theta\nu_0}(1-x)^{-\theta\nu_1}e^{-\sigma x}\int_0^x(\tilde x - p)\,p^{\theta\nu_0}(1-p)^{\theta\nu_1}e^{\sigma p}\,dp, \qquad \tilde x = \frac{\mathbb E_{\pi_X}[X^2(1-X)]}{\mathbb E_{\pi_X}[X(1-X)]},$$
 
-where $\pi_X(x) \propto x^{\theta\nu_0 - 1}(1-x)^{\theta\nu_1 - 1}e^{\sigma x}$ is Wright's stationary density. The ancestral type distribution is $\alpha_0 = \int_0^1 (x + \psi(x))\,\pi_X(x)\,dx$, $\alpha_1 = 1 - \alpha_0$; in the neutral case $\sigma = 0$, $\psi \equiv 0$ and $\alpha_0 = \mathbb E_{\pi_X}[X]$.
+where $\pi_X(x) \propto x^{\theta\nu_0 - 1}(1-x)^{\theta\nu_1 - 1}e^{\sigma x}$ is Wright's stationary density. The ancestral type distribution is $\alpha_0 = \int_0^1 (x + \psi(x))\,\pi_X(x)\,dx$, $\alpha_1 = 1 - \alpha_0$; in the neutral case $\sigma = 0$, $\psi \equiv 0$ and $\alpha_0 = \mathbb E_{\pi_X}[X]$. The convergence to the unique boundary-value solution also holds for one-way mutation: take the centre in the integral to be the mean of $p$ with weight $p^{\theta\nu_0}(1-p)^{\theta\nu_1}e^{\sigma p}$ on $(0,1)$, extending the solution by zero at both ends; require both mutation probabilities positive only for the stationary density and its expectation formula.
 
 ## Depends on
 
