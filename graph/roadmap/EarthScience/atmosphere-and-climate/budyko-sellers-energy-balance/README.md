@@ -7,6 +7,7 @@ Zero-dimensional and one-dimensional diffusive Budyko–Sellers energy-balance m
 - [Bistability window and hysteresis thresholds of the piecewise-linear 0D EBM](piecewise-linear-ebm-bistability-window-and-hysteresis.md)
 - [Saddle-node bifurcation criterion for smooth 0D energy-balance models](smooth-ebm-saddle-node-bifurcation.md)
 - [One-dimensional diffusive Budyko–Sellers energy-balance model](one-dimensional-diffusive-budyko-sellers-ebm.md)
+- [Ice line of a temperature profile in sine latitude](ice-line-of-a-temperature-profile.md)
 - [North's two-mode Legendre solution of the 1D diffusive EBM](north-two-mode-legendre-ebm-solution.md)
 - [Cahalan–North slope-stability theorem for diffusive energy-balance models](cahalan-north-slope-stability-theorem.md)
 - [Lyapunov potential functional for the 1D diffusive energy-balance model](ebm-potential-functional-and-lyapunov-descent.md)

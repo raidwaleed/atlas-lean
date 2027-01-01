@@ -8,7 +8,7 @@ $$
 
 Here a solution is a field that is twice continuously differentiable in $\mathbf{x}$ at each time, is differentiable in $t$ at each point, and satisfies both equations at every $\mathbf{x}\in\mathbb{R}^3$ and $t\in\mathbb{R}$. The Laplacian acts on each component.
 
-**Theorem.** Suppose $\alpha\ne0$. For each $\mathbf{k}\in\mathbb{R}^3\setminus\{\mathbf{0}\}$, with $k=|\mathbf{k}|$, there is a nonzero $\hat{\mathbf{B}}\in\mathbb{C}^3$ with $i\mathbf{k}\times\hat{\mathbf{B}}=\mathrm{sgn}(\alpha)\,k\hat{\mathbf{B}}$, and for every such $\hat{\mathbf{B}}$ the helical mode below is a solution of the equations above, with the growth rate $p$ below:
+**Theorem.** Suppose $\alpha\ne0$. For each $\mathbf{k}\in\mathbb{R}^3\setminus\{\mathbf{0}\}$, with $k=|\mathbf{k}|$, there is a nonzero $\hat{\mathbf{B}}\in\mathbb{C}^3$ with $i\mathbf{k}\times\hat{\mathbf{B}}=\mathrm{sgn}(\alpha)\,k\hat{\mathbf{B}}$, where the cross product is given by the usual formula in complex coordinates, without conjugation, and for every such $\hat{\mathbf{B}}$ the helical mode below is a solution of the equations above, with the growth rate $p$ below:
 
 $$
 \overline{\mathbf{B}}(\mathbf{x},t)=\mathrm{Re}\big[\hat{\mathbf{B}}e^{i\mathbf{k}\cdot\mathbf{x}+pt}\big],\qquad{p}=|\alpha|k-\eta_Tk^2.
