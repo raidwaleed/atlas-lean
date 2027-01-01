@@ -8,6 +8,8 @@ The class $H$ is **$k$-list PAC learnable** if for all $\varepsilon, \delta \in 
 
 For $k = 1$ and nonempty $Y$ this is PAC learnability of $H$ in the realizable case. This is not part of the formal statement.
 
+The same classes are learnable when one function $m(\varepsilon, \delta)$ and one algorithm that maps samples to $k$-list predictors are asked for, which serve all $\varepsilon, \delta \in (0,1)$. The reason: for $j \ge 1$ take learners for $\varepsilon = \delta = 1/(j+1)$ with strictly increasing sample sizes.
+
 ## Sources
 
 - N. Brukhim, D. Carmon, I. Dinur, S. Moran, A. Yehudayoff, "A Characterization of Multiclass Learnability", FOCS (2022), arXiv:2203.01550.
