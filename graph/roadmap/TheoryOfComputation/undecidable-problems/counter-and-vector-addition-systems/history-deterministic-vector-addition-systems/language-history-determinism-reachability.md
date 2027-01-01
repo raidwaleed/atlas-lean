@@ -4,6 +4,10 @@ In the reachability semantics no algorithm decides whether the language of a vec
 
 **Theorem.** No algorithm decides, given an $\varepsilon$-free [VASS](history-deterministic-vector-addition-systems.md) $\mathcal{A}$, whether its language in the reachability semantics is recognized, in the reachability semantics, by some $\varepsilon$-free history-deterministic VASS of some dimension.
 
+## Remarks
+
+The source's claims beyond the statement above. No algorithm decides whether the language of a VASS in the reachability semantics contains every word. The source uses this in the proof of its Theorem 18 and cites Theorem 10 of Valk and Vidal-Naquet for it.
+
 ## Depends on
 
 - [History-deterministic vector addition systems](history-deterministic-vector-addition-systems.md)
