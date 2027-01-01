@@ -53,6 +53,8 @@ so the maximum tends to $0$ as $K \to \infty$. A weak limit $\rho$ of a subseque
 
 ## Remarks
 
+The source's claims beyond the statement above. The source states its criterion for an extreme point $g$ with finitely many intervals $[\underline x_i, \bar x_i)$, ordered so that $\bar x_i < \underline x_{i+1}$, and subintervals $[\underline y_i, \bar y_i)$ as in [Extreme points of the mean-preserving contractions of a function](extreme-points-of-the-mean-preserving-contractions-of-a-function.md) (Proposition 3, p. 1569). Such an interval may contain points $x$ with $\int_0^x g = \int_0^x f$, which item 4 leaves out. The "if" part holds for these intervals as well: if $f$ is strictly increasing, $c$ is continuous and the conditions of item 4 hold for these intervals and subintervals, then $g$ is a maximizer. The proof of "if" applies, because $g = f$ outside the intervals and $g$ and $f$ have the same integral over each of them.
+
 The proof of item 4 uses that no two components share an end point only in the "only if" part, for the equality cases at $\underline x_i$ and $\bar x_i$.
 
 See [Extreme points of the mean-preserving contractions of a function](extreme-points-of-the-mean-preserving-contractions-of-a-function.md) for the form of the extreme points.
