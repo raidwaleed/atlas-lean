@@ -18,7 +18,7 @@ Suppose that $\xi$ is a probability on the states, that $f_{11},f_{21},f_{31}$ a
 
 $$f(p_1,p_2\mid x)=\eta_{00}(x)+\eta_{01}(x)f_{21}(p_2)+\eta_{10}(x)f_{11}(p_1)+\eta_{11}(x)f_{11}(p_1)f_{21}(p_2).$$
 
-Here $\eta_{kl}(x)$ is the conditional probability of the primary states $(k,l)$ given $x$. If $f_{31}=1$ on $(0,1)$, the weights $\eta_{kl}(x)=\xi_{kl0}+\xi_{kl1}$ do not depend on $x\in(0,1)$. This is not part of the formal statement.
+Here $\eta_{kl}(x)$ is the conditional probability of the primary states $(k,l)$ given $x$. If $f_{31}=1$ on $(0,1)$, the weights $\eta_{kl}(x)=\xi_{kl0}+\xi_{kl1}$ do not depend on $x\in(0,1)$. In general the weights vary with the covariate. Suppose that the pairs of states and covariate of different features are independent. Then, given all covariates, the primary states of feature $i$ have the law $(\eta_{kl}(x_i))_{k,l}$, and so the primary states of features with different weights are not exchangeable given the covariates. This is not part of the formal statement.
 
 ## Sources
 

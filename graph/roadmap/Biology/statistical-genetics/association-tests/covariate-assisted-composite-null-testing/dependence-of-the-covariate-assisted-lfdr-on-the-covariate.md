@@ -12,6 +12,12 @@ See [Example of a smaller covariate-assisted local FDR at a larger covariate](sm
 
 If all weights are positive, the condition says that the odds $\xi_{kl1}/\xi_{kl0}$ of an auxiliary signal in the primary states $(k,l)$ are at most the odds $\xi_{111}/\xi_{110}$ in the state $(1,1)$. The source states monotonicity in all three arguments without this restriction. This is not part of the formal statement.
 
+The following formula needs neither the displayed condition on the weights nor a positive or non-increasing $f_{31}$. Let the weights, $f_{11}(p_1)$, $f_{21}(p_2)$ and $t=f_{31}(x)$ be nonnegative with $f_{11}(p_1)f_{21}(p_2)(\xi_{110}+\xi_{111}t)>0$. Then the odds $\mathrm{Lfdr}/(1-\mathrm{Lfdr})$ are the sum over $(k,l)\ne(1,1)$ of
+
+$$\frac{f_{1k}(p_1)f_{2l}(p_2)}{f_{11}(p_1)f_{21}(p_2)}\cdot\frac{\xi_{kl0}+\xi_{kl1}t}{\xi_{110}+\xi_{111}t} .$$
+
+For each pair $(k,l)$ the second factor is a non-increasing function of $t$ on the set of all $t\ge0$ with $\xi_{110}+\xi_{111}t>0$ exactly when $\xi_{kl1}\,\xi_{110}\le\xi_{kl0}\,\xi_{111}$. This is not part of the formal statement.
+
 ## Proof sketch
 
 With $t=f_{31}(x)>0$ one has

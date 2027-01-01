@@ -1,6 +1,6 @@
 # Upper bound on replicability local fdr under truncated configuration priors
 
-**Setting.** In the multi-study two-groups model of [At-least-$k$-of-$m$ replicability local fdr](at-least-k-of-m-replicability-local-fdr.md), gene $i$ has z-scores $Z_{i,\cdot} \in \mathbb R^m$, configurations $h \in \mathcal H = \{0,1\}^m$ with prior $\pi(h)$, likelihoods $P(Z_{i,\cdot} \mid h)$, and replicability local fdr $\mathrm{fdr}_k(Z_{i,\cdot}) = P(|H_{i,\cdot}| < k \mid Z_{i,\cdot})$. Suppose the prior is known only on a retained set $\mathcal H' \subseteq \mathcal H$, and every excluded configuration has prior mass at most $\epsilon$: $\pi(h) \le \epsilon$ for all $h \notin \mathcal H'$.
+**Setting.** In the multi-study two-groups model of [At-least-$k$-of-$m$ replicability local fdr](at-least-k-of-m-replicability-local-fdr.md), gene $i$ has z-scores $Z_{i,\cdot} \in \mathbb R^m$, configurations $h \in \mathcal H = \{0,1\}^m$ with prior $\pi(h)$, likelihoods $P(Z_{i,\cdot} \mid h)$ (the configuration $H_{i,\cdot}$ of the gene has the law $\pi$, and given $H_{i,\cdot}=h$ the z-scores have the joint density $P(\cdot \mid h)$), and replicability local fdr $\mathrm{fdr}_k(Z_{i,\cdot}) = P(|H_{i,\cdot}| < k \mid Z_{i,\cdot})$. Suppose the prior is known only on a retained set $\mathcal H' \subseteq \mathcal H$, and every excluded configuration has prior mass at most $\epsilon$: $\pi(h) \le \epsilon$ for all $h \notin \mathcal H'$.
 
 **Theorem.** For every gene $i$ with positive retained marginal $D_i = \sum_{h \in \mathcal H'} P(Z_{i,\cdot} \mid h)\,\pi(h) > 0$ (when $D_i = 0$ the trivial bound $\mathrm{fdr}_k(Z_{i,\cdot}) \le 1$ applies; the source states the ratio bound for every gene without explicitly requiring $D_i > 0$),
 
@@ -14,6 +14,7 @@ The first numerator sum and the denominator run over the retained configurations
 
 - [At-least-$k$-of-$m$ replicability local fdr](at-least-k-of-m-replicability-local-fdr.md)
 - [Replicability local fdr for independent studies](replicability-local-fdr-for-independent-studies.md): the counting dynamic program.
+- [First-step recurrence for the Poisson-binomial mass function](../../../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf-cons-succ.md): the recurrence behind this program.
 
 ## Expansion
 

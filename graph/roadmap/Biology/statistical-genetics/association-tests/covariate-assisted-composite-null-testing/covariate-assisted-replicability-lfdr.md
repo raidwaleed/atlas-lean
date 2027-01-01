@@ -1,6 +1,6 @@
 # Covariate-assisted local FDR for replicability
 
-Let $\xi_{klr}$, for $(k,l,r)\in S=\{0,1\}^3$, be real numbers, let $f_{11},f_{21},f_{31}:\mathbb R\to\mathbb R$ be functions, and let $f_{10}=f_{20}=f_{30}=1$ be the constant function. Put $\mathcal H=S\setminus\{(1,1,0),(1,1,1)\}$. For real numbers $p_1,p_2,x$ the covariate-assisted local false discovery rate is
+Let $\xi_{klr}$, for $(k,l,r)\in S=\{0,1\}^3$, be real numbers, let $f_{11},f_{21},f_{31}:\mathbb R\to\mathbb R$ be functions, and let $f_{10}=f_{20}=f_{30}=1$ be the constant function. Put $\mathcal H=S\setminus\{(1,1,0),(1,1,1)\}$; this set of the $(k,l,r)$ with $(k,l)\ne(1,1)$ is called the composite null. For real numbers $p_1,p_2,x$ the covariate-assisted local false discovery rate is
 
 $$\mathrm{Lfdr}(p_1,p_2,x)=\begin{cases}\dfrac{\sum_{(k,l,r)\in\mathcal H}\xi_{klr}f_{1k}(p_1)f_{2l}(p_2)f_{3r}(x)}{\sum_{(k,l,r)\in S}\xi_{klr}f_{1k}(p_1)f_{2l}(p_2)f_{3r}(x)}&\text{if the denominator is not }0,\\[2ex]0&\text{otherwise.}\end{cases}$$
 

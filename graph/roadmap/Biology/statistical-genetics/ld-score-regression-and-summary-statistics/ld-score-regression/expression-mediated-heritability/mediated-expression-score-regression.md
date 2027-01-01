@@ -28,6 +28,12 @@ Suppose that, instead of one common value, $\mathbb E[\alpha_i^2\mid\beta_{\cdot
 
 This is not part of the formal statement.
 
+If all hypotheses hold except $\mathbb E[\gamma_k^2\mid\beta_{\cdot k}]=\mathbb E[\gamma^2]$, the slope is biased in the direction of the correlation between the expression score and the squared non-mediated effect. Precisely, let $S=\sum_i\beta_{ik}^2$ and $\gamma_k^2$ be square integrable with $\operatorname{Var}(S)>0$, and let $b$ be the slope of the affine function of $S$ that is closest to $\mathbb E[\omega_k^2\mid\beta_{\cdot k}]$ in mean square. Then
+
+$$b=\mathbb E[\alpha^2]+\frac{\operatorname{Cov}(\gamma_k^2,S)}{\operatorname{Var}(S)}.$$
+
+This is not part of the formal statement.
+
 ## Proof sketch
 
 Squaring $\omega_k$ gives $\sum_{i,i'}\beta_{ik}\beta_{i'k}\alpha_i\alpha_{i'}+2\sum_i\beta_{ik}\alpha_i\gamma_k+\gamma_k^2$. Taking the expectation given $\beta_{\cdot k}$, the conditional zero cross moments remove the terms $i\ne i'$ and the $\alpha\gamma$ terms, leaving $\sum_i\beta_{ik}^2\,\mathbb E[\alpha_i^2\mid\beta_{\cdot k}]+\mathbb E[\gamma_k^2\mid\beta_{\cdot k}]$, and the constant conditional second moments turn these into $\mathbb E[\alpha^2]$ and $\mathbb E[\gamma^2]$.

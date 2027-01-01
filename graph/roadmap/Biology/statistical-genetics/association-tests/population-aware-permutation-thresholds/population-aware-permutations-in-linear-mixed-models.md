@@ -17,6 +17,8 @@ The matrix $V'$ is the covariance of the linear mixed model with $P_\tau KP_\tau
 
 When the same variance components serve for all markers, the covariate block of the linked block form is reused across markers, but in general not across permutations: for a fixed eigenbasis of $K$ the design in this basis in general changes with the permutation, and if the variance components are refitted for each permutation, their ratio can change as well. John et al. report that the reuse made population-aware permutations nearly as fast as permuting phenotypes alone. In their simulations with skewed phenotypes the population-aware thresholds were slightly stricter, with lower phenotype-wise false discovery rates than the phenotype-only, Bonferroni and Benjamini–Hochberg comparisons. These are study observations, not consequences of the permutation identity. This is not part of the formal statement.
 
+The theorem also holds for $\sigma_e^2=0$ when $\sigma_g^2>0$ and $K$ is positive definite, so that $V$ is positive definite too. This is not part of the formal statement.
+
 ## Proof sketch
 
 From $P_\tau^\top P_\tau=I$ one gets $V'^{-1}=P_\tau V^{-1}P_\tau^\top$ and $\det V'=\det V$. The quadratic form satisfies $(P_\tau y-X\beta)^\top V'^{-1}(P_\tau y-X\beta)=(y-P_\tau^\top X\beta)^\top V^{-1}(y-P_\tau^\top X\beta)$, which gives items 1 and 3. Items 2 and 4 follow by inserting $V'^{-1}$ into the formulas.

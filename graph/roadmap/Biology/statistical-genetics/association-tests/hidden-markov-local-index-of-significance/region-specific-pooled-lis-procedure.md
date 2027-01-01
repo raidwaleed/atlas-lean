@@ -10,7 +10,7 @@ See [False discovery rate of the region-specific pooled LIS procedure with the t
 
 ## Remarks
 
-Steps 2 and 3 are the [sorted-prefix rejection rule](../../../../Probability/hypothesis-testing/multiple-testing/sorted-prefix-rejection/sorted-prefix-rejections.md) applied to the $L$ pooled values. In practice the parameters $\Psi_r$ can be estimates, for instance from the EM algorithm; the definition allows any parameters. Region-specific parameters allow different transition probabilities and different emission densities in different regions of a chromosome. This is not part of the definition.
+Steps 2 and 3 are the [sorted-prefix rejection rule](../../../../Probability/hypothesis-testing/multiple-testing/sorted-prefix-rejection/sorted-prefix-rejections.md) applied to the $L$ pooled values. In practice the parameters $\Psi_r$ can be estimates, for instance from the EM algorithm; the definition allows any parameters. Region-specific parameters allow different transition probabilities and different emission densities in different regions of a chromosome, while a single homogeneous hidden Markov model uses the same ones throughout the chromosome. The values of all regions are pooled before the thresholding, with one level for all of them instead of one for each region: when the pooled rejection set is nonempty, the mean of all rejected values is at most $\alpha$, but the rejected values of one region can have a mean above $\alpha$. This is not part of the definition.
 
 ## Sources
 

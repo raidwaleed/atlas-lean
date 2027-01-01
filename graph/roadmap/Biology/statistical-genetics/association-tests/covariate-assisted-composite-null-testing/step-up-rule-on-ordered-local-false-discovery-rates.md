@@ -17,6 +17,8 @@ See [Covariate-assisted local FDR for replicability](covariate-assisted-replicab
 
 ## Remarks
 
+When $\ell_1,\dots,\ell_m$ are the posterior probabilities, given all data, that the features are null, and the order of the features depends only on the data, the running mean $\frac1i\sum_{j=1}^i\ell_j$ with $1\le i\le m$ is the conditional expectation, given the data, of the proportion of null features among the first $i$, the false discovery proportion of these $i$ rejections. With fitted values in place of the posterior probabilities it is a plug-in estimate of this conditional expectation. This is not part of the formal statement.
+
 Suppose that $1\le\hat k<m$ and $\ell_{\hat k}<\ell_{\hat k+1}$. By the two items, the thresholds $\lambda\ge\ell_{\hat k}$ with $\widehat{\mathrm{FDR}}(\lambda)\le\alpha$ are those with $\lambda<\ell_{\hat k+1}$. So the supremum of all thresholds with $\widehat{\mathrm{FDR}}(\lambda)\le\alpha$ is $\ell_{\hat k+1}$, and it is not attained. This is not part of the formal statement.
 
 ## Sources
