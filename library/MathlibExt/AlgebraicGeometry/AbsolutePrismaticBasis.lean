@@ -80,9 +80,11 @@ def topology (A : QuasiSyntomicPrismSites.Ring p) : GrothendieckTopology (Basis 
     IsCover p (ringMap p f) →
       Sieve.ofArrows (fun _ : Unit ↦ op T) (fun _ ↦ f.op) ∈ J (op S)}
 
-variable (S : Type) [CommRing S]
+variable (S : Type) [NonAssocSemiring S]
 
-/-- An actual absolute bounded prism over the given semiperfectoid ring. -/
+/-- An actual absolute bounded prism with a residue ring map from `S`. Only a
+(non-associative) semiring structure on `S` is used; the semiperfectoid basis ring is the
+intended special case. -/
 structure Lift where
   prism : Prism.{0} p
   residue : S →+* prism.Residue
@@ -120,7 +122,7 @@ structure InitialLift where
   lift : Lift p S
   initial : IsInitial lift
 
-variable {S} {T : Type} [CommRing T]
+variable {S} {T : Type} [NonAssocSemiring T]
 
 /-- View a target prism as a source lift by the actual residue ring map. -/
 def changeResidue (f : S →+* T) (V : Lift p T) : Lift p S :=
@@ -137,8 +139,9 @@ theorem initialMap_id (U : InitialLift p S) :
   change (U.initial.to U.lift).map = (𝟙 U.lift : U.lift ⟶ U.lift).map
   exact congrArg LiftHom.map (U.initial.hom_ext _ _)
 
-/-- Composition follows from the same initial-object uniqueness, with its residue square. -/
-theorem initialMap_comp {R : Type} [CommRing R]
+/-- Composition follows from the same initial-object uniqueness, with its residue square, for
+residue ring maps between any (non-associative) semirings. -/
+theorem initialMap_comp {R : Type} [NonAssocSemiring R]
     (U : InitialLift p S) (V : InitialLift p T) (W : InitialLift p R)
     (f : S →+* T) (g : T →+* R) :
     initialMap p U W (g.comp f) = initialMap p U V f ≫ initialMap p V W g := by
