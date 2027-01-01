@@ -4,7 +4,7 @@ Let $E$ be an elliptic curve over a field $k$ with algebraic closure $\bar k$,
 and let $N\ge 1$ be an integer.
 
 1. The kernel of a [cyclic $N$-isogeny](cyclic-isogeny.md) $\varphi\colon E\to E'$ has exactly $N$ points. It is isomorphic to $\mathbb{Z}/N\mathbb{Z}$, and each of its points of order $N$ generates it.
-2. Over $\bar k$, for every cyclic subgroup $C\subseteq E(\bar k)$ of order $N$, the separable quotient isogeny $E\to E/C$ is a cyclic $N$-isogeny. Every cyclic $N$-isogeny $\varphi\colon E\to E'$ over $\bar k$ is $\iota$ composed with the quotient isogeny $E\to E/\ker\varphi$, for a unique isomorphism $\iota\colon E/\ker\varphi\to E'$ over $\bar k$. If $k$ is perfect and $C$ is stable under $\operatorname{Gal}(\bar k/k)$, the quotient isogeny $E\to E/C$ may be taken over $k$.
+2. Over $\bar k$, for every cyclic subgroup $C\subseteq E(\bar k)$ of order $N$, the separable quotient isogeny $E\to E/C$ is a cyclic $N$-isogeny. Every cyclic $N$-isogeny $\varphi\colon E\to E'$ over $\bar k$ is $\iota$ composed with the quotient isogeny $E\to E/\ker\varphi$, for a unique isomorphism $\iota\colon E/\ker\varphi\to E'$ over $\bar k$. If $k$ is perfect and $C$ is stable under $\operatorname{Gal}(\bar k/k)$, the quotient isogeny $E\to E/C$ may be taken over $k$; over $k$ itself only when the subgroup descends.
 
 So $C\mapsto(E\to E/C)$ is a bijection from the cyclic subgroups of $E(\bar k)$
 of order $N$ onto the cyclic $N$-isogenies from $E$ over $\bar k$, counted up
