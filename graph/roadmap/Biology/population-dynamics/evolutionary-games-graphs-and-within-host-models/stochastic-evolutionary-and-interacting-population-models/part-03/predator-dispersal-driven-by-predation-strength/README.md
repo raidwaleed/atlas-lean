@@ -1,6 +1,6 @@
 # Predator dispersal driven by predation strength
 
-Two-patch Rosenzweig–MacArthur prey–predator models in which prey are immobile and predators move non-randomly, towards the patch where the prey–predator encounter term is larger; this attraction-driven dispersal can create or destroy interior equilibria and can stabilize coexistence that is oscillatory in each isolated patch.
+Two-patch Rosenzweig–MacArthur prey–predator models in which prey are immobile and predators move non-randomly: for positive densities and dispersal constants, the dispersal terms favour the patch with the higher predation rate per predator, $a_ix_i/(1 + x_i)$ at the prey density $x_i$; this attraction-driven dispersal can create or destroy interior equilibria and can stabilize coexistence that is oscillatory in each isolated patch.
 
 - [Stability of the two-patch Rosenzweig–MacArthur model with predation-driven dispersal](stability-of-the-two-patch-rosenzweig-macarthur-model-with-predation-driven-dispersal.md)
 - [Two-patch Rosenzweig–MacArthur model with predation-driven dispersal](two-patch-rosenzweig-macarthur-model-with-predation-driven-dispersal.md)

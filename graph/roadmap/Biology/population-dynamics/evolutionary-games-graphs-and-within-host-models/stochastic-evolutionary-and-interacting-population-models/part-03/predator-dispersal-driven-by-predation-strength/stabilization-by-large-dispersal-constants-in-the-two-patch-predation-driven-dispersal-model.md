@@ -31,7 +31,7 @@ The interval for $s$ contains $1$, which is the value of $s$ for the constants o
 
 ## Proof sketch
 
-The characteristic polynomial of the Jacobian matrix at $E^i$ is $\lambda^4 + T\lambda^3 + b\lambda^2 + c\lambda + e$ with $T, e > 0$. For $s$ different from $\frac{A_1}{|A_2|}$ and $\frac{|A_2|}{A_1}$ and large $\rho_1$, the sign of $c$ is that of $|A_2| - A_1s$, the sign of $Tb - c$ is that of $|A_2|s - A_1$, and $e$ grows linearly. So the Routh–Hurwitz conditions $c > 0$ and $H = c(Tb - c) - T^2e > 0$ hold in items 1 and 3 and fail in item 2. In item 4, $c$ and $H$ have the positive leading coefficients $dT$ and $d^2T^2$ in $X$.
+The characteristic polynomial of the Jacobian matrix at $E^i$ is $\lambda^4 + T\lambda^3 + b\lambda^2 + c\lambda + e$ with $T, e > 0$. For $\rho_1, \rho_2 > 0$ dispersal changes the Jacobian matrix at $E^i$: it couples the predator equations through terms proportional to $\rho_i$, namely the entry $\partial y_i'/\partial x_j = -\rho_i\nu_i\nu_j d/q_j$ for $j \ne i$ and the summand $\rho_i\nu_1\nu_2 d/q_i$ of $\partial y_i'/\partial x_i$. For $s$ different from $\frac{A_1}{|A_2|}$ and $\frac{|A_2|}{A_1}$ and large $\rho_1$, the sign of $c$ is that of $|A_2| - A_1s$, the sign of $Tb - c$ is that of $|A_2|s - A_1$, and $e$ grows linearly. So the Routh–Hurwitz conditions $c > 0$ and $H = c(Tb - c) - T^2e > 0$ hold in items 1 and 3 and fail in item 2. In item 4, $c$ and $H$ have the positive leading coefficients $dT$ and $d^2T^2$ in $X$.
 
 ## Depends on
 
