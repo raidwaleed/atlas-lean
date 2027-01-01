@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepFixationTimeDominant
+public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepFixationTimeRecessive
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweep
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
@@ -81,28 +82,6 @@ namespace WantedExt.Biology.PopulationGenetics.Diffusion.DominanceSweepWanted
 
 open Domains.Biology.PopulationGenetics.Diffusion.DominanceSweep
 open MathlibExt.Biology.PopulationGenetics.Diffusion (fixationProb)
-
-/-- **Length of the recessive sweep.** Let `h = 0`. For every sample space `Ω` and every family
-of filtrations `ℱ_α`, probability measures `μ_α` and processes `X_α` such that, for every
-`α > 0`, `X_α` solves the martingale problem for `conditionedSweepDrift α 0` with
-`X_α 0 = 0` almost surely, the fixation times `T*_α = fixationTime X_α` satisfy, as `α → ∞`,
-
-`E[T*_α] - (4 c_cat / √π) (1 / √α) ~ 3 log α / (2α)`,
-
-with `c_cat = Real.catalanConstant`, and there is `c > 0` with `V[T*_α] ~ c / α`.
-
-Source: G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
-alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431, arXiv:1005.5536,
-Theorem 1, equations (3.3) and (3.4). -/
-theorem_wanted fixationTime_recessive (Ω : Type) [mΩ : MeasurableSpace Ω]
-    (ℱ : ℝ → Filtration ℝ≥0 mΩ) (μ : ℝ → Measure Ω) (hμ : ∀ α, IsProbabilityMeasure (μ α))
-    (X : ℝ → ℝ≥0 → Ω → ℝ)
-    (hX : ∀ α, 0 < α → IsWrightFisherDriftSolution (conditionedSweepDrift α 0) (ℱ α) (μ α) (X α))
-    (hX0 : ∀ α, 0 < α → ∀ᵐ ω ∂μ α, X α 0 ω = 0) :
-    ((fun α => ∫ ω, (fixationTime (X α) ω : ℝ) ∂μ α - 4 * Real.catalanConstant / √π * (1 / √α))
-        ~[atTop] fun α => 3 * log α / (2 * α)) ∧
-      ∃ c : ℝ, 0 < c ∧
-        (fun α => variance (fun ω => (fixationTime (X α) ω : ℝ)) (μ α)) ~[atTop] fun α => c / α
 
 /-- **Mean length of an incompletely dominant sweep.** Let `0 < h < 1`. For every sample space
 `Ω` and every family of filtrations `ℱ_α`, probability measures `μ_α` and processes `X_α` such
