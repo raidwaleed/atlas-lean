@@ -1,6 +1,6 @@
 # No classifier has a universal rate of convergence
 
-No classification rule converges at a universal rate: for any rule and any sequence tending to zero, some distribution with zero Bayes risk makes the expected error exceed that sequence.
+No classification rule converges at a universal rate: for any rule and any sequence tending to zero, some distribution with zero Bayes risk makes the expected error exceed that sequence from some sample size on.
 
 **Theorem (no universal rate).** Let $\{a_n\}$ be a sequence of positive numbers converging to zero with $1/16\ge a_1\ge a_2\ge\cdots$. For every sequence of classification rules $g_n$ on $\mathbb R^d\times\{0,1\}$ (each $g_n$ a measurable function of $x$ and $n$ labeled samples) there exists a distribution of $(X,Y)$ with $L^*=0$ (indeed $Y=f(X)$ for some measurable $f$) such that
 
