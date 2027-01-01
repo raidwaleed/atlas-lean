@@ -1,4 +1,4 @@
-# Free trade leaves cutoffs and average productivity unchanged in the Bernard–Redding–Schott model
+# Cutoffs and average productivity under costless free trade in the Bernard–Redding–Schott model
 
 In the [Bernard–Redding–Schott model](brs-model.md), with $\int_0^\infty \varphi^{\sigma-1}g(\varphi)\,d\varphi < \infty$, compare steady states with positive production in industry $i$ under autarky and under costless free trade.
 
@@ -6,7 +6,7 @@ In the [Bernard–Redding–Schott model](brs-model.md), with $\int_0^\infty \va
 
 All firms export under costless trade and are affected in the same proportion, so trade changes how many firms produce in each industry but not which productivities survive.
 
-**Proof (the source's).** In both regimes the cutoff is the unique solution of the same equation, by [free entry pins down the cutoff](free-entry-pins-down-the-cutoff.md); average productivity is a function of the cutoff alone.
+**Proof (the source's).** In both regimes the cutoff is the unique solution of the same equation, by the page on [the free-entry equation](free-entry-pins-down-the-cutoff.md); average productivity is a function of the cutoff alone.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ All firms export under costless trade and are affected in the same proportion, s
 
 ## Proof depends on
 
-- [Free entry pins down the cutoff in the Bernard–Redding–Schott model](free-entry-pins-down-the-cutoff.md)
+- [The free-entry equation for an active industry in the Bernard–Redding–Schott model](free-entry-pins-down-the-cutoff.md)
 
 ## Sources
 
