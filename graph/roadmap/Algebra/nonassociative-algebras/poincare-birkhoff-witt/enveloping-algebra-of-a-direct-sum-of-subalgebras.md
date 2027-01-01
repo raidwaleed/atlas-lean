@@ -24,6 +24,7 @@ The corollary also holds for infinitely many subalgebras, the tensor product the
 
 - [Ordered Basis](../../not-yet-classified/basis/ordered-basis.md) (for an ordered basis made of bases of the $\mathfrak g_i$)
 - [A product basis for the tensor product of free modules](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/basis.md) (the tensor products of ordered monomials of the factors)
+- Bases of the summands of an internal direct sum together form a basis of the whole module (Mathlib, `DirectSum.IsInternal.collectedBasis`).
 
 ## Sources
 
