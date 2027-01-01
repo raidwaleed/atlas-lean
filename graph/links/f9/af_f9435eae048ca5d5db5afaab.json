@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/astral-weighted-quartet-species-tree-estimation/weighted-quartet-score-as-total-quartet-support.md"}], "id": "af_f9435eae048ca5d5db5afaab", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.Splits.weightedQuartetScore_eq_quartetScore"}}]}

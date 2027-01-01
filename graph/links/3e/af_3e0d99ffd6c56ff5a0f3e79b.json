@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/astral-weighted-quartet-species-tree-estimation/tripartition-weights-and-the-weighted-quartet-score.md"}], "id": "af_3e0d99ffd6c56ff5a0f3e79b", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.Splits.sum_tripartitionWeight"}}]}

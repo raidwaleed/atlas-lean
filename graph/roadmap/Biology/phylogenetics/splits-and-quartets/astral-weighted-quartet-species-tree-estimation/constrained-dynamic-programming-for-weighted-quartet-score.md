@@ -1,6 +1,6 @@
 # Constrained dynamic programming for the weighted quartet score
 
-Let $\mathcal G = (g_1, \dots, g_k)$ be a family of binary gene trees on a set $L$ of $n \ge 4$ taxa, indexed by locus so that two loci with the same topology count twice, and let $w$ be the [tripartition weight](tripartition-shared-quartet-count.md) it defines. Fix a set $X$ of bipartitions of $L$ that contains every trivial bipartition $\{x\} \mid L \setminus \{x\}$, and let $X' = \{A : A \mid L \setminus A \in X\}$ be the set of all their sides (so $L \notin X'$). ASTRAL computes $V(\{x\}) = 0$ for every taxon $x$, then, for every $A \in X'$ with $|A| \ge 2$,
+Let $\mathcal G = (g_1, \dots, g_k)$ be a family of binary gene trees on a set $L$ of $n \ge 4$ taxa, indexed by locus so that two loci with the same topology count twice, and let $w$ be the [tripartition weight](tripartition-weights-and-the-weighted-quartet-score.md) it defines. Fix a set $X$ of bipartitions of $L$ that contains every trivial bipartition $\{x\} \mid L \setminus \{x\}$, and let $X' = \{A : A \mid L \setminus A \in X\}$ be the set of all their sides (so $L \notin X'$). ASTRAL computes $V(\{x\}) = 0$ for every taxon $x$, then, for every $A \in X'$ with $|A| \ge 2$,
 
 $$V(A) = \max_{A' \subset A \,:\, A' \in X',\ A \setminus A' \in X'} \Big\{ V(A') + V(A \setminus A') + w\big(A' \mid A \setminus A' \mid L \setminus A\big) \Big\},$$
 
@@ -18,15 +18,16 @@ with no tripartition term: the root of the rooted tree built by the recursion is
 
 ## Depends on
 
-- [Quartets shared by two tripartitions](tripartition-shared-quartet-count.md)
+- [Tripartition weights and the weighted quartet score](tripartition-weights-and-the-weighted-quartet-score.md)
 
 ## Proof depends on
 
+- [Weighted quartet score and total quartet support](weighted-quartet-score-as-total-quartet-support.md)
 - [Consistency of exact quartet-support maximization for the unrooted species tree](../quartet-support-and-determination-of-trees-by-qu/consistency-of-exact-quartet-support-maximizatio.md)
 
 ## Expansion
 
-Rooting an unrooted binary tree with all bipartitions in $X$ on any edge gives a rooted tree whose root split $A' \mid L \setminus A'$ and whose non-root clusters all lie in $X'$; conversely every such rooted tree unroots to one. By induction on $|A|$, $V(A)$ is the maximum, over rooted binary trees on $A$ with all clusters in $X'$, of the sum of $w$ over their nodes, the tripartition of a node with cluster $B$ and children $B', B \setminus B'$ being $B' \mid B \setminus B' \mid L \setminus B$. Hence $V(L)$ is the largest sum of $w$ over the internal nodes of an admissible unrooted tree, which by the tripartition page is twice its weighted quartet score. The weighted quartet score is $k$ times the total quartet support with empirical frequencies, so the two have the same maximizers. Positive internal branch lengths make the species quartet the strict plurality on every four-taxon set (a star quartet would have none), and the consistency result then makes $S$ the unique unconstrained maximizer almost surely for large $k$. Each bipartition of $S$ occurs in a gene tree with positive probability at every locus, so almost surely all of them lie in $X_0^{(k)} \subseteq X^{(k)}$ for large $k$; the constrained search space then contains $S$, and every constrained maximizer is an unconstrained one. The recursion scores $O(|X|^2)$ admissible splits, each in $O(nk)$ time. ASTRAL-II enlarges $X$ beyond $X_0$ heuristically (greedy consensus resolutions and similarity-based additions) to guard against gene-tree estimation error.
+Rooting an unrooted binary tree with all bipartitions in $X$ on any edge gives a rooted tree whose root split $A' \mid L \setminus A'$ and whose non-root clusters all lie in $X'$; conversely every such rooted tree unroots to one. By induction on $|A|$, $V(A)$ is the maximum, over rooted binary trees on $A$ with all clusters in $X'$, of the sum of $w$ over their nodes, the tripartition of a node with cluster $B$ and children $B', B \setminus B'$ being $B' \mid B \setminus B' \mid L \setminus B$. Hence $V(L)$ is the largest sum of $w$ over the internal nodes of an admissible unrooted tree, which by the page on tripartition weights is twice its weighted quartet score. The weighted quartet score is $k$ times the total quartet support with empirical frequencies, so the two have the same maximizers. Positive internal branch lengths make the species quartet the strict plurality on every four-taxon set (a star quartet would have none), and the consistency result then makes $S$ the unique unconstrained maximizer almost surely for large $k$. Each bipartition of $S$ occurs in a gene tree with positive probability at every locus, so almost surely all of them lie in $X_0^{(k)} \subseteq X^{(k)}$ for large $k$; the constrained search space then contains $S$, and every constrained maximizer is an unconstrained one. The recursion scores $O(|X|^2)$ admissible splits, each in $O(nk)$ time. ASTRAL-II enlarges $X$ beyond $X_0$ heuristically (greedy consensus resolutions and similarity-based additions) to guard against gene-tree estimation error.
 
 ## Sources
 
