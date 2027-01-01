@@ -9,8 +9,9 @@ The uniqueness of the homogeneous hard-margin SVM solution for every nonempty, c
 ## Depends on
 
 - [Is Completely Separable](../implicit-regularization-of-sgd-in-linear-models/max-margin-implicit-bias-and-capstone/is-completely-separable.md)
-- [Hard-margin SVM programs](hard-margin-and-soft-margin-svm-programs/hard-margin-svm-programs.md)
-- [The homogeneous hard-margin SVM solution exists and is unique](hard-margin-and-soft-margin-svm-programs/hard-margin-svm-solution-is-unique.md)
+- [Affine hard-margin SVM program](hard-margin-and-soft-margin-svm-programs/affine-hard-margin-svm-program.md)
+- [Homogeneous hard-margin SVM program](hard-margin-and-soft-margin-svm-programs/hard-margin-svm-programs.md)
+- [Existence and uniqueness of the homogeneous hard-margin SVM solution for data separable through the origin](hard-margin-and-soft-margin-svm-programs/hard-margin-svm-solution-is-unique.md)
 - [Separability with a margin and a radius bound](hard-margin-and-soft-margin-svm-programs/separability-with-margin-and-radius.md)
 - [Soft-margin support vector machine objective](svm-objective.md)
 - [Support vector certificate for homogeneous hard-margin SVM](hard-margin-and-soft-margin-svm-programs/hard-margin-svm-certificate.md)

@@ -11,6 +11,7 @@ The equality is of real word weights, including the weight of the empty word. Th
 ## Depends on
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
+- [Hidden states of a single-layer recurrent neural network](hidden-states-of-a-single-layer-rnn.md)
 - [The weighted language of a recurrent neural network](rnn-weighted-language.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

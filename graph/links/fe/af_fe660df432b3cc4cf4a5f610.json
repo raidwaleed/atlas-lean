@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/transformers-and-language-models/recurrent-language-models/hidden-states-of-a-single-layer-rnn.md"}], "id": "af_fe660df432b3cc4cf4a5f610", "object": [{"location": {"declaration": "Cslib.MachineLearning.LanguageModels.RationalRNN.hiddenState"}}]}

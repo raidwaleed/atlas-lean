@@ -32,6 +32,7 @@ output biases of the candidate network need not be equal.
 ## Depends on
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
+- [Hidden states of a single-layer recurrent neural network](hidden-states-of-a-single-layer-rnn.md)
 - [The weighted language of a recurrent neural network](rnn-weighted-language.md)
 - [Halting of a single-tape machine](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)

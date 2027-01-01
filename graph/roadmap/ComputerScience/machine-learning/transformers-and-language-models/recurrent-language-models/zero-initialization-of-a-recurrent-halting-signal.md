@@ -16,6 +16,7 @@ In particular, suppose $h_t(i)-h_t(j)$ is $1$ if a fixed machine first halts on 
 ## Depends on
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
+- [Hidden states of a single-layer recurrent neural network](hidden-states-of-a-single-layer-rnn.md)
 - [A pair of ReLU neurons signals the halting time](relu-rnn-halting-signal.md)
 
 ## Proof depends on

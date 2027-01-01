@@ -24,6 +24,7 @@ $$
 ## Depends on
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
+- [Hidden states of a single-layer recurrent neural network](hidden-states-of-a-single-layer-rnn.md)
 - [The weighted language of a recurrent neural network](rnn-weighted-language.md)
 - [Softmax](../../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 

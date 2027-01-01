@@ -17,6 +17,7 @@ The product includes the prediction of the final marker. For the empty word $\va
 ## Depends on
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
+- [Hidden states of a single-layer recurrent neural network](hidden-states-of-a-single-layer-rnn.md)
 - [Softmax](../../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 
 ## Proof depends on

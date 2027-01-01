@@ -1,22 +1,16 @@
-# Hard-margin SVM programs
+# Homogeneous hard-margin SVM program
 
-Let $d,m\ge 1$ be integers and let $S=((x_i,y_i))_{i=1}^m$ be a sample in $\mathbb R^d\times\{-1,1\}$. Use the Euclidean inner product and norm. The affine hard-margin support vector machine (SVM) program is
+Let $d,m\ge 1$ be integers and let $S=((x_i,y_i))_{i=1}^m$ be a sample in $\mathbb R^d\times\{-1,1\}$. Use the Euclidean inner product and norm. The homogeneous hard-margin support vector machine (SVM) program is
 
 $$
-\min_{w\in\mathbb R^d,\ b\in\mathbb R}\|w\|_2^2
-\quad\text{subject to}\quad y_i(\langle w,x_i\rangle+b)\ge 1
+\min_{w\in\mathbb R^d}\|w\|_2^2
+\quad\text{subject to}\quad y_i\langle w,x_i\rangle\ge 1
 \quad (1\le i\le m).
 $$
 
-The homogeneous program fixes the offset $b$ at zero. A homogeneous hard-margin SVM solution is a vector $w$ minimizing $\|w\|_2^2$ among the vectors satisfying $y_i\langle w,x_i\rangle\ge 1$ for every $i$. Here the solution denotes the minimizing vector itself, without normalization.
+A *homogeneous hard-margin SVM solution* is a vector $w$ that satisfies the $m$ constraints and whose value $\|w\|_2^2$ is at most that of every vector satisfying them. Here a solution is a minimizing vector itself, without normalization.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+See [Affine hard-margin SVM program](affine-hard-margin-svm-program.md) for the program with an offset $b$. The homogeneous program fixes this offset at zero.
 
 ## Sources
 

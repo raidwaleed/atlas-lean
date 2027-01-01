@@ -12,6 +12,8 @@ These pages connect finite-domain Markov logic networks to weighted model counti
 - [Ground Graph](ground-graph.md)
 - [Finite relational Markov logic networks](gibbs-factorization-probability.md)
 - [Markov logic network](markov-logic-network.md)
+- [World probability in a Markov logic network](world-probability-in-a-markov-logic-network.md)
+- [Ground graph of a Markov logic network](ground-graph-of-a-markov-logic-network.md)
 - [Weighted first-order model count](weighted-first-order-model-count.md)
 - [The partition function of a Markov logic network is a weighted first-order model count](markov-logic-partition-function-as-weighted-model-count.md)
 - [Weighted model counting for two-variable sentences is polynomial in the domain size](two-variable-weighted-model-counting-is-domain-liftable.md)

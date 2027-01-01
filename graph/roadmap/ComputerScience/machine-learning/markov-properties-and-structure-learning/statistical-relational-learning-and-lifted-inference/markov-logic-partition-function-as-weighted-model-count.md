@@ -27,11 +27,13 @@ Summing over worlds gives $Z$. The sum is positive: at least one original world 
 ## Depends on
 
 - [Markov logic network](markov-logic-network.md)
+- [World probability in a Markov logic network](world-probability-in-a-markov-logic-network.md)
 - [Weighted first-order model count](weighted-first-order-model-count.md)
 
 ## Proof depends on
 
 - [Markov logic network](markov-logic-network.md)
+- [World probability in a Markov logic network](world-probability-in-a-markov-logic-network.md)
 - [Weighted first-order model count](weighted-first-order-model-count.md)
 
 ## Expansion

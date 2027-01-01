@@ -18,6 +18,8 @@ $$
 ## Depends on
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
+- [Hidden states of a single-layer recurrent neural network](hidden-states-of-a-single-layer-rnn.md)
+- [Saturated linear activation](saturated-linear-activation.md)
 - [Rectified linear unit](../../neural-networks/iterated-tent-map-as-a-feedforward-relu-network/relu.md)
 
 ## Proof depends on

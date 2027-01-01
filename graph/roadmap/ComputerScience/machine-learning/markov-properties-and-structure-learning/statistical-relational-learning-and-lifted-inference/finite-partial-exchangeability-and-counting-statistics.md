@@ -17,7 +17,7 @@ for every permutation $\pi$ of $\{1, \dots, k\}$. Full exchangeability is the ca
 
     $$|S_{(c_b)}| = \frac{k!}{\prod_{b} c_b!}.$$
 
-**Example.** In the [Markov logic network](markov-logic-network.md) $1.3 : \mathrm{Smokes}(x) \Rightarrow \mathrm{Cancer}(x)$, $1.5 : \mathrm{Smokes}(x) \wedge \mathrm{Smokes}(y)$ over $n$ constants, the pairs $(\mathrm{Smokes}(c), \mathrm{Cancer}(c))$ form an exchangeable decomposition of width $2$. The weight of a world depends only on the number $s$ of smokers and on how many of them have cancer. Counting groundings over ordered pairs, with $x = y$ allowed, gives $n_2 = s^2$.
+**Example.** In the [Markov logic network](markov-logic-network.md) $1.3 : \mathrm{Smokes}(x) \Rightarrow \mathrm{Cancer}(x)$, $1.5 : \mathrm{Smokes}(x) \wedge \mathrm{Smokes}(y)$ over $n$ constants, the pairs $(\mathrm{Smokes}(c), \mathrm{Cancer}(c))$ form an exchangeable decomposition of width $2$. The [weight of a world](world-probability-in-a-markov-logic-network.md) depends only on the number $s$ of smokers and on how many of them have cancer. Counting groundings over ordered pairs, with $x = y$ allowed, gives $n_2 = s^2$.
 
 **Proof.** Within a nonempty level set $S_t$, all assignments have the same probability. Adding those probabilities gives the mass of $S_t$; mixing the uniform distributions with these masses recovers the original probability of every assignment, including on sets of mass zero.
 

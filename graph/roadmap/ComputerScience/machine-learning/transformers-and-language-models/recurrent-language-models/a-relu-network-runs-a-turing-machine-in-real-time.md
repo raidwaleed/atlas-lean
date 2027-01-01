@@ -1,6 +1,6 @@
 # A ReLU network runs a Turing machine in real time
 
-There is an algorithm that takes the finite transition table, the start state and the blank symbol of a deterministic single-tape Turing machine $M$, with a tape that is infinite in both directions, and returns the tables of a [rational single-layer ReLU network](rational-single-layer-rnn.md) over $\{a\}$ and two of its neurons $i,j$ with the following properties. A step of $M$ replaces the scanned symbol and moves the head by $-1$, $0$ or $1$, and $M$ halts at a configuration for which the table has no entry.
+There is an algorithm that takes the finite transition table, the start state and the blank symbol of a deterministic single-tape Turing machine $M$, with a tape that is infinite in both directions, and returns the tables of a [rational single-layer network](rational-single-layer-rnn.md) with [ReLU activation](hidden-states-of-a-single-layer-rnn.md) over $\{a\}$ and two of its neurons $i,j$ with the following properties. A step of $M$ replaces the scanned symbol and moves the head by $-1$, $0$ or $1$, and $M$ halts at a configuration for which the table has no entry.
 
 1. All initial values $h_{-1}$ are $0$.
 2. For every word $s\in\{a\}^*$ and every $0\le t\le|s|$,
@@ -18,6 +18,7 @@ The network computes one step of $M$ at each time. As long as $M$ has not halted
 ## Depends on
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
+- [Hidden states of a single-layer recurrent neural network](hidden-states-of-a-single-layer-rnn.md)
 - [Halting of a single-tape machine](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
 
 ## Proof depends on

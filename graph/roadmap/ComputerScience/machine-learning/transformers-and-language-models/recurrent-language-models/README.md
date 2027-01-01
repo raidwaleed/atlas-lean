@@ -3,6 +3,8 @@
 These pages describe how a recurrent network assigns weights to words. They follow the halting simulation through the unary example to four decision problems: consistency, best string, equivalence and minimization.
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
+- [Hidden states of a single-layer recurrent neural network](hidden-states-of-a-single-layer-rnn.md)
+- [Saturated linear activation](saturated-linear-activation.md)
 - [The weighted language of a recurrent neural network](rnn-weighted-language.md)
 - [Consistency of a recurrent neural network](rnn-consistency.md)
 - [A saturated recurrent network signals the halting time](saturated-rnn-halting-signal.md)
