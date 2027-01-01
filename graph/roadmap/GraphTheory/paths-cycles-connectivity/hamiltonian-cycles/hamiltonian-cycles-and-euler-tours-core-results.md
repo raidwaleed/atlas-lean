@@ -16,16 +16,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. The Chvátal–Erdős theorem on connectivity, independence number and Hamiltonian cycles
-2. Pósa's rotation lemma and Pósa's degree condition
-3. Tutte's theorem that 4-connected planar graphs are Hamiltonian
-4. Grinberg's formula for the faces inside and outside a Hamiltonian cycle of a plane graph
-5. Smith's theorem that every edge of a cubic graph lies on an even number of Hamiltonian cycles
-6. Fan's condition on pairs of vertices at distance two
-7. The Harary–Nash-Williams theorem on Hamiltonian line graphs and dominating closed trails
-8. Kotzig's theorem on Eulerian circuits compatible with a transition system
+- The Chvátal–Erdős theorem on connectivity, independence number and Hamiltonian cycles: [The Chvátal–Erdős theorem on Hamiltonian cycles](chvatal-erdos.md)
+- Smith's theorem that every edge of a cubic graph lies on an even number of Hamiltonian cycles: [Smith's theorem on Hamiltonian cycles of cubic graphs](smith-cubic-graphs.md), for finite simple graphs
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Pósa's rotation lemma and Pósa's degree condition; a part, a special case or a related result is on [Chvátal's degree-sequence Hamiltonicity theorem](../bondy-chvatal/is-hamiltonian-of-chvatal-degree-sequenc.md)
+2. Tutte's theorem that 4-connected planar graphs are Hamiltonian
+3. Grinberg's formula for the faces inside and outside a Hamiltonian cycle of a plane graph
+4. Fan's condition on pairs of vertices at distance two
+5. The Harary–Nash-Williams theorem on Hamiltonian line graphs and dominating closed trails
+6. Kotzig's theorem on Eulerian circuits compatible with a transition system; a part, a special case or a related result is on [An Eulerian circuit determines a transition system at every vertex](../../../Biology/bioinformatics/sequence-design-and-binding-prediction/dna-origami-scaffold-routing/is-transition-system-transition-system.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
