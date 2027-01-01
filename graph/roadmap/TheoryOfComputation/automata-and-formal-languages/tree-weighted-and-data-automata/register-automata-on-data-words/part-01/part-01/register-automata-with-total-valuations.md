@@ -6,6 +6,8 @@ A **register automaton** $\mathcal R=\langle L,R,\Sigma,T\rangle$ has a finite s
 
 A run on a data word takes one transition for each of its letters. For a set $S$ of configurations, $\mathrm{post}(S,w)$ is the set of configurations reached by the runs on $w$ from the configurations in $S$. The automaton is **complete** if every configuration has at least one successor on every input. A nonempty data word $w$ is **synchronizing** for $\mathcal R$ if $\mathrm{post}(L\times D^R,w)$ is a single configuration.
 
+The automaton is **deterministic** if every configuration has at most one successor on every input.
+
 In contrast to the [register automata on data words](register-automata-on-data-words.md) with undefined registers, for which universality is known to be undecidable with two registers, every register holds a value from the start, and there are no initial or final locations.
 
 ## Depends on

@@ -25,6 +25,8 @@ The source's claims beyond the statement above.
 
 - With one register the problem is decidable and Ackermann-complete, and for deterministic register automata it is PSPACE-complete in general and NLOGSPACE-complete with one register (Theorems 3, 5 and 11).
 
+- For one register the converse reduction from synchronization to non-universality gives the Ackermann upper bound.
+
 ## Sources
 
 - K. Quaas and M. Shirmohammadi, "Synchronizing Data Words for Register Automata", *ACM Transactions on Computational Logic* 20(2), 2019, article 11, pp. 1–27, doi:[10.1145/3309760](https://doi.org/10.1145/3309760). Read in arXiv:1710.02329v2 ([arXiv](https://arxiv.org/abs/1710.02329v2)), whose numbering is used here: the definitions of register automata and synchronizing data words in Section 2, Lemma 8 (non-universality reduces to synchronization), Theorem 9 (undecidability), and Theorems 3, 5 and 11 for the decidable cases.
