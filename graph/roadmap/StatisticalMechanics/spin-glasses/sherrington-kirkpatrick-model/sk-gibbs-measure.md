@@ -15,3 +15,4 @@ https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lea
 ## Sources
 
 - M. Talagrand, *The Parisi formula*, Ann. of Math. 163 (2006).
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), whose proofs we have not checked.

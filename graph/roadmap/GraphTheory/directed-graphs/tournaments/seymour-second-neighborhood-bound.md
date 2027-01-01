@@ -6,3 +6,4 @@ Seymour conjectured that every finite nonempty digraph with no loops and no oppo
 
 - J. Brantner, G. Brockman, B. Kay, E. Snively, "Contributions to Seymour's second neighborhood conjecture", *Involve* 2(4) (2009) 387–395: Section 1 (Conjecture 1.1, attributed to Seymour, the tournament case conjectured by Dean and Latka 1995 and proved by Fisher 1996, and the cases of Kaneko and Locke 2001 and Fidler and Yuster 2007) and Theorem 3.2. <https://doi.org/10.2140/involve.2009.2.387>
 - F. Havet, S. Thomassé, "Median orders of tournaments: a tool for the second neighborhood problem and Sumner's conjecture", *Journal of Graph Theory* 35 (2000) 244–256: Section 2 (the conjecture, and Fisher's theorem for tournaments) and Theorem 1.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), whose proofs we have not checked.

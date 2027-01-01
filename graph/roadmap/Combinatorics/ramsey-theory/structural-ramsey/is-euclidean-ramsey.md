@@ -10,3 +10,4 @@ no regularity restriction on colorings.
 ## Sources
 
 - Erdős, Graham, Montgomery, Rothschild, Spencer and Straus, [*Euclidean Ramsey theorems. I*](https://doi.org/10.1016/0097-3165(73)90011-3), §1, pp. 342–344; [proof comparator, indexed formulation](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamseySpherical.lean#L10-L17).
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), whose proofs we have not checked.

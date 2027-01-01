@@ -16,3 +16,4 @@ With $B_b$ the universal integral means spectrum for bounded maps of [Kraetzer's
 
 - P. Kraetzer, "Experimental bounds for the universal integral means spectrum of conformal maps", Complex Variables, Theory and Application 31(4) (1996), 305–309, <https://doi.org/10.1080/17476939608814969>. Its conjecture is quoted from Bertilsson, Section 1.1.
 - D. Bertilsson, *On Brennan's conjecture in conformal mapping*, doctoral thesis, Royal Institute of Technology, Stockholm (1999), Section 1.1, <https://www.diva-portal.org/smash/get/diva2:8593/FULLTEXT01.pdf>.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

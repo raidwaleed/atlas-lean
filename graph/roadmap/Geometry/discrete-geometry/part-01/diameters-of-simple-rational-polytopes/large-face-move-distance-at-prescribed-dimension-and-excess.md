@@ -28,3 +28,4 @@ OpenAI (24 November 2026, §1). The source is an unrefereed preprint.
 
 - F. Santos, “A counterexample to the Hirsch conjecture,” *Annals of Mathematics* (2) 176 (2012), 383–412, Section 1 (Lemma 1.1, the bounds of Kalai–Kleitman and of Barnette and Larman, Conjecture 1.3), <https://doi.org/10.4007/annals.2012.176.1.7>. The locators are those of [author manuscript arXiv:1006.2814v3](https://arxiv.org/abs/1006.2814v3).
 - OpenAI, “Superpolynomial graph diameter of simple polytopes,” November 24, 2026, Section 1, Theorem 1.2, [unrefereed preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Superpolynomial-graph-diameter-of-simple-polytopes-November-24-2026/paper.pdf).
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), whose proofs we have not checked.

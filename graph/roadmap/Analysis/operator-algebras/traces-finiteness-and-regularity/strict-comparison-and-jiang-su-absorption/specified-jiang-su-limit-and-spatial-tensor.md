@@ -22,3 +22,4 @@ For unital $A,D$, the source spatial tensor model is the norm-closed range of th
 - [Definitions in `Model.lean`, lines 3937–3985](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/JiangSu/Model.lean#L3937-L3985).
 - [Definitions in `Model.lean`, lines 4040–4057](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/JiangSu/Model.lean#L4040-L4057).
 - X. Jiang and H. Su, "On a simple unital projectionless C*-algebra", American Journal of Mathematics 121 (1999), 359–413, for the inductive-limit construction from prime dimension-drop algebras.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), whose proofs we have not checked.

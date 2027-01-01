@@ -14,3 +14,4 @@ A good expansion gives pages for one-dimensional colour refinement, higher-dimen
 
 - M. Lichter, S. Raßmann and P. Schweitzer, "Computational Complexity of the Weisfeiler-Leman Dimension", 33rd EACSL Annual Conference on Computer Science Logic (CSL 2025), LIPIcs 326 (2025), 13:1–13:22, Section 1 (Theorem 3), p. 13:4, <https://doi.org/10.4230/LIPIcs.CSL.2025.13>.
 - OpenAI, "The complexity of identifying a graph by Weisfeiler–Leman refinement", preprint, September 25, 2026, Theorem 1.1 (Section 1), <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-complexity-of-identifying-a-graph-by-Weisfeiler-Leman-refinement-September-25-2026/paper.pdf>.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), whose proofs we have not checked.

@@ -11,3 +11,5 @@ A. Lytchak, Euclidean filling inequalities in CAT(0) spaces, arXiv:2611.13159 (9
 https://arxiv.org/abs/2611.13159; Agnoletto, Da Silva, Nardulli, Resende, arXiv:2610.37817,
 https://arxiv.org/abs/2610.37817; Chen, Ghomi, Wang, arXiv:2609.20517 (independent, unrefereed),
 https://arxiv.org/abs/2609.20517.
+
+One of the sources given here is OpenAI's published material (the openai/math repository), whose proofs we have not checked.

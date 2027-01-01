@@ -10,3 +10,4 @@ notes.
 ## Sources
 
 - D. Bertilsson, On Brennan's conjecture in conformal mapping, doctoral thesis, Royal Institute of Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan, The integrability of the derivative in conformal mapping, J. London Math. Soc. (2) 18 (1978), no. 2, 261–272, https://doi.org/10.1112/jlms/s2-18.2.261; OpenAI (2026), unrefereed preprint, https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

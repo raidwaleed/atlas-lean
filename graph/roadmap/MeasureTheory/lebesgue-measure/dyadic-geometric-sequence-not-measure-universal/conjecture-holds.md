@@ -12,3 +12,5 @@ https://github.com/openai/math/blob/main/preprints/The-geometric-case-of-the-Erd
 Iosevich, Yavicoli, "The geometric case of the Erdos similarity conjecture: a human exposition
 of the OpenAI proof", arXiv:2611.02454, https://arxiv.org/abs/2611.02454; B. Grechuk blog, Nov
 19 2026, https://functor.network/user/3333/entry/2084.
+
+One of the sources given here is OpenAI's published material (the openai/math repository), which we have not read, so we have not checked the statement against it.

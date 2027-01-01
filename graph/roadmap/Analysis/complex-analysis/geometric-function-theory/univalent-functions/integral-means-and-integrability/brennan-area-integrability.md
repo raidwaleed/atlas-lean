@@ -21,3 +21,4 @@ The *Brennan conjecture* asserts that $\iint_W|\phi'|^s\,dA<\infty$ for every re
 - J. E. Brennan, "The integrability of the derivative in conformal mapping", Journal of the London Mathematical Society (2) 18 (1978), 261–272, <https://doi.org/10.1112/jlms/s2-18.2.261>. Its formulation is quoted from Bertilsson, Section 1.1.
 - D. Bertilsson, *On Brennan's conjecture in conformal mapping*, doctoral thesis, Royal Institute of Technology, Stockholm (1999), Section 1.1, <https://www.diva-portal.org/smash/get/diva2:8593/FULLTEXT01.pdf>.
 - H. Hedenmalm and S. Shimorin, "Weighted Bergman spaces and the integral means spectrum of conformal mappings", Duke Mathematical Journal 127(2) (2005), 341–393, Section 1, <https://doi.org/10.1215/s0012-7094-04-12725-3>.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

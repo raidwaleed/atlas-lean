@@ -16,3 +16,4 @@ Ehrhart posed the bound as a conjecture in 1964, as Nill and Paffenholz record i
 
 - OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 8 (an unrefereed preprint) (not read; unverified).
 - B. Nill and A. Paffenholz, [*On the equality case in Ehrhart's volume conjecture*](https://doi.org/10.1515/advgeom-2014-0001), *Adv. Geom.* 14 (2014), 579–586, §1: Conjecture 1.1 and Theorem 1.4 (read in the authors' copy, [arXiv:1205.1270v2](https://arxiv.org/abs/1205.1270v2)).
+- One of the sources given here is OpenAI's published material, which we have not read, so we have not checked the statement against it.
