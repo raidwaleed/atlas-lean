@@ -3,6 +3,7 @@
 Tree automata that add counter vectors along each path and test them against a semilinear set at the leaves, and the decidability of their emptiness and membership problems.
 
 - [Non-global Parikh tree automata](non-global-parikh-tree-automata.md)
+- [Language of a non-global Parikh tree automaton](language-of-a-non-global-parikh-tree-automaton.md)
 - [Two-counter machines with zero tests and their acceptance](two-counter-machines-with-zero-tests.md)
 - [Emptying two counters after reaching halt](emptying-two-counters-after-reaching-halt.md)
 - [Undecidable two-counter acceptance at zero](undecidable-two-counter-acceptance-at-zero.md)

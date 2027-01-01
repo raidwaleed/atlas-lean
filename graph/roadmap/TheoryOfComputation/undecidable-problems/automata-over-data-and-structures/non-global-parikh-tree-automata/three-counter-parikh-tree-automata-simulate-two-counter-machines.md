@@ -8,6 +8,7 @@ A computable map sends each two-counter machine given by finite data to a three-
 
 - [Two-counter machines with zero tests and their acceptance](two-counter-machines-with-zero-tests.md)
 - [Non-global Parikh tree automata](non-global-parikh-tree-automata.md)
+- [Language of a non-global Parikh tree automaton](language-of-a-non-global-parikh-tree-automaton.md)
 - [Semilinear set](../../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/is-semilinear.md)
 - [Mapping reductions are computed by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
