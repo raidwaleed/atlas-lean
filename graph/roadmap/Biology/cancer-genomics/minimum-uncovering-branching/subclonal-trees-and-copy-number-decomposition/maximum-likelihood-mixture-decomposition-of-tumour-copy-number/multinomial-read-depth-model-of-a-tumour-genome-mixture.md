@@ -28,6 +28,8 @@ Related results have pages of their own.
 
 For fixed $N$ the independent origin draws yield multinomial counts, with the probability of interval $j$ proportional to $w_j$ times its mean copy count $\sum_h\mu_hc_{jh}$. That different mixtures can have the same interval probabilities is why tumour purity and ploidy cannot be resolved from depth alone without extra constraints such as a copy-number cap or an expected ploidy.
 
+The source's claims beyond the statement above. It takes intervals of equal length, so that all $w_j=1$, and assumes that read start positions are uniform over the DNA in the sample (Lander–Waterman assumptions) and that reads align uniquely. Up to an additive constant depending only on the observed counts $r$, the negative log-likelihood of a vector $p$ of interval probabilities is $-\sum_j r_j\log p_j$, with $0\log0=0$. Since this function is separable convex, the maximum likelihood problem over the union of hulls is a disjunction of convex programmes, one per admissible count matrix (Materials and Methods, Equations 1–6 and Theorem 1).
+
 ## Sources
 
 - L. Oesper, A. Mahmoody and B. J. Raphael, *THetA: inferring intra-tumor heterogeneity from high-throughput DNA sequencing data*, Genome Biology 14 (2013), R80, Materials and Methods, Theorem 1 and Additional file 1, Sections D and G, <https://doi.org/10.1186/gb-2013-14-7-r80>, PMCID PMC4054893.
