@@ -2,6 +2,8 @@
 
 Let $R\to S$ be an unramified map of commutative rings with identity, meaning that $S$ is of finite type over $R$ and $\Omega_{S/R}=0$. Put $T=S\otimes_R S$. There exists $e\in T$ with $e^2=e$ and a ring isomorphism $T_e\to S$ whose composite with the localization map $T\to T_e$ sends $x\otimes y$ to $xy$ for $x,y\in S$. Here $T_e$ inverts the powers of $e$.
 
+If $x_1,\dots,x_r$ generate $S$ as an $R$-algebra, then the kernel of the multiplication map $T\to S$ is generated as an ideal by the $r$ differences $1\otimes x_i-x_i\otimes 1$. This does not need $\Omega_{S/R}=0$.
+
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
