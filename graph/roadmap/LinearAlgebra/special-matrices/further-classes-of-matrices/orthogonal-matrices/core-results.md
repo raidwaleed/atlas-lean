@@ -14,14 +14,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Cayley's parametrisation of orthogonal matrices without eigenvalue $-1$ by skew-symmetric matrices
-2. Every special orthogonal real matrix is the exponential of a skew-symmetric matrix
-3. Factorisation of a special orthogonal matrix into plane rotations and generalised Euler angles
-4. Rational orthogonal matrices are dense in the real orthogonal group
-5. Orthostochastic matrices as doubly stochastic matrices of squared orthogonal entries
-6. Beasley–Brualdi–Shader bound on the number of nonzero entries of a fully indecomposable orthogonal matrix
+- Cayley's parametrisation of orthogonal matrices without eigenvalue $-1$ by skew-symmetric matrices: [Cayley's parametrisation of real orthogonal matrices without the eigenvalue $-1$](cayley-parametrisation.md)
+- Every special orthogonal real matrix is the exponential of a skew-symmetric matrix: [Special orthogonal real matrices as exponentials of skew-symmetric matrices](exponentials-of-skew-symmetric-matrices.md)
+- Rational orthogonal matrices are dense in the real orthogonal group: [Approximation of real orthogonal matrices by rational orthogonal matrices](rational-orthogonal-matrices.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Factorisation of a special orthogonal matrix into plane rotations and generalised Euler angles; a part, a special case or a related result is on [Exists two Level prod eq](../../../matrix-decompositions/qr-and-unitary-factorizations/two-level-unitary-decomposition/exists-two-level-prod-eq.md)
+2. Orthostochastic matrices as doubly stochastic matrices of squared orthogonal entries
+3. Beasley–Brualdi–Shader bound on the number of nonzero entries of a fully indecomposable orthogonal matrix
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
