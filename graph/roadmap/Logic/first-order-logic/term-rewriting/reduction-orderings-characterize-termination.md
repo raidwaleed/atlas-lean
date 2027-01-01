@@ -13,6 +13,8 @@ A [term rewriting system](../automated-deduction/term-rewriting-systems.md) $R$ 
 ## Proof depends on
 
 - [Termination via well-founded orderings](termination-via-well-founded-orderings.md)
+- [Compatibility with operations and replacement at a position](compatibility-and-replacement-at-a-position.md): compatibility with contexts
+- [The one-step relation of a term rewriting system is a rewrite relation](one-step-relation-is-a-rewrite-relation.md): for the converse
 
 ## Sources
 
