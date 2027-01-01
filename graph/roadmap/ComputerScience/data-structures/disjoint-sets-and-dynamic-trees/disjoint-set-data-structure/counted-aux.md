@@ -10,3 +10,7 @@ tests and the second counts parent writes.
 
 The returned array and root are exactly those of the uncounted FIND auxiliary; only the costs
 are added.
+
+## Remarks
+
+The cost $(t, w)$ of a run satisfies $t = w + 1$: it makes one more root test than parent writes (`countedAux_time_balance`). The number $w$ of parent writes is at most $R - \operatorname{rank}(x)$, where $R$ is one more than the maximum rank of a node of $S$ (`countedAux_writes_rank`). This is a per-call bound, not a logarithmic or amortized inverse-Ackermann bound. Both facts are in the Lean namespace `Batteries.UnionFind.Internal`.

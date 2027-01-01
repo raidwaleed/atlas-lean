@@ -7,6 +7,10 @@ structure (whose size equals $|S|$), at cost $(t, w)$.
 
 It reuses the array and root of that single run; FIND is not run a second time.
 
+## Remarks
+
+Without its cost, the result is that of the uncounted FIND with path compression on $x$ (`Batteries.UnionFind.Internal.countedFind_ret`).
+
 ## Depends on
 
 - [Cost-counted FIND auxiliary](counted-aux.md)

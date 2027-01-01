@@ -14,7 +14,7 @@ where $\log$ is the natural logarithm. Then $f$ has no factor of degree $k$ in $
 
 - [Bessel factor-degree exclusion for nonnegative offsets](factor-degree-exclusion-for-nonnegative-offsets.md), for the case $\ell\ge 0$ (§2, equation (2), p. 3).
 - [Rightmost Newton polygon slope of a reversed Bessel polynomial](rightmost-newton-slope-of-reversed-bessel-polynomial.md), for the case $\ell<0$ (§2, equation (3) and its proof, pp. 3–5).
-- [Legendre's formula with integer summands](../../../NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-07/legendre-sum9.md), for the factorial valuation bound in the proof of equation (3) (§2, p. 4).
+- [Legendre's formula for the exponent of a prime in a factorial](../../../NumberTheory/primes-primality/divisibility-factorization/prime-powers-multiplicities-and-radicals/legendre-s-formula-for-factorials.md), for the factorial valuation bound in the proof of equation (3) (§2, p. 4).
 
 ## Sources
 

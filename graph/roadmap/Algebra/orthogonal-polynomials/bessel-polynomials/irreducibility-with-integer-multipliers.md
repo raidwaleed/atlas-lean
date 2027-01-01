@@ -16,7 +16,7 @@ is irreducible in $\mathbb Q[X]$: it is not a product of two polynomials of posi
 
 - Filaseta–Trifonov pass to $X^n F(2/X)$, which is irreducible exactly when $F$ is (author-hosted manuscript, §2, equation (1), pp. 1–2).
 - Their factor-degree test uses slopes of the lower Newton polygon formed from the prime valuations of coefficients in reverse order. Lemma 1, recalled in §2, p. 2, excludes a range of factor degrees; Lemmas 2–4 apply this method to the factorial coefficients.
-- [Legendre's formula with integer summands](../../../NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-07/legendre-sum9.md), for the floor-sum expression for $v_p(u!)$ used to bound the Newton-polygon slope in the proof of Lemma 4 (manuscript p. 4).
+- [Legendre's formula for the exponent of a prime in a factorial](../../../NumberTheory/primes-primality/divisibility-factorization/prime-powers-multiplicities-and-radicals/legendre-s-formula-for-factorials.md), for the floor-sum expression for $v_p(u!)$ used to bound the Newton-polygon slope in the proof of Lemma 4 (manuscript p. 4).
 - In §3 (pp. 5–14), the authors assume there is a factor of degree $1\le k\le n/2$. Prime estimates and divisibility tests rule out such a $k$ in successive ranges, with the small degrees checked separately in Case 6.
 - [Rightmost Newton polygon slope of a reversed Bessel polynomial](rightmost-newton-slope-of-reversed-bessel-polynomial.md)
 - [Bessel factor-degree exclusion for nonnegative offsets](factor-degree-exclusion-for-nonnegative-offsets.md)
