@@ -23,6 +23,14 @@ $$
 \frac{\partial W_m}{\partial C} = k T\left[\ln\frac{v C}{1 + v C} + \frac{1}{1 + v C} + \frac{\chi}{(1 + v C)^2}\right] = k T\big[\ln(1 - \phi) + \phi + \chi \phi^2\big].
 $$
 
+## Remarks
+
+The swelling ratio is the volume change of the network: for a deformation gradient $F$ from the dry reference state, $J = \det F$.
+
+With molar $C$ and $v$, $k$ is replaced by the molar gas constant $R$.
+
+The energy combines an entropic logarithm with an enthalpic interaction term weighted by $\chi$.
+
 ## Sources
 
 - S. Kolle, O. Ahanotu, A. Meeks et al., "On the mechanism of marine fouling-prevention performance of oil-containing silicone elastomers", *Scientific Reports* 12 (2022), 11799, <https://doi.org/10.1038/s41598-022-15553-4> (PMC9276722): Results, subsection "Applying Flory–Rehner theory to PDMS gel swelling" (molecular incompressibility $J = 1 + v C$, mixing free energy $W_{\mathrm{mix}}(J)$, and chemical-potential derivative $J^{-1} + \ln(1 - J^{-1}) + \chi J^{-2}$) (not read; unverified).
