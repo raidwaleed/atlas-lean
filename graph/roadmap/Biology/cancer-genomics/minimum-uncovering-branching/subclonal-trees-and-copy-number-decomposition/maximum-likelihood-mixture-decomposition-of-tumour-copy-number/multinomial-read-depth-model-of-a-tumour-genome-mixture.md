@@ -22,7 +22,7 @@ Related results have pages of their own.
 
 - The [interval-probability formula](../../../read-depth-mixtures/interval-prob-eq-weight-and-normalize.md) states that projecting one physical-copy draw gives the weighted and normalized mean copy vector.
 - The [multinomial-law theorem](../../../read-depth-mixtures/count-law-eq-multinomial.md) states that the histogram law above is multinomial for every $N$.
-- Equal interval probabilities imply equal count laws: [Equal interval probabilities give equal whole count laws](../../../read-depth-mixtures/count-law-eq-of-interval-prob-eq.md) states that two profiles with the same interval probabilities have the same count law for every $N$.
+- Equal interval probabilities imply equal count laws: [Equal interval probabilities give equal whole count laws](../../../read-depth-mixtures/count-law-eq-of-interval-prob-eq.md) states that two profiles with the same interval probabilities have the same count law for every $N$. Conversely, for a fixed $N>0$ the count law determines the interval probabilities, but in general not the copy numbers and the cell fractions separately (Oesper et al., Materials and Methods, section on a coordinate transformation).
 - The [attainable-probability theorem](../../../read-depth-mixtures/attainable-eq-convex-hull.md) identifies the probabilities attainable for a fixed profile with the convex hull of its normalized positive-total columns, corresponding to Theorem 1 and the convex reparametrization in the source.
 - The source optimises over a union of feasible hulls, one for each admissible count matrix (Materials and Methods, “A coordinate transformation”, Equation 6).
 
