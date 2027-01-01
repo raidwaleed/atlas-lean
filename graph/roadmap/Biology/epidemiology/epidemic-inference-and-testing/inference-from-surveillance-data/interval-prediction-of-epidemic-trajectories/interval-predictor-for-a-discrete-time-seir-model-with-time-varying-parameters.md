@@ -28,6 +28,16 @@ $$2\,\overline b\,\sup_t \overline r_t \le 1,\qquad \overline p_t \le \overline 
 
 then for all $t \in \mathbb N$ every state lies within its predicted interval, e.g. $S_t \in [\underline S_t, \overline S_t]$, and all predicted bounds lie in $[0, N]$.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+**Bounding lemma** (Section 5.1, Lemma 1). For $A \in \mathbb R^{m \times n}$ write $A^+ = \max\{0, A\}$ and $A^- = A^+ - A$ elementwise. If $\underline x \le x \le \overline x$ in $\mathbb R^n$, then for a constant matrix $A$
+
+$$A^+ \underline x - A^- \overline x \le A x \le A^+ \overline x - A^- \underline x .$$
+
+**Scalar predictor** (Section 5.1). In the scalar positive case $x_{t+1} = a_t x_t + d_t$ with $x_t, a_t \ge 0$, $x_0 \in [\underline x_0, \overline x_0]$, $a_t \in [\underline a_t, \overline a_t]$, $d_t \in [\underline d_t, \overline d_t]$, where $0 \le \underline x_0 \le \overline x_0$ and $0 \le \underline a_t \le \overline a_t$, the recursions $\underline x_{t+1} = \underline a_t \underline x_t + \underline d_t$ and $\overline x_{t+1} = \overline a_t \overline x_t + \overline d_t$ give $\underline x_t \le x_t \le \overline x_t$ for all $t$. The bounds stay bounded if $\overline a_t \le 1 - \epsilon$ for some $\epsilon \in (0, 1)$ and the input bounds $\underline d_t, \overline d_t$ are bounded.
+
 ## Proof sketch
 
 For the SEIR model, each product of an uncertain rate with a nonnegative state is bounded monotonically. Conditions (10) keep every coefficient multiplying a state in the predictor nonnegative. In particular the infection factor in $\underline S_{t+1}$ is at most $1$, since $\overline p\le\overline r$ and $\overline I_t + \overline E_t \le 2N$. Hence the order relations $0 \le \underline X_t \le X_t \le \overline X_t$ pass from $t$ to $t+1$. Boundedness of the lower predictor follows from the nonincreasing linear Lyapunov function $\underline V_t = \underline S_t + \underline E_t + \underline I_t + \underline R_t + \underline D_t$, and the caps at $N$ bound the upper one. Fitted to COVID-19 counts in several countries, with parameters taken as nominal values $\pm\delta\%$, the intervals enclosed later observations used for verification.
