@@ -1,23 +1,12 @@
-# Freuder: strong (w+1)-consistency gives backtrack-free search
+# Freuder's theorem on backtrack-free orderings
 
-Let a binary constraint network have finite, nonempty domains, and let $d$ be an ordering of its
-constraint graph of width $w$. If the network is strongly $k$-consistent for some $k > w$, then a
-search that assigns the variables in the order $d$, giving each variable a value consistent with all
-constraints to the earlier variables, never reaches a variable without such a value; in particular
-the network has a solution, found without backtracking.
+Let $P$ be a [binary constraint satisfaction problem](../ac-3-algorithm/binary-csp.md) with finitely many variables, and give each variable $x$ a finite domain $\mathrm{dom}(x)$ of values. Let $d$ be an ordering of the variables, and let $w$ be its [width](constraint-graphs-and-orderings/order-width.md): the maximum, over all variables, of the number of their neighbours in the [constraint graph](constraint-graphs-and-orderings/simple-constraint-graph.md) that precede them in $d$ ($0$ if there are no variables). Let $k > w$ be an integer.
 
-## Depends on
+If $P$ is [strongly $k$-consistent](strongly-kconsistent.md) within these domains, then $d$ is [backtrack-free](backtrack-free.md) within them: for every variable $y$, every [partial solution](is-partial-solution.md) that assigns exactly the variables placed before $y$ extends to a partial solution that also assigns $y$ a value of $\mathrm{dom}(y)$.
 
-- [Strong k-consistency](strong-k-consistency.md)
-- [Binary constraint satisfaction problem](../ac-3-algorithm/binary-csp.md)
-- [Simple constraint graph](constraint-graphs-and-orderings/simple-constraint-graph.md)
-- [Width of an ordering](constraint-graphs-and-orderings/order-width.md)
-- [Backtrack-free ordering](backtrack-free.md)
-- [Solution of a binary CSP within given domains](../ac-3-algorithm/is-solution.md)
+In other words, a search that assigns the variables in the order $d$, giving each variable a value of its domain that satisfies every constraint on the variables assigned so far, also a constraint of a variable with itself, never reaches a variable without such a value.
 
-## Proof depends on
-
-None.
+For the extension of a partial solution along $d$ to a [solution](../ac-3-algorithm/is-solution.md) of $P$, see [Extending partial solutions along a backtrack-free ordering](extending-partial-solutions-along-a-backtrack-free-ordering.md).
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/constraint-satisfaction-consistency-and-width/extending-partial-solutions-along-a-backtrack-free-ordering.md"}], "id": "af_420dbe6cf15bd1ac6e1e219f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ArcConsistency.BacktrackFree.exists_isSolution_extend"}}]}

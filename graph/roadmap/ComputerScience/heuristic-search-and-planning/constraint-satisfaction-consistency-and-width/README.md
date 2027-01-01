@@ -1,11 +1,12 @@
 # Constraint satisfaction: consistency and width
 
-Constraint networks, their constraint graphs and ordering widths, strong k-consistency, Freuder's backtrack-free theorem and adaptive consistency by bucket elimination. Tree CSPs are the width-one case: directional arc consistency alone makes greedy assignment backtrack-free.
+Constraint networks, their constraint graphs and ordering widths, strong k-consistency, Freuder's backtrack-free theorem and adaptive consistency by bucket elimination. For a tree CSP, that is, with symmetric constraints between a variable and its parent in a forest only, with nonempty domains and the variables listed root first, directional arc consistency alone (every value of a parent has a compatible value in the domain of each of its children) makes [greedy assignment](tree-csps-directional-arc-consistency-makes-gree/greedy-ne-none-iff.md) backtrack-free. Such an ordering has width at most one.
 - [Constraint networks and their primal graphs](constraint-networks-and-their-primal-graphs.md)
 - [Adaptive consistency decides consistency and gives backtrack-free search](adaptive-consistency-decides-consistency-and-gives-backtrack-free-search.md)
 
 - [Constraint graphs and orderings](constraint-graphs-and-orderings/README.md)
-- [Freuder: strong (w+1)-consistency gives backtrack-free search](freuder-strong-consistency-gives-backtrack-free-search.md)
+- [Freuder's theorem on backtrack-free orderings](freuder-strong-consistency-gives-backtrack-free-search.md)
+- [Extending partial solutions along a backtrack-free ordering](extending-partial-solutions-along-a-backtrack-free-ordering.md)
 - [Strong k-consistency](strong-k-consistency.md)
 - [Arc consistency from strong 2-consistency](arc-consistency-from-strong-2-consistency.md)
 - [Arc consistency with a missing reverse arc](arc-consistency-with-a-missing-reverse-arc.md)
