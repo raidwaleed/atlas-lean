@@ -10,6 +10,7 @@
 - [Completeness of LL(1) parsing](completeness-of-ll-1-parsing.md)
 - [Correctness of table-driven LL(1) parsing](correctness-of-table-driven-ll-1-parsing.md)
 - [Soundness and safety validation of LR(1) automata](safety-validation-of-lr-1-automata.md)
+- [The safety conditions of LR(1) automata ignore lookahead](safety-conditions-of-lr-1-automata-ignore-lookahead.md)
 - [Completeness validation of LR(1) automata](completeness-validation-of-lr-1-automata.md)
 - [Correctness of a derivative-based lexer](correctness-of-a-derivative-based-lexer.md)
 - [Backtracking maximal-munch tokenization is quadratic](backtracking-maximal-munch-tokenization-is-quadra.md)

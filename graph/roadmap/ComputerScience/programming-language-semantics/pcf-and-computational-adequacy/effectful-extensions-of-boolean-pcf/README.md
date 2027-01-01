@@ -28,6 +28,7 @@ Finitary call-by-value PCF over Booleans and unit with exceptions, algebraic eff
 - [Failure reachability for Boolean PCF with Boolean references](boolean-reference-reachability.md)
 - [Undecidability of failure reachability with Boolean references](boolean-reference-undecidability.md)
 - [Expressions of Boolean PCF with exceptions](exception-expressions.md)
+- [Values of Boolean PCF with exceptions](exception-values.md)
 - [Typing of Boolean PCF with exceptions](exception-typing.md)
 - [Call-by-value reduction of Boolean PCF with exceptions](exception-reduction.md)
 - [Reachability for Boolean PCF with exceptions](exception-reachability.md)

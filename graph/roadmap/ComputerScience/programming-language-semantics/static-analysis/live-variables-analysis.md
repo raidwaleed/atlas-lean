@@ -14,6 +14,11 @@ where $\mathrm{vars}(E)$ is the set of variables occurring in $E$. These right-h
 - [Monotone frameworks and the worklist algorithm](monotone-frameworks-and-the-worklist-algorithm.md)
 - [Kleene iteration reaches the least fixed point under the ascending chain condition](../../../Order/fixed-points-domain-theory/lfp-eq-i-sup-iterate-of-well-founded-gt.md)
 
+## Related results
+
+- [Live-variables analysis as a least fixed point](live-variables-analysis-as-a-least-fixed-point.md)
+- [The result of live-variables analysis is the least solution of its constraints](is-least-live-variables.md)
+
 ## Sources
 
 - A. Møller and M. I. Schwartzbach, *Static Program Analysis*, lecture notes, Aarhus University, 2022, <https://cs.au.dk/~amoeller/spa/>, Section 5.4
