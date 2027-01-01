@@ -34,9 +34,7 @@ $$
 
 For fixed $T$ and $\varepsilon$ this probability is even exponentially small in
 $n$: for deterministic starting configurations as above it is at most
-$Ce^{-cn}$, with constants $C,c>0$ that do not depend on $n$. Kurtz's theorem
-for density-dependent jump Markov processes gives explicit bounds of this kind
-when finitely many coordinates are followed.
+$Ce^{-cn}$, with constants $C,c>0$ that do not depend on $n$.
 
 ## Depends on
 
