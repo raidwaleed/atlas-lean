@@ -18,7 +18,7 @@ $$\lim_{\lambda\to0}\lambda\,n^{0\to1}_\lambda1=\lim_{\lambda\to0}\lambda\,n^{1\
 
 Concatenating marked excursions reconstructs the Wright-Fisher path.
 3. *(Boundary time sets.)* For fixed $T>0$, the closure $\mathcal{R}_0$ of $\{t:X_t=0\}$ satisfies $\dim_H(\mathcal{R}_0\cap[0,T])=1-\theta_1$ almost surely under $\mathbb{P}_0$, and $\dim_H(\mathcal{R}_1\cap[0,T])=1-\theta_2$ under $\mathbb{P}_1$.
-4. *(Singularity.)* For distinct $(\theta_1,\theta_2)\ne(\theta_1',\theta_2')$ in $(0,1)^2$, the path laws up to any fixed $T>0$ are mutually singular: the mutation rates can be read off a single path.
+4. *(Singularity.)* For distinct $(\theta_1,\theta_2)\ne(\theta_1',\theta_2')$ in $(0,1)^2$ and any starting point, the path laws on the whole time axis $[0,\infty)$ are mutually singular: the mutation rates can be read off a single path.
 
 ## Depends on
 
@@ -26,7 +26,7 @@ Concatenating marked excursions reconstructs the Wright-Fisher path.
 
 ## Expansion
 
-The hypergeometric equation $\mathscr{G}u=\lambda u$ has exponents $0$ and $1-\theta_1$ at $0$ and $0$ and $1-\theta_2$ at $1$, so the four Kummer solutions above are the increasing/decreasing and boundary-regular/singular solutions; the Green function is their normalized product, and killing at the endpoints subtracts the boundary-hitting contributions. Excursion measures arise as limits $x\to y$ of the killed resolvent divided by the probability of exiting at the far boundary, giving the explicit formulas. Near $0$ the scale function behaves like $x^{1-\theta_1}$, so the inverse local time at $0$ is a stable subordinator of index $1-\theta_1$, whose range has Hausdorff dimension $1-\theta_1$; since this dimension is a path functional, different $\theta$ give singular laws.
+The hypergeometric equation $\mathscr{G}u=\lambda u$ has exponents $0$ and $1-\theta_1$ at $0$ and $0$ and $1-\theta_2$ at $1$, so the four Kummer solutions above are the increasing/decreasing and boundary-regular/singular solutions; the Green function is their normalized product, and killing at the endpoints subtracts the boundary-hitting contributions. Excursion measures arise as limits $x\to y$ of the killed resolvent divided by the probability of exiting at the far boundary, giving the explicit formulas. Near $0$ the scale function behaves like $x^{1-\theta_1}$, so the inverse local time at $0$ is a stable subordinator of index $1-\theta_1$, whose range has Hausdorff dimension $1-\theta_1$; since this dimension is a path functional and the path visits both $0$ and $1$ (both endpoints are regular and $X$ is recurrent), $\theta_1$ and $\theta_2$ are read off a single path, so different $\theta$ give singular laws. Over a fixed interval $[0,T]$ from an interior starting point the laws are not singular: with positive probability the path stays in some $[\varepsilon,1-\varepsilon]$ up to $T$, where the drifts differ by a bounded amount relative to the diffusion coefficient and the two laws are equivalent.
 
 ## Sources
 
