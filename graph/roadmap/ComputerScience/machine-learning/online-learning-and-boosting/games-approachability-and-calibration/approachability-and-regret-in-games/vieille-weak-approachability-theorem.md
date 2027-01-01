@@ -5,6 +5,8 @@ In the setting of [weak approachability](weak-approachability.md), with finite n
 1. for every $\varepsilon > 0$ there is $N$ such that for every $n \ge N$ player 1 has a strategy $\sigma_n$ in the $n$-stage game with $\mathbb{E}_{\sigma_n, \tau}[d(\bar g_n, C)] \le \varepsilon$ for every strategy $\tau$ of player 2;
 2. there is $\delta > 0$ such that, with $C^\delta = \{ z \in \mathbb{R}^k : d(z, C) \ge \delta \}$, for every $\varepsilon > 0$ there is $N$ such that for every $n \ge N$ player 2 has a strategy $\tau_n$ in the $n$-stage game with $\mathbb{E}_{\sigma, \tau_n}[d(\bar g_n, C^\delta)] \le \varepsilon$ for every strategy $\sigma$ of player 1.
 
+The two alternatives are exclusive, because the expected distances to $C$ and to $C^\delta$ cannot both be small. So every closed set $C$ is either weakly approachable by player 1 or weakly excludable by player 2, and not both. In this, weak approachability differs from Blackwell's strong approachability.
+
 ## Depends on
 
 - [Weak approachability](weak-approachability.md)
