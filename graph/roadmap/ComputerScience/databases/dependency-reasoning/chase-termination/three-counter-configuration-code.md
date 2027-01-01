@@ -11,6 +11,7 @@ In particular, the initial configuration has code $2$.
 ## Depends on
 
 - [Three-counter machines with a time counter](three-counter-machine.md)
+- [Next configuration of a three-counter machine with a time counter](next-configuration-of-a-three-counter-machine.md)
 
 ## Proof depends on
 
