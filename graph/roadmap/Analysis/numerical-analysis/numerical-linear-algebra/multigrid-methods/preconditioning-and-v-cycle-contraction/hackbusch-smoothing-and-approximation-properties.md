@@ -1,5 +1,7 @@
 # Hackbusch's smoothing property
 
+In Hackbusch's multigrid framework, mesh-independent two-grid convergence splits cleanly into a smoothing property quantifying high-frequency damping by the smoother and an approximation property quantifying coarse-grid correction of smooth error.
+
 Consider a [family of two-grid problems](family-of-two-grid-problems.md): real symmetric positive definite system matrices $A_\ell$ of size $n_\ell \times n_\ell$ on the levels $\ell \ge 0$, and for $\ell \ge 1$ real matrices, namely a smoother error matrix $S_\ell$ of size $n_\ell \times n_\ell$, a prolongation $I_{\ell-1}^\ell$ and a restriction $I_\ell^{\ell-1}$ between the levels $\ell - 1$ and $\ell$. Let $\|\cdot\|_2$ be the matrix norm induced by the Euclidean norms. The family has the smoothing property when there is a nonincreasing function $\eta : \{1, 2, 3, \dots\} \to (0, \infty)$ with $\eta(\nu) \to 0$ as $\nu \to \infty$ such that
 
 $$
