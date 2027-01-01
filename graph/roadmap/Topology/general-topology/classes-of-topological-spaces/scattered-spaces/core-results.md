@@ -15,15 +15,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Cantor–Bendixson ranks of points and the least stage at which the derivative of a scattered space is empty
-2. Decomposition of a space into a perfect set and a scattered open set
-3. Mazurkiewicz–Sierpiński classification of countable compact Hausdorff spaces by ordinals
-4. Compact Hausdorff spaces are scattered exactly when they do not map onto the unit interval
-5. Superatomic Boolean algebras as the duals of scattered compact spaces
-6. Scattered metrisable spaces are completely metrisable
-7. Locally compact scattered spaces of uncountable height with countable levels
+- Cantor–Bendixson ranks of points and the least stage at which the derivative of a scattered space is empty: [Cantor–Bendixson ranks in scattered spaces](cantor-bendixson-ranks-in-scattered-spaces.md)
+- Decomposition of a space into a perfect set and a scattered open set: [The perfect and the scattered part of a space](perfect-and-scattered-part-of-a-space.md)
+- Compact Hausdorff spaces are scattered exactly when they do not map onto the unit interval: [Scattered compact Hausdorff spaces and maps onto the unit interval](scattered-compact-spaces-and-the-unit-interval.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Mazurkiewicz–Sierpiński classification of countable compact Hausdorff spaces by ordinals
+2. Superatomic Boolean algebras as the duals of scattered compact Hausdorff spaces
+3. Scattered metrisable spaces are completely metrisable
+4. Locally compact scattered spaces of uncountable height with countable levels
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
