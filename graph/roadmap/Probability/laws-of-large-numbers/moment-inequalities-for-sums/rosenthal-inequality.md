@@ -1,28 +1,33 @@
 # Rosenthal's inequality
 
-Rosenthal's inequality bounds, above and below up to constants depending only on p, the p-th moment of a sum of independent centred variables by the larger of the sum of p-th moments and the variance raised to p/2.
-
-**Theorem (Rosenthal).** For every $p\ge2$ there are constants $0<c_p\le C_p<\infty$ such that for all $n\ge1$ and all independent real random variables $X_1,\dots,X_n$ with $EX_i=0$ and $E|X_i|^p<\infty$,
+**Theorem (Rosenthal).** For every real $p \ge 2$ there are constants $k_p > 0$ and $K_p > 0$, depending only on $p$, such that the following holds for every integer $n \ge 0$, where an empty sum is $0$, and all independent real random variables $X_1, \dots, X_n$ with $E X_i = 0$ and $E|X_i|^p < \infty$. Put
 
 $$
-c_p\max\Big(\sum_{i=1}^nE|X_i|^p,\Big(\sum_{i=1}^nEX_i^2\Big)^{p/2}\Big)\le E\Big|\sum_{i=1}^nX_i\Big|^p\le C_p\max\Big(\sum_{i=1}^nE|X_i|^p,\Big(\sum_{i=1}^nEX_i^2\Big)^{p/2}\Big).
+T = \sum_{i=1}^n E|X_i|^p, \qquad U = \sum_{i=1}^n E X_i^2 .
 $$
 
-For the best constants, Johnson, Schechtman and Zinn showed that $C_p^{1/p}$ is of exact order $p/\log p$ as $p\to\infty$ (the $L^p$-norm form of the inequality).
+Then
 
-## Expansion
+$$
+k_p \max\bigl(T, U^{p/2}\bigr) \le E\Big|\sum_{i=1}^n X_i\Big|^p \le K_p \bigl(T + U^{p/2}\bigr) .
+$$
 
-The lower bound combines $E|\sum X_i|^p\ge(E(\sum X_i)^2)^{p/2}$ with the symmetrization bound $E|\sum X_i|^p\ge c\sum E|X_i|^p$. The upper bound follows from the Marcinkiewicz-Zygmund square-function inequality together with a decoupling estimate for $E(\sum X_i^2)^{p/2}$, or from the Hoffmann-Jørgensen inequality applied to truncated sums. Pages needed: symmetrization and the Marcinkiewicz-Zygmund inequality.
+In particular, $E|\sum_{i=1}^n X_i|^p \le 2 K_p \max(T, U^{p/2})$.
 
-## Depends on
+See [Order of the best constant in Rosenthal's inequality](order-of-the-best-constant-in-rosenthals-inequality.md).
 
-- [Marcinkiewicz-Zygmund inequality](marcinkiewicz-zygmund-inequality.md)
+## Proof sketch
 
-## Proof depends on
+If $n = 0$, all three terms are $0$. Let $n \ge 1$. By the [Marcinkiewicz-Zygmund inequality](marcinkiewicz-zygmund-inequality.md), $E|\sum_{i=1}^n X_i|^p$ lies between two positive constants, depending only on $p$, times
 
-- [Marcinkiewicz-Zygmund inequality](marcinkiewicz-zygmund-inequality.md)
+$$
+W = E\Big(\sum_{i=1}^n X_i^2\Big)^{p/2} .
+$$
+
+For the lower bound, $W \ge T$, since $(\sum_{i=1}^n y_i)^{p/2} \ge \sum_{i=1}^n y_i^{p/2}$ for nonnegative $y_i$ and $p/2 \ge 1$, and $W \ge U^{p/2}$ by Jensen's inequality. For the upper bound, $W$ is at most a constant depending only on $p$ times $T + U^{p/2}$, by a moment bound for sums of independent nonnegative random variables, applied to the $X_i^2$.
+
+There are other ways to both bounds. The lower bound combines $E|\sum_{i=1}^n X_i|^p \ge (E(\sum_{i=1}^n X_i)^2)^{p/2} = U^{p/2}$ with the symmetrization bound $E|\sum_{i=1}^n X_i|^p \ge c \sum_{i=1}^n E|X_i|^p$, where $c > 0$ depends only on $p$. The upper bound follows from the Marcinkiewicz-Zygmund inequality together with a decoupling estimate for $W$, or from the Hoffmann-Jørgensen inequality applied to truncated sums.
 
 ## Sources
 
 - H. P. Rosenthal, On the subspaces of L^p (p > 2) spanned by sequences of independent random variables, Israel Journal of Mathematics 8 (1970), 273-303, main moment inequality, <https://doi.org/10.1007/BF02771562>
-- W. B. Johnson, G. Schechtman and J. Zinn, Best constants in moment inequalities for linear combinations of independent and exchangeable random variables, Annals of Probability 13(1) (1985), 234-253, main theorem on the order of the best constants, <https://doi.org/10.1214/aop/1176993078>

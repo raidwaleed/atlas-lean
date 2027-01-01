@@ -5,6 +5,7 @@
 - [Expected missing mass and singleton count](missing-mass-and-singleton-expectations.md)
 - [Upper bound on the Good–Turing singleton factor](good-turing-singleton-factor-bound.md)
 - [Bias of the Good–Turing estimate of the missing mass](good-turing-missing-mass-bias.md)
+- [Bias of the Good–Turing estimate on a finite set of species](good-turing-bias-on-a-finite-set-of-species.md)
 - [Lincoln–Petersen and Chapman estimators](capture-recapture/README.md)
 - [Chao's lower bound for species richness](chao-lower-bound/README.md)
 - [Good Turing](good-turing/README.md)

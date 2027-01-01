@@ -23,3 +23,7 @@ The bias compares two expectations at the **same sample size**. For the finite-s
 - A. Ben-Hamou, S. Boucheron and M. I. Ohannessian, [*Concentration inequalities in the infinite urn scheme for occupancy counts and the missing mass, with applications*](https://arxiv.org/pdf/1412.8652v3), *Bernoulli* 23 (2017), 249–287, §1, electronic reprint p. 3 (estimator and attribution to Good and Turing), and §5.2, p. 21, (5.1) (bias in terms of the expected mass of singletons).
 - N. Rajaraman, A. Thangaraj and A. T. Suresh, [*Minimax Risk for Missing Mass Estimation*](https://arxiv.org/pdf/1705.05006v1), arXiv:1705.05006v1 (2017), §I, p. 1, (1) and §I.A, (2) (the upper bound only); §II, p. 3, (9) (expected singleton fraction).
 - D. McAllester and R. E. Schapire, [*On the Convergence Rate of Good-Turing Estimators*](https://www.schapire.net/papers/good-turing.pdf), journal submission draft of 17 May 2001, §2, pp. 3–4, Theorem 1 at $k=0$ and Corollary 2 (bias identity in terms of singleton mass and absolute bias bound).
+
+## Related topics
+
+- [Bias of the Good–Turing estimate on a finite set of species](good-turing-bias-on-a-finite-set-of-species.md)
