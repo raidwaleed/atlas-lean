@@ -13,7 +13,7 @@ GWAS estimates satisfy $\hat\beta_x \sim N(\beta_x, s_x^2)$ and $\hat\beta_y \si
 
 $$\hat\beta_y - \theta \hat\beta_x \sim (\pi_1 + \pi_4)\, N(0, s_y^2 + \theta^2 s_x^2) + (\pi_2 + \pi_3)\, N(0, \sigma_y^2 + s_y^2 + \theta^2 s_x^2),$$
 
-whereas at $\tilde\theta \ne \theta$ the valid instruments acquire the extra variance $(\theta - \tilde\theta)^2 \sigma_x^2$ and only the mass $\pi_4$ remains at $N(0, s_y^2 + \tilde\theta^2 s_x^2)$.
+whereas at $\tilde\theta \ne \theta$ the valid instruments acquire the extra variance $(\theta - \tilde\theta)^2 \sigma_x^2$. If $\sigma_x^2 > 0$, $\sigma_y^2 > 0$ and the class-2 covariance is nondegenerate, $\sigma_{xy}^2 < \sigma_x^2 \sigma_y^2$ (assumed here; not stated in the source), only the mass $\pi_4$ then remains at $N(0, s_y^2 + \tilde\theta^2 s_x^2)$.
 
 **Estimator.** For each $\tilde\theta$ on a grid, fit by maximum likelihood the two-component mixture
 
@@ -25,7 +25,7 @@ $$\hat\theta = \arg\max_{\tilde\theta} \hat\pi_0(\tilde\theta).$$
 
 ## Remarks
 
-The residual $\hat\beta_y - \tilde\theta\hat\beta_x$ of a valid instrument is pure estimation noise exactly when $\tilde\theta = \theta$; for any other value it carries the term $(\theta - \tilde\theta) u_x$, which spreads it out. Thus the probability mass concentrated at the null component is largest, $\pi_1 + \pi_4$ instead of $\pi_4$, at the true causal effect, and maximizing the fitted null weight solves a spike-detection problem rather than a full mixture likelihood in all of $(\pi_1, \pi_2, \pi_3, \sigma_x^2, \sigma_y^2, \sigma_{xy})$. The two-component working model is correct only at $\tilde\theta = \theta$, which is all the argmax needs. Like the mode-based estimator it tolerates a majority of invalid instruments as long as the valid ones form the largest concentration, and it permits correlated pleiotropy because class-2 SNPs never collapse onto the null component.
+The residual $\hat\beta_y - \tilde\theta\hat\beta_x$ of a valid instrument is pure estimation noise exactly when $\tilde\theta = \theta$; for any other value it carries the term $(\theta - \tilde\theta) u_x$, which spreads it out. Thus the probability mass concentrated at the null component is largest, $\pi_1 + \pi_4$ instead of $\pi_4$, at the true causal effect, and maximizing the fitted null weight solves a spike-detection problem rather than a full mixture likelihood in all of $(\pi_1, \pi_2, \pi_3, \sigma_x^2, \sigma_y^2, \sigma_{xy})$. The two-component working model is correct only at $\tilde\theta = \theta$, which is all the argmax needs. Like the mode-based estimator it tolerates a majority of invalid instruments as long as the valid ones form the largest concentration, and it permits correlated pleiotropy as long as class-2 SNPs never collapse onto the null component. That holds when the class-2 covariance is nondegenerate: then $u_y + (\theta - \tilde\theta) u_x$ has the positive variance $\sigma_y^2 + 2(\theta - \tilde\theta)\sigma_{xy} + (\theta - \tilde\theta)^2 \sigma_x^2$ for every $\tilde\theta$. If instead $\sigma_{xy}^2 = \sigma_x^2 \sigma_y^2$ with $\sigma_x^2 > 0$, this variance vanishes at $\tilde\theta = \theta + \sigma_{xy}/\sigma_x^2$, where the class-2 SNPs join the null component, whose mass is then at least $\pi_2 + \pi_4$; this exceeds $\pi_1 + \pi_4$ when $\pi_2 > \pi_1$.
 
 ## Sources
 
