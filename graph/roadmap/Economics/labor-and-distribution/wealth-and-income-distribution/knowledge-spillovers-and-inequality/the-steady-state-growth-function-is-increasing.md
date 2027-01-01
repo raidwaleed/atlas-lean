@@ -1,13 +1,17 @@
 
-# The steady-state growth function is increasing
+# Monotonicity of the steady-state growth function
 
-In the [growth model with copying from leaders](growth-with-copying-from-leaders.md), suppose $\gamma \ge 1$. Then $\Psi$ is strictly increasing on every interval of growth factors $x > 0$ on which $C(x) < 1$ and $x^{(1 + \beta)(\gamma - 1)} > \rho$.
+In the [growth model with copying from leaders](growth-with-copying-from-leaders.md), the adjustment cost function $C$ is twice differentiable on $(0, \infty)$ with $C' > 0$ and $C'' > 0$ there, and $C(1 - \delta) = 0$ for a depreciation rate $\delta \in (0, 1)$. The discount factor is $\rho \in (0, 1)$, the spillover strength is $\beta > 0$, and $\gamma > 0$ is the curvature of the consumer's utility. The copying weight $\alpha \colon (0, 1] \to (0, \infty)$ is continuous and bounded. The steady-state growth function is
 
-## Depends on
+$$\Psi(x) = \Bigl[\frac1\rho\, x^{(1 + \beta)(\gamma - 1)} - 1\Bigr]\, \frac{x\, C'(x)}{1 - C(x)}$$
 
-- [Growth with copying from leaders](growth-with-copying-from-leaders.md)
+for growth factors $x > 0$ with $C(x) < 1$.
 
-## Proof depends on
+**Theorem.** Suppose $\gamma \ge 1$. Then $\Psi$ is strictly increasing on every set of growth factors $x > 0$ on which $C(x) < 1$ and $x^{(1 + \beta)(\gamma - 1)} > \rho$. In particular, it is strictly increasing on every interval of such growth factors.
+
+## Proof sketch
+
+(outline; not compared with the source's proof)
 
 The proof is a computation; it cites no outside theorem.
 

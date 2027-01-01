@@ -10,7 +10,7 @@ So the period-$t$ ranking of eating in period $t + 1$ against not eating is reve
 
 ## Remarks
 
-The source's claims beyond the statement above. With the same $\beta = 1/2$ and $\delta = 1$, going to the gym has an immediate effort cost $2$ and a delayed health benefit $3$; going today is rejected, since $-2 + \tfrac{1}{2} \cdot 3 < 0$, while going in the next period is chosen when planned today, since $\tfrac{1}{2} \cdot (-2 + 3) > 0$, so the decision maker does less of such investment activities than she plans (slide 45). Under exponential discounting a ranking planned one period ahead carries over to the time of the choice (slides 28 and 29), as [Exponential discounting is dynamically consistent](exponential-discounting-is-dynamically-consistent.md) states.
+The source's claims beyond the statement above. With the same $\beta = 1/2$ and $\delta = 1$, going to the gym has an immediate effort cost $2$ and a delayed health benefit $3$; going today is rejected, since $-2 + \tfrac{1}{2} \cdot 3 < 0$, while going in the next period is chosen when planned today, since $\tfrac{1}{2} \cdot (-2 + 3) > 0$, so the decision maker does less of such investment activities than she plans (slide 45). Under exponential discounting with $0 < \delta \le 1$, a ranking planned one period ahead carries over to the time of the choice (slides 28 and 29) when the two streams agree in the period of the plan, as [Dynamic consistency of exponential discounting](exponential-discounting-is-dynamically-consistent.md) states for a plan made in period $0$.
 
 ## Depends on
 

@@ -1,17 +1,21 @@
 
 # Growth and creative destruction on the balanced growth path
 
-In the general equilibrium of the source, a fixed population $\bar N$ consists of production workers $L_t$, researchers $R_t$ and a unit measure of entrepreneurs, so $L_t + R_t + 1 = \bar N$; write $\bar L = \bar N - 1$. Researchers find new ideas at Poisson rate $\lambda > 0$ each, and a fraction $\bar z \in [0, 1)$ of new ideas is blocked. Each implemented idea moves every variety up the quality ladder by the factor $\gamma > 1$, so the rung $n_t$ satisfies $\dot n_t = \lambda (1 - \bar z) R_t$, and the rate of creative destruction is $\delta_t = \dot n_t$. Output is $Y_t = \gamma^{n_t} X_t^\alpha L_t$, with $\alpha$ a constant and $X_t$ the mean of entrepreneurs' human capital.
+In the general equilibrium of the model of [entrepreneurs with geometric Brownian productivity](entrepreneurs-with-geometric-brownian-productivity.md), a fixed population $\bar N > 1$ consists, at every time $t \in \mathbb R$, of production workers $L_t$, researchers $R_t$ and a unit measure of entrepreneurs, so $L_t + R_t + 1 = \bar N$; write $\bar L = \bar N - 1$. Let $\lambda > 0$, $\bar z \in [0, 1)$ and $\gamma > 1$ be constants. The aggregate rung $n_t$ of the quality ladder is assumed to be a differentiable function of time with $\dot n_t = \lambda (1 - \bar z) R_t$. The rate $\delta$ of creative destruction in the model of entrepreneurs is constant and equals $\dot n_t$ at every $t$. Output is $Y_t = \gamma^{n_t} X_t^\alpha L_t$, with $\alpha$ a real constant and $X_t > 0$ the mean of entrepreneurs' human capital. These equations are assumptions here.
 
-If researchers are a constant share $R_t = \bar s \bar L$ with $0 < \bar s < 1$, and $X_t$ and $L_t$ are constant, then
+**Theorem.** If researchers are a constant share $R_t = \bar s \bar L$ with $0 < \bar s < 1$, and $X_t$ is constant, then
 
-$$\delta^* = \lambda (1 - \bar z)\, \bar s \bar L, \qquad g_y^* = \frac{\dot Y_t}{Y_t} = \lambda (1 - \bar z)\, \bar s \bar L \log \gamma.$$
+$$\delta = \lambda (1 - \bar z)\, \bar s \bar L, \qquad \frac{\dot Y_t}{Y_t} = \lambda (1 - \bar z)\, \bar s \bar L \log \gamma \quad \text{for every } t.$$
 
-## Depends on
+## Remarks
 
-- [Entrepreneurs with geometric Brownian productivity](entrepreneurs-with-geometric-brownian-productivity.md)
+The source's claims beyond the statement above. Researchers find new ideas at Poisson rate $\lambda > 0$ each, and a fraction $\bar z \in [0, 1)$ of new ideas is blocked. Each implemented idea moves every variety up the quality ladder by the factor $\gamma > 1$, so the rung $n_t$ satisfies $\dot n_t = \lambda (1 - \bar z) R_t$, and the rate of creative destruction is $\delta_t = \dot n_t$, here the constant $\delta$.
 
-## Proof depends on
+The declaration takes $\lambda, \bar z, \bar N$ to be real and proves both identities under the displayed equations, $0 < \bar s < 1$, $\gamma > 1$, constant positive $X_t$, and the model's requirement $\delta \ge 0$; for $\bar N = 1$ output is identically zero, and the second identity holds only with the convention $0/0 = 0$; the first identity uses neither $X_t$ nor $L_t$.
+
+## Proof sketch
+
+(outline; not compared with the source's proof)
 
 The proof is differentiation; it cites no outside theorem.
 
