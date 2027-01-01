@@ -29,16 +29,17 @@ import MathlibExt.RingTheory.Flat.KernelOfFlatSurjection
 /-!
 # Finite projective resolutions of complexes of modules
 
-Bounded complexes of modules with flat forms over finitely generated subrings have, under a
-condition on families of elements, resolutions by finite projective modules.
+Bounded complexes of modules whose last term is zero, with flat forms over finitely generated
+subrings that the differentials respect, have resolutions by finite projective modules under a
+condition on families of elements.
 
 ## Main declarations
 
 * `ProductCriterion.ModSeq.Perf`: the complexes that receive a quasi-isomorphism from a bounded
   complex of finite projective modules.
 * `SubringLattice.Lattice`: the flat forms of a module over finitely generated subrings.
-* `SubringLattice.exists_resolution_of_lattices`: finite projective resolutions of bounded complexes
-  with lattices.
+* `SubringLattice.exists_resolution_of_lattices`: finite projective resolutions of such complexes,
+  under this condition.
 -/
 
 @[expose] public section
@@ -162,7 +163,8 @@ def extend (P : ModSeq k) {m : ℕ} (δ : P.X 0 →ₗ[k] (Fin m → k)) (hδ : 
     | 0, x => hδ x
     | i + 1, x => P.d_d i x
 
-/- A resolution of the complex with `φ` attached gives one of the original complex. -/
+/- If `φ` generates the last module modulo boundaries, a quasi-isomorphism to the complex with `φ`
+attached gives one to the original complex. -/
 def QIso.extend {m : ℕ} {φ : (Fin m → k) →ₗ[k] M.X 0} (hφ : ∀ x, ∃ v y, x = φ v + M.d 0 y)
     {P : ModSeq k} (q : QIso P (attach M φ)) :
     QIso (P.extend ((LinearMap.snd k _ _ ∘ₗ attachVal M φ) ∘ₗ q.f 0) fun x => by
@@ -214,9 +216,9 @@ end
 
 /-! ## Attaching free modules to perfect complexes
 
-A complex of modules that receives a quasi-isomorphism from a bounded complex of finite projective
-modules is again of this kind, and shorter, after attaching finitely many generators of its last
-homology module. -/
+If a complex of modules receives a quasi-isomorphism from a complex of finite projective modules in
+the degrees `0, …, l + 1`, then, after attaching finitely many generators of its last homology
+module, it receives one from such a complex in the degrees `0, …, l`. -/
 
 namespace MathlibExt.AlgebraicGeometry.ProperPerfectPushforward.Internal.ProductCriterion.ModSeq
 
@@ -232,7 +234,7 @@ def Perf (l : ℕ) (X : ModSeq k) : Prop := ∃ K : ModSeq k,
 
 variable {X : ModSeq k}
 
-/- The last homology module is finitely generated. -/
+/- The last homology module of a perfect complex is finitely generated. -/
 theorem Perf.exists_generators {l : ℕ} (h : X.Perf l) : ∃ t : Finset (X.X 0),
     ∀ x, ∃ y ∈ Submodule.span k (t : Set (X.X 0)), ∃ w, x = y + X.d 0 w := by
   classical
@@ -593,7 +595,8 @@ theorem mem_ext_of_le {s'' : Subring A} (h : s' ≤ s'') {L : Submodule s X} {x 
     (hx : x ∈ ext s' L) : x ∈ ext s'' L := by
   rw [← ext_ext h]; exact le_ext _ hx
 
-/- Every element lies in the extension of a form to a finitely generated subring. -/
+/- If a form is over a finitely generated subring, every element of the module lies in its extension
+to some larger finitely generated subring. -/
 private theorem IsForm.exists_mem_ext (hs : Fg s) {L : Submodule s X} (hL : IsForm s L) (x : X) :
     ∃ s', Fg s' ∧ s ≤ s' ∧ x ∈ SubringLattice.ext s' L := by
   obtain ⟨z, rfl⟩ := hL.base.equiv.surjective x
@@ -610,7 +613,8 @@ private theorem IsForm.exists_mem_ext (hs : Fg s) {L : Submodule s X} (hL : IsFo
       rw [IsBaseChange.equiv_tmul]
       exact Submodule.smul_mem _ (⟨c, hc⟩ : s') (le_ext L x.2)⟩
 
-/- The same for finitely many elements. -/
+/- If a form is over a finitely generated subring, any finitely many elements of the module lie in
+its extension to one larger finitely generated subring. -/
 theorem IsForm.exists_subset_ext (hs : Fg s) {L : Submodule s X} (hL : IsForm s L)
     (t : Finset X) : ∃ s', Fg s' ∧ s ≤ s' ∧ (t : Set X) ⊆ SubringLattice.ext s' L := by
   classical
@@ -633,11 +637,11 @@ end
 
 Let `M` be a bounded complex of modules over a commutative ring `A` with flat forms over a finitely
 generated subring that the differentials respect. Suppose that, for every finitely generated subring
-`s` that contains it, the following elements lie, up to boundaries of elements of the form over a
-larger finitely generated subring, in one finitely generated module over that subring: the elements
-of the form over `s` of the last module, and in every other index the elements of the form over `s`
-whose boundary lies in a given finitely generated `s`-module. Then `M` receives a quasi-isomorphism
-from a bounded complex of finite projective modules. -/
+`s` that contains it, and separately in each index, the following elements lie, up to boundaries of
+elements of the form over a larger finitely generated subring, in one finitely generated module over
+that subring: the elements of the form over `s` of the last module, and in every other index the
+elements of the form over `s` whose boundary lies in a given finitely generated `s`-module. Then `M`
+receives a quasi-isomorphism from a bounded complex of finite projective modules. -/
 
 open scoped TensorProduct
 
@@ -668,11 +672,16 @@ private theorem Forms.lat_mono {s s' : Subring A} (h : s ≤ s') {i : ℕ} {x : 
     (hx : x ∈ H.lat s i) :
     x ∈ H.lat s' i := mem_ext_of_le h hx
 
-/- The extended submodules are forms. -/
+/- The extensions to subrings that contain `s₀` are forms. -/
 private theorem Forms.isForm {s : Subring A} (h : H.s₀ ≤ s) (i : ℕ) : IsForm s (H.lat s i) :=
   (H.form i).ext h
 
-/- Cocycles modulo a finitely generated module are finitely generated modulo coboundaries. -/
+/- The finiteness condition. For every finitely generated subring `s` that contains `s₀`, and
+separately in each index, the following elements lie in one finitely generated module over a larger
+finitely generated subring `s'`, up to boundaries of elements of the form over `s'`: the elements of
+the form over `s` of the last module, and, in every other index, the elements of the form over `s`
+whose boundary lies in a given finitely generated `s`-module. The subring `s'` and the module over
+it may depend on the index and on the given `s`-module. -/
 structure Forms.Star : Prop where
   top : ∀ s, Fg s → H.s₀ ≤ s → ∃ s', Fg s' ∧ s ≤ s' ∧ ∃ t : Finset (M.X 0),
     ∀ u ∈ H.lat s 0, ∃ y ∈ H.lat s' 1, u - M.d 0 y ∈ Submodule.span s' (t : Set (M.X 0))
@@ -713,7 +722,8 @@ private theorem exists_ofFinset {X : Type v} [AddCommGroup X] [Module A X] (t : 
     obtain ⟨v, hv, rfl⟩ := h
     exact ⟨c • v, Submodule.smul_mem _ c hv, map_smul (ofFinset t) (c : A) v⟩
 
-/- The first step: finitely many generators modulo boundaries, over one subring. -/
+/- The first step: under the finiteness condition, finitely many elements generate the last form
+modulo boundaries, over one finitely generated subring. -/
 private theorem Forms.Star.exists_generators {H : Forms M} (hH : H.Star) : ∃ (s : Subring A)
     (t : Finset (M.X 0)), Fg s ∧ H.s₀ ≤ s ∧ (t : Set (M.X 0)) ⊆ H.lat s 0 ∧
       ∀ u ∈ H.lat s 0, ∃ y ∈ H.lat s 1, ∃ v ∈ pow s t.card, M.d 0 y - ofFinset t v = u := by
@@ -890,7 +900,8 @@ private theorem IsForm.finite_projective {X : Type v} [AddCommGroup X] [Module A
   have : Module.Projective s L := Module.Flat.projective_of_finitePresentation
   exact ⟨Module.Finite.equiv hL.base.equiv, Module.Projective.of_equiv hL.base.equiv⟩
 
-/- A property of the elements of a form that holds for a submodule passes to the whole module. -/
+/- If every element of a form is the sum of a value of `φ` and a value of `d`, then so is every
+element of the module. -/
 private theorem generates_of_form {X Y Z : Type v} [AddCommGroup X] [Module A X] [AddCommGroup Y]
     [Module A Y]
     [AddCommGroup Z] [Module A Z] {s : Subring A} {L : Submodule s X} (hL : IsForm s L)

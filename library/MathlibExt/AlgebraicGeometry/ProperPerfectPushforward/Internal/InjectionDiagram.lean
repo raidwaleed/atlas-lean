@@ -28,8 +28,9 @@ with bounded families.
 ## Main declarations
 
 * `AlternatingCochains.DoubleData.ExactModAt.exists_total`: exactness of total complexes modulo
-  negligible elements.
-* `SystemModel.SysSeq.perf_tot`: finite projective resolutions of the total complex of a system.
+  negligible elements, in positive indices.
+* `SystemModel.SysSeq.perf_tot`: finite projective resolutions of the total complex of a system,
+  under conditions on the rings and on the system.
 -/
 
 @[expose] public section
@@ -37,10 +38,10 @@ with bounded families.
 /-! ## Total cocycles modulo negligible elements
 
 A double complex with groups `N p i`, where `p : ℕ` is the first index and `i : ℕ` counts the total
-degree downwards, with subgroups of negligible elements that both differentials respect. If the
-cohomology for the second differential is exact for the first one modulo negligible elements, and
-only finitely many values of `p` occur, then the total complex is exact modulo negligible elements.
--/
+degree downwards, with subgroups of negligible elements that both differentials respect. If, in
+positive indices `i`, the cohomology for the second differential is exact for the first one modulo
+negligible elements, and only finitely many values of `p` occur, then the total complex is exact in
+positive indices modulo negligible elements. -/
 
 namespace MathlibExt.AlgebraicGeometry.ProperPerfectPushforward.Internal.AlternatingCochains
 
@@ -155,8 +156,8 @@ structure ExactModAt (i : ℕ) : Prop where
       ∃ (u : K.N p (i + 2)) (w : K.N (p + 1) (i + 2)), K.v p (i + 1) u ∈ K.Z p (i + 1) ∧
         x - K.δ p (i + 1) u - K.v (p + 1) (i + 1) w ∈ K.Z (p + 1) (i + 1)
 
-/- The cohomology for the second differential is exact for the first one, modulo negligible
-elements. -/
+/- In every positive index, the cohomology for the second differential is exact for the first one,
+modulo negligible elements. -/
 private def ExactMod : Prop := ∀ i, K.ExactModAt i
 
 variable {K}
@@ -257,7 +258,8 @@ theorem Map.D_f (i : ℕ) (x : ∀ p, K.N p (i + 1)) (p : ℕ) :
   · simp only [D, D₁, add_zero, φ.v]
   · simp only [D, D₁, φ.v, φ.δ, map_add]
 
-/- The map is bijective on the cohomology of every row. -/
+/- The map is bijective on the cohomology of every row in positive indices, and injective on it in
+index zero. -/
 structure Map.RowQuasiIso : Prop where
   surj : ∀ p i (y : L.N p (i + 1)), L.v p i y = 0 → ∃ x, K.v p i x = 0 ∧ ∃ w,
     φ.f p (i + 1) x = y + L.v p (i + 1) w
@@ -327,7 +329,7 @@ private def cone : DoubleData.{w} where
   Z_δ p i x hx := by rw [(AddSubgroup.mem_bot).mp hx, map_zero]; exact zero_mem _
   Z_v p i x hx := by rw [(AddSubgroup.mem_bot).mp hx, map_zero]; exact zero_mem _
 
-/- The rows of the mapping cone of a quasi-isomorphism on rows are exact. -/
+/- If a map satisfies `RowQuasiIso`, the rows of its mapping cone are exact in positive indices. -/
 private theorem cone_row_exact (h : φ.RowQuasiIso) (p i : ℕ) (x : φ.ConeN p (i + 1))
     (hx : φ.coneV p i x = 0) : ∃ w, φ.coneV p (i + 1) w = x := by
   obtain ⟨y, z⟩ := x
@@ -397,8 +399,9 @@ private theorem cone_exact (h : φ.RowQuasiIso) (hK : ∀ p, P ≤ p → ∀ i, 
       rw [hx p]; exact zero_mem _
   exact ⟨y, fun p => (sub_eq_zero.mp ((AddSubgroup.mem_bot).mp (hy p))).symm⟩
 
-/- Cocycles of the total complex of the target come from cocycles of the total complex of the
-source. -/
+/- Let a map satisfy `RowQuasiIso`, and let both double complexes have finitely many nonzero rows.
+In positive indices, cocycles of the total complex of the target come from cocycles of the total
+complex of the source, up to coboundaries. -/
 theorem RowQuasiIso.exists_tot_lift (h : φ.RowQuasiIso)
     (hK : ∀ p, P ≤ p → ∀ i, Subsingleton (K.N p i)) (hL : ∀ p, P ≤ p → ∀ i, Subsingleton (L.N p i))
     (i : ℕ) (y : ∀ p, L.N p (i + 1)) (hy : L.D i y = 0) : ∃ x : ∀ p, K.N p (i + 1), K.D i x = 0 ∧
@@ -423,7 +426,8 @@ theorem RowQuasiIso.exists_tot_lift (h : φ.RowQuasiIso)
     congrFun (L.D_neg (i + 1) fun p => (z p).2) p, ← h2]
   abel
 
-/- Cocycles of the total complex of the source that become coboundaries are coboundaries. -/
+/- Under the same conditions, cocycles of the total complex of the source in positive indices that
+become coboundaries in the target are coboundaries. -/
 theorem RowQuasiIso.exists_tot_eq (h : φ.RowQuasiIso)
     (hK : ∀ p, P ≤ p → ∀ i, Subsingleton (K.N p i)) (hL : ∀ p, P ≤ p → ∀ i, Subsingleton (L.N p i))
     (i : ℕ) (x : ∀ p, K.N p (i + 1)) (hx : K.D i x = 0) (w : ∀ p, L.N p (i + 2))
@@ -687,7 +691,7 @@ theorem SysSeq.δ_d (X : SysSeq C) (n i : ℕ) (x : (X.X ⟨n⟩).X (i + 1)) :
 theorem SysSeq.δ_δ (X : SysSeq C) (n i : ℕ) (x : (X.X ⟨n⟩).X i) :
     X.δ (n + 1) i (X.δ n i x) = 0 := (X.inj i).d_d n x
 
-/- The differential between consecutive finite sets commutes with maps of systems. -/
+/- The differential between consecutive finite sets commutes with quasi-isomorphisms of systems. -/
 private theorem SysQIso.f_δ (Q : SysQIso Y X) {n i : ℕ} (x : (Y.X ⟨n⟩).X i) :
     X.δ n i ((Q.q ⟨n⟩).f i x) = (Q.q ⟨n + 1⟩).f i (Y.δ n i x) := by
   refine ((X.inj i).d_apply n _).trans (Eq.trans ?_
@@ -696,12 +700,13 @@ private theorem SysQIso.f_δ (Q : SysQIso Y X) {n i : ℕ} (x : (Y.X ⟨n⟩).X 
   refine Finset.sum_congr rfl fun k _ => ?_
   exact (congrArg _ (Q.natural _ i x)).trans (map_zsmul ((Q.q ⟨n + 1⟩).f i) _ _).symm
 
-/- Maps of systems preserve the elements that change sign. -/
+/- Quasi-isomorphisms of systems preserve the elements that change sign. -/
 private theorem SysQIso.f_mem_sgn (Q : SysQIso Y X) {n i : ℕ} {x : (Y.X ⟨n⟩).X i}
     (hx : x ∈ (Y.inj i).sgn n) : (Q.q ⟨n⟩).f i x ∈ (X.inj i).sgn n := fun σ =>
   (Q.natural (perm σ) i x).trans ((congrArg _ (hx σ)).trans (map_zsmul ((Q.q ⟨n⟩).f i) _ _))
 
-/- Bounded families of cycles lift along quasi-isomorphisms, up to boundaries. -/
+/- In positive indices, bounded families of cycles lift along quasi-isomorphisms, up to
+boundaries. -/
 private theorem qIso_exists_bdd_lift {k : Type v}
     [CommRing k]
     {M N : ModSeq k} (q : ModSeq.QIso M N) {R : Subring k} {i : ℕ} {y : I → N.X (i + 1)}
@@ -735,7 +740,7 @@ private theorem SubDiagram.Negl.map (Q : SysQIso Y X) {n i : ℕ} {x : I → (Y.
   beta_reduce
   rw [h, map_add, (Q.q ⟨n⟩).comm]
 
-/- Quasi-isomorphisms reflect negligible families of cycles. -/
+/- In positive indices, quasi-isomorphisms reflect negligible families of cycles. -/
 private theorem SubDiagram.Negl.of_map (Q : SysQIso Y X) {n i : ℕ} {x : I → (Y.X ⟨n⟩).X (i + 1)}
     (hx : ∀ j, (Y.X ⟨n⟩).d i (x j) = 0) (h : S.Negl X fun j => (Q.q ⟨n⟩).f (i + 1) (x j)) :
     S.Negl Y x := by
@@ -753,7 +758,8 @@ private theorem SubDiagram.Negl.of_map (Q : SysQIso Y X) {n i : ℕ} {x : I → 
   choose q hq using key
   exact ⟨z', q, hz', fun j => by rw [hq, add_sub_cancel]⟩
 
-/- Bounded families of cycles that change sign lift along quasi-isomorphisms. -/
+/- If the rings have elements of trace one, bounded families of cycles that change sign lift along
+quasi-isomorphisms in positive indices, up to boundaries. -/
 private theorem exists_sgn_lift (E : Trace C) (Q : SysQIso Y X) {n i : ℕ}
     {y : I → (X.X ⟨n⟩).X (i + 1)} (hy : Bdd (⊤ : Subring (C.C ⟨n⟩)) y)
     (hc : ∀ j, (X.X ⟨n⟩).d i (y j) = 0) (hs : ∀ j, y j ∈ (X.inj (i + 1)).sgn n) :
@@ -768,7 +774,8 @@ private theorem exists_sgn_lift (E : Trace C) (Q : SysQIso Y X) {n i : ℕ}
   · rw [← E.π_d, hxc, map_zero]
   · rw [← E.π_d, ← E.π_natural Q, ← map_add, ← h, E.π_eq X (hs j)]
 
-/- The comparison property passes to the source of a quasi-isomorphism. -/
+/- If the rings have elements of trace one, the comparison property passes to the source of a
+quasi-isomorphism. -/
 theorem SubDiagram.Comparison.of_source (E : Trace C) (Q : SysQIso Y X) (h : S.Comparison X) :
     S.Comparison Y := by
   intro I n i x hx hc hs hδ
@@ -781,7 +788,8 @@ theorem SubDiagram.Comparison.of_source (E : Trace C) (Q : SysQIso Y X) (h : S.C
   · convert hn.add_d fun j => X.δ n (i + 2) (w j) using 2 with j
     rw [e, map_add, X.δ_d, map_sub, Q.f_δ]; abel
 
-/- The comparison property passes to the target of a quasi-isomorphism. -/
+/- If the rings have elements of trace one, the comparison property passes to the target of a
+quasi-isomorphism. -/
 theorem SubDiagram.Comparison.of_target (E : Trace C) (Q : SysQIso Y X) (h : S.Comparison Y) :
     S.Comparison X := by
   intro I n i x hx hc hs hδ
@@ -914,7 +922,9 @@ variable {S : SubDiagram C} (E : Trace C) {X}
 
 include E
 
-/- Negligible differentials come from negligible families that change sign. -/
+/- Let the rings have elements of trace one. If a family in a positive degree changes sign and its
+differential is bounded over the subrings, it has the same differential as a family that changes
+sign and is itself bounded over the subrings. -/
 private theorem exists_negl_lift {n i : ℕ} {x : I → (X.X ⟨n⟩).X (i + 1)}
     (hs : ∀ j, x j ∈ (X.inj (i + 1)).sgn n)
     (hx : Bdd (S.R ⟨n⟩) fun j => (-1 : ℤ) ^ n • (X.X ⟨n⟩).d i (x j)) :
@@ -972,7 +982,9 @@ private theorem exact_succ (h : S.Comparison X) {n i : ℕ} {x : I → (X.X ⟨n
     E.π_eq X (hs' j), E.π_eq X (hys' j), Pi.add_apply]
   abel
 
-/- **Exactness of the double complex of bounded families.** -/
+/- **Exactness of the double complex of bounded families**, in the sense of `ExactMod`. It holds if
+the rings have elements of trace one, and the complex of systems has the comparison property and is
+exact in positive indices at the empty set. -/
 private theorem SysSeq.exactMod_bddDouble (h : S.Comparison X)
     (h0 : ∀ i x, (X.X ⟨0⟩).d i x = 0 → ∃ w, (X.X ⟨0⟩).d (i + 1) w = x) (I : Type v) :
     (X.bddDouble S I).ExactMod := by
@@ -1067,7 +1079,7 @@ variable (X : SysSeq C)
 /- The elements that change sign, as a subgroup of the module. -/
 def SysSeq.sg (n i : ℕ) : AddSubgroup ((X.X ⟨n⟩).X i) := (X.inj i).sgn n
 
-/- Multiples of elements that change sign change sign. -/
+/- Multiples, by elements of the ring of the empty set, of elements that change sign change sign. -/
 theorem SysSeq.smul_mem_sg {n i : ℕ} (a : C.C ⟨0⟩) {x : (X.X ⟨n⟩).X i} (hx : x ∈ X.sg n i) :
     C.map (zeroTo n) a • x ∈ X.sg n i := fun σ => by
   refine (X.map_smul (perm σ) i _ x).trans ?_
@@ -1156,7 +1168,10 @@ section Lattice
 variable {X} (E : Trace C)
 
 include E in
-/- **Lattices for elements that change sign.** -/
+/- **Lattices for elements that change sign.** Let the rings have elements of trace one, let the
+ring of the set of `n` elements be flat and of finite presentation over the ring of the empty set,
+and let the module be finite projective. Then its elements that change sign have a lattice for which
+a family is bounded if and only if it is bounded in the module. -/
 private theorem exists_lattice_sg {n i : ℕ} (hfp : (C.map (zeroTo n)).FinitePresentation)
     (hflat : (C.map (zeroTo n)).Flat) (hK : Module.Finite (C.C ⟨n⟩) ((X.X ⟨n⟩).X i) ∧
       Module.Projective (C.C ⟨n⟩) ((X.X ⟨n⟩).X i)) :
@@ -1187,7 +1202,9 @@ private theorem exists_lattice_sg {n i : ℕ} (hfp : (C.map (zeroTo n)).FinitePr
     ((hΛ _).mpr ((topSub C).bdd_π E ((hΛ _).mp ⟨Λ.s, Λ.fg, le_rfl, fun x => le_ext _ x.2⟩)))
   exact ⟨Λ', fun x => (hΛ' x).trans (hΛ _)⟩
 
-/- Lattices in products with finitely many nonzero factors. -/
+/- Let the factors of a product have lattices, and let them be zero from the index `P` on. Then the
+product has a lattice for which a family is bounded if and only if its components before the index
+`P` are. -/
 private theorem exists_lattice_pi_nat {A : Type v} [CommRing A] {N : ℕ → Type v}
     [∀ p, AddCommGroup (N p)] [∀ p, Module A (N p)] {P : ℕ} (hP : ∀ p, P ≤ p → Subsingleton (N p))
     (Λ : ∀ p, Lattice A (N p)) : ∃ Λ' : Lattice A (∀ p, N p), ∀ {I : Type v} (x : I → ∀ p, N p),
@@ -1216,7 +1233,8 @@ theorem SysSeq.tailN_X (X : SysSeq C) (n : ℕ) : ∀ p i : ℕ,
 private theorem sg_subsingleton {n i : ℕ} (h : Subsingleton ((X.X ⟨n⟩).X i)) :
     Subsingleton (X.sg n i) := ⟨fun _ _ => Subtype.ext (Subsingleton.elim _ _)⟩
 
-/- A family in the total complex is bounded if its components are bounded over the images. -/
+/- If only finitely many components of the total complex are nonzero, a family in it is bounded as
+soon as its components are bounded over the images of the ring of the empty set. -/
 private theorem bdd_tot {P i : ℕ} (hP : ∀ p, P ≤ p → Subsingleton ((X.tailN p).sg p i)) {I : Type v}
     {x : I → ∀ p, (X.tailN p).sg p i} (h : ∀ p, Bdd ((baseSub C).R ⟨p⟩) fun j => (x j p).1) :
     Bdd (⊤ : Subring (C.C ⟨0⟩)) x := by
@@ -1257,11 +1275,12 @@ private def comps (S : SubDiagram C) {I : Type v} {i : ℕ} (x : I → ∀ p, (X
     (X.bddDouble S I).N p i := ⟨fun j => (x j p).1, hx p, fun j => (x j p).2⟩
 
 include E in
-/- **Finite projective resolutions of the total complex.** Let `X` be a bounded complex of systems
-of finite projective modules, over rings that are flat and of finite presentation over the ring of
-the empty set and that vanish for the sets of at least `P` elements. Suppose that `X` vanishes in
-the indices below `P`, is exact in positive indices at the empty set and has the comparison
-property. Then its total complex is perfect. -/
+/- **Finite projective resolutions of the total complex.** Let the rings have elements of trace one,
+be flat and of finite presentation over the ring of the empty set, and vanish for the sets of at
+least `P` elements. Let `X` be a complex of systems of finite projective modules that vanishes in
+the indices below `P` and above `l`, is exact in positive indices at the empty set, and has the
+comparison property for the images of the ring of the empty set. Then its total complex is perfect
+in the degrees `0, …, l`. -/
 theorem SysSeq.perf_tot (hfp : ∀ n, (C.map (zeroTo n)).FinitePresentation)
     (hflat : ∀ n, (C.map (zeroTo n)).Flat) {P l : ℕ}
     (hP : ∀ n, P ≤ n → Subsingleton (C.C ⟨n⟩))

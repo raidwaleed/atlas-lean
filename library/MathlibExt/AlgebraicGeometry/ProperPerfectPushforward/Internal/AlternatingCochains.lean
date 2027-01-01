@@ -334,8 +334,10 @@ section DoubleComplex
 variable {D : ℕ → ℕ → Type w} [∀ p q, AddCommGroup (D p q)]
   {δ : ∀ p q, D p q →+ D (p + 1) q} {del : ∀ p q, D p q →+ D p (q + 1)}
 
-/- The step of the diagram chase: a common cocycle in the interior comes from one lower degree
-along both differentials. -/
+/- The step of the diagram chase. Let the two differentials square to zero and commute, let all rows
+be exact, and let all columns be exact except possibly the one of second index zero. Then every
+element of `D (p + 1) (q + 2)` that both differentials send to zero is the image of an element of
+`D p (q + 1)` under the composite of the two differentials. -/
 private theorem exists_of_cocycle (hδ : ∀ p q x, δ (p + 1) q (δ p q x) = 0)
     (hcomm : ∀ p q x, δ p (q + 1) (del p q x) = del (p + 1) q (δ p q x))
     (hdel : ∀ p q x, del p (q + 1) (del p q x) = 0) (hrow : ∀ p, ExactSeq (del p))
@@ -801,9 +803,9 @@ Let `A` and `B` be two boundedness conditions on the cochains of a system with t
 satisfy the conditions `Boundedness`: `B` is relative to a first block of indices and `A` is
 stronger, both are stable under the trace operators and under certain maps of the system, they agree
 for an empty first block, and next to a nonempty second block the complexes of the `B`-bounded
-cochains that are alternating in the first block are exact. Then every alternating `B`-bounded
-cochain with `A`-bounded differential is `A`-bounded, up to the differential of an alternating
-`B`-bounded cochain. -/
+cochains that are alternating in the first block are exact. Then, in positive degrees, every
+alternating `B`-bounded cochain with `A`-bounded differential is `A`-bounded, up to the differential
+of an alternating `B`-bounded cochain. -/
 
 namespace MathlibExt.AlgebraicGeometry.ProperPerfectPushforward.Internal.AlternatingCochains
 
@@ -925,8 +927,9 @@ private theorem ZA_δ (p q : ℕ) : H.ZA p q ≤ (H.ZA (p + 1) q).comap (H.δB p
 private theorem ZA_del (p q : ℕ) : H.ZA p q ≤ (H.ZA p (q + 1)).comap (H.delB p q) := fun _ hx =>
     H.shD_A hx
 
-/- **Comparison.** An alternating `B`-bounded cochain with `A`-bounded differential is `A`-bounded
-up to the differential of an alternating `B`-bounded cochain. -/
+/- **Comparison.** Let `A` and `B` satisfy the conditions `Boundedness`. In positive degrees, an
+alternating `B`-bounded cochain with `A`-bounded differential is `A`-bounded, up to the differential
+of an alternating `B`-bounded cochain. -/
 theorem exists_sub_mem (n : ℕ) (x : H.BL (n + 1) 0) (hx : H.δB (n + 1) 0 x ∈ H.ZA (n + 2) 0) :
     ∃ y : H.BL n 0, H.δB n 0 y - x ∈ H.ZA (n + 1) 0 := by
   have key := exactSeq_first_column (D := fun p q => H.BL p q ⧸ H.ZA p q)
@@ -1008,8 +1011,9 @@ end
 
 For a module `Q` and a set `T`, the alternating chains `Λ n` are the finitely supported functions
 from `Fin n → T` to `Q`, modulo tuples with a repeated entry and the sign rule. Their linear maps to
-a module are the alternating functions of `n` elements of `T`. If `T` has an element, the augmented
-complex of alternating chains is contractible. -/
+a module `N` are the alternating functions of `n` elements of `T` with values in the linear maps
+from `Q` to `N`. If `T` has an element, the augmented complex of alternating chains is
+contractible. -/
 
 namespace MathlibExt.AlgebraicGeometry.ProperPerfectPushforward.Internal.AlternatingCochains
 
@@ -1044,7 +1048,7 @@ variable {n T Q}
 noncomputable def tup (t : Fin n → T) : Q →ₗ[R] AltChain a R n T Q :=
   (altRel a R n T Q).mkQ ∘ₗ Finsupp.lsingle t
 
-/- The chain of a tuple is an alternating function of the tuple. -/
+/- If `a` holds, the chain of a tuple is an alternating function of the tuple. -/
 theorem tup_mem_alt (ha : a) (q : Q) : (fun t => tup a R t q : (Fin n → T) → AltChain a R n T Q) ∈
     (funSys T (AltChain a R n T Q)).alt n := by
   refine ⟨fun m φ hφ => funext fun t => ?_, fun σ => funext fun t => ?_⟩

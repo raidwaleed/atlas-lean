@@ -20,16 +20,19 @@ import MathlibExt.AlgebraicGeometry.ExtendedAmitsur
 /-!
 # Exactness of complexes of bounded families
 
-A complex of bounded families is exact if it is exact after a base change to every valuative pair.
+For a class of pairs of an algebra and a subring that is stable under localizations of the algebra
+and under larger subrings, the complexes of bounded families are exact if they are exact for the
+valuative pairs in the class.
 
 ## Main declarations
 
-* `BoundedFamily.IsValPair`: the pairs of a ring and a local subring that contains every element or
-  its inverse.
-* `BoundedFamily.exact_of_valPair`: exactness of complexes of bounded families is checked on such
-  pairs.
+* `BoundedFamily.IsValPair`: the valuative pairs, that is, the pairs of a nonzero ring and a local
+  subring that, for every element, contains it or an inverse of it.
+* `BoundedFamily.exact_of_valPair`: for such a class, exactness of complexes of bounded families is
+  checked on the valuative pairs.
 * `BoundedFamily.CData.ex_of_retraction`: exactness descends along split extensions.
-* `BoundedFamily.am_rTensor_exact`: the Amitsur complex of a faithfully flat algebra is exact.
+* `BoundedFamily.am_rTensor_exact`, `BoundedFamily.am_rTensor_injective`: the Amitsur complex of a
+  faithfully flat algebra is exact.
 -/
 
 @[expose] public section
@@ -51,7 +54,8 @@ attribute [local instance] tmod
 
 variable {k : Type u} [CommRing k]
 
-/- Every element of `S` lies in `P` or has its inverse in `P`, and `P` is local. -/
+/- The ring `S` is not zero, every element of `S` lies in `P` or has its inverse in `P`, and `P` is
+local. -/
 structure IsValPair {S : Type u} [CommRing S] (P : Subring S) : Prop where
   nontrivial : Nontrivial S
   mem_or : ∀ f : S, f ∈ P ∨ ∃ u ∈ P, f * u = 1
@@ -96,7 +100,7 @@ private theorem isStage_stageOf : IsStage (stageOf W Q) where
     rintro a w ⟨h, -⟩
     exact ⟨h, by rw [IsLocalization.mk'_zero]; exact zero_mem _⟩
 
-/- A cocycle that dies over the stage of `(W, Q)` is a coboundary over `Q`. -/
+/- A family that dies over the stage of `(W, Q)` becomes a coboundary over `Q`. -/
 private theorem isBdry_of_dies {D : CData.{u, w} k} {I : Type v} {n : ℕ}
     {x : I → S ⊗[k] D.N (n + 1)}
     (h : Dies D (isStage_stageOf W Q) x) :
@@ -151,7 +155,10 @@ variable (D : CData.{u, w} k) (I : Type v)
         P.map (algebraMap S S') ≤ P' → Good S' P')
 
 include hstab in
-/- The step in the maximality argument: a maximal stage over which `x` survives is valuative. -/
+/- The step in the maximality argument. Let the class be stable under localizations and larger
+subrings, let it contain `(S, P)`, and let the complexes for its pairs be exact one degree lower.
+Take a stage whose subring contains the image of `P`, and suppose that `x` survives over it, but
+over no larger stage. Then the pair of the stage is valuative. -/
 private theorem isValPair_of_maximal {n : ℕ} (ih : ∀ (S : Type u) [CommRing S] [Algebra k S]
       (P : Subring S), Good S P → D.Ex S P I n)
     {P : Subring S} (hP : Good S P) {x : I → S ⊗[k] D.N (n + 1)}
@@ -324,7 +331,7 @@ end
 
 The complexes of bounded families are exact if there is a contraction by maps that are semilinear
 over ring maps respecting the subrings. Exactness descends along an algebra `S → S'` with an
-`S`-linear retraction, for the same subring. -/
+`S`-linear retraction, from the image of a subring of `S` to this subring. -/
 
 open scoped TensorProduct
 
@@ -431,8 +438,10 @@ end
 /-! ## Valuative pairs
 
 Let `(S, P)` be a valuative pair. Then `S` is local and `P` is the preimage of a valuation ring `V`
-of the residue field. If `S` is root closed, so is `V`, and a point of an étale algebra over the
-residue field lifts to `S`; it carries a subring into `P` if the point carries it into `V`. -/
+of the residue field. Let `S` be root closed. Then `V` is root closed. Let `S` also be an algebra
+over `k`. If an étale `k`-algebra has a ring map over `k` to the residue field that carries a set
+`R` into `V`, then it has a map of `k`-algebras to `S` that carries `R` into `P`; the map that the
+proof builds lifts the given one to the residue field. -/
 
 open scoped TensorProduct
 open IsLocalRing
@@ -494,7 +503,7 @@ private theorem toV_surjective (h : IsValPair P) : Function.Surjective h.toV := 
   exact ⟨⟨p, hp⟩, rfl⟩
 
 omit [IsLocalRing S] in
-/- Integral elements over `P` lie in `P`. -/
+/- If `(S, P)` is a valuative pair, the elements of `S` that are integral over `P` lie in `P`. -/
 private theorem mem_of_isIntegral (h : IsValPair P) {a : S} (ha : IsIntegral P a) : a ∈ P := by
   rcases h.mem_or a with h1 | ⟨u, hu, e⟩
   · exact h1
@@ -550,10 +559,12 @@ theorem rootClosed_V (h : IsValPair P) (hS : RootClosed S) : RootClosed h.V := b
     exact e.symm.trans ha
   exact hP.of_surjective h.toV h.toV_surjective
 
-/- **Lifting a point.** Let `(S, P)` be a valuative pair with `S` root closed, and let `T` be an
-étale algebra over `k`. A ring map over `k` from `T` to the residue field of `S` that carries a set
-`R` into the valuation ring of the pair lifts to a map of `k`-algebras from `T` to `S` that carries
-`R` into `P`. -/
+/- **Points of étale algebras.** Let `(S, P)` be a valuative pair, where `S` is a root closed
+`k`-algebra, and let `T` be an étale algebra over `k`. If a ring map over `k` from `T` to the
+residue field of `S` carries a set `R` into the valuation ring of the pair, then there is a map of
+`k`-algebras from `T` to `S` that carries `R` into `P`. The map that the proof builds lifts the
+given one: followed by the map to the residue field, it is the given map. The statement does not
+record this. -/
 theorem exists_algHom {k : Type u} [CommRing k] [Algebra k S] (h : IsValPair P) (hS : RootClosed S)
     {T : Type u} [CommRing T] [Algebra k T] [Algebra.Etale k T] (R : Set T)
     (φ : T →+* ResidueField S) (hφ : ∀ c, φ (algebraMap k T c) = residue S (algebraMap k S c))
@@ -765,7 +776,8 @@ private theorem toTerm_am (n : ℕ) (x : Pw k T n ⊗[k] M) :
       | add x y hx hy => simp only [map_add, TensorProduct.add_tmul, hx, hy]
       | tmul t c => exact congrArg (t ⊗ₜ[k] ·) (ih (c ⊗ₜ m))
 
-/- **The Amitsur complex** of a faithfully flat algebra, tensored with any module, is exact. -/
+/- **The Amitsur complex** of a faithfully flat algebra, tensored with any module, is exact at every
+term after the first. -/
 theorem am_rTensor_exact [Module.FaithfullyFlat k T] (n : ℕ) :
     Function.Exact ((am (k := k) (T := T) n).rTensor M)
       ((am (k := k) (T := T) (n + 1)).rTensor M) :=

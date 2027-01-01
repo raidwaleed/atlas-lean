@@ -24,9 +24,9 @@ The quotient of a system by its diagonals, and the perfection of its total compl
 
 * `AlternatingCochains.ModCpx.comparison_awaySeq`, `AlternatingCochains.ModCpx.perf_awaySeq`: the
   comparison of boundedness conditions, and perfection, away from the diagonals.
-* `SystemModel.SysSeq.exists_tot_model`: under conditions on the rings, the total complex of a
-  perfect complex of systems with the comparison property is perfect, after adding zero terms and up
-  to quasi-isomorphism.
+* `SystemModel.SysSeq.exists_tot_model`: let zero terms be added at the end of a perfect complex of
+  systems with the comparison property. Under conditions on the rings and on the complex, the total
+  complex of the result is perfect, up to quasi-isomorphism.
 -/
 
 @[expose] public section
@@ -273,7 +273,8 @@ universe u w
 
 variable {S : RingSys.{u}} {Δ : S.Diagonal}
 
-/- Functions supported on the diagonals annihilate alternating cochains. -/
+/- Functions supported on the diagonals annihilate the alternating cochains of a system that
+satisfies the condition on diagonals. -/
 theorem ModSys.IsDiagonal.smul_eq_zero_of_mem_alt {M : ModSys.{u, w} S} (h : M.IsDiagonal Δ)
     {n : ℕ} {x : M.M n} (hx : x ∈ M.alt n) {b : S.B n} (hb : b ∈ Δ.J n) : b • x = 0 := by
   induction hb using Submodule.span_induction with
@@ -304,7 +305,7 @@ theorem sec_mem_alt {i n : ℕ} {x : D.Away Δ i n} (hx : x ∈ ((D.awaySeq Δ).
     rw [sec_mk, (D.Y i).pull_smul, Δ.pull_perm_off]
     exact h2
 
-/- An alternating cochain is the lift of its class. -/
+/- Under the condition on diagonals, an alternating cochain is the lift of its class. -/
 theorem sec_mk_of_alt (hD : ∀ i, (D.Y i).IsDiagonal Δ) {i n : ℕ} {x : (D.Y i).M n}
     (hx : x ∈ (D.Y i).alt n) : D.sec Δ i n (Submodule.Quotient.mk x) = x := by
   have h := (hD i).smul_eq_zero_of_mem_alt hx (Δ.off_sub_one_mem n)
@@ -324,7 +325,8 @@ private theorem δ_mk {i n : ℕ} (x : (D.Y i).M n) : (D.awaySeq Δ).δ n i (Sub
     Submodule (S.B (n + 1)) ((D.Y i).M (n + 1)))) _ _).symm
   exact Finset.sum_congr rfl fun k _ => rfl
 
-/- The lift of the differential of an element that changes sign. -/
+/- Under the condition on diagonals, the lift of the differential of an element that changes sign is
+the differential of its lift. -/
 theorem sec_δ (hD : ∀ i, (D.Y i).IsDiagonal Δ) {i n : ℕ} {x : D.Away Δ i n}
     (hx : x ∈ ((D.awaySeq Δ).inj i).sgn n) :
     D.sec Δ i (n + 1) ((D.awaySeq Δ).δ n i x) = (D.Y i).d n (D.sec Δ i n x) := by
@@ -388,8 +390,8 @@ private theorem sign_smul_sign {n : ℕ} (σ : Equiv.Perm (Fin n)) {M : Type*} [
     (m : M) : (Equiv.Perm.sign σ : ℤ) • (Equiv.Perm.sign σ : ℤ) • m = m := by
   rw [smul_smul, Int.units_coe_mul_self, one_smul]
 
-/- The trace projector on the class of a cycle with alternating homology class does not change the
-homology class. -/
+/- Under the condition on diagonals, the trace projector on the class of a cycle with alternating
+homology class does not change the homology class. -/
 private theorem exists_π_mk (hD : ∀ i, (D.Y i).IsDiagonal Δ) {i n : ℕ} (z : D.Cy i n)
     (hz : D.cls i z ∈ (D.homSys i).alt n) : ∃ w : D.Away Δ (i + 2) n,
       (Δ.trace.π (D.awaySeq Δ) n (i + 1) (Submodule.Quotient.mk z.1 : D.Away Δ (i + 1) n) :
@@ -474,8 +476,8 @@ private theorem sub_awayδ {i n : ℕ} {x a c : D.Away Δ (i + 1) (n + 1)} {p b 
   abel
 
 /- **The comparison property away from the diagonals** holds for a complex of systems that satisfy
-the condition on diagonals, if the complexes of bounded families in its homology systems are exact.
--/
+the condition on diagonals, if the complexes of bounded families in its homology systems are exact
+next to every nonempty second block. -/
 theorem comparison_awaySeq (hD : ∀ i, (D.Y i).IsDiagonal Δ)
     (hex : ∀ (I : Type (max u w)) i q, ExactSeq ((D.homSys i).blockSys I (Fin (q + 1))).d) :
     (baseSub Δ.away).Comparison (D.awaySeq Δ) := by
@@ -568,8 +570,8 @@ changes sign at the set of `p` elements is zero.
 Suppose that the rings are also flat and of finite presentation over the ring of the empty set. Let
 a complex of systems be zero at the empty set and in its last term, be perfect at every finite set,
 with one bound for the degrees, and have the comparison property for the images of the ring of the
-empty set. Then quasi-isomorphisms join its total complex, after adding `P` zero terms, to a perfect
-complex. -/
+empty set. Add `P` zero terms at its end. Then quasi-isomorphisms join the total complex of the
+result to a perfect complex. -/
 
 open CategoryTheory
 
@@ -683,7 +685,8 @@ private theorem SysSeq.padN_prop (X : SysSeq C) (p : Φ) {Q : ModuleCat.{v} (C.C
   | _ + 1, 0 => h0
   | m + 1, i + 1 => SysSeq.padN_prop X p h0 h m i
 
-/- Padded complexes vanish far from the end. -/
+/- If a complex vanishes above the index `l`, the complex with `m` more zero terms vanishes above
+`l + m`. -/
 private theorem SysSeq.padN_subsingleton_of_lt (X : SysSeq C) (p : Φ) {l : ℕ}
     (h : ∀ i, l < i → Subsingleton ((X.X p).X i)) :
     ∀ m i, l + m < i → Subsingleton (((X.padN m).X p).X i)
@@ -709,7 +712,8 @@ end Pad
 
 variable {C : RingDiagram.{v} Inj}
 
-/- The comparison property passes to a complex with another zero term at the end. -/
+/- If the last terms of a complex are zero, the comparison property passes to the complex with
+another zero term at the end. -/
 private theorem SubDiagram.Comparison.pad {S : SubDiagram C} {X : SysSeq C} (h : S.Comparison X)
     (h0 : ∀ n, Subsingleton ((X.X ⟨n⟩).X 0)) : S.Comparison X.pad := by
   rintro I n (_ | i) x hx hc hs hδ
@@ -718,7 +722,8 @@ private theorem SubDiagram.Comparison.pad {S : SubDiagram C} {X : SysSeq C} (h :
     exact Subsingleton.elim (α := (X.X ⟨n + 1⟩).X 0) _ _
   · exact h I n i x hx hc hs hδ
 
-/- The comparison property passes to padded complexes. -/
+/- If the last terms of a complex are zero, the comparison property passes to the padded
+complexes. -/
 private theorem SubDiagram.Comparison.padN {S : SubDiagram C} {X : SysSeq C} (h : S.Comparison X)
     (h0 : ∀ n, Subsingleton ((X.X ⟨n⟩).X 0)) : ∀ m, S.Comparison (X.padN m)
   | 0 => h
@@ -827,7 +832,9 @@ private theorem sg_inj (E : Trace C) {n i : ℕ} (x : Y.sg n (i + 1)) (hx : Y.sg
   obtain ⟨w', hw'⟩ := exists_sgnV E y
   exact ⟨w', Subtype.ext (by rw [hw', hy, E.π_eq Y x.2])⟩
 
-/- The map of double complexes is bijective on the cohomology of the rows. -/
+/- If the rings have elements of trace one, and the groups of index zero of the source are zero, the
+map of double complexes is bijective on the cohomology of every row in positive indices, and
+injective on it in index zero. -/
 private theorem rowQuasiIso (E : Trace C) (h0 : ∀ p, Subsingleton ((Y.tailN p).sg p 0)) :
     Q.double.RowQuasiIso where
   surj p _ y hy := (Q.tailN p).sg_surj E y hy
@@ -859,7 +866,8 @@ private theorem nonempty_qiso_tot (E : Trace C) {P : ℕ} (hP : ∀ n, P ≤ n �
 
 end SysMap
 
-/- The last term of the double complex of a padded complex vanishes. -/
+/- If the rings vanish for the sets of at least `P` elements, the groups of index zero of the double
+complex of a complex with `P` more zero terms vanish. -/
 theorem SysSeq.sg_padN_subsingleton (X : SysSeq C) {P : ℕ}
     (hP : ∀ n, P ≤ n → Subsingleton (C.C ⟨n⟩)) (p : ℕ) :
     Subsingleton (((X.padN P).tailN p).sg p 0) := by
@@ -870,9 +878,13 @@ theorem SysSeq.sg_padN_subsingleton (X : SysSeq C) {P : ℕ}
   · have := hP p hp
     exact Module.subsingleton (C.C ⟨p⟩) _
 
-/- **The total complex is perfect.** The total complex of a perfect complex of systems with the
-comparison property is, through a zigzag, quasi-isomorphic to a bounded complex of finite projective
-modules. -/
+/- **The total complex is perfect.** Let the rings have elements of trace one, be flat and of finite
+presentation over the ring of the empty set, and be zero for the sets of at least `P` elements. Let
+`X` be a complex of systems that is perfect in the degrees `0, …, l` at every finite set, is zero at
+the empty set and in its last term, and has the comparison property for the images of the ring of
+the empty set. Add `P` zero terms at the end of `X`. Then a zigzag of quasi-isomorphisms joins the
+total complex of the result to a complex of finite projective modules in the degrees
+`0, …, l + P`. -/
 theorem SysSeq.exists_tot_model (E : Trace C) (hfp : ∀ n, (C.map (zeroTo n)).FinitePresentation)
     (hflat : ∀ n, (C.map (zeroTo n)).Flat) {P l : ℕ}
     (hP : ∀ n, P ≤ n → Subsingleton (C.C ⟨n⟩)) (X : SysSeq C) (hX : ∀ p, (X.X p).Perf l)
@@ -1024,7 +1036,7 @@ namespace RingSys.Diagonal
 
 variable {S : RingSys.{u}} (Δ : S.Diagonal)
 
-/- There are no functions away from the diagonals if all functions are supported on them. -/
+/- The ring of functions away from the diagonals is zero if all functions are supported on them. -/
 theorem away_subsingleton {n : ℕ} (h : Δ.J n = ⊤) :
     Subsingleton ((Δ.away : RingDiagram.{max u w} Inj).C ⟨n⟩) := by
   refine subsingleton_of_zero_eq_one ?_

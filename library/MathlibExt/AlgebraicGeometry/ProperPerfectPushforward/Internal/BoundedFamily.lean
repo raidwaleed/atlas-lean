@@ -65,9 +65,11 @@ the exact conditions.
   point over every such pair, the complexes of bounded families in a quasi-coherent system are exact
   (`IsQuasiCoherent.exactSeq_blockSys`).
 * `InjectionDiagram`, `QuotientSystem`: the total complex of the alternating elements of a system of
-  perfect complexes. Under the comparison and finiteness hypotheses of `SysSeq.exists_tot_model` it
-  is perfect, up to quasi-isomorphisms. The proof uses the criterion above. The comparison
-  hypothesis holds away from the diagonals because of the exactness above (`comparison_awaySeq`).
+  perfect complexes, where zero terms are first added at the end of the complexes. Under the
+  comparison and finiteness hypotheses of `SysSeq.exists_tot_model` it is perfect, up to
+  quasi-isomorphisms. The proof uses the criterion above. Away from the diagonals, the comparison
+  hypothesis holds for systems that satisfy the condition on diagonals, because of the exactness
+  above (`comparison_awaySeq`).
 * `EtaleDiagonal`: the diagonals that `QuotientSystem` needs. A system of rings that are generated
   by their coordinates has them if the restriction of functions of two points to the diagonal is
   étale (`nonempty_diagonal`). If the map from functions of one point to functions of two points is
@@ -362,8 +364,9 @@ private theorem fg_powSum (μ : M →ₗ[A] M) {N : Submodule A M} (hN : N.FG) (
     (powSum μ N d).FG :=
   Submodule.fg_iSup _ fun _ => hN.map _
 
-/- Over a Noetherian ring, the elements `x` of some `N + μ N + ⋯ + μ ^ d N` for which `μ ^ m x`
-lies in `N + μ N + ⋯ + μ ^ m N` for some `m` all lie in one of these submodules. -/
+/- Let `N` be a finitely generated submodule over a Noetherian ring. The elements `x` of some
+`N + μ N + ⋯ + μ ^ d N` for which `μ ^ m x` lies in `N + μ N + ⋯ + μ ^ m N` for some `m` all lie in
+one of these submodules. -/
 private theorem exists_powSum_bound [IsNoetherianRing A] (μ : M →ₗ[A] M) {N : Submodule A M}
     (hN : N.FG) : ∃ k, ∀ d, ∀ x ∈ powSum μ N d,
       (∃ m, (μ ^ m) x ∈ powSum μ N m) → x ∈ powSum μ N k := by
@@ -888,8 +891,9 @@ private noncomputable def twist (g : G) : C ⊗[ℤ] C →+* C :=
 private theorem twist_tmul (g : G) (p q : C) : twist g (p ⊗ₜ[ℤ] q) = p * g • q := by
   simp [twist]
 
-/- For a free action some tensor is sent to `1` by the multiplication and to `0` by every other
-twisted multiplication. -/
+/- Let a finite group act on `C` so that, for every `g ≠ 1`, the elements `c - g • c` generate the
+unit ideal. Then some tensor is sent to `1` by the multiplication and to `0` by every other twisted
+multiplication. -/
 private theorem exists_twist [Finite G]
     (h : ∀ g : G, g ≠ 1 → Ideal.span (Set.range fun c : C => c - g • c) = ⊤) :
     ∃ t : C ⊗[ℤ] C, twist (1 : G) t = 1 ∧ ∀ g : G, g ≠ 1 → twist g t = 0 := by
@@ -921,7 +925,8 @@ private theorem exists_twist [Finite G]
   · rw [map_prod]
     exact Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨hg, Finset.mem_univ g⟩) (ht' g hg)
 
-/- **Trace element.** If a finite group acts freely on `C`, some element of `C` has trace `1`. -/
+/- **Trace element.** Let a finite group act on `C` so that, for every `g ≠ 1`, the elements
+`c - g • c` generate the unit ideal. Then some element of `C` has trace `1`. -/
 theorem exists_sum_smul_eq_one [Fintype G]
     (h : ∀ g : G, g ≠ 1 → Ideal.span (Set.range fun c : C => c - g • c) = ⊤) :
     ∃ c : C, ∑ g : G, g • c = 1 := by
