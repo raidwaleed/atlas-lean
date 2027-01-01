@@ -16,7 +16,7 @@ The condition must hold for all invariant measures on each Morse set, not only t
 
 ## Expansion
 
-Discretizing at kicks reduces the impulsive system to a map, to which the Hofbauer-So characterization (permanence if and only if no Morse set of the boundary attracts interior points) and ergodic Lyapunov-exponent arguments apply: by the Birkhoff ergodic theorem, $r_i(\mu)$ is the long-run per-cycle growth rate of a rare species $i$ along $\mu$-typical boundary orbits, so a positive value repels nearby interior orbits and a negative value attracts them. Permanence of the kick-to-kick map transfers to the continuous-time flow-kick dynamics. For serial-passage competition the invasion rates are explicit in terms of dilution factor and growth curves, giving coexistence and exclusion criteria.
+Discretizing at kicks reduces the impulsive system to a map, to which the Hofbauer-So characterization of permanence by Morse sets of the boundary (under its own hypotheses) and ergodic Lyapunov-exponent arguments apply: by the Birkhoff ergodic theorem, for ergodic $\mu$ the value $r_i(\mu)$ is the long-run per-cycle growth rate of a rare species $i$ along $\mu$-typical boundary orbits. What the signs of these values imply for interior orbits is stated above, in Theorems 4.2 and 4.7 for permanence and in Propositions 4.4 and 4.5 for extinction. Permanence of the kick-to-kick map transfers to the continuous-time flow-kick dynamics. For serial-passage competition the invasion rates are explicit in terms of dilution factor and growth curves, giving coexistence and exclusion criteria.
 
 ## Sources
 
