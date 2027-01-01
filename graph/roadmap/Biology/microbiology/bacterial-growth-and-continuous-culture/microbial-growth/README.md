@@ -20,4 +20,5 @@ saturation by a carrying capacity.
 - [Peak growth rate and two-root threshold of Haldane substrate inhibition](haldane-substrate-inhibition-kinetics.md)
 - [Consequences of exponential growth with a generation time](exponential-growth-generation-time.md)
 - [Gompertz growth curve](gompertz-growth-curve.md)
+- [Asymptotes, monotonicity and shape parameters of the Gompertz growth curve](gompertz-asymptotes-and-shape-parameters.md)
 - [Inflection point, maximum rate and lag time of the Gompertz growth curve](gompertz-lag-time-and-maximum-rate.md)
