@@ -6,6 +6,8 @@ This node collects a versioned model of snapshot isolation and its relation to t
 
 State and prove lost-update prevention as a separate result under first-committer-wins, using Berenson et al., Sections 4.1–4.2. Specify which transactions must commit: the loss of a committed update is distinct from the bare P4 operation pattern, which can contain a tentative write by a transaction that aborts.
 
+The statement to prove, in the [model with first-committer-wins](snapshot-isolation-model.md): let $U$ and $T$ be distinct transactions that both commit and both write an item $x$, with commit timestamps $c_U<c_T$. Then $c_U<s_T$, where $s_T$ is the start timestamp of $T$. So if $T$ reads $x$ before its own first write to $x$, it reads the last version of $x$ that was committed before $T$ commits. No committed update of $x$ is then overwritten on the basis of an older version.
+
 ## Depends on
 
 
