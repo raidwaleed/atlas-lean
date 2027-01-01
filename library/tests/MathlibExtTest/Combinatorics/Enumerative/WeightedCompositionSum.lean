@@ -70,9 +70,10 @@ example (k : ℕ) :
       omega) k
   simpa using h
 
--- The product over the list of parts is the product over the parts' positions.
-example (w : ℕ → ℚ) (n : ℕ) :
+-- The product over the list of parts is the product over the parts' positions. Natural-number
+-- weights suffice: the theorem needs a commutative semiring, not a ring.
+example (w : ℕ → ℕ) (n : ℕ) :
     compositionSum w n = ∑ c : Composition n, ∏ i : Fin c.length, w (c.blocksFun i) :=
-  Finset.sum_congr rfl fun c _ => by simpa using prod_map_mul_pow w 1 c
+  compositionSum_eq_sum_prod w n
 
 end MathlibExtTest.Combinatorics.Enumerative.WeightedCompositionSum
