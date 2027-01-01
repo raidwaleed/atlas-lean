@@ -49,8 +49,8 @@ import Mathlib.Tactic.Ring
 # The tempered reward posterior is the stationary law of synaptic sampling
 
 The synaptic-sampling dynamics is the martingale problem `IsSamplingDynamics`. For a structural
-prior and a value function whose product is positive, integrable and `C²`, constant speed,
-positive temperature, and integrable tempered posterior `q ^ (1 / T)` (automatic at `T = 1`),
+prior and a value function whose product is positive, integrable and `C²`, positive constant
+speed, positive temperature, and integrable tempered posterior `q ^ (1 / T)` (automatic at `T = 1`),
 `reward_unique_stationary` shows that the tempered reward posterior is an invariant probability
 law of every transition kernel and the unique probability law invariant under all `κ t`.
 
@@ -811,7 +811,8 @@ private theorem ac_estimate {ν : Measure (Fin K → ℝ)} [IsFiniteMeasure ν] 
   simp only [h6, ← mul_assoc, integral_mul_const] at h5
   exact h5
 
-/-- A finite measure that solves the weak stationary equation has a Lebesgue density. -/
+/-- A finite measure that solves the weak stationary equation with continuous drift `b` and
+integrable `w` has a Lebesgue density. -/
 private theorem ac_of_weakSol {ν : Measure (Fin K → ℝ)} [IsFiniteMeasure ν] {l : ℝ}
     {b : Fin K → (Fin K → ℝ) → ℝ} {w : (Fin K → ℝ) → ℝ} (H : WeakSol ν l b w)
     (hb : ∀ i, Continuous (b i)) (hw : Integrable w) : ν ≪ volume := by
@@ -1575,8 +1576,9 @@ private theorem mass_term {u w : (Fin K → ℝ) → ℝ} (hw0 : ∀ x, 0 < w x)
   rw [integral_const_mul, integral_sub hui hwi, hmass, sub_self, mul_zero] at h1
   exact h1
 
-/-- If `u` solves the weak equation and has the mass of `w`, then `w / (w + u)` has zero weak
-gradient. -/
+/-- Let `w` be positive, integrable and `C²`, and let `l ≥ 0`. If `u` is nonnegative and
+integrable, solves the weak equation with drift `∇w / w` and has the mass of `w`, then
+`w / (w + u)` has zero weak gradient. -/
 private theorem grad_zero {u w : (Fin K → ℝ) → ℝ} {l : ℝ} (hl : 0 ≤ l) (hw : ContDiff ℝ 2 w)
     (hw0 : ∀ x, 0 < w x) (hwi : Integrable w)
     (H : DensSol u l (fun i x => pd i w x / w x) w) (hui : Integrable u)
@@ -1760,7 +1762,9 @@ private theorem dens_prob {w : (Fin K → ℝ) → ℝ} (hw0 : ∀ x, 0 < w x) (
     ← ofReal_integral_eq_lintegral_ofReal hwi (ae_of_all _ fun x => (hw0 x).le), hw1]
   simp
 
-/-- The only probability measure solving the weak stationary equation has density `w`. -/
+/-- Let `w` be positive, integrable and `C²` with integral `1`, and let `l ≥ 0`. The only
+probability measure that solves the weak stationary equation with drift `∇w / w` has density
+`w`. -/
 private theorem weakSol_unique {ν : Measure (Fin K → ℝ)} [IsProbabilityMeasure ν] {l : ℝ}
     (hl : 0 ≤ l)
     {w : (Fin K → ℝ) → ℝ} (hw : ContDiff ℝ 2 w) (hw0 : ∀ x, 0 < w x) (hwi : Integrable w)
