@@ -6,9 +6,11 @@ No algorithm decides whether a finite set of Wang tiles admits an infinite ribbo
 
 **Theorem (Adleman, Kari, Kari, Reishus and Sosík).** The set of tile systems $T$ for which there exists an infinite $T$-ribbon is undecidable (Theorem 4.2).
 
-As a consequence, the same paper shows that the sets of tile systems that admit an infinite supertile, and of tile systems that admit infinitely many pairwise non-equivalent finite supertiles, are undecidable (Theorem 5.1), because both coincide with the set of tile systems that admit an infinite ribbon. Here a $T$-supertile is a connected set of positions, filled with tiles of $T$, that can be built from one tile by adding tiles one at a time, each sticking to some tile placed before, and supertiles are equivalent if they differ by a translation.
+## Remarks
 
-With a prescribed seed tile, the existence of an infinite ribbon or snake through it was known to be undecidable; the theorem settles the unseeded version, posed as the unlimited infinite snake problem. In a ribbon no position is visited twice, while the infinite snakes of the snake problem may cross themselves at sites carrying identical tiles; the theorem also shows that the existence of infinite non-self-crossing snakes is undecidable.
+The source's claims beyond the statement above. As a consequence, the same paper shows that the sets of tile systems that admit an infinite supertile, and of tile systems that admit infinitely many pairwise non-equivalent finite supertiles, are undecidable (Theorem 5.1), because both coincide with the set of tile systems that admit an infinite ribbon. Here a $T$-supertile is a connected set of positions, filled with tiles of $T$, that can be built from one tile by adding tiles one at a time, each sticking to some tile placed before, and supertiles are equivalent if they differ by a translation.
+
+With a prescribed seed tile, the existence of an infinite ribbon or snake through it was known to be undecidable; the theorem settles the unseeded version, posed as the unlimited infinite snake problem. In a ribbon no position is visited twice, while the infinite snakes of the snake problem may cross themselves at sites carrying identical tiles; the theorem also shows that the existence of infinite non-self-crossing snakes is undecidable (discussion after Theorem 4.2, pp. 2377–2378).
 
 For the consequence that self-assembly of an infinite supertile is undecidable, see [Self-assembly of infinite supertiles is undecidable](self-assembly-of-infinite-supertiles-is-undecidable.md).
 
@@ -21,9 +23,9 @@ For the consequence that self-assembly of an infinite supertile is undecidable, 
 
 - [Infinite directed zippers are undecidable](infinite-directed-zippers-are-undecidable.md)
 
-## Expansion
+## Proof sketch
 
-The proof constructs a directed tile system with the strong plane-filling property (Theorem 3.1): in a *directed* tile system each tile carries an arrow to a neighbor, a *directed zipper* is a ribbon following the arrows in which all adjacent tiles match, and the property forces every infinite directed zipper to cover arbitrarily large squares (Definition 2.1(ii), which the source calls plane-filling) while guaranteeing that one exists. Combining this system with a given tile set reduces the tiling problem to [the existence of an infinite directed zipper](infinite-directed-zippers-are-undecidable.md) (Theorem 4.1). Each directed tile is then replaced by a ribbon motif, a short ribbon entering on one side and leaving towards its arrow, whose glues force any infinite ribbon to be a sequence of motifs, so infinite directed zippers correspond to infinite ribbons (Theorem 4.2).
+The source's proof constructs a directed tile system with the strong plane-filling property (Theorem 3.1): in a *directed* tile system each tile carries an arrow to a neighbor, a *directed zipper* is a ribbon following the arrows in which all adjacent tiles match, and the property forces every infinite directed zipper to cover arbitrarily large squares (Definition 2.1(ii), which the source calls plane-filling) while guaranteeing that one exists. Combining this system with a given tile set reduces the tiling problem to [the existence of an infinite directed zipper](infinite-directed-zippers-are-undecidable.md) (Theorem 4.1). Each directed tile is then replaced by a ribbon motif, a short ribbon entering on one side and leaving towards its arrow, whose glues force any infinite ribbon to be a sequence of motifs, so infinite directed zippers correspond to infinite ribbons (Theorem 4.2).
 
 ## Sources
 
