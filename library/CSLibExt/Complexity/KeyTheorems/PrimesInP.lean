@@ -12,6 +12,7 @@ LICENSE file in the root directory of this source tree.
 Source:
 M. Agrawal, N. Kayal, and N. Saxena, "PRIMES is in P", Annals of Mathematics 160 (2004),
 781-793.
+The result is formalized here. This formalization makes no claim of independence or priority.
 -/
 module
 

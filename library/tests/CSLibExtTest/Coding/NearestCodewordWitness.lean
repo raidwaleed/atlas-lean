@@ -22,7 +22,8 @@ private def G : Matrix (Fin 2) (Fin 3) B := ![![1,1,0], ![0,1,1]]
 -- The two rows overlap. After taking the first, the residual becomes 011, not the original 101.
 example : search ask G ![1,0,1] 0 = (some ![1,1], [false,false]) := by decide +kernel
 
--- 111 is outside the even-parity plane. At radius one, 011 is returned and really is nearby.
+-- 111 is outside the even-parity plane. At radius one, the message 01 is returned; its codeword
+-- 011 is at distance one.
 example : (search ask G ![1,1,1] 0).1 = none ∧
     search ask G ![1,1,1] 1 = (some ![0,1], [true,false]) := by decide +kernel
 
