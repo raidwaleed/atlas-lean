@@ -7,6 +7,10 @@ $w$, let $D$ be a database and $Q$ a Boolean conjunctive query. Deciding $D \cup
 2. is EXPTIME-complete when $w$ is bounded, and 2EXPTIME-complete in general, remaining 2EXPTIME-complete when $|\mathcal R|$ is bounded; and
 3. for an atomic or fixed query $Q$, is PTIME-complete for a fixed set $\Sigma$ (for each fixed finite $\Sigma$ it is in PTIME, and it is PTIME-hard for some fixed $\Sigma$), so the data complexity is polynomial.
 
+## Remarks
+
+The source's claims beyond the statement above. If every TGD in $\Sigma$ has a single head atom and contains no constants, the upper bounds in items 1 and 3 hold also when $\Sigma$ is part of the input, provided that $w$ and $|\mathcal R|$ are bounded: the problem is in NP, and in PTIME for an atomic or fixed query $Q$ (Theorem 6.1, items (4) and (2)).
+
 ## Depends on
 
 - [Guarded and weakly guarded tuple-generating dependencies](guarded-and-weakly-guarded-tgds.md)
