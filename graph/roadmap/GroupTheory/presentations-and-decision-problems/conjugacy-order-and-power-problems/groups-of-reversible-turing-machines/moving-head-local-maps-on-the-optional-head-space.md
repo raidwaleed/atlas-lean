@@ -12,7 +12,7 @@ A [moving-head rule](reversible-turing-machine-group.md) reads the state and the
 $h+R$ for a fixed finite window $R\subseteq\Gamma$. Its table returns a pattern to write on
 $h+W$ for a fixed finite window $W\subseteq\Gamma$, a new state and a displacement $v\in\Gamma$.
 All other tape cells stay unchanged. The new head is at $h+v$. Both windows use the old
-head position, and either may be empty.
+head position, and either may be empty. The rule is not assumed to have an inverse.
 
 A map $F:X\to X$ is the extension of such a rule by the identity on headless configurations
 if and only if all of the following hold:
