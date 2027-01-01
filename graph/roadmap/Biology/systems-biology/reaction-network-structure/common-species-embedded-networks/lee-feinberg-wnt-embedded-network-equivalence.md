@@ -24,6 +24,12 @@ None.
 
 The source's claims beyond the statement above. Projecting the 15-dimensional species space onto the common 14-dimensional subspace, the source reads this result as showing the strong dynamical similarity between the Lee and Feinberg systems (Section 4, after Theorem 4.1). The analysis challenges the absoluteness of the discrimination of the models into mono-stationary and multi-stationary, and it underscores the absence of a comparable relationship between the Feinberg and MacLean models (abstract; Section 6).
 
+**The method (CSEN analysis).** Given two models $\mathscr{N}$, $\mathscr{N}^*$ of the same biological system:
+
+1. form the embedded networks $\mathscr{N}_E$, $\mathscr{N}^*_E$ with respect to the common species $\mathscr{S}' = \mathscr{S}_{\mathscr{N}} \cap \mathscr{S}_{\mathscr{N}^*}$;
+2. split the reactions of each embedded network into reactions common to the original networks, reactions that become common only after embedding, and non-common reactions;
+3. compare the two embedded kinetic systems, allowing changes to inflows as in proximate equivalence. Look for a network operation or dynamical equivalence that accounts for the non-common reactions. To measure similarity, count the reactions of the first embedded network that stay unchanged, with their kinetics, in the comparison (Section 3) (not read; unverified).
+
 ## Sources
 
 - B. S. Hernandez, P. V. N. Lubenia and E. R. Mendoza, "Embedding-based comparison of reaction networks of Wnt signaling", *Match Communications in Mathematical and in Computer Chemistry* 93(1) (2024), 235–245, abstract, Section 3 (CSEN method and proximate equivalence), Theorem 4.1 and the text after it (Section 4), Section 6, <https://doi.org/10.46793/match.93-1.223h> (preprint arXiv:2404.06515).
