@@ -44,11 +44,8 @@ open scoped Quaternion
 
 namespace QuaternionRecog
 
-variable {D : Type*} [Ring D] [Algebra ℚ D]
-
-omit [Algebra ℚ D] in
-private theorem mul_eq_zero_iff_of_units (hdiv : ∀ x : D, x ≠ 0 → IsUnit x) {x y : D} : x * y = 0
-  ↔ x = 0 ∨ y = 0 := by
+private theorem mul_eq_zero_iff_of_units {D : Type*} [MonoidWithZero D]
+    (hdiv : ∀ x : D, x ≠ 0 → IsUnit x) {x y : D} : x * y = 0 ↔ x = 0 ∨ y = 0 := by
   constructor
   · intro h
     by_contra hne
@@ -57,9 +54,15 @@ private theorem mul_eq_zero_iff_of_units (hdiv : ∀ x : D, x ≠ 0 → IsUnit x
     exact hne.2 (by simpa using congrArg (fun z => (↑u⁻¹ : D) * z) h)
   · rintro (rfl | rfl) <;> simp
 
-private theorem eq_zero_of_smul_add_smul_one [Nontrivial D] {i : D} (hi : i ∉ Set.range
+variable {D : Type*} [Ring D] [Algebra ℚ D]
+
+private theorem eq_zero_of_smul_add_smul_one {i : D} (hi : i ∉ Set.range
   (algebraMap ℚ D)) {c d : ℚ}
     (h : c • i + d • (1 : D) = 0) : c = 0 ∧ d = 0 := by
+  have : Nontrivial D := by
+    by_contra hn
+    rw [not_nontrivial_iff_subsingleton] at hn
+    exact hi ⟨0, Subsingleton.elim _ _⟩
   by_cases hc : c = 0
   · subst hc
     simp only [zero_smul, zero_add, smul_eq_zero, one_ne_zero, or_false] at h
@@ -73,12 +76,12 @@ private theorem eq_zero_of_smul_add_smul_one [Nontrivial D] {i : D} (hi : i ∉ 
       rw [← h, smul_smul, inv_mul_cancel₀ hc, one_smul]
     rw [this, smul_neg, smul_smul, neg_div, neg_smul, div_eq_inv_mul]
 
-private theorem exists_mul_self_eq_smul_add_smul (hdim : Module.finrank ℚ D = 4)
+private theorem exists_mul_self_eq_smul_add_smul (hdim : Module.finrank ℚ D ∣ 4)
     (hdiv : ∀ x : D, x ≠ 0 → IsUnit x)
     (hcen : ∀ z : D, (∀ x : D, z * x = x * z) → z ∈ Set.range (algebraMap ℚ D))
     {i : D} (hi : i ∉ Set.range (algebraMap ℚ D)) :
     ∃ β γ : ℚ, i * i = β • i + γ • (1 : D) := by
-  have hpos : 0 < Module.finrank ℚ D := by omega
+  have hpos : 0 < Module.finrank ℚ D := Nat.pos_of_dvd_of_pos hdim (by norm_num)
   haveI : Nontrivial D := Module.nontrivial_of_finrank_pos hpos
   haveI : Module.Finite ℚ D := Module.finite_of_finrank_pos hpos
   haveI : NoZeroDivisors D := ⟨fun h => (mul_eq_zero_iff_of_units hdiv).mp h⟩
@@ -89,13 +92,13 @@ private theorem exists_mul_self_eq_smul_add_smul (hdim : Module.finrank ℚ D = 
   have hSf : IsField S := isField_of_isIntegral_of_isField' (Field.toIsField ℚ)
   letI : Field S := hSf.toField
 
-  have htower : Module.finrank ℚ S * Module.finrank S D = 4 := by
-    rw [Module.finrank_mul_finrank ℚ S D, hdim]
+  have htower : Module.finrank ℚ S * Module.finrank S D = Module.finrank ℚ D :=
+    Module.finrank_mul_finrank ℚ S D
 
-  have hS4 : Module.finrank ℚ S ≠ 4 := by
+  have hS4 : Module.finrank ℚ S ≠ Module.finrank ℚ D := by
     intro h4
     have htop : Subalgebra.toSubmodule S = ⊤ :=
-      Submodule.eq_top_of_finrank_eq (by rw [Subalgebra.finrank_toSubmodule, h4, hdim])
+      Submodule.eq_top_of_finrank_eq (by rw [Subalgebra.finrank_toSubmodule, h4])
     apply hi
     apply hcen
     intro x
@@ -114,14 +117,15 @@ private theorem exists_mul_self_eq_smul_add_smul (hdim : Module.finrank ℚ D = 
     exact congrArg Subtype.val hc
   have hS0 : Module.finrank ℚ S ≠ 0 := Module.finrank_pos.ne'
   have hS2 : Module.finrank ℚ S = 2 := by
-    have hdvd : Module.finrank ℚ S ∣ 4 := Dvd.intro _ htower
-    have hle : Module.finrank ℚ S ≤ 4 := Nat.le_of_dvd (by norm_num) hdvd
+    have hdvd : Module.finrank ℚ S ∣ Module.finrank ℚ D := Dvd.intro _ htower
+    have h4 := hdvd.trans hdim
+    have hle : Module.finrank ℚ S ≤ 4 := Nat.le_of_dvd (by norm_num) h4
     interval_cases h : Module.finrank ℚ S
     · exact absurd rfl hS0
     · exact absurd rfl hS1
     · rfl
     · omega
-    · exact absurd rfl hS4
+    · exact absurd (Nat.dvd_antisymm hdim hdvd).symm hS4
 
   let f : Fin 3 → S := ![1, ⟨i, hiS⟩, ⟨i * i, S.mul_mem hiS hiS⟩]
   have hdep : ¬ LinearIndependent ℚ f := by
@@ -179,7 +183,7 @@ public theorem exists_nonempty_algEquiv_quaternionAlgebra_of_finrank_eq_four
     rw [Module.finrank_self] at h1
     omega
 
-  obtain ⟨β, γ, hq⟩ := exists_mul_self_eq_smul_add_smul hdim hdiv hcen hi₀
+  obtain ⟨β, γ, hq⟩ := exists_mul_self_eq_smul_add_smul (by rw [hdim]) hdiv hcen hi₀
   let i : D := (2 : ℚ) • i₀ - β • (1 : D)
   let a : ℚ := 4 * γ + β ^ 2
   have hii : i * i = a • (1 : D) := by

@@ -1,9 +1,10 @@
 # Proposition 10(b), $k = 7$: the prime 2
 
-If $p \equiv 7 \pmod{8\mathbb{Z}_{(2)}}$, then
-$2 \notin \Delta_{-1,-p} \cap \Delta_{-2,p}$.
+If $p \equiv 7 \pmod{4\mathbb{Z}_{(2)}}$, that is,
+$|p - 7|_2 \le 1/4$, then $2 \notin \Delta_{-1,-p} \cap \Delta_{-2,p}$. Koenigsmann's case
+$p \equiv 7 \pmod{8\mathbb{Z}_{(2)}}$ is the special case.
 
-The proof excludes $2$ from the first factor: $(-1, -p)_2 = 1$ with $-p \equiv 1 \pmod 8$.
+The proof excludes $2$ from the first factor: $(-1, -p)_2 = 1$ with $-p \equiv 1 \pmod 4$.
 
 ## Sources
 

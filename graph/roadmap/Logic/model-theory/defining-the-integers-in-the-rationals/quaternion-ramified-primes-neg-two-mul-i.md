@@ -1,14 +1,16 @@
 # Proposition 10(c), the case of primes
 
-Let $p \equiv 1 \pmod 8$ and $q \equiv 3 \pmod 8$
+Let $p \equiv 1 \pmod 4$ and $q \equiv 3 \pmod 4$
 be primes with $p$ not a square modulo $q$. Then $\Delta_{-2p,q} \cap \Delta_{2p,q} = \{p\}$.
+Koenigsmann's statement, for primes $p \equiv 1$ and $q \equiv 3 \pmod 8$, is the special case.
 
-By quadratic reciprocity $(q/p) = (p/q) = -1$, so $p$ lies in both sets; $2 \notin \Delta_{-2p,q}$
-(`Rat.two_notMem_quaternionRamifiedPrimes_neg_two_mul`); $q \notin \Delta_{2p,q}$ as
-$(2p/q) = (2/q)(p/q) = (-1)(-1) = 1$; and every other prime has $v_\ell(q) = 0$ and an
-$\ell$-unit $2p$. (The preprint's proof lists $\Delta_{-2p,q} = \{p\}$ and
-$\Delta_{2p,q} = \{p, q\}$; here $q \notin \Delta_{2p,q}$, so $q$ is not in the intersection, which
-is $\{p\}$ as claimed.)
+By quadratic reciprocity $(q/p) = (p/q) = -1$, so $p$ lies in both sets; $q$ lies in at most one of
+them, as $(-1/q) = -1$ makes $(-2p/q) = -(2p/q)$; $2 \notin \Delta_{-2p,q}$ when
+$q \equiv 3 \pmod 8$ and $2 \notin \Delta_{2p,q}$ when $q \equiv 7 \pmod 8$, by the $2$-adic formula
+for $p \equiv 1, 5 \pmod 8$; and every other prime has $v_\ell(q) = 0$ and an $\ell$-unit $2p$.
+(The preprint's proof lists $\Delta_{-2p,q} = \{p\}$ and $\Delta_{2p,q} = \{p, q\}$; $q$ in fact
+lies in exactly one of the two sets, which is all the argument needs, so the intersection is
+$\{p\}$ as claimed.)
 
 ## Sources
 

@@ -142,7 +142,8 @@ T_{-1,-p} + T_{2,-p} = \bigcap_{l \in \Delta_{-1,-p} \cap \Delta_{2,-p}} \mathbb
 theorem koenigsmannR3_eq_of_modEightTwoAdic {p : ℚ} (h : ModEightTwoAdic p 3) :
     koenigsmannR3 p = integralAtPrimes (oddValuationPrimesMod 3 p) := by
   rw [koenigsmannR3_eq (ne_zero_of_modEightTwoAdic (by decide) h),
-    quaternionRamifiedPrimes_modEight_three h]
+    quaternionRamifiedPrimes_modEight_three (p := p) (by
+      unfold ModEightTwoAdic at h; push_cast at h; linarith)]
 
 /-- **Koenigsmann's Proposition 10(b), $k = 5$.** If $p \equiv 5 \pmod{8\mathbb{Z}_{(2)}}$, then
 $R^{[5]}_p = \bigcap_{\ell \in \mathbb{P}^{[5]}(p)} \mathbb{Z}_{(\ell)}$.
@@ -170,7 +171,8 @@ $\Delta_{-1,-p} \cap \Delta_{-2,p} = \mathbb{P}^{[7]}(p)$, and $R^{[7]}_p := [�
 theorem koenigsmannR7_eq_of_modEightTwoAdic {p : ℚ} (h : ModEightTwoAdic p 7) :
     koenigsmannR7 p = integralAtPrimes (oddValuationPrimesMod 7 p) := by
   rw [koenigsmannR7_eq (ne_zero_of_modEightTwoAdic (by decide) h),
-    quaternionRamifiedPrimes_modEight_seven h]
+    quaternionRamifiedPrimes_modEight_seven (p := p) (by
+      unfold ModEightTwoAdic at h; push_cast at h; linarith)]
 
 /-- **Koenigsmann's Proposition 10(b), $k = 3$, any class.** For $p \in \mathbb{Q}^\times$,
 $R^{[3]}_p$ is $\bigcap_{\ell \in \mathbb{P}^{[3]}(p)} \mathbb{Z}_{(\ell)}$ or
@@ -277,7 +279,8 @@ theorem koenigsmannR1_natCast_prime (p q : ℕ) [Fact p.Prime] [Fact q.Prime] (h
   have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
   have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : q.Prime).ne_zero
   rw [koenigsmannR1_eq hp0 hq0, quaternionRamifiedPrimes_neg_two_mul_inter_two_mul
-    ⟨p, Fact.out⟩ ⟨q, Fact.out⟩ hp hq ((legendreSym.eq_neg_one_iff q).1 hpq)]
+    ⟨p, Fact.out⟩ ⟨q, Fact.out⟩ (show p % 4 = 1 by omega) (show q % 4 = 3 by omega)
+    ((legendreSym.eq_neg_one_iff q).1 hpq)]
   exact integralAtPrimes_singleton _
 
 end Rat

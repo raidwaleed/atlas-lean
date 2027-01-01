@@ -30,11 +30,11 @@ example : (⟨3, Nat.prime_three⟩ : Nat.Primes) ∈ Rat.quaternionRamifiedPrim
 example : (⟨5, by decide⟩ : Nat.Primes) ∈ Rat.quaternionRamifiedPrimes 2 5 :=
   (Set.ext_iff.1 Rat.quaternionRamifiedPrimes_two_five _).2 (Or.inr rfl)
 
-/-- $3 \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$, and $3 \in \mathbb{P}^{[3]}(3) =
+/-- $3 \equiv 3 \pmod{4\mathbb{Z}_{(2)}}$, and $3 \in \mathbb{P}^{[3]}(3) =
 \Delta_{-1,-3} \cap \Delta_{2,-3}$. -/
 example : (⟨3, Nat.prime_three⟩ : Nat.Primes) ∈
     Rat.quaternionRamifiedPrimes (-1) (-3) ∩ Rat.quaternionRamifiedPrimes 2 (-3) := by
-  have h : Rat.ModEightTwoAdic 3 3 := by norm_num [Rat.ModEightTwoAdic]
+  have h : padicNorm 2 ((3 : ℚ) - 3) ≤ 1 / 4 := by norm_num
   refine (Set.ext_iff.1 (Rat.quaternionRamifiedPrimes_modEight_three h) _).2 ⟨?_, rfl⟩
   change Odd (padicValRat 3 3)
   rw [show (3 : ℚ) = ((3 : ℕ) : ℚ) by norm_num, padicValRat.self (by norm_num)]

@@ -1,10 +1,11 @@
 # Proposition 10(b), $k = 3$: the prime 2
 
-If $p \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$, then
-$2 \notin \Delta_{-1,-p} \cap \Delta_{2,-p}$.
+If $p \equiv 3 \pmod{4\mathbb{Z}_{(2)}}$, that is,
+$|p - 3|_2 \le 1/4$, then $2 \notin \Delta_{-1,-p} \cap \Delta_{2,-p}$. Koenigsmann's case
+$p \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$ is the special case.
 
 The proof excludes $2$ from the first factor:
-$(-1, -p)_2 = (-1)^{\varepsilon(-1)\varepsilon(-p)} = 1$ with $-p \equiv 5 \pmod 8$.
+$(-1, -p)_2 = (-1)^{\varepsilon(-1)\varepsilon(-p)} = 1$ with $-p \equiv 1 \pmod 4$.
 
 ## Sources
 
