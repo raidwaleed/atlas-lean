@@ -1,6 +1,6 @@
 # Hadamard-product covariance of a marker-by-environment interaction
 
-Let $x_{jm}$ be the genotype of line $j$ at marker $m$ ($m = 1,\dots,p$), and let $W_{ijq}$ be the value of environmental covariate $q$ ($q = 1,\dots,Q$) for line $j$ in environment $i$, both treated as fixed. Define a random genetic score and a random environmental score
+Let $x_{jm}$ be the genotype of line $j$ at marker $m$ ($m = 1,\dots,p$), and let $W_{ijq}$ be the value of environmental covariate $q$ ($q = 1,\dots,Q$) for line $j$ in environment $i$, both treated as fixed, with the genotypes centered and scaled as in the genomic relationship matrix, $x_{jm} = (c_{jm} - 2f_m)/\sqrt{2f_m(1-f_m)}$ for the allele count $c_{jm}$ and allele frequency $f_m \in (0,1)$, and with $\Omega_{ij,i'j'} \propto \sum_{q} W_{ijq}W_{i'j'q}$ (assumed here; source not consulted). Define a random genetic score and a random environmental score
 
 $$\tilde g_j = \sum_{m=1}^{p} x_{jm}\tilde b_m, \qquad \tilde w_{ij} = \sum_{q=1}^{Q} W_{ijq}\tilde\gamma_q ,$$
 
