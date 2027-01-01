@@ -44,6 +44,10 @@ reading $u$, each state receiving the preceding state's output. Separate the bij
 finite length from the splitting of the output at $|u|$. Extend the length-preserving bijection
 to $Q^*\cup Q^\omega$ by considering compatible finite prefixes of state sequences.
 
+The source states without proof (D'Angeli, Francoeur, Rodaro and Wächter, 2022, §2, Fact 2.3,
+arXiv p. 8) that, for every complete and reversible S-automaton and every $u\in\Sigma^*$, the map
+$\boldsymbol p\mapsto\boldsymbol p\cdot u$ on $Q^*\cup Q^\omega$ is a length-preserving bijection.
+
 ## Sources
 
 - Daniele D'Angeli, Dominik Francoeur, Emanuele Rodaro and Jan Philipp Wächter, "On the orbits of automaton semigroups and groups", *Algebra and Discrete Mathematics* 33(1), 2022, pp. 1–29, doi:[10.12958/adm1692](https://doi.org/10.12958/adm1692), [arXiv:2007.10273v1](https://arxiv.org/abs/2007.10273v1), §4, Proposition 4.1 and its proof (not read; unverified), for the periodic finite-orbit conclusion.
