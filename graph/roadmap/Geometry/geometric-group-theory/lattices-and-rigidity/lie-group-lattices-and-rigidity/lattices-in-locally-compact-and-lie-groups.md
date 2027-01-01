@@ -1,22 +1,12 @@
 # Lattices in locally compact and Lie groups
 
-A lattice $\Gamma$ in a locally compact group $G$ is a discrete subgroup such that the quotient $G / \Gamma$ carries a finite $G$-invariant Borel measure; it is uniform (cocompact) if $G / \Gamma$ is compact and nonuniform otherwise, and a lattice in a semisimple Lie group is irreducible if every noncompact closed normal subgroup times $\Gamma$ is dense.
-
 Let $G$ be a locally compact second-countable Hausdorff group (for instance, a real Lie group) with a left Haar measure $\mu$.
 
 **Definition (Lattices).**
 
-1. A subgroup $\Gamma \le G$ is a **lattice** in $G$ if $\Gamma$ is discrete in $G$ and the homogeneous space $G / \Gamma$ carries a finite $G$-invariant regular Borel measure.
+1. A subgroup $\Gamma \le G$ is a **lattice** in $G$ if $\Gamma$ is discrete in $G$ and the homogeneous space $G / \Gamma$ carries a nonzero finite $G$-invariant regular Borel measure.
 2. A lattice $\Gamma \le G$ is **uniform (cocompact)** if $G / \Gamma$ is compact, and **nonuniform** otherwise.
-3. If $G$ is a semisimple Lie group, a lattice $\Gamma \le G$ is **irreducible** if $\Gamma N$ is dense in $G$ for every noncompact closed normal subgroup $N$ of the identity component $G^\circ$ (and $G$ is not compact).
-
-## Depends on
-
-- [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
-
-## Proof depends on
-
-None.
+3. If $G$ is a semisimple Lie group, that is, a finite-dimensional real Lie group with semisimple Lie algebra, a lattice $\Gamma \le G$ is **irreducible** if $\Gamma N$ is dense in $G$ for every noncompact closed normal subgroup $N$ of the identity component $G^\circ$ (and $G$ is not compact).
 
 ## Sources
 

@@ -15,7 +15,7 @@ for each integer $k \ge 2$, let $G_k$ consist of the motions with $k_g \ge k$.
 
 Each quadruple in $Q(P)$ determines exactly one such motion with $g(a)=c$ and $g(b)=d$.
 The set $G_2$ is finite, and each $g \in G_2$ has exactly $k_g(k_g-1)$ quadruples in
-its fiber. In particular,
+its fiber. Moreover,
 
 $$
 \Delta(P)\,|Q(P)| \ge n^2(n-1)^2,
@@ -23,15 +23,7 @@ $$
 |Q(P)| = \sum_{g\in G_2} k_g(k_g-1) = \sum_{k=2}^{n}(2k-2)|G_k|.
 $$
 
-## Depends on
-
-- [Distance set of a finite point set](../../../../part-01/distinct-and-unit-distances/distance-set.md)
-- [Number of distinct distances](../../../../part-01/distinct-and-unit-distances/distinct-distances.md)
-
-## Proof depends on
-
-- [Cauchy–Schwarz for finite sums](../../../../../../Algebra/big-operators/cauchy-schwarz-for-finite-sums/statement.md)
-- [The circle acts by real-linear isometries](../../../../../../Analysis/complex-analysis/rotations-by-unit-complex-numbers/the-circle-acts-by-real-linear-isometries.md)
+See [Distance set of a finite point set](../../../../part-01/distinct-and-unit-distances/distance-set.md) and [Number of distinct distances](../../../../part-01/distinct-and-unit-distances/distinct-distances.md) for $\Delta(P)$.
 
 ## Related topics
 

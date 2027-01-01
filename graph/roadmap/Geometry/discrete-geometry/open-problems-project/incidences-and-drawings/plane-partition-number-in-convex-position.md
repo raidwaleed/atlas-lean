@@ -1,16 +1,18 @@
 # Plane partitions of complete convex geometric graphs
 
-Let $P$ consist of $n=2m$ points in convex position in the plane, with $m\ge 2$ and no three points collinear. The minimum number of plane subgraphs partitioning the edges of the complete geometric graph on this fixed $P$ is $m$. Equivalently, the proper-crossing conflict graph $X(P)$ has chromatic number $m$.
+Let $P$ consist of $n=2m$ points in convex position in the plane, with $m\ge 2$ and no three points collinear. The proper-crossing conflict graph $X(P)$ has chromatic number $m$: its vertices are the edges of the complete geometric graph on $P$, two of them adjacent when they cross properly.
 
-## Depends on
+See [The proper-crossing conflict graph of a complete geometric graph](proper-crossing-conflict-graph.md) for $X(P)$ and [Sets containing a convex $n$-gon](../../part-01/convex-and-general-position-of-point-sets/has-convex-ngon.md) for convex position.
 
-- [The proper-crossing conflict graph of a complete geometric graph](proper-crossing-conflict-graph.md)
-- [Sets containing a convex $n$-gon](../../part-01/convex-and-general-position-of-point-sets/has-convex-ngon.md), with the whole set in convex position.
-- [Convex polygons](../../part-01/convex-and-general-position-of-point-sets/is-convex-polygon.md), for the distinction between boundary edges and diagonals and the cyclic order.
-
-## Proof depends on
+## Proof sketch
 
 Bernhart and Kainen's Theorem 3.3 counts noncrossing diagonals per page. Their Theorem 3.4 gives the matching book embedding. Bose et al. identify the pages with plane subgraphs of a convex drawing and show that crossings depend only on its cyclic vertex order.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+The minimum number of plane subgraphs partitioning the edges of the complete geometric graph on this fixed $P$ is $m$, since a proper colouring of $X(P)$ is the same as a partition of the edges into plane subgraphs.
 
 ## Sources
 

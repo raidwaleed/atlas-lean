@@ -2,17 +2,11 @@
 
 Let $\omega$ be a circle in the Euclidean plane, let $P \ne Q$ be points of $\omega$ and let $M$ be the midpoint of the chord $PQ$. Let $A, B, C, D$ be points of $\omega$ with $A \ne B$, $C \ne D$, such that $M$ lies on the lines $AB$ and $CD$ and the lines $AB$, $CD$ and $PQ$ are pairwise distinct. If $X$ is a common point of the lines $AD$ and $PQ$ and $Y$ is a common point of the lines $BC$ and $PQ$, then $M$ is the midpoint of $XY$.
 
-The points $A, B, C, D$ are pairwise distinct, as $M$ lies inside $\omega$, so the lines $AD$ and $BC$ exist. The statement also covers $X$ and $Y$ outside the segment $PQ$, the form in which the theorem is a statement about the complete quadrangle $ABCD$.
+## Remarks
 
-Proof sketch: drop perpendiculars from $X$ and $Y$ to $AB$ and $CD$; the similar right triangles at $M$, $A$, $B$, $C$, $D$ and the power of $X$ and $Y$ along $PQ$, which Mathlib proves as the intersecting-chords theorem, give $MX = MY$; the full-line form follows the same way with signed lengths.
+A classical proof, which the Lean proof does not follow: drop perpendiculars from $X$ and $Y$ to $AB$ and $CD$; the similar right triangles at $M$, $A$, $B$, $C$, $D$ and the power of $X$ and $Y$ along $PQ$, which Mathlib proves as the intersecting-chords theorem, give $MX = MY$; the full-line form follows the same way with signed lengths. If a foot is one of these four points or $M$, a triangle degenerates; such a case follows from the others by continuity. This is not part of the formal statement.
 
-## Depends on
-
-None among the pages; the statement uses only points, lines and one circle.
-
-## Proof depends on
-
-None among the pages; the proof sketch above uses the intersecting-chords theorem, which Mathlib proves.
+The points $A, B, C, D$ are pairwise distinct, as $M$ lies inside $\omega$, so the lines $AD$ and $BC$ exist. The statement also covers $X$ and $Y$ outside the segment $PQ$, the form in which the theorem is a statement about the complete quadrangle $ABCD$. These remarks are not part of the formal statement.
 
 ## Sources
 

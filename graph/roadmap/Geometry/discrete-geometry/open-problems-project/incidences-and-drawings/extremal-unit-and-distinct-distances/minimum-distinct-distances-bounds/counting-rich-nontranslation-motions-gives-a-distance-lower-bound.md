@@ -23,18 +23,10 @@ $$
 \Delta(P) \ge \frac{n}{4(1+2C\log n)}.
 $$
 
-If the hypothesis holds with the same $C$ for all such sets $P$, the resulting lower
-bound on the number of distinct positive distances is $\Omega(n/\log n)$ uniformly in $P$.
+If the hypothesis holds with the same $C>0$ for all such sets $P$, there is $c>0$ with
+$\Delta(P)\ge c\,n/\log n$ for every set $P$ of $n\ge2$ points in the plane.
 
-## Depends on
-
-- [Distance set of a finite point set](../../../../part-01/distinct-and-unit-distances/distance-set.md)
-- [Number of distinct distances](../../../../part-01/distinct-and-unit-distances/distinct-distances.md)
-
-## Proof depends on
-
-- [Ordered distance energy and rigid motion fibers](ordered-distance-energy-and-rigid-motion-fibers.md)
-- [Linear upper bound for $\log(1-x)$](../../../../../../Analysis/inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/log-one-sub-le-neg.md)
+See [Distance set of a finite point set](../../../../part-01/distinct-and-unit-distances/distance-set.md) and [Number of distinct distances](../../../../part-01/distinct-and-unit-distances/distinct-distances.md) for $\Delta(P)$.
 
 ## Sources
 
