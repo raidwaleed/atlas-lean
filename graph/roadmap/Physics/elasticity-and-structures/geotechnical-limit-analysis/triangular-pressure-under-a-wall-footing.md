@@ -26,6 +26,10 @@ $$
 
 The first integral is the force and the second is the moment about the toe.
 
+## Remarks
+
+The model assumes that the interface carries compression but no tension; the pressure $q$ above is nonnegative. This is not part of the definition.
+
 ## Sources
 
 - U.S. Army Corps of Engineers, [*Retaining and Flood Walls*](https://www.publications.usace.army.mil/portals/76/publications/engineermanuals/em_1110-2-2502.pdf), EM 1110-2-2502, 29 September 1989, §3-9a–b, pp. 3-9 and 3-11, and Glossary, Kern, for equilibrium, the effective normal resultant at the centroid, linear pressure, the middle third and the triangular pressure diagram with compression from the toe.

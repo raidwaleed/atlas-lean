@@ -12,6 +12,10 @@ In particular, since $0<3(B/2-|e|)<B$, there is exactly one equilibrium pair.
 
 Let $d=B/2-|e|$. By [Resultant of a triangular pressure diagram](resultant-of-a-triangular-pressure-diagram.md), the two equilibrium equations are $Pb/2=N$ and $Pb^2/6=Nd$. The left side of the second is $(Pb/2)(b/3)$. As $N>0$, the two equations hold if and only if $Pb/2=N$ and $b/3=d$, that is, $P=2N/b$ and $b=3d$.
 
+## Remarks
+
+The load resultant here is given. Determining uplift and its effect on the resultant requires a separate model. The pressure calculation does not give a bearing capacity; see [Bearing capacity by limit analysis](bearing-capacity-by-limit-analysis.md). This is not part of the formal statement.
+
 ## Related results
 
 - [Kern rule for eccentrically loaded footings](../kern-condition-iff.md)
