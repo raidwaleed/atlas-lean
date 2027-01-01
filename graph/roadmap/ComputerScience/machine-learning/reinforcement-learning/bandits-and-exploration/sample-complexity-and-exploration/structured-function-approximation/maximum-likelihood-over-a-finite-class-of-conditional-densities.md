@@ -30,7 +30,7 @@ For each $f\in\mathcal F$ apply Markov's inequality at level $|\mathcal F|/\delt
 
 ## Related topics
 
-- [Maximum likelihood over a finite family is Hellinger-consistent at rate exp(-n r^2)](../../../../../../Probability/statistical-estimation/minimax-lower-bounds/robust-hypothesis-selection/finite-family-mle-hellinger-bound.md): independent data from one of finitely many laws on a countable set.
+- [Hellinger bound for maximum likelihood in a well-specified finite family](../../../../../../Probability/statistical-estimation/minimax-lower-bounds/robust-hypothesis-selection/finite-family-mle-hellinger-bound.md): independent data from one of finitely many laws on a countable set.
 
 ## Sources
 

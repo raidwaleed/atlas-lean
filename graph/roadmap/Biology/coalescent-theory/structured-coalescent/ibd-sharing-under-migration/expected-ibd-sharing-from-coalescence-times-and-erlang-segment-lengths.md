@@ -10,7 +10,7 @@ Three consequences follow from the same quantity. Since $f(\ell \mid t)$ is the 
 
 ## Depends on
 
-- [Arrival times of exponential interarrivals are Erlang](../../../../Probability/point-processes/poisson-processes/has-law-arrival-time.md)
+- [Erlang law of arrival times with independent exponential interarrivals of a common rate](../../../../Probability/point-processes/poisson-processes/has-law-arrival-time.md)
 - [Wright–Fisher coalescence times converge to exponential laws](../../kingman-s-coalescent-and-watterson-s-estimator/tendsto-no-coal-prob-pow-floor.md)
 
 ## Expansion

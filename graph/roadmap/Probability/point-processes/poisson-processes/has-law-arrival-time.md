@@ -1,4 +1,4 @@
-# Arrival times of exponential interarrivals are Erlang
+# Erlang law of arrival times with independent exponential interarrivals of a common rate
 
 Let $r > 0$ and let $T_0, T_1, \dots$ be independent random variables, each with the exponential
 law of rate $r$. Then for every $n \in \mathbb{N}$ the arrival time
