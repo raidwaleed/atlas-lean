@@ -26,6 +26,10 @@ where $\lVert \cdot \rVert$ is the length of an encoding. The time is measured o
 - [Join trees of acyclic conjunctive queries can be computed in linear time](../tractable-conjunctive-queries/join-processing-proof-ingredients/join-trees-of-acyclic-cqs-in-linear-time.md)
 - [Yannakakis' algorithm for acyclic join queries](yannakakis-algorithm-for-acyclic-join-queries.md)
 
+## Remarks
+
+The [prefix enumerator](projected-cq-prefix-enumeration-and-correctness.md) gives an output-polynomial bound by another algorithm, which is not that of the sources below. Let $Q$ be a safe acyclic conjunctive query with a supplied join tree of size polynomial in $\lVert Q \rVert$, and $D$ a finite relational instance. The prefix enumerator, which extends retained prefixes of head tuples by active-domain values and keeps those whose residual Boolean query is nonempty, computes the answer relation $Q(D)$ in time polynomial in $\lVert Q \rVert + \lVert D \rVert + \lVert Q(D) \rVert$. The bound combines the [call bound of the prefix search](attempted-extension-bound-for-projected-prefix-search.md) with a polynomial-time Boolean evaluator for acyclic queries, and charges filtering, tuple comparison, active-domain operations and output writing explicitly. It is a sufficient output-polynomial bound; it claims neither time linear in the output nor a delay bound.
+
 ## Sources
 
 - S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995 (authors' web edition), Corollary 6.4.6 and its proof, p. 134 (a projection of an acyclic join is computed in time polynomial in the query, the input and the output; credited to Yannakakis in the bibliographic notes, p. 136). <http://webdam.inria.fr/Alice/pdfs/all.pdf>
