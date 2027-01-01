@@ -79,7 +79,7 @@ the assumed inputs (Pollack [Po17] Theorem 1.3 and a weakened
 Mertens third theorem) and the conditional deduction (formalised in
 [Or26]) are unregistered companions. -/
 
-/-- Pollack's upper bound exponent for the first prime nonresidues. -/
+/-- Pollack's upper bound for the first prime residues. -/
 noncomputable def residuePrimeUpperBound (m : ℕ) (ε : ℝ) : ℝ := (m : ℝ) ^ ((1 / 4 : ℝ) + ε)
 
 /-- The primes `ℓ ≤ m^{1/4+ε}` with `χ(ℓ) = 1`. -/
