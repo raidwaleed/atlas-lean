@@ -13,6 +13,12 @@ Then every listed arc has its reverse listed, and $P$ fails
 [$2$-consistency](kconsistent.md) and hence [strong $2$-consistency](strongly-kconsistent.md).
 The assignment $x=0$ has no extension to $y$ satisfying both arcs.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Check that the two constraints violate symmetry and that each value has support on its
+outgoing arc (the same value from $x$, the opposite value from $y$). Verify that $x=0$ alone is a partial solution and that neither value of $y$
+extends it to a solution of both constraints: one requires $y=0$ and the other requires $y=1$.
+
 ## Sources
 
 - The linked pages supply the definitions. The counterexample and its proof are derived here.

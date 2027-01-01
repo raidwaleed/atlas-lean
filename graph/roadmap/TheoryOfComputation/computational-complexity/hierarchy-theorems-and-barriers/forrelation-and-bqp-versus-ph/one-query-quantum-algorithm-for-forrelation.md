@@ -13,6 +13,10 @@ A bit-oracle query XORs the complement of the Boolean output into the answer qub
 
 $$\frac{1+\Phi(f,g)}{2}.$$
 
+## Proof sketch
+
+For the two-query algorithm, prepare $N^{-1/2}\sum_x |x\rangle$ and a selector in $|+\rangle$. On one selector branch apply the phase oracle for $f$, apply $H^{\otimes n}$, apply the phase oracle for $g$, and interfere this branch with the unchanged uniform branch by a Hadamard on the selector. Each controlled phase query uses the bit oracle with the answer qubit in $|-\rangle$ on the active branch and $|+\rangle$ on the other, undoing this preparation afterwards. The overlap equals $N^{-3/2}\sum_{x,y} f(x)(-1)^{x\cdot y}g(y) = \Phi(f,g)$, so the test accepts with probability $(1 + \Phi)/2$.
+
 ## Sources
 
 - Scott Aaronson, Andris Ambainis, "Forrelation: a problem that optimally separates quantum from classical computing", SIAM Journal on Computing 47(3) (2018), STOC (2015); arXiv:1411.5729.

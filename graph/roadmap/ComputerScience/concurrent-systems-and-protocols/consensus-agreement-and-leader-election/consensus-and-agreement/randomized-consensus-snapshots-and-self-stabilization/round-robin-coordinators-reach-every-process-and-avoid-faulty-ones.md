@@ -8,6 +8,10 @@ with $s \le r < s + n$. Moreover, let $t < n$ be a natural number and let $F$ be
 at most $t$ processes, the faulty ones. Then, for every $s \in \mathbb{N}$, some round $r$ with
 $s \le r < s + t + 1$ has a coordinator that is not in $F$.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Consecutive rounds visit distinct positions of $L$ until all $n$ have been visited; $t + 1$ consecutive rounds name $t + 1$ distinct processes, not all faulty, by pigeonhole.
+
 ## Sources
 
 - Both window bounds are derived here for the zero-based list schedule.

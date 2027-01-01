@@ -11,6 +11,10 @@ the average of $f$ over the $D$ labels at $v$, counting neighbours with multipli
 
 When $V$ has one vertex, every function is constant and $\frac1D A$ is the $1 \times 1$ matrix $(1)$.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Assume $Wf=f$ and let $v$ maximize $f$. Since $f(v)$ is the average of the values at its neighbours, all of which are at most $f(v)$, every neighbour attains the maximum too. Connectivity propagates the maximum to every vertex. Conversely, constants are fixed. The rotation involution makes $W$ symmetric, so the dimension of this eigenspace, one, is also the algebraic multiplicity of $1$.
+
 ## Remarks
 
 The source's claims beyond the statement above. For a finite undirected $d$-regular graph with $d>0$ and $n\ge 2$ vertices whose adjacency matrix has eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_n$, the top eigenvalue is $\lambda_1 = d$ with a constant eigenvector, and the graph is connected if and only if $\lambda_1 > \lambda_2$ (Hoory, Linial and Wigderson, §2.3, p. 453). The normalized adjacency matrix $\frac1d A$ is the transition matrix of the random walk, and the uniform distribution is stationary for it (§3.1, p. 459).

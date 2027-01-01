@@ -6,15 +6,15 @@ $$
 \mathrm{dist}\Big(\frac1T \sum_{t<T} m(p_t, q),\ S\Big) \ge \delta .
 $$
 
-## Expansion
+## Proof sketch
 
-Statement prerequisites:
+Alternatively, take $q$ without a response. The set $C = \{m(p,q) : p \in \Delta(I)\}$ is compact and convex and disjoint from the closed set $S$, so it has positive distance $\delta$ from $S$. Any average of points of $C$ lies in $C$ by convexity, hence stays at distance at least $\delta$.
 
-- [Blackwell's characterization: response condition iff every containing halfspace is forceable](blackwell-response-halfspace-equivalence.md)
+The proof uses [Blackwell's characterization: response condition iff every containing halfspace is forceable](blackwell-response-halfspace-equivalence.md).
 
-Proof prerequisites:
+## Remarks
 
-- [Blackwell's characterization: response condition iff every containing halfspace is forceable](blackwell-response-halfspace-equivalence.md)
+The statement uses [Blackwell's characterization: response condition iff every containing halfspace is forceable](blackwell-response-halfspace-equivalence.md).
 
 ## Sources
 

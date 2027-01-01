@@ -20,6 +20,10 @@ $$
 
 where $\alpha^n$ is $n$ copies of $\alpha$; its derivations are well-founded but possibly infinite trees. Cut admissibility in $\mathbf{ACT}_\omega$ and the inclusion of $\mathbf{ACT}$ in $\mathbf{ACT}_\omega$ are on the pages [Admissibility of cut in ACTω](omega-cut.md) and [Syntactic inclusion of ACT in ACTω](act-subset-omega.md).
 
+## Remarks
+
+$\mathbf{ACT}$ is recursively enumerable, being given by finitary rules. Buszkowski and Palka (2007) proved that $\mathbf{ACT}_\omega$ is $\Pi^0_1$-complete. The cut-admissibility result linked above concerns $\mathbf{ACT}_\omega$, not $\mathbf{ACT}$.
+
 ## Sources
 
 - S. Kuznetsov, "Action logic is undecidable", *ACM Transactions on Computational Logic* 22(2):1–26, 2021, doi:10.1145/3445810; read as arXiv:1912.11273v1, <https://arxiv.org/abs/1912.11273v1>: Section 1.2 (the calculi $\mathbf{MALC}$, $\mathbf{ACT}$ and $\mathbf{ACT}_\omega$) and Section 1.1 (the algebraic semantics).

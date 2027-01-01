@@ -8,6 +8,10 @@ Let a group $G$ act on a set $A$ of atoms, on a set $X$ (the ambient carrier) an
 
 The set of states may be empty and need not be invariant under all of $G$.
 
+## Remarks
+
+With the trivial action on states and propositions every orbit is a singleton, so a classical Kripke model is an atomic one, and it is orbit-finite exactly when its state set is finite. The atomic μ-calculus, atomic CTL* and atomic LTL are interpreted over these models.
+
 ## Related topics
 
 - [Atomic Kripke models on sets with atoms](atomic-kripke-models-on-sets-with-atoms.md)

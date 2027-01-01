@@ -18,6 +18,8 @@ The source's claims beyond the statement above. The [commutative case](../matrix
 
 [Background and the generalised commutative case](README.md#context).
 
+In the commutative case the problem is decidable, even in a generalized form with complex algebraic entries and with the source's algebraic linear constraints on the real and imaginary parts of the $t_i$; the source reduces it to a linear-exponential problem and then to integer programming with linear forms in logarithms, using theorems of Baker, Kronecker, Lindemann and Masser.
+
 ## Sources
 
 - Joël Ouaknine, Amaury Pouly, João Sousa-Pinto and James Worrell, "Solvability of Matrix-Exponential Equations", in *Proceedings of the 31st Annual ACM/IEEE Symposium on Logic in Computer Science (LICS 2016)*, ACM, 2016, pp. 798–806, doi:[10.1145/2933575.2934538](https://doi.org/10.1145/2933575.2934538); numbering of arXiv:1601.05002v2 ([arXiv](https://arxiv.org/abs/1601.05002v2)): Section 1.2 (decision problems), the definition of the matrix-exponential problem and of its generalized version, and Theorems 12–14 of Section 4 (the generalized problem with commuting matrices reduces to a linear-exponential problem, which reduces to the algebraic-logarithmic integer programming problem of Definition 6, decided by Theorem 14).

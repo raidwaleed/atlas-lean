@@ -50,6 +50,10 @@ not depend on $R$ (derived here). Neither theorem states a lower bound on the fo
 and the source bounds the running time of its decoding algorithm, not of a machine in the model
 and encoding above: the exact statement above remains to be proved.
 
+## Proof sketch
+
+In the source's construction, $q$ is the field size, $\gamma$ a primitive element and $f$ a message polynomial of degree below $q-1$. For $t$ interpolation variables, fit a nonzero polynomial $Q(X,Y_1,\ldots,Y_t)$ of suitably bounded weighted degree, with each $Y_i$-degree below $q$, to the prescribed multiplicity at the evaluation point and the $t$ consecutive received symbols of each window within a folded block. Sufficient agreement forces $Q(X,f(X),f(\gamma X),\ldots,f(\gamma^{t-1}X))$ to vanish identically (Lemma 4.1). After removing common factors of $X^{q-1}-\gamma$ and reducing modulo that polynomial, the identity $f(\gamma X)\equiv f(X)^q$ turns candidate recovery into root finding for a nonzero univariate polynomial of degree at most $q^t$ (Section 4, after Lemma 4.1).
+
 ## See also
 
 - [Guruswami–Sudan list decoding](../../list-decoding-bounds/list-decoding/exists-interpolant-dvd.md)

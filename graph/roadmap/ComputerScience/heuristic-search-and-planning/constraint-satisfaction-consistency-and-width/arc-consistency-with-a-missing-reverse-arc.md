@@ -13,6 +13,12 @@ Then $P$ is [symmetric](../ac-3-algorithm/symmetric.md), the domains are
 [$2$-consistency](kconsistent.md) and hence [strong $2$-consistency](strongly-kconsistent.md).
 The assignment $y=1$ has no extension to $x$ satisfying the listed arc.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Check symmetry on all ordered pairs, including the unlisted reverse arc. Verify support
+for each value of $x$ on the listed arc using $y=0$, and check that $y=1$ alone is a partial solution
+with no extension to $x$.
+
 ## Sources
 
 - The linked pages supply the definitions. The counterexample and its proof are derived here.

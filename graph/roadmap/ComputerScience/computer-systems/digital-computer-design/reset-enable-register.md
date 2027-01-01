@@ -8,6 +8,10 @@ $$
 
 Here $0$ is the all-zero word of width $w$. Time is discrete: the step from $n$ to $n + 1$ is a rising edge when the clock is low at $n$ and high at $n + 1$, and reset, enable and data are sampled at $n + 1$. Between rising edges the stored word does not change. No power-on value is assumed: the run starts at step $0$ from an arbitrary word $q_0$.
 
+## Remarks
+
+A high reset sampled at a rising edge writes zero even if enable is low and the old word is nonzero. It also writes zero if enable is high and the data word is nonzero. When reset and enable are both low, the data bus may carry a different word without changing the stored one. A reset pulse entirely between sampling edges does not clear this register. These are different behaviors from an asynchronous clear or an enable that gates the reset.
+
 ## Sources
 
 - [AMD, *7 Series FPGA and Zynq-7000 SoC Libraries Guide*, UG953 (2023.1), FDRE, “Introduction” and “Logic Table”](https://docs.amd.com/r/2023.1-English/ug953-vivado-7series-libraries/FDRE?contentId=dAJLf6ofd61o13t9DiJlRQ): the three rows specify reset, hold and load for one bit. Only the clocked input behavior is used, not the device's configuration or power-on behavior.

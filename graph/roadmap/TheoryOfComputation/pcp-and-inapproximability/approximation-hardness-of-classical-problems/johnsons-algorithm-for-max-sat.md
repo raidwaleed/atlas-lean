@@ -13,6 +13,10 @@ For every encoded instance whose variable indices are all below $|u|$:
 - if every clause has at most three literals, then for every assignment $a$ no longer than the input, the MAX-3SAT objective at $a$ equals the number of clauses satisfied when variable $i$ takes the value $a_i$, read as false when $i$ is at least the length of $a$;
 - if every clause is a list of length three whose entries are pairwise distinct, the MAX-3SAT objective at the output is at least $7/8$ times the number of clauses, and at least $7/8$ times the MAX-3SAT objective at any assignment no longer than the input.
 
+## Proof sketch
+
+A uniformly random assignment satisfies a clause with at least $k$ distinct signed literals with probability at least $1 - 2^{-k}$ (a complementary pair makes satisfaction certain). Fixing the variables one by one, always choosing the value that does not decrease the conditional expectation of the number of satisfied clauses, ends at an assignment at least as good as the expectation.
+
 ## Sources
 
 - D. S. Johnson, "Approximation Algorithms for Combinatorial Problems", Journal of Computer and System Sciences 9(3), 1974.

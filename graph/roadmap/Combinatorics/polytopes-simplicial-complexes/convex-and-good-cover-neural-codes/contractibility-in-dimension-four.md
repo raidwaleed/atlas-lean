@@ -2,17 +2,17 @@
 
 There is no algorithm that takes a finite simplicial complex $\Delta$ of dimension four, given by its list of faces, and always decides whether its geometric realization $|\Delta|$ is contractible. In particular, allowing all inputs of dimension at most four does not give a decidable problem.
 
-## Expansion
+## Proof sketch
 
-Statement prerequisites:
+Novikov's construction supplies a computable family of triangulated acyclic manifolds with nonempty boundary in dimension five for which contractibility would decide whether the fundamental group is trivial, an undecidable test on this family. Tancer explains how to lower the dimension: in these triangulations one can successively collapse the 5-simplices across free 4-faces until none remain. The collapses preserve the homotopy type. If the resulting dimension is less than four, attach a $4$-simplex at a vertex without changing the homotopy type. The reduction concerns contractibility of the resulting complexes, not whether they collapse to a point.
 
-- [Finite abstract simplicial complex](../rational-homology-of-simplicial-complexes/is-simplicial-complex.md)
-- [Contractible space](../../../Topology/algebraic-topology/homotopy-theory/contractibility-and-local-contractibility/contractible-space.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+The proof uses [Elementary collapses](../../../TheoryOfComputation/np-completeness/number-and-packing-problems/geometric-topological-and-algebraic-problems/elementary-collapse.md).
 
-Proof prerequisites:
+## Remarks
 
-- [Elementary collapses](../../../TheoryOfComputation/np-completeness/number-and-packing-problems/geometric-topological-and-algebraic-problems/elementary-collapse.md)
+In Appendix A of the 2015 preprint version, Tancer records the contractibility problem for complexes of dimension at most two or at most three as open. The dimension-four reduction uses neither of these lower-dimensional cases.
+
+The statement uses [Finite abstract simplicial complex](../rational-homology-of-simplicial-complexes/is-simplicial-complex.md), [Contractible space](../../../Topology/algebraic-topology/homotopy-theory/contractibility-and-local-contractibility/contractible-space.md) and [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Sources
 

@@ -20,6 +20,8 @@ The action lattice is *commutative* when $a \cdot b = b \cdot a$ for all $a, b \
 
 The source's claims beyond the statement above. The source takes commutativity from Pratt's notion of a commutative action algebra, an action algebra whose product satisfies $ab = ba$ (Section 1, pp. 2–3, citing V. Pratt, *Action logic and pure induction*, JELIA 1990, LNAI 478, 1991), and it writes $\mathbf{CommACT}$ and $\mathbf{CommACT}_\omega$ for the commutative counterparts of $\mathbf{ACT}$ and $\mathbf{ACT}_\omega$ (p. 3).
 
+The source writes the second residual $c / b$ as a mirrored $\multimap$.
+
 ## Sources
 
 - S. L. Kuznetsov, "Commutative action logic", *Journal of Logic and Computation* 33(6):1437–1462, 2023, doi:[10.1093/logcom/exac008](https://doi.org/10.1093/logcom/exac008); read as arXiv:2102.11639v1, <https://arxiv.org/abs/2102.11639v1>: Section 1, Definition of action lattice, p. 1, and pp. 2–3.

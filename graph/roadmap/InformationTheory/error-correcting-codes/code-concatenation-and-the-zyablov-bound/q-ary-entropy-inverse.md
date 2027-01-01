@@ -4,6 +4,10 @@ For every integer $q\ge 2$, the base-$q$
 entropy $H_q(p)=p\log_q(q-1)-p\log_q p-(1-p)\log_q(1-p)$, with $0\log_q 0=0$,
 is a continuous strictly increasing bijection from $[0,1-1/q]$ onto $[0,1]$.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Divide the natural-logarithm version by $\ln q>0$ to retain continuity and strict increase on $[0,a_q]$. The endpoints have values $0$ and $1$: at $a_q=(q-1)/q$, use $\log_q a_q=\log_q(q-1)-1$ and $\log_q(1-a_q)=-1$. The intermediate value theorem gives surjectivity onto the stated range, and strict increase gives uniqueness.
+
 ## Remarks
 
 Another page states the inverse of this restriction: [Inverse $q$-ary entropy](qary-entropy-inv.md).

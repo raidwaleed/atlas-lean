@@ -26,6 +26,8 @@ The source's claims beyond the statement above.
 - Coefficient one means that the two laws coincide (§1) (not read; unverified). For every stationary deterministic $\pi$, [$C^\pi = 1$ exactly when $\mu = d^\pi$](single-policy-concentrability-eq-one-iff.md); [a finite $C$ bounds $C^\pi$ exactly when $d^\pi \le C\mu$ pointwise](single-policy-concentrability-le-iff.md); and [$C^\pi$ is finite exactly when every pair with $\mu(s,a)=0$ has $d^\pi(s,a)=0$](single-policy-concentrability-lt-top-iff.md).
 - At the normalized discounted occupancy of a deterministic policy from a fixed initial state, the coefficient $C^\pi$ bounds the Bellman-consistent distribution-shift coefficient: [single-policy concentrability bounds the Bellman-consistent coefficient at the occupancy](bellman-consistent-distribution-shift-oc.md).
 
+The occupancy here is the existing state-action occupancy with the deterministic policy viewed as a row-stochastic matrix and the initial weighting $\rho$. Rashidinejad et al. single out $C^\star$ (the coefficient for an optimal policy) as the smallest of the usual coverage coefficients, and use it to interpolate between imitation learning ($C^\star=1$) and offline learning allowing greater distribution mismatch (large $C^\star$).
+
 ## Related topics
 
 - [Concentrability coefficient over admissible distributions](concentrability-over-admissible-distributions.md)

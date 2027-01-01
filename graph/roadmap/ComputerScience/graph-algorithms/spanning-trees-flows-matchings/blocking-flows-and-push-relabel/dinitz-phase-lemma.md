@@ -7,6 +7,10 @@ Let $c$ be natural-number capacities on the ordered pairs of the vertex set $V =
 
 For $T = 0$, part 2 has no hypothesis left. The set $V$ is nonempty, since it contains $s$. If $s = t$, no $g$ is a blocking flow, so part 1, and part 2 with $T \ge 1$, have no instance.
 
+## Proof sketch
+
+Arcs created in $N_{f'}$ go from level $i+1$ to level $i$, so residual distances do not decrease; an $s$-$t$ path of the old length would lie in $L_f$ and avoid every saturated arc, contradicting blocking.
+
 ## Sources
 
 - E. A. Dinic, "Algorithm for Solution of a Problem of Maximum Flow in Networks with Power Estimation", Soviet Mathematics Doklady 11, 1970.

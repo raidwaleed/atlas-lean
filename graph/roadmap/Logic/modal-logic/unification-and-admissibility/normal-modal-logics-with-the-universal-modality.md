@@ -18,6 +18,8 @@ The least such logic is $\mathbf{K}_u$, and the least one containing every insta
 
 The source's claims beyond the statement above. For frames $(W, R)$ in which $\Box\psi$ holds at a point when $\psi$ holds at all its $R$-successors, and $\forall\psi$ when $\psi$ holds at every point of $W$, the source recalls as well known, citing Areces, Blackburn and Marx, that $\mathbf{K}_u$ is the set of formulas valid in all frames and $\mathbf{K4}_u$ the set of formulas valid in all transitive frames, and that satisfiability is EXPTIME-complete for $\mathbf{K}_u$ and PSPACE-complete for $\mathbf{K4}_u$ (§2, pp. 3–4, and Fact 2.1, p. 4).
 
+The source states the frame characterizations as well known (Fact 2.1, citing Areces, Blackburn and Marx) and gives no proof; the standard canonical-model argument runs as follows: in the canonical model the relation for $\forall$ is an equivalence relation containing the relation for $\Box$, so restricting to one of its classes gives a model in which $\forall$ is interpreted by the total relation, and for $\mathbf K4_u$ the axiom scheme $\Box\varphi\to\Box\Box\varphi$ makes the $\Box$-relation transitive.
+
 ## Sources
 
 - F. Wolter and M. Zakharyaschev, "Undecidability of the unification and admissibility problems for modal and description logics", *ACM Transactions on Computational Logic* 9(4):1–20, 2008, doi:10.1145/1380572.1380574; read as arXiv:cs/0609052v1, <https://arxiv.org/abs/cs/0609052v1>: Section 2, the definitions of $\mathcal{L}$, $\mathbf{K}_u$ and $\mathbf{K4}_u$, Fact 2.1 and Definition 2.2.

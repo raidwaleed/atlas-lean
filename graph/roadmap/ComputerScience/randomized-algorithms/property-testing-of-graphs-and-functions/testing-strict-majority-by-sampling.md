@@ -4,6 +4,10 @@ Let $L$ be the set of binary strings in which ones form a strict majority. There
 
 In the direct-access cost model, with an ideal uniform-address sampling primitive and $m, t$ precomputed for fixed $\varepsilon$, a run charges five steps per sample (a uniform draw, a direct bit read, a branch, a counter addition and loop control) and one final integer comparison, so exactly $5m + 1$ steps, and its answer agrees with the tester for every input and seed. Charging each step $\lfloor \log_2 n \rfloor + \lfloor \log_2 (m+1) \rfloor + 4$ bit operations, there is a constant $K > 0$, chosen before the input length, such that the total charge is at most $K(\lfloor \log_2 n \rfloor + 1)$ for every such input and seed.
 
+## Proof sketch
+
+Members have density above $1/2$, a margin of $\varepsilon/2$ above the threshold. A string $\varepsilon$-far from $L$ has at most $\lfloor |x|/2 \rfloor - \lfloor \varepsilon|x| \rfloor$ ones (otherwise changing at most $\varepsilon|x|$ zeros to ones reaches a strict majority), so its density is at most $1/2 - \varepsilon + 1/|x| \le 1/2 - 3\varepsilon/4$ when $|x| \ge 4/\varepsilon$, a margin of $\varepsilon/4$ below the threshold. Hoeffding's inequality separates the two cases with $O(1/\varepsilon^2)$ samples.
+
 ## Sources
 
 - O. Goldreich, "Computational Complexity: A Conceptual Perspective", Cambridge University Press, 2008.

@@ -35,6 +35,10 @@ $$
 
 The second congruence is interpreted in the integers.
 
+## Proof sketch
+
+Harvey's proof of Theorem 2 uses $T=t$ and $Q=q$ in the notation above: step 1 returns a representative of $X+Y$ in $[0,2p)$ without overflow because $X+Y<4p<\beta$. Step 2 gives $0<T<4p<\beta$ with $T\equiv X-Y\pmod p$. The precomputed-quotient bound $0\le WT-Qp<Tp/\beta+p$ applies to any $0\le T<\beta$, and $Tp/\beta<4p^{2}/\beta<p$, so $WT-Qp\in[0,2p)$ and equals its residue modulo $\beta$.
+
 ## Remarks
 
 The source's claims beyond the statement above. Harvey describes the frequency-decimation step for a fixed root of unity (§1, p. 2) and implements it in Algorithm 3 (§3).

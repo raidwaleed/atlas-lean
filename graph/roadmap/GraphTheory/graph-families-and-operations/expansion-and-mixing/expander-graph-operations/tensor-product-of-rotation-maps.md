@@ -6,12 +6,13 @@ $$\lambda(G \otimes H) \le \max\{\lambda(G), \lambda(H)\},$$
 
 with equality when both factors have nonempty vertex and label sets; here $\lambda$ is the spectral expansion.
 
-## Expansion
+## Proof sketch
 
-Statement prerequisites:
+If a vertex or label set is empty, the product walk is zero. Otherwise the walk operator factors as $(W_G \otimes I)(I \otimes W_H)$. Split a function of mean zero on $V \times V'$ into its averages over the fibres $\{v\} \times V'$ (a mean-zero function of $v$) and a part of mean zero on every fibre; the first factor contracts the former by $\lambda(G)$ and the second contracts the latter by $\lambda(H)$, the other factor in each case has norm at most one, and the two pieces stay orthogonal. Equality follows by testing on functions depending on one coordinate.
 
-- [Walk Lambda](spectral-expansion.md)
-- [Rotation map of a regular multigraph](../zig-zag-product-and-explicit-expanders/rotation-map.md)
+## Remarks
+
+The statement uses [Walk Lambda](spectral-expansion.md) and [Rotation map of a regular multigraph](../zig-zag-product-and-explicit-expanders/rotation-map.md).
 
 ## Sources
 

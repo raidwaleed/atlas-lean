@@ -14,15 +14,13 @@ where $u$ is the universal role and $i \in I$; $\Box_i C = \neg\Diamond_i\neg C$
 
 **Logics and reasoning.** For a class of frames, such as all frames ($\mathsf{K}^n$) or frames whose relations are equivalence relations ($\mathsf{S5}^n$), $\mathsf{K}^n_{\mathcal{ALCO}_u}$ and $\mathsf{S5}^n_{\mathcal{ALCO}_u}$ denote the language interpreted over interpretations based on frames of that class. An ontology $\mathcal{O}$ is satisfied in $\mathfrak{M}$ if $C^{\mathcal{I}_w} \subseteq D^{\mathcal{I}_w}$ for all $C \sqsubseteq D$ in $\mathcal{O}$ and all worlds $w$. *Concept satisfiability under global ontology* asks, given $C$ and $\mathcal{O}$, whether some interpretation satisfies $\mathcal{O}$ and has $C^{\mathcal{I}_w} \neq \varnothing$ for some world $w$.
 
-## Expansion
+## Remarks
 
 Non-rigid names model descriptions such as "the general chair of the conference", which can refer to different people in different states or to no one.
 
-Statement prerequisites:
+Concept satisfiability for these logics is linked to satisfiability of the one-variable fragment of first-order modal logic with counting.
 
-- [Concept](../alc-description-logic/concept.md)
-- [Interpretation](../alc-description-logic/interpretation.md)
-- [Kripke model](../kripke-semantics/kripke-model.md)
+The statement uses [Concept](../alc-description-logic/concept.md), [Interpretation](../alc-description-logic/interpretation.md) and [Kripke model](../kripke-semantics/kripke-model.md).
 
 ## Sources
 

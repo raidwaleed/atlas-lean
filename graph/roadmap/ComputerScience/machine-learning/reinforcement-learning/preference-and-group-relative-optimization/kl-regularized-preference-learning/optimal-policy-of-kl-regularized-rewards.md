@@ -28,9 +28,19 @@ $\pi_r(y \mid x) = \pi_{\mathrm{ref}}(y \mid x)\, e^{r(x,y)/\beta} / Z(x)$. Then
    $\pi(\cdot \mid x) = \pi_r(\cdot \mid x)$ for every prompt $x$ with $\rho(x) > 0$;
 5. $\pi_r(y \mid x) > 0$ if and only if $\pi_{\mathrm{ref}}(y \mid x) > 0$.
 
+## Proof sketch
+
+Fix $x$ and a distribution $\delta$ supported in the support of $\pi_{\mathrm{ref}}(\cdot \mid x)$. The exponential factors are positive, so $Z(x)>0$ and $\pi_r$ has the same support as $\pi_{\mathrm{ref}}$. Dividing $J_x(\delta)$ by $\beta$ and collecting logarithms, with both sums restricted to $\delta(y)>0$,
+
+$$\sum_y \delta(y)\Bigl(\frac{r(x,y)}{\beta} - \log\frac{\delta(y)}{\pi_{\mathrm{ref}}(y \mid x)}\Bigr) = \sum_y \delta(y) \log\frac{\pi_r(y \mid x)\, Z(x)}{\delta(y)} = \log Z(x) - \mathrm{KL}\bigl(\delta \,\|\, \pi_r(\cdot \mid x)\bigr),$$
+
+which gives the identity after multiplication by $\beta$. If $\delta$ charges a point outside that support, both divergences are infinite and both sides of the identity are $-\infty$. The partition function $Z(x)$ depends on $x$, $r$, $\beta$ and $\pi_{\mathrm{ref}}$ but not on $\delta$, so maximizing the left side means minimizing $\mathrm{KL}(\delta \,\|\, \pi_r(\cdot \mid x))$, which is nonnegative and vanishes only at $\delta = \pi_r(\cdot \mid x)$ (Gibbs' inequality and its equality case). On the finite set $Y$ this is the Gibbs variational principle for the base measure $\pi_{\mathrm{ref}}(\cdot \mid x)$ and the bounded function $r(x,\cdot)/\beta$, multiplied by $\beta$. Because the objective $J_\beta$ averages the per-prompt objectives with weights $\rho(x)$, a policy is optimal exactly when it is optimal at every prompt of positive probability; at prompts with $\rho(x) = 0$ it is unconstrained.
+
 ## Remarks
 
 The source's claims beyond the statement above. Rafailov and coauthors remark that even with the maximum-likelihood estimate $r_\phi$ of the true reward $r^*$, the partition function $Z(x)$ is costly to estimate, so that this form of the optimal policy is hard to use in practice (Section 4, p. 4).
+
+For a comparison policy $\mu$, preference probabilities $p^*$ and a transform $\Psi$ giving finite rewards, the same closed form, with reward $g(x,y) = \mathbb{E}_{y' \sim \mu(\cdot \mid x)} \Psi(p^*(y \succ y' \mid x))$, gives the closed-form optimum of [Ψ-preference optimization](psi-preference-optimization.md).
 
 ## Sources
 

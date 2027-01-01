@@ -37,6 +37,8 @@ A sequent is derivable in a calculus when it is obtained by finitely many applic
 
 Kanovich et al. (§§3–4) discuss the larger conservative systems, the additive-free fragments and failure of cut admissibility. Read backwards, the 2018 contraction weakens a double bracket to a single one and introduces a stoup copy inside it.
 
+Morrill's full systems have up to 45 connectives; by the subformula property of their cut-free rules, the full systems are conservative over these fragments. Cut is not admissible in the original systems, and the source also studies modified versions with cut elimination. In the 2018 calculus contraction instantiates a parasitic copy of a stoup formula inside a double-bracketed (strong) island, which then becomes single-bracketed, so that the same double bracket cannot immediately be contracted again.
+
 ## Background
 
 - [Derivability in the Lambek calculus](../../../../TheoryOfComputation/np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)

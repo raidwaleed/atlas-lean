@@ -8,6 +8,10 @@ $$
 
 and $|N(T)| < |S| + 2n/2^{|T|}$ except with probability at most $\exp(-2n/4^{|T|})$. Moreover $N(T)$ is independent of the graph induced on the vertices outside $T$, and for every set $U$ of vertices outside $T$ with $\Pr[N(T) = U] > 0$, we have $S \setminus T \subseteq U$ and, conditionally on $N(T) = U$, the graph induced on $U$ is distributed as $G(U, 1/2, S \setminus T)$.
 
+## Proof sketch
+
+Every vertex of $S \setminus T$ survives, and an outside vertex survives exactly when its $|T|$ edges into $T$ are all present; these edge blocks are disjoint across vertices, so the indicators are independent. Hoeffding's inequality gives both upper bounds (take $\varepsilon=n/2^{|T|}$ for the second). Edges not touching $T$ are independent of the exposure determining $N(T)$, so on conditioning they retain the planted graph law.
+
 ## Sources
 
 - Noga Alon, Michael Krivelevich and Benny Sudakov, "Finding a large hidden clique in a random graph", Random Structures & Algorithms 13(3-4), 1998.

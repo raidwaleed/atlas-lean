@@ -18,9 +18,9 @@ The source (Section 2.1) also names properties of a tense logic $L$: $L$ is *con
 
 A property $P$, identified with the set of logics in $\mathrm{NExt}\,L_0$ having it, is *decidable in $\mathrm{NExt}\,L_0$* if the set $\{\varphi : L_0 \oplus \varphi \in P\}$ is decidable (Definition 2.1, in Section 2.2). Only finitely axiomatizable extensions are considered, since otherwise, by a result of Kuznetsov, only trivial properties would be decidable.
 
-## Expansion
-
 For unimodal logics, Thomason and Chagrov showed that Kripke completeness, the finite model property and decidability are undecidable in $\mathrm{NExt}\,\mathsf{K}$ and $\mathrm{NExt}\,\mathsf{K4}$, while all of them are decidable in the lattice of extensions of the tense logic of linear frames (Wolter).
+
+Every finite set of extra axioms can be replaced by the single conjunction, so a finitely axiomatizable extension of $L_0$ has the form $L_0 \oplus \varphi$. If $P$ is undecidable in $\mathrm{NExt}\,(L \oplus \psi)$ for a formula $\psi$, it is undecidable in $\mathrm{NExt}\,L$, because $(L \oplus \psi) \oplus \varphi = L \oplus (\psi \wedge \varphi)$. A decision procedure over $L$ would therefore decide the problem over $L\oplus\psi$ by conjoining $\psi$ to the input.
 
 ## Sources
 

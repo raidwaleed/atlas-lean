@@ -15,6 +15,10 @@ The reachability set contains exactly the configurations reached from $c$ in zer
 
 **Input convention.** A natural number codes itself. Pair two codes $x,y$ by $y^2+x$ if $x<y$ and $x^2+x+y$ otherwise. Tuples associate to the right, keeping the indicated inner pair in each transition. The empty list has code zero; a nonempty list has code one plus the pairing of its head and tail codes. A decider must compute a total function on natural numbers, with input and output in binary, least significant bit first and zero represented by the empty word. On valid inputs it must output $1$ exactly for a yes answer. Its values on other codes are unrestricted.
 
+## Proof sketch
+
+From a deterministic Turing machine $M$ that halts exactly on the inputs it accepts, and that otherwise moves its head arbitrarily far right, and an input $w$, one proof builds one communicating finite-state machine (CFSM) $S(M)$ that is used twice and an initial global state whose channels hold the encoded initial configuration. Each copy is made of cycles through its initial state: it reads the current configuration of $M$ from its input channel, copying symbols to its output channel until it reaches the vicinity of the head, where it emits the vicinity after one step of $M$; the two copies advance the simulation in alternation, and blank-insertion cycles extend the tape. $M$ accepts $w$ iff the reachability tree is finite iff the reachability set is finite. For clause 2, extra initialization cycles act as a one-time mutual exclusion that lets either copy write the initial configuration first, without creating new infinite branches. Systems of two arbitrary CFSMs were already known to be Turing powerful (Brand and Zafiropulo).
+
 ## Remarks
 
 The source's claims beyond the statement above. Finkel and McKenzie construct the machines from cycles through the designated state (§3.1). In the empty-channel case they add two initialization cycles to each copy (§4). They credit Brand and Zafiropulo for the earlier simulation using two machines that need not be identical (§§1, 3.1).

@@ -22,6 +22,17 @@ $$
     \le \frac{2\gamma}{(1-\gamma)^2}\,\varepsilon.
 $$
 
+## Proof sketch
+
+Set $d_n=\|V^*-V_n\|_\infty$. Since $TV^*=V^*$, the triangle inequality,
+the $\gamma$-contraction of $T$, and the step error bound give
+$d_{n+1}\le\gamma d_n+\varepsilon$. Set $b=\varepsilon/(1-\gamma)$ so that
+$\gamma b+\varepsilon=b$. Induction gives $d_n\le \gamma^n d_0+b$.
+Applying Munos's greedy-policy loss estimate (2.3) to $V_n$ and $\pi_n$
+then bounds the nonnegative policy loss by
+$\frac{2\gamma}{1-\gamma}(\gamma^n d_0+b)$. This upper bound tends to
+$\frac{2\gamma}{1-\gamma}b$, giving the claimed bound without assuming the iterates converge.
+
 ## Remarks
 
 The source's claims beyond the statement above. Munos's approximate value

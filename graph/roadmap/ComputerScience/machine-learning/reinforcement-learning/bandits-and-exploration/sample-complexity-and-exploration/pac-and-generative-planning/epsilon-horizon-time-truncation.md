@@ -19,6 +19,10 @@ $$V^\pi(i, T) \le V^\pi(i) \le V^\pi(i, T) + \varepsilon.$$
 
 With no states, both conclusions hold vacuously.
 
+## Proof sketch
+
+The lower bound holds because the payoff means are nonnegative. For the upper bound, fix an infinite path and put $R_j=R(i_j)$; the discounted tail after step $T$ is at most $R_{\max}\gamma^T \sum_{k \ge 0}\gamma^k = R_{\max}\gamma^T/(1-\gamma)$. Reading $\log$ as the natural logarithm, $\gamma^T \le e^{-(1-\gamma)T}$ shows that the stated $T$ makes this at most $\varepsilon$, and averaging the pathwise bound over the path distribution of $\pi$ gives the claim. When $R_{\max} \le \varepsilon(1-\gamma)$ the bound on $T$ is vacuous and every $T \ge 0$ works. PAC-MDP analyses can use the same truncation with $R_{\max} = 1$, using any nonnegative integer horizon at least $H = (1/(1-\gamma))\ln(1/(\varepsilon(1-\gamma)))$.
+
 ## Sources
 
 - [M. Kearns and S. Singh, *Near-Optimal Reinforcement Learning in Polynomial Time* (Section 4, Lemma 2 and its proof, equations (9)–(14), pp. 215–216)](<https://www.cis.upenn.edu/~mkearns/papers/KearnsSinghE3.pdf>), for any policy of their model, whose policies map states to actions (Definition 2, p. 212) and whose payoffs are random, attached to states, with means $R(i)$ between $0$ and $R_{\max}$ through which the returns are defined (Definitions 1 and 4, pp. 211–212); the rewards here are those means. The source defines $V^\pi(i)$ as the limit of the $T$-step returns (p. 213); that this limit exists is derived here. For $R_{\max} = 0$ the source's logarithm is undefined; that case, and the statement for history-dependent randomized policies, restricted to available actions or not, are derived here.

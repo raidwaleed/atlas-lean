@@ -22,6 +22,10 @@ Then:
 
 The hypotheses allow $L$ to be empty ($D = 0$) and $V$ to have at most one element.
 
+## Proof sketch
+
+The inequality $\lambda(G^t) \le \lambda(G)^t$ holds for any operator norm since $W_{G^t} = W_G^t$ and $W_G$ preserves the mean-zero space. For the reverse inequality, self-adjointness makes the second moments $a_s = \mathbb{E}(W_G^s f)^2$ log-convex in $s$, giving $a_0 a_1^t \le a_0^t a_t$; when $\lambda(G)>0$, choosing a mean-zero $f$ nearly extremal for $\lambda(G)$ yields $\lambda(G^t) \ge \lambda(G)^t$.
+
 ## Sources
 
 - O. Reingold, S. Vadhan and A. Wigderson, *Entropy waves, the zig-zag graph product, and new constant-degree expanders*, Ann. of Math. 155 (2002), 157–187, §2.3, p. 168, <https://arxiv.org/pdf/math/0406038v1#page=12> (the arXiv copy carries the journal's pagination): the definition of the $t$-th power by its rotation map, for vertex set $[N]$ and label set $[D]$, and Proposition 2.3, which states that $G^t$ is an $(N, D^t, \lambda^t)$-graph when $G$ is an $(N, D, \lambda)$-graph; its proof says that the normalized adjacency matrix of $G^t$ is the $t$-th power of that of $G$, so that every eigenvalue is raised to the $t$-th power.

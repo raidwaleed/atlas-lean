@@ -16,6 +16,18 @@ Empty initial and intermediate relaxations are allowed. Once the current relaxat
 
 **Theorem.** If $T$ is an enumerative branching proof of integer infeasibility for $K$, then there is a list $L=(a_1,\dots,a_N)$ of vectors in $\mathbb Z^n$ with $\mathrm{CG}(K,L)=\emptyset$ and $N\le2|T|-1$.
 
+## Proof sketch
+
+Stop whenever the relaxation is empty. Otherwise start at the root with branching direction $a$ and push the hyperplane $a \cdot x = b$ backwards through $K$, starting from the maximum of $a \cdot x$ over $K$. A Chvátal–Gomory cut along $a$ first rounds the maximum down to an integer $b$.
+
+If the level is attained after rounding, the child labelled $b$ gives, recursively, cuts emptying the original slice $K\cap\{a\cdot x=b\}$. They also empty the current supporting face by monotonicity under restriction. A lifting lemma for Chvátal–Gomory cuts lifts each of them from the face to a cut on the current relaxation with the same effect on the face, by adding a large multiple of $a$.
+
+Once the face is removed, the next cut along $a$ lowers $b$ by at least one if the relaxation is still nonempty. Repeat until it is empty. An induction over the subtrees rooted at the children of the root bounds the number of cuts by $2|T| - 1$.
+
+The proof uses:
+
+- Lifting Chvátal–Gomory cuts from a supporting face $K\cap\{a\cdot x=b\}$, with $a\in\mathbb Z^n$ and $b\in\mathbb Z$, to $K$, with the same number of cuts and the same effect on the face (source, Lemmas 20 and 30).
+
 ## Remarks
 
 Dadush and Tiwari count cuts, not the bits used to write their integer coefficients (Theorem 4, p. 34:10). For a rational polytope, they distinguish this length bound from a polynomial bound on the size of a certified proof obtained by recompilation (pp. 34:4–34:5). Their formal definition of an enumerative branching proof takes rational lower and upper bounds (Definition 12, p. 34:13).
