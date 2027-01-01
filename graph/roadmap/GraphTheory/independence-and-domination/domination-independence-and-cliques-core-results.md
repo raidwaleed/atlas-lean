@@ -15,15 +15,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Gallai's vertex cover–independence identity and his matching–edge cover identity for graphs without isolated vertices
-2. Ore's theorem that a graph without isolated vertices has a dominating set with at most half its vertices
-3. Reed's bound for domination in graphs of minimum degree three
-4. The domination chain of irredundance, domination, independence and their upper counterparts
-5. Vizing's bound relating domination number, order and size
-6. The Meir–Moon theorem on domination and packing in trees
-7. The Ajtai–Komlós–Szemerédi and Shearer bounds on independent sets in triangle-free graphs
+- Gallai's vertex cover–independence identity: [Max Indep Weight eq total sub min Vertex Cover Weight](vertex-covers/max-indep-weight-eq-total-sub-min-vertex.md), for the integer weight $1$ at every vertex
+- Ore's theorem that a graph without isolated vertices has a dominating set with at most half its vertices: [Ore's bound for the domination number](dominating-sets/ore-bound-for-the-domination-number.md), for finite graphs
+- The domination chain of irredundance, domination, independence and their upper counterparts: [The domination chain](dominating-sets/domination-chain.md), for finite graphs
+- The Meir–Moon theorem on domination and packing in trees: [Covering and packing by distance in finite trees](dominating-sets/covering-and-packing-in-trees.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Gallai's matching–edge cover identity for graphs without isolated vertices
+2. Reed's bound for domination in graphs of minimum degree three; a part, a special case or a related result is on [Domination bound](exists-dominating-card-le.md)
+3. Vizing's bound relating domination number, order and size
+4. The Ajtai–Komlós–Szemerédi and Shearer bounds on independent sets in triangle-free graphs; a part, a special case or a related result is on [Upper bound for R(3, t) (Ajtai–Komlós–Szemerédi, Shearer)](../graph-ramsey-theory/graph-ramsey-numbers/graph-ramsey-three-upper.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
