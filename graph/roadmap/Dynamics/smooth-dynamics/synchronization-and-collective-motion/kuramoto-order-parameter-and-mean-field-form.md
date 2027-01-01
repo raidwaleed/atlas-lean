@@ -4,6 +4,8 @@ For $N \ge 2$ phases $\theta_1, \dots, \theta_N \in \mathbb{R}$, the complex Kur
 
 ## Statement
 
+The order parameter itself needs no equation of motion. For every integer $N \ge 1$ and all real phases $\theta_1(t), \dots, \theta_N(t)$, in radians, on an interval $I$, put $Z(t) = \frac{1}{N} \sum_{j=1}^N e^{\mathrm{i}\theta_j(t)}$. At every $t \in I$ the synchrony $r(t) = |Z(t)|$ lies in $[0, 1]$ by the triangle inequality, and for $N = 1$ it equals $1$. In $Z(t) = r(t) e^{\mathrm{i}\psi(t)}$, $\psi(t)$ is any argument of $Z(t)$ if $r(t) > 0$. If $r(t) = 0$, the equation holds for every real $\psi(t)$, so no value is singled out. The rest of this page is about solutions of the Kuramoto model with $N \ge 2$ phases.
+
 Let $N \ge 2$, $\omega \in \mathbb{R}^N$, and $K \ge 0$, and let $\theta : \mathbb{R} \to \mathbb{R}^N$ solve the finite-$N$ Kuramoto model. Define the **complex order parameter** $Z(\theta) \in \mathbb{C}$ by
 
 $$
