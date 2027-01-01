@@ -6,7 +6,7 @@ Consider an [evidence game](evidence-game.md) with types $T = \{0, 3, 10, 11\}$,
 2. The outcome of this equilibrium is $(7, 3, 7, 7)$, and it is the unique [optimal mechanism outcome](optimal-mechanism-outcome-of-an-evidence-game.md).
 3. The pair in which every type sends $3$ with probability $1$ and $\rho = (0, 6, 5, \tfrac{11}2)$ is an equilibrium that satisfies (A0). For every message $s$ that no type sends, it has $\rho(s) = v(\{r \in T : s \in L(r)\})$. Its outcome is $(6, 6, 6, 6)$.
 
-See [Commitment does not help in evidence games](commitment-does-not-help-in-evidence-games.md) for equilibria that satisfy both (A0) and (P0).
+See [Truth-leaning equilibria give the optimal mechanism outcome in evidence games](commitment-does-not-help-in-evidence-games.md) for equilibria that satisfy both (A0) and (P0).
 
 ## Sources
 

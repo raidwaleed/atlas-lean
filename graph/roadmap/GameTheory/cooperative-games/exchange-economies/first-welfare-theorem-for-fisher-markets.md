@@ -12,7 +12,7 @@ A Pareto improvement $y$ must cost each buyer at least its budget at the equilib
 
 ## Proof depends on
 
-- [Walrasian equilibrium allocations are Pareto efficient](../../../Economics/general-equilibrium/first-welfare-theorem/is-pareto-efficient-of-is-walrasian-equi.md)
+- [First welfare theorem for locally nonsatiated utilities](../../../Economics/general-equilibrium/first-welfare-theorem/is-pareto-efficient-of-is-walrasian-equi.md)
 - [Fisher markets embed into exchange markets](fisher-markets-embed-into-exchange-markets.md)
 
 ## Sources

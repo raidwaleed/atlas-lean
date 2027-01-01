@@ -1,4 +1,4 @@
-# Commitment does not help in evidence games
+# Truth-leaning equilibria give the optimal mechanism outcome in evidence games
 
 In the setting of [Evidence game](evidence-game.md):
 

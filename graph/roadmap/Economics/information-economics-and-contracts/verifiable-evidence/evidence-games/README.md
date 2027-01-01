@@ -12,7 +12,7 @@ An agent with verifiable evidence chooses how much of it to reveal, and a princi
 - [Peaks of mixtures of single-peaked utilities lie between the peaks](peaks-of-mixtures-of-single-peaked-utilities-lie-between-the-peaks.md)
 - [Truth-leaning equilibria exist](truth-leaning-equilibria-exist.md)
 - [Truth-leaning equilibria reward each message at most its value](truth-leaning-equilibria-reward-each-message-at-most-its-value.md)
-- [Commitment does not help in evidence games](commitment-does-not-help-in-evidence-games.md)
+- [Truth-leaning equilibria give the optimal mechanism outcome in evidence games](commitment-does-not-help-in-evidence-games.md)
 - [Examples of evidence games](examples-of-evidence-games.md)
 - [An evidence game equilibrium that fails (A0)](the-equivalence-fails-without-its-assumptions.md)
 - [The equivalence fails with type-dependent preferences](the-equivalence-fails-with-type-dependent-preferences.md)

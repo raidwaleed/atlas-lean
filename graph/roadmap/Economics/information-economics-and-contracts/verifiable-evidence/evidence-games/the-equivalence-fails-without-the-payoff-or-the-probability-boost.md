@@ -11,7 +11,7 @@ An equilibrium of $\Gamma^\varepsilon$ is a pair $(\sigma, \rho)$ that satisfies
 
 For each of the two choices, the games $\Gamma^\varepsilon$ with sufficiently small $\varepsilon$ have equilibria $(\sigma^\varepsilon, \rho^\varepsilon)$ whose outcomes, with entries $\max_{s \in L(t)} \rho^\varepsilon(s)$, converge to $(3, 3, 3, 3)$ as $\varepsilon \to 0$. The vector $(3, 3, 3, 3)$ is not an [optimal mechanism outcome](optimal-mechanism-outcome-of-an-evidence-game.md) of the unperturbed game.
 
-See [Optimal mechanism outcome of a four-type evidence game](optimal-mechanism-outcome-of-a-four-type-evidence-game.md) for the optimal mechanism outcome of this game, and [Commitment does not help in evidence games](commitment-does-not-help-in-evidence-games.md) for truth-leaning equilibria.
+See [Optimal mechanism outcome of a four-type evidence game](optimal-mechanism-outcome-of-a-four-type-evidence-game.md) for the optimal mechanism outcome of this game, and [Truth-leaning equilibria give the optimal mechanism outcome in evidence games](commitment-does-not-help-in-evidence-games.md) for truth-leaning equilibria.
 
 ## Depends on
 

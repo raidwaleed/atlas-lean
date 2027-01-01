@@ -1,4 +1,4 @@
-# Walrasian equilibrium allocations are Pareto efficient
+# First welfare theorem for locally nonsatiated utilities
 
 First welfare theorem. In a pure exchange economy with finitely many agents and goods, suppose every
 utility `uᵢ` is locally nonsatiated on the nonnegative bundles: every neighbourhood (in the sup

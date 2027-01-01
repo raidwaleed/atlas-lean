@@ -15,8 +15,8 @@ $$
 
 ## Proof depends on
 
-- [Compression raises initial equities, and fundamental defaults default](compression-raises-initial-equities-and-fundamental-defaults-default.md)
-- [Compression lowers a proportional default threshold](compression-lowers-a-proportional-default-threshold.md)
+- [Initial equities and fundamental defaults under compression](compression-raises-initial-equities-and-fundamental-defaults-default.md)
+- [A proportional default threshold under portfolio compression](compression-lowers-a-proportional-default-threshold.md)
 
 ## Sources
 

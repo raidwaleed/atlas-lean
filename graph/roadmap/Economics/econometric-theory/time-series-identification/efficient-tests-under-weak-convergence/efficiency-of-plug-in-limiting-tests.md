@@ -1,4 +1,4 @@
-# Efficient limiting tests are asymptotically efficient among tests valid under the weak convergence assumption
+# Asymptotic efficiency of plug-in limiting tests
 
 In the setting of [tests under a weak convergence assumption](testing-under-a-weak-convergence-assumption.md), let $\varphi^*_S : S \to [0, 1]$ be a [level-$\alpha$ test in the limiting problem](level-of-a-test-in-the-limiting-problem.md) that maximizes [weighted average power](weighted-average-power-in-the-limiting-problem.md) $\mathrm{WAP}$ subject to [(5) and (6)](power-and-moment-constraints-under-weak-convergence.md), suppose $\varphi^*_S$ is continuous at $\mu_P$-almost every point, and put $\hat\varphi^*_T = \varphi^*_S \circ h_T$.
 

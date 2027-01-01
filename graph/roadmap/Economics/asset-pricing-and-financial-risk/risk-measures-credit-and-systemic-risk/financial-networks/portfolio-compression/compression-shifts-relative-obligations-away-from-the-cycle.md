@@ -1,4 +1,4 @@
-# Compression shifts relative obligations away from the cycle
+# Relative obligations under compression
 
 Consider a payment system $(L, b)$ with $L = V X$ and its $\mu$-compressed version $L^{\mathcal{C}, \mu}$ for a conservative compression network cycle $\mathcal{C}$ of $X$ with node set $\mathcal{C}_{\text{nodes}}$ and $0 < \mu \le \mu_{\max}$, as in [portfolio compression in a payment network](portfolio-compression-in-a-payment-network.md). The *relative payment obligation matrices* are $\Pi_{ij} = L_{ij} / \bar L_i$ if $\bar L_i > 0$ and $\Pi_{ij} = 0$ otherwise, and $\Pi^{\mathcal{C}, \mu}$ is defined in the same way from $L^{\mathcal{C}, \mu}$. For $i \in \mathcal{C}_{\text{nodes}}$, let $\operatorname{suc}(i)$ be its successor on the cycle.
 

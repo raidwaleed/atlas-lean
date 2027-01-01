@@ -14,7 +14,7 @@ The equilibrium allocation is not [Pareto efficient](is-pareto-efficient.md). It
 
 ## Proof sketch
 
-At positive prices the endowment of agent $B$ has value $0$, and by [Affordable quantities are bounded by wealth over price](../../consumer-theory/budget-sets/nonneg-budget-set-subset-icc.md) the only nonnegative bundle that $B$ can afford is $(0,0)$.
+At positive prices the endowment of agent $B$ has value $0$, and by [Bounds on affordable quantities at positive prices](../../consumer-theory/budget-sets/nonneg-budget-set-subset-icc.md) the only nonnegative bundle that $B$ can afford is $(0,0)$.
 
 ## Sources
 

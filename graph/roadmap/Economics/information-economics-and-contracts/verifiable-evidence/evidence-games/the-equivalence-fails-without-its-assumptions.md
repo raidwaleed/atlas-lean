@@ -10,7 +10,7 @@ $$
 2. There is a unique [equilibrium](equilibrium-of-an-evidence-game.md) that satisfies both [(A0)](condition-a0-in-an-evidence-game.md) and [(P0)](condition-p0-in-an-evidence-game.md): type $0$ sends $0$, types $2$ and $4$ send $4$, each with probability $1$, and $\rho = (0, 2, 3)$.
 3. The pair in which types $0$ and $4$ send $0$ and type $2$ sends $4$, each with probability $1$, and $\rho = (2, 2, 2)$ is an equilibrium that satisfies (P0) but not (A0). Its outcome is $(2, 2, 2)$, and $H(2, 2, 2) < H(0, 3, 3)$.
 
-See [Commitment does not help in evidence games](commitment-does-not-help-in-evidence-games.md) for equilibria that satisfy both (A0) and (P0).
+See [Truth-leaning equilibria give the optimal mechanism outcome in evidence games](commitment-does-not-help-in-evidence-games.md) for equilibria that satisfy both (A0) and (P0).
 
 ## Sources
 
