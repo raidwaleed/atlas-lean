@@ -29,4 +29,4 @@ of degree $(\det B)^{2g}$.
 
 ## Sources
 
-- L. Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129, 1985, <https://www.numdam.org/item/AST_1985__129__1_0/>: Chapter IX, 1.4–1.5, pp. 206–207.
+- L. Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129, 1985, <https://www.numdam.org/item/AST_1985__129__1_0/>: Chapter IX, 1.4–1.5, pp. 206–207. Moret-Bailly, IX, 1.5, p. 207, states without proof that a polarization $\varphi:A\to A^t$ induces $A/\ker\varphi\cong A^t$.
