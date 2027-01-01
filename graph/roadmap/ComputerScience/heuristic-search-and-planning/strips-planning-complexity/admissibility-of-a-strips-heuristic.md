@@ -28,7 +28,7 @@ $s \subseteq V$, not just those states reachable from $I$.
 - [Applying a STRIPS operator](../propositional-strips-semantics/apply.md)
 - [Strict execution of a STRIPS plan](../propositional-strips-semantics/executes.md)
 - [Goal state of a STRIPS task](../propositional-strips-semantics/is-goal-state.md)
-- [Delete relaxation](delete-relaxation.md)
+- [Positive normal form of a STRIPS task](positive-normal-form-of-a-strips-task.md)
 
 ## Proof depends on
 

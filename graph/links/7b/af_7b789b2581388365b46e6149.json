@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/strips-planning-complexity/relaxed-reachable-set-of-a-strips-task.md"}], "id": "af_7b789b2581388365b46e6149", "object": [{"location": {"declaration": "Cslib.Planning.Strips.Task.relaxedReachable"}}]}

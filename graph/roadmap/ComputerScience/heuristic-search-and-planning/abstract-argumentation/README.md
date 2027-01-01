@@ -5,6 +5,7 @@ Abstract argumentation frameworks and their preferred, stable and grounded exten
 - [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
 - [Fundamental lemma of abstract argumentation](fundamental-lemma-of-abstract-argumentation.md)
 - [The admissible sets of an argumentation framework form a complete partial order](admissible-sets-form-a-complete-partial-order.md)
+- [In an argumentation framework, every admissible set lies in a preferred extension](admissible-sets-lie-in-preferred-extensions.md)
 - [Every argumentation framework has a preferred extension](argumentation-frameworks-have-preferred-extensions.md)
 - [Stable extensions: their characterization, and stable implies preferred](stable-extensions-are-preferred-extensions.md)
 - [The characteristic function of an argumentation framework is monotone](characteristic-function-of-an-argumentation-framework.md)

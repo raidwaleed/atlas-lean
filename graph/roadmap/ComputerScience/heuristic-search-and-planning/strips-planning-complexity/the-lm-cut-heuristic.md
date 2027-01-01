@@ -1,6 +1,6 @@
 # The LM-cut heuristic
 
-Let $\Pi = \langle V, O, I, G \rangle$ be a [STRIPS task in positive normal form](delete-relaxation.md) with operator costs $\mathrm{cost}(o) \ge 0$, and let $s$ be a state. First add a new fact $d$ to $s$, to $G$ and to the precondition of every operator, so that $s$ and $G$ are nonempty and every operator has a precondition; this changes no [$h_{\max}$](h-max-heuristic.md) value. Fix a rule for breaking ties among facts. Start with $h = 0$ and costs $c_0 = \mathrm{cost}$, and for $i = 0, 1, 2, \dots$:
+Let $\Pi = \langle V, O, I, G \rangle$ be a [STRIPS task in positive normal form](positive-normal-form-of-a-strips-task.md) with operator costs $\mathrm{cost}(o) \ge 0$, and let $s$ be a state. First add a new fact $d$ to $s$, to $G$ and to the precondition of every operator, so that $s$ and $G$ are nonempty and every operator has a precondition; this changes no [$h_{\max}$](h-max-heuristic.md) value. Fix a rule for breaking ties among facts. Start with $h = 0$ and costs $c_0 = \mathrm{cost}$, and for $i = 0, 1, 2, \dots$:
 
 1. **$h_{\max}$.** Compute the $h_{\max}$ costs $c^s_i(v)$ of all facts $v$ from $s$ under the operator costs $c_i$, and $h_{\max}(s) = \max_{v \in G} c^s_i(v)$. If $i = 0$ and $h_{\max}(s) = \infty$, that is, if the goal is not relaxed reachable from $s$, then $h^{\mathrm{LM\text{-}cut}}(s) = \infty$. If $h_{\max}(s) = 0$, stop: $h^{\mathrm{LM\text{-}cut}}(s) = h$.
 2. **Precondition choice.** Choose a goal fact $g \in G$ of maximal cost $c^s_i(g)$, and for every operator $o$ a precondition $p_o \in \mathrm{pre}(o)$ of maximal cost $c^s_i(p_o)$, breaking ties by the rule.
@@ -15,7 +15,8 @@ Let $\Pi = \langle V, O, I, G \rangle$ be a [STRIPS task in positive normal form
 - [STRIPS task](../propositional-strips-semantics/task.md)
 - [STRIPS state](../propositional-strips-semantics/state.md)
 - [STRIPS operator](../propositional-strips-semantics/operator.md)
-- [Delete relaxation](delete-relaxation.md)
+- [Positive normal form of a STRIPS task](positive-normal-form-of-a-strips-task.md)
+- [Relaxed reachable set of a STRIPS task](relaxed-reachable-set-of-a-strips-task.md)
 - [Admissibility of a STRIPS heuristic](admissibility-of-a-strips-heuristic.md)
 - [The maximum heuristic h_max](h-max-heuristic.md)
 

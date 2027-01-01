@@ -2,7 +2,11 @@
 
 - [PLANSAT is in PSPACE](plansat-is-in-pspace.md)
 - [PLANSAT is PSPACE-hard](plansat-is-pspace-hard.md)
+- [Positive normal form of a STRIPS task](positive-normal-form-of-a-strips-task.md)
+- [Plan of a STRIPS task from a state](plan-of-a-strips-task-from-a-state.md)
 - [Delete relaxation](delete-relaxation.md)
+- [One round of relaxed reachability in a STRIPS task](one-round-of-relaxed-reachability.md)
+- [Relaxed reachable set of a STRIPS task](relaxed-reachable-set-of-a-strips-task.md)
 - [Max and additive costs, reachability and consistency](max-and-additive-costs-reachability-and-consistency.md)
 - [Admissibility of a STRIPS heuristic](admissibility-of-a-strips-heuristic.md)
 - [The maximum heuristic h_max](h-max-heuristic.md)
@@ -14,4 +18,4 @@
 - [LM-cut lies between h_max and h+](lm-cut-lies-between-h-max-and-h-plus.md)
 - [A* with h_max or LM-cut finds optimal plans](a-with-h-max-or-lm-cut-finds-optimal-plans.md)
 - [STRIPS planning as search](strips-planning-as-search.md)
-- [Relaxed solvability is polynomial and necessary](relaxed-solvability-is-polynomial-and-necessary.md)
+- [Relaxed solvability of STRIPS tasks in positive normal form](relaxed-solvability-is-polynomial-and-necessary.md)

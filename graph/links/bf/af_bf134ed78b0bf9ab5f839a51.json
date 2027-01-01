@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/strips-planning-complexity/one-round-of-relaxed-reachability.md"}], "id": "af_bf134ed78b0bf9ab5f839a51", "object": [{"location": {"declaration": "Cslib.Planning.Strips.Task.relaxStep"}}]}

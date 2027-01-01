@@ -1,21 +1,14 @@
 # Delete relaxation
 
-A STRIPS task in positive normal form has a finite set of atoms, an initial state (a set of atoms), a
-goal (a set of atoms) and operators $o$ with precondition $\mathrm{pre}(o)$, add list $\mathrm{add}(o)$
-and delete list $\mathrm{del}(o)$, all sets of atoms, with no negative preconditions or goals. Its delete
-relaxation is the task with every delete list replaced by the empty set; a relaxed plan is a plan of the
-relaxed task. The relaxed reachable set from a state $s$ is the least set $R \supseteq s$ such that
-$\mathrm{pre}(o) \subseteq R$ implies $\mathrm{add}(o) \subseteq R$ for every operator $o$, the least fixed
-point of $R \mapsto R \cup \bigcup \{\mathrm{add}(o) : \mathrm{pre}(o) \subseteq R\}$ above $s$. Tasks with
-negative preconditions or goals must first be compiled to positive normal form.
+Let $\Pi$ be a [STRIPS task](../propositional-strips-semantics/task.md). The *delete relaxation* of $\Pi$ is the STRIPS task with the same initial state, the same positive and negative goal atoms and the same list of [operators](../propositional-strips-semantics/operator.md), except that the delete list of each operator is replaced by the empty set. The positive preconditions, the negative preconditions and the add list of each operator are kept.
 
-## Expansion
+A *relaxed plan* of $\Pi$ from a state $s$ is a [plan](plan-of-a-strips-task-from-a-state.md) of the delete relaxation of $\Pi$ from $s$. This is not part of the definition above.
 
-This node states a precise definition.
+See [Positive normal form of a STRIPS task](positive-normal-form-of-a-strips-task.md) and [Relaxed reachable set of a STRIPS task](relaxed-reachable-set-of-a-strips-task.md) for two related notions.
 
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
+## Remarks
 
-- Statement prerequisite: Propositional STRIPS tasks.
+Tasks with negative preconditions or goals must first be compiled to positive normal form before items 1 and 3 of [Relaxed solvability of STRIPS tasks in positive normal form](relaxed-solvability-is-polynomial-and-necessary.md) are used for them: the relaxation drops every deletion, and a deletion can be what makes a negative precondition or goal true.
 
 ## Sources
 

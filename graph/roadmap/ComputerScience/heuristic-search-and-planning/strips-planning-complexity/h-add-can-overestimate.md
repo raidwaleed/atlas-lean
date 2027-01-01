@@ -16,7 +16,7 @@ general, even for unit costs.
 - [STRIPS task](../propositional-strips-semantics/task.md)
 - [STRIPS operator](../propositional-strips-semantics/operator.md)
 - [STRIPS state](../propositional-strips-semantics/state.md)
-- [Delete relaxation](delete-relaxation.md)
+- [Positive normal form of a STRIPS task](positive-normal-form-of-a-strips-task.md)
 - [Admissibility of a STRIPS heuristic](admissibility-of-a-strips-heuristic.md)
 - [The additive heuristic h_add with unit costs](h-add-unit-costs.md)
 

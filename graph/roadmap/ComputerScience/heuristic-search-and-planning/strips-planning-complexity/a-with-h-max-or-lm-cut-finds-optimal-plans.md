@@ -14,7 +14,8 @@ reopening assumptions are those of the A* pages.
 ## Depends on
 
 - [STRIPS planning as search](strips-planning-as-search.md)
-- [Delete relaxation](delete-relaxation.md)
+- [Positive normal form of a STRIPS task](positive-normal-form-of-a-strips-task.md)
+- [Relaxed reachable set of a STRIPS task](relaxed-reachable-set-of-a-strips-task.md)
 - [Admissibility of a STRIPS heuristic](admissibility-of-a-strips-heuristic.md)
 - [The maximum heuristic h_max](h-max-heuristic.md)
 - [The LM-cut heuristic](the-lm-cut-heuristic.md)

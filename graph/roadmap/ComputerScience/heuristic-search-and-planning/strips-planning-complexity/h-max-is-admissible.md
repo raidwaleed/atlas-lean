@@ -15,7 +15,7 @@ where $h^*(s)$ is the minimum cost of a plan from $s$, or $\infty$ if no plan ex
 - [STRIPS task](../propositional-strips-semantics/task.md)
 - [STRIPS operator](../propositional-strips-semantics/operator.md)
 - [STRIPS state](../propositional-strips-semantics/state.md)
-- [Delete relaxation](delete-relaxation.md)
+- [Positive normal form of a STRIPS task](positive-normal-form-of-a-strips-task.md)
 - [Admissibility of a STRIPS heuristic](admissibility-of-a-strips-heuristic.md)
 - [The maximum heuristic h_max](h-max-heuristic.md)
 

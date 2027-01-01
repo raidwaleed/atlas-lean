@@ -28,7 +28,7 @@ and for an empty goal.
 - [STRIPS task](../propositional-strips-semantics/task.md)
 - [STRIPS operator](../propositional-strips-semantics/operator.md)
 - [STRIPS state](../propositional-strips-semantics/state.md)
-- [Delete relaxation](delete-relaxation.md)
+- [Positive normal form of a STRIPS task](positive-normal-form-of-a-strips-task.md)
 - [Greatest fixed point of a monotone map](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/gfp.md)
 
 ## Proof depends on

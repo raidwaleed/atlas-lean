@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/abstract-argumentation/admissible-sets-lie-in-preferred-extensions.md"}], "id": "af_5b492e4162366f1560a5ca6b", "object": [{"location": {"declaration": "Cslib.Planning.Argumentation.exists_preferredExtension_superset"}}]}

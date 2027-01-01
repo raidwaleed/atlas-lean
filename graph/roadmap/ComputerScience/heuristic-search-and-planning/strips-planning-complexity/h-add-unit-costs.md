@@ -31,7 +31,7 @@ The minimum over no operators is $\infty$ and a sum over no preconditions or goa
 - [STRIPS operator](../propositional-strips-semantics/operator.md)
 - [STRIPS state](../propositional-strips-semantics/state.md)
 - [Applicable STRIPS operator](../propositional-strips-semantics/applicable.md)
-- [Delete relaxation](delete-relaxation.md)
+- [Positive normal form of a STRIPS task](positive-normal-form-of-a-strips-task.md)
 
 ## Proof depends on
 

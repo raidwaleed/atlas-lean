@@ -1,19 +1,24 @@
-# Relaxed solvability is polynomial and necessary
+# Relaxed solvability of STRIPS tasks in positive normal form
 
-For a STRIPS task in positive normal form with atom set $F$ and operator set $O$, and a state $s$:
+For a STRIPS task in positive normal form with finite atom set $F$ and operator list $O$, and a state $s$:
 
 1. the relaxed task is solvable from $s$ if and only if the goal is contained in the relaxed reachable
    set from $s$;
 2. the relaxed reachable set is reached after at most $\lvert F \rvert + 1$ rounds of the fixed-point
    iteration, each scanning all operators, so it is computed in time polynomial in $\lvert F \rvert$ and
-   $\lvert O \rvert$ (for example $O((\lvert F \rvert + 1) \cdot \lvert O \rvert \cdot \lvert F \rvert)$ with set
-   operations of cost $O(\lvert F \rvert)$);
-3. every plan of the original task from $s$ is a relaxed plan, so relaxed unsolvability certifies
-   unsolvability.
+   the length $\lvert O \rvert$ of the list (for example
+   $O((\lvert F \rvert + 1) \cdot \lvert O \rvert \cdot \lvert F \rvert)$ with set operations of cost
+   $O(\lvert F \rvert)$, if there are at least one atom and at least one operator);
+3. every plan of the original task from $s$ becomes a relaxed plan from $s$ when the delete lists of its
+   operators are emptied, so relaxed unsolvability certifies unsolvability.
 
 ## Depends on
 
+- [Positive normal form of a STRIPS task](positive-normal-form-of-a-strips-task.md)
+- [Plan of a STRIPS task from a state](plan-of-a-strips-task-from-a-state.md)
 - [Delete relaxation](delete-relaxation.md)
+- [One round of relaxed reachability in a STRIPS task](one-round-of-relaxed-reachability.md)
+- [Relaxed reachable set of a STRIPS task](relaxed-reachable-set-of-a-strips-task.md)
 
 ## Sources
 
