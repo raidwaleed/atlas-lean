@@ -10,6 +10,8 @@ Here weak selection means replacing each payoff $x$ by $1+wx$ and taking $w\to0^
 
 ## How the two orders differ
 
+So, when $a+b\ne c+d$, or $a=c$, or $b=c$, the order of limits changes the fixation asymptotics and the criterion for beating a neutral mutant (the one-third-type rule $a+2b>c+2d$ versus $b>d$ and $a+b\ge c+d$), but not the criterion for one strategy to be favored over the other.
+
 At fixed $N$, expanding the products of fitness ratios to first order in $w$ and then averaging over the possible mutant counts gives the coefficient $(a+2b-c-2d)/6$ in the $wN$ expansion. For fixed positive payoffs, put
 
 $$h(x)=\frac{d+x(c-d)}{b+x(a-b)},\qquad I=\int_0^1\ln h(x)\,dx.$$
@@ -23,6 +25,8 @@ $$I(w)=\frac w2(c+d-a-b)-\frac{w^2}{6}(c^2+cd+d^2-a^2-ab-b^2)+O(w^3).$$
 When $a+b=c+d$, the quadratic coefficient is $(a-c)(c-b)/6$. If $a=c$ then $b=d$ and the integrand vanishes; if $b=c$ then $a=d$ and it is odd about $1/2$. Otherwise the quadratic term determines the sign for small positive $w$.
 
 ## Interpreting a tie
+
+Sample and Allen conclude in Section 6 that the conditions for $\rho_A>\rho_B$ are the same in the $Nw$ and $wN$ limits.
 
 The order can change even the comparison of the two strategies. For $(a,b,c,d)=(2,2,3,1)$ both row sums are $4$. In part 1 the tie requires $b>c$ for $\rho_A>\rho_B$, which fails. In part 3 the product $(c-a)(c-b)$ is positive, so the comparison holds.
 
