@@ -23,7 +23,7 @@ None.
 ## Proof depends on
 
 
-- [A precedence chain covers every idle time](idle-covering-precedence-chain.md)
+- [Idle-covering precedence chain in list scheduling](idle-covering-precedence-chain.md)
 - [An idle-covering chain bounds total idle time](idle-time-bound-from-covering-chain.md)
 - [Processor time equals working time plus idle time](processor-time-accounting.md)
 - [A shortened chain fits within the original finishing time](shortened-chain-duration-bound.md)
