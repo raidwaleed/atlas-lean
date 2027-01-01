@@ -62,6 +62,14 @@ Universal optimality of the E8 and Leech lattices and interpolation formulas, An
 (2022), 983-1082, Theorem 1.9, and is formalized here. This formalisation makes no claim of
 independence or priority.
 
+The proof here was written without consulting that paper, though its general approach was known. The
+route here is of the same kind as the known proof of this theorem: it works with functional
+equations for the slash action of the generators `S` and `T` of the modular group on functions on
+the upper half-plane, and with the Gaussians `exp(π i z |x|²)` and their samples. Here the equations
+are solved through a Bergman projection, the solutions are corrected at the cusp by functions built
+from modular forms and the Eisenstein series `E₂`, and uniqueness comes from a Wronskian. No
+step-by-step comparison with the paper has been made.
+
 ## How the files fit together
 
 The theorem is at the end of this file. Its proof is in the files of
