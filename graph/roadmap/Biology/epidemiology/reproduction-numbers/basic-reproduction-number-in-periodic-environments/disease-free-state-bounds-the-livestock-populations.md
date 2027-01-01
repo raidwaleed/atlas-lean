@@ -9,7 +9,7 @@ $$
 Assume $\mu>0$. Nothing else is assumed beyond the ranges of the parameters on that page, and the parameters of the human equations play no part.
 
 1. For every $t_0\in\mathbb R$ and every point of $X$ there is exactly one solution on $[t_0,\infty)$ with this value at $t_0$. It stays in $X$, and $S+E+I+V$ is at most the larger of its value at $t_0$ and $A/\mu$.
-2. $P_0$ is the only equilibrium with $E=I=0$. The matrix $M$ has the eigenvalues $-\mu$ and $-(\mu+\nu+\delta)$. So all solutions with $E=I=0$ tend to $P_0$.
+2. $P_0$ is the only equilibrium with $E=I=0$. The matrix $M$ has the eigenvalues $-\mu$ and $-(\mu+\nu+\delta)$. So all solutions with $E=I=0$ tend to $P_0$, which is globally asymptotically stable for the system with $E=I=0$.
 3. For every solution in $X$ and all $t\ge t_0$, entrywise,
 
     $$
