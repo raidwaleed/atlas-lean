@@ -1,6 +1,6 @@
 # Variable-length MACs from fixed-length MACs
 
-Let $\Pi = (\mathrm{Mac}, \mathrm{Vrfy})$ be a MAC for messages of length $L$, with $L$ super-logarithmic in the security parameter (so $2^{-L/4}$ is negligible). The *blockwise construction* splits a message $m$ of length less than $2^{L/4}$ into blocks $m_1, \dots, m_d$ of $L/4$ bits (padding the last), draws a fresh random identifier $r$ of $L/4$ bits, and tags each block as $t_i = \mathrm{Mac}_k(r \Vert \ell \Vert i \Vert m_i)$ with $\ell$ the message length; the tag is $(r, t_1, \dots, t_d)$. If $\Pi$ is EUF-CMA secure and its message length is computable in polynomial time, the construction is EUF-CMA secure for messages of arbitrary (polynomially bounded) length.
+Let $\Pi = (\mathrm{Mac}, \mathrm{Vrfy})$ be a MAC for messages of length $L$, with $L$ super-logarithmic in the security parameter (so $2^{-L/4}$ is negligible). The *blockwise construction* splits a message $m$ of length less than $2^{L/4}$ into $d \ge 1$ blocks $m_1, \dots, m_d$ of $L/4$ bits (padding the last; the empty message is one block of padding) (assumed here; source not consulted), draws a fresh random identifier $r$ of $L/4$ bits, and tags each block as $t_i = \mathrm{Mac}_k(r \Vert \ell \Vert i \Vert m_i)$ with $\ell$ the message length; the tag is $(r, t_1, \dots, t_d)$. If $\Pi$ is EUF-CMA secure and its message length is computable in polynomial time, the construction is EUF-CMA secure for messages of arbitrary (polynomially bounded) length.
 
 ## Proof sketch
 
