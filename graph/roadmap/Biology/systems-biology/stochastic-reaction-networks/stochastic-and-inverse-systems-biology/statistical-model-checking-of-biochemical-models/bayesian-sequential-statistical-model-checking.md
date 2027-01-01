@@ -4,7 +4,7 @@
 
 $$\phi ::= AP \mid \phi_1 \vee \phi_2 \mid \phi_1 \wedge \phi_2 \mid \neg \phi_1 \mid \phi_1\, \mathbf U^{t}\, \phi_2,$$
 
-interpreted on a trace $\sigma = (s_0, t_0), (s_1, t_1), \dots$ (state $s_k$ held for duration $t_k$, as produced by a stochastic simulation algorithm). With $\sigma^k$ the suffix from step $k$: $\sigma^k \models \phi_1 \mathbf U^t \phi_2$ iff there is $i \ge 0$ with $\sum_{0 \le l < i} t_{k+l} \le t$, $\sigma^{k+i} \models \phi_2$, and $\sigma^{k+j} \models \phi_1$ for all $0 \le j < i$. Derived operators: $\mathbf F^t \phi = \mathrm{true}\,\mathbf U^t \phi$ and $\mathbf G^t \phi = \neg \mathbf F^t \neg \phi$. Finite traces suffice to decide a BLTL formula.
+interpreted on a trace $\sigma = (s_0, t_0), (s_1, t_1), \dots$ (state $s_k$ held for duration $t_k$, as produced by a stochastic simulation algorithm). With $\sigma^k$ the suffix from step $k$: $\sigma^k \models \phi_1 \mathbf U^t \phi_2$ iff there is $i \ge 0$ with $\sum_{0 \le l < i} t_{k+l} \le t$, $\sigma^{k+i} \models \phi_2$, and $\sigma^{k+j} \models \phi_1$ for all $0 \le j < i$. Derived operators: $\mathbf F^t \phi = \mathrm{true}\,\mathbf U^t \phi$ and $\mathbf G^t \phi = \neg \mathbf F^t \neg \phi$. Traces are assumed nonexplosive, $\sum_{k \ge 0} t_k = \infty$ (assumed here; source not consulted); on such a trace a finite prefix decides every BLTL formula.
 
 **Test.** For a stochastic model $\mathcal M$ and formula $\phi$, the indicator $X = \mathbf 1\{\sigma \models \phi\}$ of a random trace is Bernoulli with unknown $p$. To decide
 
