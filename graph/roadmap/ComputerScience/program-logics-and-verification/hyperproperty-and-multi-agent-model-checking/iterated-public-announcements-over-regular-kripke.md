@@ -12,9 +12,13 @@ Index variables take values in $\mathbb{N}$; at a state $s$, $p_i$ and $\langle 
 
 ## Remarks
 
-The source's claims beyond the statement above. For some regular structure, model checking against PPAL formulas is non-elementary (Theorem 4.5(1)), using an automatic structure of To whose modal theory is non-elementary. For every regular Kripke structure and closed PPAL formula, the set of states satisfying the formula is regular and computable, so PPAL model checking is decidable.
+The source's claims beyond the statement above. Parameterized public announcement logic reasons about the knowledge of arbitrarily many agents; in a regular Kripke structure a state is a word with one letter for each agent. The source's regular model-checking problem asks, for a regular structure $\mathcal{M}$ and a closed formula $\varphi$, whether the satisfaction set of $\varphi$ in $\mathcal{M}$, that is, the set of the states of $\mathcal{M}$ that satisfy $\varphi$, is empty. For some regular structure, model checking against PPAL formulas is non-elementary (Theorem 4.5(1)), using an automatic structure of To whose modal theory is non-elementary. For every regular Kripke structure and closed PPAL formula, the set of states satisfying the formula is regular and computable, so PPAL model checking is decidable; by the theorem, the iterated announcement operator is what breaks decidability. In the source the set $S$ of states may also be empty; then every formula has an empty satisfaction set.
+
+Not from the source: for the fixed structure of the theorem, the source's question and the question of the theorem have opposite answers on every closed formula.
 
 ## Proof sketch
+
+(derived here from the prerequisites; not compared with the source's proof)
 
 By [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md) and [Halting is undecidable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md) there is a two-counter program $P$, a finite list of numbered instructions, for which no algorithm decides, given $x \in \mathbb{N}$, whether $P$ halts when it starts at its instruction $0$ with the counters at $2^x$ and $0$. The instructions are numbered $0, \dots, m-1$. An instruction increments a counter, or decrements it (leaving $0$ at $0$), and names the next address, or it tests whether a counter is $0$ and names one address for each outcome. $P$ halts when it reaches an address that is not the number of an instruction.
 

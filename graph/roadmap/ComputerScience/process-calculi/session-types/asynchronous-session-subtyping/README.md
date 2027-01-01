@@ -3,6 +3,7 @@
 Subtyping of binary session types under asynchronous communication, where a subtype may anticipate outputs, and the undecidability of this relation and of its main variants.
 
 - [Asynchronous subtyping of binary session types](asynchronous-subtyping-of-binary-session-types.md)
+- [Asynchronous subtyping is the largest subtyping relation on binary session types](asynchronous-subtyping-is-the-largest-subtyping-relation.md)
 - [Asynchronous single-choice subtyping is undecidable](asynchronous-single-choice-subtyping-undecidable.md)
 - [Asynchronous subtyping of binary session types is undecidable](asynchronous-session-subtyping-is-undecidable.md)
 - [Orphan-message-free asynchronous session subtyping is undecidable](orphan-message-free-session-subtyping.md)

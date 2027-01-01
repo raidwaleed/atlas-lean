@@ -23,9 +23,15 @@ Index sets are compared through labels: $I \subseteq J_k$ means that every label
 
 $T$ is an asynchronous subtype of $S$, written $T \le S$, if $(T, S) \in \mathcal{R}$ for some subtyping relation $\mathcal{R}$.
 
+See [Asynchronous subtyping is the largest subtyping relation on binary session types](asynchronous-subtyping-is-the-largest-subtyping-relation.md) for the relation $\le$ as a whole.
+
 ## Remarks
 
+By clause 2 a subtype may anticipate an output that the supertype performs only after some inputs. This models asynchronous communication, in which outputs are buffered. This is not part of the formal statement.
+
 For labels $l$, $l_1$, $l_2$ with $l_1 \ne l_2$ and session types $T_1$, $T_2$, the type $\oplus\{l : \&\{l_1 : T_1, l_2 : T_2\}\}$ is an asynchronous subtype of $\&\{l_1 : \oplus\{l : T_1\}, l_2 : \oplus\{l : T_2\}\}$; clause 2 is met with $n = 0$ and the input context $\&\{l_1 : [\,]^1, l_2 : [\,]^2\}$. This is not part of the formal statement.
+
+Outputs are covariant ($I \subseteq J_k$ in clause 2) and inputs contravariant ($J \subseteq I$ in clause 3). Requiring $\mathcal{A} = [\,]^1$ in clause 2 forbids the anticipation of outputs. On closed types in which every recursion is guarded, the resulting clauses give synchronous subtyping in the style of Gay and Hole. The relation follows Mostrous and Yoshida, with input contexts as in Chen, Dezani-Ciancaglini and Yoshida (PPDP 2014). This is not part of the formal statement.
 
 ## Sources
 

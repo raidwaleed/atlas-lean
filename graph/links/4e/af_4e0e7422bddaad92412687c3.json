@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/asynchronous-session-subtyping/asynchronous-subtyping-is-the-largest-subtyping-relation.md"}], "id": "af_4e0e7422bddaad92412687c3", "object": [{"location": {"declaration": "Cslib.SessionTypes.isGreatest_asyncSubtype"}}]}
