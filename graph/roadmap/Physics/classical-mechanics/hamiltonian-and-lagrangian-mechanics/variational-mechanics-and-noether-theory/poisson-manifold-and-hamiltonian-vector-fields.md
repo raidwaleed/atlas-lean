@@ -1,41 +1,22 @@
 # Poisson manifolds and Hamiltonian vector fields
 
-A Poisson manifold equips $C^\infty(P)$ with a skew-symmetric Lie bracket obeying the Leibniz rule, generalizing symplectic phase spaces to degenerate brackets such as Lie–Poisson structures.
+Let $(P, \{\cdot, \cdot\})$ be a [Poisson manifold](poisson-manifold.md): a finite-dimensional smooth manifold $P$ equipped with an $\mathbb{R}$-bilinear bracket $\{\cdot, \cdot\} : C^\infty(P) \times C^\infty(P) \to C^\infty(P)$ that is skew-symmetric and satisfies the Jacobi identity and the Leibniz rule $\{fg, h\} = f\{g, h\} + \{f, h\}g$.
 
-A smooth **Poisson manifold** $(P, \{\cdot, \cdot\})$ is a finite-dimensional smooth manifold $P$ equipped with an $\mathbb{R}$-bilinear bracket $\{\cdot, \cdot\} : C^\infty(P) \times C^\infty(P) \to C^\infty(P)$ satisfying, for all $f, g, h \in C^\infty(P)$:
-
-1. Skew-symmetry: $\{f, g\} = -\{g, f\}$.
-2. Jacobi identity: $\{f, \{g, h\}\} + \{g, \{h, f\}\} + \{h, \{f, g\}\} = 0$.
-3. Leibniz derivation rule: $\{fg, h\} = f\{g, h\} + \{f, h\}g$.
-
-By the derivation property, there is a unique smooth bivector field $\Pi \in \Gamma(\Lambda^2 TP)$ such that $\{f, g\} = \Pi(df, dg)$, and the Jacobi identity is equivalent to the vanishing of the Schouten–Nijenhuis bracket $[\Pi, \Pi]_S = 0$. The bundle map $\Pi^\sharp : T^*P \to TP$ is defined by $\langle \beta, \Pi^\sharp(\alpha) \rangle = \Pi(\alpha, \beta)$ for $\alpha, \beta \in T^*_x P$.
-
-For each smooth function $h \in C^\infty(P)$, the **Hamiltonian vector field** $X_h \in \mathfrak{X}(P)$ is defined by
+For each smooth function $h \in C^\infty(P)$, the **Hamiltonian vector field** $X_h$ is defined by
 
 $$
-X_h(f) = \{f, h\} = \Pi(df, dh) \qquad (f \in C^\infty(P)),
+X_h(f) = \{f, h\} \qquad (f \in C^\infty(P)),
 $$
 
-so that $\dot f = \{f, H\}$ along integral curves of $X_H$. Under the canonical bracket on $\mathbb{R}^{2n}$ (with $\omega_0 = \sum_i dq^i \wedge dp_i$),
+that is, by its action on smooth functions: $X_h$ is the derivation $f \mapsto \{f, h\}$ of the algebra $C^\infty(P)$.
 
-$$
-\{f, g\} = \sum_{i=1}^n \left( \frac{\partial f}{\partial q^i} \frac{\partial g}{\partial p_i} - \frac{\partial f}{\partial p_i} \frac{\partial g}{\partial q^i} \right),
-$$
+The same definition is used without the assumptions that $P$ is finite-dimensional, that its charts are smoothly compatible and that it has no boundary or corners.
 
-this recovers $\dot q^i = \partial_{p_i} H$ and $\dot p_i = -\partial_{q^i} H$ (note that authors adopting the opposite sign $\omega_0 = \sum_i dp_i \wedge dq^i$ reverse the sign of the bracket and of $X_h$). Under this sign convention, the Jacobi identity gives the Lie bracket identity
+See [Commutator of Hamiltonian vector fields on a Poisson manifold](commutator-of-hamiltonian-vector-fields.md), [Casimir functions of a Poisson manifold](casimir-functions-of-a-poisson-manifold.md), [Canonical Poisson bracket on phase space](canonical-poisson-bracket-on-phase-space.md), [Evolution of a smooth function along Hamilton's equations](evolution-along-hamiltons-equations.md) and [Poisson bivector of a Poisson manifold](poisson-bivector.md).
 
-$$
-[X_f, X_g] = -X_{\{f, g\}} \qquad \text{for all } f, g \in C^\infty(P).
-$$
+## Remarks
 
-A smooth function $C \in C^\infty(P)$ is a **Casimir function** if $\{C, f\} = 0$ for every $f \in C^\infty(P)$, equivalently $X_C = 0$. When $\Pi^\sharp$ is an isomorphism at every point, $\Pi$ inverts to a closed nondegenerate $2$-form $\omega$ making $(P, \omega)$ a symplectic manifold.
-
-## Depends on
-
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. On a finite-dimensional smooth manifold $P$ the derivation $X_h$ is a smooth vector field, $X_h \in \mathfrak{X}(P)$, and $X_h(f) = \Pi(df, dh)$ for the Poisson bivector $\Pi$. So $\dot f = \{f, H\}$ along integral curves of $X_H$.
 
 ## Sources
 

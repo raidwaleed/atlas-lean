@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/commutator-of-hamiltonian-vector-fields.md"}], "id": "af_48df26e24e8d4315d6d5a844", "object": [{"location": {"declaration": "MathlibExt.Physics.PoissonManifold.PoissonBracket.lie_hamiltonianVectorField"}}]}

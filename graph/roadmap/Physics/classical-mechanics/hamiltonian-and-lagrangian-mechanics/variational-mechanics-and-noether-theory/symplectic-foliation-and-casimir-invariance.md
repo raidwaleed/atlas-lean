@@ -17,11 +17,14 @@ $$
 ## Depends on
 
 - [Poisson manifolds and Hamiltonian vector fields](poisson-manifold-and-hamiltonian-vector-fields.md)
+- [Poisson bivector of a Poisson manifold](poisson-bivector.md)
+- [Casimir functions of a Poisson manifold](casimir-functions-of-a-poisson-manifold.md)
 - [Darboux's theorem](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/darboux-s-theorem/darboux.md)
 
 ## Proof depends on
 
 - [Poisson manifolds and Hamiltonian vector fields](poisson-manifold-and-hamiltonian-vector-fields.md)
+- [Poisson bivector of a Poisson manifold](poisson-bivector.md)
 - [Darboux's theorem](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/darboux-s-theorem/darboux.md)
 
 ## Sources

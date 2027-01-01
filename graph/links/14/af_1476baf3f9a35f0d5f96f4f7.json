@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/canonical-poisson-bracket-on-phase-space.md"}], "id": "af_1476baf3f9a35f0d5f96f4f7", "object": [{"location": {"declaration": "MathlibExt.Physics.PoissonManifold.canonicalBracket"}}]}

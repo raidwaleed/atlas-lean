@@ -8,6 +8,8 @@ Mathematics Subject Classification (MSC2020): 37J39.
 
 - [Hofer's norm and bi-invariant pseudometric on $\operatorname{Ham}(M, \omega)$](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/symplectic-and-contact-topology/symplectic-rigidity-and-hofer-geometry/hofer-norm-and-hofer-metric.md)
 - [Poisson manifolds and Hamiltonian vector fields](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/poisson-manifold-and-hamiltonian-vector-fields.md)
+- [Poisson bivector of a Poisson manifold](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/poisson-bivector.md)
+- [Casimir functions of a Poisson manifold](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/casimir-functions-of-a-poisson-manifold.md)
 - [Weinstein splitting and symplectic foliation of Poisson manifolds](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/symplectic-foliation-and-casimir-invariance.md)
 - [Hamiltonian isotopies and the Hamiltonian diffeomorphism group](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/symplectic-and-contact-topology/hamiltonian-dynamics-and-symplectic-symmetries/hamiltonian-diffeomorphism-group.md)
 
