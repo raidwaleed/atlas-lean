@@ -38,7 +38,7 @@ Mathematics Subject Classification (MSC2020): 03B35, 68V15.
 - [Term Rewriting Semantics](term-rewriting-semantics.md)
 - [Herbrand's theorem](herbrand-s-theorem.md)
 
-Herbrand's theorem reduces the unsatisfiability of a first-order sentence to that of a finite set of ground instances of its quantifier-free matrix, the step behind the Herbrand-model and resolution results above.
+Herbrand's theorem reduces the unsatisfiability of a universal first-order sentence, such as a sentence after Skolemization, in a language with at least one ground term, to the joint unsatisfiability, as first-order sentences, of finitely many ground instances of its quantifier-free matrix. Without equality the latter is a question of propositional logic, and this is the step behind the Herbrand-model and resolution results above.
 
 - [Decidable fragments of first-order logic](decidable-fragments-of-first-order-logic/README.md)
 - [de Nivelle–de Rijke: ordered resolution decides the guarded fragment](de-nivelle-de-rijke-resolution-guarded.md)

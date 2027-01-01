@@ -10,7 +10,7 @@ in which $s_i^2=1$ because $m_{ii}=1$. A **Coxeter system** with matrix $M$ on a
 
 ## Background
 
-- [Artin group](../../braid-and-artin/artin-groups/artin-group.md): the Artin group of a Coxeter matrix drops the relations $s_i^2=1$.
+- [Artin group](../../braid-and-artin/artin-groups/artin-group.md): the Artin group of a Coxeter matrix has only the braid relations $s_is_js_i\cdots=s_js_is_j\cdots$, with $m_{ij}$ factors on each side, one for each pair of distinct $i,j$ with $m_{ij}\ne0$; adding the relations $s_i^2=1$ gives the Coxeter group.
 
 ## Sources
 
