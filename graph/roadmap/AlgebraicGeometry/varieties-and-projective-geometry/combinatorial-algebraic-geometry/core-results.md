@@ -30,7 +30,7 @@ It also uses these results, which belong to other subjects (codes in brackets). 
 - Schubert cells and the Schubert basis of cohomology (14M15)
 - Pieri's formula (14N15)
 - Giambelli's formula (14N15)
-- Number of lines meeting four general lines and its generalisation to codimension-two spaces (14N15)
+- Number of projective lines meeting four general lines in complex projective three-space, and its generalisation to codimension-two spaces (14N15)
 - Schubert polynomials and divided difference operators (14M15)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.

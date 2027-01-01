@@ -26,7 +26,7 @@ It also uses these results, which belong to other subjects (codes in brackets). 
 - Palais's slice theorem for proper actions of Lie groups (22F05)
 - Myers–Steenrod theorem that the isometry group of a connected Riemannian manifold is a Lie group (53C30)
 - Ferrand–Obata rigidity for compact connected manifolds of dimension at least three with noncompact conformal group (53C18)
-- Zimmer's cocycle superrigidity theorem for higher-rank lattices (37A20)
+- Zimmer's cocycle superrigidity theorem for higher-rank lattices, and the question of cocycle superrigidity for actions of higher-rank simple Lie groups (37A20)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

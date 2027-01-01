@@ -27,7 +27,7 @@ It also uses these results, which belong to other subjects (codes in brackets). 
 
 - Baer–Krull theorem on orderings compatible with a valuation (12J15)
 - Artin's solution of Hilbert's seventeenth problem for rational functions over the real numbers (11E10)
-- The space of orderings of a field with the Harrison topology (12D15)
+- The space of orderings of a field with the Harrison topology, and the question whether it is a Boolean space (12D15)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -25,7 +25,7 @@ It also uses these results, which belong to other subjects (codes in brackets). 
 
 - Smooth partitions of unity on separable Hilbert manifolds (58B10)
 - Failure of the Hopf–Rinow theorem on complete Hilbert manifolds (58B20)
-- Kuiper's theorem that the unitary group of an infinite-dimensional Hilbert space is contractible (58B05)
+- Kuiper's theorem that the unitary group of an infinite-dimensional Hilbert space is contractible, with the topology on the group for which it is stated (58B05)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
