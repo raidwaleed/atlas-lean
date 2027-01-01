@@ -954,3 +954,16 @@ Changes that follow an earlier version:
   library/MathlibExt/GroupTheory/SimpleTwoGeneratorEmbeddingKourovka4Problem59.lean
 - Commit e6ece605ff70: by BenjaminisCoding; the proof follows the route of an earlier version by akiezun.
   library/MathlibExt/ModelTheory/ElementarilyEquivalentNilpotentGroupsKourovka1Problem26.lean
+
+Corrections that restore text by another author:
+
+- Commit 7de465d9e23c: credits akiezun; the source entry it restores
+  on this page is by neelsomani (#35090).
+  graph/roadmap/Probability/random-walks/fluctuations-and-first-passage/first-passage-and-arcsine-universality/random-walk-order-statistics-and-gaps/stationary-first-gap-via-ladder-heights.md
+- Commit 87e4c022cc81: credits neelsomani, whose pull request
+  #35057 it follows; the text it restores on these pages is by akiezun (#7746),
+  reworded and expanded. Only the paragraph on the first page is akiezun's word
+  for word, apart from its link.
+  graph/roadmap/Biology/population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-semigroup-and-moment-duality/explicit-feller-domain-of-the-neutral-wf-generat.md
+  graph/roadmap/Biology/population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-semigroup-and-moment-duality/uniqueness-of-the-feller-semigroup-generated-by.md
+  graph/roadmap/Probability/markov-chains/markov-processes-from-transition-semigroups/hille-yosida-contraction-generation.md
