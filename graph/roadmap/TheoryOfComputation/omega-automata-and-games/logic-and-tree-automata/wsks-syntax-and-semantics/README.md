@@ -1,6 +1,6 @@
 # WS$k$S syntax and semantics
 
-The weak monadic second-order logic of $k$ successors (WS$k$S) and its strong counterpart (S$k$S) share the same syntax over the $k$-ary tree. WS$k$S interprets set variables as finite sets of nodes; S$k$S allows arbitrary sets.
+The weak monadic second-order logic of $k$ successors (WS$k$S) and its strong counterpart (S$k$S) share the same syntax over the $k$-ary tree. WS$k$S interprets set variables as finite sets of nodes; S$k$S allows arbitrary sets. Successors are written after the term: $x12$ is the second successor of the first successor of $x$ (Section 3.3.1 of the source).
 
 - [Nodes of the `k`-ary tree](node.md)
 - [Terms of WSkS](term.md)
