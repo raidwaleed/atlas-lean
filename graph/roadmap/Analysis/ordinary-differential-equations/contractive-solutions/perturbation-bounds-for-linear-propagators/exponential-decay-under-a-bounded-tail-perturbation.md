@@ -10,6 +10,10 @@ $$\|\Pi_{A+B}(t,s)\|\le D e^{-(\alpha-Cb_0)(t-s)}\qquad(t\ge s\ge0).$$
 
 The hypothesis controls every starting time on the tail, not just solutions starting at zero. The perturbed estimate covers the initial interval too, but does not require its prefactor to be one.
 
+## Remarks
+
+The source's claims beyond the statement above. With $\beta = \max_{0 \le r \le t_0} \|A(r) + B(r)\|$, the initial interval has the bound $\|\Pi_{A+B}(t,s)\| \le e^{\beta(t-s)}$ for $0 \le s \le t \le t_0$ (§3.4, (3.87), p. 82, stated there without proof), and $D = C e^{(\beta + \alpha - Cb_0)t_0}$ is a possible constant in the conclusion (§3.7, proof of Theorem 3.20, p. 98).
+
 ## Depends on
 
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
