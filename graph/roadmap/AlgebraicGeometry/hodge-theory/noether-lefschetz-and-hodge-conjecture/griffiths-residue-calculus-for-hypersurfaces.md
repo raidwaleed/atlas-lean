@@ -11,9 +11,9 @@ Let $n \ge 1$, $d \ge 1$, and let $X = \{F = 0\} \subset \mathbb{CP}^{n+1}$ be a
 $$\lambda_q : (R_F)_{(q+1)d - n - 2} \xrightarrow{\;\sim\;} H^{n-q, q}_{\mathrm{prim}}(X),$$
 
 with $(R_F)_m = 0$ whenever $m < 0$.
-2. **Infinitesimal variation of Hodge structure (IVHS).** For the universal family of smooth degree-$d$ hypersurfaces over $U_d \subset \mathbb{P}(S_d)$, the tangent space at $X$ is $T_{[F]} U_d \cong S_d / \mathbb{C} F$, and for every $0 \le q \le n - 1$ the diagram below commutes (up to a nonzero scalar constant depending only on $q$):
+2. **Infinitesimal variation of Hodge structure (IVHS).** For the universal family of smooth degree-$d$ hypersurfaces over $U_d \subset \mathbb{P}(S_d)$, the tangent space at $X$ is $T_{[F]} U_d \cong S_d / \mathbb{C} F$. Let $\mathrm{KS}_X \subset H^1(X, T_X)$ be the image of the Kodaira–Spencer map $T_{[F]} U_d \to H^1(X, T_X)$ of this family. For every $0 \le q \le n - 1$ the diagram below commutes (up to a nonzero scalar constant depending only on $q$):
 
-$$\begin{array}{ccc} (R_F)_d \otimes (R_F)_{(q+1)d - n - 2} & \xrightarrow{\;\text{mult}\;} & (R_F)_{(q+2)d - n - 2} \\ \downarrow & & \downarrow\,\lambda_{q+1} \\ H^1(X, T_X) \otimes H^{n-q, q}_{\mathrm{prim}}(X) & \xrightarrow{\;\bar\nabla\;} & H^{n-q-1, q+1}_{\mathrm{prim}}(X) \end{array}$$
+$$\begin{array}{ccc} (R_F)_d \otimes (R_F)_{(q+1)d - n - 2} & \xrightarrow{\;\text{mult}\;} & (R_F)_{(q+2)d - n - 2} \\ \downarrow & & \downarrow\,\lambda_{q+1} \\ \mathrm{KS}_X \otimes H^{n-q, q}_{\mathrm{prim}}(X) & \xrightarrow{\;\bar\nabla\;} & H^{n-q-1, q+1}_{\mathrm{prim}}(X) \end{array}$$
 
 In particular, for a smooth surface $S = \{F = 0\} \subset \mathbb{CP}^3$ ($n = 2$), $H^{2,0}(S) \cong (R_F)_{d-4}$, $H^{1,1}_{\mathrm{prim}}(S) \cong (R_F)_{2d-4}$, and $H^{0,2}(S) \cong (R_F)_{3d-4}$.
 

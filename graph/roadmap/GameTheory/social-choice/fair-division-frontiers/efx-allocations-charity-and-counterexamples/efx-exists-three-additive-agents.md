@@ -4,7 +4,7 @@ For every instance with three agents having additive valuations $v_i(g) \ge 0$ o
 
 ## Proof sketch
 
-Starting from the empty allocation, repeatedly apply the lexicographic improvement step while the pool is nonempty. Each step strictly increases the valuation vector in a fixed lexicographic order, and only finitely many partial allocations exist, so the process ends with an empty pool, i.e. a complete EFX allocation.
+First perturb the valuations to nondegenerate ones, for which different bundles have different values, so that every strict comparison between two bundles is preserved. For these valuations, starting from the empty allocation, repeatedly apply the lexicographic improvement step while the pool is nonempty. Each step strictly increases the valuation vector in a fixed lexicographic order, and only finitely many partial allocations exist, so the process ends with an empty pool, i.e. a complete EFX allocation. This allocation is also EFX for the original valuations.
 
 ## Sources
 

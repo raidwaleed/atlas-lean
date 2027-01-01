@@ -18,7 +18,7 @@ In particular a random $(n+1)$-player two-strategy game has on average $\sim\sqr
 
 ## Expansion
 
-By the Kac–Rice formula, $\mathbb E N_n = \frac{1}{\pi}\int_{\mathbb R}\frac{\sqrt{A_n M_n - B_n^2}}{M_n}\,dx$. Here $M_n(x) = \sum_i c_i^2 x^{2i}$ is the variance of $P_n(x)$, where $c_i$ is the weight of $\xi_i x^i$, and $A_n, B_n$ are the corresponding second moments involving the derivative. For binomial-power coefficients the sum $M_n$ is dominated by a Gaussian window of indices around $i \approx n x^{1/\gamma}/(1 + x^{1/\gamma})$. A Laplace-method evaluation of $M_n$ and $A_nM_n - B_n^2$ on that window, followed by integration over $x$, gives $\sqrt{2\gamma n}$; the region of small $x$ contributes only $o(\sqrt n)$. Equilibria of random multiplayer games are therefore far more numerous than for Kac-type polynomials but still a vanishing fraction of the $n$ possible.
+By the Kac–Rice formula, $\mathbb E N_n = \frac{1}{\pi}\int_{\mathbb R}\frac{\sqrt{A_n M_n - B_n^2}}{M_n}\,dx$. Here $M_n(x) = \sum_i c_i^2 x^{2i}$ is the variance of $P_n(x)$, where $c_i$ is the weight of $\xi_i x^i$, and $A_n, B_n$ are the corresponding second moments involving the derivative. For binomial-power coefficients and fixed $x \ne 0$ the sum $M_n$ is dominated by a Gaussian window of indices around $i \approx n |x|^{1/\gamma}/(1 + |x|^{1/\gamma})$. A Laplace-method evaluation of $M_n$ and $A_nM_n - B_n^2$ on that window, followed by integration over $x$, gives $\sqrt{2\gamma n}$; the region of small $x$ contributes only $o(\sqrt n)$. Equilibria of random multiplayer games are therefore far more numerous than for Kac-type polynomials but still a vanishing fraction of the $n$ possible.
 
 ## Sources
 

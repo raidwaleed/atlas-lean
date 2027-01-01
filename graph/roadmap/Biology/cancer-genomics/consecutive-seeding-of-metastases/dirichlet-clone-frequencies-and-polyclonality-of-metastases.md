@@ -16,7 +16,7 @@ and the probability that the metastasis is polyclonal is
 
 $$\Pr(n > 1) = 1 - \sum_{i=1}^{N}\frac{\binom{Y + k_i - 1}{Y}}{\binom{Y + k - 1}{Y}}.$$
 
-For $N$ clones with equal small influxes ($k \ll N$) this is approximately $1 - \Gamma(\kappa+1)\, Y^{-\kappa}$ with the clone-adjusted influx $\kappa = k(1 - 1/N)$, so monoclonality is the more likely outcome when $\kappa < 1/\log_2 Y$.
+For $N$ clones with equal small influxes ($k \ll N$) this is approximately $1 - \Gamma(\kappa+1)\, Y^{-\kappa}$ with the clone-adjusted influx $\kappa = k(1 - 1/N)$. The resulting cutoff $\kappa \approx 1/\log_2 Y$, below which monoclonality is the more likely outcome, is heuristic; the exact probability above decides which outcome is more likely.
 
 **Clone frequencies.** For a large metastasis the clone frequencies $\gamma_i = Y_i/Y$ follow the Dirichlet law
 

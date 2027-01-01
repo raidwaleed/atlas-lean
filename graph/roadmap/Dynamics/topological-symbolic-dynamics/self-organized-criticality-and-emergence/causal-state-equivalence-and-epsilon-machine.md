@@ -14,7 +14,7 @@ Let $(S_t)_{t \in \mathbb{Z}}$ be a stationary stochastic process with values in
 
     for every measurable cylinder event $B \subseteq \mathcal{A}^{\mathbb{Z}_{\ge 0}}$. The quotient map $\varepsilon : \mathcal{A}^{\mathbb{Z}_{<0}} \to \mathcal{S}$ sending each past to its equivalence class defines the **causal states** $\mathcal{S} = \mathcal{A}^{\mathbb{Z}_{<0}} / {\sim_\varepsilon}$.
 
-2. (**Unifilar $\varepsilon$-machine transitions and statistical complexity.**) Because appending a symbol $a \in \mathcal{A}$ with positive conditional probability $\mathbb{P}(S_0 = a \mid \overleftarrow{S}_0 = \overleftarrow{s}) > 0$ preserves causal equivalence, there is a deterministic transition map $\tau(\sigma, a) = \varepsilon(\overleftarrow{s} a)$ (**unifilarity**) and symbol-labeled transition probabilities
+2. (**Unifilar $\varepsilon$-machine transitions and statistical complexity.**) Choose a version of the conditional distributions that is [compatible with past extension](predictive-compatible.md). Because appending a symbol $a \in \mathcal{A}$ with positive conditional probability $\mathbb{P}(S_0 = a \mid \overleftarrow{S}_0 = \overleftarrow{s}) > 0$ then [preserves causal equivalence](kernel-extend-past-eq.md), there is a deterministic transition map $\tau(\sigma, a) = \varepsilon(\overleftarrow{s} a)$ (**unifilarity**) and symbol-labeled transition probabilities
 
     $$
     T_{\sigma \sigma'}^{(a)} = \mathbb{P}\bigl(S_0 = a,\, \mathcal{S}_1 = \sigma' \mid \mathcal{S}_0 = \sigma\bigr),
