@@ -10,13 +10,13 @@ where $\theta = (\theta_1, \dots, \theta_K)$ are the direct causal effects of th
 
 $$\hat\theta_{\mathrm{IVW}} = \arg\min_{\theta}\sum_{j=1}^{p}\frac{1}{\sigma_{Yj}^2}\Big(\hat\beta_{Yj} - \sum_{k=1}^{K}\hat\beta_{Xjk}\theta_k\Big)^2 = (B^\top WB)^{-1}B^\top W\hat\beta_Y,$$
 
-with $B = (\hat\beta_{Xjk})$ and $W = \operatorname{diag}(\sigma_{Yj}^{-2})$. It is consistent when all variants are valid, and remains consistent when pleiotropy is balanced (mean-zero $\alpha_j$) and satisfies InSIDE, the independence of the $\alpha_j$ from the variant–risk-factor associations.
+with $B = (\hat\beta_{Xjk})$ and $W = \operatorname{diag}(\sigma_{Yj}^{-2})$. As the number of variants grows, and with the variant–risk-factor associations estimated without error (the NOME assumption, $\varepsilon_{Xjk} = 0$, assumed here; not stated in the source; otherwise the estimates are in general biased) and with growing information, that is, with the smallest eigenvalue of $B^\top WB$ tending to infinity (for $K = 1$, $\sum_{j}\beta_{Xj}^2/\sigma_{Yj}^2 \to \infty$; assumed here; not stated in the source; otherwise the estimate need not converge), it is consistent when all variants are valid, and remains consistent when pleiotropy is balanced (mean-zero $\alpha_j$) and satisfies InSIDE, the independence of the $\alpha_j$ from the variant–risk-factor associations, provided also that the $\alpha_j$ are independent across variants with bounded variances and the $\sigma_{Yj}$ are bounded away from zero (assumed here; not stated in the source).
 
 **MVMR-Egger.** Adding an intercept,
 
 $$(\hat\theta_0, \hat\theta_{\mathrm{Egger}}) = \arg\min_{\theta_0, \theta}\sum_{j=1}^{p}\frac{1}{\sigma_{Yj}^2}\Big(\hat\beta_{Yj} - \theta_0 - \sum_{k=1}^{K}\hat\beta_{Xjk}\theta_k\Big)^2,$$
 
-absorbs directional (nonzero-mean) pleiotropy and gives a consistent estimator under InSIDE even when every variant is invalid, at the cost of precision.
+absorbs directional (nonzero-mean) pleiotropy and, under the same asymptotics and assumptions (applied to the deviations of the $\alpha_j$ from their common mean) and with growing centred information, that is, with the smallest eigenvalue of $\sum_{j}\sigma_{Yj}^{-2}(\beta_{Xj} - \bar\beta_X)(\beta_{Xj} - \bar\beta_X)^\top$ tending to infinity, where $\beta_{Xj} = (\beta_{Xj1}, \dots, \beta_{XjK})^\top$ and $\bar\beta_X$ is their $\sigma_{Yj}^{-2}$-weighted mean (assumed here; not stated in the source), gives a consistent estimator under InSIDE even when every variant is invalid, at the cost of precision.
 
 **Orientation.** Recoding variant $j$ with the other allele as effect allele multiplies $\hat\beta_{Yj}$ and all $\hat\beta_{Xjk}$ by $-1$. The IVW objective, and hence $\hat\theta_{\mathrm{IVW}}$, is invariant under such recodings; the Egger objective is not, because the intercept does not change sign, so MVMR-Egger depends on the chosen orientation (conventionally, positive associations with a primary risk factor).
 
@@ -28,7 +28,7 @@ absorbs directional (nonzero-mean) pleiotropy and gives a consistent estimator u
 
 ## Expansion
 
-For $K = 1$ the two estimators reduce to the univariable [IVW](ivw.md) and [MR-Egger](egger-slope.md) estimators. Under the model, $\mathbb{E}[\hat\beta_{Yj} \mid \beta_X] = \alpha_j + \beta_{Xj}^\top\theta$, so the IVW fit is a regression through the origin whose residuals contain $\alpha_j$; its limit is $\theta$ exactly when the weighted average of $\alpha_j\beta_{Xj}$ vanishes, which is what balance plus InSIDE provide. With an intercept, a common nonzero mean of the $\alpha_j$ is fitted by $\theta_0$ instead of biasing $\theta$. Under recoding, the $j$th IVW residual flips sign, leaving its square unchanged, while the Egger residual becomes $-(\hat\beta_{Yj} + \theta_0 - \hat\beta_{Xj}^\top\theta)$.
+For $K = 1$ the two estimators reduce to the univariable [IVW](ivw.md) and [MR-Egger](egger-slope.md) estimators. Under the model, $\mathbb{E}[\hat\beta_{Yj} \mid \beta_X] = \alpha_j + \beta_{Xj}^\top\theta$, so the IVW fit is a regression through the origin whose residuals contain $\alpha_j$; with growing information (see above), its limit is $\theta$ exactly when the weighted average of $\alpha_j\beta_{Xj}$, normalized by $B^\top WB$, tends to zero, which is what balance plus InSIDE provide under the conditions above. With an intercept, a common nonzero mean of the $\alpha_j$ is fitted by $\theta_0$ instead of biasing $\theta$. Under recoding, the $j$th IVW residual flips sign, leaving its square unchanged, while the Egger residual becomes $-(\hat\beta_{Yj} + \theta_0 - \hat\beta_{Xj}^\top\theta)$.
 
 ## Sources
 
