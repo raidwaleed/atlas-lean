@@ -75,6 +75,10 @@ private lemma scalar_mgf (l d t : ℝ) (ht : 0 < 1 - 2 * l * t) :
 
 -- Near zero the derivative of `term` combines the reciprocal of the denominator and that
 -- reciprocal's own derivative, whose higher derivatives are known.
+-- More generally, take `t` with `D = 1 - 2 * l * t` positive and `k ≥ 1`. The derivative of order
+-- `k` is `2 ^ (k - 1) * (k - 1)! * l ^ k * (D⁻¹ ^ k + k * d ^ 2 * D⁻¹ ^ (k + 1))`. Its first
+-- summand comes from the logarithm in `term`, the central part, and its second from the other
+-- term, the noncentral part. Only `t = 0` is needed here.
 private lemma term_jet (l d : ℝ) (j : ℕ) : iteratedDeriv (j + 1) (term l d) 0 =
     2 ^ j * j.factorial * l ^ (j + 1) * (1 + (j + 1 : ℕ) * d ^ 2) := by
   let W := fun t : ℝ => (-(2 * l) * t + 1)⁻¹
