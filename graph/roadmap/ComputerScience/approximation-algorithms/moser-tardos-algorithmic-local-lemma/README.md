@@ -4,6 +4,8 @@
 - [Moser-Tardos witness tree lemma](moser-tardos-witness-tree-lemma.md)
 - [Moser-Tardos theorem: the resampling algorithm finds an assignment avoiding all events](moser-tardos-theorem.md)
 - [Lopsided Moser-Tardos theorem](lopsided-moser-tardos.md)
+- [Lopsidependent events in the variable model](lopsidependent-events.md)
+- [Events with disjoint variable sets are never lopsidependent](not-lopsidependent-of-disjoint.md)
 - [Symmetric Moser-Tardos bound: e q (d+1) <= 1](symmetric-moser-tardos.md)
 - [Parallel Moser-Tardos algorithm: logarithmically many rounds](parallel-moser-tardos.md)
 - [Coupled Moser-Tardos runs and stability of the output law in total variation](moser-tardos-output-stability.md)

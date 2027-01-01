@@ -1,6 +1,9 @@
 # Boolean Dynamic Lower Bounds and the Multiphase Problem
 
 - [Pătraşcu's multiphase problem](multiphase-problem.md)
+- [Ko's single-bit normalization of the multiphase problem](ko-multiphase-normalization.md)
+- [Time budgets of the multiphase problem](multiphase-time-budgets.md)
+- [Set disjointness and set intersection in the multiphase problem](multiphase-disjointness-and-intersection.md)
 - [Succinct Boolean matrix-vector multiplication](succinct-boolean-matvec-problem.md)
 - [Multiphase conjecture](multiphase-conjecture.md)
 - [Dynamic two-dimensional range parity](range-parity-problem.md)
