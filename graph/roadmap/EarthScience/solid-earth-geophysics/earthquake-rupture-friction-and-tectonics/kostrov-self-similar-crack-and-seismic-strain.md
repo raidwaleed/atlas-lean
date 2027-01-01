@@ -36,7 +36,7 @@ See [Slip factor of the self-similar antiplane crack and the static crack](slip-
 
 ## Remarks
 
-The source's claims beyond the statement above. In item 1 both the slip rate and the stress have inverse-square-root singularities at the two crack tips $x=\pm vt$: at fixed $t>0$, $\sqrt{vt-|x|}\;\partial_tD(x,t)\to C(v/\beta)\,\frac{\Delta\tau}{\mu}\,v\sqrt{vt/2}$ as $|x|$ increases to $vt$, and $\sqrt{|x|-vt}\;|\mu\,\partial_yw(x,0,t)|\to K$ as $|x|$ decreases to $vt$. Since the tensor $\bar\varepsilon$ of item 2 is trace-free, the tangential seismic slip on the faults produces no volume change in the average inelastic strain of $V$. The explicit limits at the two tips are derived here from item 1. These remarks are not part of the formal statement.
+The source's claims beyond the statement above. In item 1 both the slip rate and the stress have inverse-square-root singularities at the two crack tips $x=\pm vt$: at fixed $t>0$, $\sqrt{vt-|x|}\;\partial_tD(x,t)\to C(v/\beta)\,\frac{\Delta\tau}{\mu}\,v\sqrt{vt/2}$ as $|x|$ increases to $vt$, and $\sqrt{|x|-vt}\;|\mu\,\partial_yw(x,0,t)|\to K$ as $|x|$ decreases to $vt$. Since the tensor $\bar\varepsilon$ of item 2 is trace-free, the tangential seismic slip on the faults produces no volume change in the average inelastic strain of $V$. Item 2 also holds for fault surfaces $\Sigma_n\subset V$ of any area, finite or infinite, when the tangential slip $[u]^{(n)}$ is integrable over each $\Sigma_n$, since all its integrals then converge. The explicit limits at the two tips are derived here from item 1. These remarks are not part of the formal statement.
 
 ## Proof sketch
 
