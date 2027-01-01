@@ -1,12 +1,14 @@
 # Polarizations of the tensor product of an abelian scheme with a lattice
 
-Let $S$ be a nonempty scheme, $A$ an [abelian scheme](abelian-scheme.md) over $S$ of relative dimension $g>0$ with [dual](dual-abelian-scheme.md) $A^t$, and $\varphi \colon A \to A^t$ a [polarization](../rigidity-line-bundles-and-duality/polarization.md) of degree $d^2$. Let $M$ be a free $\mathbb{Z}$-module of finite rank $r$ with dual $M^* = \operatorname{Hom}(M, \mathbb{Z})$, and $B \colon M \to M^*$ a bilinear form on $M$. Let
+Let $S$ be a scheme, $A$ an [abelian scheme](abelian-scheme.md) over $S$ of relative dimension $g$ with [dual](dual-abelian-scheme.md) $A^t$, and $\varphi \colon A \to A^t$ a [polarization](../rigidity-line-bundles-and-duality/polarization.md) of degree $d^2$. Let $M$ be a free $\mathbb{Z}$-module of finite rank $r$ with dual $M^* = \operatorname{Hom}(M, \mathbb{Z})$, and $B \colon M \to M^*$ a bilinear form on $M$. Let
 
 $$\varphi \otimes B \colon A \otimes M \to A^t \otimes M^* \cong (A \otimes M)^t$$
 
-be the homomorphism induced by $\varphi$ and $B$, followed by the canonical isomorphism. Then $\varphi \otimes B$ is an [isogeny](../isogenies-of-abelian-schemes.md) if and only if $B$ is nondegenerate over $\mathbb{Q}$; it is symmetric if and only if $B$ is symmetric; it is a polarization if and only if $B$ is symmetric and positive definite; and
+be the homomorphism induced by $\varphi$ and $B$, followed by the canonical isomorphism. Then $\varphi \otimes B$ is an [isogeny](../isogenies-of-abelian-schemes.md) if $B$ is nondegenerate over $\mathbb{Q}$; it is symmetric if $B$ is symmetric; and it is a polarization if $B$ is symmetric and positive definite. Read the degree fibre by fibre, as $0$ on a fibre where the homomorphism is not an isogeny, and take $0^0=1$ (conventions of this page). Then
 
 $$\deg(\varphi \otimes B) = d^{2r}\, |\det B|^{2g} .$$
+
+If $S$ is nonempty and $g>0$, the converses of the three implications hold as well.
 
 ## Depends on
 
