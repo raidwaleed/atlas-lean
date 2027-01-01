@@ -8,9 +8,20 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.Notation
 public import Mathlib.Data.Set.Defs
+
+/-!
+# The unbounded consecutive gaps predicate
+
+The predicate on sets of natural numbers saying that consecutive elements are arbitrarily far
+apart.
+
+## Implementation notes
+
+The specification of `unboundedConsecutiveGaps` says exactly when a set satisfies it. The
+predicate is that condition, so the specification holds by definition.
+-/
 
 @[expose] public section
 
@@ -24,9 +35,12 @@ Source: M. Bojańczyk, L. Daviaud, B. Guillon, V. Penelle and A. V. Sreejith, "U
 a weak version of MSO+U", Logical Methods in Computer Science 16(1) (2020), paper 12,
 doi:10.23638/LMCS-16(1:12)2020, arXiv:1807.08506v5, Section 1, definition of $\mathsf{U}_1$
 preceding Example 1.1, p. 12:2. -/
-public def_wanted unboundedConsecutiveGaps :
+def unboundedConsecutiveGaps :
     { P : Set ℕ → Prop //
       ∀ X : Set ℕ, P X ↔ ∀ k : ℕ, ∃ a b : ℕ,
-        a ∈ X ∧ b ∈ X ∧ a < b ∧ k ≤ b - a ∧ ∀ c ∈ X, ¬(a < c ∧ c < b) }
+        a ∈ X ∧ b ∈ X ∧ a < b ∧ k ≤ b - a ∧ ∀ c ∈ X, ¬(a < c ∧ c < b) } :=
+  ⟨fun X => ∀ k : ℕ, ∃ a b : ℕ,
+      a ∈ X ∧ b ∈ X ∧ a < b ∧ k ≤ b - a ∧ ∀ c ∈ X, ¬(a < c ∧ c < b),
+    fun _ => Iff.rfl⟩
 
 end WantedExt.Logic.UnboundedConsecutiveGapsWanted
