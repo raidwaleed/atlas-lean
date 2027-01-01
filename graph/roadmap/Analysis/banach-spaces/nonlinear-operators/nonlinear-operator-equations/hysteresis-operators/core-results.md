@@ -16,11 +16,11 @@ None.
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
-1. Hysteresis operators as causal rate-independent maps and their description by memory sequences
+1. Hysteresis operators as causal rate-independent maps and, for those with reduced turning-point memory, their description by memory sequences
 2. Relay operators with two thresholds
 3. Play and stop operators: definition by a variational inequality and Lipschitz estimates
-4. Prandtl–Ishlinskii superposition of scalar play operators and its representation by Preisach densities depending on the threshold difference
-5. Mayergoyz's theorem: the wiping-out and congruency properties characterise Preisach operators
+4. Prandtl–Ishlinskii superposition of scalar play operators with respect to a threshold measure, and its representation by a Preisach measure, with a density depending on the threshold difference when the threshold measure is absolutely continuous
+5. Mayergoyz's theorem, with the admissible scalar class and regularity specified: the wiping-out and congruency properties characterise Preisach operators
 6. Energy dissipated in a closed cycle as the area of the hysteresis loop
 7. Moreau’s existence and uniqueness theorem for sweeping by nonempty closed convex sets moving Lipschitz continuously in Hausdorff distance from a feasible initial point
 8. Existence and uniqueness for differential equations with a Lipschitz hysteresis operator

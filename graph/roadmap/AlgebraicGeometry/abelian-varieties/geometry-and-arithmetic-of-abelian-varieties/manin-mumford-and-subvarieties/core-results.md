@@ -19,7 +19,7 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Ueno's fibration of a subvariety by its stabiliser
 2. Kawamata's characterisation of abelian varieties up to birational equivalence by Kodaira dimension and irregularity
 3. Generic finiteness onto its image of the tangent Gauss map of a smooth complex subvariety of general type in an abelian variety
-4. Connectedness of preimages of the diagonal for nondegenerate subvarieties
+4. Dimension and nondegeneracy hypotheses for connectedness of inverse images of the diagonal in products of abelian varieties
 5. Debarre's theorem on subvarieties of minimal class in Jacobians
 6. Log canonicity of the pair formed by a complex principally polarised abelian variety and its theta divisor
 7. Ein–Lazarsfeld theorem that irreducible theta divisors are normal with rational singularities

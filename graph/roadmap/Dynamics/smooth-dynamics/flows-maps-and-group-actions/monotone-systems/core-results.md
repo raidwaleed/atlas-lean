@@ -24,7 +24,7 @@ A good expansion replaces this node by pages that each state one result and cite
 5. Hirsch's limit set dichotomy
 6. Generic quasiconvergence of strongly order-preserving semiflows
 7. Dancer–Hess connecting orbits between ordered fixed points
-8. A strongly monotone flow has no attracting periodic orbit
+8. On an open order-convex domain in finite-dimensional space ordered by a proper solid cone, a strongly monotone flow admits no attracting nonconstant periodic orbit
 9. Poincaré–Bendixson theorem for three-dimensional competitive or cooperative systems
 10. Hirsch's carrying simplex of a totally competitive system
 11. Smale's embedding theorem for dynamics on a simplex in a competitive system of one more dimension
