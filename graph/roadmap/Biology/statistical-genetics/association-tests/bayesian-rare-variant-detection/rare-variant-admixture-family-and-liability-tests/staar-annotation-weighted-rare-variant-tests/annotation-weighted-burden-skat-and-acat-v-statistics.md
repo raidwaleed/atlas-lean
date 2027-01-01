@@ -39,6 +39,12 @@ statistic $Q_{\mathrm{Burden},k}$, with $\hat\pi_{jk}$ in the place of $\hat\pi_
 annotation $k = 0$ has $\hat\pi_{j0} = 1$ for every variant and gives the burden statistic that is
 weighted by the minor allele frequencies alone.
 
+For a fixed set of variants and fixed numbers $\hat\pi_j$ and $w_j$, suppose that under the null hypothesis
+the vector of the scores $S_j$ of $n$ subjects, divided by $\sqrt n$, converges in distribution as $n\to\infty$
+to a normal vector with mean $0$ and covariance matrix $V$. Then $Q_{\mathrm{Burden}}/n$ converges in
+distribution to $\sum_{j,l}\hat\pi_jw_jV_{jl}w_l\hat\pi_l$ times a $\chi^2_1$ variable. This is not part of
+the formal statement.
+
 ## Sources
 
 - X. Li, Z. Li, H. Zhou et al., "Dynamic incorporation of multiple in silico functional annotations empowers rare variant association analysis of large whole-genome sequencing studies at scale", Nature Genetics 52 (2020), <https://doi.org/10.1038/s41588-020-0676-4> (PMC7483769). Online Methods.

@@ -46,6 +46,13 @@ log-likelihood has right derivative
 $\frac{1}{2\sigma^4}\sum_j\pi_{jk}w_j^2S_j^2-\frac{1}{2\sigma^2}\operatorname{tr}(GDG^\top)$ at
 $\tau_k=0$. This is not part of the formal statement.
 
+For a fixed set of variants and fixed numbers $\hat\pi_j\ge0$ and $w_j$, suppose that under the null
+hypothesis the vector of the scores $S_j$ of $n$ subjects, divided by $\sqrt n$, converges in distribution as
+$n\to\infty$ to a normal vector with mean $0$ and covariance matrix $V$. Then $Q_{\mathrm{SKAT}}/n$ converges
+in distribution to $\sum_i\lambda_iX_i$ with independent $\chi^2_1$ variables $X_i$ and the eigenvalues
+$\lambda_i$ of $D^{1/2}VD^{1/2}$, where $D=\operatorname{diag}(\hat\pi_jw_j^2)$. This is not part of the
+formal statement.
+
 ## Sources
 
 - X. Li, Z. Li, H. Zhou et al., "Dynamic incorporation of multiple in silico functional annotations empowers rare variant association analysis of large whole-genome sequencing studies at scale", Nature Genetics 52 (2020), <https://doi.org/10.1038/s41588-020-0676-4> (PMC7483769). Online Methods.

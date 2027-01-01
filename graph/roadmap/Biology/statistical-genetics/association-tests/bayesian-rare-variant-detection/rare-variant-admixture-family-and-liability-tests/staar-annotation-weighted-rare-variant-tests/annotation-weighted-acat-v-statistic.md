@@ -39,6 +39,10 @@ Each annotation $k = 0, \dots, K$ gives estimates $\hat\pi_{jk}$, a burden p-val
 statistic $Q_{\mathrm{ACAT\text{-}V},k}$, with $\hat\pi_{jk}$ in the place of $\hat\pi_j$ and $p_{0,k}$ in the place of $p_0$, if $0 < p_{0,k} < 1$. The intercept annotation $k = 0$ has $\hat\pi_{j0} = 1$ for every variant and
 gives the ACAT-V statistic that is weighted by the minor allele frequencies alone.
 
+For fixed nonnegative numbers $c_j$ with $s=\overline{c}+\sum_{j:\,\mathrm{MAC}_j>10}c_j>0$, if $p_0$
+and the $p_j$ are independent and uniform on $(0,1)$, then $Q_{\mathrm{ACAT\text{-}V}}/s$ has the standard
+Cauchy law. This is not part of the formal statement.
+
 ## Sources
 
 - X. Li, Z. Li, H. Zhou et al., "Dynamic incorporation of multiple in silico functional annotations empowers rare variant association analysis of large whole-genome sequencing studies at scale", Nature Genetics 52 (2020), <https://doi.org/10.1038/s41588-020-0676-4> (PMC7483769). Online Methods.
