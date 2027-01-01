@@ -25,7 +25,7 @@ Here the radius of convergence of $\sum_{k \ge 0} c_k (z - z_0)^k$ is the number
 
 ## Sources
 
-- Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Theorem 3.3.1 and the paragraph before Figure 3.8 (pp. 71–72): one series on the largest centred open disc, hence on every finite centred disc when the domain is the plane. Proposition 2.3.2 and (2.4) (p. 42) characterize its radius. For the boundary and its distance see Definition A.2.22 (p. 244), Proposition A.5.5(ii) (p. 259, nonempty set), and the distance formula in the proof of Theorem 8.2.7 (p. 205).
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Theorem 3.3.1 and the paragraph before Figure 3.8 (pp. 71–72): one series on the largest centred open disc, hence on every finite centred disc when the domain is the plane. Proposition 2.3.2 and (2.4) (p. 42) characterize its radius. For the boundary and its distance see Definition A.2.22 (p. 244), Proposition A.5.5(ii) (p. 259, nonempty set), and the distance formula in the proof of Theorem 8.2.7 (p. 205). The inclusion $\{z:|z-z_0|<d\}\subseteq G$ is not covered in Lebl, version 1.10, §3.3, pp. 71–72.
 - Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 8.1.10 and Definition 8.1.9 (§8.1, p. 124); Theorem 8.1.8 (§8.1, p. 123); Theorem 7.4.3 and Definition 7.4.4 (§7.4, p. 111); Definition 1.4.5 (§1.4, p. 13).
 
 ## Related topics
