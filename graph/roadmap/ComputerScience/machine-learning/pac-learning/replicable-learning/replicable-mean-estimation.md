@@ -1,6 +1,6 @@
 # Replicable bounded-mean and coin-bias estimation
 
-Let $X$ be a measurable space, $\varphi : X \to [0, 1]$ a measurable function, and $\tau, \delta, \rho$ real numbers with $\tau > 0$, $\delta > 0$ and $2\delta < \rho \le 1$. The algorithm rSTAT sets $\alpha=2\tau/(\rho+1-2\delta)$ and draws a shared offset $s$ uniformly from $[0,\alpha]$. It cuts $[0,1]$ at the points $s+j\alpha$ in $(0,1]$, for integers $j\ge0$. The intervals include their left endpoints, and the last one also includes $1$; if $1$ is itself a cut point, the last interval is the single point $1$. The algorithm returns the midpoint of the interval containing the empirical mean of $\varphi$ on its sample.
+Let $X$ be a measurable space, $\varphi : X \to [0, 1]$ a measurable function, and $\tau, \delta, \rho$ real numbers with $\tau > 0$, $\delta > 0$ and $2\delta < \rho \le 1$. The algorithm rSTAT sets $\alpha=2\tau/(\rho+1-2\delta)$ and draws a shared offset $s$ uniformly from $[0,\alpha]$. It cuts $[0,1]$ at the points $s+j\alpha$ in $(0,1]$, for integers $j\ge0$. The intervals include their left endpoints, and the last one also includes $1$; if $1$ is itself a cut point, the last interval is the single point $1$. Including $1$ in the last interval makes the rule defined even when the empirical mean equals $1$. The algorithm returns the midpoint of the interval containing the empirical mean of $\varphi$ on its sample.
 
 Let the sample size $m$ be an integer with
 
