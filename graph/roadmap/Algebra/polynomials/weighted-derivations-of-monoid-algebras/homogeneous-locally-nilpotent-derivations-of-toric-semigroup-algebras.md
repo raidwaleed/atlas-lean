@@ -22,6 +22,10 @@ $$
 
 with the integer multiplier read in $k$. Its restriction to $A$ is a homogeneous locally nilpotent derivation of degree $e$. Its kernel **in $A$** is $k[S\cap u^\perp]$, where $u^\perp$ is defined by $\langle m,u\rangle=0$. Conversely, every nonzero homogeneous locally nilpotent $k$-derivation of $A$ is $\lambda D_{u,e}|_A$ for some such $u,e$ and some $\lambda\in k^\times$.
 
+## Proof sketch
+
+For the restriction of $D_{u,e}$ to $A$, the source (Liendo, Remark 2.2 and Lemma 2.6, pp. 9–10) uses the drop in the integer weight $\langle m,u\rangle$ at each nonzero step to obtain local nilpotence and identify the kernel with the algebra of the face $u^\perp\cap\sigma^\vee$.
+
 ## Depends on
 
 - [Field](../../rings-and-fields/field.md) and [characteristic](../../rings-and-fields/integral-domains-and-fields-of-fractions/characteristic-from-the-identity.md)
