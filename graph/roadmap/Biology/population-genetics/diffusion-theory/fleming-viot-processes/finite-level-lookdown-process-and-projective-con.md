@@ -59,7 +59,7 @@ For the mixture assertion, start the consistent family with the conditionally ii
 
 ## Scope
 
-This is the finite-type, shifting/inserting construction. Etheridge's non-shifting copying convention is a different event map; its Kingman genealogical comparison is treated separately. A fixed-$N$ empirical frequency process is grid-valued with jump paths, not the Wright–Fisher diffusion. No infinite-level path construction, simultaneous-in-time directing law, empirical path convergence, or Fleming–Viot martingale problem is asserted here. A proof page must still supply de Finetti's theorem for a finite alphabet and the identification of the construction with the path of a finite continuous-time Markov chain. The related lookdown overview covers the finite construction and exchangeability scope.
+This is the finite-type, shifting/inserting construction. Etheridge's non-shifting copying convention is a different event map; its Kingman genealogical comparison is treated on [the page on the genealogy of the first lookdown levels](../../../coalescent-theory/coalescents/finite-level-lookdown-chain-and-its-embedded-lam.md). A fixed-$N$ empirical frequency process is grid-valued with jump paths, not the Wright–Fisher diffusion. No infinite-level path construction, simultaneous-in-time directing law, empirical path convergence, or Fleming–Viot martingale problem is asserted here. A proof page must still supply de Finetti's theorem for a finite alphabet and the identification of the construction with the path of a finite continuous-time Markov chain. The related lookdown overview covers the finite construction and exchangeability scope.
 
 ## Sources
 
