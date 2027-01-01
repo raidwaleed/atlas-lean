@@ -10,21 +10,19 @@ $$
 
 Use $R^0=1$ also at $R=0$.
 
-## Depends on
+## Proof sketch
 
-- Absolute convergence means summability of the termwise moduli. Uniform convergence on the disc means that the supremum of the absolute error of the partial sums there tends to zero.
-- The factorial is the product of the positive integers up to its argument, with $0!=1$.
+Absolute convergence means summability of the termwise moduli. Uniform convergence on the disc means that the supremum of the absolute error of the partial sums there tends to zero. The factorial is the product of the positive integers up to its argument, with $0!=1$.
 
-## Proof depends on
+For nonnegative integers $a,b$ one has $(a+b)!\ge a!\,b!$, by comparing the last $b$ factors with $1,\ldots,b$. Write the tail index as $N+j$ and use this with $a=N+m$ and $b=j$. For $|z|\le R$ it gives
 
-- [Power series of the exponential function](../../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
-- [The Weierstrass bound for an indexed family](../../../../../sequences-and-series/convergence/uniform-convergence/uniform-convergence-from-a-summable-majorant/the-weierstrass-bound-for-an-indexed-family.md).
-- For nonnegative integers $a,b$ one has $(a+b)!\ge a!b!$ by comparing the last $b$ factors with $1,\ldots,b$.
-- The modulus of an absolutely convergent sum is at most the sum of the moduli.
+$$
+\left|\frac{z^{N+j}}{(N+j+m)!}\right|\le\frac{R^{N+j}}{(N+j+m)!}\le\frac{R^N}{(N+m)!}\cdot\frac{R^j}{j!}.
+$$
 
-## Expansion
+By the [power series of the exponential function](../../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md), the right sides have the sum $R^Ne^R/(N+m)!$ over $j\ge0$. This is the last bound of the statement. For $N=0$ the right sides do not depend on $z$, so the series converges absolutely, and uniformly for $|z|\le R$ by the [Weierstrass bound](../../../../../sequences-and-series/convergence/uniform-convergence/uniform-convergence-from-a-summable-majorant/the-weierstrass-bound-for-an-indexed-family.md).
 
-Check the starting index in the exponential divided difference against the source. Write the tail index as $N+j$ and use the factorial inequality with $a=N+m$ and $b=j$. To see why the maximum is attained, compare the arguments of the terms at the positive real radius and handle the zero radius separately.
+The modulus of an absolutely convergent sum is at most the sum of the moduli. So the modulus of the tail is at most $\sum_{n\ge N}R^n/(n+m)!$ on the disc. At $z=R$ all terms are nonnegative real numbers, so the modulus of the tail is equal to this sum, and the maximum is attained there. For $R=0$ the disc is the point $0$, and the argument holds with $R^0=1$.
 
 ## Sources
 

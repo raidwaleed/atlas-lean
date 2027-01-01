@@ -11,7 +11,7 @@ Distinct totient values and counts with least preimages in a moving band.
 - [The weighted sum over totient values is a mean value of the band count](mean-value-of-the-band-count.md)
 - [Finite support of the tail witnesses](witness-support.md)
 - [The union mass behind the signed witness sum](witness-union.md)
-- [Signed sums of exponentials of maxima are nonnegative](signed-sums-of-exponentials-of-maxima-are-nonnegative.md)
+- [A nonnegative inclusion–exclusion sum of exponentials of maxima](signed-sums-of-exponentials-of-maxima-are-nonnegative.md)
 - [Nonnegativity of the unweighted finite coefficient](unweighted-finite-coefficient-is-nonnegative.md)
 - [Uniform convergence of the unweighted coefficient](unweighted-coefficient-uniform-convergence.md)
 - [Uniform positive bounds for the unweighted coefficient](unweighted-coefficient-positive-bounds.md)
