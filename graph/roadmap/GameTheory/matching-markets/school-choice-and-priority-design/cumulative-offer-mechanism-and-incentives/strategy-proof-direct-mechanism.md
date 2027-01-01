@@ -8,13 +8,7 @@ An agent $i$ compares two outcomes by its own contract in them: the contract of 
 
 In full: for every profile $P$ of true preferences, every agent $i$ and every order $\bar P_i\ne P_i$ over $X_i\cup\{\emptyset_i\}$, agent $i$ does not strictly prefer, under the true order $P_i$, its contract in $\varphi(\bar P_i,P_{-i})$ to its contract in $\varphi(P)$. In the profile $(\bar P_i,P_{-i})$ agent $i$ reports $\bar P_i$, and every other agent $j$ reports $P_j$.
 
-## Depends on
-
-- [Matching with slot-specific priorities](../slot-specific-priorities/matching-with-slot-specific-priorities.md)
-
-## Proof depends on
-
-None: a definition has no proof.
+The formal definition does not ask that the set $X$ of contracts is finite, and it allows any finite sets of contracts as the values of $\varphi$. If such a set has several contracts of $i$, agent $i$ compares it by one of them, which depends only on the set and on $i$.
 
 ## Sources
 
