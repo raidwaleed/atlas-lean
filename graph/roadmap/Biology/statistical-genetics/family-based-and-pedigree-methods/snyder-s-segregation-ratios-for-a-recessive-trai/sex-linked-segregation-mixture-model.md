@@ -8,11 +8,15 @@ Consider a biallelic site with alleles $a, b$ in a large, randomly mating, diplo
 - **X-hemizygous**: females ($p_{\mathrm{f}}$) Hardy–Weinberg; males $p_{\mathrm{m}}(aa) = f$, $p_{\mathrm{m}}(ab) = 0$, $p_{\mathrm{m}}(bb) = 1-f$.
 - **Gametologous XY**, X polymorphic with $b$ fixed on Y: females Hardy–Weinberg in $f$; males $p_{\mathrm{m}}(aa) = 0$, $p_{\mathrm{m}}(ab) = f$, $p_{\mathrm{m}}(bb) = 1-f$. Y polymorphic with $b$ fixed on X ($f$ the frequency of $a$ on Y): $p_{\mathrm{f}}(bb) = 1$; males $p_{\mathrm{m}}(aa) = 0$, $p_{\mathrm{m}}(ab) = f$, $p_{\mathrm{m}}(bb) = 1-f$.
 
-The ZW cases follow by exchanging the sexes. **SDpop model.** Let $S$ be a latent segregation type in $\{\text{autosomal}, \text{haploid}, \text{paralogous}, \text{Xh}, \text{XY}, \text{Zh}, \text{ZW}\}$ with prior weights $\pi_S$, let $\rho_{XY}$ (resp. $\rho_{ZW}$) be the fraction of gametologous sites polymorphic on X (resp. Z), and let $e$ be a genotyping-error model giving $p(g \mid g')$. With $f$ replaced by its empirical plug-in value, each individual's observed genotype has
+The ZW cases follow by exchanging the sexes. **SDpop model.** Let $S$ be a latent segregation type of the site in $\{\text{autosomal}, \text{haploid}, \text{paralogous}, \text{Xh}, \text{XY}, \text{Zh}, \text{ZW}\}$ with prior weights $\pi_S$, let $\rho_{XY}$ (resp. $\rho_{ZW}$) be the fraction of gametologous sites polymorphic on X (resp. Z), which gives the two subtypes $u$ of a gametologous type $S$ (polymorphic on X or on Y, resp. on Z or on W) the weights $\rho_{S,u}$ ($\rho_{S,u} = 1$ for a type without subtypes), and let $e$ be a genotyping-error model giving $p(g \mid g')$. With $f$ replaced by its empirical plug-in value, an individual of sex $\sigma$ has the observed genotype $g$ with probability
 
-$$p(g \mid S) = \sum_{g'} p(g' \mid S)\, p(g \mid g'), \qquad p(g) = \sum_S \pi_S\, p(g \mid S),$$
+$$p(g \mid S, u, \sigma) = \sum_{g'} p(g' \mid S, u, \sigma)\, p(g \mid g'),$$
 
-and the likelihood is the product over individuals and sites. Parameters $(\pi, \rho, e)$ are fitted by EM; models (no sex linkage, XY, ZW, both) are compared by BIC with the number of polymorphic sites as sample size, and site types are assigned by empirical-Bayes posteriors $p(S \mid g)$.
+with $p(g' \mid S, u, \sigma)$ the row above for that sex. For the genotypes $\mathbf g = (g_i)$ of the individuals of a site, of sexes $\sigma_i$, the type and subtype are shared by the whole site (assumed here; source not consulted):
+
+$$p(\mathbf g) = \sum_S \pi_S \sum_u \rho_{S,u} \prod_i p(g_i \mid S, u, \sigma_i),$$
+
+and the likelihood is the product over sites. Parameters $(\pi, \rho, e)$ are fitted by EM; models (no sex linkage, XY, ZW, both) are compared by BIC with the number of polymorphic sites as sample size, and site types are assigned by the empirical-Bayes posteriors $p(S \mid \mathbf g)$ of the sites.
 
 ## Remarks
 
