@@ -15,7 +15,7 @@ Let $(X_i, Z_i, Y_i(0), Y_i(1))$, $i = 1, \dots, n$, be independent draws with $
 - (iv) $e$ is constant;
 - (v) $m_1 - m_0$ is constant, $e$ is linear, and $p^2\operatorname{var}(X_i \mid Z_i=1) = (1-p)^2\operatorname{var}(X_i \mid Z_i=0)$, where $p$ is the probability limit of $n_t/n$.
 
-When the support of $X_i$ contains a nonempty open set (assumed here; source not consulted), $e$ and $1 - e$ cannot both be inverse linear unless $e$ is constant, so the treated and control regressions implicitly posit different propensity models, and the two sets of MRI weights converge to their true inverse probability weights simultaneously only when $e$ is constant.
+Unless the support of $X_i$ lies in a set $\{x : u(x)\,v(x) = 1\}$ for affine functions $u$ and $v$ with $u > 0$ on the support and not constant there (assumed here; source not consulted), $e$ and $1 - e$ cannot both be inverse linear unless $e$ is constant, so the treated and control regressions implicitly posit different propensity models, and the two sets of MRI weights converge to their true inverse probability weights simultaneously only when $e$ is constant. Such a set cannot contain the support when the support contains a nonempty open set, or when $k = 1$ and $X_i$ takes at least three values, since then $uv - 1$ is a polynomial vanishing on the support, hence identically, which forces $u$ to be constant; for a single binary covariate the condition fails, and $e(0) = 1/4$, $e(1) = 1/2$ makes both $1/e(x) = 4 - 2x$ and $1/\{1 - e(x)\} = 4/3 + 2x/3$ affine.
 
 ## Depends on
 
