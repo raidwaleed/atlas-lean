@@ -267,14 +267,7 @@ A set of facts `K` is a model of a program `P` exactly when `P.T K ⊆ K`. -/
 theorem Program.isModel_iff_T_subset (P : Program) (K : Set Fact) :
     P.IsModel K ↔ P.T K ⊆ K := by
   rw [Program.isModel_iff_conseq_subset]
-  constructor
-  · intro h
-    change ({f | f ∈ K ∧ ¬ P.IsIDB f.1} ∪ P.conseq K) ⊆ K
-    rw [Set.union_subset_iff]
-    exact ⟨fun _ hf => hf.1, h⟩
-  · intro h f hf
-    apply h
-    exact Set.mem_union_right _ hf
+  exact ⟨fun h => Set.union_subset (fun _ hf => hf.1) h, Set.subset_union_right.trans⟩
 
 /-- **Minimum model** (Abiteboul, Hull and Vianu, Theorem 12.2.3(1)). For every program
 `P` and set of facts `I`, `P.minModel I` is the least set of facts that contains `I` and is
@@ -312,41 +305,26 @@ is needed. -/
 theorem Program.lfp_immConseq_eq_iSup_iterate (P : Program) (I : Set Fact) :
     (P.immConseq I).lfp = ⨆ n, (P.immConseq I)^[n] I := by
   rw [fixedPoints.lfp_eq_sSup_iterate _ (P.ωScottContinuous_immConseq I)]
-  apply le_antisymm
-  · apply iSup_le
-    intro n
-    apply le_iSup_of_le n
-    exact ((P.immConseq I).monotone.iterate n) bot_le
-  · apply iSup_le
-    intro n
-    apply le_iSup_of_le (n + 1)
-    change (P.immConseq I)^[n] I ≤ (P.immConseq I)^[n] ((P.immConseq I) ⊥)
-    exact ((P.immConseq I).monotone.iterate n) Set.subset_union_left
+  refine le_antisymm (iSup_mono fun n => (P.immConseq I).monotone.iterate n bot_le)
+    (iSup_le fun n => le_iSup_of_le (n + 1) ?_)
+  exact (P.immConseq I).monotone.iterate n Set.subset_union_left
 
 /-- Every iterate of the operator with input `I` from `I` contains `I`. -/
 private theorem subset_iterate_immConseq (P : Program) (I : Set Fact) (n : ℕ) :
-    I ⊆ (P.immConseq I)^[n] I := by
-  induction n with
-  | zero =>
-    intro f hf
-    exact hf
-  | succ n _ =>
-    rw [Function.iterate_succ_apply']
-    exact Set.subset_union_left
+    I ⊆ (P.immConseq I)^[n] I :=
+  (P.immConseq I).monotone.monotone_iterate_of_le_map Set.subset_union_left (Nat.zero_le n)
 
 /-- Every fact over a non-head relation of `P` in an iterate of the operator with input `I` from
 `I` is in `I`: a consequence of a rule is over the head relation of that rule. -/
 private theorem edb_mem_of_mem_iterate_immConseq (P : Program) (I : Set Fact) (n : ℕ)
     (e : Fact) (he : e ∈ (P.immConseq I)^[n] I) (hEDB : ¬ P.IsIDB e.1) : e ∈ I := by
-  induction n generalizing e with
-  | zero =>
-    exact he
-  | succ n ih =>
+  cases n with
+  | zero => exact he
+  | succ n =>
     rw [Function.iterate_succ_apply'] at he
-    obtain heI | ⟨R, hR, σ, hb, heq⟩ := he
+    obtain heI | ⟨R, hR, σ, hb, rfl⟩ := he
     · exact heI
-    · subst heq
-      exact absurd ⟨R, hR, rfl⟩ hEDB
+    · exact absurd ⟨R, hR, rfl⟩ hEDB
 
 /-- **`T_P` and the operator with input agree from an input over non-head relations.** Let `P`
 be a program and `I` a set of facts none of whose relations heads a rule of `P` (on a
@@ -356,23 +334,13 @@ well-formed input over the schema of `P`: an instance over its EDB relations). T
 theorem Program.iterate_T_eq_iterate_immConseq (P : Program) {I : Set Fact}
     (hI : ∀ f ∈ I, ¬ P.IsIDB f.1) (n : ℕ) :
     P.T^[n] I = (P.immConseq I)^[n] I := by
-  have hTeq : ∀ n, P.T ((P.immConseq I)^[n] I) =
-      (P.immConseq I) ((P.immConseq I)^[n] I) := by
-    intro n
-    change ({f | f ∈ (P.immConseq I)^[n] I ∧ ¬ P.IsIDB f.1} ∪
-        P.conseq ((P.immConseq I)^[n] I) = I ∪ P.conseq ((P.immConseq I)^[n] I))
-    congr 1
-    ext e
-    constructor
-    · rintro ⟨heJ, heEDB⟩
-      exact edb_mem_of_mem_iterate_immConseq P I n e heJ heEDB
-    · intro heI
-      exact ⟨subset_iterate_immConseq P I n heI, hI e heI⟩
   induction n with
   | zero => rfl
   | succ n ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
-    exact hTeq n
+    refine congrArg (· ∪ P.conseq _) (Set.ext fun e => ⟨fun ⟨he, hEDB⟩ => ?_, fun he => ?_⟩)
+    · exact edb_mem_of_mem_iterate_immConseq P I n e he hEDB
+    · exact ⟨subset_iterate_immConseq P I n he, hI e he⟩
 
 /-- The input is contained in the least fixpoint of the operator with input `I`. -/
 private theorem subset_lfp_immConseq (P : Program) (I : Set Fact) :
@@ -394,26 +362,14 @@ rule of `P`. Then `P.minModel I` is the least set of facts `K` with `I ⊆ K` an
 theorem Program.isLeast_minModel_fixedPoints_T (P : Program) {I : Set Fact}
     (hI : ∀ f ∈ I, ¬ P.IsIDB f.1) :
     IsLeast {K | I ⊆ K ∧ P.T K = K} (P.minModel I) := by
-  have hlfp : (P.immConseq I).lfp = P.minModel I := P.lfp_immConseq_eq_minModel I
-  have hTfix : P.T (P.minModel I) = P.minModel I := by
-    rw [← hlfp]
-    have hEDB : {f | f ∈ (P.immConseq I).lfp ∧ ¬ P.IsIDB f.1} = I := by
-      ext e
-      constructor
-      · rintro ⟨he, hne⟩
-        exact edb_mem_of_mem_lfp_immConseq P I e he hne
-      · intro heI
-        exact ⟨subset_lfp_immConseq P I heI, hI e heI⟩
-    change ({f | f ∈ (P.immConseq I).lfp ∧ ¬ P.IsIDB f.1} ∪
-        P.conseq ((P.immConseq I).lfp) = (P.immConseq I).lfp)
-    rw [hEDB]
+  have hfix : I ∪ P.conseq (P.minModel I) = P.minModel I := by
+    rw [← P.lfp_immConseq_eq_minModel]
     exact (P.immConseq I).map_lfp
-  constructor
-  · exact ⟨(P.isLeast_minModel I).1.1, hTfix⟩
-  · intro K hK
-    obtain ⟨hIK, hTK⟩ := hK
-    have hmodel : P.IsModel K := (P.isModel_iff_T_subset K).mpr (le_of_eq hTK)
-    exact (P.isLeast_minModel I).2 ⟨hIK, hmodel⟩
+  refine ⟨⟨P.subset_minModel I, ?_⟩, fun K ⟨hIK, hK⟩ =>
+    (P.isLeast_minModel I).2 ⟨hIK, (P.isModel_iff_T_subset K).mpr hK.le⟩⟩
+  refine ((P.isModel_iff_T_subset _).mp (P.isLeast_minModel I).1.2).antisymm fun f hf => ?_
+  rw [← hfix] at hf
+  exact hf.imp_left fun h => ⟨P.subset_minModel I h, hI f h⟩
 
 /-- **Naive evaluation computes the minimum model** (Abiteboul, Hull and Vianu,
 Theorem 12.3.4). Let `P` be a program and `I` a set of facts none of whose relations heads a
@@ -439,14 +395,9 @@ def Program.possibleIDB (P : Program) (A : List ℕ) : Finset Fact :=
 `P.possibleIDB A` has its tuple drawn from `tuples A _`. -/
 theorem Program.tuple_mem_of_mem_possibleIDB (P : Program) (A : List ℕ) (f : Fact)
     (hf : f ∈ P.possibleIDB A) : ∀ c ∈ f.2, c ∈ A := by
-  unfold Program.possibleIDB at hf
-  rw [List.mem_toFinset, List.mem_flatMap] at hf
-  obtain ⟨R, hR, hmap⟩ := hf
-  rw [List.mem_map] at hmap
-  obtain ⟨t, ht, hft⟩ := hmap
-  subst hft
+  obtain ⟨R, -, hmap⟩ := List.mem_flatMap.mp (List.mem_toFinset.mp hf)
+  obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hmap
   intro c hc
-  unfold tuples at ht
   have h := List.mem_sections.mp ht
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hc
   simpa using h.get hi (h.length_eq ▸ hi)
@@ -461,20 +412,13 @@ private theorem eval_head_mem (P : Program) (hP : P.Safe) (I : Finset Fact) (A :
     (t : Term) (ht : t ∈ R.query.head) : Term.eval σ t ∈ A := by
   cases t with
   | const c =>
-    change c ∈ A
-    apply hA R hR
-    exact List.mem_append_left _
-      (List.mem_flatMap.mpr ⟨Term.const c, ht, List.mem_singleton.mpr rfl⟩)
+    exact hA R hR c (List.mem_append_left _
+      (List.mem_flatMap.mpr ⟨Term.const c, ht, List.mem_singleton.mpr rfl⟩))
   | var v =>
     obtain ⟨a, ha, hmem⟩ := hP R hR v ht
-    have hfact := hb a ha
-    have hσmem : σ v ∈ (a.1, a.2.map (Term.eval σ)).2 :=
-      List.mem_map.mpr ⟨Term.var v, hmem, rfl⟩
-    obtain hInI | hInP := hfact
-    · rw [Finset.mem_coe] at hInI
-      exact hI _ hInI _ hσmem
-    · rw [Finset.mem_coe] at hInP
-      exact P.tuple_mem_of_mem_possibleIDB A _ hInP _ hσmem
+    have hσ : σ v ∈ a.2.map (Term.eval σ) := List.mem_map.mpr ⟨Term.var v, hmem, rfl⟩
+    exact (hb a ha).elim (fun h => hI _ h _ hσ)
+      fun h => P.tuple_mem_of_mem_possibleIDB A _ h _ hσ
 
 /-- **Consequences stay in the bounded construction.** Let `P` be a safe program, `I` a finite
 set of facts and `A` a list of domain elements containing every entry of every tuple of `I`
@@ -487,17 +431,12 @@ theorem Program.conseq_union_possibleIDB_subset (P : Program) (hP : P.Safe) (I :
     (hA : ∀ R ∈ P, ∀ c ∈ R.query.consts, c ∈ A) :
     P.conseq (↑I ∪ ↑(P.possibleIDB A)) ⊆ ↑I ∪ ↑(P.possibleIDB A) := by
   rintro f ⟨R, hR, σ, hb, rfl⟩
-  refine Set.mem_union_right _ ?_
-  rw [Finset.mem_coe]
-  unfold Program.possibleIDB
-  rw [List.mem_toFinset, List.mem_flatMap]
-  refine ⟨R, hR, List.mem_map.mpr ⟨_, ?_, rfl⟩⟩
+  refine Or.inr (List.mem_toFinset.mpr
+    (List.mem_flatMap.mpr ⟨R, hR, List.mem_map.mpr ⟨_, ?_, rfl⟩⟩))
   refine List.mem_sections.mpr (List.forall₂_iff_zip.mpr ⟨by simp, fun {c B} h => ?_⟩)
   obtain ⟨hc, hB⟩ := List.of_mem_zip h
   rw [List.eq_of_mem_replicate hB]
-  rw [List.mem_map] at hc
-  obtain ⟨t, ht, hct⟩ := hc
-  rw [← hct]
+  obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hc
   exact eval_head_mem P hP I A hI hA R hR σ hb t ht
 
 /-- **Derived facts are possible intensional facts.** Let `P` be a safe program, `I` a finite
@@ -506,11 +445,9 @@ every constant of every rule of `P`. Then the least fixpoint of `P.immConseq I` 
 `I ∪ P.possibleIDB A`. -/
 theorem Program.lfp_immConseq_subset (P : Program) (hP : P.Safe) (I : Finset Fact) (A : List ℕ)
     (hI : ∀ f ∈ I, ∀ c ∈ f.2, c ∈ A) (hA : ∀ R ∈ P, ∀ c ∈ R.query.consts, c ∈ A) :
-    (P.immConseq ↑I).lfp ⊆ ↑I ∪ ↑(P.possibleIDB A) := by
-  apply OrderHom.lfp_le
-  change (↑I ∪ P.conseq (↑I ∪ ↑(P.possibleIDB A))) ⊆ ↑I ∪ ↑(P.possibleIDB A)
-  rw [Set.union_subset_iff]
-  exact ⟨Set.subset_union_left, P.conseq_union_possibleIDB_subset hP I A hI hA⟩
+    (P.immConseq ↑I).lfp ⊆ ↑I ∪ ↑(P.possibleIDB A) :=
+  (P.immConseq ↑I).lfp_le
+    (Set.union_subset Set.subset_union_left (P.conseq_union_possibleIDB_subset hP I A hI hA))
 
 /-- **The bounded construction is a model** (Abiteboul, Hull and Vianu, Lemma 12.2.2).
 Let `P` be a safe program, `I` a finite set of facts and `A` a list of domain elements
@@ -539,16 +476,11 @@ its tuple is a tuple over `A` of the head length of `R`. -/
 theorem Program.mem_possibleIDB (P : Program) (A : List ℕ) (f : Fact) :
     f ∈ P.possibleIDB A ↔
       ∃ R ∈ P, R.rel = f.1 ∧ f.2 ∈ tuples A R.query.head.length := by
-  unfold Program.possibleIDB
-  rw [List.mem_toFinset, List.mem_flatMap]
-  constructor
-  · rintro ⟨R, hR, hmap⟩
-    rw [List.mem_map] at hmap
-    obtain ⟨t, ht, rfl⟩ := hmap
-    exact ⟨R, hR, rfl, ht⟩
-  · rintro ⟨R, hR, hrel, ht⟩
-    refine ⟨R, hR, List.mem_map.mpr ⟨f.2, ht, ?_⟩⟩
-    exact Prod.ext hrel rfl
+  refine List.mem_toFinset.trans (List.mem_flatMap.trans
+    (exists_congr fun R => and_congr_right fun _ => List.mem_map.trans ⟨?_, ?_⟩))
+  · rintro ⟨t, ht, rfl⟩
+    exact ⟨rfl, ht⟩
+  · exact fun ⟨hrel, ht⟩ => ⟨f.2, ht, Prod.ext hrel rfl⟩
 
 /-- Every possible intensional fact is over an intensional relation: the relation of a fact
 of `P.possibleIDB A` heads a rule of `P`. -/
@@ -564,11 +496,8 @@ non-head facts to `I`. -/
 theorem Program.mem_of_mem_union_possibleIDB_of_not_isIDB (P : Program) (I : Finset Fact)
     (A : List ℕ)
     (e : Fact) (he : e ∈ (↑I ∪ ↑(P.possibleIDB A) : Set Fact)) (hEDB : ¬ P.IsIDB e.1) :
-    e ∈ (↑I : Set Fact) := by
-  obtain hInI | hInP := he
-  · exact hInI
-  · rw [Finset.mem_coe] at hInP
-    exact absurd (P.isIDB_of_mem_possibleIDB A e hInP) hEDB
+    e ∈ (↑I : Set Fact) :=
+  he.resolve_right fun h => hEDB (P.isIDB_of_mem_possibleIDB A e h)
 
 /-- **Facts of the minimum model draw their entries from `A`** (Abiteboul, Hull and Vianu,
 Theorem 12.2.3(2)). Let `P` be a safe program, `I` a finite set of facts and `A` a list of
@@ -578,13 +507,9 @@ of every derived fact — is in `A`. -/
 theorem Program.tuple_mem_of_mem_minModel (P : Program) (hP : P.Safe) (I : Finset Fact)
     (A : List ℕ) (hI : ∀ f ∈ I, ∀ c ∈ f.2, c ∈ A)
     (hA : ∀ R ∈ P, ∀ c ∈ R.query.consts, c ∈ A) (f : Fact)
-    (hf : f ∈ P.minModel ↑I) : ∀ c ∈ f.2, c ∈ A := by
-  have h := P.minModel_subset_union_possibleIDB hP I A hI hA hf
-  obtain hInI | hInP := h
-  · rw [Finset.mem_coe] at hInI
-    exact hI f hInI
-  · rw [Finset.mem_coe] at hInP
-    exact P.tuple_mem_of_mem_possibleIDB A f hInP
+    (hf : f ∈ P.minModel ↑I) : ∀ c ∈ f.2, c ∈ A :=
+  (P.minModel_subset_union_possibleIDB hP I A hI hA hf).elim (hI f)
+    (P.tuple_mem_of_mem_possibleIDB A f)
 
 /-- **Non-input facts of the minimum model are intensional** (Abiteboul, Hull and Vianu,
 Theorem 12.2.3(3)). For every program `P`, set of facts `I` and fact `f ∈ P.minModel I`
@@ -606,103 +531,33 @@ theorem Program.iterate_immConseq_eq_lfp (P : Program) (hP : P.Safe) (I : Finset
     {n : ℕ} (hn : (P.possibleIDB A).card ≤ n) :
     (P.immConseq ↑I)^[n] ↑I = (P.immConseq ↑I).lfp := by
   classical
-  have hsucc : ∀ m, (P.immConseq ↑I)^[m + 1] (↑I : Set Fact) =
-      (P.immConseq ↑I) ((P.immConseq ↑I)^[m] ↑I) :=
-    fun m => Function.iterate_succ_apply' _ m _
-  have hchain : ∀ m, (P.immConseq ↑I)^[m] (↑I : Set Fact) ⊆
-      (P.immConseq ↑I)^[m + 1] ↑I := by
-    intro m
-    induction m with
-    | zero =>
-      rw [hsucc]
-      exact Set.subset_union_left
-    | succ m ih =>
-      rw [hsucc m] at ih
-      rw [hsucc (m + 1), hsucc m]
-      exact (P.immConseq ↑I).monotone ih
-  have hle_lfp : ∀ m, (P.immConseq ↑I)^[m] (↑I : Set Fact) ⊆ (P.immConseq ↑I).lfp := by
-    intro m
-    induction m with
-    | zero =>
-      rw [Function.iterate_zero_apply]
-      exact subset_lfp_immConseq P ↑I
-    | succ m ih =>
-      rw [hsucc m]
-      exact (P.immConseq ↑I).map_le_lfp ih
-  have hle_union : ∀ m, (P.immConseq ↑I)^[m] (↑I : Set Fact) ⊆
-      ↑I ∪ ↑(P.possibleIDB A) :=
-    fun m => (hle_lfp m).trans (P.lfp_immConseq_subset hP I A hI hA)
-  have hex : ∃ m, m ≤ (P.possibleIDB A).card ∧
-      (P.immConseq ↑I)^[m + 1] (↑I : Set Fact) = (P.immConseq ↑I)^[m] ↑I := by
-    by_contra hcon
-    have hne : ∀ m, m ≤ (P.possibleIDB A).card →
-        (P.immConseq ↑I)^[m + 1] (↑I : Set Fact) ≠ (P.immConseq ↑I)^[m] ↑I :=
-      fun m hm heq => hcon ⟨m, hm, heq⟩
-    have hssub : ∀ m, m ≤ (P.possibleIDB A).card →
-        (P.immConseq ↑I)^[m] (↑I : Set Fact) ⊂ (P.immConseq ↑I)^[m + 1] ↑I :=
-      fun m hm => Set.ssubset_iff_subset_ne.mpr
-        ⟨hchain m, fun heq => hne m hm heq.symm⟩
-    have hgrows : ∀ m, m ≤ (P.possibleIDB A).card →
-        ((P.possibleIDB A).filter (· ∈ (P.immConseq ↑I)^[m] (↑I : Set Fact))).card <
-        ((P.possibleIDB A).filter (· ∈ (P.immConseq ↑I)^[m + 1] ↑I)).card := by
-      intro m hm
-      apply Finset.card_lt_card
-      rw [Finset.ssubset_iff_subset_ne]
-      constructor
-      · intro e he
-        rw [Finset.mem_filter] at he ⊢
-        exact ⟨he.1, hchain m he.2⟩
-      · obtain ⟨e, he_new, he_old⟩ := Set.exists_of_ssubset (hssub m hm)
-        have heI : e ∉ (↑I : Set Fact) :=
-          fun hmem => he_old (subset_iterate_immConseq P ↑I m hmem)
-        have heU := hle_union (m + 1) he_new
-        obtain heI' | heP := heU
-        · exact absurd heI' heI
-        · rw [Finset.mem_coe] at heP
-          intro heq
-          have h1 : e ∈ (P.possibleIDB A).filter
-              (· ∈ (P.immConseq ↑I)^[m + 1] (↑I : Set Fact)) :=
-            Finset.mem_filter.mpr ⟨heP, he_new⟩
-          rw [← heq] at h1
-          exact he_old (Finset.mem_filter.mp h1).2
-    have hcard : ∀ m, m ≤ (P.possibleIDB A).card + 1 →
-        m ≤ ((P.possibleIDB A).filter
-          (· ∈ (P.immConseq ↑I)^[m] (↑I : Set Fact))).card := by
-      intro m
-      induction m with
-      | zero =>
-        intro _
-        exact Nat.zero_le _
-      | succ m ih =>
-        intro hm
-        have ih' := ih (by omega)
-        have hlt := hgrows m (by omega)
-        omega
-    have h1 := hcard ((P.possibleIDB A).card + 1) le_rfl
-    have h2 := Finset.card_filter_le (P.possibleIDB A)
-      (· ∈ (P.immConseq ↑I)^[(P.possibleIDB A).card + 1] (↑I : Set Fact))
-    omega
-  obtain ⟨m, hm_le, hstab⟩ := hex
-  have hfix : (P.immConseq ↑I) ((P.immConseq ↑I)^[m] (↑I : Set Fact)) =
-      (P.immConseq ↑I)^[m] ↑I := by
-    rw [← hsucc m]
-    exact hstab
-  have hJm_eq_lfp : (P.immConseq ↑I)^[m] (↑I : Set Fact) = (P.immConseq ↑I).lfp := by
-    apply le_antisymm
-    · exact hle_lfp m
-    · apply OrderHom.lfp_le
-      rw [hfix]
-  have hstable : ∀ k, (P.immConseq ↑I)^[m + k] (↑I : Set Fact) =
-      (P.immConseq ↑I)^[m] ↑I := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      have e1 : (P.immConseq ↑I)^[m + (k + 1)] (↑I : Set Fact) =
-          (P.immConseq ↑I) ((P.immConseq ↑I)^[m + k] ↑I) := hsucc _
-      rw [e1, ih, hfix]
-  obtain ⟨k, rfl⟩ : ∃ k, n = m + k := ⟨n - m, by omega⟩
-  rw [hstable k, hJm_eq_lfp]
+  let F := P.immConseq ↑I
+  have hmono : Monotone fun m => F^[m] (↑I : Set Fact) :=
+    F.monotone.monotone_iterate_of_le_map Set.subset_union_left
+  have hle (m : ℕ) : F^[m] (↑I : Set Fact) ⊆ F.lfp :=
+    (F.monotone.iterate m (subset_lfp_immConseq P ↑I)).trans_eq
+      (Function.iterate_fixed F.map_lfp m)
+  -- Each iterate is `I` together with the possible facts `J m` present in the iterate, so the
+  -- iteration stops as soon as the number of facts in `J m` does not grow.
+  let J (m : ℕ) : Finset Fact := (P.possibleIDB A).filter (· ∈ F^[m] (↑I : Set Fact))
+  have hJ (m : ℕ) : F^[m] (↑I : Set Fact) = ↑I ∪ ↑(J m) := by
+    refine Set.Subset.antisymm (fun e he => ?_) (Set.union_subset
+      (subset_iterate_immConseq P ↑I m) fun e he => (Finset.mem_filter.mp he).2)
+    exact (P.lfp_immConseq_subset hP I A hI hA (hle m he)).imp_right
+      fun hp => Finset.mem_filter.mpr ⟨hp, he⟩
+  have hJmono : Monotone J := fun _ _ h =>
+    Finset.monotone_filter_right _ fun _ _ he => hmono h he
+  have hstab {m : ℕ} (h : (J m).card = (J (m + 1)).card) :
+      F (F^[m] (↑I : Set Fact)) = F^[m] ↑I := by
+    rw [← Function.iterate_succ_apply' F, hJ, hJ,
+      Finset.eq_of_subset_of_card_le (hJmono m.le_succ) h.ge]
+  have hconst {m : ℕ} (hm : (P.possibleIDB A).card ≤ m) :
+      (J m).card = (J (P.possibleIDB A).card).card := by
+    refine Nat.stabilises_of_monotone (fun _ _ h => Finset.card_le_card (hJmono h))
+      (fun _ => Finset.card_filter_le _ _) (fun m h => ?_) hm
+    simp only [J, Function.iterate_succ_apply', hstab h]
+  exact (hle n).antisymm (F.lfp_le
+    (hstab ((hconst hn).trans (hconst (hn.trans n.le_succ)).symm)).le)
 
 /-- The facts of a database `D`, as a set of facts: the pairs `(r, t)` with `t ∈ D r`. -/
 def ofDB (D : DB) : Set Fact :=
