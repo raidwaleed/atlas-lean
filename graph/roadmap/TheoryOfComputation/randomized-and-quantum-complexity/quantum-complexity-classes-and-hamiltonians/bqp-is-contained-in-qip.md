@@ -4,6 +4,11 @@ In the uniform circuit model with the finite gate set used to define $\mathsf{QI
 every language in $\mathsf{BQP}$ has a quantum interactive proof with zero messages:
 $\mathsf{BQP} \subseteq \mathsf{QIP}$.
 
+## Proof sketch
+
+Given the required verifier circuit, with zero messages there are no prover channels, so the acceptance probability of every prover equals the probability that the
+verifier's own circuit accepts, which is at least $2/3$ on inputs in the language and at most $1/3$ otherwise.
+
 ## Expansion
 
 Check the source for the finite gate and uniformity conventions. First reduce the encoded circuit error to at most $1/8$. It remains to compile the input-dependent lists of exact two-qubit gates in polynomial time to lists over the verifier's finite unitary alphabet, with polynomial workspace and additive acceptance error at most $1/8$. Account for the bit lengths of the rational entries and any auxiliary qubits. The length-uniform execution step below assumes such lists are already available; it does not establish the approximation algorithm. The combined error is then at most $1/4$, enough for both original thresholds.

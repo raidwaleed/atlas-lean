@@ -2,6 +2,13 @@
 
 Given finite automata $A_1, \dots, A_m$ over a common finite alphabet, with $m$ part of the input, deciding whether $L(A_1) \cap \dots \cap L(A_m) \neq \emptyset$ is [PSPACE](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)-complete. The problem is PSPACE-hard already when every $A_i$ is deterministic, and it is in PSPACE also when the $A_i$ are nondeterministic.
 
+## Proof sketch
+
+One argument goes as follows:
+
+- membership, by $\mathrm{NPSPACE}=\mathrm{PSPACE}$ and guessing a common word letter by letter while keeping one state of each automaton;
+- hardness, by deterministic automata that together check the successive configurations of a machine with a polynomial space bound.
+
 ## Depends on
 
 - [The complexity class PSPACE](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)

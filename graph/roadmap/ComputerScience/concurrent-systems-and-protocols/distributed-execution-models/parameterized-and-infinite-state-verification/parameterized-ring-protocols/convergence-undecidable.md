@@ -4,6 +4,12 @@ Consider a deterministic, self-disabling symmetric unidirectional ring protocol 
 
 For this page the input is a natural number with binary expansion consisting of $M$ ones, a zero, then the membership bits of the action table and of $q$ in increasing lexicographic order within each table. One denotes membership. Their lengths are $M^3$ and $M^2$, where $M$ is the positive size of the value set and varies between inputs. Only valid instances are considered.
 
+## Proof sketch
+
+Klinkhamer takes the states with no enabled process as the target. Keep the action table $A$ on the value set $D$ and append the table of pairs $(a,b)\in D^2$ for which no $c\in D$ satisfies $(a,b,c)\in A$. This defines $q$ so that $Q_N$ holds exactly at deadlocks.
+
+For each $N>1$, a directed cycle in the finite transition graph can be repeated forever without visiting a deadlock. Conversely, without a cycle no run can repeat a state, so every maximal run ends at a deadlock. Thus convergence to this target for all sizes is equivalent to livelock freedom for all sizes. No closure test is needed.
+
 ## Depends on
 
 - [Symmetric unidirectional ring protocols](symmetric-uni-ring-protocol.md)

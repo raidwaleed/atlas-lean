@@ -10,6 +10,14 @@ For a specification $\phi=\exists\pi_1\cdots\forall\pi_k\,\psi$, "$\psi$ transla
 
 **Theorem (Ho, Zhou and Jones).** In the synchronous semantics, model checking closed $\exists^*\forall^*$-HyperMTL formulas $\phi=\exists\pi_1\cdots\forall\pi_k\,\psi$ against untimed models is undecidable when $\psi$ translates into a metric interval automaton (Proposition 19 of the source).
 
+## Proof sketch
+
+**Reduction.** The extended preprint sketches how to reduce halting for deterministic channel machines (Brand and Zafiropulo). It adapts the construction in the proof of [the one-clock synchronous theorem](synchronous-model-checking-hypermtl-with-a-one-clock-model.md), not the theorem itself, moving the timing back from the model into the specification.
+
+**The model.** It gets a new initial location with a silent transition, silent self-loops at the start and halting locations, and untimed probe paths $p^3$ then $q^3$ and $p^4$ then $q^4$, plus a single event $q^5$. It has no clock constraints.
+
+**The formula.** The quantifier-free part $\psi''$ of $\exists\pi_a\,\forall\pi_b\,\forall\pi_c\,\psi''$ uses conditions saying, for instance, that the probe $q^3$ occurs more than one time unit after $p^3$ and that the probe $q^4$ occurs less than one time unit after $p^4$. It uses them to require that every read in $\pi_a$ is matched by an earlier write of the same message at distance exactly one. These timing conditions are written with $\mathsf H_{(1,\infty)}$ and $\mathsf H_{[0,1)}$ on probe events, and the source states that $\psi''$ translates into a metric interval automaton.
+
 ## Remarks
 
 *Restrictions in the preprint proof sketch.* The specification has the prefix $\exists\pi_a\,\forall\pi_b\,\forall\pi_c$. All timing sits in the quantifier-free part; in the conjunct the source displays, it is expressed with the past operator $\mathsf H_I$ for $I=(1,\infty)$ and $I=[0,1)$. Here $\mathsf H_I\,\chi$ holds at time $t$ when the last event before $t$ satisfying $\chi$ lies at a distance in $I$. The model has no clock.

@@ -6,6 +6,10 @@ Whether a real-time Büchi one-counter automaton accepts every infinite word ove
 
 The same holds for the cofiniteness problem ($\Omega^\omega\setminus L(\mathcal C_z)$ finite; Theorem 3.13 of the source), and both problems are $\Pi^1_2$-complete for context-free $\omega$-languages given by Büchi pushdown automata (Corollaries 3.12 and 3.14). In particular they are not arithmetical, hence highly undecidable.
 
+## Proof sketch
+
+Membership: $L(\mathcal C_z)=\Omega^\omega$ iff for every $\sigma\in\Omega^\omega$ there is $r\in\{0,1\}^\omega$ coding an accepting run on $\sigma$, two function quantifiers in front of an arithmetical matrix. Hardness transfers the corresponding $\Pi^1_2$-completeness results of Castro and Cucker for nondeterministic Turing machines on infinite words. An injective computable reduction $H$ maps a Turing machine to a real-time Büchi one-counter automaton whose $\omega$-language is an effective coding of the machine's language plus the complement of the set of codes: Turing machines are first simulated by Büchi two-counter automata, then by real-time eight-counter automata on words padded with blocks $E^{S^n}$ for a fixed sufficiently large integer $S$, then by real-time one-counter automata on words padded with blocks $0^{K^n}$, $K$ the product of the first eight primes. Under $H$, a Turing machine accepts every infinite word iff the image automaton does.
+
 ## Depends on
 
 - [Real-time Büchi one-counter automata](real-time-buchi-one-counter-automata.md)

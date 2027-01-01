@@ -3,6 +3,16 @@
 Use the notions of [CNF decompositions of propagators and consistency checkers](cnf-decomposition-of-a-propagator.md). Let $f_P$ be a propagator and $C_P$ a CNF decomposition of $f_P$ whose clauses have at most three literals. Then a CNF decomposition
 of the consistency checker induced by $f_P$, of size $O(|C_P|)$, can be computed from $C_P$ in polynomial time.
 
+## Proof sketch
+
+One argument goes as follows:
+
+- the clauses of the checker decomposition: for each variable $p$ of $C_P$, two variables that record that unit propagation on $C_P$ sets $p$ true and that it
+  sets $p$ false, with clauses that simulate the unit propagation of each clause of $C_P$ on them;
+- unit propagation on these clauses never produces the empty clause and never forces a variable of $\mathbf x$, and it records the literals that unit
+  propagation on $C_P$ derives;
+- the output variable is set to false exactly when unit propagation on $C_P$ produces the empty clause.
+
 ## Depends on
 
 - [CNF decompositions of propagators and consistency checkers](cnf-decomposition-of-a-propagator.md)

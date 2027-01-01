@@ -2,6 +2,10 @@
 
 (i) $\varepsilon$-CONSENSUS-HALVING is PPA-complete for inverse-exponential $\varepsilon$, the first PPA-completeness result for a problem whose definition involves no explicit circuit. (ii) It remains PPA-complete for some inverse-polynomial $\varepsilon$. (iii) NECKLACE-SPLITTING with $k=2$ thieves is PPA-complete. (iv) DISCRETE HAM SANDWICH is PPA-complete (with coordinates possibly exponentially large). For $k$ thieves, the classes $\mathsf{PPA}_k$ are the main candidates for capturing NECKLACE-SPLITTING, which motivated their structural study.
 
+## Proof sketch
+
+Membership in PPA follows from the Simmons–Su existence proof via Tucker's lemma, since approximate solutions have polynomial bit complexity. Hardness for (i) reduces from 2D-TUCKER (and a variant with monochromatic sides) by encoding the Tucker labelling in the measures of agents so that the cut positions represent a point of a Möbius-strip-like domain; (ii) refines this to a smooth embedding of a high-dimensional Möbius strip that tolerates inverse-polynomial error. Inverse-polynomial consensus halving is polynomial-time equivalent to two-thief necklace splitting, giving (iii), and (iv) follows by an embedding of discretised consensus-halving instances into point sets.
+
 ## Depends on
 
 - [ε-CONSENSUS-HALVING as a search problem](consensus-halving.md)

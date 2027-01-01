@@ -4,6 +4,10 @@ For Parikh automata over infinite words, nonemptiness is NP-complete under reach
 
 **Theorem.** There is no algorithm that decides, given a deterministic safety Parikh automaton, whether its language of infinite words is nonempty; and there is no algorithm that decides, given a deterministic co-Büchi Parikh automaton, whether its language is nonempty (see [Parikh automata over infinite words](parikh-automata-over-infinite-words.md)).
 
+## Proof sketch
+
+The key step is the undecidability of the *safe word* problem: given a deterministic Parikh automaton on finite words, is there an infinite word all of whose prefixes it accepts (Lemma 3)? It is proved by reduction from nontermination of decrement-guarded two-counter machines: the input word is read as a sequence of line numbers, the vector coordinates count the increments and decrements of each counter, and the automaton accepts a prefix of length at least two iff its second-to-last instruction is executed correctly, so that a safe word exists iff the machine has an infinite run. Read as a deterministic safety Parikh automaton, the same automaton accepts exactly its safe words, which gives the first claim. Read as a co-Büchi Parikh automaton, it accepts a word iff from some position on no error occurs, so its language is nonempty iff the machine fails to terminate from some configuration; this reduces the undecidable universal termination problem for decrement-guarded two-counter machines (Appendix C.1 of the source).
+
 ## Depends on
 
 - [Parikh automata over infinite words](parikh-automata-over-infinite-words.md)

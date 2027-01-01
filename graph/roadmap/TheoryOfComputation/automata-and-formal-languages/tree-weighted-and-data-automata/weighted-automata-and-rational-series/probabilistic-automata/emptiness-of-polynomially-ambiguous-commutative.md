@@ -9,6 +9,10 @@ The cut-point emptiness problem for probabilistic automata stays undecidable whe
 
 For general PFA, emptiness is the classical undecidable [emptiness problem for probabilistic automata](../part-01/undecidability-of-emptiness-for-probabilistic-automata.md). The [Post correspondence problem](../../../../undecidable-problems/post-correspondence-problem/pcp.md), the usual source of such reductions, is decidable over letter monotonic languages, and commuting matrices make many matrix problems decidable, which is why the reduction goes through [Hilbert's tenth problem](../../../../undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md) instead.
 
+## Proof sketch
+
+The proof reduces Hilbert's tenth problem: whether an integer polynomial $P(n_1, \dots, n_k)$ has a zero in $\mathbb N^k$ is reduced to whether a $\mathbb Z$-rational formal power series vanishes on some word. Since the matrices commute, only the Parikh vector of the input matters, so a word over $\{a_1, \dots, a_k\}$ stands for the tuple of letter counts. The values of $P$ are encoded with upper-triangular matrices built from Kronecker products, which are polynomially ambiguous (Lemma 6), instead of Turakainen's general conversion of weighted to stochastic matrices, which would make every entry positive and the automaton exponentially ambiguous. Further encodings pass from non-strict to strict cut-points and to a binary alphabet.
+
 ## Depends on
 
 - [Probabilistic automata and cut-point languages](../part-01/probabilistic-automata-and-cut-point-languages.md)

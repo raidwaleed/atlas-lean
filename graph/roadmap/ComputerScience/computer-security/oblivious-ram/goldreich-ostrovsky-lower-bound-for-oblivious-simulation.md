@@ -10,6 +10,10 @@ The bound on $m$ comes from the first round: the first request may be any ball, 
 
 **Oblivious simulation in this model.** Consequently, an oblivious simulation of arbitrary RAM programs by a probabilistic RAM whose CPU holds at most a constant number $b$ of words, and which stores and moves each virtual word as an indivisible ball, makes $\Omega(\max\{|y|, t \log t\})$ memory accesses to simulate $t$ steps of a program on input $y$: averaged over the simulated steps, the overhead is $\Omega(\log t)$. The source states its Theorem 6 for every oblivious simulation of RAMs, but its proof models the simulation by this game, and Boyle and Naor point out that the bound, including its offline case, therefore assumes a simulator that moves data items around without encoding them. The source's counting step, at most $b^q$ request sequences for each sequence of $q$ actions, fails when several rounds end after the same action; the theorem holds with the counting step repaired as in the first item of the Expansion.
 
+## Proof sketch
+
+Hidden completions: a sequence of $q$ probed cells is compatible with at most $(b + 2)^q$ sequences of hidden actions (take, nothing, or place one of at most $b$ held balls).
+
 ## Depends on
 
 

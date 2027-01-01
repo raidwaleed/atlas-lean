@@ -4,6 +4,13 @@ An instance of the *recurring tiling problem* is a finite set $T$ of [Wang tiles
 
 The page assumes that colours are natural numbers and that instances $(T, d)$ are coded by natural numbers through a coding computable in both directions: from a number one can compute whether it codes an instance and, if so, the colours of its tiles and which tile is designated, and the code of an instance is computable from these data.
 
+## Proof sketch
+
+One argument goes as follows:
+
+- Membership in $\Sigma^1_1$: a nondeterministic machine that tiles the positions one by one in expanding quadrant shells, rejects on a colour mismatch and returns to $q_0$ exactly when it places $d$ in the first column, which reduces the tiling problem to C1 (first paragraph of the proof of Theorem 6.3, p. 234, adapted as in Theorem 6.4, p. 236).
+- Hardness: the $\Sigma^1_1$-hardness of the machine problem C2, whether, on some tape and from some state and head position, a machine has an infinite computation in which it enters $q_0$ infinitely often, each time stepping leftward onto a blank cell, which the source obtains by changing the machines of Lemma 6.1 so that nothing they do before they first enter $q_0$ matters (p. 235); and the domino construction of Claim 2, which reduces C2 to tilings of $G^+$ with $d$ infinitely often (pp. 235–236), modified for R5 to require those occurrences in the first column (Theorem 6.4). Claim 1, with problem C1′ and its own domino construction (pp. 234–235), gives the version with a boundary condition.
+
 ## Remarks
 
 In Section 2 the source credits domino, or tiling, problems to Wang, with related independent work by Büchi, and sets them on the integer grid $G = Z \times Z$, all or part of which is to be tiled with coloured dominoes. A domino is a unit square of fixed orientation, aligned with the axes of $G$, with one colour on each edge; its *type* lists its four colours in the order *left, right, up, down*, and a finite set $T$ of types tiles a portion $P$ of $G$ when $P$ can be covered by dominoes of types in $T$ alone so that adjacent edges have the same colour (p. 225). The source's survey of the same problems writes $G^+ = \mathbb N \times \mathbb N$ (D. Harel, *Recurring dominoes: making the highly undecidable highly understandable*, Section 2.1, p. 54). The page reads the first column of $G^+$ as $\{0\} \times \mathbb N$, and the colours *left, right, up, down* of a domino type as the west, east, north and south colours of a Wang tile.

@@ -8,6 +8,14 @@ For every prime $p$ there is a field of characteristic $p$ whose existential the
 
 The construction also gives (Theorem 3.6): for the specific field $\mathbf{K}$ built in Section 3, which has the same existential theory as $\mathbb{F}_p((s))$, every $\aleph_0$-saturated elementary extension $\mathbf{K}^*$ and every set $S$ of primes, there is a cyclic extension $L/\mathbf{K}^*$ of degree $4$ such that $S$ is many-one reducible to the existential theory of $L$.
 
+## Proof sketch
+
+For the point tests, take $q=p$ and $n=l$ in the [effective finite-field family](effective-finite-field-point-tests.md). This gives a computable choice of $V_l$ for each prime $l$, with no points over $\mathbb F_{p^m}$ when $m\mid l$ and at least one point when $\operatorname{lcm}(m,l)\ge 4l$.
+
+For the quartic construction, prescribe residue-field behavior in cyclic degree-$4$ extensions, first over $\mathbb F_p(t)$ and then over $\mathbf K$ (Lemmas 3.4–3.5), and use the residue-field criterion of Lemma 3.3 to realize every finite pattern of presence and absence of $V_l$-points for primes $l>4$. Saturation then gives one cyclic degree-$4$ extension $L/\mathbf K^*$ satisfying $V_l(L)\ne\varnothing$ exactly when $l\in S$ for all primes $l>4$. The effective translation of these point tests into existential ring sentences gives the many-one reduction, with membership for the two smaller primes handled separately. Choosing $S$ undecidable makes the existential theory of $L$ undecidable (Theorem 3.6).
+
+Finally, the existential decidability of $\mathbf K^*$ and the existential undecidability of $L$ force one of the two separable quadratic steps through the unique intermediate field $L_0$ to have a decidable base and an undecidable top, in the existential sense. The finite-algebraic-constants conclusion uses that $\mathbb F_p$ is relatively algebraically closed in $\mathbf K^*$ and $L/\mathbf K^*$ is finite (Corollary 4.4).
+
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)

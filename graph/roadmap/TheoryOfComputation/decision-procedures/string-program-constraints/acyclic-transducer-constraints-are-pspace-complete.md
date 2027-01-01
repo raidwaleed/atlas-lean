@@ -8,6 +8,14 @@ Let $\Sigma$ be a finite alphabet. Consider conjunctions $\varphi$ of atoms $P(x
 2. It is PSPACE-hard, already when every transducer realizes the identity relation $\{(w, w) : w \in \Sigma^*\}$.
 3. There is a polynomial $p$ such that every satisfiable acyclic conjunction $\varphi$ has a solution in which every word has length at most $2^{p(|\varphi|)}$.
 
+## Proof sketch
+
+Attribution of the three clauses. Lin and Barceló state clauses 1–3 together for their class AC (their Proposition 2), whose edge condition is phrased on a simple graph; with two transducer atoms on the same pair of variables that wording would cover $R(x, y) \wedge R'(x, y)$, whose satisfiability is the nonemptiness of $R \cap R'$ and is [undecidable](../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/undecidable-problems-for-rational-relations.md). The multigraph condition above is the one under which the cited proofs apply. Barceló, Figueira and Libkin prove clauses 1–2 for one fixed binary rational relation applied along an acyclic pattern of pairs (their Theorem 6.7). Holík, Janků, Lin, Rümmer and Vojnar prove clause 1 uniformly, with the transducers in the input and $k$-ary rational constraints: in a positive formula, every conjunction joins subformulas sharing at most one variable, and a forest conjunction can be bracketed that way.
+
+Route for clause 1 (Holík et al., Theorem 5.3 and Corollary 5.4): translate each atom into an alternating finite transducer, align the tracks of two conjuncts on their shared variable, if any,, saturate with $\varepsilon$ self-loops on distinct $\varepsilon$ symbols, and intersect; the result is one alternating transducer, built in polynomial time, which is nonempty iff $\varphi$ is satisfiable; its nonemptiness, as an alternating automaton over tuples of letters, is decided in polynomial space.
+
+Route for clause 3 (Barceló et al., Lemma 6.8, restated by Lin and Barceló as their Proposition 14): construct, in exponential time, one multi-tape automaton accepting exactly the solution tuples, by synchronizing the transducers along the forest; each of its states has size polynomial in $|\varphi|$, so it has exponentially many states, and a shortest accepted tuple, read along a simple accepting path, has at most exponential length.
+
 ## Depends on
 
 - [Rational relations and transducers](../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/rational-relations-and-transducers.md)

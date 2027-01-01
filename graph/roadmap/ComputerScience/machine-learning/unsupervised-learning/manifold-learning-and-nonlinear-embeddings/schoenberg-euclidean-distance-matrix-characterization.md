@@ -10,6 +10,10 @@ $$
 
 padded with $r-s$ zeros, realizes $D$, is centered ($\sum_ix_i=0$), and is unique up to orthogonal transformations of $\mathbb R^r$ among centered realizations. For a general symmetric $D$, truncating the spectral decomposition of $B$ to its top $r$ positive eigenvalues gives the classical multidimensional scaling configuration, whose Gram matrix is the best positive semidefinite approximation of $B$ of rank at most $r$ in Frobenius norm.
 
+## Proof sketch
+
+Forward direction: the existing double-centering identity gives $-\frac12JDJ=XX^\top$ for the matrix $X$ of centered points, so $B\succeq0$ with rank at most $r$. Converse: factor $B$ through its $s\le r$ positive eigenpairs, pad with zeros to reach $\mathbb R^r$, and check $\|x_i-x_j\|^2=B_{ii}+B_{jj}-2B_{ij}=d_{ij}^2$ using the zero diagonal of $D$; uniqueness follows from equality of Gram matrices. The approximation statement follows from the Eckart–Young theorem for the symmetric matrix $B$ restricted to positive semidefinite approximants.
+
 ## Depends on
 
 - [Double center sq Euclidean Dist of centered](../../../../LinearAlgebra/special-matrices/double-centering-of-squared-euclidean-distances/double-center-sq-euclidean-dist-of-cente.md)

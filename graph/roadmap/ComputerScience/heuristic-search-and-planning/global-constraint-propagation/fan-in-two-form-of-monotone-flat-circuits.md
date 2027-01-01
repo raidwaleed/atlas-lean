@@ -6,6 +6,13 @@ of any fan-in being allowed. Then there is a well-formed monotone flat circuit o
 
 So polynomial size means the same for circuits of bounded and of unbounded fan-in.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+- a gate with $k\ge3$ distinct arguments has the value of the last gate of a chain of $k-1$ binary gates of the same kind;
+- the circuit that replaces each such gate by its chain, with its references renumbered, is well-formed and monotone and has at most $g^2$ gates.
+
 ## Expansion
 
 - Formalize the statement.

@@ -8,6 +8,12 @@ With the $\Sigma^1_1$ upper bound for HyperLTL satisfiability (Fortin, Kuijer, T
 
 Here $\Sigma^1_1$ is the class of sets of natural numbers definable by an arithmetic formula preceded by a block of existential quantifiers over functions $\mathbb N \to \mathbb N$. [Hardness and completeness](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md) use computable many-one reductions on codes of formulas. Unlike the $1$-reductions on the [analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md) page, these reductions need not be injective.
 
+## Proof sketch
+
+Theorem 4.3 preserves the quantifier prefix by testing each original body at the last occurrence of a fresh marker. For a nonempty universal block, a nonempty class of traces with the same last-marker time is closed under the required existential witnesses: they must share that time with the universal traces. Taking suffixes from that time recovers a model of the original specification. This uses the pointwise synchronization condition rather than an existence claim for inclusion-minimal models.
+
+Theorem 3.11 supplies hardness for specifications with a single universal trace quantifier. Folding the trace requirement into that quantifier's body gives hardness for unrestricted $\forall\exists^*$ HyperLTL satisfiability. On inputs with an LTL-satisfiable folded body, the uniform last-marker transformation gives an equisatisfiable temporal liveness formula without a separate trace requirement. The explicit many-one composition still needs to account for an LTL-unsatisfiable folded body: such an input is a no-instance, whereas Theorem 4.3 assumes a satisfiable body.
+
 ## Depends on
 
 - [Temporal liveness HyperLTL formulas](temporal-liveness-hyperltl-formulas.md)

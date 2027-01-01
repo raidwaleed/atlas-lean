@@ -16,6 +16,14 @@ Bilmes (Lecture 17, frames 12–14) obtains the maximum over nonpositive $y\in P
 
 For nonempty $E$, the integral maximiser is the additional conclusion of Iwata, Fleischer and Fujishige’s Lemma 2.2. If $E$ is empty, the only vector is the empty integral vector and all three optima are zero.
 
+For weak duality, every $x \in B(f)$ and every $S \subseteq E$ satisfy $x^-(E) \le x^-(S) \le x(S) \le f(S)$. For strong duality, apply Edmonds' polymatroid intersection theorem to $f_1 = f$ and the zero submodular function $f_2 \equiv 0$ (whose submodular polyhedron is $P(f_2) = \mathbb{R}_{\le 0}^E$):
+
+$$
+\max \bigl\{ y(E) : y \in P(f) \cap \mathbb{R}_{\le 0}^E \bigr\} = \min_{S \subseteq E} \bigl( f(S) + 0 \bigr) = \min_{S \subseteq E} f(S),
+$$
+
+with an integral maximizer $y^* \in P(f) \cap \mathbb{Z}_{\le 0}^E$ when $f$ is integer-valued. Any maximizing $y \in P(f)$ with $y \le 0$ extends to a base $x \in B(f)$ with $x \ge y$ (preserving integrality by greedy augmentation on $f - y$), which satisfies $x^-(E) \ge y(E)$ and therefore attains equality. Alternatively, the identity follows by Sion/LP minimax duality applied to $\min_{z \in [0,1]^E} \max_{x \in B(f)} x^\top z$ via Lovász's theorem.
+
 ## Depends on
 
 - [Polymatroids and submodular base polyhedra](../matroid-polytopes-and-polymatroids/polymatroid-and-base-polyhedron.md)

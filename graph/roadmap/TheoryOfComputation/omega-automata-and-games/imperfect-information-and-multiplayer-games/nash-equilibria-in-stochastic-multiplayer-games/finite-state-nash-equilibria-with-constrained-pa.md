@@ -17,6 +17,15 @@ players. PureFinNE is recursively enumerable, since pure finite-state profiles c
 finite Markov chain and finitely many finite Markov decision processes; the plain problem NE is
 [not recursively enumerable](constrained-nash-equilibria-in-ssmgs-not-re.md).
 
+## Proof sketch
+
+The reduction for two-counter machines
+goes from halting rather than from non-halting. It modifies the game of the construction for NE by adding a third counter,
+with four more players checking its updates, that must be incremented at every step; it also replaces the gadget of a halting
+state and adds a new instruction $\mathrm{halt}$ with its own counter gadget. If the machine does not halt, a Nash
+equilibrium in which player $0$ wins almost surely must follow the infinite computation and increment the new counter forever,
+which needs infinite memory. If the machine halts, the equilibrium built as for NE can be implemented with finite memory.
+
 ## Depends on
 
 - [Stochastic multiplayer games and the constrained Nash equilibrium problem](stochastic-multiplayer-games-and-the-constrained.md)

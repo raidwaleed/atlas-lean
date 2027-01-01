@@ -12,6 +12,13 @@ The source also records that, given a $2$-tape automaton with $3$ states and two
 and $r$ have a common universal prefix. Through the associated graph-directed iterated function systems this gives the
 undecidability of whether a self-affine attractor has empty interior.
 
+## Proof sketch
+
+For a prefix Post correspondence instance with pairs $(u_i,v_i)$, the argument modifies the reduction used for universality: a new symbol is inserted
+after each letter of each word $u_i$ and $v_i$, and the transitions back to the start state are adjusted, so that in the
+resulting automaton the start state has a universal prefix if and only if it is universal, which happens exactly when the
+instance has no solution.
+
 ## Depends on
 
 - [Multi-tape automata on infinite words](multi-tape-automata-on-infinite-words.md)

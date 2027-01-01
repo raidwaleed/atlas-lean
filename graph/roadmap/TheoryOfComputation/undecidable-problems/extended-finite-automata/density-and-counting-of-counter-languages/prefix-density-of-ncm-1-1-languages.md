@@ -6,6 +6,10 @@ It is undecidable whether every word over the alphabet is a prefix of a word acc
 
 For deterministic machines the problem is decidable: prefix-density is decidable for every $\mathrm{DCM}$ language and for every deterministic pushdown language.
 
+## Proof sketch
+
+Each class $\mathrm{NCM}(k, l)$ is effectively closed under reversal, and $\mathrm{pref}(L^R) = \Sigma^*$ if and only if $\mathrm{suff}(L) = \Sigma^*$. So the undecidability of suffix-density for $\mathrm{NCM}(1, 1)$ transfers to prefix-density.
+
 ## Depends on
 
 - [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)

@@ -15,6 +15,23 @@ A word $w$ is a *subsequence* of $v$, written $w\le v$, if $w$ is obtained from 
 
 By contrast, the source shows that all five problems are decidable for context-free languages given by grammars in Chomsky normal form, as they are for regular languages.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+Each reduction starts from emptiness or nonemptiness of a context-sensitive language. Use the effective construction, from a code $c$, of a context-sensitive grammar generating the inputs of the slice of $c$ on which the linear bounded automaton in the slice-emptiness theorem halts (the standard simulation of a linear bounded automaton by a context-sensitive grammar); with it, that theorem makes emptiness of context-sensitive grammars undecidable.
+
+Let $G$ generate $L\subseteq\{1,\dots,\sigma\}^*$ from the start symbol $S$, with $\sigma\ge1$. First replace every terminal $a$ in the productions of $G$ by a fresh nonterminal $X_a$ and add the productions $X_a\to a$. This keeps $L$ (a derivation can postpone every step $X_a\to a$ to its end, and terminals occur in no left side) and keeps $G$ context-sensitive, and now every left side of a production of $G$ consists of nonterminals of $G$ only, so no production of $G$ applies to a part of a sentential form that contains a symbol added below. Let $0$ be a fresh letter; each reduction adds a new start symbol $S'$ (and, for Problem 5, a new nonterminal $R$).
+
+- Problems 1 and 2: with $S'\to\sigma S$ and $S'\to0$, the language is $\{0\}\cup\sigma L$. Some word contains $\sigma$ as a subsequence iff $L\ne\emptyset$, and every word contains $0$ iff $L=\emptyset$.
+- Problem 3: with $S'\to12\cdots\sigma\,S$ only, the language is $12\cdots\sigma\,L$ over the alphabet $\{1,\dots,\sigma\}$, and it has a $1$-universal word iff $L\ne\emptyset$.
+- Problem 4: with $S'\to012\cdots\sigma$ and $S'\to S$, the language is $\{012\cdots\sigma\}\cup L$, and every word is $1$-universal over $\{0,\dots,\sigma\}$ iff $L=\emptyset$, since no word of $L$ contains $0$.
+- Problem 5: with $S'\to012\cdots\sigma$, $S'\to RS$ and $R\to01\cdots\sigma R\mid01\cdots\sigma$, the language is $\{012\cdots\sigma\}\cup(01\cdots\sigma)^+L$, which has $m$-universal words for all $m$ iff $L\ne\emptyset$.
+
+## Remarks
+
+The source's proof adds the new productions to $G$ directly; the replacement of terminals by nonterminals is a modification, needed because a production of $G$ with a terminal on its left side could otherwise apply across the new prefix (for instance $2S\to22$ with $L(G)=\emptyset$).
+
 ## Depends on
 
 - [Context-sensitive grammars](is-context-sensitive.md)

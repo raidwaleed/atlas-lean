@@ -18,6 +18,13 @@ $$
 \lambda^* \le \phi^* \le C' \, (\log k) \, \lambda^*.
 $$
 
+## Proof sketch
+
+One argument goes as follows:
+
+- **Cut-cone decomposition of $\ell_1$ metrics**: expressing the embedded optimal dual semimetric in $\ell_1^m$ explicitly as a nonnegative combination of at most $m n$ cut semimetrics, and extracting the best positive-demand threshold cut $S$ with ratio $\phi(S) \le \text{distortion} \cdot \lambda^*$.
+- **Tight $\Omega(\log n)$ lower bound on bounded-degree expanders**: proving that for uniform demands and unit capacities on a family of $3$-regular expanders, $\phi^* = \Omega(1/n)$ while $\lambda^* = O(1 / (n \log n))$ because the average pairwise graph distance is $\Omega(\log n)$.
+
 ## Expansion
 
 - Region growing and the sparse-cut or small-diameter alternative.

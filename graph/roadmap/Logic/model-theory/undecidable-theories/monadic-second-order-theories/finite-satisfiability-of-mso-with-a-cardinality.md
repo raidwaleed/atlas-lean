@@ -8,6 +8,10 @@ Whether a monadic second-order sentence over $\{<,R\}$ holds in some finite init
 
 For the signature $\{<\}$ alone the problem is decidable (Proposition 4.1).
 
+## Proof sketch
+
+First, for $R = \mathrm{EqCard}$ the defining formulas for $+$ and $\times$ remain correct on every $\mathcal{M}_q$, so the problem reduces from Trakhtenbrot's undecidability of satisfiability over finite orderings with the restricted graphs of $+$ and $\times$ (Propositions 4.2 and 4.4). For general $R$ the infinite-case definition of $\mathrm{EqCard}$ fails, because the auxiliary sets range only over the finite domain. Instead a "quasi-equicardinality" relation $\varphi$ is $\{<,R\}$-definable (Proposition 4.6): it implies equicardinality and agrees with it on an arbitrarily large initial segment of a large enough $\mathcal{M}_q$. A sentence $G$ over $\{<,\mathrm{EqCard}\}$ is mapped to the sentence saying that there is a nonempty initial segment $X$ on which $\varphi(Y,Y)$ holds for all $Y \subseteq X$, and that $G$ holds relativized to $X$ with $\mathrm{EqCard}$ replaced by $\varphi$; this is satisfiable iff $G$ is.
+
 ## Depends on
 
 - [Cardinality relations on finite sets of naturals](cardinality-relations-on-finite-sets.md)

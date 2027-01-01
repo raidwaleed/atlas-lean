@@ -2,6 +2,14 @@
 
 This node collects a versioned model of snapshot isolation and its relation to the named anomalies.
 
+## Remarks
+
+**Write skew.** The versioned history $r_1[x_0]\,r_1[y_0]\,r_2[x_0]\,r_2[y_0]\,w_1[x_1]\,w_2[y_2]\,c_1\,c_2$, in
+   which the concurrent transactions $T_1$ and $T_2$ both read $x$ and $y$ from the initial snapshot, is admitted
+   by snapshot isolation and is not one-copy serializable: in either serial order one transaction would read the
+   other's write. If each transaction alone preserves a constraint such as $x + y \ge 0$, the combined writes can
+   violate it.
+
 ## Expansion
 
 State and prove lost-update prevention as a separate result under first-committer-wins, using Berenson et al., Sections 4.1–4.2. Specify which transactions must commit: the loss of a committed update is distinct from the bare P4 operation pattern, which can contain a tentative write by a transaction that aborts.

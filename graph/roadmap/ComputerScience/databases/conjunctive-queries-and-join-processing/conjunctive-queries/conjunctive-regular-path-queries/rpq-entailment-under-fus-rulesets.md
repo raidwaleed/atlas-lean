@@ -9,6 +9,10 @@ Although conjunctive queries are first-order rewritable under finite-unification
 
 Rules have single-atom heads, but the authors note that their results transfer to multi-head rules. Entailment of Boolean RPQs (with binary predicates only) under sticky rulesets is decidable, the paper's main positive result. In part 1 the ruleset of the reduction is the union of a sticky ruleset and a ruleset whose chase stops after a fixed number of steps; the undecidability also survives a single non-recursive projection step appended to a sticky ruleset.
 
+## Proof sketch
+
+The reduction is from halting of two-counter automata. The ruleset builds an infinite grid whose points carry their coordinates, with edges for incrementing and decrementing either coordinate and for zero tests; the query's regular language describes the instruction sequence of an accepting run, so that the chase of the constructed database satisfies the query exactly when the automaton halts from $(0, 0)$ in its initial state (Lemma 10 of the arXiv version). For part 2 the last rules are changed so that the increment, decrement and zero-test predicates carry the coordinates as extra arguments, which makes the ruleset sticky; projecting these predicates to their first two positions recovers the earlier construction.
+
 ## Depends on
 
 - [Regular path query entailment under existential rules](regular-path-queries-under-existential-rules.md)

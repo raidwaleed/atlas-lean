@@ -11,6 +11,10 @@ Both the program and the data are input. All predicates are nullary, finite
 interval endpoints are dyadic rationals written in binary, and the heads may
 use future and past diamonds as well as boxes.
 
+## Proof sketch
+
+The reduction is from the non-halting problem of two-counter Minsky machines started with both counters at zero, adapting a construction for a non-Horn fragment of MTL. Successive configurations occupy the time intervals $[0,4), [4,8), \dots$: a propositional variable $P_i$ at the first point $4m$ of the $m$-th interval records the current instruction, and the values of the counters are encoded by the number of time points carrying marker variables inside the interval. The data instance $P_1@[0,0]$, $Z@(1,2)$, $Z@(3,4)$ encodes the initial configuration. Rules with punctual ranges copy markers from one interval to the next, while diamonds in heads let increments create a new marker somewhere in a gap; a rule $\bot \leftarrow P_n$ makes the program inconsistent exactly when the halting instruction is reached.
+
 ## Depends on
 
 - [Inputs for propositional datalogMTL with diamonds in rule heads](datalogmtl-diamond-inputs.md)

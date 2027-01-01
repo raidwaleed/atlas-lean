@@ -8,6 +8,10 @@ For every prime $p$ and every degree of imperfection $e$, finite or infinite, th
 
 The case $e = 0$, algebraically closed fields of characteristic $p$, is Ziegler's earlier result.
 
+## Proof sketch
+
+For finite positive $e$, following Ziegler, for each prime $q \neq p$ one builds a field $K_q$ inside the separable closure of $\widetilde{\mathbb{F}_p(t)}(u_1, \dots, u_e)$ in which $\mathbb F_p[t]$ is definable with parameters (Proposition 3.1). In the proof of Corollary 3.7, a nonprincipal ultraproduct $K$ of the $K_q$ is relatively separably closed in the corresponding ultrapower and has degree of imperfection exactly $e$ by Łoś's theorem, so $K$ satisfies $\mathsf{SCF}_{p,e}$ and hence any given finite subtheory $\Sigma$; as $\Sigma$ is finitely axiomatized, some $K_q$ satisfies $\Sigma$, and the hereditary undecidability of the theory of $K_q$ makes $\Sigma$ undecidable. For $e = \infty$, compactness reduces a finite subtheory to finitely many axioms on the imperfection degree, and the finite case applies.
+
 ## Depends on
 
 - [Finitely undecidable theories](finitely-undecidable-theories.md)

@@ -13,6 +13,12 @@ There exist universal constants $c, C > 0$ such that for every sufficiently larg
     \int_{\mathbb{R}^d} \bigl(f(x) - g(x)\bigr)^2 \, d\mu(x) \ge c.
     $$
 
+## Proof sketch
+
+**High-dimensional target (Eldan–Shamir, §2 proof sketch).** Construct the compactly supported radial target, supported in $\|x\|_2 \le C\sqrt{d}$, such that $\varphi$ times the target has $\Omega(1)$ of its Fourier mass outside $2R_dB_d$ (via Hankel/Bessel transforms), with any $m$ tubes of radius $R_d$ about lines through the origin capturing at most $O(m e^{-cd})$ of that exterior mass. Compare this weighted target with the tubes to get the $L^2(\mu)$ distance, then transfer the distance from the target to the approximating 3-layer network $g$.
+
+**Three-layer construction.** Approximate the sum of capped squares $\sum_{i=1}^d\min\{x_i^2,4\alpha^2d\}$ in the first hidden layer with $O(c_\sigma d^{19/4})$ neurons and compose with a univariate approximation to the smoothed profile in the squared radius in the second hidden layer to obtain $g$ approximating the radial target.
+
 ## Remarks
 
 - Theorem 1 of Eldan and Shamir, as printed, says that $g$ takes values in $[-2, +2]$, vanishes outside $\{x : \|x\| \le C\sqrt{d}\}$, and is computed by a network with 3 layers and width $C c_\sigma d^{19/4}$. This page places the support on the radial target that the network approximates, as in their proof.

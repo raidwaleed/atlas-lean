@@ -4,6 +4,10 @@ For every $d \ge 3$, deciding whether a given sofic subshift of $\Sigma^{\mathbb
 
 **Theorem.** Let $d \ge 3$. The [aperiodic domino problem](aperiodic-domino-problem.md) for $\mathbb{Z}^d$ sofic subshifts, whose input is an SFT $X$ given by a finite family of forbidden patterns together with a letter-to-letter map $\pi$ and whose question is whether $\pi(X)$ contains a configuration with no nonzero period, is [$\Sigma^1_1$-complete](../../../degrees-and-hierarchies/analytical-class-sigma-1-1.md) under many-one reductions.
 
+## Proof sketch
+
+Membership in $\Sigma^1_1$ holds for every $d$ (Proposition 10 of the source). For hardness in dimension $3$, the proof reduces *State Recurrence*: given a nondeterministic Turing machine $\mathcal{M}$ and a state $q_0$, is there a run of $\mathcal{M}$ on the empty input that visits $q_0$ infinitely often? This problem is $\Sigma^1_1$-complete (Harel). From $(\mathcal{M}, q_0)$ one first encodes the state sequences of the runs of $\mathcal{M}$ in a one-dimensional Toeplitz subshift $T_{\mathcal{M}}$, which is effective because finite run consistency is decidable. Two-dimensional subshifts built from it are effective, and by the theorem of Durand, Romashchenko and Shen and of Aubrun and Sablik their lifts to one more dimension are sofic; combining them gives a sofic subshift $Y_3 \subseteq \Sigma^{\mathbb{Z}^3}$ in which every period has first coordinate zero, and the Toeplitz structure lets every period be broken exactly when the encoded run visits $q_0$ infinitely often. So $Y_3$ contains an aperiodic configuration if and only if $(\mathcal{M}, q_0)$ is a positive instance of State Recurrence. For $d > 3$, the product of the $\mathbb{Z}^d$ lift of $Y_3$ with the lift of a nonempty strongly aperiodic $\mathbb{Z}^{d-2}$ sofic subshift on coordinates $1,4,\ldots,d$ contains an aperiodic configuration exactly when $Y_3$ does.
+
 ## Depends on
 
 - [The aperiodic domino problem](aperiodic-domino-problem.md)

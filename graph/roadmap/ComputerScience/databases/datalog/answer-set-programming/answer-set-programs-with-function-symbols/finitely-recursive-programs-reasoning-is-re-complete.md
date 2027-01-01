@@ -12,6 +12,10 @@ For disjunctive logic programs with function symbols in which every ground atom 
 
 Finitely recursive programs extend finitary programs, which additionally have only finitely many odd-cyclic ground atoms and for which ground queries are decidable. Without the finite-recursion condition, the stable model semantics of programs with function symbols is $\Pi^1_1$-hard.
 
+## Proof sketch
+
+The upper bounds use a compactness property: a finitely recursive program has a sequence of finite modules $P_1 \subseteq P_2 \subseteq \cdots$ of its ground instantiation such that $P$ is inconsistent exactly when some finite $P_k$ is, and skeptically entails a ground formula exactly when some finite $P_k$ that contains the atoms of the formula does, which a procedure can detect by enumerating the modules. For the lower bound, skeptical entailment of an existentially quantified formula $\exists F$ from a normal finitary program, which is r.e.-complete by Bonatti's earlier work, reduces to inconsistency: add, for each clause $l_{i1}\vee\cdots\vee l_{ik_i}$ of the conjunctive normal form of $\neg F$, a constraint-like rule $p_i(\vec{x}_i) \leftarrow \bar l_{i1},\dots,\bar l_{ik_i}, \mathit{not}\, p_i(\vec{x}_i)$, with fresh $p_i$, all clause variables in $\vec{x}_i$ and bars denoting literal complements. Together these rules remove exactly the stable models satisfying an instance of $F$. Inconsistency in turn reduces to skeptical entailment of a fresh atom, and credulous entailment of $F$ is the complement of skeptical entailment of $\neg F$.
+
 ## Depends on
 
 - [Stable models of disjunctive programs with function symbols](stable-models-of-disjunctive-programs.md)

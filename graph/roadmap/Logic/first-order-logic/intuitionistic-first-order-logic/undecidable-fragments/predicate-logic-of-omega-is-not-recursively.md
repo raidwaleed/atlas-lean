@@ -12,6 +12,10 @@ $$
 
 is both $\Sigma^0_1$-hard and $\Pi^0_1$-hard (Theorem 7.3), and so is its positive fragment $L^+$ (Theorem 8.8). In particular the logics of $\omega$ with expanding domains and with constant domains are not recursively enumerable.
 
+## Proof sketch
+
+$\Sigma^0_1$-hardness follows from the construction for $\mathbf{QLC}$ (Theorem 6.2), since every such $L$ lies between $\mathbf{QLC}$ and $\mathbf{QSIL}(\mathfrak{G} \odot \mathbb{N})$. For $\Pi^0_1$-hardness one uses a different tiling problem, shown $\Sigma^0_1$-hard in the appendix: whether a set $T = \{t_0, \dots, t_n\}$ admits a tiling $f$ of $\mathbb{N} \times \mathbb{N}$ that satisfies the matching conditions (T1) and (T2) of [the tiling problem](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md), with $f(0,0) = t_0$ and with $f(0, j) = t_1$ for all $j$ beyond some $j^\ast$. Formulas of the same fragment, built with the abbreviation $x \preccurlyeq y = Q(y) \to Q(x)$, are refutable over $\mathfrak{G}$, both with expanding domains and with constant domain $\mathbb N$, iff such a tiling exists, which uses that every infinite subset of $\omega$ is cofinal (proof of Lemma 7.2; for frames $\langle\alpha, \subseteq\rangle$ the source obtains only $\Sigma^0_1$-hardness, Corollary 6.4); so this $\Sigma^0_1$-hard problem reduces to the complement of $L$.
+
 ## Depends on
 
 - [Quantified intuitionistic logic QInt](quantified-intuitionistic-logic-qint.md)

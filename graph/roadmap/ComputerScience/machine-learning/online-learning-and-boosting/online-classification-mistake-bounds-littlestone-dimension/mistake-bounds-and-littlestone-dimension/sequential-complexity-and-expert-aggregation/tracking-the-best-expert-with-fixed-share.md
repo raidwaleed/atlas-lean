@@ -16,6 +16,10 @@ $$
 
 For $T \ge 2$ and $0 < k < T - 1$, the choice $\alpha = k/(T - 1) \in (0, 1)$ gives at most $L^{\mathrm{seg}} + \frac1\eta \bigl( (k+1) \ln N + k \ln \frac{T-1}{k} + k \bigr)$. At the endpoints the formula is replaced by the corresponding boundary algorithms: for $k = 0$, exponential weights without sharing ($\alpha = 0$) gives $L_T \le L^{\mathrm{seg}} + \frac{\ln N}{\eta}$, and for $k = T - 1$, a switch at every round, the bound with any fixed $\alpha \in (0, 1)$ applies as stated.
 
+## Proof sketch
+
+With uniform initialization, Fixed-Share is exponential weights over the set of all expert sequences with a prior that resamples uniformly with probability $\alpha$ at each step, implemented efficiently because the prior is a Markov chain on experts. The bound follows from the aggregating-algorithm analysis applied to that prior: the loss is at most the loss of any sequence plus $-\frac1\eta \ln$ of its prior probability, which is at least $\frac1N \bigl(\frac{\alpha}{N}\bigr)^k (1 - \alpha)^{T - k - 1}$.
+
 ## Depends on
 
 - [No online algorithm competes with the best action sequence](../../../prediction-with-expert-advice/regret-in-the-experts-setting/dynamic-regret-lower-bound.md)

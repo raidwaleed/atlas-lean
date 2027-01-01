@@ -6,6 +6,10 @@ In strategy logic with imperfect information ($\mathrm{SL}_{ii}$), each strategy
 
 Here $\mathcal{G} \models \Phi$ means that $\Phi$ holds on the one-position play consisting of the initial position of $\mathcal{G}$ (Section II.C, after Definition 3).
 
+## Proof sketch
+
+Deciding whether a coalition of players with imperfect information has a winning strategy in a multi-player game with a reachability objective is undecidable (Peterson, Reif and Azhar). The source states that this problem easily reduces to $\mathrm{SL}_{ii}$ model checking: such a game is a finite concurrent game structure with one observation per player, and the existence of a winning strategy for the coalition can be expressed by an $\mathrm{SL}_{ii}$ sentence that quantifies existentially over strategies of the coalition members with their observations, universally over strategies of the opponents with the identity observation, binds the agents and asks for $F\,\mathit{goal}$.
+
 ## Depends on
 
 - [Strategy logic with imperfect information](strategy-logic-with-imperfect-information.md)

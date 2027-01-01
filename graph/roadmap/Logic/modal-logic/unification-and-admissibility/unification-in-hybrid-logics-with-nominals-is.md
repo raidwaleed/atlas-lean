@@ -6,6 +6,10 @@ For every logic $L$ with $\mathbf{K}_{\mathcal{H}_2} \subseteq L \subseteq \math
 
 The proof uses the second box $\Box_h$; the source does not discuss the case of one box with nominals. With the universal modality available instead of nominals, the corresponding result holds already for one relational box.
 
+## Proof sketch
+
+The proof follows the encoding of Minsky machine computations used for logics with the universal modality. Without $\forall$ the formula cannot refer to all points of a model, so one nominal $n$ is used as a surrogate: the guard requires $n$ to name the current point $x$ and be accessible via the second relation from every point within a fixed distance of $x$, which gives a local substitute for the universal modality on the part of the model the encoding uses. Admissibility is undecidable too, since $\varphi$ is not unifiable iff $\varphi / \bot$ is admissible.
+
 ## Depends on
 
 - [Hybrid formulas with two boxes and nominals](hybrid-formulas-with-two-boxes.md)

@@ -17,6 +17,18 @@ arithmetic are listed separately:
 If the first zero normalizer occurs at $u$, that prefix and every longer
 prefix have likelihood zero; the conditional filter is not defined there.
 
+## Proof sketch
+
+The relation between unscaled and scaled forward weights follows by induction through the linear
+forward recursion. Summing over states gives the prefix likelihood $L_t$, and division by its positive
+value is Bayes' formula for the filtering distribution.
+These are exact-real identities. Scaling prevents multiplication of all
+past likelihood factors into each state weight, but is **not** a universal
+floating-point underflow guarantee: even a single prediction-emission
+product can underflow. For example two positive representable factors
+$2^{-600}$ have real product $2^{-1200}$, below positive binary64 range.
+Log-domain evaluation or stronger numerical assumptions are separate concerns.
+
 ## Remarks
 
 **Any set of observations.** Only the set of states has to be finite.

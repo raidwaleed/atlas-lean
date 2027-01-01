@@ -9,6 +9,10 @@ For every [Petri net](../place-transition-petri-nets.md) $(N, M_0)$ the construc
 
 Because $\omega$ forgets how a place grows, the coverability tree does not decide reachability or liveness: two nets, one live and one not, can have the same coverability tree.
 
+## Proof sketch
+
+By Kőnig's lemma an infinite tree would have an infinite path. Along such a path no label repeats an earlier one, so Dickson's lemma, applied after the set of $\omega$-places stabilizes to the remaining places, gives a strictly larger later label and with it a new $\omega$, which can happen at most once per place (proof of termination); the same argument proves that the [coverability graph construction terminates](coverability-graph-construction-terminates.md)
+
 ## Depends on
 
 - [The coverability tree](coverability-tree.md)

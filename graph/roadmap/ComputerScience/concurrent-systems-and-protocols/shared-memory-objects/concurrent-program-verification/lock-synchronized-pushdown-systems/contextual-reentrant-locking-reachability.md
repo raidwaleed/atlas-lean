@@ -8,6 +8,10 @@ For two threads that communicate only through reentrant locks and follow context
 
 The set of locks is part of the input, although the reduction uses only eight locks. For contextual non-reentrant locking the paper gives an algorithm running in time $2^{O(\ell)} \cdot O((mn)^3)$, for threads of sizes $m$ and $n$ and $\ell$ locks, so polynomial for a fixed set of locks (Theorem 3.4), and pairwise reachability for threads synchronizing through unrestricted locks with recursion is known to be undecidable.
 
+## Proof sketch
+
+The reduction is from the halting problem of two-counter machines started with both counters at zero. Thread $\mathcal{P}_1$ tracks the control state and stores counter $i$ as the number of instances of a reentrant lock $l_i$ it holds: increments acquire $l_i$, decrements release it. A zero test of counter $i$ needs the cooperation of $\mathcal{P}_2$, which must be able to acquire $l_i$, possible only when $\mathcal{P}_1$ holds no instance of it; a handshake through locks $r_i, t_i$ forces the two threads to interleave the sequences $\mathrm{acq}(t_i)\,\mathrm{rel}(r_i)\,\mathrm{acq}(l_i)\,\mathrm{rel}(t_i)\,\mathrm{acq}(r_i)\,\mathrm{rel}(l_i)$ and $\mathrm{acq}(l_i)\,\mathrm{rel}(t_i)\,\mathrm{acq}(r_i)\,\mathrm{rel}(l_i)\,\mathrm{acq}(t_i)\,\mathrm{rel}(r_i)$ in lockstep. Two more locks set up the initially held locks. No procedure calls occur, so contextual locking holds trivially, and the target pair is reachable exactly when the machine halts.
+
 ## Depends on
 
 

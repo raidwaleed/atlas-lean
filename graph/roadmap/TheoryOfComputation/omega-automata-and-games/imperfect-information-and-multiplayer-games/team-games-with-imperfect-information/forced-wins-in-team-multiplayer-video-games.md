@@ -10,6 +10,10 @@ The same paper realizes the team graph game in video games, which are therefore 
 
 In all these games the map size and the number of players are unbounded, and team members cannot communicate except through their actions in the game: they are not co-located, see only their own screens, and all chat is disabled. The source also shows that the team DFA game and the team computation game of Hearn and Demaine reduce to each other (Lemma 7). The undecidability holds although each game instance has a bounded configuration space.
 
+## Proof sketch
+
+The map $h$ builds the graph from gadgets. The state of the DFA is the position of one blue player, the runner, inside a state transition gadget; the other blue players, the executors, supply the blue team's input bits by choosing among unguarded paths in choice gadgets, and red players supply the red team's input by guarding some of those paths. Delay gadgets, in which a red guard blocks the runner until an executor arrives to threaten it, synchronize all players so that inputs and transitions occur in the right order, and an initializer gadget sends players from their start nodes to their places. An accepting state of the DFA leaves the runner a free path to $w$. Each video game then realizes the gadgets with its own mechanics: hallways, glass walls, Demoman grenades and Sniper rifles in Team Fortress 2, Pikachu's Thunder attack in Super Smash Bros., and Bob-ombs on a battle course in Mario Kart.
+
 ## Depends on
 
 - [The team DFA game and its communication variant](the-team-dfa-game-and-its-communication-variant.md)

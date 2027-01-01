@@ -11,6 +11,10 @@ Allow rigid roles in branching-time $\mathcal{EL}$. For each row below, fix the 
 
 These are the six fragments of Theorem 4. The superscript $<$ is the strict convention of the [concept syntax](ctl-dl-concept.md).
 
+## Proof sketch
+
+The paper reduces from satisfiability over general TBoxes in the corresponding ALC fragments. Its two strictness regimes use Theorem 2 as their starting point. In each EL fragment, a non-convexity witness lets inclusions simulate disjunction; the reduction in Appendix B for the first fragment, asserted there for the others, then turns the resulting satisfiability problem into non-subsumption (Lemma 18 and the discussion following it).
+
 ## Depends on
 
 - [Concepts of branching-time ALC and EL](ctl-dl-concept.md)

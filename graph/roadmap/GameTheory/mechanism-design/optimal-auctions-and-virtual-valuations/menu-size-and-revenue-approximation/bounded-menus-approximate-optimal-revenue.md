@@ -8,6 +8,10 @@ with $(1 - \varepsilon) \cdot \infty = \infty$. Here $\mathrm{Rev}_C$ is the sup
 
 For $n\ge 2$ the source also gives the quantitative bound $C(n, \varepsilon) \le (\log n / \varepsilon)^{O(n)}$ (Theorem 1.1, quantitative version, through its Lemma C.1); the steps listed below give $(n/\varepsilon)^{O(n)}$. Independence is used only in the first step. Without it the conclusion fails: for two items whose values may be correlated and unbounded, no finite menu size guarantees any fixed fraction of the optimal revenue (Hart and Nisan, as the source recalls in §2.9).
 
+## Proof sketch
+
+The combination of the source's §2.7. The cases $n = 1$ (Myerson's characterization), $\max_i \mathrm{Rev}(F_i) = 0$ and $\max_i \mathrm{Rev}(F_i) = \infty$ are separate. In the last, posted prices for one item alone, each a menu with one entry, have unbounded revenues, so $\mathrm{Rev}_1 = \infty$. Otherwise the currency is scaled so that the additive loss $\varepsilon$ of the rounding step is absorbed into the multiplicative loss.
+
 ## Expansion
 
 - Prove that, for $n \ge 2$, $0 < \varepsilon < 1$, $H \ge 0$, a law on $\mathrm{EU}^n_H$ and $E = 4(n-1)H/\varepsilon^2$, every IC and IR mechanism can be replaced, losing a factor $1 - \varepsilon$, by an $E$-exclusive one, in which every outcome of price above $E$ allocates at most one item with positive probability (Lemma 2.3).

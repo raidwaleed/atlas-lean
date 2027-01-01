@@ -4,6 +4,10 @@ For networks of any number of identical processes communicating by rendez-vous w
 
 **Theorem.** The synchronization problem is undecidable for [rendez-vous protocols with non-blocking semantics](rendez-vous-protocols-non-blocking.md): there is no algorithm that, given a rendez-vous protocol $\mathcal{P} = (Q, \Sigma, q_{in}, q_f, T)$, decides whether there are an initial configuration $C_0$ and a configuration $C_f$ with all processes in $q_f$ such that $C_0 \to^* C_f$ under the non-blocking semantics. The problem stays undecidable when the input is restricted to wait-only protocols.
 
+## Proof sketch
+
+The proof reduces from the following problem for two-counter (Minsky) machines: given a machine $M$ with initial location $\ell_0$ and a location $\ell_f$, is there an execution from $(\ell_0, 0, 0)$ to $(\ell_f, 0, 0)$? One may assume $\ell_f$ has no outgoing transitions. The protocol built in the source contains a copy of the control of $M$, entered by one process after an initialization handshake, and, for each counter $i$, unit states $0_i$ and $1_i$: a process in $0_i$ answers an increment of counter $i$ and moves to $1_i$, and a process in $1_i$ answers a decrement and moves to the final state. A zero test of counter $i$ is a non-blocking request that any process in $1_i$ would answer by moving to a sink state from which the final state is unreachable, so an execution reaching a configuration with all processes in the final state cannot contain an incorrect zero test, and every unit used for an increment must have been decremented again. The source shows that such a configuration is reachable from some initial configuration exactly when $M$ has an execution from $(\ell_0, 0, 0)$ to $(\ell_f, 0, 0)$; the protocol is wait-only.
+
 ## Depends on
 
 

@@ -2,6 +2,10 @@
 
 There is a [computable mapping](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) from [bordered domino systems](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/translational-tiling-problems/bordered-domino-system.md) $\mathcal D$ to pairs of ALCQIO TBoxes $(\mathcal T_1,\mathcal T_2)$ such that $\mathcal D$ has a solution if and only if $\mathcal T_1 \cup \mathcal T_2$ is not a [deductive conservative extension](deductive-conservative-extensions.md) of $\mathcal T_1$ for $\Gamma = \mathrm{sig}(\mathcal T_1)$. The reduction allows only functionality restrictions $(\leq 1\;r\;\top)$ as number restrictions, in addition to the ordinary ALC constructors, inverse roles, and nominals.
 
+## Proof sketch
+
+Lutz, Walther and Wolter use a nominal for the origin, functional horizontal and vertical roles and their inverses, and concept names for the tiles and the four borders. Their second TBox uses fresh concept names to permit a model expansion when an infinite path starts at the origin or a reachable square has two existing routes to different endpoints. For a tileable rectangle the source sketches a witness concept that is to force the required grid, using paths with inverse roles to close its squares. Before this is a proof, the conventions at the borders and the rectangle of a single cell have to be settled, as the Expansion says.
+
 ## Depends on
 
 - [ALCQIO concepts](alcqio-concepts.md)

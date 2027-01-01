@@ -10,6 +10,10 @@ The architecture $S0$ has interface $(\{a\}, \{b\})$, internal signals $S = \{y,
 
 In contrast, symmetric synthesis is decidable for rotation-symmetric architectures, in which every process reads all global inputs, with complexity doubly exponential in the specification and singly exponential in the number of processes.
 
+## Proof sketch
+
+The proof first shows undecidability for a larger symmetric architecture $S2$, by reducing distributed synthesis for the two-process architecture $A0$ of Pnueli and Rosner, which is undecidable: a specification forces the two copies to play the roles of the two different processes of $A0$, using that a process cannot tell whether its local input comes from the environment or from the other process. Undecidability for $S0$ follows by compressing the signals of $S2$ into the single signals $x$, $y$ and $z$ of $S0$.
+
 ## Depends on
 
 - [Formulas of linear temporal logic](../../../Logic/temporal-logic/linear-temporal-logic/formula.md)

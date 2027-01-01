@@ -4,6 +4,10 @@ For $n\ge1$, let (K) consist of the equations $x_i^2=x_i$ and $2x_i y_i=y_i$ for
 
 **Theorem (O’Donnell, Theorem 1).** There is a degree-two sum-of-squares proof of $p_n\ge0$. Yet even for the weaker bound $p_n\ge-1/100$, the minimum bit complexity of a degree-two proof is $\Theta(2^n)$ as $n$ grows. Coefficients are written explicitly in binary, not as circuits for computing them. This concerns the least size needed, not an upper bound on every proof or the time to find one.
 
+## Proof sketch
+
+Argument given here; not taken from the source. For $\epsilon=1/100$, the coefficient inequalities give $1.4B_1\ge2$ and $1.4B_{i+1}\ge B_i^2-0.01$ for $1\le i<n$. Starting from $B_1\ge10/7>1.41$, the second inequality implies $B_{i+1}\ge B_i^2/1.41$ whenever $B_i\ge10/7$. Consequently $B_n\ge1.41((10/7)/1.41)^{2^{n-1}}$. Since $H_{y_n,y_n}=B_n^2$, writing this entry as a reduced fraction with positive denominator requires $\Omega(2^n)$ bits in its numerator. This is an encoding-specific consequence of the proof, not the wording of Theorem 1.
+
 ## Depends on
 
 - [Sum-of-squares certificates for equations and inequalities](../algebraic-and-semialgebraic-proof-systems/sum-of-squares-certificate-of-nonnegativity.md). At degree two the squared polynomials are affine and multipliers of the quadratic constraints are constant.

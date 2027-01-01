@@ -16,6 +16,12 @@ $$
 
 the length-$n$ discrete Fourier transform over $\mathbb{Z}_p$, with the primitive $n$-th root of unity $\omega^{2}$, of the twisted vector $(\omega^{0}a_0,\omega^{1}a_1,\dots,\omega^{n-1}a_{n-1})$. Hence a product in $\mathbb{Z}_p[\alpha]/(\alpha^{n}+1)$ is determined by twisting both inputs, applying an $n$-point fast Fourier transform over $\mathbb{Z}_p$, and multiplying pointwise, without padding to length $2n$.
 
+## Proof sketch
+
+The bijection with componentwise products is the Chinese remainder isomorphism for the complete splitting of $\alpha^{n}+1$ over $\mathbb{Z}_p$, the same one that gives plaintext slots for a prime plaintext modulus congruent to $1$ modulo $2n$. The displayed formula follows from $\omega^{(2j+1)i}=\omega^{i}(\omega^{2})^{ij}$.
+
+Recovering the product's coefficients needs the inverse transform over $\mathbb{Z}_p$ (inverse DFT with the factor $n^{-1}$, followed by untwisting with $\omega^{-i}$). The operation count of the transform is already bounded for every commutative ring by [Cost bound for the radix-two FFT](../../fast-fourier-transform/fft-time-le.md) ($8\cdot 2^{d}\cdot d$ for length $2^{d}$).
+
 ## Depends on
 
 - [The negacyclic ring](../../../cryptography/public-key/lattice-and-code-based-cryptography/negacyclic-ring.md)

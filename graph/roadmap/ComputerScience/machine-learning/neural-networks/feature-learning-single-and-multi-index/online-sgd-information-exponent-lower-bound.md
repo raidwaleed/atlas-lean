@@ -15,6 +15,10 @@ $$
 
 Together with Theorem 1.3, this proves that the sample-complexity thresholds $d \cdot \alpha_c(d, k^*)$ ($d$, $d \log d$, and $d^{k^* - 1}$) are optimal up to logarithmic factors $O((\log d)^2)$ across all three information-exponent regimes.
 
+## Proof sketch
+
+**Sub-threshold martingale and drift control (Section 7).** Since the radius before normalization at each step is at least $1$, Equation (4.9) gives $m_t \le m_{t-1} - \frac{\delta_d}{d} \nabla \Phi(\theta_{t-1}) \cdot \theta^* - \frac{\delta_d}{d} \nabla H_t(\theta_{t-1}) \cdot \theta^*$ while $m_t > 0$; Doob's maximal inequality (Equation (7.2)) controls the directional-error martingale over the excursions of $m_t$ above $0$ from any start with $m_d(\theta_0) < \Gamma d^{-1/2}$.
+
 ## Depends on
 
 - [Online SGD sample complexity for single-index recovery](online-sgd-weak-recovery-sample-complexity.md)

@@ -17,6 +17,12 @@ The source also states undecidability with integer constraints when the straight
 
 By contrast, length and letter-count constraints keep [straight-line transducer constraints](straight-line-constraints-with-length-and-character-constraints.md) decidable; there replaceAll can only have constant replacements and cannot multiply.
 
+## Proof sketch
+
+Part 1 reduces Hilbert's tenth problem in the form: do two polynomials $f, g$ with natural coefficients agree at some point of $\mathbb{N}^n$? (Undecidable by the DPRM theorem, moving negative coefficients to the other side.) Represent $k \in \mathbb{N}$ by the word $a^k$ over the one-letter alphabet $\{a\}$, with source variables $x_1, \dots, x_n \in a^*$. Addition is concatenation, multiplication of the numbers held by $x$ and $y$ is $\mathrm{replaceAll}(x, a, y)$, and constants are constant words, so straight-line formulas compute $y_f = a^{f(x)}$ (here $x$ in a polynomial denotes the vector of input lengths) and $y_g = a^{g(x)}$ sharing only source variables; concatenation is then expressed by replaceAll at the cost of two fresh letters, which do not survive in $y_f, y_g$. The equation $|y_f| = |y_g|$ (equivalently $|y_f|_a = |y_g|_a$) holds iff $f(x) = g(x)$.
+
+Part 2 encodes $|y_f| = |y_g|$ from part 1: with a fresh letter $\sharp$, $z_f = y_f \sharp$ and $z_g = y_g \sharp$, the character constraint $z_f[n] = \sharp[1] \wedge z_g[n] = \sharp[1]$ forces equal lengths (using atom-level falsity at invalid positions); and $|y_f|=|y_g|$ iff $1=\mathrm{IndexOf}(z_f,z_g)\wedge 1=\mathrm{IndexOf}(z_g,z_f)$.
+
 ## Depends on
 
 - [Straight-line replaceAll constraints](straight-line-replaceall-constraints.md)
