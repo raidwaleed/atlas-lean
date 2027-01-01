@@ -4,6 +4,12 @@ The input to RDAF-TERMINATION consists of a finite connected simple undirected g
 
 No algorithm halts on every such instance and correctly decides whether round-delayed amnesiac flooding from $g_0$ under $d$ ever reaches a round in which no vertex holds the message. Here an algorithm is a multi-stack Turing machine run on a natural-number encoding of the instance (the graph, the source and the text of the program), as in decidability by multi-stack machines.
 
+## Remarks
+
+The source's claims beyond the statement above. The reduction uses the triangle graph and adversaries that, in round $j$, either block nothing (once a given Turing machine has halted within $j$ steps) or follow a fixed period-$3$ blocking pattern. It still works when the adversary in round $n$ simulates only $f(n)$ steps of the machine, for any computable $f\colon\mathbb N\to\mathbb N$ with $f(n) \to \infty$ (Theorem 6 of the source). The same paper shows that termination is decidable for eventually periodic adversaries when the adversary is given as a triple $(d, c, l)$ that also supplies a stabilisation round $c \in \mathbb N$ and a cycle length $l \ge 1$ with $d(i, u, e) = d(i + l, u, e)$ for all $i \ge c$ (Definition 8 and Theorem 7).
+
+Derived here: a round of the slower simulation costs time and space $O(f(n))$ when $f(n)$ and the remainder of $n$ modulo $3$ can be computed within that bound. Eventual periodicity of $d$ alone does not suffice for decidability, since every adversary of the reduction above is eventually periodic.
+
 ## Depends on
 
 - [Round-delayed amnesiac flooding](round-delayed-amnesiac-flooding.md)
