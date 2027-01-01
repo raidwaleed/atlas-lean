@@ -20,7 +20,7 @@ So, conditioned on survival, the population fluctuates around $Kx_*$ with Gaussi
 
 ## Expansion
 
-Since $\nu_n \propto \pi_n\varphi_n$ and the principal eigenvector $\varphi$ is uniformly close to an explicit profile that equals $1$ above the equilibrium and decays only near $0$, the shape of $\nu^K$ is that of $\pi_n$ away from $0$. Taking logarithms, $\log\pi_n = -K H(n/K) + O(\log n)$. Expanding $H$ to second order at $x_*$ gives the Gaussian with variance $K/H''(x_*)$, and the bound on $H'''$ controls the remainder at the scale $|n - Kx_*| \lesssim \sqrt K\log K$. The mass outside this window is exponentially small in $K$.
+Since $\nu_n \propto \pi_n\varphi_n$ and the principal eigenvector $\varphi$ is uniformly close to an explicit profile that equals $1$ above the equilibrium and decays only near $0$, the shape of $\nu^K$ is that of $\pi_n$ away from $0$. Taking logarithms, $\log\pi_n = K\bigl(H(0) - H(n/K)\bigr) + O(\log K)$ for $|n - Kx_*| \lesssim \sqrt K\log K$. There the error term changes only by $O(1/K)$ from $n$ to $n+1$, and the constant $KH(0)$ cancels in the normalization. Expanding $H$ to second order at $x_*$ gives the Gaussian with variance $K/H''(x_*)$, and the bound on $H'''$ controls the remainder at the scale $|n - Kx_*| \lesssim \sqrt K\log K$. The mass that $\nu^K$ and $G^K$ give to the levels outside this window tends to $0$ faster than every power of $K$.
 
 ## Sources
 
