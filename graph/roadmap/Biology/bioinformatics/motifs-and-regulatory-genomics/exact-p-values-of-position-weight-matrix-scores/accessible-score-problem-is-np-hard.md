@@ -10,7 +10,7 @@
 
 The source's claims beyond the statement above.
 
-Unless P = NP, neither the score-to-P-value problem (when every word has positive probability) nor the P-value-to-threshold problem (under a uniform background) has a polynomial-time algorithm; see [exact P-values and score thresholds](p-value-threshold-not-poly-time.md).
+Unless P = NP, neither the score-to-P-value problem (when every word has positive probability) nor the P-value-to-threshold problem (under a uniform background) has a polynomial-time algorithm; see [exact P-values and score thresholds](p-value-threshold-not-poly-time.md). For a fixed alphabet size, a dynamic programme with a table of scores uses $O(mA)$ arithmetic operations, where $A$ is the number of accessible scores, which can be as large as $|\Sigma|^m$.
 
 ## Proof sketch
 
