@@ -24,6 +24,7 @@ The source proves this by reduction to the two-state case, one state, one asset 
 
 - [Binomial no-default theorem](binomial-no-default-theorem.md)
 - [State prices of a binomial collateral equilibrium](state-prices-of-a-binomial-collateral-equilibrium.md)
+- [Prices of traded contracts in a binomial collateral equilibrium](prices-of-traded-contracts-in-a-binomial-collateral-equilibrium.md)
 
 ## Proof sketch
 
