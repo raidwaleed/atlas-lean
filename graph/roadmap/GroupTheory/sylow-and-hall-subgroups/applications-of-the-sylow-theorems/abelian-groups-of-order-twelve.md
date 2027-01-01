@@ -13,6 +13,10 @@ Let $C_n$ denote a [cyclic group](../../group-basics/cyclic-groups/cyclic-group.
 
 - [Invariant factor decomposition of finite abelian groups](../../abelian-groups/structure-of-finitely-generated-abelian-groups/equiv-direct-sum-invariant-factors-of-fi.md)
 
+## Expansion
+
+- Prove that the only sequences of invariant factors $d_1\mid d_2\mid\cdots$ with $d_1>1$ and product $12$ are $(12)$ and $(2,6)$ (not covered in Milne, 2025, Example 5.16, p. 83).
+
 ## Sources
 
 - J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, table of small groups, p. 15; Example 5.16, p. 83.

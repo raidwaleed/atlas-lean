@@ -20,6 +20,10 @@ Let $G$ be a group of order $12$, and let $P$ be a [Sylow $3$-subgroup](../sylow
 - [A finite group is a p-group exactly when its order is a power of p](../../finite-p-groups/basic-structure-of-finite-p-groups/a-finite-group-is-a-p-group-exactly-when-its-order-is-a-power-of-p.md)
 - [Sign of a permutation of a finite set](../../permutation-groups/symmetric-groups/sign-of-a-permutation/sign-of-a-permutation.md)
 
+## Expansion
+
+- Prove that every element of order $3$ in $S_4$ lies in $A_4$ (stated without proof in Milne, 2025, Remark 4.32, table, p. 69).
+
 ## Sources
 
 - J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Example 5.16, p. 83; table of small groups, p. 15.

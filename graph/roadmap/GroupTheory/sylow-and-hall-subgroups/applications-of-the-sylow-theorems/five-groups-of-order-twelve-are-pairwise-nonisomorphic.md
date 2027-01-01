@@ -18,6 +18,11 @@ Let $C_n$ denote a [cyclic group](../../group-basics/cyclic-groups/cyclic-group.
 - [Center of a group](../../group-basics/group-center.md)
 - [Sign of a permutation of a finite set](../../permutation-groups/symmetric-groups/sign-of-a-permutation/sign-of-a-permutation.md)
 
+## Expansion
+
+- Prove that $A_4$ has trivial [centre](../../group-basics/group-center.md), while $S_3\times C_2$ and $C_3\rtimes C_4$ have centres of order $2$ (not covered in Milne, 2025, Example 5.16, p. 83).
+- Prove that $S_3\times C_2$ has seven elements of order $2$ and $C_3\rtimes C_4$ has exactly one (not covered in Milne, 2025, Example 5.16, p. 83).
+
 ## Sources
 
 - J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, table of small groups, p. 15; Example 3.11, p. 48; Example 5.16, p. 83.

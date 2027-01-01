@@ -20,6 +20,10 @@ Let $C_n$ denote a [cyclic group](../../group-basics/cyclic-groups/cyclic-group.
 - [The order of a Sylow subgroup is coprime to its index](../sylow-theorems/order-coprime-to-index.md)
 - [A finite group is a p-group exactly when its order is a power of p](../../finite-p-groups/basic-structure-of-finite-p-groups/a-finite-group-is-a-p-group-exactly-when-its-order-is-a-power-of-p.md)
 
+## Expansion
+
+- Prove that $P\cap Q=1$ and $PQ=G$ (stated without proof in Milne, 2025, Example 5.16, p. 83).
+
 ## Sources
 
 - J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Example 5.16, p. 83; table of small groups, p. 15.
