@@ -1,20 +1,12 @@
 # Discrete Fréchet distance with simultaneous steps
 
-Let $p = (p_1, \dots, p_n)$ and $q = (q_1, \dots, q_m)$ be sequences of points in $\mathbb R^d$ with $n, m \ge 1$. A *walk* is a sequence of index pairs $(i_0, j_0), \dots, (i_K, j_K)$ with $(i_0, j_0) = (1, 1)$, $(i_K, j_K) = (n, m)$ and $(i_{k+1} - i_k, j_{k+1} - j_k) \in \{(1, 0), (0, 1), (1, 1)\}$ for every $k \lt K$. The *discrete Fréchet distance with simultaneous steps* of $p$ and $q$ is
+Let $p = (p_1, \dots, p_n)$ and $q = (q_1, \dots, q_m)$ be sequences of points in a metric space with distance $\operatorname{dist}$, with $n, m \ge 1$; in the source the space is $\mathbb R^d$ with the Euclidean distance. A *walk* is a sequence of index pairs $(i_0, j_0), \dots, (i_K, j_K)$ with $(i_0, j_0) = (1, 1)$, $(i_K, j_K) = (n, m)$ and $(i_{k+1} - i_k, j_{k+1} - j_k) \in \{(1, 0), (0, 1), (1, 1)\}$ for every $k \lt K$. The *discrete Fréchet distance with simultaneous steps* of $p$ and $q$ is
 
 $$
-d_{dF}(p, q) = \min_{\text{walks}} \, \max_{0 \le k \le K} \|p_{i_k} - q_{j_k}\|,
+d_{dF}(p, q) = \min_{\text{walks}} \, \max_{0 \le k \le K} \operatorname{dist}(p_{i_k}, q_{j_k}),
 $$
 
-the minimum over the finitely many walks, with $\|\cdot\|$ the Euclidean norm. Unlike the walks of the [discrete Fréchet distance](../discrete-frechet-distance.md) of the parent folder, a step here may advance on both sequences at once.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+the minimum over the finitely many walks. Unlike the walks of the [discrete Fréchet distance](../discrete-frechet-distance.md) of the parent folder, a step here may advance on both sequences at once.
 
 ## Sources
 

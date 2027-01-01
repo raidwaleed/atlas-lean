@@ -12,7 +12,7 @@ The errors are not independent in general: in $\mathrm{fl}(\mathrm{fl}(a + b) + 
 
 ## Proof depends on
 
-- [Stochastic rounding is unbiased](stochastic-rounding-is-unbiased.md)
+- [Mean of stochastic rounding](stochastic-rounding-is-unbiased.md)
 
 ## Sources
 

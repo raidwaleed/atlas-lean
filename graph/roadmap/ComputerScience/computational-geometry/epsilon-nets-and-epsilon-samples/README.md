@@ -8,7 +8,7 @@ Range spaces of bounded VC dimension, random sampling bounds for ε-nets and ε-
 - [VC dimension of disks in the plane](vc-dimension-of-disks-in-the-plane.md)
 - [VC dimension of axis-parallel rectangles](vc-dimension-of-axis-parallel-rectangles.md)
 - [A random sample of logarithmic size is an ε-sample](a-random-sample-of-logarithmic-size-is-an-epsilon-sample.md)
-- [ε-samples compose](epsilon-samples-compose.md)
+- [Composition of ε-samples](epsilon-samples-compose.md)
 - [A random sample of logarithmic size is an ε-net](a-random-sample-of-logarithmic-size-is-an-epsilon-net.md)
 - [Ranges unchanged by restriction](edge-set-restrict-of-subset.md)
 - [Restriction of a one-range family](edge-set-restrict-of-singleton.md)

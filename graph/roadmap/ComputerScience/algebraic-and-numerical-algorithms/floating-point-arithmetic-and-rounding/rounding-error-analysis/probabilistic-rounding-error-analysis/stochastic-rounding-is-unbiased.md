@@ -1,10 +1,12 @@
-# Stochastic rounding is unbiased
+# Mean of stochastic rounding
 
-For every real $x$ in the range of the floating-point numbers, the value $\mathrm{fl}(x)$ produced by [stochastic rounding](stochastic-rounding.md) satisfies $\mathbb{E}[\mathrm{fl}(x)] = x$; so for $x \ne 0$ the relative error $\delta = (\mathrm{fl}(x) - x)/x$ has mean zero. For $x \notin F$, rounding up or down with probability $1/2$ each gives $\mathbb{E}[\mathrm{fl}(x)] = (\lceil x \rceil + \lfloor x \rfloor)/2$ instead, which is not $x$ in general.
+Let $F$ be a set of real numbers (in the source, the floating-point numbers) and $x$ a real number such that $F$ has a largest member $\lfloor x \rfloor$ at most $x$ and a smallest member $\lceil x \rceil$ at least $x$. Then the value $\mathrm{fl}(x)$ produced by [stochastic rounding](stochastic-rounding.md) satisfies $\mathbb{E}[\mathrm{fl}(x)] = x$, and if $x \ne 0$ the relative error $\delta = (\mathrm{fl}(x) - x)/x$ has mean zero.
 
-## Depends on
+If $x \notin F$, rounding $x$ to $\lceil x \rceil$ or $\lfloor x \rfloor$ with probability $1/2$ each has mean $(\lceil x \rceil + \lfloor x \rfloor)/2$. This is not the input in general: there is then a real number $z \notin F$, for which $F$ also has a largest member at most $z$ and a smallest member at least $z$, whose rounded value under this second law has a mean different from $z$.
 
-- [Stochastic rounding](stochastic-rounding.md)
+## Remarks
+
+Stochastic rounding is unbiased: this is the equation $\mathbb{E}[\mathrm{fl}(x)] = x$ above.
 
 ## Sources
 
