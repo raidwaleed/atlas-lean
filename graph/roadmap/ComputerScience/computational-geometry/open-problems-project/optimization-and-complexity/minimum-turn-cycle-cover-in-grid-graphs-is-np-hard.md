@@ -2,6 +2,8 @@
 
 The decision version of the [minimum-turn cycle cover problem](minimum-turn-cycle-cover-of-a-grid-graph.md), whether a given planar grid graph has a cycle cover of turn cost at most a given budget, is NP-hard, counting each $90^\circ$ turn as one and each $180^\circ$ U-turn as two.
 
+Finding a minimum-turn cycle cover is therefore NP-hard as well, even for planar grid graphs that have a cycle cover: a polynomial-time algorithm for it would also settle the decision version in polynomial time. A grid graph with an isolated vertex has no cycle cover. Every other grid graph has one, and comparing the least turn cost with the budget gives the answer.
+
 ## Depends on
 
 - [Minimum-turn cycle cover of a grid graph](minimum-turn-cycle-cover-of-a-grid-graph.md)
