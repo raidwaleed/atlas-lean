@@ -15,7 +15,7 @@ Suppose $F:H\to\mathbb R$ is coercive, convex and lower semicontinuous for the n
 
 ## Expansion
 
-Attach the closedness, boundedness and convexity of a closed Hilbert ball used when applying Theorem 8.49 in Hunter and Nachtergaele, proof of Theorem 8.50, p. 211.
+Attach the closedness, boundedness and convexity of a closed Hilbert ball used when applying Theorem 8.49 in Hunter and Nachtergaele, proof of Theorem 8.50, p. 211. The first and last steps below spell out the reduction to a ball in that proof.
 
 - Prove that if $F:H\to\mathbb R$ is coercive, there is $R>0$ such that $F(x)>F(0)$ for every $x\in H$ with $\|x\|>R$: apply the definition of a [coercive functional](coercive-functional.md) with the threshold $a=F(0)$.
 - Prove that if, in addition, $F$ is convex and lower semicontinuous for the norm, then the restriction of $F$ to the closed ball $\{x:\|x\|\le R\}$ attains its minimum ([Minimisation on a norm-closed bounded convex set](minimum-on-a-norm-closed-bounded-convex-set.md)).
