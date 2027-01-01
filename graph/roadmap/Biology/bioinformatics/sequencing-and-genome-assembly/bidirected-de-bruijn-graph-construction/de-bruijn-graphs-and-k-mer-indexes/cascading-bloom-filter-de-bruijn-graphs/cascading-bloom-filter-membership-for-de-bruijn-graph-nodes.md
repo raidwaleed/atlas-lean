@@ -4,11 +4,11 @@ Let $T_0$ be the set of $k$-mers (nodes) of a de Bruijn graph, $|T_0| = N$, and 
 
 **Lemma (correctness).** For a queried $k$-mer $u$, let $i$ be the smallest index with $u \notin B_{i+1}$ ($i = 0$ if $u \notin B_1$). Then $u \in T_0$ if $i$ is odd and $u \notin T_0$ if $i$ is even. If the cascade is truncated after $t$ filters and $u$ passes all of them, membership is decided by an explicit lookup in $T_t$.
 
-**Memory.** If each filter uses $r$ bits per stored element and has false-positive rate $c^r$ with $c \approx 0.6185$ (optimal number of hash functions), and each node has on average six non-node extensions, the expected number of bits per $k$-mer for an infinite cascade is
+**Memory.** If each filter uses $r$ bits per stored element and has false-positive rate $c^r$ with $c = e^{-(\ln 2)^2} \approx 0.6185$ (the continuous approximation at the optimal number $r \ln 2$ of hash functions, which need not be an integer), and each node has on average six non-node extensions, the expected number of bits per $k$-mer for an infinite cascade is
 
 $$r + 6 r c^r + r c^r + 6 r c^{2r} + \cdots = \frac{(1 + 6c^r)\, r}{1 - c^r},$$
 
-minimized at $r \approx 5.464$, giving about $8.45$ bits per $k$-mer, independent of $k$. Allowing a different ratio $r_i$ per filter lowers the optimum to about $7.93$ bits (at $r_1 \approx 4.41$, $r_i \approx 1.44$ for $i > 1$).
+minimized at $r \approx 5.464$, giving about $8.45$ bits per $k$-mer, independent of $k$. With one ratio $r_1$ for the first filter and one ratio $r$ for all later filters, the number is $r_1 + r\,(6c^{r_1} + c^r)/(1 - c^r)$. If $r_1, r \ge 1/\ln 2 \approx 1.44$, so that the continuous optimal number of hash functions of each filter is at least one (assumed here; source not consulted), its minimum is about $7.93$ bits, at $r_1 \approx 4.41$ and $r = 1/\ln 2$. Over all positive $r_1$ and $r$ its infimum is $(\ln 6 + 2)/(\ln 2)^2 \approx 7.892$ bits, which is approached as $r \to 0$ with $r_1$ chosen optimally for each $r$, and not attained.
 
 ## Depends on
 
