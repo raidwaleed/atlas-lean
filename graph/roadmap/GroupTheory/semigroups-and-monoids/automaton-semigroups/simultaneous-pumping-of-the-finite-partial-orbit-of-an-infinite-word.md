@@ -56,6 +56,10 @@ For $K$ closed under taking suffixes, establish that $K/\operatorname{Pre}\alpha
 exactly when the set of defined outputs $K\circ\alpha$ is infinite. For such $K$ and for $L$
 closed under taking prefixes, establish that $K/L$ is infinite exactly when $\partial L/\partial K$ is infinite.
 
+The source uses both comparisons without proof: D'Angeli, Francoeur, Rodaro and Wächter, 2022,
+§2, Proposition 2.6, arXiv p. 9, citing their 2020 paper, Proposition 2.4, for the first, and
+Proposition 2.7, arXiv p. 9, citing Proposition 3.1 of that paper, for the second.
+
 ## Sources
 
 - Daniele D'Angeli, Dominik Francoeur, Emanuele Rodaro and Jan Philipp Wächter, "On the orbits of automaton semigroups and groups", *Algebra and Discrete Mathematics* 33(1), 2022, pp. 1–29, doi:[10.12958/adm1692](https://doi.org/10.12958/adm1692), [arXiv:2007.10273v1](https://arxiv.org/abs/2007.10273v1), §4, Proposition 4.1 and its proof (not read; unverified), for the ultimately periodic finite-orbit conclusion.
