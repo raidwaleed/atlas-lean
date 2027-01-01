@@ -8,7 +8,9 @@ From separation to optimization: run the central-cut ellipsoid method on $P \cap
 
 ## Depends on
 
-- [Well-described polyhedra, centered convex bodies and the strong and weak oracle problems](well-described-polyhedra-and-oracle-problems.md)
+- [Well-described polyhedron](well-described-polyhedron.md): the facet bound and the class of feasible sets.
+- [Correct replies to geometric oracle queries](correct-geometric-oracle-replies.md): strong separation and strong optimization.
+- [Oracle-polynomial algorithms for geometric queries](oracle-polynomial-algorithm.md): the cost of either reduction.
 
 ## Proof depends on
 

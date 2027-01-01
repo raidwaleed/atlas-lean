@@ -14,7 +14,7 @@ The method follows Vaidya's volumetric center scheme and Lee-Sidford-Wong's hybr
 
 ## Depends on
 
-- [Well-described polyhedra, centered convex bodies and the strong and weak oracle problems](well-described-polyhedra-and-oracle-problems.md)
+- [Correct replies to geometric oracle queries](correct-geometric-oracle-replies.md): the separation condition, here for a convex set rather than just a polyhedron.
 
 ## Proof depends on
 

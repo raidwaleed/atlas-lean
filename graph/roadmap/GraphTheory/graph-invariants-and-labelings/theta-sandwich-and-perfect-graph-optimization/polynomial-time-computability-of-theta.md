@@ -21,7 +21,8 @@ The theta body $\mathrm{TH}(G)$ lies in $[0, 1]^V$ and contains the indicator ve
 
 - [Weak membership yields weak optimization for centered convex bodies](weak-membership-yields-weak-optimization.md)
 - [Theta is the maximum of the coordinate sum over the theta body](../theta-function-of-a-graph/lovasz-theta-eq-s-sup-th.md)
-- [Well-described polyhedra, centered convex bodies and the strong and weak oracle problems](well-described-polyhedra-and-oracle-problems.md)
+- [Centered convex body with rational ball data](centered-convex-body.md): the ball bounds on the theta body.
+- [Correct replies to geometric oracle queries](correct-geometric-oracle-replies.md): the weak membership and optimization guarantees.
 - [Orthogonal labeling of a graph](../theta-function-of-a-graph/is-orthogonal-labeling.md)
 - [Stable sets lie in the theta body](../theta-function-of-a-graph/char-vec-mem-th.md)
 
