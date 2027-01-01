@@ -8,6 +8,13 @@ Sequences of $D$ with fewer than $k + 1$ letters give no edge. When $k = 0$ both
 
 ## Remarks
 
+The source's claims beyond the statement above. They concern the setting of the paper, not every $T$ and $D$.
+
+- **Background and use.** By default the background sequences come from a FASTA file of the genome (Introduction, paragraph 3). Algorithm 1 looks for uncolored vertices that flank stretches of length at least $k$ shared by background and targets, and uses them to mark reads for exclusion. The paper illustrates this with an ambiguous read but does not prove that the read is excluded, and it claims without proof that the extra information stored is minimal ("The D-list", paragraphs 1–3).
+- **Conventions.** The exposition uses a four-letter alphabet and single overhangs, and it counts the two orientations as different words. The implementation represents a word and its reverse complement by the lexicographically smaller of the two ("Generating DFKs", paragraph 1).
+- **Space.** Lemma 1 gives the order of the space needed. It does not say that the set is as small as possible.
+- **Read counts.** Reads that show a junction or an intron are set apart from ambiguous ones (Introduction, paragraph 4, and Figure 2). With $M$, $N$ and $A$ for the mature, nascent and ambiguous counts, Figure 2 labels $M+A$ as cell, $N+A$ as nucleus and $M+N+A$ as total.
+
 See also [Distinguishing flanking k-mers flank maximal shared substrings](../../mem-distinguishing-flanking-kmers-iff-fl.md), [Distinguishing flanking k-mers number at most min(8 N_k, M_k)](../../card-distinguishing-flanking-kmers-le-of.md), [Distinguishing flanking k-mers over q letters number at most min(2q N_k, M_k)](../../card-distinguishing-flanking-kmers-le.md), [Mature, nascent and ambiguous classes of compatible reads](../../read-class-spec.md) and [The total RNA count counts the reads compatible with the gene](../../combined-count-total.md).
 
 ## Sources
