@@ -13,3 +13,5 @@ Target: no $A>0$ satisfies all four conditions. This negates the conjunction, no
 
 The statement that the target negates is thus that some $A>0$ has the uniform autocorrelation gap,
 UniformMeritFactorBound and two ancillary clauses. Source: OpenAI, Asymptotically minimal maxima of real Littlewood polynomials, OpenAI Math Release preprint, 23 September 2026 (unrefereed), https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Asymptotically-minimal-maxima-of-real-Littlewood-polynomials-September-23-2026/paper.pdf; OpenAI, Ultraflat real Littlewood polynomials, OpenAI Math Release preprint, 5 October 2026 (unrefereed), https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Ultraflat-real-Littlewood-polynomials-October-5-2026/ultraflat-real-littlewood-polynomials.pdf.
+
+The claim that no such $A$ exists rests only on OpenAI's preprints, whose proofs we have not checked. The linked Lean statement is open: it has no proof here.
