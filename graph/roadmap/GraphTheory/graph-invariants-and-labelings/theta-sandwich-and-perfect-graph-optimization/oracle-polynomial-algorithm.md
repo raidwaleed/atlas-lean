@@ -8,6 +8,8 @@ An oracle Turing machine is **oracle-polynomial** if for every such bound $b$ th
 
 Here $L$ is the length of the original input, not of the dialogue with the oracle. It is $n+\varphi$ for the polyhedron or $n+\langle R\rangle+\langle r\rangle+\langle a_0\rangle$ for the body, plus the binary length of the query vector and any tolerance. The time bound alone does not assert correctness of the algorithm's output.
 
+By contrast, a uniform bound on the step and call counters for a fixed class of allowed oracle behaviors requires one polynomial in $L$ for that entire class. The counter bound itself imposes no restriction on reply lengths. The definition above first fixes $b$ and does not require a single $p$ to work for all $b$.
+
 ## Depends on
 
 - [Well-described polyhedron](well-described-polyhedron.md): the parameters for strong problems.

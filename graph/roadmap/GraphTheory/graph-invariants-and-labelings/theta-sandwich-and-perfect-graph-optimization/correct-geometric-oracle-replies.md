@@ -5,7 +5,7 @@ A reply is correct for a query exactly when it meets the corresponding condition
 - **Strong separation.** For a well-described polyhedron $P\subseteq\mathbb R^n$ and $y\in\mathbb Q^n$, confirm $y\in P$ if true, or give $c\in\mathbb Q^n$ with $c^\top x<c^\top y$ for every $x\in P$.
 - **Strong optimization.** For $P$ and $c\in\mathbb Q^n$, report $P=\emptyset$ if true, give $x^*\in P\cap\mathbb Q^n$ maximizing $c^\top x$ over $P$, or give $z\in\mathbb Q^n$ with $c^\top z>0$ and $x+tz\in P$ for every $x\in P$ and real $t\ge0$. When $P$ is empty, every direction belongs to its recession cone; a ray reply still requires positive gain.
 
-For a centered convex body $K\subseteq\mathbb R^n$ and rational $\delta>0$, write $S(K,\delta)$ for the points at Euclidean distance at most $\delta$ from $K$ and $S(K,-\delta)$ for the centers of closed $\delta$-balls contained in $K$.
+For any convex body $K\subseteq\mathbb R^n$ and any real $\delta>0$, write $S(K,\delta)$ for the points at Euclidean distance at most $\delta$ from $K$ and $S(K,-\delta)$ for the centers of closed $\delta$-balls contained in $K$. In the two weak queries below, $K$ is centered and the tolerance $\delta$ is a positive rational.
 
 - **Weak membership.** For $y\in\mathbb Q^n$, a yes answer requires $y\in S(K,\delta)$ and a no answer requires $y\notin S(K,-\delta)$. Both answers may be correct.
 - **Weak optimization.** For $c\in\mathbb Q^n$, give $y\in S(K,\delta)\cap\mathbb Q^n$ such that $c^\top x\le c^\top y+\delta$ for every $x\in S(K,-\delta)$, or report that $S(K,-\delta)$ is empty if it is. This last answer concerns the inner set, not $K$ itself.
