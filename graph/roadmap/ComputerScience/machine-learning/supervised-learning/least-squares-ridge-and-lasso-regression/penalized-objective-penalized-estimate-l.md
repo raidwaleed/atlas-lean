@@ -1,4 +1,4 @@
-# The penalized estimate is the unique minimizer
+# The penalized estimate is the unique minimizer for a positive definite penalty and a positive weight
 
 For a real matrix `M : Matrix ν ι ℝ`, a
 vector `y : ν → ℝ`, a positive definite matrix `Λ : Matrix ι ι ℝ` and $\beta > 0$, the penalized

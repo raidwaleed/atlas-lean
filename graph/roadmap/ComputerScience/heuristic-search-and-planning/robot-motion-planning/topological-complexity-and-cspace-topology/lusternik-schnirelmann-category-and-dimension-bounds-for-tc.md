@@ -2,7 +2,7 @@
 
 For any path-connected finite-dimensional CW complex $X$, Farber's unreduced topological complexity obeys $\operatorname{cat}(X) \le \mathrm{TC}(X)$, $\mathrm{TC}(X) \le 2\operatorname{cat}(X) - 1$, $\mathrm{TC}(X) \le 2\dim(X) + 1$, and $\mathrm{TC}(X \times Y) \le \mathrm{TC}(X) + \mathrm{TC}(Y) - 1$ for path-connected metric spaces $X$ and $Y$.
 
-Recall that the (unreduced) **Lusternik–Schnirelmann category** $\operatorname{cat}(X) \ge 1$ of a topological space $X$ is the smallest integer $k$ for which $X$ can be covered by $k$ open subsets each contractible in $X$.
+Recall that the (unreduced) **Lusternik–Schnirelmann category** $\operatorname{cat}(X) \ge 1$ of a nonempty topological space $X$ is the smallest integer $k$ for which $X$ can be covered by $k$ open subsets each contractible in $X$, and $\operatorname{cat}(X) = \infty$ if there is no such $k$. Path-connected spaces are taken to be nonempty here.
 
 **Theorem (Farber, 2003).**
 
@@ -26,7 +26,7 @@ $$
 
 ## Proof route
 
-For $\operatorname{cat}(X) \le \mathrm{TC}(X)$, fixing $x_0 \in X$ and slicing each motion-planning domain $U_i \subseteq X \times X$ at $V_i = \{x \in X : (x, x_0) \in U_i\}$ yields an open cover of $X$ whose sets contract in $X$ via $H_i(x, t) = s_i(x, x_0)(t)$. Conversely, any null-homotopy of $W \subseteq X \times X$ deforms $(a, b) \in W$ to a fixed pair $(x_0, x_0)$, producing a continuous path from $a$ to $b$ via $x_0$, which proves $\mathrm{TC}(X) \le \operatorname{cat}(X \times X)$. On finite-dimensional CW complexes, standard Lusternik–Schnirelmann subadditivity for $\operatorname{cat}(X \times Y)$ and the dimension bound $\operatorname{cat}(Z) \le \dim(Z) + 1$ yield $\mathrm{TC}(X) \le 2\operatorname{cat}(X) - 1 \le 2\dim(X) + 1$, while the Schwarz-genus open-cover join construction yields part 2 (Farber 2003). For the Lie-group theorem, given a categorical cover $\{V_i\}$ of $G$ with contractions $h_i(g, t)$ from $g$ to $e$, setting $U_i = \{(a, b) : a^{-1} b \in V_i\}$ and $s_i(a, b)(t) = a\, h_i(a^{-1} b, 1 - t)$ constructs a continuous motion planner on $U_i$, giving $\mathrm{TC}(G) \le \operatorname{cat}(G)$.
+For $\operatorname{cat}(X) \le \mathrm{TC}(X)$, fixing $x_0 \in X$ and slicing each motion-planning domain $U_i \subseteq X \times X$ at $V_i = \{x \in X : (x, x_0) \in U_i\}$ yields an open cover of $X$ whose sets contract in $X$ via $H_i(x, t) = s_i(x, x_0)(t)$. Conversely, any null-homotopy of $W \subseteq X \times X$ deforms $(a, b) \in W$ to a fixed pair $(u, v)$; its first coordinate from $a$ to $u$, a fixed path from $u$ to $v$, and its second coordinate run backwards from $v$ to $b$ together give a path from $a$ to $b$ that depends continuously on $(a, b)$, which proves $\mathrm{TC}(X) \le \operatorname{cat}(X \times X)$. On finite-dimensional CW complexes, standard Lusternik–Schnirelmann subadditivity for $\operatorname{cat}(X \times Y)$ and the dimension bound $\operatorname{cat}(Z) \le \dim(Z) + 1$ yield $\mathrm{TC}(X) \le 2\operatorname{cat}(X) - 1 \le 2\dim(X) + 1$, while the Schwarz-genus open-cover join construction yields part 2 (Farber 2003). For the Lie-group theorem, given a categorical cover $\{V_i\}$ of $G$ with contractions $h_i(g, t)$ from $g$ to $e$, setting $U_i = \{(a, b) : a^{-1} b \in V_i\}$ and $s_i(a, b)(t) = a\, h_i(a^{-1} b, 1 - t)$ constructs a continuous motion planner on $U_i$, giving $\mathrm{TC}(G) \le \operatorname{cat}(G)$.
 
 ## Depends on
 

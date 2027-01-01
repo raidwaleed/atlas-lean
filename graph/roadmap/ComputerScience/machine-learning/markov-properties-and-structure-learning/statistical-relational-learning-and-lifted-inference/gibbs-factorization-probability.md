@@ -5,9 +5,10 @@ real log-weights defines a strictly positive normalized log-linear distribution.
 exactly syntactic co-occurrence, and its grounding potentials give a Gibbs factorization.
 
 The predicate vocabulary is finite, constants name the entire nonempty domain distinctly,
-and there are no positive-arity function symbols. `hfree` fixes an ordering of exactly the
-free variables: groundings are all tuples, including repeated values and the unique empty
-tuple for a closed formula. Quantifiers use the same domain. Grounding factors remain indexed
+and there are no positive-arity function symbols. The free variables of
+each formula are numbered in a fixed order, and `hfree` requires every numbered variable to
+occur free: groundings are all tuples, including repeated values and the unique empty tuple
+for a closed formula. Quantifiers use the same domain. Grounding factors remain indexed
 individually even when their supports coincide; normalization may use the empty clique.
 
 ## Sources

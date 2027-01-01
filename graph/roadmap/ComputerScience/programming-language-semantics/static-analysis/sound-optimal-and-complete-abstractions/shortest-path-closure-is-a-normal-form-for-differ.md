@@ -1,4 +1,4 @@
-# Shortest-path closure is a normal form for difference-bound matrices
+# Shortest-path closure is a normal form for difference-bound matrices with nonempty domain
 
 With the notation of [difference-bound matrices and octagons](difference-bound-matrices-and-octagons.md), let $I$ be $\mathbb{Z}$, $\mathbb{Q}$ or $\mathbb{R}$, and let $m$ be a DBM over $N \ge 0$ variables with entries in $I \cup \{+\infty\}$ such that $D(m) \ne \emptyset$. Then every cycle of $G(m)$ has weight at least $0$. The *closure* $m^*$ of $m$ has $m^*_{ii} = 0$ and, for $i \ne j$, $m^*_{ij}$ equal to the least weight of a path from $v_i$ to $v_j$ in $G(m)$ if such a path exists, and $+\infty$ otherwise.
 
