@@ -19,6 +19,19 @@ where $\mathcal{B}(\rho, m)$ is the [Benamou–Brenier kinetic action functional
 
 None.
 
+## Expansion
+
+The pages on [dynamic transport minimizers](dynamic-transport-minimizers/README.md) treat observations that depend on time, and finitely many observations that are continuous under pointwise convergence of the slices. A good expansion adds the two targets below for the problem above, with one weak-$*$-to-weak continuous operator $K$ on $\mathcal{M}(Q)$. Put $\lambda := \beta / \alpha > 0$ and define the joint regularizer $J_\lambda(\rho, m) := \frac{1}{2}\mathcal{B}(\rho, m) + \lambda \rho(Q)$ on weak solutions of $\partial_t \rho + \nabla \cdot m = 0$ for which $\rho$ has no mass at the times $0$ and $1$.
+
+1. **Existence, stability, and vanishing-noise convergence.** For every $y^\delta \in H$ and $\alpha, \beta > 0$, the variational problem $\min \bigl\{\frac{1}{2}\|K \rho - y^\delta\|_H^2 + \alpha J_\lambda(\rho, m)\bigr\}$ attains a global minimum $(\rho^*, m^*)$. It is weak-$*$ stable with respect to perturbations of $y^\delta$ in $H$: minimizers for data that converge to $y^\delta$ have weak-$*$ convergent subsequences, and every such limit is a minimizer for $y^\delta$. Fixing $\lambda > 0$ (so $\beta(\delta) = \lambda \alpha(\delta)$), if $\|y^\delta - K \rho^\dagger\|_H \le \delta$ for an exact finite-energy solution $(\rho^\dagger, m^\dagger)$ and $\alpha(\delta) \to 0^+$ with $\delta^2 / \alpha(\delta) \to 0$, then minimizers cluster weak-$*$ at a $J_\lambda$-minimizing solution of $K \rho = K \rho^\dagger$, $\partial_t \rho + \nabla \cdot m = 0$.
+2. **Sparse trajectory representation.** If $H = \mathbb{R}^M$ is finite-dimensional ($M$ sensor measurements), then there exists an optimal solution $(\rho^*, m^*)$ that is a finite nonnegative linear (conic) combination of at most $M$ atomic particle curves $\gamma_j \in H^1([0, 1]; \Omega)$:
+
+$$
+\rho^*_t = \sum_{j=1}^r c_j \delta_{\gamma_j(t)}, \qquad m^*_t = \sum_{j=1}^r c_j \dot{\gamma}_j(t)\, \delta_{\gamma_j(t)} \qquad (r \le M,\ c_j > 0).
+$$
+
+For the first target, use weak-$*$ [compactness of the sublevel sets](dynamic-transport-minimizers/compactness-of-coercive-transport-sublevels.md) of $J_\lambda$ inside the continuity-equation cone (combining total-mass control from $\beta > 0$, the Cauchy–Schwarz momentum bound $|m|(Q) \le \sqrt{\rho(Q)\mathcal{B}(\rho, m)}$, and Banach–Alaoglu), and then Banach-space variational well-posedness. For the second, the [extreme points of the unit ball](dynamic-transport-minimizers/extreme-points-of-the-transport-ball.md) of $J_\lambda$ are $0$ and single weighted $H^1$ curves $(c \delta_{\gamma(t)}, c \dot\gamma(t) \delta_{\gamma(t)})$, via Ambrosio's superposition principle. Then apply the [representer theorem](finite-dimensional-representation-of-extreme-minimizers.md) of Boyer, Chambolle, De Castro, Duval, de Gournay and Weiss to the $M$ observations; it does not ask for continuity under pointwise convergence.
+
 ## Sources
 
 - K. Bredies and S. Fanzon, [*An optimal transport approach for solving dynamic inverse problems in spaces of Radon measures*](https://doi.org/10.1051/m2an/2020056), ESAIM Math. Model. Numer. Anal. 54(6) (2020), 2351–2382: Section 3.
