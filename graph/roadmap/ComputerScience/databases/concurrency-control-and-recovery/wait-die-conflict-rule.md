@@ -1,14 +1,6 @@
 # Wait-die for exclusive-lock conflicts
 
-Assign distinct timestamps from a totally ordered set to transactions, with a smaller timestamp signifying an older transaction. An exclusive lock lets its holder read or write the item and prevents any other transaction from holding a lock on it. Suppose transaction $R$ requests an exclusive lock on an item held exclusively by a distinct transaction $H$. Under wait-die, if $R$ is older than $H$, the rule leaves the request pending and rolls back neither transaction on account of this conflict. Otherwise, the rule rolls back $R$: its current attempt ends, its locks are released, and its next attempt starts with the original timestamp.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+Assign distinct timestamps from a totally ordered set to transactions, with a smaller timestamp signifying an older transaction. An exclusive lock lets its holder read or write the item and prevents any other transaction from holding a lock on it. Suppose transaction $R$ requests an exclusive lock on an item held exclusively by a distinct transaction $H$. Under wait-die, if $R$ is older than $H$, the rule leaves the request pending and rolls back neither transaction on account of this conflict: no lock, timestamp or attempt changes. Otherwise, the rule rolls back $R$: its current attempt ends, its locks are released, and its next attempt starts with the original timestamp. The locks, timestamps and attempts of all other transactions stay as they are.
 
 ## Sources
 

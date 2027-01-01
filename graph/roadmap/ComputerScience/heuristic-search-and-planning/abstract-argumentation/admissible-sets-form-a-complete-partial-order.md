@@ -1,18 +1,14 @@
 # The admissible sets of an argumentation framework form a complete partial order
 
-Let $\mathrm{AF}$ be an [argumentation framework](abstract-argumentation-framework.md). The admissible sets of $\mathrm{AF}$, ordered by inclusion, form a complete partial order, that is, a directed-complete partial order with a least element: the least element is $\emptyset$, and every directed family $\mathcal D$ of admissible sets has a least upper bound. Here *directed* means nonempty and containing an upper bound for each pair of its members, *directed-complete* means that every directed family has a least upper bound (Abramsky and Jung, Definitions 2.1.8 and 2.1.13), and every nonempty chain of admissible sets is directed.
+Let $\mathrm{AF}$ be an [argumentation framework](abstract-argumentation-framework.md). The admissible sets of $\mathrm{AF}$, ordered by inclusion, form a complete partial order, that is, a directed-complete partial order with a least element: the least element is $\emptyset$, and for every directed family $\mathcal D$ of admissible sets the union $\bigcup\mathcal D$ is admissible and is the least upper bound of $\mathcal D$. Here *directed* means nonempty and containing an upper bound for each pair of its members, and *directed-complete* means that every directed family has a least upper bound (Abramsky and Jung, Definitions 2.1.8 and 2.1.13).
 
-## Proof
+## Remarks
 
-Let $\mathcal D$ be a directed family of admissible sets and put $U = \bigcup \mathcal D$. Any two arguments of $U$ occur together in some member of $\mathcal D$, by directedness, so they do not attack each other, and $U$ is conflict-free. Each argument of $U$ belongs to an admissible member $S$ of $\mathcal D$, and every attacker of it is attacked by a member of $S \subseteq U$, so it is acceptable with respect to $U$. Thus $U$ is admissible. Every upper bound of the family contains its union, so $U$ is the least upper bound, which is therefore the union. The empty set is admissible and is below every admissible set.
+The source's claims beyond the statement above. Every nonempty chain of admissible sets is directed (Abramsky and Jung, Definition 2.1.8, where nonempty chains are examples of directed sets).
 
-## Depends on
+## Proof sketch
 
-- [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
-
-## Proof depends on
-
-None.
+Let $\mathcal D$ be a directed family of admissible sets and put $U = \bigcup \mathcal D$. Any two arguments of $U$, equal or not, occur together in some member of $\mathcal D$, by directedness, so they do not attack each other, and $U$ is conflict-free. Each argument of $U$ belongs to an admissible member $S$ of $\mathcal D$, and every attacker of it is attacked by a member of $S \subseteq U$, so it is acceptable with respect to $U$. Thus $U$ is admissible. It contains every member of $\mathcal D$, and every upper bound of the family contains its union, so $U$ is the least upper bound. The empty set is admissible and is below every admissible set.
 
 ## Sources
 
