@@ -34,6 +34,12 @@ formulas. If `fl φ ⊆ S`, then `S` contains the conclusions of every rule that
 conclusion of the box rule for `[α]ψ`. For minimality, if `S` is closed under the six rules, then
 `φ ∈ S` implies `fl φ ⊆ S`, and `[α]ψ ∈ S` implies `b α ψ ⊆ S`.
 
+More precisely, only the box rule can lead out of `b α ψ`, and then only to `ψ`. Wherever the rule
+for implication, choice, sequence, iteration or test applies to a member of `b α ψ`, its conclusions
+are in `b α ψ` itself. The same induction shows this. In the clauses for sequence and iteration, the
+new continuation, `[γ]ψ` or `[β*]ψ`, is already a box in the set, and a test adds the whole closure
+of its condition. The proof below needs only the form with `S`.
+
 A. Platzer states the least-closed-set characterization in Definition 1 (pp. L25.1–L25.2) in a
 diamond presentation with primitive connectives `¬`, `∨`, and `⟨·⟩`, and proves it for a tableau
 construction in Lemma 6(3) (pp. L25.5–L25.6). Here `Cslib.PDL.Formula` uses primitive `⊥`, `→`,
