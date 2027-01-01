@@ -9,6 +9,10 @@ $\frac{1}{2\pi i}\oint_\Gamma f'(z)/f(z)\,dz$ and $\frac{\theta(1)-\theta(0)}{2\
 continuous argument $\theta$ along $f\circ\Gamma$ on $[0,1]$. Traversing the contour in reverse
 gives $P-Z$ instead.
 
+## Remarks
+
+The source's claims beyond the statement above. If $a$ is a pole of order $m$ of $f$, then $f'/f$ has a simple pole at $a$ with residue $-m$ (stated without proof in Åström and Murray, 2018, §10.2, proof of Theorem 10.3, p. 10-13).
+
 ## Related topics
 
 - [Argument principle for a simple closed curve](argument-principle/argument-principle.md): the integral and the zero and pole count.
