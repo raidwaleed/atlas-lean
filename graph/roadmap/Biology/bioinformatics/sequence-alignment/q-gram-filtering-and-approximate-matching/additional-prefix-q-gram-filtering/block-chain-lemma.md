@@ -41,6 +41,19 @@ offset `r ∈ ℤ` is bounded when `-⌊d / 2⌋ ≤ r ≤ ⌊d / 2⌋`.
    `b - d` matches `s` with all offsets `0` and `t` with offsets `p` such that
    `|p m| ≤ max(0, ⌊(d - 2 γo) / (2 γe)⌋)` for every `m`, and `p = 0` when `g = 0`.
 
+## Remarks
+
+The source turns the lemma into an all-pairs search (Sections 2.1–2.2). By the lemma, every neighbour pair is found among pairs sharing such a pattern, one member at zero offset. Patterns are enumerated depth-first by extending one block at a time, grouping strings with equal block contents by radix sort and pruning when fewer than two strings remain or none matches at zero offset; candidate pairs are verified by computing a diagonal band of width $2d + 1$ of the edit-distance matrix in $O(d\ell)$ time. Duplicate reports are suppressed without memory by keeping only the **canonical** match, the occurrence $(y, p)$ that is lexicographically smallest (blocks first, then offsets); deciding whether a given match is canonical takes $O(d\ell)$ time.
+
+**The conditions in item 6.** The source's Eq. (3) has no condition on $\gamma_o$ or $\gamma_e$. For an alignment of cost at most $d$, item 6 gives the bound $2g\gamma_e\le d-2\gamma_o$ when $\gamma_o\ge0$ and $g>0$, and the pattern of $b-d$ blocks when $\gamma_o\ge0$ and $\gamma_e\ge1$; for $g=0$ all offsets are $0$. The two examples below are derived here. They lie outside these conditions and do not touch what item 6 states.
+
+- Cheap extensions, with $\gamma_e<1$, can leave fewer than $b-d$ matching blocks: with $\gamma_o = 1$, $\gamma_e = 1/10$, $d = 3$ and $b = 12$ blocks of width $1$, the strings $0^5 1^7$ and $1^7 2^5$ have an alignment of cost $2\gamma_o + 10\gamma_e = 3$, with two gap openings and five gaps in each string, yet no pattern of $b - d = 9$ blocks matches the first at zero offset and the second at any offsets, as only the seven blocks holding a $1$ can match; this although $b$ exceeds $\max(d, \lfloor d/(\gamma_o + \gamma_e) \rfloor) = 3$, the bound the source asks of the number of blocks.
+- Negative opening costs, with $\gamma_o<0$, can invalidate the bound of the number of gaps: with $\gamma_o = -1$, $\gamma_e = 1$ and $d = 0$, aligning $aaa$ with itself as $a{-}a{-}a$ over ${-}a{-}aa$ has $g = 2$, four gap openings and cost $0$, but $2g\gamma_e = 4 > 2 = d - 2\gamma_o$.
+
+## Proof sketch
+
+For item 1. Fix an optimal alignment of $s$ and $t$ with $M$ matches, $f$ mismatches and $g$, $g'$ gap symbols in $s$ and $t$. Counting letters gives $\ell = M + f + g' = M + f + g$, so $g = g'$, and $g + g' \le d$ gives $g = g' \le \lfloor d/2 \rfloor$. Hence every aligned letter of $s$ sits within $\lfloor d/2 \rfloor$ positions of its partner in $t$. The alignment has at most $d$ edit operations, each touching at most one block of $s$, so at least $b - d$ blocks of $s$ contain no edit and are copied exactly, contiguously, into $t$ at a shift in $[-\lfloor d/2 \rfloor, \lfloor d/2 \rfloor]$. Those blocks, with their contents, form the required pattern.
+
 ## Sources
 
 - K. Shimizu and K. Tsuda, *SlideSort: all pairs similarity search for short reads*, Bioinformatics 27(4) (2011), 464–470, Section 2 (Theorem 1), Sections 2.1–2.2 and Section 2.3 (Eq. (3), which the source states without the conditions `γo ≥ 0` and `γe ≥ 1`).
