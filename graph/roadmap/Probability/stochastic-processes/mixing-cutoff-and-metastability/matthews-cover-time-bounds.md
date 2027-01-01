@@ -28,6 +28,10 @@ $$
 
 See [Matthews' lower bound on cover times from a start outside the target set](matthews-lower-bound-from-an-outside-start.md) for starting states $x\notin A$.
 
+## Remarks
+
+Both bounds hold for every starting state $x\in S$ also when $(X_t)_{t\ge0}$ is an irreducible Markov chain in continuous time on $S$ with right-continuous paths, with $\tau_y=\inf\{t\ge0:X_t=y\}$: the arguments for discrete time apply. This is not part of the formal statement.
+
 ## Proof sketch
 
 Let the chain start at $x$, and order the $n-1$ states other than $x$ uniformly at random, independently of the chain. Let $T_k$ be the first time at which the first $k$ states of this order have been visited, with $T_0=0$. For $1\le k\le n-1$, the $k$-th state is the last of the first $k$ to be visited with probability $1/k$. On this event the chain is at another state at time $T_{k-1}$, and by the strong Markov property the conditional expectation of $T_k-T_{k-1}$ is at most $t_{\mathrm{hit}}$; off this event $T_k=T_{k-1}$. Summing over $k$ gives the upper bound.
