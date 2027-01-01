@@ -16,7 +16,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 # Steiner minimum cuts of a terminal set
 
 `steinerMinCut_spec` says what `IsSteinerCut`, `steinerMinCutValue` and `IsTrivialGlobalMinCut`
-mean for a finite connected simple graph with positive edge weights and at least two terminals.
+mean for a finite simple graph with positive edge weights and at least two terminals.
 It compares the weight of the boundary of a vertex set with three other models of a cut: the
 capacity of the set in a directed network (`cutCapacity`), sets of edges whose deletion separates
 two vertices (`IsSTEdgeCut`), and cuts of a multigraph given by a list of edges
@@ -96,7 +96,7 @@ private theorem isMinCut_iff_isLeast {G : SimpleGraph V} {w : Sym2 V → ℝ} {s
   · obtain ⟨hS, hSc⟩ := (hcut S).mp hS
     exact Nat.cast_le.mp (hsize S ▸ h ⟨S, hS, hSc, rfl⟩)
 
-/-- **Steiner minimum cuts of a terminal set.** Let `G` be a connected simple graph on a finite
+/-- **Steiner minimum cuts of a terminal set.** Let `G` be a simple graph on a finite
 vertex set `V` with a positive real weight `w e` on each edge `e`, and let `R` be a set of at
 least two vertices, the terminals. For `S ⊆ V` let `∂S` be the set of edges of `G` with exactly
 one end in `S` (`cutEdges G S`), and let `w(∂S)` be the sum of their weights.

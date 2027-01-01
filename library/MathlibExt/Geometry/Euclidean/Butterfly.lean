@@ -151,16 +151,15 @@ private theorem coords_of_mem_line [Fact (finrank ℝ V = 2)] (o : Orientation �
 
 /-- **Butterfly theorem.** Let `ω` be a circle in a Euclidean plane, modelled as a sphere in a
 metric affine space over a two-dimensional real inner product space. Let `P ≠ Q` be points of `ω`
-and let `M` be the midpoint of the chord `PQ`. Let `A, B, C, D` be points of `ω` with `A ≠ B`,
-`C ≠ D`, such that `M` lies on the lines `AB` and `CD` and the lines `AB`, `CD` and `PQ` are
-pairwise distinct. If `X` is a common point of the lines `AD` and `PQ` and `Y` is a common point
-of the lines `BC` and `PQ`, then `M` is the midpoint of `XY`.
+and let `M` be the midpoint of the chord `PQ`. Let `A, B, C, D` be points of `ω` such that `M`
+lies on the distinct lines `AB` and `CD`. If `X` is a common point of the lines `AD` and `PQ` and
+`Y` is a common point of the lines `BC` and `PQ`, then `M` is the midpoint of `XY`.
 
 Lines are affine spans `line[ℝ, A, B]`. The points `X` and `Y` may lie outside the segment `PQ`.
 A `Sphere` may have any real radius; containing `P ≠ Q` makes the radius of `ω` positive.
-The hypotheses `A ≠ B`, `C ≠ D`, `AB ≠ PQ` and `CD ≠ PQ` are kept from the statement but the
-proof does not use them: `A ≠ B` and `C ≠ D` follow from `M` lying on those lines, since `M` is
-not on `ω`, and the conclusion also holds when `AB` or `CD` is the line `PQ`.
+The classical statement also assumes `A ≠ B`, `C ≠ D`, `AB ≠ PQ`, and `CD ≠ PQ`, none of which is
+required here: `A ≠ B` and `C ≠ D` follow from `M` lying on those lines (since `M` is not on `ω`),
+and the conclusion still holds when `AB` or `CD` equals `PQ`.
 
 Source: [R. A. Johnson, *Modern Geometry* (§105, pp. 78–79)][johnson1929modern]
 (not read; unverified); Y. Zhao, *Cyclic quadrilaterals: the big picture*, Winter Camp 2009
