@@ -8,6 +8,8 @@ Let $W \in \{y, z\}^*$ be a [primitive word](../../../../Combinatorics/combinato
 
 The source's claims beyond the statement above. Saarela (Fundamenta Informaticae 2018, Section 1) states a stronger result, Theorem 1.3: if $x$ and $y$ do not commute and $h(X)=x$, $h(Y)=y$, then the primitive words $W\in\{X,Y\}^+\setminus\{X,Y\}$ whose image $h(W)$ is not primitive lie in a single conjugacy class, if there are any, and that class meets $XY^+\cup YX^+$. He attributes it to Spehner and also to Barbin-Le Rest and Le Rest, and presents it as extending Lyndon and Schützenberger's theorem that $x^ky^l=z^m$ with $k,l,m\ge2$ forces $x$, $y$ and $z$ to commute (Theorem 1.1) and the theorem of Shyr and Yu on the nonprimitive words of $x^+y^+$ (Theorem 1.2).
 
+Derived here: the hypothesis on occurrences is needed. For $W = yz$ and $\alpha(y) = a$, $\alpha(z) = bab$ we get $\alpha(W) = (ab)^2$.
+
 ## Depends on
 
 - [Primitive word](../../../../Combinatorics/combinatorics-on-words/finite-words/lyndon-and-primitive-words/is-primitive-word.md)
