@@ -8,10 +8,10 @@ with $\pi_f$ the allelic fraction in the focal cell type and $\pi_0$ that in all
 
 $$\mathrm{ALT}_i\mid f_i\sim\mathrm{BetaBin}\bigl(D_i,\ \pi(f_i),\ \phi_i\bigr),$$
 
-with overdispersion $\phi_i$ estimated per individual (per copy-number segment in tumors). Regressing $(\mathrm{REF}_i,\mathrm{ALT}_i)$ on $f_i$ with intercept $\mu_a$ and slope $\beta_f$:
+with overdispersion $\phi_i$ estimated per individual (per copy-number segment in tumors). Regress $(\mathrm{REF}_i,\mathrm{ALT}_i)$ on $f_i$ with intercept $\mu_a$ and slope $\beta_f$, and suppose that $f_i$ takes at least two values among the individuals with $D_i>0$ (assumed here; source not consulted). Individuals with $D_i=0$ carry no information, as their counts are always $0$. Without this variation the intercept and the slope cannot be told apart: only the fitted allelic fraction at the one informative value of $f$ is determined. Under the identity link the regression is the mixture above, with $\mu_a=\pi_0$ and $\beta_f=\pi_f-\pi_0$.
 
-1. $\mu_a\ne\tfrac12$ (on the probability scale at $f=0$, or for the population average) indicates population-level allelic imbalance;
-2. the slope is zero, under the identity or the logit link, if and only if $\pi_f=\pi_0$, so a nonzero $\beta_f$ is a cell-fraction (cell-type-specific) allelic effect.
+1. The intercept, on the probability scale, is the allelic fraction at $f=0$, that is, in the cells outside the focal type; a value other than $\tfrac12$ indicates allelic imbalance in these cells. It is not the population average of the allelic fraction. Under the mixture the average over the individuals is $\pi_0+(\pi_f-\pi_0)\bar f$, with $\bar f$ the mean of the $f_i$, and it equals $\pi_0$ only if $\bar f=0$ or $\pi_f=\pi_0$.
+2. The slope is zero, under the identity or the logit link, if and only if $\pi_f=\pi_0$, so a nonzero $\beta_f$ is a cell-fraction (cell-type-specific) allelic effect.
 
 The analogous total-expression test is the interaction eQTL regression $y=\mu+\beta x+f+\beta_f\,x f$ over all genotypes $x\in\{0,1,2\}$. In tumors, a purity term is added to both models; a nonzero purity coefficient indicates a tumor-specific effect.
 
