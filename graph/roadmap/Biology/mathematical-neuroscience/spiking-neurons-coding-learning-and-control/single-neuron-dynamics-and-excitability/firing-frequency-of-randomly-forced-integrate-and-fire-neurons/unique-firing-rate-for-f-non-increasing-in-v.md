@@ -23,6 +23,10 @@ with rest potential $V_r \in [V_l, V_u)$, where $t^+$ is the right-hand limit. T
 
 This page is not ready: its statement rests on T. Jäger (arXiv:0903.4664), and the model and its hypotheses and the theorem have not yet been compared with that work. A good expansion compares each of them with the cited version at the cited locators (model equations (1.2) and (1.5) and Theorem 1.1 (Section 1), Section 2 and Figure 2.1), keeps what the source states, corrects or removes what it does not, and records the version and locators used.
 
+## Proof sketch
+
+Without reset the voltage flow is a cocycle $\hat V_{t_1+t_2}(\theta, x) = \hat V_{t_2}(\theta\cdot t_1, \hat V_{t_1}(\theta, x))$; with reset and the circle identification, each spike is one full turn, so the spike count up to time $t$ is the integer part of the lifted angle and the firing frequency is the fibred rotation number. A non-increasing $F$ makes the time-$t$ maps almost monotone (the source's Proposition 5.1, Section 5), i.e. condition (3.5) of [the theorem on that number](fibred-rotation-number-of-almost-monotone-lifts.md) holds with $C = V_r/(1 - V_r) + 1$, which is the hypothesis the argument needs for the rotation number to exist and to be independent of $x_0$. Two solutions can change order even when $F$ is non-increasing (the source's Figure 2.1).
+
 ## Sources
 
 - T. Jäger, "Neuronal coding of pacemaker neurons -- A random dynamical systems approach", *Communications on Pure and Applied Analysis* 10 (2011), 995–1009, <https://doi.org/10.3934/cpaa.2011.10.995>. Preprint version: arXiv:0903.4664 (2009), model equations (1.2) and (1.5) and Theorem 1.1 (Section 1), Section 2 and Figure 2.1, <https://doi.org/10.48550/arXiv.0903.4664>.
