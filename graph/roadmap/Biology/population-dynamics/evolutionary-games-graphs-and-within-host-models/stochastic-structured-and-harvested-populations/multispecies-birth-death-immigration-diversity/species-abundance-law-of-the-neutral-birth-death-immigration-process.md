@@ -36,6 +36,10 @@ $$
 \mathbb{E}C=\frac{\alpha/\mu}{1-r/\mu}\,\log\Bigl(\frac{1}{1-r(1-\epsilon)/\mu}\Bigr)\,\frac{1-r(1-\epsilon)/\mu}{r(1-\epsilon)/\mu}.
 $$
 
+## Proof sketch
+
+For $0<r<\mu$, the total population is a birth–death chain with rates $\alpha+rN$ and $\mu N$, whose detailed balance $\mu NP(N)=(\alpha+(N-1)r)P(N-1)$ gives the negative binomial law. On species counts, immigration moves $c_1\to c_1+1$ at rate $\alpha$, a birth moves a species from size $k$ to $k+1$ at rate $rkc_k$, and a death from $k$ to $k-1$ at rate $\mu kc_k$; the displayed product form balances each pair of these moves. Its factorization $\prod_k e^{-\theta_k}\theta_k^{c_k}/c_k!$ with $\theta_k=\frac{\alpha}{r}\frac{1}{k}(r/\mu)^k$ is the Ewens-type structure, and summing $\theta_k$ gives the Poisson mean of $C$ while $\mathbb{E}c_k=\mathbb{E}C\cdot P(n_1=k)$ gives the logarithmic series. With mutation and $\epsilon<1$, balancing crossings between sizes $k$ and $k+1$ gives $r(1-\epsilon)k\,\mathbb E c_k=\mu(k+1)\mathbb E c_{k+1}$, so the relative expected counts follow the logarithmic series with parameter $r(1-\epsilon)/\mu$, and $\mathbb{E}N=\mathbb{E}C\,\mathbb{E}n_1$ yields $\mathbb{E}C$.
+
 ## Sources
 
 - Renaud Dessalles, Maria D'Orsogna, Tom Chou, *Exact steady-state distributions of multispecies birth–death–immigration processes: effects of mutations and carrying capacity on diversity*, arXiv (2018). Section 3 (simple birth–death–immigration model: steady-state statistics) and Section 4 (model with mutation). <https://doi.org/10.48550/arXiv.1806.00105> Published version: J Stat Phys, 173, 182-221, (2018), <https://doi.org/10.1007/s10955-018-2128-4>.

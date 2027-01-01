@@ -16,6 +16,10 @@ $$\mathbb E[Y \mid k = 2] - \mathbb E[Y \mid k = 0] = (\mu_H - \mu_L)\bigl[(1 - 
 
 and this difference is at most $2\,|\mu_H - \mu_L|\,|P_E - P_A|$ in absolute value.
 
+## Proof sketch
+
+Argument given here; not taken from the source. A non-carrier must have the non-$H$ allele on each of its two haplotypes; by independence this has probability $(1 - P_E)^k(1 - P_A)^{2-k}$, and $c_k$ is its complement. Conditioning on carrier status gives the mixture. The mean difference follows from $\mathbb E[Y \mid k] = \mu_L + c_k(\mu_H - \mu_L)$ and $c_2 - c_0 = (1 - P_A)^2 - (1 - P_E)^2$; the effect size $\mu_H - \mu_L$ multiplies the whole contrast. If $P_E$ and $P_A$ were close, the three ancestry classes would have nearly equal mixture weights and their phenotype distributions would be nearly identical; a dominant pattern with distinct carrier and non-carrier laws (classes $k = 1$ and $k = 2$ alike, class $k = 0$ different) is reproduced, for instance, when $c_1 \approx c_2 \approx 1$ and $c_0 \approx 0$, i.e. $P_E \approx 1$ and $P_A \approx 0$.
+
 ## Remarks
 
 The source's claims beyond the statement above. Reich et al. maximize the likelihood over the other parameters on a grid of values of $P_A$ or $P_E$, which gives marginal likelihood curves and bounds on the frequencies of the causal allele in the two source populations. For neutrophil counts in African Americans, with local ancestry at chromosome 1q23, they obtain a frequency of the allele that raises the count below $4.9\%$ in Africans and above $95.2\%$ in Europeans, a differentiation above $91.9\%$. Only a handful of known variants in the admixture peak are that differentiated, which gave priority to the Duffy-null variant (Results and Figure 1) (not read; unverified).

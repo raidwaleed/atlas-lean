@@ -16,6 +16,8 @@ Given a variable $z$ occurring in neither list, a general word equation $x_1 \cd
 
 The source's claims beyond the statement above. The source treats an equation $y = w$ as the regular constraint $y \in \{w\}$ when convenient (Section 4, the Convention).
 
+Concatenation and transducers are genuinely different primitives: an equation $y = x_1 x_2$ with distinct variables relates three words and is not in general expressible by a binary atom on its variables, while a transducer atom is binary. (With repeated variables, such as $y = x x$, the equation is a binary relation, rational over a one-letter alphabet but not in general.) For a constant word $w$, an automaton consisting of a single chain spelling $w$ recognizes $\{w\}$, with its endpoints initial and accepting respectively.
+
 ## Sources
 
 - A. W. Lin and P. Barceló, "String solving with word equations and transducers: towards a logic for analysing mutation XSS", Proceedings of the 43rd ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages (POPL 2016), pp. 123–136, doi:[10.1145/2837614.2837641](https://doi.org/10.1145/2837614.2837641); full version arXiv:1511.01633v1, <https://arxiv.org/abs/1511.01633v1>: Section 3.1, Definitions 1–3 and the satisfaction clauses 1–4, and Section 3.2 (the problem SATISFIABILITY).

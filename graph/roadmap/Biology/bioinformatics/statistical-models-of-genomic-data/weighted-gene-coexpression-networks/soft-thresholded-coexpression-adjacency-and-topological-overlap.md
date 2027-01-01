@@ -15,6 +15,10 @@
 
 Here a shared neighbor is a gene $u \in G$ with $a_{iu} > 0$ and $a_{uj} > 0$. If $G$ has fewer than two genes, there is no pair to check.
 
+## Proof sketch
+
+Because each $a_{uj} \le 1$, $l_{ij} \le \sum_{u \neq i,j}a_{iu} = k_i - a_{ij}$ and likewise $l_{ij} \le k_j - a_{ij}$, so the numerator is at most $\min(k_i, k_j)$; the denominator is at least $\min(k_i,k_j)$ because $a_{ij} \le 1$, and it is at least $1$ since $k_i,k_j\ge a_{ij}$. Hence $\omega_{ij} \le 1$, and nonnegativity is clear. The overlap rewards pairs that are both directly correlated and correlated with the same other genes, which can make module detection less sensitive to noise in individual correlations. The numerator vanishes exactly when $a_{ij}=0$ and every product $a_{iu}a_{uj}$ is zero, since all terms are nonnegative.
+
 ## Remarks
 
 The source's claims beyond the statement above.

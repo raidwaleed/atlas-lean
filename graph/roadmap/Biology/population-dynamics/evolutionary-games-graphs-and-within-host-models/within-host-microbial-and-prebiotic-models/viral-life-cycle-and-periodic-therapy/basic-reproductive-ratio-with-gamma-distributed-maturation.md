@@ -35,6 +35,14 @@ $[-\tau,0]$ in the delay model. If $R_0>1$ and an infected population is nonzero
 $t\ge 0$, the infection persists: the solution tends to an equilibrium with $y>0$.
 If $R_0<1$, all infected populations tend to zero.
 
+## Proof sketch
+
+The factor $\bigl(nm/(nm + d_w)\bigr)^n$ is the probability of surviving all $n$ maturation
+stages, each a race between progression at rate $nm$ and death at rate $d_w$; it converges to
+$e^{-d_w/m}$ as $n \to \infty$, the survival probability over a deterministic waiting time $1/m$.
+If immature cells cannot die ($d_w = 0$), $R_0$ does not depend on the maturation rate at all;
+otherwise $R_0$ increases strictly with $m$ when $\lambda\beta>0$, and is identically zero when $\lambda\beta=0$.
+
 ## Sources
 
 - I. A. Neagu, J. Olejarz, M. Freeman, D. I. S. Rosenbloom, M. A. Nowak, A. L. Hill,

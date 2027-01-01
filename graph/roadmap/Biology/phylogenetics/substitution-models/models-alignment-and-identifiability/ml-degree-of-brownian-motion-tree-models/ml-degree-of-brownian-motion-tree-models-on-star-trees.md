@@ -24,6 +24,10 @@ $$\frac{\partial\ell}{\partial\theta_i}=\frac{1}{\theta_i} + \frac{n-1}{\theta_0
 
 with $c_{0j} = c_{j0} = s_{jj}$ for $j>0$ and $c_{ij} = s_{ii}+s_{jj}-2s_{ij}$ for $i, j > 0$.
 
+## Proof sketch
+
+In the coordinates $p_{ij} = -k_{ij}$ ($i,j>0$, $i\ne j$) and $p_{0i} = \sum_j k_{ij}$, the model is toric: $p_{ij}$ is the product of edge parameters along the path from $i$ to $j$, symmetric in all $n+1$ leaves including the root, and the determinant formula is root-independent. The trace term is a generic linear form in the path coordinates since $S\mapsto(c_{ij})_{i<j}$ is invertible, so rerooting preserves the generic count. On the nonzero parameter torus the path map is $2^{\#\mathrm{internal}}$-to-one, so generic critical points can be counted in $\theta$ coordinates and divided by that factor. For the star tree the score equations are counted by a Bézout bound minus the solutions at infinity and on coordinate hyperplanes, whose multiplicities are computed by standard monomials in local rings, leaving $2^{n+1}-2(n+1)-1$.
+
 ## Sources
 
 - Jane Ivy Coons, Shelby Cox, Aida Maraj and Ikenna Nometa, "ML degrees of Brownian motion tree models: Star trees and root invariance", Journal of Symbolic Computation 132 (2026), 102482, <https://doi.org/10.1016/j.jsc.2025.102482>; numbering as in arXiv:2402.10322: Theorems 1.2 and 1.3 (star-tree ML degree; root invariance), Theorem 3.5 and Corollary 3.6, and Proposition 5.2 (star-tree score equations, Section 5).

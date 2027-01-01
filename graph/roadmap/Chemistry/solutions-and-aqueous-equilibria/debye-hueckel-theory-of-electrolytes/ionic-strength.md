@@ -19,6 +19,8 @@ Undergraduate physical chemistry. Lewis and Randall introduced the ionic strengt
 
 The source's claims beyond the statement above. For pure-solvent density $\rho_A^*$, DeVoe gives the dilute-solution approximations $c_i\approx\rho_A^*m_i$ and $I_c\approx\rho_A^*I_m$ (Section 10.5) (not read; unverified).
 
+For a fully dissociated electrolyte of molality $m$ with $\nu_+$ cations and $\nu_-$ anions per formula unit, substitute $m_+=\nu_+m$ and $m_-=\nu_-m$; the dilute-solution relation between the two bases is DeVoe's step at the end of Sec. 10.5.
+
 ## Sources
 
 - E. R. Cohen, T. Cvitaš, J. G. Frey, B. Holmström, K. Kuchitsu, R. Marquardt, I. Mills, F. Pavese, M. Quack, J. Stohner, H. L. Strauss, M. Takami and A. J. Thor, *Quantities, Units and Symbols in Physical Chemistry* (IUPAC Green Book), 3rd edition, RSC Publishing, 2007, Section 2.13, p. 70 (ionic strength, molality basis $I_m=\frac12\sum_im_iz_i^2$ and concentration basis $I_c=\frac12\sum_ic_iz_i^2$, note 2). [doi:10.1039/9781847557889](https://doi.org/10.1039/9781847557889); [IUPAC PDF](https://iupac.org/wp-content/uploads/2019/05/IUPAC-GB3-2012-2ndPrinting-PDFsearchable.pdf)

@@ -14,6 +14,10 @@ an extended real number, with $\log 0 = -\infty$. The days that count start at d
 
 As a definition, the formula takes any real numbers $r_{ij}$ and any real functions $h_\theta$, with $\log x = -\infty$ for $x \le 0$. It takes any natural numbers as days, and $\Lambda_i(t - 1)$ is $0$ for $t = 0$.
 
+## Proof sketch
+
+The daily escape probabilities multiply: a unit uninfected through day $t$ escaped on every day $s \le t$, each with probability $e^{-\lambda_i(s)}$, giving $e^{-\Lambda_i(t)}$. A unit (suppressing its index) infected on day $t_{\mathrm{inf}}$ escaped through day $t_{\mathrm{inf}} - 1$ and was then infected, contributing $(1 - e^{-\lambda(t_{\mathrm{inf}})})\, e^{-\Lambda(t_{\mathrm{inf}} - 1)}$; censored units (culled, or still susceptible at the end) contribute only their escape probability up to the day before censoring, $e^{-\Lambda_l(t_{\mathrm{cul},l} - 1)}$ or $e^{-\Lambda_k(t_{\mathrm{end}} - 1)}$, as in the source's Eqs. (9)–(11), where $r_i(t) = e^{-\sum_{s=1}^{t-1} \lambda_i(s)}$. Independence across units under the fixed observation schedule makes the likelihood a product, and taking logarithms gives $\ell$.
+
 ## Remarks
 
 The source's claims beyond the statement above. Maximizing $\ell$ gives the kernel estimate, with confidence regions from the profile likelihood. With the logistic kernel $h(r) = h_0/(1 + (r/r_0)^\alpha)$ fitted to the 2003 Dutch avian influenza epidemic, the estimated hazard was about $2 \times 10^{-3}$ per day between neighbouring farms and fell steeply with distance, and alternative kernel shapes were compared by Akaike's information criterion.

@@ -35,6 +35,31 @@ farther than $\varepsilon$ from $z$. Then:
 
 When $\lambda_0 = 1$ or $\lambda_1 = 1$ the statement decides nothing about the corresponding state.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+The numerator of $p_s'$ lies between $0$ and $2\bar w_s$, since
+$2\bar w_s - (2w_{s1}p_mp_f + w_{s2}(p_mq_f + p_fq_m)) = w_{s2}(p_mq_f + p_fq_m) + 2w_{s3}q_mq_f \ge 0$, and
+$\bar w_s > 0$, since the viabilities are positive and the three genotype frequencies are nonnegative and sum to
+$1$; so $T$ maps the square into itself. Substituting $p_m = p_f = 0$ or $p_m = p_f = 1$ shows that both
+monomorphic states are fixed.
+
+Near $(0, 0)$ the denominator $\bar w_s$ is close to $w_{s3} > 0$, so $T$ is smooth there, and
+$p_s' = \frac{w_{s2}}{2w_{s3}}(p_f + p_m) + O(p_f^2 + p_m^2)$, which gives $J_0$. Its two rows are multiples of
+$(1, 1)$, so it has rank at most one, its eigenvalues are $0$ and its trace $\lambda_0$, and
+$(1, 1)J_0 = \lambda_0(1, 1)$. Write $L(x) = p_f + p_m$ for $x = (p_f, p_m) \in [0, 1]^2$; on the square,
+$L(x) = |p_f| + |p_m|$ is the $\ell^1$ distance of $x$ from $(0, 0)$. The expansion gives
+$L(T(x)) = \lambda_0L(x) + O(L(x)^2)$, so for every $\eta > 0$ there is $\delta > 0$ such that
+$(\lambda_0 - \eta)L(x) \le L(T(x)) \le (\lambda_0 + \eta)L(x)$ whenever $x \in [0, 1]^2$ and $L(x) < \delta$. If
+$\lambda_0 < 1$, choose $\eta$ with $\lambda_0 + \eta < 1$: then $L(T^n(x)) \le (\lambda_0 + \eta)^nL(x)$, so the
+orbit of every such $x$ stays in the set $\{L < \delta\}$ and converges to $(0, 0)$. If $\lambda_0 > 1$, choose
+$\eta$ with $\lambda_0 - \eta > 1$: then $L$ grows by at least the factor $\lambda_0 - \eta$ at each step while the orbit
+remains in $\{L < \delta\}$, so the orbit of every $x \ne (0, 0)$ in the square leaves that set. Both conclusions transfer to Euclidean distance since $|x|\le L(x)\le\sqrt{2}|x|$ on the square. The state
+$(1, 1)$ is treated in the same way in the coordinates $(q_f, q_m)$, in which $T$ has the same form with the
+indices $1$ and $3$ exchanged; this gives the Jacobian matrix at $(1, 1)$, its dominant eigenvalue $\lambda_1$ and
+the second item.
+
 ## Remarks
 
 The source's claims beyond the statement above.
@@ -51,6 +76,16 @@ monomorphic state changes its stability where a polymorphic equilibrium comes to
 their model with overdominance in females and directional selection in males, where the state with $A_1$ absent
 is always unstable, they conclude that the polymorphism is maintained if and only if the other monomorphic state
 is unstable (p. 181).
+
+The source does not define "stable" and "unstable"; the statement's definitions are the page's reading, on the
+square. The following are derived here, not stated in the source.
+
+- Numerator and denominator of $p_s'$ are linear in $(w_{s1}, w_{s2}, w_{s3})$, so $T$, $\lambda_0$ and
+  $\lambda_1$ do not change when the three viabilities of one sex are multiplied by the same positive number.
+- In the unstable case the argument with $L$ shows more: every orbit that starts in the square near the state, other
+  than the state itself, leaves a fixed neighborhood of it.
+- The local instability argument at both monomorphic states does not establish a unique or globally attracting interior
+  equilibrium.
 
 ## Sources
 

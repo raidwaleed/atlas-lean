@@ -18,6 +18,10 @@ Relative DCS (rDCS) instead feeds an independent copy of the cause history at a 
 
 **Proposition 1.** Shao, Logothetis and Besserve state that in the linear SVAR model, TE and DCS are invariant to deterministic perturbations, i.e. to arbitrary changes of the innovation means $(k^1_u,k^2_u)$ at any times, with the coefficients, variances and initial law fixed. In contrast, they state that there exist a model, a baseline and a change of innovation means after that baseline for which rDCS changes. (Proposition 1) (not read; unverified)
 
+## Proof sketch
+
+Shifting the second innovation mean by $\alpha$ at time $t_0$ changes the process by the deterministic solution $(U,V)$ of the recurrences (suppressing time subscripts on the coefficients) $U_t=a^{\top}U_{p,t}+b^{\top}V_{p,t}$, $V_t=c^{\top}U_{p,t}+d^{\top}V_{p,t}+\alpha\,\delta_{t,t_0}$, which is zero before $t_0$. So the perturbed joint law of $(X^1_t,X^1_{p,t},X^2_{p,t})$ is the original law translated by $(U_t,U_{p,t},V_{p,t})$, as are the corresponding conditional laws almost surely and the structural cut-arrow mixture; a change of variables removes the translation from every log-ratio, giving invariance of TE and DCS, and general perturbations follow by symmetry and linearity. For $t_0>t_{\mathrm{ref}}$, the rDCS reference mixture uses the cause distribution at $t_{\mathrm{ref}}$, before the perturbation, so the translation need not cancel. For example, take $p=1$, $b_t=1$, $t_0=t-1>t_{\mathrm{ref}}$, centred initial law and innovations, and $\alpha\ne0$: the expected squared difference of the two Gaussian means in the rDCS divergence increases by $\alpha^2$.
+
 ## Remarks
 
 The source's claims beyond the statement above.

@@ -29,6 +29,10 @@ $$R_0 = \rho\big(F(F-A)^{-1}\big) = \frac{m \beta \lambda_1 \lambda_2}{d_T d_E d
 - [$R_0$ as a threshold for the linearized infected subsystem](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
 - [Unstable mode of the infected subsystem exactly when $R_0 > 1$](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md)
 
+## Proof sketch
+
+Argument given here; not taken from the source. At the infection-free state the linearized infected subsystem is $I' = \beta E_0 T_0 V - d_I I$, $V' = m d_I I - d_V V$ (the CTL equation decouples with eigenvalue $-d_c$, and the remaining diagonal block has eigenvalues $-d_T$, $-d_E$). Its next-generation matrix has spectral radius $\beta E_0 T_0 \cdot m d_I/(d_I d_V) = R_0$, which gives item 1 by the infected-subsystem threshold and linearized stability theorems. For item 2, the $I$ and $V$ equations at a CTL-free infected equilibrium give $\beta \bar E \bar V \bar T = d_I \bar I$ and $\bar T = d_V/(\beta m \bar E)$; the receptor equation becomes $\lambda_2 - \theta(\lambda_1 - d_T \bar T) - d_E \bar E = 0$, i.e. $q(\bar E) = d_E \bar E^2 - (\lambda_2 - \theta\lambda_1)\bar E - \theta d_T d_V/(\beta m) = 0$. Positivity of $\bar I$ is equivalent to $\bar E > E_c = d_T d_V/(\beta m \lambda_1)$, and since $q(E_c) = E_c (d_E E_c - \lambda_2)$, this holds iff $E_c < E_0$, iff $R_0 > 1$. For item 3 the only possibly nonzero entry of the last row at $C=0$ is the $(5,5)$ entry $\alpha I(1 - 2C/C_{\max}) - d_c$ of the Jacobian evaluated at the CTL-free infected equilibrium.
+
 ## Remarks
 
 The source's claims beyond the statement above. Chatterjee and Al Basir (Section 3, equilibria (4)–(9) and Theorems 2–3) (not read; unverified) also describe a coexistence equilibrium with $I^*$ a positive root of a cubic, feasible only when $I^* > d_c/\alpha$, and give Routh–Hurwitz conditions for the stability of both infected equilibria.

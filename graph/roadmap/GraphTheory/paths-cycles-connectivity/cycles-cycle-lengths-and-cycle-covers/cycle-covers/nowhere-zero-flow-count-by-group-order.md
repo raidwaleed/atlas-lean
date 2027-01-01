@@ -8,6 +8,10 @@ $$
 
 where $c(A)$ counts the connected components of the spanning subgraph on the edge set $A$, including isolated vertices. In particular, for finite abelian groups of equal order, the existence of a nowhere-zero flow over one implies existence over the other.
 
+## Proof sketch
+
+Use the count $q^{|A|+c(A)-|V|}$ of all $\Gamma$-flows that vanish outside an edge set $A$, and apply inclusion–exclusion over the edges with label zero.
+
 ## Related topics
 
 - [Nowhere-zero group flows on loopless multigraphs](nowhere-zero-group-flows-on-multigraphs.md): the definition of a nowhere-zero $\Gamma$-flow.

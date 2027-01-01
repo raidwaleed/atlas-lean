@@ -18,6 +18,10 @@ $$
 
 where $\log$ is the natural logarithm.
 
+## Proof sketch
+
+For the polynomial bound, reserve $d$ parts. For each ordered pair of their vertices, greedily assign a fresh outside part providing a two-step connection if available. There are at most $d^4$ pairs, so some outside part $V$ remains unassigned. Starting in $V$, trace a path backwards alternating between $V$ and each reserved part in turn, using that every vertex has an in-arc from every other part; since $V$ has at most $d$ vertices, the pigeonhole principle closes a cycle that visits every part other than $V$ at most once. With more than $d^4 + d$ parts, each two-step connection through $V$ on this cycle can be rerouted through its assigned bypass part, since $V$ was available when that pair was considered and the pairs are distinct, which yields a cycle visiting every part at most once. For the $d \log d$ bound, choose one vertex from each part independently and uniformly at random. A fixed chosen vertex lacks a chosen in-neighbour with probability at most $(1 - 1/d)^{k-1}$, so by the union bound, if $k(1 - 1/d)^{k-1} < 1$, with positive probability every chosen vertex has a chosen in-neighbour; the induced subgraph then contains a cycle, which is rainbow since it uses one vertex per part. For $k=\lfloor(1+\varepsilon)d\log d\rfloor+1$ the union bound is $O(d^{-\varepsilon}\log d)$; larger graphs can be restricted to that many parts.
+
 ## Remarks
 
 The source's claims beyond the statement above. Quoted from Chaudhury, Garg, Mehlhorn, Mehta and Misra, arXiv:2103.01628v1, CC BY 4.0, Theorem 3 (restated as Theorem 21 in Section 5), on such a digraph with $k > d^4 + d$ parts: "there exists a cycle in G visiting each part at most once, and it can be found in time polynomial in k."

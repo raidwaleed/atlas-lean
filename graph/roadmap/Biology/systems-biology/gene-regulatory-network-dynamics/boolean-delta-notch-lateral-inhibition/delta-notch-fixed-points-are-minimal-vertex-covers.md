@@ -19,6 +19,10 @@ $$N_i(n)=\bigvee_{j\in\mathcal S(i)}\bar n_j=\overline{\textstyle\bigwedge_{j\in
 
 Such a $Q$ is called a $k$-minimal transversal. In this characterisation, the edges for $k=0$ are singletons, and a cell with fewer than $k$ neighbours cannot belong to $Q$. Tonello and Siebert also state that every asynchronous attractor of the reduced threshold system is a singleton fixed point. Here an attractor is a nonempty set equal to the set of states reachable from each of its members.
 
+## Proof sketch
+
+A fixed point of $N$ satisfies $n_i=1$ exactly when some neighbour has $n_j=0$. Then $U=\{i:n_i=1\}$ covers every edge (if $n_i=n_j=0$ for an edge $ij$, $n_i$ would have to be $1$), and every $i\in U$ has a neighbour outside $U$, so removing $i$ uncovers an edge: $U$ is a minimal cover; conversely a minimal cover gives a fixed point. The elimination lemma transfers this to $F$ because each Delta output depends only on Notch; the Delta coordinates are then determined as $d=\bar n$. The reduced threshold variant is a symmetric threshold network with nonnegative diagonal, so by Goles-Chacc et al. its asynchronous attractors are fixed points, and the same bookkeeping with $k$ neighbours yields precisely the $k$-minimal transversals of $\mathcal H(k)$.
+
 ## Sources
 
 - E. Tonello and H. Siebert, "Boolean analysis of lateral inhibition", Journal of Mathematical Biology 81(2) (2020) 463–486, <https://doi.org/10.1007/s00285-020-01515-9>, PMCID PMC7427764. Section 2.1, Theorem 2.1, Section 3 (Eq. for $N$, Theorem 3.1) and Theorem 5.1 (not read; unverified).

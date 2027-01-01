@@ -15,6 +15,22 @@ $$L_1 = m r u, \qquad 2 L_2 + L_1^2 = m (m + 2)\, r (r + 2)\, u^2$$
 
 is $(r,u) = (\hat n,\hat\sigma^2)$.
 
+## Proof sketch
+
+1. For independent centred Gaussian entries of $M$ with variance $\sigma^2$, the entries of $X$ satisfy $\mathbb{E}[X_{ii}] = n\sigma^2$, $\mathbb{E}[X_{ii}^2] = n(n+2)\sigma^4$ and
+   $\mathbb{E}[X_{ij}^2] = n\sigma^4$ for $i \ne j$; summing over the $m$ diagonal and $m(m-1)$ off-diagonal
+   entries gives $\mathbb{E}[L_1]$ and $\mathbb{E}[L_2] = mn(n+2)\sigma^4 + m(m-1)n\sigma^4$.
+2. For $\sigma^2 > 0$, $L_1 / \sigma^2$ is a sum of $mn$ independent $\chi_1^2$ variables, so $\mathbb{E}[L_1^2] = mn(mn+2)\sigma^4$,
+   and $2\,\mathbb{E}[L_2] + \mathbb{E}[L_1^2] = mn\sigma^4(mn + 2m + 2n + 4)$; for $\sigma^2 = 0$ all three moments
+   vanish, so the identities hold trivially.
+3. For $m \ge 2$ and $n\ge1$ the set of $M$ with $M M^\top$ scalar is a proper real algebraic subset of
+   $\mathbb{R}^{m \times n}$ (its first two diagonal entries differ at some $M$), hence Lebesgue-null. For
+   $\sigma^2 > 0$ the law of $M$ has a density with respect to Lebesgue measure, so this set has probability $0$;
+   at $\sigma^2 = 0$ the law is the point mass at $0$, which lies in the set.
+4. Positive dispersion forces $m>0$ and $M\ne0$, so $L_1=\sum_{i,j}M_{ij}^2>0$. Substituting $\hat\sigma^2 = L_1/(m\hat n)$ into the second equation gives
+   $2L_2 + L_1^2 = (m+2)(1 + 2/\hat n)L_1^2/m$, which is linear in $1/\hat n$ and solves to the stated $\hat n$.
+   For eigenvalues $1$ and $3$ ($m = 2$), $\hat n = 16$.
+
 ## Background
 
 - For [independent centred Gaussian entries](../../../Probability/linear-models-multivariate/finite-real-wishart-matrices/matrix-law.md) of variance $\sigma^2 \ge 0$, see the [trace moments](../../../Probability/linear-models-multivariate/finite-real-wishart-matrices/trace-moments.md) of $L_1$, $L_2$, $L_1^2$ and $2 L_2 + L_1^2$. The fit uses the first and last of these means with $r$ in place of $n$ and $u$ in place of $\sigma^2$.

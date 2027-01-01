@@ -2,6 +2,10 @@
 
 For all nonzero natural numbers $a,b,c$, $a^{7}+b^{7}\ne c^{7}$.
 
+## Proof sketch
+
+Apply Kummer's regular-prime theorem at $7$: the ring of integers of the seventh cyclotomic field is principal, hence has class number one, so $7$ is regular.
+
 ## Sources
 
 - Anthropic, [fermatLastTheoremSeven](https://github.com/anthropics/fermats-last-theorem/blob/6e837e75355538c7f80bab5b956861e86c4eacc2/Theorems/Thm_fermatLastTheoremSeven.lean#L5).

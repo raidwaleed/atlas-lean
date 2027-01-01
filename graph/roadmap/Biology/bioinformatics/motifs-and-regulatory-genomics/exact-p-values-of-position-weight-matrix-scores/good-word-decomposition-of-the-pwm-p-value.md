@@ -27,6 +27,10 @@ $$
 
 For $m=0$ the hypothesis is $\alpha>0$ and both sides are zero.
 
+## Proof sketch
+
+Since every column score is at least its minimum, $S_m(uw)\ge S_i(u)+W_i$ for each full extension $uw$ of a length-$i$ prefix $u$. Call $S_i(u)+W_i\ge\alpha$ condition 1 and $S_{i-1}(u)+W_{i-1}<\alpha$ condition 2. Condition 2 at position $i$ is the negation of condition 1 for the prefix of length $i-1$, and for $i=1$ it is the assumption $\alpha>W_0$. Condition 1 is inherited by longer prefixes because $M(i+1,x)\ge W_i-W_{i+1}$, so the good prefix is the shortest prefix meeting condition 1, and it is unique. The words scoring at least $\alpha$ are therefore partitioned by their good prefixes, and the probability of all words crossing at position $i$ with preceding score $s$ and letter $x$ satisfying the crossing conditions is $Q_{i-1}(s)p(x)$. The dynamic program therefore stops extending a prefix as soon as it becomes good, and length-$(i-1)$ prefix scores at or above $\alpha-W_{i-1}$ never need to be stored.
+
 ## Remarks
 
 The source's claims beyond the statement above.

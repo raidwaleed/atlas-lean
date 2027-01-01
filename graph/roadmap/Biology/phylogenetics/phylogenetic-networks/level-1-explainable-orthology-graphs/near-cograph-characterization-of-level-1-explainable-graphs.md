@@ -24,6 +24,10 @@ A nonempty module is *strong* if every module that meets it contains it or is co
 
 Cographs have no non-trivial prime modules. In the [classical tree case](../../best-match-graphs-and-orthology/graph-representations-of-gene-family-histories/orthology-graphs-of-event-labeled-gene-trees-are-cographs.md), cographs are exactly the graphs explained by labeled trees.
 
+## Proof sketch
+
+If a primitive graph is explained by a level-1 network, one can take the network to have a single non-trivial block whose unique hybrid is a leaf $z$ (Lemma 4.7); deleting $z$ leaves a tree explanation, so $G - z$ is a cograph. Conversely, if $G - z$ is a cograph explained by a labeled tree, grafting $z$ below a new hybrid vertex whose parents are placed so that the lowest common ancestors of $z$ with the other leaves carry the required labels yields a level-1 explanation (Theorem 3.9 and Corollary 4.11). For general graphs the modular decomposition tree is built, each prime vertex is replaced by a network explaining its quotient (a prime-vertex replacement network, Proposition 4.17 and Lemma 4.18), and level-1 is preserved when every quotient is a near-cograph. Linear time follows from linear-time modular decomposition and linear-time cograph recognition with an induced $P_4$ witness: any successful vertex deletion must hit that path, so at most four deletions need testing per prime quotient.
+
 ## Sources
 
 - A. Lindeberg, G. E. Scholz, N. Wieseke, M. Hellmuth, "Orthology and Near-Cographs in the Context of Phylogenetic Networks", *Algorithms for Molecular Biology* 20(1) (2025), 19, Definitions 2.2, 2.6, 3.1 and 4.8, Lemma 4.7, Corollary 4.11, Theorems 3.9, 4.12, 4.19, 4.20, 4.21 and 4.22, <https://doi.org/10.1186/s13015-025-00285-7> (preprint arXiv:2502.08746).

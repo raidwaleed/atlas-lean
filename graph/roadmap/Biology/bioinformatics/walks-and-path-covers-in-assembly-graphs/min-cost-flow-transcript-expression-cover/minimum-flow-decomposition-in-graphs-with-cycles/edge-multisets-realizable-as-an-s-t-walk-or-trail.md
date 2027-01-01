@@ -32,6 +32,10 @@ $$
 
 For [walks](../decomposition-ilp-walk-iff.md) and [trails](../decomposition-ilp-trail-iff.md) respectively, this linear system is feasible if and only if there are at most $k$ nonempty $s$-$t$ walks or trails of the chosen kind with positive integer weights whose weighted traversal counts sum to $f_e$ on every edge. A natural number $m$ is the least feasible $k$ if and only if some [minimum decomposition](../is-minimum-decomposition.md) of that kind has size $m$. Neither minimum is assumed to exist.
 
+## Proof sketch
+
+Necessity of balance is the usual degree count along a walk. For sufficiency in the walk case, add a return edge $(t,s)$: balance makes the multigraph Eulerian-balanced and reachability from $s$ makes its support connected, so an Euler circuit exists; deleting the return edge gives the $s$-$t$ walk. The trail case is the same with multiplicity one, and the outgoing-edge condition on strongly connected components is the trail analogue of reachability (each component except $\{t\}$ must be exited). In the ILP, the labels $d$ strictly increase along the selected in-edges, so the selected edges form a spanning arborescence rooted at $s$ over all selected nodes, which is exactly reachability; conversely a BFS tree from $s$ on the support supplies feasible $d$ and $y$: take depth plus one on the tree, zero elsewhere, and select its edges.
+
 ## Sources
 
 - F. H. C. Dias, L. Williams, B. Mumey and A. I. Tomescu, "Minimum flow decomposition in graphs with cycles using integer linear programming", arXiv:2209.00042 (2022), Section 2 (Definitions 1–4) and Section 3 (Lemmas 1–3), <https://doi.org/10.48550/arXiv.2209.00042>.

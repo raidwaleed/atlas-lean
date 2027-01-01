@@ -11,6 +11,10 @@ $$
 1. The pan-genome is closed if and only if $\alpha > 1$, in which case $P(k)$ converges to a finite limit.
 2. If $\alpha < 1$, then $P(k) \sim \frac{\kappa}{1-\alpha}\, k^{1-\alpha}$, a power law with positive exponent $\gamma = 1 - \alpha$. If $\alpha = 1$, then $P(k) \sim \kappa \ln k$. Here $\sim$ means the ratio tends to one as $k\to\infty$.
 
+## Proof sketch
+
+$P(k) = P(0) + \kappa \sum_{j=1}^k j^{-\alpha}$, and the $p$-series $\sum j^{-\alpha}$ converges exactly when $\alpha > 1$; comparison with $\int_1^k x^{-\alpha} dx$ gives the growth rates in part 2. The criterion is due to Tettelin and coauthors, who imported Heaps' law on vocabulary growth from text statistics. A finite sample cannot distinguish a slowly growing open pan-genome from a large closed one, so the conclusion rests on the extrapolation model.
+
 ## Remarks
 
 The source's claims beyond the statement above.

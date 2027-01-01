@@ -24,6 +24,10 @@ Without simultaneous events, a [labeled history](../labeled-histories.md) of $T$
 
 For $r<2$ the sums in items 1 and 3 are empty.
 
+## Proof sketch
+
+Reading a history backwards from the leaves, the most recent event merges $i$ of the $n$ current lineages into one, leaving $n + 1 - i$ lineages; summing over $i \le r$ gives the recursion for $A_r$, which for $r = 2$ reduces to $A_2(n) = n!(n-1)!/2^{n-1}$. For a fixed topology, a labeled history is a linear extension of the internal-node poset, a rooted forest, and the hook-length formula for forests gives $N(T)$, for arbitrary furcation degrees. With simultaneity, the most recent event is a set of disjoint mergers counted, for a fixed multiset of sizes, by the coefficient in item 3, which divides out orderings within mergers and among mergers of equal size.
+
 ## Related topics
 
 - [Number of ranked labeled histories](../card-ranked-history.md): the bifurcating case $r = 2$ of item 1.

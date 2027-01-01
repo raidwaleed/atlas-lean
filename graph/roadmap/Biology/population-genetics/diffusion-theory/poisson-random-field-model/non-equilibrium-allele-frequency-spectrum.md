@@ -12,6 +12,10 @@ $$ \lim_{N\to\infty} \mathbb{E}\langle \mathcal{X}^N_t, f\rangle = \theta\omega_
 
 Thus the time-$t$ spectrum is the stationary spectrum $\theta\omega_\gamma\pi_\gamma(y)$ weighted by the probability that a diffusion started at $1-y$ and conditioned to fix has done so by time $t$; at every $y \in (0,1)$ it increases to the stationary spectrum as $t\to\infty$. For bounded measurable $f$ with $f(0) = 0$ and $\int_0^1 y^{-1}|f(y)|\,dy < \infty$, whatever the value of $f(1)$, the limit is $\theta \omega_\gamma \int_0^1 \big(f(y) - f(1) q_\gamma(y)\big)\,\mathbb{P}^{*\gamma}_{1-y}(\tau_1 \le t)\,\pi_\gamma(y)\,dy + \theta f(1)\omega_\gamma t$. The two terms with $f(1)$ add up to $f(1)$ times the limit of the expected number of mutations fixed by time $t$, which is the case where $f$ is the indicator function of $\{1\}$.
 
+## Proof sketch
+
+For $f\in\mathcal F_0$, let $\tau$ be the absorption time at $0$ or $1$. By Campbell's formula $\mathbb{E}\langle\mathcal{X}^N_t,f\rangle = N\theta\,\mathbb{E}^\gamma_{1/N}\int_0^{t\wedge\tau} f(\xi_u)\,du$. As $N\to\infty$, $N\,\mathbb{E}^\gamma_{1/N}\int_0^{\tau}f(\xi_u)\,du \to \omega_\gamma\int_0^1 f\pi_\gamma$ (scaled occupation time). Restricting to $[0,t]$ is handled by time reversal: the limiting path back from an occupation at $y$ runs from $y$ to $0$ conditioned on absorption there. Reflection gives selection $-\gamma$ from $1-y$ conditioned on fixation; the conditioned drift $x(1-x)\gamma\coth(\gamma x)$ is even in $\gamma$ (with its limiting value at zero), so the occupation density at $y$ accumulated by time $t$ picks up the factor $\mathbb{P}^{*\gamma}_{1-y}(\tau_1 \le t)$. The two forms agree because $\mathbb{P}^{*\gamma}_{1-y}(\tau_1\le t) = \mathbb{P}^{\gamma}_{1-y}(\tau_1\le t)/q_\gamma(1-y)$ and $\omega_\gamma\pi_\gamma(y)/q_\gamma(1-y) = \pi_0(y)/(1-y)$.
+
 ## Remarks
 
 The limits hold for every choice of solutions of the martingale problems, one started at $1/N$ for each $N$ and one started at each $x \in [0,1]$. The limit for $f \in \mathcal{F}_0$, in its first form, is also on [the non-equilibrium allele frequency spectrum](tendsto-expected-field.md).

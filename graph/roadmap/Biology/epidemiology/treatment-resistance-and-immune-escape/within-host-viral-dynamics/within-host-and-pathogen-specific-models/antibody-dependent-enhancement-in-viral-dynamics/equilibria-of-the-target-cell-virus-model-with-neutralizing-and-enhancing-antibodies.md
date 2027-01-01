@@ -29,6 +29,10 @@ and assume $V^{is}>V^t$, which implies $R_0>1$.
     and $T^f=\frac{\delta(c+bA^f)}{\omega\beta(A^f)}$, $I^f=\frac{(c+bA^f)V^t}{\omega}$.
 4. Without ADE ($\beta_1=0$) this is the unique stable equilibrium, with $T=\frac{\Lambda}{\mu+\beta_0V^t}$, $I=\frac{\beta_0\Lambda V^t}{\delta(\mu+\beta_0V^t)}$ and $A=\frac{c\,\beta_0(V^{is}-V^t)}{b(\mu+\beta_0V^t)}$.
 
+## Proof sketch
+
+Argument given here; not taken from the source. The antibody equation gives $A=0$ or $V=\sigma/a$. On $A=0$ the system is the standard target-cell model, with immunosuppression equilibrium at $V^{is}$; $V^{is}>V^t$ makes the antibody direction unstable there. On $V=V^t$, the $T$ and $I$ equations give $T$ and $I$ in terms of $A$, and the $V$ equation becomes the quadratic for $A$. With $\beta_1=0$ it is linear and gives the explicit $A$. The preprint is reported to print the antibody-free $T$ with $\mu$ in place of $\omega$ (Proposition 2, item 2) and the $\beta_1=0$ antibody level with an extra $\beta_0$ in the denominator (Proposition 1). The formulas above follow directly from the equilibrium equations.
+
 ## Sources
 
 The formulas for $T$ in item 2 and $A$ in item 4 are corrections made here to the expressions printed in the preprint (Proposition 2, item 2, and Proposition 1, equation (10), respectively) (not read; unverified).

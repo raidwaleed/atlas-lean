@@ -44,6 +44,10 @@ $$
 F = \mathrm{diag}(d) + (1-\alpha)\frac{\beta_1}{P_1^{\mathrm{eff}}} u v^\top, \qquad u_i = p_{i1}, \quad v_i = n_i p_{i1}.
 $$
 
+## Proof sketch
+
+At the disease-free equilibrium $S_i = 1$, so $V = (\gamma+\mu)I$, and $FV^{-1} = \frac{1}{\gamma+\mu}\big(\alpha\,\mathrm{diag}(\beta) + (1-\alpha) P\, \mathrm{diag}\!\left(\beta_j/P_j^{\mathrm{eff}}\right) P^\top \mathrm{diag}(n)\big)$. Conjugating this matrix by $\mathrm{diag}(\sqrt{n_i})$ gives a symmetric matrix, so its eigenvalues are real. The row sums of $FV^{-1}$ are the bracketed expressions in the first theorem, and the spectral radius of a nonnegative matrix lies between its minimum and maximum row sums. The metropolitan bound comes from splitting $F$ into a diagonal part, which gives $\xi$, and the positive semidefinite contribution of rank at most one from the capital in the symmetric coordinates. Its largest eigenvalue is $(1-\alpha)\beta_1\sum_i n_ip_{i1}^2/P_1^{\mathrm{eff}}$; apply the Rayleigh quotient and divide by $\gamma+\mu$.
+
 ## Sources
 
 - M. Soledad Aronna, Lucas Machado Moschen, "Optimal vaccination strategies on networks and in metropolitan areas", Infectious Disease Modelling 9 (2024), 1198–1222, <https://doi.org/10.1016/j.idm.2024.06.007>. Published version of arXiv:2402.00207, cited next; locators there refer to the arXiv version.

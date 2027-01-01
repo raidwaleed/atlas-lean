@@ -20,6 +20,10 @@ $$y = \frac{b_I - \delta_I + \delta_U}{b_U - b_I + \delta_I - \delta_U}\, x \qqu
 
 is the separatrix between the basins of attraction of $E_1$ (above) and $E_2$ (below).
 
+## Proof sketch
+
+Differentiating $p = x/(x + y)$ gives $p' = (x'y - xy')/(x + y)^2$; the common density-dependent term $d(x + y)$ cancels, leaving $p(1-p)$ times the per-capita growth difference $(b_I - \delta_I) - (b_U (1 - p) - \delta_U)$. Under the strict fitness cost, this difference is increasing in $p$ and changes sign at $p^*$, so the frequency dynamics is bistable with the unstable interior point $p^*$, the classical invasion threshold of cytoplasmic incompatibility. At an interior equilibrium the $x$-equation forces $x + y = \kappa$ and the frequency equation forces $p = p^*$, which yields $E_3$.
+
 ## Sources
 
 - L. Hu, C. Yang, Y. Hui, et al., *Mosquito control based on pesticides and endosymbiotic bacterium Wolbachia*, Bull. Math. Biol. (2021). <https://doi.org/10.1007/s11538-021-00881-9> (PMCID: PMC8043933)

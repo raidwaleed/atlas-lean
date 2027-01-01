@@ -22,6 +22,10 @@ $$\lim_{n \to \infty} \frac{\mathbb E[B_j(B_{j-1} - B_j)] + O(1)\cdot \operatorn
 
 so the number of pairwise endpoint comparisons at the oldest coalescences is, with high probability, of the same quadratic order as the worst case.
 
+## Proof sketch
+
+For positive branch lengths, a lineage of age $Nt$ generations has experienced $Nt$ meioses, so crossovers to the right of the focal point arrive at rate $Nt$ per Morgan, giving the exponential tail of $R$; $W$ is the sum of two independent such exponentials (left and right), whose tail is the Gamma(2) formula. A zero-length branch contributes no crossover, so its distance is taken as infinite. The minimum of independent exponentials with rates $u, u, v$ is the one of rate $v$ with probability $v/(2u+v)$; substituting twice the expected coalescent times gives a ratio $(1/j - 1/k)/(1/j + 1/k - 2/n)$ that tends to $1$ when $j/k \to 0$. For the cost bound, $\mathbb E[B(B-1)] = m(m-1)/4$ for $B \sim \mathrm{Binomial}(m, 1/2)$; iterating the law of total expectation gives the exact mean, and the standard deviation is $o(n^2)$: by binomial thinning, both $B_j/n$ and $(B_{j-1}-B_j)/n$ converge in mean square to $2^{-j}$ for fixed $j$, and both are bounded by one, so their product also concentrates. Together: comparisons concentrate at old coalescences, where segments are almost never long enough to be detected (so lineages can be pruned) and recent sister haplotypes share endpoints (so they can be merged), which can reduce the work in practice; the comparison bound alone does not establish linear running time.
+
 ## Sources
 
 - S. D. Temple, S. R. Browning, E. A. Thompson, "Fast simulation of identity-by-descent segments", *Bulletin of Mathematical Biology* (2025), Sections on pruning, merging and the number of comparisons (Eqs. (6)–(8), Proposition 1, Theorem 1 with Eqs. (9)–(12)), <https://doi.org/10.1007/s11538-025-01464-8> (PMC12102126).
