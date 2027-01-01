@@ -25,6 +25,10 @@ $$
 
 The impulse vanishes if and only if the two incoming twists agree, including their angular parts.
 
+## Remarks
+
+The source's claims beyond the statement above. Mathlib proves the matrix identity behind the inversion over any commutative ring: for compatible matrices $A$, $U$, $K$ and $V$ with $A$, $K$ and $K^{-1}+VA^{-1}U$ invertible, the inverse of $A+UKV$ is $A^{-1}-A^{-1}U(K^{-1}+VA^{-1}U)^{-1}VA^{-1}$ ([`Matrix.add_mul_mul_inv_eq_sub`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean#L616 "Matrix.add_mul_mul_inv_eq_sub")). With $A=H$, $U=J^\top$, $K=M$ and $V=J$, this is the inverse of $C$, in terms of $S$.
+
 ## Depends on
 
 - [Inertias for a rigid satellite grasp](rigid-grasp-inertias.md)
