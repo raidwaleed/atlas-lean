@@ -22,6 +22,8 @@ where $f^{(0)} = f$.
 
 The proof applies the Cauchy estimates along a complex line, listed under Proof depends on, on each circle of radius $r<R$, with the identity $D^kf(w)(r,\dots,r)=r^kf^{(k)}(w)$ between the $k$-th Fréchet derivative and the $k$-th complex derivative, and lets $r$ tend to $R$. The identity is a short induction on $k$, and the integral formula for the derivatives is not needed, so no step needs a page. Mathlib's `Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le` is a variant, with continuity up to a closed disc and the bound on its boundary circle, not this statement at its own strength. It remains to compare the statement with Theorem 3.3.8 and Exercise 3.3.25(a) of Lebl's book.
 
+The identity $D^k f(w)(r, \dots, r) = r^k f^{(k)}(w)$, for $f$ holomorphic near $w$, every $k \ge 0$ and real $r$, is not covered in Lebl, 2026, version 1.10, Section 3.3.
+
 ## Sources
 
 - Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Theorem 3.3.8 (p. 79): the estimate on each inner circle, with its radius tending to $R$; the normalized open-disc estimate is posed as an exercise in Exercise 3.3.25(a), p. 79. Theorems 3.3.3–3.3.4 (pp. 74–75) give the derivatives and their integral formula; Proposition 3.1.8 (pp. 57–58) gives the ML bound.
