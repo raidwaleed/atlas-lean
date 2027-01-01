@@ -48,8 +48,9 @@ OEIS A079727, revision51, records the four selected assertions on primes from
 A003625. Only the specified conjectures are targets; related reported results
 remain bibliography context. Conjecture 3 (`central_binomial_cube_half_square_congruence_holds`)
 is proved and re-exported from
-`MathlibExt.NumberTheory.OeisA79727CentralBinomialCubeHalfSquareCongruenceHolds`; the remaining
-three targets are unproved. The squarefree-product claim uses a nonempty finite set; its
+`MathlibExt.NumberTheory.OeisA79727CentralBinomialCubeHalfSquareCongruenceHolds`, and conjecture 2
+in `MathlibExt.NumberTheory.CentralBinomialCube.Supercongruence`; the remaining two targets,
+conjectures 1 and 4, are unproved. The squarefree-product claim uses a nonempty finite set; its
 inherited empty-product case is the separate elementary divisibility `1 ∣ a(0)`, not extra
 conjectural content.
 
