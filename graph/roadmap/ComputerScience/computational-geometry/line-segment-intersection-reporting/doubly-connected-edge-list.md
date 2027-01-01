@@ -19,7 +19,7 @@ The graph need not be connected, a bridge is stored as two distinct half-edges e
 
 ## Remarks
 
-The boundary of a face consists of an outer boundary cycle (none for the unbounded face) and zero or more inner boundary cycles, one for each hole. Following $\mathrm{next}$ pointers from the representatives of a face enumerates its boundary in time proportional to its number of edges.
+The boundary of a face consists of an outer boundary walk (none for the unbounded face) and zero or more inner boundary walks, one for each hole. A boundary walk is closed but need not be a cycle of the graph: a bridge on it is followed twice, once in each direction. Following $\mathrm{next}$ pointers from the representatives of a face enumerates its boundary in time proportional to its number of edges.
 
 ## Sources
 
