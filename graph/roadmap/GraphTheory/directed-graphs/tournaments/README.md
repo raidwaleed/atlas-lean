@@ -8,6 +8,7 @@ Tournaments and oriented graphs: score sequences, Hamiltonian paths and cycles (
 - [Transitive subtournaments](transitive-subtournaments/README.md)
 - [Seymour's second neighborhood conjecture](seymour-second-neighborhood-bound.md)
 - [Path insertion](exists-adj-adj-succ-of-card-add-card.md)
+- [Tournaments with Schütte's property](schutte-property.md)
 - [Monochromatic paths in arc-coloured tournaments](monochromatic-tournament-paths/README.md)
 - [Second out-neighbourhoods of oriented graphs](second-neighborhood/README.md)
 - [Sullivan's minimum-neighbourhood variant of Seymour's conjecture](sullivan-minimum-neighborhood/README.md)

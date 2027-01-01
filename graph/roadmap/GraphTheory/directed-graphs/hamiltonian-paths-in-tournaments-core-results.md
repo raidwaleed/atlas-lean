@@ -15,16 +15,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Rédei’s theorem that the number of directed Hamiltonian paths of a nonempty finite tournament is odd
-2. Richardson’s theorem that a finite digraph without odd directed cycles has a kernel
-3. Stearns's theorem that every tournament on $2^{n-1}$ vertices contains a transitive one on $n$ vertices
-4. Ghouila-Houri's Hamiltonicity theorem for strongly connected digraphs of minimum total degree at least their order
-5. Existence of tournaments in which every $k$ players are beaten by another one
-6. Ear decomposition of strongly connected digraphs
-7. The BEST theorem counting Eulerian circuits of a digraph
-8. Every nonempty oriented graph with minimum outdegree at least two fifths of its order has a directed triangle
+- Rédei’s theorem that the number of directed Hamiltonian paths of a nonempty finite tournament is odd: [Rédei's theorem on Hamiltonian paths of tournaments](tournaments/tournament-pancyclic/redei-hamiltonian-paths.md)
+- Richardson’s theorem that a finite digraph without odd directed cycles has a kernel: [Richardson's theorem on kernels of finite digraphs](richardson-kernels.md)
+- Existence of tournaments in which every $k$ players are beaten by another one: [Tournaments with Schütte's property](tournaments/schutte-property.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Stearns's theorem that every tournament on $2^{n-1}$ vertices contains a transitive one on $n$ vertices; a part, a special case or a related result is on [Negation of Erdős Problem 1216, as a statement](tournaments/transitive-subtournaments/transitive-subtournament-number-eq-log-t-2.md)
+2. Ghouila-Houri's Hamiltonicity theorem for strongly connected digraphs of minimum total degree at least their order
+3. Ear decomposition of strongly connected digraphs
+4. The BEST theorem counting Eulerian circuits of a digraph
+5. Every nonempty oriented graph with minimum outdegree at least two fifths of its order has a directed triangle
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

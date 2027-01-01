@@ -18,6 +18,7 @@ Mathematics Subject Classification (MSC2020): 05C20.
 - [Modular orientations](modular-orientations/README.md)
 - [Road coloring theorem](road-coloring-theorem/README.md)
 - [Robbins' theorem](robbins-theorem/README.md)
+- [Richardson's theorem on kernels of finite digraphs](richardson-kernels.md)
 - [Walks and edge volumes in arc networks](walks-and-edge-volumes-in-arc-networks/README.md)
 - [Functional graphs](functional-graphs/README.md)
 - [Binary tree partitions](binary-tree-partitions/README.md)
