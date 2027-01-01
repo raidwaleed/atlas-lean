@@ -6,20 +6,12 @@ $$\operatorname{disc}_X(\psi(X)-t)=(-1)^{(\delta-1)(\delta-2)/2}\,\delta^{\delta
 
 There is one factor per distinct critical value. Its exponent is the sum of the multiplicities of the corresponding roots of the derivative. The displayed scalar also applies to nonmonic $\psi$.
 
-## Depends on
+## Informally uses
 
-- [The discriminant of a polynomial with any nonzero leading coefficient](discriminant.md)
-- [Adding derivative-root multiplicities above one critical value](critical-value-weights.md)
 - [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md). See also §1 of *Undergraduate ring theory: a reading guide* for the characteristic of a field as a ring with identity.
-
-## Proof depends on
-
 - [Coefficient maps preserve the resultant](resultant-specialization.md), for passing to the algebraic closure.
-- [Adding derivative-root multiplicities above one critical value](critical-value-weights.md)
 - [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
-- [The sign when the arguments of a resultant are exchanged](../../../polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/interchanging-the-polynomials-in-a-resultant.md)
-- [The resultant as a product of evaluations at the roots](../../../polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-product-of-evaluations.md)
 
 ## Expansion
 

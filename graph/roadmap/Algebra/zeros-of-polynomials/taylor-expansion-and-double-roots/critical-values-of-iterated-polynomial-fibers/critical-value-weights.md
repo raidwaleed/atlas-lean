@@ -10,15 +10,11 @@ $$M_\beta(\psi)=\sum_{\substack{r\in R_\psi\\\psi(r)=\beta}}m_r(\psi).$$
 
 Count all the critical points above $\beta$, with their derivative-root multiplicities; do not just count distinct solutions of $\psi(r)=\beta$.
 
-## Depends on
+## Informally uses
 
 - [Critical points and critical values of a polynomial](critical-values.md)
 - [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
 - [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md). See also §1 of *Undergraduate ring theory: a reading guide* for the characteristic of a field as a ring with identity.
-
-## Proof depends on
-
-None; this is a definition.
 
 ## Expansion
 

@@ -6,15 +6,10 @@ $$\deg(\varphi^{\circ n})=d^n,\qquad \operatorname{lc}(\varphi^{\circ n})=a^{(d^
 
 The exponent of $a$ is an integer. The quotient in the exponent is taken in the integers, not in $K$.
 
-## Depends on
+## Informally uses
 
 - [Fibers of a composition iterate](iterate-fibers.md)
-- [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md). See also §1 of *Undergraduate ring theory: a reading guide* for the characteristic of a field as a ring with identity.
-
-## Proof depends on
-
-- [Fibers of a composition iterate](iterate-fibers.md)
 - [Composition of regular functions](../../../polynomials/polynomial-maps-between-affine-spaces/comp.md), for substitution in one variable.
 
 ## Expansion

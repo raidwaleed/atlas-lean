@@ -8,18 +8,11 @@ Let $K$ be a perfect field and $\psi\in K[X]$ a nonconstant polynomial with $\ps
 
 A repeated root in the second condition is a point $r$ satisfying both $\psi(r)=\beta$ and $\psi'(r)=0$. The discriminant is taken with respect to $X$, not $t$.
 
-## Depends on
+## Informally uses
 
-- [The discriminant of a polynomial with any nonzero leading coefficient](discriminant.md)
-- [Critical points and critical values of a polynomial](critical-values.md)
 - [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [Double root criterion](../eval-and-derivative-eval-eq-zero-iff.md)
-
-## Proof depends on
-
 - [Double root criterion in divisibility form](../sq-dvd-iff-eval-and-derivative-eval-eq-z.md)
-- [Critical points and critical values of a polynomial](critical-values.md)
-- [A discriminant vanishes exactly at a repeated root](discriminant-zero-criterion.md)
 - [Coefficient maps preserve the resultant](resultant-specialization.md), to evaluate the parameter $t$ at $\beta$.
 
 ## Expansion

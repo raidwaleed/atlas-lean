@@ -6,17 +6,9 @@ $$\operatorname{disc}_X(\Phi_n)=(-1)^{(d^n-1)(d^n-2)/2}\,d^{n d^n}\,a^{(d^n-1)^2
 
 Here $M_\beta(\varphi^{\circ n})$ uses the multiplicities of roots of the derivative of the **iterate** over $\beta$. It is not the number of appearances of $\beta$ in a list of forward images. The exponents in the scalar are integers; no assumption that $a=1$ is made.
 
-## Depends on
+## Informally uses
 
-- [The discriminant of a polynomial with any nonzero leading coefficient](discriminant.md)
-- [Fibers of a composition iterate](iterate-fibers.md)
-- [Adding derivative-root multiplicities above one critical value](critical-value-weights.md)
 - [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md). See also §1 of *Undergraduate ring theory: a reading guide* for the characteristic of a field as a ring with identity.
-
-## Proof depends on
-
-- [The discriminant of a polynomial fiber by critical values](fiber-discriminant.md)
-- [Degree and leading coefficient of the iterated map](iterate-leading-term.md)
 
 ## Expansion
 
