@@ -95,6 +95,9 @@ example : connectedPair 3 half half = 45 / 128 ∧ disagreement 3 half half = 19
   simp only [atom, smul_eq_mul, ← mul_sum, ← Nat.cast_sum, counts.2.2.2]; norm_num
 
 -- The union and the intersection of the two isolate sets give different zero-count events.
+-- Leaving the common isolates out of the union can also change whether its count is zero: for two
+-- edgeless graphs on three vertices the union has three elements, the symmetric difference none.
+-- Counting common isolates twice changes the count, but not whether it is zero.
 example : μ.real {w | (isolatedLabels false w).card = 0} = 45 / 128 ∧
     μ.real {w | (isolatedLabels true w).card = 0} = 175 / 256 := by
   have a : count (fun w ↦ (isolatedLabels false w).card = 0) = 180 := by decide +kernel

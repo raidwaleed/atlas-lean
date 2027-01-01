@@ -890,4 +890,12 @@ public theorem fast_window (p e : ℕ → I) (c : ℝ)
   rw [eq] at z
   exact ⟨z.1, (show 2 * g * (1 - g) = 2 * (g - g ^ 2) by ring) ▸ z.2⟩
 
+/-! ### Fast refresh outside the connectivity window
+
+`fast_window` is stated in the connectivity window. Its two limits do not depend on the window: if
+the refresh probability times $\log n$ tends to infinity and the probability that one snapshot is
+connected tends to $g$, then joint connectivity tends to $g^2$ and disagreement to $2g(1-g)$. With
+the refresh flags fixed, both snapshots gain edges as the edge probability grows, so the general
+case lies between two windows. -/
+
 end MathlibExt.Combinatorics.EdgeResamplingConnectivity
