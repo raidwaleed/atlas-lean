@@ -24,6 +24,8 @@ $$
 
 ## Sources
 
+The section and result numbers in the first two references, in Sections 10.60 and 10.59, follow revision `a04446e` of the Stacks Project (28 July 2026).
+
 - The Stacks Project, proofs of Lemma 10.60.8 ([Tag 00KK](https://stacks.math.columbia.edu/tag/00KK)) and Proposition 10.60.9 ([Tag 00KQ](https://stacks.math.columbia.edu/tag/00KQ)), for the surjections from the monomials. The second gives only the degree of the bound in $n$.
 - The Stacks Project, paragraph immediately following Definition 10.59.1 ([Tag 07DU](https://stacks.math.columbia.edu/tag/07DU)), for the finite length of $R/I$.
 - The Stacks Project, [Tag 00IV](https://stacks.math.columbia.edu/tag/00IV), additivity of length, for the explicit coefficient.
