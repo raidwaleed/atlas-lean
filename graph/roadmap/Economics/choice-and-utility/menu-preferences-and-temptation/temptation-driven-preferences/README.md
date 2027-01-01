@@ -4,7 +4,7 @@ A preference over menus of lotteries is temptation-driven when flexibility is ne
 
 ## Idea
 
-The representation generalizes the self-control model with one temptation in two ways: several temptations may act together, and which temptations act is uncertain. Desire for commitment alone characterizes a weaker representation; the second axiom rules out states in which the agent is driven only by temptation.
+The representation generalizes the self-control model with one temptation in two ways: several temptations may act together, and which temptations act is uncertain. Among preferences with a finite additive expected-utility representation, desire for commitment alone characterizes a weaker representation; the second axiom rules out states in which the agent is driven only by temptation.
 
 ## Statements
 
@@ -19,11 +19,11 @@ The representation generalizes the self-control model with one temptation in two
 - [Equal support on the tangent directions gives indifference to the polytope](equal-support-on-tangent-directions-gives-indifference-to-the-polytope.md)
 - [Menus with equal support on the tangent directions are indifferent](equal-support-on-tangent-directions-gives-indifference.md)
 - [Decomposition of the positive states under desire for commitment](desire-for-commitment-decomposes-positive-states.md)
-- [Desire for commitment characterizes weak temptation representations](weak-temptation-representation-characterization.md)
+- [Characterization of weak temptation representations](weak-temptation-representation-characterization.md)
 - [One positive state if and only if positive set betweenness](one-positive-state-iff-positive-set-betweenness.md)
-- [Positive set betweenness characterizes no-uncertainty temptation representations](no-uncertainty-representation-characterization.md)
+- [Characterization of no-uncertainty temptation representations](no-uncertainty-representation-characterization.md)
 - [One negative state if and only if negative set betweenness](one-negative-state-iff-negative-set-betweenness.md)
-- [Desire for commitment and negative set betweenness characterize uncertain strength of temptation](uncertain-strength-of-temptation-characterization.md)
+- [Characterization of uncertain strength of temptation representations](uncertain-strength-of-temptation-characterization.md)
 
 ## Sources
 
