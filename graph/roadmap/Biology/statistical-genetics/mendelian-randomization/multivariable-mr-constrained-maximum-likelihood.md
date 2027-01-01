@@ -21,7 +21,7 @@ where $N = \min(N_{X_1}, \dots, N_{X_L}, N_Y)$ is the smallest GWAS sample size.
 $\hat V = \{ i : \hat r_i^{(\hat K)} = 0 \}$ and $\hat\theta = \hat\theta^{(\hat K)}$.
 
 **Theorem.** Assume the [multivariable plurality condition](multivariable-mr-plurality-identifiability.md), the
-Gaussian model above with known $\Sigma_i$, and constants $0 < c_1 \le c_2$ with
+Gaussian model above with known $\Sigma_i$, a candidate set $\mathcal K$ that contains the number $m - m_0$ of invalid instruments (assumed here; not stated in the source), where $V^* = \{i : r_i^* = 0\}$ is the set of valid instruments of the true parameters and $m_0 = |V^*|$, and constants $0 < c_1 \le c_2$ with
 $c_1/N \le \sigma_{X_l i}^2,\ \sigma_{Y i}^2 \le c_2/N$ for all $l, i$. Then as $N \to \infty$,
 $P(\hat K = m - m_0) \to 1$ and $P(\hat V = V^*) \to 1$, and $\hat\theta$ is consistent for $\theta^*$ with
 
