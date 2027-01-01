@@ -16,15 +16,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Orthogonal arrays of strength $t$ and the Rao bound on their size
-2. Equivalence of strength-two orthogonal arrays of index one with families of mutually orthogonal Latin squares and with transversal designs
-3. Tarry's theorem that no two orthogonal Latin squares of order six exist
-4. The Bose–Shrikhande–Parker theorem: orthogonal Latin squares exist for every order except two and six
-5. Bush's bound on the number of columns of orthogonal arrays of index one
-6. Smetaniuk's theorem completing partial Latin squares with fewer than $n$ filled cells
-7. Room squares and their existence for every odd side except three and five
+- Orthogonal arrays of strength $t$ and the Rao bound on their size: [The Rao bound for orthogonal arrays](rao-bound-for-orthogonal-arrays.md)
+- Equivalence of strength-two orthogonal arrays of index one with families of mutually orthogonal Latin squares and with transversal designs: [Latin squares, orthogonal arrays and transversal designs](orthogonal-arrays-and-transversal-designs.md)
+- Bush's bound on the number of columns of orthogonal arrays of index one: [The Bush bound for orthogonal arrays of index one](bush-bound-for-orthogonal-arrays.md), for strength at least two and at least two symbols
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Tarry's theorem that no two orthogonal Latin squares of order six exist
+2. The Bose–Shrikhande–Parker theorem: orthogonal Latin squares exist for every order except two and six; a part, a special case or a related result is on [MacNeish's product bound](macneish-product-bound.md)
+3. Smetaniuk's theorem completing partial Latin squares with fewer than $n$ filled cells
+4. Room squares and their existence for every odd side except three and five
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
