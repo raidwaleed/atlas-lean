@@ -21,6 +21,10 @@ $$
 \|Tf - Tg\|_\infty \le \beta \|f - g\|_\infty.
 $$
 
+## Remarks
+
+**Proof sketch.** For any $f, g \in B(X)$, write $f \le g + \|f - g\|_\infty$ pointwise. Monotonicity and discounting with $a = \|f - g\|_\infty \ge 0$ give $Tf \le T(g + a) \le Tg + \beta a$, hence $Tf - Tg \le \beta \|f - g\|_\infty$. Exchanging $f$ and $g$ yields $|(Tf)(x) - (Tg)(x)| \le \beta \|f - g\|_\infty$ for all $x \in X$, and taking the supremum over $x$ gives the contraction bound.
+
 ## Sources
 
 - Nancy L. Stokey, Robert E. Lucas Jr., and Edward C. Prescott, *Recursive Methods in Economic Dynamics*, Harvard University Press, 1989, [doi:10.2307/j.ctvjnrt76](https://doi.org/10.2307/j.ctvjnrt76), Section 3.2, Theorem 3.3 (p. 54).
