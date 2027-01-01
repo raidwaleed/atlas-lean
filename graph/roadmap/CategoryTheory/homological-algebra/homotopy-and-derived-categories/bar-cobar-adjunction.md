@@ -14,6 +14,10 @@ $$
 
 where $s\tau\colon\bar C\to s\bar A$ sends $c$ to $s(\tau(c))$; the sum is finite because $C$ is conilpotent. Both bijections are natural in $A$ for morphisms $\phi$ of augmented dg algebras and in $C$ for morphisms $\psi$ of coaugmented dg coalgebras between conilpotent ones, which act on twisting cochains by $\tau\mapsto\phi\circ\tau\circ\psi$. So $\Omega$, restricted to conilpotent coaugmented dg coalgebras, is left adjoint to $B$, with unit $\upsilon_C=g_{\iota_C}\colon C\to B\Omega C$ and counit $\epsilon_A=f_{\pi_A}\colon\Omega BA\to A$.
 
+## Remarks
+
+Derived here. The finite support of the sum for $g_\tau$ is independent of the Maurer–Cartan equation. For example, let $C = K\cdot 1 \oplus K\cdot h$ with both $1$ and $h$ grouplike, and $A = K \oplus K\cdot t$ with $|t| = 1$ and $t^2 = 0$. Give both objects zero differentials, coaugment $C$ by $1$, and augment $A$ by sending $t$ to zero. The normalized map $\tau(1) = 0$, $\tau(h-1) = t$ satisfies the Maurer–Cartan equation because $t^2 = 0$, while $\bar\Delta(h-1) = (h-1) \otimes (h-1)$. The sum for $g_\tau(h-1)$ therefore has the suspended pure tensor $(st)^{\otimes n}$ in every positive length. Each is nonzero over $K$: it is a tensor power of the basis vector $st$. Such a value is not in the ordinary direct-sum tensor coalgebra. A completed reconstruction requires [its separate continuous construction and hypotheses](completed-bar-cobar-constructions.md).
+
 ## Expansion
 
 A good expansion first checks the two bijections and the formulas for $f_\tau$ and $g_\tau$ against Chapter 2 of Loday and Vallette, where the section and page are still to be identified, with its signs translated to the cohomological grading used here. It then has a page for the bijection with algebra maps out of $\Omega C$, one for the bijection with coalgebra maps into $BA$, where conilpotence is used, and one for naturality, the unit and the counit.
