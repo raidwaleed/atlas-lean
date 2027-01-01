@@ -6,6 +6,12 @@ When a gene tree misses some species only because they were not sampled, the sta
 
 Let $ST(gt)$ be the [restriction](is-taxon-restriction.md) of $ST$ to $L(gt)$, with degree-2 nodes suppressed. Let $\mathcal M_R$ be the LCA mapping of $gt$ into $ST(gt)$, whose images are those of $\mathcal M$. The *standard loss count* is $L_{std}(gt, ST) = L(\mathcal M_R)$, the loss cost of $\mathcal M_R$ over $ST(gt)$.
 
+Explicitly, let $T = ST(gt)$. For an internal vertex $u$ of $gt$, let $a$ and $b$ be the numbers of edges of $T$ on the paths from $\mathcal M_R(u)$ down to the images of the two children of $u$. Then
+
+$$L_{std}(gt, ST) = \sum_{u \text{ internal}} F(u, T), \qquad F(u, T) = \begin{cases} (a - 1) + (b - 1) & \text{if } a > 0 \text{ and } b > 0,\\ a + b & \text{otherwise.} \end{cases}$$
+
+In the first case, $a - 1$ and $b - 1$ count the vertices of $T$ strictly between the ends of each path. The sum is the loss cost of $\mathcal M_R$ because $u$ is a duplication exactly when $a = 0$ or $b = 0$: if both are positive, the two paths start with different edges, since $\mathcal M_R(u)$ is the least common ancestor of the two images. All distances are measured in $T$, after restriction and suppression, not in $ST$.
+
 A [completion](is-completion.md) of $gt$ is a complete binary gene tree $t$ obtained by inserting every missing species, at least once and possibly several times. The insertion embeds $gt$ into $t$, preserving and reflecting ancestry and leaf labels, and labels every new leaf by a species missing from $gt$. A number $v$ is the [sampling loss count](is-samp-loss-count.md) $L_{samp}(gt, ST)$ if two conditions hold:
 - the LCA mapping of some completion has loss cost $v$ over $ST$;
 - $v$ is at most the loss cost of every reconciliation of every completion.
