@@ -50,12 +50,20 @@ $$
 $$
 
 the second for almost every $x$. A direction with $\lambda_k = 0$ contributes
-$-\sigma^{-2} \langle u_k, x - \mu \rangle u_k$ to the score and nothing to the denoiser. Wang and
-Vastola write the same formulas with the $D \times r$ matrix $U$ of the eigenvectors with
-$\lambda_k > 0$ and $\tilde{\Lambda}_\sigma = \operatorname{diag}(\lambda_k / (\lambda_k + \sigma^2))$
-over those $k$; since $\sum_{\lambda_k = 0} u_k u_k^{\mathsf{T}} = I - U U^{\mathsf{T}}$, the score
-is $-\sigma^{-2} (I - U \tilde{\Lambda}_\sigma U^{\mathsf{T}}) (x - \mu)$. The basis-free
+$-\sigma^{-2} \langle u_k, x - \mu \rangle u_k$ to the score and nothing to the denoiser. For the
+$D \times r$ matrix $U$ of the eigenvectors with $\lambda_k > 0$, where $r$ is the rank of $\Sigma$,
+$\sum_{\lambda_k = 0} u_k u_k^{\mathsf{T}} = I - U U^{\mathsf{T}}$; this turns the score into the
+form given under Remarks. The basis-free
 statements above need no eigenbasis, and the Woodbury identity is not needed in either form.
+
+## Remarks
+
+The source's claims beyond the statement above. In the notation of the spectral form, Wang and
+Vastola write the same formulas with $U$ and
+$\tilde{\Lambda}_\sigma = \operatorname{diag}(\lambda_k / (\lambda_k + \sigma^2))$ over the $k$ with
+$\lambda_k > 0$; the score is
+$-\sigma^{-2} (I - U \tilde{\Lambda}_\sigma U^{\mathsf{T}}) (x - \mu)$
+(Section 3.1, equations (12) and (13)).
 
 ## Informally uses
 
