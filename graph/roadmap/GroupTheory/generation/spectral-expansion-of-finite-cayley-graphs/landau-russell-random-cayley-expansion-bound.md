@@ -48,3 +48,4 @@ Landau and Russell (2004, Corollary 3) deduce that for every $\varepsilon \in (0
 ## Sources
 
 - Z. Landau and A. Russell, *Random Cayley graphs are expanders: a simple proof of the Alon–Roichman theorem*, Electron. J. Combin. 11(1) (2004), #R62, Theorem 2 and Corollary 3, [DOI: 10.37236/1815](https://doi.org/10.37236/1815).
+- The same paper, §2, Proposition 1, p. 4, citing Ahlswede and Winter, for the general background on operator concentration. The expansion above needs only the half-mean case.
