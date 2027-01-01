@@ -9,6 +9,16 @@ $$
 =1-\frac{\displaystyle\sum_{i=1}^n i\,p(r_i)-m(m+1)/2}{m(n-m)}.
 $$
 
+## Proof sketch
+
+Alexeev et al. (Lemma 1, proof in Appendix S1): The AUC is the fraction of (module, non-module) pairs in which the module vertex is ranked higher; if $R$ is the sum of the ranks of the $m$ module vertices, the number of misordered pairs is $R - m(m+1)/2$, so $\mathrm{AUC} = 1 - (R - m(m+1)/2)/(m(n-m))$. Linearity of expectation gives $E[R] = \sum_i i\,p(r_i)$, and by the rearrangement inequality this sum is smallest when larger $p(r_i)$ receive smaller ranks.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+The probabilities $p(r_i)$ are estimated by Markov chain Monte Carlo over connected subgraphs.
+
 ## Sources
 
 - N. Alexeev, J. Isomurodov, V. Sukhov, G. Korotkevich and A. Sergushichev, "Markov chain Monte Carlo for active module identification problem", BMC Bioinformatics 21 (Suppl. 6) (2020) 261, <https://doi.org/10.1186/s12859-020-03572-9>, PMCID PMC7672893. Lemma 1 (proof in Appendix S1).
