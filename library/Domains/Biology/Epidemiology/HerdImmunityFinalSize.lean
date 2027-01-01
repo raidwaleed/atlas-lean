@@ -883,7 +883,9 @@ maximum of `I` on `[0, ∞)`, with
 `I(t) = I(0) + S(0) - R⁻¹ (1 + log (R S(0)))`.
 
 When `R S(0) > 1`, setting `I(0) = 0` gives a constant solution above the threshold. Sereno et
-al., §2.1, take positive initial compartments with a small infected fraction.
+al., §2.1, take both `S(τ)` and `I(τ)` strictly positive throughout and start at
+`(S(0), I(0)) = (1 - ε, ε)` for a small `ε > 0`; the theorem here does not require this initial
+pair.
 
 `Domains.Biology.SIRPeak.peak_and_timeChange` states the same peak-height formula for the SIR
 module's `MathlibExt.Biology.Epidemiology.SIR.IsSolution` trajectories, together with a time-change
