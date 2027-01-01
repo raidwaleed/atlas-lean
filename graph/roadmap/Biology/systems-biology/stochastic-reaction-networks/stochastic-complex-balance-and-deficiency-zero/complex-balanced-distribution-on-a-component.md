@@ -14,11 +14,11 @@ $$\sum_{y \in \mathcal C_\Gamma} \kappa_{y\to y'}\, c^{y} = \sum_{y \in \mathcal
 
 where $c^y = \prod_i c_i^{y_i}$ and $\kappa_{y\to y'} = 0$ when $y \to y' \notin \mathcal R_\Gamma$. A normalizing constant is the positive number that makes a distribution on $\Gamma$ sum to one.
 
-**Theorem.** If an irreducible component $\Gamma$ carries a complex balanced stationary distribution, then $\mathcal G_\Gamma$ is weakly reversible. Under mass action, $\Gamma$ carries a complex balanced stationary distribution if and only if the deterministic $\Gamma$-system $(\mathcal G_\Gamma, \kappa_\Gamma)$ is complex balanced, and then
+**Theorem.** If an irreducible component $\Gamma$ carries a complex balanced stationary distribution, then $\mathcal G_\Gamma$ is weakly reversible. Under mass action, $\Gamma$ carries a complex balanced stationary distribution if the deterministic $\Gamma$-system $(\mathcal G_\Gamma, \kappa_\Gamma)$ is complex balanced, and then
 
 $$\pi_\Gamma(x) = M_\Gamma \prod_{i : S_i \in \mathcal S_\Gamma} \frac{c_i^{x_i}}{x_i!}, \qquad x \in \Gamma,$$
 
-with $c$ a positive complex balanced equilibrium of the $\Gamma$-system and $M_\Gamma$ a normalizing constant.
+with $c$ a positive complex balanced equilibrium of the $\Gamma$-system and $M_\Gamma$ a normalizing constant. The converse of the second statement fails in general: $\Gamma$ can carry a complex balanced stationary distribution while the deterministic $\Gamma$-system is not complex balanced.
 
 ## Sources
 

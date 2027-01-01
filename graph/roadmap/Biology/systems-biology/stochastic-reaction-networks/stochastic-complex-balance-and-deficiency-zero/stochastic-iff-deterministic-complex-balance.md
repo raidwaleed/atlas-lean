@@ -1,4 +1,4 @@
-# Stochastic iff deterministic complex balance
+# Deterministic complex balance implies stochastic complex balance
 
 This page compares the stochastic and the deterministic notions of complex balance for a whole reaction system. It asks what stochastic complex balance says about the network, how it relates under mass action to complex balance of the deterministic system, and what the stationary distributions then are.
 
@@ -18,7 +18,7 @@ $$\pi_\Gamma(x) = M_\Gamma \prod_{i=1}^{n} \frac{c_i^{x_i}}{x_i!}, \qquad x \in 
 
 where the normalizing constant $M_\Gamma$ is the positive number that makes $\pi_\Gamma$ sum to one on $\Gamma$.
 
-**Theorem.** A stochastically complex balanced system has a weakly reversible network. A mass-action system $(\mathcal G,\kappa)$ is stochastically complex balanced if and only if its deterministic mass-action system is complex balanced; then every irreducible component carries a unique stationary distribution, which is complex balanced and of the product-Poisson form with a positive complex balanced equilibrium $c$ of $(\mathcal G,\kappa)$.
+**Theorem.** A stochastically complex balanced system has a weakly reversible network. A mass-action system $(\mathcal G,\kappa)$ is stochastically complex balanced if its deterministic mass-action system is complex balanced; then every irreducible component carries a unique stationary distribution, which is complex balanced and of the product-Poisson form with a positive complex balanced equilibrium $c$ of $(\mathcal G,\kappa)$. The converse fails in general: a mass-action system can be stochastically complex balanced while its deterministic mass-action system is not complex balanced.
 
 ## Sources
 

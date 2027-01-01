@@ -18,12 +18,12 @@ These mirror the deterministic deficiency zero theorem: absence of positive equi
 ## Depends on
 
 - [Complex balanced distribution on a component](complex-balanced-distribution-on-a-component.md)
-- [Stochastic iff deterministic complex balance](stochastic-iff-deterministic-complex-balance.md)
+- [Deterministic complex balance implies stochastic complex balance](stochastic-iff-deterministic-complex-balance.md)
 - [Stochastic complex balance for all rates](stochastic-complex-balance-for-all-rates.md)
 
 ## Expansion
 
-Deficiency never increases on passing to subnetworks, so every $\Gamma$-network has deficiency zero. A path argument shows that if $y_1 \to \cdots \to y_q$ is a directed path and $x \ge y_1$, then $x + y_q - y_1$ is reachable from $x$; on a closed irreducible component this forces every active reaction to lie on a cycle, i.e. to be terminal, and a deficiency-zero network whose reactions are all reachable back is weakly reversible. A weakly reversible deficiency-zero $\Gamma$-system is complex balanced for every choice of rate constants, so the equivalence of stochastic and deterministic complex balance yields the product-form stationary law. For a non-weakly-reversible network, some reaction is non-terminal, so it cannot be active on a closed component, which excludes positive components.
+Deficiency never increases on passing to subnetworks, so every $\Gamma$-network has deficiency zero. A path argument shows that if $y_1 \to \cdots \to y_q$ is a directed path and $x \ge y_1$, then $x + y_q - y_1$ is reachable from $x$; on a closed irreducible component this forces every active reaction to lie on a cycle, i.e. to be terminal, and a deficiency-zero network whose reactions are all reachable back is weakly reversible. A weakly reversible deficiency-zero $\Gamma$-system is complex balanced for every choice of rate constants, so the implication from deterministic to stochastic complex balance yields the product-form stationary law. For a non-weakly-reversible network, some reaction is non-terminal, so it cannot be active on a closed component, which excludes positive components.
 
 ## Sources
 

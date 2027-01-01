@@ -29,18 +29,18 @@ open Domains.Biology.Biophysics.IrreducibleStateSpaces
 
 variable {S ρ : Type*} [Fintype S] [Fintype ρ]
 
-/-- **Stochastic iff deterministic complex balance.** Let `N` be a reaction network with
-finitely many species and reactions.
+/-- **Deterministic complex balance implies stochastic complex balance.** Let `N` be a reaction
+network with finitely many species and reactions.
 
 1. Let the intensities `lam` be nonnegative with `lam r x > 0` exactly when `N.src r ≤ x`. If
    the stochastic system is stochastically complex balanced (`IsStochasticallyComplexBalanced`:
    some irreducible component on which every reaction is active carries a complex balanced
    stationary distribution), then `N` is weakly reversible.
 2. Under mass action with positive rate constants `κ` (intensities `N.propensity κ`,
-   `κ r ∏_s x_s! / (x_s - src_s)!`, zero unless `N.src r ≤ x`), the stochastic system is
-   stochastically complex balanced if and only if the deterministic mass-action system is
-   complex balanced: some `c : S → ℝ` with all entries positive satisfies
-   `N.IsComplexBalanced κ c`.
+   `κ r ∏_s x_s! / (x_s - src_s)!`, zero unless `N.src r ≤ x`), if the deterministic
+   mass-action system is complex balanced, that is, some `c : S → ℝ` with all entries positive
+   satisfies `N.IsComplexBalanced κ c`, then the stochastic system is stochastically complex
+   balanced.
 3. In that case every irreducible component `Γ` (`IsIrreducibleStateSpace N (N.propensity κ)
    Set.univ Γ`) carries a unique stationary distribution: there is a `π` with
    `IsStationaryDistributionOn N (N.propensity κ) Γ π` (a nonnegative solution of the global
@@ -49,6 +49,10 @@ finitely many species and reactions.
    every `c` with all entries positive and `N.IsComplexBalanced κ c` there is `M > 0` with
    `π x = M * ∏_s c_s ^ x_s / x_s!` for all `x ∈ Γ` (the product-Poisson form; since `π` sums to
    `1` and vanishes off `Γ`, `M` is the normalizing constant).
+
+The converse of the implication in part 2 fails in general: the stochastic system can be
+stochastically complex balanced while the deterministic mass-action system is not complex
+balanced.
 
 On main, `StochasticCRNErgodicity.isStationaryMasterSolution_poissonWeight` gives, for mass
 action and a complex balanced `c`, the product-Poisson weights as a solution of the stationary
@@ -59,7 +63,7 @@ stoichiometric compatibility classes, where it does not depend on the choice of 
 `productWeight_stationary_of_isComplexBalanced` gives proportional weights,
 `∏_s c_s ^ x_s / x_s!`, when every species' source coefficients have greatest common divisor at
 most one. Complex balance on an irreducible
-component, uniqueness there, the converse and part 1 are not on main. Uniqueness uses that
+component, uniqueness there and part 1 are not on main. Uniqueness uses that
 complex balanced mass-action systems are non-explosive, so that an irreducible component
 carrying a stationary distribution is positive recurrent.
 
@@ -70,8 +74,8 @@ theorem_wanted stochastic_iff_deterministic_complexBalance (N : ReactionNetwork 
     (∀ lam : ρ → (S → ℕ) → ℝ, (∀ r x, 0 ≤ lam r x) → IsMassActionType N lam Set.univ →
       IsStochasticallyComplexBalanced N lam → N.IsWeaklyReversible) ∧
     ∀ κ : ρ → ℝ, (∀ r, 0 < κ r) →
-      (IsStochasticallyComplexBalanced N (N.propensity κ) ↔
-          ∃ c : S → ℝ, (∀ s, 0 < c s) ∧ N.IsComplexBalanced κ c) ∧
+      ((∃ c : S → ℝ, (∀ s, 0 < c s) ∧ N.IsComplexBalanced κ c) →
+          IsStochasticallyComplexBalanced N (N.propensity κ)) ∧
         ((∃ c : S → ℝ, (∀ s, 0 < c s) ∧ N.IsComplexBalanced κ c) →
           ∀ Γ : Set (S → ℕ), IsIrreducibleStateSpace N (N.propensity κ) Set.univ Γ →
             ∃ π, IsStationaryDistributionOn N (N.propensity κ) Γ π ∧
