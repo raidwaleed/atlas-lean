@@ -15,7 +15,7 @@ Let $P$ be a strict program in SSA form with interference graph $G$, with the li
 
 ## Proof depends on
 
-- [Greedy coloring along a perfect elimination order](greedy-coloring-along-a-perfect-elimination-or.md)
+- [Greedy coloring in the reverse of a perfect elimination order](greedy-coloring-along-a-perfect-elimination-or.md)
 
 ## Sources
 

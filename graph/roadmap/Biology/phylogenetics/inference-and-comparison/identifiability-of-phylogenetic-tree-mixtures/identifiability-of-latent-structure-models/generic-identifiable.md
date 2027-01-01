@@ -1,4 +1,4 @@
-# Generic identifiability of latent class models
+# Generic identifiability of latent class models under a size condition
 
 Let `M(r; k_1, …, k_p)` be a latent class model and let `S_1 ⊔ S_2 ⊔ S_3` be a partition of its
 observed variables into three nonempty parts, with `κ_t = ∏_{j ∈ S_t} k_j` and

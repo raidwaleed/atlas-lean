@@ -1,4 +1,4 @@
-# Greedy coloring along a perfect elimination order
+# Greedy coloring in the reverse of a perfect elimination order
 
 Let $G$ be a finite simple graph with a [perfect elimination order](perfect-elimination-orders-and-chordal-graphs.md) $v_1, \dots, v_n$. Coloring $v_n, v_{n-1}, \dots, v_1$ in this order, each with the least color not used by its already colored neighbors, uses exactly $\omega(G)$ colors, the size of the largest clique. Hence $\chi(G) = \omega(G)$.
 

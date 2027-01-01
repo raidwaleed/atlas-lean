@@ -19,7 +19,7 @@ None.
 These items of the list have a page; see there for the statement and its hypotheses:
 
 - Lovász's replication lemma: [Lovász's replication lemma](replication-lemma.md)
-- The perfection of chordal graphs: [Greedy coloring along a perfect elimination order](../../../../ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/register-allocation/greedy-coloring-along-a-perfect-elimination-or.md), applied to every induced subgraph with the induced order of its vertices
+- The perfection of chordal graphs: [Greedy coloring in the reverse of a perfect elimination order](../../../../ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/register-allocation/greedy-coloring-along-a-perfect-elimination-or.md), applied to every induced subgraph with the induced order of its vertices
 - Chvátal’s theorem that nonnegativity and clique inequalities describe the stable set polytope exactly for perfect graphs: [Perfect graphs are those with STAB = QSTAB](../../../graph-invariants-and-labelings/theta-function-of-a-graph/is-perfect-iff-stab-eq-qstab.md)
 - Perfection of graphs with no induced path on four vertices: [Perfection of cographs](cographs-are-perfect.md), for finite graphs
 - Chvátal's star cutset lemma for minimally imperfect graphs: [Chvátal's star cutset lemma](star-cutset-lemma.md)

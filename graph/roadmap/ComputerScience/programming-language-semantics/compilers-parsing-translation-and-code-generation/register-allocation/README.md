@@ -11,7 +11,7 @@ Assigning machine registers to the temporaries of a program. Graph-coloring allo
 - [Conservative coalescing after simplification](conservative-coalescing-after-simplification.md)
 - [George's coalescing criterion](george-s-coalescing-criterion.md)
 - [Perfect elimination orders and chordal graphs](perfect-elimination-orders-and-chordal-graphs.md)
-- [Greedy coloring along a perfect elimination order](greedy-coloring-along-a-perfect-elimination-or.md)
+- [Greedy coloring in the reverse of a perfect elimination order](greedy-coloring-along-a-perfect-elimination-or.md)
 - [Interference in strict SSA programs](interference-in-strict-ssa-programs.md)
 - [Interfering SSA variables have comparable definitions](interfering-ssa-variables-have-comparable-defi.md)
 - [The earlier of two interfering SSA variables is live at the later definition](the-earlier-of-two-interfering-ssa-variables.md)

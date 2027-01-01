@@ -1,4 +1,4 @@
-# ε-subgradients of a lower semicontinuous convex function exist
+# ε-subgradients exist at finite points of a proper lower semicontinuous convex function for ε > 0
 
 Let $X$ be a real normed space and let $f : X \to (-\infty, \infty]$ be convex, lower semicontinuous (every sublevel set $\{x : f(x) \le r\}$, $r \in \mathbb{R}$, is closed) and proper (not identically $+\infty$). Then for every $x$ with $f(x) < \infty$ and every $\varepsilon > 0$, the ε-subdifferential $\partial_\varepsilon f(x)$ is nonempty.
 
