@@ -31,6 +31,16 @@ for every bounded domain $\Omega\subset\mathbb R^n$ with smooth boundary. Here $
 - [Monotonicity of the integral almost everywhere](../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md)
 - [Integral of a constant on a set](../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md)
 
+## Proof sketch
+
+For $\varepsilon>0$ put $d(x)=\operatorname{dist}(x,\Omega)$, $A_\varepsilon=\{x:0<d(x)<\varepsilon\}$ and $u_\varepsilon=\max\{1-d/\varepsilon,0\}$. This cutoff is one on $\overline\Omega$, zero where $d\ge\varepsilon$, and compactly supported since $\Omega$ is bounded. It is $1/\varepsilon$-Lipschitz, so it belongs to $W^{1,1}(\mathbb R^n)$, and its weak gradient agrees almost everywhere with the classical gradient, whose Euclidean length is at most $1/\varepsilon$. At differentiability points where the value is zero or one the gradient vanishes, since those are global extrema. Hence $|\nabla u_\varepsilon|\le\varepsilon^{-1}\mathbf 1_{A_\varepsilon}$ almost everywhere, and the assumed inequality gives
+
+$$
+|\Omega|^{1/q}\le\|u_\varepsilon\|_q\le C\int|\nabla u_\varepsilon|\,dx\le C\,\frac{|A_\varepsilon|}{\varepsilon}.
+$$
+
+As $\varepsilon\downarrow0$, the volume of the **one-sided** collar $A_\varepsilon$ divided by its width tends to $\mathcal H^{n-1}(\partial\Omega)$: in outward normal coordinates the volume Jacobian tends uniformly to one. Since $1/q=(n-1)/n$, this is the stated bound, with the same $C$. The upper bound on the gradient of the cutoff is enough; no equality is needed.
+
 ## Sources
 
 - Juha Kinnunen, *Sobolev Spaces*, Aalto University, 2026 (PDF of 20 September 2026), [§3.1, Remark 3.9, exterior distance cutoff, p. 67](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=70); [gradient estimate, collar limit and transfer of the constant, p. 68](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=71). The exponent on the volume is $(n-1)/n$ as in the displayed estimate before the limit, not the reciprocal printed immediately after it.
