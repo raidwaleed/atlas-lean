@@ -14,17 +14,21 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. A uniquely complemented lattice that is modular, or is atomic, is a Boolean algebra (Birkhoff–Ward)
+- A uniquely complemented lattice that is modular is a Boolean algebra (Birkhoff–Ward): [Uniquely complemented modular lattices](uniquely-complemented-modular-lattices.md)
+- Every set with a symmetric irreflexive orthogonality relation gives a complete ortholattice of closed sets: [The ortholattice of closed sets of an orthogonality relation](ortholattice-of-closed-sets.md)
+- Equivalent forms of the orthomodular law, and the forbidden hexagon: [Equivalent forms of the orthomodular law in an ortholattice](equivalent-forms-of-the-orthomodular-law.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. A uniquely complemented lattice that is atomic is a Boolean algebra (Birkhoff–Ward)
 2. Dilworth's theorem that every lattice embeds in a uniquely complemented lattice
-3. Every set with a symmetric irreflexive orthogonality relation gives a complete ortholattice of closed sets
-4. Equivalent forms of the orthomodular law, and the forbidden hexagon
-5. Orthomodular lattices are unions of their maximal Boolean subalgebras
-6. The free orthomodular lattice on two generators has 96 elements
-7. Foulis's coordinatisation of orthomodular lattices by Baer $*$-semigroups
-8. Kalmbach's theorem that every lattice embeds in an orthomodular lattice
-9. Orthomodular posets, orthogonal sums and their representation as unions of Boolean blocks
+3. Orthomodular lattices are unions of their maximal Boolean subalgebras
+4. The free orthomodular lattice on two generators has 96 elements
+5. Foulis's coordinatisation of orthomodular lattices by Baer $*$-semigroups
+6. Kalmbach's theorem that every lattice embeds in an orthomodular lattice
+7. Orthomodular posets, orthogonal sums and their representation as unions of Boolean blocks
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
