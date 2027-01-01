@@ -14,6 +14,13 @@ If $u$ is an exhaustion, so is $M$: for every real $c$, the closure of $\{z\in U
 
 See [Complete Reinhardt domain](complete-reinhardt-domain.md) for Reinhardt domains, [Torus maxima of continuous functions on Reinhardt domains](torus-maxima-of-continuous-functions-on-reinhardt-domains.md) for the maximum over the torus and [Hartogs pseudoconvexity by a continuous exhaustion](hartogs-pseudoconvexity.md) for exhaustions.
 
+## Proof sketch
+
+One proof uses:
+
+- [Torus maxima of continuous functions on Reinhardt domains](torus-maxima-of-continuous-functions-on-reinhardt-domains.md)
+- [Monotonicity of the integral of integrable functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): comparison of angular means.
+
 ## Sources
 
 - The orbit maximum theorem is derived here. For the Reinhardt, complex-line and exhaustion conventions only: [Jiří Lebl, *Tasty Bits of Several Complex Variables*, version 4.5 (2026, §1.2, p. 25; §2.4, Definition 2.4.8, pp. 83–84; §2.5, Definition 2.5.3, p. 92)][lebl2026scv] (not read; unverified).

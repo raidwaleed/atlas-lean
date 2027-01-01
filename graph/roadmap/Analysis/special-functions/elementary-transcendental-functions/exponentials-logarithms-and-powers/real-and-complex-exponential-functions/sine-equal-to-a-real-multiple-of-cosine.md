@@ -12,7 +12,7 @@ See [Complex sine](complex-sine.md) and [Complex cosine](complex-cosine.md) for 
 
 ## Proof sketch
 
-The real arctangent satisfies $\tan\theta=\beta$ and $\cos\theta>0$. By [Sine of a complex difference](identities-for-complex-sine-and-cosine/sine-of-a-complex-difference.md), [Complex sine on the real axis](identities-for-complex-sine-and-cosine/complex-sine-on-the-real-axis.md) and [complex cosine on the real axis](identities-for-complex-sine-and-cosine/complex-cosine-on-the-real-axis.md), $\sin z=\beta\cos z$ is therefore equivalent to $\sin(z-\theta)=0$, and [Zeros of the complex sine](zeros-of-the-complex-sine.md) gives the solutions.
+The real arctangent satisfies $\tan\theta=\beta$ and $\cos\theta>0$. By [Sine of a complex difference](identities-for-complex-sine-and-cosine/sine-of-a-complex-difference.md), [Complex sine on the real axis](identities-for-complex-sine-and-cosine/complex-sine-on-the-real-axis.md) and [complex cosine on the real axis](identities-for-complex-sine-and-cosine/complex-cosine-on-the-real-axis.md), $\sin z=\beta\cos z$ is therefore equivalent to $\sin(z-\theta)=0$, and [Zeros of the complex sine](zeros-of-the-complex-sine.md) gives the solutions. [Sum of squares of complex sine and cosine](identities-for-complex-sine-and-cosine/sum-of-squares-of-complex-sine-and-cosine.md) gives the last remark, that $\cos z\ne0$ at every solution.
 
 ## Sources
 
