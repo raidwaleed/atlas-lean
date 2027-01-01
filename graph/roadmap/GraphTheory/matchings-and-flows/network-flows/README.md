@@ -16,4 +16,6 @@ Mathematics Subject Classification (MSC2020): 05C21.
 - [Demand balance on arc networks](arc-network-demand/README.md)
 - [Nonnegativity of a transfer step](nonneg-transfer-step.md)
 - [Parity and existence of terminal joins](t-join-cut-parity-and-existence.md)
+- [Minimal T-joins are unions of edge-disjoint paths pairing the vertices of T](minimal-t-joins-as-edge-disjoint-paths.md)
+- [Minimum-weight T-joins via minimum-weight perfect matchings](minimum-weight-t-joins-via-perfect-matchings.md)
 - [Multicommodity flows and metric duality](multicommodity-metric-duality/README.md)

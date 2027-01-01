@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/maximum-matchings-blossoms-and-gallai-edmonds/gallai-edmonds-set-a-attains-the-tutte-berge-minimum.md"}], "id": "af_30f06d8bd44d0ed539dae16c", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matching.GallaiEdmonds.gallaiEdmonds_canonical_witness"}}]}

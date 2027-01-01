@@ -6,6 +6,8 @@ Maximum matchings in general graphs: augmenting paths and Berge's lemma, blossom
 - [Endpoint deletion in matchings](endpoint-deletion-in-matchings/README.md)
 - [Edges in maximum matchings](edges-in-maximum-matchings/README.md)
 - [Gallai-Edmonds Structure and Blossoms](gallai-edmonds-structure-and-blossoms/README.md)
+- [Strict surplus of the Gallai–Edmonds set A(G)](strict-surplus-of-the-gallai-edmonds-set-a.md)
+- [The Gallai–Edmonds set A(G) attains the Tutte–Berge minimum](gallai-edmonds-set-a-attains-the-tutte-berge-minimum.md)
 - [Alternating path levels in the Micali–Vazirani matching algorithm](alternating-path-levels/README.md)
 - [Blossom contraction in Edmonds' matching algorithm](blossom-contraction/README.md)
 - [Factor-critical graphs](factor-critical-lifting/README.md)
