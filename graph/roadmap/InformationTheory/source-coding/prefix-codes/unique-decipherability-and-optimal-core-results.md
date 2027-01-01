@@ -14,16 +14,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Sardinas–Patterson test for unique decipherability
-2. Defect theorem for finite sets of words that are no code
-3. Recognisable codes: maximal and complete codes agree, with Bernoulli measure one
-4. Bifix codes and the degree of a maximal bifix code
-5. Optimal codes with a bound on the word length by the package-merge algorithm
-6. Bound of Golomb, Gordon and Welch on the size of a comma-free code
-7. Eastman's comma-free codes of odd word length that attain the bound
-8. Fix-free codes exist when the Kraft sum is at most one half
+- Sardinas–Patterson test for unique decipherability: [The Sardinas–Patterson test](sardinas-patterson-test.md), for finite sets of nonempty words
+- Defect theorem for finite sets of words that are no code: [The defect theorem for finite sets of words](defect-theorem.md)
+- Bound of Golomb, Gordon and Welch on the size of a comma-free code: [The Golomb–Gordon–Welch bound for comma-free codes](comma-free-code-bound.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Recognisable codes: maximal and complete codes agree, with Bernoulli measure one
+2. Bifix codes and the degree of a maximal bifix code
+3. Optimal codes with a bound on the word length by the package-merge algorithm
+4. Eastman's comma-free codes of odd word length that attain the bound
+5. Fix-free codes exist when the Kraft sum is at most one half
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
