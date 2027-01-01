@@ -1,29 +1,25 @@
-# Generic periodicity of the Beslon–Mazet–Soula spiking network
+# Distance to the threshold of the Beslon–Mazet–Soula network for generic parameters
 
-**Model (BMS).** Fix $N$ neurons, a synaptic weight matrix $W=(W_{ij})$, a threshold $\theta>0$, a leak $\gamma\in[0,1)$ and constant external currents $I^{\mathrm{ext}}_i$. With $Z(x)=\mathbf 1_{\{x\ge\theta\}}$ the firing indicator, membrane potentials evolve synchronously in discrete time by
+Fix a number $N\ge1$ of neurons, a threshold $\theta>0$ and a leak rate $0\le\gamma<1$. For synaptic weights $W=(W_{ij})\in\mathbb R^{N\times N}$ and external currents $I^{\mathrm{ext}}\in\mathbb R^N$, let $F$ be the [update map](beslon-mazet-soula-update-map.md) of the Beslon–Mazet–Soula network with these parameters, and let $d(\Omega,\mathcal S)$ be the [distance of its ω-limit set to the threshold](distance-of-the-beslon-mazet-soula-omega-limit-set-to-the-threshold.md): the infimum of $|F^t(y)_i-\theta|$ over the points $y$ of the ω-limit set $\Omega$, the times $t\ge0$ and the neurons $i$.
 
-$$
-V_i(t+1)=\gamma V_i(t)\big(1-Z[V_i(t)]\big)+\sum_{j=1}^N W_{ij}Z[V_j(t)]+I^{\mathrm{ext}}_i,\qquad i=1,\dots,N .
-$$
+Then the set of parameters
 
-A neuron that fires is reset (its leaky memory is erased) and every neuron receives the synaptic input of the neurons that fired. On each cell of the partition by firing pattern $\eta\in\{0,1\}^N$ the map is affine with diagonal linear part $\gamma(1-\eta_i)$, hence a contraction; the only source of complexity is the singularity set $\mathcal S=\{V:\ V_i=\theta\ \text{for some } i\}$.
+$$\{(W,I^{\mathrm{ext}})\in\mathbb R^{N\times N}\times\mathbb R^N:\ d(\Omega,\mathcal S)=0\}$$
 
-Let $\Omega$ be the $\omega$-limit set of the absorbing phase space, $d(\Omega,\mathcal S)=\inf_{V\in\Omega}\inf_{t\ge0}\min_i|V_i(t)-\theta|$ its distance to the threshold, and $V^{\sup}=\max_i\sup_{V}\limsup_{t\to\infty}V_i(t)$ the largest asymptotic potential. An orbit is a **ghost orbit** if some neuron never fires along it but $\limsup_t V_i(t)=\theta$.
+is meagre, that is, contained in a countable union of nowhere dense sets, and has Lebesgue measure zero.
 
-**Theorem (asymptotic trichotomy; Cessac 2007, section on the general structure of the asymptotic dynamics).** Exactly one of the following holds.
+See [Stable periodic regime of the Beslon–Mazet–Soula network](stable-periodic-regime-of-the-beslon-mazet-soula-network.md) and [Eventually periodic raster plots of the Beslon–Mazet–Soula network at positive distance to the threshold](eventually-periodic-raster-plots-of-the-beslon-mazet-soula-network.md) for the dynamics when $d(\Omega,\mathcal S)>0$, and [Stable periodic limit sets and eventually periodic raster plots of the Beslon–Mazet–Soula network for generic parameters](eventually-periodic-dynamics-of-the-beslon-mazet-soula-network-for-generic-parameters.md) for the consequences.
 
-1. **Neural death:** $V^{\sup}<\theta$. Then $V^{\sup}=\max_i I^{\mathrm{ext}}_i/(1-\gamma)$, $d(\Omega,\mathcal S)=\theta-V^{\sup}$, and $\Omega$ is a single fixed point with all neurons quiescent.
-2. **Stable periodic regime:** $d(\Omega,\mathcal S)>0$ and $V^{\sup}>\theta$. Then $\Omega$ is a finite union of stable periodic orbits of finite period, and each orbit is coded one-to-one by its raster plot.
-3. **Unstable periodic regime ("edge of chaos"):** $d(\Omega,\mathcal S)=0$, which forces $V^{\sup}\ge\theta$. The system shows a weak form of sensitivity to initial conditions and $\Omega$ may contain ghost orbits.
+## Remarks
 
-**Theorem (genericity; Cessac 2007, section on two theorems about the structure of the ω-limit set).** The set of parameters $(W,I^{\mathrm{ext}})$ for which $d(\Omega,\mathcal S)=0$ is non-generic, both topologically (contained in the complement of a countable intersection of open dense sets) and in Lebesgue measure. Hence for generic parameters the BMS network is eventually periodic: a finite automaton whose spike train is a deterministic function of finitely many past firing patterns, although periods and transients can be astronomically long near the edge of chaos.
-
-**Random synapses.** For i.i.d. Gaussian weights with mean $0$ and variance $C^2/N$ and no external current, numerics show $d(\Omega,\mathcal S)$ collapsing toward $0$ across a critical line in the $(C,\gamma)$ plane, sharpening as $N$ grows: the "chaotic" regime reported for this model is a regime of exponentially long periodic orbits, numerically indistinguishable from chaos at finite observation times.
+The source's claims beyond the statement above. For independent Gaussian weights with mean $0$ and variance $C^2/N$ and no external current, the source reports numerical results in which $d(\Omega,\mathcal S)$ comes close to $0$ across a line in the $(C,\gamma)$ plane, more sharply for larger $N$. It interprets the regime that had been called chaotic for this model as a regime of periodic orbits with exponentially long periods, which over finite numerical observation times can look like chaos.
 
 ## Proof sketch
 
-If $V^{\sup}<\theta$ nobody fires asymptotically and the affine contraction $V_i\mapsto\gamma V_i+I^{\mathrm{ext}}_i$ converges to $I^{\mathrm{ext}}_i/(1-\gamma)$. When the asymptotic dynamics stays a positive distance from the threshold, small perturbations never change the firing pattern, so nearby orbits share raster plots and the contraction collapses each admissible pattern sequence onto a periodic orbit; finitely many patterns are admissible because a neuron that fires has its past erased. A configuration with $d(\Omega,\mathcal S)=0$ requires some orbit to land exactly on, or accumulate on, the hyperplanes $V_i=\theta$; since $V_i(t)$ is an explicit affine function of $(W,I^{\mathrm{ext}})$ along a fixed pattern sequence, this imposes countably many codimension-one conditions on the parameters, which is a meagre, null set.
+Fix an initial vector, a time $t\ge1$ and the firing patterns at the times $0,\dots,t-1$. For the parameters whose orbit has these patterns, the $i$-th entry of $F^t(V)$, where $V$ is the initial vector, is given by one affine function of $(W,I^{\mathrm{ext}})$, in which the coefficient of $I^{\mathrm{ext}}_i$ is at least $1$. So the parameters for which this entry equals $\theta$ lie on a hyperplane of the parameter space, which is nowhere dense and has measure zero.
+
+This step treats one initial vector and one pattern sequence. A proof has to control all of them together, and also the case in which the numbers $|F^t(y)_i-\theta|$ become arbitrarily small without being zero.
 
 ## Sources
 
-- B. Cessac, "A discrete time neural network model with spiking neurons", *Journal of Mathematical Biology* 56 (2007), 311–345, <https://doi.org/10.1007/s00285-007-0117-3>. Preprint version: arXiv:0706.0077 (2007), sections "Asymptotic dynamics" (general structure of the asymptotic dynamics; two theorems about the structure of the ω-limit set; ghost orbits) and "Discussion" (random synapses), <https://doi.org/10.48550/arXiv.0706.0077>.
+- B. Cessac, "A discrete time neural network model with spiking neurons", *Journal of Mathematical Biology* 56 (2007), 311–345, <https://doi.org/10.1007/s00285-007-0117-3>. Preprint version: arXiv:0706.0077 (2007), section on two theorems about the structure of the ω-limit set, Theorem 3, for parameters in a compact set, and section "Discussion" (random synapses), <https://doi.org/10.48550/arXiv.0706.0077>.
