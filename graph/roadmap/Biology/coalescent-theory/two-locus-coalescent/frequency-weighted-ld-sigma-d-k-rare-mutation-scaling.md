@@ -19,7 +19,7 @@ $$\theta=2N\mu,\quad \rho=2NRf_0,\quad \gamma_i=2Ns_if_0\ (i=A,B,\epsilon),$$
 and to leading order in $\theta$ and $f_0$:
 
 1. The weighted single-locus law is the frequency spectrum of a deleterious mutation with $\gamma^*=\gamma+1$: $p(f\mid f_0)\approx 2N\mu\, e^{-2Nsf-f/f_0}/f$, so $\langle f_Af_B\,e^{-(f_A+f_B)/f_0}\rangle\approx\theta^2f_0^2/[(1+\gamma_A)(1+\gamma_B)]$.
-2. **Scaling collapse:** if $\gamma_A+\gamma_B+\gamma_\epsilon+\rho>0$ (assumed here; source not consulted), $\sigma_d^k(f_0)\,f_0^{1-k}\approx\Sigma_d^k(\gamma_A,\gamma_B,\gamma_\epsilon,\rho)$, a dimensionless function independent of $\mu$, given by
+2. **Scaling collapse:** whenever the integral below converges (assumed here; source not consulted), $\sigma_d^k(f_0)\,f_0^{1-k}\approx\Sigma_d^k(\gamma_A,\gamma_B,\gamma_\epsilon,\rho)$, a dimensionless function independent of $\mu$, given by
 
 $$\Sigma_d^k=-\delta_{k,1}+(1+\gamma_A)(1+\gamma_B)\int_0^\infty\psi_k(\tau)\big[\Phi_A(\tau)+\Phi_B(\tau)+\rho\,\Phi_A(\tau)\Phi_B(\tau)\big]\,d\tau,$$
 
