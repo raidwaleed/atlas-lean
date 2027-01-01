@@ -16,6 +16,8 @@ Pages needed, for real reductive groups in Sun and Zhu's sense: the quotient of 
 
 The source's claims beyond the statement above. If, under the same conditions, every such $f$ vanishes, then the product of the two dimensions is $0$ (Theorem 2.3 (b), p. 6). For a reductive closed subgroup $G'$ of $G$ with $\sigma(G') = G'$ such that every tempered generalized function on $G$ invariant under conjugation by $G'$ is invariant under $x \mapsto x^{\sigma}$, the $G'$-invariant continuous bilinear functionals on $V \times V'$ form a space of dimension at most one for every irreducible Casselman–Wallach representation $V$ of $G$ and $V'$ of $G'$ (Corollary 2.5, p. 7). The source credits the original criterion to Gelfand and Kazhdan in the non-archimedean case and lists earlier versions for real reductive groups by Shalika, Kostant, Yamashita, and Aizenbud, Gourevitch and Sayag (Remark 2.4, p. 6).
 
+Derived here: the inverse on $\chi_2$ matters. For $G = \mathrm{U}(2)$, both $S_i$ its centre, $\chi_1(z) = z$ and $\chi_2(z) = z^{-1}$, the law $f(xs) = \chi_2(s) f(x)$ would admit only $f = 0$, while for the standard representation and its dual both spaces of homomorphisms have dimension $2$.
+
 ## Depends on
 
 - [Schwartz functions and densities on a real reductive group](schwartz-functions-on-a-real-reductive-group.md)
