@@ -16,6 +16,12 @@ $$
 
 Thus the polynomial $f$ is fixed in advance; it is the generator $y$ and the value $u$ that are chosen for the extension.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+The root set of a monic separable additive polynomial of degree $p^n$ is an $n$-dimensional $\mathbb F_p$-subspace of $\bar k$, whether or not it is contained in $k$ (Proposition 2.1, v1, p. 2).
+
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md), [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) and [Every field has an algebraic closure](../../../extensions-and-closure/algebraic-closures/algebraic-closure-existence.md), for the coefficient field, polynomial and ambient field of its roots.
