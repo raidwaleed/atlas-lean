@@ -25,6 +25,8 @@ $$\hat N = \frac{\binom{n}{m}}{\binom{n_{\mathrm{obs}}}{m}}\,\tilde N \qquad (\h
 - Preferential attachment, where the graph starts from a fixed finite simple graph with at least $k$ nodes of positive degree, and each new node is joined to $k$ different old nodes, drawn one after the other with probability proportional to their degrees, for a fixed $k\ge1$.
 - Full duplication, where the graph starts from a fixed finite simple graph with at least one link and each new node is joined to all neighbours of an old node chosen uniformly.
 
+For a motif on zero nodes, the original and sampled counts both equal $f(A[\varnothing])$, and the scaling factor is $\binom n0/\binom{n_{\mathrm{obs}}}0=1$. Thus $\hat N=N$ for every sample, and the expectation formula in item 1 extends to $m=0$.
+
 ## Depends on
 
 - [Binomial distribution of a sum of i.i.d. Bernoulli variables](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/bernoulli-sum-pmf-iid.md)
