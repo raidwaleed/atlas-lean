@@ -18,6 +18,10 @@ For the vector of the distances of all $e = \binom{m}{2}$ unordered pairs of $m 
 
 The normalising constant $e!\,\sigma^{e-1}$ and, for $e \ge 2$, the gamma law with shape $e-1$ belong to the law on the whole torus. For $m \ge 3$ taxa this law gives the set of trees probability zero, and the set is not invariant under translations; so a law on this set needs its own reference measure, and its normalising constant and the law of the distance depend on that measure. For three taxa the torus has dimension two and the set consists of the three rays of the classes of $(-t,0,0)$, $(0,-t,0)$, $(0,0,-t)$ with $t\ge0$. With centre $0$ and the measure $dt$ on each ray, the integral of $\exp(-d_{\mathrm{tr}}(x,0)/\sigma)$ over the set scales as $\sigma$, while on the torus it is $6\sigma^2$ and scales as $\sigma^2$.
 
+The source's claims beyond the statement above. The source notes, before its Proposition 4, that the argument from homogeneity for the gamma law does not apply to distributions on the space of ultrametric trees; this is right for $m \ge 3$ taxa, a centre other than the class of $0$ and a reference measure whose support is the whole set of trees, since not every scaling about such a centre maps the set of trees into itself.
+
+With centre $0$ and the measure $dt$ on the three rays above the argument does apply.
+
 ## Sources
 
 - G. Aliatimis, R. Yoshida, B. Boyacı, J. A. Grant, *Tropical logistic regression model on space of phylogenetic trees*, Bull. Math. Biol. 86 (2024), 99 (Definition 1, Proposition 1, Theorem 5 in Appendix B, Eq. (6), Propositions 3–4, Corollary 1, Appendix A). <https://doi.org/10.1007/s11538-024-01327-8> (PMCID: PMC11219468)
