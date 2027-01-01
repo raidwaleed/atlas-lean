@@ -50,8 +50,10 @@ variable {RF : DerivedCategory A ⥤ DerivedCategory B}
   [(G.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).HasPointwiseRightDerivedFunctor
     (HomotopyCategory.quasiIso B (ComplexShape.up ℤ))]
 
-/-- The canonical comparison for two unbounded right derived functors is invertible when
-the first functor sends K-injective complexes to K-injective complexes. -/
+/-- Suppose that every cochain complex in `A` has a quasi-isomorphism to a
+K-injective complex and that the second functor has a pointwise right derived functor.
+If the first functor sends K-injective complexes to K-injective complexes, the
+canonical comparison for the two unbounded right derived functors is invertible. -/
 theorem isIso_rightDerivedFunctorComp_of_preservesKInjective
     (hA : ∀ K : CochainComplex A ℤ, ∃ (I : CochainComplex A ℤ) (a : K ⟶ I),
       I.IsKInjective ∧ QuasiIso a)
