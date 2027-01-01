@@ -2,9 +2,9 @@
 
 Let $H$ be a real Hilbert space, let $\mu$ be a real number and let $L$ be a real number or $+\infty$. When $0 \le \mu < L$, the class $\mathcal{F}_{\mu, L}(H)$ of smooth strongly convex functions consists of the functions $f \colon H \to \mathbb{R} \cup \{+\infty\}$ such that:
 
-- $f$ is proper, that is, $f(x) < +\infty$ for some $x \in H$, and lower semicontinuous, that is, the set $\{(x, t) \in H \times \mathbb{R} : f(x) \le t\}$ is closed;
+- $f$ is proper, that is, $f(x) < +\infty$ for some $x \in H$ (its effective domain $\operatorname{dom} f := \{x \in H : f(x) < +\infty\}$ is nonempty), and lower semicontinuous, that is, the set $\{(x, t) \in H \times \mathbb{R} : f(x) \le t\}$ is closed;
 - $f - \frac{\mu}{2}\|\cdot\|^2$ is convex on $H$, that is, the set $\{(x, t) \in H \times \mathbb{R} : f(x) \le t + \frac{\mu}{2}\|x\|^2\}$ is convex;
-- if $L < \infty$, then $f(x) < +\infty$ for every $x \in H$, $f$ is Fréchet differentiable on $H$, and its gradient $\nabla f \colon H \to H$ is $L$-Lipschitz continuous, meaning $\|\nabla f(x) - \nabla f(y)\| \le L\|x - y\|$ for all $x, y \in H$.
+- if $L < \infty$, then $\operatorname{dom} f = H$, that is, $f(x) < +\infty$ for every $x \in H$, $f$ is Fréchet differentiable on $H$, and its gradient $\nabla f \colon H \to H$ is $L$-Lipschitz continuous, meaning $\|\nabla f(x) - \nabla f(y)\| \le L\|x - y\|$ for all $x, y \in H$.
 
 If $L = \infty$, no differentiability or smoothness condition is imposed. When $0 \le \mu < L$ fails, the class of smooth strongly convex functions with these parameters is empty by convention.
 
