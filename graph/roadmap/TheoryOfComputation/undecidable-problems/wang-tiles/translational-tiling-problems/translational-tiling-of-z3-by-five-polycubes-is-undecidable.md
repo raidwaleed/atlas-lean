@@ -8,6 +8,10 @@ The five shapes are part of the input; the theorem does not say that one fixed s
 
 In the reduction, a Wang tile set with fewer than three tiles is padded to three by adding tiles whose four edge colors are globally fresh and pairwise distinct; no added tile can match a neighbor along any edge, so it cannot occur in a valid tiling, and the padding preserves tileability.
 
+## Remarks
+
+**A target of this page, not a result:** the same problem for real translations. Identify each polycube with the union of its closed unit cubes in $\mathbb R^3$, which are glued face to face. Show that $\mathbb R^3$ can be tiled by translated copies of polycubes from $P$, with arbitrary real translations and disjoint interiors, if and only if $\mathbb Z^3$ can be tiled as above. Then no algorithm decides whether five given polycubes tile $\mathbb R^3$ by translations either.
+
 ## Depends on
 
 - [Translational tilings by finitely many tiles](translational-tilings-by-finitely-many-tiles.md)
