@@ -176,8 +176,15 @@ private def perm0231 : Equiv.Perm (Fin 4) :=
 all natural numbers `n` and `t` with `1 ≤ t ≤ n`, every partition of `S_n` into `t`-cosets refines
 some partition of `S_n` into `(t − 1)`-cosets.
 
+An earlier answer is by Gábor Tardos: Friedgut (Oberwolfach Reports 13, Report 22/2016,
+p. 1217) reports an unrefereed counterexample by Tardos to the version for each fixed `t` and all
+sufficiently large `n`. It also refutes the statement above. The counterexample proved here is a
+small case, `n = 4` and `t = 2`; the version for each fixed `t` and all sufficiently large `n` is
+not treated here. This file makes no claim to be first.
+
 Source: E. Friedgut, open problem in Oberwolfach Report 18/2013 (Combinatorics and
-Probability). -/
+Probability); E. Friedgut, Partitioning the symmetric group into cosets, Oberwolfach Reports 13
+(2016), Report 22/2016, p. 1217, https://doi.org/10.4171/owr/2016/22. -/
 public theorem conjecture_refuted : ¬ conjecture := by
   intro hconj
   obtain ⟨Q, ⟨hQ_coset, hQ_disj, _⟩, hRef⟩ :=

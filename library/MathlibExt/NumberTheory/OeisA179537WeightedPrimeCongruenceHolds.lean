@@ -686,6 +686,11 @@ end Helpers
 /-- Zhi-Wei Sun, July 17, 2010. Source clause 4: for every prime p, ∑_{k<p} (42k + 37)(−1)^k a(k) ≡
 p(21(p/7) + 16) (mod p²), with (p/7) the Legendre symbol (0 at p = 7).
 
+Earlier claimed proofs, neither refereed: a Lean proof listed as solved on 26 November 2026 at
+https://glimmerindex.com/proofs/oeis-a179537-conjecture4 (not read; unverified), and the preprint
+"The prime congruence in Sun's A179537 conjecture", December 2026,
+https://hexagonmath.org/2612.04000 (not read; unverified). This file makes no claim to be first.
+
 Moved from `OpenConjectures/NumberTheory/OeisA179537`. -/
 public theorem weightedPrimeCongruence_holds : weightedPrimeCongruence
     := by
