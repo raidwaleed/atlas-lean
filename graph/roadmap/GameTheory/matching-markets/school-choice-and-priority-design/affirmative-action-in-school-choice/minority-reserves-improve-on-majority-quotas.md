@@ -1,16 +1,20 @@
-# Minority reserves improve on majority quotas
+# Minority reserves and matchings stable under majority quotas
 
-In a school-choice problem with minority and majority students, let majority quotas $q^M$ and minority reserves $r^m$ satisfy $r^m_c = q_c - q^M_c$ for every school $c$. If a matching $\mu$ is stable under the majority quotas $q^M$, then either $\mu$ is stable under the minority reserves $r^m$, or some matching that is stable under the minority reserves $r^m$ Pareto dominates $\mu$ (every student weakly prefers it, and some student strictly).
+Take the school-choice model of the page [School choice with majority quotas and minority reserves](school-choice-with-minority-reserves.md), with minority students $S^m$, majority students $S^M$ and capacities $q_c$. Let majority quotas $q^M$ and minority reserves $r^m$ satisfy $r^m_c = q_c - q^M_c$ for every school $c$. Stability under the majority quotas, individual rationality and Pareto domination are those of that page.
 
-The stability notions are those of [School choice with majority quotas and minority reserves](school-choice-with-minority-reserves.md).
+A matching $\mu$ is called stable under the minority reserves $r^m$ here if it is individually rational and, for every student $s$ and every school $c$ with $c \succ_s \mu(s)$, $|\mu(c)| = q_c$ and one of the following holds:
 
-## Depends on
+- (i) $s \in S^m$, $s' \succ_c s$ for all $s' \in \mu(c)$, and either $|\mu(c) \cap S^m| \ge r^m_c$ or $\mu(c) \subseteq S^m$;
+- (ii) $s \in S^M$, $|\mu(c) \cap S^m| > r^m_c$ and $s' \succ_c s$ for all $s' \in \mu(c)$;
+- (iii) $s \in S^M$, $|\mu(c) \cap S^m| \le r^m_c$ and $s' \succ_c s$ for all $s' \in \mu(c) \cap S^M$.
 
-- [School choice with majority quotas and minority reserves](school-choice-with-minority-reserves.md)
+**Theorem.** If a matching $\mu$ is stable under the majority quotas $q^M$, then either $\mu$ is stable under the minority reserves $r^m$, or some matching that is stable under the minority reserves $r^m$ Pareto dominates $\mu$ (every student weakly prefers it, and some student strictly).
 
-## Proof depends on
+## Remarks
 
-None beyond the statement prerequisites: the source proves it with an improvement algorithm that starts from $\mu$ and repeatedly fills an empty seat that some student prefers, giving minority applicants precedence up to the reserve, and shows that the result is stable under the minority reserves.
+The source's claims beyond the statement above. The theorem also holds for stability under the minority reserves as on the page on the model, whose condition (i) does not have the last clause, that $|\mu(c) \cap S^m| \ge r^m_c$ or $\mu(c) \subseteq S^m$. The source proves it with an improvement algorithm that starts from $\mu$ and repeatedly fills an empty seat that some student prefers, giving minority applicants precedence up to the reserve, and shows that the result is stable under the minority reserves in the sense of the page on the model.
+
+Derived here: a matching that is stable under the minority reserves in the sense above is also stable in the sense of the page on the model, so this form follows from the theorem above.
 
 ## Sources
 
