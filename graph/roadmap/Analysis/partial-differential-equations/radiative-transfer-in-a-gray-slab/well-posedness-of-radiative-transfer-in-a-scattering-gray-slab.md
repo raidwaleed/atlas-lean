@@ -11,19 +11,29 @@ $$\mu\,\frac{\partial I}{\partial\tau} + I = (1 - \omega)I_b(\tau) + \frac{\omeg
 with $I(0, \mu) = I^-(\mu)$ for almost every $\mu > 0$ and $I(\tau_0, \mu) = I^+(\mu)$ for almost every $\mu < 0$. The source iteration that solves the transport equation with the previous iterate in the scattering integral
 converges to it in $L^\infty$, with error decreasing at least by the factor $\omega$ per step.
 
+The theorem does not cover nongray media, anisotropic scattering or coupling to the energy equation.
+
 ## Depends on
 
-None.
+- [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md), for the source and inflow data.
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md), for the intensity and its essential supremum norm at $p=\infty$.
+- [Absolutely continuous function on an interval](../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md), for the depth profiles at fixed direction.
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md), for the angular integral over $[-1,1]$.
 
 ## Proof depends on
 
-- [Fixed points of maps contracting on a complete invariant set](../../fixed-point-theory/banach-contraction-principle/exists-fixed-point-in-complete-invariant-set.md)
-
-## Expansion
-
-- Prove that if $f$ is a $K$-contraction on a complete extended metric space with $K < 1$ and $x$ has finite distance to $f(x)$, then $f$ admits a fixed point $y$ to which the iterates $f^{[n]}(x)$ converge with $\operatorname{edist}(f^{[n]}(x), y) \le \operatorname{edist}(x, f(x))\, K^n / (1 - K)$ ([Fixed points of maps contracting on a complete invariant set](../../fixed-point-theory/banach-contraction-principle/exists-fixed-point-in-complete-invariant-set.md), with $s$ the whole space).
-
-Write the solution for each source along characteristics, holding the inflow fixed. Show that the sup norm of the difference of the two angular averages is at most the sup norm of the source difference. Multiplying by $\omega<1$ gives the contraction needed for the Banach fixed-point theorem. Nongray media, anisotropic scattering and coupling to the energy equation are separate nodes.
+- [Strong measurability of a parameter-dependent Bochner integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/strong-measurability-of-a-parameter-dependent-bochner-integral.md), for measurability of the ray integrals and angular averages.
+- [Almost-everywhere properties pass to almost every section](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/almost-everywhere-properties-pass-to-almost-every-section.md), for bounds and equality almost everywhere on angular sections.
+- [Product measure by horizontal sections](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-measure-horizontal.md), for equality on the slab from equality on almost every ray.
+- [Absolute continuity of a Lipschitz map on an interval](../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-of-a-lipschitz-map-on-an-interval.md), for absolute continuity of the characteristic profiles.
+- [Almost-everywhere derivative of a Banach-valued interval integral](../../real-functions/integration/ae-derivative-of-a-banach-valued-interval-integral.md), for the depth derivative with a bounded measurable source.
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md), for the characteristic formula with prescribed inflow.
+- [Bounding an interval integral by an integrable function](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/insulated-interval/interval-integral-bound-by-an-integrable-function.md), for the response to a source difference along a ray.
+- [Norm of an integral under a constant bound](../../harmonic-analysis/real-variable-methods/fractional-maximal-averages-of-sobolev-gradients/integral-norm-under-a-constant-bound.md), for the sup norm bound on differences of angular averages.
+- [$L^p$ is complete for $1 \le p \le \infty$](../../../MeasureTheory/lp-spaces/completeness-of-lp-spaces/inst-complete-space.md), for completeness of the intensity space.
+- [Contracting map](../../fixed-point-theory/banach-contraction-principle/contracting-with.md), for the one-step error bound with factor $\omega$.
+- [Fixed points of maps contracting on a complete invariant set](../../fixed-point-theory/banach-contraction-principle/exists-fixed-point-in-complete-invariant-set.md), for existence, convergence and the geometric error bound on the whole space.
+- [Banach's fixed-point theorem: uniqueness](../../fixed-point-theory/banach-contraction-principle/fixed-point-unique.md), for uniqueness of the intensity class.
 
 ## Sources
 
