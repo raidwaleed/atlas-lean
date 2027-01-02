@@ -7,7 +7,8 @@ The spatially homogeneous Boltzmann equation for a dilute gas with elastic binar
 - [Product balance gives a collision invariant for the logarithm](product-balance-and-logarithms.md)
 - [Full support of the weighted collision measure](support-of-the-weighted-collision-measure.md)
 - [Hydrodynamic moments of a Maxwellian](hydrodynamic-moments-of-a-maxwellian.md)
-- [Integrability of an exponential with an isotropic quadratic term](integrability-of-isotropic-quadratic-exponentials.md)
+- [Gaussian form of an isotropic quadratic exponential](isotropic-quadratic-exponential-gaussian-form.md)
+- [Integrability criterion for an isotropic quadratic exponential](isotropic-quadratic-exponential-integrable-iff.md)
 - [Maxwellian product balance and stationarity](maxwellian-product-balance.md)
 - [Equality in the H-theorem forces a Maxwellian](maxwellians-and-equality-in-the-h-theorem.md)
 

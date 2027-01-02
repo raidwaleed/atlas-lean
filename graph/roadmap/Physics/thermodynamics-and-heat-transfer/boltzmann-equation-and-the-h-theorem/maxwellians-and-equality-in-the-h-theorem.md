@@ -55,7 +55,8 @@ on the kernel, zero dissipation need not force a Maxwellian.
 - [Continuous functions equal almost everywhere agree everywhere](../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md), applied to the two products.
 - [Product balance gives a collision invariant for the logarithm](product-balance-and-logarithms.md)
 - [Classification of elastic binary collision invariants](../../../StatisticalMechanics/kinetic-theory-and-hydrodynamic-limits/boltzmann-theory-and-chapman-enskog/classification-of-elastic-collision-invariants.md), in the continuous case.
-- [Integrability of an exponential with an isotropic quadratic term](integrability-of-isotropic-quadratic-exponentials.md)
+- [Gaussian form of an isotropic quadratic exponential](isotropic-quadratic-exponential-gaussian-form.md)
+- [Integrability criterion for an isotropic quadratic exponential](isotropic-quadratic-exponential-integrable-iff.md)
 - [Hydrodynamic moments of a Maxwellian](hydrodynamic-moments-of-a-maxwellian.md)
 - [Maxwellian product balance and stationarity](maxwellian-product-balance.md)
 
