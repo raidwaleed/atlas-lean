@@ -25,7 +25,7 @@ $$
 
 and $s^*(A) = s(A) = B$, with $s = s^*$ when $\delta = 1$. (The source's (3) prints the numerator as $(\beta - 1)s(\bar x) - (\alpha - 1)\bar x$; the orbit equation gives the form above, and with the printed one $s = s^*$ does not solve the equation at $\delta = 1$ unless $\alpha = \beta$.)
 3. For fixed $x > 0$: $s$ is strictly decreasing in $\alpha$, strictly increasing in $\beta$, and strictly decreasing in $\delta$ for $x < A$ but strictly increasing for $x > A$. (The source's Theorem 1, item 3c, prints the reverse monotonicity in $\delta$; the form here is the one the limits in item 4 force: $s(x) \to B$ as $\delta \to 0$, while as $1/\delta \to 0$, $s(x) \to 0$ for $x < A$ and $s(x) \to \infty$ for $x > A$, as $s^*(x) = B(x/A)^\delta$ also shows.)
-4. As $\delta \to 0$, $\hat S \to \{P_0\} \cup \{(x, B) : x > 0\}$; as $1/\delta \to 0$, $\hat S \to \{P_0\} \cup \{(A, y) : y > 0\}$, in the pointwise sense of item 3: for each fixed $x > 0$, $s(x) \to B$ as $\delta \to 0$, and as $1/\delta \to 0$, $s(x) \to 0$ for $x < A$ and $s(x) \to \infty$ for $x > A$.
+4. As $\delta \to 0$, $\hat S \to \{P_0\} \cup \{(x, B) : x > 0\}$, in the pointwise sense of item 3; as $1/\delta \to 0$, $\hat S \to \{P_0\} \cup \{(A, y) : y > 0\}$, in the sense that $s^{-1}(0) = 0$ and $s^{-1}(y) \to A$ for each fixed $y > 0$. Pointwise, for each fixed $x > 0$, $s(x) \to B$ as $\delta \to 0$, and as $1/\delta \to 0$, $s(x) \to 0$ for $x < A$, $s(A) = B$ and $s(x) \to \infty$ for $x > A$.
 
 Consequently, the **precariousness** of a native density $x_0$ (the minimal invader density that drives the system into the basin of $P_I$) equals $s(x_0)$.
 

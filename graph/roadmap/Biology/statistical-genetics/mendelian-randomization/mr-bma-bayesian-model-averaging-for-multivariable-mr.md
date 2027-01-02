@@ -10,7 +10,7 @@ whose coefficients $\theta_j$ are the direct causal effects of the risk factors.
 
 $$\mathrm{BF}(M_\gamma) = \frac{|\Omega|^{1/2}}{|\nu_\gamma|^{1/2}}\left(\frac{\lambda + \beta_Y^\top\beta_Y - \Theta^\top\Omega^{-1}\Theta}{\lambda + \beta_Y^\top\beta_Y}\right)^{-(n+\kappa)/2},$$
 
-which in the limit $\kappa, \lambda \to 0$ of the prior on $\tau$ becomes
+which for $\beta_Y \neq 0$ in the limit $\kappa, \lambda \to 0$ of the prior on $\tau$ becomes
 
 $$\mathrm{BF}(M_\gamma) = \frac{|\Omega|^{1/2}}{|\nu_\gamma|^{1/2}}\left(\frac{\beta_Y^\top\beta_Y - \Theta^\top\Omega^{-1}\Theta}{\beta_Y^\top\beta_Y}\right)^{-n/2}$$
 
