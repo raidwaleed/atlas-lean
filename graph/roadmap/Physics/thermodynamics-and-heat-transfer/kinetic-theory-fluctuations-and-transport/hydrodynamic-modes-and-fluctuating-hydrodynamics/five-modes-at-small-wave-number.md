@@ -8,7 +8,7 @@ shear and bulk viscosities, $D_T=\kappa/(\rho C_p)$ for thermal diffusivity
 and $\gamma=C_p/C_v$ for the ratio of specific heats. Here $\kappa$ is
 thermal conductivity and $C_p,C_v$ are per unit mass.
 
-For all sufficiently small $k > 0$ the [longitudinal cubic](longitudinal-dispersion-cubic.md)
+For all sufficiently small $k > 0$ the [longitudinal cubic](longitudinal-dispersion-cubic-criterion.md)
 in $X=\omega/(ck)$ has three simple roots. There exist two independent
 shear modes with transverse velocity and no density or entropy perturbation.
 Their amplitudes, together with those of one longitudinal mode for each
@@ -33,7 +33,8 @@ is temporal at fixed real wave vector. For the driven problem see
 ## Depends on
 
 - [Plane-wave equations for a compressible fluid at rest](plane-wave-equations-for-a-compressible-fluid.md)
-- [Longitudinal dispersion cubic and mode amplitudes](longitudinal-dispersion-cubic.md)
+- [Farag's dispersion cubic for longitudinal modes](longitudinal-dispersion-cubic-criterion.md)
+- [Amplitude family of a longitudinal hydrodynamic mode](longitudinal-mode-amplitude-family.md)
 - [Little-o notation](../../../../Analysis/asymptotic-analysis/little-o-along-a-filter/eventual-bounds-at-every-positive-scale.md)
 
 ## Proof depends on

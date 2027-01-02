@@ -4,7 +4,8 @@ At a fixed wavelength, how fast does a disturbance decay in time? The five modes
 
 - [Plane-wave equations for a compressible fluid at rest](plane-wave-equations-for-a-compressible-fluid.md)
 - [Two transverse shear polarizations](transverse-shear-polarizations.md)
-- [Longitudinal dispersion cubic and mode amplitudes](longitudinal-dispersion-cubic.md)
+- [Farag's dispersion cubic for longitudinal modes](longitudinal-dispersion-cubic-criterion.md)
+- [Amplitude family of a longitudinal hydrodynamic mode](longitudinal-mode-amplitude-family.md)
 - [Shear, heat and sound modes near equilibrium](five-modes-at-small-wave-number.md)
 - [Landau–Lifshitz random stress](landau-lifshitz-random-stress.md)
 
