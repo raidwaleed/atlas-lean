@@ -10,7 +10,7 @@ the sum over all pairs $(n,m)\in\mathbb Z^2$ with $n-m=k$ converging absolutely.
 
 - [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../fourier-coefficients/convolutions-and-translates-on-the-circle/t.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Circle heat profiles and their intensities at positive times extend to entire functions](entire-extension-of-circle-heat-profiles.md): the profile $u_f(t,\cdot)$.
+- [Circle heat profiles and their intensities at positive times extend to entire functions](circle-heat-profile-and-intensity-entire.md): the profile $u_f(t,\cdot)$.
 
 ## Proof depends on
 
