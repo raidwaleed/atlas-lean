@@ -21,7 +21,7 @@ $$
 
 the sum of the transmission during the exposed and the infected stage. The effective susceptible population $S^*+\epsilon V^*$ is at most $A/\mu$, its value without vaccination, with equality exactly if $A=0$, $\nu=0$ or $\epsilon=1$. With seasonal forcing $\mathcal R_0$ is defined by the periodic operator, and the theorem does not assume that this formula with the averaged rate gives its value. The theorem concerns the livestock subsystem only and says nothing about the human variables.
 
-Global stability follows the Floquet comparison argument: livestock $S, V$ eventually lie below $S^* + \eta, V^* + \eta$, the $(E, I)$ subsystem is then bounded by a cooperative irreducible periodic linear system whose principal Floquet exponent is negative when $\mathcal{R}_0 < 1$, and $E, I \to 0$. Because humans are dead-end hosts, human brucellosis control reduces to reducing $\mathcal{R}_0$ in livestock (vaccination, culling, lowering $\alpha$), with human incidence tracking $\beta_h(t)(E + I)$.
+Global stability follows the Floquet comparison argument: livestock $S, V$ eventually lie below $S^* + \eta, V^* + \eta$, the $(E, I)$ subsystem is then bounded by a cooperative irreducible periodic linear system whose principal Floquet exponent is negative when $\mathcal{R}_0 < 1$, and $E, I \to 0$. Humans are dead-end hosts, and human brucellosis control can act by reducing $\mathcal{R}_0$ in livestock (vaccination, culling, lowering $\alpha$), with human incidence tracking $\beta_h(t)(E + I)$.
 
 ## Depends on
 
