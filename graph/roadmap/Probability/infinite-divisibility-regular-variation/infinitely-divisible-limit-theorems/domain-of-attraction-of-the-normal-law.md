@@ -30,7 +30,7 @@ The equivalence of 2 and 3 is a Karamata-type lemma relating a truncated moment 
 - [Domain of attraction](../stable-distributions-and-domains-of-attraction/in-domain-of-attraction.md)
 - [Slowly varying function](../regular-variation/is-slowly-varying.md)
 - [Karamata's integral theorem](../regular-variation/karamata-integral.md)
-- [Gnedenko-Kolmogorov convergence criterion for infinitesimal arrays](gnedenko-kolmogorov-convergence-criterion.md)
+- [Gnedenko-Kolmogorov convergence criterion with unit truncation](gnedenko-kolmogorov-unit-truncation-criterion.md)
 
 ## Sources
 

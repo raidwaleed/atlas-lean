@@ -21,7 +21,7 @@ None.
 These results of the subject have a page; the hypotheses and the exact statements are on the pages:
 
 - [Khintchine's theorem on limits of infinitesimal triangular arrays](infinitely-divisible-limit-theorems/khintchine-limits-of-infinitesimal-arrays.md)
-- [Gnedenko-Kolmogorov convergence criterion for infinitesimal arrays](infinitely-divisible-limit-theorems/gnedenko-kolmogorov-convergence-criterion.md)
+- [Gnedenko-Kolmogorov convergence criterion with unit truncation](infinitely-divisible-limit-theorems/gnedenko-kolmogorov-unit-truncation-criterion.md)
 - [Characteristic functions of nondegenerate stable laws](stable-and-self-decomposable-laws/characteristic-functions-of-stable-laws.md), the canonical form with index, skewness, scale and shift
 - [Characterization of the domain of attraction of the normal law](infinitely-divisible-limit-theorems/domain-of-attraction-of-the-normal-law.md), through the slow variation of the truncated second moment
 - [Lévy's characterization of self-decomposable laws](stable-and-self-decomposable-laws/levy-characterization-of-self-decomposable-laws.md), as the infinitely divisible laws on the real line whose Lévy measure is $|x|^{-1} k(x)\, dx$ for a function $k \ge 0$ that is nondecreasing on $(-\infty, 0)$ and nonincreasing on $(0, \infty)$
