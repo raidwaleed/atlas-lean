@@ -6,7 +6,7 @@
 
 $$\mu_{\mathrm{ldel}}\,\delta_{\mathrm{ldel}} + \mu_{\mathrm{dup}}\,\delta_{\mathrm{dup}} + \mu_{\mathrm{ins}}\,\delta_{\mathrm{ins}} + \mu_{\mathrm{sdel}}\,\delta_{\mathrm{sdel}} < 0 .$$
 
-Then $M_G$ has a unique stationary distribution $\nu_\infty$ and $\lim_{t \to \infty} \|\nu_0 M_G^t - \nu_\infty\|_1 = 0$ for every initial distribution $\nu_0$ on $\mathbb N^\ast$.
+If moreover the mean return time of $M_G$ to some size is finite, then $M_G$ has a unique stationary distribution $\nu_\infty$ and $\lim_{t \to \infty} \|\nu_0 M_G^t - \nu_\infty\|_1 = 0$ for every initial distribution $\nu_0$ on $\mathbb N^\ast$.
 
 For uniform rearrangement laws and $f = \log$, the indel terms vanish and this is the condition of Theorem 2 of the page on the stationary distribution without selection; for other scalings, such as $f = \mathrm{id}$, the indel terms remain in the condition.
 
@@ -19,7 +19,7 @@ The irreducibility hypothesis cannot be dropped. If every mutation changes the s
 
 ## Expansion
 
-The route of Theorem 2 should carry over. Split the space at a threshold $\tilde s$ above which the mean jump of $f$ per generation is negative. Irreducibility gives a fixed target size $s_f \le \tilde s$ reached from the finitely many small sizes within a bounded number of generations with probability bounded below. From a large size, the negative drift of $f$ brings the genome below $\tilde s$ with probability bounded away from $0$. Doeblin's condition then holds for some power of $M_G$, and Theorem 1 of the page on the stationary distribution without selection gives existence, uniqueness and convergence. A good expansion checks which control of the spread of the jumps $f(S_{n+1}) - f(s)$ the second step needs (the uniform case uses Chebyshev's inequality), and whether the asymptotic mean jumps alone provide it.
+The route of Theorem 2 should carry over. Split the space at a threshold $\tilde s$ above which the mean jump of $f$ per generation is negative. Irreducibility gives a fixed target size $s_f \le \tilde s$ reached from the finitely many small sizes within a bounded number of generations with probability bounded below. From a large size, the negative drift of $f$ brings the genome below $\tilde s$ with probability bounded away from $0$. Doeblin's condition for some power of $M_G$, and with it Theorem 1 of the page on the stationary distribution without selection, would follow if that probability were bounded below uniformly within a fixed number of generations, which the drift alone does not give; the finite mean return time gives existence, uniqueness and convergence in any case, since $M_G$ is irreducible and aperiodic (a generation has no mutation with probability $e^{-\mu s} > 0$). A good expansion checks which control of the spread of the jumps $f(S_{n+1}) - f(s)$ the second step needs (the uniform case uses Chebyshev's inequality), and whether the asymptotic mean jumps alone provide it.
 
 ## Sources
 
