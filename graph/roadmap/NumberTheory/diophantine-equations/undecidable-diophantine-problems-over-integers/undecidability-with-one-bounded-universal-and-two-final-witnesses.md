@@ -16,7 +16,8 @@ The four variables occur under the mixed prefix $\exists\forall\exists^2$. This 
 ## Proof depends on
 
 - [Bounded polynomial positivity with a sign outside the range](bounded-positivity-with-a-sign-outside-the-range.md)
-- [One outer variable and two final witnesses for bounded polynomial positivity](one-outer-variable-and-two-witnesses-for-bounded-positivity.md), for the encoding of the pair and of the test
+- [One outer variable and two final witnesses for bounded polynomial positivity](one-outer-variable-bounded-positivity-equivalence.md),
+  for the encoding of the pair and of the test
 - [Halting set](../../../TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/halting-set.md)
 - [The halting set is recognizable](../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/re-pred-halting-set.md)
 - [The halting set is not Turing reducible to a decidable set](../../../TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/not-turing-reducible-halting.md)
