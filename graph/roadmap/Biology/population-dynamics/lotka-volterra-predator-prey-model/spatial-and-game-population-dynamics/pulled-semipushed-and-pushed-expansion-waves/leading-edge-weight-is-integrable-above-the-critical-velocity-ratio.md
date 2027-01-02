@@ -24,7 +24,7 @@ The declaration `Biology.ExpansionWave.integrable_edgeWeight_iff` states this re
 
 ## Remarks
 
-The source's claims beyond the statement above. The integrands of the integrals that weight fluctuations by the squared front profile scale as $e^{(2v/D-3k)\zeta}$ at the leading edge, where $\zeta=x-vt$ and the density decays as $e^{-k\zeta}$. So these integrals stop converging at the leading edge when $v/v_F$ falls to $\tfrac{3}{2\sqrt2}$. The transition is universal: only the decay rate at the edge enters, so the threshold does not depend on the functional form of the growth rate $r(n)$.
+The source's claims beyond the statement above. If the density decays at the leading edge as $e^{-k\zeta}$, where $\zeta=x-vt$ and $k$ is the rate above, then the integrands of the integrals that weight fluctuations by the squared front profile scale there as $e^{(2v/D-3k)\zeta}$. For such fronts these integrals stop converging at the leading edge when $v/v_F$ falls to $\tfrac{3}{2\sqrt2}$. The transition is universal: only the decay rate at the edge enters, so the threshold does not depend on the functional form of the growth rate $r(n)$.
 
 ## Sources
 

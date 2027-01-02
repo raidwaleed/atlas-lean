@@ -15,7 +15,7 @@ internally randomized algorithm this can be its expected loss over internal rand
 
 ## Proof sketch
 
-Two reductions are applied recursively. Dataset size reduction: partitioning the sample into blocks of size $n' = n/b$, the estimation error is an average of block averages, and each block average, conditioned on the other blocks, is the estimation error of a problem with $n'$ samples and the same stability parameter. Range reduction: by McDiarmid's inequality the function concentrates in a window of size $\gamma\sqrt{n}$ around its mean over samples, so after subtracting that mean it is clamped to such a range, by a data-dependent clamp that preserves both the stability parameter and the zero mean of the estimation error. Alternating the two reductions returns to a problem with stability equal to range over the square root of the sample size; the $\log n$ levels of this recursion give the $\log n$ overhead.
+Two reductions are applied recursively. Dataset size reduction: partitioning the sample into blocks of size $n' = n/b$, the estimation error is an average of block averages, and each block average, conditioned on the other blocks, is the estimation error of a problem with $n'$ samples and the same stability parameter. Range reduction: by McDiarmid's inequality the function concentrates in a window of size $\gamma\sqrt{n}$ around its mean over samples, so after subtracting that mean it is clamped to such a range, by a data-dependent clamp that preserves the stability parameter. Alternating the two reductions returns to a problem with stability equal to range over the square root of the sample size; the $\log n$ levels of this recursion give the $\log n$ overhead.
 
 ## Remarks
 
