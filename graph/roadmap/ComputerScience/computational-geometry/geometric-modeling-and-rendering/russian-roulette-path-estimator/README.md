@@ -10,7 +10,8 @@ use the spectral radii of the transport matrix and a matrix of second moments.
 - [Termination of finite-state roulette](finite-state-roulette-termination.md)
 - [Mean of the roulette visit sum for signed emissions](roulette-mean-for-signed-emissions.md)
 - [Finite variance of the roulette visit sum](finite-variance-of-the-roulette-visit-sum.md)
-- [Moment thresholds for one-state roulette](one-state-roulette-moment-thresholds.md)
+- [First-moment threshold for one-state roulette](one-state-roulette-first-moment-threshold.md)
+- [Second-moment threshold for one-state roulette](one-state-roulette-second-moment-threshold.md)
 
 For the rendering context, see [The rendering equation as a fixed-point equation](../the-rendering-equation-as-a-fixed-point-equation.md).
 
