@@ -28,7 +28,7 @@ Thus the projected map is constant when $\gamma=0$ or $\lambda=1$.
 ## Expansion
 
 The bound on the linear part of the return has a page, listed first under Proof depends
-on. What is left is a page for the weighted normal equations
+on. There is also a page for the [weighted normal equations](weighted-normal-equations-for-the-feature-projection.md)
 $\Phi^\top D(J-\Pi J)=0$, which show that $\Pi J$ is the unique nearest point.
 
 ## Depends on
