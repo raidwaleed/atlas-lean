@@ -17,7 +17,7 @@ The case $\Lambda_2 < \Lambda_1$ is item 2 with the populations exchanged; the s
 
 The source's claims beyond the statement above.
 
-The source takes the nutrient level Lipschitz continuous and states the result for the Gaussian solutions of the phenotype-structured model, with the surviving population the one of smaller $\Lambda_i$ (Theorem 4 (not read; unverified)). $\Lambda_i$ is the long-run fitness cost of population $i$: $\sqrt{\gamma\beta_i}$ is the variance load of maintaining phenotypic spread, and the integral is the lag load from tracking the oscillating optimum with response rate $2\sqrt{\gamma\beta_i}$. In a [constant environment](persistence-and-extinction-in-a-constant-environment.md) the lag load vanishes and lower variability always wins; under fast or large fluctuations, the more variable population lags less and can win, a form of bet-hedging.
+The source takes the nutrient level Lipschitz continuous and states the result for the Gaussian solutions of the phenotype-structured model, with the surviving population the one of smaller $\Lambda_i$ (Theorem 4 (not read; unverified)). $\Lambda_i$ is the long-run fitness cost of population $i$: $\sqrt{\gamma\beta_i}$ is the variance load of maintaining phenotypic spread, and the integral is the lag load from tracking the oscillating optimum with response rate $2\sqrt{\gamma\beta_i}$. In a [constant environment](persistence-and-extinction-in-a-constant-environment.md) the lag load vanishes, and of two populations with different variabilities only the less variable one can survive, which it does exactly when its $\Lambda_i < G$; under fast or large fluctuations, the more variable population lags less and can win, a form of bet-hedging.
 
 ## Sources
 
